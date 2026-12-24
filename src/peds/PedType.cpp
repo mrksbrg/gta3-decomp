@@ -40,6 +40,28 @@ CPedType::Shutdown(void)
 	debug("CPedType shut down\n");
 }
 
+static bool
+IsReturnOrComma(char *buf, ssize_t bp)
+{
+	return buf[bp] == '\r' || buf[bp] == ',';
+}
+
+static bool
+IsBeforeLineEnd(char *line, int lp)
+{
+	return line[lp] != '\n' && line[lp] != '\0';
+}
+
+static void
+SkipWord(char *line, int &lp)
+{
+	while(line[lp] != ' ' && IsBeforeLineEnd(line, lp))
+		lp++;
+	// skip white space
+	while(line[lp] == ' ')
+		lp++;
+}
+
 void
 CPedType::LoadPedData(void)
 {
@@ -62,7 +84,7 @@ CPedType::LoadPedData(void)
 	for(bp = 0; bp < buflen; ){
 		// read file line by line
 		for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
-			if(buf[bp] == '\r' || buf[bp] == ',' || buf[bp] == '\t')
+			if(IsReturnOrComma(buf, bp) || buf[bp] == '\t')
 				line[linelen++] = ' ';
 			else
 				line[linelen++] = buf[bp];
@@ -85,12 +107,7 @@ CPedType::LoadPedData(void)
 			lp += 7;
 			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
 				flags |= FindPedFlag(word);
-				// skip word
-				while(line[lp] != ' ' && line[lp] != '\n' && line[lp] != '\0')
-					lp++;
-				// skip white space
-				while(line[lp] == ' ')
-					lp++;
+				SkipWord(line, lp);
 			}
 			ms_apPedType[type]->m_threats = flags;
 		}else if(strcmp(word, "Avoid") == 0){
@@ -98,12 +115,7 @@ CPedType::LoadPedData(void)
 			lp += 6;
 			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
 				flags |= FindPedFlag(word);
-				// skip word
-				while(line[lp] != ' ' && line[lp] != '\n' && line[lp] != '\0')
-					lp++;
-				// skip white space
-				while(line[lp] == ' ')
-					lp++;
+				SkipWord(line, lp);
 			}
 			ms_apPedType[type]->m_avoid = flags;
 		}else{

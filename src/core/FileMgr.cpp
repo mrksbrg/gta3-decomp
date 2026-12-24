@@ -212,19 +212,9 @@ void mychdir(char const *path)
 #endif
 
 /* Force file to open as binary but remember if it was text mode */
-static int
-myfopen(const char *filename, const char *mode)
+static void
+MakeBinaryMode(char *p, const char *mode)
 {
-	int fd;
-	char realmode[10], *p;
-
-	for(fd = 1; fd < NUMFILES; fd++)
-		if(myfiles[fd].file == nil)
-			goto found;
-	return 0;	// no free fd
-found:
-	myfiles[fd].isText = strchr(mode, 'b') == nil;
-	p = realmode;
 	while(*mode)
 		if(*mode != 't' && *mode != 'b')
 			*p++ = *mode++;
@@ -232,8 +222,29 @@ found:
 			mode++;
 	*p++ = 'b';
 	*p = '\0';
+}
+
+static void
+OpenInSlot(int fd, const char *filename, const char *mode, char *realmode)
+{
+	myfiles[fd].isText = strchr(mode, 'b') == nil;
+	MakeBinaryMode(realmode, mode);
 	
 	myfiles[fd].file = fcaseopen(filename, realmode);
+}
+
+static int
+myfopen(const char *filename, const char *mode)
+{
+	int fd;
+	char realmode[10];
+
+	for(fd = 1; fd < NUMFILES; fd++)
+		if(myfiles[fd].file == nil)
+			goto found;
+	return 0;	// no free fd
+found:
+	OpenInSlot(fd, filename, mode, realmode);
 	if(myfiles[fd].file == nil)
 		return 0;
 	return fd;
@@ -322,23 +333,28 @@ myfread(void *buf, size_t elt, size_t n, int fd)
 }
 
 static size_t
+WriteText(void *buf, size_t elt, size_t n, int fd)
+{
+	unsigned char *p;
+	size_t i;
+	int c;
+
+	n *= elt;
+	p = (unsigned char*)buf;
+	for(i = 0; i < n; i++){
+		c = *p++;
+		myfputc(c, fd);
+		if(feof(myfiles[fd].file))	// is this right?
+			break;
+	}
+	return i / elt;
+}
+
+static size_t
 myfwrite(void *buf, size_t elt, size_t n, int fd)
 {
-	if(myfiles[fd].isText){
-		unsigned char *p;
-		size_t i;
-		int c;
-
-		n *= elt;
-		p = (unsigned char*)buf;
-		for(i = 0; i < n; i++){
-			c = *p++;
-			myfputc(c, fd);
-			if(feof(myfiles[fd].file))	// is this right?
-				break;
-		}
-		return i / elt;
-	}
+	if(myfiles[fd].isText)
+		return WriteText(buf, elt, n, fd);
 	return fwrite(buf, elt, n, myfiles[fd].file);
 }
 

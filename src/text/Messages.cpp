@@ -76,43 +76,55 @@ CMessages::WideStringCompare(wchar *str1, wchar *str2, uint16 size)
 	return true;
 }
 
+static void
+RemoveShownBigMessage(int32 style)
+{
+	CMessages::BIGMessages[style].m_Stack[0].m_pText = nil;
+
+	int32 i = 0;
+	while (i < 3) {
+		if (CMessages::BIGMessages[style].m_Stack[i + 1].m_pText == nil) break;
+		CMessages::BIGMessages[style].m_Stack[i] = CMessages::BIGMessages[style].m_Stack[i + 1];
+		i++;
+	}
+
+	CMessages::BIGMessages[style].m_Stack[i].m_pText = nil;
+	CMessages::BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+}
+
+static void
+RemoveShownBriefMessage(void)
+{
+	CMessages::BriefMessages[0].m_pText = nil;
+	int32 i;
+	for (i = 0; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i + 1].m_pText != nil; i++) {
+		CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
+	}
+	CMessages::BriefMessages[i].m_pText = nil;
+	CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+	if (CMessages::BriefMessages[0].m_pText != nil)
+		CMessages::AddToPreviousBriefArray(
+			CMessages::BriefMessages[0].m_pText,
+			CMessages::BriefMessages[0].m_nNumber[0],
+			CMessages::BriefMessages[0].m_nNumber[1],
+			CMessages::BriefMessages[0].m_nNumber[2],
+			CMessages::BriefMessages[0].m_nNumber[3],
+			CMessages::BriefMessages[0].m_nNumber[4],
+			CMessages::BriefMessages[0].m_nNumber[5],
+			CMessages::BriefMessages[0].m_pString);
+}
+
 void
 CMessages::Process()
 {
 	for (int32 style = 0; style < 6; style++) {
 		if (BIGMessages[style].m_Stack[0].m_pText != nil && CTimer::GetTimeInMilliseconds() > BIGMessages[style].m_Stack[0].m_nTime + BIGMessages[style].m_Stack[0].m_nStartTime) {
-			BIGMessages[style].m_Stack[0].m_pText = nil;
-
-			int32 i = 0;
-			while (i < 3) {
-				if (BIGMessages[style].m_Stack[i + 1].m_pText == nil) break;
-				BIGMessages[style].m_Stack[i] = BIGMessages[style].m_Stack[i + 1];
-				i++;
-			}
-
-			BIGMessages[style].m_Stack[i].m_pText = nil;
-			BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+			RemoveShownBigMessage(style);
 		}
 	}
 
 	if (BriefMessages[0].m_pText != nil && CTimer::GetTimeInMilliseconds() > BriefMessages[0].m_nTime + BriefMessages[0].m_nStartTime) {
-		BriefMessages[0].m_pText = nil;
-		int32 i;
-		for (i = 0; i < NUMBRIEFMESSAGES-1 && BriefMessages[i + 1].m_pText != nil; i++) {
-			BriefMessages[i] = BriefMessages[i + 1];
-		}
-		CMessages::BriefMessages[i].m_pText = nil;
-		CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-		if (BriefMessages[0].m_pText != nil)
-			AddToPreviousBriefArray(
-				BriefMessages[0].m_pText,
-				BriefMessages[0].m_nNumber[0],
-				BriefMessages[0].m_nNumber[1],
-				BriefMessages[0].m_nNumber[2],
-				BriefMessages[0].m_nNumber[3],
-				BriefMessages[0].m_nNumber[4],
-				BriefMessages[0].m_nNumber[5],
-				BriefMessages[0].m_pString);
+		RemoveShownBriefMessage();
 	}
 }
 
@@ -150,6 +162,17 @@ CMessages::Display()
 	InsertStringInString(outstr, BriefMessages[0].m_pString);
 	InsertPlayerControlKeysInString(outstr);
 	CHud::SetMessage(outstr);
+}
+
+static void
+SetNoNumbers(tMessage &message)
+{
+	message.m_nNumber[0] = -1;
+	message.m_nNumber[1] = -1;
+	message.m_nNumber[2] = -1;
+	message.m_nNumber[3] = -1;
+	message.m_nNumber[4] = -1;
+	message.m_nNumber[5] = -1;
 }
 
 void
@@ -200,14 +223,43 @@ CMessages::AddMessageJumpQ(wchar *msg, uint32 time, uint16 flag)
 	BriefMessages[0].m_nFlag = flag;
 	BriefMessages[0].m_nTime = time;
 	BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BriefMessages[0].m_nNumber[0] = -1;
-	BriefMessages[0].m_nNumber[1] = -1;
-	BriefMessages[0].m_nNumber[2] = -1;
-	BriefMessages[0].m_nNumber[3] = -1;
-	BriefMessages[0].m_nNumber[4] = -1;
-	BriefMessages[0].m_nNumber[5] = -1;
+	SetNoNumbers(BriefMessages[0]);
 	BriefMessages[0].m_pString = nil;
 	AddToPreviousBriefArray(msg, -1, -1, -1, -1, -1, -1, 0);
+}
+
+static void
+PutMessageNext(wchar *msg, uint32 time, uint16 flag)
+{
+	if (CMessages::BriefMessages[0].m_pText != nil) {
+		for (int i = NUMBRIEFMESSAGES-1; i > 1; i--)
+			CMessages::BriefMessages[i] = CMessages::BriefMessages[i-1];
+
+		CMessages::BriefMessages[1].m_pText = msg;
+		CMessages::BriefMessages[1].m_nFlag = flag;
+		CMessages::BriefMessages[1].m_nTime = time;
+		CMessages::BriefMessages[1].m_nStartTime = CTimer::GetTimeInMilliseconds();
+		CMessages::BriefMessages[1].m_nNumber[0] = -1;
+		CMessages::BriefMessages[1].m_nNumber[1] = -1;
+		CMessages::BriefMessages[1].m_nNumber[2] = -1;
+		CMessages::BriefMessages[1].m_nNumber[3] = -1;
+		CMessages::BriefMessages[1].m_nNumber[4] = -1;
+		CMessages::BriefMessages[1].m_nNumber[5] = -1;
+		CMessages::BriefMessages[1].m_pString = nil;
+	}else{
+		CMessages::BriefMessages[0].m_pText = msg;
+		CMessages::BriefMessages[0].m_nFlag = flag;
+		CMessages::BriefMessages[0].m_nTime = time;
+		CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+		CMessages::BriefMessages[0].m_nNumber[0] = -1;
+		CMessages::BriefMessages[0].m_nNumber[1] = -1;
+		CMessages::BriefMessages[0].m_nNumber[2] = -1;
+		CMessages::BriefMessages[0].m_nNumber[3] = -1;
+		CMessages::BriefMessages[0].m_nNumber[4] = -1;
+		CMessages::BriefMessages[0].m_nNumber[5] = -1;
+		CMessages::BriefMessages[0].m_pString = nil;
+		CMessages::AddToPreviousBriefArray(msg, -1, -1, -1, -1, -1, -1, nil);
+	}
 }
 
 void
@@ -218,35 +270,7 @@ CMessages::AddMessageSoon(wchar *msg, uint32 time, uint16 flag)
 	InsertPlayerControlKeysInString(outstr);
 	GetWideStringLength(outstr);
 
-	if (BriefMessages[0].m_pText != nil) {
-		for (int i = NUMBRIEFMESSAGES-1; i > 1; i--)
-			BriefMessages[i] = BriefMessages[i-1];
-
-		BriefMessages[1].m_pText = msg;
-		BriefMessages[1].m_nFlag = flag;
-		BriefMessages[1].m_nTime = time;
-		BriefMessages[1].m_nStartTime = CTimer::GetTimeInMilliseconds();
-		BriefMessages[1].m_nNumber[0] = -1;
-		BriefMessages[1].m_nNumber[1] = -1;
-		BriefMessages[1].m_nNumber[2] = -1;
-		BriefMessages[1].m_nNumber[3] = -1;
-		BriefMessages[1].m_nNumber[4] = -1;
-		BriefMessages[1].m_nNumber[5] = -1;
-		BriefMessages[1].m_pString = nil;
-	}else{
-		BriefMessages[0].m_pText = msg;
-		BriefMessages[0].m_nFlag = flag;
-		BriefMessages[0].m_nTime = time;
-		BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-		BriefMessages[0].m_nNumber[0] = -1;
-		BriefMessages[0].m_nNumber[1] = -1;
-		BriefMessages[0].m_nNumber[2] = -1;
-		BriefMessages[0].m_nNumber[3] = -1;
-		BriefMessages[0].m_nNumber[4] = -1;
-		BriefMessages[0].m_nNumber[5] = -1;
-		BriefMessages[0].m_pString = nil;
-		AddToPreviousBriefArray(msg, -1, -1, -1, -1, -1, -1, nil);
-	}
+	PutMessageNext(msg, time, flag);
 }
 
 void
@@ -282,12 +306,7 @@ CMessages::AddBigMessage(wchar *msg, uint32 time, uint16 style)
 	BIGMessages[style].m_Stack[0].m_nFlag = 0;
 	BIGMessages[style].m_Stack[0].m_nTime = time;
 	BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BIGMessages[style].m_Stack[0].m_nNumber[0] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[1] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[2] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[3] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[4] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[5] = -1;
+	SetNoNumbers(BIGMessages[style].m_Stack[0]);
 	BIGMessages[style].m_Stack[0].m_pString = nil;
 }
 void
@@ -317,30 +336,48 @@ CMessages::AddBigMessageQ(wchar *msg, uint32 time, uint16 style)
 	BIGMessages[style].m_Stack[i].m_pString = nil;
 }
 
+static void
+MovePreviousBriefs(int32 i)
+{
+	if (i == NUMPREVIOUSBRIEFS) i -= 2;
+	else i--;
+
+	while (i >= 0) {
+		CMessages::PreviousBriefs[i + 1] = CMessages::PreviousBriefs[i];
+		i--;
+	}
+}
+
+static bool
+HasSameFirstNumbers(int32 n1, int32 n2, int32 n3, int32 i)
+{
+	return CMessages::PreviousBriefs[i].m_nNumber[0] == n1
+		&& CMessages::PreviousBriefs[i].m_nNumber[1] == n2
+		&& CMessages::PreviousBriefs[i].m_nNumber[2] == n3;
+}
+
+static bool
+HasSameTextAndLastNumber(wchar *text, int32 n6, wchar *string, int32 i)
+{
+	return CMessages::PreviousBriefs[i].m_nNumber[5] == n6
+		&& CMessages::PreviousBriefs[i].m_pText == text
+		&& CMessages::PreviousBriefs[i].m_pString == string;
+}
+
 void
 CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *string)
 {
 	int32 i = 0;
 	for (i = 0; i < NUMPREVIOUSBRIEFS && PreviousBriefs[i].m_pText != nil; i++) {
-		if (PreviousBriefs[i].m_nNumber[0] == n1
-			&& PreviousBriefs[i].m_nNumber[1] == n2
-			&& PreviousBriefs[i].m_nNumber[2] == n3
+		if (HasSameFirstNumbers(n1, n2, n3, i)
 			&& PreviousBriefs[i].m_nNumber[3] == n4
 			&& PreviousBriefs[i].m_nNumber[4] == n5
-			&& PreviousBriefs[i].m_nNumber[5] == n6
-			&& PreviousBriefs[i].m_pText == text
-			&& PreviousBriefs[i].m_pString == string)
+			&& HasSameTextAndLastNumber(text, n6, string, i))
 			return;
 	}
 
 	if (i != 0) {
-		if (i == NUMPREVIOUSBRIEFS) i -= 2;
-		else i--;
-
-		while (i >= 0) {
-			PreviousBriefs[i + 1] = PreviousBriefs[i];
-			i--;
-		}
+		MovePreviousBriefs(i);
 	}
 	PreviousBriefs[0].m_pText = text;
 	PreviousBriefs[0].m_nNumber[0] = n1;
@@ -639,14 +676,20 @@ CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, int32
 	BIGMessages[style].m_Stack[i].m_pString = nil;
 }
 
+static void
+FormatTextWithString(wchar *outstr, wchar *text, wchar *str)
+{
+	CMessages::WideStringCopy(outstr, text, 256);
+	CMessages::InsertStringInString(outstr, str);
+	CMessages::InsertPlayerControlKeysInString(outstr);
+	CMessages::GetWideStringLength(outstr);
+}
+
 void
 CMessages::AddMessageWithString(wchar *text, uint32 time, uint16 flag, wchar *str)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, text, 256);
-	InsertStringInString(outstr, str);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithString(outstr, text, str);
 
 	int32 i = 0;
 	while (i < NUMBRIEFMESSAGES && BriefMessages[i].m_pText != nil)
@@ -681,10 +724,7 @@ void
 CMessages::AddMessageJumpQWithString(wchar *text, uint32 time, uint16 flag, wchar *str)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, text, 256);
-	InsertStringInString(outstr, str);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithString(outstr, text, str);
 
 	BriefMessages[0].m_pText = text;
 	BriefMessages[0].m_nFlag = flag;
@@ -711,6 +751,35 @@ FastWideStringComparison(wchar *str1, wchar *str2)
 	return false;
 }
 
+static void
+RemoveBriefMessage(uint16 i)
+{
+	if (i != 0) {
+		CMessages::BriefMessages[i].m_pText = nil;
+		for (; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i+1].m_pText != nil; i++) {
+			CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
+		}
+		CMessages::BriefMessages[i].m_pText = nil;
+	} else {
+		CMessages::BriefMessages[0].m_pText = nil;
+		for (; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i+1].m_pText != nil; i++) {
+			CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
+		}
+		CMessages::BriefMessages[i].m_pText = nil;
+		CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+		if (CMessages::BriefMessages[0].m_pText != nil)
+			CMessages::AddToPreviousBriefArray(
+				CMessages::BriefMessages[0].m_pText,
+				CMessages::BriefMessages[0].m_nNumber[0],
+				CMessages::BriefMessages[0].m_nNumber[1],
+				CMessages::BriefMessages[0].m_nNumber[2],
+				CMessages::BriefMessages[0].m_nNumber[3],
+				CMessages::BriefMessages[0].m_nNumber[4],
+				CMessages::BriefMessages[0].m_nNumber[5],
+				CMessages::BriefMessages[0].m_pString);
+	}
+}
+
 void
 CMessages::ClearThisPrint(wchar *str)
 {
@@ -726,32 +795,35 @@ CMessages::ClearThisPrint(wchar *str)
 		}
 
 		if (equal) {
-			if (i != 0) {
-				BriefMessages[i].m_pText = nil;
-				for (; i < NUMBRIEFMESSAGES-1 && BriefMessages[i+1].m_pText != nil; i++) {
-					BriefMessages[i] = BriefMessages[i + 1];
-				}
-				BriefMessages[i].m_pText = nil;
-			} else {
-				BriefMessages[0].m_pText = nil;
-				for (; i < NUMBRIEFMESSAGES-1 && BriefMessages[i+1].m_pText != nil; i++) {
-					BriefMessages[i] = BriefMessages[i + 1];
-				}
-				BriefMessages[i].m_pText = nil;
-				BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-				if (BriefMessages[0].m_pText != nil)
-					AddToPreviousBriefArray(
-						BriefMessages[0].m_pText,
-						BriefMessages[0].m_nNumber[0],
-						BriefMessages[0].m_nNumber[1],
-						BriefMessages[0].m_nNumber[2],
-						BriefMessages[0].m_nNumber[3],
-						BriefMessages[0].m_nNumber[4],
-						BriefMessages[0].m_nNumber[5],
-						BriefMessages[0].m_pString);
-			}
+			RemoveBriefMessage(i);
 		}
 	} while (equal);
+}
+
+static void
+RemoveBigMessage(uint16 style, uint16 i)
+{
+	if (i != 0) {
+		CMessages::BIGMessages[style].m_Stack[i].m_pText = nil;
+		while (i < 3) {
+			if (CMessages::BIGMessages[style].m_Stack[i + 1].m_pText == nil)
+				break;
+			CMessages::BIGMessages[style].m_Stack[i] = CMessages::BIGMessages[style].m_Stack[i + 1];
+			i++;
+		}
+		CMessages::BIGMessages[style].m_Stack[i].m_pText = nil;
+	} else {
+		CMessages::BIGMessages[style].m_Stack[0].m_pText = nil;
+		i = 0;
+		while (i < 3) {
+			if (CMessages::BIGMessages[style].m_Stack[i + 1].m_pText == nil)
+				break;
+			CMessages::BIGMessages[style].m_Stack[i] = CMessages::BIGMessages[style].m_Stack[i + 1];
+			i++;
+		}
+		CMessages::BIGMessages[style].m_Stack[i].m_pText = nil;
+		CMessages::BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+	}
 }
 
 void
@@ -779,27 +851,7 @@ CMessages::ClearThisBigPrint(wchar *str)
 			}
 		}
 		if (equal) {
-			if (i != 0) {
-				BIGMessages[style].m_Stack[i].m_pText = nil;
-				while (i < 3) {
-					if (BIGMessages[style].m_Stack[i + 1].m_pText == nil)
-						break;
-					BIGMessages[style].m_Stack[i] = BIGMessages[style].m_Stack[i + 1];
-					i++;
-				}
-				BIGMessages[style].m_Stack[i].m_pText = nil;
-			} else {
-				BIGMessages[style].m_Stack[0].m_pText = nil;
-				i = 0;
-				while (i < 3) {
-					if (BIGMessages[style].m_Stack[i + 1].m_pText == nil)
-						break;
-					BIGMessages[style].m_Stack[i] = BIGMessages[style].m_Stack[i + 1];
-					i++;
-				}
-				BIGMessages[style].m_Stack[i].m_pText = nil;
-				BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-			}
+			RemoveBigMessage(style, i);
 		}
 	} while (equal);
 }

@@ -70,6 +70,269 @@ CPlayerInfo::Clear(void)
 	m_nExplosionsSinceLastReward = 0;
 }
 
+static bool
+IsTaxi(CVehicle *veh)
+{
+	return veh->GetModelIndex() == MI_TAXI ||
+	       veh->GetModelIndex() == MI_CABBIE ||
+	       veh->GetModelIndex() == MI_BORGNINE;
+}
+
+static int
+FindMoneyStep(int diffAbs)
+{
+	int changeBy;
+
+	if (diffAbs > 100000)
+		changeBy = 12345;
+	else if (diffAbs > 10000)
+		changeBy = 1234;
+	else if (diffAbs > 1000)
+		changeBy = 123;
+	else if (diffAbs > 50)
+		changeBy = 42;
+	else
+		changeBy = 1;
+	return changeBy;
+}
+
+static void
+UpdateVisibleMoney(CPlayerInfo *info)
+{
+	if (info->m_nVisibleMoney != info->m_nMoney) {
+		int diff = info->m_nMoney - info->m_nVisibleMoney;
+		int diffAbs = Abs(diff);
+		int changeBy;
+
+		changeBy = FindMoneyStep(diffAbs);
+
+		if (diff < 0)
+			info->m_nVisibleMoney -= changeBy;
+		else
+			info->m_nVisibleMoney += changeBy;
+	}
+}
+
+static void
+SetEngineOnFire(CVehicle *veh)
+{
+	veh->m_fHealth = 249.0f < veh->m_fHealth ? 249.0f : veh->m_fHealth;
+	if (veh->IsCar()) {
+		CAutomobile* car = (CAutomobile*)veh;
+		car->Damage.SetEngineStatus(225);
+		car->m_pSetOnFireEntity = nil;
+	}
+}
+
+static bool
+IsCarOnItsRoof(CPlayerInfo *info, CVehicle *veh)
+{
+	return veh && info->m_pPed->bInVehicle && veh->GetUp().z < 0.0f
+		&& veh->m_vecMoveSpeed.Magnitude() < 0.05f && veh->IsCar() && !veh->bIsInWater;
+}
+
+static void
+ProcessUpsideDownCar(CPlayerInfo *info)
+{
+	if (!(CTimer::GetFrameCounter() & 31)) {
+		CVehicle *veh = FindPlayerVehicle();
+		if (IsCarOnItsRoof(info, veh)) {
+
+			if (veh->GetUp().z < -0.5f) {
+				info->m_nUpsideDownCounter += 2;
+			
+			} else {
+				info->m_nUpsideDownCounter++;
+			}
+		} else {
+			info->m_nUpsideDownCounter = 0;
+		}
+
+		if (info->m_nUpsideDownCounter > 6 && veh->bCanBeDamaged) {
+			SetEngineOnFire(veh);
+		}
+	}
+}
+
+static void
+UpdateDistanceTravelled()
+{
+	if (FindPlayerVehicle()) {
+		CVehicle *veh = FindPlayerVehicle();
+		veh->m_nZoneLevel = LEVEL_IGNORE;
+		for (int i = 0; i < ARRAY_SIZE(veh->pPassengers); i++) {
+			if (veh->pPassengers[i])
+				veh->pPassengers[i]->m_nZoneLevel = LEVEL_GENERIC;
+		}
+		CStats::DistanceTravelledInVehicle += veh->m_fDistanceTravelled;
+	} else {
+		CStats::DistanceTravelledOnFoot += FindPlayerPed()->m_fDistanceTravelled;
+	}
+}
+
+static void
+EnterBoat(CPlayerInfo *info, CVehicle *carBelow)
+{
+	if (!carBelow->pDriver) {
+		info->m_pPed->m_vehDoor = 0;
+		info->m_pPed->SetEnterCar(carBelow, info->m_pPed->m_vehDoor);
+	}
+}
+
+static void
+EnterCar(CPlayerInfo *info, CVehicle *carBelow, bool weAreOnBoat)
+{
+	if (carBelow && !weAreOnBoat) {
+		if (carBelow->GetStatus() == STATUS_TRAIN_NOT_MOVING) {
+			info->m_pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, carBelow);
+		} else if (carBelow->IsBoat()) {
+			EnterBoat(info, carBelow);
+		} else {
+			info->m_pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, carBelow);
+		}
+	}
+}
+
+static void
+FindClosestCar(CPlayerInfo *info, float &lastCloseness, CVehicle *&carBelow)
+{
+	float minX = info->m_pPed->GetPosition().x - 10.0f;
+	float maxX = 10.0f + info->m_pPed->GetPosition().x;
+	float minY = info->m_pPed->GetPosition().y - 10.0f;
+	float maxY = 10.0f + info->m_pPed->GetPosition().y;
+
+	int minXSector = CWorld::GetSectorIndexX(minX);
+	if (minXSector < 0) minXSector = 0;
+	int minYSector = CWorld::GetSectorIndexY(minY);
+	if (minYSector < 0) minYSector = 0;
+	int maxXSector = CWorld::GetSectorIndexX(maxX);
+	if (maxXSector > NUMSECTORS_X - 1) maxXSector = NUMSECTORS_X - 1;
+	int maxYSector = CWorld::GetSectorIndexY(maxY);
+	if (maxYSector > NUMSECTORS_Y - 1) maxYSector = NUMSECTORS_Y - 1;
+
+	CWorld::AdvanceCurrentScanCode();
+
+	for (int curY = minYSector; curY <= maxYSector; curY++) {
+		for (int curX = minXSector; curX <= maxXSector; curX++) {
+			CSector *sector = CWorld::GetSector(curX, curY);
+			info->FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES], info->m_pPed,
+				minX, minY, maxX, maxY, &lastCloseness, &carBelow);
+			info->FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], info->m_pPed,
+				minX, minY, maxX, maxY, &lastCloseness, &carBelow);
+		}
+	}
+}
+
+static bool
+CanVehicleBeLeft(CVehicle *veh)
+{
+	return veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_TRAIN_MOVING && veh->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE;
+}
+
+static bool
+IsSlowEnoughToLeave(CVehicle *veh)
+{
+	return veh->m_vecMoveSpeed.Magnitude() < 0.17f && CTimer::GetTimeScale() >= 0.5f && !veh->bIsInWater;
+}
+
+static void
+LeaveCar(CPlayerPed *ped, CVehicle *veh)
+{
+	if (CanVehicleBeLeft(veh)) {
+		if (IsSlowEnoughToLeave(veh)) {
+			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+		}
+	}
+}
+
+static bool
+IsTaxiWithPassenger(CPlayerInfo *info, CVehicle *veh)
+{
+	return IsTaxi(veh) && veh->pDriver == info->m_pPed && veh->m_nNumPassengers != 0;
+}
+
+static void
+ProcessUnusedTaxi(CPlayerInfo *info)
+{
+	// Unused taxi feature. Gives you a dollar for every second with a passenger. Can be toggled via 0x29A opcode.
+	bool startTaxiTimer = true;
+	if (info->m_bUnusedTaxiThing && info->m_pPed->bInVehicle) {
+		CVehicle *veh = info->m_pPed->m_pMyVehicle;
+		if (IsTaxiWithPassenger(info, veh)) {
+			for (uint32 timePassed = CTimer::GetTimeInMilliseconds() - info->m_nUnusedTaxiTimer; timePassed >= 1000; info->m_nUnusedTaxiTimer += 1000) {
+				timePassed -= 1000;
+				++info->m_nMoney;
+			}
+			startTaxiTimer = false;
+		}
+	}
+	if (startTaxiTimer)
+		info->m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
+}
+
+static void
+ShowPlayerAgain(void)
+{
+	TheCamera.RestoreWithJumpCut();
+	TheCamera.SetFadeColour(0, 0, 0);
+	TheCamera.Fade(1.0f, FADE_IN);
+	TheCamera.Process();
+	CTimer::Stop();
+	CCullZones::ForceCullZoneCoors(TheCamera.GetPosition());
+	CRenderer::RequestObjectsInFrustum();
+	CStreaming::LoadAllRequestedModels(false);
+	CTimer::Update();
+}
+
+static void
+UpdateRoadDensity(CPlayerInfo *info)
+{
+	if (!(CTimer::GetFrameCounter() & 15)) {
+		CVector2D playerPos = info->m_pPed->bInVehicle ? info->m_pPed->m_pMyVehicle->GetPosition() : info->m_pPed->GetPosition();
+		info->m_fRoadDensity = ThePaths.CalcRoadDensity(playerPos.x, playerPos.y);
+	}
+
+	info->m_fRoadDensity = Clamp(info->m_fRoadDensity, 0.4f, 1.45f);
+}
+
+static bool
+WantsToEnterOrExitVehicle(CPed *ped)
+{
+	bool enterOrExitVeh;
+	if (ped->bVehExitWillBeInstant && ped->bInVehicle)
+		enterOrExitVeh = CPad::GetPad(0)->ExitVehicleJustDown();
+	else
+		enterOrExitVeh = CPad::GetPad(0)->GetExitVehicle();
+	return enterOrExitVeh;
+}
+
+static bool
+IsNotAiming(CPed *ped)
+{
+	return ped->m_nPedState != PED_SNIPER_MODE && ped->m_nPedState != PED_ROCKET_MODE;
+}
+
+static CVector
+GetOutBesideCar(CPlayerInfo *info, CVehicle *veh)
+{
+	CVector sth = 0.7f * veh->GetRight() + veh->GetPosition();
+	bool found = false;
+	float groundZ = CWorld::FindGroundZFor3DCoord(sth.x, sth.y, 2.0f + sth.z, &found);
+
+	if (found)
+		sth.z = 1.0f + groundZ;
+	info->m_pPed->SetPedState(PED_IDLE);
+	info->m_pPed->SetMoveState(PEDMOVE_STILL);
+	CPed::PedSetOutCarCB(0, info->m_pPed);
+	return sth;
+}
+
+static bool
+HasJustLostRemoteCar(CPlayerInfo *info, uint32 timeWithoutRemoteCar)
+{
+	return CTimer::GetPreviousTimeInMilliseconds() - info->m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && info->m_WBState == WBSTATE_PLAYING;
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -77,60 +340,18 @@ CPlayerInfo::Process(void)
 	if (CReplay::IsPlayingBack())
 		return;
 #endif
-	// Unused taxi feature. Gives you a dollar for every second with a passenger. Can be toggled via 0x29A opcode.
-	bool startTaxiTimer = true;
-	if (m_bUnusedTaxiThing && m_pPed->bInVehicle) {
-		CVehicle *veh = m_pPed->m_pMyVehicle;
-		if ((veh->GetModelIndex() == MI_TAXI || veh->GetModelIndex() == MI_CABBIE || veh->GetModelIndex() == MI_BORGNINE)
-			&& veh->pDriver == m_pPed && veh->m_nNumPassengers != 0) {
-			for (uint32 timePassed = CTimer::GetTimeInMilliseconds() - m_nUnusedTaxiTimer; timePassed >= 1000; m_nUnusedTaxiTimer += 1000) {
-				timePassed -= 1000;
-				++m_nMoney;
-			}
-			startTaxiTimer = false;
-		}
-	}
-	if (startTaxiTimer)
-		m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
+	ProcessUnusedTaxi(this);
 
 	// The effect that makes money counter does while earning/losing money
-	if (m_nVisibleMoney != m_nMoney) {
-		int diff = m_nMoney - m_nVisibleMoney;
-		int diffAbs = Abs(diff);
-		int changeBy;
+	UpdateVisibleMoney(this);
 
-		if (diffAbs > 100000)
-			changeBy = 12345;
-		else if (diffAbs > 10000)
-			changeBy = 1234;
-		else if (diffAbs > 1000)
-			changeBy = 123;
-		else if (diffAbs > 50)
-			changeBy = 42;
-		else
-			changeBy = 1;
-
-		if (diff < 0)
-			m_nVisibleMoney -= changeBy;
-		else
-			m_nVisibleMoney += changeBy;
-	}
-
-	if (!(CTimer::GetFrameCounter() & 15)) {
-		CVector2D playerPos = m_pPed->bInVehicle ? m_pPed->m_pMyVehicle->GetPosition() : m_pPed->GetPosition();
-		m_fRoadDensity = ThePaths.CalcRoadDensity(playerPos.x, playerPos.y);
-	}
-
-	m_fRoadDensity = Clamp(m_fRoadDensity, 0.4f, 1.45f);
+	UpdateRoadDensity(this);
 
 	// Because vehicle enter/exit use same key binding.
 	bool enterOrExitVeh;
-	if (m_pPed->bVehExitWillBeInstant && m_pPed->bInVehicle)
-		enterOrExitVeh = CPad::GetPad(0)->ExitVehicleJustDown();
-	else
-		enterOrExitVeh = CPad::GetPad(0)->GetExitVehicle();
+	enterOrExitVeh = WantsToEnterOrExitVehicle(m_pPed);
 
-	if (enterOrExitVeh && m_pPed->m_nPedState != PED_SNIPER_MODE && m_pPed->m_nPedState != PED_ROCKET_MODE) {
+	if (enterOrExitVeh && IsNotAiming(m_pPed)) {
 		if (m_pPed->bInVehicle) {
 			if (!m_pRemoteVehicle) {
 				CEntity *surfaceBelowVeh = m_pPed->m_pMyVehicle->m_pCurGroundEntity;
@@ -140,21 +361,9 @@ CPlayerInfo::Process(void)
 
 						// This condition will always return true, else block was probably WIP Miami code.
 						if (veh->m_vehType != VEHICLE_TYPE_BIKE || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
-							if (veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_TRAIN_MOVING && veh->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE) {
-								if (veh->m_vecMoveSpeed.Magnitude() < 0.17f && CTimer::GetTimeScale() >= 0.5f && !veh->bIsInWater) {
-									m_pPed->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-								}
-							}
+							LeaveCar(m_pPed, veh);
 						} else {
-							CVector sth = 0.7f * veh->GetRight() + veh->GetPosition();
-							bool found = false;
-							float groundZ = CWorld::FindGroundZFor3DCoord(sth.x, sth.y, 2.0f + sth.z, &found);
-
-							if (found)
-								sth.z = 1.0f + groundZ;
-							m_pPed->SetPedState(PED_IDLE);
-							m_pPed->SetMoveState(PEDMOVE_STILL);
-							CPed::PedSetOutCarCB(0, m_pPed);
+							CVector sth = GetOutBesideCar(this, veh);
 							CAnimManager::BlendAnimation(m_pPed->GetClump(), m_pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
 							CAnimManager::BlendAnimation(m_pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_FALL_LAND, 100.0f);
 							m_pPed->SetPosition(sth);
@@ -190,65 +399,22 @@ CPlayerInfo::Process(void)
 				}
 				// Find closest car
 				if (!weAreOnBoat) {
-					float minX = m_pPed->GetPosition().x - 10.0f;
-					float maxX = 10.0f + m_pPed->GetPosition().x;
-					float minY = m_pPed->GetPosition().y - 10.0f;
-					float maxY = 10.0f + m_pPed->GetPosition().y;
-
-					int minXSector = CWorld::GetSectorIndexX(minX);
-					if (minXSector < 0) minXSector = 0;
-					int minYSector = CWorld::GetSectorIndexY(minY);
-					if (minYSector < 0) minYSector = 0;
-					int maxXSector = CWorld::GetSectorIndexX(maxX);
-					if (maxXSector > NUMSECTORS_X - 1) maxXSector = NUMSECTORS_X - 1;
-					int maxYSector = CWorld::GetSectorIndexY(maxY);
-					if (maxYSector > NUMSECTORS_Y - 1) maxYSector = NUMSECTORS_Y - 1;
-
-					CWorld::AdvanceCurrentScanCode();
-
-					for (int curY = minYSector; curY <= maxYSector; curY++) {
-						for (int curX = minXSector; curX <= maxXSector; curX++) {
-							CSector *sector = CWorld::GetSector(curX, curY);
-							FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES], m_pPed,
-								minX, minY, maxX, maxY, &lastCloseness, &carBelow);
-							FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], m_pPed,
-								minX, minY, maxX, maxY, &lastCloseness, &carBelow);
-						}
-					}
+					FindClosestCar(this, lastCloseness, carBelow);
 				}
 				// carBelow is now closest vehicle
-				if (carBelow && !weAreOnBoat) {
-					if (carBelow->GetStatus() == STATUS_TRAIN_NOT_MOVING) {
-						m_pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, carBelow);
-					} else if (carBelow->IsBoat()) {
-						if (!carBelow->pDriver) {
-							m_pPed->m_vehDoor = 0;
-							m_pPed->SetEnterCar(carBelow, m_pPed->m_vehDoor);
-						}
-					} else {
-						m_pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, carBelow);
-					}
-				}
+				EnterCar(this, carBelow, weAreOnBoat);
 			}
 		}
 	}
 	if (m_bInRemoteMode) {
 		uint32 timeWithoutRemoteCar = CTimer::GetTimeInMilliseconds() - m_nTimeLostRemoteCar;
-		if (CTimer::GetPreviousTimeInMilliseconds() - m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && m_WBState == WBSTATE_PLAYING) {
+		if (HasJustLostRemoteCar(this, timeWithoutRemoteCar)) {
 			TheCamera.SetFadeColour(0, 0, 0);
 			TheCamera.Fade(1.0f, FADE_OUT);
 		}
 		if (timeWithoutRemoteCar > 2000) {
 			if (m_WBState == WBSTATE_PLAYING) {
-				TheCamera.RestoreWithJumpCut();
-				TheCamera.SetFadeColour(0, 0, 0);
-				TheCamera.Fade(1.0f, FADE_IN);
-				TheCamera.Process();
-				CTimer::Stop();
-				CCullZones::ForceCullZoneCoors(TheCamera.GetPosition());
-				CRenderer::RequestObjectsInFrustum();
-				CStreaming::LoadAllRequestedModels(false);
-				CTimer::Update();
+				ShowPlayerAgain();
 			}
 			m_bInRemoteMode = false;
 			CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle = nil;
@@ -257,41 +423,8 @@ CPlayerInfo::Process(void)
 			}
 		}
 	}
-	if (!(CTimer::GetFrameCounter() & 31)) {
-		CVehicle *veh = FindPlayerVehicle();
-		if (veh && m_pPed->bInVehicle && veh->GetUp().z < 0.0f
-			&& veh->m_vecMoveSpeed.Magnitude() < 0.05f && veh->IsCar() && !veh->bIsInWater) {
-
-			if (veh->GetUp().z < -0.5f) {
-				m_nUpsideDownCounter += 2;
-			
-			} else {
-				m_nUpsideDownCounter++;
-			}
-		} else {
-			m_nUpsideDownCounter = 0;
-		}
-
-		if (m_nUpsideDownCounter > 6 && veh->bCanBeDamaged) {
-			veh->m_fHealth = 249.0f < veh->m_fHealth ? 249.0f : veh->m_fHealth;
-			if (veh->IsCar()) {
-				CAutomobile* car = (CAutomobile*)veh;
-				car->Damage.SetEngineStatus(225);
-				car->m_pSetOnFireEntity = nil;
-			}
-		}
-	}
-	if (FindPlayerVehicle()) {
-		CVehicle *veh = FindPlayerVehicle();
-		veh->m_nZoneLevel = LEVEL_IGNORE;
-		for (int i = 0; i < ARRAY_SIZE(veh->pPassengers); i++) {
-			if (veh->pPassengers[i])
-				veh->pPassengers[i]->m_nZoneLevel = LEVEL_GENERIC;
-		}
-		CStats::DistanceTravelledInVehicle += veh->m_fDistanceTravelled;
-	} else {
-		CStats::DistanceTravelledOnFoot += FindPlayerPed()->m_fDistanceTravelled;
-	}
+	ProcessUpsideDownCar(this);
+	UpdateDistanceTravelled();
 }
 
 bool
@@ -343,6 +476,13 @@ CPlayerInfo::LoadPlayerInfo(uint8 *buf, uint32 size)
 #undef CopyFromBuf
 }
 
+static bool
+CanCarBeEntered(CVehicle *car)
+{
+	return car->GetStatus() != STATUS_WRECKED && car->GetStatus() != STATUS_TRAIN_MOVING
+		&& (car->GetUp().z > 0.3f || (car->IsVehicle() && ((CVehicle*)car)->m_vehType == VEHICLE_TYPE_BIKE));
+}
+
 void
 CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, float unk2, float unk3, float unk4, float* lastCloseness, CVehicle** closestCarOutput)
 {
@@ -353,8 +493,7 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 				continue;
 
 			car->m_scanCode = CWorld::GetCurrentScanCode();
-			if (car->GetStatus() != STATUS_WRECKED && car->GetStatus() != STATUS_TRAIN_MOVING
-				&& (car->GetUp().z > 0.3f || (car->IsVehicle() && ((CVehicle*)car)->m_vehType == VEHICLE_TYPE_BIKE))) {
+			if (CanCarBeEntered(car)) {
 				CVector carCentre = car->GetBoundCentre();
 
 				if (Abs(ped->GetPosition().z - carCentre.z) < 2.0f) {
@@ -512,14 +651,23 @@ CPlayerInfo::IsRestartingAfterArrest()
 	return m_WBState == WBSTATE_BUSTED;
 }
 
+static bool
+EndPlaying(CPlayerInfo *info, int8 state)
+{
+	if (info->m_WBState != WBSTATE_PLAYING)
+		return false;
+
+	info->m_WBState = state;
+	info->m_nWBTime = CTimer::GetTimeInMilliseconds();
+	CDarkel::ResetOnPlayerDeath();
+	return true;
+}
+
 void
 CPlayerInfo::KillPlayer()
 {
-	if (m_WBState != WBSTATE_PLAYING) return;
+	if (!EndPlaying(this, WBSTATE_WASTED)) return;
 
-	m_WBState = WBSTATE_WASTED;
-	m_nWBTime = CTimer::GetTimeInMilliseconds();
-	CDarkel::ResetOnPlayerDeath();
 	CMessages::AddBigMessage(TheText.Get("DEAD"), 4000, 2);
 	CStats::TimesDied++;
 }
@@ -527,11 +675,8 @@ CPlayerInfo::KillPlayer()
 void
 CPlayerInfo::ArrestPlayer()
 {
-	if (m_WBState != WBSTATE_PLAYING) return;
+	if (!EndPlaying(this, WBSTATE_BUSTED)) return;
 
-	m_WBState = WBSTATE_BUSTED;
-	m_nWBTime = CTimer::GetTimeInMilliseconds();
-	CDarkel::ResetOnPlayerDeath();
 	CMessages::AddBigMessage(TheText.Get("BUSTED"), 5000, 2);
 	CStats::TimesArrested++;
 }
@@ -539,11 +684,7 @@ CPlayerInfo::ArrestPlayer()
 void
 CPlayerInfo::PlayerFailedCriticalMission()
 {
-	if (m_WBState != WBSTATE_PLAYING)
-		return;
-	m_WBState = WBSTATE_FAILED_CRITICAL_MISSION;
-	m_nWBTime = CTimer::GetTimeInMilliseconds();
-	CDarkel::ResetOnPlayerDeath();
+	EndPlaying(this, WBSTATE_FAILED_CRITICAL_MISSION);
 }
 
 void

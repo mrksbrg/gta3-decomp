@@ -108,6 +108,28 @@ CBoat::GetComponentWorldPosition(int32 component, CVector &pos)
 	pos = *RwMatrixGetPos(RwFrameGetLTM(m_aBoatNodes[component]));
 }
 
+static void
+SetWhetherInWater(CBoat *boat, const CVector &buoyanceImpulse)
+{
+	if(0.1f * boat->m_fMass * GRAVITY*CTimer::GetTimeStep() < buoyanceImpulse.z){
+		boat->bBoatInWater = true;
+		boat->bIsInWater = true;
+	}else{
+		boat->bBoatInWater = false;
+		boat->bIsInWater = false;
+	}
+}
+
+static void
+ControlDrivenBoat(CBoat *boat)
+{
+	boat->m_bIsAnchored = false;
+	boat->m_fOrientation = INVALID_ORIENTATION;
+	boat->ProcessControlInputs(0);
+	if(boat->GetModelIndex() == MI_PREDATOR)
+		boat->DoFixedMachineGuns();
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -148,11 +170,7 @@ CBoat::ProcessControl(void)
 
 	switch(GetStatus()){
 	case STATUS_PLAYER:
-		m_bIsAnchored = false;
-		m_fOrientation = INVALID_ORIENTATION;
-		ProcessControlInputs(0);
-		if(GetModelIndex() == MI_PREDATOR)
-			DoFixedMachineGuns();
+		ControlDrivenBoat(this);
 		break;
 	case STATUS_SIMPLE:
 		m_bIsAnchored = false;
@@ -266,13 +284,7 @@ CBoat::ProcessControl(void)
 	CVector buoyancePoint(0.0f, 0.0f, 0.0f);
 	if(mod_Buoyancy.ProcessBuoyancy(this, pHandling->fBuoyancy, &buoyancePoint, &buoyanceImpulse)){
 		// Process boat in water
-		if(0.1f * m_fMass * GRAVITY*CTimer::GetTimeStep() < buoyanceImpulse.z){
-			bBoatInWater = true;
-			bIsInWater = true;
-		}else{
-			bBoatInWater = false;
-			bIsInWater = false;
-		}
+		SetWhetherInWater(this, buoyanceImpulse);
 
 		m_fVolumeUnderWater = mod_Buoyancy.m_volumeUnderWater;
 		m_vecBuoyancePoint = buoyancePoint;
@@ -598,6 +610,35 @@ GetBoatAtomicObjectCB(RwObject *object, void *data)
 	
 }
 
+static void
+InitFlyingPart(CObject *obj)
+{
+	obj->m_fMass = 10.0f;
+	obj->m_fTurnMass = 25.0f;
+	obj->m_fAirResistance = 0.99f;
+	obj->m_fElasticity = 0.1f;
+	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
+	obj->ObjectCreatedBy = TEMP_OBJECT;
+	obj->SetIsStatic(false);
+	obj->bIsPickup = false;
+}
+
+static void
+KillDriverAndStopBoat(CBoat *boat)
+{
+	if(boat == FindPlayerVehicle())
+		FindPlayerPed()->m_fHealth = 0.0f;	// kill player
+	if(boat->pDriver){
+		CDarkel::RegisterKillByPlayer(boat->pDriver, WEAPONTYPE_EXPLOSION);
+		boat->pDriver->SetDead();
+		boat->pDriver->FlagToDestroyWhenNextProcessed();
+	}
+
+	boat->bEngineOn = false;
+	boat->bLightsOn = false;
+	boat->ChangeLawEnforcerState(false);
+}
+
 void
 CBoat::BlowUpCar(CEntity *culprit)
 {
@@ -618,17 +659,7 @@ CBoat::BlowUpCar(CEntity *culprit)
 	m_nBombTimer = 0;
 	TheCamera.CamShake(0.7f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-	if(this == FindPlayerVehicle())
-		FindPlayerPed()->m_fHealth = 0.0f;	// kill player
-	if(pDriver){
-		CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION);
-		pDriver->SetDead();
-		pDriver->FlagToDestroyWhenNextProcessed();
-	}
-
-	bEngineOn = false;
-	bLightsOn = false;
-	ChangeLawEnforcerState(false);
+	KillDriverAndStopBoat(this);
 
 	CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR, GetPosition(), 0);
 	if(m_aBoatNodes[BOAT_MOVING] == nil)
@@ -660,14 +691,7 @@ CBoat::BlowUpCar(CEntity *culprit)
 	obj->AttachToRwObject((RwObject*)atomic);
 
 	// init object
-	obj->m_fMass = 10.0f;
-	obj->m_fTurnMass = 25.0f;
-	obj->m_fAirResistance = 0.99f;
-	obj->m_fElasticity = 0.1f;
-	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
-	obj->ObjectCreatedBy = TEMP_OBJECT;
-	obj->SetIsStatic(false);
-	obj->bIsPickup = false;
+	InitFlyingPart(obj);
 
 	// life time
 	CObject::nNoTempObjects++;
@@ -727,20 +751,10 @@ CBoat::Render()
 	RenderWaterOutPolys();	// not separate function in III
 }
 
-void
-CBoat::RenderWaterOutPolys(void)
+static void
+SetKeepWaterOutPositions(CBoat *boat)
 {
-	KeepWaterOutIndices[0] = 0;
-	KeepWaterOutIndices[1] = 2;
-	KeepWaterOutIndices[2] = 1;
-	KeepWaterOutIndices[3] = 1;
-	KeepWaterOutIndices[4] = 2;
-	KeepWaterOutIndices[5] = 3;
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
-	switch (GetModelIndex()) {
+	switch (boat->GetModelIndex()) {
 	case MI_SPEEDER:
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[1],  1.15f, 3.61f, 1.03f);
@@ -761,6 +775,22 @@ CBoat::RenderWaterOutPolys(void)
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[3],  1.45f, -3.75f, 0.96f);
 		break;
 	}
+}
+
+void
+CBoat::RenderWaterOutPolys(void)
+{
+	KeepWaterOutIndices[0] = 0;
+	KeepWaterOutIndices[1] = 2;
+	KeepWaterOutIndices[2] = 1;
+	KeepWaterOutIndices[3] = 1;
+	KeepWaterOutIndices[4] = 2;
+	KeepWaterOutIndices[5] = 3;
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
+	SetKeepWaterOutPositions(this);
 	KeepWaterOutVertices[0].u = 0.0f;
 	KeepWaterOutVertices[0].v = 0.0f;
 	KeepWaterOutVertices[1].u = 1.0f;
@@ -862,6 +892,34 @@ CBoat::SetupModelNodes()
 	CClumpModelInfo::FillFrameArray(GetClump(), m_aBoatNodes);
 }
 
+static void
+ReplaceBoatWithShorterWake(CBoat *boat, int16 nNumWakePoints)
+{
+	int16 frameId2 = -1;
+	for (int16 j = 0; j < ARRAY_SIZE(CBoat::apFrameWakeGeneratingBoats); j++) {
+		if (CBoat::apFrameWakeGeneratingBoats[j]->m_nNumWakePoints < nNumWakePoints) {
+			frameId2 = j;
+			nNumWakePoints = CBoat::apFrameWakeGeneratingBoats[j]->m_nNumWakePoints;
+		}
+	}
+
+	if (frameId2 != -1)
+		CBoat::apFrameWakeGeneratingBoats[frameId2] = boat;
+}
+
+static void
+AddBoatToFrameList(CBoat *boat, int16 &frameId)
+{
+	int16 nNumWakePoints = boat->m_nNumWakePoints;
+	if (nNumWakePoints != 0) {
+		if (frameId >= ARRAY_SIZE(CBoat::apFrameWakeGeneratingBoats)) {
+			ReplaceBoatWithShorterWake(boat, nNumWakePoints);
+		} else {
+			CBoat::apFrameWakeGeneratingBoats[frameId++] = boat;
+		}
+	}
+}
+
 void
 CBoat::FillBoatList()
 {
@@ -875,23 +933,7 @@ CBoat::FillBoatList()
 	for (int i = CPools::GetVehiclePool()->GetSize() - 1; i >= 0; i--) {
 		CBoat *boat = (CBoat *)(CPools::GetVehiclePool()->GetSlot(i));
 		if (boat && boat->m_vehType == VEHICLE_TYPE_BOAT) {
-			int16 nNumWakePoints = boat->m_nNumWakePoints;
-			if (nNumWakePoints != 0) {
-				if (frameId >= ARRAY_SIZE(apFrameWakeGeneratingBoats)) {
-					int16 frameId2 = -1;
-					for (int16 j = 0; j < ARRAY_SIZE(apFrameWakeGeneratingBoats); j++) {
-						if (apFrameWakeGeneratingBoats[j]->m_nNumWakePoints < nNumWakePoints) {
-							frameId2 = j;
-							nNumWakePoints = apFrameWakeGeneratingBoats[j]->m_nNumWakePoints;
-						}
-					}
-
-					if (frameId2 != -1)
-						apFrameWakeGeneratingBoats[frameId2] = boat;
-				} else {
-					apFrameWakeGeneratingBoats[frameId++] = boat;
-				}
-			}
+			AddBoatToFrameList(boat, frameId);
 		}
 	}
 }

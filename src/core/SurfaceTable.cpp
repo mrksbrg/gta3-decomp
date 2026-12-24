@@ -8,6 +8,22 @@
 
 float CSurfaceTable::ms_aAdhesiveLimitTable[NUMADHESIVEGROUPS][NUMADHESIVEGROUPS];
 
+static bool
+IsFieldSeparator(char c)
+{
+	return c == ' ' || c == '\t' || c == ',';
+}
+
+static void
+ReadLimit(float &adhesiveLimit, char *&line)
+{
+	while(IsFieldSeparator(*line))
+		line++;
+	adhesiveLimit = 0.0f;
+	if(*line != '-')
+		sscanf(line, "%f", &adhesiveLimit);
+}
+
 void
 CSurfaceTable::Initialise(Const char *filename)
 {
@@ -32,16 +48,12 @@ CSurfaceTable::Initialise(Const char *filename)
 
 		sscanf(line, "%s", surfname);
 		// skip what we just read
-		while(!(*line == ' ' || *line == '\t' || *line == ','))
+		while(!IsFieldSeparator(*line))
 			line++;
 
 		for(fieldno = 0; fieldno <= lineno; fieldno++){
 			// skip white space
-			while(*line == ' ' || *line == '\t' || *line == ',')
-				line++;
-			adhesiveLimit = 0.0f;
-			if(*line != '-')
-				sscanf(line, "%f", &adhesiveLimit);
+			ReadLimit(adhesiveLimit, line);
 			// skip what we just read
 			while(!(*line == ' ' || *line == '\t' || *line == ',' || *line == '\n'))
 				line++;

@@ -85,6 +85,28 @@ CExplosion::GetExplosionPosition(uint8 id)
 	return &gaExplosion[id].m_vecPosition;
 }
 
+static bool
+IsJustUnderWater(const CVector &posGround, float &waterLevel)
+{
+	return CWaterLevel::GetWaterLevelNoWaves(posGround.x, posGround.y, posGround.z, &waterLevel)
+		&& posGround.z < waterLevel
+		&& waterLevel - 6.0f < posGround.z;
+}
+
+static void
+StartFireOnGround(bool found, const CVector &posGround, bool &bDontExplode)
+{
+	if (found) {
+		float waterLevel;
+		if (IsJustUnderWater(posGround, waterLevel)) // some subway/tunnels check?
+			bDontExplode = true;
+		else
+			gFireManager.StartFire(posGround, 1.8f, false);
+	}
+	else
+		bDontExplode = true;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -151,17 +173,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		posGround = pos;
 		bool found;
 		posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, &found);
-		if (found) {
-			float waterLevel;
-			if (CWaterLevel::GetWaterLevelNoWaves(posGround.x, posGround.y, posGround.z, &waterLevel)
-				&& posGround.z < waterLevel
-				&& waterLevel - 6.0f < posGround.z) // some subway/tunnels check?
-				bDontExplode = true;
-			else
-				gFireManager.StartFire(posGround, 1.8f, false);
-		}
-		else
-			bDontExplode = true;
+		StartFireOnGround(found, posGround, bDontExplode);
 		break;
 	}
 	case EXPLOSION_ROCKET:
@@ -311,6 +323,39 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	return true;
 }
 
+static void
+SpreadGrenadeBlast(uint8 iteration, const CVector &position, RwRGBA &color)
+{
+	float ff = ((float)iteration * 0.65f);
+	for (int i = 0; i < 10 * ff; i++) {
+		uint8 x = CGeneral::GetRandomNumber(), y = CGeneral::GetRandomNumber(), z = CGeneral::GetRandomNumber();
+		CVector pos(x - 128, y - 128, (z % 128) + 1);
+
+		pos.Normalise();
+		pos *= ff / 5.0f;
+		pos += position;
+		pos.z += 0.5f;
+		CParticle::AddParticle(PARTICLE_EXPLOSION_LARGE, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3.0f, 3.0f), CGeneral::GetRandomNumberInRange(-180.0f, 180.0f));
+	}
+}
+
+static void
+AddJetFlame(CEntity *victim)
+{
+	CVehicle *veh = (CVehicle*)victim;
+	uint8 component = CAR_WING_LR;
+
+	// miami leftover
+	if (veh->IsBike())
+		component = BIKE_FORKS_REAR;
+
+	if (veh->IsComponentPresent(component)) {
+		CVector componentPos;
+		veh->GetComponentWorldPosition(component, componentPos);
+		CParticle::AddJetExplosion(componentPos, 1.5f, 0.0f);
+	}
+}
+
 void
 CExplosion::Update()
 {
@@ -373,18 +418,7 @@ CExplosion::Update()
 				if (someTime >= 3500) {
 					if (explosion.m_pVictimEntity != nil && !explosion.m_bIsBoat) {
 						if ((CGeneral::GetRandomNumber() & 0xF) == 0) {
-							CVehicle *veh = (CVehicle*)explosion.m_pVictimEntity;
-							uint8 component = CAR_WING_LR;
-
-							// miami leftover
-							if (veh->IsBike())
-								component = BIKE_FORKS_REAR;
-
-							if (veh->IsComponentPresent(component)) {
-								CVector componentPos;
-								veh->GetComponentWorldPosition(component, componentPos);
-								CParticle::AddJetExplosion(componentPos, 1.5f, 0.0f);
-							}
+							AddJetFlame(explosion.m_pVictimEntity);
 						}
 						if (CTimer::GetTimeInMilliseconds() > explosion.m_fStartTime) {
 							explosion.m_fStartTime = CTimer::GetTimeInMilliseconds() + 125 + (CGeneral::GetRandomNumber() & 0x7F);
@@ -413,17 +447,7 @@ CExplosion::Update()
 			case EXPLOSION_TANK_GRENADE:
 			case EXPLOSION_HELI_BOMB:
 				if (explosion.m_nIteration < 5) {
-					float ff = ((float)explosion.m_nIteration * 0.65f);
-					for (int i = 0; i < 10 * ff; i++) {
-						uint8 x = CGeneral::GetRandomNumber(), y = CGeneral::GetRandomNumber(), z = CGeneral::GetRandomNumber();
-						CVector pos(x - 128, y - 128, (z % 128) + 1);
-
-						pos.Normalise();
-						pos *= ff / 5.0f;
-						pos += explosion.m_vecPosition;
-						pos.z += 0.5f;
-						CParticle::AddParticle(PARTICLE_EXPLOSION_LARGE, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3.0f, 3.0f), CGeneral::GetRandomNumberInRange(-180.0f, 180.0f));
-					}
+					SpreadGrenadeBlast(explosion.m_nIteration, explosion.m_vecPosition, color);
 				}
 				break;
 			}
@@ -439,14 +463,14 @@ bool
 CExplosion::TestForExplosionInArea(eExplosionType type, float x1, float x2, float y1, float y2, float z1, float z2)
 {
 	for (int i = 0; i < ARRAY_SIZE(gaExplosion); i++) {
-		if (gaExplosion[i].m_nIteration != 0) {
-			if (type == gaExplosion[i].m_ExplosionType) {
-				if (gaExplosion[i].m_vecPosition.x >= x1 && gaExplosion[i].m_vecPosition.x <= x2) {
-					if (gaExplosion[i].m_vecPosition.y >= y1 && gaExplosion[i].m_vecPosition.y <= y2) {
-						if (gaExplosion[i].m_vecPosition.z >= z1 && gaExplosion[i].m_vecPosition.z <= z2)
-							return true;
-					}
-				}
+		if (gaExplosion[i].m_nIteration == 0)
+			continue;
+		if (type != gaExplosion[i].m_ExplosionType)
+			continue;
+		if (gaExplosion[i].m_vecPosition.x >= x1 && gaExplosion[i].m_vecPosition.x <= x2) {
+			if (gaExplosion[i].m_vecPosition.y >= y1 && gaExplosion[i].m_vecPosition.y <= y2) {
+				if (gaExplosion[i].m_vecPosition.z >= z1 && gaExplosion[i].m_vecPosition.z <= z2)
+					return true;
 			}
 		}
 	}
