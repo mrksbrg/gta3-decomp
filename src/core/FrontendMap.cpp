@@ -62,6 +62,18 @@ const CRGBA HEADER_COLOR(0, 0, 0, 255);
 		fMapSize *= z2; \
 	} while(0) \
 
+static void
+MoveCrosshair(CMenuManager *menu, CVector2D &crosshair)
+{
+	if (menu->m_nMenuFadeAlpha != 255 && !menu->m_bShowMouse) {
+		crosshair.x = SCREEN_WIDTH / 2;
+		crosshair.y = SCREEN_HEIGHT / 2;
+	} else if (menu->m_bShowMouse) {
+		crosshair.x = menu->m_nMousePosX;
+		crosshair.y = menu->m_nMousePosY;
+	}
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -137,13 +149,7 @@ CMenuManager::PrintMap(void)
 	CRadar::DrawBlips();
 	static CVector2D mapCrosshair;
 
-	if (m_nMenuFadeAlpha != 255 && !m_bShowMouse) {
-		mapCrosshair.x = SCREEN_WIDTH / 2;
-		mapCrosshair.y = SCREEN_HEIGHT / 2;
-	} else if (m_bShowMouse) {
-		mapCrosshair.x = m_nMousePosX;
-		mapCrosshair.y = m_nMousePosY;
-	}
+	MoveCrosshair(this, mapCrosshair);
 
 	CSprite2d::DrawRect(CRect(mapCrosshair.x - MENU_X(1.0f), 0.0f,
 		mapCrosshair.x + MENU_X(1.0f), SCREEN_HEIGHT),
