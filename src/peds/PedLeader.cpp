@@ -230,6 +230,13 @@ CopyTargetOfLeader(CPed *ped)
 	}
 }
 
+static void
+CopyObjectiveOfLeader(CPed *ped)
+{
+	ped->SetObjective(ped->m_leader->m_objective);
+	ped->m_objectiveTimer = ped->m_leader->m_objectiveTimer;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -301,8 +308,7 @@ CPed::UpdateFromLeader(void)
 				case OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE:
 				case OBJECTIVE_WAIT_IN_CAR:
 				case OBJECTIVE_FOLLOW_ROUTE:
-					SetObjective(m_leader->m_objective);
-					m_objectiveTimer = m_leader->m_objectiveTimer;
+					CopyObjectiveOfLeader(this);
 					break;
 				case OBJECTIVE_GUARD_SPOT:
 					SetObjective(OBJECTIVE_GUARD_SPOT, m_leader->m_vecSeekPosEx);
