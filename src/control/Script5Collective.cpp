@@ -489,6 +489,18 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static void
+AddPedToCollective(CPed *pPed, int colIndex)
+{
+	if (pPed && !pPed->IsPlayer() && pPed->CharCreatedBy != MISSION_CHAR && pPed->m_nPedType != PEDTYPE_COP) {
+		int index = CTheScripts::FindFreeSlotInCollectiveArray();
+		if (index > -1) {
+			CTheScripts::CollectiveArray[index].colIndex = colIndex;
+			CTheScripts::CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPed);
+		}
+	}
+}
+
 int CTheScripts::AddPedsInVehicleToCollective(int index)
 {
 	int colIndex = NextFreeCollectiveIndex;
@@ -496,22 +508,10 @@ int CTheScripts::AddPedsInVehicleToCollective(int index)
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(index);
 	script_assert(pVehicle);
 	CPed* pDriver = pVehicle->pDriver;
-	if (pDriver && !pDriver->IsPlayer() && pDriver->CharCreatedBy != MISSION_CHAR && pDriver->m_nPedType != PEDTYPE_COP) {
-		int index = FindFreeSlotInCollectiveArray();
-		if (index > -1) {
-			CollectiveArray[index].colIndex = colIndex;
-			CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pDriver);
-		}
-	}
+	AddPedToCollective(pDriver, colIndex);
 	for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
 		CPed* pPassenger = pVehicle->pPassengers[i];
-		if (pPassenger && !pPassenger->IsPlayer() && pPassenger->CharCreatedBy != MISSION_CHAR && pPassenger->m_nPedType != PEDTYPE_COP) {
-			int index = FindFreeSlotInCollectiveArray();
-			if (index > -1) {
-				CollectiveArray[index].colIndex = colIndex;
-				CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPassenger);
-			}
-		}
+		AddPedToCollective(pPassenger, colIndex);
 	}
 	return colIndex;
 }
@@ -526,33 +526,15 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 	for (int16 i = 0; i < numFound; i++) {
 		if (pEntities[i]->GetType() == ENTITY_TYPE_PED) {
 			CPed* pPed = (CPed*)pEntities[i];
-			if (pPed && !pPed->IsPlayer() && pPed->CharCreatedBy != MISSION_CHAR && pPed->m_nPedType != PEDTYPE_COP) {
-				int index = FindFreeSlotInCollectiveArray();
-				if (index > -1) {
-					CollectiveArray[index].colIndex = colIndex;
-					CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPed);
-				}
-			}
+			AddPedToCollective(pPed, colIndex);
 		}
 		else if (pEntities[i]->GetType() == ENTITY_TYPE_VEHICLE) {
 			CVehicle* pVehicle = (CVehicle*)pEntities[i];
 			CPed* pDriver = pVehicle->pDriver;
-			if (pDriver && !pDriver->IsPlayer() && pDriver->CharCreatedBy != MISSION_CHAR && pDriver->m_nPedType != PEDTYPE_COP) {
-				int index = FindFreeSlotInCollectiveArray();
-				if (index > -1) {
-					CollectiveArray[index].colIndex = colIndex;
-					CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pDriver);
-				}
-			}
+			AddPedToCollective(pDriver, colIndex);
 			for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
 				CPed* pPassenger = pVehicle->pPassengers[i];
-				if (pPassenger && !pPassenger->IsPlayer() && pPassenger->CharCreatedBy != MISSION_CHAR && pPassenger->m_nPedType != PEDTYPE_COP) {
-					int index = FindFreeSlotInCollectiveArray();
-					if (index > -1) {
-						CollectiveArray[index].colIndex = colIndex;
-						CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPassenger);
-					}
-				}
+				AddPedToCollective(pPassenger, colIndex);
 			}
 		}
 	}
