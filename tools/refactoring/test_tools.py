@@ -1974,7 +1974,7 @@ class Lanes(unittest.TestCase):
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s and campaign/lap2-01 at \w+, merged together" % tip[:10])
         self.assertNotIn(", merged with master", self.results("lap1"))  # that is for a branch played by itself
         self.combine("campaign/lap1-01")
-        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
+        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2, the merged src/ is tree [0-9a-f]{40}\n" % tip)
         self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
     def test_the_merged_code_is_remembered(self):
