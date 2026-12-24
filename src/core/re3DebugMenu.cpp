@@ -399,6 +399,15 @@ AddMatFXMenu(void)
 }
 #endif
 
+static void
+AddCarMenu(void)
+{
+	DebugMenuAddCmd("Game", "Fix Car", FixCar);
+	DebugMenuAddCmd("Game", "Place Car on Road", PlaceOnRoad);
+	DebugMenuAddCmd("Game", "Switch car collision", SwitchCarCollision);
+	DebugMenuAddCmd("Game", "Toggle Comedy Controls", ToggleComedy);
+}
+
 void
 DebugMenuPopulate(void)
 {
@@ -487,10 +496,7 @@ extern bool gbRenderWorld2;
 #ifdef MENU_MAP
 		DebugMenuAddCmd("Game", "Teleport to map waypoint", TeleportToWaypoint);
 #endif
-		DebugMenuAddCmd("Game", "Fix Car", FixCar);
-		DebugMenuAddCmd("Game", "Place Car on Road", PlaceOnRoad);
-		DebugMenuAddCmd("Game", "Switch car collision", SwitchCarCollision);
-		DebugMenuAddCmd("Game", "Toggle Comedy Controls", ToggleComedy);
+		AddCarMenu();
 
 		DebugMenuAddVarBool8("Game", "Toggle popping heads on headshot", &CPed::bPopHeadsOnHeadshot, nil);
 
