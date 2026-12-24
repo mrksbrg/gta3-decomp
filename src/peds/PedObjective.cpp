@@ -686,6 +686,17 @@ AttackOrApproachIntruder(CPed *ped, float distWithTargetSc)
 	ped->SetAttackTimer(1000);
 }
 
+static void
+FollowRoute(CPed *ped)
+{
+	if (ped->HaveReachedNextPointOnRoute(1.0f)) {
+		int nextPoint = ped->GetNextPointOnRoute();
+		ped->m_nextRoutePointPos = CRouteNode::GetPointPosition(nextPoint);
+	} else {
+		ped->SetSeek(ped->m_nextRoutePointPos, 0.8f);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1369,12 +1380,7 @@ CPed::ProcessObjective(void)
 			break;
 		}
 		case OBJECTIVE_FOLLOW_ROUTE:
-			if (HaveReachedNextPointOnRoute(1.0f)) {
-				int nextPoint = GetNextPointOnRoute();
-				m_nextRoutePointPos = CRouteNode::GetPointPosition(nextPoint);
-			} else {
-				SetSeek(m_nextRoutePointPos, 0.8f);
-			}
+			FollowRoute(this);
 			break;
 		case OBJECTIVE_SOLICIT_VEHICLE:
 			if (m_carInObjective) {
