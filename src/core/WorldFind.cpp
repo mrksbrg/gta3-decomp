@@ -25,6 +25,13 @@
 
 CColPoint gaTempSphereColPoints[MAX_COLLISION_POINTS];
 
+static void
+AddFoundEntity(CEntity **entities, int16 *count, CEntity *entity)
+{
+	if(entities) entities[*count] = entity;
+	++*count;
+}
+
 void
 CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, float radius, bool ignoreZ, int16 *numObjects,
                                      int16 lastObject, CEntity **objects)
@@ -44,11 +51,20 @@ CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, floa
 				objDistSqr = diff.MagnitudeSqr();
 
 			if(objDistSqr < radiusSqr && *numObjects < lastObject) {
-				if(objects) { objects[*numObjects] = object; }
-				(*numObjects)++;
+				AddFoundEntity(objects, numObjects, object);
 			}
 		}
 	}
+}
+
+static int
+LimitMinSector(const CVector &centre, float radius, int &minX)
+{
+	if(minX <= 0) minX = 0;
+
+	int minY = CWorld::GetSectorIndexY(centre.y - radius);
+	if(minY <= 0) minY = 0;
+	return minY;
 }
 
 void
@@ -57,10 +73,7 @@ CWorld::FindObjectsInRange(Const CVector &centre, float radius, bool ignoreZ, in
                            bool checkObjects, bool checkDummies)
 {
 	int minX = GetSectorIndexX(centre.x - radius);
-	if(minX <= 0) minX = 0;
-
-	int minY = GetSectorIndexY(centre.y - radius);
-	if(minY <= 0) minY = 0;
+	int minY = LimitMinSector(centre, radius, minX);
 
 	int maxX = GetSectorIndexX(centre.x + radius);
 #ifdef FIX_BUGS
@@ -208,10 +221,7 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	CEntity *foundE = nil;
 
 	int minX = GetSectorIndexX(centre.x - radius);
-	if(minX <= 0) minX = 0;
-
-	int minY = GetSectorIndexY(centre.y - radius);
-	if(minY <= 0) minY = 0;
+	int minY = LimitMinSector(centre, radius, minX);
 
 	int maxX = GetSectorIndexX(centre.x + radius);
 #ifdef FIX_BUGS
@@ -268,18 +278,38 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 				                                     centre, radius, entityToIgnore, ignoreSomeObjects);
 				if(foundE) return foundE;
 			}
-			if(checkDummies) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], centre,
-				                                     radius, entityToIgnore, false);
-				if(foundE) return foundE;
+			if(!checkDummies)
+				continue;
+			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], centre,
+			                                     radius, entityToIgnore, false);
+			if(foundE) return foundE;
 
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP],
-				                                     centre, radius, entityToIgnore, false);
-				if(foundE) return foundE;
-			}
+			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP],
+			                                     centre, radius, entityToIgnore, false);
+			if(foundE) return foundE;
 		}
 	}
 	return foundE;
+}
+
+static bool
+CanSphereHit(CEntity *e, CEntity *entityToIgnore, bool ignoreSomeObjects)
+{
+	return e != entityToIgnore && e->bUsesCollision &&
+		!(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
+}
+
+static bool
+IsCarButNoDodo(CEntity *e)
+{
+	return ((CVehicle *)e)->m_vehType == VEHICLE_TYPE_CAR && e->GetModelIndex() != MI_DODO;
+}
+
+static bool
+ReachesCar(float distance, CEntity *e, CColModel *eCol, float radius)
+{
+	return e->IsVehicle() && IsCarButNoDodo(e) &&
+		radius + eCol->boundingBox.max.x > distance;
 }
 
 CEntity *
@@ -314,8 +344,7 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float rad
 		if(e->m_scanCode != GetCurrentScanCode()) {
 			e->m_scanCode = GetCurrentScanCode();
 
-			if(e != entityToIgnore && e->bUsesCollision &&
-			   !(ignoreSomeObjects && CameraToIgnoreThisObject(e))) {
+			if(CanSphereHit(e, entityToIgnore, ignoreSomeObjects)) {
 #ifdef FIX_BUGS
 				CVector diff = spherePos - e->GetBoundCentre();
 #else
@@ -330,8 +359,7 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float rad
 					                                 gaTempSphereColPoints, nil, nil);
 
 					if(collidedSpheres != 0 ||
-					   (e->IsVehicle() && ((CVehicle *)e)->m_vehType == VEHICLE_TYPE_CAR && e->GetModelIndex() != MI_DODO &&
-					    radius + eCol->boundingBox.max.x > distance)) {
+					   (ReachesCar(distance, e, eCol, radius))) {
 						return e;
 					}
 				}
@@ -402,23 +430,29 @@ CWorld::FindObjectsKindaColliding(const CVector &position, float radius, bool bC
 	}
 }
 
+static float
+FindDistance(bool bCheck2DOnly, CEntity *pEntity, const CVector &position)
+{
+	float fMagnitude = 0.0f;
+	if(bCheck2DOnly)
+		fMagnitude = (position - pEntity->GetPosition()).Magnitude2D();
+	else
+		fMagnitude = (position - pEntity->GetPosition()).Magnitude();
+	return fMagnitude;
+}
+
 void
 CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &position, float radius, bool bCheck2DOnly,
                                             int16 *nCollidingEntities, int16 maxEntitiesToFind, CEntity **aEntities)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CEntity *pEntity = (CEntity *)pNode->item;
-		if(pEntity->m_scanCode != GetCurrentScanCode()) {
-			pEntity->m_scanCode = GetCurrentScanCode();
-			float fMagnitude = 0.0f;
-			if(bCheck2DOnly)
-				fMagnitude = (position - pEntity->GetPosition()).Magnitude2D();
-			else
-				fMagnitude = (position - pEntity->GetPosition()).Magnitude();
-			if(pEntity->GetBoundRadius() + radius > fMagnitude && *nCollidingEntities < maxEntitiesToFind) {
-				if(aEntities) aEntities[*nCollidingEntities] = pEntity;
-				++*nCollidingEntities;
-			}
+		if(pEntity->m_scanCode == GetCurrentScanCode())
+			continue;
+		pEntity->m_scanCode = GetCurrentScanCode();
+		float fMagnitude = FindDistance(bCheck2DOnly, pEntity, position);
+		if(pEntity->GetBoundRadius() + radius > fMagnitude && *nCollidingEntities < maxEntitiesToFind) {
+			AddFoundEntity(aEntities, nCollidingEntities, pEntity);
 		}
 	}
 }
@@ -495,8 +529,7 @@ CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vec
 			   fRadius + entityPos.y >= vecStartPos.y && entityPos.y - fRadius <= vecEndPos.y &&
 			   fRadius + entityPos.z >= vecStartPos.z && entityPos.z - fRadius <= vecEndPos.z &&
 			   *nIntersecting < maxEntitiesToFind) {
-				if(aEntities) aEntities[*nIntersecting] = pEntity;
-				++*nIntersecting;
+				AddFoundEntity(aEntities, nIntersecting, pEntity);
 			}
 		}
 	}
@@ -577,8 +610,7 @@ CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList &list, cons
 			sphere.radius = pEntity->GetBoundRadius();
 			sphere.center = Multiply3x3(vecDistance, matrix);
 			if(CCollision::TestSphereBox(sphere, boundingBox) && *nEntitiesFound < maxEntitiesToFind) {
-				if(aEntities) aEntities[*nEntitiesFound] = pEntity;
-				++*nEntitiesFound;
+				AddFoundEntity(aEntities, nEntitiesFound, pEntity);
 			}
 		}
 	}
@@ -649,8 +681,7 @@ CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVec
 			   entityPos.x - fRadius <= vecEndPos.x && fRadius + entityPos.y >= vecStartPos.y &&
 			   entityPos.y - fRadius <= vecEndPos.y && fRadius + entityPos.z >= vecStartPos.z &&
 			   entityPos.z - fRadius <= vecEndPos.z && *nIntersecting < maxEntitiesToFind) {
-				if(aEntities) aEntities[*nIntersecting] = pEntity;
-				++*nIntersecting;
+				AddFoundEntity(aEntities, nIntersecting, pEntity);
 			}
 		}
 	}

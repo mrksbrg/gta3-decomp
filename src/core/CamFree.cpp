@@ -154,6 +154,95 @@ ResetFromTopDown(CCam *cam, CVector &Dist, const float MaxDist, const CVector &T
 	}
 }
 
+static bool
+HasDetonatorOrBat(CCam *cam)
+{
+	return ((CPed*)cam->CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
+		((CPed*)cam->CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT;
+}
+
+static void
+PlaceCamBehindPed(CCam *cam, const float BaseOffset, float CamDist, CVector &TargetCoors)
+{
+	if(TheCamera.m_bUseTransitionBeta)
+		cam->Beta = CGeneral::GetATanOfXY(-Cos(cam->m_fTransitionBeta), -Sin(cam->m_fTransitionBeta));
+
+	cam->Front = CVector(Cos(cam->Alpha) * Cos(cam->Beta), Cos(cam->Alpha) * Sin(cam->Beta), Sin(cam->Alpha));
+	cam->Source = TargetCoors - cam->Front*CamDist;
+	TargetCoors.z -= BaseOffset;	// now get back to the real target coors again
+
+	cam->m_cvecTargetCoorsForFudgeInter = TargetCoors;
+
+
+	cam->Front = TargetCoors - cam->Source;
+	cam->Front.Normalise();
+}
+
+static bool
+IsShootingWithAim(CCam *cam)
+{
+	bool Shooting = IsFollowedPedShooting(cam);
+	if(HasDetonatorOrBat(cam))
+		Shooting = false;
+	return Shooting;
+}
+
+static void
+LimitFreeCamAngles(CCam *cam)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2.0f*PI;
+	while(cam->Beta < -PI) cam->Beta += 2.0f*PI;
+	if(cam->Alpha > DEGTORAD(45.0f)) cam->Alpha = DEGTORAD(45.0f);
+	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+}
+
+static void
+MoveCloserToPed(CCam *cam, float Near, float ViewPlaneWidth, const CVector &TargetCoors)
+{
+	float dist = MoveNearClipToCollision(cam, Near, ViewPlaneWidth);
+
+	// Move forward a bit
+	if(dist == 0.1f)
+		cam->Source += (TargetCoors - cam->Source)*0.3f;
+}
+
+static CEntity *
+MovePedCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
+{
+	CEntity *entity;
+	CWorld::pIgnoreEntity = nil;
+
+	float ViewPlaneHeight = Tan(DEGTORAD(cam->FOV) / 2.0f);
+	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
+	float Near = RwCameraGetNearClipPlane(Scene.camera);
+	float radius = ViewPlaneWidth*Near;
+	entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+	int i = 0;
+	while(entity){
+		MoveCloserToPed(cam, Near, ViewPlaneWidth, TargetCoors);
+
+		// Keep testing
+		Near = RwCameraGetNearClipPlane(Scene.camera);
+		radius = ViewPlaneWidth*Near;
+		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+
+		i++;
+		if(i > 5)
+			entity = nil;
+	}
+
+	cam->GetVectorsReadyForRW();
+	return entity;
+}
+
+static void
+MovePedCamToCollision(CCam *cam, float PedColDist, const CColPoint &colPoint)
+{
+	cam->Source = colPoint.point;
+	if(PedColDist < DEFAULT_NEAR + 0.3f)
+		RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -173,10 +262,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	CVector Dist = Source - TargetCoors;
 	CVector ToCam;
 
-	bool Shooting = IsFollowedPedShooting(this);
-	if(((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
-	   ((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
-		Shooting = false;
+	bool Shooting = IsShootingWithAim(this);
 
 
 	ResetFromTopDown(this, Dist, MaxDist, TargetCoors);
@@ -189,10 +275,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	// Alpha positive is looking up
 	float GroundDist = Dist.Magnitude2D();
 	LookAroundPed(this, Dist, GroundDist);
-	while(Beta >= PI) Beta -= 2.0f*PI;
-	while(Beta < -PI) Beta += 2.0f*PI;
-	if(Alpha > DEGTORAD(45.0f)) Alpha = DEGTORAD(45.0f);
-	else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
+	LimitFreeCamAngles(this);
 
 
 	float BetaDiff = TargetOrientation+PI - Beta;
@@ -201,18 +284,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	UpdateAlphaAndRotation(this, BetaDiff, Shooting, TargetOrientation);
 
 
-	if(TheCamera.m_bUseTransitionBeta)
-		Beta = CGeneral::GetATanOfXY(-Cos(m_fTransitionBeta), -Sin(m_fTransitionBeta));
-
-	Front = CVector(Cos(Alpha) * Cos(Beta), Cos(Alpha) * Sin(Beta), Sin(Alpha));
-	Source = TargetCoors - Front*CamDist;
-	TargetCoors.z -= BaseOffset;	// now get back to the real target coors again
-
-	m_cvecTargetCoorsForFudgeInter = TargetCoors;
-
-
-	Front = TargetCoors - Source;
-	Front.Normalise();
+	PlaceCamBehindPed(this, BaseOffset, CamDist, TargetCoors);
 
 
 
@@ -238,37 +310,10 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
 			}
 		}else{
-			Source = colPoint.point;
-			if(PedColDist < DEFAULT_NEAR + 0.3f)
-				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+			MovePedCamToCollision(this, PedColDist, colPoint);
 		}
 	}
-	CWorld::pIgnoreEntity = nil;
-
-	float ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
-	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
-	float Near = RwCameraGetNearClipPlane(Scene.camera);
-	float radius = ViewPlaneWidth*Near;
-	entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
-	int i = 0;
-	while(entity){
-		float dist = MoveNearClipToCollision(this, Near, ViewPlaneWidth);
-
-		// Move forward a bit
-		if(dist == 0.1f)
-			Source += (TargetCoors - Source)*0.3f;
-
-		// Keep testing
-		Near = RwCameraGetNearClipPlane(Scene.camera);
-		radius = ViewPlaneWidth*Near;
-		entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
-
-		i++;
-		if(i > 5)
-			entity = nil;
-	}
-
-	GetVectorsReadyForRW();
+	entity = MovePedCamOutOfWalls(this, TargetCoors);
 }
 
 static bool
@@ -739,6 +784,112 @@ ChangeBetaByStep(CCam *cam, float betaSpeedFromStickX, bool mouseChangesBeta)
 	cam->Beta = betaChangePerFrame + cam->Beta;
 }
 
+static CVector
+TurnTurretWithCam(CCam *cam, CVehicle *car)
+{
+	float &carGunLR = ((CAutomobile*)car)->m_fCarGunLR;
+	CVector hi = Multiply3x3(cam->Front, car->GetMatrix());
+
+	// III/VC's firetruck turret angle is reversed
+	float angleToFace = (car->GetModelIndex() == MI_FIRETRUCK ? -hi.Heading() : hi.Heading());
+
+	if (angleToFace <= carGunLR + PI) {
+		if (angleToFace < carGunLR - PI)
+			angleToFace = angleToFace + TWOPI;
+	} else {
+		angleToFace = angleToFace - TWOPI;
+	}
+
+	float neededTurn = TurnTurretTowards(angleToFace, car, carGunLR);
+	return hi;
+}
+
+static void
+SetFrontAndTurret(CCam *cam, const CVector&CameraTarget, const CVector &TargetCoors, CVehicle *car)
+{
+	KeepCamAboveWater(cam, CameraTarget);
+	cam->Front = TargetCoors - cam->Source;
+
+	// -------- LCS specific part ends
+
+	cam->GetVectorsReadyForRW();
+	// SA
+	// gTargetCoordsForLookingBehind = TargetCoors;
+
+	// SA code from CAutomobile::TankControl/FireTruckControl.
+	if (car->GetModelIndex() == MI_RHINO || car->GetModelIndex() == MI_FIRETRUCK) {
+
+		CVector hi = TurnTurretWithCam(cam, car);
+
+		// Because firetruk turret also has Y movement
+		if (car->GetModelIndex() == MI_FIRETRUCK) {
+			RaiseTurret(car, hi);
+		}
+	}
+}
+
+static bool
+ShouldCorrectAlpha(CVehicle *car, bool isCar, float &xMovement, float &yMovement)
+{
+	bool correctAlpha = true;
+	//	if (SA checks if we aren't in work car, why?) {
+	if (!isCar || car->GetModelIndex() != MI_YARDIE) {
+		correctAlpha = false;
+	}
+	else {
+		xMovement = 0.0f;
+		yMovement = 0.0f;
+	}
+	return correctAlpha;
+}
+
+static void
+PlaceCamBehindCar(CCam *cam, CVehicle *car)
+{
+	cam->ResetStatics = false;
+	cam->Rotating = false;
+	cam->m_bCollisionChecksOn = true;
+	// TheCamera.m_bResetOldMatrix = 1;
+
+	// Garage exit cam is not working well in III...
+	// if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
+	// {
+	TurnCamBehindCar(cam, car);
+}
+
+static void
+ApplyCarCamAngles(CCam *cam, float &lastAlpha, float &lastBeta)
+{
+	// Prevent unsignificant angle changes
+	IgnoreTinyAngleChange(cam->Alpha, lastAlpha);
+
+	IgnoreTinyAngleChange(cam->Beta, lastBeta);
+
+	SetFrontAndDirections(cam);
+}
+
+static void
+IgnoreMovementUnlessForward(uint8 nextDirectionIsForward, float &xMovement, float &yMovement)
+{
+	if (!nextDirectionIsForward) {
+		yMovement = 0.0f;
+		xMovement = 0.0f;
+	}
+}
+
+static CVector
+FindPosBehind(const CVector &TargetCoors, const CVector &nextFront, float distance)
+{
+	return TargetCoors - nextFront * distance;
+}
+
+static void
+SlowDownUpwardMovement(float &yMovement)
+{
+	if (yMovement > 0.0)
+		yMovement = yMovement * 0.5;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -847,15 +998,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// Called when we just entered the car, just started to look behind or returned back from looking left, right or behind
 	if (ShouldResetCarCam(this)) {
-		ResetStatics = false;
-		Rotating = false;
-		m_bCollisionChecksOn = true;
-		// TheCamera.m_bResetOldMatrix = 1;
-
-		// Garage exit cam is not working well in III...
-		// if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
-		// {
-		TurnCamBehindCar(this, car);
+		PlaceCamBehindCar(this, car);
 		// }
 
 		m_aTargetHistoryPosOne = TargetCoors - nextDistance * Front;
@@ -915,22 +1058,11 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float xMovement = Abs(stickX) * (FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
 	float yMovement = Abs(stickY) * (FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
 
-	bool correctAlpha = true;
-	//	if (SA checks if we aren't in work car, why?) {
-	if (!isCar || car->GetModelIndex() != MI_YARDIE) {
-		correctAlpha = false;
-	}
-	else {
-		xMovement = 0.0f;
-		yMovement = 0.0f;
-	}
+	bool correctAlpha = ShouldCorrectAlpha(car, isCar, xMovement, yMovement);
 	//	} else
 	//		yMovement = 0.0;
 
-	if (!nextDirectionIsForward) {
-		yMovement = 0.0f;
-		xMovement = 0.0f;
-	}
+	IgnoreMovementUnlessForward(nextDirectionIsForward, xMovement, yMovement);
 
 	if (camSetArrPos == 0 || camSetArrPos == 7) {
 		// This is not working on cars as SA
@@ -938,8 +1070,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		AddSteeringToCamMovement(this, pad, car, yMovement);
 	}
 
-	if (yMovement > 0.0)
-		yMovement = yMovement * 0.5;
+	SlowDownUpwardMovement(yMovement);
 
 	bool mouseChangesBeta = false;
 
@@ -1012,12 +1143,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	LimitCarCamAlpha(this, -CARCAM_SET[camSetArrPos][14], maxAlphaAllowed);
 
-	// Prevent unsignificant angle changes
-	IgnoreTinyAngleChange(Alpha, lastAlpha);
-
-	IgnoreTinyAngleChange(Beta, lastBeta);
-
-	SetFrontAndDirections(this);
+	ApplyCarCamAngles(this, lastAlpha, lastBeta);
 
 	Source = TargetCoors - newDistance * Front;
 
@@ -1028,13 +1154,9 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float nextFrontY = -(Sin(Beta) * Cos(nextAlpha));
 	float nextFrontZ = Sin(nextAlpha);
 
-	m_aTargetHistoryPosOne.x = TargetCoors.x - nextFrontX * nextDistance;
-	m_aTargetHistoryPosOne.y = TargetCoors.y - nextFrontY * nextDistance;
-	m_aTargetHistoryPosOne.z = TargetCoors.z - nextFrontZ * nextDistance;
-
-	m_aTargetHistoryPosTwo.x = TargetCoors.x - nextFrontX * newDistance;
-	m_aTargetHistoryPosTwo.y = TargetCoors.y - nextFrontY * newDistance;
-	m_aTargetHistoryPosTwo.z = TargetCoors.z - nextFrontZ * newDistance;
+	CVector nextFront(nextFrontX, nextFrontY, nextFrontZ);
+	m_aTargetHistoryPosOne = FindPosBehind(TargetCoors, nextFront, nextDistance);
+	m_aTargetHistoryPosTwo = FindPosBehind(TargetCoors, nextFront, newDistance);
 
 	// SA calls SetColVarsVehicle in here
 	if (nextDirectionIsForward) {
@@ -1091,37 +1213,6 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			Source.z = 24.4f;
 	}
 
-	KeepCamAboveWater(this, CameraTarget);
-	Front = TargetCoors - Source;
-
-	// -------- LCS specific part ends
-
-	GetVectorsReadyForRW();
-	// SA
-	// gTargetCoordsForLookingBehind = TargetCoors;
-
-	// SA code from CAutomobile::TankControl/FireTruckControl.
-	if (car->GetModelIndex() == MI_RHINO || car->GetModelIndex() == MI_FIRETRUCK) {
-
-		float &carGunLR = ((CAutomobile*)car)->m_fCarGunLR;
-		CVector hi = Multiply3x3(Front, car->GetMatrix());
-
-		// III/VC's firetruck turret angle is reversed
-		float angleToFace = (car->GetModelIndex() == MI_FIRETRUCK ? -hi.Heading() : hi.Heading());
-
-		if (angleToFace <= carGunLR + PI) {
-			if (angleToFace < carGunLR - PI)
-				angleToFace = angleToFace + TWOPI;
-		} else {
-			angleToFace = angleToFace - TWOPI;
-		}
-
-		float neededTurn = TurnTurretTowards(angleToFace, car, carGunLR);
-
-		// Because firetruk turret also has Y movement
-		if (car->GetModelIndex() == MI_FIRETRUCK) {
-			RaiseTurret(car, hi);
-		}
-	}
+	SetFrontAndTurret(this, CameraTarget, TargetCoors, car);
 }
 #endif

@@ -85,6 +85,55 @@ cHandlingDataMgr::Initialise(void)
 	field_10 = 0.98f;
 }
 
+static void
+SetHandlingField(cHandlingDataMgr *manager, tHandlingData *&handling, int field, const char *word)
+{
+	int handlingId;
+
+	switch(field){
+	case  0:
+		handlingId = manager->FindExactWord(word, (const char*)VehicleNames, 14, NUMHANDLINGS);
+		assert(handlingId >= 0 && handlingId < NUMHANDLINGS);
+		handling = manager->GetHandlingData((tVehicleType)handlingId);
+		handling->nIdentifier = (tVehicleType)handlingId;
+		break;
+	case  1: handling->fMass = strtod(word, nil); break;
+	case  2: handling->Dimension.x = strtod(word, nil); break;
+	case  3: handling->Dimension.y = strtod(word, nil); break;
+	case  4: handling->Dimension.z = strtod(word, nil); break;
+	case  5: handling->CentreOfMass.x = strtod(word, nil); break;
+	case  6: handling->CentreOfMass.y = strtod(word, nil); break;
+	case  7: handling->CentreOfMass.z = strtod(word, nil); break;
+	case  8: handling->nPercentSubmerged = atoi(word); break;
+	case  9: handling->fTractionMultiplier = strtod(word, nil); break;
+	case 10: handling->fTractionLoss = strtod(word, nil); break;
+	case 11: handling->fTractionBias = strtod(word, nil); break;
+	case 12: handling->Transmission.nNumberOfGears = atoi(word); break;
+	case 13: handling->Transmission.fMaxVelocity = strtod(word, nil); break;
+	case 14: handling->Transmission.fEngineAcceleration = strtod(word, nil) * 0.4; break;
+	case 15: handling->Transmission.nDriveType = word[0]; break;
+	case 16: handling->Transmission.nEngineType = word[0]; break;
+	case 17: handling->fBrakeDeceleration = strtod(word, nil); break;
+	case 18: handling->fBrakeBias = strtod(word, nil); break;
+	case 19: handling->bABS = !!atoi(word); break;
+	case 20: handling->fSteeringLock = strtod(word, nil); break;
+	case 21: handling->fSuspensionForceLevel = strtod(word, nil); break;
+	case 22: handling->fSuspensionDampingLevel = strtod(word, nil); break;
+	case 23: handling->fSeatOffsetDistance = strtod(word, nil); break;
+	case 24: handling->fCollisionDamageMultiplier = strtod(word, nil); break;
+	case 25: handling->nMonetaryValue = atoi(word); break;
+	case 26: handling->fSuspensionUpperLimit = strtod(word, nil); break;
+	case 27: handling->fSuspensionLowerLimit = strtod(word, nil); break;
+	case 28: handling->fSuspensionBias = strtod(word, nil); break;
+	case 29:
+		sscanf(word, "%x", &handling->Flags);
+		handling->Transmission.Flags = handling->Flags;
+		break;
+	case 30: handling->FrontLights = atoi(word); break;
+	case 31: handling->RearLights = atoi(word); break;
+	}
+}
+
 void
 cHandlingDataMgr::LoadHandlingData(void)
 {
@@ -92,7 +141,7 @@ cHandlingDataMgr::LoadHandlingData(void)
 	char line[201];	// weird value
 	char delim[4];	// not sure
 	char *word;
-	int field, handlingId;
+	int field;
 	int keepGoing;
 	tHandlingData *handling;
 
@@ -128,48 +177,7 @@ cHandlingDataMgr::LoadHandlingData(void)
 			strcpy(delim, " \t");
 			// FIX: game seems to use a do-while loop here
 			for(word = strtok(line, delim); word; word = strtok(nil, delim)){
-				switch(field){
-				case  0:
-					handlingId = FindExactWord(word, (const char*)VehicleNames, 14, NUMHANDLINGS);
-					assert(handlingId >= 0 && handlingId < NUMHANDLINGS);
-					handling = &HandlingData[handlingId];
-					handling->nIdentifier = (tVehicleType)handlingId;
-					break;
-				case  1: handling->fMass = strtod(word, nil); break;
-				case  2: handling->Dimension.x = strtod(word, nil); break;
-				case  3: handling->Dimension.y = strtod(word, nil); break;
-				case  4: handling->Dimension.z = strtod(word, nil); break;
-				case  5: handling->CentreOfMass.x = strtod(word, nil); break;
-				case  6: handling->CentreOfMass.y = strtod(word, nil); break;
-				case  7: handling->CentreOfMass.z = strtod(word, nil); break;
-				case  8: handling->nPercentSubmerged = atoi(word); break;
-				case  9: handling->fTractionMultiplier = strtod(word, nil); break;
-				case 10: handling->fTractionLoss = strtod(word, nil); break;
-				case 11: handling->fTractionBias = strtod(word, nil); break;
-				case 12: handling->Transmission.nNumberOfGears = atoi(word); break;
-				case 13: handling->Transmission.fMaxVelocity = strtod(word, nil); break;
-				case 14: handling->Transmission.fEngineAcceleration = strtod(word, nil) * 0.4; break;
-				case 15: handling->Transmission.nDriveType = word[0]; break;
-				case 16: handling->Transmission.nEngineType = word[0]; break;
-				case 17: handling->fBrakeDeceleration = strtod(word, nil); break;
-				case 18: handling->fBrakeBias = strtod(word, nil); break;
-				case 19: handling->bABS = !!atoi(word); break;
-				case 20: handling->fSteeringLock = strtod(word, nil); break;
-				case 21: handling->fSuspensionForceLevel = strtod(word, nil); break;
-				case 22: handling->fSuspensionDampingLevel = strtod(word, nil); break;
-				case 23: handling->fSeatOffsetDistance = strtod(word, nil); break;
-				case 24: handling->fCollisionDamageMultiplier = strtod(word, nil); break;
-				case 25: handling->nMonetaryValue = atoi(word); break;
-				case 26: handling->fSuspensionUpperLimit = strtod(word, nil); break;
-				case 27: handling->fSuspensionLowerLimit = strtod(word, nil); break;
-				case 28: handling->fSuspensionBias = strtod(word, nil); break;
-				case 29:
-					sscanf(word, "%x", &handling->Flags);
-					handling->Transmission.Flags = handling->Flags;
-					break;
-				case 30: handling->FrontLights = atoi(word); break;
-				case 31: handling->RearLights = atoi(word); break;
-				}
+				SetHandlingField(this, handling, field, word);
 				field++;
 			}
 			ConvertDataToGameUnits(handling);

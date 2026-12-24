@@ -1312,9 +1312,15 @@ void CRadar::ShowRadarMarker(CVector pos, uint32 color, float radius) {
 	CTheScripts::ScriptDebugLine3D(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color);
 }
 
+static bool
+IsHudHidden(void)
+{
+	return TheCamera.m_WideScreenOn || !CHud::m_Wants_To_Draw_Hud;
+}
+
 void CRadar::ShowRadarTrace(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha)
 {
-	if ((TheCamera.m_WideScreenOn || !CHud::m_Wants_To_Draw_Hud)
+	if (IsHudHidden()
 #ifdef MENU_MAP
 	   && !CMenuManager::bMenuMapActive
 #endif
@@ -1327,7 +1333,7 @@ void CRadar::ShowRadarTrace(float x, float y, uint32 size, uint8 red, uint8 gree
 
 void CRadar::ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha, uint8 mode)
 {
-	if ((TheCamera.m_WideScreenOn || !CHud::m_Wants_To_Draw_Hud)
+	if (IsHudHidden()
 #ifdef MENU_MAP
 		&& !CMenuManager::bMenuMapActive
 #endif
@@ -1509,14 +1515,20 @@ void CRadar::TransformRealWorldPointToRadarSpace(CVector2D &out, const CVector2D
 	out.y = c * y - s * x;
 }
 
-void
-CRadar::CalculateCachedSinCos()
+static bool
+IsMapNorthUp(void)
 {
-	if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED
 #ifdef MENU_MAP
 		|| CMenuManager::bMenuMapActive
 #endif
-		) {
+		;
+}
+
+void
+CRadar::CalculateCachedSinCos()
+{
+	if (IsMapNorthUp()) {
 		cachedSin = 0.0f;
 		cachedCos = 1.0f;
 	} else if (TheCamera.GetLookDirection() == LOOKING_FORWARD) {
@@ -1547,6 +1559,15 @@ CRadar::InitFrontEndMap()
 	m_radarRange = 1000.0f; // doesn't mean anything, just affects the calculation in TransformRadarPointToScreenSpace
 }
 
+static void
+SwitchBlink(uint32 &lastChange, bool &show)
+{
+	if (CTimer::GetTimeInMillisecondsPauseMode() - lastChange > 500) {
+		lastChange = CTimer::GetTimeInMillisecondsPauseMode();
+		show = !show;
+	}
+}
+
 void
 CRadar::DrawYouAreHereSprite(float x, float y)
 {
@@ -1554,10 +1575,7 @@ CRadar::DrawYouAreHereSprite(float x, float y)
 	static bool show = true;
 
 	if (show) {
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastChange > 500) {
-			lastChange = CTimer::GetTimeInMillisecondsPauseMode();
-			show = !show;
-		}
+		SwitchBlink(lastChange, show);
 	} else {
 		if (CTimer::GetTimeInMillisecondsPauseMode() - lastChange > 200) {
 			lastChange = CTimer::GetTimeInMillisecondsPauseMode();

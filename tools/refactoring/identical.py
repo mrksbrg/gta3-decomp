@@ -17,7 +17,8 @@ and line numbers inside asserts and traces are left out of it.
 
 The comparison cannot see code that is not compiled, so a change is refused too when
 
-  - it touches a line that an #if switches off in this build, or a preprocessor line,
+  - it touches a line that an #if switches off in this build, or a preprocessor line, unless the
+    code is the same under every other setting of those switches too (settings.py),
   - a changed function leaves no trace in the object file: a trap instruction put into it
     changes nothing. That also finds a helper that is only called from dead code,
   - it changes something outside functions that is not a plain declaration.
@@ -495,6 +496,17 @@ def outside(text):
             if l.strip() and n not in inside and not re.match(r"\s*[\w:<>*&,\s~()\[\].]+;\s*$", l)]
 
 
+def moved_unseen(before, after, lines):
+    """The first (line, text) of switched-off code or of a directive that is in another function than
+    before, or None. `lines`: what this build sees of both texts. The order in the file may be the
+    same: a block that went into a helper right above its function."""
+    def owned(text, seen):
+        fs = cppscan.functions(text)
+        return [(n, "%s in %s" % (t, next((f.name for f in fs if f.start <= n <= f.end), "no function"))) for n, t in unseen(text, seen)]
+    odd = first_change(owned(before, lines[0]), owned(after, lines[1]))
+    return odd and (odd[0], odd[1].rsplit(" in ", 1)[0])
+
+
 def first_change(before, after):
     """The first (line, text) that is not in the same order in both lists, or None."""
     a, b = [t for _, t in before], [t for _, t in after]
@@ -688,15 +700,16 @@ def check_split(cc, old, new, files, texts, base, tip):
     order of several random calls in one expression, which order.py compares as optimised."""
     import order
     import splits
-    added = [f for f in files if texts[f][0] is None]
+    shared = [f for f in files if texts[f][0] is None and f.endswith(".h")]  # one new header at most
+    added = [f for f in files if texts[f][0] is None and f not in shared]
     originals = [f for f in files if f.endswith((".cpp", ".c")) and f not in added]
-    if len(originals) != 1 or not all(cc.compiles(f) for f in added + originals):
-        raise Refused("%s is new: only a split of one compiled file into itself and new ones can be compared" % added[0])
+    if len(originals) != 1 or not added or not all(cc.compiles(f) for f in added + originals):
+        raise Refused("%s is new: only a split of one compiled file into itself and new ones can be compared" % (added + shared)[0])
     original, together = originals[0], originals + added
-    problem = splits.pure_move(texts[original][0], [texts[f][1] for f in together])
+    problem = splits.split_problem(original, texts[original][0], texts[original][1], {f: texts[f][1] for f in added + shared}, tip)
     if problem:
         raise Refused(problem)
-    headers = [f for f in files if f not in together]
+    headers = [f for f in files if f not in together + shared]
     rest = check(cc, headers, base, tip, skip=together) if headers else ""
     with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
         job = lambda root, f: compile_text(cc, f, neutral(preprocess(cc, root, f)), pieces, " /Od")  # noqa: E731
@@ -775,11 +788,19 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
             for text in raw[side].values():
                 for name, lines in visible(text, root).items():
                     seen[side][name] |= lines
+        moved = {}  # the same lines in the same order, but in another function
+        dark = {}  # what this build cannot see, and other settings of the switches have to
         for f, (a, b) in texts.items():
             odd = first_change(unseen(a, seen[0][f.upper()]), unseen(b, seen[1][f.upper()]))
             if odd:
-                raise Refused("%s:%d is a preprocessor line or switched off in this build, so the comparison cannot see "
-                              "the change: %s" % ((f,) + odd))
+                dark[f] = "%s:%d is a preprocessor line or switched off in this build, so the comparison cannot see " \
+                          "the change: %s" % ((f,) + odd)
+                if headers:
+                    raise Refused(dark[f])
+            else:
+                odd = moved_unseen(a, b, (seen[0][f.upper()], seen[1][f.upper()]))
+                if odd:
+                    moved[f] = "%s:%d is behind an #if and in another function now: %s" % ((f,) + odd)
         flat = [{f: neutral(t) for f, t in raw[side].items()} for side in (0, 1)]
         todo = [f for f in units if flat[0][f] != flat[1][f]]
         jobs = [(f, pool.submit(compile_text, cc, f, flat[0][f]), pool.submit(compile_text, cc, f, flat[1][f])) for f in todo]
@@ -791,7 +812,15 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
                 raise Refused("not the same code in %s: %s" % (f, "; ".join(diff[:4]) + (" and %d more" % (len(diff) - 4) if len(diff) > 4 else "")))
         probes = [(f, fn) for f, pair in texts.items() for fn in new_functions(*pair)]
         list(pool.map(lambda p: probe(cc, new, p[0], texts[p[0]][1], p[1], objects), probes))
-    return "%d of %d files differ after preprocessing, %d functions probed" % (len(todo), len(units), len(probes))
+    more = ""
+    if dark or moved:
+        import settings
+        for f, why in list(dark.items()) + list(moved.items()):
+            reason, found = settings.check(cc, old, new, f, texts[f], (seen[0][f.upper()], seen[1][f.upper()]), f in moved)
+            if reason:
+                raise Refused("%s. Other settings do not prove it either: %s" % (why, reason))
+            more += "; %s: %s" % (f, found)
+    return "%d of %d files differ after preprocessing, %d functions probed%s" % (len(todo), len(units), len(probes), more)
 
 
 def probe(cc, root, f, text, function, objects):

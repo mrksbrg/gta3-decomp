@@ -84,13 +84,6 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 				else
 					for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(x, y), LOSARGS);
 			}
-
-			y1 = y2;
-			y2 = yend;
-			if(y1 < y2)
-				for(y = y1; y <= y2; y++) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
-			else
-				for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
 		} else {
 			// Step from right to left
 			float m = (point2.y - point1.y) / (point2.x - point1.x);
@@ -110,14 +103,14 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 				else
 					for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(x, y), LOSARGS);
 			}
-
-			y1 = y2;
-			y2 = yend;
-			if(y1 < y2)
-				for(y = y1; y <= y2; y++) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
-			else
-				for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
 		}
+
+		y1 = y2;
+		y2 = yend;
+		if(y1 < y2)
+			for(y = y1; y <= y2; y++) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
+		else
+			for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
 		return dist < 1.0f;
 	}
 
@@ -179,6 +172,19 @@ CWorld::ProcessLineOfSightSector(CSector &sector, const CColLine &line, CColPoin
 		return false;
 }
 
+static bool
+CanLineHitPed(bool deadPeds, CEntity *e)
+{
+	return e->bUsesCollision || deadPeds && ((CPed *)e)->m_nPedState == PED_DEAD;
+}
+
+static bool
+CanEntityBlockLine(bool deadPeds, CEntity *e, bool ignoreSomeObjects)
+{
+	return e != CWorld::pIgnoreEntity && (e->bUsesCollision || deadPeds) &&
+		!(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
+}
+
 bool
 CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist,
                                      CEntity *&entity, bool ignoreSeeThrough, bool ignoreSomeObjects)
@@ -193,13 +199,12 @@ CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColP
 
 	for(node = list.first; node; node = node->next) {
 		e = (CEntity *)node->item;
-		if(e->m_scanCode != GetCurrentScanCode() && e != pIgnoreEntity && (e->bUsesCollision || deadPeds) &&
-		   !(ignoreSomeObjects && CameraToIgnoreThisObject(e))) {
+		if(e->m_scanCode != GetCurrentScanCode() && CanEntityBlockLine(deadPeds, e, ignoreSomeObjects)) {
 			colmodel = nil;
 			e->m_scanCode = GetCurrentScanCode();
 
 			if(e->IsPed()) {
-				if(e->bUsesCollision || deadPeds && ((CPed *)e)->m_nPedState == PED_DEAD) {
+				if(CanLineHitPed(deadPeds, e)) {
 #ifdef PED_SKIN
 					if(IsClumpSkinned(e->GetClump()))
 						colmodel = ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))->AnimatePedColModelSkinned(e->GetClump());
@@ -390,16 +395,6 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 							return false;
 				}
 			}
-
-			y1 = y2;
-			y2 = yend;
-			if(y1 < y2) {
-				for(y = y1; y <= y2; y++)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-			} else {
-				for(y = y1; y >= y2; y--)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-			}
 		} else {
 			// Step from right to left
 			float m = (point2.y - point1.y) / (point2.x - point1.x);
@@ -427,22 +422,35 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 							return false;
 				}
 			}
+		}
 
-			y1 = y2;
-			y2 = yend;
-			if(y1 < y2) {
-				for(y = y1; y <= y2; y++)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-			} else {
-				for(y = y1; y >= y2; y--)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-			}
+		y1 = y2;
+		y2 = yend;
+		if(y1 < y2) {
+			for(y = y1; y <= y2; y++)
+				if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
+		} else {
+			for(y = y1; y >= y2; y--)
+				if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
 		}
 	}
 
 	return true;
 
 #undef LOSARGS
+}
+
+static bool
+AreDummiesClear(bool checkDummies, bool ignoreSeeThrough, const CColLine &line, CSector &sector)
+{
+	if(checkDummies) {
+		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES], line, ignoreSeeThrough))
+			return false;
+		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, ignoreSeeThrough))
+			return false;
+	}
+
+	return true;
 }
 
 bool
@@ -482,14 +490,13 @@ CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, bool 
 			return false;
 	}
 
-	if(checkDummies) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES], line, ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, ignoreSeeThrough))
-			return false;
-	}
+	return AreDummiesClear(checkDummies, ignoreSeeThrough, line, sector);
+}
 
-	return true;
+static bool
+CanBlockLine(CEntity *e, bool ignoreSomeObjects)
+{
+	return e != CWorld::pIgnoreEntity && !(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
 }
 
 bool
@@ -502,18 +509,18 @@ CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bo
 
 	for(node = list.first; node; node = node->next) {
 		e = (CEntity *)node->item;
-		if(e->m_scanCode != GetCurrentScanCode() && e->bUsesCollision) {
+		if(e->m_scanCode == GetCurrentScanCode() || !e->bUsesCollision)
+			continue;
 
-			e->m_scanCode = GetCurrentScanCode();
+		e->m_scanCode = GetCurrentScanCode();
 
-			if(e != pIgnoreEntity && !(ignoreSomeObjects && CameraToIgnoreThisObject(e))) {
+		if(!CanBlockLine(e, ignoreSomeObjects))
+			continue;
 
-				colmodel = CModelInfo::GetColModel(e->GetModelIndex());
+		colmodel = CModelInfo::GetColModel(e->GetModelIndex());
 
-				if(CCollision::TestLineOfSight(line, e->GetMatrix(), *colmodel, ignoreSeeThrough))
-					return false;
-			}
-		}
+		if(CCollision::TestLineOfSight(line, e->GetMatrix(), *colmodel, ignoreSeeThrough))
+			return false;
 	}
 
 	return true;

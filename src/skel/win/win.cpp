@@ -466,6 +466,61 @@ void _psPrintCpuInfo()
 /*
  *****************************************************************************
  */
+static bool
+IsWindows98OrLater(const OSVERSIONINFO &verInfo)
+{
+	return verInfo.dwMajorVersion > 4 || verInfo.dwMajorVersion == 4 && verInfo.dwMinorVersion != 0;
+}
+
+static void
+FindWindowsNTVersion(const OSVERSIONINFO &verInfo)
+{
+	if ( verInfo.dwMajorVersion == 4 )
+	{
+		debug("Operating System is WinNT\n");
+		_dwOperatingSystemVersion = OS_WINNT;
+	}
+	else if ( verInfo.dwMajorVersion == 5 )
+	{
+		debug("Operating System is Win2000\n");
+		_dwOperatingSystemVersion = OS_WIN2000;
+	}
+	else if ( verInfo.dwMajorVersion > 5 )
+	{
+		debug("Operating System is WinXP or greater\n");
+		_dwOperatingSystemVersion = OS_WINXP;
+	}
+}
+
+static void
+FindWindowsVersion(void)
+{
+	OSVERSIONINFO verInfo;
+	verInfo.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
+	
+	GetVersionEx(&verInfo);
+	
+	_dwOperatingSystemVersion = OS_WIN95;
+	
+	if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_NT )
+	{
+		FindWindowsNTVersion(verInfo);
+	}
+	else if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
+	{
+		if (IsWindows98OrLater(verInfo))
+		{
+			debug("Operating System is Win98\n");
+			_dwOperatingSystemVersion = OS_WIN98;
+		}
+		else
+		{
+			debug("Operating System is Win95\n");
+			_dwOperatingSystemVersion = OS_WIN95;
+		}
+	}
+}
+
 RwBool
 psInitialize(void)
 {
@@ -531,44 +586,7 @@ psInitialize(void)
 #ifndef _WIN64
 	_psPrintCpuInfo();
 #endif
-	OSVERSIONINFO verInfo;
-	verInfo.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
-	
-	GetVersionEx(&verInfo);
-	
-	_dwOperatingSystemVersion = OS_WIN95;
-	
-	if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_NT )
-	{
-		if ( verInfo.dwMajorVersion == 4 )
-		{
-			debug("Operating System is WinNT\n");
-			_dwOperatingSystemVersion = OS_WINNT;
-		}
-		else if ( verInfo.dwMajorVersion == 5 )
-		{
-			debug("Operating System is Win2000\n");
-			_dwOperatingSystemVersion = OS_WIN2000;
-		}
-		else if ( verInfo.dwMajorVersion > 5 )
-		{
-			debug("Operating System is WinXP or greater\n");
-			_dwOperatingSystemVersion = OS_WINXP;
-		}
-	}
-	else if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
-	{
-		if ( verInfo.dwMajorVersion > 4 || verInfo.dwMajorVersion == 4 && verInfo.dwMinorVersion != 0 )
-		{
-			debug("Operating System is Win98\n");
-			_dwOperatingSystemVersion = OS_WIN98;
-		}
-		else
-		{
-			debug("Operating System is Win95\n");
-			_dwOperatingSystemVersion = OS_WIN95;
-		}
-	}
+	FindWindowsVersion();
 
 #ifndef PS2_MENU
 
@@ -685,6 +703,20 @@ RwBool _psFreeVideoModeList()
 /*
  *****************************************************************************
  */							
+static bool
+IsVideoModeLargeEnough(const RwVideoMode &vm)
+{
+	return vm.width >= 640
+		&& vm.height >= 480;
+}
+
+static bool
+HasMemoryForVideoMode(const RwVideoMode &vm)
+{
+	return !(vm.flags & rwVIDEOMODEEXCLUSIVE)
+		|| (_dwMemTotalVideo - vm.depth * vm.height * vm.width / 8) > (12 * 1024 * 1024);
+}
+
 RwChar **_psGetVideoModeList()
 {
 	RwInt32 numModes;
@@ -707,12 +739,10 @@ RwChar **_psGetVideoModeList()
 		
 		if ( vm.flags & rwVIDEOMODEEXCLUSIVE )
 		{
-			if (   vm.width >= 640
-				&& vm.height >= 480
+			if (   IsVideoModeLargeEnough(vm)
 				&& (vm.width == 640
 				&& vm.height == 480) 
-				|| !(vm.flags & rwVIDEOMODEEXCLUSIVE)
-				|| (_dwMemTotalVideo - vm.depth * vm.height * vm.width / 8) > (12 * 1024 * 1024)/*12 MB*/ )
+				|| HasMemoryForVideoMode(vm)/*12 MB*/ )
 			{
 				_VMList[i] = (RwChar*)RwCalloc(100, sizeof(RwChar));
 				rwsprintf(_VMList[i],"%lu X %lu X %lu", vm.width, vm.height, vm.depth);
@@ -761,6 +791,170 @@ void _psSelectScreenVM(RwInt32 videoMode)
  *****************************************************************************
  */
  
+static bool
+CanDrawInWindow(const RwRect &r)
+{
+	return RwInitialised && r.h > 0 && r.w > 0;
+}
+
+static void
+WaitForAudioCD(void)
+{
+	OutputDebugString("About to check CD drive...");
+	
+	while ( true )
+	{
+		FrontEndMenuManager.WaitForUserCD();
+		
+		if ( !FrontEndMenuManager.m_bQuitGameNoCD )
+		{
+			if ( DMAudio.CheckForAnAudioFileOnCD() )
+			{
+				OutputDebugString("GTA3 Audio CD has been inserted");
+				break;
+			}
+		}
+		else
+		{
+			OutputDebugString("Exiting game as Audio CD was not inserted");
+			break;
+		}
+	}
+}
+
+static void
+OnAudioDriveRemoved(const PDEV_BROADCAST_HDR &pDev)
+{
+	if ( DMAudio.IsAudioInitialised() )
+	{
+		PDEV_BROADCAST_VOLUME pVol = (PDEV_BROADCAST_VOLUME)pDev;
+		if ( pVol->dbcv_flags & DBTF_MEDIA )
+		{
+			char c = DMAudio.GetCDAudioDriveLetter();
+			
+			if ( c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A')) )
+			{
+				WaitForAudioCD();
+			}
+		}
+	}
+}
+
+static void
+ResumeMovie(const LONG &state, const HWND &window)
+{
+	CenterVideo();
+	
+	if ( state != State_Running && pMC != nil )
+	{
+		HRESULT hr = pMC->Run();
+
+		if ( hr == S_FALSE )
+			OutputDebugString("Failed to run the MPEG");
+		else
+		{
+			WaitForState(State_Running);
+			SetFocus(PSGLOBAL(window));
+		}
+	}
+}
+
+static void
+PauseOrResumeMovie(const WPARAM &wParam, const HWND &window)
+{
+	LONG state;
+	pMC->GetState(10, &state);
+	
+	if ( !(BOOL)wParam ) // losing activation
+	{
+		if ( state == State_Running && pMC != nil )
+		{
+			HRESULT hr = pMC->Pause();
+
+			if (hr == S_FALSE)
+				OutputDebugString("Failed to pause the MPEG");
+			else
+				WaitForState(State_Paused);
+		}
+	}
+	else
+	{
+		ResumeMovie(state, window);
+	}
+}
+
+static void
+ResizeCamera(const LPARAM &lParam, BOOL &noMemory, const HWND &window)
+{
+	RwRect r;
+
+	r.x = 0;
+	r.y = 0;
+	r.w = LOWORD(lParam);
+	r.h = HIWORD(lParam);
+
+	if (CanDrawInWindow(r))
+	{
+		RsEventHandler(rsCAMERASIZE, &r);
+
+		if (r.w != LOWORD(lParam) && r.h != HIWORD(lParam))
+		{
+			WINDOWPLACEMENT		wp;
+
+			/* failed to create window of required size */
+			noMemory = TRUE;
+
+			/* stop re-sizing */
+			ReleaseCapture();
+
+			/* handle maximised window */
+			GetWindowPlacement(window, &wp);
+			if (wp.showCmd == SW_SHOWMAXIMIZED)
+			{
+				SendMessage(window, WM_WINDOWPOSCHANGED, 0, 0);
+			}
+		}
+		else
+		{
+			noMemory = FALSE;
+		}
+
+	}
+}
+
+static void
+RedrawPlayingGame(void)
+{
+	if (RwInitialised && gGameState == GS_PLAYING_GAME)
+	{
+		RsEventHandler(rsIDLE, (void *)TRUE);
+	}
+}
+
+static void
+PressKey(const LPARAM &lParam, const WPARAM &wParam)
+{
+	RsKeyCodes ks;
+	
+	if ( _InputTranslateKey(&ks, lParam, wParam) )
+		RsKeyboardEventHandler(rsKEYDOWN, &ks);
+
+	if ( wParam == VK_SHIFT )
+		_InputTranslateShiftKeyUpDown(&ks);
+}
+
+static void
+ReleaseKey(const LPARAM &lParam, const WPARAM &wParam)
+{
+	RsKeyCodes ks;
+
+	if ( _InputTranslateKey(&ks, lParam, wParam) )
+		RsKeyboardEventHandler(rsKEYUP, &ks);
+
+	if ( wParam == VK_SHIFT )
+		_InputTranslateShiftKeyUpDown(&ks);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -785,40 +979,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		
 		case WM_SIZE:
 		{
-			RwRect r;
-
-			r.x = 0;
-			r.y = 0;
-			r.w = LOWORD(lParam);
-			r.h = HIWORD(lParam);
-
-			if (RwInitialised && r.h > 0 && r.w > 0)
-			{
-				RsEventHandler(rsCAMERASIZE, &r);
-
-				if (r.w != LOWORD(lParam) && r.h != HIWORD(lParam))
-				{
-					WINDOWPLACEMENT		wp;
-
-					/* failed to create window of required size */
-					noMemory = TRUE;
-
-					/* stop re-sizing */
-					ReleaseCapture();
-
-					/* handle maximised window */
-					GetWindowPlacement(window, &wp);
-					if (wp.showCmd == SW_SHOWMAXIMIZED)
-					{
-						SendMessage(window, WM_WINDOWPOSCHANGED, 0, 0);
-					}
-				}
-				else
-				{
-					noMemory = FALSE;
-				}
-
-			}
+			ResizeCamera(lParam, noMemory, window);
 
 			return 0L;
 		}
@@ -835,10 +996,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 			/* redraw window */
 
-			if (RwInitialised && gGameState == GS_PLAYING_GAME)
-			{
-				RsEventHandler(rsIDLE, (void *)TRUE);
-			}
+			RedrawPlayingGame();
 
 			/* Manually resize window */
 			rect.left = rect.top = 0;
@@ -915,13 +1073,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 		case WM_KEYDOWN:
 		{
-			RsKeyCodes ks;
-			
-			if ( _InputTranslateKey(&ks, lParam, wParam) )
-				RsKeyboardEventHandler(rsKEYDOWN, &ks);
-
-			if ( wParam == VK_SHIFT )
-				_InputTranslateShiftKeyUpDown(&ks);
+			PressKey(lParam, wParam);
 #ifdef FIX_BUGS
 			break;
 #else
@@ -931,13 +1083,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 		case WM_KEYUP:
 		{
-			RsKeyCodes ks;
-
-			if ( _InputTranslateKey(&ks, lParam, wParam) )
-				RsKeyboardEventHandler(rsKEYUP, &ks);
-
-			if ( wParam == VK_SHIFT )
-				_InputTranslateShiftKeyUpDown(&ks);
+			ReleaseKey(lParam, wParam);
 
 #ifdef FIX_BUGS
 			break;
@@ -993,38 +1139,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 				{
 					ASSERT(pMC != nil);
 					
-					LONG state;
-					pMC->GetState(10, &state);
-					
-					if ( !(BOOL)wParam ) // losing activation
-					{
-						if ( state == State_Running && pMC != nil )
-						{
-							HRESULT hr = pMC->Pause();
-
-							if (hr == S_FALSE)
-								OutputDebugString("Failed to pause the MPEG");
-							else
-								WaitForState(State_Paused);
-						}
-					}
-					else
-					{
-						CenterVideo();
-						
-						if ( state != State_Running && pMC != nil )
-						{
-							HRESULT hr = pMC->Run();
-
-							if ( hr == S_FALSE )
-								OutputDebugString("Failed to run the MPEG");
-							else
-							{
-								WaitForState(State_Running);
-								SetFocus(PSGLOBAL(window));
-							}
-						}
-					}
+					PauseOrResumeMovie(wParam, window);
 					
 					break;
 				}
@@ -1081,38 +1196,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 				if (pDev->dbch_devicetype != DBT_DEVTYP_VOLUME)
 					break;
 
-				if ( DMAudio.IsAudioInitialised() )
-				{
-					PDEV_BROADCAST_VOLUME pVol = (PDEV_BROADCAST_VOLUME)pDev;
-					if ( pVol->dbcv_flags & DBTF_MEDIA )
-					{
-						char c = DMAudio.GetCDAudioDriveLetter();
-						
-						if ( c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A')) )
-						{
-							OutputDebugString("About to check CD drive...");
-							
-							while ( true )
-							{
-								FrontEndMenuManager.WaitForUserCD();
-								
-								if ( !FrontEndMenuManager.m_bQuitGameNoCD )
-								{
-									if ( DMAudio.CheckForAnAudioFileOnCD() )
-									{
-										OutputDebugString("GTA3 Audio CD has been inserted");
-										break;
-									}
-								}
-								else
-								{
-									OutputDebugString("Exiting game as Audio CD was not inserted");
-									break;
-								}
-							}
-						}
-					}
-				}
+				OnAudioDriveRemoved(pDev);
 			}
 			
 			break;
@@ -1168,6 +1252,26 @@ RwBool IsForegroundApp()
 	return !!ForegroundApp;
 }
 
+static bool
+IsSameMode(const D3DFORMAT &format, const UINT &height, const D3DDISPLAYMODE &mode, const UINT &width)
+{
+	return mode.Width == width && mode.Height == height && mode.Format == format;
+}
+
+static D3DFORMAT
+FindFormatOfDepth(const UINT &depth)
+{
+	D3DFORMAT format;
+
+	if ( depth == 32 )
+		format = D3DFMT_X8R8G8B8;
+	else if ( depth == 24 )
+		format = D3DFMT_R8G8B8;
+	else
+		format = D3DFMT_R5G6B5;
+	return format;
+}
+
 UINT GetBestRefreshRate(UINT width, UINT height, UINT depth)
 {
 #ifdef USE_D3D9
@@ -1178,14 +1282,7 @@ UINT GetBestRefreshRate(UINT width, UINT height, UINT depth)
 	ASSERT(d3d != nil);
 	
 	UINT refreshRate = INT_MAX;
-	D3DFORMAT format;
-
-	if ( depth == 32 )
-		format = D3DFMT_X8R8G8B8;
-	else if ( depth == 24 )
-		format = D3DFMT_R8G8B8;
-	else
-		format = D3DFMT_R5G6B5;
+	D3DFORMAT format = FindFormatOfDepth(depth);
 	
 #ifdef USE_D3D9
 	UINT modeCount = d3d->GetAdapterModeCount(GcurSel, format);
@@ -1202,7 +1299,7 @@ UINT GetBestRefreshRate(UINT width, UINT height, UINT depth)
 #else
 		d3d->EnumAdapterModes(GcurSel, i, &mode);
 #endif	
-		if ( mode.Width == width && mode.Height == height && mode.Format == format )
+		if (IsSameMode(format, height, mode, width))
 		{
 			if ( mode.RefreshRate == 0 ) {
 				// From VC
@@ -1231,11 +1328,26 @@ UINT GetBestRefreshRate(UINT width, UINT height, UINT depth)
 /*
  *****************************************************************************
  */
+static void
+FindSubSystems(void)
+{
+	RwInt32 subSysNum;
+	GnumSubSystems = (GnumSubSystems > MAX_SUBSYSTEMS) ? MAX_SUBSYSTEMS : GnumSubSystems;
+	
+	/* Get the names of all the sub systems */
+	for (subSysNum = 0; subSysNum < GnumSubSystems; subSysNum++)
+	{
+		RwEngineGetSubSystemInfo(&GsubSysInfo[subSysNum], subSysNum);
+	}
+	
+	/* Get the default selection */
+	GcurSel = RwEngineGetCurrentSubSystem();
+}
+
 RwBool
 psSelectDevice()
 {
 	RwVideoMode			vm;
-	RwInt32				subSysNum;
 	RwInt32				AutoRenderer = 0;
 	
 
@@ -1250,16 +1362,7 @@ psSelectDevice()
 		}
 		
 		/* Just to be sure ... */
-		GnumSubSystems = (GnumSubSystems > MAX_SUBSYSTEMS) ? MAX_SUBSYSTEMS : GnumSubSystems;
-		
-		/* Get the names of all the sub systems */
-		for (subSysNum = 0; subSysNum < GnumSubSystems; subSysNum++)
-		{
-			RwEngineGetSubSystemInfo(&GsubSysInfo[subSysNum], subSysNum);
-		}
-		
-		/* Get the default selection */
-		GcurSel = RwEngineGetCurrentSubSystem();
+		FindSubSystems();
 #ifdef IMPROVED_VIDEOMODE
 		if(FrontEndMenuManager.m_nPrefsSubsystem < GnumSubSystems)
 			GcurSel = FrontEndMenuManager.m_nPrefsSubsystem;
@@ -1500,6 +1603,19 @@ RwBool _psSetVideoMode(RwInt32 subSystem, RwInt32 videoMode)
 /*
  *****************************************************************************
  */
+static void
+EndArg(const RwInt32 &i, RwChar *str)
+{
+	if( str[i-1] == '"' )
+	{
+		str[i-1] = '\0';
+	}
+	else
+	{
+		str[i] = '\0';
+	}
+}
+
 static RwChar **
 CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 {
@@ -1564,14 +1680,7 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 		{
 			if( inArg ) 
 			{
-				if( str[i-1] == '"' )
-				{
-					str[i-1] = '\0';
-				}
-				else
-				{
-					str[i] = '\0';
-				}
+				EndArg(i, str);
 				
 				inArg = FALSE;
 			}

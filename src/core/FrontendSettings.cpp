@@ -93,6 +93,49 @@ CMenuManager::InitialiseChangedLanguageSettings()
 	}
 }
 
+static void
+ApplySettings(CMenuManager *menu, int32 prevLang)
+{
+	CMenuManager::m_PrefsVsync = CMenuManager::m_PrefsVsyncDisp;
+	CRenderer::ms_lodDistScale = CMenuManager::m_PrefsLOD;
+
+	if (menu->m_nPrefsAudio3DProviderIndex == -1)
+		menu->m_nPrefsAudio3DProviderIndex = -2;
+
+	if (CMenuManager::m_PrefsLanguage == prevLang)
+		menu->m_bLanguageLoaded = false;
+	else {
+		menu->m_bLanguageLoaded = true;
+		// Already called in InitialiseChangedLanguageSettings
+		/*
+		TheText.Unload();
+		TheText.Load();
+		*/
+		CMenuManager::m_bFrontEnd_ReloadObrTxtGxt = true;
+		CMenuManager::InitialiseChangedLanguageSettings();
+
+		OutputDebugString("The previously saved language is now in use");
+	}
+
+	WIN32_FIND_DATA FindFileData;
+	char skinfile[256+16];	// Stack analysis shows 16 bits gap, but I don't trust it. It may very well be MAX_PATH(260).
+	bool SkinFound = false;
+	HANDLE handle = FindFirstFile("skins\\*.bmp", &FindFileData);
+	for (int i = 1; handle != INVALID_HANDLE_VALUE && i; i = FindNextFile(handle, &FindFileData)) {
+		strcpy(skinfile, CMenuManager::m_PrefsSkinFile);
+		strcat(skinfile, ".bmp");
+		if (strcmp(FindFileData.cFileName, skinfile) == 0)
+			SkinFound = true;
+	}
+	FindClose(handle);
+
+	if (!SkinFound) {
+		OutputDebugString("Default skin set as no other skins are available OR saved skin not found!");
+		strcpy(CMenuManager::m_PrefsSkinFile, DEFAULT_SKIN_NAME);
+		strcpy(menu->m_aSkinName, DEFAULT_SKIN_NAME);
+	}
+}
+
 void
 CMenuManager::LoadSettings()
 {
@@ -178,44 +221,7 @@ CMenuManager::LoadSettings()
 	CHarness::ApplySettingsOverrides();
 #endif
 
-	m_PrefsVsync = m_PrefsVsyncDisp;
-	CRenderer::ms_lodDistScale = m_PrefsLOD;
-
-	if (m_nPrefsAudio3DProviderIndex == -1)
-		m_nPrefsAudio3DProviderIndex = -2;
-
-	if (m_PrefsLanguage == prevLang)
-		m_bLanguageLoaded = false;
-	else {
-		m_bLanguageLoaded = true;
-		// Already called in InitialiseChangedLanguageSettings
-		/*
-		TheText.Unload();
-		TheText.Load();
-		*/
-		m_bFrontEnd_ReloadObrTxtGxt = true;
-		InitialiseChangedLanguageSettings();
-
-		OutputDebugString("The previously saved language is now in use");
-	}
-
-	WIN32_FIND_DATA FindFileData;
-	char skinfile[256+16];	// Stack analysis shows 16 bits gap, but I don't trust it. It may very well be MAX_PATH(260).
-	bool SkinFound = false;
-	HANDLE handle = FindFirstFile("skins\\*.bmp", &FindFileData);
-	for (int i = 1; handle != INVALID_HANDLE_VALUE && i; i = FindNextFile(handle, &FindFileData)) {
-		strcpy(skinfile, m_PrefsSkinFile);
-		strcat(skinfile, ".bmp");
-		if (strcmp(FindFileData.cFileName, skinfile) == 0)
-			SkinFound = true;
-	}
-	FindClose(handle);
-
-	if (!SkinFound) {
-		OutputDebugString("Default skin set as no other skins are available OR saved skin not found!");
-		strcpy(m_PrefsSkinFile, DEFAULT_SKIN_NAME);
-		strcpy(m_aSkinName, DEFAULT_SKIN_NAME);
-	}
+	ApplySettings(this, prevLang);
 }
 
 void

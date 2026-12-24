@@ -321,6 +321,25 @@ FindDeltaAlphaUnderRoof(CCam *cam, float CamRoof2, const CVector &TargetCoors, f
 	return a - cam->Alpha;
 }
 
+static bool
+IsRoofTooLow(bool FoundRoof, float CamZ, float CamRoof2)
+{
+	return FoundRoof && CamZ - CamRoof2 < 1.5f;
+}
+
+static bool
+IsClearAboveGround(bool FoundGround, bool CamClear)
+{
+	return FoundGround && CamClear;
+}
+
+static void
+KeepNearClipSmall(bool PreviousNearCheckNearClipSmall)
+{
+	if(PreviousNearCheckNearClipSmall)
+		RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -372,7 +391,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		float CamZ = TargetCoors.z + Length*Sin(Alpha + DeltaAlpha + AlphaOffset) + m_fCloseInCarHeightOffset;
 		bool FoundGround, FoundRoof;
 		float CamGround2 = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, CamZ, &FoundGround);
-		if(FoundGround && CamClear){
+		if(IsClearAboveGround(FoundGround, CamClear)){
 			if(CamZ - CamGround2 < 1.5f){
 				PreviousNearCheckNearClipSmall = true;
 				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
@@ -381,7 +400,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 			}
 		}else if(CamClear){
 			float CamRoof2 = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, CamZ, &FoundRoof);
-			if(FoundRoof && CamZ - CamRoof2 < 1.5f){
+			if(IsRoofTooLow(FoundRoof, CamZ, CamRoof2)){
 				PreviousNearCheckNearClipSmall = true;
 				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 
@@ -393,8 +412,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		LastTopAlphaSpeed = TopAlphaSpeed;
 		LastAlphaSpeedStep = AlphaSpeedStep;
 	}else{
-		if(PreviousNearCheckNearClipSmall)
-			RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
+		KeepNearClipSmall(PreviousNearCheckNearClipSmall);
 	}
 
 	WellBufferMe(LastTargetAlphaWithCollisionOn, &Alpha, &AlphaSpeed, LastTopAlphaSpeed, LastAlphaSpeedStep, true);
@@ -550,22 +568,35 @@ RaiseTargetBehindCar(CCam *cam, CVector &Target, float TargetHeight)
 		Target.z += TargetHeight/2.0f;
 }
 
+static bool
+MustLookForObstacles(CCam *cam, bool LastObscured)
+{
+	return cam->m_bCollisionChecksOn || LastObscured;
+}
+
+static bool
+RaiseTargetOfCamOnString(CCam *cam, CVector &Target, float TargetHeight, CVector &EntityPos)
+{
+	bool UseEntityPos = false;
+	if(cam->Mode == CCam::MODE_CAM_ON_A_STRING){
+		UseEntityPos = true;
+		Target.z += TargetHeight/2.0f;
+		EntityPos = cam->CamTargetEntity->GetPosition();
+	}
+	return UseEntityPos;
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
 {
 	CVector Target = TargetCoors;
-	bool UseEntityPos = false;
 	CVector EntityPos;
 	static CColPoint colPoint;
 	static bool LastObscured = false;
 
 	RaiseTargetBehindCar(this, Target, TargetHeight);
-	if(Mode == MODE_CAM_ON_A_STRING){
-		UseEntityPos = true;
-		Target.z += TargetHeight/2.0f;
-		EntityPos = CamTargetEntity->GetPosition();
-	}
+	bool UseEntityPos = RaiseTargetOfCamOnString(this, Target, TargetHeight, EntityPos);
 
 	CVector TempSource = Source;
 
@@ -575,7 +606,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 	float Dist1 = 0.0f;
 	float Dist2 = 0.0f;
 	CEntity *ent;
-	if(m_bCollisionChecksOn || LastObscured){
+	if(MustLookForObstacles(this, LastObscured)){
 		Obscured1 = CWorld::ProcessLineOfSight(Target, TempSource, colPoint, ent, true, false, false, true, false, true, true);
 		if(Obscured1){
 			Dist1 = (Target - colPoint.point).Magnitude2D();

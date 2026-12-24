@@ -64,6 +64,26 @@ CAnimBlendSequence::RemoveQuaternionFlips(void)
 	}
 }
 
+static void
+UncompressTransKeyFrames(CAnimBlendSequence *seq, KeyFrameTrans *kf, KeyFrameTransCompressed *ckf)
+{
+	float rotScale = 1.0f/4096.0f;
+	float timeScale = 1.0f/60.0f;
+	float transScale = 1.0f/128.0f;
+	for(int i = 0; i < seq->numFrames; i++){
+		kf->rotation.x = ckf->rot[0]*rotScale;
+		kf->rotation.y = ckf->rot[1]*rotScale;
+		kf->rotation.z = ckf->rot[2]*rotScale;
+		kf->rotation.w = ckf->rot[3]*rotScale;
+		kf->deltaTime = ckf->deltaTime*timeScale;
+		kf->translation.x = ckf->trans[0]*transScale;
+		kf->translation.y = ckf->trans[1]*transScale;
+		kf->translation.z = ckf->trans[2]*transScale;
+		kf++;
+		ckf++;
+	}
+}
+
 void
 CAnimBlendSequence::Uncompress(void)
 {
@@ -81,18 +101,7 @@ CAnimBlendSequence::Uncompress(void)
 		void *newKfs = RwMalloc(numFrames * sizeof(KeyFrameTrans));
 		KeyFrameTransCompressed *ckf = (KeyFrameTransCompressed*)keyFramesCompressed;
 		KeyFrameTrans *kf = (KeyFrameTrans*)newKfs;
-		for(i = 0; i < numFrames; i++){
-			kf->rotation.x = ckf->rot[0]*rotScale;
-			kf->rotation.y = ckf->rot[1]*rotScale;
-			kf->rotation.z = ckf->rot[2]*rotScale;
-			kf->rotation.w = ckf->rot[3]*rotScale;
-			kf->deltaTime = ckf->deltaTime*timeScale;
-			kf->translation.x = ckf->trans[0]*transScale;
-			kf->translation.y = ckf->trans[1]*transScale;
-			kf->translation.z = ckf->trans[2]*transScale;
-			kf++;
-			ckf++;
-		}
+		UncompressTransKeyFrames(this, kf, ckf);
 		keyFrames = newKfs;
 	}else{
 		void *newKfs = RwMalloc(numFrames * sizeof(KeyFrame));

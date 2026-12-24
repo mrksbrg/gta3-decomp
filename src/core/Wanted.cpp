@@ -429,19 +429,25 @@ CWanted::WorkOutPolicePresence(CVector posn, float radius)
 }
 
 static void
+MoveNextCopTo(CWanted *wanted, int i, bool &fixed)
+{
+	for (int j = i; j < ARRAY_SIZE(wanted->m_pCops); j++) {
+		if (wanted->m_pCops[j]) {
+			wanted->m_pCops[i] = wanted->m_pCops[j];
+			wanted->m_pCops[j] = nil;
+			fixed = false;
+			break;
+		}
+	}
+}
+
+static void
 SortCops(CWanted *wanted)
 {
 	bool fixed = true;
 	for (int i = 0; i < ARRAY_SIZE(wanted->m_pCops); i++) {
 		if (!wanted->m_pCops[i]) {
-			for (int j = i; j < ARRAY_SIZE(wanted->m_pCops); j++) {
-				if (wanted->m_pCops[j]) {
-					wanted->m_pCops[i] = wanted->m_pCops[j];
-					wanted->m_pCops[j] = nil;
-					fixed = false;
-					break;
-				}
-			}
+			MoveNextCopTo(wanted, i, fixed);
 			if (fixed)
 				break;
 		}

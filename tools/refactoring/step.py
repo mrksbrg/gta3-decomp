@@ -65,6 +65,7 @@ import reach  # noqa: E402
 import ready  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
+import settings  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
@@ -131,6 +132,9 @@ def unprotected_lines(recipe, function, files):
 
 def splits_untested(files):
     """Why a split needs more than the replay, or None."""
+    for f in files:
+        if f.endswith(".h") and guard.git("cat-file", "-e", "HEAD:" + f) is None:
+            return "%s is a new header" % f
     scores = ready.file_scores(ready.measure())
     for f in files:
         if f.endswith((".cpp", ".c")) and guard.git("cat-file", "-e", "HEAD:" + f) is not None:
@@ -287,7 +291,7 @@ def main():
         print("\n".join(errors[:10]))
         return 1
     known = set(open(WARNINGS, encoding="utf-8").read().splitlines()) if os.path.exists(WARNINGS) else None
-    fresh = [w for w in warnings if known is not None and w not in known]
+    fresh = splits.new_warnings([w for w in warnings if known is not None and w not in known], machine.SAID, known)
     say("build", "FAIL: new warnings" if fresh else "ok" + ("" if known is not None else " (no warning baseline here)"))
     if fresh:
         print("\n".join(fresh[:10]))
@@ -336,6 +340,9 @@ def main():
         proven = not reason and a.recipe != "S"
         if evidence and identical.COPIED in detail:
             evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
+        if evidence and settings.NOT_COMPARED in detail:
+            evidence += "\nNot-compared: " + detail.split(settings.NOT_COMPARED, 1)[1]
+            print("Read the block behind the #if yourself: the compiler could not compare it.")
 
     if evidence in ("", identical.PENDING):  # the compiled code does not show that it is harmless
         gone = copies.in_files(files)

@@ -516,12 +516,12 @@ def pending(tip="HEAD", base=SHARED):
     def listed(*spec):
         return (guard.git("log", "--format=%H", "--fixed-strings", *spec) or "").split()
     waiting = listed("--grep=Replay: pending", base + ".." + tip, "--", "src")
-    gone = guard.git("log", "--format=%B", base + ".." + tip) or ""
+    gone = guard.reverted(base + ".." + tip) if waiting else set()
     passed = set()
     if waiting:
         for b, t in logged([base, tip]):
             passed.update((guard.git("rev-list", b + ".." + t) or "").split())
-    return [c for c in waiting if c not in passed and "This reverts commit " + c not in gone]
+    return [c for c in waiting if c not in passed and c not in gone]
 
 
 def not_passed(commits, tip, base=SHARED):
@@ -545,7 +545,7 @@ def check_texts(lane, commits):
     before = known(lane)
     bad = [(c, before[c]) for c in commits if c in before and not before[c].startswith("passed") and "reverted" not in before[c]]
     commits = [c for c in commits if c not in before]
-    same = [c for c in commits if identical.PENDING in identical.message(c)]
+    same = [c for c in commits if identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
         for c in list(differ):
@@ -693,10 +693,10 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         print("%s is part of another branch" % b)
         del lanes[b]
     for b, l in lanes.items():
-        gone = guard.git("log", "--format=%B", l["base"] + ".." + l["tip"]) or ""
+        gone = guard.reverted(l["base"] + ".." + l["tip"])
         waiting = l["waiting"] = set(pending(l["tip"], shared))
         waiting = waiting | {c for c, r in known(l["lane"]).items() if not r.startswith("passed")}  # refused after its range had passed
-        for c, why in check_texts(l["lane"], [c for c in l["commits"] if "This reverts commit " + c not in gone and
+        for c, why in check_texts(l["lane"], [c for c in l["commits"] if c not in gone and
                                               (c in waiting or identical.PENDING in identical.message(c))]):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
             if c not in known(l["lane"]):

@@ -24,6 +24,18 @@
 #include "World.h"
 
 static void
+RemovePassengers(CVehicle *pVehicle)
+{
+	for(int32 j = 0; j < pVehicle->m_nNumMaxPassengers; ++j) {
+		if(pVehicle->pPassengers[j]) {
+			CPopulation::RemovePed(pVehicle->pPassengers[j]);
+			pVehicle->pPassengers[j] = nil;
+			--pVehicle->m_nNumPassengers;
+		}
+	}
+}
+
+static void
 RemoveVehicleOccupants(CVehicle *pVehicle)
 {
 	if(pVehicle->pDriver) {
@@ -39,36 +51,81 @@ RemoveVehicleOccupants(CVehicle *pVehicle)
 	}
 }
 
+static bool
+ShouldRemoveVehicle(CVehicle *pVehicle, const CVector &pos, float radius)
+{
+	return pVehicle && CVector2D(pVehicle->GetPosition() - pos).MagnitudeSqr() < SQR(radius) &&
+		!pVehicle->bIsLocked && pVehicle->CanBeDeleted();
+}
+
+static void
+RemoveVehiclesObjectsAndFires(const CVector &pos, float radius)
+{
+	CVehiclePool *VehiclePool = CPools::GetVehiclePool();
+	for(int32 i = 0; i < VehiclePool->GetSize(); i++) {
+		CVehicle *pVehicle = VehiclePool->GetSlot(i);
+		if(ShouldRemoveVehicle(pVehicle, pos, radius)) {
+			RemoveVehicleOccupants(pVehicle);
+			CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+			CWorld::Remove(pVehicle);
+			delete pVehicle;
+		}
+	}
+	CObject::DeleteAllTempObjectsInArea(pos, radius);
+	gFireManager.ExtinguishPoint(pos, radius);
+}
+
+static bool
+ShouldRemovePed(CPed *pPed, const CVector &pos, float radius)
+{
+	return pPed && !pPed->IsPlayer() && pPed->CanBeDeleted() &&
+		CVector2D(pPed->GetPosition() - pos).MagnitudeSqr() < SQR(radius);
+}
+
 void
 CWorld::ClearExcitingStuffFromArea(const CVector &pos, float radius, bool bRemoveProjectilesAndTidyUpShadows)
 {
 	CPedPool *pedPool = CPools::GetPedPool();
 	for(int32 i = 0; i < pedPool->GetSize(); i++) {
 		CPed *pPed = pedPool->GetSlot(i);
-		if(pPed && !pPed->IsPlayer() && pPed->CanBeDeleted() &&
-		   CVector2D(pPed->GetPosition() - pos).MagnitudeSqr() < SQR(radius)) {
+		if(ShouldRemovePed(pPed, pos, radius)) {
 			CPopulation::RemovePed(pPed);
 		}
 	}
-	CVehiclePool *VehiclePool = CPools::GetVehiclePool();
-	for(int32 i = 0; i < VehiclePool->GetSize(); i++) {
-		CVehicle *pVehicle = VehiclePool->GetSlot(i);
-		if(pVehicle && CVector2D(pVehicle->GetPosition() - pos).MagnitudeSqr() < SQR(radius) &&
-		   !pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
-			RemoveVehicleOccupants(pVehicle);
-			CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-			Remove(pVehicle);
-			delete pVehicle;
-		}
-	}
-	CObject::DeleteAllTempObjectsInArea(pos, radius);
-	gFireManager.ExtinguishPoint(pos, radius);
+	RemoveVehiclesObjectsAndFires(pos, radius);
 	ExtinguishAllCarFiresInArea(pos, radius);
 	CExplosion::RemoveAllExplosionsInArea(pos, radius);
 	if(bRemoveProjectilesAndTidyUpShadows) {
 		CProjectileInfo::RemoveAllProjectiles();
 		CShadows::TidyUpShadows();
 	}
+}
+
+static void
+RemoveCarWithPassengers(CVehicle *pVehicle)
+{
+	RemovePassengers(pVehicle);
+	CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+	CWorld::Remove(pVehicle);
+	delete pVehicle;
+}
+
+static bool
+IsBetween(float value, float min, float max)
+{
+	return value > min && value < max;
+}
+
+static bool
+IsInRange(float value, float min, float max)
+{
+	return value >= min && value <= max;
+}
+
+static bool
+CanClearCar(CVehicle *pVehicle)
+{
+	return !pVehicle->bIsLocked && pVehicle->CanBeDeleted();
 }
 
 void
@@ -79,25 +136,22 @@ CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		CVehicle *pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if(pVehicle) {
 			const CVector &position = pVehicle->GetPosition();
-			if(position.x >= x1 && position.x <= x2 && position.y >= y1 && position.y <= y2 &&
-			   position.z >= z1 && position.z <= z2 && !pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
+			if(IsInRange(position.x, x1, x2) && IsInRange(position.y, y1, y2) &&
+			   IsInRange(position.z, z1, z2) && CanClearCar(pVehicle)) {
 				if(pVehicle->pDriver) {
 					CPopulation::RemovePed(pVehicle->pDriver);
 					pVehicle->pDriver = nil;
 				}
-				for(int32 j = 0; j < pVehicle->m_nNumMaxPassengers; ++j) {
-					if(pVehicle->pPassengers[j]) {
-						CPopulation::RemovePed(pVehicle->pPassengers[j]);
-						pVehicle->pPassengers[j] = nil;
-						--pVehicle->m_nNumPassengers;
-					}
-				}
-				CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-				Remove(pVehicle);
-				delete pVehicle;
+				RemoveCarWithPassengers(pVehicle);
 			}
 		}
 	}
+}
+
+static bool
+CanClearPed(CPed *pPed)
+{
+	return !pPed->IsPlayer() && pPed->CanBeDeleted();
 }
 
 void
@@ -108,8 +162,8 @@ CWorld::ClearPedsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
 		if(pPed) {
 			const CVector &position = pPed->GetPosition();
-			if(!pPed->IsPlayer() && pPed->CanBeDeleted() && position.x >= x1 && position.x <= x2 &&
-			   position.y >= y1 && position.y <= y2 && position.z >= z1 && position.z <= z2) {
+			if(CanClearPed(pPed) && IsInRange(position.x, x1, x2) &&
+			   IsInRange(position.y, y1, y2) && IsInRange(position.z, z1, z2)) {
 				CPopulation::RemovePed(pPed);
 			}
 		}
@@ -162,6 +216,19 @@ IsChaseMission(uint8 carMission)
 	       carMission == MISSION_BLOCKPLAYER_FARAWAY || carMission == MISSION_BLOCKPLAYER_CLOSE;
 }
 
+static bool
+OverlapsRange(float value, float fRadius, float min, float max)
+{
+	return value + fRadius > min && value - fRadius < max;
+}
+
+static bool
+IsPoliceCarInChase(uint8 carMission, CVehicle *pVehicle)
+{
+	return pVehicle->bIsLawEnforcer &&
+		IsChaseMission(carMission);
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1, float x2, float y2, float fStartX,
                                               float fStartY, float fEndX, float fEndY)
@@ -172,17 +239,15 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 			pVehicle->m_scanCode = GetCurrentScanCode();
 			const CVector &vehiclePos = pVehicle->GetPosition();
 			uint8 carMission = pVehicle->AutoPilot.m_nCarMission;
-			if(pVehicle != FindPlayerVehicle() && vehiclePos.x > fStartX && vehiclePos.x < fEndX &&
-			   vehiclePos.y > fStartY && vehiclePos.y < fEndY && pVehicle->bIsLawEnforcer &&
-			   IsChaseMission(carMission)) {
+			if(pVehicle != FindPlayerVehicle() && IsBetween(vehiclePos.x, fStartX, fEndX) &&
+			   IsBetween(vehiclePos.y, fStartY, fEndY) && IsPoliceCarInChase(carMission, pVehicle)) {
 				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
 				CColModel *pColModel = pVehicle->GetColModel();
 				bool bInsideSphere = false;
 				for(int32 i = 0; i < pColModel->numSpheres; i++) {
 					CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
 					float fRadius = pColModel->spheres[i].radius;
-					if(pos.x + fRadius > x1 && pos.x - fRadius < x2 && pos.y + fRadius > y1 &&
-					   pos.y - fRadius < y2)
+					if(OverlapsRange(pos.x, fRadius, x1, x2) && OverlapsRange(pos.y, fRadius, y1, y2))
 						bInsideSphere = true;
 					// Maybe break the loop when bInsideSphere is set to true?
 				}
@@ -193,6 +258,38 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 	}
 }
 
+static void
+StopChaseOfPed(CPed *pPed)
+{
+	if(pPed->IsPedInControl()) {
+		if(pPed->m_nPedType == PEDTYPE_COP)
+			((CCopPed *)pPed)->ClearPursuit();
+		else
+			pPed->SetIdle();
+		pPed->SetObjective(OBJECTIVE_NONE);
+	} else {
+		pPed->m_prevObjective = OBJECTIVE_NONE;
+		pPed->m_nLastPedState = PED_IDLE;
+	}
+}
+
+static bool
+IsPedChasingPlayer(CPed *pPed)
+{
+	return (pPed->m_pedInObjective == FindPlayerPed() ||
+		pPed->m_carInObjective && pPed->m_carInObjective == FindPlayerVehicle()) &&
+		pPed->m_nPedState != PED_DEAD && pPed->m_nPedState != PED_DIE &&
+		(pPed->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT ||
+		pPed->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER ||
+		pPed->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS);
+}
+
+static bool
+IsNotWithPlayer(CPed *pPed)
+{
+	return pPed != FindPlayerPed() && pPed->m_leader != FindPlayerPed();
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, float x2, float y2)
 {
@@ -201,24 +298,10 @@ CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, fl
 		const CVector &pedPos = pPed->GetPosition();
 		if(pPed->m_scanCode != GetCurrentScanCode()) {
 			pPed->m_scanCode = GetCurrentScanCode();
-			if(pPed != FindPlayerPed() && pPed->m_leader != FindPlayerPed() && pedPos.x > x1 &&
-			   pedPos.x < x2 && pedPos.y > y1 && pedPos.y < y2 &&
-			   (pPed->m_pedInObjective == FindPlayerPed() ||
-			    pPed->m_carInObjective && pPed->m_carInObjective == FindPlayerVehicle()) &&
-			   pPed->m_nPedState != PED_DEAD && pPed->m_nPedState != PED_DIE &&
-			   (pPed->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT ||
-			    pPed->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER ||
-			    pPed->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS)) {
-				if(pPed->IsPedInControl()) {
-					if(pPed->m_nPedType == PEDTYPE_COP)
-						((CCopPed *)pPed)->ClearPursuit();
-					else
-						pPed->SetIdle();
-					pPed->SetObjective(OBJECTIVE_NONE);
-				} else {
-					pPed->m_prevObjective = OBJECTIVE_NONE;
-					pPed->m_nLastPedState = PED_IDLE;
-				}
+			if(IsNotWithPlayer(pPed) && IsBetween(pedPos.x, x1, x2) &&
+			   IsBetween(pedPos.y, y1, y2) &&
+			   IsPedChasingPlayer(pPed)) {
+				StopChaseOfPed(pPed);
 			}
 		}
 	}
