@@ -96,10 +96,11 @@ CExplosion::TestForExplosionInArea(eExplosionType type, float x1, float x2, floa
 		if (!(gaExplosion[i].m_vecPosition.x >= x1 && gaExplosion[i].m_vecPosition.x <= x2))
 			continue;
 
-		if (gaExplosion[i].m_vecPosition.y >= y1 && gaExplosion[i].m_vecPosition.y <= y2) {
-			if (gaExplosion[i].m_vecPosition.z >= z1 && gaExplosion[i].m_vecPosition.z <= z2)
-				return true;
-		}
+		if (!(gaExplosion[i].m_vecPosition.y >= y1 && gaExplosion[i].m_vecPosition.y <= y2))
+			continue;
+
+		if (gaExplosion[i].m_vecPosition.z >= z1 && gaExplosion[i].m_vecPosition.z <= z2)
+			return true;
 	}
 	return false;
 }
