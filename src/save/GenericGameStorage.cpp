@@ -1158,6 +1158,12 @@ fail:;
 void DisplaySaveResult(int unk, char* name)
 {}
 
+static bool
+IsOnMissionOrPassedNone(void)
+{
+	return CTheScripts::IsPlayerOnAMission() || CStats::LastMissionPassedName[0] == '\0';
+}
+
 bool SaveGameForPause(int type)
 {
 	if (AllowMissionReplay != MISSION_RETRY_STAGE_NORMAL)
@@ -1165,7 +1171,7 @@ bool SaveGameForPause(int type)
 	if (type != SAVE_TYPE_QUICKSAVE_FOR_MISSION_REPLAY && WaitForSave > CTimer::GetTimeInMilliseconds())
 		return false;
 	WaitForSave = 0;
-	if (gGameState != GS_PLAYING_GAME || CTheScripts::IsPlayerOnAMission() || CStats::LastMissionPassedName[0] == '\0') {
+	if (gGameState != GS_PLAYING_GAME || IsOnMissionOrPassedNone()) {
 		DisplaySaveResult(3, CStats::LastMissionPassedName);
 		return false;
 	}
