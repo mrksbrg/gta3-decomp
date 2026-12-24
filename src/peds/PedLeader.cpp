@@ -176,6 +176,15 @@ StopEnteringCar(CPed *ped)
 	}
 }
 
+static void
+MeasureDistToLeader(CPed *ped, CVector &leaderDist)
+{
+	if (ped->m_leader->InVehicle())
+		leaderDist = ped->m_leader->m_pMyVehicle->GetPosition() - ped->GetPosition();
+	else
+		leaderDist = ped->m_leader->GetPosition() - ped->GetPosition();
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -186,10 +195,7 @@ CPed::UpdateFromLeader(void)
 		return;
 
 	CVector leaderDist;
-	if (m_leader->InVehicle())
-		leaderDist = m_leader->m_pMyVehicle->GetPosition() - GetPosition();
-	else
-		leaderDist = m_leader->GetPosition() - GetPosition();
+	MeasureDistToLeader(this, leaderDist);
 
 	if (leaderDist.Magnitude() > 30.0f) {
 		LeaveLeader(this);
