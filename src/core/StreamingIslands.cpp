@@ -50,6 +50,16 @@ extern int32 islandLODsubCom;
 
 #define BIGBUILDINGFLAGS STREAMFLAGS_DONT_REMOVE|STREAMFLAGS_PRIORITY
 
+#ifdef NO_ISLAND_LOADING
+static bool
+IsBigBuildingNeeded(CBuilding *b, eLevelName level)
+{
+	return ((CMenuManager::m_PrefsIslandLoading != CMenuManager::ISLAND_LOADING_LOW) && (b != pIslandLODindustEntity) && (b != pIslandLODcomIndEntity) &&
+	        (b != pIslandLODcomSubEntity) && (b != pIslandLODsubIndEntity) && (b != pIslandLODsubComEntity)
+	       ) || (b->m_level == level);
+}
+#endif
+
 void
 CStreaming::RequestBigBuildings(eLevelName level)
 {
@@ -61,9 +71,7 @@ CStreaming::RequestBigBuildings(eLevelName level)
 		b = CPools::GetBuildingPool()->GetSlot(i);
 		if(b && b->bIsBIGBuilding
 #ifdef NO_ISLAND_LOADING
-		    && (((CMenuManager::m_PrefsIslandLoading != CMenuManager::ISLAND_LOADING_LOW) && (b != pIslandLODindustEntity) && (b != pIslandLODcomIndEntity) &&
-		         (b != pIslandLODcomSubEntity) && (b != pIslandLODsubIndEntity) && (b != pIslandLODsubComEntity)
-				) || (b->m_level == level))
+		    && IsBigBuildingNeeded(b, level)
 #else
 		    && b->m_level == level
 #endif
