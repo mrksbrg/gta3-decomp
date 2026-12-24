@@ -94,15 +94,21 @@ DestroyGeometries(rpGeometryList *geomlist)
 			RpGeometryDestroy(geomlist->geometries[i]);
 }
 
+static void
+FreeGeometryArray(rpGeometryList *geomlist)
+{
+	if(geomlist->numGeoms){
+		RwFree(geomlist->geometries);
+		geomlist->numGeoms = 0;
+	}
+}
+
 void
 GeometryListDeinitialize(rpGeometryList *geomlist)
 {
 	DestroyGeometries(geomlist);
 
-	if(geomlist->numGeoms){
-		RwFree(geomlist->geometries);
-		geomlist->numGeoms = 0;
-	}
+	FreeGeometryArray(geomlist);
 }
 
 RpAtomic*
