@@ -1256,3 +1256,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs
 2026-12-24,,P,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,MainWndProc,src/skel/win/win.cpp src/skel/win/winMessages.cpp src/skel/win/winProcessor.cpp src/skel/win/winShared.h src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
