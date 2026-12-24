@@ -19,6 +19,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 - 2026-12-24 22:45 SEVERAL RANDOM CALLS IN ONE EXPRESSION no longer close a function, take the tools of campaign/win-01. `step.py` reads from the optimised code whether their order stays the same (`drawn.py`, see "Replayed lines" in the playbook). Keep the expression token by token, in its function or in one new helper; runs have to execute it only if it moves. Files only, no merge. On your computer such a step is still refused, as only Windows sees the order.
 - 2026-12-24 22:45 `step.py` counts what a new helper gives back: more than two values are refused. For Recipe D, calls that differ in more than one value are refused: use Recipe M. Steps that are already accepted stay.
+- 2026-12-24 22:57 PASSED: campaign/lap2-14 at dbf8ee4149 and campaign/mac-05 at 4f75e9ce1a, merged together with master 3c39672163, 142 of 142
 - 2026-12-24 22:10 TWO OUTPUTS ARE ALLOWED NOW, recipe E, point 4: a helper may write two outer variables that the function uses afterwards (both by reference, or one returned), a buffer to be filled counted as one. Its name has to say its one purpose in full, without "and". Three or more: skip the block. Accepted steps with two outputs stay. Copies that differ in two or three values are recipe M, not D; `RememberFirst` in the PedAttack files stays as it is.
 - 2026-12-24 21:38 NOT READY: campaign/mac-05 at e2161ee3ee2f1cccb432feca10d47ff9c6c9d837 passed 133 of 133, but holds the commits to undo above or below this line
 - 2026-12-24 21:27 FAILED: undo 767a47581aa980e360dd96a23db837557839bfc1, refused: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs
@@ -1033,3 +1034,19 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `1d022ab2cf586cd60c6cba32a7e8f23c40b7e767` | refactor(RwHelper): simplify CameraSize | identical code | passed |
 | `6b7a2583ea8519ac393e38292f0aed19ef9f3c4b` | refactor(CollisionTestLine): simplify CCollision::TestVerticalLineBox | identical code | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..e2161ee3ee2f1cccb432feca10d47ff9c6c9d837` | 115 commits | all 133 runs, merged with master only | passed |
+| `382c87522b6b1822a544a7ee0e1b57efdad600fa` | refactor(CollisionTestLine): simplify CCollision::TestLineBox | identical code | passed |
+| `d0ae6fd3b96460dad66b8a5587fabc1b4a24cce2` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject | identical code | passed |
+| `a8d92d34a87c0f2564af2e3c430796b27760b6e2` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `457edf9b2de72448fa14fc4ab81ae367c939b3aa` | refactor(GaragesDoors): simplify CGarage::RefreshDoorPointers | identical code | passed |
+| `a875c66590702e7e3f0bac63d1fc244d9f93eb77` | refactor(GaragesDoors): simplify CGarage::FindDoorsEntitiesSectorList | identical code | passed |
+| `664e5f3a649a3becf56140133babbe3e54974b51` | refactor(GaragesTest): simplify CGarage::IsAnyOtherCarTouchingGarage | identical code | passed |
+| `87071465949ea57dcba5641d68da4dbf8f329cee` | refactor(SpecialFXMarkers): simplify C3dMarkers::PlaceMarker | identical code | passed |
+| `2c3bad31b832865106c2635af951a393f52b6500` | refactor(Script5): simplify CTheScripts::ClearSpaceForMissionEntity | identical code | passed |
+| `27f89e218009cdf6581a96c3fa4ad107a8929e1b` | refactor(GaragesTest): simplify CGarage::CountCarsWithCenterPointWithinGarage | identical code | passed |
+| `afe0489f82e8faf766280806daf63d4441a7eb84` | refactor(GaragesTest): simplify CGarage::IsStaticPlayerCarEntirelyInside | identical code | passed |
+| `5d77bdebae88f8e3f93fcef0eb50b7018c66a9c7` | refactor(GaragesDoors): simplify CGarage::RefreshDoorPointers | identical code | passed |
+| `60f9b649522265890c43e05557938472b8924e58` | refactor(SpecialFXMarkers): simplify C3dMarkers::PlaceMarker | identical code | passed |
+| `8129b3552b621ca04df33699ff30449928ec3bdc` | refactor(GaragesTest): simplify CGarage::IsAnyCarBlockingDoor | identical code | passed |
+| `842696a62f01ba791841525b66b284ade580a59f` | refactor(Clouds): simplify CClouds::Render | identical code | passed |
+| `4f75e9ce1ab240c625bbdd15ae2b01c6984ed59a` | refactor(events): simplify HandlePadButtonUp | identical code | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..4f75e9ce1ab240c625bbdd15ae2b01c6984ed59a` | 140 commits | all 142 runs, merged with dbf8ee4149 | passed |
