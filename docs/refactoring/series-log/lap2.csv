@@ -122,3 +122,4 @@ lap2-120,src/collision/ColModel.cpp,smell complex method,2026-12-24 04:21,305451
 lap2-121,src/audio/AudioCollision.cpp,smell complex methods,2026-12-24 04:21,74abad52f8,8.67,3,2026-12-24 04:22,527dc99c2f,9.38,kept
 lap2-122,src/peds/PlayerFirstPerson.cpp,smell code duplication,2026-12-24 04:29,ffe5029ca6,9.68,3,2026-12-24 04:29,c03434cdca,10.0,kept
 lap2-123,src/vehicles/CarRender.cpp,smell complex method,2026-12-24 04:29,5c6c28a0f1,8.32,5,2026-12-24 04:31,2904fe4ee7,8.56,kept
+lap2-124,src/peds/PopulationZones.cpp,smell overall code complexity,2026-12-24 05:18,11b4ed27eb,8.41,,,,,open
