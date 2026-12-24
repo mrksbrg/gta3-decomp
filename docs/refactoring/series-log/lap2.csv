@@ -255,3 +255,4 @@ lap2-253,src/vehicles/CarDamage.cpp,smell SetDoorDamage is nested deeply,2026-12
 lap2-254,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB does several things,2026-12-24 19:46,4d0428fe7e,8.67,2,2026-12-24 19:46,9a940b87cf,9.16,kept
 lap2-255,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB does several things,2026-12-24 19:46,4c7688dbe2,8.24,2,2026-12-24 19:46,c361f25109,8.77,kept
 lap2-256,src/objects/ParticleObjectUpdate.cpp,smell The mean complexity of the functions is high,2026-12-24 19:47,3faedc8016,7.19,3,2026-12-24 19:48,ec70405328,7.19,undone
+lap2-257,src/objects/ParticleObjectUpdate.cpp,smell The mean complexity of the functions is high,2026-12-24 19:49,675477a923,7.19,,,,,open
