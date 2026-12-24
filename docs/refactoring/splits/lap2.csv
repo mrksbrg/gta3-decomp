@@ -95,3 +95,5 @@ src/renderer/GlassPolys.cpp,src/renderer/Glass.cpp,adc5425c40
 src/vehicles/CarHit.cpp,src/vehicles/CarDamage.cpp,16723983d7
 src/peds/PedAlignToCar.cpp,src/peds/PedEnterCar.cpp,a82391f614
 src/peds/PedOpenCarDoor.cpp,src/peds/PedEnterCar.cpp,a82391f614
+src/peds/PedRestoreObjective.cpp,src/peds/PedSetObjective.cpp,89a679d9cb
+src/peds/PedRoute.cpp,src/peds/PedSetObjective.cpp,89a679d9cb
