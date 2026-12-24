@@ -401,6 +401,20 @@ KeepPictureForNextFrame(RwCamera *cam, int32 type)
 		CPostFX::bJustInitialised = true;
 }
 
+static void
+PrepareToRender(RwCamera *cam)
+{
+	if(CPostFX::NeedBackBuffer())
+		CPostFX::GetBackBuffer(cam);
+
+	DefinedState();
+
+	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+}
+
 void
 CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
 {
@@ -444,15 +458,7 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 	assert(pFrontBuffer);
 	assert(pBackBuffer);
 
-	if(NeedBackBuffer())
-		GetBackBuffer(cam);
-
-	DefinedState();
-
-	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+	PrepareToRender(cam);
 
 	if(type == MOTION_BLUR_SNIPER){
 		if(!bJustInitialised)
