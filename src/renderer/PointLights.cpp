@@ -233,6 +233,45 @@ RenderFogNearLight(const CRegisteredPointLight &light, float fogginess, int16 xi
 	}
 }
 
+static void
+RenderDirectionalFog(const CRegisteredPointLight &light, float fogginess)
+{
+	float xmin, ymin;
+	float xmax, ymax;
+	int16 xi, yi;
+
+	// TODO: test this. haven't found directional fog so far
+
+	float coors2X = light.coors.x + FOG_AREA_LENGTH*light.dir.x;
+	float coors2Y = light.coors.y + FOG_AREA_LENGTH*light.dir.y;
+
+	if(coors2X < light.coors.x){
+		xmin = coors2X;
+		xmax = light.coors.x;
+	}else{
+		xmax = coors2X;
+		xmin = light.coors.x;
+	}
+	if(coors2Y < light.coors.y){
+		ymin = coors2Y;
+		ymax = light.coors.y;
+	}else{
+		ymax = coors2Y;
+		ymin = light.coors.y;
+	}
+
+	xmin -= 5.0f;
+	ymin -= 5.0f;
+	xmax += 5.0f;
+	ymax += 5.0f;
+
+	for(xi = (int16)xmin - (int16)xmin % 4; xi <= (int16)xmax + 4; xi += 4){
+		for(yi = (int16)ymin - (int16)ymin % 4; yi <= (int16)ymax + 4; yi += 4){
+			RenderFogInBeam(light, fogginess, xi, yi);
+		}
+	}
+}
+
 void
 CPointLights::RenderFogEffect(void)
 {
@@ -261,38 +300,7 @@ CPointLights::RenderFogEffect(void)
 			continue;
 
 		if(aLights[i].type == LIGHT_DIRECTIONAL){
-
-			// TODO: test this. haven't found directional fog so far
-
-			float coors2X = aLights[i].coors.x + FOG_AREA_LENGTH*aLights[i].dir.x;
-			float coors2Y = aLights[i].coors.y + FOG_AREA_LENGTH*aLights[i].dir.y;
-
-			if(coors2X < aLights[i].coors.x){
-				xmin = coors2X;
-				xmax = aLights[i].coors.x;
-			}else{
-				xmax = coors2X;
-				xmin = aLights[i].coors.x;
-			}
-			if(coors2Y < aLights[i].coors.y){
-				ymin = coors2Y;
-				ymax = aLights[i].coors.y;
-			}else{
-				ymax = coors2Y;
-				ymin = aLights[i].coors.y;
-			}
-
-			xmin -= 5.0f;
-			ymin -= 5.0f;
-			xmax += 5.0f;
-			ymax += 5.0f;
-
-			for(xi = (int16)xmin - (int16)xmin % 4; xi <= (int16)xmax + 4; xi += 4){
-				for(yi = (int16)ymin - (int16)ymin % 4; yi <= (int16)ymax + 4; yi += 4){
-					RenderFogInBeam(aLights[i], fogginess, xi, yi);
-				}
-			}
-
+			RenderDirectionalFog(aLights[i], fogginess);
 		}else if(aLights[i].type == LIGHT_POINT || aLights[i].type == LIGHT_FOGONLY || aLights[i].type == LIGHT_FOGONLY_ALWAYS){
 			if(CWorld::ProcessVerticalLine(aLights[i].coors, aLights[i].coors.z - 20.0f,
 					point, entity, true, false, false, false, true, false, nil)){
