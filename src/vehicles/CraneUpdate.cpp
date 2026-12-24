@@ -28,6 +28,18 @@
 extern uint32 TimerForCamInterpolation;
 
 static void
+GrabVehicle(CCrane *crane)
+{
+	crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT;
+	crane->m_vecHookVelocity *= 0.4f;
+	crane->m_pVehiclePickedUp->bLightsOn = false;
+	crane->m_pVehiclePickedUp->bUsesCollision = false;
+	if (crane->m_bIsCrusher)
+		crane->m_pVehiclePickedUp->bCollisionProof = true;
+	DMAudio.PlayOneShot(crane->m_nAudioEntity, SOUND_CRANE_PICKUP, 0.0f);
+}
+
+static void
 ReachForVehicle(CCrane *crane)
 {
 	float fAngle, fOffset, fHeight;
@@ -40,13 +52,7 @@ ReachForVehicle(CCrane *crane)
 		CVector distance = crane->m_pVehiclePickedUp->GetPosition() - crane->m_vecHookCurPos;
 		distance.z += crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;
 		if (distance.MagnitudeSqr() < SQR(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
-			crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT;
-			crane->m_vecHookVelocity *= 0.4f;
-			crane->m_pVehiclePickedUp->bLightsOn = false;
-			crane->m_pVehiclePickedUp->bUsesCollision = false;
-			if (crane->m_bIsCrusher)
-				crane->m_pVehiclePickedUp->bCollisionProof = true;
-			DMAudio.PlayOneShot(crane->m_nAudioEntity, SOUND_CRANE_PICKUP, 0.0f);
+			GrabVehicle(crane);
 		}
 	}
 }
