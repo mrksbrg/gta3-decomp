@@ -155,16 +155,6 @@ IsNotPointingGun(CPlayerPed *player)
 }
 
 static void
-AimWithCamera(CPlayerPed *player)
-{
-	float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-
-	player->SetAimFlag(limitedCam);
-	player->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
-	player->m_bFreeAimActive = true;
-}
-
-static void
 MarkTargetPos(CPlayerPed *player, CVector &markPos)
 {
 	if (player->bCanPointGunAtTarget) {
@@ -297,7 +287,11 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	if (pointedGun == 1) {
 		if (m_nPedState == PED_ATTACK) {
 			if (!padUsed->GetWeapon() && (m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY) == 0) {
-				AimWithCamera(this);
+				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+
+				SetAimFlag(limitedCam);
+				((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+				m_bFreeAimActive = true;
 			}
 		} else {
 			pointedGun = 0;
