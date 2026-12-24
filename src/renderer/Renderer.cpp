@@ -688,6 +688,14 @@ IsTemporaryObject(CEntity *ent)
 		((CObject*)ent)->ObjectCreatedBy == TEMP_OBJECT;
 }
 
+static int32
+RequestOrHide(float dist, CSimpleModelInfo *mi, bool request)
+{
+	if(dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
+		return VIS_STREAMME;
+	return VIS_INVISIBLE;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -784,9 +792,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	if(mi->m_noFade){
 		mi->m_isDamaged = false;
 		// request model
-		if(dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
-			return VIS_STREAMME;
-		return VIS_INVISIBLE;
+		return RequestOrHide(dist, mi, request);
 	}
 
 	// We might be fading
@@ -795,9 +801,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	mi->m_isDamaged = false;
 	if(a == nil){
 		// request model
-		if(dist - FADE_DISTANCE - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
-			return VIS_STREAMME;
-		return VIS_INVISIBLE;
+		return RequestOrHide(dist - FADE_DISTANCE, mi, request);
 	}
 
 	SetEntityGeometry(ent, a);
