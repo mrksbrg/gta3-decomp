@@ -154,13 +154,19 @@ PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksT
 	return animToPlay;
 }
 
+static bool
+IsAfraidOfWalker(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heLooksToUs)
+{
+	return !weAreMissionChar && heLooksToUs && ped->m_pedStats->m_fear > 100 - collideWith->m_pedStats->m_temper;
+}
+
 static void
 ReactWhileStanding(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heLooksToUs)
 {
 	int waitTime;
 	if (ped->m_nPedType != collideWith->m_nPedType || ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE) {
 
-		if (!weAreMissionChar && heLooksToUs && ped->m_pedStats->m_fear > 100 - collideWith->m_pedStats->m_temper) {
+		if (IsAfraidOfWalker(ped, collideWith, weAreMissionChar, heLooksToUs)) {
 
 			if (CGeneral::GetRandomNumber() & 1 && CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer){
 				ped->SetEvasiveStep(collideWith, 2);
