@@ -757,6 +757,16 @@ IsLowHealthBlinking()
 }
 
 
+#ifdef GTA_PC
+static bool
+CanAimWithMouse(int32 Mode)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() &&
+		(!CPad::GetPad(0)->GetLookBehindForPed() || TheCamera.m_bPlayerIsInGarage) || Mode == CCam::MODE_1STPERSON_RUNABOUT;
+}
+#endif
+
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -793,8 +803,7 @@ void CHud::Draw()
 		/*
 			Draw Crosshairs
 		*/
-		if (TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() &&
-		    (!CPad::GetPad(0)->GetLookBehindForPed() || TheCamera.m_bPlayerIsInGarage) || Mode == CCam::MODE_1STPERSON_RUNABOUT) {
+		if (CanAimWithMouse(Mode)) {
 			if (FindPlayerPed() && !FindPlayerPed()->EnteringCar()) {
 				if (HasCrossHair(WeaponType))
 					DrawCrossHairPC = true;
