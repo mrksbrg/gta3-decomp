@@ -375,6 +375,17 @@ IsInReach(float distance, float neededTurn, float maxDistance, float maxTurn)
 	return distance < maxDistance && neededTurn < maxTurn;
 }
 
+static void
+ChooseMoveByDistance(float fightingPedDist, bool canKick, bool canRoundhouse, int &nextFightMove)
+{
+	if (fightingPedDist >= 1.3f) {
+
+		ChooseKickOrStep(fightingPedDist, canKick, canRoundhouse, nextFightMove);
+	} else {
+		nextFightMove += 2; // Makes it 6 or 7
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -563,12 +574,7 @@ CPed::Fight(void)
 
 					if (fightingPedDist >= 0.8f || !canKneeHead) {
 
-						if (fightingPedDist >= 1.3f) {
-
-							ChooseKickOrStep(fightingPedDist, canKick, canRoundhouse, nextFightMove);
-						} else {
-							nextFightMove += 2; // Makes it 6 or 7
-						}
+						ChooseMoveByDistance(fightingPedDist, canKick, canRoundhouse, nextFightMove);
 					}
 				} else if (!CGame::nastyGame
 					|| fightingPedDist >= 1.3f
