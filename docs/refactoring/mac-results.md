@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 15:06 PASSED: campaign/mac-04 at 05fcebf7bdd4e6bdda140d280934600d333e6268, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131, the merged src/ is tree e49c5b6e65166725e75b6de0a6bc1fbf6783d262
 - 2026-12-24 14:30 TO DO on campaign/mac-04, one commit each: (1) Merge master 363f68f9. It repairs `SaveVehicle` in Pools.cpp and `IsJustDown` in Pad.cpp, which no longer compile with COMPATIBLE_SAVES off and with XINPUT off. (2) These helpers were taken out of an `#if` block but stand outside of it, so the other setting no longer compiles. Move each inside the same `#if` as its callers: `PreRenderBuildings` in Renderer.cpp (b2e9cac9; NEW_RENDERER and LIBRW), `IsHiddenInEnvMap` in Renderer.cpp (846af6a7; EXTENDED_PIPELINES and LIBRW), `IsWaitingForSave` in Script.cpp (652abf09; MISSION_REPLAY). The normal build stays the same.
 - 2026-12-24 14:35 NEXT PULL REQUEST: campaign/mac-04 has 208 commits that master lacks, enough for one. After the merge of master 363f68f9 (conflicts only under `docs/refactoring`: take those of campaign/win-01, or this lane's own files) and the three helpers of the to-do line above, push that commit, write "frozen for a pull request" with its hash in `docs/refactoring/frozen.txt`, and go on in campaign/mac-05. The desktop replays the frozen commit by itself. After its PASSED line, create the pull request to master.
 - 2026-12-24 14:30 RULE for all lanes: a helper taken out of an `#if` block stands inside the same `#if`, and a split-off file is compiled with the switches it mentions, both ways, before the commit. The new `everyswitch.py` tries each switch on a whole branch; it needs Windows, so the desktop runs it for this lane before a pull request.
@@ -864,3 +865,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `0ca5f1be7a64be810b94b3aa7aaf899ad876260c` | refactor(Renderer): simplify CRenderer::ScanWorld | identical code | passed |
 | `f56383988adef59e08ca652743f61745f81c7a81` | refactor(SampleReverb): simplify cSampleManager::UpdateReverb | text and compiled code | passed (the refusal of 14:19 is withdrawn: runs execute all its lines) |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..1bfc7ad7cc0713f8d4950e252ef780c06c521463` | 148 commits | all 131 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..05fcebf7bdd4e6bdda140d280934600d333e6268` | 151 commits | all 131 runs, merged with master only | passed |
