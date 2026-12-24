@@ -20,6 +20,13 @@ CannotReportCollisions(cAudioManager *manager)
 	return !manager->m_bIsInitialised || manager->m_nCollisionEntity < 0 || manager->m_bIsPaused;
 }
 
+static bool
+IsNotWorthReporting(cAudioManager *manager, float collisionPower, float velocity)
+{
+	return CannotReportCollisions(manager) ||
+		IsTooWeakToHear(collisionPower, velocity);
+}
+
 void
 cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower,
                                float velocity)
@@ -28,8 +35,7 @@ cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface
 	CVector v1;
 	CVector v2;
 
-	if(CannotReportCollisions(this) ||
-	   IsTooWeakToHear(collisionPower, velocity))
+	if(IsNotWorthReporting(this, collisionPower, velocity))
 		return;
 
 	if(entity1->IsBuilding()) {
