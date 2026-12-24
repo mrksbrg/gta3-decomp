@@ -42,18 +42,6 @@ CountTestedEntity(CEntity *ent)
 #endif
 
 static bool
-IsPedCullZoneVisible(CPed *ped)
-{
-	if (ped->bInVehicle) {
-		if (ped->m_pMyVehicle)
-			return CRenderer::IsVehicleCullZoneVisible(ped->m_pMyVehicle);
-		else
-			return true;
-	}
-	return !(ped->m_pCurSurface && ped->m_pCurSurface->bZoneCulled2);
-}
-
-static bool
 IsObjectCullZoneVisible(CObject *obj)
 {
 	if(!obj->GetIsStatic())
@@ -64,6 +52,7 @@ IsObjectCullZoneVisible(CObject *obj)
 bool
 CRenderer::IsEntityCullZoneVisible(CEntity *ent)
 {
+	CPed *ped;
 	if(gbDisableZoneCull) return true;
 
 #ifndef MASTER
@@ -77,7 +66,14 @@ CRenderer::IsEntityCullZoneVisible(CEntity *ent)
 	case ENTITY_TYPE_VEHICLE:
 		return IsVehicleCullZoneVisible(ent);
 	case ENTITY_TYPE_PED:
-		return IsPedCullZoneVisible((CPed*)ent);
+		ped = (CPed*)ent;
+		if (ped->bInVehicle) {
+			if (ped->m_pMyVehicle)
+				return IsVehicleCullZoneVisible(ped->m_pMyVehicle);
+			else
+				return true;
+		}
+		return !(ped->m_pCurSurface && ped->m_pCurSurface->bZoneCulled2);
 	case ENTITY_TYPE_OBJECT:
 		return IsObjectCullZoneVisible((CObject*)ent);
 	default: break;
