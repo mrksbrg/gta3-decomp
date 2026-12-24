@@ -1093,3 +1093,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CPlaceableShText::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CPlaceableShText::Draw,src/core/FrontEndControls.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControls.cpp: CMenuPictureAndText::Draw differs; CMenuPictureAndText::Draw is new; CPlaceableShText::Draw is gone; CPlaceableShOption::Draw differs and 1 more
 2026-12-24,,D,CMenuMultiChoicePictured::Draw,src/core/FrontEndControlsPictured.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CMenuPictureAndText::AddPicture,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,

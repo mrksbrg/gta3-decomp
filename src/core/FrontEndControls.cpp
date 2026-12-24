@@ -209,19 +209,7 @@ CMenuPictureAndText::AddPicture(CSprite2d *sprite, CSprite2d *shadow, float posi
 void
 CMenuPictureAndText::AddPicture(CSprite2d *sprite, float positionX, float positionY, float width, float height, CRGBA const &color)
 {
-	int i;
-	if(m_numSprites >= 5)
-		return;
-	i = m_numSprites++;
-	m_sprites[i].m_sprite.m_pSprite = sprite;
-	m_sprites[i].m_shadow.m_pSprite = nil;
-	m_sprites[i].m_sprite.m_position.x = positionX;
-	m_sprites[i].m_sprite.m_position.y = positionY;
-	m_sprites[i].m_sprite.m_size.x = width;
-	m_sprites[i].m_sprite.m_size.y = height;
-	m_sprites[i].m_shadow.m_size.x = width;
-	m_sprites[i].m_shadow.m_size.y = height;
-	m_sprites[i].m_sprite.m_color = color;
+	AddPicture(sprite, nil, positionX, positionY, width, height, color);
 }
 
 static void
