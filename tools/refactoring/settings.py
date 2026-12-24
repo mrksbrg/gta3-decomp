@@ -14,6 +14,8 @@ For every changed .cpp file:
     before the change proves nothing, so the change is refused.
   - A changed function that holds lines which only such a combination compiles has to leave a trace
     in its object file, as in the usual proof.
+  - A switch that another line sets back (`#undef` further down in config.h) is refused, since that
+    combination was never tried.
   - Code that no combination compiles (`#if 0`) has to stay in the same order.
   - GTA_VERSION is set to one version for each way the conditions in these functions can turn out,
     the one closest to the version of the normal build.
@@ -200,6 +202,11 @@ def compare(cc, roots, rel, texts, setting, on, normal, number):
             except RuntimeError as e:
                 raise identical.Refused("%s does not compile with %s %s the change%s" % (
                     rel, says, "after" if side else "before", ": " + str(e).strip().split("\n")[-1][-200:] if side else ", so that setting proves nothing"))
+            wanted = {s for s, state in setting.items() if s != VERSION and state}
+            if not side:
+                odd = sorted(wanted ^ switched_on(cc, made[side], rel, texts[side], set(setting) - {VERSION}))
+                if odd:
+                    raise identical.Refused("%s does not stay as set with %s: another line changes it again" % (", ".join(odd), says))
             seen.append(identical.visible(raw, made[side])[rel.upper()])
         diff = identical.differences(*objects)
         if diff:

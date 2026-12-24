@@ -502,6 +502,9 @@ class Settings(unittest.TestCase):
         define = "void F(int a)\n{\n#define N %s\n#ifdef PORT\n\tA(N);\n#endif\n\tC(a);\n}\n"
         refused("but no condition", define % 1, define % 2)
         refused("outside the changed functions", "#ifdef PORT\nextern int x;\n#endif\n" + old, "#ifdef PORT\nextern int y;\n#endif\n" + old.replace("C(a)", "C((a))"))
+        # config.h switches PORT off again, so the two blocks were never on together
+        refused("PORT does not stay as set with OTHER on, PORT on", "void F()\n{\n" + one + two + "}\n", "void F()\n{\n" + two + one + "}\n",
+                config=self.CONFIG + "#ifdef OTHER\n#undef PORT\n#endif\n")
         value = "void F(int a)\n{\n#if LEVEL > 1\n\tA(%s);\n#endif\n\tC(a);\n}\n"
         refused("compared by its value: LEVEL", value % 1, value % 2)
 
