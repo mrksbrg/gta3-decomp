@@ -734,3 +734,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CCamera::Process_Train_Camera_Control,src/core/CameraTrain.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTrain.cpp: CCamera::Process_Train_Camera_Control differs
 2026-12-24,,D,LookFromPedHead,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCam::Process_Sniper,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_Sniper differs
+2026-12-24,,E,CCam::Process_Sniper,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_Sniper differs

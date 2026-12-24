@@ -667,6 +667,21 @@ ZoomSniperWithButtons(CCam *cam, float &TargetFOV)
 	}
 }
 
+static void
+ResetSniperCam(CCam *cam, bool &FailedTestTwelveFramesAgo, float &TargetFOV)
+{
+	if(cam->ResetStatics){
+		LookWhereTargetFaces(cam);
+		FailedTestTwelveFramesAgo = false;
+		// static DPadVertical unused
+		// static DPadHorizontal unused
+		cam->m_bCollisionChecksOn = true;
+		cam->FOVSpeed = 0.0f;
+		TargetFOV = cam->FOV;
+		cam->ResetStatics = false;
+	}
+}
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -680,16 +695,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 
 	static float TargetFOV = 0.0f;
 
-	if(ResetStatics){
-		LookWhereTargetFaces(this);
-		FailedTestTwelveFramesAgo = false;
-		// static DPadVertical unused
-		// static DPadHorizontal unused
-		m_bCollisionChecksOn = true;
-		FOVSpeed = 0.0f;
-		TargetFOV = FOV;
-		ResetStatics = false;
-	}
+	ResetSniperCam(this, FailedTestTwelveFramesAgo, TargetFOV);
 
 	((CPed*)CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
 	Source = HeadPos;
