@@ -208,6 +208,15 @@ KickOnGround(CPed *ped, CPed *pedOnGround, float angleForGroundKick)
 	ped->SetLookTimer(1500);
 }
 
+static void
+SetSpeedAfterStrike(CPed *ped, CAnimBlendAssociation *currentAssoc)
+{
+	if (ped->IsPlayer())
+		currentAssoc->speed = 1.0f;
+	else
+		currentAssoc->speed = 0.8f;
+}
+
 void
 CPed::Fight(void)
 {
@@ -291,10 +300,7 @@ CPed::Fight(void)
 
 		if (curMove.hitLevel != HITLEVEL_NULL) {
 			if (animTime > curMove.endFireTime) {
-				if (IsPlayer())
-					currentAssoc->speed = 1.0f;
-				else
-					currentAssoc->speed = 0.8f;
+				SetSpeedAfterStrike(this, currentAssoc);
 			}
 
 			if (IsPlayer() && !nPlayerInComboMove) {
