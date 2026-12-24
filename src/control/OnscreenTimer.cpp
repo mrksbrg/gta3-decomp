@@ -109,13 +109,19 @@ COnscreenTimer::AddCounter(uint32 offset, uint16 type, char* text)
 		}
 }
 
+static void
+StartClock(COnscreenTimerEntry &entry, uint32 offset, char *text)
+{
+	entry.m_nTimerOffset = offset;
+	SetEntryText(entry.m_aTimerText, text);
+}
+
 void
 COnscreenTimer::AddClock(uint32 offset, char* text)
 {
 	for(uint32 i = 0; i < NUMONSCREENTIMERENTRIES; i++)
 		if(m_sEntries[i].m_nTimerOffset == 0) {
-			m_sEntries[i].m_nTimerOffset = offset;
-			SetEntryText(m_sEntries[i].m_aTimerText, text);
+			StartClock(m_sEntries[i], offset, text);
 			break;
 		}
 }
