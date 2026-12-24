@@ -17,6 +17,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 07:39 step.py now refuses a new function that sets its own copy of a variable (declared again in it) while the caller still reads the old one (the colPoint case). All 3529 steps of all lanes were searched: no accepted step loses a value. Merge campaign/win-01
+- 2026-12-24 07:39 ShadowsEntity.cpp misses FindPlayerVehicle as well without FIX_BUGS, besides FindPlayerPed and FindPlayerCoors
 - 2026-12-24 07:27 PASSED: campaign/lap2-09 at 4d23a51410 and campaign/mac-04 at 3767db9ff9, merged together with master b8e6ab6d70, 112 of 112
 - 2026-12-24 07:06 FAULTS IN MASTER, found by lane lap2 with other switches of config.h; the normal build is not concerned: src/renderer/ShadowsEntity.cpp does not compile without FIX_BUGS (FindPlayerPed and FindPlayerCoors are not declared, since the split d396ef5b), and src/modelinfo/PedModelInfo.cpp does not compile without PED_SKIN (NeedsHitColModel uses IsClumpSkinned, since 33bed469). Repair both in your next branch
 - 2026-12-24 06:48 KEEP: 7f17bf45 (fake.cpp) is identical code. The line to undo it was a mistake of the check: librw writes the line number of each allocation into a text. The other 16 undo lines of 06:22 were checked again and stand
