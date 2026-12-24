@@ -19,10 +19,16 @@ AvoidLastPhrase(uint32 &phrase, uint32 prevPhrase, uint32 sample, uint32 maxOffs
 		phrase = sample;
 }
 
+static uint32
+FindRandomOffset(cAudioManager *audio, uint32 maxOffset)
+{
+	return audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex & 3] % maxOffset;
+}
+
 void
 cAudioManager::GetPhrase(uint32 &phrase, uint32 &prevPhrase, uint32 sample, uint32 maxOffset)
 {
-	phrase = sample + m_anRandomTable[m_sQueueSample.m_nEntityIndex & 3] % maxOffset;
+	phrase = sample + FindRandomOffset(this, maxOffset);
 
 	AvoidLastPhrase(phrase, prevPhrase, sample, maxOffset);
 	prevPhrase = phrase;
