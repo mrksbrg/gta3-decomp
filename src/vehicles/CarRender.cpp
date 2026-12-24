@@ -153,6 +153,20 @@ DrawMiddleWheels(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
 	}
 }
 
+static void
+DrawFrontWheelOfDodo(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
+{
+	CVector pos;
+
+	// Front wheel
+	PlaceWheel(car->m_aCarNodes[CAR_WHEEL_RF], car->m_aWheelPosition[CARWHEEL_FRONT_RIGHT], mat, pos);
+	if(car->Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
+		mat.SetRotate(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, car->m_fSteerAngle+0.3f*Sin(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT]));
+	else
+		mat.SetRotate(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, car->m_fSteerAngle);
+	DrawWheel(car->m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -185,13 +199,7 @@ CAutomobile::Render(void)
 	DrawMiddleWheels(this, mat, mi);
 
 	if(GetModelIndex() == MI_DODO){
-		// Front wheel
-		PlaceWheel(m_aCarNodes[CAR_WHEEL_RF], m_aWheelPosition[CARWHEEL_FRONT_RIGHT], mat, pos);
-		if(Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
-			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle+0.3f*Sin(m_aWheelRotation[CARWHEEL_FRONT_RIGHT]));
-		else
-			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle);
-		DrawWheel(m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
+		DrawFrontWheelOfDodo(this, mat, mi);
 
 		TurnPropellerAndRudder(this, mat);
 
