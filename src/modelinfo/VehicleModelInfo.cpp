@@ -464,6 +464,37 @@ FindPositionInVehicle(RwFrame *frame, RwV3d *rwvec)
 		RwV3dTransformPoints(rwvec, rwvec, 1, RwFrameGetMatrix(f));
 }
 
+static void
+ProcessNamedComponents(CVehicleModelInfo *info, RwObjectNameIdAssocation *desc)
+{
+	for(int32 i = 0; desc[i].name; i++){
+		RwObjectNameAssociation assoc;
+
+		if((desc[i].flags & (VEHICLE_FLAG_COMP|VEHICLE_FLAG_POS)) == 0)
+			continue;
+		assoc.frame = nil;
+		assoc.name = desc[i].name;
+		RwFrameForAllChildren(RpClumpGetFrame(info->m_clump),
+			CClumpModelInfo::FindFrameFromNameWithoutIdCB, &assoc);
+		if(assoc.frame == nil)
+			continue;
+
+		if(desc[i].flags & VEHICLE_FLAG_DOOR)
+			info->m_numDoors++;
+
+		if(desc[i].flags & VEHICLE_FLAG_POS){
+			FindPositionInVehicle(assoc.frame, &info->m_positions[desc[i].hierId]);
+			RwFrameDestroy(assoc.frame);
+		}else{
+			RpAtomic *atomic = (RpAtomic*)GetFirstObject(assoc.frame);
+			RpClumpRemoveAtomic(info->m_clump, atomic);
+			RwFrameRemoveChild(assoc.frame);
+			info->SetVehicleComponentFlags(assoc.frame, desc[i].flags);
+			info->m_comps[info->m_numComps++] = atomic;
+		}
+	}
+}
+
 void
 CVehicleModelInfo::PreprocessHierarchy(void)
 {
@@ -475,32 +506,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 	m_numDoors = 0;
 	m_numComps = 0;
 
-	for(i = 0; desc[i].name; i++){
-		RwObjectNameAssociation assoc;
-
-		if((desc[i].flags & (VEHICLE_FLAG_COMP|VEHICLE_FLAG_POS)) == 0)
-			continue;
-		assoc.frame = nil;
-		assoc.name = desc[i].name;
-		RwFrameForAllChildren(RpClumpGetFrame(m_clump),
-			FindFrameFromNameWithoutIdCB, &assoc);
-		if(assoc.frame == nil)
-			continue;
-
-		if(desc[i].flags & VEHICLE_FLAG_DOOR)
-			m_numDoors++;
-
-		if(desc[i].flags & VEHICLE_FLAG_POS){
-			FindPositionInVehicle(assoc.frame, &m_positions[desc[i].hierId]);
-			RwFrameDestroy(assoc.frame);
-		}else{
-			atomic = (RpAtomic*)GetFirstObject(assoc.frame);
-			RpClumpRemoveAtomic(m_clump, atomic);
-			RwFrameRemoveChild(assoc.frame);
-			SetVehicleComponentFlags(assoc.frame, desc[i].flags);
-			m_comps[m_numComps++] = atomic;
-		}
-	}
+	ProcessNamedComponents(this, desc);
 
 	for(i = 0; desc[i].name; i++){
 		RwObjectIdAssociation assoc;
