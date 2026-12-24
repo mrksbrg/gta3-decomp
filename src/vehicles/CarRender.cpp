@@ -115,16 +115,28 @@ DrawFrontWheelsOfTank(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
 	CVector pos;
 
 	// Front right wheel
-	PlaceWheel(car->m_aCarNodes[CAR_WHEEL_RF], car->m_aWheelPosition[CARWHEEL_FRONT_RIGHT], mat, pos);
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_RF]));
+	pos.x = mat.GetPosition().x;
+	pos.y = mat.GetPosition().y;
+	pos.z = car->m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
 	// no damaged wheels or steering
 	mat.SetRotate(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, 0.0f);
-	DrawWheel(car->m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
+	mat.Scale(mi->m_wheelScale);
+	mat.Translate(pos);
+	mat.UpdateRW();
+	RenderWheelForCheat(car->m_aCarNodes[CAR_WHEEL_RF]);
 
 	// Front left wheel
-	PlaceWheel(car->m_aCarNodes[CAR_WHEEL_LF], car->m_aWheelPosition[CARWHEEL_FRONT_LEFT], mat, pos);
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_LF]));
+	pos.x = mat.GetPosition().x;
+	pos.y = mat.GetPosition().y;
+	pos.z = car->m_aWheelPosition[CARWHEEL_FRONT_LEFT];
 	// no damaged wheels or steering
 	mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI);
-	DrawWheel(car->m_aCarNodes[CAR_WHEEL_LF], mat, pos, mi);
+	mat.Scale(mi->m_wheelScale);
+	mat.Translate(pos);
+	mat.UpdateRW();
+	RenderWheelForCheat(car->m_aCarNodes[CAR_WHEEL_LF]);
 }
 
 static void
