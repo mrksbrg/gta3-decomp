@@ -261,7 +261,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			}else if(IsPedOnBoat(A, B)){
 				PushPedOffBoat(colpoints[mostColliding], shift);
 				boat = B;
-			}else if(B->IsPed() && A->IsVehicle() && ((CVehicle*)A)->IsBoat()){
+			}else if(IsPedOnBoat(B, A)){
 				CVector dir = colpoints[mostColliding].GetNormal() * -1.0f;
 				float f = Min(Abs(dir.z), 0.9f);
 				dir.z = 0.0f;
