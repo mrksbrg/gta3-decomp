@@ -127,15 +127,21 @@ SetRotationAtRightDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 }
 
 static void
-SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+TurnLikeCar(CPed *ped, CVehicle *veh, bool vehIsUpsideDown, float turnInBus)
 {
 	if (vehIsUpsideDown) {
 		ped->m_fRotationDest = veh->GetForward().Heading();
 	} else if (veh->bIsBus) {
-		ped->m_fRotationDest = -0.5f * PI + veh->GetForward().Heading();
+		ped->m_fRotationDest = turnInBus + veh->GetForward().Heading();
 	} else {
 		ped->m_fRotationDest = veh->GetForward().Heading();
 	}
+}
+
+static void
+SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	TurnLikeCar(ped, veh, vehIsUpsideDown, -0.5f * PI);
 }
 
 static bool
@@ -147,13 +153,7 @@ IsAtRightDoor(CPed *ped)
 static void
 SetRotationWithoutDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 {
-	if (vehIsUpsideDown) {
-		ped->m_fRotationDest = veh->GetForward().Heading();
-	} else if (veh->bIsBus) {
-		ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
-	} else {
-		ped->m_fRotationDest = veh->GetForward().Heading();
-	}
+	TurnLikeCar(ped, veh, vehIsUpsideDown, 0.5f * PI);
 }
 
 static void
