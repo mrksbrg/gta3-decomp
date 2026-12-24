@@ -670,6 +670,12 @@ ResetLoadingScreenBar()
 	NumberOfChunksLoaded = 0.0f;
 }
 
+static bool
+IsFrenchOrGermanGame(void)
+{
+	return CGame::frenchGame || CGame::germanGame;
+}
+
 void
 LoadingScreen(const char *str1, const char *str2, const char *splashscreen)
 {
@@ -681,7 +687,7 @@ LoadingScreen(const char *str1, const char *str2, const char *splashscreen)
 #endif
 
 #ifndef RANDOMSPLASH
-	if(CGame::frenchGame || CGame::germanGame || !CGame::nastyGame)
+	if(IsFrenchOrGermanGame() || !CGame::nastyGame)
 		splashscreen = "mainsc2";
 	else
 		splashscreen = "mainsc1";
