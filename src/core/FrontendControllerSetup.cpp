@@ -168,6 +168,29 @@ FindRowHeight(int32 controlMethod, float &rowHeight)
 	}
 }
 
+static void
+FindSharedActionTexts(wchar *(&actionTexts)[31])
+{
+	actionTexts[0] = TheText.Get("FEC_FIR");
+	actionTexts[1] = TheText.Get("FEC_NWE");
+	actionTexts[2] = TheText.Get("FEC_PWE");
+	actionTexts[3] = TheText.Get("FEC_FOR");
+	actionTexts[4] = TheText.Get("FEC_BAC");
+	actionTexts[5] = TheText.Get("FEC_LEF");
+	actionTexts[6] = TheText.Get("FEC_RIG");
+	actionTexts[7] = TheText.Get("FEC_ZIN");
+	actionTexts[8] = TheText.Get("FEC_ZOT");
+	actionTexts[9] = TheText.Get("FEC_EEX");
+	actionTexts[10] = TheText.Get("FEC_RAD");
+	actionTexts[11] = TheText.Get("FEC_HRN");
+	actionTexts[12] = TheText.Get("FEC_SUB");
+	actionTexts[13] = TheText.Get("FEC_CMR");
+	actionTexts[14] = TheText.Get("FEC_JMP");
+	actionTexts[15] = TheText.Get("FEC_SPN");
+	actionTexts[16] = TheText.Get("FEC_HND");
+	actionTexts[17] = TheText.Get("FEC_TAR");
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -190,24 +213,7 @@ CMenuManager::DrawControllerSetupScreen()
 			break;
 	}
 	wchar *actionTexts[31];
-	actionTexts[0] = TheText.Get("FEC_FIR");
-	actionTexts[1] = TheText.Get("FEC_NWE");
-	actionTexts[2] = TheText.Get("FEC_PWE");
-	actionTexts[3] = TheText.Get("FEC_FOR");
-	actionTexts[4] = TheText.Get("FEC_BAC");
-	actionTexts[5] = TheText.Get("FEC_LEF");
-	actionTexts[6] = TheText.Get("FEC_RIG");
-	actionTexts[7] = TheText.Get("FEC_ZIN");
-	actionTexts[8] = TheText.Get("FEC_ZOT");
-	actionTexts[9] = TheText.Get("FEC_EEX");
-	actionTexts[10] = TheText.Get("FEC_RAD");
-	actionTexts[11] = TheText.Get("FEC_HRN");
-	actionTexts[12] = TheText.Get("FEC_SUB");
-	actionTexts[13] = TheText.Get("FEC_CMR");
-	actionTexts[14] = TheText.Get("FEC_JMP");
-	actionTexts[15] = TheText.Get("FEC_SPN");
-	actionTexts[16] = TheText.Get("FEC_HND");
-	actionTexts[17] = TheText.Get("FEC_TAR");
+	FindSharedActionTexts(actionTexts);
 	if (m_ControlMethod == CONTROL_CLASSIC) {
 		actionTexts[18] = TheText.Get("FEC_TFL");
 		actionTexts[19] = TheText.Get("FEC_TFR");
