@@ -199,6 +199,13 @@ IsNearCamera(CBoat *boat)
 	   Abs(boat->GetPosition().y - TheCamera.GetPosition().y) < 200.0f;
 }
 
+static bool
+IsSeenFromAbove(void)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
+		TheCamera.WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -381,8 +388,7 @@ CBoat::ProcessControl(void)
 					CVector jetDir = -0.04f * force;
 					if(m_fGasPedal > 0.0f){
 						if(GetStatus() == STATUS_PLAYER){
-							bool cameraHack = TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-								TheCamera.WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
+							bool cameraHack = IsSeenFromAbove();
 							CVector sternPos = GetColModel()->boundingBox.min;
 							sternPos.x = 0.0f;
 							sternPos.z = 0.0f;
