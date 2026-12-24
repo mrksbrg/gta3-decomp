@@ -54,6 +54,19 @@ PlayCreak(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio)
 		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
 }
 
+static void
+SwitchHeight(CAutomobile *car)
+{
+	if(car->m_hydraulicState < 100)
+		car->m_hydraulicState = 100;
+	else{
+		if(car->m_fVelocityChangeForAudio > 0.1f)
+			car->m_hydraulicState = 20;
+		else
+			car->m_hydraulicState = 0;
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -170,14 +183,7 @@ CAutomobile::HydraulicControl(void)
 	if(CPad::GetPad(0)->HornJustDown()){
 		// Switch between normal and extended
 
-		if(m_hydraulicState < 100)
-			m_hydraulicState = 100;
-		else{
-			if(m_fVelocityChangeForAudio > 0.1f)
-				m_hydraulicState = 20;
-			else
-				m_hydraulicState = 0;
-		}
+		SwitchHeight(this);
 
 		if(m_hydraulicState < 100){
 			if(m_hydraulicState == 0){
