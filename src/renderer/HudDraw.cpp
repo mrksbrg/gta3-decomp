@@ -426,6 +426,48 @@ DrawSniperSight(CRect &rect)
 		0.99f, 0.99f,  0.01f, 0.99f,  0.99f, 0.01f,  0.01f, 0.01f);
 }
 
+static void
+SetStyleOfIntroText(intro_text_line &line)
+{
+	if (line.m_bJustify)
+		CFont::SetJustifyOn();
+	else
+		CFont::SetJustifyOff();
+
+	if (line.m_bRightJustify)
+		CFont::SetRightJustifyOn();
+	else
+		CFont::SetRightJustifyOff();
+
+	if (line.m_bCentered)
+		CFont::SetCentreOn();
+	else
+		CFont::SetCentreOff();
+
+	CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
+	
+	CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
+	
+	if (line.m_bBackground)
+		CFont::SetBackgroundOn();
+	else
+		CFont::SetBackgroundOff();
+
+	CFont::SetBackgroundColor(line.m_sBackgroundColor);
+
+	if (line.m_bBackgroundOnly)
+		CFont::SetBackGroundOnlyTextOn();
+	else
+		CFont::SetBackGroundOnlyTextOff();
+
+	if (line.m_bTextProportional)
+		CFont::SetPropOn();
+	else
+		CFont::SetPropOff();
+
+	CFont::SetFontStyle(FONT_LOCALE(line.m_nFont));
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -992,43 +1034,7 @@ void CHud::Draw()
 
 				CFont::SetColor(CTheScripts::IntroTextLines[i].m_sColor);
 
-				if (CTheScripts::IntroTextLines[i].m_bJustify)
-					CFont::SetJustifyOn();
-				else
-					CFont::SetJustifyOff();
-
-				if (CTheScripts::IntroTextLines[i].m_bRightJustify)
-					CFont::SetRightJustifyOn();
-				else
-					CFont::SetRightJustifyOff();
-
-				if (CTheScripts::IntroTextLines[i].m_bCentered)
-					CFont::SetCentreOn();
-				else
-					CFont::SetCentreOff();
-
-				CFont::SetWrapx(SCALE_AND_CENTER_X_PC(CTheScripts::IntroTextLines[i].m_fWrapX));
-				
-				CFont::SetCentreSize(SCREEN_SCALE_X_PC(CTheScripts::IntroTextLines[i].m_fCenterSize));
-				
-				if (CTheScripts::IntroTextLines[i].m_bBackground)
-					CFont::SetBackgroundOn();
-				else
-					CFont::SetBackgroundOff();
-
-				CFont::SetBackgroundColor(CTheScripts::IntroTextLines[i].m_sBackgroundColor);
-
-				if (CTheScripts::IntroTextLines[i].m_bBackgroundOnly)
-					CFont::SetBackGroundOnlyTextOn();
-				else
-					CFont::SetBackGroundOnlyTextOff();
-
-				if (CTheScripts::IntroTextLines[i].m_bTextProportional)
-					CFont::SetPropOn();
-				else
-					CFont::SetPropOff();
-
-				CFont::SetFontStyle(FONT_LOCALE(CTheScripts::IntroTextLines[i].m_nFont));
+				SetStyleOfIntroText(CTheScripts::IntroTextLines[i]);
 				
 #if defined(PS2_HUD) && !defined(FIX_BUGS)
 				CFont::PrintString(CTheScripts::IntroTextLines[i].m_fAtX, CTheScripts::IntroTextLines[i].m_fAtY, CTheScripts::IntroTextLines[i].m_Text);
