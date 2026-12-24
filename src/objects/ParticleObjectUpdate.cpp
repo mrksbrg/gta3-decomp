@@ -255,18 +255,6 @@ EmitGunflash(CParticleObject *object)
 }
 
 static void
-AddSmokeAboveFire(const CVector &pos, const CVector &vel, float size)
-{
-	CVector possmoke = pos;
-
-	possmoke.x += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
-	possmoke.y += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
-	possmoke.z += CGeneral::GetRandomNumberInRange(0.625f* size, size*2.5f);
-
-	CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, possmoke, vel);
-}
-
-static void
 AddFireWithSmoke(CParticleObject *self)
 {
 	CVector pos = self->GetPosition();
@@ -282,7 +270,13 @@ AddFireWithSmoke(CParticleObject *self)
 	CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, size);
 
 
-	AddSmokeAboveFire(pos, vel, size);
+	CVector possmoke = pos;
+
+	possmoke.x += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
+	possmoke.y += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
+	possmoke.z += CGeneral::GetRandomNumberInRange(0.625f* size, size*2.5f);
+
+	CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, possmoke, vel);
 }
 
 void CParticleObject::UpdateClose(void)
