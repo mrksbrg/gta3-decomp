@@ -85,3 +85,4 @@ lap2-083,src/peds/PopulationObjects.cpp,smell overall code complexity,2026-12-24
 lap2-084,src/weapons/WeaponImpact.cpp,smell overall code complexity,2026-12-24 01:08,cc5a763d8c,6.11,11,2026-12-24 01:11,225fd0d1a0,6.52,kept
 lap2-085,src/vehicles/Cranes.cpp,smell overall code complexity,2026-12-24 01:11,5926195d2d,7.54,13,2026-12-24 01:12,64dde9e810,8.02,kept
 lap2-086,src/entities/PhysicalSectorList.cpp,smell duplicated collision steps,2026-12-24 01:12,af459e6e6d,5.99,6,2026-12-24 01:14,f4d04c1b76,6.05,kept
+lap2-087,src/peds/PlayerWeapon.cpp,smell complex conditional,2026-12-24 01:14,ddd2626997,5.72,,,,,open
