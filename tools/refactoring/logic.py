@@ -21,6 +21,7 @@ name takes a reference. Whatever cannot be read or matched is a difference: then
 identical code.
 """
 
+import bisect
 import collections
 import csv
 import functools
@@ -47,6 +48,23 @@ MOST = 60000  # steps of one walk
 
 class Unreadable(Exception):
     pass
+
+
+class At(str):
+    """A token that knows its place: (line, number). `given`: it came as the argument of a call."""
+    __slots__ = ("at", "given")
+
+    def __new__(cls, text, at, given=False):
+        x = str.__new__(cls, text)
+        x.at, x.given = at, given
+        return x
+
+
+def like(text, x, given=False):
+    """The text as a token at the place of x, if that has one."""
+    if not isinstance(x, At):
+        return text
+    return At(text, x.at, given or x.given)
 
 
 def word(t):
@@ -82,8 +100,13 @@ def split(t, sep):
 class Reader:
     """Reads a body, and gives every local variable a name of its own: `x#3`."""
 
-    def __init__(self, text, parameters):
-        self.t, self.i, self.types, self.scopes, self.number = TOKEN.findall(text), 0, {}, [{}], itertools.count(1)
+    def __init__(self, text, parameters, line=None):
+        """`line`: that of the text's beginning, if the tokens should know their places"""
+        found = TOKEN.findall(text)
+        if line is not None:
+            ends = [m.start() for m in re.finditer("\n", text)]
+            found = [At(m.group(), (line + bisect.bisect_left(ends, m.start()), k)) for k, m in enumerate(TOKEN.finditer(text))]
+        self.t, self.i, self.types, self.scopes, self.number = found, 0, {}, [{}], itertools.count(1)
         self.parameters = []
         for p in parameters:
             t = TOKEN.findall(p)
@@ -101,14 +124,14 @@ class Reader:
         new = "%s#%d" % (name, next(self.number))
         self.scopes[-1][name] = new
         self.types[new] = " ".join(SAME.get(x, x) for x in kind if x not in ("const", "&", "static", "register", "struct", "class", "enum"))
-        return new
+        return like(new, name)
 
     def named(self, t):
         """The tokens, with local variables under their own names."""
         out = []
         for i, x in enumerate(t):
             if word(x) and (not i or t[i - 1] not in ("->", ".", "::")) and t[i + 1:i + 2] != ["::"]:
-                x = next((s[x] for s in reversed(self.scopes) if x in s), x)
+                x = like(next((s[x] for s in reversed(self.scopes) if x in s), x), x)
             out.append(x)
         return out
 
@@ -270,17 +293,30 @@ class Reader:
         return out
 
 
+def expanded(text):
+    """The text of a function with its own macros without arguments filled in, where they hold. The
+    lines keep their numbers."""
+    for m in list(re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)(?!\()((?:.*\\\n)*.*)$", text))[::-1]:
+        value = " ".join(m.group(2).replace("\\\n", " ").split())
+        end = re.compile(r"(?m)^[ \t]*#[ \t]*(?:undef|define)[ \t]+%s\b" % m.group(1)).search(text, m.end())
+        end = end.start() if end else len(text)
+        text = text[:m.end()] + re.sub(r"\b%s\b" % m.group(1), lambda _: value, text[m.end():end]) + text[end:]
+    return text
+
+
 Known = collections.namedtuple("Known", "name body parameters types kind owner static")
 
 
-def read(function, text):
-    """A function as Known. `text`: as the build compiles it."""
-    plain = cppscan.blank(text, True)
-    plain = re.sub(r"(?m)^[ \t]*#.*$", "", plain)
+def read(function, text, places=False):
+    """A function as Known. `text`: as the build compiles it. `places`: the tokens know their lines."""
+    if places and re.search(r"(?m)^[ \t]*#[ \t]*(?:if|el|endif)", cppscan.blank(text, True)):
+        raise Unreadable("an #if of which it is not known what the build compiles")
+    plain = expanded(cppscan.blank(text, True))
+    plain = re.sub(r"(?m)^[ \t]*#(?:.*\\\n)*.*$", lambda m: "\n" * m.group().count("\n"), plain)
     # a macro that is a whole statement: `INITSAVEBUF` has no semicolon
     plain = re.sub(r"(?<=[;{}])(\s*\b[A-Z][A-Z0-9_]{3,}(?:\([^;{}\n]*\))?)(?=[ \t]*\n\s*[\w}*])", r"\1;", plain)
     at = cppscan.blank(plain).index("{")
-    r = Reader(plain[at:], reach.parameters(function._replace(text=text)))
+    r = Reader(plain[at:], reach.parameters(function._replace(text=text)), function.start + plain.count("\n", 0, at) if places else None)
     body = r.block()
     if r.i != len(r.t) and r.t[r.i:] != [";"]:
         raise Unreadable("more than one body")
@@ -297,7 +333,7 @@ def read(function, text):
 # the graph
 
 class Node:
-    __slots__ = ("kind", "t", "next")
+    __slots__ = ("kind", "t", "next", "deep")
 
     def __init__(self, kind, t=(), after=()):
         self.kind, self.t, self.next = kind, tuple(t), after  # "do", "test" (yes, no), "switch", "return", "pass"
@@ -451,7 +487,8 @@ def bare(t):
 def tidy(t, owners):
     """The tokens without what makes no difference: `this->`, the own class, needless brackets."""
     while True:
-        new = list(bare(tuple(simpler(t, owners))))
+        some = tuple(simpler(t, owners))  # the cache would give back equal tokens of another place
+        new = list((bare.__wrapped__ if any(isinstance(x, At) for x in some) else bare)(some))
         if new == list(t):
             return new
         t = new
@@ -499,7 +536,7 @@ def simpler(t, owners):
 def fresh(tree, mark):
     """The tokens or statements with other names for their local variables."""
     if isinstance(tree, str):
-        return tree + mark if "#" in tree and tree[0] not in "\"'" else tree
+        return like(tree + mark, tree) if "#" in tree and tree[0] not in "\"'" else tree
     if isinstance(tree, (list, tuple)):
         return type(tree)(fresh(x, mark) for x in tree)
     return tree
@@ -541,15 +578,19 @@ class Graph:
 
     def __init__(self, function, helpers, owners):
         self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
-        self.size = 0
+        self.size, self.deep = 0, 0  # deep: inside so many calls that are filled in
+        self.nodes = []
         self.given = [p[0] for p in function.parameters if p[0]]
-        self.first = self.body(function, lambda t: self.value(t, function.kind == "bool", lambda v: Node("return", v)), (function.name,))
+        self.first = self.body(function, lambda t: self.value(t, function.kind == "bool", lambda v: self.node("return", v)), (function.name,))
 
     def node(self, *a):
         self.size += 1
         if self.size > MOST:
             raise Unreadable("too long")
-        return Node(*a)
+        n = Node(*a)
+        n.deep = self.deep
+        self.nodes.append(n)
+        return n
 
     def body(self, function, give, stack):
         labels = collections.defaultdict(lambda: Node("pass"))
@@ -626,7 +667,7 @@ class Graph:
         for (p, kind), g in zip(h.parameters, given):
             if p is None:
                 continue
-            p, g = p + mark, tidy(g, self.owners)
+            p, g = p + mark, [like(x, x, given=True) for x in tidy(g, self.owners)]
             if "&" in kind.split():
                 places[p] = g
             elif len(g) == 1 and "[" in self.types.get(g[0], "") and not sets(body, p):
@@ -650,9 +691,11 @@ class Graph:
         """The body of a helper in the place of its call."""
         _, _, h, given = call
         h, first = self.bound(h, given)
+        self.deep += 1
         node = self.body(h, give, stack + (h.name,))
         for s in reversed(first):
             node = self.node("copy", s[1:], (node,)) if s[0] == "copy" else self.do(s[1], node, stack)
+        self.deep -= 1
         return node
 
     def only(self, h):
@@ -671,7 +714,10 @@ class Graph:
                 inner = put(b.body, {s[1]: [s[2]] for s in first})[0][1]
                 if len(inner) > 1 and (a or e + 1 < len(t)):
                     inner = ["("] + inner + [")"]
-                return self.before(t[:a] + inner + t[e + 1:], stack + (h.name,), then)
+                self.deep += 1
+                node = self.before(t[:a] + inner + t[e + 1:], stack + (h.name,), then)
+                self.deep -= 1
+                return node
         if any(x in ("&&", "||", "?") for x in t):
             raise Unreadable("%s is called in a part of an expression" % h.name)
         result = "result#%d" % next(self.number)
@@ -723,6 +769,9 @@ class Graph:
         if t[0] in ("++", "--") and len(t) > 1:
             t = t[1:] + t[:1]
         parts = split(t, "=")
+        call = self.whole(parts[1], stack) if len(parts) == 2 and len(parts[0]) == 1 else None
+        if call:  # `m_x = Find(y);`: each `return` of the helper sets it. One plain name, so nothing is read earlier
+            return self.enter(call, stack, lambda v: self.do(parts[0] + ["="] + v, after, stack))
         if len(parts) == 2 and any(len(split(parts[1], op)) > 1 for op in ("&&", "||")) and len(split(t, "?")) == 1:
             return self.before(parts[0], stack, lambda left: self.test(parts[1], self.node("do", left + ["=", "true"], (after,)), self.node("do", left + ["=", "false"], (after,)), stack))
         if len(parts) == 2 and len(split(parts[1], "?")) == 2 and len(split(split(parts[1], "?")[1], ":")) == 2:
@@ -874,7 +923,7 @@ def harmless(names, tip, texts):
     return frozenset(names) - risky
 
 
-def compare(a, b, pairs, safe=frozenset()):
+def compare(a, b, pairs, safe=frozenset(), met_by=None):
     """None if both graphs do the same, or (what the old one does, what the new one does) at the
     first place where they do not. `pairs`: the parameters that hold the same at the beginning.
     `held` are the variables, with their side, that may hold a value by now. Only two that hold none
@@ -938,6 +987,8 @@ def compare(a, b, pairs, safe=frozenset()):
         then = alike(m.t, n.t, same, held) if m.kind == n.kind else None
         if then is None:
             return "%s %s" % (m.kind, show(m.t)), "%s %s" % (n.kind, show(n.t))
+        if met_by is not None:
+            met_by.append((m, n))
         held |= {(side, x) for side, t in ((0, m.t), (1, n.t)) for x in t if local(x)}
         if m.kind == "switch":
             if set(m.next) != set(n.next):
@@ -946,6 +997,64 @@ def compare(a, b, pairs, safe=frozenset()):
         elif m.kind != "return":
             todo += [(x, y, then, held) for x, y in zip(m.next, n.next)]
     return None
+
+
+# ---------------------------------------------------------------------------
+# which old statements stand at the place of a new line
+
+def own(n):
+    """The places of a node's tokens that stand in the text there, not in the argument of a call."""
+    return frozenset(x.at for x in n.t if isinstance(x, At) and not x.given)
+
+
+def reached(first, without=None):
+    """The ids of the nodes that can be reached, also when one of them is missing."""
+    todo, out = [first], set()
+    while todo:
+        n = todo.pop()
+        if n is not without and id(n) not in out:
+            out.add(id(n))
+            todo += after(n)
+    return out
+
+
+def executed(graph, met_by, runs_of):
+    """{line of the new text: runs that certainly execute all of it}. `met_by`: the pairs of compare(),
+    after it found no difference; `runs_of`: line of the old text -> the runs that execute all of it.
+
+    A run that executed an old statement executes one of the new ones that stand at its place. What
+    is common to all of those is therefore executed: the same line of a helper, at whatever call, and
+    the plain copies of variables that every way to it passes. But each old statement that it replaces
+    has to be executed by some run, as for any changed line. Not used: old statements inside a
+    filled-in helper, which other callers may have executed, and the true or false that stands for
+    `x = a && b;`, of which only one is set."""
+    everything, before_it = reached(graph.first), collections.defaultdict(set)
+    for c in graph.nodes:
+        if c.kind == "copy" and own(c) and id(c) in everything:
+            for k in everything - reached(graph.first, c):
+                before_it[k].add(own(c))
+    then, old, stand = {}, {}, collections.defaultdict(set)
+    for m, n in met_by:
+        if m.deep or not own(m) or any(x in TRUE | FALSE and not isinstance(x, At) for x in m.t):
+            continue
+        here = {own(n)} | before_it[id(n)]
+        k = m.kind, own(m)
+        then[k] = then[k] & here if k in then else here
+        old[k] = {p[0] for p in own(m)}
+        stand[own(n)].add(k)
+    runs, lines = collections.defaultdict(set), collections.defaultdict(list)
+    for k, places in then.items():
+        r = set.intersection(*[set(runs_of(l)) for l in old[k]])
+        for p in places:
+            runs[p] |= r
+    for p, ks in stand.items():
+        if not all(set.intersection(*[set(runs_of(l)) for l in old[k]]) for k in ks):
+            runs[p] = set()  # it replaces a statement that no run executed, or not to its end
+    for p in {own(n) for n in graph.nodes}:
+        for l in {q[0] for q in p}:
+            lines[l].append(p)
+    out = {l: set.intersection(*[runs[p] for p in ps]) for l, ps in lines.items()}
+    return {l: r for l, r in out.items() if r}
 
 
 # ---------------------------------------------------------------------------
@@ -972,14 +1081,15 @@ def without_enums(statements, there):
     return statements
 
 
-def check(files, base="HEAD", tip=None):
-    """[what is not certainly the same] in the functions that a step changes."""
+def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None):
+    """[what is not certainly the same] in the functions that a step changes. `texts_of`: {file: (before,
+    after)} instead of the commits; `runs_of` and `lines`: see executed(), whose result goes into `lines`."""
     import replayed
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
     whole = collections.defaultdict(list)
     for f in files:
         for commit, out in ((base, old), (tip, new)):
-            text = replayed.show(commit, f) if commit else replayed.clean(splits.text_of(f, None))
+            text = texts_of[f][out is new] if texts_of else replayed.show(commit, f) if commit else replayed.clean(splits.text_of(f, None))
             whole[f].append(" ".join(TOKEN.findall(cppscan.blank(text or ""))))
             for g in splits.functions(text or ""):
                 out[f, g.name, replayed.signature(g)] = g
@@ -1007,7 +1117,7 @@ def check(files, base="HEAD", tip=None):
         g = functions[k]
         if (id(functions), k) not in cache:
             try:
-                it = read(g, replayed.compiled_text(g.text, k[0]))
+                it = read(g, replayed.compiled_text(g.text, k[0]), lines is not None)
                 cache[id(functions), k] = it._replace(body=without_enums(it.body, whole[k[0]]))
             except (Unreadable, ValueError, StopIteration, IndexError, KeyError) as e:
                 cache[id(functions), k] = e
@@ -1037,12 +1147,16 @@ def check(files, base="HEAD", tip=None):
             same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
         try:
             x, y = Graph(f, helpers(old, a, j), owners), Graph(g, helpers(new, b, k), owners)
-            d = compare(x, y, same, safe)
+            met_by = None if lines is None else []
+            d = compare(x, y, same, safe, met_by)
         except (Unreadable, RecursionError, IndexError, ValueError) as e:
             return "cannot be compared: %s" % e
         if d:
             return "did `%s`, now `%s`" % d
         extra = [n for n in y.notes if n not in x.notes]
+        if met_by and not extra:
+            for l, r in executed(y, met_by, runs_of).items():
+                lines.setdefault(l, []).append(r)
         return extra[0] if extra else ""
     failed = {k: differs(j, k) for j, k in pairs}
 

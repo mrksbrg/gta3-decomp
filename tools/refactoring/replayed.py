@@ -36,6 +36,10 @@ follow from the lines around them, run by run:
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
   - a helper is executed when its call is, and the other way around
+  - where the logic of old and new is the same (logic.py), a run that executed an old statement
+    executes the new one that stands at its place, also inside a helper and under another text:
+    `Walk(x, y1, y2)` for five loops. If it can stand at several places, only what they share counts,
+    and each of the old statements that it replaces has to be executed by some run
   - a `case` label, alone on its line and only once in the function, is reached as before, if the same
     `switch` holds it, that is reached, and the statement in front of the label leaves the switch in
     both versions, so that nothing falls through into it
@@ -57,6 +61,8 @@ Nothing else counts. `SWITCH` turns this kind of evidence off for all machines.
 import collections
 import difflib
 import functools
+import hashlib
+import json
 import re
 import sys
 import os
@@ -171,14 +177,31 @@ def used(rel, source, regions):
 
 @functools.lru_cache(None)
 def switches():
-    """({file: used()}, the same for all files together), from the newer map."""
+    """({file: used()}, the same for all files together), from the newer map. It takes half a minute, so
+    build/ keeps it for this map and these tools."""
+    key = hashlib.sha1()
+    for path in list(NEWER) + [m.__file__ for m in (sys.modules[__name__], cppscan, splits)]:
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                key.update(hashlib.sha1(f.read()).digest())
+    kept = os.path.join(guard.REPO, "build", "switches-%s.json" % key.hexdigest()[:16])
+    try:
+        with open(kept, encoding="utf-8") as f:
+            return tuple(json.load(f))
+    except (OSError, ValueError):
+        pass
     commit, _, regions = newer()
     each, both = {}, collections.defaultdict(set)
     for rel, r in regions.items():
         each[rel] = used(rel, show(commit, rel), r)
         for t, v in each[rel].items():
             both[t].add(v)
-    return each, {t: next(iter(v)) for t, v in both.items() if len(v) == 1}
+    out = each, {t: next(iter(v)) for t, v in both.items() if len(v) == 1}
+    os.makedirs(os.path.dirname(kept), exist_ok=True)
+    with open("%s.%d" % (kept, os.getpid()), "w", encoding="utf-8") as f:
+        json.dump(out, f)
+    os.replace("%s.%d" % (kept, os.getpid()), kept)
+    return out
 
 
 def compiled_text(text, rel):
@@ -362,6 +385,8 @@ def code_lines(function):
 
 DECLARATION = re.compile(r"(?:(?:static|const|unsigned|struct)\s+)*[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)[A-Za-z_]\w*(?:\[[^\]]*\])?\s*(?:[=;,(]|$)")
 SHORT = re.compile(r"&&|\|\||\?")
+# a line whose end may never run although the line is reached: `if(a) one();`, `for(i = 0; i < n; i++)`
+PARTLY = re.compile(r"\bfor\s*\(|\b(?:if|while|switch)\s*\(.*;[\s}]*$")
 
 
 def says_nothing(line):
@@ -613,7 +638,7 @@ def match(old, new, state):
                     continue
                 if n_new[y[j + k]] <= n_old[y[j + k]] or i2 - i >= 3:
                     was = state.get(a[i + k], NOTHING)
-                    out[b[j + k]] = Known(was.runs, was.exact and n_new[y[j + k]] == n_old[y[j + k]])
+                    out[b[j + k]] = Known(was.runs, was.exact and n_new[y[j + k]] == n_old[y[j + k]], was.every)
         elif op == "replace" and i2 - i == j2 - j == 1 and OFF not in old[a[i]] + new[b[j]] and 0 < i and i2 < len(a) and 0 < j and j2 < len(b) \
                 and bool(reach.JUMPS.search(old[a[i]])) == bool(reach.JUMPS.search(new[b[j]])):
             out[b[j]] = Known(state.get(a[i], NOTHING).runs, False)
@@ -633,9 +658,26 @@ def one_call(line, gone):
         and text.count("{") == text.count("}") and text.count("(") == text.count(")") and text.rstrip().endswith((";", "}"))
 
 
-def settle(trees, known, calls):
+# a jump without a value, or with a constant one, leaves nothing to compare: `if(a) return;` in one line
+JUMP = re.compile(r"\b(?:break|continue|goto)\b|\breturn\b\s*(?:\(?\s*(?:true|false|TRUE|FALSE|nil|NULL|nullptr|[-\d.]+f?)\s*\)?\s*)?;")
+
+
+def same_place(rel, before, after, state):
+    """{line of `after`: runs that execute all of it}, from the old statements that stand at the same
+    place in the logic (logic.executed). Nothing for a function whose logic is not certainly the same."""
+    import logic
+    found, rows = {}, cppscan.blank(after).split("\n")
+    try:
+        logic.check([rel], texts_of={rel: (before, after)}, runs_of=lambda l: state.get(l, NOTHING).every, lines=found)
+    except (ValueError, IndexError, KeyError, RecursionError):
+        return {}
+    return {l: frozenset().union(*r) for l, r in found.items()
+            if not JUMP.search(rows[l - 1]) or re.fullmatch(r"\s*return\b[^;]*;\s*", rows[l - 1])}
+
+
+def settle(trees, known, calls, more=None):
     """Spreads what is known about lines over the statements, until nothing changes. `trees`:
-    {function: its block}, `known`: {line: Known}, `calls`: {helper: [(Node, certain)]}."""
+    {function: its block}, `known`: {line: Known}, `calls`: {helper: [(Node, certain)]}, `more`: see same_place()."""
     nodes = [n for t in trees.values() for n in t.walk()]
     claims = {}
     for n in nodes:
@@ -671,6 +713,9 @@ def settle(trees, known, calls):
             for p in n.parts:
                 if id(p) in claims:
                     p.runs = set(claims[id(p)])
+    for n in nodes if more else ():
+        if n.kind not in ("block", "off"):
+            n.runs = n.runs.union(*[more.get(l, ()) for l in range(n.first, n.last + 1)])
     changed = True
 
     def add(node, runs):
@@ -944,9 +989,23 @@ def carry(rel, before, after, state, source=None):
     if reached:
         known.update(reached)
         settle(trees, known, calls)
-    by_line, every = {}, {}
+    first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, {})
+    if source == rel and any(not l.runs and l.why != UNCLEAR for l in first[1]):
+        more = same_place(rel, before, after, state)
+        if more:
+            settle(trees, known, calls, more)
+            first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more)
+    out.update(first[0])
+    return out, first[1]
+
+
+def follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more):
+    """The last part of carry(): what the settled statements say about each line."""
+    out, by_line, every, partly = {}, {}, {}, set()
     for tree in trees.values():
         for n in tree.walk():
+            if re.match(r"for\b", n.text or ""):
+                partly |= set(range(n.first, n.last + 1))
             if n.kind not in ("block", "off"):
                 whole, full = n.runs, {}
                 if SHORT.search(n.text):  # the head is reached, but is all of it evaluated?
@@ -956,7 +1015,7 @@ def carry(rel, before, after, state, source=None):
                         full.update({l: n.runs & behind[id(n), l] for l in range(n.first, n.last + 1) if (id(n), l) in behind})
                         every.update({l: full.get(l, ()) for l in range(n.first, n.last + 1)})
                 for l in range(n.first, n.last + 1):
-                    here = whole | full.get(l, set()) | (known[l].runs if SHORT.search(n.text) and l in known else set())
+                    here = whole | full.get(l, set()) | (known[l].runs if SHORT.search(n.text) and l in known else set()) | set(more.get(l, ()))
                     by_line[l] = by_line[l] & here if l in by_line else set(here)
     new = []
     for g in changed:
@@ -972,9 +1031,14 @@ def carry(rel, before, after, state, source=None):
             else:
                 r = by_line[n] if n in by_line else known.get(n, NOTHING).runs
             r, t = frozenset(r), t.lstrip(OFF)
+            if n in partly or PARTLY.search(t):  # reached is not enough: what was known of this line, or nothing
+                every[n] = every.get(n, known.get(n, NOTHING).every) if SHORT.search(t) else known.get(n, NOTHING).every
+            if n in more:
+                r |= more[n]
+                every[n] = frozenset(every.get(n, ())) | more[n]
             if n in moved:
                 r = moved[n].runs
-                if SHORT.search(t):
+                if SHORT.search(t) or n in partly or PARTLY.search(t):
                     every[n] = moved[n].every
             out[n] = Known(r, n in known and known[n].exact and known[n].runs == r,
                            frozenset(every.get(n, ())) & r if SHORT.search(t) or n in every else r)
@@ -1015,7 +1079,6 @@ def coverage():
 def newer():
     """(commit, files, regions) of the newer map; the commit is "" if there is none."""
     import gzip
-    import json
     if not all(map(os.path.exists, NEWER)):
         return "", {}, {}
     cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]

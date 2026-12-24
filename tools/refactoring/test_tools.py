@@ -579,6 +579,20 @@ class Settings(unittest.TestCase):
         self.assertEqual(settings.names("defined(A) || !defined B && GTA_VERSION < GTA3_PC_11"), ({"A", "B"}, {"GTA_VERSION", "GTA3_PC_11"}))
 
 
+class LongBlanks(unittest.TestCase):
+    def test_a_long_empty_stretch(self):
+        """Preprocessed code has tens of thousands of empty lines in a row; the search must not go back over them."""
+        import time
+        import settings
+        mark, blank = settings.MARK.encode(), b"\r\n" * 60000 + b" " * 60000 + b"\n"
+        began = time.time()
+        for end in (b"\n", b"\r\n", b" \t\r\n", b""):
+            self.assertTrue(settings.marked("ABC", blank + b"  " + mark + b"ABC" + end))
+        for line in (mark + b"ABCD", mark + b"AB", b"x " + mark + b"ABC", mark + b"ABC x"):
+            self.assertFalse(settings.marked("ABC", blank + line + b"\n" + blank))
+        self.assertLess(time.time() - began, 5)
+
+
 class FindBlocks(unittest.TestCase):
     def setUp(self):
         self.function, = cppscan.functions(BLOCKS)
@@ -1336,6 +1350,88 @@ class Logic(unittest.TestCase):
                 self.assertEqual(len(replayed.check(["a.cpp"], "HEAD", "HEAD")[0]), bad)
 
 
+class SamePlace(unittest.TestCase):
+    """Which runs execute a new line, from the old statement at its place in the logic."""
+    WALK = "\tif(a < b)\n\t\tfor(y = a; y <= b; y++) Look(%s, y);\n\telse\n\t\tfor(y = a; y >= b; y--) Look(%s, y);\n"
+
+    def runs(self, old, new, state):
+        """{text: runs} of the lines of `new`. `state`: {line of `old`: runs that execute all of it}"""
+        import replayed
+        known = {n: replayed.Known(frozenset(r.split()), True, frozenset(r.split())) for n, r in state.items()}
+        found = replayed.same_place("a.cpp", old, new, known)
+        rows = new.split("\n")
+        return {rows[n - 1].strip(): " ".join(sorted(r)) for n, r in found.items()}
+
+    def test_loops_that_become_one_helper(self):
+        old = "void\nf(int a, int b, int c)\n{\n\tint y;\n" + self.WALK % ("c", "c") + "\tif(c)\n\t\treturn;\n" + self.WALK % ("a", "a") + "}\n"
+        new = "static void\nWalk(int x, int a, int b)\n{\n\tint y;\n" + self.WALK % ("x", "x") + "}\n\n" \
+              "void\nf(int a, int b, int c)\n{\n\tWalk(c, a, b);\n\tif(c)\n\t\treturn;\n\tWalk(a, a, b);\n}\n"
+        state = {5: "r1 r2 r3", 6: "r1", 8: "r2", 9: "r1 r2 r3", 10: "r1 r2", 11: "r3", 12: "r3", 14: "r3"}
+        self.assertEqual(self.runs(old, new, state), {"if(a < b)": "r1 r2 r3", "for(y = a; y <= b; y++) Look(x, y);": "r1 r3",
+                                                      "for(y = a; y >= b; y--) Look(x, y);": "r2 r3", "if(c)": "r1 r2 r3"})
+        self.assertEqual(self.runs(old, new.replace("y >= b", "y > b"), state), {})  # another logic says nothing
+        found = self.runs(old, new, {**state, 12: ""})  # one of the two loops was never walked upwards
+        self.assertEqual((found.get("for(y = a; y <= b; y++) Look(x, y);"), found["for(y = a; y >= b; y--) Look(x, y);"]), (None, "r2 r3"))
+
+    def test_macros_inside_a_function(self):
+        define = "#define ALL \\\n\ta, \\\n\tb\n"
+        old = "void\nf(int a, int b)\n{\n" + define + "\tif(a)\n\t\tUse(ALL);\n\tUse(ALL);\n#undef ALL\n}\n"
+        new = "static void\nBoth(int k, int n)\n{\n\tUse(k, n);\n}\n\n" + old.replace("Use(ALL)", "Both(ALL)")
+        state = {7: "r1 r2", 8: "r1", 9: "r1 r2"}
+        self.assertEqual(self.runs(old, new, state).get("Use(k, n);"), "r1 r2")
+        self.assertEqual(self.runs(old, new.replace("\ta, \\", "\tb, \\"), state), {})  # the macro changed
+
+    def test_what_says_nothing(self):
+        f = "void\nf(int a, int b)\n{\n%s\tend(a);\n}\n"
+        two = {n: "r1 r2" for n in range(1, 12)}
+        # a jump behind a condition in the same line leaves no trace
+        self.assertNotIn("if(a) return;", self.runs(f % "\tif(a)\n\t\treturn;\n", f % "\tif(a) return;\n", {**two, 5: ""}))
+        # one old statement, two places now: which one the run took is not known
+        found = self.runs(f % "\tif(a)\n\t\tone(a);\n\ttwo(a);\n", f % "\tif(a){\n\t\tone(a);\n\t\ttwo(a);\n\t}else{\n\t\ttwo( a);\n\t}\n", {**two, 5: ""})
+        self.assertEqual((found.get("two(a);"), found.get("two( a);"), found.get("if(a){")), (None, None, "r1 r2"))
+        # the third part of a `for` runs only after the body: r2 reached the line, but not all of it
+        found = self.runs(f % "\tfor(; a < b; a++)\n\t\tone(a);\n", f % "\twhile(a < b){\n\t\tone(a);\n\t\ta++;\n\t}\n", {**two, 4: "r1", 5: "r1"})
+        self.assertEqual((found.get("one(a);"), found.get("a++;"), found.get("while(a < b){")), ("r1", "r1", "r1"))
+        found = self.runs(f % "\twhile(a < b){\n\t\tone(a);\n\t\ta++;\n\t}\n", f % "\tfor(; a < b; a++)\n\t\tone(a);\n", {**two, 5: "r1", 6: "r1"})
+        self.assertEqual((found.get("for(; a < b; a++)"), found.get("one(a);")), ("r1", "r1"))
+        # `x = a && b;` sets one of two values
+        found = self.runs(f % "\tm_x = a && b;\n", f % "\tif(a && b)\n\t\tm_x = true;\n\telse\n\t\tm_x = false;\n", two)
+        self.assertEqual((found.get("if(a && b)"), found.get("m_x = true;"), found.get("m_x = false;")), ("r1 r2", None, None))
+        # an operand that no run evaluated
+        found = self.runs(f % "\tif(a ||\n\t   b)\n\t\tone(a);\n", f % "\tif(!(a || b))\n\t\tend(a);\n\telse{\n\t\tone(a);\n\t\tend(a);\n\t}\n".replace("\tend(a);\n\t}", "\t}"), {**two, 5: ""})
+        self.assertNotIn("if(!(a || b))", found)
+        # an old helper has other callers: that a run executes it says nothing about this call
+        old = "static void\nOne(int k)\n{\n\tone(k);\n}\n\n" + f % "\tif(a)\n\t\tOne(a);\n"
+        found = self.runs(old, f % "\tif(a)\n\t\tone(a);\n", {n: "" if n == 12 else "r1" for n in range(1, 16)})
+        self.assertNotIn("one(a);", found)
+
+    def test_a_line_that_is_only_partly_executed(self):
+        """What was measured of `for(...; i++)` and `if(a) one();` stays with the line while other lines change."""
+        import replayed
+        old = "void\nf(int a)\n{\n\tfor(int i = 0; i < a; i++)\n\t\tif(g(i)) break;\n\tif(a > 1) one(a);\n\ttwo(a);\n\tthree(a);\n}\n"
+        new = "static void\nLast(int k)\n{\n\ttwo(k);\n\tthree(k);\n}\n\n" + old.replace("\ttwo(a);\n\tthree(a);", "\tLast(a);")
+        all_, some = frozenset({"r1", "r2"}), frozenset({"r1"})
+        state = {n: replayed.Known(all_, True, some if n in (4, 5, 6) else all_) for n in range(1, 10)}
+        after = replayed.carry("a.cpp", old, new, state)[0]
+        rows = new.split("\n")
+        for l, k in after.items():
+            if rows[l - 1].strip().startswith(("for", "if(a")):
+                self.assertEqual((k.runs, k.every), (all_, some), rows[l - 1])
+
+    def test_copies_on_the_way(self):
+        """`y = a` in a `for` is a copy, which the comparison passes by: it is executed if what follows only it is."""
+        old = "void\nf(int a, int b)\n{\n\tif(b)\n\t\tone(a);\n\tend(a);\n}\n"
+        new = "void\nf(int a, int b)\n{\n\tif(b){\n\t\tint k = a;\n\t\tone(k);\n\t}\n\tend(a);\n}\n"
+        self.assertEqual(self.runs(old, new, {4: "r1 r2", 5: "r1", 6: "r1 r2"}).get("int k = a;"), "r1")
+        self.assertIsNone(self.runs(old, new, {4: "r1 r2", 5: "", 6: "r1 r2"}).get("int k = a;"))
+
+    def test_an_assigned_result(self):
+        old = "void\nC::f(int a)\n{\n\tif(Look(a))\n\t\tm_x = a + 1;\n\telse\n\t\tm_x = 5;\n}\n"
+        new = "static int\nFind(int k)\n{\n\tif(Look(k))\n\t\treturn k + 1;\n\treturn 5;\n}\n\nvoid\nC::f(int a)\n{\n\tm_x = Find(a);\n}\n"
+        found = self.runs(old, new, {4: "r1 r2", 5: "r1", 7: "r2"})
+        self.assertEqual((found.get("return k + 1;"), found.get("return 5;")), ("r1", "r2"))
+
+
 class Replayed(unittest.TestCase):
     """What follows about the lines of a step from what runs executed before it."""
     OLD = "void\nf(int a)\n{\n\tone(a);\n\tif(a > 1){\n\t\ttwo(a);\n\t\tthree(a);\n\t}\n\tfour(a);\n}\n"
@@ -1770,7 +1866,7 @@ class Replayed(unittest.TestCase):
         self.assertEqual((got["return c->a > 1 ||"], got["c->b;"]), ("r1 r2", "r2"))
         self.assertEqual(self.named({}, None, old, {6: "", 7: "r1"})["return c->a > 1 || c->b;"], "")  # joined into one line
 
-    def renamed(self, call="In(%s, b.lo.%s, b.hi.%s)", body="f > lo && f < hi", every=None, edit=lambda t: t):
+    def renamed(self, call="In(%s, b.lo.%s, b.hi.%s)", body="f > lo && f < hi", every=None, edit=lambda t: t, line=None):
         """The runs of the helper's line, which has names of its own for what it compares."""
         import replayed
         old = "int\nf(Box &b, float x, float y)\n{\n\tif(x > b.lo.x && x < b.hi.x)\n\t\tone();\n\tif(y > b.lo.y && y < b.hi.y)\n\t\ttwo();\n\treturn 0;\n}\n"
@@ -1779,7 +1875,7 @@ class Replayed(unittest.TestCase):
         every = {**{4: "r1", 6: "r2"}, **(every or {})}
         state = {n: replayed.Known(frozenset({"r1", "r2"}), True, frozenset(every.get(n, "r1 r2").split())) for n in range(1, 10)}
         lines = replayed.carry("a.cpp", old, helper + edit(new), state)[1]
-        return {l.text: " ".join(sorted(l.runs)) for l in lines}["return %s;" % body]
+        return {l.text: " ".join(sorted(l.runs)) for l in lines}[line or "return %s;" % body]
 
     def test_condition_with_other_names(self):
         self.assertEqual(self.renamed(), "r1 r2")
@@ -1790,7 +1886,9 @@ class Replayed(unittest.TestCase):
         self.assertEqual(self.renamed(body="f >= lo && f < hi"), "")
         self.assertEqual(self.renamed("In(%s, b.hi.%s, b.lo.%s)"), "")
         # a caller that had no such condition, one more call than there were conditions, a call in a loop
-        self.assertEqual(self.renamed(edit=lambda t: t + "\nint\ng(Box &b, float x)\n{\n\treturn In(x, b.lo.x, b.hi.x);\n}\n"), "")
+        g = lambda t: t + "\nint\ng(Box &b, float x)\n{\n\treturn In(x, b.lo.x, b.hi.x);\n}\n"  # noqa: E731
+        self.assertEqual(self.renamed(edit=g), "r1 r2")  # the first function still calls it
+        self.assertEqual(self.renamed(edit=g, line="return In(x, b.lo.x, b.hi.x);"), "")
         self.assertEqual(self.renamed(edit=lambda t: t.replace("\treturn 0;", "\tif(In(x, b.lo.x, b.hi.x))\n\t\tthree();\n\treturn 0;")), "")
         self.assertEqual(self.renamed(edit=lambda t: t.replace("\treturn 0;", "\twhile(In(x, b.lo.x, b.hi.x))\n\t\tthree();\n\treturn 0;")), "")
         # an argument that is a call, or is read now before the condition in front of it
