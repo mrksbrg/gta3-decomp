@@ -48,6 +48,18 @@ ReadLowerCaseName(CRunningScript *self, char *name)
 		name[i] = tolower(name[i]);
 }
 
+static void
+TakePedForMission(CRunningScript *script, CPed *pPed, int &ped_handle)
+{
+	ped_handle = CPools::GetPedPool()->GetIndex(pPed);
+	CTheScripts::LastRandomPedId = ped_handle;
+	pPed->CharCreatedBy = MISSION_CHAR;
+	pPed->bRespondsToThreats = false;
+	++CPopulation::ms_nTotalMissionPeds;
+	if (script->m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR);
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -334,13 +346,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 				continue;
 			if (IsPedAtOtherHeight(pPed, pos))
 				continue;
-			ped_handle = CPools::GetPedPool()->GetIndex(pPed);
-			CTheScripts::LastRandomPedId = ped_handle;
-			pPed->CharCreatedBy = MISSION_CHAR;
-			pPed->bRespondsToThreats = false;
-			++CPopulation::ms_nTotalMissionPeds;
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR);
+			TakePedForMission(this, pPed, ped_handle);
 		}
 		ScriptParams[0] = ped_handle;
 		StoreParameters(&m_nIp, 1);
@@ -379,13 +385,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 				continue;
 			if (pos.z + PED_FIND_Z_OFFSET < pPed->GetPosition().z)
 				continue;
-			ped_handle = CPools::GetPedPool()->GetIndex(pPed);
-			CTheScripts::LastRandomPedId = ped_handle;
-			pPed->CharCreatedBy = MISSION_CHAR;
-			pPed->bRespondsToThreats = false;
-			++CPopulation::ms_nTotalMissionPeds;
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR);
+			TakePedForMission(this, pPed, ped_handle);
 		}
 		ScriptParams[0] = ped_handle;
 		StoreParameters(&m_nIp, 1);
