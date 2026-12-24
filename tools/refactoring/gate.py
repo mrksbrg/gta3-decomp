@@ -241,7 +241,27 @@ def plan(changes, cov=None, at_most=8, tip=None):
     return sorted(everywhere | set(runs), key=parse), hit, total, "; ".join(notes)
 
 
+NIGHT = "GTA3_PAUSE_FOR_REPLAY"  # night.py of the mutation run that pauses while games are compared
+
+
 def run_all(exe, runs, cov, tag="step", changes=("HEAD",)):
+    """run_quietly(), with the mutation run paused if a round asks for it. After a run that differs
+    the pause goes on, because a search follows; the round ends it."""
+    night, start = os.environ.get(NIGHT), time.time()
+    if night and subprocess.run([sys.executable, night, "--pause"], stdout=subprocess.DEVNULL).returncode:
+        print("the mutation run is NOT quiet")
+    res, played = None, time.time()
+    try:
+        res = run_quietly(exe, runs, cov, tag, changes)
+    finally:
+        if night:
+            print("%d runs in %.0fs, after %.0fs until the mutation run was quiet" % (len(runs), time.time() - played, played - start), flush=True)
+            if res is None or all(r[1] == "ok" for r in res):
+                subprocess.run([sys.executable, night, "--resume"], stdout=subprocess.DEVNULL)
+    return res
+
+
+def run_quietly(exe, runs, cov, tag="step", changes=("HEAD",)):
     """Plays the runs. `changes`: the commits under test, for the record of odd runs."""
     out = os.path.join(machine.REPO, "build", "gate_out", tag)
     os.makedirs(out, exist_ok=True)

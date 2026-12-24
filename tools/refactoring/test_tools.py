@@ -715,8 +715,7 @@ class Frozen(unittest.TestCase):
     """Which branches a round plays by themselves."""
     def test_frozen(self):
         import rounds
-        import time
-        now, new = int(time.time()), {"lap2-01": 9, "lap2-02": 9, "mac-01": 9, "mac-02": 9, "lap1-01": 7200, "win-01": 7200, "win-02": 7200}
+        new = ("lap2-01", "lap2-02", "mac-01", "mac-02", "lap1-01", "win-01", "win-02")
 
         def git(*a):
             if a[0] == "for-each-ref":
@@ -725,11 +724,9 @@ class Frozen(unittest.TestCase):
                 return "origin/campaign/mac-02\trefs/pull/7/head\n"
             if a[0] == "rev-parse":
                 return a[1] + "\n"
-            if a[0] == "merge-base":
-                return "" if "origin/campaign/mac-01" in a else None  # in master
-            return str(now - new[a[-1].split("/")[-1]])
+            return "" if "origin/campaign/mac-01" in a else None  # merge-base: that one is in master
         with mock.patch.object(rounds.guard, "git", git):
-            self.assertEqual([b.split("/")[-1] for b in rounds.frozen()], ["lap2-01", "mac-02", "lap1-01"])
+            self.assertEqual([b.split("/")[-1] for b in rounds.frozen()], ["lap2-01", "mac-02"])
 
 
 class Replayed(unittest.TestCase):

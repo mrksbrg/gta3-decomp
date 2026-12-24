@@ -82,8 +82,7 @@ def branches():
 
 def frozen():
     """Branches that wait for a merge, which happens one by one: those whose tip is the head of a pull
-    request, those whose lane works on a newer branch, and those without a new commit for half an
-    hour. They are played by themselves too."""
+    request, and those whose lane works on a newer branch. They are played by themselves too."""
     refs, newest, out = guard.git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/campaign").split(), {}, []
     heads = {l.split()[0] for l in (guard.git("ls-remote", "origin", "refs/pull/*/head") or "").splitlines() if l.strip()}
     number = lambda b: re.search(r"/([a-z]+\d*)-(\d+)$", b)  # noqa: E731
@@ -92,8 +91,7 @@ def frozen():
         newest[lane] = max(n, newest.get(lane, 0))
     for b, lane, n in named:
         tip = guard.git("rev-parse", b).strip()
-        if lane != "win" and guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is None and (
-                n < newest[lane] or tip in heads or time.time() - int(guard.git("show", "-s", "--format=%ct", tip)) > 1800):
+        if lane != "win" and guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is None and (n < newest[lane] or tip in heads):
             out.append(b)
     return out
 
@@ -178,10 +176,8 @@ def one_round(tree, mutation_repo):
         subprocess.run(combine + ["--texts-only"] + todo)  # compiles only, so nothing has to pause for it
     say("texts and compiled code checked after %.0fs" % (time.time() - start))
     night = [sys.executable, os.path.join(mutation_repo, "tools", "mutation", "night.py")]
-    paused = time.time()
+    os.environ[gate.NIGHT] = night[1]  # merging and building go on beside it
     try:
-        quiet = subprocess.run(night + ["--pause"]).returncode == 0
-        say("the mutation run %s after %.0fs" % ("is quiet" if quiet else "is NOT quiet", time.time() - start))
         rc = subprocess.run(combine[:-1] + ["master"]).returncode if new_main else 0
         if rc:
             say("master itself does not pass, so the lanes wait: see win-results.md")
@@ -193,8 +189,7 @@ def one_round(tree, mutation_repo):
                 one = subprocess.run(combine + [b]).returncode
                 rc = one if one not in (0, 3) else max(rc, one)
     finally:
-        subprocess.run(night + ["--resume"])
-        say("paused for %.0fs" % (time.time() - paused))
+        subprocess.run(night + ["--resume"], stdout=subprocess.DEVNULL)
     say("%s after %.0fs" % ({0: "all passed", 3: "FAILED or refused, see the results files"}.get(rc, "ERROR, nothing is proven"), time.time() - start))
     publish(tree, "Replay round: %d branches, %s" % (len(todo), {0: "passed", 3: "not all passed"}.get(rc, "no result")))
     say("done after %.0fs" % (time.time() - start))
