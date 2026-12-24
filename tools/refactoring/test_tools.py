@@ -521,6 +521,22 @@ class Copies(unittest.TestCase):
         self.OLD, self.NEW = ("static " + x.replace("static ", "") for x in (self.OLD, self.NEW))  # says nothing about n
         self.assertEqual(self.lost("n++;\nLook(n);", "int n", "n++;\nLook(n);", "Step(ped, n);"), [])
 
+    def test_hidden(self):
+        """The function declares the variable again, and the caller reads its own afterwards."""
+        sight = "if(CWorld::ProcessLineOfSight(a, b, p, e, true))\n Look(ped);"
+        for want, *case in (
+                (["p"], "CColPoint p;\n%s\nLook(p.z);" % sight, "int k", "CColPoint p;\n" + sight, "CColPoint p;\nStep(ped, 1);\nLook(p.z);"),
+                ([], "CColPoint p;\n%s\nLook(ped);" % sight, "int k", "CColPoint p;\n" + sight, "CColPoint p;\nStep(ped, 1);\nLook(ped);"),
+                ([], "CColPoint p;\n%s\nLook(p.z);" % sight, "CColPoint &p", sight, "CColPoint p;\nStep(ped, p);\nLook(p.z);"),
+                ([], "CColPoint p;\n%s\nLook(ped);" % sight, "int k", "CColPoint p;\n" + sight, "Step(ped, 1);\nLook(ped);"),  # moved along
+                (["m"], "int m = 0;\nif(ped)\n m = 3;\nLook(m);", "int k", "int m = 3;", "int m = 0;\nif(ped)\n Step(ped, 1);\nLook(m);"),
+                ([], "int m;\nm = 3;\nLook(m);", "int k", "int m = 3; return m;", "int m;\nm = Step(ped, 1);\nLook(m);"),
+                ([], "int m;\nm = 3;\nm = 4;\nLook(m);", "int k", "int m = 3;", "int m;\nStep(ped, 1);\nm = 4;\nLook(m);"),
+                (["m"], "int m = 0;\nwhile(ped->Next()){\n Look(m);\n m = 3;\n}", "int k", "int m;\nm = 3;", "int m = 0;\nwhile(ped->Next()){\n Look(m);\n Step(ped, 1);\n}"),
+                (["total"], "total = 3;\nLook(ped);", "int k", "int total;\ntotal = 3;", "Step(ped, 1);\nLook(ped);"),  # no variable of the function
+                ([], "int m = 0;\nif(ped){\n m = 3;\n Look(m);\n return;\n}\nLook(m);", "int k", "int m = 3;\nLook(m);", "int m = 0;\nif(ped){\n Step(ped, 1);\n return;\n}\nLook(m);")):
+            self.assertEqual(self.lost(*case), want, case)
+
 
 
 class Series(unittest.TestCase):
