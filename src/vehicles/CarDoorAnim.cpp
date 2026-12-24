@@ -34,13 +34,19 @@ CloseDoorFurther(CAutomobile *car, uint32 component, eDoors door, float ratio)
 		car->OpenDoor(component, door, ratio);
 }
 
+static void
+CloseDoorFully(CAutomobile *car, uint32 component, eDoors door)
+{
+	car->OpenDoor(component, door, 0.0f);
+}
+
 inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
 	if(IsBetween(time, start, end)){
 		float ratio = 1.0f - (time - start)/(end - start);
 		CloseDoorFurther(car, component, door, ratio);
 	}else if(time > end){
-		car->OpenDoor(component, door, 0.0f);
+		CloseDoorFully(car, component, door);
 	}
 }
 
@@ -55,7 +61,7 @@ inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eD
 		float ratio = 1.0f - (time - mid)/(end - mid);
 		CloseDoorFurther(car, component, door, ratio);
 	}else if(time > end){
-		car->OpenDoor(component, door, 0.0f);
+		CloseDoorFully(car, component, door);
 	}
 }
 static eDoors
