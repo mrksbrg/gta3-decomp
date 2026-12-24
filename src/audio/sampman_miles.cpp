@@ -752,6 +752,20 @@ _FindMP3s(void)
 }
 
 static void
+DeleteLinkPath(tMP3Entry *e)
+{
+	if ( e->pLinkPath != NULL )
+	{
+#ifndef FIX_BUGS
+		delete   e->pLinkPath; // BUG: should be delete []
+#else
+		delete[] e->pLinkPath;
+#endif
+		e->pLinkPath = NULL;
+	}
+}
+
+static void
 _DeleteMP3Entries(void)
 {
 	tMP3Entry *e = _pMP3List;
@@ -763,15 +777,7 @@ _DeleteMP3Entries(void)
 		if ( next == NULL )
 			next = NULL;
 		
-		if ( e->pLinkPath != NULL )
-		{
-#ifndef FIX_BUGS
-			delete   e->pLinkPath; // BUG: should be delete []
-#else
-			delete[] e->pLinkPath;
-#endif
-			e->pLinkPath = NULL;
-		}
+		DeleteLinkPath(e);
 		
 		delete e;
 		
