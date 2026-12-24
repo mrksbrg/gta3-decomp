@@ -42,14 +42,20 @@ _GetWavyDrawDist()
 }
 
 static void
+ChooseSideAlongX(bool *bUseCamStartX, bool *bUseCamEndX)
+{
+	if ( TheCamera.GetForward().x > 0.0f )
+		*bUseCamStartX = true;
+	else
+		*bUseCamEndX = true;
+}
+
+static void
 ChooseSidesInView(bool *bUseCamStartX, bool *bUseCamEndX, bool *bUseCamStartY, bool *bUseCamEndY)
 {
 	if ( Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y) )
 	{
-		if ( TheCamera.GetForward().x > 0.0f )
-			*bUseCamStartX = true;
-		else
-			*bUseCamEndX = true;
+		ChooseSideAlongX(bUseCamStartX, bUseCamEndX);
 	}
 	else
 	{
