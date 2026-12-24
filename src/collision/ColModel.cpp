@@ -97,19 +97,26 @@ FreeSpheres(CColModel *model)
 }
 
 static void
-CopySpheres(CColModel *model, const CColModel &other)
+ResizeAndCopySpheres(CColModel *model, const CColModel &other)
 {
 	int i;
 
+	if(model->numSpheres != other.numSpheres){
+		model->numSpheres = other.numSpheres;
+		if(model->spheres)
+			RwFree(model->spheres);
+		model->spheres = (CColSphere*)RwMalloc(model->numSpheres*sizeof(CColSphere));
+	}
+	for(i = 0; i < model->numSpheres; i++)
+		model->spheres[i] = other.spheres[i];
+}
+
+static void
+CopySpheres(CColModel *model, const CColModel &other)
+{
+
 	if(other.numSpheres){
-		if(model->numSpheres != other.numSpheres){
-			model->numSpheres = other.numSpheres;
-			if(model->spheres)
-				RwFree(model->spheres);
-			model->spheres = (CColSphere*)RwMalloc(model->numSpheres*sizeof(CColSphere));
-		}
-		for(i = 0; i < model->numSpheres; i++)
-			model->spheres[i] = other.spheres[i];
+		ResizeAndCopySpheres(model, other);
 	}else{
 		FreeSpheres(model);
 	}
