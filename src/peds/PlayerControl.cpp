@@ -68,6 +68,16 @@ SkipToLastWeapon(CPlayerPed *player)
 		player->m_nSelectedWepSlot = WEAPONTYPE_DETONATOR;
 }
 
+static bool
+SwitchesToNextWeapon(CPlayerPed *player, CPad *padUsed)
+{
+#ifdef VC_PED_PORTS
+	return padUsed->CycleWeaponRightJustDown() && !player->m_pPointGunAt && !player->bDontAllowWeaponChange;
+#else
+	return padUsed->CycleWeaponRightJustDown() && !player->m_pPointGunAt;
+#endif
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -75,11 +85,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 	if (CDarkel::FrenzyOnGoing())
 		goto switchDetectDone;
 
-#ifdef VC_PED_PORTS
-	if (padUsed->CycleWeaponRightJustDown() && !m_pPointGunAt && !bDontAllowWeaponChange) {
-#else
-	if (padUsed->CycleWeaponRightJustDown() && !m_pPointGunAt) {
-#endif
+	if (SwitchesToNextWeapon(this, padUsed)) {
 
 		if (IsNotInFirstPersonWeaponMode()) {
 
