@@ -180,6 +180,18 @@ ShowSmoke(CBoat *boat, float speedSq, const CVector &smokePos, const CVector &sm
 		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, smokePos, 1.25f*smokeDir);
 }
 
+static void
+DriftWithoutDriver(CBoat *boat)
+{
+	boat->bBoatInWater = true;
+	boat->bPropellerInWater = true;
+	boat->bIsInWater = true;
+	boat->m_fSteerAngle = 0.0;
+	boat->bIsHandbrakeOn = false;
+	boat->m_fBrakePedal = 0.5f;
+	boat->m_fGasPedal = 0.0f;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -237,13 +249,7 @@ CBoat::ProcessControl(void)
 		break;
 	case STATUS_ABANDONED:
 	case STATUS_WRECKED:
-		bBoatInWater = true;
-		bPropellerInWater = true;
-		bIsInWater = true;
-		m_fSteerAngle = 0.0;
-		bIsHandbrakeOn = false;
-		m_fBrakePedal = 0.5f;
-		m_fGasPedal = 0.0f;
+		DriftWithoutDriver(this);
 		if((GetPosition() - CWorld::Players[CWorld::PlayerInFocus].GetPos()).Magnitude() > 150.0f){
 			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
