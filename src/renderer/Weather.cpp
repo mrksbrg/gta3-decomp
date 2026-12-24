@@ -145,6 +145,15 @@ ContinueLightningBurst(void)
 }
 
 static void
+StartLightningBurst(void)
+{
+	CWeather::LightningBurst = true;
+	CWeather::LightningStart = CTimer::GetFrameCounter();
+	CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+	CWeather::LightningFlash = true;
+}
+
+static void
 UpdateLightningBurst(void)
 {
 	if (CWeather::LightningBurst) {
@@ -156,10 +165,7 @@ UpdateLightningBurst(void)
 			CWeather::LightningFlash = false;
 		}
 		else {
-			CWeather::LightningBurst = true;
-			CWeather::LightningStart = CTimer::GetFrameCounter();
-			CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-			CWeather::LightningFlash = true;
+			StartLightningBurst();
 		}
 	}
 }
