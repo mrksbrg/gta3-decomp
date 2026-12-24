@@ -286,6 +286,7 @@ def run_all(exe, runs, cov, tag="step", changes=("HEAD",)):
 
 def run_quietly(exe, runs, cov, tag="step", changes=("HEAD",)):
     """Plays the runs. `changes`: the commits under test, for the record of odd runs."""
+    machine.need_space()
     out = os.path.join(machine.REPO, "build", "gate_out", tag)
     os.makedirs(out, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(machine.GAMES) as pool:
@@ -749,7 +750,9 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
                 name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
         elif by_itself:  # otherwise the line that names them all says it
-            announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d" % (name, l["tip"], master, len(everything), len(everything)))
+            tree = subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+            announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d, the merged src/ is tree %s" % (
+                name, l["tip"], master, len(everything), len(everything), tree))
 
     start()
     together, alone, single = [], [], None
@@ -894,6 +897,8 @@ def main():
         sys.stdout.reconfigure(line_buffering=True)  # progress shows in a file too
     a = p.parse_args()
     try:
+        if a.cmd in ("init", "step", "range", "combine", "master"):
+            machine.need_space()
         if a.cmd == "init":
             init(a.worktree)
         elif a.cmd == "step":
