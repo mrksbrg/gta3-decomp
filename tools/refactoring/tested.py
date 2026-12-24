@@ -77,7 +77,8 @@ def check(files, base="HEAD", tip=None):
     """-> (verdict, killed, survived, [(file, line, killed, survived)])"""
     for f in files:
         splits.check_known(f, SOURCE, tip)
-    roots = {f: splits.root(f, tip) for f in files}
+    recorded = splits.load(tip)
+    roots = {f: splits.root(f, tip, recorded) for f in files}
     results = load(set(roots.values()))
     killed = survived = 0
     rows = []
@@ -92,7 +93,7 @@ def check(files, base="HEAD", tip=None):
         here = splits.names(after)
         moved = {}
         for g in files:  # functions split off since `base`: compared where they are now
-            if splits.load(tip).get(g, {}).get("original") == f and not guard.before_after(g, base)[0]:
+            if recorded.get(g, {}).get("original") == f and not guard.before_after(g, base)[0]:
                 moved.update((x.name, x.text) for x in splits.functions(splits.text_of(g, tip)) if x.name not in here)
         kept, changed = before.replace("\r\n", "\n").split("\n"), set()
         for x in splits.functions(before):

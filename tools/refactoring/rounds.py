@@ -13,8 +13,8 @@ On the computer that replays for all lanes, also while a mutation run is going. 
   4. lets the mutation run go on
   5. commits <lane>-results.md and the replay log and pushes them to campaign/win-01
 Between the rounds, every 15 minutes, the mutation results so far are published the same way, with
-ready-functions.csv and function-scores.csv, and new commits of a trial branch (campaign/<lane>-try) are
-compared with their parents (trials.py); those branches are never played.
+ready-functions.csv and function-scores.csv. All the time, new commits of a trial branch (campaign/<lane>-try)
+are compared with their parents (trials.py --watch, a process of its own); those branches are never played.
 A lane reads its results file and reverts what is `failed` or `refused` there. Such a commit is
 not searched for again; until its revert is pushed, the lane's branch is left out of the rounds.
 
@@ -168,24 +168,12 @@ def results_so_far(tree, mutation_repo):
         say("mutation results published")
 
 
-def trial_branches(tree):
-    """Compares the new commits of the trial branches; only compiles."""
-    follow(tree)
-    if not guard.git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/campaign/*-try", "refs/remotes/origin/campaign/*-try-*"):
-        return
-    if subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "trials.py")], cwd=tree).returncode:
-        say("the trial branches could not be compared")
-    elif publish(tree, "Trial branches compared"):
-        say("trial results published")
-
-
 def between(tree, mutation_repo):
     """What is done while no round is going."""
-    for job in (lambda: trial_branches(tree), lambda: results_so_far(tree, mutation_repo)):
-        try:
-            job()
-        except Exception as e:
-            say("ERROR %s" % e)
+    try:
+        results_so_far(tree, mutation_repo)
+    except Exception as e:
+        say("ERROR %s" % e)
 
 
 def one_round(tree, mutation_repo):
@@ -246,11 +234,20 @@ def main():
     if not os.path.exists(tree):
         git(machine.REPO, "worktree", "add", "--detach", tree, "origin/" + SHARED)
     gate.copy_vendor(tree)
+    watcher = None if a.once else subprocess.Popen([sys.executable, "-u", os.path.join(HERE, "trials.py"), "--watch", "5"])
+    try:
+        return go_on(a, end, tree)
+    finally:
+        if watcher:
+            watcher.terminate()
+
+
+def go_on(a, end, tree):
+    """Round after round, until the end."""
     while True:
         start = time.time()
         try:
-            machine.need_space()
-            trial_branches(tree)
+            machine.need_space(machine.LEAST_SPACE + 3)  # a round writes, too: better not start than stop in the middle
             follow(tree)
             subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "rounds.py"), "--in-copy", machine.REPO], cwd=tree)
         except Exception as e:  # no network, for example: the next round does it
