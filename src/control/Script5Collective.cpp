@@ -501,18 +501,24 @@ AddPedToCollective(CPed *pPed, int colIndex)
 	}
 }
 
-int CTheScripts::AddPedsInVehicleToCollective(int index)
+static void
+AddDriverWithPassengersToCollective(CVehicle *pVehicle, int colIndex)
 {
-	int colIndex = NextFreeCollectiveIndex;
-	AdvanceCollectiveIndex();
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(index);
-	script_assert(pVehicle);
 	CPed* pDriver = pVehicle->pDriver;
 	AddPedToCollective(pDriver, colIndex);
 	for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
 		CPed* pPassenger = pVehicle->pPassengers[i];
 		AddPedToCollective(pPassenger, colIndex);
 	}
+}
+
+int CTheScripts::AddPedsInVehicleToCollective(int index)
+{
+	int colIndex = NextFreeCollectiveIndex;
+	AdvanceCollectiveIndex();
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(index);
+	script_assert(pVehicle);
+	AddDriverWithPassengersToCollective(pVehicle, colIndex);
 	return colIndex;
 }
 
@@ -530,12 +536,7 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 		}
 		else if (pEntities[i]->GetType() == ENTITY_TYPE_VEHICLE) {
 			CVehicle* pVehicle = (CVehicle*)pEntities[i];
-			CPed* pDriver = pVehicle->pDriver;
-			AddPedToCollective(pDriver, colIndex);
-			for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
-				CPed* pPassenger = pVehicle->pPassengers[i];
-				AddPedToCollective(pPassenger, colIndex);
-			}
+			AddDriverWithPassengersToCollective(pVehicle, colIndex);
 		}
 	}
 	return colIndex;
