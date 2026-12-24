@@ -269,4 +269,4 @@ lap2-267,src/vehicles/CarHit.cpp,smell VehicleDamage is long and bumpy,2026-12-2
 lap2-268,src/peds/PedLineUp.cpp,smell LineUpPedWithCar is long,2026-12-24 20:14,c594f56a6e,7.98,1,2026-12-24 20:14,6b72caa5d5,8.0,kept
 lap2-269,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon is long and bumpy,2026-12-24 20:15,3e5a9687a6,7.29,2,2026-12-24 20:15,b07f7d07a3,7.32,kept
 lap2-270,src/peds/PlayerProcess.cpp,smell ProcessControl is long and bumpy,2026-12-24 20:15,eeab4829de,7.88,1,2026-12-24 20:15,76b6be87e5,7.9,kept
-lap2-271,src/peds/PedFight.cpp,smell Fight is long and complex,2026-12-24 20:15,ad8c51dea8,5.97,,,,,open
+lap2-271,src/peds/PedFight.cpp,smell Fight is long and complex,2026-12-24 20:15,ad8c51dea8,5.97,10,2026-12-24 20:17,1f50a17769,6.23,kept
