@@ -76,11 +76,17 @@ IsGuardingPlayer(CPed *ped)
 	return ped->m_nPedState == PED_IDLE && ped->m_leader->IsPlayer();
 }
 
+static bool
+SeesThreat(CPed *ped)
+{
+	return ped->ScanForThreats() && ped->m_threatEntity;
+}
+
 static void
 AttackThreatToLeader(CPed *ped)
 {
 	if (IsGuardingPlayer(ped)) {
-		if (ped->ScanForThreats() && ped->m_threatEntity) {
+		if (SeesThreat(ped)) {
 			ped->m_pLookTarget = ped->m_threatEntity;
 			ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
 			ped->TurnBody();
