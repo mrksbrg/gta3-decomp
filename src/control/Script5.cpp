@@ -429,6 +429,19 @@ IsPedInVehicle(CEntity *pEntity)
 	return pEntity->IsPed() && ((CPed*)pEntity)->bInVehicle;
 }
 
+static int
+CountCollisions(CEntity *pEntity, CEntity *pFound, CColPoint *aTempColPoints)
+{
+	if (pEntity->GetColModel()->numLines <= 0)
+		return CCollision::ProcessColModels(pEntity->GetMatrix(), *pEntity->GetColModel(),
+			pFound->GetMatrix(), *pFound->GetColModel(), aTempColPoints, nil, nil);
+	float lines[4];
+	lines[0] = lines[1] = lines[2] = lines[3] = 1.0f;
+	CColPoint tmp[4];
+	return CCollision::ProcessColModels(pEntity->GetMatrix(), *pEntity->GetColModel(),
+		pFound->GetMatrix(), *pFound->GetColModel(), aTempColPoints,tmp, lines);
+}
+
 void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntity)
 {
 	static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
@@ -446,16 +459,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 			continue;
 		CEntity* pFound = aEntities[i];
 		int cols;
-		if (pEntity->GetColModel()->numLines <= 0)
-			cols = CCollision::ProcessColModels(pEntity->GetMatrix(), *pEntity->GetColModel(),
-				pFound->GetMatrix(), *pFound->GetColModel(), aTempColPoints, nil, nil);
-		else {
-			float lines[4];
-			lines[0] = lines[1] = lines[2] = lines[3] = 1.0f;
-			CColPoint tmp[4];
-			cols = CCollision::ProcessColModels(pEntity->GetMatrix(), *pEntity->GetColModel(),
-				pFound->GetMatrix(), *pFound->GetColModel(), aTempColPoints,tmp, lines);
-		}
+		cols = CountCollisions(pEntity, pFound, aTempColPoints);
 		if (cols <= 0)
 			continue;
 		DeleteEntityInTheWay(pFound);
