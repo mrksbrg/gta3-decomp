@@ -71,6 +71,12 @@ StopAnim(CAnimBlendAssociation *animAssoc)
 		animAssoc->blendDelta = -1000.0f;
 }
 
+static bool
+IsDoorOpenAlready(CVehicle *veh, eDoors enterDoor)
+{
+	return veh->IsDoorMissing(enterDoor) || veh->IsDoorFullyOpen(enterDoor);
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -121,7 +127,7 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 			break;
 	}
 
-	if (veh->IsDoorMissing(enterDoor) || veh->IsDoorFullyOpen(enterDoor)) {
+	if (IsDoorOpenAlready(veh, enterDoor)) {
 
 		veh->AutoPilot.m_nCruiseSpeed = 0;
 		if (ped->m_nPedState == PED_CARJACK) {
