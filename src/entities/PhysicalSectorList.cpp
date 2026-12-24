@@ -381,6 +381,20 @@ PassThroughLight(CPhysical *A, CObject *light, CPhysical *other, bool &skipColli
 	light->m_pCollidingEntity = other;
 }
 
+static void
+ReportHitOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
+{
+	RecordDamageToFirst(A, B, colpoint, impulseA);
+
+	float imp = impulseA;
+	WeakenOnRoof(A, imp);
+
+	float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
+	float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
+
+	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -462,15 +476,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						numResponses++;
 
-						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
-
-						float imp = impulseA;
-						WeakenOnRoof(A, imp);
-
-						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-						float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
-
-						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
+						ReportHitOnFixed(A, B, aColPoints[i], impulseA);
 					}
 				}else{
 					for(i = 0; i < numCollisions; i++){
@@ -479,15 +485,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						numResponses++;
 
-						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
-
-						float imp = impulseA;
-						WeakenOnRoof(A, imp);
-
-						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-						float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
-
-						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
+						ReportHitOnFixed(A, B, aColPoints[i], impulseA);
 
 						RubAgainstFixed(A, aColPoints[i], impulseA, numCollisions);
 					}
