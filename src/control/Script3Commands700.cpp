@@ -43,6 +43,12 @@ CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
 }
 
+static bool
+IsPedActive(CPed *pPed)
+{
+	return pPed->IsPedInControl() && !pPed->bRemoveFromWorld && !pPed->bFadeOut;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -317,11 +323,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 				continue;
 			if (pPed->CharCreatedBy != RANDOM_CHAR)
 				continue;
-			if (!pPed->IsPedInControl())
-				continue;
-			if (pPed->bRemoveFromWorld)
-				continue;
-			if (pPed->bFadeOut)
+			if (!IsPedActive(pPed))
 				continue;
 			if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN)
 				continue;
