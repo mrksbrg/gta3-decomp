@@ -328,3 +328,4 @@ lap2-326,src/peds/PedFightStrike.cpp,smell FightStrike is complex,2026-12-24 22:
 lap2-327,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon has a complex condition,2026-12-24 22:54,5bcd2e0000,7.32,1,2026-12-24 22:54,8a37abd612,7.67,kept
 lap2-328,src/peds/PedAttack.cpp,smell Attack has a complex condition,2026-12-24 22:55,a263e1df38,7.1,1,2026-12-24 22:55,de218d74e1,7.32,kept
 lap2-329,src/weapons/WeaponInstantHit.cpp,smell FireInstantHit is long,2026-12-24 22:55,5479019863,8.05,0,2026-12-24 22:55,e072d3744d,8.05,undone
+lap2-330,src/entities/PhysicalImpact.cpp,smell ApplyCollision has the same blocks three times,2026-12-24 22:56,d1e3605a52,6.09,,,,,open
