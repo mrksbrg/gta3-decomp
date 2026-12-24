@@ -609,6 +609,12 @@ PrintCounterText()
 	}
 }
 
+static bool
+IsTextBeforeFade(int i)
+{
+	return CTheScripts::IntroTextLines[i].m_Text[0] && CTheScripts::IntroTextLines[i].m_bTextBeforeFade;
+}
+
 static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
@@ -1082,7 +1088,7 @@ void CHud::Draw()
 	*/
 	if (!CTimer::GetIsUserPaused()) {
 		for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroTextLines); i++) {
-			if (CTheScripts::IntroTextLines[i].m_Text[0] && CTheScripts::IntroTextLines[i].m_bTextBeforeFade) {
+			if (IsTextBeforeFade(i)) {
 				CFont::SetScale(SCREEN_SCALE_X_PC(CTheScripts::IntroTextLines[i].m_fScaleX), SCREEN_SCALE_Y_PC(CTheScripts::IntroTextLines[i].m_fScaleY) 
 #if !defined(PS2_HUD) || defined(FIX_BUGS)
 					* 0.5f
