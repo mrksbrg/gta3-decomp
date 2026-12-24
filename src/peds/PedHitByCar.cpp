@@ -157,6 +157,12 @@ IsHardHit(CPed *ped, float impulse)
 	return impulse > 6.0f && (!ped->IsPlayer() || impulse > 10.0f);
 }
 
+static bool
+IsHitFromAbove(CPed *ped, float impulse)
+{
+	return ped->m_vecDamageNormal.z < -0.8f && impulse > 3.0f;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -306,7 +312,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		car->ApplyMoveForce(distVec * -100.0f);
 		Say(SOUND_PED_DEFEND);
 
-	} else if (m_vecDamageNormal.z < -0.8f && impulse > 3.0f
+	} else if (IsHitFromAbove(this, impulse)
 		|| IsHardHit(this, impulse)) {
 
 		BeKnockedOverByCar(this, car, distVec);
