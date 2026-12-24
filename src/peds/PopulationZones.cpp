@@ -111,13 +111,19 @@ CPopulation::FindCollisionZoneForCoors(CVector *coors, int *safeZoneOut, eLevelN
 		*levelOut = CTheZones::GetLevelFromPosition(coors);
 }
 
+static bool
+BordersLevel(int safeZone, eLevelName level)
+{
+	return level == aSafeZones[safeZone].srcLevel || level == aSafeZones[safeZone].destLevel;
+}
+
 void
 CPopulation::FindClosestZoneForCoors(CVector *coors, int *safeZoneOut, eLevelName level1, eLevelName level2)
 {
 	float minDist = 10000000.0f;
 	int closestSafeZone = -1;
 	for (int i = 0; i < ARRAY_SIZE(aSafeZones); i++) {
-		if ((level1 == aSafeZones[i].srcLevel || level1 == aSafeZones[i].destLevel) && (level2 == aSafeZones[i].srcLevel || level2 == aSafeZones[i].destLevel)) {
+		if (BordersLevel(i, level1) && BordersLevel(i, level2)) {
 			CVector2D safeZoneDistVec(coors->x - (aSafeZones[i].x1 + aSafeZones[i].x2) * 0.5f, coors->y - (aSafeZones[i].y1 + aSafeZones[i].y2) * 0.5f);
 			float safeZoneDist = safeZoneDistVec.Magnitude();
 			if (safeZoneDist < minDist) {
