@@ -225,6 +225,17 @@ SnapToGround(CPed *ped, CVector &neededPos, const CVector &autoZPos)
 	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 }
 
+static void
+RiseSmoothly(CPed *ped, CVector &neededPos, float currentZ)
+{
+	float adjustedTimeStep;
+
+	adjustedTimeStep = Max(ped->m_pVehicleAnim->timeStep, 0.1f);
+
+	// Smoothly change ped position
+	neededPos.z = (neededPos.z - currentZ) / (ped->m_pVehicleAnim->GetTimeLeft() / adjustedTimeStep) + currentZ;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -233,7 +244,6 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	int vehAnim;
 	float seatPosMult = 0.0f;
 	float currentZ;
-	float adjustedTimeStep;
 
 	if (CReplay::IsPlayingBack())
 		return;
@@ -379,10 +389,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 				} else {
 #endif
 					if (IsPlayingGetInAnim(this, vehAnim)) {
-						adjustedTimeStep = Max(m_pVehicleAnim->timeStep, 0.1f);
-
-						// Smoothly change ped position
-						neededPos.z = (neededPos.z - currentZ) / (m_pVehicleAnim->GetTimeLeft() / adjustedTimeStep) + currentZ;
+						RiseSmoothly(this, neededPos, currentZ);
 					} else if (EnteringCar()) {
 						neededPos.z = Max(currentZ, autoZPos.z);
 					}
