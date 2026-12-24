@@ -385,6 +385,31 @@ StartMovingSheet(int i, COneSheet *aSheets, COneSheet &startMoversList)
 	}
 }
 
+static void
+MoveSheets(COneSheet &StartMoversList, COneSheet &EndMoversList, COneSheet &StartStaticsList)
+{
+	COneSheet *sheet = StartMoversList.m_next;
+	while(sheet != &EndMoversList){
+		uint32 currentTime = CTimer::GetTimeInMilliseconds() - sheet->m_moveStart;
+		if(currentTime < sheet->m_moveDuration){
+			AnimateSheet(sheet, currentTime);
+			sheet = sheet->m_next;
+		}else{
+			// End of animation, back into statics list
+			sheet->m_basePos.x += sheet->m_xDist;
+			sheet->m_basePos.y += sheet->m_yDist;
+			sheet->m_basePos.z = sheet->m_targetZ;
+			sheet->m_state = 1;
+			sheet->m_isVisible = sheet->m_targetIsVisible;
+
+			COneSheet *next = sheet->m_next;
+			sheet->RemoveFromList();
+			sheet->AddToList(&StartStaticsList);
+			sheet = next;
+		}
+	}
+}
+
 void
 CRubbish::Update(void)
 {
@@ -414,26 +439,7 @@ CRubbish::Update(void)
 	}
 
 	// Process animation
-	sheet = StartMoversList.m_next;
-	while(sheet != &EndMoversList){
-		uint32 currentTime = CTimer::GetTimeInMilliseconds() - sheet->m_moveStart;
-		if(currentTime < sheet->m_moveDuration){
-			AnimateSheet(sheet, currentTime);
-			sheet = sheet->m_next;
-		}else{
-			// End of animation, back into statics list
-			sheet->m_basePos.x += sheet->m_xDist;
-			sheet->m_basePos.y += sheet->m_yDist;
-			sheet->m_basePos.z = sheet->m_targetZ;
-			sheet->m_state = 1;
-			sheet->m_isVisible = sheet->m_targetIsVisible;
-
-			COneSheet *next = sheet->m_next;
-			sheet->RemoveFromList();
-			sheet->AddToList(&StartStaticsList);
-			sheet = next;
-		}
-	}
+	MoveSheets(StartMoversList, EndMoversList, StartStaticsList);
 
 	// Stir up a sheet by wind
 	// FRAMETIME
