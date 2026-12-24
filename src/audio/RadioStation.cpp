@@ -85,7 +85,7 @@ cMusicManager::GetRadioInCar(void)
 		}
 	}
 
-	if (IsNoTrackChosen(this))
+	if (m_nRadioInCar == NO_TRACK || (CReplay::IsPlayingBack() && !AudioManager.m_bIsPaused))
 		return RADIO_OFF;
 	return m_nRadioInCar;
 }
