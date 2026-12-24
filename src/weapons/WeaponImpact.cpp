@@ -262,6 +262,17 @@ HitObject(CEntity *victim, CColPoint *point)
 	PushHitObject(point, victimObject);
 }
 
+static void
+BleedWhenShot(CWeapon *weapon, CEntity *victim, CPed *victimPed, CColPoint *point)
+{
+	uint8 bloodAmount = 8;
+	if ( KnocksOver(weapon) )
+		bloodAmount = 32;
+
+	CVector dir = (point->point - victim->GetPosition()) * 0.01f;
+	SprayBlood(point, bloodAmount, dir, victimPed);
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -324,12 +335,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 					if ( CGame::nastyGame )
 					{
-						uint8 bloodAmount = 8;
-						if ( KnocksOver(this) )
-							bloodAmount = 32;
-
-						CVector dir = (point->point - victim->GetPosition()) * 0.01f;
-						SprayBlood(point, bloodAmount, dir, victimPed);
+						BleedWhenShot(this, victim, victimPed, point);
 					}
 				}
 			}
