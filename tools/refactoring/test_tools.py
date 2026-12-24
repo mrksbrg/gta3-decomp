@@ -1780,6 +1780,54 @@ class Reach(unittest.TestCase):
         self.assertEqual(reach.in_place("a = 1;\nb;\n", "if(x) a = 1;\nb;\n"), {})
         self.assertEqual(reach.in_place("a;\nb;\n", "c;\nd;\nb;\n"), {})
 
+    def through_steps(self, texts, after, newer=None):
+        """reach.lines() for a step after the versions `texts`, the first of which was measured. `newer`:
+        (number of the version, entries) of a second map."""
+        import replayed
+        names = [reach.tested.SOURCE] + ["v%d" % i for i in range(1, len(texts))]
+
+        def git(*a):
+            if a[0] == "rev-parse":
+                return names[-1] + "\n"
+            if a[0] == "log":
+                return "\n".join(names[names.index(a[-3].split("..")[0]) + 1:])
+            return texts[0] if a[0] == "show" else "" if a[0] == "merge-base" and newer else None
+        second = (names[newer[0]], {"a.cpp": newer[1]}, {"a.cpp": self.REGIONS}) if newer else ("", {}, {})
+        caches = (replayed.state, replayed.start_of, replayed.history)
+        for f in caches:
+            f.cache_clear()
+        try:
+            with mock.patch.multiple(replayed, show=lambda c, rel: texts[names.index(c)], newer=lambda: second,
+                                     coverage=lambda: ({"a.cpp": self.ENTRIES}, {"a.cpp": self.REGIONS})), \
+                    mock.patch.multiple(guard, git=git, before_after=lambda f, base: (texts[-1], after)), \
+                    mock.patch.multiple(splits, load=lambda tip=None: {}, root=lambda f, tip=None: f):
+                return [(l.text, sorted(l.runs)) for l in reach.lines(["a.cpp"])]
+        finally:
+            for f in caches:
+                f.cache_clear()
+
+    def test_follows_earlier_steps(self):
+        call = "\tDraw(1, 2, 3, 4, 5);\n"
+        first = self.SRC.replace(call, "\tint n = 1;\n\tDraw(n, 2, 3, 4, 5);\n").replace("two(c)", "duo(c)")
+        second = first.replace("Draw(n, 2,", "Draw(n, 2 * n,")
+        self.assertEqual(self.through_steps([self.SRC, first, second], second.replace("Draw(n, 2 * n, 3, 4, 5)", "Draw(s)")),
+                         [("Draw(n, 2 * n, 3, 4, 5);", ["r2"])])
+        # what no run executed stays so, also when a step has rewritten it
+        self.assertEqual(self.through_steps([self.SRC, first], first.replace("duo(c)", "duo(s.c)")), [("duo(c);", [])])
+        # a caller that no run executes: refused, whoever wrote its line
+        entries = dict(self.ENTRIES, **{"C::Call@14": {"regions": 1, "runs": {}}})
+        with mock.patch.object(Reach, "ENTRIES", entries):
+            for texts in ([self.SRC], [self.SRC, first]):
+                line = "Draw(1, 2, 3, 4, 5)" if len(texts) == 1 else "Draw(n, 2, 3, 4, 5)"
+                self.assertEqual(self.through_steps(texts, texts[-1].replace(line, "Draw(s)")), [(line + ";", [])])
+
+    def test_reads_the_newer_map(self):
+        """A later run executes two(c), and none the caller: the newer map decides where it is part of the branch."""
+        newer = {"C::Draw@3": {"regions": 3, "runs": {"r3": "5"}}, "C::Call@14": {"regions": 1, "runs": {}}}
+        texts, after = [self.SRC, self.SRC], self.SRC.replace("two(c)", "two(s.c)").replace("Draw(1, 2, 3, 4, 5)", "Draw(s)")
+        self.assertEqual(self.through_steps(texts, after), [("two(c);", []), ("Draw(1, 2, 3, 4, 5);", ["r2"])])
+        self.assertEqual(self.through_steps(texts, after, (1, newer)), [("two(c);", ["r3"]), ("Draw(1, 2, 3, 4, 5);", [])])
+
     def test_enough(self):
         found = self.look(("one(b)", "one(s.b)"), ("Draw(1, 2, 3, 4, 5)", "Draw(s)"))
         self.assertEqual(sorted(reach.enough([], found)), ["r1", "r2"])
