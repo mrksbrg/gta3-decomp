@@ -166,6 +166,22 @@ FindTypeOfControl()
 	return TypeOfControl;
 }
 
+static void
+UseNewKey(CMenuManager *menu, int32 TypeOfControl)
+{
+	if (!menu->m_bKeyIsOK) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
+		StopWaitingForKey(menu);
+	} else if (!menu->m_bKeyChangeNotProcessed) {
+		if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
+			menu->CheckCodesForControls(TypeOfControl);
+
+		menu->field_535 = true;
+	} else {
+		ClearChangedKey(menu);
+	}
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -252,17 +268,7 @@ CMenuManager::Process(void)
 
 				int32 TypeOfControl = FindTypeOfControl();
 
-				if (!m_bKeyIsOK) {
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-					StopWaitingForKey(this);
-				} else if (!m_bKeyChangeNotProcessed) {
-					if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
-						CheckCodesForControls(TypeOfControl);
-
-					field_535 = true;
-				} else {
-					ClearChangedKey(this);
-				}
+				UseNewKey(this, TypeOfControl);
 			}
 		}
 
