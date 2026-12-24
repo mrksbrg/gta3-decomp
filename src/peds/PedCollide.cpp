@@ -191,6 +191,27 @@ LookAtPed(CPed *ped, CPed *collideWith)
 	ped->SetLookTimer(800);
 }
 
+static AnimationId
+PushWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
+{
+	AnimationId animToPlay;
+	// We're at his right side
+	if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
+		PushSideways(ped, ped->GetRight() * -1.0f);
+		if (heLooksToUs)
+			animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
+		else
+			animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
+	} else {
+		PushSideways(ped, ped->GetRight());
+		if (heLooksToUs)
+			animToPlay = ANIM_STD_HIGHIMPACT_LEFT;
+		else
+			animToPlay = ANIM_STD_SPINFORWARD_LEFT;
+	}
+	return animToPlay;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -320,20 +341,7 @@ CPed::CollideWithPed(CPed *collideWith)
 					DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
 			}
 		} else {
-			// We're at his right side
-			if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
-				PushSideways(this, GetRight() * -1.0f);
-				if (heLooksToUs)
-					animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
-				else
-					animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
-			} else {
-				PushSideways(this, GetRight());
-				if (heLooksToUs)
-					animToPlay = ANIM_STD_HIGHIMPACT_LEFT;
-				else
-					animToPlay = ANIM_STD_SPINFORWARD_LEFT;
-			}
+			animToPlay = PushWeakPed(this, collideWith, posDiff, heLooksToUs);
 
 			if (m_nPedState == PED_ATTACK && collideWith->IsPedInControl())
 				DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
