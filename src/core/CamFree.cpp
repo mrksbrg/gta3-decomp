@@ -868,6 +868,15 @@ ApplyCarCamAngles(CCam *cam, float &lastAlpha, float &lastBeta)
 	SetFrontAndDirections(cam);
 }
 
+static void
+IgnoreMovementUnlessForward(uint8 nextDirectionIsForward, float &xMovement, float &yMovement)
+{
+	if (!nextDirectionIsForward) {
+		yMovement = 0.0f;
+		xMovement = 0.0f;
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1040,10 +1049,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	//	} else
 	//		yMovement = 0.0;
 
-	if (!nextDirectionIsForward) {
-		yMovement = 0.0f;
-		xMovement = 0.0f;
-	}
+	IgnoreMovementUnlessForward(nextDirectionIsForward, xMovement, yMovement);
 
 	if (camSetArrPos == 0 || camSetArrPos == 7) {
 		// This is not working on cars as SA
