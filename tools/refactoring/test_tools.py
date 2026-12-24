@@ -1665,6 +1665,24 @@ class Lanes(unittest.TestCase):
         self.git("commit", "-q", "-m", text)
         return self.git("rev-parse", "HEAD")
 
+    def test_a_step_undone_by_hand(self):
+        """A revert that names the commit in short counts if it is the exact reverse, blank lines aside."""
+        self.write("src/a.cpp", "one\n\nnew\n\n\ntwo\n")
+        step = self.commit("a step")
+        old, guard.REPO = guard.REPO, self.dir
+        try:
+            self.write("src/a.cpp", "one\n\n\n\ntwo\n")
+            self.commit("Revert\n\nThis reverts commit %s, except for a blank line." % step[:8])
+            self.assertEqual(guard.reverted("shared"), {step})
+            self.git("reset", "-q", "--hard", step)
+            self.write("src/a.cpp", "one\n\nother\n\n\ntwo\n")
+            self.commit("Revert\n\nThis reverts commit %s, nearly." % step[:8])
+            self.assertEqual(guard.reverted("shared"), set())
+            self.git("commit", "-q", "--allow-empty", "-m", "Revert\n\nThis reverts commit %s." % step)
+            self.assertEqual(guard.reverted("shared"), {step})
+        finally:
+            guard.REPO = old
+
     def lane(self, name, *versions):
         self.git("checkout", "-q", "-B", name, "shared")
         out = []
