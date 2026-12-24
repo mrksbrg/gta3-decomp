@@ -415,6 +415,12 @@ FindReloadAnim(CPed *ped, AnimationId reloadAnim, CAnimBlendAssociation *&reload
 		reloadAnimAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), reloadAnim);
 }
 
+static bool
+KeepsStanding(CPed *ped, CWeaponInfo *ourWeapon)
+{
+	return ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(ped, nil) < PED_ON_THE_FLOOR;
+}
+
 void
 CPed::Attack(void)
 {
@@ -513,7 +519,7 @@ CPed::Attack(void)
 		if (KeepsAttacking(this, weaponAnimAssoc, weaponAnimTime, animLoopEnd)) {
 
 			weaponAnim = weaponAnimAssoc->animId;
-			if (ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(this, nil) < PED_ON_THE_FLOOR) {
+			if (KeepsStanding(this, ourWeapon)) {
 				if (weaponAnim != ourWeapon->m_Anim2ToPlay || weaponAnim == ANIM_STD_RBLOCK_SHOOT) {
 					weaponAnimAssoc->Start(ourWeapon->m_fAnimLoopStart);
 				} else {
