@@ -130,6 +130,13 @@ WaitAfterWarp(CPed *ped)
 	ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 3000;
 }
 
+static void
+TryNextPlace(CVector &appropriatePos, const CVector &halfNormalizedDist, CVector &zCorrectedPos)
+{
+	appropriatePos += halfNormalizedDist;
+	CPedPlacement::FindZCoorForPed(&zCorrectedPos);
+}
+
 bool
 CPed::WarpPedToNearLeaderOffScreen(void)
 {
@@ -146,8 +153,7 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 	CVector zCorrectedPos = appropriatePos;
 	int tryCount = Min(10, halfOfDist);
 	for (int i = 0; i < tryCount; ++i) {
-		appropriatePos += halfNormalizedDist;
-		CPedPlacement::FindZCoorForPed(&zCorrectedPos);
+		TryNextPlace(appropriatePos, halfNormalizedDist, zCorrectedPos);
 
 		if (IsAtOtherLevel(zCorrectedPos, warpToPos, appropriatePos))
 			continue;
@@ -178,8 +184,7 @@ CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 	CVector zCorrectedPos = appropriatePos;
 	int tryCount = Min(10, halfOfDist);
 	for (int i = 0; i < tryCount; ++i) {
-		appropriatePos += halfNormalizedDist;
-		CPedPlacement::FindZCoorForPed(&zCorrectedPos);
+		TryNextPlace(appropriatePos, halfNormalizedDist, zCorrectedPos);
 
 		if (IsAtOtherLevel(zCorrectedPos, warpToPos, appropriatePos))
 			continue;
