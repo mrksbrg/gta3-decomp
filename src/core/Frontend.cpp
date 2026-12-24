@@ -1213,13 +1213,9 @@ CMenuManager::FadeIn(int alpha)
 bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 Alpha);
 void DoRWStuffEndOfFrame(void);
 
-void
-CMenuManager::MessageScreen(const char *text)
+static void
+DrawSplashScreen(CSprite2d *splash)
 {
-	CSprite2d *splash = LoadSplash(nil);
-	if (!DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
-		return;
-
 	CSprite2d::SetRecipNearClip();
 	CSprite2d::InitPerFrame();
 	CFont::InitPerFrame();
@@ -1227,6 +1223,16 @@ CMenuManager::MessageScreen(const char *text)
 
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
+}
+
+void
+CMenuManager::MessageScreen(const char *text)
+{
+	CSprite2d *splash = LoadSplash(nil);
+	if (!DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
+		return;
+
+	DrawSplashScreen(splash);
 
 	CFont::SetBackgroundOff();
 	CFont::SetPropOn();
