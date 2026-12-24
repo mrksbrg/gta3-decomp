@@ -233,3 +233,4 @@ lap2-231,src/audio/AudioEntities.cpp,smell ListStillUsedEntities is nested deepl
 lap2-232,src/control/PathLinks.cpp,smell FindNearestFreeNode is nested deeply,2026-12-24 18:36,7e87d9d405,7.35,1,2026-12-24 18:36,102b0eda77,7.46,kept
 lap2-233,src/control/PathPedRoute.cpp,smell AddBlockade is nested deeply,2026-12-24 18:37,2f3e0dd525,8.16,2,2026-12-24 18:37,09251470f4,8.44,kept
 lap2-234,src/peds/PedFightData.cpp,smell LoadFightData does several things,2026-12-24 18:37,8f19488842,9.68,2,2026-12-24 18:37,89f391cafc,10.0,kept
+lap2-235,src/control/PathFloodFill.cpp,smell CountFloodFillGroups does several things,2026-12-24 18:37,2a3816479a,9.68,,,,,open
