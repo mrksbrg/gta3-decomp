@@ -394,6 +394,13 @@ ChooseCivilianForCar(CVehicleModelInfo *carModelInfo, int defaultModel, const CZ
 		preferredModel = defaultModel;
 }
 
+static void
+GiveHiddenPistol(CPed *newPed)
+{
+	newPed->SetCurrentWeapon(WEAPONTYPE_COLT45);
+	newPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(newPed->GetWeapon()->m_eWeaponType)->m_nModelId);
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -472,8 +479,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 
 	// what??
 	if (pedType != PEDTYPE_COP) {
-		newPed->SetCurrentWeapon(WEAPONTYPE_COLT45);
-		newPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(newPed->GetWeapon()->m_eWeaponType)->m_nModelId);
+		GiveHiddenPistol(newPed);
 	}
 	
 	// Miami leftover
