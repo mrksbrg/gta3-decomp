@@ -1151,6 +1151,20 @@ ResetFrameCounter()
 	}
 }
 
+static void
+ToggleDebugDisplays(bool &bDisplayPosn, bool &bDisplayRate)
+{
+	if ( IsPositionToggled() )
+	{
+		bDisplayPosn = !bDisplayPosn;
+	}
+
+	if ( IsRateToggled() )
+	{
+		bDisplayRate = !bDisplayRate;
+	}
+}
+
 void
 DisplayGameDebugText()
 {
@@ -1250,15 +1264,7 @@ DisplayGameDebugText()
 	
 	ResetFrameCounter();
   
-	if ( IsPositionToggled() )
-	{
-		bDisplayPosn = !bDisplayPosn;
-	}
-
-	if ( IsRateToggled() )
-	{
-		bDisplayRate = !bDisplayRate;
-	}
+	ToggleDebugDisplays(bDisplayPosn, bDisplayRate);
 	
 	if ( bDisplayPosn || bDisplayRate )
 	{
