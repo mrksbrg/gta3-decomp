@@ -103,6 +103,13 @@ IsReversing(CVehicle *veh)
 	return veh->bEngineOn && (veh->m_fGasPedal < 0.0f || veh->m_nCurrentGear == 0);
 }
 
+static void
+LowerGasPedalAudio(CAutomobile *automobile)
+{
+	if (automobile->m_nDriveWheelsOnGround > 0)
+		automobile->m_fGasPedalAudio *= 0.4f;
+}
+
 static float
 FindReverseModificator(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -111,8 +118,7 @@ FindReverseModificator(cVehicleParams& params, CAutomobile *automobile)
 	if (automobile->m_nWheelsOnGround > 0)
 		modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
 	else {
-		if (automobile->m_nDriveWheelsOnGround > 0)
-			automobile->m_fGasPedalAudio *= 0.4f;
+		LowerGasPedalAudio(automobile);
 		modificator = automobile->m_fGasPedalAudio;
 	}
 
@@ -195,8 +201,7 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 	if (automobile->m_nWheelsOnGround > 0)
 		velocityChange = Abs(params.m_fVelocityChange);
 	else {
-		if (automobile->m_nDriveWheelsOnGround > 0)
-			automobile->m_fGasPedalAudio *= 0.4f;
+		LowerGasPedalAudio(automobile);
 		velocityChange = automobile->m_fGasPedalAudio * params.m_pTransmission->fMaxVelocity;
 	}
 	if (!(velocityChange > 0.001f))
