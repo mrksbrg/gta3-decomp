@@ -627,3 +627,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CRadar::DrawYouAreHereSprite,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAnimViewer::Update,src/core/AnimViewer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCam::Process_FlyBy,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CAnimViewer::Update,src/core/AnimViewer.cpp,identical,19.44.35230,d06a7ceb3560,

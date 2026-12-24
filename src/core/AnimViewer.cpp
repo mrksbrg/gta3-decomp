@@ -345,6 +345,18 @@ ChooseEarlierAnim(int &animId)
 	}
 }
 
+static void
+SwitchModelOrUpdateWorld(int &modelId, int nextModelId)
+{
+	if (nextModelId != modelId) {
+		modelId = nextModelId;
+		RemoveTarget();
+		return;
+	}
+
+	UpdateWorld();
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -466,13 +478,7 @@ CAnimViewer::Update(void)
 	ChangeModel(pad, modelId, nextModelId);
 	// There were extra codes here to let us change model id by 50, but xbox CPad struct is different, so I couldn't port.
 
-	if (nextModelId != modelId) {
-		modelId = nextModelId;
-		RemoveTarget();
-		return;
-	}
-
-	UpdateWorld();
+	SwitchModelOrUpdateWorld(modelId, nextModelId);
 }
 
 void
