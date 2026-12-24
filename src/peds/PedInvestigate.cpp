@@ -168,6 +168,24 @@ RunsToEvent(CPed *ped, float distSqr)
 	return false;
 }
 
+static void
+StandStillOrMoveHands(CPed *ped)
+{
+	AnimationId animToPlay;
+	AssocGroupId animGroup;
+
+	if (CGeneral::GetRandomNumber() & 1) {
+		animToPlay = ANIM_STD_IDLE;
+		animGroup = ped->m_animGroup;
+	} else {
+		animToPlay = ANIM_STD_IDLE_HBHB;
+		animGroup = ASSOCGRP_STD;
+	}
+
+	CAnimManager::BlendAnimation(ped->GetClump(), animGroup, animToPlay, 4.0f);
+	ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -241,16 +259,7 @@ CPed::InvestigateEvent(void)
 						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
 
 					} else {
-						if (CGeneral::GetRandomNumber() & 1) {
-							animToPlay = ANIM_STD_IDLE;
-							animGroup = m_animGroup;
-						} else {
-							animToPlay = ANIM_STD_IDLE_HBHB;
-							animGroup = ASSOCGRP_STD;
-						}
-
-						CAnimManager::BlendAnimation(GetClump(), animGroup, animToPlay, 4.0f);
-						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
+						StandStillOrMoveHands(this);
 					}
 					Say(SOUND_PED_CHAT_EVENT);
 				}
