@@ -317,6 +317,20 @@ StartPunch(CPed *ped, CWeaponInfo *curWeapon)
 	RunAttackAnim(ped, animAssoc);
 }
 
+static void
+PunchOrFight(CPed *ped, CWeaponInfo *curWeapon)
+{
+	if (ped->IsPlayer() ||
+		(CanPunchWhileMoving(ped))) {
+
+		if (ped->m_nPedState != PED_ATTACK) {
+			StartPunch(ped, curWeapon);
+		}
+	} else {
+		ped->StartFightAttack(CGeneral::GetRandomNumber() % 256);
+	}
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -346,15 +360,7 @@ CPed::SetAttack(CEntity *victim)
 	}
 
 	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
-		if (IsPlayer() ||
-			(CanPunchWhileMoving(this))) {
-
-			if (m_nPedState != PED_ATTACK) {
-				StartPunch(this, curWeapon);
-			}
-		} else {
-			StartFightAttack(CGeneral::GetRandomNumber() % 256);
-		}
+		PunchOrFight(this, curWeapon);
 		return;
 	}
 
