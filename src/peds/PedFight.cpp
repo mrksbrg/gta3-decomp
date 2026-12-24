@@ -395,6 +395,16 @@ IsSafeOnGround(CPed *ped, float distance)
 		|| ped->m_pedInObjective->m_nPedState != PED_DEAD && ped->m_pedInObjective->IsPedHeadAbovePos(-0.3f);
 }
 
+static void
+GoForwardToPed(float nearPedDist, float neededTurn, bool &goForward)
+{
+	if (nearPedDist > 0.8f
+		&& nearPedDist < 3.0f
+		&& neededTurn < DEGTORAD(30.0f)) {
+		goForward = true;
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -537,11 +547,7 @@ CPed::Fight(void)
 						|| neededTurn >= DEGTORAD(55.0f)
 						|| punchOnly) {
 
-						if (nearPedDist > 0.8f
-							&& nearPedDist < 3.0f
-							&& neededTurn < DEGTORAD(30.0f)) {
-							goForward = true;
-						}
+						GoForwardToPed(nearPedDist, neededTurn, goForward);
 
 					} else if (nearPed->m_nPedState != PED_DEAD || pedOnGround) {
 						if (!nearPed->IsPedHeadAbovePos(-0.3f)) {
