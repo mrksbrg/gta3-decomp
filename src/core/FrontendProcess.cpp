@@ -105,6 +105,25 @@ StopWaitingForKey(CMenuManager *menu)
 	menu->m_bStartWaitingForKeyBind = false;
 }
 
+static void
+FindClickedMouseButton()
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustDown())
+		MouseButtonJustClicked = rsMOUSELEFTBUTTON;
+	else if (CPad::GetPad(0)->GetRightMouseJustUp())
+		MouseButtonJustClicked = rsMOUSERIGHTBUTTON;
+	else if (CPad::GetPad(0)->GetMiddleMouseJustUp())
+		MouseButtonJustClicked = rsMOUSMIDDLEBUTTON;
+	else if (CPad::GetPad(0)->GetMouseWheelUpJustUp())
+		MouseButtonJustClicked = rsMOUSEWHEELUPBUTTON;
+	else if (CPad::GetPad(0)->GetMouseWheelDownJustUp())
+		MouseButtonJustClicked = rsMOUSEWHEELDOWNBUTTON;
+	else if (CPad::GetPad(0)->GetMouseX1JustUp())
+		MouseButtonJustClicked = rsMOUSEX1BUTTON;
+	else if (CPad::GetPad(0)->GetMouseX2JustUp())
+		MouseButtonJustClicked = rsMOUSEX2BUTTON;
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -188,20 +207,7 @@ CMenuManager::Process(void)
 				JoyButtonJustClicked = false;
 				MouseButtonJustClicked = false;
 
-				if (CPad::GetPad(0)->GetLeftMouseJustDown())
-					MouseButtonJustClicked = rsMOUSELEFTBUTTON;
-				else if (CPad::GetPad(0)->GetRightMouseJustUp())
-					MouseButtonJustClicked = rsMOUSERIGHTBUTTON;
-				else if (CPad::GetPad(0)->GetMiddleMouseJustUp())
-					MouseButtonJustClicked = rsMOUSMIDDLEBUTTON;
-				else if (CPad::GetPad(0)->GetMouseWheelUpJustUp())
-					MouseButtonJustClicked = rsMOUSEWHEELUPBUTTON;
-				else if (CPad::GetPad(0)->GetMouseWheelDownJustUp())
-					MouseButtonJustClicked = rsMOUSEWHEELDOWNBUTTON;
-				else if (CPad::GetPad(0)->GetMouseX1JustUp())
-					MouseButtonJustClicked = rsMOUSEX1BUTTON;
-				else if (CPad::GetPad(0)->GetMouseX2JustUp())
-					MouseButtonJustClicked = rsMOUSEX2BUTTON;
+				FindClickedMouseButton();
 
 				JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
 
