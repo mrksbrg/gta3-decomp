@@ -1834,3 +1834,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPed::Fight,src/peds/PedFight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFight.cpp: CPed::Fight differs
 2026-12-24,,P,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPathFind::FindNodeClosestToCoorsFavourDirection,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CCollision::ProcessSphereTriangle,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,"src/collision/CollisionSphere.cpp:182 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if(GetVUresult(pnt, normal, dist) && dist*dist < mindistsq){"
