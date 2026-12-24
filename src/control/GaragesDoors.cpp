@@ -157,6 +157,12 @@ void CGarage::FindDoorsEntities()
 	DropDoorOnSameSide(this);
 }
 
+static bool
+IsNotDoor(CEntity *pEntity)
+{
+	return !pEntity || !CGarages::IsModelIndexADoor(pEntity->GetModelIndex());
+}
+
 void CGarage::FindDoorsEntitiesSectorList(CPtrList& list, bool dummy)
 {
 	CPtrNode* node;
@@ -165,7 +171,7 @@ void CGarage::FindDoorsEntitiesSectorList(CPtrList& list, bool dummy)
 		if (pEntity->m_scanCode == CWorld::GetCurrentScanCode())
 			continue;
 		pEntity->m_scanCode = CWorld::GetCurrentScanCode();
-		if (!pEntity || !CGarages::IsModelIndexADoor(pEntity->GetModelIndex()))
+		if (IsNotDoor(pEntity))
 			continue;
 		if (Abs(pEntity->GetPosition().x - GetGarageCenterX()) >= DISTANCE_TO_CONSIDER_DOOR_FOR_GARAGE)
 			continue;
