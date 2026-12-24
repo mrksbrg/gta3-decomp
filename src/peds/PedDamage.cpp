@@ -155,6 +155,16 @@ FindAnimOfCarHit(CPed *ped, ePedPieceTypes pedPiece, int random, AnimationId &di
 	}
 }
 
+static void
+DieInVehicle(CPed *ped, CPlayerPed *player)
+{
+	ped->m_fHealth = 0.0f;
+	if (player == ped)
+		ped->m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
+
+	ped->SetDie(ANIM_STD_NUM, 4.0f, 0.0f);
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -423,11 +433,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 			m_fHealth = 1.0f;
 			return false;
 		}
-		m_fHealth = 0.0f;
-		if (player == this)
-			m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
-
-		SetDie(ANIM_STD_NUM, 4.0f, 0.0f);
+		DieInVehicle(this, player);
 		return true;
 	} else {
 		m_fHealth = 0.0f;
