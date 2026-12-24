@@ -185,6 +185,15 @@ cAudioManager::PostTerminateGameSpecificShutdown()
 	;
 }
 
+static void
+ResetPedSoundTimers(cAudioManager *audio, CPed *ped, uint32 timer)
+{
+	if (ped->IsPed()) {
+		ped->m_lastSoundStart = timer;
+		ped->m_soundStart = timer + audio->m_anRandomTable[0] % 3000;
+	}
+}
+
 void
 cAudioManager::ResetAudioLogicTimers(uint32 timer)
 {
@@ -200,10 +209,7 @@ cAudioManager::ResetAudioLogicTimers(uint32 timer)
 	for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
 		if (m_asAudioEntities[m_aAudioEntityOrderList[i]].m_nType == AUDIOTYPE_PHYSICAL) {
 			CPed *ped = (CPed *)m_asAudioEntities[m_aAudioEntityOrderList[i]].m_pEntity;
-			if (ped->IsPed()) {
-				ped->m_lastSoundStart = timer;
-				ped->m_soundStart = timer + m_anRandomTable[0] % 3000;
-			}
+			ResetPedSoundTimers(this, ped, timer);
 		}
 	}
 	ClearMissionAudio();
