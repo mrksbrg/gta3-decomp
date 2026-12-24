@@ -1013,6 +1013,12 @@ IsStartOfText(char *line, int start)
 	return line[start] > ' ' || line[start] == '\0' || line[start] == '\n';
 }
 
+static bool
+IsBlankOrComment(char *line, int start)
+{
+	return line[start] == '#' || line[start] == '\0';
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -1045,7 +1051,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 		CleanColourLine(line, start);
 
 		// empty line
-		if(line[start] == '#' || line[start] == '\0')
+		if(IsBlankOrComment(line, start))
 			continue;
 
 		if(section == NONE){
