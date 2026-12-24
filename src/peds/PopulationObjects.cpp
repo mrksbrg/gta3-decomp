@@ -215,6 +215,12 @@ IsLongDead(CPed *ped)
 	return ped->m_nPedState == PED_DEAD && CTimer::GetTimeInMilliseconds() - ped->m_bloodyFootprintCountOrDeathTime > 60000;
 }
 
+static bool
+HasFadedOut(CPed *ped)
+{
+	return ped->bFadeOut && CVisibilityPlugins::GetClumpAlpha(ped->GetClump()) == 0;
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -252,7 +258,7 @@ CPopulation::ManagePopulation(void)
 			if (IsLongDead(ped))
 				ped->bFadeOut = true;
 
-			if (ped->bFadeOut && CVisibilityPlugins::GetClumpAlpha(ped->GetClump()) == 0) {
+			if (HasFadedOut(ped)) {
 				RemovePed(ped);
 				continue;
 			}
