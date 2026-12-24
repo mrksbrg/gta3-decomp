@@ -406,21 +406,23 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 }
 
 static void
+CountUsedOfGroup(int i, int group, int16 &numUsed, int &j)
+{
+	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[group]; k++)
+		if(pTempArrayIndices[j++] != 0xFFFF)
+			numUsed++;
+}
+
+static void
 CountIndicesOfZone(int i, int &j)
 {
 	CCullZones::aZones[i].m_numBuildings = 0;
 	CCullZones::aZones[i].m_numTreadablesPlus10m = 0;
 	CCullZones::aZones[i].m_numTreadables = 0;
 
-	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[0]; k++)
-		if(pTempArrayIndices[j++] != 0xFFFF)
-			CCullZones::aZones[i].m_numBuildings++;
-	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[1]; k++)
-		if(pTempArrayIndices[j++] != 0xFFFF)
-			CCullZones::aZones[i].m_numTreadablesPlus10m++;
-	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[2]; k++)
-		if(pTempArrayIndices[j++] != 0xFFFF)
-			CCullZones::aZones[i].m_numTreadables++;
+	CountUsedOfGroup(i, 0, CCullZones::aZones[i].m_numBuildings, j);
+	CountUsedOfGroup(i, 1, CCullZones::aZones[i].m_numTreadablesPlus10m, j);
+	CountUsedOfGroup(i, 2, CCullZones::aZones[i].m_numTreadables, j);
 }
 
 static void
