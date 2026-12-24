@@ -244,4 +244,4 @@ lap2-242,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is nested deeply,2026-1
 lap2-243,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does several things,2026-12-24 19:32,4b6093b248,7.6,0,2026-12-24 19:32,7a4c280674,7.6,undone
 lap2-244,src/peds/PedStartAttack.cpp,smell SetAttack does several things,2026-12-24 19:32,d69218609f,7.91,2,2026-12-24 19:32,2d78bd6c0d,8.36,kept
 lap2-245,src/peds/PedReact.cpp,smell ReactToPointGun is nested deeply,2026-12-24 19:32,fe4c741e84,8.88,1,2026-12-24 19:33,9d10a15267,8.93,kept
-lap2-246,src/vehicles/CarRcbandit.cpp,smell RcbanditCheck1CarWheels is nested deeply,2026-12-24 19:33,d9bdbcb77b,9.53,,,,,open
+lap2-246,src/vehicles/CarRcbandit.cpp,smell RcbanditCheck1CarWheels is nested deeply,2026-12-24 19:33,d9bdbcb77b,9.53,0,2026-12-24 19:33,7dfe8b9f75,9.53,undone
