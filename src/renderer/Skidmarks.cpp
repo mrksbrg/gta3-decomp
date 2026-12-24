@@ -112,6 +112,15 @@ CSkidmarks::Update(void)
 	}
 }
 
+static void
+SetSkidTexture(RwTexture *const &tex, RwTexture *&lastTex)
+{
+	if(lastTex != tex){
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(tex));
+		lastTex = tex;
+	}
+}
+
 void
 CSkidmarks::Render(void)
 {
@@ -130,20 +139,11 @@ CSkidmarks::Render(void)
 			continue;
 
 		if(aSkidmarks[i].m_isBloody){
-			if(lastTex != gpSkidBloodTex){
-				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpSkidBloodTex));
-				lastTex = gpSkidBloodTex;
-			}
+			SetSkidTexture(gpSkidBloodTex, lastTex);
 		}else if(aSkidmarks[i].m_isMuddy){
-			if(lastTex != gpSkidMudTex){
-				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpSkidMudTex));
-				lastTex = gpSkidMudTex;
-			}
+			SetSkidTexture(gpSkidMudTex, lastTex);
 		}else{
-			if(lastTex != gpSkidTex){
-				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpSkidTex));
-				lastTex = gpSkidTex;
-			}
+			SetSkidTexture(gpSkidTex, lastTex);
 		}
 
 		uint32 fade, alpha;
