@@ -62,14 +62,6 @@ AttachToWheel(CMatrix &mat, CVector &pos, RwFrame *wheel)
 	pos.y = mat.GetPosition().y;
 }
 
-static void
-PlaceWheel(CMatrix &mat, const CVector &pos, CVehicleModelInfo *mi)
-{
-	mat.Scale(mi->m_wheelScale);
-	mat.Translate(pos);
-	mat.UpdateRW();
-}
-
 void
 CAutomobile::Render(void)
 {
@@ -105,7 +97,9 @@ CAutomobile::Render(void)
 		mat.SetRotate(m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
 	else
 		mat.SetRotateX(m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
-	PlaceWheel(mat, pos, mi);
+	mat.Scale(mi->m_wheelScale);
+	mat.Translate(pos);
+	mat.UpdateRW();
 	RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_RB]);
 
 	// Rear left wheel
@@ -115,7 +109,9 @@ CAutomobile::Render(void)
 		mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-m_aWheelRotation[CARWHEEL_REAR_LEFT]));
 	else
 		mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
-	PlaceWheel(mat, pos, mi);
+	mat.Scale(mi->m_wheelScale);
+	mat.Translate(pos);
+	mat.UpdateRW();
 	RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_LB]);
 
 	// Mid right wheel
@@ -126,7 +122,9 @@ CAutomobile::Render(void)
 			mat.SetRotate(m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
 		else
 			mat.SetRotateX(m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
-		PlaceWheel(mat, pos, mi);
+		mat.Scale(mi->m_wheelScale);
+		mat.Translate(pos);
+		mat.UpdateRW();
 		RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_RM]);
 	}
 
@@ -138,7 +136,9 @@ CAutomobile::Render(void)
 			mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-m_aWheelRotation[CARWHEEL_REAR_LEFT]));
 		else
 			mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
-		PlaceWheel(mat, pos, mi);
+		mat.Scale(mi->m_wheelScale);
+		mat.Translate(pos);
+		mat.UpdateRW();
 		RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_LM]);
 	}
 
@@ -150,7 +150,9 @@ CAutomobile::Render(void)
 			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle+0.3f*Sin(m_aWheelRotation[CARWHEEL_FRONT_RIGHT]));
 		else
 			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle);
-		PlaceWheel(mat, pos, mi);
+		mat.Scale(mi->m_wheelScale);
+		mat.Translate(pos);
+		mat.UpdateRW();
 		RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_RF]);
 
 		// Rotate propeller
@@ -171,7 +173,9 @@ CAutomobile::Render(void)
 		pos.z = m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
 		// no damaged wheels or steering
 		mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, 0.0f);
-		PlaceWheel(mat, pos, mi);
+		mat.Scale(mi->m_wheelScale);
+		mat.Translate(pos);
+		mat.UpdateRW();
 		RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_RF]);
 
 		// Front left wheel
@@ -179,7 +183,9 @@ CAutomobile::Render(void)
 		pos.z = m_aWheelPosition[CARWHEEL_FRONT_LEFT];
 		// no damaged wheels or steering
 		mat.SetRotate(-m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI);
-		PlaceWheel(mat, pos, mi);
+		mat.Scale(mi->m_wheelScale);
+		mat.Translate(pos);
+		mat.UpdateRW();
 		RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_LF]);
 	}else{
 		// Front right wheel
@@ -189,7 +195,9 @@ CAutomobile::Render(void)
 			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle+0.3f*Sin(m_aWheelRotation[CARWHEEL_FRONT_RIGHT]));
 		else
 			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle);
-		PlaceWheel(mat, pos, mi);
+		mat.Scale(mi->m_wheelScale);
+		mat.Translate(pos);
+		mat.UpdateRW();
 		RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_RF]);
 
 		// Front left wheel
@@ -199,7 +207,9 @@ CAutomobile::Render(void)
 			mat.SetRotate(-m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI+m_fSteerAngle+0.3f*Sin(-m_aWheelRotation[CARWHEEL_FRONT_LEFT]));
 		else
 			mat.SetRotate(-m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI+m_fSteerAngle);
-		PlaceWheel(mat, pos, mi);
+		mat.Scale(mi->m_wheelScale);
+		mat.Translate(pos);
+		mat.UpdateRW();
 		RenderWheelForCheat(m_aCarNodes[CAR_WHEEL_LF]);
 
 		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
