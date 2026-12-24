@@ -333,6 +333,13 @@ IsClearAboveGround(bool FoundGround, bool CamClear)
 	return FoundGround && CamClear;
 }
 
+static void
+KeepNearClipSmall(bool PreviousNearCheckNearClipSmall)
+{
+	if(PreviousNearCheckNearClipSmall)
+		RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -405,8 +412,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		LastTopAlphaSpeed = TopAlphaSpeed;
 		LastAlphaSpeedStep = AlphaSpeedStep;
 	}else{
-		if(PreviousNearCheckNearClipSmall)
-			RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
+		KeepNearClipSmall(PreviousNearCheckNearClipSmall);
 	}
 
 	WellBufferMe(LastTargetAlphaWithCollisionOn, &Alpha, &AlphaSpeed, LastTopAlphaSpeed, LastAlphaSpeedStep, true);
