@@ -220,6 +220,12 @@ IsNearCamera(CVehicle *veh)
 	       Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f;
 }
 
+static bool
+IsMovingOnGround(CVehicle *veh)
+{
+	return Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f;
+}
+
 void
 CRubbish::StirUp(CVehicle *veh)
 {
@@ -228,7 +234,7 @@ CRubbish::StirUp(CVehicle *veh)
 
 	if(!IsNearCamera(veh))
 		return;
-	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
+	if(!IsMovingOnGround(veh))
 		return;
 	float speed = veh->GetMoveSpeed().Magnitude2D();
 	if(!(speed > 0.05f))
