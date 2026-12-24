@@ -301,4 +301,4 @@ lap2-299,src/vehicles/CraneSave.cpp,smell CCranes::Load is complex,2026-12-24 21
 lap2-300,src/vehicles/CarDamage.cpp,smell SetFlyingComponentModel is complex,2026-12-24 21:47,0b0d8abdb7,9.68,1,2026-12-24 21:48,edc5db5b48,10.0,kept
 lap2-301,src/peds/PedRoutes.cpp,smell CRouteNode::RemoveRoute is complex,2026-12-24 21:48,92aa74684f,9.53,0,2026-12-24 21:48,447a3e1a19,9.53,undone
 lap2-302,src/vehicles/CarRender.cpp,smell CAutomobile::Render is complex,2026-12-24 21:48,a7fc628dfa,9.39,2,2026-12-24 21:48,0015292e5f,9.66,kept
-lap2-303,src/weapons/WeaponProjectile.cpp,smell CWeapon::FireProjectile is complex,2026-12-24 21:51,b565a764b4,8.81,,,,,open
+lap2-303,src/weapons/WeaponProjectile.cpp,smell CWeapon::FireProjectile is complex,2026-12-24 21:51,b565a764b4,8.81,2,2026-12-24 21:51,a272e50dd8,9.24,kept
