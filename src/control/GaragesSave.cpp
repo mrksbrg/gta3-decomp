@@ -133,12 +133,12 @@ HasNoStoredCars(CStoredCar *aCars)
 bool CGarage::RestoreCarsForThisHideout(CStoredCar* aCars)
 {
 	for (int i = 0; i < NUM_GARAGE_STORED_CARS; i++) {
-		if (aCars[i].HasCar()) {
-			CVehicle* pVehicle = aCars[i].RestoreCar();
-			if (pVehicle) {
-				CWorld::Add(pVehicle);
-				aCars[i].Clear();
-			}
+		if (!aCars[i].HasCar())
+			continue;
+		CVehicle* pVehicle = aCars[i].RestoreCar();
+		if (pVehicle) {
+			CWorld::Add(pVehicle);
+			aCars[i].Clear();
 		}
 	}
 	return HasNoStoredCars(aCars);
