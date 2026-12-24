@@ -42,6 +42,12 @@ IsAimingThroughScope()
 	return TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER;
 }
 
+static bool
+IsNotAimingThroughScope()
+{
+	return TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -69,9 +75,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 #else
 	} else if (padUsed->CycleWeaponLeftJustDown() && !m_pPointGunAt) {
 #endif
-		if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER) {
+		if (IsNotAimingThroughScope()) {
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; ; --m_nSelectedWepSlot) {
 				if (m_nSelectedWepSlot < WEAPONTYPE_UNARMED)
