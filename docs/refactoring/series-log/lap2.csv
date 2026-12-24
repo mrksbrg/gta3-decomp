@@ -126,4 +126,4 @@ lap2-124,src/peds/PopulationZones.cpp,smell overall code complexity,2026-12-24 0
 lap2-125,src/peds/PedFight.cpp,smell overall code complexity,2026-12-24 05:20,a67507f3e0,3.87,8,2026-12-24 05:22,718bcf8b4f,4.03,kept
 lap2-126,src/objects/ParticleObjectUpdate.cpp,smell overall code complexity,2026-12-24 06:12,8e0c5f4591,7.13,2,2026-12-24 06:12,7c1c9682c9,7.14,kept
 lap2-127,src/peds/PedPointGun.cpp,smell overall code complexity,2026-12-24 06:33,42c54900e9,8.41,5,2026-12-24 06:34,b0c27f71c6,8.95,kept
-lap2-128,src/vehicles/VehiclePhysics.cpp,smell overall code complexity,2026-12-24 06:44,c56f81aecd,7.92,,,,,open
+lap2-128,src/vehicles/VehiclePhysics.cpp,smell overall code complexity,2026-12-24 06:44,c56f81aecd,7.92,2,2026-12-24 06:44,f7a17e76ed,8.45,kept
