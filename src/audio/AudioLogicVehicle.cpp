@@ -825,6 +825,12 @@ CountSlippingWheels(CAutomobile *automobile)
 	return wheelInUseCounter;
 }
 
+static bool
+HasLostRearGrip(CAutomobile *automobile)
+{
+	return (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL) || (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL);
+}
+
 static bool8
 HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 {
@@ -841,7 +847,7 @@ HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 			lostTraction = TRUE;
 		break;
 	case 'R':
-		if ((automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL) || (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL))
+		if (HasLostRearGrip(automobile))
 			lostTraction = TRUE;
 		break;
 	default:
