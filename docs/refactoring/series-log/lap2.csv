@@ -260,3 +260,4 @@ lap2-258,src/vehicles/CarInput.cpp,smell ProcessControlInputs does several thing
 lap2-259,src/peds/PlayerAnim.cpp,smell ProcessAnimGroups has a complex condition,2026-12-24 19:50,ca04610147,9.38,1,2026-12-24 19:50,4038a67e08,9.53,kept
 lap2-260,src/renderer/HudAfterFade.cpp,smell DrawAfterFade is long,2026-12-24 19:53,b3f9e53d0f,9.12,4,2026-12-24 19:54,aef3da8ae9,9.22,kept
 lap2-261,src/peds/PedCollide.cpp,smell PushPedAside is bumpy,2026-12-24 19:58,272de3f6cb,6.01,2,2026-12-24 19:58,1acf5a18d1,6.1,kept
+lap2-262,src/entities/PhysicalShift.cpp,smell The mean complexity of the functions is high,2026-12-24 19:59,e58d8b41ce,7.77,,,,,open
