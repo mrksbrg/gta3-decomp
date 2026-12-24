@@ -232,6 +232,16 @@ IsCarriedByVehicle(CPed *ped)
 	return ped->m_pCurSurface->IsVehicle() && (((CVehicle*)ped->m_pCurSurface)->m_vehType == VEHICLE_TYPE_BOAT || ped->IsPlayer());
 }
 
+static void
+RiseAboveFront(CPed *ped, float &carHighestZ)
+{
+	float highestZDist = carHighestZ - ped->GetPosition().z;
+	if (highestZDist > 0.0f) {
+		ped->GetMatrix().GetPosition().z += 0.5f * highestZDist;
+		carHighestZ += highestZDist * 0.25f;
+	}
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -313,11 +323,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 					} else if (carFrontZ > 0.1f) {
 						// Highest point of car's front
 						carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMaxY, vehColMaxZ)).z;
-						float highestZDist = carHighestZ - GetPosition().z;
-						if (highestZDist > 0.0f) {
-							GetMatrix().GetPosition().z += 0.5f * highestZDist;
-							carHighestZ += highestZDist * 0.25f;
-						}
+						RiseAboveFront(this, carHighestZ);
 						carLength = vehColMaxY;
 
 					} else {
