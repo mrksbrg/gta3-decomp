@@ -139,4 +139,4 @@ lap2-137,src/control/PathLinks.cpp,smell The functions that link the nodes have 
 lap2-138,src/peds/PedFight.cpp,smell Fight does everything in one function,2026-12-24 11:48,b198629752,4.17,5,2026-12-24 11:50,2531856a8b,4.21,kept
 lap2-139,src/renderer/HudDraw.cpp,smell CHud::Draw draws the whole screen in one function,2026-12-24 11:50,ecd0d5818e,3.81,7,2026-12-24 11:52,15dcfe51dc,3.91,kept
 lap2-140,src/peds/PedDamage.cpp,smell InflictDamage does everything in one function,2026-12-24 12:02,e8de3a393a,4.04,10,2026-12-24 12:05,76e7e2f124,4.16,kept
-lap2-141,src/peds/PedObjective.cpp,smell ProcessObjective handles every objective in one function,2026-12-24 12:05,87b73117ec,3.37,,,,,open
+lap2-141,src/peds/PedObjective.cpp,smell ProcessObjective handles every objective in one function,2026-12-24 12:05,87b73117ec,3.37,20,2026-12-24 12:09,193004b2ed,3.4,kept
