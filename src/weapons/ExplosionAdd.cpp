@@ -118,6 +118,15 @@ IsBoat(CEntity *entity)
 	return entity->IsVehicle() && ((CVehicle*)entity)->IsBoat();
 }
 
+static void
+ReportExplosion(const CVector &pos)
+{
+	CVector posGround = pos;
+	//posGround.z = 
+		CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
+	CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -233,10 +242,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fPower = 150.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		//posGround.z = 
-			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportExplosion(pos);
 		break;
 	case EXPLOSION_BARREL:
 		explosion.m_fRadius = 7.0f;
@@ -244,30 +250,21 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
 		AddBarrelExplosionParticles(pos, colorMedium);
-		posGround = pos;
-		//posGround.z = 
-			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportExplosion(pos);
 		break;
 	case EXPLOSION_TANK_GRENADE:
 		explosion.m_fRadius = 10.0f;
 		explosion.m_fPower = 150.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		//posGround.z = 
-			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportExplosion(pos);
 		break;
 	case EXPLOSION_HELI_BOMB:
 		explosion.m_fRadius = 8.0f;
 		explosion.m_fPower = 50.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		//posGround.z = 
-			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportExplosion(pos);
 		break;
 	}
 	if (bDontExplode) {
