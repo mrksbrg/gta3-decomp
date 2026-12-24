@@ -118,6 +118,12 @@ IsFirstPersonWeapon(CPlayerPed *player)
 		player->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE || player->GetWeapon()->m_eWeaponType == WEAPONTYPE_M16;
 }
 
+static bool
+IsAttackPressed(CPlayerPed *player, CPad *padUsed)
+{
+	return padUsed->GetWeapon() && player->m_nMoveState != PEDMOVE_SPRINT;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -144,7 +150,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		}
 	}
 
-	if (padUsed->GetWeapon() && m_nMoveState != PEDMOVE_SPRINT) {
+	if (IsAttackPressed(this, padUsed)) {
 		if (m_nSelectedWepSlot == m_currentWeapon) {
 			if (m_pPointGunAt) {
 #ifdef FREE_CAM
