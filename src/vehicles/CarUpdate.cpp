@@ -358,6 +358,21 @@ IsRcBanditLost(CAutomobile *car, CVector &pos)
 	return car->RcbanditCheckHitWheels() || car->bIsInWater || CPopulation::IsPointInSafeZone(&pos);
 }
 
+static void
+ProcessPlayerControl(CAutomobile *car, bool playerRemote)
+{
+	if(IsControllableByPlayer(car, playerRemote)){
+		// process control input if controlled by player
+		if(playerRemote || car->pDriver->m_nPedType == PEDTYPE_PLAYER1)
+			car->ProcessControlInputs(0);
+
+		car->PruneReferences();
+
+		if(car->GetStatus() == STATUS_PLAYER && !CRecordDataForChase::IsRecording())
+			car->DoDriveByShootings();
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -490,16 +505,7 @@ CAutomobile::ProcessControl(void)
 			playerRemote = true;
 		// fall through
 	case STATUS_PLAYER:
-		if(IsControllableByPlayer(this, playerRemote)){
-			// process control input if controlled by player
-			if(playerRemote || pDriver->m_nPedType == PEDTYPE_PLAYER1)
-				ProcessControlInputs(0);
-
-			PruneReferences();
-
-			if(GetStatus() == STATUS_PLAYER && !CRecordDataForChase::IsRecording())
-				DoDriveByShootings();
-		}
+		ProcessPlayerControl(this, playerRemote);
 		break;
 
 	case STATUS_SIMPLE:
