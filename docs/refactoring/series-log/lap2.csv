@@ -283,3 +283,4 @@ lap2-281,src/control/PathSwitch.cpp,smell SwitchRoadsInAngledArea is complex,202
 lap2-282,src/renderer/HudDraw.cpp,smell CHud::Draw has complex conditionals,2026-12-24 20:50,0e38b8e6fd,4.89,2,2026-12-24 20:52,d18addbdab,5.18,kept
 lap2-283,src/audio/sampman_miles.cpp,"smell duplicated code, and Initialise and _FindMP3s are complex",2026-12-24 20:54,292230a7ba,2.18,10,2026-12-24 20:56,90da58e80d,2.34,kept
 lap2-284,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-24 20:56,3614259fab,7.1 6.23 8.36 8.78,3,2026-12-24 20:57,21676c18e7,7.1 6.23 8.36 8.85,kept
+lap2-285,src/audio/sampman_miles.cpp,smell set_new_provider and StartStreamedFile are complex,2026-12-24 21:00,fc138378e6,2.34,,,,,open
