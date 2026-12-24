@@ -485,16 +485,6 @@ IsLeftOut(CEntity **aEntities, uint16 i, CEntity *pEntity)
 	return aEntities[i] == pEntity || !aEntities[i];
 }
 
-static void
-DeleteIfColliding(CEntity *pEntity, CEntity *pFound, CColPoint *aTempColPoints)
-{
-	int cols;
-	cols = CountCollisions(pEntity, pFound, aTempColPoints);
-	if (cols <= 0)
-		return;
-	DeleteEntityInTheWay(pFound);
-}
-
 void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntity)
 {
 	static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
@@ -511,7 +501,11 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 		if (IsLeftOut(aEntities, i, pEntity))
 			continue;
 		CEntity* pFound = aEntities[i];
-		DeleteIfColliding(pEntity, pFound, aTempColPoints);
+		int cols;
+		cols = CountCollisions(pEntity, pFound, aTempColPoints);
+		if (cols <= 0)
+			continue;
+		DeleteEntityInTheWay(pFound);
 	}
 }
 
