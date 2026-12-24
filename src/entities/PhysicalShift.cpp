@@ -146,6 +146,21 @@ LiesBelow(CPhysical *object, CPhysical *vehicle)
 		(Invert(vehicle->GetMatrix(), inv) * size).z < 0.0f;
 }
 
+static void
+PassesThroughVehicle(CObject *Aobj, CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(IsUntouchedObject(Aobj)){
+		if(Aobj->m_pCollidingEntity == B)
+			Aobj->m_pCollidingEntity = nil;
+	}else if(Aobj->m_pCollidingEntity != B){
+		if(LiesBelow(A, B)){
+			skipShift = true;
+			Aobj->m_pCollidingEntity = B;
+		}
+	} else
+		skipShift = true;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -197,16 +212,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				skipShift = true;
 			else if(A->IsObject() && B->IsVehicle()){
 				CObject *Aobj = (CObject*)A;
-				if(IsUntouchedObject(Aobj)){
-					if(Aobj->m_pCollidingEntity == B)
-						Aobj->m_pCollidingEntity = nil;
-				}else if(Aobj->m_pCollidingEntity != B){
-					if(LiesBelow(A, B)){
-						skipShift = true;
-						Aobj->m_pCollidingEntity = B;
-					}
-				} else
-					skipShift = true;
+				PassesThroughVehicle(Aobj, A, B, skipShift);
 			}else if(B->IsObject() && A->IsVehicle()){
 				CObject *Bobj = (CObject*)B;
 				if(IsUntouchedObject(Bobj)){
