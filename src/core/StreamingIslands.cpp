@@ -287,17 +287,11 @@ static bool
 AreIslandsLoaded(eLevelName level)
 {
 	if(level == LEVEL_INDUSTRIAL){
-		if(CStreaming::ms_aInfoForModel[islandLODcomInd].m_loadState != STREAMSTATE_LOADED ||
-		   CStreaming::ms_aInfoForModel[islandLODsubInd].m_loadState != STREAMSTATE_LOADED)
-			return false;
+		return CStreaming::HasModelLoaded(islandLODcomInd) && CStreaming::HasModelLoaded(islandLODsubInd);
 	}else if(level == LEVEL_COMMERCIAL){
-		if(CStreaming::ms_aInfoForModel[islandLODindust].m_loadState != STREAMSTATE_LOADED ||
-		   CStreaming::ms_aInfoForModel[islandLODsubCom].m_loadState != STREAMSTATE_LOADED)
-			return false;
+		return CStreaming::HasModelLoaded(islandLODindust) && CStreaming::HasModelLoaded(islandLODsubCom);
 	}else if(level == LEVEL_SUBURBAN){
-		if(CStreaming::ms_aInfoForModel[islandLODindust].m_loadState != STREAMSTATE_LOADED ||
-		   CStreaming::ms_aInfoForModel[islandLODcomSub].m_loadState != STREAMSTATE_LOADED)
-			return false;
+		return CStreaming::HasModelLoaded(islandLODindust) && CStreaming::HasModelLoaded(islandLODcomSub);
 	}
 	return true;
 }
