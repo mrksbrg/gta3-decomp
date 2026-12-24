@@ -29,16 +29,22 @@
 #define PED_REMOVE_DIST			(MIN_CREATION_DIST + CREATION_RANGE + 1.0f)
 #define PED_REMOVE_DIST_SPECIAL	(MIN_CREATION_DIST + CREATION_RANGE + 15.0f) // for peds with bCullExtraFarAway flag
 
+static void
+ConvertIfPossible(CObject *obj)
+{
+	if (obj) {
+		if (obj->CanBeDeleted())
+			CPopulation::ConvertToDummyObject(obj);
+	}
+}
+
 void
 CPopulation::ConvertAllObjectsToDummyObjects()
 {
 	uint32 i = CPools::GetObjectPool()->GetSize();
 	while(i--) {
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
-		if (obj) {
-			if (obj->CanBeDeleted())
-				ConvertToDummyObject(obj);
-		}
+		ConvertIfPossible(obj);
 	}
 }
 
