@@ -105,15 +105,15 @@ void CGarage::StoreAndRemoveCarsForThisHideout(CStoredCar* aCars, int32 nMax)
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		if (IsVehicleInside(this, pVehicle)) {
-			if (pVehicle->VehicleCreatedBy != MISSION_VEHICLE) {
-				if (index < Max(NUM_GARAGE_STORED_CARS, nMax) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
-					aCars[index++].StoreCar(pVehicle);
-				CWorld::Players[CWorld::PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
-				CWorld::Remove(pVehicle);
-				delete pVehicle;
-			}
-		}
+		if (!IsVehicleInside(this, pVehicle))
+			continue;
+		if (pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+			continue;
+		if (index < Max(NUM_GARAGE_STORED_CARS, nMax) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
+			aCars[index++].StoreCar(pVehicle);
+		CWorld::Players[CWorld::PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
+		CWorld::Remove(pVehicle);
+		delete pVehicle;
 	}
 	// why?
 	for (i = index; i < NUM_GARAGE_STORED_CARS; i++)
