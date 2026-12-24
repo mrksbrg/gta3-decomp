@@ -73,31 +73,32 @@ CPed::ForceStoredObjective(eObjective objective)
 void
 CPed::ClearObjective(void)
 {
-	if (IsPedInControl() || m_nPedState == PED_DRIVING) {
-		m_objective = OBJECTIVE_NONE;
-#ifdef VC_PED_PORTS
-		m_pedInObjective = nil;
-		m_carInObjective = nil;
-#endif
-		if (m_nPedState == PED_DRIVING && m_pMyVehicle) {
-
-			if (m_pMyVehicle->pDriver != this) {
-#if defined VC_PED_PORTS || defined FIX_BUGS
-				if(!IsPlayer())
-#endif
-					bWanderPathAfterExitingCar = true;
-
-				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-			}
-#ifdef VC_PED_PORTS
-			m_nLastPedState = PED_NONE;
-#endif
-		} else {
-			SetIdle();
-			SetMoveState(PEDMOVE_STILL);
-		}
-	} else {
+	if (!IsPedInControl() && m_nPedState != PED_DRIVING) {
 		bClearObjective = true;
+		return;
+	}
+
+	m_objective = OBJECTIVE_NONE;
+#ifdef VC_PED_PORTS
+	m_pedInObjective = nil;
+	m_carInObjective = nil;
+#endif
+	if (m_nPedState == PED_DRIVING && m_pMyVehicle) {
+
+		if (m_pMyVehicle->pDriver != this) {
+#if defined VC_PED_PORTS || defined FIX_BUGS
+			if(!IsPlayer())
+#endif
+				bWanderPathAfterExitingCar = true;
+
+			SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
+		}
+#ifdef VC_PED_PORTS
+		m_nLastPedState = PED_NONE;
+#endif
+	} else {
+		SetIdle();
+		SetMoveState(PEDMOVE_STILL);
 	}
 }
 

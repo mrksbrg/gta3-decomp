@@ -1774,3 +1774,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CheckForPedsOnGroundToAttack,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPed::CheckForPointBlankPeds,src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CPed::ClearObjective,src/peds/PedRestoreObjective.cpp,identical,19.44.35230,d06a7ceb3560,
