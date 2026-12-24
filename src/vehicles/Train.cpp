@@ -639,6 +639,19 @@ MoveNodesFromCenter(CTrainNode **nodes, int16 *numNodes, float toCenter)
 	}
 }
 
+static void
+CalculateLengthOfTrack(CTrainNode **nodes, int16 *numNodes, float *totalLength)
+{
+	int i;
+
+	float t = 0.0f;
+	for(i = 0; i < *numNodes; i++){
+		(*nodes)[i].t = t;
+		t += ((*nodes)[(i+1) % (*numNodes)].p - (*nodes)[i].p).Magnitude2D();
+	}
+	*totalLength = t;
+}
+
 void
 CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
 		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
@@ -677,12 +690,7 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 	}
 
 	// Calculate length of segments and track
-	float t = 0.0f;
-	for(i = 0; i < *numNodes; i++){
-		(*nodes)[i].t = t;
-		t += ((*nodes)[(i+1) % (*numNodes)].p - (*nodes)[i].p).Magnitude2D();
-	}
-	*totalLength = t;
+	CalculateLengthOfTrack(nodes, numNodes, totalLength);
 
 	// Find correct z values
 	if(readingFile){
