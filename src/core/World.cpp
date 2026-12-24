@@ -327,6 +327,7 @@ CWorld::ShutDown(void)
 	for(int i = 0; i < NUMSECTORS_X * NUMSECTORS_Y; i++) {
 		DeleteEntitiesOfSector(i);
 #ifndef FIX_BUGS
+		CSector *pSector = GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
 		pSector->m_lists[ENTITYLIST_BUILDINGS].Flush();
 		pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].Flush();
 		pSector->m_lists[ENTITYLIST_DUMMIES].Flush();
