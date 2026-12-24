@@ -167,6 +167,15 @@ CanLeaveCar(CPed *ped)
 	return ped->m_pMyVehicle && ped->m_objective != OBJECTIVE_LEAVE_CAR;
 }
 
+static void
+StopEnteringCar(CPed *ped)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		ped->RestorePreviousObjective();
+		ped->RestorePreviousState();
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -204,10 +213,7 @@ CPed::UpdateFromLeader(void)
 
 					return;
 				}
-				if (m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-					RestorePreviousObjective();
-					RestorePreviousState();
-				}
+				StopEnteringCar(this);
 			}
 			if (IsRandomProstitute(this)) {
 				SetLeader(nil);
