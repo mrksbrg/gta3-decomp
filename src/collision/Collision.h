@@ -5,6 +5,7 @@
 #include "Game.h"	// for eLevelName
 #ifdef VU_COLLISION
 #include "VuVector.h"
+#include "VuCollision.h"
 #endif
 
 struct CStoredCollPoly
