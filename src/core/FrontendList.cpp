@@ -333,32 +333,33 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 
 	if (!CPad::GetPad(0)->GetLeftMouse()) {
 		holdingScrollBar = false;
+		return;
+	}
+
+	if ((m_nHoverOption == HOVEROPTION_HOLDING_SCROLLBAR) || holdingScrollBar) {
+		holdingScrollBar = true;
+		// TODO: This part is a bit hard to reverse. Not much code tho
+		assert(0 && "Holding scrollbar isn't done yet");
 	} else {
-		if ((m_nHoverOption == HOVEROPTION_HOLDING_SCROLLBAR) || holdingScrollBar) {
-			holdingScrollBar = true;
-			// TODO: This part is a bit hard to reverse. Not much code tho
-			assert(0 && "Holding scrollbar isn't done yet");
-		} else {
-			switch (m_nHoverOption) {
-			case HOVEROPTION_OVER_SCROLL_UP:
-			case HOVEROPTION_CLICKED_SCROLL_UP:
-				if (!m_bPressedScrollButton) {
-					m_bPressedScrollButton = true;
-					lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-					ScrollUpListByOne();
-				}
-				break;
-			case HOVEROPTION_OVER_SCROLL_DOWN:
-			case HOVEROPTION_CLICKED_SCROLL_DOWN:
-				if (!m_bPressedScrollButton) {
-					m_bPressedScrollButton = true;
-					lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-					ScrollDownListByOne();
-				}
-				break;
-			default:
-				m_bPressedScrollButton = false;
+		switch (m_nHoverOption) {
+		case HOVEROPTION_OVER_SCROLL_UP:
+		case HOVEROPTION_CLICKED_SCROLL_UP:
+			if (!m_bPressedScrollButton) {
+				m_bPressedScrollButton = true;
+				lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+				ScrollUpListByOne();
 			}
+			break;
+		case HOVEROPTION_OVER_SCROLL_DOWN:
+		case HOVEROPTION_CLICKED_SCROLL_DOWN:
+			if (!m_bPressedScrollButton) {
+				m_bPressedScrollButton = true;
+				lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+				ScrollDownListByOne();
+			}
+			break;
+		default:
+			m_bPressedScrollButton = false;
 		}
 	}
 }
