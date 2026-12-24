@@ -109,6 +109,21 @@ CMenuManager::DisplayHelperText()
 	CFont::SetRightJustifyOff();
 }
 
+static void
+SetColorOfMarker(wchar marker, CRGBA &newColor)
+{
+	switch (marker) {
+		case 'b': newColor = CRGBA(40, 40, 255, 255); break;
+		case 'g': newColor = CRGBA(40, 235, 40, 255); break;
+		// There is no case for "h", is that a mistake?
+		case 'l': newColor = CRGBA(0, 0, 0, 255); break;
+		case 'p': newColor = CRGBA(255, 0, 255, 255); break;
+		case 'r': newColor = CRGBA(255, 0, 0, 255); break;
+		case 'w': newColor = CRGBA(255, 255, 255, 255); break;
+		case 'y': newColor = CRGBA(255, 255, 0, 255); break;
+	}
+}
+
 void
 CMenuManager::FilterOutColorMarkersFromString(wchar *str, CRGBA &newColor)
 {
@@ -119,16 +134,7 @@ CMenuManager::FilterOutColorMarkersFromString(wchar *str, CRGBA &newColor)
 	for (c = copy; *c != '\0'; c++) {
 		if (*c == '~') {
 			c++;
-			switch (*c) {
-				case 'b': newColor = CRGBA(40, 40, 255, 255); break;
-				case 'g': newColor = CRGBA(40, 235, 40, 255); break;
-				// There is no case for "h", is that a mistake?
-				case 'l': newColor = CRGBA(0, 0, 0, 255); break;
-				case 'p': newColor = CRGBA(255, 0, 255, 255); break;
-				case 'r': newColor = CRGBA(255, 0, 0, 255); break;
-				case 'w': newColor = CRGBA(255, 255, 255, 255); break;
-				case 'y': newColor = CRGBA(255, 255, 0, 255); break;
-			}
+			SetColorOfMarker(*c, newColor);
 			while (*c != '~') c++;
 		} else {
 			str[newIdx++] = *c;
