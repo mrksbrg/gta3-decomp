@@ -60,6 +60,16 @@ HasReachedStart(CPedPathNode *pPreviousNode, CPedPathNode *pStartPathNode)
 	return pPreviousNode && pPreviousNode == pStartPathNode;
 }
 
+static void
+StartPathList(CPedPathNode *pEndPathNode, CPedPathNode *pathNodesList)
+{
+	pEndPathNode->bBlockade = false;
+	pEndPathNode->id = 0;
+	pEndPathNode->prev = nil;
+	pEndPathNode->next = pathNodesList;
+	pathNodesList[0].prev = pEndPathNode;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -93,11 +103,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	ClearPathNodes(pathNodesList);
 	CPedPathNode *pStartPathNode = &pathNodes[nodeStartX][nodeStartY];
 	CPedPathNode *pEndPathNode = &pathNodes[nodeEndX][nodeEndY];
-	pEndPathNode->bBlockade = false;
-	pEndPathNode->id = 0;
-	pEndPathNode->prev = nil;
-	pEndPathNode->next = pathNodesList;
-	pathNodesList[0].prev = pEndPathNode;
+	StartPathList(pEndPathNode, pathNodesList);
 	int32 pathNodeIndex = 0;
 	CPedPathNode *pPreviousNode = nil;
 	for (; pathNodeIndex < 414; pathNodeIndex++)
