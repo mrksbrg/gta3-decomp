@@ -213,32 +213,17 @@ DeleteHeliThatFlewAway(int i)
 }
 
 static void
-UpdateScriptHeli()
+UpdateHeliOfMission(bool isOn, int i, int model, int32 flags, bool catalina, int type)
 {
-	if(CHeli::ScriptHeliOn){
-		if(CStreaming::HasModelLoaded(MI_CHOPPER) && CHeli::pHelis[HELI_SCRIPT] == nil){
-			CHeli::pHelis[HELI_SCRIPT] = CHeli::GenerateHeli(false);
-			CHeli::pHelis[HELI_SCRIPT]->m_heliType = HELI_TYPE_SCRIPT;
+	if(isOn){
+		if(CStreaming::HasModelLoaded(model) && CHeli::pHelis[i] == nil){
+			CHeli::pHelis[i] = CHeli::GenerateHeli(catalina);
+			CHeli::pHelis[i]->m_heliType = type;
 		}else
-			CStreaming::RequestModel(MI_CHOPPER, 0);
+			CStreaming::RequestModel(model, flags);
 	}else{
-		if(CHeli::pHelis[HELI_SCRIPT])
-			CHeli::pHelis[HELI_SCRIPT]->m_heliStatus = HELI_STATUS_FLY_AWAY;
-	}
-}
-
-static void
-UpdateCatalinasHeli()
-{
-	if(CHeli::CatalinaHeliOn){
-		if(CStreaming::HasModelLoaded(MI_ESCAPE) && CHeli::pHelis[HELI_CATALINA] == nil){
-			CHeli::pHelis[HELI_CATALINA] = CHeli::GenerateHeli(true);
-			CHeli::pHelis[HELI_CATALINA]->m_heliType = HELI_TYPE_CATALINA;
-		}else
-			CStreaming::RequestModel(MI_ESCAPE, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		if(CHeli::pHelis[HELI_CATALINA])
-			CHeli::pHelis[HELI_CATALINA]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+		if(CHeli::pHelis[i])
+			CHeli::pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
 	}
 }
 
@@ -288,10 +273,10 @@ CHeli::UpdateHelis(void)
 	}
 
 	// Handle script heli
-	UpdateScriptHeli();
+	UpdateHeliOfMission(ScriptHeliOn, HELI_SCRIPT, MI_CHOPPER, 0, false, HELI_TYPE_SCRIPT);
 
 	// Handle Catalina's heli
-	UpdateCatalinasHeli();
+	UpdateHeliOfMission(CatalinaHeliOn, HELI_CATALINA, MI_ESCAPE, STREAMFLAGS_DONT_REMOVE, true, HELI_TYPE_CATALINA);
 
 	// Delete helis that we no longer need
 	for(i = 0; i < NUM_HELIS; i++)
