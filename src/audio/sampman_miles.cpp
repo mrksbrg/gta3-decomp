@@ -919,6 +919,16 @@ ChooseRandomNumber(const bool8 &bUseRandomTable, tm *const &localtm)
 	return randval;
 }
 
+static tMP3Entry *
+GetMP3AfterSteps(int32 randval)
+{
+	tMP3Entry *randmp3 = _pMP3List;
+	for ( int32 i = randval % nNumMP3s; i > 0; --i)
+		randmp3 = randmp3->pNext;
+	
+	return randmp3;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1308,9 +1318,7 @@ cSampleManager::Initialise(void)
 			
 			_CurMP3Index = randval % nNumMP3s;
 			
-			tMP3Entry *randmp3 = _pMP3List;
-			for ( int32 i = randval % nNumMP3s; i > 0; --i)
-				randmp3 = randmp3->pNext;
+			tMP3Entry *randmp3 = GetMP3AfterSteps(randval);
 			
 			if ( bUseRandomTable )
 				_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
