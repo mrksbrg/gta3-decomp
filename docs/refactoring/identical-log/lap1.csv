@@ -678,3 +678,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,MakeRoomForVehicle,src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,StreamSwat,src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,AreIslandsLoaded,src/core/StreamingIslands.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,InitialiseLanguage,src/skel/win/winSystem.cpp,identical,19.44.35230,d06a7ceb3560,

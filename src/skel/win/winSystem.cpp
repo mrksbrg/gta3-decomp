@@ -309,9 +309,7 @@ void InitialiseLanguage()
 		CGame::frenchGame = true;
 	}
 	
-	if (   subUserLCID	 == SUBLANG_ENGLISH_AUS
-		|| subSystemLCID == SUBLANG_ENGLISH_AUS
-		|| subLayout	 == SUBLANG_ENGLISH_AUS )
+	if ( IsLanguageUsed(SUBLANG_ENGLISH_AUS, subUserLCID, subSystemLCID, subLayout) )
 		CGame::noProstitutes = true;
 
 #ifdef NASTY_GAME
