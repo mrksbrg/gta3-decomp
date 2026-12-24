@@ -250,13 +250,8 @@ int CTheScripts::OpenScript()
 #endif
 
 static void
-ClearIntroTextsAndRectangles(void)
+ClearIntroRectangles(void)
 {
-	for (int i = 0; i < MAX_NUM_INTRO_TEXT_LINES; i++){
-		CTheScripts::IntroTextLines[i].Reset();
-	}
-	CTheScripts::NumberOfIntroTextLinesThisFrame = 0;
-	CTheScripts::UseTextCommands = 0;
 	for (int i = 0; i < MAX_NUM_INTRO_RECTANGLES; i++){
 		CTheScripts::IntroRectangles[i].m_bIsUsed = false;
 		CTheScripts::IntroRectangles[i].m_bBeforeFade = false;
@@ -264,6 +259,17 @@ ClearIntroTextsAndRectangles(void)
 		CTheScripts::IntroRectangles[i].m_sRect = CRect(0.0f, 0.0f, 0.0f, 0.0f);
 		CTheScripts::IntroRectangles[i].m_sColor = CRGBA(255, 255, 255, 255);
 	}
+}
+
+static void
+ClearIntroTextsAndRectangles(void)
+{
+	for (int i = 0; i < MAX_NUM_INTRO_TEXT_LINES; i++){
+		CTheScripts::IntroTextLines[i].Reset();
+	}
+	CTheScripts::NumberOfIntroTextLinesThisFrame = 0;
+	CTheScripts::UseTextCommands = 0;
+	ClearIntroRectangles();
 	CTheScripts::NumberOfIntroRectanglesThisFrame = 0;
 }
 
