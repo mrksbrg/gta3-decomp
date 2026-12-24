@@ -622,8 +622,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		}
 		ScriptParams[0] = handle;
 		StoreParameters(&m_nIp, 1);
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR);
+		CleanUpAfterMission(this, handle, CLEANUP_CAR);
 		return 0;
 	}
 	case COMMAND_DELETE_CAR:
