@@ -35,6 +35,17 @@ CMenuMultiChoicePictured::AddOption(CSprite2d *sprite, float positionX, float po
 	return option;
 }
 
+static void
+DrawSpriteOfOption(CMenuMultiChoicePictured *menu, int i, const CRGBA &selectedColor, const CRGBA &color, float x, float y)
+{
+	if(menu->m_bHasSprite[i]){
+		if(menu->m_options[i].m_bSelected)
+			menu->m_sprites[i].Draw(selectedColor, menu->m_position.x+x, menu->m_position.y+y);
+		else
+			menu->m_sprites[i].Draw(color, menu->m_position.x+x, menu->m_position.y+y);
+	}
+}
+
 void
 CMenuMultiChoicePictured::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -49,12 +60,7 @@ CMenuMultiChoicePictured::Draw(const CRGBA &optionHighlight, const CRGBA &titleH
 	// The sprites
 	if(m_cursor == -1){
 		for(i = 0; i < m_numOptions; i++)
-			if(m_bHasSprite[i]){
-				if(m_options[i].m_bSelected)
-					m_sprites[i].Draw(selectedColor, m_position.x+x, m_position.y+y);
-				else
-					m_sprites[i].Draw(color, m_position.x+x, m_position.y+y);
-			}
+			DrawSpriteOfOption(this, i, selectedColor, color, x, y);
 	}else{
 		for(i = 0; i < m_numOptions; i++)
 			if(i == m_cursor){
@@ -64,12 +70,7 @@ CMenuMultiChoicePictured::Draw(const CRGBA &optionHighlight, const CRGBA &titleH
 					m_sprites[i].Draw(CRGBA(color, color, color, optionHighlight.a), m_position.x+x, m_position.y+y);
 				}
 			}else{
-				if(m_bHasSprite[i]){
-					if(m_options[i].m_bSelected)
-						m_sprites[i].Draw(selectedColor, m_position.x+x, m_position.y+y);
-					else
-						m_sprites[i].Draw(color, m_position.x+x, m_position.y+y);
-				}
+				DrawSpriteOfOption(this, i, selectedColor, color, x, y);
 			}
 	}
 }
@@ -87,12 +88,7 @@ CMenuMultiChoicePictured::DrawNormal(float x, float y)
 
 	// The sprites
 	for(i = 0; i < m_numOptions; i++)
-		if(m_bHasSprite[i]){
-			if(m_options[i].m_bSelected)
-				m_sprites[i].Draw(selectedColor, m_position.x+x, m_position.y+y);
-			else
-				m_sprites[i].Draw(color, m_position.x+x, m_position.y+y);
-		}
+		DrawSpriteOfOption(this, i, selectedColor, color, x, y);
 }
 
 void
@@ -108,12 +104,7 @@ CMenuMultiChoicePictured::DrawHighlighted(const CRGBA &titleHighlight, float x, 
 
 	// The sprites
 	for(i = 0; i < m_numOptions; i++)
-		if(m_bHasSprite[i]){
-			if(m_options[i].m_bSelected)
-				m_sprites[i].Draw(selectedColor, m_position.x+x, m_position.y+y);
-			else
-				m_sprites[i].Draw(color, m_position.x+x, m_position.y+y);
-		}
+		DrawSpriteOfOption(this, i, selectedColor, color, x, y);
 }
 
 void
