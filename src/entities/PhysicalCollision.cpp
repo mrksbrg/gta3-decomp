@@ -153,6 +153,16 @@ IsMovingOrTurning(CPhysical *physical)
 		!physical->m_vecTurnSpeed.IsZero();
 }
 
+static bool
+MayHitSomething(CPhysical *physical, CPed *ped)
+{
+	return IsMovingOrTurning(physical) ||
+#ifdef GTA_TRAIN
+	   physical->bHitByTrain ||
+#endif
+	   IsPlayer(physical, ped);
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -235,11 +245,7 @@ CPhysical::ProcessCollision(void)
 	GetMatrix().Reorthogonalise();
 	m_bIsVehicleBeingShifted = false;
 	bSkipLineCol = false;
-	if(IsMovingOrTurning(this) ||
-#ifdef GTA_TRAIN
-	   bHitByTrain ||
-#endif
-	   IsPlayer(this, ped)){
+	if(MayHitSomething(this, ped)){
 		if(IsVehicle())
 			((CVehicle*)this)->bVehicleColProcessed = true;
 		if(CheckCollision()){
