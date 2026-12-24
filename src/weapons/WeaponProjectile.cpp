@@ -60,24 +60,6 @@ IsFirstPersonMode(int16 mode)
 	return mode == CCam::MODE_M16_1STPERSON || mode == CCam::MODE_SNIPER || mode == CCam::MODE_ROCKETLAUNCHER;
 }
 
-static void
-AimThrow(CEntity *shooter, CVector *fireSource, CVector &source, CVector &target)
-{
-	float dot = DotProduct(*fireSource-shooter->GetPosition(), shooter->GetForward());
-
-	if ( dot < 0.3f )
-		*fireSource += (0.3f-dot) * shooter->GetForward();
-
-	target = *fireSource;
-
-	if ( target.z - shooter->GetPosition().z > 0.0f )
-		target += 0.6f*shooter->GetForward();
-
-	source = *fireSource - shooter->GetPosition();
-
-	source = *fireSource - DotProduct(source, shooter->GetForward()) * shooter->GetForward();
-}
-
 static bool
 CanAimRocket(int16 mode)
 {
@@ -116,7 +98,19 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 	}
 	else
 	{
-		AimThrow(shooter, fireSource, source, target);
+		float dot = DotProduct(*fireSource-shooter->GetPosition(), shooter->GetForward());
+
+		if ( dot < 0.3f )
+			*fireSource += (0.3f-dot) * shooter->GetForward();
+
+		target = *fireSource;
+
+		if ( target.z - shooter->GetPosition().z > 0.0f )
+			target += 0.6f*shooter->GetForward();
+
+		source = *fireSource - shooter->GetPosition();
+
+		source = *fireSource - DotProduct(source, shooter->GetForward()) * shooter->GetForward();
 	}
 
 	if (CWorld::GetIsLineOfSightClear(source, target, true, true, false, true, false, false, false)) {
