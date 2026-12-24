@@ -151,12 +151,6 @@ IsOnTheFloor(CPed *nearPed)
 	return nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f);
 }
 
-static bool
-LosesBalance(CPed *nearPed)
-{
-	return nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding;
-}
-
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -272,7 +266,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			}
 		}
 		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
-		if (LosesBalance(nearPed)) {
+		if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {
 			PushHitPed(this, damageMult, attackDistance, nearPed);
 		}
 		CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, this, 2000);
