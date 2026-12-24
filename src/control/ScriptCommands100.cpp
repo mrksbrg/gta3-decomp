@@ -476,8 +476,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		else
 			vehicle = nil;
 		CVector pos = *(CVector*)&ScriptParams[1];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+		PutOnGroundIfNoHeight(pos);
 		/* The following block was once again written
 		 * by someone not familiar with virtual functions.
 		 * It doesn't require any ifs at all.
