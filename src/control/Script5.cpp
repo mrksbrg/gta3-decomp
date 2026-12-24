@@ -46,6 +46,17 @@ void CRunningScript::UpdateCompareFlag(bool flag)
 	m_nAndOrState--;
 }
 
+static int16
+FindFirstDeatharrestMessage(CPlayerInfo *pPlayer)
+{
+	if (pPlayer->IsRestartingAfterDeath())
+		return 0;
+	else if (pPlayer->IsRestartingAfterArrest())
+		return 5;
+	else
+		return 10;
+}
+
 void CRunningScript::DoDeatharrestCheck()
 {
 	if (!m_bDeatharrestEnabled)
@@ -65,13 +76,7 @@ void CRunningScript::DoDeatharrestCheck()
 	while (m_nStackPointer > 1)
 		--m_nStackPointer;
 	m_nIp = m_anStack[--m_nStackPointer];
-	int16 messageId;
-	if (pPlayer->IsRestartingAfterDeath())
-		messageId = 0;
-	else if (pPlayer->IsRestartingAfterArrest())
-		messageId = 5;
-	else
-		messageId = 10;
+	int16 messageId = FindFirstDeatharrestMessage(pPlayer);
 	messageId += CGeneral::GetRandomNumberInRange(0, 5);
 	bool found = false;
 	for (int16 contact = 0; !found && contact < MAX_NUM_CONTACTS; contact++) {
