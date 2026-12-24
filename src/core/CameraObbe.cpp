@@ -404,7 +404,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		i = CPools::GetVehiclePool()->GetSize();
 		while(--i >= 0){
 			veh = CPools::GetVehiclePool()->GetSlot(i);
-			if(veh && veh->IsCar() && veh != FindPlayerVehicle() && veh->bIsLawEnforcer){
+			if(veh && IsOtherPoliceCar(veh)){
 				float dx = veh->GetPosition().x - FindPlayerCoors().x;
 				float dy = veh->GetPosition().y - FindPlayerCoors().y;
 				float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
