@@ -579,12 +579,9 @@ HasNoDirection(const CVector2D& forward)
 	return forward.x == 0.0f && forward.y == 0.0f;
 }
 
-void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
+static int
+FindClosestConnectedNode(CPathNode* pNode)
 {
-	pVehicle->AutoPilot.m_nPrevRouteNode = pVehicle->AutoPilot.m_nCurrentRouteNode = pVehicle->AutoPilot.m_nNextRouteNode = 0;
-	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = pVehicle->AutoPilot.m_nPreviousPathNodeInfo = pVehicle->AutoPilot.m_nNextPathNodeInfo = 0;
-	int nodeId = ThePaths.FindNodeClosestToCoorsFavourDirection(pVehicle->GetPosition(), 0, pVehicle->GetForward().x, pVehicle->GetForward().y);
-	CPathNode* pNode = &ThePaths.m_pathNodes[nodeId];
 	int prevNodeId = -1;
 	float minDistance = 999999.9f;
 	for (int i = 0; i < pNode->numLinks; i++){
@@ -596,6 +593,16 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
 			prevNodeId = candidateId;
 		}
 	}
+	return prevNodeId;
+}
+
+void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
+{
+	pVehicle->AutoPilot.m_nPrevRouteNode = pVehicle->AutoPilot.m_nCurrentRouteNode = pVehicle->AutoPilot.m_nNextRouteNode = 0;
+	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = pVehicle->AutoPilot.m_nPreviousPathNodeInfo = pVehicle->AutoPilot.m_nNextPathNodeInfo = 0;
+	int nodeId = ThePaths.FindNodeClosestToCoorsFavourDirection(pVehicle->GetPosition(), 0, pVehicle->GetForward().x, pVehicle->GetForward().y);
+	CPathNode* pNode = &ThePaths.m_pathNodes[nodeId];
+	int prevNodeId = FindClosestConnectedNode(pNode);
 	if (prevNodeId < 0)
 		return;
 	CVector2D forward = pVehicle->GetForward();
