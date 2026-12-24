@@ -131,3 +131,4 @@ lap2-129,src/control/PathNodes.cpp,smell Complex Method: leave early where no pe
 lap2-130,src/control/PathLinks.cpp,smell Brain Method: PreparePathDataForType does one thing per helper,2026-12-24 09:22,d964569a39,4.58,20,2026-12-24 09:30,3d4e5a3408,5.51,kept
 lap2-131,src/entities/PhysicalShift.cpp,smell Complex Method: ProcessShiftSectorList leaves conditions and pushes to helpers,2026-12-24 09:31,b2f81ed8ca,5.45,10,2026-12-24 09:33,44f9494c79,6.23,kept
 lap2-132,src/peds/PedHitByCar.cpp,smell smaller helpers for a ped hit by a car,2026-12-24 10:33,807c51f374,6.78,2,2026-12-24 10:33,c6b3ffa9b1,7.22,kept
+lap2-133,src/weapons/WeaponSpread.cpp,smell FireShotgun does everything in one function,2026-12-24 10:54,bde0bae023,7.67,,,,,open
