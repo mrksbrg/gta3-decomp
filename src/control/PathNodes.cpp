@@ -105,6 +105,13 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 	return RADTODEG(dir.Heading());
 }
 
+static CVector
+GetPositionBetween(CPathFind *paths, int32 node1, int32 node2, float f2)
+{
+	float f1 = 1.0f - f2;
+	return paths->m_pathNodes[node1].GetPosition()*f1 + paths->m_pathNodes[node2].GetPosition()*f2;
+}
+
 bool
 CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
 {
@@ -133,9 +140,8 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 			if(d1*d2 < 0.0f){
 				// nodes are on different sides of spawn distance
 				float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
-				float f1 = 1.0f - f2;
 				*pPositionBetweenNodes = f2;
-				CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
+				CVector pos = GetPositionBetween(this, node1, node2, f2);
 				CVector2D dist2d(pos.x - x, pos.y - y);
 				dist2d.Normalise();	// done manually in the game
 				float dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
@@ -203,9 +209,8 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 				continue;
 
 			float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
-			float f1 = 1.0f - f2;
 			*pPositionBetweenNodes = f2;
-			CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
+			CVector pos = GetPositionBetween(this, node1, node2, f2);
 			if(!(Distance2D(pos, x, y) < maxDist+20.0f))
 				continue;
 
