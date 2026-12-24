@@ -31,11 +31,28 @@ IsInReachOfKick(float angleDiff, float distance)
 		|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
 }
 
+static void
+GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
+{
+	float angleToFace;
+
+	angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+		currentPed->GetPosition().x, currentPed->GetPosition().y,
+		attacker->GetPosition().x, attacker->GetPosition().y);
+
+	angleToFace = CGeneral::LimitRadianAngle(angleToFace);
+	attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
+
+	angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
+
+	if (angleDiff > PI)
+		angleDiff = 2 * PI - angleDiff;
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
 	PedOnGroundState stateToReturn;
-	float angleToFace;
 	CPed *currentPed = nil;
 	PedState currentPedState;
 	CPed *pedOnTheFloor = nil;
@@ -60,17 +77,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		if (!(distance < 2.0f))
 			continue;
 
-		angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-			currentPed->GetPosition().x, currentPed->GetPosition().y,
-			attacker->GetPosition().x, attacker->GetPosition().y);
-
-		angleToFace = CGeneral::LimitRadianAngle(angleToFace);
-		attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
-
-		angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
-
-		if (angleDiff > PI)
-			angleDiff = 2 * PI - angleDiff;
+		GetAngleFromAttackerTo(attacker, currentPed, angleDiff);
 
 		currentPedState = currentPed->m_nPedState;
 
