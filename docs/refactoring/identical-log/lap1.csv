@@ -372,3 +372,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cMusicManager::GetNextCarTuning,src/audio/RadioStation.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/RadioStation.cpp:175 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
 2026-12-24,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/PolRadioChannel.cpp:109 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {"
+2026-12-24,,E,CPopulation::UpdatePedCount,src/peds/PopulationPedCount.cpp,identical,19.44.35230,d06a7ceb3560,
