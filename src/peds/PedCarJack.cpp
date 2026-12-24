@@ -10,6 +10,7 @@
 #include "Automobile.h"
 #include "DMAudio.h"
 #include "PlayerPed.h"
+#include "World.h"
 
 // defined in PedCarDoor.cpp
 extern CVector vecPedQuickDraggedOutCarAnimOffset;
