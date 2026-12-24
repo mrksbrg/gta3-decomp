@@ -1107,3 +1107,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs
 2026-12-24,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: MinHeightAboveRoad in MoveUpForRoad is new; MinHeightAboveRoad in CCam::ProcessSpecialHeightRoutines is gone; CCam::ProcessSpecialHeightRoutines differs
 2026-12-24,,D,CMenuManager::LoadAllTextures,src/core/FrontendTextures.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::LoadAllTextures,src/core/FrontendTextures.cpp,identical,19.44.35230,d06a7ceb3560,

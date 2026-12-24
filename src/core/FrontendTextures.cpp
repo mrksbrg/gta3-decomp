@@ -119,6 +119,16 @@ LoadAndUseTxd(const char *name, const char *message, const char *filename)
 	CTxdStore::SetCurrentTxd(slot);
 }
 
+static void
+ReplaceMissingRadioStation(void)
+{
+	if (DMAudio.IsMP3RadioChannelAvailable()) {
+		if (CMenuManager::m_PrefsRadioStation > USERTRACK)
+			CMenuManager::m_PrefsRadioStation = CGeneral::GetRandomNumber() % (USERTRACK + 1);
+	} else if (CMenuManager::m_PrefsRadioStation > CHATTERBOX)
+		CMenuManager::m_PrefsRadioStation = CGeneral::GetRandomNumber() % (CHATTERBOX + 1);
+}
+
 void
 CMenuManager::LoadAllTextures()
 {
@@ -139,11 +149,7 @@ CMenuManager::LoadAllTextures()
 #endif
 	m_PrefsRadioStation = DMAudio.GetRadioInCar();
 
-	if (DMAudio.IsMP3RadioChannelAvailable()) {
-		if (m_PrefsRadioStation > USERTRACK)
-			m_PrefsRadioStation = CGeneral::GetRandomNumber() % (USERTRACK + 1);
-	} else if (m_PrefsRadioStation > CHATTERBOX)
-		m_PrefsRadioStation = CGeneral::GetRandomNumber() % (CHATTERBOX + 1);
+	ReplaceMissingRadioStation();
 	
 	CFileMgr::SetDir("");
 	//CFileMgr::SetDir("");
