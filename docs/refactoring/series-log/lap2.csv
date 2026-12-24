@@ -285,3 +285,4 @@ lap2-283,src/audio/sampman_miles.cpp,"smell duplicated code, and Initialise and 
 lap2-284,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-24 20:56,3614259fab,7.1 6.23 8.36 8.78,3,2026-12-24 20:57,21676c18e7,7.1 6.23 8.36 8.85,kept
 lap2-285,src/audio/sampman_miles.cpp,smell set_new_provider and StartStreamedFile are complex,2026-12-24 21:00,fc138378e6,2.34,10,2026-12-24 21:02,67b1d6ba6c,2.66,kept
 lap2-286,src/audio/sampman_miles.cpp,smell _FindMP3s is complex and deeply nested,2026-12-24 21:03,9fca1da2aa,2.66,10,2026-12-24 21:05,a81c4d440e,2.73,kept
+lap2-287,src/audio/sampman_milesChannels.cpp,smell overall code complexity,2026-12-24 21:09,3560f2ad7a,6.89,,,,,open
