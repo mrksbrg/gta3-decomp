@@ -588,6 +588,15 @@ SetStyleOfHealth()
 }
 
 static void
+ResetTimerFlash()
+{
+	if (!CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed)
+		TimerOnLastFrame = false;
+	if (!CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed)
+		CounterOnLastFrame = false;
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -985,10 +994,7 @@ void CHud::Draw()
 		*/
 		wchar sTimer[16];
 
-		if (!CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed)
-			TimerOnLastFrame = false;
-		if (!CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed)
-			CounterOnLastFrame = false;
+		ResetTimerFlash();
 
 		if (CUserDisplay::OnscnTimer.m_bProcessed) {
 			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
