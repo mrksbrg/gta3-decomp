@@ -772,37 +772,30 @@ ReplaceUnderscores(char *name)
 }
 
 static void
+AddCarsOfClass(uint32 frequency, int id, CVehicleModelInfo *mi, int vehicleClass)
+{
+	mi->m_vehicleClass = vehicleClass;
+	while(frequency-- > 0)
+		CCarCtrl::AddToCarArray(id, vehicleClass);
+}
+
+static void
 SetVehicleClass(uint32 frequency, int id, CVehicleModelInfo *mi, const char *vehclass)
 {
-	if(strcmp(vehclass, "poorfamily") == 0){
-		mi->m_vehicleClass = CCarCtrl::POOR;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::POOR);
-	}else if(strcmp(vehclass, "richfamily") == 0){
-		mi->m_vehicleClass = CCarCtrl::RICH;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::RICH);
-	}else if(strcmp(vehclass, "executive") == 0){
-		mi->m_vehicleClass = CCarCtrl::EXEC;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::EXEC);
-	}else if(strcmp(vehclass, "worker") == 0){
-		mi->m_vehicleClass = CCarCtrl::WORKER;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::WORKER);
-	}else if(strcmp(vehclass, "special") == 0){
-		mi->m_vehicleClass = CCarCtrl::SPECIAL;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::SPECIAL);
-	}else if(strcmp(vehclass, "big") == 0){
-		mi->m_vehicleClass = CCarCtrl::BIG;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::BIG);
-	}else if(strcmp(vehclass, "taxi") == 0){
-		mi->m_vehicleClass = CCarCtrl::TAXI;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::TAXI);
-	}
+	if(strcmp(vehclass, "poorfamily") == 0)
+		AddCarsOfClass(frequency, id, mi, CCarCtrl::POOR);
+	else if(strcmp(vehclass, "richfamily") == 0)
+		AddCarsOfClass(frequency, id, mi, CCarCtrl::RICH);
+	else if(strcmp(vehclass, "executive") == 0)
+		AddCarsOfClass(frequency, id, mi, CCarCtrl::EXEC);
+	else if(strcmp(vehclass, "worker") == 0)
+		AddCarsOfClass(frequency, id, mi, CCarCtrl::WORKER);
+	else if(strcmp(vehclass, "special") == 0)
+		AddCarsOfClass(frequency, id, mi, CCarCtrl::SPECIAL);
+	else if(strcmp(vehclass, "big") == 0)
+		AddCarsOfClass(frequency, id, mi, CCarCtrl::BIG);
+	else if(strcmp(vehclass, "taxi") == 0)
+		AddCarsOfClass(frequency, id, mi, CCarCtrl::TAXI);
 }
 
 void
