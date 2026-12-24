@@ -88,3 +88,4 @@ src/core/RadarMap.cpp,src/core/Radar.cpp,a353af6e8b
 src/core/RadarMarkers.cpp,src/core/Radar.cpp,300fae31ce
 src/core/RadarSprites.cpp,src/core/Radar.cpp,300fae31ce
 src/core/FrontendControllerBound.cpp,src/core/FrontendControllerSetup.cpp,bcf9474a8f
+src/core/CameraSound.cpp,src/core/CameraProcess.cpp,7a87f982d7
