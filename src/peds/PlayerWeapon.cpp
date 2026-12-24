@@ -218,6 +218,13 @@ IsAiming(CPlayerPed *player, CPad *padUsed)
 	return padUsed->GetTarget() && CanUseSelectedWeapon(player);
 }
 
+static void
+StandStill(CPlayerPed *player)
+{
+	player->m_fMoveSpeed = 0.0f;
+	CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -235,8 +242,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #endif
 				SetFirstPersonCamera(this);
 
-				m_fMoveSpeed = 0.0f;
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
+				StandStill(this);
 			}
 			if (IsAimingInFirstPerson(this))
 				return;
