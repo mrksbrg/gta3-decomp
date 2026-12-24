@@ -328,6 +328,12 @@ ProcessControlOfEntities(CPtrList &list)
 	}
 }
 
+static bool
+HasClump(CEntity *movingEnt)
+{
+	return !movingEnt->bRemoveFromWorld && movingEnt->m_rwObject && RwObjectGetType(movingEnt->m_rwObject) == rpCLUMP;
+}
+
 void
 CWorld::Process(void)
 {
@@ -341,7 +347,7 @@ CWorld::Process(void)
 		for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
 			CEntity *movingEnt = (CEntity *)node->item;
 #ifdef FIX_BUGS // from VC
-			if(!movingEnt->bRemoveFromWorld && movingEnt->m_rwObject && RwObjectGetType(movingEnt->m_rwObject) == rpCLUMP &&
+			if(HasClump(movingEnt) &&
 #else
 			if(movingEnt->m_rwObject && RwObjectGetType(movingEnt->m_rwObject) == rpCLUMP &&
 #endif
