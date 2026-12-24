@@ -47,3 +47,6 @@ src/rw/VisibilityData.cpp,src/rw/VisibilityPlugins.cpp,7f8ccf610b
 src/rw/VisibilityVehicles.cpp,src/rw/VisibilityPlugins.cpp,7f8ccf610b
 src/core/GameStart.cpp,src/core/Game.cpp,b0b1e199f2
 src/core/GameTidy.cpp,src/core/Game.cpp,b0b1e199f2
+src/vehicles/PlaneCesna.cpp,src/vehicles/Plane.cpp,afe7476281
+src/vehicles/PlanePaths.cpp,src/vehicles/Plane.cpp,afe7476281
+src/vehicles/PlaneShared.h,src/vehicles/Plane.cpp,afe7476281
