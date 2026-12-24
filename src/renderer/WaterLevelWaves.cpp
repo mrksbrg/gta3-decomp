@@ -196,6 +196,17 @@ SetWakeColour(RwRGBA *geomPreLights, int32 i, int32 j, RwRGBA const &color, floa
 		RwRGBAAssign(&geomPreLights[9*i+j], &color);
 }
 
+static void
+RenderAndDestroyAtomic(RpAtomic *atomic, RwV3d &pos, RwFrame *frame)
+{
+	RwFrameTranslate(RpAtomicGetFrame(atomic), &pos, rwCOMBINEREPLACE);
+
+	RpAtomicRender(atomic);
+	
+	RpAtomicDestroy(atomic);
+	RwFrameDestroy(frame);
+}
+
 void
 CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
 {
@@ -300,12 +311,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 		pos.z = fZ;
 		pos.y = fY;
 
-		RwFrameTranslate(RpAtomicGetFrame(atomic), &pos, rwCOMBINEREPLACE);
-
-		RpAtomicRender(atomic);
-		
-		RpAtomicDestroy(atomic);
-		RwFrameDestroy(frame);
+		RenderAndDestroyAtomic(atomic, pos, frame);
 	}
 	else
 	{
