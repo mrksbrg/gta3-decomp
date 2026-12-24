@@ -128,11 +128,17 @@ CanSendFbi(void)
 		CStreaming::HasModelLoaded(MI_FBI);
 }
 
+static int32
+ChooseSwatCarModel(void)
+{
+	return ((CGeneral::GetRandomNumber() & 0xF) == 0) ? MI_ENFORCER : MI_POLICE;
+}
+
 int32
 CCarCtrl::ChoosePoliceCarModel(void)
 {
 	if (CanSendSwat())
-		return ((CGeneral::GetRandomNumber() & 0xF) == 0) ? MI_ENFORCER : MI_POLICE;
+		return ChooseSwatCarModel();
 	if (CanSendFbi())
 		return MI_FBICAR;
 	if (CanSendArmy())
