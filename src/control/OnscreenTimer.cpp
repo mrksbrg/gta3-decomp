@@ -70,16 +70,22 @@ COnscreenTimer::ClearClock(uint32 offset)
 		}
 }
 
+static void
+SetEntryText(char *entryText, char *text)
+{
+	if (text)
+		strncpy(entryText, text, 10);
+	else
+		entryText[0] = '\0';
+}
+
 void
 COnscreenTimer::AddCounter(uint32 offset, uint16 type, char* text)
 {
 	for(uint32 i = 0; i < NUMONSCREENTIMERENTRIES; i++)
 		if(m_sEntries[i].m_nCounterOffset == 0) {
 			m_sEntries[i].m_nCounterOffset = offset;
-			if (text)
-				strncpy(m_sEntries[i].m_aCounterText, text, 10);
-			else
-				m_sEntries[i].m_aCounterText[0] = '\0';
+			SetEntryText(m_sEntries[i].m_aCounterText, text);
 			m_sEntries[i].m_nType = type;
 			break;
 		}
@@ -91,10 +97,7 @@ COnscreenTimer::AddClock(uint32 offset, char* text)
 	for(uint32 i = 0; i < NUMONSCREENTIMERENTRIES; i++)
 		if(m_sEntries[i].m_nTimerOffset == 0) {
 			m_sEntries[i].m_nTimerOffset = offset;
-			if (text)
-				strncpy(m_sEntries[i].m_aTimerText, text, 10);
-			else
-				m_sEntries[i].m_aTimerText[0] = '\0';
+			SetEntryText(m_sEntries[i].m_aTimerText, text);
 			break;
 		}
 }
