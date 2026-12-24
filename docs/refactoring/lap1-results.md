@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 14:46 PASSED: campaign/lap1-05 at 9b68ff96376030c984586e6b385be07e257b7b97, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131, the merged src/ is tree 9d65329fde71f6febde76647cc056d335eeaa199
 - 2026-12-24 14:34 PASSED: campaign/lap1-04 at 109e90874aceb72ced0f90c3977353b977a1f50d, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131
 - 2026-12-24 14:11 PASSED: campaign/lap1-05 at 9b68ff96376030c984586e6b385be07e257b7b97, merged with master fb6f5b5934fc926d5af95e26c601283fa43322c6, 131 of 131
 - 2026-12-24 14:05 NOTE: the split of re3.cpp was refused wrongly as well, by step.py: it now counts the C4267 against the original before the split, which has two. NEW RUNS: 131 now, with arrests and deaths, cameras of scripts, roofs, garages, the cinematic camera, and saves (s68 to s75). Both coverage maps have them: merge campaign/win-01, or take the newest `tools/` and `docs/refactoring/` from it.
@@ -91,3 +92,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `3ca1c47e089efb1cbb3f1cb8d45282ed05fc6b4c` | refactor(Heli): split src/vehicles/HeliHits.cpp, src/vehicles/HeliShared.h, src/vehicles/HeliUpdate.cpp off | identical code | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..9b68ff96376030c984586e6b385be07e257b7b97` | 87 commits | all 131 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..109e90874aceb72ced0f90c3977353b977a1f50d` | 32 commits | all 131 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..9b68ff96376030c984586e6b385be07e257b7b97` | 87 commits | all 131 runs, merged with master only | passed |
