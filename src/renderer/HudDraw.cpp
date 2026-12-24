@@ -734,6 +734,14 @@ FadeNameOut(uint32 &state, int32 &fadeTimer)
 	}
 }
 
+#ifdef GTA_PC
+static bool
+HasCrossHair(int32 WeaponType)
+{
+	return (WeaponType >= WEAPONTYPE_COLT45 && WeaponType <= WEAPONTYPE_M16) || WeaponType == WEAPONTYPE_FLAMETHROWER;
+}
+#endif
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -773,7 +781,7 @@ void CHud::Draw()
 		if (TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() &&
 		    (!CPad::GetPad(0)->GetLookBehindForPed() || TheCamera.m_bPlayerIsInGarage) || Mode == CCam::MODE_1STPERSON_RUNABOUT) {
 			if (FindPlayerPed() && !FindPlayerPed()->EnteringCar()) {
-				if ((WeaponType >= WEAPONTYPE_COLT45 && WeaponType <= WEAPONTYPE_M16) || WeaponType == WEAPONTYPE_FLAMETHROWER)
+				if (HasCrossHair(WeaponType))
 					DrawCrossHairPC = true;
 			}
 		}
