@@ -16,6 +16,12 @@ DoesDriverIgnoreTraffic(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_PLOUGH_THROUGH;
 }
 
+static bool
+DoesDriverStopForCars(CVehicle* pVehicle)
+{
+	return pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS;
+}
+
 float
 CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 {
@@ -46,7 +52,7 @@ CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 		}
 	}
 	pVehicle->bWarnedPeds = true;
-	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS)
+	if (DoesDriverStopForCars(pVehicle))
 		return maxSpeed;
 	return (maxSpeed + pVehicle->AutoPilot.m_nCruiseSpeed) / 2;
 }
