@@ -80,6 +80,14 @@ CShadows::StoreShadowForCar(CAutomobile *pCar)
 	}
 }
 
+static bool
+IsSpecialCam(void)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN
+		|| TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED
+		|| CCutsceneMgr::IsRunning();
+}
+
 void
 CShadows::StoreCarLightShadow(CAutomobile *pCar, int32 nID, RwTexture *pTexture, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY, uint8 nRed, uint8 nGreen, uint8 nBlue,
@@ -90,9 +98,7 @@ CShadows::StoreCarLightShadow(CAutomobile *pCar, int32 nID, RwTexture *pTexture,
 
 	float fDistToCamSqr = (*pPosn - TheCamera.GetPosition()).MagnitudeSqr2D();
 
-	bool bSpecialCam =     TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN
-						|| TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED
-						|| CCutsceneMgr::IsRunning();
+	bool bSpecialCam = IsSpecialCam();
 
 	float fDrawDistance = 27.0f;
 
