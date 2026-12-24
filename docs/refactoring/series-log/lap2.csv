@@ -132,4 +132,4 @@ lap2-130,src/control/PathLinks.cpp,smell Brain Method: PreparePathDataForType do
 lap2-131,src/entities/PhysicalShift.cpp,smell Complex Method: ProcessShiftSectorList leaves conditions and pushes to helpers,2026-12-24 09:31,b2f81ed8ca,5.45,10,2026-12-24 09:33,44f9494c79,6.23,kept
 lap2-132,src/peds/PedHitByCar.cpp,smell smaller helpers for a ped hit by a car,2026-12-24 10:33,807c51f374,6.78,2,2026-12-24 10:33,c6b3ffa9b1,7.22,kept
 lap2-133,src/weapons/WeaponSpread.cpp,smell FireShotgun does everything in one function,2026-12-24 10:54,bde0bae023,7.67,11,2026-12-24 10:57,aa431c687b,7.81,kept
-lap2-134,src/weapons/WeaponInstantHit.cpp,smell FireInstantHit does everything in one function,2026-12-24 11:00,019abe2562,7.95,,,,,open
+lap2-134,src/weapons/WeaponInstantHit.cpp,smell FireInstantHit does everything in one function,2026-12-24 11:00,019abe2562,7.95,7,2026-12-24 11:03,c12bb9a6d3,8.05,kept
