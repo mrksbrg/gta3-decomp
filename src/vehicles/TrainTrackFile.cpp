@@ -44,6 +44,18 @@ CalculateLengthOfTrack(CTrainNode **nodes, int16 *numNodes, float *totalLength)
 	*totalLength = t;
 }
 
+static void
+ReadLineOfTrack(int &bp)
+{
+	int lp;
+	*gString = '\0';
+	for(lp = 0; work_buff[bp] != '\n'; bp++, lp++)
+		gString[lp] = work_buff[bp];
+	bp++;
+	// BUG: game doesn't terminate string
+	gString[lp] = '\0';
+}
+
 void
 CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
 		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
@@ -67,12 +79,7 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 		*nodes = new CTrainNode[*numNodes];
 
 		for(i = 0; i < *numNodes; i++){
-			*gString = '\0';
-			for(lp = 0; work_buff[bp] != '\n'; bp++, lp++)
-				gString[lp] = work_buff[bp];
-			bp++;
-			// BUG: game doesn't terminate string
-			gString[lp] = '\0';
+			ReadLineOfTrack(bp);
 			sscanf(gString, "%f %f %f", &(*nodes)[i].p.x, &(*nodes)[i].p.y, &(*nodes)[i].p.z);
 		}
 
