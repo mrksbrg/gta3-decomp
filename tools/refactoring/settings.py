@@ -148,7 +148,13 @@ def switched_on(cc, root, rel, text, switches):
         found = identical.preprocess(cc, root, rel, path)
     finally:
         os.remove(path)
-    return {s for s in switches if re.search(rb"(?m)^\s*%s%s\s*$" % (MARK.encode(), s.encode()), found)}
+    return {s for s in switches if marked(s, found)}
+
+
+def marked(switch, found):
+    """Does this preprocessed text have the line of a switch? Not with \\s, which goes on over the end of a
+    line: it took minutes for 50,000 empty lines."""
+    return bool(re.search(rb"(?m)^[ \t]*%s%s[ \t\r]*$" % (MARK.encode(), switch.encode()), found))
 
 
 def combinations(conditions, config, on, fewer=False):
