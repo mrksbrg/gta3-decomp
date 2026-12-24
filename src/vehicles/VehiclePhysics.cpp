@@ -114,13 +114,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		fwd = thrust;
 
 		// limit sideways force (why?)
-		if(right > 0.0f){
-			if(right > adhesion)
-				right = adhesion;
-		}else{
-			if(right < -adhesion)
-				right = -adhesion;
-		}
+		KeepWithinLimit(adhesion, right);
 	}else if(contactSpeedFwd != 0.0f){
 		fwd = -contactSpeedFwd/wheelsOnGround;
 #ifdef FIX_BUGS
