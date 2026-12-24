@@ -232,16 +232,24 @@ LookAtPed(CPed *ped, CPed *collideWith)
 }
 
 static AnimationId
+PushWeakPedToTheLeft(CPed *ped, bool heLooksToUs)
+{
+	AnimationId animToPlay;
+	PushSideways(ped, ped->GetRight() * -1.0f);
+	if (heLooksToUs)
+		animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
+	else
+		animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
+	return animToPlay;
+}
+
+static AnimationId
 PushWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
 {
 	AnimationId animToPlay;
 	// We're at his right side
 	if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
-		PushSideways(ped, ped->GetRight() * -1.0f);
-		if (heLooksToUs)
-			animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
-		else
-			animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
+		animToPlay = PushWeakPedToTheLeft(ped, heLooksToUs);
 	} else {
 		PushSideways(ped, ped->GetRight());
 		if (heLooksToUs)
