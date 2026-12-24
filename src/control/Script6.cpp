@@ -1179,7 +1179,11 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 				continue;
 			if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
 				continue;
-			if (IsPedLeavingOrInGroup(pPed))
+			if (pPed->bRemoveFromWorld)
+				continue;
+			if (pPed->bFadeOut)
+				continue;
+			if (pPed->bIsLeader || pPed->m_leader)
 				continue;
 			if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
 				continue;
