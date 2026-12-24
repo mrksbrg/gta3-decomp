@@ -156,6 +156,14 @@ ReportShotAtPed(CPed *victimPed, CEntity *victim, CEntity *shooter)
 		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
 }
 
+static void
+TraceMissedShot(CVector *fireSource, const CVector &target, CWeaponInfo *info)
+{
+	CVector traceTarget = *fireSource;
+	traceTarget += (target - (*fireSource)) * Min(info->m_fRange, 30.0f) / info->m_fRange;
+	CBulletTraces::AddTrace(fireSource, &traceTarget);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -219,9 +227,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 		}
 
 		if (!victim) {
-			CVector traceTarget = *fireSource;
-			traceTarget += (target - (*fireSource)) * Min(info->m_fRange, 30.0f) / info->m_fRange;
-			CBulletTraces::AddTrace(fireSource, &traceTarget);
+			TraceMissedShot(fireSource, target, info);
 			continue;
 		}
 
