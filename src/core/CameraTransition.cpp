@@ -165,6 +165,15 @@ FindBetaOffsetToEnterDoorUpsideDown(int door, float betaOffset)
 	return betaOffset;
 }
 
+static void
+FaceSameWayAsPlayer(CCamera *camera)
+{
+	if(FindPlayerVehicle())
+		camera->Cams[camera->ActiveCam].Beta = Atan2(FindPlayerVehicle()->GetForward().x, FindPlayerVehicle()->GetForward().y);
+	else
+		camera->Cams[camera->ActiveCam].Beta = Atan2(PLAYER->GetForward().x, PLAYER->GetForward().y);
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -328,10 +337,7 @@ CCamera::StartTransition(int16 newMode)
 	case CCam::MODE_M16_1STPERSON_RUNABOUT:
 	case CCam::MODE_FIGHT_CAM_RUNABOUT:
 	case CCam::MODE_HELICANNON_1STPERSON:
-		if(FindPlayerVehicle())
-			Cams[ActiveCam].Beta = Atan2(FindPlayerVehicle()->GetForward().x, FindPlayerVehicle()->GetForward().y);
-		else
-			Cams[ActiveCam].Beta = Atan2(PLAYER->GetForward().x, PLAYER->GetForward().y);
+		FaceSameWayAsPlayer(this);
 		break;
 
 	case CCam::MODE_SYPHON:
