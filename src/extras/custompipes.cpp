@@ -303,6 +303,12 @@ InterpolatedLight::Read(char *s, int line, int field)
 	data[line][field] = Color(r/255.0f, g/255.0f, b/255.0f, a/100.0f);
 }
 
+static bool
+HasMoreFields(int c, int field)
+{
+	return c != '\0' && c != '\n' && field < NUMWEATHERS;
+}
+
 char*
 ReadTweakValueTable(char *fp, InterpolatedValue &interp)
 {
@@ -315,7 +321,7 @@ ReadTweakValueTable(char *fp, InterpolatedValue &interp)
 	while(c != '\0' && line < 24){
 		field = 0;
 		if(c != '\0' && c != '#'){
-			while(c != '\0' && c != '\n' && field < NUMWEATHERS){
+			while(HasMoreFields(c, field)){
 				p = buf;
 				while(c != '\0' && c == '\t')
 					c = *fp++;
