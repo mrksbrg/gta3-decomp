@@ -73,12 +73,13 @@ CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 		CPtrNode *listnode;
 		for(listnode = list->first; listnode; listnode = listnode->next){
 			B = (CPhysical*)listnode->item;
-			if(CanCollideWith(A, B, center, radius)){
-				B->m_scanCode = CWorld::GetCurrentScanCode();
-				numCollisions = A->ProcessEntityCollision(B, aColPoints);
-				if(numCollisions > 0)
-					goto collision;
-			}
+			if(!CanCollideWith(A, B, center, radius))
+				continue;
+
+			B->m_scanCode = CWorld::GetCurrentScanCode();
+			numCollisions = A->ProcessEntityCollision(B, aColPoints);
+			if(numCollisions > 0)
+				goto collision;
 		}
 	}
 	// no collision
