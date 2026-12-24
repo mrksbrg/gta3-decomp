@@ -21,15 +21,6 @@
 #include "Wanted.h"
 
 static void
-SwapBoundsIfReversed(float &inf, float &sup, int32 infParam, int32 supParam)
-{
-	if (inf > sup) {
-		inf = *(float*)&ScriptParams[infParam];
-		sup = *(float*)&ScriptParams[supParam];
-	}
-}
-
-static void
 PutOnGroundIfNoHeight(CVector &pos)
 {
 	if (pos.z <= MAP_Z_LOW_LIMIT)
@@ -654,8 +645,14 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		float infY = *(float*)&ScriptParams[3];
 		float supX = *(float*)&ScriptParams[4];
 		float supY = *(float*)&ScriptParams[5];
-		SwapBoundsIfReversed(infX, supX, 4, 2);
-		SwapBoundsIfReversed(infY, supY, 5, 3);
+		if (infX > supX) {
+			infX = *(float*)&ScriptParams[4];
+			supX = *(float*)&ScriptParams[2];
+		}
+		if (infY > supY) {
+			infY = *(float*)&ScriptParams[5];
+			supY = *(float*)&ScriptParams[3];
+		}
 		CCranes::ActivateCrane(infX, supX, infY, supY,
 			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
 			DEGTORAD(*(float*)&ScriptParams[9]), true, false,
