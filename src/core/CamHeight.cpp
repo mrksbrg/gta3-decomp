@@ -58,6 +58,17 @@ IsOnRoadSurface(CEntity *target)
 	return OnRoad;
 }
 
+static void
+RaiseCamForZoom(CCam *cam)
+{
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_1)
+		cam->m_fRoadOffSet += 0.2f;
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_2)
+		cam->m_fRoadOffSet += 0.5f;
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_3)
+		cam->m_fRoadOffSet += 0.95f;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -267,12 +278,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 					m_fRoadOffSet = 1.4f;
 			}else{
 				if(Mode == MODE_FOLLOWPED){
-					if(TheCamera.PedZoomIndicator == CAM_ZOOM_1)
-						m_fRoadOffSet += 0.2f;
-					if(TheCamera.PedZoomIndicator == CAM_ZOOM_2)
-						m_fRoadOffSet += 0.5f;
-					if(TheCamera.PedZoomIndicator == CAM_ZOOM_3)
-						m_fRoadOffSet += 0.95f;
+					RaiseCamForZoom(this);
 				}
 			}
 		}
