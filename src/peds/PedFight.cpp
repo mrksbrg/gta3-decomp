@@ -325,12 +325,22 @@ GetNeededTurn(CPed *ped, float nextAngle)
 	return neededTurn;
 }
 
+static float
+GetAngleTo(CPed *ped, CPed *victim)
+{
+	float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+		victim->GetPosition().x, victim->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
+
+	return CGeneral::LimitRadianAngle(angleToFace);
+}
+
 void
 CPed::Fight(void)
 {
 	CAnimBlendAssociation *currentAssoc, *animAssoc;
 	bool hasShoppingBags, punchOnly, canKick, canKneeHead, canRoundhouse;
-	float angleToFace, nextAngle;
+	float nextAngle;
 	bool goForward = false;
 	int nextFightMove;
 
@@ -447,11 +457,7 @@ CPed::Fight(void)
 				CPed *nearPed = m_nearPeds[i];
 				float nearPedDist = (nearPed->GetPosition() - GetPosition()).Magnitude();
 				if (nearPedDist < 3.0f) {
-					float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-						nearPed->GetPosition().x, nearPed->GetPosition().y,
-						GetPosition().x, GetPosition().y);
-
-					nextAngle = CGeneral::LimitRadianAngle(angleToFace);
+					nextAngle = GetAngleTo(this, nearPed);
 					m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 
 					float neededTurn = GetNeededTurn(this, nextAngle);
@@ -525,13 +531,7 @@ CPed::Fight(void)
 				nextFightMove = FIGHTMOVE_STDPUNCH;
 
 			} else {
-				angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-					m_pedInObjective->GetPosition().x,
-					m_pedInObjective->GetPosition().y,
-					GetPosition().x,
-					GetPosition().y);
-
-				nextAngle = CGeneral::LimitRadianAngle(angleToFace);
+				nextAngle = GetAngleTo(this, m_pedInObjective);
 				m_fRotationDest = nextAngle;
 				m_fRotationCur = m_fRotationDest;
 				if (!m_pedInObjective->OnGroundOrGettingUp()) {
