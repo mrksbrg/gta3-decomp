@@ -541,6 +541,31 @@ IsRadarVisible()
 }
 
 static void
+StartNewVehicleName()
+{
+	if (CHud::m_pVehicleName != CHud::m_pLastVehicleName) {
+		switch (CHud::m_VehicleState) {
+		case 0:
+			CHud::m_VehicleState = 2;
+			CHud::m_pVehicleNameToPrint = CHud::m_pVehicleName;
+			CHud::m_VehicleNameTimer = 0;
+			CHud::m_VehicleFadeTimer = 0;
+			break;
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+			CHud::m_VehicleNameTimer = 0;
+			CHud::m_VehicleState = 4;
+			break;
+		default:
+			break;
+		}
+		CHud::m_pLastVehicleName = CHud::m_pVehicleName;
+	}
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -875,26 +900,7 @@ void CHud::Draw()
 		if (m_pVehicleName) {
 			float fVehicleAlpha = 0.0f;
 
-			if (m_pVehicleName != m_pLastVehicleName) {
-				switch (m_VehicleState) {
-				case 0:
-					m_VehicleState = 2;
-					m_pVehicleNameToPrint = m_pVehicleName;
-					m_VehicleNameTimer = 0;
-					m_VehicleFadeTimer = 0;
-					break;
-				case 1:
-				case 2:
-				case 3:
-				case 4:
-					m_VehicleNameTimer = 0;
-					m_VehicleState = 4;
-					break;
-				default:
-					break;
-				}
-				m_pLastVehicleName = m_pVehicleName;
-			}
+			StartNewVehicleName();
 
 			if (m_VehicleState) {
 				switch (m_VehicleState) {
