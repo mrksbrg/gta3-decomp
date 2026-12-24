@@ -94,6 +94,13 @@ MovesUpForVehicles(CCam *cam)
 	return cam->m_bCollisionChecksOn && (cam->Mode == CCam::MODE_FOLLOWPED || cam->Mode == CCam::MODE_FIGHT_CAM);
 }
 
+static bool
+MovesUpForRoad(int mode)
+{
+	return mode == CCam::MODE_FOLLOWPED || mode == CCam::MODE_FIGHT_CAM ||
+	       mode == CCam::MODE_SYPHON || mode == CCam::MODE_SYPHON_CRIM_IN_FRONT || mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -236,8 +243,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 		}
 
 		// Move up for road
-		if(Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM ||
-		   Mode == MODE_SYPHON || Mode == MODE_SYPHON_CRIM_IN_FRONT || Mode == MODE_SPECIAL_FIXED_FOR_SYPHON){
+		if(MovesUpForRoad(Mode)){
 			bool Inside = false;
 			bool OnRoad = IsOnRoadSurface(CamTargetEntity);
 
