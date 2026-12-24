@@ -61,3 +61,9 @@ src/core/mainMemory.cpp,src/core/main.cpp,712f8e2d57
 src/core/mainPS2.cpp,src/core/main.cpp,712f8e2d57
 src/core/mainRender.cpp,src/core/main.cpp,712f8e2d57
 src/core/mainSplash.cpp,src/core/main.cpp,712f8e2d57
+src/core/FrontEndControlsChoice.cpp,src/core/FrontEndControls.cpp,6e352a32a9
+src/core/FrontEndControlsOnOff.cpp,src/core/FrontEndControls.cpp,6e352a32a9
+src/core/FrontEndControlsPage.cpp,src/core/FrontEndControls.cpp,6e352a32a9
+src/core/FrontEndControlsPictured.cpp,src/core/FrontEndControls.cpp,6e352a32a9
+src/core/FrontEndControlsSlider.cpp,src/core/FrontEndControls.cpp,6e352a32a9
+src/core/FrontEndControlsTwoLines.cpp,src/core/FrontEndControls.cpp,6e352a32a9
