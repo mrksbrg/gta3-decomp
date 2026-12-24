@@ -125,3 +125,6 @@ src/collision/CollisionDrawColoured.cpp,src/collision/CollisionDraw.cpp,95ae0952
 src/weapons/WeaponAiming.cpp,src/weapons/WeaponCar.cpp,1177bc6313
 src/weapons/WeaponRound.cpp,src/weapons/WeaponCar.cpp,1177bc6313
 src/vehicles/CraneSave.cpp,src/vehicles/Cranes.cpp,c340da02c0
+src/vehicles/TrainPassengers.cpp,src/vehicles/Train.cpp,ddda99760a
+src/vehicles/TrainRender.cpp,src/vehicles/Train.cpp,ddda99760a
+src/vehicles/TrainTrackFile.cpp,src/vehicles/Train.cpp,ddda99760a
