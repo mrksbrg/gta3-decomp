@@ -185,6 +185,22 @@ RetuneBack(CVehicle *veh)
 }
 #endif
 
+static void
+RetuneCarWithMP3s(CVehicle *veh)
+{
+	RetuneCar(veh);
+#ifdef FIX_BUGS
+	while (veh->m_nRadioStation > NUM_RADIOS)
+		veh->m_nRadioStation -= (NUM_RADIOS + 1);
+#endif
+	if (veh->m_nRadioStation == NUM_RADIOS)
+		veh->m_nRadioStation = RADIO_OFF;
+#ifndef FIX_BUGS
+	else if (veh->m_nRadioStation > NUM_RADIOS)
+		veh->m_nRadioStation -= (NUM_RADIOS + 1);
+#endif
+}
+
 uint8
 cMusicManager::GetNextCarTuning()
 {
@@ -198,17 +214,7 @@ cMusicManager::GetNextCarTuning()
 		} else
 #endif
 		if (SampleManager.IsMP3RadioChannelAvailable()) {
-			RetuneCar(veh);
-#ifdef FIX_BUGS
-			while (veh->m_nRadioStation > NUM_RADIOS)
-				veh->m_nRadioStation -= (NUM_RADIOS + 1);
-#endif
-			if (veh->m_nRadioStation == NUM_RADIOS)
-				veh->m_nRadioStation = RADIO_OFF;
-#ifndef FIX_BUGS
-			else if (veh->m_nRadioStation > NUM_RADIOS)
-				veh->m_nRadioStation -= (NUM_RADIOS + 1);
-#endif
+			RetuneCarWithMP3s(veh);
 		} else if (gNumRetunePresses + veh->m_nRadioStation >= USERTRACK) {
 			RetuneForward(veh);
 		} else
