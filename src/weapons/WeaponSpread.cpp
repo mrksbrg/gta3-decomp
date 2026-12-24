@@ -117,16 +117,6 @@ ShowShot(CEntity *shooter, CVector *fireSource)
 							1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
 }
 
-static void
-SprayBlood(CPed *victimPed, CColPoint &point, CVector &dir, uint8 bloodAmount)
-{
-	if ( victimPed->GetIsOnScreen() )
-	{
-		for ( uint8 i = 0; i < bloodAmount; i++ )
-			CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point, dir);
-	}
-}
-
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -257,7 +247,11 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 						CVector dir = (point.point - victim->GetPosition()) * 0.01f;
 						dir.z = 0.01f;
 
-						SprayBlood(victimPed, point, dir, bloodAmount);
+						if ( victimPed->GetIsOnScreen() )
+						{
+							for ( uint8 i = 0; i < bloodAmount; i++ )
+								CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point, dir);
+						}
 					}
 				}
 			}
