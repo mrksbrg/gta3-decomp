@@ -255,6 +255,15 @@ SetWaterColour(RwRGBA &color)
 	color.blue  = uint32((CTimeCycle::GetDirectionalBlue()  * 0.5f + CTimeCycle::GetAmbientBlue() ) * 255.0f);
 }
 
+static void
+SetWaterRenderStates(void)
+{
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)gpWaterRaster);
+	RwRenderStateSet(rwRENDERSTATEFOGENABLE,     (void *)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND,      (void *)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND,     (void *)rwBLENDZERO);
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -303,10 +312,7 @@ CWaterLevel::RenderWater()
 	TempBufferVerticesStored = 0;
 	TempBufferIndicesStored = 0;
 	
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)gpWaterRaster);
-	RwRenderStateSet(rwRENDERSTATEFOGENABLE,     (void *)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND,      (void *)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND,     (void *)rwBLENDZERO);
+	SetWaterRenderStates();
 	
 	CVector2D camPos
 	(
