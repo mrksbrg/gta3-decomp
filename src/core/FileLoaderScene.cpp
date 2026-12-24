@@ -44,17 +44,28 @@ SkipPathNode(int &pathIndex)
 		pathIndex = -1;
 }
 
+enum {
+	NONE,
+	INST,
+	ZONE,
+	CULL,
+	PICK,
+	PATH,
+};
+
+static void
+FindSection(const char *line, int &section)
+{
+	if(isLine4(line, 'i','n','s','t')) section = INST;
+	else if(isLine4(line, 'z','o','n','e')) section = ZONE;
+	else if(isLine4(line, 'c','u','l','l')) section = CULL;
+	else if(isLine4(line, 'p','i','c','k')) section = PICK;
+	else if(isLine4(line, 'p','a','t','h')) section = PATH;
+}
+
 void
 CFileLoader::LoadScene(const char *filename)
 {
-	enum {
-		NONE,
-		INST,
-		ZONE,
-		CULL,
-		PICK,
-		PATH,
-	};
 	char *line;
 	int fd;
 	int section;
@@ -71,11 +82,7 @@ CFileLoader::LoadScene(const char *filename)
 			continue;
 
 		if(section == NONE){
-			if(isLine4(line, 'i','n','s','t')) section = INST;
-			else if(isLine4(line, 'z','o','n','e')) section = ZONE;
-			else if(isLine4(line, 'c','u','l','l')) section = CULL;
-			else if(isLine4(line, 'p','i','c','k')) section = PICK;
-			else if(isLine4(line, 'p','a','t','h')) section = PATH;
+			FindSection(line, section);
 		}else if(isLine3(line, 'e','n','d')){
 			section = NONE;
 		}else switch(section){
