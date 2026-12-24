@@ -206,20 +206,23 @@ CProjectileInfo::IsProjectileInRange(float x1, float x2, float y1, float y2, flo
 {
 	bool result = false;
 	for (int i = 0; i < ARRAY_SIZE(ms_apProjectile); i++) {
-		if (gaProjectileInfo[i].m_bInUse) {
-			if (IsOfExplosiveKind(i)) {
-				const CVector &pos = ms_apProjectile[i]->GetPosition();
-				if (pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2) {
-					result = true;
-					if (remove) {
+		if (!gaProjectileInfo[i].m_bInUse)
+			continue;
+
+		if (!IsOfExplosiveKind(i))
+			continue;
+
+		const CVector &pos = ms_apProjectile[i]->GetPosition();
+		if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))
+			continue;
+
+		result = true;
+		if (remove) {
 #ifdef SQUEEZE_PERFORMANCE
-						projectileInUse--;
+			projectileInUse--;
 #endif
 
-						DeleteProjectile(i);
-					}
-				}
-			}
+			DeleteProjectile(i);
 		}
 	}
 	return result;
