@@ -143,3 +143,4 @@ lap2-141,src/peds/PedObjective.cpp,smell ProcessObjective handles every objectiv
 lap2-142,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many branches,2026-12-24 12:09,1424bf50e7,6.23,2,2026-12-24 12:09,69aa3b7462,6.45,kept
 lap2-143,src/entities/PhysicalImpact.cpp,smell ApplyCollision does everything in one function,2026-12-24 12:10,cfb0f9158c,5.8,7,2026-12-24 12:14,45737c119a,5.96,kept
 lap2-144,src/entities/PhysicalSectorList.cpp,smell ProcessCollisionSectorList does everything in one function,2026-12-24 12:14,2fd4bc6f53,6.71,12,2026-12-24 12:18,b08589f74a,7.77,kept
+lap2-145,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon does everything in one function,2026-12-24 12:29,546444fd1d,6.17,,,,,open
