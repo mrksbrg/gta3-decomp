@@ -2086,3 +2086,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,IsStuckInJump,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,IsStuckInJump,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: CPedPath::CalcPedRoute differs
