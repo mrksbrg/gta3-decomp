@@ -339,6 +339,16 @@ AddInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinf
 	}
 }
 
+static void
+ForgetNodesOfObjects(CPathFind *paths, uint8 type)
+{
+	int i, j;
+
+	for(i = 0; i < paths->m_numMapObjects; i++)
+		for(j = 0; j < 12; j++)
+			paths->m_mapObjects[i]->m_nodeIndices[type][j] = -1;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -374,9 +384,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 
 #define OBJECTINDEX(n) (m_pathNodes[(n)].objectIndex)
 	// Initialize map objects
-	for(i = 0; i < m_numMapObjects; i++)
-		for(j = 0; j < 12; j++)
-			m_mapObjects[i]->m_nodeIndices[type][j] = -1;
+	ForgetNodesOfObjects(this, type);
 
 	// Calculate internal nodes, store them and connect them to defining object
 	AddInternalNodes(this, type, objectpathinfo, CoorsXFormed);
