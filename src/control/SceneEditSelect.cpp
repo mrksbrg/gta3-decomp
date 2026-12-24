@@ -189,6 +189,13 @@ void CSceneEdit::SelectVehicle(void)
 	}
 }
 
+static void
+SelectNextWeaponType(void)
+{
+	if (++CSceneEdit::m_nWeaponType >= WEAPONTYPE_DETONATOR)
+		CSceneEdit::m_nWeaponType = WEAPONTYPE_BASEBALLBAT;
+}
+
 bool CSceneEdit::SelectWeapon(void)
 {
 	if (m_nWeaponType == WEAPONTYPE_UNARMED) {
@@ -196,8 +203,7 @@ bool CSceneEdit::SelectWeapon(void)
 		return false;
 	}
 	if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
-		if (++m_nWeaponType >= WEAPONTYPE_DETONATOR)
-			m_nWeaponType = WEAPONTYPE_BASEBALLBAT;
+		SelectNextWeaponType();
 		pActors[m_nActor]->ClearWeapons();
 		pActors[m_nActor]->GiveWeapon((eWeaponType)m_nWeaponType, 1000);
 		pActors[m_nActor]->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pActors[m_nActor]->GetWeapon()->m_eWeaponType)->m_nModelId);
