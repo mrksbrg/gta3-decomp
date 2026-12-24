@@ -404,6 +404,16 @@ SwitchToWalkDontTexture(RwTexture *&lastTex)
 	}
 }
 
+static void
+SwitchToNoTexture(RwTexture *&lastTex)
+{
+	if(lastTex != nil){
+		CShinyTexts::RenderOutGeometryBuffer();
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
+		lastTex = nil;
+	}
+}
+
 void
 CShinyTexts::Render(void)
 {
@@ -434,11 +444,7 @@ CShinyTexts::Render(void)
 			break;
 
 		case SHINYTEXT_FLAT:
-			if(lastTex != nil){
-				RenderOutGeometryBuffer();
-				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
-				lastTex = nil;
-			}
+			SwitchToNoTexture(lastTex);
 			goto quad;
 		}
 	}
