@@ -201,6 +201,12 @@ CanHurtAnyPed(eWeaponType method)
 	return method == WEAPONTYPE_DROWNING || method == WEAPONTYPE_EXPLOSION;
 }
 
+static bool
+IsPlayerOrCar(CPlayerPed *player, CEntity *damagedBy)
+{
+	return damagedBy == player || damagedBy == FindPlayerVehicle();
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -225,7 +231,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	if (!bUsesCollision && method != WEAPONTYPE_DROWNING)
 		return false;
 
-	if (bOnlyDamagedByPlayer && damagedBy != player && damagedBy != FindPlayerVehicle() &&
+	if (bOnlyDamagedByPlayer && !IsPlayerOrCar(player, damagedBy) &&
 		!CanHurtAnyPed(method))
 		return false;
 
