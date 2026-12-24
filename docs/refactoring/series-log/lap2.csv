@@ -93,3 +93,4 @@ lap2-091,src/weapons/WeaponCar.cpp,smell complex conditional,2026-12-24 01:17,d1
 lap2-092,src/peds/PopulationAdd.cpp,smell complex conditional,2026-12-24 01:19,8add519d0d,6.39,5,2026-12-24 01:19,89463920b6,6.27,undone
 lap2-093,src/peds/PopulationZones.cpp,smell complex conditional,2026-12-24 01:19,147aab3c06,6.85,6,2026-12-24 01:20,c51166b179,6.69,undone
 lap2-094,src/peds/PlayerControl.cpp,smell complex conditional,2026-12-24 01:20,0384e8c675,6.03,12,2026-12-24 01:22,d22d3e8af5,7.32,kept
+lap2-095,src/control/PathNodes.cpp,smell complex conditional,2026-12-24 01:22,803e0d32ce,5.39,,,,,open
