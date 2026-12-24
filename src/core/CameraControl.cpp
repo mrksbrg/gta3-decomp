@@ -309,11 +309,17 @@ RestoreByJumpCut(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static bool
+CanUseFixedCamOfGarage(CCamera *cam)
+{
+	return CGarages::CameraShouldBeOutside() && cam->m_bGarageFixedCamPositionSet &&
+	       (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE);
+}
+
 static void
 ChooseModeInVehicleInGarage(CCamera *cam, int16 &ReqMode)
 {
-	if(CGarages::CameraShouldBeOutside() && cam->m_bGarageFixedCamPositionSet &&
-	   (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE)){
+	if(CanUseFixedCamOfGarage(cam)){
 		if(cam->pToGarageWeAreIn){
 			ReqMode = CCam::MODE_FIXED;
 			cam->m_bPlayerIsInGarage = true;
