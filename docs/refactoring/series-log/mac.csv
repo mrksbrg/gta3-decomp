@@ -96,4 +96,4 @@ mac-094,src/renderer/WaterLevelWaves.cpp,smell many function arguments,2026-12-2
 mac-095,src/renderer/WaterLevelRender.cpp,smell many function arguments,2026-12-24 11:38,1528c1a4b7,7.73,0,2026-12-24 11:38,3439af2b06,7.73,undone
 mac-096,src/renderer/Clouds.cpp,smell many function arguments,2026-12-24 11:38,23b0df2508,8.46,0,2026-12-24 11:38,4a24ad3116,8.46,undone
 mac-097,src/renderer/ParticleRender.cpp,smell many function arguments,2026-12-24 11:38,0d97c7ac8d,8.63,0,2026-12-24 11:38,ef67696c4b,8.63,undone
-mac-098,src/math/Matrix.cpp,smell many function arguments,2026-12-24 11:41,0f13fc0f93,8.4,,,,,open
+mac-098,src/math/Matrix.cpp,smell many function arguments,2026-12-24 11:41,0f13fc0f93,8.4,0,2026-12-24 11:42,41ecfdb977,8.4,undone
