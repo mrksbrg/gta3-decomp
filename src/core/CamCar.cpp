@@ -550,6 +550,12 @@ RaiseTargetBehindCar(CCam *cam, CVector &Target, float TargetHeight)
 		Target.z += TargetHeight/2.0f;
 }
 
+static bool
+MustLookForObstacles(CCam *cam, bool LastObscured)
+{
+	return cam->m_bCollisionChecksOn || LastObscured;
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
@@ -575,7 +581,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 	float Dist1 = 0.0f;
 	float Dist2 = 0.0f;
 	CEntity *ent;
-	if(m_bCollisionChecksOn || LastObscured){
+	if(MustLookForObstacles(this, LastObscured)){
 		Obscured1 = CWorld::ProcessLineOfSight(Target, TempSource, colPoint, ent, true, false, false, true, false, true, true);
 		if(Obscured1){
 			Dist1 = (Target - colPoint.point).Magnitude2D();
