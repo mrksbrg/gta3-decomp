@@ -316,6 +316,16 @@ FollowCarBeingEntered(CCamera *camera, bool cantOpen, bool enteringCar)
 	}
 }
 
+#ifndef GTA_PS2_STUFF
+static bool
+IsPlayerEnteringCar(void)
+{
+	return PLAYER->GetPedState() == PED_ENTER_CAR ||
+		PLAYER->GetPedState() == PED_CARJACK ||
+		PLAYER->GetPedState() == PED_OPEN_DOOR;
+}
+#endif
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -330,9 +340,7 @@ CCamera::UpdateTargetEntity(void)
 		pTargetEntity = FindPlayerPed();
 #ifndef GTA_PS2_STUFF
 		// this keeps the camera on the player while entering cars
-		if(PLAYER->GetPedState() == PED_ENTER_CAR ||
-		   PLAYER->GetPedState() == PED_CARJACK ||
-		   PLAYER->GetPedState() == PED_OPEN_DOOR)
+		if(IsPlayerEnteringCar())
 			enteringCar = true;
 
 		if(!enteringCar)
