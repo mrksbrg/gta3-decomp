@@ -375,6 +375,20 @@ PreRenderMissile(CEntity *entity)
 		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 }
 
+static void
+PreRenderMineOrPickup(CEntity *entity)
+{
+	if(IsMineModel(entity->GetModelIndex())){
+		PreRenderMine(entity);
+	}else if(IsPickupModel(entity->GetModelIndex())){
+		PreRenderPickup(entity);
+	}else if(entity->GetModelIndex() == MI_MISSILE){
+		PreRenderMissile(entity);
+	}else if(IsGlass(entity->GetModelIndex())){
+		entity->PreRenderForGlassWindow();
+	}
+}
+
 void
 CEntity::PreRender(void)
 {
@@ -391,15 +405,7 @@ CEntity::PreRender(void)
 			CPickups::DoMoneyEffects(this);
 			GetMatrix().UpdateRW();
 			UpdateRwFrame();
-		}else if(IsMineModel(GetModelIndex())){
-			PreRenderMine(this);
-		}else if(IsPickupModel(GetModelIndex())){
-			PreRenderPickup(this);
-		}else if(GetModelIndex() == MI_MISSILE){
-			PreRenderMissile(this);
-		}else if(IsGlass(GetModelIndex())){
-			PreRenderForGlassWindow();
-		}
+		}else PreRenderMineOrPickup(this);
 		// fall through
 	case ENTITY_TYPE_DUMMY:
 		StoreLampPostShadow(this);
