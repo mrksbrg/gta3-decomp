@@ -440,6 +440,15 @@ LinkToExternalNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, int i)
 	}
 }
 
+static void
+SetNumberOfLanes(CPathFind *paths)
+{
+	SpreadNumberOfLanes(paths);
+
+	// Fall back to default values for number of lanes
+	SetDefaultLanes(paths);
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -533,10 +542,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	}
 
 	if(type == PATH_CAR){
-		SpreadNumberOfLanes(this);
-
-		// Fall back to default values for number of lanes
-		SetDefaultLanes(this);
+		SetNumberOfLanes(this);
 	}
 
 	// Set flags for car nodes
