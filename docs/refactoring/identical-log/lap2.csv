@@ -2110,3 +2110,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPathFind::NewGenerateCarCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::NewGenerateCarCreationCoors differs
 2026-12-24,,E,CPathFind::NewGenerateCarCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::NewGenerateCarCreationCoors differs
 2026-12-24,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::GeneratePedCreationCoors differs

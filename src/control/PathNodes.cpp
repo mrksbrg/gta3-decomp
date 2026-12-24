@@ -223,6 +223,12 @@ PickPedNode(CPathFind *paths)
 	return paths->m_numCarPathNodes + CGeneral::GetRandomNumber() % paths->m_numPedPathNodes;
 }
 
+static int32
+PickLink(CPathNode &node)
+{
+	return node.firstLink + CGeneral::GetRandomNumber() % node.numLinks;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -237,7 +243,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), x, y) < sq(maxDist+30.0f)){
 			if(m_pathNodes[node1].numLinks == 0)
 				continue;
-			int link = m_pathNodes[node1].firstLink + CGeneral::GetRandomNumber() % m_pathNodes[node1].numLinks;
+			int link = PickLink(m_pathNodes[node1]);
 			if(ConnectionCrossesRoad(link))
 				continue;
 			node2 = ConnectedNode(link);
