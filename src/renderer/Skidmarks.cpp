@@ -14,10 +14,25 @@ RwTexture *gpSkidTex;
 RwTexture *gpSkidBloodTex;
 RwTexture *gpSkidMudTex;
 
+static void
+FillSkidmarkIndexList(void)
+{
+	int ix = 0;
+	for(int i = 0; i < SKIDMARK_LENGTH; i++){
+		SkidmarkIndexList[i*6+0] = ix+0;
+		SkidmarkIndexList[i*6+1] = ix+2;
+		SkidmarkIndexList[i*6+2] = ix+1;
+		SkidmarkIndexList[i*6+3] = ix+1;
+		SkidmarkIndexList[i*6+4] = ix+2;
+		SkidmarkIndexList[i*6+5] = ix+3;
+		ix += 2;
+	}
+}
+
 void
 CSkidmarks::Init(void)
 {
-	int i, ix, slot;
+	int i, slot;
 	CTxdStore::PushCurrentTxd();
 	slot = CTxdStore::FindTxdSlot("particle");
 	CTxdStore::SetCurrentTxd(slot);
@@ -31,16 +46,7 @@ CSkidmarks::Init(void)
 		aSkidmarks[i].m_wasUpdated = false;
 	}
 
-	ix = 0;
-	for(i = 0; i < SKIDMARK_LENGTH; i++){
-		SkidmarkIndexList[i*6+0] = ix+0;
-		SkidmarkIndexList[i*6+1] = ix+2;
-		SkidmarkIndexList[i*6+2] = ix+1;
-		SkidmarkIndexList[i*6+3] = ix+1;
-		SkidmarkIndexList[i*6+4] = ix+2;
-		SkidmarkIndexList[i*6+5] = ix+3;
-		ix += 2;
-	}
+	FillSkidmarkIndexList();
 
 	for(i = 0; i < SKIDMARK_LENGTH; i++){
 		RwIm3DVertexSetU(&SkidmarkVertices[i*2 + 0], 0.0f);
