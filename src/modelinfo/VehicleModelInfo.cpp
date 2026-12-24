@@ -1048,6 +1048,21 @@ ClearColourTextures(void)
 		CVehicleModelInfo::ms_colourTextureTable[i] = nil;
 }
 
+enum {
+	NONE,
+	COLOURS,
+	CARS
+};
+
+static void
+FindColourSection(char *line, int start, int &section)
+{
+	if(IsColoursHeader(line, start))
+		section = COLOURS;
+	else if(IsCarsHeader(line, start))
+		section = CARS;
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -1056,11 +1071,6 @@ CVehicleModelInfo::LoadVehicleColours(void)
 	char line[1024];
 	int start;
 	int section, numCols;
-	enum {
-		NONE,
-		COLOURS,
-		CARS
-	};
 	int r, g, b;
 
 	CFileMgr::ChangeDir("\\DATA\\");
@@ -1081,10 +1091,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 			continue;
 
 		if(section == NONE){
-			if(IsColoursHeader(line, start))
-				section = COLOURS;
-			else if(IsCarsHeader(line, start))
-				section = CARS;
+			FindColourSection(line, start, section);
 		}else if(IsSectionEnd(line, start)){
 			section = NONE;
 		}else if(section == COLOURS){
