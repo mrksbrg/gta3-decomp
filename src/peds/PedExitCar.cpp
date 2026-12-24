@@ -940,6 +940,12 @@ IsFreePlaceNearVehicle(CPed *ped, CVector &vehPos, CVector &potentialPos, CVecto
 		&& !CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, ped, true, false, false, true, false, false);
 }
 
+static bool
+IsNoPlaceFree(bool putSomewhereClose, bool putNearVeh)
+{
+	return !putSomewhereClose && !putNearVeh;
+}
+
 bool
 CPed::PositionPedOutOfCollision(void)
 {
@@ -991,7 +997,7 @@ CPed::PositionPedOutOfCollision(void)
 		potentialPos.y += 0.5f;
 	}
 
-	if (!putSomewhereClose && !putNearVeh)
+	if (IsNoPlaceFree(putSomewhereClose, putNearVeh))
 		return false;
 
 	// We refrain from using posNearVeh, probably because of it may be top of the vehicle.

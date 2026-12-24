@@ -103,16 +103,19 @@ PushHitPed(CPed *ped, int damageMult, CVector &attackDistance, CPed *nearPed)
 	nearPed->ApplyMoveForce(moveMult * 0.6f * attackDistance);
 }
 
+static bool
+IsWeakEnoughToFall(CPed *ped, CPed *nearPed, float curVictimHealth, float oldVictimHealth)
+{
+	return curVictimHealth < 40.0f && oldVictimHealth > 40.0f && !nearPed->IsPlayer() || nearPed->m_fHealth < 20.0f && oldVictimHealth > 20.0f || ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && ped->IsPlayer() || nearPed->m_pedStats->m_flags & STAT_ONE_HIT_KNOCKDOWN;
+}
+
 static void
 KnockDownWeakPed(CPed *ped, float oldVictimHealth, int direction, CPed *nearPed)
 {
 	if (!nearPed->OnGround()) {
 		float curVictimHealth = nearPed->m_fHealth;
 		if (curVictimHealth > 0.0f
-			&& (curVictimHealth < 40.0f && oldVictimHealth > 40.0f && !nearPed->IsPlayer()
-				|| nearPed->m_fHealth < 20.0f && oldVictimHealth > 20.0f
-				|| ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && ped->IsPlayer()
-				|| nearPed->m_pedStats->m_flags & STAT_ONE_HIT_KNOCKDOWN)) {
+			&& (IsWeakEnoughToFall(ped, nearPed, curVictimHealth, oldVictimHealth))) {
 
 			nearPed->SetFall(0, (AnimationId)(direction + ANIM_STD_HIGHIMPACT_FRONT), 0);
 			if (nearPed->m_nPedState == PED_FALL)
@@ -144,6 +147,17 @@ MakePedDefend(CPed *ped, CPed *nearPed, uint8 direction, float damageMult)
 	nearPed->StartFightDefend(direction, tFightMoves[ped->m_curFightMove].hitLevel, unk2);
 }
 
+static float
+FindReach(CPed *ped, CPed *nearPed)
+{
+	float maxDistanceToBeBeaten;
+	if (ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
+		maxDistanceToBeBeaten = nearPed->GetBoundRadius() + tFightMoves[ped->m_curFightMove].strikeRadius + 0.1f;
+	else
+		maxDistanceToBeBeaten = nearPed->GetBoundRadius() + tFightMoves[ped->m_curFightMove].strikeRadius;
+	return maxDistanceToBeBeaten;
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -164,10 +178,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 
 	for (int i = 0; i < m_numNearPeds; i++) {
 		nearPed = m_nearPeds[i];
-		if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
-			maxDistanceToBeBeaten = nearPed->GetBoundRadius() + tFightMoves[m_curFightMove].strikeRadius + 0.1f;
-		else
-			maxDistanceToBeBeaten = nearPed->GetBoundRadius() + tFightMoves[m_curFightMove].strikeRadius;
+		maxDistanceToBeBeaten = FindReach(this, nearPed);
 
 		if (nearPed->bUsesCollision || nearPed->m_nPedState == PED_DEAD) {
 			CVector nearPedCentre = nearPed->GetBoundCentre();

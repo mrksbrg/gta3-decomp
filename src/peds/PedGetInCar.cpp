@@ -316,6 +316,12 @@ ClearSeatFromOtherSide(CPed *ped, CVehicle *veh, CPed *driver)
 	}
 }
 
+static bool
+HasNoDoorToClose(CVehicle *veh, eDoors enterDoor, bool isBus)
+{
+	return veh->IsDoorMissing(enterDoor) || isBus;
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -376,7 +382,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 		ClearSeatFromOtherSide(ped, veh, driver);
 	}
-	if (veh->IsDoorMissing(enterDoor) || isBus) {
+	if (HasNoDoorToClose(veh, enterDoor, isBus)) {
 		PedAnimDoorCloseCB(nil, ped);
 	} else {
 		AnimationId animToPlay;

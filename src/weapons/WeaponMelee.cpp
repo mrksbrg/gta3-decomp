@@ -81,6 +81,83 @@ AddBloodOfHit(const CVector &bloodPos, bool isBat, const CVector &collisionDist,
 	}
 }
 
+static bool
+IsLyingLow(CPed *victimPed)
+{
+	return victimPed->OnGround() || !victimPed->IsPedHeadAbovePos(-0.3f);
+}
+
+static bool
+IsTargetOfMelee(CPed *shooterPed, CPed *victimPed)
+{
+	return (victimPed->m_nPedType != shooterPed->m_nPedType || victimPed == shooterPed->m_pSeekTarget) && victimPed != shooterPed->m_leader || !(CGeneral::GetRandomNumber() & 31);
+}
+
+static bool
+IsPlayerGettingUp(CPed *victimPed)
+{
+	return victimPed->IsPlayer() && victimPed->GetPedState() == PED_GETUP;
+}
+
+static bool
+IsHitByBat(CPed *victimPed, bool isBat)
+{
+	return victimPed->IsPlayer() && isBat;
+}
+
+static bool
+DiesOnGround(CPed *victimPed, bool anim2Playing)
+{
+	return victimPed->Dying() && !anim2Playing;
+}
+
+static void
+ReportAssault(CPed *shooterPed, CPed *victimPed)
+{
+	if ( victimPed->m_nPedType == PEDTYPE_COP )
+		CEventList::RegisterEvent(EVENT_ASSAULT_POLICE, EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
+	else
+		CEventList::RegisterEvent(EVENT_ASSAULT,        EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
+}
+
+static bool
+IsOnAdrenaline(CPed *shooterPed)
+{
+	return shooterPed->IsPlayer() && ((CPlayerPed*)shooterPed)->m_bAdrenalineActive;
+}
+
+static void
+FallFromHit(CPed *victimPed, bool isBat, int32 localDir)
+{
+	if ( isBat && victimPed->IsPlayer() )
+		victimPed->SetFall(3000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+	else
+		victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+}
+
+static void
+SeekVictim(CPed *shooterPed, CPed *victimPed)
+{
+	shooterPed->m_pSeekTarget = victimPed;
+	shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
+}
+
+static void
+InflictMeleeDamage(CWeapon *weapon, CWeaponInfo *info, CPed *shooterPed, CPed *victimPed, bool isBat, bool anim2Playing, int32 localDir)
+{
+	if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
+	else if ( IsOnAdrenaline(shooterPed) )
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+	else
+	{
+		if ( IsHitByBat(victimPed, isBat) ) // wtf, it's not fair
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+		else
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
+	}
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -101,13 +178,12 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		CPed *victimPed = shooterPed->m_nearPeds[i];
 		ASSERT(victimPed!=nil);
 
-		if ( (victimPed->m_nPedType != shooterPed->m_nPedType || victimPed == shooterPed->m_pSeekTarget)
-				&& victimPed != shooterPed->m_leader || !(CGeneral::GetRandomNumber() & 31) )
+		if ( IsTargetOfMelee(shooterPed, victimPed) )
 		{
 			bool collided = false;
 
 			CColModel *victimPedCol = &CTempColModels::ms_colModelPed1;
-			if ( victimPed->OnGround() || !victimPed->IsPedHeadAbovePos(-0.3f) )
+			if ( IsLyingLow(victimPed) )
 				victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
 
 
@@ -133,7 +209,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 						s++;
 					}
 
-					if ( !(victimPed->IsPlayer() && victimPed->GetPedState() == PED_GETUP) )
+					if ( !(IsPlayerGettingUp(victimPed)) )
 					{
 						if ( collided )
 						{
@@ -157,17 +233,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 							if ( !victimPed->DyingOrDead() )
 							{
-								if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
-									victimPed->InflictDamage(shooterPed, m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
-								else if ( shooterPed->IsPlayer() && ((CPlayerPed*)shooterPed)->m_bAdrenalineActive )
-									victimPed->InflictDamage(shooterPed, m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
-								else
-								{
-									if ( victimPed->IsPlayer() && isBat ) // wtf, it's not fair
-										victimPed->InflictDamage(shooterPed, m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
-									else
-										victimPed->InflictDamage(shooterPed, m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
-								}
+								InflictMeleeDamage(this, info, shooterPed, victimPed, isBat, anim2Playing, localDir);
 							}
 
 							AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
@@ -180,16 +246,12 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 									victimPed->bIsStanding = false;
 									victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
 
-									if ( isBat && victimPed->IsPlayer() )
-										victimPed->SetFall(3000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
-									else
-										victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+									FallFromHit(victimPed, isBat, localDir);
 
-									shooterPed->m_pSeekTarget = victimPed;
-									shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
+									SeekVictim(shooterPed, victimPed);
 								}
 							}
-							else if (victimPed->Dying() && !anim2Playing)
+							else if (DiesOnGround(victimPed, anim2Playing))
 							{
 								posOffset.Normalise();
 								victimPed->bIsStanding = false;
@@ -198,10 +260,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 							m_eWeaponState = WEAPONSTATE_MELEE_MADECONTACT;
 
-							if ( victimPed->m_nPedType == PEDTYPE_COP )
-								CEventList::RegisterEvent(EVENT_ASSAULT_POLICE, EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
-							else
-								CEventList::RegisterEvent(EVENT_ASSAULT,        EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
+							ReportAssault(shooterPed, victimPed);
 						}
 					}
 				}

@@ -158,6 +158,18 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 	return false;
 }
 
+static bool
+IsEitherDisabled(CPathFind *paths, int32 node1, int32 node2)
+{
+	return paths->m_pathNodes[node1].bDisabled || paths->m_pathNodes[node2].bDisabled;
+}
+
+static bool
+IsBetween(float dist, float minDist, float maxDist)
+{
+	return minDist < dist && dist < maxDist;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -176,7 +188,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 			if(ConnectionCrossesRoad(link))
 				continue;
 			node2 = ConnectedNode(link);
-			if(m_pathNodes[node1].bDisabled || m_pathNodes[node2].bDisabled)
+			if(IsEitherDisabled(this, node1, node2))
 				continue;
 
 			float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
@@ -197,7 +209,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 					minDist = minDistOffScreen;
 					maxDist = maxDistOffScreen;
 				}
-				if(minDist < dist && dist < maxDist){
+				if(IsBetween(dist, minDist, maxDist)){
 					*pNode1 = node1;
 					*pNode2 = node2;
 					*pPosition = pos;
@@ -217,6 +229,18 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 	return false;
 }
 
+static bool
+IsNearEnough(float fDist, float closestDist)
+{
+	return fDist < 200.0f || fDist < closestDist;
+}
+
+static bool
+IsCloserToFirstNode(CPathFind *paths, int node1, int node2, const CVector &coors)
+{
+	return (coors - paths->m_pathNodes[node1].GetPosition()).MagnitudeSqr() < (coors - paths->m_pathNodes[node2].GetPosition()).MagnitudeSqr();
+}
+
 CTreadable*
 CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 {
@@ -231,7 +255,7 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 			continue;
 		CVector vDist = mapObj->GetPosition() - coors;
 		float fDist = Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
-		if(fDist < 200.0f || fDist < closestDist)
+		if(IsNearEnough(fDist, closestDist))
 			for(j = 0; j < 12; j++){
 				node1 = mapObj->m_nodeIndices[type][j];
 				if(node1 < 0)
@@ -242,7 +266,7 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 					float lineDist = CCollision::DistToLine(&m_pathNodes[node1].GetPosition(), &m_pathNodes[node2].GetPosition(), &coors);
 					if(lineDist < closestDist){
 						closestDist = lineDist;
-						if((coors - m_pathNodes[node1].GetPosition()).MagnitudeSqr() < (coors - m_pathNodes[node2].GetPosition()).MagnitudeSqr())
+						if(IsCloserToFirstNode(this, node1, node2, coors))
 							closestMapObj = m_mapObjects[m_pathNodes[node1].objectIndex];
 						else
 							closestMapObj = m_mapObjects[m_pathNodes[node2].objectIndex];
@@ -271,6 +295,48 @@ FindNodeOfClosestObject(CPathFind *paths, uint8 type, const CVector &coors, CPat
 	}
 }
 
+static bool
+LeadsToClosedNode(CPathFind *paths, CPathNode *node, int next)
+{
+	return !node->bDisabled && paths->m_pathNodes[next].bDisabled;
+}
+
+static void
+FindDirectionInWest(const CVector2D &nodeDir, uint8 *nextDir)
+{
+	if(2.0f*Abs(nodeDir.y) < -nodeDir.x)
+		*nextDir = 6;	// west
+	else if(-2.0f*nodeDir.x < nodeDir.y)
+		*nextDir = 0;	// north
+	else if(2.0f*nodeDir.x > nodeDir.y)
+		*nextDir = 4;	// south
+	else if(nodeDir.y > 0.0f)
+		*nextDir = 7;	// north west
+	else
+		*nextDir = 5;	// south west`
+}
+
+static void
+FindDirectionOfNode(const CVector2D &nodeDir, uint8 *nextDir)
+{
+	// direction is 0, 2, 4, 6 for north, east, south, west
+	// this could be done simpler...
+	if(nodeDir.x < 0.0f){
+		FindDirectionInWest(nodeDir, nextDir);
+	}else{
+		if(2.0f*Abs(nodeDir.y) < nodeDir.x)
+			*nextDir = 2;	// east
+		else if(2.0f*nodeDir.x < nodeDir.y)
+			*nextDir = 0;	// north
+		else if(-2.0f*nodeDir.x > nodeDir.y)
+			*nextDir = 4;	// south
+		else if(nodeDir.y > 0.0f)
+			*nextDir = 1;	// north east
+		else
+			*nextDir = 3;	// south east`
+	}
+}
+
 void
 CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
 {
@@ -288,7 +354,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 	float bestDot = -999999.0f;
 	for(i = 0; i < node->numLinks; i++){
 		int next = ConnectedNode(node->firstLink+i);
-		if(!node->bDisabled && m_pathNodes[next].bDisabled)
+		if(LeadsToClosedNode(this, node, next))
 			continue;
 		CVector pedCoors = coors;
 		pedCoors.z += 1.0f;
@@ -303,31 +369,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 			*nextNode = &m_pathNodes[next];
 			bestDot = dot;
 
-			// direction is 0, 2, 4, 6 for north, east, south, west
-			// this could be done simpler...
-			if(nodeDir.x < 0.0f){
-				if(2.0f*Abs(nodeDir.y) < -nodeDir.x)
-					*nextDir = 6;	// west
-				else if(-2.0f*nodeDir.x < nodeDir.y)
-					*nextDir = 0;	// north
-				else if(2.0f*nodeDir.x > nodeDir.y)
-					*nextDir = 4;	// south
-				else if(nodeDir.y > 0.0f)
-					*nextDir = 7;	// north west
-				else
-					*nextDir = 5;	// south west`
-			}else{
-				if(2.0f*Abs(nodeDir.y) < nodeDir.x)
-					*nextDir = 2;	// east
-				else if(2.0f*nodeDir.x < nodeDir.y)
-					*nextDir = 0;	// north
-				else if(-2.0f*nodeDir.x > nodeDir.y)
-					*nextDir = 4;	// south
-				else if(nodeDir.y > 0.0f)
-					*nextDir = 1;	// north east
-				else
-					*nextDir = 3;	// south east`
-			}
+			FindDirectionOfNode(nodeDir, nextDir);
 		}
 	}
 	if(*nextNode == nil){

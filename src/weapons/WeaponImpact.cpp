@@ -66,6 +66,12 @@ PlayHitSound(CEntity *victim, CColPoint *point)
 	}
 }
 
+static bool
+CountsAsHit(CEntity *victim)
+{
+	return victim->IsPed() || victim->IsVehicle();
+}
+
 static void
 CountHitOfPlayer(CEntity *shooter, CEntity *victim)
 {
@@ -73,10 +79,16 @@ CountHitOfPlayer(CEntity *shooter, CEntity *victim)
 	{
 		if ( shooter == FindPlayerPed() )
 		{
-			if ( victim->IsPed() || victim->IsVehicle() )
+			if ( CountsAsHit(victim) )
 				CStats::InstantHitsHitByPlayer++;
 		}
 	}
+}
+
+static bool
+IsStuckAtCover(CPed *shooterPed, CEntity *victim)
+{
+	return shooterPed->bKindaStayInSamePlace && victim != shooterPed->m_pPointGunAt;
 }
 
 static void
@@ -88,7 +100,7 @@ LeaveCoverSpot(CEntity *shooter, CEntity *victim)
 
 		if ( shooterPed->bNotAllowedToDuck )
 		{
-			if ( shooterPed->bKindaStayInSamePlace && victim != shooterPed->m_pPointGunAt )
+			if ( IsStuckAtCover(shooterPed, victim) )
 			{
 				shooterPed->bKindaStayInSamePlace = false;
 				shooterPed->m_duckAndCoverTimer   = CTimer::GetTimeInMilliseconds() + 15000;
@@ -97,12 +109,18 @@ LeaveCoverSpot(CEntity *shooter, CEntity *victim)
 	}
 }
 
+static bool
+CanBeUprooted(CObject *victimObject)
+{
+	return victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f;
+}
+
 static void
 PushHitObject(CColPoint *point, CObject *victimObject)
 {
 	if ( !victimObject->bInfiniteMass )
 	{
-		if ( victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f )
+		if ( CanBeUprooted(victimObject) )
 		{
 			victimObject->SetIsStatic(false);
 			victimObject->AddToMovingList();
@@ -117,6 +135,25 @@ PushHitObject(CColPoint *point, CObject *victimObject)
 }
 
 static void
+AddSparks(CColPoint *point, int32 count)
+{
+	for ( int32 i = 0; i < count; i++ )
+		CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
+}
+
+static bool
+KnocksOver(CWeapon *weapon)
+{
+	return weapon->m_eWeaponType == WEAPONTYPE_SHOTGUN || weapon->m_eWeaponType == WEAPONTYPE_HELICANNON;
+}
+
+static bool
+CanBeHurtBy(CPed *victimPed, CEntity *victim, CEntity *shooter)
+{
+	return !victimPed->DyingOrDead() && victim != shooter;
+}
+
+static void
 SprayBlood(CColPoint *point, uint8 bloodAmount, CVector &dir, CPed *victimPed)
 {
 	dir.z = 0.01f;
@@ -126,6 +163,42 @@ SprayBlood(CColPoint *point, uint8 bloodAmount, CVector &dir, CPed *victimPed)
 		for ( uint8 i = 0; i < bloodAmount; i++ )
 			CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point->point, dir);
 	}
+}
+
+static bool
+IsOfOtherType(CEntity *victim, CEntity *shooter)
+{
+	return victim->IsPed() && ((CPed*)shooter)->m_nPedType != ((CPed*)victim)->m_nPedType || ((CPed*)shooter)->m_nPedType == PEDTYPE_PLAYER2;
+}
+
+static void
+ShakePad()
+{
+	CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+}
+
+static bool
+CannotFlinch(CPed *victimPed)
+{
+	return !victimPed->IsPedInControl() || victimPed->bIsDucking;
+}
+
+static void
+ReportShotPed(CPed *victimPed, CEntity *victim, CEntity *shooter)
+{
+	if ( victimPed->m_nPedType == PEDTYPE_COP )
+		CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+	else
+		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+}
+
+static void
+DelayNextFlinch(CWeapon *weapon, CPlayerPed *victimPlayer)
+{
+	if ( weapon->m_eWeaponType == WEAPONTYPE_AK47 || weapon->m_eWeaponType == WEAPONTYPE_M16 )
+		victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 2500;
+	else
+		victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 1000;
 }
 
 void
@@ -148,10 +221,10 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 		CountHitOfPlayer(shooter, victim);
 
-		if ( victim->IsPed() && ((CPed*)shooter)->m_nPedType != ((CPed*)victim)->m_nPedType || ((CPed*)shooter)->m_nPedType == PEDTYPE_PLAYER2 )
+		if ( IsOfOtherType(victim, shooter) )
 		{
 			CPed *victimPed = (CPed *)victim;
-			if ( !victimPed->DyingOrDead() && victim != shooter )
+			if ( CanBeHurtBy(victimPed, victim, shooter) )
 			{
 				if ( victimPed->DoesLOSBulletHitPed(*point) )
 				{
@@ -162,13 +235,13 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 					victimPed->ReactToAttack(shooter);
 
-					if ( !victimPed->IsPedInControl() || victimPed->bIsDucking )
+					if ( CannotFlinch(victimPed) )
 					{
 						victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
 					}
 					else
 					{
-						if ( m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_HELICANNON )
+						if ( KnocksOver(this) )
 						{
 							posOffset.Normalise();
 							victimPed->bIsStanding = false;
@@ -193,10 +266,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 									asoc->blendAmount = 0.0f;
 									asoc->blendDelta  = 8.0f;
 
-									if ( m_eWeaponType == WEAPONTYPE_AK47 || m_eWeaponType == WEAPONTYPE_M16 )
-										victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 2500;
-									else
-										victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 1000;
+									DelayNextFlinch(this, victimPlayer);
 								}
 							}
 							else
@@ -214,15 +284,12 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 						}
 					}
 
-					if ( victimPed->m_nPedType == PEDTYPE_COP )
-						CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
-					else
-						CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+					ReportShotPed(victimPed, victim, shooter);
 
 					if ( CGame::nastyGame )
 					{
 						uint8 bloodAmount = 8;
-						if ( m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_HELICANNON )
+						if ( KnocksOver(this) )
 							bloodAmount = 32;
 
 						CVector dir = (point->point - victim->GetPosition()) * 0.01f;
@@ -267,8 +334,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 			{
 				case ENTITY_TYPE_BUILDING:
 				{
-					for ( int32 i = 0; i < 16; i++ )
-						CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
+					AddSparks(point, 16);
 
 #ifndef FIX_BUGS
 				    CVector dist = point->point - (*source);
@@ -290,8 +356,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				{
 					((CVehicle *)victim)->InflictDamage(shooter, m_eWeaponType, info->m_nDamage);
 
-					for ( int32 i = 0; i < 16; i++ )
-						CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
+					AddSparks(point, 16);
 
 #ifndef FIX_BUGS
 					CVector dist = point->point - (*source);
@@ -309,8 +374,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				}
 				case ENTITY_TYPE_OBJECT:
 				{
-					for ( int32 i = 0; i < 8; i++ )
-						CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
+					AddSparks(point, 8);
 
 					CObject *victimObject = (CObject *)victim;
 
@@ -328,7 +392,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CBulletTraces::AddTrace(source, target);
 
 	if ( shooter == FindPlayerPed() )
-		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+		ShakePad();
 
 	BlowUpExplosiveThings(victim);
 }

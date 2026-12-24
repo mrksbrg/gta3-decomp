@@ -22,6 +22,12 @@
 extern int32 gNumRetunePresses;
 extern int32 gRetuneCounter;
 
+static bool
+IsLeavingCar(int32 State)
+{
+	return State == PED_DRAG_FROM_CAR || State == PED_EXIT_CAR || State == PED_ARRESTED;
+}
+
 bool8
 cMusicManager::PlayerInCar()
 {
@@ -30,7 +36,7 @@ cMusicManager::PlayerInCar()
 
 	int32 State = FindPlayerPed()->m_nPedState;
 
-	if(State == PED_DRAG_FROM_CAR || State == PED_EXIT_CAR || State == PED_ARRESTED)
+	if(IsLeavingCar(State))
 		return FALSE;
 
 	if (!FindPlayerVehicle())
@@ -102,6 +108,28 @@ IsSwitchingToMp3Player(cMusicManager *manager)
 	return manager->m_nNextTrack == STREAMED_SOUND_RADIO_MP3_PLAYER && manager->m_nPlayingTrack != STREAMED_SOUND_RADIO_MP3_PLAYER;
 }
 
+static bool
+HasJustEnteredCar(cMusicManager *manager)
+{
+	return manager->m_bPlayerInCar && !manager->m_bPreviousPlayerInCar;
+}
+
+static void
+SetStationNameColour()
+{
+	if(gNumRetunePresses)
+		CFont::SetColor(CRGBA(102, 133, 143, 255));
+	else
+		CFont::SetColor(CRGBA(147, 196, 211, 255));
+}
+
+static bool
+IsNewStation(cMusicManager *manager, wchar *string, wchar *pCurrentStation)
+{
+	return pCurrentStation != string ||
+			IsSwitchingToMp3Player(manager);
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -113,7 +141,7 @@ cMusicManager::DisplayRadioStationName()
 
 	if(CanShowStationName(this) &&
 	   !CReplay::IsPlayingBack()) {
-		if(m_bPlayerInCar && !m_bPreviousPlayerInCar)
+		if(HasJustEnteredCar(this))
 			pCurrentStation = nil;
 
 #ifdef FIX_BUGS
@@ -204,8 +232,7 @@ cMusicManager::DisplayRadioStationName()
 		default: return;
 		};
 
-		if(pCurrentStation != string ||
-			IsSwitchingToMp3Player(this)) {
+		if(IsNewStation(this, string, pCurrentStation)) {
 			pCurrentStation = string;
 			cDisplay = 60;
 		} else {
@@ -224,10 +251,7 @@ cMusicManager::DisplayRadioStationName()
 		CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, SCREEN_SCALE_Y(22.0f) + 2.0f, pCurrentStation);
 #endif
 
-		if(gNumRetunePresses)
-			CFont::SetColor(CRGBA(102, 133, 143, 255));
-		else
-			CFont::SetColor(CRGBA(147, 196, 211, 255));
+		SetStationNameColour();
 
 		CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
 		CFont::DrawFonts();
@@ -271,10 +295,16 @@ cMusicManager::SetRadioInCar(uint32 station)
 	}
 }
 
+static bool
+CanScriptSetStation(cMusicManager *manager, uint8 station)
+{
+	return manager->m_bIsInitialised && station < RADIO_OFF;
+}
+
 void
 cMusicManager::SetRadioChannelByScript(uint8 station, int32 pos)
 {
-	if (m_bIsInitialised && station < RADIO_OFF) {
+	if (CanScriptSetStation(this, station)) {
 		m_bRadioSetByScript = TRUE;
 		m_nRadioStationScript = station;
 		m_nRadioPosition = pos == -1 ? -1 : pos % m_aTracks[station].m_nLength;
@@ -298,13 +328,19 @@ cMusicManager::UsesPoliceRadio(CVehicle *veh)
 	return FALSE;
 }
 
+static bool
+IsUserTrackMissing(CVehicle *veh)
+{
+	return veh->m_nRadioStation == USERTRACK && !SampleManager.IsMP3RadioChannelAvailable();
+}
+
 uint8
 cMusicManager::GetCarTuning()
 {
 	CVehicle *veh = FindPlayerVehicle();
 	if (veh == nil) return RADIO_OFF;
 	if (UsesPoliceRadio(veh)) return POLICE_RADIO;
-	if (veh->m_nRadioStation == USERTRACK && !SampleManager.IsMP3RadioChannelAvailable())
+	if (IsUserTrackMissing(veh))
 		veh->m_nRadioStation = AudioManager.m_anRandomTable[2] % USERTRACK;
 	return veh->m_nRadioStation;
 }
@@ -368,16 +404,22 @@ cMusicManager::GetNextCarTuning()
 	return veh->m_nRadioStation;
 }
 
+static void
+StopPlayingTrack(cMusicManager *manager)
+{
+	if (manager->m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
+		manager->m_aTracks[manager->m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+		manager->m_aTracks[manager->m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+		SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
+		SampleManager.StopStreamedFile();
+	}
+}
+
 bool8
 cMusicManager::ChangeRadioChannel()
 {
 	if (m_nNextTrack != m_nPlayingTrack) {
-		if (m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
-			m_aTracks[m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-			m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-			SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-			SampleManager.StopStreamedFile();
-		}
+		StopPlayingTrack(this);
 		if (SampleManager.IsStreamPlaying())
 			return FALSE;
 		if (!SampleManager.StartStreamedFile(m_nNextTrack, GetTrackStartPos(m_nNextTrack)))

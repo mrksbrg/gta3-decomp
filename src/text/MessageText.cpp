@@ -42,12 +42,18 @@ wchar FixupChar(wchar c)
 	return c;
 }
 
+static bool
+HasOtherLength(uint16 len1, uint16 len2, uint16 size)
+{
+	return len1 != len2 && (len1 < size || len2 < size);
+}
+
 bool
 CMessages::WideStringCompare(wchar *str1, wchar *str2, uint16 size)
 {
 	uint16 len1 = GetWideStringLength(str1);
 	uint16 len2 = GetWideStringLength(str2);
-	if (len1 != len2 && (len1 < size || len2 < size))
+	if (HasOtherLength(len1, len2, size))
 		return false;
 
 	for (int32 i = 0; i < size && FixupChar(str1[i]) != '\0'; i++) {
@@ -85,14 +91,19 @@ HasSameTextAndLastNumber(wchar *text, int32 n6, wchar *string, int32 i)
 		&& CMessages::PreviousBriefs[i].m_pString == string;
 }
 
+static bool
+HasSameMiddleNumbers(int32 n4, int32 n5, int32 i)
+{
+	return CMessages::PreviousBriefs[i].m_nNumber[3] == n4 && CMessages::PreviousBriefs[i].m_nNumber[4] == n5;
+}
+
 void
 CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *string)
 {
 	int32 i = 0;
 	for (i = 0; i < NUMPREVIOUSBRIEFS && PreviousBriefs[i].m_pText != nil; i++) {
 		if (HasSameFirstNumbers(n1, n2, n3, i)
-			&& PreviousBriefs[i].m_nNumber[3] == n4
-			&& PreviousBriefs[i].m_nNumber[4] == n5
+			&& HasSameMiddleNumbers(n4, n5, i)
 			&& HasSameTextAndLastNumber(text, n6, string, i))
 			return;
 	}
@@ -161,12 +172,18 @@ CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 
 	*outstr = '\0';
 }
 
+static bool
+IsMissing(wchar *str1, wchar *str2)
+{
+	return !str1 || !str2;
+}
+
 void
 CMessages::InsertStringInString(wchar *str1, wchar *str2)
 {
 	wchar tempstr[256];
 
-	if (!str1 || !str2) return;
+	if (IsMissing(str1, str2)) return;
 
 	int32 str1_size = GetWideStringLength(str1);
 	int32 str2_size = GetWideStringLength(str2);

@@ -235,10 +235,16 @@ RequestOrRemoveModel(CTrain *train)
 	}
 }
 
+static bool
+IsUpdatedLater(CTrain *train)
+{
+	return gbModelViewer || train->m_isFarAway && (CTimer::GetFrameCounter() + train->m_nWagonId) & 0xF;
+}
+
 void
 CTrain::ProcessControl(void)
 {
-	if(gbModelViewer || m_isFarAway && (CTimer::GetFrameCounter() + m_nWagonId) & 0xF)
+	if(IsUpdatedLater(this))
 		return;
 
 	CTrainNode *trackNodes;
@@ -368,6 +374,58 @@ NormaliseLookVector(CVector &lookVector, float camDist)
 		lookVector = CVector(1.0f, 0.0f, 0.0f);
 }
 
+static void
+ShowHeadlights(CTrain *train, CVehicleModelInfo *mi, float behindness, float camDist)
+{
+	// In front of train
+	CVector lightPos = mi->m_positions[TRAIN_POS_LIGHT_FRONT];
+	CVector lightR = train->GetMatrix() * lightPos;
+	CVector lightL = lightR;
+	lightL -= train->GetRight()*2.0f*lightPos.x;
+
+	float intensity = -0.4f*behindness + 0.2f;
+	float size = 1.0f - behindness;
+
+	if(behindness < -0.9f && camDist < 35.0f){
+		// directly in front
+		CCoronas::RegisterCorona((uintptr)train + 10, 255*intensity, 255*intensity, 255*intensity, 255,
+			lightL, size, 80.0f,
+			CCoronas::TYPE_NORMAL, CCoronas::FLARE_HEADLIGHTS, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+		CCoronas::RegisterCorona((uintptr)train + 11, 255*intensity, 255*intensity, 255*intensity, 255,
+			lightR, size, 80.0f,
+			CCoronas::TYPE_NORMAL, CCoronas::FLARE_HEADLIGHTS, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	}else{
+		CCoronas::RegisterCorona((uintptr)train + 10, 255*intensity, 255*intensity, 255*intensity, 255,
+			lightL, size, 80.0f,
+			CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+		CCoronas::RegisterCorona((uintptr)train + 11, 255*intensity, 255*intensity, 255*intensity, 255,
+			lightR, size, 80.0f,
+			CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	}
+}
+
+static void
+ShowTailLights(CTrain *train, CVehicleModelInfo *mi)
+{
+	CVector lightPos = mi->m_positions[TRAIN_POS_LIGHT_REAR];
+	CVector lightR = train->GetMatrix() * lightPos;
+	CVector lightL = lightR;
+	lightL -= train->GetRight()*2.0f*lightPos.x;
+
+	CCoronas::RegisterCorona((uintptr)train + 12, 255, 0, 0, 255,
+		lightL, 1.0f, 80.0f,
+		CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	CCoronas::RegisterCorona((uintptr)train + 13, 255, 0, 0, 255,
+		lightR, 1.0f, 80.0f,
+		CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+}
+
 void
 CTrain::PreRender(void)
 {
@@ -380,52 +438,12 @@ CTrain::PreRender(void)
 		float behindness = DotProduct(lookVector, GetForward());
 
 		if(behindness < 0.0f){
-			// In front of train
-			CVector lightPos = mi->m_positions[TRAIN_POS_LIGHT_FRONT];
-			CVector lightR = GetMatrix() * lightPos;
-			CVector lightL = lightR;
-			lightL -= GetRight()*2.0f*lightPos.x;
-
-			float intensity = -0.4f*behindness + 0.2f;
-			float size = 1.0f - behindness;
-
-			if(behindness < -0.9f && camDist < 35.0f){
-				// directly in front
-				CCoronas::RegisterCorona((uintptr)this + 10, 255*intensity, 255*intensity, 255*intensity, 255,
-					lightL, size, 80.0f,
-					CCoronas::TYPE_NORMAL, CCoronas::FLARE_HEADLIGHTS, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-				CCoronas::RegisterCorona((uintptr)this + 11, 255*intensity, 255*intensity, 255*intensity, 255,
-					lightR, size, 80.0f,
-					CCoronas::TYPE_NORMAL, CCoronas::FLARE_HEADLIGHTS, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-			}else{
-				CCoronas::RegisterCorona((uintptr)this + 10, 255*intensity, 255*intensity, 255*intensity, 255,
-					lightL, size, 80.0f,
-					CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-				CCoronas::RegisterCorona((uintptr)this + 11, 255*intensity, 255*intensity, 255*intensity, 255,
-					lightR, size, 80.0f,
-					CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-			}
+			ShowHeadlights(this, mi, behindness, camDist);
 		}
 	}
 
 	if(m_bIsLastWagon){
-		CVector lightPos = mi->m_positions[TRAIN_POS_LIGHT_REAR];
-		CVector lightR = GetMatrix() * lightPos;
-		CVector lightL = lightR;
-		lightL -= GetRight()*2.0f*lightPos.x;
-
-		CCoronas::RegisterCorona((uintptr)this + 12, 255, 0, 0, 255,
-			lightL, 1.0f, 80.0f,
-			CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-		CCoronas::RegisterCorona((uintptr)this + 13, 255, 0, 0, 255,
-			lightR, 1.0f, 80.0f,
-			CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+		ShowTailLights(this, mi);
 	}
 }
 

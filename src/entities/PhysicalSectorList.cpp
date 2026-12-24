@@ -222,6 +222,48 @@ RestoreFriction(CPhysical *physical, const CVector &moveFriction, const CVector 
 	}
 }
 
+static bool
+IsPedAtBodyPart(CPhysical *A, CPhysical *B)
+{
+	return A->IsPed() && IsBodyPart(B->GetModelIndex());
+}
+
+static bool
+IsBodyPartAtPed(CPhysical *A, CPhysical *B)
+{
+	return IsBodyPart(A->GetModelIndex()) && B->IsPed();
+}
+
+static bool
+IsPedInside(CPhysical *A, CPhysical *B, CPed *Aped)
+{
+	return A->IsPed() && Aped->m_pCollidingEntity == B;
+}
+
+static void
+RubTogether(CPhysical *A, CPhysical *B, CColPoint &colPoint, int numCollisions)
+{
+	if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colPoint)/numCollisions, colPoint)){
+		A->bHasContacted = true;
+		B->bHasContacted = true;
+	}
+}
+
+static void
+StopFriction(CPhysical *physical)
+{
+	physical->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+	physical->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+	physical->bHasContacted = false;
+}
+
+static void
+KeepHardestHit(float impulseA, float impulseB, float &maxImpulseA, float &maxImpulseB)
+{
+	if(impulseA > maxImpulseA) maxImpulseA = impulseA;
+	if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -263,7 +305,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					Aobj->m_pCollidingEntity = nil;
 				else if(B->IsObject() && Bobj->m_pCollidingEntity == A)
 					Bobj->m_pCollidingEntity = nil;
-				else if(A->IsPed() && Aped->m_pCollidingEntity == B)
+				else if(IsPedInside(A, B, Aped))
 					Aped->m_pCollidingEntity = nil;
 				else if(B->IsPed() && Bped->m_pCollidingEntity == A)
 					Bped->m_pCollidingEntity = nil;
@@ -291,12 +333,12 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				SkipVehicleAtObject(A, B, Aobj, skipCollision);
 			}else if(B->IsObject() && A->IsVehicle()){
 				SkipObjectAtVehicle(A, B, Bobj, skipCollision);
-			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed()){
+			}else if(IsBodyPartAtPed(A, B)){
 				skipCollision = true;
-			}else if(A->IsPed() && IsBodyPart(B->GetModelIndex())){
+			}else if(IsPedAtBodyPart(A, B)){
 				skipCollision = true;
 				A->bSkipLineCol = true;
-			}else if(A->IsPed() && Aped->m_pCollidingEntity == B){
+			}else if(IsPedInside(A, B, Aped)){
 				skipCollision = true;
 				if(!Aped->bKnockedUpIntoAir)
 					A->bSkipLineCol = true;
@@ -393,8 +435,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
 							continue;
 
-						if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-						if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
@@ -410,16 +451,13 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				}else if(A->bHasContacted){
 					CVector savedMoveFriction = A->m_vecMoveFriction;
 					CVector savedTurnFriction = A->m_vecTurnFriction;
-					A->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-					A->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-					A->bHasContacted = false;
+					StopFriction(A);
 
 					for(i = 0; i < numCollisions; i++){
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
 							continue;
 
-						if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-						if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
@@ -432,26 +470,20 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
-						if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
-							A->bHasContacted = true;
-							B->bHasContacted = true;
-						}
+						RubTogether(A, B, aColPoints[i], numCollisions);
 					}
 
 					RestoreFriction(A, savedMoveFriction, savedTurnFriction);
 				}else if(B->bHasContacted){
 					CVector savedMoveFriction = B->m_vecMoveFriction;
 					CVector savedTurnFriction = B->m_vecTurnFriction;
-					B->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-					B->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-					B->bHasContacted = false;
+					StopFriction(B);
 
 					for(i = 0; i < numCollisions; i++){
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
 							continue;
 
-						if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-						if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
@@ -464,10 +496,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
-						if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
-							A->bHasContacted = true;
-							B->bHasContacted = true;
-						}
+						RubTogether(A, B, aColPoints[i], numCollisions);
 					}
 
 					RestoreFriction(B, savedMoveFriction, savedTurnFriction);
@@ -476,8 +505,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
 							continue;
 
-						if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-						if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
@@ -490,10 +518,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
-						if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
-							A->bHasContacted = true;
-							B->bHasContacted = true;
-						}
+						RubTogether(A, B, aColPoints[i], numCollisions);
 					}
 				}
 

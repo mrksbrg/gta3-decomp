@@ -71,6 +71,12 @@ StopAnim(CAnimBlendAssociation *animAssoc)
 		animAssoc->blendDelta = -1000.0f;
 }
 
+static bool
+IsDoorOpenAlready(CVehicle *veh, eDoors enterDoor)
+{
+	return veh->IsDoorMissing(enterDoor) || veh->IsDoorFullyOpen(enterDoor);
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -121,7 +127,7 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 			break;
 	}
 
-	if (veh->IsDoorMissing(enterDoor) || veh->IsDoorFullyOpen(enterDoor)) {
+	if (IsDoorOpenAlready(veh, enterDoor)) {
 
 		veh->AutoPilot.m_nCruiseSpeed = 0;
 		if (ped->m_nPedState == PED_CARJACK) {
@@ -422,6 +428,20 @@ CancelEntering(CPed *ped)
 	ped->bCancelEnteringCar = false;
 }
 
+static void
+ChooseGetInAnimOnLeftSide(AnimationId &animToPlay, bool isVan, bool isBus, bool isLow)
+{
+	if (isVan) {
+		animToPlay = ANIM_STD_VAN_GET_IN_REAR_LHS;
+	} else if (isBus) {
+		animToPlay = ANIM_STD_COACH_GET_IN_LHS;
+	} else if (isLow) {
+		animToPlay = ANIM_STD_CAR_GET_IN_LO_LHS;
+	} else {
+		animToPlay = ANIM_STD_CAR_GET_IN_LHS;
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -489,14 +509,8 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		if (IsAtRightDoor(ped)) {
 
 			ChooseGetInAnimOnRightSide(animToPlay, isVan, isBus, isLow);
-		} else if (isVan) {
-			animToPlay = ANIM_STD_VAN_GET_IN_REAR_LHS;
-		} else if (isBus) {
-			animToPlay = ANIM_STD_COACH_GET_IN_LHS;
-		} else if (isLow) {
-			animToPlay = ANIM_STD_CAR_GET_IN_LO_LHS;
 		} else {
-			animToPlay = ANIM_STD_CAR_GET_IN_LHS;
+			ChooseGetInAnimOnLeftSide(animToPlay, isVan, isBus, isLow);
 		}
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
 		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);

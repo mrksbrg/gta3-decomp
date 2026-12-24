@@ -29,17 +29,32 @@
 #define PED_REMOVE_DIST			(MIN_CREATION_DIST + CREATION_RANGE + 1.0f)
 #define PED_REMOVE_DIST_SPECIAL	(MIN_CREATION_DIST + CREATION_RANGE + 15.0f) // for peds with bCullExtraFarAway flag
 
+static void
+ConvertIfPossible(CObject *obj)
+{
+	if (obj) {
+		if (obj->CanBeDeleted())
+			CPopulation::ConvertToDummyObject(obj);
+	}
+}
+
 void
 CPopulation::ConvertAllObjectsToDummyObjects()
 {
 	uint32 i = CPools::GetObjectPool()->GetSize();
 	while(i--) {
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
-		if (obj) {
-			if (obj->CanBeDeleted())
-				ConvertToDummyObject(obj);
-		}
+		ConvertIfPossible(obj);
 	}
+}
+
+static void
+FloatBuoy(CObject *obj)
+{
+	obj->SetIsStatic(false);
+	obj->m_vecMoveSpeed = CVector(0.0f, 0.0f, -0.001f);
+	obj->bTouchingWater = true;
+	obj->AddToMovingList();
 }
 
 void
@@ -59,10 +74,7 @@ CPopulation::ConvertToRealObject(CDummyObject *dummy)
 	if (IsGlass(obj->GetModelIndex())) {
 		obj->bIsVisible = false;
 	} else if (obj->GetModelIndex() == MI_BUOY) {
-		obj->SetIsStatic(false);
-		obj->m_vecMoveSpeed = CVector(0.0f, 0.0f, -0.001f);
-		obj->bTouchingWater = true;
-		obj->AddToMovingList();
+		FloatBuoy(obj);
 	}
 }
 
@@ -93,6 +105,22 @@ CPopulation::TestRoomForDummyObject(CObject *obj)
 	return collidingObjs == 0;
 }
 
+static int
+GetFirstSectorX(CDummyObject *dummy, float radius)
+{
+	int minX = CWorld::GetSectorIndexX(dummy->GetPosition().x - radius);
+	if (minX < 0) minX = 0;
+	return minX;
+}
+
+static int
+GetFirstSectorY(CDummyObject *dummy, float radius)
+{
+	int minY = CWorld::GetSectorIndexY(dummy->GetPosition().y - radius);
+	if (minY < 0) minY = 0;
+	return minY;
+}
+
 bool
 CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 {
@@ -100,10 +128,8 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	CColModel *dummyCol = dummy->GetColModel();
 
 	float radius = dummyCol->boundingSphere.radius;
-	int minX = CWorld::GetSectorIndexX(dummy->GetPosition().x - radius);
-	if (minX < 0) minX = 0;
-	int minY = CWorld::GetSectorIndexY(dummy->GetPosition().y - radius);
-	if (minY < 0) minY = 0;
+	int minX = GetFirstSectorX(dummy, radius);
+	int minY = GetFirstSectorY(dummy, radius);
 	int maxX = CWorld::GetSectorIndexX(dummy->GetPosition().x + radius);
 #ifdef FIX_BUGS
 	if (maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
@@ -154,25 +180,42 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	return true;
 }
 
+static bool
+HasExpired(CObject *obj)
+{
+	return obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime;
+}
+
+static void
+DeleteObject(CObject *obj)
+{
+	CWorld::Remove(obj);
+	delete obj;
+}
+
 static void
 RemoveOldTempObject(CObject *obj)
 {
-	if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
-		CWorld::Remove(obj);
-		delete obj;
+	if (HasExpired(obj)) {
+		DeleteObject(obj);
 	}
+}
+
+static bool
+IsNearPlayer(CObject *obj, const CVector &playerPos)
+{
+	return (obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
+		(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f;
 }
 
 static void
 ManageObject(CObject *obj, const CVector &playerPos)
 {
-	if ((obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
-		(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f) {
+	if (IsNearPlayer(obj, playerPos)) {
 		RemoveOldTempObject(obj);
 	} else {
 		if (obj->ObjectCreatedBy == TEMP_OBJECT) {
-			CWorld::Remove(obj);
-			delete obj;
+			DeleteObject(obj);
 		} else if (obj->ObjectCreatedBy != CUTSCENE_OBJECT && CPopulation::TestRoomForDummyObject(obj)) {
 			CPopulation::ConvertToDummyObject(obj);
 		}
@@ -191,6 +234,65 @@ IsTooFarAway(float dist, CPed *ped)
 	return !ped->bCullExtraFarAway && CPopulation::PedCreationDistMultiplier() * PED_REMOVE_DIST * TheCamera.GenerationDistMultiplier < dist;
 }
 
+static bool
+IsObjectToManage(CObject *obj)
+{
+	return obj && obj->CanBeDeleted();
+}
+
+static bool
+IsLongDead(CPed *ped)
+{
+	return ped->m_nPedState == PED_DEAD && CTimer::GetTimeInMilliseconds() - ped->m_bloodyFootprintCountOrDeathTime > 60000;
+}
+
+static bool
+HasFadedOut(CPed *ped)
+{
+	return ped->bFadeOut && CVisibilityPlugins::GetClumpAlpha(ped->GetClump()) == 0;
+}
+
+static bool
+IsBodyLeft(CPed *ped)
+{
+	return ped->m_nPedState == PED_DEAD && !ped->bFadeOut;
+}
+
+static void
+RemoveOrFadeOut(CPed *ped)
+{
+	if (ped->GetIsOnScreen())
+		ped->bFadeOut = true;
+	else
+		CPopulation::RemovePed(ped);
+}
+
+static void
+ManageDummy(CDummy *dummy, const CVector &playerPos)
+{
+	if ((dummy->GetPosition() - playerPos).Magnitude() < 80.0f)
+		CPopulation::ConvertToRealObject((CDummyObject*)dummy);
+}
+
+static void
+ManageDummies(int frameMod32, const CVector &playerPos)
+{
+	int dummyPoolSize = CPools::GetDummyPool()->GetSize();
+	for (int i = dummyPoolSize * frameMod32 / 32; i < dummyPoolSize * (frameMod32 + 1) / 32; i++) {
+		CDummy *dummy = CPools::GetDummyPool()->GetSlot(i);
+		if (dummy) {
+			ManageDummy(dummy, playerPos);
+		}
+	}
+}
+
+static void
+FadeOutOldBody(CPed *ped)
+{
+	if (IsLongDead(ped))
+		ped->bFadeOut = true;
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -201,20 +303,13 @@ CPopulation::ManagePopulation(void)
 	int objectPoolSize = CPools::GetObjectPool()->GetSize();
 	for (int i = objectPoolSize * frameMod32 / 32; i < objectPoolSize * (frameMod32 + 1) / 32; i++) {
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
-		if (obj && obj->CanBeDeleted()) {
+		if (IsObjectToManage(obj)) {
 			ManageObject(obj, playerPos);
 		}
 	}
 
 	// Convert them back to real objects. Dummy objects don't have collisions, so they need to be converted.
-	int dummyPoolSize = CPools::GetDummyPool()->GetSize();
-	for (int i = dummyPoolSize * frameMod32 / 32; i < dummyPoolSize * (frameMod32 + 1) / 32; i++) {
-		CDummy *dummy = CPools::GetDummyPool()->GetSlot(i);
-		if (dummy) {
-			if ((dummy->GetPosition() - playerPos).Magnitude() < 80.0f)
-				ConvertToRealObject((CDummyObject*)dummy);
-		}
-	}
+	ManageDummies(frameMod32, playerPos);
 
 	int pedPoolSize = CPools::GetPedPool()->GetSize();
 #ifndef SQUEEZE_PERFORMANCE
@@ -225,10 +320,9 @@ CPopulation::ManagePopulation(void)
 		CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
 
 		if (IsPedToManage(ped)) {
-			if (ped->m_nPedState == PED_DEAD && CTimer::GetTimeInMilliseconds() - ped->m_bloodyFootprintCountOrDeathTime > 60000)
-				ped->bFadeOut = true;
+			FadeOutOldBody(ped);
 
-			if (ped->bFadeOut && CVisibilityPlugins::GetClumpAlpha(ped->GetClump()) == 0) {
+			if (HasFadedOut(ped)) {
 				RemovePed(ped);
 				continue;
 			}
@@ -253,7 +347,7 @@ CPopulation::ManagePopulation(void)
 			if (!pedIsFarAway)
 				continue;
 
-			if (ped->m_nPedState == PED_DEAD && !ped->bFadeOut) {
+			if (IsBodyLeft(ped)) {
 				CVector pedPos = ped->GetPosition();
 
 				float randAngle = (uint8) CGeneral::GetRandomNumber() * (3.14f / 128.0f); // Not PI, 3.14
@@ -277,10 +371,7 @@ CPopulation::ManagePopulation(void)
 						break;
 				}
 			}
-			if (ped->GetIsOnScreen())
-				ped->bFadeOut = true;
-			else
-				RemovePed(ped);
+			RemoveOrFadeOut(ped);
 		}
 	}
 }

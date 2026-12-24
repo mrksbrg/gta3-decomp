@@ -77,6 +77,15 @@ CancelAnnouncement(cMusicManager *manager)
 	manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
 }
 
+static void
+RememberFrontEndTrack(cMusicManager *manager)
+{
+	if (manager->m_nNextTrack != NO_TRACK) {
+		manager->m_aTracks[manager->m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+		manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+}
+
 void
 cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 {
@@ -87,10 +96,7 @@ cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 			}
 			SampleManager.StopStreamedFile();
 		} else if (m_nMusicMode == MUSICMODE_FRONTEND) {
-			if (m_nNextTrack != NO_TRACK) {
-				m_aTracks[m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-				m_aTracks[m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-			}
+			RememberFrontEndTrack(this);
 			SampleManager.StopStreamedFile();
 		}
 
@@ -176,6 +182,16 @@ StartAmbience(cMusicManager *manager)
 		manager->m_nNextTrack = NO_TRACK;
 }
 
+static void
+StopPlayingTrack(cMusicManager *manager)
+{
+	if (manager->m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
+		manager->m_aTracks[manager->m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+		manager->m_aTracks[manager->m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+		SampleManager.StopStreamedFile();
+	}
+}
+
 void
 cMusicManager::ServiceAmbience()
 {
@@ -211,11 +227,7 @@ cMusicManager::ServiceAmbience()
 				m_bVerifyAmbienceTrackStartedToPlay = FALSE;
 		} else ServiceTrack();
 	} else {
-		if (m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
-			m_aTracks[m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-			m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-			SampleManager.StopStreamedFile();
-		}
+		StopPlayingTrack(this);
 		StartAmbience(this);
 	}
 }

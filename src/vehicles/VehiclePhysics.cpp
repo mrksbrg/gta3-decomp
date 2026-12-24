@@ -28,6 +28,17 @@ CVehicle::GetHeightAboveRoad(void)
 float fBurstSpeedMax = 0.3f;
 float fBurstTyreMod = 0.1f;
 
+static void
+SetSlipState(tWheelState *wheelState, bool bDriving, float contactSpeedFwd)
+{
+	if(*wheelState != WHEEL_STATE_FIXED){
+		if(bDriving && contactSpeedFwd < 0.2f)
+			*wheelState = WHEEL_STATE_SPINNING;
+		else
+			*wheelState = WHEEL_STATE_SKIDDING;
+	}
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -126,12 +137,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 
 	float speedSq = sq(right) + sq(fwd);
 	if(sq(adhesion) < speedSq){
-		if(*wheelState != WHEEL_STATE_FIXED){
-			if(bDriving && contactSpeedFwd < 0.2f)
-				*wheelState = WHEEL_STATE_SPINNING;
-			else
-				*wheelState = WHEEL_STATE_SKIDDING;
-		}
+		SetSlipState(wheelState, bDriving, contactSpeedFwd);
 
 		float l = Sqrt(speedSq);
 		float tractionLoss = bAlreadySkidding ? 1.0f : pHandling->fTractionLoss;

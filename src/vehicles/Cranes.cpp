@@ -89,6 +89,49 @@ void CCranes::InitCranes(void)
 	}
 }
 
+static bool
+HasMagnet(CCrane *pCrane, CEntity *pEntity)
+{
+	return pCrane->m_bIsTop || pEntity->GetPosition().y > 0.0f;
+}
+
+static void
+AddMagnet(CCrane *pCrane)
+{
+	CObject* pHook = new CObject(MI_MAGNET, false);
+	pHook->ObjectCreatedBy = MISSION_OBJECT;
+	pHook->bUsesCollision = false;
+	pHook->bExplosionProof = true;
+	pHook->bAffectedByGravity = false;
+	pCrane->m_pHook = pHook;
+	pCrane->CalcHookCoordinates(&pCrane->m_vecHookCurPos.x, &pCrane->m_vecHookCurPos.y, &pCrane->m_vecHookCurPos.z);
+	pCrane->SetHookMatrix();
+}
+
+static void
+LimitHookAngle(CCrane *pCrane)
+{
+	while (pCrane->m_fHookAngle > TWOPI)
+		pCrane->m_fHookAngle -= TWOPI;
+}
+
+static void
+ResetCrane(CCrane *pCrane)
+{
+	pCrane->m_fHookOffset = DEFAULT_OFFSET;
+	pCrane->m_fHookHeight = DEFAULT_OFFSET;
+	pCrane->m_nTimeForNextCheck = 0;
+	pCrane->m_nCraneState = CCrane::IDLE;
+	pCrane->m_bWasMilitaryCrane = false;
+}
+
+static void
+SwitchOnSound(CCrane *pCrane)
+{
+	if (pCrane->m_nAudioEntity >= 0)
+		DMAudio.SetEntityStatus(pCrane->m_nAudioEntity, TRUE);
+}
+
 void CCranes::AddThisOneCrane(CEntity* pEntity)
 {
 	pEntity->GetMatrix().ResetOrientation();
@@ -99,27 +142,14 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	pCrane->m_pCraneEntity = (CBuilding*)pEntity;
 	pCrane->m_nCraneStatus = CCrane::NONE;
 	pCrane->m_fHookAngle = NumCranes; // lol wtf
-	while (pCrane->m_fHookAngle > TWOPI)
-		pCrane->m_fHookAngle -= TWOPI;
-	pCrane->m_fHookOffset = DEFAULT_OFFSET;
-	pCrane->m_fHookHeight = DEFAULT_OFFSET;
-	pCrane->m_nTimeForNextCheck = 0;
-	pCrane->m_nCraneState = CCrane::IDLE;
-	pCrane->m_bWasMilitaryCrane = false;
+	LimitHookAngle(pCrane);
+	ResetCrane(pCrane);
 	pCrane->m_nAudioEntity = DMAudio.CreateEntity(AUDIOTYPE_CRANE, &aCranes[NumCranes]);
-	if (pCrane->m_nAudioEntity >= 0)
-		DMAudio.SetEntityStatus(pCrane->m_nAudioEntity, TRUE);
+	SwitchOnSound(pCrane);
 	pCrane->m_bIsTop = (MODELID_CRANE_1 != pEntity->GetModelIndex());
 	// Is this used to avoid military crane?
-	if (pCrane->m_bIsTop || pEntity->GetPosition().y > 0.0f) {
-		CObject* pHook = new CObject(MI_MAGNET, false);
-		pHook->ObjectCreatedBy = MISSION_OBJECT;
-		pHook->bUsesCollision = false;
-		pHook->bExplosionProof = true;
-		pHook->bAffectedByGravity = false;
-		pCrane->m_pHook = pHook;
-		pCrane->CalcHookCoordinates(&pCrane->m_vecHookCurPos.x, &pCrane->m_vecHookCurPos.y, &pCrane->m_vecHookCurPos.z);
-		pCrane->SetHookMatrix();
+	if (HasMagnet(pCrane, pEntity)) {
+		AddMagnet(pCrane);
 	}
 	else
 		pCrane->m_pHook = nil;
@@ -139,6 +169,28 @@ static bool
 IsPositionMissing(float X, float Y)
 {
 	return X <= MIN_VALID_POSITION || Y <= MIN_VALID_POSITION;
+}
+
+static float
+FindPickupHeight(bool bIsCrusher, bool bIsMilitary, float X, float Y)
+{
+	float Z;
+
+	if (bIsCrusher)
+		Z = CRUSHER_Z;
+	else if (bIsMilitary)
+		Z = MILITARY_Z;
+	else
+		Z = CWorld::FindGroundZForCoord(X, Y);
+	return Z;
+}
+
+static void
+CollectNothingYet(CCrane *pCrane)
+{
+	pCrane->m_nCraneStatus = CCrane::ACTIVATED;
+	pCrane->m_pVehiclePickedUp = nil;
+	pCrane->m_nVehiclesCollected = 0;
 }
 
 void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, float fDropOffX, float fDropOffY, float fDropOffZ, float fHeading, bool bIsCrusher, bool bIsMilitary, float fPosX, float fPosY)
@@ -169,9 +221,7 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	pCrane->m_vecDropoffTarget.x = fDropOffX;
 	pCrane->m_vecDropoffTarget.y = fDropOffY;
 	pCrane->m_vecDropoffTarget.z = fDropOffZ;
-	pCrane->m_nCraneStatus = CCrane::ACTIVATED;
-	pCrane->m_pVehiclePickedUp = nil;
-	pCrane->m_nVehiclesCollected = 0;
+	CollectNothingYet(pCrane);
 	pCrane->m_fDropoffHeading = fHeading;
 	pCrane->m_bIsCrusher = bIsCrusher;
 	pCrane->m_bIsMilitaryCrane = bIsMilitary;
@@ -179,14 +229,16 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	SetMilitary(bIsMilitary, pCrane, military);
 	pCrane->m_nCraneState = CCrane::IDLE;
 	float Z;
-	if (bIsCrusher)
-		Z = CRUSHER_Z;
-	else if (bIsMilitary)
-		Z = MILITARY_Z;
-	else
-		Z = CWorld::FindGroundZForCoord((fInfX + fSupX) / 2, (fInfY + fSupY) / 2);
+	Z = FindPickupHeight(bIsCrusher, bIsMilitary, (fInfX + fSupX) / 2, (fInfY + fSupY) / 2);
 	pCrane->FindParametersForTarget((fInfX + fSupX) / 2, (fInfY + fSupY) / 2, Z, &pCrane->m_fPickupAngle, &pCrane->m_fPickupDistance, &pCrane->m_fPickupHeight);
 	pCrane->FindParametersForTarget(fDropOffX, fDropOffY, fDropOffZ, &pCrane->m_fDropoffAngle, &pCrane->m_fDropoffDistance, &pCrane->m_fDropoffHeight);
+}
+
+static void
+CloseDownCrane(CCrane &crane)
+{
+	crane.m_nCraneStatus = CCrane::DEACTIVATED;
+	crane.m_nCraneState = CCrane::IDLE;
 }
 
 void CCranes::DeActivateCrane(float X, float Y)
@@ -204,8 +256,7 @@ void CCranes::DeActivateCrane(float X, float Y)
 	if (fMinDistance == MAX_DISTANCE)
 		return;
 #endif
-	aCranes[index].m_nCraneStatus = CCrane::DEACTIVATED;
-	aCranes[index].m_nCraneState = CCrane::IDLE;
+	CloseDownCrane(aCranes[index]);
 }
 
 bool CCranes::IsThisCarPickedUp(float X, float Y, CVehicle* pVehicle)
@@ -223,13 +274,19 @@ bool CCranes::IsThisCarPickedUp(float X, float Y, CVehicle* pVehicle)
 }
 
 static bool
+IsNearCamera(int i)
+{
+	return TheCamera.GetPosition().x + CRANE_UPDATE_RADIUS > CCranes::aCranes[i].m_pCraneEntity->GetPosition().x &&
+		TheCamera.GetPosition().x - CRANE_UPDATE_RADIUS < CCranes::aCranes[i].m_pCraneEntity->GetPosition().x &&
+		TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS > CCranes::aCranes[i].m_pCraneEntity->GetPosition().y &&
+		TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS < CCranes::aCranes[i].m_pCraneEntity->GetPosition().y;
+}
+
+static bool
 IsCraneToUpdate(int i)
 {
 	return CCranes::aCranes[i].m_bIsTop || CCranes::aCranes[i].m_bIsCrusher ||
-		(TheCamera.GetPosition().x + CRANE_UPDATE_RADIUS > CCranes::aCranes[i].m_pCraneEntity->GetPosition().x &&
-		TheCamera.GetPosition().x - CRANE_UPDATE_RADIUS < CCranes::aCranes[i].m_pCraneEntity->GetPosition().x &&
-		TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS > CCranes::aCranes[i].m_pCraneEntity->GetPosition().y &&
-		TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS < CCranes::aCranes[i].m_pCraneEntity->GetPosition().y);
+		(IsNearCamera(i));
 }
 
 void CCranes::UpdateCranes(void)
@@ -249,9 +306,15 @@ IsMoving(CVehicle *pVehicle)
 }
 
 static bool
+IsOutOfUse(CVehicle *pVehicle)
+{
+	return pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f;
+}
+
+static bool
 IsNoUsableCar(CVehicle *pVehicle)
 {
-	return !pVehicle->IsCar() || pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f;
+	return !pVehicle->IsCar() || IsOutOfUse(pVehicle);
 }
 
 static bool
@@ -262,24 +325,44 @@ IsOutsidePickupArea(CCrane *crane, CVehicle *pVehicle)
 }
 
 static void
+ExplainModelRefusal(CCrane *crane, CVehicle *pVehicle)
+{
+	if (!crane->m_bIsMilitaryCrane)
+		CGarages::TriggerMessage("CR_1", -1, MESSAGE_SHOW_DURATION, -1); // Crane cannot lift this vehicle.
+	else if (crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()))
+		CGarages::TriggerMessage("GA_20", -1, MESSAGE_SHOW_DURATION, -1); // We got more of these than we can shift. Sorry man, no deal.
+	else
+		CGarages::TriggerMessage("GA_19", -1, MESSAGE_SHOW_DURATION, -1); // We're not interested in that model.
+}
+
+static void
 ExplainRefusal(CCrane *crane, CVehicle *pVehicle)
 {
 	if (!pVehicle->bCraneMessageDone) {
 		pVehicle->bCraneMessageDone = true;
-		if (!crane->m_bIsMilitaryCrane)
-			CGarages::TriggerMessage("CR_1", -1, MESSAGE_SHOW_DURATION, -1); // Crane cannot lift this vehicle.
-		else if (crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()))
-			CGarages::TriggerMessage("GA_20", -1, MESSAGE_SHOW_DURATION, -1); // We got more of these than we can shift. Sorry man, no deal.
-		else
-			CGarages::TriggerMessage("GA_19", -1, MESSAGE_SHOW_DURATION, -1); // We're not interested in that model.
+		ExplainModelRefusal(crane, pVehicle);
 	}
+}
+
+static bool
+IsTakenByMilitary(CCrane *crane, CVehicle *pVehicle)
+{
+	return crane->m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex());
 }
 
 static bool
 IsCarOfNoUse(CCrane *crane, CVehicle *pVehicle)
 {
 	return !crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
-		crane->m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex());
+		IsTakenByMilitary(crane, pVehicle);
+}
+
+static void
+PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
+{
+	crane->m_pVehiclePickedUp = pVehicle;
+	pVehicle->RegisterReference((CEntity**)&crane->m_pVehiclePickedUp);
+	crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET;
 }
 
 void CCrane::FindCarInSectorList(CPtrList* pList)
@@ -302,9 +385,7 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 			ExplainRefusal(this, pVehicle);
 		}
 		else {
-			m_pVehiclePickedUp = pVehicle;
-			pVehicle->RegisterReference((CEntity**)&m_pVehiclePickedUp);
-			m_nCraneState = GOING_TOWARDS_TARGET;
+			PickUpVehicle(this, pVehicle);
 		}
 	}
 }

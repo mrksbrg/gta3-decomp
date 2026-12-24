@@ -17,6 +17,35 @@
 #include "Physical.h"
 #include "Bike.h"
 
+static bool
+CanCollideWith(CPhysical *A, CPhysical *B, CVUVECTOR &center, float radius)
+{
+	return B != A && B->m_scanCode != CWorld::GetCurrentScanCode() && B->bUsesCollision && B->GetIsTouching(center, radius);
+}
+
+static CPtrList*
+FindList(CPtrList *lists, int listtype)
+{
+	CPtrList *list;
+	switch(listtype){
+	case 0:	list = &lists[ENTITYLIST_VEHICLES]; break;
+	case 1:	list = &lists[ENTITYLIST_VEHICLES_OVERLAP]; break;
+	case 2:	list = &lists[ENTITYLIST_OBJECTS]; break;
+	case 3:	list = &lists[ENTITYLIST_OBJECTS_OVERLAP]; break;
+	}
+	return list;
+}
+
+static void
+SwitchToRealPhysics(CPhysical *B)
+{
+	if(B->GetStatus() == STATUS_SIMPLE){
+		B->SetStatus(STATUS_PHYSICS);
+		if(B->IsVehicle())
+			CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)B);
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 {
@@ -38,21 +67,13 @@ CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 	for(listtype = 3; listtype >= 0; listtype--){
 		// Go through vehicles and objects
 		CPtrList *list;
-		switch(listtype){
-		case 0:	list = &lists[ENTITYLIST_VEHICLES]; break;
-		case 1:	list = &lists[ENTITYLIST_VEHICLES_OVERLAP]; break;
-		case 2:	list = &lists[ENTITYLIST_OBJECTS]; break;
-		case 3:	list = &lists[ENTITYLIST_OBJECTS_OVERLAP]; break;
-		}
+		list = FindList(lists, listtype);
 
 		// Find first collision in list
 		CPtrNode *listnode;
 		for(listnode = list->first; listnode; listnode = listnode->next){
 			B = (CPhysical*)listnode->item;
-			if(B != A &&
-			   B->m_scanCode != CWorld::GetCurrentScanCode() &&
-			   B->bUsesCollision &&
-			   B->GetIsTouching(center, radius)){
+			if(CanCollideWith(A, B, center, radius)){
 				B->m_scanCode = CWorld::GetCurrentScanCode();
 				numCollisions = A->ProcessEntityCollision(B, aColPoints);
 				if(numCollisions > 0)
@@ -170,11 +191,7 @@ collision:
 		}
 	}
 
-	if(B->GetStatus() == STATUS_SIMPLE){
-		B->SetStatus(STATUS_PHYSICS);
-		if(B->IsVehicle())
-			CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)B);
-	}
+	SwitchToRealPhysics(B);
 
 	return true;
 }

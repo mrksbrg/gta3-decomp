@@ -38,12 +38,26 @@ UseRoundFromCar(CWeapon *weapon)
 	if ( weapon->m_nAmmoTotal < 25000 && weapon->m_nAmmoTotal > 0 ) weapon->m_nAmmoTotal--;
 }
 
+static bool
+CannotFire(CWeapon *weapon)
+{
+	return weapon->m_eWeaponState != WEAPONSTATE_READY && weapon->m_eWeaponState != WEAPONSTATE_FIRING;
+}
+
+static void
+CountShotOfPlayer(CWeapon *weapon, CAutomobile *shooter)
+{
+	weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
+	if ( shooter == FindPlayerVehicle() )
+		CStats::RoundsFiredByPlayer++;
+}
+
 bool
 CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 {
 	ASSERT(shooter!=nil);
 
-	if ( m_eWeaponState != WEAPONSTATE_READY && m_eWeaponState != WEAPONSTATE_FIRING )
+	if ( CannotFire(this) )
 		return false;
 
 	if ( m_nAmmoInClip <= 0 )
@@ -68,9 +82,7 @@ CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 			return true;
 		}
 
-		m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
-		if ( shooter == FindPlayerVehicle() )
-			CStats::RoundsFiredByPlayer++;
+		CountShotOfPlayer(this, shooter);
 	}
 
 	return true;
@@ -83,6 +95,19 @@ ReportShotPed(CPed *victimPed)
 		CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victimPed, FindPlayerPed(), 10000);
 	else
 		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victimPed, FindPlayerPed(), 10000);
+}
+
+static void
+MoveShotBack(CAutomobile *shooter, CVector &source, CVector &target)
+{
+	source -= 0.3f * shooter->GetForward();
+	target -= 0.3f * shooter->GetForward();
+}
+
+static bool
+CanBeHurt(CPed *victimPed, CEntity *victim, CAutomobile *shooter)
+{
+	return !victimPed->DyingOrDead() && victim != (CEntity *)shooter;
 }
 
 bool
@@ -120,8 +145,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 
 	if ( TheCamera.GetLookingLRBFirstPerson() && !left )
 	{
-		source -= 0.3f * shooter->GetForward();
-		target -= 0.3f * shooter->GetForward();
+		MoveShotBack(shooter, source, target);
 	}
 
 	target += CVector(float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
@@ -158,7 +182,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 		{
 			CPed *victimPed = (CPed*)victim;
 
-			if ( !victimPed->DyingOrDead() && victim != (CEntity *)shooter )
+			if ( CanBeHurt(victimPed, victim, shooter) )
 			{
 				CVector pos = victimPed->GetPosition();
 
@@ -263,6 +287,12 @@ AimLowerAtDuckingPed(CEntity *victim, float &victimZ)
 	}
 }
 
+static bool
+SeesOther(CPed *shooterPed, CEntity *victim)
+{
+	return (CEntity*)shooterPed != victim && shooterPed->CanSeeEntity(victim, DEGTORAD(22.5f));
+}
+
 void
 CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 {
@@ -290,7 +320,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 		CEntity *victim = entities[i];
 		ASSERT(victim!=nil);
 
-		if ( (CEntity*)shooterPed != victim && shooterPed->CanSeeEntity(victim, DEGTORAD(22.5f)) )
+		if ( SeesOther(shooterPed, victim) )
 		{
 			if ( !(victim->GetStatus() == STATUS_TRAIN_MOVING
 				|| IsParkedTrainHeliOrPlane(victim)) )
@@ -336,6 +366,27 @@ IsTrainHeliOrPlane(CEntity *victim)
 		|| victim->GetStatus() == STATUS_PLANE;
 }
 
+static bool
+IsBurntOut(CEntity *victim)
+{
+	return victim->IsVehicle() && victim->bRenderScorched;
+}
+
+static bool
+IsOutsideTank(CEntity *victim, CEntity *shooter, CEntity *driver)
+{
+	return shooter != victim && driver != victim;
+}
+
+static void
+AimAtHeight(CEntity *victim, CVector *source, CVector *target)
+{
+	float distToTarget = (*target - *source).Magnitude2D();
+	float distToSource = (victim->GetPosition() - *source).Magnitude2D();
+
+	(*target).z = (distToTarget / distToSource) * (0.3f + victim->GetPosition().z - (*source).z) + (*source).z;
+}
+
 void
 CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CVector *target)
 {
@@ -363,11 +414,11 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 
 		ASSERT(victim!=nil);
 
-		if ( shooter != victim && driver != victim )
+		if ( IsOutsideTank(victim, shooter, driver) )
 		{
 			if ( !IsTrainHeliOrPlane(victim) )
 			{
-				if ( !(victim->IsVehicle() && victim->bRenderScorched) )
+				if ( !(IsBurntOut(victim)) )
 				{
 					float distToVictim  = (shooter->GetPosition()-victim->GetPosition()).Magnitude2D();
 					float distToVictimZ = Abs(shooter->GetPosition().z - (distToVictim*normZ + victim->GetPosition().z));
@@ -396,10 +447,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 		CEntity *victim = entities[closestEntity];
 		ASSERT(victim!=nil);
 
-		float distToTarget = (*target - *source).Magnitude2D();
-		float distToSource = (victim->GetPosition() - *source).Magnitude2D();
-
-		(*target).z = (distToTarget / distToSource) * (0.3f + victim->GetPosition().z - (*source).z) + (*source).z;
+		AimAtHeight(victim, source, target);
 	}
 }
 

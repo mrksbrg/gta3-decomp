@@ -68,12 +68,17 @@ CanUseLeftFrontInstead(CVehicle *veh, CVector *enterOffset)
 	return (veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset);
 }
 
+static bool
+IsSomebodyInTheWay(CPed *ped, CVehicle *veh)
+{
+	return ped->m_vehDoor == CAR_DOOR_LF && veh->pDriver || IsPassengerAtDoor(ped, veh);
+}
+
 void
 CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 {
 	CVector *enterOffset = nil;
-	if (m_vehDoor == CAR_DOOR_LF && veh->pDriver
-		|| IsPassengerAtDoor(this, veh))
+	if (IsSomebodyInTheWay(this, veh))
 	{
 		enterOffset = &vecPedQuickDraggedOutCarAnimOffset;
 	}

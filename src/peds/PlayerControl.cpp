@@ -36,6 +36,24 @@ IsNotFighting(PedState state)
 	return state != PED_ATTACK && state != PED_AIM_GUN && state != PED_FIGHT;
 }
 
+static bool
+IsAimingThroughScope()
+{
+	return TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER;
+}
+
+static bool
+IsNotAimingThroughScope()
+{
+	return TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER;
+}
+
+static bool
+IsWeaponToFallBackTo(CPlayerPed *player)
+{
+	return player->m_nSelectedWepSlot == WEAPONTYPE_BASEBALLBAT && player->HasWeapon(WEAPONTYPE_BASEBALLBAT) || player->GetWeapon(player->m_nSelectedWepSlot).m_nAmmoTotal > 0 && player->m_nSelectedWepSlot != WEAPONTYPE_MOLOTOV && player->m_nSelectedWepSlot != WEAPONTYPE_GRENADE;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -63,9 +81,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 #else
 	} else if (padUsed->CycleWeaponLeftJustDown() && !m_pPointGunAt) {
 #endif
-		if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER) {
+		if (IsNotAimingThroughScope()) {
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; ; --m_nSelectedWepSlot) {
 				if (m_nSelectedWepSlot < WEAPONTYPE_UNARMED)
@@ -79,14 +95,11 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 	// Out of ammo, switch to another weapon
 	} else if (CWeaponInfo::GetWeaponInfo((eWeaponType)m_currentWeapon)->m_eWeaponFire != WEAPON_FIRE_MELEE) {
 		if (GetWeapon(m_currentWeapon).m_nAmmoTotal <= 0) {
-			if (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON
-				|| TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER
-				|| TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER)
+			if (IsAimingThroughScope())
 				return;
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; m_nSelectedWepSlot >= 0; --m_nSelectedWepSlot) {
-				if (m_nSelectedWepSlot == WEAPONTYPE_BASEBALLBAT && HasWeapon(WEAPONTYPE_BASEBALLBAT)
-					|| GetWeapon(m_nSelectedWepSlot).m_nAmmoTotal > 0 && m_nSelectedWepSlot != WEAPONTYPE_MOLOTOV && m_nSelectedWepSlot != WEAPONTYPE_GRENADE) {
+				if (IsWeaponToFallBackTo(this)) {
 					goto switchDetectDone;
 				}
 			}
@@ -101,10 +114,16 @@ switchDetectDone:
 	}
 }
 
+static bool
+HasToEvade(CPlayerPed *player)
+{
+	return player->m_nEvadeAmount != 0 && player->m_pEvadingFrom;
+}
+
 static void
 EvadeOrJump(CPlayerPed *player)
 {
-	if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
+	if (HasToEvade(player)) {
 		player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
 		player->m_nEvadeAmount = 0;
 		player->m_pEvadingFrom = nil;
@@ -113,12 +132,24 @@ EvadeOrJump(CPlayerPed *player)
 	}
 }
 
+static bool
+CanStartJump(CPlayerPed *player, CPad *padUsed)
+{
+	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown();
+}
+
 static void
 JumpOrDive(CPlayerPed *player, CPad *padUsed)
 {
-	if (!CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown()) {
+	if (CanStartJump(player, padUsed)) {
 		EvadeOrJump(player);
 	}
+}
+
+static bool
+StartsToSprint(CPad *padUsed, float padMove)
+{
+	return padUsed->GetSprint() && padMove > (1 * PAD_MOVE_TO_GAME_WORLD_MOVE);
 }
 
 void
@@ -131,7 +162,7 @@ CPlayerPed::PlayerControlFighter(CPad *padUsed)
 	if (padMove > 0.0f) {
 		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown) - TheCamera.Orientation;
 		m_takeAStepAfterAttack = padMove > (2 * PAD_MOVE_TO_GAME_WORLD_MOVE);
-		if (padUsed->GetSprint() && padMove > (1 * PAD_MOVE_TO_GAME_WORLD_MOVE))
+		if (StartsToSprint(padUsed, padMove))
 			bIsAttacking = false;
 	}
 
@@ -165,6 +196,53 @@ TurnWhileSpraying(CPlayerPed *player, bool doSmoothSpray, float leftRight, float
 	}
 }
 
+static bool
+IsStuckInJump(CPlayerPed *player)
+{
+	return player->bUsesCollision && !player->bHitSteepSlope && (!player->bHitSomethingLastFrame || player->m_vecDamageNormal.z > 0.6f) && player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
+}
+
+static bool
+CanSprintNow(CPlayerPed *player, CPad *padUsed)
+{
+	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint();
+}
+
+static bool
+WantsToMove(float padMoveInGameUnit, bool smoothSprayWithoutMove)
+{
+	return padMoveInGameUnit > 0.0f || smoothSprayWithoutMove;
+}
+
+static void
+PushOutOfJump(CPlayerPed *player)
+{
+	float angleSin = Sin(player->m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
+	float angleCos = Cos(player->m_fRotationCur);
+	player->ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
+}
+
+static void
+MoveInJump(CPlayerPed *player)
+{
+	if (player->bIsInTheAir) {
+		if (IsStuckInJump(player)) {
+
+			PushOutOfJump(player);
+		}
+	} else if (player->bIsLanding) {
+		player->m_fMoveSpeed = 0.0f;
+	}
+}
+
+static void
+JumpNow(CPlayerPed *player)
+{
+	player->ClearAttack();
+	player->ClearWeaponTarget();
+	EvadeOrJump(player);
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -189,7 +267,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	}
 #endif
 
-	if (padMoveInGameUnit > 0.0f || smoothSprayWithoutMove) {
+	if (WantsToMove(padMoveInGameUnit, smoothSprayWithoutMove)) {
 		float padHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown);
 		float neededTurn = CGeneral::LimitRadianAngle(padHeading - camOrientation);
 		TurnWhileSpraying(this, doSmoothSpray, leftRight, neededTurn);
@@ -202,28 +280,16 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	}
 
 	if (m_nPedState == PED_JUMP) {
-		if (bIsInTheAir) {
-			if (bUsesCollision && !bHitSteepSlope && (!bHitSomethingLastFrame || m_vecDamageNormal.z > 0.6f)
-				&& m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && m_vecMoveSpeed.MagnitudeSqr() < 0.01f) {
-
-				float angleSin = Sin(m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
-				float angleCos = Cos(m_fRotationCur);
-				ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
-			}
-		} else if (bIsLanding) {
-			m_fMoveSpeed = 0.0f;
-		}
+		MoveInJump(this);
 	}
 
-	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint()) {
+	if (CanSprintNow(this, padUsed)) {
 		m_nMoveState = PEDMOVE_SPRINT;
 	}
 	if (m_nPedState != PED_FIGHT)
 		SetRealMoveAnim();
 
 	if (CanJumpNow(this, padUsed)) {
-		ClearAttack();
-		ClearWeaponTarget();
-		EvadeOrJump(this);
+		JumpNow(this);
 	}
 }

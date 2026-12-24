@@ -1350,3 +1350,183 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,DoesDriverFlee,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAutomobile::SetBusDoorTimer,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPed::WarpPedToNearLeaderOffScreen,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPed::WarpPedToNearLeaderOffScreen,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,EnterCarOfLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,AttackThreatToLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,AttackThreatToLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,AttackThreatToLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::ClearLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CanKeepObjective,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,HasLeaderLeftCar,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedLeader.cpp:268 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_leader->m_objective == OBJECTIVE_NONE && m_objective == OBJECTIVE_NONE"
+2026-12-24,,P,CanLookAtTargetOfLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,IsLeaderDrivingAway,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,EnterCarOfLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,ManageObject,src/peds/PopulationObjects.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::ManagePopulation differs
+2026-12-24,,P,RemoveOldTempObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::ManagePopulation differs
+2026-12-24,,P,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::ManagePopulation differs
+2026-12-24,,P,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,ManageObject,src/peds/PopulationObjects.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::ManagePopulation differs
+2026-12-24,,E,CPopulation::ConvertToRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,RemoveOldTempObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::ManagePopulation differs
+2026-12-24,,E,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: AddSparks is new; CWeapon::DoBulletImpact differs; CWeapon::DoBulletImpact is gone; CGeneral::GetRandomNumberInRange is new and 2 more
+2026-12-24,,P,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs
+2026-12-24,,P,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs
+2026-12-24,,P,LeaveCoverSpot,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs
+2026-12-24,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs
+2026-12-24,,P,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CountHitOfPlayer,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,PushHitObject,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CCranes::AddThisOneCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::AddThisOneCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::AddThisOneCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::ActivateCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCrane::FindCarInSectorList,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,IsCarOfNoUse,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,IsCraneToUpdate,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,ExplainRefusal,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,IsNoUsableCar,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::AddThisOneCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::DeActivateCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::ActivateCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::AddThisOneCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectorList.cpp: CPhysical::ProcessCollisionSectorList differs
+2026-12-24,,P,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectorList.cpp: CPhysical::ProcessCollisionSectorList differs
+2026-12-24,,P,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectorList.cpp: CPhysical::ProcessCollisionSectorList differs
+2026-12-24,,D,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,StopAimingWithoutTarget,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::DoWeaponSmoothSpray,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionUpdate.cpp: CExplosion::Update differs
+2026-12-24,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionUpdate.cpp: CExplosion::Update differs
+2026-12-24,,P,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,cMusicManager::PlayerInCar,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,cMusicManager::DisplayRadioStationName,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::DisplayRadioStationName,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,cMusicManager::GetCarTuning,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::ChangeRadioChannel,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,cMusicManager::SetRadioChannelByScript,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,cMusicManager::DisplayRadioStationName,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPedPath::AddBlockade,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPedPath::AddBlockadeSectorList,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::FireFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::DoDoomAiming,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::DoTankDoomAiming,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::DoTankDoomAiming,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::DoTankDoomAiming,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::PlayerControlFighter,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::PlayerControlZelda,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::PlayerControlZelda,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::PlayerControlZelda,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,EvadeOrJump,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,JumpOrDive,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::PlayerControlZelda,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::PlayerControlZelda,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::PlayerControlZelda,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::GeneratePedCreationCoors differs
+2026-12-24,,P,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPathFind::FindRoadObjectClosestToCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPathFind::FindNextNodeWandering,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPathFind::FindRoadObjectClosestToCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPathFind::FindNextNodeWandering,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,FindDirectionOfNode,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMessages::WideStringCompare,src/text/MessageText.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/MessageText.cpp: CMessages::InsertPlayerControlKeysInString differs
+2026-12-24,,P,CMessages::AddToPreviousBriefArray,src/text/MessageText.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMessages::InsertStringInString,src/text/MessageText.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedLineUp.cpp: CPed::LineUpPedWithCar differs
+2026-12-24,,P,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,SetRotationAtDoor,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,FindGroundOrWaterZ,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,SetRotationAtDoor,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedLeader.cpp: CPed::UpdateFromLeader differs; CPed::UpdateFromLeader is new
+2026-12-24,,E,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::ConvertAllObjectsToDummyObjects,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs
+2026-12-24,,P,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs
+2026-12-24,,P,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs
+2026-12-24,,E,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs
+2026-12-24,,P,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs
+2026-12-24,,P,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs
+2026-12-24,,E,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs
+2026-12-24,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponMelee.cpp: CWeapon::FireMelee differs
+2026-12-24,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,KnockDownWeakPed,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
+2026-12-24,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CTrain::ProcessControl,src/vehicles/Train.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Train.cpp: CTrain::ProcessControl differs
+2026-12-24,,E,CTrain::PreRender,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CTrain::PreRender,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,PlayAlignAnim,src/peds/PedEnterCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedEnterCar.cpp: CPed::SetEnterCar_AllClear differs
+2026-12-24,,P,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CanBeTarget is new; CPlayerPed::FindNextWeaponLockOnTarget differs; CPlayerPed::FindNextWeaponLockOnTarget is gone; CPlayerPed::FindWeaponLockOnTarget differs
+2026-12-24,,D,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CObject::ObjectDamage,src/objects/Object.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/Object.cpp: CObject::ObjectDamage differs
+2026-12-24,,P,CPed::GetNearestDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs
+2026-12-24,,P,CPhysical::ProcessControl,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessControl differs
+2026-12-24,,P,CPathFind::PreparePathData,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; ShowUziShot is new
+2026-12-24,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; ShowColtShot is new
+2026-12-24,,P,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSimpleCar.cpp: CPhysical::ProcessCollisionSectorList_SimpleCar differs
+2026-12-24,,D,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSimpleCar.cpp: CPhysical::ProcessCollisionSectorList_SimpleCar differs
+2026-12-24,,E,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::PedAnimGetInCB,src/peds/PedGetInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::LoadCollisionWhenINeedIt,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::LoadCollisionWhenINeedIt,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::LoadCollisionWhenINeedIt,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CEntity::PreRender,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CEntity::PreRender,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::PlayFrontEndTrack,src/audio/MusicTracks.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::ServiceAmbience,src/audio/MusicTracks.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerFirstPerson.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -54,6 +54,22 @@ ClearPathNodes(CPedPathNode *pathNodesList)
 	}
 }
 
+static bool
+HasReachedStart(CPedPathNode *pPreviousNode, CPedPathNode *pStartPathNode)
+{
+	return pPreviousNode && pPreviousNode == pStartPathNode;
+}
+
+static void
+StartPathList(CPedPathNode *pEndPathNode, CPedPathNode *pathNodesList)
+{
+	pEndPathNode->bBlockade = false;
+	pEndPathNode->id = 0;
+	pEndPathNode->prev = nil;
+	pEndPathNode->next = pathNodesList;
+	pathNodesList[0].prev = pEndPathNode;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -87,11 +103,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	ClearPathNodes(pathNodesList);
 	CPedPathNode *pStartPathNode = &pathNodes[nodeStartX][nodeStartY];
 	CPedPathNode *pEndPathNode = &pathNodes[nodeEndX][nodeEndY];
-	pEndPathNode->bBlockade = false;
-	pEndPathNode->id = 0;
-	pEndPathNode->prev = nil;
-	pEndPathNode->next = pathNodesList;
-	pathNodesList[0].prev = pEndPathNode;
+	StartPathList(pEndPathNode, pathNodesList);
 	int32 pathNodeIndex = 0;
 	CPedPathNode *pPreviousNode = nil;
 	for (; pathNodeIndex < 414; pathNodeIndex++)
@@ -123,7 +135,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 				break;
 		}
 
-		if (pPreviousNode && pPreviousNode == pStartPathNode)
+		if (HasReachedStart(pPreviousNode, pStartPathNode))
 			break;
 	}
 	if (pathNodeIndex == 414)
@@ -185,13 +197,19 @@ CPedPath::AddNodeToList(CPedPathNode *pNode, int16 index, CPedPathNode *pList)
 	pNode->id = index;
 }
 
+static bool
+IsNewObstacle(CEntity *pEntity)
+{
+	return pEntity->m_scanCode != CWorld::GetCurrentScanCode() && pEntity->bUsesCollision;
+}
+
 void
 CPedPath::AddBlockadeSectorList(CPtrList& list, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
 	CPtrNode* listNode = list.first;
 	while (listNode) {
 		CEntity* pEntity = (CEntity*)listNode->item;
-		if (pEntity->m_scanCode != CWorld::GetCurrentScanCode() && pEntity->bUsesCollision) {
+		if (IsNewObstacle(pEntity)) {
 			pEntity->m_scanCode = CWorld::GetCurrentScanCode();
 			AddBlockade(pEntity, pathNodes, pPosition);
 		}
@@ -205,6 +223,12 @@ MayReachArea(CVector *pPosition, const float fBoundRadius, const CVector &vecBou
 	return vecBoundCentre.x + fBoundRadius >= pPosition->x && 
 		vecBoundCentre.y + fBoundRadius >= pPosition->y &&
 		vecBoundCentre.x - fBoundRadius <= pPosition->x + 28.0f;
+}
+
+static bool
+IsWithinLength(const float fBoundMinY, const float fBoundMaxY, float fDotProduct)
+{
+	return fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct;
 }
 
 void 
@@ -228,7 +252,7 @@ CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *p
 					CVector2D point(pointX, pointY);
 					if (fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))) {
 						float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
-						if (fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct)
+						if (IsWithinLength(fBoundMinY, fBoundMaxY, fDotProduct))
 							pathNodes[x][y].bBlockade = true;
 					}
 				}

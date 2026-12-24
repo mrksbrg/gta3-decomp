@@ -77,11 +77,17 @@ FallTowardsGround(CPed *ped, CVector &neededPos, CVector &autoZPos)
 	}
 }
 
+static bool
+IsCapsized(CVehicle *veh)
+{
+	return veh->m_vehType == VEHICLE_TYPE_BOAT && veh->IsUpsideDown();
+}
+
 static void
 FindGroundOrWaterZ(CVehicle *veh, CVector &autoZPos)
 {
 	if (veh->bIsInWater) {
-		if (veh->m_vehType == VEHICLE_TYPE_BOAT && veh->IsUpsideDown())
+		if (IsCapsized(veh))
 			autoZPos.z += 1.0f;
 	} else {
 		CPedPlacement::FindZCoorForPed(&autoZPos);
@@ -132,26 +138,38 @@ SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 	}
 }
 
+static bool
+IsAtRightDoor(CPed *ped)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR;
+}
+
+static void
+SetRotationWithoutDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	if (vehIsUpsideDown) {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	} else if (veh->bIsBus) {
+		ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
+	} else {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	}
+}
+
 static void
 SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
 {
 	if (veh->GetUp().z <= -0.8f)
 		vehIsUpsideDown = true;
 
-	if (ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR) {
+	if (IsAtRightDoor(ped)) {
 		SetRotationAtRightDoor(ped, veh, vehIsUpsideDown);
 	} else if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
 		SetRotationAtLeftDoor(ped, veh, vehIsUpsideDown);
 	} else {
 		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
 
-		if (vehIsUpsideDown) {
-			ped->m_fRotationDest = veh->GetForward().Heading();
-		} else if (veh->bIsBus) {
-			ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
-		} else {
-			ped->m_fRotationDest = veh->GetForward().Heading();
-		}
+		SetRotationWithoutDoor(ped, veh, vehIsUpsideDown);
 	}
 }
 
@@ -168,6 +186,27 @@ TurnTowardsCar(CPed *ped, bool stillGettingInOut, CVehicle *veh, CVector &needed
 	}
 }
 
+static bool
+IsGettingOut(PedLineUpPhase phase)
+{
+	return phase == LINE_UP_TO_CAR_END || phase == LINE_UP_TO_CAR_2;
+}
+
+static bool
+MaySitAlready(CPed *ped, PedLineUpPhase phase)
+{
+	return !ped->bChangedSeat && phase != LINE_UP_TO_CAR_2;
+}
+
+static void
+PlaceAtDoor(CPed *ped, CVehicle *veh)
+{
+	CMatrix vehDoorMat(veh->GetMatrix());
+	vehDoorMat.GetPosition() += Multiply3x3(vehDoorMat, ped->GetLocalPositionToOpenCarDoor(veh, ped->m_vehDoor, 0.0f));
+	// VC couch anims are inverted, so they're fixing it here.
+	ped->GetMatrix() = vehDoorMat;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -181,7 +220,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	if (CReplay::IsPlayingBack())
 		return;
 
-	if (!bChangedSeat && phase != LINE_UP_TO_CAR_2) {
+	if (MaySitAlready(this, phase)) {
 		if (IsPlayingSitAnim(this)) {
 			SetPedPositionInCar();
 			return;
@@ -286,7 +325,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 	FindGroundOrWaterZ(veh, autoZPos);
 
-	if (phase == LINE_UP_TO_CAR_END || phase == LINE_UP_TO_CAR_2) {
+	if (IsGettingOut(phase)) {
 		neededPos.z = GetPosition().z;
 
 		// Getting out
@@ -346,10 +385,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		SetPosition(neededPos);
 		SetHeading(m_fRotationCur);
 	} else {
-		CMatrix vehDoorMat(veh->GetMatrix());
-		vehDoorMat.GetPosition() += Multiply3x3(vehDoorMat, GetLocalPositionToOpenCarDoor(veh, m_vehDoor, 0.0f));
-		// VC couch anims are inverted, so they're fixing it here.
-		GetMatrix() = vehDoorMat;
+		PlaceAtDoor(this, veh);
 	}
 
 }

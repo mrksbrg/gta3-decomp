@@ -80,3 +80,31 @@ lap2-078,src/vehicles/CraneUpdate.cpp,smell overall code complexity,2026-12-24 0
 lap2-079,src/weapons/ProjectileInfo.cpp,smell overall code complexity,2026-12-24 01:01,c466856ea1,6.87,4,2026-12-24 01:01,d82fffab4c,7.34,kept
 lap2-080,src/vehicles/VehicleDamage.cpp,smell overall code complexity,2026-12-24 01:01,0da057f6c6,8.44,4,2026-12-24 01:02,fe281b11e1,8.98,kept
 lap2-081,src/vehicles/CarDoors.cpp,smell overall code complexity,2026-12-24 01:02,119b625f82,8.25,2,2026-12-24 01:02,823bb6995e,8.78,kept
+lap2-082,src/peds/PedLeader.cpp,smell overall code complexity,2026-12-24 01:03,c88ab694ff,6.45,19,2026-12-24 01:06,a2f11c9ca6,6.98,kept
+lap2-083,src/peds/PopulationObjects.cpp,smell overall code complexity,2026-12-24 01:06,1d0c92d3c3,6.69,12,2026-12-24 01:08,08f4f3c068,6.74,kept
+lap2-084,src/weapons/WeaponImpact.cpp,smell overall code complexity,2026-12-24 01:08,cc5a763d8c,6.11,11,2026-12-24 01:11,225fd0d1a0,6.52,kept
+lap2-085,src/vehicles/Cranes.cpp,smell overall code complexity,2026-12-24 01:11,5926195d2d,7.54,13,2026-12-24 01:12,64dde9e810,8.02,kept
+lap2-086,src/entities/PhysicalSectorList.cpp,smell duplicated collision steps,2026-12-24 01:12,af459e6e6d,5.99,6,2026-12-24 01:14,f4d04c1b76,6.05,kept
+lap2-087,src/peds/PlayerWeapon.cpp,smell complex conditional,2026-12-24 01:14,ddd2626997,5.72,11,2026-12-24 01:15,c973bc9b00,6.19,kept
+lap2-088,src/weapons/ExplosionUpdate.cpp,smell deep nesting,2026-12-24 01:15,92948f02d2,7.7,1,2026-12-24 01:16,44d3adc9a9,7.73,kept
+lap2-089,src/audio/RadioStation.cpp,smell complex conditional,2026-12-24 01:16,ca92e4e73a,6.17,7,2026-12-24 01:17,ea6d7054de,6.25,kept
+lap2-090,src/control/PathPedRoute.cpp,smell complex conditional,2026-12-24 01:17,c372484b21,6.28,4,2026-12-24 01:17,dc640546fd,6.45,kept
+lap2-091,src/weapons/WeaponCar.cpp,smell complex conditional,2026-12-24 01:17,d1410f4b90,6.16,8,2026-12-24 01:19,4c60d4f160,6.21,kept
+lap2-092,src/peds/PopulationAdd.cpp,smell complex conditional,2026-12-24 01:19,8add519d0d,6.39,5,2026-12-24 01:19,89463920b6,6.27,undone
+lap2-093,src/peds/PopulationZones.cpp,smell complex conditional,2026-12-24 01:19,147aab3c06,6.85,6,2026-12-24 01:20,c51166b179,6.69,undone
+lap2-094,src/peds/PlayerControl.cpp,smell complex conditional,2026-12-24 01:20,0384e8c675,6.03,12,2026-12-24 01:22,d22d3e8af5,7.32,kept
+lap2-095,src/control/PathNodes.cpp,smell complex conditional,2026-12-24 01:22,803e0d32ce,5.39,7,2026-12-24 01:23,24e4fcd479,5.82,kept
+lap2-096,src/text/MessageText.cpp,smell complex conditional,2026-12-24 01:23,dee73ac11e,5.44,3,2026-12-24 01:24,598ff3b1c4,5.68,kept
+lap2-097,src/peds/PedLineUp.cpp,smell complex conditional,2026-12-24 01:24,75899f2e58,6.61,6,2026-12-24 01:25,0f0ca42748,6.64,kept
+lap2-098,src/weapons/WeaponSpread.cpp,smell deep nesting,2026-12-24 01:25,0e50015bcf,7.43,1,2026-12-24 01:25,090895e160,7.22,undone
+lap2-099,src/peds/PedLeader.cpp,smell overall code complexity,2026-12-24 01:25,fe8d9505af,6.98,0,2026-12-24 01:26,a35a5904d7,6.98,undone
+lap2-100,src/peds/PopulationObjects.cpp,smell overall code complexity,2026-12-24 01:26,5553f6f61f,6.74,3,2026-12-24 01:26,7213f6ee76,7.19,kept
+lap2-101,src/peds/PedHitByCar.cpp,smell complex conditional,2026-12-24 01:26,154dccb317,5.49,7,2026-12-24 01:29,efca98c7f0,5.66,kept
+lap2-102,src/weapons/WeaponMelee.cpp,smell overall code complexity,2026-12-24 01:29,1f6f0ea564,7.24,10,2026-12-24 01:30,fb1acd957a,8.0,kept
+lap2-103,src/peds/PedFightStrike.cpp,smell complex conditional,2026-12-24 01:30,2b9dc24716,7.04,2,2026-12-24 01:30,22f2dcdb59,7.49,kept
+lap2-104,src/vehicles/Train.cpp,smell bumpy road,2026-12-24 01:31,18077dc9e3,7.05,3,2026-12-24 01:31,99f1b9e4f9,7.22,kept
+lap2-105,src/peds/PedEnterCar.cpp,smell complex conditional,2026-12-24 01:31,34aac9be7a,7.42,2,2026-12-24 01:32,0c232032ed,7.5,kept
+lap2-106,src/peds/PedSetObjective.cpp,smell complex conditional,2026-12-24 01:32,29d5c3277a,5.46,2,2026-12-24 01:32,eb34e1d7a2,5.51,kept
+lap2-107,src/entities/PhysicalSimpleCar.cpp,smell complex conditional,2026-12-24 01:34,d11ee69868,7.79,3,2026-12-24 01:35,ede52776bb,7.99,kept
+lap2-108,src/audio/MusicTracks.cpp,smell bumpy road,2026-12-24 01:36,f7142fda3e,9.38,2,2026-12-24 01:36,277ba68095,9.53,kept
+lap2-109,src/vehicles/CarRender.cpp,smell large method,2026-12-24 01:36,5b58918e29,8.32,2,2026-12-24 01:37,fb0d120aa2,7.98,undone

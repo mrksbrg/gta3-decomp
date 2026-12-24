@@ -168,6 +168,12 @@ IsTileInfoAllocated()
 		DetachedNodesCars && DetachedNodesPeds;
 }
 
+static bool
+IsJunction(int numIntern, int numExtern)
+{
+	return numIntern > 1 && numExtern != 2;
+}
+
 void
 CPathFind::PreparePathData(void)
 {
@@ -196,7 +202,7 @@ CPathFind::PreparePathData(void)
 				if(InfoForTileCars[i*12 + j].type == NodeTypeIntern)
 					numIntern++;
 			}
-			if(numIntern > 1 && numExtern != 2)
+			if(IsJunction(numIntern, numExtern))
 				printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
 		}
 
