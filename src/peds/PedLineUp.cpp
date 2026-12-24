@@ -132,13 +132,19 @@ SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 	}
 }
 
+static bool
+IsAtRightDoor(CPed *ped)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR;
+}
+
 static void
 SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
 {
 	if (veh->GetUp().z <= -0.8f)
 		vehIsUpsideDown = true;
 
-	if (ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR) {
+	if (IsAtRightDoor(ped)) {
 		SetRotationAtRightDoor(ped, veh, vehIsUpsideDown);
 	} else if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
 		SetRotationAtLeftDoor(ped, veh, vehIsUpsideDown);
