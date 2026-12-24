@@ -111,6 +111,16 @@ FindBrightLightAlpha(int i, CBrightLight *brightLights)
 	return a;
 }
 
+static void
+SetBrightLightRenderStates(void)
+{
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
+}
+
 void
 CBrightLights::Render(void)
 {
@@ -120,11 +130,7 @@ CBrightLights::Render(void)
 	if(NumBrightLights == 0)
 		return;
 
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
+	SetBrightLightRenderStates();
 
 	TempBufferVerticesStored = 0;
 	TempBufferIndicesStored = 0;
