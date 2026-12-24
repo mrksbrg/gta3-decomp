@@ -187,3 +187,4 @@ lap2-185,src/control/PathLinks.cpp,smell conditions about double roads have no n
 lap2-186,src/peds/PedStartAttack.cpp,smell conditions of an attack have no names,2026-12-24 16:06,f4dd04df0d,7.49,2,2026-12-24 16:07,f3375da60d,7.85,kept
 lap2-187,src/peds/PedObjective.cpp,smell conditions about objectives have no names,2026-12-24 16:07,1c0de04414,3.4,1,2026-12-24 16:08,cc60df56f7,3.43,kept
 lap2-188,src/peds/PedReact.cpp,smell conditions of a hold-up have no names,2026-12-24 16:09,c94f8a9b86,8.45,1,2026-12-24 16:09,d663c55e69,8.5,kept
+lap2-189,src/vehicles/Boat.cpp,smell conditions of a floating boat have no names,2026-12-24 16:09,11c1daf1df,5.38,,,,,open
