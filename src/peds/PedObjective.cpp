@@ -546,6 +546,19 @@ ShootAtCarOfTarget(CPed *ped, CVehicle *vehOfTarget, CWeaponInfo *wepInfo, float
 	}
 }
 
+static void
+GetCloserToTarget(CPed *ped, float maxDistToKeep)
+{
+	if (ped->bUsePedNodeSeek) {
+		CVector bestCoords(0.0f, 0.0f, 0.0f);
+		SeekPedOverPathNodes(ped, bestCoords);
+
+		ped->SetSeek(ped->m_vecSeekPos, ped->m_distanceToCountSeekDone);
+	} else {
+		ped->SetSeek(ped->m_pedInObjective, maxDistToKeep);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -822,14 +835,7 @@ CPed::ProcessObjective(void)
 					if (m_pedInObjective->EnteringCar())
 						maxDistToKeep = 2.0f;
 
-					if (bUsePedNodeSeek) {
-						CVector bestCoords(0.0f, 0.0f, 0.0f);
-						SeekPedOverPathNodes(this, bestCoords);
-
-						SetSeek(m_vecSeekPos, m_distanceToCountSeekDone);
-					} else {
-						SetSeek(m_pedInObjective, maxDistToKeep);
-					}
+					GetCloserToTarget(this, maxDistToKeep);
 					bCrouchWhenShooting = false;
 					if (m_pedInObjective->m_pCurrentPhysSurface && distWithTargetSc < 5.0f) {
 						if (wepRange <= 5.0f) {
