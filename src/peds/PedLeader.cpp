@@ -335,11 +335,17 @@ CanAppearAt(CPed *ped, const CVector &appropriatePos, const CVector &warpToPos)
 		&& !CWorld::TestSphereAgainstWorld(appropriatePos, 0.6f, ped, true, true, false, true, false, false);
 }
 
+static bool
+MustStayHere(CPed *ped)
+{
+	return ped->GetIsOnScreen() || ped->m_leaveCarTimer > CTimer::GetTimeInMilliseconds();
+}
+
 bool
 CPed::WarpPedToNearLeaderOffScreen(void)
 {
 	bool teleported = false;
-	if (GetIsOnScreen() || m_leaveCarTimer > CTimer::GetTimeInMilliseconds())
+	if (MustStayHere(this))
 		return false;
 
 	CVector warpToPos = m_leader->GetPosition();
@@ -371,7 +377,7 @@ bool
 CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 {
 	bool teleported = false;
-	if (GetIsOnScreen() || m_leaveCarTimer > CTimer::GetTimeInMilliseconds())
+	if (MustStayHere(this))
 		return false;
 
 	CVector warpToPos = warpTo->GetPosition();
