@@ -65,6 +65,14 @@ ApplyTimeScale(cAudioManager *manager, float timeScale)
 }
 #endif
 
+#ifdef AUDIO_REFLECTIONS
+static bool
+IsReflectionToDelay(tSound &sample)
+{
+	return sample.m_nCounter > 255 && sample.m_nLoopCount > 0 && sample.m_nReflectionDelay > 0;
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -190,7 +198,7 @@ cAudioManager::ProcessActiveQueues()
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
 		if (IsSampleToStart(this, sample)) {
 #ifdef AUDIO_REFLECTIONS
-			if (sample.m_nCounter > 255 && sample.m_nLoopCount > 0 && sample.m_nReflectionDelay > 0) { // check if reflection
+			if (IsReflectionToDelay(sample)) { // check if reflection
 				sample.m_nReflectionDelay--;
 				sample.m_nFramesToPlay = 1;
 			} else
