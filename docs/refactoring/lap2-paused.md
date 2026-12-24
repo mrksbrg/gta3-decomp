@@ -26,7 +26,7 @@ lines, so a helper is only accepted when the compiled code stays identical.
 | `src/weapons/ProjectileInfo.cpp` | `Update` is mostly not executed | a rocket and a petrol bomb that hit something |
 | `src/peds/PedGetInCar.cpp` | moving over to the driver's seat is not executed | getting in on the right side, with a driver who stays |
 | `src/weapons/WeaponInstantHit.cpp` | two of the four guns are not executed | shots with the AK-47 and the M16 |
-| `src/peds/PedCollide.cpp`, `src/peds/PedCover.cpp` | the rarer branches are not executed | peds that bump into cars and walls, and gang members who take cover |
+| `src/peds/PedCollide.cpp` | the rarer branches are not executed | peds that bump into cars and walls |
 | `src/vehicles/VehicleFlying.cpp` | not executed | the player flies the Dodo and a toy helicopter |
 | `src/peds/PedFormation.cpp` | peds that are moved next to their leader are not executed | a gang that follows the player around a corner |
 | `src/peds/PedOpenCarDoor.cpp`, `src/peds/PedCloseCarDoor.cpp`, `src/peds/PedAlignToCar.cpp` | locked cars and cars that drive off are not executed | a ped that tries a locked car, and one whose car leaves |
@@ -37,14 +37,14 @@ lines, so a helper is only accepted when the compiled code stays identical.
 | --- | --- |
 | `src/collision/Collision.cpp`, `CollisionLine.cpp`, `CollisionLineModel.cpp`, `CollisionVertical.cpp`, `CollisionModels.cpp`, `CollisionTestLine.cpp` | the code stands in the `#else` of `VU_COLLISION`; the guard counts what each branch holds, so nothing can leave it |
 | `src/renderer/HudAfterFade.cpp`, `src/audio/MusicManager.cpp`, `src/audio/AudioActive.cpp`, `src/text/MessageText.cpp`, `src/peds/PedLineUp.cpp`, `src/weapons/BulletInfo.cpp` | long functions with `#ifdef` blocks inside; code is not moved into or out of those |
-| `src/weapons/Explosion.cpp` | the members are private, and helpers that take their values one by one count as a new problem |
 | `src/renderer/Fluff.cpp` | several loops that look alike; the file has to be split first |
 | `src/peds/PedObjective.cpp` | the large functions wait until a series of steps can be larger |
 | `src/entities/PhysicalImpact.cpp` and other callers with many arguments | long argument lists wait for the mutation results |
 | `src/vehicles/VehicleDamage.cpp` | the doors compile differently when their four blocks become one |
 | `src/animation/FrameUpdate.cpp`, `src/peds/PlayerAnim.cpp`, `src/audio/MusicInGame.cpp`, `src/audio/RadioDisplay.cpp`, `src/text/MessageInsert.cpp`, `src/peds/PlayerWeapon.cpp`, `src/peds/PedRestoreObjective.cpp` | the next steps would need a new `#if` around a helper, which the checks refuse |
-| `src/peds/PedFight.cpp`, `src/vehicles/CarPreRender.cpp`, `src/peds/PedCloseCarDoor.cpp` | one more helper brings the file to seven functions, and then its average complexity counts against it; it needs many steps at once, or a split |
-| `src/text/Messages.cpp` | `RemoveBigMessage` holds the same loop twice; one helper for both compiles differently, and a helper for one of them counts as a copy |
-| `src/peds/PedAttack.cpp`, `src/peds/PedFightHit.cpp` | expressions with several random numbers stay where they are |
+| `src/peds/PedCloseCarDoor.cpp` | one more helper brings the file to seven functions, and then its average complexity counts against it; it needs many steps at once, or a split |
+| `src/vehicles/CarPreRender.cpp`, `src/objects/ObjectDamage.cpp`, `src/peds/PedFightHit.cpp` | expressions with several random numbers; the checks refuse every step in such a function that compiles differently |
+| `src/peds/PedFight.cpp` | `Fight` chooses the next move in one block of 200 lines; a helper for the parts that only scripted fights use compiles differently, and no run executes them |
+| `src/peds/PedStartFight.cpp`, `src/peds/PedFightStrike.cpp`, `src/peds/PedFormation.cpp` | what is left are conditions that only a comparison could name, and pairs of helpers that would look alike |
 | `src/vehicles/Boat.cpp`, `src/vehicles/Heli.cpp`, `src/vehicles/Plane.cpp`, `src/renderer/Fluff.cpp` | a split is blocked by random numbers or by names that only this file knows |
-| `src/entities/PhysicalSectors.cpp`, `src/collision/ColModel.cpp`, `src/peds/PedRoute.cpp` | every helper tried compiles differently, and no run is known to execute the lines |
+| `src/entities/PhysicalSectors.cpp`, `src/peds/PedRoute.cpp` | every helper tried compiles differently, and no run is known to execute the lines |
