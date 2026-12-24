@@ -174,6 +174,12 @@ IsGettingOut(PedLineUpPhase phase)
 	return phase == LINE_UP_TO_CAR_END || phase == LINE_UP_TO_CAR_2;
 }
 
+static bool
+MaySitAlready(CPed *ped, PedLineUpPhase phase)
+{
+	return !ped->bChangedSeat && phase != LINE_UP_TO_CAR_2;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -187,7 +193,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	if (CReplay::IsPlayingBack())
 		return;
 
-	if (!bChangedSeat && phase != LINE_UP_TO_CAR_2) {
+	if (MaySitAlready(this, phase)) {
 		if (IsPlayingSitAnim(this)) {
 			SetPedPositionInCar();
 			return;
