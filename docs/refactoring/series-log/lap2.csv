@@ -153,4 +153,4 @@ lap2-151,src/peds/PedEnterCar.cpp,smell PlayAlignAnim does two things,2026-12-24
 lap2-152,src/peds/PedLeader.cpp,smell UpdateFromLeader has many branches,2026-12-24 12:53,af1b5ad161,7.84,2,2026-12-24 12:56,f5e401be48,7.84,undone
 lap2-153,src/peds/PedReact.cpp,smell ReactToPointGun has many branches,2026-12-24 12:56,95f8f8c963,8.45,2,2026-12-24 12:57,3991e36127,8.45,undone
 lap2-154,src/peds/PlayerMove.cpp,smell SetRealMoveAnim has many branches,2026-12-24 12:57,a7d7cd3cc8,7.79,1,2026-12-24 12:58,490f300da2,7.83,kept
-lap2-155,src/peds/PlayerProcess.cpp,smell ProcessControl has many branches,2026-12-24 12:58,42484150fc,7.81,,,,,open
+lap2-155,src/peds/PlayerProcess.cpp,smell ProcessControl has many branches,2026-12-24 12:58,42484150fc,7.81,3,2026-12-24 12:59,23f2d37051,7.88,kept
