@@ -173,6 +173,18 @@ WaitForNextMove(CPed *ped)
 		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
 }
 
+static void
+FaceVictim(CPed *ped, CPed *nearPed, float nextAngle)
+{
+	ped->m_fRotationDest = nextAngle;
+	if (ped->IsPlayer()) {
+		ped->m_fRotationCur = ped->m_fRotationDest;
+		ped->m_lookTimer = 0;
+		ped->SetLookFlag(nearPed, true);
+		ped->SetLookTimer(1500);
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -385,13 +397,7 @@ CPed::Fight(void)
 				}
 
 				if (!canAffectMultiplePeople) {
-					m_fRotationDest = nextAngle;
-					if (IsPlayer()) {
-						m_fRotationCur = m_fRotationDest;
-						m_lookTimer = 0;
-						SetLookFlag(nearPed, true);
-						SetLookTimer(1500);
-					}
+					FaceVictim(this, nearPed, nextAngle);
 					break;
 				}
 			}
