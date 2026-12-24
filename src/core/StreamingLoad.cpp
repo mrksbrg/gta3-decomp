@@ -179,6 +179,13 @@ NoteKindOfModel(int streamId, int &haveBigFile, int &havePed)
 		haveBigFile = 1;
 }
 
+static void
+ClearSlotsFrom(int32 ch, int i)
+{
+	for(; i < 4; i++)
+		CStreaming::ms_channel[ch].streamIds[i] = -1;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -264,8 +271,7 @@ CStreaming::RequestModelStream(int32 ch)
 	}
 
 	// clear remaining slots
-	for(; i < 4; i++)
-		ms_channel[ch].streamIds[i] = -1;
+	ClearSlotsFrom(ch, i);
 	// Now read the data
 	assert(!(ms_bLoadingBigModel && ch == 1));	// this would clobber the buffer
 	if(CdStreamRead(ch, ms_pStreamingBuffer[ch], imgOffset+posn, totalSize) == STREAM_NONE)
