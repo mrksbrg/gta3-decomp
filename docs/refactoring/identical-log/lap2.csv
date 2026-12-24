@@ -1515,3 +1515,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; ShowUziShot is new
 2026-12-24,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; ShowColtShot is new
 2026-12-24,,P,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSimpleCar.cpp: CPhysical::ProcessCollisionSectorList_SimpleCar differs
+2026-12-24,,D,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSimpleCar.cpp: CPhysical::ProcessCollisionSectorList_SimpleCar differs
+2026-12-24,,E,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,identical,19.44.35230,d06a7ceb3560,
