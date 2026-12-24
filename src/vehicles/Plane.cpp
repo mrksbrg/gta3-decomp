@@ -186,6 +186,29 @@ SetPlaneAxes(CMatrix &matrix, CVector right, const CVector &fwd)
 	matrix.GetForward() = fwd;
 }
 
+static void
+SwitchToHighDetailModel(CPlane *plane)
+{
+	if(plane->m_rwObject && RwObjectGetType(plane->m_rwObject) == rpATOMIC){
+		// Get rid of LOD model
+		plane->GetMatrix().Detach();
+		if(plane->m_rwObject){	// useless check
+			if(RwObjectGetType(plane->m_rwObject) == rpATOMIC){	// useless check
+				RwFrame *f = RpAtomicGetFrame((RpAtomic*)plane->m_rwObject);
+				RpAtomicDestroy((RpAtomic*)plane->m_rwObject);
+				RwFrameDestroy(f);
+			}
+			plane->m_rwObject = nil;
+		}
+	}
+	// Set high detail model
+	if(plane->m_rwObject == nil){
+		int id = plane->GetModelIndex();
+		plane->m_modelIndex = -1;
+		plane->SetModelIndex(id);
+	}
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -533,24 +556,7 @@ CPlane::ProcessControl(void)
 		// Switch to LOD model
 		SwitchToLODModel(this, mi);
 	}else if(CStreaming::HasModelLoaded(GetModelIndex())){
-		if(m_rwObject && RwObjectGetType(m_rwObject) == rpATOMIC){
-			// Get rid of LOD model
-			GetMatrix().Detach();
-			if(m_rwObject){	// useless check
-				if(RwObjectGetType(m_rwObject) == rpATOMIC){	// useless check
-					RwFrame *f = RpAtomicGetFrame((RpAtomic*)m_rwObject);
-					RpAtomicDestroy((RpAtomic*)m_rwObject);
-					RwFrameDestroy(f);
-				}
-				m_rwObject = nil;
-			}
-		}
-		// Set high detail model
-		if(m_rwObject == nil){
-			int id = GetModelIndex();
-			m_modelIndex = -1;
-			SetModelIndex(id);
-		}
+		SwitchToHighDetailModel(this);
 	}else{
 		CStreaming::RequestModel(GetModelIndex(), STREAMFLAGS_DEPENDENCY);
 	}
