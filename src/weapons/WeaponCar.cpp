@@ -44,6 +44,14 @@ CannotFire(CWeapon *weapon)
 	return weapon->m_eWeaponState != WEAPONSTATE_READY && weapon->m_eWeaponState != WEAPONSTATE_FIRING;
 }
 
+static void
+CountShotOfPlayer(CWeapon *weapon, CAutomobile *shooter)
+{
+	weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
+	if ( shooter == FindPlayerVehicle() )
+		CStats::RoundsFiredByPlayer++;
+}
+
 bool
 CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 {
@@ -74,9 +82,7 @@ CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 			return true;
 		}
 
-		m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
-		if ( shooter == FindPlayerVehicle() )
-			CStats::RoundsFiredByPlayer++;
+		CountShotOfPlayer(this, shooter);
 	}
 
 	return true;
