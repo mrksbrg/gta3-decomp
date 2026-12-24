@@ -102,6 +102,23 @@ IsMissionAudioPlaying(uint8 bMissionAudioPhysicalPlayingStatus)
 	return g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_PLAYING;
 }
 
+static uint32
+GetMessageFrequency(cAudioManager *manager, uint32 sample, bool8 &bChannelOpen)
+{
+	uint32 freq;
+
+	switch (sample) {
+	case SFX_POLICE_RADIO_MESSAGE_NOISE_1:
+	case SFX_POLICE_RADIO_MESSAGE_NOISE_2:
+	case SFX_POLICE_RADIO_MESSAGE_NOISE_3:
+		freq = manager->m_anRandomTable[4] % 2000 + 10025;
+		bChannelOpen = bChannelOpen == FALSE;
+		break;
+	default: freq = SampleManager.GetSampleBaseFrequency(sample); break;
+	}
+	return freq;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -201,15 +218,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 				if (!processed) cWait = 30;
 			} else {
 				SampleManager.InitialiseChannel(CHANNEL_POLICE_RADIO, sample, SFX_BANK_0);
-				switch (sample) {
-				case SFX_POLICE_RADIO_MESSAGE_NOISE_1:
-				case SFX_POLICE_RADIO_MESSAGE_NOISE_2:
-				case SFX_POLICE_RADIO_MESSAGE_NOISE_3:
-					freq = m_anRandomTable[4] % 2000 + 10025;
-					bChannelOpen = bChannelOpen == FALSE;
-					break;
-				default: freq = SampleManager.GetSampleBaseFrequency(sample); break;
-				}
+				freq = GetMessageFrequency(this, sample, bChannelOpen);
 				PoliceChannelFreq = freq;
 #ifdef USE_TIME_SCALE_FOR_AUDIO
 				SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, freq * CTimer::GetTimeScale());
