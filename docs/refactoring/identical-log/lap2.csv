@@ -1945,3 +1945,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponSpread.cpp: CWeapon::FireShotgun differs
 2026-12-24,,E,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CGeneral::GetRandomNumberInRange is gone; __real@3ecccccd is new; __real@be4ccccd is gone
+2026-12-24,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,identical,19.44.35230,d06a7ceb3560,

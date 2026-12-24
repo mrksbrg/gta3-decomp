@@ -127,6 +127,19 @@ ShowColtShot(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector2D &
 	weapon->AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.015f);
 }
 
+static void
+AimAtThreat(CEntity *shooter, CPed *shooterPed, CVector &target)
+{
+	CPed *threatAttack = (CPed*)shooterPed->m_pPointGunAt;
+	if ( threatAttack->IsPed() )
+	{
+		threatAttack->m_pedIK.GetComponentPosition(target, PED_MID);
+		threatAttack->ReactToPointGun(shooter);
+	}
+	else
+		target = threatAttack->GetPosition();
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -167,14 +180,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 			if ( accuracy != 100 )
 				FindPlayerPed();	//what ?
 
-			CPed *threatAttack = (CPed*)shooterPed->m_pPointGunAt;
-			if ( threatAttack->IsPed() )
-			{
-				threatAttack->m_pedIK.GetComponentPosition(target, PED_MID);
-				threatAttack->ReactToPointGun(shooter);
-			}
-			else
-				target = threatAttack->GetPosition();
+			AimAtThreat(shooter, shooterPed, target);
 
 			target -= *fireSource;
 			target *= info->m_fRange / target.Magnitude();
