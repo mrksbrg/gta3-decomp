@@ -76,17 +76,11 @@ StoreBuildingSwap(tBuildingSwap &swap, CBuilding *pBuilding, int32 old_model, in
 	swap.m_nOldModel = old_model;
 }
 
-static bool
-IsSearching(int i, int count, bool found)
-{
-	return i < count && !found;
-}
-
 void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, int32 new_model)
 {
 	int i = 0;
 	bool found = false;
-	while (IsSearching(i, MAX_NUM_BUILDING_SWAPS, found)) {
+	while (i < MAX_NUM_BUILDING_SWAPS && !found) {
 		if (BuildingSwapArray[i].m_pBuilding == pBuilding)
 			found = true;
 		else
@@ -103,7 +97,7 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, 
 	}
 	else {
 		i = 0;
-		while (IsSearching(i, MAX_NUM_BUILDING_SWAPS, found)) {
+		while (i < MAX_NUM_BUILDING_SWAPS && !found) {
 			if (BuildingSwapArray[i].m_pBuilding == nil)
 				found = true;
 			else
@@ -119,7 +113,7 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity* pEntity, bool remove)
 {
 	int i = 0;
 	bool found = false;
-	while (IsSearching(i, MAX_NUM_INVISIBILITY_SETTINGS, found)) {
+	while (i < MAX_NUM_INVISIBILITY_SETTINGS && !found) {
 		if (InvisibilitySettingArray[i] == pEntity)
 			found = true;
 		else
@@ -131,7 +125,7 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity* pEntity, bool remove)
 	}
 	else if (!remove) {
 		i = 0;
-		while (IsSearching(i, MAX_NUM_INVISIBILITY_SETTINGS, found)) {
+		while (i < MAX_NUM_INVISIBILITY_SETTINGS && !found) {
 			if (InvisibilitySettingArray[i] == nil)
 				found = true;
 			else
