@@ -460,6 +460,13 @@ KeepOneWayRoad(CTempNode *tempnodes, int nearestId, CPathInfoForObject *objectpa
 	}
 }
 
+static void
+InitLinks(CPathFind *paths, int i)
+{
+	paths->m_pathNodes[i].numLinks = 0;
+	paths->m_pathNodes[i].firstLink = paths->m_numConnections;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -538,8 +545,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	// Loop through previously added internal nodes and link them
 	for(i = oldNumPathNodes; i < m_numPathNodes; i++){
 		// Init link
-		m_pathNodes[i].numLinks = 0;
-		m_pathNodes[i].firstLink = m_numConnections;
+		InitLinks(this, i);
 
 		// See if node connects to external nodes
 		LinkToExternalNodes(this, type, tempnodes, i);
