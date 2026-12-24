@@ -195,9 +195,9 @@ bool CGarage::EntityHasASphereWayOutsideGarage(CEntity * pEntity, float fMargin)
 }
 
 static bool
-IsMissingOrException(CVehicle *pVehicle, CEntity *pException)
+IsMissingOrException(CEntity *pEntity, CEntity *pException)
 {
-	return !pVehicle || pVehicle == pException;
+	return !pEntity || pEntity == pException;
 }
 
 bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
@@ -225,7 +225,7 @@ bool CGarage::IsAnyOtherPedTouchingGarage(CPed * pException)
 	uint32 i = CPools::GetPedPool()->GetSize();
 	while (i--) {
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed || pPed == pException)
+		if (IsMissingOrException(pPed, pException))
 			continue;
 		if (!IsEntityTouching3D(pPed))
 			continue;
