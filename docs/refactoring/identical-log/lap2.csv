@@ -2450,3 +2450,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPed::RestorePreviousObjective,src/peds/PedRestoreObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,EndCarJacking,src/peds/PedCloseCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
