@@ -80,5 +80,6 @@ freeroam,menu=tour
 freeroam,menu=keys
 freeroam,car=taxi,input=keys
 freeroam,cheats
+freeroam,hud
 # seed 5: 61
-# leave out: s60_seed2 s60_seed3 s61_seed1 s61_seed3 s62_seed2 s62_seed3 s63_seed1 s63_seed3 s64_seed3
+# leave out: s60_seed2 s60_seed3 s61_seed1 s61_seed3 s62_seed2 s62_seed3 s63_seed1 s63_seed3 s64_seed3 s65_seed2 s65_seed3

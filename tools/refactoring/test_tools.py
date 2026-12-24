@@ -1275,22 +1275,40 @@ class Step(unittest.TestCase):
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
         self.assertEqual(self.go("FAIL", windows=False, lost=1), (1, False, False))
-        self.assertEqual(self.go("ok", lost=1), (1, False, False))
+        self.assertEqual(self.go("ok", "it differs", lost=1), (1, True, False))
+        self.assertEqual(self.go("ok", windows=False, lost=1), (1, False, False))
         self.assertEqual(self.go("FAIL", lost=1), (0, True, False))  # identical code: it is not read
         # the order of random numbers changed in a step that waited for the comparison, and others built on it
         self.assertEqual(self.go("FAIL", windows=False, random=[("x", 1, 3, "x")]), (1, False, False))
 
     def test_killed_mutants_need_a_replay(self):
-        self.assertEqual(self.go("ok"), (0, False, True))
+        self.assertEqual(self.go("ok", "it differs"), (0, True, True))
+        self.assertEqual(self.go("ok", "it differs", here=False), (0, True, False))
+        self.assertIn("pending", self.said)
+
+    def test_identical_code_of_a_ready_function_needs_none(self):
+        import step
+        for here in (True, False):
+            self.assertEqual(self.go("ok", here=here), (0, True, False))
+            self.assertIn("with the batch, identical code", self.said)
+            self.assertNotIn("pending", self.said)
+        self.assertEqual(self.go("ok", windows=False), (0, False, False))
+        self.assertIn("pending", self.said)
+        with mock.patch.object(step.subprocess, "run") as run:
+            self.go("ok", here=False, args=["--commit"])
+            commit = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0]
+            self.assertIn("Replay: with the batch, identical code", commit[-1])
+            self.assertIn("Evidence: ", commit[-1])
 
     def test_sensitive_steps_wait_where_no_replay_runs(self):
         for kw, why in ((dict(recipe="S"), "split"), (dict(recipe="A"), "recipe A"), (dict(recipe="M"), "recipe M"),
                         (dict(random=[("x", 1, 2, "x")]), "random numbers")):
-            self.assertEqual(self.go("ok", here=False, **kw), (0, False, False))
+            compared = why == "random numbers"
+            self.assertEqual(self.go("ok", "it differs", here=False, **kw), (0, compared, False))
             self.assertIn("pending, sensitive (%s)" % why, self.said)
             # the computer that replays does it at once, whatever the options say
-            self.assertEqual(self.go("ok", args=["--defer-replay"], **kw), (0, False, True))
-        self.assertEqual(self.go("ok", here=False), (0, False, False))
+            self.assertEqual(self.go("ok", "it differs", args=["--defer-replay"], **kw), (0, compared, True))
+        self.assertEqual(self.go("ok", "it differs", here=False), (0, True, False))
         self.assertNotIn("sensitive", self.said)
 
     def test_untested_split_needs_the_compiler_too(self):
@@ -1641,6 +1659,15 @@ class Gate(unittest.TestCase):
             self.assertIsNone(gate.draws_differ(old, new))
             write(new, "0,a,b,c,1\n1,x,x,y,2\n")
             self.assertEqual(gate.draws_differ(old, new), "draws otherwise at frame 1 (state2d)")
+
+    def test_a_clang_build_may_round_a_drawing(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
+        import measure
+        a = [l.split(",") for l in ("frame,peds,draw2d,n_draw2d", "0,p,d,3", "1,p,d,3")]
+        play = lambda *l: a[:1] + [x.split(",") for x in l]  # noqa: E731
+        self.assertTrue(measure.same_play(a, play("0,p,d,3", "1,p,x,3")))
+        for other in (play("0,p,d,3", "1,q,d,3"), play("0,p,d,3", "1,p,x,4"), play("0,p,d,3")):
+            self.assertFalse(measure.same_play(a, other))
 
     def test_places_where_the_original_varies(self):
         sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
