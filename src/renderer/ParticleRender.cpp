@@ -22,6 +22,24 @@ IsSmokeOrDustParticle(tParticleType type)
 }
 #endif
 
+static float
+FindTrailRotation(CVector2D const &vecDist, float fDist)
+{
+	float fRot = Asin(vecDist.x / fDist);
+
+	float fRotation = fRot;
+
+	if ( vecDist.y < 0.0f )
+		fRotation = -1.0f * fRot + DEGTORAD(180.0f);
+
+	fRotation = RADTODEG(fRotation);
+
+	if ( fRotation < 0.0f )
+		fRotation += 360.0f;
+
+	return fRotation;
+}
+
 static void
 RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
 {
@@ -45,17 +63,7 @@ RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVe
 
 		fTrailLength = fDist;
 		
-		float fRot = Asin(vecDist.x / fDist);
-
-		fRotation = fRot;
-
-		if ( vecDist.y < 0.0f )
-			fRotation = -1.0f * fRot + DEGTORAD(180.0f);
-		
-		fRotation = RADTODEG(fRotation);
-
-		if ( fRotation < 0.0f )
-			fRotation += 360.0f;
+		fRotation = FindTrailRotation(vecDist, fDist);
 		
 		float fSpeed = particle->m_vecVelocity.Magnitude();
 		
@@ -98,17 +106,7 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 		
 		fTrailLength = fDist;
 		
-		float fRot = Asin(vecDist.x / fDist);
-		
-		fRotation = fRot;
-		
-		if ( vecDist.y < 0.0f )
-			fRotation = -1.0f * fRot + DEGTORAD(180.0f);
-		
-		fRotation = RADTODEG(fRotation);
-		
-		if ( fRotation < 0.0f )
-			fRotation += 360.0f;
+		fRotation = FindTrailRotation(vecDist, fDist);
 	}
 	else
 	{
