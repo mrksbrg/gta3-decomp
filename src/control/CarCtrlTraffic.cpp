@@ -187,25 +187,33 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 }
 
 static float
+FindProximityFromFront(float distance, float projection, float front, float fullSize, float& fullProximity)
+{
+	float baseProximity;
+	if (projection < 0.0f) {
+		float proximityToEdge = -(distance - front) / projection;
+		if (proximityToEdge < 1.0f) {
+			baseProximity = proximityToEdge;
+			fullProximity = Min(1.0f, proximityToEdge - fullSize / projection);
+		}
+		else {
+			baseProximity = 1.0f;
+		}
+	}
+	else {
+		baseProximity = 1.0f;
+		fullProximity = 1.0f;
+	}
+	return baseProximity;
+}
+
+static float
 FindProximityAlongAxis(float distance, float projection, float front, float back, float fullSize, float& fullProximity)
 {
 	float baseProximity = 0.0f;
 	fullProximity = 1.0f;
 	if (distance > front) {
-		if (projection < 0.0f) {
-			float proximityToEdge = -(distance - front) / projection;
-			if (proximityToEdge < 1.0f) {
-				baseProximity = proximityToEdge;
-				fullProximity = Min(1.0f, proximityToEdge - fullSize / projection);
-			}
-			else {
-				baseProximity = 1.0f;
-			}
-		}
-		else {
-			baseProximity = 1.0f;
-			fullProximity = 1.0f;
-		}
+		baseProximity = FindProximityFromFront(distance, projection, front, fullSize, fullProximity);
 	}
 	else if (distance < -back) {
 		if (projection > 0.0f) {
