@@ -46,7 +46,12 @@ def say(text):
 
 
 def git(tree, *args, check=True):
-    p = subprocess.run(["git"] + list(args), cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+    for wait in (1, 3, 9, 0):
+        p = subprocess.run(["git"] + list(args), cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+        # the watcher and a round share their refs: when both fetch at once, one of them is refused
+        if not (args[0] == "fetch" and p.returncode and "cannot lock ref" in p.stdout):
+            break
+        time.sleep(wait)
     if check and p.returncode:
         raise RuntimeError("git %s: %s" % (args[0], p.stdout.strip()[-300:]))
     return p.stdout.strip() if check else p
