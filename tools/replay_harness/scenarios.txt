@@ -106,3 +106,6 @@ freeroam,cubes
 # Planes at the ends of their paths, taking off and landing.
 freeroam,cesna,cesna=drop,planes
 # leave out: s76_seed2 s76_seed3
+# Police helicopters that hover, shoot and are shot down.
+freeroam,car=rhino,helis
+# leave out: s77_seed2 s77_seed3

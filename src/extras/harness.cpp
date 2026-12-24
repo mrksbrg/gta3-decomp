@@ -51,6 +51,7 @@
 #include "Train.h"
 #include "PedRoutes.h"
 #include "Plane.h"
+#include "Heli.h"
 #include "Explosion.h"
 #include "main.h"
 #include "General.h"
@@ -2400,6 +2401,80 @@ UpdatePlaneTime(void)
 	}
 }
 
+// "helis": the player sits in a car that nothing damages, and is wanted at levels that change, so that police
+// helicopters come, hover and shoot. In between the car stands under a roof, where they cannot see him. Then
+// one of them is hit by a rocket, so late that the run ends before it is gone: then the game picks the colours of
+// the debris from beyond the end of a table, and they differ in every run. Use it with 3000 frames and a car.
+static bool gHelis;
+static CVector gHeliOpenPlace, gHeliRoofPlace;
+
+static void
+FindHeliPlaces(CVehicle *veh)
+{
+	float best = sq(400.0f);
+	gHeliOpenPlace = gHeliRoofPlace = veh->GetPosition();
+	for(int32 i = 0; i < ThePaths.m_numCarPathNodes; i++){
+		CVector pos = ThePaths.m_pathNodes[i].GetPosition();
+		float dist = (pos - gHeliOpenPlace).MagnitudeSqr2D();
+		bool roof;
+		if(dist >= best || CTheZones::GetLevelFromPosition(&pos) != CGame::currLevel)
+			continue;
+		CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z + 1.0f, &roof);
+		if(!roof)
+			continue;
+		best = dist;
+		gHeliRoofPlace = pos + CVector(0.0f, 0.0f, 1.0f);
+	}
+	if(gTrace)
+		fprintf(gTrace, "# helis: a roof %.1f m away\n", Sqrt(best));
+}
+
+static void
+UpdateHelis(void)
+{
+	static const struct { int32 frame, wanted; } levels[] = {
+		{ 0, 6 }, { 1500, 5 }, { 2350, 4 }, { 2600, 3 }, { 2850, 0 }
+	};
+	enum { UNDER_ROOF = 1000, IN_OPEN = 1500, ROCKET = 2600 };
+	static int32 status[NUM_HELIS];
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil || !player->bInVehicle)
+		return;
+	CVehicle *veh = player->m_pMyVehicle;
+	if(frame == 0){
+		FindHeliPlaces(veh);
+		// the game asks for it only while nothing in view waits for its own model
+		CStreaming::RequestModel(MI_CHOPPER, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::LoadAllRequestedModels(false);
+	}
+	veh->bBulletProof = veh->bFireProof = veh->bCollisionProof = veh->bMeleeProof = veh->bExplosionProof = true;
+	veh->m_nDoorLock = CARLOCK_LOCKED_PLAYER_INSIDE;
+	if(frame == UNDER_ROOF || frame == IN_OPEN){
+		CVector pos = frame == UNDER_ROOF ? gHeliRoofPlace : gHeliOpenPlace;
+		CStreaming::LoadScene(pos);
+		veh->Teleport(pos);
+	}
+	veh->SetMoveSpeed(0.0f, 0.0f, veh->GetMoveSpeed().z);
+	for(int32 i = ARRAY_SIZE(levels) - 1; i >= 0; i--)
+		if(frame >= levels[i].frame){
+			if(player->m_pWanted->m_nWantedLevel != levels[i].wanted)
+				player->SetWantedLevel(levels[i].wanted);
+			break;
+		}
+	for(int32 i = 0; i < NUM_HELIS; i++){
+		CHeli *heli = CHeli::pHelis[i];
+		int32 now = heli ? heli->m_heliStatus + 1 : 0;
+		if(gTrace && now != status[i])
+			fprintf(gTrace, "# helis: frame %d, helicopter %d from %d to %d\n", gFrame, i, status[i], now);
+		status[i] = now;
+	}
+	if(frame == ROCKET && CHeli::pHelis[HELI_RANDOM0]){
+		CVector pos = CHeli::pHelis[HELI_RANDOM0]->GetPosition();
+		CHeli::TestRocketCollision(&pos);
+	}
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -2794,6 +2869,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "cubes") == 0){
 		gCubes = true;
+		return true;
+	}
+	if(strcmp(tok, "helis") == 0){
+		gHelis = true;
 		return true;
 	}
 	if(strcmp(tok, "planes") == 0){
@@ -3385,6 +3464,8 @@ CHarness::EndFrame(void)
 			UpdateCubes();
 		if(gPlanes)
 			UpdatePlaneTime();
+		if(gHelis)
+			UpdateHelis();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)

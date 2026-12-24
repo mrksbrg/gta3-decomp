@@ -76,7 +76,9 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `cubes`: every 10 frames the world is searched in cubes at and beside the player, for each kind
     of entity and for those of scripts, as two script commands do;
     `planes`: the game's time is set forward six times, to a little before a plane takes off, lands or
-    comes to the end of its path and starts again (use it with 3000 frames, `cesna` and `cesna=drop`).
+    comes to the end of its path and starts again (use it with 3000 frames, `cesna` and `cesna=drop`);
+    `helis`: police helicopters come, hover, look for the player under a roof and shoot, and one is
+    shot down (use it with 3000 frames and a car).
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
