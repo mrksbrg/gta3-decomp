@@ -96,7 +96,7 @@ ShowPreviousActor2(void)
 		if (--CSceneEdit::m_nActor2 < 0)
 			CSceneEdit::m_nActor2 = CSceneEdit::NUM_ACTORS_IN_MOVIE - 1;
 		pPed = CSceneEdit::pActors[CSceneEdit::m_nActor2];
-	} while (pPed == nil || pPed == CSceneEdit::pActors[CSceneEdit::m_nActor]);
+	} while (CannotBeActor2(pPed));
 	TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - CSceneEdit::m_vecCamHeading;
 }
 
