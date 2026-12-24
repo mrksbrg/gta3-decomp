@@ -400,6 +400,35 @@ ShootAtPlayer(CHeli *heli)
 	heli->m_nLastShotTime = CTimer::GetTimeInMilliseconds();
 }
 
+static void
+StayAboveGround(CHeli *heli)
+{
+	float groundZ;
+	switch(heli->m_heliStatus){
+	case HELI_STATUS_HOVER:
+		groundZ = CWorld::FindGroundZFor3DCoord(heli->GetPosition().x, heli->GetPosition().y, 1000.0f, nil);
+		heli->m_fTargetZ = Max(groundZ, heli->m_fTargetZ) + 8.0f;
+		break;
+	case HELI_STATUS_SHOT_DOWN:
+		groundZ = CWorld::FindGroundZFor3DCoord(heli->GetPosition().x, heli->GetPosition().y, 1000.0f, nil);
+		heli->m_fTargetZ = Max(groundZ, heli->m_fTargetZ) + 8.0f + heli->m_fTargetOffset;
+		break;
+	case HELI_STATUS_HOVER2:
+		groundZ = CWorld::FindGroundZFor3DCoord(heli->GetPosition().x, heli->GetPosition().y, 1000.0f, nil);
+		heli->m_fTargetZ = Max(groundZ, heli->m_fTargetZ) + 8.0f + heli->m_fTargetOffset;
+		break;
+	default:
+		groundZ = CWorld::FindGroundZFor3DCoord(heli->GetPosition().x, heli->GetPosition().y, 1000.0f, nil);
+		heli->m_fTargetZ = Max(groundZ, heli->m_fTargetZ) + 12.0f;
+		break;
+	}
+
+	// Move up if too low
+	if(heli->GetPosition().z - 2.0f < groundZ && heli->m_heliStatus != HELI_STATUS_SHOT_DOWN)
+		heli->m_vecMoveSpeed.z += CTimer::GetTimeStep()*0.01f;
+	heli->m_vecMoveSpeed.z = Clamp(heli->m_vecMoveSpeed.z, -0.3f, 0.3f);
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -496,30 +525,7 @@ CHeli::ProcessControl(void)
 	}else{
 		TargetPlayerOrFlyAway(this, vTargetDist);
 
-		float groundZ;
-		switch(m_heliStatus){
-		case HELI_STATUS_HOVER:
-			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
-			m_fTargetZ = Max(groundZ, m_fTargetZ) + 8.0f;
-			break;
-		case HELI_STATUS_SHOT_DOWN:
-			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
-			m_fTargetZ = Max(groundZ, m_fTargetZ) + 8.0f + m_fTargetOffset;
-			break;
-		case HELI_STATUS_HOVER2:
-			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
-			m_fTargetZ = Max(groundZ, m_fTargetZ) + 8.0f + m_fTargetOffset;
-			break;
-		default:
-			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
-			m_fTargetZ = Max(groundZ, m_fTargetZ) + 12.0f;
-			break;
-		}
-
-		// Move up if too low
-		if(GetPosition().z - 2.0f < groundZ && m_heliStatus != HELI_STATUS_SHOT_DOWN)
-			m_vecMoveSpeed.z += CTimer::GetTimeStep()*0.01f;
-		m_vecMoveSpeed.z = Clamp(m_vecMoveSpeed.z, -0.3f, 0.3f);
+		StayAboveGround(this);
 	}
 
 	float fTargetDist = vTargetDist.Magnitude();
