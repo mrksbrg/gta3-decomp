@@ -128,6 +128,14 @@ WrapAngleBelow(float angle)
 }
 
 static void
+TurnRightWeaveAngle(float angle, float* pAngleToWeaveRight)
+{
+	*pAngleToWeaveRight = angle;
+	while (*pAngleToWeaveRight > PI)
+		*pAngleToWeaveRight -= TWOPI;
+}
+
+static void
 WidenWeaveAngles(float angleToObstacle, float lengthToEvade, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
 	float diffToLeftAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveLeft);
@@ -136,9 +144,7 @@ WidenWeaveAngles(float angleToObstacle, float lengthToEvade, float* pAngleToWeav
 		*pAngleToWeaveLeft = WrapAngleBelow(angleToObstacle - angleToWeave);
 	float diffToRightAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveRight);
 	if (diffToRightAngle < angleToWeave){
-		*pAngleToWeaveRight = angleToObstacle + angleToWeave;
-		while (*pAngleToWeaveRight > PI)
-			*pAngleToWeaveRight -= TWOPI;
+		TurnRightWeaveAngle(angleToObstacle + angleToWeave, pAngleToWeaveRight);
 	}
 }
 
