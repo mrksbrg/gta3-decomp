@@ -499,7 +499,7 @@ CPed::Fight(void)
 
 								ChooseKick(hasShoppingBags, canRoundhouse, nextFightMove);
 								canAffectMultiplePeople = false;
-							} else if (nearPedDist < 2.0f && neededTurn < DEGTORAD(30.0f) && canKick) {
+							} else if (IsInReach(nearPedDist, neededTurn, 2.0f, DEGTORAD(30.0f)) && canKick) {
 								canAffectMultiplePeople = false;
 								nextFightMove = FIGHTMOVE_LONGKICK;
 							} else if (neededTurn < DEGTORAD(30.0f)) {
