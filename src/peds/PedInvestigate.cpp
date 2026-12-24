@@ -322,10 +322,7 @@ CPed::ClearInvestigateEvent(void)
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_HBHB);
 	if (!animAssoc)
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CHAT);
-	if (animAssoc) {
-		animAssoc->blendDelta = -8.0f;
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-	}
+	FadeOutAnim(animAssoc);
 	if (m_eventType > EVENT_EXPLOSION)
 		m_chatTimer = CTimer::GetTimeInMilliseconds() + 15000;
 
