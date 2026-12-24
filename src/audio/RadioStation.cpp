@@ -58,6 +58,12 @@ cMusicManager::PlayerInCar()
 	}
 }
 
+static bool
+IsRadioSilent(cMusicManager *music)
+{
+	return music->m_nRadioInCar == NO_TRACK || (CReplay::IsPlayingBack() && !AudioManager.m_bIsPaused);
+}
+
 uint8
 cMusicManager::GetRadioInCar(void)
 {
@@ -66,14 +72,14 @@ cMusicManager::GetRadioInCar(void)
 		CVehicle *veh = FindPlayerVehicle();
 		if (veh != nil){
 			if (UsesPoliceRadio(veh)) {
-				if (m_nRadioInCar == NO_TRACK || (CReplay::IsPlayingBack() && !AudioManager.m_bIsPaused))
+				if (IsRadioSilent(this))
 					return POLICE_RADIO;
 				return m_nRadioInCar;
 			} else return veh->m_nRadioStation;
 		}
 	}
 
-	if (m_nRadioInCar == NO_TRACK || (CReplay::IsPlayingBack() && !AudioManager.m_bIsPaused))
+	if (IsRadioSilent(this))
 		return RADIO_OFF;
 	return m_nRadioInCar;
 }
