@@ -491,6 +491,12 @@ IsRearLeftSeatTaken(CVehicle *veh)
 	return veh->pPassengers[1] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_LR;
 }
 
+static bool
+IsFrontPassengerSeatTaken(CVehicle *veh)
+{
+	return veh->pPassengers[0] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -560,7 +566,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 
 					break;
 				case CAR_DOOR_LF:
-					if (veh->pPassengers[0] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) {
+					if (IsFrontPassengerSeatTaken(veh)) {
 						pedOnSideSeat = veh->pPassengers[0];
 						trySideSeat = true;
 					} else
