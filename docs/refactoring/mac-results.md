@@ -287,6 +287,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 23:20 NOT IDENTICAL `3d3855fdfd707c08b05de78aab1b3c3595e36527` refactor(Script3Commands700): simplify ProcessCommands700To799: not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs
 - 2026-12-24 23:10 IDENTICAL `591c5665b34425ba5459341154e4d77d0688e936` refactor(Weather): simplify UpdateRain
 - 2026-12-24 23:10 IDENTICAL `456b9dcf939a030de1de5bae6006bd389e6f0ef3` refactor(Script4World): simplify CTheScripts::AddToInvisibilitySwapArray
 - 2026-12-24 23:10 NOT IDENTICAL `1697a399727d6b9974f78f413fbf879db0c55f11` refactor(Train): simplify ProcessTrainAnnouncements: not the same code in src/vehicles/Train.cpp: ProcessTrainAnnouncements differs; ProcessTrainAnnouncements is gone; CTrain::UpdateTrains differs
