@@ -96,6 +96,12 @@ IsPoliceRadioSilent()
 		!SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO);
 }
 
+static bool
+IsMissionAudioPlaying(uint8 bMissionAudioPhysicalPlayingStatus)
+{
+	return g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_PLAYING;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -116,7 +122,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 			SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, 0);
 #else
 		if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
-		if (g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_PLAYING &&
+		if (IsMissionAudioPlaying(bMissionAudioPhysicalPlayingStatus) &&
 			SampleManager.IsStreamPlaying(1))
 			SampleManager.PauseStream(TRUE, 1);
 #endif
@@ -125,8 +131,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 		if (m_bWasPaused)
 			SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, PoliceChannelFreq);
 #else
-		if (m_bWasPaused && g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES &&
-			bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_PLAYING)
+		if (m_bWasPaused && IsMissionAudioPlaying(bMissionAudioPhysicalPlayingStatus))
 			SampleManager.PauseStream(FALSE, 1);
 #endif
 		if (m_sPoliceRadioQueue.m_nSamplesInQueue == 0) bChannelOpen = FALSE;
