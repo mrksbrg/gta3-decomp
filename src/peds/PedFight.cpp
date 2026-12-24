@@ -272,6 +272,12 @@ ChooseKickOrStep(float fightingPedDist, bool canKick, bool canRoundhouse, int &n
 	}
 }
 
+static bool
+IsMoveUnderWay(CPed *ped, float animTime, FightMove &curMove)
+{
+	return curMove.startFireTime > 0.0f && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime;
+}
+
 void
 CPed::Fight(void)
 {
@@ -370,7 +376,7 @@ CPed::Fight(void)
 				}
 			}
 		} else {
-			if (curMove.startFireTime > 0.0f && m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime) {
+			if (IsMoveUnderWay(this, animTime, curMove)) {
 				SetSpeedOfMoveWithoutHit(this, currentAssoc);
 			}
 		}
