@@ -82,6 +82,12 @@ SeesThreat(CPed *ped)
 	return ped->ScanForThreats() && ped->m_threatEntity;
 }
 
+static bool
+CanShootAgain(CPed *ped)
+{
+	return ped->m_attackTimer < CTimer::GetTimeInMilliseconds() && !ped->GetWeapon()->IsTypeMelee();
+}
+
 static void
 AttackThreatToLeader(CPed *ped)
 {
@@ -90,7 +96,7 @@ AttackThreatToLeader(CPed *ped)
 			ped->m_pLookTarget = ped->m_threatEntity;
 			ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
 			ped->TurnBody();
-			if (ped->m_attackTimer < CTimer::GetTimeInMilliseconds() && !ped->GetWeapon()->IsTypeMelee()) {
+			if (CanShootAgain(ped)) {
 				ped->SetWeaponLockOnTarget(ped->m_threatEntity);
 				ped->SetAttack(ped->m_threatEntity);
 			}
