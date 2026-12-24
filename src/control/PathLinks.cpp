@@ -349,6 +349,19 @@ ForgetNodesOfObjects(CPathFind *paths, uint8 type)
 			paths->m_mapObjects[i]->m_nodeIndices[type][j] = -1;
 }
 
+static int
+FindIndexInSegment(CPathFind *paths, int oldNumPathNodes, int i)
+{
+	int j;
+	int iseg;
+
+	iseg = 0;
+	for(j = Max(oldNumPathNodes, i-12); j < i; j++)
+		if(paths->m_pathNodes[j].objectIndex == paths->m_pathNodes[i].objectIndex)
+			iseg++;
+	return iseg;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -471,15 +484,12 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 
 
 		// Find i inside path segment
-		iseg = 0;
-		for(j = Max(oldNumPathNodes, i-12); j < i; j++)
-			if(OBJECTINDEX(j) == OBJECTINDEX(i))
-				iseg++;
+		iseg = FindIndexInSegment(this, oldNumPathNodes, i);
 
 		istart = 12 * m_mapObjects[m_pathNodes[i].objectIndex]->GetModelIndex();
 		// Add links to other internal nodes
 		for(j = Max(oldNumPathNodes, i-12); j < Min(m_numPathNodes, i+12); j++){
-			if(OBJECTINDEX(i) != OBJECTINDEX(j) || i == j)
+			if(m_pathNodes[i].objectIndex != m_pathNodes[j].objectIndex || i == j)
 				continue;
 			// N.B.: in every path segment, the externals have to be at the end
 			jseg = j-i + iseg;
