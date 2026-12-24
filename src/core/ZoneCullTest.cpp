@@ -389,6 +389,20 @@ MarkNeighbours(CCullZone *zone, int x, int y, int z)
 }
 
 static void
+MarkFreeColumn(CCullZone *zone, int x, int y, bool &notDoneYet)
+{
+	for(int z = 0; z < ElementsZ; z++){
+		if(!(MEM(x, y, z) & FLAG_FREE) || MEM(x, y, z) & FLAG_PROCESSED)
+			continue;
+
+		MarkNeighbours(zone, x, y, z);
+
+		notDoneYet = true;
+		MEM(x, y, z) |= FLAG_PROCESSED;
+	}
+}
+
+static void
 MarkFreePoints(CCullZone *zone)
 {
 	bool notDoneYet;
@@ -396,15 +410,7 @@ MarkFreePoints(CCullZone *zone)
 		notDoneYet = false;
 		for(int x = 0; x < ElementsX; x++){
 			for(int y = 0; y < ElementsY; y++){
-				for(int z = 0; z < ElementsZ; z++){
-					if(!(MEM(x, y, z) & FLAG_FREE) || MEM(x, y, z) & FLAG_PROCESSED)
-						continue;
-
-					MarkNeighbours(zone, x, y, z);
-
-					notDoneYet = true;
-					MEM(x, y, z) |= FLAG_PROCESSED;
-				}
+				MarkFreeColumn(zone, x, y, notDoneYet);
 			}
 		}
 	}while(notDoneYet);
