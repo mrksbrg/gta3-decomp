@@ -249,18 +249,24 @@ RequestAnotherCar(int &modelQualityClass, int &timeBeforeNextLoad)
 	}
 }
 
+static bool
+IsReplayRunning(void)
+{
+	return CRecordDataForGame::IsRecording() ||
+		CRecordDataForGame::IsPlayingBack()
+#ifdef FIX_BUGS
+		|| CReplay::IsPlayingBack()
+#endif
+		;
+}
+
 void
 CStreaming::StreamVehiclesAndPeds(void)
 {
 	static int timeBeforeNextLoad = 0;
 	static int modelQualityClass = 0;
 
-	if(CRecordDataForGame::IsRecording() ||
-	   CRecordDataForGame::IsPlayingBack()
-#ifdef FIX_BUGS
-	   || CReplay::IsPlayingBack()
-#endif
-		)
+	if(IsReplayRunning())
 		return;
 
 	StreamLawEnforcement();
