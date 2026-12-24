@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 14:05 NEW RUNS: 131 now, with arrests and deaths, cameras of scripts, roofs, garages, the cinematic camera, and saves (s68 to s75). They execute 2,043 more places, most in Garages, Camera, GenericGameStorage, Pools, Script5 and World. Both coverage maps have them: take the newest `tools/` and `docs/refactoring/` from campaign/win-01.
 - 2026-12-24 13:50 PASSED: campaign/lap1-05 at 8caa802a66 and campaign/lap2-10 at 546444fd1d and campaign/mac-04 at fe34dac1d5, merged together with master c2588d4d4a, 122 of 122
 - 2026-12-24 13:35 PASSED: campaign/lap1-03 at 54e260db32 and campaign/lap2-10 at 546444fd1d, merged together with master c2588d4d4a, 122 of 122; pictures compared; src tree of the merge 9f76052877a6903100de82e6916bfe0b7d1ea28a
 - 2026-12-24 13:12 PASSED: campaign/lap2-10 at 546444fd1dec874229bb9d8c877485114f4c0010, merged with master c2588d4d4a3e7a730f4bea400a952972b1e83d62, 122 of 122

@@ -43,6 +43,7 @@
 #include "CopPed.h"
 #include "WaterLevel.h"
 #include "Remote.h"
+#include "Restart.h"
 #include "ModelIndices.h"
 #include "Population.h"
 #include "PedPlacement.h"
@@ -53,8 +54,18 @@
 #include "Explosion.h"
 #include "main.h"
 #include "General.h"
+#include "DMAudio.h"
+#include "AnimBlendAssociation.h"
+#include "Garages.h"
+#include "Pickups.h"
+#include "Phones.h"
+#include "CarGen.h"
+#include "ParticleObject.h"
+#include "Restart.h"
+#include "Text.h"
 
 #include "TxdStore.h"
+#include "Garages.h"
 #include <vector>
 #include <algorithm>
 #include <string>
@@ -67,6 +78,7 @@ extern unsigned long int myrand_seed;
 extern bool gbNoMovies;
 
 #ifdef _WIN32
+#include <windows.h>
 #include <dbghelp.h>
 #pragma comment(lib, "dbghelp.lib")
 #endif
@@ -700,7 +712,12 @@ GenTourFrame(CControllerState &pad, CMouseControllerState &mouse)
 	case 12: if(choose) gKeys.ENTER = 255; break;
 	case 13: gKeys.BACKSP = 255; break;
 	case 14: gKeys.VK_KEYS['A' + GenRange(0, 25)] = 255; break;
-	case 15: gKeys.F[GenRange(0, 11)] = 255; break;
+	case 15: { // not F12: it saves a picture in the game's folder
+		int32 f = GenRange(0, 11);
+		if(f != 11)
+			gKeys.F[f] = 255;
+		break;
+	}
 	case 16: gKeys.NUM5 = 255; break;
 	case 17: mouse.WHEELDN = true; break;
 	case 18: mouse.WHEELUP = true; break;
@@ -758,7 +775,8 @@ HoldKey(int32 key, bool button, CMouseControllerState &mouse)
 		return;
 	}
 	if(key >= rsF1 && key <= rsF12){
-		k.F[key - rsF1] = 255;
+		if(key != rsF12) // it saves a picture in the game's folder
+			k.F[key - rsF1] = 255;
 		return;
 	}
 	const struct { int32 key; int16 *state; } named[] = {
@@ -875,6 +893,33 @@ FarOut(int16 stick)
 	if(Abs(stick) < 22)
 		return 0;
 	return stick > 0 ? 86 + stick / 4 : -86 + stick / 4;
+}
+
+// "views": looks behind from eight directions, with the camera behind and in front of the player, and
+// then gives the camera to a script and back, as POINT_CAMERA_AT_... and RESTORE_CAMERA do.
+enum { VIEW_LOOKS = 16, VIEW_LOOK_FRAMES = 30, VIEW_SCRIPTS = 8, VIEW_SCRIPT_FRAMES = 60,
+	VIEW_CYCLE = VIEW_LOOKS*VIEW_LOOK_FRAMES + VIEW_SCRIPTS*VIEW_SCRIPT_FRAMES };
+static bool gViews;
+
+static int32
+ViewFrame(void)
+{
+	return gFrame - gScenarioFrame - 1;
+}
+
+static void
+HoldLookBehind(CControllerState &pad, CMouseControllerState &mouse)
+{
+	int32 frame = ViewFrame() % VIEW_CYCLE;
+	if(!gViews || frame < 0 || frame >= VIEW_LOOKS*VIEW_LOOK_FRAMES)
+		return;
+	pad.Clear();
+	mouse.Clear();
+	if(frame % VIEW_LOOK_FRAMES < 8)
+		return;
+	pad.LeftShoulder2 = 255; // in a car
+	pad.RightShoulder2 = 255;
+	pad.RightShock = 255; // on foot
 }
 
 static void
@@ -997,6 +1042,7 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 		pad.Circle = gGen.age % 25 > 4 ? 255 : 0;
 		break;
 	}
+	HoldLookBehind(pad, mouse);
 }
 
 // ---------------------------------------------------------------------------
@@ -1847,6 +1893,305 @@ UpdateChase(void)
 		}
 }
 
+// "fate": every 350 frames the player is arrested, killed or fails a critical mission, on foot and
+// in a car, at each wanted level that costs another amount, with the restart points and the ways out
+// that scripts set. The game does the rest: cameras, fades, money, weapons and the restart.
+static bool gFate;
+static int32 gFateNo;
+static bool gFateDue;
+
+enum { FATE_ARREST, FATE_DEATH, FATE_FAIL };
+
+static const struct Fate {
+	int8 what;
+	bool inCar;
+	int8 wanted;
+	bool free;     // out of jail or hospital free, as the script commands of those names
+	bool override; // OVERRIDE_NEXT_RESTART, and no fade in after it
+} aFates[] = {
+	{ FATE_ARREST, false, 4, false, false },
+	{ FATE_DEATH, true, 0, false, true },
+	{ FATE_ARREST, true, 5, false, false },
+	{ FATE_FAIL, true, 0, false, false },
+	{ FATE_DEATH, false, 2, true, false },
+	{ FATE_ARREST, false, 1, true, true },
+	{ FATE_FAIL, false, 3, false, false },
+	{ FATE_ARREST, true, 6, false, false }
+};
+
+static void
+AddRestartPoints(void)
+{
+	CVector pos = FindPlayerCoors();
+	static const float offsets[] = { 60.0f, 150.0f, 1500.0f }; // the last one on another island
+	for(int32 i = 0; i < ARRAY_SIZE(offsets); i++){
+		int32 node = ThePaths.FindNodeClosestToCoors(pos - CVector(offsets[i], 0.0f, 0.0f), PATH_PED, 999999.9f);
+		if(node < 0)
+			continue;
+		CRestart::AddPoliceRestartPoint(ThePaths.m_pathNodes[node].GetPosition(), 90.0f*i);
+		CRestart::AddHospitalRestartPoint(ThePaths.m_pathNodes[node].GetPosition(), 45.0f*i);
+	}
+}
+
+static bool
+ArrestPlayerNow(CPlayerPed *player)
+{
+	for(int32 i = 0; i < 24; i++){
+		float dist = (player->bInVehicle ? 4.0f : 2.0f) + i/6;
+		CCopPed *cop = (CCopPed*)SpawnPed(PEDTYPE_COP, MI_COP, PlaceAround(player, dist, DEGTORAD(60.0f*i)));
+		if(cop == nil)
+			continue;
+		cop->SetArrestPlayer(player);
+		return player->m_nPedState == PED_ARRESTED;
+	}
+	return false;
+}
+
+static void
+UpdateFate(void)
+{
+	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
+	CPlayerPed *player = FindPlayerPed();
+	if(gFrame % 350 == 50)
+		gFateDue = true;
+	if(!gFateDue || player == nil || info.m_WBState != WBSTATE_PLAYING || !player->IsPedInControl() && !player->InVehicle())
+		return;
+
+	const Fate &fate = aFates[gFateNo % ARRAY_SIZE(aFates)];
+	if(fate.inCar && !player->bInVehicle){
+		ScenarioCar("taxi");
+		return; // and the rest in the next frame
+	}
+	if(gFateNo == 0)
+		AddRestartPoints();
+	player->m_pWanted->SetWantedLevel(fate.wanted);
+	info.m_nMoney = 5000;
+	info.m_bGetOutOfJailFree = info.m_bGetOutOfHospitalFree = fate.free;
+	if(fate.what == FATE_ARREST){
+		if(!ArrestPlayerNow(player))
+			return; // no room for the policeman: again in the next frame
+	}else if(fate.what == FATE_DEATH){
+		if(player->bInVehicle)
+			player->m_pMyVehicle->BlowUpCar(nil);
+		else
+			player->InflictDamage(nil, WEAPONTYPE_FALL, 1000.0f, PEDPIECE_TORSO, 0);
+	}else
+		info.PlayerFailedCriticalMission();
+	if(fate.override){
+		CRestart::OverrideNextRestart(player->GetPosition(), 180.0f);
+		CRestart::bFadeInAfterNextDeath = CRestart::bFadeInAfterNextArrest = false;
+	}
+	if(gTrace)
+		fprintf(gTrace, "# fate %d at frame %d\n", gFateNo, gFrame);
+	gFateNo++;
+	gFateDue = false;
+}
+
+static void
+TurnPlayer(float heading)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player->bInVehicle){
+		CVehicle *veh = player->m_pMyVehicle;
+		veh->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		veh->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		veh->SetOrientation(0.0f, 0.0f, heading);
+		return;
+	}
+	player->m_fRotationCur = player->m_fRotationDest = heading;
+	player->SetHeading(heading);
+}
+
+static void
+GiveCameraToScript(int32 step, int32 cycle)
+{
+	CEntity *target = FindPlayerEntity();
+	CPlayerPed *player = FindPlayerPed();
+	int16 follow = player->bInVehicle ? CCam::MODE_CAM_ON_A_STRING : CCam::MODE_FOLLOWPED;
+	CVector pos = target->GetPosition();
+	switch(step){
+	case 0:
+		TheCamera.SetCamPositionForFixedMode(pos + CVector(8.0f, 8.0f, 4.0f), CVector(0.0f, 0.0f, 0.0f));
+		TheCamera.TakeControl(target, CCam::MODE_FIXED, INTERPOLATION, CAMCONTROL_SCRIPT);
+		break;
+	case 1:
+		TheCamera.Restore();
+		break;
+	case 2:
+		TheCamera.SetCamPositionForFixedMode(pos + CVector(-10.0f, 5.0f, 6.0f), CVector(0.0f, 0.0f, 0.0f));
+		TheCamera.TakeControlNoEntity(pos + CVector(0.0f, 20.0f, 0.0f), JUMP_CUT, CAMCONTROL_SCRIPT);
+		break;
+	case 3:
+		TheCamera.RestoreWithJumpCut();
+		break;
+	case 4:
+		TheCamera.SetParametersForScriptInterpolation(20.0f, 30.0f, 1500);
+		TheCamera.TakeControl(target, follow, INTERPOLATION, CAMCONTROL_SCRIPT);
+		break;
+	case 5:
+		if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+			TheCamera.SetZoomValueFollowPedScript(cycle % 4);
+		else if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
+			TheCamera.SetZoomValueCamStringScript(cycle % 4);
+		break;
+	case 6:
+		TheCamera.Restore();
+		break;
+	case 7: // somebody between the player and the camera
+		if(!player->bInVehicle)
+			SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 0.8f, PI));
+		TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+		break;
+	}
+}
+
+static void
+UpdateViews(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = ViewFrame();
+	if(frame < 0 || player == nil || player->DyingOrDead())
+		return;
+	int32 cycle = frame / VIEW_CYCLE;
+	frame %= VIEW_CYCLE;
+	if(frame < VIEW_LOOKS*VIEW_LOOK_FRAMES){
+		if(frame % VIEW_LOOK_FRAMES != 0)
+			return;
+		int32 look = frame / VIEW_LOOK_FRAMES;
+		TurnPlayer(DEGTORAD(45.0f)*(look / 2) + 0.1f);
+		if(look & 1)
+			TheCamera.SetCameraDirectlyInFrontForFollowPed_CamOnAString();
+		else
+			TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+		return;
+	}
+	frame -= VIEW_LOOKS*VIEW_LOOK_FRAMES;
+	if(frame % VIEW_SCRIPT_FRAMES == 0)
+		GiveCameraToScript(frame / VIEW_SCRIPT_FRAMES, cycle);
+}
+
+// "roofs": every 100 frames the player's car stands at another place of the road where a camera
+// behind it has no ground below, but something above: beside and under bridges.
+struct RoofSpot { CVector pos; float heading; };
+static bool gRoofs;
+static std::vector<RoofSpot> gRoofSpots;
+
+static void
+FindRoofSpots(void)
+{
+	for(int32 i = 0; i < ThePaths.m_numCarPathNodes; i++){
+		CVector pos = ThePaths.m_pathNodes[i].GetPosition();
+		if(CTheZones::GetLevelFromPosition(&pos) != CGame::currLevel)
+			continue;
+		for(int32 k = 0; k < 8; k++){
+			float angle = DEGTORAD(45.0f*k);
+			CVector cam = pos + CVector(9.0f*Sin(angle), -9.0f*Cos(angle), 3.0f);
+			bool ground, roof, over;
+			CWorld::FindGroundZFor3DCoord(cam.x, cam.y, cam.z, &ground);
+			if(ground)
+				continue;
+			CWorld::FindRoofZFor3DCoord(cam.x, cam.y, cam.z, &roof);
+			CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z + 0.5f, &over);
+			if(!roof || over)
+				continue;
+			RoofSpot spot = { pos, angle };
+			gRoofSpots.push_back(spot);
+			break;
+		}
+	}
+	if(gTrace)
+		fprintf(gTrace, "# roofs: %d places\n", (int32)gRoofSpots.size());
+}
+
+static void
+UpdateRoofs(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = ViewFrame();
+	if(frame < 0 || frame % 100 != 0 || player == nil || !player->bInVehicle)
+		return;
+	if(frame == 0)
+		FindRoofSpots();
+	if(gRoofSpots.empty())
+		return;
+	const RoofSpot &spot = gRoofSpots[frame / 100 * 7 % gRoofSpots.size()];
+	CVehicle *veh = player->m_pMyVehicle;
+	CStreaming::LoadScene(spot.pos);
+	veh->Teleport(spot.pos + CVector(0.0f, 0.0f, 1.0f));
+	TurnPlayer(spot.heading);
+	TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+}
+
+// "garage": garages of different kinds are added behind doors of the map, as the script command
+// SET_GARAGE does. Every 240 frames the player is put into the next one, and out again after half of them.
+static bool gInGarages;
+static std::vector<CVector> gGaragePlaces;
+
+static void
+AddGarageBehind(CEntity *door)
+{
+	static const uint8 types[] = { GARAGE_RESPRAY, GARAGE_BOMBSHOP1, GARAGE_COLLECTCARS_1, GARAGE_HIDEOUT_ONE, GARAGE_BOMBSHOP2, GARAGE_MISSION_KEEPCAR };
+	uint32 no = gGaragePlaces.size();
+	if(door == nil || no >= ARRAY_SIZE(types) || !CGarages::IsModelIndexADoor(door->GetModelIndex()))
+		return;
+	CVector pos = door->GetPosition();
+	if(CTheZones::GetLevelFromPosition(&pos) != CGame::currLevel)
+		return;
+	for(uint32 i = 0; i < no; i++)
+		if((gGaragePlaces[i] - pos).Magnitude2D() < 25.0f)
+			return;
+	for(int32 k = 0; k < 4; k++){
+		CVector in = k & 1 ? door->GetRight() : door->GetForward();
+		in = pos + in*(k & 2 ? -5.0f : 5.0f);
+		bool ground, roof;
+		float z = CWorld::FindGroundZFor3DCoord(in.x, in.y, pos.z, &ground);
+		float top = CWorld::FindRoofZFor3DCoord(in.x, in.y, z + 1.0f, &roof);
+		if(!ground || !roof || pos.z - z > 5.0f || top - z > 12.0f)
+			continue;
+		CGarages::AddOne(CVector(in.x - 5.0f, in.y - 5.0f, z - 0.5f), CVector(in.x + 5.0f, in.y + 5.0f, z + 5.0f), types[no], -1);
+		in.z = z + 1.0f;
+		gGaragePlaces.push_back(in);
+		return;
+	}
+}
+
+static void
+AddGarages(void)
+{
+	CDummyPool *dummies = CPools::GetDummyPool();
+	for(int32 i = 0; i < dummies->GetSize(); i++)
+		AddGarageBehind(dummies->GetSlot(i));
+	CObjectPool *objects = CPools::GetObjectPool();
+	for(int32 i = 0; i < objects->GetSize(); i++)
+		AddGarageBehind(objects->GetSlot(i));
+	if(gTrace)
+		fprintf(gTrace, "# garages: %d added\n", (int32)gGaragePlaces.size());
+}
+
+static void
+UpdateGarages(void)
+{
+	CEntity *ent = FindPlayerEntity();
+	int32 frame = ViewFrame();
+	if(frame < 0 || frame % 120 != 0 || ent == nil)
+		return;
+	if(frame == 0)
+		AddGarages();
+	if(gGaragePlaces.empty())
+		return;
+	CVector pos = gGaragePlaces[frame / 240 % gGaragePlaces.size()];
+	if(frame % 240 != 0){
+		int32 node = ThePaths.FindNodeClosestToCoors(pos, 0, 400.0f, false, false);
+		if(node < 0)
+			return;
+		pos = ThePaths.m_pathNodes[node].GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+	}
+	CWorld::Players[CWorld::PlayerInFocus].m_nMoney = 5000;
+	CStreaming::LoadScene(pos);
+	ent->Teleport(pos);
+	TurnPlayer(0.0f);
+}
+
 // "ini=empty": the settings are read again from a file that has none of them.
 static void
 ReadEmptyIni(void)
@@ -1960,6 +2305,287 @@ UpdateEscort(void)
 	gEscortBoat->AutoPilot.m_vecDestinationCoors = own->GetPosition();
 }
 
+// "saves": saves the game, loads it, looks at a broken, a cut off and an empty slot, and starts a new
+// game. What was written goes into the trace. The files are in a folder that this process makes new,
+// so it cannot meet a save of the player; if the game's path for saves is another, the run ends at once.
+
+static bool gSaves;
+static char gSavesFolder[260];
+static uint64 gSavesHash;
+
+static void
+CheckSavesFolder(void)
+{
+	char path[280];
+	snprintf(path, sizeof(path), "%s\\GTA3sf", gSavesFolder);
+	if(gSavesFolder[0] && strcmp(path, DefaultPCSaveFileName) == 0)
+		return;
+	if(gTrace){
+		fprintf(gTrace, "# crash: the path for saves is not the run's own folder\n");
+		fclose(gTrace);
+	}
+	TerminateProcess(GetCurrentProcess(), 3);
+}
+
+static const char*
+SlotPath(int32 slot)
+{
+	static char path[280];
+	CheckSavesFolder();
+	snprintf(path, sizeof(path), "%s\\GTA3sf%d.b", gSavesFolder, slot + 1);
+	return path;
+}
+
+static bool
+StartSaves(void)
+{
+	snprintf(gSavesFolder, sizeof(gSavesFolder), "%s\\saves_p%lu_%u", CHarness::GetUserFilesFolder(),
+		(unsigned long)GetCurrentProcessId(), (unsigned)GetTickCount());
+	if(!CreateDirectoryA(gSavesFolder, nil)) // it must not exist yet
+		return false;
+	C_PcSave::SetSaveDirectory(gSavesFolder);
+	CheckSavesFolder();
+	gSaves = true;
+	return true;
+}
+
+// Deletes the slots in the folder that StartSaves made, and the folder.
+static void
+RemoveSaves(void)
+{
+	if(!gSaves)
+		return;
+	for(int32 slot = 0; slot < SLOT_COUNT; slot++)
+		DeleteFileA(SlotPath(slot));
+	RemoveDirectoryA(gSavesFolder); // stays if it holds anything else
+	gSaves = false;
+}
+
+static std::vector<uint8>
+ReadSlot(int32 slot)
+{
+	std::vector<uint8> data;
+	FILE *f = fopen(SlotPath(slot), "rb");
+	if(f){
+		uint8 buf[4096];
+		for(size_t n; (n = fread(buf, 1, sizeof(buf), f)) > 0; )
+			data.insert(data.end(), buf, buf + n);
+		fclose(f);
+	}
+	return data;
+}
+
+static void
+WriteSlot(int32 slot, const std::vector<uint8> &data, size_t size)
+{
+	FILE *f = fopen(SlotPath(slot), "wb");
+	if(f){
+		fwrite(data.data(), 1, Min(size, data.size()), f);
+		fclose(f);
+	}
+}
+
+// The objects are saved with their matrices, whose last bytes the game never sets: they hold what
+// lay on the stack. Of a build that has other code there, they differ. They are made zero here.
+static void
+ClearUnsetBytes(std::vector<uint8> &data)
+{
+	enum { UNSET = sizeof(CCompressedMatrix) - sizeof(CVector) - 6*sizeof(int8), OBJECT = 84, HEADER = 8 };
+	size_t at = 0;
+	for(int32 block = 0; block < 4; block++){
+		uint32 size;
+		if(at + 4 > data.size())
+			return;
+		memcpy(&size, &data[at], 4);
+		at += 4 + ((size + 3) & ~3u);
+	}
+	int32 n;
+	if(at + 4 + HEADER > data.size())
+		return;
+	memcpy(&n, &data[at + 8], 4);
+	for(int32 i = 0; i < n && at + 4 + HEADER + (i + 1)*OBJECT <= data.size(); i++){
+		size_t first = at + 4 + HEADER + i*OBJECT + 6; // after the model and the reference
+		size_t second = first + sizeof(CCompressedMatrix) + 4;
+		memset(&data[first + sizeof(CCompressedMatrix) - UNSET], 0, UNSET);
+		memset(&data[second + sizeof(CCompressedMatrix) - UNSET], 0, UNSET);
+	}
+}
+
+// The game never saves a player who sits in a car: there is nobody to load then. As the script's
+// WARP_PLAYER_FROM_CAR_TO_COORD.
+static void
+StepOut(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || !player->bInVehicle || player->m_pMyVehicle == nil)
+		return;
+	CVehicle *car = player->m_pMyVehicle;
+	if(car->pDriver == player){
+		car->RemoveDriver();
+		car->SetStatus(STATUS_ABANDONED);
+		car->bEngineOn = false;
+		car->AutoPilot.m_nCruiseSpeed = 0;
+	}else
+		car->RemovePassenger(player);
+	player->bInVehicle = false;
+	player->m_pMyVehicle = nil;
+	player->SetPedState(PED_IDLE);
+	player->bUsesCollision = true;
+	player->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	player->AddWeaponModel(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->m_nModelId);
+	player->RemoveInCarAnims();
+	if(player->m_pVehicleAnim)
+		player->m_pVehicleAnim->blendDelta = -1000.0f;
+	player->m_pVehicleAnim = nil;
+	player->SetMoveState(PEDMOVE_NONE);
+	CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_IDLE, 100.0f);
+	player->RestartNonPartialAnims();
+	player->Teleport(car->GetPosition() + car->GetRight()*3.0f + CVector(0.0f, 0.0f, 0.5f));
+}
+
+static void
+NoteSave(const char *what, int32 result, int32 slot)
+{
+	// left out: the name of the last mission, which the game may not have set, the date, and the sum of all
+	std::vector<uint8> data = ReadSlot(slot);
+	ClearUnsetBytes(data);
+	Hasher hs;
+	hs.h = gSavesHash;
+	hs.I32(result);
+	hs.I32((int32)data.size());
+	for(size_t i = 4 + 48 + 16; i + 4 < data.size(); i++)
+		hs.Bytes(&data[i], 1);
+	gSavesHash = hs.h;
+	if(gTrace)
+		fprintf(gTrace, "# saves frame %d: %s %d, %d bytes\n", gFrame, what, result, (int)data.size());
+}
+
+// Something of every kind that a save holds.
+static void
+FillWorld(int32 round)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil)
+		return;
+	const int32 cars[] = { MI_IDAHO, MI_TAXI, MI_POLICE, MI_STINGER };
+	for(int32 i = 0; i < 4; i++){
+		CVehicle *car = SpawnParkedCar(cars[i], PlaceAround(player, 10.0f + 4.0f*i, 0.9f*i + round));
+		if(car == nil)
+			continue;
+		car->m_currentColour1 = 3*i + round;
+		car->m_fHealth = 1000.0f - 90.0f*i;
+		if(i % 2 == 0){
+			CGarages::aCarsInSafeHouse1[i / 2].StoreCar(car);
+			CGarages::aCarsInSafeHouse2[i].StoreCar(car);
+			CGarages::aCarsInSafeHouse3[i + 1].StoreCar(car);
+		}
+		car->VehicleCreatedBy = MISSION_VEHICLE; // only these are saved
+	}
+	CPickups::GenerateNewOne_WeaponType(PlaceAround(player, 12.0f, 3.0f), WEAPONTYPE_UZI, PICKUP_ON_STREET, 30);
+	CPickups::GenerateNewOne(PlaceAround(player, 16.0f, 3.5f), MI_PICKUP_HEALTH, PICKUP_ONCE, 0);
+	CPickups::GenerateNewOne(PlaceAround(player, 9.0f, 4.2f), MI_MONEY, PICKUP_MONEY, 250);
+	CPickups::AddToCollectedPickupsArray(7 + round);
+	CTheCarGenerators::CreateCarGenerator(player->GetPosition().x + 30.0f, player->GetPosition().y + 5.0f, player->GetPosition().z,
+		90.0f, MI_BANSHEE, 1, 2, 1, 20, 10, 100, 2000);
+	CVector steam = PlaceAround(player, 7.0f, 5.0f);
+	CParticleObject::AddObject(POBJECT_PAVEMENT_STEAM, steam, false);
+	CParticleObject::AddObject(POBJECT_SMALL_FIRE, steam + CVector(2.0f, 0.0f, 0.0f), false);
+	CRestart::AddHospitalRestartPoint(PlaceAround(player, 40.0f, 1.0f), 45.0f);
+	CRestart::AddPoliceRestartPoint(PlaceAround(player, 40.0f, 2.0f), 90.0f);
+	CRestart::OverrideNextRestart(player->GetPosition(), 180.0f);
+	for(int16 gang = 0; gang < NUM_GANGS; gang++)
+		CGangs::SetGangWeapons(gang, (gang + round) % 2 ? WEAPONTYPE_COLT45 : WEAPONTYPE_UZI, WEAPONTYPE_BASEBALLBAT);
+	CGangs::SetGangPedModelOverride(1, round % 2);
+	if(gPhoneInfo.m_nMax > 1){
+		wchar *text = TheText.Get("PAGEB1");
+		gPhoneInfo.SetPhoneMessage_JustOnce(0, text, text, nil, nil, nil, nil);
+		gPhoneInfo.SetPhoneMessage_Repeatedly(1, text, nil, nil, nil, nil, nil);
+	}
+	for(int32 i = 0; i < 6; i++){ // places only: a mark on a person is saved, but the person is not
+		int32 blip = CRadar::SetCoordBlip(i % 2 ? BLIP_COORD : BLIP_CONTACT_POINT, PlaceAround(player, 20.0f + 15.0f*i, i*1.1f), i % 7, BLIP_DISPLAY_BOTH);
+		CRadar::ChangeBlipScale(blip, 1 + i % 3);
+		if(i > 3)
+			CRadar::SetBlipSprite(blip, i);
+	}
+	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 1234;
+	player->GiveWeapon(WEAPONTYPE_SHOTGUN, 40);
+	player->SetWantedLevel(1);
+}
+
+// As the menu does it: see CMenuManager::ProcessUserInput and DoSettingsBeforeStartingAGame.
+static void
+LoadSlot(int32 slot)
+{
+	SlotPath(slot); // looks at the folder
+	FrontEndMenuManager.m_nCurrSaveSlot = slot;
+	bool valid = CheckSlotDataValid(slot);
+	NoteSave(valid ? "load, valid" : "load refused, error", PcSaveHelper.nErrorCode, slot);
+	if(!valid)
+		return;
+	FrontEndMenuManager.m_bWantToRestart = true;
+	FrontEndMenuManager.m_bWantToLoad = true;
+	b_FoundRecentSavedGameWantToLoad = true;
+	DMAudio.SetEffectsFadeVol(0);
+	DMAudio.SetMusicFadeVol(0);
+	DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+}
+
+static void
+NextSave(void)
+{
+	CheckSavesFolder();
+	switch(gFrame){
+	case 150:
+		FillWorld(0);
+		break;
+	case 400:
+		StepOut();
+		NoteSave("save", PcSaveHelper.SaveSlot(0), 0);
+		break;
+	case 410: {
+		std::vector<uint8> data = ReadSlot(0);
+		if(data.size() > 60000){
+			WriteSlot(1, data, 50000); // cut off
+			data[40000] ^= 0x55;
+			WriteSlot(2, data, data.size()); // broken
+		}
+		PcSaveHelper.PopulateSlotInfo();
+		for(int32 i = 1; i <= SLOT_COUNT; i++)
+			gSavesHash = gSavesHash*31 + Slots[i];
+		LoadSlot(1);
+		LoadSlot(2);
+		LoadSlot(5); // empty
+		break;
+	}
+	case 800:
+		LoadSlot(0);
+		break;
+	case 830:
+		StepOut();
+		NoteSave("save after loading", PcSaveHelper.SaveSlot(3), 3);
+		break;
+	case 1500: // a new game
+		DMAudio.Service();
+		FrontEndMenuManager.m_bWantToRestart = true;
+		break;
+	case 1700:
+		FillWorld(1);
+		break;
+	case 1900:
+		StepOut();
+		NoteSave("save over the first", PcSaveHelper.SaveSlot(0), 0);
+		break;
+	case 2100:
+		LoadSlot(3); // that of the earlier game
+		break;
+	case 2500:
+		NoteSave("delete", PcSaveHelper.DeleteSlot(3), 3);
+		LoadSlot(3);
+		LoadSlot(0);
+		break;
+	}
+}
+
 static bool
 ApplyModifier(const char *tok)
 {
@@ -1988,6 +2614,8 @@ ApplyModifier(const char *tok)
 		gIcons = true;
 		return true;
 	}
+	if(strcmp(tok, "saves") == 0)
+		return StartSaves();
 	if(strcmp(tok, "probe") == 0){
 		gProbe = true;
 		return true;
@@ -2117,8 +2745,28 @@ ApplyModifier(const char *tok)
 		gHoldSlot = FindPlayerPed()->m_nSelectedWepSlot;
 		return true;
 	}
+	if(strcmp(tok, "fate") == 0){
+		gFate = true;
+		return true;
+	}
 	if(strcmp(tok, "route") == 0){
 		gRoute = true;
+		return true;
+	}
+	if(strcmp(tok, "views") == 0){
+		gViews = true;
+		return true;
+	}
+	if(strcmp(tok, "roofs") == 0){
+		gRoofs = true;
+		return true;
+	}
+	if(strcmp(tok, "garage") == 0){
+		gInGarages = true;
+		return true;
+	}
+	if(strcmp(tok, "carview=cinema") == 0){
+		TheCamera.CarZoomIndicator = CAM_ZOOM_CINEMATIC;
 		return true;
 	}
 	if(strcmp(tok, "carview=far") == 0 || strcmp(tok, "carview=top") == 0){
@@ -2233,6 +2881,24 @@ WriteCrashReport(FILE *f, EXCEPTION_POINTERS *info)
 	WriteStack(f);
 }
 
+static LONG WINAPI
+HarnessCrashFilter(EXCEPTION_POINTERS *info)
+{
+	FILE *f = fopen("harness_crash.txt", "w");
+	if(f){
+		WriteCrashReport(f, info);
+		fclose(f);
+	}
+	if(gTrace){
+		WriteCrashReport(gTrace, info);
+		fclose(gTrace);
+		gTrace = nil;
+	}
+	return EXCEPTION_EXECUTE_HANDLER; // terminate without the Windows error dialog
+}
+#endif
+
+// Diagnostic hook: game code can call this to log where a suspicious value came from.
 // A failed assertion opens a window and waits for a click; after Ignore the game goes on. In a run
 // nobody may be there, and nobody's click may decide: it goes to the trace, and the run ends.
 extern "C" void *__imp_MessageBoxA;
@@ -2267,24 +2933,6 @@ HookMessageBox(void)
 	}
 }
 
-static LONG WINAPI
-HarnessCrashFilter(EXCEPTION_POINTERS *info)
-{
-	FILE *f = fopen("harness_crash.txt", "w");
-	if(f){
-		WriteCrashReport(f, info);
-		fclose(f);
-	}
-	if(gTrace){
-		WriteCrashReport(gTrace, info);
-		fclose(gTrace);
-		gTrace = nil;
-	}
-	return EXCEPTION_EXECUTE_HANDLER; // terminate without the Windows error dialog
-}
-#endif
-
-// Diagnostic hook: game code can call this to log where a suspicious value came from.
 void
 CHarness::ReportStack(const char *why)
 {
@@ -2762,6 +3410,14 @@ CHarness::EndFrame(void)
 			HoldWeapon();
 		if(gRoute && gFrame % 200 == 0)
 			WalkRoute();
+		if(gFate)
+			UpdateFate();
+		if(gViews)
+			UpdateViews();
+		if(gRoofs)
+			UpdateRoofs();
+		if(gInGarages)
+			UpdateGarages();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
@@ -2772,6 +3428,8 @@ CHarness::EndFrame(void)
 			NextHud();
 		if(gIcons)
 			NextIcons();
+		if(gSaves)
+			NextSave();
 	}
 
 	int32 nPeds, nVehicles, nObjects;
@@ -2781,6 +3439,7 @@ CHarness::EndFrame(void)
 	uint64 player = HashPlayer();
 	if(gProbe)
 		player ^= gAnswers;
+	player ^= gSavesHash;
 	uint64 script = HashScript();
 	uint64 camera = HashCamera();
 	uint64 world = HashWorld();
@@ -2856,6 +3515,7 @@ CHarness::GetUserFilesFolder(void)
 void
 CHarness::Shutdown(void)
 {
+	RemoveSaves();
 	if(gTrace){
 		// the process exit code at shutdown is not reliable; compare.py checks this marker
 		fprintf(gTrace, "# end frames=%d\n", gFrame);
