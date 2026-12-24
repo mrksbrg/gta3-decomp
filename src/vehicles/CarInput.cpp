@@ -82,6 +82,15 @@ TurnFrontWheels(CAutomobile *car)
 }
 
 static void
+SlowDownAtOnce(CAutomobile *car)
+{
+	// slow down car immediately
+	float speed = car->m_vecMoveSpeed.Magnitude();
+	if(speed > 0.28f)
+		car->m_vecMoveSpeed *= 0.28f/speed;
+}
+
+static void
 StopForCutscene(CAutomobile *car)
 {
 	car->m_fBrakePedal = 1.0f;
@@ -90,10 +99,7 @@ StopForCutscene(CAutomobile *car)
 
 	FindPlayerPed()->KeepAreaAroundPlayerClear();
 
-	// slow down car immediately
-	float speed = car->m_vecMoveSpeed.Magnitude();
-	if(speed > 0.28f)
-		car->m_vecMoveSpeed *= 0.28f/speed;
+	SlowDownAtOnce(car);
 }
 
 #ifdef GTA_PC_CONTROLS
