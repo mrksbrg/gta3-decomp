@@ -542,6 +542,20 @@ KeepLinkOfFirstMP3(const bool8 &bShortcut, const char *filepath)
 }
 
 static void
+KeepLinkPath(tMP3Entry *e, const bool8 &bShortcut, const char *filepath)
+{
+	if ( bShortcut )
+	{
+		e->pLinkPath = new char [MAX_PATH*2];
+		strcpy(e->pLinkPath, filepath);
+	}
+	else
+	{
+		e->pLinkPath = NULL;
+	}
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -743,15 +757,7 @@ _FindMP3s(void)
 					e->nTrackLength = total_ms;
 					e->pNext = NULL;
 					
-					if ( bShortcut )
-					{
-						e->pLinkPath = new char [MAX_PATH*2];
-						strcpy(e->pLinkPath, filepath);
-					}
-					else
-					{
-						e->pLinkPath = NULL;
-					}
+					KeepLinkPath(e, bShortcut, filepath);
 					
 					nNumMP3s++;
 					
