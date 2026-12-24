@@ -235,6 +235,13 @@ INITSAVEBUF
 VALIDATESAVEBUF(*size)
 }
 
+static void
+LoadVariableSpace(uint8 *&buf, uint32 varSpace)
+{
+	for (uint32 i = 0; i < varSpace; i++)
+		ReadSaveBuf(&CTheScripts::ScriptSpace[i], buf);
+}
+
 void CTheScripts::LoadAllScripts(uint8* buf, uint32 size)
 {
 	Init();
@@ -244,8 +251,7 @@ INITSAVEBUF
 	uint32 tmp;
 
 	ReadSaveBuf(&varSpace, buf);
-	for (uint32 i = 0; i < varSpace; i++)
-		ReadSaveBuf(&ScriptSpace[i], buf);
+	LoadVariableSpace(buf, varSpace);
 	ReadSaveBuf(&tmp, buf);
 	script_assert(tmp == SCRIPT_DATA_SIZE);
 	ReadSaveBuf(&OnAMissionFlag, buf);
