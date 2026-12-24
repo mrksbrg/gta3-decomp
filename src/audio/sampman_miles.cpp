@@ -2498,6 +2498,14 @@ cSampleManager::IsStreamPlaying(uint8 nStream)
 	return FALSE;
 }
 
+static void
+MeasureSampleData(void)
+{
+	fseek(fpSampleDataHandle, 0, SEEK_END);
+	_nSampleDataEndOffset = ftell(fpSampleDataHandle);
+	rewind(fpSampleDataHandle);
+}
+
 bool8
 cSampleManager::InitialiseSampleBanks(void)
 {
@@ -2516,9 +2524,7 @@ cSampleManager::InitialiseSampleBanks(void)
 		return FALSE;
 	}
 	
-	fseek(fpSampleDataHandle, 0, SEEK_END);
-	_nSampleDataEndOffset = ftell(fpSampleDataHandle);
-	rewind(fpSampleDataHandle);
+	MeasureSampleData();
 	
 	fread(m_aSamples, sizeof(tSample), TOTAL_AUDIO_SAMPLES, fpSampleDescHandle);
 	
