@@ -163,6 +163,16 @@ DropMoneyAround(CPed *ped, int money)
 	}
 }
 
+static void
+CowerFromGunman(CPed *ped, CPed *pedWithGun)
+{
+	int waitTime;
+	waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
+	ped->SetWaitState(WAITSTATE_PLAYANIM_HANDSCOWER, &waitTime);
+	ped->Say(SOUND_PED_HANDS_COWER);
+	LookAtGunman(ped, pedWithGun);
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -186,10 +196,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 	}
 	if (WillCower(this)) {
 
-		waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
-		SetWaitState(WAITSTATE_PLAYANIM_HANDSCOWER, &waitTime);
-		Say(SOUND_PED_HANDS_COWER);
-		LookAtGunman(this, pedWithGun);
+		CowerFromGunman(this, pedWithGun);
 
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
 		WarnGangOrColleagues(this, pedWithGun);
