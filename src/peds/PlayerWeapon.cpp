@@ -195,6 +195,12 @@ LookWithCamera(CPlayerPed *player)
 	player->SetHeading(player->m_fRotationCur);
 }
 
+static bool
+IsPedInVehicle(CPlayerPed *player)
+{
+	return player->m_pPointGunAt->IsPed() && ((CPed*)player->m_pPointGunAt)->bInVehicle;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -321,7 +327,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #else
 				|| CCamera::m_bUseMouse3rdPerson
 #endif
-				|| m_pPointGunAt->IsPed() && ((CPed*)m_pPointGunAt)->bInVehicle) {
+				|| IsPedInVehicle(this)) {
 				ClearWeaponTarget();
 				return;
 			}
