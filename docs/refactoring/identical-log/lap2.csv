@@ -2498,3 +2498,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
 2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: AddBloodOfPed is new; CWeapon::FireInstantHitFromCar differs
 2026-12-24,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionUpdate.cpp: CExplosion::Update differs
+2026-12-24,,E,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: CEntity::GetClump is gone; CPed::PedAnimDoorCloseCB differs; CPed::PedAnimDoorCloseCB is new
