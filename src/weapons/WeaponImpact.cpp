@@ -153,6 +153,12 @@ SprayBlood(CColPoint *point, uint8 bloodAmount, CVector &dir, CPed *victimPed)
 	}
 }
 
+static void
+ShakePad()
+{
+	CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -350,7 +356,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CBulletTraces::AddTrace(source, target);
 
 	if ( shooter == FindPlayerPed() )
-		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+		ShakePad();
 
 	BlowUpExplosiveThings(victim);
 }
