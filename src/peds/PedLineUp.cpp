@@ -49,14 +49,20 @@ TakeShorterTurn(CPed *ped, float &limitedDest)
 }
 
 static void
+StopSeeking(CPed *ped)
+{
+	ped->m_vecOffsetSeek.x = 0.0f;
+	ped->m_vecOffsetSeek.y = 0.0f;
+}
+
+static void
 TurnGraduallyToDest(CPed *ped, CVector &neededPos)
 {
 	float limitedDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
 	float timeUntilStateChange = (ped->m_nPedStateTimer - CTimer::GetTimeInMilliseconds())/600.0f;
 
 	if (timeUntilStateChange <= 0.0f) {
-		ped->m_vecOffsetSeek.x = 0.0f;
-		ped->m_vecOffsetSeek.y = 0.0f;
+		StopSeeking(ped);
 	}
 	ped->m_vecOffsetSeek.z = 0.0f;
 
