@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 13:01 PASSED: campaign/lap1-03 at 54e260db32aafd432fde5c6a7c4e13d12fa44d0f, merged with master c2588d4d4a3e7a730f4bea400a952972b1e83d62, 122 of 122
 - 2026-12-24 12:33 MOVED to mac: these 15 files belong to lane mac now: `src/core/CameraControl.cpp`, `src/collision/CollisionModels.cpp`, `src/collision/CollisionTestLine.cpp`, `src/collision/CollisionVertical.cpp`, `src/collision/CollisionLine.cpp`, `src/collision/CollisionLineModel.cpp`, `src/text/MessageInsert.cpp`, `src/control/ScriptDebug.cpp`, `src/audio/RadioStation.cpp`, `src/audio/RadioDisplay.cpp`, `src/core/SurfaceTable.cpp`, `src/audio/PolRadio.cpp`, `src/peds/PopulationAdd.cpp`, `src/core/CamDebug.cpp`, `src/core/EventList.cpp`. The files already split off from them stay yours: `CollisionVerticalTriangle.cpp`, `PopulationInCar.cpp`, `PopulationAddPed.cpp`, `PolRadioChannel.cpp` and `PolRadioSuspect.cpp`. So do WorldLineOfSight, ZoneCull and FileLoader.
 - 2026-12-24 12:42 PASSED: campaign/lap1-03 at 865dc5d72734bea9e374549c4b182342a0a6e4e4, merged with master c2588d4d4a3e7a730f4bea400a952972b1e83d62, 122 of 122
 - 2026-12-24 11:38 PASSED: campaign/lap1-03 at 865dc5d72734bea9e374549c4b182342a0a6e4e4, merged with master c2588d4d4a3e7a730f4bea400a952972b1e83d62, 122 of 122
@@ -75,3 +76,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..109e90874aceb72ced0f90c3977353b977a1f50d` | 1056 commits | all 120 runs, merged with af173848ff, e933eeb6f7 | passed |
 | `1973c75e3d4adca895c068816982564f8a1ec4ee..865dc5d72734bea9e374549c4b182342a0a6e4e4` | 399 commits | all 122 runs, merged with master only | passed |
 | `1973c75e3d4adca895c068816982564f8a1ec4ee..865dc5d72734bea9e374549c4b182342a0a6e4e4` | 399 commits | all 122 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..54e260db32aafd432fde5c6a7c4e13d12fa44d0f` | 399 commits | all 122 runs, merged with master only | passed |
