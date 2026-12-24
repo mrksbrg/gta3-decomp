@@ -248,6 +248,13 @@ SlowDownAtWorldLimits(CBoat *boat)
 	boat->m_vecMoveSpeed.y = Max(boat->m_vecMoveSpeed.y, -(boat->GetPosition().y - -1900.0f)*0.01f);	// south
 }
 
+static bool
+ShowsDamage(CBoat *boat)
+{
+	return boat->m_fHealth <= 600.0f && boat->GetStatus() != STATUS_WRECKED &&
+		IsNearCamera(boat);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -343,8 +350,7 @@ CBoat::ProcessControl(void)
 	}
 
 	// Damage particles
-	if(m_fHealth <= 600.0f && GetStatus() != STATUS_WRECKED &&
-	   IsNearCamera(this)){
+	if(ShowsDamage(this)){
 		float speedSq = m_vecMoveSpeed.MagnitudeSqr();
 		CVector smokeDir = 0.8f*m_vecMoveSpeed;
 		CVector smokePos;
