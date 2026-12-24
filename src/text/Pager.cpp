@@ -58,12 +58,13 @@ CPager::Process()
 			AddToBriefs(m_messages[0]);
 	}
 	Display();
-	if (m_messages[0].m_pText != nil) {
-		if (IsPagerHidden()) {
-			RestartCurrentMessage();
-		} else {
-			ScrollFirstMessage(m_messages);
-		}
+	if (m_messages[0].m_pText == nil)
+		return;
+
+	if (IsPagerHidden()) {
+		RestartCurrentMessage();
+	} else {
+		ScrollFirstMessage(m_messages);
 	}
 }
 
