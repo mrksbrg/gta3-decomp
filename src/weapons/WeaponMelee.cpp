@@ -135,6 +135,13 @@ FallFromHit(CPed *victimPed, bool isBat, int32 localDir)
 		victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
 }
 
+static void
+SeekVictim(CPed *shooterPed, CPed *victimPed)
+{
+	shooterPed->m_pSeekTarget = victimPed;
+	shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -235,8 +242,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 									FallFromHit(victimPed, isBat, localDir);
 
-									shooterPed->m_pSeekTarget = victimPed;
-									shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
+									SeekVictim(shooterPed, victimPed);
 								}
 							}
 							else if (DiesOnGround(victimPed, anim2Playing))
