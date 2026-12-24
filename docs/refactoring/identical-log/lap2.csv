@@ -2273,3 +2273,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,ConnectInternalCarNodes,src/control/PathLinks.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathLinks.cpp: ConnectInternalCarNodes differs
 2026-12-24,,P,GoForwardToPed,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPed::ReactToAttack,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPhysical::ApplyCollisionAlt,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollisionAlt differs
