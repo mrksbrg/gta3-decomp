@@ -324,6 +324,18 @@ HasRecovered(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
 	return player->m_fCurrentStamina > 0.0f && curIdleAssoc->animId == ANIM_STD_IDLE_TIRED;
 }
 
+static void
+SprintOrStartSprint(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *&curSprintAssoc)
+{
+	if (curSprintAssoc) {
+		// We have anim, do it
+		BlendRunIntoSprint(curRunAssoc, curSprintAssoc);
+	} else {
+		// Transition between run-sprint
+		curSprintAssoc = StartRunFromSprint(player, curWalkAssoc, curRunAssoc);
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -421,13 +433,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				StopWalkAndRun(curWalkAssoc, curRunAssoc);
 
 			} else if (m_nMoveState == PEDMOVE_SPRINT) {
-				if (curSprintAssoc) {
-					// We have anim, do it
-					BlendRunIntoSprint(curRunAssoc, curSprintAssoc);
-				} else {
-					// Transition between run-sprint
-					curSprintAssoc = StartRunFromSprint(this, curWalkAssoc, curRunAssoc);
-				}
+				SprintOrStartSprint(this, curWalkAssoc, curRunAssoc, curSprintAssoc);
 				UseSprintEnergy();
 			} else {
 				BlendWalkAndRun(this, curWalkAssoc, curRunAssoc);
