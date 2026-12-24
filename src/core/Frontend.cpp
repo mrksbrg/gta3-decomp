@@ -345,6 +345,25 @@ CMenuManager::DisplaySlider(float x, float y, float mostLeftBarSize, float mostR
 }
 
 void
+CMenuManager::DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable)
+{
+	switch (m_nCurrScreen) {
+		case MENUPAGE_CONTROLLER_PC_OLD1:
+		case MENUPAGE_CONTROLLER_PC_OLD2:
+		case MENUPAGE_CONTROLLER_PC_OLD3:
+		case MENUPAGE_CONTROLLER_PC_OLD4:
+		case MENUPAGE_CONTROLLER_DEBUG:
+			if (m_bWaitingForNewKeyBind)
+				itemsAreSelectable = false;
+
+			DrawControllerScreenExtraText(nextYToUse - 8.0f, MENU_X_LEFT_ALIGNED(350), lineHeight);
+			break;
+		default:
+			break;
+	}
+}
+
+void
 CMenuManager::Draw()
 {
 	CFont::SetBackgroundOff();
@@ -572,20 +591,7 @@ CMenuManager::Draw()
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 #endif
 
-	switch (m_nCurrScreen) {
-		case MENUPAGE_CONTROLLER_PC_OLD1:
-		case MENUPAGE_CONTROLLER_PC_OLD2:
-		case MENUPAGE_CONTROLLER_PC_OLD3:
-		case MENUPAGE_CONTROLLER_PC_OLD4:
-		case MENUPAGE_CONTROLLER_DEBUG:
-			if (m_bWaitingForNewKeyBind)
-				itemsAreSelectable = false;
-
-			DrawControllerScreenExtraText(nextYToUse - 8.0f, MENU_X_LEFT_ALIGNED(350), lineHeight);
-			break;
-		default:
-			break;
-	}
+	DrawTextOfOldControlsPage(nextYToUse, lineHeight, itemsAreSelectable);
 
 	float usableLineHeight = lineHeight * 0.9f; // also height of biggest bar in slider
 	float smallestSliderBar = lineHeight * 0.1f;
