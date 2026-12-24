@@ -186,6 +186,12 @@ ClearSlotsFrom(int32 ch, int i)
 		CStreaming::ms_channel[ch].streamIds[i] = -1;
 }
 
+static bool
+IsSecondBigFile(int haveBigFile, uint32 size)
+{
+	return haveBigFile && size > 200;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -243,7 +249,7 @@ CStreaming::RequestModelStream(int32 ch)
 			if (MustModelWait(haveBigFile, havePed, streamId))
 				break;
 		}else{
-			if(haveBigFile && size > 200)
+			if(IsSecondBigFile(haveBigFile, size))
 				break;
 		}
 
