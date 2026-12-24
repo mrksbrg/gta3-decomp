@@ -252,6 +252,16 @@ HitVehicle(CWeapon *weapon, CEntity *shooter, CEntity *victim, CVector *source, 
 		LeaveCoverSpot(shooter, victim);
 }
 
+static void
+HitObject(CEntity *victim, CColPoint *point)
+{
+	AddSparks(point, 8);
+
+	CObject *victimObject = (CObject *)victim;
+
+	PushHitObject(point, victimObject);
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -386,11 +396,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				}
 				case ENTITY_TYPE_OBJECT:
 				{
-					AddSparks(point, 8);
-
-					CObject *victimObject = (CObject *)victim;
-
-					PushHitObject(point, victimObject);
+					HitObject(victim, point);
 
 					break;
 				}
