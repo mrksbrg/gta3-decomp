@@ -222,6 +222,13 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	pCrane->FindParametersForTarget(fDropOffX, fDropOffY, fDropOffZ, &pCrane->m_fDropoffAngle, &pCrane->m_fDropoffDistance, &pCrane->m_fDropoffHeight);
 }
 
+static void
+CloseDownCrane(CCrane &crane)
+{
+	crane.m_nCraneStatus = CCrane::DEACTIVATED;
+	crane.m_nCraneState = CCrane::IDLE;
+}
+
 void CCranes::DeActivateCrane(float X, float Y)
 {
 	float fMinDistance = MAX_DISTANCE;
@@ -237,8 +244,7 @@ void CCranes::DeActivateCrane(float X, float Y)
 	if (fMinDistance == MAX_DISTANCE)
 		return;
 #endif
-	aCranes[index].m_nCraneStatus = CCrane::DEACTIVATED;
-	aCranes[index].m_nCraneState = CCrane::IDLE;
+	CloseDownCrane(aCranes[index]);
 }
 
 bool CCranes::IsThisCarPickedUp(float X, float Y, CVehicle* pVehicle)
