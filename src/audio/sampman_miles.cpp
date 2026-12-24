@@ -2119,6 +2119,20 @@ cSampleManager::StartPreloadedStreamedFile(uint8 nStream)
 	}
 }
 
+static void
+OpenMP3(char *filename, tMP3Entry *mp3, uint8 nStream)
+{
+	if ( mp3->pLinkPath != NULL )
+		mp3Stream[nStream] = AIL_open_stream(DIG, mp3->pLinkPath, 0);
+	else
+	{
+		strcpy(filename, _mp3DirectoryPath);
+		strcat(filename, mp3->aFilename);
+
+		mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
+	}
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -2171,14 +2185,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					return FALSE;
 
 				} else {
-					if ( e->pLinkPath != NULL )
-						mp3Stream[nStream] = AIL_open_stream(DIG, e->pLinkPath, 0);
-					else {
-						strcpy(filename, _mp3DirectoryPath);
-						strcat(filename, e->aFilename);
-					
-						mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
-					}
+					OpenMP3(filename, e, nStream);
 										
 					if ( mp3Stream[nStream] ) {
 						AIL_set_stream_loop_count(mp3Stream[nStream], 1);
@@ -2227,15 +2234,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 						return FALSE;
 					}
 				}
-				if(mp3->pLinkPath != NULL)
-					mp3Stream[nStream] = AIL_open_stream(DIG, mp3->pLinkPath, 0);
-				else {
-					strcpy(filename, _mp3DirectoryPath);
-					strcat(filename, mp3->aFilename);
-
-					mp3Stream[nStream] =
-					    AIL_open_stream(DIG, filename, 0);
-				}
+				OpenMP3(filename, mp3, nStream);
 
 				if(mp3Stream[nStream]) {
 					AIL_set_stream_loop_count(mp3Stream[nStream], 1);
