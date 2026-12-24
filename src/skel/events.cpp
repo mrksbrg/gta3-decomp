@@ -381,12 +381,18 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 
 
 static void
-ReleaseStickKeys(RwInt32 c, CPad *pad1)
+ReleaseLeftStickKeys(RwInt32 c, CPad *pad1)
 {
 	if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 0;
 	if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = 0;
 	if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 0;
 	if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = 0;
+}
+
+static void
+ReleaseStickKeys(RwInt32 c, CPad *pad1)
+{
+	ReleaseLeftStickKeys(c, pad1);
 	if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 0;
 	if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = 0;
 	if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 0;
