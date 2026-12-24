@@ -106,6 +106,12 @@ PickFirstOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& next
 		pVehicle->AutoPilot.m_nNextRouteNode = prevNode;
 }
 
+static bool
+IsStraightAllowed(uint8 lanesOnCurrentPath, uint8 allowedDirections)
+{
+	return lanesOnCurrentPath < 3 || allowedDirections == PATH_DIRECTION_NONE;
+}
+
 static uint8
 FindAllowedDirections(uint8 nextLane, uint8 lanesOnCurrentPath)
 {
@@ -116,7 +122,7 @@ FindAllowedDirections(uint8 nextLane, uint8 lanesOnCurrentPath)
 	if (nextLane == lanesOnCurrentPath - 1)
 		/* We are always allowed to turn right from rightmost lane */
 		allowedDirections |= PATH_DIRECTION_RIGHT;
-	if (lanesOnCurrentPath < 3 || allowedDirections == PATH_DIRECTION_NONE)
+	if (IsStraightAllowed(lanesOnCurrentPath, allowedDirections))
 		/* We are always allowed to go straight on one/two-laned road */
 		/* or if we are in one of middle lanes of the road */
 		allowedDirections |= PATH_DIRECTION_STRAIGHT;
