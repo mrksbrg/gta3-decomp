@@ -28,20 +28,9 @@ IsLeavingCar(int32 State)
 	return State == PED_DRAG_FROM_CAR || State == PED_EXIT_CAR || State == PED_ARRESTED;
 }
 
-bool8
-cMusicManager::PlayerInCar()
+static bool8
+IsRadioInPlayerVehicle()
 {
-	if(!FindPlayerVehicle())
-		return FALSE;
-
-	int32 State = FindPlayerPed()->m_nPedState;
-
-	if(IsLeavingCar(State))
-		return FALSE;
-
-	if (!FindPlayerVehicle())
-		return TRUE;
-
 	if (FindPlayerVehicle()->GetStatus() == STATUS_WRECKED)
 		return FALSE;
 
@@ -56,6 +45,23 @@ cMusicManager::PlayerInCar()
 	case MI_GHOST: return FALSE;
 	default: return TRUE;
 	}
+}
+
+bool8
+cMusicManager::PlayerInCar()
+{
+	if(!FindPlayerVehicle())
+		return FALSE;
+
+	int32 State = FindPlayerPed()->m_nPedState;
+
+	if(IsLeavingCar(State))
+		return FALSE;
+
+	if (!FindPlayerVehicle())
+		return TRUE;
+
+	return IsRadioInPlayerVehicle();
 }
 
 uint8
