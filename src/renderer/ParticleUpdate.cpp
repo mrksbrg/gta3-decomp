@@ -254,6 +254,13 @@ MoveAroundCentre(CParticle *particle, CVector &moveStep)
 	}
 }
 
+static void
+PushParticleUp(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( -5.0f * psystem->m_fGravitationalAcceleration > particle->m_vecVelocity.z )
+		particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -476,8 +483,7 @@ void CParticle::Update()
 			{
 				if ( psystem->m_fGravitationalAcceleration < 0.0f )
 				{
-					if ( -5.0f * psystem->m_fGravitationalAcceleration > particle->m_vecVelocity.z )
-						particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
+					PushParticleUp(particle, psystem);
 				}
 				else
 				{
