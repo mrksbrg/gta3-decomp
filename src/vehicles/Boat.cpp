@@ -171,6 +171,15 @@ ShowFlames(const CVector &smokePos)
 	CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, smokePos2, CVector(0.0f, 0.0f, 0.0f));
 }
 
+static void
+ShowSmoke(CBoat *boat, float speedSq, const CVector &smokePos, const CVector &smokeDir)
+{
+	if(speedSq < 0.25f && (CTimer::GetFrameCounter() + boat->m_randomSeed) & 1)
+		CParticle::AddParticle(PARTICLE_ENGINE_STEAM, smokePos, smokeDir);
+	if(speedSq < 0.25f && boat->m_fHealth <= 350.0f)
+		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, smokePos, 1.25f*smokeDir);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -306,10 +315,7 @@ CBoat::ProcessControl(void)
 				BlowUpCar(m_pSetOnFireEntity);
 		}
 
-		if(speedSq < 0.25f && (CTimer::GetFrameCounter() + m_randomSeed) & 1)
-			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, smokePos, smokeDir);
-		if(speedSq < 0.25f && m_fHealth <= 350.0f)
-			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, smokePos, 1.25f*smokeDir);
+		ShowSmoke(this, speedSq, smokePos, smokeDir);
 	}
 
 	CPhysical::ProcessControl();
