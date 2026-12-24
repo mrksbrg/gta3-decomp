@@ -182,6 +182,22 @@ AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, int16 nI
 	RenderBuffer::StopStoring();
 }
 
+static void
+SetShadowCorners(CVector *List, const CVector *Points)
+{
+	List[0].x = Points[0].x;
+	List[0].y = Points[0].y;
+
+	List[1].x = Points[1].x;
+	List[1].y = Points[1].y;
+
+	List[2].x = Points[2].x;
+	List[2].y = Points[2].y;
+
+	List[3].x = Points[3].x;
+	List[3].y = Points[3].y;
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -261,17 +277,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		if ( IsTriangleInShadowBox(PointA, PointB, PointC, MinX, MaxX, MinY, MaxY, MinZ, MaxZ) )
 
 		{
-			List[0].x = Points[0].x;
-			List[0].y = Points[0].y;
-
-			List[1].x = Points[1].x;
-			List[1].y = Points[1].y;
-
-			List[2].x = Points[2].x;
-			List[2].y = Points[2].y;
-
-			List[3].x = Points[3].x;
-			List[3].y = Points[3].y;
+			SetShadowCorners(List, Points);
 
 			Texture[0].x = 0.0f;
 			Texture[0].y = 0.0f;
