@@ -57,6 +57,21 @@ IsJustPushedBelow(int16 stick, int16 &oldStick)
 	}
 }
 
+static bool
+IsJustPushedAbove(int16 stick, int16 &oldStick)
+{
+	if ( stick > 15 && oldStick <= 5 )
+	{
+		oldStick = stick;
+		return true;
+	}
+	else
+	{
+		oldStick = stick;
+		return false;
+	}
+}
+
 // FIX: fixes from VC for the bug of double switching the controller setup
 bool CPad::GetAnaloguePadUp(void)
 {
@@ -73,16 +88,7 @@ bool CPad::GetAnaloguePadDown(void)
 
 	int16 leftStickY = CPad::GetPad(0)->GetLeftStickY();
 
-	if ( leftStickY > 15 && oldfStickY <= 5 )
-	{
-		oldfStickY = leftStickY;
-		return true;
-	}
-	else
-	{
-		oldfStickY = leftStickY;
-		return false;
-	}
+	return IsJustPushedAbove(leftStickY, oldfStickY);
 }
 
 bool CPad::GetAnaloguePadLeft(void)
@@ -100,16 +106,7 @@ bool CPad::GetAnaloguePadRight(void)
 
 	int16 leftStickX = CPad::GetPad(0)->GetLeftStickX();
 
-	if ( leftStickX > 15 && oldfStickX <= 5 )
-	{
-		oldfStickX = leftStickX;
-		return true;
-	}
-	else
-	{
-		oldfStickX = leftStickX;
-		return false;
-	}
+	return IsJustPushedAbove(leftStickX, oldfStickX);
 }
 
 bool CPad::GetAnaloguePadLeftJustUp(void)
