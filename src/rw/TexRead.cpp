@@ -118,7 +118,6 @@ RwTexDictionaryGtaStreamRead1(RwStream *stream)
 	RwUInt32 size, version;
 	RwInt32 numTextures;
 	RwTexDictionary *texDict;
-	RwTexture *tex;
 
 	numberTextures = 0;
 	if(!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
@@ -136,13 +135,8 @@ RwTexDictionaryGtaStreamRead1(RwStream *stream)
 	while(numTextures > numberTextures){
 		numTextures--;
 
-		tex = RwTextureGtaStreamRead(stream);
-		if(tex == nil){
-			RwTexDictionaryForAllTextures(texDict, destroyTexture, nil);
-			RwTexDictionaryDestroy(texDict);
+		if(!ReadTextureIntoDictionary(stream, texDict))
 			return nil;
-		}
-		RwTexDictionaryAddTexture(texDict, tex);
 	}
 
 	numberTextures = numTextures;
