@@ -714,6 +714,16 @@ GetSaveType(char *savename)
 	return save_type;
 }
 
+static uint32
+FindGaragesBlockSize(uint8 save_type)
+{
+	if (save_type & SAVE_TYPE_32_BIT && save_type & SAVE_TYPE_GCC)
+		return 5040;
+	if (save_type & SAVE_TYPE_64_BIT && save_type & SAVE_TYPE_GCC)
+		return 5808;
+	return 5880;
+}
+
 static void
 FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 {
@@ -728,12 +738,7 @@ FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 	uint32 read;
 	uint32 written = 5240;
 
-	if (save_type & SAVE_TYPE_32_BIT && save_type & SAVE_TYPE_GCC)
-		read = 5040;
-	else if (save_type & SAVE_TYPE_64_BIT && save_type & SAVE_TYPE_GCC)
-		read = 5808;
-	else
-		read = 5880;
+	read = FindGaragesBlockSize(save_type);
 
 	uint32 ptrsize = save_type & SAVE_TYPE_32_BIT ? 4 : 8;
 
