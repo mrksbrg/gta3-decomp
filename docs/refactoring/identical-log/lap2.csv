@@ -2276,3 +2276,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPhysical::ApplyCollisionAlt,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollisionAlt differs
 2026-12-24,,P,CWeapon::FireProjectile,src/weapons/WeaponProjectile.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponProjectile.cpp: CWeapon::FireProjectile differs
 2026-12-24,,D,cAudioManager::UpdateReflections,src/audio/AudioReflections.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioReflections.cpp: MeasureReflection is new; cAudioManager::UpdateReflections differs
+2026-12-24,,E,CParticleObject::LoadParticle,src/objects/ParticleObjectSave.cpp,identical,19.44.35230,d06a7ceb3560,

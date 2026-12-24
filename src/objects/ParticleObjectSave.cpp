@@ -111,6 +111,28 @@ CParticleObject::SaveParticle(uint8 *buffer, uint32 *length)
 	return true;
 }
 
+#ifndef COMPATIBLE_SAVES
+static void
+CopyParticleObject(CParticleObject *dst, CParticleObject *src)
+{
+	dst->m_nState           = POBJECTSTATE_UPDATE_CLOSE;
+	dst->m_Type             = src->m_Type;
+	dst->m_ParticleType     = src->m_ParticleType;
+	dst->SetPosition(src->GetPosition());
+	dst->m_vecTarget        = src->m_vecTarget;
+	dst->m_nFrameCounter    = src->m_nFrameCounter;
+	dst->m_bRemove          = src->m_bRemove;
+	dst->m_pParticle        = NULL;
+	dst->m_nRemoveTimer     = src->m_nRemoveTimer;
+	dst->m_Color            = src->m_Color;
+	dst->m_fSize            = src->m_fSize;
+	dst->m_fRandVal         = src->m_fRandVal;
+	dst->m_nNumEffectCycles = src->m_nNumEffectCycles;
+	dst->m_nSkipFrames      = src->m_nSkipFrames;
+	dst->m_nCreationChance  = src->m_nCreationChance;
+}
+#endif
+
 bool
 CParticleObject::LoadParticle(uint8 *buffer, uint32  length)
 {
@@ -143,21 +165,7 @@ CParticleObject::LoadParticle(uint8 *buffer, uint32  length)
 		MoveToList(&pUnusedListHead, &pCloseListHead, dst);
 		
 #ifndef COMPATIBLE_SAVES
-		dst->m_nState           = POBJECTSTATE_UPDATE_CLOSE;
-		dst->m_Type             = src->m_Type;
-		dst->m_ParticleType     = src->m_ParticleType;
-		dst->SetPosition(src->GetPosition());
-		dst->m_vecTarget        = src->m_vecTarget;
-		dst->m_nFrameCounter    = src->m_nFrameCounter;
-		dst->m_bRemove          = src->m_bRemove;
-		dst->m_pParticle        = NULL;
-		dst->m_nRemoveTimer     = src->m_nRemoveTimer;
-		dst->m_Color            = src->m_Color;
-		dst->m_fSize            = src->m_fSize;
-		dst->m_fRandVal         = src->m_fRandVal;
-		dst->m_nNumEffectCycles = src->m_nNumEffectCycles;
-		dst->m_nSkipFrames      = src->m_nSkipFrames;
-		dst->m_nCreationChance  = src->m_nCreationChance;
+		CopyParticleObject(dst, src);
 #else
 		dst->m_nState = POBJECTSTATE_UPDATE_CLOSE;
 		dst->m_pParticle = NULL;
