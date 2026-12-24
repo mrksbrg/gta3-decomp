@@ -217,6 +217,31 @@ PickRandomValue(CParticleObject *self, int32 &randVal)
 		randVal = CGeneral::GetRandomNumber() % self->m_nCreationChance;
 }
 
+static void
+EmitGunflash(CParticleObject *object)
+{
+	CRGBA flashcolor(120, 120, 120, 255);
+	
+	CVector vel = object->m_vecTarget;
+	CVector pos = object->GetPosition();
+
+	float size = 1.0f;
+	if ( object->m_fSize != 0.0f )
+		size = object->m_fSize;
+	
+	CParticle::AddParticle(PARTICLE_GUNFLASH, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.12f*size, flashcolor);
+	
+	pos += size * (0.06f * vel);
+	CParticle::AddParticle(PARTICLE_GUNFLASH, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.08f*size, flashcolor);
+	
+	pos += size * (0.04f * vel);
+	CParticle::AddParticle(PARTICLE_GUNFLASH, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.04f*size, flashcolor);
+	
+	CVector smokepos = object->GetPosition();
+	CVector smokevel = 0.1f * vel;
+	CParticle::AddParticle(PARTICLE_GUNSMOKE2, smokepos, smokevel, NULL, 0.005f*size);
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -621,26 +646,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_CATALINAS_GUNFLASH:
 				{
-					CRGBA flashcolor(120, 120, 120, 255);
-					
-					CVector vel = this->m_vecTarget;
-					CVector pos = this->GetPosition();
-
-					float size = 1.0f;
-					if ( this->m_fSize != 0.0f )
-						size = this->m_fSize;
-					
-					CParticle::AddParticle(PARTICLE_GUNFLASH, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.12f*size, flashcolor);
-					
-					pos += size * (0.06f * vel);
-					CParticle::AddParticle(PARTICLE_GUNFLASH, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.08f*size, flashcolor);
-					
-					pos += size * (0.04f * vel);
-					CParticle::AddParticle(PARTICLE_GUNFLASH, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.04f*size, flashcolor);
-					
-					CVector smokepos = this->GetPosition();
-					CVector smokevel = 0.1f * vel;
-					CParticle::AddParticle(PARTICLE_GUNSMOKE2, smokepos, smokevel, NULL, 0.005f*size);
+					EmitGunflash(this);
 					
 					break;
 				}
