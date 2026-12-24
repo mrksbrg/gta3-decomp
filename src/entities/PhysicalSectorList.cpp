@@ -320,6 +320,17 @@ RecordDamageToSecond(CPhysical *A, CPhysical *B, const CColPoint &colpoint, floa
 		B->SetDamagedPieceRecord(colpoint.pieceB, impulseB, A, colpoint.normal);
 }
 
+static void
+RubAgainstFixed(CPhysical *A, CColPoint &colpoint, float impulseA, int numCollisions)
+{
+	float adhesion = CSurfaceTable::GetAdhesiveLimit(colpoint) / numCollisions;
+
+	adhesion = ScaleAdhesion(A, colpoint, impulseA, adhesion);
+
+	if(A->ApplyFriction(adhesion, colpoint))
+		A->bHasContacted = true;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -448,12 +459,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
 
-						float adhesion = CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / numCollisions;
-
-						adhesion = ScaleAdhesion(A, aColPoints[i], impulseA, adhesion);
-
-						if(A->ApplyFriction(adhesion, aColPoints[i]))
-							A->bHasContacted = true;
+						RubAgainstFixed(A, aColPoints[i], impulseA, numCollisions);
 					}
 				}
 
