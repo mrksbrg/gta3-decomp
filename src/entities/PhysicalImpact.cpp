@@ -58,6 +58,18 @@ PushBody(CPhysical *B, const CVector &fB, const CVector &pointposB)
 	}
 }
 
+static float
+GetSpeedAfterHit(CPhysical *A, CPhysical *B, float speedA, float speedSum)
+{
+	float eA;
+
+	if(A->bHasHitWall)
+		eA = speedSum;
+	else
+		eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+	return eA;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -184,10 +196,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float speedSum = Max(0.0f, DotProduct(B->m_vecMoveSpeed, colpoint.normal));
 		// A has moved into B
 		if(speedA < speedSum){
-			if(A->bHasHitWall)
-				eA = speedSum;
-			else
-				eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
 			impulseA = (eA-speedA) * A->m_fMass * massFactorA;
 			if(!A->bInfiniteMass)
 				A->ApplyMoveForce(colpoint.normal*(impulseA/massFactorA));
