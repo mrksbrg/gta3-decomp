@@ -220,6 +220,13 @@ MoveSmokeABit(CVector &smokePos)
 	smokePos.z += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
 }
 
+static void
+AddSparks(CColPoint &point)
+{
+	for ( int32 i = 0; i < 16; i++ )
+		CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal*0.05f);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -341,8 +348,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				{
 					((CVehicle *)victim)->InflictDamage(shooter, m_eWeaponType, info->m_nDamage);
 
-					for ( int32 i = 0; i < 16; i++ )
-						CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal*0.05f);
+					AddSparks(point);
 
 #ifndef FIX_BUGS
 					CVector dist = point.point - (*fireSource);
@@ -360,8 +366,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				case ENTITY_TYPE_BUILDING:
 				case ENTITY_TYPE_OBJECT:
 				{
-					for ( int32 i = 0; i < 16; i++ )
-						CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal*0.05f);
+					AddSparks(point);
 
 #ifndef FIX_BUGS
 					CVector dist = point.point - (*fireSource);
