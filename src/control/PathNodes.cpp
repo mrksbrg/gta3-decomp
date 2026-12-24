@@ -112,6 +112,13 @@ GetPositionBetween(CPathFind *paths, int32 node1, int32 node2, float f2)
 	return paths->m_pathNodes[node1].GetPosition()*f1 + paths->m_pathNodes[node2].GetPosition()*f2;
 }
 
+static float
+GetDotWithDirection(CVector2D dist2d, const CVector2D &dir)
+{
+	dist2d.Normalise();	// done manually in the game
+	return DotProduct2D(dist2d, dir);
+}
+
 bool
 CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
 {
@@ -142,9 +149,7 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 				float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
 				*pPositionBetweenNodes = f2;
 				CVector pos = GetPositionBetween(this, node1, node2, f2);
-				CVector2D dist2d(pos.x - x, pos.y - y);
-				dist2d.Normalise();	// done manually in the game
-				float dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
+				float dot = GetDotWithDirection(CVector2D(pos.x - x, pos.y - y), CVector2D(dirX, dirY));
 				if(forward){
 					if(dot > angleLimit){
 						*pNode1 = node1;
