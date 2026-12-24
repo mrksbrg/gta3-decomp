@@ -376,6 +376,12 @@ RestoreRenderStates(void)
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 }
 
+static bool
+AreBuffersFullForText(void)
+{
+	return TempBufferIndicesStored > TEMPBUFFERINDEXSIZE-64 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE-62;
+}
+
 void
 CShinyTexts::Render(void)
 {
@@ -391,7 +397,7 @@ CShinyTexts::Render(void)
 	TempBufferIndicesStored = 0;
 
 	for(i = 0; i < NumShinyTexts; i++){
-		if(TempBufferIndicesStored > TEMPBUFFERINDEXSIZE-64 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE-62)
+		if(AreBuffersFullForText())
 			RenderOutGeometryBuffer();
 
 		uint8 r = aShinyTexts[i].m_red;
