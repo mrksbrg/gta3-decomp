@@ -108,6 +108,16 @@ SetPlayersBoatEngineSample(cAudioManager *audio, CBoat *boat)
 	return Vol;
 }
 
+static void
+SetBoatEngineSample(cAudioManager *self, cVehicleParams &params, uint8 &Vol, CBoat *boat)
+{
+	if (FindPlayerVehicle() == params.m_pVehicle) {
+		Vol = SetPlayersBoatEngineSample(self, boat);
+	} else {
+		Vol = SetOtherBoatEngineSample(self, boat);
+	}
+}
+
 bool8
 cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 {
@@ -144,11 +154,7 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 		m_sQueueSample.m_nCounter = 40;
 		m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
 	} else {
-		if (FindPlayerVehicle() == params.m_pVehicle) {
-			Vol = SetPlayersBoatEngineSample(this, boat);
-		} else {
-			Vol = SetOtherBoatEngineSample(this, boat);
-		}
+		SetBoatEngineSample(this, params, Vol, boat);
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 	}
 	m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
