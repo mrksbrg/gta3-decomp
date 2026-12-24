@@ -18,14 +18,19 @@
 #define PED_WIDTH_TO_WEAVE 0.8f
 
 static float
+FindAngleSize(float angle)
+{
+	float limitedAngle = CCarCtrl::LimitRadianAngle(angle);
+	return ABS(limitedAngle);
+}
+
+static float
 ChooseWeavingAngle(float angleToTarget, float angleForward, float angleToWeaveLeft, float angleToWeaveRight)
 {
 	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angleForward - angleToTarget);
 	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
-	float angleDiffLeft = CCarCtrl::LimitRadianAngle(angleToWeaveLeft - angleToBisectActualToTarget);
-	angleDiffLeft = ABS(angleDiffLeft);
-	float angleDiffRight = CCarCtrl::LimitRadianAngle(angleToWeaveRight - angleToBisectActualToTarget);
-	angleDiffRight = ABS(angleDiffRight);
+	float angleDiffLeft = FindAngleSize(angleToWeaveLeft - angleToBisectActualToTarget);
+	float angleDiffRight = FindAngleSize(angleToWeaveRight - angleToBisectActualToTarget);
 	if (angleDiffLeft > HALFPI && angleDiffRight > HALFPI)
 		return angleToBisectActualToTarget;
 	if (ABS(angleDiffLeft - angleDiffRight) < 0.08f)
@@ -119,13 +124,11 @@ WrapAngleBelow(float angle)
 static void
 WidenWeaveAngles(float angleToObstacle, float lengthToEvade, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
-	float diffToLeftAngle = CCarCtrl::LimitRadianAngle(angleToObstacle - *pAngleToWeaveLeft);
-	diffToLeftAngle = ABS(diffToLeftAngle);
+	float diffToLeftAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveLeft);
 	float angleToWeave = lengthToEvade / 2;
 	if (diffToLeftAngle < angleToWeave)
 		*pAngleToWeaveLeft = WrapAngleBelow(angleToObstacle - angleToWeave);
-	float diffToRightAngle = CCarCtrl::LimitRadianAngle(angleToObstacle - *pAngleToWeaveRight);
-	diffToRightAngle = ABS(diffToRightAngle);
+	float diffToRightAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveRight);
 	if (diffToRightAngle < angleToWeave){
 		*pAngleToWeaveRight = angleToObstacle + angleToWeave;
 		while (*pAngleToWeaveRight > PI)
