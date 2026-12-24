@@ -27,12 +27,18 @@ inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors 
 	}
 }
 
+static void
+CloseDoorFurther(CAutomobile *car, uint32 component, eDoors door, float ratio)
+{
+	if(car->Doors[door].GetAngleOpenRatio() > ratio)
+		car->OpenDoor(component, door, ratio);
+}
+
 inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
 	if(IsBetween(time, start, end)){
 		float ratio = 1.0f - (time - start)/(end - start);
-		if(car->Doors[door].GetAngleOpenRatio() > ratio)
-			car->OpenDoor(component, door, ratio);
+		CloseDoorFurther(car, component, door, ratio);
 	}else if(time > end){
 		car->OpenDoor(component, door, 0.0f);
 	}
