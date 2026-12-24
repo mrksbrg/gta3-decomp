@@ -1571,3 +1571,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CCollision::ProcessLineOfSight,src/collision/CollisionLine.cpp src/collision/CollisionLineModel.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPathFind::CountFloodFillGroups,src/control/PathFloodFill.cpp src/control/PathLinks.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPed::SetAttack,src/peds/PedAttack.cpp src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CPed::StartFightAttack,src/peds/PedFight.cpp src/peds/PedFightData.cpp src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
