@@ -155,6 +155,15 @@ IsAimedWithoutScope(CPed *ped, CWeaponInfo *curWeapon)
 		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT;
 }
 
+static void
+FadeOutAnim(CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc) {
+		animAssoc->blendDelta = -1000.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -163,10 +172,7 @@ CPed::SetAttack(CEntity *victim)
 		victimPed = (CPed*)victim;
 
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_BIGGUN);
-	if (animAssoc) {
-		animAssoc->blendDelta = -1000.0f;
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-	}
+	FadeOutAnim(animAssoc);
 
 	if (m_attackTimer > CTimer::GetTimeInMilliseconds() || m_nWaitState == WAITSTATE_SURPRISE)
 		return;
