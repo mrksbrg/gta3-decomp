@@ -26,6 +26,21 @@ InitEntity(cAudioManager *manager, uint32 i, eAudioType type, void *entity)
 	manager->m_aAudioEntityOrderList[manager->m_nAudioEntitiesCount++] = i;
 }
 
+#ifdef FIX_BUGS
+static bool
+IsInList(const int32 *entities, uint32 count, int32 entity)
+{
+	bool found = false;
+	for (uint8 k = 0; k < count; k++) {
+		if (entities[k] == entity) {
+			found = true;
+			break;
+		}
+	}
+	return found;
+}
+#endif
+
 int32
 cAudioManager::CreateEntity(eAudioType type, void *entity)
 {
@@ -47,13 +62,7 @@ cAudioManager::CreateEntity(eAudioType type, void *entity)
 			tSound &sound = m_aRequestedQueue[i][m_aRequestedOrderList[i][j]];
 			if (sound.m_nEntityIndex < 0) continue;
 			if (!m_asAudioEntities[sound.m_nEntityIndex].m_bIsUsed) {
-				bool found = false;
-				for (uint8 k = 0; k < stillUsedEntitiesCount; k++) {
-					if (stillUsedEntities[k] == sound.m_nEntityIndex) {
-						found = true;
-						break;
-					}
-				}
+				bool found = IsInList(stillUsedEntities, stillUsedEntitiesCount, sound.m_nEntityIndex);
 				if (!found)
 					stillUsedEntities[stillUsedEntitiesCount++] = sound.m_nEntityIndex;
 			}

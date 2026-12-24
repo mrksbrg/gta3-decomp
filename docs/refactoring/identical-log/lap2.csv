@@ -2257,3 +2257,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CBoat::BlowUpCar,src/vehicles/Boat.cpp src/vehicles/BoatExplosion.cpp src/vehicles/BoatInput.cpp src/vehicles/BoatRender.cpp src/vehicles/BoatSetup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CheckForPedsOnGroundToAttack,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CheckForPedsOnGroundToAttack,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioManager::CreateEntity,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
