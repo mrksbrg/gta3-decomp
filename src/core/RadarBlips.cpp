@@ -169,52 +169,59 @@ void CRadar::SetBlipSprite(int32 i, int32 icon)
 	}
 }
 
-int CRadar::SetCoordBlip(eBlipType type, CVector pos, int32 color, eBlipDisplay display)
+static int
+FinishBlip(int nextBlip, int32 handle, eBlipDisplay display)
+{
+	CRadar::ms_RadarTrace[nextBlip].m_nEntityHandle = handle;
+	CRadar::ms_RadarTrace[nextBlip].m_wScale = 1;
+	CRadar::ms_RadarTrace[nextBlip].m_eBlipDisplay = display;
+	CRadar::ms_RadarTrace[nextBlip].m_eRadarSprite = RADAR_SPRITE_NONE;
+	return CRadar::GetNewUniqueBlipIndex(nextBlip);
+}
+
+static void
+StartBlip(int nextBlip, eBlipType type, int32 color)
+{
+	CRadar::ms_RadarTrace[nextBlip].m_eBlipType = type;
+	CRadar::ms_RadarTrace[nextBlip].m_nColor = color;
+	CRadar::ms_RadarTrace[nextBlip].m_bDim = 1;
+	CRadar::ms_RadarTrace[nextBlip].m_bInUse = 1;
+	CRadar::ms_RadarTrace[nextBlip].m_Radius = 1.0f;
+}
+
+static int
+FindFreeBlip(void)
 {
 	int nextBlip;
 	for (nextBlip = 0; nextBlip < NUMRADARBLIPS; nextBlip++) {
-		if (!ms_RadarTrace[nextBlip].m_bInUse)
+		if (!CRadar::ms_RadarTrace[nextBlip].m_bInUse)
 			break;
 	}
+	return nextBlip;
+}
+
+int CRadar::SetCoordBlip(eBlipType type, CVector pos, int32 color, eBlipDisplay display)
+{
+	int nextBlip = FindFreeBlip();
 #ifdef FIX_BUGS
 	if (nextBlip == NUMRADARBLIPS)
 		return -1;
 #endif
-	ms_RadarTrace[nextBlip].m_eBlipType = type;
-	ms_RadarTrace[nextBlip].m_nColor = color;
-	ms_RadarTrace[nextBlip].m_bDim = 1;
-	ms_RadarTrace[nextBlip].m_bInUse = 1;
-	ms_RadarTrace[nextBlip].m_Radius = 1.0f;
+	StartBlip(nextBlip, type, color);
 	ms_RadarTrace[nextBlip].m_vec2DPos = pos;
 	ms_RadarTrace[nextBlip].m_vecPos = pos;
-	ms_RadarTrace[nextBlip].m_nEntityHandle = 0;
-	ms_RadarTrace[nextBlip].m_wScale = 1;
-	ms_RadarTrace[nextBlip].m_eBlipDisplay = display;
-	ms_RadarTrace[nextBlip].m_eRadarSprite = RADAR_SPRITE_NONE;
-	return CRadar::GetNewUniqueBlipIndex(nextBlip);
+	return FinishBlip(nextBlip, 0, display);
 }
 
 int CRadar::SetEntityBlip(eBlipType type, int32 handle, int32 color, eBlipDisplay display)
 {
-	int nextBlip;
-	for (nextBlip = 0; nextBlip < NUMRADARBLIPS; nextBlip++) {
-		if (!ms_RadarTrace[nextBlip].m_bInUse)
-			break;
-	}
+	int nextBlip = FindFreeBlip();
 #ifdef FIX_BUGS
 	if (nextBlip == NUMRADARBLIPS)
 		return -1;
 #endif
-	ms_RadarTrace[nextBlip].m_eBlipType = type;
-	ms_RadarTrace[nextBlip].m_nColor = color;
-	ms_RadarTrace[nextBlip].m_bDim = 1;
-	ms_RadarTrace[nextBlip].m_bInUse = 1;
-	ms_RadarTrace[nextBlip].m_Radius = 1.0f;
-	ms_RadarTrace[nextBlip].m_nEntityHandle = handle;
-	ms_RadarTrace[nextBlip].m_wScale = 1;
-	ms_RadarTrace[nextBlip].m_eBlipDisplay = display;
-	ms_RadarTrace[nextBlip].m_eRadarSprite = RADAR_SPRITE_NONE;
-	return GetNewUniqueBlipIndex(nextBlip);
+	StartBlip(nextBlip, type, color);
+	return FinishBlip(nextBlip, handle, display);
 }
 
 void CRadar::SetRadarMarkerState(int32 counter, bool flag)
