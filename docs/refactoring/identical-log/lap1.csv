@@ -767,3 +767,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CControllerConfigManager::GetIsKeyBlank,src/core/ControllerConfig.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::ConstructStatLine,src/core/FrontendStats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,N,CStreaming::LoadAllRequestedModels,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CControllerConfigManager::GetIsKeyboardKeyDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsKeyboardKeyDown differs
