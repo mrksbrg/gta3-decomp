@@ -163,6 +163,16 @@ StartFightMove(CPed *ped, int nextFightMove)
 	ped->m_fightButtonPressure = 0;
 }
 
+static void
+WaitForNextMove(CPed *ped)
+{
+	ped->m_curFightMove = FIGHTMOVE_IDLE;
+	if (ped->IsPlayer())
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 500;
+	else
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
+}
+
 void
 CPed::Fight(void)
 {
@@ -497,10 +507,6 @@ CPed::Fight(void)
 		}
 
 	} else {
-		m_curFightMove = FIGHTMOVE_IDLE;
-		if (IsPlayer())
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 500;
-		else
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
+		WaitForNextMove(this);
 	}
 }
