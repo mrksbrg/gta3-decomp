@@ -260,6 +260,13 @@ GoAroundPed(CPed *ped, CPed *collideWith)
 	ped->Say(SOUND_PED_CHAT);
 }
 
+static void
+AttackPedInWay(CPed *ped, CPed *collideWith)
+{
+	ped->TurnBody();
+	ped->SetAttack(collideWith);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -313,8 +320,7 @@ CPed::CollideWithPed(CPed *collideWith)
 							|| HasReasonToAvoidFight(this, collideWith, weAreMissionChar)) {
 							GoAroundPed(this, collideWith);
 						} else {
-							TurnBody();
-							SetAttack(collideWith);
+							AttackPedInWay(this, collideWith);
 #ifdef VC_PED_PORTS
 							m_fRotationCur = 0.3f + m_fRotationCur;
 							m_fRotationDest = m_fRotationCur;
