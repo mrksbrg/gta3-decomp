@@ -96,6 +96,13 @@ QuickJacksDriver(CPed *ped, CVehicle *veh)
 	return false;
 }
 
+static void
+CancelEnteringCar(CPed *ped)
+{
+	ped->bCancelEnteringCar = true;
+	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimDoorOpenCB, ped);
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -199,7 +206,6 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 	} else {
 		PlayLockedDoorAnim(ped, enterDoor);
 
-		ped->bCancelEnteringCar = true;
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorOpenCB, ped);
+		CancelEnteringCar(ped);
 	}
 }
