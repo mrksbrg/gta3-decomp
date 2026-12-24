@@ -57,22 +57,27 @@ MovePassenger(CVehicle *vehicle, int fromSeat, int toSeat, uint32 door)
 	vehicle->pPassengers[toSeat]->m_vehDoor = door;
 }
 
+static bool
+MoveFromLeftRear(CVehicle *vehicle)
+{
+	if (IsSeatOpen(vehicle, 2, CAR_DOOR_FLAG_RR)) {
+		MovePassenger(vehicle, 1, 2, CAR_DOOR_RR);
+		return true;
+	}
+	if (IsSeatOpen(vehicle, 0, CAR_DOOR_FLAG_RF)) {
+		MovePassenger(vehicle, 1, 0, CAR_DOOR_RF);
+		return true;
+	}
+	return false;
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
 	if (m_nNumPassengers >= m_nNumMaxPassengers)
 		return false;
-	if (CanLeaveLeftRear(this)) {
-		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
-			MovePassenger(this, 1, 2, CAR_DOOR_RR);
-			return true;
-		}
-		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
-			MovePassenger(this, 1, 0, CAR_DOOR_RF);
-			return true;
-		}
-		return false;
-	}
+	if (CanLeaveLeftRear(this))
+		return MoveFromLeftRear(this);
 	if (CanLeaveRightRear(this)) {
 		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
 			MovePassenger(this, 2, 1, CAR_DOOR_LR);
