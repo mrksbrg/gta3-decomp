@@ -958,6 +958,23 @@ SetPolyToLODCorners(RwV2d *poly, const RwV3d *vectors)
 	poly[2].y = CWorld::GetSectorY(vectors[CORNER_LOD_RIGHT].y);
 }
 
+static void
+SetFarCorners(CVector *vectors, const RwV2d &vw, float f)
+{
+	vectors[CORNER_FAR_TOPLEFT].x = -vw.x * f;
+	vectors[CORNER_FAR_TOPLEFT].y = vw.y * f;
+	vectors[CORNER_FAR_TOPLEFT].z = f;
+	vectors[CORNER_FAR_TOPRIGHT].x = vw.x * f;
+	vectors[CORNER_FAR_TOPRIGHT].y = vw.y * f;
+	vectors[CORNER_FAR_TOPRIGHT].z = f;
+	vectors[CORNER_FAR_BOTRIGHT].x = vw.x * f;
+	vectors[CORNER_FAR_BOTRIGHT].y = -vw.y * f;
+	vectors[CORNER_FAR_BOTRIGHT].z = f;
+	vectors[CORNER_FAR_BOTLEFT].x = -vw.x * f;
+	vectors[CORNER_FAR_BOTLEFT].y = -vw.y * f;
+	vectors[CORNER_FAR_BOTLEFT].z = f;
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -986,18 +1003,7 @@ CRenderer::ScanWorld(void)
 #endif
 
 	memset(vectors, 0, sizeof(vectors));
-	vectors[CORNER_FAR_TOPLEFT].x = -vw.x * f;
-	vectors[CORNER_FAR_TOPLEFT].y = vw.y * f;
-	vectors[CORNER_FAR_TOPLEFT].z = f;
-	vectors[CORNER_FAR_TOPRIGHT].x = vw.x * f;
-	vectors[CORNER_FAR_TOPRIGHT].y = vw.y * f;
-	vectors[CORNER_FAR_TOPRIGHT].z = f;
-	vectors[CORNER_FAR_BOTRIGHT].x = vw.x * f;
-	vectors[CORNER_FAR_BOTRIGHT].y = -vw.y * f;
-	vectors[CORNER_FAR_BOTRIGHT].z = f;
-	vectors[CORNER_FAR_BOTLEFT].x = -vw.x * f;
-	vectors[CORNER_FAR_BOTLEFT].y = -vw.y * f;
-	vectors[CORNER_FAR_BOTLEFT].z = f;
+	SetFarCorners(vectors, vw, f);
 
 	cammatrix = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
 
@@ -1108,18 +1114,7 @@ CRenderer::RequestObjectsInFrustum(void)
 	RwV2d poly[3];
 
 	memset(vectors, 0, sizeof(vectors));
-	vectors[CORNER_FAR_TOPLEFT].x = -vw.x * f;
-	vectors[CORNER_FAR_TOPLEFT].y = vw.y * f;
-	vectors[CORNER_FAR_TOPLEFT].z = f;
-	vectors[CORNER_FAR_TOPRIGHT].x = vw.x * f;
-	vectors[CORNER_FAR_TOPRIGHT].y = vw.y * f;
-	vectors[CORNER_FAR_TOPRIGHT].z = f;
-	vectors[CORNER_FAR_BOTRIGHT].x = vw.x * f;
-	vectors[CORNER_FAR_BOTRIGHT].y = -vw.y * f;
-	vectors[CORNER_FAR_BOTRIGHT].z = f;
-	vectors[CORNER_FAR_BOTLEFT].x = -vw.x * f;
-	vectors[CORNER_FAR_BOTLEFT].y = -vw.y * f;
-	vectors[CORNER_FAR_BOTLEFT].z = f;
+	SetFarCorners(vectors, vw, f);
 
 	cammatrix = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
 
