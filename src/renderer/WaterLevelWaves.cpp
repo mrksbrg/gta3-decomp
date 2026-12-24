@@ -169,6 +169,13 @@ FindWakeEffect(float fVertexX, float fVertexY, CBoat **apBoatList)
 	return fDistMult;
 }
 
+static bool
+IsBoatWakeFree(RpGeometry *geometry, int32 used)
+{
+	return geometry
+		&& used < MAX_BOAT_WAKES;
+}
+
 void
 CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
 {
@@ -207,8 +214,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 	
 	static CBoat *apBoatList[4] = { nil };
 	
-	if ( apGeomArray[0]
-		&& nGeomUsed < MAX_BOAT_WAKES
+	if ( IsBoatWakeFree(apGeomArray[0], nGeomUsed)
 		&& CBoat::IsSectorAffectedByWake(
 			CVector2D(fX + (SMALL_SECTOR_SIZE / 2), fY + (SMALL_SECTOR_SIZE / 2)),
 			SMALL_SECTOR_SIZE / 2,
