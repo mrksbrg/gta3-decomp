@@ -404,6 +404,10 @@ python tools/refactoring/replayed.py                       # only this check: wh
 - **`#if` inside a function** is read as the build compiles it. A changed line between `#if` and
   `#endif` counts only if that very line was measured; nothing is concluded from its neighbours.
   A step that adds, removes or changes a preprocessor line needs identical code.
+- **Outside functions** a step may add or remove prototypes, `extern` lines and forward declarations. A new
+  struct is fine too if it only stores: `struct Name { ... };` with fields that are numbers, CVector,
+  CVector2D, pointers or references, without functions, defaults, base class or static members, and with
+  a name that no other file under src uses. A changed field or global variable needs identical code.
 - **A function that may read a variable before it is set** needs identical code, because the value
   depends on the code around it. `python tools/refactoring/unset.py HEAD src/x.cpp` lists them: those the
   compiler warns about (C4700, C4701, C4703) and a short list by hand. Often it is only a `switch`

@@ -878,6 +878,28 @@ class Replayed(unittest.TestCase):
         back = "static int\nk(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n\treturn d;\n}\n"
         self.assertEqual(len(go(old, "int g(int);\n" + back + "int f(int a)\n{\n\tint d = k(a);\n\treturn a > 1 && g(d);\n}\n")), 1)
 
+    def test_new_plain_struct(self):
+        """A new struct that only stores is no obstacle; everything else about types still is."""
+        import replayed
+        old = "int table[] = { 1, 2 };\n\nvoid\nf()\n{\n\tone();\n}\n"
+        plain = "struct Args\n{\n\tconst CVector &from;\n\tCEntity *&entity;\n\tbool check, x;\n};\n\n".replace("check, x", "check")
+
+        def left(struct, elsewhere=False, before=old):
+            new = struct + old
+            return replayed.outside(before, replayed.without_plain_structs(before, new, lambda name: elsewhere))
+        self.assertIsNone(left(plain))
+        self.assertIsNotNone(left(plain, elsewhere=True))
+        self.assertIsNotNone(left(plain, before=old.replace("one", "Args")))
+        for bad in ("\tbool check = true;", "\tbool Is();", "\tArgs() {}", "\tstatic int n;", "\tvirtual void f();", "\tCMatrix mat;", "\tint a : 3;", "public:\n\tint a;"):
+            self.assertIsNotNone(left(plain.replace("\tbool check;", bad)), bad)
+        self.assertIsNotNone(left(plain.replace("struct Args", "struct Args : Base")))
+        self.assertIsNotNone(left(plain + "static int count = 3;\n"))  # what stands beside it counts
+        # declarations that make no code, and data, which does
+        self.assertIsNone(left("extern int count;\nclass CPed;\nstatic void g(int a);\n"))
+        self.assertIsNotNone(left("static int count;\n"))
+        # a struct that was there and changed
+        self.assertIsNotNone(replayed.outside(plain + old, replayed.without_plain_structs(plain + old, plain.replace("bool", "int") + old, lambda n: False)))
+
     def test_long_block_moves_out(self):
         """The block is longer than what stays above it: only its lines count as changed. A line that
         changed next to it does too, and so does one of two equal lines that went."""
