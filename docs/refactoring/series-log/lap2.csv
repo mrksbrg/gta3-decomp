@@ -289,4 +289,4 @@ lap2-287,src/audio/sampman_milesChannels.cpp,smell overall code complexity,2026-
 lap2-288,src/audio/sampman_milesBanks.cpp,smell complex conditional in LoadSampleBank,2026-12-24 21:10,6e432a06ca,8.81,2,2026-12-24 21:10,845d0d5423,9.38,kept
 lap2-289,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-24 21:11,e0e9ac9000,7.1 6.23 8.36 8.85,2,2026-12-24 21:12,a355c13995,7.1 6.23 8.36 8.85,undone
 lap2-290,src/renderer/HudDraw.cpp,smell CHud::Draw is very complex,2026-12-24 21:17,6d450b8a4d,5.18,7,2026-12-24 21:20,0b07e7057c,5.66,kept
-lap2-291,src/audio/sampman_miles.cpp,"smell _FindMP3s is complex, duplicated code",2026-12-24 21:28,495ea06e76,3.62,,,,,open
+lap2-291,src/audio/sampman_miles.cpp,"smell _FindMP3s is complex, duplicated code",2026-12-24 21:28,495ea06e76,3.62,8,2026-12-24 21:30,5299319a72,3.99,kept
