@@ -48,4 +48,4 @@ mac-046,src/control/Script2Commands400.cpp,function CRunningScript::ProcessComma
 mac-047,src/control/Script3.cpp,function CRunningScript::ProcessCommands500To599,2026-12-24 02:47,3fa4a232ad,6.4,2,2026-12-24 02:47,e894d84600,6.41,kept
 mac-048,src/control/Script6.cpp,function CRunningScript::ProcessCommands1100To1199,2026-12-24 02:48,991fad0596,3.77,2,2026-12-24 02:48,e7d7eed5ac,3.79,kept
 mac-049,src/control/Script6.cpp,function CRunningScript::ProcessCommands1100To1199,2026-12-24 02:50,e032feb946,3.86,3,2026-12-24 02:50,396c39dceb,3.87,kept
-mac-050,src/control/CarCtrl.cpp,function CCarCtrl::RegisterVehicleOfInterest,2026-12-24 03:15,e46f713ca1,9.84,,,,,open
+mac-050,src/control/CarCtrl.cpp,function CCarCtrl::RegisterVehicleOfInterest,2026-12-24 03:15,e46f713ca1,9.84,2,2026-12-24 03:15,f4a9dc5462,10.0,kept
