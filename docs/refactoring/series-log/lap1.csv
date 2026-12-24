@@ -148,3 +148,4 @@ lap1-146,src/core/CamFree.cpp,function CCam::Process_FollowPed_Rotation,2026-12-
 lap1-147,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 18:43,2967f1cd32,5.2,2,2026-12-23 18:44,14bb4dd52f,5.23,kept
 lap1-148,src/vehicles/VehicleAccess.cpp,function CVehicle::ShufflePassengersToMakeSpace,2026-12-24 08:57,276115e5d1,8.09,4,2026-12-24 08:57,c52106ed07,8.47,kept
 lap1-149,src/vehicles/Heli.cpp,function CHeli::UpdateHelis,2026-12-24 09:06,599eb5e83c,5.26,2,2026-12-24 09:06,76cdcb497d,5.57,kept
+lap1-150,src/vehicles/VehicleAccess.cpp,function CVehicle::CanPedExitCar,2026-12-24 09:09,2f97c66d7f,8.47,,,,,open
