@@ -227,6 +227,31 @@ SetParticleRotationStep(CParticle *pParticle, tParticleSystemData *psystem, int3
 		pParticle->m_nRotationStep = -pParticle->m_nRotationStep;
 }
 
+static void
+AddParticleErrors(tParticleSystemData *psystem, CParticle *pParticle)
+{
+	if ( psystem->m_fPositionRandomError != 0.0f )
+	{
+		AddParticlePositionError(pParticle, psystem);
+	}
+	
+	if ( psystem->m_fVelocityRandomError != 0.0f )
+	{
+		AddParticleVelocityError(pParticle, psystem);
+	}
+	
+	if ( psystem->m_fExpansionRateError != 0.0f )
+		pParticle->m_fExpansionRate += psystem->m_fExpansionRateError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE] + psystem->m_fExpansionRateError;
+	
+	if ( psystem->m_nRotationRateError != 0 )
+		pParticle->m_nRotationStep += CGeneral::GetRandomNumberInRange(-psystem->m_nRotationRateError, psystem->m_nRotationRateError);
+
+	if ( psystem->m_nLifeSpanErrorShape != 0 )
+	{
+		AddParticleLifeSpanError(pParticle, psystem);
+	}
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -281,26 +306,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	pParticle->m_vecScreenPosition.x = 0.0f; // bug ?
 	
-	if ( psystem->m_fPositionRandomError != 0.0f )
-	{
-		AddParticlePositionError(pParticle, psystem);
-	}
-	
-	if ( psystem->m_fVelocityRandomError != 0.0f )
-	{
-		AddParticleVelocityError(pParticle, psystem);
-	}
-	
-	if ( psystem->m_fExpansionRateError != 0.0f )
-		pParticle->m_fExpansionRate += psystem->m_fExpansionRateError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE] + psystem->m_fExpansionRateError;
-	
-	if ( psystem->m_nRotationRateError != 0 )
-		pParticle->m_nRotationStep += CGeneral::GetRandomNumberInRange(-psystem->m_nRotationRateError, psystem->m_nRotationRateError);
-
-	if ( psystem->m_nLifeSpanErrorShape != 0 )
-	{
-		AddParticleLifeSpanError(pParticle, psystem);
-	}
+	AddParticleErrors(psystem, pParticle);
 	
 	if ( psystem->Flags & ZCHECK_FIRST )
 	{
