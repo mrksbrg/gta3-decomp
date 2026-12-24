@@ -311,4 +311,4 @@ lap2-309,src/entities/PhysicalCollision.cpp,smell CPhysical::ProcessCollision is
 lap2-310,src/audio/AudioCollision.cpp,smell cAudioManager::ServiceCollisions is bumpy,2026-12-24 21:59,0678622cfc,9.38,1,2026-12-24 22:00,0689fc98da,9.53,kept
 lap2-311,src/weapons/ProjectileAdd.cpp,smell CProjectileInfo::AddProjectile is long,2026-12-24 22:00,70925ed265,9.54,1,2026-12-24 22:00,2bd344766f,9.57,kept
 lap2-312,src/control/PathSearch.cpp,smell CPathFind::DoPathSearch is bumpy,2026-12-24 22:00,fc16838b01,8.6,1,2026-12-24 22:00,1adae11882,8.69,kept
-lap2-313,src/weapons/WeaponImpact.cpp,smell CWeapon::DoBulletImpact is a Brain Method,2026-12-24 22:09,dbf8ee4149,7.0,,,,,open
+lap2-313,src/weapons/WeaponImpact.cpp,smell CWeapon::DoBulletImpact is a Brain Method,2026-12-24 22:09,dbf8ee4149,7.0,3,2026-12-24 22:09,4ade663119,7.06,kept
