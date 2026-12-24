@@ -99,3 +99,4 @@ src/peds/PedRestoreObjective.cpp,src/peds/PedSetObjective.cpp,89a679d9cb
 src/peds/PedRoute.cpp,src/peds/PedSetObjective.cpp,89a679d9cb
 src/collision/CollisionModels.cpp,src/collision/Collision.cpp,177b6c8930
 src/collision/CollisionSphere.cpp,src/collision/Collision.cpp,177b6c8930
+src/collision/CollisionVerticalTriangle.cpp,src/collision/CollisionVertical.cpp,78558207f9
