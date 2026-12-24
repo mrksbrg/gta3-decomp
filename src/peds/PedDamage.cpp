@@ -304,6 +304,13 @@ TellWitness(CPed *ped, CPed *witness, CEntity *damagedBy)
 }
 #endif
 
+static bool
+IsProtectedFrom(CPed *ped, CPlayerPed *player, CEntity *damagedBy, eWeaponType method)
+{
+	return ped->bOnlyDamagedByPlayer && !IsPlayerOrCar(player, damagedBy) &&
+		!CanHurtAnyPed(method);
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -328,8 +335,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	if (IsUntouchable(this, method))
 		return false;
 
-	if (bOnlyDamagedByPlayer && !IsPlayerOrCar(player, damagedBy) &&
-		!CanHurtAnyPed(method))
+	if (IsProtectedFrom(this, player, damagedBy, method))
 		return false;
 
 	float healthImpact;

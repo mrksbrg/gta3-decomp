@@ -2221,3 +2221,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CGeneral::GetRandomNumberInRange is gone; CBoat::ProcessControl differs; CBoat::ProcessControl is gone; __real@3da147ae is new and 5 more
 2026-12-24,,E,WalkAroundOrStepAside,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
 2026-12-24,,E,RegisterDeath,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedDamage.cpp: CPed::InflictDamage differs
+2026-12-24,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
