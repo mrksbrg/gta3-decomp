@@ -131,6 +131,12 @@ CMenuManager::PageDownList(bool playSoundOnSuccess)
 	}
 }
 
+static bool
+IsUpPressed(void)
+{
+	return CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown();
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -196,7 +202,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	}
 
 	bool pressed = false;
-	if (CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown()) {
+	if (IsUpPressed()) {
 		m_bShowMouse = false;
 		pressed = true;
 	} else if (CPad::GetPad(0)->GetMouseWheelUpJustUp()) {
