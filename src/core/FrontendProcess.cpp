@@ -235,6 +235,18 @@ LoadGameOfSlot(CMenuManager *menuManager)
 	}
 }
 
+static void
+ReadNamesAndKeys(CMenuManager *menuManager)
+{
+	if (pEditString && CPad::EditString(pEditString, 0) == nil) {
+		FinishEditingName(menuManager);
+	}
+
+	if (menuManager->m_bWaitingForNewKeyBind) {
+		WaitForNewKey(menuManager);
+	}
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -285,13 +297,7 @@ CMenuManager::Process(void)
 		ProcessButtonPresses();
 
 		// Set binding keys.
-		if (pEditString && CPad::EditString(pEditString, 0) == nil) {
-			FinishEditingName(this);
-		}
-
-		if (m_bWaitingForNewKeyBind) {
-			WaitForNewKey(this);
-		}
+		ReadNamesAndKeys(this);
 
 		if ((m_nCurrScreen == MENUPAGE_NO_MEMORY_CARD || m_nCurrScreen == MENUPAGE_PS2_LOAD_FAILED) && CTimer::GetTimeInMillisecondsPauseMode() > field_558) {
 			m_nCurrScreen = m_nPrevScreen;
