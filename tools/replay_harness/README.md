@@ -61,7 +61,9 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
   - `menu=tour`: open every page of the menu in turn, with random buttons, keys, mouse
     positions and clicks; `menu=keys`: bind every key and mouse button on the keyboard page;
     `input=keys`: play with each key and button in turn; `cheats`: type the cheats;
-    `hud`: everything scripts put on the screen and the radar. The settings file is never written and saves go to the run's own folder
+    `hud`: everything scripts put on the screen and the radar.
+    `fate`: every 350 frames the player is arrested, killed or fails a critical mission, on foot and
+    in a car, at different wanted levels, with restart points and ways out as scripts set them. The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
   written as `#` comment lines in the trace. `scenarios.txt` is the standard suite.

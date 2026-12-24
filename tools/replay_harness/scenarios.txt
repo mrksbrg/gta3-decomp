@@ -83,3 +83,6 @@ freeroam,cheats
 freeroam,hud
 # seed 5: 61
 # leave out: s60_seed2 s60_seed3 s61_seed1 s61_seed3 s62_seed2 s62_seed3 s63_seed1 s63_seed3 s64_seed3 s65_seed2 s65_seed3
+# Arrest, death and a failed critical mission, with the restart points and the ways out of scripts.
+freeroam,fate
+# leave out: s66_seed2 s66_seed3
