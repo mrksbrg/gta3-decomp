@@ -218,6 +218,15 @@ EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weap
 	}
 }
 
+static void
+ChooseReloadAnim(int32 weaponAnim, AnimationId &reloadAnim)
+{
+	if (weaponAnim == ANIM_STD_WEAPON_HGUN_BODY)
+		reloadAnim = ANIM_STD_HGUN_RELOAD;
+	else if (weaponAnim == ANIM_STD_WEAPON_AK_BODY)
+		reloadAnim = ANIM_STD_AK_RELOAD;
+}
+
 void
 CPed::Attack(void)
 {
@@ -241,10 +250,7 @@ CPed::Attack(void)
 	delayBetweenAnimAndFire = ourWeapon->m_fAnimFrameFire;
 	weaponAnim = ourWeapon->m_AnimToPlay;
 
-	if (weaponAnim == ANIM_STD_WEAPON_HGUN_BODY)
-		reloadAnim = ANIM_STD_HGUN_RELOAD;
-	else if (weaponAnim == ANIM_STD_WEAPON_AK_BODY)
-		reloadAnim = ANIM_STD_AK_RELOAD;
+	ChooseReloadAnim(weaponAnim, reloadAnim);
 
 	if (reloadAnim != ANIM_STD_NUM)
 		reloadAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), reloadAnim);
