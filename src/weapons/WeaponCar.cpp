@@ -97,6 +97,13 @@ ReportShotPed(CPed *victimPed)
 		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victimPed, FindPlayerPed(), 10000);
 }
 
+static void
+MoveShotBack(CAutomobile *shooter, CVector &source, CVector &target)
+{
+	source -= 0.3f * shooter->GetForward();
+	target -= 0.3f * shooter->GetForward();
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -132,8 +139,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 
 	if ( TheCamera.GetLookingLRBFirstPerson() && !left )
 	{
-		source -= 0.3f * shooter->GetForward();
-		target -= 0.3f * shooter->GetForward();
+		MoveShotBack(shooter, source, target);
 	}
 
 	target += CVector(float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
