@@ -107,6 +107,20 @@ CanStepAway(CPed *ped, CPed *collideWith)
 		&& CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer;
 }
 
+static void
+WalkAroundOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar)
+{
+	if (weAreMissionChar || ped->m_pedStats->m_fear <= 100 - collideWith->m_pedStats->m_temper
+		|| (collideWith->IsPlayer() || collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL) &&
+		(!collideWith->IsPlayer() || ((CPlayerPed*)collideWith)->m_fMoveSpeed <= 1.0f)) {
+		ped->SetDirectionToWalkAroundObject(collideWith);
+		if (!weAreMissionChar)
+			ped->Say(SOUND_PED_CHAT);
+	} else {
+		ped->SetEvasiveStep(collideWith, 2);
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -153,15 +167,7 @@ CPed::CollideWithPed(CPed *collideWith)
 								SetDirectionToWalkAroundObject(collideWith);
 							}
 						} else {
-							if (weAreMissionChar || m_pedStats->m_fear <= 100 - collideWith->m_pedStats->m_temper
-								|| (collideWith->IsPlayer() || collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL) &&
-								(!collideWith->IsPlayer() || ((CPlayerPed*)collideWith)->m_fMoveSpeed <= 1.0f)) {
-								SetDirectionToWalkAroundObject(collideWith);
-								if (!weAreMissionChar)
-									Say(SOUND_PED_CHAT);
-							} else {
-								SetEvasiveStep(collideWith, 2);
-							}
+							WalkAroundOrStepAside(this, collideWith, weAreMissionChar);
 						}
 					} else {
 						if (m_pedStats->m_temper <= m_pedStats->m_fear
