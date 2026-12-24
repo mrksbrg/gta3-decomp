@@ -213,6 +213,18 @@ SetPlayerVisibility(CCamera *cam)
 		FindPlayerPed()->bIsVisible = true;
 }
 
+static void
+SmoothPedZoom(CCamera *cam)
+{
+	if(cam->m_fPedZoomValueSmooth < cam->m_fPedZoomValue){
+		cam->m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
+		cam->m_fPedZoomValueSmooth = Min(cam->m_fPedZoomValueSmooth, cam->m_fPedZoomValue);
+	}else{
+		cam->m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
+		cam->m_fPedZoomValueSmooth = Max(cam->m_fPedZoomValueSmooth, cam->m_fPedZoomValue);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -554,13 +566,7 @@ CCamera::CamControl(void)
 					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, PedZoomedInVal);
 				}
 			}else{
-				if(m_fPedZoomValueSmooth < m_fPedZoomValue){
-					m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Min(m_fPedZoomValueSmooth, m_fPedZoomValue);
-				}else{
-					m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, m_fPedZoomValue);
-				}
+				SmoothPedZoom(this);
 			}
 
 			WellBufferMe(CloseInPedHeightTarget, &Cams[ActiveCam].m_fCloseInPedHeightOffset, &Cams[ActiveCam].m_fCloseInPedHeightOffsetSpeed, 0.1f, 0.025f, false);
