@@ -105,3 +105,4 @@ lap2-103,src/peds/PedFightStrike.cpp,smell complex conditional,2026-12-24 01:30,
 lap2-104,src/vehicles/Train.cpp,smell bumpy road,2026-12-24 01:31,18077dc9e3,7.05,3,2026-12-24 01:31,99f1b9e4f9,7.22,kept
 lap2-105,src/peds/PedEnterCar.cpp,smell complex conditional,2026-12-24 01:31,34aac9be7a,7.42,2,2026-12-24 01:32,0c232032ed,7.5,kept
 lap2-106,src/peds/PedSetObjective.cpp,smell complex conditional,2026-12-24 01:32,29d5c3277a,5.46,2,2026-12-24 01:32,eb34e1d7a2,5.51,kept
+lap2-107,src/entities/PhysicalSimpleCar.cpp,smell complex conditional,2026-12-24 01:34,d11ee69868,7.79,,,,,open
