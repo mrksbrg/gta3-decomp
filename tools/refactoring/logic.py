@@ -14,9 +14,8 @@ or order does.
 
 Local variables may have other names, if they have the same type and always hold the same value: a
 parameter is a copy of what the call gives it. What is not a local variable stands in the place of
-the parameter, so an argument such as `a->b` counts as unchanged between the call and its use, unless
-the helper sets it by that name. Types of other expressions and values that a call reads earlier than
-before are not checked. A function that is given a variable may set it, unless no function of that
+the parameter. early.py looks whether an argument such as `a->b` may change between the call, where it
+is read now, and its use, where it was read. Types of other expressions are not checked. A function that is given a variable may set it, unless no function of that
 name takes a reference. Whatever cannot be read or matched is a difference: then the step needs
 identical code.
 """
@@ -32,6 +31,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
+import early  # noqa: E402
 import guard  # noqa: E402
 import reach  # noqa: E402
 import splits  # noqa: E402
@@ -52,11 +52,11 @@ class Unreadable(Exception):
 
 class At(str):
     """A token that knows its place: (line, number). `given`: it came as the argument of a call."""
-    __slots__ = ("at", "given")
+    __slots__ = ("at", "given", "of")
 
-    def __new__(cls, text, at, given=False):
+    def __new__(cls, text, at, given=False, of=()):
         x = str.__new__(cls, text)
-        x.at, x.given = at, given
+        x.at, x.given, x.of = at, given, of  # of: the arguments that it is part of (early.py)
         return x
 
 
@@ -64,7 +64,7 @@ def like(text, x, given=False):
     """The text as a token at the place of x, if that has one."""
     if not isinstance(x, At):
         return text
-    return At(text, x.at, given or x.given)
+    return At(text, x.at, given or x.given, x.of)
 
 
 def word(t):
@@ -107,7 +107,7 @@ class Reader:
             ends = [m.start() for m in re.finditer("\n", text)]
             found = [At(m.group(), (line + bisect.bisect_left(ends, m.start()), k)) for k, m in enumerate(TOKEN.finditer(text))]
         self.t, self.i, self.types, self.scopes, self.number = found, 0, {}, [{}], itertools.count(1)
-        self.parameters = []
+        self.parameters, self.refs = [], set()
         for p in parameters:
             t = TOKEN.findall(p)
             if not t or t == ["void"]:
@@ -123,6 +123,8 @@ class Reader:
     def declare(self, name, kind):
         new = "%s#%d" % (name, next(self.number))
         self.scopes[-1][name] = new
+        if "&" in kind:
+            self.refs.add(new)
         self.types[new] = " ".join(SAME.get(x, x) for x in kind if x not in ("const", "&", "static", "register", "struct", "class", "enum"))
         return like(new, name)
 
@@ -304,7 +306,7 @@ def expanded(text):
     return text
 
 
-Known = collections.namedtuple("Known", "name body parameters types kind owner static")
+Known = collections.namedtuple("Known", "name body parameters types kind owner static refs")
 
 
 def read(function, text, places=False):
@@ -326,7 +328,7 @@ def read(function, text, places=False):
     while kind[-1:] == ["::"]:
         kind = kind[:-2]
     owner = function.name.rsplit("::", 1)[0] if "::" in function.name else ""
-    return Known(function.name, body, r.parameters, r.types, " ".join(x for x in kind if x not in ("static", "const", "inline", "&")), owner, "static" in kind)
+    return Known(function.name, body, r.parameters, r.types, " ".join(x for x in kind if x not in ("static", "const", "inline", "&")), owner, "static" in kind, frozenset(r.refs))
 
 
 # ---------------------------------------------------------------------------
@@ -579,7 +581,7 @@ class Graph:
     def __init__(self, function, helpers, owners):
         self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
         self.size, self.deep = 0, 0  # deep: inside so many calls that are filled in
-        self.nodes = []
+        self.nodes, self.refs, self.taken, self.free = [], set(function.refs), [], frozenset()
         self.given = [p[0] for p in function.parameters if p[0]]
         self.first = self.body(function, lambda t: self.value(t, function.kind == "bool", lambda v: self.node("return", v)), (function.name,))
 
@@ -664,10 +666,16 @@ class Graph:
         mark = ".%d" % next(self.number)
         body, places, first = fresh(h.body, mark), {}, []
         self.types.update((k + mark, v) for k, v in h.types.items())
+        self.refs |= {r + mark for r in h.refs}
+        self.arguments = []
         for (p, kind), g in zip(h.parameters, given):
             if p is None:
                 continue
             p, g = p + mark, [like(x, x, given=True) for x in tidy(g, self.owners)]
+            what = early.taken(next(self.number), h.name, p, g, "&" in kind.split(), self.types, self.refs, self.free)
+            if what:
+                g = [At(x, getattr(x, "at", None), True, getattr(x, "of", ()) + (what.number,)) for x in g]
+                self.arguments.append((what, p))
             if "&" in kind.split():
                 places[p] = g
             elif len(g) == 1 and "[" in self.types.get(g[0], "") and not sets(body, p):
@@ -691,12 +699,21 @@ class Graph:
         """The body of a helper in the place of its call."""
         _, _, h, given = call
         h, first = self.bound(h, given)
+        taken = self.arguments
         self.deep += 1
         node = self.body(h, give, stack + (h.name,))
         for s in reversed(first):
             node = self.node("copy", s[1:], (node,)) if s[0] == "copy" else self.do(s[1], node, stack)
         self.deep -= 1
-        return node
+        return self.reading(node, taken)
+
+    def reading(self, node, taken):
+        """The place of a call, where its arguments are read."""
+        if not taken:
+            return node
+        mark = Node("pass", (), (node,))
+        self.taken += [(mark, what, p) for what, p in taken]
+        return mark
 
     def only(self, h):
         """The tokens of a helper that only returns something, or None."""
@@ -710,6 +727,7 @@ class Graph:
         a, e, h, given = call
         if self.only(h):
             b, first = self.bound(h, given)
+            taken = self.arguments
             if not first or all(s[0] == "copy" for s in first):
                 inner = put(b.body, {s[1]: [s[2]] for s in first})[0][1]
                 if len(inner) > 1 and (a or e + 1 < len(t)):
@@ -717,7 +735,7 @@ class Graph:
                 self.deep += 1
                 node = self.before(t[:a] + inner + t[e + 1:], stack + (h.name,), then)
                 self.deep -= 1
-                return node
+                return self.reading(node, taken)
         if any(x in ("&&", "||", "?") for x in t):
             raise Unreadable("%s is called in a part of an expression" % h.name)
         result = "result#%d" % next(self.number)
@@ -1081,6 +1099,9 @@ def without_enums(statements, there):
     return statements
 
 
+FREE = frozenset()  # further functions that write nothing, besides those of early.py
+
+
 def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None):
     """[what is not certainly the same] in the functions that a step changes. `texts_of`: {file: (before,
     after)} instead of the commits; `runs_of` and `lines`: see executed(), whose result goes into `lines`."""
@@ -1147,14 +1168,15 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
             same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
         try:
             x, y = Graph(f, helpers(old, a, j), owners), Graph(g, helpers(new, b, k), owners)
-            met_by = None if lines is None else []
+            met_by = []
             d = compare(x, y, same, safe, met_by)
         except (Unreadable, RecursionError, IndexError, ValueError) as e:
             return "cannot be compared: %s" % e
         if d:
             return "did `%s`, now `%s`" % d
         extra = [n for n in y.notes if n not in x.notes]
-        if met_by and not extra:
+        extra += early.differences(x, y, met_by, FREE, lambda t, i: may_set(t, i, safe))
+        if lines is not None and met_by and not extra:
             for l, r in executed(y, met_by, runs_of).items():
                 lines.setdefault(l, []).append(r)
         return extra[0] if extra else ""
