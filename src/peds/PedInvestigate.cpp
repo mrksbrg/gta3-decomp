@@ -107,6 +107,29 @@ FindIdleAnim(CPed *ped)
 	return animAssoc;
 }
 
+static void
+LookAtDeadPed(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc) {
+		animAssoc->blendDelta = -8.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		if (ped->m_pEventEntity)
+			ped->SetLookFlag(ped->m_pEventEntity, true);
+
+		ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1500, 4000));
+
+	} else if (CGeneral::GetRandomNumber() & 3) {
+		ped->ClearLookFlag();
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 4.0f);
+
+		ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
+		ped->Say(SOUND_PED_CHAT_EVENT);
+
+	} else {
+		ped->ClearInvestigateEvent();
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -132,24 +155,7 @@ CPed::InvestigateEvent(void)
 				if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
 					animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ROADCROSS);
 
-					if (animAssoc) {
-						animAssoc->blendDelta = -8.0f;
-						animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-						if (m_pEventEntity)
-							SetLookFlag(m_pEventEntity, true);
-
-						SetLookTimer(CGeneral::GetRandomNumberInRange(1500, 4000));
-
-					} else if (CGeneral::GetRandomNumber() & 3) {
-						ClearLookFlag();
-						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 4.0f);
-
-						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
-						Say(SOUND_PED_CHAT_EVENT);
-
-					} else {
-						ClearInvestigateEvent();
-					}
+					LookAtDeadPed(this, animAssoc);
 				}
 				break;
 			case EVENT_FIRE:
