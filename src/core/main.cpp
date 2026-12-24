@@ -1528,6 +1528,16 @@ IsScopeCamera(int cammode)
 		cammode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
 }
 
+static int
+FindWeaponOfPlayer(void)
+{
+	CPed *player = FindPlayerPed();
+	int weaponType = 0;
+	if(player)
+		weaponType = player->GetWeapon()->m_eWeaponType;
+	return weaponType;
+}
+
 void
 Render2dStuff(void)
 {
@@ -1549,10 +1559,7 @@ Render2dStuff(void)
 		)
 		TheCamera.DrawBordersForWideScreen();
 
-	CPed *player = FindPlayerPed();
-	int weaponType = 0;
-	if(player)
-		weaponType = player->GetWeapon()->m_eWeaponType;
+	int weaponType = FindWeaponOfPlayer();
 
 	bool firstPersonWeapon = false;
 	int cammode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
