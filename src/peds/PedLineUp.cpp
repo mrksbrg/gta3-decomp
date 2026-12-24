@@ -168,6 +168,12 @@ TurnTowardsCar(CPed *ped, bool stillGettingInOut, CVehicle *veh, CVector &needed
 	}
 }
 
+static bool
+IsGettingOut(PedLineUpPhase phase)
+{
+	return phase == LINE_UP_TO_CAR_END || phase == LINE_UP_TO_CAR_2;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -286,7 +292,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 	FindGroundOrWaterZ(veh, autoZPos);
 
-	if (phase == LINE_UP_TO_CAR_END || phase == LINE_UP_TO_CAR_2) {
+	if (IsGettingOut(phase)) {
 		neededPos.z = GetPosition().z;
 
 		// Getting out
