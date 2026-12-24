@@ -866,6 +866,14 @@ IsVehicleOfModel(CVehicle *veh, CBaseModelInfo *mi)
 	return veh && CModelInfo::GetModelInfo(veh->GetModelIndex()) == mi;
 }
 
+static bool
+IsSameModelInSameColours(CVehicle *veh, CVehicleModelInfo *mi, uint8 col1, uint8 col2)
+{
+	return IsVehicleOfModel(veh, mi) &&
+		veh->m_currentColour1 == col1 &&
+		veh->m_currentColour2 == col2;
+}
+
 void
 CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2)
 {
@@ -878,9 +886,7 @@ CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2)
 		col2 = m_colours2[m_lastColorVariation];
 		if(m_numColours > 1){
 			CVehicle *veh = FindPlayerVehicle();
-			if(IsVehicleOfModel(veh, this) &&
-			   veh->m_currentColour1 == col1 &&
-			   veh->m_currentColour2 == col2){
+			if(IsSameModelInSameColours(veh, this, col1, col2)){
 				m_lastColorVariation = (m_lastColorVariation+1) % m_numColours;
 				col1 = m_colours1[m_lastColorVariation];
 				col2 = m_colours2[m_lastColorVariation];
