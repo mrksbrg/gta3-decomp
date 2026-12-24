@@ -111,6 +111,16 @@ PushVehicleDown(CPhysical *A, CPhysical *B, CColPoint &colpoint, CVector &shift)
 	shift += dir * colpoint.GetDepth() * 0.5f;
 }
 
+static void
+PushPedOffBoat(CColPoint &colpoint, CVector &shift)
+{
+	CVector dir = colpoint.GetNormal();
+	float f = Min(Abs(dir.z), 0.9f);
+	dir.z = 0.0f;
+	dir.Normalise();
+	shift += dir * colpoint.GetDepth() / (1.0f - f);
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -214,11 +224,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			if(A->IsVehicle() && B->IsVehicle()){
 				PushVehicleDown(A, B, colpoints[mostColliding], shift);
 			}else if(A->IsPed() && B->IsVehicle() && ((CVehicle*)B)->IsBoat()){
-				CVector dir = colpoints[mostColliding].GetNormal();
-				float f = Min(Abs(dir.z), 0.9f);
-				dir.z = 0.0f;
-				dir.Normalise();
-				shift += dir * colpoints[mostColliding].GetDepth() / (1.0f - f);
+				PushPedOffBoat(colpoints[mostColliding], shift);
 				boat = B;
 			}else if(B->IsPed() && A->IsVehicle() && ((CVehicle*)A)->IsBoat()){
 				CVector dir = colpoints[mostColliding].GetNormal() * -1.0f;
