@@ -80,6 +80,12 @@ JumpOverCar(CVector &distVec, uint8 damageDir, float unknown)
 		distVec.z += 1.5f * unknown;
 }
 
+static bool
+SlowsDownWithCar(CPed *ped, CVehicle *car)
+{
+	return car->GetModelIndex() != MI_TRAIN && !ped->bHasHitWall;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -275,7 +281,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		}
 
 		bKnockedUpIntoAir = false;
-		if (car->GetModelIndex() != MI_TRAIN && !bHasHitWall) {
+		if (SlowsDownWithCar(this, car)) {
 			m_vecMoveSpeed = car->m_vecMoveSpeed * 0.75f;
 		}
 		m_vecMoveSpeed.z = 0.0f;
