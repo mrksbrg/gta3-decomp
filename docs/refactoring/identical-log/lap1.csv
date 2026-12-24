@@ -901,3 +901,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CMenuManager::PrintMap,src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::PrintMap,src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::PrintMap,src/core/FrontendMap.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendMap.cpp: CMenuManager::PrintMap differs
+2026-12-24,,D,CCam::WorkOutCamHeightWeeCar,src/core/CamCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamCar.cpp: CCam::WorkOutCamHeightWeeCar differs
+2026-12-24,,E,CStreaming::RequestBigBuildings,src/core/StreamingIslands.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingIslands.cpp: CStreaming::RequestBigBuildings differs
+2026-12-24,,E,CFireManager::FindFurthestFire_NeverMindFireMen,src/core/Fire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFireManager::FindFurthestFire_NeverMindFireMen differs
+2026-12-24,,D,CWorld::FindObjectsIntersectingCubeSectorList,src/core/WorldFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldFind.cpp: CWorld::FindMissionEntitiesIntersectingCube differs; CWorld::FindMissionEntitiesIntersectingCubeSectorList differs; CWorld::FindObjectsIntersectingCube differs; IsEntityInCube is new
