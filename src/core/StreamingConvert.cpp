@@ -150,6 +150,19 @@ RequestAgain(int32 streamId, RwStream *stream, RwMemory &mem)
 	return false;
 }
 
+static void
+AddToLoadedList(CBaseModelInfo *mi, int32 streamId)
+{
+	if(streamId < STREAM_OFFSET_TXD){
+		// Model
+		AddModelToLoadedList(mi, streamId);
+	}else{
+		// Txd
+		if((CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
+			CStreaming::ms_aInfoForModel[streamId].AddToList(&CStreaming::ms_startLoadedList);
+	}
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -248,14 +261,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 		return false;
 	}
 
-	if(streamId < STREAM_OFFSET_TXD){
-		// Model
-		AddModelToLoadedList(mi, streamId);
-	}else{
-		// Txd
-		if((ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
-			ms_aInfoForModel[streamId].AddToList(&ms_startLoadedList);
-	}
+	AddToLoadedList(mi, streamId);
 
 	// Mark objects as loaded
 	if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){

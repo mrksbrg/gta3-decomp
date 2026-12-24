@@ -1075,3 +1075,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CRadar::GetRadarTraceColour,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CopyUsedIndices is new; CCullZones::TidyUpAndMergeLists differs; ??_C@_0BA@KJJCHOJK@CopyUsedIndices@ is new; ??_C@_0CA@MMJAMEBH@CCullZones?3?3TidyUpAndMergeLists@ is gone and 2 more
 2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; ShowShrinkingMarker is new
+2026-12-24,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingConvert.cpp: ??_C@_0BO@MHENIONF@?$FLDBG?$FN?3?5Failed?5to?5load?5?$CFs?4dff?6@ is new
+2026-12-24,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,identical,19.44.35230,d06a7ceb3560,
