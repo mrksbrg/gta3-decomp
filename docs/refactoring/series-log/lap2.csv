@@ -119,3 +119,4 @@ lap2-117,src/weapons/WeaponFire.cpp,smell Small functions for the kinds of shots
 lap2-118,src/peds/PlayerProcess.cpp,smell Small functions for looking around and standing still,2026-12-24 03:20,7fb5dc2006,7.24,4,2026-12-24 03:21,5609624390,7.7,kept
 lap2-119,src/text/MessagesClear.cpp,smell Small functions for adding and removing messages,2026-12-24 03:24,16458d6ffb,9.24,2,2026-12-24 03:24,be619c3332,9.84,kept
 lap2-120,src/collision/ColModel.cpp,smell complex method,2026-12-24 04:21,30545165a5,9.53,2,2026-12-24 04:21,ce233addf5,10.0,kept
+lap2-121,src/audio/AudioCollision.cpp,smell complex methods,2026-12-24 04:21,74abad52f8,8.67,,,,,open
