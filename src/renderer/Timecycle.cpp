@@ -243,6 +243,15 @@ UpdateSunDirection(CVector &sunPos)
 	sunPos.Normalise();
 }
 
+static void
+UpdateFogReduction(int32 &fogReduction)
+{
+	if(IsFogReduced())
+		fogReduction = Min(fogReduction+1, 64);
+	else
+		fogReduction = Max(fogReduction-1, 0);
+}
+
 void
 CTimeCycle::Update(void)
 {
@@ -335,8 +344,5 @@ CTimeCycle::Update(void)
 		&m_fShadowSideX[m_CurrentStoredValue], &m_fShadowSideY[m_CurrentStoredValue],
 		&m_fShadowDisplacementX[m_CurrentStoredValue], &m_fShadowDisplacementY[m_CurrentStoredValue]);
 
-	if(IsFogReduced())
-		m_FogReduction = Min(m_FogReduction+1, 64);
-	else
-		m_FogReduction = Max(m_FogReduction-1, 0);
+	UpdateFogReduction(m_FogReduction);
 }
