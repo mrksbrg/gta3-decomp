@@ -344,10 +344,7 @@ CPed::SetAttack(CEntity *victim)
 				SetPedState(PED_ATTACK);
 				bIsAttacking = false;
 				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, 8.0f);
-				animAssoc->SetRun();
-				RewindFinishedAnim(animAssoc);
-
-				animAssoc->SetFinishCallback(FinishedAttackCB, this);
+				RunAttackAnim(this, animAssoc);
 			}
 		} else {
 			StartFightAttack(CGeneral::GetRandomNumber() % 256);
