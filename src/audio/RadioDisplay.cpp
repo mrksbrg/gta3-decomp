@@ -94,6 +94,17 @@ IsNewStation(cMusicManager *manager, wchar *string, wchar *pCurrentStation)
 			IsSwitchingToMp3Player(manager);
 }
 
+static void
+FindRetunedStation(int8 curRadio, int8 &pRetune, int8 &gStreamedSound)
+{
+	gStreamedSound = curRadio;
+	pRetune = gNumRetunePresses + gStreamedSound;
+
+	if(pRetune >= USERTRACK) {
+		CountStationsForward(curRadio, pRetune, gStreamedSound);
+	}
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -157,12 +168,7 @@ cMusicManager::DisplayRadioStationName()
 			}
 #endif
 		} else {
-			gStreamedSound = curRadio;
-			pRetune = gNumRetunePresses + gStreamedSound;
-
-			if(pRetune >= USERTRACK) {
-				CountStationsForward(curRadio, pRetune, gStreamedSound);
-			}
+			FindRetunedStation(curRadio, pRetune, gStreamedSound);
 		}
 
 		wchar *string;
