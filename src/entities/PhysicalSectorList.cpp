@@ -222,6 +222,12 @@ RestoreFriction(CPhysical *physical, const CVector &moveFriction, const CVector 
 	}
 }
 
+static bool
+IsPedAtBodyPart(CPhysical *A, CPhysical *B)
+{
+	return A->IsPed() && IsBodyPart(B->GetModelIndex());
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -293,7 +299,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				SkipObjectAtVehicle(A, B, Bobj, skipCollision);
 			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed()){
 				skipCollision = true;
-			}else if(A->IsPed() && IsBodyPart(B->GetModelIndex())){
+			}else if(IsPedAtBodyPart(A, B)){
 				skipCollision = true;
 				A->bSkipLineCol = true;
 			}else if(A->IsPed() && Aped->m_pCollidingEntity == B){
