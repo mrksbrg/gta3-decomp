@@ -306,6 +306,16 @@ StopFightAnim(CAnimBlendAssociation *currentAssoc)
 	}
 }
 
+static void
+ReachForward(CPed *ped, CVector &touchingNodePos)
+{
+	if (ped->m_curFightMove == FIGHTMOVE_PUNCHJAB) {
+		touchingNodePos += 0.1f * ped->GetForward();
+	} else if (ped->m_curFightMove == FIGHTMOVE_PUNCHHOOK) {
+		touchingNodePos += 0.22f * ped->GetForward();
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -373,11 +383,7 @@ CPed::Fight(void)
 					break;
 			}
 
-			if (m_curFightMove == FIGHTMOVE_PUNCHJAB) {
-				touchingNodePos += 0.1f * GetForward();
-			} else if (m_curFightMove == FIGHTMOVE_PUNCHHOOK) {
-				touchingNodePos += 0.22f * GetForward();
-			}
+			ReachForward(this, touchingNodePos);
 			FightStrike(touchingNodePos);
 			m_fightButtonPressure = 0;
 			return;
