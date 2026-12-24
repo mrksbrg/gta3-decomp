@@ -726,3 +726,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CStreaming::AddModelsToRequestList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,DisplayGameDebugText,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,DisplayGameDebugText,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCam::Process_M16_1stPerson,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_M16_1stPerson differs
