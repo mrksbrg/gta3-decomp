@@ -134,10 +134,16 @@ RemoveEntityModel(CEntity *e, CBaseModelInfo *mi)
 		CStreaming::RemoveModel(e->GetModelIndex());
 }
 
+static bool
+IsEntityOfLevel(CEntity *e, eLevelName level)
+{
+	return e && e->m_level == level;
+}
+
 static void
 RemoveEntityOfLevel(CEntity *e, eLevelName level)
 {
-	if(e && e->m_level == level){
+	if(IsEntityOfLevel(e, level)){
 		CBaseModelInfo *mi = CModelInfo::GetModelInfo(e->GetModelIndex());
 		if(!e->bImBeingRendered){
 			RemoveEntityModel(e, mi);
@@ -155,7 +161,7 @@ RemoveObjectsOfLevel(eLevelName level)
 	n = CPools::GetObjectPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetObjectPool()->GetSlot(i);
-		if(e && e->m_level == level){
+		if(IsEntityOfLevel(e, level)){
 			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
 			if(!e->bImBeingRendered && ((CObject*)e)->ObjectCreatedBy == GAME_OBJECT){
 				RemoveEntityModel(e, mi);
