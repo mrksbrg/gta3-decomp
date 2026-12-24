@@ -104,3 +104,4 @@ mac-102,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,20
 mac-103,src/renderer/Clouds.cpp,smell nested and complex functions,2026-12-24 12:01,b0439be24b,8.46,2,2026-12-24 12:01,33bed7cb94,9.09,kept
 mac-104,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:06,56e1c726ba,5.47,0,2026-12-24 12:07,5b5dcb9d42,5.47,undone
 mac-105,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:07,1942d5baf2,5.47,5,2026-12-24 12:08,dd03ceaaf1,6.8,kept
+mac-106,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:09,2103c1de38,6.8,,,,,open
