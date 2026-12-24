@@ -1243,3 +1243,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSave.cpp: CPools::SaveVehiclePool differs
 2026-12-24,,P,MoveOrRemoveCar,src/peds/PopulationZones.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,RemoveEntityOfLevel,src/core/StreamingIslands.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CRadar::ShowRadarTrace,src/core/RadarSprites.cpp,identical,19.44.35230,d06a7ceb3560,
