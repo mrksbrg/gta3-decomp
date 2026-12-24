@@ -772,6 +772,13 @@ IsPedLeavingOrInGroup(CPed *pPed)
 	return pPed->bRemoveFromWorld || pPed->bFadeOut || pPed->bIsLeader || pPed->m_leader;
 }
 
+static bool
+IsPedAtOtherHeight(CPed *pPed, const CVector &pos)
+{
+	return pos.z - PED_FIND_Z_OFFSET > pPed->GetPosition().z ||
+		pos.z + PED_FIND_Z_OFFSET < pPed->GetPosition().z;
+}
+
 int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 {
 	char tmp[48];
@@ -1123,9 +1130,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 				continue;
 			if (!pPed->IsWithinArea(x1, y1, x2, y2))
 				continue;
-			if (pos.z - PED_FIND_Z_OFFSET > pPed->GetPosition().z)
-				continue;
-			if (pos.z + PED_FIND_Z_OFFSET < pPed->GetPosition().z)
+			if (IsPedAtOtherHeight(pPed, pos))
 				continue;
 			ped_handle = CPools::GetPedPool()->GetIndex(pPed);
 			CTheScripts::LastRandomPedId = ped_handle;
