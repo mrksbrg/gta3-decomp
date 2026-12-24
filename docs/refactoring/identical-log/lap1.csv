@@ -687,3 +687,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CFire::ProcessFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CFireManager::FindNearestFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CStreaming::StreamVehiclesAndPeds,src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCamera::ProcessMusicFade,src/core/CameraFade.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/CameraFade.cpp:176 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if(m_bMoveCamToAvoidGeom || TheMemoryCard.StillToFadeOut){"
+2026-12-24,,D,CWorld::FindGroundZFor3DCoord,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -152,16 +152,22 @@ CWorld::FindGroundZForCoord(float x, float y)
 		return 20.0f;
 }
 
+static void
+SetFound(bool *found, bool value)
+{
+	if(found) *found = value;
+}
+
 float
 CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *found)
 {
 	CColPoint point;
 	CEntity *ent;
 	if(ProcessVerticalLine(CVector(x, y, z), -1000.0f, point, ent, true, false, false, false, false, false, nil)) {
-		if(found) *found = true;
+		SetFound(found, true);
 		return point.point.z;
 	} else {
-		if(found) *found = false;
+		SetFound(found, false);
 		return 0.0f;
 	}
 }
@@ -172,7 +178,7 @@ ReportNoMapBelow(bool *found, float x, float y, float z)
 	if(found == nil)
 		printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", x, y,
 		       z);
-	if(found) *found = false;
+	SetFound(found, false);
 }
 
 float
@@ -181,7 +187,7 @@ CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *found)
 	CColPoint point;
 	CEntity *ent;
 	if(ProcessVerticalLine(CVector(x, y, z), 1000.0f, point, ent, true, false, false, false, true, false, nil)) {
-		if(found) *found = true;
+		SetFound(found, true);
 		return point.point.z;
 	} else {
 		ReportNoMapBelow(found, x, y, z);
