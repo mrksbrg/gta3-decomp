@@ -92,6 +92,12 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static bool
+IsNotCivilian(ePedType pedtype)
+{
+	return pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -994,7 +1000,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		int mi;
 		ePedType pedtype = PEDTYPE_COP;
 		int attempt = 0;
-		while (pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5) {
+		while (IsNotCivilian(pedtype) && attempt < 5) {
 			mi = CPopulation::ChooseCivilianOccupation(zoneinfo.pedGroup);
 			if (CModelInfo::GetModelInfo(mi)->GetRwObject())
 				pedtype = ((CPedModelInfo*)(CModelInfo::GetModelInfo(mi)))->m_pedType;
