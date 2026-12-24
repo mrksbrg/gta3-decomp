@@ -227,6 +227,23 @@ AddSparks(CColPoint &point)
 		CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal*0.05f);
 }
 
+static void
+SplatterBlood(CPed *victimPed, CEntity *victim, CColPoint &point, eWeaponType weaponType)
+{
+	uint8 bloodAmount = 8;
+	if ( weaponType == WEAPONTYPE_SHOTGUN )
+		bloodAmount = 32;
+
+	CVector dir = (point.point - victim->GetPosition()) * 0.01f;
+	dir.z = 0.01f;
+
+	if ( victimPed->GetIsOnScreen() )
+	{
+		for ( uint8 i = 0; i < bloodAmount; i++ )
+			CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point, dir);
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -325,18 +342,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 				if ( CGame::nastyGame )
 				{
-					uint8 bloodAmount = 8;
-					if ( m_eWeaponType == WEAPONTYPE_SHOTGUN )
-						bloodAmount = 32;
-
-					CVector dir = (point.point - victim->GetPosition()) * 0.01f;
-					dir.z = 0.01f;
-
-					if ( victimPed->GetIsOnScreen() )
-					{
-						for ( uint8 i = 0; i < bloodAmount; i++ )
-							CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point, dir);
-					}
+					SplatterBlood(victimPed, victim, point, m_eWeaponType);
 				}
 			}
 		}
