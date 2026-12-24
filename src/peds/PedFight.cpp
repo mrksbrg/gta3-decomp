@@ -278,13 +278,19 @@ IsMoveUnderWay(CPed *ped, float animTime, FightMove &curMove)
 	return curMove.startFireTime > 0.0f && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime;
 }
 
+static bool
+WantsNextComboMove(CPed *ped, const FightMove &curMove, float animTime)
+{
+	return curMove.comboFollowOnTime > 0.0f && ped->m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime;
+}
+
 static void
 ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 {
 	CAnimBlendAssociation *animAssoc;
 
 	if (ped->IsPlayer() && !nPlayerInComboMove) {
-		if (curMove.comboFollowOnTime > 0.0f && ped->m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime) {
+		if (WantsNextComboMove(ped, curMove, animTime)) {
 
 			// Notice that it increases fight move index, because we're in combo!
 			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[++ped->m_curFightMove].animId, 8.0f);
