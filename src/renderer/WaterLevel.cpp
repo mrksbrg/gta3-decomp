@@ -329,19 +329,18 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 		lineEnd.y += tab[i].y;
 		lineEnd.z += 100.0f;
 
-		if (IsInsideWorld(lineEnd))
+		if (!IsInsideWorld(lineEnd))
+			continue;
+		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
 		{
+			lineStart.x += 0.4f;
+			lineStart.y += 0.4f;
+			lineEnd.x += 0.4f;
+			lineEnd.y += 0.4f;
+
 			if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
 			{
-				lineStart.x += 0.4f;
-				lineStart.y += 0.4f;
-				lineEnd.x += 0.4f;
-				lineEnd.y += 0.4f;
-
-				if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
-				{
-					return false;
-				}
+				return false;
 			}
 		}
 	}
