@@ -925,10 +925,8 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 	// Find out whether to draw below near distance.
 	// This is only the case if there is a non-LOD which is either not
 	// loaded or not completely faded in yet.
-	if(dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE){
-		if(IsNonLODDrawnInstead(nonLOD))
-			return VIS_INVISIBLE;
-	}
+	if(dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE && IsNonLODDrawnInstead(nonLOD))
+		return VIS_INVISIBLE;
 
 	return SetupBigBuildingModel(ent, mi, dist);
 }
