@@ -385,6 +385,20 @@ ChangeAudioHardware(CMenuManager *menu, int changeValueBy)
 	}
 }
 
+static void
+CheckUpAndDown(CMenuManager *menu, bool &goUp, bool &goDown)
+{
+	if (IsDownJustPressed()) {
+		menu->m_bShowMouse = false;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+		goDown = true;
+	} else if (IsUpJustPressed()) {
+		menu->m_bShowMouse = false;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+		goUp = true;
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -420,15 +434,7 @@ CMenuManager::ProcessButtonPresses(void)
 
 	} else if (isPlainTextScreen(m_nCurrScreen)) {
 	} else {
-		if (IsDownJustPressed()) {
-			m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			goDown = true;
-		} else if (IsUpJustPressed()) {
-			m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			goUp = true;
-		}
+		CheckUpAndDown(this, goUp, goDown);
 
 
 		if (CPad::GetPad(0)->GetLeftMouseJustUp()) {
