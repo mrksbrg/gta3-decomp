@@ -204,6 +204,27 @@ MoveOrRemoveCar(const CVector &vehPos, CVehicle *veh, int &movedVehicleCount, eL
 	}
 }
 
+static void
+MoveOrRemovePed(CPed *ped)
+{
+	if (ped->CanBeDeleted()) {
+		CWorld::Remove(ped);
+		delete ped;
+	} else if (ped->m_nPedType != PEDTYPE_PLAYER1 && ped->m_nPedType != PEDTYPE_PLAYER2) {
+		ped->SetPosition(CPopulation::RegenerationPoint_a);
+
+		bool foundGround;
+		float groundZ = CWorld::FindGroundZFor3DCoord(ped->GetPosition().x, ped->GetPosition().y,
+			ped->GetPosition().z + 2.0f, &foundGround);
+
+		if (foundGround) {
+			ped->GetMatrix().GetPosition().z = 1.0f + groundZ;
+			//ped->GetPosition().z += 0.0f;
+			CTheScripts::ClearSpaceForMissionEntity(ped->GetPosition(), ped);
+		}
+	}
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -240,22 +261,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 
 				// Level 0 is transition zones, and we don't wanna touch peds on transition zones.
 				if (IsInAbandonedZone(level, pedPos)) {
-					if (ped->CanBeDeleted()) {
-						CWorld::Remove(ped);
-						delete ped;
-					} else if (ped->m_nPedType != PEDTYPE_PLAYER1 && ped->m_nPedType != PEDTYPE_PLAYER2) {
-						ped->SetPosition(RegenerationPoint_a);
-
-						bool foundGround;
-						float groundZ = CWorld::FindGroundZFor3DCoord(ped->GetPosition().x, ped->GetPosition().y,
-							ped->GetPosition().z + 2.0f, &foundGround);
-
-						if (foundGround) {
-							ped->GetMatrix().GetPosition().z = 1.0f + groundZ;
-							//ped->GetPosition().z += 0.0f;
-							CTheScripts::ClearSpaceForMissionEntity(ped->GetPosition(), ped);
-						}
-					}
+					MoveOrRemovePed(ped);
 				}
 			}
 		}
