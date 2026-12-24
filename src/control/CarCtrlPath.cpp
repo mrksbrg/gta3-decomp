@@ -78,6 +78,12 @@ AdvanceRouteNode(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_nCurrentRouteNode = pVehicle->AutoPilot.m_nNextRouteNode;
 }
 
+static bool
+IsAgainstOneWayRoad(CCarPathLink* pNextLink, int32 curNode)
+{
+	return pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
+}
+
 static void
 PickFirstOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nextLink)
 {
@@ -87,7 +93,7 @@ PickFirstOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& next
 	for (nextLink = 0; nextLink < pCurPathNode->numLinks; nextLink++) {
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
 		CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
-		bool goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
+		bool goingAgainstOneWayRoad = IsAgainstOneWayRoad(pNextLink, curNode);
 		if (!goingAgainstOneWayRoad) {
 			CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
 			if (IsNodeEnabledForCar(pNextPathNode, pPrevPathNode, pVehicle))
@@ -195,7 +201,7 @@ PickRandomOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nex
 		nextLink = CGeneral::GetRandomNumber() % pCurPathNode->numLinks;
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
 		CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
-		goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
+		goingAgainstOneWayRoad = IsAgainstOneWayRoad(pNextLink, curNode);
 	}
 	return attempt;
 }
@@ -282,7 +288,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
 		direction = FindPathDirection(prevNode, curNode, pVehicle->AutoPilot.m_nNextRouteNode);
 		pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
-		goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
+		goingAgainstOneWayRoad = IsAgainstOneWayRoad(pNextLink, curNode);
 	}
 	if (attempt >= ATTEMPTS_TO_FIND_NEXT_NODE) {
 		attempt = PickRandomOpenNode(pVehicle, prevNode, curNode, nextLink);
