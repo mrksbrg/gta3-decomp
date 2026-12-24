@@ -347,6 +347,17 @@ uint64 timeProcessingTXD;
 uint64 timeProcessingDFF;
 #endif
 
+static bool
+CanStreamTraffic(bool requestedSubway)
+{
+	return !CStreaming::ms_disableStreaming &&
+		!CCutsceneMgr::IsRunning() &&
+		!requestedSubway &&
+		!CGame::playingIntro &&
+		CStreaming::ms_numModelsRequested < 5 &&
+		!CRenderer::m_loadingPriority;
+}
+
 void
 CStreaming::Update(void)
 {
@@ -378,12 +389,7 @@ CStreaming::Update(void)
 
 	DeleteFarAwayRwObjects(TheCamera.GetPosition());
 
-	if(!ms_disableStreaming &&
-	   !CCutsceneMgr::IsRunning() &&
-	   !requestedSubway &&
-	   !CGame::playingIntro &&
-	   ms_numModelsRequested < 5 &&
-	   !CRenderer::m_loadingPriority
+	if(CanStreamTraffic(requestedSubway)
 #ifdef FIX_BUGS
 		&& !CReplay::IsPlayingBack()
 #endif

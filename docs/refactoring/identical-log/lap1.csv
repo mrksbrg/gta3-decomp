@@ -696,3 +696,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CFileLoader::ReloadObject,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CWorld::CallOffChaseForAreaSectorListVehicles,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CCullZones::MarkSubwayAsInvisible,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CStreaming::Update,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
