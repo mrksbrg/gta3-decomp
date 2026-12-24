@@ -197,6 +197,7 @@ AttackWithoutTarget(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+#ifdef FREE_CAM
 static bool
 TurnsWithCamera(CPlayerPed *player)
 {
@@ -211,6 +212,7 @@ RememberCamera(CPlayerPed *player)
 	player->m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
 	player->m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
 }
+#endif
 
 static bool
 IsAiming(CPlayerPed *player, CPad *padUsed)
