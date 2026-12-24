@@ -68,6 +68,7 @@ import series  # noqa: E402
 import settings  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import wrapped  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
 
 DOCS = os.path.join(machine.REPO, "docs", "refactoring")
@@ -343,6 +344,15 @@ def main():
         if evidence and settings.NOT_COMPARED in detail:
             evidence += "\nNot-compared: " + detail.split(settings.NOT_COMPARED, 1)[1]
             print("Read the block behind the #if yourself: the compiler could not compare it.")
+
+    if not evidence and not lines_ok:  # neither of the two checks looked at a helper inside an #if
+        why, there = wrapped.in_files(files)
+        if why:
+            say("settings", "FAIL: " + why)
+            return 1
+        if there:
+            say("settings", "ok, the same under the other settings of the #if" if machine.WINDOWS
+                else "pending: a Windows computer compares the other settings of the #if later")
 
     if evidence in ("", identical.PENDING):  # the compiled code does not show that it is harmless
         gone = copies.in_files(files)
