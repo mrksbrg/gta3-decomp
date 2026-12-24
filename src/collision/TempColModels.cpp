@@ -66,6 +66,15 @@ SetSurface(CColSphere *spheres, int numSpheres, uint8 surface)
 }
 
 static void
+SetRadius(CColSphere *spheres, int numSpheres, float radius)
+{
+	int i;
+
+	for (i = 0; i < numSpheres; i++)
+		spheres[i].radius = radius;
+}
+
+static void
 SetPed2Spheres()
 {
 	s_aPed2Spheres[0].radius = 0.3f;
@@ -113,8 +122,7 @@ SetPedSpheres()
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(s_aPedSpheres); i++)
-		s_aPedSpheres[i].radius = 0.35f;
+	SetRadius(s_aPedSpheres, ARRAY_SIZE(s_aPedSpheres), 0.35f);
 
 	s_aPedSpheres[0].center = CVector(0.0f, 0.0f, -0.25f);
 	s_aPedSpheres[1].center = CVector(0.0f, 0.0f, 0.15f);
@@ -189,8 +197,7 @@ CTempColModels::Initialise(void)
 
 	// Bumper Spheres
 
-	for (i = 0; i < ARRAY_SIZE(s_aBumperSpheres); i++)
-		s_aBumperSpheres[i].radius = 0.15f;
+	SetRadius(s_aBumperSpheres, ARRAY_SIZE(s_aBumperSpheres), 0.15f);
 
 	s_aBumperSpheres[0].center = CVector(0.85f, -0.05f, 0.0f);
 	s_aBumperSpheres[1].center = CVector(0.4f, 0.05f, 0.0f);
@@ -206,8 +213,7 @@ CTempColModels::Initialise(void)
 
 	// Panel Spheres
 
-	for (i = 0; i < ARRAY_SIZE(s_aPanelSpheres); i++)
-		s_aPanelSpheres[i].radius = 0.15f;
+	SetRadius(s_aPanelSpheres, ARRAY_SIZE(s_aPanelSpheres), 0.15f);
 
 	s_aPanelSpheres[0].center = CVector(0.15f, 0.45f, 0.0f);
 	s_aPanelSpheres[1].center = CVector(0.15f, -0.45f, 0.0f);
@@ -223,8 +229,7 @@ CTempColModels::Initialise(void)
 
 	// Bonnet Spheres
 
-	for (i = 0; i < ARRAY_SIZE(s_aBonnetSpheres); i++)
-		s_aBonnetSpheres[i].radius = 0.2f;
+	SetRadius(s_aBonnetSpheres, ARRAY_SIZE(s_aBonnetSpheres), 0.2f);
 
 	s_aBonnetSpheres[0].center = CVector(-0.4f, 0.1f, 0.0f);
 	s_aBonnetSpheres[1].center = CVector(-0.4f, 0.9f, 0.0f);
@@ -240,8 +245,7 @@ CTempColModels::Initialise(void)
 
 	// Boot Spheres
 
-	for (i = 0; i < ARRAY_SIZE(s_aBootSpheres); i++)
-		s_aBootSpheres[i].radius = 0.2f;
+	SetRadius(s_aBootSpheres, ARRAY_SIZE(s_aBootSpheres), 0.2f);
 
 	s_aBootSpheres[0].center = CVector(-0.4f, -0.1f, 0.0f);
 	s_aBootSpheres[1].center = CVector(-0.4f, -0.6f, 0.0f);
