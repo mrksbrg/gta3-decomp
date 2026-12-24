@@ -419,6 +419,21 @@ SwitchLaneByChance(CVehicle *pVehicle)
 	}
 }
 
+static void
+ChooseNextLaneInChase(CVehicle *pVehicle, int8 lanesOnNextNode, CPathNode *pCurNode, CPathNode *pNextPathNode)
+{
+	if (lanesOnNextNode >= 0) {
+		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
+		if (dist.MagnitudeSqr() >= SQR(7.0f)){
+			SwitchLaneByChance(pVehicle);
+		}
+		LimitNextLane(pVehicle, lanesOnNextNode);
+	}
+	else {
+		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
+	}
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -489,16 +504,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	AdvanceToNextLink(pVehicle);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = ThePaths.m_carPathConnections[nextLink + pCurNode->firstLink];
 	int8 lanesOnNextNode = SetNextDirectionAndCountLanes(pVehicle, pNextLink, curNode);
-	if (lanesOnNextNode >= 0) {
-		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
-		if (dist.MagnitudeSqr() >= SQR(7.0f)){
-			SwitchLaneByChance(pVehicle);
-		}
-		LimitNextLane(pVehicle, lanesOnNextNode);
-	}
-	else {
-		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
-	}
+	ChooseNextLaneInChase(pVehicle, lanesOnNextNode, pCurNode, pNextPathNode);
 	if (pVehicle->AutoPilot.m_bStayInFastLane)
 		pVehicle->AutoPilot.m_nNextLane = 0;
 	SetTimeToSpendOnNextCurve(pVehicle, pCurLink, pNextLink);
