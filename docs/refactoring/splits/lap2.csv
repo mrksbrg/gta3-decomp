@@ -106,3 +106,6 @@ src/control/PathFloodFill.cpp,src/control/PathLinks.cpp,908a0b2f58
 src/peds/PedStartAttack.cpp,src/peds/PedAttack.cpp,920d4402a1
 src/peds/PedFightData.cpp,src/peds/PedFight.cpp,28c2685663
 src/peds/PedStartFight.cpp,src/peds/PedFight.cpp,28c2685663
+src/peds/PedAfterExit.cpp,src/peds/PedExitCar.cpp,9f3ef739d5
+src/peds/PedStartExitCar.cpp,src/peds/PedExitCar.cpp,9f3ef739d5
+src/peds/PedStepOutCar.cpp,src/peds/PedExitCar.cpp,9f3ef739d5
