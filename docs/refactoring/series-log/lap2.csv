@@ -102,3 +102,4 @@ lap2-100,src/peds/PopulationObjects.cpp,smell overall code complexity,2026-12-24
 lap2-101,src/peds/PedHitByCar.cpp,smell complex conditional,2026-12-24 01:26,154dccb317,5.49,7,2026-12-24 01:29,efca98c7f0,5.66,kept
 lap2-102,src/weapons/WeaponMelee.cpp,smell overall code complexity,2026-12-24 01:29,1f6f0ea564,7.24,10,2026-12-24 01:30,fb1acd957a,8.0,kept
 lap2-103,src/peds/PedFightStrike.cpp,smell complex conditional,2026-12-24 01:30,2b9dc24716,7.04,2,2026-12-24 01:30,22f2dcdb59,7.49,kept
+lap2-104,src/vehicles/Train.cpp,smell bumpy road,2026-12-24 01:31,18077dc9e3,7.05,,,,,open
