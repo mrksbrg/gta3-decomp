@@ -390,6 +390,22 @@ DrawCurrentScreen(CMenuManager *menuManager)
 	}
 }
 
+static void
+DrawMouseCursor(CMenuManager *menuManager, CRect &mouse, CRect &shad)
+{
+	mouse.Translate(menuManager->m_nMousePosX, menuManager->m_nMousePosY);
+	shad.Translate(menuManager->m_nMousePosX, menuManager->m_nMousePosY);
+	if(menuManager->field_518 == 4){
+		menuManager->m_aMenuSprites[MENUSPRITE_MOUSET].Draw(shad, CRGBA(100, 100, 100, 50));
+		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+		menuManager->m_aMenuSprites[MENUSPRITE_MOUSET].Draw(mouse, CRGBA(255, 255, 255, 255));
+	}else{
+		menuManager->m_aMenuSprites[MENUSPRITE_MOUSE].Draw(shad, CRGBA(100, 100, 100, 50));
+		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+		menuManager->m_aMenuSprites[MENUSPRITE_MOUSE].Draw(mouse, CRGBA(255, 255, 255, 255));
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -577,17 +593,7 @@ CMenuManager::DrawFrontEndNormal()
 		CRect mouse(0.0f, 0.0f, MENU_X(75.0f), MENU_Y(75.0f));
 		CRect shad(MENU_X(10.0f), MENU_Y(3.0f), MENU_X(85.0f), MENU_Y(78.0f));
 
-		mouse.Translate(m_nMousePosX, m_nMousePosY);
-		shad.Translate(m_nMousePosX, m_nMousePosY);
-		if(field_518 == 4){
-			m_aMenuSprites[MENUSPRITE_MOUSET].Draw(shad, CRGBA(100, 100, 100, 50));
-			RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-			m_aMenuSprites[MENUSPRITE_MOUSET].Draw(mouse, CRGBA(255, 255, 255, 255));
-		}else{
-			m_aMenuSprites[MENUSPRITE_MOUSE].Draw(shad, CRGBA(100, 100, 100, 50));
-			RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-			m_aMenuSprites[MENUSPRITE_MOUSE].Draw(mouse, CRGBA(255, 255, 255, 255));
-		}
+		DrawMouseCursor(this, mouse, shad);
 	}
 }
 #endif
