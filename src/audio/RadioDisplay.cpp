@@ -105,12 +105,33 @@ FindRetunedStation(int8 curRadio, int8 &pRetune, int8 &gStreamedSound)
 	}
 }
 
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+static void
+CountStationsBack(int8 &pRetune, int8 gStreamedSound)
+{
+	int8 gRetuneCounter;
+
+	gRetuneCounter = gNumRetunePresses;
+	pRetune = gStreamedSound;
+
+	while(gRetuneCounter < 0) {
+		if(pRetune == HEAD_RADIO) {
+			pRetune = RADIO_OFF;
+		} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
+			pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
+		} else
+			pRetune--;
+
+		++gRetuneCounter;
+	}
+}
+#endif
+
 void
 cMusicManager::DisplayRadioStationName()
 {
 	int8 pRetune;
 	int8 gStreamedSound;
-	int8 gRetuneCounter;
 	static wchar *pCurrentStation = nil;
 	static uint8 cDisplay = 0;
 
@@ -131,19 +152,7 @@ cMusicManager::DisplayRadioStationName()
 	if(gNumRetunePresses < 0) {
 		gStreamedSound = curRadio;
 
-		gRetuneCounter = gNumRetunePresses;
-		pRetune = gStreamedSound;
-
-		while(gRetuneCounter < 0) {
-			if(pRetune == HEAD_RADIO) {
-				pRetune = RADIO_OFF;
-			} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
-				pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
-			} else
-				pRetune--;
-
-			++gRetuneCounter;
-		}
+		CountStationsBack(pRetune, gStreamedSound);
 	} else
 #endif
 	if(SampleManager.IsMP3RadioChannelAvailable()) {
