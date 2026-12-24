@@ -341,6 +341,24 @@ FindBoundPointsAtZ(int z, bool &done)
 			}
 }
 
+static void
+RemoveDuplicatePoints(void)
+{
+	for(int i = 0; i < NumTestPoints; i++)
+		for(int j = i+1; j < NumTestPoints; j++)
+			if(aTestPointsX[j] == aTestPointsX[i] &&
+			   aTestPointsY[j] == aTestPointsY[i] &&
+			   aTestPointsZ[j] == aTestPointsZ[i]){
+				// get rid of [j]
+				for(int k = j; k < NumTestPoints-1; k++){
+					aTestPointsX[k] = aTestPointsX[k+1];
+					aTestPointsY[k] = aTestPointsY[k+1];
+					aTestPointsZ[k] = aTestPointsZ[k+1];
+				}
+				NumTestPoints--;
+			}
+}
+
 void
 CCullZone::FindTestPoints()
 {
@@ -613,19 +631,7 @@ CCullZone::FindTestPoints()
 	AddHardcodedPoints(this);
 
 	// remove duplicate points
-	for(int i = 0; i < NumTestPoints; i++)
-		for(int j = i+1; j < NumTestPoints; j++)
-			if(aTestPointsX[j] == aTestPointsX[i] &&
-			   aTestPointsY[j] == aTestPointsY[i] &&
-			   aTestPointsZ[j] == aTestPointsZ[i]){
-				// get rid of [j]
-				for(int k = j; k < NumTestPoints-1; k++){
-					aTestPointsX[k] = aTestPointsX[k+1];
-					aTestPointsY[k] = aTestPointsY[k+1];
-					aTestPointsZ[k] = aTestPointsZ[k+1];
-				}
-				NumTestPoints--;
-			}
+	RemoveDuplicatePoints();
 
 	// convert points to floating point
 	for(int i = 0; i < NumTestPoints; i++){
