@@ -168,3 +168,4 @@ lap2-166,src/entities/PhysicalSectors.cpp,smell RemoveAndAdd has many branches,2
 lap2-167,src/control/PathWander.cpp,smell The search for an object and the next node are long,2026-12-24 14:02,10857e3ff7,7.9,4,2026-12-24 14:03,69d4b3176d,8.41,kept
 lap2-168,src/weapons/ExplosionAdd.cpp,smell AddExplosion is long and has many branches,2026-12-24 14:10,9e6d98cad8,8.36,4,2026-12-24 14:11,5075d2d1de,8.97,kept
 lap2-169,src/renderer/HudDraw.cpp,smell Draw does every part of the HUD in one function,2026-12-24 14:23,9bc6afb28e,3.91,13,2026-12-24 14:33,62edd3929c,4.02,kept
+lap2-170,src/peds/PedFight.cpp,"smell Fight chooses, starts and ends every move in one function",2026-12-24 14:33,8b4de2e714,4.46,,,,,open
