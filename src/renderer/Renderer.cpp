@@ -681,6 +681,13 @@ IsPlayerVehicleInFirstPerson(CEntity *ent)
 		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON;
 }
 
+static bool
+IsTemporaryObject(CEntity *ent)
+{
+	return ent->IsObject() &&
+		((CObject*)ent)->ObjectCreatedBy == TEMP_OBJECT;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -730,8 +737,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 			}
 			return VIS_VISIBLE;
 		}
-		if(ent->IsObject() &&
-		   ((CObject*)ent)->ObjectCreatedBy == TEMP_OBJECT){
+		if(IsTemporaryObject(ent)){
 			if(IsInvisible(ent))
 				return VIS_INVISIBLE;
 			return ent->GetIsOnScreen() ? VIS_VISIBLE : VIS_OFFSCREEN;
