@@ -100,3 +100,6 @@ ambulance
 # The computation of what the cull zones hide.
 freeroam,zones
 # leave out: s74_seed2 s74_seed3
+# The searches in cubes that scripts do.
+freeroam,cubes
+# leave out: s75_seed2 s75_seed3

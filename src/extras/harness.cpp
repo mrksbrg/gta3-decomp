@@ -490,12 +490,18 @@ HashCamera(void)
 static Hasher gZoneHash;
 static bool gZones;
 
+// "cubes": what the searches in cubes find
+static Hasher gCubeHash;
+static bool gCubes;
+
 static uint64
 HashWorld(void)
 {
 	Hasher hs;
 	if(gZones)
 		hs.U64(gZoneHash.h);
+	if(gCubes)
+		hs.U64(gCubeHash.h);
 	hs.U32(CClock::ms_nGameClockHours);
 	hs.U32(CClock::ms_nGameClockMinutes);
 	hs.U32(CClock::ms_nGameClockSeconds);
@@ -2257,6 +2263,106 @@ UpdateZones(void)
 	zone += 40;
 }
 
+// "cubes": every 10 frames the world is searched in cubes at and beside the player, as the script commands
+// IS_AREA_OCCUPIED and IS_POINT_OBSCURED_BY_A_MISSION_ENTITY do. For the second, every other person, car
+// and object counts as made by a script, but only during the search. Nothing else in the game changes.
+static void
+MarkEveryOther(std::vector<uint8> &created)
+{
+	created.clear();
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		if(ped == nil)
+			continue;
+		created.push_back(ped->CharCreatedBy);
+		ped->CharCreatedBy = i & 1 ? MISSION_CHAR : RANDOM_CHAR;
+	}
+	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++){
+		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(i);
+		if(veh == nil)
+			continue;
+		created.push_back(veh->VehicleCreatedBy);
+		veh->VehicleCreatedBy = i & 1 ? MISSION_VEHICLE : RANDOM_VEHICLE;
+	}
+	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++){
+		CObject *object = CPools::GetObjectPool()->GetSlot(i);
+		if(object == nil)
+			continue;
+		created.push_back(object->ObjectCreatedBy);
+		object->ObjectCreatedBy = i & 1 ? MISSION_OBJECT : GAME_OBJECT;
+	}
+}
+
+static void
+UnmarkAll(const std::vector<uint8> &created)
+{
+	size_t n = 0;
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++)
+		if(CPools::GetPedPool()->GetSlot(i))
+			CPools::GetPedPool()->GetSlot(i)->CharCreatedBy = created[n++];
+	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++)
+		if(CPools::GetVehiclePool()->GetSlot(i))
+			CPools::GetVehiclePool()->GetSlot(i)->VehicleCreatedBy = created[n++];
+	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++)
+		if(CPools::GetObjectPool()->GetSlot(i))
+			CPools::GetObjectPool()->GetSlot(i)->ObjectCreatedBy = created[n++];
+}
+
+static void
+HashFound(CEntity **found, int16 num)
+{
+	gCubeHash.I32(num);
+	for(int32 i = 0; i < num; i++){
+		gCubeHash.I32(EntityRef(found[i]));
+		gCubeHash.Vec(found[i]->GetPosition());
+	}
+}
+
+static void
+UpdateCubes(void)
+{
+	enum { MAX_FOUND = 32 };
+	static const float sizes[] = { 2.0f, 8.0f, 25.0f, 70.0f };
+	static int32 round, foundAny, foundMission;
+	if(gFrame % 10 != 0 || FindPlayerPed() == nil)
+		return;
+	CEntity *found[MAX_FOUND];
+	int16 num;
+	float size = sizes[round % ARRAY_SIZE(sizes)];
+	float angle = DEGTORAD(45.0f)*(round / ARRAY_SIZE(sizes));
+	CVector half(size, size, round % 3 == 0 ? 1.0f : size);
+	CVector pos = FindPlayerCoors();
+	if(round & 1)
+		pos += CVector(1.5f*size*Cos(angle), 1.5f*size*Sin(angle), round % 5 - 2.0f);
+
+	for(int32 kind = 0; kind < 6; kind++){ // one kind at a time, then all of them
+		bool all = kind == 5;
+		CWorld::FindObjectsIntersectingCube(pos - half, pos + half, &num, MAX_FOUND, found,
+			all || kind == 0, all || kind == 1, all || kind == 2, all || kind == 3, all || kind == 4);
+		HashFound(found, num);
+		foundAny += num;
+	}
+	CWorld::FindObjectsIntersectingCube(pos - half, pos + half, &num, 2, nil, true, true, true, true, true); // as scripts do
+	gCubeHash.I32(num);
+
+	std::vector<uint8> created;
+	MarkEveryOther(created);
+	for(int32 kind = 0; kind < 4; kind++){
+		bool all = kind == 3;
+		CWorld::FindMissionEntitiesIntersectingCube(pos - half, pos + half, &num, MAX_FOUND, found,
+			all || kind == 0, all || kind == 1, all || kind == 2);
+		HashFound(found, num);
+		foundMission += num;
+	}
+	CWorld::FindMissionEntitiesIntersectingCube(pos - half, pos + half, &num, 2, nil, true, true, true);
+	gCubeHash.I32(num);
+	UnmarkAll(created);
+
+	round++;
+	if(gTrace && round % 50 == 0)
+		fprintf(gTrace, "# cubes: %d in frame %d, found %d and %d of scripts\n", round, gFrame, foundAny, foundMission);
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -2647,6 +2753,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "zones") == 0){
 		gZones = true;
+		return true;
+	}
+	if(strcmp(tok, "cubes") == 0){
+		gCubes = true;
 		return true;
 	}
 	if(strcmp(tok, "ambulance") == 0){
@@ -3230,6 +3340,8 @@ CHarness::EndFrame(void)
 			UpdateAmbulance();
 		if(gZones)
 			UpdateZones();
+		if(gCubes)
+			UpdateCubes();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
