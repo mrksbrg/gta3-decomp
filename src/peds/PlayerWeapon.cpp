@@ -235,6 +235,25 @@ StandStill(CPlayerPed *player)
 	CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
 }
 
+static void
+MarkTarget(CPlayerPed *player)
+{
+	if (player->m_pPointGunAt) {
+#ifndef VC_PED_PORTS
+		CVector markPos = player->m_pPointGunAt->GetPosition();
+#else
+		CVector markPos;
+		if (player->m_pPointGunAt->IsPed()) {
+			((CPed*)player->m_pPointGunAt)->m_pedIK.GetComponentPosition(markPos, PED_MID);
+		} else {
+			markPos = player->m_pPointGunAt->GetPosition();
+		}
+#endif
+		MarkTargetPos(player, markPos);
+	}
+	player->m_bHasLockOnTarget = player->m_pPointGunAt != nil;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -379,18 +398,5 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		ClearWeaponTarget();
 	}
 
-	if (m_pPointGunAt) {
-#ifndef VC_PED_PORTS
-		CVector markPos = m_pPointGunAt->GetPosition();
-#else
-		CVector markPos;
-		if (m_pPointGunAt->IsPed()) {
-			((CPed*)m_pPointGunAt)->m_pedIK.GetComponentPosition(markPos, PED_MID);
-		} else {
-			markPos = m_pPointGunAt->GetPosition();
-		}
-#endif
-		MarkTargetPos(this, markPos);
-	}
-	m_bHasLockOnTarget = m_pPointGunAt != nil;
+	MarkTarget(this);
 }
