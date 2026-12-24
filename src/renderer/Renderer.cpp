@@ -415,10 +415,9 @@ CRenderer::RenderOneBuilding(CEntity *ent, float camdist)
 }
 
 static void
-RenderBuildingsWithoutRoads(void)
+RenderSortedBuildings()
 {
 	CEntity *e;
-	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
 	for(CLink<EntityInfo> *node = gSortedBuildings.tail.prev;
 	    node != &gSortedBuildings.head;
 	    node = node->prev){
@@ -426,6 +425,14 @@ RenderBuildingsWithoutRoads(void)
 		if(!(e->bIsBIGBuilding || IsRoad(e)))
 			CRenderer::RenderOneBuilding(e);
 	}
+}
+
+static void
+RenderBuildingsWithoutRoads(void)
+{
+	CEntity *e;
+	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
+	RenderSortedBuildings();
 	for(node = CVisibilityPlugins::m_alphaBuildingList.tail.prev;
 	    node != &CVisibilityPlugins::m_alphaBuildingList.head;
 	    node = node->prev){
