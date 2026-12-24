@@ -2262,3 +2262,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,cAudioManager::CreateEntity,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPlayerPed::ProcessAnimGroups,src/peds/PlayerAnim.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CPlayerPed::ProcessAnimGroups,src/peds/PlayerAnim.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerTarget.cpp,identical,19.44.35230,d06a7ceb3560,
