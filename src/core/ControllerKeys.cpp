@@ -152,181 +152,93 @@ bool CControllerConfigManager::GetIsKeyboardKeyJustDown(RsKeyCodes keycode)
 	switch (keycode)
 	{
 	case rsESC:
-		if (CPad::GetPad(PAD1)->GetEscapeJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetEscapeJustDown();
 	case rsINS:
-		if (CPad::GetPad(PAD1)->GetInsertJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetInsertJustDown();
 	case rsDEL:
-		if (CPad::GetPad(PAD1)->GetDeleteJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetDeleteJustDown();
 	case rsHOME:
-		if (CPad::GetPad(PAD1)->GetHomeJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetHomeJustDown();
 	case rsEND:
-		if (CPad::GetPad(PAD1)->GetEndJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetEndJustDown();
 	case rsPGUP:
-		if (CPad::GetPad(PAD1)->GetPageUpJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPageUpJustDown();
 	case rsPGDN:
-		if (CPad::GetPad(PAD1)->GetPageDownJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPageDownJustDown();
 	case rsUP:
-		if (CPad::GetPad(PAD1)->GetUpJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetUpJustDown();
 	case rsDOWN:
-		if (CPad::GetPad(PAD1)->GetDownJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetDownJustDown();
 	case rsLEFT:
-		if (CPad::GetPad(PAD1)->GetLeftJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetLeftJustDown();
 	case rsRIGHT:
-		if (CPad::GetPad(PAD1)->GetRightJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetRightJustDown();
 	case rsSCROLL:
-		if (CPad::GetPad(PAD1)->GetScrollLockJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetScrollLockJustDown();
 	case rsPAUSE:
-		if (CPad::GetPad(PAD1)->GetPauseJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPauseJustDown();
 	case rsNUMLOCK:
-		if (CPad::GetPad(PAD1)->GetNumLockJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetNumLockJustDown();
 	case rsDIVIDE:
-		if (CPad::GetPad(PAD1)->GetDivideJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetDivideJustDown();
 	case rsTIMES:
-		if (CPad::GetPad(PAD1)->GetTimesJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetTimesJustDown();
 	case rsMINUS:
-		if (CPad::GetPad(PAD1)->GetMinusJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetMinusJustDown();
 	case rsPLUS:
-		if (CPad::GetPad(PAD1)->GetPlusJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPlusJustDown();
 	case rsPADENTER:
-		if (CPad::GetPad(PAD1)->GetPadEnterJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPadEnterJustDown();
 	case rsPADDEL:
-		if (CPad::GetPad(PAD1)->GetPadDelJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPadDelJustDown();
 	case rsPADEND:
-		if (CPad::GetPad(PAD1)->GetPad1JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad1JustDown();
 	case rsPADDOWN:
-		if (CPad::GetPad(PAD1)->GetPad2JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad2JustDown();
 	case rsPADPGDN:
-		if (CPad::GetPad(PAD1)->GetPad3JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad3JustDown();
 	case rsPADLEFT:
-		if (CPad::GetPad(PAD1)->GetPad4JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad4JustDown();
 	case rsPAD5:
-		if (CPad::GetPad(PAD1)->GetPad5JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad5JustDown();
 	case rsPADRIGHT:
-		if (CPad::GetPad(PAD1)->GetPad6JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad6JustDown();
 	case rsPADHOME:
-		if (CPad::GetPad(PAD1)->GetPad7JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad7JustDown();
 	case rsPADUP:
-		if (CPad::GetPad(PAD1)->GetPad8JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad8JustDown();
 	case rsPADPGUP:
-		if (CPad::GetPad(PAD1)->GetPad9JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad9JustDown();
 	case rsPADINS:
-		if (CPad::GetPad(PAD1)->GetPad0JustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetPad0JustDown();
 	case rsBACKSP:
-		if (CPad::GetPad(PAD1)->GetBackspaceJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetBackspaceJustDown();
 	case rsTAB:
-		if (CPad::GetPad(PAD1)->GetTabJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetTabJustDown();
 	case rsCAPSLK:
-		if (CPad::GetPad(PAD1)->GetCapsLockJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetCapsLockJustDown();
 	case rsENTER:
-		if (CPad::GetPad(PAD1)->GetReturnJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetReturnJustDown();
 	case rsLSHIFT:
-		if (CPad::GetPad(PAD1)->GetLeftShiftJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetLeftShiftJustDown();
 	case rsSHIFT:
-		if (CPad::GetPad(PAD1)->GetShiftJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetShiftJustDown();
 	case rsRSHIFT:
-		if (CPad::GetPad(PAD1)->GetRightShiftJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetRightShiftJustDown();
 	case rsLCTRL:
-		if (CPad::GetPad(PAD1)->GetLeftCtrlJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetLeftCtrlJustDown();
 	case rsRCTRL:
-		if (CPad::GetPad(PAD1)->GetRightCtrlJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetRightCtrlJustDown();
 	case rsLALT:
-		if (CPad::GetPad(PAD1)->GetLeftAltJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetLeftAltJustDown();
 	case rsRALT:
-		if (CPad::GetPad(PAD1)->GetRightAltJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetRightAltJustDown();
 	case rsLWIN:
-		if (CPad::GetPad(PAD1)->GetLeftWinJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetLeftWinJustDown();
 	case rsRWIN:
-		if (CPad::GetPad(PAD1)->GetRightWinJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetRightWinJustDown();
 	case rsAPPS:
-		if (CPad::GetPad(PAD1)->GetAppsJustDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetAppsJustDown();
 	default: break;
 	}
 
