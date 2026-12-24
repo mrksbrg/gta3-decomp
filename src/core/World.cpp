@@ -467,13 +467,21 @@ IsSign(int16 modelId)
 }
 
 static bool
+IsStall(int16 modelId)
+{
+	return modelId == MI_FISHSTALL01 ||
+		modelId == MI_FISHSTALL02 ||
+		modelId == MI_FISHSTALL03 ||
+		modelId == MI_FISHSTALL04 ||
+		modelId == MI_BAGELSTAND2;
+}
+
+static bool
 IsStreetObject(int16 modelId)
 {
 	return IsStreetLight(modelId) || IsTreeModel(modelId) || IsPavementFurniture(modelId) ||
-		IsRoadworkObject(modelId) || IsSign(modelId) || modelId == MI_FISHSTALL01 ||
-		modelId == MI_FISHSTALL02 || modelId == MI_FISHSTALL03 || modelId == MI_FISHSTALL04 ||
-		modelId == MI_BAGELSTAND2 || modelId == MI_FIRE_HYDRANT || modelId == MI_BOLLARDLIGHT ||
-		modelId == MI_PARKTABLE;
+		IsRoadworkObject(modelId) || IsSign(modelId) || IsStall(modelId) ||
+		modelId == MI_FIRE_HYDRANT || modelId == MI_BOLLARDLIGHT || modelId == MI_PARKTABLE;
 }
 
 void
