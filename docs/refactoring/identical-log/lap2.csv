@@ -1930,3 +1930,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: CPlayerPed::SetRealMoveAnim differs
 2026-12-24,,E,CPathFind::DoPathSearch,src/control/PathSearch.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathSearch.cpp: CPathFind::DoPathSearch differs
 2026-12-24,,D,CAutomobile::VehicleDamage,src/vehicles/CarHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarHit.cpp: CAutomobile::VehicleDamage differs
+2026-12-24,,P,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,identical,19.44.35230,d06a7ceb3560,

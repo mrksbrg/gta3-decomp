@@ -217,6 +217,12 @@ FindThrowDirection(CVehicle *car, CVector &distVec, uint8 &damageDir, float unkn
 	JumpOverCar(distVec, damageDir, unknown);
 }
 
+static bool
+IsCarriedByVehicle(CPed *ped)
+{
+	return ped->m_pCurSurface->IsVehicle() && (((CVehicle*)ped->m_pCurSurface)->m_vehType == VEHICLE_TYPE_BOAT || ped->IsPlayer());
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -236,7 +242,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		return;
 
 	if (m_pCurSurface) {
-		if (m_pCurSurface->IsVehicle() && (((CVehicle*)m_pCurSurface)->m_vehType == VEHICLE_TYPE_BOAT || IsPlayer()))
+		if (IsCarriedByVehicle(this))
 			return;
 	}
 
