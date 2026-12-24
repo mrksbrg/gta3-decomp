@@ -679,3 +679,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,StreamSwat,src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,AreIslandsLoaded,src/core/StreamingIslands.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,InitialiseLanguage,src/skel/win/winSystem.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CStreaming::Update,src/core/Streaming.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Streaming.cpp:359 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-24,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/StreamingConvert.cpp:137 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef USE_CUSTOM_ALLOCATOR"
+2026-12-24,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,identical,19.44.35230,d06a7ceb3560,

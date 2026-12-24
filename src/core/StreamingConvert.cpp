@@ -128,6 +128,19 @@ ReportSlowLoad(int32 streamId, uint32 timeDiff)
 		debug("txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
 }
 
+static bool
+LoadTxd(RwStream *stream, int32 streamId, int cdsize)
+{
+	bool success;
+	if(CStreaming::ms_bLoadingBigModel || cdsize > 200){
+		success = CTxdStore::StartLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+		if(success)
+			CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
+	}else
+		success = CTxdStore::LoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+	return success;
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -207,12 +220,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 		}
 
 		PUSH_MEMID(MEMID_STREAM_TEXUTRES);
-		if(ms_bLoadingBigModel || cdsize > 200){
-			success = CTxdStore::StartLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
-			if(success)
-				ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
-		}else
-		        success = CTxdStore::LoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+		success = LoadTxd(stream, streamId, cdsize);
 		POP_MEMID();
 		UpdateMemoryUsed();
 
