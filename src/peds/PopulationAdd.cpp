@@ -224,12 +224,6 @@ IsCopChosen(bool addCop, int decisionThreshold, const CZoneInfo &zoneInfo)
 	return decisionThreshold < zoneInfo.copDensity || addCop;
 }
 
-static bool
-HasRoomForPed(bool addCop, float maxPossiblePedsForArea)
-{
-	return CPopulation::ms_nTotalPeds < maxPossiblePedsForArea || addCop;
-}
-
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -255,7 +249,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	float maxPossiblePedsForArea = (zoneInfo.pedDensity + zoneInfo.carDensity) * playerInfo->m_fRoadDensity * PedDensityMultiplier * CIniFile::PedNumberMultiplier;
 	maxPossiblePedsForArea = Min(maxPossiblePedsForArea, MaxNumberOfPedsInUse);
 
-	if (HasRoomForPed(addCop, maxPossiblePedsForArea)) {
+	if (ms_nTotalPeds < maxPossiblePedsForArea || addCop) {
 		int decisionThreshold = CGeneral::GetRandomNumberInRange(0, 1000);
 		if (IsCopChosen(addCop, decisionThreshold, zoneInfo)) {
 			pedTypeToAdd = PEDTYPE_COP;
