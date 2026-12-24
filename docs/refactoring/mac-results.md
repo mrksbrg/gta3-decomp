@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 11:50 24 December: `reach.py` at ab30097b follows lines through earlier steps and reads the newer coverage map. Copy the newest tools as files (don't merge `campaign/win-01`) and try the 13 drafts for long argument lists (recipe A) again. The rule is unchanged: every changed line, each caller's too, must be executed by a run.
 - 2026-12-24 11:29 NOT READY: campaign/mac-04 at cc2683decc88e6a49a5f77e99d0566f5d6d35735 passed 122 of 122, but holds the commits to undo above or below this line
 - 2026-12-24 11:23 FAILED: undo 4d2a8b2941c60822fc69b1764b7f6ce127a9be9f, refused: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessBridge differs; cAudioManager::ProcessBridgeOneShots differs
 - 2026-12-24 11:23 FAILED: undo ae504bd9278ddc195b32d36be37b082d8b6d730e, refused: not the same code in src/control/SceneEditSelect.cpp: CSceneEdit::SelectActor2 differs
