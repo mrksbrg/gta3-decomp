@@ -557,6 +557,23 @@ RotateToFixedTarget(CCam *cam, float &FixedTargetOrientation, float MaxSpeed, fl
 	}
 }
 
+static void
+UpdatePedCamHeight(CCam *cam, const CVector &CameraTarget, bool &StartedCountingForGoDown, int &TimeIndicatedWantedToGoDown)
+{
+	float TargetZOffSet = cam->m_fRoadOffSet + cam->m_fDimensionOfHighestNearCar;
+	TargetZOffSet = Max(TargetZOffSet, cam->m_fPedBetweenCameraHeightOffset);
+	float TargetHeight = CameraTarget.z + TargetZOffSet - cam->Source.z;
+
+	if(TargetHeight > cam->m_fCamBufferedHeight){
+		// Have to go up
+		RaisePedCam(cam, TargetHeight, TargetZOffSet);
+		StartedCountingForGoDown = false;
+	}else{
+		// Have to go down
+		LowerPedCam(cam, TargetHeight, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -740,18 +757,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Process height offset to avoid peds and cars
 
-	float TargetZOffSet = m_fRoadOffSet + m_fDimensionOfHighestNearCar;
-	TargetZOffSet = Max(TargetZOffSet, m_fPedBetweenCameraHeightOffset);
-	float TargetHeight = CameraTarget.z + TargetZOffSet - Source.z;
-
-	if(TargetHeight > m_fCamBufferedHeight){
-		// Have to go up
-		RaisePedCam(this, TargetHeight, TargetZOffSet);
-		StartedCountingForGoDown = false;
-	}else{
-		// Have to go down
-		LowerPedCam(this, TargetHeight, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
-	}
+	UpdatePedCamHeight(this, CameraTarget, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
 
 	FinishFollowPed(this, GoingBehind, TargetCoors);
 	PreviouslyObscured = BuildingCheckObscured;
