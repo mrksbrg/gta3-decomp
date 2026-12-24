@@ -121,6 +121,12 @@ SetBrightLightRenderStates(void)
 	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
 }
 
+static bool
+AreBuffersFullForLight(void)
+{
+	return TempBufferIndicesStored > TEMPBUFFERINDEXSIZE-40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE-40;
+}
+
 void
 CBrightLights::Render(void)
 {
@@ -136,7 +142,7 @@ CBrightLights::Render(void)
 	TempBufferIndicesStored = 0;
 
 	for(i = 0; i < NumBrightLights; i++){
-		if(TempBufferIndicesStored > TEMPBUFFERINDEXSIZE-40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE-40)
+		if(AreBuffersFullForLight())
 			RenderOutGeometryBuffer();
 
 		int r, g, b, a;
