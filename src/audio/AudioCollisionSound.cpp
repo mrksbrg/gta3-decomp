@@ -75,6 +75,18 @@ UseCarPanelForLightHit(uint16 &s1, float &ratio)
 	}
 }
 
+static void
+ChooseSurfaces(const cAudioCollision &col, int32 i, uint16 &s1, uint16 &s2)
+{
+	if(i) {
+		s1 = col.m_bSurface2;
+		s2 = col.m_bSurface1;
+	} else {
+		s1 = col.m_bSurface1;
+		s2 = col.m_bSurface2;
+	}
+}
+
 void
 cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 {
@@ -87,13 +99,7 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 	static uint16 counter = 28;
 
 	for(int32 i = 0; i < 2; i++) {
-		if(i) {
-			s1 = col.m_bSurface2;
-			s2 = col.m_bSurface1;
-		} else {
-			s1 = col.m_bSurface1;
-			s2 = col.m_bSurface2;
-		}
+		ChooseSurfaces(col, i, s1, s2);
 		ratio = GetCollisionOneShotRatio(s1, col.m_fIntensity1);
 		if(IsCarHittingPed(s1, s2)) ratio /= 4.0f;
 		UseCarPanelForLightHit(s1, ratio);
