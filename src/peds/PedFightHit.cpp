@@ -33,6 +33,13 @@ StopWaiting(CPed *ped)
 	}
 }
 
+static bool
+IsRunningWhenHit(CPed *ped)
+{
+	return (ped->IsPlayer() && ped->m_nPedState != PED_FIGHT && ((CPlayerPed*)ped)->m_fMoveSpeed > 1.0f)
+		|| (!ped->IsPlayer() && ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE);
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -71,8 +78,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			}
 		}
 	} else if (IsPedInControl()) {
-		if ((IsPlayer() && m_nPedState != PED_FIGHT && ((CPlayerPed*)this)->m_fMoveSpeed > 1.0f)
-			|| (!IsPlayer() && m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE)) {
+		if (IsRunningWhenHit(this)) {
 #ifndef VC_PED_PORTS
 			if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (IsPlayer() || CGeneral::GetRandomNumber() & 3) && CGeneral::GetRandomNumber() & 7) {
 				if (IsPlayer() || CGeneral::GetRandomNumber() & 3) {
