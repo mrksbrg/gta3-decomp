@@ -147,6 +147,22 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 	return stateToReturn;
 }
 
+static void
+StartFightMove(CPed *ped, int nextFightMove)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	ped->m_curFightMove = nextFightMove;
+	animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 4.0f);
+
+	animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+	if (ped->m_fightState == FIGHTSTATE_MOVE_FINISHED && animAssoc->currentTime != 0.0f) {
+		animAssoc->SetCurrentTime(0.0f);
+		animAssoc->SetRun();
+	}
+	ped->m_fightButtonPressure = 0;
+}
+
 void
 CPed::Fight(void)
 {
@@ -448,15 +464,7 @@ CPed::Fight(void)
 		}
 
 		if (nextFightMove != FIGHTMOVE_IDLE) {
-			m_curFightMove = nextFightMove;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 4.0f);
-
-			animAssoc->SetFinishCallback(FinishFightMoveCB, this);
-			if (m_fightState == FIGHTSTATE_MOVE_FINISHED && animAssoc->currentTime != 0.0f) {
-				animAssoc->SetCurrentTime(0.0f);
-				animAssoc->SetRun();
-			}
-			m_fightButtonPressure = 0;
+			StartFightMove(this, nextFightMove);
 		}
 		m_fightState = FIGHTSTATE_NO_MOVE;
 	} else if (m_takeAStepAfterAttack && m_curFightMove != FIGHTMOVE_SHUFFLE_F
