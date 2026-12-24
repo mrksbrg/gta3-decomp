@@ -279,6 +279,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 21:42 IDENTICAL `07c7cc4933a2b26f18b03febd896e116a7067d1e` refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199
 - 2026-12-24 21:41 NOT IDENTICAL `060ac4aaeff60f765fa3b1fa12114eb26739ab10` refactor(SampleBanks): simplify cSampleManager::LoadPedComment: not the same code in src/audio/SampleBanks.cpp: cSampleManager::LoadPedComment differs
 - 2026-12-24 21:40 IDENTICAL `a2f1be2e2e7e4985f214e509f92a8a61a5f043ea` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject
 - 2026-12-24 21:38 NOT IDENTICAL `f4119b04e5f31b0a9ffe2e048cb4eb1d192d759f` refactor(AudioLogicBoatAndPlane): simplify cAudioManager::ProcessBoatEngine: not the same code in src/audio/AudioLogicBoatAndPlane.cpp: cAudioManager::ProcessBoatEngine differs; SetBoatEngineSample is new
