@@ -171,4 +171,4 @@ lap1-165,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026
 lap1-166,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:40,ca41b3af0e,4.75,0,2026-12-24 23:41,c0586de147,4.75,undone
 lap1-167,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:43,65e33c02bc,4.75,2,2026-12-24 23:44,b3366a76c6,4.97,kept
 lap1-168,src/core/CameraProcess.cpp,function CCamera::Process,2026-12-25 00:04,cc44c309dd,4.88,2,2026-12-25 00:05,82f40f373c,4.75,undone
-lap1-169,src/core/CameraProcess.cpp,smell Complex Conditional,2026-12-25 00:06,9fc3de3725,4.88,,,,,open
+lap1-169,src/core/CameraProcess.cpp,smell Complex Conditional,2026-12-25 00:06,9fc3de3725,4.88,3,2026-12-25 00:07,aa43a30f35,5.1,kept
