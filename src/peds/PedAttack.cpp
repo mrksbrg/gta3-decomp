@@ -302,6 +302,24 @@ KeepsAttacking(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, float weaponAn
 		&& ped->GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING;
 }
 
+static void
+FinishShooting(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
+{
+	ped->ClearAimFlag();
+
+	// Echoes of bullets, at the end of the attack. (Bug: doesn't play while reloading)
+	if (weaponAnimAssoc->currentTime - weaponAnimAssoc->timeStep <= ourWeapon->m_fAnimLoopEnd) {
+		PlayEcho(ped);
+	}
+
+	// Fun fact: removing this part leds to reloading flamethrower
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && weaponAnimAssoc->IsRunning()) {
+		weaponAnimAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
+		weaponAnimAssoc->blendDelta = -4.0f;
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -457,19 +475,7 @@ CPed::Attack(void)
 			((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
 #endif
 		} else {
-			ClearAimFlag();
-
-			// Echoes of bullets, at the end of the attack. (Bug: doesn't play while reloading)
-			if (weaponAnimAssoc->currentTime - weaponAnimAssoc->timeStep <= ourWeapon->m_fAnimLoopEnd) {
-				PlayEcho(this);
-			}
-
-			// Fun fact: removing this part leds to reloading flamethrower
-			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && weaponAnimAssoc->IsRunning()) {
-				weaponAnimAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
-				weaponAnimAssoc->blendDelta = -4.0f;
-			}
+			FinishShooting(this, weaponAnimAssoc, ourWeapon);
 		}
 	}
 	if (weaponAnimAssoc->currentTime > delayBetweenAnimAndFire)
