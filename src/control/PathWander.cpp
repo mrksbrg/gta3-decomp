@@ -115,6 +115,16 @@ FindDirectionOfNode(const CVector2D &nodeDir, uint8 *nextDir)
 	}
 }
 
+static bool
+CanSeeNode(CPathFind *paths, int next, const CVector &coors)
+{
+	CVector pedCoors = coors;
+	pedCoors.z += 1.0f;
+	CVector nodeCoors = paths->m_pathNodes[next].GetPosition();
+	nodeCoors.z += 1.0f;
+	return CWorld::GetIsLineOfSightClear(pedCoors, nodeCoors, true, false, false, false, false, false);
+}
+
 void
 CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
 {
@@ -134,11 +144,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 		int next = ConnectedNode(node->firstLink+i);
 		if(LeadsToClosedNode(this, node, next))
 			continue;
-		CVector pedCoors = coors;
-		pedCoors.z += 1.0f;
-		CVector nodeCoors = m_pathNodes[next].GetPosition();
-		nodeCoors.z += 1.0f;
-		if(!CWorld::GetIsLineOfSightClear(pedCoors, nodeCoors, true, false, false, false, false, false))
+		if(!CanSeeNode(this, next, coors))
 			continue;
 		CVector2D nodeDir = m_pathNodes[next].GetPosition() - node->GetPosition();
 		nodeDir.Normalise();
