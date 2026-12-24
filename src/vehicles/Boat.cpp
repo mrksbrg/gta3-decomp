@@ -79,6 +79,23 @@ SlowDownTurning(CBoat *boat)
 	boat->ApplyTurnForce(CVector(0.0f, 0.0f, forceUp), com + boat->GetForward());
 }
 
+static void
+FallIntoWater(CBoat *boat, const CVector &buoyancePoint)
+{
+	DMAudio.PlayOneShot(boat->m_audioEntityId, SOUND_CAR_SPLASH, boat->m_nDeltaVolumeUnderWater);
+
+	float speedUp = boat->m_vecMoveSpeed.MagnitudeSqr() * boat->m_nDeltaVolumeUnderWater * 0.0004f;
+	if(speedUp + boat->m_vecMoveSpeed.z > boat->pHandling->fBrakeDeceleration)
+		speedUp = boat->pHandling->fBrakeDeceleration - boat->m_vecMoveSpeed.z;
+	if(speedUp < 0.0f) speedUp = 0.0f;
+	float speedFwd = DotProduct(boat->m_vecMoveSpeed, boat->GetForward());
+	speedFwd *= -boat->m_nDeltaVolumeUnderWater * 0.01f * boat->pHandling->fTractionLoss;
+	CVector speed = speedFwd*boat->GetForward() + CVector(0.0f, 0.0f, speedUp);
+	CVector splashImpulse = speed * boat->m_fMass;
+	boat->ApplyMoveForce(splashImpulse);
+	boat->ApplyTurnForce(splashImpulse, buoyancePoint);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -384,18 +401,7 @@ CBoat::ProcessControl(void)
 
 		// Falling into water
 		if(FloatsUpright(this, onLand) && m_nDeltaVolumeUnderWater > 200){
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_SPLASH, m_nDeltaVolumeUnderWater);
-
-			float speedUp = m_vecMoveSpeed.MagnitudeSqr() * m_nDeltaVolumeUnderWater * 0.0004f;
-			if(speedUp + m_vecMoveSpeed.z > pHandling->fBrakeDeceleration)
-				speedUp = pHandling->fBrakeDeceleration - m_vecMoveSpeed.z;
-			if(speedUp < 0.0f) speedUp = 0.0f;
-			float speedFwd = DotProduct(m_vecMoveSpeed, GetForward());
-			speedFwd *= -m_nDeltaVolumeUnderWater * 0.01f * pHandling->fTractionLoss;
-			CVector speed = speedFwd*GetForward() + CVector(0.0f, 0.0f, speedUp);
-			CVector splashImpulse = speed * m_fMass;
-			ApplyMoveForce(splashImpulse);
-			ApplyTurnForce(splashImpulse, buoyancePoint);
+			FallIntoWater(this, buoyancePoint);
 		}
 
 		// Spray particles on sides of boat
