@@ -191,12 +191,18 @@ AttackAfterReload(CPed *ped)
 }
 
 static void
+RememberVictim(CPed *ped)
+{
+	ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+	ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+}
+
+static void
 LookAtVictim(CPed *ped, CEntity *victim)
 {
 	ped->m_pLookTarget = victim;
 	if (victim) {
-		ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
-		ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+		RememberVictim(ped);
 	}
 }
 
