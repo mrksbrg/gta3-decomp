@@ -527,6 +527,25 @@ IsMoreToCheck(uint32 bytes_processed, int32 blocknum)
 	return SIZE_OF_ONE_GAME_IN_BYTES - sizeof(uint32) > bytes_processed && blocknum < 40;
 }
 
+static bool
+CompareCheckSumAndCloseFile(int file, eLevelName level)
+{
+	int32 _checkSum;
+	if (ReadDataFromFile(file, (uint8*)&_checkSum, sizeof(_checkSum))) {
+		if (CloseFile(file)) {
+			if (CheckSum == _checkSum) {
+				m_LevelToLoad = level;
+				return true;
+			}
+			return false;
+		}
+		return false;
+	}
+
+	CloseFile(file);
+	return false;
+}
+
 bool
 CheckDataNotCorrupt(int32 slot, char *name)
 {
@@ -564,20 +583,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 			memcpy(&level, work_buff+4, sizeof(level));
 		blocknum++;
 	}
-	int32 _checkSum;
-	if (ReadDataFromFile(file, (uint8*)&_checkSum, sizeof(_checkSum))) {
-		if (CloseFile(file)) {
-			if (CheckSum == _checkSum) {
-				m_LevelToLoad = level;
-				return true;
-			}
-			return false;
-		}
-		return false;
-	}
-
-	CloseFile(file);
-	return false;
+	return CompareCheckSumAndCloseFile(file, level);
 }
 
 static void
