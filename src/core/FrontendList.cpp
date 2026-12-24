@@ -211,6 +211,17 @@ GoToNextLayer(CMenuManager *menuManager)
 	}
 }
 
+static void
+SkipUseSkin(CMenuManager *menuManager)
+{
+	if (IsUseSkinSelected(menuManager->m_nCurrScreen, menuManager->m_nCurrExLayer) && strcmp(menuManager->m_aSkinName, CMenuManager::m_PrefsSkinFile) == 0) {
+		menuManager->m_nCurrExLayer = HOVEROPTION_BACK;
+	}
+	if ((menuManager->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) && (menuManager->m_nCurrExLayer == HOVEROPTION_USESKIN)) {
+		menuManager->m_nCurrExLayer = HOVEROPTION_BACK;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -249,12 +260,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 		m_bShowMouse = false;
 		GoToNextLayer(this);
-		if (IsUseSkinSelected(m_nCurrScreen, m_nCurrExLayer) && strcmp(m_aSkinName, m_PrefsSkinFile) == 0) {
-			m_nCurrExLayer = HOVEROPTION_BACK;
-		}
-		if ((m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) && (m_nCurrExLayer == HOVEROPTION_USESKIN)) {
-			m_nCurrExLayer = HOVEROPTION_BACK;
-		}
+		SkipUseSkin(this);
 	}
 
 	bool pressed = false;
