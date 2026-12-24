@@ -60,6 +60,13 @@ PressButtonKeys(RwInt32 c, CPad *pad1)
 /*
  *****************************************************************************
  */
+static void
+PressShockKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 255;
+	if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 255;
+}
+
 static RsEventStatus 
 HandleKeyDown(RsKeyStatus *keyStatus)
 {
@@ -371,8 +378,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 			PressShoulderKeys(c, pad1);
 			PressDPadKeys(c, pad1);
 			PressButtonKeys(c, pad1);
-			if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 255;
-			if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 255;
+			PressShockKeys(c, pad1);
 		}
 	}
 	
