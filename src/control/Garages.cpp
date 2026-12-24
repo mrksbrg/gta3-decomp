@@ -1028,14 +1028,14 @@ void CGarage::RemoveCarsBlockingDoorNotInside()
 			continue;
 		if (!IsEntityTouching3D(pVehicle))
 			continue;
-		if (IsVehicleOutside(this, pVehicle)) {
-			if (!pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
-				CWorld::Remove(pVehicle);
-				delete pVehicle;
+		if (!IsVehicleOutside(this, pVehicle))
+			continue;
+		if (!pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
+			CWorld::Remove(pVehicle);
+			delete pVehicle;
 #ifndef FIX_BUGS
-				return; // makes no sense
+			return; // makes no sense
 #endif
-			}
 		}
 	}
 }
