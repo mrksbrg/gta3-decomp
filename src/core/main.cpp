@@ -773,6 +773,19 @@ PrintWelcome(char str[100], wchar wstr[80])
 	CFont::SetColor(CRGBA(243, 237, 71, 255));
 }
 
+static void
+StartFrameWithSplash(CSprite2d *splash)
+{
+	CRGBA col;
+	CSprite2d::SetRecipNearClip();
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+	DefinedState();
+	col = CRGBA(255, 255, 255, 255);
+	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), col, col, col, col);
+	CFont::SetBackgroundOff();
+}
+
 void
 LoadingIslandScreen(const char *levelName)
 {
@@ -780,7 +793,6 @@ LoadingIslandScreen(const char *levelName)
 	wchar *name;
 	char str[100];
 	wchar wstr[80];
-	CRGBA col;
 
 	splash = LoadSplash(nil);
 	name = TheText.Get(levelName);
@@ -792,13 +804,7 @@ LoadingIslandScreen(const char *levelName)
 	DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
 #endif
 
-	CSprite2d::SetRecipNearClip();
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-	DefinedState();
-	col = CRGBA(255, 255, 255, 255);
-	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), col, col, col, col);
-	CFont::SetBackgroundOff();
+	StartFrameWithSplash(splash);
 #ifdef FIX_BUGS
 	CFont::SetScale(SCREEN_SCALE_X(1.5f), SCREEN_SCALE_Y(1.5f));
 #else

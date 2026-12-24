@@ -747,3 +747,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CMenuManager::ProcessButtonPresses,src/core/Frontend.cpp src/core/FrontendButtons.cpp src/core/FrontendList.cpp src/core/FrontendMessages.cpp src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAnimBlendSequence::Uncompress,src/animation/AnimBlendSequence.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCam::LookBehind,src/core/Cam.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,LoadingIslandScreen,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: LoadingIslandScreen differs
