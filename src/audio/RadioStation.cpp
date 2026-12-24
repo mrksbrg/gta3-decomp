@@ -289,10 +289,16 @@ cMusicManager::SetRadioInCar(uint32 station)
 	}
 }
 
+static bool
+CanScriptSetStation(cMusicManager *manager, uint8 station)
+{
+	return manager->m_bIsInitialised && station < RADIO_OFF;
+}
+
 void
 cMusicManager::SetRadioChannelByScript(uint8 station, int32 pos)
 {
-	if (m_bIsInitialised && station < RADIO_OFF) {
+	if (CanScriptSetStation(this, station)) {
 		m_bRadioSetByScript = TRUE;
 		m_nRadioStationScript = station;
 		m_nRadioPosition = pos == -1 ? -1 : pos % m_aTracks[station].m_nLength;
