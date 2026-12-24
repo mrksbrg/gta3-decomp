@@ -518,6 +518,34 @@ GetDistanceToKeep(CPed *ped, float &wepRange)
 	return maxDistToKeep;
 }
 
+static void
+ShootAtCarOfTarget(CPed *ped, CVehicle *vehOfTarget, CWeaponInfo *wepInfo, float distWithTargetSc)
+{
+	// I hope so
+	CVector ourHead = ped->GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
+	CVector maxShotPos = vehOfTarget->GetPosition() - ourHead;
+	maxShotPos *= wepInfo->m_fRange / maxShotPos.Magnitude();
+	maxShotPos += ourHead;
+
+	CColPoint foundCol;
+	CEntity *foundEnt;
+
+	CWorld::bIncludeDeadPeds = true;
+	CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
+	CWorld::bIncludeDeadPeds = false;
+	if (foundEnt == vehOfTarget) {
+		ped->SetAttack(vehOfTarget);
+		ped->SetWeaponLockOnTarget(vehOfTarget);
+		ped->SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));
+		if (distWithTargetSc <= ped->m_distanceToCountSeekDone) {
+			ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(200, 500));
+			ped->SetMoveState(PEDMOVE_STILL);
+		} else {
+			ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
+		}
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -748,29 +776,7 @@ CPed::ProcessObjective(void)
 					if (m_pedInObjective->m_nPedState != PED_ARRESTED) {
 						if (CanShootAtCar(this, wepInfo, wepRange, distWithTargetSc)) {
 
-							// I hope so
-							CVector ourHead = GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
-							CVector maxShotPos = vehOfTarget->GetPosition() - ourHead;
-							maxShotPos *= wepInfo->m_fRange / maxShotPos.Magnitude();
-							maxShotPos += ourHead;
-
-							CColPoint foundCol;
-							CEntity *foundEnt;
-
-							CWorld::bIncludeDeadPeds = true;
-							CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
-							CWorld::bIncludeDeadPeds = false;
-							if (foundEnt == vehOfTarget) {
-								SetAttack(vehOfTarget);
-								SetWeaponLockOnTarget(vehOfTarget);
-								SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));
-								if (distWithTargetSc <= m_distanceToCountSeekDone) {
-									SetAttackTimer(CGeneral::GetRandomNumberInRange(200, 500));
-									SetMoveState(PEDMOVE_STILL);
-								} else {
-									SetAttackTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
-								}
-							}
+							ShootAtCarOfTarget(this, vehOfTarget, wepInfo, distWithTargetSc);
 						} else if (CanWalkToCar(this, killPlayerInNoPoliceZone)) {
 							if (vehOfTarget) {
 								if (m_nPedType == PEDTYPE_COP || vehOfTarget->bIsBus) {
