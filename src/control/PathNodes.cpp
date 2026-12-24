@@ -289,6 +289,12 @@ FindNodeOfClosestObject(CPathFind *paths, uint8 type, const CVector &coors, CPat
 	}
 }
 
+static bool
+LeadsToClosedNode(CPathFind *paths, CPathNode *node, int next)
+{
+	return !node->bDisabled && paths->m_pathNodes[next].bDisabled;
+}
+
 void
 CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
 {
@@ -306,7 +312,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 	float bestDot = -999999.0f;
 	for(i = 0; i < node->numLinks; i++){
 		int next = ConnectedNode(node->firstLink+i);
-		if(!node->bDisabled && m_pathNodes[next].bDisabled)
+		if(LeadsToClosedNode(this, node, next))
 			continue;
 		CVector pedCoors = coors;
 		pedCoors.z += 1.0f;
