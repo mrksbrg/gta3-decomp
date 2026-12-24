@@ -160,6 +160,12 @@ IsEndOfSkidmark(CSkidmark &mark, int j)
 	return j == 0 || j == mark.m_last && mark.m_state == 2;
 }
 
+static bool
+IsNothingToRender(CSkidmark &mark)
+{
+	return mark.m_state == 0 || mark.m_last < 1;
+}
+
 void
 CSkidmarks::Render(void)
 {
@@ -174,7 +180,7 @@ CSkidmarks::Render(void)
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
 	for(i = 0; i < NUMSKIDMARKS; i++){
-		if(aSkidmarks[i].m_state == 0 || aSkidmarks[i].m_last < 1)
+		if(IsNothingToRender(aSkidmarks[i]))
 			continue;
 
 		if(aSkidmarks[i].m_isBloody){
