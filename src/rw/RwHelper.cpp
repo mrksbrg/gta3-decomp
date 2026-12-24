@@ -461,32 +461,6 @@ RestartMotionBlur(RwCamera *camera)
 }
 #endif
 
-static void
-FindRectToUse(RwRect *&rect, RwVideoMode &videoMode, RwRect &r, RwCamera *camera)
-{
-	if (!rect)
-	{
-		if (videoMode.flags & rwVIDEOMODEEXCLUSIVE)
-		{
-			/* For full screen applications, resizing the camera just doesn't
-			 * make sense, use the video mode size.
-			 */
-
-			r.x = r.y = 0;
-			r.w = videoMode.width;
-			r.h = videoMode.height;
-			rect = &r;
-		}
-		else
-		{
-			/*
-			rect not specified - reuse current values
-			*/
-			UseCurrentSize(camera, r, rect);
-		}
-	}
-}
-
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -500,7 +474,27 @@ CameraSize(RwCamera * camera, RwRect * rect,
 
 		GetOriginalSize(videoMode, origSize, camera);
 
-		FindRectToUse(rect, videoMode, r, camera);
+		if (!rect)
+		{
+			if (videoMode.flags & rwVIDEOMODEEXCLUSIVE)
+			{
+				/* For full screen applications, resizing the camera just doesn't
+				 * make sense, use the video mode size.
+				 */
+
+				r.x = r.y = 0;
+				r.w = videoMode.width;
+				r.h = videoMode.height;
+				rect = &r;
+			}
+			else
+			{
+				/*
+				rect not specified - reuse current values
+				*/
+				UseCurrentSize(camera, r, rect);
+			}
+		}
 
 		if (( origSize.w != rect->w ) || ( origSize.h != rect->h ))
 		{
