@@ -109,6 +109,24 @@ TurnPropellerAndRudder(CAutomobile *car, CMatrix &mat)
 	}
 }
 
+static void
+DrawFrontWheelsOfTank(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
+{
+	CVector pos;
+
+	// Front right wheel
+	PlaceWheel(car->m_aCarNodes[CAR_WHEEL_RF], car->m_aWheelPosition[CARWHEEL_FRONT_RIGHT], mat, pos);
+	// no damaged wheels or steering
+	mat.SetRotate(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, 0.0f);
+	DrawWheel(car->m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
+
+	// Front left wheel
+	PlaceWheel(car->m_aCarNodes[CAR_WHEEL_LF], car->m_aWheelPosition[CARWHEEL_FRONT_LEFT], mat, pos);
+	// no damaged wheels or steering
+	mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI);
+	DrawWheel(car->m_aCarNodes[CAR_WHEEL_LF], mat, pos, mi);
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -172,17 +190,7 @@ CAutomobile::Render(void)
 		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
 		ProcessSwingingDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
 	}else if(GetModelIndex() == MI_RHINO){
-		// Front right wheel
-		PlaceWheel(m_aCarNodes[CAR_WHEEL_RF], m_aWheelPosition[CARWHEEL_FRONT_RIGHT], mat, pos);
-		// no damaged wheels or steering
-		mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, 0.0f);
-		DrawWheel(m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
-
-		// Front left wheel
-		PlaceWheel(m_aCarNodes[CAR_WHEEL_LF], m_aWheelPosition[CARWHEEL_FRONT_LEFT], mat, pos);
-		// no damaged wheels or steering
-		mat.SetRotate(-m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI);
-		DrawWheel(m_aCarNodes[CAR_WHEEL_LF], mat, pos, mi);
+		DrawFrontWheelsOfTank(this, mat, mi);
 	}else{
 		// Front right wheel
 		PlaceWheel(m_aCarNodes[CAR_WHEEL_RF], m_aWheelPosition[CARWHEEL_FRONT_RIGHT], mat, pos);
