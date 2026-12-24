@@ -929,6 +929,23 @@ GetMP3AfterSteps(int32 randval)
 	return randmp3;
 }
 
+static void
+ChooseMP3Position(const bool8 &bUseRandomTable, tm *const &localtm, tMP3Entry *randmp3)
+{
+	if ( bUseRandomTable )
+		_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
+	else
+	{
+		if ( localtm->tm_sec > 0 )
+		{
+			int32 s = localtm->tm_sec;
+			_CurMP3Pos = s*s*s*s*s*s*s*s                 % randmp3->nTrackLength;
+		}
+		else
+			_CurMP3Pos = AudioManager.m_anRandomTable[0] % randmp3->nTrackLength;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1320,18 +1337,7 @@ cSampleManager::Initialise(void)
 			
 			tMP3Entry *randmp3 = GetMP3AfterSteps(randval);
 			
-			if ( bUseRandomTable )
-				_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
-			else
-			{
-				if ( localtm->tm_sec > 0 )
-				{
-					int32 s = localtm->tm_sec;
-					_CurMP3Pos = s*s*s*s*s*s*s*s                 % randmp3->nTrackLength;
-				}
-				else
-					_CurMP3Pos = AudioManager.m_anRandomTable[0] % randmp3->nTrackLength;
-			}
+			ChooseMP3Position(bUseRandomTable, localtm, randmp3);
 		}
 		else
 			_CurMP3Pos = 0;
