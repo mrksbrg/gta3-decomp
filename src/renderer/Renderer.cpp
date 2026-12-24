@@ -700,6 +700,35 @@ SetupTemporaryObject(CEntity *ent)
 }
 
 int32
+CRenderer::SetupClumpVisibility(CEntity *ent)
+{
+	float dist;
+
+	if(IsPlayerVehicleInFirstPerson(ent)){
+		// Player's vehicle in first person mode
+		if(IsHiddenInFirstPerson(ent)){
+			ent->bNoBrightHeadLights = true;
+		}else{
+			m_pFirstPersonVehicle = (CVehicle*)ent;
+			ent->bNoBrightHeadLights = false;
+		}
+		return VIS_OFFSCREEN;
+	}
+	// All sorts of Clumps
+	if(IsInvisible(ent))
+		return VIS_INVISIBLE;
+	if(!ent->GetIsOnScreen())
+		return VIS_OFFSCREEN;
+	if(ent->bDrawLast){
+		dist = (ent->GetPosition() - ms_vecCameraPosition).Magnitude();
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = false;
+		return VIS_INVISIBLE;
+	}
+	return VIS_VISIBLE;
+}
+
+int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
 	CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(ent->m_modelIndex);
@@ -725,28 +754,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		}
 	}else{
 		if (mi->GetModelType() != MITYPE_SIMPLE) {
-			if(IsPlayerVehicleInFirstPerson(ent)){
-				// Player's vehicle in first person mode
-				if(IsHiddenInFirstPerson(ent)){
-					ent->bNoBrightHeadLights = true;
-				}else{
-					m_pFirstPersonVehicle = (CVehicle*)ent;
-					ent->bNoBrightHeadLights = false;
-				}
-				return VIS_OFFSCREEN;
-			}
-			// All sorts of Clumps
-			if(IsInvisible(ent))
-				return VIS_INVISIBLE;
-			if(!ent->GetIsOnScreen())
-				return VIS_OFFSCREEN;
-			if(ent->bDrawLast){
-				dist = (ent->GetPosition() - ms_vecCameraPosition).Magnitude();
-				CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-				ent->bDistanceFade = false;
-				return VIS_INVISIBLE;
-			}
-			return VIS_VISIBLE;
+			return SetupClumpVisibility(ent);
 		}
 		if(IsTemporaryObject(ent)){
 			return SetupTemporaryObject(ent);

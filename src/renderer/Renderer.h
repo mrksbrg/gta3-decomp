@@ -86,6 +86,7 @@ public:
 	static void RenderBlockBuildingLines(void);
 
 	static int32 SetupEntityVisibility(CEntity *ent);
+	static int32 SetupClumpVisibility(CEntity *ent);
 	static int32 SetupBigBuildingVisibility(CEntity *ent);
 
 	static void ConstructRenderList(void);
