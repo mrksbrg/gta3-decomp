@@ -163,6 +163,34 @@ MayHitSomething(CPhysical *physical, CPed *ped)
 	   IsPlayer(physical, ped);
 }
 
+static void
+DivideStepOfObject(CPhysical *physical, float distSq, float savedTimeStep, int8 &n, float &step)
+{
+	int responsecase = ((CObject*)physical)->m_nSpecialCollisionResponseCases;
+	if(responsecase == COLLRESPONSE_LAMPOST){
+		SetLamppostDistSq(physical, distSq);
+		if(distSq >= sq(0.3f)){
+			n = NUMSTEPS(0.3f);
+			step = savedTimeStep / n;
+		}
+	}else if(responsecase == COLLRESPONSE_UNKNOWN5){
+		if(distSq >= 0.009f){
+			n = NUMSTEPS(0.09f);
+			step = savedTimeStep / n;
+		}
+	}else if(IsLightThing(responsecase)){
+		if(distSq >= sq(0.15f)){
+			n = NUMSTEPS(0.15f);
+			step = savedTimeStep / n;
+		}
+	}else{
+		if(distSq >= sq(0.3f)){
+			n = NUMSTEPS(0.3f);
+			step = savedTimeStep / n;
+		}
+	}
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -202,29 +230,7 @@ CPhysical::ProcessCollision(void)
 			n = distSq > 0.32f ? NUMSTEPS(0.3f) : NUMSTEPS(0.4f);
 		step = savedTimeStep / n;
 	}else if(IsObject()){
-		int responsecase = ((CObject*)this)->m_nSpecialCollisionResponseCases;
-		if(responsecase == COLLRESPONSE_LAMPOST){
-			SetLamppostDistSq(this, distSq);
-			if(distSq >= sq(0.3f)){
-				n = NUMSTEPS(0.3f);
-				step = savedTimeStep / n;
-			}
-		}else if(responsecase == COLLRESPONSE_UNKNOWN5){
-			if(distSq >= 0.009f){
-				n = NUMSTEPS(0.09f);
-				step = savedTimeStep / n;
-			}
-		}else if(IsLightThing(responsecase)){
-			if(distSq >= sq(0.15f)){
-				n = NUMSTEPS(0.15f);
-				step = savedTimeStep / n;
-			}
-		}else{
-			if(distSq >= sq(0.3f)){
-				n = NUMSTEPS(0.3f);
-				step = savedTimeStep / n;
-			}
-		}
+		DivideStepOfObject(this, distSq, savedTimeStep, n, step);
 	}
 
 	for(i = 1; i < n; i++){
