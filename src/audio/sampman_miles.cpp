@@ -408,6 +408,15 @@ _ResolveLink(char const *path, char *out)
 }
 
 static void
+MeasureTrack(S32 *total_ms)
+{
+	AIL_stream_ms_position(mp3Stream[0], total_ms, NULL);
+	
+	AIL_close_stream(mp3Stream[0]);
+	mp3Stream[0] = NULL;
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -488,10 +497,7 @@ _FindMP3s(void)
 	mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 	if ( mp3Stream[0] )
 	{
-		AIL_stream_ms_position(mp3Stream[0], &total_ms, NULL);
-		
-		AIL_close_stream(mp3Stream[0]);
-		mp3Stream[0] = NULL;
+		MeasureTrack(&total_ms);
 		
 		OutputDebugString(fd.cFileName);
 		
@@ -592,10 +598,7 @@ _FindMP3s(void)
 				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 				if ( mp3Stream[0] )
 				{
-					AIL_stream_ms_position(mp3Stream[0], &total_ms, NULL);
-					
-					AIL_close_stream(mp3Stream[0]);
-					mp3Stream[0] = NULL;
+					MeasureTrack(&total_ms);
 					
 					OutputDebugString(fd.cFileName);
 					
@@ -674,10 +677,7 @@ _FindMP3s(void)
 				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 				if ( mp3Stream[0] )
 				{
-					AIL_stream_ms_position(mp3Stream[0], &total_ms, NULL);
-					
-					AIL_close_stream(mp3Stream[0]);
-					mp3Stream[0] = NULL;
+					MeasureTrack(&total_ms);
 					
 					pList->pNext = new tMP3Entry;
 					
@@ -1042,10 +1042,7 @@ cSampleManager::Initialise(void)
 
 							if ( mp3Stream[0] )
 							{
-								AIL_stream_ms_position(mp3Stream[0], &tatalms, NULL);
-								
-								AIL_close_stream(mp3Stream[0]);
-								mp3Stream[0] = NULL;
+								MeasureTrack(&tatalms);
 								
 								nStreamLength[i] = tatalms;
 							}
@@ -1139,10 +1136,7 @@ cSampleManager::Initialise(void)
 
 				if ( mp3Stream[0] )
 				{
-					AIL_stream_ms_position(mp3Stream[0], &tatalms, NULL);
-					
-					AIL_close_stream(mp3Stream[0]);
-					mp3Stream[0] = NULL;
+					MeasureTrack(&tatalms);
 					
 					streamLength[i] = tatalms;
 				}
