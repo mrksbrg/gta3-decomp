@@ -432,6 +432,16 @@ SetMissionTitleFont(void)
 	CFont::SetPropOn();
 }
 
+static void
+SetOddJobResultFont(void)
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(1.0f), SCREEN_SCALE_Y(1.2f));
+	CFont::SetCentreOn();
+	CFont::SetPropOn();
+}
+
 void CHud::DrawAfterFade()
 {
 	if (IsHidden())
@@ -523,11 +533,7 @@ void CHud::DrawAfterFade()
 		StepOddJobResult();
 
 		if (!m_BigMessage[1][0]) {
-			CFont::SetJustifyOff();
-			CFont::SetBackgroundOff();
-			CFont::SetScale(SCREEN_SCALE_X(1.0f), SCREEN_SCALE_Y(1.2f));
-			CFont::SetCentreOn();
-			CFont::SetPropOn();
+			SetOddJobResultFont();
 			// Not bug, we just want these kind of texts to be wrapped at the center.
 #ifdef ASPECT_RATIO_SCALE
 			CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 20.0f));
