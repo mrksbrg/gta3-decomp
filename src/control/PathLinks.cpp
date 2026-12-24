@@ -173,13 +173,56 @@ ConnectCarNodeToExternal(CPathFind *paths, CTempNode *tempnodes, int i, int j)
 	}
 }
 
+static void
+ConnectInternalCarNodes(CPathFind *paths, int i, int j)
+{
+	int k;
+	float posx, posy;
+	float dx, dy, mag;
+
+	posx = (paths->m_pathNodes[i].GetX() + paths->m_pathNodes[j].GetX())*0.5f;
+	posy = (paths->m_pathNodes[i].GetY() + paths->m_pathNodes[j].GetY())*0.5f;
+	dx = paths->m_pathNodes[j].GetX() - paths->m_pathNodes[i].GetX();
+	dy = paths->m_pathNodes[j].GetY() - paths->m_pathNodes[i].GetY();
+	mag = Sqrt(dx*dx + dy*dy);
+	dx /= mag;
+	dy /= mag;
+	if(i < j){
+		dx = -dx;
+		dy = -dy;
+	}
+	// IMPROVE: use a goto here
+	// Find existing car path link
+	for(k = 0; k < paths->m_numCarPathLinks; k++){
+		if(paths->m_carPathLinks[k].dir.x == dx &&
+		   paths->m_carPathLinks[k].dir.y == dy &&
+		   paths->m_carPathLinks[k].pos.x == posx &&
+		   paths->m_carPathLinks[k].pos.y == posy){
+			paths->m_carPathConnections[paths->m_numConnections] = k;
+			k = paths->m_numCarPathLinks;
+		}
+	}
+	// k is m_numCarPathLinks+1 if we found one
+	if(k == paths->m_numCarPathLinks){
+		paths->m_carPathLinks[paths->m_numCarPathLinks].dir.x = dx;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].dir.y = dy;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].pos.x = posx;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].pos.y = posy;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].pathNodeIndex = i;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].numLeftLanes = -1;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].numRightLanes = -1;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].trafficLightType = 0;
+		assert(paths->m_numCarPathLinks <= NUM_CARPATHLINKS);
+		paths->m_carPathConnections[paths->m_numConnections] = paths->m_numCarPathLinks++;
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
 {
 	int i, j, k;
 	int start;
-	float posx, posy;
 	float dx, dy, mag;
 	float nearestDist;
 	int nearestId;
@@ -372,41 +415,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				m_distances[m_numConnections] = dist;
 
 				if(type == PATH_CAR){
-					posx = (m_pathNodes[i].GetX() + m_pathNodes[j].GetX())*0.5f;
-					posy = (m_pathNodes[i].GetY() + m_pathNodes[j].GetY())*0.5f;
-					dx = m_pathNodes[j].GetX() - m_pathNodes[i].GetX();
-					dy = m_pathNodes[j].GetY() - m_pathNodes[i].GetY();
-					mag = Sqrt(dx*dx + dy*dy);
-					dx /= mag;
-					dy /= mag;
-					if(i < j){
-						dx = -dx;
-						dy = -dy;
-					}
-					// IMPROVE: use a goto here
-					// Find existing car path link
-					for(k = 0; k < m_numCarPathLinks; k++){
-						if(m_carPathLinks[k].dir.x == dx &&
-						   m_carPathLinks[k].dir.y == dy &&
-						   m_carPathLinks[k].pos.x == posx &&
-						   m_carPathLinks[k].pos.y == posy){
-							m_carPathConnections[m_numConnections] = k;
-							k = m_numCarPathLinks;
-						}
-					}
-					// k is m_numCarPathLinks+1 if we found one
-					if(k == m_numCarPathLinks){
-						m_carPathLinks[m_numCarPathLinks].dir.x = dx;
-						m_carPathLinks[m_numCarPathLinks].dir.y = dy;
-						m_carPathLinks[m_numCarPathLinks].pos.x = posx;
-						m_carPathLinks[m_numCarPathLinks].pos.y = posy;
-						m_carPathLinks[m_numCarPathLinks].pathNodeIndex = i;
-						m_carPathLinks[m_numCarPathLinks].numLeftLanes = -1;
-						m_carPathLinks[m_numCarPathLinks].numRightLanes = -1;
-						m_carPathLinks[m_numCarPathLinks].trafficLightType = 0;
-						assert(m_numCarPathLinks <= NUM_CARPATHLINKS);
-						m_carPathConnections[m_numConnections] = m_numCarPathLinks++;
-					}
+					ConnectInternalCarNodes(this, i, j);
 				}else{
 					// Crosses road
 					if(objectpathinfo[istart + iseg].next == jseg && objectpathinfo[istart + iseg].crossing ||
