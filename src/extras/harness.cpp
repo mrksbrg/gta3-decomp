@@ -42,6 +42,8 @@
 #include "PedRoutes.h"
 #include "Plane.h"
 #include "Explosion.h"
+#include "main.h"
+#include "General.h"
 
 #include <vector>
 #include <string>
@@ -1237,6 +1239,109 @@ HoldWeapon(void)
 		player->m_nSelectedWepSlot = gHoldSlot;
 }
 
+// "pad=1" to "pad=3": the buttons work as in this one of the four controller setups. Keyboard and
+// mouse have only the first, "pad=0", which all other scenarios play.
+static int32 gPadMode;
+
+// "wall=left", "wall=right": every 50 frames, unless aiming, the player on foot is put where the first person
+// camera has 3 m of free view ahead and something close by 35 degrees to this side only.
+static float gWallSide;
+
+static bool
+IsViewClear(const CVector &from, float angle)
+{
+	return CWorld::GetIsLineOfSightClear(from + CVector(3.0f * Cos(angle), 3.0f * Sin(angle), -1.0f), from,
+		true, true, false, true, false, true, true);
+}
+
+static void
+StandBesideWall(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || player->m_fHealth <= 0.0f || gGen.action == ACT_AIM)
+		return;
+	for(int32 n = 0; n < 400; n++){
+		CVector at = player->GetPosition() + CVector((n % 20 - 10) * 2.5f, (n / 20 - 10) * 2.5f, 0.0f);
+		bool found;
+		at.z = CWorld::FindGroundZFor3DCoord(at.x, at.y, at.z + 2.0f, &found) + player->GetDistanceFromCentreOfMassToBaseOfModel();
+		if(!found || Abs(at.z - player->GetPosition().z) > 3.0f || CWorld::TestSphereAgainstWorld(at, 0.6f, player, true, true, false, true, false, false))
+			continue;
+		CVector head = at + CVector(0.0f, 0.0f, 0.7f);
+		for(int32 k = 0; k < 24; k++){
+			float ahead = DEGTORAD(15.0f * k), side = DEGTORAD(35.0f) * gWallSide;
+			if(IsViewClear(head, ahead + side) || !IsViewClear(head, ahead - side) || !IsViewClear(head, ahead))
+				continue;
+			player->Teleport(at);
+			player->m_fRotationCur = player->m_fRotationDest = CGeneral::LimitRadianAngle(ahead - HALFPI);
+			player->SetHeading(player->m_fRotationCur);
+			return;
+		}
+	}
+}
+
+// "chase": the player's car is seen with the chase camera that scripts and remote-controlled cars
+// use, and every 300 frames it is put on another road: under a roof or bridge, on a slope, in turn.
+static bool gChase;
+static int32 gChaseNo;
+
+static bool
+IsRoadForChase(const CVector &pos, bool roofed)
+{
+	bool found, found2;
+	if(roofed){
+		float roof = CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z + 2.5f, &found);
+		return found && roof - pos.z < 10.0f;
+	}
+	float a = CWorld::FindGroundZFor3DCoord(pos.x + 4.0f, pos.y, pos.z + 3.0f, &found);
+	float b = CWorld::FindGroundZFor3DCoord(pos.x - 4.0f, pos.y, pos.z + 3.0f, &found2);
+	return found && found2 && Abs(a - b) > 1.2f && Abs(a - b) < 4.0f;
+}
+
+static void
+UpdateChase(void)
+{
+	CVehicle *veh = FindPlayerVehicle();
+	if(veh == nil || !veh->IsCar())
+		return;
+	if(TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_BEHINDCAR)
+		TheCamera.TakeControl(veh, CCam::MODE_BEHINDCAR, JUMP_CUT, CAMCONTROL_SCRIPT);
+	if(gFrame % 300 != 0)
+		return;
+	bool roofed = gChaseNo++ % 2 == 0;
+	int32 skip = gChaseNo * 7;
+	for(int32 pass = 0; pass < 2; pass++)
+		for(int32 i = 0; i < ThePaths.m_numCarPathNodes; i++){
+			CVector pos = ThePaths.m_pathNodes[i].GetPosition();
+			if(CTheZones::GetLevelFromPosition(&pos) != CGame::currLevel || !IsRoadForChase(pos, roofed) || skip-- > 0)
+				continue;
+			CStreaming::LoadScene(pos);
+			pos.z += veh->GetDistanceFromCentreOfMassToBaseOfModel() + 0.5f;
+			veh->Teleport(pos);
+			veh->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+			veh->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+			return;
+		}
+}
+
+// "ini=empty": the settings are read again from a file that has none of them.
+static void
+ReadEmptyIni(void)
+{
+#ifdef _WIN32
+	char path[300];
+	snprintf(path, sizeof(path), "%s\\re3.ini", CHarness::GetUserFilesFolder());
+	FILE *f = fopen(path, "w");
+	if(f == nil)
+		return;
+	fputs("[Empty]\nNothing = 0\n", f);
+	fclose(f);
+	SetCurrentDirectoryA(CHarness::GetUserFilesFolder());
+	LoadINISettings();
+	SetCurrentDirectoryA(gStartDir);
+	CHarness::ApplySettingsOverrides();
+#endif
+}
+
 // "route": every 200 frames the player on foot walks to a point 15 to 40 m away on the path the
 // game searches, as after the script command CHAR_FOLLOW_PATH.
 static bool gRoute;
@@ -1435,6 +1540,22 @@ ApplyModifier(const char *tok)
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
+	if(strncmp(tok, "pad=", 4) == 0){
+		gPadMode = atoi(tok + 4);
+		CPad::GetPad(0)->Mode = gPadMode;
+		return gPadMode > 0 && gPadMode < 4;
+	}
+	if(strcmp(tok, "wall=left") == 0 || strcmp(tok, "wall=right") == 0){
+		gWallSide = strcmp(tok + 5, "left") == 0 ? 1.0f : -1.0f;
+		return true;
+	}
+	if(strcmp(tok, "chase") == 0){
+		gChase = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "ini=empty") == 0) // done at the start
+		return true;
 	if(strcmp(tok, "hold") == 0){
 		if(FindPlayerPed() == nil)
 			return false;
@@ -1635,6 +1756,8 @@ CHarness::ParseArg(const char *arg)
 		strncpy(gScenario, arg + 18, sizeof(gScenario) - 1);
 		gScenario[sizeof(gScenario) - 1] = '\0';
 		gFreeroam = strstr(gScenario, "freeroam") != nil;
+		if(strstr(gScenario, "ini=empty"))
+			ReadEmptyIni();
 		return true;
 	}
 	if(strncmp(arg, "-harness-scenario-frame=", 24) == 0){
@@ -1757,7 +1880,7 @@ CHarness::InjectInput(void)
 	memset(&CPad::OldKeyState, 0, sizeof(CPad::OldKeyState));
 	memset(&CPad::NewKeyState, 0, sizeof(CPad::NewKeyState));
 	memset(&CPad::TempKeyState, 0, sizeof(CPad::TempKeyState));
-	CPad::IsAffectedByController = false;
+	CPad::IsAffectedByController = gPadMode > 0;
 	Jitter();
 }
 
@@ -1786,6 +1909,10 @@ CHarness::EndFrame(void)
 			UpdateTrain();
 		if(gEscort)
 			UpdateEscort();
+		if(gChase)
+			UpdateChase();
+		if(gWallSide != 0.0f && gFrame % 50 == 0)
+			StandBesideWall();
 		if(gHold)
 			HoldWeapon();
 		if(gRoute && gFrame % 200 == 0)
