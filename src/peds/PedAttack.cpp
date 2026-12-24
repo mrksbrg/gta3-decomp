@@ -421,6 +421,12 @@ KeepsStanding(CPed *ped, CWeaponInfo *ourWeapon)
 	return ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(ped, nil) < PED_ON_THE_FLOOR;
 }
 
+static bool
+IsFirstAttackAnim(int32 weaponAnim, CWeaponInfo *ourWeapon)
+{
+	return weaponAnim != ourWeapon->m_Anim2ToPlay || weaponAnim == ANIM_STD_RBLOCK_SHOOT;
+}
+
 void
 CPed::Attack(void)
 {
@@ -520,7 +526,7 @@ CPed::Attack(void)
 
 			weaponAnim = weaponAnimAssoc->animId;
 			if (KeepsStanding(this, ourWeapon)) {
-				if (weaponAnim != ourWeapon->m_Anim2ToPlay || weaponAnim == ANIM_STD_RBLOCK_SHOOT) {
+				if (IsFirstAttackAnim(weaponAnim, ourWeapon)) {
 					weaponAnimAssoc->Start(ourWeapon->m_fAnimLoopStart);
 				} else {
 					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
