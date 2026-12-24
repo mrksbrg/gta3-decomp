@@ -133,3 +133,4 @@ src/peds/PedSetEntityObjective.cpp,src/peds/PedSetObjective.cpp,51dbaa2ec0
 src/text/MessagesClear.cpp,src/text/Messages.cpp,edce4b069d
 src/peds/PlayerLanding.cpp,src/peds/PlayerMove.cpp,6bc2ca8646
 src/peds/PopulationManage.cpp,src/peds/PopulationObjects.cpp,dcd199c764
+src/peds/PopulationPedCount.cpp,src/peds/PopulationZones.cpp,8ad4f66903
