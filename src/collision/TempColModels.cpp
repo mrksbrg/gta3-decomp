@@ -82,6 +82,32 @@ SetPed2Spheres()
 	CTempColModels::ms_colModelPed2.boundingBox.Set(CVector(-0.7f, -0.7f, -1.2f), CVector(0.7f, 0.7f, 0.0f));
 }
 
+static void
+SetPedOnGroundSpheres()
+{
+	s_aPedGSpheres[0].radius = 0.35f;
+	s_aPedGSpheres[1].radius = 0.35f;
+	s_aPedGSpheres[2].radius = 0.35f;
+	s_aPedGSpheres[3].radius = 0.3f;
+
+	s_aPedGSpheres[0].center = CVector(0.0f, -0.4f, -0.9f);
+	s_aPedGSpheres[1].center = CVector(0.0f, -0.1f, -0.9f);
+	s_aPedGSpheres[2].center = CVector(0.0f, 0.25f, -0.9f);
+	s_aPedGSpheres[3].center = CVector(0.0f, 0.65f, -0.9f);
+
+	s_aPedGSpheres[0].surface = SURFACE_PED;
+	s_aPedGSpheres[1].surface = SURFACE_PED;
+	s_aPedGSpheres[2].surface = SURFACE_PED;
+	s_aPedGSpheres[3].surface = SURFACE_PED;
+	s_aPedGSpheres[0].piece = 4;
+	s_aPedGSpheres[1].piece = 1;
+	s_aPedGSpheres[2].piece = 0;
+	s_aPedGSpheres[3].piece = 6;
+
+	CTempColModels::ms_colModelPedGroundHit.boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+	CTempColModels::ms_colModelPedGroundHit.boundingBox.Set(CVector(-0.4f, -1.0f, -1.25f), CVector(0.4f, 1.2f, -0.5f));
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -125,29 +151,8 @@ CTempColModels::Initialise(void)
 	SET_COLMODEL_SPHERES(ms_colModelPed2, s_aPed2Spheres);
 
 	// Ped ground collision
-	
-	s_aPedGSpheres[0].radius = 0.35f;
-	s_aPedGSpheres[1].radius = 0.35f;
-	s_aPedGSpheres[2].radius = 0.35f;
-	s_aPedGSpheres[3].radius = 0.3f;
 
-	s_aPedGSpheres[0].center = CVector(0.0f, -0.4f, -0.9f);
-	s_aPedGSpheres[1].center = CVector(0.0f, -0.1f, -0.9f);
-	s_aPedGSpheres[2].center = CVector(0.0f, 0.25f, -0.9f);
-	s_aPedGSpheres[3].center = CVector(0.0f, 0.65f, -0.9f);
-
-	s_aPedGSpheres[0].surface = SURFACE_PED;
-	s_aPedGSpheres[1].surface = SURFACE_PED;
-	s_aPedGSpheres[2].surface = SURFACE_PED;
-	s_aPedGSpheres[3].surface = SURFACE_PED;
-	s_aPedGSpheres[0].piece = 4;
-	s_aPedGSpheres[1].piece = 1;
-	s_aPedGSpheres[2].piece = 0;
-	s_aPedGSpheres[3].piece = 6;
-
-	ms_colModelPedGroundHit.boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
-	ms_colModelPedGroundHit.boundingBox.Set(CVector(-0.4f, -1.0f, -1.25f), CVector(0.4f, 1.2f, -0.5f));
-
+	SetPedOnGroundSpheres();
 	SET_COLMODEL_SPHERES(ms_colModelPedGroundHit, s_aPedGSpheres);
 
 	// Door Spheres
