@@ -82,6 +82,12 @@ KeepFalling(CPed *ped, CVector &neededPos, float nextZSpeed)
 }
 
 static void
+StopMoving(CPed *ped)
+{
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+}
+
+static void
 FallTowardsGround(CPed *ped, CVector &neededPos, CVector &autoZPos)
 {
 	float nextZSpeed = ped->m_vecMoveSpeed.z - GRAVITY * CTimer::GetTimeStep();
@@ -91,7 +97,7 @@ FallTowardsGround(CPed *ped, CVector &neededPos, CVector &autoZPos)
 		KeepFalling(ped, neededPos, nextZSpeed);
 	} else {
 		neededPos.z = autoZPos.z;
-		ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+		StopMoving(ped);
 	}
 }
 
@@ -252,7 +258,7 @@ static void
 SnapToGround(CPed *ped, CVector &neededPos, const CVector &autoZPos)
 {
 	neededPos.z = autoZPos.z;
-	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	StopMoving(ped);
 }
 
 static void
@@ -318,7 +324,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		bChangedSeat = true;
 	}
 	if (phase == LINE_UP_TO_CAR_START) {
-		m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+		StopMoving(this);
 	}
 	CVehicle *veh = m_pMyVehicle;
 
