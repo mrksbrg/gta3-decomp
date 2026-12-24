@@ -247,6 +247,14 @@ RenderHugeSectorsAtSides(bool bUseCamStartX, bool bUseCamEndX, const CVector2D &
 	}
 }
 
+static void
+SetWaterColour(RwRGBA &color)
+{
+	color.red   = uint32((CTimeCycle::GetDirectionalRed()   * 0.5f + CTimeCycle::GetAmbientRed()  ) * 255.0f);
+	color.green = uint32((CTimeCycle::GetDirectionalGreen() * 0.5f + CTimeCycle::GetAmbientGreen()) * 255.0f);
+	color.blue  = uint32((CTimeCycle::GetDirectionalBlue()  * 0.5f + CTimeCycle::GetAmbientBlue() ) * 255.0f);
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -290,9 +298,7 @@ CWaterLevel::RenderWater()
 
 	RwRGBA color = { 0, 0, 0, 255 };
 	
-	color.red   = uint32((CTimeCycle::GetDirectionalRed()   * 0.5f + CTimeCycle::GetAmbientRed()  ) * 255.0f);
-	color.green = uint32((CTimeCycle::GetDirectionalGreen() * 0.5f + CTimeCycle::GetAmbientGreen()) * 255.0f);
-	color.blue  = uint32((CTimeCycle::GetDirectionalBlue()  * 0.5f + CTimeCycle::GetAmbientBlue() ) * 255.0f);
+	SetWaterColour(color);
 
 	TempBufferVerticesStored = 0;
 	TempBufferIndicesStored = 0;
