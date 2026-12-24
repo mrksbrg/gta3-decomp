@@ -105,6 +105,26 @@ ResetWeaponCam(CCam *cam, bool &FailedTestTwelveFramesAgo)
 	}
 }
 
+static void
+TestBesideAim(CCam *cam, bool &FailedTestTwelveFramesAgo)
+{
+	CVector TestPoint;
+	FindAimTestPoint(cam, TestPoint);
+	if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
+		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+		FailedTestTwelveFramesAgo = true;
+	}else{
+		TestPoint.x = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Cos(cam->Beta - DEGTORAD(35.0f)) + cam->Source.x;
+		TestPoint.y = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Sin(cam->Beta - DEGTORAD(35.0f)) + cam->Source.y;
+		TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
+		if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
+			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+			FailedTestTwelveFramesAgo = true;
+		}else
+			FailedTestTwelveFramesAgo = false;
+	}
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -159,21 +179,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 			FailedTestTwelveFramesAgo = true;
 		}else{
-			CVector TestPoint;
-			FindAimTestPoint(this, TestPoint);
-			if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-				FailedTestTwelveFramesAgo = true;
-			}else{
-				TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta - DEGTORAD(35.0f)) + Source.x;
-				TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta - DEGTORAD(35.0f)) + Source.y;
-				TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-				if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-					RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-					FailedTestTwelveFramesAgo = true;
-				}else
-					FailedTestTwelveFramesAgo = false;
-			}
+			TestBesideAim(this, FailedTestTwelveFramesAgo);
 		}
 	}
 
