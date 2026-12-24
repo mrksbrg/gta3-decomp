@@ -224,16 +224,35 @@ RequestIsland()
 	CStreaming::RequestBigBuildings(CGame::currLevel);
 }
 
+static void
+FindLevelsAround(int sx, int sy, eLevelName &level, bool &multipleLevels)
+{
+	eLevelName l;
+	int xmin, xmax, ymin, ymax;
+	int x, y;
+
+	xmin = Max(sx - 1, 0);
+	xmax = Min(sx + 1, NUMSECTORS_X-1);
+	ymin = Max(sy - 1, 0);
+	ymax = Min(sy + 1, NUMSECTORS_Y-1);
+
+	for(x = xmin; x <= xmax; x++)
+		for(y = ymin; y <= ymax; y++){
+			l = GetCollisionInSector(*CWorld::GetSector(x, y));
+			if(l != LEVEL_GENERIC){
+				AddLevelOfSector(l, level, multipleLevels);
+			}
+		}
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
-	eLevelName level, l;
+	eLevelName level;
 	bool multipleLevels;
 	CVector playerCoors;
 	CVehicle *veh;
 	int sx, sy;
-	int xmin, xmax, ymin, ymax;
-	int x, y;
 
 	level = LEVEL_GENERIC;
 
@@ -255,18 +274,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 			// on water we expect to be between levels
 			multipleLevels = true;
 		}else{
-			xmin = Max(sx - 1, 0);
-			xmax = Min(sx + 1, NUMSECTORS_X-1);
-			ymin = Max(sy - 1, 0);
-			ymax = Min(sy + 1, NUMSECTORS_Y-1);
-
-			for(x = xmin; x <= xmax; x++)
-				for(y = ymin; y <= ymax; y++){
-					l = GetCollisionInSector(*CWorld::GetSector(x, y));
-					if(l != LEVEL_GENERIC){
-						AddLevelOfSector(l, level, multipleLevels);
-					}
-				}
+			FindLevelsAround(sx, sy, level, multipleLevels);
 		}
 
 		FindLevelOfSectors(level, multipleLevels, veh);
