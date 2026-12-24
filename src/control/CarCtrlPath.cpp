@@ -259,12 +259,6 @@ IsPickedNodeUsable(CVehicle* pVehicle, int32 prevNode, bool goingAgainstOneWayRo
 		IsNodeUsableForCar(&ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode], &ThePaths.m_pathNodes[prevNode], pVehicle, goingAgainstOneWayRoad);
 }
 
-static bool
-HasPickedAllowedDirection(int attempt, uint8 direction, uint8 allowedDirections)
-{
-	return attempt != 0 && (direction & allowedDirections);
-}
-
 static void
 PickOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nextLink)
 {
@@ -296,7 +290,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 	bool goingAgainstOneWayRoad;
 	uint8 direction;
 	for(attempt = 0; attempt < ATTEMPTS_TO_FIND_NEXT_NODE; attempt++){
-		if (HasPickedAllowedDirection(attempt, direction, allowedDirections) && IsPickedNodeUsable(pVehicle, prevNode, goingAgainstOneWayRoad))
+		if (attempt != 0 && (direction & allowedDirections) && IsPickedNodeUsable(pVehicle, prevNode, goingAgainstOneWayRoad))
 			break;
 		nextLink = CGeneral::GetRandomNumber() % totalLinks;
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
