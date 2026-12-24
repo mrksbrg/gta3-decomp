@@ -653,6 +653,20 @@ MoveToTargetZoom(CCam *cam, float TargetFOV)
 		cam->FOVSpeed = 0.0f;
 }
 
+static void
+ZoomSniperWithButtons(CCam *cam, float &TargetFOV)
+{
+	if(CPad::GetPad(0)->SniperZoomOut()){
+		cam->FOV *= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+		TargetFOV = cam->FOV;
+		cam->FOVSpeed = 0.0f;
+	}else{
+		cam->FOV /= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+		TargetFOV = cam->FOV;
+		cam->FOVSpeed = 0.0f;
+	}
+}
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -732,15 +746,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 #else
 	if((CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut())){
 #endif
-		if(CPad::GetPad(0)->SniperZoomOut()){
-			FOV *= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
-			TargetFOV = FOV;
-			FOVSpeed = 0.0f;
-		}else{
-			FOV /= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
-			TargetFOV = FOV;
-			FOVSpeed = 0.0f;
-		}
+		ZoomSniperWithButtons(this, TargetFOV);
 	}else{
 		MoveToTargetZoom(this, TargetFOV);
 	}
