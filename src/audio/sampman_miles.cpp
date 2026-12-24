@@ -1654,30 +1654,10 @@ cSampleManager::GetSampleLength(uint32 nSample)
 	return m_aSamples[nSample].nSize >> 1;
 }
 
-bool8
-cSampleManager::UpdateReverb(void)
-{
 #ifdef EXTERNAL_3D_SOUND
-	if ( !usingEAX )
-		return FALSE;
-	
-	if ( AudioManager.m_FrameCounter & 15 )
-		return FALSE;
-
-#ifdef AUDIO_REFLECTIONS
-	float y = AudioManager.m_afReflectionsDistances[REFLECTION_TOP]  + AudioManager.m_afReflectionsDistances[REFLECTION_BOTTOM];
-	float x = AudioManager.m_afReflectionsDistances[REFLECTION_LEFT] + AudioManager.m_afReflectionsDistances[REFLECTION_RIGHT];
-	float z = AudioManager.m_afReflectionsDistances[REFLECTION_UP];
-#else
-	float x = 0.0f;
-	float y = 0.0f;
-	float z = 0.0f;
-#endif
-	
-	float normy = norm(y, 5.0f, 40.0f);
-	float normx = norm(x, 5.0f, 40.0f);
-	float normz = norm(z, 5.0f, 40.0f);
-
+static float
+GetReverbRatio(float normx, float normy, float normz)
+{
 	float fRatio;
 	
 	if ( normy == 0.0f )
@@ -1711,6 +1691,38 @@ cSampleManager::UpdateReverb(void)
 				fRatio = (normy+normx+normz) / 3.0f;
 		}
 	}
+	
+	return fRatio;
+}
+#endif
+
+bool8
+cSampleManager::UpdateReverb(void)
+{
+#ifdef EXTERNAL_3D_SOUND
+	if ( !usingEAX )
+		return FALSE;
+	
+	if ( AudioManager.m_FrameCounter & 15 )
+		return FALSE;
+
+#ifdef AUDIO_REFLECTIONS
+	float y = AudioManager.m_afReflectionsDistances[REFLECTION_TOP]  + AudioManager.m_afReflectionsDistances[REFLECTION_BOTTOM];
+	float x = AudioManager.m_afReflectionsDistances[REFLECTION_LEFT] + AudioManager.m_afReflectionsDistances[REFLECTION_RIGHT];
+	float z = AudioManager.m_afReflectionsDistances[REFLECTION_UP];
+#else
+	float x = 0.0f;
+	float y = 0.0f;
+	float z = 0.0f;
+#endif
+	
+	float normy = norm(y, 5.0f, 40.0f);
+	float normx = norm(x, 5.0f, 40.0f);
+	float normz = norm(z, 5.0f, 40.0f);
+
+	float fRatio;
+	
+	fRatio = GetReverbRatio(normx, normy, normz);
 	
 	fRatio = Clamp(fRatio, usingEAX3==1 ? 0.0f : 0.30f, 1.0f);
 	
