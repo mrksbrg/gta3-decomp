@@ -217,6 +217,12 @@ MoveABit(CVector &pos)
 	pos.y += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
 }
 
+static int32
+PickPedNode(CPathFind *paths)
+{
+	return paths->m_numCarPathNodes + CGeneral::GetRandomNumber() % paths->m_numPedPathNodes;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -227,7 +233,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 		return false;
 
 	for(i = 0; i < 400; i++){
-		node1 = m_numCarPathNodes + CGeneral::GetRandomNumber() % m_numPedPathNodes;
+		node1 = PickPedNode(this);
 		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), x, y) < sq(maxDist+30.0f)){
 			if(m_pathNodes[node1].numLinks == 0)
 				continue;
