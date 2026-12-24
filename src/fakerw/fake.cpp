@@ -352,20 +352,10 @@ GetFileMode(RwStreamAccessType accessType)
 	}
 }
 
-static RwStream*
-OpenMemoryStream(RwMemory *memargs)
-{
-	StreamMemory fakemem;
-	StreamMemory *mem = rwNewT(StreamMemory, 1, 0);
-	memcpy(mem, &fakemem, sizeof(StreamMemory));
-	if(mem->open(memargs->start, memargs->length))
-		return mem;
-	rwFree(mem);
-	return nil;
-}
-
 RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData) {
 	StreamFile *file;
+	StreamMemory *mem;
+	RwMemory *memargs;
 	const char *mode;
 
 	mode = GetFileMode(accessType);
@@ -395,8 +385,16 @@ RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const v
 		rwFree(file);
 		return nil;
 	}
-	case rwSTREAMMEMORY:
-		return OpenMemoryStream((RwMemory*)pData);
+	case rwSTREAMMEMORY:{
+		StreamMemory fakemem;
+		memargs = (RwMemory*)pData;
+		mem = rwNewT(StreamMemory, 1, 0);
+		memcpy(mem, &fakemem, sizeof(StreamMemory));
+		if(mem->open(memargs->start, memargs->length))
+			return mem;
+		rwFree(mem);
+		return nil;
+	}
 	default:
 		assert(0 && "unknown type");
 		return nil;
