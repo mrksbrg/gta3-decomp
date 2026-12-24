@@ -640,3 +640,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,_InputAddJoyStick,src/skel/win/winInput.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCam::Process_1rstPersonPedOnPC,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCam::Process_Rocket,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCam::Process_M16_1stPerson,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_M16_1stPerson differs; CCam::Process_M16_1stPerson is gone; CCam::Process_Rocket differs; CCam::Process_Rocket is new and 1 more

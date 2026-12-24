@@ -287,12 +287,7 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 		}
 	}
 
-	if(FailedTestTwelveFramesAgo)
-		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-	Source -= Front*0.4f;
-
-	GetVectorsReadyForRW();
-	TurnPedWithAim(Front);
+	StepBackFromAim(this, FailedTestTwelveFramesAgo);
 }
 
 static void
