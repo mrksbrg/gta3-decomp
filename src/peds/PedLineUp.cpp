@@ -39,6 +39,16 @@ IsPlayingGetInAnim(CPed *ped, const int &vehAnim)
 }
 
 static void
+TakeShorterTurn(CPed *ped, float &limitedDest)
+{
+	if (PI + ped->m_fRotationCur < limitedDest) {
+		limitedDest -= 2 * PI;
+	} else if (ped->m_fRotationCur - PI > limitedDest) {
+		limitedDest += 2 * PI;
+	}
+}
+
+static void
 TurnGraduallyToDest(CPed *ped, CVector &neededPos)
 {
 	float limitedDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
@@ -52,11 +62,7 @@ TurnGraduallyToDest(CPed *ped, CVector &neededPos)
 
 	neededPos -= timeUntilStateChange * ped->m_vecOffsetSeek;
 
-	if (PI + ped->m_fRotationCur < limitedDest) {
-		limitedDest -= 2 * PI;
-	} else if (ped->m_fRotationCur - PI > limitedDest) {
-		limitedDest += 2 * PI;
-	}
+	TakeShorterTurn(ped, limitedDest);
 	ped->m_fRotationCur -= (ped->m_fRotationCur - limitedDest) * (1.0f - timeUntilStateChange);
 }
 
