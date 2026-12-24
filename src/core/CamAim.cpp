@@ -79,6 +79,17 @@ LimitRocketAim(CCam *cam)
 	if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
 }
 
+static void
+StepBackFromAim(CCam *cam, bool FailedTestTwelveFramesAgo)
+{
+	if(FailedTestTwelveFramesAgo)
+		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+	cam->Source -= cam->Front*0.4f;
+
+	cam->GetVectorsReadyForRW();
+	TurnPedWithAim(cam->Front);
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -160,12 +171,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 		}
 	}
 
-	if(FailedTestTwelveFramesAgo)
-		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-	Source -= Front*0.4f;
-
-	GetVectorsReadyForRW();
-	TurnPedWithAim(Front);
+	StepBackFromAim(this, FailedTestTwelveFramesAgo);
 }
 
 static void
