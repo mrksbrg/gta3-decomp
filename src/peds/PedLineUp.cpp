@@ -180,10 +180,16 @@ IsAtLeftDoor(CPed *ped)
 	return ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR;
 }
 
+static bool
+LiesOnRoof(CVehicle *veh)
+{
+	return veh->GetUp().z <= -0.8f;
+}
+
 static void
 SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
 {
-	if (veh->GetUp().z <= -0.8f)
+	if (LiesOnRoof(veh))
 		vehIsUpsideDown = true;
 
 	if (IsAtRightDoor(ped)) {
