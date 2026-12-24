@@ -236,6 +236,23 @@ UpdateWheelPositions(CAutomobile *car, CColModel *colModel)
 	}
 }
 
+static void
+MoveToEngine(CAutomobile *car, CVector &damagePos)
+{
+	switch(car->Damage.GetDoorStatus(DOOR_BONNET)){
+	case DOOR_STATUS_OK:
+	case DOOR_STATUS_SMASHED:
+		// Bonnet is still there, smoke comes out at the edge
+		damagePos += vecDAMAGE_ENGINE_POS_SMALL;
+		break;
+	case DOOR_STATUS_SWINGING:
+	case DOOR_STATUS_MISSING:
+		// Bonnet is gone, smoke comes out at the engine
+		damagePos += vecDAMAGE_ENGINE_POS_BIG;
+		break;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -983,18 +1000,7 @@ CAutomobile::ProcessControl(void)
 	uint8 engineStatus = Damage.GetEngineStatus();
 	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
 
-	switch(Damage.GetDoorStatus(DOOR_BONNET)){
-	case DOOR_STATUS_OK:
-	case DOOR_STATUS_SMASHED:
-		// Bonnet is still there, smoke comes out at the edge
-		damagePos += vecDAMAGE_ENGINE_POS_SMALL;
-		break;
-	case DOOR_STATUS_SWINGING:
-	case DOOR_STATUS_MISSING:
-		// Bonnet is gone, smoke comes out at the engine
-		damagePos += vecDAMAGE_ENGINE_POS_BIG;
-		break;
-	}
+	MoveToEngine(this, damagePos);
 
 	// move fire forward if in first person
 	if(this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
