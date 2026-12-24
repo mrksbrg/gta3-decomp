@@ -62,6 +62,12 @@ SkipWord(char *line, int &lp)
 		lp++;
 }
 
+static bool
+IsSeparator(char *buf, ssize_t bp)
+{
+	return IsReturnOrComma(buf, bp) || buf[bp] == '\t';
+}
+
 void
 CPedType::LoadPedData(void)
 {
@@ -84,7 +90,7 @@ CPedType::LoadPedData(void)
 	for(bp = 0; bp < buflen; ){
 		// read file line by line
 		for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
-			if(IsReturnOrComma(buf, bp) || buf[bp] == '\t')
+			if(IsSeparator(buf, bp))
 				line[linelen++] = ' ';
 			else
 				line[linelen++] = buf[bp];
