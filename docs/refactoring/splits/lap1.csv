@@ -37,3 +37,5 @@ src/core/FrontendButtons.cpp,src/core/Frontend.cpp,0c3745cb93
 src/core/FrontendList.cpp,src/core/Frontend.cpp,0c3745cb93
 src/core/FrontendMessages.cpp,src/core/Frontend.cpp,0c3745cb93
 src/core/FrontendProcess.cpp,src/core/Frontend.cpp,0c3745cb93
+src/core/FrontendBackground.cpp,src/core/Frontend.cpp,9bae62c714
+src/core/FrontendTextures.cpp,src/core/Frontend.cpp,9bae62c714
