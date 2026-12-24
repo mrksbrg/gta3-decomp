@@ -142,6 +142,17 @@ StopShakingInTime()
 	}
 }
 
+static void
+ClearChangedKey(CMenuManager *menu)
+{
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	for (int i = 0; i < 4; i++)
+		ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)menu->m_CurrCntrlAction, (eControllerType)i);
+	menu->m_bKeyIsOK = false;
+	menu->m_bKeyChangeNotProcessed = false;
+	StopWaitingForKey(menu);
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -243,12 +254,7 @@ CMenuManager::Process(void)
 
 					field_535 = true;
 				} else {
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-					for (int i = 0; i < 4; i++)
-						ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)m_CurrCntrlAction, (eControllerType)i);
-					m_bKeyIsOK = false;
-					m_bKeyChangeNotProcessed = false;
-					StopWaitingForKey(this);
+					ClearChangedKey(this);
 				}
 			}
 		}
