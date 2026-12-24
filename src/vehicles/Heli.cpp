@@ -822,6 +822,18 @@ LoseTailAndSpin(int i)
 	TheCamera.CamShake(0.4f, CHeli::pHelis[i]->GetPosition().x, CHeli::pHelis[i]->GetPosition().y, CHeli::pHelis[i]->GetPosition().z);
 }
 
+static void
+DeleteHeliThatFlewAway(int i)
+{
+	if(HasFlownAway(CHeli::pHelis[i])){
+		CWorld::Remove(CHeli::pHelis[i]);
+		delete CHeli::pHelis[i];
+		CHeli::pHelis[i] = nil;
+		if(i != HELI_SCRIPT && i != HELI_CATALINA)
+			CHeli::NumRandomHelis--;
+	}
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -875,13 +887,7 @@ CHeli::UpdateHelis(void)
 
 	// Delete helis that we no longer need
 	for(i = 0; i < NUM_HELIS; i++)
-		if(HasFlownAway(pHelis[i])){
-			CWorld::Remove(pHelis[i]);
-			delete pHelis[i];
-			pHelis[i] = nil;
-			if(i != HELI_SCRIPT && i != HELI_CATALINA)
-				NumRandomHelis--;
-		}
+		DeleteHeliThatFlewAway(i);
 
 	// Handle explosions
 	for(i = 0; i < NUM_HELIS; i++){

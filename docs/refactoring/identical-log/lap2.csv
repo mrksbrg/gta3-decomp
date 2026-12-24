@@ -1640,3 +1640,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CCollision::DrawColModel,src/collision/CollisionDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionDraw.cpp: CCollision::DrawColModel differs; DrawEdgesOfBoundingBox is new
 2026-12-24,,E,CCollision::DrawColModel,src/collision/CollisionDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionDraw.cpp: CCollision::DrawColModel differs; DrawEdgesOfBox is new
 2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: ?nFrameGen@?CK@??UpdateHelis@CHeli@@SAXXZ@4HA is new; ?nFrameGen@?CP@??UpdateHelis@CHeli@@SAXXZ@4HA is gone; CHeli::UpdateHelis differs
