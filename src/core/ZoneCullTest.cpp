@@ -225,6 +225,14 @@ AllocateTestGrid(CCullZone *zone)
 	memset(pMem, 0, Memsize);
 }
 
+static void
+SetTestPoint(int i, int x, int y, int z)
+{
+	aTestPointsX[i] = x;
+	aTestPointsY[i] = y;
+	aTestPointsZ[i] = z;
+}
+
 void
 CCullZone::FindTestPoints()
 {
@@ -245,9 +253,7 @@ CCullZone::FindTestPoints()
 
 	// NB: we just assume the start position is free here!
 	MEM(x, y, z) |= FLAG_FREE;
-	aTestPointsX[NumTestPoints] = x;
-	aTestPointsY[NumTestPoints] = y;
-	aTestPointsZ[NumTestPoints] = z;
+	SetTestPoint(NumTestPoints, x, y, z);
 	NumTestPoints++;
 
 	bool notDoneYet;
@@ -308,27 +314,19 @@ CCullZone::FindTestPoints()
 				if(MEM(x, y, z) & FLAG_FREE){
 					if(y + z < minA){
 						minA = y + z;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
+						SetTestPoint(NumTestPoints, x, y, z);
 					}
 					if(y + z > maxA){
 						maxA = y + z;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
+						SetTestPoint(NumTestPoints+1, x, y, z);
 					}
 					if(y - z < minB){
 						minB = y - z;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
+						SetTestPoint(NumTestPoints+2, x, y, z);
 					}
 					if(y - z > maxB){
 						maxB = y - z;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
+						SetTestPoint(NumTestPoints+3, x, y, z);
 					}
 					done = true;
 				}
@@ -349,27 +347,19 @@ CCullZone::FindTestPoints()
 				if(MEM(x, y, z) & FLAG_FREE){
 					if(y + z < minA){
 						minA = y + z;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
+						SetTestPoint(NumTestPoints, x, y, z);
 					}
 					if(y + z > maxA){
 						maxA = y + z;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
+						SetTestPoint(NumTestPoints+1, x, y, z);
 					}
 					if(y - z < minB){
 						minB = y - z;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
+						SetTestPoint(NumTestPoints+2, x, y, z);
 					}
 					if(y - z > maxB){
 						maxB = y - z;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
+						SetTestPoint(NumTestPoints+3, x, y, z);
 					}
 					done = true;
 				}
@@ -390,27 +380,19 @@ CCullZone::FindTestPoints()
 				if(MEM(x, y, z) & FLAG_FREE){
 					if(x + z < minA){
 						minA = x + z;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
+						SetTestPoint(NumTestPoints, x, y, z);
 					}
 					if(x + z > maxA){
 						maxA = x + z;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
+						SetTestPoint(NumTestPoints+1, x, y, z);
 					}
 					if(x - z < minB){
 						minB = x - z;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
+						SetTestPoint(NumTestPoints+2, x, y, z);
 					}
 					if(x - z > maxB){
 						maxB = x - z;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
+						SetTestPoint(NumTestPoints+3, x, y, z);
 					}
 					done = true;
 				}
@@ -431,27 +413,19 @@ CCullZone::FindTestPoints()
 				if(MEM(x, y, z) & FLAG_FREE){
 					if(x + z < minA){
 						minA = x + z;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
+						SetTestPoint(NumTestPoints, x, y, z);
 					}
 					if(x + z > maxA){
 						maxA = x + z;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
+						SetTestPoint(NumTestPoints+1, x, y, z);
 					}
 					if(x - z < minB){
 						minB = x - z;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
+						SetTestPoint(NumTestPoints+2, x, y, z);
 					}
 					if(x - z > maxB){
 						maxB = x - z;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
+						SetTestPoint(NumTestPoints+3, x, y, z);
 					}
 					done = true;
 				}
@@ -472,27 +446,19 @@ CCullZone::FindTestPoints()
 				if(MEM(x, y, z) & FLAG_FREE){
 					if(x + y < minA){
 						minA = x + y;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
+						SetTestPoint(NumTestPoints, x, y, z);
 					}
 					if(x + y > maxA){
 						maxA = x + y;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
+						SetTestPoint(NumTestPoints+1, x, y, z);
 					}
 					if(x - y < minB){
 						minB = x - y;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
+						SetTestPoint(NumTestPoints+2, x, y, z);
 					}
 					if(x - y > maxB){
 						maxB = x - y;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
+						SetTestPoint(NumTestPoints+3, x, y, z);
 					}
 					done = true;
 				}
@@ -513,27 +479,19 @@ CCullZone::FindTestPoints()
 				if(MEM(x, y, z) & FLAG_FREE){
 					if(x + y < minA){
 						minA = x + y;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
+						SetTestPoint(NumTestPoints, x, y, z);
 					}
 					if(x + y > maxA){
 						maxA = x + y;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
+						SetTestPoint(NumTestPoints+1, x, y, z);
 					}
 					if(x - y < minB){
 						minB = x - y;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
+						SetTestPoint(NumTestPoints+2, x, y, z);
 					}
 					if(x - y > maxB){
 						maxB = x - y;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
+						SetTestPoint(NumTestPoints+3, x, y, z);
 					}
 					done = true;
 				}
@@ -563,9 +521,7 @@ CCullZone::FindTestPoints()
 				NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
 				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
 				if(MEM(0, NewPointY, NewPointZ) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = 0;
-					aTestPointsY[NumTestPoints] = NewPointY;
-					aTestPointsZ[NumTestPoints] = NewPointZ;
+					SetTestPoint(NumTestPoints, 0, NewPointY, NewPointZ);
 					NumTestPoints++;
 				}
 			}
@@ -590,9 +546,7 @@ CCullZone::FindTestPoints()
 				NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
 				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
 				if(MEM(ElementsX-1, NewPointY, NewPointZ) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = ElementsX-1;
-					aTestPointsY[NumTestPoints] = NewPointY;
-					aTestPointsZ[NumTestPoints] = NewPointZ;
+					SetTestPoint(NumTestPoints, ElementsX-1, NewPointY, NewPointZ);
 					NumTestPoints++;
 				}
 			}
@@ -617,9 +571,7 @@ CCullZone::FindTestPoints()
 				NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
 				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
 				if(MEM(NewPointX, 0, NewPointZ) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = NewPointX;
-					aTestPointsY[NumTestPoints] = 0;
-					aTestPointsZ[NumTestPoints] = NewPointZ;
+					SetTestPoint(NumTestPoints, NewPointX, 0, NewPointZ);
 					NumTestPoints++;
 				}
 			}
@@ -644,9 +596,7 @@ CCullZone::FindTestPoints()
 				NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
 				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
 				if(MEM(NewPointX, ElementsY-1, NewPointZ) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = NewPointX;
-					aTestPointsY[NumTestPoints] = ElementsY-1;
-					aTestPointsZ[NumTestPoints] = NewPointZ;
+					SetTestPoint(NumTestPoints, NewPointX, ElementsY-1, NewPointZ);
 					NumTestPoints++;
 				}
 			}
@@ -671,9 +621,7 @@ CCullZone::FindTestPoints()
 				NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
 				NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
 				if(MEM(NewPointX, NewPointY, 0) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = NewPointX;
-					aTestPointsY[NumTestPoints] = NewPointY;
-					aTestPointsZ[NumTestPoints] = 0;
+					SetTestPoint(NumTestPoints, NewPointX, NewPointY, 0);
 					NumTestPoints++;
 				}
 			}
@@ -698,9 +646,7 @@ CCullZone::FindTestPoints()
 				NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
 				NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
 				if(MEM(NewPointX, NewPointY, ElementsZ-1) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = NewPointX;
-					aTestPointsY[NumTestPoints] = NewPointY;
-					aTestPointsZ[NumTestPoints] = ElementsZ-1;
+					SetTestPoint(NumTestPoints, NewPointX, NewPointY, ElementsZ-1);
 					NumTestPoints++;
 				}
 			}
@@ -712,9 +658,7 @@ CCullZone::FindTestPoints()
 			y = ElementsY * (ExtraFudgePointsCoors[i].y-miny)/(maxy-miny);
 			z = ElementsZ * (ExtraFudgePointsCoors[i].z-minz)/(maxz-minz);
 			if(MEM(x, y, z) & FLAG_FREE){
-				aTestPointsX[NumTestPoints] = x;
-				aTestPointsY[NumTestPoints] = y;
-				aTestPointsZ[NumTestPoints] = z;
+				SetTestPoint(NumTestPoints, x, y, z);
 				NumTestPoints++;
 			}
 		}
