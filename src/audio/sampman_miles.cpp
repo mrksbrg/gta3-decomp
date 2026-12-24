@@ -214,6 +214,23 @@ PrepareProviderEffects(S32 index)
 	}
 }
 
+static void
+DetectEAX(S32 index, DWORD &result)
+{
+	if ( !strcmp(providers[index].name, "Creative Labs EAX 3 (TM)") )
+	{
+		usingEAX = 1;
+		usingEAX3 = 1;
+	}
+	else
+	{
+		usingEAX3 = 0;
+
+		result=AIL_3D_room_type(opened_provider);
+		usingEAX=(((S32)result)!=-1)?1:0; // will be something other than -1 on EAX				
+	}
+}
+
 static bool8
 set_new_provider(S32 index)
 {
@@ -252,18 +269,7 @@ set_new_provider(S32 index)
 			
 			//see if we're running under an EAX compatible provider
 			
-			if ( !strcmp(providers[index].name, "Creative Labs EAX 3 (TM)") )
-			{
-				usingEAX = 1;
-				usingEAX3 = 1;
-			}
-			else
-			{
-				usingEAX3 = 0;
-
-				result=AIL_3D_room_type(opened_provider);
-				usingEAX=(((S32)result)!=-1)?1:0; // will be something other than -1 on EAX				
-			}
+			DetectEAX(index, result);
 			
 			PrepareProviderEffects(index);
 			
