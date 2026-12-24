@@ -2252,3 +2252,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CAutomobile::ProcessControlInputs,src/vehicles/CarInput.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::ReactToAttack,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
