@@ -1008,6 +1008,20 @@ SetUpSources(int index)
 	SetUpChannels();
 }
 
+static void
+SetUpReverb(void)
+{
+	if ( IsFXSupported() )
+	{
+		/**/
+		alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
+		/**/
+		
+		for ( int32 i = 0; i < MAXCHANNELS; i++ )
+			aChannel[i].SetReverbMix(ALEffectSlot, 0.0f);
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1064,15 +1078,7 @@ cSampleManager::Initialise(void)
 		
 		SetUpSources(index);
 		
-		if ( IsFXSupported() )
-		{
-			/**/
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			/**/
-			
-			for ( int32 i = 0; i < MAXCHANNELS; i++ )
-				aChannel[i].SetReverbMix(ALEffectSlot, 0.0f);
-		}
+		SetUpReverb();
 	}
 	
 	{	
