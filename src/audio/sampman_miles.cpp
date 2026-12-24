@@ -1696,6 +1696,28 @@ GetReverbRatio(float normx, float normy, float normz)
 }
 #endif
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+SetReverbLevel(float fRatio)
+{
+	if ( usingEAX3 )
+	{
+		if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
+		{
+			AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &EAX3Params);
+			_fEffectsLevel = 1.0f - fRatio * 0.5f;
+		}
+	}
+	else
+	{
+		if ( _usingMilesFast2D )
+			_fEffectsLevel = (1.0f - fRatio) * 0.4f;
+		else
+			_fEffectsLevel = (1.0f - fRatio) * 0.7f;
+	}
+}
+#endif
+
 bool8
 cSampleManager::UpdateReverb(void)
 {
@@ -1729,21 +1751,7 @@ cSampleManager::UpdateReverb(void)
 	if ( fRatio == _fPrevEaxRatioDestination )
 		return FALSE;
 	
-	if ( usingEAX3 )
-	{
-		if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
-		{
-			AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &EAX3Params);
-			_fEffectsLevel = 1.0f - fRatio * 0.5f;
-		}
-	}
-	else
-	{
-		if ( _usingMilesFast2D )
-			_fEffectsLevel = (1.0f - fRatio) * 0.4f;
-		else
-			_fEffectsLevel = (1.0f - fRatio) * 0.7f;
-	}
+	SetReverbLevel(fRatio);
 
 	_fPrevEaxRatioDestination = fRatio;
 	
