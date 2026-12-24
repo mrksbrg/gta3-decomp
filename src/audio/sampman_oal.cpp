@@ -1258,15 +1258,15 @@ char cSampleManager::GetCDAudioDriveLetter(void)
 void
 cSampleManager::UpdateEffectsVolume(void)
 {
-	if ( _bSampmanInitialised )
+	if (!_bSampmanInitialised)
+		return;
+
+	for ( int32 i = 0; i < NUM_CHANNELS; i++ )
 	{
-		for ( int32 i = 0; i < NUM_CHANNELS; i++ )
+		if ( GetChannelUsedFlag(i) )
 		{
-			if ( GetChannelUsedFlag(i) )
-			{
-				if ( nChannelVolume[i] != 0 )
-					aChannel[i].SetVolume(m_nEffectsFadeVolume*nChannelVolume[i]*m_nEffectsVolume >> 14);
-			}
+			if ( nChannelVolume[i] != 0 )
+				aChannel[i].SetVolume(m_nEffectsFadeVolume*nChannelVolume[i]*m_nEffectsVolume >> 14);
 		}
 	}
 }
@@ -1919,6 +1919,23 @@ StartStreamAt(uint8 nStream, uint32 position)
 	_bIsMp3Active = TRUE;
 }
 
+static void
+StartFromPosition(CStream *stream, uint32 position)
+{
+	if (position != 0)
+		stream->SetPosMS(position);
+
+	stream->Start();
+}
+
+static void
+MoveToNextMP3()
+{
+	if(++_CurMP3Index >= nNumMP3s) _CurMP3Index = 0;
+
+	_CurMP3Pos = 0;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -1956,10 +1973,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 #endif
 						stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
 					if ( stream->Setup() ) {
-						if (position != 0)
-							stream->SetPosMS(position);
-
-						stream->Start();
+						StartFromPosition(stream, position);
 
 						return TRUE;
 					} else {
@@ -1979,9 +1993,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					// fall through, start playing from another song
 				}
 			} else {
-				if(++_CurMP3Index >= nNumMP3s) _CurMP3Index = 0;
-
-				_CurMP3Pos = 0;
+				MoveToNextMP3();
 
 				tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
 				if ( !mp3 )
@@ -1998,10 +2010,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 							stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
 
 						if (stream->Setup()) {
-							if (position != 0)
-								stream->SetPosMS(position);
-
-							stream->Start();
+							StartFromPosition(stream, position);
 
 							return TRUE;
 						} else {
@@ -2036,10 +2045,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 		stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
 	
 	if ( stream->Setup() ) {
-		if (position != 0)
-			stream->SetPosMS(position);	
-
-		stream->Start();
+		StartFromPosition(stream, position);
 		
 		return TRUE;
 	} else {

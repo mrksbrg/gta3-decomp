@@ -65,24 +65,25 @@ SelectClosestNodeForSeek(CPed *ped, CPathNode *node, CVector2D closeDist, CVecto
 
 		CPathNode *testNode = &ThePaths.m_pathNodes[ThePaths.ConnectedNode(i + node->firstLink)];
 
-		if (IsNewNode(testNode, closeNode, closeNode2)) {
-			CVector2D posDiff(ped->m_vecSeekPos - testNode->GetPosition());
-			float dist = posDiff.MagnitudeSqr();
+		if (!IsNewNode(testNode, closeNode, closeNode2))
+			continue;
 
-			if (farDist.MagnitudeSqr() > dist) {
+		CVector2D posDiff(ped->m_vecSeekPos - testNode->GetPosition());
+		float dist = posDiff.MagnitudeSqr();
 
-				if (closeDist.MagnitudeSqr() <= dist) {
-					ped->m_pNextPathNode = closeNode;
-					closeDist = posDiff;
-				} else {
-					ped->m_pNextPathNode = (closeNode2 ? closeNode2 : testNode);
-					farDist = posDiff;
-				}
+		if (farDist.MagnitudeSqr() > dist) {
+
+			if (closeDist.MagnitudeSqr() <= dist) {
+				ped->m_pNextPathNode = closeNode;
+				closeDist = posDiff;
+			} else {
+				ped->m_pNextPathNode = (closeNode2 ? closeNode2 : testNode);
+				farDist = posDiff;
 			}
-
-			if (--runCount > 0)
-				SelectClosestNodeForSeek(ped, testNode, closeDist, farDist, closeNode, (closeNode2 ? closeNode2 : testNode), runCount);
 		}
+
+		if (--runCount > 0)
+			SelectClosestNodeForSeek(ped, testNode, closeDist, farDist, closeNode, (closeNode2 ? closeNode2 : testNode), runCount);
 	}
 }
 

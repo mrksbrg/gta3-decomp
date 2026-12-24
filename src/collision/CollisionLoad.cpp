@@ -53,6 +53,28 @@ HasLeftSuburbs(const CVector &playerCoors)
 		playerCoors.x > -450.0f && playerCoors.y < -1400.0f;
 }
 
+static bool
+IsOtherLevel(eLevelName level)
+{
+	return level != LEVEL_GENERIC && level != CGame::currLevel;
+}
+
+static void
+LoadCollisionOfLevel(eLevelName level, bool forceLevelChange)
+{
+	if(IsOtherLevel(level))
+		CGame::currLevel = level;
+	if(CCollision::ms_collisionInMemory != CGame::currLevel)
+		CCollision::LoadCollisionWhenINeedIt(forceLevelChange);
+	CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
+}
+
+static bool
+IsTooEarlyToLoad()
+{
+	return CTimer::GetTimeInMilliseconds() < 2000 || CCutsceneMgr::IsCutsceneProcessing();
+}
+
 void
 CCollision::Update(void)
 {
@@ -61,7 +83,7 @@ CCollision::Update(void)
 	eLevelName level = CTheZones::m_CurrLevel;
 	bool forceLevelChange = false;
 
-	if(CTimer::GetTimeInMilliseconds() < 2000 || CCutsceneMgr::IsCutsceneProcessing())
+	if(IsTooEarlyToLoad())
 		return;
 
 	// hardcode a level if there are no zones
@@ -83,11 +105,7 @@ CCollision::Update(void)
 			}
 		}
 	}
-	if(level != LEVEL_GENERIC && level != CGame::currLevel)
-		CGame::currLevel = level;
-	if(ms_collisionInMemory != CGame::currLevel)
-		LoadCollisionWhenINeedIt(forceLevelChange);
-	CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
+	LoadCollisionOfLevel(level, forceLevelChange);
 }
 
 eLevelName
@@ -127,9 +145,83 @@ GetCollisionInSector(CSector &sect)
 }
 
 static bool
+IsInBoat(CVehicle *veh)
+{
+	return veh && veh->IsBoat();
+}
+
+static bool
 IsBoatBetweenLevels(bool multipleLevels, CVehicle *veh)
 {
-	return multipleLevels && veh && veh->IsBoat();
+	return multipleLevels && IsInBoat(veh);
+}
+
+static void
+FindLevelOfSectors(eLevelName &level, bool multipleLevels, CVehicle *veh)
+{
+	CEntryInfoNode *ei;
+
+	if(IsBoatBetweenLevels(multipleLevels, veh))
+		for(ei = veh->m_entryInfoList.first; ei; ei = ei->next){
+			level = GetCollisionInSector(*ei->sector);
+			if(level != LEVEL_GENERIC)
+				break;
+		}
+}
+
+static bool
+IsInTrain(CVehicle *veh)
+{
+	return veh && veh->IsTrain();
+}
+
+static void
+AddLevelOfSector(eLevelName l, eLevelName &level, bool &multipleLevels)
+{
+	if(level == LEVEL_GENERIC)
+		level = l;
+	if(level != l)
+		multipleLevels = true;
+}
+
+static void
+ShowCollisionScreen()
+{
+	DMAudio.SetEffectsFadeVol(0);
+	CPad::StopPadsShaking();
+	CCollision::LoadCollisionScreen(CGame::currLevel);
+	DMAudio.Service();
+}
+
+static void
+RemoveOtherIslands()
+{
+	ISLAND_LOADING_ISNT(HIGH)
+	{
+		CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
+		CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
+		CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
+	}
+	ISLAND_LOADING_IS(LOW)
+	{
+		CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
+		CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
+		CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
+		CModelInfo::RemoveColModelsFromOtherLevels(CGame::currLevel);
+		CStreaming::RemoveUnusedModelsInLoadedList();
+		CGame::TidyUpMemory(true, true);
+		CFileLoader::LoadCollisionFromDatFile(CGame::currLevel);
+	}
+}
+
+static void
+RequestIsland()
+{
+	if (CGame::currLevel != LEVEL_GENERIC)
+		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
+	CStreaming::RemoveUnusedBuildings(CGame::currLevel);
+	CStreaming::RequestBigBuildings(CGame::currLevel);
 }
 
 void
@@ -139,7 +231,6 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 	bool multipleLevels;
 	CVector playerCoors;
 	CVehicle *veh;
-	CEntryInfoNode *ei;
 	int sx, sy;
 	int xmin, xmax, ymin, ymax;
 	int x, y;
@@ -152,7 +243,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 	multipleLevels = false;
 
 	veh = FindPlayerVehicle();
-	if(veh && veh->IsTrain()){
+	if(IsInTrain(veh)){
 		if(((CTrain*)veh)->m_nDoorState != TRAIN_DOOR_OPEN)
 			return;
 	}else if(playerCoors.z < -4.0f && !CCullZones::DoINeedToLoadCollision())
@@ -160,7 +251,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 
 	// Figure out whose level's collisions we're most likely to be interested in
 	if(!forceChange){
-		if(veh && veh->IsBoat()){
+		if(IsInBoat(veh)){
 			// on water we expect to be between levels
 			multipleLevels = true;
 		}else{
@@ -173,20 +264,12 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 				for(y = ymin; y <= ymax; y++){
 					l = GetCollisionInSector(*CWorld::GetSector(x, y));
 					if(l != LEVEL_GENERIC){
-						if(level == LEVEL_GENERIC)
-							level = l;
-						if(level != l)
-							multipleLevels = true;
+						AddLevelOfSector(l, level, multipleLevels);
 					}
 				}
 		}
 
-		if(IsBoatBetweenLevels(multipleLevels, veh))
-			for(ei = veh->m_entryInfoList.first; ei; ei = ei->next){
-				level = GetCollisionInSector(*ei->sector);
-				if(level != LEVEL_GENERIC)
-					break;
-			}
+		FindLevelOfSectors(level, multipleLevels, veh);
 	}
 
 	if (level == CGame::currLevel || forceChange) {
@@ -197,40 +280,18 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 #endif
 		ISLAND_LOADING_IS(LOW)
 		{
-			DMAudio.SetEffectsFadeVol(0);
-			CPad::StopPadsShaking();
-			LoadCollisionScreen(CGame::currLevel);
-			DMAudio.Service();
+			ShowCollisionScreen();
 		}
 
 		CPopulation::DealWithZoneChange(ms_collisionInMemory, CGame::currLevel, false);
 
-		ISLAND_LOADING_ISNT(HIGH)
-		{
-			CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
-			CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
-			CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
-		}
-		ISLAND_LOADING_IS(LOW)
-		{
-			CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
-			CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
-			CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
-			CModelInfo::RemoveColModelsFromOtherLevels(CGame::currLevel);
-			CStreaming::RemoveUnusedModelsInLoadedList();
-			CGame::TidyUpMemory(true, true);
-			CFileLoader::LoadCollisionFromDatFile(CGame::currLevel);
-		}
+		RemoveOtherIslands();
 
 		ms_collisionInMemory = CGame::currLevel;
 		CReplay::EmptyReplayBuffer();
 		ISLAND_LOADING_IS(LOW)
 		{
-			if (CGame::currLevel != LEVEL_GENERIC)
-				LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-			CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
-			CStreaming::RemoveUnusedBuildings(CGame::currLevel);
-			CStreaming::RequestBigBuildings(CGame::currLevel);
+			RequestIsland();
 		}
 #ifdef NO_ISLAND_LOADING
 		else if (CMenuManager::m_PrefsIslandLoading == CMenuManager::ISLAND_LOADING_MEDIUM)

@@ -54,18 +54,39 @@ PlaceBoat(CBoat *pBoat, CVector &pos)
 }
 
 static void
+StopCountingIfUsedUp(uint32 usesRemaining)
+{
+	if (usesRemaining == 0)
+		--CTheCarGenerators::CurrentActiveCount;
+}
+
+static void
 PlaceOnGroundIfFound(CVector &pos, const CColPoint &cp, bool groundFound)
 {
 	if (groundFound)
 		pos.z = cp.point.z;
 }
 
+static void
+FindGround(CVector &pos, bool &groundFound)
+{
+	if (pos.z > -100.0f){
+		pos.z = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &groundFound);
+	}else{
+		groundFound = false;
+		CColPoint cp;
+		CEntity* pEntity;
+		groundFound = CWorld::ProcessVerticalLine(CVector(pos.x, pos.y, 1000.0f), -1000.0f,
+			cp, pEntity, true, false, false, false, false, false, nil);
+		PlaceOnGroundIfFound(pos, cp, groundFound);
+	}
+}
+
 void CCarGenerator::DoInternalProcessing()
 {
 	if (CheckForBlockage()) {
 		m_nTimer += 4;
-		if (m_nUsesRemaining == 0)
-			--CTheCarGenerators::CurrentActiveCount;
+		StopCountingIfUsedUp(m_nUsesRemaining);
 		return;
 	}
 	if (CCarCtrl::NumParkedCars >= 10)
@@ -95,16 +116,7 @@ void CCarGenerator::DoInternalProcessing()
 	}else{
 		bool groundFound;
 		CVector pos = m_vecPos;
-		if (pos.z > -100.0f){
-			pos.z = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &groundFound);
-		}else{
-			groundFound = false;
-			CColPoint cp;
-			CEntity* pEntity;
-			groundFound = CWorld::ProcessVerticalLine(CVector(pos.x, pos.y, 1000.0f), -1000.0f,
-				cp, pEntity, true, false, false, false, false, false, nil);
-			PlaceOnGroundIfFound(pos, cp, groundFound);
-		}
+		FindGround(pos, groundFound);
 		if (!groundFound) {
 			debug("CCarGenerator::DoInternalProcessing - can't find ground z for new car x = %f y = %f \n", m_vecPos.x, m_vecPos.y);
 		}else{
@@ -142,8 +154,7 @@ void CCarGenerator::DoInternalProcessing()
 		--m_nUsesRemaining;
 #endif
 	m_nTimer = CalcNextGen();
-	if (m_nUsesRemaining == 0)
-		--CTheCarGenerators::CurrentActiveCount;
+	StopCountingIfUsedUp(m_nUsesRemaining);
 }
 
 void CCarGenerator::Process()

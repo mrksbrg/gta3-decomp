@@ -53,140 +53,6 @@ CProjectileInfo::GetProjectileInfo(int32 id)
 	return &gaProjectileInfo[id];
 }
 
-static void
-PlaceThrownProjectile(CMatrix &matrix, float angle, const CVector &pos)
-{
-	matrix.SetTranslate(0.0f, 0.0f, 0.0f);
-	matrix.RotateZ(angle);
-	matrix.GetPosition() += pos;
-}
-
-static void
-CreateProjectile(eWeaponType weapon, int i)
-{
-	switch (weapon)
-	{
-	case WEAPONTYPE_ROCKETLAUNCHER:
-		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_MISSILE);
-		break;
-	case WEAPONTYPE_FLAMETHROWER:
-		break;
-	case WEAPONTYPE_MOLOTOV:
-		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_MOLOTOV);
-		break;
-	case WEAPONTYPE_GRENADE:
-		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_GRENADE);
-		break;
-	default: break;
-	}
-}
-
-bool
-CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
-{
-	int8 SpecialCollisionResponseCase = COLLRESPONSE_NONE;
-	bool gravity = true;
-	CMatrix matrix;
-	float elasticity = 0.75f;
-	CPed* ped = (CPed*)entity;
-	int time;
-	CVector velocity;
-
-	switch (weapon)
-	{
-	case WEAPONTYPE_ROCKETLAUNCHER:
-	{
-		float vy = 1.25f;
-		time = CTimer::GetTimeInMilliseconds() + 1400;
-		if (ped->IsPlayer()) {
-			matrix.GetForward() = TheCamera.Cams[TheCamera.ActiveCam].Front;
-			matrix.GetUp() = TheCamera.Cams[TheCamera.ActiveCam].Up;
-			matrix.GetRight() = CrossProduct(TheCamera.Cams[TheCamera.ActiveCam].Up, TheCamera.Cams[TheCamera.ActiveCam].Front);
-			matrix.GetPosition() = pos;
-		} else if (ped->m_pSeekTarget != nil) {
-				float ry = CGeneral::GetRadianAngleBetweenPoints(1.0f, ped->m_pSeekTarget->GetPosition().z, 1.0f, pos.z);
-				float rz = Atan2(-ped->GetForward().x, ped->GetForward().y);
-				vy = 0.35f * speed + 0.15f;
-				matrix.SetTranslate(0.0f, 1.0f, 1.0f);
-				matrix.Rotate(0.0f, ry, rz);
-				matrix.GetPosition() += pos;
-		} else {
-			matrix = ped->GetMatrix();
-		}
-		velocity = Multiply3x3(matrix, CVector(0.0f, vy, 0.0f));
-		gravity = false;
-		break;
-	}
-	case WEAPONTYPE_FLAMETHROWER:
-		Error("Undefined projectile type, AddProjectile, ProjectileInfo.cpp");
-		break;
-	case WEAPONTYPE_MOLOTOV:
-	{
-		time = CTimer::GetTimeInMilliseconds() + 2000;
-		float scale = 0.22f * speed + 0.15f;
-		if (scale < 0.2f)
-			scale = 0.2f;
-		float angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
-		PlaceThrownProjectile(matrix, angle, pos);
-		velocity.x = -1.0f * scale * Sin(angle);
-		velocity.y = scale * Cos(angle);
-		velocity.z = (0.2f * speed + 0.4f) * scale;
-		break;
-	}
-	case WEAPONTYPE_GRENADE:
-	{
-		time = CTimer::GetTimeInMilliseconds() + 2000;
-		float scale = 0.0f;
-		if (speed != 0.0f)
-			scale = 0.22f * speed + 0.15f;
-		float angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
-		PlaceThrownProjectile(matrix, angle, pos);
-		SpecialCollisionResponseCase = COLLRESPONSE_UNKNOWN5;
-		velocity.x = -1.0f * scale * Sin(angle);
-		velocity.y = scale * Cos(angle);
-		velocity.z = (0.4f * speed + 0.4f) * scale;
-		elasticity = 0.5f;
-		break;
-	}
-	default: break;
-	}
-
-	int i = 0;
-#ifdef FIX_BUGS
-	while (i < ARRAY_SIZE(gaProjectileInfo) && gaProjectileInfo[i].m_bInUse) i++;
-#else
-	// array overrun is UB
-	while (gaProjectileInfo[i].m_bInUse && i < ARRAY_SIZE(gaProjectileInfo)) i++;
-#endif
-	if (i == ARRAY_SIZE(gaProjectileInfo))
-		return false;
-
-	CreateProjectile(weapon, i);
-
-	if (ms_apProjectile[i] == nil)
-		return false;
-
-	gaProjectileInfo[i].m_eWeaponType = weapon;
-	gaProjectileInfo[i].m_pSource = ped;
-	ms_apProjectile[i]->GetMatrix() = matrix;
-	ms_apProjectile[i]->SetMoveSpeed(velocity);
-	ms_apProjectile[i]->bAffectedByGravity = gravity;
-
-	gaProjectileInfo[i].m_nExplosionTime = time;
-	ms_apProjectile[i]->m_fElasticity = elasticity;
-	ms_apProjectile[i]->m_nSpecialCollisionResponseCases = SpecialCollisionResponseCase;
-
-#ifdef SQUEEZE_PERFORMANCE
-	projectileInUse++;
-#endif
-
-	gaProjectileInfo[i].m_bInUse = true;
-	CWorld::Add(ms_apProjectile[i]);
-
-	gaProjectileInfo[i].m_vecPos = ms_apProjectile[i]->GetPosition();
-	return true;
-}
-
 void
 CProjectileInfo::RemoveProjectile(CProjectileInfo *info, CProjectile *projectile)
 {
@@ -225,11 +91,63 @@ IsPedGone(CPed *ped)
 }
 
 static bool
+HitsAircraft(CVector &pos)
+{
+	return CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos);
+}
+
+static bool
 HasProjectileHit(CVector &pos, int i)
 {
 	return CProjectileInfo::ms_apProjectile[i]->bHasCollided
 		|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, true, true, true, true, false, false)
-		|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos));
+		|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (HitsAircraft(pos));
+}
+
+static void
+ForgetPedThatIsGone(CPed *ped, int i)
+{
+	if (IsPedGone(ped))
+		gaProjectileInfo[i].m_pSource = nil;
+}
+
+static void
+AddRocketSmoke(int i)
+{
+	if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
+		CParticle::AddParticle(PARTICLE_SMOKE, CProjectileInfo::ms_apProjectile[i]->GetPosition(), CVector(0.0f, 0.0f, 0.0f));
+	}
+}
+
+static void
+FlyRocket(int i)
+{
+	CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+	CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
+	if (HasProjectileHit(pos, i)) {
+		CProjectileInfo::RemoveProjectile(&gaProjectileInfo[i], CProjectileInfo::ms_apProjectile[i]);
+	}
+	CWorld::pIgnoreEntity = nil;
+}
+
+static void
+FlyUntilHit(int i)
+{
+	if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
+		FlyRocket(i);
+	} else if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV) {
+		CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+		CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
+
+		if (gaProjectileInfo[i].m_pSource == nil 
+			|| ((gaProjectileInfo[i].m_vecPos - gaProjectileInfo[i].m_pSource->GetPosition()).MagnitudeSqr() >= 2.0f))
+		{
+			if (HasProjectileHit(pos, i)) {
+				CProjectileInfo::RemoveProjectile(&gaProjectileInfo[i], CProjectileInfo::ms_apProjectile[i]);
+			}
+		}
+		CWorld::pIgnoreEntity = nil;
+	}
 }
 
 void
@@ -244,8 +162,7 @@ CProjectileInfo::Update()
 		if (!gaProjectileInfo[i].m_bInUse) continue;
 
 		CPed *ped = (CPed*)gaProjectileInfo[i].m_pSource;
-		if (IsPedGone(ped))
-			gaProjectileInfo[i].m_pSource = nil;
+		ForgetPedThatIsGone(ped, i);
 
 		if (ms_apProjectile[i] == nil) {
 #ifdef SQUEEZE_PERFORMANCE
@@ -256,33 +173,10 @@ CProjectileInfo::Update()
 			continue;
 		}
 
-		if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
-			CParticle::AddParticle(PARTICLE_SMOKE, ms_apProjectile[i]->GetPosition(), CVector(0.0f, 0.0f, 0.0f));
-		}
+		AddRocketSmoke(i);
 
 		if (CTimer::GetTimeInMilliseconds() <= gaProjectileInfo[i].m_nExplosionTime) {
-			if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
-				CVector pos = ms_apProjectile[i]->GetPosition();
-				CWorld::pIgnoreEntity = ms_apProjectile[i];
-				if (ms_apProjectile[i]->bHasCollided
-					|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, true, true, true, true, false, false)
-					|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos))) {
-					RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
-				}
-				CWorld::pIgnoreEntity = nil;
-			} else if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV) {
-				CVector pos = ms_apProjectile[i]->GetPosition();
-				CWorld::pIgnoreEntity = ms_apProjectile[i];
-
-				if (gaProjectileInfo[i].m_pSource == nil 
-					|| ((gaProjectileInfo[i].m_vecPos - gaProjectileInfo[i].m_pSource->GetPosition()).MagnitudeSqr() >= 2.0f))
-				{
-					if (HasProjectileHit(pos, i)) {
-						RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
-					}
-				}
-				CWorld::pIgnoreEntity = nil;
-			}
+			FlyUntilHit(i);
 		} else {
 			RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
 		}
@@ -291,27 +185,44 @@ CProjectileInfo::Update()
 	}
 }
 
+static bool
+IsOfExplosiveKind(int i)
+{
+	return gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER ||
+	       gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV ||
+	       gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_GRENADE;
+}
+
+static void
+DeleteProjectile(int i)
+{
+	gaProjectileInfo[i].m_bInUse = false;
+	CWorld::Remove(CProjectileInfo::ms_apProjectile[i]);
+	delete CProjectileInfo::ms_apProjectile[i];
+}
+
 bool
 CProjectileInfo::IsProjectileInRange(float x1, float x2, float y1, float y2, float z1, float z2, bool remove)
 {
 	bool result = false;
 	for (int i = 0; i < ARRAY_SIZE(ms_apProjectile); i++) {
-		if (gaProjectileInfo[i].m_bInUse) {
-			if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER || gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV || gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_GRENADE) {
-				const CVector &pos = ms_apProjectile[i]->GetPosition();
-				if (pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2) {
-					result = true;
-					if (remove) {
+		if (!gaProjectileInfo[i].m_bInUse)
+			continue;
+
+		if (!IsOfExplosiveKind(i))
+			continue;
+
+		const CVector &pos = ms_apProjectile[i]->GetPosition();
+		if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))
+			continue;
+
+		result = true;
+		if (remove) {
 #ifdef SQUEEZE_PERFORMANCE
-						projectileInUse--;
+			projectileInUse--;
 #endif
 
-						gaProjectileInfo[i].m_bInUse = false;
-						CWorld::Remove(ms_apProjectile[i]);
-						delete ms_apProjectile[i];
-					}
-				}
-			}
+			DeleteProjectile(i);
 		}
 	}
 	return result;
@@ -331,9 +242,7 @@ CProjectileInfo::RemoveAllProjectiles()
 			projectileInUse--;
 #endif
 
-			gaProjectileInfo[i].m_bInUse = false;
-			CWorld::Remove(ms_apProjectile[i]);
-			delete ms_apProjectile[i];
+			DeleteProjectile(i);
 		}
 	}
 }
@@ -356,9 +265,7 @@ CProjectileInfo::RemoveIfThisIsAProjectile(CObject *object)
 	projectileInUse--;
 #endif
 
-	gaProjectileInfo[i].m_bInUse = false;
-	CWorld::Remove(ms_apProjectile[i]);
-	delete ms_apProjectile[i];
+	DeleteProjectile(i);
 	ms_apProjectile[i] = nil;
 	return true;
 }

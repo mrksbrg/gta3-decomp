@@ -24,10 +24,16 @@ CanSpray(eWeaponType weapon)
 		weapon == WEAPONTYPE_AK47 || weapon == WEAPONTYPE_M16;
 }
 
+static bool
+IsFacingFreely(CPlayerPed *player)
+{
+	return player->m_nPedState == PED_ATTACK && !player->m_pPointGunAt;
+}
+
 bool
 CPlayerPed::DoWeaponSmoothSpray(void)
 {
-	if (m_nPedState == PED_ATTACK && !m_pPointGunAt) {
+	if (IsFacingFreely(this)) {
 		eWeaponType weapon = GetWeapon()->m_eWeaponType;
 #ifdef FREE_CAM
 		if(CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI))
@@ -39,172 +45,16 @@ CPlayerPed::DoWeaponSmoothSpray(void)
 	return false;
 }
 
-bool
-CPlayerPed::DoesTargetHaveToBeBroken(CVector target, CWeapon *weaponUsed)
+static bool
+HasLostTarget(CPlayerPed *player)
 {
-	CVector distVec = target - GetPosition();
-
-	if (distVec.Magnitude() > CWeaponInfo::GetWeaponInfo(weaponUsed->m_eWeaponType)->m_fRange)
-		return true;
-
-	if (weaponUsed->m_eWeaponType != WEAPONTYPE_SHOTGUN && weaponUsed->m_eWeaponType != WEAPONTYPE_AK47)
-		return false;
-
-	distVec.Normalise();
-
-	if (DotProduct(distVec,GetForward()) < 0.4f)
-		return true;
-
-	return false;
-}
-
-void
-CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, CEntity **targetPtr, float *lastCloseness, float distLimit, float angleOffset, bool lookToLeft)
-{
-	CVector distVec = candidate->GetPosition() - GetPosition();
-	if (distVec.Magnitude2D() <= distLimit) {
-		if (!DoesTargetHaveToBeBroken(candidate->GetPosition(), GetWeapon())) {
-#ifdef VC_PED_PORTS
-			float angleBetweenUs = CGeneral::GetATanOfXY(candidate->GetPosition().x - TheCamera.GetPosition().x,
-															candidate->GetPosition().y - TheCamera.GetPosition().y);
-#else
-			float angleBetweenUs = CGeneral::GetATanOfXY(distVec.x, distVec.y);
-#endif
-			angleBetweenUs = CGeneral::LimitAngle(angleBetweenUs - angleOffset);
-			float closeness;
-			if (lookToLeft) {
-				closeness = angleBetweenUs > 0.0f ? -Abs(angleBetweenUs) : -100000.0f;
-			} else {
-				closeness = angleBetweenUs > 0.0f ? -100000.0f : -Abs(angleBetweenUs);
-			}
-
-			if (closeness > *lastCloseness) {
-				*targetPtr = candidate;
-				*lastCloseness = closeness;
-			}
-		}
-	}
-}
-
-void
-CPlayerPed::EvaluateTarget(CEntity *candidate, CEntity **targetPtr, float *lastCloseness, float distLimit, float angleOffset, bool priority)
-{
-	CVector distVec = candidate->GetPosition() - GetPosition();
-	float dist = distVec.Magnitude2D();
-	if (dist <= distLimit) {
-		if (!DoesTargetHaveToBeBroken(candidate->GetPosition(), GetWeapon())) {
-			float angleBetweenUs = CGeneral::GetATanOfXY(distVec.x, distVec.y);
-			angleBetweenUs = CGeneral::LimitAngle(angleBetweenUs - angleOffset);
-
-			float closeness = -dist - 5.0f * Abs(angleBetweenUs);
-			if (priority) {
-				closeness += 5.0f;
-			}
-
-			if (closeness > *lastCloseness) {
-				*targetPtr = candidate;
-				*lastCloseness = closeness;
-			}
-		}
-	}
-}
-
-bool
-CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
-{
-	CEntity *nextTarget = nil;
-	float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
-	// nextTarget = nil; // duplicate
-	float lastCloseness = -10000.0f;
-	// CGeneral::GetATanOfXY(GetForward().x, GetForward().y); // unused
-#ifdef VC_PED_PORTS
-	CVector distVec = previousTarget->GetPosition() - TheCamera.GetPosition();
-#else
-	CVector distVec = previousTarget->GetPosition() - GetPosition();
-#endif
-	float referenceBeta = CGeneral::GetATanOfXY(distVec.x, distVec.y);
-
-	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
-		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
-		if (pedToCheck) {
-			if (pedToCheck != FindPlayerPed() && pedToCheck != previousTarget) {
-				if (!pedToCheck->DyingOrDead() && !pedToCheck->bInVehicle
-					&& pedToCheck->m_leader != FindPlayerPed() && OurPedCanSeeThisOne(pedToCheck)) {
-
-					EvaluateNeighbouringTarget(pedToCheck, &nextTarget, &lastCloseness,
-						weaponRange, referenceBeta, lookToLeft);
-				}
-			}
-		}
-	}
-	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
-		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
-		if (obj)
-			EvaluateNeighbouringTarget(obj, &nextTarget, &lastCloseness, weaponRange, referenceBeta, lookToLeft);
-	}
-	if (!nextTarget)
-		return false;
-
-	SetWeaponLockOnTarget(nextTarget);
-#ifdef VC_PED_PORTS
-	bDontAllowWeaponChange = true;
-#endif
-	SetPointGunAt(nextTarget);
-	return true;
-}
-
-bool
-CPlayerPed::FindWeaponLockOnTarget(void)
-{
-	CEntity *nextTarget = nil;
-	float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
-
-	if (m_pPointGunAt) {
-		CVector distVec = m_pPointGunAt->GetPosition() - GetPosition();
-		if (distVec.Magnitude2D() > weaponRange) {
-			SetWeaponLockOnTarget(nil);
-			return false;
-		} else {
-			return true;
-		}
-	}
-
-	// nextTarget = nil; // duplicate
-	float lastCloseness = -10000.0f;
-	float referenceBeta = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
-	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
-		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
-		if (pedToCheck) {
-			if (pedToCheck != FindPlayerPed()) {
-				if (!pedToCheck->DyingOrDead() && !pedToCheck->bInVehicle
-					&& pedToCheck->m_leader != FindPlayerPed() && OurPedCanSeeThisOne(pedToCheck)) {
-
-					EvaluateTarget(pedToCheck, &nextTarget, &lastCloseness,
-						weaponRange, referenceBeta, IsThisPedAttackingPlayer(pedToCheck));
-				}
-			}
-		}
-	}
-	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
-		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
-		if (obj)
-			EvaluateTarget(obj, &nextTarget, &lastCloseness, weaponRange, referenceBeta, false);
-	}
-	if (!nextTarget)
-		return false;
-
-	SetWeaponLockOnTarget(nextTarget);
-#ifdef VC_PED_PORTS
-	bDontAllowWeaponChange = true;
-#endif
-	SetPointGunAt(nextTarget);
-	return true;
+	return player->m_bHasLockOnTarget && !player->m_pPointGunAt;
 }
 
 static void
 StopAimingWithoutTarget(CPlayerPed *player)
 {
-	if (player->m_bHasLockOnTarget && !player->m_pPointGunAt) {
+	if (HasLostTarget(player)) {
 		TheCamera.ClearPlayerWeaponMode();
 		CWeaponEffects::ClearCrossHair();
 		player->ClearPointGunAt();
@@ -280,6 +130,53 @@ IsFirstPersonWeapon(CPlayerPed *player)
 		player->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE || player->GetWeapon()->m_eWeaponType == WEAPONTYPE_M16;
 }
 
+static bool
+IsAttackPressed(CPlayerPed *player, CPad *padUsed)
+{
+	return padUsed->GetWeapon() && player->m_nMoveState != PEDMOVE_SPRINT;
+}
+
+static bool
+TurnsWhileAiming(CWeaponInfo *weaponInfo, CPad *padUsed)
+{
+	return (padUsed->GetTarget() && weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) || padUsed->GetWeapon();
+}
+
+static bool
+CanAimFreely(CWeaponInfo *weaponInfo)
+{
+	return weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) || weaponInfo->IsFlagSet(WEAPONFLAG_1ST_PERSON) || weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS);
+}
+
+static bool
+IsNotPointingGun(CPlayerPed *player)
+{
+	return player->m_nPedState != PED_ATTACK && player->m_nPedState != PED_AIM_GUN;
+}
+
+static void
+MarkTargetPos(CPlayerPed *player, CVector &markPos)
+{
+	if (player->bCanPointGunAtTarget) {
+		CWeaponEffects::MarkTarget(markPos, 64, 0, 0, 255, 0.8f);
+	} else {
+		CWeaponEffects::MarkTarget(markPos, 64, 32, 0, 255, 0.8f);
+	}
+}
+
+static void
+LookWithCamera(CPlayerPed *player)
+{
+	player->m_fRotationCur = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+	player->SetHeading(player->m_fRotationCur);
+}
+
+static bool
+IsPedInVehicle(CPlayerPed *player)
+{
+	return player->m_pPointGunAt->IsPed() && ((CPed*)player->m_pPointGunAt)->bInVehicle;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -292,8 +189,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				SetPedState(PED_SNIPER_MODE);
 #ifdef FREE_CAM
 				if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
-					m_fRotationCur = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-					SetHeading(m_fRotationCur);
+					LookWithCamera(this);
 				}
 #endif
 				SetFirstPersonCamera(this);
@@ -306,7 +202,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		}
 	}
 
-	if (padUsed->GetWeapon() && m_nMoveState != PEDMOVE_SPRINT) {
+	if (IsAttackPressed(this, padUsed)) {
 		if (m_nSelectedWepSlot == m_currentWeapon) {
 			if (m_pPointGunAt) {
 #ifdef FREE_CAM
@@ -340,8 +236,8 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		CanUseSelectedWeapon(this)) {
 
 		// Weapons except throwable and melee ones
-		if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) || weaponInfo->IsFlagSet(WEAPONFLAG_1ST_PERSON) || weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS)) {
-			if ((padUsed->GetTarget() && weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) || padUsed->GetWeapon()) {
+		if (CanAimFreely(weaponInfo)) {
+			if (TurnsWhileAiming(weaponInfo, padUsed)) {
 				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
 				m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
@@ -358,7 +254,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 					SetLookTimer(INT32_MAX); // removing this makes head move for real, but I experinced some bugs.
 #endif
 					((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
-					if (m_nPedState != PED_ATTACK && m_nPedState != PED_AIM_GUN) {
+					if (IsNotPointingGun(this)) {
 						// This is a seperate ped state just for pointing gun. Used for target button
 						SetPointGunAt(nil);
 					}
@@ -413,7 +309,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #else
 				|| CCamera::m_bUseMouse3rdPerson
 #endif
-				|| m_pPointGunAt->IsPed() && ((CPed*)m_pPointGunAt)->bInVehicle) {
+				|| IsPedInVehicle(this)) {
 				ClearWeaponTarget();
 				return;
 			}
@@ -446,11 +342,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			markPos = m_pPointGunAt->GetPosition();
 		}
 #endif
-		if (bCanPointGunAtTarget) {
-			CWeaponEffects::MarkTarget(markPos, 64, 0, 0, 255, 0.8f);
-		} else {
-			CWeaponEffects::MarkTarget(markPos, 64, 32, 0, 255, 0.8f);
-		}
+		MarkTargetPos(this, markPos);
 	}
 	m_bHasLockOnTarget = m_pPointGunAt != nil;
 }

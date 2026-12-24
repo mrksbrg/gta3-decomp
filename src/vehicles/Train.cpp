@@ -148,6 +148,14 @@ KeepOpeningDoors(CTrain *train)
 }
 
 static void
+ShakePadInTrain(CTrain *train)
+{
+	if(train->m_fWagonPosition == 20.0f && train->m_fSpeed > 0.0001f)
+		if(Abs(TheCamera.GetPosition().z - train->GetPosition().z) < 15.0f)
+			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
+}
+
+static void
 PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, const CVector &posFront)
 {
 	train->SetPosition((posRear + posFront)/2.0f);
@@ -169,9 +177,7 @@ PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, con
 
 	train->m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
 
-	if(train->m_fWagonPosition == 20.0f && train->m_fSpeed > 0.0001f)
-		if(Abs(TheCamera.GetPosition().z - train->GetPosition().z) < 15.0f)
-			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
+	ShakePadInTrain(train);
 }
 
 static void
@@ -203,10 +209,49 @@ PlaceOnTrackAndMoveDoors(CTrain *train, float *engineTrackSpeed, const CVector &
 		}
 }
 
+static void
+RequestModelOnSameLevel(CTrain *train)
+{
+	if(FindPlayerCoors().z * train->GetPosition().z >= 0.0f)
+		CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
+}
+
+static void
+DeleteModelOfFarWagon(CTrain *train)
+{
+	if(train->m_rwObject)
+		train->DeleteRwObject();
+}
+
+static void
+RequestOrRemoveModel(CTrain *train)
+{
+	if(train->m_isFarAway){
+		DeleteModelOfFarWagon(train);
+	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
+		SetModelAgain(train);
+	}else{
+		RequestModelOnSameLevel(train);
+	}
+}
+
+static bool
+IsUpdatedLater(CTrain *train)
+{
+	return gbModelViewer || train->m_isFarAway && (CTimer::GetFrameCounter() + train->m_nWagonId) & 0xF;
+}
+
+static void
+WrapAroundTrack(float &position, float totalLengthOfTrack)
+{
+	if(position < 0.0f)
+		position += totalLengthOfTrack;
+}
+
 void
 CTrain::ProcessControl(void)
 {
-	if(gbModelViewer || m_isFarAway && (CTimer::GetFrameCounter() + m_nWagonId) & 0xF)
+	if(IsUpdatedLater(this))
 		return;
 
 	CTrainNode *trackNodes;
@@ -230,8 +275,7 @@ CTrain::ProcessControl(void)
 	}
 
 	float trackPositionRear = engineTrackPosition[m_nWagonGroup] - m_fWagonPosition;
-	if(trackPositionRear < 0.0f)
-		trackPositionRear += totalLengthOfTrack;
+	WrapAroundTrack(trackPositionRear, totalLengthOfTrack);
 
 	// Advance current node to appropriate position
 	float pos1, pos2;
@@ -255,8 +299,7 @@ CTrain::ProcessControl(void)
 		}
 	}
 	float dist = trackNodes[nextTrackNode].t - trackNodes[m_nCurTrackNode].t;
-	if(dist < 0.0f)
-		dist += totalLengthOfTrack;
+	WrapAroundTrack(dist, totalLengthOfTrack);
 	float f = (trackPositionRear - trackNodes[m_nCurTrackNode].t)/dist;
 	CVector posRear = (1.0f - f)*trackNodes[m_nCurTrackNode].p + f*trackNodes[nextTrackNode].p;
 
@@ -285,8 +328,7 @@ CTrain::ProcessControl(void)
 		}
 	}
 	dist = trackNodes[nextTrackNodeFront].t - trackNodes[curTrackNodeFront].t;
-	if(dist < 0.0f)
-		dist += totalLengthOfTrack;
+	WrapAroundTrack(dist, totalLengthOfTrack);
 	f = (trackPositionFront - trackNodes[curTrackNodeFront].t)/dist;
 	CVector posFront = (1.0f - f)*trackNodes[curTrackNodeFront].p + f*trackNodes[nextTrackNodeFront].p;
 
@@ -296,15 +338,7 @@ CTrain::ProcessControl(void)
 	UpdatePositionInWorld(this);
 
 	// request/remove model
-	if(m_isFarAway){
-		if(m_rwObject)
-			DeleteRwObject();
-	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
-		SetModelAgain(this);
-	}else{
-		if(FindPlayerCoors().z * GetPosition().z >= 0.0f)
-			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
-	}
+	RequestOrRemoveModel(this);
 
 	// Hit stuff
 	if(m_bIsFirstWagon && GetStatus()== STATUS_TRAIN_MOVING){
@@ -335,151 +369,10 @@ CTrain::ProcessControl(void)
 	}
 }
 
-static void
-NormaliseLookVector(CVector &lookVector, float camDist)
-{
-	if(camDist != 0.0f)
-		lookVector *= 1.0f/camDist;
-	else
-		lookVector = CVector(1.0f, 0.0f, 0.0f);
-}
-
-void
-CTrain::PreRender(void)
-{
-	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-
-	if(m_bIsFirstWagon){
-		CVector lookVector = GetPosition() - TheCamera.GetPosition();
-		float camDist = lookVector.Magnitude();
-		NormaliseLookVector(lookVector, camDist);
-		float behindness = DotProduct(lookVector, GetForward());
-
-		if(behindness < 0.0f){
-			// In front of train
-			CVector lightPos = mi->m_positions[TRAIN_POS_LIGHT_FRONT];
-			CVector lightR = GetMatrix() * lightPos;
-			CVector lightL = lightR;
-			lightL -= GetRight()*2.0f*lightPos.x;
-
-			float intensity = -0.4f*behindness + 0.2f;
-			float size = 1.0f - behindness;
-
-			if(behindness < -0.9f && camDist < 35.0f){
-				// directly in front
-				CCoronas::RegisterCorona((uintptr)this + 10, 255*intensity, 255*intensity, 255*intensity, 255,
-					lightL, size, 80.0f,
-					CCoronas::TYPE_NORMAL, CCoronas::FLARE_HEADLIGHTS, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-				CCoronas::RegisterCorona((uintptr)this + 11, 255*intensity, 255*intensity, 255*intensity, 255,
-					lightR, size, 80.0f,
-					CCoronas::TYPE_NORMAL, CCoronas::FLARE_HEADLIGHTS, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-			}else{
-				CCoronas::RegisterCorona((uintptr)this + 10, 255*intensity, 255*intensity, 255*intensity, 255,
-					lightL, size, 80.0f,
-					CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-				CCoronas::RegisterCorona((uintptr)this + 11, 255*intensity, 255*intensity, 255*intensity, 255,
-					lightR, size, 80.0f,
-					CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-			}
-		}
-	}
-
-	if(m_bIsLastWagon){
-		CVector lightPos = mi->m_positions[TRAIN_POS_LIGHT_REAR];
-		CVector lightR = GetMatrix() * lightPos;
-		CVector lightL = lightR;
-		lightL -= GetRight()*2.0f*lightPos.x;
-
-		CCoronas::RegisterCorona((uintptr)this + 12, 255, 0, 0, 255,
-			lightL, 1.0f, 80.0f,
-			CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-		CCoronas::RegisterCorona((uintptr)this + 13, 255, 0, 0, 255,
-			lightR, 1.0f, 80.0f,
-			CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-	}
-}
-
-void
-CTrain::Render(void)
-{
-	CEntity::Render();
-}
-
-void
-CTrain::TrainHitStuff(CPtrList &list)
-{
-	CPtrNode *node;
-	CPhysical *phys;
-
-	for(node = list.first; node; node = node->next){
-		phys = (CPhysical*)node->item;
-		if(phys != this && Abs(this->GetPosition().z - phys->GetPosition().z) < 1.5f)
-			phys->bHitByTrain = true;
-	}
-}
-
-static bool
-IsFreeEntryPosition(CTrain *train, int i)
-{
-	return (i == TRAIN_POS_LEFT_ENTRY || i == TRAIN_POS_MID_ENTRY || i == TRAIN_POS_RIGHT_ENTRY) && train->pPassengers[i] == nil;
-}
-
-void
-CTrain::AddPassenger(CPed *ped)
-{
-	int i = ped->m_vehDoor;
-	if(IsFreeEntryPosition(this, i)){
-		pPassengers[i] = ped;
-		m_nNumPassengers++;
-	}else{
-		for(i = 0; i < 6; i++)
-			if(pPassengers[i] == nil){
-				pPassengers[i] = ped;
-				m_nNumPassengers++;
-				return;
-			}
-	}
-}
-
-void
-CTrain::OpenTrainDoor(float ratio)
-{
-	if(m_rwObject == nil)
-		return;
-
-	CMatrix doorL(RwFrameGetMatrix(m_aTrainNodes[TRAIN_DOOR_LHS]));
-	CMatrix doorR(RwFrameGetMatrix(m_aTrainNodes[TRAIN_DOOR_RHS]));
-	CVector posL = doorL.GetPosition();
-	CVector posR = doorR.GetPosition();
-
-	bool isClosed = Doors[0].IsClosed();	// useless
-
-	Doors[0].Open(ratio);
-	Doors[1].Open(ratio);
-
-	if(isClosed)
-		Doors[0].RetTranslationWhenClosed();	// useless
-
-	posL.y = Doors[0].m_fPosn;
-	posR.y = Doors[1].m_fPosn;
-
-	doorL.SetTranslate(posL);
-	doorR.SetTranslate(posR);
-
-	doorL.UpdateRW();
-	doorR.UpdateRW();
-}
-
 
 
 static void
-StoreStationCoors()
+StoreElTrainStationCoors()
 {
 	int i, j;
 
@@ -487,10 +380,24 @@ StoreStationCoors()
 		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
 		CTrain::aStationCoors[i] = pTrackNodes[j].p;
 	}
+}
+
+static void
+StoreSubwayStationCoors()
+{
+	int i, j;
+
 	for(i = 0; i < 4; i++){
 		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
 		CTrain::aStationCoors_S[i] = pTrackNodes_S[j].p;
 	}
+}
+
+static void
+StoreStationCoors()
+{
+	StoreElTrainStationCoors();
+	StoreSubwayStationCoors();
 }
 
 void
@@ -566,141 +473,6 @@ CTrain::Shutdown(void)
 	pTrackNodes_S = nil;
 }
 
-static void
-MoveNodesFromCenter(CTrainNode **nodes, int16 *numNodes, float toCenter)
-{
-	CVector fwd;
-	int i;
-
-	for(i = 0; i < *numNodes; i++){
-		if(i == *numNodes-1)
-			fwd = (*nodes)[0].p - (*nodes)[i].p;
-		else
-			fwd = (*nodes)[i+1].p - (*nodes)[i].p;
-		CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-		right.Normalise();
-		(*nodes)[i].p -= right*toCenter;
-	}
-}
-
-void
-CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
-		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
-{
-	bool readingFile = false;
-	int bp, lp;
-	int i, tmp;
-
-	if(*nodes == nil){
-		readingFile = true;
-
-		CFileMgr::LoadFile(filename, work_buff, sizeof(work_buff), "r");
-		*gString = '\0';
-		for(bp = 0, lp = 0; work_buff[bp] != '\n'; bp++, lp++)
-			gString[lp] = work_buff[bp];
-		bp++;
-		// BUG: game doesn't terminate string and uses numNodes in sscanf directly
-		gString[lp] = '\0';
-		sscanf(gString, "%d", &tmp);
-		*numNodes = tmp;
-		*nodes = new CTrainNode[*numNodes];
-
-		for(i = 0; i < *numNodes; i++){
-			*gString = '\0';
-			for(lp = 0; work_buff[bp] != '\n'; bp++, lp++)
-				gString[lp] = work_buff[bp];
-			bp++;
-			// BUG: game doesn't terminate string
-			gString[lp] = '\0';
-			sscanf(gString, "%f %f %f", &(*nodes)[i].p.x, &(*nodes)[i].p.y, &(*nodes)[i].p.z);
-		}
-
-		// Coordinates are of one of the rails, but we want the center
-		float toCenter = rightRail ? 0.9f : -0.9f;
-		MoveNodesFromCenter(nodes, numNodes, toCenter);
-	}
-
-	// Calculate length of segments and track
-	float t = 0.0f;
-	for(i = 0; i < *numNodes; i++){
-		(*nodes)[i].t = t;
-		t += ((*nodes)[(i+1) % (*numNodes)].p - (*nodes)[i].p).Magnitude2D();
-	}
-	*totalLength = t;
-
-	// Find correct z values
-	if(readingFile){
-		CColPoint colpoint;
-		CEntity *entity;
-		for(i = 0; i < *numNodes; i++){
-			CVector p = (*nodes)[i].p;
-			p.z += 1.0f;
-			if(CWorld::ProcessVerticalLine(p, p.z-0.5f, colpoint, entity, true, false, false, false, true, false, nil))
-				(*nodes)[i].p.z = colpoint.point.z;
-			(*nodes)[i].p.z += 0.2f;
-		}
-	}
-
-	// Create animation for stopping at stations
-	// TODO: figure out magic numbers?
-	float position = 0.0f;
-	float time = 0.0f;
-	int j = 0;
-	for(i = 0; i < numStations; i++){
-		// Start at full speed
-		interpLines[j].type = 1;
-		interpLines[j].time = time;
-		interpLines[j].position = position;
-		interpLines[j].speed = 15.0f;
-		interpLines[j].acceleration = 0.0f;
-		j++;
-		// distance to next keyframe
-		float dist = (stationDists[i]-40.0f) - position;
-		time += dist/15.0f;
-		position += dist;
-
-		// Now slow down 40 units before stop
-		interpLines[j].type = 2;
-		interpLines[j].time = time;
-		interpLines[j].position = position;
-		interpLines[j].speed = 15.0f;
-		interpLines[j].acceleration = -45.0f/32.0f;
-		j++;
-		time += 80.0f/15.0f;
-		position += 40.0f;	// at station
-
-		// stopping
-		interpLines[j].type = 0;
-		interpLines[j].time = time;
-		interpLines[j].position = position;
-		interpLines[j].speed = 0.0f;
-		interpLines[j].acceleration = 0.0f;
-		j++;
-		time += 25.0f;
-
-		// accelerate again
-		interpLines[j].type = 2;
-		interpLines[j].time = time;
-		interpLines[j].position = position;
-		interpLines[j].speed = 0.0f;
-		interpLines[j].acceleration = 45.0f/32.0f;
-		j++;
-		time += 80.0f/15.0f;
-		position += 40.0f;	// after station
-	}
-	// last keyframe
-	interpLines[j].type = 1;
-	interpLines[j].time = time;
-	interpLines[j].position = position;
-	interpLines[j].speed = 15.0f;
-	interpLines[j].acceleration = 0.0f;
-	j++;
-	*totalDuration = time + (*totalLength - position)/15.0f;
-
-	// end
-	interpLines[j].time = *totalDuration;
-}
-
 void
 PlayAnnouncement(uint8 sound, uint8 station)
 {
@@ -712,6 +484,13 @@ PlayAnnouncement(uint8 sound, uint8 station)
 	DMAudio.CreateOneShotScriptObject(obj);
 }
 
+static void
+WrapAtStartOfTrack(float &preDist)
+{
+	if (preDist < 0.0f)
+		preDist += TotalLengthOfTrack;
+}
+
 void
 ProcessTrainAnnouncements(void)
 {
@@ -719,8 +498,7 @@ ProcessTrainAnnouncements(void)
 		for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
 			if (!bTrainArrivalAnnounced[i]) {
 				float preDist = StationDist[i] - 100.0f;
-				if (preDist < 0.0f)
-					preDist += TotalLengthOfTrack;
+				WrapAtStartOfTrack(preDist);
 				if (EngineTrackPosition[j] > preDist && EngineTrackPosition[j] < StationDist[i]) {
 					bTrainArrivalAnnounced[i] = true;
 					PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);

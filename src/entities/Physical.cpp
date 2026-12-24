@@ -17,11 +17,19 @@
 #include "Automobile.h"
 #include "Physical.h"
 #include "Bike.h"
-
-CPhysical::CPhysical(void)
+static void
+ClearCollisionRecords(CPhysical *physical)
 {
 	int i;
 
+	physical->m_nCollisionRecords = 0;
+	for(i = 0; i < 6; i++)
+		physical->m_aCollisionRecords[i] = nil;
+}
+
+
+CPhysical::CPhysical(void)
+{
 #ifdef FIX_BUGS
 	m_nLastTimeCollided = 0;
 #endif
@@ -37,9 +45,7 @@ CPhysical::CPhysical(void)
 	m_movingListNode = nil;
 	m_nStaticFrames = 0;
 
-	m_nCollisionRecords = 0;
-	for(i = 0; i < 6; i++)
-		m_aCollisionRecords[i] = nil;
+	ClearCollisionRecords(this);
 
 	m_bIsVehicleBeingShifted = false;
 
@@ -77,150 +83,6 @@ CPhysical::CPhysical(void)
 CPhysical::~CPhysical(void)
 {
 	m_entryInfoList.Flush();
-}
-
-void
-CPhysical::Add(void)
-{
-	int x, xstart, xmid, xend;
-	int y, ystart, ymid, yend;
-	CSector *s;
-	CPtrList *list;
-
-	CRect bounds = GetBoundRect();
-	xstart = CWorld::GetSectorIndexX(bounds.left);
-	xend   = CWorld::GetSectorIndexX(bounds.right);
-	xmid   = CWorld::GetSectorIndexX((bounds.left + bounds.right)/2.0f);
-	ystart = CWorld::GetSectorIndexY(bounds.top);
-	yend   = CWorld::GetSectorIndexY(bounds.bottom);
-	ymid   = CWorld::GetSectorIndexY((bounds.top + bounds.bottom)/2.0f);
-	assert(xstart >= 0);
-	assert(xend < NUMSECTORS_X);
-	assert(ystart >= 0);
-	assert(yend < NUMSECTORS_Y);
-
-	for(y = ystart; y <= yend; y++)
-		for(x = xstart; x <= xend; x++){
-			s = CWorld::GetSector(x, y);
-			if(x == xmid && y == ymid) switch(m_type){
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS];
-				break;
-			default:
-				assert(0);
-			}else switch(m_type){
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-				break;
-			default:
-				assert(0);
-			}
-			CPtrNode *node = list->InsertItem(this);
-			assert(node);
-			m_entryInfoList.InsertItem(list, node, s);
-		}
-}
-
-void
-CPhysical::Remove(void)
-{
-	CEntryInfoNode *node, *next;
-	for(node = m_entryInfoList.first; node; node = next){
-		next = node->next;
-		node->list->DeleteNode(node->listnode);
-		m_entryInfoList.DeleteNode(node);
-	}
-}
-
-void
-CPhysical::RemoveAndAdd(void)
-{
-	int x, xstart, xmid, xend;
-	int y, ystart, ymid, yend;
-	CSector *s;
-	CPtrList *list;
-
-	CRect bounds = GetBoundRect();
-	xstart = CWorld::GetSectorIndexX(bounds.left);
-	xend   = CWorld::GetSectorIndexX(bounds.right);
-	xmid   = CWorld::GetSectorIndexX((bounds.left + bounds.right)/2.0f);
-	ystart = CWorld::GetSectorIndexY(bounds.top);
-	yend   = CWorld::GetSectorIndexY(bounds.bottom);
-	ymid   = CWorld::GetSectorIndexY((bounds.top + bounds.bottom)/2.0f);
-	assert(xstart >= 0);
-	assert(xend < NUMSECTORS_X);
-	assert(ystart >= 0);
-	assert(yend < NUMSECTORS_Y);
-
-	// we'll try to recycle nodes from here
-	CEntryInfoNode *next = m_entryInfoList.first;
-
-	for(y = ystart; y <= yend; y++)
-		for(x = xstart; x <= xend; x++){
-			s = CWorld::GetSector(x, y);
-			if(x == xmid && y == ymid) switch(m_type){
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS];
-				break;
-			}else switch(m_type){
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-				break;
-			}
-			if(next){
-				// If we still have old nodes, use them
-				next->list->RemoveNode(next->listnode);
-				list->InsertNode(next->listnode);
-				next->list = list;
-				next->sector = s;
-				next = next->next;
-			}else{
-				CPtrNode *node = list->InsertItem(this);
-				m_entryInfoList.InsertItem(list, node, s);
-			}
-		}
-
-	// Remove old nodes we no longer need
-	CEntryInfoNode *node;
-	for(node = next; node; node = next){
-		next = node->next;
-		node->list->DeleteNode(node->listnode);
-		m_entryInfoList.DeleteNode(node);
-	}
-}
-
-CRect
-CPhysical::GetBoundRect(void)
-{
-	CVector center;
-	float radius;
-	center = GetBoundCentre();
-	radius = GetBoundRadius();
-	return CRect(center.x-radius, center.y-radius, center.x+radius, center.y+radius);
 }
 
 void
@@ -308,16 +170,24 @@ CPhysical::GetHasCollidedWith(CEntity *ent)
 	return false;
 }
 
+static void
+RemoveCollisionRecord(CPhysical *physical, int i)
+{
+	int j;
+
+	for(j = i; j < physical->m_nCollisionRecords-1; j++)
+		physical->m_aCollisionRecords[j] = physical->m_aCollisionRecords[j+1];
+	physical->m_nCollisionRecords--;
+}
+
 void
 CPhysical::RemoveRefsToEntity(CEntity *ent)
 {
-	int i = 0, j;
+	int i = 0;
 
 	while(i < m_nCollisionRecords) {
 		if(m_aCollisionRecords[i] == ent){
-			for(j = i; j < m_nCollisionRecords-1; j++)
-				m_aCollisionRecords[j] = m_aCollisionRecords[j+1];
-			m_nCollisionRecords--;
+			RemoveCollisionRecord(this, i);
 		} else
 			i++;
 	}
@@ -357,6 +227,12 @@ CPhysical::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 	return numSpheres;
 }
 
+static bool
+CanFallAsleep(CPhysical *physical)
+{
+	return physical->IsObject() || physical->IsPed() && !physical->bPedPhysics;
+}
+
 void
 CPhysical::ProcessControl(void)
 {
@@ -377,8 +253,7 @@ CPhysical::ProcessControl(void)
 	m_pDamageEntity = nil;
 
 	if(!bIsStuck){
-		if(IsObject() ||
-		   IsPed() && !bPedPhysics){
+		if(CanFallAsleep(this)){
 			m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + m_vecMoveSpeed)/2.0f;
 			m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
 			float step = CTimer::GetTimeStep() * 0.003f;

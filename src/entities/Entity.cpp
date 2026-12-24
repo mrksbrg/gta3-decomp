@@ -168,23 +168,24 @@ CEntity::DeleteRwObject(void)
 	RwFrame *f;
 
 	GetMatrix().Detach();
-	if(m_rwObject){
-		if(RwObjectGetType(m_rwObject) == rpATOMIC){
-			f = RpAtomicGetFrame((RpAtomic*)m_rwObject);
-			RpAtomicDestroy((RpAtomic*)m_rwObject);
-			RwFrameDestroy(f);
-		}else if(RwObjectGetType(m_rwObject) == rpCLUMP){
+	if(!m_rwObject)
+		return;
+
+	if(RwObjectGetType(m_rwObject) == rpATOMIC){
+		f = RpAtomicGetFrame((RpAtomic*)m_rwObject);
+		RpAtomicDestroy((RpAtomic*)m_rwObject);
+		RwFrameDestroy(f);
+	}else if(RwObjectGetType(m_rwObject) == rpCLUMP){
 #ifdef PED_SKIN
-			if(IsClumpSkinned((RpClump*)m_rwObject))
-				RpClumpForAllAtomics((RpClump*)m_rwObject, AtomicRemoveAnimFromSkinCB, nil);
+		if(IsClumpSkinned((RpClump*)m_rwObject))
+			RpClumpForAllAtomics((RpClump*)m_rwObject, AtomicRemoveAnimFromSkinCB, nil);
 #endif
-			RpClumpDestroy((RpClump*)m_rwObject);
-		}
-		m_rwObject = nil;
-		CModelInfo::GetModelInfo(m_modelIndex)->RemoveRef();
-		if(IsBuilding())
-			gBuildings--;
+		RpClumpDestroy((RpClump*)m_rwObject);
 	}
+	m_rwObject = nil;
+	CModelInfo::GetModelInfo(m_modelIndex)->RemoveRef();
+	if(IsBuilding())
+		gBuildings--;
 }
 
 CRect
@@ -287,20 +288,75 @@ IsMineModel(int32 mi)
 		mi == MI_BRIEFCASE;
 }
 
+static void
+PreRenderBuilding(CEntity *entity)
+{
+	if(entity->GetModelIndex() == MI_RAILTRACKS){
+		CShadows::StoreShadowForPole(entity, 0.0f, -10.949f, 5.0f, 8.0f, 1.0f, 0);
+		CShadows::StoreShadowForPole(entity, 0.0f, 10.949f, 5.0f, 8.0f, 1.0f, 1);
+	}else if(IsTreeModel(entity->GetModelIndex())){
+		CShadows::StoreShadowForTree(entity);
+		entity->ModifyMatrixForTreeInWind();
+	}else if(IsBannerModel(entity->GetModelIndex())){
+		entity->ModifyMatrixForBannerInWind();
+	}
+}
+
+static void
+StoreLampPostShadow(CEntity *entity)
+{
+	if(entity->GetModelIndex() == MI_TRAFFICLIGHTS){
+		CTrafficLights::DisplayActualLight(entity);
+		CShadows::StoreShadowForPole(entity, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
+	}else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS1)
+		CShadows::StoreShadowForPole(entity, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS2)
+		CShadows::StoreShadowForPole(entity, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS3)
+		CShadows::StoreShadowForPole(entity, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_DOUBLESTREETLIGHTS)
+		CShadows::StoreShadowForPole(entity, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_STREETLAMP1 ||
+	        entity->GetModelIndex() == MI_STREETLAMP2)
+		CShadows::StoreShadowForPole(entity, 0.0f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+}
+
+static void
+PreRenderPickup(CEntity *entity)
+{
+	if(((CObject*)entity)->bIsPickup){
+		CPickups::DoPickUpEffects(entity);
+		entity->GetMatrix().UpdateRW();
+		entity->UpdateRwFrame();
+	}else if(entity->GetModelIndex() == MI_GRENADE){
+		CMotionBlurStreaks::RegisterStreak((uintptr)entity,
+			100, 100, 100,
+			entity->GetPosition() - 0.07f*TheCamera.GetRight(),
+			entity->GetPosition() + 0.07f*TheCamera.GetRight());
+	}else if(entity->GetModelIndex() == MI_MOLOTOV){
+		CMotionBlurStreaks::RegisterStreak((uintptr)entity,
+			0, 100, 0,
+			entity->GetPosition() - 0.07f*TheCamera.GetRight(),
+			entity->GetPosition() + 0.07f*TheCamera.GetRight());
+	}
+}
+
+static void
+PreRenderMine(CEntity *entity)
+{
+	if(((CObject*)entity)->bIsPickup){
+		CPickups::DoMineEffects(entity);
+		entity->GetMatrix().UpdateRW();
+		entity->UpdateRwFrame();
+	}
+}
+
 void
 CEntity::PreRender(void)
 {
 	switch(m_type){
 	case ENTITY_TYPE_BUILDING:
-		if(GetModelIndex() == MI_RAILTRACKS){
-			CShadows::StoreShadowForPole(this, 0.0f, -10.949f, 5.0f, 8.0f, 1.0f, 0);
-			CShadows::StoreShadowForPole(this, 0.0f, 10.949f, 5.0f, 8.0f, 1.0f, 1);
-		}else if(IsTreeModel(GetModelIndex())){
-			CShadows::StoreShadowForTree(this);
-			ModifyMatrixForTreeInWind();
-		}else if(IsBannerModel(GetModelIndex())){
-			ModifyMatrixForBannerInWind();
-		}
+		PreRenderBuilding(this);
 		break;
 	case ENTITY_TYPE_OBJECT:
 		if(GetModelIndex() == MI_COLLECTABLE1){
@@ -312,27 +368,9 @@ CEntity::PreRender(void)
 			GetMatrix().UpdateRW();
 			UpdateRwFrame();
 		}else if(IsMineModel(GetModelIndex())){
-			if(((CObject*)this)->bIsPickup){
-				CPickups::DoMineEffects(this);
-				GetMatrix().UpdateRW();
-				UpdateRwFrame();
-			}
+			PreRenderMine(this);
 		}else if(IsPickupModel(GetModelIndex())){
-			if(((CObject*)this)->bIsPickup){
-				CPickups::DoPickUpEffects(this);
-				GetMatrix().UpdateRW();
-				UpdateRwFrame();
-			}else if(GetModelIndex() == MI_GRENADE){
-				CMotionBlurStreaks::RegisterStreak((uintptr)this,
-					100, 100, 100,
-					GetPosition() - 0.07f*TheCamera.GetRight(),
-					GetPosition() + 0.07f*TheCamera.GetRight());
-			}else if(GetModelIndex() == MI_MOLOTOV){
-				CMotionBlurStreaks::RegisterStreak((uintptr)this,
-					0, 100, 0,
-					GetPosition() - 0.07f*TheCamera.GetRight(),
-					GetPosition() + 0.07f*TheCamera.GetRight());
-			}
+			PreRenderPickup(this);
 		}else if(GetModelIndex() == MI_MISSILE){
 			CVector pos = GetPosition();
 			float flicker = (CGeneral::GetRandomNumber() & 0xF)/(float)0x10;
@@ -358,20 +396,7 @@ CEntity::PreRender(void)
 		}
 		// fall through
 	case ENTITY_TYPE_DUMMY:
-		if(GetModelIndex() == MI_TRAFFICLIGHTS){
-			CTrafficLights::DisplayActualLight(this);
-			CShadows::StoreShadowForPole(this, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
-		}else if(GetModelIndex() == MI_SINGLESTREETLIGHTS1)
-			CShadows::StoreShadowForPole(this, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_SINGLESTREETLIGHTS2)
-			CShadows::StoreShadowForPole(this, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_SINGLESTREETLIGHTS3)
-			CShadows::StoreShadowForPole(this, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_DOUBLESTREETLIGHTS)
-			CShadows::StoreShadowForPole(this, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_STREETLAMP1 ||
-		        GetModelIndex() == MI_STREETLAMP2)
-			CShadows::StoreShadowForPole(this, 0.0f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+		StoreLampPostShadow(this);
 		break;
 	}
 
@@ -464,6 +489,28 @@ CEntity::GetIsOnScreenComplex(void)
 	return TheCamera.IsBoxVisible(boundBox, &TheCamera.GetCameraMatrix());
 }
 
+static void
+GetOverlapList(CSector *s, uint32 type, CPtrList *&list)
+{
+	switch(type){
+	case ENTITY_TYPE_BUILDING:
+		list = &s->m_lists[ENTITYLIST_BUILDINGS_OVERLAP];
+		break;
+	case ENTITY_TYPE_VEHICLE:
+		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
+		break;
+	case ENTITY_TYPE_PED:
+		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
+		break;
+	case ENTITY_TYPE_OBJECT:
+		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
+		break;
+	case ENTITY_TYPE_DUMMY:
+		list = &s->m_lists[ENTITYLIST_DUMMIES_OVERLAP];
+		break;
+	}
+}
+
 static CPtrList*
 GetSectorList(CSector *s, uint32 type, bool isMiddle)
 {
@@ -485,23 +532,8 @@ GetSectorList(CSector *s, uint32 type, bool isMiddle)
 	case ENTITY_TYPE_DUMMY:
 		list = &s->m_lists[ENTITYLIST_DUMMIES];
 		break;
-	}else switch(type){
-	case ENTITY_TYPE_BUILDING:
-		list = &s->m_lists[ENTITYLIST_BUILDINGS_OVERLAP];
-		break;
-	case ENTITY_TYPE_VEHICLE:
-		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-		break;
-	case ENTITY_TYPE_PED:
-		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-		break;
-	case ENTITY_TYPE_OBJECT:
-		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-		break;
-	case ENTITY_TYPE_DUMMY:
-		list = &s->m_lists[ENTITYLIST_DUMMIES_OVERLAP];
-		break;
-	}
+	}else
+		GetOverlapList(s, type, list);
 	return list;
 }
 

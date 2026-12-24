@@ -46,6 +46,16 @@ cMusicManager::cMusicManager()
 	bHasStarted = FALSE;
 }
 
+static void
+InitialiseTracks(cMusicManager *manager, int pos)
+{
+	for (int i = 0; i < TOTAL_STREAMED_SOUNDS; i++) {
+		manager->m_aTracks[i].m_nLength = SampleManager.GetStreamedFileLength(i);
+		manager->m_aTracks[i].m_nPosition = pos * AudioManager.m_anRandomTable[i % 5] % manager->m_aTracks[i].m_nLength;
+		manager->m_aTracks[i].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+}
+
 bool8
 cMusicManager::Initialise()
 {
@@ -103,11 +113,7 @@ cMusicManager::Initialise()
 		}
 #endif
 
-		for (int i = 0; i < TOTAL_STREAMED_SOUNDS; i++) {
-			m_aTracks[i].m_nLength = SampleManager.GetStreamedFileLength(i);
-			m_aTracks[i].m_nPosition = pos * AudioManager.m_anRandomTable[i % 5] % m_aTracks[i].m_nLength;
-			m_aTracks[i].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-		}
+		InitialiseTracks(this, pos);
 
 		m_bResetTimers = FALSE;
 		m_nResetTime = 0;
@@ -125,16 +131,22 @@ cMusicManager::Initialise()
 	return m_bIsInitialised;
 }
 
+static void
+ForgetStreamedTrack(cMusicManager *manager)
+{
+	if (SampleManager.IsStreamPlaying()) {
+		SampleManager.StopStreamedFile();
+		manager->m_nNextTrack = NO_TRACK;
+		manager->m_nPlayingTrack = NO_TRACK;
+	}
+}
+
 void
 cMusicManager::Terminate()
 {
 	if (!IsInitialised()) return;
 
-	if (SampleManager.IsStreamPlaying()) {
-		SampleManager.StopStreamedFile();
-		m_nNextTrack = NO_TRACK;
-		m_nPlayingTrack = NO_TRACK;
-	}
+	ForgetStreamedTrack(this);
 	m_bIsInitialised = FALSE;
 }
 
@@ -145,13 +157,19 @@ IsModeChange(uint8 mode, uint8 mode2, uint8 musicMode)
 }
 
 static void
+RememberTrackPosition(cMusicManager *manager)
+{
+	if (manager->m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
+		manager->m_aTracks[manager->m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+		manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+}
+
+static void
 StopCurrentTrack(cMusicManager *manager)
 {
 	if (SampleManager.IsStreamPlaying()) {
-		if (manager->m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
-			manager->m_aTracks[manager->m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-			manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-		}
+		RememberTrackPosition(manager);
 		SampleManager.StopStreamedFile();
 	}
 }
@@ -180,30 +198,31 @@ cMusicManager::ChangeMusicMode(uint8 mode)
 	default: return;
 	}
 
-	if (IsModeChange(mode, mode2, m_nMusicMode)) {
-		switch (mode)
-		{
-		case MUSICMODE_FRONTEND:
-		case MUSICMODE_GAME:
-		case MUSICMODE_CUTSCENE:
-		case MUSICMODE_DISABLED:
-			StopCurrentTrack(this);
-			m_nNextTrack = NO_TRACK;
-			m_nPlayingTrack = NO_TRACK;
-			m_bFrontendTrackFinished = FALSE;
-			m_bPlayInFrontend = FALSE;
-			m_bSetNextStation = FALSE;
-			m_bPreviousPlayerInCar = FALSE;
-			m_bPlayerInCar = FALSE;
-			m_bAnnouncementInProgress = FALSE;
-			m_nTimer = m_nLastTrackServiceTime = CTimer::GetTimeInMillisecondsPauseMode();
-			m_bDoTrackService = FALSE;
-			m_bIgnoreTimeDelay = TRUE;
-			m_bVerifyAmbienceTrackStartedToPlay = FALSE;
-			m_nMusicMode = mode2;
-			break;
-		default: return;
-		}
+	if (!IsModeChange(mode, mode2, m_nMusicMode))
+		return;
+
+	switch (mode)
+	{
+	case MUSICMODE_FRONTEND:
+	case MUSICMODE_GAME:
+	case MUSICMODE_CUTSCENE:
+	case MUSICMODE_DISABLED:
+		StopCurrentTrack(this);
+		m_nNextTrack = NO_TRACK;
+		m_nPlayingTrack = NO_TRACK;
+		m_bFrontendTrackFinished = FALSE;
+		m_bPlayInFrontend = FALSE;
+		m_bSetNextStation = FALSE;
+		m_bPreviousPlayerInCar = FALSE;
+		m_bPlayerInCar = FALSE;
+		m_bAnnouncementInProgress = FALSE;
+		m_nTimer = m_nLastTrackServiceTime = CTimer::GetTimeInMillisecondsPauseMode();
+		m_bDoTrackService = FALSE;
+		m_bIgnoreTimeDelay = TRUE;
+		m_bVerifyAmbienceTrackStartedToPlay = FALSE;
+		m_nMusicMode = mode2;
+		break;
+	default: return;
 	}
 }
 
@@ -229,15 +248,49 @@ cMusicManager::ResetTimers(uint32 time)
 	m_nResetTime = time;
 }
 
+static bool
+IsTimeForTrackService(cMusicManager *manager)
+{
+	return manager->m_nTimer > (manager->m_nLastTrackServiceTime + 2000) || manager->m_bIgnoreTimeDelay;
+}
+
+static void
+DecideOnTrackService(cMusicManager *manager)
+{
+	if (IsTimeForTrackService(manager)) {
+		manager->m_bIgnoreTimeDelay = FALSE;
+		manager->m_bDoTrackService = TRUE;
+		manager->m_nLastTrackServiceTime = manager->m_nTimer;
+	} else manager->m_bDoTrackService = FALSE;
+}
+
+static void
+ResetTrackServiceTime(cMusicManager *manager)
+{
+	if (manager->m_bResetTimers) {
+		manager->m_bResetTimers = FALSE;
+		manager->m_nLastTrackServiceTime = manager->m_nResetTime;
+	}
+}
+
+static bool
+IsOutOfUse(cMusicManager *manager)
+{
+	return !manager->m_bIsInitialised || manager->m_bDisabled;
+}
+
+static bool
+HasToStopStream(cMusicManager *manager)
+{
+	return manager->m_nNextTrack == NO_TRACK && SampleManager.IsStreamPlaying();
+}
+
 void
 cMusicManager::Service()
 {
-	if (m_bResetTimers) {
-		m_bResetTimers = FALSE;
-		m_nLastTrackServiceTime = m_nResetTime;
-	}
+	ResetTrackServiceTime(this);
 
-	if (!m_bIsInitialised || m_bDisabled) return;
+	if (IsOutOfUse(this)) return;
 
 	if (m_nMusicMode == MUSICMODE_CUTSCENE) {
 		SampleManager.SetStreamedVolumeAndPan(MAX_VOLUME, 63, TRUE);
@@ -245,297 +298,12 @@ cMusicManager::Service()
 	}
 
 	m_nTimer = CTimer::GetTimeInMillisecondsPauseMode();
-	if (m_nTimer > (m_nLastTrackServiceTime + 2000) || m_bIgnoreTimeDelay) {
-		m_bIgnoreTimeDelay = FALSE;
-		m_bDoTrackService = TRUE;
-		m_nLastTrackServiceTime = m_nTimer;
-	} else m_bDoTrackService = FALSE;
+	DecideOnTrackService(this);
 
-	if (m_nNextTrack == NO_TRACK && SampleManager.IsStreamPlaying())
+	if (HasToStopStream(this))
 		SampleManager.StopStreamedFile();
 	else switch (m_nMusicMode) {
 		case MUSICMODE_FRONTEND: ServiceFrontEndMode(); break;
 		case MUSICMODE_GAME: ServiceGameMode(); break;
 		}
-}
-
-static void
-ReturnToGameMusic(cMusicManager *manager)
-{
-	switch (manager->m_nNextTrack)
-	{
-	case STREAMED_SOUND_MISSION_COMPLETED:
-		if (!AudioManager.m_bIsPaused)
-			manager->ChangeMusicMode(MUSICMODE_GAME);
-		break;
-	case STREAMED_SOUND_GAME_COMPLETED:
-		manager->ChangeMusicMode(MUSICMODE_GAME);
-		break;
-	default:
-		break;
-	}
-}
-
-void
-cMusicManager::ServiceFrontEndMode()
-{
-#ifdef PAUSE_RADIO_IN_FRONTEND
-	// pause radio
-	for (uint32 i = STREAMED_SOUND_RADIO_HEAD; i < STREAMED_SOUND_CUTSCENE_LUIGI1_LG; i++)
-		m_aTracks[i].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-#endif
-
-	if (m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
-		if (m_bFrontendTrackFinished) {
-			if (!SampleManager.IsStreamPlaying()) {
-				ReturnToGameMusic(this);
-				m_nNextTrack = NO_TRACK;
-				m_nPlayingTrack = NO_TRACK;
-			}
-		} else if (bHasStarted) {
-			if (!SampleManager.IsStreamPlaying())
-				SampleManager.StartStreamedFile(m_nNextTrack, 0);
-		} else {
-			SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-			if (!SampleManager.StartStreamedFile(m_nNextTrack, m_nNextTrack < NUM_RADIOS ? GetTrackStartPos(m_nNextTrack) : 0))
-				return;
-			SampleManager.SetStreamedVolumeAndPan(100, 63, FALSE);
-			if (m_bPlayInFrontend) bHasStarted = TRUE;
-			else m_bFrontendTrackFinished = TRUE;
-		}
-	}
-	if (SampleManager.IsStreamPlaying())
-		SampleManager.SetStreamedVolumeAndPan((CPad::GetPad(0)->bDisplayNoControllerMessage || CPad::GetPad(0)->bObsoleteControllerMessage) ? 0 : 100, 63, FALSE);
-}
-
-static void
-SetSlowMotionVolume()
-{
-	uint8 volume;
-	float DistToTargetSq = (TheCamera.pTargetEntity->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
-	if (DistToTargetSq >= SQR(55.0f)) {
-		SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-	} else if (DistToTargetSq >= SQR(10.0f)) {
-		volume = ((45.0f - (Sqrt(DistToTargetSq) - 10.0f)) / 45.0f * 100.0f);
-		uint8 pan;
-		if (AudioManager.ShouldDuckMissionAudio())
-			volume /= 4;
-		if (volume > 0) {
-			CVector panVec;
-			AudioManager.TranslateEntity(&TheCamera.pTargetEntity->GetPosition(), &panVec);
-			pan = AudioManager.ComputePan(55.0f, &panVec);
-		} else {
-			pan = 0;
-		}
-		if (gRetuneCounter)
-			volume /= 4;
-		SampleManager.SetStreamedVolumeAndPan(volume, pan, FALSE);
-	} else if (AudioManager.ShouldDuckMissionAudio()) {
-		SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
-	} else if (gRetuneCounter) {
-		SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
-	} else {
-		SampleManager.SetStreamedVolumeAndPan(100, 63, FALSE);
-	}
-}
-
-static bool
-IsSwitchingToMP3Player(cMusicManager *manager)
-{
-	return SampleManager.IsMP3RadioChannelAvailable()
-		&& manager->m_nNextTrack != STREAMED_SOUND_RADIO_MP3_PLAYER
-		&& ControlsManager.GetIsKeyboardKeyJustDown(rsF9);
-}
-
-static bool
-CanUseRadio(cMusicManager *manager)
-{
-	return FindPlayerPed() != nil
-		&& !FindPlayerPed()->DyingOrDead()
-		&& !CReplay::IsPlayingBack()
-		&& FindPlayerVehicle() != nil
-		&& !manager->UsesPoliceRadio(FindPlayerVehicle());
-}
-
-void
-cMusicManager::ServiceGameMode()
-{
-	bool8 bRadioOff = FALSE;
-	static int8 nFramesSinceCutsceneEnded = -1;
-	uint8 volume;
-
-	m_bPreviousPlayerInCar = m_bPlayerInCar;
-	m_bPlayerInCar = PlayerInCar();
-	m_nPlayingTrack = m_nNextTrack;
-	if (m_bPlayerInCar) {
-		if (CanUseRadio(this)) {
-
-				if (CPad::GetPad(0)->ChangeStationJustDown()) {
-					gRetuneCounter = 30;
-					gNumRetunePresses++;
-					AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
-					// This needs loop, and this is not the right place. Now done elsewhere.
-#ifndef FIX_BUGS
-					if (SampleManager.IsMP3RadioChannelAvailable()) {
-						if (gNumRetunePresses > RADIO_OFF)
-							gNumRetunePresses -= RADIO_OFF;
-					}
-#endif
-				}
-#ifdef RADIO_SCROLL_TO_PREV_STATION
-				else if(!CPad::GetPad(0)->ArePlayerControlsDisabled() && (CPad::GetPad(0)->GetMouseWheelDownJustDown() || CPad::GetPad(0)->GetMouseWheelUpJustDown())) {
-					int scrollNext = ControlsManager.GetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION, MOUSE);
-					int scrollPrev = scrollNext == rsMOUSEWHEELUPBUTTON ? rsMOUSEWHEELDOWNBUTTON : scrollNext == rsMOUSEWHEELDOWNBUTTON ? rsMOUSEWHEELUPBUTTON : -1;
-
-					if (scrollPrev != -1 && !ControlsManager.IsAnyVehicleActionAssignedToMouseKey(scrollPrev)) {
-						gRetuneCounter = 30;
-						gNumRetunePresses--;
-						AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
-					}
-				}
-#endif
-		}
-	} else {
-		nFramesSinceCutsceneEnded = -1;
-	}
-
-	if (AudioManager.m_bWasPaused)
-		m_bPreviousPlayerInCar = FALSE;
-	if (!m_bPlayerInCar) {
-		if (m_bPreviousPlayerInCar) {
-			if (m_nNextTrack != STREAMED_SOUND_RADIO_POLICE)
-				m_nRadioInCar = m_nNextTrack;
-		}
-		ServiceAmbience();
-		return;
-	}
-
-	if (m_bPreviousPlayerInCar) {
-		if (m_nAnnouncement < TOTAL_STREAMED_SOUNDS
-			&& (m_nNextTrack < RADIO_OFF || m_bAnnouncementInProgress)
-			&& ServiceAnnouncement())
-		{
-			if (m_bAnnouncementInProgress) {
-				m_bSetNextStation = FALSE;
-				return;
-			}
-			m_nPlayingTrack = m_nNextTrack;
-			m_nNextTrack = GetCarTuning();
-		}
-#ifdef GTA_PC
-		if (IsSwitchingToMP3Player(this))
-		{
-			m_nPlayingTrack = m_nNextTrack;
-			m_nNextTrack = STREAMED_SOUND_RADIO_MP3_PLAYER;
-			if (FindPlayerVehicle() != nil)
-				FindPlayerVehicle()->m_nRadioStation = STREAMED_SOUND_RADIO_MP3_PLAYER;
-			AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
-			gRetuneCounter = 0;
-			gNumRetunePresses = 0;
-			m_bSetNextStation = FALSE;
-		}
-#endif
-		// Because when you switch radio back and forth, gNumRetunePresses will be 0 but gRetuneCounter won't.
-#ifdef RADIO_SCROLL_TO_PREV_STATION
-		if (gRetuneCounter != 0) {
-			if (gRetuneCounter > 1) gRetuneCounter--;
-			else if (gRetuneCounter == 1) gRetuneCounter = -1;
-			else if (gRetuneCounter == -1) {
-				m_bSetNextStation = TRUE;
-				gRetuneCounter = 0;
-			}
-		}
-#else
-		if (gNumRetunePresses) {
-			if (gRetuneCounter != 0) gRetuneCounter--;
-			else m_bSetNextStation = TRUE;
-		}
-#endif
-		if (gRetuneCounter)
-			AudioManager.DoPoliceRadioCrackle();
-		if (m_bSetNextStation) {
-			m_bSetNextStation = FALSE;
-			m_nPlayingTrack = m_nNextTrack;
-			m_nNextTrack = GetNextCarTuning();
-			if (m_nNextTrack == STREAMED_SOUND_CITY_AMBIENT || m_nNextTrack == STREAMED_SOUND_WATER_AMBIENT)
-				bRadioOff = TRUE;
-
-			if (m_nPlayingTrack == STREAMED_SOUND_CITY_AMBIENT || m_nPlayingTrack == STREAMED_SOUND_WATER_AMBIENT)
-				AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 0.0f);
-		}
-		if (m_nNextTrack < RADIO_OFF) {
-			if (ChangeRadioChannel()) {
-				ServiceTrack();
-			} else {
-				m_bPlayerInCar = FALSE;
-				if (FindPlayerVehicle())
-					FindPlayerVehicle()->m_nRadioStation = m_nNextTrack;
-				m_nNextTrack = NO_TRACK;
-			}
-			if (CTimer::GetIsSlowMotionActive()) {
-				if (TheCamera.pTargetEntity != nil) {
-					SetSlowMotionVolume();
-				}
-			} else if (AudioManager.ShouldDuckMissionAudio()) {
-				SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
-				nFramesSinceCutsceneEnded = 0;
-			} else {
-				if (nFramesSinceCutsceneEnded == -1) {
-					volume = 100;
-				} else if (nFramesSinceCutsceneEnded < 20) {
-					nFramesSinceCutsceneEnded++;
-					volume = 25;
-				} else if (nFramesSinceCutsceneEnded < 40) {
-					volume = 3 * (nFramesSinceCutsceneEnded - 20) + 25;
-					nFramesSinceCutsceneEnded++;
-				} else {
-					nFramesSinceCutsceneEnded = -1;
-					volume = 100;
-				}
-				if (gRetuneCounter != 0)
-					volume /= 4;
-				SampleManager.SetStreamedVolumeAndPan(volume, 63, FALSE);
-			}
-			return;
-		}
-		if (bRadioOff) {
-			m_nNextTrack = m_nPlayingTrack;
-			if (FindPlayerVehicle() != nil)
-				FindPlayerVehicle()->m_nRadioStation = RADIO_OFF;
-			AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_TURN_OFF, 0.0f);
-		}
-		ServiceAmbience();
-		return;
-	}
-	if (m_bRadioSetByScript) {
-		if (UsesPoliceRadio(FindPlayerVehicle())) {
-			m_nNextTrack = STREAMED_SOUND_RADIO_POLICE;
-		} else {
-			m_nNextTrack = m_nRadioStationScript;
-			if (FindPlayerVehicle()->m_nRadioStation == m_nNextTrack) {
-				m_nPlayingTrack = NO_TRACK;
-				SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-				SampleManager.StopStreamedFile();
-			}
-			if (m_nRadioPosition != -1) {
-				m_aTracks[m_nNextTrack].m_nPosition = m_nRadioPosition;
-				m_aTracks[m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-			}
-		}
-	} else {
-		m_nNextTrack = GetCarTuning();
-	}
-	if (m_nNextTrack >= RADIO_OFF) {
-		ServiceAmbience();
-		return;
-	}
-	if (ChangeRadioChannel()) {
-		if (m_bRadioSetByScript) {
-			m_bRadioSetByScript = FALSE;
-			FindPlayerVehicle()->m_nRadioStation = m_nNextTrack;
-		}
-	} else {
-		m_bPlayerInCar = FALSE;
-		m_nNextTrack = NO_TRACK;
-	}
 }

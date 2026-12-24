@@ -198,6 +198,9 @@ early split needs its own decision.
 4. Declare a global that both files use with `extern` in the new file. A `#define` may be repeated there
    with exactly the same text. A `static` function that
    both call may be copied, unchanged, if it holds no `static` data itself.
+   So may a `const` with a constructor (the menu's colours) if the constructor only stores its
+   arguments, all values are plain numbers or other such constants, the line and the `#if` around
+   it are the same in both files, nobody takes its address, and nothing uses it before main.
 5. Commit with `step.py --recipe S --function <a moved function> --commit`. It checks that
    every function and line moved unchanged and under the same `#if` conditions, replays at
    once, and records the split in `docs/refactoring/splits/<lane>.csv`.
@@ -522,3 +525,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 11:05 | win | Drawing steps count on the replay again: `gate.py` compares the draws files, and fails a build that wrote none. | The original three times, master and two lanes' branches draw the same in all runs. |
 | 2026-12-24 11:05 | win | Two more runs (122 in all): radar icons on cars, people and objects; every key asked for. | They execute 236 more places, among them all of `GetIsKeyboardKeyJustDown`. |
 | 2026-12-24 11:05 | win | The computer's own mouse stays out of a run. | In one of the first plays of the run that asks for every key, the player differed for 26 frames; most likely the real mouse reached the game, whose window was in the foreground. With pretended clicks, 3 of 9 runs differed before and none after the change. |
+| 2026-12-24 11:10 | win | Recipe S: a `const` whose constructor only stores plain values may be in both files. A `static const char *` that is copied is refused also where the compiled code is not compared. | `Frontend.cpp` could not be split because of its 15 colours. Checked in the text and, for files without enough mutation evidence, in the compiled code. |

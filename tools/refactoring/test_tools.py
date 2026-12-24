@@ -331,6 +331,24 @@ class Identical(unittest.TestCase):
         self.assertEqual(identical.early_use(graph(own, stored), objects), [])
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split_with_copied_constants(self):
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        c = "struct C { int r, g; C(int r, int g) : r(r), g(g) { } }; const C ONE(1, 2); const C TWO(ONE.r, 3); const C THREE = TWO; "
+        f, g, names = "int F() { return ONE.r + TWO.g; } ", "int G() { return THREE.r; } ", ("ONE", "TWO", "THREE")
+        a, b = see(c + f), see(c + g)
+        self.assertEqual(identical.split_differences(see(c + f + g), {"a.cpp": a, "b.cpp": b}, (), names), [])
+        self.assertTrue(identical.split_differences(see(c + f + g), {"a.cpp": a, "b.cpp": b}))
+        self.assertTrue(identical.split_differences(see(c + f + g), {"a.cpp": a, "b.cpp": see(c.replace("(1, 2)", "(1, 4)") + g)}, (), names))
+        objects, problems = identical.early_objects(b, names)
+        self.assertEqual((len(objects), problems), (3, []))
+        self.assertTrue(identical.early_objects(b)[1])  # one uses another
+        graph = lambda *ps: {n: identical.runs(n, p, {"?G@@YAHXZ"}) for q in ps for n, p in q.items()}  # noqa: E731
+        self.assertEqual(identical.early_use(graph(b), objects), [])
+        self.assertEqual(len(identical.early_use(graph(b, see("int G(); int now = G();")), objects)), 1)  # used before main
+        self.assertEqual(len(identical.early_use(graph(see(c + g + "int now = THREE.r; ")), objects)), 1)
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_static_variable_of_a_copied_function(self):
         cc = compiler()
         see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
@@ -767,6 +785,41 @@ class Splits(unittest.TestCase):
         self.assertIn("only as it is", splits.pure_move(old, ["#define N 3\n" + macro + rest, macro.replace("+", "-") + good]))
         self.assertIsNone(splits.pure_move(self.OLD, [rest, "extern float b;\n" + good]))
         self.assertIn("twice", splits.pure_move(self.OLD, ["static int a;\n" + rest, good]))
+
+    RGB = " public: struct { int r, g; }; C(void) { } C(int r, int g) : r(r), g(g) { } bool operator ==(const C &o) { return r == o.r; } "
+    CONSTANTS = "const C ONE(1, 0x20);\nconst C TWO = ONE;\n#ifdef X\nconst C THREE(TWO.r, TWO.g);\n#else\nconst C THREE = C(5, 6);\n#endif\n#define SHOW(x) Use(x, THREE.r)\n"
+
+    def test_constants_in_two_files(self):
+        """A constant whose constructor only stores plain values may be in both files, others not."""
+        classes = lambda name: {"C": (self.RGB,), "D": (" D(int a) { n = a; count++; } ",)}.get(name, ())  # noqa: E731
+        f, g = "void\nf(void)\n{\n\tUse(ONE);\n}\n", "void\ng(void)\n{\n\tUse(THREE);\n}\n"
+
+        def go(change=lambda t: t, second=lambda t: t, one=f, two=g):
+            c = change(self.CONSTANTS)
+            return splits.pure_move(c + one + two, [c + one, second(c) + two], classes)
+        self.assertIsNone(go())
+        self.assertIsNone(go(lambda t: t.replace("const C", "static const C")))
+        for change, why in ((lambda t: t.replace("const C ONE", "C ONE"), "twice"),  # not constant
+                            (lambda t: t.replace("(1, 0x20)", "(1, Count())"), "computed"), (lambda t: t.replace("(1, 0x20)", "(1, n)"), "not a constant"),
+                            (lambda t: t.replace("const C ONE(1, 0x20)", "const D ONE(1)"), "does more than store"),
+                            (lambda t: "const D FOUR(1);\n" + t, "does more than store"),
+                            (lambda t: t + "C *where = Find(ONE);\n", "twice"),
+                            (lambda t: t + "#define ADDRESS &ONE\n", "address"), (lambda t: t + "#define ALSO ONE\n", "outside the functions"),
+                            (lambda t: t + "static const char *names;\n", "pointer is not constant")):
+            self.assertIn(why, go(change) or "", change("|" + self.CONSTANTS))
+        self.assertIn("new", go(second=lambda t: t.replace("(1, 0x20)", "(1, 0x21)")))  # another value
+        self.assertIn("another value, type or #if", go(second=lambda t: t.replace("#ifdef X\n", "").replace("#else\nconst C THREE = C(5, 6);\n#endif\n", "")))
+        for bad, why in (("Keep(&ONE);", "address"), ("Keep(&(ONE));", "address"), ("Change((C&)ONE);", "cast to a reference"),
+                         ("const_cast<C&>(ONE).r = 1;", "const_cast"), ("const C &c = ONE;", "reference")):
+            self.assertIn(why, go(one=f.replace("Use(ONE);", bad)) or "", bad)
+        self.assertIsNone(go(one=f.replace("Use(ONE);", "if(a && ONE.r > 2) Use(ONE);")))
+
+    def test_what_only_stores(self):
+        self.assertTrue(splits.only_stores("C", (self.RGB,)))
+        for bad in (self.RGB.replace("g(g) { }", "g(g) { n++; }"), self.RGB.replace("g(g)", "g(r)"), self.RGB.replace("g(g)", "g(g + 1)"), self.RGB + "~C();",
+                    self.RGB + "C(const C &o);", self.RGB.replace("int g)", "int &g)"), ": B" + self.RGB, self.RGB + "virtual void f();", " C(void) { } "):
+            self.assertFalse(splits.only_stores("C", (bad,)), bad)
+        self.assertFalse(splits.only_stores("C", (self.RGB, self.RGB)))
 
     def test_mapping(self):
         source = "int z;\n" + self.A + self.B + "void\nh(void)\n{\n\tone();\n\ttwo();\n}\n"
