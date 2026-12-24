@@ -435,6 +435,15 @@ IsReachableByKick(float nearPedDist, float neededTurn, bool canKick, bool hasSho
 		&& (canKick || hasShoppingBags);
 }
 
+static void
+StartChosenMove(CPed *ped, int nextFightMove)
+{
+	if (nextFightMove != FIGHTMOVE_IDLE) {
+		StartFightMove(ped, nextFightMove);
+	}
+	ped->m_fightState = FIGHTSTATE_NO_MOVE;
+}
+
 void
 CPed::Fight(void)
 {
@@ -635,10 +644,7 @@ CPed::Fight(void)
 			}
 		}
 
-		if (nextFightMove != FIGHTMOVE_IDLE) {
-			StartFightMove(this, nextFightMove);
-		}
-		m_fightState = FIGHTSTATE_NO_MOVE;
+		StartChosenMove(this, nextFightMove);
 	} else if (m_takeAStepAfterAttack && m_curFightMove != FIGHTMOVE_SHUFFLE_F
 #ifndef FIX_BUGS
 		&& CheckForPedsOnGroundToAttack(this, nil) == 4) {
