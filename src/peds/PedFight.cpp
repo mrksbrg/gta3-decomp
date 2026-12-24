@@ -335,6 +335,16 @@ GetAngleTo(CPed *ped, CPed *victim)
 	return CGeneral::LimitRadianAngle(angleToFace);
 }
 
+static void
+StopFightOfPlayer(CPed *ped, CAnimBlendAssociation *currentAssoc)
+{
+	StopFightAnim(currentAssoc);
+	if (ped->m_takeAStepAfterAttack)
+		ped->EndFight(ENDFIGHT_WITH_A_STEP);
+	else
+		ped->EndFight(ENDFIGHT_FAST);
+}
+
 void
 CPed::Fight(void)
 {
@@ -363,11 +373,7 @@ CPed::Fight(void)
 	}
 
 	if (!bIsAttacking && IsPlayer()) {
-		StopFightAnim(currentAssoc);
-		if (m_takeAStepAfterAttack)
-			EndFight(ENDFIGHT_WITH_A_STEP);
-		else
-			EndFight(ENDFIGHT_FAST);
+		StopFightOfPlayer(this, currentAssoc);
 
 	} else if (currentAssoc && m_fightState > FIGHTSTATE_MOVE_FINISHED) {
 		float animTime = currentAssoc->currentTime;
