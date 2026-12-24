@@ -612,6 +612,15 @@ class BacklogSplits(unittest.TestCase):
             rows = backlog.with_splits([t])
         self.assertEqual([(r["task"], r["file"], r["owner"], r["loc"]) for r in rows],
                          [("G005", t["file"], "lap2", str(4000 - loc)), ("G005a", new, "lap2", str(loc))])
+        with mock.patch.object(splits, "load", lambda tip=None: {"b.cpp": {"original": "a.cpp"}, "c.cpp": {"original": "b.cpp"}}):
+            self.assertEqual([splits.nearest("c.cpp", k) for k in ({"a.cpp"}, {"a.cpp", "b.cpp"}, {"d.cpp"})], ["a.cpp", "b.cpp", None])
+        # a row of its own gives a split-off file another owner; without the file it does not count
+        own = [dict(t, task="G005a", file=new, owner="mac", loc=str(loc)),
+               dict(t, task="G005b", file="src/vehicles/Gone.cpp", owner="mac", loc="7")]
+        with mock.patch.object(splits, "load", lambda tip=None: {new: {"original": t["file"]}}):
+            rows = backlog.with_splits([t] + own)
+        self.assertEqual([(r["task"], r["owner"], r["loc"]) for r in rows],
+                         [("G005", "lap2", str(4000 - loc)), ("G005a", "mac", str(loc))])
 
 
 class Plan(unittest.TestCase):

@@ -96,7 +96,7 @@ def check_scope(recipe, function, files):
     if recipe not in known:
         return "recipe %s is not in PLAYBOOK.md (%s)" % (recipe, ", ".join(sorted(known)))
     own = owners()
-    own_of = {f: own.get(f, own.get(splits.root(f), machine.LANE)) for f in files}
+    own_of = {f: own.get(splits.nearest(f, own), machine.LANE) for f in files}
     foreign = [f for f in files if own_of[f] != machine.LANE]
     if recipe == "A" and own_of.get(home(function, files)) == machine.LANE:
         # callers must change with the function, in whose file ever they are
