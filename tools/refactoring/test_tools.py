@@ -30,6 +30,7 @@ import randoms  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
 import series  # noqa: E402
+import settings  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 
@@ -437,6 +438,82 @@ CFoo::Tick(CPed *ped)
 #endif
 }
 """
+
+
+class Settings(unittest.TestCase):
+    """Code behind an #if: the other settings of its switches are compared as well."""
+    CONFIG = "#define GTA3_PC_10\t310\n#define GTA3_PC_11\t311\n#define GTA3_PC_STEAM\t312\n#define GTA_VERSION GTA3_PC_11\n" \
+             "#define FIX\n//#define PORT\n//#define OTHER\n//#define PS2\n#ifdef VANILLA_DEFINES\n#endif // VANILLA_DEFINES\n" \
+             "#ifdef PS2\n#error no compiler for it here\n#endif\n"
+    HEAD = "#include \"../core/config.h\"\nvoid A(int); void B(int); int C(int);\n"
+    FIX = "#ifdef FIX\n\tA(%s);\n#else\n\tB(%s);\n#endif\n"
+
+    def go(self, before, after, config=CONFIG):
+        """(the usual rule refuses it, the reason that stays, what was compared)"""
+        cc = compiler()
+        with tempfile.TemporaryDirectory() as d:
+            roots, texts, normal, rel = [], [self.HEAD + before, self.HEAD + after], [], "src/x/a.cpp"
+            for name, text in zip(("old", "new"), texts):
+                root = os.path.join(d, name)
+                for f, content in (("src/core/config.h", config), (rel, text)):
+                    os.makedirs(os.path.dirname(os.path.join(root, f)), exist_ok=True)
+                    identical.write(os.path.join(root, f), content)
+                roots.append(root)
+                normal.append(identical.visible(identical.preprocess(cc, root, rel), root)[rel.upper()])
+            usual = identical.first_change(*[identical.unseen(t, s) for t, s in zip(texts, normal)])
+            return (usual is not None,) + settings.check(cc, roots[0], roots[1], rel, texts, normal)
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_accepted(self):
+        old = "void F(int a)\n{\n\tif(a > 1){\n" + self.FIX % ("a", "a") + "\t}\n\tC(a);\n}\n"
+        guard_ = "void F(int a)\n{\n\tif(!(a > 1)){\n\t\tC(a);\n\t\treturn;\n\t}\n" + self.FIX % ("a", "a") + "\tC(a);\n}\n"
+        self.assertEqual(self.go(old, guard_)[1:], ("", "the same with 1 other settings of FIX"))
+        # a helper takes a block with it, past another one: the usual rule cannot see that
+        port = "#ifdef PORT\n\tC(7);\n#endif\n"
+        old = "void G(int a)\n{\n" + port + "\tA(1);\n" + self.FIX % ("a", "a") + "}\n"
+        helper = "static void Report(int a)\n{\n" + self.FIX % ("a", "a") + "}\n\nvoid G(int a)\n{\n" + port + "\tA(1);\n\tReport(a);\n}\n"
+        self.assertEqual(self.go(old, helper), (True, "", "the same with 3 other settings of FIX, PORT"))
+        # one version for each way the condition can turn out, the closest one
+        test = "int V(int a)\n{\n#if GTA_VERSION >= GTA3_PC_11\n\tif(a > 1) return C(a);\n\treturn 0;\n#else\n\tif(a > 1) return C(a + 1);\n\treturn 0;\n#endif\n}\n"
+        after = test.replace("if(a > 1) return C(a + 1);", "if(a > 1){\n\t\treturn C(a + 1);\n\t}")
+        self.assertEqual(self.go(test, after), (True, "", "the same with 1 other settings of GTA_VERSION"))
+        self.assertEqual(settings.versions(["GTA_VERSION >= GTA3_PC_11"], self.CONFIG), ["GTA3_PC_10"])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_refused(self):
+        def refused(why, *texts, **more):
+            usual, reason, _ = self.go(*texts, **more)
+            self.assertTrue(usual)
+            self.assertIn(why, reason)
+        old = "void F(int a)\n{\n" + self.FIX % ("a", "a") + "\tC(a);\n}\n"
+        # other code where the build does not look
+        refused("not the same code in src/x/a.cpp with FIX off", old, "void F(int a)\n{\n" + self.FIX % ("a", "a + 1") + "\tC(a);\n}\n")
+        refused("does not compile with FIX off after", old, "void F(int a)\n{\n" + self.FIX % ("a", "b") + "\tC(a);\n}\n")
+        # two blocks that change places are the same one by one, but not when both are on
+        one, two = "#ifdef PORT\n\tA(1);\n#endif\n", "#ifdef OTHER\n\tB(2);\n#endif\n"
+        refused("with OTHER on, PORT on", "void F()\n{\n" + one + two + "}\n", "void F()\n{\n" + two + one + "}\n")
+        # a setting that did not compile before proves nothing, and neither does code that is never on
+        ps2 = "void F(int a)\n{\n#ifdef PS2\n\tA(%s);\n#endif\n\tC(a);\n}\n"
+        refused("does not compile with PS2 on before", ps2 % "a", ps2 % "a + 1")
+        refused("compiled with none of these settings", ps2.replace("ifdef PS2", "if 0") % "a", ps2.replace("ifdef PS2", "if 0") % "a + 1")
+        # a function that leaves nothing in the object file, also with the other setting
+        idle = "#ifdef PORT\nstatic int Idle(int a)\n{\n\treturn C(a%s);\n}\n#endif\nvoid F()\n{\n\tA(1);\n}\n"
+        refused("leaves nothing in the object file", idle % "", idle % " + 1")
+        define = "void F(int a)\n{\n#define N %s\n#ifdef PORT\n\tA(N);\n#endif\n\tC(a);\n}\n"
+        refused("but no condition", define % 1, define % 2)
+        refused("outside the changed functions", "#ifdef PORT\nextern int x;\n#endif\n" + old, "#ifdef PORT\nextern int y;\n#endif\n" + old.replace("C(a)", "C((a))"))
+        # config.h switches PORT off again, so the two blocks were never on together
+        refused("PORT does not stay as set with OTHER on, PORT on", "void F()\n{\n" + one + two + "}\n", "void F()\n{\n" + two + one + "}\n",
+                config=self.CONFIG + "#ifdef OTHER\n#undef PORT\n#endif\n")
+        value = "void F(int a)\n{\n#if LEVEL > 1\n\tA(%s);\n#endif\n\tC(a);\n}\n"
+        refused("compared by its value: LEVEL", value % 1, value % 2)
+
+    def test_too_many(self):
+        conditions = ["defined(S%d)" % i for i in range(6)]
+        with self.assertRaises(settings.identical.Refused):
+            settings.combinations(conditions, self.CONFIG, set())
+        self.assertEqual(len(settings.combinations(conditions[:2], self.CONFIG, {"S0"})), 3)
+        self.assertEqual(settings.names("defined(A) || !defined B && GTA_VERSION < GTA3_PC_11"), ({"A", "B"}, {"GTA_VERSION", "GTA3_PC_11"}))
 
 
 class FindBlocks(unittest.TestCase):
@@ -1357,6 +1434,37 @@ class Replayed(unittest.TestCase):
         got = self.named({}, new, old, {6: "r2", 7: "r1"})
         self.assertEqual((got["return c->a > 1 ||"], got["c->b;"]), ("r1 r2", "r2"))
         self.assertEqual(self.named({}, None, old, {6: "", 7: "r1"})["return c->a > 1 || c->b;"], "")  # joined into one line
+
+    def renamed(self, call="In(%s, b.lo.%s, b.hi.%s)", body="f > lo && f < hi", every=None, edit=lambda t: t):
+        """The runs of the helper's line, which has names of its own for what it compares."""
+        import replayed
+        old = "int\nf(Box &b, float x, float y)\n{\n\tif(x > b.lo.x && x < b.hi.x)\n\t\tone();\n\tif(y > b.lo.y && y < b.hi.y)\n\t\ttwo();\n\treturn 0;\n}\n"
+        new = old.replace("x > b.lo.x && x < b.hi.x", call.replace("%s", "x")).replace("y > b.lo.y && y < b.hi.y", call.replace("%s", "y"))
+        helper = "static bool\nIn(float f, float lo, float hi)\n{\n\treturn %s;\n}\n\n" % body
+        every = {**{4: "r1", 6: "r2"}, **(every or {})}
+        state = {n: replayed.Known(frozenset({"r1", "r2"}), True, frozenset(every.get(n, "r1 r2").split())) for n in range(1, 10)}
+        lines = replayed.carry("a.cpp", old, helper + edit(new), state)[1]
+        return {l.text: " ".join(sorted(l.runs)) for l in lines}["return %s;" % body]
+
+    def test_condition_with_other_names(self):
+        self.assertEqual(self.renamed(), "r1 r2")
+        # one of the two conditions was evaluated by no run, or not to its end
+        self.assertEqual(self.renamed(every={6: ""}), "")
+        # another order, another comparison, the two ends mixed up: the last looks the same without the objects
+        self.assertEqual(self.renamed(body="f < hi && f > lo"), "")
+        self.assertEqual(self.renamed(body="f >= lo && f < hi"), "")
+        self.assertEqual(self.renamed("In(%s, b.hi.%s, b.lo.%s)"), "")
+        # a caller that had no such condition, one more call than there were conditions, a call in a loop
+        self.assertEqual(self.renamed(edit=lambda t: t + "\nint\ng(Box &b, float x)\n{\n\treturn In(x, b.lo.x, b.hi.x);\n}\n"), "")
+        self.assertEqual(self.renamed(edit=lambda t: t.replace("\treturn 0;", "\tif(In(x, b.lo.x, b.hi.x))\n\t\tthree();\n\treturn 0;")), "")
+        self.assertEqual(self.renamed(edit=lambda t: t.replace("\treturn 0;", "\twhile(In(x, b.lo.x, b.hi.x))\n\t\tthree();\n\treturn 0;")), "")
+        # an argument that is a call, or is read now before the condition in front of it
+        import replayed
+        helper = replayed.splits.functions("static bool\nIs(P *p, int n)\n{\n\treturn p && n > 1;\n}\n")[0]
+        tree = replayed.Parser(helper.text, 1).body()
+        self.assertIsNone(replayed.with_arguments(helper, tree, "if(Is(p, p->n))"))
+        self.assertIsNone(replayed.with_arguments(helper, tree, "if(Is(p, next()))"))
+        self.assertEqual(replayed.with_arguments(helper, tree, "if(Is(q, n))"), "if((q && n > 1))")
 
     def test_part_of_a_condition(self):
         from replayed import condition, part_of
