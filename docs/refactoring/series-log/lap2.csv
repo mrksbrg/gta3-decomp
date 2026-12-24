@@ -299,4 +299,4 @@ lap2-297,src/control/PathWander.cpp,smell FindRoadObjectClosestToCoors is deeply
 lap2-298,src/peds/PedPointGun.cpp,smell A complex condition,2026-12-24 21:35,fd481863e8,9.38,1,2026-12-24 21:35,6fa867edc0,9.68,kept
 lap2-299,src/vehicles/CraneSave.cpp,smell CCranes::Load is complex,2026-12-24 21:47,78e0f23065,9.68,1,2026-12-24 21:47,486cdb54e4,10.0,kept
 lap2-300,src/vehicles/CarDamage.cpp,smell SetFlyingComponentModel is complex,2026-12-24 21:47,0b0d8abdb7,9.68,1,2026-12-24 21:48,edc5db5b48,10.0,kept
-lap2-301,src/peds/PedRoutes.cpp,smell CRouteNode::RemoveRoute is complex,2026-12-24 21:48,92aa74684f,9.53,,,,,open
+lap2-301,src/peds/PedRoutes.cpp,smell CRouteNode::RemoveRoute is complex,2026-12-24 21:48,92aa74684f,9.53,0,2026-12-24 21:48,447a3e1a19,9.53,undone
