@@ -270,6 +270,14 @@ SetToDaylight(RwRGBA &color, float strength)
 	color.blue = b;
 }
 
+static CVector
+GetPropellerOffset(CBoat *boat)
+{
+	CVector propeller(0.0f, -boat->pHandling->Dimension.y*boat->m_fThrustY, -boat->pHandling->Dimension.z*boat->m_fThrustZ);
+	propeller = Multiply3x3(boat->GetMatrix(), propeller);
+	return propeller;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -407,8 +415,7 @@ CBoat::ProcessControl(void)
 				steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward())*0.3f;
 			if(steerFactor < 0.0f) steerFactor = 0.0f;
 
-			CVector propeller(0.0f, -pHandling->Dimension.y*m_fThrustY, -pHandling->Dimension.z*m_fThrustZ);
-			propeller = Multiply3x3(GetMatrix(), propeller);
+			CVector propeller = GetPropellerOffset(this);
 			CVector propellerWorld = GetPosition() + propeller;
 
 			float steerSin = Sin(-m_fSteerAngle * steerFactor);
