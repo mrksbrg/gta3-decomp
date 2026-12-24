@@ -121,6 +121,36 @@ WalkAroundOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar)
 	}
 }
 
+static AnimationId
+PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
+{
+	AnimationId animToPlay;
+	// He looks us and we're not at his right side
+	if (heLooksToUs && DotProduct(posDiff,collideWith->GetRight()) > 0.0f) {
+		CVector moveForce = ped->GetRight();
+		moveForce.z += 0.1f;
+		ped->ApplyMoveForce(moveForce);
+		if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
+			animToPlay = ANIM_STD_HIT_LEFT;
+		else
+			animToPlay = ANIM_STD_HITBYGUN_LEFT;
+	} else if (heLooksToUs) {
+		CVector moveForce = ped->GetRight() * -1.0f;
+		moveForce.z += 0.1f;
+		ped->ApplyMoveForce(moveForce);
+		if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
+			animToPlay = ANIM_STD_HIT_RIGHT;
+		else
+			animToPlay = ANIM_STD_HITBYGUN_RIGHT;
+	} else {
+		if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
+			animToPlay = ANIM_STD_HIT_BACK;
+		else
+			animToPlay = ANIM_STD_HITBYGUN_BACK;
+	}
+	return animToPlay;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -240,29 +270,7 @@ CPed::CollideWithPed(CPed *collideWith)
 		|| m_pedStats->m_defendWeakness <= collideWith->m_pedStats->m_defendWeakness
 #endif
 		) {
-			// He looks us and we're not at his right side
-			if (heLooksToUs && DotProduct(posDiff,collideWith->GetRight()) > 0.0f) {
-				CVector moveForce = GetRight();
-				moveForce.z += 0.1f;
-				ApplyMoveForce(moveForce);
-				if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
-					animToPlay = ANIM_STD_HIT_LEFT;
-				else
-					animToPlay = ANIM_STD_HITBYGUN_LEFT;
-			} else if (heLooksToUs) {
-				CVector moveForce = GetRight() * -1.0f;
-				moveForce.z += 0.1f;
-				ApplyMoveForce(moveForce);
-				if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
-					animToPlay = ANIM_STD_HIT_RIGHT;
-				else
-					animToPlay = ANIM_STD_HITBYGUN_RIGHT;
-			} else {
-				if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
-					animToPlay = ANIM_STD_HIT_BACK;
-				else
-					animToPlay = ANIM_STD_HITBYGUN_BACK;
-			}
+			animToPlay = PushPedAside(this, collideWith, posDiff, heLooksToUs);
 
 			if (collideWith->IsPedInControl() && CTimer::GetTimeInMilliseconds() > collideWith->m_nPedStateTimer) {
 				animAssoc = CAnimManager::BlendAnimation(collideWith->GetClump(), ASSOCGRP_STD, animToPlay, 8.0f);
