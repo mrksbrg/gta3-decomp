@@ -212,6 +212,12 @@ RememberCamera(CPlayerPed *player)
 	player->m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
 }
 
+static bool
+IsAiming(CPlayerPed *player, CPad *padUsed)
+{
+	return padUsed->GetTarget() && CanUseSelectedWeapon(player);
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -326,7 +332,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	}
 #endif
 
-	if (padUsed->GetTarget() && CanUseSelectedWeapon(this)) {
+	if (IsAiming(this, padUsed)) {
 		if (m_pPointGunAt) {
 			// what??
 			if (!m_pPointGunAt
