@@ -109,3 +109,4 @@ mac-107,src/renderer/ShadowsStatic.cpp,function CShadows::StoreStaticShadow,2026
 mac-108,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 13:54,65fb1cd97e,1.55,9,2026-12-24 13:57,db1378e7ab,1.59,kept
 mac-109,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 14:41,ef7aa7b611,1.8,5,2026-12-24 14:43,23ee8a435e,1.84,kept
 mac-110,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 16:20,80e44aeb26,2.25,4,2026-12-24 16:21,f1f907e59d,2.27,kept
+mac-111,src/renderer/PointLights.cpp,function CPointLights::RenderFogEffect,2026-12-25 00:12,fe3d1dc174,7.68,,,,,open
