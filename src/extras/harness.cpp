@@ -1223,6 +1223,20 @@ NextAct(void)
 	}
 }
 
+// "hold": the weapon chosen with "weapon=" before it stays in the hand. The buttons for looking and
+// aiming also change the weapon of a player on foot.
+static bool gHold;
+static int32 gHoldSlot;
+
+static void
+HoldWeapon(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player && !player->bInVehicle && player->m_nSelectedWepSlot != gHoldSlot &&
+	   player->GetWeapon(gHoldSlot).m_nAmmoTotal > 0)
+		player->m_nSelectedWepSlot = gHoldSlot;
+}
+
 // "route": every 200 frames the player on foot walks to a point 15 to 40 m away on the path the
 // game searches, as after the script command CHAR_FOLLOW_PATH.
 static bool gRoute;
@@ -1419,6 +1433,13 @@ ApplyModifier(const char *tok)
 	if(strcmp(tok, "input=driveby") == 0){
 		aActionWeights[ACT_DRIVEBY] = 12;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "hold") == 0){
+		if(FindPlayerPed() == nil)
+			return false;
+		gHold = true;
+		gHoldSlot = FindPlayerPed()->m_nSelectedWepSlot;
 		return true;
 	}
 	if(strcmp(tok, "route") == 0){
@@ -1765,6 +1786,8 @@ CHarness::EndFrame(void)
 			UpdateTrain();
 		if(gEscort)
 			UpdateEscort();
+		if(gHold)
+			HoldWeapon();
 		if(gRoute && gFrame % 200 == 0)
 			WalkRoute();
 		if(gBlasts && gFrame % 40 == 0)
