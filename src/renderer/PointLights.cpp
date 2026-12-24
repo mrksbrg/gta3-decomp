@@ -137,6 +137,60 @@ IsInFogBeam(float dot, float linedistsq)
 	return dot > 0.0f && dot < FOG_AREA_LENGTH && linedistsq < sq(FOG_AREA_WIDTH);
 }
 
+static void
+RenderFogInBeam(const CRegisteredPointLight &light, float fogginess, int16 xi, int16 yi)
+{
+	CColPoint point;
+	CEntity *entity;
+	CVector spriteCoors;
+	float spritew, spriteh;
+
+	// Some kind of pseudo random number?
+	int r = (xi ^ yi)>>2 & 0xF;
+	if((r & 1) == 0)
+		return;
+
+	// Check if fog effect is close enough to directional line in x and y
+	float dx = xi - light.coors.x;
+	float dy = yi - light.coors.y;
+	float dot = dx*light.dir.x + dy*light.dir.y;
+	float distsq = sq(dx) + sq(dy);
+	float linedistsq = distsq - sq(dot);
+	if(!IsInFogBeam(dot, linedistsq))
+		return;
+	CVector fogcoors(xi, yi, light.coors.z + 10.0f);
+	if(!CWorld::ProcessVerticalLine(fogcoors, fogcoors.z - 20.0f,
+			point, entity, true, false, false, false, true, false, nil))
+		return;
+	// Now same check again in xyz
+	fogcoors.z = point.point.z + 1.3f;
+	// actually we don't have to recalculate x and y, but the game does it that way
+	dx = xi - light.coors.x;
+	dy = yi - light.coors.y;
+	float dz = fogcoors.z - light.coors.z;
+	dot = dx*light.dir.x + dy*light.dir.y + dz*light.dir.z;
+	distsq = sq(dx) + sq(dy) + sq(dz);
+	linedistsq = distsq - sq(dot);
+	if(!IsInFogBeam(dot, linedistsq))
+		return;
+	float intensity = 158.0f * fogginess;
+	// more intensity the smaller the angle
+	intensity *= dot/Sqrt(distsq);
+	// more intensity the closer to light source
+	intensity *= 1.0f - sq(dot/FOG_AREA_LENGTH);
+	// more intensity the closer to line
+	intensity *= 1.0f - sq(Sqrt(linedistsq) / FOG_AREA_WIDTH);
+
+	if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
+		float rotation = (CTimer::GetTimeInMilliseconds()&0x1FFF) * 2*3.14f / 0x2000;
+		float size = FogSizes[r>>1];
+		CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
+			spritew * size, spriteh * size,
+			light.red * intensity, light.green * intensity, light.blue * intensity,
+			intensity, 1/spriteCoors.z, rotation, 255);
+	}
+}
+
 void
 CPointLights::RenderFogEffect(void)
 {
@@ -195,50 +249,7 @@ CPointLights::RenderFogEffect(void)
 
 			for(xi = (int16)xmin - (int16)xmin % 4; xi <= (int16)xmax + 4; xi += 4){
 				for(yi = (int16)ymin - (int16)ymin % 4; yi <= (int16)ymax + 4; yi += 4){
-					// Some kind of pseudo random number?
-					int r = (xi ^ yi)>>2 & 0xF;
-					if((r & 1) == 0)
-						continue;
-
-					// Check if fog effect is close enough to directional line in x and y
-					float dx = xi - aLights[i].coors.x;
-					float dy = yi - aLights[i].coors.y;
-					float dot = dx*aLights[i].dir.x + dy*aLights[i].dir.y;
-					float distsq = sq(dx) + sq(dy);
-					float linedistsq = distsq - sq(dot);
-					if(!IsInFogBeam(dot, linedistsq))
-						continue;
-					CVector fogcoors(xi, yi, aLights[i].coors.z + 10.0f);
-					if(!CWorld::ProcessVerticalLine(fogcoors, fogcoors.z - 20.0f,
-							point, entity, true, false, false, false, true, false, nil))
-						continue;
-					// Now same check again in xyz
-					fogcoors.z = point.point.z + 1.3f;
-					// actually we don't have to recalculate x and y, but the game does it that way
-					dx = xi - aLights[i].coors.x;
-					dy = yi - aLights[i].coors.y;
-					float dz = fogcoors.z - aLights[i].coors.z;
-					dot = dx*aLights[i].dir.x + dy*aLights[i].dir.y + dz*aLights[i].dir.z;
-					distsq = sq(dx) + sq(dy) + sq(dz);
-					linedistsq = distsq - sq(dot);
-					if(!IsInFogBeam(dot, linedistsq))
-						continue;
-					float intensity = 158.0f * fogginess;
-					// more intensity the smaller the angle
-					intensity *= dot/Sqrt(distsq);
-					// more intensity the closer to light source
-					intensity *= 1.0f - sq(dot/FOG_AREA_LENGTH);
-					// more intensity the closer to line
-					intensity *= 1.0f - sq(Sqrt(linedistsq) / FOG_AREA_WIDTH);
-
-					if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
-						float rotation = (CTimer::GetTimeInMilliseconds()&0x1FFF) * 2*3.14f / 0x2000;
-						float size = FogSizes[r>>1];
-						CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
-							spritew * size, spriteh * size,
-							aLights[i].red * intensity, aLights[i].green * intensity, aLights[i].blue * intensity,
-							intensity, 1/spriteCoors.z, rotation, 255);
-					}
+					RenderFogInBeam(aLights[i], fogginess, xi, yi);
 				}
 			}
 
