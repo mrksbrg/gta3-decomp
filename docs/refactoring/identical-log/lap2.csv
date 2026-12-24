@@ -1564,3 +1564,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CAutomobile::VehicleDamage,src/vehicles/CarHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAutomobile::VehicleDamage,src/vehicles/CarHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::StartFightAttack,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -147,6 +147,18 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 	return stateToReturn;
 }
 
+static void
+ChooseFirstMove(CPed *ped, CPed *&pedOnGround)
+{
+	if (ped->IsPlayer() && CheckForPedsOnGroundToAttack(ped, &pedOnGround) > PED_IN_FRONT_OF_ATTACKER) {
+		ped->m_curFightMove = FIGHTMOVE_GROUNDKICK;
+	} else if (ped->m_pedStats->m_flags & STAT_SHOPPING_BAGS) {
+		ped->m_curFightMove = FIGHTMOVE_ROUNDHOUSE;
+	} else {
+		ped->m_curFightMove = FIGHTMOVE_STDPUNCH;
+	}
+}
+
 void
 CPed::StartFightAttack(uint8 buttonPressure)
 {
@@ -192,13 +204,7 @@ CPed::StartFightAttack(uint8 buttonPressure)
 	CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
 
 	CPed *pedOnGround = nil;
-	if (IsPlayer() && CheckForPedsOnGroundToAttack(this, &pedOnGround) > PED_IN_FRONT_OF_ATTACKER) {
-		m_curFightMove = FIGHTMOVE_GROUNDKICK;
-	} else if (m_pedStats->m_flags & STAT_SHOPPING_BAGS) {
-		m_curFightMove = FIGHTMOVE_ROUNDHOUSE;
-	} else {
-		m_curFightMove = FIGHTMOVE_STDPUNCH;
-	}
+	ChooseFirstMove(this, pedOnGround);
 
 	if (pedOnGround && IsPlayer()) {
 		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
