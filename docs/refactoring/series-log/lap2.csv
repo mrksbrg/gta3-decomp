@@ -335,4 +335,4 @@ lap2-333,src/weapons/ExplosionUpdate.cpp,smell Update is nested,2026-12-24 22:57
 lap2-334,src/peds/PedCollide.cpp,smell PushWeakPed and CollideWithPed are complex,2026-12-24 22:58,3f49db1d0c,6.1,2,2026-12-24 22:59,19777c2e59,5.83,undone
 lap2-335,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB is long,2026-12-24 22:59,4e0360534f,9.45,0,2026-12-24 22:59,8ee87d978f,9.45,undone
 lap2-336,src/entities/PhysicalCollision.cpp,smell ProcessCollision is complex,2026-12-24 23:00,9ab9faba5a,9.04,1,2026-12-24 23:00,49f21f9350,9.09,kept
-lap2-337,src/peds/PedCollide.cpp,smell PushWeakPed and CollideWithPed are complex,2026-12-24 23:09,8b22699890,6.1,,,,,open
+lap2-337,src/peds/PedCollide.cpp,smell PushWeakPed and CollideWithPed are complex,2026-12-24 23:09,8b22699890,6.1,2,2026-12-24 23:10,c7f80589d1,6.28,kept
