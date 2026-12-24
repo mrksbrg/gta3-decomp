@@ -240,14 +240,14 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 	if (debug)
 		CTheScripts::HighlightImportantAngledArea((uintptr)this + m_nIp, infX, infY, supX, supY,
 			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
-	if (CTheScripts::DbgFlag) {
-		if (b3D)
-			CTheScripts::DrawDebugAngledCube(infX, infY, infZ, supX, supY, supZ,
-				rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY);
-		else
-			CTheScripts::DrawDebugAngledSquare(infX, infY, supX, supY,
-				rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY);
-	}
+	if (!CTheScripts::DbgFlag)
+		return;
+	if (b3D)
+		CTheScripts::DrawDebugAngledCube(infX, infY, infZ, supX, supY, supZ,
+			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY);
+	else
+		CTheScripts::DrawDebugAngledSquare(infX, infY, supX, supY,
+			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY);
 }
 
 void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
