@@ -79,6 +79,12 @@ CountHitOfPlayer(CEntity *shooter, CEntity *victim)
 	}
 }
 
+static bool
+IsStuckAtCover(CPed *shooterPed, CEntity *victim)
+{
+	return shooterPed->bKindaStayInSamePlace && victim != shooterPed->m_pPointGunAt;
+}
+
 static void
 LeaveCoverSpot(CEntity *shooter, CEntity *victim)
 {
@@ -88,7 +94,7 @@ LeaveCoverSpot(CEntity *shooter, CEntity *victim)
 
 		if ( shooterPed->bNotAllowedToDuck )
 		{
-			if ( shooterPed->bKindaStayInSamePlace && victim != shooterPed->m_pPointGunAt )
+			if ( IsStuckAtCover(shooterPed, victim) )
 			{
 				shooterPed->bKindaStayInSamePlace = false;
 				shooterPed->m_duckAndCoverTimer   = CTimer::GetTimeInMilliseconds() + 15000;
