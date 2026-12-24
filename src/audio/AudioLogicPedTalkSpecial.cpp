@@ -11,6 +11,12 @@ IsEightBall(char *modelName)
 	return !CGeneral::faststricmp(modelName, "eight") || !CGeneral::faststricmp(modelName, "eight2");
 }
 
+static bool
+IsOldJap(char *modelName)
+{
+	return !CGeneral::faststricmp(modelName, "ojg") || !CGeneral::faststricmp(modelName, "ojg_p");
+}
+
 uint32
 cAudioManager::GetSpecialCharacterTalkSfx(uint32 modelIndex, uint16 sound)
 {
@@ -21,7 +27,7 @@ cAudioManager::GetSpecialCharacterTalkSfx(uint32 modelIndex, uint16 sound)
 		return GetSalvatoreTalkSfx(sound);
 	if (!CGeneral::faststricmp(modelName, "misty"))
 		return GetMistyTalkSfx(sound);
-	if (!CGeneral::faststricmp(modelName, "ojg") || !CGeneral::faststricmp(modelName, "ojg_p"))
+	if (IsOldJap(modelName))
 		return GetOldJapTalkSfx(sound);
 	if (!CGeneral::faststricmp(modelName, "cat"))
 		return GetCatalinaTalkSfx(sound);
