@@ -524,6 +524,16 @@ DrawTimer(wchar *sTimer)
 	}
 }
 
+static void
+FadeNameIn(uint32 &state, int32 &fadeTimer)
+{
+	fadeTimer += CTimer::GetTimeStepInMilliseconds();
+	if (fadeTimer > 1000) {
+		state = 1;
+		fadeTimer = 1000;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -801,11 +811,7 @@ void CHud::Draw()
 					fZoneAlpha = 255.0f;
 					break;
 				case 2:
-					m_ZoneFadeTimer += CTimer::GetTimeStepInMilliseconds();
-					if (m_ZoneFadeTimer > 1000) {
-						m_ZoneState = 1;
-						m_ZoneFadeTimer = 1000;
-					}
+					FadeNameIn(m_ZoneState, m_ZoneFadeTimer);
 					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 3:
