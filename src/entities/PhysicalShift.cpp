@@ -303,6 +303,15 @@ ShiftOutOfSectors(CPhysical *A)
 	return hasshifted;
 }
 
+static void
+StartShift(CPhysical *physical)
+{
+	CWorld::AdvanceCurrentScanCode();
+
+	if(physical->IsVehicle())
+		physical->m_bIsVehicleBeingShifted = true;
+}
+
 void
 CPhysical::ProcessShift(void)
 {
@@ -317,10 +326,7 @@ CPhysical::ProcessShift(void)
 		ApplyTurnSpeed();
 		GetMatrix().Reorthogonalise();
 
-		CWorld::AdvanceCurrentScanCode();
-
-		if(IsVehicle())
-			m_bIsVehicleBeingShifted = true;
+		StartShift(this);
 
 		CEntryInfoNode *node;
 		bool hasshifted = ShiftOutOfSectors(this);
