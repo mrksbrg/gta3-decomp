@@ -1677,3 +1677,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CheckHowLongPlayerStandsStill,src/peds/PlayerProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CheckHowLongPlayerStandsStill,src/peds/PlayerProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPlayerPed::RunningLand,src/peds/PlayerLanding.cpp src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
