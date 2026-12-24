@@ -231,4 +231,4 @@ lap2-229,src/objects/ParticleObjectSave.cpp,smell LoadParticle is long,2026-12-2
 lap2-230,src/control/PathFloodFill.cpp,smell CountFloodFillGroups does several things,2026-12-24 18:34,b3f8790e59,9.53,2,2026-12-24 18:35,110b6ca218,9.68,kept
 lap2-231,src/audio/AudioEntities.cpp,smell ListStillUsedEntities is nested deeply,2026-12-24 18:36,e5d288af5f,8.78,1,2026-12-24 18:36,927339fe17,9.5,kept
 lap2-232,src/control/PathLinks.cpp,smell FindNearestFreeNode is nested deeply,2026-12-24 18:36,7e87d9d405,7.35,1,2026-12-24 18:36,102b0eda77,7.46,kept
-lap2-233,src/control/PathPedRoute.cpp,smell AddBlockade is nested deeply,2026-12-24 18:37,2f3e0dd525,8.16,,,,,open
+lap2-233,src/control/PathPedRoute.cpp,smell AddBlockade is nested deeply,2026-12-24 18:37,2f3e0dd525,8.16,2,2026-12-24 18:37,09251470f4,8.44,kept
