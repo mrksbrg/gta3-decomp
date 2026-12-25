@@ -241,6 +241,15 @@ SetSuspensionLength(CAutomobile *car, int wheel, float springLength, float lineL
 	car->m_aSuspensionLineLength[wheel] = lineLength;
 }
 
+static void
+PlaceWheelLine(CColLine &line, CVector &pos, float upperLimit, float lineLength)
+{
+	pos.z += upperLimit;
+	line.p0 = pos;
+	pos.z -= lineLength;
+	line.p1 = pos;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -291,10 +300,7 @@ CAutomobile::HydraulicControl(void)
 		for(i = 0; i < 4; i++){
 			wheelPositions[i] = GetWheelHeight(this, normalColModel, i);
 			mi->GetWheelPosn(i, pos);
-			pos.z += normalUpperLimit;
-			specialColModel->lines[i].p0 = pos;
-			pos.z -= normalLineLength;
-			specialColModel->lines[i].p1 = pos;
+			PlaceWheelLine(specialColModel->lines[i], pos, normalUpperLimit, normalLineLength);
 			SetSuspensionLength(this, i, normalSpringLength, normalLineLength);
 
 			KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
@@ -331,10 +337,7 @@ CAutomobile::HydraulicControl(void)
 			for(i = 0; i < 4; i++){
 				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
-				pos.z += normalUpperLimit;
-				specialColModel->lines[i].p0 = pos;
-				pos.z -= normalLineLength;
-				specialColModel->lines[i].p1 = pos;
+				PlaceWheelLine(specialColModel->lines[i], pos, normalUpperLimit, normalLineLength);
 				SetSuspensionLength(this, i, normalSpringLength, normalLineLength);
 
 				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
@@ -347,10 +350,7 @@ CAutomobile::HydraulicControl(void)
 			for(i = 0; i < 4; i++){
 				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
-				pos.z += extendedUpperLimit;
-				specialColModel->lines[i].p0 = pos;
-				pos.z -= extendedLineLength;
-				specialColModel->lines[i].p1 = pos;
+				PlaceWheelLine(specialColModel->lines[i], pos, extendedUpperLimit, extendedLineLength);
 				SetSuspensionLength(this, i, extendedSpringLength, extendedLineLength);
 
 				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
