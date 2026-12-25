@@ -2675,3 +2675,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/GlassPane.cpp: CGlass::GeneratePanesForWindow differs
 2026-12-25,,E,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs
+2026-12-25,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs; __real@44fa0000 is new; __real@453b8000 is new
