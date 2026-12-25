@@ -67,14 +67,26 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 }
 
 static bool
+IsAnyAbove(float a, float b, float c, float min)
+{
+	return a > min || b > min || c > min;
+}
+
+static bool
+IsAnyBelow(float a, float b, float c, float max)
+{
+	return a < max || b < max || c < max;
+}
+
+static bool
 IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVector &PointC, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
 {
-	return (PointA.x > MinX || PointB.x > MinX || PointC.x > MinX)
-	       && (PointA.x < MaxX || PointB.x < MaxX || PointC.x < MaxX)
-	       && (PointA.y > MinY || PointB.y > MinY || PointC.y > MinY)
-	       && (PointA.y < MaxY || PointB.y < MaxY || PointC.y < MaxY)
-	       && (PointA.z < MaxZ || PointB.z < MaxZ || PointC.z < MaxZ)
-	       && (PointA.z > MinZ || PointB.z > MinZ || PointC.z > MinZ);
+	return IsAnyAbove(PointA.x, PointB.x, PointC.x, MinX)
+	       && IsAnyBelow(PointA.x, PointB.x, PointC.x, MaxX)
+	       && IsAnyAbove(PointA.y, PointB.y, PointC.y, MinY)
+	       && IsAnyBelow(PointA.y, PointB.y, PointC.y, MaxY)
+	       && IsAnyBelow(PointA.z, PointB.z, PointC.z, MaxZ)
+	       && IsAnyAbove(PointA.z, PointB.z, PointC.z, MinZ);
 }
 
 static bool
