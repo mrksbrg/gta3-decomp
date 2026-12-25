@@ -288,28 +288,6 @@ SplashRaindrop(CParticle *particle)
 	}
 }
 
-static void
-BounceGunshell(CParticle *particle, const CRGBA &color)
-{
-	CParticle::AddParticle(PARTICLE_GUNSHELL_BUMP1,
-				CVector
-				(
-					particle->m_vecPosition.x,
-					particle->m_vecPosition.y,
-					0.05f + particle->m_fZGround
-				),
-				CVector
-				(
-					CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
-					CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
-					CGeneral::GetRandomNumberInRange(0.05f, 0.1f)
-				),
-				nil,
-				particle->m_fSize, color, particle->m_nRotationStep, 0, 0, 0);
-	
-	PlayOneShotScriptObject(SCRIPT_SOUND_GUNSHELL_DROP, particle->m_vecPosition);
-}
-
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -457,7 +435,23 @@ void CParticle::Update()
 								{
 									bRemoveParticle = true;
 
-									BounceGunshell(particle, color);
+									AddParticle(PARTICLE_GUNSHELL_BUMP1,
+												CVector
+												(
+													particle->m_vecPosition.x,
+													particle->m_vecPosition.y,
+													0.05f + particle->m_fZGround
+												),
+												CVector
+												(
+													CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
+													CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
+													CGeneral::GetRandomNumberInRange(0.05f, 0.1f)
+												),
+												nil,
+												particle->m_fSize, color, particle->m_nRotationStep, 0, 0, 0);
+									
+									PlayOneShotScriptObject(SCRIPT_SOUND_GUNSHELL_DROP, particle->m_vecPosition);
 								}
 								break;
 							
