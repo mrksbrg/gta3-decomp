@@ -70,6 +70,19 @@ CPed::GuardAgainstIntruder(const CVector &distWithTarget)
 	}
 }
 
+static void
+LookOutForThreats(CPed *ped)
+{
+	int threatType = ped->ScanForThreats();
+	ped->SetLookTimer(CGeneral::GetRandomNumberInRange(500, 1500));
+
+	// Second condition is pointless and isn't there in Mobile.
+	if (IsThreat(ped, threatType)) {
+		if (ped->m_threatEntity->IsPed())
+			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_threatEntity);
+	}
+}
+
 void
 CPed::StandGuardAtSpot(CVector &distWithTarget)
 {
@@ -82,14 +95,7 @@ CPed::StandGuardAtSpot(CVector &distWithTarget)
 			else
 				SetSeek(m_vecSeekPosEx, m_distanceToCountSeekDoneEx);
 		} else if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-			int threatType = ScanForThreats();
-			SetLookTimer(CGeneral::GetRandomNumberInRange(500, 1500));
-
-			// Second condition is pointless and isn't there in Mobile.
-			if (IsThreat(this, threatType)) {
-				if (m_threatEntity->IsPed())
-					SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-			}
+			LookOutForThreats(this);
 		}
 	} else {
 		SetSeek(m_vecSeekPosEx, m_distanceToCountSeekDoneEx);
