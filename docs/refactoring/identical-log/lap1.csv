@@ -1302,3 +1302,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/SceneEdit.cpp:499 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef FIX_BUGS. Other settings do not prove it either: line 810 is outside the changed functions: #endif"

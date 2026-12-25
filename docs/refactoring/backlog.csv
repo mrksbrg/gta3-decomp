@@ -184,6 +184,8 @@ G148,src/control/Garages.cpp,mac,4,1.10,2548,0.26
 G149,src/control/Script5.cpp,mac,4,1.71,2606,0.18
 G150,src/core/ZoneCull.cpp,lap1,4,1.75,1589,0.20
 G151,src/control/Script4.cpp,lap1,4,2.43,2178,0.19
+G151a,src/control/Script4Commands900.cpp,mac,4,2.43,939,0.19
+G151b,src/control/Script4World.cpp,mac,4,2.43,164,0.19
 G152,src/control/SceneEdit.cpp,lap1,4,2.82,1127,0.03
 G153,src/control/Replay.cpp,win,4,3.18,1635,0.20
 G154,src/vehicles/Cranes.cpp,lap2,4,3.31,759,0.27
@@ -192,6 +194,8 @@ G154b,src/vehicles/CraneMove.cpp,lap2,4,3.31,172,0.27
 G154c,src/vehicles/CranePickUp.cpp,mac,4,3.31,169,0.27
 G155,src/control/Script6.cpp,mac,4,3.75,1356,0.14
 G156,src/control/Script3.cpp,lap1,4,3.86,2367,0.21
+G156a,src/control/Script3Commands600.cpp,mac,4,3.86,654,0.21
+G156b,src/control/Script3Commands700.cpp,mac,4,3.86,889,0.21
 G157,src/control/Script2.cpp,mac,4,3.91,1555,0.23
 G158,src/extras/debugmenu.cpp,mac,4,4.62,1312,0.27
 G159,src/core/FrontEndControls.cpp,lap1,4,4.64,1892,0.00
