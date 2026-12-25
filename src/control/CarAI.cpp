@@ -52,6 +52,23 @@ TurnOnSiren(CVehicle *pVehicle)
 		pVehicle->m_bSirenOrAlarm = true;
 }
 
+static void
+BackOffFromPlayer(CVehicle *pVehicle)
+{
+	if (pVehicle->GetHasCollidedWith(FindPlayerVehicle())) {
+		if (pVehicle->AutoPilot.m_nTempAction != TEMPACT_TURNLEFT && pVehicle->AutoPilot.m_nTempAction != TEMPACT_TURNRIGHT) {
+			if (FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f) {
+				pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 800;
+			}
+			else {
+				pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 50;
+			}
+		}
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -94,18 +111,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			if (FindSwitchDistanceFar(pVehicle) >= (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() ||
 				pVehicle->AutoPilot.m_bIgnorePathfinding) {
 				if (FindPlayerVehicle()) {
-					if (pVehicle->GetHasCollidedWith(FindPlayerVehicle())) {
-						if (pVehicle->AutoPilot.m_nTempAction != TEMPACT_TURNLEFT && pVehicle->AutoPilot.m_nTempAction != TEMPACT_TURNRIGHT) {
-							if (FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f) {
-								pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-								pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 800;
-							}
-							else {
-								pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-								pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 50;
-							}
-						}
-					}
+					BackOffFromPlayer(pVehicle);
 				}
 				if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
 #ifdef FIX_BUGS
