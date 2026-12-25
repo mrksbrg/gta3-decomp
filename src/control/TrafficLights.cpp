@@ -71,6 +71,19 @@ ShowPedLights(CEntity *ent)
 	}
 }
 
+static void
+RegisterLightCorona(uint32 id, const CVector &pos, uint8 r, uint8 g)
+{
+	CCoronas::RegisterCorona(id,
+		r*CTimeCycle::GetSpriteBrightness()*0.7f,
+		g*CTimeCycle::GetSpriteBrightness()*0.7f,
+		0*CTimeCycle::GetSpriteBrightness()*0.7f,
+		255,
+		pos, 1.75f*CTimeCycle::GetSpriteSize(), 50.0f,
+		CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+}
+
 void
 CTrafficLights::DisplayActualLight(CEntity *ent)
 {
@@ -125,23 +138,9 @@ CTrafficLights::DisplayActualLight(CEntity *ent)
 	LightGround(ent, pos1, r, g);
 
 	if(DotProduct(TheCamera.GetForward(), ent->GetForward()) < 0.0f)
-		CCoronas::RegisterCorona((uintptr)ent + id,
-			r*CTimeCycle::GetSpriteBrightness()*0.7f,
-			g*CTimeCycle::GetSpriteBrightness()*0.7f,
-			0*CTimeCycle::GetSpriteBrightness()*0.7f,
-			255,
-			pos1, 1.75f*CTimeCycle::GetSpriteSize(), 50.0f,
-			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+		RegisterLightCorona((uintptr)ent + id, pos1, r, g);
 	else
-		CCoronas::RegisterCorona((uintptr)ent + id + 3,
-			r*CTimeCycle::GetSpriteBrightness()*0.7f,
-			g*CTimeCycle::GetSpriteBrightness()*0.7f,
-			0*CTimeCycle::GetSpriteBrightness()*0.7f,
-			255,
-			pos2, 1.75f*CTimeCycle::GetSpriteSize(), 50.0f,
-			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+		RegisterLightCorona((uintptr)ent + id + 3, pos2, r, g);
 
 	CBrightLights::RegisterOne(pos1, ent->GetUp(), ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), id + BRIGHTLIGHT_TRAFFIC_GREEN);
 	CBrightLights::RegisterOne(pos2, ent->GetUp(), -ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), id + BRIGHTLIGHT_TRAFFIC_GREEN);
