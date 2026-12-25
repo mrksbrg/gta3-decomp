@@ -47,6 +47,28 @@ PlaceSegments(CAntenna &antenna, const CVector &dir, const CVector &position)
 }
 
 void
+CAntennas::RegisterNew(uint32 id, CVector dir, CVector position, float length)
+{
+	int i;
+
+	// not found, register new one
+
+	// find empty slot
+	for(i = 0; i < NUMANTENNAS; i++)
+		if(!aAntennas[i].active)
+			break;
+
+	// there is space
+	if(i < NUMANTENNAS){
+		aAntennas[i].active = true;
+		aAntennas[i].updatedLastFrame = true;
+		aAntennas[i].id = id;
+		aAntennas[i].segmentLength = length/6.0f;
+		PlaceSegments(aAntennas[i], dir, position);
+	}
+}
+
+void
 CAntennas::RegisterOne(uint32 id, CVector dir, CVector position, float length)
 {
 	int i;
@@ -56,21 +78,7 @@ CAntennas::RegisterOne(uint32 id, CVector dir, CVector position, float length)
 			break;
 
 	if(i >= NUMANTENNAS){
-		// not found, register new one
-
-		// find empty slot
-		for(i = 0; i < NUMANTENNAS; i++)
-			if(!aAntennas[i].active)
-				break;
-
-		// there is space
-		if(i < NUMANTENNAS){
-			aAntennas[i].active = true;
-			aAntennas[i].updatedLastFrame = true;
-			aAntennas[i].id = id;
-			aAntennas[i].segmentLength = length/6.0f;
-			PlaceSegments(aAntennas[i], dir, position);
-		}
+		RegisterNew(id, dir, position, length);
 	}else{
 		// found, update
 		aAntennas[i].Update(dir, position);
