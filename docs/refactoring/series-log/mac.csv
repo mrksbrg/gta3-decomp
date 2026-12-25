@@ -129,3 +129,4 @@ mac-127,src/audio/AudioLogicPed.cpp,smell Overall Code Complexity,2026-12-25 14:
 mac-128,src/renderer/Skidmarks.cpp,smell Overall Code Complexity,2026-12-25 15:01,247d86386b,8.79,2,2026-12-25 15:01,7c552c9a60,9.21,kept
 mac-129,src/control/Script5Collective.cpp,smell Overall Code Complexity,2026-12-25 15:11,5abd0f30da,3.29,2,2026-12-25 15:11,ba2748a6ae,3.43,kept
 mac-130,src/control/Script5Locate.cpp,smell Overall Code Complexity,2026-12-25 15:14,2452efe613,4.07,2,2026-12-25 15:15,561d30dff6,4.09,kept
+mac-131,src/control/CarCtrlRemove.cpp,smell Overall Code Complexity,2026-12-25 15:31,a410be5edb,9.66,,,,,open
