@@ -144,6 +144,12 @@ ChooseWhatToDoOutside(CPed *ped, CVehicle *veh, bool &startedToRun)
 	}
 }
 
+static bool
+IsUprightBus(CVehicle *veh)
+{
+	return veh->bIsBus && !veh->IsUpsideDown() && !veh->IsOnItsSide();
+}
+
 static void
 LeaveVehicle(CPed *ped, CVehicle *veh)
 {
@@ -153,7 +159,7 @@ LeaveVehicle(CPed *ped, CVehicle *veh)
 	veh->m_nGettingOutFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
 	LeaveSeat(ped, veh);
 
-	if (veh->bIsBus && !veh->IsUpsideDown() && !veh->IsOnItsSide()) {
+	if (IsUprightBus(veh)) {
 		float angleAfterExit;
 		if (ped->m_vehDoor == CAR_DOOR_LF) {
 			angleAfterExit = HALFPI + veh->GetForward().Heading();
