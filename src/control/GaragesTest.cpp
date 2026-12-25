@@ -59,17 +59,25 @@ IsSphereStickingOut2D(CGarage *pGarage, CVector pos, float radius)
 		pos.y - radius < pGarage->m_fY1 || pos.y + radius > pGarage->m_fY2;
 }
 
-bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
+static bool
+IsAnySphereStickingOut2D(CGarage *garage, CEntity *pEntity)
 {
-	if (IsEntityCentreOutsideFloor(this, pEntity))
-		return false;
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
 		float radius = pColModel->spheres[i].radius;
-		if (IsSphereStickingOut2D(this, pos, radius))
-			return false;
+		if (IsSphereStickingOut2D(garage, pos, radius))
+			return true;
 	}
+	return false;
+}
+
+bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
+{
+	if (IsEntityCentreOutsideFloor(this, pEntity))
+		return false;
+	if (IsAnySphereStickingOut2D(this, pEntity))
+		return false;
 	return true;
 }
 
