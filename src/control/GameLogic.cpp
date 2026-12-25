@@ -203,6 +203,25 @@ CheckForDeathOrArrest(CPlayerInfo &pPlayerInfo)
 	}
 }
 
+static void
+RestartAfterDeath(CPlayerInfo &pPlayerInfo)
+{
+	CVector vecRestartPos;
+	float fRestartFloat;
+	if (IsTimeToRestart(pPlayerInfo)) {
+		pPlayerInfo.m_WBState = WBSTATE_PLAYING;
+		TakeMoneyAndWeapons(pPlayerInfo, pPlayerInfo.m_bGetOutOfHospitalFree, 1000);
+
+		RemovePlayerFromVehicle(pPlayerInfo);
+		ClearSurroundings(pPlayerInfo);
+		CRestart::FindClosestHospitalRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
+		RestartLater(pPlayerInfo, vecRestartPos, fRestartFloat);
+		CGameLogic::SortOutStreamingAndMemory(pPlayerInfo.GetPos());
+		ResetCameraAndControls();
+		FadeInAfterRestart(CRestart::bFadeInAfterNextDeath, 200);
+	}
+}
+
 void
 CGameLogic::Update()
 {
@@ -219,18 +238,7 @@ CGameLogic::Update()
 	case WBSTATE_WASTED:
 		FadeOutInTime(pPlayerInfo, 200);
 
-		if (IsTimeToRestart(pPlayerInfo)) {
-			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
-			TakeMoneyAndWeapons(pPlayerInfo, pPlayerInfo.m_bGetOutOfHospitalFree, 1000);
-
-			RemovePlayerFromVehicle(pPlayerInfo);
-			ClearSurroundings(pPlayerInfo);
-			CRestart::FindClosestHospitalRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
-			RestartLater(pPlayerInfo, vecRestartPos, fRestartFloat);
-			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
-			ResetCameraAndControls();
-			FadeInAfterRestart(CRestart::bFadeInAfterNextDeath, 200);
-		}
+		RestartAfterDeath(pPlayerInfo);
 		break;
 	case WBSTATE_BUSTED:
 		FadeOutInTime(pPlayerInfo, 0);
