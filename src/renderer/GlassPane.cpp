@@ -278,6 +278,18 @@ SetTimeOfFall(CFallingGlassPane *pane, uint32 type, const CVector &point)
 	}
 }
 
+static void
+PushPaneFromHit(CFallingGlassPane *pane, const CVector &point, float moveSpeed)
+{
+	if ( moveSpeed != 0.0f )
+	{
+		CVector dist = pane->GetPosition() - point;
+		dist.Normalise();
+
+		pane->m_vecMoveSpeed += moveSpeed * dist;
+	}
+}
+
 void
 CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
 								float moveSpeed, bool cracked, bool explosion)
@@ -343,13 +355,7 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 					pane->m_vecMoveSpeed.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + speed.y;
 					pane->m_vecMoveSpeed.z = 0.0f + speed.z;
 
-					if ( moveSpeed != 0.0f )
-					{
-						CVector dist = pane->GetPosition() - point;
-						dist.Normalise();
-
-						pane->m_vecMoveSpeed += moveSpeed * dist;
-					}
+					PushPaneFromHit(pane, point, moveSpeed);
 
 					TurnPaneRandomly(pane);
 
