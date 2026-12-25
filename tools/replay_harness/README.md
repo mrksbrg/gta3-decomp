@@ -93,7 +93,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     starts an attack beside others who lie on the ground, are dead, get up or stand; the last rounds are
     without the violence of the uncensored game, set in memory only (use it with 3000 frames and `armed`);
     `seats`: every 20 frames the car of the player is asked to make room for one more, with each choice of taken
-    seats and of doors in use; the passengers are only there during the call (use it with a car for four).
+    seats and of doors in use; the passengers are only there during the call (use it with a car for four);
+    `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
+    folder, never in the game's, and plays it; the player stands still (use it with 3000 frames and `armed`, which
+    loads the weapons);
+    `credits`: the credits of the end of the game run faster over the screen, every other time with the spaces of the
+    Italian version and the bars of a cutscene (use it with 3000 frames).
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are

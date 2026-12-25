@@ -132,3 +132,9 @@ freeroam,armed,floor
 # Passengers who change seats to make room for one more.
 freeroam,car=taxi,seats
 # leave out: s85_seed2 s85_seed3
+# The scene editor of the debug menu: makes, saves, loads and plays a movie.
+freeroam,armed,scene
+# leave out: s86_seed2 s86_seed3
+# The credits, also with the spaces of the Italian version.
+freeroam,credits
+# leave out: s87_seed2 s87_seed3
