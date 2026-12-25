@@ -672,6 +672,7 @@ public:
 	void CatchTrain(void);
 	void StealAnyCar(void);
 	bool KillOnFoot(const CVector &distWithTarget);
+	void LeaveCarWhenAllowed(void);
 	bool SeekFollowingPath(CVector*);
 	void Flee(void);
 	void FollowPath(void);

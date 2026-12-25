@@ -681,6 +681,30 @@ TravelsByCar(CPed *ped, const CVector &distWithTarget)
 }
 
 void
+CPed::LeaveCarWhenAllowed(void)
+{
+	if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
+		if (InVehicle()
+#ifdef VC_PED_PORTS
+			&& (FindPlayerPed() != this || !CPad::GetPad(0)->GetAccelerate()
+				|| bBusJacked)
+#endif
+			) {
+			if (m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR && m_nPedState != PED_EXIT_TRAIN
+				&& (m_nPedType != PEDTYPE_COP
+#ifdef VC_PED_PORTS
+					|| m_pMyVehicle->IsBoat()
+#endif
+					|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f))) {
+				LeaveVehicle(this);
+			}
+		} else {
+			RestorePreviousObjective();
+		}
+	}
+}
+
+void
 CPed::ProcessObjective(void)
 {
 	if (CanClearObjective(this)) {
@@ -902,25 +926,7 @@ CPed::ProcessObjective(void)
 			}
 			// fall through
 		case OBJECTIVE_LEAVE_CAR:
-			if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
-				if (InVehicle()
-#ifdef VC_PED_PORTS
-					&& (FindPlayerPed() != this || !CPad::GetPad(0)->GetAccelerate()
-						|| bBusJacked)
-#endif
-					) {
-					if (m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR && m_nPedState != PED_EXIT_TRAIN
-						&& (m_nPedType != PEDTYPE_COP
-#ifdef VC_PED_PORTS
-							|| m_pMyVehicle->IsBoat()
-#endif
-							|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f))) {
-						LeaveVehicle(this);
-					}
-				} else {
-					RestorePreviousObjective();
-				}
-			}
+			LeaveCarWhenAllowed();
 			break;
 #ifdef VC_PED_PORTS
 		case OBJECTIVE_LEAVE_CAR_AND_DIE:
