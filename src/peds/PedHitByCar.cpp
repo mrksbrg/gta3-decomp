@@ -302,6 +302,15 @@ AngerGangOfVictim(CPed *ped, CVehicle *car)
 }
 #endif
 
+static PedNode
+FindArmHitByCar(float carRightAndDistDotProd)
+{
+	if (carRightAndDistDotProd <= 0.0f)
+		return PED_UPPERARML;
+	else
+		return PED_UPPERARMR;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -348,10 +357,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 			if (0.99f * vehColModel->boundingBox.max.x < Abs(carRightAndDistDotProd)) {
 
 				// We're at the right of the car
-				if (carRightAndDistDotProd <= 0.0f)
-					nodeToDamage = PED_UPPERARML;
-				else
-					nodeToDamage = PED_UPPERARMR;
+				nodeToDamage = FindArmHitByCar(carRightAndDistDotProd);
 
 				if (Abs(DotProduct(distVec, car->GetForward())) < 0.85f * vehColModel->boundingBox.max.y) {
 					killMethod = WEAPONTYPE_RUNOVERBYCAR;
