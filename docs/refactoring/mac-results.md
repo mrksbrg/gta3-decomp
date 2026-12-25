@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:35 IDENTICAL `bda20510e49f39836490585631409b9f1b7134df` refactor(FrameUpdate): simplify FrameUpdateCallBackWith3dVelocityExtractionNonSkinned
 - 2026-12-25 10:35 NOT IDENTICAL `a8c55a29dfd55a3f98795a0aa735ec5b44503461` refactor(AudioLogicPedTalkSpecial): simplify cAudioManager::GetSpecialCharacterTalkSfx: not the same code in src/audio/AudioLogicPedTalkSpecial.cpp: cAudioManager::GetSpecialCharacterTalkSfx differs
 - 2026-12-25 10:34 NOT IDENTICAL `e75cc1ec2412e9cf6a6b583a5cf3ee07f4e445c2` refactor(AudioLogicPedTalkSpecial): simplify cAudioManager::GetSpecialCharacterTalkSfx: not the same code in src/audio/AudioLogicPedTalkSpecial.cpp: cAudioManager::GetSpecialCharacterTalkSfx differs
 - 2026-12-25 10:33 NOT IDENTICAL `8f4b899a0d79ecc77c1f4ed81ae77a59921efa95` refactor(Script5): simplify CTheScripts::SaveAllScripts: not the same code in src/control/Script5.cpp: ?GetJustIndex_NoFreeAssert@?$CPool@VCTreadable@@V1@@@QEAAHPEAVCTreadable@@@Z is new; CTheScripts::SaveAllScripts differs; SaveInvisibilitySettings is new
