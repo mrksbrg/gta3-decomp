@@ -509,6 +509,10 @@ static bool gZones;
 static Hasher gCubeHash;
 static bool gCubes;
 
+// "seats": which passengers change seats
+static Hasher gSeatHash;
+static bool gSeats;
+
 // "obbe": what the cinematic camera answers
 static Hasher gObbeHash;
 static bool gObbe;
@@ -529,6 +533,8 @@ HashWorld(void)
 		hs.U64(gZoneHash.h);
 	if(gCubes)
 		hs.U64(gCubeHash.h);
+	if(gSeats)
+		hs.U64(gSeatHash.h);
 	hs.U32(CClock::ms_nGameClockHours);
 	hs.U32(CClock::ms_nGameClockMinutes);
 	hs.U32(CClock::ms_nGameClockSeconds);
@@ -2322,6 +2328,9 @@ ComputeZones(int32 a, int32 b)
 	CCullZones::aZones[1] = gSavedZones.zones[b];
 	CCullZones::NumCullZones = 2;
 	CCullZones::EntityIndicesUsed = 0;
+	// the finished file holds the same pairs, so without this nobody would notice if none were found
+	memset(CCullZones::aPointersToBigBuildingsForBuildings, 0xFF, sizeof(gSavedZones.buildings)); // all -1
+	memset(CCullZones::aPointersToBigBuildingsForTreadables, 0xFF, sizeof(gSavedZones.treadables));
 	CCullZones::BuildListForBigBuildings();
 	pTempArrayIndices = new uint16[NUM_TEMP_INDICES];
 	TempEntityIndicesUsed = 0;
@@ -2613,6 +2622,163 @@ UpdateMemory(void)
 		fprintf(gTrace, "# memory: frame %d, camera %.1f %.1f, to free %u, freed %u\n", gFrame,
 			TheCamera.GetForward().x, TheCamera.GetForward().y, (uint32)amount, (uint32)(before - CStreaming::ms_memoryUsed));
 	round++;
+}
+
+// "floor": every 100 frames somebody starts an attack without a gun beside others who lie on the ground, are dead,
+// get up or stand there. In turn it is the player with a bat, the player with bare hands and another ped with a
+// bat. First with the violence of the uncensored game, in the last rounds without it (in memory only).
+static bool gFloor;
+static CPed *gFloorPeds[4]; // the last one is the attacker of every third round
+
+static CPed*
+PlaceFloorPed(int32 i, ePedType type, int32 model, float angle)
+{
+	CPlayerPed *player = FindPlayerPed();
+	for(int32 k = 0; k < 8 && gFloorPeds[i] == nil; k++)
+		gFloorPeds[i] = SpawnPed(type, model, PlaceAround(player, 3.0f, angle + k*0.8f));
+	if(gFloorPeds[i])
+		gFloorPeds[i]->RegisterReference((CEntity**)&gFloorPeds[i]);
+	return gFloorPeds[i];
+}
+
+static void
+UpdateFloor(void)
+{
+	enum { EVERY = 100, ATTACK_AFTER = 72, LATEST_ATTACK = 90, NASTY_ROUNDS = 24 };
+	enum { STANDS, LIES, IS_DEAD, GETS_UP };
+	// who is there, how far away and at which angle from where the attacker looks
+	static const struct { int32 num; struct { int32 state; float dist, angle; } peds[3]; } groups[] = {
+		{ 1, { { LIES, 1.0f, 0.0f } } },
+		{ 1, { { IS_DEAD, 1.0f, 0.3f } } },
+		{ 3, { { IS_DEAD, 1.2f, -0.4f }, { LIES, 0.9f, 0.4f }, { LIES, 1.4f, 0.0f } } },
+		{ 1, { { STANDS, 0.7f, 0.0f } } },
+		{ 2, { { STANDS, 1.6f, 1.1f }, { LIES, 1.2f, PI } } },
+		{ 1, { { GETS_UP, 1.0f, 0.0f } } },
+		{ 3, { { STANDS, 1.8f, 1.2f }, { IS_DEAD, 1.0f, 0.0f }, { IS_DEAD, 1.3f, 0.5f } } },
+		{ 0 }
+	};
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil)
+		return;
+	static bool attacked;
+	int32 round = frame / EVERY, who = round % 3;
+	int32 group = round / 3 % ARRAY_SIZE(groups);
+	if(frame % EVERY == 0){
+		attacked = false;
+		CGame::nastyGame = round < NASTY_ROUNDS;
+		for(int32 i = 0; i < ARRAY_SIZE(gFloorPeds); i++)
+			if(gFloorPeds[i] && !gFloorPeds[i]->bInVehicle)
+				CPopulation::RemovePed(gFloorPeds[i]);
+		if(player->bInVehicle)
+			return;
+		for(int32 i = 0; i < groups[group].num; i++){
+			CPed *ped = PlaceFloorPed(i, PEDTYPE_CIVMALE, MI_MALE01, i*2.0f);
+			if(ped == nil)
+				continue;
+			switch(groups[group].peds[i].state){
+			case LIES:
+			case GETS_UP: ped->SetFall(20000, ANIM_STD_KO_FRONT, true); break;
+			case IS_DEAD: ped->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f); break;
+			}
+		}
+		if(who == 2){
+			CPed *ped = PlaceFloorPed(3, PEDTYPE_CRIMINAL, MI_CRIMINAL01, 1.0f);
+			if(ped)
+				ped->SetCurrentWeapon(ped->GiveWeapon(WEAPONTYPE_BASEBALLBAT, 500));
+		}
+		return;
+	}
+	CPed *attacker = who == 2 ? gFloorPeds[3] : player;
+	if(attacked || frame % EVERY < ATTACK_AFTER || frame % EVERY > LATEST_ATTACK || attacker == nil ||
+	   attacker->bInVehicle || !attacker->IsPedInControl())
+		return;
+	attacked = true;
+	for(int32 i = 0; i < groups[group].num; i++){
+		CPed *ped = gFloorPeds[i];
+		if(ped == nil || ped->bInVehicle)
+			continue;
+		ped->SetPosition(PlaceAround(attacker, groups[group].peds[i].dist, groups[group].peds[i].angle));
+		if(groups[group].peds[i].state == GETS_UP)
+			ped->SetGetUp();
+	}
+	attacker->m_fRotationCur = attacker->m_fRotationDest = attacker->GetForward().Heading();
+	attacker->m_attackTimer = 0;
+	if(who == 1){
+		attacker->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+		attacker->StartFightAttack(200);
+	}else{
+		if(who == 0)
+			ScenarioWeapon("bat");
+		attacker->SetAttack(gFloorPeds[0]);
+		attacker->m_shootTimer = CTimer::GetTimeInMilliseconds() + 1200; // strikes again
+	}
+	if(gTrace)
+		fprintf(gTrace, "# floor: frame %d, attacker %d, group %d, near %d, state %d, move %d\n", gFrame, who, group,
+			attacker->m_numNearPeds, attacker->m_nPedState, attacker->m_curFightMove);
+}
+
+// "seats": every 20 frames the car of the player is asked to make room for one more, as when somebody wants to get
+// in, with each choice of taken seats and of doors at which somebody already gets in. The passengers are peds from
+// around, and only during the call; after it seats, doors and numbers are as before. Nothing else in the game changes.
+static void
+UpdateSeats(void)
+{
+	enum { NUM_SEATS = 3, EVERY = 20 };
+	static const int8 doorFlags[NUM_SEATS] = { CAR_DOOR_FLAG_RF, CAR_DOOR_FLAG_LR, CAR_DOOR_FLAG_RR };
+	static int32 round, moves;
+	CVehicle *veh = FindPlayerVehicle();
+	if(gFrame % EVERY != 0 || veh == nil || veh->m_nNumMaxPassengers != NUM_SEATS)
+		return;
+	CPed *peds[NUM_SEATS];
+	uint32 doors[NUM_SEATS];
+	int32 n = 0;
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize() && n < NUM_SEATS; i++){
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		if(ped == nil || ped->IsPlayer())
+			continue;
+		peds[n] = ped;
+		doors[n++] = ped->m_vehDoor;
+	}
+	if(n < NUM_SEATS)
+		return;
+
+	CPed *savedSeats[ARRAY_SIZE(veh->pPassengers)];
+	memcpy(savedSeats, veh->pPassengers, sizeof(savedSeats));
+	uint8 savedNum = veh->m_nNumPassengers;
+	int8 savedFlags = veh->m_nGettingInFlags;
+	for(int32 taken = 0; taken < 1 << NUM_SEATS; taken++)
+		for(int32 entered = 0; entered < 1 << NUM_SEATS; entered++){
+			memset(veh->pPassengers, 0, sizeof(veh->pPassengers));
+			veh->m_nNumPassengers = 0;
+			veh->m_nGettingInFlags = 0;
+			for(int32 i = 0; i < NUM_SEATS; i++){
+				peds[i]->m_vehDoor = 0;
+				if(taken & 1 << i){
+					veh->pPassengers[i] = peds[i];
+					veh->m_nNumPassengers++;
+				}
+				if(entered & 1 << i)
+					veh->m_nGettingInFlags |= doorFlags[i];
+			}
+			bool moved = veh->ShufflePassengersToMakeSpace();
+			moves += moved;
+			gSeatHash.I32(moved);
+			gSeatHash.I32(veh->m_nNumPassengers);
+			for(int32 i = 0; i < NUM_SEATS; i++){
+				gSeatHash.I32(EntityRef(veh->pPassengers[i]));
+				gSeatHash.U32(peds[i]->m_vehDoor);
+			}
+		}
+	memcpy(veh->pPassengers, savedSeats, sizeof(savedSeats));
+	veh->m_nNumPassengers = savedNum;
+	veh->m_nGettingInFlags = savedFlags;
+	for(int32 i = 0; i < NUM_SEATS; i++)
+		peds[i]->m_vehDoor = doors[i];
+
+	round++;
+	if(gTrace && round % 10 == 0)
+		fprintf(gTrace, "# seats: %d in frame %d, moved %d\n", round, gFrame, moves);
 }
 
 // "obbe": the player drives, and every 60 frames the cinematic camera is asked for the next of its 14 positions,
@@ -3436,8 +3602,16 @@ ApplyModifier(const char *tok)
 		gCubes = true;
 		return true;
 	}
+	if(strcmp(tok, "seats") == 0){
+		gSeats = true;
+		return true;
+	}
 	if(strcmp(tok, "memory") == 0){
 		gMemory = true;
+		return true;
+	}
+	if(strcmp(tok, "floor") == 0){
+		gFloor = true;
 		return true;
 	}
 	if(strcmp(tok, "cams") == 0){
@@ -4144,6 +4318,10 @@ CHarness::EndFrame(void)
 			UpdateHelis();
 		if(gMemory)
 			UpdateMemory();
+		if(gFloor)
+			UpdateFloor();
+		if(gSeats)
+			UpdateSeats();
 		if(gObbe)
 			UpdateObbe();
 		if(gCams)

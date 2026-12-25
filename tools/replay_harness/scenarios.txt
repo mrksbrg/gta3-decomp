@@ -121,3 +121,8 @@ freeroam,car=taxi,cams
 freeroam,islands=medium
 freeroam,islands=high
 # leave out: s78_seed2 s78_seed3 s79_seed2 s79_seed3 s80_seed2 s80_seed3 s81_seed2 s81_seed3 s82_seed2 s82_seed3 s83_seed2 s83_seed3 s84_seed2 s84_seed3 s85_seed2 s85_seed3 s86_seed2 s86_seed3
+# Attacks without a gun beside peds who lie on the ground, are dead, get up or stand.
+freeroam,armed,floor
+# Passengers who change seats to make room for one more.
+freeroam,car=taxi,seats
+# leave out: s87_seed2 s87_seed3 s88_seed2 s88_seed3
