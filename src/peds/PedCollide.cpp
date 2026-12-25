@@ -419,6 +419,12 @@ IsSlowEnoughToGiveWay(CPed *ped)
 	return !ped->IsPlayer() || ((CPlayerPed*)ped)->m_fMoveSpeed <= 1.8f;
 }
 
+static bool
+CanLetOtherPass(CPed *ped, bool heIsMissionChar, bool weAreMissionChar)
+{
+	return ped->IsPlayer() || heIsMissionChar && weAreMissionChar || IsNotRunning(ped);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -440,7 +446,7 @@ CPed::CollideWithPed(CPed *collideWith)
 	if (IsWalkingSomewhere(this)) {
 
 		if (IsSlowEnoughToGiveWay(this)
-			&& (IsPlayer() || heIsMissionChar && weAreMissionChar || IsNotRunning(this)
+			&& (CanLetOtherPass(this, heIsMissionChar, weAreMissionChar)
 #ifdef VC_PED_PORTS
 				|| m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && m_pedInObjective == collideWith
 				|| collideWith->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && collideWith->m_pedInObjective == this
