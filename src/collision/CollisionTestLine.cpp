@@ -72,15 +72,10 @@ CrossesZPlaneInBox(const CColLine &line, const CColBox &box)
 	return false;
 }
 
-bool
-CCollision::TestLineBox(const CColLine &line, const CColBox &box)
+static bool
+CrossesSideOfBox(const CColLine &line, const CColBox &box)
 {
 	float t, x, y, z;
-	// If either line point is in the box, we have a collision
-	if(IsLineStartInBox(line, box))
-		return true;
-	if(IsLineEndInBox(line, box))
-		return true;
 
 	// check if points are on opposite sides of min x plane
 	if((box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f){
@@ -128,6 +123,20 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 				return true;
 		}
 	}
+	return false;
+}
+
+bool
+CCollision::TestLineBox(const CColLine &line, const CColBox &box)
+{
+	// If either line point is in the box, we have a collision
+	if(IsLineStartInBox(line, box))
+		return true;
+	if(IsLineEndInBox(line, box))
+		return true;
+
+	if(CrossesSideOfBox(line, box))
+		return true;
 
 	if(CrossesZPlaneInBox(line, box))
 		return true;
