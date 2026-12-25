@@ -17,6 +17,11 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-25 14:33 NEW RUNS AND TOOLS, take them from campaign/win-01 (files only, no merge): 162 runs now, s102 to s106 are new (signs, effects and glass, onlookers, followers, scraping along peds). They execute 445 more places, most in `Glass.cpp` (99), `ParticleObject.cpp` (98), `Fluff.cpp` (95), `PedAI.cpp` (80) and `PedFight.cpp` (30), and in files split off them. Both maps know them. s102 (signs) is played, but does not count as proof. TWO PLACES THAT s105 EXECUTES ARE NOT USED BY ANY RUN: the condition in `PedLeader.cpp` for a follower who leaves the car, and the 3000 ms wait in `PedFormation.cpp`: no step may rest on them. `logic.py` had a fault (functions that take a reference could count as harmless); it is repaired, and no accepted step has to be undone.
+- 2026-12-25 14:12 PASSED: campaign/lap2-19 at c934013ff9 and campaign/mac-pr-05 at d373cef3b2, merged together with master 377fd708f7, 157 of 157
+- 2026-12-25 13:38 NOT READY: campaign/mac-05 at 0affe3113de25ecd8a77fc06660f2fd1692b7faa passed 157 of 157, but holds the commits to undo above or below this line
+- 2026-12-25 13:24 FAILED: undo dc83ed36fb8afd76c1d4b1a056955edc5c1877c6, src/renderer/WaterLevel.cpp:96 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::WriteWaterBlocks is new
+- 2026-12-25 13:24 FAILED: undo 67b24bc4f10a072e7c260ad04345b54b5a68c517, src/renderer/WaterLevel.cpp:86 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::ReadWaterBlocks is new
 - 2026-12-25 13:05 NEW RUNS, take them from campaign/win-01 (files only, no merge): 157 runs now, s89 to s101 are new (doors, peds run over, smashed objects, bullets, road blocks, adrenaline, open doors, shots, rubbing and meeting, brawls, scene editor, credits, rare menu pages). They execute 1,415 more places, most in `SceneEdit.cpp` (452), `Frontend.cpp` (156), `PedFight.cpp` (94), `Cam.cpp` (78), `Credits.cpp` (70), `Automobile.cpp` (66), `Ped.cpp` (60) and `Fluff.cpp` (57), and in files split off them. Both maps know them. s91 (smashed objects) is played, but does not count as proof yet.
 - 2026-12-25 11:50 NEW RUNS AND A NEWER MAP, take them from campaign/win-01 (files only, no merge): 144 runs now. The new ones attack beside peds who lie on the ground, get up, stand or are dead (`floor`), and let passengers change seats to make room for one more (`seats`). They execute 112 more places, most in `PedFight.cpp` (51) and `Vehicle.cpp` (46), and in files split off them. The newer map is that of 7a4464be (lap1-08), used by every branch that contains it.
 - 2026-12-25 11:40 PASSED TOGETHER: campaign/lap1-08 at 7a4464beac849e9b0deae3d5b55a86523760c1de, campaign/mac-05 at c8659825fd6a971d87b274948fe6b8a26a4e9b83, campaign/win-02 at 45472512154f37b8de1a0a051ac2b17987c82f17 and campaign/lap2-18 at 874db64eec33a6863e0e4e23adf7d48440f19a76, merged in this order with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree 49ea6e94bdf9904462bb54d35608931c92d9da11. On the way, not played by itself: lap1-08 + mac-05 is tree b70739ab95828068c7ee0b1a9fb16eec56162b64, + win-02 is tree e2d480126ef9cc151d3d36883992e13aa3f471df. A merge of master into one of these branches needs no new round if its src/ holds nothing but these parts.
@@ -299,6 +304,34 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 15:10 NOT IDENTICAL `04ff1fd4127f6ca53762d6031c629b897b976aca` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCharCommand: not the same code in src/control/Script5Locate.cpp: CRunningScript::LocateCharCharCommand differs; CRunningScript::LocatePlayerCharCommand differs
+- 2026-12-25 15:10 IDENTICAL `b6da1a4ae57b40aab393a327f2ed1b27f8601c93` refactor(Script5Locate): simplify CRunningScript::LocateCarCommand
+- 2026-12-25 15:10 IDENTICAL `eba52f663cf2792bd191ab0cd8ab53174e2f5098` refactor(Script5Locate): simplify CRunningScript::LocateCharCommand
+- 2026-12-25 15:10 NOT IDENTICAL `67e1978d6f91c14922c7a621d1344792fa846fb9` refactor(Script5Collective): simplify CTheScripts::AddPedsInVehicleToCollective: src/control/Script5Collective.cpp:495 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: not the same code in src/control/Script5Collective.cpp with GTA_SCRIPT_COLLECTIVE on: CTheScripts::AddPedsInVehicleToCollective differs
+- 2026-12-25 15:10 IDENTICAL `db19f2ce8cde02f15ee9f7d674b34ce41721d5ee` refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCharCommand
+- 2026-12-25 15:05 IDENTICAL `23f632f16df18a58b488e38424c6fb938c8f9f7c` refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand
+- 2026-12-25 15:00 NOT IDENTICAL `6ce79d919366d7d3380599cd56d26f40d4f9abf2` refactor(stream): simplify audioFileOpsThread: not the same code in src/audio/oal/stream.cpp: FillStreamBuffers is new; audioFileOpsThread differs; audioFileOpsThread is gone
+- 2026-12-25 15:00 IDENTICAL `618466bbbe4bdc9fc30ce9508684fca89d7cb50f` refactor(StreamPlayback): simplify CStream::Update
+- 2026-12-25 15:00 NOT IDENTICAL `c118332c78dcf4c1578e405e9ddf7d46e0f020da` refactor(StreamPlayback): simplify CStream::Update: not the same code in src/audio/oal/StreamPlayback.cpp: CStream::Update differs
+- 2026-12-25 14:50 IDENTICAL `a15190aada86910933dcb1781e5b61450a5f0c28` refactor(AudioLogicPed): simplify cAudioManager::ProcessPedHeadphones
+- 2026-12-25 14:50 NOT IDENTICAL `64205a460ab48aa5a037a667fb2ded85ed4ca349` refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots: not the same code in src/audio/AudioLogicPed.cpp: cAudioManager::ProcessPedOneShots differs
+- 2026-12-25 14:50 IDENTICAL `33259761ef9ca06996c0c385d1f97d48abad419a` refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots
+- 2026-12-25 14:45 IDENTICAL `fe31ecd02540c9b367b6005ccc94151bba9bc835` refactor(AudioLogicVehicle): simplify cAudioManager::ProcessPlayersVehicleEngine
+- 2026-12-25 14:35 IDENTICAL `9137b93fc874e02109eff11f82393164b0d3f9f2` refactor(RendererSectorLists): simplify CRenderer::ScanSectorEntity
+- 2026-12-25 14:16 IDENTICAL `efe9384c9500433dd7560ead4ae25f299f47a191` refactor(AudioLogicWorld): simplify cAudioManager::ProcessBridgeOneShots
+- 2026-12-25 14:15 NOT IDENTICAL `857e199c444014e731aed820d97dd0ce7bf5cb07` refactor(CarCtrlModels): simplify CCarCtrl::ChooseModel: not the same code in src/control/CarCtrlModels.cpp: CCarCtrl::ChooseModel differs; ChooseModelByShares is new
+- 2026-12-25 14:11 IDENTICAL `8b22a65bc852deb4b6519e727c99c8b2502088b8` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299
+- 2026-12-25 14:10 NOT IDENTICAL `7d185d8d57a454588a1b47bf565dfbd6f9f25215` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299: src/control/ScriptCommands200.cpp:265 is in a function that changed, and the code of this build may have moved past it: #ifdef GTA_PC_CONTROLS. Other settings do not prove it either: not the same code in src/control/ScriptCommands200.cpp with GTA_PC_CONTROLS off: CRunningScript::ProcessCommands200To299 differs
+- 2026-12-25 14:10 NOT IDENTICAL `224a563e26526049e1ba37e811e7bdb15067ebee` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299: src/control/ScriptCommands200.cpp:264 is in a function that changed, and the code of this build may have moved past it: #ifdef GTA_PC_CONTROLS. Other settings do not prove it either: not the same code in src/control/ScriptCommands200.cpp with GTA_PC_CONTROLS off: CRunningScript::ProcessCommands200To299 differs
+- 2026-12-25 14:05 IDENTICAL `1e506e26a74030af515ca328c5338a5cd23bd600` refactor(debugmenu): simplify RepeatLastKey
+- 2026-12-25 13:45 IDENTICAL `b9d788a4c3cacdea25d32942efe35e6ed3d522ea` refactor(Renderer): simplify CRenderer::RenderEverythingBarRoads
+- 2026-12-25 13:45 IDENTICAL `de1dab7772ea8b7fb662491d618dfcfc85320ac9` refactor(debugmenu): simplify Menu::draw
+- 2026-12-25 13:40 NOT IDENTICAL `7d5eeddda004e4510c59ac3af53d17aac5460cc9` refactor(debugmenu): simplify drawArrow: not the same code in src/extras/debugmenu.cpp: drawArrow differs; setArrowBackground is new
+- 2026-12-25 13:40 NOT IDENTICAL `d61cff13801ca8eeda235367bd33e2990c64c3c6` refactor(Skidmarks): simplify CSkidmarks::Render: not the same code in src/renderer/Skidmarks.cpp: CSkidmarks::Render differs
+- 2026-12-25 13:40 NOT IDENTICAL `1d867aebb0ea742a2f70ec798eebafd1cf863687` refactor(PolRadio): simplify cAudioManager::SetupCrimeReport: not the same code in src/audio/PolRadio.cpp: AddPlaceInZone is new; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is gone
+- 2026-12-25 13:30 NOT IDENTICAL `657a0c9d622922636f2dbc9ae0a5cd93298e0bc8` refactor(AudioLogicWorld): simplify cAudioManager::ProcessGarages: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessGarages differs
+- 2026-12-25 13:25 IDENTICAL `08e6d28fe95ef4b0369232f5f10f33512943bc6b` refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio
+- 2026-12-25 13:25 IDENTICAL `11d356171ad1f15dd5a7891cc741043224724f17` refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio
 - 2026-12-25 13:05 IDENTICAL `2dc20efc40ad1b8410b1215c9c48cd9fd2850bf5` refactor(GaragesTest): simplify CGarage::IsEntityEntirelyOutside
 - 2026-12-25 13:05 IDENTICAL `aa1f21a8d538791fb8ceb27b916b817c45a695ec` refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside3D
 - 2026-12-25 13:05 IDENTICAL `f50f27cb89d0fbf353ac70e61ae28ba839b9e95d` refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside
@@ -1211,3 +1244,22 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `2ce519d833d233cd594aadbc8a6540a847e7a7ce` | refactor(Script5Collective): simplify CTheScripts::SetObjectiveForAllPedsInCollective | identical code | passed |
 | `cde03d84d06647654c4e4a1f45faf4dd3f14d500` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c8659825fd6a971d87b274948fe6b8a26a4e9b83` | 223 commits | all 142 runs, merged with master only | passed |
+| `d7c8b77738c25c3d90413dd0f70a3adea684ee02` | refactor(RendererSectorLists): simplify CRenderer::ScanSectorEntity | identical code | passed |
+| `d4599f7291231b237cef37aeba157bdbb4466350` | refactor(RendererSectorLists): simplify CRenderer::SortBIGBuildingsForSectorList | identical code | passed |
+| `e21b9d65920ead3d4d3a88a50fe975efd8c04b0d` | refactor(RendererSectorLists): simplify CountRenderedEntity | identical code | passed |
+| `d2af58b1d3cd0da4bc7152a0bf68c72cfcc2003b` | refactor(CraneUpdate): simplify CCrane::Update | identical code | passed |
+| `05a58611cfb65abe44d00d03494b904b61fc797b` | refactor(WaterCannon): simplify CWaterCannon::PushPeds | identical code | passed |
+| `48fab0eeac418f46558cdd613affb374668a64b5` | refactor(RadioStation): simplify RetuneForward | identical code | passed |
+| `ee7b9f6e9817ea1fa5b72735243f5c88d124ea62` | refactor(RadioStation): simplify cMusicManager::GetCarTuning | identical code | passed |
+| `98e0c060038a30e1e48bb254868c31cd64b6eea9` | refactor(RadioStation): simplify cMusicManager::GetNextCarTuning | identical code | passed |
+| `07298003388f49134504b0f3ee22e619481f7439` | refactor(PolRadio): simplify cAudioManager::AgeCrimes | identical code | passed |
+| `702219ac00aea60239ed0e50e1313014444d9727` | refactor(CranePickUp): simplify PickUpIfUseful | identical code | passed |
+| `397087a133ff96a4338cddb6d4e2ef991befd0a9` | refactor(CranePickUp): simplify PickUpVehicle | identical code | passed |
+| `b023562bf0298a0c875f5b398bf172dbfac93763` | refactor(RadioDisplay): simplify CountStationsForward | identical code | passed |
+| `3e3575039ddf10b24d5f6c93896effe609821f21` | refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside | identical code | passed |
+| `1b4d3a62b52f2e35a17e68cd2cbdbfeed4d2204d` | refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside3D | identical code | passed |
+| `56c900026944019b5dad8cec723d83834b875648` | refactor(GaragesTest): simplify CGarage::IsEntityEntirelyOutside | identical code | passed |
+| `67b24bc4f10a072e7c260ad04345b54b5a68c517` | refactor(WaterLevel): simplify CWaterLevel::Initialise | text and compiled code | refused: src/renderer/WaterLevel.cpp:86 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::ReadWaterBlocks is new |
+| `dc83ed36fb8afd76c1d4b1a056955edc5c1877c6` | refactor(WaterLevel): simplify CWaterLevel::Initialise | text and compiled code | refused: src/renderer/WaterLevel.cpp:96 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::WriteWaterBlocks is new |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..0affe3113de25ecd8a77fc06660f2fd1692b7faa` | 274 commits | all 157 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..d373cef3b2dec50368e9447260dd5dfa1402afe5` | 223 commits | all 157 runs, merged with c934013ff9 | passed |

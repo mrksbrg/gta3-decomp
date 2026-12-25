@@ -44,6 +44,10 @@ def short_name(mangled):
     return s if re.match(r"\w+$", s) else None
 
 
+def ways_of(cache):
+    return os.path.splitext(cache)[0] + ".ways.json"
+
+
 def export_run(job):
     raw, exe, cache = job
     if os.path.exists(cache):
@@ -58,7 +62,7 @@ def export_run(job):
     funcs, _ = json.JSONDecoder().raw_decode(text)
     del text
     root = REPO.replace("\\", "/").lower() + "/"
-    result, places = collections.defaultdict(dict), collections.defaultdict(dict)
+    result, places, went = collections.defaultdict(dict), collections.defaultdict(dict), collections.defaultdict(dict)
     for f in funcs:
         path = f["filenames"][0].replace("\\", "/")
         name = short_name(f["name"])
@@ -73,6 +77,14 @@ def export_run(job):
             mask |= int(seen[1], 16)
         result[path[len(root):]][key] = [len(regions), "%x" % mask]
         places[path[len(root):]][key] = [[r[:4] for r in regions], [r[:4] for r in f["regions"] if r[5] == 0 and r[7] == 2]]
+        # for ways.py: was each single condition ever true (first bit), ever false (second bit)?
+        single = [b for b in f.get("branches", ()) if b[6] == 0]
+        if single:
+            mask = sum(((b[4] > 0) | (b[5] > 0) << 1) << 2 * i for i, b in enumerate(single))
+            seen = went[path[len(root):]].get(key)
+            if seen and len(seen[0]) == len(single):
+                mask |= int(seen[1], 16)
+            went[path[len(root):]][key] = [[b[:4] for b in single], "%x" % mask]
     # where the regions are is the same for every run of this build
     where = os.path.join(os.path.dirname(cache), "regions.json")
     if not os.path.exists(where) or os.path.getmtime(where) < os.path.getmtime(exe):
@@ -82,6 +94,8 @@ def export_run(job):
             os.replace("%s.%d" % (where, os.getpid()), where)
         except PermissionError:  # another run's export writes the same file at this moment
             os.remove("%s.%d" % (where, os.getpid()))
+    with open(ways_of(cache), "w") as fh:
+        json.dump(went, fh)
     with open(cache + ".tmp", "w") as fh:
         json.dump(result, fh)
     os.replace(cache + ".tmp", cache)

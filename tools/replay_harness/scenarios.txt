@@ -156,3 +156,18 @@ freeroam,credits
 # Pages of the menu that cannot be opened any more, and every value of every setting.
 freeroam,menu=rare
 # leave out: s101_seed2 s101_seed3
+# The signs with running text and the clocks stand in front of the camera.
+freeroam,signs
+# leave out: s102_seed2 s102_seed3
+# Every lasting particle effect, and windows that break or crack in each way.
+freeroam,effects,glass
+# leave out: s103_seed2 s103_seed3
+# Peds who look at a fire, an accident or a stall.
+freeroam,onlook
+# leave out: s104_seed2 s104_seed3
+# Peds who follow a leader on foot, in formation, into a car and out of it.
+freeroam,follow
+# leave out: s105_seed2 s105_seed3
+# The friction between two peds, or a ped and an object, that scrape along each other.
+freeroam,scrape
+# leave out: s106_seed2 s106_seed3

@@ -31,6 +31,7 @@ import concurrent.futures
 import csv
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
@@ -536,11 +537,23 @@ def not_passed(commits, tip, base=SHARED):
     return [c for c in commits if c not in passed]
 
 
+OTHER_LANES = ("lap1", "lap2", "mac", "win")
+
+
 def known(lane):
-    """{commit: result} of the single commits that were checked before (<lane>-results.md)."""
-    path = os.path.join(machine.REPO, RESULTS % lane)
-    rows = re.findall(r"^\| `([0-9a-f]{40})` \|.*\| (.*) \|$", open(path, encoding="utf-8").read(), re.M) if os.path.exists(path) else []
-    return dict(rows)
+    """{commit: result} of the single commits that were checked before (<lane>-results.md). A branch may hold steps
+    of other lanes, whose own results tell about them. What this lane's results say comes first, then a refusal."""
+    def rows(name):
+        path = os.path.join(machine.REPO, RESULTS % name)
+        return dict(re.findall(r"^\| `([0-9a-f]{40})` \|.*\| (.*) \|$", open(path, encoding="utf-8").read(), re.M)) if os.path.exists(path) else {}
+    out = {}
+    for other in OTHER_LANES:
+        if other != lane:
+            for c, r in rows(other).items():
+                if out.get(c, "passed").startswith("passed"):
+                    out[c] = r
+    out.update(rows(lane))
+    return out
 
 
 def check_texts(lane, commits):
@@ -620,6 +633,34 @@ def tree_passed(src, note=None):
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(known + ["%s,%s,%s" % (src, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), note.replace(",", ";"))]) + "\n")
     return True
+
+
+def passed_tips():
+    """The commits that passed a round, as this copy's log and the fetched shared branch know them, and the main
+    branch. Commits that are not on this computer are left out."""
+    name = "docs/refactoring/replay-log/win.csv"
+    path, texts = os.path.join(machine.REPO, name), [guard.git("show", SHARED + ":" + name) or ""]
+    if os.path.exists(path):
+        texts.append(open(path, encoding="utf-8").read())
+    tips = {r["tip"] for t in texts for r in csv.DictReader(io.StringIO(t.replace("\r\n", "\n"))) if r["result"] == "PASS"}
+    return [c for c in [MAIN] + sorted(tips) if guard.git("rev-parse", "--verify", "-q", c + "^{commit}")]
+
+
+def unplayed_splits(files):
+    """Those of `files` that were split off, directly or in steps, in a commit that no passed round contains: runs were
+    measured before the split, so until it is played nobody knows that they still execute the same lines."""
+    rows, out, tips = splits.load(), [], None
+    for f in files:
+        part, seen = f, set()
+        while part in rows and part not in seen:
+            seen.add(part)
+            made = (guard.git("log", "--diff-filter=A", "--format=%H", "HEAD", "--", part) or "").split()
+            tips = passed_tips() if tips is None else tips
+            if not made or not any(guard.git("merge-base", "--is-ancestor", made[-1], t) is not None for t in tips):
+                out.append("%s: split off in %s, which has not passed a replay round yet" % (part, made[-1][:9] if made else "a commit to come"))
+                break
+            part = rows[part]["original"]
+    return out
 
 
 def alone(branch):
@@ -702,7 +743,12 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         base = guard.git("merge-base", shared, tip).strip()
         spec = [base + ".." + tip] + (["^" + MAIN] if guard.git("rev-parse", "--verify", "--quiet", MAIN) else [])
         commits = guard.git("rev-list", "--reverse", "--no-merges", *(spec + ["--", "src"])).split()  # master's are merged already
-        print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))))
+        if not commits and len(spec) > 1 and guard.git("diff", "--name-only", MAIN + "..." + tip, "--", "src"):
+            # the shared branch once had them and took them back: they are still new to master
+            base = guard.git("merge-base", MAIN, tip).strip()
+            commits = guard.git("rev-list", "--reverse", "--no-merges", tip, "^" + MAIN, "--", "src").split()
+        print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))) if commits else
+              "%s is LEFT OUT: it has no game code that master does not have" % b)
         if commits:
             lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits, refused=set())
     for b in [b for b in lanes if any(o != b and lanes[o]["tip"] != lanes[b]["tip"] and guard.git(
