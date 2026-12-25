@@ -112,6 +112,24 @@ CEmergencyPed::StopPuttingOutFires(void)
 	SetMoveState(PEDMOVE_WALK);
 }
 
+static void
+ExtinguishFire(CEmergencyPed *fireman, CFire *&nearestFire, float &fireDist)
+{
+	if (!fireman->m_pAttendedFire->m_bIsOngoing)
+		fireman->m_nEmergencyPedState = EMERGENCY_PED_STOP;
+
+	// Leftover
+	// fireDist = 30.0f;
+	nearestFire = gFireManager.FindNearestFire(fireman->GetPosition(), &fireDist);
+	if (nearestFire) {
+#ifdef FIX_BUGS
+		if(nearestFire != fireman->m_pAttendedFire && (nearestFire->m_vecPos - fireman->GetPosition()).Magnitude() < 30.0f)
+#endif
+			fireman->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	}
+	fireman->Say(SOUND_PED_EXTINGUISHING_FIRE);
+}
+
 void
 CEmergencyPed::FiremanAI(void)
 {
@@ -161,19 +179,7 @@ CEmergencyPed::FiremanAI(void)
 			}
 			break;
 		case EMERGENCY_PED_STAND_STILL:
-			if (!m_pAttendedFire->m_bIsOngoing)
-				m_nEmergencyPedState = EMERGENCY_PED_STOP;
-
-			// Leftover
-			// fireDist = 30.0f;
-			nearestFire = gFireManager.FindNearestFire(GetPosition(), &fireDist);
-			if (nearestFire) {
-#ifdef FIX_BUGS
-				if(nearestFire != m_pAttendedFire && (nearestFire->m_vecPos - GetPosition()).Magnitude() < 30.0f)
-#endif
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-			}
-			Say(SOUND_PED_EXTINGUISHING_FIRE);
+			ExtinguishFire(this, nearestFire, fireDist);
 			break;
 		case EMERGENCY_PED_STOP:
 			StopPuttingOutFires();
