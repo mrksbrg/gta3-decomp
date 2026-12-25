@@ -4215,6 +4215,61 @@ class ArgumentStructs(unittest.TestCase):
         self.assertIsNotNone(left(lambda n: False))
 
 
+class Names(unittest.TestCase):
+    """names.py: `Roll` and `CPed::Roll` inside a member function of CPlayer, which inherits from CPed."""
+    H = "class CEntity\n{\npublic:\n\tvirtual void Move(void);\n\tvoid Stand(void);\n};\nclass CPed : public CEntity\n{\npublic:\n\tstatic void Roll(int a, void *b);\n\tvoid Move(void);\n};\n"
+    P = "class CPlayer : public CPed\n{\npublic:\n\tint m_n;\n\tvoid Go(void);\n};\n"
+    PED = "void\nCPed::Roll(int a, void *b)\n{\n\tb = nil;\n}\n"
+    GO = "void\nCPlayer::Go(void)\n{\n\tif(m_n)\n\t\t%s;\n}\n"
+
+    def go(self, a, b, h=None, p=None, before="", ped=None, more=""):
+        """What logic.py says of a step from call a to call b."""
+        import logic
+        import names
+        import replayed
+        old, new = before + self.GO % a, before + self.GO % b
+        texts = {"src/h.h": h or self.H, "src/p.h": p or self.P, "src/ped.cpp": ped or self.PED, "src/more.cpp": more}
+        there = {c: names.Classes(lambda w, t=t: {f: x for f, x in dict(texts, **{"src/a.cpp": t}).items() if w in x}) for c, t in (("old", old), ("new", new))}
+        with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]), mock.patch.object(names, "classes", lambda c: there[c]), \
+                mock.patch.object(names.guard, "git", lambda *a, **k: None):
+            return bool(logic.check(["src/a.cpp"], "old", "new"))
+
+    def test_one_function(self):
+        for a, b in (("Use(Roll)", "Use(CPed::Roll)"), ("Use(&CPed::Roll)", "Use(&Roll)"), ("Roll(1, this)", "CPed::Roll(1, this)"), ("Stand()", "CEntity::Stand()")):
+            self.assertFalse(self.go(a, b), (a, b))
+        self.assertTrue(self.go("Use(Roll)", "Use(COther::Roll)"))
+        self.assertTrue(self.go("Use(Roll)", "Use(CEntity::Roll)"))  # not declared there
+
+    def test_hidden(self):
+        a, b = "Use(Roll)", "Use(CPed::Roll)"
+        for member in ("void Roll(int a);", "int Roll;", "enum { Roll };", "typedef int Roll;"):  # by the own class
+            self.assertTrue(self.go(a, b, p=self.P.replace("int m_n;", "int m_n;\n\t" + member)), member)
+        between = "class CMiddle : public CPed\n{\npublic:\n\tstatic void Roll(int a, void *b);\n};\n" + self.P.replace("public CPed", "public CMiddle")
+        self.assertTrue(self.go(a, b, p=between))
+        self.assertFalse(self.go(a, b, p=between.replace("Roll", "Fall")))
+        two = "class CRoller\n{\npublic:\n\tvoid Roll(void);\n};\n" + self.P.replace("public CPed", "public CPed, public CRoller")
+        self.assertTrue(self.go(a, b, p=two))
+        local = "{ int Roll = 1; Use(%s); }"
+        self.assertTrue(self.go(local % "Roll", local % "CPed::Roll"))
+        for text in ("static void Roll(int a, void *b);\n", "#define Roll Fall\n", "int Roll;\n"):  # by the file
+            self.assertTrue(self.go(a, b, before=text), text)
+            self.assertTrue(self.go(a, b, more=text), text)
+        helper = "static void\nHelp(void)\n{\n\tRoll(1, nil);\n}\n"
+        self.assertTrue(self.go("CPed::Roll(1, nil)", "Help()", before=helper))
+
+    def test_a_virtual_function(self):
+        """`CPed::Move()` goes past the function that overrides it."""
+        self.assertTrue(self.go("Move()", "CPed::Move()"))
+        self.assertTrue(self.go("Move()", "CEntity::Move()"))
+        p = self.P.replace("int m_n;", "int m_n;\n\tvoid Move(void);")
+        self.assertTrue(self.go("Move()", "CPlayer::Move()", p=p))  # the own class: a class derived from it may override it
+        self.assertFalse(self.go("Go()", "CPlayer::Go()"))
+
+    def test_unreadable_classes(self):
+        for p in (self.P.replace("public CPed", "public List<CPed>"), self.P + self.P, self.P.replace("class CPlayer", "class CNobody")):
+            self.assertTrue(self.go("Use(Roll)", "Use(CPed::Roll)", p=p))
+
+
 class Ways(unittest.TestCase):
     """ways.py: the jump of a new guard clause is executed where the old condition went the other way."""
     OLD = "void\nf(CPed *p, int n)\n{\n\tfor(int i = 0; i < n; i++){\n\t\tone(i);\n\t\tif(p->Hit(i)){\n\t\t\ttwo(i);\n\t\t\tthree(i);\n\t\t}\n\t}\n}\n"
