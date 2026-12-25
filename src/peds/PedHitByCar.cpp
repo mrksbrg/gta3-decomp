@@ -130,9 +130,15 @@ FindDamageByCar(CPed *ped, CVehicle *car)
 }
 
 static bool
+IsTrapped(CPed *ped, CVehicle *car)
+{
+	return ped->bHasHitWall || car->GetModelIndex() == MI_TRAIN || ped->m_vecDamageNormal.z < -0.8f;
+}
+
+static bool
 CanBeRunOver(CPed *ped, CVehicle *car)
 {
-	if (!ped->IsPlayer() || ped->bHasHitWall || car->GetModelIndex() == MI_TRAIN || ped->m_vecDamageNormal.z < -0.8f)
+	if (!ped->IsPlayer() || IsTrapped(ped, car))
 		return true;
 	return false;
 }
