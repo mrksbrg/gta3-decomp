@@ -2606,3 +2606,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPathFind::PreparePathData,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPathFind::PreparePathData,src/control/PathPrepare.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPrepare.cpp: CheckTiles is new; CPathFind::PreparePathData differs
 2026-12-25,,D,MarkRoadsForBlocks,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,MarkRoadsForBlocks,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,

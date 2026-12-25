@@ -193,6 +193,14 @@ AllowRoadBlock(CPathFind *paths, int i, float maxX, float maxY)
 }
 
 static void
+AllowSomeRoadBlocks(CPathFind *paths, int i, float maxX, float maxY)
+{
+	if((i & 7) == 4){		// 1/8 probability
+		AllowRoadBlock(paths, i, maxX, maxY);
+	}
+}
+
+static void
 MarkRoadsForBlocks(CPathFind *paths)
 {
 	int i, j, k;
@@ -220,9 +228,7 @@ MarkRoadsForBlocks(CPathFind *paths)
 
 		if(numIntern == 1 && numExtern == 2){
 			if(numLanes < 4){
-				if((i & 7) == 4){		// 1/8 probability
-					AllowRoadBlock(paths, i, maxX, maxY);
-				}
+				AllowSomeRoadBlocks(paths, i, maxX, maxY);
 			}else{
 				AllowRoadBlock(paths, i, maxX, maxY);
 			}
