@@ -305,6 +305,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 20:27 NOT IDENTICAL `d3db39dad59239a82e3412d6de2b5e9d07c6027a` draft(Garages): move the bomb shop case of CGarage::Update to UpdateBombShop: CGarage::UpdateBombShop uses no private member and no macro that calls a member: make it a static function with a pointer parameter (and it is no whole case of a switch, Recipe C: something else changed behind the call, or the call stands for a part of the case)
 - 2026-12-25 20:27 NOT IDENTICAL `987a14dc021af691c38ffac91383b2f4bec7da04` draft(Garages): move the respray case of CGarage::Update to UpdateRespray: not the same code in src/control/Garages.cpp: CGarage::Update differs; CGarage::Update is gone
 - 2026-12-25 20:26 NOT IDENTICAL `e7db09073ad7972459bbde332fc502ce2236e119` draft(Garages): move the keep car case of CGarage::Update to UpdateKeepCarGarage: not the same code in src/control/Garages.cpp: CGarage::Update differs
 - 2026-12-25 20:26 NOT IDENTICAL `63d5c692be6fc1f3a89ac2892ec50ed38e757128` draft(Garages): move the car to come out of case of CGarage::Update to UpdateGarageForCarToComeOutOf: not the same code in src/control/Garages.cpp: CGarage::Update differs
