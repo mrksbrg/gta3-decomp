@@ -801,6 +801,32 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static bool
+IsFreeCopInZone(CPed *pPed, CZone *pZone, const CVector &pos)
+{
+	if (!pPed)
+		return false;
+	if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
+		return false;
+	if (pPed->m_nPedType != PEDTYPE_COP)
+		return false;
+	if (pPed->CharCreatedBy != RANDOM_CHAR)
+		return false;
+	if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
+		return false;
+	if (pPed->bRemoveFromWorld)
+		return false;
+	if (pPed->bFadeOut)
+		return false;
+	if (pPed->bIsLeader || pPed->m_leader)
+		return false;
+	if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
+		return false;
+	if (IsPedAtOtherHeight(pPed, pos))
+		return false;
+	return true;
+}
+
 int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 {
 	char tmp[48];
@@ -1175,25 +1201,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 		int i = CPools::GetPedPool()->GetSize();
 		while (--i && ped_handle == -1) {
 			CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-			if (!pPed)
-				continue;
-			if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-				continue;
-			if (pPed->m_nPedType != PEDTYPE_COP)
-				continue;
-			if (pPed->CharCreatedBy != RANDOM_CHAR)
-				continue;
-			if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
-				continue;
-			if (pPed->bRemoveFromWorld)
-				continue;
-			if (pPed->bFadeOut)
-				continue;
-			if (pPed->bIsLeader || pPed->m_leader)
-				continue;
-			if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
-				continue;
-			if (IsPedAtOtherHeight(pPed, pos))
+			if (!IsFreeCopInZone(pPed, pZone, pos))
 				continue;
 			ped_handle = CPools::GetPedPool()->GetIndex(pPed);
 			CTheScripts::LastRandomPedId = ped_handle;
