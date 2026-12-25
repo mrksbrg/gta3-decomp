@@ -194,6 +194,12 @@ IsTornLoose(CPhysical *A, CPhysical *B, CObject *Bobj, float impulseA)
 		!B->bInfiniteMass;
 }
 
+static bool
+IsDamagedByImpact(CObject *object, float impulse)
+{
+	return object->m_nCollisionDamageEffect && impulse > 20.0f;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -250,7 +256,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					impulseA = eA * speedA * A->GetMass(pointposA, colpoint.normal);
 					impulseB = impulseA;
 
-					if(Bobj->m_nCollisionDamageEffect && impulseA > 20.0f){
+					if(IsDamagedByImpact(Bobj, impulseA)){
 						Bobj->ObjectDamage(impulseA);
 						if(!B->bUsesCollision){
 							if(!A->bInfiniteMass){
