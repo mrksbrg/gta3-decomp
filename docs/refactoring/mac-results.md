@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:31 NOT IDENTICAL `7894c29127099bebba61b8afca31da8654b7d1ff` refactor(sampman_oal): simplify cSampleManager::InitialiseChannel: src/audio/sampman_oal.cpp cSampleManager::InitialiseChannel: `addr` may be unset where ResetChannelToSample() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was
 - 2026-12-25 10:30 IDENTICAL `01863c7687b542889637fec9f10a33e93d0b8250` refactor(sampman_oal): simplify cSampleManager::SetCurrent3DProvider
 - 2026-12-25 10:30 NOT IDENTICAL `984497fdf0f21e80d876ac965d5dfb6cb1f065fc` refactor(PointLights): simplify CPointLights::GenerateLightsAffectingObject: not the same code in src/renderer/PointLights.cpp: CPointLights::GenerateLightsAffectingObject differs
 - 2026-12-25 00:05 NOT IDENTICAL `3ff73df0323185023e48df22b03250d334293cc7` refactor(AudioLogicWorld): simplify cAudioManager::ProcessBridge: not the same code in src/audio/AudioLogicWorld.cpp: PlayBridgeSounds is new; cAudioManager::ProcessBridge differs; cAudioManager::ProcessBridge is gone
