@@ -137,6 +137,15 @@ CPed::SetInTheAir(void)
 
 }
 
+static void
+StartFalling(CPed *ped)
+{
+	if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL)) {
+		if (ped->m_vecMoveSpeed.z < -0.1f)
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_FALL, 4.0f);
+	}
+}
+
 void
 CPed::InTheAir(void)
 {
@@ -160,10 +169,7 @@ CPed::InTheAir(void)
 			)
 			SetLanding();
 	} else {
-		if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FALL)) {
-			if (m_vecMoveSpeed.z < -0.1f)
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FALL, 4.0f);
-		}
+		StartFalling(this);
 	}
 }
 
