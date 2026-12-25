@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 19:25 IDENTICAL `1cadc60a287fe23de5238cea8d0418890244a6ea` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName
 - 2026-12-25 19:24 NOT IDENTICAL `93862f34d8e0bb9554fb56ea66cb6d9776306a11` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName: not the same code in src/audio/RadioDisplay.cpp: cMusicManager::DisplayRadioStationName differs
 - 2026-12-25 19:24 NOT IDENTICAL `7ad485ae3043891b73f29d68732076afdaecc414` refactor(stream): simplify CStream::Open: src/audio/oal/stream.cpp:1202 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef MULTITHREADED_AUDIO. Other settings do not prove it either: 63 combinations of AUDIO_OAL, AUDIO_OAL_USE_MPG123, AUDIO_OAL_USE_OPUS, AUDIO_OAL_USE_SNDFILE, MULTITHREADED_AUDIO, _WIN32: more than 32
 - 2026-12-25 19:23 IDENTICAL `08fddcdf18d91af5dc0bf6fb7e5d1c7de1f826d9` refactor(Weather): simplify CWeather::Update
