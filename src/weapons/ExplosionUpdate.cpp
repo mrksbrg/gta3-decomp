@@ -144,6 +144,50 @@ BurnCar(CEntity *const &victim, const bool &isBoat, float &startTime, RwRGBA &co
 }
 
 void
+CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color)
+{
+	switch (explosion.m_ExplosionType)
+	{
+	case EXPLOSION_GRENADE:
+	case EXPLOSION_ROCKET:
+	case EXPLOSION_HELI:
+	case EXPLOSION_MINE:
+	case EXPLOSION_BARREL:
+		LightUpBlast((uintptr)&explosion, explosion.m_vecPosition, explosion.m_fRadius);
+		break;
+	case EXPLOSION_MOLOTOV:
+		CWorld::SetPedsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
+		CWorld::SetCarsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
+		if (explosion.m_nIteration < 10) {
+			FindGroundForMolotov(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift);
+			SpreadMolotovFlames(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift, color);
+		}
+		break;
+	case EXPLOSION_CAR:
+	case EXPLOSION_CAR_QUICK:
+		if (someTime >= 3500) {
+			BurnCar(explosion.m_pVictimEntity, explosion.m_bIsBoat, explosion.m_fStartTime, color);
+			if (CTimer::GetFrameCounter() & 1) {
+				CPointLights::AddLight(CPointLights::LIGHT_POINT, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), 15.0f, 1.0f, 0.0f, 0.0f, CPointLights::FOG_NONE, true);
+				CCoronas::RegisterCorona((uintptr)&explosion, 200, 100, 0, 255, explosion.m_vecPosition, 6.0f, 80.0f, gpCoronaTexture[0], CCoronas::TYPE_NORMAL, CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+			} else
+				CCoronas::RegisterCorona((uintptr)&explosion, 128, 0, 0, 255, explosion.m_vecPosition, 8.0f, 80.0f, gpCoronaTexture[0], CCoronas::TYPE_NORMAL, CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+
+			CCoronas::RegisterCorona((uintptr)&explosion + 1, 30, 15, 0, 255, explosion.m_vecPosition, explosion.m_fRadius, 80.0f, gpCoronaTexture[7], CCoronas::TYPE_STAR, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+		} else if (explosion.m_nIteration & 1) {
+			SmokeAfterCarExplosion(explosion.m_pVictimEntity, explosion.m_vecPosition, color);
+		}
+		break;
+	case EXPLOSION_TANK_GRENADE:
+	case EXPLOSION_HELI_BOMB:
+		if (explosion.m_nIteration < 5) {
+			SpreadGrenadeBlast(explosion.m_nIteration, explosion.m_vecPosition, color);
+		}
+		break;
+	}
+}
+
+void
 CExplosion::Update()
 {
 	RwRGBA color = colUpdate;
@@ -158,45 +202,7 @@ CExplosion::Update()
 		} else {
 			explosion.m_fRadius += explosion.m_fPropagationRate * CTimer::GetTimeStep();
 			int32 someTime = explosion.m_fStopTime - CTimer::GetTimeInMilliseconds();
-			switch (explosion.m_ExplosionType)
-			{
-			case EXPLOSION_GRENADE:
-			case EXPLOSION_ROCKET:
-			case EXPLOSION_HELI:
-			case EXPLOSION_MINE:
-			case EXPLOSION_BARREL:
-				LightUpBlast((uintptr)&explosion, explosion.m_vecPosition, explosion.m_fRadius);
-				break;
-			case EXPLOSION_MOLOTOV:
-				CWorld::SetPedsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
-				CWorld::SetCarsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
-				if (explosion.m_nIteration < 10) {
-					FindGroundForMolotov(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift);
-					SpreadMolotovFlames(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift, color);
-				}
-				break;
-			case EXPLOSION_CAR:
-			case EXPLOSION_CAR_QUICK:
-				if (someTime >= 3500) {
-					BurnCar(explosion.m_pVictimEntity, explosion.m_bIsBoat, explosion.m_fStartTime, color);
-					if (CTimer::GetFrameCounter() & 1) {
-						CPointLights::AddLight(CPointLights::LIGHT_POINT, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), 15.0f, 1.0f, 0.0f, 0.0f, CPointLights::FOG_NONE, true);
-						CCoronas::RegisterCorona((uintptr)&explosion, 200, 100, 0, 255, explosion.m_vecPosition, 6.0f, 80.0f, gpCoronaTexture[0], CCoronas::TYPE_NORMAL, CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-					} else
-						CCoronas::RegisterCorona((uintptr)&explosion, 128, 0, 0, 255, explosion.m_vecPosition, 8.0f, 80.0f, gpCoronaTexture[0], CCoronas::TYPE_NORMAL, CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-
-					CCoronas::RegisterCorona((uintptr)&explosion + 1, 30, 15, 0, 255, explosion.m_vecPosition, explosion.m_fRadius, 80.0f, gpCoronaTexture[7], CCoronas::TYPE_STAR, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-				} else if (explosion.m_nIteration & 1) {
-					SmokeAfterCarExplosion(explosion.m_pVictimEntity, explosion.m_vecPosition, color);
-				}
-				break;
-			case EXPLOSION_TANK_GRENADE:
-			case EXPLOSION_HELI_BOMB:
-				if (explosion.m_nIteration < 5) {
-					SpreadGrenadeBlast(explosion.m_nIteration, explosion.m_vecPosition, color);
-				}
-				break;
-			}
+			DoEffectsOfType(explosion, someTime, color);
 			if (someTime > 0)
 				explosion.m_nIteration++;
 			else
