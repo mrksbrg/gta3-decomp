@@ -982,6 +982,13 @@ CentreMouse(void)
 }
 #endif
 
+static void
+SetFarClipAndFog(void)
+{
+	RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+	RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
+}
+
 void
 Idle(void *arg)
 {
@@ -1078,8 +1085,7 @@ Idle(void *arg)
 #ifdef FIX_BUGS
 		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE); // TODO: temp? this fixes OpenGL render but there should be a better place for this
 		// This has to be done BEFORE RwCameraBeginUpdate
-		RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
-		RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
+		SetFarClipAndFog();
 #endif
 
 		if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
