@@ -437,3 +437,4 @@ lap2-435,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nest
 lap2-436,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is a complex method,2026-12-25 14:20,a43b031252,8.12,1,2026-12-25 14:21,6173cebd7d,8.21,kept
 lap2-437,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-25 14:34,98fee51dec,8.86,0,2026-12-25 14:34,51727df5c7,8.86,undone
 lap2-438,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-25 14:35,addda3346f,8.86,1,2026-12-25 14:36,7bbf43276e,8.91,kept
+lap2-439,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow is a complex method,2026-12-25 14:53,ad49b20ab7,7.56,,,,,open
