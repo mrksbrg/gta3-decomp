@@ -155,6 +155,13 @@ IsSecondOrThirdZoneOfShoresideVale(uint32 sampleIndex, CZone *zone)
 	       (strcmp(zone->name, SubZo2Label) == 0 || strcmp(zone->name, SubZo3Label) == 0);
 }
 
+static void
+SayNorthEast(cAudioManager *manager)
+{
+	manager->m_sPoliceRadioQueue.Add(SFX_NORTH);
+	manager->m_sPoliceRadioQueue.Add(SFX_EAST);
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -191,8 +198,7 @@ cAudioManager::SetupCrimeReport()
 				sampleIndex = ZoneSfx[j].m_nSampleIndex;
 				AnnounceCrime(this, m_aCrimes[i]);
 				if (IsSecondOrThirdZoneOfShoresideVale(sampleIndex, zone)) {
-					m_sPoliceRadioQueue.Add(SFX_NORTH);
-					m_sPoliceRadioQueue.Add(SFX_EAST);
+					SayNorthEast(this);
 				} else {
 					rangeX = zone->maxx - zone->minx;
 					rangeY = zone->maxy - zone->miny;
@@ -311,8 +317,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 		m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_LAST_SEEN);
 		m_sPoliceRadioQueue.Add(SFX_IN);
 		if (IsNorthernShoresideVale(zone, sample)) {
-			m_sPoliceRadioQueue.Add(SFX_NORTH);
-			m_sPoliceRadioQueue.Add(SFX_EAST);
+			SayNorthEast(this);
 		} else {
 			rangeX = zone->maxx - zone->minx;
 			rangeY = zone->maxy - zone->miny;
