@@ -178,6 +178,15 @@ int8 CRunningScript::SetFixedCameraPosition()
 	return 0;
 }
 
+int8 CRunningScript::PointCameraAtPoint()
+{
+	CollectParameters(&m_nIp, 4);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	PutOnGroundIfNoHeight(pos);
+	TheCamera.TakeControlNoEntity(pos, ScriptParams[3], CAMCONTROL_SCRIPT);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -444,13 +453,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_SET_FIXED_CAMERA_POSITION:
 		return SetFixedCameraPosition();
 	case COMMAND_POINT_CAMERA_AT_POINT:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		TheCamera.TakeControlNoEntity(pos, ScriptParams[3], CAMCONTROL_SCRIPT);
-		return 0;
-	}
+		return PointCameraAtPoint();
 	case COMMAND_ADD_BLIP_FOR_CAR_OLD:
 	{
 		CollectParameters(&m_nIp, 3);

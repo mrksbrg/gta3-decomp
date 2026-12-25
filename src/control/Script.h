@@ -343,6 +343,7 @@ public:
 	int8 IsCarModel();
 	int8 PointCameraAtChar();
 	int8 SetFixedCameraPosition();
+	int8 PointCameraAtPoint();
 	int8 ProcessCommands400To499(int32);
 	int8 ProcessCommands500To599(int32);
 	int8 ProcessCommands600To699(int32);
