@@ -120,6 +120,17 @@ int8 CRunningScript::AddBlipForCoord()
 	return 0;
 }
 
+int8 CRunningScript::GetCarHeading()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	float angle = pVehicle->GetForward().Heading();
+	*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -576,15 +587,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CAR_HEADING:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		float angle = pVehicle->GetForward().Heading();
-		*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetCarHeading();
 	case COMMAND_SET_CAR_HEADING:
 	{
 		CollectParameters(&m_nIp, 2);
