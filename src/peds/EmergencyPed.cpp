@@ -543,11 +543,17 @@ StandByPatient(CEmergencyPed *medic)
 	}
 }
 
+static bool
+IsAccidentNearAmbulance(CEmergencyPed *medic, float &distToEmergency)
+{
+	return gAccidentManager.FindNearestAccident(medic->m_pMyVehicle->GetPosition(), &distToEmergency)
+		&& distToEmergency < 25.0f && medic->m_pMyVehicle->m_vecMoveSpeed.Magnitude() < 0.01f;
+}
+
 static void
 LeaveOrDriveAmbulance(CEmergencyPed *medic, float &distToEmergency)
 {
-	if (gAccidentManager.FindNearestAccident(medic->m_pMyVehicle->GetPosition(), &distToEmergency)
-		&& distToEmergency < 25.0f && medic->m_pMyVehicle->m_vecMoveSpeed.Magnitude() < 0.01f) {
+	if (IsAccidentNearAmbulance(medic, distToEmergency)) {
 
 		medic->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 		medic->SetObjective(OBJECTIVE_LEAVE_CAR, medic->m_pMyVehicle);
