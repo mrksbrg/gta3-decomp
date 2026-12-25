@@ -559,6 +559,12 @@ HasBigGun(CPed *ped)
 	return ped->GetWeapon()->IsType2Handed() && curWeapon != WEAPONTYPE_SHOTGUN || curWeapon == WEAPONTYPE_BASEBALLBAT;
 }
 
+static bool
+IsHoldingGun(eWeaponType weapon)
+{
+	return weapon != WEAPONTYPE_UNARMED && weapon != WEAPONTYPE_MOLOTOV && weapon != WEAPONTYPE_GRENADE;
+}
+
 void
 CPed::Idle(void)
 {
@@ -588,7 +594,7 @@ CPed::Idle(void)
 
 		eWeaponType curWeapon = GetWeapon()->m_eWeaponType;
 		if (!armedIdleAssoc ||
-			CTimer::GetTimeInMilliseconds() <= m_nWaitTimer && curWeapon != WEAPONTYPE_UNARMED && curWeapon != WEAPONTYPE_MOLOTOV && curWeapon != WEAPONTYPE_GRENADE) {
+			CTimer::GetTimeInMilliseconds() <= m_nWaitTimer && IsHoldingGun(curWeapon)) {
 
 			if (!HasBigGun(this)
 				|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
