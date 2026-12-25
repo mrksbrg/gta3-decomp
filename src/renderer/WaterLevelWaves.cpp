@@ -343,6 +343,39 @@ InitBoatWakeVertices(RwV3d *geomVertices)
 	}
 }
 
+static void
+SetWakeTriangles(RpGeometry *&geometry, RpTriangle *geomTriangles, RpMaterial *wavyMaterial)
+{
+	for ( int32 i = 0; i < 8; i++ )
+	{
+		for ( int32 j = 0; j < 8; j++ )
+		{
+			
+			/*  
+				[B]       [C]
+				 ***********
+				 *       * *
+				 *     *   *
+				 *   *     *
+				 * *       *
+				 ***********
+				[A]       [D]
+			*/
+			
+			
+			RpGeometryTriangleSetVertexIndices(geometry,
+				&geomTriangles[2 * 8*i + 2*j + 0], /*A*/i*9+j+0, /*B*/i*9+j+1,   /*C*/i*9+j+9+1);
+			
+			RpGeometryTriangleSetVertexIndices(geometry,
+				&geomTriangles[2 * 8*i + 2*j + 1], /*A*/i*9+j+0, /*C*/i*9+j+9+1, /*D*/i*9+j+9  );
+
+			RpGeometryTriangleSetMaterial(geometry, &geomTriangles[2 * 8*i + 2*j + 0], wavyMaterial);
+			
+			RpGeometryTriangleSetMaterial(geometry, &geomTriangles[2 * 8*i + 2*j + 1], wavyMaterial);
+		}
+	}
+}
+
 void
 CWaterLevel::AllocateBoatWakeArray()
 {
@@ -375,34 +408,7 @@ CWaterLevel::AllocateBoatWakeArray()
 		
 		ASSERT( geomTriangles != nil );
 
-		for ( int32 i = 0; i < 8; i++ )
-		{
-			for ( int32 j = 0; j < 8; j++ )
-			{
-				
-				/*  
-					[B]       [C]
-					 ***********
-					 *       * *
-					 *     *   *
-					 *   *     *
-					 * *       *
-					 ***********
-					[A]       [D]
-				*/
-				
-				
-				RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
-					&geomTriangles[2 * 8*i + 2*j + 0], /*A*/i*9+j+0, /*B*/i*9+j+1,   /*C*/i*9+j+9+1);
-				
-				RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
-					&geomTriangles[2 * 8*i + 2*j + 1], /*A*/i*9+j+0, /*C*/i*9+j+9+1, /*D*/i*9+j+9  );
-
-				RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 0], wavyMaterial);
-				
-				RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 1], wavyMaterial);
-			}
-		}
+		SetWakeTriangles(apGeomArray[geom], geomTriangles, wavyMaterial);
 
 		RpMorphTarget *geomMorphTarget = RpGeometryGetMorphTarget(apGeomArray[geom], 0);
 		RwV3d         *geomVertices    = RpMorphTargetGetVertices(geomMorphTarget);

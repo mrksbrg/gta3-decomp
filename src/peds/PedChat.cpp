@@ -81,6 +81,12 @@ CPed::ServiceTalking(void)
 	}
 }
 
+static bool
+IsNewSound(CPed *ped, uint16 audio)
+{
+	return audio != ped->m_lastQueuedSound || audio == SOUND_PED_DEATH;
+}
+
 void
 CPed::Say(uint16 audio)
 {
@@ -142,7 +148,7 @@ CPed::Say(uint16 audio)
 	}
 
 	if (audio < m_queuedSound) {
-		if (audio != m_lastQueuedSound || audio == SOUND_PED_DEATH
+		if (IsNewSound(this, audio)
 			|| CommentWaitTime[audio - SOUND_PED_DEATH].m_nOverrideMaxRandomDelayTime
 				+ m_lastSoundStart
 				+ (uint32) CGeneral::GetRandomNumberInRange(0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <= CTimer::GetTimeInMilliseconds()) {

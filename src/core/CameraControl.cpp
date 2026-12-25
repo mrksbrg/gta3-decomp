@@ -225,17 +225,23 @@ SmoothPedZoom(CCamera *cam)
 	}
 }
 
+static bool
+IsPlacedBehindPlayer(CCamera *cam, int16 ReqMode)
+{
+	return ReqMode != CCam::MODE_FOLLOWPED &&
+			   ReqMode != CCam::MODE_M16_1STPERSON &&
+			   ReqMode != CCam::MODE_SNIPER &&
+			   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
+			   !cam->m_bUseMouse3rdPerson;
+}
+
 static void
 SwitchToMode(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
 {
 	if(switchByJumpCut){
 		// PS2 just sets m_bCamDirectlyBehind here
 		if(!cam->m_bPlayerIsInGarage || cam->m_bJustCameOutOfGarage){
-			if(ReqMode != CCam::MODE_FOLLOWPED &&
-			   ReqMode != CCam::MODE_M16_1STPERSON &&
-			   ReqMode != CCam::MODE_SNIPER &&
-			   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
-			   !cam->m_bUseMouse3rdPerson)
+			if(IsPlacedBehindPlayer(cam, ReqMode))
 				cam->SetCameraDirectlyBehindForFollowPed_CamOnAString();
 		}
 		JumpCutToMode(cam, ReqMode);
@@ -243,6 +249,222 @@ SwitchToMode(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
 		cam->StartTransition(ReqMode);
 		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
 		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	}
+}
+
+static bool
+NeedsJumpCutToGarage(int16 mode, bool stairs)
+{
+	return mode == CCam::MODE_SNIPER ||
+	       mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       mode == CCam::MODE_ROCKETLAUNCHER ||
+	       mode == CCam::MODE_M16_1STPERSON ||
+	       mode == CCam::MODE_TOP_DOWN_PED ||
+	       stairs ||
+	       mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT;
+}
+
+static bool
+IsBombShop(CGarage *garage)
+{
+	return garage->m_eGarageType == GARAGE_BOMBSHOP1 ||
+	       garage->m_eGarageType == GARAGE_BOMBSHOP2 ||
+	       garage->m_eGarageType == GARAGE_BOMBSHOP3;
+}
+
+static void
+LeaveGarage(CCamera *cam)
+{
+	if(cam->m_bPlayerIsInGarage){
+		cam->m_bJustCameOutOfGarage = true;
+		cam->m_bPlayerIsInGarage = false;
+	}
+}
+
+static bool
+IsPlaceBehindPlayerNeeded(CCamera *cam, int16 ReqMode)
+{
+	return ReqMode != CCam::MODE_FOLLOWPED &&
+	       ReqMode != CCam::MODE_M16_1STPERSON &&
+	       ReqMode != CCam::MODE_SNIPER &&
+	       ReqMode != CCam::MODE_ROCKETLAUNCHER ||
+	       !cam->m_bUseMouse3rdPerson;
+}
+
+static void
+RestoreByJumpCut(CCamera *cam, int16 &ReqMode)
+{
+	if(cam->m_bRestoreByJumpCut){
+		// PS2 just sets cam->m_bCamDirectlyBehind here
+		if(IsPlaceBehindPlayerNeeded(cam, ReqMode))
+			cam->SetCameraDirectlyBehindForFollowPed_CamOnAString();
+
+		ReqMode = cam->m_iModeToGoTo;
+		JumpCutBack(cam, ReqMode);
+	}
+}
+
+static void
+ChooseModeInVehicleInGarage(CCamera *cam, int16 &ReqMode)
+{
+	if(CGarages::CameraShouldBeOutside() && cam->m_bGarageFixedCamPositionSet &&
+	   (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE)){
+		if(cam->pToGarageWeAreIn){
+			ReqMode = CCam::MODE_FIXED;
+			cam->m_bPlayerIsInGarage = true;
+		}
+	}else{
+		LeaveGarage(cam);
+		ReqMode = CCam::MODE_CAM_ON_A_STRING;
+	}
+}
+
+static void
+UpdateFirstPersonUse(CCamera *cam)
+{
+	if(CPad::GetPad(0)->LookAroundLeftRight() || CPad::GetPad(0)->LookAroundUpDown()){
+		cam->m_uiFirstPersonCamLastInputTime = CTimer::GetTimeInMilliseconds();
+		cam->m_bFirstPersonBeingUsed = true;
+	}else if(cam->m_bFirstPersonBeingUsed){
+		// Or if we want to go back to 3rd person
+		if(WantsToLeaveFirstPerson(cam))
+			cam->m_bFirstPersonBeingUsed = false;
+	}
+}
+
+static bool
+IsOutsideCamWantedOnFoot(CCamera *cam, bool stairs)
+{
+	return (CGarages::CameraShouldBeOutside() || stairs) && cam->m_bLookingAtPlayer && cam->m_bGarageFixedCamPositionSet;
+}
+
+static void
+ChooseModeOnFootInGarage(CCamera *cam, int16 &ReqMode, bool stairs)
+{
+	if(IsOutsideCamWantedOnFoot(cam, stairs)){
+		if(cam->pToGarageWeAreIn || stairs){
+			ReqMode = CCam::MODE_FIXED;
+			cam->m_bPlayerIsInGarage = true;
+		}
+	}else{
+		LeaveGarage(cam);
+		ReqMode = CCam::MODE_FOLLOWPED;
+	}
+}
+
+static void
+RestoreAfterTrain(CCamera *cam)
+{
+	if(cam->m_bTargetJustBeenOnTrain){
+		// Getting off train
+		if(!cam->pTargetEntity->IsVehicle() || !((CVehicle*)cam->pTargetEntity)->IsTrain()){
+			cam->Restore();
+			cam->m_bTargetJustCameOffTrain = true;
+			cam->m_bTargetJustBeenOnTrain = false;
+			cam->SetWideScreenOff();
+		}
+	}
+}
+
+static void
+ControlOnTrain(CCamera *cam)
+{
+	if(!cam->m_bTargetJustBeenOnTrain){
+		cam->m_bInitialNodeFound = false;
+		cam->m_bInitialNoNodeStaticsSet = false;
+	}
+	cam->Process_Train_Camera_Control();
+}
+
+static bool
+IsTopDownBlocked(int16 ReqMode)
+{
+	return ReqMode == CCam::MODE_TOPDOWN &&
+	       (CCullZones::Cam1stPersonForPlayer() || CCullZones::CamNoRain() || CCullZones::PlayerNoRain());
+}
+
+static bool
+IsGarageCamPositionNeeded(CCamera *cam)
+{
+	return !cam->m_bGarageFixedCamPositionSet && cam->m_bLookingAtPlayer ||
+	       cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
+}
+
+static bool
+IsInterpolationOfScriptStarting(CCamera *cam)
+{
+	return cam->m_uiTransitionState == 0 && cam->m_bStartInterScript && cam->m_iTypeOfSwitch == INTERPOLATION;
+}
+
+static bool
+IsInGarageCamZone(CCamera *cam, bool disableGarageCam, bool stairs)
+{
+	return !disableGarageCam && (CGarages::IsPointInAGarageCameraZone(cam->pTargetEntity->GetPosition()) || stairs);
+}
+
+static void
+ApplyFirstPersonUse(CCamera *cam, int16 &ReqMode)
+{
+	if(!FindPlayerPed()->IsPedInControl() || FindPlayerPed()->m_fMoveSpeed > 0.0f)
+		cam->m_bFirstPersonBeingUsed = false;
+	if(cam->m_bFirstPersonBeingUsed){
+		ReqMode = CCam::MODE_1STPERSON;
+		CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_CAMERA);
+	}
+}
+
+static void
+UpdateCullZoneCheck(CCamera *camera)
+{
+	camera->m_iZoneCullFrameNumWereAt++;
+	if(camera->m_iZoneCullFrameNumWereAt > camera->m_iCheckCullZoneThisNumFrames)
+		camera->m_iZoneCullFrameNumWereAt = 1;
+	camera->m_bCullZoneChecksOn = camera->m_iZoneCullFrameNumWereAt == camera->m_iCheckCullZoneThisNumFrames;
+	if(camera->m_bCullZoneChecksOn)
+		camera->m_bFailedCullZoneTestPreviously = CCullZones::CamCloseInForPlayer();
+}
+
+static void
+SetPedZoom(CCamera *camera)
+{
+	if(camera->PedZoomIndicator == CAM_ZOOM_1)
+		camera->m_fPedZoomValue = 0.25f;
+	else if(camera->PedZoomIndicator == CAM_ZOOM_2)
+		camera->m_fPedZoomValue = 1.5f;
+	else if(camera->PedZoomIndicator == CAM_ZOOM_3)
+		camera->m_fPedZoomValue = 2.9f;
+}
+
+static void
+ShowPlayer(CCamera *camera)
+{
+	if(camera->m_bLookingAtPlayer){
+		CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_CAMERA);
+		FindPlayerPed()->bIsVisible = true;
+	}
+}
+
+static bool
+HasVehicleFallenIntoWater(CCamera *camera, bool boatTarget)
+{
+	return camera->Cams[camera->ActiveCam].IsTargetInWater(camera->Cams[camera->ActiveCam].Source) && !boatTarget &&
+	       !camera->Cams[camera->ActiveCam].CamTargetEntity->IsPed();
+}
+
+static void
+SmoothPedZoomTowards(CCamera *cam, float target)
+{
+	if(cam->m_fPedZoomValueSmooth < target){
+		cam->m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
+		cam->m_fPedZoomValueSmooth = Min(cam->m_fPedZoomValueSmooth, target);
+	}else{
+		cam->m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
+		cam->m_fPedZoomValueSmooth = Max(cam->m_fPedZoomValueSmooth, target);
 	}
 }
 
@@ -281,40 +503,20 @@ CCamera::CamControl(void)
 		}
 #endif
 
-	m_iZoneCullFrameNumWereAt++;
-	if(m_iZoneCullFrameNumWereAt > m_iCheckCullZoneThisNumFrames)
-		m_iZoneCullFrameNumWereAt = 1;
-	m_bCullZoneChecksOn = m_iZoneCullFrameNumWereAt == m_iCheckCullZoneThisNumFrames;
-	if(m_bCullZoneChecksOn)
-		m_bFailedCullZoneTestPreviously = CCullZones::CamCloseInForPlayer();
+	UpdateCullZoneCheck(this);
 
-	if(m_bLookingAtPlayer){
-		CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_CAMERA);
-		FindPlayerPed()->bIsVisible = true;
-	}
+	ShowPlayer(this);
 
 	if(!CTimer::GetIsPaused()){
 		float CloseInCarHeightTarget = 0.0f;
 		float CloseInPedHeightTarget = 0.0f;
 
-		if(m_bTargetJustBeenOnTrain){
-			// Getting off train
-			if(!pTargetEntity->IsVehicle() || !((CVehicle*)pTargetEntity)->IsTrain()){
-				Restore();
-				m_bTargetJustCameOffTrain = true;
-				m_bTargetJustBeenOnTrain = false;
-				SetWideScreenOff();
-			}
-		}
+		RestoreAfterTrain(this);
 
 		// Vehicle target
 		if(pTargetEntity->IsVehicle()){
 			if(((CVehicle*)pTargetEntity)->IsTrain()){
-				if(!m_bTargetJustBeenOnTrain){
-					m_bInitialNodeFound = false;
-					m_bInitialNoNodeStaticsSet = false;
-				}
-				Process_Train_Camera_Control();
+				ControlOnTrain(this);
 			}else{
 				if(((CVehicle*)pTargetEntity)->IsBoat())
 					boatTarget = true;
@@ -341,8 +543,7 @@ CCamera::CamControl(void)
 				case VEHICLE_TYPE_CAR:
 				case VEHICLE_TYPE_BIKE:
 					if(CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition())){
-						if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer ||
-						   WhoIsInControlOfTheCamera == CAMCONTROL_OBBE){
+						if(IsGarageCamPositionNeeded(this)){
 							if(pToGarageWeAreIn){
 								float ground;
 								bool foundGround;
@@ -396,24 +597,9 @@ CCamera::CamControl(void)
 							}
 						}
 
-						if(CGarages::CameraShouldBeOutside() && m_bGarageFixedCamPositionSet &&
-						   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE)){
-							if(pToGarageWeAreIn){
-								ReqMode = CCam::MODE_FIXED;
-								m_bPlayerIsInGarage = true;
-							}
-						}else{
-							if(m_bPlayerIsInGarage){
-								m_bJustCameOutOfGarage = true;
-								m_bPlayerIsInGarage = false;
-							}
-							ReqMode = CCam::MODE_CAM_ON_A_STRING;
-						}
+						ChooseModeInVehicleInGarage(this, ReqMode);
 					}else{
-						if(m_bPlayerIsInGarage){
-							m_bJustCameOutOfGarage = true;
-							m_bPlayerIsInGarage = false;
-						}
+						LeaveGarage(this);
 						m_bGarageFixedCamPositionSet = false;
 						ReqMode = CCam::MODE_CAM_ON_A_STRING;
 					}
@@ -460,8 +646,7 @@ CCamera::CamControl(void)
 						m_bInATunnelAndABigVehicle = true;
 					}
 				}
-				if(ReqMode == CCam::MODE_TOPDOWN &&
-				   (CCullZones::Cam1stPersonForPlayer() || CCullZones::CamNoRain() || CCullZones::PlayerNoRain()))
+				if(IsTopDownBlocked(ReqMode))
 					ReqMode = CCam::MODE_1STPERSON;
 
 				// Smooth zoom value - ugly code
@@ -495,8 +680,7 @@ CCamera::CamControl(void)
 				WellBufferMe(CloseInCarHeightTarget, &Cams[ActiveCam].m_fCloseInCarHeightOffset, &Cams[ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
 
 				// Fallen into water
-				if(Cams[ActiveCam].IsTargetInWater(Cams[ActiveCam].Source) && !boatTarget &&
-				   !Cams[ActiveCam].CamTargetEntity->IsPed())
+				if(HasVehicleFallenIntoWater(this, boatTarget))
 					ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
 			}
 		}
@@ -541,51 +725,22 @@ CCamera::CamControl(void)
 #endif
 			   ){
 				// See if we want to enter first person mode
-				if(CPad::GetPad(0)->LookAroundLeftRight() || CPad::GetPad(0)->LookAroundUpDown()){
-					m_uiFirstPersonCamLastInputTime = CTimer::GetTimeInMilliseconds();
-					m_bFirstPersonBeingUsed = true;
-				}else if(m_bFirstPersonBeingUsed){
-					// Or if we want to go back to 3rd person
-					if(WantsToLeaveFirstPerson(this))
-						m_bFirstPersonBeingUsed = false;
-				}
+				UpdateFirstPersonUse(this);
 			}else
 				m_bFirstPersonBeingUsed = false;
 
-			if(!FindPlayerPed()->IsPedInControl() || FindPlayerPed()->m_fMoveSpeed > 0.0f)
-				m_bFirstPersonBeingUsed = false;
-			if(m_bFirstPersonBeingUsed){
-				ReqMode = CCam::MODE_1STPERSON;
-				CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_CAMERA);
-			}
+			ApplyFirstPersonUse(this, ReqMode);
 
 			// Zoom value
-			if(PedZoomIndicator == CAM_ZOOM_1)
-				m_fPedZoomValue = 0.25f;
-			else if(PedZoomIndicator == CAM_ZOOM_2)
-				m_fPedZoomValue = 1.5f;
-			else if(PedZoomIndicator == CAM_ZOOM_3)
-				m_fPedZoomValue = 2.9f;
+			SetPedZoom(this);
 
 			// Smooth zoom value - ugly code
 			if(m_bUseScriptZoomValuePed){
-				if(m_fPedZoomValueSmooth < m_fPedZoomValueScript){
-					m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Min(m_fPedZoomValueSmooth, m_fPedZoomValueScript);
-				}else{
-					m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, m_fPedZoomValueScript);
-				}
+				SmoothPedZoomTowards(this, m_fPedZoomValueScript);
 			}else if(m_bFailedCullZoneTestPreviously){
 				static float PedZoomedInVal = 0.5f;
 				CloseInPedHeightTarget = 0.7f;
-				if(m_fPedZoomValueSmooth < PedZoomedInVal){
-					m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Min(m_fPedZoomValueSmooth, PedZoomedInVal);
-				}else{
-					m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, PedZoomedInVal);
-				}
+				SmoothPedZoomTowards(this, PedZoomedInVal);
 			}else{
 				SmoothPedZoom(this);
 			}
@@ -610,7 +765,7 @@ CCamera::CamControl(void)
 				   pTargetEntity->GetPosition().y < -305.0f && pTargetEntity->GetPosition().y > -390.0f)
 					disableGarageCam = true;
 			}
-			if(!disableGarageCam && (CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || stairs)){
+			if(IsInGarageCamZone(this, disableGarageCam, stairs)){
 				if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer){
 					if(pToGarageWeAreIn || stairs){
 						float ground;
@@ -691,23 +846,9 @@ CCamera::CamControl(void)
 					}
 				}
 
-				if((CGarages::CameraShouldBeOutside() || stairs) && m_bLookingAtPlayer && m_bGarageFixedCamPositionSet){
-					if(pToGarageWeAreIn || stairs){
-						ReqMode = CCam::MODE_FIXED;
-						m_bPlayerIsInGarage = true;
-					}
-				}else{
-					if(m_bPlayerIsInGarage){
-						m_bJustCameOutOfGarage = true;
-						m_bPlayerIsInGarage = false;
-					}
-					ReqMode = CCam::MODE_FOLLOWPED;
-				}
+				ChooseModeOnFootInGarage(this, ReqMode, stairs);
 			}else{
-				if(m_bPlayerIsInGarage){
-					m_bJustCameOutOfGarage = true;
-					m_bPlayerIsInGarage = false;
-				}
+				LeaveGarage(this);
 				m_bGarageFixedCamPositionSet = false;
 			}
 
@@ -861,18 +1002,7 @@ CCamera::CamControl(void)
 	}
 
 	// Restore with a jump cut
-	if(m_bRestoreByJumpCut){
-		// PS2 just sets m_bCamDirectlyBehind here
-		if(ReqMode != CCam::MODE_FOLLOWPED &&
-		   ReqMode != CCam::MODE_M16_1STPERSON &&
-		   ReqMode != CCam::MODE_SNIPER &&
-		   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
-		   !m_bUseMouse3rdPerson)
-			SetCameraDirectlyBehindForFollowPed_CamOnAString();
-
-		ReqMode = m_iModeToGoTo;
-		JumpCutBack(this, ReqMode);
-	}
+	RestoreByJumpCut(this, ReqMode);
 
 	if(gbModelViewer)
 		ReqMode = CCam::MODE_MODELVIEW;
@@ -932,18 +1062,7 @@ CCamera::CamControl(void)
 				switchByJumpCut = true;
 		}else if(ReqMode == CCam::MODE_FIXED && m_bPlayerIsInGarage){
 			// Going from 1st peron mode into garage
-			if(Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-			   Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-			   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED ||
-			   stairs ||
-			   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT){
+			if(NeedsJumpCutToGarage(Cams[ActiveCam].Mode, stairs)){
 				if(pTargetEntity && pTargetEntity->IsVehicle())
 					switchByJumpCut = true;
 			}
@@ -983,9 +1102,7 @@ CCamera::CamControl(void)
 		if(ReqMode != Cams[ActiveCam].Mode && Cams[ActiveCam].CamTargetEntity == nil)
 			switchByJumpCut = true;
 		if(m_bPlayerIsInGarage && pToGarageWeAreIn){
-			if(pToGarageWeAreIn->m_eGarageType == GARAGE_BOMBSHOP1 ||
-			   pToGarageWeAreIn->m_eGarageType == GARAGE_BOMBSHOP2 ||
-			   pToGarageWeAreIn->m_eGarageType == GARAGE_BOMBSHOP3){
+			if(IsBombShop(pToGarageWeAreIn)){
 				if(pTargetEntity->IsVehicle() && pTargetEntity->GetModelIndex() == MI_MRWHOOP &&
 				   ReqMode != Cams[ActiveCam].Mode)
 					switchByJumpCut = true;
@@ -1043,7 +1160,7 @@ CCamera::CamControl(void)
 		}
 	}else{
 		// not following player
-		if(m_uiTransitionState == 0 && m_bStartInterScript && m_iTypeOfSwitch == INTERPOLATION){
+		if(IsInterpolationOfScriptStarting(this)){
 			ReqMode = m_iModeToGoTo;
 			StartTransition(ReqMode);
 			pTargetEntity->RegisterReference(&pTargetEntity);

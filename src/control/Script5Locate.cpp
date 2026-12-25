@@ -23,10 +23,10 @@ IsStoppedLocatePlayerCommand(int32 command)
 	}
 }
 
-void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocatePlayerCommand(int32 command)
 {
-	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_PLAYER_ANY_MEANS_3D:
 	case COMMAND_LOCATE_PLAYER_ON_FOOT_3D:
@@ -40,14 +40,28 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
-	CollectParameters(pIp, b3D ? 8 : 6);
-	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
+	return b3D;
+}
+
+static void
+FailIfPlayerHasNotStopped(int32 command, CPlayerInfo* pPlayerInfo, bool &result, bool &decided)
+{
 	if (IsStoppedLocatePlayerCommand(command)) {
 		if (!CTheScripts::IsPlayerStopped(pPlayerInfo)) {
 			result = false;
 			decided = true;
 		}
 	}
+}
+
+void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocatePlayerCommand(command);
+	CollectParameters(pIp, b3D ? 8 : 6);
+	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
+	FailIfPlayerHasNotStopped(command, pPlayerInfo, result, decided);
 	X = *(float*)&ScriptParams[1];
 	Y = *(float*)&ScriptParams[2];
 	if (b3D) {
@@ -311,10 +325,10 @@ IsStoppedLocateCharCommand(int32 command)
 	}
 }
 
-void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCharCommand(int32 command)
 {
-	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_CHAR_ANY_MEANS_3D:
 	case COMMAND_LOCATE_CHAR_ON_FOOT_3D:
@@ -328,6 +342,14 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCharCommand(command);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
@@ -677,10 +699,10 @@ void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 }
 #endif
 
-void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCarCommand(int32 command)
 {
-	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_CAR_3D:
 	case COMMAND_LOCATE_STOPPED_CAR_3D:
@@ -690,6 +712,14 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCarCommand(command);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);

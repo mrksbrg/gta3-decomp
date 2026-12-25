@@ -148,6 +148,13 @@ IsKnownAudioZone(int16 audioZoneId)
 	return audioZoneId >= 0 && audioZoneId < NUMAUDIOZONES;
 }
 
+static bool
+IsSecondOrThirdZoneOfShoresideVale(uint32 sampleIndex, CZone *zone)
+{
+	return sampleIndex == SFX_POLICE_RADIO_SHORESIDE_VALE &&
+	       (strcmp(zone->name, SubZo2Label) == 0 || strcmp(zone->name, SubZo3Label) == 0);
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -183,8 +190,7 @@ cAudioManager::SetupCrimeReport()
 			if (strcmp(zone->name, ZoneSfx[j].m_aName) == 0) {
 				sampleIndex = ZoneSfx[j].m_nSampleIndex;
 				AnnounceCrime(this, m_aCrimes[i]);
-				if (sampleIndex == SFX_POLICE_RADIO_SHORESIDE_VALE &&
-					(strcmp(zone->name, SubZo2Label) == 0 || strcmp(zone->name, SubZo3Label) == 0)) {
+				if (IsSecondOrThirdZoneOfShoresideVale(sampleIndex, zone)) {
 					m_sPoliceRadioQueue.Add(SFX_NORTH);
 					m_sPoliceRadioQueue.Add(SFX_EAST);
 				} else {

@@ -62,6 +62,23 @@ IsRestarting(CPlayerInfo* pPlayer)
 	return pPlayer->IsRestartingAfterDeath() || pPlayer->IsRestartingAfterArrest();
 }
 
+static void
+ChooseFirstMessage(CPlayerInfo *pPlayer, int16 &messageId)
+{
+	if (pPlayer->IsRestartingAfterDeath())
+		messageId = 0;
+	else if (pPlayer->IsRestartingAfterArrest())
+		messageId = 5;
+	else
+		messageId = 10;
+}
+
+static bool
+CanMissionGoOn(CPlayerInfo* pPlayer)
+{
+	return !IsRestarting(pPlayer) && !CTheScripts::UpsideDownCars.AreAnyCarsUpsideDown();
+}
+
 void CRunningScript::DoDeatharrestCheck()
 {
 	if (!m_bDeatharrestEnabled)
@@ -69,7 +86,7 @@ void CRunningScript::DoDeatharrestCheck()
 	if (!CTheScripts::IsPlayerOnAMission())
 		return;
 	CPlayerInfo* pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
-	if (!IsRestarting(pPlayer) && !CTheScripts::UpsideDownCars.AreAnyCarsUpsideDown())
+	if (CanMissionGoOn(pPlayer))
 		return;
 #ifdef MISSION_REPLAY
 	if (AllowMissionReplay != MISSION_RETRY_STAGE_NORMAL)
@@ -82,12 +99,7 @@ void CRunningScript::DoDeatharrestCheck()
 		--m_nStackPointer;
 	m_nIp = m_anStack[--m_nStackPointer];
 	int16 messageId;
-	if (pPlayer->IsRestartingAfterDeath())
-		messageId = 0;
-	else if (pPlayer->IsRestartingAfterArrest())
-		messageId = 5;
-	else
-		messageId = 10;
+	ChooseFirstMessage(pPlayer, messageId);
 	messageId += CGeneral::GetRandomNumberInRange(0, 5);
 	bool found = false;
 	for (int16 contact = 0; !found && contact < MAX_NUM_CONTACTS; contact++) {
@@ -137,6 +149,27 @@ int16 CRunningScript::GetPadState(uint16 pad, uint16 button)
 #define SCRIPT_DATA_SIZE sizeof(CTheScripts::OnAMissionFlag) + sizeof(CTheScripts::BaseBriefIdForContact) + sizeof(CTheScripts::OnAMissionForContactFlag) +\
 	sizeof(CTheScripts::CollectiveArray) + 4 * sizeof(uint32) * MAX_NUM_BUILDING_SWAPS + 2 * sizeof(uint32) * MAX_NUM_INVISIBILITY_SETTINGS + 5 * sizeof(uint32)
 
+static void
+SaveVariableSpace(uint8 *&buf, uint32 varSpace)
+{
+	WriteSaveBuf(buf, varSpace);
+	for (uint32 i = 0; i < varSpace; i++)
+		WriteSaveBuf(buf, CTheScripts::ScriptSpace[i]);
+}
+
+static void
+SaveSizesOfScripts(uint8 *&buf, uint32 runningScripts)
+{
+	WriteSaveBuf(buf, CTheScripts::bUsingAMultiScriptFile);
+	WriteSaveBuf(buf, (uint8)0);
+	WriteSaveBuf(buf, (uint16)0);
+	WriteSaveBuf(buf, CTheScripts::MainScriptSize);
+	WriteSaveBuf(buf, CTheScripts::LargestMissionScriptSize);
+	WriteSaveBuf(buf, CTheScripts::NumberOfMissionScripts);
+	WriteSaveBuf(buf, (uint16)0);
+	WriteSaveBuf(buf, runningScripts);
+}
+
 void CTheScripts::SaveAllScripts(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -146,9 +179,7 @@ INITSAVEBUF
 		runningScripts++;
 	*size = CRunningScript::nSaveStructSize * runningScripts + varSpace + SCRIPT_DATA_SIZE + SAVE_HEADER_SIZE + 3 * sizeof(uint32);
 	WriteSaveHeader(buf, 'S', 'C', 'R', '\0', *size - SAVE_HEADER_SIZE);
-	WriteSaveBuf(buf, varSpace);
-	for (uint32 i = 0; i < varSpace; i++)
-		WriteSaveBuf(buf, ScriptSpace[i]);
+	SaveVariableSpace(buf, varSpace);
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(SCRIPT_DATA_SIZE == 968, "CTheScripts::SaveAllScripts");
 #endif
@@ -210,17 +241,26 @@ INITSAVEBUF
 		WriteSaveBuf(buf, type);
 		WriteSaveBuf(buf, handle);
 	}
-	WriteSaveBuf(buf, bUsingAMultiScriptFile);
-	WriteSaveBuf(buf, (uint8)0);
-	WriteSaveBuf(buf, (uint16)0);
-	WriteSaveBuf(buf, MainScriptSize);
-	WriteSaveBuf(buf, LargestMissionScriptSize);
-	WriteSaveBuf(buf, NumberOfMissionScripts);
-	WriteSaveBuf(buf, (uint16)0);
-	WriteSaveBuf(buf, runningScripts);
+	SaveSizesOfScripts(buf, runningScripts);
 	for (CRunningScript* pScript = pActiveScripts; pScript; pScript = pScript->GetNext())
 		pScript->Save(buf);
 VALIDATESAVEBUF(*size)
+}
+
+static void
+LoadVariableSpace(uint8 *&buf, uint32 varSpace)
+{
+	for (uint32 i = 0; i < varSpace; i++)
+		ReadSaveBuf(&CTheScripts::ScriptSpace[i], buf);
+}
+
+static void
+LoadRunningScripts(uint8 *&buf)
+{
+	uint32 runningScripts;
+	ReadSaveBuf(&runningScripts, buf);
+	for (uint32 i = 0; i < runningScripts; i++)
+		CTheScripts::StartNewScript(0)->Load(buf);
 }
 
 void CTheScripts::LoadAllScripts(uint8* buf, uint32 size)
@@ -232,8 +272,7 @@ INITSAVEBUF
 	uint32 tmp;
 
 	ReadSaveBuf(&varSpace, buf);
-	for (uint32 i = 0; i < varSpace; i++)
-		ReadSaveBuf(&ScriptSpace[i], buf);
+	LoadVariableSpace(buf, varSpace);
 	ReadSaveBuf(&tmp, buf);
 	script_assert(tmp == SCRIPT_DATA_SIZE);
 	ReadSaveBuf(&OnAMissionFlag, buf);
@@ -302,10 +341,7 @@ INITSAVEBUF
 	ReadSaveBuf(&tmp16, buf);
 	script_assert(tmp16 == NumberOfMissionScripts);
 	SkipSaveBuf(buf, 2);
-	uint32 runningScripts;
-	ReadSaveBuf(&runningScripts, buf);
-	for (uint32 i = 0; i < runningScripts; i++)
-		StartNewScript(0)->Load(buf);
+	LoadRunningScripts(buf);
 VALIDATESAVEBUF(size)
 }
 
@@ -455,6 +491,15 @@ IsLeftOut(CEntity **aEntities, uint16 i, CEntity *pEntity)
 	return aEntities[i] == pEntity || !aEntities[i];
 }
 
+static void
+LeaveOutPedsInVehicles(int16 entities, CEntity **aEntities, CEntity *pEntity)
+{
+	for (uint16 i = 0; i < entities; i++) {
+		if (aEntities[i] != pEntity && IsPedInVehicle(aEntities[i]))
+			aEntities[i] = nil;
+	}
+}
+
 void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntity)
 {
 	static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
@@ -463,10 +508,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 	CWorld::FindObjectsKindaColliding(pos, pEntity->GetBoundRadius(), false, &entities, 16, aEntities, false, true, true, false, false);
 	if (entities <= 0)
 		return;
-	for (uint16 i = 0; i < entities; i++) {
-		if (aEntities[i] != pEntity && IsPedInVehicle(aEntities[i]))
-			aEntities[i] = nil;
-	}
+	LeaveOutPedsInVehicles(entities, aEntities, pEntity);
 	for (uint16 i = 0; i < entities; i++) {
 		if (IsLeftOut(aEntities, i, pEntity))
 			continue;
@@ -606,6 +648,22 @@ SetIndexIfNamed(char *name, int i, bool &found, int j)
 	}
 }
 
+static void
+CompareNameOfModel(char *name, int i, bool &found, int j)
+{
+	CBaseModelInfo* pModel = CModelInfo::GetModelInfo(j);
+	if (!pModel)
+		return;
+	strcpy(name, pModel->GetModelName());
+#ifdef FIX_BUGS
+	for (int k = 0; k < USED_OBJECT_NAME_LENGTH && name[k]; k++)
+#else
+	for (int k = 0; k < USED_OBJECT_NAME_LENGTH; k++)
+#endif
+		name[k] = toupper(name[k]);
+	SetIndexIfNamed(name, i, found, j);
+}
+
 void CTheScripts::UpdateObjectIndices()
 {
 	char name[USED_OBJECT_NAME_LENGTH];
@@ -613,17 +671,7 @@ void CTheScripts::UpdateObjectIndices()
 	for (int i = 1; i < NumberOfUsedObjects; i++) {
 		bool found = false;
 		for (int j = 0; j < MODELINFOSIZE && !found; j++) {
-			CBaseModelInfo* pModel = CModelInfo::GetModelInfo(j);
-			if (!pModel)
-				continue;
-			strcpy(name, pModel->GetModelName());
-#ifdef FIX_BUGS
-			for (int k = 0; k < USED_OBJECT_NAME_LENGTH && name[k]; k++)
-#else
-			for (int k = 0; k < USED_OBJECT_NAME_LENGTH; k++)
-#endif
-				name[k] = toupper(name[k]);
-			SetIndexIfNamed(name, i, found, j);
+			CompareNameOfModel(name, i, found, j);
 		}
 		if (!found) {
 			sprintf(error, "CTheScripts::UpdateObjectIndices - Couldn't find %s", UsedObjectArray[i].name);

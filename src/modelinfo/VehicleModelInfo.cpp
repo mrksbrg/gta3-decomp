@@ -520,6 +520,26 @@ SetUpComponent(CVehicleModelInfo *self, RwObjectNameIdAssocation *desc, int32 i,
 	self->SetVehicleComponentFlags(assoc.frame, desc[i].flags);
 }
 
+static void
+AddWheel(CVehicleModelInfo *mi, RwObjectIdAssociation &assoc, RpAtomic *&atomic)
+{
+	if(mi->m_wheelId == -1)
+		RwFrameDestroy(assoc.frame);
+	else{
+		RwV3d scale;
+		atomic = (RpAtomic*)CModelInfo::GetModelInfo(mi->m_wheelId)->CreateInstance();
+		RwFrameDestroy(RpAtomicGetFrame(atomic));
+		RpAtomicSetFrame(atomic, assoc.frame);
+		RpClumpAddAtomic(mi->m_clump, atomic);
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic,
+			CVisibilityPlugins::RenderWheelAtomicCB);
+		scale.x = mi->m_wheelScale;
+		scale.y = mi->m_wheelScale;
+		scale.z = mi->m_wheelScale;
+		RwFrameScale(assoc.frame, &scale, rwCOMBINEPRECONCAT);
+	}
+}
+
 void
 CVehicleModelInfo::PreprocessHierarchy(void)
 {
@@ -550,21 +570,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 		if(!(desc[i].flags & VEHICLE_FLAG_ADD_WHEEL))
 			continue;
 
-		if(m_wheelId == -1)
-			RwFrameDestroy(assoc.frame);
-		else{
-			RwV3d scale;
-			atomic = (RpAtomic*)CModelInfo::GetModelInfo(m_wheelId)->CreateInstance();
-			RwFrameDestroy(RpAtomicGetFrame(atomic));
-			RpAtomicSetFrame(atomic, assoc.frame);
-			RpClumpAddAtomic(m_clump, atomic);
-			CVisibilityPlugins::SetAtomicRenderCallback(atomic,
-				CVisibilityPlugins::RenderWheelAtomicCB);
-			scale.x = m_wheelScale;
-			scale.y = m_wheelScale;
-			scale.z = m_wheelScale;
-			RwFrameScale(assoc.frame, &scale, rwCOMBINEPRECONCAT);
-		}
+		AddWheel(this, assoc, atomic);
 	}
 }
 
@@ -866,6 +872,14 @@ IsVehicleOfModel(CVehicle *veh, CBaseModelInfo *mi)
 	return veh && CModelInfo::GetModelInfo(veh->GetModelIndex()) == mi;
 }
 
+static bool
+IsSameModelInSameColours(CVehicle *veh, CVehicleModelInfo *mi, uint8 col1, uint8 col2)
+{
+	return IsVehicleOfModel(veh, mi) &&
+		veh->m_currentColour1 == col1 &&
+		veh->m_currentColour2 == col2;
+}
+
 void
 CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2)
 {
@@ -878,9 +892,7 @@ CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2)
 		col2 = m_colours2[m_lastColorVariation];
 		if(m_numColours > 1){
 			CVehicle *veh = FindPlayerVehicle();
-			if(IsVehicleOfModel(veh, this) &&
-			   veh->m_currentColour1 == col1 &&
-			   veh->m_currentColour2 == col2){
+			if(IsSameModelInSameColours(veh, this, col1, col2)){
 				m_lastColorVariation = (m_lastColorVariation+1) % m_numColours;
 				col1 = m_colours1[m_lastColorVariation];
 				col2 = m_colours2[m_lastColorVariation];
@@ -1007,6 +1019,50 @@ CleanColourLine(char *line, int start)
 	line[end] = '\0';
 }
 
+static bool
+IsStartOfText(char *line, int start)
+{
+	return line[start] > ' ' || line[start] == '\0' || line[start] == '\n';
+}
+
+static bool
+IsBlankOrComment(char *line, int start)
+{
+	return line[start] == '#' || line[start] == '\0';
+}
+
+static void
+FindStartOfText(int &start, char *line)
+{
+	for(start = 0; ; start++)
+		if(IsStartOfText(line, start))
+			break;
+}
+
+static void
+ClearColourTextures(void)
+{
+	int i;
+
+	for(i = 0; i < 256; i++)
+		CVehicleModelInfo::ms_colourTextureTable[i] = nil;
+}
+
+enum {
+	NONE,
+	COLOURS,
+	CARS
+};
+
+static void
+FindColourSection(char *line, int start, int &section)
+{
+	if(IsColoursHeader(line, start))
+		section = COLOURS;
+	else if(IsCarsHeader(line, start))
+		section = CARS;
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -1015,38 +1071,27 @@ CVehicleModelInfo::LoadVehicleColours(void)
 	char line[1024];
 	int start;
 	int section, numCols;
-	enum {
-		NONE,
-		COLOURS,
-		CARS
-	};
 	int r, g, b;
 
 	CFileMgr::ChangeDir("\\DATA\\");
 	fd = CFileMgr::OpenFile("CARCOLS.DAT", "r");
 	CFileMgr::ChangeDir("\\");
 
-	for(i = 0; i < 256; i++)
-		ms_colourTextureTable[i] = nil;
+	ClearColourTextures();
 
 	section = 0;
 	numCols = 0;
 	while(CFileMgr::ReadLine(fd, line, sizeof(line))){
 		// find first valid character in line
-		for(start = 0; ; start++)
-			if(line[start] > ' ' || line[start] == '\0' || line[start] == '\n')
-				break;
+		FindStartOfText(start, line);
 		CleanColourLine(line, start);
 
 		// empty line
-		if(line[start] == '#' || line[start] == '\0')
+		if(IsBlankOrComment(line, start))
 			continue;
 
 		if(section == NONE){
-			if(IsColoursHeader(line, start))
-				section = COLOURS;
-			else if(IsCarsHeader(line, start))
-				section = CARS;
+			FindColourSection(line, start, section);
 		}else if(IsSectionEnd(line, start)){
 			section = NONE;
 		}else if(section == COLOURS){

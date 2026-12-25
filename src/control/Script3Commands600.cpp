@@ -27,6 +27,19 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static void
+AddSpriteBlipForPlace(CRunningScript *script, eBlipType type, int32 color)
+{
+	script->CollectParameters(&script->m_nIp, 4);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	PutOnGroundIfNoHeight(pos);
+	CRadar::GetActualBlipArrayIndex(script->CollectNextParameterWithoutIncreasingPC(script->m_nIp));
+	int id = CRadar::SetCoordBlip(type, pos, color, BLIP_DISPLAY_BOTH);
+	CRadar::SetBlipSprite(id, ScriptParams[3]);
+	ScriptParams[0] = id;
+	script->StoreParameters(&script->m_nIp, 1);
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -558,26 +571,12 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	}
 	case COMMAND_ADD_SPRITE_BLIP_FOR_CONTACT_POINT:
 	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int id = CRadar::SetCoordBlip(BLIP_CONTACT_POINT, pos, 2, BLIP_DISPLAY_BOTH);
-		CRadar::SetBlipSprite(id, ScriptParams[3]);
-		ScriptParams[0] = id;
-		StoreParameters(&m_nIp, 1);
+		AddSpriteBlipForPlace(this, BLIP_CONTACT_POINT, 2);
 		return 0;
 	}
 	case COMMAND_ADD_SPRITE_BLIP_FOR_COORD:
 	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int id = CRadar::SetCoordBlip(BLIP_COORD, pos, 5, BLIP_DISPLAY_BOTH);
-		CRadar::SetBlipSprite(id, ScriptParams[3]);
-		ScriptParams[0] = id;
-		StoreParameters(&m_nIp, 1);
+		AddSpriteBlipForPlace(this, BLIP_COORD, 5);
 		return 0;
 	}
 	case COMMAND_SET_CHAR_ONLY_DAMAGED_BY_PLAYER:

@@ -1,5 +1,9 @@
 # Results of the checks of lane win
 
+## Rounds, newest first
+
+- 2026-12-25 10:54 PASSED: campaign/win-02 at 45472512154f37b8de1a0a051ac2b17987c82f17, merged with campaign/lap1-08 at 7a4464beac849e9b0deae3d5b55a86523760c1de, which holds master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree cc8754935121664eca5bb07f707167667d766468. It changes nothing on campaign/win-01, where the revert 016c392d stays
+
 **New evidence "replayed lines"** (2026-12-23): where runs execute every line a step changes or adds,
 the compiled code need not stay identical. Merge `origin/campaign/win-01`; `step.py` then finds it out
 by itself and commits as "Replay: pending, sensitive (replayed lines)". Push those commits soon.

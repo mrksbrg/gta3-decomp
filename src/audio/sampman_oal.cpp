@@ -398,6 +398,12 @@ int8 cSampleManager::GetCurrent3DProviderIndex(void)
 	return curprovider;
 }
 
+static bool
+SwitchBackToProvider(int savedprovider, uint8 numProviders)
+{
+	return savedprovider != -1 && savedprovider < numProviders && set_new_provider(savedprovider);
+}
+
 int8 cSampleManager::SetCurrent3DProvider(uint8 nProvider)
 {
 	int savedprovider = curprovider;
@@ -406,7 +412,7 @@ int8 cSampleManager::SetCurrent3DProvider(uint8 nProvider)
 
 	if ( set_new_provider(nProvider) )
 		return curprovider;
-	else if ( savedprovider != -1 && savedprovider < m_nNumberOfProviders && set_new_provider(savedprovider) )
+	else if ( SwitchBackToProvider(savedprovider, m_nNumberOfProviders) )
 		return curprovider;
 	else
 		return curprovider;
@@ -1022,6 +1028,19 @@ SetUpReverb(void)
 	}
 }
 
+static void
+ResetSamples(tSample *samples)
+{
+	for ( int32 i = 0; i < TOTAL_AUDIO_SAMPLES; i++ )
+	{
+		samples[i].nOffset    = 0;
+		samples[i].nSize      = 0;
+		samples[i].nFrequency = 22050;
+		samples[i].nLoopStart = 0;
+		samples[i].nLoopEnd   = -1;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1036,14 +1055,7 @@ cSampleManager::Initialise(void)
 	CStream::Initialise();
 
 	{
-		for ( int32 i = 0; i < TOTAL_AUDIO_SAMPLES; i++ )
-		{
-			m_aSamples[i].nOffset    = 0;
-			m_aSamples[i].nSize      = 0;
-			m_aSamples[i].nFrequency = 22050;
-			m_aSamples[i].nLoopStart = 0;
-			m_aSamples[i].nLoopEnd   = -1;
-		}
+		ResetSamples(m_aSamples);
 		
 		m_nEffectsVolume     = MAX_VOLUME;
 		m_nMusicVolume       = MAX_VOLUME;

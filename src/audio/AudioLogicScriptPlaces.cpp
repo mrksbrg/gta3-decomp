@@ -15,6 +15,15 @@ extern uint32 gDocksNextTime;
 extern uint32 gHomeNextTime;
 extern uint32 gCellNextTime;
 
+static void
+SetLoopingPlaceSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nCounter = 0;
+	audio->m_sQueueSample.m_bIs2D = FALSE;
+	audio->m_sQueueSample.m_nLoopCount = 0;
+	audio->m_sQueueSample.m_bStatic = FALSE;
+}
+
 void
 cAudioManager::ProcessPornCinema(uint8 sound)
 {
@@ -89,10 +98,7 @@ cAudioManager::ProcessPornCinema(uint8 sound)
 		m_sQueueSample.m_nVolume = ComputeVolume(PORN_CINEMA_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-			m_sQueueSample.m_nCounter = 0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nLoopCount = 0;
-			m_sQueueSample.m_bStatic = FALSE;
+			SetLoopingPlaceSample(this);
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 			SET_EMITTING_VOLUME(PORN_CINEMA_VOLUME);
@@ -162,10 +168,7 @@ cAudioManager::ProcessWorkShopScriptObject(uint8 sound)
 			m_sQueueSample.m_nSampleIndex = SFX_WORKSHOP_1;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_WORKSHOP;
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_WORKSHOP_1);
-			m_sQueueSample.m_nCounter = 0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nLoopCount = 0;
-			m_sQueueSample.m_bStatic = FALSE;
+			SetLoopingPlaceSample(this);
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 			SET_EMITTING_VOLUME(WORK_SHOP_VOLUME);
@@ -185,6 +188,25 @@ SetPedCommentSample(cAudioManager *audio)
 	audio->m_sQueueSample.m_bStatic = TRUE;
 	audio->m_sQueueSample.m_nPriority = 3;
 	audio->m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+}
+
+void
+cAudioManager::ProcessSawMillLoop()
+{
+	m_sQueueSample.m_nVolume = ComputeVolume(SAWMILL_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nSampleIndex = SFX_SAWMILL_LOOP;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;
+		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SAWMILL_LOOP);
+		SetLoopingPlaceSample(this);
+		m_sQueueSample.m_nPriority = 5;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		SET_EMITTING_VOLUME(SAWMILL_VOLUME);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
 }
 
 void
@@ -216,23 +238,7 @@ cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 		return;
 #endif
 	m_sQueueSample.m_fDistance = Sqrt(distSquared);
-	m_sQueueSample.m_nVolume = ComputeVolume(SAWMILL_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-	if (m_sQueueSample.m_nVolume > 0) {
-		m_sQueueSample.m_nSampleIndex = SFX_SAWMILL_LOOP;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SAWMILL_LOOP);
-		m_sQueueSample.m_nCounter = 0;
-		m_sQueueSample.m_bIs2D = FALSE;
-		m_sQueueSample.m_nLoopCount = 0;
-		m_sQueueSample.m_bStatic = FALSE;
-		m_sQueueSample.m_nPriority = 5;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		SET_EMITTING_VOLUME(SAWMILL_VOLUME);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		m_sQueueSample.m_bReverb = TRUE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
-	}
+	ProcessSawMillLoop();
 	time = CTimer::GetTimeInMilliseconds();
 	if (!(time > gSawMillNextTime))
 		return;
@@ -286,10 +292,7 @@ cAudioManager::ProcessLaunderetteScriptObject(uint8 sound)
 			m_sQueueSample.m_nSampleIndex = SFX_LAUNDERETTE_LOOP;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_LAUNDERETTE;
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_LAUNDERETTE_LOOP);
-			m_sQueueSample.m_nCounter = 0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nLoopCount = 0;
-			m_sQueueSample.m_bStatic = FALSE;
+			SetLoopingPlaceSample(this);
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 			SET_EMITTING_VOLUME(LAUNDERETTE_VOLUME);
@@ -315,6 +318,25 @@ cAudioManager::ProcessLaunderetteScriptObject(uint8 sound)
 			SET_SOUND_REFLECTION(FALSE);
 			AddSampleToRequestedQueue();
 		}
+	}
+}
+
+void
+cAudioManager::ProcessShopLoop()
+{
+	m_sQueueSample.m_nVolume = ComputeVolume(SHOP_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nSampleIndex = SFX_SHOP_LOOP;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SHOP;
+		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SHOP_LOOP);
+		SetLoopingPlaceSample(this);
+		m_sQueueSample.m_nPriority = 5;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		SET_EMITTING_VOLUME(SHOP_VOLUME);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
 	}
 }
 
@@ -348,23 +370,7 @@ cAudioManager::ProcessShopScriptObject(uint8 sound)
 		return;
 #endif
 	m_sQueueSample.m_fDistance = Sqrt(distSquared);
-	m_sQueueSample.m_nVolume = ComputeVolume(SHOP_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-	if (m_sQueueSample.m_nVolume > 0) {
-		m_sQueueSample.m_nSampleIndex = SFX_SHOP_LOOP;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SHOP;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SHOP_LOOP);
-		m_sQueueSample.m_nCounter = 0;
-		m_sQueueSample.m_bIs2D = FALSE;
-		m_sQueueSample.m_nLoopCount = 0;
-		m_sQueueSample.m_bStatic = FALSE;
-		m_sQueueSample.m_nPriority = 5;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		SET_EMITTING_VOLUME(SHOP_VOLUME);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		m_sQueueSample.m_bReverb = TRUE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
-	}
+	ProcessShopLoop();
 	time = CTimer::GetTimeInMilliseconds();
 	if (!(time > gShopNextTime))
 		return;
