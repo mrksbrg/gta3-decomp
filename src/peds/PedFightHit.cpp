@@ -145,6 +145,15 @@ FlinchOnFloor(CAnimBlendAssociation *floorHitAssoc)
 	}
 }
 
+static void
+EndWalkStart(CAnimBlendAssociation *walkStartAssoc)
+{
+	if (walkStartAssoc) {
+		walkStartAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		walkStartAssoc->blendDelta = -1000.0f;
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -294,10 +303,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 				m_fightButtonPressure = 0;
 				RpAnimBlendClumpRemoveAssociations(GetClump(), ASSOC_REPEAT);
 				CAnimBlendAssociation *walkStartAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_STARTWALK);
-				if (walkStartAssoc) {
-					walkStartAssoc->flags |= ASSOC_DELETEFADEDOUT;
-					walkStartAssoc->blendDelta = -1000.0f;
-				}
+				EndWalkStart(walkStartAssoc);
 				CAnimBlendAssociation *walkStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
 				if (!walkStopAssoc)
 					walkStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
