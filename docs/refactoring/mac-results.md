@@ -305,6 +305,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 20:26 NOT IDENTICAL `e7db09073ad7972459bbde332fc502ce2236e119` draft(Garages): move the keep car case of CGarage::Update to UpdateKeepCarGarage: not the same code in src/control/Garages.cpp: CGarage::Update differs
 - 2026-12-25 20:26 NOT IDENTICAL `63d5c692be6fc1f3a89ac2892ec50ed38e757128` draft(Garages): move the car to come out of case of CGarage::Update to UpdateGarageForCarToComeOutOf: not the same code in src/control/Garages.cpp: CGarage::Update differs
 - 2026-12-25 20:26 NOT IDENTICAL `46b0836de6228516175864dd9b5b7755cd43c246` draft(Garages): move the mission garage case of CGarage::Update to UpdateMissionGarage: not the same code in src/control/Garages.cpp: CGarage::Update differs
 - 2026-12-25 20:26 NOT IDENTICAL `7f0e26f6f617b66accf5e40060202d85944b2bb0` draft(Garages): move the crusher case of CGarage::Update to UpdateCrusher: not the same code in src/control/Garages.cpp: CGarage::Update is new; CGarage::Update differs
