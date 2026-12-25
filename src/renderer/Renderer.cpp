@@ -734,6 +734,12 @@ IsDrawnLast(CSimpleModelInfo *mi, CEntity *ent)
 	return mi->m_drawLast || ent->bDrawLast;
 }
 
+static bool
+IsModelWorthRequesting(float dist, CSimpleModelInfo *mi, bool request)
+{
+	return dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -807,7 +813,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	if(mi->m_noFade){
 		mi->m_isDamaged = false;
 		// request model
-		if(dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
+		if(IsModelWorthRequesting(dist, mi, request))
 			return VIS_STREAMME;
 		return VIS_INVISIBLE;
 	}
@@ -818,7 +824,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	mi->m_isDamaged = false;
 	if(a == nil){
 		// request model
-		if(dist - FADE_DISTANCE - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
+		if(IsModelWorthRequesting(dist - FADE_DISTANCE, mi, request))
 			return VIS_STREAMME;
 		return VIS_INVISIBLE;
 	}
