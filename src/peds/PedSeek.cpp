@@ -142,6 +142,37 @@ GetDistanceForObstacle(CEntity *obstacle)
 	}
 }
 
+static eMoveState
+GetPaceToSeek(CPed *ped, float seekPosDist)
+{
+	eMoveState nextMove = PEDMOVE_NONE;
+	if (seekPosDist < 2.0f || ped->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT) {
+
+		if (ped->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
+
+			if (ped->m_pedInObjective->m_nMoveState != PEDMOVE_STILL)
+				nextMove = ped->m_pedInObjective->m_nMoveState;
+		} else
+			nextMove = PEDMOVE_WALK;
+
+	} else if (ped->m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
+
+		if (IsSeekingInAHurry(ped))
+			nextMove = PEDMOVE_RUN;
+		else
+			nextMove = PEDMOVE_WALK;
+
+	} else if (seekPosDist <= 2.0f) {
+
+		if (ped->m_pedInObjective->m_nMoveState != PEDMOVE_STILL)
+			nextMove = ped->m_pedInObjective->m_nMoveState;
+
+	} else {
+		nextMove = PEDMOVE_RUN;
+	}
+	return nextMove;
+}
+
 bool
 CPed::Seek(void)
 {
@@ -169,30 +200,7 @@ CPed::Seek(void)
 		ClearSeek();
 
 	float seekPosDist = (m_vecSeekPos - GetPosition()).Magnitude2D();
-	if (seekPosDist < 2.0f || m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT) {
-
-		if (m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
-
-			if (m_pedInObjective->m_nMoveState != PEDMOVE_STILL)
-				nextMove = m_pedInObjective->m_nMoveState;
-		} else
-			nextMove = PEDMOVE_WALK;
-
-	} else if (m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
-
-		if (IsSeekingInAHurry(this))
-			nextMove = PEDMOVE_RUN;
-		else
-			nextMove = PEDMOVE_WALK;
-
-	} else if (seekPosDist <= 2.0f) {
-
-		if (m_pedInObjective->m_nMoveState != PEDMOVE_STILL)
-			nextMove = m_pedInObjective->m_nMoveState;
-
-	} else {
-		nextMove = PEDMOVE_RUN;
-	}
+	nextMove = GetPaceToSeek(this, seekPosDist);
 
 	if (m_nPedState == PED_SEEK_ENTITY) {
 		if (m_pSeekTarget->IsPed()) {
