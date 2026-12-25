@@ -1041,6 +1041,23 @@ ForgetProviders(void)
 }
 #endif
 
+static void
+ForgetSampleBanks(void)
+{
+	fpSampleDescHandle = NULL;
+	fpSampleDataHandle = NULL;
+	
+	_nSampleDataEndOffset = 0;
+	
+	for ( int32 i = 0; i < MAX_SFX_BANKS; i++ )
+	{
+		gBankLoaded[i]                   = LOADING_STATUS_NOT_LOADED;
+		nSampleBankDiscStartOffset[i]    = 0;
+		nSampleBankSize[i]               = 0;
+		nSampleBankMemoryStartAddress[i] = 0;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1078,18 +1095,7 @@ cSampleManager::Initialise(void)
 	// banks
 	TRACE("banks");
 	{
-		fpSampleDescHandle = NULL;
-		fpSampleDataHandle = NULL;
-		
-		_nSampleDataEndOffset = 0;
-		
-		for ( int32 i = 0; i < MAX_SFX_BANKS; i++ )
-		{
-			gBankLoaded[i]                   = LOADING_STATUS_NOT_LOADED;
-			nSampleBankDiscStartOffset[i]    = 0;
-			nSampleBankSize[i]               = 0;
-			nSampleBankMemoryStartAddress[i] = 0;
-		}
+		ForgetSampleBanks();
 	}
 	
 	// pedsfx
