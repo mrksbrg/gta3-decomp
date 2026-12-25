@@ -1086,6 +1086,17 @@ ShootAtCarToDestroy(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc)
 	}
 }
 
+static void
+EnterCarAfterWaiting(CPed *ped)
+{
+	if (ped->m_objectiveTimer && ped->m_objectiveTimer < CTimer::GetTimeInMilliseconds()) {
+		if (!ped->EnteringCar()) {
+			GetInAtFreeSeat(ped);
+		}
+		ped->m_objectiveTimer = 0;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1398,12 +1409,7 @@ CPed::ProcessObjective(void)
 					bIsRunning = false;
 					break;
 				}
-				if (m_objectiveTimer && m_objectiveTimer < CTimer::GetTimeInMilliseconds()) {
-					if (!EnteringCar()) {
-						GetInAtFreeSeat(this);
-					}
-					m_objectiveTimer = 0;
-				}
+				EnterCarAfterWaiting(this);
 			}
 			// fall through
 		}
