@@ -1181,6 +1181,30 @@ void CReplay::StoreStuffInMem(void)
 #endif
 }
 
+static void RestorePlaneModel(CVehicle* vehicle, int mi)
+{
+	CVehicleModelInfo* info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(mi);
+	if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
+		vehicle->GetMatrix().Detach();
+		if (vehicle->m_rwObject){
+			if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
+				RwFrame* frame = RpAtomicGetFrame((RpAtomic*)vehicle->m_rwObject);
+				RpAtomicDestroy((RpAtomic*)vehicle->m_rwObject);
+				RwFrameDestroy(frame);
+			}
+			vehicle->m_rwObject = nil;
+		}
+	}else{
+		vehicle->DeleteRwObject();
+		int model_id = info->m_wheelId;
+		if (model_id != -1){
+			if ((vehicle->m_rwObject = CModelInfo::GetModelInfo(model_id)->CreateInstance())){
+				vehicle->GetMatrix().AttachRW(RwFrameGetMatrix(RpClumpGetFrame((RpClump*)vehicle->m_rwObject)), false);
+			}
+		}
+	}
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1272,26 +1296,7 @@ void CReplay::RestoreStuffFromMem(void)
 		DMAudio.SetEntityStatus(vehicle->m_audioEntityId, TRUE);
 		CCarCtrl::UpdateCarCount(vehicle, false);
 		if ((mi == MI_AIRTRAIN || mi == MI_DEADDODO) && vehicle->m_rwObject){
-			CVehicleModelInfo* info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(mi);
-			if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
-				vehicle->GetMatrix().Detach();
-				if (vehicle->m_rwObject){
-					if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
-						RwFrame* frame = RpAtomicGetFrame((RpAtomic*)vehicle->m_rwObject);
-						RpAtomicDestroy((RpAtomic*)vehicle->m_rwObject);
-						RwFrameDestroy(frame);
-					}
-					vehicle->m_rwObject = nil;
-				}
-			}else{
-				vehicle->DeleteRwObject();
-				int model_id = info->m_wheelId;
-				if (model_id != -1){
-					if ((vehicle->m_rwObject = CModelInfo::GetModelInfo(model_id)->CreateInstance())){
-						vehicle->GetMatrix().AttachRW(RwFrameGetMatrix(RpClumpGetFrame((RpClump*)vehicle->m_rwObject)), false);
-					}
-				}
-			}
+			RestorePlaneModel(vehicle, mi);
 		}
 	}
 	PrintElementsInPtrList();
