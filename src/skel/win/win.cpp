@@ -846,6 +846,16 @@ PlayTitles(int cmdShow)
 		PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
 }
 
+static void
+LoadGameAfterRestart(void)
+{
+	CGame::ShutDownForRestart();
+	CGame::InitialiseWhenRestarting();
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	FrontEndMenuManager.m_bWantToLoad = false;
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1371,11 +1381,7 @@ WinMain(HINSTANCE instance,
 #else
 		if ( FrontEndMenuManager.m_bWantToLoad )
 		{
-			CGame::ShutDownForRestart();
-			CGame::InitialiseWhenRestarting();
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-			FrontEndMenuManager.m_bWantToLoad = false;
+			LoadGameAfterRestart();
 		}
 		else
 		{
