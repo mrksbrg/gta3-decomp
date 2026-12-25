@@ -40,35 +40,41 @@ IsNotStrafingPlayer(CPed *ped)
 		|| FindPlayerPed() != ped || !ped->CanStrafeOrMouseControl();
 }
 
+static void
+TurnTowardsDestination(CPed *ped)
+{
+	float headAmount = DEGTORAD(ped->m_headingRate) * CTimer::GetTimeStep();
+	ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+	float limitedRotDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
+
+	if (ped->m_fRotationCur - PI > limitedRotDest) {
+			limitedRotDest += 2 * PI;
+	} else if(PI + ped->m_fRotationCur < limitedRotDest) {
+		limitedRotDest -= 2 * PI;
+	}
+
+#ifdef FREE_CAM
+	if (!CCamera::bFreeCam || !TheCamera.Cams[0].Using3rdPersonMouseCam())
+#endif
+	if (ped->IsPlayer() && ped->m_nPedState == PED_ATTACK)
+		headAmount /= 4.0f;
+
+	float neededTurn = limitedRotDest - ped->m_fRotationCur;
+	if (neededTurn <= headAmount) {
+		if (neededTurn > (-headAmount))
+			ped->m_fRotationCur += neededTurn;
+		else
+			ped->m_fRotationCur -= headAmount;
+	} else {
+		ped->m_fRotationCur += headAmount;
+	}
+}
+
 void
 CPed::CalculateNewVelocity(void)
 {
 	if (IsPedInControl()) {
-		float headAmount = DEGTORAD(m_headingRate) * CTimer::GetTimeStep();
-		m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
-		float limitedRotDest = CGeneral::LimitRadianAngle(m_fRotationDest);
-
-		if (m_fRotationCur - PI > limitedRotDest) {
-				limitedRotDest += 2 * PI;
-		} else if(PI + m_fRotationCur < limitedRotDest) {
-			limitedRotDest -= 2 * PI;
-		}
-
-#ifdef FREE_CAM
-		if (!CCamera::bFreeCam || !TheCamera.Cams[0].Using3rdPersonMouseCam())
-#endif
-		if (IsPlayer() && m_nPedState == PED_ATTACK)
-			headAmount /= 4.0f;
-
-		float neededTurn = limitedRotDest - m_fRotationCur;
-		if (neededTurn <= headAmount) {
-			if (neededTurn > (-headAmount))
-				m_fRotationCur += neededTurn;
-			else
-				m_fRotationCur -= headAmount;
-		} else {
-			m_fRotationCur += headAmount;
-		}
+		TurnTowardsDestination(this);
 	}
 
 	CVector2D forward(Sin(m_fRotationCur), Cos(m_fRotationCur));
