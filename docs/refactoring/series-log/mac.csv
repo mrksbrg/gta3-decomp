@@ -127,3 +127,4 @@ mac-125,src/renderer/RendererSectorLists.cpp,smell Overall Code Complexity,2026-
 mac-126,src/renderer/Renderer.cpp,smell Overall Code Complexity,2026-12-25 14:32,d11219a89b,7.68,2,2026-12-25 14:33,a935a4b74b,7.9,kept
 mac-127,src/audio/AudioLogicPed.cpp,smell Overall Code Complexity,2026-12-25 14:52,9cbeb0f856,6.74,4,2026-12-25 14:54,61ca5cdbd6,6.81,kept
 mac-128,src/renderer/Skidmarks.cpp,smell Overall Code Complexity,2026-12-25 15:01,247d86386b,8.79,2,2026-12-25 15:01,7c552c9a60,9.21,kept
+mac-129,src/control/Script5Collective.cpp,smell Overall Code Complexity,2026-12-25 15:11,5abd0f30da,3.29,,,,,open
