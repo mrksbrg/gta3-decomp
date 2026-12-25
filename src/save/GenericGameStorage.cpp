@@ -773,27 +773,8 @@ FindGaragesBlockSize(uint8 save_type)
 }
 
 static void
-FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
+FixStoredCars(uint8 save_type, uint8 *&buf, uint8 *&buf2)
 {
-	// hardcoded: 5484
-	// x86 msvc: 5240
-	// x86 gcc: 5040
-	// amd64 msvc: 5880
-	// amd64 gcc: 5808
-
-	uint8 *buf_start = buf;
-	uint8 *buf2_start = buf2;
-	uint32 read;
-	uint32 written = 5240;
-
-	read = FindGaragesBlockSize(save_type);
-
-	uint32 ptrsize = save_type & SAVE_TYPE_32_BIT ? 4 : 8;
-
-	CopyBuf(buf, buf2, 4 * 6);
-	CopyBuf(buf, buf2, 4 * TOTAL_COLLECTCARS_GARAGES);
-	CopyBuf(buf, buf2, 4);
-
 	if (save_type & SAVE_TYPE_GCC)
 	{
 		for (int32 i = 0; i < NUM_GARAGE_STORED_CARS; i++)
@@ -823,6 +804,31 @@ do { \
 		CopyBuf(buf, buf2, sizeof(CStoredCar) * NUM_GARAGE_STORED_CARS);
 		CopyBuf(buf, buf2, sizeof(CStoredCar) * NUM_GARAGE_STORED_CARS);
 	}
+}
+
+static void
+FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
+{
+	// hardcoded: 5484
+	// x86 msvc: 5240
+	// x86 gcc: 5040
+	// amd64 msvc: 5880
+	// amd64 gcc: 5808
+
+	uint8 *buf_start = buf;
+	uint8 *buf2_start = buf2;
+	uint32 read;
+	uint32 written = 5240;
+
+	read = FindGaragesBlockSize(save_type);
+
+	uint32 ptrsize = save_type & SAVE_TYPE_32_BIT ? 4 : 8;
+
+	CopyBuf(buf, buf2, 4 * 6);
+	CopyBuf(buf, buf2, 4 * TOTAL_COLLECTCARS_GARAGES);
+	CopyBuf(buf, buf2, 4);
+
+	FixStoredCars(save_type, buf, buf2);
 
 	for (int32 i = 0; i < NUM_GARAGES; i++)
 	{
