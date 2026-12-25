@@ -204,6 +204,27 @@ ShowHitMove(CPed *ped)
 	}
 }
 
+#ifndef VC_PED_PORTS
+static void
+FallWhileRunning(CPed *ped, uint8 direction)
+{
+	switch (direction) {
+		case 1:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_LEFT, false);
+			break;
+		case 2:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_BACK, false);
+			break;
+		case 3:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_RIGHT, false);
+			break;
+		default:
+			ped->SetFall(500, ANIM_STD_KO_SHOT_STOMACH, false);
+			break;
+	}
+}
+#endif
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -246,20 +267,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 				}
 			} else {
 #ifndef VC_PED_PORTS
-				switch (direction) {
-					case 1:
-						SetFall(500, ANIM_STD_HIGHIMPACT_LEFT, false);
-						break;
-					case 2:
-						SetFall(500, ANIM_STD_HIGHIMPACT_BACK, false);
-						break;
-					case 3:
-						SetFall(500, ANIM_STD_HIGHIMPACT_RIGHT, false);
-						break;
-					default:
-						SetFall(500, ANIM_STD_KO_SHOT_STOMACH, false);
-						break;
-				}
+				FallWhileRunning(this, direction);
 #else
 				bool fall = true;
 				AnimationId hitAnim;
