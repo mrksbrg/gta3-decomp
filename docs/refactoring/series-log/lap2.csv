@@ -368,3 +368,4 @@ lap2-366,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon nests deeply,2026-1
 lap2-367,src/control/PathLinks.cpp,smell PreparePathDataForType has several blocks,2026-12-25 04:47,7e1e3a0ae7,7.6,1,2026-12-25 04:47,d9b0725ac7,7.64,kept
 lap2-368,src/weapons/WeaponMelee.cpp,smell FireMelee does everything in one function,2026-12-25 04:48,aaeb0c739a,8.56,1,2026-12-25 04:48,fbbf4d7e90,8.58,kept
 lap2-369,src/entities/PhysicalShift.cpp,smell PassesThroughObject has nested conditions,2026-12-25 04:48,3d163b8f28,8.25,1,2026-12-25 04:49,e9fd2ea2bb,8.38,kept
+lap2-370,src/peds/PedDamage.cpp,smell InflictDamage does everything in one function,2026-12-25 04:52,a6c1b684f6,5.54,,,,,open
