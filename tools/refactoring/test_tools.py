@@ -3562,6 +3562,15 @@ class Lanes(unittest.TestCase):
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2, the merged src/ is tree [0-9a-f]{40}\n" % tip)
         self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
+    def test_a_branch_that_the_shared_one_took_back(self):
+        self.git("update-ref", "refs/remotes/origin/master", self.git("rev-parse", "shared"))
+        self.lane("campaign/lap1-01", "one\n\n\n\n\nBAD\n")
+        self.git("checkout", "-q", "shared")
+        self.git("merge", "-q", "--no-ff", "--no-edit", "campaign/lap1-01")
+        self.git("revert", "--no-edit", "-m", "1", "HEAD")
+        code, _, played = self.combine("campaign/lap1-01")
+        self.assertEqual((code, played > 0), (1, True))  # it is played, and the fault in it is seen
+
     def test_the_merged_code_is_remembered(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
         self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
@@ -4213,6 +4222,186 @@ class ArgumentStructs(unittest.TestCase):
         left = lambda enum: replayed.outside("int a;\n", replayed.without_plain_structs("int a;\n", self.STRUCT + "int a;\n", lambda n: False, enum))  # noqa: E731
         self.assertIsNone(left(lambda n: n == "eDoors"))
         self.assertIsNotNone(left(lambda n: False))
+
+
+class Names(unittest.TestCase):
+    """names.py: `Roll` and `CPed::Roll` inside a member function of CPlayer, which inherits from CPed."""
+    H = "class CEntity\n{\npublic:\n\tvirtual void Move(void);\n\tvoid Stand(void);\n};\nclass CPed : public CEntity\n{\npublic:\n\tstatic void Roll(int a, void *b);\n\tvoid Move(void);\n};\n"
+    P = "class CPlayer : public CPed\n{\npublic:\n\tint m_n;\n\tvoid Go(void);\n};\n"
+    PED = "void\nCPed::Roll(int a, void *b)\n{\n\tb = nil;\n}\n"
+    GO = "void\nCPlayer::Go(void)\n{\n\tif(m_n)\n\t\t%s;\n}\n"
+
+    def go(self, a, b, h=None, p=None, before="", ped=None, more=""):
+        """What logic.py says of a step from call a to call b."""
+        import logic
+        import names
+        import replayed
+        old, new = before + self.GO % a, before + self.GO % b
+        texts = {"src/h.h": h or self.H, "src/p.h": p or self.P, "src/ped.cpp": ped or self.PED, "src/more.cpp": more}
+        there = {c: names.Classes(lambda w, t=t: {f: x for f, x in dict(texts, **{"src/a.cpp": t}).items() if w in x}) for c, t in (("old", old), ("new", new))}
+        with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]), mock.patch.object(names, "classes", lambda c: there[c]), \
+                mock.patch.object(names.guard, "git", lambda *a, **k: None):
+            return bool(logic.check(["src/a.cpp"], "old", "new"))
+
+    def test_one_function(self):
+        for a, b in (("Use(Roll)", "Use(CPed::Roll)"), ("Use(&CPed::Roll)", "Use(&Roll)"), ("Roll(1, this)", "CPed::Roll(1, this)"), ("Stand()", "CEntity::Stand()")):
+            self.assertFalse(self.go(a, b), (a, b))
+        self.assertTrue(self.go("Use(Roll)", "Use(COther::Roll)"))
+        self.assertTrue(self.go("Use(Roll)", "Use(CEntity::Roll)"))  # not declared there
+
+    def test_hidden(self):
+        a, b = "Use(Roll)", "Use(CPed::Roll)"
+        for member in ("void Roll(int a);", "int Roll;", "enum { Roll };", "typedef int Roll;"):  # by the own class
+            self.assertTrue(self.go(a, b, p=self.P.replace("int m_n;", "int m_n;\n\t" + member)), member)
+        between = "class CMiddle : public CPed\n{\npublic:\n\tstatic void Roll(int a, void *b);\n};\n" + self.P.replace("public CPed", "public CMiddle")
+        self.assertTrue(self.go(a, b, p=between))
+        self.assertFalse(self.go(a, b, p=between.replace("Roll", "Fall")))
+        two = "class CRoller\n{\npublic:\n\tvoid Roll(void);\n};\n" + self.P.replace("public CPed", "public CPed, public CRoller")
+        self.assertTrue(self.go(a, b, p=two))
+        local = "{ int Roll = 1; Use(%s); }"
+        self.assertTrue(self.go(local % "Roll", local % "CPed::Roll"))
+        for text in ("static void Roll(int a, void *b);\n", "#define Roll Fall\n", "int Roll;\n"):  # by the file
+            self.assertTrue(self.go(a, b, before=text), text)
+            self.assertTrue(self.go(a, b, more=text), text)
+        helper = "static void\nHelp(void)\n{\n\tRoll(1, nil);\n}\n"
+        self.assertTrue(self.go("CPed::Roll(1, nil)", "Help()", before=helper))
+
+    def test_a_virtual_function(self):
+        """`CPed::Move()` goes past the function that overrides it."""
+        self.assertTrue(self.go("Move()", "CPed::Move()"))
+        self.assertTrue(self.go("Move()", "CEntity::Move()"))
+        p = self.P.replace("int m_n;", "int m_n;\n\tvoid Move(void);")
+        self.assertTrue(self.go("Move()", "CPlayer::Move()", p=p))  # the own class: a class derived from it may override it
+        self.assertFalse(self.go("Go()", "CPlayer::Go()"))
+
+    def test_virtual_in_another_class(self):
+        """`Stand` is virtual in a class that CPlayer has nothing to do with."""
+        self.assertFalse(self.go("Go()", "CPlayer::Go()", more="class COther\n{\n\tvirtual void Go(void);\n};\n"))
+        self.assertTrue(self.go("Go()", "CPlayer::Go()", h=self.H.replace("\tvoid Stand(void);", "\tvoid Stand(void);\n\tvirtual void\n\t\tGo(void);")))
+
+    def test_unreadable_classes(self):
+        for p in (self.P.replace("public CPed", "public List<CPed>"), self.P + self.P, self.P.replace("class CPlayer", "class CNobody")):
+            self.assertTrue(self.go("Use(Roll)", "Use(CPed::Roll)", p=p))
+
+
+class IfAndElse(unittest.TestCase):
+    """`if(c) A` and `if(!c) B` against `if(c) A else B`: Graph.paired()."""
+    TWO = "void\nf(P *q, int n)\n{\n\tP *c = q->first;\n\tif(c){\n\t\tone(c->a);\n\t\tc->a = 1;\n\t}\n\tif(!c)\n\t\ttwo(n);\n\tthree(n);\n}\n"
+    ONE = TWO.replace("\tif(!c)\n", "\telse\n")
+
+    def differs(self, old, new, more=""):
+        import logic
+        import replayed
+        def git(*a, **k):
+            return more if a[0] == "grep" else None
+        with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]), mock.patch.object(logic.guard, "git", git):
+            return bool(logic.check(["a.cpp"], "old", "new"))
+
+    def test_both_ways(self):
+        for a, b in ((self.TWO, self.ONE), (self.ONE, self.TWO)):
+            self.assertFalse(self.differs(a, b))
+        turned = [t.replace("if(c)", "if(!c)", 1).replace("\tif(!c)\n\t\ttwo", "\tif(c)\n\t\ttwo") for t in (self.TWO, self.ONE)]
+        self.assertFalse(self.differs(*turned))
+        for t in ("int", "bool"):
+            self.assertFalse(self.differs(*[x.replace("P *c = q->first", t + " c = q->n").replace("c->a = 1;", "n = 1;").replace("one(c->a)", "one(n)") for x in (self.TWO, self.ONE)]))
+        left = [t.replace("c->a = 1;", "return;") for t in (self.TWO, self.ONE)]
+        self.assertFalse(self.differs(*left))
+        given = [t.replace("\tP *c = q->first;\n", "").replace("P *q", "P *c") for t in (self.TWO, self.ONE)]  # a parameter
+        self.assertFalse(self.differs(*given))
+
+    def test_what_may_change_it(self):
+        for what, a, b in (("set", "c->a = 1;", "c = nil;"), ("counted", "c->a = 1;", "c++;"), ("set in a condition", "c->a = 1;", "if((c = q->next) != nil) one(1);"),
+                           ("set in a loop", "c->a = 1;", "for(c = q; n; n--) one(1);"), ("address", "c->a = 1;", "Next(&c);"), ("address in brackets", "c->a = 1;", "Next(&(c));"),
+                           ("address earlier", "P *c = q->first;", "P *c = q->first; P **d = &c;"), ("address later", "three(n);", "three(n); Keep(&c);"),
+                           ("a reference", "P *c = q->first;", "P *c = q->first; P *&d = c;"), ("given to a reference", "c->a = 1;", "Next(c);"),
+                           ("given to a reference before", "P *c = q->first;", "P *c = q->first; Next(c);"), ("a reference parameter", "int n)\n{\n\tP *c = q->first;", "P *&c, int n)\n{"),
+                           ("static", "P *c =", "static P *c ="), ("no local", "P *c = q->first;", "one(1);"), ("volatile", "P *c =", "P *volatile c ="),
+                           ("a class", "P *c = q->first;", "Q c;"), ("a jump into A", "one(c->a);", "one(1); inside:"), ("a jump into B", "\t\ttwo(n);", "\t\t{ one(2); inside: two(n); }"),
+                           ("something between", "\tif(!c)", "\tfour(n);\n\tif(!c)"), ("another variable", "if(!c)", "if(!q)"), ("not turned", "if(!c)", "if(c)")):
+            two = self.TWO.replace(a, b, 1)
+            self.assertNotEqual(two, self.TWO, what)
+            one = two.replace("\tif(!c)\n", "\telse\n") if "if(!c)" in two and what != "something between" else self.ONE
+            head = "void Next(P *&p);\n"
+            self.assertTrue(self.differs(two, one, head) or self.differs(two, one, head) is None, what)
+
+    def test_a_test_that_reads_through_it(self):
+        for c in ("c->a", "*c", "c->a == 1", "(*c)", "g_c", "q[0]", "Is(c)"):
+            two = self.TWO.replace("if(c)", "if(%s)" % c).replace("if(!c)", "if(!(%s))" % c)
+            self.assertTrue(self.differs(two, two.replace("\tif(!(%s))\n" % c, "\telse\n")), c)
+
+    def test_in_a_switch(self):
+        two = "void\nf(int c, int n)\n{\n\tswitch(n){\n\tcase 1:\n\t\tif(c){\n\t\t\tone(1);\n\t\t%s}\n\t\tif(!c)\n\t\t\ttwo(n);\n\t\tbreak;\n\t}\n}\n"
+        for case, bad in (("", False), ("case 2:\n\t\t\tone(2);\n\t\t", True), ("switch(n){ case 3: one(3); }\n\t\t", False)):
+            self.assertEqual(self.differs(two % case, (two % case).replace("\t\tif(!c)\n", "\t\telse\n")), bad, case)
+
+    def test_a_reference_parameter_of_a_helper(self):
+        """The helper's c is a variable of the caller, which others may change."""
+        help_ = "static void\nHelp(P *&c, int n)\n{\n\tif(c)\n\t\tone(c->a);\n\t%s\n\t\ttwo(n);\n}\n\n"
+        rest = "void\nf(P *q, int n)\n{\n\tP *c = q->first;\n\tKeep(&c);\n\tHelp(c, n);\n}\n"
+        self.assertTrue(self.differs(help_ % "if(!c)" + rest, help_ % "else" + rest))
+
+    def test_executed_lines(self):
+        """The line of the second condition is executed whenever the first one leaves A by its end."""
+        import logic
+        import replayed
+        both = self.ONE, self.TWO
+        for (old, new), runs, count in ((both, lambda l: {"r1"}, True), (both, lambda l: {"r1"} if l < 9 else set(), False)):
+            lines = {}
+            with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]), mock.patch.object(logic.guard, "git", lambda *a, **k: None):
+                self.assertEqual(logic.check(["a.cpp"], "old", "new", runs_of=runs, lines=lines), [])
+            self.assertEqual(bool(lines.get(9) and lines[9][0]), count, lines)
+        # from two conditions to one: runs that reach the second condition say nothing of B
+        lines = {}
+        with mock.patch.object(replayed, "show", lambda commit, f: {"old": both[1], "new": both[0]}[commit]), mock.patch.object(logic.guard, "git", lambda *a, **k: None):
+            logic.check(["a.cpp"], "old", "new", runs_of=lambda l: {"r1"} if l < 10 else set(), lines=lines)
+        self.assertFalse(any(lines.get(10, [])), lines)
+
+
+class Harmless(unittest.TestCase):
+    """Which variables that a call is given may it set?"""
+
+    def of(self, text, names=("Print",), found=""):
+        import logic
+        with mock.patch.object(logic.guard, "git", lambda *a, **k: found):
+            return logic.harmless(set(names), "c", [text])
+
+    def test_places(self):
+        h = self.of("void\nCredits::Print(float a, wchar *text, uint32 &line, float b)\n{\n}\n")
+        self.assertNotIn("Print", h)
+        self.assertEqual(h.places, {"Print": frozenset([2])})
+        import logic
+        call = "Print ( 1.7f , f ( a , b ) , line , off )".split()
+        self.assertEqual([logic.may_set(call, call.index(x), h) for x in ("line", "off")], [True, False])
+        self.assertTrue(logic.may_set("Other ( off )".split(), 2, h))  # a function that was not looked at
+        self.assertTrue(logic.may_set("Print ( 1 , 2 , 3 , & off )".split(), 9, h))
+        self.assertEqual(self.of("void Print(int a, int b);\nvoid Print(int &a, int b);\n").places, {"Print": frozenset([0])})  # overloads
+        self.assertIn("Print", self.of("void Print(const CVector &a, int b);\n"))
+        h = self.of("void Print(int a,\n#ifdef X\n\tint &b,\n#endif\n\tint c);\n")  # which one it is depends on the build
+        self.assertTrue("Print" not in h and "Print" not in h.places)
+
+    def test_the_search(self):
+        """The search must find a declaration whose first parameter begins with a letter."""
+        import logic
+        said = []
+        with mock.patch.object(logic.guard, "git", lambda *a, **k: said.append(a) or ""):
+            logic.harmless({"Print"}, "c", [])
+        rule = said[0][said[0].index("-A8") + 1]
+        self.assertNotIn("-w", said[0])
+        rule = rule.replace("[[:space:]]", "\\s").replace("[^[:alnum:]_]", "\\W")
+        for line, yes in (("Credits::Print(float a, uint32 &b)", True), ("Print(uint32 &b)", True), ("\tPrint (a);", True), ("#define Print Other", True), ("Prints(a)", False), ("DoPrint(a)", False)):
+            self.assertEqual(bool(re.search(rule, line)), yes, line)
+
+    def test_macros(self):
+        import logic
+        for head, body, only in (("a,b", " ((a) > (b) ? (a) : (b))", 1), ("x,y", " p[(x)*E + (y)]", 1), ("x", " ((x) == 1)", 1), ("a,b", " ((a) && (b))", 1), ("x", " ((x) - (x))", 1),
+                                 ("x", " x*2", 0), ("x", " F<int>((x))", 0), ("x", " f(x)", 0), ("x", " f((x))", 0), ("x", " f(1, (x))", 0), ("x", " ((x) = 1)", 0), ("x", " ((x)=1)", 0), ("x", " ((x) += 1)", 0), ("x", " ((x)++)", 0),
+                                 ("x", " (++(x))", 0), ("x", " (&(x))", 0), ("x", " ((x).f)", 0), ("x", " ((x)[1])", 0), ("x", " q##x", 0), (None, " Other", 0), ("x", " { (x) }", 0), ("...", " (1)", 0), ("x", " (x) \\", 0)):
+            self.assertEqual(logic.only_reads(head, body), bool(only), (head, body))
+        self.assertNotIn("M", self.of("#define M(x) ((x))\n#define M(x) f(x)\n", ["M"]))
+        self.assertIn("M", self.of("#define M(x) ((x))\n", ["M"]))
+        for text, good in (("#define M One\n#define M Two // or\nvoid One(P *p);\nvoid Two(P *p);\n", True), ("#define M One\n#define M Two\nvoid One(P *p);\nvoid Two(P *&p);\n", False),
+                           ("#define M One\n#define One M\n", False), ("#define M One\n#define One(x) ((x)++)\n", False), ("#define M *One\n", False)):
+            self.assertEqual("M" in self.of(text, ["M"]), good, text)
 
 
 class Ways(unittest.TestCase):
