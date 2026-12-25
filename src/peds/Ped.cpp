@@ -800,6 +800,21 @@ CPed::SetSolicit(uint32 time)
 	}
 }
 
+static void
+TurnToDoor(CPed *ped, const CVector &doorPos)
+{
+	// Game uses GetAngleBetweenPoints and converts it to radian
+	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		doorPos.x, doorPos.y,
+		ped->GetPosition().x, ped->GetPosition().y);
+
+	if (ped->m_fRotationDest < 0.0f) {
+		ped->m_fRotationDest = ped->m_fRotationDest + TWOPI;
+	} else if (ped->m_fRotationDest > TWOPI) {
+		ped->m_fRotationDest = ped->m_fRotationDest - TWOPI;
+	}
+}
+
 void
 CPed::Solicit(void)
 {
@@ -807,16 +822,7 @@ CPed::Solicit(void)
 		CVector doorPos = GetPositionToOpenCarDoor(m_carInObjective, m_vehDoor, 0.0f);
 		SetMoveState(PEDMOVE_STILL);
 
-		// Game uses GetAngleBetweenPoints and converts it to radian
-		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-			doorPos.x, doorPos.y,
-			GetPosition().x, GetPosition().y);
-
-		if (m_fRotationDest < 0.0f) {
-			m_fRotationDest = m_fRotationDest + TWOPI;
-		} else if (m_fRotationDest > TWOPI) {
-			m_fRotationDest = m_fRotationDest - TWOPI;
-		}
+		TurnToDoor(this, doorPos);
 
 		if ((GetPosition() - doorPos).MagnitudeSqr() <= 1.0f)
 			return;
