@@ -1438,3 +1438,9 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintDevelopmentCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintTestingCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintRadioCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintSpecialThanks is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintTestingCredits is new; CCredits::Render differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:393 is in a function that changed, and the code of this build may have moved past it: #if GTA_VERSION >= GTA3_PC_11 && defined(DRAW_MENU_VERSION_TEXT). Other settings do not prove it either: not the same code in src/core/Frontend.cpp with ASPECT_RATIO_SCALE off: CMenuManager::Draw differs"

@@ -363,6 +363,25 @@ CMenuManager::DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight,
 	}
 }
 
+static void
+GetNameOfControllerConfig(wchar *&rightText)
+{
+	switch (CPad::GetPad(0)->Mode) {
+	case 0:
+		rightText = TheText.Get("FEC_CF1");
+		break;
+	case 1:
+		rightText = TheText.Get("FEC_CF2");
+		break;
+	case 2:
+		rightText = TheText.Get("FEC_CF3");
+		break;
+	case 3:
+		rightText = TheText.Get("FEC_CF4");
+		break;
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -734,20 +753,7 @@ CMenuManager::Draw()
 					rightText = TheText.Get("FEM_OFF");
 				break;
 			case MENUACTION_CTRLCONFIG:
-				switch (CPad::GetPad(0)->Mode) {
-				case 0:
-					rightText = TheText.Get("FEC_CF1");
-					break;
-				case 1:
-					rightText = TheText.Get("FEC_CF2");
-					break;
-				case 2:
-					rightText = TheText.Get("FEC_CF3");
-					break;
-				case 3:
-					rightText = TheText.Get("FEC_CF4");
-					break;
-				}
+				GetNameOfControllerConfig(rightText);
 				break;
 			case MENUACTION_CTRLDISPLAY:
 				if (m_DisplayControllerOnFoot)
