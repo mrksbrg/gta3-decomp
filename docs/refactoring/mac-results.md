@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-25 14:12 PASSED: campaign/lap2-19 at c934013ff9 and campaign/mac-pr-05 at d373cef3b2, merged together with master 377fd708f7, 157 of 157
 - 2026-12-25 13:38 NOT READY: campaign/mac-05 at 0affe3113de25ecd8a77fc06660f2fd1692b7faa passed 157 of 157, but holds the commits to undo above or below this line
 - 2026-12-25 13:24 FAILED: undo dc83ed36fb8afd76c1d4b1a056955edc5c1877c6, src/renderer/WaterLevel.cpp:96 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::WriteWaterBlocks is new
 - 2026-12-25 13:24 FAILED: undo 67b24bc4f10a072e7c260ad04345b54b5a68c517, src/renderer/WaterLevel.cpp:86 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::ReadWaterBlocks is new
@@ -1244,3 +1245,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `67b24bc4f10a072e7c260ad04345b54b5a68c517` | refactor(WaterLevel): simplify CWaterLevel::Initialise | text and compiled code | refused: src/renderer/WaterLevel.cpp:86 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::ReadWaterBlocks is new |
 | `dc83ed36fb8afd76c1d4b1a056955edc5c1877c6` | refactor(WaterLevel): simplify CWaterLevel::Initialise | text and compiled code | refused: src/renderer/WaterLevel.cpp:96 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::WriteWaterBlocks is new |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..0affe3113de25ecd8a77fc06660f2fd1692b7faa` | 274 commits | all 157 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..d373cef3b2dec50368e9447260dd5dfa1402afe5` | 223 commits | all 157 runs, merged with c934013ff9 | passed |

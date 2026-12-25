@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 14:12 PASSED: campaign/lap2-19 at c934013ff9 and campaign/mac-pr-05 at d373cef3b2, merged together with master 377fd708f7, 157 of 157
 - 2026-12-25 13:50 PASSED: campaign/lap2-19 at c934013ff908dadf7d834512c8adb2d91d4f3875, merged with master 377fd708f7bd4b3e5957dcbfe3085165aa58a3ed, 157 of 157, the merged src/ is tree e459a8908d24df6554cc74646a966bde67c23ea3
 - 2026-12-25 13:05 NEW RUNS, take them from campaign/win-01: 157 runs now, s89 to s101 are new (doors, peds run over, smashed objects, bullets, road blocks, adrenaline, open doors, shots, rubbing and meeting, brawls, scene editor, credits, rare menu pages). They execute 1,415 more places, most in `SceneEdit.cpp` (452), `Frontend.cpp` (156), `PedFight.cpp` (94), `Cam.cpp` (78), `Credits.cpp` (70), `Automobile.cpp` (66), `Ped.cpp` (60) and `Fluff.cpp` (57), and in files split off them. Both maps know them. s91 (smashed objects) is played, but does not count as proof yet.
 - 2026-12-25 11:49 MUTATION RESULTS for PedType.cpp and the player files: PedType.cpp is done, 81 of its 128 reachable faults are noticed (63%), so it is over the bar. FindPedType (20 of 21), LoadPedData (31 of 43) and LoadPedStats (15 of 21) may be refactored on the replays. FindPedFlag may not (7 of 26 noticed): it needs identical code or replayed lines, like the functions with fewer than 5 tested faults. PlayerAnim.cpp was split off PlayerPed.cpp, which is over the bar too (92 of 150, 61%). ProcessAnimGroups has 3 of 3 noticed, which is under the minimum of 5 tested faults: its other 8 are tested first when the mutation tests start again. Until then its steps need identical code or replayed lines.
@@ -191,3 +192,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..874db64eec33a6863e0e4e23adf7d48440f19a76` | 17 commits | all 142 runs, merged with 7a4464beac, 83e3a1d202 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..874db64eec33a6863e0e4e23adf7d48440f19a76` | 17 commits | all 142 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c934013ff908dadf7d834512c8adb2d91d4f3875` | 35 commits | all 157 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c934013ff908dadf7d834512c8adb2d91d4f3875` | 35 commits | all 157 runs, merged with d373cef3b2 | passed |
