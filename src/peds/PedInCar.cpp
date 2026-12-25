@@ -306,6 +306,19 @@ IsPlayerInOrdinaryCar(CPed *ped, CVehicle *veh)
 	return ped->IsPlayer() && !CCarCtrl::IsThisVehicleInteresting(veh) && veh->VehicleCreatedBy != MISSION_VEHICLE;
 }
 
+static void
+StartServiceInCar(CPed *prostitute, CVehicle *veh)
+{
+	if (veh->pDriver) {
+		if (veh->pDriver->IsPlayer() && prostitute->CharCreatedBy == RANDOM_CHAR) {
+			CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 1000;
+			CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime = CTimer::GetTimeInMilliseconds() + 1000;
+			CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;
+			CWorld::Players[CWorld::PlayerInFocus].m_pHooker = (CCivilianPed*)prostitute;
+		}
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -350,14 +363,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	ped->bInVehicle = true;
 	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
-		if (veh->pDriver) {
-			if (veh->pDriver->IsPlayer() && ped->CharCreatedBy == RANDOM_CHAR) {
-				CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 1000;
-				CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime = CTimer::GetTimeInMilliseconds() + 1000;
-				CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;
-				CWorld::Players[CWorld::PlayerInFocus].m_pHooker = (CCivilianPed*)ped;
-			}
-		}
+		StartServiceInCar(ped, veh);
 	}
 	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
 #if defined VC_PED_PORTS || defined FIX_BUGS
