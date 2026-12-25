@@ -940,6 +940,23 @@ FinishFrame(void)
 		ProcessSlowMode();
 }
 
+static void
+RenderScreenEffects(void)
+{
+	if(MustBlurWideScreen())
+	        TheCamera.SetMotionBlurAlpha(150);
+
+#ifdef SCREEN_DROPLETS
+	CPostFX::GetBackBuffer(Scene.camera);
+	ScreenDroplets::Process();
+	ScreenDroplets::Render();
+#endif
+
+	tbStartTimer(0, "RenderMotionBlur");
+	TheCamera.RenderMotionBlur();
+	tbEndTimer("RenderMotionBlur");
+}
+
 void
 Idle(void *arg)
 {
@@ -1073,18 +1090,7 @@ Idle(void *arg)
 		RenderDebugShit();
 		RenderEffects();
 
-		if(MustBlurWideScreen())
-		        TheCamera.SetMotionBlurAlpha(150);
-
-#ifdef SCREEN_DROPLETS
-		CPostFX::GetBackBuffer(Scene.camera);
-		ScreenDroplets::Process();
-		ScreenDroplets::Render();
-#endif
-
-		tbStartTimer(0, "RenderMotionBlur");
-		TheCamera.RenderMotionBlur();
-		tbEndTimer("RenderMotionBlur");
+		RenderScreenEffects();
 
 		tbStartTimer(0, "Render2dStuff");
 		Render2dStuff();
