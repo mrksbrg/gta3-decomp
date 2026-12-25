@@ -2630,3 +2630,30 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CExplosion::Update,src/weapons/Explosion.h src/weapons/ExplosionUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionUpdate.cpp: CExplosion::Update differs; CExplosion::Update is gone
+2026-12-25,,E,CTrain::ReadAndInterpretTrackFile,src/vehicles/TrainTrackFile.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/TrainTrackFile.cpp: PlanStops is new; CTrain::ReadAndInterpretTrackFile differs; CTrain::ReadAndInterpretTrackFile is gone
+2026-12-25,,P,CPed::Fight,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
+2026-12-25,,E,CPed::SetExitCar,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPhysical::ProcessShiftSectorList,src/entities/PhysicalShift.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalShift.cpp: CPhysical::ProcessShiftSectorList differs
+2026-12-25,,P,CPhysical::ProcessShiftSectorList,src/entities/PhysicalShift.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalShift.cpp: CPhysical::ProcessShiftSectorList differs
+2026-12-25,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPhysical::Add,src/entities/PhysicalSectors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CHud::Draw,src/renderer/HudDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudDraw.cpp: CHud::Draw differs; DrawThirdPersonSight is new; __real@414ccccd is gone; __real@4199999a is gone
+2026-12-25,,D,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CheckForPedsOnGroundToAttack,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CheckForPedsOnGroundToAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CheckForPedsOnGroundToAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CScrollBar::Update,src/renderer/FluffScrollBar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs; SprayBloodOfPedOnGround is new
+2026-12-25,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: HitDeadPed is new; CPed::StartFightDefend differs; CPed::StartFightDefend is gone
+2026-12-25,,E,CPed::Fight,src/peds/PedFight.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedFight.cpp:495 is outside functions and no plain declaration: struct FightSkills {
+2026-12-25,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: AddBloodParticles is new; CBulletInfo::Update differs
+2026-12-25,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs
+2026-12-25,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartAttack.cpp: CEntity::GetClump is gone; CPed::SetAttack differs

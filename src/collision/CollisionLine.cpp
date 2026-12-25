@@ -45,12 +45,11 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		if(IsBetween(y, box.min.y, box.max.y)){
 			// z of intersection
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				if(t < mint){
-					mint = t;
-					p = CVector(box.min.x, y, z);
-					normal = CVector(-1.0f, 0.0f, 0.0f);
-				}
+			if(IsBetween(z, box.min.z, box.max.z) && t < mint){
+				mint = t;
+				p = CVector(box.min.x, y, z);
+				normal = CVector(-1.0f, 0.0f, 0.0f);
+			}
 		}
 	}
 
@@ -60,12 +59,11 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		y = line.p0.y + (line.p1.y - line.p0.y)*t;
 		if(IsBetween(y, box.min.y, box.max.y)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				if(t < mint){
-					mint = t;
-					p = CVector(box.max.x, y, z);
-					normal = CVector(1.0f, 0.0f, 0.0f);
-				}
+			if(IsBetween(z, box.min.z, box.max.z) && t < mint){
+				mint = t;
+				p = CVector(box.max.x, y, z);
+				normal = CVector(1.0f, 0.0f, 0.0f);
+			}
 		}
 	}
 
@@ -75,12 +73,11 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				if(t < mint){
-					mint = t;
-					p = CVector(x, box.min.y, z);
-					normal = CVector(0.0f, -1.0f, 0.0f);
-				}
+			if(IsBetween(z, box.min.z, box.max.z) && t < mint){
+				mint = t;
+				p = CVector(x, box.min.y, z);
+				normal = CVector(0.0f, -1.0f, 0.0f);
+			}
 		}
 	}
 
@@ -90,12 +87,11 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				if(t < mint){
-					mint = t;
-					p = CVector(x, box.max.y, z);
-					normal = CVector(0.0f, 1.0f, 0.0f);
-				}
+			if(IsBetween(z, box.min.z, box.max.z) && t < mint){
+				mint = t;
+				p = CVector(x, box.max.y, z);
+				normal = CVector(0.0f, 1.0f, 0.0f);
+			}
 		}
 	}
 
@@ -105,12 +101,11 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsBetween(y, box.min.y, box.max.y))
-				if(t < mint){
-					mint = t;
-					p = CVector(x, y, box.min.z);
-					normal = CVector(0.0f, 0.0f, -1.0f);
-				}
+			if(IsBetween(y, box.min.y, box.max.y) && t < mint){
+				mint = t;
+				p = CVector(x, y, box.min.z);
+				normal = CVector(0.0f, 0.0f, -1.0f);
+			}
 		}
 	}
 
@@ -120,12 +115,11 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsBetween(y, box.min.y, box.max.y))
-				if(t < mint){
-					mint = t;
-					p = CVector(x, y, box.max.z);
-					normal = CVector(0.0f, 0.0f, 1.0f);
-				}
+			if(IsBetween(y, box.min.y, box.max.y) && t < mint){
+				mint = t;
+				p = CVector(x, y, box.max.z);
+				normal = CVector(0.0f, 0.0f, 1.0f);
+			}
 		}
 	}
 

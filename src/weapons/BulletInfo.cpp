@@ -219,6 +219,17 @@ ForgetPedThatIsGone(CEntity *&pSource)
 		pSource = nil;
 }
 
+static void
+AddBloodParticles(CPed* pPed, const CColPoint& point)
+{
+	CVector vecParticleDirection = (point.point - pPed->GetPosition()) * 0.01f;
+	vecParticleDirection.z = 0.01f;
+	if (pPed->GetIsOnScreen()) {
+		for (int j = 0; j < NUM_PED_BLOOD_PARTICLES; j++)
+			CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point + BLOOD_PARTICLE_OFFSET, vecParticleDirection);
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -266,12 +277,7 @@ void CBulletInfo::Update(void)
 					}
 				}
 				if (CGame::nastyGame) {
-					CVector vecParticleDirection = (point.point - pPed->GetPosition()) * 0.01f;
-					vecParticleDirection.z = 0.01f;
-					if (pPed->GetIsOnScreen()) {
-						for (int j = 0; j < NUM_PED_BLOOD_PARTICLES; j++)
-							CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point + BLOOD_PARTICLE_OFFSET, vecParticleDirection);
-					}
+					AddBloodParticles(pPed, point);
 					PlayDeadPedHitAnim(pPed);
 					pBullet->m_bInUse = false;
 #ifdef SQUEEZE_PERFORMANCE

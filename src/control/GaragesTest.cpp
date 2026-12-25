@@ -15,13 +15,21 @@ IsVehicleOutsideFloor(CGarage *garage, CVehicle *pVehicle)
 		pVehicle->GetPosition().y < garage->m_fY1 || pVehicle->GetPosition().y > garage->m_fY2;
 }
 
-bool CGarage::IsStaticPlayerCarEntirelyInside()
+static bool
+IsPlayerNotDrivingCar()
 {
 	if (!FindPlayerVehicle())
-		return false;
+		return true;
 	if (!FindPlayerVehicle()->IsCar())
-		return false;
+		return true;
 	if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+		return true;
+	return false;
+}
+
+bool CGarage::IsStaticPlayerCarEntirelyInside()
+{
+	if(IsPlayerNotDrivingCar())
 		return false;
 	if (FindPlayerPed()->m_objective == OBJECTIVE_LEAVE_CAR)
 		return false;
@@ -194,6 +202,18 @@ IsMissingOrException(CEntity *pEntity, CEntity *pException)
 	return !pEntity || pEntity == pException;
 }
 
+static bool
+IsAnySphereTouching(CGarage *garage, CEntity *pEntity, CColModel *pColModel)
+{
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		if (IsSphereTouching(garage, pos, radius))
+			return true;
+	}
+	return false;
+}
+
 bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -204,12 +224,8 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
 		if (!IsEntityTouching3D(pVehicle))
 			continue;
 		CColModel* pColModel = pVehicle->GetColModel();
-		for (int i = 0; i < pColModel->numSpheres; i++) {
-			CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
-			if (IsSphereTouching(this, pos, radius))
-				return true;
-		}
+		if (IsAnySphereTouching(this, pVehicle, pColModel))
+			return true;
 	}
 	return false;
 }
@@ -242,6 +258,19 @@ IsSphereOutside(CGarage *pGarage, CVector pos, float radius)
 		pos.z + radius < pGarage->m_fZ1 || pos.z - radius > pGarage->m_fZ2;
 }
 
+static bool
+IsAnySphereOutside(CGarage *self, CVehicle *pVehicle)
+{
+	CColModel* pColModel = pVehicle->GetColModel();
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		if (IsSphereOutside(self, pos, radius))
+			return true;
+	}
+	return false;
+}
+
 bool CGarage::IsAnyCarBlockingDoor()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -251,13 +280,8 @@ bool CGarage::IsAnyCarBlockingDoor()
 			continue;
 		if (!IsEntityTouching3D(pVehicle))
 			continue;
-		CColModel* pColModel = pVehicle->GetColModel();
-		for (int i = 0; i < pColModel->numSpheres; i++) {
-			CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
-			if (IsSphereOutside(this, pos, radius))
-				return true;
-		}
+		if(IsAnySphereOutside(this, pVehicle))
+			return true;
 	}
 	return false;
 }
@@ -269,6 +293,13 @@ IsCentreOverFloor(CGarage *self, CVehicle *pVehicle)
 		pVehicle->GetPosition().y > self->m_fY1 && pVehicle->GetPosition().y < self->m_fY2;
 }
 
+static bool
+IsCentreInside(CGarage *garage, CVehicle *pVehicle)
+{
+	return IsCentreOverFloor(garage, pVehicle) &&
+	       pVehicle->GetPosition().z > garage->m_fZ1 && pVehicle->GetPosition().z < garage->m_fZ2;
+}
+
 int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 {
 	int32 total = 0;
@@ -277,8 +308,7 @@ int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (IsMissingOrException(pVehicle, pException))
 			continue;
-		if (IsCentreOverFloor(this, pVehicle) &&
-			pVehicle->GetPosition().z > m_fZ1 && pVehicle->GetPosition().z < m_fZ2)
+		if (IsCentreInside(this, pVehicle))
 			total++;
 	}
 	return total;

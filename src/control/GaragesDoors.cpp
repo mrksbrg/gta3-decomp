@@ -61,53 +61,65 @@ void CGarage::UpdateCrusherShake(float X, float Y)
 	m_pDoor2->GetMatrix().GetPosition().y -= Y;
 }
 
+static void
+CheckFirstDoor(CGarage *self, bool &bNeedToFindDoorEntities)
+{
+	if (self->m_bDoor1IsDummy) {
+		if (CPools::GetDummyPool()->GetIsFree(CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)self->m_pDoor1)))
+			bNeedToFindDoorEntities = true;
+		else {
+			if (self->m_bDoor1PoolIndex != (CPools::GetDummyPool()->GetIndex((CDummy*)self->m_pDoor1) & 0x7F))
+				bNeedToFindDoorEntities = true;
+			if (!CGarages::IsModelIndexADoor(self->m_pDoor1->GetModelIndex()))
+				bNeedToFindDoorEntities = true;
+		}
+	}
+	else {
+		if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)self->m_pDoor1)))
+			bNeedToFindDoorEntities = true;
+		else {
+			if (self->m_bDoor1PoolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)self->m_pDoor1) & 0x7F))
+				bNeedToFindDoorEntities = true;
+			if (!CGarages::IsModelIndexADoor(self->m_pDoor1->GetModelIndex()))
+				bNeedToFindDoorEntities = true;
+		}
+	}
+}
+
+static void
+CheckSecondDoor(CGarage *self, bool &bNeedToFindDoorEntities)
+{
+	if (self->m_bDoor2IsDummy) {
+		if (CPools::GetDummyPool()->GetIsFree(CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)self->m_pDoor2)))
+			bNeedToFindDoorEntities = true;
+		else {
+			if (self->m_bDoor2PoolIndex != (CPools::GetDummyPool()->GetIndex((CDummy*)self->m_pDoor2) & 0x7F))
+				bNeedToFindDoorEntities = true;
+			if (!CGarages::IsModelIndexADoor(self->m_pDoor2->GetModelIndex()))
+				bNeedToFindDoorEntities = true;
+		}
+	}
+	else {
+		if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)self->m_pDoor2)))
+			bNeedToFindDoorEntities = true;
+		else {
+			if (self->m_bDoor2PoolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)self->m_pDoor2) & 0x7F))
+				bNeedToFindDoorEntities = true;
+			if (!CGarages::IsModelIndexADoor(self->m_pDoor2->GetModelIndex()))
+				bNeedToFindDoorEntities = true;
+		}
+	}
+}
+
 void CGarage::RefreshDoorPointers(bool bCreate)
 {
 	bool bNeedToFindDoorEntities = bCreate || m_bRecreateDoorOnNextRefresh;
 	m_bRecreateDoorOnNextRefresh = false;
 	if (m_pDoor1) {
-		if (m_bDoor1IsDummy) {
-			if (CPools::GetDummyPool()->GetIsFree(CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)m_pDoor1)))
-				bNeedToFindDoorEntities = true;
-			else {
-				if (m_bDoor1PoolIndex != (CPools::GetDummyPool()->GetIndex((CDummy*)m_pDoor1) & 0x7F))
-					bNeedToFindDoorEntities = true;
-				if (!CGarages::IsModelIndexADoor(m_pDoor1->GetModelIndex()))
-					bNeedToFindDoorEntities = true;
-			}
-		}
-		else {
-			if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)m_pDoor1)))
-				bNeedToFindDoorEntities = true;
-			else {
-				if (m_bDoor1PoolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)m_pDoor1) & 0x7F))
-					bNeedToFindDoorEntities = true;
-				if (!CGarages::IsModelIndexADoor(m_pDoor1->GetModelIndex()))
-					bNeedToFindDoorEntities = true;
-			}
-		}
+		CheckFirstDoor(this, bNeedToFindDoorEntities);
 	}
 	if (m_pDoor2) {
-		if (m_bDoor2IsDummy) {
-			if (CPools::GetDummyPool()->GetIsFree(CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)m_pDoor2)))
-				bNeedToFindDoorEntities = true;
-			else {
-				if (m_bDoor2PoolIndex != (CPools::GetDummyPool()->GetIndex((CDummy*)m_pDoor2) & 0x7F))
-					bNeedToFindDoorEntities = true;
-				if (!CGarages::IsModelIndexADoor(m_pDoor2->GetModelIndex()))
-					bNeedToFindDoorEntities = true;
-			}
-		}
-		else {
-			if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)m_pDoor2)))
-				bNeedToFindDoorEntities = true;
-			else {
-				if (m_bDoor2PoolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)m_pDoor2) & 0x7F))
-					bNeedToFindDoorEntities = true;
-				if (!CGarages::IsModelIndexADoor(m_pDoor2->GetModelIndex()))
-					bNeedToFindDoorEntities = true;
-			}
-		}
+		CheckSecondDoor(this, bNeedToFindDoorEntities);
 	}
 	if (bNeedToFindDoorEntities)
 		FindDoorsEntities();
@@ -163,6 +175,53 @@ IsNotDoor(CEntity *pEntity)
 	return !pEntity || !CGarages::IsModelIndexADoor(pEntity->GetModelIndex());
 }
 
+static void
+SetFirstFreeDoor(CGarage *garage, CEntity *pEntity, bool dummy)
+{
+	if (!garage->m_pDoor1) {
+		garage->m_pDoor1 = pEntity;
+		garage->m_bDoor1IsDummy = dummy;
+		if (dummy)
+			garage->m_bDoor1PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
+		else
+			garage->m_bDoor1PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+		return;
+	}
+	garage->m_pDoor2 = pEntity;
+	garage->m_bDoor2IsDummy = dummy;
+	if (dummy)
+		garage->m_bDoor2PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
+	else
+		garage->m_bDoor2PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+}
+
+static void
+SetDoorIfNear(CGarage *garage, CEntity *pEntity, bool dummy)
+{
+	if (Abs(pEntity->GetPosition().y - garage->GetGarageCenterY()) >= DISTANCE_TO_CONSIDER_DOOR_FOR_GARAGE)
+		return;
+	if (pEntity->GetModelIndex() == MI_CRUSHERBODY) {
+		garage->m_pDoor1 = pEntity;
+		garage->m_bDoor1IsDummy = dummy;
+		// very odd pool operations, they could have used GetJustIndex
+		if (dummy)
+			garage->m_bDoor1PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
+		else
+			garage->m_bDoor1PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+		return;
+	}
+	if (pEntity->GetModelIndex() == MI_CRUSHERLID) {
+		garage->m_pDoor2 = pEntity;
+		garage->m_bDoor2IsDummy = dummy;
+		if (dummy)
+			garage->m_bDoor2PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
+		else
+			garage->m_bDoor2PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+		return;
+	}
+	SetFirstFreeDoor(garage, pEntity, dummy);
+}
+
 void CGarage::FindDoorsEntitiesSectorList(CPtrList& list, bool dummy)
 {
 	CPtrNode* node;
@@ -175,42 +234,7 @@ void CGarage::FindDoorsEntitiesSectorList(CPtrList& list, bool dummy)
 			continue;
 		if (Abs(pEntity->GetPosition().x - GetGarageCenterX()) >= DISTANCE_TO_CONSIDER_DOOR_FOR_GARAGE)
 			continue;
-		if (Abs(pEntity->GetPosition().y - GetGarageCenterY()) >= DISTANCE_TO_CONSIDER_DOOR_FOR_GARAGE)
-			continue;
-		if (pEntity->GetModelIndex() == MI_CRUSHERBODY) {
-			m_pDoor1 = pEntity;
-			m_bDoor1IsDummy = dummy;
-			// very odd pool operations, they could have used GetJustIndex
-			if (dummy)
-				m_bDoor1PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
-			else
-				m_bDoor1PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
-			continue;
-		}
-		if (pEntity->GetModelIndex() == MI_CRUSHERLID) {
-			m_pDoor2 = pEntity;
-			m_bDoor2IsDummy = dummy;
-			if (dummy)
-				m_bDoor2PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
-			else
-				m_bDoor2PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
-			continue;
-		}
-		if (!m_pDoor1) {
-			m_pDoor1 = pEntity;
-			m_bDoor1IsDummy = dummy;
-			if (dummy)
-				m_bDoor1PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
-			else
-				m_bDoor1PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
-			continue;
-		}
-		m_pDoor2 = pEntity;
-		m_bDoor2IsDummy = dummy;
-		if (dummy)
-			m_bDoor2PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
-		else
-			m_bDoor2PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+		SetDoorIfNear(this, pEntity, dummy);
 	}
 }
 

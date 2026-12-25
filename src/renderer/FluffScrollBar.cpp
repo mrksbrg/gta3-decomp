@@ -415,6 +415,17 @@ PickLastBusinessMessage(const char *&message)
 		message = "WWW.GRANDTHEFTAUTO3.COM    ";
 }
 
+static void
+AddRandomGlitch(uint8 *messageBar, int size)
+{
+	// Introduce some random displaying glitches; signs aren't supposed to be perfect :P
+	switch (CGeneral::GetRandomNumber() & 0xFF)
+	{
+	case 0x0D: messageBar[size-1] = 0;                 break;
+	case 0xE3: messageBar[size-1] = 0xE3;              break;
+	case 0x64: messageBar[size-1] = ~messageBar[size-1]; break;
+	}}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -493,13 +504,8 @@ void CScrollBar::Update()
 	ScrollMessageBar(m_MessageBar, ARRAY_SIZE(m_MessageBar));
 	m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = m_Counter < 5 ? ScrollCharSet[m_pMessage[m_MessageCurrentChar] - ' '][m_Counter] : 0;
 
-	// Introduce some random displaying glitches; signs aren't supposed to be perfect :P
-	switch (CGeneral::GetRandomNumber() & 0xFF)
-	{
-	case 0x0D: m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = 0;                 break;
-	case 0xE3: m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = 0xE3;              break;
-	case 0x64: m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = ~m_MessageBar[ARRAY_SIZE(m_MessageBar)-1]; break;
-	}
+	AddRandomGlitch(m_MessageBar, ARRAY_SIZE(m_MessageBar));
+
 }
 
 static void

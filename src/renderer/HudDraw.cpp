@@ -972,6 +972,20 @@ DrawWastedBusted()
 	}
 }
 
+#ifdef GTA_PC
+static void
+DrawThirdPersonSight(CRect &rect, float f3rdX, float f3rdY, float size)
+{
+	rect.left = f3rdX - SCREEN_SCALE_X(32.0f * size);
+	rect.top = f3rdY - SCREEN_SCALE_Y(32.0f  * size);
+	rect.right = f3rdX + SCREEN_SCALE_X(32.0f * size);
+	rect.bottom = f3rdY + SCREEN_SCALE_Y(32.0f  * size);
+
+	CHud::Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+}
+#endif
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1028,22 +1042,10 @@ void CHud::Draw()
 				f3rdY -= SCREEN_SCALE_Y(2.0f);
 #endif
 				if (FindPlayerPed() && WeaponType == WEAPONTYPE_M16) {
-					rect.left = f3rdX - SCREEN_SCALE_X(32.0f * 0.6f);
-					rect.top = f3rdY - SCREEN_SCALE_Y(32.0f  * 0.6f);
-					rect.right = f3rdX + SCREEN_SCALE_X(32.0f * 0.6f);
-					rect.bottom = f3rdY + SCREEN_SCALE_Y(32.0f  * 0.6f);
-
-					Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+					DrawThirdPersonSight(rect, f3rdX, f3rdY, 0.6f);
 				}
 				else {
-					rect.left = f3rdX - SCREEN_SCALE_X(32.0f * 0.4f);
-					rect.top = f3rdY - SCREEN_SCALE_Y(32.0f  * 0.4f);
-					rect.right = f3rdX + SCREEN_SCALE_X(32.0f * 0.4f);
-					rect.bottom = f3rdY + SCREEN_SCALE_Y(32.0f  * 0.4f);
-
-					Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+					DrawThirdPersonSight(rect, f3rdX, f3rdY, 0.4f);
 				}
 			}
 			else

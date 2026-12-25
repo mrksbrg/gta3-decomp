@@ -425,6 +425,12 @@ CanLetOtherPass(CPed *ped, bool heIsMissionChar, bool weAreMissionChar)
 	return ped->IsPlayer() || heIsMissionChar && weAreMissionChar || IsNotRunning(ped);
 }
 
+static bool
+IsSentByMission(const CPed *ped, const bool &isMissionChar)
+{
+	return isMissionChar && (ped->m_nPedState == PED_SEEK_POS || ped->m_nPedState == PED_SEEK_ENTITY);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -459,7 +465,7 @@ CPed::CollideWithPed(CPed *collideWith)
 
 					if (GivesWayTo(collideWith, weAreMissionChar, heIsMissionChar)) {
 
-						if (weAreMissionChar && (m_nPedState == PED_SEEK_POS || m_nPedState == PED_SEEK_ENTITY)) {
+						if (IsSentByMission(this, weAreMissionChar)) {
 
 							if (collideWith->m_nMoveState != PEDMOVE_STILL
 								&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled())) {

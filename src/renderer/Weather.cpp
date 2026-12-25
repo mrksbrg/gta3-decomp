@@ -203,11 +203,10 @@ UpdateCloudCoverage(void)
 		CWeather::CloudCoverage += CWeather::InterpolationValue;
 }
 
-static void
-UpdateRain(void)
-{
 #ifndef VC_RAIN_NERF
-	float fNewRain;
+static void
+FindNewRain(float &fNewRain)
+{
 	if (CWeather::NewWeatherType == WEATHER_RAINY) {
 		// if raining for >1 hour, values: 0, 0.33, 0.66, 0.99, switching every ~16.5s
 		fNewRain = ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.33f;
@@ -222,12 +221,27 @@ UpdateRain(void)
 	}
 	else
 		fNewRain = 0.0f;
+}
+
+static void
+MoveRainTowards(const float &fNewRain)
+{
 	if (CWeather::Rain != fNewRain) { // ok to use comparasion
 		if (CWeather::Rain < fNewRain)
 			CWeather::Rain = Min(fNewRain, CWeather::Rain + RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
 		else
 			CWeather::Rain = Max(fNewRain, CWeather::Rain - RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
 	}
+}
+#endif
+
+static void
+UpdateRain(void)
+{
+#ifndef VC_RAIN_NERF
+	float fNewRain;
+	FindNewRain(fNewRain);
+	MoveRainTowards(fNewRain);
 #else
 	float fNewRain;
 	if (CWeather::NewWeatherType == WEATHER_RAINY) {
@@ -578,6 +592,32 @@ StartRainStreak(int i)
 	Streaks[i].timer = CTimer::GetTimeInMilliseconds();
 }
 
+static void
+ProcessRainStreak(int i, int base_intensity)
+{
+	float secondsElapsed = (CTimer::GetTimeInMilliseconds() - Streaks[i].timer) / 1024.0f;
+	if (secondsElapsed > STREAK_LIFETIME)
+		Streaks[i].timer = 0;
+	else{
+		int intensity;
+		if (secondsElapsed < STREAK_INTEROLATION_TIME)
+			intensity = base_intensity * 0.5f * secondsElapsed / STREAK_INTEROLATION_TIME;
+		else if (secondsElapsed > (STREAK_LIFETIME - STREAK_INTEROLATION_TIME))
+			intensity = (STREAK_LIFETIME - secondsElapsed) * 0.5f * base_intensity / STREAK_INTEROLATION_TIME;
+		else
+			intensity = base_intensity * 0.5f;
+		CVector dir = Streaks[i].direction;
+		dir.Normalise();
+		CVector pos = Streaks[i].position + secondsElapsed * Streaks[i].direction;
+		RenderOneRainStreak(pos, dir, intensity, false, (pos - TheCamera.GetPosition()).Magnitude());
+#ifndef FIX_BUGS // remove useless code
+		if (secondsElapsed > 1.0f && secondsElapsed < STREAK_LIFETIME - 1.0f) {
+			CGeneral::GetRandomNumber(), CGeneral::GetRandomNumber();
+		}
+#endif
+	}
+}
+
 void CWeather::RenderRainStreaks(void)
 {
 	if (CTimer::GetIsCodePaused())
@@ -589,27 +629,7 @@ void CWeather::RenderRainStreaks(void)
 	TempBufferVerticesStored = 0;
 	for (int i = 0; i < NUM_RAIN_STREAKS; i++) {
 		if (Streaks[i].timer) {
-			float secondsElapsed = (CTimer::GetTimeInMilliseconds() - Streaks[i].timer) / 1024.0f;
-			if (secondsElapsed > STREAK_LIFETIME)
-				Streaks[i].timer = 0;
-			else{
-				int intensity;
-				if (secondsElapsed < STREAK_INTEROLATION_TIME)
-					intensity = base_intensity * 0.5f * secondsElapsed / STREAK_INTEROLATION_TIME;
-				else if (secondsElapsed > (STREAK_LIFETIME - STREAK_INTEROLATION_TIME))
-					intensity = (STREAK_LIFETIME - secondsElapsed) * 0.5f * base_intensity / STREAK_INTEROLATION_TIME;
-				else
-					intensity = base_intensity * 0.5f;
-				CVector dir = Streaks[i].direction;
-				dir.Normalise();
-				CVector pos = Streaks[i].position + secondsElapsed * Streaks[i].direction;
-				RenderOneRainStreak(pos, dir, intensity, false, (pos - TheCamera.GetPosition()).Magnitude());
-#ifndef FIX_BUGS // remove useless code
-				if (secondsElapsed > 1.0f && secondsElapsed < STREAK_LIFETIME - 1.0f) {
-					CGeneral::GetRandomNumber(), CGeneral::GetRandomNumber();
-				}
-#endif
-			}
+			ProcessRainStreak(i, base_intensity);
 		}
 		else if ((CGeneral::GetRandomNumber() & 0xF00) == 0){
 			// 1/16 probability
