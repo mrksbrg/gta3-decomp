@@ -622,6 +622,19 @@ def moved_unseen(before, after, lines):
     return odd and (odd[0], odd[1].rsplit(" in ", 1)[0])
 
 
+def beside_switch(before, after):
+    """The first (line, text) of an #if inside a function that changed, or None. The code that is switched
+    on may have moved past it (A(); #ifdef X B(); #endif <-> #ifdef X B(); #endif A();): with X off that is
+    the same code, and the lines behind the #if have not changed."""
+    for old, new in ((before, after), (after, before)):
+        rows = cppscan.blank(new, True).split("\n")
+        for f in new_functions(old, new):
+            for n in range(f.start, f.end + 1):
+                if re.match(r"\s*#\s*(if|elif|else|endif)", rows[n - 1]):
+                    return n, re.sub(r"\s+", " ", rows[n - 1]).strip()
+    return None
+
+
 def first_change(before, after):
     """The first (line, text) that is not in the same order in both lists, or None."""
     a, b = [t for _, t in before], [t for _, t in after]
@@ -1021,7 +1034,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
             for text in raw[side].values():
                 for name, lines in visible(text, root).items():
                     seen[side][name] |= lines
-        moved = {}  # the same lines in the same order, but in another function
+        moved = {}  # the same lines in the same order, but in another function, or in one that changed around them
         dark = {}  # what this build cannot see, and other settings of the switches have to
         for f, (a, b) in texts.items():
             odd = first_change(unseen(a, seen[0][f.upper()]), unseen(b, seen[1][f.upper()]))
@@ -1034,6 +1047,10 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
                 odd = moved_unseen(a, b, (seen[0][f.upper()], seen[1][f.upper()]))
                 if odd:
                     moved[f] = "%s:%d is behind an #if and in another function now: %s" % ((f,) + odd)
+                else:
+                    odd = beside_switch(a, b)
+                    if odd:
+                        moved[f] = "%s:%d is in a function that changed, and the code of this build may have moved past it: %s" % ((f,) + odd)
         flat = [{f: neutral(t) for f, t in raw[side].items()} for side in (0, 1)]
         todo = [f for f in units if flat[0][f] != flat[1][f]]
         jobs = [(f, pool.submit(compile_text, cc, f, flat[0][f]), pool.submit(compile_text, cc, f, flat[1][f])) for f in todo]
@@ -1045,6 +1062,8 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
                 raise Refused("not the same code in %s: %s" % (f, "; ".join(diff[:4]) + (" and %d more" % (len(diff) - 4) if len(diff) > 4 else "")))
         def elsewhere(f, fn):
             """Is all that changed in this function switched off here? Then settings.py leaves the trace."""
+            if f in moved and f in units and f not in todo:
+                return True  # this build gets the very same text
             return f in dark and f in units and (f not in todo or not any(fn.start <= n <= fn.end for n in seen[1][f.upper()]))
         probes = [(f, fn) for f, pair in texts.items() for fn in new_functions(*pair) if not elsewhere(f, fn)]
         list(pool.map(lambda p: probe(cc, new, p[0], texts[p[0]][1], p[1], objects), probes))
