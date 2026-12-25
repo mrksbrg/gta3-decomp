@@ -32,6 +32,7 @@ lines of every file, drawn at random, and then the rest of them. `queue` has all
 A file <list>.again in the plan names mutants whose first result does not count, for example because
 the computer stood still: they are left out of the scores and tested once more by the next start.
 --status and --collect name every lane that stopped before its list was done.
+`queue:150/near10+win` takes of these only the files that are in near10 or win too.
 --from and --until ("2026-12-25 08:00") wait for a time and stop at one.
 
 Pausing it for something that needs a quiet computer, such as a round of replays:
@@ -257,8 +258,15 @@ def bring_driver(tree):
 
 def split_name(text):
     """"queue:150" -> ("queue", 150); 0 = all of its mutants."""
-    name, _, most = text.partition(":")
+    name, _, most = text.partition("/")[0].partition(":")
     return name, int(most or 0)
+
+
+def files_of(text, files):
+    """Of the files of the list "queue:150/near10+win" those that are in near10 or win too; without `/` all."""
+    others = [o for o in text.partition("/")[2].split("+") if o]
+    wanted = {f for o in others for f in open(os.path.join(PLAN, o + ".txt")).read().split()}
+    return [f for f in files if f in wanted] if others else files
 
 
 def draw(prepared, files, most, seed=1):
@@ -407,6 +415,7 @@ def main():
         if a.until and time.time() > moment(a.until):
             break
         prepared, files, ids = ready[n]
+        files = files_of(n, files)
         try:
             machine.need_space()
         except RuntimeError as e:

@@ -272,7 +272,8 @@ def lane_dir(k):
 
 
 def replace_folder(source, dest):
-    """Copies a folder over an older copy. A file that was different there gets today's date: with
+    """Copies a folder over an older copy. A file that was different there, or was put back after a
+    mutant and so has another date than its source, gets today's date: with
     the old date of its source, the compiler keeps the object file of a mutant that was being
     tested when the run was stopped (seen 2026-12-24: two of four lanes stood still for ten hours)."""
     changed = []
@@ -282,7 +283,7 @@ def replace_folder(source, dest):
             old = os.path.join(dest, os.path.relpath(path, source))
             if os.path.exists(old):
                 with open(path, "rb") as f, open(old, "rb") as g:
-                    if f.read() != g.read():
+                    if abs(os.path.getmtime(path) - os.path.getmtime(old)) > 2 or f.read() != g.read():
                         changed.append(old)
     shutil.rmtree(dest, ignore_errors=True)
     shutil.copytree(source, dest)

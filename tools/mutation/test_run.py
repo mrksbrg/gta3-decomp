@@ -196,6 +196,10 @@ class CleanCheck(unittest.TestCase):
             self.assertGreater(os.path.getmtime(os.path.join(b, "sub", "mutant.cpp")), 2000)
             self.assertEqual(os.path.getmtime(os.path.join(b, "same.cpp")), 1000)
             self.assertEqual(os.path.getmtime(os.path.join(a, "sub", "mutant.cpp")), 1000)
+            os.utime(os.path.join(b, "same.cpp"))  # put back after a mutant: its object file may be the mutant's
+            put_back = os.path.getmtime(os.path.join(b, "same.cpp"))
+            run.replace_folder(a, b)
+            self.assertGreaterEqual(os.path.getmtime(os.path.join(b, "same.cpp")), put_back)
             run.replace_folder(a, os.path.join(d, "new"))
             self.assertEqual(os.path.getmtime(os.path.join(d, "new", "same.cpp")), 1000)
 
@@ -222,6 +226,19 @@ class Status(unittest.TestCase):
     def test_no_folder_of_the_computer_is_published(self):
         got = self.stopped(["OSError: no file C:\\Users\\Some One\\x\\a.exe\n", "b\n"], [1])
         self.assertEqual(got, ["STOPPED LANE 0: OSError: no file a.exe"])
+
+
+class Parts(unittest.TestCase):
+    def test_part_of_a_list(self):
+        import night
+        files = open(os.path.join(night.PLAN, "queue.txt")).read().split()
+        self.assertEqual(night.split_name("queue:150/near10+win"), ("queue", 150))
+        self.assertEqual(night.split_name("queue/win"), ("queue", 0))
+        some = night.files_of("queue:150/near10+win", files)
+        self.assertIn("src/control/Bridge.cpp", some)
+        self.assertNotIn("src/entities/Entity.cpp", some)
+        self.assertEqual(some, [f for f in files if f in some])
+        self.assertEqual(night.files_of("queue:150", files), files)
 
 
 class Again(unittest.TestCase):
