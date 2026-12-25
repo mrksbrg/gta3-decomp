@@ -1367,3 +1367,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::SetDie,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::SetDie,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::~CPed,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::Idle,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,

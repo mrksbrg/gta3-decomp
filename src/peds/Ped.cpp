@@ -552,6 +552,13 @@ CPed::SetIdle(void)
 	}
 }
 
+static bool
+HasBigGun(CPed *ped)
+{
+	eWeaponType curWeapon = ped->GetWeapon()->m_eWeaponType;
+	return ped->GetWeapon()->IsType2Handed() && curWeapon != WEAPONTYPE_SHOTGUN || curWeapon == WEAPONTYPE_BASEBALLBAT;
+}
+
 void
 CPed::Idle(void)
 {
@@ -583,7 +590,7 @@ CPed::Idle(void)
 		if (!armedIdleAssoc ||
 			CTimer::GetTimeInMilliseconds() <= m_nWaitTimer && curWeapon != WEAPONTYPE_UNARMED && curWeapon != WEAPONTYPE_MOLOTOV && curWeapon != WEAPONTYPE_GRENADE) {
 
-			if ((!GetWeapon()->IsType2Handed() || curWeapon == WEAPONTYPE_SHOTGUN) && curWeapon != WEAPONTYPE_BASEBALLBAT
+			if (!HasBigGun(this)
 				|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
 
 				m_moved = CVector2D(0.0f, 0.0f);
