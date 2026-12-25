@@ -81,11 +81,15 @@ freeroam,menu=keys
 freeroam,car=taxi,input=keys
 freeroam,cheats
 freeroam,hud
+freeroam,icons
+freeroam,input=keys,probe
 # seed 5: 61
-# leave out: s60_seed2 s60_seed3 s61_seed1 s61_seed3 s62_seed2 s62_seed3 s63_seed1 s63_seed3 s64_seed3 s65_seed2 s65_seed3
+# leave out: s60_seed2 s60_seed3 s61_seed1 s61_seed3 s62_seed2 s62_seed3 s63_seed1 s63_seed3 s64_seed3 s65_seed2 s65_seed3 s66_seed2 s66_seed3 s67_seed2 s67_seed3
+# Save, load (also a broken, a cut-off and an empty slot), delete, and a new game; in a folder that the run makes and removes.
+freeroam,saves
+# leave out: s68_seed3
 # Arrest, death and a failed critical mission, with the restart points and the ways out of scripts.
 freeroam,fate
-# leave out: s66_seed2 s66_seed3
 # Looking behind, cameras of scripts, low roofs, garages and the cinematic camera.
 freeroam,car=taxi,views
 freeroam,freecam,controls=classic,views
@@ -93,60 +97,86 @@ freeroam,car=taxi,roofs
 freeroam,freecam,car=taxi,garage
 freeroam,at=shoreside,car=taxi,garage
 freeroam,car=taxi,carview=cinema
-# leave out: s67_seed2 s67_seed3 s68_seed2 s68_seed3 s69_seed2 s69_seed3 s70_seed2 s70_seed3 s71_seed2 s71_seed3 s72_seed2 s72_seed3
+# leave out: s69_seed2 s69_seed3 s70_seed2 s70_seed3 s71_seed2 s71_seed3 s72_seed2 s72_seed3 s73_seed2 s73_seed3 s74_seed2 s74_seed3 s75_seed2 s75_seed3
 # The ambulance mission of the story script.
 ambulance
-# leave out: s73_seed2 s73_seed3
 # The computation of what the cull zones hide.
 freeroam,zones
-# leave out: s74_seed2 s74_seed3
+# leave out: s76_seed2 s76_seed3 s77_seed2 s77_seed3
 # The searches in cubes that scripts do.
 freeroam,cubes
-# leave out: s75_seed2 s75_seed3
 # Planes at the ends of their paths, taking off and landing.
 freeroam,cesna,cesna=drop,planes
-# leave out: s76_seed2 s76_seed3
 # Police helicopters that hover, shoot and are shot down.
 freeroam,car=rhino,helis
-# leave out: s77_seed2 s77_seed3
 # The memory for models is full: models behind the camera are removed.
 freeroam,memory
-# leave out: s78_seed2 s78_seed3
 # All positions of the cinematic camera.
 freeroam,car=taxi,obbe
-# leave out: s79_seed2 s79_seed3
 # All modes of the camera on foot, also those that no mission uses, with the collision shapes drawn.
 freeroam,cams,colpolys
-# leave out: s80_seed2 s80_seed3
 # The same in a car, with the models drawn.
 freeroam,car=taxi,cams
-# leave out: s81_seed2 s81_seed3
 # From island to island with island loading on medium, then on high.
 freeroam,islands=medium
-# leave out: s82_seed2 s82_seed3
 freeroam,islands=high
-# leave out: s83_seed2 s83_seed3
+# leave out: s78_seed2 s78_seed3 s79_seed2 s79_seed3 s80_seed2 s80_seed3 s81_seed2 s81_seed3 s82_seed2 s82_seed3 s83_seed2 s83_seed3 s84_seed2 s84_seed3 s85_seed2 s85_seed3 s86_seed2 s86_seed3
 # Attacks without a gun beside peds who lie on the ground, are dead, get up or stand.
 freeroam,armed,floor
-# leave out: s84_seed2 s84_seed3
 # Passengers who change seats to make room for one more.
 freeroam,car=taxi,seats
-# leave out: s85_seed2 s85_seed3
+# leave out: s87_seed2 s87_seed3 s88_seed2 s88_seed3
+# The driver of a low car pulls the door shut, which stands open.
+freeroam,car=cheetah,rolldoor
+# Peds hit by a car from the right, from the left, straight and with its front up, and by a train.
+freeroam,runover
+# Objects that a car breaks in every way that the game knows.
+freeroam,smash
+# A sniper's bullets that hit a ped, the same ped once more, a car and an object.
+freeroam,bullets
+# Road blocks of the police, the SWAT, the FBI and the army.
+freeroam,car=taxi,roadblocks
+# The player hits peds with bare hands, with and without adrenaline.
+freeroam,adrenaline
+# Peds get into vans, buses and cars whose doors stand open, on both sides.
+freeroam,opendoors
+# A pistol shoots at a ped that lies dead, a shotgun at an object.
+freeroam,shots
+# Loose objects scrape along peds, and mission peds walk into each other.
+freeroam,rub,meet
+# Peds fight with bare hands, with and without an order, near others who stand, lie or are dead.
+freeroam,brawl
+# leave out: s89_seed2 s89_seed3 s90_seed2 s90_seed3 s91_seed2 s91_seed3 s92_seed2 s92_seed3 s93_seed2 s93_seed3 s94_seed2 s94_seed3 s95_seed2 s95_seed3 s96_seed2 s96_seed3 s97_seed2 s97_seed3 s98_seed2 s98_seed3
 # The scene editor of the debug menu: makes, saves, loads and plays a movie.
 freeroam,armed,scene
-# leave out: s86_seed2 s86_seed3
+# leave out: s99_seed2 s99_seed3
 # The credits, also with the spaces of the Italian version.
 freeroam,credits
-# leave out: s87_seed2 s87_seed3
+# leave out: s100_seed2 s100_seed3
 # Pages of the menu that cannot be opened any more, and every value of every setting.
 freeroam,menu=rare
-# leave out: s88_seed2 s88_seed3
-# Phones of the map that ring with and without messages; the player picks them up.
-freeroam,phone
-# leave out: s89_seed2 s89_seed3
-# Firemen who get out of their truck and go to fires.
-freeroam,firemen
-# leave out: s90_seed2 s90_seed3
-# Death, arrest and a failed mission while somebody else drives the car of the player.
-freeroam,fate=passenger
-# leave out: s91_seed2 s91_seed3
+# leave out: s101_seed2 s101_seed3
+# The signs with running text and the clocks stand in front of the camera.
+freeroam,signs
+# leave out: s102_seed2 s102_seed3
+# Every lasting particle effect, and windows that break or crack in each way.
+freeroam,effects,glass
+# leave out: s103_seed2 s103_seed3
+# Peds who look at a fire, an accident or a stall.
+freeroam,onlook
+# leave out: s104_seed2 s104_seed3
+# Peds who follow a leader on foot, in formation, into a car and out of it.
+freeroam,follow
+# leave out: s105_seed2 s105_seed3
+# The friction between two peds, or a ped and an object, that scrape along each other.
+freeroam,scrape
+# leave out: s106_seed2 s106_seed3
+# Peds with an order they cannot follow at once, who warp nearer to another one, or look at a fire.
+freeroam,errand
+# leave out: s107_seed2 s107_seed3
+# Attacks in situations of their own: on a car's roof or back seat, behind an object, while ducking, in a friend's car.
+freeroam,attack
+# leave out: s108_seed2 s108_seed3
+# Blows on every piece of parked cars, light and hard ones.
+freeroam,dents
+# leave out: s109_seed2 s109_seed3

@@ -64,17 +64,17 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     before a game, then every setting with every value, changed with the buttons (use it with 3000 frames);
     `input=keys`: play with each key and button in turn; `cheats`: type the cheats;
     `hud`: everything scripts put on the screen and the radar.
+    `saves`: save, load, also a broken, a cut-off and an empty slot, delete, and start a new game.
     `fate`: every 350 frames the player is arrested, killed or fails a critical mission, on foot and
     in a car, at different wanted levels, with restart points and ways out as scripts set them.
     `views`: look behind from eight directions with the camera behind and in front of the player,
     then give the camera to a script and back; `roofs`: the car on roads where the camera has only
     a roof above it; `garage`: in and out of six garages added behind doors of the map;
-    `carview=cinema`: the cinematic camera.
-    `ambulance` (without `freeroam`): the first story mission is ended, and the ambulance mission
-    of the story script started as a player does, with the button in an ambulance; the ambulance is
-    then put beside every patient and at the hospital;
-    `zones`: the game computes what three pairs of neighbouring cull zones hide, as it does when its
-    finished zone file is missing. The file is neither read again nor written;
+    `carview=cinema`: the cinematic camera;
+    `ambulance` (without `freeroam`): the first story mission is ended, and the ambulance mission of
+    the story script started as a player does, with the button in an ambulance; the ambulance is then
+    put beside every patient and at the hospital; `zones`: the game computes what three pairs of
+    neighbouring cull zones hide, as it does without its finished zone file;
     `cubes`: every 10 frames the world is searched in cubes at and beside the player, for each kind
     of entity and for those of scripts, as two script commands do;
     `planes`: the game's time is set forward six times, to a little before a plane takes off, lands or
@@ -96,14 +96,63 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     without the violence of the uncensored game, set in memory only (use it with 3000 frames and `armed`);
     `seats`: every 20 frames the car of the player is asked to make room for one more, with each choice of taken
     seats and of doors in use; the passengers are only there during the call (use it with a car for four);
+    `rolldoor` (use it with a car): the driver's door stands open for 40 frames of every 120 while nobody
+    touches the controls, so the driver pulls it shut; a low car such as `cheetah` has its own animation;
+    `runover`: every 60 frames a ped is hit by a car that is thrown at it, from the right, from the left,
+    straight and with its front pointing up, or by the nearest moving train;
+    `smash`: every 40 frames such a car hits an object that breaks, in each way that the game knows, also
+    those that no object in the game's data has, and the body in plaster;
+    `bullets`: every 40 frames a sniper's bullet flies at a ped, at a car, at an object and at
+    the same ped once more, now dead, with the same call as the sniper rifle's;
+    `roadblocks` (use it with a car): every 60 frames the car is put beside another place for road blocks,
+    at wanted level 3 to 6. The game puts up a road block there about once in ten times; here always;
+    `adrenaline`: every 100 frames a ped stands right in front of the player, who hits with bare hands,
+    every other time with adrenaline;
+    `opendoors`: every 120 frames a van, a bus, a low car or an ordinary one stands near the player with all
+    its doors open, and a ped gets in from the left or the right, as the driver or as a passenger;
+    `shots`: a ped with a pistol shoots again and again at a ped that lies dead, and with a shotgun at an
+    object; two peds of the same type would not do, since the game ignores shots between them;
+    `rub`: every 40 frames a loose object is thrown past a ped so that it scrapes along it, or a ped is
+    pushed along the object;
+    `meet`: every 120 frames two mission peds walk towards each other, or one towards one that stands.
+    `brawl`: every 100 frames a ped fights with bare hands, with or without an order to attack the other, who
+    is held where one move is chosen: near, far, on the ground or dead. The kinds of peds may use different moves.
+    The last eleven keep the player from getting in or out of a car by himself.
+    `signs`: every 60 frames the city's signs with running text and its clocks stand in front of the camera, near
+    and far, with another weather, hour and language and more of the city open; the player goes on as usual.
+    `effects`: every 30 frames another lasting particle effect starts in front of the camera, one after another
+    in several sizes and directions;
+    `glass`: every 70 frames a window stands near the player and breaks or cracks, by a hit, shots or an explosion.
+    `scrape`: in the first 1080 frames, every 30 frames a ped or an object moves past another one, and the friction
+    between them is calculated with a loose or a tight limit;
+    `onlook`: every 300 frames ten peds around the player investigate one event each: a fire with and without a
+    camera, a dead ped, an accident or a stall; some have to walk or run there first;
+    `follow`: every 70 frames a ped follows a leader, who waits, walks, fights, drives, dies or gets out of sight;
+    `errand`: every 45 frames a ped gets an order that he cannot follow at once: steal a car where none is, get into a
+    car that is full or gone, ram, rob or kill somebody far away or in a car, go to a far place. Every fourth turn two
+    peds warp nearer to another one while nobody looks, and in two turns somebody looks at a fire. Planted faults at
+    these places did not show, so they do not count as noticed: the door of the left back seat, the shoot timer, how long
+    a robber or somebody without a car flees, and that a ped may only appear where the camera does not look;
+    `attack`: every 45 frames a ped attacks somebody in a situation of its own: the player where no police may come, a
+    victim without health, on the left back seat, on the roof of a car, behind an object or out of reach of bullets;
+    a gunman ducks; and somebody wants the car that his friend already drives. Planted faults at these places did not
+    show, so they do not count as noticed: the attack and shoot timers of a gunman who is too close, that he stops ducking,
+    that the script hears of the end of an attack on a victim without health, and that the friend's car is no longer
+    marked as being stolen;
+    `dents`: every 3 frames a parked car gets a blow on one of its pieces, first light, then hard ones, and after 51
+    blows the next car comes: normal and sturdy ones, a buggy with little health, a security van and a taxi. The world
+    column also holds which pieces of that car are dented, open or gone. Two planted faults did not show, so
+    these places do not count as noticed: at how much health the engine of the buggy gets worse the second time, and
+    that an engine catches fire;
+    `scrape`, `onlook`, `follow`, `errand`, `attack` and `dents` keep the player from getting in or out of a car by
+    himself, and all but `dents` add the animations of one ped (the
+    one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
+    `scrape`, `onlook` and `follow`: traces of them from before then lack the animations.
+    With `runover`, `bullets`, `shots` and `brawl` the world column also holds the animations of the ped that is hit
+    or shot, or fights, because nothing else in the trace says how a dead ped lies.
     `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
     folder, never in the game's, and plays it; the player stands still (use it with 3000 frames and `armed`, which
     loads the weapons);
-    `phone`: every 420 frames another phone of the map rings as scripts let it, once, again and again or without a
-    message, and the player picks it up; once the player sits in a car beside it;
-    `firemen`: every 600 frames a fire truck with two men stands near two fires (once near one), and they get out;
-    some fires get another one beside them, and some are out before the men are there;
-    `fate=passenger`: as `fate`, always in a car that somebody else drives;
     `credits`: the credits of the end of the game run faster over the screen, every other time with the spaces of the
     Italian version and the bars of a cutscene (use it with 3000 frames).
     The settings file is never written and saves go to the run's own folder
@@ -120,9 +169,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
 - `<trace>.draws.csv` is written beside every trace: per frame a hash of the texture names and
   render states of the 2D draws, the same for the immediate-mode 3D draws (shadows, particles,
   glass, water), and a hash of the vertices of those. Bullet trails are left out: the original
-  draws them differently from run to run. `gate.py` compares it when both builds
-  write it. `draws_baseline.py` installs the baseline's files and marks what varies in the original. With `-harness-detail` the detail log has one `T2` or `T3` line per draw. Models
+  draws them differently from run to run. `gate.py` compares it and
+  refuses a build that wrote none. `draws_baseline.py` installs the baseline's files and marks what varies in the original. With `-harness-detail` the detail log has one `T2` or `T3` line per draw. Models
   (atomics) are not covered.
+- The computer's own mouse stays out of a run, also when a game window comes to the foreground and
+  somebody clicks (since 2026-12-24; `TEST_REAL_MOUSE` in `harness.cpp` builds a game that
+  pretends this). `icons` puts radar icons on cars, people and objects; `probe` asks about every key.
 - `-harness-stack-draw=FRAME:CALL`: write the call stack of one 2D draw to
   `harness_stack.txt` (with the detail log's `D` lines, this finds who draws what).
 - `-harness-detail`: also writes `<trace>.detail.txt` with, per frame, each running
