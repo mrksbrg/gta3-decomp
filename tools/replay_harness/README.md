@@ -149,6 +149,15 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     later an object breaks, in each way that the game knows. The world column also holds the ped's health, armour and
     lost limbs, and what is left of the object. One planted fault did not show, so it does not count as noticed: that the
     game counts a shot in the head;
+    `deliver`: one garage of the map is each kind of garage in turn, 33 times: paint shops, bomb shops, garages that a
+    mission uses and garages that collect cars. The player brings the right or a wrong car, with and without money,
+    wanted by the police, upside down or burning, gets out and walks off, or drives away; the crusher of the map shuts
+    on empty cars and once on the player (use it with 3000 frames). The world column also holds the state of every
+    garage, its messages, the money, the wanted level and the car. 58 of 70 planted faults showed. These did not, so no
+    step may rest on them: which sound a refused paint job plays; that a new colour is drawn again when it is the old
+    one; the text `GA_16`; that a mission's garage refuses a car that is wrecked or about to blow up as the game reads it;
+    that a garage which opens with the player inside keeps the car; that a garage remembers to shut without a car;
+    and that the crusher stops the car, takes its gravity and shakes the camera;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of

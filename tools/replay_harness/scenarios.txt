@@ -184,3 +184,6 @@ freeroam,dents
 # that break.
 freeroam,wounds
 # leave out: s113_seed2 s113_seed3
+# s114: the player brings cars to every kind of garage, and the crusher shuts.
+freeroam,deliver
+# leave out: s114_seed2 s114_seed3
