@@ -633,6 +633,17 @@ ChangeNewActorModel(int32 mi)
 	CSceneEdit::m_nActor = -1;
 }
 
+static void
+StopAtTarget(void)
+{
+	if (CSceneEdit::pActors[CSceneEdit::m_nActor]) // if there is something that requires this check the least, it's this one
+		CSceneEdit::m_vecCamHeading = TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].Source;
+	CSceneEdit::m_bCommandActive = false;
+	TheCamera.Cams[TheCamera.ActiveCam].Mode = CCam::MODE_FIGHT_CAM_RUNABOUT;
+	CSceneEdit::m_vecCurrentPosition = CSceneEdit::pActors[CSceneEdit::m_nActor]->GetPosition();
+	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_NONE);
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -788,12 +799,7 @@ void CSceneEdit::ProcessCommand(void)
 			}
 			if (!m_bDrawGotoArrow) {
 				if (HasActorArrived()) {
-					if (pActors[m_nActor]) // if there is something that requires this check the least, it's this one
-						m_vecCamHeading = TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].Source;
-					m_bCommandActive = false;
-					TheCamera.Cams[TheCamera.ActiveCam].Mode = CCam::MODE_FIGHT_CAM_RUNABOUT;
-					m_vecCurrentPosition = pActors[m_nActor]->GetPosition();
-					pActors[m_nActor]->SetObjective(OBJECTIVE_NONE);
+					StopAtTarget();
 					if (pActors[m_nActor]->bInVehicle)
 						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 				}
