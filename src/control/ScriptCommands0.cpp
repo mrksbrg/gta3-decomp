@@ -21,6 +21,14 @@ LoadPlayerModel()
 	}
 }
 
+static void
+SetIntVariable(CRunningScript *script, uint32 type)
+{
+	int32* ptr = script->GetPointerToScriptVariable(&script->m_nIp, type);
+	script->CollectParameters(&script->m_nIp, 1);
+	*ptr = ScriptParams[0];
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -48,9 +56,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		return 0;
 	case COMMAND_SET_VAR_INT:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr = ScriptParams[0];
+		SetIntVariable(this, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_SET_VAR_FLOAT:
@@ -62,9 +68,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	}
 	case COMMAND_SET_LVAR_INT:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr = ScriptParams[0];
+		SetIntVariable(this, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_SET_LVAR_FLOAT:
