@@ -24,14 +24,18 @@ HasMovingSequence(CAnimBlendNode *node)
 	return node->sequence && node->sequence->HasTranslation();
 }
 
+static bool
+IsTranslated(CAnimBlendNode *node)
+{
+	return HasMovingSequence(node) && node->association->HasTranslation();
+}
+
 static void
 AddCurrentTranslation(CAnimBlendNode *node, float totalBlendAmount, CVector &vec, CVector &cur)
 {
-	if(HasMovingSequence(node)){
-		if(node->association->HasTranslation()){
-			node->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-			cur += vec;
-		}
+	if(IsTranslated(node)){
+		node->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
+		cur += vec;
 	}
 }
 
