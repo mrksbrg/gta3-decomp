@@ -230,6 +230,24 @@ AttacksOnFoot(CPed *ped, const CVector &distWithTarget)
 	return false;
 }
 
+static void
+GiveUpCarOutOfReach(CPed *ped, CVector &distWithTarget)
+{
+	if (ped->m_carInObjective && ped->m_carInObjective->m_fHealth > 0.0f) {
+		distWithTarget = ped->m_carInObjective->GetPosition() - ped->GetPosition();
+		if (!ped->bInVehicle) {
+			if (ped->nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
+				GiveUpFarCar(ped);
+			}
+		}
+	} else if (!ped->bInVehicle) {
+		ped->RestorePreviousObjective();
+		ped->RestorePreviousState();
+		if (ped->IsPedInControl())
+			ped->m_pMyVehicle = nil;
+	}
+}
+
 bool
 CPed::EnterCarAsDriver(CVector &distWithTarget)
 {
@@ -250,19 +268,7 @@ CPed::EnterCarAsDriver(CVector &distWithTarget)
 			}
 			SeekCarOrBoat(this);
 
-			if (m_carInObjective && m_carInObjective->m_fHealth > 0.0f) {
-				distWithTarget = m_carInObjective->GetPosition() - GetPosition();
-				if (!bInVehicle) {
-					if (nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
-						GiveUpFarCar(this);
-					}
-				}
-			} else if (!bInVehicle) {
-				RestorePreviousObjective();
-				RestorePreviousState();
-				if (IsPedInControl())
-					m_pMyVehicle = nil;
-			}
+			GiveUpCarOutOfReach(this, distWithTarget);
 		}
 	}
 
