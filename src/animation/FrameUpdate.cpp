@@ -92,6 +92,17 @@ ExtractVelocityNonSkinned(AnimBlendFrameData *frame, void *arg)
 		FrameUpdateCallBackWithVelocityExtractionNonSkinned(frame, arg);
 }
 
+static void
+AddRotation(CQuaternion &rot, const CQuaternion &q)
+{
+#ifdef FIX_BUGS
+	if(DotProduct(rot, q) < 0.0f)
+		rot -= q;
+	else
+#endif
+		rot += q;
+}
+
 void
 FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -115,12 +126,7 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 			(*node)->Update(vec, q, 1.0f-totalBlendAmount);
 			if((*node)->sequence->HasTranslation())
 				pos += vec;
-#ifdef FIX_BUGS
-			if(DotProduct(rot, q) < 0.0f)
-				rot -= q;
-			else
-#endif
-				rot += q;
+AddRotation(rot, q);
 		}
 		++*node;
 	}
@@ -198,12 +204,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
 			bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
-#ifdef FIX_BUGS
-			if(DotProduct(rot, q) < 0.0f)
-				rot -= q;
-			else
-#endif
-				rot += q;
+AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
 				if((*node)->association->HasTranslation()){
@@ -258,12 +259,7 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
 			bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
-#ifdef FIX_BUGS
-			if(DotProduct(rot, q) < 0.0f)
-				rot -= q;
-			else
-#endif
-				rot += q;
+AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
 				if((*node)->association->HasTranslation()){
