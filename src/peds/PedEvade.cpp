@@ -53,6 +53,27 @@ TurnAwayFromPed(CPed *ped, CPed *nearestPed)
 	}
 }
 
+static void
+AvoidPedAhead(CPed *ped, CPed *nearestPed)
+{
+	// Further codes checks whether the distance between us and ped will be equal or below 1.0, if we walk up to him by 1.25 meters.
+	// If so, we want to avoid it, so we turn our body 45 degree and look to somewhere else.
+
+	// Game converts from radians to degress and back again here, doesn't make much sense
+	CVector2D forward(-Sin(ped->m_fRotationCur), Cos(ped->m_fRotationCur));
+	forward.Normalise();	// this is kinda pointless
+
+	// Move forward 1.25 meters
+	CVector2D testPosition = CVector2D(ped->GetPosition()) + forward*1.25f;
+
+	// Get distance to ped we want to avoid
+	CVector2D distToPed = CVector2D(nearestPed->GetPosition()) - testPosition;
+
+	if (distToPed.Magnitude() <= 1.0f && ped->OurPedCanSeeThisOne((CEntity*)nearestPed)) {
+		TurnAwayFromPed(ped, nearestPed);
+	}
+}
+
 void
 CPed::Avoid(void)
 {
@@ -71,22 +92,7 @@ CPed::Avoid(void)
 				// Check if this ped wants to avoid the nearest one
 				if (CPedType::GetAvoid(m_nPedType) & CPedType::GetFlag(nearestPed->m_nPedType)) {
 
-					// Further codes checks whether the distance between us and ped will be equal or below 1.0, if we walk up to him by 1.25 meters.
-					// If so, we want to avoid it, so we turn our body 45 degree and look to somewhere else.
-
-					// Game converts from radians to degress and back again here, doesn't make much sense
-					CVector2D forward(-Sin(m_fRotationCur), Cos(m_fRotationCur));
-					forward.Normalise();	// this is kinda pointless
-
-					// Move forward 1.25 meters
-					CVector2D testPosition = CVector2D(GetPosition()) + forward*1.25f;
-
-					// Get distance to ped we want to avoid
-					CVector2D distToPed = CVector2D(nearestPed->GetPosition()) - testPosition;
-
-					if (distToPed.Magnitude() <= 1.0f && OurPedCanSeeThisOne((CEntity*)nearestPed)) {
-						TurnAwayFromPed(this, nearestPed);
-					}
+					AvoidPedAhead(this, nearestPed);
 				}
 			}
 		}
