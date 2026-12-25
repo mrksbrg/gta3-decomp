@@ -134,6 +134,7 @@ public:
 	bool IsClosed() { return m_eGarageState == GS_FULLYCLOSED; }
 	bool IsUsed() { return m_eGarageType != GARAGE_NONE; }
 	void Update();
+	void UpdateCrusher(void);
 	void UpdateCollectCarsGarage(void);
 	float GetGarageCenterX() { return (m_fX1 + m_fX2) / 2; }
 	float GetGarageCenterY() { return (m_fY1 + m_fY2) / 2; }
