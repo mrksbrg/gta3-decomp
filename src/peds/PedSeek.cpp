@@ -206,6 +206,28 @@ SeekPosAroundObstacle(CPed *ped, float seekPosDist, eMoveState &nextMove)
 	}
 }
 
+static void
+HeadForSeekPos(CPed *ped, float seekPosDist, eMoveState &nextMove)
+{
+	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		ped->m_vecSeekPos.x, ped->m_vecSeekPos.y,
+		ped->GetPosition().x, ped->GetPosition().y);
+
+	float neededTurn = Abs(ped->m_fRotationDest - ped->m_fRotationCur);
+
+	if (neededTurn > PI)
+		neededTurn = TWOPI - neededTurn;
+
+	if (neededTurn > HALFPI) {
+		if (seekPosDist >= 1.0 && neededTurn <= DEGTORAD(135.0f)) {
+			if (seekPosDist < 2.0f)
+				nextMove = PEDMOVE_WALK;
+		} else {
+			nextMove = PEDMOVE_STILL;
+		}
+	}
+}
+
 bool
 CPed::Seek(void)
 {
@@ -253,23 +275,7 @@ CPed::Seek(void)
 				SeekPosAroundObstacle(this, seekPosDist, nextMove);
 			}
 		} else {
-			m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-				m_vecSeekPos.x, m_vecSeekPos.y,
-				GetPosition().x, GetPosition().y);
-
-			float neededTurn = Abs(m_fRotationDest - m_fRotationCur);
-
-			if (neededTurn > PI)
-				neededTurn = TWOPI - neededTurn;
-
-			if (neededTurn > HALFPI) {
-				if (seekPosDist >= 1.0 && neededTurn <= DEGTORAD(135.0f)) {
-					if (seekPosDist < 2.0f)
-						nextMove = PEDMOVE_WALK;
-				} else {
-					nextMove = PEDMOVE_STILL;
-				}
-			}
+			HeadForSeekPos(this, seekPosDist, nextMove);
 		}
 
 		if (CanChangeMoveState(this, nextMove)) {
