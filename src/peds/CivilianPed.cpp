@@ -278,6 +278,17 @@ FollowInFormation(CCivilianPed *civilian)
 	}
 }
 
+static void
+ResetSexFrequency(void)
+{
+	CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;
+	int playerSexFrequency = CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency;
+	if (playerSexFrequency >= 1000 || playerSexFrequency <= 250)
+		CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 1200;
+	else
+		CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 250;
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -412,12 +423,7 @@ CCivilianPed::ProcessControl(void)
 							SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
 						}
 					} else {
-						CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;
-						int playerSexFrequency = CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency;
-						if (playerSexFrequency >= 1000 || playerSexFrequency <= 250)
-							CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 1200;
-						else
-							CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 250;
+						ResetSexFrequency();
 					}
 				} else {
 					bWanderPathAfterExitingCar = true;
