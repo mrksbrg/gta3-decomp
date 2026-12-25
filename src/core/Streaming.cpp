@@ -372,6 +372,19 @@ IsBufferStateWanted(void)
 }
 #endif
 
+static void
+StreamAroundPlayer(bool requestedSubway)
+{
+	if(CanStreamTraffic(requestedSubway)
+#ifdef FIX_BUGS
+		&& !CReplay::IsPlayingBack()
+#endif
+		){
+		CStreaming::StreamVehiclesAndPeds();
+		CStreaming::StreamZoneModels(FindPlayerCoors());
+	}
+}
+
 void
 CStreaming::Update(void)
 {
@@ -403,14 +416,7 @@ CStreaming::Update(void)
 
 	DeleteFarAwayRwObjects(TheCamera.GetPosition());
 
-	if(CanStreamTraffic(requestedSubway)
-#ifdef FIX_BUGS
-		&& !CReplay::IsPlayingBack()
-#endif
-		){
-		StreamVehiclesAndPeds();
-		StreamZoneModels(FindPlayerCoors());
-	}
+	StreamAroundPlayer(requestedSubway);
 
 	LoadRequestedModels();
 
