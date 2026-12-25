@@ -215,6 +215,18 @@ RenderFogInBeam(const CRegisteredPointLight &light, float fogginess, int16 xi, i
 	}
 }
 
+static float
+FadeFogWithDistance(float camdist)
+{
+	float intensity;
+	// distance fade
+	if(camdist < MAX_DIST/2)
+		intensity = 1.0f;
+	else
+		intensity = 1.0f - (camdist - MAX_DIST/2) / (MAX_DIST/2);
+	return intensity;
+}
+
 static void
 RenderFogNearLight(const CRegisteredPointLight &light, float fogginess, int16 xi, int16 yi, float groundZ)
 {
@@ -236,12 +248,7 @@ RenderFogNearLight(const CRegisteredPointLight &light, float fogginess, int16 xi
 	float camdist = Sqrt(sq(dx) + sq(dy));
 	if(!(camdist < MAX_DIST))
 		return;
-	float intensity;
-	// distance fade
-	if(camdist < MAX_DIST/2)
-		intensity = 1.0f;
-	else
-		intensity = 1.0f - (camdist - MAX_DIST/2) / (MAX_DIST/2);
+	float intensity = FadeFogWithDistance(camdist);
 	intensity *= 132.0f * fogginess;
 	// more intensity the closer to light source
 	intensity *= 1.0f - sq(lightdist / FOG_AREA_RADIUS);
