@@ -1203,6 +1203,27 @@ ShootWhenLineIsClear(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc, fl
 	}
 }
 
+static bool
+DucksOnTheSpot(CPed *ped)
+{
+	// This is weird...
+	if (ped->bNotAllowedToDuck && ped->bKindaStayInSamePlace) {
+		if (!ped->bIsDucking) {
+			CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
+			DuckDown(ped, duckAnim);
+			return true;
+		} else {
+			CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
+			if (!duckAnim || duckAnim->blendDelta < 0.0f) {
+				ped->bIsDucking = false;
+			} else {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1386,21 +1407,8 @@ CPed::ProcessObjective(void)
 
 				if (m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
 
-					// This is weird...
-					if (bNotAllowedToDuck && bKindaStayInSamePlace) {
-						if (!bIsDucking) {
-							CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
-							DuckDown(this, duckAnim);
-							break;
-						} else {
-							CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
-							if (!duckAnim || duckAnim->blendDelta < 0.0f) {
-								bIsDucking = false;
-							} else {
-								break;
-							}
-						}
-					}
+					if (DucksOnTheSpot(this))
+						break;
 					ChooseDistanceBehindObstacle(this, maxDistToKeep);
 					AimOrFollowTarget(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
 				}
