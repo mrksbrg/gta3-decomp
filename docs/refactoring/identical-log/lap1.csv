@@ -1582,3 +1582,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; CRadar::DrawBlips is new; ShowBlipTrace is new
 2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; DrawEntityBlip is new
 2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; CRadar::DrawBlips is gone; DrawPointBlip is new
+2026-12-25,,E,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,

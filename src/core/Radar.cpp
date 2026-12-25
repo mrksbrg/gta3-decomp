@@ -272,6 +272,27 @@ DrawPointBlip(int blipId, CVector2D &in, CVector2D &out)
 	}
 }
 
+static void
+DrawPointBlips(CVector2D &in, CVector2D &out)
+{
+	for (int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
+		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
+			continue;
+
+		switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+			case BLIP_COORD:
+			case BLIP_CONTACT_POINT:
+				if (!HasPlaceSprite(blipId) && IsShownNow(blipId)) {
+
+					DrawPointBlip(blipId, in, out);
+				}
+				break;
+			default:
+				break;
+		}
+	}
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -351,22 +372,7 @@ void CRadar::DrawBlips()
 					break;
 			}
 		}
-		for (int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-			if (!ms_RadarTrace[blipId].m_bInUse)
-				continue;
-
-			switch (ms_RadarTrace[blipId].m_eBlipType) {
-				case BLIP_COORD:
-				case BLIP_CONTACT_POINT:
-					if (!HasPlaceSprite(blipId) && IsShownNow(blipId)) {
-
-						DrawPointBlip(blipId, in, out);
-					}
-					break;
-				default:
-					break;
-			}
-		}
+		DrawPointBlips(in, out);
 #ifdef MENU_MAP
 		if (CMenuManager::bMenuMapActive) {
 			DrawPlayerOnMap();
