@@ -421,3 +421,4 @@ lap2-419,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a b
 lap2-420,src/peds/PedCollide.cpp,smell smell nested conditions,2026-12-25 13:11,416869d254,6.57,1,2026-12-25 13:11,3deb87e027,6.77,kept
 lap2-421,src/peds/PedFightHit.cpp,smell smell CPed::StartFightDefend is complex,2026-12-25 13:12,b5991c3a7b,7.21,1,2026-12-25 13:12,ceafe33beb,7.29,kept
 lap2-422,src/peds/PedFight.cpp,smell smell CPed::Fight is complex and long,2026-12-25 13:17,a6439c454d,7.05,1,2026-12-25 13:18,6cf13bc923,7.17,kept
+lap2-423,src/peds/PedAlignToCar.cpp,smell smell CPed::PedAnimAlignCB is complex,2026-12-25 13:19,6c9c65cdf0,8.89,,,,,open
