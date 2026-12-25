@@ -3883,7 +3883,7 @@ UpdateShots(void)
 
 // "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
 // loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
-static bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape, gErrand;
+static bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape, gErrand, gAttack;
 
 static void
 UpdateRub(void)
@@ -4645,6 +4645,141 @@ UpdateErrand(void)
 	WarpPeds(player, turn, true);
 	if(what == ERRAND_NOBODY && round != 0)
 		AddFireWatcher(player, round == 2);
+}
+
+// "attack": every 45 frames a ped attacks somebody in a situation of its own: the player where no police may come, a
+// victim without health, on the left back seat, on the roof of a car, behind an object or out of reach of bullets; a
+// gunman who ducks; and somebody whose friend already drives the car he wants.
+enum { ATTACK_NO_POLICE, ATTACK_NO_HEALTH, ATTACK_BACK_SEAT, ATTACK_ON_ROOF, ATTACK_DUCKING, ATTACK_OBJECT, ATTACK_NO_HIT,
+	ATTACK_FRIEND_DRIVES, NUM_ATTACKS };
+
+static void
+StartAttack(int32 what, int32 round, const CVector &pos, CVehicle *car)
+{
+	static const Smash bin = { "wastebin", 0, false };
+	CPed *ped = gFollower;
+	CPed *friendInCar;
+	if(what != ATTACK_BACK_SEAT)
+		ped->SetCurrentWeapon(ped->GiveWeapon(round == 1 ? WEAPONTYPE_UZI : WEAPONTYPE_COLT45, 200));
+	switch(what){
+	case ATTACK_NO_POLICE:
+		if(round == 1)
+			ped->m_nPedType = PEDTYPE_COP;
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, FindPlayerPed());
+		return;
+	case ATTACK_BACK_SEAT:
+		AddPassengers(car, pos, 1);
+		SeatPed(gLeader, car, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
+		break;
+	case ATTACK_ON_ROOF:
+		ped->Teleport(car->GetPosition() + CVector(3.0f, 0.0f, 0.0f));
+		gLeader->Teleport(car->GetPosition() + CVector(0.0f, 0.0f, 1.8f));
+		break;
+	case ATTACK_DUCKING:
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_LOW, 1000.0f);
+		break;
+	case ATTACK_OBJECT:
+		PlaceObjectToSmash(bin, pos);
+		break;
+	case ATTACK_FRIEND_DRIVES:
+		friendInCar = AddStandingPed(pos + CVector(0.0f, 3.0f, 0.0f));
+		if(friendInCar == nil)
+			return;
+		friendInCar->CharCreatedBy = MISSION_CHAR;
+		SeatPed(friendInCar, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+		friendInCar->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
+		ped = AddStandingPed(car->GetPosition() + CVector(round == 1 ? -24.0f : 24.0f, 0.0f, 0.0f));
+		if(ped == nil)
+			return;
+		KeepPed(gFollower, ped);
+		WatchPed(ped);
+		ped->CharCreatedBy = MISSION_CHAR;
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+		return;
+	}
+	ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, gLeader);
+}
+
+// What the game would change again in the next frames.
+static void
+KeepAttack(int32 what, CVehicle *car)
+{
+	CPed *ped = gFollower;
+	CPed *victim = gLeader;
+	if(ped == nil || victim == nil)
+		return;
+	CVector head = ped->GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
+	CVector dir = victim->GetPosition() - head;
+	dir.Normalise();
+	switch(what){
+	case ATTACK_NO_POLICE:
+		CCullZones::CurrentFlags_Player |= ATTRZONE_NOPOLICE;
+		break;
+	case ATTACK_NO_HEALTH:
+		victim->m_fHealth = 0.0f;
+		break;
+	case ATTACK_ON_ROOF:
+		victim->m_getUpTimer = CTimer::GetTimeInMilliseconds() + 1000;
+		break;
+	case ATTACK_DUCKING:
+		ped->bIsDucking = true;
+		ped->m_attackTimer = 0;
+		break;
+	case ATTACK_OBJECT:
+		if(gSmashed){
+			gSmashed->SetPosition(head + dir*0.8f);
+			gSmashed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		}
+		break;
+	case ATTACK_FRIEND_DRIVES:
+		if(car && car->pDriver)
+			car->pDriver->m_objective = OBJECTIVE_KILL_CHAR_ANY_MEANS;
+		break;
+	case ATTACK_NO_HIT:
+		victim->Teleport(ped->GetPosition() + ped->GetForward() + CVector(0.0f, 0.0f, 2.0f)); // the bullets fly into the sky
+		victim->bUsesCollision = false;
+		break;
+	}
+}
+
+static void
+UpdateAttack(void)
+{
+	enum { ATTACK_FRAMES = 45, ATTACK_RETRY = 5, ATTACK_TRIES = 10 };
+	static int32 turn, tries, start;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	if(start != 0 && tries == 0)
+		KeepAttack(turn % NUM_ATTACKS, gErrandCar);
+	if(gFrame - start < (tries ? ATTACK_RETRY : ATTACK_FRAMES))
+		return;
+	if(start != 0 && tries == 0)
+		turn++;
+	int32 what = turn % NUM_ATTACKS;
+	start = gFrame;
+	RemoveFollowPeds();
+	RemoveErrandCar();
+	bool needsCar = what == ATTACK_BACK_SEAT || what == ATTACK_ON_ROOF || what == ATTACK_FRIEND_DRIVES;
+	CVehicle *car = needsCar ? FindRoomForFourDoors(player) : nil;
+	CVector pos = PlaceAround(player, 5.0f, 0.3f);
+	KeepPed(gLeader, AddStandingPed(pos + CVector(what == ATTACK_NO_HIT ? 2.0f : 6.0f, 0.0f, 0.0f)));
+	KeepPed(gFollower, AddStandingPed(pos));
+	bool ok = gLeader && gFollower && (car || !needsCar);
+	if(gTrace)
+		fprintf(gTrace, "# attack %d at frame %d: %s\n", what, gFrame, ok ? "ok" : "no room");
+	if(!ok){
+		tries = (tries + 1) % ATTACK_TRIES;
+		return;
+	}
+	tries = 0;
+	gLeader->CharCreatedBy = MISSION_CHAR;
+	gLeader->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+	gFollower->CharCreatedBy = MISSION_CHAR;
+	WatchPed(gFollower);
+	StartAttack(what, turn / NUM_ATTACKS % 3, pos, car);
+	KeepAttack(what, car);
 }
 
 static void
@@ -5434,8 +5569,8 @@ ApplyModifier(const char *tok)
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
-	if(strcmp(tok, "errand") == 0){
-		gErrand = true;
+	if(strcmp(tok, "errand") == 0 || strcmp(tok, "attack") == 0){
+		(tok[0] == 'e' ? gErrand : gAttack) = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
@@ -6220,6 +6355,8 @@ CHarness::EndFrame(void)
 			UpdateFollow();
 		if(gScrape)
 			UpdateScrape();
+		if(gAttack)
+			UpdateAttack();
 		if(gErrand)
 			UpdateErrand();
 		if(gEffects)

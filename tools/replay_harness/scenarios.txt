@@ -174,3 +174,6 @@ freeroam,scrape
 # Peds with an order they cannot follow at once, who warp nearer to another one, or look at a fire.
 freeroam,errand
 # leave out: s107_seed2 s107_seed3
+# Attacks in situations of their own: on a car's roof or back seat, behind an object, while ducking, in a friend's car.
+freeroam,attack
+# leave out: s108_seed2 s108_seed3

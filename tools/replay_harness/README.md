@@ -133,8 +133,14 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     peds warp nearer to another one while nobody looks, and in two turns somebody looks at a fire. Planted faults at
     these places did not show, so they do not count as noticed: the door of the left back seat, the shoot timer, how long
     a robber or somebody without a car flees, and that a ped may only appear where the camera does not look;
-    these four keep the player from getting in or out of a car by himself, and add the animations of one ped (the
-    one that moves, looks, follows or has the order) to the world column. Until 2026-12-25 only the README said so of
+    `attack`: every 45 frames a ped attacks somebody in a situation of its own: the player where no police may come, a
+    victim without health, on the left back seat, on the roof of a car, behind an object or out of reach of bullets;
+    a gunman ducks; and somebody wants the car that his friend already drives. Planted faults at these places did not
+    show, so they do not count as noticed: the attack and shoot timers of a gunman who is too close, that he stops ducking,
+    that the script hears of the end of an attack on a victim without health, and that the friend's car is no longer
+    marked as being stolen;
+    these five keep the player from getting in or out of a car by himself, and add the animations of one ped (the
+    one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
     `scrape`, `onlook` and `follow`: traces of them from before then lack the animations.
     With `runover`, `bullets`, `shots` and `brawl` the world column also holds the animations of the ped that is hit
     or shot, or fights, because nothing else in the trace says how a dead ped lies.
