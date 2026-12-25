@@ -93,6 +93,20 @@ EnterAbandonedCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+GiveUpSeekingCar(CPed *ped, CVehicle *veh)
+{
+	ped->RestorePreviousState();
+	if (ped->IsPlayer()) {
+		ped->ClearObjective();
+	} else if (ped->CharCreatedBy == RANDOM_CHAR) {
+		ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 30000;
+	}
+	ped->SetMoveState(PEDMOVE_STILL);
+	TheCamera.ClearPlayerWeaponMode();
+	CCarCtrl::RemoveFromInterestingVehicleList(veh);
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -155,15 +169,7 @@ CPed::SeekCar(void)
 #else
 		if ((!IsPlayer() && CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver) {
 #endif
-			RestorePreviousState();
-			if (IsPlayer()) {
-				ClearObjective();
-			} else if (CharCreatedBy == RANDOM_CHAR) {
-				m_carJackTimer = CTimer::GetTimeInMilliseconds() + 30000;
-			}
-			SetMoveState(PEDMOVE_STILL);
-			TheCamera.ClearPlayerWeaponMode();
-			CCarCtrl::RemoveFromInterestingVehicleList(vehToSeek);
+			GiveUpSeekingCar(this, vehToSeek);
 			return;
 		}
 		dest = vehToSeek->GetPosition();
