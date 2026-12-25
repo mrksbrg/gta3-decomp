@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 21:02 PASSED: frozen20/lap1-10 at 3d16d0dbf6 and frozen20/lap2-20 at b9b9db8d85 and frozen20/mac-05 at 3a3d694838, merged together with master bc3650963a, 165 of 165, the merged src/ is tree 58241887f443c5786d4a8aecc0fdc5e01ed1e785
 - 2026-12-25 20:43 NEW RUNS, take them from campaign/win-01: 165 runs now, and the animations of every ped and object are compared in every frame. s107 to s109 are new: orders that cannot be followed, attacks in odd situations, dents. Master bc3650963a passed all 165. The places in s107 to s109 that no step may rest on are named in `tools/replay_harness/README.md`; for s104 to s106 the animation lines count again.
 - 2026-12-25 19:45 PASSED: campaign/lap1-10 at 3d16d0dbf6 and campaign/lap2-20 at b9b9db8d85, merged together with master bc3650963a, 162 of 162, the merged src/ is tree 5f6ec616f77ecddaf8afa02c72b2093d944a5ad2
 - 2026-12-25 19:31 PASSED: campaign/lap2-20 at b9b9db8d85cefd8202f0be59fe5dd8eedaf52ed9, merged with master bc3650963a5b5707943bed56911ade8f19a708ad, 162 of 162, the merged src/ is tree 6dc567162a491ad9379b1c149f9a9d7afd8888f5
@@ -264,3 +265,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..24c358f259de6877bc84af80440a5d6b2d07c101` | 258 commits | all 157 runs, merged with master only | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b9b9db8d85cefd8202f0be59fe5dd8eedaf52ed9` | 25 commits | all 162 runs, merged with master only | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b9b9db8d85cefd8202f0be59fe5dd8eedaf52ed9` | 25 commits | all 162 runs, merged with 3d16d0dbf6 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..b9b9db8d85cefd8202f0be59fe5dd8eedaf52ed9` | 25 commits | all 165 runs, merged with 3d16d0dbf6, 3a3d694838 | passed |
