@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 14:30 PASSED: campaign/lap2-19 at 24c358f259de6877bc84af80440a5d6b2d07c101, merged with master 377fd708f7bd4b3e5957dcbfe3085165aa58a3ed, 157 of 157, the merged src/ is tree ce14c799dd236673359a318f71b46fa63b3fc11b (the tool wrote NOT READY because of e5677df80, 2888f46af and 68c2b999b: they passed in mac-results.md, are plain moves for logic.py, and were judged again only as this lane's results did not name them)
 - 2026-12-25 14:12 PASSED: campaign/lap2-19 at c934013ff9 and campaign/mac-pr-05 at d373cef3b2, merged together with master 377fd708f7, 157 of 157
 - 2026-12-25 13:50 PASSED: campaign/lap2-19 at c934013ff908dadf7d834512c8adb2d91d4f3875, merged with master 377fd708f7bd4b3e5957dcbfe3085165aa58a3ed, 157 of 157, the merged src/ is tree e459a8908d24df6554cc74646a966bde67c23ea3
 - 2026-12-25 13:05 NEW RUNS, take them from campaign/win-01: 157 runs now, s89 to s101 are new (doors, peds run over, smashed objects, bullets, road blocks, adrenaline, open doors, shots, rubbing and meeting, brawls, scene editor, credits, rare menu pages). They execute 1,415 more places, most in `SceneEdit.cpp` (452), `Frontend.cpp` (156), `PedFight.cpp` (94), `Cam.cpp` (78), `Credits.cpp` (70), `Automobile.cpp` (66), `Ped.cpp` (60) and `Fluff.cpp` (57), and in files split off them. Both maps know them. s91 (smashed objects) is played, but does not count as proof yet.
@@ -193,3 +194,67 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..874db64eec33a6863e0e4e23adf7d48440f19a76` | 17 commits | all 142 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c934013ff908dadf7d834512c8adb2d91d4f3875` | 35 commits | all 157 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c934013ff908dadf7d834512c8adb2d91d4f3875` | 35 commits | all 157 runs, merged with d373cef3b2 | passed |
+| `16b10f6c8a21c6cceccaf9f2545a67fad1dc8c5b` | refactor(Renderer): simplify CRenderer::SetupBigBuildingVisibility | identical code | passed |
+| `06a5711fda7a86ae73d3802392b2c1a49f1b2d87` | refactor(Garages): simplify CGarage::RemoveCarsBlockingDoorNotInside | identical code | passed |
+| `0238bcad7ca151f2484c84b43f6340bceee3948f` | refactor(Renderer): simplify RenderBuildingsWithoutRoads | identical code | passed |
+| `3a2c2929421b87add2a3efdd924699952e4ee9fb` | refactor(Script5): simplify CRunningScript::DoDeatharrestCheck | identical code | passed |
+| `9f4f17177026a53aa4fb78030e997095d72c2d23` | refactor(PolRadio): simplify cAudioManager::SetupCrimeReport | identical code | passed |
+| `3f5df285d087e779157d8eb85766fc5a67b2bf54` | refactor(CranePickUp): simplify CCrane::FindCarInSectorList | identical code | passed |
+| `0c4334550b39c03d2fca73586d2d32ae360ea4e1` | refactor(EventList): simplify CEventList::RegisterEvent | identical code | passed |
+| `efa57751f9fcb70da157a1452f31efdbcea6340e` | refactor(RwHelper): simplify CameraSize | identical code | passed |
+| `b603aac1044329479d42773ed3416c6b84997048` | refactor(AudioActive): simplify cAudioManager::ProcessActiveQueues | identical code | passed |
+| `d206d3622ab65b5ddb5aaf17f7ec3e4f4ea838f7` | refactor(CraneUpdate): simplify CCrane::Update | identical code | passed |
+| `a0b0575a69a877a9371259fb05dd7f27356fa04c` | refactor(Clouds): simplify CClouds::Render | identical code | passed |
+| `d31e78c7841fdf5b72ddc30eff64431d9c3bcf96` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::PreprocessHierarchy | identical code | passed |
+| `0710e41667364d2ab46fd0ed1e249485e8ac831f` | refactor(Weather): simplify UpdateRain | identical code | passed |
+| `82484911c985fd4ec22f87b52a093db28b03ca41` | refactor(Script5): simplify CTheScripts::UpdateObjectIndices | identical code | passed |
+| `d5d11c5a8dd0d40589203510c6039b76a829d154` | refactor(Renderer): simplify CRenderer::ScanWorld | identical code | passed |
+| `2b63f5dea5681858871d3bda84af8670045f3653` | refactor(ParticleRender): simplify CParticle::Render | identical code | passed |
+| `7d7eb765f7c692ba894c212be94fb48f1476ba98` | refactor(RadioStation): simplify cMusicManager::GetNextCarTuning | identical code | passed |
+| `811351b616c9ad2a6944bae0818277b267cab3de` | refactor(AnimManager): simplify ReadSequence | identical code | passed |
+| `1e1e1fd790c78def49fe5db566d4d5cd7d7adf00` | refactor(Script): simplify CTheScripts::Process | identical code | passed |
+| `e4c66d9e5e5ed64b677064cd3c5d6cdf8c27b87e` | refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName | identical code | passed |
+| `1d022ab2cf586cd60c6cba32a7e8f23c40b7e767` | refactor(RwHelper): simplify CameraSize | identical code | passed |
+| `6b7a2583ea8519ac393e38292f0aed19ef9f3c4b` | refactor(CollisionTestLine): simplify CCollision::TestVerticalLineBox | identical code | passed |
+| `382c87522b6b1822a544a7ee0e1b57efdad600fa` | refactor(CollisionTestLine): simplify CCollision::TestLineBox | identical code | passed |
+| `d0ae6fd3b96460dad66b8a5587fabc1b4a24cce2` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject | identical code | passed |
+| `a8d92d34a87c0f2564af2e3c430796b27760b6e2` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `457edf9b2de72448fa14fc4ab81ae367c939b3aa` | refactor(GaragesDoors): simplify CGarage::RefreshDoorPointers | identical code | passed |
+| `a875c66590702e7e3f0bac63d1fc244d9f93eb77` | refactor(GaragesDoors): simplify CGarage::FindDoorsEntitiesSectorList | identical code | passed |
+| `664e5f3a649a3becf56140133babbe3e54974b51` | refactor(GaragesTest): simplify CGarage::IsAnyOtherCarTouchingGarage | identical code | passed |
+| `87071465949ea57dcba5641d68da4dbf8f329cee` | refactor(SpecialFXMarkers): simplify C3dMarkers::PlaceMarker | identical code | passed |
+| `2c3bad31b832865106c2635af951a393f52b6500` | refactor(Script5): simplify CTheScripts::ClearSpaceForMissionEntity | identical code | passed |
+| `27f89e218009cdf6581a96c3fa4ad107a8929e1b` | refactor(GaragesTest): simplify CGarage::CountCarsWithCenterPointWithinGarage | identical code | passed |
+| `afe0489f82e8faf766280806daf63d4441a7eb84` | refactor(GaragesTest): simplify CGarage::IsStaticPlayerCarEntirelyInside | identical code | passed |
+| `5d77bdebae88f8e3f93fcef0eb50b7018c66a9c7` | refactor(GaragesDoors): simplify CGarage::RefreshDoorPointers | identical code | passed |
+| `60f9b649522265890c43e05557938472b8924e58` | refactor(SpecialFXMarkers): simplify C3dMarkers::PlaceMarker | identical code | passed |
+| `8129b3552b621ca04df33699ff30449928ec3bdc` | refactor(GaragesTest): simplify CGarage::IsAnyCarBlockingDoor | identical code | passed |
+| `842696a62f01ba791841525b66b284ade580a59f` | refactor(Clouds): simplify CClouds::Render | identical code | passed |
+| `4f75e9ce1ab240c625bbdd15ae2b01c6984ed59a` | refactor(events): simplify HandlePadButtonUp | identical code | passed |
+| `7b3cacb04b93f1cf645730bf6a03e55db014ace1` | refactor(Script4World): simplify CTheScripts::AddToInvisibilitySwapArray | identical code | passed |
+| `69e169e2a627efda82e30106fee44ad5ad255452` | refactor(Weather): simplify CWeather::RenderRainStreaks | identical code | passed |
+| `4426dbffcce99045095719bf8e08e0e830b239c4` | refactor(Train): simplify CTrain::ProcessControl | identical code | passed |
+| `830c94d1069a8dfe3350beec4ecdb28a85a48e80` | refactor(Script4World): simplify CTheScripts::AddToInvisibilitySwapArray | identical code | passed |
+| `dcf3e82bebc1f6efbeb7172f99cf8435677e019a` | refactor(Weather): simplify UpdateRain | identical code | passed |
+| `e46126c211807da267a739d8d5abc7ad69b714bb` | refactor(ParticleAdd): simplify CEntity::AddSteamsFromGround | identical code | passed |
+| `1f5a00982ac7e13370bfb7adaacf51961e853c6f` | refactor(WaterLevelWaves): simplify CWaterLevel::AllocateBoatWakeArray | identical code | passed |
+| `746607689c3ed015eb67a74ee8cb37b466a753bb` | refactor(SpecialFX): simplify CMotionBlurStreaks::RegisterStreak | identical code | passed |
+| `676d3c5bf94a16fb2434de8a00c5a4fd48e2eab5` | refactor(AudioLogicWorld): simplify cAudioManager::ProcessProjectiles | identical code | passed |
+| `06ca327403b32cbd0f605d5bc69dc2647f85978d` | refactor(Train): simplify ProcessTrainAnnouncements | identical code | passed |
+| `1f6b062b77d09670ddc8dfa3dcf3c7bdf0be14ae` | refactor(stream): split src/audio/oal/StreamPlayback.cpp off | identical code | passed |
+| `eabcbfa988ec8954b2809287df76f3968dfd4694` | refactor(sampman_oal): simplify cSampleManager::SetCurrent3DProvider | identical code | passed |
+| `f6104e65a7488a39f6accfd0431b1cfda6d1e601` | refactor(FrameUpdate): simplify FrameUpdateCallBackWith3dVelocityExtractionNonSkinned | identical code | passed |
+| `3b62863fe6a1ce038c394036015adf4d548f28e4` | refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand | identical code | passed |
+| `51fc621ff0d298fa8dd391d935d4eba3d56e3643` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand | identical code | passed |
+| `7c4f3aa23b5a2d57f6017f4b190b1955066af768` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand | identical code | passed |
+| `8200b95064c3f58453546caca0adf2219f7a4d10` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCharCommand | identical code | passed |
+| `273407962b28e9256bec95f75c9589d5e99be56b` | refactor(Script5Locate): simplify CRunningScript::LocateCharCommand | identical code | passed |
+| `0536fb0fd3ab7e13bea24a05e6fd1a8b15b014d8` | refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema | identical code | passed |
+| `83e3a1d20248a47326f191e602770043018ac25d` | refactor(FrameUpdate): simplify FrameUpdateCallBackNonSkinned | identical code | passed |
+| `6c9b6fbe7d29485188af4934f99ffebb43023065` | refactor(Renderer): simplify CRenderer::RenderRoads | identical code | passed |
+| `218551289aa051bb8618214df2a95b3a8a598e20` | refactor(CarCtrlSteer): simplify FindSpeedMultiplierForDrivingStyle | identical code | passed |
+| `d3dbd9159765e50bb030540008717a438832d4d4` | refactor(events): simplify HandleKeyDown | identical code | passed |
+| `4df2b7a739998a71355dece5b0b9dae4969d8c15` | refactor(Script5Locate): simplify CRunningScript::LocateCarCommand | identical code | passed |
+| `2ce519d833d233cd594aadbc8a6540a847e7a7ce` | refactor(Script5Collective): simplify CTheScripts::SetObjectiveForAllPedsInCollective | identical code | passed |
+| `cde03d84d06647654c4e4a1f45faf4dd3f14d500` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..24c358f259de6877bc84af80440a5d6b2d07c101` | 258 commits | all 157 runs, merged with master only | passed |
