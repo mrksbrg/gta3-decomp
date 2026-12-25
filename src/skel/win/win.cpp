@@ -791,6 +791,19 @@ PlayGameFrame(void)
 	}
 }
 
+static void
+InitialiseControls(void)
+{
+	ControlsManager.MakeControllerActionsBlank();
+	ControlsManager.InitDefaultControlConfiguration();
+	
+	if ( _InputInitialise() == S_OK )
+	{
+		_InputInitialiseMouse();
+		_InputInitialiseJoys();
+	}
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -876,14 +889,7 @@ WinMain(HINSTANCE instance,
 
 	PSGLOBAL(instance) = instance;
 	
-	ControlsManager.MakeControllerActionsBlank();
-	ControlsManager.InitDefaultControlConfiguration();
-	
-	if ( _InputInitialise() == S_OK )
-	{
-		_InputInitialiseMouse();
-		_InputInitialiseJoys();
-	}
+	InitialiseControls();
 	
 	ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
 
