@@ -113,9 +113,26 @@ def reverted(*spec):
     return out
 
 
+def plainly(condition):
+    """One switch that is or is not defined, in one way of writing: the #else of `#ifdef X` is `#ifndef X`, and
+    `#if defined(X)` is `#ifdef X`. Any other condition as it is."""
+    elses, rest = 0, condition
+    while rest.startswith("else of "):
+        elses, rest = elses + 1, rest[len("else of "):]
+    m = re.match(r"(ifdef|ifndef|if (?P<no>! ?)?defined)(?P<open> ?\( ?| )(?P<name>[A-Za-z_]\w*)(?P<close> ?\))?$", rest)
+    if not m or (m.group(1) in ("ifdef", "ifndef") or "(" not in m.group("open")) != (m.group("close") is None) \
+            or m.group(1) in ("ifdef", "ifndef") and "(" in m.group("open"):
+        return condition
+    off = (m.group(1) == "ifndef" or bool(m.group("no"))) != bool(elses % 2)
+    return ("ifndef " if off else "ifdef ") + m.group("name")
+
+
 def signature(text):
     c = collections.Counter()
     for ctx, kind, tok in cppscan.tokens_by_condition(text):
+        if kind == "directive" and re.match(r"#(ifdef|ifndef|if|else)\b", tok) and ctx and plainly(ctx[-1]) != ctx[-1]:
+            tok = "#" + plainly(ctx[-1])  # an #else counts as the #ifndef that it is
+        ctx = tuple(map(plainly, ctx))
         if kind == "num":
             c[(ctx, "number", cppscan.number(tok))] += 1
         elif kind in ("str", "chr"):

@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 19:45 PASSED: campaign/lap1-10 at 3d16d0dbf6 and campaign/lap2-20 at b9b9db8d85, merged together with master bc3650963a, 162 of 162, the merged src/ is tree 5f6ec616f77ecddaf8afa02c72b2093d944a5ad2
 - 2026-12-25 19:31 PASSED: campaign/lap2-20 at b9b9db8d85cefd8202f0be59fe5dd8eedaf52ed9, merged with master bc3650963a5b5707943bed56911ade8f19a708ad, 162 of 162, the merged src/ is tree 6dc567162a491ad9379b1c149f9a9d7afd8888f5
 - 2026-12-25 14:30 PASSED: campaign/lap2-19 at 24c358f259de6877bc84af80440a5d6b2d07c101, merged with master 377fd708f7bd4b3e5957dcbfe3085165aa58a3ed, 157 of 157, the merged src/ is tree ce14c799dd236673359a318f71b46fa63b3fc11b (the tool wrote NOT READY because of e5677df80, 2888f46af and 68c2b999b: they passed in mac-results.md, are plain moves for logic.py, and were judged again only as this lane's results did not name them)
 - 2026-12-25 14:33 NEW RUNS AND TOOLS, take them from campaign/win-01: 162 runs now, s102 to s106 are new (signs, effects and glass, onlookers, followers, scraping along peds). They execute 445 more places, most in `Glass.cpp` (99), `ParticleObject.cpp` (98), `Fluff.cpp` (95), `PedAI.cpp` (80) and `PedFight.cpp` (30), and in files split off them. Both maps know them. s102 (signs) is played, but does not count as proof. TWO PLACES THAT s105 EXECUTES ARE NOT USED BY ANY RUN: the condition in `PedLeader.cpp` for a follower who leaves the car, and the 3000 ms wait in `PedFormation.cpp`: no step may rest on them. `logic.py` had a fault (functions that take a reference could count as harmless); it is repaired, and no accepted step has to be undone.
@@ -261,3 +262,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `cde03d84d06647654c4e4a1f45faf4dd3f14d500` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..24c358f259de6877bc84af80440a5d6b2d07c101` | 258 commits | all 157 runs, merged with master only | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b9b9db8d85cefd8202f0be59fe5dd8eedaf52ed9` | 25 commits | all 162 runs, merged with master only | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..b9b9db8d85cefd8202f0be59fe5dd8eedaf52ed9` | 25 commits | all 162 runs, merged with 3d16d0dbf6 | passed |
