@@ -945,6 +945,52 @@ class Series(unittest.TestCase):
                     os.chmod(os.path.join(folder, n), 0o600)
 
 
+class SeriesWithMember(unittest.TestCase):
+    """A class is declared in a header with another name than the file of the series."""
+
+    def test_the_line_of_a_member_function(self):
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git"] + list(a), cwd=d, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # noqa: E731
+            put = lambda f, t: (os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True), identical.write(os.path.join(d, f), t))  # noqa: E731
+            git("init", "-q")
+            for k, v in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
+                git("config", k, v)
+            code, header, other = "src/v/MenuDraw.cpp", "src/v/Menu.h", "src/v/Bus.cpp"
+            put(code, Members.OLD)
+            put(header, Members.HEAD)
+            put(other, "int x;\n")
+            put("vendor/x.h", "int y;\n")
+            put("tools/refactoring/members.py", "")  # the rule is there: members.of() asks for it
+            git("add", ".")
+            git("commit", "-q", "-m", "start")
+            line = Members.HEAD.replace(Members.LINE, Members.LINE + "\tvoid DrawRow();\n")
+            with mock.patch.object(machine, "REPO", d), mock.patch.object(guard, "REPO", d), mock.patch.object(machine, "LANE", "win"):
+                for now, result in ((7.0, "undone"), (8.5, "kept")):
+                    sid = series.do_open(code, "function CMenu::Draw", 8.0)["id"]
+                    ask = lambda head, new=Members.NEW, more=(), name="CMenu::Draw": (  # noqa: E731
+                        put(header, head), put(code, new), series.problem(sid, name, [code, header] + list(more)))[-1]
+                    # planted: the header changes by something else, or by more than the one line
+                    for wrong in (Members.HEAD.replace("int m_nRow", "long m_nRow"), Members.HEAD.replace(Members.LINE, Members.LINE + "\tint m_nMore;\n"),
+                                  line.replace("int m_nRow", "long m_nRow"), line.replace("\tvoid DrawRow", "\tvirtual void DrawRow"),
+                                  line.replace("DrawRow();\n", "DrawRow();\n\tvoid DrawAll();\n"), Members.HEAD.replace("\tint Fade(int a);\n", "\tint Fade(int a);\n\tvoid DrawRow();\n")):
+                        self.assertIn("not " + header, ask(wrong) or "accepted", wrong)
+                    # planted: it is not called, not defined, or a third file comes along
+                    self.assertIn("not " + header, ask(line, Members.NEW.replace("\tDrawRow();\n", "\t;\n")) or "accepted")
+                    self.assertIn("not " + header, ask(line, Members.OLD) or "accepted", "declared, not defined")
+                    self.assertIn("not " + other, ask(line, more=[other]) or "accepted")
+                    self.assertIsNone(ask(line))
+                    self.assertIn("is open in", series.problem(None, "CMenu::Draw", [code, header]))
+                    git("add", "src")
+                    git("commit", "-q", "-m", "step\n\nSeries: " + sid)
+                    row = series.do_close(now)
+                    self.assertEqual((row["result"], row["steps"]), (result, "1"))
+                    text = open(os.path.join(d, header)).read()
+                    self.assertEqual(text, Members.HEAD if result == "undone" else line)
+            for folder, _, names in os.walk(d):
+                for n in names:
+                    os.chmod(os.path.join(folder, n), 0o600)
+
+
 class PickRuns(unittest.TestCase):
     def test_greedy(self):
         e = {"regions": 4, "runs": {"s1_seed1": "3", "s1_seed2": "3", "s2_seed1": "c", "s3_seed1": "1"}}
