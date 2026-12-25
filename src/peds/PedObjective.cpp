@@ -967,6 +967,27 @@ GetInAtFreeSeat(CPed *ped)
 	}
 }
 
+static void
+GiveUpFarCar(CPed *ped)
+{
+	if (IsEmptyCarOffScreen(ped))
+		ped->WarpPedToNearEntityOffScreen(ped->m_carInObjective);
+
+	if (ped->CharCreatedBy != MISSION_CHAR || ped->m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS
+#ifdef VC_PED_PORTS
+		|| ped->IsPlayer() && !CPad::GetPad(0)->ArePlayerControlsDisabled()
+#endif
+		) {
+		ped->RestorePreviousObjective();
+		ped->RestorePreviousState();
+		if (ped->IsPedInControl())
+			ped->m_pMyVehicle = nil;
+	} else {
+		ped->SetIdle();
+		ped->SetMoveState(PEDMOVE_STILL);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1371,22 +1392,7 @@ CPed::ProcessObjective(void)
 						distWithTarget = m_carInObjective->GetPosition() - GetPosition();
 						if (!bInVehicle) {
 							if (nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
-								if (IsEmptyCarOffScreen(this))
-									WarpPedToNearEntityOffScreen(m_carInObjective);
-
-								if (CharCreatedBy != MISSION_CHAR || m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS
-#ifdef VC_PED_PORTS
-									|| IsPlayer() && !CPad::GetPad(0)->ArePlayerControlsDisabled()
-#endif
-									) {
-									RestorePreviousObjective();
-									RestorePreviousState();
-									if (IsPedInControl())
-										m_pMyVehicle = nil;
-								} else {
-									SetIdle();
-									SetMoveState(PEDMOVE_STILL);
-								}
+								GiveUpFarCar(this);
 							}
 						}
 					} else if (!bInVehicle) {
