@@ -141,6 +141,16 @@ IsTimeToFadeOut(CPlayerInfo &pPlayerInfo)
 #endif
 }
 
+static bool
+IsTimeToRestart(CPlayerInfo &pPlayerInfo)
+{
+#ifdef MISSION_REPLAY
+	return CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= AddExtraDeathDelay() + 0x1000;
+#else
+	return CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000;
+#endif
+}
+
 void
 CGameLogic::Update()
 {
@@ -167,11 +177,7 @@ CGameLogic::Update()
 			TheCamera.Fade(2.0f, FADE_OUT);
 		}
 
-#ifdef MISSION_REPLAY
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= AddExtraDeathDelay() + 0x1000) {
-#else
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000) {
-#endif
+		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
 			if (pPlayerInfo.m_bGetOutOfHospitalFree) {
 				pPlayerInfo.m_bGetOutOfHospitalFree = false;
@@ -200,11 +206,7 @@ CGameLogic::Update()
 			TheCamera.SetFadeColour(0, 0, 0);
 			TheCamera.Fade(2.0f, FADE_OUT);
 		}
-#ifdef MISSION_REPLAY
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= AddExtraDeathDelay() + 0x1000) {
-#else
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000) {
-#endif
+		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
 			int takeMoney = GetBustedFine(pPlayerInfo.m_pPed->m_pWanted->GetWantedLevel());
 			if (pPlayerInfo.m_bGetOutOfJailFree) {
@@ -235,11 +237,7 @@ CGameLogic::Update()
 			TheCamera.SetFadeColour(0, 0, 0);
 			TheCamera.Fade(2.0f, FADE_OUT);
 		}
-#ifdef MISSION_REPLAY
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= AddExtraDeathDelay() + 0x1000) {
-#else
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000) {
-#endif
+		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
 			RemovePlayerFromVehicle(pPlayerInfo);
 			ClearSurroundings(pPlayerInfo);
