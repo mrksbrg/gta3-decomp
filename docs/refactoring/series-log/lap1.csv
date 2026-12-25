@@ -175,4 +175,4 @@ lap1-169,src/core/CameraProcess.cpp,smell Complex Conditional,2026-12-25 00:06,9
 lap1-170,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 10:19,5c8c9c285f,7.43,0,2026-12-25 10:21,1e31282283,7.43,undone
 lap1-171,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 10:34,d40978b86b,7.43,0,2026-12-25 10:35,dd033267e9,7.43,undone
 lap1-172,src/peds/PedFall.cpp,function CPed::SetDie,2026-12-25 12:55,0d1184051e,7.57,2,2026-12-25 12:55,defe184304,7.71,kept
-lap1-173,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 12:58,6611f61ac4,2.61,,,,,open
+lap1-173,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 12:58,6611f61ac4,2.61,5,2026-12-25 13:01,ce7b6c4d61,2.89,kept
