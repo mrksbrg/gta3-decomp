@@ -209,6 +209,15 @@ IsNextToLight(float dotX, float dotY)
 	return dotX < 0.0f && dotX > -15.0f && dotY < 3.0f;
 }
 
+static void
+MarkCrossingsAtLight(CEntity *light)
+{
+	int i;
+	for(i = ThePaths.m_numCarPathNodes; i < ThePaths.m_numPathNodes; i++){
+		MarkPedCrossing(i, light);
+	}
+}
+
 void
 CTrafficLights::ScanForLightsOnMap(void)
 {
@@ -242,9 +251,7 @@ CTrafficLights::ScanForLightsOnMap(void)
 			}
 
 			// Check peds
-			for(i = ThePaths.m_numCarPathNodes; i < ThePaths.m_numPathNodes; i++){
-				MarkPedCrossing(i, light);
-			}
+			MarkCrossingsAtLight(light);
 		}
 	}
 }
