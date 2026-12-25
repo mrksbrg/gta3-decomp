@@ -30,11 +30,17 @@ int8 g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
 bool8 gSpecialSuspectLastSeenReport;
 uint32 gMinTimeToNextReport[NUM_CRIME_TYPES];
 
-void
-cAudioManager::InitialisePoliceRadioZones()
+static void
+ClearZoneNames()
 {
 	for (int32 i = 0; i < NUMAUDIOZONES; i++)
 		memset(ZoneSfx[i].m_aName, 0, 8);
+}
+
+void
+cAudioManager::InitialisePoliceRadioZones()
+{
+	ClearZoneNames();
 
 #define SETZONESFX(i, name, sample) \
 	strcpy(ZoneSfx[i].m_aName, name); \
