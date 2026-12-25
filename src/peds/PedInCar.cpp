@@ -87,13 +87,19 @@ FleeFromCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static bool
+WillStealCarBack(CPed *ped)
+{
+	return !(CGeneral::GetRandomNumber() & 1)
+		&& ped->m_nPedType != PEDTYPE_COP
+		&& (!ped->m_pedInObjective->IsPlayer() || !CTheScripts::IsPlayerOnAMission());
+}
+
 static void
 GoAfterCarJacker(CPed *ped, CVehicle *veh)
 {
 	if (ped->m_pedInObjective) {
-		if (!(CGeneral::GetRandomNumber() & 1)
-			&& ped->m_nPedType != PEDTYPE_COP
-			&& (!ped->m_pedInObjective->IsPlayer() || !CTheScripts::IsPlayerOnAMission())) {
+		if (WillStealCarBack(ped)) {
 			ped->ClearObjective();
 			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
 		}
