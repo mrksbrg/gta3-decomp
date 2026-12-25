@@ -360,4 +360,4 @@ lap2-358,src/peds/PedCollide.cpp,smell CollideWithPed has complex conditions,202
 lap2-359,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon has complex conditions,2026-12-25 03:53,bf3a310e30,7.91,1,2026-12-25 03:53,9cf248e55f,8.03,kept
 lap2-360,src/entities/PhysicalImpact.cpp,smell ApplyCollisionAlt has a complex condition,2026-12-25 03:53,2fc927876a,6.09,1,2026-12-25 03:54,77d3b49fae,6.17,kept
 lap2-361,src/peds/PlayerMove.cpp,smell SetRealMoveAnim has complex conditions,2026-12-25 03:54,08f490a480,8.08,1,2026-12-25 03:54,6f2edd48fb,8.1,kept
-lap2-362,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB has a complex condition,2026-12-25 03:54,d5314c3eed,9.45,,,,,open
+lap2-362,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB has a complex condition,2026-12-25 03:54,d5314c3eed,9.45,1,2026-12-25 03:55,71750d66b4,9.48,kept
