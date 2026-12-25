@@ -285,6 +285,23 @@ FindSpeedToReachTop(CPed *ped, CVehicle *car, CColModel *vehColModel)
 	return (carHighestZ - ped->GetPosition().z) / (carLength / car->m_vecMoveSpeed.Magnitude());
 }
 
+#ifdef VC_PED_PORTS
+static void
+AngerGangOfVictim(CPed *ped, CVehicle *car)
+{
+	if (ped->IsGangMember()) {
+		CPed *driver = car->pDriver;
+		if (driver && driver->IsPlayer()
+#ifdef FIX_BUGS
+			&& (ped->CharCreatedBy != MISSION_CHAR || ped->bRespondsToThreats) && (!ped->m_leader || ped->m_leader != driver)
+#endif
+			) {
+			ped->RegisterThreatWithGangPeds(driver);
+		}
+	}
+}
+#endif
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -396,15 +413,6 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 #ifdef VC_PED_PORTS
 	// Killing gang members with car wasn't triggering a fight, until now... Taken from VC.
-	if (IsGangMember()) {
-		CPed *driver = car->pDriver;
-		if (driver && driver->IsPlayer()
-#ifdef FIX_BUGS
-			&& (CharCreatedBy != MISSION_CHAR || bRespondsToThreats) && (!m_leader || m_leader != driver)
-#endif
-			) {
-			RegisterThreatWithGangPeds(driver);
-		}
-	}
+	AngerGangOfVictim(this, car);
 #endif
 }
