@@ -291,6 +291,17 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:56 IDENTICAL `9132bd0b7a500d3aabc39fb6f7354179c10e4f26` refactor(Script5Collective): simplify CTheScripts::SetObjectiveForAllPedsInCollective
+- 2026-12-25 10:56 IDENTICAL `0e1d3643124ed6ca4c52fecebb70701c16b198d0` refactor(Script5Locate): simplify CRunningScript::LocateCarCommand
+- 2026-12-25 10:56 IDENTICAL `f637621b0130e4f061ba47b4c408cdfa55f61844` refactor(Script5Collective): simplify CRunningScript::LocateCollectivePlayerCommand
+- 2026-12-25 10:56 IDENTICAL `4e06ca916acafbeb5674e706469d9e063698cf77` refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCarCommand
+- 2026-12-25 10:56 IDENTICAL `72ac5976fb497508ddaeb83d6e49e66dd55e8c08` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand
+- 2026-12-25 10:55 NOT IDENTICAL `89f17d36ba844c1e4f2bbba5335794d69a5d2e25` refactor(WaterLevelRender): simplify CWaterLevel::RenderWater: src/renderer/WaterLevelRender.cpp:319 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevelRender.cpp with FIX_BUGS off: CWaterLevel::RenderWater differs
+- 2026-12-25 10:55 NOT IDENTICAL `715df73c8ae31e338bfcd3487fcb935911576cc2` refactor(stream): simplify CStream::Open: not the same code in src/audio/oal/stream.cpp: CStream::Open differs; CStream::Open is gone
+- 2026-12-25 10:55 IDENTICAL `4c8b15962691922cae4479785d02faead7213439` refactor(events): simplify HandleKeyDown
+- 2026-12-25 10:55 NOT IDENTICAL `cbf9ed11de90e94d8f63a1fab0fe18bf139950fc` refactor(CollisionTestLine): simplify CCollision::TestLineBox: not the same code in src/collision/CollisionTestLine.cpp: CCollision::TestLineBox differs; CrossesBoxYZ is new
+- 2026-12-25 10:55 NOT IDENTICAL `79359918c4208dd78ae96b919c3361ce43be8288` refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199: not the same code in src/control/Script6.cpp: FindClosestEntity is new; CRunningScript::ProcessCommands1100To1199 differs
+- 2026-12-25 10:55 NOT IDENTICAL `368a3294bd7958ef6515690c30aad64c9ecfa53d` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299: not the same code in src/control/ScriptCommands200.cpp: CRunningScript::ProcessCommands200To299 differs; StoreMissionVehicle is new
 - 2026-12-25 10:51 IDENTICAL `adad288322d6e6c45d63f05ad18d71580d5e5f7d` refactor(CarCtrlSteer): simplify FindSpeedMultiplierForDrivingStyle
 - 2026-12-25 10:51 NOT IDENTICAL `afba39cc048d5bcecc3a9a03c9349905bc13b60d` refactor(AudioLogicVehicle): simplify cAudioManager::ProcessPlayersVehicleEngine: not the same code in src/audio/AudioLogicVehicle.cpp: cAudioManager::ProcessPlayersVehicleEngine differs
 - 2026-12-25 10:51 NOT IDENTICAL `86af046b625ea775f098d3977b8de07bf07c3108` refactor(StreamPlayback): simplify CStream::Update: not the same code in src/audio/oal/StreamPlayback.cpp: CStream::Update differs
