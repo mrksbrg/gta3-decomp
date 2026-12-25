@@ -104,8 +104,11 @@ soon as the map of executed lines includes them.
 | s96 `shots` | `src/weapons/WeaponImpact.cpp` |
 | s97 `rub`, `meet` | `src/entities/PhysicalForces.cpp`, `src/peds/PedCollide.cpp` |
 | s98 `brawl` | `src/peds/PedFight.cpp`, `src/peds/PedFightHit.cpp` |
-| s99 `signs` | `src/renderer/FluffScrollBar.cpp`, `src/renderer/FluffClocks.cpp` |
-| s100 `effects`, `glass` | `src/objects/ParticleObjectUpdate.cpp`, `src/renderer/Glass.cpp`, `src/renderer/GlassPane.cpp` |
+| s102 `signs` | `src/renderer/FluffScrollBar.cpp`, `src/renderer/FluffClocks.cpp` |
+| s103 `effects`, `glass` | `src/objects/ParticleObjectUpdate.cpp`, `src/renderer/Glass.cpp`, `src/renderer/GlassPane.cpp` |
+| s104 `onlook` | `src/peds/PedInvestigate.cpp` |
+| s105 `follow` | `src/peds/PedFormation.cpp`, `src/peds/PedLeader.cpp`. No fault test notices the end of a group and the jump back to the leader, so those lines do not count as used |
+| s106 `scrape` | `src/entities/PhysicalForces.cpp` |
 
 ## Steps that stay in
 
