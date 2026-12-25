@@ -176,6 +176,20 @@ LeaveVehicle(CPed *ped, CVehicle *veh)
 		veh->bLightsOn = false;
 }
 
+static void
+WalkOnAfterExit(CPed *ped, bool startedToRun)
+{
+	// It's a shame...
+#ifdef FIX_BUGS
+	int createdBy = ped->CharCreatedBy;
+#else
+	int createdBy = !ped->CharCreatedBy;
+#endif
+
+	if (createdBy == MISSION_CHAR && !startedToRun)
+		ped->SetMoveState(PEDMOVE_WALK);
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -246,15 +260,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 	ped->m_nStoredMoveState = PEDMOVE_NONE;
 	if (!ped->IsPlayer()) {
-		// It's a shame...
-#ifdef FIX_BUGS
-		int createdBy = ped->CharCreatedBy;
-#else
-		int createdBy = !ped->CharCreatedBy;
-#endif
-
-		if (createdBy == MISSION_CHAR && !startedToRun)
-			ped->SetMoveState(PEDMOVE_WALK);
+		WalkOnAfterExit(ped, startedToRun);
 	}
 }
 
