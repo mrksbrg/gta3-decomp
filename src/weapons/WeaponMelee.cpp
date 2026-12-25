@@ -193,6 +193,15 @@ AimLowAtLyingPed(CPed *victimPed, CColModel *&victimPedCol)
 		victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
 }
 
+static bool
+IsPlayingSecondAttack(CEntity *shooter, CWeaponInfo *info)
+{
+	bool anim2Playing = false;
+	if ( RpAnimBlendClumpGetAssociation(shooter->GetClump(), info->m_Anim2ToPlay) )
+		anim2Playing = true;
+	return anim2Playing;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -200,9 +209,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 	CWeaponInfo *info = GetInfo();
 
-	bool anim2Playing = false;
-	if ( RpAnimBlendClumpGetAssociation(shooter->GetClump(), info->m_Anim2ToPlay) )
-		anim2Playing = true;
+	bool anim2Playing = IsPlayingSecondAttack(shooter, info);
 
 	ASSERT(shooter->IsPed());
 
