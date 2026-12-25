@@ -811,10 +811,16 @@ CPed::FlagToDestroyWhenNextProcessed(void)
 	m_pVehicleAnim = nil;
 }
 
+static bool
+IsUnableToSolicit(CPed *ped)
+{
+	return ped->m_nPedState == PED_SOLICIT || !ped->IsPedInControl() || !ped->m_carInObjective;
+}
+
 void
 CPed::SetSolicit(uint32 time)
 {
-	if (m_nPedState == PED_SOLICIT || !IsPedInControl() || !m_carInObjective)
+	if (IsUnableToSolicit(this))
 		return;
 
 	if (CharCreatedBy != MISSION_CHAR && m_carInObjective->m_nNumGettingIn == 0
