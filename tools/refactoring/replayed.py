@@ -1326,9 +1326,21 @@ def cannot_run(f, before, after, now, then, gone, new, roots):
     return out
 
 
-def reads_unset(f, before, after, roots, every=True):
+def only_seemed_unset(cc, old, new, f, before, after, tip, whole):
+    """Did the compiler warn of this function before the step, and no longer after it, only because it sees more now? If
+    the function says the same at every place (the caller has to ask logic.py that) and the new one certainly sets
+    each variable before it reads it, then so did the old one. The warning proves this only if nobody else gets at the
+    variable: with its address or a reference to it handed over, the compiler no longer warns, set or not."""
+    import logic
+    name = before.name
+    if name in unset.KNOWN or name in unset.functions(cc, new, f):
+        return False
+    return all(not logic.newly_handled(before, after, v, f, tip, whole) for v in unset.warned(cc, old, f).get(name, [None]) if v) and bool(unset.warned(cc, old, f).get(name))
+
+
+def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: False):
     """[why] for the changed functions that may read a variable before it is set and do not keep
-    their compiled code."""
+    their compiled code. `same`: does logic.py find both versions of the step the same?"""
     fs, gs = splits.functions(before), splits.functions(after)
     kept = {(x.name, x.text) for x in fs} & {(x.name, x.text) for x in gs}
     changed = {x.name for x in fs + gs if (x.name, x.text) not in kept}
@@ -1339,6 +1351,12 @@ def reads_unset(f, before, after, roots, every=True):
     odd = dict(unset.functions(cc, new, f))
     odd.update(unset.functions(cc, old, f))
     odd = {k: v for k, v in odd.items() if k in changed and (every or k in unset.KNOWN)}
+    if not odd:
+        return []
+    alone = lambda k, gs: [x for x in gs if x.name == k] if sum(x.name == k for x in gs) == 1 else []  # noqa: E731
+    fine = {k for k in odd if alone(k, fs) and alone(k, gs) and only_seemed_unset(cc, old, new, f, alone(k, fs)[0], alone(k, gs)[0], tip, (before, after))}
+    if fine and same():
+        odd = {k: v for k, v in odd.items() if k not in fine}
     if not odd:
         return []
     a, b = (unset.code_of(cc, root, f) for root in (old, new))
@@ -1379,6 +1397,11 @@ def check(files, base="HEAD", tip=None, every_unset=True):
     except members.Refused as e:
         problems.append(str(e))
     roots = folders(base, tip)
+
+    @functools.lru_cache(None)
+    def same():
+        import logic
+        return not logic.check(files, base, tip)
     for f in files:
         before, after = show(base, f), clean(splits.text_of(f, tip))
         if not before or not after:
@@ -1423,7 +1446,7 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         if all(l.runs for l in gone + new):  # it takes a few seconds to compile
             if unset.has_rule(tip) and roots():
                 problems += unset.handed_over(*(roots() + (f,)))
-            problems += reads_unset(f, before, after, roots, every_unset)
+            problems += reads_unset(f, before, after, roots, every_unset, tip, same)
     for l in gone + new:
         if not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))
