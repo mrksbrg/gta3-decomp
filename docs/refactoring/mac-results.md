@@ -298,6 +298,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 12:15 NOT IDENTICAL `f089d4b471c762292c31dacfb33d354ec4c62693` refactor(Script5): simplify CTheScripts::LoadAllScripts: not the same code in src/control/Script5.cpp: ??_C@_0BE@DHLPFABL@FindSwappedBuilding@ is new; CTheScripts::LoadAllScripts differs
 - 2026-12-25 12:05 IDENTICAL `bde721497c6486f340a248d997365213936ae37c` refactor(CranePickUp): simplify PickUpVehicle
 - 2026-12-25 12:05 IDENTICAL `9d3c4f5be41d2faf8c51e20c0a035f5d4a0b33db` refactor(CranePickUp): simplify PickUpIfUseful
 - 2026-12-25 12:00 IDENTICAL `7a6b70b2a7441d3fd7344fe7f9e9e0d2b5ee7cc0` refactor(PolRadio): simplify cAudioManager::ResetPoliceRadio
