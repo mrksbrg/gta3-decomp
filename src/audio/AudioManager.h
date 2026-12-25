@@ -501,6 +501,7 @@ public:
 	// misc
 	void ProcessWeather(int32 id);
 	void ProcessFrontEnd();
+	void PlayFrontEndSample(uint32 nCounter, bool8 stereo, bool8 frontendBank);
 	void ProcessCrane();
 	void ProcessProjectiles();
 	void PlayProjectileSound(uint8 i, uint8 Vol);
