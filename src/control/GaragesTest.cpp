@@ -117,18 +117,24 @@ IsSphereWithinMargin2D(CGarage *pGarage, CVector pos, float radius, float fMargi
 		pos.y + radius > pGarage->m_fY1 - fMargin && pos.y - radius < pGarage->m_fY2 + fMargin;
 }
 
+static bool
+IsAnySphereWithinMargin2D(CGarage *garage, CEntity *pEntity, CColModel *pColModel, float fMargin)
+{
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		if (IsSphereWithinMargin2D(garage, pos, radius, fMargin))
+			return true;
+	}
+	return false;
+}
+
 bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
 {
 	if (IsNearFloor(this, pEntity, fMargin))
 		return false;
 	CColModel* pColModel = pEntity->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereWithinMargin2D(this, pos, radius, fMargin))
-			return false;
-	}
-	return true;
+	return !IsAnySphereWithinMargin2D(this, pEntity, pColModel, fMargin);
 }
 
 bool CGarage::IsGarageEmpty()
