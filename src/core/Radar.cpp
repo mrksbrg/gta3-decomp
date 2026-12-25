@@ -242,6 +242,21 @@ ShowBlipTrace(int blipId, const CVector2D &out, uint32 color, const CVector &bli
 #endif
 }
 
+static void
+DrawEntityBlip(int blipId, CEntity *blipEntity, CVector2D &in, CVector2D &out)
+{
+	uint32 color = CRadar::GetRadarTraceColour(CRadar::ms_RadarTrace[blipId].m_nColor, CRadar::ms_RadarTrace[blipId].m_bDim);
+	ShowMarkerForDebugging(blipId, blipEntity->GetPosition(), color);
+	if (HasVisibleBlip(blipId)) {
+		float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
+		if (CRadar::ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
+			CRadar::DrawRadarSprite(CRadar::ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CRadar::CalculateBlipAlpha(dist));
+		} else {
+			ShowBlipTrace(blipId, out, color, blipEntity->GetPosition());
+		}
+	}
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -285,16 +300,7 @@ void CRadar::DrawBlips()
 
 						FindBlipEntity(blipId, blipEntity);
 						if (blipEntity) {
-							uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
-							ShowMarkerForDebugging(blipId, blipEntity->GetPosition(), color);
-							if (HasVisibleBlip(blipId)) {
-								float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
-								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
-									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
-								} else {
-									ShowBlipTrace(blipId, out, color, blipEntity->GetPosition());
-								}
-							}
+							DrawEntityBlip(blipId, blipEntity, in, out);
 						}
 					}
 					break;
@@ -331,15 +337,7 @@ void CRadar::DrawBlips()
 						FindBlipEntity(blipId, blipEntity);
 
 						if (blipEntity) {
-							uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
-							ShowMarkerForDebugging(blipId, blipEntity->GetPosition(), color);
-							if (HasVisibleBlip(blipId)) {
-								float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
-								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
-									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
-								else
-									ShowBlipTrace(blipId, out, color, blipEntity->GetPosition());
-							}
+							DrawEntityBlip(blipId, blipEntity, in, out);
 						}
 					}
 					break;
