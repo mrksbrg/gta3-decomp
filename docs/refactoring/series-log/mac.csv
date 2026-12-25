@@ -123,3 +123,4 @@ mac-121,src/audio/RadioDisplay.cpp,smell Overall Code Complexity,2026-12-25 12:3
 mac-122,src/control/GaragesTest.cpp,smell Overall Code Complexity,2026-12-25 13:06,a1c59084c5,8.15,5,2026-12-25 13:08,56c9000269,8.67,kept
 mac-123,src/control/CarCtrlEmergency.cpp,smell Overall Code Complexity,2026-12-25 13:58,d07c2ab297,9.29,5,2026-12-25 14:00,49cd42fe7d,9.68,kept
 mac-124,src/renderer/Antennas.cpp,smell Overall Code Complexity,2026-12-25 14:18,e0ddde72f8,9.84,2,2026-12-25 14:18,0f6c6d3083,10.0,kept
+mac-125,src/renderer/RendererSectorLists.cpp,smell Overall Code Complexity,2026-12-25 14:23,df3cab3c3e,8.81,,,,,open
