@@ -467,6 +467,155 @@ CGarage::UpdateKeepCarGarage(void)
 	}
 }
 
+void
+CGarage::UpdateRespray(void)
+{
+	switch (m_eGarageState) {
+	case GS_OPENED:
+		if (IsStaticPlayerCarEntirelyInside() && !IsAnyOtherCarTouchingGarage(FindPlayerVehicle())) {
+			if (CGarages::IsCarSprayable(FindPlayerVehicle())) {
+				if (CWorld::Players[CWorld::PlayerInFocus].m_nMoney >= RESPRAY_PRICE || CGarages::RespraysAreFree) {
+					m_eGarageState = GS_CLOSING;
+					CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
+					FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
+				}
+				else {
+					CGarages::TriggerMessage("GA_3", -1, 4000, -1); // No more freebies. $1000 to respray!
+					m_eGarageState = GS_OPENEDCONTAINSCAR;
+					DMAudio.PlayFrontEndSound(SOUND_GARAGE_NO_MONEY, 1);
+				}
+			}
+			else {
+				CGarages::TriggerMessage("GA_1", -1, 4000, -1); // Whoa! I don't touch nothing THAT hot!
+				m_eGarageState = GS_OPENEDCONTAINSCAR;
+				DMAudio.PlayFrontEndSound(SOUND_GARAGE_BAD_VEHICLE, 1);
+			}
+		}
+		if (FindPlayerVehicle()) {
+			if (CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
+				CWorld::CallOffChaseForArea(
+					m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
+					m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
+					m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
+					m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
+		}
+		break;
+	case GS_CLOSING:
+		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+		if (m_fDoorPos == 0.0f) {
+			m_eGarageState = GS_FULLYCLOSED;
+			m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_RESPRAY;
+			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
+			CStats::CheckPointReachedSuccessfully();
+		}
+		UpdateDoorsHeight();
+#ifdef FIX_BUGS
+		if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar())
+#else
+		if (FindPlayerVehicle())
+#endif
+			((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
+		CWorld::CallOffChaseForArea(
+			m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
+			m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
+			m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
+			m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
+		break;
+	case GS_FULLYCLOSED:
+		if (CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction) {
+			m_eGarageState = GS_OPENING;
+			DMAudio.PlayFrontEndSound(SOUND_GARAGE_OPENING, 1);
+			bool bTakeMoney = false;
+			if (FindPlayerPed()->m_pWanted->GetWantedLevel() != 0)
+				bTakeMoney = true;
+			FindPlayerPed()->m_pWanted->Reset();
+			CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
+			FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
+#ifdef FIX_BUGS
+			bool bChangedColour = false;
+#else
+			bool bChangedColour;
+#endif
+			if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar()) {
+				if (FindPlayerVehicle()->m_fHealth < FREE_RESPRAY_HEALTH_THRESHOLD)
+					bTakeMoney = true;
+				FindPlayerVehicle()->m_fHealth = 1000.0f;
+				((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
+				((CAutomobile*)(FindPlayerVehicle()))->Fix();
+				if (FindPlayerVehicle()->GetUp().z < 0.0f) {
+					FindPlayerVehicle()->GetUp() = -FindPlayerVehicle()->GetUp();
+					FindPlayerVehicle()->GetRight() = -FindPlayerVehicle()->GetRight();
+				}
+				bChangedColour = false;
+				if (!((CAutomobile*)(FindPlayerVehicle()))->bFixedColour) {
+					uint8 colour1, colour2;
+					uint16 attempt;
+					FindPlayerVehicle()->GetModelInfo()->ChooseVehicleColour(colour1, colour2);
+					for (attempt = 0; attempt < 10; attempt++) {
+						if (colour1 != FindPlayerVehicle()->m_currentColour1 || colour2 != FindPlayerVehicle()->m_currentColour2)
+							break;
+						FindPlayerVehicle()->GetModelInfo()->ChooseVehicleColour(colour1, colour2);
+					}
+					bChangedColour = (attempt < 10);
+					FindPlayerVehicle()->m_currentColour1 = colour1;
+					FindPlayerVehicle()->m_currentColour2 = colour2;
+					if (bChangedColour) {
+						for (int i = 0; i < NUM_PARTICLES_IN_RESPRAY; i++) {
+							CVector pos;
+#ifdef FIX_BUGS
+							pos.x = CGeneral::GetRandomNumberInRange(m_fX1 + 0.5f, m_fX2 - 0.5f);
+							pos.y = CGeneral::GetRandomNumberInRange(m_fY1 + 0.5f, m_fY2 - 0.5f);
+							pos.z = CGeneral::GetRandomNumberInRange(m_fDoor1Z - 3.0f, m_fDoor1Z + 1.0f);
+#else
+							// wtf is this
+							pos.x = m_fX1 + 0.5f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * (m_fX2 - m_fX1 - 1.0f);
+							pos.y = m_fY1 + 0.5f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * (m_fY2 - m_fY1 - 1.0f);
+							pos.z = m_fDoor1Z - 3.0f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * 4.0f;
+#endif
+							CParticle::AddParticle(PARTICLE_GARAGEPAINT_SPRAY, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, CVehicleModelInfo::ms_vehicleColourTable[colour1]);
+						}
+					}
+				}
+				CenterCarInGarage(FindPlayerVehicle());
+			}
+			if (bTakeMoney) {
+				if (!CGarages::RespraysAreFree)
+					CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - RESPRAY_PRICE);
+				CGarages::TriggerMessage("GA_2", -1, 4000, -1); // New engine and paint job. The cops won't recognize you!
+			}
+			else if (bChangedColour) {
+				if (CGeneral::GetRandomTrueFalse())
+					CGarages::TriggerMessage("GA_15", -1, 4000, -1); // Hope you like the new color.
+				else
+					CGarages::TriggerMessage("GA_16", -1, 4000, -1); // Respray is complementary.
+			}
+			m_bResprayHappened = true;
+		}
+		CWorld::CallOffChaseForArea(
+			m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
+			m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
+			m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
+			m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
+		break;
+	case GS_OPENING:
+		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+		if (m_fDoorPos == m_fDoorHeight) {
+			m_eGarageState = GS_OPENEDCONTAINSCAR;
+			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
+		}
+		UpdateDoorsHeight();
+		break;
+	case GS_OPENEDCONTAINSCAR:
+		if (IsPlayerOutsideGarage())
+			m_eGarageState = GS_OPENED;
+		break;
+	//case GS_CLOSEDCONTAINSCAR:
+	//case GS_AFTERDROPOFF:
+	default:
+		break;
+	}
+}
+
 void CGarage::Update()
 {
 	if (m_eGarageType != GARAGE_CRUSHER) {
@@ -507,150 +656,7 @@ void CGarage::Update()
 		return;
 	switch (m_eGarageType) {
 	case GARAGE_RESPRAY:
-		switch (m_eGarageState) {
-		case GS_OPENED:
-			if (IsStaticPlayerCarEntirelyInside() && !IsAnyOtherCarTouchingGarage(FindPlayerVehicle())) {
-				if (CGarages::IsCarSprayable(FindPlayerVehicle())) {
-					if (CWorld::Players[CWorld::PlayerInFocus].m_nMoney >= RESPRAY_PRICE || CGarages::RespraysAreFree) {
-						m_eGarageState = GS_CLOSING;
-						CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
-						FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
-					}
-					else {
-						CGarages::TriggerMessage("GA_3", -1, 4000, -1); // No more freebies. $1000 to respray!
-						m_eGarageState = GS_OPENEDCONTAINSCAR;
-						DMAudio.PlayFrontEndSound(SOUND_GARAGE_NO_MONEY, 1);
-					}
-				}
-				else {
-					CGarages::TriggerMessage("GA_1", -1, 4000, -1); // Whoa! I don't touch nothing THAT hot!
-					m_eGarageState = GS_OPENEDCONTAINSCAR;
-					DMAudio.PlayFrontEndSound(SOUND_GARAGE_BAD_VEHICLE, 1);
-				}
-			}
-			if (FindPlayerVehicle()) {
-				if (CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
-					CWorld::CallOffChaseForArea(
-						m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
-						m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
-						m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
-						m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
-			}
-			break;
-		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
-			if (m_fDoorPos == 0.0f) {
-				m_eGarageState = GS_FULLYCLOSED;
-				m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_RESPRAY;
-				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-				CStats::CheckPointReachedSuccessfully();
-			}
-			UpdateDoorsHeight();
-#ifdef FIX_BUGS
-			if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar())
-#else
-			if (FindPlayerVehicle())
-#endif
-				((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
-			CWorld::CallOffChaseForArea(
-				m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
-				m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
-				m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
-				m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
-			break;
-		case GS_FULLYCLOSED:
-			if (CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction) {
-				m_eGarageState = GS_OPENING;
-				DMAudio.PlayFrontEndSound(SOUND_GARAGE_OPENING, 1);
-				bool bTakeMoney = false;
-				if (FindPlayerPed()->m_pWanted->GetWantedLevel() != 0)
-					bTakeMoney = true;
-				FindPlayerPed()->m_pWanted->Reset();
-				CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
-				FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
-#ifdef FIX_BUGS
-				bool bChangedColour = false;
-#else
-				bool bChangedColour;
-#endif
-				if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar()) {
-					if (FindPlayerVehicle()->m_fHealth < FREE_RESPRAY_HEALTH_THRESHOLD)
-						bTakeMoney = true;
-					FindPlayerVehicle()->m_fHealth = 1000.0f;
-					((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
-					((CAutomobile*)(FindPlayerVehicle()))->Fix();
-					if (FindPlayerVehicle()->GetUp().z < 0.0f) {
-						FindPlayerVehicle()->GetUp() = -FindPlayerVehicle()->GetUp();
-						FindPlayerVehicle()->GetRight() = -FindPlayerVehicle()->GetRight();
-					}
-					bChangedColour = false;
-					if (!((CAutomobile*)(FindPlayerVehicle()))->bFixedColour) {
-						uint8 colour1, colour2;
-						uint16 attempt;
-						FindPlayerVehicle()->GetModelInfo()->ChooseVehicleColour(colour1, colour2);
-						for (attempt = 0; attempt < 10; attempt++) {
-							if (colour1 != FindPlayerVehicle()->m_currentColour1 || colour2 != FindPlayerVehicle()->m_currentColour2)
-								break;
-							FindPlayerVehicle()->GetModelInfo()->ChooseVehicleColour(colour1, colour2);
-						}
-						bChangedColour = (attempt < 10);
-						FindPlayerVehicle()->m_currentColour1 = colour1;
-						FindPlayerVehicle()->m_currentColour2 = colour2;
-						if (bChangedColour) {
-							for (int i = 0; i < NUM_PARTICLES_IN_RESPRAY; i++) {
-								CVector pos;
-#ifdef FIX_BUGS
-								pos.x = CGeneral::GetRandomNumberInRange(m_fX1 + 0.5f, m_fX2 - 0.5f);
-								pos.y = CGeneral::GetRandomNumberInRange(m_fY1 + 0.5f, m_fY2 - 0.5f);
-								pos.z = CGeneral::GetRandomNumberInRange(m_fDoor1Z - 3.0f, m_fDoor1Z + 1.0f);
-#else
-								// wtf is this
-								pos.x = m_fX1 + 0.5f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * (m_fX2 - m_fX1 - 1.0f);
-								pos.y = m_fY1 + 0.5f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * (m_fY2 - m_fY1 - 1.0f);
-								pos.z = m_fDoor1Z - 3.0f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * 4.0f;
-#endif
-								CParticle::AddParticle(PARTICLE_GARAGEPAINT_SPRAY, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, CVehicleModelInfo::ms_vehicleColourTable[colour1]);
-							}
-						}
-					}
-					CenterCarInGarage(FindPlayerVehicle());
-				}
-				if (bTakeMoney) {
-					if (!CGarages::RespraysAreFree)
-						CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - RESPRAY_PRICE);
-					CGarages::TriggerMessage("GA_2", -1, 4000, -1); // New engine and paint job. The cops won't recognize you!
-				}
-				else if (bChangedColour) {
-					if (CGeneral::GetRandomTrueFalse())
-						CGarages::TriggerMessage("GA_15", -1, 4000, -1); // Hope you like the new color.
-					else
-						CGarages::TriggerMessage("GA_16", -1, 4000, -1); // Respray is complementary.
-				}
-				m_bResprayHappened = true;
-			}
-			CWorld::CallOffChaseForArea(
-				m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
-				m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
-				m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
-				m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
-			break;
-		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-			if (m_fDoorPos == m_fDoorHeight) {
-				m_eGarageState = GS_OPENEDCONTAINSCAR;
-				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-			}
-			UpdateDoorsHeight();
-			break;
-		case GS_OPENEDCONTAINSCAR:
-			if (IsPlayerOutsideGarage())
-				m_eGarageState = GS_OPENED;
-			break;
-		//case GS_CLOSEDCONTAINSCAR:
-		//case GS_AFTERDROPOFF:
-		default:
-			break;
-		}
+		UpdateRespray();
 		break;
 	case GARAGE_BOMBSHOP1:
 	case GARAGE_BOMBSHOP2:
