@@ -656,11 +656,17 @@ SayPursuit(CCopPed *cop)
 	}
 }
 
+static bool
+IsReadyToPatrol(CCopPed *cop)
+{
+	return cop->m_pMyVehicle->pDriver == cop && cop->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
+		cop->CanPedDriveOff() && cop->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE;
+}
+
 static void
 DriveOffOnPatrol(CCopPed *cop)
 {
-	if (cop->m_pMyVehicle->pDriver == cop && cop->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
-		cop->CanPedDriveOff() && cop->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE) {
+	if (IsReadyToPatrol(cop)) {
 
 		CCarCtrl::JoinCarWithRoadSystem(cop->m_pMyVehicle);
 		cop->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
