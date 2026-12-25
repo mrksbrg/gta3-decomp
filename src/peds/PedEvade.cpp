@@ -136,6 +136,12 @@ GetDirectionAwayFromDanger(CPhysical *reason, float angleToFace)
 	return angleToFace;
 }
 
+static bool
+IsHonkingCar(CPhysical *reason)
+{
+	return reason->IsVehicle() && ((CVehicle*)reason)->IsCar() && ((CVehicle*)reason)->m_nCarHornTimer != 0;
+}
+
 void
 CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 {
@@ -155,13 +161,10 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 	if (neededTurn > PI)
 		neededTurn = TWOPI - neededTurn;
 
-	if (reason->IsVehicle() && ((CVehicle*)reason)->IsCar()) {
-		CVehicle *veh = (CVehicle*)reason;
-		if (veh->m_nCarHornTimer != 0) {
-			vehPressedHorn = true;
-			if (!IsPlayer())
-				animType = 1;
-		}
+	if (IsHonkingCar(reason)) {
+		vehPressedHorn = true;
+		if (!IsPlayer())
+			animType = 1;
 	}
 
 	if (CanSeeDanger(reason, animType, neededTurn, vehPressedHorn)) {
