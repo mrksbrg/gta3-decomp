@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 19:30 NOT IDENTICAL `e84ef1cf699347b5d78f4fe8c88df6aee4b59dae` refactor(Script5Collective): simplify CTheScripts::AddPedsInVehicleToCollective: src/control/Script5Collective.cpp:507 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: not the same code in src/control/Script5Collective.cpp with GTA_SCRIPT_COLLECTIVE on: CTheScripts::AddPedsInVehicleToCollective differs
 - 2026-12-25 19:30 NOT IDENTICAL `12624a1609986ceeaf04951ef060723d38ff3993` refactor(GenericGameStorage): simplify FixGarages: src/save/GenericGameStorage.cpp:827 is outside functions and no plain declaration: for (int32 i = 0; i < NUM_GARAGES; i++)
 - 2026-12-25 19:30 NOT IDENTICAL `5509148a6fa405e0c8c3fc72e82a957f1b14ee74` refactor(Renderer): simplify CRenderer::PreRender: not the same code in src/renderer/Renderer.cpp: CRenderer::PreRender differs
 - 2026-12-25 19:30 NOT IDENTICAL `04a5aea4e09f2a165e617825ecf7de6cd4b10490` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessShopScriptObject: src/audio/AudioLogicScriptPlaces.cpp:384 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/audio/AudioLogicScriptPlaces.cpp with FIX_BUGS off: cAudioManager::ProcessShopTill is new
