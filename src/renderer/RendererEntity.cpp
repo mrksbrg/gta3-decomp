@@ -109,6 +109,20 @@ IsObjectOrDummy(CEntity *e)
 {
 	return e->IsObject() || e->IsDummy();
 }
+
+static bool
+IsObjectOrVehicleSwitchedOff(CEntity *e)
+{
+	if(IsObjectOrDummy(e)){
+		if(gbDontRenderObjects)
+			return true;
+	}else if(e->IsVehicle()){
+		// re3 addition
+		if(gbDontRenderVehicles)
+			return true;
+	}
+	return false;
+}
 #endif
 
 void
@@ -143,14 +157,8 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 			return;
 	}
 #ifndef MASTER
-	else if(IsObjectOrDummy(e)){
-		if(gbDontRenderObjects)
-			return;
-	}else if(e->IsVehicle()){
-		// re3 addition
-		if(gbDontRenderVehicles)
-			return;
-	}
+	else if(IsObjectOrVehicleSwitchedOff(e))
+		return;
 #endif
 
 	PUSH_RENDERGROUP(CModelInfo::GetModelInfo(e->GetModelIndex())->GetModelName());
