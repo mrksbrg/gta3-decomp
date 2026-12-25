@@ -108,6 +108,16 @@ SpreadMolotovFlames(uint8 iteration, const CVector &position, const float &zShif
 	}
 }
 
+static void
+SmokeAfterCarExplosion(CEntity *const &victim, const CVector &position, RwRGBA &color)
+{
+	if (victim != nil)
+		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, victim->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, CGeneral::GetRandomNumberInRange(0.5f, 0.8f), color);
+	CVector pos = position;
+	pos.z += 1.0f;
+	CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, pos, CVector(0.0f, 0.0f, 0.11f), nil, CGeneral::GetRandomNumberInRange(0.5f, 2.0f), color);
+}
+
 void
 CExplosion::Update()
 {
@@ -165,11 +175,7 @@ CExplosion::Update()
 
 					CCoronas::RegisterCorona((uintptr)&explosion + 1, 30, 15, 0, 255, explosion.m_vecPosition, explosion.m_fRadius, 80.0f, gpCoronaTexture[7], CCoronas::TYPE_STAR, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 				} else if (explosion.m_nIteration & 1) {
-					if (explosion.m_pVictimEntity != nil)
-						CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, explosion.m_pVictimEntity->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, CGeneral::GetRandomNumberInRange(0.5f, 0.8f), color);
-					CVector pos = explosion.m_vecPosition;
-					pos.z += 1.0f;
-					CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, pos, CVector(0.0f, 0.0f, 0.11f), nil, CGeneral::GetRandomNumberInRange(0.5f, 2.0f), color);
+					SmokeAfterCarExplosion(explosion.m_pVictimEntity, explosion.m_vecPosition, color);
 				}
 				break;
 			case EXPLOSION_TANK_GRENADE:
