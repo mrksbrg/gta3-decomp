@@ -54,3 +54,5 @@ src/renderer/RendererShared.h,src/renderer/Renderer.cpp,604fb2ae67
 src/audio/SampleBanks.cpp,src/audio/sampman_oal.cpp,7f27e72509
 src/audio/SampleReverb.cpp,src/audio/sampman_oal.cpp,7f27e72509
 src/audio/oal/StreamPlayback.cpp,src/audio/oal/stream.cpp,f3ea957c3d
+src/audio/SampleManagerStart.cpp,src/audio/sampman_oal.cpp,d6d35c697f
+src/audio/SampleMp3.h,src/audio/sampman_oal.cpp,d6d35c697f
