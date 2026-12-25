@@ -23,6 +23,17 @@ extern int32 gNumRetunePresses;
 extern int32 gRetuneCounter;
 
 static void
+MoveToNextStation(int8 &pRetune)
+{
+	if(pRetune == RADIO_OFF) {
+		pRetune = HEAD_RADIO;
+	} else if(pRetune < USERTRACK) {
+		pRetune = pRetune + 1;
+	}
+	if(pRetune == USERTRACK) pRetune = RADIO_OFF;
+}
+
+static void
 CountStationsForward(const int curRadio, int8 &pRetune, int8 gStreamedSound)
 {
 	int8 gRetuneCounter;
@@ -34,12 +45,7 @@ CountStationsForward(const int curRadio, int8 &pRetune, int8 gStreamedSound)
 		pRetune = STREAMED_SOUND_CITY_AMBIENT; // which is RADIO_OFF
 
 	while(gRetuneCounter) {
-		if(pRetune == RADIO_OFF) {
-			pRetune = HEAD_RADIO;
-		} else if(pRetune < USERTRACK) {
-			pRetune = pRetune + 1;
-		}
-		if(pRetune == USERTRACK) pRetune = RADIO_OFF;
+		MoveToNextStation(pRetune);
 
 		--gRetuneCounter;
 	}
