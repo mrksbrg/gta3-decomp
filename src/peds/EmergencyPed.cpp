@@ -61,6 +61,23 @@ GoToSeekTarget(CEmergencyPed *ped)
 	}
 }
 
+static void
+DoEmergencyWork(CEmergencyPed *ped)
+{
+	switch (ped->m_nPedType) {
+		case PEDTYPE_EMERGENCY:
+			if (ped->IsPedInControl() || ped->m_nPedState == PED_DRIVING)
+				ped->MedicAI();
+			break;
+		case PEDTYPE_FIREMAN:
+			if (ped->IsPedInControl())
+				ped->FiremanAI();
+			break;
+		default:
+			return;
+	}
+}
+
 void
 CEmergencyPed::ProcessControl(void)
 {
@@ -79,18 +96,7 @@ CEmergencyPed::ProcessControl(void)
 
 		GoToSeekTarget(this);
 
-		switch (m_nPedType) {
-			case PEDTYPE_EMERGENCY:
-				if (IsPedInControl() || m_nPedState == PED_DRIVING)
-					MedicAI();
-				break;
-			case PEDTYPE_FIREMAN:
-				if (IsPedInControl())
-					FiremanAI();
-				break;
-			default:
-				return;
-		}
+		DoEmergencyWork(this);
 	}
 }
 
