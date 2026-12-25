@@ -188,6 +188,22 @@ ForgetStationOfLastCar(cMusicManager *manager, wchar *&pCurrentStation)
 		pCurrentStation = nil;
 }
 
+static bool
+UpdateShownStation(cMusicManager *manager, wchar *string, wchar *&pCurrentStation, uint8 &cDisplay)
+{
+	if(IsNewStation(manager, string, pCurrentStation)) {
+		StartShowingStation(string, pCurrentStation, cDisplay);
+	} else {
+		if(cDisplay == 0) return false;
+#ifdef FIX_BUGS
+		cDisplay -= CTimer::GetLogicalFramesPassed();
+#else
+		cDisplay--;
+#endif
+	}
+	return true;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -252,16 +268,8 @@ cMusicManager::DisplayRadioStationName()
 	default: return;
 	};
 
-	if(IsNewStation(this, string, pCurrentStation)) {
-		StartShowingStation(string, pCurrentStation, cDisplay);
-	} else {
-		if(cDisplay == 0) return;
-#ifdef FIX_BUGS
-		cDisplay -= CTimer::GetLogicalFramesPassed();
-#else
-		cDisplay--;
-#endif
-	}
+	if(!UpdateShownStation(this, string, pCurrentStation, cDisplay))
+		return;
 
 	SetStationNameStyle();
 #ifdef FIX_BUGS
