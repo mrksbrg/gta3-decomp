@@ -234,61 +234,61 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 			continue;
 
 		CVector victimPedPos = victimPed->GetPosition();
-		if ( SQR(victimPedRadius) > (victimPedPos-fireSource).MagnitudeSqr() )
+		if ( !(SQR(victimPedRadius) > (victimPedPos-fireSource).MagnitudeSqr()) )
+			continue;
+
+		CVector collisionDist;
+
+		FindSphereHit(victimPedCol, victimPedPos, fireSource, info, collisionDist, collided);
+
+		if ( !(IsPlayerGettingUp(victimPed)) )
 		{
-			CVector collisionDist;
-
-			FindSphereHit(victimPedCol, victimPedPos, fireSource, info, collisionDist, collided);
-
-			if ( !(IsPlayerGettingUp(victimPed)) )
+			if ( collided )
 			{
-				if ( collided )
+				float victimPedHealth = victimPed->m_fHealth;
+				CVector bloodPos = fireSource + (collisionDist*0.7f);
+
+				CVector2D posOffset(shooterPed->GetPosition().x-victimPedPos.x, shooterPed->GetPosition().y-victimPedPos.y);
+
+				int32 localDir = victimPed->GetLocalDirection(posOffset);
+
+				bool isBat = m_eWeaponType == WEAPONTYPE_BASEBALLBAT;
+
+				if ( !victimPed->DyingOrDead() )
+					victimPed->ReactToAttack(shooterPed);
+
+				DefendFromMelee(victimPed, localDir, isBat);
+
+				if ( !victimPed->DyingOrDead() )
 				{
-					float victimPedHealth = victimPed->m_fHealth;
-					CVector bloodPos = fireSource + (collisionDist*0.7f);
+					InflictMeleeDamage(this, info, shooterPed, victimPed, isBat, anim2Playing, localDir);
+				}
 
-					CVector2D posOffset(shooterPed->GetPosition().x-victimPedPos.x, shooterPed->GetPosition().y-victimPedPos.y);
+				AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
 
-					int32 localDir = victimPed->GetLocalDirection(posOffset);
-
-					bool isBat = m_eWeaponType == WEAPONTYPE_BASEBALLBAT;
-
-					if ( !victimPed->DyingOrDead() )
-						victimPed->ReactToAttack(shooterPed);
-
-					DefendFromMelee(victimPed, localDir, isBat);
-
-					if ( !victimPed->DyingOrDead() )
-					{
-						InflictMeleeDamage(this, info, shooterPed, victimPed, isBat, anim2Playing, localDir);
-					}
-
-					AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
-
-					if ( !victimPed->OnGround() )
-					{
-						if ( IsKnockedDown(victimPedHealth, isBat, victimPed) )
-						{
-							posOffset.Normalise();
-							victimPed->bIsStanding = false;
-							victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
-
-							FallFromHit(victimPed, isBat, localDir);
-
-							SeekVictim(shooterPed, victimPed);
-						}
-					}
-					else if (DiesOnGround(victimPed, anim2Playing))
+				if ( !victimPed->OnGround() )
+				{
+					if ( IsKnockedDown(victimPedHealth, isBat, victimPed) )
 					{
 						posOffset.Normalise();
 						victimPed->bIsStanding = false;
 						victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+
+						FallFromHit(victimPed, isBat, localDir);
+
+						SeekVictim(shooterPed, victimPed);
 					}
-
-					m_eWeaponState = WEAPONSTATE_MELEE_MADECONTACT;
-
-					ReportAssault(shooterPed, victimPed);
 				}
+				else if (DiesOnGround(victimPed, anim2Playing))
+				{
+					posOffset.Normalise();
+					victimPed->bIsStanding = false;
+					victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+				}
+
+				m_eWeaponState = WEAPONSTATE_MELEE_MADECONTACT;
+
+				ReportAssault(shooterPed, victimPed);
 			}
 		}
 	}
