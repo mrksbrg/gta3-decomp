@@ -515,6 +515,28 @@ BecomePassenger(CPed *ped, CVehicle *veh)
 #endif
 }
 
+#ifdef VC_PED_PORTS
+static void
+TakeOutLeavingDriver(CVehicle *veh, CPed *driver)
+{
+	if (driver->CharCreatedBy == MISSION_CHAR) {
+		CPed::PedSetOutCarCB(nil, veh->pDriver);
+		if (driver->m_pMyVehicle) {
+			driver->PositionPedOutOfCollision();
+		} else {
+			driver->m_pMyVehicle = veh;
+			driver->PositionPedOutOfCollision();
+			driver->m_pMyVehicle = nil;
+		}
+		veh->pDriver = nil;
+	} else {
+		driver->SetDead();
+		driver->FlagToDestroyWhenNextProcessed();
+		veh->pDriver = nil;
+	}
+}
+#endif
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -536,21 +558,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->QuitEnteringCar();
 			return;
 		}
-		if (driver->CharCreatedBy == MISSION_CHAR) {
-			PedSetOutCarCB(nil, veh->pDriver);
-			if (driver->m_pMyVehicle) {
-				driver->PositionPedOutOfCollision();
-			} else {
-				driver->m_pMyVehicle = veh;
-				driver->PositionPedOutOfCollision();
-				driver->m_pMyVehicle = nil;
-			}
-			veh->pDriver = nil;
-		} else {
-			driver->SetDead();
-			driver->FlagToDestroyWhenNextProcessed();
-			veh->pDriver = nil;
-		}
+		TakeOutLeavingDriver(veh, driver);
 	}
 #endif
 
