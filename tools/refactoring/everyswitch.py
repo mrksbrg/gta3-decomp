@@ -39,7 +39,7 @@ import settings  # noqa: E402
 import splits  # noqa: E402
 import switches  # noqa: E402
 
-WORK = os.path.join(machine.REPO, "build", "everyswitch")
+WORK = machine.cache("everyswitch")
 CONFIG = "src/core/config.h"
 VERSION = r"(?m)^#[ \t]*define[ \t]+GTA_VERSION[ \t]+(\w+)[^\n]*$"
 LOW_PRIORITY = 0x4000 if machine.WINDOWS else 0  # games may be playing
@@ -139,9 +139,12 @@ def check(tip, start, jobs, say=print):
     """[(flag, file, compiled before?, [(line, error)])]"""
     t0 = time.time()
     cc = identical.Compiler()
+    cc.learn([], tip)
+    cc.learn([], start)
     shutil.rmtree(WORK, ignore_errors=True)
     base, new = Tree(start), Tree(tip)
-    source = {f: splits.root(f, tip) for f in new.text}
+    rows = splits.load(tip)
+    source = {f: splits.root(f, tip, rows) for f in new.text}
     files = [f for f in new.text if f.endswith(".cpp") and cc.compiles(f) and new.text[f] != base.text.get(f)]
     from_ = {f: f if f in base.text else source[f] for f in files}
     names = sorted(set().union(*[n for t in (base, new) for f, n in t.names.items() if f.endswith(".cpp")]) - {"GTA_VERSION"})

@@ -101,10 +101,12 @@ def unready(files, base="HEAD"):
 def rows(results):
     scores = file_scores(results)
     now = {}  # where split-off functions are; the last split of a function wins
-    for new in splits.load():
+    recorded = splits.load()
+    for new in recorded:
         splits.trace(new)
-        for name in splits.names(splits.text_of(new)) - splits.names(splits.text_of(splits.root(new))):
-            now[(splits.root(new), name)] = new
+        top = splits.root(new, rows=recorded)
+        for name in splits.names(splits.text_of(new)) - splits.names(splits.text_of(top)):
+            now[(top, name)] = new
     out = []
     for f in sorted(results):
         if scores.get(f, 0) < FILE_BAR:

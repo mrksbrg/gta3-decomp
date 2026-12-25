@@ -83,3 +83,5 @@ bfb4797c5235643bce6b1319835de9057b927116,src/renderer/ShadowsStatic.cpp,master,"
 fad23e951c0561bf5b9381c2e0aa903025dee68a,src/renderer/Renderer.cpp,master,"an argument is read once at the call, before something that might write",the argument is the address of an array
 77d2f5c8df792f2352eac3285d2fb217d0dad909,src/renderer/Renderer.cpp,master,"an argument is read once at the call, before something that might write",the argument is the address of an array
 0633f634156077c932bbf3c1329cee30a958f49c,src/renderer/Rubbish.cpp,master,"an argument is read once at the call, before something that might write",only CRubbish::Update and Init set RubbishVisibility
+5c8072c45dffb8266a6e08abc1539a9107310c33,src/peds/PedObjective.cpp,master,"m_threatEntity is read twice in one condition, and the check follows only one reading",the helper has the same condition word for word and only reads
+4bcb4ddcd752c2c0d88b1395e7941a120d989062,src/renderer/Particle.cpp,master,"the same lines stood twice, for two particles with other names",the helper has the same lines and gets the particle by its pointer

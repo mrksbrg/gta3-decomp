@@ -58,11 +58,24 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 
-WORK = os.path.join(machine.REPO, "build", "identical")
+WORK = machine.cache("identical")
 LOG = "docs/refactoring/identical-log/%s.csv"
 FIELDS = ["date", "commit", "recipe", "function", "files", "result", "compiler", "flags", "reason"]
 TRAILER = "Evidence: identical code"
 PENDING = TRAILER + ", pending"
+
+
+# Files that the played build compiles to nothing. They, and every file split off them, are compared with
+# these definitions instead: {file: (taken away, added, folders with headers)}. No replay runs their code, so
+# identical optimised code is the only evidence, and in the played build they have to stay empty.
+OTHER = {"src/audio/sampman_miles.cpp": (("AUDIO_OAL",), ("AUDIO_MSS",), ("vendor/milessdk/include",))}
+
+
+def other_home(rel, tip=None, rows=None):
+    """The file of OTHER that `rel` is or was split off from, or None."""
+    import splits
+    top = rel if rel in OTHER else splits.root(rel, tip, rows)
+    return top if top in OTHER else None
 
 
 class Refused(Exception):
@@ -74,6 +87,7 @@ class Refused(Exception):
 
 class Compiler:
     """Read from the build's own records, so that it cannot differ from the build."""
+    homes = None  # {a file split off one of OTHER: that one}, see learn()
 
     def __init__(self, tree=machine.REPO):
         logs = os.path.join(tree, "build", "obj", machine.WIN_PLATFORM, "Release", "re3", "re3.tlog")
@@ -121,8 +135,34 @@ class Compiler:
         for example after a split, if all .cpp files have the same flags."""
         return rel.upper() in self.flags or bool(self.usual) and rel.endswith(".cpp")
 
-    def options(self, rel):
+    def home(self, rel):
+        """The file of OTHER whose options this one has, or None. Who has not called learn() gets the splits
+        that this checkout has recorded."""
+        if self.homes is None and rel not in OTHER:
+            self.learn([])
+        return rel if rel in OTHER else self.homes.get(rel)
+
+    def learn(self, files, tip=None, original=None):
+        """Finds out which files were split off one of OTHER: all recorded splits, and in the check of a new
+        split of `original` all its `files`."""
+        import splits
+        rows = splits.load(tip)
+        self.homes = self.homes or {}
+        homes = {f: other_home(f, tip, rows) for f in rows}
+        if original and (other_home(original, tip) or self.home(original)):
+            homes.update((f, other_home(original, tip) or self.home(original)) for f in files)
+        self.homes = {f: h for f, h in dict(self.homes, **homes).items() if h}
+
+    def options(self, rel, played=False):
+        """`played`: those of the played build, also for a file of OTHER."""
         f = self.flags.get(rel.upper(), self.usual)
+        if self.home(rel) and not played:
+            away, more, folders = OTHER[self.home(rel)]
+            for name in away:
+                f, n = re.subn(r"/D ?%s(?=\s|$)" % name, "", f)
+                if not n:
+                    raise RuntimeError("the build does not define %s: OTHER in identical.py does not fit it" % name)
+            f += "".join(" /D %s" % name for name in more) + "".join(' /I"%s"' % os.path.join(machine.REPO, *d.split("/")) for d in folders)
         f = re.sub(r'/F[od]"[^"]*"', "", f)
         f = re.sub(r"(^|\s)/(c|Zi|ZI|Z7|TP|TC|nologo)(?=\s|$)", " ", f)
         return re.sub(r"\.\.\\VENDOR", lambda m: os.path.join(machine.REPO, "vendor"), f, flags=re.I)
@@ -148,7 +188,7 @@ def language(rel):
     return "/Tc" if rel.endswith(".c") else "/Tp"
 
 
-def preprocess(cc, root, rel, source=None):
+def preprocess(cc, root, rel, source=None, played=False):
     """The preprocessed text of root/rel; `source` is another file to read in its place."""
     os.makedirs(os.path.join(WORK, "tmp"), exist_ok=True)
     os.makedirs(os.path.join(root, "build"), exist_ok=True)
@@ -157,7 +197,7 @@ def preprocess(cc, root, rel, source=None):
     out = os.path.join(WORK, "tmp", "%s_%s.i" % (tag, worker()))
     # quotes look in the file's own folder first
     beside = '/I"%s" ' % os.path.dirname(path) if source else ""
-    cc.run('/P %s%s /Fi"%s" %s"%s"' % (beside, cc.options(rel), out, language(rel), source or path), os.path.join(root, "build"))
+    cc.run('/P %s%s /Fi"%s" %s"%s"' % (beside, cc.options(rel, True) if played else cc.options(rel), out, language(rel), source or path), os.path.join(root, "build"))
     with open(out, "rb") as f:
         text = f.read()
     os.remove(out)
@@ -182,16 +222,17 @@ def neutral(text):
     return b"\n".join(l.rstrip() for l in text.split(b"\n") if l.strip()) + b"\n"
 
 
-def compile_text(cc, rel, text, read=None, more=""):
+def compile_text(cc, rel, text, read=None, more="", played=False):
     """Canonical contents of the object file of a neutral text; `read`: contents() or pieces(),
     `more`: further compiler flags."""
-    key = hashlib.sha1(b"\0".join([rel.encode(), cc.version.encode(), (cc.options(rel) + more).encode(), text])).hexdigest()
+    options = cc.options(rel, True) if played else cc.options(rel)
+    key = hashlib.sha1(b"\0".join([rel.encode(), cc.version.encode(), (options + more).encode(), text])).hexdigest()
     base = os.path.join(WORK, "tmp", "%s_%s" % (key[:16], worker()))
     os.makedirs(os.path.dirname(base), exist_ok=True)
     with open(base + ".ii", "wb") as f:
         f.write(text)
     try:
-        cc.run('/c %s%s /Fo"%s.obj" %s"%s.ii"' % (cc.options(rel), more, base, language(rel), base), WORK)
+        cc.run('/c %s%s /Fo"%s.obj" %s"%s.ii"' % (options, more, base, language(rel), base), WORK)
         with open(base + ".obj", "rb") as f:
             return (read or contents)(f.read())
     finally:
@@ -512,6 +553,17 @@ def readable(key):
     return covmap.short_name(key) or key
 
 
+def without_members(found, members):
+    """The contents of an object without the code of these new member functions. A static helper leaves no code of
+    its own when it is filled in everywhere, a member function always does. That code is only there: who calls it
+    differs, and shows."""
+    names = tuple("?%s@%s@@" % (m.name, m.cls) for m in members)
+
+    def own(k):
+        return isinstance(k, tuple) and any(own(x) for x in k) or isinstance(k, str) and bool(names) and k.startswith(names)
+    return {k: v for k, v in found.items() if not own(k)}
+
+
 def differences(a, b):
     """['CPed::Wait differs', 'Helper is new' ...]"""
     out = []
@@ -623,6 +675,7 @@ def snapshot(commit):
                     shutil.rmtree(new, ignore_errors=True)
                     raise
                 time.sleep(0.25)  # Windows, or a virus scanner, still holds a file that was just written
+        prune(40, 3600)  # also for a script that calls check() a thousand times
     os.utime(root)
     return root
 
@@ -634,11 +687,13 @@ def age(folder):
         return 0
 
 
-def prune(keep=6):
-    """Deletes this tool's oldest source folders."""
+def prune(keep=6, unused=0):
+    """Deletes this tool's oldest source folders, those that nothing has asked for in so many seconds."""
     if os.path.isdir(WORK):
         dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(r"src_[0-9a-f]{16}$", d)]
         for d in sorted(dirs, key=age, reverse=True)[keep:]:
+            if time.time() - age(d) < unused:
+                continue
             shutil.rmtree(d, ignore_errors=True)
 
 
@@ -746,11 +801,47 @@ def merged(parts):
     return whole
 
 
-def whole_graph(cc, pool, root, units):
-    return merged(dict(zip(units, pool.map(lambda f: compile_text(cc, f, neutral(preprocess(cc, root, f)), pieces, " /Od"), units))))
+def whole_graph(cc, pool, root, units, mine=()):
+    """`mine`: files of OTHER that take part with their own options; elsewhere they are as empty as in the game."""
+    def one(f):
+        played = {"played": True} if cc.home(f) and f not in mine else {}
+        return compile_text(cc, f, neutral(preprocess(cc, root, f, **played)), pieces, " /Od", **played)
+    return merged(dict(zip(units, pool.map(one, units))))
 
 
 COPIED = "small helpers in several files, the same code and no data of their own, "
+
+
+def settings_of(homes):
+    """In words, the options of these files of OTHER."""
+    return ", ".join(sorted({"%s instead of %s" % (" ".join(OTHER[h][1]), " ".join(OTHER[h][0])) for h in homes if h}))
+
+
+def with_other_options(cc, old, new, files):
+    """The conditions for files of OTHER: each compiles with its options before the step, and to nothing in the
+    played build after it. Returns a note for the summary."""
+    mine = [f for f in files if cc.home(f)]
+    for f in mine:
+        if os.path.exists(os.path.join(old, f)):
+            try:
+                compile_text(cc, f, neutral(preprocess(cc, old, f)))
+            except RuntimeError as e:
+                raise Refused("%s does not compile with %s before the step: %s" % (f, settings_of([cc.home(f)]), str(e)[-300:]))
+        left = compile_text(cc, f, neutral(preprocess(cc, new, f, played=True)), pieces, played=True)
+        if left:
+            raise Refused("%s is no longer empty in the played build, where nothing compares it: %s"
+                          % (f, ", ".join(readable(("", n)) for n in sorted(left)[:4])))
+    return "; %s compiled with %s" % (", ".join(mine), settings_of(map(cc.home, mine))) if mine else ""
+
+
+def wrongly_opened(before, parts, opened):
+    """What speaks against the variables that lost `static` in a split, `opened` are those its header declares, or None."""
+    built = sorted({object_of(n, opened) for p in parts.values() for n in p if START in n} - {None})
+    if built:
+        return "%s is set up by code before main: it cannot lose `static`" % ", ".join(built)
+    lost = sorted({readable(("", n)) for n, p in before.items() if p.static and p.what != "code"
+                   for q in parts.values() if n in q and not q[n].static} - set(opened))
+    return "%s lost `static`, and the split's header does not declare it" % ", ".join(lost[:5]) if lost else None
 
 
 def check_split(cc, old, new, files, texts, base, tip):
@@ -768,9 +859,12 @@ def check_split(cc, old, new, files, texts, base, tip):
     if len(originals) != 1 or not added or not all(cc.compiles(f) for f in added + originals):
         raise Refused("%s is new: only a split of one compiled file into itself and new ones can be compared" % (added + shared)[0])
     original, together = originals[0], originals + added
+    cc.learn(together, tip, original)
+    other = with_other_options(cc, old, new, together)
     problem = splits.split_problem(original, texts[original][0], texts[original][1], {f: texts[f][1] for f in added + shared}, tip)
     if problem:
         raise Refused(problem)
+    opened = list(splits.SHARED)  # variables that were static
     headers = [f for f in files if f not in together + shared]
     rest = check(cc, headers, base, tip, skip=together) if headers else ""
     with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
@@ -793,9 +887,12 @@ def check_split(cc, old, new, files, texts, base, tip):
         if moved and not problems:
             names = guard.git("ls-files", "src") if tip is None else guard.git("ls-tree", "-r", "--name-only", tip, "src")
             units = sorted(set(f for f in names.split() if cc.compiles(f) and os.path.exists(os.path.join(new, f))) | set(together))
-            problems = ["%s is used before main by other files" % n for n in sorted({readable(("", n.split("\0")[-1])) for n in early_use(whole_graph(cc, pool, new, units), moved, own)})]
+            problems = ["%s is used before main by other files" % n for n in sorted({readable(("", n.split("\0")[-1])) for n in early_use(whole_graph(cc, pool, new, units, together), moved, own)})]
     if problems:
         raise Refused("the split would change when globals are set up: " + "; ".join(problems[:4]))
+    why = wrongly_opened(before, parts, opened)
+    if why:
+        raise Refused(why)
     diff = split_differences(before, parts, splits.names(texts[original][0]), fixed)
     if diff:
         raise Refused("not the same code after the split of %s: %s%s" % (
@@ -803,22 +900,31 @@ def check_split(cc, old, new, files, texts, base, tip):
     drawn = order.check(cc, old, new, original, texts[original][0], together, base)
     count = collections.Counter(p.what for p in before.values() if not p.anywhere)
     note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
+    if opened:
+        note += "; %d variables that were static are shared: %s" % (len(opened), ", ".join(opened))
     if fixed:
         note += "; %d of them are constants that more than one file has: %s" % (len(fixed), ", ".join(fixed))
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
     if copied:  # pure_move() allows it for a helper that keeps no data
         note += "; %s%d: %s" % (COPIED, len(copied), ", ".join(sorted(copied)))
     return "%d functions and %d variables of %s are once and unchanged in %d files%s%s" % (
-        count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", drawn + note)
+        count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", drawn + note + other)
 
 
 def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
     """Raises Refused if the change of these files is not proven identical. Returns a summary.
     `skip`: files of a split, which check_split() compares. `seen_as`: (file, text) -> the text without
     never-compiled lines that Recipe N may delete (dead.py); the files themselves are compiled as they are."""
+    import members
     old = snapshot(base)
     new = snapshot(tip) if tip else machine.REPO
+    try:
+        inside = members.of(files, base, tip)
+    except members.Refused as e:
+        raise Refused(str(e))
+    files = [f for f in files if f not in {m.header for m in inside}]  # its one new line changes nothing elsewhere
     texts = {f: (read(old, f), read(new, f)) for f in files}
+    cc.learn(files, tip)
     if any(a is None and b is not None for a, b in texts.values()) and all(b is not None for _, b in texts.values()):
         return check_split(cc, old, new, files, texts, base, tip)
     if seen_as and all(None not in t for t in texts.values()):
@@ -845,6 +951,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
     idle = [f for f in files if f not in units and f not in headers]
     if idle:
         raise Refused("not compiled in this build: " + ", ".join(idle))
+    other = with_other_options(cc, old, new, units)
     if headers:
         names = (guard.git("ls-files", "src") if tip is None else guard.git("ls-tree", "-r", "--name-only", tip, "src"))
         units = [f for f in names.split() if cc.compiles(f) and f not in skip]
@@ -875,7 +982,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
         objects = {}
         for f, a, b in jobs:
             a, objects[f] = a.result(), b.result()
-            diff = differences(a, objects[f])
+            diff = differences(a, without_members(objects[f], inside))
             if diff:
                 raise Refused("not the same code in %s: %s" % (f, "; ".join(diff[:4]) + (" and %d more" % (len(diff) - 4) if len(diff) > 4 else "")))
         def elsewhere(f, fn):
@@ -893,7 +1000,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
             if reason:
                 raise Refused("%s. Other settings do not prove it either: %s" % (why, reason))
             more += "; %s: %s" % (f, found)
-    return "%d of %d files differ after preprocessing, %d functions probed%s" % (len(todo), len(units), len(probes), more)
+    return "%d of %d files differ after preprocessing, %d functions probed%s" % (len(todo), len(units), len(probes), more + other)
 
 
 def probe(cc, root, f, text, function, objects):
@@ -914,8 +1021,9 @@ def probe(cc, root, f, text, function, objects):
 # ---------------------------------------------------------------------------
 # the record
 
-def trailer(cc, split=False):
-    return "%s%s (MSVC %s, flags %s)" % (TRAILER, " without optimisation" if split else "", cc.version, cc.hash)
+def trailer(cc, split=False, files=()):
+    other = settings_of(map(other_home, files))
+    return "%s%s (MSVC %s, flags %s%s)" % (TRAILER, " without optimisation" if split else "", cc.version, cc.hash, ", with " + other if other else "")
 
 
 def log(cc, commit, recipe, function, files, reason=""):

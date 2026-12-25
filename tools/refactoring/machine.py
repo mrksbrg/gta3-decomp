@@ -110,6 +110,11 @@ def use_temp(base):
 use_temp(TEMP)
 
 
+def cache(name):
+    """The folder where a tool of this checkout keeps what it can make again: on the drive for temporary files."""
+    return os.path.join(TEMP, "cache", os.path.basename(REPO), name) if TEMP else os.path.join(REPO, "build", name)
+
+
 def need_space(least=None):
     """An error with a clear text if a drive that we write to is nearly full."""
     least = LEAST_SPACE if least is None else least

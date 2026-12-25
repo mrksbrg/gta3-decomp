@@ -44,6 +44,22 @@ def git(*args):
     return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else None
 
 
+def show_many(places):
+    """{"commit:path": its text}, those that exist, with one process instead of a `git show` for each."""
+    p = subprocess.run(["git", "cat-file", "--batch"], cwd=REPO, input="".join(x + "\n" for x in places).encode(), stdout=subprocess.PIPE)
+    out, at, data = {}, 0, p.stdout
+    for x in places:
+        end = data.index(b"\n", at)
+        head, at = data[at:end].decode("utf-8", "replace").rsplit(" ", 2), end + 1
+        if len(head) == 3 and head[1] == "blob":
+            size = int(head[2])
+            out[x] = data[at:at + size].decode("utf-8", "replace")
+            at += size + 1
+        elif len(head) == 3 and head[2].isdigit():  # a folder, for example
+            at += int(head[2]) + 1
+    return out
+
+
 def changed_files(base="HEAD"):
     """Changed, added and deleted source files under src/, including untracked ones."""
     names = (git("diff", "--name-only", "--no-renames", base, "--", "src") or "").split("\n")
@@ -76,13 +92,20 @@ def patch(commit, reverse=False):
 
 def reverted(*spec):
     """The commits that a commit in this range undoes: those it names in full, as git revert does, and
-    those it names in short, if it is their exact reverse. Blank lines do not count."""
+    those it names in short, if it is their exact reverse. Blank lines do not count.
+    A name from before a rebase is in no branch: then it is the newest step of that title before the
+    revert, if that is its exact reverse."""
     out = set()
-    for entry in (git("log", "--format=%H%x00%B%x01", *spec) or "").split("\x01"):
-        by, _, text = entry.strip().partition("\0")
+    entries = [e.strip().partition("\0")[::2] for e in (git("log", "--topo-order", "--format=%H%x00%B%x01", *spec) or "").split("\x01")]
+    for n, (by, text) in enumerate(entries):
         for name in re.findall(r"This reverts commit ([0-9a-f]{7,40})\b", text):
             if len(name) == 40:
                 out.add(name)
+                title = re.match(r'Revert "(.*)"\n', text)
+                if title and git("merge-base", "--is-ancestor", name, by) is None:
+                    step = next((c for c, t in entries[n + 1:] if t.split("\n")[0] == title.group(1) and c not in out), None)
+                    if step and patch(by) and patch(by) == patch(step, True) and git("merge-base", "--is-ancestor", step, by) is not None:
+                        out.add(step)
                 continue
             full = (git("rev-parse", "--verify", "--quiet", name + "^{commit}") or "").strip()
             if full and patch(by) and patch(by) == patch(full, True):
