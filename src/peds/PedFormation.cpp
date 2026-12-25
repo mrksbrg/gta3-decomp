@@ -25,13 +25,10 @@
 #include "Zones.h"
 #include "Cranes.h"
 
-void
-CPed::SetFormation(eFormation type)
+static void
+CheckFormation(CPed *ped)
 {
-	// FIX: Formations in GetFormationPosition were in range 1-8, whereas in here it's 0-7.
-	//      To not change the behaviour, range in here tweaked by 1 with the use of enum.
-
-	switch (m_pedFormation) {
+	switch (ped->m_pedFormation) {
 		case FORMATION_REAR:
 		case FORMATION_REAR_LEFT:
 		case FORMATION_REAR_RIGHT:
@@ -45,6 +42,15 @@ CPed::SetFormation(eFormation type)
 			Error("Unknown formation type, PedAI.cpp");
 			break;
 	}
+}
+
+void
+CPed::SetFormation(eFormation type)
+{
+	// FIX: Formations in GetFormationPosition were in range 1-8, whereas in here it's 0-7.
+	//      To not change the behaviour, range in here tweaked by 1 with the use of enum.
+
+	CheckFormation(this);
 	m_pedFormation = type;
 }
 
@@ -118,6 +124,28 @@ IsAtOtherLevel(const CVector &zCorrectedPos, const CVector &warpToPos, const CVe
 	return Abs(zCorrectedPos.z - warpToPos.z) >= 3.0f && Abs(zCorrectedPos.z - appropriatePos.z) >= 3.0f;
 }
 
+static void
+WaitAfterWarp(CPed *ped)
+{
+	ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 3000;
+}
+
+static void
+TryNextPlace(CVector &appropriatePos, const CVector &halfNormalizedDist, CVector &zCorrectedPos)
+{
+	appropriatePos += halfNormalizedDist;
+	CPedPlacement::FindZCoorForPed(&zCorrectedPos);
+}
+
+static void
+WarpIfUnseen(CPed *ped, const CVector &appropriatePos, const CVector &warpToPos, bool &teleported)
+{
+	if (CanAppearAt(ped, appropriatePos, warpToPos)) {
+		teleported = true;
+		ped->Teleport(appropriatePos);
+	}
+}
+
 bool
 CPed::WarpPedToNearLeaderOffScreen(void)
 {
@@ -134,19 +162,15 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 	CVector zCorrectedPos = appropriatePos;
 	int tryCount = Min(10, halfOfDist);
 	for (int i = 0; i < tryCount; ++i) {
-		appropriatePos += halfNormalizedDist;
-		CPedPlacement::FindZCoorForPed(&zCorrectedPos);
+		TryNextPlace(appropriatePos, halfNormalizedDist, zCorrectedPos);
 
 		if (IsAtOtherLevel(zCorrectedPos, warpToPos, appropriatePos))
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		if (CanAppearAt(this, appropriatePos, warpToPos)) {
-			teleported = true;
-			Teleport(appropriatePos);
-		}
+		WarpIfUnseen(this, appropriatePos, warpToPos, teleported);
 	}
-	m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 3000;
+	WaitAfterWarp(this);
 	return teleported;
 }
 
@@ -166,18 +190,14 @@ CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 	CVector zCorrectedPos = appropriatePos;
 	int tryCount = Min(10, halfOfDist);
 	for (int i = 0; i < tryCount; ++i) {
-		appropriatePos += halfNormalizedDist;
-		CPedPlacement::FindZCoorForPed(&zCorrectedPos);
+		TryNextPlace(appropriatePos, halfNormalizedDist, zCorrectedPos);
 
 		if (IsAtOtherLevel(zCorrectedPos, warpToPos, appropriatePos))
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		if (CanAppearAt(this, appropriatePos, warpToPos)) {
-			teleported = true;
-			Teleport(appropriatePos);
-		}
+		WarpIfUnseen(this, appropriatePos, warpToPos, teleported);
 	}
-	m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 3000;
+	WaitAfterWarp(this);
 	return teleported;
 }

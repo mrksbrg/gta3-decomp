@@ -114,27 +114,35 @@ ChaseCarOfPlayer(CPed *ped, CPed *attackerPed)
 	}
 }
 
+static bool
+IsAttackIgnored(CPed *ped, CEntity *attacker, CPed *&attackerPed)
+{
+	if (IsNotKillingAnyone(ped)) {
+		if (attacker->IsPed()) {
+			attackerPed = (CPed*)attacker;
+		} else {
+			if (!attacker->IsVehicle())
+				return true;
+
+			attackerPed = ((CVehicle*)attacker)->pDriver;
+			if (!attackerPed)
+				return true;
+		}
+
+		if (IsPlayerOrGangMember(attackerPed)) {
+			WarnNearbyGangPeds(ped, attackerPed);
+		}
+	}
+	return false;
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
 	CPed *attackerPed = nil;
 	if (attacker) {
-		if (IsNotKillingAnyone(this)) {
-			if (attacker->IsPed()) {
-				attackerPed = (CPed*)attacker;
-			} else {
-				if (!attacker->IsVehicle())
-					return;
-
-				attackerPed = ((CVehicle*)attacker)->pDriver;
-				if (!attackerPed)
-					return;
-			}
-
-			if (IsPlayerOrGangMember(attackerPed)) {
-				WarnNearbyGangPeds(this, attackerPed);
-			}
-		}
+		if (IsAttackIgnored(this, attacker, attackerPed))
+			return;
 	}
 
 	ChaseCarOfPlayer(this, attackerPed);

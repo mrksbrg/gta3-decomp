@@ -291,15 +291,17 @@ CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *p
 	for (int16 x = 0; x < 40; x++) {
 		const float pointX = x * 0.7f + fDistanceX;
 		for (int16 y = 0; y < 40; y++) {
-			if (!pathNodes[x][y].bBlockade) {
-				const float pointY = y * 0.7f + fDistanceY;
-				CVector2D point(pointX, pointY);
-				if (fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))) {
-					float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
-					if (IsWithinLength(fBoundMinY, fBoundMaxY, fDotProduct))
-						pathNodes[x][y].bBlockade = true;
-				}
-			}
+			if (pathNodes[x][y].bBlockade)
+				continue;
+
+			const float pointY = y * 0.7f + fDistanceY;
+			CVector2D point(pointX, pointY);
+			if (!(fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))))
+				continue;
+
+			float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
+			if (IsWithinLength(fBoundMinY, fBoundMaxY, fDotProduct))
+				pathNodes[x][y].bBlockade = true;
 		}
 	}
 }

@@ -171,6 +171,21 @@ PutsHandsUp(CPed *ped, CPed *pedWithGun)
 		&& IsNotAimingYet(ped);
 }
 
+static bool
+IgnoresGun(CPed *ped, CPed *pedWithGun)
+{
+	if (HasReactedOrIsTooFar(ped, pedWithGun))
+		return true;
+
+	if (ped->m_leader) {
+		if (FindPlayerPed() == ped->m_leader)
+			return true;
+
+		ped->ClearLeader();
+	}
+	return false;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -183,15 +198,8 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 	if (m_leader == pedWithGun)
 		return;
 
-	if (HasReactedOrIsTooFar(this, pedWithGun))
+	if (IgnoresGun(this, pedWithGun))
 		return;
-
-	if (m_leader) {
-		if (FindPlayerPed() == m_leader)
-			return;
-
-		ClearLeader();
-	}
 	if (WillCower(this)) {
 
 		waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
@@ -342,6 +350,12 @@ DriveAwayFromAttacker(CPed *ped)
 }
 #endif
 
+static bool
+DucksInDanger(CPed *ped)
+{
+	return ped->bCrouchWhenShooting || ped->bKindaStayInSamePlace;
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -366,7 +380,7 @@ CPed::ReactToAttack(CEntity *attacker)
 					m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds();
 					return;
 				}
-			} else if (bCrouchWhenShooting || bKindaStayInSamePlace) {
+			} else if (DucksInDanger(this)) {
 				SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
 				return;
 			}

@@ -49,11 +49,11 @@ ListStillUsedEntities(cAudioManager *manager, int32 *stillUsedEntities, uint32 &
 		for (uint8 j = 0; j < manager->m_nRequestedCount[i]; j++) {
 			tSound &sound = manager->m_aRequestedQueue[i][manager->m_aRequestedOrderList[i][j]];
 			if (sound.m_nEntityIndex < 0) continue;
-			if (!manager->m_asAudioEntities[sound.m_nEntityIndex].m_bIsUsed) {
-				bool found = IsInList(stillUsedEntities, stillUsedEntitiesCount, sound.m_nEntityIndex);
-				if (!found)
-					stillUsedEntities[stillUsedEntitiesCount++] = sound.m_nEntityIndex;
-			}
+			if (manager->m_asAudioEntities[sound.m_nEntityIndex].m_bIsUsed) continue;
+
+			bool found = IsInList(stillUsedEntities, stillUsedEntitiesCount, sound.m_nEntityIndex);
+			if (!found)
+				stillUsedEntities[stillUsedEntitiesCount++] = sound.m_nEntityIndex;
 		}
 }
 #endif
@@ -209,6 +209,22 @@ HasLessPriority(uint16 other, uint16 sound)
 	return OneShotPriority[other] > OneShotPriority[sound];
 }
 
+static void
+AddEventByPriority(tAudioEntity &entity, uint16 sound, float vol)
+{
+	int32 i = 0;
+	while (TRUE) {
+		if (i >= entity.m_AudioEvents) {
+			AddAudioEvent(sound, vol, i, entity);
+			return;
+		}
+		if (HasLessPriority(entity.m_awAudioEvent[i], sound))
+			break;
+		i++;
+	}
+	InsertAudioEvent(sound, vol, i, entity);
+}
+
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
@@ -228,17 +244,7 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 	if (entity.m_nType == AUDIOTYPE_SCRIPTOBJECT) {
 		AddScriptObjectSound(this, entity, index, sound);
 	} else {
-		int32 i = 0;
-		while (TRUE) {
-			if (i >= entity.m_AudioEvents) {
-				AddAudioEvent(sound, vol, i, entity);
-				return;
-			}
-			if (HasLessPriority(entity.m_awAudioEvent[i], sound))
-				break;
-			i++;
-		}
-		InsertAudioEvent(sound, vol, i, entity);
+		AddEventByPriority(entity, sound, vol);
 	}
 }
 

@@ -185,6 +185,18 @@ ConnectCarNodeToExternal(CPathFind *paths, CTempNode *tempnodes, int i, int j)
 	}
 }
 
+static bool
+HasDirection(const CCarPathLink &link, float dx, float dy)
+{
+	return link.dir.x == dx && link.dir.y == dy;
+}
+
+static bool
+IsAtPosition(const CCarPathLink &link, float posx, float posy)
+{
+	return link.pos.x == posx && link.pos.y == posy;
+}
+
 static void
 ConnectInternalCarNodes(CPathFind *paths, int i, int j)
 {
@@ -206,10 +218,8 @@ ConnectInternalCarNodes(CPathFind *paths, int i, int j)
 	// IMPROVE: use a goto here
 	// Find existing car path link
 	for(k = 0; k < paths->m_numCarPathLinks; k++){
-		if(paths->m_carPathLinks[k].dir.x == dx &&
-		   paths->m_carPathLinks[k].dir.y == dy &&
-		   paths->m_carPathLinks[k].pos.x == posx &&
-		   paths->m_carPathLinks[k].pos.y == posy){
+		if(HasDirection(paths->m_carPathLinks[k], dx, dy) &&
+		   IsAtPosition(paths->m_carPathLinks[k], posx, posy)){
 			paths->m_carPathConnections[paths->m_numConnections] = k;
 			k = paths->m_numCarPathLinks;
 		}
@@ -303,12 +313,13 @@ FindNearestFreeNode(CTempNode *tempnodes, const CVector &CoorsXFormed, float max
 		if(tempnodes[k].linkState != 1)
 			continue;
 		dx = tempnodes[k].pos.x - CoorsXFormed.x;
-		if(Abs(dx) < nearestDist){
-			dy = tempnodes[k].pos.y - CoorsXFormed.y;
-			if(Abs(dy) < nearestDist){
-				nearestDist = Max(Abs(dx), Abs(dy));
-				nearestId = k;
-			}
+		if(!(Abs(dx) < nearestDist))
+			continue;
+
+		dy = tempnodes[k].pos.y - CoorsXFormed.y;
+		if(Abs(dy) < nearestDist){
+			nearestDist = Max(Abs(dx), Abs(dy));
+			nearestId = k;
 		}
 	}
 	return nearestId;

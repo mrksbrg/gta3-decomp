@@ -463,6 +463,36 @@ IsFirstAttackAnim(int32 weaponAnim, CWeaponInfo *ourWeapon)
 	return weaponAnim != ourWeapon->m_Anim2ToPlay || weaponAnim == ANIM_STD_RBLOCK_SHOOT;
 }
 
+static bool
+DucksOrReloads(CPed *ped, CAnimBlendAssociation *reloadAnimAssoc)
+{
+	if (ped->bIsDucking)
+		return true;
+
+	if (reloadAnimAssoc) {
+		StopWhileReloading(ped);
+
+		return true;
+	}
+	return false;
+}
+
+static bool
+ReloadsAfterShot(CPed *ped, AnimationId reloadAnim, CAnimBlendAssociation *weaponAnimAssoc)
+{
+	if (ped->GetWeapon()->m_eWeaponState != WEAPONSTATE_MELEE_MADECONTACT) {
+		// If reloading just began, start the animation
+		// Last condition will always return true, even IDA hides it
+		if (MustLoadGun(ped, reloadAnim)) {
+			StartReloading(ped, reloadAnim);
+			return true;
+		}
+	} else {
+		HitWithMeleeWeapon(ped, weaponAnimAssoc);
+	}
+	return false;
+}
+
 void
 CPed::Attack(void)
 {
@@ -489,14 +519,8 @@ CPed::Attack(void)
 
 	FindReloadAnim(this, reloadAnim, reloadAnimAssoc);
 
-	if (bIsDucking)
+	if (DucksOrReloads(this, reloadAnimAssoc))
 		return;
-
-	if (reloadAnimAssoc) {
-		StopWhileReloading(this);
-
-		return;
-	}
 
 	if (CTimer::GetTimeInMilliseconds() < m_shootTimer)
 		attackShouldContinue = true;
@@ -521,16 +545,8 @@ CPed::Attack(void)
 			
 		FireAndDropEmptyWeapon(this, ourWeapon, firePos);
 
-		if (GetWeapon()->m_eWeaponState != WEAPONSTATE_MELEE_MADECONTACT) {
-			// If reloading just began, start the animation
-			// Last condition will always return true, even IDA hides it
-			if (MustLoadGun(this, reloadAnim)) {
-				StartReloading(this, reloadAnim);
-				return;
-			}
-		} else {
-			HitWithMeleeWeapon(this, weaponAnimAssoc);
-		}
+		if (ReloadsAfterShot(this, reloadAnim, weaponAnimAssoc))
+			return;
 
 		attackShouldContinue = false;
 	}

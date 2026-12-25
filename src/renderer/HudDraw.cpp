@@ -734,6 +734,111 @@ FadeNameOut(uint32 &state, int32 &fadeTimer)
 	}
 }
 
+#ifdef GTA_PC
+static bool
+HasCrossHair(int32 WeaponType)
+{
+	return (WeaponType >= WEAPONTYPE_COLT45 && WeaponType <= WEAPONTYPE_M16) || WeaponType == WEAPONTYPE_FLAMETHROWER;
+}
+#endif
+
+#ifdef GTA_PC
+static bool
+IsFirstPersonRunabout(int32 Mode)
+{
+	return Mode == CCam::MODE_M16_1STPERSON_RUNABOUT || Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || Mode == CCam::MODE_SNIPER_RUNABOUT;
+}
+#endif
+
+static bool
+IsLowHealthBlinking()
+{
+	return FindPlayerPed()->m_fHealth < 10 && FRAMECOUNTER & 8;
+}
+
+
+#ifdef GTA_PC
+static bool
+CanAimWithMouse(int32 Mode)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() &&
+		(!CPad::GetPad(0)->GetLookBehindForPed() || TheCamera.m_bPlayerIsInGarage) || Mode == CCam::MODE_1STPERSON_RUNABOUT;
+}
+#endif
+
+
+static void
+PrintHealth(wchar *sPrint, wchar *sPrintIcon)
+{
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
+
+	if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss, 4))
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(56.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
+				
+	CFont::SetColor(HEALTH_COLOR);
+
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X), SCREEN_SCALE_Y(65.0f), sPrint);
+
+	if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss, 4))
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(56.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
+}
+
+static void
+PrintArmour(wchar *sPrint, wchar *sPrintIcon)
+{
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
+
+	if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 4))
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
+
+	CFont::SetColor(ARMOUR_COLOR);
+
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f), SCREEN_SCALE_Y(65.0f), sPrint);
+
+	if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 1)) {					
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
+	}
+}
+
+static void
+FadeOldVehicleNameOut(float &fVehicleAlpha)
+{
+	CHud::m_VehicleFadeTimer -= CTimer::GetTimeStepInMilliseconds();
+	if (CHud::m_VehicleFadeTimer < 0) {
+		CHud::m_VehicleFadeTimer = 0;
+		CHud::m_pVehicleNameToPrint = CHud::m_pLastVehicleName;
+		CHud::m_VehicleNameTimer = 0;
+		CHud::m_VehicleState = 2;
+	}
+	fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
+}
+
+static void
+FadeOldZoneNameOut(float &fZoneAlpha)
+{
+	CHud::m_ZoneFadeTimer -= CTimer::GetTimeStepInMilliseconds();
+	if (CHud::m_ZoneFadeTimer < 0) {
+		CHud::m_ZoneFadeTimer = 0;
+		CHud::m_ZoneToPrint = CHud::m_pLastZoneName;
+		CHud::m_ZoneState = 2;
+	}
+	fZoneAlpha = CHud::m_ZoneFadeTimer / 1000.0f * 255.0f;
+}
+
+static void
+FillIntroRectangle(intro_script_rectangle &IntroRect)
+{
+	CRect rect (
+		IntroRect.m_sRect.left,
+		IntroRect.m_sRect.bottom,
+		IntroRect.m_sRect.right,
+		IntroRect.m_sRect.top );
+
+	CSprite2d::DrawRect(rect, IntroRect.m_sColor);
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -764,16 +869,15 @@ void CHud::Draw()
 		}
 		
 #ifdef GTA_PC
-		if (Mode == CCam::MODE_M16_1STPERSON_RUNABOUT || Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || Mode == CCam::MODE_SNIPER_RUNABOUT)
+		if (IsFirstPersonRunabout(Mode))
 			DrawCrossHairPC = true;
 
 		/*
 			Draw Crosshairs
 		*/
-		if (TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() &&
-		    (!CPad::GetPad(0)->GetLookBehindForPed() || TheCamera.m_bPlayerIsInGarage) || Mode == CCam::MODE_1STPERSON_RUNABOUT) {
+		if (CanAimWithMouse(Mode)) {
 			if (FindPlayerPed() && !FindPlayerPed()->EnteringCar()) {
-				if ((WeaponType >= WEAPONTYPE_COLT45 && WeaponType <= WEAPONTYPE_M16) || WeaponType == WEAPONTYPE_FLAMETHROWER)
+				if (HasCrossHair(WeaponType))
 					DrawCrossHairPC = true;
 			}
 		}
@@ -891,8 +995,7 @@ void CHud::Draw()
 		SetStyleOfHealth();
 
 		if (IsItemShown(ITEM_HEALTH)
-			|| FindPlayerPed()->m_fHealth < 10
-			&& FRAMECOUNTER & 8) {
+			|| IsLowHealthBlinking()) {
 			if (IsHealthShown()) {
 
 				AsciiToUnicode("{", sPrintIcon);
@@ -902,18 +1005,7 @@ void CHud::Draw()
 				sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fHealth);
 #endif
 				AsciiToUnicode(sTemp, sPrint);
-				CFont::SetColor(CRGBA(0, 0, 0, 255));
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
-
-				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss, 4))
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(56.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
-				
-				CFont::SetColor(HEALTH_COLOR);
-
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X), SCREEN_SCALE_Y(65.0f), sPrint);
-
-				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss, 4))
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(56.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
+				PrintHealth(sPrint, sPrintIcon);
 			}
 		}
 
@@ -931,19 +1023,7 @@ void CHud::Draw()
 #endif
 				AsciiToUnicode(sTemp, sPrint);
 
-				CFont::SetColor(CRGBA(0, 0, 0, 255));
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
-
-				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 4))
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
-
-				CFont::SetColor(ARMOUR_COLOR);
-
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f), SCREEN_SCALE_Y(65.0f), sPrint);
-
-				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 1)) {					
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
-				}
+				PrintArmour(sPrint, sPrintIcon);
 			}
 		}
 
@@ -998,13 +1078,7 @@ void CHud::Draw()
 					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 4:
-					m_ZoneFadeTimer -= CTimer::GetTimeStepInMilliseconds();
-					if (m_ZoneFadeTimer < 0) {
-						m_ZoneFadeTimer = 0;
-						m_ZoneToPrint = m_pLastZoneName;
-						m_ZoneState = 2;
-					}
-					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
+					FadeOldZoneNameOut(fZoneAlpha);
 					break;
 				default:
 					break;
@@ -1058,14 +1132,7 @@ void CHud::Draw()
 					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 4:
-					m_VehicleFadeTimer -= CTimer::GetTimeStepInMilliseconds();
-					if (m_VehicleFadeTimer < 0) {
-						m_VehicleFadeTimer = 0;
-						m_pVehicleNameToPrint = m_pLastVehicleName;
-						m_VehicleNameTimer = 0;
-						m_VehicleState = 2;
-					}
-					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
+					FadeOldVehicleNameOut(fVehicleAlpha);
 					break;
 				default:
 					break;
@@ -1210,13 +1277,7 @@ void CHud::Draw()
 					CTheScripts::ScriptSprites[IntroRect.m_nTextureId].Draw(rect, IntroRect.m_sColor);
 				}
 				else {
-					CRect rect (
-						IntroRect.m_sRect.left,
-						IntroRect.m_sRect.bottom,
-						IntroRect.m_sRect.right,
-						IntroRect.m_sRect.top );
-
-					CSprite2d::DrawRect(rect, IntroRect.m_sColor);
+					FillIntroRectangle(IntroRect);
 				}
 			}
 		}

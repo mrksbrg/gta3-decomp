@@ -292,6 +292,19 @@ DamageWindscreen(CAutomobile *car, float impulse, float impulseMult, bool &doubl
 	}
 }
 
+static bool
+IsUnharmedByCollision(CAutomobile *car)
+{
+	if(car->bCollisionProof)
+		return true;
+
+	if(car->m_pDamageEntity){
+		if(IsStandingOnBuilding(car))
+			return true;
+	}
+	return false;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -324,13 +337,8 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 				return;
 		}
 
-		if(bCollisionProof)
+		if(IsUnharmedByCollision(this))
 			return;
-
-		if(m_pDamageEntity){
-			if(IsStandingOnBuilding(this))
-				return;
-		}
 
 		int oldLightStatus[4];
 		StoreLightStatus(this, oldLightStatus);

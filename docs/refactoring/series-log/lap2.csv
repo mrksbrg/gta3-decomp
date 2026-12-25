@@ -221,3 +221,93 @@ lap2-219,src/peds/PedCarDoor.cpp,smell Conditions about doors have no name,2026-
 lap2-220,src/objects/ObjectDamage.cpp,smell The strength of a hit has no name,2026-12-24 18:00,859c6b6343,8.87,0,2026-12-24 18:00,f338c8d823,8.87,undone
 lap2-221,src/vehicles/CarDamage.cpp,smell The swinging boot has no name,2026-12-24 18:01,12710f5a1c,9.38,1,2026-12-24 18:01,286bd09f54,9.47,kept
 lap2-222,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB has a long condition,2026-12-24 18:01,fabce4fa09,8.54,1,2026-12-24 18:02,c485257280,8.67,kept
+lap2-223,src/control/PathLinks.cpp,smell The comparison of car path links is hard to read,2026-12-24 18:29,83f091735d,7.02,1,2026-12-24 18:30,a79592fc13,7.35,kept
+lap2-224,src/peds/PedFight.cpp,smell The distance to a ped has no name,2026-12-24 18:30,6720065909,5.8,1,2026-12-24 18:30,fc4b3275c3,5.97,kept
+lap2-225,src/peds/PedReact.cpp,smell The peds that duck have no name,2026-12-24 18:30,d2851faed7,8.66,1,2026-12-24 18:30,d3e9e059ac,8.88,kept
+lap2-226,src/entities/PhysicalImpact.cpp,smell The slow car at a building has no name,2026-12-24 18:30,72c8570f36,6.04,1,2026-12-24 18:31,17901d4334,6.09,kept
+lap2-227,src/weapons/WeaponProjectile.cpp,smell The camera modes have no name,2026-12-24 18:31,a1aa0adc45,8.54,1,2026-12-24 18:31,e9fd4f337e,8.81,kept
+lap2-228,src/audio/AudioReflections.cpp,smell The same measurement stands in four places,2026-12-24 18:34,dc3777e715,9.53,1,2026-12-24 18:34,d43078d0ee,10.0,kept
+lap2-229,src/objects/ParticleObjectSave.cpp,smell LoadParticle is long,2026-12-24 18:34,a5efd3b96d,9.55,1,2026-12-24 18:34,ec59760652,10.0,kept
+lap2-230,src/control/PathFloodFill.cpp,smell CountFloodFillGroups does several things,2026-12-24 18:34,b3f8790e59,9.53,2,2026-12-24 18:35,110b6ca218,9.68,kept
+lap2-231,src/audio/AudioEntities.cpp,smell ListStillUsedEntities is nested deeply,2026-12-24 18:36,e5d288af5f,8.78,1,2026-12-24 18:36,927339fe17,9.5,kept
+lap2-232,src/control/PathLinks.cpp,smell FindNearestFreeNode is nested deeply,2026-12-24 18:36,7e87d9d405,7.35,1,2026-12-24 18:36,102b0eda77,7.46,kept
+lap2-233,src/control/PathPedRoute.cpp,smell AddBlockade is nested deeply,2026-12-24 18:37,2f3e0dd525,8.16,2,2026-12-24 18:37,09251470f4,8.44,kept
+lap2-234,src/peds/PedFightData.cpp,smell LoadFightData does several things,2026-12-24 18:37,8f19488842,9.68,2,2026-12-24 18:37,89f391cafc,10.0,kept
+lap2-235,src/control/PathFloodFill.cpp,smell CountFloodFillGroups does several things,2026-12-24 18:37,2a3816479a,9.68,0,2026-12-24 18:38,f891255516,9.68,undone
+lap2-236,src/weapons/WeaponInfo.cpp,smell LoadWeaponData does several things,2026-12-24 18:43,934ecc22d2,9.49,1,2026-12-24 18:43,e41999a551,9.51,kept
+lap2-237,src/audio/AudioEntities.cpp,smell PlayOneShot does several things,2026-12-24 18:51,2017dc7df2,9.5,1,2026-12-24 18:51,919d7dc07b,9.68,kept
+lap2-238,src/control/PathFloodFill.cpp,smell CountFloodFillGroups does several things,2026-12-24 19:07,5bdc11f7f5,9.68,1,2026-12-24 19:07,38e17a56a4,10.0,kept
+lap2-239,src/entities/Physical.cpp,smell ProcessControl is nested deeply,2026-12-24 19:31,a6f219aadc,9.38,0,2026-12-24 19:31,ef85947c07,9.38,undone
+lap2-240,src/peds/PedLeader.cpp,smell UpdateFromLeader does several things,2026-12-24 19:31,2ff335766f,8.49,4,2026-12-24 19:31,f3f32c789e,9.28,kept
+lap2-241,src/weapons/WeaponFire.cpp,smell Fire is nested deeply,2026-12-24 19:32,207226e430,8.63,0,2026-12-24 19:32,0a3efdf4d9,8.63,undone
+lap2-242,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is nested deeply,2026-12-24 19:32,d2596f5ffb,7.72,0,2026-12-24 19:32,29d9f18ff9,7.72,undone
+lap2-243,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does several things,2026-12-24 19:32,4b6093b248,7.6,0,2026-12-24 19:32,7a4c280674,7.6,undone
+lap2-244,src/peds/PedStartAttack.cpp,smell SetAttack does several things,2026-12-24 19:32,d69218609f,7.91,2,2026-12-24 19:32,2d78bd6c0d,8.36,kept
+lap2-245,src/peds/PedReact.cpp,smell ReactToPointGun is nested deeply,2026-12-24 19:32,fe4c741e84,8.88,1,2026-12-24 19:33,9d10a15267,8.93,kept
+lap2-246,src/vehicles/CarRcbandit.cpp,smell RcbanditCheck1CarWheels is nested deeply,2026-12-24 19:33,d9bdbcb77b,9.53,0,2026-12-24 19:33,7dfe8b9f75,9.53,undone
+lap2-247,src/entities/Physical.cpp,smell ProcessControl is nested deeply,2026-12-24 19:37,eac418a1b2,9.38,1,2026-12-24 19:37,41e8ba0e1c,10.0,kept
+lap2-248,src/weapons/WeaponFire.cpp,smell Fire is nested deeply,2026-12-24 19:37,16eb838b9f,8.63,1,2026-12-24 19:38,720b246d90,9.22,kept
+lap2-249,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is nested deeply,2026-12-24 19:38,6ab59611cb,7.72,1,2026-12-24 19:38,d5df8990ba,8.24,kept
+lap2-250,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does several things,2026-12-24 19:38,c4906fa03f,7.6,1,2026-12-24 19:38,dceb5955e9,7.98,kept
+lap2-251,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB does several things,2026-12-24 19:44,ef1a7f82cd,8.67,1,2026-12-24 19:44,dab74a42fd,8.67,undone
+lap2-252,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB does several things,2026-12-24 19:44,83a9166a38,8.24,1,2026-12-24 19:45,a1a28852a4,8.24,undone
+lap2-253,src/vehicles/CarDamage.cpp,smell SetDoorDamage is nested deeply,2026-12-24 19:45,35bebb79fe,9.47,1,2026-12-24 19:45,dc2a2f2675,9.68,kept
+lap2-254,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB does several things,2026-12-24 19:46,4d0428fe7e,8.67,2,2026-12-24 19:46,9a940b87cf,9.16,kept
+lap2-255,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB does several things,2026-12-24 19:46,4c7688dbe2,8.24,2,2026-12-24 19:46,c361f25109,8.77,kept
+lap2-256,src/objects/ParticleObjectUpdate.cpp,smell The mean complexity of the functions is high,2026-12-24 19:47,3faedc8016,7.19,3,2026-12-24 19:48,ec70405328,7.19,undone
+lap2-257,src/objects/ParticleObjectUpdate.cpp,smell The mean complexity of the functions is high,2026-12-24 19:49,675477a923,7.19,4,2026-12-24 19:49,e0dcfebf88,7.64,kept
+lap2-258,src/vehicles/CarInput.cpp,smell ProcessControlInputs does several things,2026-12-24 19:49,be97c891c0,9.25,4,2026-12-24 19:50,e0295e96d0,9.36,kept
+lap2-259,src/peds/PlayerAnim.cpp,smell ProcessAnimGroups has a complex condition,2026-12-24 19:50,ca04610147,9.38,1,2026-12-24 19:50,4038a67e08,9.53,kept
+lap2-260,src/renderer/HudAfterFade.cpp,smell DrawAfterFade is long,2026-12-24 19:53,b3f9e53d0f,9.12,4,2026-12-24 19:54,aef3da8ae9,9.22,kept
+lap2-261,src/peds/PedCollide.cpp,smell PushPedAside is bumpy,2026-12-24 19:58,272de3f6cb,6.01,2,2026-12-24 19:58,1acf5a18d1,6.1,kept
+lap2-262,src/entities/PhysicalShift.cpp,smell The mean complexity of the functions is high,2026-12-24 19:59,e58d8b41ce,7.77,5,2026-12-24 20:00,30855ad966,8.25,kept
+lap2-263,src/vehicles/CarDoorAnim.cpp,smell The door helpers repeat each other,2026-12-24 20:03,07d652386e,7.88,3,2026-12-24 20:03,3d0a9434b7,8.12,kept
+lap2-264,src/weapons/WeaponFire.cpp,smell Fire is long and bumpy,2026-12-24 20:09,71f50c3350,9.22,1,2026-12-24 20:09,73e44f0f83,9.39,kept
+lap2-265,src/peds/PedInvestigate.cpp,smell InvestigateEvent is long and deeply nested,2026-12-24 20:10,b7328d24f1,7.58,16,2026-12-24 20:12,4459dbaae3,7.83,kept
+lap2-266,src/peds/PedStartFight.cpp,smell The mean complexity of the functions is high,2026-12-24 20:12,ef8fe8297c,8.54,8,2026-12-24 20:14,1e117100c0,8.78,kept
+lap2-267,src/vehicles/CarHit.cpp,smell VehicleDamage is long and bumpy,2026-12-24 20:14,8acce2eccc,7.96,1,2026-12-24 20:14,ba60fdbc17,8.0,kept
+lap2-268,src/peds/PedLineUp.cpp,smell LineUpPedWithCar is long,2026-12-24 20:14,c594f56a6e,7.98,1,2026-12-24 20:14,6b72caa5d5,8.0,kept
+lap2-269,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon is long and bumpy,2026-12-24 20:15,3e5a9687a6,7.29,2,2026-12-24 20:15,b07f7d07a3,7.32,kept
+lap2-270,src/peds/PlayerProcess.cpp,smell ProcessControl is long and bumpy,2026-12-24 20:15,eeab4829de,7.88,1,2026-12-24 20:15,76b6be87e5,7.9,kept
+lap2-271,src/peds/PedFight.cpp,smell Fight is long and complex,2026-12-24 20:15,ad8c51dea8,5.97,10,2026-12-24 20:17,1f50a17769,6.23,kept
+lap2-272,src/peds/PedFormation.cpp,smell Two functions repeat each other,2026-12-24 20:17,84e24589bb,8.33,4,2026-12-24 20:18,41588cb090,8.87,kept
+lap2-273,src/peds/PedAttack.cpp,smell Attack is long and bumpy,2026-12-24 20:18,492bfd8af3,7.06,2,2026-12-24 20:19,75c697d02f,7.1,kept
+lap2-274,src/peds/PedSetObjective.cpp,smell Two functions ask the same question,2026-12-24 20:19,a03b2b0877,8.15,1,2026-12-24 20:19,22d5289bcb,8.2,kept
+lap2-275,src/peds/PedInvestigate.cpp,smell InvestigateEvent is long and deeply nested,2026-12-24 20:22,68874eb5de,7.83,1,2026-12-24 20:22,b45b9313e0,7.9,kept
+lap2-276,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose is long,2026-12-24 20:22,4a711d9fd1,7.64,1,2026-12-24 20:23,4b906c8f5b,7.67,kept
+lap2-277,src/peds/PedLeader.cpp,smell UpdateFromLeader has many paths,2026-12-24 20:26,b29645be6b,9.28,2,2026-12-24 20:26,1573b71d72,9.58,kept
+lap2-278,src/peds/PedGang.cpp,smell RegisterThreatWithGangPeds is deeply nested,2026-12-24 20:36,c99a0f38ae,9.24,1,2026-12-24 20:36,5c76369ee1,9.84,kept
+lap2-279,src/peds/PedPointGun.cpp,smell ClearAttack and FinishedAttackCB are complex,2026-12-24 20:36,55ce8a9989,8.95,3,2026-12-24 20:38,bdf0186c67,9.38,kept
+lap2-280,src/peds/PedGetInCar.cpp,smell PedAnimGetInCB is bumpy,2026-12-24 20:38,13bbfe3456,9.43,1,2026-12-24 20:38,43c42307e2,9.53,kept
+lap2-281,src/control/PathSwitch.cpp,smell SwitchRoadsInAngledArea is complex,2026-12-24 20:38,45a7fd8de2,8.28,3,2026-12-24 20:39,7d31c901b0,8.54,kept
+lap2-282,src/renderer/HudDraw.cpp,smell CHud::Draw has complex conditionals,2026-12-24 20:50,0e38b8e6fd,4.89,2,2026-12-24 20:52,d18addbdab,5.18,kept
+lap2-283,src/audio/sampman_miles.cpp,"smell duplicated code, and Initialise and _FindMP3s are complex",2026-12-24 20:54,292230a7ba,2.18,10,2026-12-24 20:56,90da58e80d,2.34,kept
+lap2-284,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-24 20:56,3614259fab,7.1 6.23 8.36 8.78,3,2026-12-24 20:57,21676c18e7,7.1 6.23 8.36 8.85,kept
+lap2-285,src/audio/sampman_miles.cpp,smell set_new_provider and StartStreamedFile are complex,2026-12-24 21:00,fc138378e6,2.34,10,2026-12-24 21:02,67b1d6ba6c,2.66,kept
+lap2-286,src/audio/sampman_miles.cpp,smell _FindMP3s is complex and deeply nested,2026-12-24 21:03,9fca1da2aa,2.66,10,2026-12-24 21:05,a81c4d440e,2.73,kept
+lap2-287,src/audio/sampman_milesChannels.cpp,smell overall code complexity,2026-12-24 21:09,3560f2ad7a,6.89,4,2026-12-24 21:10,cc56656800,7.1,kept
+lap2-288,src/audio/sampman_milesBanks.cpp,smell complex conditional in LoadSampleBank,2026-12-24 21:10,6e432a06ca,8.81,2,2026-12-24 21:10,845d0d5423,9.38,kept
+lap2-289,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-24 21:11,e0e9ac9000,7.1 6.23 8.36 8.85,2,2026-12-24 21:12,a355c13995,7.1 6.23 8.36 8.85,undone
+lap2-290,src/renderer/HudDraw.cpp,smell CHud::Draw is very complex,2026-12-24 21:17,6d450b8a4d,5.18,7,2026-12-24 21:20,0b07e7057c,5.66,kept
+lap2-291,src/audio/sampman_miles.cpp,"smell _FindMP3s is complex, duplicated code",2026-12-24 21:28,495ea06e76,3.62,8,2026-12-24 21:30,5299319a72,3.99,kept
+lap2-292,src/peds/PedRestoreObjective.cpp,smell A condition with an #if in it,2026-12-24 21:31,f71ee53731,8.94,1,2026-12-24 21:32,fc931a8b45,9.23,kept
+lap2-293,src/peds/PedCloseCarDoor.cpp,"smell PedAnimDoorCloseCB is complex, a condition with an #if in it",2026-12-24 21:32,12352f4697,9.16,1,2026-12-24 21:32,a0611a89af,9.45,kept
+lap2-294,src/peds/PedCarDoor.cpp,smell A condition with an #if in it,2026-12-24 21:32,0cbfd9de8d,8.95,1,2026-12-24 21:32,03843f197f,9.24,kept
+lap2-295,src/peds/PlayerAnim.cpp,smell A complex condition,2026-12-24 21:33,c080ab2ebf,9.53,1,2026-12-24 21:33,0d82ac18dd,9.84,kept
+lap2-296,src/entities/Entity.cpp,smell CEntity::PreRender is complex,2026-12-24 21:34,3ff616ed04,9.68,2,2026-12-24 21:34,4c172d3991,10.0,kept
+lap2-297,src/control/PathWander.cpp,smell FindRoadObjectClosestToCoors is deeply nested,2026-12-24 21:34,32b05cf0ae,8.41,2,2026-12-24 21:35,13f3ed6885,9.09,kept
+lap2-298,src/peds/PedPointGun.cpp,smell A complex condition,2026-12-24 21:35,fd481863e8,9.38,1,2026-12-24 21:35,6fa867edc0,9.68,kept
+lap2-299,src/vehicles/CraneSave.cpp,smell CCranes::Load is complex,2026-12-24 21:47,78e0f23065,9.68,1,2026-12-24 21:47,486cdb54e4,10.0,kept
+lap2-300,src/vehicles/CarDamage.cpp,smell SetFlyingComponentModel is complex,2026-12-24 21:47,0b0d8abdb7,9.68,1,2026-12-24 21:48,edc5db5b48,10.0,kept
+lap2-301,src/peds/PedRoutes.cpp,smell CRouteNode::RemoveRoute is complex,2026-12-24 21:48,92aa74684f,9.53,0,2026-12-24 21:48,447a3e1a19,9.53,undone
+lap2-302,src/vehicles/CarRender.cpp,smell CAutomobile::Render is complex,2026-12-24 21:48,a7fc628dfa,9.39,2,2026-12-24 21:48,0015292e5f,9.66,kept
+lap2-303,src/weapons/WeaponProjectile.cpp,smell CWeapon::FireProjectile is complex,2026-12-24 21:51,b565a764b4,8.81,2,2026-12-24 21:51,a272e50dd8,9.24,kept
+lap2-304,src/weapons/WeaponRound.cpp,smell FireOneInstantHitRound is complex,2026-12-24 21:51,91a5e3d889,8.98,1,2026-12-24 21:51,5093d02cc4,9.38,kept
+lap2-305,src/weapons/ExplosionAdd.cpp,smell CExplosion::AddExplosion is complex,2026-12-24 21:51,54b0fef171,8.97,2,2026-12-24 21:52,04cf77e128,9.05,kept
+lap2-306,src/peds/PedChat.cpp,smell CPed::Say is complex,2026-12-24 21:55,df68915383,7.9,0,2026-12-24 21:55,f1a742b51e,7.9,undone
+lap2-307,src/peds/PedInvestigate.cpp,smell CPed::InvestigateEvent is complex,2026-12-24 21:55,9075292010,7.9,1,2026-12-24 21:56,35361ac728,7.92,kept
+lap2-308,src/peds/PedDamage.cpp,smell CPed::InflictDamage is complex,2026-12-24 21:56,aec37608bd,5.47,2,2026-12-24 21:57,4c27a7dafa,5.53,kept
+lap2-309,src/entities/PhysicalCollision.cpp,smell CPhysical::ProcessCollision is complex,2026-12-24 21:57,06eb108962,8.65,1,2026-12-24 21:57,054d93cc05,8.87,kept
+lap2-310,src/audio/AudioCollision.cpp,smell cAudioManager::ServiceCollisions is bumpy,2026-12-24 21:59,0678622cfc,9.38,1,2026-12-24 22:00,0689fc98da,9.53,kept
+lap2-311,src/weapons/ProjectileAdd.cpp,smell CProjectileInfo::AddProjectile is long,2026-12-24 22:00,70925ed265,9.54,1,2026-12-24 22:00,2bd344766f,9.57,kept
+lap2-312,src/control/PathSearch.cpp,smell CPathFind::DoPathSearch is bumpy,2026-12-24 22:00,fc16838b01,8.6,1,2026-12-24 22:00,1adae11882,8.69,kept
