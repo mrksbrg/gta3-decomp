@@ -456,6 +456,18 @@ HasVehicleFallenIntoWater(CCamera *camera, bool boatTarget)
 	       !camera->Cams[camera->ActiveCam].CamTargetEntity->IsPed();
 }
 
+static void
+SmoothPedZoomTowards(CCamera *cam, float target)
+{
+	if(cam->m_fPedZoomValueSmooth < target){
+		cam->m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
+		cam->m_fPedZoomValueSmooth = Min(cam->m_fPedZoomValueSmooth, target);
+	}else{
+		cam->m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
+		cam->m_fPedZoomValueSmooth = Max(cam->m_fPedZoomValueSmooth, target);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -724,23 +736,11 @@ CCamera::CamControl(void)
 
 			// Smooth zoom value - ugly code
 			if(m_bUseScriptZoomValuePed){
-				if(m_fPedZoomValueSmooth < m_fPedZoomValueScript){
-					m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Min(m_fPedZoomValueSmooth, m_fPedZoomValueScript);
-				}else{
-					m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, m_fPedZoomValueScript);
-				}
+				SmoothPedZoomTowards(this, m_fPedZoomValueScript);
 			}else if(m_bFailedCullZoneTestPreviously){
 				static float PedZoomedInVal = 0.5f;
 				CloseInPedHeightTarget = 0.7f;
-				if(m_fPedZoomValueSmooth < PedZoomedInVal){
-					m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Min(m_fPedZoomValueSmooth, PedZoomedInVal);
-				}else{
-					m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, PedZoomedInVal);
-				}
+				SmoothPedZoomTowards(this, PedZoomedInVal);
 			}else{
 				SmoothPedZoom(this);
 			}
