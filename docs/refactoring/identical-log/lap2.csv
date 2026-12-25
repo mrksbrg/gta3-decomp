@@ -2753,4 +2753,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::ProcessObjective,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::EnterCarAsDriver,src/peds/PedCarObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::MugVictim,src/peds/PedMugObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedMugObjective.cpp: CEntity::GetClump is gone; CPed::MugVictim differs; CPed::MugVictim is gone; ThreatenOrRobVictim is new
-2026-12-26,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35230,d06a7ceb3560,
