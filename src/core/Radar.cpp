@@ -320,6 +320,15 @@ DrawEntityBlips(CVector2D &in, CVector2D &out)
 	}
 }
 
+#ifdef MENU_MAP
+static bool
+IsEntityBlip(int blipId)
+{
+	return CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_CAR ||
+		CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_CHAR || CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_OBJECT;
+}
+#endif
+
 static void
 DrawPlaceBlips(CVector2D &in, CVector2D &out)
 {
@@ -327,8 +336,7 @@ DrawPlaceBlips(CVector2D &in, CVector2D &out)
 	for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
 #ifdef MENU_MAP
 		// A little hack to reuse cleared blips in menu map. hehe
-		if (!CMenuManager::bMenuMapActive || CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_CAR ||
-			CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_CHAR || CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_OBJECT)
+		if (!CMenuManager::bMenuMapActive || IsEntityBlip(blipId))
 #endif
 		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
 			continue;
