@@ -1112,6 +1112,21 @@ FinishEnteringCar(CPed *ped)
 	}
 }
 
+static void
+RideWithOtherHunter(CPed *ped)
+{
+	if (ped->m_carInObjective->pDriver
+#ifdef VC_PED_PORTS
+		&& !ped->IsPlayer()
+#endif
+		) {
+		if (ped->m_carInObjective->pDriver->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS && ped->m_carInObjective->pDriver != ped->m_pedInObjective) {
+			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, ped->m_carInObjective);
+			ped->m_carInObjective->bIsBeingCarJacked = false;
+		}
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1445,16 +1460,7 @@ CPed::ProcessObjective(void)
 							return;
 						}
 						if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-							if (m_carInObjective->pDriver
-#ifdef VC_PED_PORTS
-								&& !IsPlayer()
-#endif
-								) {
-								if (m_carInObjective->pDriver->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS && m_carInObjective->pDriver != m_pedInObjective) {
-									SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_carInObjective);
-									m_carInObjective->bIsBeingCarJacked = false;
-								}
-							}
+							RideWithOtherHunter(this);
 						}
 					} else if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
 						if (m_carInObjective->pDriver
