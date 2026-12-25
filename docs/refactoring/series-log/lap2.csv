@@ -446,4 +446,4 @@ lap2-444,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is long and b
 lap2-445,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is very long,2026-12-25 19:09,b8d12a8254,7.67,0,2026-12-25 19:10,f0974f3c02,7.67,undone
 lap2-446,src/peds/PedStartAttack.cpp,smell smell CPed::SetAttack is long,2026-12-25 19:10,c62476274e,9.51,1,2026-12-25 19:13,f32ea23eea,9.68,kept
 lap2-447,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:19,e678c7e98f,3.69,0,2026-12-25 19:19,0b0482e5ee,3.69,undone
-lap2-448,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is long and nested,2026-12-25 19:19,13f12a9d32,8.51,,,,,open
+lap2-448,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is long and nested,2026-12-25 19:19,13f12a9d32,8.51,0,2026-12-25 19:20,ed7cd805a5,8.51,undone
