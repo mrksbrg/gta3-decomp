@@ -621,6 +621,18 @@ ChooseCommand(void)
 	}
 }
 
+static void
+ChangeNewActorModel(int32 mi)
+{
+	CSceneEdit::m_nPedmodelId = mi;
+	if (CSceneEdit::pActors[CSceneEdit::m_nActor]) {
+		CWorld::Remove(CSceneEdit::pActors[CSceneEdit::m_nActor]);
+		delete CSceneEdit::pActors[CSceneEdit::m_nActor];
+	}
+	CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+	CSceneEdit::m_nActor = -1;
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -674,13 +686,7 @@ void CSceneEdit::ProcessCommand(void)
 				}
 			}
 			else {
-				m_nPedmodelId = mi;
-				if (pActors[m_nActor]) {
-					CWorld::Remove(pActors[m_nActor]);
-					delete pActors[m_nActor];
-				}
-				pActors[m_nActor] = nil;
-				m_nActor = -1;
+				ChangeNewActorModel(mi);
 			}
 		}
 		break;
