@@ -365,6 +365,20 @@ HasBuffersToStart(bool buffersQueuedAndStarted, bool buffersQueuedButNotStarted,
 	return !buffersQueuedAndStarted && (buffersQueuedButNotStarted || (totalBuffers[1] - buffersProcessed[1] != 0));
 }
 
+static void
+ReadBufferCounts(ALuint *sources, ALint *totalBuffers, ALint *buffersProcessed)
+{
+	do
+	{
+		//alSourcef(sources[0], AL_ROLLOFF_FACTOR, 0.0f);
+		alGetSourcei(sources[0], AL_BUFFERS_QUEUED, &totalBuffers[0]);
+		alGetSourcei(sources[0], AL_BUFFERS_PROCESSED, &buffersProcessed[0]);
+		//alSourcef(sources[1], AL_ROLLOFF_FACTOR, 0.0f);
+		alGetSourcei(sources[1], AL_BUFFERS_QUEUED, &totalBuffers[1]);
+		alGetSourcei(sources[1], AL_BUFFERS_PROCESSED, &buffersProcessed[1]);
+	} while (buffersProcessed[0] != buffersProcessed[1]);
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -397,15 +411,7 @@ void CStream::Update()
 
 		// Relying a lot on left buffer states in here
 
-		do
-		{
-			//alSourcef(m_pAlSources[0], AL_ROLLOFF_FACTOR, 0.0f);
-			alGetSourcei(m_pAlSources[0], AL_BUFFERS_QUEUED, &totalBuffers[0]);
-			alGetSourcei(m_pAlSources[0], AL_BUFFERS_PROCESSED, &buffersProcessed[0]);
-			//alSourcef(m_pAlSources[1], AL_ROLLOFF_FACTOR, 0.0f);
-			alGetSourcei(m_pAlSources[1], AL_BUFFERS_QUEUED, &totalBuffers[1]);
-			alGetSourcei(m_pAlSources[1], AL_BUFFERS_PROCESSED, &buffersProcessed[1]);
-		} while (buffersProcessed[0] != buffersProcessed[1]);
+		ReadBufferCounts(m_pAlSources, totalBuffers, buffersProcessed);
 
 		assert(buffersProcessed[0] == buffersProcessed[1]);
 
