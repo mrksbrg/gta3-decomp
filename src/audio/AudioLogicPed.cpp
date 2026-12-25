@@ -175,6 +175,16 @@ AdjustFootstepToMoveState(cAudioManager *audio, int32 moveState, uint8 &Vol)
 	}
 }
 
+static void
+PanStereoSoundIfNear(cAudioManager *audio, bool8 &stereo)
+{
+	if (audio->m_sQueueSample.m_fDistance < 0.2f * audio->m_sQueueSample.m_MaxDistance) {
+		audio->m_sQueueSample.m_bIs2D = TRUE;
+		audio->m_sQueueSample.m_nPan = 0;
+	} else
+		stereo = FALSE;
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -669,11 +679,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			continue;
 
 		if (stereo) {
-			if (m_sQueueSample.m_fDistance < 0.2f * m_sQueueSample.m_MaxDistance) {
-				m_sQueueSample.m_bIs2D = TRUE;
-				m_sQueueSample.m_nPan = 0;
-			} else
-				stereo = FALSE;
+			PanStereoSoundIfNear(this, stereo);
 		}
 		m_sQueueSample.m_bReverb = TRUE;
 		AddSampleToRequestedQueue();
