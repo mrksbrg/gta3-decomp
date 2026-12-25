@@ -1252,6 +1252,20 @@ static void AddToAudio(CPhysical* entity)
 	DMAudio.SetEntityStatus(entity->m_audioEntityId, TRUE);
 }
 
+static void
+RestoreObjects(void)
+{
+	int i = CPools::GetObjectPool()->GetSize();
+	while (--i >= 0) {
+		CObject* object = CPools::GetObjectPool()->GetSlot(i);
+		if (!object)
+			continue;
+		int mi = object->GetModelIndex();
+		ReloadModel(object, mi);
+		AttachModel(object);
+	}
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1324,15 +1338,7 @@ void CReplay::RestoreStuffFromMem(void)
 		}
 	}
 	PrintElementsInPtrList();
-	i = CPools::GetObjectPool()->GetSize();
-	while (--i >= 0) {
-		CObject* object = CPools::GetObjectPool()->GetSlot(i);
-		if (!object)
-			continue;
-		int mi = object->GetModelIndex();
-		ReloadModel(object, mi);
-		AttachModel(object);
-	}
+	RestoreObjects();
 	i = CPools::GetDummyPool()->GetSize();
 	while (--i >= 0) {
 		CDummy* dummy = CPools::GetDummyPool()->GetSlot(i);
