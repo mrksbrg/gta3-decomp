@@ -1721,3 +1721,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::CalculateNewVelocity,src/peds/PedMove.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,D,GetPaceToSeek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::BuildPedLists,src/peds/PedNearby.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetEvasiveStep,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -142,6 +142,23 @@ IsHonkingCar(CPhysical *reason)
 	return reason->IsVehicle() && ((CVehicle*)reason)->IsCar() && ((CVehicle*)reason)->m_nCarHornTimer != 0;
 }
 
+static void
+ChooseEvasiveStep(CPhysical *reason, uint8 animType, float &angleToFace, AnimationId &stepAnim)
+{
+	if ((CGeneral::GetRandomNumber() & 1) && reason->GetModelIndex() != MI_RCBANDIT && animType == 0) {
+		stepAnim = ANIM_STD_HAILTAXI;
+	} else {
+
+		angleToFace = GetDirectionAwayFromDanger(reason, angleToFace);
+
+		stepAnim = ANIM_STD_NUM;
+		if (animType == 0 || animType == 1)
+			stepAnim = ANIM_STD_EVADE_STEP;
+		else if (animType == 2)
+			stepAnim = ANIM_STD_HANDSCOWER;
+	}
+}
+
 void
 CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 {
@@ -169,18 +186,7 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 
 	if (CanSeeDanger(reason, animType, neededTurn, vehPressedHorn)) {
 		SetLookFlag(reason, true);
-		if ((CGeneral::GetRandomNumber() & 1) && reason->GetModelIndex() != MI_RCBANDIT && animType == 0) {
-			stepAnim = ANIM_STD_HAILTAXI;
-		} else {
-
-			angleToFace = GetDirectionAwayFromDanger(reason, angleToFace);
-
-			stepAnim = ANIM_STD_NUM;
-			if (animType == 0 || animType == 1)
-				stepAnim = ANIM_STD_EVADE_STEP;
-			else if (animType == 2)
-				stepAnim = ANIM_STD_HANDSCOWER;
-		}
+		ChooseEvasiveStep(reason, animType, angleToFace, stepAnim);
 		if (!RpAnimBlendClumpGetAssociation(GetClump(), stepAnim)) {
 			CAnimBlendAssociation *stepAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, stepAnim, 8.0f);
 			stepAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
