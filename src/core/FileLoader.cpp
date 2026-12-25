@@ -54,6 +54,20 @@ LoadObjectsOnce(bool &objectsLoaded)
 	}
 }
 
+static void
+LoadTextureFile(char *line, RwTexDictionary *savedTxd)
+{
+	char txdname[64];
+
+	PUSH_MEMID(MEMID_TEXTURES);
+	strcpy(txdname, line+11);
+	LoadingScreenLoadingFile(txdname);
+	RwTexDictionary *txd = CFileLoader::LoadTexDictionary(txdname);
+	CFileLoader::AddTexDictionaries(savedTxd, txd);
+	RwTexDictionaryDestroy(txd);
+	POP_MEMID();
+}
+
 void
 CFileLoader::LoadLevel(const char *filename)
 {
@@ -62,7 +76,6 @@ CFileLoader::LoadLevel(const char *filename)
 	eLevelName savedLevel;
 	bool objectsLoaded;
 	char *line;
-	char txdname[64];
 
 	savedTxd = RwTexDictionaryGetCurrent();
 	objectsLoaded = false;
@@ -94,13 +107,7 @@ CFileLoader::LoadLevel(const char *filename)
 		if(strncmp(line, "IMAGEPATH", 9) == 0){
 			RwImageSetPath(line + 10);
 		}else if(strncmp(line, "TEXDICTION", 10) == 0){
-			PUSH_MEMID(MEMID_TEXTURES);
-			strcpy(txdname, line+11);
-			LoadingScreenLoadingFile(txdname);
-			RwTexDictionary *txd = LoadTexDictionary(txdname);
-			AddTexDictionaries(savedTxd, txd);
-			RwTexDictionaryDestroy(txd);
-			POP_MEMID();
+			LoadTextureFile(line, savedTxd);
 		}else if(strncmp(line, "COLFILE", 7) == 0){
 			int level;
 			sscanf(line+8, "%d", &level);
