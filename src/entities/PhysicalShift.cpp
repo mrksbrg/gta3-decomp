@@ -233,6 +233,12 @@ CollideBoatWithPed(CPhysical *boat, CPhysical *ped, CColPoint *colpoints)
 		boat->ProcessEntityCollision(ped, colpoints);
 }
 
+static bool
+IsBodyPartOnPed(CPhysical *part, CPhysical *ped)
+{
+	return IsBodyPart(part->GetModelIndex()) && ped->IsPed();
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -285,7 +291,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			}else if(B->IsObject() && A->IsVehicle()){
 				CObject *Bobj = (CObject*)B;
 				PassesThroughObject(Bobj, A, B, skipShift);
-			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed())
+			}else if(IsBodyPartOnPed(A, B))
 				skipShift = true;
 			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
 				skipShift = true;
