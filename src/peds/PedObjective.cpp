@@ -596,6 +596,19 @@ GetCarToTravelWith(CPed *ped)
 	}
 }
 
+static void
+GoToChar(CPed *ped, const CVector &distWithTarget)
+{
+	float safeDistance = 2.0f;
+	if (ped->m_pedInObjective->bInVehicle)
+		safeDistance = 3.0f;
+
+	float distWithTargetSc = distWithTarget.Magnitude();
+	if (ped->m_nPedStateTimer < CTimer::GetTimeInMilliseconds()) {
+		StayCloseToPed(ped, distWithTargetSc, safeDistance);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -689,14 +702,7 @@ CPed::ProcessObjective(void)
 		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
 		{
 			if (m_pedInObjective) {
-				float safeDistance = 2.0f;
-				if (m_pedInObjective->bInVehicle)
-					safeDistance = 3.0f;
-
-				float distWithTargetSc = distWithTarget.Magnitude();
-				if (m_nPedStateTimer < CTimer::GetTimeInMilliseconds()) {
-					StayCloseToPed(this, distWithTargetSc, safeDistance);
-				}
+				GoToChar(this, distWithTarget);
 			} else {
 				SetObjective(OBJECTIVE_NONE);
 			}
