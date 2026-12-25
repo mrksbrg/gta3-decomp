@@ -551,6 +551,17 @@ PlaySoundOfMenuChange(CMenuManager *menu)
 	}
 }
 
+static void
+ChangeControlsColumn(CMenuManager *menu, int changeValueBy)
+{
+	if (changeValueBy < 1) {
+		menu->m_nSelectedContSetupColumn = CONTSETUP_PED_COLUMN;
+	} else {
+		menu->m_nSelectedContSetupColumn = CONTSETUP_VEHICLE_COLUMN;
+	}
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1231,12 +1242,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 		ProcessOnOffMenuOptions();
 		if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-			if (changeValueBy < 1) {
-				m_nSelectedContSetupColumn = CONTSETUP_PED_COLUMN;
-			} else {
-				m_nSelectedContSetupColumn = CONTSETUP_VEHICLE_COLUMN;
-			}
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			ChangeControlsColumn(this, changeValueBy);
 		}
 	}
 }
