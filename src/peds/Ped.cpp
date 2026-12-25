@@ -301,6 +301,26 @@ LeaveVehicleWhenDeleted(CPed *ped)
 	ped->m_pMyVehicle = nil;
 }
 
+#ifdef FIX_BUGS
+static void
+RemoveFromNearPeds(CPed *nearPed, CPed *ped)
+{
+	for(int j = 0; j < nearPed->m_numNearPeds;) {
+		assert(j == ARRAY_SIZE(ped->m_nearPeds) - 1 || nearPed->m_nearPeds[j] || !nearPed->m_nearPeds[j+1]); // ensure nil comes after nil
+
+		if (nearPed->m_nearPeds[j] == ped) {
+			for (int k = j; k < ARRAY_SIZE(ped->m_nearPeds) - 1; k++) {
+				nearPed->m_nearPeds[k] = nearPed->m_nearPeds[k + 1];
+				nearPed->m_nearPeds[k + 1] = nil;
+			}
+			nearPed->m_nearPeds[ARRAY_SIZE(ped->m_nearPeds) - 1] = nil;
+			nearPed->m_numNearPeds--;
+		} else
+			j++;
+	}
+}
+#endif
+
 CPed::~CPed(void)
 {
 	CWorld::Remove(this);
@@ -324,19 +344,7 @@ CPed::~CPed(void)
 		if (!nearPed->IsPointerValid())
 			continue;
 
-		for(int j = 0; j < nearPed->m_numNearPeds;) {
-			assert(j == ARRAY_SIZE(m_nearPeds) - 1 || nearPed->m_nearPeds[j] || !nearPed->m_nearPeds[j+1]); // ensure nil comes after nil
-
-			if (nearPed->m_nearPeds[j] == this) {
-				for (int k = j; k < ARRAY_SIZE(m_nearPeds) - 1; k++) {
-					nearPed->m_nearPeds[k] = nearPed->m_nearPeds[k + 1];
-					nearPed->m_nearPeds[k + 1] = nil;
-				}
-				nearPed->m_nearPeds[ARRAY_SIZE(m_nearPeds) - 1] = nil;
-				nearPed->m_numNearPeds--;
-			} else
-				j++;
-		}
+		RemoveFromNearPeds(nearPed, this);
 	}
 #endif
 }

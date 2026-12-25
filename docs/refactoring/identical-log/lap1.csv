@@ -1724,3 +1724,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::SetEvasiveStep,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::~CPed,src/peds/Ped.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Ped.cpp: ??_C@_0BD@FOGLBPIO@RemoveFromNearPeds@ is new; ??_C@_0FE@GMFLGEPH@j?5?$DN?$DN?5ARRAY_SIZE?$CIped?9?$DOm_nearPeds@ is new; ??_C@_0FH@NEMBEDEM@j?5?$DN?$DN?5ARRAY_SIZE?$CIm_nearPeds?$CJ?5?9?51@ is gone; CPed::~CPed differs
 2026-12-25,,E,CPed::RestorePreviousState,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::InTheAir,src/peds/PedFall.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFall.cpp: CPed::InTheAir differs
+2026-12-25,,E,CPed::~CPed,src/peds/Ped.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Ped.cpp: ??_C@_0BD@FOGLBPIO@RemoveFromNearPeds@ is new; ??_C@_0FH@NEMBEDEM@j?5?$DN?$DN?5ARRAY_SIZE?$CIm_nearPeds?$CJ?5?9?51@ is gone; ??_C@_0FM@DHGFOHMP@j?5?$DN?$DN?5ARRAY_SIZE?$CIped?9?$DOm_nearPeds@ is new; CPed::~CPed differs
