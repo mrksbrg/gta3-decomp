@@ -365,6 +365,16 @@ HasBuffersToStart(bool buffersQueuedAndStarted, bool buffersQueuedButNotStarted,
 	return !buffersQueuedAndStarted && (buffersQueuedButNotStarted || (totalBuffers[1] - buffersProcessed[1] != 0));
 }
 
+static void
+QueueUnqueuedBuffers(CStream *stream, std::queue<std::pair<ALuint, ALuint>> &tempFillBuffer, bool &buffersQueuedButNotStarted)
+{
+	while (!tempFillBuffer.empty()) {
+		auto elem = tempFillBuffer.front();
+		tempFillBuffer.pop();
+		buffersQueuedButNotStarted = stream->BufferShouldBeFilledAndQueued(&elem);
+	}
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -451,11 +461,7 @@ void CStream::Update()
 #ifdef MULTITHREADED_AUDIO
 				m_mutex.lock();
 #endif
-				while (!tempFillBuffer.empty()) {
-					auto elem = tempFillBuffer.front();
-					tempFillBuffer.pop();
-					buffersQueuedButNotStarted = BufferShouldBeFilledAndQueued(&elem);
-				}
+				QueueUnqueuedBuffers(this, tempFillBuffer, buffersQueuedButNotStarted);
 #ifdef MULTITHREADED_AUDIO
 				m_mutex.unlock();
 				FlagAsToBeProcessed();
