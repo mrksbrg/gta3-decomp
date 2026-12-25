@@ -376,6 +376,32 @@ ProcessDeleteActorCommand(void)
 	}
 }
 
+static void
+ProcessKillCommand(void)
+{
+	if (!CSceneEdit::m_bActorSelected) {
+		CSceneEdit::SelectActor();
+		CSceneEdit::m_bCommandActive = true;
+	}
+	else if (!CSceneEdit::m_bActor2Selected) {
+		CSceneEdit::SelectActor2();
+		if (CSceneEdit::m_bActorSelected && CSceneEdit::m_bActor2Selected && CSceneEdit::m_nActor != -1 && CSceneEdit::m_nActor2 != -1 && CSceneEdit::m_nActor != CSceneEdit::m_nActor2) {
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, CSceneEdit::pActors[CSceneEdit::m_nActor2]);
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_KILL;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = CSceneEdit::m_nActor;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActor2Id = CSceneEdit::m_nActor2;
+			CSceneEdit::m_bCommandActive = false;
+		}
+	}
+	if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::pActors[CSceneEdit::m_nActor2] = nil;
+		CSceneEdit::m_nActor2 = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -654,27 +680,7 @@ void CSceneEdit::ProcessCommand(void)
 		ProcessGetOutCommand();
 		break;
 	case MOVIE_KILL:
-		if (!m_bActorSelected) {
-			SelectActor();
-			m_bCommandActive = true;
-		}
-		else if (!m_bActor2Selected) {
-			SelectActor2();
-			if (m_bActorSelected && m_bActor2Selected && m_nActor != -1 && m_nActor2 != -1 && m_nActor != m_nActor2) {
-				pActors[m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pActors[m_nActor2]);
-				Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_KILL;
-				Movie[m_nNumMovieCommands].m_nActorId = m_nActor;
-				Movie[m_nNumMovieCommands++].m_nActor2Id = m_nActor2;
-				m_bCommandActive = false;
-			}
-		}
-		if (CPad::GetPad(1)->GetCircleJustDown()) {
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-			pActors[m_nActor2] = nil;
-			m_nActor2 = -1;
-			m_bCommandActive = false;
-		}
+		ProcessKillCommand();
 		break;
 	case MOVIE_FLEE:
 		if (!m_bActorSelected) {
