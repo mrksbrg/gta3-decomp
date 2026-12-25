@@ -29,7 +29,7 @@ import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 
-EVIDENCE = "Put-back: "  # the line of a commit of Recipe C that rests on this
+EVIDENCE = "Put-back: "  # the line of a commit of Recipe C or E that rests on this
 OPTIONS = ("", " /Ob1", " /O1 /Ob1", " /Od /Ob1")
 
 
@@ -66,10 +66,10 @@ def marked(before, after):
 
 
 class Changed:
-    """The compiler with further options."""
+    """The compiler with further options. `strict`: see settings.check()."""
 
-    def __init__(self, cc, more):
-        self.cc, self.more = cc, more
+    def __init__(self, cc, more, strict=False):
+        self.cc, self.more, self.strict = cc, more, strict
 
     def __getattr__(self, name):
         return getattr(self.cc, name)
@@ -108,13 +108,14 @@ def in_two(base, tip, files):
     return commit_with(base, dict(more, **{units[0]: text}))
 
 
-def check(cc, base, tip):
-    """A sentence about the options that show identical code. Raises identical.Refused."""
+def check(cc, base, tip, strict=True):
+    """A sentence about the options that show identical code. Raises identical.Refused. Only what passes with `strict`
+    is evidence for a step."""
     files = [f for f in guard.git("diff", "--name-only", "--no-renames", base, tip, "--", "src").split()]
     units = [f for f in files if f.endswith(".cpp")]
     if len(units) > 1:
         between = in_two(base, tip, files)
-        first = check(cc, base, between)
+        first = check(cc, base, between, strict)
         return "%s. Then a split: %s" % (first, identical.check(cc, files, between, tip))
     if len(units) != 1 or any(not f.endswith((".cpp", ".h")) for f in files):
         raise identical.Refused("not a step in one .cpp file")
@@ -123,7 +124,7 @@ def check(cc, base, tip):
     for more in OPTIONS:
         said = "with%s" % (more or " no other options")
         try:
-            return "%s put back, %s, not the played build: %s" % (", ".join(names), said, identical.check(Changed(cc, more), files, base, copy))
+            return "%s put back, %s, not the played build: %s" % (", ".join(names), said, identical.check(Changed(cc, more, strict), files, base, copy))
         except identical.Refused as e:
             if "not the same code" not in str(e):
                 raise  # other options change nothing about that
@@ -135,6 +136,17 @@ def of_working_tree(files):
     """A commit like HEAD with these files as they are now."""
     import splits
     return commit_with("HEAD", {f: splits.text_of(f).replace("\r\n", "\n") for f in files})
+
+
+def is_enough(message):
+    """May a commit rest on this? Recipes C and E."""
+    return re.search(r"(?m)^Recipe: [CE]$", message) is not None
+
+
+def problems(files, base="HEAD", tip=None):
+    """What the evidence "replayed lines" asks of a step of Recipe E besides runs that execute its lines."""
+    import replayed
+    return replayed.check(files, base, tip, executed=False)[0]
 
 
 def main():
@@ -149,7 +161,10 @@ def main():
     bad = 0
     for c in sys.argv[1:]:
         try:
-            print("identical  %s  %s" % (c, check(cc, c + "^", c)), flush=True)
+            try:
+                print("identical  %s  %s" % (c, check(cc, c + "^", c)), flush=True)
+            except identical.Refused as e:
+                print("identical  %s  %s  BUT NO EVIDENCE FOR A STEP: %s" % (c, check(cc, c + "^", c, False), e), flush=True)
         except identical.Refused as e:
             bad += 1
             print("says nothing  %s  %s" % (c, e), flush=True)

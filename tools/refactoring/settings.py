@@ -271,8 +271,11 @@ def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=()):
 def check(cc, old, new, rel, texts, normal, moved=False, how=compare):
     """(why it is refused, or "", what was compared) for one file. `old`, `new`: folders with src/,
     `texts`: the file before and after, `normal`: the lines of both that the normal build sees,
-    `moved`: these lines did not change, they are only in another function; see NOT_COMPARED."""
-    dropped = []
+    `moved`: these lines did not change, they are only in another function; see NOT_COMPARED.
+    With cc.strict (putback.py) nothing is left for a person to read: every combination has to compile before and
+    after, and some setting has to compile each line that is new or in a new function."""
+    dropped, strict = [], getattr(cc, "strict", False)
+    moved = moved and not strict
 
     def one(k):
         try:
@@ -302,6 +305,12 @@ def check(cc, old, new, rel, texts, normal, moved=False, how=compare):
         odd = identical.first_change(*never)
         if odd:
             raise identical.Refused("line %d is compiled with none of these settings: %s" % odd)
+        if strict:
+            before = {f.name for f in cppscan.functions(texts[0])}
+            asked = {n for f in cppscan.functions(texts[1]) if f.name not in before for n in range(f.start, f.end + 1)}
+            for n, t in never[1]:
+                if n in asked and t.strip():
+                    raise identical.Refused("line %d is compiled with none of these settings, so nothing is known of it: %s" % (n, t.strip()))
         used = collections.Counter(s for x in settings for s in x)
         result = "the same with %d other settings of %s" % (len(settings) - len(dropped), ", ".join(sorted(used)))
         if dropped:

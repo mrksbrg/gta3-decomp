@@ -118,8 +118,12 @@ def check_scope(recipe, function, files):
     if recipe == "A" and own_of.get(home(function, files)) == machine.LANE:
         # callers must change with the function, in whose file ever they are
         foreign = [f for f in foreign if not only_calls(f)]
+    why = []
+    if recipe in ("C", "E"):  # a class may be another lane's, and get the one line that declares a helper
+        said = {f: members.foreign(f, files, function, guard.git("show", tested.SOURCE + ":" + f) or "") for f in foreign if f.endswith(".h")}
+        foreign, why = [f for f in foreign if said.get(f, "no header")], [w for w in said.values() if w]
     if foreign:
-        return "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
+        return "; ".join(why + [""]) + "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
     if recipe in MANY_FUNCTIONS:
         return None
     touched = set()
@@ -383,11 +387,14 @@ def main():
         if reason and untested:
             print("nothing else protects this split: keep the functions together, or test the file first")
             return 1
-        if reason and a.recipe == "C" and not by_lines() and not other_order():
+        if reason and unready and a.recipe in ("C", "E") and not by_lines() and not other_order():
+            against = putback.problems(files) if a.recipe == "E" else []
             try:
-                back = putback.check(cc, "HEAD", putback.of_working_tree(files))
+                back = "" if against else putback.check(cc, "HEAD", putback.of_working_tree(files))
             except identical.Refused as e:
                 print("the compiler does not show it with the function put back either: %s" % e)
+            if against:
+                print("\n".join(["the function is not put back, because of:"] + ["  " + p for p in against[:10]]))
         if reason and unready and not back and (not by_lines() or other_order()):
             if replayed.SWITCH and not block:
                 print("\n".join(["not executed, or not known to be:"] + ["  " + u for u in unread[:10]]) if unread else
@@ -396,7 +403,7 @@ def main():
             return 1
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S", files)
         if back:
-            evidence, sensitive, unready = putback.EVIDENCE + back, "recipe C", []
+            evidence, sensitive, unready = putback.EVIDENCE + back, "recipe C" if a.recipe == "C" else "put back", []
             say("putback", "ok, " + back)
         proven = not reason and a.recipe != "S"
         if evidence and identical.COPIED in detail:
