@@ -211,6 +211,17 @@ LetPlayerEvade(CPlayerPed *player, CPhysical *reason)
 	reason->RegisterReference((CEntity**) &player->m_pEvadingFrom);
 }
 
+static float
+GetRandomDiveDirection(CVehicle *veh)
+{
+	float vehDirection = CGeneral::GetRadianAngleBetweenPoints(
+		veh->m_vecMoveSpeed.x, veh->m_vecMoveSpeed.y,
+		0.0f, 0.0f);
+	float angleToFace = (CGeneral::GetRandomNumber() & 1) * PI + (-0.5f*PI) + vehDirection;
+	angleToFace = CGeneral::LimitRadianAngle(angleToFace);
+	return angleToFace;
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -232,11 +243,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 			// Simple version of my bug fix below. Doesn't calculate "danger zone", selects jump direction randomly.
 			// Also doesn't include random hands up, sound etc. Only used on player ped and peds running from gun shots.
 
-			float vehDirection = CGeneral::GetRadianAngleBetweenPoints(
-				veh->m_vecMoveSpeed.x, veh->m_vecMoveSpeed.y,
-				0.0f, 0.0f);
-			angleToFace = (CGeneral::GetRandomNumber() & 1) * PI + (-0.5f*PI) + vehDirection;
-			angleToFace = CGeneral::LimitRadianAngle(angleToFace);
+			angleToFace = GetRandomDiveDirection(veh);
 		}
 	} else {
 		if (IsPlayer()) {
