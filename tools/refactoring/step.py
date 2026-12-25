@@ -253,6 +253,7 @@ def main():
         nonlocal lines_ok, unread, found
         if lines_ok is None and replayed.SWITCH and a.recipe != "S" and not block:
             unread, gone, new = replayed.check(files)
+            unread = gate.unplayed_splits(files) + unread
             lines_ok = not unread and bool(gone + new)
             if lines_ok:
                 found = gone + new
