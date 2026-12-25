@@ -698,6 +698,20 @@ RemoveIfNotSeen(CCopPed *cop)
 	return dontShoot;
 }
 
+static void
+FollowSeekEntity(CCopPed *cop, CPlayerPed *player)
+{
+	if (!cop->m_pSeekTarget) {
+		cop->RestorePreviousState();
+	} else {
+		cop->m_vecSeekPos = cop->m_pSeekTarget->GetPosition();
+		if (cop->Seek()) {
+			ArrestOrGiveUp(cop, player);
+
+		}
+	}
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -808,15 +822,7 @@ CCopPed::ProcessControl(void)
 				}
 			}
 		} else if (m_nPedState == PED_SEEK_ENTITY) {
-			if (!m_pSeekTarget) {
-				RestorePreviousState();
-			} else {
-				m_vecSeekPos = m_pSeekTarget->GetPosition();
-				if (Seek()) {
-					ArrestOrGiveUp(this, player);
-
-				}
-			}
+			FollowSeekEntity(this, player);
 		}
 	}
 	if (!m_bStopAndShootDisabledZone)
