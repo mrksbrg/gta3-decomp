@@ -471,6 +471,13 @@ StopIfStaticForLong(CAutomobile *car, bool &skipPhysics)
 	}
 }
 
+static bool
+CanSeeCrimesOfPlayer(CAutomobile *car)
+{
+	return car->GetStatus() != STATUS_ABANDONED && car->GetStatus() != STATUS_WRECKED &&
+		car->GetStatus() != STATUS_PLAYER && car->GetStatus() != STATUS_PLAYER_REMOTE && car->GetStatus() != STATUS_PLAYER_DISABLED;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -507,8 +514,7 @@ CAutomobile::ProcessControl(void)
 	ProcessCarAlarm();
 
 	// Scan if this car sees the player committing any crimes
-	if(GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED &&
-	   GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && GetStatus() != STATUS_PLAYER_DISABLED){
+	if(CanSeeCrimesOfPlayer(this)){
 		switch(GetModelIndex())
 		case MI_FBICAR:
 		case MI_POLICE:
