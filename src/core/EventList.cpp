@@ -44,6 +44,17 @@ CEventList::Initialise(void)
 	ms_nFirstFreeSlotIndex = 0;
 }
 
+static void
+DeleteWhenOver(int i)
+{
+	if(CTimer::GetTimeInMilliseconds() > gaEvent[i].timeout || gaEvent[i].state == EVENT_STATE_CANDELETE){
+		gaEvent[i].type = EVENT_NULL;
+		gaEvent[i].state = EVENT_STATE_0;
+	}
+	if(gaEvent[i].state == EVENT_STATE_CLEAR)
+		gaEvent[i].state = EVENT_STATE_CANDELETE;
+}
+
 void
 CEventList::Update(void)
 {
@@ -53,12 +64,7 @@ CEventList::Update(void)
 	for(i = 0; i < NUMEVENTS; i++){
 		if(gaEvent[i].type == EVENT_NULL)
 			continue;
-		if(CTimer::GetTimeInMilliseconds() > gaEvent[i].timeout || gaEvent[i].state == EVENT_STATE_CANDELETE){
-			gaEvent[i].type = EVENT_NULL;
-			gaEvent[i].state = EVENT_STATE_0;
-		}
-		if(gaEvent[i].state == EVENT_STATE_CLEAR)
-			gaEvent[i].state = EVENT_STATE_CANDELETE;
+		DeleteWhenOver(i);
 	}
 }
 
