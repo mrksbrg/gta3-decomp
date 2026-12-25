@@ -139,6 +139,7 @@ evidence for them; the compiled code has to be identical.
 | `OBJECTIVE_KILL_CHAR_ON_FOOT` | `bIsDucking = false;`, the first of the two | s108 |
 | `OBJECTIVE_KILL_CHAR_ON_FOOT` | `SetShootTimer(time - 500);` | s108 |
 | `OBJECTIVE_ENTER_CAR_AS_DRIVER` | `m_carInObjective->bIsBeingCarJacked = false;` | s108 |
+| `OBJECTIVE_DESTROY_CAR` | `SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));` | s107 |
 
 `SetAttackTimer(time);` beside the shoot timer does show in s108. In `src/peds/PedDamage.cpp` the
 count of head shots does not show in s113.
@@ -164,6 +165,15 @@ that are not on this branch. Each place was put into a small helper, one after t
 
 With these helpers in place first, moving the case moves only their calls. d979fcd6c and 9e90da697
 have the first two helpers on this branch; `FinishKilling` was for the check only.
+
+bf71231f5 `ShootAtCarToDestroy` moves the shoot timer of `OBJECTIVE_DESTROY_CAR`, and `putback.py` says
+nothing about it. In its parent this one line was put into a helper `WaitForNextShot`: identical,
+with /O1 /Ob1, and with the other setting of `VC_PED_PORTS`.
+
+On 2026-12-25 `putback.py` was run for the 49 steps of campaign/lap2-21 with a new helper that did not
+have identical code: 45 are identical. The other four are 5202e5c97 and bf71231f5, both above, and
+a5bdb7b4e `EnterCarAsDriver` and fbb4ba50f `FindCarToHuntWith`, which were read by hand and hold none of
+the places that the runs s105, s107 to s109, s113 and s114 miss.
 
 ## Steps that stay in
 
