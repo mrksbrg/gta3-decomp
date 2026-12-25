@@ -59,17 +59,25 @@ IsSphereStickingOut2D(CGarage *pGarage, CVector pos, float radius)
 		pos.y - radius < pGarage->m_fY1 || pos.y + radius > pGarage->m_fY2;
 }
 
-bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
+static bool
+IsAnySphereStickingOut2D(CGarage *garage, CEntity *pEntity)
 {
-	if (IsEntityCentreOutsideFloor(this, pEntity))
-		return false;
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
 		float radius = pColModel->spheres[i].radius;
-		if (IsSphereStickingOut2D(this, pos, radius))
-			return false;
+		if (IsSphereStickingOut2D(garage, pos, radius))
+			return true;
 	}
+	return false;
+}
+
+bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
+{
+	if (IsEntityCentreOutsideFloor(this, pEntity))
+		return false;
+	if (IsAnySphereStickingOut2D(this, pEntity))
+		return false;
 	return true;
 }
 
@@ -89,17 +97,25 @@ IsSphereOutsideMargin(CGarage *pGarage, CVector pos, float radius, float fMargin
 		pos.z + radius < pGarage->m_fZ1 - fMargin || pos.z - radius > pGarage->m_fZ2 + fMargin;
 }
 
-bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
+static bool
+IsAnySphereOutsideMargin(CGarage *garage, CEntity *pEntity, float fMargin)
 {
-	if (IsCentreOutside(this, pEntity, fMargin))
-		return false;
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
 		float radius = pColModel->spheres[i].radius;
-		if (IsSphereOutsideMargin(this, pos, radius, fMargin))
-			return false;
+		if (IsSphereOutsideMargin(garage, pos, radius, fMargin))
+			return true;
 	}
+	return false;
+}
+
+bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
+{
+	if (IsCentreOutside(this, pEntity, fMargin))
+		return false;
+	if (IsAnySphereOutsideMargin(this, pEntity, fMargin))
+		return false;
 	return true;
 }
 
@@ -117,17 +133,25 @@ IsSphereWithinMargin2D(CGarage *pGarage, CVector pos, float radius, float fMargi
 		pos.y + radius > pGarage->m_fY1 - fMargin && pos.y - radius < pGarage->m_fY2 + fMargin;
 }
 
-bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
+static bool
+IsAnySphereWithinMargin2D(CGarage *garage, CEntity *pEntity, float fMargin)
 {
-	if (IsNearFloor(this, pEntity, fMargin))
-		return false;
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
 		float radius = pColModel->spheres[i].radius;
-		if (IsSphereWithinMargin2D(this, pos, radius, fMargin))
-			return false;
+		if (IsSphereWithinMargin2D(garage, pos, radius, fMargin))
+			return true;
 	}
+	return false;
+}
+
+bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
+{
+	if (IsNearFloor(this, pEntity, fMargin))
+		return false;
+	if (IsAnySphereWithinMargin2D(this, pEntity, fMargin))
+		return false;
 	return true;
 }
 
@@ -271,16 +295,18 @@ IsAnySphereOutside(CGarage *self, CVehicle *pVehicle)
 	return false;
 }
 
+static bool
+IsBlockingDoor(CGarage *garage, CVehicle *pVehicle)
+{
+	return pVehicle && garage->IsEntityTouching3D(pVehicle) && IsAnySphereOutside(garage, pVehicle);
+}
+
 bool CGarage::IsAnyCarBlockingDoor()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
 	while (i--) {
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle)
-			continue;
-		if (!IsEntityTouching3D(pVehicle))
-			continue;
-		if(IsAnySphereOutside(this, pVehicle))
+		if (IsBlockingDoor(this, pVehicle))
 			return true;
 	}
 	return false;
@@ -314,21 +340,22 @@ int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 	return total;
 }
 
+static void
+FindDistToRange(float value, float min, float max, float &dist)
+{
+	if (value < min)
+		dist = min - value;
+	else if (value > max)
+		dist = value - max;
+	else
+		dist = 0.0f;
+}
+
 float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
 {
 	float distX, distY;
-	if (X < m_fX1)
-		distX = m_fX1 - X;
-	else if (X > m_fX2)
-		distX = X - m_fX2;
-	else
-		distX = 0.0f;
-	if (Y < m_fY1)
-		distY = m_fY1 - Y;
-	else if (Y > m_fY2)
-		distY = Y - m_fY2;
-	else
-		distY = 0.0f;
+	FindDistToRange(X, m_fX1, m_fX2, distX);
+	FindDistToRange(Y, m_fY1, m_fY2, distY);
 	return SQR(distX) + SQR(distY);
 }
 

@@ -245,18 +245,30 @@ HasLostCar(CCrane *crane)
 		) && FindPlayerPed()->m_pSeekTarget == crane->m_pVehiclePickedUp;
 }
 
+static bool
+IsReadyToLookForCar(CCrane *crane)
+{
+	return crane->GoTowardsTarget(crane->m_fPickupAngle, crane->m_fPickupDistance, crane->GetHeightToPickup()) &&
+		CTimer::GetTimeInMilliseconds() > crane->m_nTimeForNextCheck;
+}
+
+static bool
+IsInUseNearCamera(CCrane *crane)
+{
+	return (crane->m_nCraneStatus == CCrane::ACTIVATED || crane->m_nCraneStatus == CCrane::DEACTIVATED) &&
+		Abs(TheCamera.GetGameCamPosition().x - crane->m_pCraneEntity->GetPosition().x) < CRANE_MOVEMENT_PROCESSING_RADIUS &&
+		Abs(TheCamera.GetGameCamPosition().y - crane->m_pCraneEntity->GetPosition().y) < CRANE_MOVEMENT_PROCESSING_RADIUS;
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
 		return;
-	if (((m_nCraneStatus == ACTIVATED || m_nCraneStatus == DEACTIVATED) &&
-		Abs(TheCamera.GetGameCamPosition().x - m_pCraneEntity->GetPosition().x) < CRANE_MOVEMENT_PROCESSING_RADIUS &&
-		Abs(TheCamera.GetGameCamPosition().y - m_pCraneEntity->GetPosition().y) < CRANE_MOVEMENT_PROCESSING_RADIUS) ||
+	if (IsInUseNearCamera(this) ||
 		m_nCraneState != IDLE) {
 		switch (m_nCraneState) {
 		case IDLE:
-			if (GoTowardsTarget(m_fPickupAngle, m_fPickupDistance, GetHeightToPickup()) &&
-				CTimer::GetTimeInMilliseconds() > m_nTimeForNextCheck) {
+			if (IsReadyToLookForCar(this)) {
 				CWorld::AdvanceCurrentScanCode();
 #ifdef FIX_BUGS
 				int xstart = Max(0, CWorld::GetSectorIndexX(m_fPickupX1));

@@ -102,16 +102,31 @@ FadeOutOrDelete(CVehicle* pVehicle)
 	}
 }
 
+static void
+LengthenForExtendedRange(CVehicle* pVehicle, float& threshold)
+{
+	if (pVehicle->bExtendedRange)
+		threshold *= 1.5f;
+}
+
+#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+static bool
+IsCameraLookingAside(void)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].LookingLeft ||
+		TheCamera.Cams[TheCamera.ActiveCam].LookingRight ||
+		TheCamera.Cams[TheCamera.ActiveCam].LookingBehind ||
+		TheCamera.GetLookDirection() == 0;
+}
+#endif
+
 static float
 FindDistanceToRemoveCar(CVehicle* pVehicle)
 {
 	float threshold = 50.0f;
 #ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
 	if (pVehicle->GetIsOnScreen() ||
-		TheCamera.Cams[TheCamera.ActiveCam].LookingLeft ||
-		TheCamera.Cams[TheCamera.ActiveCam].LookingRight ||
-		TheCamera.Cams[TheCamera.ActiveCam].LookingBehind ||
-		TheCamera.GetLookDirection() == 0 ||
+		IsCameraLookingAside() ||
 		pVehicle->VehicleCreatedBy == PARKED_VEHICLE ||
 		pVehicle->GetModelIndex() == MI_AMBULAN ||
 		pVehicle->GetModelIndex() == MI_FIRETRUCK ||
@@ -122,8 +137,7 @@ FindDistanceToRemoveCar(CVehicle* pVehicle)
 	{
 		threshold = 130.0f * TheCamera.GenerationDistMultiplier;
 	}
-	if (pVehicle->bExtendedRange)
-		threshold *= 1.5f;
+	LengthenForExtendedRange(pVehicle, threshold);
 	return threshold;
 }
 

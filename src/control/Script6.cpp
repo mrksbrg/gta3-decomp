@@ -59,6 +59,33 @@ StartOrEndIntro(void)
 	}
 }
 
+static void
+SayScriptSound(CPed *pPed, int32 sound)
+{
+	switch (sound) {
+	case SCRIPT_SOUND_CHUNKY_RUN_SHOUT:
+		pPed->Say(SOUND_PED_FLEE_RUN);
+		break;
+	case SCRIPT_SOUND_SECURITY_GUARD_AWAY_SHOUT:
+		pPed->Say(SOUND_PED_FLEE_RUN);
+		break;
+	case SCRIPT_SOUND_SWAT_PED_SHOUT:
+		pPed->Say(SOUND_PED_PURSUIT_SWAT);
+		break;
+	case SCRIPT_SOUND_AMMUNATION_CHAT_1:
+		pPed->Say(SOUND_AMMUNATION_WELCOME_1);
+		break;
+	case SCRIPT_SOUND_AMMUNATION_CHAT_2:
+		pPed->Say(SOUND_AMMUNATION_WELCOME_2);
+		break;
+	case SCRIPT_SOUND_AMMUNATION_CHAT_3:
+		pPed->Say(SOUND_AMMUNATION_WELCOME_3);
+		break;
+	default:
+		break;
+	}
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -384,28 +411,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 	{
 		CollectParameters(&m_nIp, 2);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		switch (ScriptParams[1]) {
-		case SCRIPT_SOUND_CHUNKY_RUN_SHOUT:
-			pPed->Say(SOUND_PED_FLEE_RUN);
-			break;
-		case SCRIPT_SOUND_SECURITY_GUARD_AWAY_SHOUT:
-			pPed->Say(SOUND_PED_FLEE_RUN);
-			break;
-		case SCRIPT_SOUND_SWAT_PED_SHOUT:
-			pPed->Say(SOUND_PED_PURSUIT_SWAT);
-			break;
-		case SCRIPT_SOUND_AMMUNATION_CHAT_1:
-			pPed->Say(SOUND_AMMUNATION_WELCOME_1);
-			break;
-		case SCRIPT_SOUND_AMMUNATION_CHAT_2:
-			pPed->Say(SOUND_AMMUNATION_WELCOME_2);
-			break;
-		case SCRIPT_SOUND_AMMUNATION_CHAT_3:
-			pPed->Say(SOUND_AMMUNATION_WELCOME_3);
-			break;
-		default:
-			break;
-		}
+		SayScriptSound(pPed, ScriptParams[1]);
 		return 0;
 	}
 	case COMMAND_SET_NEAR_CLIP:

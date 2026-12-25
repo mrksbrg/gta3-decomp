@@ -492,6 +492,58 @@ HasPassengersUpsideDown(CAutomobile *car)
 	return car->m_nNumPassengers != 0 && car->IsUpsideDown() && car->CanPedEnterCar();
 }
 
+static void
+AccelerateWheelInAir(CAutomobile *car, int wheel, float acceleration)
+{
+	if(acceleration > 0.0f){
+		if(car->m_aWheelSpeed[wheel] < 2.0f)
+			car->m_aWheelSpeed[wheel] -= 0.2f;
+	}else{
+		if(car->m_aWheelSpeed[wheel] > -2.0f)
+			car->m_aWheelSpeed[wheel] += 0.1f;
+	}
+}
+
+static void
+UpdateWheelTimer(CAutomobile *car, int i)
+{
+	if(car->m_aSuspensionSpringRatio[i] < 1.0f)
+		car->m_aWheelTimer[i] = 4.0f;
+	else
+		car->m_aWheelTimer[i] = Max(car->m_aWheelTimer[i]-CTimer::GetTimeStep(), 0.0f);
+
+	if(car->m_aWheelTimer[i] > 0.0f){
+		CountWheelOnGround(car, i);
+	}
+}
+
+static void
+FindSpringDirection(CAutomobile *car, CColModel *colModel, int i, CVector *springDirections, CVector *contactPoints)
+{
+	if(car->m_aSuspensionSpringRatio[i] < 1.0f){
+		contactPoints[i] = car->m_aWheelColPoints[i].point - car->GetPosition();
+		springDirections[i] = Multiply3x3(car->GetMatrix(), colModel->lines[i].p1 - colModel->lines[i].p0);
+		springDirections[i].Normalise();
+	}
+}
+
+static void
+DampenSprings(CAutomobile *car, CVector *springDirections, CVector *contactPoints, CVector *contactSpeeds)
+{
+	for(int i = 0; i < 4; i++)
+		if(car->m_aSuspensionSpringRatio[i] < 1.0f)
+			car->ApplySpringDampening(car->pHandling->fSuspensionDampingLevel,
+				springDirections[i], contactPoints[i], contactSpeeds[i]);
+}
+
+static float
+FindFrontWheelThrust(CAutomobile *car, float acceleration)
+{
+	if(mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier))
+		return acceleration;
+	return 0.0f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -749,11 +801,7 @@ CAutomobile::ProcessControl(void)
 			}
 
 			// get points and directions if spring is compressed
-			if(m_aSuspensionSpringRatio[i] < 1.0f){
-				contactPoints[i] = m_aWheelColPoints[i].point - GetPosition();
-				springDirections[i] = Multiply3x3(GetMatrix(), colModel->lines[i].p1 - colModel->lines[i].p0);
-				springDirections[i].Normalise();
-			}
+			FindSpringDirection(this, colModel, i, springDirections, contactPoints);
 		}
 
 		// Make springs push up vehicle
@@ -773,10 +821,7 @@ CAutomobile::ProcessControl(void)
 		}
 
 		// dampen springs
-		for(i = 0; i < 4; i++)
-			if(m_aSuspensionSpringRatio[i] < 1.0f)
-				ApplySpringDampening(pHandling->fSuspensionDampingLevel,
-					springDirections[i], contactPoints[i], contactSpeeds[i]);
+		DampenSprings(this, springDirections, contactPoints, contactSpeeds);
 
 		// Get speed at contact points again
 		FindContactSpeedsAndLeaveGround(this, contactPoints, contactSpeeds);
@@ -807,14 +852,7 @@ CAutomobile::ProcessControl(void)
 		m_nDriveWheelsOnGround = 0;
 
 		for(i = 0; i < 4; i++){
-			if(m_aSuspensionSpringRatio[i] < 1.0f)
-				m_aWheelTimer[i] = 4.0f;
-			else
-				m_aWheelTimer[i] = Max(m_aWheelTimer[i]-CTimer::GetTimeStep(), 0.0f);
-
-			if(m_aWheelTimer[i] > 0.0f){
-				CountWheelOnGround(this, i);
-			}
+			UpdateWheelTimer(this, i);
 		}
 
 		float traction = FindTraction(this);
@@ -856,10 +894,7 @@ CAutomobile::ProcessControl(void)
 			CVector wheelRight = Multiply3x3(GetMatrix(), CVector(c, s, 0.0f));
 
 			if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f){
-				if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier))
-					fThrust = acceleration;
-				else
-					fThrust = 0.0f;
+				fThrust = FindFrontWheelThrust(this, acceleration);
 
 				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_LEFT, traction);
 				WheelState[CARWHEEL_FRONT_LEFT] = m_aWheelState[CARWHEEL_FRONT_LEFT];
@@ -887,10 +922,7 @@ CAutomobile::ProcessControl(void)
 			}
 
 			if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
-				if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier))
-					fThrust = acceleration;
-				else
-					fThrust = 0.0f;
+				fThrust = FindFrontWheelThrust(this, acceleration);
 
 				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_RIGHT, traction);
 				WheelState[CARWHEEL_FRONT_RIGHT] = m_aWheelState[CARWHEEL_FRONT_RIGHT];
@@ -922,13 +954,7 @@ CAutomobile::ProcessControl(void)
 
 		if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
 			if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				if(acceleration > 0.0f){
-					if(m_aWheelSpeed[CARWHEEL_FRONT_LEFT] < 2.0f)
-						m_aWheelSpeed[CARWHEEL_FRONT_LEFT] -= 0.2f;
-				}else{
-					if(m_aWheelSpeed[CARWHEEL_FRONT_LEFT] > -2.0f)
-						m_aWheelSpeed[CARWHEEL_FRONT_LEFT] += 0.1f;
-				}
+				AccelerateWheelInAir(this, CARWHEEL_FRONT_LEFT, acceleration);
 			}else{
 				m_aWheelSpeed[CARWHEEL_FRONT_LEFT] *= 0.95f;
 			}
@@ -936,13 +962,7 @@ CAutomobile::ProcessControl(void)
 		}
 		if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
 			if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				if(acceleration > 0.0f){
-					if(m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] < 2.0f)
-						m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] -= 0.2f;
-				}else{
-					if(m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] > -2.0f)
-						m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] += 0.1f;
-				}
+				AccelerateWheelInAir(this, CARWHEEL_FRONT_RIGHT, acceleration);
 			}else{
 				m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] *= 0.95f;
 			}
@@ -1031,13 +1051,7 @@ CAutomobile::ProcessControl(void)
 
 		if(m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
 			if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				if(acceleration > 0.0f){
-					if(m_aWheelSpeed[CARWHEEL_REAR_LEFT] < 2.0f)
-						m_aWheelSpeed[CARWHEEL_REAR_LEFT] -= 0.2f;
-				}else{
-					if(m_aWheelSpeed[CARWHEEL_REAR_LEFT] > -2.0f)
-						m_aWheelSpeed[CARWHEEL_REAR_LEFT] += 0.1f;
-				}
+				AccelerateWheelInAir(this, CARWHEEL_REAR_LEFT, acceleration);
 			}else{
 				m_aWheelSpeed[CARWHEEL_REAR_LEFT] *= 0.95f;
 			}
@@ -1045,13 +1059,7 @@ CAutomobile::ProcessControl(void)
 		}
 		if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
 			if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				if(acceleration > 0.0f){
-					if(m_aWheelSpeed[CARWHEEL_REAR_RIGHT] < 2.0f)
-						m_aWheelSpeed[CARWHEEL_REAR_RIGHT] -= 0.2f;
-				}else{
-					if(m_aWheelSpeed[CARWHEEL_REAR_RIGHT] > -2.0f)
-						m_aWheelSpeed[CARWHEEL_REAR_RIGHT] += 0.1f;
-				}
+				AccelerateWheelInAir(this, CARWHEEL_REAR_RIGHT, acceleration);
 			}else{
 				m_aWheelSpeed[CARWHEEL_REAR_RIGHT] *= 0.95f;
 			}

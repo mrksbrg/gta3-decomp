@@ -236,13 +236,37 @@ IsBoat(CEntity *e)
 	return e->IsVehicle() && ((CVehicle*)e)->IsBoat();
 }
 
+static void
+AddToAlphaList(CEntity *e, const CVector &dist)
+{
+	if(!CVisibilityPlugins::InsertEntityIntoSortedList(e, dist.Magnitude())){
+		printf("Ran out of space in alpha entity list");
+		CRenderer::RenderOneNonRoad(e);
+	}
+}
+
+static void
+AddToSortedLists(CEntity *e, const CVector &ms_vecCameraPosition)
+{
+	CVector dist;
+	EntityInfo ei;
+
+	if(IsBoat(e)){
+		ei.ent = e;
+		dist = ms_vecCameraPosition - e->GetPosition();
+		ei.sort = dist.MagnitudeSqr();
+		gSortedVehiclesAndPeds.InsertSorted(ei);
+	}else{
+		dist = ms_vecCameraPosition - e->GetPosition();
+		AddToAlphaList(e, dist);
+	}
+}
+
 void
 CRenderer::RenderEverythingBarRoads(void)
 {
 	int i;
 	CEntity *e;
-	CVector dist;
-	EntityInfo ei;
 
 	PUSH_RENDERGROUP("CRenderer::RenderEverythingBarRoads");
 	BACKFACE_CULLING_ON;
@@ -264,18 +288,7 @@ CRenderer::RenderEverythingBarRoads(void)
 			continue;
 		}
 
-		if(IsBoat(e)){
-			ei.ent = e;
-			dist = ms_vecCameraPosition - e->GetPosition();
-			ei.sort = dist.MagnitudeSqr();
-			gSortedVehiclesAndPeds.InsertSorted(ei);
-		}else{
-			dist = ms_vecCameraPosition - e->GetPosition();
-			if(!CVisibilityPlugins::InsertEntityIntoSortedList(e, dist.Magnitude())){
-				printf("Ran out of space in alpha entity list");
-				RenderOneNonRoad(e);
-			}
-		}
+		AddToSortedLists(e, ms_vecCameraPosition);
 	}
 	POP_RENDERGROUP();
 }
@@ -748,6 +761,13 @@ IsModelWorthRequesting(float dist, CSimpleModelInfo *mi, bool request)
 	return dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request;
 }
 
+static void
+ShowAtFullAlpha(CTimeModelInfo *ti, int32 other)
+{
+	if(CANTIMECULL)
+		ti->m_alpha = 255;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -762,8 +782,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		other = ti->GetOtherTimeModel();
 		if(CClock::GetIsTimeInRange(ti->GetTimeOn(), ti->GetTimeOff())){
 			// don't fade in, or between time objects
-			if(CANTIMECULL)
-				ti->m_alpha = 255;
+			ShowAtFullAlpha(ti, other);
 		}else{
 			// Hide if possible
 			if(CANTIMECULL)

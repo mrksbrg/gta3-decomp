@@ -23,6 +23,17 @@ extern int32 gNumRetunePresses;
 extern int32 gRetuneCounter;
 
 static void
+MoveToNextStation(int8 &pRetune)
+{
+	if(pRetune == RADIO_OFF) {
+		pRetune = HEAD_RADIO;
+	} else if(pRetune < USERTRACK) {
+		pRetune = pRetune + 1;
+	}
+	if(pRetune == USERTRACK) pRetune = RADIO_OFF;
+}
+
+static void
 CountStationsForward(const int curRadio, int8 &pRetune, int8 gStreamedSound)
 {
 	int8 gRetuneCounter;
@@ -34,12 +45,7 @@ CountStationsForward(const int curRadio, int8 &pRetune, int8 gStreamedSound)
 		pRetune = STREAMED_SOUND_CITY_AMBIENT; // which is RADIO_OFF
 
 	while(gRetuneCounter) {
-		if(pRetune == RADIO_OFF) {
-			pRetune = HEAD_RADIO;
-		} else if(pRetune < USERTRACK) {
-			pRetune = pRetune + 1;
-		}
-		if(pRetune == USERTRACK) pRetune = RADIO_OFF;
+		MoveToNextStation(pRetune);
 
 		--gRetuneCounter;
 	}
@@ -107,6 +113,17 @@ FindRetunedStation(int8 curRadio, int8 &pRetune, int8 &gStreamedSound)
 
 #ifdef RADIO_SCROLL_TO_PREV_STATION
 static void
+MoveToPreviousStation(int8 &pRetune)
+{
+	if(pRetune == HEAD_RADIO) {
+		pRetune = RADIO_OFF;
+	} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
+		pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
+	} else
+		pRetune--;
+}
+
+static void
 CountStationsBack(int8 &pRetune, int8 gStreamedSound)
 {
 	int8 gRetuneCounter;
@@ -115,12 +132,7 @@ CountStationsBack(int8 &pRetune, int8 gStreamedSound)
 	pRetune = gStreamedSound;
 
 	while(gRetuneCounter < 0) {
-		if(pRetune == HEAD_RADIO) {
-			pRetune = RADIO_OFF;
-		} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
-			pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
-		} else
-			pRetune--;
+		MoveToPreviousStation(pRetune);
 
 		++gRetuneCounter;
 	}
@@ -162,6 +174,36 @@ ShouldDrawStationName(cMusicManager *manager)
 	     !CReplay::IsPlayingBack();
 }
 
+static void
+StartShowingStation(wchar *string, wchar *&pCurrentStation, uint8 &cDisplay)
+{
+	pCurrentStation = string;
+	cDisplay = 60;
+}
+
+static void
+ForgetStationOfLastCar(cMusicManager *manager, wchar *&pCurrentStation)
+{
+	if(HasJustEnteredCar(manager))
+		pCurrentStation = nil;
+}
+
+static bool
+UpdateShownStation(cMusicManager *manager, wchar *string, wchar *&pCurrentStation, uint8 &cDisplay)
+{
+	if(IsNewStation(manager, string, pCurrentStation)) {
+		StartShowingStation(string, pCurrentStation, cDisplay);
+	} else {
+		if(cDisplay == 0) return false;
+#ifdef FIX_BUGS
+		cDisplay -= CTimer::GetLogicalFramesPassed();
+#else
+		cDisplay--;
+#endif
+	}
+	return true;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -173,8 +215,7 @@ cMusicManager::DisplayRadioStationName()
 	if(!ShouldDrawStationName(this))
 		return;
 
-	if(HasJustEnteredCar(this))
-		pCurrentStation = nil;
+	ForgetStationOfLastCar(this, pCurrentStation);
 
 #ifdef FIX_BUGS
 	const int curRadio = GetCarTuning();
@@ -227,17 +268,8 @@ cMusicManager::DisplayRadioStationName()
 	default: return;
 	};
 
-	if(IsNewStation(this, string, pCurrentStation)) {
-		pCurrentStation = string;
-		cDisplay = 60;
-	} else {
-		if(cDisplay == 0) return;
-#ifdef FIX_BUGS
-		cDisplay -= CTimer::GetLogicalFramesPassed();
-#else
-		cDisplay--;
-#endif
-	}
+	if(!UpdateShownStation(this, string, pCurrentStation, cDisplay))
+		return;
 
 	SetStationNameStyle();
 #ifdef FIX_BUGS

@@ -304,26 +304,32 @@ SkipToNextWeather(void)
 	CWeather::OldWeatherType = CWeather::NewWeatherType;
 }
 
+static void
+ChooseWeatherOfNewHour(void)
+{
+	CWeather::OldWeatherType = CWeather::NewWeatherType;
+	if (CWeather::ForcedWeatherType >= 0)
+		CWeather::NewWeatherType = CWeather::ForcedWeatherType;
+	else {
+		CWeather::WeatherTypeInList = (CWeather::WeatherTypeInList + 1) % ARRAY_SIZE(WeatherTypesList);
+		CWeather::NewWeatherType = WeatherTypesList[CWeather::WeatherTypeInList];
+#ifdef FIX_BUGS
+	}
+	if (CWeather::NewWeatherType == CWeather::WEATHER_RAINY)
+		CStats::mmRain += CGeneral::GetRandomNumber() & 7;
+#else
+		if (CWeather::NewWeatherType == CWeather::WEATHER_RAINY)
+			CStats::mmRain += CGeneral::GetRandomNumber() & 7;
+	}
+#endif
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
 	if (fNewInterpolation < InterpolationValue) {
 		// new hour
-		OldWeatherType = NewWeatherType;
-		if (ForcedWeatherType >= 0)
-			NewWeatherType = ForcedWeatherType;
-		else {
-			WeatherTypeInList = (WeatherTypeInList + 1) % ARRAY_SIZE(WeatherTypesList);
-			NewWeatherType = WeatherTypesList[WeatherTypeInList];
-#ifdef FIX_BUGS
-		}
-		if (NewWeatherType == WEATHER_RAINY)
-			CStats::mmRain += CGeneral::GetRandomNumber() & 7;
-#else
-			if (NewWeatherType == WEATHER_RAINY)
-				CStats::mmRain += CGeneral::GetRandomNumber() & 7;
-		}
-#endif
+		ChooseWeatherOfNewHour();
 	}
 	InterpolationValue = fNewInterpolation;
 	if (CPad::GetPad(1)->GetRightShockJustDown()) {

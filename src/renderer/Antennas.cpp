@@ -35,34 +35,50 @@ IsAntennaWithId(const CAntenna &antenna, uint32 id)
 	return antenna.active && antenna.id == id;
 }
 
+static void
+PlaceSegments(CAntenna &antenna, const CVector &dir, const CVector &position)
+{
+	int j;
+
+	for(j = 0; j < 6; j++){
+		antenna.pos[j] = position + dir*j*antenna.segmentLength;
+		antenna.speed[j] = CVector(0.0f, 0.0f, 0.0f);
+	}
+}
+
+void
+CAntennas::RegisterNew(uint32 id, CVector dir, CVector position, float length)
+{
+	int i;
+
+	// not found, register new one
+
+	// find empty slot
+	for(i = 0; i < NUMANTENNAS; i++)
+		if(!aAntennas[i].active)
+			break;
+
+	// there is space
+	if(i < NUMANTENNAS){
+		aAntennas[i].active = true;
+		aAntennas[i].updatedLastFrame = true;
+		aAntennas[i].id = id;
+		aAntennas[i].segmentLength = length/6.0f;
+		PlaceSegments(aAntennas[i], dir, position);
+	}
+}
+
 void
 CAntennas::RegisterOne(uint32 id, CVector dir, CVector position, float length)
 {
-	int i, j;
+	int i;
 
 	for(i = 0; i < NUMANTENNAS; i++)
 		if(IsAntennaWithId(aAntennas[i], id))
 			break;
 
 	if(i >= NUMANTENNAS){
-		// not found, register new one
-
-		// find empty slot
-		for(i = 0; i < NUMANTENNAS; i++)
-			if(!aAntennas[i].active)
-				break;
-
-		// there is space
-		if(i < NUMANTENNAS){
-			aAntennas[i].active = true;
-			aAntennas[i].updatedLastFrame = true;
-			aAntennas[i].id = id;
-			aAntennas[i].segmentLength = length/6.0f;
-			for(j = 0; j < 6; j++){
-				aAntennas[i].pos[j] = position + dir*j*aAntennas[i].segmentLength;
-				aAntennas[i].speed[j] = CVector(0.0f, 0.0f, 0.0f);
-			}
-		}
+		RegisterNew(id, dir, position, length);
 	}else{
 		// found, update
 		aAntennas[i].Update(dir, position);

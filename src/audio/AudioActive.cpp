@@ -87,6 +87,17 @@ SetXFromPan(const tSound &sample, float &x)
 }
 #endif
 
+#if GTA_VERSION >= GTA3_PC_10
+static void
+FindFlagOfFrame(cAudioManager *manager, uint8 j, bool8 &flag)
+{
+	if (manager->m_FrameCounter & 1)
+		flag = !!(j & 1);
+	else
+		flag = !(j & 1);
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -129,10 +140,7 @@ cAudioManager::ProcessActiveQueues()
 			if (IsSameSample(sample, m_asActiveSamples[j])) {
 				if (sample.m_nLoopCount > 0) {
 #if GTA_VERSION >= GTA3_PC_10
-					if (m_FrameCounter & 1)
-						flag = !!(j & 1);
-					else
-						flag = !(j & 1);
+					FindFlagOfFrame(this, j, flag);
 					if (flag && !SampleManager.GetChannelUsedFlag(j)) {
 #else
 					if (m_asActiveSamples[j].unk != 0)

@@ -17,14 +17,20 @@ extern int32 RenderedDummies;
 
 #ifndef MASTER
 static void
+CountRenderedBuilding(CEntity *ent)
+{
+	if(ent->bIsBIGBuilding)
+		RenderedBigBuildings++;
+	else
+		RenderedBuildings++;
+}
+
+static void
 CountRenderedEntity(CEntity *ent)
 {
 	switch(ent->GetType()){
 	case ENTITY_TYPE_BUILDING:
-		if(ent->bIsBIGBuilding)
-			RenderedBigBuildings++;
-		else
-			RenderedBuildings++;
+		CountRenderedBuilding(ent);
 		break;
 	case ENTITY_TYPE_VEHICLE:
 		RenderedCars++;
@@ -73,37 +79,63 @@ IsStreamableRoad(CEntity *ent)
 	return IsRoad(ent) && !CStreaming::ms_disableStreaming;
 }
 
+static void
+RequestModelIfStreaming(CEntity *ent)
+{
+	if(!CStreaming::ms_disableStreaming)
+		RequestModelUnlessPriority(ent);
+}
+
+static bool
+MarkAsSeen(CEntity *ent)
+{
+	if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+		return false;
+	ent->m_scanCode = CWorld::GetCurrentScanCode();
+	return true;
+}
+
+static void
+RequestRoadIfNeeded(CEntity *ent)
+{
+	if(CRenderer::SetupEntityVisibility(ent) == VIS_STREAMME)
+		RequestModelUnlessPriority(ent);
+}
+
+static void
+AddSeenEntityToLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
+{
+	switch(CRenderer::SetupEntityVisibility(ent)){
+	case VIS_VISIBLE:
+		CRenderer::InsertEntityIntoList(ent);
+		break;
+	case VIS_INVISIBLE:
+		if(!IsGlass(ent->GetModelIndex()))
+			break;
+		// fall through
+	case VIS_OFFSCREEN:
+		AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
+		break;
+	case VIS_STREAMME:
+		RequestModelIfStreaming(ent);
+		break;
+	}
+}
+
 void
 CRenderer::ScanSectorEntity(CEntity *ent)
 {
-	if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+	if(!MarkAsSeen(ent))
 		return;	// already seen
-	ent->m_scanCode = CWorld::GetCurrentScanCode();
 
 	if(IsEntityCullZoneVisible(ent)){
-		switch(SetupEntityVisibility(ent)){
-		case VIS_VISIBLE:
-			InsertEntityIntoList(ent);
-			break;
-		case VIS_INVISIBLE:
-			if(!IsGlass(ent->GetModelIndex()))
-				break;
-			// fall through
-		case VIS_OFFSCREEN:
-			AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
-			break;
-		case VIS_STREAMME:
-			if(!CStreaming::ms_disableStreaming)
-				RequestModelUnlessPriority(ent);
-			break;
-		}
+		AddSeenEntityToLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 #ifndef MASTER
 		EntitiesRendered++;
 		CountRenderedEntity(ent);
 #endif
 	}else if(IsStreamableRoad(ent)){
-		if(SetupEntityVisibility(ent) == VIS_STREAMME)
-			RequestModelUnlessPriority(ent);
+		RequestRoadIfNeeded(ent);
 	}else{
 #ifndef MASTER
 		EntitiesNotRendered++;
@@ -158,6 +190,13 @@ AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 
 	}
 }
 
+static void
+RequestRoadWithoutFlags(CEntity *ent)
+{
+	if(CRenderer::SetupEntityVisibility(ent) == VIS_STREAMME)
+		CStreaming::RequestModel(ent->GetModelIndex(), 0);
+}
+
 void
 CRenderer::ScanSectorList_Priority(CPtrList *lists)
 {
@@ -170,9 +209,8 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 		list = &lists[i];
 		for(node = list->first; node; node = node->next){
 			ent = (CEntity*)node->item;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+			if(!MarkAsSeen(ent))
 				continue;	// already seen
-			ent->m_scanCode = CWorld::GetCurrentScanCode();
 
 			if(IsEntityCullZoneVisible(ent)){
 				AddEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
@@ -182,8 +220,7 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 				CountRenderedEntity(ent);
 #endif
 			}else if(IsStreamableRoad(ent)){
-				if(SetupEntityVisibility(ent) == VIS_STREAMME)
-					CStreaming::RequestModel(ent->GetModelIndex(), 0);
+				RequestRoadWithoutFlags(ent);
 			}else{
 #ifndef MASTER
 				// actually missing in game
@@ -232,9 +269,8 @@ CRenderer::ScanSectorList_Subway(CPtrList *lists)
 		list = &lists[i];
 		for(node = list->first; node; node = node->next){
 			ent = (CEntity*)node->item;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+			if(!MarkAsSeen(ent))
 				continue;	// already seen
-			ent->m_scanCode = CWorld::GetCurrentScanCode();
 			AddSubwayEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 		}
 	}
@@ -253,6 +289,13 @@ CRenderer::SortBIGBuildings(void)
 		}
 }
 
+static void
+MoveToFront(CPtrList *list, CPtrNode *node)
+{
+	list->RemoveNode(node);
+	list->InsertNode(node);
+}
+
 void
 CRenderer::SortBIGBuildingsForSectorList(CPtrList *list)
 {
@@ -262,8 +305,7 @@ CRenderer::SortBIGBuildingsForSectorList(CPtrList *list)
 	for(node = list->first; node; node = node->next){
 		ent = (CEntity*)node->item;
 		if(ent->bIsBIGBuilding){
-			list->RemoveNode(node);
-			list->InsertNode(node);
+			MoveToFront(list, node);
 		}
 	}
 }

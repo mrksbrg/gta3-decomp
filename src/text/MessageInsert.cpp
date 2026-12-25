@@ -8,6 +8,30 @@
 #include "ControllerConfig.h"
 #include "Font.h"
 
+static bool
+IsLetterInTildes(wchar *str, int32 i, wchar letter)
+{
+	return str[i] == '~' && str[i + 1] == letter && str[i + 2] == '~';
+}
+
+static bool
+IsNumberToken(wchar *str, int32 c)
+{
+#ifdef MORE_LANGUAGES
+	return (CFont::IsJapanese() && str[c] == (0x8000 | '~') && str[c + 1] == (0x8000 | '1') && str[c + 2] == (0x8000 | '~')) ||
+		(!CFont::IsJapanese() && IsLetterInTildes(str, c, '1'));
+#else
+	return str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~';
+#endif
+}
+
+static void
+WriteDigits(wchar *wNumStr, size_t outLen, wchar *&outstr)
+{
+	for (int j = 0; j < outLen; )
+		*(outstr++) = wNumStr[j++];
+}
+
 void
 CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *outstr)
 {
@@ -32,15 +56,9 @@ CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 
 	int32 i = 0;
 
 	for (int32 c = 0; c < size;) {
-#ifdef MORE_LANGUAGES
-		if ((CFont::IsJapanese() && str[c] == (0x8000 | '~') && str[c + 1] == (0x8000 | '1') && str[c + 2] == (0x8000 | '~')) ||
-			(!CFont::IsJapanese() && str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~')) {
-#else
-		if (str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~') {
-#endif
+		if (IsNumberToken(str, c)) {
 			c += 3;
-			for (int j = 0; j < outLen; )
-				*(outstr++) = wNumStr[j++];
+			WriteDigits(wNumStr, outLen, outstr);
 
 			i++;
 			switch (i) {
@@ -73,6 +91,17 @@ InsertString(wchar *str2, int32 str2_size, wchar *tempstr, uint16 &i)
 	}
 }
 
+static bool
+IsStringToken(wchar *_str1)
+{
+#ifdef MORE_LANGUAGES
+	return (CFont::IsJapanese() && *_str1 == (0x8000 | '~') && *(_str1 + 1) == (0x8000 | 'a') && *(_str1 + 2) == (0x8000 | '~'))
+		|| (*_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~');
+#else
+	return *_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~';
+#endif
+}
+
 void
 CMessages::InsertStringInString(wchar *str1, wchar *str2)
 {
@@ -87,13 +116,7 @@ CMessages::InsertStringInString(wchar *str1, wchar *str2)
 	wchar *_str1 = str1;
 	uint16 i;
 	for (i = 0; i < total_size; ) {
-#ifdef MORE_LANGUAGES
-		if ((CFont::IsJapanese() && *_str1 == (0x8000 | '~') && *(_str1 + 1) == (0x8000 | 'a') && *(_str1 + 2) == (0x8000 | '~'))
-			|| (*_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~'))
-		{
-#else
-			if (*_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~') {
-#endif
+		if (IsStringToken(_str1)) {
 			_str1 += 3;
 			InsertString(str2, str2_size, tempstr, i);
 		} else {
@@ -109,6 +132,50 @@ CMessages::InsertStringInString(wchar *str1, wchar *str2)
 		str1[i++] = '\0';
 }
 
+#ifdef GTA_PC_CONTROLS
+static bool
+IsKeyToken(wchar *str, int32 i)
+{
+#ifdef MORE_LANGUAGES
+	return (CFont::IsJapanese() && str[i] == (0x8000 | '~') && str[i + 1] == (0x8000 | 'k') && str[i + 2] == (0x8000 | '~')) ||
+		(!CFont::IsJapanese() && IsLetterInTildes(str, i, 'k'));
+#else
+	return str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~';
+#endif
+}
+#endif
+
+#ifdef GTA_PC_CONTROLS
+static void
+MoveKeyNames(wchar *keybuf, uint16 keybuf_size, wchar *&_outstr)
+{
+	for (uint16 j = 0; j < keybuf_size; j++) {
+		*(_outstr++) = keybuf[j];
+		keybuf[j] = '\0';
+	}
+}
+#endif
+
+#ifdef GTA_PC_CONTROLS
+static void
+WriteKeysOfAction(wchar *str, uint16 &i, wchar *keybuf, wchar *&_outstr)
+{
+	bool done = false;
+	for (int32 cont = 0; cont < MAX_CONTROLLERACTIONS && !done; cont++) {
+		uint16 contSize = CMessages::GetWideStringLength(ControlsManager.m_aActionNames[cont]);
+		if (contSize != 0) {
+			if (CMessages::WideStringCompare(&str[i], ControlsManager.m_aActionNames[cont], contSize)) {
+				done = true;
+				ControlsManager.GetWideStringOfCommandKeys(cont, keybuf, 256);
+				uint16 keybuf_size = CMessages::GetWideStringLength(keybuf);
+				MoveKeyNames(keybuf, keybuf_size, _outstr);
+				i += contSize + 1;
+			}
+		}
+	}
+}
+#endif
+
 void
 CMessages::InsertPlayerControlKeysInString(wchar *str)
 {
@@ -123,29 +190,9 @@ CMessages::InsertPlayerControlKeysInString(wchar *str)
 
 	wchar *_outstr = outstr;
 	for (i = 0; i < strSize;) {
-#ifdef MORE_LANGUAGES
-		if ((CFont::IsJapanese() && str[i] == (0x8000 | '~') && str[i + 1] == (0x8000 | 'k') && str[i + 2] == (0x8000 | '~')) ||
-			(!CFont::IsJapanese() && str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~')) {
-#else
-		if (str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~') {
-#endif
+		if (IsKeyToken(str, i)) {
 			i += 4;
-			bool done = false;
-			for (int32 cont = 0; cont < MAX_CONTROLLERACTIONS && !done; cont++) {
-				uint16 contSize = GetWideStringLength(ControlsManager.m_aActionNames[cont]);
-				if (contSize != 0) {
-					if (WideStringCompare(&str[i], ControlsManager.m_aActionNames[cont], contSize)) {
-						done = true;
-						ControlsManager.GetWideStringOfCommandKeys(cont, keybuf, 256);
-						uint16 keybuf_size = GetWideStringLength(keybuf);
-						for (uint16 j = 0; j < keybuf_size; j++) {
-							*(_outstr++) = keybuf[j];
-							keybuf[j] = '\0';
-						}
-						i += contSize + 1;
-					}
-				}
-			}
+			WriteKeysOfAction(str, i, keybuf, _outstr);
 		} else {
 			*(_outstr++) = str[i++];
 		}

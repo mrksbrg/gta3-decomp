@@ -30,14 +30,22 @@ bool CDraw::ms_bFixRadar = true;
 bool CDraw::ms_bFixSprites = true;	
 #endif
 
-float
-CDraw::FindAspectRatio(void)
-{
 #ifndef ASPECT_RATIO_SCALE
+static float
+FindWideOrNormalAspectRatio(void)
+{
 	if(FrontEndMenuManager.m_PrefsUseWideScreen)	
 		return 16.0f/9.0f;
 	else
 		return 4.0f/3.0f;
+}
+#endif
+
+float
+CDraw::FindAspectRatio(void)
+{
+#ifndef ASPECT_RATIO_SCALE
+	return FindWideOrNormalAspectRatio();
 #else
 	switch (FrontEndMenuManager.m_PrefsUseWideScreen) {
 	case AR_AUTO:

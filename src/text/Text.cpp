@@ -18,18 +18,9 @@ CText::CText(void)
 	memset(WideErrorString, 0, sizeof(WideErrorString));
 }
 
-void
-CText::Load(void)
+static void
+GetTextFileName(char *filename)
 {
-	uint8 *filedata;
-	char filename[32], type[4];
-	ssize_t offset, length;
-	size_t sectlen;
-
-	Unload();
-	filedata = new uint8[0x40000];
-
-	CFileMgr::SetDir("TEXT");
 	switch(CMenuManager::m_PrefsLanguage){
 	case CMenuManager::LANGUAGE_AMERICAN:
 #ifdef GTA_PS2
@@ -66,6 +57,21 @@ CText::Load(void)
 		break;
 #endif
 	}
+}
+
+void
+CText::Load(void)
+{
+	uint8 *filedata;
+	char filename[32], type[4];
+	ssize_t offset, length;
+	size_t sectlen;
+
+	Unload();
+	filedata = new uint8[0x40000];
+
+	CFileMgr::SetDir("TEXT");
+	GetTextFileName(filename);
 
 	length = CFileMgr::LoadFile(filename, filedata, 0x40000, "rb");
 	CFileMgr::SetDir("");

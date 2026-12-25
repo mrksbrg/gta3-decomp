@@ -21,6 +21,7 @@ class CAntennas
 public:
 	static void Init(void);
 	static void Update(void);
+	static void RegisterNew(uint32 id, CVector dir, CVector position, float length);
 	static void RegisterOne(uint32 id, CVector dir, CVector position, float length);
 	static void Render(void);
 };

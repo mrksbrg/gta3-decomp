@@ -166,10 +166,26 @@ IsNothingToRender(CSkidmark &mark)
 	return mark.m_state == 0 || mark.m_last < 1;
 }
 
+static void
+SetVerticesOfSkidmark(CSkidmark &mark, uint32 fade)
+{
+	uint32 alpha;
+	int j;
+
+	for(j = 0; j <= mark.m_last; j++){
+		alpha = 128;
+		if(IsEndOfSkidmark(mark, j))
+			alpha = 0;
+		alpha = alpha*fade/256;
+
+		SetSkidmarkVertices(mark, j, alpha);
+	}
+}
+
 void
 CSkidmarks::Render(void)
 {
-	int i, j;
+	int i;
 	RwTexture *lastTex = nil;
 
 	PUSH_RENDERGROUP("CSkidmarks::Render");
@@ -191,20 +207,13 @@ CSkidmarks::Render(void)
 			SetSkidTexture(gpSkidTex, lastTex);
 		}
 
-		uint32 fade, alpha;
+		uint32 fade;
 		if(aSkidmarks[i].m_state == 1 || CTimer::GetTimeInMilliseconds() < aSkidmarks[i].m_fadeStart)
 			fade = 255;
 		else
 			fade = 255*(aSkidmarks[i].m_fadeEnd - CTimer::GetTimeInMilliseconds()) / (aSkidmarks[i].m_fadeEnd - aSkidmarks[i].m_fadeStart);
 
-		for(j = 0; j <= aSkidmarks[i].m_last; j++){
-			alpha = 128;
-			if(IsEndOfSkidmark(aSkidmarks[i], j))
-				alpha = 0;
-			alpha = alpha*fade/256;
-
-			SetSkidmarkVertices(aSkidmarks[i], j, alpha);
-		}
+		SetVerticesOfSkidmark(aSkidmarks[i], fade);
 
 		DrawSkidmarkVertices(aSkidmarks[i]);
 	}
@@ -234,6 +243,43 @@ IsActiveSkidmarkOf(const CSkidmark &skidmark, uintptr id)
 	return skidmark.m_state == 1 && skidmark.m_id == id;
 }
 
+static void
+SetSideOfLastPoint(CSkidmark &mark, CVector2D &fwd)
+{
+	CVector2D right(mark.m_pos[mark.m_last].y - mark.m_pos[mark.m_last - 1].y,
+	                mark.m_pos[mark.m_last - 1].x - mark.m_pos[mark.m_last].x);
+
+	right.NormaliseSafe();
+	fwd.NormaliseSafe();
+	float turn = DotProduct2D(fwd, right);
+	turn = Abs(turn) + 1.0f;
+	mark.m_side[mark.m_last] = CVector(right.x, right.y, 0.0f) * turn * 0.125f;
+	if(mark.m_last == 1)
+		mark.m_side[0] = mark.m_side[1];
+}
+
+static int
+FindActiveSkidmark(CSkidmark *skidmarks, uintptr id)
+{
+	int i;
+
+	for(i = 0; i < NUMSKIDMARKS; i++)
+		if(IsActiveSkidmarkOf(skidmarks[i], id))
+			break;
+	return i;
+}
+
+static int
+FindFreeSkidmark(CSkidmark *skidmarks)
+{
+	int i;
+
+	for(i = 0; i < NUMSKIDMARKS; i++)
+		if(skidmarks[i].m_state == 0)
+			break;
+	return i;
+}
+
 void
 CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
 {
@@ -244,9 +290,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 		return;
 
 	// Find a skidmark to continue
-	for(i = 0; i < NUMSKIDMARKS; i++)
-		if(IsActiveSkidmarkOf(aSkidmarks[i], id))
-			break;
+	i = FindActiveSkidmark(aSkidmarks, id);
 
 	if(i < NUMSKIDMARKS){
 		// Continue this one
@@ -280,16 +324,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 
 		aSkidmarks[i].m_pos[aSkidmarks[i].m_last] = pos;
 
-		CVector2D right(aSkidmarks[i].m_pos[aSkidmarks[i].m_last].y - aSkidmarks[i].m_pos[aSkidmarks[i].m_last - 1].y,
-		                aSkidmarks[i].m_pos[aSkidmarks[i].m_last - 1].x - aSkidmarks[i].m_pos[aSkidmarks[i].m_last].x);
-
-		right.NormaliseSafe();
-		fwd.NormaliseSafe();
-		float turn = DotProduct2D(fwd, right);
-		turn = Abs(turn) + 1.0f;
-		aSkidmarks[i].m_side[aSkidmarks[i].m_last] = CVector(right.x, right.y, 0.0f) * turn * 0.125f;
-		if(aSkidmarks[i].m_last == 1)
-			aSkidmarks[i].m_side[0] = aSkidmarks[i].m_side[1];
+		SetSideOfLastPoint(aSkidmarks[i], fwd);
 
 		if(aSkidmarks[i].m_last > 8)
 			*isBloody = false;	// stop blood marks after 8
@@ -297,9 +332,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 	}
 
 	// Start a new one
-	for(i = 0; i < NUMSKIDMARKS; i++)
-		if(aSkidmarks[i].m_state == 0)
-			break;
+	i = FindFreeSkidmark(aSkidmarks);
 	if(i < NUMSKIDMARKS){
 		// Found a free slot
 		StartSkidmark(aSkidmarks[i], id, pos);

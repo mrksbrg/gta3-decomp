@@ -714,6 +714,18 @@ DrawScrollArrows(Menu *menu)
 		drawArrow(menu->scrollDownR, 1, isMouseInRect(menu->scrollDownR));
 }
 
+static void
+DrawEntry(Menu *menu, MenuEntry *e, int i, char *val)
+{
+	int style = GetEntryStyle(menu, e, i);
+	fontPrint(e->name, e->r.x, e->r.y, style);
+	if(e->type == MENUVAR){
+		int valw = fontGetLen(((MenuEntry_Var*)e)->getValWidth());
+		((MenuEntry_Var*)e)->getValStr(val, 100);
+		fontPrint(val, e->r.x+menu->r.w-valw, e->r.y, style);
+	}
+}
+
 void
 Menu::draw(void)
 {
@@ -725,13 +737,7 @@ Menu::draw(void)
 		if(i >= this->scrollStart+this->numVisible)
 			break;
 		if(i >= this->scrollStart){
-			int style = GetEntryStyle(this, e, i);
-			fontPrint(e->name, e->r.x, e->r.y, style);
-			if(e->type == MENUVAR){
-				int valw = fontGetLen(((MenuEntry_Var*)e)->getValWidth());
-				((MenuEntry_Var*)e)->getValStr(val, 100);
-				fontPrint(val, e->r.x+this->r.w-valw, e->r.y, style);
-			}
+			DrawEntry(this, e, i, val);
 		}
 		i++;
 	}
@@ -909,17 +915,23 @@ ProcessActiveEntry(void)
 }
 
 static void
+RepeatPress(int *pressed)
+{
+	int curtime = CTimer::GetTimeInMilliseconds();
+	if(curtime - downtime > REPEATDELAY){
+		if(curtime - repeattime > REPEATINTERVAL){
+			repeattime = curtime;
+			*pressed = 1;
+		}
+	}
+}
+
+static void
 RepeatLastKey(void)
 {
 	if(lastkeydown){
 		if(KEYDOWN(lastkeydown)){
-			int curtime = CTimer::GetTimeInMilliseconds();
-			if(curtime - downtime > REPEATDELAY){
-				if(curtime - repeattime > REPEATINTERVAL){
-					repeattime = curtime;
-					*keyptr = 1;
-				}
-			}
+			RepeatPress(keyptr);
 		}else{
 			lastkeydown = 0;
 		}
@@ -1022,13 +1034,7 @@ RepeatLastButton(void)
 {
 	if(lastbuttondown){
 		if(buttondown[lastbuttondown-1]){
-			int curtime = CTimer::GetTimeInMilliseconds();
-			if(curtime - downtime > REPEATDELAY){
-				if(curtime - repeattime > REPEATINTERVAL){
-					repeattime = curtime;
-					*buttonptr = 1;
-				}
-			}
+			RepeatPress(buttonptr);
 		}else{
 			lastbuttondown = 0;
 		}

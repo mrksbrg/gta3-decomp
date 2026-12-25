@@ -542,27 +542,18 @@ FillNewEntry(bool8 bShortcut, int total_ms, WIN32_FIND_DATA fd, char *filepath)
 	}
 }
 
-static void
-_FindMP3s(void)
+static bool8
+FindMP3Folder(char (&path)[MAX_PATH])
 {
-	tMP3Entry *pList;
-	bool8 bShortcut;	
-	bool8 bInitFirstEntry;	
-	HANDLE hFind;
-	char path[MAX_PATH];
-	int total_ms;
-	WIN32_FIND_DATA fd;
-	char filepath[MAX_PATH + sizeof(fd.cFileName)];
-	
 	if (getcwd(_mp3DirectoryPath, MAX_PATH) == NULL) {
 		perror("getcwd: ");
-		return;
+		return FALSE;
 	}
 
 	if (strlen(_mp3DirectoryPath) + 1 > MAX_PATH - 10) {
 		// This is not gonna end well
 		printf("MP3 folder path is too long, no place left for file names. MP3 finding aborted.\n");
-		return;
+		return FALSE;
 	}
 	
 	OutputDebugString("Finding MP3s...");
@@ -581,6 +572,23 @@ _FindMP3s(void)
 	OutputDebugString(_mp3DirectoryPath);
 	
 	strcat(path, "*");
+	return TRUE;
+}
+
+static void
+_FindMP3s(void)
+{
+	tMP3Entry *pList;
+	bool8 bShortcut;	
+	bool8 bInitFirstEntry;	
+	HANDLE hFind;
+	char path[MAX_PATH];
+	int total_ms;
+	WIN32_FIND_DATA fd;
+	char filepath[MAX_PATH + sizeof(fd.cFileName)];
+	
+	if (!FindMP3Folder(path))
+		return;
 	
 	hFind = FindFirstFile(path, &fd);
 	
