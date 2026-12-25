@@ -290,6 +290,13 @@ PushPaneFromHit(CFallingGlassPane *pane, const CVector &point, float moveSpeed)
 	}
 }
 
+static void
+LeaveOnePane(uint32 &ysteps, uint32 &xsteps)
+{
+	if ( ysteps > 1 ) ysteps = 1;
+	if ( xsteps > 1 ) xsteps = 1;
+}
+
 void
 CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
 								float moveSpeed, bool cracked, bool explosion)
@@ -310,10 +317,7 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 	if ( xsteps > 3 ) xsteps = 3;
 
 	if ( explosion )
-	{
-		if ( ysteps > 1 ) ysteps = 1;
-		if ( xsteps > 1 ) xsteps = 1;
-	}
+		LeaveOnePane(ysteps, xsteps);
 
 	float upScl    = upLen    / float(ysteps);
 	float rightScl = rightLen / float(xsteps);
