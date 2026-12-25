@@ -167,6 +167,18 @@ ReactToBumps(CAutomobile *car, bool &setPrevRatio)
 	}
 }
 
+static void
+RiseFurther(CAutomobile *car)
+{
+	int i;
+
+	if(car->m_hydraulicState < 104){
+		car->m_hydraulicState++;
+		for(i = 0; i < 4; i++)
+			car->m_aWheelPosition[i] -= 0.1f;
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -337,11 +349,7 @@ CAutomobile::HydraulicControl(void)
 				}
 			}
 		}else{
-			if(m_hydraulicState < 104){
-				m_hydraulicState++;
-				for(i = 0; i < 4; i++)
-					m_aWheelPosition[i] -= 0.1f;
-			}
+			RiseFurther(this);
 
 			if(m_fVelocityChangeForAudio < 0.1f){
 				normalUpperLimit += HYDRAULIC_UPPER_EXT;
