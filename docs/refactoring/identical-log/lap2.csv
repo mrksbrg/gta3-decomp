@@ -2597,3 +2597,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,StealNearestCar,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalCollision.cpp: CPhysical::ProcessCollision differs
 2026-12-25,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,

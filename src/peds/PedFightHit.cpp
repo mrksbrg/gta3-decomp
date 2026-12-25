@@ -190,6 +190,20 @@ StartFightWhenHit(CPed *ped)
 	ped->bIsAttacking = true;
 }
 
+static void
+ShowHitMove(CPed *ped)
+{
+	if (ped->m_nPedState == PED_FIGHT) {
+		ShowHitInFight(ped);
+	} else if (ped->IsPlayer() && ped->m_currentWeapon != WEAPONTYPE_UNARMED) {
+		CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 4.0f);
+		moveAssoc->SetCurrentTime(0.0f);
+		moveAssoc->speed = 1.3f;
+	} else {
+		StartFightWhenHit(ped);
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -324,15 +338,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			}
 			StayDownWhenHit(this);
 
-			if (m_nPedState == PED_FIGHT) {
-				ShowHitInFight(this);
-			} else if (IsPlayer() && m_currentWeapon != WEAPONTYPE_UNARMED) {
-				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 4.0f);
-				moveAssoc->SetCurrentTime(0.0f);
-				moveAssoc->speed = 1.3f;
-			} else {
-				StartFightWhenHit(this);
-			}
+			ShowHitMove(this);
 		}
 	}
 }
