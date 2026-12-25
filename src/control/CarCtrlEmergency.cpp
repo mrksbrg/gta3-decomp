@@ -72,6 +72,16 @@ GenerateAmbulanceIfNeeded(void)
 	}
 }
 
+static void
+GenerateFireTruckForNearestFire(void)
+{
+	float distance = 30.0f;
+	CFire* pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance);
+	if (pNearestFire) {
+		GenerateFireTruckFor(pNearestFire);
+	}
+}
+
 void CCarCtrl::GenerateEmergencyServicesCar(void)
 {
 	if (FindPlayerPed()->m_pWanted->GetWantedLevel() > 3)
@@ -86,11 +96,7 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 		if (gFireManager.GetTotalActiveFires() < 3){
 			AllowRemovingModel(MI_FIRETRUCK, MI_FIREMAN);
 		}else{
-			float distance = 30.0f;
-			CFire* pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance);
-			if (pNearestFire) {
-				GenerateFireTruckFor(pNearestFire);
-			}
+			GenerateFireTruckForNearestFire();
 		}
 	}
 }
