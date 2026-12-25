@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:51 NOT IDENTICAL `afba39cc048d5bcecc3a9a03c9349905bc13b60d` refactor(AudioLogicVehicle): simplify cAudioManager::ProcessPlayersVehicleEngine: not the same code in src/audio/AudioLogicVehicle.cpp: cAudioManager::ProcessPlayersVehicleEngine differs
 - 2026-12-25 10:51 NOT IDENTICAL `86af046b625ea775f098d3977b8de07bf07c3108` refactor(StreamPlayback): simplify CStream::Update: not the same code in src/audio/oal/StreamPlayback.cpp: CStream::Update differs
 - 2026-12-25 10:51 NOT IDENTICAL `715df73c8ae31e338bfcd3487fcb935911576cc2` refactor(stream): simplify CStream::Open: not the same code in src/audio/oal/stream.cpp: CStream::Open differs; CStream::Open is gone
 - 2026-12-25 10:50 NOT IDENTICAL `715ff206dfca021ba45fd75da8a1bce803363c75` refactor(AudioCollisionSound): simplify cAudioManager::SetUpOneShotCollisionSound: not the same code in src/audio/AudioCollisionSound.cpp: cAudioManager::SetUpOneShotCollisionSound differs; PickCollisionSampleVariant is new
