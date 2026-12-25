@@ -17,6 +17,9 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-25 13:38 NOT READY: campaign/mac-05 at 0affe3113de25ecd8a77fc06660f2fd1692b7faa passed 157 of 157, but holds the commits to undo above or below this line
+- 2026-12-25 13:24 FAILED: undo dc83ed36fb8afd76c1d4b1a056955edc5c1877c6, src/renderer/WaterLevel.cpp:96 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::WriteWaterBlocks is new
+- 2026-12-25 13:24 FAILED: undo 67b24bc4f10a072e7c260ad04345b54b5a68c517, src/renderer/WaterLevel.cpp:86 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::ReadWaterBlocks is new
 - 2026-12-25 13:05 NEW RUNS, take them from campaign/win-01 (files only, no merge): 157 runs now, s89 to s101 are new (doors, peds run over, smashed objects, bullets, road blocks, adrenaline, open doors, shots, rubbing and meeting, brawls, scene editor, credits, rare menu pages). They execute 1,415 more places, most in `SceneEdit.cpp` (452), `Frontend.cpp` (156), `PedFight.cpp` (94), `Cam.cpp` (78), `Credits.cpp` (70), `Automobile.cpp` (66), `Ped.cpp` (60) and `Fluff.cpp` (57), and in files split off them. Both maps know them. s91 (smashed objects) is played, but does not count as proof yet.
 - 2026-12-25 11:50 NEW RUNS AND A NEWER MAP, take them from campaign/win-01 (files only, no merge): 144 runs now. The new ones attack beside peds who lie on the ground, get up, stand or are dead (`floor`), and let passengers change seats to make room for one more (`seats`). They execute 112 more places, most in `PedFight.cpp` (51) and `Vehicle.cpp` (46), and in files split off them. The newer map is that of 7a4464be (lap1-08), used by every branch that contains it.
 - 2026-12-25 11:40 PASSED TOGETHER: campaign/lap1-08 at 7a4464beac849e9b0deae3d5b55a86523760c1de, campaign/mac-05 at c8659825fd6a971d87b274948fe6b8a26a4e9b83, campaign/win-02 at 45472512154f37b8de1a0a051ac2b17987c82f17 and campaign/lap2-18 at 874db64eec33a6863e0e4e23adf7d48440f19a76, merged in this order with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree 49ea6e94bdf9904462bb54d35608931c92d9da11. On the way, not played by itself: lap1-08 + mac-05 is tree b70739ab95828068c7ee0b1a9fb16eec56162b64, + win-02 is tree e2d480126ef9cc151d3d36883992e13aa3f471df. A merge of master into one of these branches needs no new round if its src/ holds nothing but these parts.
@@ -1214,3 +1217,21 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `2ce519d833d233cd594aadbc8a6540a847e7a7ce` | refactor(Script5Collective): simplify CTheScripts::SetObjectiveForAllPedsInCollective | identical code | passed |
 | `cde03d84d06647654c4e4a1f45faf4dd3f14d500` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c8659825fd6a971d87b274948fe6b8a26a4e9b83` | 223 commits | all 142 runs, merged with master only | passed |
+| `d7c8b77738c25c3d90413dd0f70a3adea684ee02` | refactor(RendererSectorLists): simplify CRenderer::ScanSectorEntity | identical code | passed |
+| `d4599f7291231b237cef37aeba157bdbb4466350` | refactor(RendererSectorLists): simplify CRenderer::SortBIGBuildingsForSectorList | identical code | passed |
+| `e21b9d65920ead3d4d3a88a50fe975efd8c04b0d` | refactor(RendererSectorLists): simplify CountRenderedEntity | identical code | passed |
+| `d2af58b1d3cd0da4bc7152a0bf68c72cfcc2003b` | refactor(CraneUpdate): simplify CCrane::Update | identical code | passed |
+| `05a58611cfb65abe44d00d03494b904b61fc797b` | refactor(WaterCannon): simplify CWaterCannon::PushPeds | identical code | passed |
+| `48fab0eeac418f46558cdd613affb374668a64b5` | refactor(RadioStation): simplify RetuneForward | identical code | passed |
+| `ee7b9f6e9817ea1fa5b72735243f5c88d124ea62` | refactor(RadioStation): simplify cMusicManager::GetCarTuning | identical code | passed |
+| `98e0c060038a30e1e48bb254868c31cd64b6eea9` | refactor(RadioStation): simplify cMusicManager::GetNextCarTuning | identical code | passed |
+| `07298003388f49134504b0f3ee22e619481f7439` | refactor(PolRadio): simplify cAudioManager::AgeCrimes | identical code | passed |
+| `702219ac00aea60239ed0e50e1313014444d9727` | refactor(CranePickUp): simplify PickUpIfUseful | identical code | passed |
+| `397087a133ff96a4338cddb6d4e2ef991befd0a9` | refactor(CranePickUp): simplify PickUpVehicle | identical code | passed |
+| `b023562bf0298a0c875f5b398bf172dbfac93763` | refactor(RadioDisplay): simplify CountStationsForward | identical code | passed |
+| `3e3575039ddf10b24d5f6c93896effe609821f21` | refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside | identical code | passed |
+| `1b4d3a62b52f2e35a17e68cd2cbdbfeed4d2204d` | refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside3D | identical code | passed |
+| `56c900026944019b5dad8cec723d83834b875648` | refactor(GaragesTest): simplify CGarage::IsEntityEntirelyOutside | identical code | passed |
+| `67b24bc4f10a072e7c260ad04345b54b5a68c517` | refactor(WaterLevel): simplify CWaterLevel::Initialise | text and compiled code | refused: src/renderer/WaterLevel.cpp:86 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::ReadWaterBlocks is new |
+| `dc83ed36fb8afd76c1d4b1a056955edc5c1877c6` | refactor(WaterLevel): simplify CWaterLevel::Initialise | text and compiled code | refused: src/renderer/WaterLevel.cpp:96 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::WriteWaterBlocks is new |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..0affe3113de25ecd8a77fc06660f2fd1692b7faa` | 274 commits | all 157 runs, merged with master only | passed |
