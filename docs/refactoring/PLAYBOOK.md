@@ -483,6 +483,11 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
   another function, such as a helper right above, is compared as well; a setting that did not compile before the step
   either is then named in the commit (`Not-compared:`), and a person has to read that block. The rule
   against moving code into or out of a branch stays: a helper takes the whole block with it.
+- **Code of this build that may have moved past a switched-off block:** the block itself is unchanged, but it
+  now runs before or after something else. So every step that changes a function with an `#if`, `#elif`,
+  `#else` or `#endif` in it is compared under the other settings as well, whatever else it changes. A setting
+  that does not compile is named in the commit (`Not-compared:`), and a person reads that place. *Replayed
+  lines* have no such check: for those, keep the order of everything around an `#if` yourself.
 - **Limit:** the proof holds for this compiler and this build only. Another compiler, or the
   other platforms of the project, may treat the two texts differently. A branch that the compiler
   drops inside a living function (`if(false)`) is not seen either: reread your diff.
@@ -711,3 +716,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 10:15 | win | Replayed lines: a new argument struct may have fields of an `enum` type, and `logic.py` follows it into a new helper (`fields.py`). A field must keep its value's type. | Four equal door cases in `CarHit.cpp` were refused. The compiler itself refuses a value that does not fit between braces, but 5 in a `float` or `uint32` field fits and then calculates in another way. Of eight wrong or changed forms of that step seven are refused, and the eighth, a `uint8` field, does the same as before. |
 | 2026-12-25 10:15 | win | Executed is not used: a line whose result no run reads counts as not executed. | Found in the camera code by lane lap1 (`CamHeight`). |
 | 2026-12-25 11:50 | win | Two more runs (144 in all): attacks beside peds who lie, get up, stand or are dead (`floor`), and passengers who change seats to make room (`seats`). The run with `zones` is stricter and has a new baseline. The newer coverage map is that of 7a4464be. | They execute 112 more places in the code (56,569 to 56,681 of 78,806), most of them in `PedFight.cpp` and `Vehicle.cpp`. Each repeats exactly and notices a planted fault. |
+| 2026-12-25 12:20 | win | Identical code: a step in a function that holds an `#if` is compared under the other settings too, also when none of the switched-off lines changed. Recipe M: `step.py` counts the parameters of the new helper (at most four). | A step could move code past a switched-off block unseen if it changed something else in the file as well. Six planted steps of this kind were accepted before and are refused now. The earlier steps of all lanes are being judged again. |

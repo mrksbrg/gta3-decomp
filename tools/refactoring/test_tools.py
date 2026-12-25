@@ -664,6 +664,45 @@ class Settings(unittest.TestCase):
         self.assertEqual(moved("#if LEVEL > 1\n\tA(a);\n#else\n\tB(a);\n#endif\n", "int a", "a"), ("", settings.NOT_COMPARED + "src/x/a.cpp, a switch that is compared by its value: LEVEL"))
         self.assertIsNone(identical.moved_unseen("int F()\n{\n#ifdef A\n\tB();\n#endif\n}\n", "int F()\n{\n\tC();\n#ifdef A\n\tB();\n#endif\n}\n", ({1, 2, 6}, {1, 2, 3, 7})))
 
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_seen_code_moves_past_a_block(self):
+        """The hidden lines stay as they are, and this build gets the same code: only another setting shows it."""
+        import splits
+        rel, off, on = "src/core/World.cpp", "#ifdef PORT\n\tB(a);\n#endif\n", "#ifdef FIX\n\tB(a);\n#endif\n"
+        ps2, level = off.replace("PORT", "PS2"), off.replace("#ifdef PORT", "#if LEVEL > 1")
+
+        def go(before, after, name=rel):
+            os.makedirs(identical.WORK, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=identical.WORK) as d:
+                for side, text in (("old", before), ("new", after)):
+                    for f, content in (("src/core/config.h", self.CONFIG), (name, self.HEAD + text)):
+                        os.makedirs(os.path.dirname(os.path.join(d, side, f)), exist_ok=True)
+                        identical.write(os.path.join(d, side, f), content)
+                with mock.patch.object(identical, "snapshot", lambda c: os.path.join(d, c)), mock.patch.object(splits, "load", lambda tip=None: {}):
+                    return identical.check(compiler(), [name], "old", "new")
+        f = "void F(int a)\n{\n%s}\n"
+        one, helper = "\tif(a > 1 && a < 9)\n\t\tA(a);\n", "static bool In(int a)\n{\n\treturn a > 1 && a < 9;\n}\n\n"
+        wrong = {"past a block": (f % ("\tA(a);\n" + off), f % (off + "\tA(a);\n"), "with PORT on"),
+                 "into a block": (f % ("\tA(a);\n" + on), f % on.replace("\tB", "\tA(a);\n\tB"), "with FIX off"),
+                 "out of a block": (f % (on + "\tA(a);\n"), f % on.replace("(a);\n", "(a);\n\tA(a);\n"), "with FIX off"),
+                 "past a block, in a helper": (f % (one + off), helper + f % (off + one.replace("a > 1 && a < 9", "In(a)")), "with PORT on"),
+                 "a value the block reads": (f % ("\ta = C(1);\n" + off + "\ta = C(2);\n\tA(a);\n"), f % ("\tC(1);\n" + off + "\ta = C(2);\n\tA(a);\n"), "with PORT on"),
+                 "a new #if around a helper, and the block moves": (
+                     f % (off + on.replace("B(a)", "C(a)")), "#ifdef FIX\nstatic void Help(int a)\n{\n\tC(a);\n}\n#endif\n\n" + f % (on.replace("B(a)", "Help(a)") + off), "PORT on"),
+                 }
+        other = "void G(int a)\n{\n%s}\n"  # with another change in the same file, and without
+        for name, (before, after, why) in wrong.items():
+            for more in (("", ""), (other % one, other % "\tif(a > 1){\n\t\tif(a < 9)\n\t\t\tA(a);\n\t}\n")):
+                with self.subTest(name), self.assertRaisesRegex(identical.Refused, why):
+                    go(before + more[0], after + more[1])
+        # the same step without the move
+        self.assertIn("the same with 1 other settings of PORT", go(f % (one + off), helper + f % (one.replace("a > 1 && a < 9", "In(a)") + off)))
+        # what no compiler can compare here is named, so that a person reads it
+        for block, said in ((ps2, "PS2 on"), (level, "LEVEL")):
+            self.assertRegex(go(f % ("\tA(a);\n" + block), f % (block + "\tA(a);\n")), settings.NOT_COMPARED + ".*" + said)
+        # a change in another function than the one with the #if needs no other setting
+        self.assertNotIn("other settings", go(f % off + "void G(int a)\n{\n" + one + "}\n", f % off + helper + "void G(int a)\n{\n" + one.replace("a > 1 && a < 9", "In(a)") + "}\n"))
+
     def test_too_many(self):
         conditions = ["defined(S%d)" % i for i in range(6)]
         with self.assertRaises(settings.identical.Refused):
@@ -1087,6 +1126,12 @@ class Outputs(unittest.TestCase):
         self.assertIn("gives back 3 values (a, b, c)", outputs.problems(self.OLD, new, "E")[0])
         self.assertEqual(outputs.problems(new, new.replace("G(a, b, c)", "G(a, b, c + 1)"), "E"), [], "only new helpers count")
         self.assertEqual(outputs.problems(self.OLD, new.replace("int &z", "int z"), "E"), [])
+        # Recipe M: at most four arguments, unless the function had as many before
+        many = lambda n: "static void\nH(%s)\n{\n}\n\n" % ", ".join("int a%d" % i for i in range(n))  # noqa: E731
+        self.assertEqual(outputs.problems(self.OLD, many(5) + self.OLD, "M"), ["H takes 5 arguments: at most 4, Recipe M"])
+        self.assertEqual(outputs.problems(many(5) + self.OLD, many(6) + self.OLD, "M"), ["H takes 6 arguments: at most 4, Recipe M"])
+        for old, now, recipe in ((self.OLD, many(4), "M"), (many(5), many(5), "M"), (many(6), many(5), "M"), (self.OLD, many(5), "E")):
+            self.assertEqual(outputs.problems(old, now + self.OLD, recipe), [])
 
     def test_recipe_d(self):
         def go(*calls):
@@ -3796,7 +3841,10 @@ class Space(unittest.TestCase):
                 here = [os.path.relpath(os.path.join(d, f), folder).replace("\\", "/") for d, _, fs in os.walk(folder) for f in fs]
                 self.assertEqual(sorted(names), sorted(here))
                 for f in names[::40]:
-                    self.assertEqual(identical.read(folder, f), guard.git("show", "%s:%s" % (commit, f)).replace("\r\n", "\n"))
+                    with open(os.path.join(folder, f), "rb") as h:  # some are no text: compiled shaders
+                        now = h.read()
+                    kept = subprocess.run(["git", "show", "%s:%s" % (commit, f)], cwd=machine.REPO, stdout=subprocess.PIPE, check=True).stdout
+                    self.assertEqual(now.replace(b"\r\n", b"\n"), kept.replace(b"\r\n", b"\n"), f)
             os.makedirs(os.path.join(root, "build"))  # the compiler is started there
             parts = {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d.startswith("part_")}
             identical.prune(0, 0)
