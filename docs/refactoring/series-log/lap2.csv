@@ -373,4 +373,4 @@ lap2-371,src/weapons/WeaponImpact.cpp,smell DoBulletImpact nests deeply,2026-12-
 lap2-372,src/weapons/WeaponSpread.cpp,smell FireShotgun does everything in one function,2026-12-25 04:53,79cfb225da,8.23,1,2026-12-25 04:53,ea86dda914,8.24,kept
 lap2-373,src/peds/PedStartAttack.cpp,smell SetAttack has several blocks,2026-12-25 04:53,080b1617a5,8.36,1,2026-12-25 04:54,d460c8feaf,8.38,kept
 lap2-374,src/peds/PedFightHit.cpp,smell StartFightDefend does everything in one function,2026-12-25 05:10,fc7723aeff,7.02,1,2026-12-25 05:11,39bef1206e,7.07,kept
-lap2-375,src/peds/PedDamage.cpp,smell InflictDamage does everything in one function,2026-12-25 05:19,210ee88fb3,5.56,,,,,open
+lap2-375,src/peds/PedDamage.cpp,smell InflictDamage does everything in one function,2026-12-25 05:19,210ee88fb3,5.56,1,2026-12-25 05:20,b6ee7845c3,5.59,kept
