@@ -585,6 +585,16 @@ LeavePauseMenu(CMenuManager *menu)
 	}
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+ShowNextValue(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
+{
+	option.m_CFOSelect->displayedValue++;
+	if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
+		option.m_CFOSelect->displayedValue = 0;
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1056,9 +1066,7 @@ CMenuManager::ProcessButtonPresses(void)
 							break;
 
 						if (!option.m_CFOSelect->onlyApplyOnEnter) {
-							option.m_CFOSelect->displayedValue++;
-							if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
-								option.m_CFOSelect->displayedValue = 0;
+							ShowNextValue(this, option);
 						}
 						int8 oldValue = *(int8*)option.m_CFO->value;
 
