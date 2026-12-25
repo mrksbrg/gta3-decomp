@@ -48,20 +48,20 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 		Bound = pEntity->GetBoundRect();
 
-		if ( IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
+		if ( !IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
+			continue;
+
+		if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
+			&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
 		{
-			if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
-				&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
-			{
-				CastShadowEntity(pEntity,
-					fStartX, fStartY,
-					fEndX, fEndY,
-					pPosn,
-					fFrontX, fFrontY,
-					fSideX, fSideY,
-					nIntensity, nRed, nGreen, nBlue,
-					fZDistance, fScale, ppPolyBunch);
-			}
+			CastShadowEntity(pEntity,
+				fStartX, fStartY,
+				fEndX, fEndY,
+				pPosn,
+				fFrontX, fFrontY,
+				fSideX, fSideY,
+				nIntensity, nRed, nGreen, nBlue,
+				fZDistance, fScale, ppPolyBunch);
 		}
 	}
 }
