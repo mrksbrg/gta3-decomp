@@ -168,6 +168,40 @@ DefendFromMelee(CPed *victimPed, int32 localDir, bool isBat)
 	victimPed->StartFightDefend(localDir, hitLevel, 10);
 }
 
+static void
+FindSphereHit(CColModel *victimPedCol, const CVector &victimPedPos, const CVector &fireSource, CWeaponInfo *info, CVector &collisionDist, bool &collided)
+{
+	int32 s = 0;
+	while ( s < victimPedCol->numSpheres )
+	{
+		CColSphere *sphere = &victimPedCol->spheres[s];
+		collisionDist = victimPedPos+sphere->center-fireSource;
+
+		if ( SQR(sphere->radius + info->m_fRadius) > collisionDist.MagnitudeSqr() )
+		{
+			collided = true;
+			break;
+		}
+		s++;
+	}
+}
+
+static void
+AimLowAtLyingPed(CPed *victimPed, CColModel *&victimPedCol)
+{
+	if ( IsLyingLow(victimPed) )
+		victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
+}
+
+static bool
+IsPlayingSecondAttack(CEntity *shooter, CWeaponInfo *info)
+{
+	bool anim2Playing = false;
+	if ( RpAnimBlendClumpGetAssociation(shooter->GetClump(), info->m_Anim2ToPlay) )
+		anim2Playing = true;
+	return anim2Playing;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -175,9 +209,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 	CWeaponInfo *info = GetInfo();
 
-	bool anim2Playing = false;
-	if ( RpAnimBlendClumpGetAssociation(shooter->GetClump(), info->m_Anim2ToPlay) )
-		anim2Playing = true;
+	bool anim2Playing = IsPlayingSecondAttack(shooter, info);
 
 	ASSERT(shooter->IsPed());
 
@@ -194,8 +226,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		bool collided = false;
 
 		CColModel *victimPedCol = &CTempColModels::ms_colModelPed1;
-		if ( IsLyingLow(victimPed) )
-			victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
+		AimLowAtLyingPed(victimPed, victimPedCol);
 
 
 		float victimPedRadius = victimPed->GetBoundRadius() + info->m_fRadius;
@@ -207,19 +238,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		{
 			CVector collisionDist;
 
-			int32 s = 0;
-			while ( s < victimPedCol->numSpheres )
-			{
-				CColSphere *sphere = &victimPedCol->spheres[s];
-				collisionDist = victimPedPos+sphere->center-fireSource;
-
-				if ( SQR(sphere->radius + info->m_fRadius) > collisionDist.MagnitudeSqr() )
-				{
-					collided = true;
-					break;
-				}
-				s++;
-			}
+			FindSphereHit(victimPedCol, victimPedPos, fireSource, info, collisionDist, collided);
 
 			if ( !(IsPlayerGettingUp(victimPed)) )
 			{

@@ -95,16 +95,21 @@ CanAlwaysShift(CPhysical *A, CPhysical *B, CObject *Bobj)
 }
 
 static void
-ShiftOutOfAll(CVector &shift, CColPoint *colpoints, int numCollisions)
+ShiftByFactor(CVector &shift, CColPoint *colpoints, int numCollisions, float factor)
 {
 	int j;
 
+	for(j = 0; j < numCollisions; j++)
+		shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * factor / numCollisions;
+}
+
+static void
+ShiftOutOfAll(CVector &shift, CColPoint *colpoints, int numCollisions)
+{
 	if(CWorld::bSecondShift)
-		for(j = 0; j < numCollisions; j++)
-			shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.5f / numCollisions;
+		ShiftByFactor(shift, colpoints, numCollisions, 1.5f);
 	else
-		for(j = 0; j < numCollisions; j++)
-			shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.2f / numCollisions;
+		ShiftByFactor(shift, colpoints, numCollisions, 1.2f);
 }
 
 static bool
@@ -195,14 +200,20 @@ CannotShift(CPhysical *A, CPhysical *B, bool canshift)
 }
 
 static void
+IgnoreObjectBelow(CPhysical *object, CPhysical *vehicle, bool &skipShift)
+{
+	if(LiesBelow(object, vehicle))
+		skipShift = true;
+}
+
+static void
 PassesThroughObject(CObject *Bobj, CPhysical *A, CPhysical *B, bool &skipShift)
 {
 	if(IsUntouchedObject(Bobj)){
 		if(Bobj->m_pCollidingEntity == A)
 			Bobj->m_pCollidingEntity = nil;
 	}else if(Bobj->m_pCollidingEntity != A){
-		if(LiesBelow(B, A))
-			skipShift = true;
+		IgnoreObjectBelow(B, A, skipShift);
 	} else
 		skipShift = true;
 }
@@ -213,6 +224,13 @@ MoveAndHitBoat(CPhysical *physical, const CVector &shift, CEntity *boat, CColPoi
 	physical->GetMatrix().Translate(shift);
 	if(boat)
 		physical->ProcessEntityCollision(boat, colpoints);
+}
+
+static void
+CollideBoatWithPed(CPhysical *boat, CPhysical *ped, CColPoint *colpoints)
+{
+	if(boat->IsVehicle())
+		boat->ProcessEntityCollision(ped, colpoints);
 }
 
 bool
@@ -300,8 +318,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				dir.Normalise();
 				B->GetMatrix().Translate(dir * colpoints[mostColliding].GetDepth() / (1.0f - f));
 				// BUG? how can that ever happen? A is a Ped
-				if(B->IsVehicle())
-					B->ProcessEntityCollision(A, colpoints);
+				CollideBoatWithPed(B, A, colpoints);
 			}else{
 				PushOffDeepest(colpoints[mostColliding], shift);
 			}

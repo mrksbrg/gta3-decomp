@@ -503,24 +503,9 @@ IsRearRightSeatTaken(CVehicle *veh)
 	return veh->pPassengers[2] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_RR;
 }
 
-// wantedDoorNode = 0 means that func. will determine it
-void
-CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
+static void
+CheckWhoUsesExitDoor(CVehicle *veh, uint32 optedDoorNode, bool &someoneEntersFromOurExitDoor, bool &someoneExitsFromOurExitDoor)
 {
-	uint32 optedDoorNode = wantedDoorNode;
-	bool teleportNeeded = false;
-	bool isLow = !!veh->bLowVehicle;
-	if (!veh->CanPedExitCar()) {
-		StopCarWithoutPlayer(veh);
-		return;
-	}
-
-	if (IsAlreadyLeavingCar(this))
-		return;
-
-	StopAndChooseExitDoor(this, veh, wantedDoorNode, optedDoorNode);
-	bool someoneExitsFromOurExitDoor = false;
-	bool someoneEntersFromOurExitDoor = false;
 	switch (optedDoorNode) {
 		case CAR_DOOR_RF:
 			CheckIfSomeoneEnters(veh, CAR_DOOR_FLAG_RF, someoneEntersFromOurExitDoor);
@@ -541,6 +526,27 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		default:
 			break;
 	}
+}
+
+// wantedDoorNode = 0 means that func. will determine it
+void
+CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
+{
+	uint32 optedDoorNode = wantedDoorNode;
+	bool teleportNeeded = false;
+	bool isLow = !!veh->bLowVehicle;
+	if (!veh->CanPedExitCar()) {
+		StopCarWithoutPlayer(veh);
+		return;
+	}
+
+	if (IsAlreadyLeavingCar(this))
+		return;
+
+	StopAndChooseExitDoor(this, veh, wantedDoorNode, optedDoorNode);
+	bool someoneExitsFromOurExitDoor = false;
+	bool someoneEntersFromOurExitDoor = false;
+	CheckWhoUsesExitDoor(veh, optedDoorNode, someoneEntersFromOurExitDoor, someoneExitsFromOurExitDoor);
 	if (someoneEntersFromOurExitDoor && m_objective == OBJECTIVE_LEAVE_CAR) {
 		RestorePreviousObjective();
 		return;

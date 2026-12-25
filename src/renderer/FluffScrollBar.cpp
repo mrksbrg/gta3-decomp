@@ -406,6 +406,15 @@ ScrollMessageBar(uint8 *messageBar, int size)
 		messageBar[i] = messageBar[i + 1];
 }
 
+static void
+PickLastBusinessMessage(const char *&message)
+{
+	if (CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_FRENCH || CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_GERMAN)
+		message = FindTimeMessage();
+	else
+		message = "WWW.GRANDTHEFTAUTO3.COM    ";
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -451,10 +460,7 @@ void CScrollBar::Update()
 					m_pMessage = FindTimeMessage();
 					break;
 				case 6:
-					if (CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_FRENCH || CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_GERMAN)
-						m_pMessage = FindTimeMessage();
-					else
-						m_pMessage = "WWW.GRANDTHEFTAUTO3.COM    ";
+					PickLastBusinessMessage(m_pMessage);
 					break;
 				}
 			}

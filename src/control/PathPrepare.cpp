@@ -185,12 +185,86 @@ ForgetConnections(CPathFind *paths)
 		paths->m_pathNodes[i].unkBits = 0;
 }
 
-void
-CPathFind::PreparePathData(void)
+static void
+AllowRoadBlock(CPathFind *paths, int i, float maxX, float maxY)
+{
+	paths->m_objectFlags[i] |= UseInRoadBlock;
+	SetEastWestFlag(paths->m_objectFlags[i], maxX, maxY);
+}
+
+static void
+AllowSomeRoadBlocks(CPathFind *paths, int i, float maxX, float maxY)
+{
+	if((i & 7) == 4){		// 1/8 probability
+		AllowRoadBlock(paths, i, maxX, maxY);
+	}
+}
+
+static void
+MarkRoadsForBlocks(CPathFind *paths)
 {
 	int i, j, k;
 	int numExtern, numIntern, numLanes;
 	float maxX, maxY;
+
+	// TODO: figure out what exactly is going on here
+	// Some roads seem to get a west/east flag
+	for(i = 0; i < paths->m_numMapObjects; i++){
+		numExtern = 0;
+		numIntern = 0;
+		numLanes = 0;
+		maxX = 0.0f;
+		maxY = 0.0f;
+		for(j = 0; j < 12; j++){
+			k = paths->m_mapObjects[i]->GetModelIndex()*12 + j;
+			if(InfoForTileCars[k].type == NodeTypeExtern){
+				numExtern++;
+				numLanes = Max(numLanes, InfoForTileCars[k].numLeftLanes + InfoForTileCars[k].numRightLanes);
+				maxX = Max(maxX, Abs(InfoForTileCars[k].x));
+				maxY = Max(maxY, Abs(InfoForTileCars[k].y));
+			}else if(InfoForTileCars[k].type == NodeTypeIntern)
+				numIntern++;
+		}
+
+		if(numIntern == 1 && numExtern == 2){
+			if(numLanes < 4){
+				AllowSomeRoadBlocks(paths, i, maxX, maxY);
+			}else{
+				AllowRoadBlock(paths, i, maxX, maxY);
+			}
+		}
+	}
+}
+
+static void
+ReportIllegalTile(int i, int numIntern, int numExtern)
+{
+	if(IsJunction(numIntern, numExtern))
+		printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
+}
+
+static void
+CheckTiles(void)
+{
+	int i, j;
+	int numExtern, numIntern;
+
+	for(i = 0; i < PATHNODESIZE; i++){
+		numExtern = 0;
+		numIntern = 0;
+		for(j = 0; j < 12; j++){
+			if(InfoForTileCars[i*12 + j].type == NodeTypeExtern)
+				numExtern++;
+			if(InfoForTileCars[i*12 + j].type == NodeTypeIntern)
+				numIntern++;
+		}
+		ReportIllegalTile(i, numIntern, numExtern);
+	}
+}
+
+void
+CPathFind::PreparePathData(void)
+{
 	CTempNode *tempNodes;
 
 	printf("PreparePathData\n");
@@ -201,18 +275,7 @@ CPathFind::PreparePathData(void)
 
 		ForgetConnections(this);
 
-		for(i = 0; i < PATHNODESIZE; i++){
-			numExtern = 0;
-			numIntern = 0;
-			for(j = 0; j < 12; j++){
-				if(InfoForTileCars[i*12 + j].type == NodeTypeExtern)
-					numExtern++;
-				if(InfoForTileCars[i*12 + j].type == NodeTypeIntern)
-					numIntern++;
-			}
-			if(IsJunction(numIntern, numExtern))
-				printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
-		}
+		CheckTiles();
 
 		CheckNumberOfLanes();
 
@@ -222,37 +285,7 @@ CPathFind::PreparePathData(void)
 		PreparePathDataForType(PATH_PED, tempNodes, InfoForTilePeds, 1.0f, DetachedNodesPeds, NUMDETACHED_PEDS);
 		m_numPedPathNodes = m_numPathNodes - m_numCarPathNodes;
 
-		// TODO: figure out what exactly is going on here
-		// Some roads seem to get a west/east flag
-		for(i = 0; i < m_numMapObjects; i++){
-			numExtern = 0;
-			numIntern = 0;
-			numLanes = 0;
-			maxX = 0.0f;
-			maxY = 0.0f;
-			for(j = 0; j < 12; j++){
-				k = m_mapObjects[i]->GetModelIndex()*12 + j;
-				if(InfoForTileCars[k].type == NodeTypeExtern){
-					numExtern++;
-					numLanes = Max(numLanes, InfoForTileCars[k].numLeftLanes + InfoForTileCars[k].numRightLanes);
-					maxX = Max(maxX, Abs(InfoForTileCars[k].x));
-					maxY = Max(maxY, Abs(InfoForTileCars[k].y));
-				}else if(InfoForTileCars[k].type == NodeTypeIntern)
-					numIntern++;
-			}
-
-			if(numIntern == 1 && numExtern == 2){
-				if(numLanes < 4){
-					if((i & 7) == 4){		// 1/8 probability
-						m_objectFlags[i] |= UseInRoadBlock;
-						SetEastWestFlag(m_objectFlags[i], maxX, maxY);
-					}
-				}else{
-					m_objectFlags[i] |= UseInRoadBlock;
-					SetEastWestFlag(m_objectFlags[i], maxX, maxY);
-				}
-			}
-		}
+		MarkRoadsForBlocks(this);
 
 		delete[] tempNodes;
 
@@ -272,6 +305,15 @@ IsLinkedNodeNear(CPathNode &node, float x, float y)
 		node.numLinks > 0;
 }
 
+static void
+ReportNegativeLanes(CPathFind *paths, int i, int j, int8 numLanes)
+{
+	if(numLanes < 0)
+		printf("Link from object %d to %d (MIs)\n",
+			paths->m_mapObjects[paths->m_pathNodes[i].objectIndex]->GetModelIndex(),
+			paths->m_mapObjects[paths->m_pathNodes[paths->ConnectedNode(paths->m_pathNodes[i].firstLink + j)].objectIndex]->GetModelIndex());
+}
+
 float
 CPathFind::CalcRoadDensity(float x, float y)
 {
@@ -287,14 +329,8 @@ CPathFind::CalcRoadDensity(float x, float y)
 				density += m_carPathLinks[next].numLeftLanes * dist;
 				density += m_carPathLinks[next].numRightLanes * dist;
 
-				if(m_carPathLinks[next].numLeftLanes < 0)
-					printf("Link from object %d to %d (MIs)\n",
-						m_mapObjects[m_pathNodes[i].objectIndex]->GetModelIndex(),
-						m_mapObjects[m_pathNodes[ConnectedNode(m_pathNodes[i].firstLink + j)].objectIndex]->GetModelIndex());
-				if(m_carPathLinks[next].numRightLanes < 0)
-					printf("Link from object %d to %d (MIs)\n",
-						m_mapObjects[m_pathNodes[i].objectIndex]->GetModelIndex(),
-						m_mapObjects[m_pathNodes[ConnectedNode(m_pathNodes[i].firstLink + j)].objectIndex]->GetModelIndex());
+				ReportNegativeLanes(this, i, j, m_carPathLinks[next].numLeftLanes);
+				ReportNegativeLanes(this, i, j, m_carPathLinks[next].numRightLanes);
 			}
 		}
 	}

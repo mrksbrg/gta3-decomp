@@ -163,6 +163,76 @@ MayHitSomething(CPhysical *physical, CPed *ped)
 	   IsPlayer(physical, ped);
 }
 
+static void
+DivideStepOfObject(CPhysical *physical, float distSq, float savedTimeStep, int8 &n, float &step)
+{
+	int responsecase = ((CObject*)physical)->m_nSpecialCollisionResponseCases;
+	if(responsecase == COLLRESPONSE_LAMPOST){
+		SetLamppostDistSq(physical, distSq);
+		if(distSq >= sq(0.3f)){
+			n = NUMSTEPS(0.3f);
+			step = savedTimeStep / n;
+		}
+	}else if(responsecase == COLLRESPONSE_UNKNOWN5){
+		if(distSq >= 0.009f){
+			n = NUMSTEPS(0.09f);
+			step = savedTimeStep / n;
+		}
+	}else if(IsLightThing(responsecase)){
+		if(distSq >= sq(0.15f)){
+			n = NUMSTEPS(0.15f);
+			step = savedTimeStep / n;
+		}
+	}else{
+		if(distSq >= sq(0.3f)){
+			n = NUMSTEPS(0.3f);
+			step = savedTimeStep / n;
+		}
+	}
+}
+
+static int8
+GetStepsOfVehicle(CPhysical *physical, float distSq)
+{
+	int8 n;
+	if(physical->GetStatus() == STATUS_PLAYER)
+		n = NUMSTEPS(0.2f);
+	else
+		n = distSq > 0.32f ? NUMSTEPS(0.3f) : NUMSTEPS(0.4f);
+	return n;
+}
+
+static bool
+CollidesAfterMove(CPhysical *physical, CPed *ped, const CMatrix &savedMatrix)
+{
+	if(MayHitSomething(physical, ped)){
+		if(physical->IsVehicle())
+			((CVehicle*)physical)->bVehicleColProcessed = true;
+		if(physical->CheckCollision()){
+			physical->GetMatrix() = savedMatrix;
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool
+SettlesWithoutCollision(CPhysical *physical)
+{
+	if(!physical->bUsesCollision){
+		SettleInSafePosition(physical);
+		return true;
+	}
+
+	if(physical->GetStatus() == STATUS_SIMPLE){
+		LeaveSimplePhysicsOnCollision(physical);
+		SettleInSafePosition(physical);
+		return true;
+	}
+
+	return false;
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -173,16 +243,8 @@ CPhysical::ProcessCollision(void)
 	m_bIsVehicleBeingShifted = false;
 	bSkipLineCol = false;
 
-	if(!bUsesCollision){
-		SettleInSafePosition(this);
+	if(SettlesWithoutCollision(this))
 		return;
-	}
-
-	if(GetStatus() == STATUS_SIMPLE){
-		LeaveSimplePhysicsOnCollision(this);
-		SettleInSafePosition(this);
-		return;
-	}
 
 	// Save current state
 	CMatrix savedMatrix(GetMatrix());
@@ -196,35 +258,10 @@ CPhysical::ProcessCollision(void)
 		n = GetStepsOfPed(ped, distSq);
 		step = savedTimeStep / n;
 	}else if(IsFastVehicle(this, distSq)){
-		if(GetStatus() == STATUS_PLAYER)
-			n = NUMSTEPS(0.2f);
-		else
-			n = distSq > 0.32f ? NUMSTEPS(0.3f) : NUMSTEPS(0.4f);
+		n = GetStepsOfVehicle(this, distSq);
 		step = savedTimeStep / n;
 	}else if(IsObject()){
-		int responsecase = ((CObject*)this)->m_nSpecialCollisionResponseCases;
-		if(responsecase == COLLRESPONSE_LAMPOST){
-			SetLamppostDistSq(this, distSq);
-			if(distSq >= sq(0.3f)){
-				n = NUMSTEPS(0.3f);
-				step = savedTimeStep / n;
-			}
-		}else if(responsecase == COLLRESPONSE_UNKNOWN5){
-			if(distSq >= 0.009f){
-				n = NUMSTEPS(0.09f);
-				step = savedTimeStep / n;
-			}
-		}else if(IsLightThing(responsecase)){
-			if(distSq >= sq(0.15f)){
-				n = NUMSTEPS(0.15f);
-				step = savedTimeStep / n;
-			}
-		}else{
-			if(distSq >= sq(0.3f)){
-				n = NUMSTEPS(0.3f);
-				step = savedTimeStep / n;
-			}
-		}
+		DivideStepOfObject(this, distSq, savedTimeStep, n, step);
 	}
 
 	for(i = 1; i < n; i++){
@@ -245,14 +282,8 @@ CPhysical::ProcessCollision(void)
 	GetMatrix().Reorthogonalise();
 	m_bIsVehicleBeingShifted = false;
 	bSkipLineCol = false;
-	if(MayHitSomething(this, ped)){
-		if(IsVehicle())
-			((CVehicle*)this)->bVehicleColProcessed = true;
-		if(CheckCollision()){
-			GetMatrix() = savedMatrix;
-			return;
-		}
-	}
+	if(CollidesAfterMove(this, ped, savedMatrix))
+		return;
 	bHitByTrain = false;
 	m_fDistanceTravelled = (GetPosition() - savedMatrix.GetPosition()).Magnitude();
 	bSkipLineCol = false;

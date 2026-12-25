@@ -56,6 +56,250 @@ ControlDrivenBoat(CBoat *boat)
 		boat->DoFixedMachineGuns();
 }
 
+static bool
+FloatsUpright(CBoat *boat, bool onLand)
+{
+	return !onLand && boat->bBoatInWater && boat->GetUp().z > 0.0f;
+}
+
+static void
+SlowDownTurning(CBoat *boat)
+{
+	float fx = Pow(boat->m_vecTurnRes.x, CTimer::GetTimeStep());
+	float fy = Pow(boat->m_vecTurnRes.y, CTimer::GetTimeStep());
+	float fz = Pow(boat->m_vecTurnRes.z, CTimer::GetTimeStep());
+	boat->m_vecTurnSpeed = Multiply3x3(boat->m_vecTurnSpeed, boat->GetMatrix());	// invert - to local space
+	// TODO: figure boat out
+	float magic = 1.0f/(1000.0f * SQR(boat->m_vecTurnSpeed.x) + 1.0f) * fx;
+	boat->m_vecTurnSpeed.y *= fy;
+	boat->m_vecTurnSpeed.z *= fz;
+	float forceUp = (magic - 1.0f) * boat->m_vecTurnSpeed.x * boat->m_fTurnMass;
+	boat->m_vecTurnSpeed = Multiply3x3(boat->GetMatrix(), boat->m_vecTurnSpeed);	// back to world
+	CVector com = Multiply3x3(boat->GetMatrix(), boat->m_vecCentreOfMass);
+	boat->ApplyTurnForce(CVector(0.0f, 0.0f, forceUp), com + boat->GetForward());
+}
+
+static void
+FallIntoWater(CBoat *boat, const CVector &buoyancePoint)
+{
+	DMAudio.PlayOneShot(boat->m_audioEntityId, SOUND_CAR_SPLASH, boat->m_nDeltaVolumeUnderWater);
+
+	float speedUp = boat->m_vecMoveSpeed.MagnitudeSqr() * boat->m_nDeltaVolumeUnderWater * 0.0004f;
+	if(speedUp + boat->m_vecMoveSpeed.z > boat->pHandling->fBrakeDeceleration)
+		speedUp = boat->pHandling->fBrakeDeceleration - boat->m_vecMoveSpeed.z;
+	if(speedUp < 0.0f) speedUp = 0.0f;
+	float speedFwd = DotProduct(boat->m_vecMoveSpeed, boat->GetForward());
+	speedFwd *= -boat->m_nDeltaVolumeUnderWater * 0.01f * boat->pHandling->fTractionLoss;
+	CVector speed = speedFwd*boat->GetForward() + CVector(0.0f, 0.0f, speedUp);
+	CVector splashImpulse = speed * boat->m_fMass;
+	boat->ApplyMoveForce(splashImpulse);
+	boat->ApplyTurnForce(splashImpulse, buoyancePoint);
+}
+
+static void
+LiftWithSpeed(CBoat *boat, const CVector &buoyanceImpulse, const CVector &buoyancePoint)
+{
+	float impulse;
+	if(boat->m_fGasPedal > 0.05f)
+		impulse = boat->m_vecMoveSpeed.MagnitudeSqr()*boat->pHandling->fSuspensionForceLevel*buoyanceImpulse.z*CTimer::GetTimeStep()*0.5f*boat->m_fGasPedal;
+	else
+		impulse = 0.0f;
+	impulse = Min(impulse, GRAVITY*boat->pHandling->fSuspensionDampingLevel*boat->m_fMass*CTimer::GetTimeStep());
+	boat->ApplyMoveForce(impulse*boat->GetUp());
+	boat->ApplyTurnForce(impulse*boat->GetUp(), buoyancePoint - boat->pHandling->fSuspensionBias*boat->GetForward());
+}
+
+static void
+SteerWithoutGas(CBoat *boat, float propellerDepth, float steerSin, const CVector &propeller)
+{
+	float force = 50.0f*DotProduct(boat->m_vecMoveSpeed, boat->GetForward());
+	force = Min(force, 10.0f);
+	CVector propellerForce = propellerDepth * Multiply3x3(boat->GetMatrix(), force*CVector(-steerSin, 0.0f, 0.0f));
+	boat->ApplyMoveForce(propellerForce * CTimer::GetTimeStep()*0.5f);
+	boat->ApplyTurnForce(propellerForce * CTimer::GetTimeStep()*0.5f, propeller);
+}
+
+static float
+GetPropellerDepth(float waterLevel, const CVector &propellerWorld)
+{
+	float propellerDepth = waterLevel - (propellerWorld.z - 0.5f);
+	if(propellerDepth > 1.0f)
+		propellerDepth = 1.0f;
+	else
+		propellerDepth = SQR(propellerDepth);
+	return propellerDepth;
+}
+
+static void
+PushWithPropeller(CBoat *boat, CVector &force, const CVector &propeller, bool onLand)
+{
+	if(onLand){
+		if(boat->m_fGasPedal < 0.0f){
+			force.x *= 5.0f;
+			force.y *= 5.0f;
+		}
+		if(force.z < 0.0f)
+			force.z = 0.0f;
+		boat->ApplyMoveForce(force * CTimer::GetTimeStep());
+	}else{
+		boat->ApplyMoveForce(force * CTimer::GetTimeStep());
+		boat->ApplyTurnForce(force * CTimer::GetTimeStep(), propeller - boat->pHandling->fTractionBias*boat->GetUp());
+		float rightForce = DotProduct(boat->GetRight(), force);
+		boat->ApplyTurnForce(-rightForce*boat->GetRight() * CTimer::GetTimeStep(), boat->GetUp());
+	}
+}
+
+static void
+ShowFlames(const CVector &smokePos)
+{
+	CParticle::AddParticle(PARTICLE_CARFLAME, smokePos,
+		CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(2.25f/200.0f, 0.09f)),
+		nil, 0.9f);
+	CVector smokePos2 = smokePos;
+	smokePos2.x += CGeneral::GetRandomNumberInRange(-2.25f/4.0f, 2.25f/4.0f);
+	smokePos2.y += CGeneral::GetRandomNumberInRange(-2.25f/4.0f, 2.25f/4.0f);
+	smokePos2.z += CGeneral::GetRandomNumberInRange(2.25f/4.0f, 2.25f);
+	CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, smokePos2, CVector(0.0f, 0.0f, 0.0f));
+}
+
+static void
+ShowSmoke(CBoat *boat, float speedSq, const CVector &smokePos, const CVector &smokeDir)
+{
+	if(speedSq < 0.25f && (CTimer::GetFrameCounter() + boat->m_randomSeed) & 1)
+		CParticle::AddParticle(PARTICLE_ENGINE_STEAM, smokePos, smokeDir);
+	if(speedSq < 0.25f && boat->m_fHealth <= 350.0f)
+		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, smokePos, 1.25f*smokeDir);
+}
+
+static void
+DriftWithoutDriver(CBoat *boat)
+{
+	boat->bBoatInWater = true;
+	boat->bPropellerInWater = true;
+	boat->bIsInWater = true;
+	boat->m_fSteerAngle = 0.0;
+	boat->bIsHandbrakeOn = false;
+	boat->m_fBrakePedal = 0.5f;
+	boat->m_fGasPedal = 0.0f;
+}
+
+static bool
+IsNearCamera(CBoat *boat)
+{
+	return Abs(boat->GetPosition().x - TheCamera.GetPosition().x) < 200.0f &&
+	   Abs(boat->GetPosition().y - TheCamera.GetPosition().y) < 200.0f;
+}
+
+static bool
+IsSeenFromAbove(void)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
+		TheCamera.WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
+}
+
+static bool
+IsUnderWay(CBoat *boat)
+{
+	return Abs(boat->m_fGasPedal) > 0.05f || boat->m_vecMoveSpeed.Magnitude2D() > 0.01f;
+}
+
+static bool
+IsFarFromPlayer(CBoat *boat)
+{
+	return (boat->GetPosition() - CWorld::Players[CWorld::PlayerInFocus].GetPos()).Magnitude() > 150.0f;
+}
+
+static void
+FloatOnWater(CBoat *boat, const CVector &buoyanceImpulse, const CVector &buoyancePoint, bool onLand)
+{
+	boat->m_fVolumeUnderWater = mod_Buoyancy.m_volumeUnderWater;
+	boat->m_vecBuoyancePoint = buoyancePoint;
+	boat->ApplyMoveForce(buoyanceImpulse);
+	if(!onLand)
+		boat->ApplyTurnForce(buoyanceImpulse, buoyancePoint);
+}
+
+static CVector
+GetPropellerForce(CBoat *boat, float propellerDepth, float steerSin, float steerCos)
+{
+	CVector forceDir = Multiply3x3(boat->GetMatrix(), CVector(-steerSin, steerCos, -Abs(boat->m_fSteerAngle)));
+	CVector force = propellerDepth * boat->m_fGasPedal * 40.0f * boat->pHandling->Transmission.fEngineAcceleration * boat->pHandling->fMass * forceDir;
+	if(force.z > 0.2f)
+		force.z = SQR(1.2f - force.z) + 0.2f;
+	return force;
+}
+
+static CVector
+GetSternOffset(CBoat *boat)
+{
+	CVector sternPos = boat->GetColModel()->boundingBox.min;
+	sternPos.x = 0.0f;
+	sternPos.z = 0.0f;
+	sternPos = Multiply3x3(boat->GetMatrix(), sternPos);
+	return sternPos;
+}
+
+static void
+SlowDownAtWorldLimits(CBoat *boat)
+{
+	boat->m_vecMoveSpeed.x = Min(boat->m_vecMoveSpeed.x, -(boat->GetPosition().x - 1900.0f)*0.01f);	// east
+	boat->m_vecMoveSpeed.x = Max(boat->m_vecMoveSpeed.x, -(boat->GetPosition().x - -1515.0f)*0.01f);	// west
+	boat->m_vecMoveSpeed.y = Min(boat->m_vecMoveSpeed.y, -(boat->GetPosition().y - 600.0f)*0.01f);	// north
+	boat->m_vecMoveSpeed.y = Max(boat->m_vecMoveSpeed.y, -(boat->GetPosition().y - -1900.0f)*0.01f);	// south
+}
+
+static bool
+ShowsDamage(CBoat *boat)
+{
+	return boat->m_fHealth <= 600.0f && boat->GetStatus() != STATUS_WRECKED &&
+		IsNearCamera(boat);
+}
+
+static void
+SetToDaylight(RwRGBA &color, float strength)
+{
+	int r, g, b;
+	r = strength*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed());
+	g = strength*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen());
+	b = strength*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue());
+	r = Clamp(r, 0, 255);
+	g = Clamp(g, 0, 255);
+	b = Clamp(b, 0, 255);
+	color.red = r;
+	color.green = g;
+	color.blue = b;
+}
+
+static CVector
+GetPropellerOffset(CBoat *boat)
+{
+	CVector propeller(0.0f, -boat->pHandling->Dimension.y*boat->m_fThrustY, -boat->pHandling->Dimension.z*boat->m_fThrustZ);
+	propeller = Multiply3x3(boat->GetMatrix(), propeller);
+	return propeller;
+}
+
+#ifdef FIX_BUGS
+static bool
+IsDamagedByCollision(CBoat *boat, float collisionDamage)
+{
+	return collisionDamage > 25.0f && boat->GetStatus() != STATUS_WRECKED && boat->m_fHealth >= 150.0f;
+}
+#endif
+
+static void
+LeaveWake(CBoat *boat)
+{
+	if(boat->bBoatInWater)
+		boat->AddWakePoint(boat->GetPosition());
+}
+
+static void
+SlowDownInWater(CBoat *boat, bool onLand)
+{
+	if(!onLand && boat->bBoatInWater)
+		boat->ApplyWaterResistance();
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -66,28 +310,11 @@ CBoat::ProcessControl(void)
 
 	PruneWakeTrail();
 
-	int r, g, b;
 	RwRGBA splashColor, jetColor;
-	r = 114.75f*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed());
-	g = 114.75f*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen());
-	b = 114.75f*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue());
-	r = Clamp(r, 0, 255);
-	g = Clamp(g, 0, 255);
-	b = Clamp(b, 0, 255);
-	splashColor.red = r;
-	splashColor.green = g;
-	splashColor.blue = b;
+	SetToDaylight(splashColor, 114.75f);
 	splashColor.alpha = CGeneral::GetRandomNumberInRange(128, 150);
 
-	r = 242.25f*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed());
-	g = 242.25f*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen());
-	b = 242.25f*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue());
-	r = Clamp(r, 0, 255);
-	g = Clamp(g, 0, 255);
-	b = Clamp(b, 0, 255);
-	jetColor.red = r;
-	jetColor.green = g;
-	jetColor.blue = b;
+	SetToDaylight(jetColor, 242.25f);
 	jetColor.alpha = CGeneral::GetRandomNumberInRange(96, 128);
 
 	CGeneral::GetRandomNumber();	// unused
@@ -113,14 +340,8 @@ CBoat::ProcessControl(void)
 		break;
 	case STATUS_ABANDONED:
 	case STATUS_WRECKED:
-		bBoatInWater = true;
-		bPropellerInWater = true;
-		bIsInWater = true;
-		m_fSteerAngle = 0.0;
-		bIsHandbrakeOn = false;
-		m_fBrakePedal = 0.5f;
-		m_fGasPedal = 0.0f;
-		if((GetPosition() - CWorld::Players[CWorld::PlayerInFocus].GetPos()).Magnitude() > 150.0f){
+		DriftWithoutDriver(this);
+		if(IsFarFromPlayer(this)){
 			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 			return;
@@ -131,7 +352,7 @@ CBoat::ProcessControl(void)
 
 	float collisionDamage = pHandling->fCollisionDamageMultiplier * m_fDamageImpulse;
 #ifdef FIX_BUGS
-	if (collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f && !bCollisionProof) {
+	if (IsDamagedByCollision(this, collisionDamage) && !bCollisionProof) {
 #else
 	if(collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f){
 #endif
@@ -157,9 +378,7 @@ CBoat::ProcessControl(void)
 	}
 
 	// Damage particles
-	if(m_fHealth <= 600.0f && GetStatus() != STATUS_WRECKED &&
-	   Abs(GetPosition().x - TheCamera.GetPosition().x) < 200.0f &&
-	   Abs(GetPosition().y - TheCamera.GetPosition().y) < 200.0f){
+	if(ShowsDamage(this)){
 		float speedSq = m_vecMoveSpeed.MagnitudeSqr();
 		CVector smokeDir = 0.8f*m_vecMoveSpeed;
 		CVector smokePos;
@@ -184,24 +403,14 @@ CBoat::ProcessControl(void)
 
 		// On fire
 		if(m_fHealth < 150.0f){
-			CParticle::AddParticle(PARTICLE_CARFLAME, smokePos,
-				CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(2.25f/200.0f, 0.09f)),
-				nil, 0.9f);
-			CVector smokePos2 = smokePos;
-			smokePos2.x += CGeneral::GetRandomNumberInRange(-2.25f/4.0f, 2.25f/4.0f);
-			smokePos2.y += CGeneral::GetRandomNumberInRange(-2.25f/4.0f, 2.25f/4.0f);
-			smokePos2.z += CGeneral::GetRandomNumberInRange(2.25f/4.0f, 2.25f);
-			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, smokePos2, CVector(0.0f, 0.0f, 0.0f));
+			ShowFlames(smokePos);
 
 			m_fDamage += CTimer::GetTimeStepInMilliseconds();
 			if(m_fDamage > 5000.0f)
 				BlowUpCar(m_pSetOnFireEntity);
 		}
 
-		if(speedSq < 0.25f && (CTimer::GetFrameCounter() + m_randomSeed) & 1)
-			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, smokePos, smokeDir);
-		if(speedSq < 0.25f && m_fHealth <= 350.0f)
-			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, smokePos, 1.25f*smokeDir);
+		ShowSmoke(this, speedSq, smokePos, smokeDir);
 	}
 
 	CPhysical::ProcessControl();
@@ -212,35 +421,22 @@ CBoat::ProcessControl(void)
 		// Process boat in water
 		SetWhetherInWater(this, buoyanceImpulse);
 
-		m_fVolumeUnderWater = mod_Buoyancy.m_volumeUnderWater;
-		m_vecBuoyancePoint = buoyancePoint;
-		ApplyMoveForce(buoyanceImpulse);
-		if(!onLand)
-			ApplyTurnForce(buoyanceImpulse, buoyancePoint);
+		FloatOnWater(this, buoyanceImpulse, buoyancePoint, onLand);
 
-		if(!onLand && bBoatInWater && GetUp().z > 0.0f){
-			float impulse;
-			if(m_fGasPedal > 0.05f)
-				impulse = m_vecMoveSpeed.MagnitudeSqr()*pHandling->fSuspensionForceLevel*buoyanceImpulse.z*CTimer::GetTimeStep()*0.5f*m_fGasPedal;
-			else
-				impulse = 0.0f;
-			impulse = Min(impulse, GRAVITY*pHandling->fSuspensionDampingLevel*m_fMass*CTimer::GetTimeStep());
-			ApplyMoveForce(impulse*GetUp());
-			ApplyTurnForce(impulse*GetUp(), buoyancePoint - pHandling->fSuspensionBias*GetForward());
+		if(FloatsUpright(this, onLand)){
+			LiftWithSpeed(this, buoyanceImpulse, buoyancePoint);
 		}
 
 		// Handle boat moving forward
-		if(Abs(m_fGasPedal) > 0.05f || m_vecMoveSpeed.Magnitude2D() > 0.01f){
-			if(bBoatInWater)
-				AddWakePoint(GetPosition());
+		if(IsUnderWay(this)){
+			LeaveWake(this);
 
 			float steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward());
 			if (GetModelIndex() == MI_GHOST)
 				steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward())*0.3f;
 			if(steerFactor < 0.0f) steerFactor = 0.0f;
 
-			CVector propeller(0.0f, -pHandling->Dimension.y*m_fThrustY, -pHandling->Dimension.z*m_fThrustZ);
-			propeller = Multiply3x3(GetMatrix(), propeller);
+			CVector propeller = GetPropellerOffset(this);
 			CVector propellerWorld = GetPosition() + propeller;
 
 			float steerSin = Sin(-m_fSteerAngle * steerFactor);
@@ -248,43 +444,19 @@ CBoat::ProcessControl(void)
 			float waterLevel;
 			CWaterLevel::GetWaterLevel(propellerWorld, &waterLevel, true);
 			if(propellerWorld.z-0.5f < waterLevel){
-				float propellerDepth = waterLevel - (propellerWorld.z - 0.5f);
-				if(propellerDepth > 1.0f)
-					propellerDepth = 1.0f;
-				else
-					propellerDepth = SQR(propellerDepth);
+				float propellerDepth = GetPropellerDepth(waterLevel, propellerWorld);
 				bPropellerInWater = true;
 
 				if(Abs(m_fGasPedal) > 0.05f){
-					CVector forceDir = Multiply3x3(GetMatrix(), CVector(-steerSin, steerCos, -Abs(m_fSteerAngle)));
-					CVector force = propellerDepth * m_fGasPedal * 40.0f * pHandling->Transmission.fEngineAcceleration * pHandling->fMass * forceDir;
-					if(force.z > 0.2f)
-						force.z = SQR(1.2f - force.z) + 0.2f;
-					if(onLand){
-						if(m_fGasPedal < 0.0f){
-							force.x *= 5.0f;
-							force.y *= 5.0f;
-						}
-						if(force.z < 0.0f)
-							force.z = 0.0f;
-						ApplyMoveForce(force * CTimer::GetTimeStep());
-					}else{
-						ApplyMoveForce(force * CTimer::GetTimeStep());
-						ApplyTurnForce(force * CTimer::GetTimeStep(), propeller - pHandling->fTractionBias*GetUp());
-						float rightForce = DotProduct(GetRight(), force);
-						ApplyTurnForce(-rightForce*GetRight() * CTimer::GetTimeStep(), GetUp());
-					}
+					CVector force = GetPropellerForce(this, propellerDepth, steerSin, steerCos);
+					PushWithPropeller(this, force, propeller, onLand);
 
 					// Spray some particles
 					CVector jetDir = -0.04f * force;
 					if(m_fGasPedal > 0.0f){
 						if(GetStatus() == STATUS_PLAYER){
-							bool cameraHack = TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-								TheCamera.WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
-							CVector sternPos = GetColModel()->boundingBox.min;
-							sternPos.x = 0.0f;
-							sternPos.z = 0.0f;
-							sternPos = Multiply3x3(GetMatrix(), sternPos);
+							bool cameraHack = IsSeenFromAbove();
+							CVector sternPos = GetSternOffset(this);
 
 							CVector jetPos = GetPosition() + sternPos;
 							if(cameraHack)
@@ -335,55 +507,25 @@ CBoat::ProcessControl(void)
 						}
 					}
 				}else if(!onLand){
-					float force = 50.0f*DotProduct(m_vecMoveSpeed, GetForward());
-					force = Min(force, 10.0f);
-					CVector propellerForce = propellerDepth * Multiply3x3(GetMatrix(), force*CVector(-steerSin, 0.0f, 0.0f));
-					ApplyMoveForce(propellerForce * CTimer::GetTimeStep()*0.5f);
-					ApplyTurnForce(propellerForce * CTimer::GetTimeStep()*0.5f, propeller);
+					SteerWithoutGas(this, propellerDepth, steerSin, propeller);
 				}
 			}else
 				bPropellerInWater = false;
 		}
 
 		// Slow down or push down boat as it approaches the world limits
-		m_vecMoveSpeed.x = Min(m_vecMoveSpeed.x, -(GetPosition().x - 1900.0f)*0.01f);	// east
-		m_vecMoveSpeed.x = Max(m_vecMoveSpeed.x, -(GetPosition().x - -1515.0f)*0.01f);	// west
-		m_vecMoveSpeed.y = Min(m_vecMoveSpeed.y, -(GetPosition().y - 600.0f)*0.01f);	// north
-		m_vecMoveSpeed.y = Max(m_vecMoveSpeed.y, -(GetPosition().y - -1900.0f)*0.01f);	// south
+		SlowDownAtWorldLimits(this);
 
-		if(!onLand && bBoatInWater)
-			ApplyWaterResistance();
+		SlowDownInWater(this, onLand);
 
 		// No idea what exactly is going on here besides drag in YZ
-		float fx = Pow(m_vecTurnRes.x, CTimer::GetTimeStep());
-		float fy = Pow(m_vecTurnRes.y, CTimer::GetTimeStep());
-		float fz = Pow(m_vecTurnRes.z, CTimer::GetTimeStep());
-		m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());	// invert - to local space
-		// TODO: figure this out
-		float magic = 1.0f/(1000.0f * SQR(m_vecTurnSpeed.x) + 1.0f) * fx;
-		m_vecTurnSpeed.y *= fy;
-		m_vecTurnSpeed.z *= fz;
-		float forceUp = (magic - 1.0f) * m_vecTurnSpeed.x * m_fTurnMass;
-		m_vecTurnSpeed = Multiply3x3(GetMatrix(), m_vecTurnSpeed);	// back to world
-		CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
-		ApplyTurnForce(CVector(0.0f, 0.0f, forceUp), com + GetForward());
+		SlowDownTurning(this);
 
 		m_nDeltaVolumeUnderWater = (m_fVolumeUnderWater-m_fPrevVolumeUnderWater)*10000;
 
 		// Falling into water
-		if(!onLand && bBoatInWater && GetUp().z > 0.0f && m_nDeltaVolumeUnderWater > 200){
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_SPLASH, m_nDeltaVolumeUnderWater);
-
-			float speedUp = m_vecMoveSpeed.MagnitudeSqr() * m_nDeltaVolumeUnderWater * 0.0004f;
-			if(speedUp + m_vecMoveSpeed.z > pHandling->fBrakeDeceleration)
-				speedUp = pHandling->fBrakeDeceleration - m_vecMoveSpeed.z;
-			if(speedUp < 0.0f) speedUp = 0.0f;
-			float speedFwd = DotProduct(m_vecMoveSpeed, GetForward());
-			speedFwd *= -m_nDeltaVolumeUnderWater * 0.01f * pHandling->fTractionLoss;
-			CVector speed = speedFwd*GetForward() + CVector(0.0f, 0.0f, speedUp);
-			CVector splashImpulse = speed * m_fMass;
-			ApplyMoveForce(splashImpulse);
-			ApplyTurnForce(splashImpulse, buoyancePoint);
+		if(FloatsUpright(this, onLand) && m_nDeltaVolumeUnderWater > 200){
+			FallIntoWater(this, buoyancePoint);
 		}
 
 		// Spray particles on sides of boat
