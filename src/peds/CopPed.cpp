@@ -393,6 +393,32 @@ GoBackToPoliceCar(CCopPed *cop)
 	}
 }
 
+static void
+EnterDisabledZone(CCopPed *cop)
+{
+	cop->m_bZoneDisabled = true;
+	cop->m_bIsDisabledCop = true;
+#ifdef FIX_BUGS
+	cop->m_nRoadblockNode = -1;
+#else
+	cop->m_nRoadblockNode = 0;
+#endif
+	cop->bKindaStayInSamePlace = true;
+	cop->bIsRunning = false;
+	cop->bNotAllowedToDuck = false;
+	cop->bCrouchWhenShooting = false;
+	cop->SetIdle();
+	cop->ClearObjective();
+	cop->ClearPursuit();
+	cop->m_prevObjective = OBJECTIVE_NONE;
+	cop->m_nLastPedState = PED_NONE;
+	cop->SetAttackTimer(0);
+
+	// Safe distance for disabled zone? Or to just make game easier?
+	if (cop->m_fDistanceToTarget > 15.0f)
+		cop->m_bStopAndShootDisabledZone = true;
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -408,27 +434,7 @@ CCopPed::CopAI(void)
 	}
 	if (CCullZones::NoPolice() && m_bIsInPursuit && !m_bIsDisabledCop) {
 		if (bHitSomethingLastFrame) {
-			m_bZoneDisabled = true;
-			m_bIsDisabledCop = true;
-#ifdef FIX_BUGS
-			m_nRoadblockNode = -1;
-#else
-			m_nRoadblockNode = 0;
-#endif
-			bKindaStayInSamePlace = true;
-			bIsRunning = false;
-			bNotAllowedToDuck = false;
-			bCrouchWhenShooting = false;
-			SetIdle();
-			ClearObjective();
-			ClearPursuit();
-			m_prevObjective = OBJECTIVE_NONE;
-			m_nLastPedState = PED_NONE;
-			SetAttackTimer(0);
-
-			// Safe distance for disabled zone? Or to just make game easier?
-			if (m_fDistanceToTarget > 15.0f)
-				m_bStopAndShootDisabledZone = true;
+			EnterDisabledZone(this);
 		}
 	} else if (m_bZoneDisabled && !CCullZones::NoPolice()) {
 		LeaveDisabledZone(this);
