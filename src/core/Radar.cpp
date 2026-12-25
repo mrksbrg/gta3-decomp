@@ -341,6 +341,30 @@ IsEntityBlip(int blipId)
 #endif
 
 static void
+DrawPlaceBlip(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D &out)
+{
+	switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+		case BLIP_CAR:
+		case BLIP_CHAR:
+		case BLIP_OBJECT:
+			if (HasPlaceSprite(blipId)) {
+
+				FindAndDrawEntityBlip(blipId, blipEntity, in, out);
+			}
+			break;
+		case BLIP_COORD:
+		case BLIP_CONTACT_POINT:
+			if (HasPlaceSprite(blipId) && IsShownNow(blipId)) {
+
+				DrawPointBlip(blipId, in, out);
+			}
+			break;
+		default:
+			break;
+	}
+}
+
+static void
 DrawPlaceBlips(CVector2D &in, CVector2D &out)
 {
 	CEntity *blipEntity = nil;
@@ -352,25 +376,7 @@ DrawPlaceBlips(CVector2D &in, CVector2D &out)
 		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
 			continue;
 
-		switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
-			case BLIP_CAR:
-			case BLIP_CHAR:
-			case BLIP_OBJECT:
-				if (HasPlaceSprite(blipId)) {
-
-					FindAndDrawEntityBlip(blipId, blipEntity, in, out);
-				}
-				break;
-			case BLIP_COORD:
-			case BLIP_CONTACT_POINT:
-				if (HasPlaceSprite(blipId) && IsShownNow(blipId)) {
-
-					DrawPointBlip(blipId, in, out);
-				}
-				break;
-			default:
-				break;
-		}
+		DrawPlaceBlip(blipId, blipEntity, in, out);
 	}
 }
 
