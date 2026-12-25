@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 19:25 NOT IDENTICAL `18f4af5d84d0ee3eb7d71f5c9c3b391e969bd8db` refactor(SampleBanks): simplify cSampleManager::LoadPedComment: not the same code in src/audio/SampleBanks.cpp: cSampleManager::LoadPedComment differs
 - 2026-12-25 19:25 NOT IDENTICAL `ff0440313a4ea5a64750a7994f64a1e34309bce6` refactor(sampman_oal): simplify cSampleManager::Initialise: src/audio/sampman_oal.cpp:1048 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_AUDIO_PATHS. Other settings do not prove it either: config.h does not define AUDIO_OAL
 - 2026-12-25 19:25 IDENTICAL `569b392bec91f11180d787e8f8bf0a1209b45c14` refactor(sampman_oal): simplify _FindMP3s
 - 2026-12-25 19:25 IDENTICAL `1cadc60a287fe23de5238cea8d0418890244a6ea` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName
