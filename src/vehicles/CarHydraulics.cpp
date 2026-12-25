@@ -131,6 +131,17 @@ TakeNormalColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normalC
 	car->m_hydraulicState = 0;
 }
 
+static void
+KnockOutOfLowered(CAutomobile *car)
+{
+	int i;
+
+	car->m_hydraulicState = 20;
+	for(i = 0; i < 4; i++)
+		car->m_aWheelPosition[i] -= 0.06f;
+	DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -205,10 +216,7 @@ CAutomobile::HydraulicControl(void)
 	bool setPrevRatio = false;
 	if(m_hydraulicState < 20 && m_fVelocityChangeForAudio > 0.2f){
 		if(m_hydraulicState == 0){
-			m_hydraulicState = 20;
-			for(i = 0; i < 4; i++)
-				m_aWheelPosition[i] -= 0.06f;
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
+			KnockOutOfLowered(this);
 			setPrevRatio = true;
 		}else{
 			m_hydraulicState++;
