@@ -227,18 +227,8 @@ FindSpeedToCheck(float distSide, const CVector2D &size, float speed)
 }
 
 void
-CRubbish::StirUp(CVehicle *veh)
+CRubbish::BlowSheetsBehindCar(CVehicle *veh, float speed)
 {
-	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
-		return;
-
-	if(!IsNearCamera(veh))
-		return;
-	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
-		return;
-	float speed = veh->GetMoveSpeed().Magnitude2D();
-	if(!(speed > 0.05f))
-		return;
 	bool movingForward = DotProduct2D(veh->GetMoveSpeed(), veh->GetForward()) > 0.0f;
 	COneSheet *sheet = StartStaticsList.m_next;
 	CVector2D size = veh->GetColModel()->boundingBox.max;
@@ -261,6 +251,22 @@ CRubbish::StirUp(CVehicle *veh)
 
 		sheet = next;
 	}
+}
+
+void
+CRubbish::StirUp(CVehicle *veh)
+{
+	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
+		return;
+
+	if(!IsNearCamera(veh))
+		return;
+	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
+		return;
+	float speed = veh->GetMoveSpeed().Magnitude2D();
+	if(!(speed > 0.05f))
+		return;
+	BlowSheetsBehindCar(veh, speed);
 }
 
 static float aAnimations[3][34] = {
