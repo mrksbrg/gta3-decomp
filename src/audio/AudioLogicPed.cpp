@@ -191,6 +191,13 @@ PanStereoSoundIfNear(cAudioManager *audio, bool8 &stereo)
 		stereo = FALSE;
 }
 
+static void
+HalveVolumeUnlessPlayer(cAudioManager *audio, uint8 &Vol)
+{
+	if (FindPlayerPed() != audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_pEntity)
+		Vol >>= 1;
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -249,8 +256,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			if (params.m_pPed->bIsInTheAir)
 				continue;
 			Vol = m_anRandomTable[3] % 15 + PED_ONE_SHOT_STEP_VOLUME;
-			if (FindPlayerPed() != m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_pEntity)
-				Vol >>= 1;
+			HalveVolumeUnlessPlayer(this, Vol);
 			maxDist = SQR(PED_ONE_SHOT_STEP_MAX_DIST);
 			switch (params.m_pPed->m_nSurfaceTouched) {
 			case SURFACE_GRASS:
