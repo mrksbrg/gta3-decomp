@@ -295,6 +295,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 11:20 NOT IDENTICAL `6c9620eb08036d24bf6e86fe45dff329b796f1f2` refactor(CranePickUp): simplify PickUpIfUseful: not the same code in src/vehicles/CranePickUp.cpp: CCrane::FindCarInSectorList differs; PickUpOrRefuse is new
 - 2026-12-25 11:20 NOT IDENTICAL `448a59b2c8f3fb4552bba8d0e176a720dcc5eddb` refactor(CranePickUp): simplify CCrane::FindCarInSectorList: not the same code in src/vehicles/CranePickUp.cpp: CCrane::FindCarInSectorList differs; CCrane::FindCarInSectorList is gone; PickUpIfUseful is new
 - 2026-12-25 11:10 IDENTICAL `b12eb38b63138f88c3e86974544181234ef4d9c6` refactor(WaterCannon): simplify CWaterCannon::PushPeds
 - 2026-12-25 11:00 IDENTICAL `0c01c03b1e9f2429fe3f22f380dada70dc41474a` refactor(CraneUpdate): simplify CCrane::Update
