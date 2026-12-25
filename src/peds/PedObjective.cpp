@@ -585,6 +585,30 @@ TravelsByCar(CPed *ped, const CVector &distWithTarget)
 	return false;
 }
 
+#ifdef VC_PED_PORTS
+static void
+DieInCar(CPed *ped)
+{
+	if (ped->m_pMyVehicle->IsBoat())
+		ped->SetExitBoat(ped->m_pMyVehicle);
+	else if (ped->m_pMyVehicle->bIsBus)
+		ped->SetExitCar(ped->m_pMyVehicle, 0);
+	else {
+		eCarNodes doorNode = CAR_DOOR_LF;
+		if (ped->m_pMyVehicle->pDriver != ped) {
+			if (ped->m_pMyVehicle->pPassengers[0] == ped) {
+				doorNode = CAR_DOOR_RF;
+			} else if (ped->m_pMyVehicle->pPassengers[1] == ped) {
+				doorNode = CAR_DOOR_LR;
+			} else if (ped->m_pMyVehicle->pPassengers[2] == ped) {
+				doorNode = CAR_DOOR_RR;
+			}
+		}
+		ped->SetBeingDraggedFromCar(ped->m_pMyVehicle, doorNode, false);
+	}
+}
+#endif
+
 void
 CPed::ProcessObjective(void)
 {
@@ -768,23 +792,7 @@ CPed::ProcessObjective(void)
 			if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
 				if (InVehicle()) {
 					if (m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR && m_nPedState != PED_EXIT_TRAIN) {
-						if (m_pMyVehicle->IsBoat())
-							SetExitBoat(m_pMyVehicle);
-						else if (m_pMyVehicle->bIsBus)
-							SetExitCar(m_pMyVehicle, 0);
-						else {
-							eCarNodes doorNode = CAR_DOOR_LF;
-							if (m_pMyVehicle->pDriver != this) {
-								if (m_pMyVehicle->pPassengers[0] == this) {
-									doorNode = CAR_DOOR_RF;
-								} else if (m_pMyVehicle->pPassengers[1] == this) {
-									doorNode = CAR_DOOR_LR;
-								} else if (m_pMyVehicle->pPassengers[2] == this) {
-									doorNode = CAR_DOOR_RR;
-								}
-							}
-							SetBeingDraggedFromCar(m_pMyVehicle, doorNode, false);
-						}
+						DieInCar(this);
 					}
 				}
 			}
