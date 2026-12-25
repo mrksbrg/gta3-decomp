@@ -238,6 +238,12 @@ FacePatient(CEmergencyPed *medic, CVector &headPos, CVector &midPos)
 	medic->TurnBody();
 }
 
+static bool
+IsStrangerDriving(CPed *driver)
+{
+	return driver && driver->m_nPedType != PEDTYPE_EMERGENCY;
+}
+
 static void
 WaitForAccident(CEmergencyPed *medic)
 {
@@ -246,7 +252,7 @@ WaitForAccident(CEmergencyPed *medic)
 			if (IsDriverSeatTaken(medic)) {
 
 				CPed* driver = medic->m_pMyVehicle->pDriver;
-				if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+				if (IsStrangerDriving(driver) && medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 					medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
 				} else if (IsIdleOutsideAmbulance(medic)) {
 					medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, medic->m_pMyVehicle);

@@ -1682,3 +1682,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,P,CTrafficLights::DisplayActualLight,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::DisplayActualLight differs; RegisterLightCorona is gone
 2026-12-25,,P,CStreaming::RemoveAllUnusedModels,src/core/Streaming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Streaming.cpp: CStreaming::RemoveAllUnusedModels differs
 2026-12-25,,E,CStreaming::MakeSpaceFor,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,WaitForAccident,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
