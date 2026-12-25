@@ -608,12 +608,27 @@ FindCrushedCarSample(cAudioManager *audio)
 	return sampleIndex;
 }
 
+static void
+SetCrushedCarSample(cAudioManager *audio, uint8 &iSound)
+{
+	uint32 sampleIndex;
+
+	sampleIndex = FindCrushedCarSample(audio);
+	audio->m_sQueueSample.m_nSampleIndex = sampleIndex;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex) >> 1;
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 4);
+	audio->m_sQueueSample.m_nLoopCount = 1;
+	audio->m_sQueueSample.m_bStatic = TRUE;
+	audio->m_sQueueSample.m_nCounter = iSound++;
+	if (iSound < 32)
+		iSound = 32;
+}
+
 void
 cAudioManager::ProcessGarages()
 {
 	CEntity *entity;
 	uint8 state;
-	uint32 sampleIndex;
 	uint8 j;
 	float distSquared;
 	bool8 distCalculated;
@@ -642,15 +657,7 @@ cAudioManager::ProcessGarages()
 					if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
 						if (CGarages::aGarages[i].m_eGarageState == GS_AFTERDROPOFF) {
 							if (m_FrameCounter & 1) {
-								sampleIndex = FindCrushedCarSample(this);
-								m_sQueueSample.m_nSampleIndex = sampleIndex;
-								m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) >> 1;
-								m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
-								m_sQueueSample.m_nLoopCount = 1;
-								m_sQueueSample.m_bStatic = TRUE;
-								m_sQueueSample.m_nCounter = iSound++;
-								if (iSound < 32)
-									iSound = 32;
+								SetCrushedCarSample(this, iSound);
 							} else
 								goto CheckGarageEvents; // premature exit to go straight to the for loop
 						} else {
