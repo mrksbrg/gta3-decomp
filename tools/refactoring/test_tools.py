@@ -1064,7 +1064,7 @@ class Deal(unittest.TestCase):
             self.assertEqual(own["src/skel/glfw/glfw.cpp"], "mac")
             self.assertNotEqual(own["src/skel/win/win.cpp"], "mac")
             self.assertEqual(own["src/core/skyfs.c"], "none")
-            self.assertEqual(own["src/renderer/Sprite.cpp"], "win")  # phase 1 was not dealt
+            self.assertEqual([own[r["file"]] for r in before if r["phase"] == "1"], [r["owner"] for r in before if r["phase"] == "1"])  # not dealt
             lines = {l: sum(int(r["loc"]) for r in after if r["owner"] == l and r["phase"] == "2")
                      for l in ("win", "win2", "lap1", "mac")}
             self.assertLess(max(lines.values()) - min(lines.values()), 2000)
