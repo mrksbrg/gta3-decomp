@@ -682,10 +682,16 @@ CanArrestNearPlayer(CCopPed *cop, CPlayerPed *player)
 		(player->m_nPedState == PED_CARJACK && cop->m_fDistanceToTarget < 1.3f);
 }
 
+static bool
+IsCloseToChasedPlayer(CCopPed *cop, CPlayerPed *player)
+{
+	return cop->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && cop->m_fDistanceToTarget < 2.5f && player;
+}
+
 static void
 ArrestOrGiveUp(CCopPed *cop, CPlayerPed *player)
 {
-	if (cop->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && cop->m_fDistanceToTarget < 2.5f && player) {
+	if (IsCloseToChasedPlayer(cop, player)) {
 		if (CanArrestNearPlayer(cop, player)) {
 			cop->SetArrestPlayer(player);
 		} else
