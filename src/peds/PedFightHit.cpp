@@ -126,6 +126,16 @@ BleedFromHead(CPed *ped, const CVector &headPos)
 	}
 }
 
+static void
+TwitchOnFloor(CAnimBlendAssociation *floorHitAssoc)
+{
+	if (floorHitAssoc) {
+		floorHitAssoc->SetCurrentTime(0.0f);
+		floorHitAssoc->SetRun();
+		floorHitAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -138,11 +148,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 				} else {
 					floorHitAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[FIGHTMOVE_HITONFLOOR].animId, 8.0f);
 				}
-				if (floorHitAssoc) {
-					floorHitAssoc->SetCurrentTime(0.0f);
-					floorHitAssoc->SetRun();
-					floorHitAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-				}
+				TwitchOnFloor(floorHitAssoc);
 			}
 			if (CGame::nastyGame) {
 				CVector headPos = GetNodePosition(PED_HEAD);
