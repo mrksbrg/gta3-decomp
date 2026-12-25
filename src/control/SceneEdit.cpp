@@ -604,22 +604,28 @@ PutNewVehicleInWorld(void)
 	}
 }
 
+static void
+ChooseCommand(void)
+{
+	if (CPad::GetPad(1)->GetDPadUpJustDown()) {
+		if (--CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_DO_NOTHING)
+			CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_END;
+	}
+	if (CPad::GetPad(1)->GetDPadDownJustDown()) {
+		if (++CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_TOTAL_COMMANDS)
+			CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_NEW_ACTOR;
+	}
+	if (CPad::GetPad(1)->GetTriangleJustDown()) {
+		if (CSceneEdit::m_nCurrentCommand != CSceneEdit::MOVIE_DO_NOTHING)
+			CSceneEdit::m_bCommandActive = true;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
 		ClearForNewCommand();
-		if (CPad::GetPad(1)->GetDPadUpJustDown()) {
-			if (--m_nCurrentCommand == MOVIE_DO_NOTHING)
-				m_nCurrentCommand = MOVIE_END;
-		}
-		if (CPad::GetPad(1)->GetDPadDownJustDown()) {
-			if (++m_nCurrentCommand == MOVIE_TOTAL_COMMANDS)
-				m_nCurrentCommand = MOVIE_NEW_ACTOR;
-		}
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			if (m_nCurrentCommand != MOVIE_DO_NOTHING)
-				m_bCommandActive = true;
-		}
+		ChooseCommand();
 		return;
 	}
 	switch (m_nCurrentCommand) {
