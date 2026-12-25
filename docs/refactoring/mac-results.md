@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 16:10 NOT IDENTICAL `7cffbec4e285ba3c5457b1b50d01d5c8597fa12c` refactor(MessageInsert): simplify IsNumberToken: not the same code in src/text/MessageInsert.cpp: CMessages::InsertNumberInString differs; CMessages::InsertNumberInString is gone
 - 2026-12-25 15:52 IDENTICAL `8a3dcbdb931439aa2be8024f356c48d8e3dba0a6` refactor(MessageInsert): simplify CMessages::InsertPlayerControlKeysInString
 - 2026-12-25 15:51 IDENTICAL `f0e6362aecdcd08c1dab4528e9698e66be434975` refactor(MessageInsert): simplify CMessages::InsertStringInString
 - 2026-12-25 15:50 IDENTICAL `7509a995e2aa53b9db848005874416aa5ed215b8` refactor(MessageInsert): simplify CMessages::InsertNumberInString
