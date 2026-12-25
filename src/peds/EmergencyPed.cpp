@@ -373,6 +373,12 @@ ReactToThreat(CEmergencyPed *medic)
 	}
 }
 
+static bool
+IsPatientWell(CPed *patient)
+{
+	return !patient || patient->m_fHealth > 0.0f;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -460,7 +466,7 @@ CEmergencyPed::MedicAI(void)
 				}
 				break;
 			case EMERGENCY_PED_FACE_TO_PATIENT:
-				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f)
+				if (IsPatientWell(m_pRevivedPed))
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				else {
 					FacePatient(this, headPos, midPos);
@@ -472,7 +478,7 @@ CEmergencyPed::MedicAI(void)
 				}
 				break;
 			case EMERGENCY_PED_PERFORM_CPR:
-				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f) {
+				if (IsPatientWell(m_pRevivedPed)) {
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 					break;
 				}
@@ -494,7 +500,7 @@ CEmergencyPed::MedicAI(void)
 				bIsDucking = true;
 				break;
 			case EMERGENCY_PED_STAND_STILL:
-				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f)
+				if (IsPatientWell(m_pRevivedPed))
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				else {
 					LookForOtherWork(this);
