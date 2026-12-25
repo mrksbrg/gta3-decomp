@@ -204,6 +204,15 @@ AimToLeft(CAutomobile *shooter, CVehicleModelInfo *modelInfo, CWeaponInfo *info,
 												modelInfo->GetFrontSeatPosn().z + 0.5f);
 }
 
+static void
+StartShotAtRightWindow(CAutomobile *shooter, CVehicleModelInfo *modelInfo, CVector &source)
+{
+	source = shooter->GetMatrix() * CVector(shooter->GetColModel()->boundingBox.max.x + 0.2f,
+											float(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
+											modelInfo->GetFrontSeatPosn().z + 0.5f);
+	source += CTimer::GetTimeStep() * shooter->m_vecMoveSpeed;
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -221,10 +230,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 	}
 	else
 	{
-		source = shooter->GetMatrix() * CVector(shooter->GetColModel()->boundingBox.max.x + 0.2f,
-												float(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
-												modelInfo->GetFrontSeatPosn().z + 0.5f);
-		source += CTimer::GetTimeStep() * shooter->m_vecMoveSpeed;
+		StartShotAtRightWindow(shooter, modelInfo, source);
 
 		target = shooter->GetMatrix() * CVector(info->m_fRange,
 													modelInfo->GetFrontSeatPosn().y,
