@@ -527,6 +527,15 @@ FindSpringDirection(CAutomobile *car, CColModel *colModel, int i, CVector *sprin
 	}
 }
 
+static void
+DampenSprings(CAutomobile *car, CVector *springDirections, CVector *contactPoints, CVector *contactSpeeds)
+{
+	for(int i = 0; i < 4; i++)
+		if(car->m_aSuspensionSpringRatio[i] < 1.0f)
+			car->ApplySpringDampening(car->pHandling->fSuspensionDampingLevel,
+				springDirections[i], contactPoints[i], contactSpeeds[i]);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -804,10 +813,7 @@ CAutomobile::ProcessControl(void)
 		}
 
 		// dampen springs
-		for(i = 0; i < 4; i++)
-			if(m_aSuspensionSpringRatio[i] < 1.0f)
-				ApplySpringDampening(pHandling->fSuspensionDampingLevel,
-					springDirections[i], contactPoints[i], contactSpeeds[i]);
+		DampenSprings(this, springDirections, contactPoints, contactSpeeds);
 
 		// Get speed at contact points again
 		FindContactSpeedsAndLeaveGround(this, contactPoints, contactSpeeds);
