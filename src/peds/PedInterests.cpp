@@ -34,37 +34,6 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
-static bool
-FindCarToSteal(CPed *ped)
-{
-	int mostExpensiveVehAround = -1;
-	int bestMonetaryValue = 0;
-
-	CVector pos = ped->GetPosition();
-	int16 lastVehicle;
-	CEntity *vehicles[8];
-	CWorld::FindObjectsInRange(pos, 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-	for (int i = 0; i < lastVehicle; i++) {
-		CVehicle* veh = (CVehicle*)vehicles[i];
-
-		if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
-			if (veh->m_vecMoveSpeed.Magnitude() <= 0.1f && veh->IsVehicleNormal()
-				&& veh->IsCar() && bestMonetaryValue < veh->pHandling->nMonetaryValue) {
-				mostExpensiveVehAround = i;
-				bestMonetaryValue = veh->pHandling->nMonetaryValue;
-			}
-		}
-	}
-	if (bestMonetaryValue > 2000 && mostExpensiveVehAround != -1 && vehicles[mostExpensiveVehAround]) {
-		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicles[mostExpensiveVehAround]);
-		ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
-		return true;
-	}
-	ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
-	return false;
-}
-
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -85,8 +54,31 @@ CPed::ScanForInterestingStuff(void)
 	if (m_nPedType == PEDTYPE_CRIMINAL && m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
 		// Find a car to steal or a ped to mug if we haven't already decided to steal a car
 		if (CGeneral::GetRandomNumber() % 100 < 10) {
-			if (FindCarToSteal(this))
+			int mostExpensiveVehAround = -1;
+			int bestMonetaryValue = 0;
+
+			CVector pos = GetPosition();
+			int16 lastVehicle;
+			CEntity *vehicles[8];
+			CWorld::FindObjectsInRange(pos, 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+			for (int i = 0; i < lastVehicle; i++) {
+				CVehicle* veh = (CVehicle*)vehicles[i];
+
+				if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
+					if (veh->m_vecMoveSpeed.Magnitude() <= 0.1f && veh->IsVehicleNormal()
+						&& veh->IsCar() && bestMonetaryValue < veh->pHandling->nMonetaryValue) {
+						mostExpensiveVehAround = i;
+						bestMonetaryValue = veh->pHandling->nMonetaryValue;
+					}
+				}
+			}
+			if (bestMonetaryValue > 2000 && mostExpensiveVehAround != -1 && vehicles[mostExpensiveVehAround]) {
+				SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicles[mostExpensiveVehAround]);
+				m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
 				return;
+			}
+			m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
 		} else if (m_objective != OBJECTIVE_MUG_CHAR && !(CGeneral::GetRandomNumber() & 7)) {
 			CPed *charToMug = nil;
 			for (int i = 0; i < m_numNearPeds; ++i) {
