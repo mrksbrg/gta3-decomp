@@ -630,6 +630,20 @@ WalkToArea(CPed *ped, CVector &distWithTarget)
 	}
 }
 
+static void
+GoToIceCreamVan(CPed *ped)
+{
+	if (ped->m_carInObjective) {
+		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_BUY_ICECREAM)
+			ped->SetSeekCar(ped->m_carInObjective, 0);
+	} else {
+		ped->RestorePreviousObjective();
+		ped->RestorePreviousState();
+		if (ped->IsPedInControl())
+			ped->m_pMyVehicle = nil;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -771,15 +785,7 @@ CPed::ProcessObjective(void)
 			CatchTrain();
 			break;
 		case OBJECTIVE_BUY_ICE_CREAM:
-			if (m_carInObjective) {
-				if (m_nPedState != PED_FLEE_ENTITY && m_nPedState != PED_BUY_ICECREAM)
-					SetSeekCar(m_carInObjective, 0);
-			} else {
-				RestorePreviousObjective();
-				RestorePreviousState();
-				if (IsPedInControl())
-					m_pMyVehicle = nil;
-			}
+			GoToIceCreamVan(this);
 			break;
 		case OBJECTIVE_STEAL_ANY_CAR:
 			StealAnyCar();
