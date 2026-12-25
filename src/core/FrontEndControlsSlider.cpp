@@ -63,6 +63,17 @@ DrawSolidBar(CMenuSlider *slider, const CRGBA &leftCol, float x, float y)
 		leftCol);
 }
 
+static void
+DrawPercentage(CMenuSlider *menuSlider, const CRGBA &optionHighlight, float x, float y)
+{
+	if(menuSlider->m_bDrawPercentage){
+		sprintf(CMenuSlider::Buf8, "%d%%", menuSlider->m_value/10);
+		AsciiToUnicode(CMenuSlider::Buf8, CMenuSlider::Buf16);
+		menuSlider->m_percentageText.m_text = CMenuSlider::Buf16;
+		menuSlider->m_percentageText.Draw(optionHighlight, menuSlider->m_position.x+x, menuSlider->m_position.y+y);
+	}
+}
+
 void
 CMenuSlider::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -87,12 +98,7 @@ CMenuSlider::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, flo
 
 		m_title.Draw(titleHighlight, m_position.x+x, m_position.y+y);
 
-		if(m_bDrawPercentage){
-			sprintf(Buf8, "%d%%", m_value/10);
-			AsciiToUnicode(Buf8, Buf16);
-			m_percentageText.m_text = Buf16;
-			m_percentageText.Draw(optionHighlight, m_position.x+x, m_position.y+y);
-		}
+		DrawPercentage(this, optionHighlight, x, y);
 	}else
 		CMenuSlider::DrawNormal(x, y);
 }

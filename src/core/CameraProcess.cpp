@@ -48,6 +48,39 @@ IsFreeToLookAtPlayer(CCamera *camera)
 	return !camera->m_bLookingAtVector && camera->m_bLookingAtPlayer && !CCullZones::CamStairsForPlayer() && !camera->m_bPlayerIsInGarage;
 }
 
+static bool
+HasPedLookedAround(CCamera *camera, int OtherCam)
+{
+	return camera->Cams[OtherCam].CamTargetEntity &&
+	       camera->pTargetEntity && camera->pTargetEntity->IsPed() &&
+	       !camera->Cams[OtherCam].CamTargetEntity->IsVehicle() &&
+	       camera->Cams[camera->ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED && camera->Cams[camera->ActiveCam].DirectionWasLooking != LOOKING_FORWARD;
+}
+
+static void
+TurnOtherCamBack(CCamera *camera)
+{
+	if(camera->m_uiTransitionState != 0){
+		int OtherCam = (camera->ActiveCam+1)%2;
+		if(HasPedLookedAround(camera, OtherCam)){
+			camera->Cams[OtherCam].Source = camera->Cams[camera->ActiveCam%2].SourceBeforeLookBehind;
+			camera->Orientation += PI;
+		}
+	}
+}
+
+static bool
+MustUpdateTarget(CCamera *camera)
+{
+	return camera->m_bLookingAtPlayer || camera->m_bTargetJustBeenOnTrain || camera->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
+}
+
+static bool
+IsInTippedCar(int mode)
+{
+	return mode == CCam::MODE_1STPERSON && FindPlayerVehicle() && FindPlayerVehicle()->GetUp().z < 0.2f;
+}
+
 void
 CCamera::Process(void)
 {
@@ -65,7 +98,7 @@ CCamera::Process(void)
 	m_RealPreviousCameraPosition = GetPosition();
 
 	// Update target entity
-	if(m_bLookingAtPlayer || m_bTargetJustBeenOnTrain || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE)
+	if(MustUpdateTarget(this))
 		UpdateTargetEntity();
 	if(pTargetEntity == nil)
 		pTargetEntity = FindPlayerPed();
@@ -471,7 +504,7 @@ CCamera::Process(void)
 
 	if(shakeOffset > 0.0f && m_BlurType != MOTION_BLUR_SNIPER)
 		SetMotionBlurAlpha(Min((int)(shakeStrength*255.0f) + 25, 150));
-	if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON && FindPlayerVehicle() && FindPlayerVehicle()->GetUp().z < 0.2f)
+	if(IsInTippedCar(Cams[ActiveCam].Mode))
 		SetMotionBlur(230, 230, 230, 215, MOTION_BLUR_LIGHT_SCENE);
 
 	CalculateDerivedValues();
@@ -554,84 +587,9 @@ CCamera::Process(void)
 		Orientation += PI;
 	}
 
-	if(m_uiTransitionState != 0){
-		int OtherCam = (ActiveCam+1)%2;
-		if(Cams[OtherCam].CamTargetEntity &&
-		   pTargetEntity && pTargetEntity->IsPed() &&
-		   !Cams[OtherCam].CamTargetEntity->IsVehicle() &&
-		   Cams[ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED && Cams[ActiveCam].DirectionWasLooking != LOOKING_FORWARD){
-			Cams[OtherCam].Source = Cams[ActiveCam%2].SourceBeforeLookBehind;
-			Orientation += PI;
-		}
-	}
+	TurnOtherCamBack(this);
 
 	m_bCameraJustRestored = false;
-}
-
-const float SOUND_DIST = 20.0f;
-
-void
-CCamera::UpdateSoundDistances(void)
-{
-	CVector center, end;
-	CEntity *entity;
-	CColPoint colPoint;
-	float f;
-	int n;
-
-	if((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER) &&
-	   pTargetEntity->IsPed())
-		center = GetPosition() + 0.5f*GetForward();
-	else
-		center = GetPosition() + 5.0f*GetForward();
-
-	// check up
-	n = CTimer::GetFrameCounter() % 12;
-	if(n == 0){
-		SoundDistUpAsReadOld = SoundDistUpAsRead;
-		if(CWorld::ProcessVerticalLine(center, center.z+SOUND_DIST, colPoint, entity, true, false, false, false, true, false, nil))
-			SoundDistUpAsRead = colPoint.point.z - center.z;
-		else
-			SoundDistUpAsRead = SOUND_DIST;
-	}
-	f = (n + 1) / 6.0f;
-	SoundDistUp = (1.0f-f)*SoundDistUpAsReadOld + f*SoundDistUpAsRead;
-
-	// check left
-	n = (CTimer::GetFrameCounter()+2) % 12;
-	if(n == 0){
-		SoundDistLeftAsReadOld = SoundDistLeftAsRead;
-		end = center + SOUND_DIST*GetRight();
-		if(CWorld::ProcessLineOfSight(center, end, colPoint, entity, true, false, false, false, true, true, true))
-			SoundDistLeftAsRead = (colPoint.point - center).Magnitude();
-		else
-			SoundDistLeftAsRead = SOUND_DIST;
-	}
-	f = (n + 1) / 6.0f;
-	SoundDistLeft = (1.0f-f)*SoundDistLeftAsReadOld + f*SoundDistLeftAsRead;
-
-	// check right
-	// end = center - SOUND_DIST*GetRight();	// useless
-	n = (CTimer::GetFrameCounter()+4) % 12;
-	if(n == 0){
-		SoundDistRightAsReadOld = SoundDistRightAsRead;
-		end = center - SOUND_DIST*GetRight();
-		if(CWorld::ProcessLineOfSight(center, end, colPoint, entity, true, false, false, false, true, true, true))
-			SoundDistRightAsRead = (colPoint.point - center).Magnitude();
-		else
-			SoundDistRightAsRead = SOUND_DIST;
-	}
-	f = (n + 1) / 6.0f;
-	SoundDistRight = (1.0f-f)*SoundDistRightAsReadOld + f*SoundDistRightAsRead;
 }
 
 void

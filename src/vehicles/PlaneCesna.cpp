@@ -130,6 +130,18 @@ DoesRocketHitPlane(CVector *rocketPos, CPlane *plane)
 	return !plane->m_bHasBeenHit && (*rocketPos - plane->GetPosition()).Magnitude() < 25.0f;
 }
 
+static bool
+IsCesna(CPlane *plane)
+{
+	return
+#ifdef EXPLODING_AIRTRAIN
+		(plane->GetModelIndex() == MI_AIRTRAIN || plane->GetModelIndex() == MI_DEADDODO)
+#else
+		plane->GetModelIndex() != MI_AIRTRAIN && plane->GetModelIndex() == MI_DEADDODO	// strange check
+#endif
+		;
+}
+
 bool
 CPlane::TestRocketCollision(CVector *rocketPos)
 {
@@ -138,13 +150,7 @@ CPlane::TestRocketCollision(CVector *rocketPos)
 	i = CPools::GetVehiclePool()->GetSize();
 	while(--i >= 0){
 		CPlane *plane = (CPlane*)CPools::GetVehiclePool()->GetSlot(i);
-		if(plane &&
-#ifdef EXPLODING_AIRTRAIN
-		   (plane->GetModelIndex() == MI_AIRTRAIN || plane->GetModelIndex() == MI_DEADDODO) &&
-#else
-		   plane->GetModelIndex() != MI_AIRTRAIN && plane->GetModelIndex() == MI_DEADDODO &&	// strange check
-#endif
-		   DoesRocketHitPlane(rocketPos, plane)){
+		if(plane && IsCesna(plane) && DoesRocketHitPlane(rocketPos, plane)){
 			plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
 			plane->m_bHasBeenHit = true;
 			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_DESTROYED_CESSNA,

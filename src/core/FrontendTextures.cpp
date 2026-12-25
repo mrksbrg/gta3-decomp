@@ -105,6 +105,30 @@ const char* MenuFilenames[][2] = {
 	{ nil, nil }
 };
 
+static void
+LoadAndUseTxd(const char *name, const char *message, const char *filename)
+{
+	int slot = CTxdStore::FindTxdSlot(name);
+
+	if (slot == -1)
+		slot = CTxdStore::AddTxdSlot(name);
+
+	printf(message);
+	CTxdStore::LoadTxd(slot, filename);
+	CTxdStore::AddRef(slot);
+	CTxdStore::SetCurrentTxd(slot);
+}
+
+static void
+ReplaceMissingRadioStation(void)
+{
+	if (DMAudio.IsMP3RadioChannelAvailable()) {
+		if (CMenuManager::m_PrefsRadioStation > USERTRACK)
+			CMenuManager::m_PrefsRadioStation = CGeneral::GetRandomNumber() % (USERTRACK + 1);
+	} else if (CMenuManager::m_PrefsRadioStation > CHATTERBOX)
+		CMenuManager::m_PrefsRadioStation = CGeneral::GetRandomNumber() % (CHATTERBOX + 1);
+}
+
 void
 CMenuManager::LoadAllTextures()
 {
@@ -125,11 +149,7 @@ CMenuManager::LoadAllTextures()
 #endif
 	m_PrefsRadioStation = DMAudio.GetRadioInCar();
 
-	if (DMAudio.IsMP3RadioChannelAvailable()) {
-		if (m_PrefsRadioStation > USERTRACK)
-			m_PrefsRadioStation = CGeneral::GetRandomNumber() % (USERTRACK + 1);
-	} else if (m_PrefsRadioStation > CHATTERBOX)
-		m_PrefsRadioStation = CGeneral::GetRandomNumber() % (CHATTERBOX + 1);
+	ReplaceMissingRadioStation();
 	
 	CFileMgr::SetDir("");
 	//CFileMgr::SetDir("");
@@ -138,15 +158,7 @@ CMenuManager::LoadAllTextures()
 	CStreaming::ImGonnaUseStreamingMemory();
 	CGame::TidyUpMemory(false, true);
 	CTxdStore::PushCurrentTxd();
-	int frontendTxdSlot = CTxdStore::FindTxdSlot("frontend");
-
-	if(frontendTxdSlot == -1)
-		frontendTxdSlot = CTxdStore::AddTxdSlot("frontend");
-
-	printf("LOAD frontend\n");
-	CTxdStore::LoadTxd(frontendTxdSlot, "MODELS/FRONTEND.TXD");
-	CTxdStore::AddRef(frontendTxdSlot);
-	CTxdStore::SetCurrentTxd(frontendTxdSlot);
+	LoadAndUseTxd("frontend", "LOAD frontend\n", "MODELS/FRONTEND.TXD");
 #if GTA_VERSION < GTA3_PC_11
 	CStreaming::IHaveUsedStreamingMemory();
 	CTimer::Update();
@@ -161,15 +173,7 @@ CMenuManager::LoadAllTextures()
 	LoadController(m_PrefsControllerType);
 #endif
 
-	int menuTxdSlot = CTxdStore::FindTxdSlot("menu");
-
-	if (menuTxdSlot == -1)
-		menuTxdSlot = CTxdStore::AddTxdSlot("menu");
-
-	printf("LOAD sprite\n");
-	CTxdStore::LoadTxd(menuTxdSlot, "MODELS/MENU.TXD");
-	CTxdStore::AddRef(menuTxdSlot);
-	CTxdStore::SetCurrentTxd(menuTxdSlot);
+	LoadAndUseTxd("menu", "LOAD sprite\n", "MODELS/MENU.TXD");
 
 	for (int i = 0; i < ARRAY_SIZE(MenuFilenames); i++) {
 		m_aMenuSprites[i].SetTexture(MenuFilenames[i][0], MenuFilenames[i][1]);

@@ -90,6 +90,15 @@ HoldWhenNotBraking(CVehicle *veh, bool bBraking, float &brake)
 	}
 }
 
+static void
+PullAtBurstTyre(uint16 wheelStatus, float &right, float contactSpeedFwd)
+{
+	if(wheelStatus == WHEEL_STATUS_BURST){
+		float fwdspeed = Min(contactSpeedFwd, fBurstSpeedMax);
+		right += fwdspeed * CGeneral::GetRandomNumberInRange(-fBurstTyreMod, fBurstTyreMod);
+	}
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -134,10 +143,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		// at 19fps, the effects are gone ...
 		//right *= CTimer::GetTimeStepFix();
 
-		if(wheelStatus == WHEEL_STATUS_BURST){
-			float fwdspeed = Min(contactSpeedFwd, fBurstSpeedMax);
-			right += fwdspeed * CGeneral::GetRandomNumberInRange(-fBurstTyreMod, fBurstTyreMod);
-		}
+		PullAtBurstTyre(wheelStatus, right, contactSpeedFwd);
 	}
 
 	if(bDriving){

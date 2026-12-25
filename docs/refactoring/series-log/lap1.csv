@@ -164,3 +164,11 @@ lap1-158,src/core/FileLoaderScene.cpp,smell LoadScene and LoadObjectInstance do 
 lap1-159,src/core/WorldLineOfSight.cpp,function CWorld::ProcessLineOfSight,2026-12-24 15:37,9dc44f5b01,3.57,0,2026-12-24 15:38,4282239bb3,3.57,undone
 lap1-160,src/core/CameraProcess.cpp,function CCamera::UpdateSoundDistances,2026-12-24 15:55,3f2f4f916d,4.18,2,2026-12-24 15:59,42f0e2312a,4.18,undone
 lap1-161,src/core/ZoneCullTest.cpp,function CCullZone::FindTestPoints,2026-12-24 16:52,b839d9330c,3.85,18,2026-12-24 16:59,1109f258c5,4.47,kept
+lap1-162,src/core/WorldLineOfSightClear.cpp,function CWorld::GetIsLineOfSightClear,2026-12-24 17:44,cb355aea5c,6.11,0,2026-12-24 17:50,8fdcdb1002,6.11,undone
+lap1-163,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-24 23:19,9be887e440,6.82,4,2026-12-24 23:23,5acc0d5c8e,7.08,kept
+lap1-164,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:24,9f9c8b7ded,6.51,1,2026-12-24 23:25,d9fff1f1cc,6.32,undone
+lap1-165,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:25,57629624d7,6.51,3,2026-12-24 23:26,961dbbc12d,6.67,kept
+lap1-166,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:40,ca41b3af0e,4.75,0,2026-12-24 23:41,c0586de147,4.75,undone
+lap1-167,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:43,65e33c02bc,4.75,2,2026-12-24 23:44,b3366a76c6,4.97,kept
+lap1-168,src/core/CameraProcess.cpp,function CCamera::Process,2026-12-25 00:04,cc44c309dd,4.88,2,2026-12-25 00:05,82f40f373c,4.75,undone
+lap1-169,src/core/CameraProcess.cpp,smell Complex Conditional,2026-12-25 00:06,9fc3de3725,4.88,3,2026-12-25 00:07,aa43a30f35,5.1,kept

@@ -183,17 +183,25 @@ IsAnyPassengerNeeded(CVehicle *vehicle)
 	return false;
 }
 
+static bool
+IsDriverNeeded(CVehicle *vehicle)
+{
+	if(vehicle->pDriver){
+		// This looks like it was inlined
+		if(IsNeededInCar(vehicle->pDriver))
+			return true;
+	}
+	return false;
+}
+
 bool
 CVehicle::CanBeDeleted(void)
 {
 	if(IsSomeoneGettingInOrOut(this))
 		return false;
 
-	if(pDriver){
-		// This looks like it was inlined
-		if(IsNeededInCar(pDriver))
-			return false;
-	}
+	if (IsDriverNeeded(this))
+		return false;
 
 	if(IsAnyPassengerNeeded(this))
 		return false;

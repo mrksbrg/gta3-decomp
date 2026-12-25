@@ -72,6 +72,15 @@ CMenuMultiChoiceTwoLines::SetNewOldTextScale(bool bTextScale, const CVector2D &n
 	m_bSetTitleTextScale = bTitleTextScale;
 }
 
+static void
+DrawPlainOptions(CMenuMultiChoiceTwoLines *menu, const float &x, const float &y)
+{
+	int i;
+
+	for(i = 0; i < menu->m_numOptions; i++)
+		menu->m_options[i].Draw(CRGBA(0,0,0,0), menu->m_position.x+x, menu->m_position.y+y, false);
+}
+
 void
 CMenuMultiChoiceTwoLines::Draw(CRGBA const &optionHighlight ,CRGBA const &titleHighlight, float x, float y)
 {
@@ -86,8 +95,7 @@ CMenuMultiChoiceTwoLines::Draw(CRGBA const &optionHighlight ,CRGBA const &titleH
 	SetTextScale(m_bSetTextScale, m_textScale);
 
 	if(m_cursor == -1)
-		for(i = 0; i < m_numOptions; i++)
-			m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
+		DrawPlainOptions(this, x, y);
 	else
 		for(i = 0; i < m_numOptions; i++){
 			if(i == m_cursor)
@@ -102,15 +110,12 @@ CMenuMultiChoiceTwoLines::Draw(CRGBA const &optionHighlight ,CRGBA const &titleH
 void
 CMenuMultiChoiceTwoLines::DrawNormal(float x, float y)
 {
-	int i;
-
 	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	m_title.Draw(m_position.x+x, m_position.y+y);
 
 	SetTextScale(m_bSetTextScale, m_textScale);
 
-	for(i = 0; i < m_numOptions; i++)
-		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
+	DrawPlainOptions(this, x, y);
 
 	if(m_bSetTextScale){
 		CFont::DrawFonts();
@@ -121,8 +126,6 @@ CMenuMultiChoiceTwoLines::DrawNormal(float x, float y)
 void
 CMenuMultiChoiceTwoLines::DrawHighlighted(CRGBA const &titleHighlight, float x, float y)
 {
-	int i;
-
 	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_cursor == -1)
 		m_title.Draw(m_position.x+x, m_position.y+y);
@@ -131,8 +134,7 @@ CMenuMultiChoiceTwoLines::DrawHighlighted(CRGBA const &titleHighlight, float x, 
 
 	SetTextScale(m_bSetTextScale, m_textScale);
 
-	for(i = 0; i < m_numOptions; i++)
-		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
+	DrawPlainOptions(this, x, y);
 
 	if(m_bSetTextScale){
 		CFont::DrawFonts();

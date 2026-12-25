@@ -353,6 +353,110 @@ MoveTowardsSpeed(CHeli *heli, const CVector2D &targetSpeed)
 	heli->GetMatrix().GetPosition().y += heli->m_vecMoveSpeed.y*CTimer::GetTimeStep();
 }
 
+static void
+ChooseSpeed(CHeli *heli, float fTargetDist, float &speed)
+{
+	if(fTargetDist > 100.0f)
+		speed = 1.0f;
+	else if(fTargetDist > 75.0f)
+		speed = 0.7f;
+	else
+		speed = 0.4f;
+	if(IsHoldingPosition(heli))
+		speed = 0.0f;
+}
+
+static void
+TurnTowardsTarget(CHeli *heli, const CVector2D &vTargetDist, float fTargetDist)
+{
+	float targetAngularSpeed;
+	heli->m_fAngularSpeed *= Pow(0.995f, CTimer::GetTimeStep());
+	if(fTargetDist < 8.0f)
+		targetAngularSpeed = 0.0f;
+	else{
+		float rotationDiff = CGeneral::GetATanOfXY(vTargetDist.x, vTargetDist.y) - heli->m_fRotation;
+		ChooseTargetAngularSpeed(rotationDiff, targetAngularSpeed);
+	}
+	float angularSpeedDiff = targetAngularSpeed - heli->m_fAngularSpeed;
+	float angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
+	ApproachAngularSpeed(heli, targetAngularSpeed, angularSpeedDiff, angularSpeedInc);
+	heli->m_fRotation += heli->m_fAngularSpeed * CTimer::GetTimeStep();
+}
+
+static void
+ShootAtPlayer(CHeli *heli)
+{
+	CVector shotTarget = FindPlayerCoors();
+	// some inaccuracy
+	shotTarget.x += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
+	shotTarget.y += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
+	CVector direction = FindPlayerCoors() - heli->GetPosition();
+	direction.Normalise();
+	shotTarget += 3.0f * direction;
+	CVector shotSource = heli->GetPosition();
+	shotSource += 3.0f * direction;
+	FireOneInstantHitRound(&shotSource, &shotTarget, 20);
+	DMAudio.PlayOneShot(heli->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+	heli->m_nLastShotTime = CTimer::GetTimeInMilliseconds();
+}
+
+static void
+StayAboveGround(CHeli *heli)
+{
+	float groundZ;
+	switch(heli->m_heliStatus){
+	case HELI_STATUS_HOVER:
+		groundZ = CWorld::FindGroundZFor3DCoord(heli->GetPosition().x, heli->GetPosition().y, 1000.0f, nil);
+		heli->m_fTargetZ = Max(groundZ, heli->m_fTargetZ) + 8.0f;
+		break;
+	case HELI_STATUS_SHOT_DOWN:
+		groundZ = CWorld::FindGroundZFor3DCoord(heli->GetPosition().x, heli->GetPosition().y, 1000.0f, nil);
+		heli->m_fTargetZ = Max(groundZ, heli->m_fTargetZ) + 8.0f + heli->m_fTargetOffset;
+		break;
+	case HELI_STATUS_HOVER2:
+		groundZ = CWorld::FindGroundZFor3DCoord(heli->GetPosition().x, heli->GetPosition().y, 1000.0f, nil);
+		heli->m_fTargetZ = Max(groundZ, heli->m_fTargetZ) + 8.0f + heli->m_fTargetOffset;
+		break;
+	default:
+		groundZ = CWorld::FindGroundZFor3DCoord(heli->GetPosition().x, heli->GetPosition().y, 1000.0f, nil);
+		heli->m_fTargetZ = Max(groundZ, heli->m_fTargetZ) + 12.0f;
+		break;
+	}
+
+	// Move up if too low
+	if(heli->GetPosition().z - 2.0f < groundZ && heli->m_heliStatus != HELI_STATUS_SHOT_DOWN)
+		heli->m_vecMoveSpeed.z += CTimer::GetTimeStep()*0.01f;
+	heli->m_vecMoveSpeed.z = Clamp(heli->m_vecMoveSpeed.z, -0.3f, 0.3f);
+}
+
+static void
+SearchForPlayer(CHeli *heli)
+{
+	MoveSearchLight(heli);
+
+	float searchLightDist = (CVector2D(heli->m_fSearchLightX, heli->m_fSearchLightY) - heli->GetPosition()).Magnitude();
+	if (searchLightDist > 60.0f)
+		heli->m_fSearchLightIntensity = 0.0f;
+	else if (searchLightDist < 40.0f)
+		heli->m_fSearchLightIntensity = 1.0f;
+	else
+		heli->m_fSearchLightIntensity = 1.0f - (40.0f - searchLightDist) / (60.0f-40.0f);
+
+	if (heli->m_fSearchLightIntensity < 0.9f || sq(FindPlayerCoors().x - heli->m_fSearchLightX) + sq(FindPlayerCoors().y - heli->m_fSearchLightY) > sq(7.0f))
+		heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
+	else if (CTimer::GetTimeInMilliseconds() > heli->m_nPoliceShoutTimer) {
+		DMAudio.PlayOneShot(heli->m_audioEntityId, SOUND_PED_HELI_PLAYER_FOUND, 0.0f);
+		heli->m_nPoliceShoutTimer = CTimer::GetTimeInMilliseconds() + 4500 + (CGeneral::GetRandomNumber() & 0xFFF);
+	}
+}
+
+static bool
+IsCloseEnoughToHover(CHeli *heli, float fTargetDist, float targetHeight)
+{
+	return fTargetDist < 1.0f ||
+	       fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false);
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -449,30 +553,7 @@ CHeli::ProcessControl(void)
 	}else{
 		TargetPlayerOrFlyAway(this, vTargetDist);
 
-		float groundZ;
-		switch(m_heliStatus){
-		case HELI_STATUS_HOVER:
-			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
-			m_fTargetZ = Max(groundZ, m_fTargetZ) + 8.0f;
-			break;
-		case HELI_STATUS_SHOT_DOWN:
-			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
-			m_fTargetZ = Max(groundZ, m_fTargetZ) + 8.0f + m_fTargetOffset;
-			break;
-		case HELI_STATUS_HOVER2:
-			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
-			m_fTargetZ = Max(groundZ, m_fTargetZ) + 8.0f + m_fTargetOffset;
-			break;
-		default:
-			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
-			m_fTargetZ = Max(groundZ, m_fTargetZ) + 12.0f;
-			break;
-		}
-
-		// Move up if too low
-		if(GetPosition().z - 2.0f < groundZ && m_heliStatus != HELI_STATUS_SHOT_DOWN)
-			m_vecMoveSpeed.z += CTimer::GetTimeStep()*0.01f;
-		m_vecMoveSpeed.z = Clamp(m_vecMoveSpeed.z, -0.3f, 0.3f);
+		StayAboveGround(this);
 	}
 
 	float fTargetDist = vTargetDist.Magnitude();
@@ -494,22 +575,14 @@ CHeli::ProcessControl(void)
 	case HELI_STATUS_CHASE_PLAYER:{
 		float targetHeight;
 		ChooseChaseDistance(this, targetHeight);
-		if(fTargetDist < 1.0f ||
-		   fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(GetPosition(), FindPlayerCoors(), true, false, false, false, false, false))
+		if(IsCloseEnoughToHover(this, fTargetDist, targetHeight))
 			m_heliStatus = HELI_STATUS_HOVER;
 		}
 	}
 
 	// Find xy speed
 	float speed;
-	if(fTargetDist > 100.0f)
-		speed = 1.0f;
-	else if(fTargetDist > 75.0f)
-		speed = 0.7f;
-	else
-		speed = 0.4f;
-	if(IsHoldingPosition(this))
-		speed = 0.0f;
+	ChooseSpeed(this, fTargetDist, speed);
 
 	if(fTargetDist != 0.0f)
 		vTargetDist /= fTargetDist;
@@ -566,18 +639,7 @@ CHeli::ProcessControl(void)
 	UpdateHeight(this);
 
 	// Find angular speed
-	float targetAngularSpeed;
-	m_fAngularSpeed *= Pow(0.995f, CTimer::GetTimeStep());
-	if(fTargetDist < 8.0f)
-		targetAngularSpeed = 0.0f;
-	else{
-		float rotationDiff = CGeneral::GetATanOfXY(vTargetDist.x, vTargetDist.y) - m_fRotation;
-		ChooseTargetAngularSpeed(rotationDiff, targetAngularSpeed);
-	}
-	float angularSpeedDiff = targetAngularSpeed - m_fAngularSpeed;
-	float angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
-	ApproachAngularSpeed(this, targetAngularSpeed, angularSpeedDiff, angularSpeedInc);
-	m_fRotation += m_fAngularSpeed * CTimer::GetTimeStep();
+	TurnTowardsTarget(this, vTargetDist, fTargetDist);
 
 	// Set matrix
 	SetHeliMatrix(this);
@@ -586,22 +648,7 @@ CHeli::ProcessControl(void)
 	if(HasSearchLightOff(this))
 		m_fSearchLightIntensity = 0.0f;
 	else {
-		MoveSearchLight(this);
-
-		float searchLightDist = (CVector2D(m_fSearchLightX, m_fSearchLightY) - GetPosition()).Magnitude();
-		if (searchLightDist > 60.0f)
-			m_fSearchLightIntensity = 0.0f;
-		else if (searchLightDist < 40.0f)
-			m_fSearchLightIntensity = 1.0f;
-		else
-			m_fSearchLightIntensity = 1.0f - (40.0f - searchLightDist) / (60.0f-40.0f);
-
-		if (m_fSearchLightIntensity < 0.9f || sq(FindPlayerCoors().x - m_fSearchLightX) + sq(FindPlayerCoors().y - m_fSearchLightY) > sq(7.0f))
-			m_nShootTimer = CTimer::GetTimeInMilliseconds();
-		else if (CTimer::GetTimeInMilliseconds() > m_nPoliceShoutTimer) {
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_PED_HELI_PLAYER_FOUND, 0.0f);
-			m_nPoliceShoutTimer = CTimer::GetTimeInMilliseconds() + 4500 + (CGeneral::GetRandomNumber() & 0xFFF);
-		}
+		SearchForPlayer(this);
 #ifdef FIX_BUGS
 		if (!CReplay::IsPlayingBack())
 #endif
@@ -630,18 +677,7 @@ CHeli::ProcessControl(void)
 				// Shoot!
 				if (CTimer::GetTimeInMilliseconds() > m_nShootTimer + shootTimeout &&
 					CTimer::GetTimeInMilliseconds() > m_nLastShotTime + 200) {
-					CVector shotTarget = FindPlayerCoors();
-					// some inaccuracy
-					shotTarget.x += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
-					shotTarget.y += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
-					CVector direction = FindPlayerCoors() - GetPosition();
-					direction.Normalise();
-					shotTarget += 3.0f * direction;
-					CVector shotSource = GetPosition();
-					shotSource += 3.0f * direction;
-					FireOneInstantHitRound(&shotSource, &shotTarget, 20);
-					DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
-					m_nLastShotTime = CTimer::GetTimeInMilliseconds();
+					ShootAtPlayer(this);
 				}
 			}
 		}

@@ -36,6 +36,29 @@
 #include "FileLoader.h"
 #include "frontendoption.h"
 
+static void
+MarkLanguageOfGame(void)
+{
+	switch (CMenuManager::m_PrefsLanguage) {
+	case CMenuManager::LANGUAGE_FRENCH:
+		CGame::frenchGame = true;
+		break;
+	case CMenuManager::LANGUAGE_GERMAN:
+		CGame::germanGame = true;
+		break;
+#ifdef MORE_LANGUAGES
+	case CMenuManager::LANGUAGE_RUSSIAN:
+		CGame::russianGame = true;
+		break;
+	case CMenuManager::LANGUAGE_JAPANESE:
+		CGame::japaneseGame = true;
+		break;
+#endif
+	default:
+		break;
+	}
+}
+
 void
 CMenuManager::InitialiseChangedLanguageSettings()
 {
@@ -72,24 +95,7 @@ CMenuManager::InitialiseChangedLanguageSettings()
 		}
 #endif
 
-		switch (m_PrefsLanguage) {
-		case LANGUAGE_FRENCH:
-			CGame::frenchGame = true;
-			break;
-		case LANGUAGE_GERMAN:
-			CGame::germanGame = true;
-			break;
-#ifdef MORE_LANGUAGES
-		case LANGUAGE_RUSSIAN:
-			CGame::russianGame = true;
-			break;
-		case LANGUAGE_JAPANESE:
-			CGame::japaneseGame = true;
-			break;
-#endif
-		default:
-			break;
-		}
+		MarkLanguageOfGame();
 	}
 }
 
@@ -136,6 +142,28 @@ ApplySettings(CMenuManager *menu, int32 prevLang)
 	}
 }
 
+#ifdef IMPROVED_VIDEOMODE
+static void
+ReadVideoMode(CMenuManager *menu, int fileHandle)
+{
+	CFileMgr::Read(fileHandle, (char*)&menu->m_nPrefsWidth, sizeof(menu->m_nPrefsWidth));
+	CFileMgr::Read(fileHandle, (char*)&menu->m_nPrefsHeight, sizeof(menu->m_nPrefsHeight));
+	CFileMgr::Read(fileHandle, (char*)&menu->m_nPrefsDepth, sizeof(menu->m_nPrefsDepth));
+	CFileMgr::Read(fileHandle, (char*)&menu->m_nPrefsWindowed, sizeof(menu->m_nPrefsWindowed));
+	CFileMgr::Read(fileHandle, (char*)&menu->m_nPrefsSubsystem, sizeof(menu->m_nPrefsSubsystem));
+	if(menu->m_nPrefsWindowed != 0 && menu->m_nPrefsWindowed != 1){
+		// garbage data from vanilla settings file
+		// let skeleton find something
+		menu->m_nPrefsWidth = 0;
+		menu->m_nPrefsHeight = 0;
+		menu->m_nPrefsDepth = 0;
+		menu->m_nPrefsWindowed = 0;
+		menu->m_nPrefsSubsystem = 0;
+	}
+	menu->m_nSelectedScreenMode = menu->m_nPrefsWindowed;
+}
+#endif
+
 void
 CMenuManager::LoadSettings()
 {
@@ -160,21 +188,7 @@ CMenuManager::LoadSettings()
 			CFileMgr::Seek(fileHandle, 0, 0);
 			ControlsManager.LoadSettings(fileHandle);
 #ifdef IMPROVED_VIDEOMODE
-			CFileMgr::Read(fileHandle, (char*)&m_nPrefsWidth, sizeof(m_nPrefsWidth));
-			CFileMgr::Read(fileHandle, (char*)&m_nPrefsHeight, sizeof(m_nPrefsHeight));
-			CFileMgr::Read(fileHandle, (char*)&m_nPrefsDepth, sizeof(m_nPrefsDepth));
-			CFileMgr::Read(fileHandle, (char*)&m_nPrefsWindowed, sizeof(m_nPrefsWindowed));
-			CFileMgr::Read(fileHandle, (char*)&m_nPrefsSubsystem, sizeof(m_nPrefsSubsystem));
-			if(m_nPrefsWindowed != 0 && m_nPrefsWindowed != 1){
-				// garbage data from vanilla settings file
-				// let skeleton find something
-				m_nPrefsWidth = 0;
-				m_nPrefsHeight = 0;
-				m_nPrefsDepth = 0;
-				m_nPrefsWindowed = 0;
-				m_nPrefsSubsystem = 0;
-			}
-			m_nSelectedScreenMode = m_nPrefsWindowed;
+			ReadVideoMode(this, fileHandle);
 #else
 			CFileMgr::Read(fileHandle, gString, 20);
 #endif
