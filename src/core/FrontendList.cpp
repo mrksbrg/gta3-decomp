@@ -222,6 +222,18 @@ SkipUseSkin(CMenuManager *menuManager)
 	}
 }
 
+static void
+WaitForNewKeyInList(CMenuManager *menu)
+{
+	if (menu->m_nCurrExLayer == HOVEROPTION_LIST) {
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+		menu->m_bWaitingForNewKeyBind = true;
+		menu->m_bStartWaitingForKeyBind = true;
+		menu->m_bKeyChangeNotProcessed = true;
+		pControlEdit = &menu->m_KeyPressedCode;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -234,13 +246,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	}
 #endif
 	if (IsDeleteBindingPressed(this)) {
-		if (m_nCurrExLayer == HOVEROPTION_LIST) {
-			m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			m_bWaitingForNewKeyBind = true;
-			m_bStartWaitingForKeyBind = true;
-			m_bKeyChangeNotProcessed = true;
-			pControlEdit = &m_KeyPressedCode;
-		}
+		WaitForNewKeyInList(this);
 	} else {
 		field_535 = false;
 	}
