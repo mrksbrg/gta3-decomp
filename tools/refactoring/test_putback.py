@@ -1,0 +1,87 @@
+"""Tests of putback.py: python tools/refactoring/test_putback.py"""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import identical  # noqa: E402
+import putback  # noqa: E402
+
+FILE = "src/core/World.cpp"
+OLD = '''#include "common.h"
+extern int gA, gB;
+int First(int);
+void Second(int);
+void Third(int*);
+
+void
+Work(int *p, float f)
+{
+	int n = gA;
+	First(n);
+	if(p[0] > 3 && f < 2.0f){
+		p[1] = First(p[0]) + n;
+		Second(p[1]);
+#ifdef VC_PED_PORTS
+		Third(p);
+#endif
+		gB = p[2] * 5;
+		Third(p);
+	}
+	Second(gB);
+}
+'''
+BLOCK = OLD[OLD.index("\t\tp[1] = First"):OLD.index("\t}\n\tSecond(gB)")]
+HELPER = "static void\nDoIt(int *p, int n)\n{\n" + BLOCK.replace("\n\t\t", "\n\t")[1:] + "}\n\n"
+NEW = OLD.replace(BLOCK, "\t\tDoIt(p, n);\n").replace("void\nWork(", HELPER + "void\nWork(")
+
+
+def compiler():
+    try:
+        return identical.Compiler() if identical.machine.WINDOWS else None
+    except RuntimeError:
+        return None
+
+
+@unittest.skipUnless(compiler(), "no Windows build here")
+class PutBack(unittest.TestCase):
+    def go(self, new, old=OLD):
+        a = putback.commit_with("HEAD", {FILE: old})
+        return putback.check(compiler(), a, putback.commit_with(a, {FILE: new}))
+
+    def change(self, was, now):
+        self.assertEqual(NEW.count(was), 1, was)
+        return NEW.replace(was, now)
+
+    def test_a_right_step(self):
+        said = self.go(NEW)
+        self.assertIn("DoIt put back, with", said)
+        self.assertIn("not the played build", said)
+
+    def test_wrong_steps(self):
+        port = "#ifdef VC_PED_PORTS\n\tThird(p);\n#endif\n"
+        wrong = {
+            "a line went past an #if block": self.change("\tSecond(p[1]);\n" + port, port + "\tSecond(p[1]);\n"),
+            "the block stayed behind in the caller": self.change(port, "").replace("\t\tDoIt(p, n);\n", "\t\tDoIt(p, n);\n" + port),
+            "the block is gone": self.change(port, ""),
+            "another order of two calls": self.change("\tgB = p[2] * 5;\n\tThird(p);\n", "\tThird(p);\n\tgB = p[2] * 5;\n"),
+            "a value read later": self.change("DoIt(p, n);", "DoIt(p, gA);"),
+            "a value read earlier": self.change("\tint n = gA;\n", "\tint n = gA, late = p[2];\n").replace("DoIt(p, n);", "DoIt(p, n, late);")
+            .replace("DoIt(int *p, int n)", "DoIt(int *p, int n, int late)").replace("gB = p[2] * 5", "gB = late * 5"),
+            "another number": self.change("p[2] * 5", "p[2] * 6"),
+            "another operator": self.change("p[0] > 3", "p[0] >= 3"),
+            "called twice": self.change("DoIt(p, n);", "DoIt(p, n); DoIt(p, n);"),
+            "called too late": self.change("\t\tDoIt(p, n);\n\t}\n\tSecond(gB);", "\t}\n\tSecond(gB);\n\tif(p[0] > 3 && f < 2.0f) DoIt(p, n);"),
+        }
+        for name, text in wrong.items():
+            with self.subTest(name), self.assertRaises(identical.Refused):
+                self.go(text)
+
+    def test_what_it_cannot_judge(self):
+        for name, text in {"no new function": OLD.replace("p[2] * 5", "5 * p[2]"), "not static": NEW.replace("static void\nDoIt", "void\nDoIt")}.items():
+            with self.subTest(name), self.assertRaises(identical.Refused):
+                self.go(text)
+
+
+if __name__ == "__main__":
+    unittest.main()
