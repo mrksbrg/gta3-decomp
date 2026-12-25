@@ -1706,3 +1706,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: CPed::ScanForInterestingStuff differs
+2026-12-25,,P,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPhysics.cpp: CPed::ProcessEntityCollision differs
