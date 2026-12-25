@@ -130,6 +130,23 @@ ExtinguishFire(CEmergencyPed *fireman, CFire *&nearestFire, float &fireDist)
 	fireman->Say(SOUND_PED_EXTINGUISHING_FIRE);
 }
 
+static void
+LookForFire(CEmergencyPed *fireman, CFire *&nearestFire, float &fireDist)
+{
+	nearestFire = gFireManager.FindNearestFire(fireman->GetPosition(), &fireDist);
+	if (nearestFire) {
+		fireman->SetPedState(PED_NONE);
+		fireman->SetSeek(nearestFire->m_vecPos, 1.0f);
+		fireman->SetMoveState(PEDMOVE_RUN);
+		fireman->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+		fireman->m_pAttendedFire = nearestFire;
+#ifdef FIX_BUGS
+		fireman->bIsRunning = true;
+		++nearestFire->m_nFiremenPuttingOut;
+#endif
+	}
+}
+
 void
 CEmergencyPed::FiremanAI(void)
 {
@@ -138,18 +155,7 @@ CEmergencyPed::FiremanAI(void)
 
 	switch (m_nEmergencyPedState) {
 		case EMERGENCY_PED_READY:
-			nearestFire = gFireManager.FindNearestFire(GetPosition(), &fireDist);
-			if (nearestFire) {
-				SetPedState(PED_NONE);
-				SetSeek(nearestFire->m_vecPos, 1.0f);
-				SetMoveState(PEDMOVE_RUN);
-				m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-				m_pAttendedFire = nearestFire;
-#ifdef FIX_BUGS
-				bIsRunning = true;
-				++nearestFire->m_nFiremenPuttingOut;
-#endif
-			}
+			LookForFire(this, nearestFire, fireDist);
 			break;
 		case EMERGENCY_PED_DETERMINE_NEXT_STATE:
 			nearestFire = gFireManager.FindNearestFire(GetPosition(), &fireDist);
