@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 19:23 NOT IDENTICAL `e4b85c0acefc3ed735f4efb8ff54f4b94c1a709e` refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio: src/audio/AudioLogicMission.cpp:113 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #else. Other settings do not prove it either: src/audio/AudioLogicMission.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
 - 2026-12-25 19:23 NOT IDENTICAL `f56b28dcfda175f7207eb534f68c89355741bb90` refactor(CraneUpdate): simplify CCrane::Update: not the same code in src/vehicles/CraneUpdate.cpp: CCrane::Update differs
 - 2026-12-25 19:23 IDENTICAL `d4100a1b08647d0f4c12754dc571151c56ff8332` refactor(Skidmarks): simplify CSkidmarks::RegisterOne
 - 2026-12-25 19:23 IDENTICAL `9339e2bf18173839adaca358ed3f5c8363e0ab0a` refactor(Skidmarks): simplify CSkidmarks::RegisterOne
