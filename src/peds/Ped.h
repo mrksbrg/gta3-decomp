@@ -666,6 +666,7 @@ public:
 	void Wait(void);
 	void ProcessObjective(void);
 	void StandGuardAtSpot(CVector &distWithTarget);
+	void GuardAgainstIntruder(const CVector &distWithTarget);
 	bool SeekFollowingPath(CVector*);
 	void Flee(void);
 	void FollowPath(void);
