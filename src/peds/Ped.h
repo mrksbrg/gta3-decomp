@@ -671,6 +671,7 @@ public:
 	void DestroyCar(const CVector &distWithTarget);
 	void CatchTrain(void);
 	void StealAnyCar(void);
+	bool KillOnFoot(const CVector &distWithTarget);
 	bool SeekFollowingPath(CVector*);
 	void Flee(void);
 	void FollowPath(void);

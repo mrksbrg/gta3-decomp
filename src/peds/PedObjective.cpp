@@ -1032,6 +1032,140 @@ DucksOnTheSpot(CPed *ped)
 	return false;
 }
 
+bool
+CPed::KillOnFoot(const CVector &distWithTarget)
+{
+	bool killPlayerInNoPoliceZone = false;
+	if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && InVehicle()) {
+		SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
+		return true;
+	}
+	if (!m_pedInObjective || m_pedInObjective->DyingOrDead()) {
+		ClearLookFlag();
+		bObjectiveCompleted = true;
+		SetMoveAnim();
+		return true;
+	}
+	if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
+		killPlayerInNoPoliceZone = true;
+
+	if (!bNotAllowedToDuck || killPlayerInNoPoliceZone) {
+		if (IsCopInGunfight(this))
+			bNotAllowedToDuck = true;
+	} else {
+		if (!m_pedInObjective->bInVehicle) {
+			if (m_pedInObjective->GetWeapon()->IsTypeMelee() || GetWeapon()->IsTypeMelee()) {
+				bNotAllowedToDuck = false;
+				bCrouchWhenShooting = false;
+			} else if (DuckAndCover()) {
+				return true;
+			}
+		} else {
+			bNotAllowedToDuck = false;
+			bCrouchWhenShooting = false;
+		}
+	}
+	if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds() && !bKindaStayInSamePlace) {
+		SetMoveState(PEDMOVE_STILL);
+		return true;
+	}
+	if (LeavesPlayerAlone(this))
+		return true;
+	CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
+	float wepRange = wepInfo->m_fRange;
+	float maxDistToKeep;
+	maxDistToKeep = GetDistanceToKeep(this, wepRange);
+	if (ShouldFleeFromPlayersCops(this)) {
+		SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
+		return true;
+	}
+	if (m_pedInObjective->m_fHealth <= 0.0f) {
+		bObjectiveCompleted = true;
+		bScriptObjectiveCompleted = true;
+		SetMoveAnim();
+		return true;
+	}
+	float distWithTargetSc = distWithTarget.Magnitude();
+	if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
+		CVehicle *vehOfTarget = m_pedInObjective->m_pMyVehicle;
+		if (IsCarOfTargetOutOfReach(this, vehOfTarget)) {
+			SetIdle();
+			return false;
+		}
+		SetLookFlag(vehOfTarget, false);
+		if (m_nPedState != PED_CARJACK) {
+			if (m_pedInObjective->m_nPedState != PED_ARRESTED) {
+				if (CanShootAtCar(this, wepInfo, wepRange, distWithTargetSc)) {
+
+					ShootAtCarOfTarget(this, vehOfTarget, wepInfo, distWithTargetSc);
+				} else if (CanWalkToCar(this, killPlayerInNoPoliceZone)) {
+					if (vehOfTarget) {
+						RunToCarOfTarget(this, vehOfTarget);
+					}
+				}
+			}
+		}
+		SetMoveAnim();
+		return true;
+	}
+	if (m_nMoveState == PEDMOVE_STILL && IsPedInControl()) {
+		SetLookFlag(m_pedInObjective, false);
+		TurnBody();
+	}
+	if (ArrestsPlayer(this, distWithTargetSc))
+		return false;
+	if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
+		if (ShouldGetCloserToTarget(this, wepRange, distWithTargetSc)) {
+
+			CloseInOnTarget(this, wepRange, distWithTargetSc, maxDistToKeep);
+			return true;
+		}
+	}
+	if (CanAttackTarget(this, wepRange, distWithTargetSc)) {
+		if (bIsDucking) {
+			CAnimBlendAssociation *duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
+			if (duckAnim) {
+				duckAnim->blendDelta = -2.0f;
+				return true;
+			}
+			bIsDucking = false;
+		} else if (wepRange <= 5.0f) {
+			HitTarget(this);
+
+		} else {
+			ShootWhenLineIsClear(this, wepInfo, distWithTargetSc, maxDistToKeep);
+		}
+	} else {
+		if (!m_pedInObjective->m_pCurrentPhysSurface)
+			bStopAndShoot = false;
+
+		if (m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
+
+			if (DucksOnTheSpot(this))
+				return true;
+			ChooseDistanceBehindObstacle(this, maxDistToKeep);
+			AimOrFollowTarget(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
+		}
+	}
+
+	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
+
+		SetAttack(m_pedInObjective);
+		if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
+			int time = CGeneral::GetRandomNumberInRange(500.0f, 1000.0f);
+			SetAttackTimer(time);
+			SetShootTimer(time - 500);
+		}
+		SetMoveState(PEDMOVE_STILL);
+	}
+	if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer)
+		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y, GetPosition().x, GetPosition().y);
+	
+	SetMoveAnim();
+
+	return true;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1108,136 +1242,9 @@ CPed::ProcessObjective(void)
 			}
 		}
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
-		{
-			bool killPlayerInNoPoliceZone = false;
-			if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && InVehicle()) {
-				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-				break;
-			}
-			if (!m_pedInObjective || m_pedInObjective->DyingOrDead()) {
-				ClearLookFlag();
-				bObjectiveCompleted = true;
-				SetMoveAnim();
-				break;
-			}
-			if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
-				killPlayerInNoPoliceZone = true;
-
-			if (!bNotAllowedToDuck || killPlayerInNoPoliceZone) {
-				if (IsCopInGunfight(this))
-					bNotAllowedToDuck = true;
-			} else {
-				if (!m_pedInObjective->bInVehicle) {
-					if (m_pedInObjective->GetWeapon()->IsTypeMelee() || GetWeapon()->IsTypeMelee()) {
-						bNotAllowedToDuck = false;
-						bCrouchWhenShooting = false;
-					} else if (DuckAndCover()) {
-						break;
-					}
-				} else {
-					bNotAllowedToDuck = false;
-					bCrouchWhenShooting = false;
-				}
-			}
-			if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds() && !bKindaStayInSamePlace) {
-				SetMoveState(PEDMOVE_STILL);
-				break;
-			}
-			if (LeavesPlayerAlone(this))
-				break;
-			CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-			float wepRange = wepInfo->m_fRange;
-			float maxDistToKeep;
-			maxDistToKeep = GetDistanceToKeep(this, wepRange);
-			if (ShouldFleeFromPlayersCops(this)) {
-				SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
-				break;
-			}
-			if (m_pedInObjective->m_fHealth <= 0.0f) {
-				bObjectiveCompleted = true;
-				bScriptObjectiveCompleted = true;
-				SetMoveAnim();
-				break;
-			}
-			float distWithTargetSc = distWithTarget.Magnitude();
-			if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
-				CVehicle *vehOfTarget = m_pedInObjective->m_pMyVehicle;
-				if (IsCarOfTargetOutOfReach(this, vehOfTarget)) {
-					SetIdle();
-					return;
-				}
-				SetLookFlag(vehOfTarget, false);
-				if (m_nPedState != PED_CARJACK) {
-					if (m_pedInObjective->m_nPedState != PED_ARRESTED) {
-						if (CanShootAtCar(this, wepInfo, wepRange, distWithTargetSc)) {
-
-							ShootAtCarOfTarget(this, vehOfTarget, wepInfo, distWithTargetSc);
-						} else if (CanWalkToCar(this, killPlayerInNoPoliceZone)) {
-							if (vehOfTarget) {
-								RunToCarOfTarget(this, vehOfTarget);
-							}
-						}
-					}
-				}
-				SetMoveAnim();
-				break;
-			}
-			if (m_nMoveState == PEDMOVE_STILL && IsPedInControl()) {
-				SetLookFlag(m_pedInObjective, false);
-				TurnBody();
-			}
-			if (ArrestsPlayer(this, distWithTargetSc))
+			if (!KillOnFoot(distWithTarget))
 				return;
-			if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
-				if (ShouldGetCloserToTarget(this, wepRange, distWithTargetSc)) {
-
-					CloseInOnTarget(this, wepRange, distWithTargetSc, maxDistToKeep);
-					break;
-				}
-			}
-			if (CanAttackTarget(this, wepRange, distWithTargetSc)) {
-				if (bIsDucking) {
-					CAnimBlendAssociation *duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
-					if (duckAnim) {
-						duckAnim->blendDelta = -2.0f;
-						break;
-					}
-					bIsDucking = false;
-				} else if (wepRange <= 5.0f) {
-					HitTarget(this);
-
-				} else {
-					ShootWhenLineIsClear(this, wepInfo, distWithTargetSc, maxDistToKeep);
-				}
-			} else {
-				if (!m_pedInObjective->m_pCurrentPhysSurface)
-					bStopAndShoot = false;
-
-				if (m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
-
-					if (DucksOnTheSpot(this))
-						break;
-					ChooseDistanceBehindObstacle(this, maxDistToKeep);
-					AimOrFollowTarget(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
-				}
-			}
-
-			if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
-
-				SetAttack(m_pedInObjective);
-				if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
-					int time = CGeneral::GetRandomNumberInRange(500.0f, 1000.0f);
-					SetAttackTimer(time);
-					SetShootTimer(time - 500);
-				}
-				SetMoveState(PEDMOVE_STILL);
-			}
-			if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer)
-				m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y, GetPosition().x, GetPosition().y);
-			
-			SetMoveAnim();
 			break;
-		}
 		case OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE:
 		case OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS:
 		{
