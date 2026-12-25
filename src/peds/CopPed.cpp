@@ -88,6 +88,22 @@ CanBeArrested(CPed *player)
 	return player->m_nPedState != PED_DIE && player->m_nPedState != PED_DEAD && player->m_nPedState != PED_ARRESTED;
 }
 
+static void
+SayArrest(CCopPed *cop)
+{
+	switch (cop->m_nCopType) {
+		case COP_FBI:
+			cop->Say(SOUND_PED_ARREST_FBI);
+			break;
+		case COP_SWAT:
+			cop->Say(SOUND_PED_ARREST_SWAT);
+			break;
+		default:
+			cop->Say(SOUND_PED_ARREST_COP);
+			break;
+	}
+}
+
 // Parameter should always be CPlayerPed, but it seems they considered making civilians arrestable at some point
 void
 CCopPed::SetArrestPlayer(CPed *player)
@@ -95,17 +111,7 @@ CCopPed::SetArrestPlayer(CPed *player)
 	if (!IsPedInControl() || !player)
 		return;
 
-	switch (m_nCopType) {
-		case COP_FBI:
-			Say(SOUND_PED_ARREST_FBI);
-			break;
-		case COP_SWAT:
-			Say(SOUND_PED_ARREST_SWAT);
-			break;
-		default:
-			Say(SOUND_PED_ARREST_COP);
-			break;
-	}
+	SayArrest(this);
 	if (player->EnteringCar()) {
 		if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer)
 			return;
