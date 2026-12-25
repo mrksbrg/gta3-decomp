@@ -53,6 +53,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+sys.path.append(os.path.join(HERE, "..", "refactoring"))
+import gamefiles  # noqa: E402
 import mutants as mutgen  # noqa: E402
 
 # OpenAL's no-output backend: the harness hashes audio requests and emulates playback in
@@ -467,6 +469,7 @@ def baselines(args, out, plan, cover, runs_desc, lo, hi, exe):
         if not (os.path.exists(trace) and trace_outcome(trace) == "same" and os.path.exists(tfile)):
             if not exe:
                 continue  # workers only use what the coordinator recorded
+            gamefiles.check(args.game_dir)
             _, t = run_game(game_exe, args.game_dir, harness_args(runs_desc[str(k)], seed, args.frames, trace), 600)
             if trace_outcome(trace) != "same":
                 print("baseline run s%d seed %d did not finish; its mutants will be skipped" % (k, seed))
@@ -481,12 +484,39 @@ PAUSE_AT_MOST = 3600
 
 
 def pause_wanted(now=None):
-    """Someone needs a quiet computer (night.py --pause). A forgotten file must not end the run,
-    so it counts for an hour after it was written."""
+    """Someone needs a quiet computer (night.py --pause). The file names the process that asked, and counts
+    as long as that runs. Without one, a forgotten file must not end the run: it counts for an hour."""
     try:
+        with open(PAUSE) as f:
+            owner = f.read().strip()
+        if owner:
+            import machine
+            return machine.alive(int(owner))
         return (now or time.time()) - os.path.getmtime(PAUSE) < PAUSE_AT_MOST
-    except OSError:
+    except (OSError, ValueError):
         return False
+
+
+def replaying():
+    """Does a tool that compares or records games play one now? On 2026-12-25 a pause ended after its hour while
+    recordings were to be made."""
+    if os.name != "nt":
+        return False
+    import msvcrt
+    import machine
+    for path in glob.glob(os.path.join(machine.STATE, "slots", "slot*.lock")):
+        try:
+            with open(path, "a+") as f:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            return True
+    return False
+
+
+QUIET = 20  # seconds without a game of a round, after which it is over
 
 
 LEAST_SPACE = 5.0  # GB
@@ -503,12 +533,15 @@ def nearly_full(*paths):
 
 def wait_while_paused(tag, step=2):
     """Between two mutants. The file PAUSED<tag> says that this lane is quiet."""
-    if not pause_wanted():
+    if not pause_wanted() and not replaying():
         return 0
     start, mine = time.time(), "%sD%s" % (PAUSE, tag)
     open(mine, "w").close()
     print("lane%s: paused" % tag, flush=True)
-    while pause_wanted():
+    last = time.time() if replaying() else 0
+    while pause_wanted() or time.time() - last < QUIET:
+        if replaying():
+            last = time.time()
         time.sleep(step)
     os.remove(mine)
     print("lane%s: goes on after %.0fs" % (tag, time.time() - start), flush=True)
@@ -557,6 +590,11 @@ def reproduces(args, tree, tag, *rest):
     return False
 
 
+def private_folder(tree):
+    import machine
+    return os.path.join(machine.TEMP or os.path.dirname(tree), os.path.basename(tree) + "-game")
+
+
 def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time, tree, tag):
     """Runs the plan in one source tree. tag names its exe, files and folders."""
     pending = os.path.join(out, "pending%s.json" % tag)
@@ -564,6 +602,9 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
     results_path = os.path.join(out, "results%s.jsonl" % tag)
     done = {r["id"] for r in settled(load_results(out), read_ids(getattr(args, "again", None)))}
     exe = exe_of(tree)
+    source = args.game_dir  # a planted fault never plays in the game's own folder
+    gamefiles.check(source)
+    args.game_dir = gamefiles.private(source, private_folder(tree))
     game_exe = os.path.join(args.game_dir, "re3_mutant%s.exe" % tag)
     userfiles = "mutation%s" % tag
     last = os.path.join(out, "last_mutant%s.csv" % tag)
@@ -626,11 +667,16 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
                     for attempt in (1, 2):
                         if os.path.exists(last):
                             os.remove(last)
+                        gamefiles.refresh(source, args.game_dir)
                         # generous: with several lanes the machine is busy, and a slow run must
                         # not pass for a hang
                         timed_out, _ = run_game(game_exe, args.game_dir,
                                                 harness_args(runs_desc[str(k)], seed, args.frames, last, expect, userfiles),
                                                 6 * base_time[(k, seed)] + 60)
+                        wrote = gamefiles.refresh(source, args.game_dir)
+                        if wrote:
+                            rec["wrote"] = sorted(set(rec.get("wrote", []) + wrote))
+                        gamefiles.check(source)
                         outcome = "timeout" if timed_out else trace_outcome(last)
                         if outcome not in ("timeout", "incomplete"):
                             break

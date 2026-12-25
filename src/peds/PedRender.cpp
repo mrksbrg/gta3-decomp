@@ -1,0 +1,200 @@
+#include "common.h"
+
+#include "main.h"
+#include "Pools.h"
+#include "Particle.h"
+#include "RpAnimBlend.h"
+#include "Bones.h"
+#include "Ped.h"
+#include "AnimBlendAssociation.h"
+#include "Fire.h"
+#include "DMAudio.h"
+#include "General.h"
+#include "VisibilityPlugins.h"
+#include "HandlingMgr.h"
+#include "Replay.h"
+#include "Radar.h"
+#include "PedPlacement.h"
+#include "Shadows.h"
+#include "Weather.h"
+#include "ZoneCull.h"
+#include "Population.h"
+#include "Pad.h"
+#include "Phones.h"
+#include "TrafficLights.h"
+#include "CopPed.h"
+#include "Script.h"
+#include "CarCtrl.h"
+#include "Garages.h"
+#include "WaterLevel.h"
+#include "Timecycle.h"
+#include "ParticleObject.h"
+#include "Floater.h"
+#include "Range2D.h"
+#include "Wanted.h"
+#include "SaveBuf.h"
+
+void
+CPed::PreRender(void)
+{
+	CShadows::StoreShadowForPed(this,
+		CTimeCycle::m_fShadowDisplacementX[CTimeCycle::m_CurrentStoredValue], CTimeCycle::m_fShadowDisplacementY[CTimeCycle::m_CurrentStoredValue],
+		CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue], CTimeCycle::m_fShadowFrontY[CTimeCycle::m_CurrentStoredValue],
+		CTimeCycle::m_fShadowSideX[CTimeCycle::m_CurrentStoredValue], CTimeCycle::m_fShadowSideY[CTimeCycle::m_CurrentStoredValue]);
+
+#ifdef PED_SKIN
+	if(IsClumpSkinned(GetClump())){
+		UpdateRpHAnim();
+
+		if(bBodyPartJustCameOff && m_bodyPartBleeding == PED_HEAD){
+			// scale head to 0 if shot off
+			RpHAnimHierarchy *hier = GetAnimHierarchyFromSkinClump(GetClump());
+			int32 idx = RpHAnimIDGetIndex(hier, ConvertPedNode2BoneTag(PED_HEAD));
+			RwMatrix *head = &RpHAnimHierarchyGetMatrixArray(hier)[idx];
+			RwV3d zero = { 0.0f, 0.0f, 0.0f };
+			RwMatrixScale(head, &zero, rwCOMBINEPRECONCAT);
+		}
+	}
+#endif
+
+	if (bBodyPartJustCameOff && bIsPedDieAnimPlaying && m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3) {
+		CVector bloodDir(0.0f, 0.0f, 0.0f);
+		CVector bloodPos(0.0f, 0.0f, 0.0f);
+
+		TransformToNode(bloodPos, m_bodyPartBleeding);
+
+		switch (m_bodyPartBleeding) {
+			case PED_HEAD:
+				bloodDir = 0.1f * GetUp();
+				break;
+			case PED_UPPERARML:
+				bloodDir = 0.04f * GetUp() - 0.04f * GetRight();
+				break;
+			case PED_UPPERARMR:
+				bloodDir = 0.04f * GetUp() - 0.04f * GetRight();
+				break;
+			case PED_UPPERLEGL:
+				bloodDir = 0.04f * GetUp() + 0.05f * GetForward();
+				break;
+			case PED_UPPERLEGR:
+				bloodDir = 0.04f * GetUp() + 0.05f * GetForward();
+				break;
+			default:
+				bloodDir = CVector(0.0f, 0.0f, 0.0f);
+				break;
+		}
+
+		for(int i = 0; i < 4; i++)
+			CParticle::AddParticle(PARTICLE_BLOOD_SPURT, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+	}
+	if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f) {
+		if ((TheCamera.GetPosition() - GetPosition()).Magnitude() < 25.0f) {
+			bool doSplashUp = true;
+			CColModel *ourCol = CModelInfo::GetColModel(GetModelIndex());
+			CVector speed = FindPlayerSpeed();
+
+			if (Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f) {
+				if (!OnGround() && m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
+					if (!IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED)) {
+						doSplashUp = false;
+					}
+				} else
+					doSplashUp = false;
+			} else
+				doSplashUp = false;
+
+			if (doSplashUp && ourCol->numSpheres > 0) {
+				for(int i = 0; i < ourCol->numSpheres; i++) {
+					CColSphere *sphere = &ourCol->spheres[i];
+					CVector splashPos;
+					switch (sphere->piece) {
+						case PEDPIECE_LEFTARM:
+						case PEDPIECE_RIGHTARM:
+						case PEDPIECE_HEAD:
+							splashPos = GetMatrix() * ourCol->spheres[i].center;
+							splashPos.z += 0.7f * sphere->radius;
+							splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+							splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+							CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
+							break;
+						default:
+							break;
+					}
+				}
+			}
+		}
+	}
+}
+
+void
+CPed::Render(void)
+{
+	if (bInVehicle && m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR) {
+		if (!bRenderPedInCar)
+			return;
+
+		float camDistSq = (TheCamera.GetPosition() - GetPosition()).MagnitudeSqr();
+		if (camDistSq > SQR(25.0f * TheCamera.LODDistMultiplier))
+			return;
+	}
+
+	CEntity::Render();
+
+#ifdef PED_SKIN
+	if(IsClumpSkinned(GetClump())){
+		renderLimb(PED_HEAD);
+		renderLimb(PED_HANDL);
+		renderLimb(PED_HANDR);
+	}
+	if(m_pWeaponModel && IsClumpSkinned(GetClump())){
+		RpHAnimHierarchy *hier = GetAnimHierarchyFromSkinClump(GetClump());
+		int idx = RpHAnimIDGetIndex(hier, m_pFrames[PED_HANDR]->nodeID);
+		RwMatrix *mat = &RpHAnimHierarchyGetMatrixArray(hier)[idx];
+		RwFrame *frame = RpAtomicGetFrame(m_pWeaponModel);
+		*RwFrameGetMatrix(frame) = *mat;
+		RwFrameUpdateObjects(frame);
+		RpAtomicRender(m_pWeaponModel);
+	}
+#endif
+}
+
+#ifdef PED_SKIN
+static RpMaterial*
+SetLimbAlphaCB(RpMaterial *material, void *data)
+{
+	((RwRGBA*)RpMaterialGetColor(material))->alpha = *(uint8*)data;
+	return material;
+}
+
+void
+CPed::renderLimb(int node)
+{
+	RpHAnimHierarchy *hier = GetAnimHierarchyFromSkinClump(GetClump());
+	int idx = RpHAnimIDGetIndex(hier, m_pFrames[node]->nodeID);
+	RwMatrix *mat = &RpHAnimHierarchyGetMatrixArray(hier)[idx];
+	CPedModelInfo *mi = (CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+	RpAtomic *atomic;
+	switch(node){
+	case PED_HEAD:
+		atomic = mi->getHead();
+		break;
+	case PED_HANDL:
+		atomic = mi->getLeftHand();
+		break;
+	case PED_HANDR:
+		atomic = mi->getRightHand();
+		break;
+	default:
+		return;
+	}
+	if(atomic == nil)
+		return;
+
+	RwFrame *frame = RpAtomicGetFrame(atomic);
+	*RwFrameGetMatrix(frame) = *mat;
+	RwFrameUpdateObjects(frame);
+	int alpha = CVisibilityPlugins::GetClumpAlpha(GetClump());
+	RpGeometryForAllMaterials(RpAtomicGetGeometry(atomic), SetLimbAlphaCB, &alpha);
+	RpAtomicRender(atomic);
+}
+#endif

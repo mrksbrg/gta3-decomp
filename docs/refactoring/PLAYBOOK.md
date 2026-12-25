@@ -362,6 +362,64 @@ Same evidence as Recipe A, without its exception for callers: every changed line
 
 ---
 
+## Recipe C - Case to Function
+
+**Use when:** a function is one very big `switch` whose cases hold the logic, such as `CPed::ProcessObjective`, and its
+helpers have to go to another file in the end. Smaller blocks inside a case: Recipe E.
+
+**How:** two commits for each case.
+
+1. The whole case, from after its label to its `break;`, moves **word by word** into a new member function of the
+   class, in the same file, directly above the function it came from. `step.py --recipe C --function <the function with the switch> --commit`.
+   - Without a `return;` in the case the function is `void`, and the call reads `case X: DoX(args); break;`.
+   - With one, the function returns `bool`, which says whether the caller goes on: a `break;` that leaves the switch
+     becomes `return true;`, a `return;` becomes `return false;`. The call reads `if(!DoX(args)) return;`, then `break;`.
+   - The parameters have the names of the variables they get: at most four of them, and at most two outputs, the returned value included.
+   - The class's header changes by that one declaration and nothing else: no `private:`, no comment. It is not
+     virtual, and its name occurs nowhere else under `src/` or `vendor/`. Only here it need not use a private member.
+2. Recipe S moves the function, with the `static` helpers that only it calls, to a new file. Several cases may share one split.
+
+**A series for it.** The first commits often lower the score, and only the split raises it. So judge them together:
+
+```sh
+python tools/refactoring/series.py open --file src/peds/PedObjective.cpp --cases CPed::ProcessObjective
+python tools/refactoring/step.py --series <id> --recipe C --function CPed::ProcessObjective --commit   # one or more cases
+python tools/refactoring/step.py --series <id> --recipe S --function CPed::ProcessObjective --commit   # one split, the last step
+python tools/refactoring/series.py close
+```
+
+- It holds only Recipe C steps of this one function, and at its end one split. The split moves out exactly the functions that
+  those steps have made, with the `static` helpers that only they call, into one new .cpp file.
+- Each step keeps its own evidence. Only the score waits for `close`: the old file must be higher than at the opening, and
+  the new one not below the old one's score at the opening. Otherwise every step is reverted, the split included.
+- Without the split it cannot be closed; `close --undo` takes the steps back. While it is open, no round lets the branch pass.
+
+**Not:** a case that runs on into the next one, or that the one before runs on into; a `goto` or a label in the
+case; a `continue` of a loop around the switch; a `return` with a value. `cases.py` checks all of this.
+
+**Evidence for the first commit**, one of these: identical code; *Replayed lines*, if runs execute every line and use its
+result; or, where no run executes a line, the same machine code when the compiler puts the function back (`putback.py`, which
+`step.py` asks itself). That the text says the same is not enough there. The step is replayed in any case.
+
+```cpp
+// before
+	case OBJECTIVE_GUARD_ATTACK:
+	{
+		if(m_pedInObjective){
+			// ... 14 lines ...
+		}else
+			RestorePreviousObjective();
+		break;
+	}
+
+// after
+	case OBJECTIVE_GUARD_ATTACK:
+		GuardAgainstIntruder(distWithTarget);
+		break;
+```
+
+---
+
 ## Recipe H - Share a Copied Helper
 
 **Use when:** a split (Recipe S, point 4) has copied a `static` function, and the copies have to stay one function.
@@ -604,7 +662,10 @@ python tools/refactoring/replayed.py                       # only this check: wh
   the same whatever the line does. So ask of every changed line that works out a value: does a line that a known run
   executes read it afterwards, and does that change the game, the picture or a random number? If it is only read behind a
   condition that no known run fulfils, the line counts as **not executed**: it needs identical code or a
-  new run. The tools do not notice this yet, so look yourself and write one line about it in the commit message.
+  new run. Look yourself and write one line about it in the commit message. Before a pull request two tools look, too:
+  `putback.py COMMIT...` lets the compiler put the new helper back into its caller and compares the machine code. If that
+  is identical, the lines mean the same, used or not, and nothing more is asked. It is no evidence for the game's own
+  code, so the replay is still needed. `noticed.py BRANCH --proven COMMIT...` plays the rest with wrong values.
 - **Not covered:** code that `#if` switches off, splits.
 - Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
   and writes the count into the commit. Reread such a diff twice.
@@ -689,7 +750,7 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 12:40 | win | Recipe S may move enums, structs, typedefs, inline functions and the #defines they use, which both files need, to one new header, unchanged. The compiled code of such a split is always compared. | Splits of AudioLogicVehicle, AudioLogicScriptObject and Renderer were refused only because both halves need such declarations. Tried on all three: accepted with the header, refused with one changed enum value or another order. All 130 earlier splits pass as before. |
 | 2026-12-24 13:50 | win | Three gaps in the checks: (1) a whole `#if` block that moves into a helper right above its function is compared under the other settings too; (2) in a split, a warning that moved with its line is not new, counted against the original before the split; (3) a constant with a constructor may stand in a new file inside one more `#if` than in the original. | (1) The order of the lines in the file stayed the same, so a step passed although its other half no longer compiled. (2) and (3) refused splits that were right (`re3.cpp`, `Frontend.cpp`). |
 | 2026-12-24 14:05 | win | Nine more runs (131 in all): saving, loading and a new game; arrests, deaths and failed missions; cameras of scripts and looking behind; low roofs; garages; the cinematic camera. The key F12 (a screenshot) is no longer pressed. | They execute 2,043 more places in the code (52,454 to 54,497 of 78,806), most of them in `Garages.cpp`, `Camera.cpp`, `GenericGameStorage.cpp` and `Pools.cpp`. Each repeats exactly, also with disturbed timing. Of the 122 runs before, 119 stay the same with the longer harness; the three that pressed F12 were recorded again. |
-| 2026-12-24 14:10 | win | On the replay computer the tools put temporary files in `E:/gta3-temp`, one folder per run, removed at its end. Replays, rounds and mutation runs stop with a clear message when a drive they write to has less than 5 GB free. Other computers: `"temp_dir"` and `"least_space_gb"` in `build/refactoring-machine.json`; without `temp_dir` nothing changes there. | Old temporary files had filled the system drive with 26 GB. Only the environment of our own processes changes, no system setting. |
+| 2026-12-24 14:10 | win | On the replay computer the tools put temporary files in a folder on a second drive, one folder per run, removed at its end. Replays, rounds and mutation runs stop with a clear message when a drive they write to has less than 5 GB free. Other computers: `"temp_dir"` and `"least_space_gb"` in `build/refactoring-machine.json`; without `temp_dir` nothing changes there. | Old temporary files had filled the system drive with 26 GB. Only the environment of our own processes changes, no system setting. |
 | 2026-12-24 14:30 | win | `replayed.py` tells functions of the same name apart by the types of their parameters; those with the same types too (two versions behind `#if` and `#else`) prove nothing. The lines of a split-off file are followed from the commit before the split, also after a rebase. | It stopped at `CPed::SetObjective`, and where two overloads changed in one commit it gave one the runs of the other. |
 | 2026-12-24 14:30 | win | A helper taken out of an `#if` block stands inside the same `#if`; a split-off file is compiled with the switches it mentions, both ways, before the commit. `everyswitch.py BRANCH` (about 5 minutes, Windows) before every pull request: it turns each switch the other way, one at a time. BROKEN has to be repaired first, TO READ is for a person. | Nine files no longer compiled in another setting. The normal build, the replays and `identical.py` do not see it. |
 | 2026-12-24 15:00 | win | A step may move an enum from inside a function to file level in the same .cpp file, so that a helper can use it (`enums.py`): the same enumerators, order and values, token by token; its names stand nowhere else in the preprocessed file; the same `#if` around it. The rest of the step is judged as usual. | An enum makes no code. It opens `FindSection` in `FileLoaderObjects.cpp` and two series in `FileLoaderScene.cpp`; tried on the first with `section` given by reference (`find-section.patch`): identical code, and runs execute every line. Three other spellings, with the section returned, compile to other code. |
@@ -730,3 +791,8 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 14:26 | win | The header of a split may define a type whose name another .cpp file has, too, if no build compiles both: each stands whole in `#ifdef AUDIO_OAL` or `#ifdef AUDIO_MSS`, and the build files choose one of them. | For `tMP3Entry` in `sampman_oal.cpp` and `sampman_miles.cpp`. |
 | 2026-12-25 14:33 | win | Five more runs (162 in all), s102 to s106: the signs with running text, effects and glass, peds who look on, peds who follow a leader, and scraping along peds. The newer map is still that of 7a4464be, with these runs. | Made by lane lap2. They execute 445 more places of the original (58,134 to 58,579 of 78,806). Each repeats exactly, also with delays, and notices a planted fault. Run s102 (signs) plays otherwise in the build that measures, so it is played in every round but proves nothing in `replayed.py`, like s91. In s105 two planted faults do not show, so these places do not count as used: the condition in `PedLeader.cpp` for a follower who leaves the car, and the 3000 ms wait in `PedFormation.cpp`. |
 | 2026-12-25 14:40 | win | A function whose old text got the warning "may be read before it is set" does not need identical code any more if the step makes the warning go away: `logic.py` finds both the same, the new text gives no such warning, and the step does not newly take the variable's address, bind a reference to it or hand it to a function that takes one. | Asked for by lane lap1: in `CMenuManager::Draw` the compiler warns of `columnWidth` and `headerHeight` until `if(!custom)` is an `else`. Planted: a variable that stays unset while its address or a reference to it silences the warning, and one that gets a value it never had: refused. |
+| 2026-12-25 15:57 | lap1, win | `putback.py`: a step's new static or member function is put back into its caller by the compiler (`__forceinline`, with `/Ob1`, `/O1 /Ob1`, `/Od /Ob1` or no other options), and the machine code is compared with that before the step. A pass answers "Executed is not used" for that step. It does not replace the replay, and "says nothing" is no fault. A step that also puts its functions into new files is compared in two: in the old file, then as a plain split. | Drafted by lane lap1. Eleven kinds of planted fault are refused, among them a helper that stays a call. |
+| 2026-12-25 16:52 | win | Recipe C: a whole `case` of a `switch` may go to a new function, in two commits per case. The new function may be declared by one header line although it uses no private member, and the machine code must be the same with the function put back (`putback.py`). | For the long switches in `PedObjective.cpp`. Planted: a second header line, a comment, `virtual`, other words, a name in use: all refused. |
+| 2026-12-25 16:52 | win | The game's own files are checked before and after every game (`gamefiles.py`), and a planted fault plays in a full copy of the game per worker, which is put right around each game. A result says in `wrote` which files a fault changed. If more than three baselines have drifted in one round, the round stops and records nothing again. | A planted fault in `WaterLevel.cpp` made the game write its own `data/waterpro.dat` on 2026-12-25 at 15:34. The original build then drew other water, so about 100 baselines "had drifted" and were recorded again, and a round "passed" against them. That round does not count and is played again. The original file is back. |
+| 2026-12-25 19:01 | win | A pause of the mutation tests lasts as long as the program that asked for it, and never ends while a game of a round plays. | It ended by itself after an hour, on 2026-12-25 at 16:40, so mutants played while the damaged game file was being looked into. |
+| 2026-12-25 19:06 | win | A series for whole cases of a switch (`series.py open --cases`): Recipe C steps of one function, and one split as the last step. | On `PedObjective.cpp` the first commit of each pair lowers the score (3.69 to 3.49 after three) and only the split raises it (3.82), and no series could hold a split. Planted: no split, a split that takes another function along or leaves one, a step in another file or of another recipe, a lower score at the end, a new file below the old one: all refused or undone. |

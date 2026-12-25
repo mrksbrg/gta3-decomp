@@ -442,6 +442,17 @@ void CReplay::StorePedAnimation(CPed *ped, CStoredAnimationState *state)
 	}
 }
 
+static void StoreCallbackID(CAnimBlendAssociation* assoc, uint8& callbackID)
+{
+	if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH || assoc->callbackType == CAnimBlendAssociation::CB_DELETE) {
+		callbackID = FindCBFunctionID(assoc->callback);
+		if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH)
+			callbackID |= 0x80;
+	}else{
+		callbackID = 0;
+	}
+}
+
 void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
 {
 	for (int i = 0; i < NUM_MAIN_ANIMS_IN_REPLAY; i++){
@@ -455,13 +466,7 @@ void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState
 			state->aBlendDelta[i] = 127.0f / 32.0f * Clamp(assoc->blendDelta, -16.0f, 16.0f);
 #endif
 			state->aFlags[i] = assoc->flags;
-			if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH || assoc->callbackType == CAnimBlendAssociation::CB_DELETE) {
-				state->aFunctionCallbackID[i] = FindCBFunctionID(assoc->callback);
-				if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH)
-					state->aFunctionCallbackID[i] |= 0x80;
-			}else{
-				state->aFunctionCallbackID[i] = 0;
-			}
+			StoreCallbackID(assoc, state->aFunctionCallbackID[i]);
 		}else{
 			state->aAnimId[i] = ANIM_STD_NUM;
 			state->aCurTime[i] = 0;
@@ -481,13 +486,7 @@ void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState
 			state->aBlendDelta2[i] = 127.0f / 16.0f * Clamp(assoc->blendDelta, -16.0f, 16.0f);
 #endif
 			state->aFlags2[i] = assoc->flags;
-			if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH || assoc->callbackType == CAnimBlendAssociation::CB_DELETE) {
-				state->aFunctionCallbackID2[i] = FindCBFunctionID(assoc->callback);
-				if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH)
-					state->aFunctionCallbackID2[i] |= 0x80;
-			}else{
-				state->aFunctionCallbackID2[i] = 0;
-			}
+			StoreCallbackID(assoc, state->aFunctionCallbackID2[i]);
 		}
 		else {
 			state->aAnimId2[i] = ANIM_STD_NUM;
@@ -574,6 +573,16 @@ void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
 	}
 }
 
+static void SetAnimCallback(CAnimBlendAssociation* anim, uint8 callback, CPed *ped)
+{
+	if (!callback)
+		anim->callbackType = CAnimBlendAssociation::CB_NONE;
+	else if (callback & 0x80)
+		anim->SetFinishCallback(FindCBFunction(callback & 0x7F), ped);
+	else
+		anim->SetDeleteCallback(FindCBFunction(callback & 0x7F), ped);
+}
+
 void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -604,13 +613,7 @@ void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationSt
 		anim->SetBlend(state->aBlendAmount[i], 1.0f);
 #endif
 		anim->flags = state->aFlags[i];
-		uint8 callback = state->aFunctionCallbackID[i];
-		if (!callback)
-			anim->callbackType = CAnimBlendAssociation::CB_NONE;
-		else if (callback & 0x80)
-			anim->SetFinishCallback(FindCBFunction(callback & 0x7F), ped);
-		else
-			anim->SetDeleteCallback(FindCBFunction(callback & 0x7F), ped);
+		SetAnimCallback(anim, state->aFunctionCallbackID[i], ped);
 	}
 	for (int i = 0; i < NUM_PARTIAL_ANIMS_IN_REPLAY; i++) {
 		if (state->aAnimId2[i] == ANIM_STD_NUM)
@@ -633,13 +636,7 @@ void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationSt
 		anim->SetBlend(state->aBlendAmount2[i], 1.0f);
 #endif
 		anim->flags = state->aFlags2[i];
-		uint8 callback = state->aFunctionCallbackID2[i];
-		if (!callback)
-			anim->callbackType = CAnimBlendAssociation::CB_NONE;
-		else if (callback & 0x80)
-			anim->SetFinishCallback(FindCBFunction(callback & 0x7F), ped);
-		else
-			anim->SetDeleteCallback(FindCBFunction(callback & 0x7F), ped);
+		SetAnimCallback(anim, state->aFunctionCallbackID2[i], ped);
 	}
 }
 
@@ -797,6 +794,26 @@ void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressI
 		((CBoat*)vehicle)->m_bIsAnchored = false;
 }
 
+static void RemoveVehicleInSlot(int i)
+{
+	CVehicle* v = CPools::GetVehiclePool()->GetSlot(i);
+	if (!v)
+		return;
+	/* Removing vehicles not present in this frame. */
+	CWorld::Remove(v);
+	delete v;
+}
+
+static void RemovePedInSlot(int i)
+{
+	CPed* p = CPools::GetPedPool()->GetSlot(i);
+	if (!p)
+		return;
+	/* Removing peds not present in this frame. */
+	CWorld::Remove(p);
+	delete p;
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -837,14 +854,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_VEHICLE:
 		{
 			tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&ptr[offset];
-			for (int i = vehicle_min_index; i < vp->index; i++) {
-				CVehicle* v = CPools::GetVehiclePool()->GetSlot(i);
-				if (!v)
-					continue;
-				/* Removing vehicles not present in this frame. */
-				CWorld::Remove(v);
-				delete v;
-			}
+			for (int i = vehicle_min_index; i < vp->index; i++)
+				RemoveVehicleInSlot(i);
 			vehicle_min_index = vp->index + 1;
 			CVehicle* v = CPools::GetVehiclePool()->GetSlot(vp->index);
 			CVehicle* new_v;
@@ -900,14 +911,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_PED_UPDATE:
 		{
 			tPedUpdatePacket* pu = (tPedUpdatePacket*)&ptr[offset];
-			for (int i = ped_min_index; i < pu->index; i++) {
-				CPed* p = CPools::GetPedPool()->GetSlot(i);
-				if (!p)
-					continue;
-				/* Removing peds not present in this frame. */
-				CWorld::Remove(p);
-				delete p;
-			}
+			for (int i = ped_min_index; i < pu->index; i++)
+				RemovePedInSlot(i);
 			ped_min_index = pu->index + 1;
 			ProcessPedUpdate(CPools::GetPedPool()->GetSlot(pu->index), interpolation, buffer);
 			break;
@@ -977,22 +982,10 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		}
 	}
 	buffer->m_nOffset += 4;
-	for (int i = vehicle_min_index; i < CPools::GetVehiclePool()->GetSize(); i++) {
-		CVehicle* v = CPools::GetVehiclePool()->GetSlot(i);
-		if (!v)
-			continue;
-		/* Removing vehicles not present in this frame. */
-		CWorld::Remove(v);
-		delete v;
-	}
-	for (int i = ped_min_index; i < CPools::GetPedPool()->GetSize(); i++) {
-		CPed* p = CPools::GetPedPool()->GetSlot(i);
-		if (!p)
-			continue;
-		/* Removing peds not present in this frame. */
-		CWorld::Remove(p);
-		delete p;
-	}
+	for (int i = vehicle_min_index; i < CPools::GetVehiclePool()->GetSize(); i++)
+		RemoveVehicleInSlot(i);
+	for (int i = ped_min_index; i < CPools::GetPedPool()->GetSize(); i++)
+		RemovePedInSlot(i);
 	ProcessReplayCamera();
 	return false;
 }
@@ -1188,6 +1181,39 @@ void CReplay::StoreStuffInMem(void)
 #endif
 }
 
+static void RestorePlaneModel(CVehicle* vehicle, int mi)
+{
+	CVehicleModelInfo* info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(mi);
+	if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
+		vehicle->GetMatrix().Detach();
+		if (vehicle->m_rwObject){
+			if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
+				RwFrame* frame = RpAtomicGetFrame((RpAtomic*)vehicle->m_rwObject);
+				RpAtomicDestroy((RpAtomic*)vehicle->m_rwObject);
+				RwFrameDestroy(frame);
+			}
+			vehicle->m_rwObject = nil;
+		}
+	}else{
+		vehicle->DeleteRwObject();
+		int model_id = info->m_wheelId;
+		if (model_id != -1){
+			if ((vehicle->m_rwObject = CModelInfo::GetModelInfo(model_id)->CreateInstance())){
+				vehicle->GetMatrix().AttachRW(RwFrameGetMatrix(RpClumpGetFrame((RpClump*)vehicle->m_rwObject)), false);
+			}
+		}
+	}
+}
+
+static void ReloadModel(CEntity* entity, int mi)
+{
+	CStreaming::RequestModel(mi, 0);
+	CStreaming::LoadAllRequestedModels(false);
+	entity->m_rwObject = nil;
+	entity->m_modelIndex = -1;
+	entity->SetModelIndex(mi);
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1231,11 +1257,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (!ped)
 			continue;
 		int mi = ped->GetModelIndex();
-		CStreaming::RequestModel(mi, 0);
-		CStreaming::LoadAllRequestedModels(false);
-		ped->m_rwObject = nil;
-		ped->m_modelIndex = -1;
-		ped->SetModelIndex(mi);
+		ReloadModel(ped, mi);
 		ped->m_pVehicleAnim = nil;
 		ped->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, ped);
 		DMAudio.SetEntityStatus(ped->m_audioEntityId, TRUE);
@@ -1249,11 +1271,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (!vehicle)
 			continue;
 		int mi = vehicle->GetModelIndex();
-		CStreaming::RequestModel(mi, 0);
-		CStreaming::LoadAllRequestedModels(false);
-		vehicle->m_rwObject = nil;
-		vehicle->m_modelIndex = -1;
-		vehicle->SetModelIndex(mi);
+		ReloadModel(vehicle, mi);
 		if (mi == MI_DODO){
 			CAutomobile* dodo = (CAutomobile*)vehicle;
 			RpAtomicSetFlags((RpAtomic*)GetFirstObject(dodo->m_aCarNodes[CAR_WHEEL_LF]), 0);
@@ -1279,26 +1297,7 @@ void CReplay::RestoreStuffFromMem(void)
 		DMAudio.SetEntityStatus(vehicle->m_audioEntityId, TRUE);
 		CCarCtrl::UpdateCarCount(vehicle, false);
 		if ((mi == MI_AIRTRAIN || mi == MI_DEADDODO) && vehicle->m_rwObject){
-			CVehicleModelInfo* info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(mi);
-			if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
-				vehicle->GetMatrix().Detach();
-				if (vehicle->m_rwObject){
-					if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
-						RwFrame* frame = RpAtomicGetFrame((RpAtomic*)vehicle->m_rwObject);
-						RpAtomicDestroy((RpAtomic*)vehicle->m_rwObject);
-						RwFrameDestroy(frame);
-					}
-					vehicle->m_rwObject = nil;
-				}
-			}else{
-				vehicle->DeleteRwObject();
-				int model_id = info->m_wheelId;
-				if (model_id != -1){
-					if ((vehicle->m_rwObject = CModelInfo::GetModelInfo(model_id)->CreateInstance())){
-						vehicle->GetMatrix().AttachRW(RwFrameGetMatrix(RpClumpGetFrame((RpClump*)vehicle->m_rwObject)), false);
-					}
-				}
-			}
+			RestorePlaneModel(vehicle, mi);
 		}
 	}
 	PrintElementsInPtrList();
@@ -1308,11 +1307,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (!object)
 			continue;
 		int mi = object->GetModelIndex();
-		CStreaming::RequestModel(mi, 0);
-		CStreaming::LoadAllRequestedModels(false);
-		object->m_rwObject = nil;
-		object->m_modelIndex = -1;
-		object->SetModelIndex(mi);
+		ReloadModel(object, mi);
 		object->GetMatrix().m_attachment = nil;
 		if (RwObjectGetType(object->m_rwObject) == rpATOMIC)
 			object->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)object->m_rwObject)), false);
@@ -1323,11 +1318,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (!dummy)
 			continue;
 		int mi = dummy->GetModelIndex();
-		CStreaming::RequestModel(mi, 0);
-		CStreaming::LoadAllRequestedModels(false);
-		dummy->m_rwObject = nil;
-		dummy->m_modelIndex = -1;
-		dummy->SetModelIndex(mi);
+		ReloadModel(dummy, mi);
 		dummy->GetMatrix().m_attachment = nil;
 		if (RwObjectGetType(dummy->m_rwObject) == rpATOMIC)
 			dummy->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)dummy->m_rwObject)), false);

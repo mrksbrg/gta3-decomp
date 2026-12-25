@@ -59,6 +59,7 @@ SetSlowMotionVolume()
 	}
 }
 
+#ifdef GTA_PC
 static bool
 IsSwitchingToMP3Player(cMusicManager *manager)
 {
@@ -66,6 +67,7 @@ IsSwitchingToMP3Player(cMusicManager *manager)
 		&& manager->m_nNextTrack != STREAMED_SOUND_RADIO_MP3_PLAYER
 		&& ControlsManager.GetIsKeyboardKeyJustDown(rsF9);
 }
+#endif
 
 static bool
 CanUseRadio(cMusicManager *manager)

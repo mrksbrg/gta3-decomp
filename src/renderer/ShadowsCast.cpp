@@ -38,43 +38,55 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 		ASSERT( pEntity != NULL );
 
-		if ( nScanCode != CWorld::GetCurrentScanCode() )
+		if ( nScanCode == CWorld::GetCurrentScanCode() )
+			continue;
+
+		if ( !(pEntity->bUsesCollision && pEntity->IsBuilding()) )
+			continue;
+
+		pEntity->m_scanCode = CWorld::GetCurrentScanCode();
+
+		Bound = pEntity->GetBoundRect();
+
+		if ( !IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
+			continue;
+
+		if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
+			&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
 		{
-			if ( pEntity->bUsesCollision && pEntity->IsBuilding() )
-			{
-				pEntity->m_scanCode = CWorld::GetCurrentScanCode();
-
-				Bound = pEntity->GetBoundRect();
-
-				if ( IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
-				{
-					if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
-						&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
-					{
-						CastShadowEntity(pEntity,
-							fStartX, fStartY,
-							fEndX, fEndY,
-							pPosn,
-							fFrontX, fFrontY,
-							fSideX, fSideY,
-							nIntensity, nRed, nGreen, nBlue,
-							fZDistance, fScale, ppPolyBunch);
-					}
-				}
-			}
+			CastShadowEntity(pEntity,
+				fStartX, fStartY,
+				fEndX, fEndY,
+				pPosn,
+				fFrontX, fFrontY,
+				fSideX, fSideY,
+				nIntensity, nRed, nGreen, nBlue,
+				fZDistance, fScale, ppPolyBunch);
 		}
 	}
 }
 
 static bool
+IsAnyAbove(float a, float b, float c, float min)
+{
+	return a > min || b > min || c > min;
+}
+
+static bool
+IsAnyBelow(float a, float b, float c, float max)
+{
+	return a < max || b < max || c < max;
+}
+
+static bool
 IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVector &PointC, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
 {
-	return (PointA.x > MinX || PointB.x > MinX || PointC.x > MinX)
-	       && (PointA.x < MaxX || PointB.x < MaxX || PointC.x < MaxX)
-	       && (PointA.y > MinY || PointB.y > MinY || PointC.y > MinY)
-	       && (PointA.y < MaxY || PointB.y < MaxY || PointC.y < MaxY)
-	       && (PointA.z < MaxZ || PointB.z < MaxZ || PointC.z < MaxZ)
-	       && (PointA.z > MinZ || PointB.z > MinZ || PointC.z > MinZ);
+	return IsAnyAbove(PointA.x, PointB.x, PointC.x, MinX)
+	       && IsAnyBelow(PointA.x, PointB.x, PointC.x, MaxX)
+	       && IsAnyAbove(PointA.y, PointB.y, PointC.y, MinY)
+	       && IsAnyBelow(PointA.y, PointB.y, PointC.y, MaxY)
+	       && IsAnyBelow(PointA.z, PointB.z, PointC.z, MaxZ)
+	       && IsAnyAbove(PointA.z, PointB.z, PointC.z, MinZ);
 }
 
 static bool

@@ -647,15 +647,21 @@ CCoronas::DoSunAndMoon(void)
 	}
 }
 
+static bool
+IsCoronaBlocked(CRegisteredCorona *corona)
+{
+	return corona->LOScheck &&
+	   (CCoronas::SunBlockedByClouds && corona->id == CCoronas::SUN_CORONA ||
+	    !CWorld::GetIsLineOfSightClear(corona->coors, TheCamera.GetPosition(), true, false, false, false, false, false));
+}
+
 void
 CRegisteredCorona::Update(void)
 {
 	if(!registeredThisFrame)
 		alpha = 0;
 
-	if(LOScheck &&
-	   (CCoronas::SunBlockedByClouds && id == CCoronas::SUN_CORONA ||
-	    !CWorld::GetIsLineOfSightClear(coors, TheCamera.GetPosition(), true, false, false, false, false, false))){
+	if(IsCoronaBlocked(this)){
 		// Corona is blocked, fade out
 		fadeAlpha = Max(fadeAlpha - 15.0f*CTimer::GetTimeStep(), 0.0f);
 	}else if(offScreen){
@@ -703,6 +709,17 @@ IsBridgeFlash2On(void)
 	return CBridge::ShouldLightsBeFlashing() && (CTimer::GetTimeInMilliseconds() & 0x1FF) < 60;
 }
 
+static void
+UpdateFlicker(uint32 seed, bool &lightOn, bool &lightFlickering)
+{
+	if((CTimer::GetTimeInMilliseconds() ^ seed) & 0x60)
+		lightOn = true;
+	else
+		lightFlickering = true;
+	if((CTimer::GetTimeInMilliseconds()>>11 ^ seed) & 3)
+		lightOn = true;
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -739,21 +756,11 @@ CEntity::ProcessLightsForEntity(void)
 				lightOn = true;
 			break;
 		case LIGHT_FLICKER:
-			if((CTimer::GetTimeInMilliseconds() ^ m_randomSeed) & 0x60)
-				lightOn = true;
-			else
-				lightFlickering = true;
-			if((CTimer::GetTimeInMilliseconds()>>11 ^ m_randomSeed) & 3)
-				lightOn = true;
+			UpdateFlicker(m_randomSeed, lightOn, lightFlickering);
 			break;
 		case LIGHT_FLICKER_NIGHT:
 			if(CClock::GetHours() > 18 || CClock::GetHours() < 7 || CWeather::WetRoads > 0.5f){
-				if((CTimer::GetTimeInMilliseconds() ^ m_randomSeed) & 0x60)
-					lightOn = true;
-				else
-					lightFlickering = true;
-				if((CTimer::GetTimeInMilliseconds()>>11 ^ m_randomSeed) & 3)
-					lightOn = true;
+				UpdateFlicker(m_randomSeed, lightOn, lightFlickering);
 			}
 			break;
 		case LIGHT_FLASH1:
@@ -787,12 +794,7 @@ CEntity::ProcessLightsForEntity(void)
 			if(m_randomSeed > 16)
 				lightOn = true;
 			else{
-				if((CTimer::GetTimeInMilliseconds() ^ m_randomSeed*8) & 0x60)
-					lightOn = true;
-				else
-					lightFlickering = true;
-				if((CTimer::GetTimeInMilliseconds()>>11 ^ m_randomSeed*8) & 3)
-					lightOn = true;
+				UpdateFlicker(m_randomSeed*8, lightOn, lightFlickering);
 			}
 			break;
 		case LIGHT_RANDOM_FLICKER_NIGHT:
@@ -800,12 +802,7 @@ CEntity::ProcessLightsForEntity(void)
 				if(m_randomSeed > 16)
 					lightOn = true;
 				else{
-					if((CTimer::GetTimeInMilliseconds() ^ m_randomSeed*8) & 0x60)
-						lightOn = true;
-					else
-						lightFlickering = true;
-					if((CTimer::GetTimeInMilliseconds()>>11 ^ m_randomSeed*8) & 3)
-						lightOn = true;
+					UpdateFlicker(m_randomSeed*8, lightOn, lightFlickering);
 				}
 			}
 			break;

@@ -1293,3 +1293,272 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,CMenuMultiChoiceTwoLines::Draw,src/core/FrontEndControlsTwoLines.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsTwoLines.cpp: CMenuMultiChoiceTwoLines::Draw differs; CMenuMultiChoiceTwoLines::DrawHighlighted differs; CMenuMultiChoiceTwoLines::DrawNormal differs; DrawPlainOptions is new
 2026-12-25,,D,CMenuMultiChoiceTwoLines::Draw,src/core/FrontEndControlsTwoLines.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CMenuManager::PrintStats,src/core/Frontend.h src/core/FrontendPages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,cMusicManager::ServiceFrontEndMode,src/audio/MusicFrontEnd.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/SceneEdit.cpp:499 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef FIX_BUGS. Other settings do not prove it either: line 810 is outside the changed functions: #endif"
+2026-12-25,,P,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CRunningScript::ProcessCommands800To899,src/control/Script4.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CRunningScript::ProcessCommands500To599,src/control/Script3.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPostFX::Render,src/extras/postfx.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,IsTriangleInShadowBox,src/renderer/ShadowsCast.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ShadowsCast.cpp: CShadows::CastShadowEntity differs
+2026-12-25,,G,CShadows::CastShadowSectorList,src/renderer/ShadowsCast.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,G,CShadows::CastShadowSectorList,src/renderer/ShadowsCast.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,MoveFromRightRear,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,30a11fb501,S,split src/peds/PedWaitState.cpp off,src/peds/PedProcess.cpp src/peds/PedWaitState.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,c5479a1898,S,"split src/peds/PedEvade.cpp, src/peds/PedFlee.cpp, src/peds/PedHead.cpp, src/peds/PedSeek.cpp, src/peds/PedWalkAround.cpp, src/peds/PedWander.cpp off",src/peds/PedEvade.cpp src/peds/PedFlee.cpp src/peds/PedHead.cpp src/peds/PedMove.cpp src/peds/PedSeek.cpp src/peds/PedWalkAround.cpp src/peds/PedWander.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,ab6ad66e0a,S,split src/peds/PedInCar.cpp off,src/peds/PedCar.cpp src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,68e6bc654a,S,"split src/peds/PedCarriedWeapons.cpp, src/peds/PedFall.cpp, src/peds/PedFootsteps.cpp, src/peds/PedInterests.cpp, src/peds/PedJump.cpp, src/peds/PedNearby.cpp, src/peds/PedPhone.cpp, src/peds/PedPhysics.cpp, src/peds/PedRadio.cpp, src/peds/PedRender.cpp, src/peds/PedThreats.cpp off",src/peds/Ped.cpp src/peds/PedCarriedWeapons.cpp src/peds/PedFall.cpp src/peds/PedFootsteps.cpp src/peds/PedInterests.cpp src/peds/PedJump.cpp src/peds/PedNearby.cpp src/peds/PedPhone.cpp src/peds/PedPhysics.cpp src/peds/PedRadio.cpp src/peds/PedRender.cpp src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Wait,src/peds/PedWaitState.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::Wait,src/peds/PedWaitState.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::MoveHeadToLook,src/peds/PedHead.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::MoveHeadToLook,src/peds/PedHead.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPed::WarpPedIntoCar,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::WarpPedIntoCar,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetPedPositionInCar,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetPedPositionInCar,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,ForgetFinishedObjective,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetDraggedOutCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInCar.cpp:285 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/PedInCar.cpp with VC_PED_PORTS on: CPed::PedSetDraggedOutCarCB differs"
+2026-12-25,,D,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Avoid,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Avoid,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetEvasiveStep,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SetEvasiveStep,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Seek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Seek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Seek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Seek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Seek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetGetUp,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetDie,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetDie,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::~CPed,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::Idle,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::Idle,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Solicit,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::RestorePreviousState,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::CPed,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInterests.cpp:116 is in a function that changed, and the code of this build may have moved past it: #ifndef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/PedInterests.cpp with VC_PED_PORTS on: CPed::ScanForInterestingStuff differs"
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: IsPlayerLeftAloneBy is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: StopChasingPlayer is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: ChasePlayerOnFoot is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,P,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,P,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCopPed::SetArrestPlayer,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CCopPed::ProcessControl,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::ProcessControl differs
+2026-12-25,,E,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs; CCopPed::CopAI is new; CGeneral::GetRandomNumberInRange is gone; ShootFromRoadblock is new and 3 more
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs; CEntity::GetClump is gone
+2026-12-25,,D,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:343 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,E,CCopPed::ScanForCrimes,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickups::GenerateNewOne,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickups::GenerateNewOne differs
+2026-12-25,,E,CPickups::DoPickUpEffects,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPacManPickups::GeneratePMPickUps,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPacManPickups::GeneratePMPickUps differs
+2026-12-25,,D,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CreateVehicleForPlayback is new; CReplay::PlayBackThisFrameInterpolation differs; CReplay::PlayBackThisFrameInterpolation is gone
+2026-12-25,,D,CReplay::RetrieveDetailedPedAnimation,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CReplay::StoreDetailedPedAnimation,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RestoreStuffFromMem differs; RestoreVehicles is new; CReplay::RestoreStuffFromMem is gone
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,P,CRegisteredCorona::Update,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CRegisteredCorona::Update differs
+2026-12-25,,D,RenderCorona,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: RenderCorona differs
+2026-12-25,,D,ProcessKillCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; IsActorPairSelected is new
+2026-12-25,,E,CSceneEdit::Draw,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,P,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; ProcessGotoTarget is new
+2026-12-25,,D,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; ScrollModelId is new
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,D,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; ScrollModelId is new
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; IsActorPairSelected is gone
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintDevelopmentCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintTestingCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintRadioCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintSpecialThanks is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintTestingCredits is new; CCredits::Render differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:393 is in a function that changed, and the code of this build may have moved past it: #if GTA_VERSION >= GTA3_PC_11 && defined(DRAW_MENU_VERSION_TEXT). Other settings do not prove it either: not the same code in src/core/Frontend.cpp with ASPECT_RATIO_SCALE off: CMenuManager::Draw differs"
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,f4c73ea74c,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:393 is in a function that changed, and the code of this build may have moved past it: #if GTA_VERSION >= GTA3_PC_11 && defined(DRAW_MENU_VERSION_TEXT). Other settings do not prove it either: not the same code in src/core/Frontend.cpp with ASPECT_RATIO_SCALE off: CMenuManager::Draw differs"
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:526 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef SCROLLABLE_PAGES. Other settings do not prove it either: 4095 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, FIX_BUGS, LOAD_INI_SETTINGS, MISSION_REPLAY, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, RW_GL3, SCROLLABLE_PAGES, USE_DEBUG_SCRIPT_LOADER: more than 32"
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:543 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef SCROLLABLE_PAGES. Other settings do not prove it either: 4095 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, FIX_BUGS, LOAD_INI_SETTINGS, MISSION_REPLAY, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, RW_GL3, SCROLLABLE_PAGES, USE_DEBUG_SCRIPT_LOADER: more than 32"
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:566 is in a function that changed, and the code of this build may have moved past it: #ifdef USE_DEBUG_SCRIPT_LOADER. Other settings do not prove it either: not the same code in src/core/FrontendButtons.cpp with FIX_BUGS off: CMenuManager::ProcessButtonPresses differs"
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:621 is in a function that changed, and the code of this build may have moved past it: #ifdef USE_DEBUG_SCRIPT_LOADER. Other settings do not prove it either: not the same code in src/core/FrontendButtons.cpp with ASPECT_RATIO_SCALE off: CMenuManager::OpenSaveSlot is new"
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:614 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef CUSTOM_FRONTEND_OPTIONS. Other settings do not prove it either: 4095 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, FIX_BUGS, LOAD_INI_SETTINGS, MISSION_REPLAY, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, RW_GL3, SCROLLABLE_PAGES, USE_DEBUG_SCRIPT_LOADER: more than 32"
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:638 is in a function that changed, and the code of this build may have moved past it: #ifdef USE_DEBUG_SCRIPT_LOADER. Other settings do not prove it either: not the same code in src/core/FrontendButtons.cpp with PS2_LIKE_MENU on: CMenuManager::ProcessButtonPresses differs"
+2026-12-25,,D,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: ApplySelectedValue is new; CMenuManager::ProcessButtonPresses differs
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp: PickSkin leaves nothing in the object file, so the comparison says nothing about it"
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:615 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #if !defined RW_GL3. Other settings do not prove it either: 4095 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, FIX_BUGS, LOAD_INI_SETTINGS, MISSION_REPLAY, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, RW_GL3, SCROLLABLE_PAGES, USE_DEBUG_SCRIPT_LOADER: more than 32"
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:618 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef ASPECT_RATIO_SCALE. Other settings do not prove it either: 4095 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, FIX_BUGS, LOAD_INI_SETTINGS, MISSION_REPLAY, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, RW_GL3, SCROLLABLE_PAGES, USE_DEBUG_SCRIPT_LOADER: more than 32"
+2026-12-25,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-25,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:635 is in a function that changed, and the code of this build may have moved past it: #ifdef USE_DEBUG_SCRIPT_LOADER. Other settings do not prove it either: not the same code in src/core/FrontendButtons.cpp with CUSTOM_FRONTEND_OPTIONS off: CMenuManager::ProcessButtonPresses differs"
+2026-12-25,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-25,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:647 is in a function that changed, and the code of this build may have moved past it: #ifdef USE_DEBUG_SCRIPT_LOADER. Other settings do not prove it either: not the same code in src/core/FrontendButtons.cpp with PS2_LIKE_MENU on: CMenuManager::ProcessButtonPresses differs"
+2026-12-25,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:653 is in a function that changed, and the code of this build may have moved past it: #ifdef USE_DEBUG_SCRIPT_LOADER. Other settings do not prove it either: not the same code in src/core/FrontendButtons.cpp with PS2_LIKE_MENU on: CMenuManager::ProcessButtonPresses differs"
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintDevelopmentCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintTestingCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintRadioCredits is new; CCredits::Render differs
+2026-12-25,,E,CCredits::Render,src/renderer/Credits.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Credits.cpp: PrintSpecialThanks is new; CCredits::Render differs
+2026-12-25,,G,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs; CCopPed::CopAI is new; CGeneral::GetRandomNumberInRange is gone; ShootFromRoadblock is new and 3 more
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:377 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs; CEntity::GetClump is gone
+2026-12-25,,D,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:385 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: IsPlayerLeftAloneBy is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: StopChasingPlayer is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: ChasePlayerOnFoot is new; CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::MellowOutChaseSpeed,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCarAI::MakeWayForCarWithSiren,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: FloatPickupOnWater is new; CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickups::GenerateNewOne,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickups::GenerateNewOne differs
+2026-12-25,,D,CPacManPickups::GeneratePMPickUps,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPacManPickups::GeneratePMPickUps differs
+2026-12-25,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CreateVehicleForPlayback is new; CReplay::PlayBackThisFrameInterpolation differs; CReplay::PlayBackThisFrameInterpolation is gone
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RestoreStuffFromMem differs; RestoreVehicles is new; CReplay::RestoreStuffFromMem is gone
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,D,RenderCorona,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: RenderCorona differs
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:418 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: IsPlayerLeftAloneBy is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: StopChasingPlayer is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: ChasePlayerOnFoot is new; CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: FloatPickupOnWater is new; CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickups::GenerateNewOne,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickups::GenerateNewOne differs
+2026-12-25,,D,CPacManPickups::GeneratePMPickUps,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPacManPickups::GeneratePMPickUps differs
+2026-12-25,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CreateVehicleForPlayback is new; CReplay::PlayBackThisFrameInterpolation differs; CReplay::PlayBackThisFrameInterpolation is gone
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RestoreStuffFromMem differs; RestoreVehicles is new; CReplay::RestoreStuffFromMem is gone
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,D,RenderCorona,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: RenderCorona differs
+2026-12-25,,G,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,D,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/EmergencyPed.cpp: FacePatient is new; CGeneral::GetRadianAngleBetweenPoints is gone; CEmergencyPed::MedicAI is new; CEmergencyPed::MedicAI differs and 1 more
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CivilianPed.cpp: CCivilianPed::ProcessControl differs
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CTrafficLights::DisplayActualLight,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::DisplayActualLight differs; ShowPedLights is new
+2026-12-25,,E,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::ScanForLightsOnMap differs
+2026-12-25,,E,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,identical,19.44.35230,d06a7ceb3560,
