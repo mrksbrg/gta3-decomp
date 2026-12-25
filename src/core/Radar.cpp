@@ -303,6 +303,23 @@ FindAndDrawEntityBlip(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D
 }
 
 static void
+DrawBlipWithoutSprite(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D &out)
+{
+	switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+		case BLIP_CAR:
+		case BLIP_CHAR:
+		case BLIP_OBJECT:
+			if (!HasPlaceSprite(blipId)) {
+
+				FindAndDrawEntityBlip(blipId, blipEntity, in, out);
+			}
+			break;
+		default:
+			break;
+	}
+}
+
+static void
 DrawEntityBlips(CVector2D &in, CVector2D &out)
 {
 	CEntity *blipEntity = nil;
@@ -310,18 +327,7 @@ DrawEntityBlips(CVector2D &in, CVector2D &out)
 		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
 			continue;
 
-		switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
-			case BLIP_CAR:
-			case BLIP_CHAR:
-			case BLIP_OBJECT:
-				if (!HasPlaceSprite(blipId)) {
-
-					FindAndDrawEntityBlip(blipId, blipEntity, in, out);
-				}
-				break;
-			default:
-				break;
-		}
+		DrawBlipWithoutSprite(blipId, blipEntity, in, out);
 	}
 }
 
