@@ -13,6 +13,8 @@ src/d3d/xbox.cpp C4244: '=': conversion from '__int64' to 'rw::uint32', possible
 src/d3d/xbox.cpp C4838: conversion from 'rw::xbox::<unnamed-enum-D3DFMT_UNKNOWN>' to 'rw::uint32' requires a narrowing conversion
 src/engine.cpp C4244: '=': conversion from '__int64' to 'rw::uint32', possible loss of data
 src/extras/debugmenu.cpp C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+src/extras/harness.cpp C4267: 'initializing': conversion from 'size_t' to 'uint32', possible loss of data
+src/extras/harness.cpp C4805: '|': unsafe mix of type 'bool' and type 'int' in operation
 src/fakerw/fake.cpp C4244: 'initializing': conversion from 'rw::uintptr' to 'rw::uint32', possible loss of data
 src/gl/gl3raster.cpp C4065: switch statement contains 'default' but no 'case' labels
 src/gl/gl3raster.cpp C4101: 'in': unreferenced local variable
