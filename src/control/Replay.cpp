@@ -1205,6 +1205,15 @@ static void RestorePlaneModel(CVehicle* vehicle, int mi)
 	}
 }
 
+static void ReloadModel(CEntity* entity, int mi)
+{
+	CStreaming::RequestModel(mi, 0);
+	CStreaming::LoadAllRequestedModels(false);
+	entity->m_rwObject = nil;
+	entity->m_modelIndex = -1;
+	entity->SetModelIndex(mi);
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1248,11 +1257,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (!ped)
 			continue;
 		int mi = ped->GetModelIndex();
-		CStreaming::RequestModel(mi, 0);
-		CStreaming::LoadAllRequestedModels(false);
-		ped->m_rwObject = nil;
-		ped->m_modelIndex = -1;
-		ped->SetModelIndex(mi);
+		ReloadModel(ped, mi);
 		ped->m_pVehicleAnim = nil;
 		ped->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, ped);
 		DMAudio.SetEntityStatus(ped->m_audioEntityId, TRUE);
@@ -1266,11 +1271,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (!vehicle)
 			continue;
 		int mi = vehicle->GetModelIndex();
-		CStreaming::RequestModel(mi, 0);
-		CStreaming::LoadAllRequestedModels(false);
-		vehicle->m_rwObject = nil;
-		vehicle->m_modelIndex = -1;
-		vehicle->SetModelIndex(mi);
+		ReloadModel(vehicle, mi);
 		if (mi == MI_DODO){
 			CAutomobile* dodo = (CAutomobile*)vehicle;
 			RpAtomicSetFlags((RpAtomic*)GetFirstObject(dodo->m_aCarNodes[CAR_WHEEL_LF]), 0);
@@ -1306,11 +1307,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (!object)
 			continue;
 		int mi = object->GetModelIndex();
-		CStreaming::RequestModel(mi, 0);
-		CStreaming::LoadAllRequestedModels(false);
-		object->m_rwObject = nil;
-		object->m_modelIndex = -1;
-		object->SetModelIndex(mi);
+		ReloadModel(object, mi);
 		object->GetMatrix().m_attachment = nil;
 		if (RwObjectGetType(object->m_rwObject) == rpATOMIC)
 			object->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)object->m_rwObject)), false);
@@ -1321,11 +1318,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (!dummy)
 			continue;
 		int mi = dummy->GetModelIndex();
-		CStreaming::RequestModel(mi, 0);
-		CStreaming::LoadAllRequestedModels(false);
-		dummy->m_rwObject = nil;
-		dummy->m_modelIndex = -1;
-		dummy->SetModelIndex(mi);
+		ReloadModel(dummy, mi);
 		dummy->GetMatrix().m_attachment = nil;
 		if (RwObjectGetType(dummy->m_rwObject) == rpATOMIC)
 			dummy->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)dummy->m_rwObject)), false);
