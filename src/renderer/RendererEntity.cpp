@@ -125,10 +125,23 @@ IsObjectOrVehicleSwitchedOff(CEntity *e)
 }
 #endif
 
+static bool
+IsPedNotDrawnHere(CEntity *e)
+{
+	CPed *ped;
+#ifndef MASTER
+	if(gbDontRenderPeds)
+		return true;
+#endif
+	ped = (CPed*)e;
+	if(ped->m_nPedState == PED_DRIVING)
+		return true;
+	return false;
+}
+
 void
 CRenderer::RenderOneNonRoad(CEntity *e)
 {
-	CPed *ped;
 	bool resetLights;
 
 #ifndef MASTER
@@ -148,12 +161,7 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 	}else
 #endif
 	if(e->IsPed()){
-#ifndef MASTER
-		if(gbDontRenderPeds)
-			return;
-#endif
-		ped = (CPed*)e;
-		if(ped->m_nPedState == PED_DRIVING)
+		if(IsPedNotDrawnHere(e))
 			return;
 	}
 #ifndef MASTER
