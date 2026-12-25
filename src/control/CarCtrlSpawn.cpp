@@ -403,6 +403,13 @@ SetFirstRouteNodes(CAutomobile *pVehicle, int32 curNodeId, int32 nextNodeId)
 	pVehicle->AutoPilot.m_nNextRouteNode = nextNodeId;
 }
 
+static bool
+AreAllAllowedCarsInUse()
+{
+	return CCarCtrl::NumFiretrucksOnDuty + CCarCtrl::NumAmbulancesOnDuty + CCarCtrl::NumParkedCars +
+		CCarCtrl::NumMissionCars + CCarCtrl::NumLawEnforcerCars + CCarCtrl::NumRandomCars >= CCarCtrl::MaxNumberOfCarsInUse;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -415,7 +422,7 @@ CCarCtrl::GenerateOneRandomCar()
 	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
 	if (NumRandomCars >= pPlayer->m_nTrafficMultiplier * CarDensityMultiplier * CIniFile::CarNumberMultiplier)
 		return;
-	if (NumFiretrucksOnDuty + NumAmbulancesOnDuty + NumParkedCars + NumMissionCars + NumLawEnforcerCars + NumRandomCars >= MaxNumberOfCarsInUse)
+	if (AreAllAllowedCarsInUse())
 		return;
 	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
 	int carClass;
