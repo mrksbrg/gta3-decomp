@@ -422,6 +422,16 @@ CStreaming::Update(void)
 	}
 }
 
+static void
+AddToCdChain(int id, CDirectory::DirectoryInfo &direntry, int imgSelector, int &lastID)
+{
+	direntry.offset |= imgSelector;
+	CStreaming::ms_aInfoForModel[id].SetCdPosnAndSize(direntry.offset, direntry.size);
+	if(lastID != -1)
+		CStreaming::ms_aInfoForModel[lastID].m_nextID = id;
+	lastID = id;
+}
+
 void
 CStreaming::LoadCdDirectory(void)
 {
@@ -496,11 +506,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 					debug("%s appears more than once in %s\n", direntry.name, dirname);
 					lastID = -1;
 				}else{
-					direntry.offset |= imgSelector;
-					ms_aInfoForModel[modelId].SetCdPosnAndSize(direntry.offset, direntry.size);
-					if(lastID != -1)
-						ms_aInfoForModel[lastID].m_nextID = modelId;
-					lastID = modelId;
+					AddToCdChain(modelId, direntry, imgSelector, lastID);
 				}
 			}else{
 #ifdef FIX_BUGS
@@ -519,11 +525,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 				debug("%s appears more than once in %s\n", direntry.name, dirname);
 				lastID = -1;
 			}else{
-				direntry.offset |= imgSelector;
-				ms_aInfoForModel[txdId + STREAM_OFFSET_TXD].SetCdPosnAndSize(direntry.offset, direntry.size);
-				if(lastID != -1)
-					ms_aInfoForModel[lastID].m_nextID = txdId + STREAM_OFFSET_TXD;
-				lastID = txdId + STREAM_OFFSET_TXD;
+				AddToCdChain(txdId + STREAM_OFFSET_TXD, direntry, imgSelector, lastID);
 			}
 		}else
 			lastID = -1;
