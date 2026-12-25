@@ -120,6 +120,37 @@ MoveHeadLights(CAutomobile *car, const CVector &lightL, const CVector &lightR, f
 		CCoronas::UpdateCoronaCoors((uintptr)car + 1, lightR, 50.0f*TheCamera.LODDistMultiplier, angle);
 }
 
+static void
+PlaceWheelsOfSimpleCar(CAutomobile *car)
+{
+	CMatrix mat;
+	CVector pos;
+
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_RB]));
+	pos = mat.GetPosition();
+	pos.z = 1.5f*car->m_aWheelPosition[CARWHEEL_REAR_RIGHT];
+	car->m_aWheelColPoints[CARWHEEL_REAR_RIGHT].point = car->GetMatrix() * pos;
+	car->m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceB = SURFACE_DEFAULT;
+
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_LB]));
+	pos = mat.GetPosition();
+	pos.z = 1.5f*car->m_aWheelPosition[CARWHEEL_REAR_LEFT];
+	car->m_aWheelColPoints[CARWHEEL_REAR_LEFT].point = car->GetMatrix() * pos;
+	car->m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceB = SURFACE_DEFAULT;
+
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_RF]));
+	pos = mat.GetPosition();
+	pos.z = 1.5f*car->m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
+	car->m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].point = car->GetMatrix() * pos;
+	car->m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceB = SURFACE_DEFAULT;
+
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_LF]));
+	pos = mat.GetPosition();
+	pos.z = 1.5f*car->m_aWheelPosition[CARWHEEL_FRONT_LEFT];
+	car->m_aWheelColPoints[CARWHEEL_FRONT_LEFT].point = car->GetMatrix() * pos;
+	car->m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceB = SURFACE_DEFAULT;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -154,32 +185,7 @@ CAutomobile::PreRender(void)
 		}
 	}else{
 		if(GetStatus() == STATUS_SIMPLE){
-			CMatrix mat;
-			CVector pos;
-
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RB]));
-			pos = mat.GetPosition();
-			pos.z = 1.5f*m_aWheelPosition[CARWHEEL_REAR_RIGHT];
-			m_aWheelColPoints[CARWHEEL_REAR_RIGHT].point = GetMatrix() * pos;
-			m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceB = SURFACE_DEFAULT;
-
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LB]));
-			pos = mat.GetPosition();
-			pos.z = 1.5f*m_aWheelPosition[CARWHEEL_REAR_LEFT];
-			m_aWheelColPoints[CARWHEEL_REAR_LEFT].point = GetMatrix() * pos;
-			m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceB = SURFACE_DEFAULT;
-
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]));
-			pos = mat.GetPosition();
-			pos.z = 1.5f*m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
-			m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].point = GetMatrix() * pos;
-			m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceB = SURFACE_DEFAULT;
-
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LF]));
-			pos = mat.GetPosition();
-			pos.z = 1.5f*m_aWheelPosition[CARWHEEL_FRONT_LEFT];
-			m_aWheelColPoints[CARWHEEL_FRONT_LEFT].point = GetMatrix() * pos;
-			m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceB = SURFACE_DEFAULT;
+			PlaceWheelsOfSimpleCar(this);
 		}
 
 		int drawParticles = Abs(fwdSpeed) < 90.0f;
