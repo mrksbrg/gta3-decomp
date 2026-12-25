@@ -311,6 +311,16 @@ FindArmHitByCar(float carRightAndDistDotProd)
 		return PED_UPPERARMR;
 }
 
+static bool
+RidesOnVehicle(CPed *ped)
+{
+	if (ped->m_pCurSurface) {
+		if (IsCarriedByVehicle(ped))
+			return true;
+	}
+	return false;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -329,10 +339,8 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 	if (m_nPedState == PED_DEAD)
 		return;
 
-	if (m_pCurSurface) {
-		if (IsCarriedByVehicle(this))
-			return;
-	}
+	if (RidesOnVehicle(this))
+		return;
 
 	CVector distVec = GetPosition() - car->GetPosition();
 
