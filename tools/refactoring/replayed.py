@@ -1385,9 +1385,10 @@ def fewer_gotos(before, after):
     return sorted(left or old)[0] if len(new) < len(old) else ""
 
 
-def check(files, base="HEAD", tip=None, every_unset=True):
+def check(files, base="HEAD", tip=None, every_unset=True, executed=True):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
-    `every_unset`: refuse also functions that read an unset variable only according to a warning."""
+    `every_unset`: refuse also functions that read an unset variable only according to a warning.
+    `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?"""
     import identical
     import members
     problems, gone, new = [], [], []
@@ -1441,16 +1442,16 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         fine = cannot_run(f, before, after, now, then, here, added, roots)
         gone += [l for l in here if l not in fine]
         new += [l for l in added if l not in fine]
-        if fine and len(fine) == len(here) + len(added):
+        if executed and fine and len(fine) == len(here) + len(added):
             problems.append("%s: nothing changed that a run can execute, so it needs identical code" % f)
-        if all(l.runs for l in gone + new):  # it takes a few seconds to compile
+        if not executed or all(l.runs for l in gone + new):  # it takes a few seconds to compile
             if unset.has_rule(tip) and roots():
                 problems += unset.handed_over(*(roots() + (f,)))
             problems += reads_unset(f, before, after, roots, every_unset, tip, same)
     for l in gone + new:
-        if not l.runs:
+        if executed and not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))
-    if not problems and gone + new:  # executed is not enough: it also has to say the same
+    if executed and not problems and gone + new:  # executed is not enough: it also has to say the same
         import logic
         if not logic.was_read(tip):
             problems += ["the logic is not certainly the same: " + d for d in logic.check(files, base, tip)]

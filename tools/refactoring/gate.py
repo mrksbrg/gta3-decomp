@@ -591,7 +591,10 @@ def check_texts(lane, commits):
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
         bad += list(differ.items())
     # the lane may have used an older version of the tools: again with this one
-    doubtful = [c for c in commits if c not in same and replayed.rests_on_it(identical.message(c)) and not by_lines(c)]
+    by_runs = [c for c in commits if c not in same and replayed.rests_on_it(identical.message(c))]
+    doubtful = [c for c in by_runs if not by_lines(c)]
+    if by_runs:
+        print("  %d other steps rest on replayed lines: fine again for %d of them" % (len(by_runs), len(by_runs) - len(doubtful)))
     if doubtful:
         differ = dict(identical.check_commits(identical.Compiler(), doubtful))
         for c in doubtful:
@@ -618,9 +621,8 @@ def check_texts(lane, commits):
                 cases.check(files, c + "^", c)
             except cases.Refused as e:
                 bad.append((c, "not a whole case, word by word: %s" % e))
-            else:
-                if c not in same and putback.EVIDENCE in identical.message(c) and not put_back(c):
-                    bad.append((c, "not the same code with the function put back (putback.py %s)" % c[:10]))
+        if c not in same and "\n" + putback.EVIDENCE in identical.message(c) and c not in dict(bad) and not put_back(c):
+            bad.append((c, "not the same code with the function put back (putback.py %s)" % c[:10]))
         if shared.is_one(identical.message(c)):
             why, _ = shared.check(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
             if why:
@@ -647,10 +649,12 @@ def by_lines(commit):
 
 
 def put_back(commit):
-    """For Recipe C: the compiled code is the same if the compiler puts the new function back into its switch. Or None."""
-    if not cases.is_one(identical.message(commit)):
+    """For Recipes C and E: the compiled code is the same if the compiler puts the new function back into its caller. Or None."""
+    if not putback.is_enough(identical.message(commit)):
         return None
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+    if not cases.is_one(identical.message(commit)) and putback.problems(files, commit + "^", commit):
+        return None
     try:
         return None if drawn.problems(files, commit + "^", commit) else putback.check(identical.Compiler(), commit + "^", commit)
     except identical.Refused:
@@ -832,6 +836,9 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
                                        universal_newlines=True).stdout.strip(), " and ".join(c[:10] for c in changes))
         return verdict(res), [r for r in res if r[1] != "ok"]
 
+    def merged_src():
+        return subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+
     def passed(b, how, by_itself=True):
         how += "; " + "; ".join(odd) if odd else ""
         l = lanes[b]
@@ -847,9 +854,8 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
                 name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
         elif by_itself:  # otherwise the line that names them all says it
-            tree = subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
             announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d, the merged src/ is tree %s" % (
-                name, l["tip"], master, len(everything), len(everything), tree))
+                name, l["tip"], master, len(everything), len(everything), merged_src()))
 
     start()
     together, alone, single = [], [], None
@@ -868,8 +874,8 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
                 master = (guard.git("rev-parse", "--verify", "--quiet", MAIN) or "?").strip()
                 all_of_them = " and ".join("%s at %s" % (re.sub("^origin/", "", b), lanes[b]["tip"][:10]) for b in together)
                 for b in together:  # a lane may open its pull request from a line that says PASSED
-                    announce(lanes[b]["lane"], "%s: %s, merged together with master %s, %d of %d" % (
-                        "PLAYED, BUT NOT READY" if lanes[b]["refused"] else "PASSED", all_of_them, master[:10], len(everything), len(everything)))
+                    announce(lanes[b]["lane"], "%s: %s, merged together with master %s, %d of %d, the merged src/ is tree %s" % (
+                        "PLAYED, BUT NOT READY" if lanes[b]["refused"] else "PASSED", all_of_them, master[:10], len(everything), len(everything), merged_src()))
             for b in together:
                 passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
                     lanes[o]["tip"][:10] for o in together if o != b) or "master only"), len(together) == 1)

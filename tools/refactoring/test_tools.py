@@ -161,6 +161,38 @@ class Guard(unittest.TestCase):
                             "\t\tped->m_fHealth = 100.0f;\n#ifdef FIX_BUGS\n#endif")
         self.assertIn("inside ifdef FIX_BUGS", self.removed(moved)[0])
 
+    def test_one_switch_in_other_words(self):
+        """The #else of `#ifdef X` is `#ifndef X`, and `#if defined(X)` is `#ifdef X`."""
+        old = "void f()\n{\n#ifdef X\n\ta(1);\n#else\n\tb(2);\n#endif\n}\n"
+        new = "#%s\nvoid g()\n{\n\t%s\n}\n#endif\nvoid f()\n{\n#ifdef X\n\t%s\n#else\n\t%s\n#endif\n}\n"
+        ok = lambda a, b: self.assertEqual(guard.compare(a, b)[0], [], b)  # noqa: E731
+        bad = lambda a, b: self.assertTrue(guard.compare(a, b)[0], b)  # noqa: E731
+        for no in ("ifndef X", "if !defined(X)", "if !defined X", "if ! defined ( X )"):
+            ok(old, new % (no, "b(2);", "a(1);", "g();"))
+            bad(old, new % (no, "a(1);", "g();", "b(2);"))  # planted: under the other condition
+        for yes in ("ifdef X", "if defined(X)", "if defined X"):
+            ok(old, new % (yes, "a(1);", "g();", "b(2);"))
+            bad(old, new % (yes, "b(2);", "a(1);", "g();"))
+        for other in ("ifndef Y", "if !defined(X) && !defined(Y)", "if !defined(X) || defined(Y)", "if !X", "if X == 0", "if !(defined(X))"):
+            bad(old, new % (other, "b(2);", "a(1);", "g();"))
+        # nested, and the #else of an #ifndef
+        deep = "void f()\n{\n#ifndef Y\n#ifndef X\n\ta(1);\n#else\n\tb(2);\n#endif\n#else\n\tc(3);\n#endif\n}\n"
+        apart = "#ifdef X\n#if !defined(Y)\nvoid g()\n{\n\tb(2);\n}\n#endif\n#endif\n" + deep.replace("\tb(2)", "\tg()")
+        bad(deep, apart)  # the order of the two is not the same: as before
+        apart = "#if !defined(Y)\n#ifdef X\nvoid g()\n{\n\tb(2);\n}\n#endif\n#endif\n" + deep.replace("\tb(2)", "\tg()")
+        ok(deep, apart)
+        bad(deep, apart.replace("#ifdef X", "#ifndef X", 1))
+        bad(deep, apart.replace("!defined(Y)", "defined(Y)"))
+        # numbers, && and || stay as they were written, and so does what follows an #elif
+        for c in ("if X", "if defined(X) && defined(Y)", "if GTA_VERSION >= 3"):
+            a = old.replace("ifdef X", c)
+            ok(a, a)
+            bad(a, a.replace(c, "ifndef X").replace("a(1)", "Q").replace("b(2)", "a(1)").replace("Q", "b(2)"))
+        a = old.replace("#else", "#elif defined(Y)")
+        bad(a, a.replace("#elif defined(Y)", "#else"))
+        self.assertEqual([guard.plainly(c) for c in ("else of ifdef X", "else of ifndef X", "else of if !defined(X)", "else of if defined(X) && Y", "if defined(X)", "if X")],
+                         ["ifndef X", "ifdef X", "ifdef X", "else of if defined(X) && Y", "ifdef X", "if X"])
+
     def test_guard_clause_is_only_added(self):
         removed, added = guard.compare(SRC, SRC.replace("ms_n += 2;", "if(ms_n == 0) return;\n\t\tms_n += 2;"))
         self.assertEqual((removed, len(added)), ([], 1))
@@ -3405,7 +3437,19 @@ class Step(unittest.TestCase):
         self.assertIn("pending, sensitive (recipe C)", self.said)
         self.assertEqual(go(reason="it differs", back="no not the same code"), (1, True))
         self.assertEqual(go(reason="it differs", random=[("x", 1, 2, "x")], other=["another order"]), (1, False))
-        self.assertEqual(self.go("ok", "it differs", recipe="E", unready=[("src/a.cpp", "A::B", "x")])[0], 1)  # for no other recipe
+        # Recipe E only where neither a run nor a test vouches for the step, and with its other rules
+        kw = dict(recipe="E", verdict="ok", here=False, reason="it differs", unready=[("src/a.cpp", "A::B", "x")])
+        with mock.patch.object(step.putback, "problems", lambda f: []):
+            self.assertEqual(go(), (0, True))
+            self.assertIn("pending, sensitive (put back)", self.said)
+            self.assertEqual(go(lines=()), (0, False))
+            self.assertEqual(go(unready=()), (0, False))
+            self.assertEqual(go(back="no not the same code"), (1, True))
+            self.assertEqual(go(random=[("x", 1, 2, "x")], other=["another order"]), (1, False))
+            for recipe in "GMAPD":
+                self.assertEqual(go(recipe=recipe), (1, False), recipe)
+        with mock.patch.object(step.putback, "problems", lambda f: ["reads an unset variable"]):
+            self.assertEqual(go(), (1, False))
 
     def test_commit_of_replayed_lines_on_a_mac(self):
         """No compiler, so no log of a comparison to commit with it."""
@@ -3725,7 +3769,7 @@ class Lanes(unittest.TestCase):
                          (0, {"campaign/lap1-01": 0, "campaign/lap2-01": 0}, 1))  # docs conflict, src does not
         self.assertIn("passed", self.results("lap1"))
         tip = self.git("rev-parse", "campaign/lap1-01")
-        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s and campaign/lap2-01 at \w+, merged together" % tip[:10])
+        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s and campaign/lap2-01 at \w+, merged together .*the merged src/ is tree [0-9a-f]{40}\n" % tip[:10])
         self.assertNotIn(", merged with master", self.results("lap1"))  # that is for a branch played by itself
         self.combine("campaign/lap1-01")
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2, the merged src/ is tree [0-9a-f]{40}\n" % tip)
@@ -4564,7 +4608,7 @@ class OnlySeemedUnset(unittest.TestCase):
 
 
 class WholeCaseInARound(unittest.TestCase):
-    """gate.py looks at the commits of Recipe C again."""
+    """gate.py looks at the commits of Recipe C, and at those of E that rest on putback.py, again."""
     def go(self, message, case="", back=""):
         import gate
         fail = lambda e: mock.MagicMock(side_effect=e)  # noqa: E731
@@ -4581,7 +4625,12 @@ class WholeCaseInARound(unittest.TestCase):
         self.assertEqual(self.go(message), [])
         self.assertIn("other words", self.go(message, case="other words")[0])
         self.assertIn("put back", self.go(message, back="not the same code")[0])
-        self.assertEqual(self.go(message.replace("Recipe: C", "Recipe: E"), case="x", back="x"), [])
+        # Recipe E too, with its other rules; and no other recipe may claim it
+        import gate
+        for problems, back, recipe, bad in (([], "", "E", ""), ([], "not the same code", "E", "put back"), (["reads an unset variable"], "", "E", "put back"),
+                                            ([], "", "M", "put back"), ([], "", "G", "put back")):
+            with mock.patch.object(gate.putback, "problems", lambda *a: problems):
+                self.assertEqual([bad in w for w in self.go(message.replace("Recipe: C", "Recipe: " + recipe), case="x", back=back)], [True] if bad else [], (problems, back, recipe))
 
 
 class WholeCase(unittest.TestCase):
