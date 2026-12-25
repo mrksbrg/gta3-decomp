@@ -826,6 +826,17 @@ RestoreScreenSaver(STICKYKEYS &SavedStickyKeys)
 	SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, TRUE, nil, SPIF_SENDCHANGE);
 }
 
+static void
+SetDefaultResolution(void)
+{
+	if ( defaultFullscreenRes )
+	{
+		defaultFullscreenRes = FALSE;
+		FrontEndMenuManager.m_nPrefsVideoMode = GcurSelVM;
+		FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
+	}
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1220,12 +1231,7 @@ WinMain(HINSTANCE instance,
 						
 						CMenuManager::m_bStartUpFrontEndRequested = true;
 						
-						if ( defaultFullscreenRes )
-						{
-							defaultFullscreenRes = FALSE;
-							FrontEndMenuManager.m_nPrefsVideoMode = GcurSelVM;
-							FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
-						}
+						SetDefaultResolution();
 						
 						gGameState = GS_FRONTEND;
 						TRACE("gGameState = GS_FRONTEND;");
