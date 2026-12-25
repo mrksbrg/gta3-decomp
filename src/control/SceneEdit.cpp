@@ -685,6 +685,18 @@ PlaceNewVehicle(void)
 	}
 }
 
+static void
+WaitForActorToArrive(void)
+{
+	if (!CSceneEdit::m_bDrawGotoArrow) {
+		if (HasActorArrived()) {
+			StopAtTarget();
+			if (CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle)
+				CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+		}
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -803,13 +815,7 @@ void CSceneEdit::ProcessCommand(void)
 			if (CPad::GetPad(1)->GetTriangleJustDown()) {
 				StartGoto();
 			}
-			if (!m_bDrawGotoArrow) {
-				if (HasActorArrived()) {
-					StopAtTarget();
-					if (pActors[m_nActor]->bInVehicle)
-						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-				}
-			}
+			WaitForActorToArrive();
 			if (CPad::GetPad(1)->GetCircleJustDown()) {
 				pActors[m_nActor] = nil;
 				m_nActor = -1;
