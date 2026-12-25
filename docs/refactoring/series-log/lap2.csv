@@ -444,4 +444,4 @@ lap2-442,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::Updat
 lap2-443,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage is long and nested,2026-12-25 19:07,8902208aef,5.87,1,2026-12-25 19:07,da7b333166,5.91,kept
 lap2-444,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is long and bumpy,2026-12-25 19:08,877bce4791,7.47,0,2026-12-25 19:08,0c7977c3a7,7.47,undone
 lap2-445,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is very long,2026-12-25 19:09,b8d12a8254,7.67,0,2026-12-25 19:10,f0974f3c02,7.67,undone
-lap2-446,src/peds/PedStartAttack.cpp,smell smell CPed::SetAttack is long,2026-12-25 19:10,c62476274e,9.51,,,,,open
+lap2-446,src/peds/PedStartAttack.cpp,smell smell CPed::SetAttack is long,2026-12-25 19:10,c62476274e,9.51,1,2026-12-25 19:13,f32ea23eea,9.68,kept
