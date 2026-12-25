@@ -385,6 +385,23 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 	}
 }
 
+static void
+DecideByCommand(CPed* pPed, int32 command, bool& result, bool& decided)
+{
+	switch (command) {
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_2D:
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_ON_FOOT_2D:
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_IN_CAR_2D:
+		if (!CTheScripts::IsPedStopped(pPed)) {
+			result = false;
+			decided = true;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -441,18 +458,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
-		switch (command) {
-		case COMMAND_IS_COLL_STOPPED_IN_AREA_2D:
-		case COMMAND_IS_COLL_STOPPED_IN_AREA_ON_FOOT_2D:
-		case COMMAND_IS_COLL_STOPPED_IN_AREA_IN_CAR_2D:
-			if (!CTheScripts::IsPedStopped(pPed)) {
-				result = false;
-				decided = true;
-			}
-			break;
-		default:
-			break;
-		}
+		DecideByCommand(pPed, command, result, decided);
 		if (!decided) {
 			bool in_area;
 			if (b3D) {
