@@ -1321,6 +1321,16 @@ cSampleManager::SetMonoMode(uint8 nMode)
 	m_nMonoMode = nMode;
 }
 
+static void
+StopUsedChannel(cSampleManager *manager, uint32 nChannel)
+{
+	if ( manager->GetChannelUsedFlag(nChannel) )
+	{
+		TRACE("Stopping channel %d - really!!!", nChannel);
+		manager->StopChannel(nChannel);
+	}
+}
+
 bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
@@ -1361,11 +1371,7 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 			return FALSE;
 	}
 	
-	if ( GetChannelUsedFlag(nChannel) )
-	{
-		TRACE("Stopping channel %d - really!!!", nChannel);
-		StopChannel(nChannel);
-	}
+	StopUsedChannel(this, nChannel);
 	
 	aChannel[nChannel].Reset();
 	if ( aChannel[nChannel].HasSource() )
