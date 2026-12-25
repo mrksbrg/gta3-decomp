@@ -621,6 +621,25 @@ DriveToArea(CPed *ped, const CVector &distWithTarget)
 	}
 }
 
+static bool
+HuntsByCar(CPed *ped, const CVector &distWithTarget)
+{
+	if (LeavesPlayerToCops(ped)) {
+
+		ped->SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
+		return true;
+	}
+	if (ped->InVehicle()) {
+		HuntInCar(ped, distWithTarget);
+		return true;
+	}
+	if (distWithTarget.Magnitude() > 30.0f && !ped->bKindaStayInSamePlace) {
+		GetCarToHuntWith(ped);
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -678,19 +697,8 @@ CPed::ProcessObjective(void)
 		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
 		{
 			if (m_pedInObjective) {
-				if (LeavesPlayerToCops(this)) {
-
-					SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
+				if (HuntsByCar(this, distWithTarget))
 					break;
-				}
-				if (InVehicle()) {
-					HuntInCar(this, distWithTarget);
-					break;
-				}
-				if (distWithTarget.Magnitude() > 30.0f && !bKindaStayInSamePlace) {
-					GetCarToHuntWith(this);
-					break;
-				}
 			} else {
 				ClearLookFlag();
 				bObjectiveCompleted = true;
