@@ -644,6 +644,47 @@ StopAtTarget(void)
 	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_NONE);
 }
 
+static void
+PlaceNewVehicle(void)
+{
+	CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]->SetPosition(CSceneEdit::m_vecCurrentPosition);
+	CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]->SetOrientation(0.0f, 0.0f, 0.0f);
+	int32 mi = CSceneEdit::m_nVehiclemodelId;
+	if (CPad::GetPad(1)->GetLeftShoulder1JustDown())
+		mi = NextValidModelId(CSceneEdit::m_nVehiclemodelId, -1);
+	else if (CPad::GetPad(1)->GetRightShoulder1JustDown())
+		mi = NextValidModelId(CSceneEdit::m_nVehiclemodelId, 1);
+	if (mi == CSceneEdit::m_nVehiclemodelId) {
+		if (CPad::GetPad(1)->GetTriangleJustDown()) {
+			CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]->bUsesCollision = true;
+			CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]->bAffectedByGravity = true;
+			++CSceneEdit::m_nNumVehicles;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_NEW_VEHICLE;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_vecPosition = CSceneEdit::m_vecCurrentPosition;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nModelIndex = CSceneEdit::m_nVehiclemodelId;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nVehicleId = CSceneEdit::m_nVehicle;
+			CSceneEdit::m_nVehicle = -1;
+			CSceneEdit::m_bCommandActive = false;
+		}
+		if (CPad::GetPad(1)->GetCircleJustDown()) {
+			CWorld::Remove(CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
+			delete CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
+			CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
+			CSceneEdit::m_nVehicle = -1;
+			CSceneEdit::m_bCommandActive = false;
+		}
+	}
+	else {
+		CSceneEdit::m_nVehiclemodelId = mi;
+		if (CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]) {
+			CWorld::Remove(CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
+			delete CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
+		}
+		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
+		CSceneEdit::m_nVehicle = -1;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -724,42 +765,7 @@ void CSceneEdit::ProcessCommand(void)
 			PutNewVehicleInWorld();
 		}
 		else {
-			pVehicles[m_nVehicle]->SetPosition(m_vecCurrentPosition);
-			pVehicles[m_nVehicle]->SetOrientation(0.0f, 0.0f, 0.0f);
-			int32 mi = m_nVehiclemodelId;
-			if (CPad::GetPad(1)->GetLeftShoulder1JustDown())
-				mi = NextValidModelId(m_nVehiclemodelId, -1);
-			else if (CPad::GetPad(1)->GetRightShoulder1JustDown())
-				mi = NextValidModelId(m_nVehiclemodelId, 1);
-			if (mi == m_nVehiclemodelId) {
-				if (CPad::GetPad(1)->GetTriangleJustDown()) {
-					pVehicles[m_nVehicle]->bUsesCollision = true;
-					pVehicles[m_nVehicle]->bAffectedByGravity = true;
-					++m_nNumVehicles;
-					Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_NEW_VEHICLE;
-					Movie[m_nNumMovieCommands].m_vecPosition = m_vecCurrentPosition;
-					Movie[m_nNumMovieCommands].m_nModelIndex = m_nVehiclemodelId;
-					Movie[m_nNumMovieCommands++].m_nVehicleId = m_nVehicle;
-					m_nVehicle = -1;
-					m_bCommandActive = false;
-				}
-				if (CPad::GetPad(1)->GetCircleJustDown()) {
-					CWorld::Remove(pVehicles[m_nVehicle]);
-					delete pVehicles[m_nVehicle];
-					pVehicles[m_nVehicle] = nil;
-					m_nVehicle = -1;
-					m_bCommandActive = false;
-				}
-			}
-			else {
-				m_nVehiclemodelId = mi;
-				if (pVehicles[m_nVehicle]) {
-					CWorld::Remove(pVehicles[m_nVehicle]);
-					delete pVehicles[m_nVehicle];
-				}
-				pVehicles[m_nVehicle] = nil;
-				m_nVehicle = -1;
-			}
+			PlaceNewVehicle();
 		}
 		break;
 	case MOVIE_MOVE_VEHICLE:
