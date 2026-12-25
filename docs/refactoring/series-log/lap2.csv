@@ -371,4 +371,4 @@ lap2-369,src/entities/PhysicalShift.cpp,smell PassesThroughObject has nested con
 lap2-370,src/peds/PedDamage.cpp,smell InflictDamage does everything in one function,2026-12-25 04:52,a6c1b684f6,5.54,2,2026-12-25 04:52,01243cc84a,5.56,kept
 lap2-371,src/weapons/WeaponImpact.cpp,smell DoBulletImpact nests deeply,2026-12-25 04:52,393a852c94,7.06,1,2026-12-25 04:53,120d8852d0,7.07,kept
 lap2-372,src/weapons/WeaponSpread.cpp,smell FireShotgun does everything in one function,2026-12-25 04:53,79cfb225da,8.23,1,2026-12-25 04:53,ea86dda914,8.24,kept
-lap2-373,src/peds/PedStartAttack.cpp,smell SetAttack has several blocks,2026-12-25 04:53,080b1617a5,8.36,,,,,open
+lap2-373,src/peds/PedStartAttack.cpp,smell SetAttack has several blocks,2026-12-25 04:53,080b1617a5,8.36,1,2026-12-25 04:54,d460c8feaf,8.38,kept
