@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 15:10 NOT IDENTICAL `04ff1fd4127f6ca53762d6031c629b897b976aca` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCharCommand: not the same code in src/control/Script5Locate.cpp: CRunningScript::LocateCharCharCommand differs; CRunningScript::LocatePlayerCharCommand differs
 - 2026-12-25 15:10 IDENTICAL `b6da1a4ae57b40aab393a327f2ed1b27f8601c93` refactor(Script5Locate): simplify CRunningScript::LocateCarCommand
 - 2026-12-25 15:10 IDENTICAL `eba52f663cf2792bd191ab0cd8ab53174e2f5098` refactor(Script5Locate): simplify CRunningScript::LocateCharCommand
 - 2026-12-25 15:10 NOT IDENTICAL `67e1978d6f91c14922c7a621d1344792fa846fb9` refactor(Script5Collective): simplify CTheScripts::AddPedsInVehicleToCollective: src/control/Script5Collective.cpp:495 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: not the same code in src/control/Script5Collective.cpp with GTA_SCRIPT_COLLECTIVE on: CTheScripts::AddPedsInVehicleToCollective differs
