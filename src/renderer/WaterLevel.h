@@ -80,7 +80,6 @@ class CWaterLevel
 	static int16       nGeomUsed;
 
 	static void    RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color);
-	static void    WriteWaterBlocks(int32 hFile);
 	static void    ReadWaterBlocks(int32 hFile);
 
 public:
