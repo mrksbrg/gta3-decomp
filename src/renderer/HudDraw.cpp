@@ -951,6 +951,27 @@ SetFontOfMissionResult()
 	SetStyleOfMissionResult();
 }
 
+static void
+DrawWastedBusted()
+{
+	if (CHud::m_BigMessage[2][0]) {
+		if (BigMessageInUse[2] != 0.0f) {
+			FadeInWastedBusted();
+
+			SetFontOfWastedBusted();
+
+			PrintWastedBusted();
+		}
+		else {
+			BigMessageAlpha[2] = 0.0f;
+			BigMessageInUse[2] = 1.0f;
+		}
+	}
+	else {
+		BigMessageInUse[2] = 0.0f;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1410,21 +1431,6 @@ void CHud::Draw()
 		}
 
 		// WastedBustedText
-		if (m_BigMessage[2][0]) {
-			if (BigMessageInUse[2] != 0.0f) {
-				FadeInWastedBusted();
-
-				SetFontOfWastedBusted();
-
-				PrintWastedBusted();
-			}
-			else {
-				BigMessageAlpha[2] = 0.0f;
-				BigMessageInUse[2] = 1.0f;
-			}
-		}
-		else {
-			BigMessageInUse[2] = 0.0f;
-		}
+		DrawWastedBusted();
 	}
 }
