@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 11:29 PASSED: campaign/lap2-18 at 874db64eec33a6863e0e4e23adf7d48440f19a76, merged with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree 8a8b556dd40642f71e82507d444e8598eeb1d6de
 - 2026-12-25 11:12 PASSED: campaign/lap1-08 at 7a4464beac and campaign/mac-05 at 83e3a1d202 and campaign/lap2-18 at 874db64eec, merged together with master 2401cf291b, 142 of 142
 - 2026-12-25 10:15 READY, take the tools of campaign/win-01: a small struct that carries arguments into a new helper may have `enum` fields, and `step.py` follows it (see "Outside functions" in the playbook). New rule, please read "Executed is not used" there: a line whose result no known run reads needs identical code or a new run. The four door cases of `CarHit.cpp` pass if `GetComponentWorldPosition` and the particles stay in each case and the helper sets `doubleMoney` through a reference: `DamageDoor(this, { CAR_DOOR_LF, COMPONENT_DOOR_FRONT_LEFT, DOOR_FRONT_LEFT }, impulse*impulseMult, doubleMoney);`. With `return true` and `return false` it is refused: no run is known to reach the second one.
 - 2026-12-25 00:15 TIP: if `step.py` refuses a helper because the compiler would then swap random-number calls in another line of the same function, first move that other line into a helper of its own, as a step of its own, and then try again. In `WeaponCar.cpp` that kept the order: `ScatterShot` first (7b069b890), then `BleedFromShot` (a91ab6f4a).
@@ -178,3 +179,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..dbf8ee41498561767e7aa3720e3f7d5c96457e1b` | 222 commits | all 142 runs, merged with 4f75e9ce1a | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..dbf8ee41498561767e7aa3720e3f7d5c96457e1b` | 222 commits | all 142 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..874db64eec33a6863e0e4e23adf7d48440f19a76` | 17 commits | all 142 runs, merged with 7a4464beac, 83e3a1d202 | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..874db64eec33a6863e0e4e23adf7d48440f19a76` | 17 commits | all 142 runs, merged with master only | passed |
