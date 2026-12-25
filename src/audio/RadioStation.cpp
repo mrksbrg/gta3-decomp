@@ -78,6 +78,15 @@ cMusicManager::GetRadioInCar(void)
 	return m_nRadioInCar;
 }
 
+static void
+TuneVehicleRadio(cMusicManager *manager, CVehicle *veh, uint32 station)
+{
+	if (manager->UsesPoliceRadio(veh))
+		manager->m_nRadioInCar = station;
+	else
+		veh->m_nRadioStation = station;
+}
+
 void
 cMusicManager::SetRadioInCar(uint32 station)
 {
@@ -88,10 +97,7 @@ cMusicManager::SetRadioInCar(uint32 station)
 		}
 		CVehicle *veh = FindPlayerVehicle();
 		if (veh == nil) return;
-		if (UsesPoliceRadio(veh))
-			m_nRadioInCar = station;
-		else
-			veh->m_nRadioStation = station;
+		TuneVehicleRadio(this, veh, station);
 	}
 }
 
