@@ -42,6 +42,15 @@ ReturnBlipOfNormalSize(int handle)
 	ScriptParams[0] = handle;
 }
 
+static cAudioScriptObject*
+CreateAudioScriptObject(void)
+{
+	cAudioScriptObject* obj = new cAudioScriptObject();
+	obj->Posn = *(CVector*)&ScriptParams[0];
+	obj->AudioId = ScriptParams[3];
+	return obj;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -716,9 +725,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		if (!DMAudio.IsAudioInitialised())
 			return 0;
 #endif
-		cAudioScriptObject* obj = new cAudioScriptObject();
-		obj->Posn = *(CVector*)&ScriptParams[0];
-		obj->AudioId = ScriptParams[3];
+		cAudioScriptObject* obj = CreateAudioScriptObject();
 		obj->AudioEntity = AEHANDLE_NONE;
 		DMAudio.CreateOneShotScriptObject(obj);
 		return 0;
@@ -726,9 +733,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_ADD_CONTINUOUS_SOUND:
 	{
 		CollectParameters(&m_nIp, 4);
-		cAudioScriptObject* obj = new cAudioScriptObject();
-		obj->Posn = *(CVector*)&ScriptParams[0];
-		obj->AudioId = ScriptParams[3];
+		cAudioScriptObject* obj = CreateAudioScriptObject();
 		obj->AudioEntity = DMAudio.CreateLoopingScriptObject(obj);
 		ScriptParams[0] = CPools::GetAudioScriptObjectPool()->GetIndex(obj);
 		StoreParameters(&m_nIp, 1);
