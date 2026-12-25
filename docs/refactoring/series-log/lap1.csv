@@ -180,3 +180,4 @@ lap1-174,src/peds/CopPed.cpp,function CCopPed::ProcessControl,2026-12-25 13:02,2
 lap1-175,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-25 14:02,8323aa0e37,3.07,11,2026-12-25 14:20,f52868333c,3.17,kept
 lap1-176,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-25 14:30,33f3921127,3.82,0,2026-12-25 14:32,c83dda112e,3.82,undone
 lap1-177,src/peds/CopPed.cpp,function CCopPed::ProcessControl,2026-12-25 14:33,7a7b9a8141,3.08,0,2026-12-25 14:33,053052a098,3.08,undone
+lap1-178,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 14:35,8d6831cc16,2.89,,,,,open
