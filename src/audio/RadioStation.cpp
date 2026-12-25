@@ -146,16 +146,22 @@ cMusicManager::GetCarTuning()
 }
 
 static void
+TuneToNextStation(CVehicle *veh)
+{
+	if (veh->m_nRadioStation == RADIO_OFF)
+		veh->m_nRadioStation = HEAD_RADIO;
+	else if (veh->m_nRadioStation < USERTRACK)
+		++veh->m_nRadioStation;
+
+	if (veh->m_nRadioStation == USERTRACK)
+		veh->m_nRadioStation = RADIO_OFF;
+}
+
+static void
 RetuneForward(CVehicle *veh)
 {
 	while (gNumRetunePresses) {
-		if (veh->m_nRadioStation == RADIO_OFF)
-			veh->m_nRadioStation = HEAD_RADIO;
-		else if (veh->m_nRadioStation < USERTRACK)
-			++veh->m_nRadioStation;
-
-		if (veh->m_nRadioStation == USERTRACK)
-			veh->m_nRadioStation = RADIO_OFF;
+		TuneToNextStation(veh);
 		--gNumRetunePresses;
 	}
 }
