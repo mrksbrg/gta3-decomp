@@ -146,10 +146,16 @@ IsHonkingCar(CPhysical *reason)
 	return reason->IsVehicle() && ((CVehicle*)reason)->IsCar() && ((CVehicle*)reason)->m_nCarHornTimer != 0;
 }
 
+static bool
+IsWavingInstead(CPhysical *reason, uint8 animType)
+{
+	return (CGeneral::GetRandomNumber() & 1) && reason->GetModelIndex() != MI_RCBANDIT && animType == 0;
+}
+
 static void
 ChooseEvasiveStep(CPhysical *reason, uint8 animType, float &angleToFace, AnimationId &stepAnim)
 {
-	if ((CGeneral::GetRandomNumber() & 1) && reason->GetModelIndex() != MI_RCBANDIT && animType == 0) {
+	if (IsWavingInstead(reason, animType)) {
 		stepAnim = ANIM_STD_HAILTAXI;
 	} else {
 
