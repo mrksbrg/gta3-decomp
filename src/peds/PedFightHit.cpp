@@ -103,6 +103,19 @@ StayDownWhenHit(CPed *ped)
 		ped->m_curFightMove = FIGHTMOVE_HITONFLOOR;
 }
 
+static void
+ShowHitInFight(CPed *ped)
+{
+	CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 8.0f);
+	moveAssoc->SetCurrentTime(0.0f);
+	moveAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+	if (ped->IsPlayer())
+		moveAssoc->speed = 1.3f;
+
+	ped->m_takeAStepAfterAttack = false;
+	ped->m_fightButtonPressure = 0;
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -249,14 +262,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			StayDownWhenHit(this);
 
 			if (m_nPedState == PED_FIGHT) {
-				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 8.0f);
-				moveAssoc->SetCurrentTime(0.0f);
-				moveAssoc->SetFinishCallback(FinishFightMoveCB, this);
-				if (IsPlayer())
-					moveAssoc->speed = 1.3f;
-
-				m_takeAStepAfterAttack = false;
-				m_fightButtonPressure = 0;
+				ShowHitInFight(this);
 			} else if (IsPlayer() && m_currentWeapon != WEAPONTYPE_UNARMED) {
 				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 4.0f);
 				moveAssoc->SetCurrentTime(0.0f);
