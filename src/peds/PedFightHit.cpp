@@ -190,6 +190,41 @@ StartFightWhenHit(CPed *ped)
 	ped->bIsAttacking = true;
 }
 
+static void
+ShowHitMove(CPed *ped)
+{
+	if (ped->m_nPedState == PED_FIGHT) {
+		ShowHitInFight(ped);
+	} else if (ped->IsPlayer() && ped->m_currentWeapon != WEAPONTYPE_UNARMED) {
+		CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 4.0f);
+		moveAssoc->SetCurrentTime(0.0f);
+		moveAssoc->speed = 1.3f;
+	} else {
+		StartFightWhenHit(ped);
+	}
+}
+
+#ifndef VC_PED_PORTS
+static void
+FallWhileRunning(CPed *ped, uint8 direction)
+{
+	switch (direction) {
+		case 1:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_LEFT, false);
+			break;
+		case 2:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_BACK, false);
+			break;
+		case 3:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_RIGHT, false);
+			break;
+		default:
+			ped->SetFall(500, ANIM_STD_KO_SHOT_STOMACH, false);
+			break;
+	}
+}
+#endif
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -232,20 +267,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 				}
 			} else {
 #ifndef VC_PED_PORTS
-				switch (direction) {
-					case 1:
-						SetFall(500, ANIM_STD_HIGHIMPACT_LEFT, false);
-						break;
-					case 2:
-						SetFall(500, ANIM_STD_HIGHIMPACT_BACK, false);
-						break;
-					case 3:
-						SetFall(500, ANIM_STD_HIGHIMPACT_RIGHT, false);
-						break;
-					default:
-						SetFall(500, ANIM_STD_KO_SHOT_STOMACH, false);
-						break;
-				}
+				FallWhileRunning(this, direction);
 #else
 				bool fall = true;
 				AnimationId hitAnim;
@@ -324,15 +346,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			}
 			StayDownWhenHit(this);
 
-			if (m_nPedState == PED_FIGHT) {
-				ShowHitInFight(this);
-			} else if (IsPlayer() && m_currentWeapon != WEAPONTYPE_UNARMED) {
-				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 4.0f);
-				moveAssoc->SetCurrentTime(0.0f);
-				moveAssoc->speed = 1.3f;
-			} else {
-				StartFightWhenHit(this);
-			}
+			ShowHitMove(this);
 		}
 	}
 }

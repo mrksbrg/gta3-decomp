@@ -372,6 +372,13 @@ ShieldWithArmour(CPed *ped, CPlayerPed *player, eWeaponType method, float &healt
 	}
 }
 
+static void
+LeaveAirWhenDrowned(CPed *ped, eWeaponType method)
+{
+	if (method == WEAPONTYPE_DROWNING)
+		ped->bIsInTheAir = false;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -595,8 +602,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		DieOnFoot(this, dieAnim, dieDelta, dieSpeed);
 
 		RegisterDeath(this, damagedBy, player, method, headShot);
-		if (method == WEAPONTYPE_DROWNING)
-			bIsInTheAir = false;
+		LeaveAirWhenDrowned(this, method);
 
 		return true;
 	}

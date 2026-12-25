@@ -385,3 +385,16 @@ lap2-383,src/peds/PedObjective.cpp,smell StealNearestCar nests too deeply,2026-1
 lap2-384,src/control/PathWander.cpp,smell FindNextNodeWandering does everything in one function,2026-12-25 05:47,3876b22518,9.09,1,2026-12-25 05:47,cbdcd46803,9.38,kept
 lap2-385,src/peds/PedObjective.cpp,smell StealNearestCar nests too deeply,2026-12-25 05:48,84709f03c4,3.59,1,2026-12-25 05:48,47684d14c7,3.69,kept
 lap2-386,src/entities/PhysicalCollision.cpp,smell ProcessCollision has several blocks,2026-12-25 05:58,6037ab18a4,9.24,1,2026-12-25 05:59,13550f1242,9.53,kept
+lap2-387,src/peds/PedDamage.cpp,smell InflictDamage has several blocks,2026-12-25 06:46,24f507cea5,5.59,1,2026-12-25 06:46,f508dd1087,5.85,kept
+lap2-388,src/peds/PedFightHit.cpp,smell StartFightDefend does everything in one function,2026-12-25 06:53,0c2df91167,7.07,2,2026-12-25 06:53,bc52ce5e77,7.21,kept
+lap2-389,src/peds/PedOpenCarDoor.cpp,smell PedAnimDoorOpenCB has several blocks,2026-12-25 06:53,d191829af5,9.4,0,2026-12-25 06:53,a828812374,9.4,undone
+lap2-390,src/peds/PedOpenCarDoor.cpp,smell PedAnimDoorOpenCB has several blocks,2026-12-25 06:54,24744b1f86,9.4,1,2026-12-25 06:54,1ae5e0d0f1,9.43,kept
+lap2-391,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB does everything in one function,2026-12-25 07:03,41b0b46f37,8.77,1,2026-12-25 07:03,d425cce37b,8.89,kept
+lap2-392,src/peds/PlayerAnim.cpp,smell ChooseStrafeAnimGroup has several blocks,2026-12-25 07:04,1d01fe863e,9.84,0,2026-12-25 07:04,be1f1a2f4d,9.84,undone
+lap2-393,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList nests too deeply,2026-12-25 07:05,69bedc73ea,8.38,1,2026-12-25 07:05,6d364c5050,9.09,kept
+lap2-394,src/entities/PhysicalShift.cpp,smell ShiftOutOfAll has two equal loops,2026-12-25 07:15,e8a8056ab2,9.09,1,2026-12-25 07:15,f6c50eeaaf,9.23,kept
+lap2-395,src/control/PathPrepare.cpp,smell PreparePathData does everything in one function,2026-12-25 07:24,3f34c56d0a,8.56,6,2026-12-25 07:25,7bc15b9457,9.24,kept
+lap2-396,src/vehicles/CarHydraulics.cpp,smell HydraulicControl does everything in one function,2026-12-25 07:47,446373fe91,7.46,15,2026-12-25 07:50,54813c83f2,8.09,kept
+lap2-397,src/renderer/FluffScrollBar.cpp,smell CScrollBar::Update picks messages and adds glitches in place,2026-12-25 07:54,6fbc8ae04b,6.46,1,2026-12-25 07:54,6389455a8e,6.49,kept
+lap2-398,src/weapons/ExplosionUpdate.cpp,function CExplosion::Update,2026-12-25 08:00,5af667196d,8.12,0,2026-12-25 08:00,84e27e86f7,8.12,undone
+lap2-399,src/weapons/ExplosionUpdate.cpp,smell the effects of every type of explosion are written out in CExplosion::Update,2026-12-25 08:24,9b17810d67,8.12,5,2026-12-25 08:25,624c4ee9f2,8.16,kept

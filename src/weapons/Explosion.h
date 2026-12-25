@@ -43,6 +43,7 @@ public:
 	static CVector *GetExplosionPosition(uint8 id);
 	static bool AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime);
 	static void Update();
+	static void DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color);
 	void HurtSurroundings();
 	static bool TestForExplosionInArea(eExplosionType type, float x1, float x2, float y1, float y2, float z1, float z2);
 	static void RemoveAllExplosionsInArea(CVector pos, float radius);

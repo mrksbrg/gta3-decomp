@@ -2596,3 +2596,37 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPathFind::FindNextNodeWandering,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,StealNearestCar,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalCollision.cpp: CPhysical::ProcessCollision differs
+2026-12-25,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedAnimDoorOpenCB,src/peds/PedOpenCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPhysical::ProcessShiftSectorList,src/entities/PhysicalShift.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPathFind::PreparePathData,src/control/PathPrepare.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPrepare.cpp: MarkRoadsForBlocks is new; CPathFind::PreparePathData differs; CPathFind::PreparePathData is gone
+2026-12-25,,E,CPathFind::PreparePathData,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPathFind::PreparePathData,src/control/PathPrepare.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPrepare.cpp: CheckTiles is new; CPathFind::PreparePathData differs
+2026-12-25,,D,MarkRoadsForBlocks,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,MarkRoadsForBlocks,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPathFind::CalcRoadDensity,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarHydraulics.cpp: CAutomobile::HydraulicControl differs; CAutomobile::HydraulicControl is new; TakeNormalColModel is new
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarHydraulics.cpp: CAutomobile::HydraulicControl differs
+2026-12-25,,D,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CScrollBar::Update,src/renderer/FluffScrollBar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CExplosion::Update,src/weapons/Explosion.h src/weapons/ExplosionUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionUpdate.cpp: CExplosion::Update differs; CExplosion::Update is gone
