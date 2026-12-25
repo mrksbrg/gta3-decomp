@@ -170,6 +170,12 @@ def with_earlier(lines, earlier, files, moved=None):
     return [l for l in old if json.loads(l)["file"] in files and json.loads(l)["id"] not in again] + lines
 
 
+def without_folders(line):
+    """A result as it may be published: a message of the compiler names files of this computer, and only what comes
+    from the copy's own folder on (`gta3-mutlane0\\src\\...`) says something to others."""
+    return re.sub(r"\b[A-Za-z]:(?:(?:\\\\)+|\\|/)(?:[^\\/:*?\"<>|\r\n]+(?:(?:\\\\)+|\\|/))*?(?=[^\\/:*?\"<>|\s]*-mutlane\d)", "", line)
+
+
 def collect(out, name, stopped=()):
     """Copies the results to tools/mutation/results/ of this copy, ready to commit."""
     # the last folder by name counts for a file: a retest after the results it completes
@@ -187,7 +193,7 @@ def collect(out, name, stopped=()):
         lines = with_earlier(lines, earlier_results(), open(os.path.join(PLAN, name + ".txt")).read().split(),
                              earlier_ids(name))
     with open(os.path.join(dest, target), "w", newline="\n") as f:
-        f.write("".join(l + "\n" for l in lines))
+        f.write("".join(without_folders(l) + "\n" for l in lines))
     for n in ("report.md", "baseline_drift.json"):
         if os.path.exists(os.path.join(out, n)):
             shutil.copyfile(os.path.join(out, n), os.path.join(dest, n))

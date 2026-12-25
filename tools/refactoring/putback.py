@@ -1,0 +1,153 @@
+#!/usr/bin/env python
+"""Is a new helper the code it replaced? The compiler puts it back into its caller.
+
+    python tools/refactoring/putback.py COMMIT [...]     # commits that added a helper (Recipes E, P, D)
+
+An accepted step often compiles to other code only because the compiler does not put the new helper
+back where its lines were. Here every new static or member function of the step gets __forceinline, in
+a copy that no branch knows. A step that also puts them into new files is taken in two: first in the old
+file, then a plain split. Then identical.py compares that copy with the code before the step: the same
+rules for code behind an #if, for other settings and for functions that leave no trace.
+
+This is NOT the played build: its options are changed as printed ("with /Ob1": only functions marked
+inline are put into others), and so is the helper. So identical code here says that the lines mean the
+same, not that the game's own machine code is the same. Different code says nothing at all. A helper
+that the compiler did not put back leaves its call in the code, so it cannot pass.
+
+Exit code 0 = every commit identical with some options, 1 = not, 2 = setup error.
+"""
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cppscan  # noqa: E402
+import guard  # noqa: E402
+import identical  # noqa: E402
+import machine  # noqa: E402
+
+OPTIONS = ("", " /Ob1", " /O1 /Ob1", " /Od /Ob1")
+
+
+def git(*args, **more):
+    return subprocess.run(("git",) + args, cwd=machine.REPO, check=True, stdout=subprocess.PIPE, **more).stdout.decode().strip()
+
+
+def commit_with(base, texts):
+    """A commit like `base` with these {file: text}, that no branch or tag names: git removes it some day."""
+    with tempfile.TemporaryDirectory() as d:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(d, "index"))
+        git("read-tree", base, env=env)
+        for f, text in texts.items():
+            blob = git("hash-object", "-w", "--stdin", input=text.encode("utf-8", "surrogateescape"))
+            git("update-index", "--add", "--cacheinfo", "100644,%s,%s" % (blob, f), env=env)
+        who = {"GIT_%s_%s" % (a, b): "putback" for a in ("AUTHOR", "COMMITTER") for b in ("NAME", "EMAIL")}
+        return git("commit-tree", git("write-tree", env=env), "-m", "putback", env=dict(env, **who))
+
+
+def marked(before, after):
+    """(after with __forceinline at its new static and member functions, their names)"""
+    old = {f.name for f in cppscan.functions(before)}
+    names = [f.name for f in cppscan.functions(after) if f.name not in old]
+    for name in names:
+        what = r"(?m)^(static )?(?=(?!static\b|return\b|else\b|\w*inline\b)[A-Za-z_][\w:<> *&]*\s%s\()" % re.escape(name)
+        found = list(re.finditer(what, after))
+        if len(found) != 1 or not found[0].group(1) and "::" not in name:
+            raise identical.Refused("%s: only one new static or member function of each name can be put back" % name)
+        at = found[0].end()
+        after = after[:at] + "__forceinline " + after[at:]
+    if not names:
+        raise identical.Refused("no new function")
+    return after, names
+
+
+class Changed:
+    """The compiler with further options."""
+
+    def __init__(self, cc, more):
+        self.cc, self.more = cc, more
+
+    def __getattr__(self, name):
+        return getattr(self.cc, name)
+
+    def options(self, rel, played=False):
+        return self.cc.options(rel, played) + self.more
+
+
+def text_of(commit, f):
+    return guard.git("show", "%s:%s" % (commit, f)).replace("\r\n", "\n")
+
+
+def in_two(base, tip, files):
+    """A commit between the two, for a step that also puts its new functions into new files: there they stand in the
+    old file, before the first function that changed. From `base` to it is a step in one file, and from it to `tip`
+    a plain split."""
+    added = guard.git("diff", "--name-only", "--no-renames", "--diff-filter=A", base, tip, "--", "src").split()
+    units = [f for f in files if f.endswith(".cpp") and f not in added]
+    if len(units) != 1 or not added or any(not f.endswith(".cpp") for f in added):
+        raise identical.Refused("not a step in one .cpp file, nor one that puts its new functions into new files")
+    before, after = text_of(base, units[0]), text_of(tip, units[0])
+    old = {f.name: f for f in cppscan.functions(before)}
+    new = [g for f in [after] + [text_of(tip, a) for a in added] for g in cppscan.functions(f) if g.name not in old]
+    now = {f.name: f for f in cppscan.functions(after)}
+    changed = [f for f in old.values() if f.name in now and now[f.name].text != f.text]
+    if not new or not changed or len(old) != len(cppscan.functions(before)):
+        raise identical.Refused("no new function, no changed one, or two of one name")
+    text = before
+    for f in changed:
+        if text.count(f.text) != 1:
+            raise identical.Refused("%s: not once in the file" % f.name)
+        text = text.replace(f.text, now[f.name].text)
+    first = min(changed, key=lambda f: f.start)
+    text = text.replace(now[first.name].text, "".join(g.text.strip("\n") + "\n\n" for g in new) + now[first.name].text.lstrip("\n"))
+    more = {f: text_of(tip, f) for f in files if f.endswith(".h")}
+    return commit_with(base, dict(more, **{units[0]: text}))
+
+
+def check(cc, base, tip):
+    """A sentence about the options that show identical code. Raises identical.Refused."""
+    files = [f for f in guard.git("diff", "--name-only", "--no-renames", base, tip, "--", "src").split()]
+    units = [f for f in files if f.endswith(".cpp")]
+    if len(units) > 1:
+        between = in_two(base, tip, files)
+        first = check(cc, base, between)
+        return "%s. Then a split: %s" % (first, identical.check(cc, files, between, tip))
+    if len(units) != 1 or any(not f.endswith((".cpp", ".h")) for f in files):
+        raise identical.Refused("not a step in one .cpp file")
+    text, names = marked(*(text_of(c, units[0]) for c in (base, tip)))
+    copy, why = commit_with(tip, {units[0]: text}), []
+    for more in OPTIONS:
+        said = "with%s" % (more or " no other options")
+        try:
+            return "%s put back, %s, not the played build: %s" % (", ".join(names), said, identical.check(Changed(cc, more), files, base, copy))
+        except identical.Refused as e:
+            if "not the same code" not in str(e):
+                raise  # other options change nothing about that
+            why.append("%s: %s" % (said, e))
+    raise identical.Refused(" | ".join(why))
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1].startswith("-"):
+        print(__doc__)
+        return 2
+    try:
+        cc = identical.Compiler()
+    except RuntimeError as e:
+        print("setup error: %s" % e)
+        return 2
+    bad = 0
+    for c in sys.argv[1:]:
+        try:
+            print("identical  %s  %s" % (c, check(cc, c + "^", c)), flush=True)
+        except identical.Refused as e:
+            bad += 1
+            print("says nothing  %s  %s" % (c, e), flush=True)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

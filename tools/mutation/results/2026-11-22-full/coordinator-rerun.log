@@ -6,10 +6,10 @@ src/control/CarCtrl.cpp: 1190 mutants, 1190 sampled
 src/core/Cam.cpp: 1970 mutants, 1970 sampled
 src/core/Frontend.cpp: 1511 mutants, 1511 sampled
 31 baseline runs ready
-lane 0 ready in 5s: F:\Code\refactoring_cases\gta3-mutlane0
-lane 1 ready in 5s: F:\Code\refactoring_cases\gta3-mutlane1
-lane 2 ready in 5s: F:\Code\refactoring_cases\gta3-mutlane2
-lane 3 ready in 6s: F:\Code\refactoring_cases\gta3-mutlane3
+lane 0 ready in 5s: gta3-mutlane0
+lane 1 ready in 5s: gta3-mutlane1
+lane 2 ready in 5s: gta3-mutlane2
+lane 3 ready in 6s: gta3-mutlane3
 all lanes finished (exit codes combined: 0)
 baseline check at the end: 0 of 31 not reproduced
 # Mutation results (Mull profile: cxx_default + cxx_remove_void_call)
