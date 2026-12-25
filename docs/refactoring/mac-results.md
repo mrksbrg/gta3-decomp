@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:49 NOT IDENTICAL `edfd554a75dd4ea9c7426069cfb7bab30b217841` refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699: src/control/Script3Commands600.cpp:43 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_SCRIPT_COLLECTIVE. Other settings do not prove it either: not the same code in src/control/Script3Commands600.cpp with GTA_SCRIPT_COLLECTIVE on: CRunningScript::ProcessCommands600To699 differs
 - 2026-12-25 10:49 NOT IDENTICAL `df6b6b728d2dc239085c4870f371431278dbf9f5` refactor(WaterLevel): simplify CWaterLevel::RenderWater: not the same code in src/renderer/WaterLevelRender.cpp: CWaterLevel::RenderWater differs
 - 2026-12-25 10:47 NOT IDENTICAL `4c8b15962691922cae4479785d02faead7213439` refactor(events): simplify HandleKeyDown: src/skel/events.cpp is new: only a split of one compiled file into itself and new ones can be compared
 - 2026-12-25 10:47 IDENTICAL `784a8f904f6e0ed2d6d35d08fc5a5815daed4b53` refactor(FrameUpdate): simplify FrameUpdateCallBackNonSkinned
