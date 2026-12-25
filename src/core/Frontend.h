@@ -805,6 +805,7 @@ public:
 	void PrintStats();
 	void Process();
 	void CheckIncrease(bool &increase);
+	void OpenSaveSlot(int saveSlot);
 	void ProcessButtonPresses();
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();

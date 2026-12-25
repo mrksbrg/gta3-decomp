@@ -596,6 +596,17 @@ ShowNextValue(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
 #endif
 
 void
+CMenuManager::OpenSaveSlot(int saveSlot)
+{
+	if (saveSlot >= 2 && saveSlot <= 9) {
+		m_nCurrSaveSlot = saveSlot - 2;
+		if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY && Slots[m_nCurrSaveSlot + 1] != SLOT_CORRUPTED) {
+			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+		}
+	}
+}
+
+void
 CMenuManager::ProcessButtonPresses(void)
 {
 	if (pEditString || pControlEdit)
@@ -881,12 +892,7 @@ CMenuManager::ProcessButtonPresses(void)
 				{
 					int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
 
-					if (saveSlot >= 2 && saveSlot <= 9) {
-						m_nCurrSaveSlot = saveSlot - 2;
-						if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY && Slots[m_nCurrSaveSlot + 1] != SLOT_CORRUPTED) {
-							ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-						}
-					}
+					OpenSaveSlot(saveSlot);
 					break;
 				}
 				case MENUACTION_NEWGAME:
