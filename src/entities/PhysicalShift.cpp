@@ -239,6 +239,12 @@ IsBodyPartOnPed(CPhysical *part, CPhysical *ped)
 	return IsBodyPart(part->GetModelIndex()) && ped->IsPed();
 }
 
+static bool
+IsPedOnBodyPart(CPhysical *ped, CPhysical *part)
+{
+	return ped->IsPed() && IsBodyPart(part->GetModelIndex());
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -293,7 +299,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				PassesThroughObject(Bobj, A, B, skipShift);
 			}else if(IsBodyPartOnPed(A, B))
 				skipShift = true;
-			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
+			else if(IsPedOnBodyPart(A, B))
 				skipShift = true;
 			else if(CollidesAlready(A, B))
 				skipShift = true;
