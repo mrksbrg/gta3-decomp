@@ -469,4 +469,4 @@ lap2-467,src/peds/PedFight.cpp,smell smell CPed::Fight is long and nested,2026-1
 lap2-468,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is long and nested,2026-12-25 21:34,53d11823a9,8.72,0,2026-12-25 21:34,3e2d25a8f6,8.72,undone
 lap2-469,src/renderer/HudDraw.cpp,smell smell CHud::Draw is long and nested,2026-12-25 21:35,552b0a7aaf,6.29,1,2026-12-25 21:35,bb7764ba59,6.34,kept
 lap2-470,src/peds/PedGuardObjective.cpp,smell smell CPed::StandGuardAtSpot is long and nested,2026-12-25 21:37,682146b20d,9.24,1,2026-12-25 21:37,52a6d1c0aa,10.0,kept
-lap2-471,src/peds/PedReact.cpp,smell smell CPed::ReactToPointGun is long and nested,2026-12-25 21:37,15c188ebd3,9.09,,,,,open
+lap2-471,src/peds/PedReact.cpp,smell smell CPed::ReactToPointGun is long and nested,2026-12-25 21:37,15c188ebd3,9.09,2,2026-12-25 21:38,b8df6de801,10.0,kept
