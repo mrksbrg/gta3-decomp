@@ -460,3 +460,4 @@ lap2-458,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is long
 lap2-459,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is long and nested,2026-12-25 21:13,bc5cfc2c93,7.0,1,2026-12-25 21:14,cbfd1f31da,7.1,kept
 lap2-460,src/peds/PedFight.cpp,smell smell CPed::Fight is long and nested,2026-12-25 21:14,7b32e32bca,7.17,0,2026-12-25 21:14,c3be22786c,7.17,undone
 lap2-461,src/weapons/WeaponSpread.cpp,smell smell CWeapon::FireShotgun is long and nested,2026-12-25 21:15,5665c9bbcc,8.24,1,2026-12-25 21:15,ed93bbbd29,8.37,kept
+lap2-462,src/control/PathPedRoute.cpp,smell smell CPedPath::CalcPedRoute is long and nested,2026-12-25 21:16,8d7132f098,8.79,,,,,open
