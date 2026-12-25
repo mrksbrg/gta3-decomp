@@ -547,6 +547,25 @@ HasActorArrived(void)
 	       !CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle && CSceneEdit::pActors[CSceneEdit::m_nActor]->m_objective == OBJECTIVE_NONE;
 }
 
+static void
+ChooseWhoFlees(void)
+{
+	if (!CSceneEdit::m_bActorSelected) {
+		CSceneEdit::SelectActor();
+		CSceneEdit::m_bCommandActive = true;
+	}
+	else if (!CSceneEdit::m_bActor2Selected) {
+		CSceneEdit::SelectActor2();
+		if (IsActorPairSelected()) {
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, CSceneEdit::pActors[CSceneEdit::m_nActor2]);
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_FLEE;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = CSceneEdit::m_nActor;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActor2Id = CSceneEdit::m_nActor2;
+			CSceneEdit::m_bCommandActive = false;
+		}
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -773,20 +792,7 @@ void CSceneEdit::ProcessCommand(void)
 		ProcessKillCommand();
 		break;
 	case MOVIE_FLEE:
-		if (!m_bActorSelected) {
-			SelectActor();
-			m_bCommandActive = true;
-		}
-		else if (!m_bActor2Selected) {
-			SelectActor2();
-			if (IsActorPairSelected()) {
-				pActors[m_nActor]->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, pActors[m_nActor2]);
-				Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_FLEE;
-				Movie[m_nNumMovieCommands].m_nActorId = m_nActor;
-				Movie[m_nNumMovieCommands++].m_nActor2Id = m_nActor2;
-				m_bCommandActive = false;
-			}
-		}
+		ChooseWhoFlees();
 		if (CPad::GetPad(1)->GetCircleJustDown()) {
 			pActors[m_nActor] = nil;
 			m_nActor = -1;
