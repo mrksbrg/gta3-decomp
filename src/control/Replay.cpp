@@ -333,6 +333,16 @@ void CReplay::StoreBulletTraces(void)
 	}
 }
 
+void CReplay::StoreVehicles(void)
+{
+	CVehiclePool* vehicles = CPools::GetVehiclePool();
+	for (int i = 0; i < vehicles->GetSize(); i++){
+		CVehicle* v = vehicles->GetSlot(i);
+		if (IsVehicleToRecord(v))
+			StoreCarUpdate(v, i);
+	}
+}
+
 void CReplay::RecordThisFrame(void)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -371,12 +381,7 @@ void CReplay::RecordThisFrame(void)
 	}
 #endif
 	StoreGameState();
-	CVehiclePool* vehicles = CPools::GetVehiclePool();
-	for (int i = 0; i < vehicles->GetSize(); i++){
-		CVehicle* v = vehicles->GetSlot(i);
-		if (IsVehicleToRecord(v))
-			StoreCarUpdate(v, i);
-	}
+	StoreVehicles();
 	StorePeds();
 	StoreBulletTraces();
 	tEndOfFramePacket* eof = (tEndOfFramePacket*)&Record.m_pBase[Record.m_nOffset];
