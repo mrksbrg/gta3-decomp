@@ -140,6 +140,15 @@ DropDoorOnSameSide(CGarage *garage)
 	}
 }
 
+static void
+FindDoorsInSector(CGarage *garage, CSector *s)
+{
+	garage->FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_OBJECTS], false);
+	garage->FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_OBJECTS_OVERLAP], false);
+	garage->FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_DUMMIES], true);
+	garage->FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_DUMMIES_OVERLAP], true);
+}
+
 void CGarage::FindDoorsEntities()
 {
 	m_pDoor1 = nil;
@@ -156,10 +165,7 @@ void CGarage::FindDoorsEntities()
 	for (int y = ystart; y <= yend; y++) {
 		for (int x = xstart; x <= xend; x++) {
 			CSector* s = CWorld::GetSector(x, y);
-			FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_OBJECTS], false);
-			FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_OBJECTS_OVERLAP], false);
-			FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_DUMMIES], true);
-			FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_DUMMIES_OVERLAP], true);
+			FindDoorsInSector(this, s);
 		}
 	}
 	if (!m_pDoor1 || !m_pDoor2)
