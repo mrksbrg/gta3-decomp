@@ -284,6 +284,20 @@ LeaveCarWhenDying(CPed *ped)
 	}
 }
 
+static void
+PlayDieAnim(CPed *ped, AnimationId animId, float delta, float speed)
+{
+	CAnimBlendAssociation *dieAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animId, delta);
+	if (speed > 0.0f)
+		dieAssoc->speed = speed;
+
+	dieAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+	if (dieAssoc->IsRunning()) {
+		dieAssoc->SetFinishCallback(ped->CPed::FinishDieAnimCB, ped);
+		ped->bIsPedDieAnimPlaying = true;
+	}
+}
+
 void
 CPed::SetDie(AnimationId animId, float delta, float speed)
 {
@@ -309,15 +323,7 @@ CPed::SetDie(AnimationId animId, float delta, float speed)
 	if (animId == ANIM_STD_NUM) {
 		bIsPedDieAnimPlaying = false;
 	} else {
-		CAnimBlendAssociation *dieAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animId, delta);
-		if (speed > 0.0f)
-			dieAssoc->speed = speed;
-
-		dieAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-		if (dieAssoc->IsRunning()) {
-			dieAssoc->SetFinishCallback(FinishDieAnimCB, this);
-			bIsPedDieAnimPlaying = true;
-		}
+		PlayDieAnim(this, animId, delta, speed);
 	}
 
 	Say(SOUND_PED_DEATH);
