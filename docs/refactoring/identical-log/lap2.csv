@@ -2756,3 +2756,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPlayerPed::ProcessControl,src/peds/PlayerProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerProcess.cpp: ActByState is new; CPlayerPed::ProcessControl differs; CPlayerPed::ProcessControl is gone
 2026-12-26,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp src/vehicles/CarGen.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
 2026-12-26,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-26,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs

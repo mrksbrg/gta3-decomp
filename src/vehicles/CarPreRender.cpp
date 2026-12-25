@@ -73,6 +73,15 @@ AreLightsVisible(CAutomobile *car, bool alarmOn, bool alarmOff)
 	return car->bEngineOn && car->bLightsOn || alarmOn || alarmOff;
 }
 
+static void
+ShineHeadlights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK && !car->bNoBrightHeadLights)
+		CBrightLights::RegisterOne(lightL, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->FrontLights + BRIGHTLIGHT_FRONT);
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK && !car->bNoBrightHeadLights)
+		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->FrontLights + BRIGHTLIGHT_FRONT);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -586,10 +595,7 @@ CAutomobile::PreRender(void)
 		}
 
 		// bright lights
-		if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK && !bNoBrightHeadLights)
-			CBrightLights::RegisterOne(lightL, GetUp(), GetRight(), GetForward(), pHandling->FrontLights + BRIGHTLIGHT_FRONT);
-		if(Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK && !bNoBrightHeadLights)
-			CBrightLights::RegisterOne(lightR, GetUp(), GetRight(), GetForward(), pHandling->FrontLights + BRIGHTLIGHT_FRONT);
+		ShineHeadlights(this, lightL, lightR);
 
 		// Taillights
 
