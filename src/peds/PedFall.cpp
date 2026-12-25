@@ -244,6 +244,16 @@ PlayGetUpAnim(CPed *ped)
 	animAssoc->SetFinishCallback(ped->CPed::PedGetupCB,ped);
 }
 
+static void
+TurnToAnimHeading(CPed *ped)
+{
+	if (ped->bUpdateAnimHeading) {
+		ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+		ped->m_fRotationCur -= HALFPI;
+		ped->bUpdateAnimHeading = false;
+	}
+}
+
 void
 CPed::SetGetUp(void)
 {
@@ -254,11 +264,7 @@ CPed::SetGetUp(void)
 		return;
 
 	if (m_fHealth >= 1.0f || IsPedHeadAbovePos(-0.3f)) {
-		if (bUpdateAnimHeading) {
-			m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
-			m_fRotationCur -= HALFPI;
-			bUpdateAnimHeading = false;
-		}
+		TurnToAnimHeading(this);
 		if (m_nPedState != PED_GETUP) {
 			SetStoredState();
 			SetPedState(PED_GETUP);
