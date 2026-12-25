@@ -38,6 +38,7 @@ when a run executes the lines that are named here. The gain is for the file.
 | `src/entities/PhysicalForces.cpp` | +0.42 | 224, 225, 257, 258 | friction between a ped and a loose object, both ways round |
 | `src/weapons/BulletInfo.cpp` | +0.42 | 269 to 275 | a sniper shot hits a ped |
 | `src/peds/PedFightStrike.cpp` | +0.39 | 225 | the player hits someone after taking adrenaline |
+| `src/peds/PedAlignToCar.cpp` | +0.51 | 171, 173, 182, 184 | a ped gets into a van and a bus whose door is already open, on both sides |
 | `src/peds/PedAttack.cpp` | +0.38 | 609 to 612 | an attack with a weapon ends in the ways that no run shows |
 | `src/weapons/WeaponImpact.cpp` | +0.37 | 363 to 373 | shots at a dead ped on the ground |
 | `src/peds/PedCollide.cpp` | +0.23 | 464 to 469 | a mission ped on its way to a place meets another ped |
@@ -46,6 +47,14 @@ when a run executes the lines that are named here. The gain is for the file.
 | `src/peds/PedStartAttack.cpp` | +0.12 | 464, 470, 471 | a ped shoots while it crouches, and at someone on the ground |
 | `src/peds/PlayerMove.cpp` | +0.09 | 414, 418 | the player stops while out of breath, and gets the breath back |
 | `src/peds/PedInvestigate.cpp` | +0.09 | 314 to 319 | a ped that watches an explosion moves its hands |
+
+Two more runs would check steps that are already in. The runs execute these steps, but no run uses
+their whole result.
+
+| File | What a run has to do |
+| --- | --- |
+| `src/control/RoadBlocks.cpp`, with `src/control/PathPrepare.cpp` | the police put up a road block (lines 122 to 175), which reads the roads and the direction that `PathPrepare.cpp` stores |
+| `src/vehicles/CraneSave.cpp` | a game is loaded that was saved while a crane held a vehicle |
 
 ## Other reasons
 
@@ -64,6 +73,7 @@ when a run executes the lines that are named here. The gain is for the file.
 | `src/audio/sampman_miles.cpp` | stands inside `AUDIO_MSS`; waits for a check that can compile it |
 | `src/peds/PedAttack.cpp`, `src/peds/PedStartAttack.cpp`, `src/peds/PedFight.cpp`, `src/peds/PedStartFight.cpp` | each has its own copy of `CheckForPedsOnGroundToAttack`; it waits for a step that lets them share one |
 | `src/vehicles/CarHit.cpp` | one helper for the four doors compiles differently, and it needs a new `struct` for its arguments |
+| `src/vehicles/CarHydraulics.cpp` | the blocks for the four wheels differ in two values, so one helper for them needs fault tests; larger parts take six or seven arguments |
 | `src/weapons/WeaponProjectile.cpp` | a name for the camera modes in first person (8.54 to 9.24) compiles differently, and not all modes are executed |
 | `src/peds/PedStartFight.cpp`, `src/peds/PedFightStrike.cpp`, `src/peds/PedFormation.cpp` | what is left are conditions that only a comparison could name, and pairs of helpers that would look alike |
 | `src/vehicles/Heli.cpp`, `src/vehicles/Plane.cpp` | a split is blocked by random numbers or by names that only this file knows |
