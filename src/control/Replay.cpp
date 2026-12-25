@@ -1214,6 +1214,20 @@ static void ReloadModel(CEntity* entity, int mi)
 	entity->SetModelIndex(mi);
 }
 
+static void
+RestoreCarDamage(CAutomobile* car)
+{
+	int32 panels = car->Damage.m_panelStatus;
+	car->Damage.m_panelStatus = 0;
+	ApplyPanelDamageToCar(panels, car, true);
+	car->SetDoorDamage(CAR_BONNET, DOOR_BONNET, true);
+	car->SetDoorDamage(CAR_BOOT, DOOR_BOOT, true);
+	car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT, true);
+	car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT, true);
+	car->SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT, true);
+	car->SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT, true);
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1283,15 +1297,7 @@ void CReplay::RestoreStuffFromMem(void)
 		}
 		if (vehicle->IsCar()){
 			CAutomobile* car = (CAutomobile*)vehicle;
-			int32 panels = car->Damage.m_panelStatus;
-			car->Damage.m_panelStatus = 0;
-			ApplyPanelDamageToCar(panels, car, true);
-			car->SetDoorDamage(CAR_BONNET, DOOR_BONNET, true);
-			car->SetDoorDamage(CAR_BOOT, DOOR_BOOT, true);
-			car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT, true);
-			car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT, true);
-			car->SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT, true);
-			car->SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT, true);
+			RestoreCarDamage(car);
 		}
 		vehicle->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, vehicle);
 		DMAudio.SetEntityStatus(vehicle->m_audioEntityId, TRUE);
