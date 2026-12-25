@@ -305,6 +305,15 @@ IsLinkedNodeNear(CPathNode &node, float x, float y)
 		node.numLinks > 0;
 }
 
+static void
+ReportNegativeLanes(CPathFind *paths, int i, int j, int8 numLanes)
+{
+	if(numLanes < 0)
+		printf("Link from object %d to %d (MIs)\n",
+			paths->m_mapObjects[paths->m_pathNodes[i].objectIndex]->GetModelIndex(),
+			paths->m_mapObjects[paths->m_pathNodes[paths->ConnectedNode(paths->m_pathNodes[i].firstLink + j)].objectIndex]->GetModelIndex());
+}
+
 float
 CPathFind::CalcRoadDensity(float x, float y)
 {
@@ -320,14 +329,8 @@ CPathFind::CalcRoadDensity(float x, float y)
 				density += m_carPathLinks[next].numLeftLanes * dist;
 				density += m_carPathLinks[next].numRightLanes * dist;
 
-				if(m_carPathLinks[next].numLeftLanes < 0)
-					printf("Link from object %d to %d (MIs)\n",
-						m_mapObjects[m_pathNodes[i].objectIndex]->GetModelIndex(),
-						m_mapObjects[m_pathNodes[ConnectedNode(m_pathNodes[i].firstLink + j)].objectIndex]->GetModelIndex());
-				if(m_carPathLinks[next].numRightLanes < 0)
-					printf("Link from object %d to %d (MIs)\n",
-						m_mapObjects[m_pathNodes[i].objectIndex]->GetModelIndex(),
-						m_mapObjects[m_pathNodes[ConnectedNode(m_pathNodes[i].firstLink + j)].objectIndex]->GetModelIndex());
+				ReportNegativeLanes(this, i, j, m_carPathLinks[next].numLeftLanes);
+				ReportNegativeLanes(this, i, j, m_carPathLinks[next].numRightLanes);
 			}
 		}
 	}
