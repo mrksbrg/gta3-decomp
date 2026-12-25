@@ -358,4 +358,4 @@ lap2-356,src/peds/PedAttack.cpp,smell the search for a ped on the ground nests d
 lap2-357,src/entities/PhysicalSectors.cpp,smell RemoveAndAdd has nested conditions,2026-12-25 03:50,0fd44c653c,8.45,1,2026-12-25 03:50,3aa78bd22e,8.47,kept
 lap2-358,src/peds/PedCollide.cpp,smell CollideWithPed has complex conditions,2026-12-25 03:52,78c367c9d4,6.28,1,2026-12-25 03:53,350d0b1ac7,6.57,kept
 lap2-359,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon has complex conditions,2026-12-25 03:53,bf3a310e30,7.91,1,2026-12-25 03:53,9cf248e55f,8.03,kept
-lap2-360,src/entities/PhysicalImpact.cpp,smell ApplyCollisionAlt has a complex condition,2026-12-25 03:53,2fc927876a,6.09,,,,,open
+lap2-360,src/entities/PhysicalImpact.cpp,smell ApplyCollisionAlt has a complex condition,2026-12-25 03:53,2fc927876a,6.09,1,2026-12-25 03:54,77d3b49fae,6.17,kept
