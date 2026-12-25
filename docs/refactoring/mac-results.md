@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:45 NOT IDENTICAL `e4f53281df0a1b72277bd00ef6185303bdf42cd0` refactor(sampman_oal): simplify cSampleManager::StartStreamedFile: not the same code in src/audio/sampman_oal.cpp: StartOrCloseStream is new; cSampleManager::StartStreamedFile differs
 - 2026-12-25 10:45 NOT IDENTICAL `368a3294bd7958ef6515690c30aad64c9ecfa53d` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299: src/control/ScriptCommands200.cpp is new: only a split of one compiled file into itself and new ones can be compared
 - 2026-12-25 10:45 NOT IDENTICAL `9e1ef35dd6caaad55fee55e89bd931071ec5f448` refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699: src/control/Script3Commands600.cpp:14 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_SCRIPT_COLLECTIVE. Other settings do not prove it either: not the same code in src/control/Script3Commands600.cpp with GTA_SCRIPT_COLLECTIVE on: FindCentreAndRadiusOfArea is new; CRunningScript::ProcessCommands600To699 differs
 - 2026-12-25 10:44 IDENTICAL `448540dd56768ef9ef6ba0570c018f29d0c88655` refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCharCommand
