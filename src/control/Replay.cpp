@@ -807,6 +807,16 @@ static void RemoveVehicleInSlot(int i)
 	delete v;
 }
 
+static void RemovePedInSlot(int i)
+{
+	CPed* p = CPools::GetPedPool()->GetSlot(i);
+	if (!p)
+		return;
+	/* Removing peds not present in this frame. */
+	CWorld::Remove(p);
+	delete p;
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -904,14 +914,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_PED_UPDATE:
 		{
 			tPedUpdatePacket* pu = (tPedUpdatePacket*)&ptr[offset];
-			for (int i = ped_min_index; i < pu->index; i++) {
-				CPed* p = CPools::GetPedPool()->GetSlot(i);
-				if (!p)
-					continue;
-				/* Removing peds not present in this frame. */
-				CWorld::Remove(p);
-				delete p;
-			}
+			for (int i = ped_min_index; i < pu->index; i++)
+				RemovePedInSlot(i);
 			ped_min_index = pu->index + 1;
 			ProcessPedUpdate(CPools::GetPedPool()->GetSlot(pu->index), interpolation, buffer);
 			break;
@@ -983,14 +987,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 	buffer->m_nOffset += 4;
 	for (int i = vehicle_min_index; i < CPools::GetVehiclePool()->GetSize(); i++)
 		RemoveVehicleInSlot(i);
-	for (int i = ped_min_index; i < CPools::GetPedPool()->GetSize(); i++) {
-		CPed* p = CPools::GetPedPool()->GetSlot(i);
-		if (!p)
-			continue;
-		/* Removing peds not present in this frame. */
-		CWorld::Remove(p);
-		delete p;
-	}
+	for (int i = ped_min_index; i < CPools::GetPedPool()->GetSize(); i++)
+		RemovePedInSlot(i);
 	ProcessReplayCamera();
 	return false;
 }
