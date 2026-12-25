@@ -609,6 +609,17 @@ DieInCar(CPed *ped)
 }
 #endif
 
+static void
+LeaveCarOrFlee(CPed *ped)
+{
+	if (ped->InVehicle()) {
+		if (ped->m_nPedState == PED_DRIVING)
+			ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+	} else if (ped->m_nPedState != PED_FLEE_ENTITY) {
+		FleeFromChar(ped);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -680,12 +691,7 @@ CPed::ProcessObjective(void)
 		case OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE:
 		case OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS:
 		{
-			if (InVehicle()) {
-				if (m_nPedState == PED_DRIVING)
-					SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-			} else if (m_nPedState != PED_FLEE_ENTITY) {
-				FleeFromChar(this);
-			}
+			LeaveCarOrFlee(this);
 			break;
 		}
 		case OBJECTIVE_GOTO_CHAR_ON_FOOT:

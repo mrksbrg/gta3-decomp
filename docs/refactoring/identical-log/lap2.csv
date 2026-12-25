@@ -2748,3 +2748,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,C,CPed::ProcessObjective,src/peds/Ped.h src/peds/PedObjective.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedObjective.cpp:891 is a preprocessor line or switched off in this build, so the comparison cannot see the change: m_objective = OBJECTIVE_NONE;. Other settings do not prove it either: not the same code in src/peds/PedObjective.cpp with VC_PED_PORTS on: CPed::LeaveCarWhenAllowed is new"
 2026-12-25,,C,CPed::ProcessObjective,src/peds/Ped.h src/peds/PedObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedObjective.cpp: CPed::ProcessObjective differs
 2026-12-26,,E,CPed::ProcessObjective,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CPed::ProcessObjective,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
