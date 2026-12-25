@@ -138,6 +138,19 @@ ChoosePlayerGesture(CPed *ped, AnimationId &animToPlay)
 	}
 }
 
+static void
+PlayAngryGesture(CPed *ped, AnimationId animToPlay)
+{
+	CAnimBlendAssociation *newAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
+
+	if (newAssoc) {
+		newAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+		newAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		if (newAssoc->animId == ANIM_STD_PARTIAL_FUCKU)
+			newAssoc->SetDeleteCallback(FinishFuckUCB, ped);
+	}
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
@@ -213,14 +226,7 @@ CPed::MoveHeadToLook(void)
 		}
 
 		if (animToPlay != ANIM_STD_NUM) {
-			CAnimBlendAssociation *newAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
-
-			if (newAssoc) {
-				newAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-				newAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				if (newAssoc->animId == ANIM_STD_PARTIAL_FUCKU)
-					newAssoc->SetDeleteCallback(FinishFuckUCB, this);
-			}
+			PlayAngryGesture(this, animToPlay);
 		}
 		bShakeFist = false;
 		return;
