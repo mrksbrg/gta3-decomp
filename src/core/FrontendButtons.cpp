@@ -517,6 +517,23 @@ IsRightHeld(void)
 }
 
 void
+CMenuManager::CheckIncrease(bool &increase)
+{
+	if (IsRightJustPressed()) {
+		m_bShowMouse = false;
+		increase = true;
+	} else if (
+#ifdef SCROLLABLE_PAGES
+		!SCREEN_HAS_AUTO_SCROLLBAR &&
+#endif
+		CPad::GetPad(0)->GetMouseWheelUpJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
+		increase = true;
+		CheckSliderMovement(1);
+		m_bShowMouse = true;
+	}
+}
+
+void
 CMenuManager::ProcessButtonPresses(void)
 {
 	if (pEditString || pControlEdit)
@@ -1100,18 +1117,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 	}
 
-	if (IsRightJustPressed()) {
-		m_bShowMouse = false;
-		increase = true;
-	} else if (
-#ifdef SCROLLABLE_PAGES
-		!SCREEN_HAS_AUTO_SCROLLBAR &&
-#endif
-		CPad::GetPad(0)->GetMouseWheelUpJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
-		increase = true;
-		CheckSliderMovement(1);
-		m_bShowMouse = true;
-	}
+	CheckIncrease(increase);
 
 	if (IsLeftJustPressed()) {
 		m_bShowMouse = false;

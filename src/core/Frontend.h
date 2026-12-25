@@ -804,6 +804,7 @@ public:
 	float FindAlphaOfStatLine(float y);
 	void PrintStats();
 	void Process();
+	void CheckIncrease(bool &increase);
 	void ProcessButtonPresses();
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();
