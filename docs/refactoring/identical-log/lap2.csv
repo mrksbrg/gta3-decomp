@@ -2649,3 +2649,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CheckForPedsOnGroundToAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,D,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CScrollBar::Update,src/renderer/FluffScrollBar.cpp,identical,19.44.35230,d06a7ceb3560,
