@@ -817,14 +817,20 @@ IsUnableToSolicit(CPed *ped)
 	return ped->m_nPedState == PED_SOLICIT || !ped->IsPedInControl() || !ped->m_carInObjective;
 }
 
+static bool
+HasTimeToSolicit(CPed *ped)
+{
+	return ped->CharCreatedBy != MISSION_CHAR && ped->m_carInObjective->m_nNumGettingIn == 0
+		&& CTimer::GetTimeInMilliseconds() < ped->m_objectiveTimer;
+}
+
 void
 CPed::SetSolicit(uint32 time)
 {
 	if (IsUnableToSolicit(this))
 		return;
 
-	if (CharCreatedBy != MISSION_CHAR && m_carInObjective->m_nNumGettingIn == 0
-		&& CTimer::GetTimeInMilliseconds() < m_objectiveTimer) {
+	if (HasTimeToSolicit(this)) {
 		if (m_vehDoor == CAR_DOOR_LF) {
 			m_fRotationDest = m_carInObjective->GetForward().Heading() - HALFPI;
 		} else {

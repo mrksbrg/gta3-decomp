@@ -1776,3 +1776,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,P,CPed::SetFall,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::PlayFootSteps,src/peds/PedFootsteps.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedFootsteps.cpp:128 is in a function that changed, and the code of this build may have moved past it: #ifdef GTA_PS2_STUFF. Other settings do not prove it either: not the same code in src/peds/PedFootsteps.cpp with PC_PARTICLE on: CPed::PlayFootSteps differs"
 2026-12-25,,P,CPed::Render,src/peds/PedRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SetSolicit,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
