@@ -118,6 +118,20 @@ LookAroundWhileBusy(CCivilianPed *civilian)
 	}
 }
 
+static void
+FleeFromGun(CCivilianPed *civilian, float threatDistSqr)
+{
+	if (threatDistSqr < sq(10.0f)) {
+		civilian->Say(SOUND_PED_FLEE_SPRINT);
+		civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000);
+		civilian->SetMoveState(PEDMOVE_SPRINT);
+	} else {
+		civilian->Say(SOUND_PED_FLEE_SPRINT);
+		civilian->SetFindPathAndFlee(civilian->m_threatEntity, 5000);
+		civilian->SetMoveState(PEDMOVE_RUN);
+	}
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -155,15 +169,7 @@ CCivilianPed::CivilianAI(void)
 				SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
 			}
 		} else {
-			if (threatDistSqr < sq(10.0f)) {
-				Say(SOUND_PED_FLEE_SPRINT);
-				SetFindPathAndFlee(m_threatEntity, 10000);
-				SetMoveState(PEDMOVE_SPRINT);
-			} else {
-				Say(SOUND_PED_FLEE_SPRINT);
-				SetFindPathAndFlee(m_threatEntity, 5000);
-				SetMoveState(PEDMOVE_RUN);
-			}
+			FleeFromGun(this, threatDistSqr);
 		}
 		SetLookFlag(m_threatEntity, false);
 		SetLookTimer(500);
