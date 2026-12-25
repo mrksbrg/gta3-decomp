@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 15:30 IDENTICAL `19fe3150e55cd2ac62067f21812aa1d7fbe18086` refactor(CarCtrlRemove): simplify FindDistanceToRemoveCar
 - 2026-12-25 15:30 IDENTICAL `d42aa077b7c72c963ef0dda7d6f9916ca3f3428c` refactor(Train): simplify ProcessTrainAnnouncements
 - 2026-12-25 15:30 IDENTICAL `7793aa4a3a07be6b3931c8780fe857e5b4f3efbb` refactor(Draw): simplify CDraw::FindAspectRatio
 - 2026-12-25 15:25 IDENTICAL `3b38f3c7619ecab7a4dc291c2d9fa8d8c9df7ddf` refactor(Text): simplify CText::Load
