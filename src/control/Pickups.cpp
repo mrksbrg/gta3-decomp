@@ -180,6 +180,17 @@ SetRespawnTimer(CPickup *pickup)
 	}
 }
 
+static void
+GiveFoundWeapon(CPickup *pickup, CPlayerPed *player)
+{
+	if (CPickups::WeaponForModel(pickup->m_pObject->GetModelIndex())) {
+		player->GiveWeapon(CPickups::WeaponForModel(pickup->m_pObject->GetModelIndex()), pickup->m_nQuantity != 0 ? pickup->m_nQuantity : AmmoForWeapon[CPickups::WeaponForModel(pickup->m_pObject->GetModelIndex())]);
+		if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED))
+			player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(pickup->m_pObject->GetModelIndex()));
+	}
+	DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, pickup->m_pObject->GetModelIndex() - MI_GRENADE);
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -274,12 +285,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 			case PICKUP_ONCE:
 			case PICKUP_ONCE_TIMEOUT:
 				if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
-					if (CPickups::WeaponForModel(m_pObject->GetModelIndex())) {
-						player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), m_nQuantity != 0 ? m_nQuantity : AmmoForWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
-						if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED))
-							player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
-					}
-					DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, m_pObject->GetModelIndex() - MI_GRENADE);
+					GiveFoundWeapon(this, player);
 				}
 				result = true;
 				Remove();

@@ -1406,3 +1406,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
 2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
