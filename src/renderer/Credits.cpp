@@ -180,6 +180,36 @@ PrintTestingCredits(uint32 &lineoffset, float scrolloffset)
 	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRED255"), lineoffset, scrolloffset);
 }
 
+static void
+PrintRadioCredits(uint32 &lineoffset, float scrolloffset)
+{
+	CCredits::PrintCreditText(1.4f, 0.82f, TheText.Get("CRED217"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(1.5f, lineoffset);
+	CCredits::PrintCreditSpace(2.0f, lineoffset);
+	CCredits::PrintCreditText(1.4f, 0.82f, TheText.Get("CRED218"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(1.5f, lineoffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRD218A"), lineoffset, scrolloffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRD218B"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(2.0f, lineoffset);
+	CCredits::PrintCreditText(1.4f, 0.82f, TheText.Get("CRED219"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(1.5f, lineoffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRED220"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(2.0f, lineoffset);
+	CCredits::PrintCreditText(1.4f, 0.82f, TheText.Get("CRED221"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(1.5f, lineoffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRED222"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(2.0f, lineoffset);
+	CCredits::PrintCreditText(1.4f, 0.82f, TheText.Get("CRED223"), lineoffset, scrolloffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRED224"), lineoffset, scrolloffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRED225"), lineoffset, scrolloffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRED226"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(2.0f, lineoffset);
+	CCredits::PrintCreditText(1.4f, 0.82f, TheText.Get("CRED227"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(1.5f, lineoffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRED228"), lineoffset, scrolloffset);
+	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRED229"), lineoffset, scrolloffset);
+}
+
 void
 CCredits::Render(void)
 {
@@ -461,31 +491,7 @@ CCredits::Render(void)
 	PrintCreditText(1.4f, 1.4f, TheText.Get("CRED216"), lineoffset, scrolloffset);
 	PrintCreditText(1.4f, 1.4f, TheText.Get("CRED241"), lineoffset, scrolloffset);
 	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED217"), lineoffset, scrolloffset);
-	PrintCreditSpace(1.5f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED218"), lineoffset, scrolloffset);
-	PrintCreditSpace(1.5f, lineoffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRD218A"), lineoffset, scrolloffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRD218B"), lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED219"), lineoffset, scrolloffset);
-	PrintCreditSpace(1.5f, lineoffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRED220"), lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED221"), lineoffset, scrolloffset);
-	PrintCreditSpace(1.5f, lineoffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRED222"), lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED223"), lineoffset, scrolloffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRED224"), lineoffset, scrolloffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRED225"), lineoffset, scrolloffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRED226"), lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED227"), lineoffset, scrolloffset);
-	PrintCreditSpace(1.5f, lineoffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRED228"), lineoffset, scrolloffset);
-	PrintCreditText(1.7f, 1.7f, TheText.Get("CRED229"), lineoffset, scrolloffset);
+	PrintRadioCredits(lineoffset, scrolloffset);
 	PrintCreditSpace(2.0f, lineoffset);
 	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED230"), lineoffset, scrolloffset);
 	PrintCreditText(1.4f, 1.4f, TheText.Get("CRED231"), lineoffset, scrolloffset);
