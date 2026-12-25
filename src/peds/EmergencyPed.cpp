@@ -523,6 +523,16 @@ DriveOnIfNobodyEnters(CEmergencyPed *medic)
 	}
 }
 
+static void
+BeginCPR(CEmergencyPed *medic)
+{
+	if (IsRevivedOrGone(medic->m_pRevivedPed)) {
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	} else {
+		StartCPR(medic);
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -556,11 +566,7 @@ CEmergencyPed::MedicAI(void)
 				DetermineNextState(nearestAccident, distToEmergency, headPos, midPos);
 				break;
 			case EMERGENCY_PED_START_CPR:
-				if (IsRevivedOrGone(m_pRevivedPed)) {
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-				} else {
-					StartCPR(this);
-				}
+				BeginCPR(this);
 				break;
 			case EMERGENCY_PED_FACE_TO_PATIENT:
 				FaceToPatient(headPos, midPos);
