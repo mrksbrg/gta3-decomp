@@ -22,6 +22,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
@@ -37,9 +38,12 @@ def git(*args, **more):
     return subprocess.run(("git",) + args, cwd=machine.REPO, check=True, stdout=subprocess.PIPE, **more).stdout.decode().strip()
 
 
+WRITES = threading.Lock()  # two threads that write the same object at once: "Permission denied" on Windows
+
+
 def commit_with(base, texts):
     """A commit like `base` with these {file: text}, that no branch or tag names: git removes it some day."""
-    with tempfile.TemporaryDirectory() as d:
+    with WRITES, tempfile.TemporaryDirectory() as d:
         env = dict(os.environ, GIT_INDEX_FILE=os.path.join(d, "index"))
         git("read-tree", base, env=env)
         for f, text in texts.items():

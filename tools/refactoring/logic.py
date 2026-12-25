@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import early  # noqa: E402
 import fields  # noqa: E402
+import packed  # noqa: E402
 import guard  # noqa: E402
 import names  # noqa: E402
 import reach  # noqa: E402
@@ -1335,9 +1336,11 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
     import replayed
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
     whole, macros, read_ = collections.defaultdict(list), collections.defaultdict(list), []
+    given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
+    given = packed.unpacked(given)
     for f in files:
-        for commit, out in ((base, old), (tip, new)):
-            text = texts_of[f][out is new] if texts_of else replayed.show(commit, f) if commit else replayed.clean(splits.text_of(f, None))
+        for out in (old, new):
+            text = given[f][out is new]
             if out is new:
                 text = fields.apart(earlier, text)
             earlier = text

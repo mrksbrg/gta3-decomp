@@ -13,6 +13,10 @@ does not look at it: another compiler may take it that this never happens and dr
 case. `handed_over` finds where a step begins to do so. The compiled code of the Windows build does
 not show it: SetEnterCar was identical there, and crashed at every boat when built with clang.
 
+`checked` knows the exceptions: variables of which a person has read that every path that reads them
+has set them (docs/refactoring/checked-variables.csv). They count only where the new function has
+nothing to do with them and the code is the same with it put back (putback.py).
+
 `idle` finds declarations without a value (`float x;`, `CVector pos;`) for which the compiler
 makes no code: not even a constructor that does anything. They cannot be executed, so the check
 for replayed lines (replayed.py) has nothing to ask of them. This is read from an unoptimised
@@ -21,6 +25,7 @@ build of the file and its line numbers, not from the text.
 
 import collections
 import concurrent.futures
+import csv
 import functools
 import os
 import re
@@ -34,11 +39,13 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import splits  # noqa: E402
 
 KNOWN = {
     # `target` is only set when the shot goes somewhere: MakePedsJumpAtShot and DoBulletImpact read it always
     "CWeapon::FireInstantHit",
 }
+CHECKED = "docs/refactoring/checked-variables.csv"  # file,function,variable,commit,reason
 WARNINGS = "/w14700 /w14701 /w14703"
 NO_VALUE = re.compile(r"(?![^;]*(?<!:):(?!:))(?!(?:static|extern|typedef|return|goto|delete|throw|using|break|continue|else|case|default)\b)(?:(?:const|unsigned|signed|struct|volatile)\s+)*"
                       r"[A-Za-z_][\w:<>]*(?:\s*\*+\s*|\s+)[A-Za-z_]\w*(?:\[[^\]=]*\])*(?:\s*,\s*\**\w+(?:\[[^\]=]*\])*)*\s*;$")
@@ -90,6 +97,52 @@ def functions(cc, root, rel):
         if f.name in KNOWN:
             out[f.name] = "it is known to read a variable that is not always set"
     return out
+
+
+def touching(text, name):
+    """The lines of a function that name the variable, without comments and spacing."""
+    return [" ".join(l.split()) for l in cppscan.blank(text).split("\n") if re.search(r"\b%s\b" % re.escape(name), l)]
+
+
+@functools.lru_cache(None)
+def list_of_checked():
+    path = os.path.join(machine.REPO, CHECKED)
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8", newline="") as f:
+        return [r for r in csv.DictReader(f) if r["reason"].strip()]
+
+
+def was_checked(rel, function, name, texts):
+    """Is the variable on the list, and are the lines that name it still those that were read, in each of `texts`?"""
+    for r in list_of_checked():
+        if (r["function"], r["variable"]) != (function, name) or splits.root(r["file"]) != splits.root(rel):
+            continue
+        then = [f.text for f in cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n")) if f.name == function]
+        if len(then) == 1 and touching(then[0], name) and all(touching(t, name) == touching(then[0], name) for t in texts):
+            return True
+    return False
+
+
+def checked(cc, old, new, rel, function, fs, gs):
+    """Is each variable that this function may read before it is set on the list, and has no new function of the step
+    anything to do with it: it does not name it, and the statement that calls it does not either?"""
+    was, now = ([x for x in xs if x.name == function] for xs in (fs, gs))
+    names = set(warned(cc, old, rel).get(function, ())) | set(warned(cc, new, rel).get(function, ()))
+    if function in KNOWN or not names or len(was) != 1 or len(now) != 1:
+        return False
+    text, helpers = cppscan.blank(now[0].text), [g for g in gs if g.name not in {f.name for f in fs}]
+    text = text[text.find("{") + 1:]
+    calls = [s for s in re.split(r"[;{}]", text) if any(re.search(r"\b%s\s*\(" % re.escape(g.name.split("::")[-1]), s) for g in helpers)]
+    for v in names:
+        word = re.compile(r"\b%s\b" % re.escape(v))
+        if any(word.search(cppscan.blank(g.text)) for g in helpers) or any(word.search(s) for s in calls):
+            return False
+        if re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
+            return False  # it has another name, too
+        if not was_checked(rel, function, v, [was[0].text, now[0].text]):
+            return False
+    return bool(helpers)
 
 
 def by_value(text, name, takers):

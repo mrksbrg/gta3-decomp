@@ -18,6 +18,8 @@ import glob
 import io
 import os
 import re
+import shlex
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -663,10 +665,17 @@ MOST_VARIABLES = 10
 VALUE = re.compile(r"(?:%s|L?\"(?:[^\"\\]|\\.)*\"|L?'(?:[^'\\]|\\.)+'|true|false|nil|[A-Z][A-Z0-9_]*|\b(?:RWSTRING|_T|TEXT)\s*(?=\(\s*\")|[-+|~{},()\s])*$" % NUMBER)
 
 
+PLAIN = r"u?int(?:8|16|32|64)?|float|double|bool|char|wchar|(?:un)?signed(?: int| char| short)?|short|long|RwUInt8|RwInt32|RwUInt32|RwReal"
+
+
 def variables(text):
     """[(name, how it is declared but for its value, its value or None)] of a declaration such as
-    `static int a = 1, *b, c[3] = { 0 };`, without `static` and `extern`, or None if it is not understood."""
+    `static int a = 1, *b, c[3] = { 0 };`, without `static` and `extern`, or None if it is not understood.
+    A constant has to be a table of plain numbers, `static const float a[] = { 1.0f };`."""
     text = squeeze(re.sub(r"^\s*(static|extern)\b", "", squeeze(text)))
+    if text.startswith("const "):
+        its = variables(text[6:]) if re.match(r"const (?:%s) [^*&]*$" % PLAIN, text.split("=")[0].rstrip("; ")) else None
+        return [(n, "const " + how, v) for n, how, v in its] if its and all("[" in how for _, how, _ in its) else None
     if not text.endswith(";") or re.match(r'"|(const|class|typedef|using|template|volatile|thread_local)\b', text):
         return None
     parts, depth, at = [], 0, 0
@@ -767,8 +776,13 @@ def shared_variables(path, text, old, after, parts):
         for g in functions(t):
             code = re.sub(r"(?m)^[ \t]*#.*$", ";", cppscan.blank(g.text))  # `#ifdef X` is no type
             for n in sorted(declared):
-                if re.search(DECLARES % n, code):
+                table, head = declared[n][0].startswith("const "), code[:code.find("{")]
+                if re.search(DECLARES % n, head if table else code) or table and re.search(BEGINS + DECLARES % n, code[len(head):]):
                     return stop("%s is also declared in %s, %s" % (n, g.name, os.path.basename(f)))
+    for n in sorted(n for n, (how, _) in declared.items() if how.startswith("const ")):  # the address of a table is no value
+        for f, t in parts.items():
+            if re.search(r"[=!<>]=\s*&?\s*%s\b(?!\s*\[)|(?<![\w.>])%s\s*(?:[=!<>]=|<|>)|(?<!&)&\s*%s\b" % (n, n, n), cppscan.blank(t)):
+                return stop("the address of the table %s is used in %s" % (n, os.path.basename(f)))
     for i in items(inner):
         if i.kind != "other" and i.names & set(declared):
             return stop("%s has two meanings in it" % sorted(i.names & set(declared))[0])
@@ -786,6 +800,8 @@ def shared_variables(path, text, old, after, parts):
     return "\n".join(head), "\n".join(lines), sorted(declared), None
 
 
+# `n * aSpeed[k]` and `n && aSpeed[k]` are no declarations; those begin a statement
+BEGINS = r"(?:[;{}:]|\bfor\s*\()\s*(?:(?:const|static|register|unsigned|struct)\s+)*"
 # a type, then the name: `int n;`, `CPed *n = p`, `(float a, int n)`, `int k, n;`
 DECLARES = r"(?<![\w.>])(?!(?:return|else|delete|new|goto|case|throw)\b)[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:\w+\s*(?:\[[^\]]*\]\s*|=[^;(){}]*)*,\s*[*&]*\s*)*%s\s*(?=[=;,()\[])"
 
@@ -885,12 +901,42 @@ def check_split(files):
     return None, ", ".join(text)
 
 
+def make_says(text, rel, run=subprocess.run):
+    """What the compiler of a gmake build (the Mac) says about this text in the place of the file `rel`, or None. The
+    text is compiled beside the file, so that it finds the same headers, with the command that make would use."""
+    said = run(["make", "-n", "-B", "config=" + machine.MAC_CONFIG], cwd=os.path.join(machine.REPO, "build"), stdout=subprocess.PIPE,
+               stderr=subprocess.DEVNULL, universal_newlines=True, errors="replace").stdout
+    commands = [l.strip() for l in said.splitlines() if re.search(r'-c "?(?:\.\./)?%s"?\s*$' % re.escape(rel), l)]
+    if len(commands) != 1:
+        return None
+    folder, name = os.path.split(rel)
+    other = os.path.join(folder, "before_split_" + name).replace("\\", "/")
+    words = shlex.split(commands[0])
+    for w in ("-o", "-MF"):
+        if w in words:
+            del words[words.index(w):words.index(w) + 2]
+    words = [w for w in words if w not in ("-MD", "-MP", "-MMD")][:-1] + ["-fsyntax-only", "../" + other]
+    path = os.path.join(machine.REPO, *other.split("/"))
+    if os.path.exists(path):
+        return None
+    try:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        p = run(words, cwd=os.path.join(machine.REPO, "build"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, errors="replace")
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+    return None if p.returncode else p.stdout.replace(other, rel)
+
+
 def warnings_before(commit, rel, message):
     """How often the compiler gives this warning for a file as it was in `commit`."""
     import identical
     import unset
     if not machine.WINDOWS:
-        return 1  # the list names it, but not how often
+        said = make_says(text_of(rel, commit), rel)
+        found = {(machine.warning_key(l), re.search(r"[:(](\d+)", l).group(1)) for l in (said or "").splitlines() if machine.warning_key(l)}
+        return max(1, sum(k == rel + " " + message for k, _ in found))  # the list names it, so there is one at least
     text, _ = unset.compiled(identical.Compiler(), identical.snapshot(commit), rel, "", False)
     keys = {(machine.warning_key(l), l.split(")")[0]) for l in text.splitlines() if machine.warning_key(l)}
     return sum(k.replace("\\", "/").partition(" C")[0].lower().endswith(rel.lower()) and k.endswith(" " + message) for k, _ in keys)
