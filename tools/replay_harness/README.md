@@ -93,7 +93,29 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     starts an attack beside others who lie on the ground, are dead, get up or stand; the last rounds are
     without the violence of the uncensored game, set in memory only (use it with 3000 frames and `armed`);
     `seats`: every 20 frames the car of the player is asked to make room for one more, with each choice of taken
-    seats and of doors in use; the passengers are only there during the call (use it with a car for four).
+    seats and of doors in use; the passengers are only there during the call (use it with a car for four);
+    `rolldoor` (use it with a car): the driver's door stands open for 40 frames of every 120 while nobody
+    touches the controls, so the driver pulls it shut; a low car such as `cheetah` has its own animation;
+    `runover`: every 60 frames a ped is hit by a car that is thrown at it, from the right, from the left,
+    straight and with its front pointing up, or by the nearest moving train;
+    `smash`: every 40 frames such a car hits an object that breaks, in each way that the game knows, also
+    those that no object in the game's data has, and the body in plaster;
+    `bullets`: every 40 frames a sniper's bullet flies at a ped, at a car, at an object and at
+    the same ped once more, now dead, with the same call as the sniper rifle's;
+    `roadblocks` (use it with a car): every 60 frames the car is put beside another place for road blocks,
+    at wanted level 3 to 6. The game puts up a road block there about once in ten times; here always;
+    `adrenaline`: every 100 frames a ped stands right in front of the player, who hits with bare hands,
+    every other time with adrenaline;
+    `opendoors`: every 120 frames a van, a bus, a low car or an ordinary one stands near the player with all
+    its doors open, and a ped gets in from the left or the right, as the driver or as a passenger;
+    `shots`: a ped with a pistol shoots again and again at a ped that lies dead, and with a shotgun at an
+    object; two peds of the same type would not do, since the game ignores shots between them;
+    `rub`: every 40 frames a loose object is thrown past a ped so that it scrapes along it, or a ped is
+    pushed along the object;
+    `meet`: every 120 frames two mission peds walk towards each other, or one towards one that stands.
+    The last ten keep the player from getting in or out of a car by himself.
+    With `runover`, `bullets` and `shots` the world column also holds the animations of the ped that is hit or
+    shot, because nothing else in the trace says how a dead ped lies.
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are

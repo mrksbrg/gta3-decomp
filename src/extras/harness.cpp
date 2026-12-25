@@ -59,6 +59,7 @@
 #include "General.h"
 #include "DMAudio.h"
 #include "AnimBlendAssociation.h"
+#include "RpAnimBlend.h"
 #include "Garages.h"
 #include "Pickups.h"
 #include "Phones.h"
@@ -66,6 +67,8 @@
 #include "ParticleObject.h"
 #include "Restart.h"
 #include "Text.h"
+#include "RoadBlocks.h"
+#include "BulletInfo.h"
 
 #include "TxdStore.h"
 #include "Garages.h"
@@ -517,6 +520,35 @@ static bool gSeats;
 static Hasher gObbeHash;
 static bool gObbe;
 
+// The animations of the ped that "runover", "bullets" or "shots" watches. Of a dead ped nothing else in
+// the trace says how it lies and moves.
+static CPed *gWatchedPed;
+static Hasher gAnimHash;
+static bool gRunOver, gBullets, gShots;
+
+static void
+WatchPed(CPed *ped)
+{
+	gWatchedPed = ped;
+	if(ped)
+		ped->RegisterReference((CEntity**)&gWatchedPed);
+}
+
+static void
+HashWatchedPed(void)
+{
+	if(gWatchedPed == nil || gWatchedPed->GetClump() == nil)
+		return;
+	CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation(gWatchedPed->GetClump());
+	for(; assoc; assoc = RpAnimBlendGetNextAssociation(assoc)){
+		gAnimHash.I32(assoc->animId);
+		gAnimHash.I32(assoc->flags);
+		gAnimHash.F(assoc->currentTime);
+		gAnimHash.F(assoc->blendAmount);
+		gAnimHash.F(assoc->blendDelta);
+	}
+}
+
 // "cams": what the camera sees in each of its modes
 static Hasher gCamsHash;
 static bool gCams;
@@ -527,6 +559,8 @@ HashWorld(void)
 	Hasher hs;
 	if(gObbe)
 		hs.U64(gObbeHash.h);
+	if(gRunOver || gBullets || gShots)
+		hs.U64(gAnimHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
 	if(gZones)
@@ -980,6 +1014,23 @@ HoldAmbulance(CControllerState &pad, CMouseControllerState &mouse)
 		pad.RightShock = 255;
 }
 
+// "rolldoor": 40 frames of every 120 the driver's door stands open while nobody touches the controls,
+// so the driver pulls it shut. "adrenaline": the player with bare hands and adrenaline hits a ped.
+enum { ROLL_CYCLE = 120, ROLL_WAIT = 40, STRIKE_CYCLE = 100 };
+static bool gRollDoor, gStrikes;
+
+static void
+HoldForDoorOrStrike(CControllerState &pad, CMouseControllerState &mouse)
+{
+	bool waits = gRollDoor && gFrame % ROLL_CYCLE < ROLL_WAIT;
+	if(!waits && !gStrikes)
+		return;
+	pad.Clear();
+	mouse.Clear();
+	if(gStrikes)
+		pad.Circle = gFrame % 20 < 3 ? 255 : 0;
+}
+
 static void
 GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 {
@@ -1102,6 +1153,7 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 	}
 	HoldLookBehind(pad, mouse);
 	HoldAmbulance(pad, mouse);
+	HoldForDoorOrStrike(pad, mouse);
 }
 
 // ---------------------------------------------------------------------------
@@ -2885,6 +2937,452 @@ UpdateCams(void)
 	gCamsHash.Vec(TheCamera.GetPosition());
 }
 
+// A ped exactly here, also where SpawnPed finds no room.
+static CPed*
+AddPedAt(const CVector &pos)
+{
+	CStreaming::RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+	if(!CStreaming::HasModelLoaded(MI_MALE01) || CPools::GetPedPool()->GetNoOfUsedSpaces() > CPools::GetPedPool()->GetSize() - 10)
+		return nil;
+	return CPopulation::AddPed(PEDTYPE_CIVMALE, MI_MALE01, pos);
+}
+
+// "opendoors": every 120 frames a van, a bus, a low car or an ordinary one with all its doors open stands
+// near the player, and a ped beside or behind it gets in, as the driver or as a passenger.
+static bool gOpenDoors;
+
+static void
+UpdateOpenDoors(void)
+{
+	static const int32 models[] = { MI_PONY, MI_BUS, MI_RUMPO, MI_CHEETAH, MI_COACH, MI_TAXI };
+	static const int32 components[] = { CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR };
+	static const eDoors doors[] = { DOOR_FRONT_LEFT, DOOR_FRONT_RIGHT, DOOR_REAR_LEFT, DOOR_REAR_RIGHT };
+	static int32 no;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % 120 != 0)
+		return;
+	int32 turn = no++;
+	static CVehicle *car;
+	if(car) // makes room, and the game removes it there
+		car->Teleport(car->GetPosition() + CVector(0.0f, 0.0f, 200.0f));
+	car = nil;
+	for(int32 i = 0; i < 24 && car == nil; i++)
+		car = SpawnParkedCar(models[turn % ARRAY_SIZE(models)], PlaceAround(player, 7.0f + i/8*5.0f, i*HALFPI/2.0f));
+	CPed *ped = nil;
+	int32 side = turn / ARRAY_SIZE(models) & 1;
+	int32 behind = turn / (2*ARRAY_SIZE(models)) & 1;
+	if(car){
+		behind |= car->bIsVan;
+		car->RegisterReference((CEntity**)&car);
+		for(int32 i = 0; i < ARRAY_SIZE(doors); i++)
+			if(((CAutomobile*)car)->m_aCarNodes[components[i]])
+				car->OpenDoor(components[i], doors[i], 1.0f);
+			else // the left side of a bus
+				((CAutomobile*)car)->Damage.SetDoorStatus(doors[i], DOOR_STATUS_MISSING);
+		if(car->bIsBus)
+			behind = 0;
+		CVector pos = CPed::GetPositionToOpenCarDoor(car, components[2*behind + side]);
+		ped = AddPedAt(pos + car->GetRight()*(side ? 0.4f : -0.4f));
+	}
+	if(ped){
+		ped->CharCreatedBy = MISSION_CHAR;
+		ped->SetObjective(side || behind ? OBJECTIVE_ENTER_CAR_AS_PASSENGER : OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+	}
+	if(gTrace)
+		fprintf(gTrace, "# open doors %d at frame %d: %s\n", turn, gFrame, ped ? "ok" : car ? "no room for the ped" : "no room");
+}
+
+static void
+UpdateRollDoor(void)
+{
+	CVehicle *veh = FindPlayerVehicle();
+	if(gFrame % ROLL_CYCLE != 5 || veh == nil || !veh->IsCar() || veh->pDriver != FindPlayerPed())
+		return;
+	((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
+}
+
+static void
+UpdateStrikes(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % STRIKE_CYCLE != 0)
+		return;
+	player->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+	// every other time without, so that both kinds of hits are there
+	player->m_bAdrenalineActive = gFrame / STRIKE_CYCLE % 2 == 0;
+	player->m_nAdrenalineTime = CTimer::GetTimeInMilliseconds() + 20000;
+	player->m_fHealth = 100.0f;
+	CPed *ped = AddPedAt(PlaceAround(player, 1.0f, 0.0f));
+	if(ped)
+		ped->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+	if(gTrace)
+		fprintf(gTrace, "# strike at frame %d: %s\n", gFrame, ped ? "ok" : "no room");
+}
+
+// "runover" and "smash": a car of their own that is thrown at peds and at objects.
+static CVehicle *gRam;
+
+static bool
+ThrowCar(CVector pos, CVector speed, float heading, float pitch)
+{
+	if(gRam == nil){
+		CStreaming::RequestModel(MI_TAXI, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::LoadAllRequestedModels(false);
+		if(!CStreaming::HasModelLoaded(MI_TAXI))
+			return false;
+		gRam = new CAutomobile(MI_TAXI, MISSION_VEHICLE);
+		gRam->SetPosition(pos);
+		gRam->RegisterReference((CEntity**)&gRam);
+		CWorld::Add(gRam);
+	}
+	gRam->Teleport(pos);
+	gRam->SetOrientation(pitch, 0.0f, heading);
+	gRam->SetStatus(STATUS_ABANDONED);
+	gRam->m_fHealth = 1000.0f;
+	if(gRam->GetIsStatic()){
+		gRam->SetIsStatic(false);
+		gRam->AddToMovingList();
+	}
+	gRam->SetMoveSpeed(speed);
+	return true;
+}
+
+static float
+HeadingOf(const CVector &dir)
+{
+	return Atan2(-dir.x, dir.y);
+}
+
+static CVehicle*
+FindMovingTrain(void)
+{
+	CVehiclePool *pool = CPools::GetVehiclePool();
+	CVehicle *nearest = nil;
+	float best = 100000.0f;
+	for(int32 i = 0; i < pool->GetSize(); i++){
+		CVehicle *veh = pool->GetSlot(i);
+		if(veh == nil || !veh->IsTrain() || veh->GetStatus() != STATUS_TRAIN_MOVING || !((CTrain*)veh)->m_bIsFirstWagon)
+			continue;
+		float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
+		if(dist < best){
+			best = dist;
+			nearest = veh;
+		}
+	}
+	return nearest;
+}
+
+// "runover": every 60 frames a ped is hit: by a car whose front points up, from the right, from the
+// left and straight, and by a train.
+static int32 gRunOverNo;
+
+static bool
+HitPedWithTrain(void)
+{
+	CVehicle *train = FindMovingTrain();
+	if(train == nil)
+		return false;
+	const CColBox &box = train->GetColModel()->boundingBox;
+	CVector pos = train->GetPosition() + train->GetForward()*(box.max.y + 0.5f) + train->GetMoveSpeed()*CTimer::GetTimeStep();
+	pos.z += box.min.z + 1.0f;
+	CPed *ped = AddPedAt(pos);
+	WatchPed(ped);
+	return ped != nil;
+}
+
+static bool
+HitPedWithCar(CPlayerPed *player, int32 kind)
+{
+	if(gRam) // out of the way of the next ped
+		gRam->Teleport(PlaceAround(player, 25.0f, PI) + CVector(0.0f, 0.0f, 5.0f));
+	CPed *ped = nil;
+	for(int32 i = 0; i < 12 && ped == nil; i++)
+		ped = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 7.0f + i%3*2.0f, (i&1 ? -0.3f : 0.3f)*(i/2)));
+	if(ped == nil)
+		return false;
+	CVector fwd = player->GetForward();
+	CVector right = player->GetRight();
+	CVector size = CModelInfo::GetColModel(MI_TAXI)->boundingBox.max;
+	float heading = HeadingOf(fwd);
+	WatchPed(ped);
+	CVector pos = ped->GetPosition() - CVector(0.0f, 0.0f, 0.3f);
+	if(kind == 1 || kind == 2){
+		// faces the side of the car, or turns its back to it: only then does the game look at the arm
+		ped->m_fRotationCur = ped->m_fRotationDest = HeadingOf(gRunOverNo & 1 ? right : -1.0f*right);
+		ped->SetHeading(ped->m_fRotationCur);
+	}
+	switch(kind){
+	case 0: return ThrowCar(pos - fwd*(size.y + 0.9f) + CVector(0.0f, 0.0f, 0.3f), fwd*0.6f, heading, 0.25f);
+	case 1: return ThrowCar(pos - right*(size.x + 0.7f), fwd*0.1f + right*0.7f, heading, 0.0f);
+	case 2: return ThrowCar(pos + right*(size.x + 0.7f), fwd*0.1f - right*0.7f, heading, 0.0f);
+	default: return ThrowCar(pos - fwd*(size.y + 0.9f), fwd*0.6f, heading, 0.0f);
+	}
+}
+
+static void
+UpdateRunOver(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || !player->IsPedInControl() || gFrame % 60 != 0)
+		return;
+	// more from the sides: which arm is hit shows in one of four deaths only
+	static const int32 kinds[] = { 0, 1, 2, 4, 1, 2, 3, 1, 2, 4 };
+	int32 kind = kinds[gRunOverNo++ % ARRAY_SIZE(kinds)];
+	bool ok = kind == 4 ? HitPedWithTrain() : HitPedWithCar(player, kind);
+	if(gTrace)
+		fprintf(gTrace, "# runover %d at frame %d: %s\n", kind, gFrame, ok ? "ok" : "no room");
+}
+
+// "smash": every 40 frames a car hits an object that breaks in one of the ways that the game knows,
+// also those that no object in the game's data has.
+static const struct Smash { const char *name; int32 effect; bool again; } aSmashes[] = {
+	{ "trafficcone", 0, false }, { "cardboardbox", 0, false }, { "woodenbox", 0, false }, { "smashbar", 0, false }, { "trafficcone", DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY, false },
+	{ "trafficcone", DAMAGE_EFFECT_SPLIT_MODEL, false }, { "woodenbox", DAMAGE_EFFECT_SMASH_COMPLETELY, false },
+	{ "woodenbox", DAMAGE_EFFECT_CHANGE_THEN_SMASH, false }, { "woodenbox", DAMAGE_EFFECT_CHANGE_THEN_SMASH, true },
+	{ "bodycast", 0, false }, { "bodycast", 0, true }, { "wastebin", 0, false }
+};
+static bool gSmash;
+static int32 gSmashNo;
+static CObject *gSmashed;
+
+static bool
+PlaceObjectToSmash(const Smash &smash, CVector pos)
+{
+	int id;
+	if(CModelInfo::GetModelInfo(smash.name, &id) == nil)
+		return false;
+	CStreaming::RequestModel(id, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+	bool found;
+	pos.z = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 1.0f, &found);
+	if(!found || !CStreaming::HasModelLoaded(id))
+		return false;
+	CObject *object = new CObject(id, true);
+	object->ObjectCreatedBy = TEMP_OBJECT;
+	object->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 3000;
+	CObject::nNoTempObjects++;
+	if(smash.effect)
+		object->m_nCollisionDamageEffect = smash.effect;
+	object->SetPosition(pos + CVector(0.0f, 0.0f, object->GetDistanceFromCentreOfMassToBaseOfModel()));
+	object->SetOrientation(0.0f, 0.0f, 0.0f);
+	CWorld::Add(object);
+	gSmashed = object;
+	object->RegisterReference((CEntity**)&gSmashed);
+	return true;
+}
+
+static void
+UpdateSmash(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || !player->IsPedInControl() || gFrame % 40 != 0)
+		return;
+	const Smash &smash = aSmashes[gSmashNo++ % ARRAY_SIZE(aSmashes)];
+	bool ok = smash.again ? gSmashed != nil : PlaceObjectToSmash(smash, PlaceAround(player, 9.0f, 0.0f));
+	if(ok){
+		CVector right = player->GetRight();
+		float gap = CModelInfo::GetColModel(MI_TAXI)->boundingBox.max.y + 1.5f;
+		CVector pos = gSmashed->GetPosition() - right*gap;
+		pos.z = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 1.0f, nil) + 0.8f;
+		ok = ThrowCar(pos, right*0.7f, HeadingOf(right), 0.0f);
+	}
+	if(gTrace)
+		fprintf(gTrace, "# smash %s %d at frame %d: %s\n", smash.name, smash.effect, gFrame, ok ? "ok" : "no room");
+}
+
+// "bullets": every 40 frames a sniper's bullet flies at a ped, at a car, at an object and at
+// the same ped, now dead. The same call as when the player shoots the sniper rifle.
+static CPed *gShotPed;
+
+static void
+ShootAt(CPlayerPed *player, CEntity *target)
+{
+	CVector from = player->GetPosition() + player->GetForward()*1.0f;
+	CVector to = target->GetPosition();
+	if(target->IsPed() && ((CPed*)target)->DyingOrDead()){ // lies on the ground: from above, at its body
+		((CPed*)target)->m_pedIK.GetComponentPosition(to, PED_MID);
+		from = to + CVector(1.0f, 0.5f, 2.0f);
+	}
+	CVector dir = to - from;
+	dir.Normalise();
+	CBulletInfo::AddBullet(player, WEAPONTYPE_SNIPERRIFLE, from, dir*8.0f);
+}
+
+static void
+UpdateBullets(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % 40 != 0)
+		return;
+	CEntity *target = nil;
+	switch(gFrame / 40 % 4){
+	case 0:
+		target = gShotPed = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 6.0f, 0.0f));
+		if(gShotPed)
+			gShotPed->RegisterReference((CEntity**)&gShotPed);
+		WatchPed(gShotPed);
+		break;
+	case 1: target = SpawnParkedCar(MI_IDAHO, PlaceAround(player, 9.0f, 0.4f)); break;
+	case 3: target = gShotPed; break; // dead by now
+	case 2:
+		if(PlaceObjectToSmash(aSmashes[gFrame / 160 % 2 ? 2 : ARRAY_SIZE(aSmashes) - 1], PlaceAround(player, 5.0f, -0.4f)))
+			target = gSmashed;
+		break;
+	}
+	if(target)
+		ShootAt(player, target);
+}
+
+// "roadblocks": the player's car is put beside every road block in turn, where the police then always
+// put up a road block, with the cars of wanted level 3 to 6. "roadblocks" needs a car.
+static bool gRoadBlocks;
+static int32 gRoadBlockNo;
+
+// "shots": a ped with a pistol shoots at a ped that lies dead, and with a shotgun at an object, over and
+// over again.
+static CPed *gGunman, *gDeadPed;
+
+static bool
+ShootWith(eWeaponType type, CEntity *target, const CVector &offset)
+{
+	CWeapon weapon;
+	weapon.Initialise(type, 10);
+	CVector source = target->GetPosition() + offset;
+	gGunman->m_wepAccuracy = 100;
+	gGunman->m_pPointGunAt = target;
+	uint32 flags = gGunman->m_pedIK.m_flags;
+	gGunman->m_pedIK.m_flags |= CPedIK::GUN_POINTED_SUCCESSFULLY;
+	bool fired = weapon.Fire(gGunman, &source);
+	gGunman->m_pedIK.m_flags = flags;
+	gGunman->m_pPointGunAt = nil;
+	return fired;
+}
+
+static void
+UpdateShots(void)
+{
+	enum { CYCLE = 200, SHOTS_FROM = 120, OBJECT = 40 };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	int32 step = gFrame % CYCLE;
+	if(gGunman == nil && step == 0){
+		// of another type than the dead ped: bullets do nothing between two peds of the same type
+		gGunman = SpawnPed(PEDTYPE_CRIMINAL, MI_MALE01, PlaceAround(player, 4.0f, HALFPI));
+		if(gGunman){
+			gGunman->CharCreatedBy = MISSION_CHAR;
+			gGunman->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+			gGunman->RegisterReference((CEntity**)&gGunman);
+		}
+	}
+	if(gGunman == nil)
+		return;
+	const char *what = nil;
+	bool fired = false;
+	if(step == 0){
+		gDeadPed = nil;
+		for(int32 i = 0; i < 8 && gDeadPed == nil; i++)
+			gDeadPed = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 5.0f + i/4*2.0f, i*HALFPI + 0.5f));
+		WatchPed(gDeadPed);
+		if(gDeadPed){
+			gDeadPed->RegisterReference((CEntity**)&gDeadPed);
+			// a pistol lets it fall on its face, a shotgun from the front on its back
+			gDeadPed->InflictDamage(gGunman, gFrame / CYCLE & 1 ? WEAPONTYPE_SHOTGUN : WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0);
+		}
+	}else if(step >= SHOTS_FROM && step % 20 == 0 && gDeadPed){
+		what = gDeadPed->Dead() ? "the dead ped" : "the dying ped";
+		fired = ShootWith(WEAPONTYPE_COLT45, gDeadPed, CVector(1.0f, 0.5f, 2.0f));
+	}else if(step == OBJECT){
+		if(PlaceObjectToSmash(aSmashes[2], PlaceAround(player, 6.0f, 0.0f)) && gSmashed){
+			what = "an object";
+			fired = ShootWith(WEAPONTYPE_SHOTGUN, gSmashed, CVector(2.0f, 1.0f, 0.0f));
+		}
+	}
+	if(gTrace && what)
+		fprintf(gTrace, "# shot at %s at frame %d: %d\n", what, gFrame, fired);
+}
+
+// "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
+// loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
+static bool gRub, gMeet;
+
+static void
+UpdateRub(void)
+{
+	static const Smash bin = { "wastebin", 0, false };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % 40 != 0)
+		return;
+	int32 turn = gFrame / 40;
+	CPed *ped = AddPedAt(PlaceAround(player, 5.0f, (turn & 3)*HALFPI));
+	bool ok = false;
+	if(ped){
+		CVector fwd = player->GetForward();
+		CVector right = player->GetRight();
+		float side = turn & 1 ? 0.35f : -0.35f;
+		ok = PlaceObjectToSmash(bin, ped->GetPosition() - fwd*1.5f + right*side) && gSmashed;
+		if(ok){
+			if(((CObject*)gSmashed)->GetIsStatic()){
+				((CObject*)gSmashed)->SetIsStatic(false);
+				((CObject*)gSmashed)->AddToMovingList();
+			}
+			if(turn & 2)
+				ped->SetMoveSpeed(-0.3f*fwd);
+			else
+				((CObject*)gSmashed)->SetMoveSpeed(0.4f*fwd + CVector(0.0f, 0.0f, 0.05f));
+		}
+	}
+	if(gTrace)
+		fprintf(gTrace, "# rub %d at frame %d: %s\n", turn & 3, gFrame, ok ? "ok" : "no room");
+}
+
+static void
+UpdateMeet(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % 120 != 0)
+		return;
+	int32 turn = gFrame / 120;
+	CVector mid = PlaceAround(player, 6.0f, (turn & 3)*HALFPI);
+	CVector along = player->GetRight()*1.5f;
+	CPed *a = AddPedAt(mid - along);
+	CPed *b = AddPedAt(mid + along);
+	if(a && b){
+		a->CharCreatedBy = b->CharCreatedBy = MISSION_CHAR;
+		a->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, a->GetPosition() + along*8.0f);
+		if(turn & 1)
+			b->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, b->GetPosition() - along*8.0f);
+		else
+			b->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+	}
+	if(gTrace)
+		fprintf(gTrace, "# meet %d at frame %d: %s\n", turn & 1, gFrame, a && b ? "ok" : "no room");
+}
+
+static void
+UpdateRoadBlocks(void)
+{
+	enum { BLOCK_FRAMES = 60, BLOCK_STEP = 7 };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || !player->bInVehicle || CRoadBlocks::NumRoadBlocks == 0 || gFrame % BLOCK_FRAMES != 0)
+		return;
+	static const int32 wanted[] = { 3, 4, 5, 6 };
+	static const int32 models[] = { MI_ENFORCER, MI_SWAT, MI_FBICAR, MI_FBI, MI_BARRACKS, MI_ARMY };
+	for(int32 i = 0; i < ARRAY_SIZE(models); i++)
+		CStreaming::RequestModel(models[i], STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+	player->SetWantedLevel(wanted[gRoadBlockNo / 2 % ARRAY_SIZE(wanted)]);
+	player->m_pWanted->m_RoadblockDensity = 128; // the game's own values are a chance of 1 in 10
+	player->m_fHealth = 100.0f;
+	player->m_pMyVehicle->m_fHealth = 1000.0f;
+	int32 no = gRoadBlockNo++ * BLOCK_STEP % CRoadBlocks::NumRoadBlocks;
+	CVector pos = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[no]]->GetPosition();
+	bool ok = ScenarioTeleport(pos + CVector(30.0f, 0.0f, 0.0f));
+	if(gTrace)
+		fprintf(gTrace, "# road block %d at frame %d: %s\n", no, gFrame, ok ? "ok" : "FAILED");
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -3623,6 +4121,51 @@ ApplyModifier(const char *tok)
 		gbShowCollisionPolys = true;
 		return true;
 	}
+	if(strcmp(tok, "rolldoor") == 0){
+		gRollDoor = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "opendoors") == 0){
+		gOpenDoors = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "shots") == 0){
+		gShots = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "rub") == 0 || strcmp(tok, "meet") == 0){
+		(tok[0] == 'r' ? gRub : gMeet) = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "adrenaline") == 0){
+		gStrikes = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "runover") == 0){
+		gRunOver = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "smash") == 0){
+		gSmash = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "bullets") == 0){
+		gBullets = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "roadblocks") == 0){
+		gRoadBlocks = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
 	if(strcmp(tok, "obbe") == 0){
 		gObbe = true;
 		return true;
@@ -4326,6 +4869,27 @@ CHarness::EndFrame(void)
 			UpdateObbe();
 		if(gCams)
 			UpdateCams();
+		HashWatchedPed();
+		if(gRollDoor)
+			UpdateRollDoor();
+		if(gOpenDoors)
+			UpdateOpenDoors();
+		if(gShots)
+			UpdateShots();
+		if(gRub)
+			UpdateRub();
+		if(gMeet)
+			UpdateMeet();
+		if(gStrikes)
+			UpdateStrikes();
+		if(gRunOver)
+			UpdateRunOver();
+		if(gSmash)
+			UpdateSmash();
+		if(gBullets)
+			UpdateBullets();
+		if(gRoadBlocks)
+			UpdateRoadBlocks();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
