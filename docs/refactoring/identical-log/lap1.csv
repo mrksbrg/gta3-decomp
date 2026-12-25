@@ -1647,3 +1647,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:804 is in a function that changed, and the code of this build may have moved past it: #ifdef REPLAY_HARNESS. Other settings do not prove it either: not the same code in src/skel/win/win.cpp with PS2_MENU on: PlayGameFrame is new; WinMain differs"
 2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,

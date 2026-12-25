@@ -804,6 +804,19 @@ InitialiseControls(void)
 	}
 }
 
+static void
+SendCameraSize(void)
+{
+	RwRect r;
+
+	r.x = 0;
+	r.y = 0;
+	r.w = RsGlobal.maximumWidth;
+	r.h = RsGlobal.maximumHeight;
+
+	RsEventHandler(rsCAMERASIZE, &r);
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -925,14 +938,7 @@ WinMain(HINSTANCE instance,
 	 * Force a camera resize event...
 	 */
 	{
-		RwRect r;
-
-		r.x = 0;
-		r.y = 0;
-		r.w = RsGlobal.maximumWidth;
-		r.h = RsGlobal.maximumHeight;
-
-		RsEventHandler(rsCAMERASIZE, &r);
+		SendCameraSize();
 	}
 	
 	STICKYKEYS SavedStickyKeys;
