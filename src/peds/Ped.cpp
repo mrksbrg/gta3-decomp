@@ -398,6 +398,12 @@ CPed::SetStoredState(void)
 	}
 }
 
+static bool
+CanStartWandering(CPed *ped)
+{
+	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR && ped->m_objective == OBJECTIVE_NONE;
+}
+
 void
 CPed::RestorePreviousState(void)
 {
@@ -412,10 +418,8 @@ CPed::RestorePreviousState(void)
 		m_nLastPedState = PED_NONE;
 	} else {
 		if (m_nLastPedState == PED_NONE) {
-			if (!IsPlayer() && CharCreatedBy != MISSION_CHAR && m_objective == OBJECTIVE_NONE) {
-				if (SetWanderPath(CGeneral::GetRandomNumber() & 7) != 0)
-					return;
-			}
+			if (CanStartWandering(this) && SetWanderPath(CGeneral::GetRandomNumber() & 7) != 0)
+				return;
 			SetIdle();
 			return;
 		}
