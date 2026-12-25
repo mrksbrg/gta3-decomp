@@ -59,6 +59,13 @@ CDarkel::CalcFade(uint32 time, uint32 start, uint32 end)
 		return 0;
 }
 
+static void
+PrintStartMessage(wchar *message)
+{
+	if (message)
+		CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, message);
+}
+
 // Screen positions taken from VC
 void
 CDarkel::DrawMessages()
@@ -90,9 +97,7 @@ CDarkel::DrawMessages()
 					CFont::SetJustifyOff();
 					CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, 3000, 11000)));
 					CFont::SetFontStyle(FONT_BANK);
-					if (pStartMessage) {
-						CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, pStartMessage);
-					}
+					PrintStartMessage(pStartMessage);
 				}
 			} else {
 				if (timePassedSinceStart < 8000) {
@@ -104,9 +109,7 @@ CDarkel::DrawMessages()
 					CFont::SetJustifyOff();
 					CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, 0, 8000)));
 					CFont::SetFontStyle(FONT_BANK);
-					if (pStartMessage) {
-						CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, pStartMessage);
-					}
+					PrintStartMessage(pStartMessage);
 				}
 			}
 #ifdef FIX_BUGS
@@ -238,6 +241,17 @@ CDarkel::RegisterCarBlownUpByPlayer(CVehicle *vehicle)
 	CStats::CarsExploded++;
 }
 
+static bool
+IsFrenzyWeapon(eWeaponType weapon, int32 frenzyWeapon)
+{
+	return weapon == frenzyWeapon
+		|| weapon == WEAPONTYPE_EXPLOSION
+		|| weapon == WEAPONTYPE_UZI_DRIVEBY && frenzyWeapon == WEAPONTYPE_UZI
+		|| weapon == WEAPONTYPE_RAMMEDBYCAR && frenzyWeapon == WEAPONTYPE_RUNOVERBYCAR
+		|| weapon == WEAPONTYPE_RUNOVERBYCAR && frenzyWeapon == WEAPONTYPE_RAMMEDBYCAR
+		|| weapon == WEAPONTYPE_FLAMETHROWER && frenzyWeapon == WEAPONTYPE_MOLOTOV;
+}
+
 void
 CDarkel::RegisterKillByPlayer(CPed *victim, eWeaponType weapon, bool headshot)
 {
@@ -245,12 +259,7 @@ CDarkel::RegisterKillByPlayer(CPed *victim, eWeaponType weapon, bool headshot)
 	if (CReplay::IsPlayingBack())
 		return;
 #endif
-	if (FrenzyOnGoing() && (weapon == WeaponType
-			|| weapon == WEAPONTYPE_EXPLOSION
-			|| weapon == WEAPONTYPE_UZI_DRIVEBY && WeaponType == WEAPONTYPE_UZI
-			|| weapon == WEAPONTYPE_RAMMEDBYCAR && WeaponType == WEAPONTYPE_RUNOVERBYCAR
-			|| weapon == WEAPONTYPE_RUNOVERBYCAR && WeaponType == WEAPONTYPE_RAMMEDBYCAR
-			|| weapon == WEAPONTYPE_FLAMETHROWER && WeaponType == WEAPONTYPE_MOLOTOV)) {
+	if (FrenzyOnGoing() && IsFrenzyWeapon(weapon, WeaponType)) {
 		int32 model = victim->GetModelIndex();
 		if (ModelToKill == FRENZY_ANY_PED || ModelToKill == model || ModelToKill2 == model || ModelToKill3 == model || ModelToKill4 == model) {
 			if (!bNeedHeadShot || headshot) {
@@ -284,6 +293,14 @@ CDarkel::ResetModelsKilledByPlayer()
 		RegisteredKills[i] = 0;
 }
 
+static eWeaponType
+GetFixedWeapon(int32 weaponType)
+{
+	if (weaponType == WEAPONTYPE_UZI_DRIVEBY)
+		return WEAPONTYPE_UZI;
+	return (eWeaponType)weaponType;
+}
+
 void
 CDarkel::ResetOnPlayerDeath()
 {
@@ -294,11 +311,7 @@ CDarkel::ResetOnPlayerDeath()
 	Status = KILLFRENZY_FAILED;
 	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
-	eWeaponType fixedWeapon;
-	if (WeaponType == WEAPONTYPE_UZI_DRIVEBY)
-		fixedWeapon = WEAPONTYPE_UZI;
-	else
-		fixedWeapon = (eWeaponType)WeaponType;
+	eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
 
 	CPlayerPed *player = FindPlayerPed();
 	if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
@@ -362,6 +375,16 @@ CDarkel::StartFrenzy(eWeaponType weaponType, int32 time, uint16 kill, int32 mode
 		DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_START, 0);
 }
 
+static void
+TickClock(int32 PrevTime, int32 &previousTime)
+{
+	if (PrevTime != previousTime) {
+		if (previousTime < 12)
+			DMAudio.PlayFrontEndSound(SOUND_CLOCK_TICK, PrevTime);
+		previousTime = PrevTime;
+	}
+}
+
 void
 CDarkel::Update()
 {
@@ -378,24 +401,14 @@ CDarkel::Update()
 
 		DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_ONGOING, FrameTime);
 
-		int32 PrevTime = FrameTime / 1000;
-
-		if (PrevTime != PreviousTime) {
-			if (PreviousTime < 12)
-				DMAudio.PlayFrontEndSound(SOUND_CLOCK_TICK, PrevTime);
-			PreviousTime = PrevTime;
-		}
+		TickClock(FrameTime / 1000, PreviousTime);
 
 	} else {
 		CPopulation::m_AllRandomPedsThisType = -1;
 		Status = KILLFRENZY_FAILED;
 		TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
-		eWeaponType fixedWeapon;
-		if (WeaponType == WEAPONTYPE_UZI_DRIVEBY)
-			fixedWeapon = WEAPONTYPE_UZI;
-		else
-			fixedWeapon = (eWeaponType)WeaponType;
+		eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
 
 		CPlayerPed *player = FindPlayerPed();
 		if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
@@ -424,11 +437,7 @@ CDarkel::Update()
 
 		FindPlayerPed()->m_pWanted->SetWantedLevel(0);
 
-		eWeaponType fixedWeapon;
-		if (WeaponType == WEAPONTYPE_UZI_DRIVEBY)
-			fixedWeapon = WEAPONTYPE_UZI;
-		else
-			fixedWeapon = (eWeaponType)WeaponType;
+		eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
 
 		CPlayerPed* player = FindPlayerPed();
 		if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
