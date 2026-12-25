@@ -141,6 +141,16 @@ int8 CRunningScript::IsCarInAir()
 	return 0;
 }
 
+int8 CRunningScript::AddContinuousSound()
+{
+	CollectParameters(&m_nIp, 4);
+	cAudioScriptObject* obj = CreateAudioScriptObject();
+	obj->AudioEntity = DMAudio.CreateLoopingScriptObject(obj);
+	ScriptParams[0] = CPools::GetAudioScriptObjectPool()->GetIndex(obj);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -758,14 +768,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_ADD_CONTINUOUS_SOUND:
-	{
-		CollectParameters(&m_nIp, 4);
-		cAudioScriptObject* obj = CreateAudioScriptObject();
-		obj->AudioEntity = DMAudio.CreateLoopingScriptObject(obj);
-		ScriptParams[0] = CPools::GetAudioScriptObjectPool()->GetIndex(obj);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddContinuousSound();
 	case COMMAND_REMOVE_SOUND:
 	{
 		CollectParameters(&m_nIp, 1);
