@@ -207,6 +207,26 @@ RenderAndDestroyAtomic(RpAtomic *atomic, RwV3d &pos, RwFrame *frame)
 	RwFrameDestroy(frame);
 }
 
+static void
+CalculateWaves(RpGeometry *geometry, RwRGBA const &color, float fAngle)
+{
+	RwRGBA      *wavyPreLights = RpGeometryGetPreLightColors(geometry);
+	RwTexCoords *wavyTexCoords = RpGeometryGetVertexTexCoords(geometry, rwTEXTURECOORDINATEINDEX0);
+	RwV3d       *wavyVertices  = RpMorphTargetGetVertices(RpGeometryGetMorphTarget(geometry, 0));
+	
+	ASSERT( wavyPreLights != nil );
+	ASSERT( wavyTexCoords != nil );
+	ASSERT( wavyVertices  != nil );
+
+	RpGeometryLock(geometry, rpGEOMETRYLOCKVERTICES
+							| rpGEOMETRYLOCKPRELIGHT
+							| rpGEOMETRYLOCKTEXCOORDS);
+	
+	UpdateWaves(wavyTexCoords, wavyPreLights, wavyVertices, color, fAngle);
+	
+	RpGeometryUnlock(geometry);
+}
+
 void
 CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
 {
@@ -226,21 +246,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 		
 		ASSERT( geometry != nil );
 
-		RwRGBA      *wavyPreLights = RpGeometryGetPreLightColors(geometry);
-		RwTexCoords *wavyTexCoords = RpGeometryGetVertexTexCoords(geometry, rwTEXTURECOORDINATEINDEX0);
-		RwV3d       *wavyVertices  = RpMorphTargetGetVertices(RpGeometryGetMorphTarget(geometry, 0));
-		
-		ASSERT( wavyPreLights != nil );
-		ASSERT( wavyTexCoords != nil );
-		ASSERT( wavyVertices  != nil );
-
-		RpGeometryLock(geometry, rpGEOMETRYLOCKVERTICES
-								| rpGEOMETRYLOCKPRELIGHT
-								| rpGEOMETRYLOCKTEXCOORDS);
-		
-		UpdateWaves(wavyTexCoords, wavyPreLights, wavyVertices, color, fAngle);
-		
-		RpGeometryUnlock(geometry);
+		CalculateWaves(geometry, color, fAngle);
 	}
 	
 	static CBoat *apBoatList[4] = { nil };
