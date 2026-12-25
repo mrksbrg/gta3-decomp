@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 19:28 NOT IDENTICAL `8458d511c89e3f178606b5eeca0770ed59f59cb9` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject: not the same code in src/audio/AudioLogicScriptObject.cpp: cAudioManager::ProcessOneShotScriptObject differs
 - 2026-12-25 19:27 NOT IDENTICAL `e4a4d8c85cd41eab1a3aeb1d8e2110ad5e7df3c3` refactor(AudioLogicVehicle): simplify cAudioManager::ProcessVehicleOneShots: src/audio/AudioLogicVehicle.cpp:1399 is in a function that changed, and the code of this build may have moved past it: #ifdef THIS_IS_STUPID. Other settings do not prove it either: not the same code in src/audio/AudioLogicVehicle.cpp with THIS_IS_STUPID on: cAudioManager::PlayVehicleOneShot is new
 - 2026-12-25 19:26 NOT IDENTICAL `47ba762279f9755a8ecf17c5806be8f73564939c` refactor(sampman_oal): simplify cSampleManager::InitialiseChannel: src/audio/sampman_oal.cpp:1331 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS. Other settings do not prove it either: config.h does not define AUDIO_OAL
 - 2026-12-25 19:25 NOT IDENTICAL `18f4af5d84d0ee3eb7d71f5c9c3b391e969bd8db` refactor(SampleBanks): simplify cSampleManager::LoadPedComment: not the same code in src/audio/SampleBanks.cpp: cSampleManager::LoadPedComment differs
