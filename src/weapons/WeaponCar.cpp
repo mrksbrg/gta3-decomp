@@ -221,6 +221,13 @@ AimToRight(CAutomobile *shooter, CVehicleModelInfo *modelInfo, CWeaponInfo *info
 												modelInfo->GetFrontSeatPosn().z + 0.5f);
 }
 
+static void
+ShakePadOfPlayer(CAutomobile *shooter)
+{
+	if ( shooter == FindPlayerVehicle() )
+		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y, FindPlayerVehicle()->GetPosition().z);
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -329,8 +336,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 		TraceMiss(info, source, target);
 	}
 
-	if ( shooter == FindPlayerVehicle() )
-		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y, FindPlayerVehicle()->GetPosition().z);
+	ShakePadOfPlayer(shooter);
 
 	return true;
 }
