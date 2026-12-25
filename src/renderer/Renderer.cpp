@@ -236,6 +236,15 @@ IsBoat(CEntity *e)
 	return e->IsVehicle() && ((CVehicle*)e)->IsBoat();
 }
 
+static void
+AddToAlphaList(CEntity *e, const CVector &dist)
+{
+	if(!CVisibilityPlugins::InsertEntityIntoSortedList(e, dist.Magnitude())){
+		printf("Ran out of space in alpha entity list");
+		CRenderer::RenderOneNonRoad(e);
+	}
+}
+
 void
 CRenderer::RenderEverythingBarRoads(void)
 {
@@ -271,10 +280,7 @@ CRenderer::RenderEverythingBarRoads(void)
 			gSortedVehiclesAndPeds.InsertSorted(ei);
 		}else{
 			dist = ms_vecCameraPosition - e->GetPosition();
-			if(!CVisibilityPlugins::InsertEntityIntoSortedList(e, dist.Magnitude())){
-				printf("Ran out of space in alpha entity list");
-				RenderOneNonRoad(e);
-			}
+			AddToAlphaList(e, dist);
 		}
 	}
 	POP_RENDERGROUP();
