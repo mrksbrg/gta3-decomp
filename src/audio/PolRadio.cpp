@@ -300,6 +300,12 @@ IsNorthernShoresideVale(CZone *zone, uint32 sample)
 		strcmp(zone->name, SubZo3Label) == 0);
 }
 
+static bool
+IsPoliceRadioBusy(cAudioManager *audio)
+{
+	return MusicManager.m_nMusicMode == MUSICMODE_CUTSCENE || POLICE_RADIO_QUEUE_MAX_SAMPLES - audio->m_sPoliceRadioQueue.m_nSamplesInQueue <= 9;
+}
+
 void
 cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 {
@@ -317,7 +323,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 
 	if (!m_bIsInitialised) return;
 
-	if (MusicManager.m_nMusicMode == MUSICMODE_CUTSCENE || POLICE_RADIO_QUEUE_MAX_SAMPLES - m_sPoliceRadioQueue.m_nSamplesInQueue <= 9)
+	if (IsPoliceRadioBusy(this))
 		return;
 
 	audioZone = CTheZones::FindAudioZone(&vec);
