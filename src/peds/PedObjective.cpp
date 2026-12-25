@@ -141,12 +141,6 @@ IsBetterCarToTake(CPed *ped, CVehicle *nearVeh, const CVector &vehDistVec, float
 }
 
 static bool
-IsThreat(CPed *ped, uint32 threatType)
-{
-	return threatType == PED_FLAG_GUN || (threatType == PED_FLAG_EXPLOSION && ped->m_threatEntity) || ped->m_threatEntity;
-}
-
-static bool
 IsVictimOutOfReach(CPed *ped)
 {
 	return ped->m_pedInObjective->IsPlayer() || ped->m_pedInObjective->bInVehicle || ped->m_pedInObjective->m_fHealth <= 0.0f;
@@ -397,18 +391,6 @@ SeekRoutePointOverPathNodes(CPed *ped, CVector &bestCoords)
 
 	if (ped->m_pNextPathNode)
 		ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
-}
-
-static void
-LookAtObjective(CPed *ped, CVector &distWithTarget)
-{
-	distWithTarget = ped->m_vecSeekPosEx - ped->GetPosition();
-	if (ped->m_pedInObjective) {
-		ped->SetLookFlag(ped->m_pedInObjective, true);
-		ped->m_pLookTarget = ped->m_pedInObjective;
-		ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
-		ped->TurnBody();
-	}
 }
 
 static void
@@ -687,18 +669,6 @@ GoToRoutePoint(CPed *ped, CVector &distWithTarget)
 }
 
 static void
-AttackOrApproachIntruder(CPed *ped, float distWithTargetSc)
-{
-	if (ped->m_nPedState != PED_SEEK_ENTITY && distWithTargetSc >= 2.0f) {
-		ped->SetSeek(ped->m_pedInObjective, 1.0f);
-	} else {
-		ped->SetAttack(ped->m_pedInObjective);
-		ped->SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 1500.0f));
-	}
-	ped->SetAttackTimer(1000);
-}
-
-static void
 FollowRoute(CPed *ped)
 {
 	if (ped->HaveReachedNextPointOnRoute(1.0f)) {
@@ -855,52 +825,6 @@ DuckDown(CPed *ped, CAnimBlendAssociation *duckAnim)
 	if (!duckAnim || duckAnim->blendDelta < 0.0f) {
 		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_DOWN, 4.0f);
 		ped->bIsDucking = true;
-	}
-}
-
-void
-CPed::StandGuardAtSpot(CVector &distWithTarget)
-{
-	LookAtObjective(this, distWithTarget);
-	float distWithTargetSc = distWithTarget.Magnitude();
-	if (2.0f * m_distanceToCountSeekDoneEx >= distWithTargetSc) {
-		if (m_pedInObjective) {
-			if (distWithTargetSc <= m_distanceToCountSeekDoneEx)
-				SetIdle();
-			else
-				SetSeek(m_vecSeekPosEx, m_distanceToCountSeekDoneEx);
-		} else if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-			int threatType = ScanForThreats();
-			SetLookTimer(CGeneral::GetRandomNumberInRange(500, 1500));
-
-			// Second condition is pointless and isn't there in Mobile.
-			if (IsThreat(this, threatType)) {
-				if (m_threatEntity->IsPed())
-					SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-			}
-		}
-	} else {
-		SetSeek(m_vecSeekPosEx, m_distanceToCountSeekDoneEx);
-	}
-}
-
-void
-CPed::GuardAgainstIntruder(const CVector &distWithTarget)
-{
-	if (m_pedInObjective) {
-		SetLookFlag(m_pedInObjective, true);
-		m_pLookTarget = m_pedInObjective;
-		m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-		m_lookTimer = m_attackTimer;
-		TurnBody();
-		float distWithTargetSc = distWithTarget.Magnitude();
-		if (distWithTargetSc >= 20.0f) {
-			RestorePreviousObjective();
-		} else if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
-			AttackOrApproachIntruder(this, distWithTargetSc);
-		}
-	} else {
-		RestorePreviousObjective();
 	}
 }
 
