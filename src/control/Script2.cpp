@@ -212,6 +212,14 @@ int8 CRunningScript::ClearOnscreenTimer()
 	return 0;
 }
 
+int8 CRunningScript::AddHospitalRestart()
+{
+	CVector pos;
+	float angle = CollectRestartPoint(this, pos);
+	CRestart::AddHospitalRestartPoint(pos, angle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -541,12 +549,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		UpdateCompareFlag(TheCamera.GetFading());
 		return 0;
 	case COMMAND_ADD_HOSPITAL_RESTART:
-	{
-		CVector pos;
-		float angle = CollectRestartPoint(this, pos);
-		CRestart::AddHospitalRestartPoint(pos, angle);
-		return 0;
-	}
+		return AddHospitalRestart();
 	case COMMAND_ADD_POLICE_RESTART:
 	{
 		CVector pos;
