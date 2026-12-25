@@ -668,7 +668,13 @@ python tools/refactoring/replayed.py                       # only this check: wh
   `putback.py COMMIT...` lets the compiler put the new helper back into its caller and compares the machine code. If that
   is identical, the lines mean the same, used or not, and nothing more is asked. It is no evidence for the game's own
   code, so the replay is still needed. `noticed.py BRANCH --proven COMMIT...` plays the rest with wrong values.
-- **Not covered:** code that `#if` switches off, splits.
+- **Where no run executes a line of Recipe E** (since 2026-12-25; also lines that `#if` switches off): `step.py` asks
+  `putback.py`. The machine code has to be the same with the new function put back into its caller, in this build and in
+  every combination of the switches in and around the changed functions. Old and new are compiled with the same
+  options. A helper that stays a call, a combination that did not compile before the step, and a line of the helper
+  that no combination compiles are refused. All other checks stay, and the step is replayed as well. The commit
+  names the options and the switches (`Put-back:`). No other recipe has this but Recipe C, which had it already.
+- **Not covered:** code that `#if` switches off (but see the point above), splits.
 - Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
   and writes the count into the commit. Reread such a diff twice.
 - A file's 50% bar no longer closes it: its functions go by these two kinds of evidence.
@@ -799,3 +805,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 19:01 | win | A pause of the mutation tests lasts as long as the program that asked for it, and never ends while a game of a round plays. | It ended by itself after an hour, on 2026-12-25 at 16:40, so mutants played while the damaged game file was being looked into. |
 | 2026-12-25 19:06 | win | A series for whole cases of a switch (`series.py open --cases`): Recipe C steps of one function, and one split as the last step. | On `PedObjective.cpp` the first commit of each pair lowers the score (3.69 to 3.49 after three) and only the split raises it (3.82), and no series could hold a split. Planted: no split, a split that takes another function along or leaves one, a step in another file or of another recipe, a lower score at the end, a new file below the old one: all refused or undone. |
 | 2026-12-25 19:25 | win | Recipes C and E: a step may declare its one new member function in the header of another lane (`members.py`, `step.py`), directly after the function it was taken from, or after the last one that the campaign added there. Where helpers already stand there, the line may also follow them in a header of the own lane. | The first Recipe C step in `PedObjective.cpp` was refused, because `Ped.h` is another lane's. Planted: a second line, a comment, a changed line, a moved line, a data member, a virtual function, another class, another place, and the same with Recipes D and P: all refused. | |
+| 2026-12-25 19:57 | win | Recipe E: where no run executes a line, or `#if` switches it off, the step may rest on `putback.py`, as Recipe C does: the same machine code with the function put back, in every combination of the switches in and around the changed functions (`step.py`, `gate.py`, `settings.py`). The step is replayed as well. Now nothing is left for a person to read there: a combination that did not compile before, or a line of the helper that none compiles, is refused, for Recipe C too. | `DrawAfterFade` in `HudAfterFade.cpp` holds two blocks with `BETA_SLIDING_TEXT`: both can be extracted, the same in 31 other combinations. Planted: another number, offset or variable, another order, a missing line and a swapped condition in switched-off lines, a helper that stays a call: all refused. | |

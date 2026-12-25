@@ -3405,7 +3405,19 @@ class Step(unittest.TestCase):
         self.assertIn("pending, sensitive (recipe C)", self.said)
         self.assertEqual(go(reason="it differs", back="no not the same code"), (1, True))
         self.assertEqual(go(reason="it differs", random=[("x", 1, 2, "x")], other=["another order"]), (1, False))
-        self.assertEqual(self.go("ok", "it differs", recipe="E", unready=[("src/a.cpp", "A::B", "x")])[0], 1)  # for no other recipe
+        # Recipe E only where neither a run nor a test vouches for the step, and with its other rules
+        kw = dict(recipe="E", verdict="ok", here=False, reason="it differs", unready=[("src/a.cpp", "A::B", "x")])
+        with mock.patch.object(step.putback, "problems", lambda f: []):
+            self.assertEqual(go(), (0, True))
+            self.assertIn("pending, sensitive (put back)", self.said)
+            self.assertEqual(go(lines=()), (0, False))
+            self.assertEqual(go(unready=()), (0, False))
+            self.assertEqual(go(back="no not the same code"), (1, True))
+            self.assertEqual(go(random=[("x", 1, 2, "x")], other=["another order"]), (1, False))
+            for recipe in "GMAPD":
+                self.assertEqual(go(recipe=recipe), (1, False), recipe)
+        with mock.patch.object(step.putback, "problems", lambda f: ["reads an unset variable"]):
+            self.assertEqual(go(), (1, False))
 
     def test_commit_of_replayed_lines_on_a_mac(self):
         """No compiler, so no log of a comparison to commit with it."""
@@ -4564,7 +4576,7 @@ class OnlySeemedUnset(unittest.TestCase):
 
 
 class WholeCaseInARound(unittest.TestCase):
-    """gate.py looks at the commits of Recipe C again."""
+    """gate.py looks at the commits of Recipe C, and at those of E that rest on putback.py, again."""
     def go(self, message, case="", back=""):
         import gate
         fail = lambda e: mock.MagicMock(side_effect=e)  # noqa: E731
@@ -4581,7 +4593,12 @@ class WholeCaseInARound(unittest.TestCase):
         self.assertEqual(self.go(message), [])
         self.assertIn("other words", self.go(message, case="other words")[0])
         self.assertIn("put back", self.go(message, back="not the same code")[0])
-        self.assertEqual(self.go(message.replace("Recipe: C", "Recipe: E"), case="x", back="x"), [])
+        # Recipe E too, with its other rules; and no other recipe may claim it
+        import gate
+        for problems, back, recipe, bad in (([], "", "E", ""), ([], "not the same code", "E", "put back"), (["reads an unset variable"], "", "E", "put back"),
+                                            ([], "", "M", "put back"), ([], "", "G", "put back")):
+            with mock.patch.object(gate.putback, "problems", lambda *a: problems):
+                self.assertEqual([bad in w for w in self.go(message.replace("Recipe: C", "Recipe: " + recipe), case="x", back=back)], [True] if bad else [], (problems, back, recipe))
 
 
 class WholeCase(unittest.TestCase):

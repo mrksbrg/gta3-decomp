@@ -618,9 +618,8 @@ def check_texts(lane, commits):
                 cases.check(files, c + "^", c)
             except cases.Refused as e:
                 bad.append((c, "not a whole case, word by word: %s" % e))
-            else:
-                if c not in same and putback.EVIDENCE in identical.message(c) and not put_back(c):
-                    bad.append((c, "not the same code with the function put back (putback.py %s)" % c[:10]))
+        if c not in same and "\n" + putback.EVIDENCE in identical.message(c) and c not in dict(bad) and not put_back(c):
+            bad.append((c, "not the same code with the function put back (putback.py %s)" % c[:10]))
         if shared.is_one(identical.message(c)):
             why, _ = shared.check(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
             if why:
@@ -647,10 +646,12 @@ def by_lines(commit):
 
 
 def put_back(commit):
-    """For Recipe C: the compiled code is the same if the compiler puts the new function back into its switch. Or None."""
-    if not cases.is_one(identical.message(commit)):
+    """For Recipes C and E: the compiled code is the same if the compiler puts the new function back into its caller. Or None."""
+    if not putback.is_enough(identical.message(commit)):
         return None
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+    if not cases.is_one(identical.message(commit)) and putback.problems(files, commit + "^", commit):
+        return None
     try:
         return None if drawn.problems(files, commit + "^", commit) else putback.check(identical.Compiler(), commit + "^", commit)
     except identical.Refused:

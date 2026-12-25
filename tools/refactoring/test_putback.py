@@ -91,6 +91,33 @@ class PutBack(unittest.TestCase):
     def test_a_helper_that_stays_a_call(self):
         self.all_refused({"it calls itself": self.change("\tThird(p);\n}", "\tThird(p);\n\tif(n == 77) DoIt(p, n);\n}")}, "not the same code")
 
+    def test_lines_that_this_build_switches_off(self):
+        """The case of DrawMissionTitle: the helper holds an #ifdef and its #else, and only one of them is played."""
+        port, both = "#ifdef VC_PED_PORTS\n\tThird(p);\n#endif\n", "#ifdef VC_PED_PORTS\n\tThird(p);\n\tgA = p[3];\n#else\n\tSecond(p[4]);\n#endif\n"
+        old = OLD.replace(port.replace("\t", "\t\t"), both.replace("\t", "\t\t"))
+        new = NEW.replace(port, both)
+        self.assertIn("the same with 1 other settings of VC_PED_PORTS", self.go(new, old))
+        fault = lambda a, b: new.replace(both, both.replace(a, b))  # noqa: E731
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            for text in (fault("p[3]", "p[2]"), fault("gA", "gB"), fault("\tThird(p);\n\tgA = p[3];\n", "\tgA = p[3];\n\tThird(p);\n"),
+                         fault("\tgA = p[3];\n", ""), fault("p[4]", "p[5]"), fault("ifdef", "ifndef")):
+                self.assertNotEqual(text, new)
+                pool.submit(self.assertRaises, identical.Refused, self.go, text, old).result()
+
+    def test_strictly(self):
+        """What a person would have to read is no evidence for a step."""
+        port = "#ifdef VC_PED_PORTS\n\tThird(p);\n#endif\n"
+        for lines, says in ((port.replace("Third(p)", "NotDeclared(p)"), "that setting proves nothing"),
+                            ("#if 0\n\tThird(p);\n#endif\n", "nothing is known of it")):
+            old = OLD.replace(port.replace("\t", "\t\t"), lines.replace("\t", "\t\t"))
+            with self.subTest(says):
+                a = putback.commit_with("HEAD", {FILE: old})
+                b = putback.commit_with(a, {FILE: NEW.replace(port, lines)})
+                self.assertIn("put back", putback.check(compiler(), a, b, False))
+                with self.assertRaises(identical.Refused) as e:
+                    putback.check(compiler(), a, b)
+                self.assertIn(says, str(e.exception))
+
     def test_what_it_cannot_judge(self):
         self.all_refused({"no new function": OLD.replace("p[2] * 5", "5 * p[2]"), "not static": NEW.replace("static void\nDoIt", "void\nDoIt")}, "new ")
 
