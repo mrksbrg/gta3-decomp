@@ -1014,6 +1014,22 @@ FindCarToTravelWith(CPed *ped)
 	return foundVeh;
 }
 
+static void
+HuntInCar(CPed *ped, const CVector &distWithTarget)
+{
+	if (distWithTarget.Magnitude() >= 20.0f
+		|| ped->m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() >= sq(0.02f)) {
+		StartToRamPlayer(ped);
+	} else {
+		bool targetHasVeh = ped->m_pedInObjective->bInVehicle;
+		if (CanReachTargetOnFoot(ped, targetHasVeh)) {
+			ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+			ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+			ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+		}
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1077,17 +1093,7 @@ CPed::ProcessObjective(void)
 					break;
 				}
 				if (InVehicle()) {
-					if (distWithTarget.Magnitude() >= 20.0f
-						|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() >= sq(0.02f)) {
-						StartToRamPlayer(this);
-					} else {
-						bool targetHasVeh = m_pedInObjective->bInVehicle;
-						if (CanReachTargetOnFoot(this, targetHasVeh)) {
-							m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-							m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-							SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-						}
-					}
+					HuntInCar(this, distWithTarget);
 					break;
 				}
 				if (distWithTarget.Magnitude() > 30.0f && !bKindaStayInSamePlace) {
