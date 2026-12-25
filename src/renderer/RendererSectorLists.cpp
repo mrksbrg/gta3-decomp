@@ -102,6 +102,26 @@ RequestRoadIfNeeded(CEntity *ent)
 		RequestModelUnlessPriority(ent);
 }
 
+static void
+AddSeenEntityToLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
+{
+	switch(CRenderer::SetupEntityVisibility(ent)){
+	case VIS_VISIBLE:
+		CRenderer::InsertEntityIntoList(ent);
+		break;
+	case VIS_INVISIBLE:
+		if(!IsGlass(ent->GetModelIndex()))
+			break;
+		// fall through
+	case VIS_OFFSCREEN:
+		AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
+		break;
+	case VIS_STREAMME:
+		RequestModelIfStreaming(ent);
+		break;
+	}
+}
+
 void
 CRenderer::ScanSectorEntity(CEntity *ent)
 {
@@ -109,21 +129,7 @@ CRenderer::ScanSectorEntity(CEntity *ent)
 		return;	// already seen
 
 	if(IsEntityCullZoneVisible(ent)){
-		switch(SetupEntityVisibility(ent)){
-		case VIS_VISIBLE:
-			InsertEntityIntoList(ent);
-			break;
-		case VIS_INVISIBLE:
-			if(!IsGlass(ent->GetModelIndex()))
-				break;
-			// fall through
-		case VIS_OFFSCREEN:
-			AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
-			break;
-		case VIS_STREAMME:
-			RequestModelIfStreaming(ent);
-			break;
-		}
+		AddSeenEntityToLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 #ifndef MASTER
 		EntitiesRendered++;
 		CountRenderedEntity(ent);
