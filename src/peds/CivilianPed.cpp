@@ -62,6 +62,35 @@ FleeOrReport(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
 	}
 }
 
+static void
+ReactToExplosion(CCivilianPed *civilian)
+{
+	CVector2D eventDistVec = civilian->m_eventOrThreat - civilian->GetPosition();
+	float eventDistSqr = eventDistVec.MagnitudeSqr();
+	if (eventDistSqr < sq(20.0f)) {
+		civilian->Say(SOUND_PED_FLEE_SPRINT);
+		civilian->SetFlee(civilian->m_eventOrThreat, 2000);
+		float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			civilian->m_eventOrThreat.x, civilian->m_eventOrThreat.y,
+			civilian->GetPosition().x, civilian->GetPosition().y);
+		civilian->SetLookFlag(angleToFace, true);
+		civilian->SetLookTimer(500);
+	} else if (eventDistSqr < sq(40.0f)) {
+		if (civilian->bGonnaInvestigateEvent) {
+			if (civilian->CharCreatedBy != MISSION_CHAR && !civilian->IsGangMember())
+				civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, 6.0f, 30000, 0.0f);
+
+		} else {
+			float eventHeading = CGeneral::GetRadianAngleBetweenPoints(eventDistVec.x, eventDistVec.y, 0.0f, 0.0f);
+			eventHeading = CGeneral::LimitRadianAngle(eventHeading);
+			if (eventHeading < 0.0f)
+				eventHeading = eventHeading + TWOPI;
+
+			civilian->SetWanderPath(eventHeading / 8.0f);
+		}
+	}
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -171,30 +200,7 @@ CCivilianPed::CivilianAI(void)
 			}
 		}
 	} else if (closestThreatFlag == PED_FLAG_EXPLOSION) {
-		CVector2D eventDistVec = m_eventOrThreat - GetPosition();
-		float eventDistSqr = eventDistVec.MagnitudeSqr();
-		if (eventDistSqr < sq(20.0f)) {
-			Say(SOUND_PED_FLEE_SPRINT);
-			SetFlee(m_eventOrThreat, 2000);
-			float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-				m_eventOrThreat.x, m_eventOrThreat.y,
-				GetPosition().x, GetPosition().y);
-			SetLookFlag(angleToFace, true);
-			SetLookTimer(500);
-		} else if (eventDistSqr < sq(40.0f)) {
-			if (bGonnaInvestigateEvent) {
-				if (CharCreatedBy != MISSION_CHAR && !IsGangMember())
-					SetInvestigateEvent(EVENT_EXPLOSION, m_eventOrThreat, 6.0f, 30000, 0.0f);
-
-			} else {
-				float eventHeading = CGeneral::GetRadianAngleBetweenPoints(eventDistVec.x, eventDistVec.y, 0.0f, 0.0f);
-				eventHeading = CGeneral::LimitRadianAngle(eventHeading);
-				if (eventHeading < 0.0f)
-					eventHeading = eventHeading + TWOPI;
-
-				SetWanderPath(eventHeading / 8.0f);
-			}
-		}
+		ReactToExplosion(this);
 	} else {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 		bool youShouldRunEventually = false;

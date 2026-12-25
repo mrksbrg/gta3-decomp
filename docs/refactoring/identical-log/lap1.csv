@@ -1555,3 +1555,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
