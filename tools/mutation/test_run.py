@@ -320,5 +320,19 @@ class Retest(unittest.TestCase):
         self.assertTrue(night.prepared_zip("win").endswith("prepared.zip"))
 
 
+class Published(unittest.TestCase):
+    def test_no_folders_of_this_computer(self):
+        import json
+        import night
+        for path in ("F:\\Some Code\\x\\re3-mutlane2\\src\\a.cpp(5,1): error C2676", "/w /x F:/Some/re3-start-mutlane0/build/re3.vcxproj]"):
+            line = json.dumps({"id": "src/a.cpp:5:x", "by": path})
+            got = json.loads(night.without_folders(line))
+            self.assertEqual(got["id"], "src/a.cpp:5:x")
+            self.assertNotRegex(got["by"], "Some|F:")
+            self.assertRegex(got["by"], r"re3-\S*mutlane\d[\\\\/](src|build)")
+        for line in ('{"original": "a ? b : c/d", "by": "s5_seed1"}', '{"by": "case A::B: x/y"}'):
+            self.assertEqual(night.without_folders(line), line)
+
+
 if __name__ == "__main__":
     unittest.main(warnings="ignore")
