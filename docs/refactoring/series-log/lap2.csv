@@ -425,3 +425,4 @@ lap2-423,src/peds/PedAlignToCar.cpp,smell smell CPed::PedAnimAlignCB is complex,
 lap2-424,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is complex and nested,2026-12-25 13:26,c683c67dbb,8.17,1,2026-12-25 13:27,68a75ba840,8.59,kept
 lap2-425,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a brain method,2026-12-25 13:30,5ed589704c,7.42,1,2026-12-25 13:30,fa4177096d,7.48,kept
 lap2-426,src/peds/PedStartAttack.cpp,smell smell CPed::StartAttack is complex,2026-12-25 13:33,2bef1f40c3,8.88,1,2026-12-25 13:33,8dc47a58ee,9.51,kept
+lap2-427,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is complex,2026-12-25 13:40,c934013ff9,7.9,,,,,open
