@@ -131,6 +131,32 @@ LinkTreadableIfClose(CBuilding *building, int i, int j, CTreadable *treadable)
 	}
 }
 
+static void
+LinkCloseTreadables(CBuilding *building, CSimpleModelInfo *nonlod, int i)
+{
+	for (int j = CPools::GetTreadablePool()->GetSize()-1; j >= 0; j--) {
+		CTreadable *treadable = CPools::GetTreadablePool()->GetSlot(j);
+		if (treadable == nil || treadable->bIsBIGBuilding) continue;
+		if (CModelInfo::GetModelInfo(treadable->GetModelIndex()) == nonlod) {
+			LinkTreadableIfClose(building, i, j, treadable);
+		}
+	}
+}
+
+static void
+LinkCloseEntities(CBuilding *building, CSimpleModelInfo *nonlod, int i)
+{
+	for (int j = CPools::GetBuildingPool()->GetSize()-1; j >= 0; j--) {
+		CBuilding *building2 = CPools::GetBuildingPool()->GetSlot(j);
+		if (building2 == nil || building2->bIsBIGBuilding) continue;
+		if (CModelInfo::GetModelInfo(building2->GetModelIndex()) == nonlod) {
+			LinkBuildingIfClose(building, building2, i, j);
+		}
+	}
+
+	LinkCloseTreadables(building, nonlod, i);
+}
+
 void
 CCullZones::BuildListForBigBuildings()
 {
@@ -140,22 +166,17 @@ CCullZones::BuildListForBigBuildings()
 		CSimpleModelInfo *nonlod = ((CSimpleModelInfo *)CModelInfo::GetModelInfo(building->GetModelIndex()))->GetRelatedModel();
 		if (nonlod == nil) continue;
 
-		for (int j = CPools::GetBuildingPool()->GetSize()-1; j >= 0; j--) {
-			CBuilding *building2 = CPools::GetBuildingPool()->GetSlot(j);
-			if (building2 == nil || building2->bIsBIGBuilding) continue;
-			if (CModelInfo::GetModelInfo(building2->GetModelIndex()) == nonlod) {
-				LinkBuildingIfClose(building, building2, i, j);
-			}
-		}
-
-		for (int j = CPools::GetTreadablePool()->GetSize()-1; j >= 0; j--) {
-			CTreadable *treadable = CPools::GetTreadablePool()->GetSlot(j);
-			if (treadable == nil || treadable->bIsBIGBuilding) continue;
-			if (CModelInfo::GetModelInfo(treadable->GetModelIndex()) == nonlod) {
-				LinkTreadableIfClose(building, i, j, treadable);
-			}
-		}
+		LinkCloseEntities(building, nonlod, i);
 	}
+}
+
+static CBuilding*
+GetBigBuilding(int16 bigBuilding)
+{
+	CBuilding *LODbuilding = nil;
+	if (bigBuilding != -1)
+		LODbuilding = CPools::GetBuildingPool()->GetSlot(bigBuilding);
+	return LODbuilding;
 }
 
 static void
@@ -164,9 +185,7 @@ AddHiddenTreadablesPlus10m(int zoneId)
 	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
 		CBuilding* building = CPools::GetTreadablePool()->GetSlot(i);
 		if (building != nil && CCullZones::aZones[zoneId].IsEntityCloseEnoughToZone(building, CCullZones::aPointersToBigBuildingsForTreadables[i] != -1)) {
-			CBuilding *LODbuilding = nil;
-			if (CCullZones::aPointersToBigBuildingsForTreadables[i] != -1)
-				LODbuilding = CPools::GetBuildingPool()->GetSlot(CCullZones::aPointersToBigBuildingsForTreadables[i]);
+			CBuilding *LODbuilding = GetBigBuilding(CCullZones::aPointersToBigBuildingsForTreadables[i]);
 
 			if (!CCullZones::aZones[zoneId].TestEntityVisibilityFromCullZone(building, 10.0f, LODbuilding)) {
 				assert(TempEntityIndicesUsed < NUMTEMPINDICES);
@@ -191,9 +210,7 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 	for (int i = CPools::GetBuildingPool()->GetSize() - 1; i >= 0; i--) {
 		CBuilding *building = CPools::GetBuildingPool()->GetSlot(i);
 		if (building != nil && !building->bIsBIGBuilding && aZones[zoneId].IsEntityCloseEnoughToZone(building, aPointersToBigBuildingsForBuildings[i] != -1)) {
-			CBuilding *LODbuilding = nil;
-			if (aPointersToBigBuildingsForBuildings[i] != -1)
-				LODbuilding = CPools::GetBuildingPool()->GetSlot(aPointersToBigBuildingsForBuildings[i]);
+			CBuilding *LODbuilding = GetBigBuilding(aPointersToBigBuildingsForBuildings[i]);
 
 			if (!aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
 				assert(TempEntityIndicesUsed < NUMTEMPINDICES);
@@ -223,9 +240,7 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 			}
 
 			if (!alreadyAdded) {
-				CBuilding *LODbuilding = nil;
-				if (aPointersToBigBuildingsForTreadables[i] != -1)
-					LODbuilding = CPools::GetBuildingPool()->GetSlot(aPointersToBigBuildingsForTreadables[i]);
+				CBuilding *LODbuilding = GetBigBuilding(aPointersToBigBuildingsForTreadables[i]);
 				if (!aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
 					assert(TempEntityIndicesUsed < NUMTEMPINDICES);
 					pTempArrayIndices[TempEntityIndicesUsed++] = i;
@@ -237,6 +252,32 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 }
 
 uint16 *pExtraArrayIndices;
+
+static void
+CompressSets(int numOccurrences, uint16 *set, int &numExtraIndices)
+{
+	int attempt = 0;
+	while(attempt < 10000){
+		for(;;){
+			attempt++;
+
+			int zone = CGeneral::GetRandomNumber() % CCullZones::NumCullZones;
+			int group = CGeneral::GetRandomNumber() % 3;
+			if(!CCullZones::PickRandomSetForGroup(zone, group, set))
+				break;
+			if(!CCullZones::DoWeHaveMoreThanXOccurencesOfSet(numOccurrences, set))
+				break;
+
+			// add this set
+			attempt = 1;
+			int setId = numExtraIndices + NUMUNCOMPRESSED;
+			pExtraArrayIndices[numExtraIndices++] = set[0];
+			pExtraArrayIndices[numExtraIndices++] = set[1];
+			pExtraArrayIndices[numExtraIndices++] = set[2];
+			CCullZones::ReplaceSetForAllGroups(set, setId);
+		}
+	}
+}
 
 void
 CCullZones::CompressIndicesArray()
@@ -252,27 +293,7 @@ CCullZones::CompressIndicesArray()
 			break;
 
 //printf("checking occurrences %d\n", numOccurrences);
-		int attempt = 0;
-		while(attempt < 10000){
-			for(;;){
-				attempt++;
-
-				int zone = CGeneral::GetRandomNumber() % NumCullZones;
-				int group = CGeneral::GetRandomNumber() % 3;
-				if(!PickRandomSetForGroup(zone, group, set))
-					break;
-				if(!DoWeHaveMoreThanXOccurencesOfSet(numOccurrences, set))
-					break;
-
-				// add this set
-				attempt = 1;
-				int setId = numExtraIndices + NUMUNCOMPRESSED;
-				pExtraArrayIndices[numExtraIndices++] = set[0];
-				pExtraArrayIndices[numExtraIndices++] = set[1];
-				pExtraArrayIndices[numExtraIndices++] = set[2];
-				ReplaceSetForAllGroups(set, setId);
-			}
-		}
+		CompressSets(numOccurrences, set, numExtraIndices);
 	}
 
 	TidyUpAndMergeLists(pExtraArrayIndices, numExtraIndices);
@@ -360,6 +381,30 @@ CCullZones::DoWeHaveMoreThanXOccurencesOfSet(int32 count, uint16 *set)
 	return false;
 }
 
+static void
+ReplaceElement(int32 start, int j, uint16 setid, bool &insertedSet)
+{
+	if(!insertedSet)
+		pTempArrayIndices[start+j] = setid;
+	else
+		pTempArrayIndices[start+j] = 0xFFFF;
+	insertedSet = true;
+}
+
+static void
+ReplaceSetInGroup(const int32 &start, const int32 &size, uint16 *set, uint16 setid)
+{
+	bool insertedSet = false;
+	for(int j = 0; j < size; j++){
+		for(int k = 0; k < 3; k++){
+			// replace first element by set, invalidate others
+			if(pTempArrayIndices[start+j] != set[k])
+				continue;
+			ReplaceElement(start, j, setid, insertedSet);
+		}
+	}
+}
+
 void
 CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 {
@@ -377,20 +422,16 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 			// yes it is, so replace it
 			if(n != 3)
 				continue;
-			bool insertedSet = false;
-			for(int j = 0; j < size; j++){
-				for(int k = 0; k < 3; k++){
-					// replace first element by set, invalidate others
-					if(pTempArrayIndices[start+j] != set[k])
-						continue;
-					if(!insertedSet)
-						pTempArrayIndices[start+j] = setid;
-					else
-						pTempArrayIndices[start+j] = 0xFFFF;
-					insertedSet = true;
-				}
-			}
+			ReplaceSetInGroup(start, size, set, setid);
 		}
+}
+
+static void
+CountUsedOfGroup(int i, int group, int16 &numUsed, int &j)
+{
+	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[group]; k++)
+		if(pTempArrayIndices[j++] != 0xFFFF)
+			numUsed++;
 }
 
 static void
@@ -400,15 +441,22 @@ CountIndicesOfZone(int i, int &j)
 	CCullZones::aZones[i].m_numTreadablesPlus10m = 0;
 	CCullZones::aZones[i].m_numTreadables = 0;
 
-	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[0]; k++)
-		if(pTempArrayIndices[j++] != 0xFFFF)
-			CCullZones::aZones[i].m_numBuildings++;
-	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[1]; k++)
-		if(pTempArrayIndices[j++] != 0xFFFF)
-			CCullZones::aZones[i].m_numTreadablesPlus10m++;
-	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[2]; k++)
-		if(pTempArrayIndices[j++] != 0xFFFF)
-			CCullZones::aZones[i].m_numTreadables++;
+	CountUsedOfGroup(i, 0, CCullZones::aZones[i].m_numBuildings, j);
+	CountUsedOfGroup(i, 1, CCullZones::aZones[i].m_numTreadablesPlus10m, j);
+	CountUsedOfGroup(i, 2, CCullZones::aZones[i].m_numTreadables, j);
+}
+
+static void
+CopyUsedIndices(uint16 *indices, int32 numIndices, int numTempIndices)
+{
+	for(int i = 0; i < numIndices; i++)
+		if(indices[i] != 0xFFFF){
+			assert(CCullZones::EntityIndicesUsed < NUMZONEINDICES);
+			if(indices[i] < NUMUNCOMPRESSED)
+				CCullZones::aIndices[CCullZones::EntityIndicesUsed++] = indices[i];
+			else
+				CCullZones::aIndices[CCullZones::EntityIndicesUsed++] = indices[i] + numTempIndices;
+		}
 }
 
 void
@@ -430,20 +478,6 @@ CCullZones::TidyUpAndMergeLists(uint16 *extraIndices, int32 numExtraIndices)
 
 	// Now copy the actually used indices
 	EntityIndicesUsed = 0;
-	for(int i = 0; i < TempEntityIndicesUsed; i++)
-		if(pTempArrayIndices[i] != 0xFFFF){
-			assert(EntityIndicesUsed < NUMZONEINDICES);
-			if(pTempArrayIndices[i] < NUMUNCOMPRESSED)
-				aIndices[EntityIndicesUsed++] = pTempArrayIndices[i];
-			else
-				aIndices[EntityIndicesUsed++] = pTempArrayIndices[i] + numTempIndices;
-		}
-	for(int i = 0; i < numExtraIndices; i++)
-		if(extraIndices[i] != 0xFFFF){
-			assert(EntityIndicesUsed < NUMZONEINDICES);
-			if(extraIndices[i] < NUMUNCOMPRESSED)
-				aIndices[EntityIndicesUsed++] = extraIndices[i];
-			else
-				aIndices[EntityIndicesUsed++] = extraIndices[i] + numTempIndices;
-		}
+	CopyUsedIndices(pTempArrayIndices, TempEntityIndicesUsed, numTempIndices);
+	CopyUsedIndices(extraIndices, numExtraIndices, numTempIndices);
 }

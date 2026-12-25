@@ -200,6 +200,12 @@ SwitchToHighDetailModel(CPlane *plane)
 	}
 }
 
+static bool
+IsPositionUpdateDue(CPlane *plane)
+{
+	return plane->GetModelIndex() == MI_AIRTRAIN || !plane->m_isFarAway || ((CTimer::GetFrameCounter() + plane->m_randomSeed) & 7) == 0;
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -321,7 +327,7 @@ CPlane::ProcessControl(void)
 	}
 
 	// Update plane position and speed
-	if(GetModelIndex() == MI_AIRTRAIN || !m_isFarAway || ((CTimer::GetFrameCounter() + m_randomSeed) & 7) == 0){
+	if(IsPositionUpdateDue(this)){
 		if(GetModelIndex() == MI_AIRTRAIN){
 			CFlightPath path = { pPathNodes, NumPathNodes, TotalLengthOfFlightPath };
 			float pathPositionRear = PlanePathPosition[m_nPlaneId] - 30.0f;

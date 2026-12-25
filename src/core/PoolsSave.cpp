@@ -187,7 +187,7 @@ INITSAVEBUF
 		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
 #endif
 #if defined FIX_BUGS && defined MISSION_REPLAY
-		if ((!pVehicle->pDriver && !bHasPassenger) || bForceSaving) {
+		if (IsVehicleEmpty(pVehicle, bHasPassenger) || bForceSaving) {
 #else
 		if (!pVehicle->pDriver && !bHasPassenger) {
 #endif

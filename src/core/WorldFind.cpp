@@ -145,8 +145,7 @@ CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const
 				else
 					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr();
 				if(fMagnitude < radius * radius && *nEntitiesFound < maxEntitiesToFind) {
-					if(aEntities) aEntities[*nEntitiesFound] = pEntity;
-					++*nEntitiesFound;
+					AddFoundEntity(aEntities, nEntitiesFound, pEntity);
 				}
 			}
 		}

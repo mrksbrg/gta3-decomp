@@ -149,14 +149,34 @@ SetMusicFadeVolume(CCamera *camera)
 	}
 }
 
+static void
+SetFadeOutOfMusic(CCamera *camera, float fade)
+{
+#ifdef PS2_MENU
+	if(camera->m_bMoveCamToAvoidGeom || TheMemoryCard.StillToFadeOut){
+#else
+	if(camera->m_bMoveCamToAvoidGeom || StillToFadeOut){
+#endif
+		camera->m_fFLOATingFadeMusic = 256.0f;
+		camera->m_bMoveCamToAvoidGeom = false;
+	}else
+		camera->m_fFLOATingFadeMusic = 255.0f*fade/camera->m_fTimeToFadeMusic;
+}
+
+static void
+EnsureFadeTime(CCamera *camera)
+{
+	if(camera->m_fTimeToFadeMusic == 0.0f)
+		camera->m_fTimeToFadeMusic = 1.0f;
+}
+
 void
 CCamera::ProcessMusicFade(void)
 {
 	float fade = (CTimer::GetTimeInMilliseconds() - m_uiFadeTimeStartedMusic)/1000.0f;
 	if(m_bMusicFading){
 		if(m_iMusicFadingDirection == FADE_IN){
-			if(m_fTimeToFadeMusic == 0.0f)
-				m_fTimeToFadeMusic = 1.0f;
+			EnsureFadeTime(this);
 
 			m_fFLOATingFadeMusic = 255.0f*fade/m_fTimeToFadeMusic;
 			if(m_fFLOATingFadeMusic > 255.0f){
@@ -169,18 +189,9 @@ CCamera::ProcessMusicFade(void)
 				DMAudio.SetMusicFadeVol(m_fFLOATingFadeMusic/255.0f * 127);
 			}
 		}else if(m_iMusicFadingDirection == FADE_OUT){
-			if(m_fTimeToFadeMusic == 0.0f)
-				m_fTimeToFadeMusic = 1.0f;
+			EnsureFadeTime(this);
 
-#ifdef PS2_MENU
-			if(m_bMoveCamToAvoidGeom || TheMemoryCard.StillToFadeOut){
-#else
-			if(m_bMoveCamToAvoidGeom || StillToFadeOut){
-#endif
-				m_fFLOATingFadeMusic = 256.0f;
-				m_bMoveCamToAvoidGeom = false;
-			}else
-				m_fFLOATingFadeMusic = 255.0f*fade/m_fTimeToFadeMusic;
+			SetFadeOutOfMusic(this, fade);
 
 			SetMusicFadeVolume(this);
 		}

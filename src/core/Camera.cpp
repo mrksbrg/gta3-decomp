@@ -165,6 +165,24 @@ ResetIdleAndTarget(CCamera *camera)
 	camera->m_bGarageFixedCamPositionSet = false;
 }
 
+static void
+InitFadeForRestart(CCamera *camera)
+{
+#ifdef PS2_MENU
+	if ( !TheMemoryCard.m_bWantToLoad && !FrontEndMenuManager.m_bWantToRestart )
+#else
+	if(!FrontEndMenuManager.m_bWantToRestart)
+#endif
+		ResetFade(camera);
+	camera->m_bMoveCamToAvoidGeom = false;
+#ifdef PS2_MENU
+	if ( TheMemoryCard.m_bWantToLoad || FrontEndMenuManager.m_bWantToRestart )
+#else
+	if(FrontEndMenuManager.m_bWantToRestart)
+#endif
+		camera->m_bMoveCamToAvoidGeom = true;
+}
+
 void
 CCamera::Init(void)
 {
@@ -202,19 +220,7 @@ CCamera::Init(void)
 	PlayerExhaustion = 1.0f;
 	DebugCamMode = CCam::MODE_NONE;
 	m_PedOrientForBehindOrInFront = 0.0f;
-#ifdef PS2_MENU
-	if ( !TheMemoryCard.m_bWantToLoad && !FrontEndMenuManager.m_bWantToRestart )
-#else
-	if(!FrontEndMenuManager.m_bWantToRestart)
-#endif
-		ResetFade(this);
-	m_bMoveCamToAvoidGeom = false;
-#ifdef PS2_MENU
-	if ( TheMemoryCard.m_bWantToLoad || FrontEndMenuManager.m_bWantToRestart )
-#else
-	if(FrontEndMenuManager.m_bWantToRestart)
-#endif
-		m_bMoveCamToAvoidGeom = true;
+	InitFadeForRestart(this);
 	m_bStartingSpline = false;
 	m_iTypeOfSwitch = INTERPOLATION;
 	m_bUseScriptZoomValuePed = false;
@@ -317,6 +323,13 @@ FollowCarBeingEntered(CCamera *camera, bool cantOpen, bool enteringCar)
 }
 
 #ifndef GTA_PS2_STUFF
+static void
+KeepTargetOfActiveCam(CCamera *camera)
+{
+	if(camera->Cams[camera->ActiveCam].CamTargetEntity != camera->pTargetEntity)
+		camera->Cams[camera->ActiveCam].CamTargetEntity = camera->pTargetEntity;
+}
+
 static bool
 IsPlayerEnteringCar(void)
 {
@@ -325,6 +338,24 @@ IsPlayerEnteringCar(void)
 		PLAYER->GetPedState() == PED_OPEN_DOOR;
 }
 #endif
+
+static void
+FollowCarAtDoor(CCamera *camera, bool enteringCar, bool cantOpen)
+{
+	if((IsPlayerAtCarDoor()) && !cantOpen){
+		if(!enteringCar && camera->CarZoomIndicator != CAM_ZOOM_1STPRS)
+#ifdef GTA_PS2_STUFF
+// dunno if this has any amazing effects
+		{
+#endif
+			camera->pTargetEntity = PLAYER->m_pMyVehicle;
+		if(PLAYER->m_pMyVehicle == nil)
+			camera->pTargetEntity = PLAYER;
+#ifdef GTA_PS2_STUFF
+		}
+#endif
+	}
+}
 
 void
 CCamera::UpdateTargetEntity(void)
@@ -344,8 +375,7 @@ CCamera::UpdateTargetEntity(void)
 			enteringCar = true;
 
 		if(!enteringCar)
-			if(Cams[ActiveCam].CamTargetEntity != pTargetEntity)
-				Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+			KeepTargetOfActiveCam(this);
 #endif
 	}
 
@@ -353,19 +383,7 @@ CCamera::UpdateTargetEntity(void)
 
 	FollowCarBeingEntered(this, cantOpen, enteringCar);
 
-	if((IsPlayerAtCarDoor()) && !cantOpen){
-		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS)
-#ifdef GTA_PS2_STUFF
-// dunno if this has any amazing effects
-		{
-#endif
-			pTargetEntity = PLAYER->m_pMyVehicle;
-		if(PLAYER->m_pMyVehicle == nil)
-			pTargetEntity = PLAYER;
-#ifdef GTA_PS2_STUFF
-		}
-#endif
-	}
+	FollowCarAtDoor(this, enteringCar, cantOpen);
 
 	FollowPlayerOutOfCar(this);
 }
