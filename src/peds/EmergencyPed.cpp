@@ -283,6 +283,29 @@ IsMedicEnteringCar(CEmergencyPed *medic)
 	return false;
 }
 
+static void
+StartCPR(CEmergencyPed *medic)
+{
+	medic->m_pRevivedPed->m_bloodyFootprintCountOrDeathTime = CTimer::GetTimeInMilliseconds();
+	medic->SetMoveState(PEDMOVE_STILL);
+	medic->SetPedState(PED_CPR);
+	medic->m_nLastPedState = PED_CPR;
+	medic->SetLookFlag(medic->m_pRevivedPed, 0);
+	medic->SetLookTimer(500);
+	medic->Say(SOUND_PED_HEALING);
+	if (medic->m_pAttendedAccident->m_nMedicsPerformingCPR) {
+		medic->SetIdle();
+		medic->m_nEmergencyPedState = EMERGENCY_PED_STAND_STILL;
+	} else {
+		medic->m_nEmergencyPedState = EMERGENCY_PED_FACE_TO_PATIENT;
+		medic->m_pVehicleAnim = CAnimManager::BlendAnimation(medic->GetClump(), ASSOCGRP_STD, ANIM_MEDIC_CPR, 4.0f);
+		medic->bIsDucking = true;
+	}
+	medic->SetLookTimer(2000);
+	++medic->m_pAttendedAccident->m_nMedicsPerformingCPR;
+	medic->m_bStartedToCPR = true;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -379,24 +402,7 @@ CEmergencyPed::MedicAI(void)
 				if (IsRevivedOrGone(m_pRevivedPed)) {
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				} else {
-					m_pRevivedPed->m_bloodyFootprintCountOrDeathTime = CTimer::GetTimeInMilliseconds();
-					SetMoveState(PEDMOVE_STILL);
-					SetPedState(PED_CPR);
-					m_nLastPedState = PED_CPR;
-					SetLookFlag(m_pRevivedPed, 0);
-					SetLookTimer(500);
-					Say(SOUND_PED_HEALING);
-					if (m_pAttendedAccident->m_nMedicsPerformingCPR) {
-						SetIdle();
-						m_nEmergencyPedState = EMERGENCY_PED_STAND_STILL;
-					} else {
-						m_nEmergencyPedState = EMERGENCY_PED_FACE_TO_PATIENT;
-						m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_MEDIC_CPR, 4.0f);
-						bIsDucking = true;
-					}
-					SetLookTimer(2000);
-					++m_pAttendedAccident->m_nMedicsPerformingCPR;
-					m_bStartedToCPR = true;
+					StartCPR(this);
 				}
 				break;
 			case EMERGENCY_PED_FACE_TO_PATIENT:
