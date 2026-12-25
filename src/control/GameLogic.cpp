@@ -190,6 +190,19 @@ FadeInAfterRestart(bool &bFadeIn, uint8 brightness)
 	} else bFadeIn = true;
 }
 
+static void
+CheckForDeathOrArrest(CPlayerInfo &pPlayerInfo)
+{
+	if (pPlayerInfo.m_pPed->m_nPedState == PED_DEAD) {
+		pPlayerInfo.m_pPed->ClearAdrenaline();
+		pPlayerInfo.KillPlayer();
+	}
+	if (pPlayerInfo.m_pPed->m_nPedState == PED_ARRESTED) {
+		pPlayerInfo.m_pPed->ClearAdrenaline();
+		pPlayerInfo.ArrestPlayer();
+	}
+}
+
 void
 CGameLogic::Update()
 {
@@ -201,14 +214,7 @@ CGameLogic::Update()
 	CPlayerInfo &pPlayerInfo = CWorld::Players[CWorld::PlayerInFocus];
 	switch (pPlayerInfo.m_WBState) {
 	case WBSTATE_PLAYING:
-		if (pPlayerInfo.m_pPed->m_nPedState == PED_DEAD) {
-			pPlayerInfo.m_pPed->ClearAdrenaline();
-			pPlayerInfo.KillPlayer();
-		}
-		if (pPlayerInfo.m_pPed->m_nPedState == PED_ARRESTED) {
-			pPlayerInfo.m_pPed->ClearAdrenaline();
-			pPlayerInfo.ArrestPlayer();
-		}
+		CheckForDeathOrArrest(pPlayerInfo);
 		break;
 	case WBSTATE_WASTED:
 		FadeOutInTime(pPlayerInfo, 200);

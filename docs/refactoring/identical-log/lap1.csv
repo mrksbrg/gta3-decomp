@@ -1600,3 +1600,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: RestartLater is new; CGameLogic::Update differs
 2026-12-25,,M,CGameLogic::Update,src/control/GameLogic.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,G,RemovePlayerFromVehicle,src/control/GameLogic.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CGameLogic::Update,src/control/GameLogic.cpp,identical,19.44.35230,d06a7ceb3560,
