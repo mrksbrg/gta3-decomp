@@ -482,3 +482,4 @@ lap2-480,src/renderer/Fluff.cpp,smell smell CMovingThings::Render has three loop
 lap2-481,src/peds/PedFightHit.cpp,smell smell HitStandingPed is a complex method,2026-12-25 21:53,3260f28937,8.25,1,2026-12-25 21:53,6f3dda86c7,8.35,kept
 lap2-482,src/audio/oal/aldlist.cpp,smell smell ALDeviceList::ALDeviceList is deeply nested,2026-12-25 21:53,1c48294dbd,8.95,1,2026-12-25 21:54,361f3a0760,9.68,kept
 lap2-483,src/weapons/WeaponSpread.cpp,smell smell CWeapon::FireShotgun is long and nested,2026-12-25 21:55,1dbc483043,8.37,1,2026-12-25 21:56,7debe3bff2,8.39,kept
+lap2-484,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:24,081a9ce5f8,3.77,,,,,open
