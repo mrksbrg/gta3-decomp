@@ -96,6 +96,13 @@ ShowHitByGun(CPed *ped, uint8 direction)
 	shotAssoc->flags |= ASSOC_FADEOUTWHENDONE;
 }
 
+static void
+StayDownWhenHit(CPed *ped)
+{
+	if (ped->m_nPedState == PED_GETUP && !ped->IsPedHeadAbovePos(0.0f))
+		ped->m_curFightMove = FIGHTMOVE_HITONFLOOR;
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -239,8 +246,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 					ReactToHit(this, direction, unk, FIGHTMOVE_HITCHEST);
 					break;
 			}
-			if (m_nPedState == PED_GETUP && !IsPedHeadAbovePos(0.0f))
-				m_curFightMove = FIGHTMOVE_HITONFLOOR;
+			StayDownWhenHit(this);
 
 			if (m_nPedState == PED_FIGHT) {
 				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 8.0f);
