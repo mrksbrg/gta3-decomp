@@ -105,6 +105,19 @@ RenderWithSides(CEntity *e)
 
 #ifndef MASTER
 static bool
+IsBuildingSwitchedOff(CEntity *e)
+{
+	if(e->bIsBIGBuilding){
+		if(gbDontRenderBigBuildings)
+			return true;
+	}else{
+		if(gbDontRenderBuildings)
+			return true;
+	}
+	return false;
+}
+
+static bool
 IsObjectOrDummy(CEntity *e)
 {
 	return e->IsObject() || e->IsDummy();
@@ -138,13 +151,8 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 			return;
 		}
 	}else if(e->IsBuilding()){
-		if(e->bIsBIGBuilding){
-			if(gbDontRenderBigBuildings)
-				return;
-		}else{
-			if(gbDontRenderBuildings)
-				return;
-		}
+		if(IsBuildingSwitchedOff(e))
+			return;
 	}else
 #endif
 	if(e->IsPed()){
