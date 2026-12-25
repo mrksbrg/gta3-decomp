@@ -171,3 +171,6 @@ freeroam,follow
 # The friction between two peds, or a ped and an object, that scrape along each other.
 freeroam,scrape
 # leave out: s106_seed2 s106_seed3
+# Peds with an order they cannot follow at once, who warp nearer to another one, or look at a fire.
+freeroam,errand
+# leave out: s107_seed2 s107_seed3
