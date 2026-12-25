@@ -429,6 +429,15 @@ FindWindowsVersion(void)
 	}
 }
 
+static void
+ShowStartUpError(const char *key)
+{
+	MessageBoxW(nil,
+				(LPCWSTR)TheText.Get(key),
+				(LPCWSTR)TheText.Get("WIN_TTL"), // Grand Theft Auto III
+				MB_OK);
+}
+
 RwBool
 psInitialize(void)
 {
@@ -509,20 +518,14 @@ psInitialize(void)
 	
 	if ( _dwOperatingSystemVersion == OS_WIN95 )
 	{
-		MessageBoxW(nil,
-					(LPCWSTR)TheText.Get("WIN_95"),	 // Grand Theft Auto III cannot run on Windows 95
-					(LPCWSTR)TheText.Get("WIN_TTL"), // Grand Theft Auto III
-					MB_OK);
+		ShowStartUpError("WIN_95"); // Grand Theft Auto III cannot run on Windows 95
 
 		return FALSE;
 	}
 	
 	if ( dwDXVersion < 0x801 )
 	{
-		MessageBoxW(nil,
-					(LPCWSTR)TheText.Get("WIN_DX"),	 // Grand Theft Auto III requires at least DirectX version 8.1
-					(LPCWSTR)TheText.Get("WIN_TTL"), // Grand Theft Auto III
-					MB_OK);
+		ShowStartUpError("WIN_DX"); // Grand Theft Auto III requires at least DirectX version 8.1
 
 		return FALSE;
 	}
@@ -550,10 +553,7 @@ psInitialize(void)
 	
 	if ( _dwMemAvailVideo < (12 * 1024 * 1024) /*12 MB*/ )
 	{
-		MessageBoxW(nil,
-					(LPCWSTR)TheText.Get("WIN_VDM"), // Grand Theft Auto III requires at least 12MB of available video memory
-					(LPCWSTR)TheText.Get("WIN_TTL"), // Grand Theft Auto III
-					MB_OK);
+		ShowStartUpError("WIN_VDM"); // Grand Theft Auto III requires at least 12MB of available video memory
 
 		return FALSE;
 	}
