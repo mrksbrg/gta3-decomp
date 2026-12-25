@@ -485,6 +485,7 @@ public:
 	void ProcessOneShotScriptObject(uint8 sound);
 	void ProcessLoopingScriptObject(uint8 sound);
 	void ProcessPornCinema(uint8 sound);
+	void ProcessPornCinemaMoan(eSfxSample sample, uint32 time);
 	void ProcessWorkShopScriptObject(uint8 sound);
 	void ProcessSawMillScriptObject(uint8 sound);
 	void ProcessSawMillLoop();

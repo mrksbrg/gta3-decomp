@@ -25,11 +25,37 @@ SetLoopingPlaceSample(cAudioManager *audio)
 }
 
 void
+cAudioManager::ProcessPornCinemaMoan(eSfxSample sample, uint32 time)
+{
+	m_sQueueSample.m_nVolume = ComputeVolume(PORN_CINEMA_MOAN_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	int32 rand = m_anRandomTable[1] & 1;
+	m_sQueueSample.m_nSampleIndex = rand + sample;
+	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+	m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
+	m_sQueueSample.m_nCounter = rand + 1;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nLoopCount = 1;
+	m_sQueueSample.m_bStatic = TRUE;
+	m_sQueueSample.m_nPriority = 6;
+	m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+#ifdef FIX_BUGS
+	SET_EMITTING_VOLUME(PORN_CINEMA_MOAN_VOLUME);
+#endif
+	RESET_LOOP_OFFSETS
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+	gPornNextTime = time + 2000 + m_anRandomTable[3] % 6000;
+}
+
+void
 cAudioManager::ProcessPornCinema(uint8 sound)
 {
 	eSfxSample sample;
 	uint32 time;
-	int32 rand;
 	float distSquared;
 	float maxDistSquared;
 
@@ -113,28 +139,7 @@ cAudioManager::ProcessPornCinema(uint8 sound)
 	if (!(time > gPornNextTime))
 		return;
 
-	m_sQueueSample.m_nVolume = ComputeVolume(PORN_CINEMA_MOAN_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-	if (!(m_sQueueSample.m_nVolume > 0))
-		return;
-
-	rand = m_anRandomTable[1] & 1;
-	m_sQueueSample.m_nSampleIndex = rand + sample;
-	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-	m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
-	m_sQueueSample.m_nCounter = rand + 1;
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_nLoopCount = 1;
-	m_sQueueSample.m_bStatic = TRUE;
-	m_sQueueSample.m_nPriority = 6;
-	m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-#ifdef FIX_BUGS
-	SET_EMITTING_VOLUME(PORN_CINEMA_MOAN_VOLUME);
-#endif
-	RESET_LOOP_OFFSETS
-	m_sQueueSample.m_bReverb = TRUE;
-	SET_SOUND_REFLECTION(FALSE);
-	AddSampleToRequestedQueue();
-	gPornNextTime = time + 2000 + m_anRandomTable[3] % 6000;
+	ProcessPornCinemaMoan(sample, time);
 }
 
 void
