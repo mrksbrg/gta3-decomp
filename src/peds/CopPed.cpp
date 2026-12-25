@@ -282,6 +282,15 @@ CCopPed::ArrestPlayer(void)
 	}
 }
 
+static void
+CheckForCarAlarm(CCopPed *cop, CVehicle *playerVeh)
+{
+	if (playerVeh->IsAlarmOn()) {
+		if ((playerVeh->GetPosition() - cop->GetPosition()).MagnitudeSqr() < sq(20.0f))
+			FindPlayerPed()->SetWantedLevelNoDrop(1);
+	}
+}
+
 void
 CCopPed::ScanForCrimes(void)
 {
@@ -289,10 +298,7 @@ CCopPed::ScanForCrimes(void)
 
 	// Look for car alarms
 	if (playerVeh && playerVeh->IsCar()) {
-		if (playerVeh->IsAlarmOn()) {
-			if ((playerVeh->GetPosition() - GetPosition()).MagnitudeSqr() < sq(20.0f))
-				FindPlayerPed()->SetWantedLevelNoDrop(1);
-		}
+		CheckForCarAlarm(this, playerVeh);
 	}
 
 	// Look for stolen cop cars
