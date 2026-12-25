@@ -452,6 +452,49 @@ LetFastPlayerGo(CCopPed *cop, CWanted *wanted)
 		cop->ClearPursuit();
 }
 
+static void
+GuardRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
+{
+	// VC checks for != nil compared to buggy behaviour of III. I check for != -1 here.
+#ifdef VC_PED_PORTS
+	float dotProd;
+	if (cop->m_nRoadblockNode != -1) {
+		CTreadable *roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[cop->m_nRoadblockNode]];
+		dotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), cop->GetPosition() - roadBlockRoad->GetPosition());
+	} else
+		dotProd = -1.0f;
+
+	if(dotProd >= 0.0f) {
+#else
+	
+#ifndef FIX_BUGS
+	float copRoadDotProd, targetRoadDotProd;
+#else
+	float copRoadDotProd = 1.0f, targetRoadDotProd = 1.0f;
+	if (cop->m_nRoadblockNode != -1)
+#endif
+	{
+		CTreadable* roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[cop->m_nRoadblockNode]];
+		CVector2D roadFwd = roadBlockRoad->GetForward();
+		copRoadDotProd = DotProduct2D(cop->GetPosition() - roadBlockRoad->GetPosition(), roadFwd);
+		targetRoadDotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), roadFwd);
+	}
+	// Roadblock may be towards road's fwd or opposite, so check both
+	if ((copRoadDotProd >= 0.0f || targetRoadDotProd >= 0.0f)
+		&& (copRoadDotProd <= 0.0f || targetRoadDotProd <= 0.0f)) {
+#endif
+		cop->bIsPointingGunAt = true;
+	} else {
+		cop->m_bIsDisabledCop = false;
+		cop->bKindaStayInSamePlace = false;
+		cop->bNotAllowedToDuck = false;
+		cop->bCrouchWhenShooting = false;
+		cop->bIsDucking = false;
+		cop->bDuckAndCover = false;
+		cop->SetPursuit(false);
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -543,44 +586,7 @@ CCopPed::CopAI(void)
 						bNotAllowedToDuck = false;
 						bDuckAndCover = false;
 					} else {
-						// VC checks for != nil compared to buggy behaviour of III. I check for != -1 here.
-#ifdef VC_PED_PORTS
-						float dotProd;
-						if (m_nRoadblockNode != -1) {
-							CTreadable *roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[m_nRoadblockNode]];
-							dotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), GetPosition() - roadBlockRoad->GetPosition());
-						} else
-							dotProd = -1.0f;
-
-						if(dotProd >= 0.0f) {
-#else
-						
-#ifndef FIX_BUGS
-						float copRoadDotProd, targetRoadDotProd;
-#else
-						float copRoadDotProd = 1.0f, targetRoadDotProd = 1.0f;
-						if (m_nRoadblockNode != -1)
-#endif
-						{
-							CTreadable* roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[m_nRoadblockNode]];
-							CVector2D roadFwd = roadBlockRoad->GetForward();
-							copRoadDotProd = DotProduct2D(GetPosition() - roadBlockRoad->GetPosition(), roadFwd);
-							targetRoadDotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), roadFwd);
-						}
-						// Roadblock may be towards road's fwd or opposite, so check both
-						if ((copRoadDotProd >= 0.0f || targetRoadDotProd >= 0.0f)
-							&& (copRoadDotProd <= 0.0f || targetRoadDotProd <= 0.0f)) {
-#endif
-							bIsPointingGunAt = true;
-						} else {
-							m_bIsDisabledCop = false;
-							bKindaStayInSamePlace = false;
-							bNotAllowedToDuck = false;
-							bCrouchWhenShooting = false;
-							bIsDucking = false;
-							bDuckAndCover = false;
-							SetPursuit(false);
-						}
+						GuardRoadblock(this, playerOrHisVeh);
 					}
 				}
 			} else {
