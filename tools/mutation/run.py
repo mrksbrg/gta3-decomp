@@ -47,6 +47,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -165,16 +166,55 @@ def run_game(exe, game_dir, args, timeout):
     return timed_out, seconds
 
 
+MEMORY = 3 << 30  # bytes for one game, which needs less than half a gigabyte
+
+
+def limit_memory(proc, size=MEMORY):
+    """A fault in a loop can ask for memory without end: on 2026-12-24 one game took 18 GB and the
+    computer stood still for minutes. Over the limit the game gets no more and crashes. Returns the
+    handle of the limit, which has to stay open while the game runs, or None."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class Limits(ctypes.Structure):  # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD),
+                    ("IoInfo", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                    ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateJobObjectW.restype = wintypes.HANDLE
+    k.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+    k.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    k.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    job, limits = k.CreateJobObjectW(None, None), Limits(LimitFlags=0x100, ProcessMemoryLimit=size)
+    if job and k.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits)) \
+            and k.AssignProcessToJobObject(job, int(proc._handle)):
+        return lambda: k.CloseHandle(job)
+    if job:
+        k.CloseHandle(job)
+    print("no memory limit: error %d" % ctypes.get_last_error())
+    return None
+
+
 def run_game_once(exe, game_dir, args, timeout):
     start = time.time()
+    proc = subprocess.Popen([exe] + args, cwd=game_dir, env=GAME_ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    release = limit_memory(proc)
     try:
-        subprocess.run([exe] + args, cwd=game_dir, timeout=timeout, env=GAME_ENV,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        proc.wait(timeout)
         timed_out = False
     except subprocess.TimeoutExpired:
-        subprocess.run(["taskkill", "/F", "/IM", os.path.basename(exe)], stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL)
+        proc.kill()  # this one, never by name
+        proc.wait()
         timed_out = True
+    finally:
+        if release:
+            release()
     return timed_out, time.time() - start
 
 
@@ -231,13 +271,39 @@ def lane_dir(k):
     return os.path.join(os.path.dirname(REPO), os.path.basename(REPO) + "-mutlane%d" % k)
 
 
+def replace_folder(source, dest):
+    """Copies a folder over an older copy. A file that was different there, or was put back after a
+    mutant and so has another date than its source, gets today's date: with
+    the old date of its source, the compiler keeps the object file of a mutant that was being
+    tested when the run was stopped (seen 2026-12-24: two of four lanes stood still for ten hours)."""
+    changed = []
+    for folder, _, names in os.walk(source):
+        for n in names:
+            path = os.path.join(folder, n)
+            old = os.path.join(dest, os.path.relpath(path, source))
+            if os.path.exists(old):
+                with open(path, "rb") as f, open(old, "rb") as g:
+                    if abs(os.path.getmtime(path) - os.path.getmtime(old)) > 2 or f.read() != g.read():
+                        changed.append(old)
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(source, dest)
+    for path in changed:
+        os.utime(path)
+
+
+def touch_sources(tree):
+    """Everything in src/ is compiled again by the next build."""
+    for folder, _, names in os.walk(os.path.join(tree, "src")):
+        for n in names:
+            os.utime(os.path.join(folder, n))
+
+
 def prepare_lane(k):
     """A byte-identical copy of the source tree with its own build."""
     lane = lane_dir(k)
     os.makedirs(lane, exist_ok=True)
     for d in ("src", "res", "autoconf"):
-        shutil.rmtree(os.path.join(lane, d), ignore_errors=True)
-        shutil.copytree(os.path.join(REPO, d), os.path.join(lane, d))
+        replace_folder(os.path.join(REPO, d), os.path.join(lane, d))
     if not os.path.isdir(os.path.join(lane, "vendor", "librw", "src")):
         shutil.rmtree(os.path.join(lane, "vendor"), ignore_errors=True)
         shutil.copytree(os.path.join(REPO, "vendor"), os.path.join(lane, "vendor"), ignore=shutil.ignore_patterns(".git"))
@@ -253,6 +319,25 @@ def prepare_lane(k):
     if not ok:
         raise RuntimeError("lane %d build failed: %s" % (k, errors[:3]))
     return lane
+
+
+def settled(results, again):
+    """Without the first result of the mutants in `again`: those are to be tested once more, for
+    example because the computer stood still. The new result counts as soon as there is one."""
+    waiting, kept = set(again), []
+    for r in results:
+        if r["id"] in waiting:
+            waiting.remove(r["id"])
+        else:
+            kept.append(r)
+    return kept
+
+
+def read_ids(path):
+    if not path or not os.path.exists(path):
+        return set()
+    with open(path) as f:
+        return {l.strip() for l in f if l.strip() and not l.startswith("#")}
 
 
 def results_files(out):
@@ -404,6 +489,18 @@ def pause_wanted(now=None):
         return False
 
 
+LEAST_SPACE = 5.0  # GB
+
+
+def nearly_full(*paths):
+    """Text for the log if a drive that the run writes to has too little space left, or None."""
+    for path in paths:
+        free = shutil.disk_usage(path).free / 2.0 ** 30
+        if free < LEAST_SPACE:
+            return "only %.1f GB free on the drive of %s, and the run stops below %g GB" % (free, path, LEAST_SPACE)
+    return None
+
+
 def wait_while_paused(tag, step=2):
     """Between two mutants. The file PAUSED<tag> says that this lane is quiet."""
     if not pause_wanted():
@@ -418,14 +515,54 @@ def wait_while_paused(tag, step=2):
     return time.time() - start
 
 
+CHECKS = 4  # of the clean build at the start of a lane
+CHECK_WAIT = 300  # seconds
+
+
+def clean_outcome(args, tree, game_exe, run, base_dir, base_time, runs_desc, last, userfiles):
+    """How the unmutated build of this tree compares with one baseline: "same" is right."""
+    k, seed = run
+    shutil.copyfile(exe_of(tree), game_exe)
+    if os.path.exists(last):
+        os.remove(last)
+    run_game(game_exe, args.game_dir, harness_args(runs_desc[str(k)], seed, args.frames, last,
+                                                   os.path.join(base_dir, "s%d_seed%d.csv" % (k, seed)), userfiles),
+             6 * base_time[run] + 60)
+    return trace_outcome(last)
+
+
+def reproduces(args, tree, tag, *rest):
+    """Checks the clean build. If it fails, everything is compiled again: an object file may be left
+    of a mutant. After that the computer may be at fault, so it waits before each further check."""
+    run = rest[1]
+    for attempt in range(1, CHECKS + 1):
+        wait_while_paused(tag)
+        outcome = clean_outcome(args, tree, *rest)
+        if outcome == "same":
+            print("lane%s: clean build reproduces baseline s%d seed %d" % ((tag,) + run), flush=True)
+            return True
+        print("lane%s: clean build does not reproduce baseline s%d seed %d (%s), check %d of %d"
+              % ((tag,) + run + (outcome, attempt, CHECKS)), flush=True)
+        if attempt == 1:
+            touch_sources(tree)
+            ok, errors = msbuild(tree)
+            if not ok:
+                print("clean build failed in %s: %s" % (tree, errors[:3]))
+                break
+        elif attempt < CHECKS:
+            for _ in range(CHECK_WAIT // 2):
+                wait_while_paused(tag)
+                time.sleep(2)
+    print("lane%s: STOPPED, the clean build is not that of the baselines" % tag, flush=True)
+    return False
+
+
 def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time, tree, tag):
     """Runs the plan in one source tree. tag names its exe, files and folders."""
     pending = os.path.join(out, "pending%s.json" % tag)
     recover(pending)
     results_path = os.path.join(out, "results%s.jsonl" % tag)
-    done = set()
-    for p in results_files(out):
-        done |= {json.loads(l)["id"] for l in open(p)}
+    done = {r["id"] for r in settled(load_results(out), read_ids(getattr(args, "again", None)))}
     exe = exe_of(tree)
     game_exe = os.path.join(args.game_dir, "re3_mutant%s.exe" % tag)
     userfiles = "mutation%s" % tag
@@ -434,23 +571,12 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
     if not ok:
         print("clean build failed in %s: %s" % (tree, errors[:3]))
         return 2
-    if args.lane is not None and base_time:
-        # this tree's clean build must reproduce a baseline exactly
-        shutil.copyfile(exe, game_exe)
-        (k, seed) = sorted(base_time)[0]
-        if os.path.exists(last):
-            os.remove(last)
-        run_game(game_exe, args.game_dir, harness_args(runs_desc[str(k)], seed, args.frames, last,
-                                                       os.path.join(base_dir, "s%d_seed%d.csv" % (k, seed)), userfiles),
-                 6 * base_time[(k, seed)] + 60)
-        if trace_outcome(last) != "same":
-            print("lane%s: clean build does not reproduce baseline s%d seed %d (%s); stopping"
-                  % (tag, k, seed, trace_outcome(last)))
-            return 3
-        print("lane%s: clean build reproduces baseline s%d seed %d" % (tag, k, seed))
-
     if os.path.exists("%sD%s" % (PAUSE, tag)):
         os.remove("%sD%s" % (PAUSE, tag))  # left by a run that was stopped while it paused
+    if args.lane is not None and base_time:
+        # this tree's clean build must reproduce a baseline exactly
+        if not reproduces(args, tree, tag, game_exe, sorted(base_time)[0], base_dir, base_time, runs_desc, last, userfiles):
+            return 3
     start = time.time()
     held = []  # results of games that wrote no trace: written once a later game runs normally
     todo = [m for m in plan if m["id"] not in done]
@@ -463,6 +589,10 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
         if args.hours and time.time() - start > args.hours * 3600:
             print("time budget reached")
             break
+        full = nearly_full(out, args.game_dir, tempfile.gettempdir())
+        if full:
+            print("STOPPED before %s: %s. Start again when there is room; nothing is lost." % (m["id"], full))
+            return 5
         runs = [r for r in cover[m["file"]].get(m["line"], [])[lo:hi] if r in base_time]
         rec = dict(m)
         rec.update(status=None, by=None, runs=[list(r) for r in runs], seconds=0)
@@ -530,6 +660,7 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
     with open(results_path, "a") as f:
         f.write("".join(json.dumps(r) + "\n" for r in held))
     msbuild(tree)  # leave a clean, unmutated build behind
+    print("lane%s: finished" % tag)
     return 0
 
 
@@ -552,6 +683,7 @@ def main():
     p.add_argument("--retest-of", help="results.jsonl of an earlier run: rerun its survivors and no-coverage "
                    "mutants (after harness or scenario changes); its kills are copied over unchanged")
     p.add_argument("--only-ids", help="a file with one mutant id per line: run only these")
+    p.add_argument("--again", help="a file with one mutant id per line: their first result does not count")
     p.add_argument("--run-offset", type=int, default=0,
                    help="skip the first N covering runs of each mutant (with --only-survivors-of: the ones already tried)")
     p.add_argument("--until", type=float, default=0, help="stop at this time (seconds since 1970, 0 = no limit)")

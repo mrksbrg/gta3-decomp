@@ -2,11 +2,15 @@
 """Tests of run.py's worker without a compiler or a game: python tools/mutation/test_run.py"""
 
 import argparse
+import glob
 import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run  # noqa: E402
@@ -55,6 +59,39 @@ class Worker(unittest.TestCase):
         rows = [json.loads(l) for l in open(p)] if os.path.exists(p) else []
         self.assertNotIn("-", open(self.path).read())  # always restored
         return rc, [r["status"] for r in rows]
+
+    def test_a_nearly_full_drive_stops_the_run_and_loses_nothing(self):
+        saved, run.LEAST_SPACE = run.LEAST_SPACE, 10.0 ** 9
+        try:
+            self.assertEqual((5, []), self.work(lambda mutated, n: True, lambda n: ""))
+        finally:
+            run.LEAST_SPACE = saved
+
+    def test_only_its_own_game_is_stopped(self):
+        """Another program of the same name goes on. On 2026-12-24 a kill by name ended every python.exe."""
+        other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            self.assertTrue(run.run_game_once(sys.executable, self.tree, ["-c", "import time; time.sleep(60)"], 1)[0])
+            self.saved[2](0.5)  # time.sleep, which setUp() replaced
+            self.assertIsNone(other.poll())
+        finally:
+            other.kill()
+            other.wait()
+
+    @unittest.skipIf(os.name != "nt", "a limit of Windows")
+    def test_a_game_gets_only_so_much_memory(self):
+        saved, run.MEMORY = run.limit_memory.__defaults__, 200 << 20
+        run.limit_memory.__defaults__ = (run.MEMORY,)
+        try:
+            done = os.path.join(self.tree, "done")
+            for size, fine in ((50, True), (600, False)):
+                run.run_game_once(sys.executable, self.tree, ["-c", "a = bytearray(%d << 20); open(%r, 'w').close()" % (size, done)], 60)
+                self.assertEqual(os.path.exists(done), fine)
+                if fine:
+                    os.remove(done)
+            self.assertTrue(run.run_game_once(sys.executable, self.tree, ["-c", "import time; time.sleep(30)"], 1)[0])
+        finally:
+            run.limit_memory.__defaults__, run.MEMORY = saved, saved[0]
 
     def test_pause(self):
         """The run stops between two mutants, says so, and goes on without losing one."""
@@ -117,6 +154,112 @@ class Worker(unittest.TestCase):
             os.remove(os.path.join(self.tree, "results.jsonl"))
 
 
+class CleanCheck(unittest.TestCase):
+    """The check of the unmutated build at the start of a lane."""
+    def check(self, outcomes):
+        left, built, slept = list(outcomes), [], []
+        saved = run.clean_outcome, run.msbuild, run.touch_sources, run.time.sleep, run.wait_while_paused
+        run.clean_outcome = lambda *a: left.pop(0)
+        run.msbuild = lambda tree: (built.append("build") or True, [])
+        run.touch_sources = lambda tree: built.append("touch")
+        run.time.sleep, run.wait_while_paused = slept.append, lambda tag: 0
+        try:
+            ok = run.reproduces(None, "tree", "_lane0", "exe", (1, 1), None, None, None, None, None)
+        finally:
+            run.clean_outcome, run.msbuild, run.touch_sources, run.time.sleep, run.wait_while_paused = saved
+        return ok, built, sum(slept), len(left)
+
+    def test_right_at_once(self):
+        self.assertEqual(self.check(["same"]), (True, [], 0, 0))
+
+    def test_an_object_file_of_a_mutant_is_left(self):
+        self.assertEqual(self.check(["incomplete", "same"]), (True, ["touch", "build"], 0, 0))
+
+    def test_the_computer_was_busy(self):
+        self.assertEqual(self.check(["incomplete"] * 2 + ["same"]), (True, ["touch", "build"], run.CHECK_WAIT, 0))
+
+    def test_it_gives_up(self):
+        self.assertEqual(self.check(["diverged:3"] * 4), (False, ["touch", "build"], 2 * run.CHECK_WAIT, 0))
+
+    def test_a_changed_file_gets_a_new_date_and_others_keep_theirs(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = os.path.join(d, "a"), os.path.join(d, "b")
+            for folder, text in ((a, "x+y"), (b, "x-y")):
+                os.makedirs(os.path.join(folder, "sub"))
+                for name, t in (("same.cpp", "s"), ("sub/mutant.cpp", text)):
+                    with open(os.path.join(folder, name), "w") as f:
+                        f.write(t)
+                    os.utime(os.path.join(folder, name), (1000, 1000))
+            run.replace_folder(a, b)
+            with open(os.path.join(b, "sub", "mutant.cpp")) as f:
+                self.assertEqual(f.read(), "x+y")
+            self.assertGreater(os.path.getmtime(os.path.join(b, "sub", "mutant.cpp")), 2000)
+            self.assertEqual(os.path.getmtime(os.path.join(b, "same.cpp")), 1000)
+            self.assertEqual(os.path.getmtime(os.path.join(a, "sub", "mutant.cpp")), 1000)
+            os.utime(os.path.join(b, "same.cpp"))  # put back after a mutant: its object file may be the mutant's
+            put_back = os.path.getmtime(os.path.join(b, "same.cpp"))
+            run.replace_folder(a, b)
+            self.assertGreaterEqual(os.path.getmtime(os.path.join(b, "same.cpp")), put_back)
+            run.replace_folder(a, os.path.join(d, "new"))
+            self.assertEqual(os.path.getmtime(os.path.join(d, "new", "same.cpp")), 1000)
+
+
+class Status(unittest.TestCase):
+    def stopped(self, logs, running):
+        import night
+        with tempfile.TemporaryDirectory() as d:
+            for k, text in enumerate(logs):
+                with open(os.path.join(d, "lane%d.log" % k), "w") as f:
+                    f.write(text)
+            commands = None if running is None else ["python x/run.py --out %s --files a --lane %d" % (d.replace("\\", "/"), k) for k in running]
+            return [re.sub(" at .*?:..:", ":", t) for t in night.stopped_lanes(d, commands)]
+
+    def test_stopped_lanes_are_named(self):
+        old = "lane_lane0: clean build does not reproduce baseline s1 seed 1 (incomplete); stopping\n"
+        work = "lane_lane1 [3/9] survived a.cpp:1 x\n"
+        self.assertEqual(self.stopped([old, work, work], [1, 2]), ["STOPPED LANE 0: " + old.strip()])
+        self.assertEqual(self.stopped([old, work], []), ["STOPPED LANE 0: " + old.strip()])  # the whole run is over
+        self.assertEqual(self.stopped([work, work], None), [])
+        self.assertEqual(self.stopped([work, work, "lane_lane2: finished\n"], [1]), ["STOPPED LANE 0: " + work.strip()])
+        self.assertEqual(self.stopped([old + work, work], [0, 1]), [])  # started again
+
+    def test_no_folder_of_the_computer_is_published(self):
+        got = self.stopped(["OSError: no file C:\\Users\\Some One\\x\\a.exe\n", "b\n"], [1])
+        self.assertEqual(got, ["STOPPED LANE 0: OSError: no file a.exe"])
+
+
+class Parts(unittest.TestCase):
+    def test_part_of_a_list(self):
+        import night
+        files = open(os.path.join(night.PLAN, "queue.txt")).read().split()
+        self.assertEqual(night.split_name("queue:150/near10+win"), ("queue", 150))
+        self.assertEqual(night.split_name("queue/win"), ("queue", 0))
+        some = night.files_of("queue:150/near10+win", files)
+        self.assertIn("src/control/Bridge.cpp", some)
+        self.assertNotIn("src/entities/Entity.cpp", some)
+        self.assertEqual(some, [f for f in files if f in some])
+        self.assertEqual(night.files_of("queue:150", files), files)
+
+
+class Again(unittest.TestCase):
+    def test_only_the_second_result_counts(self):
+        r = lambda i, s: {"id": i, "status": s}  # noqa: E731
+        first = [r("a", "killed"), r("b", "killed")]
+        self.assertEqual(run.settled(first, {"a", "c"}), [r("b", "killed")])
+        self.assertEqual(run.settled(first + [r("a", "survived")], {"a"}), [r("b", "killed"), r("a", "survived")])
+        self.assertEqual(run.settled(first, ()), first)
+
+    def test_the_list_names_known_mutants(self):
+        import night
+        ids = run.read_ids(night.again_file("queue"))
+        self.assertEqual(len(ids), 14)
+        self.assertEqual(run.read_ids(night.again_file("win")), set())
+        with zipfile.ZipFile(night.prepared_zip("queue")) as z:
+            for f in {i.split(":")[0] for i in ids}:
+                known = {m["id"] for m in json.loads(z.read("mutants_%s.json" % os.path.basename(f)).decode())}
+                self.assertFalse({i for i in ids if i.startswith(f + ":")} - known)
+
+
 class Retest(unittest.TestCase):
     def test_collect_keeps_the_other_results(self):
         import night
@@ -135,7 +278,12 @@ class Retest(unittest.TestCase):
         import night
         folders = sorted(["2026-11-22-full", "2026-12-23-pilot", "2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
         self.assertEqual(folders[2:], ["2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
-        measured = {json.loads(l)["file"] for l in night.earlier_results()}
+        # measured before these lists began: their own published results have the date of the lists
+        measured = set()
+        for path in glob.glob(os.path.join(night.HERE, "results", "*", "results.jsonl")):
+            if os.path.basename(os.path.dirname(path)) not in [night.DATE + "-" + n for n in ("queue", "calls", "cam", "hangs", "near10", "win", "lap1", "lap2")]:
+                with open(path) as f:
+                    measured |= {json.loads(l)["file"] for l in f}
         lists = [open(os.path.join(night.PLAN, n + ".txt")).read().split() for n in ("near10", "win", "lap1", "lap2", "all")]
         self.assertEqual(sorted(sum(lists[:4], [])), sorted(lists[4]))  # every file once
         self.assertEqual(len(set(lists[4])), 86)

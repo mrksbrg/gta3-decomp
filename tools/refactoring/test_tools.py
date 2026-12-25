@@ -662,23 +662,46 @@ class Settings(unittest.TestCase):
         self.assertEqual(moved(ps2 + self.FIX % ("a", "a"), "int a", "a"), ("", "the same with 1 other settings of FIX, PS2; " + said + "PS2 on"))
         self.assertIn("does not compile with FIX off after", moved(ps2 + self.FIX % ("a", "n"), "int a", "a")[0])
         self.assertEqual(moved("#if LEVEL > 1\n\tA(a);\n#else\n\tB(a);\n#endif\n", "int a", "a"), ("", settings.NOT_COMPARED + "src/x/a.cpp, a switch that is compared by its value: LEVEL"))
-        old = "int F()\n{\n#ifdef A\n\tB();\n#endif\n}\n"
-        self.assertIsNone(identical.moved_unseen(old, "\n" + old, ({1, 2, 6}, {2, 3, 7})))
-        # code that this build sees went past the block, or was put next to it
-        self.assertEqual(identical.moved_unseen(old, "int F()\n{\n\tC();\n#ifdef A\n\tB();\n#endif\n}\n", ({1, 2, 6}, {1, 2, 3, 7})), (4, "#ifdef A"))
+        self.assertIsNone(identical.moved_unseen("int F()\n{\n#ifdef A\n\tB();\n#endif\n}\n", "int F()\n{\n\tC();\n#ifdef A\n\tB();\n#endif\n}\n", ({1, 2, 6}, {1, 2, 3, 7})))
 
     @unittest.skipUnless(compiler(), "no Windows build here")
-    def test_code_goes_past_a_block(self):
-        """The normal build is the same, and so are the lines that it does not see. With the switch on it is another order."""
-        block = "#ifdef OTHER\n\tB(a);\n#endif\n"
-        old = "void G(int a)\n{\n\tA(1);\n" + block + "\tA(a);\n}\n"
-        wrong = "void G(int a)\n{\n" + block + "\tA(1);\n\tA(a);\n}\n"
-        left = "static void Help(int a)\n{\n\tA(1);\n\tA(a);\n}\n\nvoid G(int a)\n{\n\tHelp(a);\n" + block + "}\n"
-        for text in (wrong, left):
-            self.assertIn("not the same code in src/x/a.cpp with OTHER on", self.go(old, text, moved=True)[1])
-        # rewritten next to the block, and the same all the same
-        right = "void G(int a)\n{\n\tint n = a;\n\tA(1);\n" + block + "\tA((n));\n}\n"
-        self.assertEqual(self.go(old, right, moved=True)[1:], ("", "the same with 1 other settings of OTHER"))
+    def test_seen_code_moves_past_a_block(self):
+        """The hidden lines stay as they are, and this build gets the same code: only another setting shows it."""
+        import splits
+        rel, off, on = "src/core/World.cpp", "#ifdef PORT\n\tB(a);\n#endif\n", "#ifdef FIX\n\tB(a);\n#endif\n"
+        ps2, level = off.replace("PORT", "PS2"), off.replace("#ifdef PORT", "#if LEVEL > 1")
+
+        def go(before, after, name=rel):
+            os.makedirs(identical.WORK, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=identical.WORK) as d:
+                for side, text in (("old", before), ("new", after)):
+                    for f, content in (("src/core/config.h", self.CONFIG), (name, self.HEAD + text)):
+                        os.makedirs(os.path.dirname(os.path.join(d, side, f)), exist_ok=True)
+                        identical.write(os.path.join(d, side, f), content)
+                with mock.patch.object(identical, "snapshot", lambda c: os.path.join(d, c)), mock.patch.object(splits, "load", lambda tip=None: {}):
+                    return identical.check(compiler(), [name], "old", "new")
+        f = "void F(int a)\n{\n%s}\n"
+        one, helper = "\tif(a > 1 && a < 9)\n\t\tA(a);\n", "static bool In(int a)\n{\n\treturn a > 1 && a < 9;\n}\n\n"
+        wrong = {"past a block": (f % ("\tA(a);\n" + off), f % (off + "\tA(a);\n"), "with PORT on"),
+                 "into a block": (f % ("\tA(a);\n" + on), f % on.replace("\tB", "\tA(a);\n\tB"), "with FIX off"),
+                 "out of a block": (f % (on + "\tA(a);\n"), f % on.replace("(a);\n", "(a);\n\tA(a);\n"), "with FIX off"),
+                 "past a block, in a helper": (f % (one + off), helper + f % (off + one.replace("a > 1 && a < 9", "In(a)")), "with PORT on"),
+                 "a value the block reads": (f % ("\ta = C(1);\n" + off + "\ta = C(2);\n\tA(a);\n"), f % ("\tC(1);\n" + off + "\ta = C(2);\n\tA(a);\n"), "with PORT on"),
+                 "a new #if around a helper, and the block moves": (
+                     f % (off + on.replace("B(a)", "C(a)")), "#ifdef FIX\nstatic void Help(int a)\n{\n\tC(a);\n}\n#endif\n\n" + f % (on.replace("B(a)", "Help(a)") + off), "PORT on"),
+                 }
+        other = "void G(int a)\n{\n%s}\n"  # with another change in the same file, and without
+        for name, (before, after, why) in wrong.items():
+            for more in (("", ""), (other % one, other % "\tif(a > 1){\n\t\tif(a < 9)\n\t\t\tA(a);\n\t}\n")):
+                with self.subTest(name), self.assertRaisesRegex(identical.Refused, why):
+                    go(before + more[0], after + more[1])
+        # the same step without the move
+        self.assertIn("the same with 1 other settings of PORT", go(f % (one + off), helper + f % (one.replace("a > 1 && a < 9", "In(a)") + off)))
+        # what no compiler can compare here is named, so that a person reads it
+        for block, said in ((ps2, "PS2 on"), (level, "LEVEL")):
+            self.assertRegex(go(f % ("\tA(a);\n" + block), f % (block + "\tA(a);\n")), settings.NOT_COMPARED + ".*" + said)
+        # a change in another function than the one with the #if needs no other setting
+        self.assertNotIn("other settings", go(f % off + "void G(int a)\n{\n" + one + "}\n", f % off + helper + "void G(int a)\n{\n" + one.replace("a > 1 && a < 9", "In(a)") + "}\n"))
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_same_line_further_down(self):
@@ -1041,7 +1064,7 @@ class Deal(unittest.TestCase):
             self.assertEqual(own["src/skel/glfw/glfw.cpp"], "mac")
             self.assertNotEqual(own["src/skel/win/win.cpp"], "mac")
             self.assertEqual(own["src/core/skyfs.c"], "none")
-            self.assertEqual(own["src/renderer/Sprite.cpp"], "win")  # phase 1 was not dealt
+            self.assertEqual([own[r["file"]] for r in before if r["phase"] == "1"], [r["owner"] for r in before if r["phase"] == "1"])  # not dealt
             lines = {l: sum(int(r["loc"]) for r in after if r["owner"] == l and r["phase"] == "2")
                      for l in ("win", "win2", "lap1", "mac")}
             self.assertLess(max(lines.values()) - min(lines.values()), 2000)
@@ -1177,6 +1200,12 @@ class Outputs(unittest.TestCase):
         self.assertIn("gives back 3 values (a, b, c)", outputs.problems(self.OLD, new, "E")[0])
         self.assertEqual(outputs.problems(new, new.replace("G(a, b, c)", "G(a, b, c + 1)"), "E"), [], "only new helpers count")
         self.assertEqual(outputs.problems(self.OLD, new.replace("int &z", "int z"), "E"), [])
+        # Recipe M: at most four arguments, unless the function had as many before
+        many = lambda n: "static void\nH(%s)\n{\n}\n\n" % ", ".join("int a%d" % i for i in range(n))  # noqa: E731
+        self.assertEqual(outputs.problems(self.OLD, many(5) + self.OLD, "M"), ["H takes 5 arguments: at most 4, Recipe M"])
+        self.assertEqual(outputs.problems(many(5) + self.OLD, many(6) + self.OLD, "M"), ["H takes 6 arguments: at most 4, Recipe M"])
+        for old, now, recipe in ((self.OLD, many(4), "M"), (many(5), many(5), "M"), (many(6), many(5), "M"), (self.OLD, many(5), "E")):
+            self.assertEqual(outputs.problems(old, now + self.OLD, recipe), [])
 
     def test_recipe_d(self):
         def go(*calls):
@@ -2261,72 +2290,6 @@ class Wrapped(unittest.TestCase):
         self.assertIn("not the same code", go(old, new.replace("a > 1", "a > 2"), "__OTHER__"))
         self.assertEqual(go(old, new, "_MSC_VER"), "")
         self.assertNotEqual(go(old, new.replace("#endif\n\n", "#endif\n#ifdef __OTHER__\nint x;\n#endif\n"), "_MSC_VER"), "")
-
-    @unittest.skipUnless(compiler(), "no Windows build here")
-    def test_an_if_inside_the_helper(self):
-        """The old #if stays around the call, and another #if goes into the helper. It has a setting that cannot
-        be compiled here: named for a person if the lines are the same with the helper at its call, or else refused."""
-        import settings
-        import wrapped
-        config = Settings.CONFIG.replace("#ifdef PS2\n", "#ifdef OTHER\n#error not here\n#endif\n#ifdef PS2\n")
-        inner, port = "#ifdef OTHER\n\tB(a);\n#endif\n\tA(a);\n", "#ifdef PORT\n\tC(7);\n#endif\n"
-
-        def step(switch, between):
-            body = "void G(int a)\n{\n" + between + "#ifdef " + switch + "\n%s#endif\n\tC(a);\n}\n"
-            return body % inner, "#ifdef " + switch + "\nstatic void Help(int a)\n{\n" + inner + "}\n#endif\n\n" + body % "\tHelp(a);\n"
-
-        def go(old, new):
-            cc, rel, texts, normal, roots = compiler(), "src/x/a.cpp", [Settings.HEAD + old, Settings.HEAD + new], [], []
-            os.makedirs(identical.WORK, exist_ok=True)
-            with tempfile.TemporaryDirectory(dir=identical.WORK) as d:
-                for name, text in zip(("old", "new"), texts):
-                    roots.append(os.path.join(d, name))
-                    for f, content in (("src/core/config.h", config), (rel, text)):
-                        os.makedirs(os.path.dirname(os.path.join(roots[-1], f)), exist_ok=True)
-                        identical.write(os.path.join(roots[-1], f), content)
-                    normal.append(identical.visible(identical.preprocess(cc, roots[-1], rel), roots[-1])[rel.upper()])
-                dark = identical.first_change(*[identical.unseen(t, s) for t, s in zip(texts, normal)])
-                moved = not dark and identical.moved_unseen(*texts, normal)
-                self.assertTrue(dark or moved)
-                return settings.check(cc, roots[0], roots[1], rel, texts, normal, bool(moved) or wrapped.only_these(texts, normal))
-        for between in ("", port):
-            old, new = step("FIX", between)
-            why, said = go(old, new)
-            self.assertEqual(why, "")
-            self.assertIn(settings.NOT_COMPARED + "src/x/a.cpp with OTHER on", said)
-            # planted: other code, a condition turned round, a block left behind, doubled, gone or after the next line
-            whole = "#ifdef OTHER\n\tB(a);\n#endif\n"
-            for wrong in (new.replace("\tB(a);", "\tB(a + 1);"), new.replace("#ifdef OTHER", "#ifndef OTHER"), new.replace(whole, "").replace("\tHelp(a);\n", "\tHelp(a);\n" + whole),
-                          new.replace("\tHelp(a);\n", "\tHelp(a);\n" + whole), new.replace(whole, ""), new.replace("\tB(a);\n#endif\n", "#endif\n")):
-                self.assertNotEqual(wrong, new)
-                why, said = go(old, wrong)
-                if "\tHelp(a);\n" + whole in wrong and whole not in wrong.split("void G")[0]:
-                    # the same order, and only code of this build went past it: named for a person
-                    self.assertIn(settings.NOT_COMPARED + "src/x/a.cpp with OTHER on", said)
-                    continue
-                self.assertNotEqual(why, "", wrong)
-        old, new = step("FIX", port)  # planted: the call has another place among the other #ifs
-        self.assertNotEqual(go(old, new.replace(port, "").replace("\tC(a);\n", port + "\tC(a);\n"))[0], "")
-        # a helper that the normal build leaves out has nobody to vouch for it
-        self.assertIn("does not compile with OTHER on", go(*step("PORT", ""))[0])
-        # a helper without an #if of its own that takes such a block past another one
-        block = "\tA(1);\n#ifdef OTHER\n\tB(a);\n#endif\n\tA(a);\n"
-        body = "void G(int a)\n{\n" + port + "\tC(1);\n%s\tC(a);\n}\n"
-        old, new = body % block, "static void Help(int a)\n{\n" + block + "}\n\n" + body % "\tHelp(a);\n"
-        why, said = go(old, new)
-        self.assertEqual(why, "")
-        self.assertIn(settings.NOT_COMPARED + "src/x/a.cpp with OTHER on", said)
-        for wrong in (new.replace("\tB(a);", "\tB(a + 1);"), new.replace(whole, "").replace("\tHelp(a);\n", "\tHelp(a);\n" + whole),
-                      new.replace("\tA(1);\n" + whole, whole + "\tA(1);\n"), new.replace(whole + "\tA(a);\n", "\tA(a);\n" + whole),
-                      new.replace("\tC(1);\n\tHelp(a);\n", "\tHelp(a);\n\tC(1);\n"), new.replace("static void", "void")):
-            self.assertNotEqual(wrong, new)
-            why, said = go(old, wrong)
-            self.assertTrue(why or settings.NOT_COMPARED + "src/x/a.cpp with OTHER on" in said, wrong)
-            if "B(a + 1)" in wrong or wrong.startswith("void Help"):
-                self.assertNotEqual(why, "", wrong)
-        # used twice: which lines belong where is no longer clear
-        old, new = step("FIX", "")
-        self.assertNotEqual(go(old + old.replace("G(", "K("), new + new[new.index("void G"):].replace("G(", "K("))[0], "")
 
 
 class Logic(unittest.TestCase):
@@ -3940,8 +3903,30 @@ class Space(unittest.TestCase):
         with mock.patch.object(identical, "WORK", self.base):
             identical.prune(1, 2500)
             self.assertEqual([0, 1, 2], left())
-            identical.prune(2)
+            identical.prune(2, 0)
             self.assertEqual([0, 1], left())
+
+    @unittest.skipUnless(machine.WINDOWS, "joints are made on Windows only")
+    def test_joined_source_folder(self):
+        with mock.patch.object(identical, "WORK", self.base):
+            root, before = identical.snapshot("HEAD"), identical.snapshot("HEAD~30")
+            for commit, folder in (("HEAD", root), ("HEAD~30", before)):
+                names = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit, "src"], cwd=machine.REPO, stdout=subprocess.PIPE, universal_newlines=True).stdout.split()
+                here = [os.path.relpath(os.path.join(d, f), folder).replace("\\", "/") for d, _, fs in os.walk(folder) for f in fs]
+                self.assertEqual(sorted(names), sorted(here))
+                for f in names[::40]:
+                    with open(os.path.join(folder, f), "rb") as h:  # some are no text: compiled shaders
+                        now = h.read()
+                    kept = subprocess.run(["git", "show", "%s:%s" % (commit, f)], cwd=machine.REPO, stdout=subprocess.PIPE, check=True).stdout
+                    self.assertEqual(now.replace(b"\r\n", b"\n"), kept.replace(b"\r\n", b"\n"), f)
+            os.makedirs(os.path.join(root, "build"))  # the compiler is started there
+            parts = {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d.startswith("part_")}
+            identical.prune(0, 0)
+            self.assertEqual(parts, {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base)})  # only the joints are gone
+            for d in parts:
+                os.utime(os.path.join(self.base, d), (1, 1))
+            identical.prune(0, 0)
+            self.assertEqual([], os.listdir(self.base))
 
     def test_nearly_full(self):
         machine.need_space(0)
@@ -4098,6 +4083,98 @@ class Gate(unittest.TestCase):
 
     def test_nothing_covers(self):
         self.assertEqual(gate.verdict([]), "UNPROTECTED")
+
+
+class NoticedValues(unittest.TestCase):
+    """noticed.py: a switch at every line that works out a value"""
+
+    def test_lines(self):
+        import noticed
+        for line, value in (("\tint x = 5;", "5"), ("\treturn a < b;", "a < b"), ("\tif(x == 3) y += 4 * z;", "4 * z"),
+                            ("\ta[b] = f(1, 2);", "f(1, 2)"), ("\tCPed *p = nil;", "nil"), ("\tbool y = a == b;", "a == b")):
+            at = noticed.value_in(line)
+            self.assertEqual(line[at[0]:at[1]], value)
+        for line in ("\tx += a, b;", "\tCVector &p = q;", "\tfloat m[2] = { 1, 2 };", "\treturn;", "\tstatic int k = 3;", "\tx >= 3;",
+                     "\tfor(i = 0; i < 3; i++) x = 1;", "\tfloat a = 1.0f, b = 2.0f;", "\tCVector2D p[3] = {", "\tf(x);", "\tcase A: x = 3; break;"):
+            self.assertIsNone(noticed.value_in(line), line)
+
+    def test_switch(self):
+        import noticed
+        text = "int\nF(int a)\n{\n\tint x = a + 1; // one more\n\tG(x);\n\treturn x;\n}\n"
+        found, without = noticed.places("a.cpp", text, {4, 5})
+        self.assertEqual([(p.line, p.function, p.new[0] % 7 + p.new[1]) for p in found], [(4, "F", "\tint x = Noticed(7, a + 1); // one more")])
+        self.assertEqual(without, [5])
+
+    def test_search(self):
+        import concurrent.futures
+        import noticed
+        hits = {k: {"s%d_seed1" % s for s in range(1, 20)} for k in range(8)}
+        sees = {0: {"s1_seed1"}, 1: {"s15_seed1"}, 2: set(), 3: {"s2_seed1"}, 4: {"s19_seed1"}, 5: set(), 6: {"s3_seed1"}, 7: {"s9_seed1"}}
+
+        def play(run, on):
+            return any(run in sees[k] for k in on)
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            left = noticed.one_by_one(play, hits, 3, pool)
+            self.assertEqual(left, {1, 2, 4, 5, 7})
+            self.assertEqual(noticed.together(play, hits, left, 3, pool), {2, 5})
+            hits[1] = {"s1_seed1", "s2_seed1"}  # it was alone in all of them already
+            self.assertEqual(noticed.together(play, hits, {1}, 3, pool), {1})
+
+
+class ArgumentStructs(unittest.TestCase):
+    """fields.py: a new struct that only carries arguments is read as the arguments."""
+    OLD = "void\nf(CCar *car, int n)\n{\n\tif(car->Hit(LEFT, 2.0f))\n\t\tcar->Open(LEFT, DOOR_L);\n\tone();\n\tif(car->Hit(RIGHT, 2.0f))\n\t\tcar->Open(RIGHT, DOOR_R);\n}\n"
+    STRUCT = "struct CDoor\n{\n\tint32 part;\n\teDoors door;\n};\n\n"
+    HELPER = "static void\nhit(CCar *car, const CDoor &d, int n)\n{\n\tif(car->Hit(d.part, 2.0f))\n\t\tcar->Open(d.part, d.door);\n}\n\n"
+    CALLS = "void\nf(CCar *car, int n)\n{\n\thit(car, { LEFT, DOOR_L }, n);\n\tone();\n\thit(car, { RIGHT, DOOR_R }, n);\n}\n"
+
+    def differences(self, struct=None, helper=None, calls=None, old=None):
+        import logic
+        new = (struct or self.STRUCT) + (helper or self.HELPER) + (calls or self.CALLS)
+        with mock.patch.object(logic, "harmless", lambda *a: frozenset()):
+            return logic.check(["a.cpp"], texts_of={"a.cpp": (old or self.OLD, new)})
+
+    def test_the_same_step_is_followed(self):
+        import fields
+        self.assertEqual(self.differences(), [])
+        new = self.STRUCT + self.HELPER + self.CALLS
+        got = fields.apart(self.OLD, new)
+        self.assertEqual(got.count("\n"), new.count("\n"))  # every line where it was
+        self.assertIn("hit(CCar *car, int32 d__part, eDoors d__door, int n)", got)
+        self.assertNotIn("CDoor", got)
+
+    def test_planted_faults_are_found(self):
+        for a, b in (("{ RIGHT, DOOR_R }", "{ RIGHT, DOOR_L }"), ("{ RIGHT, DOOR_R }", "{ LEFT, DOOR_R }"), ("{ RIGHT, DOOR_R }", "{ RIGHT }")):
+            self.assertTrue(self.differences(calls=self.CALLS.replace(a, b)), b)
+        self.assertTrue(self.differences(helper=self.HELPER.replace("d.part, d.door", "d.door, d.part")))
+        self.assertTrue(self.differences(struct=self.STRUCT.replace("\tint32 part;\n\teDoors door;", "\teDoors door;\n\tint32 part;")))
+
+    def test_other_uses_are_not_followed(self):
+        import fields
+        new = self.STRUCT + self.HELPER + self.CALLS
+        for a, b in (("const CDoor &d", "CDoor &d"), ("const CDoor &d", "CDoor d"), ("Hit(d.part, 2.0f)", "Hit(g(d), 2.0f)"),
+                     ("{ LEFT, DOOR_L }", "{ next(), DOOR_L }"), ("{ LEFT, DOOR_L }", "{ i++, DOOR_L }"), ("{ LEFT, DOOR_L }", "kept"),
+                     ("\tone();", "\tCDoor kept = { LEFT, DOOR_L };"), ("\tone();", "\tvoid *p = hit;"), ("int32 part;", "int32 part[2];")):
+            self.assertIn(a, new)
+            self.assertEqual(fields.apart(self.OLD, new.replace(a, b)), new.replace(a, b), b)
+        self.assertEqual(fields.apart(self.OLD + "\n// x\nint CDoor;\n", new), new)  # the name was there
+        self.assertEqual(fields.apart(self.OLD + "void hit(int);\n", new), new)
+
+    def test_a_value_keeps_its_type(self):
+        import fields
+        seen = "void f(float x, int n, uint32 u, double y)\n{\n\tCVector pos;\n}\n"
+        for kind, value in (("int32", "CAR_DOOR"), ("uint8", "CAR_DOOR"), ("int32", "5"), ("int32", "0x1F"), ("bool", "true"), ("eDoors", "DOOR_L"),
+                            ("float", "0.5f"), ("float", "-1.0f"), ("float", "x"), ("uint32", "u"), ("CVector", "pos"), ("CPed *", "ped"), ("CPed *", "nil")):
+            self.assertTrue(fields.keeps(kind, value, seen), (kind, value))
+        for kind, value in (("float", "5"), ("float", "0.1"), ("float", "n"), ("float", "y"), ("float", "SIZE"), ("double", "0.5f"), ("double", "x"), ("uint32", "5"),
+                            ("uint32", "n"), ("int64", "n"), ("int32", "5u"), ("int32", "0.5"), ("float", "x*n"), ("CVector", "x")):
+            self.assertFalse(fields.keeps(kind, value, seen), (kind, value))
+
+    def test_an_enum_is_a_plain_field(self):
+        import replayed
+        left = lambda enum: replayed.outside("int a;\n", replayed.without_plain_structs("int a;\n", self.STRUCT + "int a;\n", lambda n: False, enum))  # noqa: E731
+        self.assertIsNone(left(lambda n: n == "eDoors"))
+        self.assertIsNotNone(left(lambda n: False))
 
 
 class FetchAtOnce(unittest.TestCase):

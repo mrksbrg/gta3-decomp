@@ -12,6 +12,8 @@ is handed over to be filled is one output. Changing an object through the pointe
 Recipe D: the copies differ in at most one value. If the calls of the new helper differ in more,
 it is Recipe M.
 
+Recipe M: a function that is new, or that got more arguments, takes at most four, as in Recipe A.
+
 This reads text, as copies.py does. It is a rule for readable code; whether the step keeps the
 behaviour is the business of the other checks.
 """
@@ -31,6 +33,7 @@ import machine  # noqa: E402
 import reach  # noqa: E402
 
 LIMIT = 2
+ARGUMENTS = 4
 
 
 def gives_back(function):
@@ -145,6 +148,20 @@ def differing(before, after):
     return out
 
 
+def too_many(before, after):
+    """[(function, its number of arguments)] of those that have more than four now, and more than before"""
+    def count(text):
+        out = collections.defaultdict(list)
+        for f in cppscan.functions(text.replace("\r\n", "\n")):
+            try:
+                out[f.name].append(len([p for p in reach.parameters(f) if p.strip() not in ("", "void")]))
+            except (ValueError, IndexError):
+                pass
+        return out
+    had = count(before)
+    return sorted((f, max(n)) for f, n in count(after).items() if max(n) > max([ARGUMENTS] + had.get(f, [])))
+
+
 def problems(before, after, recipe):
     """[what the recipe does not allow]"""
     out = ["%s gives back %d values (%s): at most %d, Recipe E, point 4. What the caller does not need can be a variable of the helper" % (h, len(o), ", ".join(o), LIMIT)
@@ -152,6 +169,8 @@ def problems(before, after, recipe):
     if recipe == "D":
         out += ["the calls of %s differ in %d values (%s): Recipe D allows one, use Recipe M" % (h, len(d), ", ".join(d))
                 for h, d in sorted(differing(before, after).items()) if len(d) > 1]
+    if recipe == "M":
+        out += ["%s takes %d arguments: at most %d, Recipe M" % (f, n, ARGUMENTS) for f, n in too_many(before, after)]
     return out
 
 

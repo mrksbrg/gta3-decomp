@@ -39,6 +39,7 @@ import csv
 import ctypes
 import datetime
 import difflib
+import glob
 import hashlib
 import io
 import itertools
@@ -612,22 +613,26 @@ def outside(text):
 
 def moved_unseen(before, after, lines):
     """The first (line, text) of switched-off code or of a directive that is in another function than
-    before or has other code next to it, or None. `lines`: what this build sees of both texts. The order in
-    the file may be the same: a block that went into a helper right above its function."""
+    before, or None. `lines`: what this build sees of both texts. The order in the file may be the
+    same: a block that went into a helper right above its function."""
     def owned(text, seen):
         fs = cppscan.functions(text)
         return [(n, "%s in %s" % (t, next((f.name for f in fs if f.start <= n <= f.end), "no function"))) for n, t in unseen(text, seen)]
     odd = first_change(owned(before, lines[0]), owned(after, lines[1]))
-    if odd:
-        return odd[0], odd[1].rsplit(" in ", 1)[0]
-    # still in its function, but code that this build does see may have passed it: `A(); #ifdef X B(); #endif`
-    # is the same here as `#ifdef X B(); #endif A();`, and not with X on
-    import wrapped
-    rest = unseen(after, lines[1])
-    if not rest or wrapped.same_at_the_call((before, after), lines):
-        return None
-    changed = new_functions(before, after) + new_functions(after, before)
-    return next(((n, t) for n, t in rest if any(f.start <= n <= f.end for f in new_functions(before, after))), rest[0] if changed else None)
+    return odd and (odd[0], odd[1].rsplit(" in ", 1)[0])
+
+
+def beside_switch(before, after):
+    """The first (line, text) of an #if inside a function that changed, or None. The code that is switched
+    on may have moved past it (A(); #ifdef X B(); #endif <-> #ifdef X B(); #endif A();): with X off that is
+    the same code, and the lines behind the #if have not changed."""
+    for old, new in ((before, after), (after, before)):
+        rows = cppscan.blank(new, True).split("\n")
+        for f in new_functions(old, new):
+            for n in range(f.start, f.end + 1):
+                if re.match(r"\s*#\s*(if|elif|else|endif)", rows[n - 1]):
+                    return n, re.sub(r"\s+", " ", rows[n - 1]).strip()
+    return None
 
 
 def first_change(before, after):
@@ -660,31 +665,83 @@ def with_trap(text, function):
 # ---------------------------------------------------------------------------
 # the check
 
+def unpack(into, *what):
+    """Writes a folder of a commit, whole or not at all, also if two sessions do it at once."""
+    data = subprocess.run(["git", "archive", "--format=tar"] + list(what), cwd=machine.REPO, check=True, stdout=subprocess.PIPE).stdout
+    new = "%s.tmp%s" % (into, worker())
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        t.extractall(new)
+    put(new, into)
+
+
+def put(new, into):
+    for attempt in range(40):
+        try:
+            os.replace(new, into)
+            return
+        except OSError:
+            if os.path.isdir(into):  # another session on this folder was faster
+                remove(new)
+                return
+            if attempt == 39:
+                remove(new)
+                raise
+            time.sleep(0.25)  # Windows, or a virus scanner, still holds a file that was just written
+
+
+def remove(folder):
+    """Deletes a source folder, and of a joined one only the joints: rmtree() would go through them."""
+    if not re.match(JOINED, os.path.basename(folder)):
+        shutil.rmtree(folder, ignore_errors=True)
+        return
+    gone = folder if ".tmp" in os.path.basename(folder) else "%s.tmp%s" % (folder, worker())
+    try:
+        if gone != folder:
+            os.rename(folder, gone)  # at once: half of a folder would be taken for a whole one
+        for d in glob.glob(os.path.join(gone, "src", "*")):
+            (os.remove if os.path.isfile(d) else os.rmdir)(d)  # rmdir() removes a joint and fails on a folder with files
+        os.rmdir(os.path.join(gone, "src"))
+    except OSError:  # still open somewhere, or another session does the same
+        return
+    shutil.rmtree(gone, ignore_errors=True)  # no joints are left in it, only what the compiler was started in
+
+
+JOINED = "joined_[0-9a-f]{16}"
+KEPT = "(?:%s|(?:src|part)_[0-9a-f]{16})$" % JOINED
+
+
 def snapshot(commit):
-    """The src/ of a commit as a folder."""
-    tree = guard.git("rev-parse", commit + ":src")
-    if not tree:
+    """The src/ of a commit as a folder. A commit changes files in one or two of its folders, and writing
+    all 880 files took more than a minute beside other work on a hard disk. So each folder of src/ is
+    kept once for each content (its git tree), and a commit's src/ holds joints to them."""
+    listed = guard.git("ls-tree", commit + ":src")
+    if not listed:
         raise RuntimeError("no such commit: " + commit)
-    root = os.path.join(WORK, "src_" + tree.strip()[:16])
+    tree = guard.git("rev-parse", commit + ":src").strip()
+    if not machine.WINDOWS:
+        root = os.path.join(WORK, "src_" + tree[:16])
+        if not os.path.isdir(root):
+            unpack(root, commit, "src")
+            prune(40, 3600)  # also for a script that calls check() a thousand times
+        os.utime(root)
+        return root
+    root = os.path.join(WORK, "joined_" + tree[:16])
+    entries = [re.match(r"\d+ (\w+) (\w+)\t(.*)", l).groups() for l in listed.splitlines()]
+    parts = [(os.path.join(WORK, "part_" + key[:16]), name) for kind, key, name in entries if kind == "tree"]
+    for part, name in parts:
+        if not os.path.isdir(part):
+            unpack(part, "%s:src/%s" % (commit, name))
+        os.utime(part)
     if not os.path.isdir(root):
-        data = subprocess.run(["git", "archive", "--format=tar", commit, "src"], cwd=machine.REPO, check=True,
-                              stdout=subprocess.PIPE).stdout
+        import _winapi
         new = "%s.tmp%s" % (root, worker())
-        with tarfile.open(fileobj=io.BytesIO(data)) as t:
-            t.extractall(new)
-        for attempt in range(40):
-            try:
-                os.replace(new, root)
-                break
-            except OSError:
-                if os.path.isdir(root):  # another session on this folder was faster
-                    shutil.rmtree(new, ignore_errors=True)
-                    break
-                if attempt == 39:
-                    shutil.rmtree(new, ignore_errors=True)
-                    raise
-                time.sleep(0.25)  # Windows, or a virus scanner, still holds a file that was just written
-        prune(40, 3600)  # also for a script that calls check() a thousand times
+        os.makedirs(os.path.join(new, "src"))
+        for part, name in parts:
+            _winapi.CreateJunction(os.path.abspath(part), os.path.join(os.path.abspath(new), "src", name))
+        for name in (name for kind, _, name in entries if kind == "blob"):
+            write(os.path.join(new, "src", name), guard.git("show", "%s:src/%s" % (commit, name)))
+        put(new, root)
+        prune(40, 3600)
     os.utime(root)
     return root
 
@@ -696,14 +753,19 @@ def age(folder):
         return 0
 
 
-def prune(keep=6, unused=0):
-    """Deletes this tool's oldest source folders, those that nothing has asked for in so many seconds."""
+def prune(keep=6, unused=3600):
+    """Deletes this tool's oldest source folders, those that nothing has asked for in so many seconds, and
+    then what no folder is joined to."""
     if os.path.isdir(WORK):
-        dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(r"src_[0-9a-f]{16}$", d)]
+        dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(KEPT, d) and not d.startswith("part_")]
         for d in sorted(dirs, key=age, reverse=True)[keep:]:
             if time.time() - age(d) < unused:
                 continue
-            shutil.rmtree(d, ignore_errors=True)
+            remove(d)
+        for d in (os.path.join(WORK, d) for d in os.listdir(WORK) if re.match("part_[0-9a-f]{16}$", d)):
+            # its date is that of the last snapshot() that asked for it, of the newest folder joined to it
+            if time.time() - age(d) > max(unused, 24 * 3600):
+                remove(d)
 
 
 def read(root, rel):
@@ -972,7 +1034,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
             for text in raw[side].values():
                 for name, lines in visible(text, root).items():
                     seen[side][name] |= lines
-        moved = {}  # the same lines in the same order, but in another function
+        moved = {}  # the same lines in the same order, but in another function, or in one that changed around them
         dark = {}  # what this build cannot see, and other settings of the switches have to
         for f, (a, b) in texts.items():
             odd = first_change(unseen(a, seen[0][f.upper()]), unseen(b, seen[1][f.upper()]))
@@ -984,7 +1046,11 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
             else:
                 odd = moved_unseen(a, b, (seen[0][f.upper()], seen[1][f.upper()]))
                 if odd:
-                    moved[f] = "%s:%d is behind an #if and in another function or beside other code now: %s" % ((f,) + odd)
+                    moved[f] = "%s:%d is behind an #if and in another function now: %s" % ((f,) + odd)
+                else:
+                    odd = beside_switch(a, b)
+                    if odd:
+                        moved[f] = "%s:%d is in a function that changed, and the code of this build may have moved past it: %s" % ((f,) + odd)
         flat = [{f: neutral(t) for f, t in raw[side].items()} for side in (0, 1)]
         todo = [f for f in units if flat[0][f] != flat[1][f]]
         jobs = [(f, pool.submit(compile_text, cc, f, flat[0][f]), pool.submit(compile_text, cc, f, flat[1][f])) for f in todo]
@@ -996,6 +1062,8 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
                 raise Refused("not the same code in %s: %s" % (f, "; ".join(diff[:4]) + (" and %d more" % (len(diff) - 4) if len(diff) > 4 else "")))
         def elsewhere(f, fn):
             """Is all that changed in this function switched off here? Then settings.py leaves the trace."""
+            if f in moved and f in units and f not in todo:
+                return True  # this build gets the very same text
             return f in dark and f in units and (f not in todo or not any(fn.start <= n <= fn.end for n in seen[1][f.upper()]))
         probes = [(f, fn) for f, pair in texts.items() for fn in new_functions(*pair) if not elsewhere(f, fn)]
         list(pool.map(lambda p: probe(cc, new, p[0], texts[p[0]][1], p[1], objects), probes))
@@ -1079,7 +1147,7 @@ def check_commits(cc, commits):
         except (Refused, dead.Refused) as e:
             return files, str(e)
         finally:
-            prune(4 * AT_ONCE)
+            prune(4 * AT_ONCE, 3600)  # comparing a split takes longer than many other steps
     bad = []
     with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
         found = pool.map(one, commits)
