@@ -298,6 +298,14 @@ DrawFadingSplash(CSprite2d *splash, CRGBA &fadeColor)
 	}
 }
 
+static void
+ProcessFadeAfterLoading(void)
+{
+	TheCamera.Fade(3.0f, FADE_IN);
+	TheCamera.ProcessFade();
+	TheCamera.ProcessMusicFade();
+}
+
 void
 DoFade(void)
 {
@@ -325,9 +333,7 @@ DoFade(void)
 		if(CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut){
 			StillToFadeOut = false;
 #endif
-			TheCamera.Fade(3.0f, FADE_IN);
-			TheCamera.ProcessFade();
-			TheCamera.ProcessMusicFade();
+			ProcessFadeAfterLoading();
 		}else{
 			TheCamera.SetFadeColour(0, 0, 0);
 			TheCamera.Fade(0.0f, FADE_OUT);
@@ -717,6 +723,22 @@ IsWithinHeightOfZone(const CVector &pos, int32 zone)
 		&& pos.y < ZonePrint[zone].rect.top;
 }
 
+#ifdef DRAW_GAME_VERSION_TEXT
+static void
+SetVersionTextStyle(void)
+{
+	CFont::SetPropOn();
+	CFont::SetBackgroundOff();
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOff();
+	CFont::SetWrapx(SCREEN_WIDTH);
+	CFont::SetJustifyOff();
+	CFont::SetBackGroundOnlyTextOff();
+	CFont::SetColor(CRGBA(255, 108, 0, 255));
+}
+#endif
+
 void
 DisplayGameDebugText()
 {
@@ -785,15 +807,7 @@ DisplayGameDebugText()
 	CFont::SetScale(SCREEN_SCALE_X(0.5f), SCREEN_SCALE_Y(0.5f));
 #endif
 
-	CFont::SetPropOn();
-	CFont::SetBackgroundOff();
-	CFont::SetFontStyle(FONT_BANK);
-	CFont::SetCentreOff();
-	CFont::SetRightJustifyOff();
-	CFont::SetWrapx(SCREEN_WIDTH);
-	CFont::SetJustifyOff();
-	CFont::SetBackGroundOnlyTextOff();
-	CFont::SetColor(CRGBA(255, 108, 0, 255));
+	SetVersionTextStyle();
 #ifdef FIX_BUGS
 	CFont::PrintString(SCREEN_SCALE_X(10.0f), SCREEN_SCALE_Y(10.0f), ver);
 #else
@@ -940,6 +954,55 @@ FinishFrame(void)
 		ProcessSlowMode();
 }
 
+static void
+RenderScreenEffects(void)
+{
+	if(MustBlurWideScreen())
+	        TheCamera.SetMotionBlurAlpha(150);
+
+#ifdef SCREEN_DROPLETS
+	CPostFX::GetBackBuffer(Scene.camera);
+	ScreenDroplets::Process();
+	ScreenDroplets::Render();
+#endif
+
+	tbStartTimer(0, "RenderMotionBlur");
+	TheCamera.RenderMotionBlur();
+	tbEndTimer("RenderMotionBlur");
+}
+
+static void
+RenderOverMenus(void)
+{
+	tbStartTimer(0, "DoFade");
+	DoFade();
+	tbEndTimer("DoFade");
+
+	tbStartTimer(0, "Render2dStuff-Fade");
+	Render2dStuffAfterFade();
+	tbEndTimer("Render2dStuff-Fade");
+}
+
+#if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
+static void
+CentreMouse(void)
+{
+	if (!FrontEndMenuManager.m_bRenderGameInMenu) {
+		RwV2d pos;
+		pos.x = SCREEN_WIDTH / 2.0f;
+		pos.y = SCREEN_HEIGHT / 2.0f;
+		RsMouseSetPos(&pos);
+	}
+}
+#endif
+
+static void
+SetFarClipAndFog(void)
+{
+	RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+	RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
+}
+
 void
 Idle(void *arg)
 {
@@ -1020,12 +1083,7 @@ Idle(void *arg)
 	{
 #if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
 		// This is from SA, but it's nice for windowed mode
-		if (!FrontEndMenuManager.m_bRenderGameInMenu) {
-			RwV2d pos;
-			pos.x = SCREEN_WIDTH / 2.0f;
-			pos.y = SCREEN_HEIGHT / 2.0f;
-			RsMouseSetPos(&pos);
-		}
+		CentreMouse();
 #endif
 
 		PUSH_MEMID(MEMID_RENDERLIST);
@@ -1041,8 +1099,7 @@ Idle(void *arg)
 #ifdef FIX_BUGS
 		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE); // TODO: temp? this fixes OpenGL render but there should be a better place for this
 		// This has to be done BEFORE RwCameraBeginUpdate
-		RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
-		RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
+		SetFarClipAndFog();
 #endif
 
 		if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
@@ -1073,18 +1130,7 @@ Idle(void *arg)
 		RenderDebugShit();
 		RenderEffects();
 
-		if(MustBlurWideScreen())
-		        TheCamera.SetMotionBlurAlpha(150);
-
-#ifdef SCREEN_DROPLETS
-		CPostFX::GetBackBuffer(Scene.camera);
-		ScreenDroplets::Process();
-		ScreenDroplets::Render();
-#endif
-
-		tbStartTimer(0, "RenderMotionBlur");
-		TheCamera.RenderMotionBlur();
-		tbEndTimer("RenderMotionBlur");
+		RenderScreenEffects();
 
 		tbStartTimer(0, "Render2dStuff");
 		Render2dStuff();
@@ -1114,13 +1160,7 @@ Idle(void *arg)
 		goto popret;
 #endif
 
-	tbStartTimer(0, "DoFade");
-	DoFade();
-	tbEndTimer("DoFade");
-
-	tbStartTimer(0, "Render2dStuff-Fade");
-	Render2dStuffAfterFade();
-	tbEndTimer("Render2dStuff-Fade");
+	RenderOverMenus();
 
 	FinishFrame();
 	return;

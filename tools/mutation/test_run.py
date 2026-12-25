@@ -279,6 +279,7 @@ class Parts(unittest.TestCase):
         files = open(os.path.join(night.PLAN, "queue.txt")).read().split()
         self.assertEqual(night.split_name("queue:150/near10+win"), ("queue", 150))
         self.assertEqual(night.split_name("queue/win"), ("queue", 0))
+        self.assertEqual(night.split_name("queue:again"), ("queue", night.AGAIN))
         some = night.files_of("queue:150/near10+win", files)
         self.assertIn("src/control/Bridge.cpp", some)
         self.assertNotIn("src/entities/Entity.cpp", some)

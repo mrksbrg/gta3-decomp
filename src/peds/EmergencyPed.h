@@ -34,7 +34,12 @@ public:
 	~CEmergencyPed() { }
 	bool InRange(CPed*);
 	void ProcessControl(void);
+	void StopPuttingOutFires(void);
 	void FiremanAI(void);
+	void DetermineNextState(CAccident *&nearestAccident, float &distToEmergency, CVector &headPos, CVector &midPos);
+	void FaceToPatient(CVector &headPos, CVector &midPos);
+	void PerformCPR(CVector &headPos, CVector &midPos);
+	void LookForAccident(CAccident *&nearestAccident, float &distToEmergency, CVector &headPos, CVector &midPos);
 	void MedicAI(void);
 };
 #ifndef PED_SKIN

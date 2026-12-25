@@ -87,13 +87,19 @@ FleeFromCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static bool
+WillStealCarBack(CPed *ped)
+{
+	return !(CGeneral::GetRandomNumber() & 1)
+		&& ped->m_nPedType != PEDTYPE_COP
+		&& (!ped->m_pedInObjective->IsPlayer() || !CTheScripts::IsPlayerOnAMission());
+}
+
 static void
 GoAfterCarJacker(CPed *ped, CVehicle *veh)
 {
 	if (ped->m_pedInObjective) {
-		if (!(CGeneral::GetRandomNumber() & 1)
-			&& ped->m_nPedType != PEDTYPE_COP
-			&& (!ped->m_pedInObjective->IsPlayer() || !CTheScripts::IsPlayerOnAMission())) {
+		if (WillStealCarBack(ped)) {
 			ped->ClearObjective();
 			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
 		}
@@ -112,6 +118,76 @@ WanderAwayFromCar(CPed *ped)
 	if (ped->m_nPedType == PEDTYPE_PROSTITUTE)
 		ped->SetObjectiveTimer(30000);
 	ped->m_nLastPedState = PED_NONE;
+}
+
+static void
+ChooseWhatToDoOutside(CPed *ped, CVehicle *veh, bool &startedToRun)
+{
+	if (ped->bFleeAfterExitingCar && veh) {
+		FleeFromCar(ped, veh);
+		startedToRun = true;
+
+		// This is not a good way to do this...
+		ped->m_nLastPedState = PED_WANDER_PATH;
+
+	} else if (ped->bWanderPathAfterExitingCar) {
+		WanderAwayFromCar(ped);
+
+	} else if (ped->bGonnaKillTheCarJacker) {
+
+		// Kill objective is already given at this point.
+		ped->bGonnaKillTheCarJacker = false;
+		GoAfterCarJacker(ped, veh);
+		startedToRun = true;
+	} else if (IsIdleWithoutObjective(ped)) {
+		ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+	}
+}
+
+static bool
+IsUprightBus(CVehicle *veh)
+{
+	return veh->bIsBus && !veh->IsUpsideDown() && !veh->IsOnItsSide();
+}
+
+static void
+LeaveVehicle(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
+		PayProstitute(ped, veh);
+	}
+	veh->m_nGettingOutFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
+	LeaveSeat(ped, veh);
+
+	if (IsUprightBus(veh)) {
+		float angleAfterExit;
+		if (ped->m_vehDoor == CAR_DOOR_LF) {
+			angleAfterExit = HALFPI + veh->GetForward().Heading();
+		} else {
+			angleAfterExit = veh->GetForward().Heading() - HALFPI;
+		}
+		ped->SetHeading(angleAfterExit);
+		ped->m_fRotationDest = angleAfterExit;
+		ped->m_fRotationCur = angleAfterExit;
+		if (!ped->bBusJacked)
+			ped->SetMoveState(PEDMOVE_WALK);
+	}
+	if (CGarages::IsPointWithinAnyGarage(ped->GetPosition()))
+		veh->bLightsOn = false;
+}
+
+static void
+WalkOnAfterExit(CPed *ped, bool startedToRun)
+{
+	// It's a shame...
+#ifdef FIX_BUGS
+	int createdBy = ped->CharCreatedBy;
+#else
+	int createdBy = !ped->CharCreatedBy;
+#endif
+
+	if (createdBy == MISSION_CHAR && !startedToRun)
+		ped->SetMoveState(PEDMOVE_WALK);
 }
 
 void
@@ -150,25 +226,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->RestorePreviousState();
 
 		veh = ped->m_pMyVehicle;
-		if (ped->bFleeAfterExitingCar && veh) {
-			FleeFromCar(ped, veh);
-			startedToRun = true;
-
-			// This is not a good way to do this...
-			ped->m_nLastPedState = PED_WANDER_PATH;
-
-		} else if (ped->bWanderPathAfterExitingCar) {
-			WanderAwayFromCar(ped);
-
-		} else if (ped->bGonnaKillTheCarJacker) {
-
-			// Kill objective is already given at this point.
-			ped->bGonnaKillTheCarJacker = false;
-			GoAfterCarJacker(ped, veh);
-			startedToRun = true;
-		} else if (IsIdleWithoutObjective(ped)) {
-			ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
-		}
+		ChooseWhatToDoOutside(ped, veh, startedToRun);
 	}
 #ifdef VC_PED_PORTS
 	else {
@@ -187,27 +245,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	ped->SetPosition(posFromZ);
 	veh = ped->m_pMyVehicle;
 	if (veh) {
-		if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
-			PayProstitute(ped, veh);
-		}
-		veh->m_nGettingOutFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
-		LeaveSeat(ped, veh);
-
-		if (veh->bIsBus && !veh->IsUpsideDown() && !veh->IsOnItsSide()) {
-			float angleAfterExit;
-			if (ped->m_vehDoor == CAR_DOOR_LF) {
-				angleAfterExit = HALFPI + veh->GetForward().Heading();
-			} else {
-				angleAfterExit = veh->GetForward().Heading() - HALFPI;
-			}
-			ped->SetHeading(angleAfterExit);
-			ped->m_fRotationDest = angleAfterExit;
-			ped->m_fRotationCur = angleAfterExit;
-			if (!ped->bBusJacked)
-				ped->SetMoveState(PEDMOVE_WALK);
-		}
-		if (CGarages::IsPointWithinAnyGarage(ped->GetPosition()))
-			veh->bLightsOn = false;
+		LeaveVehicle(ped, veh);
 	}
 
 	if (ped->IsPlayer())
@@ -222,15 +260,34 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 	ped->m_nStoredMoveState = PEDMOVE_NONE;
 	if (!ped->IsPlayer()) {
-		// It's a shame...
-#ifdef FIX_BUGS
-		int createdBy = ped->CharCreatedBy;
-#else
-		int createdBy = !ped->CharCreatedBy;
-#endif
+		WalkOnAfterExit(ped, startedToRun);
+	}
+}
 
-		if (createdBy == MISSION_CHAR && !startedToRun)
-			ped->SetMoveState(PEDMOVE_WALK);
+static void
+PlayGetUpAfterDrag(CPed *ped, CAnimBlendAssociation *dragAssoc, CAnimBlendAssociation *quickJackedAssoc)
+{
+	if (quickJackedAssoc) {
+		dragAssoc->SetDeleteCallback(CPed::PedSetQuickDraggedOutCarPositionCB, ped);
+	} else {
+		dragAssoc->SetDeleteCallback(CPed::PedSetDraggedOutCarPositionCB, ped);
+		if (ped->CanSetPedState())
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GET_UP, 1000.0f);
+	}
+}
+
+static void
+LeaveSeatAfterDrag(CPed *ped, CVehicle *vehicle)
+{
+	if (vehicle->pDriver == ped) {
+		vehicle->RemoveDriver();
+		if (vehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
+			vehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+
+		if (ped->m_nPedType == PEDTYPE_COP && vehicle->IsLawEnforcementVehicle())
+			vehicle->ChangeLawEnforcerState(false);
+	} else {
+		vehicle->RemovePassenger(ped);
 	}
 }
 
@@ -255,16 +312,7 @@ CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation *dragAssoc, void *arg)
 	if (vehicle) {
 		vehicle->m_nGettingOutFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
 
-		if (vehicle->pDriver == ped) {
-			vehicle->RemoveDriver();
-			if (vehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
-				vehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-
-			if (ped->m_nPedType == PEDTYPE_COP && vehicle->IsLawEnforcementVehicle())
-				vehicle->ChangeLawEnforcerState(false);
-		} else {
-			vehicle->RemovePassenger(ped);
-		}
+		LeaveSeatAfterDrag(ped, vehicle);
 	}
 	ped->bInVehicle = false;
 	if (ped->IsPlayer())
@@ -279,13 +327,7 @@ CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation *dragAssoc, void *arg)
 	}
 #endif
 
-	if (quickJackedAssoc) {
-		dragAssoc->SetDeleteCallback(PedSetQuickDraggedOutCarPositionCB, ped);
-	} else {
-		dragAssoc->SetDeleteCallback(PedSetDraggedOutCarPositionCB, ped);
-		if (ped->CanSetPedState())
-			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GET_UP, 1000.0f);
-	}
+	PlayGetUpAfterDrag(ped, dragAssoc, quickJackedAssoc);
 
 	ped->ReplaceWeaponWhenExitingVehicle();
 
@@ -430,6 +472,77 @@ TakeCarOutOfService(CVehicle *car)
 	}
 }
 
+static void
+DriveOffInStolenCar(CVehicle *veh)
+{
+	CCarCtrl::JoinCarWithRoadSystem(veh);
+	veh->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	veh->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	veh->AutoPilot.m_nCruiseSpeed = 25;
+}
+
+static void
+ClaimCarForPlayer(CPed *ped, CVehicle *veh)
+{
+	CCarCtrl::RegisterVehicleOfInterest(veh);
+
+	if (!veh->bHasBeenOwnedByPlayer && veh->VehicleCreatedBy != MISSION_VEHICLE)
+		CEventList::RegisterEvent(EVENT_STEAL_CAR, EVENT_ENTITY_VEHICLE, veh, ped, 1500);
+
+	veh->bHasBeenOwnedByPlayer = true;
+}
+
+static void
+PlaySitAnimation(CPed *ped, CVehicle *veh)
+{
+	if (veh->pDriver == ped) {
+		if (veh->bLowVehicle) {
+			ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(),	ASSOCGRP_STD, ANIM_STD_CAR_SIT_LO, 100.0f);
+		} else {
+			ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT, 100.0f);
+		}
+	} else if (veh->bLowVehicle) {
+		ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT_P_LO, 100.0f);
+	} else {
+		ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT_P, 100.0f);
+	}
+}
+
+static void
+BecomePassenger(CPed *ped, CVehicle *veh)
+{
+	TakePassengerSeat(ped, veh);
+	ped->SetPedState(PED_DRIVING);
+	ForgetFinishedObjective(ped);
+#ifdef VC_PED_PORTS
+	if(veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR)
+		veh->AutoPilot.m_nCruiseSpeed = 17;
+#endif
+}
+
+#ifdef VC_PED_PORTS
+static void
+TakeOutLeavingDriver(CVehicle *veh, CPed *driver)
+{
+	if (driver->CharCreatedBy == MISSION_CHAR) {
+		CPed::PedSetOutCarCB(nil, veh->pDriver);
+		if (driver->m_pMyVehicle) {
+			driver->PositionPedOutOfCollision();
+		} else {
+			driver->m_pMyVehicle = veh;
+			driver->PositionPedOutOfCollision();
+			driver->m_pMyVehicle = nil;
+		}
+		veh->pDriver = nil;
+	} else {
+		driver->SetDead();
+		driver->FlagToDestroyWhenNextProcessed();
+		veh->pDriver = nil;
+	}
+}
+#endif
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -451,21 +564,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->QuitEnteringCar();
 			return;
 		}
-		if (driver->CharCreatedBy == MISSION_CHAR) {
-			PedSetOutCarCB(nil, veh->pDriver);
-			if (driver->m_pMyVehicle) {
-				driver->PositionPedOutOfCollision();
-			} else {
-				driver->m_pMyVehicle = veh;
-				driver->PositionPedOutOfCollision();
-				driver->m_pMyVehicle = nil;
-			}
-			veh->pDriver = nil;
-		} else {
-			driver->SetDead();
-			driver->FlagToDestroyWhenNextProcessed();
-			veh->pDriver = nil;
-		}
+		TakeOutLeavingDriver(veh, driver);
 	}
 #endif
 
@@ -544,11 +643,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 		if (IsRandomPedStealingCar(ped)) {
 
-			CCarCtrl::JoinCarWithRoadSystem(veh);
-			veh->AutoPilot.m_nCarMission = MISSION_CRUISE;
-			veh->AutoPilot.m_nTempAction = TEMPACT_NONE;
-			veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-			veh->AutoPilot.m_nCruiseSpeed = 25;
+			DriveOffInStolenCar(veh);
 		}
 		ped->SetPedState(PED_DRIVING);
 		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
@@ -557,13 +652,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 
 	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		TakePassengerSeat(ped, veh);
-		ped->SetPedState(PED_DRIVING);
-		ForgetFinishedObjective(ped);
-#ifdef VC_PED_PORTS
-		if(veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR)
-			veh->AutoPilot.m_nCruiseSpeed = 17;
-#endif
+		BecomePassenger(ped, veh);
 	}
 
 	veh->m_nGettingInFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
@@ -584,17 +673,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->SetObjective(OBJECTIVE_NONE);
 	}
 
-	if (veh->pDriver == ped) {
-		if (veh->bLowVehicle) {
-			ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(),	ASSOCGRP_STD, ANIM_STD_CAR_SIT_LO, 100.0f);
-		} else {
-			ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT, 100.0f);
-		}
-	} else if (veh->bLowVehicle) {
-		ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT_P_LO, 100.0f);
-	} else {
-		ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT_P, 100.0f);
-	}
+	PlaySitAnimation(ped, veh);
 	
 	ped->StopNonPartialAnims();
 	if (veh->bIsBus)
@@ -606,12 +685,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 #else
 	if (ped->IsPlayer() && veh->VehicleCreatedBy != MISSION_VEHICLE) {
 #endif
-		CCarCtrl::RegisterVehicleOfInterest(veh);
-
-		if (!veh->bHasBeenOwnedByPlayer && veh->VehicleCreatedBy != MISSION_VEHICLE)
-			CEventList::RegisterEvent(EVENT_STEAL_CAR, EVENT_ENTITY_VEHICLE, veh, ped, 1500);
-
-		veh->bHasBeenOwnedByPlayer = true;
+		ClaimCarForPlayer(ped, veh);
 	}
 	ped->bChangedSeat = true;
 }

@@ -41,6 +41,43 @@ CEmergencyPed::InRange(CPed *victim)
 	return true;
 }
 
+static void
+GoToSeekTarget(CEmergencyPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_SEEK_POS:
+			ped->Seek();
+			break;
+		case PED_SEEK_ENTITY:
+			if (ped->m_pSeekTarget) {
+				ped->m_vecSeekPos = ped->m_pSeekTarget->GetPosition();
+				ped->Seek();
+			} else {
+				ped->ClearSeek();
+			}
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+DoEmergencyWork(CEmergencyPed *ped)
+{
+	switch (ped->m_nPedType) {
+		case PEDTYPE_EMERGENCY:
+			if (ped->IsPedInControl() || ped->m_nPedState == PED_DRIVING)
+				ped->MedicAI();
+			break;
+		case PEDTYPE_FIREMAN:
+			if (ped->IsPedInControl())
+				ped->FiremanAI();
+			break;
+		default:
+			return;
+	}
+}
+
 void
 CEmergencyPed::ProcessControl(void)
 {
@@ -57,39 +94,95 @@ CEmergencyPed::ProcessControl(void)
 		if (IsPedInControl() && m_moved.Magnitude() > 0.0f)
 			Avoid();
 
-		switch (m_nPedState) {
-			case PED_SEEK_POS:
-				Seek();
-				break;
-			case PED_SEEK_ENTITY:
-				if (m_pSeekTarget) {
-					m_vecSeekPos = m_pSeekTarget->GetPosition();
-					Seek();
-				} else {
-					ClearSeek();
-				}
-				break;
-			default:
-				break;
-		}
+		GoToSeekTarget(this);
 
-		switch (m_nPedType) {
-			case PEDTYPE_EMERGENCY:
-				if (IsPedInControl() || m_nPedState == PED_DRIVING)
-					MedicAI();
-				break;
-			case PEDTYPE_FIREMAN:
-				if (IsPedInControl())
-					FiremanAI();
-				break;
-			default:
-				return;
-		}
+		DoEmergencyWork(this);
 	}
 }
 
 // This function was buggy and incomplete in both III and VC, firemen had to be in 5.0m range of fire etc. etc.
 // Copied some code from MedicAI to make it work.
+void
+CEmergencyPed::StopPuttingOutFires(void)
+{
+#ifdef FIX_BUGS
+	bIsRunning = false;
+	if (m_pAttendedFire)
+#endif
+		--m_pAttendedFire->m_nFiremenPuttingOut;
+
+	SetPedState(PED_NONE);
+	SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	m_pAttendedFire = nil;
+	m_nEmergencyPedState = EMERGENCY_PED_READY;
+	SetMoveState(PEDMOVE_WALK);
+}
+
+static void
+ExtinguishFire(CEmergencyPed *fireman, CFire *&nearestFire, float &fireDist)
+{
+	if (!fireman->m_pAttendedFire->m_bIsOngoing)
+		fireman->m_nEmergencyPedState = EMERGENCY_PED_STOP;
+
+	// Leftover
+	// fireDist = 30.0f;
+	nearestFire = gFireManager.FindNearestFire(fireman->GetPosition(), &fireDist);
+	if (nearestFire) {
+#ifdef FIX_BUGS
+		if(nearestFire != fireman->m_pAttendedFire && (nearestFire->m_vecPos - fireman->GetPosition()).Magnitude() < 30.0f)
+#endif
+			fireman->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	}
+	fireman->Say(SOUND_PED_EXTINGUISHING_FIRE);
+}
+
+static void
+LookForFire(CEmergencyPed *fireman, CFire *&nearestFire, float &fireDist)
+{
+	nearestFire = gFireManager.FindNearestFire(fireman->GetPosition(), &fireDist);
+	if (nearestFire) {
+		fireman->SetPedState(PED_NONE);
+		fireman->SetSeek(nearestFire->m_vecPos, 1.0f);
+		fireman->SetMoveState(PEDMOVE_RUN);
+		fireman->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+		fireman->m_pAttendedFire = nearestFire;
+#ifdef FIX_BUGS
+		fireman->bIsRunning = true;
+		++nearestFire->m_nFiremenPuttingOut;
+#endif
+	}
+}
+
+static void
+GoToNextFire(CEmergencyPed *fireman, CFire *&nearestFire, float &fireDist)
+{
+	nearestFire = gFireManager.FindNearestFire(fireman->GetPosition(), &fireDist);
+	if (nearestFire && nearestFire != fireman->m_pAttendedFire) {
+		fireman->SetPedState(PED_NONE);
+		fireman->SetSeek(nearestFire->m_vecPos, 1.0f);
+		fireman->SetMoveState(PEDMOVE_RUN);
+#ifdef FIX_BUGS
+		fireman->bIsRunning = true;
+		if (fireman->m_pAttendedFire) {
+			--fireman->m_pAttendedFire->m_nFiremenPuttingOut;
+		}
+		++nearestFire->m_nFiremenPuttingOut;
+		fireman->m_pAttendedFire = nearestFire;
+	} else if (!nearestFire) {
+#else
+		fireman->m_pAttendedFire = nearestFire;
+	} else {
+#endif
+		fireman->m_nEmergencyPedState = EMERGENCY_PED_STOP;
+	}
+
+	// "Extinguish" the fire (Will overwrite the stop decision above if the attended and nearest fires are same)
+	if (fireDist < 5.0f) {
+		fireman->SetIdle();
+		fireman->m_nEmergencyPedState = EMERGENCY_PED_STAND_STILL;
+	}
+}
+
 void
 CEmergencyPed::FiremanAI(void)
 {
@@ -98,73 +191,16 @@ CEmergencyPed::FiremanAI(void)
 
 	switch (m_nEmergencyPedState) {
 		case EMERGENCY_PED_READY:
-			nearestFire = gFireManager.FindNearestFire(GetPosition(), &fireDist);
-			if (nearestFire) {
-				SetPedState(PED_NONE);
-				SetSeek(nearestFire->m_vecPos, 1.0f);
-				SetMoveState(PEDMOVE_RUN);
-				m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-				m_pAttendedFire = nearestFire;
-#ifdef FIX_BUGS
-				bIsRunning = true;
-				++nearestFire->m_nFiremenPuttingOut;
-#endif
-			}
+			LookForFire(this, nearestFire, fireDist);
 			break;
 		case EMERGENCY_PED_DETERMINE_NEXT_STATE:
-			nearestFire = gFireManager.FindNearestFire(GetPosition(), &fireDist);
-			if (nearestFire && nearestFire != m_pAttendedFire) {
-				SetPedState(PED_NONE);
-				SetSeek(nearestFire->m_vecPos, 1.0f);
-				SetMoveState(PEDMOVE_RUN);
-#ifdef FIX_BUGS
-				bIsRunning = true;
-				if (m_pAttendedFire) {
-					--m_pAttendedFire->m_nFiremenPuttingOut;
-				}
-				++nearestFire->m_nFiremenPuttingOut;
-				m_pAttendedFire = nearestFire;
-			} else if (!nearestFire) {
-#else
-				m_pAttendedFire = nearestFire;
-			} else {
-#endif
-				m_nEmergencyPedState = EMERGENCY_PED_STOP;
-			}
-
-			// "Extinguish" the fire (Will overwrite the stop decision above if the attended and nearest fires are same)
-			if (fireDist < 5.0f) {
-				SetIdle();
-				m_nEmergencyPedState = EMERGENCY_PED_STAND_STILL;
-			}
+			GoToNextFire(this, nearestFire, fireDist);
 			break;
 		case EMERGENCY_PED_STAND_STILL:
-			if (!m_pAttendedFire->m_bIsOngoing)
-				m_nEmergencyPedState = EMERGENCY_PED_STOP;
-
-			// Leftover
-			// fireDist = 30.0f;
-			nearestFire = gFireManager.FindNearestFire(GetPosition(), &fireDist);
-			if (nearestFire) {
-#ifdef FIX_BUGS
-				if(nearestFire != m_pAttendedFire && (nearestFire->m_vecPos - GetPosition()).Magnitude() < 30.0f)
-#endif
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-			}
-			Say(SOUND_PED_EXTINGUISHING_FIRE);
+			ExtinguishFire(this, nearestFire, fireDist);
 			break;
 		case EMERGENCY_PED_STOP:
-#ifdef FIX_BUGS
-			bIsRunning = false;
-			if (m_pAttendedFire)
-#endif
-				--m_pAttendedFire->m_nFiremenPuttingOut;
-
-			SetPedState(PED_NONE);
-			SetWanderPath(CGeneral::GetRandomNumber() & 7);
-			m_pAttendedFire = nil;
-			m_nEmergencyPedState = EMERGENCY_PED_READY;
-			SetMoveState(PEDMOVE_WALK);
+			StopPuttingOutFires();
 			break;
 		default: break;
 	}
@@ -232,19 +268,30 @@ FacePatient(CEmergencyPed *medic, CVector &headPos, CVector &midPos)
 	medic->TurnBody();
 }
 
+static bool
+IsStrangerDriving(CPed *driver)
+{
+	return driver && driver->m_nPedType != PEDTYPE_EMERGENCY;
+}
+
+static void
+DealWithTakenSeat(CEmergencyPed *medic)
+{
+	CPed* driver = medic->m_pMyVehicle->pDriver;
+	if (IsStrangerDriving(driver) && medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+		medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
+	} else if (IsIdleOutsideAmbulance(medic)) {
+		medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, medic->m_pMyVehicle);
+	}
+}
+
 static void
 WaitForAccident(CEmergencyPed *medic)
 {
 	if (medic->m_pMyVehicle) {
 		if (!medic->bInVehicle) {
 			if (IsDriverSeatTaken(medic)) {
-
-				CPed* driver = medic->m_pMyVehicle->pDriver;
-				if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-					medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
-				} else if (IsIdleOutsideAmbulance(medic)) {
-					medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, medic->m_pMyVehicle);
-				}
+				DealWithTakenSeat(medic);
 			} else {
 				medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, medic->m_pMyVehicle);
 			}
@@ -380,32 +427,165 @@ IsPatientWell(CPed *patient)
 }
 
 void
+CEmergencyPed::DetermineNextState(CAccident *&nearestAccident, float &distToEmergency, CVector &headPos, CVector &midPos)
+{
+	nearestAccident = gAccidentManager.FindNearestAccident(GetPosition(), &distToEmergency);
+	if (nearestAccident) {
+		if (nearestAccident != m_pAttendedAccident || m_nPedState != PED_SEEK_POS) {
+			m_pRevivedPed = nearestAccident->m_pVictim;
+			m_pRevivedPed->RegisterReference((CEntity**)&m_pRevivedPed);
+			if (!InRange(m_pRevivedPed)) {
+				m_nEmergencyPedState = EMERGENCY_PED_STOP;
+				return;
+			}
+			m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
+			m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
+			SetSeek((headPos + midPos) * 0.5f, nearestAccident->m_nMedicsPerformingCPR * 0.5f + 1.0f);
+			SetObjective(OBJECTIVE_NONE);
+			bIsRunning = true;
+			--m_pAttendedAccident->m_nMedicsAttending;
+			++nearestAccident->m_nMedicsAttending;
+			m_pAttendedAccident = nearestAccident;
+		}
+	} else {
+		m_nEmergencyPedState = EMERGENCY_PED_STOP;
+		bIsRunning = false;
+	}
+	if (distToEmergency < 5.0f) {
+		ComeNearPatient(this, distToEmergency);
+	}
+}
+
+void
+CEmergencyPed::FaceToPatient(CVector &headPos, CVector &midPos)
+{
+	if (IsPatientWell(m_pRevivedPed))
+		m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	else {
+		FacePatient(this, headPos, midPos);
+
+		if (Abs(m_fRotationCur - m_fRotationDest) < DEGTORAD(45.0f))
+			m_nEmergencyPedState = EMERGENCY_PED_PERFORM_CPR;
+		else
+			m_fRotationCur = (m_fRotationCur + m_fRotationDest) * 0.5f;
+	}
+}
+
+void
+CEmergencyPed::PerformCPR(CVector &headPos, CVector &midPos)
+{
+	if (IsPatientWell(m_pRevivedPed)) {
+		m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+		return;
+	}
+	FacePatient(this, headPos, midPos);
+	if (CTimer::GetTimeInMilliseconds() <= m_lookTimer) {
+		SetMoveState(PEDMOVE_STILL);
+		return;
+	}
+	m_nEmergencyPedState = EMERGENCY_PED_STOP_CPR;
+	SetPedState(PED_NONE);
+	SetMoveState(PEDMOVE_WALK);
+	m_pVehicleAnim = nil;
+	if (!m_pRevivedPed->bBodyPartJustCameOff) {
+		RevivePatient(this);
+	}
+}
+
+void
+CEmergencyPed::LookForAccident(CAccident *&nearestAccident, float &distToEmergency, CVector &headPos, CVector &midPos)
+{
+	nearestAccident = gAccidentManager.FindNearestAccident(GetPosition(), &distToEmergency);
+	field_1360 = 0;
+	if (nearestAccident) {
+		m_pRevivedPed = nearestAccident->m_pVictim;
+		m_pRevivedPed->RegisterReference((CEntity**)&m_pRevivedPed);
+		m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
+		m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
+		SetSeek((headPos + midPos) * 0.5f, 1.0f);
+		SetObjective(OBJECTIVE_NONE);
+		bIsRunning = true;
+		m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+		m_pAttendedAccident = nearestAccident;
+		++m_pAttendedAccident->m_nMedicsAttending;
+	} else {
+		WaitForAccident(this);
+	}
+}
+
+static bool
+IsReactingToPlayer(CEmergencyPed *medic)
+{
+	if (!medic->bInVehicle && medic->IsPedInControl()) {
+		medic->ScanForThreats();
+		if (IsThreatenedByPlayer(medic)) {
+			ReactToThreat(medic);
+			return true;
+		}
+	}
+	return false;
+}
+
+static void
+DriveOnIfNobodyEnters(CEmergencyPed *medic)
+{
+	bool waitUntilMedicEntersCar = IsMedicEnteringCar(medic);
+	if (!waitUntilMedicEntersCar) {
+		DriveOn(medic);
+	}
+}
+
+static void
+BeginCPR(CEmergencyPed *medic)
+{
+	if (IsRevivedOrGone(medic->m_pRevivedPed)) {
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	} else {
+		StartCPR(medic);
+	}
+}
+
+static void
+StandByPatient(CEmergencyPed *medic)
+{
+	if (IsPatientWell(medic->m_pRevivedPed))
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	else {
+		LookForOtherWork(medic);
+	}
+}
+
+static bool
+IsAccidentNearAmbulance(CEmergencyPed *medic, float &distToEmergency)
+{
+	return gAccidentManager.FindNearestAccident(medic->m_pMyVehicle->GetPosition(), &distToEmergency)
+		&& distToEmergency < 25.0f && medic->m_pMyVehicle->m_vecMoveSpeed.Magnitude() < 0.01f;
+}
+
+static void
+LeaveOrDriveAmbulance(CEmergencyPed *medic, float &distToEmergency)
+{
+	if (IsAccidentNearAmbulance(medic, distToEmergency)) {
+
+		medic->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+		medic->SetObjective(OBJECTIVE_LEAVE_CAR, medic->m_pMyVehicle);
+		medic->Say(SOUND_PED_LEAVE_VEHICLE);
+	} else if (IsWaitingInAmbulance(medic)) {
+
+		DriveOnIfNobodyEnters(medic);
+	}
+}
+
+void
 CEmergencyPed::MedicAI(void)
 {
 	float distToEmergency;
-	if (!bInVehicle && IsPedInControl()) {
-		ScanForThreats();
-		if (IsThreatenedByPlayer(this)) {
-			ReactToThreat(this);
-			return;
-		}
-	}
+	if (IsReactingToPlayer(this))
+		return;
 
 	if (InVehicle()) {
 		if (m_pMyVehicle->IsCar() && m_objective != OBJECTIVE_LEAVE_CAR) {
-			if (gAccidentManager.FindNearestAccident(m_pMyVehicle->GetPosition(), &distToEmergency)
-				&& distToEmergency < 25.0f && m_pMyVehicle->m_vecMoveSpeed.Magnitude() < 0.01f) {
-
-				m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-				Say(SOUND_PED_LEAVE_VEHICLE);
-			} else if (IsWaitingInAmbulance(this)) {
-
-				bool waitUntilMedicEntersCar = IsMedicEnteringCar(this);
-				if (!waitUntilMedicEntersCar) {
-					DriveOn(this);
-				}
-			}
+			LeaveOrDriveAmbulance(this, distToEmergency);
 		}
 	}
 
@@ -414,97 +594,26 @@ CEmergencyPed::MedicAI(void)
 	if (IsPedInControl()) {
 		switch (m_nEmergencyPedState) {
 			case EMERGENCY_PED_READY:
-				nearestAccident = gAccidentManager.FindNearestAccident(GetPosition(), &distToEmergency);
-				field_1360 = 0;
-				if (nearestAccident) {
-					m_pRevivedPed = nearestAccident->m_pVictim;
-					m_pRevivedPed->RegisterReference((CEntity**)&m_pRevivedPed);
-					m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
-					m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-					SetSeek((headPos + midPos) * 0.5f, 1.0f);
-					SetObjective(OBJECTIVE_NONE);
-					bIsRunning = true;
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-					m_pAttendedAccident = nearestAccident;
-					++m_pAttendedAccident->m_nMedicsAttending;
-				} else {
-					WaitForAccident(this);
-				}
+				LookForAccident(nearestAccident, distToEmergency, headPos, midPos);
 				break;
 			case EMERGENCY_PED_DETERMINE_NEXT_STATE:
-				nearestAccident = gAccidentManager.FindNearestAccident(GetPosition(), &distToEmergency);
-				if (nearestAccident) {
-					if (nearestAccident != m_pAttendedAccident || m_nPedState != PED_SEEK_POS) {
-						m_pRevivedPed = nearestAccident->m_pVictim;
-						m_pRevivedPed->RegisterReference((CEntity**)&m_pRevivedPed);
-						if (!InRange(m_pRevivedPed)) {
-							m_nEmergencyPedState = EMERGENCY_PED_STOP;
-							break;
-						}
-						m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
-						m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-						SetSeek((headPos + midPos) * 0.5f, nearestAccident->m_nMedicsPerformingCPR * 0.5f + 1.0f);
-						SetObjective(OBJECTIVE_NONE);
-						bIsRunning = true;
-						--m_pAttendedAccident->m_nMedicsAttending;
-						++nearestAccident->m_nMedicsAttending;
-						m_pAttendedAccident = nearestAccident;
-					}
-				} else {
-					m_nEmergencyPedState = EMERGENCY_PED_STOP;
-					bIsRunning = false;
-				}
-				if (distToEmergency < 5.0f) {
-					ComeNearPatient(this, distToEmergency);
-				}
+				DetermineNextState(nearestAccident, distToEmergency, headPos, midPos);
 				break;
 			case EMERGENCY_PED_START_CPR:
-				if (IsRevivedOrGone(m_pRevivedPed)) {
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-				} else {
-					StartCPR(this);
-				}
+				BeginCPR(this);
 				break;
 			case EMERGENCY_PED_FACE_TO_PATIENT:
-				if (IsPatientWell(m_pRevivedPed))
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-				else {
-					FacePatient(this, headPos, midPos);
-
-					if (Abs(m_fRotationCur - m_fRotationDest) < DEGTORAD(45.0f))
-						m_nEmergencyPedState = EMERGENCY_PED_PERFORM_CPR;
-					else
-						m_fRotationCur = (m_fRotationCur + m_fRotationDest) * 0.5f;
-				}
+				FaceToPatient(headPos, midPos);
 				break;
 			case EMERGENCY_PED_PERFORM_CPR:
-				if (IsPatientWell(m_pRevivedPed)) {
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-					break;
-				}
-				FacePatient(this, headPos, midPos);
-				if (CTimer::GetTimeInMilliseconds() <= m_lookTimer) {
-					SetMoveState(PEDMOVE_STILL);
-					break;
-				}
-				m_nEmergencyPedState = EMERGENCY_PED_STOP_CPR;
-				SetPedState(PED_NONE);
-				SetMoveState(PEDMOVE_WALK);
-				m_pVehicleAnim = nil;
-				if (!m_pRevivedPed->bBodyPartJustCameOff) {
-					RevivePatient(this);
-				}
+				PerformCPR(headPos, midPos);
 				break;
 			case EMERGENCY_PED_STOP_CPR:
 				m_nEmergencyPedState = EMERGENCY_PED_STOP;
 				bIsDucking = true;
 				break;
 			case EMERGENCY_PED_STAND_STILL:
-				if (IsPatientWell(m_pRevivedPed))
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-				else {
-					LookForOtherWork(this);
-				}
+				StandByPatient(this);
 				break;
 			case EMERGENCY_PED_STOP:
 				EndOperation(this);

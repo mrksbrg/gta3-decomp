@@ -81,6 +81,16 @@ CPed::ClearAimFlag(void)
 	}
 }
 
+static void
+AimAtLookDirection(CPed *ped)
+{
+	if (ped->IsPlayer()) {
+		ped->bCanPointGunAtTarget = ped->m_pedIK.PointGunInDirection(ped->m_fLookDirection, ((CPlayerPed*)ped)->m_fFPSMoveHeading);
+	} else {
+		ped->bCanPointGunAtTarget = ped->m_pedIK.PointGunInDirection(ped->m_fLookDirection, 0.0f);
+	}
+}
+
 void
 CPed::AimGun(void)
 {
@@ -100,11 +110,7 @@ CPed::AimGun(void)
 		}
 
 	} else {
-		if (IsPlayer()) {
-			bCanPointGunAtTarget = m_pedIK.PointGunInDirection(m_fLookDirection, ((CPlayerPed*)this)->m_fFPSMoveHeading);
-		} else {
-			bCanPointGunAtTarget = m_pedIK.PointGunInDirection(m_fLookDirection, 0.0f);
-		}
+		AimAtLookDirection(this);
 	}
 }
 

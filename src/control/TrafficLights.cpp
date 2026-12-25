@@ -26,10 +26,16 @@ GetLightForCars(CEntity *ent)
 	return CTrafficLights::LightForCars2();
 }
 
+static bool
+IsNightOrFoggy()
+{
+	return CClock::GetHours() > 19 || CClock::GetHours() < 6 || CWeather::Foggyness > 0.05f;
+}
+
 static void
 LightGround(CEntity *ent, CVector &pos1, uint8 r, uint8 g)
 {
-	if(CClock::GetHours() > 19 || CClock::GetHours() < 6 || CWeather::Foggyness > 0.05f)
+	if(IsNightOrFoggy())
 		CPointLights::AddLight(CPointLights::LIGHT_POINT,
 			pos1, CVector(0.0f, 0.0f, 0.0f), 8.0f,
 			r/255.0f, g/255.0f, 0/255.0f, CPointLights::FOG_NORMAL, true);
@@ -71,10 +77,29 @@ ShowPedLights(CEntity *ent)
 	}
 }
 
+static void
+RegisterLightCorona(uint32 id, const CVector &pos, uint8 r, uint8 g)
+{
+	CCoronas::RegisterCorona(id,
+		r*CTimeCycle::GetSpriteBrightness()*0.7f,
+		g*CTimeCycle::GetSpriteBrightness()*0.7f,
+		0*CTimeCycle::GetSpriteBrightness()*0.7f,
+		255,
+		pos, 1.75f*CTimeCycle::GetSpriteSize(), 50.0f,
+		CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+}
+
+static bool
+IsLightBroken(CEntity *ent)
+{
+	return ent->GetUp().z < 0.96f || ent->bRenderDamaged;
+}
+
 void
 CTrafficLights::DisplayActualLight(CEntity *ent)
 {
-	if(ent->GetUp().z < 0.96f || ent->bRenderDamaged)
+	if(IsLightBroken(ent))
 		return;
 
 	int phase = GetLightForCars(ent);
@@ -125,23 +150,9 @@ CTrafficLights::DisplayActualLight(CEntity *ent)
 	LightGround(ent, pos1, r, g);
 
 	if(DotProduct(TheCamera.GetForward(), ent->GetForward()) < 0.0f)
-		CCoronas::RegisterCorona((uintptr)ent + id,
-			r*CTimeCycle::GetSpriteBrightness()*0.7f,
-			g*CTimeCycle::GetSpriteBrightness()*0.7f,
-			0*CTimeCycle::GetSpriteBrightness()*0.7f,
-			255,
-			pos1, 1.75f*CTimeCycle::GetSpriteSize(), 50.0f,
-			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+		RegisterLightCorona((uintptr)ent + id, pos1, r, g);
 	else
-		CCoronas::RegisterCorona((uintptr)ent + id + 3,
-			r*CTimeCycle::GetSpriteBrightness()*0.7f,
-			g*CTimeCycle::GetSpriteBrightness()*0.7f,
-			0*CTimeCycle::GetSpriteBrightness()*0.7f,
-			255,
-			pos2, 1.75f*CTimeCycle::GetSpriteSize(), 50.0f,
-			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+		RegisterLightCorona((uintptr)ent + id + 3, pos2, r, g);
 
 	CBrightLights::RegisterOne(pos1, ent->GetUp(), ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), id + BRIGHTLIGHT_TRAFFIC_GREEN);
 	CBrightLights::RegisterOne(pos2, ent->GetUp(), -ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), id + BRIGHTLIGHT_TRAFFIC_GREEN);
@@ -150,11 +161,10 @@ CTrafficLights::DisplayActualLight(CEntity *ent)
 }
 
 static void
-MarkLightDirection(int i)
+FindNodesOfLink(int i, int &n1, int &n2)
 {
 	int j, l;
-	int n1 = -1;
-	int n2 = -1;
+
 	for(j = 0; j < ThePaths.m_numPathNodes; j++)
 		for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
 			if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
@@ -163,6 +173,14 @@ MarkLightDirection(int i)
 				else
 					n2 = j;
 			}
+}
+
+static void
+MarkLightDirection(int i)
+{
+	int n1 = -1;
+	int n2 = -1;
+	FindNodesOfLink(i, n1, n2);
 	// What's going on here?
 	if(ThePaths.m_pathNodes[n1].numLinks <= ThePaths.m_pathNodes[n2].numLinks)
 		n1 = n2;
@@ -171,23 +189,30 @@ MarkLightDirection(int i)
 }
 
 static void
-MarkPedCrossing(int i, CEntity *light)
+MarkCrossingsOfNode(int i, CEntity *light, float dist1)
 {
 	int j, k, l;
-	float dist1, dist2;
+	float dist2;
+	for(l = 0; l < ThePaths.m_pathNodes[i].numLinks; l++){
+		j = ThePaths.m_pathNodes[i].firstLink + l;
+		if(ThePaths.ConnectionCrossesRoad(j)){
+			k = ThePaths.ConnectedNode(j);
+			dist2 = Abs(ThePaths.m_pathNodes[k].GetX() - light->GetPosition().x) +
+				Abs(ThePaths.m_pathNodes[k].GetY() - light->GetPosition().y);
+			if(dist1 < 15.0f || dist2 < 15.0f)
+				ThePaths.ConnectionSetTrafficLight(j);
+		}
+	}
+}
+
+static void
+MarkPedCrossing(int i, CEntity *light)
+{
+	float dist1;
 	dist1 = Abs(ThePaths.m_pathNodes[i].GetX() - light->GetPosition().x) +
 		Abs(ThePaths.m_pathNodes[i].GetY() - light->GetPosition().y);
 	if(dist1 < 50.0f){
-		for(l = 0; l < ThePaths.m_pathNodes[i].numLinks; l++){
-			j = ThePaths.m_pathNodes[i].firstLink + l;
-			if(ThePaths.ConnectionCrossesRoad(j)){
-				k = ThePaths.ConnectedNode(j);
-				dist2 = Abs(ThePaths.m_pathNodes[k].GetX() - light->GetPosition().x) +
-					Abs(ThePaths.m_pathNodes[k].GetY() - light->GetPosition().y);
-				if(dist1 < 15.0f || dist2 < 15.0f)
-					ThePaths.ConnectionSetTrafficLight(j);
-			}
-		}
+		MarkCrossingsOfNode(i, light, dist1);
 	}
 }
 
@@ -195,6 +220,15 @@ static bool
 IsNextToLight(float dotX, float dotY)
 {
 	return dotX < 0.0f && dotX > -15.0f && dotY < 3.0f;
+}
+
+static void
+MarkCrossingsAtLight(CEntity *light)
+{
+	int i;
+	for(i = ThePaths.m_numCarPathNodes; i < ThePaths.m_numPathNodes; i++){
+		MarkPedCrossing(i, light);
+	}
 }
 
 void
@@ -230,9 +264,7 @@ CTrafficLights::ScanForLightsOnMap(void)
 			}
 
 			// Check peds
-			for(i = ThePaths.m_numCarPathNodes; i < ThePaths.m_numPathNodes; i++){
-				MarkPedCrossing(i, light);
-			}
+			MarkCrossingsAtLight(light);
 		}
 	}
 }

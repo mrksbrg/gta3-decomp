@@ -65,11 +65,17 @@ IsSeatAtDoorTaken(CVehicle *veh, uint32 door)
 		|| door == CAR_DOOR_LR && veh->pPassengers[1] || door == CAR_DOOR_RR && veh->pPassengers[2];
 }
 
+static bool
+MustPullSomebodyOut(CPed *ped, CVehicle *veh)
+{
+	return !veh->bIsBus && (!ped->m_leader || ped->m_leader != veh->pDriver) &&
+		IsSeatAtDoorTaken(veh, ped->m_vehDoor);
+}
+
 static void
 EnterOrJackCar(CPed *ped, CVehicle *veh)
 {
-	if (!veh->bIsBus && (!ped->m_leader || ped->m_leader != veh->pDriver) &&
-		IsSeatAtDoorTaken(veh, ped->m_vehDoor)) {
+	if (MustPullSomebodyOut(ped, veh)) {
 		ped->SetCarJack(veh);
 		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && ped->m_vehDoor != CAR_DOOR_LF)
 			veh->pDriver->bFleeAfterExitingCar = true;

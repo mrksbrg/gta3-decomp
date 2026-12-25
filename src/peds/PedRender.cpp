@@ -126,10 +126,16 @@ CPed::PreRender(void)
 	}
 }
 
+static bool
+IsSittingInVehicle(CPed *ped)
+{
+	return ped->bInVehicle && ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR;
+}
+
 void
 CPed::Render(void)
 {
-	if (bInVehicle && m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR) {
+	if (IsSittingInVehicle(this)) {
 		if (!bRenderPedInCar)
 			return;
 

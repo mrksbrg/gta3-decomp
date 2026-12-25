@@ -91,6 +91,12 @@ IsGroundDry()
 	return CWeather::Rain <= 0.1f || CCullZones::CamNoRain() || CCullZones::PlayerNoRain();
 }
 
+static bool
+IsSplashingNow(float pedSpeed)
+{
+	return pedSpeed > 0.03f && CTimer::GetFrameCounter() % 2 == 0 && pedSpeed > 0.13f;
+}
+
 void
 CPed::PlayFootSteps(void)
 {
@@ -207,7 +213,7 @@ CPed::PlayFootSteps(void)
 
 	if (m_nSurfaceTouched == SURFACE_WATER) {
 		float pedSpeed = CVector2D(m_vecMoveSpeed).Magnitude();
-		if (pedSpeed > 0.03f && CTimer::GetFrameCounter() % 2 == 0 && pedSpeed > 0.13f) {
+		if (IsSplashingNow(pedSpeed)) {
 #ifdef PC_PARTICLE
 			float particleSize = pedSpeed * 2.0f;
 

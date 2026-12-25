@@ -105,16 +105,56 @@ RenderWithSides(CEntity *e)
 
 #ifndef MASTER
 static bool
+IsBuildingSwitchedOff(CEntity *e)
+{
+	if(e->bIsBIGBuilding){
+		if(gbDontRenderBigBuildings)
+			return true;
+	}else{
+		if(gbDontRenderBuildings)
+			return true;
+	}
+	return false;
+}
+
+static bool
 IsObjectOrDummy(CEntity *e)
 {
 	return e->IsObject() || e->IsDummy();
 }
+
+static bool
+IsObjectOrVehicleSwitchedOff(CEntity *e)
+{
+	if(IsObjectOrDummy(e)){
+		if(gbDontRenderObjects)
+			return true;
+	}else if(e->IsVehicle()){
+		// re3 addition
+		if(gbDontRenderVehicles)
+			return true;
+	}
+	return false;
+}
 #endif
+
+static bool
+IsPedNotDrawnHere(CEntity *e)
+{
+	CPed *ped;
+#ifndef MASTER
+	if(gbDontRenderPeds)
+		return true;
+#endif
+	ped = (CPed*)e;
+	if(ped->m_nPedState == PED_DRIVING)
+		return true;
+	return false;
+}
 
 void
 CRenderer::RenderOneNonRoad(CEntity *e)
 {
-	CPed *ped;
 	bool resetLights;
 
 #ifndef MASTER
@@ -124,33 +164,17 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 			return;
 		}
 	}else if(e->IsBuilding()){
-		if(e->bIsBIGBuilding){
-			if(gbDontRenderBigBuildings)
-				return;
-		}else{
-			if(gbDontRenderBuildings)
-				return;
-		}
+		if(IsBuildingSwitchedOff(e))
+			return;
 	}else
 #endif
 	if(e->IsPed()){
-#ifndef MASTER
-		if(gbDontRenderPeds)
-			return;
-#endif
-		ped = (CPed*)e;
-		if(ped->m_nPedState == PED_DRIVING)
+		if(IsPedNotDrawnHere(e))
 			return;
 	}
 #ifndef MASTER
-	else if(IsObjectOrDummy(e)){
-		if(gbDontRenderObjects)
-			return;
-	}else if(e->IsVehicle()){
-		// re3 addition
-		if(gbDontRenderVehicles)
-			return;
-	}
+	else if(IsObjectOrVehicleSwitchedOff(e))
+		return;
 #endif
 
 	PUSH_RENDERGROUP(CModelInfo::GetModelInfo(e->GetModelIndex())->GetModelName());

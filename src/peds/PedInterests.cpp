@@ -34,6 +34,17 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+static bool
+IsWorthMugging(CPed *ped)
+{
+	return (ped->m_nPedType == PEDTYPE_CIVFEMALE || ped->m_nPedType == PEDTYPE_CIVMALE
+		|| ped->m_nPedType == PEDTYPE_CRIMINAL || ped->m_nPedType == PEDTYPE_UNUSED1
+		|| ped->m_nPedType == PEDTYPE_PROSTITUTE)
+		&& ped->CharCreatedBy != MISSION_CHAR
+		&& ped->IsPedShootable()
+		&& ped->m_objective != OBJECTIVE_MUG_CHAR;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -87,12 +98,7 @@ CPed::ScanForInterestingStuff(void)
 				if ((nearPed->GetPosition() - GetPosition()).MagnitudeSqr() > sq(7.0f))
 					break;
 
-				if ((nearPed->m_nPedType == PEDTYPE_CIVFEMALE || nearPed->m_nPedType == PEDTYPE_CIVMALE
-					|| nearPed->m_nPedType == PEDTYPE_CRIMINAL || nearPed->m_nPedType == PEDTYPE_UNUSED1
-					|| nearPed->m_nPedType == PEDTYPE_PROSTITUTE)
-					&& nearPed->CharCreatedBy != MISSION_CHAR
-					&& nearPed->IsPedShootable()
-					&& nearPed->m_objective != OBJECTIVE_MUG_CHAR) {
+				if (IsWorthMugging(nearPed)) {
 					charToMug = nearPed;
 					break;
 				}

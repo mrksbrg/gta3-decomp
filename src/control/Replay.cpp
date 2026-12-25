@@ -272,6 +272,77 @@ IsVehicleToRecord(CVehicle *v)
 	return v && v->m_rwObject && v->GetModelIndex() != MI_AIRTRAIN && v->GetModelIndex() != MI_TRAIN;
 }
 
+void CReplay::StorePeds(void)
+{
+	CPedPool* peds = CPools::GetPedPool();
+	for (int i = 0; i < peds->GetSize(); i++) {
+		CPed* p = peds->GetSlot(i);
+		if (!p || !p->m_rwObject)
+			continue;
+		if (!p->bHasAlreadyBeenRecorded){
+			tPedHeaderPacket* ph = (tPedHeaderPacket*)&Record.m_pBase[Record.m_nOffset];
+			ph->type = REPLAYPACKET_PED_HEADER;
+			ph->index = i;
+			ph->mi = p->GetModelIndex();
+			ph->pedtype = p->m_nPedType;
+			Record.m_nOffset += sizeof(*ph);
+			p->bHasAlreadyBeenRecorded = true;
+		}
+		StorePedUpdate(p, i);
+	}
+}
+
+void CReplay::StoreGameState(void)
+{
+	tGeneralPacket* general = (tGeneralPacket*)&Record.m_pBase[Record.m_nOffset];
+	general->type = REPLAYPACKET_GENERAL;
+	general->camera_pos.CopyOnlyMatrix(TheCamera.GetMatrix());
+	general->player_pos = FindPlayerCoors();
+	general->in_rcvehicle = CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle ? true : false;
+	Record.m_nOffset += sizeof(*general);
+	tClockPacket* clock = (tClockPacket*)&Record.m_pBase[Record.m_nOffset];
+	clock->type = REPLAYPACKET_CLOCK;
+	clock->hours = CClock::GetHours();
+	clock->minutes = CClock::GetMinutes();
+	Record.m_nOffset += sizeof(*clock);
+	tWeatherPacket* weather = (tWeatherPacket*)&Record.m_pBase[Record.m_nOffset];
+	weather->type = REPLAYPACKET_WEATHER;
+	weather->old_weather = CWeather::OldWeatherType;
+	weather->new_weather = CWeather::NewWeatherType;
+	weather->interpolation = CWeather::InterpolationValue;
+	Record.m_nOffset += sizeof(*weather);
+	tTimerPacket* timer = (tTimerPacket*)&Record.m_pBase[Record.m_nOffset];
+	timer->type = REPLAYPACKET_TIMER;
+	timer->timer = CTimer::GetTimeInMilliseconds();
+	Record.m_nOffset += sizeof(*timer);
+}
+
+void CReplay::StoreBulletTraces(void)
+{
+	for (uint8 i = 0; i < NUMBULLETTRACES; i++){
+		if (!CBulletTraces::aTraces[i].m_bInUse)
+			continue;
+		tBulletTracePacket* bt = (tBulletTracePacket*)&Record.m_pBase[Record.m_nOffset];
+		bt->type = REPLAYPACKET_BULLET_TRACES;
+		bt->index = i;
+		bt->frames = CBulletTraces::aTraces[i].m_framesInUse;
+		bt->lifetime = CBulletTraces::aTraces[i].m_lifeTime;
+		bt->inf = CBulletTraces::aTraces[i].m_vecCurrentPos;
+		bt->sup = CBulletTraces::aTraces[i].m_vecTargetPos;
+		Record.m_nOffset += sizeof(*bt);
+	}
+}
+
+void CReplay::StoreVehicles(void)
+{
+	CVehiclePool* vehicles = CPools::GetVehiclePool();
+	for (int i = 0; i < vehicles->GetSize(); i++){
+		CVehicle* v = vehicles->GetSlot(i);
+		if (IsVehicleToRecord(v))
+			StoreCarUpdate(v, i);
+	}
+}
+
 void CReplay::RecordThisFrame(void)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -309,61 +380,10 @@ void CReplay::RecordThisFrame(void)
 		MarkEverythingAsNew();
 	}
 #endif
-	tGeneralPacket* general = (tGeneralPacket*)&Record.m_pBase[Record.m_nOffset];
-	general->type = REPLAYPACKET_GENERAL;
-	general->camera_pos.CopyOnlyMatrix(TheCamera.GetMatrix());
-	general->player_pos = FindPlayerCoors();
-	general->in_rcvehicle = CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle ? true : false;
-	Record.m_nOffset += sizeof(*general);
-	tClockPacket* clock = (tClockPacket*)&Record.m_pBase[Record.m_nOffset];
-	clock->type = REPLAYPACKET_CLOCK;
-	clock->hours = CClock::GetHours();
-	clock->minutes = CClock::GetMinutes();
-	Record.m_nOffset += sizeof(*clock);
-	tWeatherPacket* weather = (tWeatherPacket*)&Record.m_pBase[Record.m_nOffset];
-	weather->type = REPLAYPACKET_WEATHER;
-	weather->old_weather = CWeather::OldWeatherType;
-	weather->new_weather = CWeather::NewWeatherType;
-	weather->interpolation = CWeather::InterpolationValue;
-	Record.m_nOffset += sizeof(*weather);
-	tTimerPacket* timer = (tTimerPacket*)&Record.m_pBase[Record.m_nOffset];
-	timer->type = REPLAYPACKET_TIMER;
-	timer->timer = CTimer::GetTimeInMilliseconds();
-	Record.m_nOffset += sizeof(*timer);
-	CVehiclePool* vehicles = CPools::GetVehiclePool();
-	for (int i = 0; i < vehicles->GetSize(); i++){
-		CVehicle* v = vehicles->GetSlot(i);
-		if (IsVehicleToRecord(v))
-			StoreCarUpdate(v, i);
-	}
-	CPedPool* peds = CPools::GetPedPool();
-	for (int i = 0; i < peds->GetSize(); i++) {
-		CPed* p = peds->GetSlot(i);
-		if (!p || !p->m_rwObject)
-			continue;
-		if (!p->bHasAlreadyBeenRecorded){
-			tPedHeaderPacket* ph = (tPedHeaderPacket*)&Record.m_pBase[Record.m_nOffset];
-			ph->type = REPLAYPACKET_PED_HEADER;
-			ph->index = i;
-			ph->mi = p->GetModelIndex();
-			ph->pedtype = p->m_nPedType;
-			Record.m_nOffset += sizeof(*ph);
-			p->bHasAlreadyBeenRecorded = true;
-		}
-		StorePedUpdate(p, i);
-	}
-	for (uint8 i = 0; i < NUMBULLETTRACES; i++){
-		if (!CBulletTraces::aTraces[i].m_bInUse)
-			continue;
-		tBulletTracePacket* bt = (tBulletTracePacket*)&Record.m_pBase[Record.m_nOffset];
-		bt->type = REPLAYPACKET_BULLET_TRACES;
-		bt->index = i;
-		bt->frames = CBulletTraces::aTraces[i].m_framesInUse;
-		bt->lifetime = CBulletTraces::aTraces[i].m_lifeTime;
-		bt->inf = CBulletTraces::aTraces[i].m_vecCurrentPos;
-		bt->sup = CBulletTraces::aTraces[i].m_vecTargetPos;
-		Record.m_nOffset += sizeof(*bt);
-	}
+	StoreGameState();
+	StoreVehicles();
+	StorePeds();
+	StoreBulletTraces();
 	tEndOfFramePacket* eof = (tEndOfFramePacket*)&Record.m_pBase[Record.m_nOffset];
 	eof->type = REPLAYPACKET_ENDOFFRAME;
 	Record.m_nOffset += sizeof(*eof);
@@ -814,6 +834,39 @@ static void RemovePedInSlot(int i)
 	delete p;
 }
 
+void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float split)
+{
+	TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
+	TheCamera.GetMatrix().GetPosition() *= split;
+	TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
+	RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
+	pm->pos = TheCamera.GetPosition();
+	pm->at = TheCamera.GetForward();
+	pm->up = TheCamera.GetUp();
+	pm->right = TheCamera.GetRight();
+	CameraFocusX = split * CameraFocusX + interpolation * pg->player_pos.x;
+	CameraFocusY = split * CameraFocusY + interpolation * pg->player_pos.y;
+	CameraFocusZ = split * CameraFocusZ + interpolation * pg->player_pos.z;
+	bPlayerInRCBuggy = pg->in_rcvehicle;
+}
+
+void CReplay::PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer)
+{
+	tPedHeaderPacket* ph = (tPedHeaderPacket*)&ptr[offset];
+	if (!CPools::GetPedPool()->GetSlot(ph->index)) {
+		if (CStreaming::ms_aInfoForModel[ph->mi].m_loadState != 1) {
+			CStreaming::RequestModel(ph->mi, 0);
+		}
+		else {
+			CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
+			new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+			new_p->GetMatrix().SetUnity();
+			CWorld::Add(new_p);
+		}
+	}
+	buffer->m_nOffset += sizeof(tPedHeaderPacket);
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -892,22 +945,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 			break;
 		}
 		case REPLAYPACKET_PED_HEADER:
-		{
-			tPedHeaderPacket* ph = (tPedHeaderPacket*)&ptr[offset];
-			if (!CPools::GetPedPool()->GetSlot(ph->index)) {
-				if (CStreaming::ms_aInfoForModel[ph->mi].m_loadState != 1) {
-					CStreaming::RequestModel(ph->mi, 0);
-				}
-				else {
-					CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
-					new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
-					new_p->GetMatrix().SetUnity();
-					CWorld::Add(new_p);
-				}
-			}
-			buffer->m_nOffset += sizeof(tPedHeaderPacket);
+			PlayBackPedHeader(ptr, offset, buffer);
 			break;
-		}
 		case REPLAYPACKET_PED_UPDATE:
 		{
 			tPedUpdatePacket* pu = (tPedUpdatePacket*)&ptr[offset];
@@ -920,18 +959,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_GENERAL:
 		{
 			tGeneralPacket* pg = (tGeneralPacket*)&ptr[offset];
-			TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
-			TheCamera.GetMatrix().GetPosition() *= split;
-			TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
-			RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-			pm->pos = TheCamera.GetPosition();
-			pm->at = TheCamera.GetForward();
-			pm->up = TheCamera.GetUp();
-			pm->right = TheCamera.GetRight();
-			CameraFocusX = split * CameraFocusX + interpolation * pg->player_pos.x;
-			CameraFocusY = split * CameraFocusY + interpolation * pg->player_pos.y;
-			CameraFocusZ = split * CameraFocusZ + interpolation * pg->player_pos.z;
-			bPlayerInRCBuggy = pg->in_rcvehicle;
+			PlayBackCamera(pg, interpolation, split);
 			buffer->m_nOffset += sizeof(tGeneralPacket);
 			break;
 		}
@@ -1214,6 +1242,67 @@ static void ReloadModel(CEntity* entity, int mi)
 	entity->SetModelIndex(mi);
 }
 
+static void
+RestoreCarDamage(CAutomobile* car)
+{
+	int32 panels = car->Damage.m_panelStatus;
+	car->Damage.m_panelStatus = 0;
+	ApplyPanelDamageToCar(panels, car, true);
+	car->SetDoorDamage(CAR_BONNET, DOOR_BONNET, true);
+	car->SetDoorDamage(CAR_BOOT, DOOR_BOOT, true);
+	car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT, true);
+	car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT, true);
+	car->SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT, true);
+	car->SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT, true);
+}
+
+static void
+RestoreDodoWheels(CAutomobile* dodo)
+{
+	RpAtomicSetFlags((RpAtomic*)GetFirstObject(dodo->m_aCarNodes[CAR_WHEEL_LF]), 0);
+	CMatrix tmp1;
+	tmp1.Attach(RwFrameGetMatrix(dodo->m_aCarNodes[CAR_WHEEL_RF]), false);
+	CMatrix tmp2(RwFrameGetMatrix(dodo->m_aCarNodes[CAR_WHEEL_LF]), false);
+	tmp1.GetPosition() += CVector(tmp2.GetPosition().x + 0.1f, 0.0f, tmp2.GetPosition().z);
+	tmp1.UpdateRW();
+}
+
+static void AttachModel(CEntity* entity)
+{
+	entity->GetMatrix().m_attachment = nil;
+	if (RwObjectGetType(entity->m_rwObject) == rpATOMIC)
+		entity->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)entity->m_rwObject)), false);
+}
+
+static void AddToAudio(CPhysical* entity)
+{
+	entity->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, entity);
+	DMAudio.SetEntityStatus(entity->m_audioEntityId, TRUE);
+}
+
+static void
+RestoreObjects(void)
+{
+	int i = CPools::GetObjectPool()->GetSize();
+	while (--i >= 0) {
+		CObject* object = CPools::GetObjectPool()->GetSlot(i);
+		if (!object)
+			continue;
+		int mi = object->GetModelIndex();
+		ReloadModel(object, mi);
+		AttachModel(object);
+	}
+}
+
+void CReplay::RestoreWorld(void)
+{
+	memcpy(CWorld::GetSector(0, 0), pWorld1, sizeof(CSector) * NUMSECTORS_X * NUMSECTORS_Y);
+	delete[] pWorld1;
+	pWorld1 = nil;
+	CWorld::GetMovingEntityList().first = WorldPtrList;
+	CWorld::GetBigBuildingList(LEVEL_GENERIC).first = BigBuildingPtrList;
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1222,11 +1311,7 @@ void CReplay::RestoreStuffFromMem(void)
 	CPools::GetPtrNodePool()->CopyBack(pBuf6, pBuf7);
 	CPools::GetEntryInfoNodePool()->CopyBack(pBuf8, pBuf9);
 	CPools::GetDummyPool()->CopyBack(pBuf10, pBuf11);
-	memcpy(CWorld::GetSector(0, 0), pWorld1, sizeof(CSector) * NUMSECTORS_X * NUMSECTORS_Y);
-	delete[] pWorld1;
-	pWorld1 = nil;
-	CWorld::GetMovingEntityList().first = WorldPtrList;
-	CWorld::GetBigBuildingList(LEVEL_GENERIC).first = BigBuildingPtrList;
+	RestoreWorld();
 	memcpy(CPickups::aPickUps, pPickups, sizeof(CPickup) * NUMPICKUPS);
 	delete[] pPickups;
 	pPickups = nil;
@@ -1259,8 +1344,7 @@ void CReplay::RestoreStuffFromMem(void)
 		int mi = ped->GetModelIndex();
 		ReloadModel(ped, mi);
 		ped->m_pVehicleAnim = nil;
-		ped->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, ped);
-		DMAudio.SetEntityStatus(ped->m_audioEntityId, TRUE);
+		AddToAudio(ped);
 		CPopulation::UpdatePedCount((ePedType)ped->m_nPedType, false);
 		if (ped->m_wepModelID >= 0)
 			ped->AddWeaponModel(ped->m_wepModelID);
@@ -1274,44 +1358,20 @@ void CReplay::RestoreStuffFromMem(void)
 		ReloadModel(vehicle, mi);
 		if (mi == MI_DODO){
 			CAutomobile* dodo = (CAutomobile*)vehicle;
-			RpAtomicSetFlags((RpAtomic*)GetFirstObject(dodo->m_aCarNodes[CAR_WHEEL_LF]), 0);
-			CMatrix tmp1;
-			tmp1.Attach(RwFrameGetMatrix(dodo->m_aCarNodes[CAR_WHEEL_RF]), false);
-			CMatrix tmp2(RwFrameGetMatrix(dodo->m_aCarNodes[CAR_WHEEL_LF]), false);
-			tmp1.GetPosition() += CVector(tmp2.GetPosition().x + 0.1f, 0.0f, tmp2.GetPosition().z);
-			tmp1.UpdateRW();
+			RestoreDodoWheels(dodo);
 		}
 		if (vehicle->IsCar()){
 			CAutomobile* car = (CAutomobile*)vehicle;
-			int32 panels = car->Damage.m_panelStatus;
-			car->Damage.m_panelStatus = 0;
-			ApplyPanelDamageToCar(panels, car, true);
-			car->SetDoorDamage(CAR_BONNET, DOOR_BONNET, true);
-			car->SetDoorDamage(CAR_BOOT, DOOR_BOOT, true);
-			car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT, true);
-			car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT, true);
-			car->SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT, true);
-			car->SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT, true);
+			RestoreCarDamage(car);
 		}
-		vehicle->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, vehicle);
-		DMAudio.SetEntityStatus(vehicle->m_audioEntityId, TRUE);
+		AddToAudio(vehicle);
 		CCarCtrl::UpdateCarCount(vehicle, false);
 		if ((mi == MI_AIRTRAIN || mi == MI_DEADDODO) && vehicle->m_rwObject){
 			RestorePlaneModel(vehicle, mi);
 		}
 	}
 	PrintElementsInPtrList();
-	i = CPools::GetObjectPool()->GetSize();
-	while (--i >= 0) {
-		CObject* object = CPools::GetObjectPool()->GetSlot(i);
-		if (!object)
-			continue;
-		int mi = object->GetModelIndex();
-		ReloadModel(object, mi);
-		object->GetMatrix().m_attachment = nil;
-		if (RwObjectGetType(object->m_rwObject) == rpATOMIC)
-			object->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)object->m_rwObject)), false);
-	}
+	RestoreObjects();
 	i = CPools::GetDummyPool()->GetSize();
 	while (--i >= 0) {
 		CDummy* dummy = CPools::GetDummyPool()->GetSlot(i);
@@ -1319,9 +1379,7 @@ void CReplay::RestoreStuffFromMem(void)
 			continue;
 		int mi = dummy->GetModelIndex();
 		ReloadModel(dummy, mi);
-		dummy->GetMatrix().m_attachment = nil;
-		if (RwObjectGetType(dummy->m_rwObject) == rpATOMIC)
-			dummy->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)dummy->m_rwObject)), false);
+		AttachModel(dummy);
 	}
 	CTimer::SetTimeInMilliseconds(Time1);
 	CTimer::SetTimeInMillisecondsNonClipped(Time2);
