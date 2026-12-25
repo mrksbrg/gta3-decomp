@@ -270,6 +270,20 @@ CPed::SetGetUp(void)
 	}
 }
 
+static void
+LeaveCarWhenDying(CPed *ped)
+{
+	if (ped->m_nPedState == PED_DRIVING) {
+		if (!ped->IsPlayer())
+			ped->FlagToDestroyWhenNextProcessed();
+	} else if (ped->bInVehicle) {
+		if (ped->m_pVehicleAnim)
+			ped->m_pVehicleAnim->blendDelta = -1000.0f;
+	} else if (ped->EnteringCar()) {
+		ped->QuitEnteringCar();
+	}
+}
+
 void
 CPed::SetDie(AnimationId animId, float delta, float speed)
 {
@@ -289,15 +303,7 @@ CPed::SetDie(AnimationId animId, float delta, float speed)
 	SetStoredState();
 	ClearAll();
 	m_fHealth = 0.0f;
-	if (m_nPedState == PED_DRIVING) {
-		if (!IsPlayer())
-			FlagToDestroyWhenNextProcessed();
-	} else if (bInVehicle) {
-		if (m_pVehicleAnim)
-			m_pVehicleAnim->blendDelta = -1000.0f;
-	} else if (EnteringCar()) {
-		QuitEnteringCar();
-	}
+	LeaveCarWhenDying(this);
 
 	SetPedState(PED_DIE);
 	if (animId == ANIM_STD_NUM) {
