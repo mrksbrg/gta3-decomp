@@ -397,4 +397,4 @@ lap2-395,src/control/PathPrepare.cpp,smell PreparePathData does everything in on
 lap2-396,src/vehicles/CarHydraulics.cpp,smell HydraulicControl does everything in one function,2026-12-25 07:47,446373fe91,7.46,15,2026-12-25 07:50,54813c83f2,8.09,kept
 lap2-397,src/renderer/FluffScrollBar.cpp,smell CScrollBar::Update picks messages and adds glitches in place,2026-12-25 07:54,6fbc8ae04b,6.46,1,2026-12-25 07:54,6389455a8e,6.49,kept
 lap2-398,src/weapons/ExplosionUpdate.cpp,function CExplosion::Update,2026-12-25 08:00,5af667196d,8.12,0,2026-12-25 08:00,84e27e86f7,8.12,undone
-lap2-399,src/weapons/ExplosionUpdate.cpp,smell the effects of every type of explosion are written out in CExplosion::Update,2026-12-25 08:24,9b17810d67,8.12,,,,,open
+lap2-399,src/weapons/ExplosionUpdate.cpp,smell the effects of every type of explosion are written out in CExplosion::Update,2026-12-25 08:24,9b17810d67,8.12,5,2026-12-25 08:25,624c4ee9f2,8.16,kept
