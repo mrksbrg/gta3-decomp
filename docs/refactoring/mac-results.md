@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:44 IDENTICAL `448540dd56768ef9ef6ba0570c018f29d0c88655` refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCharCommand
 - 2026-12-25 10:44 IDENTICAL `422bb4cfa4c0b45c58cc2016935606f739bfa381` refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand
 - 2026-12-25 10:43 IDENTICAL `0dd11035049a35be61406fa320bab2c61c0ea512` refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand
 - 2026-12-25 10:43 NOT IDENTICAL `12c2490056aae63fd5490776fb3bd3eeadf1789a` refactor(Script5Collective): simplify CTheScripts::AddPedsInAreaToCollective: src/control/Script5Collective.cpp:504 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: not the same code in src/control/Script5Collective.cpp with GTA_SCRIPT_COLLECTIVE on: AddDriverWithPassengersToCollective is new; CTheScripts::AddPedsInAreaToCollective differs; CTheScripts::AddPedsInAreaToCollective is gone; CTheScripts::AddPedsInVehicleToCollective differs
