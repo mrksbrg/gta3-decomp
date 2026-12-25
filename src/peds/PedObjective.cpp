@@ -853,6 +853,32 @@ FindCarToHuntWith(CPed *ped)
 	return foundVeh;
 }
 
+static void
+GetNewCarOffScreen(CPed *ped)
+{
+	CVector ourPos = ped->GetPosition();
+	int closestNode = ThePaths.FindNodeClosestToCoors(ourPos, PATH_CAR, 20.0f);
+	if (closestNode >= 0) {
+		int16 colliding;
+		CWorld::FindObjectsKindaColliding(
+			ThePaths.m_pathNodes[closestNode].GetPosition(), 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
+		if (!colliding) {
+			CZoneInfo zoneInfo;
+			int chosenCarClass;
+			CTheZones::GetZoneInfoForTimeOfDay(&ourPos, &zoneInfo);
+			int chosenModel = CCarCtrl::ChooseModel(&zoneInfo, &ourPos, &chosenCarClass);
+			CAutomobile *newVeh = new CAutomobile(chosenModel, RANDOM_VEHICLE);
+			if (newVeh) {
+			    newVeh->GetMatrix().GetPosition() = ThePaths.m_pathNodes[closestNode].GetPosition();
+			    newVeh->GetMatrix().GetPosition().z += 4.0f;
+				newVeh->SetHeading(DEGTORAD(200.0f));
+				newVeh->SetStatus(STATUS_ABANDONED);
+				PlaceStolenCar(ped, newVeh);
+			}
+		}
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -941,27 +967,7 @@ CPed::ProcessObjective(void)
 							m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 							SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
 						} else if (!GetIsOnScreen()) {
-							CVector ourPos = GetPosition();
-							int closestNode = ThePaths.FindNodeClosestToCoors(ourPos, PATH_CAR, 20.0f);
-							if (closestNode >= 0) {
-								int16 colliding;
-								CWorld::FindObjectsKindaColliding(
-									ThePaths.m_pathNodes[closestNode].GetPosition(), 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
-								if (!colliding) {
-									CZoneInfo zoneInfo;
-									int chosenCarClass;
-									CTheZones::GetZoneInfoForTimeOfDay(&ourPos, &zoneInfo);
-									int chosenModel = CCarCtrl::ChooseModel(&zoneInfo, &ourPos, &chosenCarClass);
-									CAutomobile *newVeh = new CAutomobile(chosenModel, RANDOM_VEHICLE);
-									if (newVeh) {
-									    newVeh->GetMatrix().GetPosition() = ThePaths.m_pathNodes[closestNode].GetPosition();
-									    newVeh->GetMatrix().GetPosition().z += 4.0f;
-										newVeh->SetHeading(DEGTORAD(200.0f));
-										newVeh->SetStatus(STATUS_ABANDONED);
-										PlaceStolenCar(this, newVeh);
-									}
-								}
-							}
+							GetNewCarOffScreen(this);
 						}
 					}
 					break;
