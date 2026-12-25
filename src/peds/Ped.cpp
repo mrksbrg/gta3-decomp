@@ -410,6 +410,34 @@ CanStartWandering(CPed *ped)
 	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR && ped->m_objective == OBJECTIVE_NONE;
 }
 
+static void
+ReturnToLastState(CPed *ped)
+{
+	switch (ped->m_nLastPedState) {
+		case PED_IDLE:
+			ped->SetIdle();
+			break;
+		case PED_WANDER_PATH:
+			ped->SetPedState(PED_WANDER_PATH);
+			ped->bIsRunning = false;
+			if (ped->bFindNewNodeAfterStateRestore) {
+				if (ped->m_pNextPathNode) {
+					CVector diff = ped->m_pNextPathNode->GetPosition() - ped->GetPosition();
+					if (diff.MagnitudeSqr() < sq(7.0f)) {
+						ped->SetMoveState(PEDMOVE_WALK);
+						break;
+					}
+				}
+			}
+			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+			break;
+		default:
+			ped->SetPedState(ped->m_nLastPedState);
+			ped->SetMoveState((eMoveState) ped->m_nPrevMoveState);
+			break;
+	}
+}
+
 void
 CPed::RestorePreviousState(void)
 {
@@ -430,29 +458,7 @@ CPed::RestorePreviousState(void)
 			return;
 		}
 
-		switch (m_nLastPedState) {
-			case PED_IDLE:
-				SetIdle();
-				break;
-			case PED_WANDER_PATH:
-				SetPedState(PED_WANDER_PATH);
-				bIsRunning = false;
-				if (bFindNewNodeAfterStateRestore) {
-					if (m_pNextPathNode) {
-						CVector diff = m_pNextPathNode->GetPosition() - GetPosition();
-						if (diff.MagnitudeSqr() < sq(7.0f)) {
-							SetMoveState(PEDMOVE_WALK);
-							break;
-						}
-					}
-				}
-				SetWanderPath(CGeneral::GetRandomNumber() & 7);
-				break;
-			default:
-				SetPedState(m_nLastPedState);
-				SetMoveState((eMoveState) m_nPrevMoveState);
-				break;
-		}
+		ReturnToLastState(this);
 		m_nLastPedState = PED_NONE;
 	}
 }
