@@ -302,6 +302,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 14:05 IDENTICAL `1e506e26a74030af515ca328c5338a5cd23bd600` refactor(debugmenu): simplify RepeatLastKey
 - 2026-12-25 13:45 IDENTICAL `b9d788a4c3cacdea25d32942efe35e6ed3d522ea` refactor(Renderer): simplify CRenderer::RenderEverythingBarRoads
 - 2026-12-25 13:45 IDENTICAL `de1dab7772ea8b7fb662491d618dfcfc85320ac9` refactor(debugmenu): simplify Menu::draw
 - 2026-12-25 13:40 NOT IDENTICAL `7d5eeddda004e4510c59ac3af53d17aac5460cc9` refactor(debugmenu): simplify drawArrow: not the same code in src/extras/debugmenu.cpp: drawArrow differs; setArrowBackground is new
