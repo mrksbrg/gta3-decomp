@@ -134,6 +134,7 @@ public:
 	bool IsClosed() { return m_eGarageState == GS_FULLYCLOSED; }
 	bool IsUsed() { return m_eGarageType != GARAGE_NONE; }
 	void Update();
+	void UpdateBombShop(void);
 	void UpdateRespray(void);
 	void UpdateKeepCarGarage(void);
 	void UpdateGarageForCarToComeOutOf(void);
