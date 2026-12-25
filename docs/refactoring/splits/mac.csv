@@ -57,3 +57,4 @@ src/audio/oal/StreamPlayback.cpp,src/audio/oal/stream.cpp,f3ea957c3d
 src/audio/SampleManagerStart.cpp,src/audio/sampman_oal.cpp,d6d35c697f
 src/audio/SampleMp3.h,src/audio/sampman_oal.cpp,d6d35c697f
 src/renderer/RendererVisibility.cpp,src/renderer/Renderer.cpp,683ba01dab
+src/control/Script2Cases.cpp,src/control/Script2.cpp,452e8c7402
