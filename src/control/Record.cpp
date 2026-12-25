@@ -157,6 +157,18 @@ uint8* CRecordDataForGame::UnPackCurrentPadValues(uint8* buf, uint8 total, CCont
 
 #undef PROCESS_BUTTON_STATE_RESTORE
 
+static void
+AddVehiclesToChecksum(uint32 &checksum)
+{
+	int i = CPools::GetVehiclePool()->GetSize();
+	while (i--) {
+		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (!pVehicle)
+			continue;
+		checksum ^= pVehicle->GetModelIndex() ^ *(uint32*)&pVehicle->GetPosition().z ^ *(uint32*)&pVehicle->GetPosition().y ^ *(uint32*)&pVehicle->GetPosition().x;
+	}
+}
+
 uint16 CRecordDataForGame::CalcGameChecksum(void)
 {
 	uint32 checksum = 0;
@@ -167,13 +179,7 @@ uint16 CRecordDataForGame::CalcGameChecksum(void)
 			continue;
 		checksum ^= pPed->GetModelIndex() ^ *(uint32*)&pPed->GetPosition().z ^ *(uint32*)&pPed->GetPosition().y ^ *(uint32*)&pPed->GetPosition().x;
 	}
-	i = CPools::GetVehiclePool()->GetSize();
-	while (i--) {
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle)
-			continue;
-		checksum ^= pVehicle->GetModelIndex() ^ *(uint32*)&pVehicle->GetPosition().z ^ *(uint32*)&pVehicle->GetPosition().y ^ *(uint32*)&pVehicle->GetPosition().x;
-	}
+	AddVehiclesToChecksum(checksum);
 	return checksum ^ checksum >> 16;
 }
 
