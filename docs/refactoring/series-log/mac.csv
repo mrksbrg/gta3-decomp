@@ -117,3 +117,4 @@ mac-115,src/renderer/RendererSectorLists.cpp,smell Overall Code Complexity,2026-
 mac-116,src/audio/RadioStation.cpp,smell Overall Code Complexity,2026-12-25 11:51,05a58611cf,7.96,6,2026-12-25 11:52,98e0c06003,8.47,kept
 mac-117,src/control/GaragesDoors.cpp,smell Overall Code Complexity,2026-12-25 12:01,34be451f21,7.67,2,2026-12-25 12:02,a2a2b84f4f,8.16,kept
 mac-118,src/audio/PolRadio.cpp,smell Overall Code Complexity,2026-12-25 12:03,52ee163344,7.86,4,2026-12-25 12:04,9572cafde6,8.36,kept
+mac-119,src/vehicles/CranePickUp.cpp,smell Overall Code Complexity,2026-12-25 12:06,dc83ed36fb,8.52,,,,,open
