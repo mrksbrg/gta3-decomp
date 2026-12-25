@@ -511,6 +511,7 @@ public:
 	void ProcessBridge(); // inlined on PS2
 	void ProcessBridgeWarning();
 	void ProcessBridgeMotor();
+	void PlayBridgeOneShot(float maxDist);
 	void ProcessBridgeOneShots();
 
 	// mission audio
