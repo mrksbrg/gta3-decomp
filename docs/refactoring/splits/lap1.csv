@@ -102,3 +102,14 @@ src/peds/PedSeek.cpp,src/peds/PedMove.cpp,30a11fb501
 src/peds/PedWalkAround.cpp,src/peds/PedMove.cpp,30a11fb501
 src/peds/PedWander.cpp,src/peds/PedMove.cpp,30a11fb501
 src/peds/PedInCar.cpp,src/peds/PedCar.cpp,c5479a1898
+src/peds/PedCarriedWeapons.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedFall.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedFootsteps.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedInterests.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedJump.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedNearby.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedPhone.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedPhysics.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedRadio.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedRender.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedThreats.cpp,src/peds/Ped.cpp,ab6ad66e0a
