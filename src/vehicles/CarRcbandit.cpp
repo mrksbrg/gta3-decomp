@@ -24,10 +24,23 @@ HitsWheelsInSector(CAutomobile *car, CSector *s)
 		car->RcbanditCheck1CarWheels(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
 }
 
+static bool
+HitsWheelsInRow(CAutomobile *car, int y, int xmin, int xmax)
+{
+	int x;
+
+	for(x = xmin; x <= xmax; x++){
+		CSector *s = CWorld::GetSector(x, y);
+		if(HitsWheelsInSector(car, s))
+			return true;
+	}
+	return false;
+}
+
 int32
 CAutomobile::RcbanditCheckHitWheels(void)
 {
-	int x, xmin, xmax;
+	int xmin, xmax;
 	int y, ymin, ymax;
 
 	xmin = CWorld::GetSectorIndexX(GetPosition().x - 2.0f);
@@ -42,11 +55,8 @@ CAutomobile::RcbanditCheckHitWheels(void)
 	CWorld::AdvanceCurrentScanCode();
 
 	for(y = ymin; y <= ymax; y++)
-		for(x = xmin; x <= xmax; x++){
-			CSector *s = CWorld::GetSector(x, y);
-			if(HitsWheelsInSector(this, s))
-				return 1;
-		}
+		if(HitsWheelsInRow(this, y, xmin, xmax))
+			return 1;
 	return 0;
 }
 
