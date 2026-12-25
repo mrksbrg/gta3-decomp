@@ -2711,3 +2711,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CHud::DrawAfterFade,src/renderer/HudAfterFade.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudAfterFade.cpp: CHud::DrawAfterFade differs; DrawHelpMessage is new
 2026-12-25,,E,CPed::Attack,src/peds/PedAttack.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedAttack.cpp:498 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (IsPlayer()) {. Other settings do not prove it either: not the same code in src/peds/PedAttack.cpp with FREE_CAM off, VC_PED_PORTS on: CPed::Attack differs"
 2026-12-25,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMovingThings::Render,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
