@@ -162,6 +162,15 @@ TakeMoneyAndWeapons(CPlayerInfo &pPlayerInfo, bool &bGetOutFree, int32 takeMoney
 	}
 }
 
+static void
+FadeOutInTime(CPlayerInfo &pPlayerInfo, uint8 brightness)
+{
+	if (IsTimeToFadeOut(pPlayerInfo)) {
+		TheCamera.SetFadeColour(brightness, brightness, brightness);
+		TheCamera.Fade(2.0f, FADE_OUT);
+	}
+}
+
 void
 CGameLogic::Update()
 {
@@ -183,10 +192,7 @@ CGameLogic::Update()
 		}
 		break;
 	case WBSTATE_WASTED:
-		if (IsTimeToFadeOut(pPlayerInfo)) {
-			TheCamera.SetFadeColour(200, 200, 200);
-			TheCamera.Fade(2.0f, FADE_OUT);
-		}
+		FadeOutInTime(pPlayerInfo, 200);
 
 		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
@@ -208,10 +214,7 @@ CGameLogic::Update()
 		}
 		break;
 	case WBSTATE_BUSTED:
-		if (IsTimeToFadeOut(pPlayerInfo)) {
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(2.0f, FADE_OUT);
-		}
+		FadeOutInTime(pPlayerInfo, 0);
 		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
 			int takeMoney = GetBustedFine(pPlayerInfo.m_pPed->m_pWanted->GetWantedLevel());
@@ -234,10 +237,7 @@ CGameLogic::Update()
 		}
 		break;
 	case WBSTATE_FAILED_CRITICAL_MISSION:
-		if (IsTimeToFadeOut(pPlayerInfo)) {
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(2.0f, FADE_OUT);
-		}
+		FadeOutInTime(pPlayerInfo, 0);
 		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
 			RemovePlayerFromVehicle(pPlayerInfo);
