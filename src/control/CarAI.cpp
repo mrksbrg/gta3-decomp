@@ -623,25 +623,31 @@ int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
 	}
 }
 
+static void
+SetSpeedForOneStar(CVehicle *pVehicle, float distanceToPlayer)
+{
+	if (FindPlayerVehicle()){
+		if (distanceToPlayer < 10.0f)
+			pVehicle->AutoPilot.m_nCruiseSpeed = 15;
+		else if (distanceToPlayer < 20.0f)
+			pVehicle->AutoPilot.m_nCruiseSpeed = 22;
+		else
+			pVehicle->AutoPilot.m_nCruiseSpeed = 25;
+	}else{
+		if (distanceToPlayer < 20.0f)
+			pVehicle->AutoPilot.m_nCruiseSpeed = 5;
+		else if (distanceToPlayer < 40.0f)
+			pVehicle->AutoPilot.m_nCruiseSpeed = 13;
+		else
+			pVehicle->AutoPilot.m_nCruiseSpeed = 25;
+	}
+}
+
 void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
 {
 	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() == 1){
 		float distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
-		if (FindPlayerVehicle()){
-			if (distanceToPlayer < 10.0f)
-				pVehicle->AutoPilot.m_nCruiseSpeed = 15;
-			else if (distanceToPlayer < 20.0f)
-				pVehicle->AutoPilot.m_nCruiseSpeed = 22;
-			else
-				pVehicle->AutoPilot.m_nCruiseSpeed = 25;
-		}else{
-			if (distanceToPlayer < 20.0f)
-				pVehicle->AutoPilot.m_nCruiseSpeed = 5;
-			else if (distanceToPlayer < 40.0f)
-				pVehicle->AutoPilot.m_nCruiseSpeed = 13;
-			else
-				pVehicle->AutoPilot.m_nCruiseSpeed = 25;
-		}
+		SetSpeedForOneStar(pVehicle, distanceToPlayer);
 	}else if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() == 2){
 		float distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
 		if (FindPlayerVehicle()) {
