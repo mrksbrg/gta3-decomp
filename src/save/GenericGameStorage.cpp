@@ -146,6 +146,23 @@ WriteCheckSum(int file)
 	return true;
 }
 
+static bool
+WritePadding(int file, uint32 totalSize)
+{
+	uint32 size;
+	for (int i = 0; i < 4; i++) {
+		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
+		if (size > sizeof(work_buff))
+			size = sizeof(work_buff);
+		if (size > 4) {
+			if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, size))
+				return false;
+			totalSize += size;
+		}
+	}
+	return true;
+}
+
 bool
 GenericSave(int file)
 {
@@ -253,16 +270,8 @@ GenericSave(int file)
 #endif
 
 	// Write padding
-	for (int i = 0; i < 4; i++) {
-		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
-		if (size > sizeof(work_buff))
-			size = sizeof(work_buff);
-		if (size > 4) {
-			if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, size))
-				return false;
-			totalSize += size;
-		}
-	}
+	if (!WritePadding(file, totalSize))
+		return false;
 	
 	// Write checksum and close
 	return WriteCheckSum(file);
