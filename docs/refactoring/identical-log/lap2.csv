@@ -2671,3 +2671,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: BlendMoveAnims is new; CPlayerPed::SetRealMoveAnim differs
 2026-12-25,,E,CPlayerPed::ProcessControl,src/peds/PlayerProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerProcess.cpp: CloseOpenDoor is new; CPlayerPed::ProcessControl differs; CPlayerPed::ProcessControl is gone
 2026-12-25,,E,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/GlassPane.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-25,,E,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,identical,19.44.35230,d06a7ceb3560,

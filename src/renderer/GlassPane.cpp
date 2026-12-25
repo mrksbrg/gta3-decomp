@@ -263,6 +263,21 @@ TurnPaneRandomly(CFallingGlassPane *pane)
 	pane->m_vecTurn.z = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
 }
 
+static void
+SetTimeOfFall(CFallingGlassPane *pane, uint32 type, const CVector &point)
+{
+	switch ( type )
+	{
+		case 0:
+			pane->m_nTimer = CTimer::GetTimeInMilliseconds();
+			break;
+		case 1:
+			float dist = (pane->GetPosition() - point).Magnitude();
+			pane->m_nTimer = uint32(dist*100 + CTimer::GetTimeInMilliseconds());
+			break;
+	}
+}
+
 void
 CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
 								float moveSpeed, bool cracked, bool explosion)
@@ -338,16 +353,7 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 
 					TurnPaneRandomly(pane);
 
-					switch ( type )
-					{
-						case 0:
-							pane->m_nTimer = CTimer::GetTimeInMilliseconds();
-							break;
-						case 1:
-							float dist = (pane->GetPosition() - point).Magnitude();
-							pane->m_nTimer = uint32(dist*100 + CTimer::GetTimeInMilliseconds());
-							break;
-					}
+					SetTimeOfFall(pane, type, point);
 
 					pane->m_fGroundZ = groundZ;
 					pane->m_bShattered = cracked;
