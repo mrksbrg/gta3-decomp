@@ -475,4 +475,4 @@ lap2-473,src/renderer/HudAfterFade.cpp,smell smell CHud::DrawAfterFade is long a
 lap2-474,src/peds/PedAttack.cpp,smell smell CPed::Attack is long and nested,2026-12-25 21:42,cfc0300ef1,8.94,0,2026-12-25 21:42,deff187ec9,8.94,undone
 lap2-475,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon is long and nested,2026-12-25 21:42,159e73b7f5,8.41,1,2026-12-25 21:43,56cdbe060f,8.44,kept
 lap2-476,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is long and nested,2026-12-25 21:43,6ba58d9038,8.41,1,2026-12-25 21:43,07014d4e45,8.95,kept
-lap2-477,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is long and nested,2026-12-25 21:44,1ec41e3f51,7.78,,,,,open
+lap2-477,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is long and nested,2026-12-25 21:44,1ec41e3f51,7.78,2,2026-12-25 21:45,4734870600,8.18,kept
