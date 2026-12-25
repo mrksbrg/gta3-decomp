@@ -225,6 +225,15 @@ GetWheelHeight(CAutomobile *car, CColModel *colModel, int wheel)
 	return colModel->lines[wheel].p0.z - car->m_aSuspensionSpringRatio[wheel]*car->m_aSuspensionLineLength[wheel];
 }
 
+static void
+HoldWheelOnGround(CAutomobile *car, CColModel *colModel, int wheel, float height, float oldZ)
+{
+	if(car->m_aSuspensionSpringRatio[wheel] < 1.0f){
+		KeepWheelAtHeight(car, colModel, wheel, height);
+		car->m_aWheelPosition[wheel] -= (oldZ - colModel->lines[wheel].p1.z)*0.3f;
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -380,10 +389,7 @@ CAutomobile::HydraulicControl(void)
 				m_aSuspensionSpringLength[i] = springLength;
 				m_aSuspensionLineLength[i] = lineLength;
 
-				if(m_aSuspensionSpringRatio[i] < 1.0f){
-					KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
-					m_aWheelPosition[i] -= (oldZ - specialColModel->lines[i].p1.z)*0.3f;
-				}
+				HoldWheelOnGround(this, specialColModel, i, wheelPositions[i], oldZ);
 			}
 		}else{
 			RiseFurther(this);
