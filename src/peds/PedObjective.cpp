@@ -988,6 +988,32 @@ GiveUpFarCar(CPed *ped)
 	}
 }
 
+static CVehicle *
+FindCarToTravelWith(CPed *ped)
+{
+	float closestVehDist = SQR(60.0f);
+	int16 lastVehicle;
+	CEntity* vehicles[8];
+	CWorld::FindObjectsInRange(ped->GetPosition(), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CVehicle* foundVeh = nil;
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle* nearVeh = (CVehicle*)vehicles[i];
+		/*
+		Not used.
+		CVector vehSpeed = nearVeh->GetSpeed();
+		CVector ourSpeed = GetSpeed();
+		*/
+		CVector vehDistVec = nearVeh->GetPosition() - ped->GetPosition();
+		if (vehDistVec.MagnitudeSqr() < closestVehDist
+			&& ped->m_pedInObjective->m_pMyVehicle != nearVeh)
+		{
+			foundVeh = nearVeh;
+			closestVehDist = vehDistVec.MagnitudeSqr();
+		}
+	}
+	return foundVeh;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1486,26 +1512,7 @@ CPed::ProcessObjective(void)
 				if (m_pMyVehicle) {
 					m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 				} else {
-					float closestVehDist = SQR(60.0f);
-					int16 lastVehicle;
-					CEntity* vehicles[8];
-					CWorld::FindObjectsInRange(GetPosition(), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-					CVehicle* foundVeh = nil;
-					for (int i = 0; i < lastVehicle; i++) {
-						CVehicle* nearVeh = (CVehicle*)vehicles[i];
-						/*
-						Not used.
-						CVector vehSpeed = nearVeh->GetSpeed();
-						CVector ourSpeed = GetSpeed();
-						*/
-						CVector vehDistVec = nearVeh->GetPosition() - GetPosition();
-						if (vehDistVec.MagnitudeSqr() < closestVehDist
-							&& m_pedInObjective->m_pMyVehicle != nearVeh)
-						{
-							foundVeh = nearVeh;
-							closestVehDist = vehDistVec.MagnitudeSqr();
-						}
-					}
+					CVehicle *foundVeh = FindCarToTravelWith(this);
 					m_pMyVehicle = foundVeh;
 					if (m_pMyVehicle) {
 						m_pMyVehicle->RegisterReference((CEntity **) &m_pMyVehicle);
