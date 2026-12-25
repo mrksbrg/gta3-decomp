@@ -193,3 +193,4 @@ lap1-187,src/renderer/ParticleUpdate.cpp,function CParticle::Update,2026-12-25 1
 lap1-188,src/core/FileLoader.cpp,function CFileLoader::LoadLevel,2026-12-25 17:01,b18851126b,8.27,3,2026-12-25 17:02,81934aa1ad,8.67,kept
 lap1-189,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 17:22,ced891814e,3.75,1,2026-12-25 17:23,25a8edd0d0,3.97,kept
 lap1-190,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 17:31,7fe3237ab8,7.43,0,2026-12-25 17:33,260ec392b5,7.43,undone
+lap1-191,src/skel/win/win.cpp,function WinMain,2026-12-25 17:58,f3d487d23e,5.14,,,,,open
