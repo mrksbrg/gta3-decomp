@@ -1338,9 +1338,10 @@ def only_seemed_unset(cc, old, new, f, before, after, tip, whole):
     return all(not logic.newly_handled(before, after, v, f, tip, whole) for v in unset.warned(cc, old, f).get(name, [None]) if v) and bool(unset.warned(cc, old, f).get(name))
 
 
-def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: False):
+def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: False, put_back=False):
     """[why] for the changed functions that may read a variable before it is set and do not keep
-    their compiled code. `same`: does logic.py find both versions of the step the same?"""
+    their compiled code. `same`: does logic.py find both versions of the step the same? `put_back`: the
+    code has to be the same with the new function put back, so variables that a person has checked are fine."""
     fs, gs = splits.functions(before), splits.functions(after)
     kept = {(x.name, x.text) for x in fs} & {(x.name, x.text) for x in gs}
     changed = {x.name for x in fs + gs if (x.name, x.text) not in kept}
@@ -1357,6 +1358,8 @@ def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: Fals
     fine = {k for k in odd if alone(k, fs) and alone(k, gs) and only_seemed_unset(cc, old, new, f, alone(k, fs)[0], alone(k, gs)[0], tip, (before, after))}
     if fine and same():
         odd = {k: v for k, v in odd.items() if k not in fine}
+    if put_back:
+        odd = {k: v for k, v in odd.items() if not unset.checked(cc, old, new, f, k, fs, gs)}
     if not odd:
         return []
     a, b = (unset.code_of(cc, root, f) for root in (old, new))
@@ -1447,7 +1450,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True):
         if not executed or all(l.runs for l in gone + new):  # it takes a few seconds to compile
             if unset.has_rule(tip) and roots():
                 problems += unset.handed_over(*(roots() + (f,)))
-            problems += reads_unset(f, before, after, roots, every_unset, tip, same)
+            problems += reads_unset(f, before, after, roots, every_unset, tip, same, put_back=not executed)
     for l in gone + new:
         if executed and not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))

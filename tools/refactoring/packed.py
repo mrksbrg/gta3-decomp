@@ -1,0 +1,243 @@
+"""Recipe A read backwards: a function whose arguments a step has packed into a struct gets them back.
+
+    before   static void Draw(float x, float y, uint8 a);              Draw(p.x, p.y + 1.0f, 255);
+    after    static void Draw(const CVector2D &pos, uint8 a);          Draw(CVector2D(p.x, p.y + 1.0f), 255);
+    read as  static void Draw(float x, float y, uint8 a);              Draw(p.x, p.y + 1.0f, 255);
+
+logic.py then compares the third text with the first. Two arguments that changed places, in one call or in the
+function, are still changed places there. unpacked() does this for a function if nothing is left open:
+
+  - it stood in the files of the step once and still does, and with the fields of the struct written out it has
+    the parameters it had, each with exactly its old type, so a value is converted where and as it was;
+  - the struct is CVector2D, or a new one with plain fields, and with no function besides one constructor that
+    puts each of its parameters into one field;
+  - the function only reads single fields of it (or gets it by value: then it may change them, as it could its
+    own arguments);
+  - every call writes the struct there and then, `CName(a, b)` or `{ a, b }`. Its values, and the other arguments
+    of the call, change nothing and call nothing but functions that only calculate: then the order in which they
+    are worked out, which C++ leaves open, does not matter.
+
+A function that is passed on by name, a macro with a call, a default argument: the text stays as it is, and logic.py
+says that it cannot follow it. The compiler finds the callers that the step forgot.
+"""
+
+import collections
+import re
+
+import cppscan
+import fields
+import splits
+
+NAME = r"[A-Za-z_]\w*"
+VECTOR = ([("float", "x"), ("float", "y")], [0, 1])  # CVector2D(float x, float y) : x(x), y(y) {}
+CALCULATE = {"Abs", "Min", "Max", "Sin", "Cos", "Sqrt", "SQR", "Floor", "Pow", "DEGTORAD", "RADTODEG", "clamp", "float", "double", "int", "bool", "int8", "int16", "int32",
+             "uint8", "uint16", "uint32", "SCREEN_SCALE_X", "SCREEN_SCALE_Y", "SCREEN_STRETCH_X", "SCREEN_STRETCH_Y", "SCREEN_SCALE_FROM_RIGHT",
+             "SCREEN_SCALE_FROM_BOTTOM", "SCREEN_STRETCH_FROM_RIGHT", "SCREEN_STRETCH_FROM_BOTTOM", "SCREEN_SCALE_AR"}
+
+
+def only_value(text):
+    """Does working out this argument change nothing, and depend on nothing that another argument could change?"""
+    if not text.strip() or re.search(r"\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=|[{};\"'?]", text):
+        return False
+    calls = set(re.findall(r"(%s)\s*\(" % NAME, text))
+    return calls <= CALCULATE and not re.search(r"[\])>]\s*\(", re.sub(r"\(\s*(?:%s)\s*\)\s*\(" % "|".join(sorted(CALCULATE)), "((", text))
+
+
+def struct(text, m):
+    """([(type, name)], [the constructor's order]) of the struct that starts at the match m, or None."""
+    seen = cppscan.blank(text)
+    start = seen.index("{", m.start())
+    body = seen[start + 1:fields.closing(seen, start)]
+    makers = list(re.finditer(r"\b%s\s*\(([^()]*)\)\s*:((?:\s*%s\s*\(\s*%s\s*\)\s*,?)+)\{\s*\}\s*;?" % (m.group(1), NAME, NAME), body))
+    if len(makers) > 1:
+        return None
+    order = None
+    if makers:
+        body = body[:makers[0].start()] + body[makers[0].end():]
+    own = fields.fields_of(re.sub(r"\bpublic\s*:", "", body))
+    if not own or "(" in body or "=" in body or body.split(";")[-1].strip():
+        return None
+    if makers:
+        takes = [re.fullmatch(r"\s*(.*?[\w*\s])\b(%s)\s*" % NAME, p, re.S) for p in makers[0].group(1).split(",")]
+        puts = dict(re.findall(r"(%s)\s*\(\s*(%s)\s*\)" % (NAME, NAME), makers[0].group(2)))  # {field: parameter}
+        if not all(takes) or len(puts) != len(own) or len(makers[0].group(2).split(",")) != len(own):
+            return None
+        takes = [(" ".join(t.group(1).split()), t.group(2)) for t in takes]
+        order = [next((i for i, (t, n) in enumerate(own) if puts.get(n) == p and t == kind), None) for kind, p in takes]
+        if sorted(x for x in order if x is not None) != list(range(len(own))):
+            return None
+    return own, order
+
+
+def heads(seen, short):
+    """[(where the arguments start, where they end, is it a definition?)] of a function's heads, not its calls."""
+    out = []
+    for m in re.finditer(r"(?m)^[ \t]*(?!return\b|else\b)(?:%s[\s*&:<>]+)+?(?:%s::)*%s\s*\(" % (NAME, NAME, re.escape(short)), seen):
+        end = fields.closing(seen, m.end() - 1)
+        after = re.match(r"\s*(?:const\s*)?([{;])", seen[end + 1:])
+        inside = seen[m.end():end].strip()
+        if after and (after.group(1) == "{" or inside == "void" or all(re.match(r"\s*(?:const\s+)?[A-Za-z_][\w:]*[\s*&]+\w*\s*$", p) for p in inside.split(","))):
+            out.append((m.end(), end, after.group(1) == "{"))
+    return out
+
+
+def parameters(text):
+    """[(type, name)] or None"""
+    out = []
+    for p in text.split(","):
+        m = re.fullmatch(r"\s*(.*?[\w*&\s])\b(%s)\s*" % NAME, p, re.S)
+        if not m or not m.group(1).strip():
+            return None
+        out.append((re.sub(r"\s*([*&])\s*", r" \1", " ".join(m.group(1).split())).strip(), m.group(2)))
+    return out
+
+
+def places(old, new, kinds):
+    """For each new parameter the numbers of the old ones that it stands for, or None if they do not fit."""
+    left, out = list(range(len(old))), [None] * len(new)
+    for i, (kind, name) in enumerate(new):
+        if packed_type(kind, kinds) is None:
+            k = next((j for j in left if old[j] == (kind, name)), None)
+            if k is None:
+                return None
+            left.remove(k)
+            out[i] = [k]
+    open_ = [(i, f, t, n) for i, (kind, _) in enumerate(new) if out[i] is None for f, (t, n) in enumerate(kinds[packed_type(kind, kinds)][0])]
+    named = all(sum(old[j] == (t, n) for j in left) == 1 for _, _, t, n in open_) and len({(t, n) for _, _, t, n in open_}) == len(open_)
+    if len(open_) != len(left) or not named and [old[j][0] for j in left] != [t for _, _, t, _ in open_]:
+        return None  # neither the names of the fields nor their order says which is which
+    for at, (i, _, t, n) in enumerate(open_):
+        out[i] = (out[i] or []) + [next(j for j in left if old[j] == (t, n)) if named else left[at]]
+    return out
+
+
+def packed_type(kind, kinds):
+    m = re.fullmatch(r"(?:const )?(%s)(?: &)?" % NAME, kind)
+    return m.group(1) if m and m.group(1) in kinds and (kind.startswith("const ") or not kind.endswith("&")) else None
+
+
+def written(text, a, b, name, kinds):
+    """The values of the fields that a call writes at text[a:b], in the order of the fields, or None."""
+    own, order = kinds[name]
+    m = re.fullmatch(r"\s*(?:(%s)\s*([({])|\{)(.*)[)}]\s*" % re.escape(name), text[a:b], re.S)
+    if not m or (order is None) == (m.group(2) == "("):
+        return None
+    given = [text[i:j] for i, j in fields.arguments(text, a + m.start(3), a + m.end(3))]
+    if len(given) != len(own) or fields.closing(text, a + m.start(3) - 1) != a + m.end(3):
+        return None
+    if order is not None:
+        given = [given[order.index(i)] for i in range(len(own))]
+    return given if all(only_value(g) for g in given) else None
+
+
+def function(texts, name, kinds):
+    """{file: text} with the arguments of this function back in its heads, its body and its calls, or None."""
+    short, out = name.split("::")[-1], {}
+    was, now = [[(f, g) for f, t in texts.items() for g in splits.functions(t[side] or "") if g.name == name] for side in (0, 1)]
+    if len(was) != 1 or len(now) != 1 or any(g.name != name and g.name.split("::")[-1] == short for t in texts.values() for s in t for g in splits.functions(s or "")):
+        return None
+    texts_of_head = []
+    for _, g in (was[0], now[0]):
+        seen = cppscan.blank(g.text)
+        at = re.search(r"\b%s\s*\(" % re.escape(short), seen).end()
+        texts_of_head.append(seen[at:fields.closing(seen, at - 1)])
+    old, new = (parameters(t) for t in texts_of_head)
+    if not old or not new or not any(packed_type(k, kinds) for k, _ in new):
+        return None
+    stands = places(old, new, kinds)
+    if stands is None:
+        return None
+    home, body = now[0]
+    for f, (_, text) in texts.items():
+        seen, changes, done = cppscan.blank(text or ""), [], []
+        for start, end, definition in heads(seen, short):
+            mine = seen[start:end]
+            if definition or parameters(mine) == new:
+                changes.append((start, end, ", ".join("%s %s" % p for p in old)))
+            else:  # a prototype may leave the names out
+                kinds_only = [re.sub(r"\s*([*&])\s*", r" \1", " ".join(p.split())).strip() for p in mine.split(",")]
+                if kinds_only != [k for k, _ in new]:
+                    return None
+                changes.append((start, end, ", ".join(k for k, _ in old)))
+            done.append((start, end))
+        for m in re.finditer(r"\b%s\b" % re.escape(short), seen):
+            p = re.match(r"\s*\(", seen[m.end():])
+            if p and m.end() + p.end() in [s for s, _ in done]:
+                continue
+            line = seen[seen.rfind("\n", 0, m.start()) + 1:m.start()]
+            if not p or line.lstrip().startswith("#") or re.search(r"\\\s*$", seen[m.end():].split("\n", 1)[0]):
+                return None  # its address, or a macro
+            first = m.end() + p.end()
+            last = fields.closing(seen, first - 1)
+            args = fields.arguments(seen, first, last)
+            if len(args) != len(new):
+                return None
+            values = [None] * len(old)
+            for (a, b), (kind, _), to in zip(args, new, stands):
+                t = packed_type(kind, kinds)
+                got = written(seen, a, b, t, kinds) if t else [seen[a:b]]
+                if got is None or not t and not only_value(got[0]):
+                    return None
+                for k, v in zip(to, got):
+                    values[k] = " ".join(v.split())
+            changes.append((first, last, ", ".join(values)))
+        if f == home:
+            start = (text or "").index(body.text)
+            if text.count(body.text) != 1:
+                return None
+            first = seen.index("{", next(e for s, e, d in heads(seen, short) if d and start <= s < start + len(body.text)))
+            last = fields.closing(seen, first)
+            inside = seen[first:last]
+            for (kind, p), to in zip(new, stands):
+                t = packed_type(kind, kinds)
+                if not t:
+                    continue
+                names = [n for _, n in kinds[t][0]]
+                for k in to:  # an old name that now means something else
+                    rest = re.sub(r"(?<![\w.>])(?:%s)\s*\.\s*\w+" % "|".join(re.escape(n) for x, n in new if packed_type(x, kinds)), "", inside)
+                    if re.search(r"(?<![\w.>])%s\b(?!\s*::)" % re.escape(old[k][1]), rest):
+                        return None
+                for r in re.finditer(r"(?<![\w.>])%s\b" % re.escape(p), inside):
+                    n = re.match(r"\s*\.\s*(\w+)\b(?!\s*\()", inside[r.end():])
+                    if not n or n.group(1) not in names or re.search(r"(?<!&)&\s*$", inside[:r.start()]):
+                        return None
+                    changes.append((first + r.start(), first + r.end() + n.end(), old[to[names.index(n.group(1))]][1]))
+        flat = sorted(changes)
+        if any(a[1] > b[0] for a, b in zip(flat, flat[1:])):
+            return None  # a call within a call
+        for start, end, x in reversed(flat):
+            text = fields.in_place(text, start, end, x)
+        out[f] = text
+    return out
+
+
+def unpacked(texts):
+    """{file: (before, after)} -> the same, with the arguments back in every function where that is certain."""
+    kinds, all_before = {}, "\n".join(cppscan.blank(b or "") for b, _ in texts.values())
+    if any(re.search(r"\bCVector2D\b", a or "") for _, a in texts.values()):
+        kinds["CVector2D"] = VECTOR
+    found = collections.Counter()
+    for _, after in texts.values():
+        for m in re.finditer(r"\bstruct\s+(%s)\s*\{" % NAME, cppscan.blank(after or "")):
+            if not re.search(r"\b%s\b" % m.group(1), all_before):
+                found[m.group(1)] += 1
+                try:
+                    it = struct(after, m)
+                except (ValueError, IndexError):
+                    it = None
+                if it and found[m.group(1)] == 1:
+                    kinds[m.group(1)] = it
+                else:
+                    kinds.pop(m.group(1), None)
+    if not kinds:
+        return texts
+    word = re.compile(r"\b(?:%s)\b" % "|".join(kinds))
+    names = sorted({g.name for _, a in texts.values() for g in splits.functions(a or "") if word.search(cppscan.blank(g.text).split("{")[0])})
+    for name in names:
+        try:
+            got = function(texts, name, kinds)
+        except (ValueError, IndexError, StopIteration, AttributeError):
+            got = None
+        if got:
+            texts = {f: (b, got.get(f, a)) for f, (b, a) in texts.items()}
+    return texts

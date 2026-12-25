@@ -1894,6 +1894,107 @@ class Splits(unittest.TestCase):
                 ("is declared in src/v/Bus.h, too", dict(others={"src/v/Bus.h": "struct count {\n\tint n;\n};\n"}))):
             self.assertIn(why, self.opened(**kw) or "accepted", kw)
 
+    def test_old_warnings_are_counted_on_the_mac(self):
+        """The original gives one warning twice: with both in the parts, it is old there too."""
+        calls = []
+
+        def run(cmd, **k):
+            calls.append(cmd)
+            here = os.path.join(k["cwd"], "..", "src", "v", "before_split_Car.cpp")
+            said = 'echo Car.cpp\nclang++ -MD -MP -DX="a b" -Wall -o "obj/Car.o" -MF "obj/Car.d" -c "../src/v/Car.cpp"\nclang++ -o "obj/Bus.o" -c "../src/v/Bus.cpp"\n'
+            if cmd[0] != "make":
+                with open(here) as f:
+                    self.assertEqual(f.read(), "old text")
+                said = "".join("../src/v/before_split_Car.cpp:%d:5: warning: %s [-Wformat]\n" % x for x in ((3, "format"), (9, "format"), (9, "format"), (12, "other")))
+            return mock.Mock(stdout=said, returncode=0)
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "src", "v"))
+            os.makedirs(os.path.join(d, "build"))
+            real = splits.make_says
+            with mock.patch.object(splits.machine, "REPO", d), mock.patch.object(splits.machine, "WINDOWS", False), mock.patch.object(splits, "text_of", lambda f, c: "old text"), \
+                    mock.patch.object(splits, "make_says", lambda t, f: real(t, f, run)):
+                self.assertEqual(splits.warnings_before("c", "src/v/Car.cpp", "format [-Wformat]"), 2)
+                self.assertEqual(splits.warnings_before("c", "src/v/Car.cpp", "other [-Wformat]"), 1)
+                self.assertEqual(splits.warnings_before("c", "src/v/Car.cpp", "new [-Wformat]"), 1)
+                self.assertEqual(splits.warnings_before("c", "src/v/Van.cpp", "format [-Wformat]"), 1)  # make does not know it
+            self.assertEqual(os.listdir(os.path.join(d, "src", "v")), [])
+        self.assertEqual(calls[1], ["clang++", "-DX=a b", "-Wall", "-c", "-fsyntax-only", "../src/v/before_split_Car.cpp"])
+
+    TABLE = "static const float aSpeed[] = {\n\t1.0f, -2.5f, // slow\n\tMAX_SPEED\n};\n"
+    READS = "void\ntwo(int n)\n{\n\tGo(aSpeed[n] + *aSpeed);\n}\n"
+
+    def table(self, header="extern const float aSpeed[];\n", old=None, now=None, two=None, **more):
+        old = self.TABLE if old is None else old
+        return self.opened(header="#pragma once\n" + header, old=old, variables=old.replace("static ", "", 1) if now is None else now, two=two or self.READS, **more)
+
+    def test_a_shared_table(self):
+        """A `static const` table of plain numbers may lose its `static`, too."""
+        self.assertIsNone(self.table())
+        self.assertEqual(splits.SHARED, ["aSpeed"])
+        self.assertIsNone(self.table("extern const uint8 aSpeed[2][3];\n", "static const uint8 aSpeed[2][3] = { { 1, 2, 3 }, { 4, 5, 6 } };\n"))
+        self.assertIsNone(self.table(two=self.READS.replace("Go(", "if(n && aSpeed[1] > 0.0f)\n\t\tn = n * aSpeed[2];\n\tGo(")))
+        for why, kw in (
+                ("another type or #if", dict(header="extern const double aSpeed[];\n")),
+                ("another type or #if", dict(header="extern const float aSpeed[4];\n")),
+                ("another type or #if", dict(header="extern float aSpeed[];\n")),
+                ("without a value", dict(header="extern const float aSpeed;\n")),
+                ("without a value", dict(header="extern const float aSpeed[] = { 1.0f };\n")),
+                ("without a value", dict(header="extern const float *aSpeed[];\n", old="static const float *aSpeed[] = { nil };\n")),
+                ("without a value", dict(header="extern const char *const aSpeed[];\n", old="static const char *const aSpeed[] = { \"a\" };\n")),
+                ("without a value", dict(header="extern const CVector aSpeed[];\n", old="static const CVector aSpeed[] = { 1 };\n")),
+                ("no constant", dict(old=self.TABLE.replace("MAX_SPEED", "Fastest()"))),
+                ("no constant", dict(old=self.TABLE.replace("MAX_SPEED", "gFastest"))),
+                ("keep the definition as it was", dict(now=self.TABLE.replace("static ", "").replace("-2.5f", "2.5f"))),
+                ("keep the definition as it was", dict(now="")),
+                ("no plain static variable", dict(old="float aSpeed[] = { 1.0f };\n", now="float aSpeed[] = { 1.0f };\n", header="extern const float aSpeed[];\n")),
+                ("no plain static variable", dict(two="const float aSpeed[] = { 1.0f };\n" + self.READS)),
+                ("is also declared in two", dict(two=self.READS.replace("int n", "int n, float *aSpeed"))),
+                ("is also declared in two", dict(two=self.READS.replace("Go(", "const float aSpeed[2] = { 0.0f };\n\tGo("))),
+                ("is also declared in two", dict(two=self.READS.replace("Go(", "for(float *aSpeed = Get(); n;)\n\tGo("))),
+                ("is also declared in two", dict(two=self.READS.replace("Go(", "int k, aSpeed[2];\n\tGo("))),
+                ("is declared in src/v/Bus.cpp, too", dict(others={"src/v/Bus.cpp": "float aSpeed[3];\n"})),
+                ("address of the table", dict(two=self.READS.replace("Go(", "if(gTable == aSpeed)\n\t\tGo("))),
+                ("address of the table", dict(two=self.READS.replace("Go(", "if(aSpeed != gTable)\n\t\tGo("))),
+                ("address of the table", dict(two=self.READS.replace("Go(", "Keep(&aSpeed);\n\tGo(")))):
+            self.assertIn(why, self.table(**kw) or "accepted", kw)
+        name = "extern const float rwBusy[];\n"
+        self.assertIn("rwBusy is a name in vendor/rw.h", self.table(name, self.TABLE.replace("aSpeed", "rwBusy"), two=self.READS.replace("aSpeed", "rwBusy")))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_tables_from_a_header(self):
+        """`static char names[][9]` in a header: both parts have one, which is fine if nobody writes to it."""
+        see = lambda t: identical.compile_text(compiler(), "src/renderer/Sprite.cpp", t, identical.pieces, " /Od")  # noqa: E731
+        head = 'bool Open(const char *f, int n); bool Open(int k); void Fill(char *f); int Say(const char *f, ...); void Pick(char *f); int Pick(const char *f); static char names[][9] = { "one", "two" }; '
+
+        def go(two, table=head, changed=()):
+            one = "bool F(int i) { return Open(names[i], 3); } "
+            before, texts = see((table + one + two).encode()), {"a.cpp": one, "b.cpp": two}
+            units = {f: ((table + t).encode(), see) for f, t in texts.items()}
+            parts = {f: see(t) for f, (t, _) in units.items()}
+            tables = identical.header_tables(before, parts, units, texts, changed)
+            said = identical.split_differences(before, parts, {"F", "G"}, (), tables)
+            self.assertEqual(len(tables), 0 if said else 1, (two, said))
+            return "; ".join(said)
+        self.assertEqual(go("bool G(int i) { return Open(names[i], 3); }"), "")
+        self.assertEqual(go("int G(int i) { return Say(\"%s\", names[i]); }"), "")
+        for two in ("bool G(int i) { names[i][0] = 'x'; return Open(names[i], 3); }", "void G(int i) { Fill(names[i]); }", "void G(int i) { Fill((char*)names[i]); }",
+                    "void G(int i) { Fill((char*)(names[i])); }", "void G(int i) { Pick(names[i]); }", "char *G(int i) { return names[i]; }", "bool G(char *s) { return s == names[1]; }",
+                    "void *G() { return &names; }", "void *G() { return names; }", "int G(int i) { char *p = names[i]; *p = 'x'; return Say(names[i]); }", "int G(int i) { return Say(names[i] + 1); }"):
+            self.assertIn("names is there 2 times", go(two), two)
+        self.assertIn("names is there 2 times", go("bool G(int i) { return Open(names[i], 3); }", changed=["static char names[][9];"]))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_a_shared_table_in_the_compiled_code(self):
+        see = lambda t: identical.compile_text(compiler(), "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        use = " extern const float v[]; float F(int n) { return v[n] * 2.0f; } "
+        old = see("static const float v[] = { 1.0f, 2.5f };" + use.replace("extern const float v[];", ""))
+        whole, part = see(use.split("float F")[0] + "const float v[] = { 1.0f, 2.5f };" + " int G() { return 1; }"), see(use)
+        self.assertIsNone(identical.wrongly_opened(old, {"a.cpp": whole, "b.cpp": part}, ["v"]))
+        differ = lambda a, b: identical.split_differences(old, {"a.cpp": a, "b.cpp": b}, {"F", "G"})  # noqa: E731
+        self.assertEqual([d for d in differ(whole, part) if "G" not in d], [])
+        wrong = see(use.split("float F")[0] + "const float v[] = { 1.0f, 2.0f };" + " int G() { return 1; }")
+        self.assertNotEqual([d for d in differ(wrong, part) if "G" not in d], [])
+
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_shared_variables_in_the_compiled_code(self):
         """The same names and values with and without `static`; no constructor, no destructor, no computed value."""
@@ -2597,7 +2698,7 @@ class Logic(unittest.TestCase):
         for found, read, bad in ((["x"], False, 1), ([], False, 0), (["x"], True, 0)):
             with mock.patch.object(replayed, "show", lambda c, f: self.F), mock.patch.object(replayed.splits, "text_of", lambda f, t: self.F), \
                     mock.patch.object(replayed, "state", lambda f, b: {}), mock.patch.object(replayed, "folders", lambda b, t: lambda: None), \
-                    mock.patch.object(replayed.unset, "has_rule", lambda t: False), mock.patch.object(replayed, "reads_unset", lambda *a: []), \
+                    mock.patch.object(replayed.unset, "has_rule", lambda t: False), mock.patch.object(replayed, "reads_unset", lambda *a, **k: []), \
                     mock.patch.object(replayed, "carry", lambda *a: ([], [line])), mock.patch.object(replayed, "cannot_run", lambda *a: []), \
                     mock.patch.object(logic, "check", lambda *a: found), mock.patch.object(logic, "was_read", lambda t: read):
                 self.assertEqual(len(replayed.check(["a.cpp"], "HEAD", "HEAD")[0]), bad)
@@ -4633,6 +4734,162 @@ class WholeCaseInARound(unittest.TestCase):
                 self.assertEqual([bad in w for w in self.go(message.replace("Recipe: C", "Recipe: " + recipe), case="x", back=back)], [True] if bad else [], (problems, back, recipe))
 
 
+class PackedArguments(unittest.TestCase):
+    """packed.py: a function whose arguments a step packs into a struct is compared with them written out."""
+    OLD = """static void Draw(float x, float y, uint8 a);
+
+static void
+Draw(float x, float y, uint8 a)
+{
+	if(x > 1.0f)
+		Put(x, y * 2.0f);
+	Shade(a);
+}
+
+void
+Show(int n)
+{
+	Draw(gX, gY + 1.0f, 255);
+	if(n > 3)
+		Draw(SCREEN_SCALE_X(4.0f), Abs(gY), n);
+}
+"""
+    NEW = """static void Draw(const CVector2D &pos, uint8 a);
+
+static void
+Draw(const CVector2D &pos, uint8 a)
+{
+	if(pos.x > 1.0f)
+		Put(pos.x, pos.y * 2.0f);
+	Shade(a);
+}
+
+void
+Show(int n)
+{
+	Draw(CVector2D(gX, gY + 1.0f), 255);
+	if(n > 3)
+		Draw(CVector2D(SCREEN_SCALE_X(4.0f), Abs(gY)), n);
+}
+"""
+    STRUCT = "struct CSpot {\n\tfloat x, y;\n\tCSpot(float x, float y) : x(x), y(y) {}\n};\n"
+
+    def go(self, new, old=None, more=()):
+        import logic
+        texts = {"a.cpp": (old or self.OLD, new)}
+        texts.update(more)
+        return logic.check(list(texts), "HEAD", None, texts_of=texts)
+
+    def swap(self, text, *pairs):
+        for a, b in pairs:
+            self.assertIn(a, text)
+            text = text.replace(a, b)
+        return text
+
+    def own(self, struct, *pairs):
+        return struct + self.swap(self.NEW, ("CVector2D", "CSpot"), *pairs)
+
+    def test_right_steps(self):
+        import packed
+        self.assertEqual(packed.unpacked({"a.cpp": (self.OLD, self.NEW)})["a.cpp"][1], self.OLD)
+        self.assertEqual(self.go(self.NEW), [])
+        self.assertEqual(self.go(self.own("struct CSpot {\n\tfloat x;\n\tfloat y;\n\tCSpot(float x, float y) : x(x), y(y) {}\n};\n")), [])
+        plain = "struct CSpot {\n\tfloat x;\n\tfloat y;\n};\n"
+        self.assertEqual(self.go(self.own(plain, ("CSpot(gX, gY + 1.0f)", "{ gX, gY + 1.0f }"), ("CSpot(SCREEN_SCALE_X(4.0f), Abs(gY))", "{ SCREEN_SCALE_X(4.0f), Abs(gY) }"))), [])
+        # by value, the function may change it as it could change its arguments
+        self.assertEqual(self.go(self.swap(self.NEW, ("const CVector2D &pos", "CVector2D pos"), ("\tShade(a);", "\tpos.x = 2.0f;\n\tShade(a);")),
+                                 self.swap(self.OLD, ("\tShade(a);", "\tx = 2.0f;\n\tShade(a);"))), [])
+
+    def test_a_caller_in_another_file(self):
+        old = "void\nOther(void)\n{\n\tDraw(gZ, 3.0f, 9);\n}\n"
+        right = self.swap(old, ("gZ, 3.0f", "CVector2D(gZ, 3.0f)"))
+        self.assertEqual(self.go(self.NEW, more={"b.cpp": (old, right)}), [])
+        self.assertNotEqual(self.go(self.NEW, more={"b.cpp": (old, self.swap(right, ("gZ, 3.0f", "3.0f, gZ")))}), [])
+        self.assertNotEqual(self.go(self.NEW, more={"b.cpp": (old, old)}), [])
+
+    def test_faults(self):
+        spot = "struct CSpot {\n\tfloat x;\n\tfloat y;\n\tCSpot(float x, float y) : x(x), y(y) {}\n};\n"
+        wrong = [self.swap(self.NEW, pair) for pair in (
+            ("CVector2D(gX, gY + 1.0f)", "CVector2D(gY + 1.0f, gX)"), ("gY + 1.0f)", "gY + 2.0f)"), ("Put(pos.x, pos.y * 2.0f)", "Put(pos.y, pos.x * 2.0f)"),
+            ("if(pos.x", "if(pos.y"), ("Abs(gY)", "Next(gY)"), ("Abs(gY)", "gY++"), ("CVector2D(gX, gY + 1.0f)", "gSpot"), ("Shade(a);", "Shade(a);\n\tKeep(&pos);"),
+            ("Shade(a);", "Shade(a + pos.Magnitude());"), ("CVector2D(gX, gY + 1.0f), 255", "CVector2D(gX, gY + 1.0f), Next()"),
+            ("CVector2D(gX, gY + 1.0f)", "CVector2D(gX)"), ("uint8 a", "int a"))]
+        wrong += [self.own(s) for s in (
+            spot.replace("x(x), y(y)", "x(y), y(x)"), spot.replace("float x;", "int x;"), spot.replace("CSpot(float x", "CSpot(int x"), spot.replace("{}", "{ gN++; }"),
+            spot.replace("float y;\n", "float y;\n\t~CSpot() { gN++; }\n"), spot.replace("y(y)", "y(y + 1.0f)"), spot.replace(", y(y)", ""), spot.replace("float x;", "float &x;"))]
+        for new in wrong:
+            self.assertNotEqual(self.go(new), [], new)
+        # a name that the function used for something else, too
+        old = self.swap(self.OLD, ("\tShade(a);", "\tShade(a + gX);")).replace("gX", "x0")
+        self.assertNotEqual(self.go(self.swap(self.NEW, ("\tShade(a);", "\tShade(a + x);")).replace("gX", "x0"), old), [])
+
+
+class CheckedVariables(unittest.TestCase):
+    """unset.checked(): a person has read that a variable is always set where it is read."""
+    OLD = """void
+CAutomobile::PreRender(void)
+{
+	uint8 r1;
+	switch(kind){
+	case 1: r1 = 255; break;
+	case 2: r1 = 0; break;
+	}
+	if(lights){
+		Glare(pos, 3);
+		Flash();
+	}
+	Corona(r1);
+}
+"""
+    BLOCK = "\t\tGlare(pos, 3);\n\t\tFlash();\n"
+    HELPER = "static void\nShowGlare(int pos)\n{\n\tGlare(pos, 3);\n\tFlash();\n}\n\n"
+
+    def go(self, new, listed=("r1",), then=None, function="CAutomobile::PreRender", old=None, warned=("r1",)):
+        import unset
+        old = old or self.OLD
+        rows = [{"file": "a.cpp", "function": function, "variable": v, "commit": "c", "reason": "read"} for v in listed]
+        name = "CAutomobile::PreRender"
+        with mock.patch.object(unset, "list_of_checked", lambda: rows), mock.patch.object(unset, "warned", lambda cc, root, f: {name: list(warned)}), \
+                mock.patch.object(unset.guard, "git", lambda *a: then or self.OLD), mock.patch.object(unset.splits, "root", lambda f: f):
+            return unset.checked(None, "old", "new", "a.cpp", name, unset.cppscan.functions(old), unset.cppscan.functions(new))
+
+    def step(self, call="\t\tShowGlare(pos);\n", helper=None):
+        return (helper or self.HELPER) + self.OLD.replace(self.BLOCK, call)
+
+    def test_it(self):
+        self.assertTrue(self.go(self.step()))
+        # lines that do not name the variable may have changed since a person read the function
+        self.assertTrue(self.go(self.step(), then=self.OLD.replace("lights", "bLightsOn").replace("r1 = 0;", "r1  =  0; /* off */")))
+
+    def test_faults(self):
+        self.assertFalse(self.go(self.step(), listed=()))
+        self.assertFalse(self.go(self.step(), listed=("r2",)))
+        self.assertFalse(self.go(self.step(), warned=("r1", "r2")), "one of two is not on the list")
+        self.assertFalse(self.go(self.step(), function="CBoat::PreRender"))
+        self.assertFalse(self.go(self.step(), then=self.OLD.replace("r1 = 0;", "r1 = 7;")), "read before a line with it changed")
+        self.assertFalse(self.go(self.step(), then=self.OLD.replace("\tcase 2: r1 = 0; break;\n", "")), "read before a line with it was added")
+        self.assertFalse(self.go(self.step(helper=self.HELPER.replace("Flash();", "Flash(r1);"))), "the helper uses it")
+        self.assertFalse(self.go(self.step("\t\tShowGlare(r1);\n")), "the helper gets it")
+        self.assertFalse(self.go(self.step("\t\tShowGlare(pos + (int)r1);\n")))
+        self.assertFalse(self.go(self.step("\t\tr1 = ShowGlare(pos);\n")), "the helper sets it")
+        self.assertFalse(self.go(self.step("\t\tShowGlare(pos);\n\t\tuint8 &red = r1;\n")), "another name")
+        self.assertFalse(self.go(self.step("\t\tShowGlare(pos);\n\t\tRead(&r1);\n")))
+        self.assertFalse(self.go(self.OLD.replace("lights", "bLightsOn")), "a step without a new function")
+        self.assertFalse(self.go(self.step().replace("case 2: r1 = 0; break;", "case 2: break;")), "the step changes a line with it")
+
+    def test_never_for_those_known_to_be_unset(self):
+        import unset
+        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender"}):
+            self.assertFalse(self.go(self.step()))
+
+    def test_the_list(self):
+        """Each entry still stands: a person read the lines that this version has."""
+        import unset
+        for r in unset.list_of_checked():
+            self.assertTrue(unset.touching(next(f.text for f in unset.cppscan.functions(unset.guard.git("show", "%s:%s" % (r["commit"], r["file"])).replace("\r\n", "\n"))
+                                                if f.name == r["function"]), r["variable"]), r)
+
+
 class WholeCase(unittest.TestCase):
     """Recipe C: a case of a big switch becomes a member function."""
     CASE = "\t{\n\t\tif(m_a){\n\t\t\tfor(int i = 0; i < 3; i++){\n\t\t\t\tif(d.x > i) break;\n\t\t\t\tif(i == m_b) continue;\n\t\t\t}\n#ifdef PORTS\n\t\t\tGo(m_a, \"a b\");\n#endif\n\t\t}else\n\t\t\tStop();\n\t\tbreak;\n\t}\n"
@@ -4693,6 +4950,30 @@ class WholeCase(unittest.TestCase):
                          ("\t\treturn true;\n}", "}"), ("if(d.x > i) break;", "if(d.x > i) return true;")):
             self.assertIn("REFUSED", self.go(old, self.swap(new, was, now)), was)
         self.assertIn("REFUSED", self.go(old, new.replace("if(!Guard(d))\n\t\t\treturn;", "Guard(d);")))
+
+    def test_a_case_that_returns_literals(self):
+        """As in the script files: `return 0;` at the end of each case, `return 1;` on the way."""
+        case = "\t{\n\t\tCollect(1);\n\t\tif(m_a)\n\t\t\treturn 1;\n\t\tfor(int i = 0; i < 3; i++)\n\t\t\tif(m_b == i) break;\n\t\treturn -1;\n\t}\n"
+        old = "int8\nCPed::Order(int32 d)\n{\n\tswitch(d){\n\tcase NONE:\n\t\treturn 0;\n\tcase WAIT:\n" + case + "\tdefault:\n\t\tbreak;\n\t}\n\treturn -1;\n}\n"
+        helper = "int8\nCPed::Guard(int32 d)\n" + case[1:].replace("\t}\n", "}\n") + "\n"
+        new = helper + old.replace(case, "\t\treturn Guard(d);\n")
+        self.assertEqual(self.go(old, new), "case WAIT :")
+        for was, now, why in (("return Guard(d);", "Guard(d);\n\t\tbreak;", "the call is `return Guard"), ("return Guard(d);", "if(!Guard(d))\n\t\t\treturn 0;\n\t\tbreak;", "REFUSED"),
+                              ("return Guard(d);", "return -Guard(d);", "REFUSED"), ("return Guard(d);", "return Guard(d);\n\t\tbreak;", "behind the call"),
+                              ("int8\nCPed::Guard", "int32\nCPed::Guard", "has to return `int8`"), ("int8\nCPed::Guard", "bool\nCPed::Guard", "has to return `int8`"),
+                              ("return 1;", "return 0;", "not the words"), ("return -1;\n}\n\n", "return 1;\n}\n\n", "not the words"), ("Guard(int32 d)\n", "Guard(int32 d) const\n", "not be const")):
+            said = self.go(old, self.swap(new, was, now))
+            self.assertIn("REFUSED", said)
+            self.assertIn(why, said, now)
+        both = lambda was, now: self.go(self.swap(old, was, now), self.swap(new, was, now))  # noqa: E731
+        self.assertIn("a `break;` leaves it", both("\t\tif(m_a)\n\t\t\treturn 1;", "\t\tif(m_a)\n\t\t\tbreak;"))
+        self.assertIn("no literal", both("return 1;", "return m_a;"))
+        self.assertIn("no literal", both("return 1;", "return Next();"))
+        self.assertIn("no literal", both("return 1;", "return;"))
+        self.assertIn("run on into the next", both("== i) break;\n\t\treturn -1;", "== i) break;\n\t\tif(m_c) return -1;"))
+        self.assertIn("run on into the next", both("== i) break;\n\t\treturn -1;", "== i) break;\n#ifdef PORTS\n\t\treturn -1;\n#endif"))
+        # the case before it runs on into it
+        self.assertIn("run on into this one", self.go(self.swap(old, "\t\treturn 0;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT"), self.swap(new, "\t\treturn 0;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT")))
 
     def test_other_words(self):
         for was, now in (("i < 3", "i <= 3"), ('"a b"', '"a  b"'), ("#ifdef PORTS", "#ifndef PORTS"), ("\t\t\tStop();\n}\n", "\t\t\tStop();\n\t\tStop();\n}\n"),

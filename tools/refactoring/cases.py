@@ -4,12 +4,15 @@
     python tools/refactoring/cases.py COMMIT
 
 In the switch, `case A: ... break;` becomes `case A: DoA(x); break;`, or, if the case has a bare `return;`,
-`case A: if(!DoA(x)) return; break;`. Then this has to hold:
+`case A: if(!DoA(x)) return; break;`. If every way through it ends in a `return` with a literal, as
+in the script files, it becomes `case A: return DoA(x);`. Then this has to hold:
 
   - the case ends in `break;` or `return;`, and the one before it does, too, so nothing runs on into it or out of it;
   - no `goto`, no label, and no `continue` that belongs to a loop around the switch;
   - the function has the same words. Only a `break;` that leaves the switch is `return true;` there and a
-    `return;` is `return false;`; without any `return;` the function is void and that `break;` a bare `return;`;
+    `return;` is `return false;`; without any `return;` the function is void and that `break;` a bare `return;`.
+    Where the case returns literals nothing changes at all: no `break;` may leave the switch, the last statement
+    is a `return`, and the function has the type of the old one;
   - with an #if in it, each branch is read by itself, since two of them may open the same bracket. All of them have
     to agree on where the case ends and on what each word becomes;
   - at most four parameters, which have the names of the variables they get;
@@ -33,8 +36,20 @@ WORD = re.compile(r'''\s+|//[^\n]*|/\*.*?\*/|(\#(?:[^\n\\]|\\.)*|"(?:[^"\\]|\\.)
 CLOSES = {"(": ")", "{": "}", "[": "]"}
 
 
+LITERAL = re.compile(r"-?(?:\d+|0[xX][0-9a-fA-F]+)|-?(?:\d+\.\d*|\.\d+)f?|true|false|nil|NULL")
+VALUE = "value"  # what turned() says of a case that returns literals
+
+
 class Refused(Exception):
     pass
+
+
+def valued(t):
+    """Does a `return` here give a value back? All of them have to give a literal then."""
+    found = [t[k + 1:t.index(";", k)] for k, w in enumerate(t) if w == "return"]
+    if any(found) and not all(LITERAL.fullmatch("".join(v)) for v in found):
+        raise Refused("the case returns a value that is no literal, or only sometimes")
+    return any(found)
 
 
 def words(text):
@@ -208,7 +223,7 @@ def leaves(t):
 
 def turned(t):
     """(the words that the new function has to have, does it return bool?) for the statements of a case."""
-    places, becomes, gives = None, {}, "return" in t
+    places, becomes, gives = None, {}, VALUE if valued(t) else "return" in t
     for v in every(t):
         at = inner(v)
         if places not in (None, at):
@@ -228,8 +243,6 @@ def turned_version(t, gives):
     if "goto" in t or any(re.match(r"[A-Za-z_]\w*$", w) and w != "default" and t[k + 1:k + 2] == [":"] and (not k or t[k - 1] in (";", "{", "}", ":", AWAY) or t[k - 1][0] == "#")
                           for k, w in enumerate(t)):
         raise Refused("the case has a goto or a label")
-    if any(w == "return" and t[k + 1] != ";" for k, w in enumerate(t)):
-        raise Refused("the case returns a value")
     out = [[w] for w in t]
 
     def walk(i, end, mine, turn):
@@ -245,9 +258,11 @@ def turned_version(t, gives):
                 continue
             if t[i] == "continue" and not turn:
                 raise Refused("the case has a `continue` of a loop around the switch")
+            if t[i] == "break" and mine and gives == VALUE:
+                raise Refused("the case returns a value, but a `break;` leaves it, too")
             if t[i] == "break" and mine:
                 out[i] = ["return", "true"] if gives else ["return"]
-            elif t[i] == "return":
+            elif t[i] == "return" and gives != VALUE:
                 out[i] = ["return", "false"]
             i += 1
     walk(0, len(t), True, False)
@@ -285,6 +300,23 @@ def whole_case(a, start):
     return first, inside, last
 
 
+def kind(t):
+    """The words of the type that a definition returns: those before `Class::Name(`."""
+    k = t.index("(") - 1
+    while t[k - 1:k] == ["::"]:
+        k -= 2
+    return t[:k]
+
+
+def ends_in_return(t):
+    """Is the last statement of a case a `return`, inside its brackets if it has some?"""
+    t, i, last = unwrapped([w for w in t if w != AWAY]), 0, []
+    while i < len(t):
+        k = statement(t, i)
+        last, i = t[i:k], k
+    return ends_in_return(last[1:-1]) if last[:1] == ["{"] else last[:1] == ["return"]
+
+
 def compare(old, new, helper, name):
     """The words of the case labels. `old`, `new`: the function with the switch, `helper`: the new one's text."""
     a, b, h = words(old), words(new), words(helper)
@@ -294,13 +326,15 @@ def compare(old, new, helper, name):
     k, end = at[0], past(b, at[0] + 1)
     given = b[k + 2:end - 1]
     asks = b[k - 3:k] == ["if", "(", "!"]
-    start, stop = (k - 3, end + 1) if asks else (k, end)
+    hands = not asks and b[k - 1:k] == ["return"]  # the value on: `return DoA(x);`
+    start, stop = (k - 3, end + 1) if asks else (k - hands, end)
     if asks and b[end:end + 3] != [")", "return", ";"] or not asks and b[end:end + 1] != [";"]:
         raise Refused("the call is neither `%s(...);` nor `if(!%s(...)) return;`" % (name, name))
     stop = end + 3 if asks else end + 1
-    if b[stop:stop + 2] != ["break", ";"]:
-        raise Refused("no `break;` after the call")
-    stop += 2
+    if not hands:
+        if b[stop:stop + 2] != ["break", ";"]:
+            raise Refused("no `break;` after the call")
+        stop += 2
     if a[:start] != b[:start]:
         raise Refused("something else changed in front of the call")
     places = {whole_case(v, start) for v in alike(a)}
@@ -312,11 +346,19 @@ def compare(old, new, helper, name):
     if not all(leaves(v) for v in every(a[inside:last])):
         raise Refused("the case may run on into the next one")
     right, gives = turned(a[inside:last])
-    if gives != asks:
+    if (gives == VALUE) != hands:
+        raise Refused("the case returns literals, so the call is `return %s(...);`" % name if gives == VALUE else "the case returns no literal on every way")
+    if not hands and gives != asks:
         raise Refused("the case has a `return;`, so the call is `if(!%s(...)) return;`" % name if gives else "the case has no `return;`, so the function is void")
     k = h.index("(")
     head_end = past(h, k)
-    if h[head_end:head_end + 1] != ["{"] or ("bool" if gives else "void") not in h[:k]:
+    if hands:
+        kinds = [[w for w in kind(t) if w not in ("static", "virtual", "inline")] for t in (a, h)]
+        if h[head_end:head_end + 1] != ["{"] or kinds[0] != kinds[1]:
+            raise Refused("%s has to return `%s`, as the old function, and not be const" % (name, " ".join(kinds[0])))
+        if any(not ends_in_return(v) for v in every(a[inside:last])):
+            raise Refused("a way through the case does not end in `return`")
+    elif h[head_end:head_end + 1] != ["{"] or ("bool" if gives else "void") not in h[:k]:
         raise Refused("%s has to be %s and not const" % (name, "bool" if gives else "void"))
     named = parameters(h[k + 1:head_end - 1])
     if len(named) > MOST:
