@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:34 NOT IDENTICAL `e75cc1ec2412e9cf6a6b583a5cf3ee07f4e445c2` refactor(AudioLogicPedTalkSpecial): simplify cAudioManager::GetSpecialCharacterTalkSfx: not the same code in src/audio/AudioLogicPedTalkSpecial.cpp: cAudioManager::GetSpecialCharacterTalkSfx differs
 - 2026-12-25 10:33 NOT IDENTICAL `8f4b899a0d79ecc77c1f4ed81ae77a59921efa95` refactor(Script5): simplify CTheScripts::SaveAllScripts: not the same code in src/control/Script5.cpp: ?GetJustIndex_NoFreeAssert@?$CPool@VCTreadable@@V1@@@QEAAHPEAVCTreadable@@@Z is new; CTheScripts::SaveAllScripts differs; SaveInvisibilitySettings is new
 - 2026-12-25 10:32 NOT IDENTICAL `a997a310addcdc1ded33d706495ae7d2b69e9c74` refactor(PolRadio): simplify cAudioManager::SetupCrimeReport: not the same code in src/audio/PolRadio.cpp: cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is gone
 - 2026-12-25 10:31 NOT IDENTICAL `7894c29127099bebba61b8afca31da8654b7d1ff` refactor(sampman_oal): simplify cSampleManager::InitialiseChannel: src/audio/sampman_oal.cpp cSampleManager::InitialiseChannel: `addr` may be unset where ResetChannelToSample() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was
