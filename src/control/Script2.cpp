@@ -94,6 +94,19 @@ int8 CRunningScript::AddBlipForCar()
 	return 0;
 }
 
+int8 CRunningScript::AddBlipForChar()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	// Useless call.
+	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
+	int handle = CRadar::SetEntityBlip(BLIP_CHAR, ScriptParams[0], 1, BLIP_DISPLAY_BOTH);
+	ReturnBlipOfNormalSize(handle);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -656,17 +669,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_ADD_BLIP_FOR_CAR:
 		return AddBlipForCar();
 	case COMMAND_ADD_BLIP_FOR_CHAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		// Useless call.
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int handle = CRadar::SetEntityBlip(BLIP_CHAR, ScriptParams[0], 1, BLIP_DISPLAY_BOTH);
-		ReturnBlipOfNormalSize(handle);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddBlipForChar();
 	case COMMAND_ADD_BLIP_FOR_OBJECT:
 	{
 		CollectParameters(&m_nIp, 1);
