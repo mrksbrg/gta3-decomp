@@ -1191,6 +1191,18 @@ ArrestsPlayer(CPed *ped, float distWithTargetSc)
 	return false;
 }
 
+static void
+ShootWhenLineIsClear(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc, float maxDistToKeep)
+{
+	CEntity *foundEnt = FindEntityInLineOfFire(ped, wepInfo);
+	if (foundEnt == ped->m_pedInObjective) {
+		ShootAtTarget(ped, distWithTargetSc, maxDistToKeep);
+
+	} else {
+		AimPastObstacle(ped, foundEnt);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1366,13 +1378,7 @@ CPed::ProcessObjective(void)
 					HitTarget(this);
 
 				} else {
-					CEntity *foundEnt = FindEntityInLineOfFire(this, wepInfo);
-					if (foundEnt == m_pedInObjective) {
-						ShootAtTarget(this, distWithTargetSc, maxDistToKeep);
-
-					} else {
-						AimPastObstacle(this, foundEnt);
-					}
+					ShootWhenLineIsClear(this, wepInfo, distWithTargetSc, maxDistToKeep);
 				}
 			} else {
 				if (!m_pedInObjective->m_pCurrentPhysSurface)
