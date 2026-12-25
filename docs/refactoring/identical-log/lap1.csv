@@ -1294,3 +1294,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,CMenuMultiChoiceTwoLines::Draw,src/core/FrontEndControlsTwoLines.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CMenuManager::PrintStats,src/core/Frontend.h src/core/FrontendPages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,cMusicManager::ServiceFrontEndMode,src/audio/MusicFrontEnd.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,

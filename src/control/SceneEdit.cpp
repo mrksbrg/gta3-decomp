@@ -325,6 +325,33 @@ ProcessGetOutCommand(void)
 	}
 }
 
+static void
+ProcessGetInCommand(void)
+{
+	if (CSceneEdit::m_bActorSelected)
+		CSceneEdit::SelectVehicle();
+	else {
+		CSceneEdit::SelectActor();
+		if (CSceneEdit::m_nActor != -1)
+			CSceneEdit::m_bCommandActive = true;
+	}
+	if (CSceneEdit::m_bVehicleSelected) {
+		CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
+		CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_GET_IN_CAR;
+		CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = CSceneEdit::m_nActor;
+		CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nVehicleId = CSceneEdit::m_nVehicle;
+		CSceneEdit::m_nVehicle = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+	if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
+		CSceneEdit::m_nVehicle = -1;
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -614,28 +641,7 @@ void CSceneEdit::ProcessCommand(void)
 		}
 		break;
 	case MOVIE_GET_IN_CAR:
-		if (m_bActorSelected)
-			SelectVehicle();
-		else {
-			SelectActor();
-			if (m_nActor != -1)
-				m_bCommandActive = true;
-		}
-		if (m_bVehicleSelected) {
-			pActors[m_nActor]->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicles[m_nVehicle]);
-			Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_GET_IN_CAR;
-			Movie[m_nNumMovieCommands].m_nActorId = m_nActor;
-			Movie[m_nNumMovieCommands++].m_nVehicleId = m_nVehicle;
-			m_nVehicle = -1;
-			m_bCommandActive = false;
-		}
-		if (CPad::GetPad(1)->GetCircleJustDown()) {
-			pVehicles[m_nVehicle] = nil;
-			m_nVehicle = -1;
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-			m_bCommandActive = false;
-		}
+		ProcessGetInCommand();
 		break;
 	case MOVIE_GET_OUT_CAR:
 		SelectActor();
