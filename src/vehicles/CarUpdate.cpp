@@ -492,6 +492,18 @@ HasPassengersUpsideDown(CAutomobile *car)
 	return car->m_nNumPassengers != 0 && car->IsUpsideDown() && car->CanPedEnterCar();
 }
 
+static void
+AccelerateWheelInAir(CAutomobile *car, int wheel, float acceleration)
+{
+	if(acceleration > 0.0f){
+		if(car->m_aWheelSpeed[wheel] < 2.0f)
+			car->m_aWheelSpeed[wheel] -= 0.2f;
+	}else{
+		if(car->m_aWheelSpeed[wheel] > -2.0f)
+			car->m_aWheelSpeed[wheel] += 0.1f;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -922,13 +934,7 @@ CAutomobile::ProcessControl(void)
 
 		if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
 			if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				if(acceleration > 0.0f){
-					if(m_aWheelSpeed[CARWHEEL_FRONT_LEFT] < 2.0f)
-						m_aWheelSpeed[CARWHEEL_FRONT_LEFT] -= 0.2f;
-				}else{
-					if(m_aWheelSpeed[CARWHEEL_FRONT_LEFT] > -2.0f)
-						m_aWheelSpeed[CARWHEEL_FRONT_LEFT] += 0.1f;
-				}
+				AccelerateWheelInAir(this, CARWHEEL_FRONT_LEFT, acceleration);
 			}else{
 				m_aWheelSpeed[CARWHEEL_FRONT_LEFT] *= 0.95f;
 			}
@@ -936,13 +942,7 @@ CAutomobile::ProcessControl(void)
 		}
 		if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
 			if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				if(acceleration > 0.0f){
-					if(m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] < 2.0f)
-						m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] -= 0.2f;
-				}else{
-					if(m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] > -2.0f)
-						m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] += 0.1f;
-				}
+				AccelerateWheelInAir(this, CARWHEEL_FRONT_RIGHT, acceleration);
 			}else{
 				m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] *= 0.95f;
 			}
@@ -1031,13 +1031,7 @@ CAutomobile::ProcessControl(void)
 
 		if(m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
 			if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				if(acceleration > 0.0f){
-					if(m_aWheelSpeed[CARWHEEL_REAR_LEFT] < 2.0f)
-						m_aWheelSpeed[CARWHEEL_REAR_LEFT] -= 0.2f;
-				}else{
-					if(m_aWheelSpeed[CARWHEEL_REAR_LEFT] > -2.0f)
-						m_aWheelSpeed[CARWHEEL_REAR_LEFT] += 0.1f;
-				}
+				AccelerateWheelInAir(this, CARWHEEL_REAR_LEFT, acceleration);
 			}else{
 				m_aWheelSpeed[CARWHEEL_REAR_LEFT] *= 0.95f;
 			}
@@ -1045,13 +1039,7 @@ CAutomobile::ProcessControl(void)
 		}
 		if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
 			if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				if(acceleration > 0.0f){
-					if(m_aWheelSpeed[CARWHEEL_REAR_RIGHT] < 2.0f)
-						m_aWheelSpeed[CARWHEEL_REAR_RIGHT] -= 0.2f;
-				}else{
-					if(m_aWheelSpeed[CARWHEEL_REAR_RIGHT] > -2.0f)
-						m_aWheelSpeed[CARWHEEL_REAR_RIGHT] += 0.1f;
-				}
+				AccelerateWheelInAir(this, CARWHEEL_REAR_RIGHT, acceleration);
 			}else{
 				m_aWheelSpeed[CARWHEEL_REAR_RIGHT] *= 0.95f;
 			}
