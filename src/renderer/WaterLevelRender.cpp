@@ -312,6 +312,21 @@ CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float
 	}
 }
 
+static void
+MoveTextureWithWind(float windAddUV)
+{
+	if ( !CTimer::GetIsPaused() )
+	{
+#ifdef FIX_BUGS
+		TEXTURE_ADDU += (CGeneral::GetRandomNumberInRange(-0.0005f, 0.0005f) + windAddUV) * CTimer::GetTimeStepFix();
+		TEXTURE_ADDV += (CGeneral::GetRandomNumberInRange(-0.0005f, 0.0005f) + windAddUV) * CTimer::GetTimeStepFix();
+#else
+		TEXTURE_ADDU += CGeneral::GetRandomNumberInRange(-0.0005f, 0.0005f) + windAddUV;
+		TEXTURE_ADDV += CGeneral::GetRandomNumberInRange(-0.0005f, 0.0005f) + windAddUV;
+#endif
+	}
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -338,16 +353,7 @@ CWaterLevel::RenderWater()
 	float windAddUV = CWeather::Wind * 0.0015f + 0.0005f;
 	
 	
-	if ( !CTimer::GetIsPaused() )
-	{
-#ifdef FIX_BUGS
-		TEXTURE_ADDU += (CGeneral::GetRandomNumberInRange(-0.0005f, 0.0005f) + windAddUV) * CTimer::GetTimeStepFix();
-		TEXTURE_ADDV += (CGeneral::GetRandomNumberInRange(-0.0005f, 0.0005f) + windAddUV) * CTimer::GetTimeStepFix();
-#else
-		TEXTURE_ADDU += CGeneral::GetRandomNumberInRange(-0.0005f, 0.0005f) + windAddUV;
-		TEXTURE_ADDV += CGeneral::GetRandomNumberInRange(-0.0005f, 0.0005f) + windAddUV;
-#endif
-	}
+	MoveTextureWithWind(windAddUV);
 	
 	WrapTextureOffsets();
 	
