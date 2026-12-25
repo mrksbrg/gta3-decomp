@@ -19,6 +19,13 @@ IsNumberToken(wchar *str, int32 c)
 #endif
 }
 
+static void
+WriteDigits(wchar *wNumStr, size_t outLen, wchar *&outstr)
+{
+	for (int j = 0; j < outLen; )
+		*(outstr++) = wNumStr[j++];
+}
+
 void
 CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *outstr)
 {
@@ -45,8 +52,7 @@ CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 
 	for (int32 c = 0; c < size;) {
 		if (IsNumberToken(str, c)) {
 			c += 3;
-			for (int j = 0; j < outLen; )
-				*(outstr++) = wNumStr[j++];
+			WriteDigits(wNumStr, outLen, outstr);
 
 			i++;
 			switch (i) {
