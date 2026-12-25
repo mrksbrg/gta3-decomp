@@ -498,6 +498,10 @@ static bool gZones;
 static Hasher gCubeHash;
 static bool gCubes;
 
+// "seats": which passengers change seats
+static Hasher gSeatHash;
+static bool gSeats;
+
 // "obbe": what the cinematic camera answers
 static Hasher gObbeHash;
 static bool gObbe;
@@ -518,6 +522,8 @@ HashWorld(void)
 		hs.U64(gZoneHash.h);
 	if(gCubes)
 		hs.U64(gCubeHash.h);
+	if(gSeats)
+		hs.U64(gSeatHash.h);
 	hs.U32(CClock::ms_nGameClockHours);
 	hs.U32(CClock::ms_nGameClockMinutes);
 	hs.U32(CClock::ms_nGameClockSeconds);
@@ -2618,6 +2624,69 @@ UpdateFloor(void)
 			attacker->m_numNearPeds, attacker->m_nPedState, attacker->m_curFightMove);
 }
 
+// "seats": every 20 frames the car of the player is asked to make room for one more, as when somebody wants to get
+// in, with each choice of taken seats and of doors at which somebody already gets in. The passengers are peds from
+// around, and only during the call; after it seats, doors and numbers are as before. Nothing else in the game changes.
+static void
+UpdateSeats(void)
+{
+	enum { NUM_SEATS = 3, EVERY = 20 };
+	static const int8 doorFlags[NUM_SEATS] = { CAR_DOOR_FLAG_RF, CAR_DOOR_FLAG_LR, CAR_DOOR_FLAG_RR };
+	static int32 round, moves;
+	CVehicle *veh = FindPlayerVehicle();
+	if(gFrame % EVERY != 0 || veh == nil || veh->m_nNumMaxPassengers != NUM_SEATS)
+		return;
+	CPed *peds[NUM_SEATS];
+	uint32 doors[NUM_SEATS];
+	int32 n = 0;
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize() && n < NUM_SEATS; i++){
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		if(ped == nil || ped->IsPlayer())
+			continue;
+		peds[n] = ped;
+		doors[n++] = ped->m_vehDoor;
+	}
+	if(n < NUM_SEATS)
+		return;
+
+	CPed *savedSeats[ARRAY_SIZE(veh->pPassengers)];
+	memcpy(savedSeats, veh->pPassengers, sizeof(savedSeats));
+	uint8 savedNum = veh->m_nNumPassengers;
+	int8 savedFlags = veh->m_nGettingInFlags;
+	for(int32 taken = 0; taken < 1 << NUM_SEATS; taken++)
+		for(int32 entered = 0; entered < 1 << NUM_SEATS; entered++){
+			memset(veh->pPassengers, 0, sizeof(veh->pPassengers));
+			veh->m_nNumPassengers = 0;
+			veh->m_nGettingInFlags = 0;
+			for(int32 i = 0; i < NUM_SEATS; i++){
+				peds[i]->m_vehDoor = 0;
+				if(taken & 1 << i){
+					veh->pPassengers[i] = peds[i];
+					veh->m_nNumPassengers++;
+				}
+				if(entered & 1 << i)
+					veh->m_nGettingInFlags |= doorFlags[i];
+			}
+			bool moved = veh->ShufflePassengersToMakeSpace();
+			moves += moved;
+			gSeatHash.I32(moved);
+			gSeatHash.I32(veh->m_nNumPassengers);
+			for(int32 i = 0; i < NUM_SEATS; i++){
+				gSeatHash.I32(EntityRef(veh->pPassengers[i]));
+				gSeatHash.U32(peds[i]->m_vehDoor);
+			}
+		}
+	memcpy(veh->pPassengers, savedSeats, sizeof(savedSeats));
+	veh->m_nNumPassengers = savedNum;
+	veh->m_nGettingInFlags = savedFlags;
+	for(int32 i = 0; i < NUM_SEATS; i++)
+		peds[i]->m_vehDoor = doors[i];
+
+	round++;
+	if(gTrace && round % 10 == 0)
+		fprintf(gTrace, "# seats: %d in frame %d, moved %d\n", round, gFrame, moves);
+}
+
 // "obbe": the player drives, and every 60 frames the cinematic camera is asked for the next of its 14 positions,
 // those that the game uses and those that it does not. A police car stands behind the player for the two that need
 // one. In every frame after that the camera is asked if it is time for another position: at first as it is, then with
@@ -3146,6 +3215,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "cubes") == 0){
 		gCubes = true;
+		return true;
+	}
+	if(strcmp(tok, "seats") == 0){
+		gSeats = true;
 		return true;
 	}
 	if(strcmp(tok, "memory") == 0){
@@ -3782,6 +3855,8 @@ CHarness::EndFrame(void)
 			UpdateMemory();
 		if(gFloor)
 			UpdateFloor();
+		if(gSeats)
+			UpdateSeats();
 		if(gObbe)
 			UpdateObbe();
 		if(gCams)

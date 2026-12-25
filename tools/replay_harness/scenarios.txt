@@ -129,3 +129,6 @@ freeroam,islands=high
 # Attacks without a gun beside peds who lie on the ground, are dead, get up or stand.
 freeroam,armed,floor
 # leave out: s84_seed2 s84_seed3
+# Passengers who change seats to make room for one more.
+freeroam,car=taxi,seats
+# leave out: s85_seed2 s85_seed3
