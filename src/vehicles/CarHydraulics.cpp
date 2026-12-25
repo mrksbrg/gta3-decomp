@@ -219,6 +219,12 @@ CreakWhenMoved(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevR
 	}
 }
 
+static float
+GetWheelHeight(CAutomobile *car, CColModel *colModel, int wheel)
+{
+	return colModel->lines[wheel].p0.z - car->m_aSuspensionSpringRatio[wheel]*car->m_aSuspensionLineLength[wheel];
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -267,7 +273,7 @@ CAutomobile::HydraulicControl(void)
 		float normalLineLength = normalSpringLength + wheelRadius;
 		CVector pos;
 		for(i = 0; i < 4; i++){
-			wheelPositions[i] = normalColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
+			wheelPositions[i] = GetWheelHeight(this, normalColModel, i);
 			mi->GetWheelPosn(i, pos);
 			pos.z += normalUpperLimit;
 			specialColModel->lines[i].p0 = pos;
@@ -308,7 +314,7 @@ CAutomobile::HydraulicControl(void)
 			float normalLineLength = normalSpringLength + wheelRadius;
 			CVector pos;
 			for(i = 0; i < 4; i++){
-				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
+				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
 				pos.z += normalUpperLimit;
 				specialColModel->lines[i].p0 = pos;
@@ -325,7 +331,7 @@ CAutomobile::HydraulicControl(void)
 			float extendedLineLength = extendedSpringLength + wheelRadius;
 			CVector pos;
 			for(i = 0; i < 4; i++){
-				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
+				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
 				pos.z += extendedUpperLimit;
 				specialColModel->lines[i].p0 = pos;
@@ -364,7 +370,7 @@ CAutomobile::HydraulicControl(void)
 				float springLength = suspChange[i]*(extendedSpringLength-normalSpringLength) + normalSpringLength;
 				float lineLength = springLength + wheelRadius;
 
-				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
+				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
 				pos.z += upperLimit;
 				specialColModel->lines[i].p0 = pos;
@@ -396,7 +402,7 @@ CAutomobile::HydraulicControl(void)
 				float springLength = suspChange[i]*(normalSpringLength-extendedSpringLength) + extendedSpringLength;
 				float lineLength = springLength + wheelRadius;
 
-				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
+				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
 				pos.z += upperLimit;
 				specialColModel->lines[i].p0 = pos;
