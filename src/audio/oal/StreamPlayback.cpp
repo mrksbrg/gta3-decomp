@@ -365,6 +365,23 @@ HasBuffersToStart(bool buffersQueuedAndStarted, bool buffersQueuedButNotStarted,
 	return !buffersQueuedAndStarted && (buffersQueuedButNotStarted || (totalBuffers[1] - buffersProcessed[1] != 0));
 }
 
+static void
+UnqueueProcessedBuffers(ALuint *sources, bool active, ALint *buffersProcessed, std::queue<std::pair<ALuint, ALuint>> &tempFillBuffer)
+{
+	while ( buffersProcessed[0]-- )
+	{
+		ALuint buffer[2];
+		
+		alSourceUnqueueBuffers(sources[0], 1, &buffer[0]);
+		alSourceUnqueueBuffers(sources[1], 1, &buffer[1]);
+
+		if (active)
+		{
+			tempFillBuffer.push(std::pair<ALuint, ALuint>(buffer[0], buffer[1]));
+		}
+	}
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -433,18 +450,7 @@ void CStream::Update()
 		{
 			static std::queue<std::pair<ALuint, ALuint>> tempFillBuffer;
 
-			while ( buffersProcessed[0]-- )
-			{
-				ALuint buffer[2];
-				
-				alSourceUnqueueBuffers(m_pAlSources[0], 1, &buffer[0]);
-				alSourceUnqueueBuffers(m_pAlSources[1], 1, &buffer[1]);
-
-				if (m_bActive)
-				{
-					tempFillBuffer.push(std::pair<ALuint, ALuint>(buffer[0], buffer[1]));
-				}
-			}
+			UnqueueProcessedBuffers(m_pAlSources, m_bActive, buffersProcessed, tempFillBuffer);
 
 			if (m_bActive && buffersProcessed[1])
 			{
