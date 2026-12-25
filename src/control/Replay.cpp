@@ -317,6 +317,22 @@ void CReplay::StoreGameState(void)
 	Record.m_nOffset += sizeof(*timer);
 }
 
+void CReplay::StoreBulletTraces(void)
+{
+	for (uint8 i = 0; i < NUMBULLETTRACES; i++){
+		if (!CBulletTraces::aTraces[i].m_bInUse)
+			continue;
+		tBulletTracePacket* bt = (tBulletTracePacket*)&Record.m_pBase[Record.m_nOffset];
+		bt->type = REPLAYPACKET_BULLET_TRACES;
+		bt->index = i;
+		bt->frames = CBulletTraces::aTraces[i].m_framesInUse;
+		bt->lifetime = CBulletTraces::aTraces[i].m_lifeTime;
+		bt->inf = CBulletTraces::aTraces[i].m_vecCurrentPos;
+		bt->sup = CBulletTraces::aTraces[i].m_vecTargetPos;
+		Record.m_nOffset += sizeof(*bt);
+	}
+}
+
 void CReplay::RecordThisFrame(void)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -362,18 +378,7 @@ void CReplay::RecordThisFrame(void)
 			StoreCarUpdate(v, i);
 	}
 	StorePeds();
-	for (uint8 i = 0; i < NUMBULLETTRACES; i++){
-		if (!CBulletTraces::aTraces[i].m_bInUse)
-			continue;
-		tBulletTracePacket* bt = (tBulletTracePacket*)&Record.m_pBase[Record.m_nOffset];
-		bt->type = REPLAYPACKET_BULLET_TRACES;
-		bt->index = i;
-		bt->frames = CBulletTraces::aTraces[i].m_framesInUse;
-		bt->lifetime = CBulletTraces::aTraces[i].m_lifeTime;
-		bt->inf = CBulletTraces::aTraces[i].m_vecCurrentPos;
-		bt->sup = CBulletTraces::aTraces[i].m_vecTargetPos;
-		Record.m_nOffset += sizeof(*bt);
-	}
+	StoreBulletTraces();
 	tEndOfFramePacket* eof = (tEndOfFramePacket*)&Record.m_pBase[Record.m_nOffset];
 	eof->type = REPLAYPACKET_ENDOFFRAME;
 	Record.m_nOffset += sizeof(*eof);

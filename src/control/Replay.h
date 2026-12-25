@@ -304,6 +304,7 @@ public:
 private:
 	static void StorePeds(void);
 	static void StoreGameState(void);
+	static void StoreBulletTraces(void);
 	static void RecordThisFrame(void);
 	static void StorePedUpdate(CPed *ped, int id);
 	static void StorePedAnimation(CPed *ped, CStoredAnimationState *state);
