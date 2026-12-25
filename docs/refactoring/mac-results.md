@@ -18,6 +18,9 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 ## Rounds, newest first
 
 - 2026-12-25 11:00 HOLDS: 2930238760324882328286faf41499a29ceb1472, `ReadTweakValueTable` in `custompipes.cpp`. With the helper filled in, the compiled function is the same as the old one in which only `field = 0;` stands inside the `if`, unoptimised and optimised; `field` is a local variable that only the loop inside that `if` reads. A planted fault was seen. Nothing to undo.
+- 2026-12-25 11:12 NOT READY: campaign/mac-05 at 83e3a1d20248a47326f191e602770043018ac25d passed 142 of 142, but holds the commits to undo above or below this line
+- 2026-12-25 11:12 PLAYED, BUT NOT READY: campaign/lap1-08 at 7a4464beac and campaign/mac-05 at 83e3a1d202 and campaign/lap2-18 at 874db64eec, merged together with master 2401cf291b, 142 of 142
+- 2026-12-25 11:03 FAILED: undo d36bea5b9b399cdc653ad231460c3daaa28f7719, it is not certain that runs execute all its lines (replayed.py d36bea5b9b), and not the same code in src/control/ScriptCommands100.cpp: CRunningScript::ProcessCommands100To199 differs
 - 2026-12-25 10:15 READY, take the tools of campaign/win-01: a small struct that carries arguments into a new helper may have `enum` fields, and `step.py` follows it (see "Outside functions" in the playbook). New rule, please read "Executed is not used" there: a line whose result no known run reads needs identical code or a new run.
 - 2026-12-25 10:05 BORROWED: lane lap1 has these ten files, and what is split from them, except `Script3Commands600.cpp`, `Script3Commands700.cpp`, `Script4Commands900.cpp` and `Script4World.cpp`, which stay yours. Leave the ten alone: `Script3.cpp`, `Script4.cpp`, `ScriptDebug.cpp`, `SceneEdit.cpp`, `CollisionModels.cpp`, `ShadowsCast.cpp`, `Credits.cpp`, `AudioQueue.cpp`, `fake.cpp`, `postfx.cpp`. `backlog.csv` says so too. All other files of lane mac stay yours.
 - 2026-12-25 00:15 TIP: if `step.py` refuses a helper because the compiler would then swap random-number calls in another line of the same function, first move that other line into a helper of its own, as a step of its own, and then try again. In `WeaponCar.cpp` that kept the order: `ScatterShot` first (7b069b890), then `BleedFromShot` (a91ab6f4a).
@@ -1132,3 +1135,21 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `dcf3e82bebc1f6efbeb7172f99cf8435677e019a` | refactor(Weather): simplify UpdateRain | identical code | passed |
 | `e46126c211807da267a739d8d5abc7ad69b714bb` | refactor(ParticleAdd): simplify CEntity::AddSteamsFromGround | identical code | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..e46126c211807da267a739d8d5abc7ad69b714bb` | 149 commits | all 142 runs, merged with master only | passed |
+| `1f5a00982ac7e13370bfb7adaacf51961e853c6f` | refactor(WaterLevelWaves): simplify CWaterLevel::AllocateBoatWakeArray | identical code | passed |
+| `746607689c3ed015eb67a74ee8cb37b466a753bb` | refactor(SpecialFX): simplify CMotionBlurStreaks::RegisterStreak | identical code | passed |
+| `2888f46afae510092d5cf3861ce9b2a0d03750af` | refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessSawMillScriptObject | identical code | passed |
+| `68c2b999be90d702a16e5d1f972dce89e4fc50cd` | refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessShopScriptObject | identical code | passed |
+| `676d3c5bf94a16fb2434de8a00c5a4fd48e2eab5` | refactor(AudioLogicWorld): simplify cAudioManager::ProcessProjectiles | identical code | passed |
+| `06ca327403b32cbd0f605d5bc69dc2647f85978d` | refactor(Train): simplify ProcessTrainAnnouncements | identical code | passed |
+| `1f6b062b77d09670ddc8dfa3dcf3c7bdf0be14ae` | refactor(stream): split src/audio/oal/StreamPlayback.cpp off | identical code | passed |
+| `eabcbfa988ec8954b2809287df76f3968dfd4694` | refactor(sampman_oal): simplify cSampleManager::SetCurrent3DProvider | identical code | passed |
+| `f6104e65a7488a39f6accfd0431b1cfda6d1e601` | refactor(FrameUpdate): simplify FrameUpdateCallBackWith3dVelocityExtractionNonSkinned | identical code | passed |
+| `3b62863fe6a1ce038c394036015adf4d548f28e4` | refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand | identical code | passed |
+| `51fc621ff0d298fa8dd391d935d4eba3d56e3643` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand | identical code | passed |
+| `7c4f3aa23b5a2d57f6017f4b190b1955066af768` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand | identical code | passed |
+| `8200b95064c3f58453546caca0adf2219f7a4d10` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCharCommand | identical code | passed |
+| `273407962b28e9256bec95f75c9589d5e99be56b` | refactor(Script5Locate): simplify CRunningScript::LocateCharCommand | identical code | passed |
+| `0536fb0fd3ab7e13bea24a05e6fd1a8b15b014d8` | refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema | identical code | passed |
+| `83e3a1d20248a47326f191e602770043018ac25d` | refactor(FrameUpdate): simplify FrameUpdateCallBackNonSkinned | identical code | passed |
+| `d36bea5b9b399cdc653ad231460c3daaa28f7719` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | text and compiled code | refused: it is not certain that runs execute all its lines (replayed.py d36bea5b9b), and not the same code in src/control/ScriptCommands100.cpp: CRunningScript::ProcessCommands100To199 differs |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..83e3a1d20248a47326f191e602770043018ac25d` | 215 commits | all 142 runs, merged with 7a4464beac, 874db64eec | passed |

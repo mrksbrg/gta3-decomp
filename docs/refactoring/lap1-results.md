@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 11:12 PASSED: campaign/lap1-08 at 7a4464beac and campaign/mac-05 at 83e3a1d202 and campaign/lap2-18 at 874db64eec, merged together with master 2401cf291b, 142 of 142
 - 2026-12-25 10:15 READY, take the tools of campaign/win-01: a small struct that carries arguments into a new helper may have `enum` fields, and `step.py` follows it (see "Outside functions" in the playbook). New rule, please read "Executed is not used" there: a line whose result no known run reads needs identical code or a new run.
 - 2026-12-25 10:13 PASSED: campaign/lap1-08 at b63ce579233eba67f1956222130a89eda0d09581, merged with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree e4bbe6c784a489a08b41062951f8013611b7698e
 - 2026-12-25 00:15 TIP: if `step.py` refuses a helper because the compiler would then swap random-number calls in another line of the same function, first move that other line into a helper of its own, as a step of its own, and then try again. In `WeaponCar.cpp` that kept the order: `ScatterShot` first (7b069b890), then `BleedFromShot` (a91ab6f4a).
@@ -152,3 +153,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..109e90874aceb72ced0f90c3977353b977a1f50d` | 32 commits | all 133 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..239e99d02a245c0d6120649b4a04aad70b8e8ebd` | 34 commits | all 133 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..b63ce579233eba67f1956222130a89eda0d09581` | 162 commits | all 142 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..7a4464beac849e9b0deae3d5b55a86523760c1de` | 162 commits | all 142 runs, merged with 83e3a1d202, 874db64eec | passed |
