@@ -131,6 +131,16 @@ int8 CRunningScript::GetCarHeading()
 	return 0;
 }
 
+int8 CRunningScript::IsCarInAir()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle && pVehicle->IsCar());
+	CAutomobile* pCar = (CAutomobile*)pVehicle;
+	UpdateCompareFlag(pCar->GetAllWheelsOffGround());
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -405,14 +415,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CTimer::SetTimeScale(*(float*)&ScriptParams[0]);
 		return 0;
 	case COMMAND_IS_CAR_IN_AIR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle && pVehicle->IsCar());
-		CAutomobile* pCar = (CAutomobile*)pVehicle;
-		UpdateCompareFlag(pCar->GetAllWheelsOffGround());
-		return 0;
-	}
+		return IsCarInAir();
 	case COMMAND_SET_FIXED_CAMERA_POSITION:
 	{
 		CollectParameters(&m_nIp, 6);
