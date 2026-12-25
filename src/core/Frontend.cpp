@@ -402,6 +402,21 @@ GetNameOfSpeakers(CMenuManager *menu, wchar *&rightText)
 	}
 }
 
+static void
+GetTextsOfSavedGame(const int &i, wchar *&leftText, wchar *&rightText)
+{
+	CFont::SetRightJustifyOff();
+	leftText = GetNameOfSavedGame(i - 1);
+
+	if (Slots[i] != SLOT_EMPTY)
+		rightText = GetSavedGameDateAndTime(i - 1);
+
+	if (leftText[0] == '\0') {
+		sprintf(gString, "FEM_SL%d", i);
+		leftText = TheText.Get(gString);
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -683,16 +698,7 @@ CMenuManager::Draw()
 			wchar *leftText;
 
 			if (aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot >= SAVESLOT_1 && aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot <= SAVESLOT_8) {
-				CFont::SetRightJustifyOff();
-				leftText = GetNameOfSavedGame(i - 1);
-
-				if (Slots[i] != SLOT_EMPTY)
-					rightText = GetSavedGameDateAndTime(i - 1);
-
-				if (leftText[0] == '\0') {
-					sprintf(gString, "FEM_SL%d", i);
-					leftText = TheText.Get(gString);
-				}
+				GetTextsOfSavedGame(i, leftText, rightText);
 			} else {
 				leftText = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName);
 			}
