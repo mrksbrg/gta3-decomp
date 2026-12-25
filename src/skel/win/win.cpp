@@ -628,6 +628,12 @@ EndArg(const RwInt32 &i, RwChar *str)
 	}
 }
 
+static RwBool
+IsEndOfArg(RwChar *cmdLine, RwInt32 i, RwInt32 len, RwBool inString)
+{
+	return (cmdLine[i] <= ' ' && !inString) || i == len;
+}
+
 static RwChar **
 CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 {
@@ -651,7 +657,7 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			inString = !inString;
 		}
 
-		if( (cmdLine[i] <= ' ' && !inString) || i == len )
+		if( IsEndOfArg(cmdLine, i, len, inString) )
 		{
 			if( inArg ) 
 			{
@@ -688,7 +694,7 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			inString = !inString;
 		}
 
-		if( (cmdLine[i] <= ' ' && !inString) || i == len )
+		if( IsEndOfArg(cmdLine, i, len, inString) )
 		{
 			if( inArg ) 
 			{
@@ -733,6 +739,124 @@ void HandleExit()
 /*
  *****************************************************************************
  */
+static void
+DisableScreenSaver(STICKYKEYS &SavedStickyKeys)
+{
+	SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, FALSE, nil, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, FALSE, nil, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, FALSE, nil, SPIF_SENDCHANGE);
+
+	SystemParametersInfo(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
+
+	STICKYKEYS NewStickyKeys;
+	NewStickyKeys.cbSize = sizeof(STICKYKEYS);
+	NewStickyKeys.dwFlags = SKF_TWOKEYSOFF;
+
+	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &NewStickyKeys, SPIF_SENDCHANGE);
+}
+
+static void
+LoadControlSettings(void)
+{
+	int32 gta3set = CFileMgr::OpenFile("gta3.set", "r");
+
+	if ( gta3set )
+	{
+		ControlsManager.LoadSettings(gta3set);
+		CFileMgr::CloseFile(gta3set);
+	}
+}
+
+static void
+WaitForActivation(void)
+{
+	if ( RwCameraBeginUpdate(Scene.camera) )
+	{
+		RwCameraEndUpdate(Scene.camera);
+		ForegroundApp = TRUE;
+		RsEventHandler(rsACTIVATE, (void *)TRUE);
+	}
+	
+	WaitMessage();
+}
+
+static void
+PlayGameFrame(void)
+{
+	float ms = (float)CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
+	if ( RwInitialised )
+	{
+		if (!CMenuManager::m_PrefsFrameLimiter || (1000.0f / (float)RsGlobal.maxFPS) < ms)
+			RsEventHandler(rsIDLE, (void *)TRUE);
+	}
+}
+
+static void
+InitialiseControls(void)
+{
+	ControlsManager.MakeControllerActionsBlank();
+	ControlsManager.InitDefaultControlConfiguration();
+	
+	if ( _InputInitialise() == S_OK )
+	{
+		_InputInitialiseMouse();
+		_InputInitialiseJoys();
+	}
+}
+
+static void
+SendCameraSize(void)
+{
+	RwRect r;
+
+	r.x = 0;
+	r.y = 0;
+	r.w = RsGlobal.maximumWidth;
+	r.h = RsGlobal.maximumHeight;
+
+	RsEventHandler(rsCAMERASIZE, &r);
+}
+
+static void
+RestoreScreenSaver(STICKYKEYS &SavedStickyKeys)
+{
+	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, TRUE, nil, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, TRUE, nil, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, TRUE, nil, SPIF_SENDCHANGE);
+}
+
+static void
+SetDefaultResolution(void)
+{
+	if ( defaultFullscreenRes )
+	{
+		defaultFullscreenRes = FALSE;
+		FrontEndMenuManager.m_nPrefsVideoMode = GcurSelVM;
+		FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
+	}
+}
+
+static void
+PlayTitles(int cmdShow)
+{
+	if ( CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN )
+		PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
+	else
+		PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
+}
+
+#ifndef MASTER
+static void
+OpenConsole(void)
+{
+	AllocConsole();
+	freopen("CONIN$", "r", stdin);
+	freopen("CONOUT$", "w", stdout);
+	freopen("CONOUT$", "w", stderr);
+}
+#endif
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -758,10 +882,7 @@ WinMain(HINSTANCE instance,
 #ifndef MASTER
 	if (strstr(cmdLine, "-console"))
 	{
-		AllocConsole();
-		freopen("CONIN$", "r", stdin);
-		freopen("CONOUT$", "w", stdout);
-		freopen("CONOUT$", "w", stderr);
+		OpenConsole();
 	}
 #endif
 
@@ -818,14 +939,7 @@ WinMain(HINSTANCE instance,
 
 	PSGLOBAL(instance) = instance;
 	
-	ControlsManager.MakeControllerActionsBlank();
-	ControlsManager.InitDefaultControlConfiguration();
-	
-	if ( _InputInitialise() == S_OK )
-	{
-		_InputInitialiseMouse();
-		_InputInitialiseJoys();
-	}
+	InitialiseControls();
 	
 	ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
 
@@ -861,31 +975,14 @@ WinMain(HINSTANCE instance,
 	 * Force a camera resize event...
 	 */
 	{
-		RwRect r;
-
-		r.x = 0;
-		r.y = 0;
-		r.w = RsGlobal.maximumWidth;
-		r.h = RsGlobal.maximumHeight;
-
-		RsEventHandler(rsCAMERASIZE, &r);
+		SendCameraSize();
 	}
 	
 	STICKYKEYS SavedStickyKeys;
 	SavedStickyKeys.cbSize = sizeof(STICKYKEYS);
 	if ( !harnessRun )
 	{
-	SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, FALSE, nil, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, FALSE, nil, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, FALSE, nil, SPIF_SENDCHANGE);
-
-	SystemParametersInfo(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
-
-	STICKYKEYS NewStickyKeys;
-	NewStickyKeys.cbSize = sizeof(STICKYKEYS);
-	NewStickyKeys.dwFlags = SKF_TWOKEYSOFF;
-
-	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &NewStickyKeys, SPIF_SENDCHANGE);
+	DisableScreenSaver(SavedStickyKeys);
 	}
 	
 
@@ -909,13 +1006,7 @@ WinMain(HINSTANCE instance,
 		int connectedPadButtons = ControlsManager.ms_padButtonsInited;
 #endif
 
-		int32 gta3set = CFileMgr::OpenFile("gta3.set", "r");
-
-		if ( gta3set )
-		{
-			ControlsManager.LoadSettings(gta3set);
-			CFileMgr::CloseFile(gta3set);
-		}
+		LoadControlSettings();
 		
 		CFileMgr::SetDir("");
 
@@ -1064,10 +1155,7 @@ WinMain(HINSTANCE instance,
 						CoUninitialize();
 #endif
 						
-						if ( CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN )
-							PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
-						else
-							PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
+						PlayTitles(cmdShow);
 						
 						gGameState = GS_INTRO_MPEG;
 						TRACE("gGameState = GS_INTRO_MPEG;");
@@ -1157,12 +1245,7 @@ WinMain(HINSTANCE instance,
 						
 						CMenuManager::m_bStartUpFrontEndRequested = true;
 						
-						if ( defaultFullscreenRes )
-						{
-							defaultFullscreenRes = FALSE;
-							FrontEndMenuManager.m_nPrefsVideoMode = GcurSelVM;
-							FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
-						}
+						SetDefaultResolution();
 						
 						gGameState = GS_FRONTEND;
 						TRACE("gGameState = GS_FRONTEND;");
@@ -1237,26 +1320,14 @@ WinMain(HINSTANCE instance,
 					
 					case GS_PLAYING_GAME:
 					{
-						float ms = (float)CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
-						if ( RwInitialised )
-						{
-							if (!CMenuManager::m_PrefsFrameLimiter || (1000.0f / (float)RsGlobal.maxFPS) < ms)
-								RsEventHandler(rsIDLE, (void *)TRUE);
-						}
+						PlayGameFrame();
 						break;
 					}
 				}
 			}
 			else
 			{
-				if ( RwCameraBeginUpdate(Scene.camera) )
-				{
-					RwCameraEndUpdate(Scene.camera);
-					ForegroundApp = TRUE;
-					RsEventHandler(rsACTIVATE, (void *)TRUE);
-				}
-				
-				WaitMessage();
+				WaitForActivation();
 			}
 		}
 
@@ -1381,10 +1452,7 @@ WinMain(HINSTANCE instance,
 	
 	if ( !harnessRun )
 	{
-	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, TRUE, nil, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, TRUE, nil, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, TRUE, nil, SPIF_SENDCHANGE);
+	RestoreScreenSaver(SavedStickyKeys);
 	}
 
 	SetErrorMode(0);

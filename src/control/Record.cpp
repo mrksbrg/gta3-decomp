@@ -157,6 +157,18 @@ uint8* CRecordDataForGame::UnPackCurrentPadValues(uint8* buf, uint8 total, CCont
 
 #undef PROCESS_BUTTON_STATE_RESTORE
 
+static void
+AddVehiclesToChecksum(uint32 &checksum)
+{
+	int i = CPools::GetVehiclePool()->GetSize();
+	while (i--) {
+		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (!pVehicle)
+			continue;
+		checksum ^= pVehicle->GetModelIndex() ^ *(uint32*)&pVehicle->GetPosition().z ^ *(uint32*)&pVehicle->GetPosition().y ^ *(uint32*)&pVehicle->GetPosition().x;
+	}
+}
+
 uint16 CRecordDataForGame::CalcGameChecksum(void)
 {
 	uint32 checksum = 0;
@@ -167,13 +179,7 @@ uint16 CRecordDataForGame::CalcGameChecksum(void)
 			continue;
 		checksum ^= pPed->GetModelIndex() ^ *(uint32*)&pPed->GetPosition().z ^ *(uint32*)&pPed->GetPosition().y ^ *(uint32*)&pPed->GetPosition().x;
 	}
-	i = CPools::GetVehiclePool()->GetSize();
-	while (i--) {
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle)
-			continue;
-		checksum ^= pVehicle->GetModelIndex() ^ *(uint32*)&pVehicle->GetPosition().z ^ *(uint32*)&pVehicle->GetPosition().y ^ *(uint32*)&pVehicle->GetPosition().x;
-	}
+	AddVehiclesToChecksum(checksum);
 	return checksum ^ checksum >> 16;
 }
 
@@ -200,6 +206,13 @@ void CRecordDataForChase::Init(void)
 	for (int i = 0; i < NUM_CHASE_CARS; i++)
 		pChaseCars[i] = nil;
 	AnimStartTime = 0;
+}
+
+static void
+WriteVector(int fid, const CVector &vec)
+{
+	sprintf(gString, "%f %f %f\n", vec.x, vec.y, vec.z);
+	CFileMgr::Write(fid, gString, strlen(gString) - 1);
 }
 
 void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
@@ -233,14 +246,10 @@ void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
 			CVector right = CVector(pState->rightX, pState->rightY, pState->rightZ) / INT8_MAX;
 			CVector forward = CVector(pState->forwardX, pState->forwardY, pState->forwardZ) / INT8_MAX;
 			CVector up = CrossProduct(right, forward);
-			sprintf(gString, "%f %f %f\n", pState->pos.x, pState->pos.y, pState->pos.z);
-			CFileMgr::Write(fid2, gString, strlen(gString) - 1);
-			sprintf(gString, "%f %f %f\n", right.x, right.y, right.z);
-			CFileMgr::Write(fid2, gString, strlen(gString) - 1);
-			sprintf(gString, "%f %f %f\n", forward.x, forward.y, forward.z);
-			CFileMgr::Write(fid2, gString, strlen(gString) - 1);
-			sprintf(gString, "%f %f %f\n", up.x, up.y, up.z);
-			CFileMgr::Write(fid2, gString, strlen(gString) - 1);
+			WriteVector(fid2, pState->pos);
+			WriteVector(fid2, right);
+			WriteVector(fid2, forward);
+			WriteVector(fid2, up);
 		}
 		CFileMgr::CloseFile(fid2);
 	}
@@ -265,6 +274,68 @@ AreBothShocksJustDown(void)
 	return CPad::GetPad(0)->GetLeftShockJustDown() && CPad::GetPad(0)->GetRightShockJustDown();
 }
 
+void CRecordDataForChase::PlayBackCarPositions(void)
+{
+	TimeMultiplier += CTimer::GetTimeStepNonClippedInSeconds();
+	float EndOfFrameTime = CHASE_SCENE_FRAMES_PER_SECOND * Min(CHASE_SCENE_LENGTH_IN_SECONDS, TimeMultiplier);
+	for (int i = 0; i < NUM_CHASE_CARS; i++) {
+		if (!pBaseMemForCar[i] || !pChaseCars[i])
+			continue;
+		if (EndOfFrameTime < CHASE_SCENE_FRAMES_IN_RECORDING - 1) {
+			int FlooredEOFTime = EndOfFrameTime;
+			RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][FlooredEOFTime], false);
+			CMatrix tmp;
+			float dp = EndOfFrameTime - FlooredEOFTime;
+			RestoreInfoForMatrix(tmp, &pBaseMemForCar[i][FlooredEOFTime + 1]);
+			pChaseCars[i]->GetRight() += (tmp.GetRight() - pChaseCars[i]->GetRight()) * dp;
+			pChaseCars[i]->GetForward() += (tmp.GetForward() - pChaseCars[i]->GetForward()) * dp;
+			pChaseCars[i]->GetUp() += (tmp.GetUp() - pChaseCars[i]->GetUp()) * dp;
+			pChaseCars[i]->GetMatrix().GetPosition() += (tmp.GetPosition() - pChaseCars[i]->GetPosition()) * dp;
+		}
+		else{
+			RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][CHASE_SCENE_FRAMES_IN_RECORDING - 1], true);
+			if (i == 0)
+				pChaseCars[i]->GetMatrix().GetPosition().z += 0.2f;
+		}
+		pChaseCars[i]->GetMatrix().UpdateRW();
+		pChaseCars[i]->UpdateRwFrame();
+		pChaseCars[i]->RemoveAndAdd();
+	}
+}
+
+void CRecordDataForChase::ProcessRecordingKeys(void)
+{
+	if (AreBothShocksJustDown()) {
+		if (!CPad::GetPad(0)->GetRightShockJustDown()) {
+			pChaseCars[CurrentCar]->SetPosition(NewCoorsForRecordedCars[PositionChanges].pos);
+			pChaseCars[CurrentCar]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+			pChaseCars[CurrentCar]->GetMatrix().SetRotateZOnly(DEGTORAD(NewCoorsForRecordedCars[PositionChanges].angle));
+			++PositionChanges;
+		}
+		if (Status == STATE_PLAYBACK_BEFORE_RECORDING) {
+			Status = STATE_RECORD;
+			pChaseCars[CurrentCar]->SetStatus(STATUS_PLAYER);
+		}
+	}
+}
+
+void CRecordDataForChase::PlaceCarsBeforeRecording(void)
+{
+	for (int i = 0; i < NUM_CHASE_CARS; i++) {
+		if (i != CurrentCar && CTimer::GetFrameCounter()) {
+			RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][CTimer::GetFrameCounter() / 2], false);
+			pChaseCars[i]->GetMatrix().UpdateRW();
+			pChaseCars[i]->UpdateRwFrame();
+		}
+	}
+	if (Status == STATE_PLAYBACK_BEFORE_RECORDING && CTimer::GetFrameCounter()) {
+		RestoreInfoForCar(pChaseCars[CurrentCar], &pBaseMemForCar[CurrentCar][CTimer::GetFrameCounter() / 2], false);
+		pChaseCars[CurrentCar]->GetMatrix().UpdateRW();
+		pChaseCars[CurrentCar]->UpdateRwFrame();
+	}
+	ProcessRecordingKeys();
+}
+
 void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 {
 	switch (Status) {
@@ -272,63 +343,14 @@ void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 		return;
 	case STATE_RECORD:
 	case STATE_PLAYBACK_BEFORE_RECORDING:
-		for (int i = 0; i < NUM_CHASE_CARS; i++) {
-			if (i != CurrentCar && CTimer::GetFrameCounter()) {
-				RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][CTimer::GetFrameCounter() / 2], false);
-				pChaseCars[i]->GetMatrix().UpdateRW();
-				pChaseCars[i]->UpdateRwFrame();
-			}
-		}
-		if (Status == STATE_PLAYBACK_BEFORE_RECORDING && CTimer::GetFrameCounter()) {
-			RestoreInfoForCar(pChaseCars[CurrentCar], &pBaseMemForCar[CurrentCar][CTimer::GetFrameCounter() / 2], false);
-			pChaseCars[CurrentCar]->GetMatrix().UpdateRW();
-			pChaseCars[CurrentCar]->UpdateRwFrame();
-		}
-		if (AreBothShocksJustDown()) {
-			if (!CPad::GetPad(0)->GetRightShockJustDown()) {
-				pChaseCars[CurrentCar]->SetPosition(NewCoorsForRecordedCars[PositionChanges].pos);
-				pChaseCars[CurrentCar]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-				pChaseCars[CurrentCar]->GetMatrix().SetRotateZOnly(DEGTORAD(NewCoorsForRecordedCars[PositionChanges].angle));
-				++PositionChanges;
-			}
-			if (Status == STATE_PLAYBACK_BEFORE_RECORDING) {
-				Status = STATE_RECORD;
-				pChaseCars[CurrentCar]->SetStatus(STATUS_PLAYER);
-			}
-		}
+		PlaceCarsBeforeRecording();
 		break;
 	case STATE_PLAYBACK_INIT:
 		Status = STATE_PLAYBACK;
 		break;
 	case STATE_PLAYBACK:
-	{
-		TimeMultiplier += CTimer::GetTimeStepNonClippedInSeconds();
-		float EndOfFrameTime = CHASE_SCENE_FRAMES_PER_SECOND * Min(CHASE_SCENE_LENGTH_IN_SECONDS, TimeMultiplier);
-		for (int i = 0; i < NUM_CHASE_CARS; i++) {
-			if (!pBaseMemForCar[i] || !pChaseCars[i])
-				continue;
-			if (EndOfFrameTime < CHASE_SCENE_FRAMES_IN_RECORDING - 1) {
-				int FlooredEOFTime = EndOfFrameTime;
-				RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][FlooredEOFTime], false);
-				CMatrix tmp;
-				float dp = EndOfFrameTime - FlooredEOFTime;
-				RestoreInfoForMatrix(tmp, &pBaseMemForCar[i][FlooredEOFTime + 1]);
-				pChaseCars[i]->GetRight() += (tmp.GetRight() - pChaseCars[i]->GetRight()) * dp;
-				pChaseCars[i]->GetForward() += (tmp.GetForward() - pChaseCars[i]->GetForward()) * dp;
-				pChaseCars[i]->GetUp() += (tmp.GetUp() - pChaseCars[i]->GetUp()) * dp;
-				pChaseCars[i]->GetMatrix().GetPosition() += (tmp.GetPosition() - pChaseCars[i]->GetPosition()) * dp;
-			}
-			else{
-				RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][CHASE_SCENE_FRAMES_IN_RECORDING - 1], true);
-				if (i == 0)
-					pChaseCars[i]->GetMatrix().GetPosition().z += 0.2f;
-			}
-			pChaseCars[i]->GetMatrix().UpdateRW();
-			pChaseCars[i]->UpdateRwFrame();
-			pChaseCars[i]->RemoveAndAdd();
-		}
+		PlayBackCarPositions();
 		break;
-	}
 	}
 }
 

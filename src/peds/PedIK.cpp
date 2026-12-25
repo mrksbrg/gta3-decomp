@@ -181,6 +181,16 @@ IsOutOfRange(float angle, float min, float max)
 	return angle > max || angle < min;
 }
 
+static void
+MoveAngle(float &angle, float target, float delta)
+{
+	if (angle > target) {
+		angle -= delta;
+	} else if (angle < target) {
+		angle += delta;
+	}
+}
+
 LimbMoveStatus
 CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, LimbMovementInfo &moveInfo)
 {
@@ -188,11 +198,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 
 	// yaw
 
-	if (limb.yaw > targetYaw) {
-		limb.yaw -= moveInfo.yawD;
-	} else if (limb.yaw < targetYaw) {
-		limb.yaw += moveInfo.yawD;
-	}
+	MoveAngle(limb.yaw, targetYaw, moveInfo.yawD);
 
 	if (Abs(limb.yaw - targetYaw) < moveInfo.yawD) {
 		limb.yaw = targetYaw;
@@ -206,11 +212,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 
 	// pitch
 
-	if (limb.pitch > targetPitch) {
-		limb.pitch -= moveInfo.pitchD;
-	} else if (limb.pitch < targetPitch) {
-		limb.pitch += moveInfo.pitchD;
-	}
+	MoveAngle(limb.pitch, targetPitch, moveInfo.pitchD);
 
 	if (Abs(limb.pitch - targetPitch) < moveInfo.pitchD)
 		limb.pitch = targetPitch;
@@ -242,6 +244,15 @@ CPedIK::RotateHead(void)
 	m_ped->bDontAcceptIKLookAts = true;
 }
 #endif
+
+static void
+TakeOverHead(CPedIK *ik, RwMatrix *frameMat)
+{
+	if (!(ik->m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION)) {
+		ik->m_ped->m_pFrames[PED_HEAD]->flag |= AnimBlendFrameData::IGNORE_ROTATION;
+		ik->ExtractYawAndPitchLocal(frameMat, &ik->m_headOrient.yaw, &ik->m_headOrient.pitch);
+	}
+}
 
 bool
 CPedIK::LookInDirection(float targetYaw, float targetPitch)
@@ -283,10 +294,7 @@ CPedIK::LookInDirection(float targetYaw, float targetPitch)
 		RwFrame *frame = m_ped->m_pFrames[PED_HEAD]->frame;
 		RwMatrix *frameMat = RwFrameGetMatrix(frame);
 
-		if (!(m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION)) {
-			m_ped->m_pFrames[PED_HEAD]->flag |= AnimBlendFrameData::IGNORE_ROTATION;
-			ExtractYawAndPitchLocal(frameMat, &m_headOrient.yaw, &m_headOrient.pitch);
-		}
+		TakeOverHead(this, frameMat);
 
 		RwMatrix *worldMat = RwMatrixCreate();
 		worldMat = GetWorldMatrix(RwFrameGetParent(frame), worldMat);
@@ -398,6 +406,27 @@ MoveLowerArm(CPedIK *ik, float laYaw)
 	return ik->MoveLimb(ik->m_lowerArmOrient, laYaw, 0.0f, CPedIK::ms_lowerArmInfo);
 }
 
+static void
+TurnLowerArm(CPedIK *ik, RwV3d &rightVector, RwV3d &forwardVector)
+{
+	RwFrame *child = GetFirstChild(ik->m_ped->m_pFrames[PED_UPPERARMR]->frame);
+	RwV3d pos = RwFrameGetMatrix(child)->pos;
+	RwMatrixRotate(RwFrameGetMatrix(child), &forwardVector, RADTODEG(ik->m_lowerArmOrient.pitch), rwCOMBINEPOSTCONCAT);
+	RwMatrixRotate(RwFrameGetMatrix(child), &rightVector, RADTODEG(-ik->m_lowerArmOrient.yaw), rwCOMBINEPOSTCONCAT);
+	RwFrameGetMatrix(child)->pos = pos;
+}
+
+static void
+TurnUpperArm(CPedIK *ik, RwV3d &rightVector, RwV3d &upVector)
+{
+	RwFrame *frame = ik->m_ped->m_pFrames[PED_UPPERARMR]->frame;
+	// with PED_SKIN we're also getting upVector here
+	RwV3d pos = RwFrameGetMatrix(frame)->pos;
+	RwMatrixRotate(RwFrameGetMatrix(frame), &rightVector, RADTODEG(ik->m_upperArmOrient.pitch), rwCOMBINEPOSTCONCAT);
+	RwMatrixRotate(RwFrameGetMatrix(frame), &upVector, RADTODEG(ik->m_upperArmOrient.yaw), rwCOMBINEPOSTCONCAT);
+	RwFrameGetMatrix(frame)->pos = pos;
+}
+
 bool
 CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 {
@@ -461,11 +490,7 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 			m_flags |= GUN_POINTED_SUCCESSFULLY;
 			result = true;
 		}
-		RwFrame *child = GetFirstChild(m_ped->m_pFrames[PED_UPPERARMR]->frame);
-		RwV3d pos = RwFrameGetMatrix(child)->pos;
-		RwMatrixRotate(RwFrameGetMatrix(child), &forwardVector, RADTODEG(m_lowerArmOrient.pitch), rwCOMBINEPOSTCONCAT);
-		RwMatrixRotate(RwFrameGetMatrix(child), &rightVector, RADTODEG(-m_lowerArmOrient.yaw), rwCOMBINEPOSTCONCAT);
-		RwFrameGetMatrix(child)->pos = pos;
+		TurnLowerArm(this, rightVector, forwardVector);
 	}
 
 #ifdef PED_SKIN
@@ -477,12 +502,7 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 	}else
 #endif
 	{
-		RwFrame *frame = m_ped->m_pFrames[PED_UPPERARMR]->frame;
-		// with PED_SKIN we're also getting upVector here
-		RwV3d pos = RwFrameGetMatrix(frame)->pos;
-		RwMatrixRotate(RwFrameGetMatrix(frame), &rightVector, RADTODEG(m_upperArmOrient.pitch), rwCOMBINEPOSTCONCAT);
-		RwMatrixRotate(RwFrameGetMatrix(frame), &upVector, RADTODEG(m_upperArmOrient.yaw), rwCOMBINEPOSTCONCAT);
-		RwFrameGetMatrix(frame)->pos = pos;
+		TurnUpperArm(this, rightVector, upVector);
 	}
 	return result;
 }

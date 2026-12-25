@@ -36,10 +36,16 @@
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
+static bool
+IsUnableToFall(CPed *ped, uint8 evenIfNotInControl)
+{
+	return !ped->IsPedInControl() && (!evenIfNotInControl || ped->DyingOrDead());
+}
+
 void
 CPed::SetFall(int extraTime, AnimationId animId, uint8 evenIfNotInControl)
 {
-	if (!IsPedInControl() && (!evenIfNotInControl || DyingOrDead()))
+	if (IsUnableToFall(this, evenIfNotInControl))
 		return;
 
 	ClearLookFlag();
@@ -137,6 +143,15 @@ CPed::SetInTheAir(void)
 
 }
 
+static void
+StartFalling(CPed *ped)
+{
+	if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL)) {
+		if (ped->m_vecMoveSpeed.z < -0.1f)
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_FALL, 4.0f);
+	}
+}
+
 void
 CPed::InTheAir(void)
 {
@@ -160,10 +175,7 @@ CPed::InTheAir(void)
 			)
 			SetLanding();
 	} else {
-		if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FALL)) {
-			if (m_vecMoveSpeed.z < -0.1f)
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FALL, 4.0f);
-		}
+		StartFalling(this);
 	}
 }
 
@@ -217,6 +229,37 @@ HurtUnderCar(CPed *ped)
 	}
 }
 
+static void
+PlayGetUpAnim(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNFAST);
+	if (animAssoc) {
+		if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUN)) {
+			CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_RUN, 8.0f);
+		} else {
+			CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 8.0f);
+		}
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+
+	if (RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_FRONTAL))
+		animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GET_UP_FRONT, 1000.0f);
+	else
+		animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GET_UP, 1000.0f);
+
+	animAssoc->SetFinishCallback(ped->CPed::PedGetupCB,ped);
+}
+
+static void
+TurnToAnimHeading(CPed *ped)
+{
+	if (ped->bUpdateAnimHeading) {
+		ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+		ped->m_fRotationCur -= HALFPI;
+		ped->bUpdateAnimHeading = false;
+	}
+}
+
 void
 CPed::SetGetUp(void)
 {
@@ -227,11 +270,7 @@ CPed::SetGetUp(void)
 		return;
 
 	if (m_fHealth >= 1.0f || IsPedHeadAbovePos(-0.3f)) {
-		if (bUpdateAnimHeading) {
-			m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
-			m_fRotationCur -= HALFPI;
-			bUpdateAnimHeading = false;
-		}
+		TurnToAnimHeading(this);
 		if (m_nPedState != PED_GETUP) {
 			SetStoredState();
 			SetPedState(PED_GETUP);
@@ -248,22 +287,7 @@ CPed::SetGetUp(void)
 		bGetUpAnimStarted = true;
 		m_pCollidingEntity = nil;
 		bKnockedUpIntoAir = false;
-		CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNFAST);
-		if (animAssoc) {
-			if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUN)) {
-				CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_RUN, 8.0f);
-			} else {
-				CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 8.0f);
-			}
-			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-		}
-
-		if (RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL))
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_GET_UP_FRONT, 1000.0f);
-		else
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_GET_UP, 1000.0f);
-
-		animAssoc->SetFinishCallback(PedGetupCB,this);
+		PlayGetUpAnim(this);
 	} else {
 		m_fHealth = 0.0f;
 		SetDie(ANIM_STD_NUM, 4.0f, 0.0f);

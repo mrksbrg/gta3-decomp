@@ -338,6 +338,16 @@ void CGame::ShutdownRenderWare(void)
 #endif
 }
 
+#if GTA_VERSION > GTA3_PS2_160
+#ifndef GTA_PS2
+static bool
+IsAudioProviderUnknown(void)
+{
+	return FrontEndMenuManager.m_nPrefsAudio3DProviderIndex == -99 || FrontEndMenuManager.m_nPrefsAudio3DProviderIndex == -2;
+}
+#endif
+#endif
+
 // missing altogether on PS2
 bool CGame::InitialiseOnceAfterRW(void)
 {
@@ -355,7 +365,7 @@ bool CGame::InitialiseOnceAfterRW(void)
 	if ( DMAudio.GetNum3DProvidersAvailable() == 0 )
 		FrontEndMenuManager.m_nPrefsAudio3DProviderIndex = -1;
 
-	if ( FrontEndMenuManager.m_nPrefsAudio3DProviderIndex == -99 || FrontEndMenuManager.m_nPrefsAudio3DProviderIndex == -2 ) {
+	if ( IsAudioProviderUnknown() ) {
 		CMenuManager::m_PrefsSpeakers = 0;
 		int32 i;
 		for (i = 0; i < DMAudio.GetNum3DProvidersAvailable(); i++) {

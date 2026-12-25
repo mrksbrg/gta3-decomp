@@ -92,6 +92,156 @@ GetBustedFine(int wantedLevel)
 	return takeMoney;
 }
 
+static void
+RemovePlayerFromVehicle(CPlayerInfo &pPlayerInfo)
+{
+	if (!pPlayerInfo.m_pPed->bInVehicle)
+		return;
+
+	CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
+	if (pVehicle != nil) {
+		if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
+			pVehicle->pDriver = nil;
+			if (pVehicle->GetStatus() != STATUS_WRECKED)
+				pVehicle->SetStatus(STATUS_ABANDONED);
+		} else
+			pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
+	}
+}
+
+static void
+ClearSurroundings(CPlayerInfo &pPlayerInfo)
+{
+	CEventList::Initialise();
+#ifdef SCREEN_DROPLETS
+	ScreenDroplets::Initialise();
+#endif
+	CMessages::ClearMessages();
+	CCarCtrl::ClearInterestingVehicleList();
+	CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
+}
+
+static void
+ResetCameraAndControls(void)
+{
+	TheCamera.m_fCamShakeForce = 0.0f;
+	TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
+	CPad::GetPad(0)->StopShaking(0);
+	CReferences::RemoveReferencesToPlayer();
+	CCarCtrl::CountDownToCarsAtStart = 2;
+	CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = PLAYERCONTROL_ENABLED;
+}
+
+static bool
+IsTimeToFadeOut(CPlayerInfo &pPlayerInfo)
+{
+#ifdef MISSION_REPLAY
+	return (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime > AddExtraDeathDelay() + 0x800) && (CTimer::GetPreviousTimeInMilliseconds() - pPlayerInfo.m_nWBTime <= AddExtraDeathDelay() + 0x800);
+#else
+	return (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime > 0x800) && (CTimer::GetPreviousTimeInMilliseconds() - pPlayerInfo.m_nWBTime <= 0x800);
+#endif
+}
+
+static bool
+IsTimeToRestart(CPlayerInfo &pPlayerInfo)
+{
+#ifdef MISSION_REPLAY
+	return CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= AddExtraDeathDelay() + 0x1000;
+#else
+	return CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000;
+#endif
+}
+
+static void
+TakeMoneyAndWeapons(CPlayerInfo &pPlayerInfo, bool &bGetOutFree, int32 takeMoney)
+{
+	if (bGetOutFree) {
+		bGetOutFree = false;
+	} else {
+		pPlayerInfo.m_nMoney = Max(0, pPlayerInfo.m_nMoney - takeMoney);
+		pPlayerInfo.m_pPed->ClearWeapons();
+	}
+}
+
+static void
+FadeOutInTime(CPlayerInfo &pPlayerInfo, uint8 brightness)
+{
+	if (IsTimeToFadeOut(pPlayerInfo)) {
+		TheCamera.SetFadeColour(brightness, brightness, brightness);
+		TheCamera.Fade(2.0f, FADE_OUT);
+	}
+}
+
+static void
+RestartLater(CPlayerInfo &pPlayerInfo, const CVector &vecRestartPos, float fRestartFloat)
+{
+	CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
+	CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
+	CGameLogic::PassTime(720);
+	CGameLogic::RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
+}
+
+static void
+FadeInAfterRestart(bool &bFadeIn, uint8 brightness)
+{
+	if (bFadeIn) {
+		TheCamera.SetFadeColour(brightness, brightness, brightness);
+		TheCamera.Fade(4.0f, FADE_IN);
+	} else bFadeIn = true;
+}
+
+static void
+CheckForDeathOrArrest(CPlayerInfo &pPlayerInfo)
+{
+	if (pPlayerInfo.m_pPed->m_nPedState == PED_DEAD) {
+		pPlayerInfo.m_pPed->ClearAdrenaline();
+		pPlayerInfo.KillPlayer();
+	}
+	if (pPlayerInfo.m_pPed->m_nPedState == PED_ARRESTED) {
+		pPlayerInfo.m_pPed->ClearAdrenaline();
+		pPlayerInfo.ArrestPlayer();
+	}
+}
+
+static void
+RestartAfterDeath(CPlayerInfo &pPlayerInfo)
+{
+	CVector vecRestartPos;
+	float fRestartFloat;
+	if (IsTimeToRestart(pPlayerInfo)) {
+		pPlayerInfo.m_WBState = WBSTATE_PLAYING;
+		TakeMoneyAndWeapons(pPlayerInfo, pPlayerInfo.m_bGetOutOfHospitalFree, 1000);
+
+		RemovePlayerFromVehicle(pPlayerInfo);
+		ClearSurroundings(pPlayerInfo);
+		CRestart::FindClosestHospitalRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
+		RestartLater(pPlayerInfo, vecRestartPos, fRestartFloat);
+		CGameLogic::SortOutStreamingAndMemory(pPlayerInfo.GetPos());
+		ResetCameraAndControls();
+		FadeInAfterRestart(CRestart::bFadeInAfterNextDeath, 200);
+	}
+}
+
+static void
+RestartAfterFailedMission(CPlayerInfo &pPlayerInfo)
+{
+	CVector vecRestartPos;
+	float fRestartFloat;
+	if (IsTimeToRestart(pPlayerInfo)) {
+		pPlayerInfo.m_WBState = WBSTATE_PLAYING;
+		RemovePlayerFromVehicle(pPlayerInfo);
+		ClearSurroundings(pPlayerInfo);
+		CRestart::FindClosestPoliceRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
+		CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
+		CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
+		CGameLogic::RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
+		CGameLogic::SortOutStreamingAndMemory(pPlayerInfo.GetPos());
+		ResetCameraAndControls();
+		TheCamera.SetFadeColour(0, 0, 0);
+		TheCamera.Fade(4.0f, FADE_IN);
+	}
+}
+
 void
 CGameLogic::Update()
 {
@@ -103,182 +253,33 @@ CGameLogic::Update()
 	CPlayerInfo &pPlayerInfo = CWorld::Players[CWorld::PlayerInFocus];
 	switch (pPlayerInfo.m_WBState) {
 	case WBSTATE_PLAYING:
-		if (pPlayerInfo.m_pPed->m_nPedState == PED_DEAD) {
-			pPlayerInfo.m_pPed->ClearAdrenaline();
-			pPlayerInfo.KillPlayer();
-		}
-		if (pPlayerInfo.m_pPed->m_nPedState == PED_ARRESTED) {
-			pPlayerInfo.m_pPed->ClearAdrenaline();
-			pPlayerInfo.ArrestPlayer();
-		}
+		CheckForDeathOrArrest(pPlayerInfo);
 		break;
 	case WBSTATE_WASTED:
-#ifdef MISSION_REPLAY
-		if ((CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime > AddExtraDeathDelay() + 0x800) && (CTimer::GetPreviousTimeInMilliseconds() - pPlayerInfo.m_nWBTime <= AddExtraDeathDelay() + 0x800)) {
-#else
-		if ((CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime > 0x800) && (CTimer::GetPreviousTimeInMilliseconds() - pPlayerInfo.m_nWBTime <= 0x800)) {
-#endif
-			TheCamera.SetFadeColour(200, 200, 200);
-			TheCamera.Fade(2.0f, FADE_OUT);
-		}
+		FadeOutInTime(pPlayerInfo, 200);
 
-#ifdef MISSION_REPLAY
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= AddExtraDeathDelay() + 0x1000) {
-#else
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000) {
-#endif
-			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
-			if (pPlayerInfo.m_bGetOutOfHospitalFree) {
-				pPlayerInfo.m_bGetOutOfHospitalFree = false;
-			} else {
-				pPlayerInfo.m_nMoney = Max(0, pPlayerInfo.m_nMoney - 1000);
-				pPlayerInfo.m_pPed->ClearWeapons();
-			}
-
-			if (pPlayerInfo.m_pPed->bInVehicle) {
-				CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
-				if (pVehicle != nil) {
-					if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
-						pVehicle->pDriver = nil;
-						if (pVehicle->GetStatus() != STATUS_WRECKED)
-							pVehicle->SetStatus(STATUS_ABANDONED);
-					} else
-						pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
-				}
-			}
-			CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-			ScreenDroplets::Initialise();
-#endif
-			CMessages::ClearMessages();
-			CCarCtrl::ClearInterestingVehicleList();
-			CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
-			CRestart::FindClosestHospitalRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
-			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
-			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
-			PassTime(720);
-			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
-			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
-			TheCamera.m_fCamShakeForce = 0.0f;
-			TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
-			CPad::GetPad(0)->StopShaking(0);
-			CReferences::RemoveReferencesToPlayer();
-			CCarCtrl::CountDownToCarsAtStart = 2;
-			CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = PLAYERCONTROL_ENABLED;
-			if (CRestart::bFadeInAfterNextDeath) { 
-				TheCamera.SetFadeColour(200, 200, 200);
-				TheCamera.Fade(4.0f, FADE_IN);
-			} else CRestart::bFadeInAfterNextDeath = true;
-		}
+		RestartAfterDeath(pPlayerInfo);
 		break;
 	case WBSTATE_BUSTED:
-#ifdef MISSION_REPLAY
-		if ((CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime > AddExtraDeathDelay() + 0x800) && (CTimer::GetPreviousTimeInMilliseconds() - pPlayerInfo.m_nWBTime <= AddExtraDeathDelay() + 0x800)) {
-#else
-		if ((CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime > 0x800) && (CTimer::GetPreviousTimeInMilliseconds() - pPlayerInfo.m_nWBTime <= 0x800)) {
-#endif
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(2.0f, FADE_OUT);
-		}
-#ifdef MISSION_REPLAY
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= AddExtraDeathDelay() + 0x1000) {
-#else
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000) {
-#endif
+		FadeOutInTime(pPlayerInfo, 0);
+		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
 			int takeMoney = GetBustedFine(pPlayerInfo.m_pPed->m_pWanted->GetWantedLevel());
-			if (pPlayerInfo.m_bGetOutOfJailFree) {
-				pPlayerInfo.m_bGetOutOfJailFree = false;
-			} else {
-				pPlayerInfo.m_nMoney = Max(0, pPlayerInfo.m_nMoney - takeMoney);
-				pPlayerInfo.m_pPed->ClearWeapons();
-			}
+			TakeMoneyAndWeapons(pPlayerInfo, pPlayerInfo.m_bGetOutOfJailFree, takeMoney);
 
-			if (pPlayerInfo.m_pPed->bInVehicle) {
-				CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
-				if (pVehicle != nil) {
-					if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
-						pVehicle->pDriver = nil;
-						if (pVehicle->GetStatus() != STATUS_WRECKED)
-							pVehicle->SetStatus(STATUS_ABANDONED);
-					}
-					else
-						pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
-				}
-			}
-			CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-			ScreenDroplets::Initialise();
-#endif
-			CMessages::ClearMessages();
-			CCarCtrl::ClearInterestingVehicleList();
-			CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
+			RemovePlayerFromVehicle(pPlayerInfo);
+			ClearSurroundings(pPlayerInfo);
 			CRestart::FindClosestPoliceRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
-			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
-			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
-			PassTime(720);
-			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
+			RestartLater(pPlayerInfo, vecRestartPos, fRestartFloat);
 			pPlayerInfo.m_pPed->ClearWeapons();
 			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
-			TheCamera.m_fCamShakeForce = 0.0f;
-			TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
-			CPad::GetPad(0)->StopShaking(0);
-			CReferences::RemoveReferencesToPlayer();
-			CCarCtrl::CountDownToCarsAtStart = 2;
-			CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = PLAYERCONTROL_ENABLED;
-			if (CRestart::bFadeInAfterNextArrest) {
-				TheCamera.SetFadeColour(0, 0, 0);
-				TheCamera.Fade(4.0f, FADE_IN);
-			} else CRestart::bFadeInAfterNextArrest = true;
+			ResetCameraAndControls();
+			FadeInAfterRestart(CRestart::bFadeInAfterNextArrest, 0);
 		}
 		break;
 	case WBSTATE_FAILED_CRITICAL_MISSION:
-#ifdef MISSION_REPLAY
-		if ((CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime > AddExtraDeathDelay() + 0x800) && (CTimer::GetPreviousTimeInMilliseconds() - pPlayerInfo.m_nWBTime <= AddExtraDeathDelay() + 0x800)) {
-#else
-		if ((CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime > 0x800) && (CTimer::GetPreviousTimeInMilliseconds() - pPlayerInfo.m_nWBTime <= 0x800)) {
-#endif
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(2.0f, FADE_OUT);
-		}
-#ifdef MISSION_REPLAY
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= AddExtraDeathDelay() + 0x1000) {
-#else
-		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000) {
-#endif
-			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
-			if (pPlayerInfo.m_pPed->bInVehicle) {
-				CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
-				if (pVehicle != nil) {
-					if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
-						pVehicle->pDriver = nil;
-						if (pVehicle->GetStatus() != STATUS_WRECKED)
-							pVehicle->SetStatus(STATUS_ABANDONED);
-					} else
-						pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
-				}
-			}
-			CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-			ScreenDroplets::Initialise();
-#endif
-			CMessages::ClearMessages();
-			CCarCtrl::ClearInterestingVehicleList();
-			CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
-			CRestart::FindClosestPoliceRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
-			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
-			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
-			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
-			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
-			TheCamera.m_fCamShakeForce = 0.0f;
-			TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
-			CPad::GetPad(0)->StopShaking(0);
-			CReferences::RemoveReferencesToPlayer();
-			CCarCtrl::CountDownToCarsAtStart = 2;
-			CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = PLAYERCONTROL_ENABLED;
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(4.0f, FADE_IN);
-		}
+		FadeOutInTime(pPlayerInfo, 0);
+		RestartAfterFailedMission(pPlayerInfo);
 		break;
 	case 4:
 		return;

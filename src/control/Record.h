@@ -53,6 +53,9 @@ public:
 
 	static void Init(void);
 	static void SaveOrRetrieveDataForThisFrame(void);
+	static void PlayBackCarPositions(void);
+	static void ProcessRecordingKeys(void);
+	static void PlaceCarsBeforeRecording(void);
 	static void SaveOrRetrieveCarPositions(void);
 	static void StoreInfoForCar(CAutomobile*, CCarStateEachFrame*);
 	static void RestoreInfoForMatrix(CMatrix&, CCarStateEachFrame*);

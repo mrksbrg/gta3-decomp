@@ -150,6 +150,22 @@ CCopPed::SetArrestPlayer(CPed *player)
 		SetCurrentWeapon(WEAPONTYPE_COLT45);
 }
 
+static void
+ReturnFromPursuit(CCopPed *cop, CWanted *wanted)
+{
+	if (!cop->m_pMyVehicle || wanted->GetWantedLevel() != 0)  {
+		if (cop->m_pMyVehicle && (cop->m_pMyVehicle->GetPosition() - cop->GetPosition()).MagnitudeSqr() < sq(5.0f)) {
+			cop->m_nLastPedState = PED_IDLE;
+			cop->SetSeek((CEntity*)cop->m_pMyVehicle, 2.5f);
+		} else {
+			cop->m_nLastPedState = PED_WANDER_PATH;
+			cop->SetFindPathAndFlee(FindPlayerPed()->GetPosition(), 10000, true);
+		}
+	} else {
+		cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, cop->m_pMyVehicle);
+	}
+}
+
 void
 CCopPed::ClearPursuit(void)
 {
@@ -191,17 +207,7 @@ CCopPed::ClearPursuit(void)
 	m_bZoneDisabled = false;
 	ClearObjective();
 	if (IsPedInControl()) {
-		if (!m_pMyVehicle || wanted->GetWantedLevel() != 0)  {
-			if (m_pMyVehicle && (m_pMyVehicle->GetPosition() - GetPosition()).MagnitudeSqr() < sq(5.0f)) {
-				m_nLastPedState = PED_IDLE;
-				SetSeek((CEntity*)m_pMyVehicle, 2.5f);
-			} else {
-				m_nLastPedState = PED_WANDER_PATH;
-				SetFindPathAndFlee(FindPlayerPed()->GetPosition(), 10000, true);
-			}
-		} else {
-			SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-		}
+		ReturnFromPursuit(this, wanted);
 	}
 }
 
@@ -367,23 +373,125 @@ LeaveDisabledZone(CCopPed *cop)
 }
 
 static void
+GetIntoPoliceCar(CCopPed *cop)
+{
+	if (cop->m_pMyVehicle->pDriver) {
+		if (cop->m_pMyVehicle->pDriver->m_nPedType == PEDTYPE_COP) {
+			if (cop->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER)
+				cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, cop->m_pMyVehicle);
+		} else if (cop->m_pMyVehicle->pDriver->IsPlayer()) {
+			FindPlayerPed()->SetWantedLevelNoDrop(1);
+		}
+	} else if (cop->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+		cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, cop->m_pMyVehicle);
+	}
+}
+
+static void
 GoBackToPoliceCar(CCopPed *cop)
 {
 	if (cop->m_pMyVehicle->IsLawEnforcementVehicle()) {
-		if (cop->m_pMyVehicle->pDriver) {
-			if (cop->m_pMyVehicle->pDriver->m_nPedType == PEDTYPE_COP) {
-				if (cop->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER)
-					cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, cop->m_pMyVehicle);
-			} else if (cop->m_pMyVehicle->pDriver->IsPlayer()) {
-				FindPlayerPed()->SetWantedLevelNoDrop(1);
-			}
-		} else if (cop->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-			cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, cop->m_pMyVehicle);
-		}
+		GetIntoPoliceCar(cop);
 	} else {
 		cop->m_pMyVehicle = nil;
 		cop->ClearObjective();
 		cop->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	}
+}
+
+static void
+EnterDisabledZone(CCopPed *cop)
+{
+	cop->m_bZoneDisabled = true;
+	cop->m_bIsDisabledCop = true;
+#ifdef FIX_BUGS
+	cop->m_nRoadblockNode = -1;
+#else
+	cop->m_nRoadblockNode = 0;
+#endif
+	cop->bKindaStayInSamePlace = true;
+	cop->bIsRunning = false;
+	cop->bNotAllowedToDuck = false;
+	cop->bCrouchWhenShooting = false;
+	cop->SetIdle();
+	cop->ClearObjective();
+	cop->ClearPursuit();
+	cop->m_prevObjective = OBJECTIVE_NONE;
+	cop->m_nLastPedState = PED_NONE;
+	cop->SetAttackTimer(0);
+
+	// Safe distance for disabled zone? Or to just make game easier?
+	if (cop->m_fDistanceToTarget > 15.0f)
+		cop->m_bStopAndShootDisabledZone = true;
+}
+
+static void
+GoBackToDuty(CCopPed *cop)
+{
+	if (cop->m_bIsInPursuit && cop->m_nPedState != PED_AIM_GUN)
+		cop->ClearPursuit();
+
+	cop->m_bIsDisabledCop = false;
+	cop->bKindaStayInSamePlace = false;
+	cop->bNotAllowedToDuck = false;
+	cop->bCrouchWhenShooting = false;
+	cop->bIsDucking = false;
+	cop->bDuckAndCover = false;
+	if (cop->m_pMyVehicle)
+		cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, cop->m_pMyVehicle);
+}
+
+static void
+LetFastPlayerGo(CCopPed *cop, CWanted *wanted)
+{
+	if (cop->m_bBeatingSuspect) {
+		--wanted->m_CopsBeatingSuspect;
+		cop->m_bBeatingSuspect = false;
+	}
+	if (cop->m_fDistanceToTarget * FindPlayerSpeed().Magnitude() > 4.0f)
+		cop->ClearPursuit();
+}
+
+static void
+GuardRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
+{
+	// VC checks for != nil compared to buggy behaviour of III. I check for != -1 here.
+#ifdef VC_PED_PORTS
+	float dotProd;
+	if (cop->m_nRoadblockNode != -1) {
+		CTreadable *roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[cop->m_nRoadblockNode]];
+		dotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), cop->GetPosition() - roadBlockRoad->GetPosition());
+	} else
+		dotProd = -1.0f;
+
+	if(dotProd >= 0.0f) {
+#else
+	
+#ifndef FIX_BUGS
+	float copRoadDotProd, targetRoadDotProd;
+#else
+	float copRoadDotProd = 1.0f, targetRoadDotProd = 1.0f;
+	if (cop->m_nRoadblockNode != -1)
+#endif
+	{
+		CTreadable* roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[cop->m_nRoadblockNode]];
+		CVector2D roadFwd = roadBlockRoad->GetForward();
+		copRoadDotProd = DotProduct2D(cop->GetPosition() - roadBlockRoad->GetPosition(), roadFwd);
+		targetRoadDotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), roadFwd);
+	}
+	// Roadblock may be towards road's fwd or opposite, so check both
+	if ((copRoadDotProd >= 0.0f || targetRoadDotProd >= 0.0f)
+		&& (copRoadDotProd <= 0.0f || targetRoadDotProd <= 0.0f)) {
+#endif
+		cop->bIsPointingGunAt = true;
+	} else {
+		cop->m_bIsDisabledCop = false;
+		cop->bKindaStayInSamePlace = false;
+		cop->bNotAllowedToDuck = false;
+		cop->bCrouchWhenShooting = false;
+		cop->bIsDucking = false;
+		cop->bDuckAndCover = false;
+		cop->SetPursuit(false);
 	}
 }
 
@@ -402,27 +510,7 @@ CCopPed::CopAI(void)
 	}
 	if (CCullZones::NoPolice() && m_bIsInPursuit && !m_bIsDisabledCop) {
 		if (bHitSomethingLastFrame) {
-			m_bZoneDisabled = true;
-			m_bIsDisabledCop = true;
-#ifdef FIX_BUGS
-			m_nRoadblockNode = -1;
-#else
-			m_nRoadblockNode = 0;
-#endif
-			bKindaStayInSamePlace = true;
-			bIsRunning = false;
-			bNotAllowedToDuck = false;
-			bCrouchWhenShooting = false;
-			SetIdle();
-			ClearObjective();
-			ClearPursuit();
-			m_prevObjective = OBJECTIVE_NONE;
-			m_nLastPedState = PED_NONE;
-			SetAttackTimer(0);
-
-			// Safe distance for disabled zone? Or to just make game easier?
-			if (m_fDistanceToTarget > 15.0f)
-				m_bStopAndShootDisabledZone = true;
+			EnterDisabledZone(this);
 		}
 	} else if (m_bZoneDisabled && !CCullZones::NoPolice()) {
 		LeaveDisabledZone(this);
@@ -477,12 +565,7 @@ CCopPed::CopAI(void)
 			}
 
 			if (FindPlayerVehicle()) {
-				if (m_bBeatingSuspect) {
-					--wanted->m_CopsBeatingSuspect;
-					m_bBeatingSuspect = false;
-				}
-				if (m_fDistanceToTarget * FindPlayerSpeed().Magnitude() > 4.0f)
-					ClearPursuit();
+				LetFastPlayerGo(this, wanted);
 			}
 			return;
 		}
@@ -503,44 +586,7 @@ CCopPed::CopAI(void)
 						bNotAllowedToDuck = false;
 						bDuckAndCover = false;
 					} else {
-						// VC checks for != nil compared to buggy behaviour of III. I check for != -1 here.
-#ifdef VC_PED_PORTS
-						float dotProd;
-						if (m_nRoadblockNode != -1) {
-							CTreadable *roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[m_nRoadblockNode]];
-							dotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), GetPosition() - roadBlockRoad->GetPosition());
-						} else
-							dotProd = -1.0f;
-
-						if(dotProd >= 0.0f) {
-#else
-						
-#ifndef FIX_BUGS
-						float copRoadDotProd, targetRoadDotProd;
-#else
-						float copRoadDotProd = 1.0f, targetRoadDotProd = 1.0f;
-						if (m_nRoadblockNode != -1)
-#endif
-						{
-							CTreadable* roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[m_nRoadblockNode]];
-							CVector2D roadFwd = roadBlockRoad->GetForward();
-							copRoadDotProd = DotProduct2D(GetPosition() - roadBlockRoad->GetPosition(), roadFwd);
-							targetRoadDotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), roadFwd);
-						}
-						// Roadblock may be towards road's fwd or opposite, so check both
-						if ((copRoadDotProd >= 0.0f || targetRoadDotProd >= 0.0f)
-							&& (copRoadDotProd <= 0.0f || targetRoadDotProd <= 0.0f)) {
-#endif
-							bIsPointingGunAt = true;
-						} else {
-							m_bIsDisabledCop = false;
-							bKindaStayInSamePlace = false;
-							bNotAllowedToDuck = false;
-							bCrouchWhenShooting = false;
-							bIsDucking = false;
-							bDuckAndCover = false;
-							SetPursuit(false);
-						}
+						GuardRoadblock(this, playerOrHisVeh);
 					}
 				}
 			} else {
@@ -592,17 +638,7 @@ CCopPed::CopAI(void)
 				}
 			}
 		} else {
-			if (m_bIsInPursuit && m_nPedState != PED_AIM_GUN)
-				ClearPursuit();
-
-			m_bIsDisabledCop = false;
-			bKindaStayInSamePlace = false;
-			bNotAllowedToDuck = false;
-			bCrouchWhenShooting = false;
-			bIsDucking = false;
-			bDuckAndCover = false;
-			if (m_pMyVehicle)
-				SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
+			GoBackToDuty(this);
 		}
 	}
 }
@@ -626,11 +662,17 @@ SayPursuit(CCopPed *cop)
 	}
 }
 
+static bool
+IsReadyToPatrol(CCopPed *cop)
+{
+	return cop->m_pMyVehicle->pDriver == cop && cop->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
+		cop->CanPedDriveOff() && cop->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE;
+}
+
 static void
 DriveOffOnPatrol(CCopPed *cop)
 {
-	if (cop->m_pMyVehicle->pDriver == cop && cop->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
-		cop->CanPedDriveOff() && cop->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE) {
+	if (IsReadyToPatrol(cop)) {
 
 		CCarCtrl::JoinCarWithRoadSystem(cop->m_pMyVehicle);
 		cop->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
@@ -646,10 +688,16 @@ CanArrestNearPlayer(CCopPed *cop, CPlayerPed *player)
 		(player->m_nPedState == PED_CARJACK && cop->m_fDistanceToTarget < 1.3f);
 }
 
+static bool
+IsCloseToChasedPlayer(CCopPed *cop, CPlayerPed *player)
+{
+	return cop->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && cop->m_fDistanceToTarget < 2.5f && player;
+}
+
 static void
 ArrestOrGiveUp(CCopPed *cop, CPlayerPed *player)
 {
-	if (cop->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && cop->m_fDistanceToTarget < 2.5f && player) {
+	if (IsCloseToChasedPlayer(cop, player)) {
 		if (CanArrestNearPlayer(cop, player)) {
 			cop->SetArrestPlayer(player);
 		} else
@@ -684,6 +732,59 @@ RemoveIfNotSeen(CCopPed *cop)
 		dontShoot = true;
 	}
 	return dontShoot;
+}
+
+static void
+FollowSeekEntity(CCopPed *cop, CPlayerPed *player)
+{
+	if (!cop->m_pSeekTarget) {
+		cop->RestorePreviousState();
+	} else {
+		cop->m_vecSeekPos = cop->m_pSeekTarget->GetPosition();
+		if (cop->Seek()) {
+			ArrestOrGiveUp(cop, player);
+
+		}
+	}
+}
+
+static void
+FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
+{
+	if (player->m_nPedState == PED_ARRESTED) {
+		cop->SetIdle();
+		cop->SetLookFlag(player, false);
+		cop->SetLookTimer(1000);
+		cop->RestorePreviousObjective();
+	} else {
+		if (player->m_pMyVehicle && player->m_pMyVehicle->m_nNumGettingIn != 0) {
+			// This is 1.3f when arresting in car without seeking first (in above)
+#if defined(VC_PED_PORTS) || defined(FIX_BUGS)
+			cop->m_distanceToCountSeekDone = 1.3f;
+#else
+			cop->m_distanceToCountSeekDone = 2.0f;
+#endif
+		}
+
+		if (cop->bDuckAndCover) {
+#if GTA_VERSION < GTA3_PC_11 && !defined(VC_PED_PORTS)
+			if (!cop->bNotAllowedToDuck && cop->Seek()) {
+				cop->SetMoveState(PEDMOVE_STILL);
+				cop->SetMoveAnim();
+				cop->SetPointGunAt(cop->m_pedInObjective);
+			}
+#endif
+		} else if (cop->Seek()) {
+			CVehicle *playerVeh = FindPlayerVehicle();
+			if (!playerVeh && player && player->EnteringCar()) {
+				cop->SetArrestPlayer(player);
+			} else if (1.5f + cop->GetPosition().z <= cop->m_vecSeekPos.z || cop->GetPosition().z - 0.3f >= cop->m_vecSeekPos.z) {
+				cop->SetMoveState(PEDMOVE_STILL);
+			} else if (playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0) {
+				cop->SetCarJack(playerVeh);
+			}
+		}
+	}
 }
 
 void
@@ -761,50 +862,9 @@ CCopPed::ProcessControl(void)
 		}
 	} else {
 		if (m_nPedState == PED_SEEK_POS) {
-			if (player->m_nPedState == PED_ARRESTED) {
-				SetIdle();
-				SetLookFlag(player, false);
-				SetLookTimer(1000);
-				RestorePreviousObjective();
-			} else {
-				if (player->m_pMyVehicle && player->m_pMyVehicle->m_nNumGettingIn != 0) {
-					// This is 1.3f when arresting in car without seeking first (in above)
-#if defined(VC_PED_PORTS) || defined(FIX_BUGS)
-					m_distanceToCountSeekDone = 1.3f;
-#else
-					m_distanceToCountSeekDone = 2.0f;
-#endif
-				}
-
-				if (bDuckAndCover) {
-#if GTA_VERSION < GTA3_PC_11 && !defined(VC_PED_PORTS)
-					if (!bNotAllowedToDuck && Seek()) {
-						SetMoveState(PEDMOVE_STILL);
-						SetMoveAnim();
-						SetPointGunAt(m_pedInObjective);
-					}
-#endif
-				} else if (Seek()) {
-					CVehicle *playerVeh = FindPlayerVehicle();
-					if (!playerVeh && player && player->EnteringCar()) {
-						SetArrestPlayer(player);
-					} else if (1.5f + GetPosition().z <= m_vecSeekPos.z || GetPosition().z - 0.3f >= m_vecSeekPos.z) {
-						SetMoveState(PEDMOVE_STILL);
-					} else if (playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0) {
-						SetCarJack(playerVeh);
-					}
-				}
-			}
+			FollowSeekPosition(this, player);
 		} else if (m_nPedState == PED_SEEK_ENTITY) {
-			if (!m_pSeekTarget) {
-				RestorePreviousState();
-			} else {
-				m_vecSeekPos = m_pSeekTarget->GetPosition();
-				if (Seek()) {
-					ArrestOrGiveUp(this, player);
-
-				}
-			}
+			FollowSeekEntity(this, player);
 		}
 	}
 	if (!m_bStopAndShootDisabledZone)
