@@ -134,14 +134,20 @@ IsUserTrackMissing(CVehicle *veh)
 	return veh->m_nRadioStation == USERTRACK && !SampleManager.IsMP3RadioChannelAvailable();
 }
 
+static void
+ReplaceMissingUserTrack(CVehicle *veh)
+{
+	if (IsUserTrackMissing(veh))
+		veh->m_nRadioStation = AudioManager.m_anRandomTable[2] % USERTRACK;
+}
+
 uint8
 cMusicManager::GetCarTuning()
 {
 	CVehicle *veh = FindPlayerVehicle();
 	if (veh == nil) return RADIO_OFF;
 	if (UsesPoliceRadio(veh)) return POLICE_RADIO;
-	if (IsUserTrackMissing(veh))
-		veh->m_nRadioStation = AudioManager.m_anRandomTable[2] % USERTRACK;
+	ReplaceMissingUserTrack(veh);
 	return veh->m_nRadioStation;
 }
 
