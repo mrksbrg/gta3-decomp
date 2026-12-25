@@ -1246,6 +1246,12 @@ static void AttachModel(CEntity* entity)
 		entity->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)entity->m_rwObject)), false);
 }
 
+static void AddToAudio(CPhysical* entity)
+{
+	entity->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, entity);
+	DMAudio.SetEntityStatus(entity->m_audioEntityId, TRUE);
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1291,8 +1297,7 @@ void CReplay::RestoreStuffFromMem(void)
 		int mi = ped->GetModelIndex();
 		ReloadModel(ped, mi);
 		ped->m_pVehicleAnim = nil;
-		ped->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, ped);
-		DMAudio.SetEntityStatus(ped->m_audioEntityId, TRUE);
+		AddToAudio(ped);
 		CPopulation::UpdatePedCount((ePedType)ped->m_nPedType, false);
 		if (ped->m_wepModelID >= 0)
 			ped->AddWeaponModel(ped->m_wepModelID);
@@ -1312,8 +1317,7 @@ void CReplay::RestoreStuffFromMem(void)
 			CAutomobile* car = (CAutomobile*)vehicle;
 			RestoreCarDamage(car);
 		}
-		vehicle->m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, vehicle);
-		DMAudio.SetEntityStatus(vehicle->m_audioEntityId, TRUE);
+		AddToAudio(vehicle);
 		CCarCtrl::UpdateCarCount(vehicle, false);
 		if ((mi == MI_AIRTRAIN || mi == MI_DEADDODO) && vehicle->m_rwObject){
 			RestorePlaneModel(vehicle, mi);
