@@ -131,6 +131,21 @@ SaveCameraPositionAndClock(uint8 *&buf)
 	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
 }
 
+static bool
+WriteCheckSum(int file)
+{
+	CFileMgr::Write(file, (const char *) &CheckSum, sizeof(CheckSum));
+	if (CFileMgr::GetErrorReadWrite(file)) {
+		PcSaveHelper.nErrorCode = SAVESTATUS_ERR_SAVE_WRITE;
+		if (!CloseFile(file))
+			PcSaveHelper.nErrorCode = SAVESTATUS_ERR_SAVE_CLOSE;
+
+		return false;
+	}
+	
+	return true;
+}
+
 bool
 GenericSave(int file)
 {
@@ -250,16 +265,7 @@ GenericSave(int file)
 	}
 	
 	// Write checksum and close
-	CFileMgr::Write(file, (const char *) &CheckSum, sizeof(CheckSum));
-	if (CFileMgr::GetErrorReadWrite(file)) {
-		PcSaveHelper.nErrorCode = SAVESTATUS_ERR_SAVE_WRITE;
-		if (!CloseFile(file))
-			PcSaveHelper.nErrorCode = SAVESTATUS_ERR_SAVE_CLOSE;
-
-		return false;
-	}
-	
-	return true;
+	return WriteCheckSum(file);
 }
 
 static void

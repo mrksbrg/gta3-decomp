@@ -371,6 +371,14 @@ mission scripts (`Script*.cpp` 17-35%), `Garages.cpp` 26%, `save/`.
   a run-to-run difference. More may exist on paths the suite has not reached yet; when a
   self-check fails, use `-harness-detail` and `CHarness::ReportStack` to find the writer.
 
+## Lines that no step may rest on
+
+`docs/refactoring/weak-lines.csv` has all of them, and `replayed.py` reads it: a changed line of the list counts as not
+executed. It is found by its text, in that function, in a helper made later, and in a file split off later. When
+another run notices a fault in the line, write that run into `shown_by`. If a step has to move such a line with much
+else, prove the line alone: on the step's parent, a small helper around it that `putback.py` finds equal. Then add the
+step, the line and the proof to `docs/refactoring/weak-proofs.csv`. The sections below keep the reasons.
+
 ## Lines of PedObjective.cpp that no step may rest on
 
 Taken out one by one and played with 165 runs; one run executes them, and the record stays the

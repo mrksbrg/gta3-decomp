@@ -1,0 +1,8 @@
+src/vehicles/Plane.cpp
+src/vehicles/Boat.cpp
+src/vehicles/Train.cpp
+src/entities/Entity.cpp
+src/audio/oal/stream.cpp
+src/audio/AudioManager.cpp
+src/audio/sampman_oal.cpp
+src/audio/MusicManager.cpp
