@@ -269,6 +269,30 @@ LoadRunningScripts(uint8 *&buf)
 		CTheScripts::StartNewScript(0)->Load(buf);
 }
 
+static void
+FindInvisibleEntity(uint32 i, uint32 type, uint32 handle)
+{
+	switch (type) {
+	case 0:
+		CTheScripts::InvisibilitySettingArray[i] = nil;
+		break;
+	case 1:
+		CTheScripts::InvisibilitySettingArray[i] = CPools::GetTreadablePool()->GetSlot(handle - 1);
+		break;
+	case 2:
+		CTheScripts::InvisibilitySettingArray[i] = CPools::GetBuildingPool()->GetSlot(handle - 1);
+		break;
+	case 3:
+		CTheScripts::InvisibilitySettingArray[i] = CPools::GetObjectPool()->GetSlot(handle - 1);
+		break;
+	case 4:
+		CTheScripts::InvisibilitySettingArray[i] = CPools::GetDummyPool()->GetSlot(handle - 1);
+		break;
+	default:
+		script_assert(false);
+	}
+}
+
 void CTheScripts::LoadAllScripts(uint8* buf, uint32 size)
 {
 	Init();
@@ -313,25 +337,7 @@ INITSAVEBUF
 	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
 		ReadSaveBuf(&type, buf);
 		ReadSaveBuf(&handle, buf);
-		switch (type) {
-		case 0:
-			InvisibilitySettingArray[i] = nil;
-			break;
-		case 1:
-			InvisibilitySettingArray[i] = CPools::GetTreadablePool()->GetSlot(handle - 1);
-			break;
-		case 2:
-			InvisibilitySettingArray[i] = CPools::GetBuildingPool()->GetSlot(handle - 1);
-			break;
-		case 3:
-			InvisibilitySettingArray[i] = CPools::GetObjectPool()->GetSlot(handle - 1);
-			break;
-		case 4:
-			InvisibilitySettingArray[i] = CPools::GetDummyPool()->GetSlot(handle - 1);
-			break;
-		default:
-			script_assert(false);
-		}
+		FindInvisibleEntity(i, type, handle);
 		if (InvisibilitySettingArray[i])
 			InvisibilitySettingArray[i]->bIsVisible = false;
 	}
