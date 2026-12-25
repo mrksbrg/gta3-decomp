@@ -441,6 +441,17 @@ GoBackToDuty(CCopPed *cop)
 		cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, cop->m_pMyVehicle);
 }
 
+static void
+LetFastPlayerGo(CCopPed *cop, CWanted *wanted)
+{
+	if (cop->m_bBeatingSuspect) {
+		--wanted->m_CopsBeatingSuspect;
+		cop->m_bBeatingSuspect = false;
+	}
+	if (cop->m_fDistanceToTarget * FindPlayerSpeed().Magnitude() > 4.0f)
+		cop->ClearPursuit();
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -511,12 +522,7 @@ CCopPed::CopAI(void)
 			}
 
 			if (FindPlayerVehicle()) {
-				if (m_bBeatingSuspect) {
-					--wanted->m_CopsBeatingSuspect;
-					m_bBeatingSuspect = false;
-				}
-				if (m_fDistanceToTarget * FindPlayerSpeed().Magnitude() > 4.0f)
-					ClearPursuit();
+				LetFastPlayerGo(this, wanted);
 			}
 			return;
 		}
