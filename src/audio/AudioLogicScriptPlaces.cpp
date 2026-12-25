@@ -210,6 +210,28 @@ cAudioManager::ProcessSawMillLoop()
 }
 
 void
+cAudioManager::ProcessSawMillCutWood(uint32 time)
+{
+	m_sQueueSample.m_nVolume = ComputeVolume(SAWMILL_CUT_WOOD_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nSampleIndex = SFX_SAWMILL_CUT_WOOD;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;
+	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+	m_sQueueSample.m_nCounter = 1;
+	SetPedCommentSample(this);
+#ifdef FIX_BUGS
+	SET_EMITTING_VOLUME(SAWMILL_CUT_WOOD_VOLUME);
+#endif
+	RESET_LOOP_OFFSETS
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+	gSawMillNextTime = time + 2000 + m_anRandomTable[3] % 4000;
+}
+
+void
 cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 {
 	uint32 time;
@@ -243,23 +265,7 @@ cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 	if (!(time > gSawMillNextTime))
 		return;
 
-	m_sQueueSample.m_nVolume = ComputeVolume(SAWMILL_CUT_WOOD_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-	if (!(m_sQueueSample.m_nVolume > 0))
-		return;
-
-	m_sQueueSample.m_nSampleIndex = SFX_SAWMILL_CUT_WOOD;
-	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;
-	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-	m_sQueueSample.m_nCounter = 1;
-	SetPedCommentSample(this);
-#ifdef FIX_BUGS
-	SET_EMITTING_VOLUME(SAWMILL_CUT_WOOD_VOLUME);
-#endif
-	RESET_LOOP_OFFSETS
-	m_sQueueSample.m_bReverb = TRUE;
-	SET_SOUND_REFLECTION(FALSE);
-	AddSampleToRequestedQueue();
-	gSawMillNextTime = time + 2000 + m_anRandomTable[3] % 4000;
+	ProcessSawMillCutWood(time);
 }
 
 void

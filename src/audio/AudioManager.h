@@ -487,6 +487,7 @@ public:
 	void ProcessPornCinema(uint8 sound);
 	void ProcessWorkShopScriptObject(uint8 sound);
 	void ProcessSawMillScriptObject(uint8 sound);
+	void ProcessSawMillCutWood(uint32 time);
 	void ProcessSawMillLoop();
 	void ProcessLaunderetteScriptObject(uint8 sound);
 	void ProcessShopScriptObject(uint8 sound);
