@@ -458,6 +458,17 @@ DriveOffInStolenCar(CVehicle *veh)
 	veh->AutoPilot.m_nCruiseSpeed = 25;
 }
 
+static void
+ClaimCarForPlayer(CPed *ped, CVehicle *veh)
+{
+	CCarCtrl::RegisterVehicleOfInterest(veh);
+
+	if (!veh->bHasBeenOwnedByPlayer && veh->VehicleCreatedBy != MISSION_VEHICLE)
+		CEventList::RegisterEvent(EVENT_STEAL_CAR, EVENT_ENTITY_VEHICLE, veh, ped, 1500);
+
+	veh->bHasBeenOwnedByPlayer = true;
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -630,12 +641,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 #else
 	if (ped->IsPlayer() && veh->VehicleCreatedBy != MISSION_VEHICLE) {
 #endif
-		CCarCtrl::RegisterVehicleOfInterest(veh);
-
-		if (!veh->bHasBeenOwnedByPlayer && veh->VehicleCreatedBy != MISSION_VEHICLE)
-			CEventList::RegisterEvent(EVENT_STEAL_CAR, EVENT_ENTITY_VEHICLE, veh, ped, 1500);
-
-		veh->bHasBeenOwnedByPlayer = true;
+		ClaimCarForPlayer(ped, veh);
 	}
 	ped->bChangedSeat = true;
 }
