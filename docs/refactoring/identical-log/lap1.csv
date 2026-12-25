@@ -1770,3 +1770,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,P,EnterOrJackCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,ChooseEvasiveStep,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::CanPedDriveOff,src/peds/PedRadio.cpp,identical,19.44.35230,d06a7ceb3560,

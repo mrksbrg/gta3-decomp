@@ -34,6 +34,12 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+static bool
+IsComingAlong(CPed *driver, CPed *nearPed)
+{
+	return nearPed->m_nPedType == driver->m_nPedType && nearPed->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER && nearPed->m_carInObjective == driver->m_carInObjective;
+}
+
 bool
 CPed::CanPedDriveOff(void)
 {
@@ -42,7 +48,7 @@ CPed::CanPedDriveOff(void)
 
 	for (int i = 0; i < m_numNearPeds; i++) {
 		CPed *nearPed = m_nearPeds[i];
-		if (nearPed->m_nPedType == m_nPedType && nearPed->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER && nearPed->m_carInObjective == m_carInObjective) {
+		if (IsComingAlong(this, nearPed)) {
 			m_lookTimer = CTimer::GetTimeInMilliseconds() + 1000;
 			return false;
 		}
