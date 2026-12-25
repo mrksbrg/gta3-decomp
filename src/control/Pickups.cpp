@@ -167,6 +167,19 @@ RespawnPickup(CPickup *pickup)
 	}
 }
 
+static void
+SetRespawnTimer(CPickup *pickup)
+{
+	if (pickup->m_eType == PICKUP_ON_STREET) {
+		pickup->m_nTimer = CTimer::GetTimeInMilliseconds() + 30000;
+	} else if (pickup->m_eType == PICKUP_ON_STREET_SLOW) {
+		if (MI_PICKUP_BRIBE == pickup->m_pObject->GetModelIndex())
+			pickup->m_nTimer = CTimer::GetTimeInMilliseconds() + 300000;
+		else
+			pickup->m_nTimer = CTimer::GetTimeInMilliseconds() + 720000;
+	}
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -250,14 +263,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 						CPickups::StaticCamStartTime = CTimer::GetTimeInMilliseconds();
 					}
 				}
-				if (m_eType == PICKUP_ON_STREET) {
-					m_nTimer = CTimer::GetTimeInMilliseconds() + 30000;
-				} else if (m_eType == PICKUP_ON_STREET_SLOW) {
-					if (MI_PICKUP_BRIBE == m_pObject->GetModelIndex())
-						m_nTimer = CTimer::GetTimeInMilliseconds() + 300000;
-					else
-						m_nTimer = CTimer::GetTimeInMilliseconds() + 720000;
-				}
+				SetRespawnTimer(this);
 
 				result = true;
 				CWorld::Remove(m_pObject);
