@@ -298,6 +298,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 13:05 NOT IDENTICAL `5b022139ee57052240c272bf82bee86ebf848a66` refactor(WaterLevelWaves): simplify CWaterLevel::RenderOneWavySector: not the same code in src/renderer/WaterLevelWaves.cpp: CWaterLevel::RenderOneWavySector differs; ??_C@_0P@KFOOBIML@RenderAtomicAt@ is new
 - 2026-12-25 12:55 NOT IDENTICAL `e3ebfa2a6e27b194ef3528f3a4b421b21fe48790` refactor(Script6): simplify CRunningScript::ProcessCommands1000To1099: not the same code in src/control/Script6.cpp: CRunningScript::ProcessCommands1000To1099 differs
 - 2026-12-25 12:37 IDENTICAL `e7f0bac3cb3ecdd5331f76eb55689ad892471d17` refactor(AudioActive): simplify cAudioManager::ProcessActiveQueues
 - 2026-12-25 12:31 NOT IDENTICAL `be86918aba7624db2ddb47f1727d9286d217244e` refactor(AudioActive): simplify cAudioManager::ProcessActiveQueues: src/audio/AudioActive.cpp:74 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: not the same code in src/audio/AudioActive.cpp with AUDIO_REFLECTIONS off: cAudioManager::ProcessActiveQueues differs
