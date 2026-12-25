@@ -606,6 +606,14 @@ CMenuManager::OpenSaveSlot(int saveSlot)
 	}
 }
 
+#ifdef SCROLLABLE_PAGES
+static bool
+IsWheelScrolling(CMenuManager *menu)
+{
+	return menu->m_nTotalListRow > MAX_VISIBLE_OPTION && (CPad::GetPad(0)->GetMouseWheelUpJustDown() || CPad::GetPad(0)->GetMouseWheelDownJustDown());
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -701,7 +709,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 		
 		// Prevent sound on scroll. Mouse wheel is now belongs to us!
-		if (!(m_nTotalListRow > MAX_VISIBLE_OPTION && (CPad::GetPad(0)->GetMouseWheelUpJustDown() || CPad::GetPad(0)->GetMouseWheelDownJustDown())))
+		if (!IsWheelScrolling(this))
 #endif
 
 		if (IsChangeInputReleased()) {
