@@ -298,6 +298,14 @@ DrawFadingSplash(CSprite2d *splash, CRGBA &fadeColor)
 	}
 }
 
+static void
+ProcessFadeAfterLoading(void)
+{
+	TheCamera.Fade(3.0f, FADE_IN);
+	TheCamera.ProcessFade();
+	TheCamera.ProcessMusicFade();
+}
+
 void
 DoFade(void)
 {
@@ -325,9 +333,7 @@ DoFade(void)
 		if(CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut){
 			StillToFadeOut = false;
 #endif
-			TheCamera.Fade(3.0f, FADE_IN);
-			TheCamera.ProcessFade();
-			TheCamera.ProcessMusicFade();
+			ProcessFadeAfterLoading();
 		}else{
 			TheCamera.SetFadeColour(0, 0, 0);
 			TheCamera.Fade(0.0f, FADE_OUT);
