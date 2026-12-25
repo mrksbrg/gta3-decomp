@@ -88,6 +88,37 @@ CWaterLevel::WriteWaterBlocks(int32 hFile)
 	CFileMgr::Write(hFile, (char *)aWaterFineBlockList, sizeof(aWaterFineBlockList));
 }
 
+#ifndef MASTER
+static void
+MarkWaterRects(int8 (&fineBlocks)[MAX_SMALL_SECTORS][MAX_SMALL_SECTORS], CRect *waterRects, int32 numRects)
+{
+for (int32 i = 0; i < numRects; i++)
+{
+	int32 l = WATER_HUGE_X(waterRects[i].left);
+	int32 r = WATER_HUGE_X(waterRects[i].right) + 1.0f;
+	int32 t = WATER_HUGE_Y(waterRects[i].top);
+	int32 b = WATER_HUGE_Y(waterRects[i].bottom) + 1.0f;
+
+#ifdef FIX_BUGS
+	// water.dat has rects that go out of bounds
+	// which causes memory corruption
+	l = Clamp(l, 0, MAX_SMALL_SECTORS - 1);
+	r = Clamp(r, 0, MAX_SMALL_SECTORS - 1);
+	t = Clamp(t, 0, MAX_SMALL_SECTORS - 1);
+	b = Clamp(b, 0, MAX_SMALL_SECTORS - 1);
+#endif
+
+	for (int32 x = l; x <= r; x++)
+	{
+		for (int32 y = t; y <= b; y++)
+		{
+			fineBlocks[x][y] = i;
+		}
+	}
+}
+}
+#endif
+
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -146,30 +177,7 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 		}
 
 		// rasterize water rects read from file
-		for (int32 i = 0; i < ms_nNoOfWaterLevels; i++)
-		{
-			int32 l = WATER_HUGE_X(ms_aWaterRects[i].left);
-			int32 r = WATER_HUGE_X(ms_aWaterRects[i].right) + 1.0f;
-			int32 t = WATER_HUGE_Y(ms_aWaterRects[i].top);
-			int32 b = WATER_HUGE_Y(ms_aWaterRects[i].bottom) + 1.0f;
-
-#ifdef FIX_BUGS
-			// water.dat has rects that go out of bounds
-			// which causes memory corruption
-			l = Clamp(l, 0, MAX_SMALL_SECTORS - 1);
-			r = Clamp(r, 0, MAX_SMALL_SECTORS - 1);
-			t = Clamp(t, 0, MAX_SMALL_SECTORS - 1);
-			b = Clamp(b, 0, MAX_SMALL_SECTORS - 1);
-#endif
-
-			for (int32 x = l; x <= r; x++)
-			{
-				for (int32 y = t; y <= b; y++)
-				{
-					aWaterFineBlockList[x][y] = i;
-				}
-			}
-		}
+		MarkWaterRects(aWaterFineBlockList, ms_aWaterRects, ms_nNoOfWaterLevels);
 
 		// remove tiles that are obscured by land
 		for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
