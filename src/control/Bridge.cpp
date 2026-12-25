@@ -69,19 +69,6 @@ static float SetStateAndGetLiftHeight(uint16 timeElapsed)
 	return liftHeight;
 }
 
-static float RunBridgeCycle()
-{
-	if (CBridge::TimeOfBridgeBecomingOperational == 0)
-		CBridge::TimeOfBridgeBecomingOperational = CTimer::GetTimeInMilliseconds();
-
-	// Time remaining for bridge to become operational
-	// uint16, so after about a minute it overflows to 0 and the cycle repeats
-	uint16 timeElapsed = CTimer::GetTimeInMilliseconds() - CBridge::TimeOfBridgeBecomingOperational;
-
-	// Calculate lift part height and bridge state
-	return SetStateAndGetLiftHeight(timeElapsed);
-}
-
 void CBridge::Update()
 {
 	if (!pLiftPart || !pWeight)
@@ -94,7 +81,15 @@ void CBridge::Update()
 	// Set bridge height and state
 	if (CStats::CommercialPassed)
 	{
-		liftHeight = RunBridgeCycle();
+		if (TimeOfBridgeBecomingOperational == 0)
+			TimeOfBridgeBecomingOperational = CTimer::GetTimeInMilliseconds();
+
+		// Time remaining for bridge to become operational
+		// uint16, so after about a minute it overflows to 0 and the cycle repeats
+		uint16 timeElapsed = CTimer::GetTimeInMilliseconds() - TimeOfBridgeBecomingOperational;
+
+		// Calculate lift part height and bridge state
+		liftHeight = SetStateAndGetLiftHeight(timeElapsed);
 	}
 	else
 	{

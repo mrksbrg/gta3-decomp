@@ -1675,4 +1675,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::ScanForLightsOnMap differs
 2026-12-25,,E,ProcessKillCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CFireManager::FindFurthestFire_NeverMindFireMen,src/core/Fire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFireManager::FindFurthestFire_NeverMindFireMen differs
-2026-12-25,,E,CBridge::Update,src/control/Bridge.cpp,identical,19.44.35230,d06a7ceb3560,
