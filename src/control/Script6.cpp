@@ -801,6 +801,21 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static CEntity*
+FindClosestEntity(CEntity **apEntities, int16 total, const CVector &pos, float range)
+{
+	CEntity* pClosestEntity = nil;
+	float min_dist = 2.0f * range;
+	for (int i = 0; i < total; i++) {
+		float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
+		if (dist < min_dist) {
+			min_dist = dist;
+			pClosestEntity = apEntities[i];
+		}
+	}
+	return pClosestEntity;
+}
+
 int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 {
 	char tmp[48];
@@ -994,27 +1009,11 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 		int16 total;
 		CEntity* apEntities[16];
 		CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, false, false, false, true, true);
-		CEntity* pClosestEntity = nil;
-		float min_dist = 2.0f * range;
-		for (int i = 0; i < total; i++) {
-			float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
-			if (dist < min_dist) {
-				min_dist = dist;
-				pClosestEntity = apEntities[i];
-			}
-		}
+		CEntity* pClosestEntity = FindClosestEntity(apEntities, total, pos, range);
 		if (pClosestEntity && pClosestEntity->IsDummy()) {
 			CPopulation::ConvertToRealObject((CDummyObject*)pClosestEntity);
 			CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, false, false, false, true, true);
-			pClosestEntity = nil;
-			float min_dist = 2.0f * range;
-			for (int i = 0; i < total; i++) {
-				float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
-				if (dist < min_dist) {
-					min_dist = dist;
-					pClosestEntity = apEntities[i];
-				}
-			}
+			pClosestEntity = FindClosestEntity(apEntities, total, pos, range);
 			if (pClosestEntity->IsDummy())
 				pClosestEntity = nil;
 		}
