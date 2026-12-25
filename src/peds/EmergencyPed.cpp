@@ -306,6 +306,20 @@ StartCPR(CEmergencyPed *medic)
 	medic->m_bStartedToCPR = true;
 }
 
+static void
+DriveOn(CEmergencyPed *medic)
+{
+	CCarCtrl::JoinCarWithRoadSystem(medic->m_pMyVehicle);
+	medic->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	medic->m_pMyVehicle->m_bSirenOrAlarm = false;
+	medic->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 12;
+	medic->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_SLOW_DOWN_FOR_CARS;
+	if (medic->m_pMyVehicle->bIsAmbulanceOnDuty) {
+		medic->m_pMyVehicle->bIsAmbulanceOnDuty = false;
+		--CCarCtrl::NumAmbulancesOnDuty;
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -335,15 +349,7 @@ CEmergencyPed::MedicAI(void)
 
 				bool waitUntilMedicEntersCar = IsMedicEnteringCar(this);
 				if (!waitUntilMedicEntersCar) {
-					CCarCtrl::JoinCarWithRoadSystem(m_pMyVehicle);
-					m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-					m_pMyVehicle->m_bSirenOrAlarm = false;
-					m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 12;
-					m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_SLOW_DOWN_FOR_CARS;
-					if (m_pMyVehicle->bIsAmbulanceOnDuty) {
-						m_pMyVehicle->bIsAmbulanceOnDuty = false;
-						--CCarCtrl::NumAmbulancesOnDuty;
-					}
+					DriveOn(this);
 				}
 			}
 		}
