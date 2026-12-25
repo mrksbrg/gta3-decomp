@@ -161,6 +161,38 @@ class Guard(unittest.TestCase):
                             "\t\tped->m_fHealth = 100.0f;\n#ifdef FIX_BUGS\n#endif")
         self.assertIn("inside ifdef FIX_BUGS", self.removed(moved)[0])
 
+    def test_one_switch_in_other_words(self):
+        """The #else of `#ifdef X` is `#ifndef X`, and `#if defined(X)` is `#ifdef X`."""
+        old = "void f()\n{\n#ifdef X\n\ta(1);\n#else\n\tb(2);\n#endif\n}\n"
+        new = "#%s\nvoid g()\n{\n\t%s\n}\n#endif\nvoid f()\n{\n#ifdef X\n\t%s\n#else\n\t%s\n#endif\n}\n"
+        ok = lambda a, b: self.assertEqual(guard.compare(a, b)[0], [], b)  # noqa: E731
+        bad = lambda a, b: self.assertTrue(guard.compare(a, b)[0], b)  # noqa: E731
+        for no in ("ifndef X", "if !defined(X)", "if !defined X", "if ! defined ( X )"):
+            ok(old, new % (no, "b(2);", "a(1);", "g();"))
+            bad(old, new % (no, "a(1);", "g();", "b(2);"))  # planted: under the other condition
+        for yes in ("ifdef X", "if defined(X)", "if defined X"):
+            ok(old, new % (yes, "a(1);", "g();", "b(2);"))
+            bad(old, new % (yes, "b(2);", "a(1);", "g();"))
+        for other in ("ifndef Y", "if !defined(X) && !defined(Y)", "if !defined(X) || defined(Y)", "if !X", "if X == 0", "if !(defined(X))"):
+            bad(old, new % (other, "b(2);", "a(1);", "g();"))
+        # nested, and the #else of an #ifndef
+        deep = "void f()\n{\n#ifndef Y\n#ifndef X\n\ta(1);\n#else\n\tb(2);\n#endif\n#else\n\tc(3);\n#endif\n}\n"
+        apart = "#ifdef X\n#if !defined(Y)\nvoid g()\n{\n\tb(2);\n}\n#endif\n#endif\n" + deep.replace("\tb(2)", "\tg()")
+        bad(deep, apart)  # the order of the two is not the same: as before
+        apart = "#if !defined(Y)\n#ifdef X\nvoid g()\n{\n\tb(2);\n}\n#endif\n#endif\n" + deep.replace("\tb(2)", "\tg()")
+        ok(deep, apart)
+        bad(deep, apart.replace("#ifdef X", "#ifndef X", 1))
+        bad(deep, apart.replace("!defined(Y)", "defined(Y)"))
+        # numbers, && and || stay as they were written, and so does what follows an #elif
+        for c in ("if X", "if defined(X) && defined(Y)", "if GTA_VERSION >= 3"):
+            a = old.replace("ifdef X", c)
+            ok(a, a)
+            bad(a, a.replace(c, "ifndef X").replace("a(1)", "Q").replace("b(2)", "a(1)").replace("Q", "b(2)"))
+        a = old.replace("#else", "#elif defined(Y)")
+        bad(a, a.replace("#elif defined(Y)", "#else"))
+        self.assertEqual([guard.plainly(c) for c in ("else of ifdef X", "else of ifndef X", "else of if !defined(X)", "else of if defined(X) && Y", "if defined(X)", "if X")],
+                         ["ifndef X", "ifdef X", "ifdef X", "else of if defined(X) && Y", "ifdef X", "if X"])
+
     def test_guard_clause_is_only_added(self):
         removed, added = guard.compare(SRC, SRC.replace("ms_n += 2;", "if(ms_n == 0) return;\n\t\tms_n += 2;"))
         self.assertEqual((removed, len(added)), ([], 1))
