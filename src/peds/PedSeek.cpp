@@ -228,6 +228,25 @@ HeadForSeekPos(CPed *ped, float seekPosDist, eMoveState &nextMove)
 	}
 }
 
+static void
+FinishSeek(CPed *ped)
+{
+	if (ShouldStandStill(ped)) {
+		ped->m_nPedStateTimer = 0;
+		ped->m_actionX = 0;
+		ped->m_actionY = 0;
+	}
+
+	if (IsGoingToArea(ped)) {
+		if (ped->m_pNextPathNode)
+			ped->m_pNextPathNode = nil;
+		else
+			ped->bScriptObjectiveCompleted = true;
+
+		ped->bUsePedNodeSeek = true;
+	}
+}
+
 bool
 CPed::Seek(void)
 {
@@ -287,20 +306,7 @@ CPed::Seek(void)
 		return false;
 	}
 
-	if (ShouldStandStill(this)) {
-		m_nPedStateTimer = 0;
-		m_actionX = 0;
-		m_actionY = 0;
-	}
-
-	if (IsGoingToArea(this)) {
-		if (m_pNextPathNode)
-			m_pNextPathNode = nil;
-		else
-			bScriptObjectiveCompleted = true;
-
-		bUsePedNodeSeek = true;
-	}
+	FinishSeek(this);
 
 	if (SeekFollowingPath(nil))
 		m_nCurPathNode++;
