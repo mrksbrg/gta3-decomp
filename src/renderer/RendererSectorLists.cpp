@@ -80,12 +80,20 @@ RequestModelIfStreaming(CEntity *ent)
 		RequestModelUnlessPriority(ent);
 }
 
+static bool
+MarkAsSeen(CEntity *ent)
+{
+	if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+		return false;
+	ent->m_scanCode = CWorld::GetCurrentScanCode();
+	return true;
+}
+
 void
 CRenderer::ScanSectorEntity(CEntity *ent)
 {
-	if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+	if(!MarkAsSeen(ent))
 		return;	// already seen
-	ent->m_scanCode = CWorld::GetCurrentScanCode();
 
 	if(IsEntityCullZoneVisible(ent)){
 		switch(SetupEntityVisibility(ent)){
@@ -176,9 +184,8 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 		list = &lists[i];
 		for(node = list->first; node; node = node->next){
 			ent = (CEntity*)node->item;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+			if(!MarkAsSeen(ent))
 				continue;	// already seen
-			ent->m_scanCode = CWorld::GetCurrentScanCode();
 
 			if(IsEntityCullZoneVisible(ent)){
 				AddEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
@@ -238,9 +245,8 @@ CRenderer::ScanSectorList_Subway(CPtrList *lists)
 		list = &lists[i];
 		for(node = list->first; node; node = node->next){
 			ent = (CEntity*)node->item;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+			if(!MarkAsSeen(ent))
 				continue;	// already seen
-			ent->m_scanCode = CWorld::GetCurrentScanCode();
 			AddSubwayEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 		}
 	}
