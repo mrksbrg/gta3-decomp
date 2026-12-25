@@ -39,6 +39,20 @@ ShouldAvoidPed(CPed *ped, CPed *nearestPed)
 	return nearestPed && nearestPed->m_nPedState != PED_DEAD && nearestPed != ped->m_pSeekTarget && nearestPed != ped->m_pedInObjective;
 }
 
+static void
+TurnAwayFromPed(CPed *ped, CPed *nearestPed)
+{
+	ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds()
+		+ 500 + (ped->m_randomSeed + 3 * CTimer::GetFrameCounter())
+		% 1000 / 5;
+
+	ped->m_fRotationDest += DEGTORAD(45.0f);
+	if (!ped->bIsLooking) {
+		ped->SetLookFlag(nearestPed, false);
+		ped->SetLookTimer(CGeneral::GetRandomNumberInRange(500, 800));
+	}
+}
+
 void
 CPed::Avoid(void)
 {
@@ -71,15 +85,7 @@ CPed::Avoid(void)
 					CVector2D distToPed = CVector2D(nearestPed->GetPosition()) - testPosition;
 
 					if (distToPed.Magnitude() <= 1.0f && OurPedCanSeeThisOne((CEntity*)nearestPed)) {
-						m_nPedStateTimer = CTimer::GetTimeInMilliseconds()
-							+ 500 + (m_randomSeed + 3 * CTimer::GetFrameCounter())
-							% 1000 / 5;
-
-						m_fRotationDest += DEGTORAD(45.0f);
-						if (!bIsLooking) {
-							SetLookFlag(nearestPed, false);
-							SetLookTimer(CGeneral::GetRandomNumberInRange(500, 800));
-						}
+						TurnAwayFromPed(this, nearestPed);
 					}
 				}
 			}
