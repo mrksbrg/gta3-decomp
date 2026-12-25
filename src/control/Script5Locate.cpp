@@ -721,6 +721,15 @@ Is3DLocateCarCommand(int32 command)
 	return b3D;
 }
 
+static void
+DecideByStoppedCar(CVehicle* pVehicle, bool& result, bool& decided)
+{
+	if (!CTheScripts::IsVehicleStopped(pVehicle)) {
+		result = false;
+		decided = true;
+	}
+}
+
 void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -733,10 +742,7 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 	switch (command) {
 	case COMMAND_LOCATE_STOPPED_CAR_2D:
 	case COMMAND_LOCATE_STOPPED_CAR_3D:
-		if (!CTheScripts::IsVehicleStopped(pVehicle)) {
-			result = false;
-			decided = true;
-		}
+		DecideByStoppedCar(pVehicle, result, decided);
 		break;
 	default:
 		break;
