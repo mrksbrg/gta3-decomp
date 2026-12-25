@@ -390,6 +390,16 @@ IsActorPairSelected(void)
 }
 
 static void
+StartKill(void)
+{
+	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, CSceneEdit::pActors[CSceneEdit::m_nActor2]);
+	CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_KILL;
+	CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = CSceneEdit::m_nActor;
+	CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActor2Id = CSceneEdit::m_nActor2;
+	CSceneEdit::m_bCommandActive = false;
+}
+
+static void
 ProcessKillCommand(void)
 {
 	if (!CSceneEdit::m_bActorSelected) {
@@ -399,11 +409,7 @@ ProcessKillCommand(void)
 	else if (!CSceneEdit::m_bActor2Selected) {
 		CSceneEdit::SelectActor2();
 		if (IsActorPairSelected()) {
-			CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, CSceneEdit::pActors[CSceneEdit::m_nActor2]);
-			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_KILL;
-			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = CSceneEdit::m_nActor;
-			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActor2Id = CSceneEdit::m_nActor2;
-			CSceneEdit::m_bCommandActive = false;
+			StartKill();
 		}
 	}
 	if (CPad::GetPad(1)->GetCircleJustDown()) {
