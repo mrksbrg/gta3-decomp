@@ -293,6 +293,22 @@ GetAttackAnimDelta(CWeaponInfo *weapon)
 	return animDelta;
 }
 
+static void
+BlendAttackAnim(CPed *ped, CWeaponInfo *curWeapon, CAnimBlendAssociation *&animAssoc)
+{
+	if (ped->bCrouchWhenShooting) {
+		animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
+	} else {
+		float animDelta = GetAttackAnimDelta(curWeapon);
+
+		if (CanAttackStandingPed(ped)) {
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, animDelta);
+		} else {
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, curWeapon->m_Anim2ToPlay, animDelta);
+		}
+	}
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -347,17 +363,7 @@ CPed::SetAttack(CEntity *victim)
 		} else {
 			StartAttackState(this, curWeapon);
 			SetMoveState(PEDMOVE_NONE);
-			if (bCrouchWhenShooting) {
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
-			} else {
-				float animDelta = GetAttackAnimDelta(curWeapon);
-
-				if (CanAttackStandingPed(this)) {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, animDelta);
-				} else {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_Anim2ToPlay, animDelta);
-				}
-			}
+			BlendAttackAnim(this, curWeapon, animAssoc);
 
 			RunAttackAnim(this, animAssoc);
 		}
