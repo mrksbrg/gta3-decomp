@@ -269,6 +269,15 @@ PayOrLeave(CCivilianPed *civilian)
 	}
 }
 
+static void
+FollowInFormation(CCivilianPed *civilian)
+{
+	if (civilian->m_moved.Magnitude() == 0.0f) {
+		if (civilian->m_pedInObjective->m_nMoveState == PEDMOVE_STILL)
+			civilian->m_fRotationDest = civilian->m_pedInObjective->m_fRotationCur;
+	}
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -324,10 +333,7 @@ CCivilianPed::ProcessControl(void)
 #endif
 				} else if (m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 					if (m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
-						if (m_moved.Magnitude() == 0.0f) {
-							if (m_pedInObjective->m_nMoveState == PEDMOVE_STILL)
-								m_fRotationDest = m_pedInObjective->m_fRotationCur;
-						}
+						FollowInFormation(this);
 					} else if (m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
 						&& m_pedInObjective && m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
 						SetMoveState(m_pedInObjective->m_nMoveState);
