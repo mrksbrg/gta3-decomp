@@ -3238,6 +3238,27 @@ class Step(unittest.TestCase):
         self.assertEqual(self.go("no mutants", recipe="A", unready=[("src/a.cpp", "C::D", "x")], lines=()), (0, False, True))
         self.assertEqual(self.go("no mutants", recipe="A", unready=[("src/a.cpp", "C::D", "x")]), (1, False, False))
 
+    def test_a_whole_case(self):
+        """Recipe C: identical code, replayed lines, or the same code with the function put back. Then a replay."""
+        import step
+        refused = step.identical.Refused
+        kw = dict(recipe="C", verdict="ok", here=False)
+
+        def go(case="ok", back="F put back, with /Ob1", **more):
+            answer = lambda what: mock.MagicMock(side_effect=refused(what[3:]) if what.startswith("no ") else None, return_value=what)  # noqa: E731
+            with mock.patch.object(step.cases, "check", mock.MagicMock(side_effect=step.cases.Refused("other words") if not case else None, return_value=case)), \
+                    mock.patch.object(step.putback, "of_working_tree", lambda f: "copy"), mock.patch.object(step.putback, "check", answer(back)) as asked:
+                return self.go(**dict(kw, **more))[0], asked.called
+        self.assertEqual(go(case=""), (1, False))
+        self.assertEqual(go(), (0, False))  # identical code
+        self.assertEqual(go(reason="it differs", lines=()), (0, False))  # replayed lines, also in a function that is ready
+        self.assertIn("pending, sensitive (replayed lines)", self.said)
+        self.assertEqual(go(reason="it differs"), (0, True))
+        self.assertIn("pending, sensitive (recipe C)", self.said)
+        self.assertEqual(go(reason="it differs", back="no not the same code"), (1, True))
+        self.assertEqual(go(reason="it differs", random=[("x", 1, 2, "x")], other=["another order"]), (1, False))
+        self.assertEqual(self.go("ok", "it differs", recipe="E", unready=[("src/a.cpp", "A::B", "x")])[0], 1)  # for no other recipe
+
     def test_commit_of_replayed_lines_on_a_mac(self):
         """No compiler, so no log of a comparison to commit with it."""
         import step
@@ -4135,11 +4156,24 @@ class Gate(unittest.TestCase):
         self.assertEqual(v, "FAIL")
         self.assertIn("does not start", res[0][2])
 
-    def test_drift(self):
+    def drift(self):
+        gate.DRIFTED.clear()
+        self.addCleanup(gate.DRIFTED.clear)
         self.assertEqual(self.go("good")[0], "PASS")
         with open(os.path.join(self.dir, "environment.txt"), "w") as f:
             f.write("5")
-        v, res = self.go("good")
+        return self.go("good")
+
+    def test_all_drift(self):
+        """2026-12-25: a round "passed" against a hundred baselines recorded with a wrong game file."""
+        self.assertGreater(len(self.cov["runs"]), gate.DRIFT_AT_MOST)
+        v, res = self.drift()
+        self.assertEqual(v, "ERROR")
+        self.assertIn("something around the game has changed", " ".join(r[2] for r in res))
+
+    def test_drift(self):
+        self.cov = {"runs": {"s1_seed1": "newgame"}}
+        v, res = self.drift()
         self.assertEqual(v, "PASS")
         self.assertIn("drifted", res[0][2])
         self.assertEqual(self.go("bad")[0], "FAIL")
@@ -4379,6 +4413,103 @@ class OnlySeemedUnset(unittest.TestCase):
         self.assertTrue(self.go(hole, hole.replace("int w;", "int w = 0;"))[0])
         self.assertTrue(self.go(hole, self.ONE)[0])
         self.assertTrue(self.go(hole, hole.replace("if(c)", "if(c != 0)"))[0])  # still warns
+
+
+class WholeCaseInARound(unittest.TestCase):
+    """gate.py looks at the commits of Recipe C again."""
+    def go(self, message, case="", back=""):
+        import gate
+        fail = lambda e: mock.MagicMock(side_effect=e)  # noqa: E731
+        with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda c: message), \
+                mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
+                mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
+                mock.patch.object(gate.drawn, "problems", lambda *a: []), \
+                mock.patch.object(gate.cases, "check", fail(gate.cases.Refused(case)) if case else lambda *a: "ok"), \
+                mock.patch.object(gate.putback, "check", fail(gate.identical.Refused(back)) if back else lambda *a: "ok"):
+            return [w for _, w in gate.check_texts("win", ["c" * 40])]
+
+    def test_it(self):
+        message = "x\n\nRecipe: C\nPut-back: F put back\n"
+        self.assertEqual(self.go(message), [])
+        self.assertIn("other words", self.go(message, case="other words")[0])
+        self.assertIn("put back", self.go(message, back="not the same code")[0])
+        self.assertEqual(self.go(message.replace("Recipe: C", "Recipe: E"), case="x", back="x"), [])
+
+
+class WholeCase(unittest.TestCase):
+    """Recipe C: a case of a big switch becomes a member function."""
+    CASE = "\t{\n\t\tif(m_a){\n\t\t\tfor(int i = 0; i < 3; i++){\n\t\t\t\tif(d.x > i) break;\n\t\t\t\tif(i == m_b) continue;\n\t\t\t}\n#ifdef PORTS\n\t\t\tGo(m_a, \"a b\");\n#endif\n\t\t}else\n\t\t\tStop();\n\t\tbreak;\n\t}\n"
+    OLD = "void\nCPed::Order(void)\n{\n\tCVector d;\n\twhile(m_b){\n\tswitch(m_o){\n\tcase NONE:\n\t\tStop();\n\t\tbreak;\n\tcase WAIT:\n\tcase GUARD:\n" + CASE + "\tdefault:\n\t\tbreak;\n\t}\n\t}\n}\n"
+    HELPER = "void\nCPed::Guard(const CVector &d)\n" + CASE[1:].replace("\t\tbreak;\n\t}\n", "}\n") + "\n"
+    NEW = HELPER + OLD.replace(CASE, "\t\tGuard(d);\n\t\tbreak;\n")
+
+    def go(self, old=None, new=None):
+        import cases
+        try:
+            return cases.look(old or self.OLD, new or self.NEW, "CPed::Guard")
+        except cases.Refused as e:
+            return "REFUSED " + str(e)
+
+    def swap(self, text, was, now):
+        self.assertEqual(text.count(was), 1, was)
+        return text.replace(was, now)
+
+    def test_a_case(self):
+        self.assertEqual(self.go(), "case WAIT : case GUARD :")
+
+    def test_a_case_with_returns(self):
+        old = self.swap(self.OLD, "\t\t}else\n\t\t\tStop();\n", "\t\t}else{\n\t\t\tStop();\n\t\t\treturn;\n\t\t}\n\t\tif(m_c) break;\n")
+        case = old[old.index("\t{\n\t\tif(m_a)"):old.index("\tdefault:")]
+        helper = "bool\nCPed::Guard(const CVector &d)\n" + case[1:].replace("return;", "return false;").replace("if(m_c) break;", "if(m_c) return true;").replace("\t\tbreak;\n\t}\n", "\t\treturn true;\n}\n")
+        new = helper + "\n" + old.replace(case, "\t\tif(!Guard(d))\n\t\t\treturn;\n\t\tbreak;\n")
+        self.assertEqual(self.go(old, new), "case WAIT : case GUARD :")
+        for was, now in (("return false;", "return true;"), ("if(m_c) return true;", "if(m_c) return false;"), ("if(!Guard(d))", "if(Guard(d))"), ("bool\n", "int\n"),
+                         ("\t\treturn true;\n}", "}"), ("if(d.x > i) break;", "if(d.x > i) return true;")):
+            self.assertIn("REFUSED", self.go(old, self.swap(new, was, now)), was)
+        self.assertIn("REFUSED", self.go(old, new.replace("if(!Guard(d))\n\t\t\treturn;", "Guard(d);")))
+
+    def test_other_words(self):
+        for was, now in (("i < 3", "i <= 3"), ('"a b"', '"a  b"'), ("#ifdef PORTS", "#ifndef PORTS"), ("\t\t\tStop();\n}\n", "\t\t\tStop();\n\t\tStop();\n}\n"),
+                         ("const CVector &d", "const CVector &e"), ("\t\tGuard(d);", "\t\tGuard(m_d);"), ("\t\tGuard(d);", "\t\tGuard(d); Stop();"),
+                         ("CVector d;", "CVector d, e;"), ("\tdefault:\n", "\tdefault:\n\t\tStop();\n"), ("\t\tGuard(d);\n\t\tbreak;\n", "\t\tGuard(d);\n"),
+                         ("(const CVector &d)", "(const CVector &d) const"), ("(const CVector &d)", "(const CVector &d, int, int, int, int e)"),
+                         ("\tcase WAIT:\n", ""), ("void\nCPed::Guard", "bool\nCPed::Guard")):
+            self.assertIn("REFUSED", self.go(new=self.swap(self.NEW, was, now)), now)
+
+    def test_what_may_not_move(self):
+        both = lambda was, now: self.go(self.swap(self.OLD, was, now), self.swap(self.NEW, was, now))  # noqa: E731
+        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT"))
+        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n\t\tif(m_a) break;\n\tcase WAIT"))
+        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n#ifdef PORTS\n\t\tbreak;\n#endif\n\tcase WAIT"))
+        old = self.swap(self.OLD, "\t\t\tStop();\n\t\tbreak;\n\t}\n", "\t\t\tStop();\n\t}\n")
+        self.assertIn("REFUSED", self.go(old))
+        for line, why in (("if(m_c) continue;", "loop around"), ("if(m_c) goto out;", "goto"), ("out: Stop();", "label")):
+            here = "\t{\n\t\tif(m_a){\n"
+            self.assertIn(why, self.go(self.swap(self.OLD, here, "\t{\n\t\t" + line + "\n\t\tif(m_a){\n"), self.swap(self.NEW, here[1:], "{\n\t\t" + line + "\n\t\tif(m_a){\n")), line)
+
+    def test_only_a_part_of_the_case(self):
+        part = self.CASE.replace("\t{\n", "\t{\n\t\tStop();\n", 1)
+        old = self.OLD.replace(self.CASE, part)
+        self.assertIn("REFUSED", self.go(old, self.HELPER + old.replace(part, "\t{\n\t\tStop();\n\t\tGuard(d);\n\t\tbreak;\n\t}\n")))
+        self.assertIn("REFUSED", self.go(old))
+
+    def test_the_member_rule(self):
+        import members
+        head = "class CPed\n{\npublic:\n\tint m_a;\n\tvoid Order(void);\n};\n"
+        def look(new, line="\tvoid Guard(const CVector &d);\n", others=None):  # noqa: E306
+            texts = {"src/p/Ped.h": (head, head.replace("(void);\n", "(void);\n" + line)), "src/p/Ped.cpp": (self.OLD, new)}
+            world = dict({f: b for f, (_, b) in texts.items()}, **(others or {}))
+            try:
+                return [m.name for m in members.look(texts, lambda w, tip=None: {f: b for f, b in world.items() if w in b}, lambda names: {})]
+            except members.Refused as e:
+                return str(e)
+        self.assertEqual(look(self.NEW), ["Guard"])
+        self.assertIn("no whole case of a switch", look(self.NEW.replace("i < 3", "i < 4")))
+        line = "\tvoid Guard(const CVector &d);\n"
+        for more in ("\t// An order\n" + line, "private:\n" + line, line + "\tint m_n;\n", line + "\tvoid Other(void);\n",
+                     line.replace("void", "virtual void"), line.replace("void", "static void"), line.replace(");", ") const;")):
+            self.assertIsInstance(look(self.NEW, more), str, more)
+        self.assertIsInstance(look(self.NEW, others={"src/q/Else.cpp": "void Guard(int);\n"}), str)
 
 
 class IfAndElse(unittest.TestCase):

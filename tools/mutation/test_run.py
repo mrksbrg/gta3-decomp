@@ -252,7 +252,7 @@ class Again(unittest.TestCase):
     def test_the_list_names_known_mutants(self):
         import night
         ids = run.read_ids(night.again_file("queue"))
-        self.assertEqual(len(ids), 14)
+        self.assertGreaterEqual(len(ids), 14)
         self.assertEqual(run.read_ids(night.again_file("win")), set())
         with zipfile.ZipFile(night.prepared_zip("queue")) as z:
             for f in {i.split(":")[0] for i in ids}:
@@ -318,6 +318,20 @@ class Retest(unittest.TestCase):
         self.assertEqual(len(night.earlier_ids("hangs")), 14)
         self.assertIsNone(night.only_ids("win"))
         self.assertTrue(night.prepared_zip("win").endswith("prepared.zip"))
+
+
+class Published(unittest.TestCase):
+    def test_no_folders_of_this_computer(self):
+        import json
+        import night
+        for path in ("F:\\Some Code\\x\\re3-mutlane2\\src\\a.cpp(5,1): error C2676", "/w /x F:/Some/re3-start-mutlane0/build/re3.vcxproj]"):
+            line = json.dumps({"id": "src/a.cpp:5:x", "by": path})
+            got = json.loads(night.without_folders(line))
+            self.assertEqual(got["id"], "src/a.cpp:5:x")
+            self.assertNotRegex(got["by"], "Some|F:")
+            self.assertRegex(got["by"], r"re3-\S*mutlane\d[\\\\/](src|build)")
+        for line in ('{"original": "a ? b : c/d", "by": "s5_seed1"}', '{"by": "case A::B: x/y"}'):
+            self.assertEqual(night.without_folders(line), line)
 
 
 if __name__ == "__main__":

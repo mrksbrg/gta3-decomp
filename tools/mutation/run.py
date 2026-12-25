@@ -53,6 +53,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+sys.path.append(os.path.join(HERE, "..", "refactoring"))
+import gamefiles  # noqa: E402
 import mutants as mutgen  # noqa: E402
 
 # OpenAL's no-output backend: the harness hashes audio requests and emulates playback in
@@ -467,6 +469,7 @@ def baselines(args, out, plan, cover, runs_desc, lo, hi, exe):
         if not (os.path.exists(trace) and trace_outcome(trace) == "same" and os.path.exists(tfile)):
             if not exe:
                 continue  # workers only use what the coordinator recorded
+            gamefiles.check(args.game_dir)
             _, t = run_game(game_exe, args.game_dir, harness_args(runs_desc[str(k)], seed, args.frames, trace), 600)
             if trace_outcome(trace) != "same":
                 print("baseline run s%d seed %d did not finish; its mutants will be skipped" % (k, seed))
@@ -557,6 +560,11 @@ def reproduces(args, tree, tag, *rest):
     return False
 
 
+def private_folder(tree):
+    import machine
+    return os.path.join(machine.TEMP or os.path.dirname(tree), os.path.basename(tree) + "-game")
+
+
 def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time, tree, tag):
     """Runs the plan in one source tree. tag names its exe, files and folders."""
     pending = os.path.join(out, "pending%s.json" % tag)
@@ -564,6 +572,9 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
     results_path = os.path.join(out, "results%s.jsonl" % tag)
     done = {r["id"] for r in settled(load_results(out), read_ids(getattr(args, "again", None)))}
     exe = exe_of(tree)
+    source = args.game_dir  # a planted fault never plays in the game's own folder
+    gamefiles.check(source)
+    args.game_dir = gamefiles.private(source, private_folder(tree))
     game_exe = os.path.join(args.game_dir, "re3_mutant%s.exe" % tag)
     userfiles = "mutation%s" % tag
     last = os.path.join(out, "last_mutant%s.csv" % tag)
@@ -626,11 +637,16 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
                     for attempt in (1, 2):
                         if os.path.exists(last):
                             os.remove(last)
+                        gamefiles.refresh(source, args.game_dir)
                         # generous: with several lanes the machine is busy, and a slow run must
                         # not pass for a hang
                         timed_out, _ = run_game(game_exe, args.game_dir,
                                                 harness_args(runs_desc[str(k)], seed, args.frames, last, expect, userfiles),
                                                 6 * base_time[(k, seed)] + 60)
+                        wrote = gamefiles.refresh(source, args.game_dir)
+                        if wrote:
+                            rec["wrote"] = sorted(set(rec.get("wrote", []) + wrote))
+                        gamefiles.check(source)
                         outcome = "timeout" if timed_out else trace_outcome(last)
                         if outcome not in ("timeout", "incomplete"):
                             break
