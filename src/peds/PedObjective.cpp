@@ -902,6 +902,29 @@ WaitForClearShot(CPed *ped, CEntity *foundEnt)
 	ped->m_fleeFrom->RegisterReference((CEntity**) &ped->m_fleeFrom);
 }
 
+static void
+RunToCarOfTarget(CPed *ped, CVehicle *vehOfTarget)
+{
+	if (ped->m_nPedType == PEDTYPE_COP || vehOfTarget->bIsBus) {
+		ped->GoToNearestDoor(vehOfTarget);
+	} else {
+		ped->m_vehDoor = 0;
+		if (ped->m_pedInObjective == vehOfTarget->pDriver || vehOfTarget->bIsBus) {
+			ped->m_vehDoor = CAR_DOOR_LF;
+		} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[0]) {
+			ped->m_vehDoor = CAR_DOOR_RF;
+		} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[1]) {
+			ped->m_vehDoor = CAR_DOOR_LR;
+		} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[2]) {
+			ped->m_vehDoor = CAR_DOOR_RR;
+		}
+		// Unused
+		// ped->GetPositionToOpenCarDoor(vehOfTarget, ped->m_vehDoor);
+		ped->SetSeekCar(vehOfTarget, ped->m_vehDoor);
+		ped->SetMoveState(PEDMOVE_RUN);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1075,24 +1098,7 @@ CPed::ProcessObjective(void)
 							ShootAtCarOfTarget(this, vehOfTarget, wepInfo, distWithTargetSc);
 						} else if (CanWalkToCar(this, killPlayerInNoPoliceZone)) {
 							if (vehOfTarget) {
-								if (m_nPedType == PEDTYPE_COP || vehOfTarget->bIsBus) {
-									GoToNearestDoor(vehOfTarget);
-								} else {
-									m_vehDoor = 0;
-									if (m_pedInObjective == vehOfTarget->pDriver || vehOfTarget->bIsBus) {
-										m_vehDoor = CAR_DOOR_LF;
-									} else if (m_pedInObjective == vehOfTarget->pPassengers[0]) {
-										m_vehDoor = CAR_DOOR_RF;
-									} else if (m_pedInObjective == vehOfTarget->pPassengers[1]) {
-										m_vehDoor = CAR_DOOR_LR;
-									} else if (m_pedInObjective == vehOfTarget->pPassengers[2]) {
-										m_vehDoor = CAR_DOOR_RR;
-									}
-									// Unused
-									// GetPositionToOpenCarDoor(vehOfTarget, m_vehDoor);
-									SetSeekCar(vehOfTarget, m_vehDoor);
-									SetMoveState(PEDMOVE_RUN);
-								}
+								RunToCarOfTarget(this, vehOfTarget);
 							}
 						}
 					}
