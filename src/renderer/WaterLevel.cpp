@@ -88,6 +88,32 @@ CWaterLevel::WriteWaterBlocks(int32 hFile)
 	CFileMgr::Write(hFile, (char *)aWaterFineBlockList, sizeof(aWaterFineBlockList));
 }
 
+#ifndef MASTER
+static void
+ReadWaterRects(Const char *pWaterDat, int32 &hFile)
+{
+hFile = CFileMgr::OpenFile(pWaterDat, "r");
+
+char *line;
+
+while ((line = CFileLoader::LoadLine(hFile)))
+{
+#ifdef FIX_BUGS
+	if (*line && *line != ';' && !strstr(line, "* ;end of file"))
+#else
+	if (*line && *line != ';')
+#endif
+	{
+		float z, l, b, r, t;
+		sscanf(line, "%f %f %f %f %f", &z, &l, &b, &r, &t);
+		CWaterLevel::AddWaterLevel(l, b, r, t, z);
+	}
+}
+
+CFileMgr::CloseFile(hFile);
+}
+#endif
+
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -117,25 +143,7 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 		printf("Init waterlevels\n");
 
 		CFileMgr::SetDir("");
-		hFile = CFileMgr::OpenFile(pWaterDat, "r");
-
-		char *line;
-
-		while ((line = CFileLoader::LoadLine(hFile)))
-		{
-#ifdef FIX_BUGS
-			if (*line && *line != ';' && !strstr(line, "* ;end of file"))
-#else
-			if (*line && *line != ';')
-#endif
-			{
-				float z, l, b, r, t;
-				sscanf(line, "%f %f %f %f %f", &z, &l, &b, &r, &t);
-				AddWaterLevel(l, b, r, t, z);
-			}
-		}
-
-		CFileMgr::CloseFile(hFile);
+		ReadWaterRects(pWaterDat, hFile);
 
 		for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
 		{
