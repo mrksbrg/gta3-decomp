@@ -48,6 +48,33 @@ ReadLowerCaseName(CRunningScript *self, char *name)
 		name[i] = tolower(name[i]);
 }
 
+static void
+CheckForProjectileInArea(CRunningScript *script)
+{
+	script->CollectParameters(&script->m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	if (infX > supX) {
+		infX = *(float*)&ScriptParams[3];
+		supX = *(float*)&ScriptParams[0];
+	}
+	if (infY > supY) {
+		infY = *(float*)&ScriptParams[4];
+		supY = *(float*)&ScriptParams[1];
+	}
+	if (infZ > supZ) {
+		infZ = *(float*)&ScriptParams[5];
+		supZ = *(float*)&ScriptParams[2];
+	}
+	script->UpdateCompareFlag(CProjectileInfo::IsProjectileInRange(infX, supX, infY, supY, infZ, supZ, false));
+	if (CTheScripts::DbgFlag)
+		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -501,28 +528,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	case COMMAND_IS_PROJECTILE_IN_AREA:
 	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
-		}
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
-		}
-		UpdateCompareFlag(CProjectileInfo::IsProjectileInRange(infX, supX, infY, supY, infZ, supZ, false));
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
+		CheckForProjectileInArea(this);
 		return 0;
 	}
 	case COMMAND_DESTROY_PROJECTILES_IN_AREA:
