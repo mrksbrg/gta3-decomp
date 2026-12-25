@@ -415,4 +415,4 @@ lap2-413,src/entities/PhysicalImpact.cpp,smell smell ApplyCollision repeats how 
 lap2-414,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-25 12:09,62a099d74d,7.65 6.42 8.38 8.85,6,2026-12-25 12:13,6b73d3486a,7.65 6.99 8.88 10.0,kept
 lap2-415,src/peds/PedFight.cpp,smell smell Fight has complex conditions,2026-12-25 12:19,bee35dd5f4,6.99,1,2026-12-25 12:19,e1a2d9417f,7.05,kept
 lap2-416,src/vehicles/CarHydraulics.cpp,smell smell HydraulicControl repeats how it places the line of a wheel,2026-12-25 12:26,50cd067625,8.11,1,2026-12-25 12:26,0edf053d39,8.16,kept
-lap2-417,src/renderer/FluffScrollBar.cpp,smell smell CScrollBar::Update is long,2026-12-25 12:46,e1d5e0a83a,6.49,,,,,open
+lap2-417,src/renderer/FluffScrollBar.cpp,smell smell CScrollBar::Update is long,2026-12-25 12:46,e1d5e0a83a,6.49,0,2026-12-25 12:47,5eb070f060,6.49,undone
