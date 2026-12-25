@@ -614,6 +614,12 @@ IsWheelScrolling(CMenuManager *menu)
 }
 #endif
 
+static bool
+IsConfirmJustPressed(void)
+{
+	return CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown();
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -731,7 +737,7 @@ CMenuManager::ProcessButtonPresses(void)
 
 	// Centralized enter/back (except some conditions)
 	if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action != MENUACTION_RESUME) {
-		if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown() ||
+		if (IsConfirmJustPressed() ||
 			(isPlainTextScreen(m_nCurrScreen) && CPad::GetPad(0)->GetLeftMouseJustDown())) {
 
 			if (!isPlainTextScreen(m_nCurrScreen))
