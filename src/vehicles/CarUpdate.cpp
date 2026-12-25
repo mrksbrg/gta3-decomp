@@ -478,6 +478,14 @@ CanSeeCrimesOfPlayer(CAutomobile *car)
 		car->GetStatus() != STATUS_PLAYER && car->GetStatus() != STATUS_PLAYER_REMOTE && car->GetStatus() != STATUS_PLAYER_DISABLED;
 }
 
+static bool
+ShouldPassengerLeaveUpsideDownCar(CAutomobile *car, int i)
+{
+	return !car->pPassengers[i]->IsPlayer() &&
+		!(car->pPassengers[i]->m_leader && car->pPassengers[i]->m_leader->bInVehicle) &&
+		car->pPassengers[i]->CharCreatedBy != MISSION_CHAR;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -548,9 +556,7 @@ CAutomobile::ProcessControl(void)
 	if(m_nNumPassengers != 0 && IsUpsideDown() && CanPedEnterCar()){
 		for(i = 0; i < m_nNumMaxPassengers; i++)
 			if(pPassengers[i])
-				if(!pPassengers[i]->IsPlayer() &&
-				   !(pPassengers[i]->m_leader && pPassengers[i]->m_leader->bInVehicle) &&
-				   pPassengers[i]->CharCreatedBy != MISSION_CHAR)
+				if(ShouldPassengerLeaveUpsideDownCar(this, i))
 					pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, this);
 	}
 
