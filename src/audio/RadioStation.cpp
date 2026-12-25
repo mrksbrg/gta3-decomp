@@ -176,15 +176,21 @@ RetuneCar(CVehicle *veh)
 
 #ifdef RADIO_SCROLL_TO_PREV_STATION
 static void
+TuneToPreviousStation(CVehicle *veh)
+{
+	if(veh->m_nRadioStation == HEAD_RADIO) {
+		veh->m_nRadioStation = RADIO_OFF;
+	} else if(veh->m_nRadioStation == RADIO_OFF || veh->m_nRadioStation == NUM_RADIOS) {
+		veh->m_nRadioStation = SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
+	} else
+		veh->m_nRadioStation--;
+}
+
+static void
 RetuneBack(CVehicle *veh)
 {
 	while (gNumRetunePresses < 0) {
-		if(veh->m_nRadioStation == HEAD_RADIO) {
-			veh->m_nRadioStation = RADIO_OFF;
-		} else if(veh->m_nRadioStation == RADIO_OFF || veh->m_nRadioStation == NUM_RADIOS) {
-			veh->m_nRadioStation = SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
-		} else
-			veh->m_nRadioStation--;
+		TuneToPreviousStation(veh);
 
 		++gNumRetunePresses;
 	}
