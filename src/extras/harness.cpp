@@ -519,6 +519,24 @@ static bool gScene;
 // "credits": those at the end of the game
 static bool gCredits;
 
+// The animations of a ped that a scenario watches
+static void
+HashAnimations(Hasher &hs, CPed *ped)
+{
+	if(ped->GetClump() == nil)
+		return;
+	CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation(ped->GetClump());
+	for(; assoc; assoc = RpAnimBlendGetNextAssociation(assoc)){
+		hs.I32(assoc->animId);
+		hs.I32(assoc->flags);
+		hs.I32(assoc->callbackType);
+		hs.F(assoc->blendAmount);
+		hs.F(assoc->blendDelta);
+		hs.F(assoc->currentTime);
+		hs.F(assoc->speed);
+	}
+}
+
 // "phone": what the phones of scripts do
 static bool gPhones;
 static void HashPhones(Hasher &hs);
@@ -2099,6 +2117,8 @@ static const Fate aPassengerFates[] = {
 static void
 HashSeats(Hasher &hs)
 {
+	if(FindPlayerPed())
+		HashAnimations(hs, FindPlayerPed());
 	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++){
 		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(i);
 		if(veh == nil)
@@ -3252,6 +3272,8 @@ static int32 gPhoneRound = -1, gPhoneId = -1, gPhoneCalls;
 static void
 HashPhones(Hasher &hs)
 {
+	if(FindPlayerPed())
+		HashAnimations(hs, FindPlayerPed());
 	hs.U32(CPhoneInfo::bDisplayingPhoneMessage);
 	hs.U32(CPhoneInfo::bPickingUpPhone);
 	hs.U32(CPhoneInfo::PhoneEnableControlsTimer);
@@ -3391,6 +3413,7 @@ HashFiremen(Hasher &hs)
 		if(man == nil)
 			continue;
 		hs.I32(i);
+		HashAnimations(hs, man);
 		hs.I32(man->m_nEmergencyPedState);
 		// the game sets this when the man finds his first fire, not when it makes him
 		if(man->m_nEmergencyPedState != EMERGENCY_PED_READY)
