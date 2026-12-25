@@ -245,13 +245,28 @@ AddToAlphaList(CEntity *e, const CVector &dist)
 	}
 }
 
+static void
+AddToSortedLists(CEntity *e, const CVector &ms_vecCameraPosition)
+{
+	CVector dist;
+	EntityInfo ei;
+
+	if(IsBoat(e)){
+		ei.ent = e;
+		dist = ms_vecCameraPosition - e->GetPosition();
+		ei.sort = dist.MagnitudeSqr();
+		gSortedVehiclesAndPeds.InsertSorted(ei);
+	}else{
+		dist = ms_vecCameraPosition - e->GetPosition();
+		AddToAlphaList(e, dist);
+	}
+}
+
 void
 CRenderer::RenderEverythingBarRoads(void)
 {
 	int i;
 	CEntity *e;
-	CVector dist;
-	EntityInfo ei;
 
 	PUSH_RENDERGROUP("CRenderer::RenderEverythingBarRoads");
 	BACKFACE_CULLING_ON;
@@ -273,15 +288,7 @@ CRenderer::RenderEverythingBarRoads(void)
 			continue;
 		}
 
-		if(IsBoat(e)){
-			ei.ent = e;
-			dist = ms_vecCameraPosition - e->GetPosition();
-			ei.sort = dist.MagnitudeSqr();
-			gSortedVehiclesAndPeds.InsertSorted(ei);
-		}else{
-			dist = ms_vecCameraPosition - e->GetPosition();
-			AddToAlphaList(e, dist);
-		}
+		AddToSortedLists(e, ms_vecCameraPosition);
 	}
 	POP_RENDERGROUP();
 }
