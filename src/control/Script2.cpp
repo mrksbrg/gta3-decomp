@@ -220,6 +220,14 @@ int8 CRunningScript::AddHospitalRestart()
 	return 0;
 }
 
+int8 CRunningScript::AddPoliceRestart()
+{
+	CVector pos;
+	float angle = CollectRestartPoint(this, pos);
+	CRestart::AddPoliceRestartPoint(pos, angle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -551,12 +559,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_ADD_HOSPITAL_RESTART:
 		return AddHospitalRestart();
 	case COMMAND_ADD_POLICE_RESTART:
-	{
-		CVector pos;
-		float angle = CollectRestartPoint(this, pos);
-		CRestart::AddPoliceRestartPoint(pos, angle);
-		return 0;
-	}
+		return AddPoliceRestart();
 	case COMMAND_OVERRIDE_NEXT_RESTART:
 	{
 		CVector pos;
