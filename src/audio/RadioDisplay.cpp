@@ -162,6 +162,22 @@ ShouldDrawStationName(cMusicManager *manager)
 	     !CReplay::IsPlayingBack();
 }
 
+static void
+DrawStationName(wchar *pCurrentStation)
+{
+	SetStationNameStyle();
+#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y(2.0f), pCurrentStation);
+#else
+	CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, SCREEN_SCALE_Y(22.0f) + 2.0f, pCurrentStation);
+#endif
+
+	SetStationNameColour();
+
+	CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
+	CFont::DrawFonts();
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -239,15 +255,5 @@ cMusicManager::DisplayRadioStationName()
 #endif
 	}
 
-	SetStationNameStyle();
-#ifdef FIX_BUGS
-	CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y(2.0f), pCurrentStation);
-#else
-	CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, SCREEN_SCALE_Y(22.0f) + 2.0f, pCurrentStation);
-#endif
-
-	SetStationNameColour();
-
-	CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
-	CFont::DrawFonts();
+	DrawStationName(pCurrentStation);
 }
