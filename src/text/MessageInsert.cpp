@@ -8,6 +8,17 @@
 #include "ControllerConfig.h"
 #include "Font.h"
 
+static bool
+IsNumberToken(wchar *str, int32 c)
+{
+#ifdef MORE_LANGUAGES
+	return (CFont::IsJapanese() && str[c] == (0x8000 | '~') && str[c + 1] == (0x8000 | '1') && str[c + 2] == (0x8000 | '~')) ||
+		(!CFont::IsJapanese() && str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~');
+#else
+	return str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~';
+#endif
+}
+
 void
 CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *outstr)
 {
@@ -32,12 +43,7 @@ CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 
 	int32 i = 0;
 
 	for (int32 c = 0; c < size;) {
-#ifdef MORE_LANGUAGES
-		if ((CFont::IsJapanese() && str[c] == (0x8000 | '~') && str[c + 1] == (0x8000 | '1') && str[c + 2] == (0x8000 | '~')) ||
-			(!CFont::IsJapanese() && str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~')) {
-#else
-		if (str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~') {
-#endif
+		if (IsNumberToken(str, c)) {
 			c += 3;
 			for (int j = 0; j < outLen; )
 				*(outstr++) = wNumStr[j++];
