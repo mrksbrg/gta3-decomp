@@ -439,3 +439,4 @@ lap2-437,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a 
 lap2-438,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-25 14:35,addda3346f,8.86,1,2026-12-25 14:36,7bbf43276e,8.91,kept
 lap2-439,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow is a complex method,2026-12-25 14:53,ad49b20ab7,7.56,4,2026-12-25 14:55,e339d191eb,8.81,kept
 lap2-440,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is a complex and nested method,2026-12-25 14:56,e3dc474e0b,8.39,2,2026-12-25 14:57,42255b6ad7,8.51,kept
+lap2-441,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nested,2026-12-25 16:34,b924217ca2,6.77,,,,,open
