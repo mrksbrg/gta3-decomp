@@ -151,6 +151,15 @@ int8 CRunningScript::AddContinuousSound()
 	return 0;
 }
 
+int8 CRunningScript::IsCarModel()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	UpdateCompareFlag(pVehicle->GetModelIndex() == ScriptParams[1]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -186,13 +195,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 			*(float*)&ScriptParams[3]);
 		return 0;
 	case COMMAND_IS_CAR_MODEL:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		UpdateCompareFlag(pVehicle->GetModelIndex() == ScriptParams[1]);
-		return 0;
-	}
+		return IsCarModel();
 	/* Not implemented.
 	case COMMAND_IS_CAR_REMAP:
 	case COMMAND_HAS_CAR_JUST_SUNK:
