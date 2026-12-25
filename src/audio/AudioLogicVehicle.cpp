@@ -1342,6 +1342,22 @@ LimitTurretVolume(float &eventVol)
 }
 
 void
+cAudioManager::PlayVehicleOneShot(cVehicleParams &params, uint8 Vol, bool8 bLoop)
+{
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	SetLooping(m_sQueueSample, bLoop);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	SET_EMITTING_VOLUME(Vol);
+	m_sQueueSample.m_bReverb = TRUE;
+	m_sQueueSample.m_bIs2D = FALSE;
+	AddSampleToRequestedQueue();
+}
+
+void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
 	int16 event;
@@ -1604,16 +1620,6 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		if (!(params.m_fDistance < maxDist))
 			continue;
 
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-		if (!(m_sQueueSample.m_nVolume > 0))
-			continue;
-
-		SetLooping(m_sQueueSample, bLoop);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		SET_EMITTING_VOLUME(Vol);
-		m_sQueueSample.m_bReverb = TRUE;
-		m_sQueueSample.m_bIs2D = FALSE;
-		AddSampleToRequestedQueue();
+		PlayVehicleOneShot(params, Vol, bLoop);
 	}
 }

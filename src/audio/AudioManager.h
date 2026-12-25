@@ -370,6 +370,7 @@ public:
 	bool8 ProcessEngineDamage(cVehicleParams &params);
 	bool8 ProcessCarBombTick(cVehicleParams &params);
 	void ProcessVehicleOneShots(cVehicleParams &params);
+	void PlayVehicleOneShot(cVehicleParams &params, uint8 Vol, bool8 bLoop);
 	void PlayNearTrainSound(uint8 Vol);
 	bool8 ProcessTrainNoise(cVehicleParams &params);
 	bool8 ProcessBoatEngine(cVehicleParams &params);
