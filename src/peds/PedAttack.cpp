@@ -522,6 +522,14 @@ KeepAttackingDuringShot(CPed *ped, bool &attackShouldContinue)
 		attackShouldContinue = true;
 }
 
+static void
+EjectShellOfShotgun(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc)
+{
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) {
+		EjectShotgunShell(ped, ourWeapon, weaponAnimAssoc);
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -579,9 +587,7 @@ CPed::Attack(void)
 		attackShouldContinue = false;
 	}
 
-	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) {
-		EjectShotgunShell(this, ourWeapon, weaponAnimAssoc);
-	}
+	EjectShellOfShotgun(this, ourWeapon, weaponAnimAssoc);
 #ifdef VC_PED_PORTS
 	if (IsPlayer()) {
 		if (CPad::GetPad(0)->GetSprint()) {
