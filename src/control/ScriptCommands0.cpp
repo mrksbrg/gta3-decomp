@@ -45,6 +45,14 @@ CompareNumberGreaterThanIntVariable(CRunningScript *script, uint32 type)
 	script->UpdateCompareFlag(ScriptParams[0] > *ptr);
 }
 
+static void
+CompareIntVariableGreaterOrEqual(CRunningScript *script, uint32 type)
+{
+	int32* ptr = script->GetPointerToScriptVariable(&script->m_nIp, type);
+	script->CollectParameters(&script->m_nIp, 1);
+	script->UpdateCompareFlag(*ptr >= ScriptParams[0]);
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -312,16 +320,12 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	}
 	case COMMAND_IS_INT_VAR_GREATER_OR_EQUAL_TO_NUMBER:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*ptr >= ScriptParams[0]);
+		CompareIntVariableGreaterOrEqual(this, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_IS_INT_LVAR_GREATER_OR_EQUAL_TO_NUMBER:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*ptr >= ScriptParams[0]);
+		CompareIntVariableGreaterOrEqual(this, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_IS_NUMBER_GREATER_OR_EQUAL_TO_INT_VAR:
