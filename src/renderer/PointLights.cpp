@@ -334,6 +334,12 @@ HasPointFog(const CRegisteredPointLight &light)
 	return light.type == CPointLights::LIGHT_POINT || light.type == CPointLights::LIGHT_FOGONLY || light.type == CPointLights::LIGHT_FOGONLY_ALWAYS;
 }
 
+static bool
+MakesFog(const CRegisteredPointLight &light)
+{
+	return light.fogType == CPointLights::FOG_NORMAL || light.fogType == CPointLights::FOG_ALWAYS;
+}
+
 static void
 RenderFogOfLight(const CRegisteredPointLight &light, float fogginess)
 {
@@ -359,7 +365,7 @@ CPointLights::RenderFogEffect(void)
 	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpPointlightRaster);
 
 	for(i = 0; i < NumLights; i++){
-		if(aLights[i].fogType != FOG_NORMAL && aLights[i].fogType != FOG_ALWAYS)
+		if(!MakesFog(aLights[i]))
 			continue;
 
 		fogginess = aLights[i].fogType == FOG_NORMAL ? CWeather::Foggyness : 1.0f;
