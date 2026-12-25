@@ -609,6 +609,18 @@ GoToChar(CPed *ped, const CVector &distWithTarget)
 	}
 }
 
+static void
+DriveToArea(CPed *ped, const CVector &distWithTarget)
+{
+	CCarAI::GetCarToGoToCoors(ped->m_pMyVehicle, &ped->m_nextRoutePointPos);
+	CCarCtrl::RegisterVehicleOfInterest(ped->m_pMyVehicle);
+	if (distWithTarget.MagnitudeSqr() < sq(20.0f)) {
+		ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+		ped->ForceStoredObjective(OBJECTIVE_GOTO_AREA_ANY_MEANS);
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -754,13 +766,7 @@ CPed::ProcessObjective(void)
 			distWithTarget = m_nextRoutePointPos - GetPosition();
 			distWithTarget.z = 0.0f;
 			if (InVehicle()) {
-				CCarAI::GetCarToGoToCoors(m_pMyVehicle, &m_nextRoutePointPos);
-				CCarCtrl::RegisterVehicleOfInterest(m_pMyVehicle);
-				if (distWithTarget.MagnitudeSqr() < sq(20.0f)) {
-					m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-					ForceStoredObjective(OBJECTIVE_GOTO_AREA_ANY_MEANS);
-					SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-				}
+				DriveToArea(this, distWithTarget);
 				break;
 			}
 			if (distWithTarget.Magnitude() > 30.0f) {
