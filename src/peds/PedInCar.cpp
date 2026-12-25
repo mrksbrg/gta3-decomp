@@ -104,6 +104,16 @@ GoAfterCarJacker(CPed *ped, CVehicle *veh)
 	ped->SetMoveState(PEDMOVE_RUN);
 }
 
+static void
+WanderAwayFromCar(CPed *ped)
+{
+	ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+	ped->bWanderPathAfterExitingCar = false;
+	if (ped->m_nPedType == PEDTYPE_PROSTITUTE)
+		ped->SetObjectiveTimer(30000);
+	ped->m_nLastPedState = PED_NONE;
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -148,11 +158,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->m_nLastPedState = PED_WANDER_PATH;
 
 		} else if (ped->bWanderPathAfterExitingCar) {
-			ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
-			ped->bWanderPathAfterExitingCar = false;
-			if (ped->m_nPedType == PEDTYPE_PROSTITUTE)
-				ped->SetObjectiveTimer(30000);
-			ped->m_nLastPedState = PED_NONE;
+			WanderAwayFromCar(ped);
 
 		} else if (ped->bGonnaKillTheCarJacker) {
 
