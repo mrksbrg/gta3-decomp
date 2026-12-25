@@ -132,6 +132,18 @@ FleeFromGun(CCivilianPed *civilian, float threatDistSqr)
 	}
 }
 
+static void
+FleeCarefully(CCivilianPed *civilian, float threatDistSqr)
+{
+	civilian->SetFindPathAndFlee(civilian->m_threatEntity, 5000);
+	if (threatDistSqr < sq(20.0f)) {
+		civilian->SetMoveState(PEDMOVE_RUN);
+		civilian->Say(SOUND_PED_FLEE_SPRINT);
+	} else {
+		civilian->SetMoveState(PEDMOVE_WALK);
+	}
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -151,13 +163,7 @@ CCivilianPed::CivilianAI(void)
 			if (m_pedStats->m_temper <= m_pedStats->m_fear) {
 				FleeOrReport(this, threatPed, threatDistSqr);
 			} else if (m_objective != OBJECTIVE_NONE || GetWeapon()->IsTypeMelee()) {
-				SetFindPathAndFlee(m_threatEntity, 5000);
-				if (threatDistSqr < sq(20.0f)) {
-					SetMoveState(PEDMOVE_RUN);
-					Say(SOUND_PED_FLEE_SPRINT);
-				} else {
-					SetMoveState(PEDMOVE_WALK);
-				}
+				FleeCarefully(this, threatDistSqr);
 			} else if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0)  {
 				SetFindPathAndFlee(m_threatEntity, 5000);
 				if (threatDistSqr < sq(10.0f)) {
