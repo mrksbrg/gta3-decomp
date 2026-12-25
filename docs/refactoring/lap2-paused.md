@@ -110,6 +110,20 @@ soon as the map of executed lines includes them.
 | s105 `follow` | `src/peds/PedFormation.cpp`, `src/peds/PedLeader.cpp`. No fault test notices the end of a group and the jump back to the leader, so those lines do not count as used |
 | s106 `scrape` | `src/entities/PhysicalForces.cpp` |
 
+## Animation steps checked by putting the helper back
+
+The runs do not record the animations of every ped. For these steps `putback.py` finds the same
+compiled code as before when the new helper is put back into its caller.
+
+| Step | Result |
+| --- | --- |
+| 265d578a7 `TakePhotoOfFire` in `src/peds/PedInvestigate.cpp` | identical, with /O1 /Ob1 |
+| 42255b6ad `ActAtStall` in `src/peds/PedInvestigate.cpp` | identical, with /O1 /Ob1 |
+| 5fbcbfc0e `PassOnMission` in `src/peds/PedCollide.cpp` | identical, with /Ob1. It replaces d0b960cc1, which copied `waitTime` and was not |
+
+ccbe17fe2 (`CWeapon::FireMelee`) has no new helper, so this check cannot judge it. It is undone
+until the runs record those animations.
+
 ## Steps that stay in
 
 These change how a value is written, and the result is the same.
