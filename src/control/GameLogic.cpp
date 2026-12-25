@@ -92,6 +92,22 @@ GetBustedFine(int wantedLevel)
 	return takeMoney;
 }
 
+static void
+RemovePlayerFromVehicle(CPlayerInfo &pPlayerInfo)
+{
+	if (pPlayerInfo.m_pPed->bInVehicle) {
+		CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
+		if (pVehicle != nil) {
+			if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
+				pVehicle->pDriver = nil;
+				if (pVehicle->GetStatus() != STATUS_WRECKED)
+					pVehicle->SetStatus(STATUS_ABANDONED);
+			} else
+				pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
+		}
+	}
+}
+
 void
 CGameLogic::Update()
 {
@@ -135,17 +151,7 @@ CGameLogic::Update()
 				pPlayerInfo.m_pPed->ClearWeapons();
 			}
 
-			if (pPlayerInfo.m_pPed->bInVehicle) {
-				CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
-				if (pVehicle != nil) {
-					if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
-						pVehicle->pDriver = nil;
-						if (pVehicle->GetStatus() != STATUS_WRECKED)
-							pVehicle->SetStatus(STATUS_ABANDONED);
-					} else
-						pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
-				}
-			}
+			RemovePlayerFromVehicle(pPlayerInfo);
 			CEventList::Initialise();
 #ifdef SCREEN_DROPLETS
 			ScreenDroplets::Initialise();
@@ -194,18 +200,7 @@ CGameLogic::Update()
 				pPlayerInfo.m_pPed->ClearWeapons();
 			}
 
-			if (pPlayerInfo.m_pPed->bInVehicle) {
-				CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
-				if (pVehicle != nil) {
-					if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
-						pVehicle->pDriver = nil;
-						if (pVehicle->GetStatus() != STATUS_WRECKED)
-							pVehicle->SetStatus(STATUS_ABANDONED);
-					}
-					else
-						pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
-				}
-			}
+			RemovePlayerFromVehicle(pPlayerInfo);
 			CEventList::Initialise();
 #ifdef SCREEN_DROPLETS
 			ScreenDroplets::Initialise();
@@ -247,17 +242,7 @@ CGameLogic::Update()
 		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000) {
 #endif
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
-			if (pPlayerInfo.m_pPed->bInVehicle) {
-				CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
-				if (pVehicle != nil) {
-					if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
-						pVehicle->pDriver = nil;
-						if (pVehicle->GetStatus() != STATUS_WRECKED)
-							pVehicle->SetStatus(STATUS_ABANDONED);
-					} else
-						pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
-				}
-			}
+			RemovePlayerFromVehicle(pPlayerInfo);
 			CEventList::Initialise();
 #ifdef SCREEN_DROPLETS
 			ScreenDroplets::Initialise();
