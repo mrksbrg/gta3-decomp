@@ -232,16 +232,24 @@ LookAtPed(CPed *ped, CPed *collideWith)
 }
 
 static AnimationId
+PushWeakPedToTheLeft(CPed *ped, bool heLooksToUs)
+{
+	AnimationId animToPlay;
+	PushSideways(ped, ped->GetRight() * -1.0f);
+	if (heLooksToUs)
+		animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
+	else
+		animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
+	return animToPlay;
+}
+
+static AnimationId
 PushWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
 {
 	AnimationId animToPlay;
 	// We're at his right side
 	if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
-		PushSideways(ped, ped->GetRight() * -1.0f);
-		if (heLooksToUs)
-			animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
-		else
-			animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
+		animToPlay = PushWeakPedToTheLeft(ped, heLooksToUs);
 	} else {
 		PushSideways(ped, ped->GetRight());
 		if (heLooksToUs)
@@ -405,6 +413,18 @@ MakeRoomIfSeen(CPed *ped, CPed *collideWith, bool heLooksToUs)
 	}
 }
 
+static bool
+IsSlowEnoughToGiveWay(CPed *ped)
+{
+	return !ped->IsPlayer() || ((CPlayerPed*)ped)->m_fMoveSpeed <= 1.8f;
+}
+
+static bool
+CanLetOtherPass(CPed *ped, bool heIsMissionChar, bool weAreMissionChar)
+{
+	return ped->IsPlayer() || heIsMissionChar && weAreMissionChar || IsNotRunning(ped);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -425,8 +445,8 @@ CPed::CollideWithPed(CPed *collideWith)
 
 	if (IsWalkingSomewhere(this)) {
 
-		if ((!IsPlayer() || ((CPlayerPed*)this)->m_fMoveSpeed <= 1.8f)
-			&& (IsPlayer() || heIsMissionChar && weAreMissionChar || IsNotRunning(this)
+		if (IsSlowEnoughToGiveWay(this)
+			&& (CanLetOtherPass(this, heIsMissionChar, weAreMissionChar)
 #ifdef VC_PED_PORTS
 				|| m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && m_pedInObjective == collideWith
 				|| collideWith->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && collideWith->m_pedInObjective == this

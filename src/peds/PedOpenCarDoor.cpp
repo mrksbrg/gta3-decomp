@@ -269,6 +269,16 @@ ChooseGetInAnimOnLeftSide(AnimationId &animToPlay, bool isVan, bool isBus, bool 
 	}
 }
 
+#ifdef CANCELLABLE_CAR_ENTER
+static void
+LetDoorSwing(CPed *ped, CVehicle *veh, eDoors door)
+{
+	if (CanLeaveDoorSwinging(ped, veh, door)) {
+		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
+	}
+}
+#endif
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -312,9 +322,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 	if (ped->bCancelEnteringCar) {
 		GetWantedForTryingCopCar(ped, veh);
 #ifdef CANCELLABLE_CAR_ENTER
-		if (CanLeaveDoorSwinging(ped, veh, door)) {
-			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
-		}
+		LetDoorSwing(ped, veh, door);
 #endif
 		CancelEntering(ped);
 		return;

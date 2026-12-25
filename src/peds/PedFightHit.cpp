@@ -61,6 +61,170 @@ FindHitByGunAnim(uint8 direction)
 	return shotAnim;
 }
 
+static void
+ReactToHit(CPed *ped, uint8 direction, uint8 unk, PedFightMoves frontMove)
+{
+	switch (direction) {
+		case 1:
+			ped->m_curFightMove = FIGHTMOVE_HITLEFT;
+			break;
+		case 2:
+			ped->m_curFightMove = FIGHTMOVE_HITBACK;
+			break;
+		case 3:
+			ped->m_curFightMove = FIGHTMOVE_HITRIGHT;
+			break;
+		default:
+			if (unk <= 5)
+				ped->m_curFightMove = frontMove;
+			else
+				ped->m_curFightMove = FIGHTMOVE_HITBIGSTEP;
+			break;
+	}
+}
+
+static void
+ShowHitByGun(CPed *ped, uint8 direction)
+{
+	AnimationId shotAnim = FindHitByGunAnim(direction);
+	CAnimBlendAssociation *shotAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), shotAnim);
+	if (!shotAssoc || shotAssoc->blendDelta < 0.0f)
+		shotAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, shotAnim, 8.0f);
+
+	shotAssoc->SetCurrentTime(0.0f);
+	shotAssoc->SetRun();
+	shotAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+}
+
+static void
+StayDownWhenHit(CPed *ped)
+{
+	if (ped->m_nPedState == PED_GETUP && !ped->IsPedHeadAbovePos(0.0f))
+		ped->m_curFightMove = FIGHTMOVE_HITONFLOOR;
+}
+
+static void
+ShowHitInFight(CPed *ped)
+{
+	CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 8.0f);
+	moveAssoc->SetCurrentTime(0.0f);
+	moveAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+	if (ped->IsPlayer())
+		moveAssoc->speed = 1.3f;
+
+	ped->m_takeAStepAfterAttack = false;
+	ped->m_fightButtonPressure = 0;
+}
+
+static void
+BleedFromHead(CPed *ped, const CVector &headPos)
+{
+	for(int i = 0; i < 4; ++i) {
+		CVector bloodDir(0.0f, 0.0f, 0.1f);
+		CVector bloodPos = headPos - 0.2f * ped->GetForward();
+		CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+	}
+}
+
+static void
+TwitchOnFloor(CAnimBlendAssociation *floorHitAssoc)
+{
+	if (floorHitAssoc) {
+		floorHitAssoc->SetCurrentTime(0.0f);
+		floorHitAssoc->SetRun();
+		floorHitAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+	}
+}
+
+static void
+FlinchOnFloor(CAnimBlendAssociation *floorHitAssoc)
+{
+	if (floorHitAssoc) {
+		floorHitAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+		floorHitAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
+static void
+EndWalkStart(CAnimBlendAssociation *walkStartAssoc)
+{
+	if (walkStartAssoc) {
+		walkStartAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		walkStartAssoc->blendDelta = -1000.0f;
+	}
+}
+
+static void
+EndWalkStop(CPed *ped, CAnimBlendAssociation *walkStopAssoc)
+{
+	if (walkStopAssoc) {
+		walkStopAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		walkStopAssoc->blendDelta = -1000.0f;
+		ped->RestoreHeadingRate();
+	}
+}
+
+static void
+StartFightWhenHit(CPed *ped)
+{
+	if (ped->m_nPedState != PED_AIM_GUN && ped->m_nPedState != PED_ATTACK)
+		ped->SetStoredState();
+
+	StopWaiting(ped);
+	ped->SetPedState(PED_FIGHT);
+	ped->m_fightButtonPressure = 0;
+	RpAnimBlendClumpRemoveAssociations(ped->GetClump(), ASSOC_REPEAT);
+	CAnimBlendAssociation *walkStartAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_STARTWALK);
+	EndWalkStart(walkStartAssoc);
+	CAnimBlendAssociation *walkStopAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP1);
+	if (!walkStopAssoc)
+		walkStopAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP2);
+	EndWalkStop(ped, walkStopAssoc);
+	ped->SetMoveState(PEDMOVE_NONE);
+	ped->m_nStoredMoveState = PEDMOVE_NONE;
+	CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
+	CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 8.0f);
+	moveAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+	ped->m_fightState = FIGHTSTATE_NO_MOVE;
+	ped->m_takeAStepAfterAttack = false;
+	ped->bIsAttacking = true;
+}
+
+static void
+ShowHitMove(CPed *ped)
+{
+	if (ped->m_nPedState == PED_FIGHT) {
+		ShowHitInFight(ped);
+	} else if (ped->IsPlayer() && ped->m_currentWeapon != WEAPONTYPE_UNARMED) {
+		CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 4.0f);
+		moveAssoc->SetCurrentTime(0.0f);
+		moveAssoc->speed = 1.3f;
+	} else {
+		StartFightWhenHit(ped);
+	}
+}
+
+#ifndef VC_PED_PORTS
+static void
+FallWhileRunning(CPed *ped, uint8 direction)
+{
+	switch (direction) {
+		case 1:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_LEFT, false);
+			break;
+		case 2:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_BACK, false);
+			break;
+		case 3:
+			ped->SetFall(500, ANIM_STD_HIGHIMPACT_RIGHT, false);
+			break;
+		default:
+			ped->SetFall(500, ANIM_STD_KO_SHOT_STOMACH, false);
+			break;
+	}
+}
+#endif
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -73,19 +237,11 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 				} else {
 					floorHitAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[FIGHTMOVE_HITONFLOOR].animId, 8.0f);
 				}
-				if (floorHitAssoc) {
-					floorHitAssoc->SetCurrentTime(0.0f);
-					floorHitAssoc->SetRun();
-					floorHitAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-				}
+				TwitchOnFloor(floorHitAssoc);
 			}
 			if (CGame::nastyGame) {
 				CVector headPos = GetNodePosition(PED_HEAD);
-				for(int i = 0; i < 4; ++i) {
-					CVector bloodDir(0.0f, 0.0f, 0.1f);
-					CVector bloodPos = headPos - 0.2f * GetForward();
-					CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
-				}
+				BleedFromHead(this, headPos);
 			}
 		}
 	} else if (m_nPedState == PED_FALL) {
@@ -93,10 +249,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			CAnimBlendAssociation *floorHitAssoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL) ?
 				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f) :
 				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
-			if (floorHitAssoc) {
-				floorHitAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-				floorHitAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			}
+			FlinchOnFloor(floorHitAssoc);
 		}
 	} else if (IsPedInControl()) {
 		if (IsRunningWhenHit(this)) {
@@ -107,34 +260,14 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (IsPlayer() || CGeneral::GetRandomNumber() & 1) && CGeneral::GetRandomNumber() & 7) {
 				if (IsPlayer() || CGeneral::GetRandomNumber() & 1) {
 #endif
-					AnimationId shotAnim = FindHitByGunAnim(direction);
-					CAnimBlendAssociation *shotAssoc = RpAnimBlendClumpGetAssociation(GetClump(), shotAnim);
-					if (!shotAssoc || shotAssoc->blendDelta < 0.0f)
-						shotAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, shotAnim, 8.0f);
-
-					shotAssoc->SetCurrentTime(0.0f);
-					shotAssoc->SetRun();
-					shotAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+					ShowHitByGun(this, direction);
 				} else {
 					int time = CGeneral::GetRandomNumberInRange(1000, 3000);
 					SetWaitState(WAITSTATE_PLAYANIM_DUCK, &time);
 				}
 			} else {
 #ifndef VC_PED_PORTS
-				switch (direction) {
-					case 1:
-						SetFall(500, ANIM_STD_HIGHIMPACT_LEFT, false);
-						break;
-					case 2:
-						SetFall(500, ANIM_STD_HIGHIMPACT_BACK, false);
-						break;
-					case 3:
-						SetFall(500, ANIM_STD_HIGHIMPACT_RIGHT, false);
-						break;
-					default:
-						SetFall(500, ANIM_STD_KO_SHOT_STOMACH, false);
-						break;
-				}
+				FallWhileRunning(this, direction);
 #else
 				bool fall = true;
 				AnimationId hitAnim;
@@ -205,90 +338,15 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 					m_curFightMove = FIGHTMOVE_HITBODY;
 					break;
 				case HITLEVEL_HIGH:
-					switch (direction) {
-						case 1:
-							m_curFightMove = FIGHTMOVE_HITLEFT;
-							break;
-						case 2:
-							m_curFightMove = FIGHTMOVE_HITBACK;
-							break;
-						case 3:
-							m_curFightMove = FIGHTMOVE_HITRIGHT;
-							break;
-						default:
-							if (unk <= 5)
-								m_curFightMove = FIGHTMOVE_HITHEAD;
-							else
-								m_curFightMove = FIGHTMOVE_HITBIGSTEP;
-							break;
-					}
+					ReactToHit(this, direction, unk, FIGHTMOVE_HITHEAD);
 					break;
 				default:
-					switch (direction) {
-						case 1:
-							m_curFightMove = FIGHTMOVE_HITLEFT;
-							break;
-						case 2:
-							m_curFightMove = FIGHTMOVE_HITBACK;
-							break;
-						case 3:
-							m_curFightMove = FIGHTMOVE_HITRIGHT;
-							break;
-						default:
-							if (unk <= 5)
-								m_curFightMove = FIGHTMOVE_HITCHEST;
-							else
-								m_curFightMove = FIGHTMOVE_HITBIGSTEP;
-							break;
-					}
+					ReactToHit(this, direction, unk, FIGHTMOVE_HITCHEST);
 					break;
 			}
-			if (m_nPedState == PED_GETUP && !IsPedHeadAbovePos(0.0f))
-				m_curFightMove = FIGHTMOVE_HITONFLOOR;
+			StayDownWhenHit(this);
 
-			if (m_nPedState == PED_FIGHT) {
-				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 8.0f);
-				moveAssoc->SetCurrentTime(0.0f);
-				moveAssoc->SetFinishCallback(FinishFightMoveCB, this);
-				if (IsPlayer())
-					moveAssoc->speed = 1.3f;
-
-				m_takeAStepAfterAttack = false;
-				m_fightButtonPressure = 0;
-			} else if (IsPlayer() && m_currentWeapon != WEAPONTYPE_UNARMED) {
-				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 4.0f);
-				moveAssoc->SetCurrentTime(0.0f);
-				moveAssoc->speed = 1.3f;
-			} else {
-				if (m_nPedState != PED_AIM_GUN && m_nPedState != PED_ATTACK)
-					SetStoredState();
-
-				StopWaiting(this);
-				SetPedState(PED_FIGHT);
-				m_fightButtonPressure = 0;
-				RpAnimBlendClumpRemoveAssociations(GetClump(), ASSOC_REPEAT);
-				CAnimBlendAssociation *walkStartAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_STARTWALK);
-				if (walkStartAssoc) {
-					walkStartAssoc->flags |= ASSOC_DELETEFADEDOUT;
-					walkStartAssoc->blendDelta = -1000.0f;
-				}
-				CAnimBlendAssociation *walkStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
-				if (!walkStopAssoc)
-					walkStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-				if (walkStopAssoc) {
-					walkStopAssoc->flags |= ASSOC_DELETEFADEDOUT;
-					walkStopAssoc->blendDelta = -1000.0f;
-					RestoreHeadingRate();
-				}
-				SetMoveState(PEDMOVE_NONE);
-				m_nStoredMoveState = PEDMOVE_NONE;
-				CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
-				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 8.0f);
-				moveAssoc->SetFinishCallback(FinishFightMoveCB, this);
-				m_fightState = FIGHTSTATE_NO_MOVE;
-				m_takeAStepAfterAttack = false;
-				bIsAttacking = true;
-			}
+			ShowHitMove(this);
 		}
 	}
 }

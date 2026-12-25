@@ -99,6 +99,21 @@ ReportHitOfRound(CEntity *const &victim, const CColPoint &point)
 	}
 }
 
+static void
+BleedIfSeen(CPed *victimPed, const CVector &pos)
+{
+	if ( victimPed->GetIsOnScreen() )
+	{
+		if ( CGame::nastyGame )
+		{
+			for ( int32 i = 0; i < 4; i++ )
+			{
+				SprayBlood(pos);
+			}
+		}
+	}
+}
+
 void
 FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 {
@@ -136,16 +151,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 
 				pos.z += 0.8f;
 
-				if ( victimPed->GetIsOnScreen() )
-				{
-					if ( CGame::nastyGame )
-					{
-						for ( int32 i = 0; i < 4; i++ )
-						{
-							SprayBlood(pos);
-						}
-					}
-				}
+				BleedIfSeen(victimPed, pos);
 			}
 		}
 		else if ( victim->IsVehicle() )

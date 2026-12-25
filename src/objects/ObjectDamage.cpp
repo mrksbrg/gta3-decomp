@@ -21,6 +21,20 @@ HideAndFreeze(CObject *object)
 	object->bExplosionProof = true;
 }
 
+static void
+HurtBodyInPlaster(CObject *object, float &amount, bool &bBodyCastDamageEffect)
+{
+	if (object->GetModelIndex() == MI_BODYCAST) {
+		if (amount > 50.0f)
+			CObject::nBodyCastHealth = (int16)(CObject::nBodyCastHealth - 0.5f * amount);
+		if (CObject::nBodyCastHealth < 0)
+			CObject::nBodyCastHealth = 0;
+		if (CObject::nBodyCastHealth < 200)
+			bBodyCastDamageEffect = true;
+		amount = 0.0f;
+	}
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
@@ -28,15 +42,7 @@ CObject::ObjectDamage(float amount)
 		return;
 	static int8 nFrameGen = 0;
 	bool bBodyCastDamageEffect = false;
-	if (GetModelIndex() == MI_BODYCAST) {
-		if (amount > 50.0f)
-			nBodyCastHealth = (int16)(nBodyCastHealth - 0.5f * amount);
-		if (nBodyCastHealth < 0)
-			nBodyCastHealth = 0;
-		if (nBodyCastHealth < 200)
-			bBodyCastDamageEffect = true;
-		amount = 0.0f;
-	}
+	HurtBodyInPlaster(this, amount, bBodyCastDamageEffect);
 	if (!((amount * m_fCollisionDamageMultiplier > 150.0f || bBodyCastDamageEffect) && m_nCollisionDamageEffect))
 		return;
 

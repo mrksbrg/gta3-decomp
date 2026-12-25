@@ -432,6 +432,12 @@ CountLink(CPathFind *paths, int i)
 	paths->m_numConnections++;
 }
 
+static bool
+CrossesRoadTo(const CPathInfoForObject &node, int other)
+{
+	return node.next == other && node.crossing;
+}
+
 static void
 LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, int oldNumPathNodes, int i)
 {
@@ -462,8 +468,8 @@ LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpath
 				ConnectInternalCarNodes(paths, i, j);
 			}else{
 				// Crosses road
-				if(objectpathinfo[istart + iseg].next == jseg && objectpathinfo[istart + iseg].crossing ||
-				   objectpathinfo[jstart + jseg].next == iseg && objectpathinfo[jstart + jseg].crossing)
+				if(CrossesRoadTo(objectpathinfo[istart + iseg], jseg) ||
+				   CrossesRoadTo(objectpathinfo[jstart + jseg], iseg))
 					paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = true;
 				else
 					paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
@@ -583,6 +589,19 @@ WarnAboutDoubleRoads(CPathFind *paths)
 }
 #endif
 
+static void
+FinishCarPaths(CPathFind *paths, uint8 type)
+{
+	if(type == PATH_CAR){
+		SetNumberOfLanes(paths);
+	}
+
+	// Set flags for car nodes
+	if(type == PATH_CAR){
+		FindDeadEnds(paths);
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -657,14 +676,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		LinkToInternalNodes(this, type, objectpathinfo, oldNumPathNodes, i);
 	}
 
-	if(type == PATH_CAR){
-		SetNumberOfLanes(this);
-	}
-
-	// Set flags for car nodes
-	if(type == PATH_CAR){
-		FindDeadEnds(this);
-	}
+	FinishCarPaths(this, type);
 
 	// Remove isolated ped nodes
 	RemoveIsolatedPedNodes(this, type, oldNumPathNodes, oldNumLinks);
