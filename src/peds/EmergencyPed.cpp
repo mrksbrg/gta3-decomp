@@ -347,6 +347,21 @@ LookForOtherWork(CEmergencyPed *medic)
 		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 }
 
+static void
+RevivePatient(CEmergencyPed *medic)
+{
+	medic->m_pRevivedPed->m_fHealth = 100.0f;
+	medic->m_pRevivedPed->SetPedState(PED_NONE);
+	medic->m_pRevivedPed->m_nLastPedState = PED_WANDER_PATH;
+	medic->m_pRevivedPed->SetGetUp();
+	medic->m_pRevivedPed->bUsesCollision = true;
+	medic->m_pRevivedPed->SetMoveState(PEDMOVE_WALK);
+	medic->m_pRevivedPed->RestartNonPartialAnims();
+	medic->m_pRevivedPed->bIsPedDieAnimPlaying = false;
+	medic->m_pRevivedPed->bKnockedUpIntoAir = false;
+	medic->m_pRevivedPed->m_pCollidingEntity = nil;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -465,16 +480,7 @@ CEmergencyPed::MedicAI(void)
 				SetMoveState(PEDMOVE_WALK);
 				m_pVehicleAnim = nil;
 				if (!m_pRevivedPed->bBodyPartJustCameOff) {
-					m_pRevivedPed->m_fHealth = 100.0f;
-					m_pRevivedPed->SetPedState(PED_NONE);
-					m_pRevivedPed->m_nLastPedState = PED_WANDER_PATH;
-					m_pRevivedPed->SetGetUp();
-					m_pRevivedPed->bUsesCollision = true;
-					m_pRevivedPed->SetMoveState(PEDMOVE_WALK);
-					m_pRevivedPed->RestartNonPartialAnims();
-					m_pRevivedPed->bIsPedDieAnimPlaying = false;
-					m_pRevivedPed->bKnockedUpIntoAir = false;
-					m_pRevivedPed->m_pCollidingEntity = nil;
+					RevivePatient(this);
 				}
 				break;
 			case EMERGENCY_PED_STOP_CPR:
