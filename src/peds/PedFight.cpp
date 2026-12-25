@@ -590,6 +590,12 @@ ForgetAttack(CPed *ped)
 	ped->m_takeAStepAfterAttack = false;
 }
 
+static bool
+CannotFightNextToPed(float nearPedDist, float neededTurn, bool hasShoppingBags)
+{
+	return nearPedDist >= 1.3f || neededTurn >= DEGTORAD(55.0f) || hasShoppingBags;
+}
+
 void
 CPed::Fight(void)
 {
@@ -673,7 +679,7 @@ CPed::Fight(void)
 
 						if (IsInReach(nearPedDist, neededTurn, 0.8f, DEGTORAD(75.0f)) && canKneeHead) {
 							canAffectMultiplePeople = false;
-						} else if (nearPedDist >= 1.3f || neededTurn >= DEGTORAD(55.0f) || hasShoppingBags) {
+						} else if (CannotFightNextToPed(nearPedDist, neededTurn, hasShoppingBags)) {
 
 							if (IsReachableByKick(nearPedDist, neededTurn, canKick, hasShoppingBags)) {
 
