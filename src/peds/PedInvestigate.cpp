@@ -274,6 +274,57 @@ IsMovingHands(CAnimBlendAssociation *animAssoc)
 	return animAssoc && animAssoc->animId == ANIM_STD_IDLE_HBHB;
 }
 
+static void
+TakePhotoOfFire(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_CAM);
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE);
+
+	if (IsHoldingUpCamera(animAssoc)) {
+		CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 4.0f);
+		ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
+
+	} else if (CGeneral::GetRandomNumber() & 3) {
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_CAM, 4.0f);
+		ped->SetLookTimer(CGeneral::GetRandomNumberInRange(2500, 5000));
+		ped->Say(SOUND_PED_CHAT_EVENT);
+
+	} else {
+		ped->m_chatTimer = 0;
+	}
+}
+
+static void
+ActAtStall(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+	AnimationId animToPlay;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_ROADCROSS);
+
+	if (animAssoc) {
+		animAssoc->blendDelta = -8.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		ChooseStallAnim(ped, animToPlay);
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay,4.0f);
+		ped->SetLookTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
+
+	} else {
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CHAT);
+		if (animAssoc) {
+			FadeOutAnim(animAssoc);
+			ped->ClearInvestigateEvent();
+		} else {
+			animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_XPRESS_SCRATCH);
+			FadeOutAnim(animAssoc);
+			ped->ClearInvestigateEvent();
+		}
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -302,23 +353,7 @@ CPed::InvestigateEvent(void)
 			case EVENT_EXPLOSION:
 
 				if (CanTakePhoto(this)) {
-					animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_CAM);
-					if (!animAssoc)
-						animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
-
-					if (IsHoldingUpCamera(animAssoc)) {
-						CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
-						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
-
-					} else if (CGeneral::GetRandomNumber() & 3) {
-						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_CAM, 4.0f);
-						SetLookTimer(CGeneral::GetRandomNumberInRange(2500, 5000));
-						Say(SOUND_PED_CHAT_EVENT);
-
-					} else {
-						m_chatTimer = 0;
-					}
-
+					TakePhotoOfFire(this);
 				} else if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
 					animAssoc = FindIdleAnim(this);
 
@@ -349,26 +384,7 @@ CPed::InvestigateEvent(void)
 				if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
 
 					if (m_lookTimer) {
-						animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ROADCROSS);
-
-						if (animAssoc) {
-							animAssoc->blendDelta = -8.0f;
-							animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-							ChooseStallAnim(this, animToPlay);
-							CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay,4.0f);
-							SetLookTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
-
-						} else {
-							animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CHAT);
-							if (animAssoc) {
-								FadeOutAnim(animAssoc);
-								ClearInvestigateEvent();
-							} else {
-								animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_XPRESS_SCRATCH);
-								FadeOutAnim(animAssoc);
-								ClearInvestigateEvent();
-							}
-						}
+						ActAtStall(this);
 					} else {
 						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 4.0f);
 						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));

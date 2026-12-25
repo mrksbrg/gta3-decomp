@@ -425,3 +425,18 @@ lap2-423,src/peds/PedAlignToCar.cpp,smell smell CPed::PedAnimAlignCB is complex,
 lap2-424,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is complex and nested,2026-12-25 13:26,c683c67dbb,8.17,1,2026-12-25 13:27,68a75ba840,8.59,kept
 lap2-425,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a brain method,2026-12-25 13:30,5ed589704c,7.42,1,2026-12-25 13:30,fa4177096d,7.48,kept
 lap2-426,src/peds/PedStartAttack.cpp,smell smell CPed::StartAttack is complex,2026-12-25 13:33,2bef1f40c3,8.88,1,2026-12-25 13:33,8dc47a58ee,9.51,kept
+lap2-427,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is complex,2026-12-25 13:40,c934013ff9,7.9,1,2026-12-25 13:40,6bbd2388ce,8.3,kept
+lap2-428,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction repeats itself,2026-12-25 13:41,1e279eb3b0,8.04,1,2026-12-25 13:41,5601cfc3fb,8.44,kept
+lap2-429,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is complex,2026-12-25 13:41,c02eb578bc,8.1,1,2026-12-25 13:42,661ca25137,8.12,kept
+lap2-430,src/control/PathLinks.cpp,smell smell CPathFind::PreparePathDataForType is complex,2026-12-25 13:46,b3d1a26415,7.64,1,2026-12-25 13:46,7d07945357,7.86,kept
+lap2-431,src/weapons/WeaponMelee.cpp,smell smell CWeapon::FireMelee is deeply nested,2026-12-25 13:51,4c0ed9e88b,8.6,2,2026-12-25 13:52,ccbe17fe2c,9.11,kept
+lap2-432,src/weapons/ExplosionUpdate.cpp,smell smell CExplosion::DoEffectsOfType is complex,2026-12-25 14:02,6ae3e1e743,8.69,2,2026-12-25 14:03,b1592b64ad,9.43,kept
+lap2-433,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a large and deeply nested method,2026-12-25 14:15,1ec5e10d7e,7.68,1,2026-12-25 14:16,a82017efec,7.75,kept
+lap2-434,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is deeply nested,2026-12-25 14:19,1c4c7b7213,8.3,1,2026-12-25 14:19,34f9430c1f,8.86,kept
+lap2-435,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nested,2026-12-25 14:19,c57ae38cfe,6.77,1,2026-12-25 14:20,d0b960cc1d,7.0,kept
+lap2-436,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is a complex method,2026-12-25 14:20,a43b031252,8.12,1,2026-12-25 14:21,6173cebd7d,8.21,kept
+lap2-437,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-25 14:34,98fee51dec,8.86,0,2026-12-25 14:34,51727df5c7,8.86,undone
+lap2-438,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-25 14:35,addda3346f,8.86,1,2026-12-25 14:36,7bbf43276e,8.91,kept
+lap2-439,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow is a complex method,2026-12-25 14:53,ad49b20ab7,7.56,4,2026-12-25 14:55,e339d191eb,8.81,kept
+lap2-440,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is a complex and nested method,2026-12-25 14:56,e3dc474e0b,8.39,2,2026-12-25 14:57,42255b6ad7,8.51,kept
+lap2-441,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nested,2026-12-25 16:34,b924217ca2,6.77,1,2026-12-25 16:35,5fbcbfc0e7,7.0,kept
