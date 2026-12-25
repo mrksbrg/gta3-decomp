@@ -155,6 +155,14 @@ IsSecondOrThirdZoneOfShoresideVale(uint32 sampleIndex, CZone *zone)
 	       (strcmp(zone->name, SubZo2Label) == 0 || strcmp(zone->name, SubZo3Label) == 0);
 }
 
+static void
+EndRadioReport(cAudioManager *manager, uint32 sample)
+{
+	manager->m_sPoliceRadioQueue.Add(sample);
+	manager->m_sPoliceRadioQueue.Add(manager->m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
+	manager->m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -216,9 +224,7 @@ cAudioManager::SetupCrimeReport()
 					else if (!processed)
 						m_sPoliceRadioQueue.Add(SFX_CENTRAL);
 
-					m_sPoliceRadioQueue.Add(sampleIndex);
-					m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
-					m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
+					EndRadioReport(this, sampleIndex);
 				}
 				break;
 			}
@@ -336,9 +342,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 			else if (!processed)
 				m_sPoliceRadioQueue.Add(SFX_CENTRAL);
 		}
-		m_sPoliceRadioQueue.Add(sample);
-		m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
-		m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
+		EndRadioReport(this, sample);
 		gSpecialSuspectLastSeenReport = TRUE;
 		break;
 	}
