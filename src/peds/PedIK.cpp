@@ -416,6 +416,17 @@ TurnLowerArm(CPedIK *ik, RwV3d &rightVector, RwV3d &forwardVector)
 	RwFrameGetMatrix(child)->pos = pos;
 }
 
+static void
+TurnUpperArm(CPedIK *ik, RwV3d &rightVector, RwV3d &upVector)
+{
+	RwFrame *frame = ik->m_ped->m_pFrames[PED_UPPERARMR]->frame;
+	// with PED_SKIN we're also getting upVector here
+	RwV3d pos = RwFrameGetMatrix(frame)->pos;
+	RwMatrixRotate(RwFrameGetMatrix(frame), &rightVector, RADTODEG(ik->m_upperArmOrient.pitch), rwCOMBINEPOSTCONCAT);
+	RwMatrixRotate(RwFrameGetMatrix(frame), &upVector, RADTODEG(ik->m_upperArmOrient.yaw), rwCOMBINEPOSTCONCAT);
+	RwFrameGetMatrix(frame)->pos = pos;
+}
+
 bool
 CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 {
@@ -491,12 +502,7 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 	}else
 #endif
 	{
-		RwFrame *frame = m_ped->m_pFrames[PED_UPPERARMR]->frame;
-		// with PED_SKIN we're also getting upVector here
-		RwV3d pos = RwFrameGetMatrix(frame)->pos;
-		RwMatrixRotate(RwFrameGetMatrix(frame), &rightVector, RADTODEG(m_upperArmOrient.pitch), rwCOMBINEPOSTCONCAT);
-		RwMatrixRotate(RwFrameGetMatrix(frame), &upVector, RADTODEG(m_upperArmOrient.yaw), rwCOMBINEPOSTCONCAT);
-		RwFrameGetMatrix(frame)->pos = pos;
+		TurnUpperArm(this, rightVector, upVector);
 	}
 	return result;
 }
