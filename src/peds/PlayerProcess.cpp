@@ -429,6 +429,21 @@ StartRollingDoor(CPlayerPed *player)
 	return rollDoorAssoc;
 }
 
+static void
+DriveOffOrCloseDoor(CPlayerPed *player, CPad *padUsed, CAnimBlendAssociation *rollDoorAssoc)
+{
+	// These comparisons are wrong, they return uint16
+	if (IsDrivingAway(padUsed)) {
+		MoveRollingDoor(player, rollDoorAssoc);
+
+	} else {
+		player->m_pMyVehicle->m_nGettingOutFlags |= CAR_DOOR_FLAG_LF;
+		rollDoorAssoc = StartRollingDoor(player);
+
+		rollDoorAssoc->SetFinishCallback(CPed::PedAnimDoorCloseRollingCB, player);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -455,16 +470,7 @@ CPlayerPed::ProcessControl(void)
 				MoveRollingDoor(this, rollDoorAssoc);
 
 			} else {
-				// These comparisons are wrong, they return uint16
-				if (IsDrivingAway(padUsed)) {
-					MoveRollingDoor(this, rollDoorAssoc);
-
-				} else {
-					m_pMyVehicle->m_nGettingOutFlags |= CAR_DOOR_FLAG_LF;
-					rollDoorAssoc = StartRollingDoor(this);
-
-					rollDoorAssoc->SetFinishCallback(PedAnimDoorCloseRollingCB, this);
-				}
+				DriveOffOrCloseDoor(this, padUsed, rollDoorAssoc);
 			}
 		}
 		return;
