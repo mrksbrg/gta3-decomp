@@ -425,6 +425,27 @@ CEmergencyPed::FaceToPatient(CVector &headPos, CVector &midPos)
 }
 
 void
+CEmergencyPed::PerformCPR(CVector &headPos, CVector &midPos)
+{
+	if (IsPatientWell(m_pRevivedPed)) {
+		m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+		return;
+	}
+	FacePatient(this, headPos, midPos);
+	if (CTimer::GetTimeInMilliseconds() <= m_lookTimer) {
+		SetMoveState(PEDMOVE_STILL);
+		return;
+	}
+	m_nEmergencyPedState = EMERGENCY_PED_STOP_CPR;
+	SetPedState(PED_NONE);
+	SetMoveState(PEDMOVE_WALK);
+	m_pVehicleAnim = nil;
+	if (!m_pRevivedPed->bBodyPartJustCameOff) {
+		RevivePatient(this);
+	}
+}
+
+void
 CEmergencyPed::MedicAI(void)
 {
 	float distToEmergency;
@@ -490,22 +511,7 @@ CEmergencyPed::MedicAI(void)
 				FaceToPatient(headPos, midPos);
 				break;
 			case EMERGENCY_PED_PERFORM_CPR:
-				if (IsPatientWell(m_pRevivedPed)) {
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-					break;
-				}
-				FacePatient(this, headPos, midPos);
-				if (CTimer::GetTimeInMilliseconds() <= m_lookTimer) {
-					SetMoveState(PEDMOVE_STILL);
-					break;
-				}
-				m_nEmergencyPedState = EMERGENCY_PED_STOP_CPR;
-				SetPedState(PED_NONE);
-				SetMoveState(PEDMOVE_WALK);
-				m_pVehicleAnim = nil;
-				if (!m_pRevivedPed->bBodyPartJustCameOff) {
-					RevivePatient(this);
-				}
+				PerformCPR(headPos, midPos);
 				break;
 			case EMERGENCY_PED_STOP_CPR:
 				m_nEmergencyPedState = EMERGENCY_PED_STOP;

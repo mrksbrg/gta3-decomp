@@ -1629,3 +1629,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,C,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,C,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPed.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/EmergencyPed.cpp: CEmergencyPed::MedicAI is gone; CEmergencyPed::MedicAI differs
 2026-12-25,,C,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPed.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,C,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPed.h,identical,19.44.35230,d06a7ceb3560,
