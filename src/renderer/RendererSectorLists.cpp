@@ -73,6 +73,13 @@ IsStreamableRoad(CEntity *ent)
 	return IsRoad(ent) && !CStreaming::ms_disableStreaming;
 }
 
+static void
+RequestModelIfStreaming(CEntity *ent)
+{
+	if(!CStreaming::ms_disableStreaming)
+		RequestModelUnlessPriority(ent);
+}
+
 void
 CRenderer::ScanSectorEntity(CEntity *ent)
 {
@@ -93,8 +100,7 @@ CRenderer::ScanSectorEntity(CEntity *ent)
 			AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 			break;
 		case VIS_STREAMME:
-			if(!CStreaming::ms_disableStreaming)
-				RequestModelUnlessPriority(ent);
+			RequestModelIfStreaming(ent);
 			break;
 		}
 #ifndef MASTER
