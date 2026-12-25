@@ -1030,6 +1030,25 @@ HuntInCar(CPed *ped, const CVector &distWithTarget)
 	}
 }
 
+static void
+GetCarToHuntWith(CPed *ped)
+{
+	if (ped->m_pMyVehicle) {
+		ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+	} else {
+		CVehicle *foundVeh = FindCarToHuntWith(ped);
+		ped->m_pMyVehicle = foundVeh;
+		if (ped->m_pMyVehicle) {
+			ped->m_pMyVehicle->RegisterReference((CEntity **) &ped->m_pMyVehicle);
+			ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+		} else if (!ped->GetIsOnScreen()) {
+			GetNewCarOffScreen(ped);
+		}
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1097,20 +1116,7 @@ CPed::ProcessObjective(void)
 					break;
 				}
 				if (distWithTarget.Magnitude() > 30.0f && !bKindaStayInSamePlace) {
-					if (m_pMyVehicle) {
-						m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-						SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-					} else {
-						CVehicle *foundVeh = FindCarToHuntWith(this);
-						m_pMyVehicle = foundVeh;
-						if (m_pMyVehicle) {
-							m_pMyVehicle->RegisterReference((CEntity **) &m_pMyVehicle);
-							m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-							SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-						} else if (!GetIsOnScreen()) {
-							GetNewCarOffScreen(this);
-						}
-					}
+					GetCarToHuntWith(this);
 					break;
 				}
 			} else {
