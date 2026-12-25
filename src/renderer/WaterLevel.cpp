@@ -366,6 +366,22 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 	return true;
 }
 
+static void
+RemoveUnconnectedBlocks(int8 (*waterBlocks)[MAX_SMALL_SECTORS], float *waterZs, bool (*isConnected)[MAX_SMALL_SECTORS], int32 &numRemoved)
+{
+	for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
+	{
+		for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
+		{
+			if (waterBlocks[x][y] >= 0 && !isConnected[x][y] && waterZs[waterBlocks[x][y]] == 0.0f)
+			{
+				numRemoved++;
+				waterBlocks[x][y] = NO_WATER;
+			}
+		}
+	}
+}
+
 void
 CWaterLevel::RemoveIsolatedWater()
 {
@@ -423,17 +439,7 @@ CWaterLevel::RemoveIsolatedWater()
 
 	int32 numRemoved = 0;
 
-	for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
-	{
-		for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
-		{
-			if (aWaterFineBlockList[x][y] >= 0 && !isConnected[x][y] && ms_aWaterZs[aWaterFineBlockList[x][y]] == 0.0f)
-			{
-				numRemoved++;
-				aWaterFineBlockList[x][y] = NO_WATER;
-			}
-		}
-	}
+	RemoveUnconnectedBlocks(aWaterFineBlockList, ms_aWaterZs, isConnected, numRemoved);
 
 	printf("Removed %d isolated patches of water\n", numRemoved);
 
