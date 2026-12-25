@@ -426,6 +426,13 @@ StartGoto(void)
 	CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_vecPosition = CSceneEdit::m_vecGotoPosition;
 }
 
+static bool
+IsActorPairSelected(void)
+{
+	return CSceneEdit::m_bActorSelected && CSceneEdit::m_bActor2Selected
+	       && CSceneEdit::m_nActor != -1 && CSceneEdit::m_nActor2 != -1 && CSceneEdit::m_nActor != CSceneEdit::m_nActor2;
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -695,7 +702,7 @@ void CSceneEdit::ProcessCommand(void)
 		}
 		else if (!m_bActor2Selected) {
 			SelectActor2();
-			if (m_bActorSelected && m_bActor2Selected && m_nActor != -1 && m_nActor2 != -1 && m_nActor != m_nActor2) {
+			if (IsActorPairSelected()) {
 				pActors[m_nActor]->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, pActors[m_nActor2]);
 				Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_FLEE;
 				Movie[m_nNumMovieCommands].m_nActorId = m_nActor;
