@@ -74,6 +74,12 @@ IsWithinRadiusOnEachAxis(const CVector &dist, float radius)
 		Abs(dist.z) < radius;
 }
 
+static bool
+IsFogOnlyLight(int i)
+{
+	return CPointLights::aLights[i].type == CPointLights::LIGHT_FOGONLY || CPointLights::aLights[i].type == CPointLights::LIGHT_FOGONLY_ALWAYS;
+}
+
 float
 CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 {
@@ -84,7 +90,7 @@ CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 
 	ret = 1.0f;
 	for(i = 0; i < NumLights; i++){
-		if(aLights[i].type == LIGHT_FOGONLY || aLights[i].type == LIGHT_FOGONLY_ALWAYS)
+		if(IsFogOnlyLight(i))
 			continue;
 
 		// same weird distance calculation. simplified here
