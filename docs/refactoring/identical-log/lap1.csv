@@ -1309,3 +1309,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,D,CRunningScript::ProcessCommands800To899,src/control/Script4.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,D,CRunningScript::ProcessCommands500To599,src/control/Script3.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPostFX::Render,src/extras/postfx.cpp,identical,19.44.35230,d06a7ceb3560,
