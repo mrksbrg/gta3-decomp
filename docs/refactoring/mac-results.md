@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:47 IDENTICAL `784a8f904f6e0ed2d6d35d08fc5a5815daed4b53` refactor(FrameUpdate): simplify FrameUpdateCallBackNonSkinned
 - 2026-12-25 10:47 NOT IDENTICAL `cbf9ed11de90e94d8f63a1fab0fe18bf139950fc` refactor(CollisionTestLine): simplify CCollision::TestLineBox: src/collision/CollisionTestLine.cpp is new: only a split of one compiled file into itself and new ones can be compared
 - 2026-12-25 10:47 IDENTICAL `21e1500a012253fe27ed502d668623e1b9d6e622` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema
 - 2026-12-25 10:47 NOT IDENTICAL `c7ed250c306a7949730e93b8c501146caa6f7065` refactor(sampman_oal): simplify cSampleManager::StartStreamedFile: not the same code in src/audio/sampman_oal.cpp: OpenStreamedFile is new; cSampleManager::StartStreamedFile differs
