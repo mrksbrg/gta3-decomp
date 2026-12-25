@@ -131,6 +131,16 @@ SaveCameraPositionAndClock(uint8 *&buf)
 	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
 }
 
+static uint32
+FindPaddingSize(uint32 totalSize)
+{
+	uint32 size;
+	size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
+	if (size > sizeof(work_buff))
+		size = sizeof(work_buff);
+	return size;
+}
+
 bool
 GenericSave(int file)
 {
@@ -239,9 +249,7 @@ GenericSave(int file)
 
 	// Write padding
 	for (int i = 0; i < 4; i++) {
-		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
-		if (size > sizeof(work_buff))
-			size = sizeof(work_buff);
+		size = FindPaddingSize(totalSize);
 		if (size > 4) {
 			if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, size))
 				return false;
@@ -1159,9 +1167,7 @@ FixSave(int32 slot, uint8 save_type)
 	memset(work_buff, 0, sizeof(work_buff));
 
 	for (int i = 0; i < 4; i++) {
-		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
-		if (size > sizeof(work_buff))
-			size = sizeof(work_buff);
+		size = FindPaddingSize(totalSize);
 		if (!(size > 4))
 			continue;
 
