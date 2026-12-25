@@ -1669,3 +1669,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CGame::InitialiseOnceAfterRW,src/core/Game.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Game.cpp:377 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #if GTA_VERSION > GTA3_PS2_160. Other settings do not prove it either: config.h does not define AUDIO_OAL"
 2026-12-25,,P,CGame::InitialiseOnceAfterRW,src/core/Game.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,LightGround,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::DisplayActualLight differs
+2026-12-25,,E,MarkPedCrossing,src/control/TrafficLights.cpp,identical,19.44.35230,d06a7ceb3560,

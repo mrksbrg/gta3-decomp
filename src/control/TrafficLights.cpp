@@ -176,23 +176,30 @@ MarkLightDirection(int i)
 }
 
 static void
-MarkPedCrossing(int i, CEntity *light)
+MarkCrossingsOfNode(int i, CEntity *light, float dist1)
 {
 	int j, k, l;
-	float dist1, dist2;
+	float dist2;
+	for(l = 0; l < ThePaths.m_pathNodes[i].numLinks; l++){
+		j = ThePaths.m_pathNodes[i].firstLink + l;
+		if(ThePaths.ConnectionCrossesRoad(j)){
+			k = ThePaths.ConnectedNode(j);
+			dist2 = Abs(ThePaths.m_pathNodes[k].GetX() - light->GetPosition().x) +
+				Abs(ThePaths.m_pathNodes[k].GetY() - light->GetPosition().y);
+			if(dist1 < 15.0f || dist2 < 15.0f)
+				ThePaths.ConnectionSetTrafficLight(j);
+		}
+	}
+}
+
+static void
+MarkPedCrossing(int i, CEntity *light)
+{
+	float dist1;
 	dist1 = Abs(ThePaths.m_pathNodes[i].GetX() - light->GetPosition().x) +
 		Abs(ThePaths.m_pathNodes[i].GetY() - light->GetPosition().y);
 	if(dist1 < 50.0f){
-		for(l = 0; l < ThePaths.m_pathNodes[i].numLinks; l++){
-			j = ThePaths.m_pathNodes[i].firstLink + l;
-			if(ThePaths.ConnectionCrossesRoad(j)){
-				k = ThePaths.ConnectedNode(j);
-				dist2 = Abs(ThePaths.m_pathNodes[k].GetX() - light->GetPosition().x) +
-					Abs(ThePaths.m_pathNodes[k].GetY() - light->GetPosition().y);
-				if(dist1 < 15.0f || dist2 < 15.0f)
-					ThePaths.ConnectionSetTrafficLight(j);
-			}
-		}
+		MarkCrossingsOfNode(i, light, dist1);
 	}
 }
 
