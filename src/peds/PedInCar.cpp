@@ -350,6 +350,21 @@ StopSimpleCar(CVehicle *veh)
 	}
 }
 
+static void
+TakeOverCar(CPed *ped, CVehicle *veh)
+{
+	if (ped->IsPlayer()) {
+		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+			StopSimpleCar(veh);
+			veh->SetStatus(STATUS_PLAYER);
+		}
+		AudioManager.PlayerJustGotInCar();
+	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+		StopSimpleCar(veh);
+		veh->SetStatus(STATUS_PHYSICS);
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -421,16 +436,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	if (veh->m_nAlarmState == -1)
 		veh->m_nAlarmState = 15000;
 
-	if (ped->IsPlayer()) {
-		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-			StopSimpleCar(veh);
-			veh->SetStatus(STATUS_PLAYER);
-		}
-		AudioManager.PlayerJustGotInCar();
-	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-		StopSimpleCar(veh);
-		veh->SetStatus(STATUS_PHYSICS);
-	}
+	TakeOverCar(ped, veh);
 	
 	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
 		for (int i = 0; i < veh->m_nNumMaxPassengers; ++i) {
