@@ -881,6 +881,17 @@ SetStyleOfZoneName()
 		CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
 }
 
+static void
+SetFontOfWastedBusted()
+{
+	CFont::SetBackgroundOff();
+
+	if (CGame::frenchGame || CGame::germanGame)
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.4f), SCREEN_SCALE_Y_PC(1.4f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X_PC(2.0f), SCREEN_SCALE_Y_PC(2.0f));
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1383,12 +1394,7 @@ void CHud::Draw()
 			if (BigMessageInUse[2] != 0.0f) {
 				FadeInWastedBusted();
 
-				CFont::SetBackgroundOff();
-
-				if (CGame::frenchGame || CGame::germanGame)
-					CFont::SetScale(SCREEN_SCALE_X_PC(1.4f), SCREEN_SCALE_Y_PC(1.4f));
-				else
-					CFont::SetScale(SCREEN_SCALE_X_PC(2.0f), SCREEN_SCALE_Y_PC(2.0f));
+				SetFontOfWastedBusted();
 
 				PrintWastedBusted();
 			}
