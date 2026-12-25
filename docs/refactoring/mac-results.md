@@ -295,6 +295,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 11:20 NOT IDENTICAL `29002bd5d6f2883f815b61f2c04df6f0bc8ee067` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName: not the same code in src/audio/RadioDisplay.cpp: cMusicManager::DisplayRadioStationName differs
 - 2026-12-25 11:20 IDENTICAL `d0056b5e24acce43b569eebdb69db9b029972756` refactor(RadioDisplay): simplify CountStationsForward
 - 2026-12-25 11:20 NOT IDENTICAL `1c0abca9de32ea66f7bf53025a59fcce8588d6b5` refactor(GaragesDoors): simplify CGarage::UpdateDoorsHeight: not the same code in src/control/GaragesDoors.cpp: CGarages::SetAllDoorsBackToOriginalHeight differs; CGarage::UpdateCrusherAngle differs; CGarage::UpdateCrusherShake differs; CGarage::UpdateDoorsHeight differs
 - 2026-12-25 11:20 NOT IDENTICAL `02a01c1fb62f0b052b8180f491c6e14aa3d69ca2` refactor(GaragesDoors): simplify SetDoorIfNear: not the same code in src/control/GaragesDoors.cpp: CGarage::FindDoorsEntities differs
