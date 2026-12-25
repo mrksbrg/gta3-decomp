@@ -118,3 +118,4 @@ mac-116,src/audio/RadioStation.cpp,smell Overall Code Complexity,2026-12-25 11:5
 mac-117,src/control/GaragesDoors.cpp,smell Overall Code Complexity,2026-12-25 12:01,34be451f21,7.67,2,2026-12-25 12:02,a2a2b84f4f,8.16,kept
 mac-118,src/audio/PolRadio.cpp,smell Overall Code Complexity,2026-12-25 12:03,52ee163344,7.86,4,2026-12-25 12:04,9572cafde6,8.36,kept
 mac-119,src/vehicles/CranePickUp.cpp,smell Overall Code Complexity,2026-12-25 12:06,dc83ed36fb,8.52,2,2026-12-25 12:07,397087a133,9.07,kept
+mac-120,src/vehicles/CarUpdate.cpp,smell Overall Code Complexity,2026-12-25 12:22,8a5e3743da,4.45,,,,,open
