@@ -395,3 +395,4 @@ lap2-393,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList nests too d
 lap2-394,src/entities/PhysicalShift.cpp,smell ShiftOutOfAll has two equal loops,2026-12-25 07:15,e8a8056ab2,9.09,1,2026-12-25 07:15,f6c50eeaaf,9.23,kept
 lap2-395,src/control/PathPrepare.cpp,smell PreparePathData does everything in one function,2026-12-25 07:24,3f34c56d0a,8.56,6,2026-12-25 07:25,7bc15b9457,9.24,kept
 lap2-396,src/vehicles/CarHydraulics.cpp,smell HydraulicControl does everything in one function,2026-12-25 07:47,446373fe91,7.46,15,2026-12-25 07:50,54813c83f2,8.09,kept
+lap2-397,src/renderer/FluffScrollBar.cpp,smell CScrollBar::Update picks messages and adds glitches in place,2026-12-25 07:54,6fbc8ae04b,6.46,,,,,open
