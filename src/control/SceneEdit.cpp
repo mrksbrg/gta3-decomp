@@ -517,6 +517,23 @@ ProcessPositionCameraCommand(void)
 	}
 }
 
+static void
+ProcessGiveWeaponCommand(void)
+{
+	if (CSceneEdit::m_bActorSelected) {
+		if (CSceneEdit::SelectWeapon()) {
+			CSceneEdit::m_bCommandActive = false;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_GIVE_WEAPON;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = CSceneEdit::m_nActor;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nModelIndex = CSceneEdit::m_nWeaponType;
+		}
+	}
+	else {
+		CSceneEdit::SelectActor();
+		CSceneEdit::m_bCommandActive = true;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -698,18 +715,7 @@ void CSceneEdit::ProcessCommand(void)
 		ProcessDeleteVehicleCommand();
 		break;
 	case MOVIE_GIVE_WEAPON:
-		if (m_bActorSelected) {
-			if (SelectWeapon()) {
-				m_bCommandActive = false;
-				Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_GIVE_WEAPON;
-				Movie[m_nNumMovieCommands].m_nActorId = m_nActor;
-				Movie[m_nNumMovieCommands++].m_nModelIndex = m_nWeaponType;
-			}
-		}
-		else {
-			SelectActor();
-			m_bCommandActive = true;
-		}
+		ProcessGiveWeaponCommand();
 		break;
 	case MOVIE_GOTO:
 	case MOVIE_GOTO_WAIT:
