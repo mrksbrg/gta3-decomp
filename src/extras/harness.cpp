@@ -26,6 +26,7 @@
 #include "Timer.h"
 #include "Streaming.h"
 #include "Frontend.h"
+#include "PCSave.h"
 #include "PlayerSkin.h"
 #include "Particle.h"
 #include "Radar.h"
@@ -76,6 +77,9 @@
 
 #include "TxdStore.h"
 #include "Garages.h"
+#include "SceneEdit.h"
+#include "Credits.h"
+#include "FileMgr.h"
 #include <vector>
 #include <algorithm>
 #include <string>
@@ -520,6 +524,12 @@ static bool gCubes;
 static Hasher gSeatHash;
 static bool gSeats;
 
+// "scene": the scene editor of the debug menu
+static bool gScene;
+
+// "credits": those at the end of the game
+static bool gCredits;
+
 // "obbe": what the cinematic camera answers
 static Hasher gObbeHash;
 static bool gObbe;
@@ -557,6 +567,8 @@ HashWatchedPed(void)
 static Hasher gCamsHash;
 static bool gCams;
 
+static void HashScene(Hasher &hs);
+
 static uint64
 HashWorld(void)
 {
@@ -573,6 +585,10 @@ HashWorld(void)
 		hs.U64(gCubeHash.h);
 	if(gSeats)
 		hs.U64(gSeatHash.h);
+	if(gScene)
+		HashScene(hs);
+	if(gCredits)
+		hs.I32(CCredits::AreCreditsDone());
 	hs.U32(CClock::ms_nGameClockHours);
 	hs.U32(CClock::ms_nGameClockMinutes);
 	hs.U32(CClock::ms_nGameClockSeconds);
@@ -803,6 +819,161 @@ GenTourFrame(CControllerState &pad, CMouseControllerState &mouse)
 			menu.m_nMouseTempPosX = GenRange(0, RsGlobal.maximumWidth - 1);
 			menu.m_nMouseTempPosY = GenRange(0, RsGlobal.maximumHeight - 1);
 		}
+		break;
+	}
+}
+
+// "menu=rare": first the pages that nobody can open any more, or only for a moment, then two pages with rows that
+// show every value of the settings, also the values that cannot be chosen here. On the first pages only the choice moves.
+static bool gMenuRare;
+struct tRareRow
+{
+	int32 action;
+	const char *name;
+	int32 target;
+};
+static const tRareRow aRareRows[][NUM_MENUROWS - 1] = {
+	{
+		{ MENUACTION_CHANGEMENU, "FEM_SL1", MENUPAGE_MULTIPLAYER_MAP },
+		{ MENUACTION_CHANGEMENU, "FEM_SL2", MENUPAGE_MULTIPLAYER_MODE },
+		{ MENUACTION_WIDESCREEN, "FED_WIS", MENUPAGE_NONE },
+		{ MENUACTION_RADIO, "FEA_RSS", MENUPAGE_NONE },
+		{ MENUACTION_CTRLVIBRATION, "FEC_VIB", MENUPAGE_NONE },
+		{ MENUACTION_CTRLCONFIG, "FEC_CCF", MENUPAGE_NONE },
+		{ MENUACTION_CTRLDISPLAY, "FEC_CDP", MENUPAGE_NONE },
+		{ MENUACTION_CTRLMETHOD, "FET_CME", MENUPAGE_NONE },
+	},
+	{
+		{ MENUACTION_SPEAKERCONF, "FEA_SPK", MENUPAGE_NONE },
+		{ MENUACTION_AUDIOHW, "FEA_3DH", MENUPAGE_NONE },
+		{ MENUACTION_DYNAMICACOUSTIC, "FET_DAM", MENUPAGE_NONE },
+		{ MENUACTION_FRAMESYNC, "FEM_VSC", MENUPAGE_NONE },
+		{ MENUACTION_FRAMELIMIT, "FEM_FRM", MENUPAGE_NONE },
+		{ MENUACTION_TRAILS, "FED_TRA", MENUPAGE_NONE },
+		{ MENUACTION_SUBTITLES, "FED_SUB", MENUPAGE_NONE },
+		{ MENUACTION_INVVERT, "FEC_IVV", MENUPAGE_NONE },
+		{ MENUACTION_MOUSESTEER, "FET_MST", MENUPAGE_NONE },
+		{ MENUACTION_SCREENRES, "FED_RES", MENUPAGE_NONE },
+	},
+	{
+		{ MENUACTION_SETDBGFLAG, "FED_DFL", MENUPAGE_NONE },
+		{ MENUACTION_SWITCHBIGWHITEDEBUGLIGHT, "FED_DLS", MENUPAGE_NONE },
+		{ MENUACTION_PEDROADGROUPS, "FED_SPR", MENUPAGE_NONE },
+		{ MENUACTION_CARROADGROUPS, "FED_SCR", MENUPAGE_NONE },
+		{ MENUACTION_COLLISIONPOLYS, "FED_SCP", MENUPAGE_NONE },
+		{ MENUACTION_SHOWCULL, "FED_SCZ", MENUPAGE_NONE },
+		{ MENUACTION_SHOWHEADBOB, "FEC_GSL", MENUPAGE_NONE },
+	},
+};
+static const int16 aRarePages[] = { // without the pages that save, load or delete as soon as they open
+	MENUPAGE_LOAD_SLOT_CONFIRM, MENUPAGE_SAVE_OVERWRITE_CONFIRM, MENUPAGE_EXIT, MENUPAGE_START_MENU,
+	MENUPAGE_DELETE_SLOT_CONFIRM, MENUPAGE_NEW_GAME_RELOAD, MENUPAGE_DELETING_IN_PROGRESS, MENUPAGE_DEBUG_MENU,
+	MENUPAGE_MEMORY_CARD_DEBUG, MENUPAGE_MULTIPLAYER_MAIN, MENUPAGE_SAVE, MENUPAGE_NO_MEMORY_CARD_2,
+	MENUPAGE_CHOOSE_SAVE_SLOT, MENUPAGE_MULTIPLAYER_MAP, MENUPAGE_MULTIPLAYER_CONNECTION,
+	MENUPAGE_MULTIPLAYER_FIND_GAME, MENUPAGE_MULTIPLAYER_MODE, MENUPAGE_MULTIPLAYER_CREATE,
+	MENUPAGE_MULTIPLAYER_START, MENUPAGE_SKIN_SELECT_OLD, MENUPAGE_CONTROLLER_PC_OLD1, MENUPAGE_CONTROLLER_PC_OLD2,
+	MENUPAGE_CONTROLLER_PC_OLD3, MENUPAGE_CONTROLLER_PC_OLD4, MENUPAGE_CONTROLLER_DEBUG, MENUPAGE_SAVE_SUCCESSFUL,
+	MENUPAGE_DELETE_SUCCESS, MENUPAGE_LOAD_FAILED_2, MENUPAGE_CHOOSE_MODE, MENUPAGE_OPTIONS
+};
+enum {
+	RARE_PAGE_FRAMES = 24, RARE_ROWS_FRAMES = 260, RARE_VALUE_FRAMES = 100,
+	RARE_PAGES_END = RARE_PAGE_FRAMES * 2 * (int32)ARRAY_SIZE(aRarePages), // once in the game, once as before a game
+	RARE_ROWS_PAGE = MENUPAGE_MULTIPLAYER_CREATE // has no rows of its own
+};
+
+static void
+OpenRareRows(int32 set)
+{
+	for(int32 i = 0; i < NUM_MENUROWS; i++){
+		CMenuScreenCustom::CMenuEntry &entry = aScreens[RARE_ROWS_PAGE].m_aEntries[i];
+		memset(&entry, 0, sizeof(entry));
+		if(i >= NUM_MENUROWS - 1 || aRareRows[set][i].name == nil)
+			continue;
+		entry.m_Action = aRareRows[set][i].action;
+		strcpy(entry.m_EntryName, aRareRows[set][i].name);
+		entry.m_TargetMenu = aRareRows[set][i].target;
+	}
+	OpenTourPage(RARE_ROWS_PAGE);
+}
+
+static void
+SetRareValues(int32 n)
+{
+	CMenuManager &menu = FrontEndMenuManager;
+	CMenuManager::m_SelectedMap = n % 9; // 8 and more have no name
+	CMenuManager::m_SelectedGameType = (n + 4) % 9;
+	CMenuManager::m_PrefsUseWideScreen = n % AR_MAX;
+	CMenuManager::m_PrefsRadioStation = n % (USERTRACK + 2);
+	CMenuManager::m_PrefsSpeakers = n % 4;
+	CMenuManager::m_PrefsUseVibration = n & 1;
+	CMenuManager::m_DisplayControllerOnFoot = n >> 1 & 1;
+	CMenuManager::m_PrefsVsyncDisp = n & 1;
+	CMenuManager::m_PrefsShowSubtitles = n >> 1 & 1;
+	CMenuManager::m_ControlMethod = n >> 2 & 1;
+	menu.m_nPrefsAudio3DProviderIndex = n % 3 == 0 ? -1 : 0;
+	menu.m_nCurrOption = n % 7;
+}
+
+static void
+GenRareFrame(CControllerState &pad)
+{
+	CMenuManager &menu = FrontEndMenuManager;
+	int32 frame = gFrame - gScenarioFrame - 20; // the menu needs some frames to open
+	if(frame < 0)
+		return;
+	if(!menu.m_bMenuActive){
+		if(frame % 10 == 0)
+			menu.RequestFrontEndStartUp();
+		return;
+	}
+	if(frame < RARE_PAGES_END){
+		int32 page = aRarePages[frame / RARE_PAGE_FRAMES % ARRAY_SIZE(aRarePages)];
+		if(frame % RARE_PAGE_FRAMES == 0){
+			OpenTourPage(page);
+			menu.m_bGameNotLoaded = frame >= RARE_PAGES_END / 2;
+			menu.m_nCurrSaveSlot = 0;
+			if(page == MENUPAGE_SAVE_OVERWRITE_CONFIRM)
+				PcSaveHelper.PopulateSlotInfo(); // as the menu's own entry does
+		}else if(frame % 6 == 3)
+			pad.DPadDown = 255;
+		// as while a key is awaited, but none is read
+		if(page >= MENUPAGE_CONTROLLER_PC_OLD1 && page <= MENUPAGE_CONTROLLER_DEBUG && frame % RARE_PAGE_FRAMES >= 12)
+			menu.m_bWaitingForNewKeyBind = menu.m_bStartWaitingForKeyBind = true;
+		return;
+	}
+	menu.m_bGameNotLoaded = false;
+	frame -= RARE_PAGES_END;
+	if(frame % RARE_ROWS_FRAMES == 0 || menu.m_nCurrScreen != RARE_ROWS_PAGE){
+		OpenRareRows(frame / RARE_ROWS_FRAMES % ARRAY_SIZE(aRareRows));
+		return;
+	}
+	// first the values are set, then every row gets left, right and cross
+	frame %= RARE_ROWS_FRAMES;
+	if(frame < RARE_VALUE_FRAMES){
+		if(frame % 5 == 0)
+			SetRareValues(frame / 5);
+		return;
+	}
+	frame -= RARE_VALUE_FRAMES;
+	int32 row = frame / 16;
+	if(aScreens[RARE_ROWS_PAGE].m_aEntries[row].m_Action == MENUACTION_NOTHING)
+		return;
+	menu.m_nCurrOption = row;
+	int32 action = aScreens[RARE_ROWS_PAGE].m_aEntries[row].m_Action;
+	switch(frame % 16){
+	case 2: // from the first value to the last
+		CMenuManager::m_PrefsRadioStation = HEAD_RADIO;
+		CMenuManager::m_PrefsUseWideScreen = AR_AUTO;
+		break;
+	case 4: pad.DPadLeft = 255; break;
+	case 6: // and back
+		CMenuManager::m_PrefsRadioStation = USERTRACK;
+		CMenuManager::m_PrefsUseWideScreen = AR_MAX - 1;
+		break;
+	case 8: pad.DPadRight = 255; break;
+	case 12: // the resolution stays, and the pages of the first rows are empty
+		if(action != MENUACTION_CHANGEMENU && action != MENUACTION_SCREENRES)
+			pad.Cross = 255;
 		break;
 	}
 }
@@ -1041,7 +1212,7 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 {
 	pad.Clear();
 	mouse.Clear();
-	if(gIdle)
+	if(gIdle || gScene)
 		return;
 	if(gMenuMode){
 		GenMenuFrame(pad);
@@ -1057,6 +1228,10 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 	}
 	if(gTour){
 		GenTourFrame(pad, mouse);
+		return;
+	}
+	if(gMenuRare){
+		GenRareFrame(pad);
 		return;
 	}
 
@@ -2838,6 +3013,309 @@ UpdateSeats(void)
 		fprintf(gTrace, "# seats: %d in frame %d, moved %d\n", round, gFrame, moves);
 }
 
+// CCredits keeps the time at which it started to itself. An explicit instantiation may name it anyway.
+template<uint32 *START> struct CreditsClock
+{
+	friend uint32 *GetCreditsStart(void) { return START; }
+};
+template struct CreditsClock<&CCredits::CreditsStartTime>;
+uint32 *GetCreditsStart(void);
+
+// "credits": those at the end of the game run, faster than there, so that each line passes over the screen in a few
+// hundred frames. Every other time with the spaces of the Italian version, whose texts are not needed for that, and
+// with the bars of a cutscene. When they are done they start again. The setting is only changed in memory.
+static void
+UpdateCredits(void)
+{
+	enum { FASTER = 260 }; // milliseconds a frame, on top of its own
+	static int32 rounds;
+	static int32 language;
+	if(CCredits::AreCreditsDone()){
+		if(rounds > 0 && gTrace)
+			fprintf(gTrace, "# credits: %d done in frame %d\n", rounds, gFrame);
+		if(rounds == 0)
+			language = CMenuManager::m_PrefsLanguage;
+		bool italian = rounds % 2 != 0;
+		CMenuManager::m_PrefsLanguage = italian ? CMenuManager::LANGUAGE_ITALIAN : language;
+		if(italian)
+			TheCamera.SetWideScreenOn();
+		else
+			TheCamera.SetWideScreenOff();
+		CCredits::Start();
+		rounds++;
+	}else
+		*GetCreditsStart() -= FASTER;
+}
+
+// "scene": a movie is made, saved, loaded and played in the scene editor of the debug menu, as somebody with the second
+// pad would do it. Each step goes to a command in the list, starts it and then does what its letters say:
+//   T C L R  Triangle, Circle, L1, R1          .  nothing for a moment
+//   0 to 7   the camera looks at that place    d  until the command is over
+//   i o      until the actor is in, or out of, a car
+// Circle is only pressed where the editor has something selected: elsewhere it writes in front of its arrays.
+// The editor keeps the movie in DATA in the folder of the game; here that is a folder of this run.
+struct SceneStep
+{
+	int16 command;
+	const char *todo;
+};
+
+static const SceneStep gSceneSteps[] = {
+	{ CSceneEdit::MOVIE_NEW_ACTOR, "0..C" },
+	{ CSceneEdit::MOVIE_NEW_ACTOR, "0..R..L..T" },
+	{ CSceneEdit::MOVIE_NEW_ACTOR, "1..T" },
+	{ CSceneEdit::MOVIE_NEW_ACTOR, "2..R..R..T" },
+	{ CSceneEdit::MOVIE_NEW_VEHICLE, "3..C" },
+	{ CSceneEdit::MOVIE_NEW_VEHICLE, "3..R..L..T" },
+	{ CSceneEdit::MOVIE_NEW_VEHICLE, "4..T" },
+	{ CSceneEdit::MOVIE_GIVE_WEAPON, ".R.T..L..C" },
+	{ CSceneEdit::MOVIE_GIVE_WEAPON, ".T..L..L..R..T" },
+	{ CSceneEdit::MOVIE_GET_IN_CAR, ".R.T..R..L..Ti" },
+	{ CSceneEdit::MOVIE_GOTO, ".R.T.5..Td" },
+	{ CSceneEdit::MOVIE_GET_OUT_CAR, ".R.To" },
+	{ CSceneEdit::MOVIE_GOTO_WAIT, ".T.6..Td" },
+	{ CSceneEdit::MOVIE_WAIT, ".R.R.T" },
+	{ CSceneEdit::MOVIE_POSITION_CAMERA, "7..T" },
+	{ CSceneEdit::MOVIE_POSITION_CAMERA, ".C" },
+	{ CSceneEdit::MOVIE_SET_CAMERA_TARGET, ".T..T" },
+	{ CSceneEdit::MOVIE_FLEE, ".R.R.T..L..T" },
+	{ CSceneEdit::MOVIE_KILL, ".T..R..T....." },
+	{ CSceneEdit::MOVIE_SELECT_ACTOR, ".R.L.C..T" },
+	{ CSceneEdit::MOVIE_SELECT_VEHICLE, ".R.L.C..T" },
+	{ CSceneEdit::MOVIE_SELECT_CAMERA_MODE, "." },
+	{ CSceneEdit::MOVIE_SAVE_MOVIE, "." },
+	{ CSceneEdit::MOVIE_MOVE_ACTOR, ".R.T" },
+	{ CSceneEdit::MOVIE_MOVE_VEHICLE, ".R.T" },
+	{ CSceneEdit::MOVIE_DELETE_ACTOR, ".C" },
+	{ CSceneEdit::MOVIE_DELETE_ACTOR, ".R.T" },
+	{ CSceneEdit::MOVIE_DELETE_VEHICLE, ".T" },
+	{ CSceneEdit::MOVIE_LOAD_MOVIE, "." },
+	{ CSceneEdit::MOVIE_PLAY_MOVIE, "." },
+	// what was made just now is played over itself, without a file
+	{ CSceneEdit::MOVIE_NEW_ACTOR, "1..T" },
+	{ CSceneEdit::MOVIE_NEW_VEHICLE, "3..T" },
+	{ CSceneEdit::MOVIE_GET_IN_CAR, "..T." },
+	{ CSceneEdit::MOVIE_END, "." },
+};
+
+static struct
+{
+	int32 step;
+	int32 letter; // -1: on the way to the command
+	int32 wait; // frames until the next button
+	int32 since; // frames that this letter, or this command of a movie, has taken
+	int32 played; // the command of the movie that is played, or -1
+	int32 rounds, files;
+	CVector origin;
+} gScn;
+
+static void
+HashScene(Hasher &hs)
+{
+	hs.I32(CSceneEdit::m_nCurrentCommand);
+	hs.I32(CSceneEdit::m_nCurrentMovieCommand);
+	hs.I32(CSceneEdit::m_nNumMovieCommands);
+	hs.I32(CSceneEdit::m_nActor);
+	hs.I32(CSceneEdit::m_nActor2);
+	hs.I32(CSceneEdit::m_nVehicle);
+	hs.I32(CSceneEdit::m_nNumActors);
+	hs.I32(CSceneEdit::m_nNumVehicles);
+	hs.I32(CSceneEdit::m_nPedmodelId);
+	hs.I32(CSceneEdit::m_nVehiclemodelId);
+	hs.I32(CSceneEdit::m_nWeaponType);
+	hs.I32(CSceneEdit::m_bCommandActive);
+	hs.I32(CSceneEdit::m_bRecording);
+	hs.I32(CSceneEdit::m_bActorSelected);
+	hs.I32(CSceneEdit::m_bActor2Selected);
+	hs.I32(CSceneEdit::m_bVehicleSelected);
+	hs.I32(CSceneEdit::m_bDrawGotoArrow);
+	hs.I32(CSceneEdit::m_bCameraFollowActor);
+	hs.Vec(CSceneEdit::m_vecCurrentPosition);
+	hs.Vec(CSceneEdit::m_vecGotoPosition);
+	hs.Vec(CSceneEdit::m_vecCamHeading);
+	for(int32 i = 0; i < CSceneEdit::NUM_ACTORS_IN_MOVIE; i++)
+		hs.I32(EntityRef(CSceneEdit::pActors[i]));
+	for(int32 i = 0; i < CSceneEdit::NUM_VEHICLES_IN_MOVIE; i++)
+		hs.I32(EntityRef(CSceneEdit::pVehicles[i]));
+	for(int32 i = 0; i < CSceneEdit::NUM_COMMANDS_IN_MOVIE; i++){
+		const CMovieCommand &c = CSceneEdit::Movie[i];
+		hs.I32(c.m_nCommandId);
+		hs.Vec(c.m_vecPosition);
+		hs.Vec(c.m_vecCamera);
+		hs.I32(c.m_nActorId);
+		hs.I32(c.m_nActor2Id);
+		hs.I32(c.m_nVehicleId);
+		hs.I32(c.m_nModelIndex);
+	}
+}
+
+// The editor saves or loads its movie: in this one call the folder of the game is that of this run.
+static void
+SceneFileCommand(void)
+{
+	char root[128], folder[260];
+	char *gameRoot = CFileMgr::GetRootDirName();
+	strcpy(root, gameRoot);
+	snprintf(folder, sizeof(folder), "%s\\DATA", CHarness::GetUserFilesFolder());
+	CreateDirectoryA(folder, nil);
+	uint32 len = (uint32)GetShortPathNameA(CHarness::GetUserFilesFolder(), folder, sizeof(folder));
+	if(len == 0 || len + 10 > sizeof(root)){
+		CSceneEdit::m_bCommandActive = false; // never in the folder of the game
+		if(gTrace)
+			fprintf(gTrace, "# scene: FAILED, the path of the user folder is too long\n");
+		return;
+	}
+	// a movie that sets the target of the camera reads the entry after its last one, too
+	if(CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_SAVE_MOVIE)
+		CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = 0;
+	sprintf(gameRoot, "%s\\", folder);
+	CSceneEdit::Update();
+	strcpy(gameRoot, root);
+	CFileMgr::SetDir("");
+	gScn.files++;
+}
+
+static void
+ScenePlace(int32 k)
+{
+	static const CVector2D places[] = { { 3.0f, 3.0f }, { -9.0f, 3.0f }, { 0.0f, 6.0f }, { -6.0f, 3.0f }, { 7.0f, 0.0f },
+		{ 0.0f, 25.0f }, { 5.0f, 10.0f }, { 0.0f, -8.0f } };
+	CVector pos = gScn.origin + CVector(places[k].x, places[k].y, 0.0f);
+	bool found;
+	float ground = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 2.0f, &found);
+	pos.z = (found ? ground : pos.z) + 1.0f;
+	TheCamera.Cams[TheCamera.ActiveCam].Source = pos - CSceneEdit::m_vecCamHeading;
+}
+
+static void
+NextSceneStep(void)
+{
+	if(gTrace && gScn.rounds == 0)
+		fprintf(gTrace, "# scene: step %d, %d, over in frame %d, movie %d, actors %d, vehicles %d\n", gScn.step,
+			gSceneSteps[gScn.step].command, gFrame, CSceneEdit::m_nNumMovieCommands, CSceneEdit::m_nNumActors, CSceneEdit::m_nNumVehicles);
+	gScn.letter = -1;
+	gScn.since = 0;
+	if(++gScn.step == ARRAY_SIZE(gSceneSteps)){
+		gScn.step = 0;
+		gScn.rounds++;
+		if(gTrace)
+			fprintf(gTrace, "# scene: round %d in frame %d, files %d\n", gScn.rounds, gFrame, gScn.files);
+	}
+}
+
+// The movie runs by itself. A command that takes too long is left out; Triangle after the last one goes back.
+static void
+WatchSceneMovie(CControllerState &pad)
+{
+	if(gScn.played != CSceneEdit::m_nCurrentMovieCommand){
+		gScn.played = CSceneEdit::m_nCurrentMovieCommand;
+		gScn.since = 0;
+	}
+	if(CSceneEdit::m_nCurrentMovieCommand >= CSceneEdit::m_nNumMovieCommands){
+		if(gScn.since == 20)
+			pad.Triangle = 255;
+	}else if(gScn.since == (CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_GET_IN_CAR ? 500 : 200)){
+		if(gTrace)
+			fprintf(gTrace, "# scene: command %d of the movie, %d, left out in frame %d\n",
+				CSceneEdit::m_nCurrentMovieCommand, CSceneEdit::m_nCurrentCommand, gFrame);
+		CSceneEdit::m_nCurrentMovieCommand++;
+	}
+	gScn.since++;
+}
+
+static bool
+IsSceneLetterDone(char letter)
+{
+	CPed *actor = CSceneEdit::pActors[CSceneEdit::m_nNumActors > 1 ? 1 : 0];
+	bool done = gScn.since > (letter == 'd' ? 120 : 400) || actor == nil;
+	if(letter == 'i')
+		done = done || actor->bInVehicle;
+	else if(letter == 'o')
+		done = done || !actor->bInVehicle;
+	else if(!CSceneEdit::m_bCommandActive)
+		done = true;
+	else if(done)
+		CSceneEdit::m_bCommandActive = false;
+	return done;
+}
+
+static void
+PressSceneButton(CControllerState &pad)
+{
+	const SceneStep &step = gSceneSteps[gScn.step];
+	if(gScn.letter < 0){
+		if(CSceneEdit::m_nCurrentCommand != step.command){
+			int32 ahead = (step.command - CSceneEdit::m_nCurrentCommand + CSceneEdit::MOVIE_END) % CSceneEdit::MOVIE_END;
+			(ahead <= CSceneEdit::MOVIE_END / 2 ? pad.DPadDown : pad.DPadUp) = 255;
+			gScn.wait = 2;
+			return;
+		}
+		pad.Triangle = 255;
+		gScn.letter = 0;
+		return;
+	}
+	char letter = step.todo[gScn.letter];
+	if(letter == '\0'){
+		if(CSceneEdit::m_bCommandActive){
+			if(gTrace)
+				fprintf(gTrace, "# scene: step %d is not over in frame %d\n", gScn.step, gFrame);
+			CSceneEdit::m_bCommandActive = false;
+		}
+		NextSceneStep();
+		return;
+	}
+	if(letter == 'd' || letter == 'i' || letter == 'o'){
+		gScn.since += 4;
+		if(!IsSceneLetterDone(letter))
+			return;
+		gScn.since = 0;
+	}else if(letter >= '0' && letter <= '7')
+		ScenePlace(letter - '0');
+	else if(letter == 'T')
+		pad.Triangle = 255;
+	else if(letter == 'C')
+		pad.Circle = 255;
+	else if(letter == 'L')
+		pad.LeftShoulder1 = 255;
+	else if(letter == 'R')
+		pad.RightShoulder1 = 255;
+	gScn.letter++;
+}
+
+// Before the game logic of a frame, after the pads were read.
+static void
+UpdateScene(void)
+{
+	enum { EVERY = 4 };
+	if(!CSceneEdit::m_bEditOn){
+		gScn.letter = -1;
+		gScn.played = -1;
+		gScn.wait = 10;
+		gScn.origin = FindPlayerCoors();
+		CSceneEdit::ReInitialise();
+	}
+	CControllerState pad;
+	pad.Clear();
+	if(!CSceneEdit::m_bRecording)
+		WatchSceneMovie(pad);
+	else{
+		gScn.played = -1;
+		if(CSceneEdit::m_bCommandActive && (CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_SAVE_MOVIE ||
+		   CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_LOAD_MOVIE || CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_PLAY_MOVIE))
+			SceneFileCommand();
+		// without this "Goto" ends as soon as somebody is selected
+		if((CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_GOTO || CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_GOTO_WAIT) &&
+		   CSceneEdit::m_bActorSelected && CSceneEdit::m_bDrawGotoArrow)
+			CSceneEdit::m_bCommandActive = true;
+		if(--gScn.wait <= 0){
+			gScn.wait = EVERY;
+			PressSceneButton(pad);
+		}
+	}
+	CPad::GetPad(1)->OldState.Clear();
+	CPad::GetPad(1)->NewState = pad;
+}
+
 // "obbe": the player drives, and every 60 frames the cinematic camera is asked for the next of its 14 positions,
 // those that the game uses and those that it does not. A police car stands behind the player for the two that need
 // one. In every frame after that the camera is asked if it is time for another position: at first as it is, then with
@@ -3403,7 +3881,7 @@ UpdateShots(void)
 
 // "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
 // loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
-static bool gRub, gMeet, gSigns, gEffects, gGlass;
+static bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape;
 
 static void
 UpdateRub(void)
@@ -3456,6 +3934,53 @@ UpdateMeet(void)
 	}
 	if(gTrace)
 		fprintf(gTrace, "# meet %d at frame %d: %s\n", turn & 1, gFrame, a && b ? "ok" : "no room");
+}
+
+// "scrape": every 30 frames, in the first 1080 frames, the friction between two peds, a ped and an object,
+// or an object and a ped, when the first moves past the second: with a loose and with a tight limit, and
+// when the second is the faster one.
+static void
+UpdateScrape(void)
+{
+	static const Smash bin = { "wastebin", 0, false };
+	static const float speeds[][2] = { { 0.2f, 0.0f }, { 0.2f, -0.1f }, { 0.05f, 0.2f } };
+	static const float limits[] = { 1000.0f, 0.5f };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % 30 != 0 || gFrame >= 1080)
+		return;
+	int32 turn = gFrame / 30;
+	int32 pair = turn % 3;
+	const float *speed = speeds[turn / 3 % ARRAY_SIZE(speeds)];
+	float limit = limits[turn / 9 % ARRAY_SIZE(limits)];
+	CVector right = player->GetRight();
+	CVector fwd = player->GetForward();
+	CVector pos = PlaceAround(player, 5.0f, (turn & 3)*HALFPI);
+	CPhysical *a = nil, *b = nil;
+	CPhysical *ped = AddPedAt(pos);
+	if(pair == 0){
+		a = ped;
+		b = AddPedAt(pos + right*1.2f);
+	}else if(ped && PlaceObjectToSmash(bin, pos + right*1.2f) && gSmashed){
+		if(gSmashed->GetIsStatic()){
+			gSmashed->SetIsStatic(false);
+			gSmashed->AddToMovingList();
+		}
+		a = pair == 1 ? ped : gSmashed;
+		b = pair == 1 ? gSmashed : ped;
+	}
+	bool rubbed = false;
+	if(a && b){
+		WatchPed((CPed*)ped);
+		a->SetMoveSpeed(fwd*speed[0]);
+		b->SetMoveSpeed(fwd*speed[1]);
+		CColPoint point;
+		point.point = (a->GetPosition() + b->GetPosition())*0.5f;
+		point.normal = a->GetPosition() - b->GetPosition();
+		point.normal.Normalise();
+		rubbed = a->ApplyFriction(b, limit, point);
+	}
+	if(gTrace)
+		fprintf(gTrace, "# scrape %d at frame %d: %s %d\n", turn % 18, gFrame, a && b ? "ok" : "no room", rubbed);
 }
 
 extern CScrollBar aScrollBars[11];
@@ -3546,6 +4071,200 @@ UpdateGlass(void)
 	}
 	if(gTrace)
 		fprintf(gTrace, "# glass %d at frame %d: %s\n", turn % 6, gFrame, ok ? "ok" : "no room");
+}
+
+// "onlook": every 300 frames peds around the player investigate one event each: a fire with and without a
+// camera, a dead ped, an accident, a stall, and some walk or run there first or find the place taken.
+static void
+UpdateOnlook(void)
+{
+	enum { ONLOOK_FRAMES = 300 };
+	static const struct { eEventType event; float dist; bool camera, taken; } onlookers[] = {
+		{ EVENT_FIRE, 2.0f, true, false }, { EVENT_FIRE, 2.0f, false, false }, { EVENT_DEAD_PED, 2.0f, false, false },
+		{ EVENT_HIT_AND_RUN, 7.0f, false, false }, { EVENT_ICECREAM, 2.0f, false, false }, { EVENT_SHOPSTALL, 5.0f, false, false },
+		{ EVENT_EXPLOSION, 12.0f, true, false }, { EVENT_ICECREAM, 5.0f, false, true }, { EVENT_ASSAULT, 2.0f, false, false },
+		{ EVENT_ICECREAM, 4.0f, false, false }
+	};
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % ONLOOK_FRAMES != 0)
+		return;
+	int32 turn = gFrame / ONLOOK_FRAMES;
+	for(int32 i = 0; i < ARRAY_SIZE(onlookers); i++){
+		float angle = i*TWOPI/ARRAY_SIZE(onlookers);
+		CPed *ped = AddPedAt(PlaceAround(player, 6.0f, angle));
+		if(ped == nil)
+			continue;
+		CVector place = PlaceAround(player, 6.0f + onlookers[i].dist, angle);
+		CPed *other = onlookers[i].taken ? AddPedAt(place) : nil;
+		if(other)
+			other->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+		ped->bHasACamera = onlookers[i].camera;
+		ped->m_pEventEntity = player;
+		player->RegisterReference(&ped->m_pEventEntity);
+		ped->SetInvestigateEvent(onlookers[i].event, place, onlookers[i].dist > 3.0f ? 0.3f : 3.0f, i & 1 ? 9500 : 7000, angle);
+		if(i == turn % ARRAY_SIZE(onlookers))
+			WatchPed(ped);
+	}
+}
+
+// "follow": every 70 frames a ped follows a leader who does something else each time.
+enum { FOLLOW_WAIT, FOLLOW_WALK, FOLLOW_ATTACK, FOLLOW_DEAD, FOLLOW_CAR, FOLLOW_PLAYER, FOLLOW_TAXI, FOLLOW_FORMATION,
+	FOLLOW_FAR, FOLLOW_ALONE, FOLLOW_CLEAR, FOLLOW_GUARD, FOLLOW_WARP, FOLLOW_FIGHT, FOLLOW_DRIVER, FOLLOW_RIDE, NUM_FOLLOWS };
+static CPed *gLeader, *gFollower;
+static CPed *gFollowPeds[12];
+
+static void
+KeepPed(CPed *&place, CPed *ped)
+{
+	place = ped;
+	if(ped)
+		ped->RegisterReference((CEntity**)&place);
+}
+
+// The peds of the last turn go away, unless they sit in a car.
+static void
+RemoveFollowPeds(void)
+{
+	for(int32 i = 0; i < ARRAY_SIZE(gFollowPeds); i++){
+		if(gFollowPeds[i] && !gFollowPeds[i]->bInVehicle && gFollowPeds[i]->IsPedInControl())
+			CPopulation::RemovePed(gFollowPeds[i]);
+		gFollowPeds[i] = nil;
+	}
+}
+
+static CPed*
+AddFollowPed(const CVector &pos)
+{
+	CPed *ped = AddPedAt(pos);
+	for(int32 i = 0; ped && i < ARRAY_SIZE(gFollowPeds); i++)
+		if(gFollowPeds[i] == nil){
+			KeepPed(gFollowPeds[i], ped);
+			break;
+		}
+	return ped;
+}
+
+static CVehicle*
+FindRoomForCar(CPlayerPed *player)
+{
+	CVehicle *car = nil;
+	for(int32 i = 0; i < 12 && car == nil; i++)
+		car = SpawnParkedCar(MI_IDAHO, PlaceAround(player, 10.0f + i % 3 * 3.0f, i*TWOPI/12.0f));
+	return car;
+}
+
+static void
+StartFormation(CPed *leader, const CVector &pos, int32 round)
+{
+	for(int32 i = 0; i < 8; i++){
+		CPed *ped = AddFollowPed(pos + CVector(Cos(i*HALFPI/2.0f), Sin(i*HALFPI/2.0f), 0.0f)*3.0f);
+		if(ped == nil)
+			continue;
+		ped->CharCreatedBy = MISSION_CHAR;
+		ped->SetObjective(OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, leader); // sets the formation to the rear
+		ped->SetFormation((eFormation)(FORMATION_REAR + i));
+	}
+	leader->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos + CVector(12.0f, 0.0f, 0.0f));
+	if(round & 1){ // the followers go on after the next one; without one the game would crash
+		KeepPed(leader->m_pedInObjective, FindPlayerPed());
+		leader->SetDead();
+	}
+}
+
+static void
+UpdateFollow(void)
+{
+	enum { FOLLOW_FRAMES = 70, FOLLOW_CHANGE = 45 };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	int32 turn = gFrame / FOLLOW_FRAMES;
+	int32 what = turn % NUM_FOLLOWS;
+	int32 round = turn / NUM_FOLLOWS;
+	if(gFrame % FOLLOW_FRAMES == FOLLOW_CHANGE){
+		if((what == FOLLOW_CAR || what == FOLLOW_DRIVER || what == FOLLOW_RIDE) && gLeader && gLeader->m_pMyVehicle)
+			gLeader->SetObjective(OBJECTIVE_LEAVE_CAR, gLeader->m_pMyVehicle);
+		if(what == FOLLOW_CLEAR && gFollower)
+			gFollower->ClearLeader();
+		if(what == FOLLOW_WAIT && gLeader)
+			gLeader->SetObjective(OBJECTIVE_HAIL_TAXI);
+		return;
+	}
+	if(gFrame % FOLLOW_FRAMES != 0)
+		return;
+	RemoveFollowPeds();
+	bool behind = what == FOLLOW_TAXI || what == FOLLOW_WARP; // nobody may see it
+	CVector pos = PlaceAround(player, behind ? 14.0f : 6.0f, behind ? PI : 0.3f);
+	KeepPed(gLeader, what == FOLLOW_PLAYER ? player : AddFollowPed(pos));
+	KeepPed(gFollower, AddFollowPed(pos + (behind ? CVector(9.0f, 9.0f, 0.0f) : CVector(2.0f, 0.0f, 0.0f))));
+	if(gTrace)
+		fprintf(gTrace, "# follow %d at frame %d: %s\n", what, gFrame, gLeader && gFollower ? "ok" : "no room");
+	if(gLeader == nil || gFollower == nil)
+		return;
+	if(gLeader != player)
+		gLeader->CharCreatedBy = MISSION_CHAR;
+	gFollower->CharCreatedBy = what == FOLLOW_ALONE || round & 1 ? RANDOM_CHAR : MISSION_CHAR;
+	if(what == FOLLOW_ALONE)
+		gFollower->m_nPedType = PEDTYPE_PROSTITUTE;
+	gFollower->SetLeader(gLeader);
+	gFollower->SetObjective(OBJECTIVE_NONE);
+	gFollower->SetObjectiveTimer(0);
+	WatchPed(gFollower);
+	CVehicle *car;
+	CPed *victim = nil;
+	if(what == FOLLOW_ATTACK || what == FOLLOW_PLAYER || what == FOLLOW_FIGHT){
+		victim = AddFollowPed(pos + CVector(-3.0f, 3.0f, 0.0f));
+		if(victim == nil)
+			return;
+		victim->CharCreatedBy = MISSION_CHAR;
+		victim->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+		gFollower->SetCurrentWeapon(gFollower->GiveWeapon(WEAPONTYPE_COLT45, 100));
+	}
+	switch(what){
+	case FOLLOW_WAIT: gLeader->SetObjective(OBJECTIVE_WAIT_ON_FOOT); break;
+	case FOLLOW_WALK: gLeader->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos + CVector(10.0f, 5.0f, 0.0f)); break;
+	case FOLLOW_ATTACK:
+		gLeader->SetCurrentWeapon(gLeader->GiveWeapon(WEAPONTYPE_UZI, 200));
+		gLeader->SetObjective(OBJECTIVE_NONE);
+		gLeader->SetLookFlag(victim, true);
+		gLeader->SetWeaponLockOnTarget(victim);
+		gLeader->SetAttack(victim);
+		break;
+	case FOLLOW_DEAD: gLeader->SetDead(); break;
+	case FOLLOW_CAR:
+	case FOLLOW_DRIVER:
+	case FOLLOW_RIDE:
+		car = FindRoomForCar(player);
+		if(gTrace)
+			fprintf(gTrace, "# follow car: %s\n", car ? "ok" : "no room");
+		if(car == nil)
+			break;
+		if(what == FOLLOW_CAR){
+			gLeader->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+			break;
+		}
+		gLeader->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+		gLeader->WarpPedIntoCar(car);
+		gLeader->SetObjective(OBJECTIVE_NONE);
+		if(what == FOLLOW_RIDE){
+			gFollower->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, car);
+			gFollower->WarpPedIntoCar(car);
+			gFollower->SetObjective(OBJECTIVE_NONE);
+		}
+		break;
+	case FOLLOW_PLAYER: // guards the player against the other
+		gFollower->m_fearFlags |= CPedType::GetFlag(PEDTYPE_CIVMALE);
+		break;
+	case FOLLOW_TAXI:
+		gFollower->m_nWaitState = WAITSTATE_PLAYANIM_TAXI;
+		gFollower->UpdateFromLeader();
+		break;
+	case FOLLOW_FORMATION: StartFormation(gLeader, pos, round); break;
+	case FOLLOW_FAR: gLeader->Teleport(pos + CVector(40.0f, 0.0f, 0.0f)); break;
+	case FOLLOW_GUARD: gLeader->SetObjective(OBJECTIVE_GUARD_SPOT, pos + CVector(3.0f, 3.0f, 0.0f)); break;
+	case FOLLOW_WARP: gFollower->WarpPedToNearEntityOffScreen(gLeader); break;
+	case FOLLOW_FIGHT: gLeader->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, victim); break;
+	}
 }
 
 static void
@@ -4114,6 +4833,11 @@ ApplyModifier(const char *tok)
 		FrontEndMenuManager.RequestFrontEndStartUp();
 		return true;
 	}
+	if(strcmp(tok, "menu=rare") == 0){
+		gMenuRare = true;
+		FrontEndMenuManager.RequestFrontEndStartUp();
+		return true;
+	}
 	if(strcmp(tok, "menu=keys") == 0){
 		gMenuKeys = gUseKeys = true;
 		FrontEndMenuManager.RequestFrontEndStartUp();
@@ -4292,6 +5016,14 @@ ApplyModifier(const char *tok)
 		gSeats = true;
 		return true;
 	}
+	if(strcmp(tok, "credits") == 0){
+		gCredits = true;
+		return true;
+	}
+	if(strcmp(tok, "scene") == 0){
+		gScene = true;
+		return true;
+	}
 	if(strcmp(tok, "memory") == 0){
 		gMemory = true;
 		return true;
@@ -4315,6 +5047,16 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "signs") == 0){
 		gSigns = true;
+		return true;
+	}
+	if(strcmp(tok, "scrape") == 0){
+		gScrape = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "onlook") == 0 || strcmp(tok, "follow") == 0){
+		(tok[0] == 'o' ? gOnlook : gFollow) = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
 	if(strcmp(tok, "effects") == 0){
@@ -5014,6 +5756,8 @@ CHarness::InjectInput(void)
 void
 CHarness::AfterStreamingUpdate(void)
 {
+	if(gScene)
+		UpdateScene();
 	Jitter();
 	CStreaming::LoadAllRequestedModels(false);
 	Jitter();
@@ -5070,6 +5814,8 @@ CHarness::EndFrame(void)
 			UpdateFloor();
 		if(gSeats)
 			UpdateSeats();
+		if(gCredits)
+			UpdateCredits();
 		if(gObbe)
 			UpdateObbe();
 		if(gCams)
@@ -5083,6 +5829,12 @@ CHarness::EndFrame(void)
 			UpdateShots();
 		if(gRub)
 			UpdateRub();
+		if(gOnlook)
+			UpdateOnlook();
+		if(gFollow)
+			UpdateFollow();
+		if(gScrape)
+			UpdateScrape();
 		if(gEffects)
 			UpdateEffects();
 		if(gGlass)

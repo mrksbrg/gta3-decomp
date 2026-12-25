@@ -60,6 +60,8 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     resumes, restarts or quits)
   - `menu=tour`: open every page of the menu in turn, with random buttons, keys, mouse
     positions and clicks; `menu=keys`: bind every key and mouse button on the keyboard page;
+    `menu=rare`: pages of the menu that nobody can open any more, or only for a moment, once in the game and once as
+    before a game, then every setting with every value, changed with the buttons (use it with 3000 frames);
     `input=keys`: play with each key and button in turn; `cheats`: type the cheats;
     `hud`: everything scripts put on the screen and the radar.
     `saves`: save, load, also a broken, a cut-off and an empty slot, delete, and start a new game.
@@ -121,8 +123,20 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `effects`: every 30 frames another lasting particle effect starts in front of the camera, one after another
     in several sizes and directions;
     `glass`: every 70 frames a window stands near the player and breaks or cracks, by a hit, shots or an explosion.
+    `scrape`: in the first 1080 frames, every 30 frames a ped or an object moves past another one, and the friction
+    between them is calculated with a loose or a tight limit;
+    `onlook`: every 300 frames ten peds around the player investigate one event each: a fire with and without a
+    camera, a dead ped, an accident or a stall; some have to walk or run there first;
+    `follow`: every 70 frames a ped follows a leader, who waits, walks, fights, drives, dies or gets out of sight;
+    these three keep the player from getting in or out of a car by himself, and add the animations of one ped (the
+    one that moves, looks or follows) to the world column.
     With `runover`, `bullets`, `shots` and `brawl` the world column also holds the animations of the ped that is hit
     or shot, or fights, because nothing else in the trace says how a dead ped lies.
+    `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
+    folder, never in the game's, and plays it; the player stands still (use it with 3000 frames and `armed`, which
+    loads the weapons);
+    `credits`: the credits of the end of the game run faster over the screen, every other time with the spaces of the
+    Italian version and the bars of a cutscene (use it with 3000 frames).
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
