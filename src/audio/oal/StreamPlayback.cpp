@@ -365,6 +365,17 @@ HasBuffersToStart(bool buffersQueuedAndStarted, bool buffersQueuedButNotStarted,
 	return !buffersQueuedAndStarted && (buffersQueuedButNotStarted || (totalBuffers[1] - buffersProcessed[1] != 0));
 }
 
+#ifdef MULTITHREADED_AUDIO
+static void
+QueueAndPlay(CStream *stream, bool &buffersQueuedAndStarted)
+{
+	buffersQueuedAndStarted = stream->QueueBuffers();
+	if(buffersQueuedAndStarted) {
+		stream->SetPlay(true);
+	}
+}
+#endif
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -385,10 +396,7 @@ void CStream::Update()
 		// Put it in here because we need totalBuffers after queueing to decide when to loop audio
 		if (m_bActive)
 		{
-			buffersQueuedAndStarted = QueueBuffers();
-			if(buffersQueuedAndStarted) {
-				SetPlay(true);
-			}
+			QueueAndPlay(this, buffersQueuedAndStarted);
 		}
 #endif
 
