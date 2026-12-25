@@ -4177,6 +4177,81 @@ class ArgumentStructs(unittest.TestCase):
         self.assertIsNotNone(left(lambda n: False))
 
 
+class Ways(unittest.TestCase):
+    """ways.py: the jump of a new guard clause is executed where the old condition went the other way."""
+    OLD = "void\nf(CPed *p, int n)\n{\n\tfor(int i = 0; i < n; i++){\n\t\tone(i);\n\t\tif(p->Hit(i)){\n\t\t\ttwo(i);\n\t\t\tthree(i);\n\t\t}\n\t}\n}\n"
+    NEW = "void\nf(CPed *p, int n)\n{\n\tfor(int i = 0; i < n; i++){\n\t\tone(i);\n\t\tif(!p->Hit(i))\n\t\t\tcontinue;\n\t\ttwo(i);\n\t\tthree(i);\n\t}\n}\n"
+
+    def go(self, new=None, old=None, way=("r1 r2", "r2 r3"), text="p->Hit(i)", line=6):
+        """The runs of the added jumps. Every line is executed by r1 and r2."""
+        import replayed
+        old, new = old or self.OLD, new or self.NEW
+        both = frozenset(["r1", "r2"])
+        known = {n: replayed.Known(both, True, both) for n in range(1, old.count("\n") + 1)}
+        known[line] = known[line]._replace(ways=((text,) + tuple(frozenset(w.split()) for w in way),))
+        out, lines = replayed.carry("a.cpp", old, new, known)
+        self.out = out
+        return [" ".join(sorted(l.runs)) for l in lines if re.match(r"(continue|return|break)\b", l.text)]
+
+    def test_a_guard(self):
+        self.assertEqual(self.go(), ["r2 r3"])
+        # a second step finds the condition again, the other way around
+        self.assertEqual([k.ways for k in self.out.values() if k.ways], [(("p->Hit(i)", frozenset(["r1", "r2"]), frozenset(["r2", "r3"])),)])
+        # planted: never false in any run, or nothing is known of it
+        self.assertEqual(self.go(way=("r1 r2", "")), [""])
+        self.assertEqual(self.go(text="p->Miss(i)"), [""])
+
+    def test_planted_faults(self):
+        for a, b in (("if(!p->Hit(i))", "if(p->Hit(i))"),  # the condition turned wrongly
+                     ("\t\ttwo(i);\n\t\tthree(i);\n", "\t\ttwo(i);\n\t\tthree(i);\n\t\tfour(i);\n"),
+                     ("continue;", "break;"), ("continue;", "return;"), ("!p->Hit(i)", "!p->Hit(n)")):
+            self.assertIn(a, self.NEW)
+            self.assertEqual(self.go(self.NEW.replace(a, b)), [""], b)
+        # a line that ran after the block is skipped now
+        after = self.OLD.replace("\t\t}\n\t}\n", "\t\t}\n\t\tfour(i);\n\t}\n")
+        self.assertEqual(self.go(self.NEW.replace("\t\tthree(i);\n", "\t\tthree(i);\n\t\tfour(i);\n"), after), [""])
+
+    def test_a_condition_that_stands_twice(self):
+        twice = lambda t: t.replace("\t\tone(i);\n", "\t\tone(i);\n\t\tif(p->Hit(i))\n\t\t\tzero(i);\n")  # noqa: E731
+        self.assertEqual(self.go(twice(self.NEW), twice(self.OLD), line=8), [""])
+
+    def test_several_conditions(self):
+        import ways
+        self.assertEqual(ways.anyone("!(a && b != c)"), [("a", True), ("b==c", False)])
+        self.assertEqual(ways.anyone("!a || (b || !(c && d))"), [("a", True), ("b", False), ("c", True), ("d", True)])
+        for text in ("a && b", "!(a || b)", "!(a && (b || c))", "a ? b : c", "a || b && c"):
+            self.assertIsNone(ways.anyone(text), text)
+        old, new = self.OLD.replace("if(p->Hit(i))", "if(p->Hit(i) && n > 2)"), self.NEW.replace("if(!p->Hit(i))", "if(!(p->Hit(i) && n > 2))")
+        self.assertEqual(self.go(new, old), [""])  # nothing is known of the second one
+        # as two guards: each counts by itself
+        two = self.NEW.replace("\t\ttwo(i);", "\t\tif(!(n > 2))\n\t\t\tcontinue;\n\t\ttwo(i);")
+        self.assertEqual(self.go(two, old), ["r2 r3", ""])
+
+    def test_reading_a_condition(self):
+        import ways
+        for text, found in (("!(a)", ("a", True)), ("a != b", ("a==b", True)), ("!(a < b)", ("a<b", True)), ("!a == b", ("!a==b", False)),
+                            ("!f(a) + g(b)", ("!f(a)+g(b)", False)), ("!this->bOn", ("bOn", True)), ("a >= b", ("a>=b", False))):
+            self.assertEqual(ways.single(text), found, text)
+
+    def test_where_a_condition_stands(self):
+        import cppscan
+        import ways
+        f = cppscan.functions("void f()\n{\n\tbool hit = false;\n\tg(&hit);\n\thit = h();\n\tif(!hit && a != b)\n\t\treturn;\n\tif(hits || p->hit)\n\t\tk(a == b);\n}\n")[0]
+        self.assertEqual(ways.stands(f, "a==b"), [5])  # the other one is an argument
+        self.assertEqual(ways.stands(f, "hits"), [7])
+        self.assertEqual(ways.stands(f, "p->hit"), [7])
+        self.assertEqual(ways.stands(f, "hit"), [3, 5])  # an address taken counts too: rather one too many
+        self.assertEqual(ways.stands(f._replace(text=f.text.replace("&hit", "2, hit").replace("h()", "h(hit)")), "hit"), [5])
+        self.assertEqual(ways.stands(f._replace(text=f.text.replace("&hit", "2, hit || a").replace("h()", "h(!hit)")), "hit"), [3, 4, 5])
+
+    def test_measured(self):
+        import ways
+        source = "void f()\n{\n\tif(!a && b != 2)\n\t\tg();\n}\n"
+        got = ways.measured(source, {"f@1": [[[3, 5, 3, 7], [3, 11, 3, 17]], {"r1": "6", "r2": "2", "bad": "f"}]}, {"bad"})
+        fs = lambda *a: frozenset(a)  # noqa: E731
+        self.assertEqual(got, {3: (("a", fs("r1", "r2"), fs()), ("b==2", fs(), fs("r1")))})
+
+
 class FetchAtOnce(unittest.TestCase):
     """The watcher and a round fetch into the same refs: 2026-12-24 a round passed and was not published."""
     def fetch(self, *answers):
