@@ -620,6 +620,12 @@ IsConfirmJustPressed(void)
 	return CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown();
 }
 
+static bool
+IsMenuLeft(int screen)
+{
+	return CPad::GetPad(0)->GetEscapeJustDown() || (screen != MENUPAGE_PAUSE_MENU && CPad::GetPad(0)->GetBackJustDown());
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -759,7 +765,7 @@ CMenuManager::ProcessButtonPresses(void)
 					goBack = true;
 				}
 			} else {
-				if (CPad::GetPad(0)->GetEscapeJustDown() || (m_nCurrScreen != MENUPAGE_PAUSE_MENU && CPad::GetPad(0)->GetBackJustDown())) {
+				if (IsMenuLeft(m_nCurrScreen)) {
 					m_bShowMouse = false;
 					goBack = true;
 				}
