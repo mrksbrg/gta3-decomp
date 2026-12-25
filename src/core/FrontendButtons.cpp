@@ -626,6 +626,12 @@ IsMenuLeft(int screen)
 	return CPad::GetPad(0)->GetEscapeJustDown() || (screen != MENUPAGE_PAUSE_MENU && CPad::GetPad(0)->GetBackJustDown());
 }
 
+static bool
+IsConfirmJustReleased(void)
+{
+	return CPad::GetPad(0)->GetEnterJustUp() || CPad::GetPad(0)->GetCrossJustUp();
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -752,7 +758,7 @@ CMenuManager::ProcessButtonPresses(void)
 			optionSelected = true;
 		}
 	} else {
-		if (CPad::GetPad(0)->GetEnterJustUp() || CPad::GetPad(0)->GetCrossJustUp()) {
+		if (IsConfirmJustReleased()) {
 			m_bShowMouse = false;
 			optionSelected = true;
 		}
