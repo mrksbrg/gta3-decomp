@@ -2651,3 +2651,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CScrollBar::Update,src/renderer/FluffScrollBar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs; SprayBloodOfPedOnGround is new
+2026-12-25,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
