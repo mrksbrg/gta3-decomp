@@ -2754,3 +2754,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::EnterCarAsDriver,src/peds/PedCarObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::MugVictim,src/peds/PedMugObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedMugObjective.cpp: CEntity::GetClump is gone; CPed::MugVictim differs; CPed::MugVictim is gone; ThreatenOrRobVictim is new
 2026-12-26,,E,CPlayerPed::ProcessControl,src/peds/PlayerProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerProcess.cpp: ActByState is new; CPlayerPed::ProcessControl differs; CPlayerPed::ProcessControl is gone
+2026-12-26,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp src/vehicles/CarGen.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
