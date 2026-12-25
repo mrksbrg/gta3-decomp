@@ -213,6 +213,22 @@ FindMissionAudioVolumeAndPan(cAudioManager *audio, uint8 &Vol, uint8 &pan)
 	}
 }
 
+static void
+PauseOrResumeMissionAudio(cAudioManager *audio)
+{
+#ifdef GTA_PS2
+	if (audio->m_bIsPaused)
+		SampleManager.SetChannelFrequency(CHANNEL_MISSION_AUDIO, 0);
+	else
+		SampleManager.SetChannelFrequency(CHANNEL_MISSION_AUDIO, SampleManager.GetSampleBaseFrequency(audio->m_nMissionAudioSampleIndex));
+#else
+	if (audio->m_bIsPaused)
+		SampleManager.PauseStream(TRUE, 1);
+	else
+		SampleManager.PauseStream(FALSE, 1);
+#endif
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -359,17 +375,7 @@ cAudioManager::ProcessMissionAudio()
 #endif
 						m_nMissionAudioFramesToPlay = 0;
 					} else {
-#ifdef GTA_PS2
-						if (m_bIsPaused)
-							SampleManager.SetChannelFrequency(CHANNEL_MISSION_AUDIO, 0);
-						else
-							SampleManager.SetChannelFrequency(CHANNEL_MISSION_AUDIO, SampleManager.GetSampleBaseFrequency(m_nMissionAudioSampleIndex));
-#else
-						if (m_bIsPaused)
-							SampleManager.PauseStream(TRUE, 1);
-						else
-							SampleManager.PauseStream(FALSE, 1);
-#endif
+						PauseOrResumeMissionAudio(this);
 					}
 				} else {
 					if (m_bIsPaused)
