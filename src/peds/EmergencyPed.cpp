@@ -320,6 +320,22 @@ DriveOn(CEmergencyPed *medic)
 	}
 }
 
+static void
+EndOperation(CEmergencyPed *medic)
+{
+	medic->m_bStartedToCPR = false;
+	medic->SetPedState(PED_NONE);
+	if (medic->m_pAttendedAccident) {
+		medic->m_pAttendedAccident->m_pVictim = nil;
+		--medic->m_pAttendedAccident->m_nMedicsAttending;
+		medic->m_pAttendedAccident = nil;
+	}
+	medic->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	medic->m_pRevivedPed = nil;
+	medic->m_nEmergencyPedState = EMERGENCY_PED_READY;
+	medic->SetMoveState(PEDMOVE_WALK);
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -467,17 +483,7 @@ CEmergencyPed::MedicAI(void)
 				}
 				break;
 			case EMERGENCY_PED_STOP:
-				m_bStartedToCPR = false;
-				SetPedState(PED_NONE);
-				if (m_pAttendedAccident) {
-					m_pAttendedAccident->m_pVictim = nil;
-					--m_pAttendedAccident->m_nMedicsAttending;
-					m_pAttendedAccident = nil;
-				}
-				SetWanderPath(CGeneral::GetRandomNumber() & 7);
-				m_pRevivedPed = nil;
-				m_nEmergencyPedState = EMERGENCY_PED_READY;
-				SetMoveState(PEDMOVE_WALK);
+				EndOperation(this);
 				break;
 			default: break;
 		}
