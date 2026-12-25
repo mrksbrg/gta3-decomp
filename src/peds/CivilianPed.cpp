@@ -247,6 +247,28 @@ PayHooker(void)
 	CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime = CTimer::GetTimeInMilliseconds() + 1000;
 }
 
+static void
+PayOrLeave(CCivilianPed *civilian)
+{
+	int playerSexFrequency = CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency;
+	if (CWorld::Players[CWorld::PlayerInFocus].m_nMoney >= 10 && playerSexFrequency > 250) {
+			CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + playerSexFrequency;
+			if (playerSexFrequency >= 350) {
+				CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = Max(250, playerSexFrequency - 30);
+			} else {
+				CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = Max(250, playerSexFrequency - 10);
+			}
+
+			civilian->m_pMyVehicle->pDriver->m_fHealth = Min(125.0f, 1.0f + civilian->m_pMyVehicle->pDriver->m_fHealth);
+			if (CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency == 250)
+				CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;
+	} else {
+		civilian->bWanderPathAfterExitingCar = true;
+		CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
+		civilian->SetObjective(OBJECTIVE_LEAVE_CAR, civilian->m_pMyVehicle);
+	}
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -376,23 +398,7 @@ CCivilianPed::ProcessControl(void)
 
 							DMAudio.PlayOneShot(m_pMyVehicle->m_audioEntityId, SOUND_CAR_JERK, 0.0f);
 
-							int playerSexFrequency = CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency;
-							if (CWorld::Players[CWorld::PlayerInFocus].m_nMoney >= 10 && playerSexFrequency > 250) {
-									CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + playerSexFrequency;
-									if (playerSexFrequency >= 350) {
-										CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = Max(250, playerSexFrequency - 30);
-									} else {
-										CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = Max(250, playerSexFrequency - 10);
-									}
-
-									m_pMyVehicle->pDriver->m_fHealth = Min(125.0f, 1.0f + m_pMyVehicle->pDriver->m_fHealth);
-									if (CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency == 250)
-										CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;
-							} else {
-								bWanderPathAfterExitingCar = true;
-								CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
-								SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-							}
+							PayOrLeave(this);
 						} else {
 							bWanderPathAfterExitingCar = true;
 							CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
