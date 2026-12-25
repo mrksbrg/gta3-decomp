@@ -58,42 +58,44 @@ MovePassenger(CVehicle *vehicle, int fromSeat, int toSeat, uint32 door)
 }
 
 static bool
-TryMovePassenger(CVehicle *vehicle, int fromSeat, int toSeat, int32 doorFlag, uint32 door)
+MoveFromLeftRear(CVehicle *vehicle)
 {
-	if (IsSeatOpen(vehicle, toSeat, doorFlag)) {
-		MovePassenger(vehicle, fromSeat, toSeat, door);
+	if (IsSeatOpen(vehicle, 2, CAR_DOOR_FLAG_RR)) {
+		MovePassenger(vehicle, 1, 2, CAR_DOOR_RR);
+		return true;
+	}
+	if (IsSeatOpen(vehicle, 0, CAR_DOOR_FLAG_RF)) {
+		MovePassenger(vehicle, 1, 0, CAR_DOOR_RF);
 		return true;
 	}
 	return false;
 }
 
 static bool
-MoveFromLeftRear(CVehicle *vehicle)
-{
-	if (TryMovePassenger(vehicle, 1, 2, CAR_DOOR_FLAG_RR, CAR_DOOR_RR))
-		return true;
-	if (TryMovePassenger(vehicle, 1, 0, CAR_DOOR_FLAG_RF, CAR_DOOR_RF))
-		return true;
-	return false;
-}
-
-static bool
 MoveFromRightRear(CVehicle *vehicle)
 {
-	if (TryMovePassenger(vehicle, 2, 1, CAR_DOOR_FLAG_LR, CAR_DOOR_LR))
+	if (IsSeatOpen(vehicle, 1, CAR_DOOR_FLAG_LR)) {
+		MovePassenger(vehicle, 2, 1, CAR_DOOR_LR);
 		return true;
-	if (TryMovePassenger(vehicle, 2, 0, CAR_DOOR_FLAG_RF, CAR_DOOR_RF))
+	}
+	if (IsSeatOpen(vehicle, 0, CAR_DOOR_FLAG_RF)) {
+		MovePassenger(vehicle, 2, 0, CAR_DOOR_RF);
 		return true;
+	}
 	return false;
 }
 
 static bool
 MoveFromRightFront(CVehicle *vehicle)
 {
-	if (TryMovePassenger(vehicle, 0, 1, CAR_DOOR_FLAG_LR, CAR_DOOR_LR))
+	if (IsSeatOpen(vehicle, 1, CAR_DOOR_FLAG_LR)) {
+		MovePassenger(vehicle, 0, 1, CAR_DOOR_LR);
 		return true;
-	if (TryMovePassenger(vehicle, 0, 2, CAR_DOOR_FLAG_RR, CAR_DOOR_RR))
+	}
+	if (IsSeatOpen(vehicle, 2, CAR_DOOR_FLAG_RR)) {
+		MovePassenger(vehicle, 0, 2, CAR_DOOR_RR);
 		return true;
+	}
 	return false;
 }
 
