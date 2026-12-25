@@ -828,6 +828,31 @@ DuckDown(CPed *ped, CAnimBlendAssociation *duckAnim)
 	}
 }
 
+static CVehicle *
+FindCarToHuntWith(CPed *ped)
+{
+	float closestVehDist = 60.0f;
+	int16 lastVehicle;
+	CEntity* vehicles[8];
+	CWorld::FindObjectsInRange(ped->GetPosition(), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CVehicle *foundVeh = nil;
+	for(int i = 0; i < lastVehicle; i++) {
+		CVehicle *nearVeh = (CVehicle*)vehicles[i];
+		/*
+		Not used.
+		CVector vehSpeed = nearVeh->GetSpeed();
+		CVector ourSpeed = GetSpeed();
+		*/
+		CVector vehDistVec = nearVeh->GetPosition() - ped->GetPosition();
+		if (IsBetterCarToTake(ped, nearVeh, vehDistVec, closestVehDist)) {
+
+			foundVeh = nearVeh;
+			closestVehDist = vehDistVec.Magnitude();
+		}
+	}
+	return foundVeh;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -909,25 +934,7 @@ CPed::ProcessObjective(void)
 						m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 						SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
 					} else {
-						float closestVehDist = 60.0f;
-						int16 lastVehicle;
-						CEntity* vehicles[8];
-						CWorld::FindObjectsInRange(GetPosition(), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-						CVehicle *foundVeh = nil;
-						for(int i = 0; i < lastVehicle; i++) {
-							CVehicle *nearVeh = (CVehicle*)vehicles[i];
-							/*
-							Not used.
-							CVector vehSpeed = nearVeh->GetSpeed();
-							CVector ourSpeed = GetSpeed();
-							*/
-							CVector vehDistVec = nearVeh->GetPosition() - GetPosition();
-							if (IsBetterCarToTake(this, nearVeh, vehDistVec, closestVehDist)) {
-
-								foundVeh = nearVeh;
-								closestVehDist = vehDistVec.Magnitude();
-							}
-						}
+						CVehicle *foundVeh = FindCarToHuntWith(this);
 						m_pMyVehicle = foundVeh;
 						if (m_pMyVehicle) {
 							m_pMyVehicle->RegisterReference((CEntity **) &m_pMyVehicle);
