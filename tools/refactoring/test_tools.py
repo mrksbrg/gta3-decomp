@@ -662,7 +662,23 @@ class Settings(unittest.TestCase):
         self.assertEqual(moved(ps2 + self.FIX % ("a", "a"), "int a", "a"), ("", "the same with 1 other settings of FIX, PS2; " + said + "PS2 on"))
         self.assertIn("does not compile with FIX off after", moved(ps2 + self.FIX % ("a", "n"), "int a", "a")[0])
         self.assertEqual(moved("#if LEVEL > 1\n\tA(a);\n#else\n\tB(a);\n#endif\n", "int a", "a"), ("", settings.NOT_COMPARED + "src/x/a.cpp, a switch that is compared by its value: LEVEL"))
-        self.assertIsNone(identical.moved_unseen("int F()\n{\n#ifdef A\n\tB();\n#endif\n}\n", "int F()\n{\n\tC();\n#ifdef A\n\tB();\n#endif\n}\n", ({1, 2, 6}, {1, 2, 3, 7})))
+        old = "int F()\n{\n#ifdef A\n\tB();\n#endif\n}\n"
+        self.assertIsNone(identical.moved_unseen(old, "\n" + old, ({1, 2, 6}, {2, 3, 7})))
+        # code that this build sees went past the block, or was put next to it
+        self.assertEqual(identical.moved_unseen(old, "int F()\n{\n\tC();\n#ifdef A\n\tB();\n#endif\n}\n", ({1, 2, 6}, {1, 2, 3, 7})), (4, "#ifdef A"))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_code_goes_past_a_block(self):
+        """The normal build is the same, and so are the lines that it does not see. With the switch on it is another order."""
+        block = "#ifdef OTHER\n\tB(a);\n#endif\n"
+        old = "void G(int a)\n{\n\tA(1);\n" + block + "\tA(a);\n}\n"
+        wrong = "void G(int a)\n{\n" + block + "\tA(1);\n\tA(a);\n}\n"
+        left = "static void Help(int a)\n{\n\tA(1);\n\tA(a);\n}\n\nvoid G(int a)\n{\n\tHelp(a);\n" + block + "}\n"
+        for text in (wrong, left):
+            self.assertIn("not the same code in src/x/a.cpp with OTHER on", self.go(old, text, moved=True)[1])
+        # rewritten next to the block, and the same all the same
+        right = "void G(int a)\n{\n\tint n = a;\n\tA(1);\n" + block + "\tA((n));\n}\n"
+        self.assertEqual(self.go(old, right, moved=True)[1:], ("", "the same with 1 other settings of OTHER"))
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_same_line_further_down(self):
@@ -2245,6 +2261,72 @@ class Wrapped(unittest.TestCase):
         self.assertIn("not the same code", go(old, new.replace("a > 1", "a > 2"), "__OTHER__"))
         self.assertEqual(go(old, new, "_MSC_VER"), "")
         self.assertNotEqual(go(old, new.replace("#endif\n\n", "#endif\n#ifdef __OTHER__\nint x;\n#endif\n"), "_MSC_VER"), "")
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_an_if_inside_the_helper(self):
+        """The old #if stays around the call, and another #if goes into the helper. It has a setting that cannot
+        be compiled here: named for a person if the lines are the same with the helper at its call, or else refused."""
+        import settings
+        import wrapped
+        config = Settings.CONFIG.replace("#ifdef PS2\n", "#ifdef OTHER\n#error not here\n#endif\n#ifdef PS2\n")
+        inner, port = "#ifdef OTHER\n\tB(a);\n#endif\n\tA(a);\n", "#ifdef PORT\n\tC(7);\n#endif\n"
+
+        def step(switch, between):
+            body = "void G(int a)\n{\n" + between + "#ifdef " + switch + "\n%s#endif\n\tC(a);\n}\n"
+            return body % inner, "#ifdef " + switch + "\nstatic void Help(int a)\n{\n" + inner + "}\n#endif\n\n" + body % "\tHelp(a);\n"
+
+        def go(old, new):
+            cc, rel, texts, normal, roots = compiler(), "src/x/a.cpp", [Settings.HEAD + old, Settings.HEAD + new], [], []
+            os.makedirs(identical.WORK, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=identical.WORK) as d:
+                for name, text in zip(("old", "new"), texts):
+                    roots.append(os.path.join(d, name))
+                    for f, content in (("src/core/config.h", config), (rel, text)):
+                        os.makedirs(os.path.dirname(os.path.join(roots[-1], f)), exist_ok=True)
+                        identical.write(os.path.join(roots[-1], f), content)
+                    normal.append(identical.visible(identical.preprocess(cc, roots[-1], rel), roots[-1])[rel.upper()])
+                dark = identical.first_change(*[identical.unseen(t, s) for t, s in zip(texts, normal)])
+                moved = not dark and identical.moved_unseen(*texts, normal)
+                self.assertTrue(dark or moved)
+                return settings.check(cc, roots[0], roots[1], rel, texts, normal, bool(moved) or wrapped.only_these(texts, normal))
+        for between in ("", port):
+            old, new = step("FIX", between)
+            why, said = go(old, new)
+            self.assertEqual(why, "")
+            self.assertIn(settings.NOT_COMPARED + "src/x/a.cpp with OTHER on", said)
+            # planted: other code, a condition turned round, a block left behind, doubled, gone or after the next line
+            whole = "#ifdef OTHER\n\tB(a);\n#endif\n"
+            for wrong in (new.replace("\tB(a);", "\tB(a + 1);"), new.replace("#ifdef OTHER", "#ifndef OTHER"), new.replace(whole, "").replace("\tHelp(a);\n", "\tHelp(a);\n" + whole),
+                          new.replace("\tHelp(a);\n", "\tHelp(a);\n" + whole), new.replace(whole, ""), new.replace("\tB(a);\n#endif\n", "#endif\n")):
+                self.assertNotEqual(wrong, new)
+                why, said = go(old, wrong)
+                if "\tHelp(a);\n" + whole in wrong and whole not in wrong.split("void G")[0]:
+                    # the same order, and only code of this build went past it: named for a person
+                    self.assertIn(settings.NOT_COMPARED + "src/x/a.cpp with OTHER on", said)
+                    continue
+                self.assertNotEqual(why, "", wrong)
+        old, new = step("FIX", port)  # planted: the call has another place among the other #ifs
+        self.assertNotEqual(go(old, new.replace(port, "").replace("\tC(a);\n", port + "\tC(a);\n"))[0], "")
+        # a helper that the normal build leaves out has nobody to vouch for it
+        self.assertIn("does not compile with OTHER on", go(*step("PORT", ""))[0])
+        # a helper without an #if of its own that takes such a block past another one
+        block = "\tA(1);\n#ifdef OTHER\n\tB(a);\n#endif\n\tA(a);\n"
+        body = "void G(int a)\n{\n" + port + "\tC(1);\n%s\tC(a);\n}\n"
+        old, new = body % block, "static void Help(int a)\n{\n" + block + "}\n\n" + body % "\tHelp(a);\n"
+        why, said = go(old, new)
+        self.assertEqual(why, "")
+        self.assertIn(settings.NOT_COMPARED + "src/x/a.cpp with OTHER on", said)
+        for wrong in (new.replace("\tB(a);", "\tB(a + 1);"), new.replace(whole, "").replace("\tHelp(a);\n", "\tHelp(a);\n" + whole),
+                      new.replace("\tA(1);\n" + whole, whole + "\tA(1);\n"), new.replace(whole + "\tA(a);\n", "\tA(a);\n" + whole),
+                      new.replace("\tC(1);\n\tHelp(a);\n", "\tHelp(a);\n\tC(1);\n"), new.replace("static void", "void")):
+            self.assertNotEqual(wrong, new)
+            why, said = go(old, wrong)
+            self.assertTrue(why or settings.NOT_COMPARED + "src/x/a.cpp with OTHER on" in said, wrong)
+            if "B(a + 1)" in wrong or wrong.startswith("void Help"):
+                self.assertNotEqual(why, "", wrong)
+        # used twice: which lines belong where is no longer clear
+        old, new = step("FIX", "")
+        self.assertNotEqual(go(old + old.replace("G(", "K("), new + new[new.index("void G"):].replace("G(", "K("))[0], "")
 
 
 class Logic(unittest.TestCase):

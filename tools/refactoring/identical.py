@@ -612,13 +612,22 @@ def outside(text):
 
 def moved_unseen(before, after, lines):
     """The first (line, text) of switched-off code or of a directive that is in another function than
-    before, or None. `lines`: what this build sees of both texts. The order in the file may be the
-    same: a block that went into a helper right above its function."""
+    before or has other code next to it, or None. `lines`: what this build sees of both texts. The order in
+    the file may be the same: a block that went into a helper right above its function."""
     def owned(text, seen):
         fs = cppscan.functions(text)
         return [(n, "%s in %s" % (t, next((f.name for f in fs if f.start <= n <= f.end), "no function"))) for n, t in unseen(text, seen)]
     odd = first_change(owned(before, lines[0]), owned(after, lines[1]))
-    return odd and (odd[0], odd[1].rsplit(" in ", 1)[0])
+    if odd:
+        return odd[0], odd[1].rsplit(" in ", 1)[0]
+    # still in its function, but code that this build does see may have passed it: `A(); #ifdef X B(); #endif`
+    # is the same here as `#ifdef X B(); #endif A();`, and not with X on
+    import wrapped
+    rest = unseen(after, lines[1])
+    if not rest or wrapped.same_at_the_call((before, after), lines):
+        return None
+    changed = new_functions(before, after) + new_functions(after, before)
+    return next(((n, t) for n, t in rest if any(f.start <= n <= f.end for f in new_functions(before, after))), rest[0] if changed else None)
 
 
 def first_change(before, after):
@@ -975,7 +984,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
             else:
                 odd = moved_unseen(a, b, (seen[0][f.upper()], seen[1][f.upper()]))
                 if odd:
-                    moved[f] = "%s:%d is behind an #if and in another function now: %s" % ((f,) + odd)
+                    moved[f] = "%s:%d is behind an #if and in another function or beside other code now: %s" % ((f,) + odd)
         flat = [{f: neutral(t) for f, t in raw[side].items()} for side in (0, 1)]
         todo = [f for f in units if flat[0][f] != flat[1][f]]
         jobs = [(f, pool.submit(compile_text, cc, f, flat[0][f]), pool.submit(compile_text, cc, f, flat[1][f])) for f in todo]

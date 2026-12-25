@@ -90,15 +90,59 @@ def lines(before, after):
 
 
 def only_these(texts, seen):
-    """Are the new #if lines all that the normal build does not see of the step, and does it compile the
-    helpers? Then the step is like any other in code that is switched on, and a setting that cannot be
-    compiled here (another platform's) does not count against it. `seen`: lines of both texts."""
+    """Does the step only take code into helpers that the normal build compiles, with every line that it does not
+    see at the same place as before? Then the step is like any other in code that is switched on, and a setting
+    that cannot be compiled here (another platform's) does not count against it: it is named, and a person reads
+    it. `seen`: lines of both texts."""
     import identical
     there = found(*texts)
-    if not there or any(not seen[1] & set(range(f.start, f.end + 1)) for g in there for f in g[2]):
+    if any(not seen[1] & set(range(f.start, f.end + 1)) for g in there for f in g[2]):
         return False
     own = {n for g in there for n in g[:2]}
-    return not identical.first_change(identical.unseen(texts[0], seen[0]), [(n, t) for n, t in identical.unseen(texts[1], seen[1]) if n not in own])
+    old, new = identical.unseen(texts[0], seen[0]), [(n, t) for n, t in identical.unseen(texts[1], seen[1]) if n not in own]
+    return bool(there) and not identical.first_change(old, new) or same_at_the_call(texts, seen, own)
+
+
+JUMP = re.compile(r"(return\b.*|continue|break);$")
+
+
+def same_at_the_call(texts, seen, own=()):
+    """The same with each new helper put back where it is called. The old #if may stay around the call, and what
+    moved may pass other #ifs. Then every line that the normal build does not see has to come in the same order,
+    and between the same lines of code that it does see. Only new static helpers that are used once; without any
+    helper the texts are compared as they are. `own`: lines of the new text to leave out."""
+    known = {f.name for f in cppscan.functions(texts[0])}
+    plain, place = cppscan.blank(texts[1]).split("\n"), {}
+    for f in cppscan.functions(texts[1]):
+        if f.name in known:
+            continue
+        used = [n for n, l in enumerate(plain, 1) if not f.start <= n <= f.end and re.search(r"\b%s\b" % re.escape(f.name), l)]
+        if len(used) != 1 or "::" in f.name or not re.match(r"\s*(inline\s+)?static\b", f.text) or not seen[1] & set(range(f.start, f.end + 1)):
+            return False
+        place[f] = used[0]
+
+    def where(n, depth=0):
+        f = next((f for f in place if f.start <= n <= f.end), None)
+        return where(place[f], depth + 1) + (n,) if f and depth <= len(place) else (n,)
+
+    def blocks(text, lines, helpers, leave_out):
+        """[(line that is not seen, the line of code before it, the one after it)]"""
+        rows = {n: re.sub(r"\s+", " ", l).strip() for n, l in enumerate(cppscan.blank(text, True).split("\n"), 1) if l.strip() and n not in leave_out}
+        for f, call in helpers.items():
+            head = next(n for n in range(f.start, f.end + 1) if plain[n - 1].rstrip().endswith("{"))
+            for n in list(range(f.start, head + 1)) + [f.end, call]:
+                rows.pop(n, None)
+        order = sorted(rows, key=where if helpers else None)
+        out, before, waiting = [], "", []
+        for n in order:
+            if n not in lines:
+                waiting.append((rows[n], before))
+                continue
+            before = "a jump" if JUMP.match(rows[n]) else rows[n]
+            out += [w + (before,) for w in waiting]
+            waiting = []
+        return out + [w + ("",) for w in waiting]
+    return blocks(texts[0], seen[0], {}, ()) == blocks(texts[1], seen[1], place, own)
 
 
 def compare(cc, old, new, rel, texts):
