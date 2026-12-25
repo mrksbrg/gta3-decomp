@@ -75,10 +75,16 @@ IsCarOfNoUse(CCrane *crane, CVehicle *pVehicle)
 }
 
 static void
-PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
+KeepPickedUpVehicle(CCrane *crane, CVehicle *pVehicle)
 {
 	crane->m_pVehiclePickedUp = pVehicle;
 	pVehicle->RegisterReference((CEntity**)&crane->m_pVehiclePickedUp);
+}
+
+static void
+PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
+{
+	KeepPickedUpVehicle(crane, pVehicle);
 	crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET;
 }
 
