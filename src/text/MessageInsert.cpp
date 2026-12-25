@@ -73,6 +73,17 @@ InsertString(wchar *str2, int32 str2_size, wchar *tempstr, uint16 &i)
 	}
 }
 
+static bool
+IsStringToken(wchar *_str1)
+{
+#ifdef MORE_LANGUAGES
+	return (CFont::IsJapanese() && *_str1 == (0x8000 | '~') && *(_str1 + 1) == (0x8000 | 'a') && *(_str1 + 2) == (0x8000 | '~'))
+		|| (*_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~');
+#else
+	return *_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~';
+#endif
+}
+
 void
 CMessages::InsertStringInString(wchar *str1, wchar *str2)
 {
@@ -87,13 +98,7 @@ CMessages::InsertStringInString(wchar *str1, wchar *str2)
 	wchar *_str1 = str1;
 	uint16 i;
 	for (i = 0; i < total_size; ) {
-#ifdef MORE_LANGUAGES
-		if ((CFont::IsJapanese() && *_str1 == (0x8000 | '~') && *(_str1 + 1) == (0x8000 | 'a') && *(_str1 + 2) == (0x8000 | '~'))
-			|| (*_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~'))
-		{
-#else
-			if (*_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~') {
-#endif
+		if (IsStringToken(_str1)) {
 			_str1 += 3;
 			InsertString(str2, str2_size, tempstr, i);
 		} else {
