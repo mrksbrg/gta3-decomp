@@ -379,10 +379,16 @@ SendOutPassengers(CVehicle *veh)
 	}
 }
 
+static bool
+IsFinishedInCar(eObjective objective)
+{
+	return objective == OBJECTIVE_RUN_TO_AREA || objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || objective == OBJECTIVE_KILL_CHAR_ON_FOOT;
+}
+
 static void
 ForgetFinishedObjective(CPed *ped)
 {
-	if (ped->m_prevObjective == OBJECTIVE_RUN_TO_AREA || ped->m_prevObjective == OBJECTIVE_GOTO_CHAR_ON_FOOT || ped->m_prevObjective == OBJECTIVE_KILL_CHAR_ON_FOOT)
+	if (IsFinishedInCar(ped->m_prevObjective))
 		ped->m_prevObjective = OBJECTIVE_NONE;
 
 	ped->RestorePreviousObjective();
