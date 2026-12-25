@@ -94,3 +94,4 @@ src/skel/win/winMessages.cpp,src/skel/win/win.cpp,17eada7fbc
 src/skel/win/winProcessor.cpp,src/skel/win/win.cpp,17eada7fbc
 src/skel/win/winShared.h,src/skel/win/win.cpp,17eada7fbc
 src/skel/win/winVideo.cpp,src/skel/win/win.cpp,17eada7fbc
+src/peds/PedWaitState.cpp,src/peds/PedProcess.cpp,3518e751b9
