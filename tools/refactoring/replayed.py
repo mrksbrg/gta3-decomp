@@ -1117,16 +1117,29 @@ def show(commit, rel):
 # build that is tested. What only they execute may never run there.
 OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s64_seed1 s64_seed2 s91_seed1 s102_seed1".split())
 
+# In these it plays the same game, but draws other 2D things: clang rounds a coordinate otherwise. They
+# count for the game's logic, not for what draws.
+DRAWN = frozenset(["s113_seed1"])
+LOGIC = re.compile(r"src/(?:control|peds|vehicles|entities|objects|weapons|collision|animation|audio|modelinfo)/")
+DRAWS = re.compile(r"render|draw|print|display|sprite|shadow|corona|visib|onscreen", re.I)
 
-def without(files, runs):
-    """The files of a coverage map without some runs."""
-    return {f: {k: dict(e, runs={r: m for r, m in e["runs"].items() if r not in runs}) for k, e in fs.items()} for f, fs in files.items()}
+
+def may_draw(path, name):
+    return not LOGIC.match(path) or bool(DRAWS.search(path[path.rfind("/"):]) or DRAWS.search(name))
+
+
+def without(files, runs, drawn=()):
+    """The files of a coverage map without some runs, and without those in `drawn` for what may draw."""
+    def left(f, k, e):
+        gone = set(runs) | set(drawn) if may_draw(f, k) else runs
+        return dict(e, runs={r: m for r, m in e["runs"].items() if r not in gone})
+    return {f: {k: left(f, k, e) for k, e in fs.items()} for f, fs in files.items()}
 
 
 @functools.lru_cache(None)
 def coverage():
     import covmap
-    return without(covmap.load()["files"], OTHERWISE), reach.load()
+    return without(covmap.load()["files"], OTHERWISE, DRAWN), reach.load()
 
 
 @functools.lru_cache(None)
@@ -1138,14 +1151,18 @@ def newer():
     cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
     if cov["commit"] != regions["commit"]:
         raise SystemExit("%s and %s belong to different commits" % NEWER)
-    return cov["commit"], without(cov["files"], set(cov["otherwise"])), regions["files"]
+    return cov["commit"], without(cov["files"], set(cov["otherwise"]), cov.get("drawn", ())), regions["files"]
 
 
 @functools.lru_cache(None)
 def newer_otherwise():
-    """The runs that the build of the newer map plays otherwise than the build that is tested."""
+    """The runs that the build of the newer map plays or draws otherwise than the build that is tested. Of
+    conditions both are left out: they are few, and this is the careful side."""
     import gzip
-    return frozenset(json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))["otherwise"]) if os.path.exists(NEWER[0]) else frozenset()
+    if not os.path.exists(NEWER[0]):
+        return frozenset()
+    cov = json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))
+    return frozenset(cov["otherwise"]) | frozenset(cov.get("drawn", ()))
 
 
 @functools.lru_cache(None)

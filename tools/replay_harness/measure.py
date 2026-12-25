@@ -55,6 +55,14 @@ def rows(path):
         return [l.strip().split(",") for l in f if not l.startswith("#")]
 
 
+def same_game(a, b):
+    """The same game in every frame, though another number of 2D things may be drawn: replayed.DRAWN."""
+    if a[0] != b[0] or len(a) != len(b):
+        return False
+    keep = [i for i, c in enumerate(a[0]) if c not in ("draw2d", "n_draw2d")]
+    return all([x[i] for i in keep] == [y[i] for i in keep] for x, y in zip(a, b))
+
+
 def same_play(a, b):
     """Two traces with the same game, frame by frame. The hash of the 2D draws may differ, but not
     their number: clang rounds some coordinates otherwise, in the original just the same."""
@@ -65,9 +73,12 @@ def same_play(a, b):
 
 
 def otherwise(runs, out):
-    """The runs that this build, made with clang, does not play as the baseline does."""
+    """The runs that this build, made with clang, does not play as the baseline does, and those where only the 2D
+    drawing differs."""
     base = {r: os.path.join(gate.BASE_DIR, "%s_%s_f%d.csv" % (r, hashlib.sha1(s.encode()).hexdigest()[:8], gate.FRAMES)) for r, s in runs.items()}
-    return sorted(r for r in runs if not same_play(rows(os.path.join(out, "run_%s.csv" % r)), rows(base[r])))
+    odd = [(r, rows(os.path.join(out, "run_%s.csv" % r)), rows(base[r])) for r in sorted(runs)]
+    odd = [(r, same_game(a, b)) for r, a, b in odd if not same_play(a, b)]
+    return [r for r, same in odd if not same], [r for r, same in odd if same]
 
 
 def export(job):
@@ -107,8 +118,9 @@ def main():
     print("all %d runs played" % len(runs), flush=True)
     with concurrent.futures.ProcessPoolExecutor(6) as pool:
         list(pool.map(export, [(r, exe, out, worktree) for r in runs]))
-    odd = otherwise(runs, out)
+    odd, drawn = otherwise(runs, out)
     print("%d runs play otherwise than the baseline, so they prove nothing: %s" % (len(odd), " ".join(odd)))
+    print("%d runs only draw otherwise, so they count for the logic only: %s" % (len(drawn), " ".join(drawn)))
     files = {}
     for run in runs:
         for path, functions in json.load(open(os.path.join(out, run + ".json"))).items():
@@ -129,7 +141,7 @@ def main():
                 if mask != "0":
                     e[1][run] = mask
     for path, data in ((ways.FILE, {"commit": commit, "files": went}),
-                       (replayed.NEWER[0], {"commit": commit, "patched": a.patched, "otherwise": odd, "runs": runs, "files": files}), (replayed.NEWER[1], {"commit": commit, "files": regions})):
+                       (replayed.NEWER[0], {"commit": commit, "patched": a.patched, "otherwise": odd, "drawn": drawn, "runs": runs, "files": files}), (replayed.NEWER[1], {"commit": commit, "files": regions})):
         with open(path, "wb") as fh:
             fh.write(gzip.compress(json.dumps(data, sort_keys=True, separators=(",", ":")).encode(), 9))
     print("%d files, %d functions, %d executed" % (len(files), sum(map(len, files.values())), sum(bool(e["runs"]) for f in files.values() for e in f.values())))

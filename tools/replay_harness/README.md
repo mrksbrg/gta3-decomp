@@ -144,7 +144,21 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     column also holds which pieces of that car are dented, open or gone. Two planted faults did not show, so
     these places do not count as noticed: at how much health the engine of the buggy gets worse the second time, and
     that an engine catches fire;
-    `scrape`, `onlook`, `follow`, `errand`, `attack` and `dents` keep the player from getting in or out of a car by
+    `wounds`: every 12 frames a ped is hurt by another kind of weapon, at another part of the body, from another side, by
+    the player, by somebody else or by nobody, on foot or in a car, with armour, or protected from it; six frames
+    later an object breaks, in each way that the game knows. The world column also holds the ped's health, armour and
+    lost limbs, and what is left of the object. One planted fault did not show, so it does not count as noticed: that the
+    game counts a shot in the head;
+    `deliver`: one garage of the map is each kind of garage in turn, 33 times: paint shops, bomb shops, garages that a
+    mission uses and garages that collect cars. The player brings the right or a wrong car, with and without money,
+    wanted by the police, upside down or burning, gets out and walks off, or drives away; the crusher of the map shuts
+    on empty cars and once on the player (use it with 3000 frames). The world column also holds the state of every
+    garage, its messages, the money, the wanted level and the car. 58 of 70 planted faults showed. These did not, so no
+    step may rest on them: which sound a refused paint job plays; that a new colour is drawn again when it is the old
+    one; the text `GA_16`; that a mission's garage refuses a car that is wrecked or about to blow up as the game reads it;
+    that a garage which opens with the player inside keeps the car; that a garage remembers to shut without a car;
+    and that the crusher stops the car, takes its gravity and shakes the camera;
+    `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
     `scrape`, `onlook` and `follow`: traces of them from before then lack the animations.
@@ -357,28 +371,33 @@ mission scripts (`Script*.cpp` 17-35%), `Garages.cpp` 26%, `save/`.
   a run-to-run difference. More may exist on paths the suite has not reached yet; when a
   self-check fails, use `-harness-detail` and `CHarness::ReportStack` to find the writer.
 
-## Wanted: runs for the garage types
-
-Five garage types of `CGarage::Update` cannot be moved to functions of their own yet
-(drafts in `campaign/mac-try-200`): put back, they are not the same machine code, and no run
-executes these lines of `src/control/Garages.cpp` (numbers of master bc3650963a). `default:`
-and the old branches of `FIX_BUGS` are left out: they are not reached, or not built.
-
-| Garage type (draft) | Lines without a run | What has to happen |
-|---|---|---|
-| `GARAGE_RESPRAY` (987a14dc0) | 191-194, 197-200, 239, 250, 255-256, 266, 291-293, 298 | too little money; a car the garage refuses; a player who is wanted, and a damaged car (both cost money); a car on its roof; the first colour drawn is the old one |
-| `GARAGE_MISSION` (46b0836de) | 440-444, 447-472, 475-476, 479-482, 485-492 | the target car comes near, the door opens, the player gets out and walks away: door shut, car gone; and once the player leaves without the car |
-| `GARAGE_COLLECTCARS_*` (80e6dfb5e) | 588-600, 602-604, 609-613, 617-628, 631-632, 640-643, 647, 654-665 | a wanted car is delivered; the same model again; a car of a mission; the player drives off |
-| `GARAGE_CRUSHER` (7f0e26f6f) | 716-718, 723-743, 746-766, 774 | an empty car stands in the crusher; the player stands in it when it shuts |
-| `GARAGE_MISSION_KEEPCAR*` (e7db09073) | 779-807, 810-811, 814-831 | the target car is parked inside with the player in it, door shut and opened again; once with `REMAINCLOSED`; once the player leaves |
-
-Each branch needs both outcomes, and the record has to show the result: money, the door's
-place, the car being gone. The step `garage` already adds six garages behind doors
-of the map and is the place to start.
-
 ## Lines of PedObjective.cpp that no step may rest on
 
 Taken out one by one and played with 165 runs; one run executes them, and the record stays the
 same: `bScriptObjectiveCompleted = true;` (line 1075 of `campaign/lap2-tools` on 2026-12-25),
 `bIsDucking = false;` (1161), `SetShootTimer(time - 500);` (1226) and
 `m_carInObjective->bIsBeingCarJacked = false;` (1346). `SetAttackTimer(time);` (1225) shows in s108.
+
+## Lines of Garages.cpp that no step may rest on
+
+The run `deliver` (s114) executes them, but the record stays the same when they are taken out. 12 of 70 planted
+faults did not show. Line numbers of master c0b269c925:
+
+- `GARAGE_RESPRAY`: the sound without money (194) and the one for a refused car (200); drawing a new colour again when it
+  is the old one (264 to 266); the text `GA_16` (299).
+- `GARAGE_COLLECTCARS_*`: the test `m_fFireBlowUpTimer == 0.0f` (604, 607); the test for a wrecked car (609); that an opened
+  garage sets `m_pTarget`, with `RegisterReference`, to the player's car (590, 591).
+- `GARAGE_CRUSHER`: `bAffectedByGravity = false` (728); `SetMoveSpeed(0.0f, 0.0f, 0.0f)` (729); `UpdateCrusherShake`, both the one
+  with random numbers (752) and the one at rest (755).
+- `GARAGE_MISSION_KEEPCAR*`: `m_bClosingWithoutTargetCar = true` (783).
+
+`CGarages::SetTargetCarForMissonGarage` also keeps a pointer that is not registered (see suspected-bugs.md): no step may
+move, add or drop a read of `m_pTarget`.
+
+What `deliver` proves of the drafts in `campaign/mac-try-200`: 46b0836de (`GARAGE_MISSION`), every line. 63d5c692b (car to come
+out of) and d3db39dad (bomb shops) are the same machine code with the function put back. The other four contain
+lines of this list. Of 7f0e26f6f (crusher) and e7db09073 (keep car) runs execute all but `default: break;`; 80e6dfb5e
+(collect cars) and 987a14dc0 (paint shop) also have a branch that is not built, and in the paint shop no run puts `pos`
+at a random place (608 to 610 of that commit).
+
+In `wounds` (s113) no step may rest on the count of shots in the head.
