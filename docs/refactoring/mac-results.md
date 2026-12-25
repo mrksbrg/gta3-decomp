@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 16:41 NOT IDENTICAL `7950073279423183ae524da5a97a8169a031cab0` refactor(AudioActive): simplify cAudioManager::ProcessActiveQueues: not the same code in src/audio/AudioActive.cpp: cAudioManager::ProcessActiveQueues differs
 - 2026-12-25 16:41 IDENTICAL `d21923d3841f3b374607f5f5b5ad670a8ca868b3` refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionSkinned
 - 2026-12-25 16:40 IDENTICAL `edc755dc1c62088bbaeb03f9e9ab7e18ba826ed0` refactor(FrameUpdate): simplify FrameUpdateCallBackWith3dVelocityExtractionSkinned
 - 2026-12-25 16:40 NOT IDENTICAL `05f51438cc2a1249b9b69540caa5f72f349e8a6a` refactor(WaterLevel): simplify CWaterLevel::RemoveIsolatedWater: not the same code in src/renderer/WaterLevel.cpp: CWaterLevel::RemoveIsolatedWater differs; RemoveUnconnectedBlocks is new
