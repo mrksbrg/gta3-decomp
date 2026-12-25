@@ -102,6 +102,23 @@ WalkToVictim(CPed *ped)
 		walkAssoc->speed = 1.3f;
 }
 
+static void
+ThreatenOrRobVictim(CPed *ped, const CVector &distWithTarget)
+{
+	CAnimBlendAssociation *reloadAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_AK_RELOAD);
+	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		ped->m_pedInObjective->GetPosition().x, ped->m_pedInObjective->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
+
+	if (reloadAssoc || !ped->m_pedInObjective->IsPedShootable()) {
+		if (IsReloadAlmostDone(reloadAssoc)) {
+			RobVictim(ped, distWithTarget);
+		}
+	} else {
+		ThreatenVictim(ped);
+	}
+}
+
 bool
 CPed::MugVictim(const CVector &distWithTarget)
 {
@@ -127,18 +144,7 @@ CPed::MugVictim(const CVector &distWithTarget)
 		float distWithTargetScSqr = distWithTarget.MagnitudeSqr();
 		if (distWithTargetScSqr <= sq(10.0f)) {
 			if (distWithTargetScSqr <= sq(1.4f)) {
-				CAnimBlendAssociation *reloadAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_AK_RELOAD);
-				m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-					m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y,
-					GetPosition().x, GetPosition().y);
-
-				if (reloadAssoc || !m_pedInObjective->IsPedShootable()) {
-					if (IsReloadAlmostDone(reloadAssoc)) {
-						RobVictim(this, distWithTarget);
-					}
-				} else {
-					ThreatenVictim(this);
-				}
+				ThreatenOrRobVictim(this, distWithTarget);
 			} else {
 				WalkToVictim(this);
 			}
