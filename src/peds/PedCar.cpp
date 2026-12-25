@@ -122,6 +122,20 @@ FindDoorToOpen(CPed *ped, CVehicle *veh, CVector &dest)
 		ped->GetNearestDoor(veh, dest);
 }
 
+static void
+UpdateEnteringSeekedCar(CPed *ped, CVehicle *veh, float distToDestSqr)
+{
+	if (distToDestSqr >= 1.0f)
+		ped->bCanPedEnterSeekedCar = false;
+	else if (2.0f * veh->GetColModel()->boundingBox.max.x > distToDestSqr)
+		ped->bCanPedEnterSeekedCar = true;
+
+	if (veh->m_nGettingInFlags & GetCarDoorFlag(ped->m_vehDoor))
+		ped->bVehEnterDoorIsBlocked = true;
+	else
+		ped->bVehEnterDoorIsBlocked = false;
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -198,15 +212,7 @@ CPed::SeekCar(void)
 	else if (distToDestSqr < sq(2.0f))
 		SetMoveState(PEDMOVE_WALK);
 
-	if (distToDestSqr >= 1.0f)
-		bCanPedEnterSeekedCar = false;
-	else if (2.0f * vehToSeek->GetColModel()->boundingBox.max.x > distToDestSqr)
-		bCanPedEnterSeekedCar = true;
-
-	if (vehToSeek->m_nGettingInFlags & GetCarDoorFlag(m_vehDoor))
-		bVehEnterDoorIsBlocked = true;
-	else
-		bVehEnterDoorIsBlocked = false;
+	UpdateEnteringSeekedCar(this, vehToSeek, distToDestSqr);
 
 	// Arrived to the car
 	if (Seek()) {
