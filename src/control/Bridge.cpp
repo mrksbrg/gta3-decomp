@@ -90,6 +90,24 @@ static void SwitchLinkLights()
 		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, false);
 }
 
+static void MoveBridge(float liftHeight)
+{
+	CBridge::pLiftPart->GetMatrix().GetPosition().z = CBridge::DefaultZLiftPart + liftHeight;
+	CBridge::pLiftPart->GetMatrix().UpdateRW();
+	CBridge::pLiftPart->UpdateRwFrame();
+	if (CBridge::pLiftRoad)
+	{
+		CBridge::pLiftRoad->GetMatrix().GetPosition().z = CBridge::DefaultZLiftRoad + liftHeight;
+		CBridge::pLiftRoad->GetMatrix().UpdateRW();
+		CBridge::pLiftRoad->UpdateRwFrame();
+	}
+	CBridge::pWeight->GetMatrix().GetPosition().z = CBridge::DefaultZLiftWeight - liftHeight;
+	CBridge::pWeight->GetMatrix().UpdateRW();
+	CBridge::pWeight->UpdateRwFrame();
+
+	CBridge::OldLift = liftHeight;
+}
+
 void CBridge::Update()
 {
 	if (!pLiftPart || !pWeight)
@@ -114,20 +132,7 @@ void CBridge::Update()
 	// Move bridge part
 	if (liftHeight != OldLift)
 	{
-		pLiftPart->GetMatrix().GetPosition().z = DefaultZLiftPart + liftHeight;
-		pLiftPart->GetMatrix().UpdateRW();
-		pLiftPart->UpdateRwFrame();
-		if (pLiftRoad)
-		{
-			pLiftRoad->GetMatrix().GetPosition().z = DefaultZLiftRoad + liftHeight;
-			pLiftRoad->GetMatrix().UpdateRW();
-			pLiftRoad->UpdateRwFrame();
-		}
-		pWeight->GetMatrix().GetPosition().z = DefaultZLiftWeight - liftHeight;
-		pWeight->GetMatrix().UpdateRW();
-		pWeight->UpdateRwFrame();
-
-		OldLift = liftHeight;
+		MoveBridge(liftHeight);
 	}
 
 	SwitchLinkLights();
