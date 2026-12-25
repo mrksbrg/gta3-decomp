@@ -346,6 +346,7 @@ public:
 	int8 PointCameraAtPoint();
 	int8 SetCarHeading();
 	int8 DisplayOnscreenTimer();
+	int8 ClearOnscreenTimer();
 	int8 ProcessCommands400To499(int32);
 	int8 ProcessCommands500To599(int32);
 	int8 ProcessCommands600To699(int32);

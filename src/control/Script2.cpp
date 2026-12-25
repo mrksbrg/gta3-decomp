@@ -204,6 +204,14 @@ int8 CRunningScript::DisplayOnscreenTimer()
 	return 0;
 }
 
+int8 CRunningScript::ClearOnscreenTimer()
+{
+	script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
+	m_nIp++;
+	CUserDisplay::OnscnTimer.ClearClock((uint16)CTheScripts::Read2BytesFromScript(&m_nIp));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -334,12 +342,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_DISPLAY_ONSCREEN_TIMER:
 		return DisplayOnscreenTimer();
 	case COMMAND_CLEAR_ONSCREEN_TIMER:
-	{
-		script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
-		m_nIp++;
-		CUserDisplay::OnscnTimer.ClearClock((uint16)CTheScripts::Read2BytesFromScript(&m_nIp));
-		return 0;
-	}
+		return ClearOnscreenTimer();
 	case COMMAND_DISPLAY_ONSCREEN_COUNTER:
 	{
 		script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
