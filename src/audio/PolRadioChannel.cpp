@@ -142,6 +142,15 @@ IsMissionAudioStarting(uint8 physicalPlayingStatus)
 	return g_nMissionAudioPlayingStatus == PLAY_STATUS_PLAYING && physicalPlayingStatus == PLAY_STATUS_STOPPED;
 }
 
+static void
+EndMissionAudio(uint8 &physicalPlayingStatus, int &cWait)
+{
+	physicalPlayingStatus = PLAY_STATUS_FINISHED;
+	g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
+	g_nMissionAudioSfx = TOTAL_AUDIO_SAMPLES;
+	cWait = 30;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -203,10 +212,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 #endif
 					DoPoliceRadioCrackle();
 				} else {
-					bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_FINISHED;
-					g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
-					g_nMissionAudioSfx = TOTAL_AUDIO_SAMPLES;
-					cWait = 30;
+					EndMissionAudio(bMissionAudioPhysicalPlayingStatus, cWait);
 				}
 				return;
 			}
