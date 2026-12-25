@@ -316,21 +316,22 @@ int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 	return total;
 }
 
+static void
+FindDistToRange(float value, float min, float max, float &dist)
+{
+	if (value < min)
+		dist = min - value;
+	else if (value > max)
+		dist = value - max;
+	else
+		dist = 0.0f;
+}
+
 float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
 {
 	float distX, distY;
-	if (X < m_fX1)
-		distX = m_fX1 - X;
-	else if (X > m_fX2)
-		distX = X - m_fX2;
-	else
-		distX = 0.0f;
-	if (Y < m_fY1)
-		distY = m_fY1 - Y;
-	else if (Y > m_fY2)
-		distY = Y - m_fY2;
-	else
-		distY = 0.0f;
+	FindDistToRange(X, m_fX1, m_fX2, distX);
+	FindDistToRange(Y, m_fY1, m_fY2, distY);
 	return SQR(distX) + SQR(distY);
 }
 
