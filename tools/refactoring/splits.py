@@ -592,8 +592,27 @@ def grep(word, tip=None):
     return {f: text_of(f, tip) for f in found if f.endswith((".cpp", ".c", ".h"))}
 
 
+APART = [{"AUDIO_MSS", "AUDIO_OAL"}]  # no build defines both: premake5.lua and src/CMakeLists.txt choose one
+
+
+def whole_inside(text):
+    """The settings X for which all code of a file stands in `#ifdef X`, with no #else. Other lines are only directives."""
+    code, at = cppscan.blank((text or "").replace("\r\n", "\n"), True), around(text or "")
+    code = re.sub(r"(?m)^[ \t]*#(?:.*\\\n)*.*$", lambda m: "\n" * m.group().count("\n"), code).split("\n")
+    found = [{m.group(1) for m in (re.match(r"ifdef (\w+)$", c) for c in at[n + 1]) if m} for n, l in enumerate(code) if l.strip()]
+    return set.intersection(*found) if found else set()
+
+
+def never_together(texts, other):
+    """Is `other` never compiled in a build that compiles any of these files? Then both may define a type of the same name."""
+    theirs = whole_inside(other)
+    return bool(texts) and all(any(len(pair) == 2 and pair & ours and pair - ours and pair - ours <= theirs for pair in APART) for ours in map(whole_inside, texts))
+
+
 def elsewhere(path, text, family, tip=None, find=grep, files=None):
-    """What outside this split speaks against the new header, or None. `family`: the split's .cpp files."""
+    """What outside this split speaks against the new header, or None. `family`: the split's .cpp files, best with
+    their texts as {file: text}."""
+    apart = lambda f, t: f.endswith(".cpp") and isinstance(family, dict) and never_together(list(family.values()), t)  # noqa: E731
     name = os.path.basename(path)
     if files is None:
         files = (guard.git(*(["ls-tree", "-r", "--name-only", tip] if tip else ["ls-files", "-co", "--exclude-standard"])) or "").split("\n")
@@ -614,7 +633,7 @@ def elsewhere(path, text, family, tip=None, find=grep, files=None):
             continue
         for n in sorted(i.names if i.kind == "function" else type_names(i)):
             for f, t in sorted(find(n, tip).items()):
-                if f != path and (same_function(i, n, t) if i.kind == "function" else defines_type(n, t)):
+                if f != path and (same_function(i, n, t) if i.kind == "function" else defines_type(n, t) and not apart(f, t)):
                     return "%s: %s is declared in %s, too" % (name, n, f)
     return None
 
@@ -828,7 +847,7 @@ def split_problem(original, before, after, new, tip=None):
         text, parts[original], found, problem = shared_variables(h, new[h], before, after, parts)
         if found and not problem:
             problem = name_is_taken(found, set(parts) | {h}, tip)
-        problem = problem or shared_header(h, text, before, parts, found) or elsewhere(h, text, set(parts), tip)
+        problem = problem or shared_header(h, text, before, parts, found) or elsewhere(h, text, parts, tip)
         if problem:
             return problem
         SHARED[:] = found
