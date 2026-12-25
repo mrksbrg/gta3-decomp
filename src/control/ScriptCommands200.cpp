@@ -75,6 +75,22 @@ StoreMissionVehicle(int handle, CVehicle *pCurrent)
 	}
 }
 
+static void
+ReleaseStoredVehicle(void)
+{
+	CVehicle* pOld = CPools::GetVehiclePool()->GetAt(CTheScripts::StoreVehicleIndex);
+	if (pOld){
+		CCarCtrl::RemoveFromInterestingVehicleList(pOld);
+		if (pOld->VehicleCreatedBy == MISSION_VEHICLE && CTheScripts::StoreVehicleWasRandom){
+			pOld->VehicleCreatedBy = RANDOM_VEHICLE;
+			pOld->bIsLocked = false;
+			CCarCtrl::NumRandomCars++;
+			CCarCtrl::NumMissionCars--;
+			CTheScripts::MissionCleanUp.RemoveEntityFromList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+		}
+	}
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -137,18 +153,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		script_assert(pCurrent); // GetIndex(0) doesn't look good
 		int handle = CPools::GetVehiclePool()->GetIndex(pCurrent);
 		if (handle != CTheScripts::StoreVehicleIndex && m_bIsMissionScript){
-			CVehicle* pOld = CPools::GetVehiclePool()->GetAt(CTheScripts::StoreVehicleIndex);
-			if (pOld){
-				CCarCtrl::RemoveFromInterestingVehicleList(pOld);
-				if (pOld->VehicleCreatedBy == MISSION_VEHICLE && CTheScripts::StoreVehicleWasRandom){
-					pOld->VehicleCreatedBy = RANDOM_VEHICLE;
-					pOld->bIsLocked = false;
-					CCarCtrl::NumRandomCars++;
-					CCarCtrl::NumMissionCars--;
-					CTheScripts::MissionCleanUp.RemoveEntityFromList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
-				}
-			}
-
+			ReleaseStoredVehicle();
 			StoreMissionVehicle(handle, pCurrent);
 		}
 		ScriptParams[0] = CTheScripts::StoreVehicleIndex;
