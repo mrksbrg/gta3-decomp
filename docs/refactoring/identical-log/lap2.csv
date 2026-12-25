@@ -2680,3 +2680,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCollide.cpp:468 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/PedCollide.cpp with VC_PED_PORTS on: CPed::CollideWithPed differs"
 2026-12-25,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
+2026-12-25,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35230,d06a7ceb3560,src/objects/ParticleObjectUpdate.cpp:309 is outside functions and no plain declaration: #ifdef PC_PARTICLE
+2026-12-25,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35230,d06a7ceb3560,src/objects/ParticleObjectUpdate.cpp:309 is outside functions and no plain declaration: #ifdef PC_PARTICLE
