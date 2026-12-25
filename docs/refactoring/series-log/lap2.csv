@@ -376,4 +376,4 @@ lap2-374,src/peds/PedFightHit.cpp,smell StartFightDefend does everything in one 
 lap2-375,src/peds/PedDamage.cpp,smell InflictDamage does everything in one function,2026-12-25 05:19,210ee88fb3,5.56,1,2026-12-25 05:20,b6ee7845c3,5.59,kept
 lap2-376,src/weapons/WeaponCar.cpp,smell FireInstantHitFromCar does everything in one function,2026-12-25 05:28,7c260c5679,9.44,5,2026-12-25 05:30,745993bd4a,9.5,kept
 lap2-377,src/peds/PedAttack.cpp,smell Attack does everything in one function,2026-12-25 05:30,663cf2f275,7.59,3,2026-12-25 05:31,d16e145ef9,7.65,kept
-lap2-378,src/peds/PedLineUp.cpp,smell LineUpPedWithCar has many blocks,2026-12-25 05:31,d3f0a347ca,8.0,,,,,open
+lap2-378,src/peds/PedLineUp.cpp,smell LineUpPedWithCar has many blocks,2026-12-25 05:31,d3f0a347ca,8.0,1,2026-12-25 05:31,c3574fd016,8.03,kept
