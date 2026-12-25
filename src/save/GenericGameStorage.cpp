@@ -99,6 +99,38 @@ do {\
 	totalSize += buf - work_buff;\
 } while (0)
 
+static void
+SaveTimeStepAndWeather(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeStep);
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeScale);
+	WriteDataToBufferPointer(buf, CWeather::OldWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::NewWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::ForcedWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::InterpolationValue);
+	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nSecond);
+	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nMinute);
+	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nHour);
+	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nDay);
+	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nMonth);
+	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nYear);
+	WriteDataToBufferPointer(buf, CWeather::WeatherTypeInList);
+}
+
+static void
+SaveCameraPositionAndClock(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CGame::currLevel);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
+	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
+	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
+	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
+	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
+}
+
 bool
 GenericSave(int file)
 {
@@ -146,14 +178,7 @@ GenericSave(int file)
 #else
 	WriteDataToBufferPointer(buf, SIZE_OF_ONE_GAME_IN_BYTES);
 #endif
-	WriteDataToBufferPointer(buf, CGame::currLevel);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
-	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
-	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
-	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
-	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
+	SaveCameraPositionAndClock(buf);
 	currPad = CPad::GetPad(0);
 	WriteDataToBufferPointer(buf, currPad->Mode);
 	WriteDataToBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
@@ -161,20 +186,7 @@ GenericSave(int file)
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStep);
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	WriteDataToBufferPointer(buf, CTimer::m_FrameCounter);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeStep);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeScale);
-	WriteDataToBufferPointer(buf, CWeather::OldWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::NewWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::ForcedWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::InterpolationValue);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nSecond);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nMinute);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nHour);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nDay);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nMonth);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nYear);
-	WriteDataToBufferPointer(buf, CWeather::WeatherTypeInList);
+	SaveTimeStepAndWeather(buf);
 #ifdef COMPATIBLE_SAVES
 	// converted to float for compatibility with original format
 	// TODO: maybe remove this? not really gonna break anything vital
@@ -250,6 +262,25 @@ GenericSave(int file)
 	return true;
 }
 
+static void
+LoadTimeStepAndWeather(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeStep);
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
+	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nSecond);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nMinute);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nHour);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nDay);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nMonth);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nYear);
+	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
+}
+
 bool
 GenericLoad()
 {
@@ -291,20 +322,7 @@ GenericLoad()
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeStep);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
-	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nSecond);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nMinute);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nHour);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nDay);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nMonth);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nYear);
-	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
+	LoadTimeStepAndWeather(buf);
 #ifdef COMPATIBLE_SAVES
 	// converted to float for compatibility with original format
 	// TODO: maybe remove this? not really gonna break anything vital
@@ -489,6 +507,20 @@ GetNameOfSavedGame(int32 slot)
 	return SlotFileName[slot];
 }
 
+static void
+AddBlockToCheckSum(int32 blocksize, uint32 &bytes_processed)
+{
+	CheckSum += ((uint8*)&blocksize)[0];
+	CheckSum += ((uint8*)&blocksize)[1];
+	CheckSum += ((uint8*)&blocksize)[2];
+	CheckSum += ((uint8*)&blocksize)[3];
+	uint8 *_work_buf = work_buff;
+	for (int i = 0; i < align4bytes(blocksize); i++) {
+		CheckSum += *_work_buf++;
+		bytes_processed++;
+	}
+}
+
 bool
 CheckDataNotCorrupt(int32 slot, char *name)
 {
@@ -520,15 +552,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 			return false;
 		}
 
-		CheckSum += ((uint8*)&blocksize)[0];
-		CheckSum += ((uint8*)&blocksize)[1];
-		CheckSum += ((uint8*)&blocksize)[2];
-		CheckSum += ((uint8*)&blocksize)[3];
-		uint8 *_work_buf = work_buff;
-		for (int i = 0; i < align4bytes(blocksize); i++) {
-			CheckSum += *_work_buf++;
-			bytes_processed++;
-		}
+		AddBlockToCheckSum(blocksize, bytes_processed);
 
 		if (blocknum == 0)
 			memcpy(&level, work_buff+4, sizeof(level));
@@ -665,6 +689,12 @@ IsCrusherGarageArea(float fX1, float fX2, float fY1, float fY2)
 		fY1 == CRUSHER_GARAGE_Y1 && fY2 == CRUSHER_GARAGE_Y2;
 }
 
+static bool
+IsCrusherGarageHeight(float fZ1, float fZ2)
+{
+	return fZ1 == CRUSHER_GARAGE_Z1 && fZ2 == CRUSHER_GARAGE_Z2;
+}
+
 uint8
 GetSaveType(char *savename)
 {
@@ -718,7 +748,7 @@ GetSaveType(char *savename)
 	ReadBuf(buf, fZ2);
 
 	if (IsCrusherGarageArea(fX1, fX2, fY1, fY2) &&
-		fZ1 == CRUSHER_GARAGE_Z1 && fZ2 == CRUSHER_GARAGE_Z2)
+		IsCrusherGarageHeight(fZ1, fZ2))
 		save_type |= SAVE_TYPE_MSVC;
 	else
 		save_type |= SAVE_TYPE_GCC;

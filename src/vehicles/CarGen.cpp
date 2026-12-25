@@ -82,6 +82,12 @@ FindGround(CVector &pos, bool &groundFound)
 	}
 }
 
+static bool
+HasChosenColours(const int16 &color1, const int16 &color2)
+{
+	return color1 != -1 && color2;
+}
+
 void CCarGenerator::DoInternalProcessing()
 {
 	if (CheckForBlockage()) {
@@ -108,7 +114,7 @@ void CCarGenerator::DoInternalProcessing()
 			pBoat->m_nAlarmState = -1;
 		if (CGeneral::GetRandomNumberInRange(0, 100) < m_nDoorlock)
 			pBoat->m_nDoorLock = CARLOCK_LOCKED;
-		if (m_nColor1 != -1 && m_nColor2){
+		if (HasChosenColours(m_nColor1, m_nColor2)){
 			pBoat->m_currentColour1 = m_nColor1;
 			pBoat->m_currentColour2 = m_nColor2;
 		}
@@ -139,7 +145,7 @@ void CCarGenerator::DoInternalProcessing()
 				pCar->m_nAlarmState = -1;
 			if (CGeneral::GetRandomNumberInRange(0, 100) < m_nDoorlock)
 				pCar->m_nDoorLock = CARLOCK_LOCKED;
-			if (m_nColor1 != -1 && m_nColor2) {
+			if (HasChosenColours(m_nColor1, m_nColor2)) {
 				pCar->m_currentColour1 = m_nColor1;
 				pCar->m_currentColour2 = m_nColor2;
 			}

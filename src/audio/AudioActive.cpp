@@ -54,6 +54,39 @@ IsSampleToStart(cAudioManager *manager, tSound &sample)
 	return !sample.m_bIsBeingPlayed && !sample.m_bIsPlayingFinished && manager->m_asAudioEntities[sample.m_nEntityIndex].m_bIsUsed && sample.m_nSampleIndex < NO_SAMPLE;
 }
 
+#ifdef USE_TIME_SCALE_FOR_AUDIO
+static void
+ApplyTimeScale(cAudioManager *manager, float timeScale)
+{
+	for (uint8 i = 0; i < manager->m_nActiveSamples; i++) {
+		if (manager->m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && manager->m_asActiveSamples[i].m_bIsBeingPlayed)
+			SampleManager.SetChannelFrequency(i, manager->m_asActiveSamples[i].m_nFrequency * timeScale);
+	}
+}
+#endif
+
+#ifdef AUDIO_REFLECTIONS
+static bool
+IsReflectionToDelay(tSound &sample)
+{
+	return sample.m_nCounter > 255 && sample.m_nLoopCount > 0 && sample.m_nReflectionDelay > 0;
+}
+#endif
+
+#ifdef EXTERNAL_3D_SOUND
+static void
+SetXFromPan(const tSound &sample, float &x)
+{
+	uint8 offset = sample.m_nPan;
+	if (offset == 63)
+		x = 0.f;
+	else if (offset >= 63)
+		x = (offset - 63) * 1000.0f / 63;
+	else
+		x = -(63 - offset) * 1000.0f / 63;
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -179,7 +212,7 @@ cAudioManager::ProcessActiveQueues()
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
 		if (IsSampleToStart(this, sample)) {
 #ifdef AUDIO_REFLECTIONS
-			if (sample.m_nCounter > 255 && sample.m_nLoopCount > 0 && sample.m_nReflectionDelay > 0) { // check if reflection
+			if (IsReflectionToDelay(sample)) { // check if reflection
 				sample.m_nReflectionDelay--;
 				sample.m_nFramesToPlay = 1;
 			} else
@@ -226,13 +259,7 @@ cAudioManager::ProcessActiveQueues()
 							SampleManager.SetChannelReverbFlag(j, m_asActiveSamples[j].m_bReverb);
 #ifdef EXTERNAL_3D_SOUND
 							if (m_asActiveSamples[j].m_bIs2D) {
-								uint8 offset = m_asActiveSamples[j].m_nPan;
-								if (offset == 63)
-									x = 0.f;
-								else if (offset >= 63)
-									x = (offset - 63) * 1000.0f / 63;
-								else
-									x = -(63 - offset) * 1000.0f / 63;
+								SetXFromPan(m_asActiveSamples[j], x);
 								usedX = x;
 								usedY = 0.0f;
 								usedZ = 0.0f;
@@ -258,10 +285,7 @@ cAudioManager::ProcessActiveQueues()
 	}
 
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-	for (uint8 i = 0; i < m_nActiveSamples; i++) {
-		if (m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && m_asActiveSamples[i].m_bIsBeingPlayed)
-			SampleManager.SetChannelFrequency(i, m_asActiveSamples[i].m_nFrequency * timeScale);
-	}
+	ApplyTimeScale(this, timeScale);
 #endif
 
 	#undef WORKING_VOLUME_FIELD

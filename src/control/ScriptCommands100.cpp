@@ -38,6 +38,35 @@ DontCleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.RemoveEntityFromList(handle, type);
 }
 
+static void
+LeaveVehicle(CPed *ped)
+{
+	if (ped->InVehicle()) {
+		if (ped->m_pMyVehicle->pDriver == ped) {
+			ped->m_pMyVehicle->RemoveDriver();
+			ped->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+			if (ped->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
+				ped->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+			if (ped->m_nPedType == PEDTYPE_COP && ped->m_pMyVehicle->IsLawEnforcementVehicle())
+				ped->m_pMyVehicle->ChangeLawEnforcerState(0);
+		}
+		else {
+			ped->m_pMyVehicle->RemovePassenger(ped);
+		}
+	}
+}
+
+static CVehicle*
+FindVehicleOfPed(CPed *ped)
+{
+	CVehicle* vehicle;
+	if (ped->bInVehicle)
+		vehicle = ped->m_pMyVehicle;
+	else
+		vehicle = nil;
+	return vehicle;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -397,19 +426,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		if (ped) {
-			if (ped->InVehicle()) {
-				if (ped->m_pMyVehicle->pDriver == ped) {
-					ped->m_pMyVehicle->RemoveDriver();
-					ped->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-					if (ped->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
-						ped->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-					if (ped->m_nPedType == PEDTYPE_COP && ped->m_pMyVehicle->IsLawEnforcementVehicle())
-						ped->m_pMyVehicle->ChangeLawEnforcerState(0);
-				}
-				else {
-					ped->m_pMyVehicle->RemovePassenger(ped);
-				}
-			}
+			LeaveVehicle(ped);
 			CWorld::RemoveReferencesToDeletedObject(ped);
 			delete ped;
 			--CPopulation::ms_nTotalMissionPeds;
@@ -465,10 +482,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CVehicle* vehicle;
 		CVector pos;
 		/* Seems a bit clumsy but I'll leave original flow */
-		if (ped->bInVehicle)
-			vehicle = ped->m_pMyVehicle;
-		else
-			vehicle = nil;
+		vehicle = FindVehicleOfPed(ped);
 		if (vehicle)
 			pos = vehicle->GetPosition();
 		else
@@ -483,10 +497,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(ped);
 		CVehicle* vehicle;
-		if (ped->bInVehicle)
-			vehicle = ped->m_pMyVehicle;
-		else
-			vehicle = nil;
+		vehicle = FindVehicleOfPed(ped);
 		CVector pos = *(CVector*)&ScriptParams[1];
 		PutOnGroundIfNoHeight(pos);
 		/* The following block was once again written
@@ -540,10 +551,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(ped);
 		CVehicle* vehicle;
-		if (ped->bInVehicle)
-			vehicle = ped->m_pMyVehicle;
-		else
-			vehicle = nil;
+		vehicle = FindVehicleOfPed(ped);
 		float x1 = *(float*)&ScriptParams[1];
 		float y1 = *(float*)&ScriptParams[2];
 		float x2 = *(float*)&ScriptParams[3];
@@ -564,10 +572,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(ped);
 		CVehicle* vehicle;
-		if (ped->bInVehicle)
-			vehicle = ped->m_pMyVehicle;
-		else
-			vehicle = nil;
+		vehicle = FindVehicleOfPed(ped);
 		float x1 = *(float*)&ScriptParams[1];
 		float y1 = *(float*)&ScriptParams[2];
 		float z1 = *(float*)&ScriptParams[3];

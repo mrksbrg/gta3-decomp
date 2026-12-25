@@ -281,6 +281,42 @@ TwitchFromStart(CAnimBlendAssociation *asoc)
 	asoc->flags &= ~ASSOC_FADEOUTWHENDONE;
 }
 
+static void
+SprayBloodOfPedOnGround(CPed *victimPed, CEntity *victim, CColPoint *point)
+{
+	CVector dir = (point->point - victim->GetPosition()) * 0.01f;
+	dir.z = 0.01f;
+
+	if ( victim->GetIsOnScreen() )
+	{
+		for ( int32 i = 0; i < 8; i++ )
+			CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point->point + CVector(0.0f, 0.0f, 0.15f), dir);
+	}
+}
+
+static void
+ShootPedOnGround(CPed *victimPed, CEntity *victim, CColPoint *point)
+{
+	if ( CGame::nastyGame )
+	{
+		SprayBloodOfPedOnGround(victimPed, victim, point);
+
+		if ( victimPed->Dead() )
+		{
+			CAnimBlendAssociation *asoc;
+			if ( RpAnimBlendClumpGetFirstAssociation(victimPed->GetClump(), ASSOC_FRONTAL) )
+				asoc = CAnimManager::BlendAnimation(victimPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+			else
+				asoc = CAnimManager::BlendAnimation(victimPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR,   8.0f);
+
+			if ( asoc )
+			{
+				TwitchFromStart(asoc);
+			}
+		}
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -349,31 +385,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 			}
 			else
 			{
-				if ( CGame::nastyGame )
-				{
-					CVector dir = (point->point - victim->GetPosition()) * 0.01f;
-					dir.z = 0.01f;
-
-					if ( victim->GetIsOnScreen() )
-					{
-						for ( int32 i = 0; i < 8; i++ )
-							CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point->point + CVector(0.0f, 0.0f, 0.15f), dir);
-					}
-
-					if ( victimPed->Dead() )
-					{
-						CAnimBlendAssociation *asoc;
-						if ( RpAnimBlendClumpGetFirstAssociation(victimPed->GetClump(), ASSOC_FRONTAL) )
-							asoc = CAnimManager::BlendAnimation(victimPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
-						else
-							asoc = CAnimManager::BlendAnimation(victimPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR,   8.0f);
-
-						if ( asoc )
-						{
-							TwitchFromStart(asoc);
-						}
-					}
-				}
+				ShootPedOnGround(victimPed, victim, point);
 			}
 		}
 		else

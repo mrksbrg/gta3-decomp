@@ -12,6 +12,47 @@
 extern float oldTargetX;
 extern float oldTargetY;
 
+static void
+LoadPlayerModel()
+{
+	if (!CStreaming::HasModelLoaded(MI_PLAYER)) {
+		CStreaming::RequestSpecialModel(MI_PLAYER, "player", STREAMFLAGS_DONT_REMOVE | STREAMFLAGS_DEPENDENCY);
+		CStreaming::LoadAllRequestedModels(false);
+	}
+}
+
+static void
+SetIntVariable(CRunningScript *script, uint32 type)
+{
+	int32* ptr = script->GetPointerToScriptVariable(&script->m_nIp, type);
+	script->CollectParameters(&script->m_nIp, 1);
+	*ptr = ScriptParams[0];
+}
+
+static void
+CompareIntVariableGreater(CRunningScript *script, uint32 type)
+{
+	int32* ptr = script->GetPointerToScriptVariable(&script->m_nIp, type);
+	script->CollectParameters(&script->m_nIp, 1);
+	script->UpdateCompareFlag(*ptr > ScriptParams[0]);
+}
+
+static void
+CompareNumberGreaterThanIntVariable(CRunningScript *script, uint32 type)
+{
+	script->CollectParameters(&script->m_nIp, 1);
+	int32* ptr = script->GetPointerToScriptVariable(&script->m_nIp, type);
+	script->UpdateCompareFlag(ScriptParams[0] > *ptr);
+}
+
+static void
+CompareIntVariableGreaterOrEqual(CRunningScript *script, uint32 type)
+{
+	int32* ptr = script->GetPointerToScriptVariable(&script->m_nIp, type);
+	script->CollectParameters(&script->m_nIp, 1);
+	script->UpdateCompareFlag(*ptr >= ScriptParams[0]);
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -39,9 +80,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		return 0;
 	case COMMAND_SET_VAR_INT:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr = ScriptParams[0];
+		SetIntVariable(this, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_SET_VAR_FLOAT:
@@ -53,9 +92,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	}
 	case COMMAND_SET_LVAR_INT:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr = ScriptParams[0];
+		SetIntVariable(this, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_SET_LVAR_FLOAT:
@@ -179,30 +216,22 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	}
 	case COMMAND_IS_INT_VAR_GREATER_THAN_NUMBER:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*ptr > ScriptParams[0]);
+		CompareIntVariableGreater(this, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_IS_INT_LVAR_GREATER_THAN_NUMBER:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*ptr > ScriptParams[0]);
+		CompareIntVariableGreater(this, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_IS_NUMBER_GREATER_THAN_INT_VAR:
 	{
-		CollectParameters(&m_nIp, 1);
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(ScriptParams[0] > *ptr);
+		CompareNumberGreaterThanIntVariable(this, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_IS_NUMBER_GREATER_THAN_INT_LVAR:
 	{
-		CollectParameters(&m_nIp, 1);
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(ScriptParams[0] > *ptr);
+		CompareNumberGreaterThanIntVariable(this, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_IS_INT_VAR_GREATER_THAN_INT_VAR:
@@ -291,16 +320,12 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	}
 	case COMMAND_IS_INT_VAR_GREATER_OR_EQUAL_TO_NUMBER:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*ptr >= ScriptParams[0]);
+		CompareIntVariableGreaterOrEqual(this, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_IS_INT_LVAR_GREATER_OR_EQUAL_TO_NUMBER:
 	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*ptr >= ScriptParams[0]);
+		CompareIntVariableGreaterOrEqual(this, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_IS_NUMBER_GREATER_OR_EQUAL_TO_INT_VAR:
@@ -570,10 +595,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		int32 index = ScriptParams[0];
 		script_assert(index < 1); /* Constant? Also no more double player glitch */
 		printf("&&&&&&&&&&&&&Creating player: %d\n", index);
-		if (!CStreaming::HasModelLoaded(MI_PLAYER)) {
-			CStreaming::RequestSpecialModel(MI_PLAYER, "player", STREAMFLAGS_DONT_REMOVE | STREAMFLAGS_DEPENDENCY);
-			CStreaming::LoadAllRequestedModels(false);
-		}
+		LoadPlayerModel();
 		CPlayerPed::SetupPlayerPed(index);
 		CWorld::Players[index].m_pPed->CharCreatedBy = MISSION_CHAR;
 		CPlayerPed::DeactivatePlayerPed(index);

@@ -162,17 +162,23 @@ C3dMarkers::Render()
 }
 
 static void
+SetArrowSize(float dist, C3dMarker *pMarker, float size)
+{
+	if (dist < 25.0f) {
+		if (dist > 5.0f)
+			pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
+		else
+			pMarker->m_fStdSize = size - 0.3f * size;
+	} else {
+		pMarker->m_fStdSize = size;
+	}
+}
+
+static void
 SetMarkerSizeAndAlpha(C3dMarker *pMarker, uint16 type, float dist, float size, uint8 a)
 {
 	if (type == MARKERTYPE_ARROW) {
-		if (dist < 25.0f) {
-			if (dist > 5.0f)
-				pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
-			else
-				pMarker->m_fStdSize = size - 0.3f * size;
-		} else {
-			pMarker->m_fStdSize = size;
-		}
+		SetArrowSize(dist, pMarker, size);
 	} else if (type == MARKERTYPE_CYLINDER) {
 		if (dist < size + 12.0f) {
 			if (dist > size + 1.0f)
@@ -228,6 +234,63 @@ IsMarkerOf(const C3dMarker *pMarker, uint32 identifier, uint16 type)
 	return pMarker->m_nIdentifier == identifier && pMarker->m_nType == type;
 }
 
+static bool
+StandsOnGround(uint16 type)
+{
+	return type == MARKERTYPE_CYLINDER || type == MARKERTYPE_0 || type == MARKERTYPE_2;
+}
+
+static void
+FindOrTakeFreeMarker(C3dMarker *&pMarker, uint32 identifier)
+{
+	pMarker = FindMarkerByIdentifier(identifier);
+
+	if (pMarker == nil) {
+		for (int i = 0; i < NUM3DMARKERS; i++) {
+			if (C3dMarkers::m_aMarkerArray[i].m_nType == MARKERTYPE_INVALID) {
+				pMarker = &C3dMarkers::m_aMarkerArray[i];
+				break;
+			}
+		}
+	}
+}
+
+static void
+TakeReplaceableArrow(C3dMarker *&pMarker, uint16 type, float dist)
+{
+	if (pMarker == nil && type == MARKERTYPE_ARROW) {
+		for (int i = 0; i < NUM3DMARKERS; i++) {
+			if (IsReplaceableArrow(C3dMarkers::m_aMarkerArray[i], dist, pMarker)) {
+				pMarker = &C3dMarkers::m_aMarkerArray[i];
+				break;
+			}
+		}
+
+		if (pMarker != nil)
+			pMarker->m_nType = MARKERTYPE_INVALID;
+	}
+}
+
+static void
+AnimateMarker(C3dMarker *pMarker, float pulseFraction, uint16 type, CVector &pos, uint8 a)
+{
+	float someSin = Sin(TWOPI * (float)((pMarker->m_nPulsePeriod - 1) & (CTimer::GetTimeInMilliseconds() - pMarker->m_nStartTime)) / (float)pMarker->m_nPulsePeriod);
+	pMarker->m_fSize = pMarker->m_fStdSize - pulseFraction * pMarker->m_fStdSize * someSin;
+
+	if (type == MARKERTYPE_ARROW) {
+		pos.z += 0.25f * pMarker->m_fStdSize * someSin;
+	} else if (type == MARKERTYPE_0) {
+		SetPulsingAlpha(pMarker, a, someSin);
+	}
+	if (pMarker->m_nRotateRate) {
+		CVector pos = pMarker->m_Matrix.GetPosition();
+		pMarker->m_Matrix.RotateZ(DEGTORAD(pMarker->m_nRotateRate * CTimer::GetTimeStep()));
+		pMarker->m_Matrix.GetPosition() = pos;
+	}
+	if (type == MARKERTYPE_ARROW)
+		pMarker->m_Matrix.GetPosition() = pos;
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
@@ -237,49 +300,16 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 
 	if (type != MARKERTYPE_ARROW && type != MARKERTYPE_CYLINDER) return nil;
 
-	pMarker = FindMarkerByIdentifier(identifier);
+	FindOrTakeFreeMarker(pMarker, identifier);
 
-	if (pMarker == nil) {
-		for (int i = 0; i < NUM3DMARKERS; i++) {
-			if (m_aMarkerArray[i].m_nType == MARKERTYPE_INVALID) {
-				pMarker = &m_aMarkerArray[i];
-				break;
-			}
-		}
-	}
-
-	if (pMarker == nil && type == MARKERTYPE_ARROW) {
-		for (int i = 0; i < NUM3DMARKERS; i++) {
-			if (IsReplaceableArrow(m_aMarkerArray[i], dist, pMarker)) {
-				pMarker = &m_aMarkerArray[i];
-				break;
-			}
-		}
-
-		if (pMarker != nil)
-			pMarker->m_nType = MARKERTYPE_INVALID;
-	}
+	TakeReplaceableArrow(pMarker, type, dist);
 
 	if (pMarker == nil) return pMarker;
 
 	pMarker->m_fCameraRange = dist;
 	if (IsMarkerOf(pMarker, identifier, type)) {
 		SetMarkerSizeAndAlpha(pMarker, type, dist, size, a);
-		float someSin = Sin(TWOPI * (float)((pMarker->m_nPulsePeriod - 1) & (CTimer::GetTimeInMilliseconds() - pMarker->m_nStartTime)) / (float)pMarker->m_nPulsePeriod);
-		pMarker->m_fSize = pMarker->m_fStdSize - pulseFraction * pMarker->m_fStdSize * someSin;
-
-		if (type == MARKERTYPE_ARROW) {
-			pos.z += 0.25f * pMarker->m_fStdSize * someSin;
-		} else if (type == MARKERTYPE_0) {
-			SetPulsingAlpha(pMarker, a, someSin);
-		}
-		if (pMarker->m_nRotateRate) {
-			CVector pos = pMarker->m_Matrix.GetPosition();
-			pMarker->m_Matrix.RotateZ(DEGTORAD(pMarker->m_nRotateRate * CTimer::GetTimeStep()));
-			pMarker->m_Matrix.GetPosition() = pos;
-		}
-		if (type == MARKERTYPE_ARROW)
-			pMarker->m_Matrix.GetPosition() = pos;
+		AnimateMarker(pMarker, pulseFraction, type, pos, a);
 		pMarker->m_bIsUsed = true;
 		return pMarker;
 	}
@@ -288,7 +318,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 		pMarker->DeleteMarkerObject();
 
 	pMarker->AddMarker(identifier, type, size, r, g, b, a, pulsePeriod, pulseFraction, rotateRate);
-	if (type == MARKERTYPE_CYLINDER || type == MARKERTYPE_0 || type == MARKERTYPE_2) {
+	if (StandsOnGround(type)) {
 		PutOnGround(pos, size);
 	}
 	pMarker->m_Matrix.SetTranslate(pos.x, pos.y, pos.z);

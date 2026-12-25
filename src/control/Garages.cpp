@@ -109,6 +109,15 @@ int32 hGarages = AEHANDLE_NONE;
 CGarage CGarages::aGarages[NUM_GARAGES];
 bool CGarages::bCamShouldBeOutisde;
 
+static void
+UpdateGaragesInUse(void)
+{
+	for (int i = 0; i < NUM_GARAGES; i++) {
+		if (CGarages::aGarages[i].IsUsed())
+			CGarages::aGarages[i].Update();
+	}
+}
+
 void CGarages::Update(void)
 {
 	static int GarageToBeTidied = 0;
@@ -117,10 +126,7 @@ void CGarages::Update(void)
 	bCamShouldBeOutisde = false;
 	TheCamera.pToGarageWeAreIn = nil;
 	TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = nil;
-	for (int i = 0; i < NUM_GARAGES; i++) {
-		if (aGarages[i].IsUsed())
-			aGarages[i].Update();
-	}
+	UpdateGaragesInUse();
 	if ((CTimer::GetFrameCounter() & 0xF) != 0xC)
 		return;
 	if (++GarageToBeTidied >= NUM_GARAGES)
@@ -1019,6 +1025,12 @@ IsVehicleOutside(CGarage *garage, CVehicle *pVehicle)
 		pVehicle->GetPosition().z < garage->m_fZ1 || pVehicle->GetPosition().z > garage->m_fZ2;
 }
 
+static bool
+IsBlockingDoorFromOutside(CGarage *garage, CVehicle *pVehicle)
+{
+	return garage->IsEntityTouching3D(pVehicle) && IsVehicleOutside(garage, pVehicle);
+}
+
 void CGarage::RemoveCarsBlockingDoorNotInside()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -1026,16 +1038,14 @@ void CGarage::RemoveCarsBlockingDoorNotInside()
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		if (!IsEntityTouching3D(pVehicle))
+		if (!IsBlockingDoorFromOutside(this, pVehicle))
 			continue;
-		if (IsVehicleOutside(this, pVehicle)) {
-			if (!pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
-				CWorld::Remove(pVehicle);
-				delete pVehicle;
+		if (!pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
+			CWorld::Remove(pVehicle);
+			delete pVehicle;
 #ifndef FIX_BUGS
-				return; // makes no sense
+			return; // makes no sense
 #endif
-			}
 		}
 	}
 }

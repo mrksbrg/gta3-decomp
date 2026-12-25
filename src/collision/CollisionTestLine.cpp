@@ -44,6 +44,34 @@ IsBetween(float f, float min, float max)
 	return f > min && f < max;
 }
 
+static bool
+CrossesZPlaneInBox(const CColLine &line, const CColBox &box)
+{
+	float t, x, y;
+	// min z plne
+	if((box.min.z - line.p0.z) * (box.min.z - line.p1.z) < 0.0f){
+		t = (box.min.z - line.p0.z) / (line.p1.z - line.p0.z);
+		x = line.p0.x + (line.p1.x - line.p0.x)*t;
+		if(IsBetween(x, box.min.x, box.max.x)){
+			y = line.p0.y + (line.p1.y - line.p0.y)*t;
+			if(IsBetween(y, box.min.y, box.max.y))
+				return true;
+		}
+	}
+
+	// max z plane
+	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
+		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
+		x = line.p0.x + (line.p1.x - line.p0.x)*t;
+		if(IsBetween(x, box.min.x, box.max.x)){
+			y = line.p0.y + (line.p1.y - line.p0.y)*t;
+			if(IsBetween(y, box.min.y, box.max.y))
+				return true;
+		}
+	}
+	return false;
+}
+
 bool
 CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 {
@@ -101,37 +129,26 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 		}
 	}
 
-	// min z plne
-	if((box.min.z - line.p0.z) * (box.min.z - line.p1.z) < 0.0f){
-		t = (box.min.z - line.p0.z) / (line.p1.z - line.p0.z);
-		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(IsBetween(x, box.min.x, box.max.x)){
-			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsBetween(y, box.min.y, box.max.y))
-				return true;
-		}
-	}
+	if(CrossesZPlaneInBox(line, box))
+		return true;
+	return false;
+}
 
-	// max z plane
-	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
-		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
-		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(IsBetween(x, box.min.x, box.max.x)){
-			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsBetween(y, box.min.y, box.max.y))
-				return true;
-		}
-	}
+static bool
+IsVerticalLineBesideBox(const CColLine &line, const CColBox &box)
+{
+	if(line.p0.x <= box.min.x) return true;
+	if(line.p0.y <= box.min.y) return true;
+	if(line.p0.x >= box.max.x) return true;
+	if(line.p0.y >= box.max.y) return true;
 	return false;
 }
 
 bool
 CCollision::TestVerticalLineBox(const CColLine &line, const CColBox &box)
 {
-	if(line.p0.x <= box.min.x) return false;
-	if(line.p0.y <= box.min.y) return false;
-	if(line.p0.x >= box.max.x) return false;
-	if(line.p0.y >= box.max.y) return false;
+	if(IsVerticalLineBesideBox(line, box))
+		return false;
 	if(line.p0.z < line.p1.z){
 		if(line.p0.z > box.max.z) return false;
 		if(line.p1.z < box.min.z) return false;
@@ -274,6 +291,12 @@ CCollision::TestLineSphere(const CColLine &line, const CColSphere &sph)
 	return f >= 0.0f && f <= 1.0f;
 }
 
+static bool
+IsSurfaceIgnored(bool ignoreSeeThrough, const uint8 &surface)
+{
+	return ignoreSeeThrough && IsSeeThrough(surface);
+}
+
 bool
 CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColModel &model, bool ignoreSeeThrough)
 {
@@ -355,20 +378,20 @@ CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColMod
 		return false;
 
 	for(i = 0; i < model.numSpheres; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
 		if(TestLineSphere(newline, model.spheres[i]))
 			return true;
 	}
 
 	for(i = 0; i < model.numBoxes; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.boxes[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
 		if(TestLineBox(newline, model.boxes[i]))
 			return true;
 	}
 
 	CalculateTrianglePlanes(&model);
 	for(i = 0; i < model.numTriangles; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.triangles[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
 		if(TestLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i]))
 			return true;
 	}

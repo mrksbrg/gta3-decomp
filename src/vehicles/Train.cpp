@@ -248,6 +248,52 @@ WrapAroundTrack(float &position, float totalLengthOfTrack)
 		position += totalLengthOfTrack;
 }
 
+static void
+HitStuffNear(CTrain *self, const CVector &front)
+{
+	int x, xmin, xmax;
+	int y, ymin, ymax;
+
+	xmin = CWorld::GetSectorIndexX(front.x - 3.0f);
+	if(xmin < 0) xmin = 0;
+	xmax = CWorld::GetSectorIndexX(front.x + 3.0f);
+	if(xmax > NUMSECTORS_X-1) xmax = NUMSECTORS_X-1;
+	ymin = CWorld::GetSectorIndexY(front.y - 3.0f);
+	if(ymin < 0) ymin = 0;
+	ymax = CWorld::GetSectorIndexY(front.y + 3.0f);
+	if(ymax > NUMSECTORS_Y-1) ymax = NUMSECTORS_X-1;
+
+	CWorld::AdvanceCurrentScanCode();
+
+	for(y = ymin; y <= ymax; y++)
+		for(x = xmin; x <= xmax; x++){
+			CSector *s = CWorld::GetSector(x, y);
+			self->TrainHitStuff(s->m_lists[ENTITYLIST_VEHICLES]);
+			self->TrainHitStuff(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
+			self->TrainHitStuff(s->m_lists[ENTITYLIST_PEDS]);
+			self->TrainHitStuff(s->m_lists[ENTITYLIST_PEDS_OVERLAP]);
+		}
+}
+
+static float
+FindEndOfTrackSegment(CTrainNode *trackNodes, int16 numTrackNodes, float totalLengthOfTrack, int &nextTrackNode)
+{
+	float pos2;
+	if(nextTrackNode < numTrackNodes)
+		pos2 = trackNodes[nextTrackNode].t;
+	else{
+		nextTrackNode = 0;
+		pos2 = totalLengthOfTrack;
+	}
+	return pos2;
+}
+
+static bool
+IsOutsideTrackSegment(float trackPosition, float pos1, float pos2)
+{
+	return trackPosition < pos1 || trackPosition > pos2;
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -281,22 +327,12 @@ CTrain::ProcessControl(void)
 	float pos1, pos2;
 	int nextTrackNode = m_nCurTrackNode + 1;
 	pos1 = trackNodes[m_nCurTrackNode].t;
-	if(nextTrackNode < numTrackNodes)
-		pos2 = trackNodes[nextTrackNode].t;
-	else{
-		nextTrackNode = 0;
-		pos2 = totalLengthOfTrack;
-	}
-	while(trackPositionRear < pos1 || trackPositionRear > pos2){
+	pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNode);
+	while(IsOutsideTrackSegment(trackPositionRear, pos1, pos2)){
 		m_nCurTrackNode = (m_nCurTrackNode+1) % numTrackNodes;
 		nextTrackNode = m_nCurTrackNode + 1;
 		pos1 = trackNodes[m_nCurTrackNode].t;
-		if(nextTrackNode < numTrackNodes)
-			pos2 = trackNodes[nextTrackNode].t;
-		else{
-			nextTrackNode = 0;
-			pos2 = totalLengthOfTrack;
-		}
+		pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNode);
 	}
 	float dist = trackNodes[nextTrackNode].t - trackNodes[m_nCurTrackNode].t;
 	WrapAroundTrack(dist, totalLengthOfTrack);
@@ -310,22 +346,12 @@ CTrain::ProcessControl(void)
 	int curTrackNodeFront = m_nCurTrackNode;
 	int nextTrackNodeFront = curTrackNodeFront + 1;
 	pos1 = trackNodes[curTrackNodeFront].t;
-	if(nextTrackNodeFront < numTrackNodes)
-		pos2 = trackNodes[nextTrackNodeFront].t;
-	else{
-		nextTrackNodeFront = 0;
-		pos2 = totalLengthOfTrack;
-	}
-	while(trackPositionFront < pos1 || trackPositionFront > pos2){
+	pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNodeFront);
+	while(IsOutsideTrackSegment(trackPositionFront, pos1, pos2)){
 		curTrackNodeFront = (curTrackNodeFront+1) % numTrackNodes;
 		nextTrackNodeFront = curTrackNodeFront + 1;
 		pos1 = trackNodes[curTrackNodeFront].t;
-		if(nextTrackNodeFront < numTrackNodes)
-			pos2 = trackNodes[nextTrackNodeFront].t;
-		else{
-			nextTrackNodeFront = 0;
-			pos2 = totalLengthOfTrack;
-		}
+		pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNodeFront);
 	}
 	dist = trackNodes[nextTrackNodeFront].t - trackNodes[curTrackNodeFront].t;
 	WrapAroundTrack(dist, totalLengthOfTrack);
@@ -344,28 +370,7 @@ CTrain::ProcessControl(void)
 	if(m_bIsFirstWagon && GetStatus()== STATUS_TRAIN_MOVING){
 		CVector front = GetPosition() + GetForward()*GetColModel()->boundingBox.max.y + m_vecMoveSpeed*CTimer::GetTimeStep();
 
-		int x, xmin, xmax;
-		int y, ymin, ymax;
-
-		xmin = CWorld::GetSectorIndexX(front.x - 3.0f);
-		if(xmin < 0) xmin = 0;
-		xmax = CWorld::GetSectorIndexX(front.x + 3.0f);
-		if(xmax > NUMSECTORS_X-1) xmax = NUMSECTORS_X-1;
-		ymin = CWorld::GetSectorIndexY(front.y - 3.0f);
-		if(ymin < 0) ymin = 0;
-		ymax = CWorld::GetSectorIndexY(front.y + 3.0f);
-		if(ymax > NUMSECTORS_Y-1) ymax = NUMSECTORS_X-1;
-
-		CWorld::AdvanceCurrentScanCode();
-
-		for(y = ymin; y <= ymax; y++)
-			for(x = xmin; x <= xmax; x++){
-				CSector *s = CWorld::GetSector(x, y);
-				TrainHitStuff(s->m_lists[ENTITYLIST_VEHICLES]);
-				TrainHitStuff(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
-				TrainHitStuff(s->m_lists[ENTITYLIST_PEDS]);
-				TrainHitStuff(s->m_lists[ENTITYLIST_PEDS_OVERLAP]);
-			}
+		HitStuffNear(this, front);
 	}
 }
 
@@ -491,6 +496,12 @@ WrapAtStartOfTrack(float &preDist)
 		preDist += TotalLengthOfTrack;
 }
 
+static bool
+IsEngineBetween(int engine, float start, float end)
+{
+	return EngineTrackPosition[engine] > start && EngineTrackPosition[engine] < end;
+}
+
 void
 ProcessTrainAnnouncements(void)
 {
@@ -499,7 +510,7 @@ ProcessTrainAnnouncements(void)
 			if (!bTrainArrivalAnnounced[i]) {
 				float preDist = StationDist[i] - 100.0f;
 				WrapAtStartOfTrack(preDist);
-				if (EngineTrackPosition[j] > preDist && EngineTrackPosition[j] < StationDist[i]) {
+				if (IsEngineBetween(j, preDist, StationDist[i])) {
 					bTrainArrivalAnnounced[i] = true;
 					PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
 					break;
@@ -515,7 +526,7 @@ ProcessTrainAnnouncements(void)
 			if (postDist < 0.0f) // does this even make sense here?
 				postDist += TotalLengthOfTrack;
 #endif
-			if (EngineTrackPosition[j] > StationDist[i] && EngineTrackPosition[j] < postDist) {
+			if (IsEngineBetween(j, StationDist[i], postDist)) {
 				bTrainArrivalAnnounced[i] = false;
 				PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
 				break;
@@ -550,6 +561,27 @@ MoveElTrain(int i, int j, float deltaT)
 	}
 }
 
+static void
+UpdateElTrain(void)
+{
+	int i, j;
+	uint32 time;
+	float t, deltaT;
+
+	time = CTimer::GetTimeInMilliseconds();
+	for(i = 0; i < 2; i++){
+		t = TotalDurationOfTrack * (float)(time & 0x1FFFF)/0x20000;
+		// find current frame
+		for(j = 0; t > aLineBits[j+1].time; j++);
+
+		deltaT = t - aLineBits[j].time;
+		MoveElTrain(i, j, deltaT);
+
+		// time offset for each train
+		time += 0x20000/2;
+	}
+}
+
 void
 CTrain::UpdateTrains(void)
 {
@@ -560,18 +592,7 @@ CTrain::UpdateTrains(void)
 	if(IsCameraNearElTrain()){
 		// Update El-Train
 
-		time = CTimer::GetTimeInMilliseconds();
-		for(i = 0; i < 2; i++){
-			t = TotalDurationOfTrack * (float)(time & 0x1FFFF)/0x20000;
-			// find current frame
-			for(j = 0; t > aLineBits[j+1].time; j++);
-
-			deltaT = t - aLineBits[j].time;
-			MoveElTrain(i, j, deltaT);
-
-			// time offset for each train
-			time += 0x20000/2;
-		}
+		UpdateElTrain();
 
 		ProcessTrainAnnouncements();
 	}

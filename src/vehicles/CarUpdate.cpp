@@ -352,6 +352,146 @@ FindTraction(CAutomobile *car)
 	return traction;
 }
 
+static bool
+IsRcBanditLost(CAutomobile *car, CVector &pos)
+{
+	return car->RcbanditCheckHitWheels() || car->bIsInWater || CPopulation::IsPointInSafeZone(&pos);
+}
+
+static void
+ProcessPlayerControl(CAutomobile *car, bool playerRemote)
+{
+	if(IsControllableByPlayer(car, playerRemote)){
+		// process control input if controlled by player
+		if(playerRemote || car->pDriver->m_nPedType == PEDTYPE_PLAYER1)
+			car->ProcessControlInputs(0);
+
+		car->PruneReferences();
+
+		if(car->GetStatus() == STATUS_PLAYER && !CRecordDataForChase::IsRecording())
+			car->DoDriveByShootings();
+	}
+}
+
+static void
+BlowUpRcBanditIfLost(CAutomobile *car)
+{
+	if(car->GetModelIndex() == MI_RCBANDIT){
+		CVector pos = car->GetPosition();
+		// FindPlayerCoors unused
+		if(IsRcBanditLost(car, pos)){
+			if(CPopulation::IsPointInSafeZone(&pos))
+				CGarages::TriggerMessage("HM2_5", -1, 5000, -1);
+			CRemote::TakeRemoteControlledCarFromPlayer();
+			car->BlowUpCar(FindPlayerPed());
+		}
+	}
+}
+
+static void
+MoveAgainWhileColliding(CAutomobile *car)
+{
+	int i;
+	if(!car->bVehicleColProcessed){
+		CMatrix mat(car->GetMatrix());
+		car->bIsStuck = false;
+		car->bHasContacted = false;
+		car->bIsInSafePosition = false;
+		car->bWasPostponed = false;
+		car->bHasHitWall = false;
+		car->m_fDistanceTravelled = 0.0f;
+		car->m_bIsVehicleBeingShifted = false;
+		car->bSkipLineCol = false;
+		car->ApplyMoveSpeed();
+		car->ApplyTurnSpeed();
+		for(i = 0; car->CheckCollision() && i < 5; i++){
+			car->GetMatrix() = mat;
+			car->ApplyMoveSpeed();
+			car->ApplyTurnSpeed();
+		}
+		car->bIsInSafePosition = true;
+		car->bIsStuck = false;			
+	}
+}
+
+static void
+StopAfterStaticFrames(CAutomobile *car, bool makeStatic, bool &skipPhysics)
+{
+	car->m_nStaticFrames++;
+
+	if(car->m_nStaticFrames > 10 || makeStatic)
+		if(!CCarCtrl::MapCouldMoveInThisArea(car->GetPosition().x, car->GetPosition().y)){
+			if(!makeStatic || car->m_nStaticFrames > 10)
+				car->m_nStaticFrames = 10;
+
+			skipPhysics = true;
+
+			car->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+			car->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+		}
+}
+
+static void
+SetHornTimer(CAutomobile *car)
+{
+	if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
+	   Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-2) % CPad::HORNHISTORY_SIZE])
+		car->m_nCarHornTimer = 1;
+	else
+		car->m_nCarHornTimer = 0;
+}
+
+static void
+StopIfStaticForLong(CAutomobile *car, bool &skipPhysics)
+{
+	if(IsAbandonedOrWreckedAndNotStuck(car)){
+		bool makeStatic = false;
+		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
+
+		if(ShouldMakeStatic(car))
+			makeStatic = true;
+
+		if(car->GetStatus() == STATUS_WRECKED){
+			moveSpeedLimit = 0.006f;
+			turnSpeedLimit = 0.0015f;
+			distanceLimit = 0.015f;
+		}else{
+			moveSpeedLimit = 0.003f;
+			turnSpeedLimit = 0.0009f;
+			distanceLimit = 0.005f;
+		}
+
+		car->m_vecMoveSpeedAvg = (car->m_vecMoveSpeedAvg + car->m_vecMoveSpeed)/2.0f;
+		car->m_vecTurnSpeedAvg = (car->m_vecTurnSpeedAvg + car->m_vecTurnSpeed)/2.0f;
+
+		if(IsAlmostStatic(car, moveSpeedLimit, turnSpeedLimit, distanceLimit, makeStatic)){
+			StopAfterStaticFrames(car, makeStatic, skipPhysics);
+		}else
+			car->m_nStaticFrames = 0;
+	}
+}
+
+static bool
+CanSeeCrimesOfPlayer(CAutomobile *car)
+{
+	return car->GetStatus() != STATUS_ABANDONED && car->GetStatus() != STATUS_WRECKED &&
+		car->GetStatus() != STATUS_PLAYER && car->GetStatus() != STATUS_PLAYER_REMOTE && car->GetStatus() != STATUS_PLAYER_DISABLED;
+}
+
+static bool
+ShouldPassengerLeaveUpsideDownCar(CAutomobile *car, int i)
+{
+	return !car->pPassengers[i]->IsPlayer() &&
+		!(car->pPassengers[i]->m_leader && car->pPassengers[i]->m_leader->bInVehicle) &&
+		car->pPassengers[i]->CharCreatedBy != MISSION_CHAR;
+}
+
+static bool
+HasPassengersUpsideDown(CAutomobile *car)
+{
+	return car->m_nNumPassengers != 0 && car->IsUpsideDown() && car->CanPedEnterCar();
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -388,8 +528,7 @@ CAutomobile::ProcessControl(void)
 	ProcessCarAlarm();
 
 	// Scan if this car sees the player committing any crimes
-	if(GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED &&
-	   GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && GetStatus() != STATUS_PLAYER_DISABLED){
+	if(CanSeeCrimesOfPlayer(this)){
 		switch(GetModelIndex())
 		case MI_FBICAR:
 		case MI_POLICE:
@@ -420,12 +559,10 @@ CAutomobile::ProcessControl(void)
 		bDriverLastFrame = false;
 
 	// Process passengers
-	if(m_nNumPassengers != 0 && IsUpsideDown() && CanPedEnterCar()){
+	if(HasPassengersUpsideDown(this)){
 		for(i = 0; i < m_nNumMaxPassengers; i++)
 			if(pPassengers[i])
-				if(!pPassengers[i]->IsPlayer() &&
-				   !(pPassengers[i]->m_leader && pPassengers[i]->m_leader->bInVehicle) &&
-				   pPassengers[i]->CharCreatedBy != MISSION_CHAR)
+				if(ShouldPassengerLeaveUpsideDownCar(this, i))
 					pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, this);
 	}
 
@@ -469,31 +606,13 @@ CAutomobile::ProcessControl(void)
 			CRemote::TakeRemoteControlledCarFromPlayer();
 		}
 
-		if(GetModelIndex() == MI_RCBANDIT){
-			CVector pos = GetPosition();
-			// FindPlayerCoors unused
-			if(RcbanditCheckHitWheels() || bIsInWater || CPopulation::IsPointInSafeZone(&pos)){
-				if(CPopulation::IsPointInSafeZone(&pos))
-					CGarages::TriggerMessage("HM2_5", -1, 5000, -1);
-				CRemote::TakeRemoteControlledCarFromPlayer();
-				BlowUpCar(FindPlayerPed());
-			}
-		}
+		BlowUpRcBanditIfLost(this);
 
 		if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == this)
 			playerRemote = true;
 		// fall through
 	case STATUS_PLAYER:
-		if(IsControllableByPlayer(this, playerRemote)){
-			// process control input if controlled by player
-			if(playerRemote || pDriver->m_nPedType == PEDTYPE_PLAYER1)
-				ProcessControlInputs(0);
-
-			PruneReferences();
-
-			if(GetStatus() == STATUS_PLAYER && !CRecordDataForChase::IsRecording())
-				DoDriveByShootings();
-		}
+		ProcessPlayerControl(this, playerRemote);
 		break;
 
 	case STATUS_SIMPLE:
@@ -527,42 +646,7 @@ CAutomobile::ProcessControl(void)
 
 	// Skip physics if object is found to have been static recently
 	bool skipPhysics = false;
-	if(IsAbandonedOrWreckedAndNotStuck(this)){
-		bool makeStatic = false;
-		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
-
-		if(ShouldMakeStatic(this))
-			makeStatic = true;
-
-		if(GetStatus() == STATUS_WRECKED){
-			moveSpeedLimit = 0.006f;
-			turnSpeedLimit = 0.0015f;
-			distanceLimit = 0.015f;
-		}else{
-			moveSpeedLimit = 0.003f;
-			turnSpeedLimit = 0.0009f;
-			distanceLimit = 0.005f;
-		}
-
-		m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + m_vecMoveSpeed)/2.0f;
-		m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
-
-		if(IsAlmostStatic(this, moveSpeedLimit, turnSpeedLimit, distanceLimit, makeStatic)){
-			m_nStaticFrames++;
-
-			if(m_nStaticFrames > 10 || makeStatic)
-				if(!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y)){
-					if(!makeStatic || m_nStaticFrames > 10)
-						m_nStaticFrames = 10;
-
-					skipPhysics = true;
-
-					m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-					m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-				}
-		}else
-			m_nStaticFrames = 0;
-	}
+	StopIfStaticForLong(this, skipPhysics);
 
 	// Postpone
 	for(i = 0; i < 4; i++)
@@ -637,26 +721,7 @@ CAutomobile::ProcessControl(void)
 	}else{
 
 		// This has to be done if ProcessEntityCollision wasn't called
-		if(!bVehicleColProcessed){
-			CMatrix mat(GetMatrix());
-			bIsStuck = false;
-			bHasContacted = false;
-			bIsInSafePosition = false;
-			bWasPostponed = false;
-			bHasHitWall = false;
-			m_fDistanceTravelled = 0.0f;
-			m_bIsVehicleBeingShifted = false;
-			bSkipLineCol = false;
-			ApplyMoveSpeed();
-			ApplyTurnSpeed();
-			for(i = 0; CheckCollision() && i < 5; i++){
-				GetMatrix() = mat;
-				ApplyMoveSpeed();
-				ApplyTurnSpeed();
-			}
-			bIsInSafePosition = true;
-			bIsStuck = false;			
-		}
+		MoveAgainWhileColliding(this);
 
 		CPhysical::ProcessControl();
 
@@ -1010,11 +1075,7 @@ CAutomobile::ProcessControl(void)
 				}
 			}else if(UsesSiren(GetModelIndex())){
 				if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory]){
-					if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
-					   Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-2) % CPad::HORNHISTORY_SIZE])
-						m_nCarHornTimer = 1;
-					else
-						m_nCarHornTimer = 0;
+					SetHornTimer(this);
 				}else if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
 				         !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+1) % CPad::HORNHISTORY_SIZE]){
 					m_nCarHornTimer = 0;

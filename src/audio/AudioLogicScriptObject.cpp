@@ -183,6 +183,17 @@ SetLightBreakSampleAndChooseVolume(cAudioManager *audio)
 	return audio->RandomDisplacement(11) + SCRIPT_OBJECT_GLASS_LIGHT_BREAK_VOLUME;
 }
 
+static void
+SetGateClunkSample(cAudioManager *self, uint8 sound)
+{
+	self->m_sQueueSample.m_nSampleIndex = SFX_COL_GATE;
+	self->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	if (sound == SCRIPT_SOUND_GATE_START_CLUNK)
+		self->m_sQueueSample.m_nFrequency = 10600;
+	else
+		self->m_sQueueSample.m_nFrequency = 9000;
+}
+
 void
 cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
@@ -332,12 +343,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 	case SCRIPT_SOUND_GATE_START_CLUNK:
 	case SCRIPT_SOUND_GATE_STOP_CLUNK:
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GATE_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_COL_GATE;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		if (sound == SCRIPT_SOUND_GATE_START_CLUNK)
-			m_sQueueSample.m_nFrequency = 10600;
-		else
-			m_sQueueSample.m_nFrequency = 9000;
+		SetGateClunkSample(this, sound);
 		m_sQueueSample.m_nPriority = 1;
 		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 		m_sQueueSample.m_bIs2D = FALSE;

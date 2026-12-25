@@ -368,6 +368,15 @@ FindPositionOnLink(CCarPathLink* pLink, int8 lane, const CVector2D& linkForward)
 		pLink->GetY() - ((lane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * linkForward.x);
 }
 
+static void
+StopForOpenBridge(CVehicle *pVehicle, float &speedStyleMultiplier)
+{
+	if (CTrafficLights::ShouldCarStopForBridge(pVehicle)){
+		CCarAI::CarHasReasonToStop(pVehicle);
+		speedStyleMultiplier = 0.0f;
+	}
+}
+
 static float
 FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 {
@@ -396,10 +405,7 @@ FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 	default:
 		break;
 	}
-	if (CTrafficLights::ShouldCarStopForBridge(pVehicle)){
-		CCarAI::CarHasReasonToStop(pVehicle);
-		speedStyleMultiplier = 0.0f;
-	}
+	StopForOpenBridge(pVehicle, speedStyleMultiplier);
 	return speedStyleMultiplier;
 }
 

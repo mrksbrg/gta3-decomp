@@ -487,8 +487,10 @@ public:
 	void ProcessPornCinema(uint8 sound);
 	void ProcessWorkShopScriptObject(uint8 sound);
 	void ProcessSawMillScriptObject(uint8 sound);
+	void ProcessSawMillLoop();
 	void ProcessLaunderetteScriptObject(uint8 sound);
 	void ProcessShopScriptObject(uint8 sound);
+	void ProcessShopLoop();
 	void ProcessAirportScriptObject(uint8 sound);
 	void ProcessCinemaScriptObject(uint8 sound);
 	void ProcessDocksScriptObject(uint8 sound);
@@ -500,6 +502,7 @@ public:
 	void ProcessFrontEnd();
 	void ProcessCrane();
 	void ProcessProjectiles();
+	void PlayProjectileSound(uint8 i, uint8 Vol);
 	void ProcessGarages();
 	void ProcessFireHydrant();
 
