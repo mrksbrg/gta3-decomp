@@ -449,4 +449,4 @@ lap2-447,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:19
 lap2-448,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is long and nested,2026-12-25 19:19,13f12a9d32,8.51,0,2026-12-25 19:20,ed7cd805a5,8.51,undone
 lap2-449,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is long and bumpy,2026-12-25 19:27,168f318f28,7.75,1,2026-12-25 19:27,c4b3421984,7.78,kept
 lap2-450,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is long and nested,2026-12-25 19:28,88195adad0,8.51,1,2026-12-25 19:28,0fa23da236,8.56,kept
-lap2-451,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:41,e0a86f3661,3.69,,,,,open
+lap2-451,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:41,e0a86f3661,3.69,0,2026-12-25 19:43,5e5f54b18a,3.69,undone
