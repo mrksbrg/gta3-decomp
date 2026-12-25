@@ -58,6 +58,13 @@ CPed::SetSeekCar(CVehicle *car, uint32 doorNode)
 
 }
 
+static bool
+IsSeatAtDoorTaken(CVehicle *veh, uint32 door)
+{
+	return door == CAR_DOOR_LF && veh->pDriver || door == CAR_DOOR_RF && veh->pPassengers[0]
+		|| door == CAR_DOOR_LR && veh->pPassengers[1] || door == CAR_DOOR_RR && veh->pPassengers[2];
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -184,7 +191,7 @@ CPed::SeekCar(void)
 								case STATUS_PHYSICS:
 								case STATUS_PLAYER_DISABLED:
 									if (!vehToSeek->bIsBus && (!m_leader || m_leader != vehToSeek->pDriver) &&
-										(m_vehDoor == CAR_DOOR_LF && vehToSeek->pDriver || m_vehDoor == CAR_DOOR_RF && vehToSeek->pPassengers[0] || m_vehDoor == CAR_DOOR_LR && vehToSeek->pPassengers[1] || m_vehDoor == CAR_DOOR_RR && vehToSeek->pPassengers[2])) {
+										IsSeatAtDoorTaken(vehToSeek, m_vehDoor)) {
 										SetCarJack(vehToSeek);
 										if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && m_vehDoor != CAR_DOOR_LF)
 											vehToSeek->pDriver->bFleeAfterExitingCar = true;
