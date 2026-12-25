@@ -293,6 +293,33 @@ DrawPointBlips(CVector2D &in, CVector2D &out)
 	}
 }
 
+static void
+DrawEntityBlips(CVector2D &in, CVector2D &out)
+{
+	CEntity *blipEntity = nil;
+	for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
+		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
+			continue;
+
+		switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+			case BLIP_CAR:
+			case BLIP_CHAR:
+			case BLIP_OBJECT:
+				if (!HasPlaceSprite(blipId)) {
+
+					FindBlipEntity(blipId, blipEntity);
+
+					if (blipEntity) {
+						DrawEntityBlip(blipId, blipEntity, in, out);
+					}
+				}
+				break;
+			default:
+				break;
+		}
+	}
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -351,27 +378,7 @@ void CRadar::DrawBlips()
 					break;
 			}
 		}
-		for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-			if (!ms_RadarTrace[blipId].m_bInUse)
-				continue;
-
-			switch (ms_RadarTrace[blipId].m_eBlipType) {
-				case BLIP_CAR:
-				case BLIP_CHAR:
-				case BLIP_OBJECT:
-					if (!HasPlaceSprite(blipId)) {
-
-						FindBlipEntity(blipId, blipEntity);
-
-						if (blipEntity) {
-							DrawEntityBlip(blipId, blipEntity, in, out);
-						}
-					}
-					break;
-				default:
-					break;
-			}
-		}
+		DrawEntityBlips(in, out);
 		DrawPointBlips(in, out);
 #ifdef MENU_MAP
 		if (CMenuManager::bMenuMapActive) {
