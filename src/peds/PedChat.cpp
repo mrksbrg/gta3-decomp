@@ -125,28 +125,36 @@ IsHeardAtCameraSpeed(uint16 audio)
 	return true;
 }
 
+static bool
+ChoosePlayerSound(uint16 &audio)
+{
+	switch (audio) {
+		case SOUND_PED_DEATH:
+			audio = SOUND_PED_DAMAGE;
+			break;
+		case SOUND_PED_DAMAGE:
+		case SOUND_PED_HIT:
+		case SOUND_PED_LAND:
+			break;
+		case SOUND_PED_BULLET_HIT:
+		case SOUND_PED_CAR_JACKED:
+		case SOUND_PED_DEFEND:
+			audio = SOUND_PED_HIT;
+			break;
+		default:
+			return false;
+	}
+	return true;
+}
+
 void
 CPed::Say(uint16 audio)
 {
 	if (IsPlayer()) {
 
 		// Ofc this part isn't in VC.
-		switch (audio) {
-			case SOUND_PED_DEATH:
-				audio = SOUND_PED_DAMAGE;
-				break;
-			case SOUND_PED_DAMAGE:
-			case SOUND_PED_HIT:
-			case SOUND_PED_LAND:
-				break;
-			case SOUND_PED_BULLET_HIT:
-			case SOUND_PED_CAR_JACKED:
-			case SOUND_PED_DEFEND:
-				audio = SOUND_PED_HIT;
-				break;
-			default:
-				return;
-		}
+		if (!ChoosePlayerSound(audio))
+			return;
 	} else {
 		if (TheCamera.GetPosition().z + 3.0f < GetPosition().z)
 			return;
