@@ -664,6 +664,34 @@ class Settings(unittest.TestCase):
         self.assertEqual(moved("#if LEVEL > 1\n\tA(a);\n#else\n\tB(a);\n#endif\n", "int a", "a"), ("", settings.NOT_COMPARED + "src/x/a.cpp, a switch that is compared by its value: LEVEL"))
         self.assertIsNone(identical.moved_unseen("int F()\n{\n#ifdef A\n\tB();\n#endif\n}\n", "int F()\n{\n\tC();\n#ifdef A\n\tB();\n#endif\n}\n", ({1, 2, 6}, {1, 2, 3, 7})))
 
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_same_line_further_down(self):
+        """A helper takes its #if past another function's. The file has more lines with the same text, one of
+        them its last #endif, and none of those may be taken for the one that moved."""
+        part = "#ifndef FIX\n\tB(%s);\n#endif\n"
+        first = "static void First(int a)\n{\n\tA(2);\n" + part % "a" + "}\n\n"
+        body = "void G(int a)\n{\n" + part % "7" + "\tC(a);\n%s}\n"
+        last = "\nvoid Z(int a)\n{\n" + part % "a" + "\tC(a + 1);\n}\n"
+        file = "#ifndef OTHER\n" + first + "%s" + body + last + "#endif\n"
+        file = file.replace("\tC(a);\n", "\tFirst(a);\n\tC(a);\n")
+        helper = "static void Help(int a)\n{\n\tA(a);\n" + part + "}\n\n"
+
+        def go(inside, more="", after=None, arguments="a"):
+            old = file % ("", "\tA(a);\n" + part % "a")
+            new = file % (more + helper % inside, "\tHelp(%s);\n" % arguments)
+            return self.go(old, after(new) if after else new)
+        self.assertEqual(go("a"), (True, "", "the same with 3 other settings of FIX, OTHER"))
+        # planted: other code behind the #if, a condition turned round, a block left behind or doubled
+        self.assertIn("not the same code in src/x/a.cpp with FIX off", go("a + 1")[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace(helper % "a", (helper % "a").replace("ifndef", "ifdef")))[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace(part % "7", ""))[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace("\tHelp(a);\n", "\tHelp(a);\n" + part % "a"))[1])
+        # planted: the line outside the functions is another one, or has another place
+        for word in ("#ifdef OTHER", "#ifndef PORT"):
+            self.assertIn("outside the changed functions", go("a", after=lambda t: t.replace("#ifndef OTHER", word))[1])
+        moved = go("a", after=lambda t: t.replace("#ifndef OTHER\n" + first, first + "#ifndef OTHER\n"))
+        self.assertIn("outside the changed functions", moved[1])  # First() is compiled with OTHER on now
+
     def test_too_many(self):
         conditions = ["defined(S%d)" % i for i in range(6)]
         with self.assertRaises(settings.identical.Refused):
