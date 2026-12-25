@@ -382,6 +382,26 @@ GetNameOfControllerConfig(wchar *&rightText)
 	}
 }
 
+static void
+GetNameOfSpeakers(CMenuManager *menu, wchar *&rightText)
+{
+	if (menu->m_nPrefsAudio3DProviderIndex == -1)
+		rightText = TheText.Get("FEA_NAH");
+	else {
+		switch (CMenuManager::m_PrefsSpeakers) {
+		case 0:
+			rightText = TheText.Get("FEA_2SP");
+			break;
+		case 1:
+			rightText = TheText.Get("FEA_EAR");
+			break;
+		case 2:
+			rightText = TheText.Get("FEA_4SP");
+			break;
+		}
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -859,21 +879,7 @@ CMenuManager::Draw()
 				}
 				break;
 			case MENUACTION_SPEAKERCONF: {
-				if (m_nPrefsAudio3DProviderIndex == -1)
-					rightText = TheText.Get("FEA_NAH");
-				else {
-					switch (m_PrefsSpeakers) {
-					case 0:
-						rightText = TheText.Get("FEA_2SP");
-						break;
-					case 1:
-						rightText = TheText.Get("FEA_EAR");
-						break;
-					case 2:
-						rightText = TheText.Get("FEA_4SP");
-						break;
-					}
-				}
+				GetNameOfSpeakers(this, rightText);
 				break;
 			}
 			case MENUACTION_CTRLMETHOD: {
