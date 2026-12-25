@@ -101,6 +101,17 @@ MovesUpForRoad(int mode)
 	       mode == CCam::MODE_SYPHON || mode == CCam::MODE_SYPHON_CRIM_IN_FRONT || mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
 }
 
+static void
+GetOffsetOverClosePed(float PedZDist, float &Offset, float DistScale)
+{
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_1)
+		Offset = 0.45f*DistScale + PedZDist;
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_2)
+		Offset = 0.35f*DistScale + PedZDist;
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_3)
+		Offset = 0.25f*DistScale + PedZDist;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -164,12 +175,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 					float DistScale = (2.1f - dist)/2.1f;
 					if(Mode == MODE_FOLLOWPED){
-						if(TheCamera.PedZoomIndicator == CAM_ZOOM_1)
-							Offset = 0.45f*DistScale + PedZDist;
-						if(TheCamera.PedZoomIndicator == CAM_ZOOM_2)
-							Offset = 0.35f*DistScale + PedZDist;
-						if(TheCamera.PedZoomIndicator == CAM_ZOOM_3)
-							Offset = 0.25f*DistScale + PedZDist;
+						GetOffsetOverClosePed(PedZDist, Offset, DistScale);
 						if(Abs(CGeneral::GetRadianAngleBetweenPoints(CamToPed.x, CamToPed.y, CamToTarget.x, CamToTarget.y)) > HALFPI)
 							Offset += 0.3f;
 						m_fPedBetweenCameraHeightOffset = Offset + 1.3f;
