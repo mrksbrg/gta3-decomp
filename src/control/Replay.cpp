@@ -442,6 +442,17 @@ void CReplay::StorePedAnimation(CPed *ped, CStoredAnimationState *state)
 	}
 }
 
+static void StoreCallbackID(CAnimBlendAssociation* assoc, uint8& callbackID)
+{
+	if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH || assoc->callbackType == CAnimBlendAssociation::CB_DELETE) {
+		callbackID = FindCBFunctionID(assoc->callback);
+		if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH)
+			callbackID |= 0x80;
+	}else{
+		callbackID = 0;
+	}
+}
+
 void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
 {
 	for (int i = 0; i < NUM_MAIN_ANIMS_IN_REPLAY; i++){
@@ -455,13 +466,7 @@ void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState
 			state->aBlendDelta[i] = 127.0f / 32.0f * Clamp(assoc->blendDelta, -16.0f, 16.0f);
 #endif
 			state->aFlags[i] = assoc->flags;
-			if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH || assoc->callbackType == CAnimBlendAssociation::CB_DELETE) {
-				state->aFunctionCallbackID[i] = FindCBFunctionID(assoc->callback);
-				if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH)
-					state->aFunctionCallbackID[i] |= 0x80;
-			}else{
-				state->aFunctionCallbackID[i] = 0;
-			}
+			StoreCallbackID(assoc, state->aFunctionCallbackID[i]);
 		}else{
 			state->aAnimId[i] = ANIM_STD_NUM;
 			state->aCurTime[i] = 0;
@@ -481,13 +486,7 @@ void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState
 			state->aBlendDelta2[i] = 127.0f / 16.0f * Clamp(assoc->blendDelta, -16.0f, 16.0f);
 #endif
 			state->aFlags2[i] = assoc->flags;
-			if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH || assoc->callbackType == CAnimBlendAssociation::CB_DELETE) {
-				state->aFunctionCallbackID2[i] = FindCBFunctionID(assoc->callback);
-				if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH)
-					state->aFunctionCallbackID2[i] |= 0x80;
-			}else{
-				state->aFunctionCallbackID2[i] = 0;
-			}
+			StoreCallbackID(assoc, state->aFunctionCallbackID2[i]);
 		}
 		else {
 			state->aAnimId2[i] = ANIM_STD_NUM;
