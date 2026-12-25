@@ -536,6 +536,14 @@ DampenSprings(CAutomobile *car, CVector *springDirections, CVector *contactPoint
 				springDirections[i], contactPoints[i], contactSpeeds[i]);
 }
 
+static float
+FindFrontWheelThrust(CAutomobile *car, float acceleration)
+{
+	if(mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier))
+		return acceleration;
+	return 0.0f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -886,10 +894,7 @@ CAutomobile::ProcessControl(void)
 			CVector wheelRight = Multiply3x3(GetMatrix(), CVector(c, s, 0.0f));
 
 			if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f){
-				if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier))
-					fThrust = acceleration;
-				else
-					fThrust = 0.0f;
+				fThrust = FindFrontWheelThrust(this, acceleration);
 
 				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_LEFT, traction);
 				WheelState[CARWHEEL_FRONT_LEFT] = m_aWheelState[CARWHEEL_FRONT_LEFT];
@@ -917,10 +922,7 @@ CAutomobile::ProcessControl(void)
 			}
 
 			if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
-				if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier))
-					fThrust = acceleration;
-				else
-					fThrust = 0.0f;
+				fThrust = FindFrontWheelThrust(this, acceleration);
 
 				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_RIGHT, traction);
 				WheelState[CARWHEEL_FRONT_RIGHT] = m_aWheelState[CARWHEEL_FRONT_RIGHT];
