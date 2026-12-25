@@ -466,4 +466,4 @@ lap2-464,src/entities/PhysicalWallImpact.cpp,smell smell CPhysical::ApplyCollisi
 lap2-465,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is long and bumpy,2026-12-25 21:20,2f276a503c,7.67,1,2026-12-25 21:20,cdd1d78ff0,7.74,kept
 lap2-466,src/objects/ObjectDamage.cpp,smell smell CObject::ObjectDamage is long and bumpy,2026-12-25 21:21,9feafc8935,8.91,0,2026-12-25 21:21,aa897b3608,8.91,undone
 lap2-467,src/peds/PedFight.cpp,smell smell CPed::Fight is long and nested,2026-12-25 21:33,9315665fb1,7.17,1,2026-12-25 21:33,c4eee6c529,7.19,kept
-lap2-468,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is long and nested,2026-12-25 21:34,53d11823a9,8.72,,,,,open
+lap2-468,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is long and nested,2026-12-25 21:34,53d11823a9,8.72,0,2026-12-25 21:34,3e2d25a8f6,8.72,undone
