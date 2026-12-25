@@ -79,6 +79,44 @@ LoadLevelCollision(char *line, eLevelName savedLevel)
 	CGame::currLevel = savedLevel;
 }
 
+static void
+LoadNamedFile(char *line, RwTexDictionary *savedTxd, eLevelName savedLevel, bool &objectsLoaded)
+{
+	if(strncmp(line, "IMAGEPATH", 9) == 0){
+		RwImageSetPath(line + 10);
+	}else if(strncmp(line, "TEXDICTION", 10) == 0){
+		LoadTextureFile(line, savedTxd);
+	}else if(strncmp(line, "COLFILE", 7) == 0){
+		LoadLevelCollision(line, savedLevel);
+	}else if(strncmp(line, "MODELFILE", 9) == 0){
+		LoadingScreenLoadingFile(line + 10);
+		CFileLoader::LoadModelFile(line + 10);
+	}else if(strncmp(line, "HIERFILE", 8) == 0){
+		LoadingScreenLoadingFile(line + 9);
+		CFileLoader::LoadClumpFile(line + 9);
+	}else if(strncmp(line, "IDE", 3) == 0){
+		LoadingScreenLoadingFile(line + 4);
+		CFileLoader::LoadObjectTypes(line + 4);
+	}else if(strncmp(line, "IPL", 3) == 0){
+		LoadObjectsOnce(objectsLoaded);
+		PUSH_MEMID(MEMID_WORLD);
+		LoadingScreenLoadingFile(line + 4);
+		CFileLoader::LoadScene(line + 4);
+		POP_MEMID();
+	}else if(strncmp(line, "MAPZONE", 7) == 0){
+		LoadingScreenLoadingFile(line + 8);
+		CFileLoader::LoadMapZones(line + 8);
+	}else if(strncmp(line, "SPLASH", 6) == 0){
+#ifndef DISABLE_LOADING_SCREEN
+		LoadSplash(GetRandomSplashScreen());
+#endif
+#ifndef GTA_PS2
+	}else if(strncmp(line, "CDIMAGE", 7) == 0){
+		CdStreamAddImage(line + 8);
+#endif
+	}
+}
+
 void
 CFileLoader::LoadLevel(const char *filename)
 {
@@ -115,39 +153,7 @@ CFileLoader::LoadLevel(const char *filename)
 #endif
 			break;
 
-		if(strncmp(line, "IMAGEPATH", 9) == 0){
-			RwImageSetPath(line + 10);
-		}else if(strncmp(line, "TEXDICTION", 10) == 0){
-			LoadTextureFile(line, savedTxd);
-		}else if(strncmp(line, "COLFILE", 7) == 0){
-			LoadLevelCollision(line, savedLevel);
-		}else if(strncmp(line, "MODELFILE", 9) == 0){
-			LoadingScreenLoadingFile(line + 10);
-			LoadModelFile(line + 10);
-		}else if(strncmp(line, "HIERFILE", 8) == 0){
-			LoadingScreenLoadingFile(line + 9);
-			LoadClumpFile(line + 9);
-		}else if(strncmp(line, "IDE", 3) == 0){
-			LoadingScreenLoadingFile(line + 4);
-			LoadObjectTypes(line + 4);
-		}else if(strncmp(line, "IPL", 3) == 0){
-			LoadObjectsOnce(objectsLoaded);
-			PUSH_MEMID(MEMID_WORLD);
-			LoadingScreenLoadingFile(line + 4);
-			LoadScene(line + 4);
-			POP_MEMID();
-		}else if(strncmp(line, "MAPZONE", 7) == 0){
-			LoadingScreenLoadingFile(line + 8);
-			LoadMapZones(line + 8);
-		}else if(strncmp(line, "SPLASH", 6) == 0){
-#ifndef DISABLE_LOADING_SCREEN
-			LoadSplash(GetRandomSplashScreen());
-#endif
-#ifndef GTA_PS2
-		}else if(strncmp(line, "CDIMAGE", 7) == 0){
-			CdStreamAddImage(line + 8);
-#endif
-		}
+		LoadNamedFile(line, savedTxd, savedLevel, objectsLoaded);
 	}
 
 	CFileMgr::CloseFile(fd);
