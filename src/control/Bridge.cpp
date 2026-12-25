@@ -82,14 +82,6 @@ static float RunBridgeCycle()
 	return SetStateAndGetLiftHeight(timeElapsed);
 }
 
-static void SwitchLinkLights()
-{
-	if (CBridge::State == STATE_LIFT_PART_ABOUT_TO_MOVE_UP && CBridge::OldState == STATE_LIFT_PART_IS_DOWN)
-		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, true);
-	else if (CBridge::State == STATE_LIFT_PART_IS_DOWN && CBridge::OldState == STATE_LIFT_PART_MOVING_DOWN)
-		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, false);
-}
-
 void CBridge::Update()
 {
 	if (!pLiftPart || !pWeight)
@@ -130,7 +122,10 @@ void CBridge::Update()
 		OldLift = liftHeight;
 	}
 
-	SwitchLinkLights();
+	if (State == STATE_LIFT_PART_ABOUT_TO_MOVE_UP && OldState == STATE_LIFT_PART_IS_DOWN)
+		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, true);
+	else if (State == STATE_LIFT_PART_IS_DOWN && OldState == STATE_LIFT_PART_MOVING_DOWN)
+		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, false);
 }
 
 bool CBridge::ShouldLightsBeFlashing()
