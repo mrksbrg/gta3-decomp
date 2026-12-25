@@ -256,6 +256,12 @@ ChooseAnimAfterMovingHands(CPed *ped, AnimationId &animToPlay, AssocGroupId &ani
 	}
 }
 
+static bool
+CanTakePhoto(CPed *ped)
+{
+	return ped->bHasACamera && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -283,7 +289,7 @@ CPed::InvestigateEvent(void)
 			case EVENT_FIRE:
 			case EVENT_EXPLOSION:
 
-				if (bHasACamera && CTimer::GetTimeInMilliseconds() > m_lookTimer) {
+				if (CanTakePhoto(this)) {
 					animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_CAM);
 					if (!animAssoc)
 						animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
