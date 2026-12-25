@@ -109,6 +109,15 @@ int32 hGarages = AEHANDLE_NONE;
 CGarage CGarages::aGarages[NUM_GARAGES];
 bool CGarages::bCamShouldBeOutisde;
 
+static void
+UpdateGaragesInUse(void)
+{
+	for (int i = 0; i < NUM_GARAGES; i++) {
+		if (CGarages::aGarages[i].IsUsed())
+			CGarages::aGarages[i].Update();
+	}
+}
+
 void CGarages::Update(void)
 {
 	static int GarageToBeTidied = 0;
@@ -117,10 +126,7 @@ void CGarages::Update(void)
 	bCamShouldBeOutisde = false;
 	TheCamera.pToGarageWeAreIn = nil;
 	TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = nil;
-	for (int i = 0; i < NUM_GARAGES; i++) {
-		if (aGarages[i].IsUsed())
-			aGarages[i].Update();
-	}
+	UpdateGaragesInUse();
 	if ((CTimer::GetFrameCounter() & 0xF) != 0xC)
 		return;
 	if (++GarageToBeTidied >= NUM_GARAGES)
