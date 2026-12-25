@@ -217,7 +217,8 @@ def is_local(text, name):
     """Is it declared in the function, or a parameter that is a copy?"""
     if not re.match(r"\w+$", name):
         return False
-    return bool(re.search(r"(?:[\w>]\s*[*]*\s+[*]*|[*]\s*|,\s*)%s\s*(?:[=;,)\[]|\()" % name, text)) \
+    head = text.split("{")[0]  # an argument or `return m_x;` in the body is no declaration
+    return bool(declarations(text[len(head):], name) or re.search(r"[(,]\s*(?:\w+\s+)*[\w:<>]+[\s*]+%s\s*(?:[=,)\[]|$)" % name, head)) \
         and not re.search(r"&\s*%s\s*[,)=]" % name, text.split("{")[0]) and not re.search(r"\bstatic\b[^;]*\b%s\b" % name, text[text.find("{"):])
 
 

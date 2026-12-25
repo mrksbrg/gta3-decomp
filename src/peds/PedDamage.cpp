@@ -342,6 +342,12 @@ TellPeopleInCar(CPed *ped, CEntity *damagedBy)
 }
 #endif
 
+static bool
+SurvivesDamage(CPed *ped, float healthImpact, bool willLinger)
+{
+	return ped->m_fHealth - healthImpact >= 1.0f && !willLinger;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -526,7 +532,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		RememberDamage(this, player, method);
 	}
 
-	if (m_fHealth - healthImpact >= 1.0f && !willLinger) {
+	if (SurvivesDamage(this, healthImpact, willLinger)) {
 		m_fHealth -= healthImpact;
 		return false;
 	}

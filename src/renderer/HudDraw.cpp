@@ -839,6 +839,48 @@ FillIntroRectangle(intro_script_rectangle &IntroRect)
 	CSprite2d::DrawRect(rect, IntroRect.m_sColor);
 }
 
+static void
+FadeZoneName(float &fZoneAlpha)
+{
+	switch (CHud::m_ZoneState) {
+	case 1:
+		CHud::m_ZoneFadeTimer = 1000;
+		if (CHud::m_ZoneNameTimer > 10000) {
+			CHud::m_ZoneFadeTimer = 1000;
+			CHud::m_ZoneState = 3;
+		}
+		fZoneAlpha = 255.0f;
+		break;
+	case 2:
+		FadeNameIn(CHud::m_ZoneState, CHud::m_ZoneFadeTimer);
+		fZoneAlpha = CHud::m_ZoneFadeTimer / 1000.0f * 255.0f;
+		break;
+	case 3:
+		FadeNameOut(CHud::m_ZoneState, CHud::m_ZoneFadeTimer);
+		fZoneAlpha = CHud::m_ZoneFadeTimer / 1000.0f * 255.0f;
+		break;
+	case 4:
+		FadeOldZoneNameOut(fZoneAlpha);
+		break;
+	default:
+		break;
+
+	}
+}
+
+static void
+SetStyleOfZoneName()
+{
+	CFont::SetJustifyOff();
+	CFont::SetPropOn();
+	CFont::SetBackgroundOff();
+
+	if (FrontEndMenuManager.m_PrefsLanguage == CMenuManager::LANGUAGE_SPANISH)
+		CFont::SetScale(SCREEN_SCALE_X(1.2f * 0.8f), SCREEN_SCALE_Y(1.2f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1060,30 +1102,7 @@ void CHud::Draw()
 			}
 
 			if (m_ZoneState) {
-				switch (m_ZoneState) {
-				case 1:
-					m_ZoneFadeTimer = 1000;
-					if (m_ZoneNameTimer > 10000) {
-						m_ZoneFadeTimer = 1000;
-						m_ZoneState = 3;
-					}
-					fZoneAlpha = 255.0f;
-					break;
-				case 2:
-					FadeNameIn(m_ZoneState, m_ZoneFadeTimer);
-					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
-					break;
-				case 3:
-					FadeNameOut(m_ZoneState, m_ZoneFadeTimer);
-					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
-					break;
-				case 4:
-					FadeOldZoneNameOut(fZoneAlpha);
-					break;
-				default:
-					break;
-
-				}
+				FadeZoneName(fZoneAlpha);
 
 #ifndef HUD_ENHANCEMENTS
 				if (!m_Message[0])
@@ -1092,14 +1111,7 @@ void CHud::Draw()
 #endif
 				{
 					m_ZoneNameTimer += CTimer::GetTimeStepInMilliseconds();
-					CFont::SetJustifyOff();
-					CFont::SetPropOn();
-					CFont::SetBackgroundOff();
-
-					if (FrontEndMenuManager.m_PrefsLanguage == CMenuManager::LANGUAGE_SPANISH)
-						CFont::SetScale(SCREEN_SCALE_X(1.2f * 0.8f), SCREEN_SCALE_Y(1.2f));
-					else
-						CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
+					SetStyleOfZoneName();
 
 					PrintNameAtBottom(m_ZoneToPrint, ZONE_Y, CRGBA(ZONE_COLOR.r, ZONE_COLOR.g, ZONE_COLOR.b, fZoneAlpha));
 				}

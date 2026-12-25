@@ -493,6 +493,14 @@ ReloadsAfterShot(CPed *ped, AnimationId reloadAnim, CAnimBlendAssociation *weapo
 	return false;
 }
 
+#ifdef FREE_CAM
+static bool
+IsAimingFreely(CPed *ped)
+{
+	return ped->IsPlayer() && ((CPlayerPed*)ped)->m_bFreeAimActive && ped->GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING;
+}
+#endif
+
 void
 CPed::Attack(void)
 {
@@ -596,7 +604,7 @@ CPed::Attack(void)
 			SetPointGunAt(m_pPointGunAt);
 #endif
 #ifdef FREE_CAM
-		} else if (IsPlayer() && ((CPlayerPed*)this)->m_bFreeAimActive && GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING) {
+		} else if (IsAimingFreely(this)) {
 			AimFreely((CPlayerPed*)this);
 #endif
 		} else {

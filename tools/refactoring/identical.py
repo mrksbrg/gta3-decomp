@@ -87,7 +87,7 @@ class Refused(Exception):
 
 class Compiler:
     """Read from the build's own records, so that it cannot differ from the build."""
-    homes = {}  # {a file split off one of OTHER: that one}, see learn()
+    homes = None  # {a file split off one of OTHER: that one}, see learn()
 
     def __init__(self, tree=machine.REPO):
         logs = os.path.join(tree, "build", "obj", machine.WIN_PLATFORM, "Release", "re3", "re3.tlog")
@@ -136,7 +136,10 @@ class Compiler:
         return rel.upper() in self.flags or bool(self.usual) and rel.endswith(".cpp")
 
     def home(self, rel):
-        """The file of OTHER whose options this one has, or None."""
+        """The file of OTHER whose options this one has, or None. Who has not called learn() gets the splits
+        that this checkout has recorded."""
+        if self.homes is None and rel not in OTHER:
+            self.learn([])
         return rel if rel in OTHER else self.homes.get(rel)
 
     def learn(self, files, tip=None, original=None):
@@ -144,6 +147,7 @@ class Compiler:
         split of `original` all its `files`."""
         import splits
         rows = splits.load(tip)
+        self.homes = self.homes or {}
         homes = {f: other_home(f, tip, rows) for f in rows}
         if original and (other_home(original, tip) or self.home(original)):
             homes.update((f, other_home(original, tip) or self.home(original)) for f in files)
@@ -549,6 +553,17 @@ def readable(key):
     return covmap.short_name(key) or key
 
 
+def without_members(found, members):
+    """The contents of an object without the code of these new member functions. A static helper leaves no code of
+    its own when it is filled in everywhere, a member function always does. That code is only there: who calls it
+    differs, and shows."""
+    names = tuple("?%s@%s@@" % (m.name, m.cls) for m in members)
+
+    def own(k):
+        return isinstance(k, tuple) and any(own(x) for x in k) or isinstance(k, str) and bool(names) and k.startswith(names)
+    return {k: v for k, v in found.items() if not own(k)}
+
+
 def differences(a, b):
     """['CPed::Wait differs', 'Helper is new' ...]"""
     out = []
@@ -819,6 +834,16 @@ def with_other_options(cc, old, new, files):
     return "; %s compiled with %s" % (", ".join(mine), settings_of(map(cc.home, mine))) if mine else ""
 
 
+def wrongly_opened(before, parts, opened):
+    """What speaks against the variables that lost `static` in a split, `opened` are those its header declares, or None."""
+    built = sorted({object_of(n, opened) for p in parts.values() for n in p if START in n} - {None})
+    if built:
+        return "%s is set up by code before main: it cannot lose `static`" % ", ".join(built)
+    lost = sorted({readable(("", n)) for n, p in before.items() if p.static and p.what != "code"
+                   for q in parts.values() if n in q and not q[n].static} - set(opened))
+    return "%s lost `static`, and the split's header does not declare it" % ", ".join(lost[:5]) if lost else None
+
+
 def check_split(cc, old, new, files, texts, base, tip):
     """The check of a split (Recipe S): one .cpp file against itself and the new ones.
     Compiled without optimisation: only then does the code of a function depend on nothing but
@@ -839,6 +864,7 @@ def check_split(cc, old, new, files, texts, base, tip):
     problem = splits.split_problem(original, texts[original][0], texts[original][1], {f: texts[f][1] for f in added + shared}, tip)
     if problem:
         raise Refused(problem)
+    opened = list(splits.SHARED)  # variables that were static
     headers = [f for f in files if f not in together + shared]
     rest = check(cc, headers, base, tip, skip=together) if headers else ""
     with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
@@ -864,6 +890,9 @@ def check_split(cc, old, new, files, texts, base, tip):
             problems = ["%s is used before main by other files" % n for n in sorted({readable(("", n.split("\0")[-1])) for n in early_use(whole_graph(cc, pool, new, units, together), moved, own)})]
     if problems:
         raise Refused("the split would change when globals are set up: " + "; ".join(problems[:4]))
+    why = wrongly_opened(before, parts, opened)
+    if why:
+        raise Refused(why)
     diff = split_differences(before, parts, splits.names(texts[original][0]), fixed)
     if diff:
         raise Refused("not the same code after the split of %s: %s%s" % (
@@ -871,6 +900,8 @@ def check_split(cc, old, new, files, texts, base, tip):
     drawn = order.check(cc, old, new, original, texts[original][0], together, base)
     count = collections.Counter(p.what for p in before.values() if not p.anywhere)
     note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
+    if opened:
+        note += "; %d variables that were static are shared: %s" % (len(opened), ", ".join(opened))
     if fixed:
         note += "; %d of them are constants that more than one file has: %s" % (len(fixed), ", ".join(fixed))
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
@@ -884,8 +915,14 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
     """Raises Refused if the change of these files is not proven identical. Returns a summary.
     `skip`: files of a split, which check_split() compares. `seen_as`: (file, text) -> the text without
     never-compiled lines that Recipe N may delete (dead.py); the files themselves are compiled as they are."""
+    import members
     old = snapshot(base)
     new = snapshot(tip) if tip else machine.REPO
+    try:
+        inside = members.of(files, base, tip)
+    except members.Refused as e:
+        raise Refused(str(e))
+    files = [f for f in files if f not in {m.header for m in inside}]  # its one new line changes nothing elsewhere
     texts = {f: (read(old, f), read(new, f)) for f in files}
     cc.learn(files, tip)
     if any(a is None and b is not None for a, b in texts.values()) and all(b is not None for _, b in texts.values()):
@@ -945,7 +982,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
         objects = {}
         for f, a, b in jobs:
             a, objects[f] = a.result(), b.result()
-            diff = differences(a, objects[f])
+            diff = differences(a, without_members(objects[f], inside))
             if diff:
                 raise Refused("not the same code in %s: %s" % (f, "; ".join(diff[:4]) + (" and %d more" % (len(diff) - 4) if len(diff) > 4 else "")))
         def elsewhere(f, fn):

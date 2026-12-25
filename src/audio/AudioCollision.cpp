@@ -61,11 +61,28 @@ cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface
 	}
 }
 
+static void
+InsertByDistance(cAudioCollisionManager *manager, uint32 collisionsIndex)
+{
+	uint32 i;
+
+	i = 0;
+	if(collisionsIndex) {
+		while(manager->m_asCollisions1[manager->m_bIndicesTable[i]].m_fDistance <= manager->m_asCollisions1[collisionsIndex].m_fDistance) {
+			if(++i >= collisionsIndex) {
+				manager->m_bIndicesTable[i] = collisionsIndex;
+				return;
+			}
+		}
+		memmove(&manager->m_bIndicesTable[i + 1], &manager->m_bIndicesTable[i], NUMAUDIOCOLLISIONS - 1 - i);
+	}
+	manager->m_bIndicesTable[i] = collisionsIndex;
+}
+
 void
 cAudioCollisionManager::AddCollisionToRequestedQueue()
 {
 	uint32 collisionsIndex;
-	uint32 i;
 
 
 	if (m_bCollisionsInQueue < NUMAUDIOCOLLISIONS)
@@ -77,17 +94,7 @@ cAudioCollisionManager::AddCollisionToRequestedQueue()
 
 	m_asCollisions1[collisionsIndex] = m_sQueue;
 
-	i = 0;
-	if(collisionsIndex) {
-		while(m_asCollisions1[m_bIndicesTable[i]].m_fDistance <= m_asCollisions1[collisionsIndex].m_fDistance) {
-			if(++i >= collisionsIndex) {
-				m_bIndicesTable[i] = collisionsIndex;
-				return;
-			}
-		}
-		memmove(&m_bIndicesTable[i + 1], &m_bIndicesTable[i], NUMAUDIOCOLLISIONS - 1 - i);
-	}
-	m_bIndicesTable[i] = collisionsIndex;
+	InsertByDistance(this, collisionsIndex);
 }
 
 static void

@@ -337,10 +337,11 @@ def read(function, text, places=False):
 # the graph
 
 class Node:
-    __slots__ = ("kind", "t", "next", "deep")
+    __slots__ = ("kind", "t", "next", "deep", "mark")
 
     def __init__(self, kind, t=(), after=()):
         self.kind, self.t, self.next = kind, tuple(t), after  # "do", "test" (yes, no), "switch", "return", "pass"
+        self.mark = None  # of a "pass": the place of a call that is filled in, or of a `return`; only for executed()
 
 
 LEVELS = {op: n for n, ops in enumerate(("||", "&&", "|", "^", "&", "== !=", "< > <= >=", "<< >>", "+ -", "* / %"), 3) for op in ops.split()}
@@ -564,12 +565,23 @@ def put(tree, places):
     return tree
 
 
+UNARY_BEFORE = ("(", ",", "=", "[", "{", "!", "~", "-", "+", "*", "/", "&&", "||", "?", ":", "==", "!=", "<", ">", "<=", ">=", "&", "return", "++", "--",
+                "+=", "-=", "*=", "/=", "|=", "&=", "^=")
+
+
+def behind(t, i):
+    """Does the statement change, at most, what the pointer t[i] points to?"""
+    return i > 0 and t[i - 1] == "*" and (i == 1 or t[i - 2] in UNARY_BEFORE) and list(t[i + 1:i + 2]) not in (["++"], ["--"], ["."], ["["], ["("])
+
+
 def sets(tree, name):
     """Do the statements set this variable, or hand it out so that it may be set?"""
     if isinstance(tree, list) and tree and isinstance(tree[0], str):
         for i, x in enumerate(tree):
             if x == name and tree[i + 1:i + 2] in (["->"], ["["]):
                 continue  # what it points to
+            if x == name and behind(tree, i):
+                continue  # `*x = 1`, `++*x`, `(*x)++`, but `*x++` moves x
             if x == name and (tree[i + 1:i + 2] and (re.fullmatch(r"[-+*/%&|^]?=|<<=|>>=", tree[i + 1]) or tree[i + 1] in ("++", "--"))
                               or i and (tree[i - 1] in ("++", "--") or tree[i - 1] == "&" and (i == 1 or tree[i - 2] in ("(", ",", "=")))):
                 return True
@@ -580,11 +592,12 @@ def sets(tree, name):
 class Graph:
     """The graph of a function. `helpers`: {short name: Known} of the functions to fill in."""
 
-    def __init__(self, function, helpers, owners, macros=None):
+    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset()):
         self.macros = macros or {}  # of the file (early.py)
         self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
         self.size, self.deep = 0, 0  # deep: inside so many calls that are filled in
-        self.nodes, self.refs, self.taken, self.free = [], set(function.refs), [], frozenset()
+        self.nodes, self.refs, self.taken, self.free, self.marked = [], set(function.refs), [], arrays, []  # free: see early.reads()
+        self.returns = set()
         self.given = [p[0] for p in function.parameters if p[0]]
         self.first = self.body(function, lambda t: self.value(t, function.kind == "bool", lambda v: self.node("return", v)), (function.name,))
 
@@ -595,6 +608,15 @@ class Graph:
         n = Node(*a)
         n.deep = self.deep
         self.nodes.append(n)
+        return n
+
+    def marking(self, token, node):
+        """A "pass" before a node that remembers a place which leaves nothing else in the graph."""
+        if not isinstance(token, At) or token.given:
+            return node
+        n = Node("pass", (), (node,))
+        n.mark, n.deep = frozenset([token.at]), self.deep
+        self.marked.append(n)
         return n
 
     def body(self, function, give, stack):
@@ -609,6 +631,9 @@ class Graph:
                 after = self.do(s[1], after, stack)
             elif what == "return":
                 after = self.giving(s[1], give, stack)
+                if s[1]:
+                    after = self.marking(s[1][0], after)
+                    self.returns |= {after.mark} - {None}
             elif what == "if":
                 after = self.test(s[1], go(s[2], after), go(s[3], after), stack)
             elif what == "loop":
@@ -644,7 +669,7 @@ class Graph:
         return after
 
     def called(self, t, stack):
-        """(start, end, helper, arguments) of the first call to fill in"""
+        """(start, end, helper, arguments, its name there) of the first call to fill in"""
         for i, x in enumerate(t):
             h = self.helpers.get(x)
             if h is None or t[i + 1:i + 2] != ["("] or h.name in stack or t[i + 1:i + 2] == ["#"]:
@@ -661,7 +686,7 @@ class Graph:
             e = end_of(t, i + 1)
             given = [g for g in split(t[i + 2:e], ",") if g]
             if len(given) == len(h.parameters):
-                return a, e, h, given
+                return a, e, h, given, x
         return None
 
     def bound(self, h, given):
@@ -700,7 +725,7 @@ class Graph:
 
     def enter(self, call, stack, give):
         """The body of a helper in the place of its call."""
-        _, _, h, given = call
+        _, _, h, given, name = call
         h, first = self.bound(h, given)
         taken = self.arguments
         self.deep += 1
@@ -708,7 +733,7 @@ class Graph:
         for s in reversed(first):
             node = self.node("copy", s[1:], (node,)) if s[0] == "copy" else self.do(s[1], node, stack)
         self.deep -= 1
-        return self.reading(node, taken)
+        return self.marking(name, self.reading(node, taken))
 
     def reading(self, node, taken):
         """The place of a call, where its arguments are read."""
@@ -727,7 +752,7 @@ class Graph:
         call = self.called(t, stack)
         if not call:
             return then(tidy(t, self.owners))
-        a, e, h, given = call
+        a, e, h, given, name = call
         if self.only(h):
             b, first = self.bound(h, given)
             taken = self.arguments
@@ -738,7 +763,7 @@ class Graph:
                 self.deep += 1
                 node = self.before(t[:a] + inner + t[e + 1:], stack + (h.name,), then)
                 self.deep -= 1
-                return self.reading(node, taken)
+                return self.marking(name, self.reading(node, taken))
         if any(x in ("&&", "||", "?") for x in t):
             raise Unreadable("%s is called in a part of an expression" % h.name)
         result = "result#%d" % next(self.number)
@@ -788,7 +813,7 @@ class Graph:
         if len(t) > 2 and "#" in t[0] and t[1] == "=" and t[2] not in ("{", "construct"):
             return self.giving(t[2:], None, stack, t[0], after)
         if t[0] in ("++", "--") and len(t) > 1:
-            t = t[1:] + t[:1]
+            t = (["("] + t[1:] + [")"] if t[1] in ("*", "&", "-", "+", "!", "~", "++", "--") else t[1:]) + t[:1]  # `++*n` is `(*n)++`, not `*n++`
         parts = split(t, "=")
         call = self.whole(parts[1], stack) if len(parts) == 2 and len(parts[0]) == 1 else None
         if call:  # `m_x = Find(y);`: each `return` of the helper sets it. One plain name, so nothing is read earlier
@@ -894,9 +919,11 @@ def living(first):
     return live
 
 
-def may_set(t, i, harmless=frozenset()):
+def may_set(t, i, harmless=frozenset(), types=None):
     """May a statement set the variable at t[i]? `x = 1`, `x++`, `&x`, `x.f()`, `x[i] = 1`, and `f(x)`, unless f is one
-    of the `harmless` functions, which take no reference."""
+    of the `harmless` functions, which take no reference. `*x = 1` and `x[i] = 1` set no pointer x; `types` tells it from an array."""
+    if types is not None and "*" in types.get(t[i], "").split() and "[" not in types[t[i]] and (behind(t, i) or list(t[i + 1:i + 2]) == ["["]):
+        return False
     e = i + 1  # behind x.y[i].z
     while e < len(t) and t[e] in (".", "["):
         if t[e] == "[":
@@ -944,18 +971,21 @@ def harmless(names, tip, texts):
     return frozenset(names) - risky
 
 
-def compare(a, b, pairs, safe=frozenset(), met_by=None):
+def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None):
     """None if both graphs do the same, or (what the old one does, what the new one does) at the
     first place where they do not. `pairs`: the parameters that hold the same at the beginning.
     `held` are the variables, with their side, that may hold a value by now. Only two that hold none
-    can become a pair at their first use, such as `CVector v; Get(v);`."""
+    can become a pair at their first use, such as `CVector v; Get(v);`. `ways` gets (old node, new node,
+    the marks on the way to each) for every way, also to a pair that was seen before."""
     todo, seen = [(a.first, b.first, frozenset(pairs), frozenset([(0, x) for x in a.given] + [(1, x) for x in b.given]))], set()
     reads = living(a.first), living(b.first)
 
-    def on(n, same, held, side):
+    def on(n, same, held, side, marks):
         """Past what does nothing: jumps, and copies of one local variable to another."""
         for _ in range(MOST):
             if n.kind == "pass":
+                if n.mark:
+                    marks.append(n)
                 if not n.next:
                     raise Unreadable("a jump to nowhere")
                 n = n.next[0]
@@ -984,7 +1014,7 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None):
                     if any(p[0] == x or p[1] == y for p in both) or (0, x) in held or (1, y) in held or a.types.get(x) != b.types.get(y):
                         return None
                     both.add((x, y))
-                if may_set(s, i, safe) or may_set(t, i, safe):
+                if may_set(s, i, safe, a.types) or may_set(t, i, safe, b.types):
                     met.add((x, y))
         for x, y in met:
             both = {p for p in both if p == (x, y) or p[0] != x and p[1] != y}
@@ -995,8 +1025,11 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None):
         return frozenset(both)
     while todo:
         m, n, same, held = todo.pop()
-        m, same, held = on(m, same, held, 0)
-        n, same, held = on(n, same, held, 1)
+        passed = [], []
+        m, same, held = on(m, same, held, 0, passed[0])
+        n, same, held = on(n, same, held, 1, passed[1])
+        if ways is not None:
+            ways.append((m, n) + passed)
         same = frozenset(p for p in same if p[0] in reads[0][id(m)] and p[1] in reads[1][id(n)])
         held = frozenset(h for h in held if h[1] in reads[h[0]][id((m, n)[h[0]])])
         key = id(m), id(n), same, held
@@ -1039,7 +1072,7 @@ def reached(first, without=None):
     return out
 
 
-def executed(graph, met_by, runs_of):
+def executed(graph, met_by, runs_of, ways=()):
     """{line of the new text: runs that certainly execute all of it}. `met_by`: the pairs of compare(),
     after it found no difference; `runs_of`: line of the old text -> the runs that execute all of it.
 
@@ -1048,7 +1081,60 @@ def executed(graph, met_by, runs_of):
     the plain copies of variables that every way to it passes. But each old statement that it replaces
     has to be executed by some run, as for any changed line. Not used: old statements inside a
     filled-in helper, which other callers may have executed, and the true or false that stands for
-    `x = a && b;`, of which only one is set."""
+    `x = a && b;`, of which only one is set.
+
+    A call that is filled in, and a `return` of a helper, stand nowhere in the graph but as marks. `ways`, of
+    compare(), tells which of them lie on the way to a node, on both sides. They count for the lines about which
+    the nodes say nothing: if a run executed an old statement, or passed an old mark, then in the new text it
+    passed the marks that all ways to there have in common.
+
+    The key ("returns", line) is for a line with `return x;` in it and maybe more, such as `if(!f()) return false;`:
+    (how many of them are marked, the runs that execute all of the line with them)."""
+    out, marked = by_nodes(graph, met_by, runs_of), by_marks(graph, ways, runs_of)
+    returns = collections.Counter(q[0] for p in {c.mark for c in graph.marked if c.mark in graph.returns} for q in p)
+    for l, r in marked.items():
+        out.setdefault(l, r)
+        if returns[l]:
+            out["returns", l] = [(returns[l], r)]
+    return out
+
+
+def by_marks(graph, ways, runs_of):
+    def key(m):
+        if m.deep or not own(m) or any(x in TRUE | FALSE and not isinstance(x, At) for x in m.t):
+            return []
+        return [own(m)]
+    everything, before_it = reached(graph.first), collections.defaultdict(set)
+    for c in graph.nodes + graph.marked:
+        place = c.mark or c.kind == "copy" and own(c)
+        if place and id(c) in everything:
+            for k in everything - reached(graph.first, c):
+                before_it[k].add(place)
+    then, stand = {}, collections.defaultdict(set)
+    for m, n, was, now in ways:
+        here = {own(n)} | before_it[id(n)] | {c.mark for c in now}
+        old = key(m) + [c.mark for c in was if not c.deep]
+        for k in old:
+            then[k] = then[k] & here if k in then else here
+        for p in {own(n)} | {c.mark for c in now}:
+            stand[p] |= set(old) or {None}  # None: nobody knows what it replaces
+    run = lambda k: set.intersection(*[set(runs_of(l)) for l in {p[0] for p in k}]) if k else set()  # noqa: E731
+    runs, lines = collections.defaultdict(set), collections.defaultdict(set)
+    for k, places in then.items():
+        for p in places:
+            runs[p] |= run(k)
+    for p, ks in stand.items():
+        if not all(run(k) for k in ks):
+            runs[p] = set()
+    for p in {own(n) for n in graph.nodes} | {c.mark for c in graph.marked}:
+        for l in {q[0] for q in p}:
+            lines[l].add(p)
+    out = {l: set.intersection(*[runs[p] for p in ps]) for l, ps in lines.items()}
+    return {l: r for l, r in out.items() if r}
+
+
+def by_nodes(graph, met_by, runs_of):
+    """See executed(): what the nodes say."""
     everything, before_it = reached(graph.first), collections.defaultdict(set)
     for c in graph.nodes:
         if c.kind == "copy" and own(c) and id(c) in everything:
@@ -1120,6 +1206,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
             for g in splits.functions(text or ""):
                 out[f, g.name, replayed.signature(g)] = g
     source = early.Source(tip, read_)
+    arrays = {f: [source.arrays_in(t) for t in read_[2 * i:2 * i + 2]] for i, f in enumerate(files)}
     texts = lambda fs: collections.Counter((k[1], k[2], g.text) for k, g in fs.items())  # noqa: E731
     was, now = texts(old), texts(new)
     a = {k: g for k, g in old.items() if not now[k[1], k[2], g.text]}
@@ -1173,9 +1260,9 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
             name = lambda x: x.split("#")[0]  # noqa: E731
             same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
         try:
-            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0]), Graph(g, helpers(new, b, k), owners, macros[k[0]][1])
-            met_by = []
-            d = compare(x, y, same, safe, met_by)
+            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0]), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1])
+            met_by, ways = [], []
+            d = compare(x, y, same, safe, met_by, ways if lines is not None else None)
         except (Unreadable, RecursionError, IndexError, ValueError) as e:
             return "cannot be compared: %s" % e
         if d:
@@ -1183,8 +1270,8 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
         extra = [n for n in y.notes if n not in x.notes]
         extra += early.differences(x, y, met_by, FREE, lambda t, i: may_set(t, i, safe), source)
         if lines is not None and met_by and not extra:
-            for l, r in executed(y, met_by, runs_of).items():
-                lines.setdefault(l, []).append(r)
+            for l, r in executed(y, met_by, runs_of, ways).items():
+                lines.setdefault(l, []).extend(r if isinstance(l, tuple) else [r])
         return extra[0] if extra else ""
     failed = {k: differs(j, k) for j, k in pairs}
 

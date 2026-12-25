@@ -311,3 +311,40 @@ lap2-309,src/entities/PhysicalCollision.cpp,smell CPhysical::ProcessCollision is
 lap2-310,src/audio/AudioCollision.cpp,smell cAudioManager::ServiceCollisions is bumpy,2026-12-24 21:59,0678622cfc,9.38,1,2026-12-24 22:00,0689fc98da,9.53,kept
 lap2-311,src/weapons/ProjectileAdd.cpp,smell CProjectileInfo::AddProjectile is long,2026-12-24 22:00,70925ed265,9.54,1,2026-12-24 22:00,2bd344766f,9.57,kept
 lap2-312,src/control/PathSearch.cpp,smell CPathFind::DoPathSearch is bumpy,2026-12-24 22:00,fc16838b01,8.6,1,2026-12-24 22:00,1adae11882,8.69,kept
+lap2-313,src/weapons/WeaponImpact.cpp,smell CWeapon::DoBulletImpact is a Brain Method,2026-12-24 22:09,dbf8ee4149,7.0,3,2026-12-24 22:09,4ade663119,7.06,kept
+lap2-314,src/control/PathWander.cpp,smell FindRoadObjectClosestToCoors is deeply nested,2026-12-24 22:11,bdaf00f652,8.41,2,2026-12-24 22:12,7cfe3984a3,9.09,kept
+lap2-315,src/vehicles/CraneSave.cpp,smell CCranes::Load is complex,2026-12-24 22:12,317978d616,9.68,1,2026-12-24 22:12,5e1e588f0c,10.0,kept
+lap2-316,src/peds/PedStartExitCar.cpp,smell CPed::SetExitCar is complex,2026-12-24 22:12,8907a2a38b,9.14,1,2026-12-24 22:12,c4765f722c,9.27,kept
+lap2-317,src/weapons/WeaponMelee.cpp,smell CWeapon::FireMelee is bumpy,2026-12-24 22:13,927e533128,8.51,1,2026-12-24 22:13,405d26e405,8.56,kept
+lap2-318,src/entities/PhysicalCollision.cpp,smell CPhysical::ProcessCollision is bumpy,2026-12-24 22:13,78f0b6ca2e,8.87,1,2026-12-24 22:13,dcca02fee7,9.04,kept
+lap2-319,src/control/PathSearch.cpp,smell CPathFind::FindNodeClosestToCoors is bumpy,2026-12-24 22:13,41512f5b2c,8.69,1,2026-12-24 22:14,3084aebdd8,8.86,kept
+lap2-320,src/weapons/WeaponRound.cpp,smell FireOneInstantHitRound is complex,2026-12-24 22:20,83b922e514,9.38,1,2026-12-24 22:20,62e6e17bb7,10.0,kept
+lap2-321,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-24 22:21,23577a0d65,7.1 6.23 8.36 8.85,2,2026-12-24 22:22,33f5aca7e2,7.1 6.23 8.36 8.85,undone
+lap2-322,src/peds/PedInvestigate.cpp,smell InvestigateEvent is complex,2026-12-24 22:34,18fb057d7c,7.92,1,2026-12-24 22:35,d2a1470563,8.32,kept
+lap2-323,src/audio/AudioCollision.cpp,smell AddCollisionToRequestedQueue is nested,2026-12-24 22:35,e968edfedd,9.53,1,2026-12-24 22:35,92a9ebf859,9.68,kept
+lap2-324,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is complex,2026-12-24 22:35,6e98126681,8.77,1,2026-12-24 22:36,d5a985236e,8.89,kept
+lap2-325,src/control/PathPedRoute.cpp,smell AddNodesAround has the same block twice,2026-12-24 22:53,0e1fd7f49d,8.44,1,2026-12-24 22:53,e3f3b3ef84,8.79,kept
+lap2-326,src/peds/PedFightStrike.cpp,smell FightStrike is complex,2026-12-24 22:53,587f769f21,7.47,0,2026-12-24 22:54,5764fcdc7c,7.47,undone
+lap2-327,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon has a complex condition,2026-12-24 22:54,5bcd2e0000,7.32,1,2026-12-24 22:54,8a37abd612,7.67,kept
+lap2-328,src/peds/PedAttack.cpp,smell Attack has a complex condition,2026-12-24 22:55,a263e1df38,7.1,1,2026-12-24 22:55,de218d74e1,7.32,kept
+lap2-329,src/weapons/WeaponInstantHit.cpp,smell FireInstantHit is long,2026-12-24 22:55,5479019863,8.05,0,2026-12-24 22:55,e072d3744d,8.05,undone
+lap2-330,src/entities/PhysicalImpact.cpp,smell ApplyCollision has the same blocks three times,2026-12-24 22:56,d1e3605a52,6.09,0,2026-12-24 22:56,3da99086e5,6.09,undone
+lap2-331,src/control/PathLinks.cpp,smell a complex condition about crossings,2026-12-24 22:56,9a5ea2dabc,7.46,1,2026-12-24 22:57,338a736136,7.6,kept
+lap2-332,src/weapons/WeaponCar.cpp,smell FireInstantHitFromCar is nested,2026-12-24 22:57,aeea9e29f6,8.75,0,2026-12-24 22:57,9e2e711dd3,8.75,undone
+lap2-333,src/weapons/ExplosionUpdate.cpp,smell Update is nested,2026-12-24 22:57,c8696dc4ba,7.73,0,2026-12-24 22:58,acc8895354,7.73,undone
+lap2-334,src/peds/PedCollide.cpp,smell PushWeakPed and CollideWithPed are complex,2026-12-24 22:58,3f49db1d0c,6.1,2,2026-12-24 22:59,19777c2e59,5.83,undone
+lap2-335,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB is long,2026-12-24 22:59,4e0360534f,9.45,0,2026-12-24 22:59,8ee87d978f,9.45,undone
+lap2-336,src/entities/PhysicalCollision.cpp,smell ProcessCollision is complex,2026-12-24 23:00,9ab9faba5a,9.04,1,2026-12-24 23:00,49f21f9350,9.09,kept
+lap2-337,src/peds/PedCollide.cpp,smell PushWeakPed and CollideWithPed are complex,2026-12-24 23:09,8b22699890,6.1,2,2026-12-24 23:10,c7f80589d1,6.28,kept
+lap2-338,src/entities/PhysicalSectors.cpp,smell the lists of sectors are handled in the same way twice,2026-12-24 23:11,ef467be2f0,8.45,0,2026-12-24 23:11,a7f4aa63de,8.45,undone
+lap2-339,src/weapons/ExplosionUpdate.cpp,smell Update is nested,2026-12-24 23:11,eebbb0f0da,7.73,1,2026-12-24 23:12,84884d2d74,7.99,kept
+lap2-340,src/weapons/WeaponCar.cpp,smell FireInstantHitFromCar is long,2026-12-24 23:12,3f83b15527,8.75,2,2026-12-24 23:13,869a4e4e04,8.78,kept
+lap2-341,src/control/PathNodes.cpp,smell the check for closed nodes stands twice,2026-12-24 23:13,640c8befb2,7.79,1,2026-12-24 23:14,ba09568b1a,7.83,kept
+lap2-342,src/peds/PedDamage.cpp,smell InflictDamage has a complex condition,2026-12-24 23:14,c086b5473f,5.53,1,2026-12-24 23:14,9455ae128f,5.54,kept
+lap2-343,src/peds/PedObjective.cpp,smell ProcessObjective is nested,2026-12-24 23:14,e8b850ed63,3.58,1,2026-12-24 23:15,7d01ba4944,3.59,kept
+lap2-344,src/vehicles/CarPreRender.cpp,smell the coronas of the taillights stand twice,2026-12-24 23:15,255ef9c8b4,5.47,0,2026-12-24 23:15,adef4be1f3,5.47,undone
+lap2-345,src/vehicles/Boat.cpp,smell ProcessControl is very long and nested,2026-12-24 23:16,4f8cdabae0,5.7,18,2026-12-24 23:24,a57a3caa8c,6.4,kept
+lap2-346,src/vehicles/Boat.cpp,smell ProcessControl has complex conditions,2026-12-24 23:31,14cc7f768f,6.39,5,2026-12-24 23:34,5c8ebe19ca,7.37,kept
+lap2-347,src/vehicles/Boat.cpp,smell ProcessControl is long,2026-12-24 23:36,df42e43ee5,7.37,2,2026-12-24 23:37,24e8a5f484,7.42,kept
+lap2-348,src/renderer/HudDraw.cpp,smell Draw is long and has complex methods,2026-12-24 23:54,5245bd0a5c,5.66,2,2026-12-24 23:55,d5908f2410,5.75,kept
+lap2-349,src/weapons/WeaponCar.cpp,smell FireInstantHitFromCar is long and deeply nested,2026-12-24 23:58,6e9d83b0bf,8.78,2,2026-12-24 23:59,a91ab6f4ab,9.44,kept

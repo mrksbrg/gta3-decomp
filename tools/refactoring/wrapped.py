@@ -143,6 +143,7 @@ def in_commit(cc, commit):
     import identical
     if not re.search(r"(?m)^\+[ \t]*#[ \t]*if", guard.git("show", "--format=", "-U0", commit, "--", "src/*.cpp") or ""):
         return ""
+    cc.learn([], commit)
     for f in guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split():
         texts = [(guard.git("show", "%s:%s" % (c, f)) or "").replace("\r\n", "\n") for c in (commit + "^", commit)]
         if f.endswith(".cpp") and all(texts):

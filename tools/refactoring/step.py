@@ -9,7 +9,9 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   1. scope    the recipe is in the playbook, the files are this lane's, and for
               one-function recipes no other existing function changed
               a function with two random-number calls in one expression is replayed at
-              once, and refused where that is impossible (randoms.py)
+              once, and refused where that is impossible (order.py, drawn.py)
+              a new helper gives back at most two values, and the calls of a helper made by
+              Recipe D differ in at most one (outputs.py)
               a split (Recipe S) moves functions and lines unchanged, keeps every static
               and #if condition, and is replayed at once (splits.py)
               grouped arguments and merged near-duplicates (Recipes A and M) only where runs
@@ -58,10 +60,13 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import callcheck  # noqa: E402
 import dead  # noqa: E402
+import drawn  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
-import randoms  # noqa: E402
+import members  # noqa: E402
+import order  # noqa: E402
+import outputs  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
 import replayed  # noqa: E402
@@ -183,6 +188,13 @@ def main():
     for name, f, left in copied.drifting(files) if a.recipe not in ("S", shared.RECIPE) else ():
         say("copied", "WARNING: %s in %s is a copy that a split has made, and %s still %s the old text. Change all copies the same way, or none "
                       "(copied.py lists them)." % (name, os.path.basename(f), ", ".join(os.path.basename(g) for g in left), "has" if len(left) == 1 else "have"))
+    try:
+        inside = members.of(files) if a.recipe != "S" else []
+    except members.Refused as e:
+        say("member", "FAIL: %s" % e)
+        return 1
+    if inside:
+        say("member", "ok, %s::%s is declared in %s, which changes nothing in other files" % (inside[0].cls, inside[0].name, os.path.basename(inside[0].header)))
     if a.recipe == "S":
         problem, moved = splits.check_split(files)
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
@@ -258,9 +270,22 @@ def main():
             % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
         return 1
 
+    if a.recipe not in ("S", shared.RECIPE, dead.RECIPE):
+        many = ["%s: %s" % (f, p) for f in files for p in outputs.problems(*guard.before_after(f), recipe=a.recipe)]
+        if many:
+            say("outputs", "FAIL: " + "; ".join(many[:5]))
+            return 1
+
     random = []
     for f in files:
-        random += randoms.in_change(*guard.before_after(f))
+        random += order.in_change(*guard.before_after(f))
+    drawn_other = None  # does the order of the random calls stay as it was? Looked up once, when needed
+
+    def other_order():
+        nonlocal drawn_other
+        if drawn_other is None:
+            drawn_other = drawn.problems(files) if random else []
+        return drawn_other
     if random and not unready:
         say("random", "SENSITIVE: %s has an expression with %d random-number calls" % (random[0][0], random[0][2]))
         print("  line %d: %s\n  C++ leaves their order to the compiler, and a change nearby can alter it "
@@ -318,7 +343,7 @@ def main():
     needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
     if unready and a.recipe in REPLAYED:
         pass  # these recipes change the compiled code
-    elif unready and not machine.WINDOWS and by_lines() and not random:
+    elif unready and not machine.WINDOWS and by_lines() and not random:  # drawn.py needs the compiler
         pass  # a replay can show it, no other computer has to compare the compiled code
     elif random and unready and not machine.WINDOWS:
         say("same", "FAIL: only a Windows computer sees whether the order of the random numbers stays the same, "
@@ -327,7 +352,7 @@ def main():
     elif (unready or untested or a.identical) and not machine.WINDOWS:
         evidence = identical.PENDING
         say("same", "pending: a Windows computer compares the compiled code later")
-    elif needed or machine.WINDOWS and a.recipe not in REPLAYED | {"S"} and not any(f.endswith(".h") for f in files):
+    elif needed or machine.WINDOWS and a.recipe not in REPLAYED | {"S"} and not any(f.endswith(".h") and f not in {m.header for m in inside} for f in files):
         reason = detail = ""
         try:
             cc = identical.Compiler()
@@ -347,10 +372,10 @@ def main():
         if reason and untested:
             print("nothing else protects this split: keep the functions together, or test the file first")
             return 1
-        if reason and unready and (random or not by_lines()):
+        if reason and unready and (not by_lines() or other_order()):
             if replayed.SWITCH and not block:
                 print("\n".join(["not executed, or not known to be:"] + ["  " + u for u in unread[:10]]) if unread else
-                      "two random-number calls in one expression: their order is not checked by one replay")
+                      "\n".join(["the order of random-number calls in one expression is not shown to stay the same:"] + ["  " + u for u in other_order()[:10]]))
             print("no test protects this function: revert, or try the step another way")
             return 1
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S", files)
@@ -378,9 +403,11 @@ def main():
             return 1
 
     if unready and not evidence:  # it rests on the runs that execute every line
-        if random:
-            print("two random-number calls in one expression: this kind of evidence does not cover it")
+        if other_order():
+            print("the order of random-number calls in one expression is not shown to stay the same:\n  " + "\n  ".join(other_order()[:10]))
             return 1
+        if random:
+            say("random", "ok, the compiler calls them in the same order as before")
         changed = len([l for l in found if l.runs])
         evidence = "%s, %d changed or added lines, all executed by some of %d runs" % (replayed.EVIDENCE, changed, len(set().union(*[l.runs for l in found])))
         few = replayed.few_noticed(files, {l.function for l in found})
@@ -423,6 +450,8 @@ def main():
         extra = [splits.save()] if a.recipe == "S" else []
         if evidence and evidence != identical.PENDING:
             extra += [log] if log else []
+        if a.recipe == "S" and splits.SHARED:
+            a.note = (a.note + "\n\n" if a.note else "") + "Variables that were static and are shared now: " + ", ".join(splits.SHARED)
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
                 "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,

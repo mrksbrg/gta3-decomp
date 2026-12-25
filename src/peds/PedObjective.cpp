@@ -843,6 +843,15 @@ LeaveVehicle(CPed *ped)
 		ped->SetExitCar(ped->m_pMyVehicle, 0);
 }
 
+static void
+DuckDown(CPed *ped, CAnimBlendAssociation *duckAnim)
+{
+	if (!duckAnim || duckAnim->blendDelta < 0.0f) {
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_DOWN, 4.0f);
+		ped->bIsDucking = true;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1186,10 +1195,7 @@ CPed::ProcessObjective(void)
 					if (bNotAllowedToDuck && bKindaStayInSamePlace) {
 						if (!bIsDucking) {
 							CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
-							if (!duckAnim || duckAnim->blendDelta < 0.0f) {
-								CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_DOWN, 4.0f);
-								bIsDucking = true;
-							}
+							DuckDown(this, duckAnim);
 							break;
 						} else {
 							CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);

@@ -132,6 +132,8 @@ src/core/Cam.cpp,CCam::Process_Cam_On_A_String,8,8,1.00,0
 src/core/Cam.cpp,CCam::FixCamWhenObscuredByVehicle,6,5,0.83,0
 src/core/Cam.cpp,CCam::Process_Player_Fallen_Water,6,6,1.00,0
 src/core/EventList.cpp,CEventList::ReportCrimeForEvent,5,5,1.00,0
+src/core/FileLoader.cpp,CFileLoader::LoadLevel,7,5,0.71,0
+src/core/FileLoader.cpp,CFileLoader::LoadCollisionModel,6,5,0.83,0
 src/core/SurfaceTable.cpp,CSurfaceTable::Initialise,16,16,1.00,0
 src/core/World.cpp,CWorld::GetIsLineOfSightClear,30,16,0.53,0
 src/core/World.cpp,CWorld::TriggerExplosionSectorList,19,14,0.74,0
@@ -152,7 +154,8 @@ src/math/Matrix.cpp,operator*,37,37,1.00,0
 src/math/Matrix.cpp,CMatrix::RotateZ,18,11,0.61,0
 src/math/Matrix.cpp,CMatrix::SetRotate,12,9,0.75,0
 src/math/Matrix.cpp,Invert,6,6,1.00,0
-src/modelinfo/VehicleModelInfo.cpp,CVehicleModelInfo::LoadVehicleColours,14,12,0.86,0
+src/modelinfo/VehicleModelInfo.cpp,CVehicleModelInfo::LoadVehicleColours,22,19,0.86,0
+src/modelinfo/VehicleModelInfo.cpp,CVehicleModelInfo::ChooseVehicleColour,6,4,0.67,0
 src/objects/ObjectData.cpp,CObjectData::Initialise,22,19,0.86,0
 src/peds/Ped.cpp,CPed::ProcessControl,325,188,0.58,93
 src/peds/Ped.cpp,CPed::SetDirectionToWalkAroundObject,125,77,0.62,19
@@ -233,8 +236,10 @@ src/peds/PedFight.cpp,CPed::FightStrike,10,5,0.50,0
 src/peds/PedFight.cpp,CPed::InvestigateEvent,9,5,0.56,0
 src/peds/PedFight.cpp,CPed::SetAttack,6,3,0.50,0
 src/peds/PedFight.cpp,CPed::SpawnFlyingComponent,6,4,0.67,0
-src/peds/PedIK.cpp,CPedIK::MoveLimb,5,3,0.60,0
-src/peds/PedIK.cpp,CPedIK::RotateTorso,5,4,0.80,0
+src/peds/PedIK.cpp,CPedIK::RotateTorso,15,13,0.87,0
+src/peds/PedIK.cpp,CPedIK::MoveLimb,8,6,0.75,0
+src/peds/PedIK.cpp,CPedIK::PointGunInDirectionUsingArm,7,7,1.00,0
+src/peds/PedIK.cpp,CPedIK::PointGunInDirection,6,4,0.67,0
 src/peds/PedObjective.cpp,CPed::ProcessObjective,193,140,0.73,293
 src/peds/PedType.cpp,CPedType::LoadPedData,43,31,0.72,0
 src/peds/PedType.cpp,CPedStats::LoadPedStats,21,15,0.71,0
@@ -245,6 +250,8 @@ src/peds/PlayerPed.cpp,CPlayerPed::PlayerControlZelda,16,11,0.69,0
 src/peds/PlayerPed.cpp,CPlayerPed::ProcessPlayerWeapon,11,9,0.82,0
 src/peds/PlayerPed.cpp,CPlayerPed::ProcessWeaponSwitch,11,10,0.91,0
 src/peds/PlayerPed.cpp,CPlayerPed::RunningLand,6,4,0.67,0
+src/renderer/Clouds.cpp,CClouds::Render,25,25,1.00,0
+src/renderer/Clouds.cpp,CClouds::RenderBackground,10,9,0.90,0
 src/renderer/Coronas.cpp,CCoronas::Render,137,113,0.82,0
 src/renderer/Coronas.cpp,CCoronas::RenderReflections,47,38,0.81,0
 src/renderer/Coronas.cpp,CCoronas::RegisterCorona,15,12,0.80,0
@@ -252,7 +259,16 @@ src/renderer/Coronas.cpp,CCoronas::DoSunAndMoon,10,6,0.60,0
 src/renderer/Coronas.cpp,CCoronas::UpdateCoronaCoors,8,6,0.75,0
 src/renderer/Coronas.cpp,CCoronas::Update,7,6,0.86,0
 src/renderer/Draw.cpp,CDraw::ConvertFOV,6,6,1.00,0
+src/renderer/Particle.cpp,CParticle::Render,23,21,0.91,0
+src/renderer/Particle.cpp,CParticle::Update,18,12,0.67,0
+src/renderer/Particle.cpp,CParticle::AddParticle,15,13,0.87,0
 src/renderer/ParticleMgr.cpp,cParticleSystemMgr::LoadParticleData,12,11,0.92,0
+src/renderer/Renderer.cpp,CRenderer::ScanWorld,13,10,0.77,0
+src/renderer/Renderer.cpp,CRenderer::ScanSectorList_Priority,9,7,0.78,0
+src/renderer/Renderer.cpp,CRenderer::ScanSectorPoly,9,5,0.56,0
+src/renderer/Renderer.cpp,CRenderer::ScanSectorList,8,4,0.50,0
+src/renderer/Renderer.cpp,CRenderer::SetupEntityVisibility,6,3,0.50,0
+src/renderer/Renderer.cpp,LimitFrustumVector,6,5,0.83,0
 src/renderer/Sprite.cpp,CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours,109,88,0.81,1
 src/renderer/Sprite.cpp,CSprite::Set6Vertices2D,96,84,0.88,0
 src/renderer/Sprite.cpp,CSprite::RenderOneXLUSprite_Rotate_Aspect,77,64,0.83,0

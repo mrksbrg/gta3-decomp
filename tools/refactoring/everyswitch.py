@@ -139,6 +139,8 @@ def check(tip, start, jobs, say=print):
     """[(flag, file, compiled before?, [(line, error)])]"""
     t0 = time.time()
     cc = identical.Compiler()
+    cc.learn([], tip)
+    cc.learn([], start)
     shutil.rmtree(WORK, ignore_errors=True)
     base, new = Tree(start), Tree(tip)
     rows = splits.load(tip)

@@ -47,8 +47,24 @@ def fixed(between):
 def free(statement, call):
     """How many calls have another beside them whose order the compiler may choose."""
     spans = [(m.start(), randoms.closing(statement, m.end())) for m in call.finditer(statement)]
-    beside = lambda a, b: a[1] <= b[0] and not fixed(statement[a[1]:b[0]])  # noqa: E731
+    depth, outer = 0, []  # commas outside all brackets: `int a = f(), b = g();` is done one by one
+    for i, c in enumerate(statement):
+        depth += (c in "([{") - (c in ")]}")
+        if c == "," and not depth and not statement.rstrip().endswith("}"):
+            outer.append(i)
+    beside = lambda a, b: a[1] <= b[0] and not fixed(statement[a[1]:b[0]]) and not any(a[1] <= i < b[0] for i in outer)  # noqa: E731
     return sum(1 for a in spans if any(beside(a, b) or beside(b, a) for b in spans))
+
+
+def in_change(before, after):
+    """randoms.in_change(), but only the expressions whose order the compiler chooses."""
+    out = []
+    names, _ = cppscan.changed_functions(before, after)
+    for text in (before, after):
+        text = text.replace("\r\n", "\n")
+        chosen = expressions(text)
+        out += [x for x in randoms.find(text, set(names)) if x[1] in chosen.get(x[0], ())]
+    return out
 
 
 def expressions(text):

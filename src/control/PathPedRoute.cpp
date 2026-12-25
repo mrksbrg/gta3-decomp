@@ -77,23 +77,25 @@ StartPathList(CPedPathNode *pEndPathNode, CPedPathNode *pathNodesList)
 }
 
 static void
+AddNodesOfColumn(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, const int32 column, const uint8 nodeIdY, int32 pathNodeIndex)
+{
+	CPedPath::AddNodeToPathList(&pathNodes[column][nodeIdY], pathNodeIndex + 5, pathNodesList);
+	if (nodeIdY > 0)
+		CPedPath::AddNodeToPathList(&pathNodes[column][nodeIdY - 1], pathNodeIndex + 7, pathNodesList);
+	if (nodeIdY < 39)
+		CPedPath::AddNodeToPathList(&pathNodes[column][nodeIdY + 1], pathNodeIndex + 7, pathNodesList);
+}
+
+static void
 AddNodesAround(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedPathNode *pNode, int32 pathNodeIndex)
 {
 	const uint8 nodeIdX = pNode->nodeIdX;
 	const uint8 nodeIdY = pNode->nodeIdY;
 	if (nodeIdX > 0) {
-		CPedPath::AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY], pathNodeIndex + 5, pathNodesList);
-		if (nodeIdY > 0)
-			CPedPath::AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY - 1], pathNodeIndex + 7, pathNodesList);
-		if (nodeIdY < 39)
-			CPedPath::AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY + 1], pathNodeIndex + 7, pathNodesList);
+		AddNodesOfColumn(pathNodes, pathNodesList, nodeIdX - 1, nodeIdY, pathNodeIndex);
 	}
 	if (nodeIdX < 39) {
-		CPedPath::AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY], pathNodeIndex + 5, pathNodesList);
-		if (nodeIdY > 0)
-			CPedPath::AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY - 1], pathNodeIndex + 7, pathNodesList);
-		if (nodeIdY < 39)
-			CPedPath::AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY + 1], pathNodeIndex + 7, pathNodesList);
+		AddNodesOfColumn(pathNodes, pathNodesList, nodeIdX + 1, nodeIdY, pathNodeIndex);
 	}
 	if (nodeIdY > 0)
 		CPedPath::AddNodeToPathList(&pathNodes[nodeIdX][nodeIdY - 1], pathNodeIndex + 5, pathNodesList);

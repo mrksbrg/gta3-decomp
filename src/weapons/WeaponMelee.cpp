@@ -168,6 +168,24 @@ DefendFromMelee(CPed *victimPed, int32 localDir, bool isBat)
 	victimPed->StartFightDefend(localDir, hitLevel, 10);
 }
 
+static void
+FindSphereHit(CColModel *victimPedCol, const CVector &victimPedPos, const CVector &fireSource, CWeaponInfo *info, CVector &collisionDist, bool &collided)
+{
+	int32 s = 0;
+	while ( s < victimPedCol->numSpheres )
+	{
+		CColSphere *sphere = &victimPedCol->spheres[s];
+		collisionDist = victimPedPos+sphere->center-fireSource;
+
+		if ( SQR(sphere->radius + info->m_fRadius) > collisionDist.MagnitudeSqr() )
+		{
+			collided = true;
+			break;
+		}
+		s++;
+	}
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -207,19 +225,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		{
 			CVector collisionDist;
 
-			int32 s = 0;
-			while ( s < victimPedCol->numSpheres )
-			{
-				CColSphere *sphere = &victimPedCol->spheres[s];
-				collisionDist = victimPedPos+sphere->center-fireSource;
-
-				if ( SQR(sphere->radius + info->m_fRadius) > collisionDist.MagnitudeSqr() )
-				{
-					collided = true;
-					break;
-				}
-				s++;
-			}
+			FindSphereHit(victimPedCol, victimPedPos, fireSource, info, collisionDist, collided);
 
 			if ( !(IsPlayerGettingUp(victimPed)) )
 			{

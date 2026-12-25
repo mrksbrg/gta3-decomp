@@ -2474,3 +2474,68 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPathFind::DoPathSearch,src/control/PathSearch.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathSearch.cpp: CPathFind::DoPathSearch differs; FindDistancesFromTarget is new
+2026-12-24,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPathFind::FindRoadObjectClosestToCoors,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPathFind::FindRoadObjectClosestToCoors,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::Load,src/vehicles/CraneSave.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CraneSave.cpp: CCranes::Load differs
+2026-12-24,,E,CPed::SetExitCar,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalCollision.cpp: DivideStepOfObject is new; CPhysical::ProcessCollision differs
+2026-12-24,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearch.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathSearch.cpp: CPathFind::DoPathSearch differs; CPathFind::FindNodeClosestToCoors differs
+2026-12-24,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearch.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,FireOneInstantHitRound,src/weapons/WeaponRound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponRound.cpp: BleedIfSeen is new; FireOneInstantHitRound differs; FireOneInstantHitRound is gone
+2026-12-24,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioCollisionManager::AddCollisionToRequestedQueue,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,AddNodesAround,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: AddNodesAround is gone; CPedPath::CalcPedRoute differs
+2026-12-24,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
+2026-12-24,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
+2026-12-24,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerWeapon.cpp: CPlayerPed::ProcessPlayerWeapon differs
+2026-12-24,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; ShowM16Shot is new
+2026-12-24,,D,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
+2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: AddBloodOfPed is new; CWeapon::FireInstantHitFromCar differs
+2026-12-24,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionUpdate.cpp: CExplosion::Update differs
+2026-12-24,,E,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: CEntity::GetClump is gone; CPed::PedAnimDoorCloseCB differs; CPed::PedAnimDoorCloseCB is new
+2026-12-24,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,PushWeakPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
+2026-12-24,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
+2026-12-24,,E,CPhysical::RemoveAndAdd,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,"src/entities/PhysicalSectors.cpp CPhysical::RemoveAndAdd: `list` may be unset where InsertIntoList() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-24,,D,CPhysical::Remove,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: DeleteEntries is new; CPhysical::Remove is gone; CPhysical::RemoveAndAdd differs; CPhysical::RemoveAndAdd is gone and 1 more
+2026-12-24,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionUpdate.cpp: CExplosion::Update differs
+2026-12-24,,E,CExplosion::Update,src/weapons/ExplosionUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionUpdate.cpp: CExplosion::Update differs
+2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: ??_C@_0BP@PDMPPHPP@CWeapon?3?3FireInstantHitFromCar@ is gone; ??_C@_0P@CGJGAAHO@FlinchFromShot@ is new; CWeapon::FireInstantHitFromCar differs
+2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPathFind::NewGenerateCarCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::NewGenerateCarCreationCoors differs
+2026-12-24,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs
+2026-12-24,,D,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CPhysical::ApplyTurnForce is new; CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CPhysical::ApplyTurnForce is gone; CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CGeneral::GetRandomNumberInRange is gone; CBoat::ProcessControl differs; CBoat::ProcessControl is gone; __real@3da147ae is new and 5 more
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl is gone; CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: CWeapon::FireInstantHitFromCar differs; CWeapon::FireInstantHitFromCar is gone
+2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: BleedFromShot is new; CWeapon::FireInstantHitFromCar differs; CWeapon::FireInstantHitFromCar is gone

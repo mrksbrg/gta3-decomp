@@ -138,6 +138,55 @@ ShowShotFromCar(CVehicle *shooter, const CVector &source)
 		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
 }
 
+static void
+FlinchFromShot(CPed *victimPed, int32 localDir)
+{
+	victimPed->ClearAttackByRemovingAnim();
+
+	CAnimBlendAssociation *asoc = CAnimManager::AddAnimation(victimPed->GetClump(), ASSOCGRP_STD, AnimationId(ANIM_STD_HITBYGUN_FRONT + localDir));
+	ASSERT(asoc!=nil);
+	asoc->blendAmount = 0.0f;
+	asoc->blendDelta  = 8.0f;
+}
+
+static void
+TraceMiss(CWeaponInfo *info, CVector &source, const CVector &target)
+{
+	float norm = 30.0f/info->m_fRange;
+	CVector traceTarget = (target-source)*norm + source;
+	CBulletTraces::AddTrace(&source, &traceTarget);
+}
+
+static void
+ScatterShot(CVector &target)
+{
+	target += CVector(float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
+						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
+						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f);
+}
+
+static void
+BleedFromShot(CPed *victimPed, CVector pos)
+{
+	pos.z += 0.8f;
+
+	if ( victimPed->GetIsOnScreen() )
+	{
+		if ( CGame::nastyGame )
+		{
+			for ( int32 i = 0; i < 4; i++ )
+			{
+				CVector dir;
+				dir.x = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+				dir.y = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+				dir.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+
+				CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
+			}
+		}
+	}
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -176,9 +225,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 		MoveShotBack(shooter, source, target);
 	}
 
-	target += CVector(float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
-						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
-						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f);
+	ScatterShot(target);
 
 	DoDriveByAutoAiming(FindPlayerPed(), &source, &target);
 
@@ -208,32 +255,11 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 				int32 localDir = victimPed->GetLocalDirection(posOffset);
 
 				victimPed->ReactToAttack(FindPlayerPed());
-				victimPed->ClearAttackByRemovingAnim();
-
-				CAnimBlendAssociation *asoc = CAnimManager::AddAnimation(victimPed->GetClump(), ASSOCGRP_STD, AnimationId(ANIM_STD_HITBYGUN_FRONT + localDir));
-				ASSERT(asoc!=nil);
-				asoc->blendAmount = 0.0f;
-				asoc->blendDelta  = 8.0f;
+				FlinchFromShot(victimPed, localDir);
 
 				victimPed->InflictDamage(shooter, WEAPONTYPE_UZI_DRIVEBY, 3*info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
 
-				pos.z += 0.8f;
-
-				if ( victimPed->GetIsOnScreen() )
-				{
-					if ( CGame::nastyGame )
-					{
-						for ( int32 i = 0; i < 4; i++ )
-						{
-							CVector dir;
-							dir.x = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-							dir.y = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-							dir.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-
-							CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
-						}
-					}
-				}
+				BleedFromShot(victimPed, pos);
 
 				ReportShotPed(victimPed);
 			}
@@ -276,9 +302,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 	}
 	else
 	{
-		float norm = 30.0f/info->m_fRange;
-		CVector traceTarget = (target-source)*norm + source;
-		CBulletTraces::AddTrace(&source, &traceTarget);
+		TraceMiss(info, source, target);
 	}
 
 	if ( shooter == FindPlayerVehicle() )

@@ -695,8 +695,15 @@ def same_place(rel, before, after, state, why=None):
             why.extend(reasons)
     except (ValueError, IndexError, KeyError, RecursionError):
         return {}
-    return {l: frozenset().union(*r) for l, r in found.items()
-            if not JUMP.search(rows[l - 1]) or re.fullmatch(r"\s*return\b[^;]*;\s*", rows[l - 1])}
+    out = {l: frozenset().union(*r) for l, r in found.items() if not isinstance(l, tuple) and
+           (not JUMP.search(rows[l - 1]) or re.fullmatch(r"\s*return\b[^;]*;\s*", rows[l - 1]))}
+    for key, claims in found.items():  # `if(f()) return x;`: only if each `return` in it is accounted for
+        row = rows[key[1] - 1] if isinstance(key, tuple) else ""
+        if row and key[1] not in out and not JUMP.search(re.sub(r"\breturn\b[^;]+;", "", row)):
+            runs = [r for n, r in claims if n == len(re.findall(r"\breturn\b", row))]
+            if runs:
+                out[key[1]] = frozenset().union(*runs)
+    return out
 
 
 def settle(trees, known, calls, more=None):
@@ -1089,7 +1096,7 @@ def show(commit, rel):
 
 # The coverage builds are made with clang, and in these runs the first one plays otherwise than the
 # build that is tested. What only they execute may never run there.
-OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s6_seed1 s6_seed2 s6_seed3 s22_seed1 s22_seed2 s22_seed3 s28_seed1 s29_seed1 s56_seed1 s64_seed1 s64_seed2".split())
+OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s64_seed1 s64_seed2".split())
 
 
 def without(files, runs):
@@ -1147,6 +1154,9 @@ def state(rel, tip):
         commits = history(rel, start, tip)
         if not commits:
             raise splits.Unmatched("%s has no commit" % rel)
+        gone = [k for k, c in enumerate(commits) if not show(c, rel)]
+        if gone and gone[-1] + 1 < len(commits):  # split, reverted, and split again: the last time counts
+            commits = commits[gone[-1] + 1:]
         # the commit before the split; the record names one that is gone if the branch was rebased since
         parent = guard.git("rev-parse", "--verify", "--quiet", commits[0] + "^") or ""
         parent = parent.strip()
@@ -1157,11 +1167,14 @@ def state(rel, tip):
         commits = commits[1:]
     else:
         text, now, commits = show(start, rel), measured(rel, start), history(rel, start, tip)
+    was = {text: now}
     for c in commits:
         after = show(c, rel)
         if after != text:
-            now, _ = carry(rel, text, after, now)
+            # a revert brings back the text, and with it what was known of it
+            now = was[after] if after in was else carry(rel, text, after, now)[0]
             text = after
+            was[text] = now
     if text != show(tip, rel):
         now, _ = carry(rel, text, show(tip, rel), now)
     return now
@@ -1323,8 +1336,13 @@ def check(files, base="HEAD", tip=None, every_unset=True):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning."""
     import identical
+    import members
     problems, gone, new = [], [], []
     base = guard.git("rev-parse", base).strip()
+    try:
+        files = members.without(files, base, tip)
+    except members.Refused as e:
+        problems.append(str(e))
     roots = folders(base, tip)
     for f in files:
         before, after = show(base, f), clean(splits.text_of(f, tip))
