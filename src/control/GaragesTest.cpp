@@ -27,6 +27,14 @@ IsPlayerNotDrivingCar()
 	return false;
 }
 
+static bool
+IsMovingAlongAnyAxis(CVehicle *pVehicle)
+{
+	return Abs(pVehicle->GetSpeed().x) > 0.01f ||
+		Abs(pVehicle->GetSpeed().y) > 0.01f ||
+		Abs(pVehicle->GetSpeed().z) > 0.01f;
+}
+
 bool CGarage::IsStaticPlayerCarEntirelyInside()
 {
 	if(IsPlayerNotDrivingCar())
@@ -36,9 +44,7 @@ bool CGarage::IsStaticPlayerCarEntirelyInside()
 	CVehicle* pVehicle = FindPlayerVehicle();
 	if (IsVehicleOutsideFloor(this, pVehicle))
 		return false;
-	if (Abs(pVehicle->GetSpeed().x) > 0.01f ||
-		Abs(pVehicle->GetSpeed().y) > 0.01f ||
-		Abs(pVehicle->GetSpeed().z) > 0.01f)
+	if (IsMovingAlongAnyAxis(pVehicle))
 		return false;
 	if (pVehicle->GetSpeed().MagnitudeSqr() > SQR(0.01f))
 		return false;
