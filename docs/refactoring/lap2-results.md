@@ -109,6 +109,10 @@
 - 2026-12-23 19:48 PASSED: campaign/lap2-02 at 4cebad262ac9e73505c43a5d02c9cbad7f0ccf95, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
 - 2026-12-23 19:18 PASSED: campaign/lap2-02 at 8835c8a69d91d7cef84202e0d119935441ddb53a, merged with master 48df617ff22229f9df8b1474925865ed1607bdec, 78 of 78
 
+## Trials, newest first
+
+- 2026-12-25 14:05 NOT IDENTICAL `29c7bcb6a836988fd07730efcce9c4f3ab5dc53e` Trial, never to be merged: one order of ProcessObjective in a file of its own: Ped.h may change by the declaration of the one new member function and nothing else
+
 **Splits of files without a mutation score, or with one below 50%, are possible now** (2026-12-23).
 Merge `origin/campaign/win-01`; `step.py --recipe S` then compares the compiled code by itself and
 commits. Every function and variable of the original must be there exactly once in the resulting
