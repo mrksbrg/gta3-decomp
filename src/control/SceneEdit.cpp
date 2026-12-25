@@ -217,6 +217,32 @@ SetCommandColour(int16 nCommandDrawn)
 		CFont::SetColor(CRGBA(193, 164, 120, 255));
 }
 
+static void
+DrawCommandNames(char *str, wchar *wstr)
+{
+	for (int i = 0; i < NUM_COMMANDS_TO_DRAW; i++) {
+		int16 nCommandDrawn = CSceneEdit::m_nCurrentCommand + i - NUM_COMMANDS_TO_DRAW / 2;
+		if (nCommandDrawn >= CSceneEdit::MOVIE_TOTAL_COMMANDS)
+			nCommandDrawn -= (CSceneEdit::MOVIE_TOTAL_COMMANDS - 1);
+		if (nCommandDrawn <= CSceneEdit::MOVIE_DO_NOTHING)
+			nCommandDrawn += (CSceneEdit::MOVIE_TOTAL_COMMANDS - 1);
+		sprintf(str, "%s", pCommandStrings[nCommandDrawn]);
+		AsciiToUnicode(str, wstr);
+		CFont::SetColor(CRGBA(0, 0, 0, 255));
+#ifdef FIX_BUGS
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(COMMAND_NAME_X_RIGHT - SHADOW_OFFSET), SCREEN_SCALE_Y(COMMAND_NAME_Y + SHADOW_OFFSET + i * COMMAND_NAME_HEIGHT), wstr);
+#else
+		CFont::PrintString(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH-COMMAND_NAME_X_RIGHT) + SHADOW_OFFSET, SCREEN_SCALE_FROM_BOTTOM(DEFAULT_SCREEN_HEIGHT-COMMAND_NAME_Y) + SHADOW_OFFSET + i * COMMAND_NAME_HEIGHT, wstr);
+#endif
+		SetCommandColour(nCommandDrawn);
+#ifdef FIX_BUGS
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(COMMAND_NAME_X_RIGHT), SCREEN_SCALE_Y(COMMAND_NAME_Y + i * COMMAND_NAME_HEIGHT), wstr);
+#else
+		CFont::PrintString(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH-COMMAND_NAME_X_RIGHT), SCREEN_SCALE_FROM_BOTTOM(DEFAULT_SCREEN_HEIGHT-COMMAND_NAME_Y) + i * COMMAND_NAME_HEIGHT, wstr);
+#endif
+	}
+}
+
 void CSceneEdit::Draw(void)
 {
 	char str[200];
@@ -281,27 +307,7 @@ void CSceneEdit::Draw(void)
 	CFont::SetFontStyle(FONT_HEADING);
 #endif
 	CFont::SetColor(CRGBA(0, 0, 0, 255));
-	for (int i = 0; i < NUM_COMMANDS_TO_DRAW; i++) {
-		int16 nCommandDrawn = m_nCurrentCommand + i - NUM_COMMANDS_TO_DRAW / 2;
-		if (nCommandDrawn >= MOVIE_TOTAL_COMMANDS)
-			nCommandDrawn -= (MOVIE_TOTAL_COMMANDS - 1);
-		if (nCommandDrawn <= MOVIE_DO_NOTHING)
-			nCommandDrawn += (MOVIE_TOTAL_COMMANDS - 1);
-		sprintf(str, "%s", pCommandStrings[nCommandDrawn]);
-		AsciiToUnicode(str, wstr);
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-#ifdef FIX_BUGS
-		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(COMMAND_NAME_X_RIGHT - SHADOW_OFFSET), SCREEN_SCALE_Y(COMMAND_NAME_Y + SHADOW_OFFSET + i * COMMAND_NAME_HEIGHT), wstr);
-#else
-		CFont::PrintString(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH-COMMAND_NAME_X_RIGHT) + SHADOW_OFFSET, SCREEN_SCALE_FROM_BOTTOM(DEFAULT_SCREEN_HEIGHT-COMMAND_NAME_Y) + SHADOW_OFFSET + i * COMMAND_NAME_HEIGHT, wstr);
-#endif
-		SetCommandColour(nCommandDrawn);
-#ifdef FIX_BUGS
-		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(COMMAND_NAME_X_RIGHT), SCREEN_SCALE_Y(COMMAND_NAME_Y + i * COMMAND_NAME_HEIGHT), wstr);
-#else
-		CFont::PrintString(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH-COMMAND_NAME_X_RIGHT), SCREEN_SCALE_FROM_BOTTOM(DEFAULT_SCREEN_HEIGHT-COMMAND_NAME_Y) + i * COMMAND_NAME_HEIGHT, wstr);
-#endif
-	}
+	DrawCommandNames(str, wstr);
 }
 
 static void
