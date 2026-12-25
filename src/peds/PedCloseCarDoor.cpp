@@ -87,6 +87,12 @@ EndCarJacking(CPed *ped, CAutomobile *veh)
 		veh->bIsBeingCarJacked = false;
 }
 
+static bool
+CannotMoveOver(CPed *ped, CAutomobile *veh)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF && IsDriverSeatTaken(veh);
+}
+
 void
 CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -115,7 +121,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 		if (CanSitDownAtOnce(ped, veh, door)) {
 			PedSetInCarCB(nil, ped);
-		} else if (ped->m_vehDoor == CAR_DOOR_RF && IsDriverSeatTaken(veh)) {
+		} else if (CannotMoveOver(ped, veh)) {
 
 			EndCarJacking(ped, veh);
 
