@@ -235,6 +235,12 @@ StopPlayingTrack(cMusicManager *manager)
 	}
 }
 
+static void
+SetVolumeOfNewTrack()
+{
+	SampleManager.SetStreamedVolumeAndPan(AudioManager.ShouldDuckMissionAudio() ? 25 : 100, 63, FALSE);
+}
+
 bool8
 cMusicManager::ChangeRadioChannel()
 {
@@ -244,7 +250,7 @@ cMusicManager::ChangeRadioChannel()
 			return FALSE;
 		if (!SampleManager.StartStreamedFile(m_nNextTrack, GetTrackStartPos(m_nNextTrack)))
 			return FALSE;
-		SampleManager.SetStreamedVolumeAndPan(AudioManager.ShouldDuckMissionAudio() ? 25 : 100, 63, FALSE);
+		SetVolumeOfNewTrack();
 	}
 	return TRUE;
 }
