@@ -286,6 +286,17 @@ PlaySoundOfHit(CEntity *victim, CColPoint &point)
 	}
 }
 
+static void
+PushBack(CPed *victimPed, const CVector2D &posOffset, bool cantStandup)
+{
+	if ( victimPed->bIsStanding && cantStandup )
+	{
+		ThrowOffFeet(victimPed, posOffset);
+	}
+	else
+		victimPed->ApplyMoveForce(posOffset.x*-2.0f, posOffset.y*-2.0f, 0.0f);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -366,12 +377,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				if ( GotUpJustNow(victimPed) )
 					cantStandup = false;
 
-				if ( victimPed->bIsStanding && cantStandup )
-				{
-					ThrowOffFeet(victimPed, posOffset);
-				}
-				else
-					victimPed->ApplyMoveForce(posOffset.x*-2.0f, posOffset.y*-2.0f, 0.0f);
+				PushBack(victimPed, posOffset, cantStandup);
 
 				if ( cantStandup )
 					victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
