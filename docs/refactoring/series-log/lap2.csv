@@ -500,4 +500,4 @@ lap2-498,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long an
 lap2-499,src/peds/PedCarObjective.cpp,smell smell CPed::EnterCarAsDriver is bumpy and nested,2026-12-26 00:02,431d754909,7.66,2,2026-12-26 00:02,33ad2deb71,8.41,kept
 lap2-500,src/peds/PedMugObjective.cpp,smell smell CPed::MugVictim is nested,2026-12-26 00:03,285a660d39,8.93,1,2026-12-26 00:04,7edf7f86c8,9.53,kept
 lap2-501,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is long and bumpy,2026-12-26 00:05,401514bace,7.08,1,2026-12-26 00:05,d60cdd3a2c,7.08,undone
-lap2-502,src/peds/PedFight.cpp,smell smell CPed::Fight is long and nested,2026-12-26 00:09,bd529f05f1,7.19,,,,,open
+lap2-502,src/peds/PedFight.cpp,smell smell CPed::Fight is long and nested,2026-12-26 00:09,bd529f05f1,7.19,1,2026-12-26 00:10,c8c918b429,7.62,kept
