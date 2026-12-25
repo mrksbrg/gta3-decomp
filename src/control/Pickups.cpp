@@ -154,6 +154,19 @@ HasTimedOut(CPickup *pickup)
 	return !pickup->m_bRemoved && (pickup->m_eType == PICKUP_ONCE_TIMEOUT || pickup->m_eType == PICKUP_MONEY) && CTimer::GetTimeInMilliseconds() > pickup->m_nTimer;
 }
 
+static void
+RespawnPickup(CPickup *pickup)
+{
+	float dist = (FindPlayerCoors().x - pickup->m_vecPos.x) * (FindPlayerCoors().x - pickup->m_vecPos.x) + (FindPlayerCoors().y - pickup->m_vecPos.y) * (FindPlayerCoors().y - pickup->m_vecPos.y);
+	if (IsOutOfReach(pickup, dist)) {
+		pickup->m_pObject = pickup->GiveUsAPickUpObject(-1);
+		if (pickup->m_pObject) {
+			CWorld::Add(pickup->m_pObject);
+			pickup->m_bRemoved = false;
+		}
+	}
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -163,14 +176,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 	if (m_bRemoved) {
 		if (CTimer::GetTimeInMilliseconds() > m_nTimer) {
 			// respawn pickup if we're far enough
-			float dist = (FindPlayerCoors().x - m_vecPos.x) * (FindPlayerCoors().x - m_vecPos.x) + (FindPlayerCoors().y - m_vecPos.y) * (FindPlayerCoors().y - m_vecPos.y);
-			if (IsOutOfReach(this, dist)) {
-				m_pObject = GiveUsAPickUpObject(-1);
-				if (m_pObject) {
-					CWorld::Add(m_pObject);
-					m_bRemoved = false;
-				}
-			}
+			RespawnPickup(this);
 		}
 		return false;
 	}
