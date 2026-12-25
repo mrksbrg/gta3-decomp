@@ -198,6 +198,13 @@ HalveVolumeUnlessPlayer(cAudioManager *audio, uint8 &Vol)
 		Vol >>= 1;
 }
 
+static void
+RestartCounterIfNarrow(bool8 narrowSoundRange, uint8 &iSound)
+{
+	if (narrowSoundRange && iSound > 60)
+		iSound = 21;
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -680,8 +687,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			continue;
 		}
 
-		if (narrowSoundRange && iSound > 60)
-			iSound = 21;
+		RestartCounterIfNarrow(narrowSoundRange, iSound);
 		if (!(params.m_fDistance < maxDist))
 			continue;
 
