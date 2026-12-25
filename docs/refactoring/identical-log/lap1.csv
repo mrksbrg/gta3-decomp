@@ -1666,3 +1666,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,DisplayGameDebugText,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp:740 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS. Other settings do not prove it either: 262143 combinations of AUDIO_MSS, AUDIO_OAL, DEBUG, DRAW_GAME_VERSION_TEXT, FINAL, FIX_BUGS, MASTER, RWLIBS, RW_D3D9, RW_GL3, USE_OUR_VERSIONING, _DEBUG, _WIN32, _WIN64, __APPLE__, __FreeBSD__, __LP64__, __linux__: more than 32"
 2026-12-25,,E,DoFade,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,D,CWorld::ClearScanCodes,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CGame::InitialiseOnceAfterRW,src/core/Game.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Game.cpp:377 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #if GTA_VERSION > GTA3_PS2_160. Other settings do not prove it either: config.h does not define AUDIO_OAL"
+2026-12-25,,P,CGame::InitialiseOnceAfterRW,src/core/Game.cpp,identical,19.44.35230,d06a7ceb3560,
