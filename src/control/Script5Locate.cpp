@@ -345,6 +345,15 @@ Is3DLocateCharCommand(int32 command)
 	return b3D;
 }
 
+static void
+DecideByStoppedPed(CPed* pPed, bool& result, bool& decided)
+{
+	if (!CTheScripts::IsPedStopped(pPed)) {
+		result = false;
+		decided = true;
+	}
+}
+
 void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -355,10 +364,7 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 	script_assert(pPed);
 	CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 	if (IsStoppedLocateCharCommand(command)) {
-		if (!CTheScripts::IsPedStopped(pPed)) {
-			result = false;
-			decided = true;
-		}
+		DecideByStoppedPed(pPed, result, decided);
 	}
 	X = *(float*)&ScriptParams[1];
 	Y = *(float*)&ScriptParams[2];
