@@ -500,6 +500,14 @@ StandsUpFromDucking(CPed *ped)
 	return false;
 }
 
+static void
+FinishAttack(CPed *ped)
+{
+	ped->ClearLookFlag();
+	ped->bObjectiveCompleted = true;
+	ped->SetMoveAnim();
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -509,9 +517,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 		return true;
 	}
 	if (!m_pedInObjective || m_pedInObjective->DyingOrDead()) {
-		ClearLookFlag();
-		bObjectiveCompleted = true;
-		SetMoveAnim();
+		FinishAttack(this);
 		return true;
 	}
 	if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
