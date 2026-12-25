@@ -234,6 +234,13 @@ HoldWheelOnGround(CAutomobile *car, CColModel *colModel, int wheel, float height
 	}
 }
 
+static void
+SetSuspensionLength(CAutomobile *car, int wheel, float springLength, float lineLength)
+{
+	car->m_aSuspensionSpringLength[wheel] = springLength;
+	car->m_aSuspensionLineLength[wheel] = lineLength;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -288,8 +295,7 @@ CAutomobile::HydraulicControl(void)
 			specialColModel->lines[i].p0 = pos;
 			pos.z -= normalLineLength;
 			specialColModel->lines[i].p1 = pos;
-			m_aSuspensionSpringLength[i] = normalSpringLength;
-			m_aSuspensionLineLength[i] = normalLineLength;
+			SetSuspensionLength(this, i, normalSpringLength, normalLineLength);
 
 			KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 		}
@@ -329,8 +335,7 @@ CAutomobile::HydraulicControl(void)
 				specialColModel->lines[i].p0 = pos;
 				pos.z -= normalLineLength;
 				specialColModel->lines[i].p1 = pos;
-				m_aSuspensionSpringLength[i] = normalSpringLength;
-				m_aSuspensionLineLength[i] = normalLineLength;
+				SetSuspensionLength(this, i, normalSpringLength, normalLineLength);
 
 				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 			}
@@ -346,8 +351,7 @@ CAutomobile::HydraulicControl(void)
 				specialColModel->lines[i].p0 = pos;
 				pos.z -= extendedLineLength;
 				specialColModel->lines[i].p1 = pos;
-				m_aSuspensionSpringLength[i] = extendedSpringLength;
-				m_aSuspensionLineLength[i] = extendedLineLength;
+				SetSuspensionLength(this, i, extendedSpringLength, extendedLineLength);
 
 				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 
@@ -386,8 +390,7 @@ CAutomobile::HydraulicControl(void)
 				pos.z -= lineLength;
 				KeepLargestMove(specialColModel->lines[i].p1.z, pos.z, maxDelta);
 				specialColModel->lines[i].p1 = pos;
-				m_aSuspensionSpringLength[i] = springLength;
-				m_aSuspensionLineLength[i] = lineLength;
+				SetSuspensionLength(this, i, springLength, lineLength);
 
 				HoldWheelOnGround(this, specialColModel, i, wheelPositions[i], oldZ);
 			}
@@ -415,8 +418,7 @@ CAutomobile::HydraulicControl(void)
 				pos.z -= lineLength;
 				KeepLargestMove(specialColModel->lines[i].p1.z, pos.z, maxDelta);
 				specialColModel->lines[i].p1 = pos;
-				m_aSuspensionSpringLength[i] = springLength;
-				m_aSuspensionLineLength[i] = lineLength;
+				SetSuspensionLength(this, i, springLength, lineLength);
 
 				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 			}
