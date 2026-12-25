@@ -415,6 +415,14 @@ IsSlowAtFixedEntity(CPhysical *A, CEntity *B)
 	return !(A->m_vecMoveSpeed.MagnitudeSqr() > 0.1 || !(B->IsBuilding() || ((CPhysical*)B)->bInfiniteMass));
 }
 
+#if GTA_VERSION >= GTA3_PC_11
+static bool
+CanComeToRest(CPhysical *body)
+{
+	return body->IsObject() || body->IsVehicle() && (body->GetUp().z < -0.3f || ((CVehicle*)body)->IsBike() && (body->GetStatus() == STATUS_ABANDONED || body->GetStatus() == STATUS_WRECKED));
+}
+#endif
+
 bool
 CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
@@ -437,7 +445,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 		if(normalSpeed < 0.0f){
 			float minspeed = 1.3f*GRAVITY * CTimer::GetTimeStep();
 #if GTA_VERSION >= GTA3_PC_11
-			if ((IsObject() || IsVehicle() && (GetUp().z < -0.3f || ((CVehicle*)this)->IsBike() && (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED))) &&
+			if (CanComeToRest(this) &&
 #else
 			if((IsObject() || IsVehicle() && GetUp().z < -0.3f) &&
 #endif
