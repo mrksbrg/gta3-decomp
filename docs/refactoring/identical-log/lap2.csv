@@ -2682,3 +2682,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
 2026-12-25,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35230,d06a7ceb3560,src/objects/ParticleObjectUpdate.cpp:309 is outside functions and no plain declaration: #ifdef PC_PARTICLE
 2026-12-25,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35230,d06a7ceb3560,src/objects/ParticleObjectUpdate.cpp:309 is outside functions and no plain declaration: #ifdef PC_PARTICLE
+2026-12-25,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartAttack.cpp: AttackVictim is new; RunAttackAnim is gone; CPed::SetAttack differs
