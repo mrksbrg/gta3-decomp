@@ -174,3 +174,4 @@ lap1-168,src/core/CameraProcess.cpp,function CCamera::Process,2026-12-25 00:04,c
 lap1-169,src/core/CameraProcess.cpp,smell Complex Conditional,2026-12-25 00:06,9fc3de3725,4.88,3,2026-12-25 00:07,aa43a30f35,5.1,kept
 lap1-170,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 10:19,5c8c9c285f,7.43,0,2026-12-25 10:21,1e31282283,7.43,undone
 lap1-171,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 10:34,d40978b86b,7.43,0,2026-12-25 10:35,dd033267e9,7.43,undone
+lap1-172,src/peds/PedFall.cpp,function CPed::SetDie,2026-12-25 12:55,0d1184051e,7.57,,,,,open
