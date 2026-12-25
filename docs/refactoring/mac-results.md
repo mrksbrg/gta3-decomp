@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 19:23 IDENTICAL `d4100a1b08647d0f4c12754dc571151c56ff8332` refactor(Skidmarks): simplify CSkidmarks::RegisterOne
 - 2026-12-25 19:23 IDENTICAL `9339e2bf18173839adaca358ed3f5c8363e0ab0a` refactor(Skidmarks): simplify CSkidmarks::RegisterOne
 - 2026-12-25 19:23 NOT IDENTICAL `0a4088de70ad5067a96f00d0065e244109e42985` refactor(MessageInsert): simplify IsKeyToken: not the same code in src/text/MessageInsert.cpp: CMessages::InsertPlayerControlKeysInString differs; CMessages::InsertPlayerControlKeysInString is gone
 - 2026-12-25 19:23 NOT IDENTICAL `40670c79610a5cf4074989460e1b816ebb44bf87` refactor(ParticleRender): simplify CParticle::Render: not the same code in src/renderer/ParticleRender.cpp: CParticle::Render differs; RenderParticleSystem is new
