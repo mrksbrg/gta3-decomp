@@ -96,6 +96,14 @@ LiesInReach(float angleDiff, float distance)
 	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
 }
 
+static void
+RememberPedInFront(CPed *currentPed, float angleDiff, bool &foundBelow, CPed *&pedBelow)
+{
+	if (angleDiff < DEGTORAD(75.0f)) {
+		RememberFirst(foundBelow, pedBelow, currentPed);
+	}
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -143,9 +151,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 			pedBelow = currentPed;
 			break;
 		} else {
-			if (angleDiff < DEGTORAD(75.0f)) {
-				RememberFirst(foundBelow, pedBelow, currentPed);
-			}
+			RememberPedInFront(currentPed, angleDiff, foundBelow, pedBelow);
 		}
 	}
 
