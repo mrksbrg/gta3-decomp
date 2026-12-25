@@ -71,6 +71,22 @@ LeaveSeat(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+FleeFromCar(CPed *ped, CVehicle *veh)
+{
+	ped->bFleeAfterExitingCar = false;
+	ped->SetFlee(veh->GetPosition(), 12000);
+	ped->bUsePedNodeSeek = true;
+	ped->m_pNextPathNode = nil;
+	if (CGeneral::GetRandomNumber() & 1 || ped->m_pedStats->m_fear > 70) {
+		ped->SetMoveState(PEDMOVE_SPRINT);
+		ped->Say(SOUND_PED_FLEE_SPRINT);
+	} else {
+		ped->SetMoveState(PEDMOVE_RUN);
+		ped->Say(SOUND_PED_FLEE_RUN);
+	}
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -108,17 +124,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 		veh = ped->m_pMyVehicle;
 		if (ped->bFleeAfterExitingCar && veh) {
-			ped->bFleeAfterExitingCar = false;
-			ped->SetFlee(veh->GetPosition(), 12000);
-			ped->bUsePedNodeSeek = true;
-			ped->m_pNextPathNode = nil;
-			if (CGeneral::GetRandomNumber() & 1 || ped->m_pedStats->m_fear > 70) {
-				ped->SetMoveState(PEDMOVE_SPRINT);
-				ped->Say(SOUND_PED_FLEE_SPRINT);
-			} else {
-				ped->SetMoveState(PEDMOVE_RUN);
-				ped->Say(SOUND_PED_FLEE_RUN);
-			}
+			FleeFromCar(ped, veh);
 			startedToRun = true;
 
 			// This is not a good way to do this...
