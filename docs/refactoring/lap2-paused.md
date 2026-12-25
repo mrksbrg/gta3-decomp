@@ -71,7 +71,6 @@ their whole result.
 | `src/peds/PedFight.cpp` | `Fight` chooses the next move in one block of 200 lines; a helper for the parts that only scripted fights use compiles differently, and no run executes them |
 | `src/peds/PlayerControl.cpp` | the three loops of `CPlayerPed::ProcessWeaponSwitch` end with a `goto`; they stay out unless the owner asks for them |
 | `src/audio/sampman_miles.cpp` | stands inside `AUDIO_MSS`; waits for a check that can compile it |
-| `src/peds/PedAttack.cpp`, `src/peds/PedStartAttack.cpp`, `src/peds/PedFight.cpp`, `src/peds/PedStartFight.cpp` | each has its own copy of `CheckForPedsOnGroundToAttack`; it waits for a step that lets them share one |
 | `src/vehicles/CarHit.cpp` | one helper for the four doors compiles differently, and it needs a new `struct` for its arguments |
 | `src/vehicles/CarHydraulics.cpp` | two helpers for the four wheels are in (8.09 to 8.16), shown by replayed lines; larger parts take six or seven arguments |
 | `src/weapons/WeaponProjectile.cpp` | a name for the camera modes in first person (8.54 to 9.24) compiles differently, and not all modes are executed |
@@ -87,6 +86,26 @@ their whole result.
 | `src/collision/TempColModels.cpp` | nothing: many blocks of `CTempColModels::Initialise` can become helpers |
 | `src/peds/PedInvestigate.cpp`, `src/peds/PedLeader.cpp`, `src/peds/PedAlignToCar.cpp`, `src/vehicles/CarDoorAnim.cpp`, `src/objects/ParticleObjectUpdate.cpp`, `src/renderer/GlassPane.cpp`, `src/entities/PhysicalSectorList.cpp` | the helpers that can be proved lower the score, because each is still complicated itself |
 | `src/peds/PlayerMove.cpp`, `src/peds/PlayerProcess.cpp`, `src/peds/PedAttack.cpp`, `src/peds/PedStartAttack.cpp`, `src/weapons/WeaponImpact.cpp`, `src/peds/PedHitByCar.cpp`, `src/control/PathLinks.cpp` | the larger blocks compile differently and hold lines that no run executes |
+
+## New runs for these files
+
+Added on 2026-12-25 on the branch campaign/lap2-tools. Steps that need them can be tried again as
+soon as the map of executed lines includes them.
+
+| Run | Files whose lines it executes |
+| --- | --- |
+| s89 `rolldoor` | `src/vehicles/CarDoorAnim.cpp` |
+| s90 `runover` | `src/peds/PedHitByCar.cpp` |
+| s91 `smash` | `src/objects/ObjectDamage.cpp` |
+| s92 `bullets` | `src/weapons/BulletInfo.cpp` |
+| s93 `roadblocks` | the road blocks of the police and the army |
+| s94 `adrenaline` | `src/peds/PedFightStrike.cpp`, `src/peds/PlayerProcess.cpp` |
+| s95 `opendoors` | `src/peds/PedAlignToCar.cpp`, `src/vehicles/CarDoorAnim.cpp` |
+| s96 `shots` | `src/weapons/WeaponImpact.cpp` |
+| s97 `rub`, `meet` | `src/entities/PhysicalForces.cpp`, `src/peds/PedCollide.cpp` |
+| s98 `brawl` | `src/peds/PedFight.cpp`, `src/peds/PedFightHit.cpp` |
+| s99 `signs` | `src/renderer/FluffScrollBar.cpp`, `src/renderer/FluffClocks.cpp` |
+| s100 `effects`, `glass` | `src/objects/ParticleObjectUpdate.cpp`, `src/renderer/Glass.cpp`, `src/renderer/GlassPane.cpp` |
 
 ## Steps that stay in
 
