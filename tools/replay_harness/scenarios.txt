@@ -180,6 +180,7 @@ freeroam,attack
 # Blows on every piece of parked cars, light and hard ones.
 freeroam,dents
 # leave out: s109_seed2 s109_seed3
-# Peds hurt by every kind of weapon at every part of the body, and objects that break.
+# s113, once s110 to s112 stand before it: peds hurt by every kind of weapon at every part of the body, and objects
+# that break.
 freeroam,wounds
-# leave out: s110_seed2 s110_seed3
+# leave out: s113_seed2 s113_seed3
