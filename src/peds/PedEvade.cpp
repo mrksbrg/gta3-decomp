@@ -111,6 +111,31 @@ CanSeeDanger(CPhysical *reason, uint8 animType, float neededTurn, bool vehPresse
 	return neededTurn <= DEGTORAD(90.0f) || reason->GetModelIndex() == MI_RCBANDIT || vehPressedHorn || animType != 0;
 }
 
+static float
+GetDirectionAwayFromDanger(CPhysical *reason, float angleToFace)
+{
+	float dangerDirection = CGeneral::GetRadianAngleBetweenPoints(
+		reason->m_vecMoveSpeed.x, reason->m_vecMoveSpeed.y,
+		0.0f, 0.0f);
+
+	// Let's turn our back to the "reason"
+	angleToFace += PI;
+
+	if (angleToFace > PI)
+		angleToFace -=  TWOPI;
+
+	// We don't want to run towards car's direction
+	float dangerZone = angleToFace - dangerDirection;
+	dangerZone = CGeneral::LimitRadianAngle(dangerZone);
+
+	// So, add or subtract 90deg (jump to left/right) according to that
+	if (dangerZone > 0.0f)
+		angleToFace = dangerDirection - HALFPI;
+	else
+		angleToFace = dangerDirection + HALFPI;
+	return angleToFace;
+}
+
 void
 CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 {
@@ -145,25 +170,7 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 			stepAnim = ANIM_STD_HAILTAXI;
 		} else {
 
-			float dangerDirection = CGeneral::GetRadianAngleBetweenPoints(
-				reason->m_vecMoveSpeed.x, reason->m_vecMoveSpeed.y,
-				0.0f, 0.0f);
-
-			// Let's turn our back to the "reason"
-			angleToFace += PI;
-
-			if (angleToFace > PI)
-				angleToFace -=  TWOPI;
-
-			// We don't want to run towards car's direction
-			float dangerZone = angleToFace - dangerDirection;
-			dangerZone = CGeneral::LimitRadianAngle(dangerZone);
-
-			// So, add or subtract 90deg (jump to left/right) according to that
-			if (dangerZone > 0.0f)
-				angleToFace = dangerDirection - HALFPI;
-			else
-				angleToFace = dangerDirection + HALFPI;
+			angleToFace = GetDirectionAwayFromDanger(reason, angleToFace);
 
 			stepAnim = ANIM_STD_NUM;
 			if (animType == 0 || animType == 1)
