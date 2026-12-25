@@ -917,11 +917,14 @@ def wrongly_opened(before, parts, opened):
 
 def only_read(text, name):
     """Does this text use the table `name` only as `Call(name[i], ...)`, never with a cast or an address? The type of
-    the parameter then decides whether it can be written, and the compiler knows that."""
+    the parameter then decides whether it can be written, and the compiler knows that. The index may have brackets
+    of its own, `name[table[1] % 3]`, but it sets nothing."""
     code = cppscan.blank(text)
     for m in re.finditer(r"\b%s\b" % re.escape(name), code):
-        if not re.search(r"(?:\b(?!return\b|if\b|while\b|sizeof\b|switch\b)[A-Za-z_]\w*\s*\(|,)\s*$", code[:m.start()]) \
-                or not re.match(r"\s*\[[^][]*\]\s*[,)]", code[m.end():]):
+        index = re.match(r"\s*\[((?:[^][]|\[[^][]*\])*)\]\s*[,)]", code[m.end():])
+        if not index or re.search(r"\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=", index.group(1)):
+            return False
+        if not re.search(r"(?:\b(?!return\b|if\b|while\b|sizeof\b|switch\b)[A-Za-z_]\w*\s*\(|,)\s*$", code[:m.start()]):
             return False
     return True
 

@@ -59,6 +59,12 @@ def words(text):
             for m in WORD.finditer(text.replace("\r\n", "\n")) if m.group(1)]
 
 
+def lines_of(text):
+    """The line of each of these words, the first one is 0."""
+    text = text.replace("\r\n", "\n")
+    return [text.count("\n", 0, m.start()) for m in WORD.finditer(text) if m.group(1)]
+
+
 AWAY = "#"  # a word in a branch that is not read
 BRANCH = re.compile(r"# ?(ifdef|ifndef|if|elif|else|endif)\b")
 MOST_VERSIONS = 64
@@ -225,6 +231,11 @@ def leaves(t):
 
 def turned(t):
     """(the words that the new function has to have, does it return bool?) for the statements of a case."""
+    return turned_from(t)[:2]
+
+
+def turned_from(t):
+    """The same, and for each of the new words the place of the one it stands for, `true` for its `break`."""
     places, becomes, gives = None, {}, VALUE if valued(t) else "return" in t
     for v in every(t):
         at = inner(v)
@@ -234,10 +245,10 @@ def turned(t):
         for k, w in zip(at, turned_version([v[k] for k in at], gives)):
             if v[k] != AWAY and becomes.setdefault(k, w) != w:
                 raise Refused("the branches of an #if disagree about what a `%s` leaves" % t[k])
-    out = [w for k in places for w in becomes[k]]
+    out, comes_from = [w for k in places for w in becomes[k]], [k for k in places for _ in becomes[k]]
     if not gives and out[-2:] == ["return", ";"]:
         out = out[:-2]
-    return out, gives
+    return out, gives, comes_from[:len(out)]
 
 
 def turned_version(t, gives):
@@ -363,8 +374,9 @@ def ends_in_return(t):
     return ends_in_return(last[1:-1]) if last[:1] == ["{"] else last[:1] == ["return"]
 
 
-def compare(old, new, helper, name):
-    """The words of the case labels. `old`, `new`: the function with the switch, `helper`: the new one's text."""
+def compare(old, new, helper, name, pairs=None):
+    """The words of the case labels. `old`, `new`: the function with the switch, `helper`: the new one's text.
+    `pairs` gets {line of `helper`: lines of `old` whose words it has}, both from 0."""
     a, b, h = words(old), words(new), words(helper)
     at = [k for k, w in enumerate(b) if w == name]
     if len(at) != 1:
@@ -391,7 +403,7 @@ def compare(old, new, helper, name):
         raise Refused("something else changed behind the call, or the call stands for a part of the case")
     if not all(leaves(v) for v in every(a[inside:last])):
         raise Refused("the case may run on into the next one")
-    right, gives = turned(a[inside:last])
+    right, gives, comes_from = turned_from(a[inside:last])
     if (gives == VALUE) != hands:
         raise Refused("the case returns literals, so the call is `return %s(...);`" % name if gives == VALUE else "the case returns no literal on every way")
     if not hands and gives != asks:
@@ -418,10 +430,21 @@ def compare(old, new, helper, name):
     if got != right:
         n = next((i for i, (x, y) in enumerate(zip(got + [""], right + [""])) if x != y), min(len(got), len(right)))
         raise Refused("not the words of the case: `%s` instead of `%s`" % (" ".join(got[n:n + 8]), " ".join(right[n:n + 8])))
+    if pairs is not None:
+        theirs, mine = lines_of(old), lines_of(helper)
+        for n, k in enumerate(comes_from):
+            pairs.setdefault(mine[head_end + 1 + n], set()).add(theirs[inside + k])
     return " ".join(a[first:inside])
 
 
-def look(before, after, full):
+def lines_from(before, after, full):
+    """{line of `after`, in the new member function `full`: lines of `before` whose words it has}."""
+    found = {}
+    look(before, after, full, found)
+    return found
+
+
+def look(before, after, full, pairs=None):
     """The labels of the case that the new member function `full` stands for. `before`, `after`: the .cpp file."""
     old = {}
     for f in cppscan.functions(before.replace("\r\n", "\n")):
@@ -434,7 +457,11 @@ def look(before, after, full):
         raise Refused("%s has to be new and called by one function that was there before" % full)
     if users[0].name.split("::")[:-1] != full.split("::")[:-1]:
         raise Refused("%s is not of the class of %s" % (full, users[0].name))
-    return compare(old[users[0].name].text, users[0].text, helper[0].text, name)
+    here = {}
+    said = compare(old[users[0].name].text, users[0].text, helper[0].text, name, here)
+    if pairs is not None:
+        pairs.update({helper[0].start + n: {old[users[0].name].start + k for k in ks} for n, ks in here.items()})
+    return said
 
 
 def check(files, base="HEAD", tip=None):
