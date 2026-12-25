@@ -1567,3 +1567,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,M,CPedIK::MoveLimb,src/peds/PedIK.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedIK.cpp: CPedIK::MoveLimb differs
 2026-12-25,,E,CPedIK::LookInDirection,src/peds/PedIK.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedIK.cpp: CPedIK::LookInDirection differs
 2026-12-25,,E,CPedIK::PointGunInDirectionUsingArm,src/peds/PedIK.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,void CRecordDataForChase::SaveOrRetrieveDataForThisFrame,src/control/Record.cpp,identical,19.44.35230,d06a7ceb3560,

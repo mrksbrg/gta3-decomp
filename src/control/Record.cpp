@@ -202,6 +202,13 @@ void CRecordDataForChase::Init(void)
 	AnimStartTime = 0;
 }
 
+static void
+WriteVector(int fid, const CVector &vec)
+{
+	sprintf(gString, "%f %f %f\n", vec.x, vec.y, vec.z);
+	CFileMgr::Write(fid, gString, strlen(gString) - 1);
+}
+
 void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
 {
 	switch (Status) {
@@ -233,14 +240,10 @@ void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
 			CVector right = CVector(pState->rightX, pState->rightY, pState->rightZ) / INT8_MAX;
 			CVector forward = CVector(pState->forwardX, pState->forwardY, pState->forwardZ) / INT8_MAX;
 			CVector up = CrossProduct(right, forward);
-			sprintf(gString, "%f %f %f\n", pState->pos.x, pState->pos.y, pState->pos.z);
-			CFileMgr::Write(fid2, gString, strlen(gString) - 1);
-			sprintf(gString, "%f %f %f\n", right.x, right.y, right.z);
-			CFileMgr::Write(fid2, gString, strlen(gString) - 1);
-			sprintf(gString, "%f %f %f\n", forward.x, forward.y, forward.z);
-			CFileMgr::Write(fid2, gString, strlen(gString) - 1);
-			sprintf(gString, "%f %f %f\n", up.x, up.y, up.z);
-			CFileMgr::Write(fid2, gString, strlen(gString) - 1);
+			WriteVector(fid2, pState->pos);
+			WriteVector(fid2, right);
+			WriteVector(fid2, forward);
+			WriteVector(fid2, up);
 		}
 		CFileMgr::CloseFile(fid2);
 	}
