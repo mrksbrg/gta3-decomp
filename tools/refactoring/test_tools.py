@@ -3797,6 +3797,7 @@ class Space(unittest.TestCase):
                 self.assertEqual(sorted(names), sorted(here))
                 for f in names[::40]:
                     self.assertEqual(identical.read(folder, f), guard.git("show", "%s:%s" % (commit, f)).replace("\r\n", "\n"))
+            os.makedirs(os.path.join(root, "build"))  # the compiler is started there
             parts = {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d.startswith("part_")}
             identical.prune(0)
             self.assertEqual(parts, {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base)})  # only the joints are gone

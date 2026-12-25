@@ -681,13 +681,16 @@ def remove(folder):
     if not re.match(JOINED, os.path.basename(folder)):
         shutil.rmtree(folder, ignore_errors=True)
         return
+    gone = folder if ".tmp" in os.path.basename(folder) else "%s.tmp%s" % (folder, worker())
     try:
-        for d in glob.glob(os.path.join(folder, "src", "*")):
+        if gone != folder:
+            os.rename(folder, gone)  # at once: half of a folder would be taken for a whole one
+        for d in glob.glob(os.path.join(gone, "src", "*")):
             (os.remove if os.path.isfile(d) else os.rmdir)(d)  # rmdir() removes a joint and fails on a folder with files
-        os.rmdir(os.path.join(folder, "src"))
-        os.rmdir(folder)
+        os.rmdir(os.path.join(gone, "src"))
     except OSError:  # still open somewhere, or another session does the same
-        pass
+        return
+    shutil.rmtree(gone, ignore_errors=True)  # no joints are left in it, only what the compiler was started in
 
 
 JOINED = "joined_[0-9a-f]{16}"
@@ -1125,7 +1128,7 @@ def check_commits(cc, commits):
         except (Refused, dead.Refused) as e:
             return files, str(e)
         finally:
-            prune(4 * AT_ONCE)
+            prune(4 * AT_ONCE, 3600)  # comparing a split takes longer than many other steps
     bad = []
     with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
         found = pool.map(one, commits)
