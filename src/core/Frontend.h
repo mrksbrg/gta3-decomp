@@ -801,6 +801,7 @@ public:
 	void PickNewPlayerColour();
 	void PrintBriefs();
 	static void PrintErrorMessage();
+	float FindAlphaOfStatLine(float y);
 	void PrintStats();
 	void Process();
 	void ProcessButtonPresses();
