@@ -109,6 +109,19 @@ CMessages::InsertStringInString(wchar *str1, wchar *str2)
 		str1[i++] = '\0';
 }
 
+#ifdef GTA_PC_CONTROLS
+static bool
+IsKeyToken(wchar *str, int32 i)
+{
+#ifdef MORE_LANGUAGES
+	return (CFont::IsJapanese() && str[i] == (0x8000 | '~') && str[i + 1] == (0x8000 | 'k') && str[i + 2] == (0x8000 | '~')) ||
+		(!CFont::IsJapanese() && str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~');
+#else
+	return str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~';
+#endif
+}
+#endif
+
 void
 CMessages::InsertPlayerControlKeysInString(wchar *str)
 {
@@ -123,12 +136,7 @@ CMessages::InsertPlayerControlKeysInString(wchar *str)
 
 	wchar *_outstr = outstr;
 	for (i = 0; i < strSize;) {
-#ifdef MORE_LANGUAGES
-		if ((CFont::IsJapanese() && str[i] == (0x8000 | '~') && str[i + 1] == (0x8000 | 'k') && str[i + 2] == (0x8000 | '~')) ||
-			(!CFont::IsJapanese() && str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~')) {
-#else
-		if (str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~') {
-#endif
+		if (IsKeyToken(str, i)) {
 			i += 4;
 			bool done = false;
 			for (int32 cont = 0; cont < MAX_CONTROLLERACTIONS && !done; cont++) {
