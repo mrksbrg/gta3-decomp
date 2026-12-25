@@ -363,6 +363,34 @@ IsOutOfBreath(CPlayerPed *player)
 		nil, true, false, false, false, false, false);
 }
 
+static void
+RestartAnimsAfterReset(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	if (player->bResetWalkAnims) {
+		RestartMoveAnims(curWalkAssoc, curRunAssoc, curSprintAssoc);
+		player->bResetWalkAnims = false;
+	}
+}
+
+static void
+BlendMoveAnims(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *&curSprintAssoc, CAnimBlendAssociation *curWalkStartAssoc)
+{
+	if (curSprintAssoc && IsNotSprinting(player)) {
+		// Stop sprinting in various conditions
+		StopSprinting(player, curWalkAssoc, curRunAssoc, curSprintAssoc);
+
+	} else if (curWalkStartAssoc) {
+		// Walk start and walk/run shouldn't run at the same time
+		StopWalkAndRun(curWalkAssoc, curRunAssoc);
+
+	} else if (player->m_nMoveState == PEDMOVE_SPRINT) {
+		SprintOrStartSprint(player, curWalkAssoc, curRunAssoc, curSprintAssoc);
+		player->UseSprintEnergy();
+	} else {
+		BlendWalkAndRun(player, curWalkAssoc, curRunAssoc);
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -373,10 +401,7 @@ CPlayerPed::SetRealMoveAnim(void)
 	CAnimBlendAssociation *curIdleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
 	CAnimBlendAssociation *curRunStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
 	CAnimBlendAssociation *curRunStopRAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-	if (bResetWalkAnims) {
-		RestartMoveAnims(curWalkAssoc, curRunAssoc, curSprintAssoc);
-		bResetWalkAnims = false;
-	}
+	RestartAnimsAfterReset(this, curWalkAssoc, curRunAssoc, curSprintAssoc);
 
 	FindOtherIdleAnim(this, curIdleAssoc);
 
@@ -439,20 +464,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			EndWalkStart(curWalkAssoc, curRunAssoc, curWalkStartAssoc);
 			StopSprintWhenTired(this, curSprintAssoc, curWalkStartAssoc);
 
-			if (curSprintAssoc && IsNotSprinting(this)) {
-				// Stop sprinting in various conditions
-				StopSprinting(this, curWalkAssoc, curRunAssoc, curSprintAssoc);
-
-			} else if (curWalkStartAssoc) {
-				// Walk start and walk/run shouldn't run at the same time
-				StopWalkAndRun(curWalkAssoc, curRunAssoc);
-
-			} else if (m_nMoveState == PEDMOVE_SPRINT) {
-				SprintOrStartSprint(this, curWalkAssoc, curRunAssoc, curSprintAssoc);
-				UseSprintEnergy();
-			} else {
-				BlendWalkAndRun(this, curWalkAssoc, curRunAssoc);
-			}
+			BlendMoveAnims(this, curWalkAssoc, curRunAssoc, curSprintAssoc, curWalkStartAssoc);
 		}
 	}
 	ProcessAdrenaline(this, curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc);

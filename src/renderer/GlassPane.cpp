@@ -255,6 +255,48 @@ CGlass::FindFreePane(void)
 	return nil;
 }
 
+static void
+TurnPaneRandomly(CFallingGlassPane *pane)
+{
+	pane->m_vecTurn.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+	pane->m_vecTurn.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+	pane->m_vecTurn.z = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+}
+
+static void
+SetTimeOfFall(CFallingGlassPane *pane, uint32 type, const CVector &point)
+{
+	switch ( type )
+	{
+		case 0:
+			pane->m_nTimer = CTimer::GetTimeInMilliseconds();
+			break;
+		case 1:
+			float dist = (pane->GetPosition() - point).Magnitude();
+			pane->m_nTimer = uint32(dist*100 + CTimer::GetTimeInMilliseconds());
+			break;
+	}
+}
+
+static void
+PushPaneFromHit(CFallingGlassPane *pane, const CVector &point, float moveSpeed)
+{
+	if ( moveSpeed != 0.0f )
+	{
+		CVector dist = pane->GetPosition() - point;
+		dist.Normalise();
+
+		pane->m_vecMoveSpeed += moveSpeed * dist;
+	}
+}
+
+static void
+LeaveOnePane(uint32 &ysteps, uint32 &xsteps)
+{
+	if ( ysteps > 1 ) ysteps = 1;
+	if ( xsteps > 1 ) xsteps = 1;
+}
+
 void
 CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
 								float moveSpeed, bool cracked, bool explosion)
@@ -275,10 +317,7 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 	if ( xsteps > 3 ) xsteps = 3;
 
 	if ( explosion )
-	{
-		if ( ysteps > 1 ) ysteps = 1;
-		if ( xsteps > 1 ) xsteps = 1;
-	}
+		LeaveOnePane(ysteps, xsteps);
 
 	float upScl    = upLen    / float(ysteps);
 	float rightScl = rightLen / float(xsteps);
@@ -320,28 +359,11 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 					pane->m_vecMoveSpeed.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + speed.y;
 					pane->m_vecMoveSpeed.z = 0.0f + speed.z;
 
-					if ( moveSpeed != 0.0f )
-					{
-						CVector dist = pane->GetPosition() - point;
-						dist.Normalise();
+					PushPaneFromHit(pane, point, moveSpeed);
 
-						pane->m_vecMoveSpeed += moveSpeed * dist;
-					}
+					TurnPaneRandomly(pane);
 
-					pane->m_vecTurn.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
-					pane->m_vecTurn.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
-					pane->m_vecTurn.z = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
-
-					switch ( type )
-					{
-						case 0:
-							pane->m_nTimer = CTimer::GetTimeInMilliseconds();
-							break;
-						case 1:
-							float dist = (pane->GetPosition() - point).Magnitude();
-							pane->m_nTimer = uint32(dist*100 + CTimer::GetTimeInMilliseconds());
-							break;
-					}
+					SetTimeOfFall(pane, type, point);
 
 					pane->m_fGroundZ = groundZ;
 					pane->m_bShattered = cracked;

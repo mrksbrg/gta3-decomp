@@ -256,6 +256,35 @@ RiseAboveFront(CPed *ped, float &carHighestZ)
 	}
 }
 
+static float
+FindSpeedToReachTop(CPed *ped, CVehicle *car, CColModel *vehColModel)
+{
+	float vehColMaxY = vehColModel->boundingBox.max.y;
+	float vehColMinY = vehColModel->boundingBox.min.y;
+	float vehColMaxZ = vehColModel->boundingBox.max.z;
+	float carFrontZ = car->GetForward().z;
+	float carHighestZ, carLength;
+
+	if (carFrontZ < -0.2f) {
+		// Highest point of car's back
+		carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMinY, vehColMaxZ)).z;
+		carLength = vehColMaxY - vehColMinY;
+
+	} else if (carFrontZ > 0.1f) {
+		// Highest point of car's front
+		carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMaxY, vehColMaxZ)).z;
+		RiseAboveFront(ped, carHighestZ);
+		carLength = vehColMaxY;
+
+	} else {
+		// Highest point of car's front
+		carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMaxY, vehColMaxZ)).z;
+		carLength = vehColMaxY;
+	}
+
+	return (carHighestZ - ped->GetPosition().z) / (carLength / car->m_vecMoveSpeed.Magnitude());
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -323,30 +352,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 				} else {
 					nodeToDamage = PED_MID;
-					float vehColMaxY = vehColModel->boundingBox.max.y;
-					float vehColMinY = vehColModel->boundingBox.min.y;
-					float vehColMaxZ = vehColModel->boundingBox.max.z;
-					float carFrontZ = car->GetForward().z;
-					float carHighestZ, carLength;
-
-					if (carFrontZ < -0.2f) {
-						// Highest point of car's back
-						carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMinY, vehColMaxZ)).z;
-						carLength = vehColMaxY - vehColMinY;
-
-					} else if (carFrontZ > 0.1f) {
-						// Highest point of car's front
-						carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMaxY, vehColMaxZ)).z;
-						RiseAboveFront(this, carHighestZ);
-						carLength = vehColMaxY;
-
-					} else {
-						// Highest point of car's front
-						carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMaxY, vehColMaxZ)).z;
-						carLength = vehColMaxY;
-					}
-
-					float pedJumpSpeedToReachHighestZ = (carHighestZ - GetPosition().z) / (carLength / car->m_vecMoveSpeed.Magnitude());
+					float pedJumpSpeedToReachHighestZ = FindSpeedToReachTop(this, car, vehColModel);
 
 					// TODO: What are we doing down here?
 					float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;

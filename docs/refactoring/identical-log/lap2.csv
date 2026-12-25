@@ -2657,3 +2657,24 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: AddBloodParticles is new; CBulletInfo::Update differs
 2026-12-25,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs
 2026-12-25,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartAttack.cpp: CEntity::GetClump is gone; CPed::SetAttack differs
+2026-12-25,,E,CPlayerPed::ProcessControl,src/peds/PlayerProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerProcess.cpp: CPlayerPed::ProcessControl differs
+2026-12-25,,D,CPhysical::ApplyFriction,src/entities/PhysicalForces.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalForces.cpp: CPhysical::ApplyFriction differs
+2026-12-25,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,LinkToInternalNodes,src/control/PathLinks.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathLinks.cpp: LinkToInternalNodes differs
+2026-12-25,,G,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,G,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponMelee.cpp: CWeapon::FireMelee differs
+2026-12-25,,E,CExplosion::DoEffectsOfType,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CExplosion::DoEffectsOfType,src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs
+2026-12-25,,E,CPlayerPed::ProcessControl,src/peds/PlayerProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
+2026-12-25,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: BlendMoveAnims is new; CPlayerPed::SetRealMoveAnim differs
+2026-12-25,,E,CPlayerPed::ProcessControl,src/peds/PlayerProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerProcess.cpp: CloseOpenDoor is new; CPlayerPed::ProcessControl differs; CPlayerPed::ProcessControl is gone
+2026-12-25,,E,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/GlassPane.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-25,,E,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/GlassPane.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-25,,E,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs
+2026-12-25,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs; __real@44fa0000 is new; __real@453b8000 is new
+2026-12-25,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs; __real@44fa0000 is new; __real@453b8000 is new
+2026-12-25,,E,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCollide.cpp:468 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/PedCollide.cpp with VC_PED_PORTS on: CPed::CollideWithPed differs"

@@ -151,6 +151,13 @@ CPhysical::ApplyAirResistance(void)
 	}
 }
 
+static void
+LimitImpulses(float &impulseA, float &impulseB, const float &impulseLimit)
+{
+	if(impulseA < -impulseLimit) impulseA = -impulseLimit;
+	if(impulseB > impulseLimit) impulseB = impulseLimit;
+}
+
 bool
 CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 {
@@ -221,8 +228,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 			impulseA = (speedSum - fOtherSpeedA) * A->m_fMass;
 			impulseB = (speedSum - fOtherSpeedB) * massB;
 			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
-			if(impulseA < -impulseLimit) impulseA = -impulseLimit;
-			if(impulseB > impulseLimit) impulseB = impulseLimit;
+			LimitImpulses(impulseA, impulseB, impulseLimit);
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
 			B->ApplyFrictionMoveForce(frictionDir*impulseB);
 			B->ApplyFrictionTurnForce(frictionDir*impulseB, pointposB);
@@ -254,8 +260,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 			impulseA = (speedSum - fOtherSpeedA) * massA;
 			impulseB = (speedSum - fOtherSpeedB) * B->m_fMass;
 			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
-			if(impulseA < -impulseLimit) impulseA = -impulseLimit;
-			if(impulseB > impulseLimit) impulseB = impulseLimit;
+			LimitImpulses(impulseA, impulseB, impulseLimit);
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
 			A->ApplyFrictionTurnForce(frictionDir*impulseA, pointposA);
 			B->ApplyFrictionMoveForce(frictionDir*impulseB);
@@ -288,8 +293,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 			impulseA = (speedSum - fOtherSpeedA) * massA;
 			impulseB = (speedSum - fOtherSpeedB) * massB;
 			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
-			if(impulseA < -impulseLimit) impulseA = -impulseLimit;
-			if(impulseB > impulseLimit) impulseB = impulseLimit;
+			LimitImpulses(impulseA, impulseB, impulseLimit);
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
 			A->ApplyFrictionTurnForce(frictionDir*impulseA, pointposA);
 			B->ApplyFrictionMoveForce(frictionDir*impulseB);
