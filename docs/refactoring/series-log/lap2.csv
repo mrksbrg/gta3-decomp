@@ -386,3 +386,4 @@ lap2-384,src/control/PathWander.cpp,smell FindNextNodeWandering does everything 
 lap2-385,src/peds/PedObjective.cpp,smell StealNearestCar nests too deeply,2026-12-25 05:48,84709f03c4,3.59,1,2026-12-25 05:48,47684d14c7,3.69,kept
 lap2-386,src/entities/PhysicalCollision.cpp,smell ProcessCollision has several blocks,2026-12-25 05:58,6037ab18a4,9.24,1,2026-12-25 05:59,13550f1242,9.53,kept
 lap2-387,src/peds/PedDamage.cpp,smell InflictDamage has several blocks,2026-12-25 06:46,24f507cea5,5.59,1,2026-12-25 06:46,f508dd1087,5.85,kept
+lap2-388,src/peds/PedFightHit.cpp,smell StartFightDefend does everything in one function,2026-12-25 06:53,0c2df91167,7.07,,,,,open
