@@ -139,6 +139,17 @@ IsKeyToken(wchar *str, int32 i)
 }
 #endif
 
+#ifdef GTA_PC_CONTROLS
+static void
+MoveKeyNames(wchar *keybuf, uint16 keybuf_size, wchar *&_outstr)
+{
+	for (uint16 j = 0; j < keybuf_size; j++) {
+		*(_outstr++) = keybuf[j];
+		keybuf[j] = '\0';
+	}
+}
+#endif
+
 void
 CMessages::InsertPlayerControlKeysInString(wchar *str)
 {
@@ -163,10 +174,7 @@ CMessages::InsertPlayerControlKeysInString(wchar *str)
 						done = true;
 						ControlsManager.GetWideStringOfCommandKeys(cont, keybuf, 256);
 						uint16 keybuf_size = GetWideStringLength(keybuf);
-						for (uint16 j = 0; j < keybuf_size; j++) {
-							*(_outstr++) = keybuf[j];
-							keybuf[j] = '\0';
-						}
+						MoveKeyNames(keybuf, keybuf_size, _outstr);
 						i += contSize + 1;
 					}
 				}
