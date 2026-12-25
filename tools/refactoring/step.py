@@ -183,7 +183,7 @@ def main():
         print("other files are staged, commit or unstage them first: " + ", ".join(staged))
         return 2
 
-    problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files)
+    problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files, recipe=a.recipe)
     say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
     if problem:
         return 1

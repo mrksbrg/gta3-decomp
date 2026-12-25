@@ -379,6 +379,21 @@ helpers have to go to another file in the end. Smaller blocks inside a case: Rec
      virtual, and its name occurs nowhere else under `src/` or `vendor/`. Only here it need not use a private member.
 2. Recipe S moves the function, with the `static` helpers that only it calls, to a new file. Several cases may share one split.
 
+**A series for it.** The first commits often lower the score, and only the split raises it. So judge them together:
+
+```sh
+python tools/refactoring/series.py open --file src/peds/PedObjective.cpp --cases CPed::ProcessObjective
+python tools/refactoring/step.py --series <id> --recipe C --function CPed::ProcessObjective --commit   # one or more cases
+python tools/refactoring/step.py --series <id> --recipe S --function CPed::ProcessObjective --commit   # one split, the last step
+python tools/refactoring/series.py close
+```
+
+- It holds only Recipe C steps of this one function, and at its end one split. The split moves out exactly the functions that
+  those steps have made, with the `static` helpers that only they call, into one new .cpp file.
+- Each step keeps its own evidence. Only the score waits for `close`: the old file must be higher than at the opening, and
+  the new one not below the old one's score at the opening. Otherwise every step is reverted, the split included.
+- Without the split it cannot be closed; `close --undo` takes the steps back. While it is open, no round lets the branch pass.
+
 **Not:** a case that runs on into the next one, or that the one before runs on into; a `goto` or a label in the
 case; a `continue` of a loop around the switch; a `return` with a value. `cases.py` checks all of this.
 
@@ -779,3 +794,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 15:57 | lap1, win | `putback.py`: a step's new static or member function is put back into its caller by the compiler (`__forceinline`, with `/Ob1`, `/O1 /Ob1`, `/Od /Ob1` or no other options), and the machine code is compared with that before the step. A pass answers "Executed is not used" for that step. It does not replace the replay, and "says nothing" is no fault. A step that also puts its functions into new files is compared in two: in the old file, then as a plain split. | Drafted by lane lap1. Eleven kinds of planted fault are refused, among them a helper that stays a call. |
 | 2026-12-25 16:52 | win | Recipe C: a whole `case` of a `switch` may go to a new function, in two commits per case. The new function may be declared by one header line although it uses no private member, and the machine code must be the same with the function put back (`putback.py`). | For the long switches in `PedObjective.cpp`. Planted: a second header line, a comment, `virtual`, other words, a name in use: all refused. |
 | 2026-12-25 16:52 | win | The game's own files are checked before and after every game (`gamefiles.py`), and a planted fault plays in a full copy of the game per worker, which is put right around each game. A result says in `wrote` which files a fault changed. If more than three baselines have drifted in one round, the round stops and records nothing again. | A planted fault in `WaterLevel.cpp` made the game write its own `data/waterpro.dat` on 2026-12-25 at 15:34. The original build then drew other water, so about 100 baselines "had drifted" and were recorded again, and a round "passed" against them. That round does not count and is played again. The original file is back. |
+| 2026-12-25 19:01 | win | A pause of the mutation tests lasts as long as the program that asked for it, and never ends while a game of a round plays. | It ended by itself after an hour, on 2026-12-25 at 16:40, so mutants played while the damaged game file was being looked into. |
+| 2026-12-25 19:06 | win | A series for whole cases of a switch (`series.py open --cases`): Recipe C steps of one function, and one split as the last step. | On `PedObjective.cpp` the first commit of each pair lowers the score (3.69 to 3.49 after three) and only the split raises it (3.82), and no series could hold a split. Planted: no split, a split that takes another function along or leaves one, a step in another file or of another recipe, a lower score at the end, a new file below the old one: all refused or undone. |

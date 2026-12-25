@@ -290,7 +290,7 @@ def run_all(exe, runs, cov, tag="step", changes=("HEAD",)):
     """run_quietly(), with the mutation run paused if a round asks for it. After a run that differs
     the pause goes on, because a search follows; the round ends it."""
     night, start = os.environ.get(NIGHT), time.time()
-    if night and subprocess.run([sys.executable, night, "--pause"], stdout=subprocess.DEVNULL).returncode:
+    if night and subprocess.run([sys.executable, night, "--pause", "--for", str(os.getpid())], stdout=subprocess.DEVNULL).returncode:
         print("the mutation run is NOT quiet")
     res, played = None, time.time()
     try:

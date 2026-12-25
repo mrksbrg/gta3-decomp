@@ -9,17 +9,23 @@ import re
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 import zipfile
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run  # noqa: E402
+
+REPLAYING = run.replaying  # looks at the real computer, where a round may be on
 
 
 class Worker(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.tree = self.tmp.name
+        self.game = tempfile.TemporaryDirectory()
+        self.addCleanup(self.game.cleanup)
         os.makedirs(os.path.join(self.tree, "src"))
         self.path = os.path.join(self.tree, "src", "a.cpp")
         with open(self.path, "w") as f:
@@ -31,6 +37,10 @@ class Worker(unittest.TestCase):
                       "original": "+", "replacement": "-", "op": "x"} for i in range(12)]
         self.saved = run.msbuild, run.run_game, run.time.sleep
         run.time.sleep = lambda s: None
+        for p in (mock.patch.object(run, "replaying", lambda: False),
+                  mock.patch.object(run, "private_folder", lambda tree: self.game.name)):
+            p.start()
+            self.addCleanup(p.stop)
 
     def tearDown(self):
         run.msbuild, run.run_game, run.time.sleep = self.saved
@@ -113,6 +123,41 @@ class Worker(unittest.TestCase):
             self.assertFalse(run.pause_wanted(run.time.time() + run.PAUSE_AT_MOST + 1))  # forgotten
         finally:
             run.PAUSE = old
+
+    def test_a_pause_lasts_as_long_as_the_process_that_asked(self):
+        """2026-12-25: a pause ended after an hour, while recordings were to be made."""
+        late = run.time.time() + 10 * run.PAUSE_AT_MOST
+        with mock.patch.object(run, "PAUSE", os.path.join(self.tree, "PAUSE")):
+            other = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
+            with open(run.PAUSE, "w") as f:
+                f.write(str(other.pid))
+            self.assertTrue(run.pause_wanted(late))
+            other.communicate(b"\n")
+            self.assertFalse(run.pause_wanted())
+            self.assertFalse(run.pause_wanted(late))
+            os.remove(run.PAUSE)
+            self.assertFalse(run.pause_wanted())
+
+    def test_no_pause_ends_while_a_round_plays(self):
+        import gate
+        import machine
+        now, waits = [1000.0], []
+
+        def sleep(s):
+            waits.append(s)
+            now[0] += s
+            if len(waits) == 100:  # the round is over
+                slot.__exit__()
+        with mock.patch.object(machine, "STATE", self.tree), mock.patch.object(run, "PAUSE", os.path.join(self.tree, "PAUSE")), \
+                mock.patch.object(run, "time", types.SimpleNamespace(time=lambda: now[0], sleep=sleep)):
+            self.assertFalse(REPLAYING())  # no round was ever here
+            slot = gate.Slot()
+            slot.__enter__()
+            with mock.patch.object(run, "replaying", REPLAYING):
+                self.assertTrue(run.replaying())
+                run.wait_while_paused("x")  # nobody asked for a pause
+                self.assertEqual(run.wait_while_paused("x"), 0)
+        self.assertGreaterEqual(now[0] - 1000, 200 + run.QUIET - 2)
 
     SAME = "x\n# end frames=1\n"
     DIFF = "x\n# diverged at frame 3\n"
