@@ -410,6 +410,9 @@ def main():
         print("starts at " + a.begin, flush=True)
         while time.time() < moment(a.begin):
             time.sleep(min(30, max(0.1, moment(a.begin) - time.time())))
+    if not lanes_running(tree):  # a lane that was stopped while paused leaves its mark: the next pause would take it for quiet
+        for m in glob.glob(os.path.join(tree, "build", "mutation", "PAUSED_lane*")):
+            os.remove(m)
     worst = 0
     for n in a.lists:
         if a.until and time.time() > moment(a.until):
