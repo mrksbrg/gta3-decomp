@@ -320,6 +320,44 @@ DrawEntityBlips(CVector2D &in, CVector2D &out)
 	}
 }
 
+static void
+DrawPlaceBlips(CVector2D &in, CVector2D &out)
+{
+	CEntity *blipEntity = nil;
+	for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
+#ifdef MENU_MAP
+		// A little hack to reuse cleared blips in menu map. hehe
+		if (!CMenuManager::bMenuMapActive || CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_CAR ||
+			CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_CHAR || CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_OBJECT)
+#endif
+		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
+			continue;
+
+		switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+			case BLIP_CAR:
+			case BLIP_CHAR:
+			case BLIP_OBJECT:
+				if (HasPlaceSprite(blipId)) {
+
+					FindBlipEntity(blipId, blipEntity);
+					if (blipEntity) {
+						DrawEntityBlip(blipId, blipEntity, in, out);
+					}
+				}
+				break;
+			case BLIP_COORD:
+			case BLIP_CONTACT_POINT:
+				if (HasPlaceSprite(blipId) && IsShownNow(blipId)) {
+
+					DrawPointBlip(blipId, in, out);
+				}
+				break;
+			default:
+				break;
+		}
+	}
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -345,39 +383,7 @@ void CRadar::DrawBlips()
 		}
 #endif
 
-		CEntity *blipEntity = nil;
-		for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-#ifdef MENU_MAP
-			// A little hack to reuse cleared blips in menu map. hehe
-			if (!CMenuManager::bMenuMapActive || ms_RadarTrace[blipId].m_eBlipType == BLIP_CAR ||
-				ms_RadarTrace[blipId].m_eBlipType == BLIP_CHAR || ms_RadarTrace[blipId].m_eBlipType == BLIP_OBJECT)
-#endif
-			if (!ms_RadarTrace[blipId].m_bInUse)
-				continue;
-
-			switch (ms_RadarTrace[blipId].m_eBlipType) {
-				case BLIP_CAR:
-				case BLIP_CHAR:
-				case BLIP_OBJECT:
-					if (HasPlaceSprite(blipId)) {
-
-						FindBlipEntity(blipId, blipEntity);
-						if (blipEntity) {
-							DrawEntityBlip(blipId, blipEntity, in, out);
-						}
-					}
-					break;
-				case BLIP_COORD:
-				case BLIP_CONTACT_POINT:
-					if (HasPlaceSprite(blipId) && IsShownNow(blipId)) {
-
-						DrawPointBlip(blipId, in, out);
-					}
-					break;
-				default:
-					break;
-			}
-		}
+		DrawPlaceBlips(in, out);
 		DrawEntityBlips(in, out);
 		DrawPointBlips(in, out);
 #ifdef MENU_MAP
