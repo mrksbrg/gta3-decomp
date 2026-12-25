@@ -341,7 +341,8 @@ is sensitive (a caller has an exception, below): replayed at once, or pushed at 
 that with the old text. It can do so if the struct is `CVector2D` or a new `struct` with plain fields and at most one constructor that
 only stores; if the function reads single fields of it (`pos.x`, never `pos` as a whole); if each call writes it there and then,
 `CVector2D(a, b)` or `{ a, b }`; and if no argument of the call changes a variable or calls more than `Abs`, `Min`, `Sin`,
-`SCREEN_SCALE_X` and the like. The fields have the names of the old arguments, or stand in their order, with exactly their types.
+`SCREEN_SCALE_X` and the like. One other argument may call anything if the packed values are numbers and plain variables of the
+caller whose address nobody takes. The fields have the names of the old arguments, or stand in their order, with exactly their types.
 
 **Callers that no test protects.** Most callers are in files that were never mutation-tested.
 Such a caller may still change if only its call changes and exactly that call was tested:
@@ -407,7 +408,11 @@ python tools/refactoring/series.py close
   the new one not below the old one's score at the opening. Otherwise every step is reverted, the split included.
 - Without the split it cannot be closed; `close --undo` takes the steps back. While it is open, no round lets the branch pass.
 
-**Not:** a case that runs on into the next one, or that the one before runs on into; a `goto` or a label in the
+**The case before may run on into it:** from there and by its label the same call is reached at the same place. The upper case
+stays word by word as it was and cannot be moved itself. A variable that the switch declares outside of the moved case may not be used
+in it: who comes by the label finds it unset.
+
+**Not:** a case that runs on into the next one; a `goto` or a label in the
 case; a `continue` of a loop around the switch; a `return` with a value that is no literal. `cases.py` checks all of this.
 
 **Evidence for the first commit**, one of these: identical code; *Replayed lines*, if runs execute every line and use its
@@ -827,3 +832,10 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 21:36 | win | Recipe S: on the Mac the old warnings of a split file are counted, too, with the compile command of make. | Until now one of each kind was taken for granted there, so two old ones in the parts looked new. If make does not know the file, it stays at one. | |
 | 2026-12-25 21:46 | win | Recipe S: a `static` table from a header, such as `StreamedNameTable` in `sampman.h`, may be in both files of a split. | Each file that includes the header has its own copy already. It has to be used only as `Call(names[i], ...)`, and with `const` in front of it both files have to compile to the same code. Planted: a write, a call that takes `char *`, a cast, another function chosen by the type, its address kept, compared or returned, a changed header: all refused. | |
 | 2026-12-25 21:46 | win | Newer coverage map: all 165 runs on fbe00bdbcb. | The old one was that of 7a4464be. What a controller executes is left out, since this computer has one plugged in. Six runs play otherwise with clang and prove nothing: s5 with all three seeds, s64 seed 2, s91, s102. | |
+| 2026-12-25 22:01 | win | Recipe A: `packed.py` also follows a call with one other argument that calls something, such as `IsOutsideArea(pPed->GetPosition(), CVector2D(x, y))`, and structs with `float x, y;` or a constructor that only stores. | Three correct steps in `CarCtrlWeave.cpp` and `ShadowsCast.cpp` were refused. The packed values have to be numbers and variables of the caller that nobody else can reach. Planted there: values swapped in the call, in the struct, in the constructor or in the body, a constructor that calculates: all refused. Recipe C with values, tried on the script files: 721 cases accepted, 953 with a changed value refused. | |
+| 2026-12-25 22:17 | win | Two more runs (167 in all): `wounds` (s113) and `deliver` (s114). s110 to s112 are kept free. | They execute 265 more places of `Garages.cpp` and 27 of `PedDamage.cpp`. Each recorded twice, once with delays: the same. | |
+| 2026-12-25 22:17 | win | Coverage maps: a run that clang plays as the same game but draws otherwise counts for the logic of the game, not for what draws. | In s91 and s113 a coordinate is rounded otherwise, so a few 2D things more or less are drawn; random numbers, peds, vehicles, objects, player and world are the same in every frame. | |
+| 2026-12-25 22:36 | win | Recipe C: the case before may run on into the moved one, and the next case may be in an `#ifdef`. | Tried on `CPed::ProcessObjective`: KILL_CHAR_ON_FOOT, ENTER_CAR_AS_DRIVER, GOTO_AREA_ON_FOOT and LEAVE_CAR are accepted; each of the 1006 words of the four cases above them, left out, is refused. | |
+| 2026-12-25 23:03 | win | Replayed lines of Recipe C: a line of the moved case has the runs of the line it was; `return true;` those of its `break;`, `return false;` those of its `return;`. | cases.py compares every word and says which line is which. Of a condition only the runs count that evaluated all of it. Of the lines of `CPed::ProcessObjective` that ran before, KILL_CHAR_ON_FOOT keeps all but one, a condition of which no run is certain to evaluate the end. | |
+| 2026-12-25 23:03 | win | Replayed lines: a statement has to stand under the same `#if`s as before the step. | An `#endif` one line higher was accepted: this build compiles the same, another one does not. None of the 1010 earlier steps did that. An `#ifdef` that moves counts if a run executes the code on both sides of it. | |
+| 2026-12-25 23:03 | win | Splits with a table from a header: the index may have brackets of its own, `names[table[1] % 3]`, but sets nothing. | For the split of sampman_miles.cpp, which is compiled with the Miles settings. | |

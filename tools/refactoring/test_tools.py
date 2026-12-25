@@ -1977,7 +1977,12 @@ class Splits(unittest.TestCase):
             return "; ".join(said)
         self.assertEqual(go("bool G(int i) { return Open(names[i], 3); }"), "")
         self.assertEqual(go("int G(int i) { return Say(\"%s\", names[i]); }"), "")
-        for two in ("bool G(int i) { names[i][0] = 'x'; return Open(names[i], 3); }", "void G(int i) { Fill(names[i]); }", "void G(int i) { Fill((char*)names[i]); }",
+        self.assertEqual(go("struct M { int n[3]; }; extern M m; bool G(int i) { return Open(names[m.n[1] % 2], 3); }"), "")
+        n = "extern int n[]; "
+        for two in (n + "bool G(int i) { return Open(names[n[names[0][0] = 0]], 3); }", n + "bool G(int i) { return Open(names[n[i] = 1], 3); }", n + "bool G(int i) { return Open(names[n[i]++], 3); }",
+                    n + "bool G(int i) { return Open(names[n[i] += 1], 3); }", n + "bool G(int i) { return Open(names[n[i] >>= 1], 3); }", n + "bool G(int i) { return Open(names[n[--i]], 3); }",
+                    n + "bool G(int i) { return Open(names[n[*names[0]]], 3); }", n + "bool G(int i) { return Open(names[n[n[i]]], 3); }",
+                    "bool G(int i) { names[i][0] = 'x'; return Open(names[i], 3); }", "void G(int i) { Fill(names[i]); }", "void G(int i) { Fill((char*)names[i]); }",
                     "void G(int i) { Fill((char*)(names[i])); }", "void G(int i) { Pick(names[i]); }", "char *G(int i) { return names[i]; }", "bool G(char *s) { return s == names[1]; }",
                     "void *G() { return &names; }", "void *G() { return names; }", "int G(int i) { char *p = names[i]; *p = 'x'; return Say(names[i]); }", "int G(int i) { return Say(names[i] + 1); }"):
             self.assertIn("names is there 2 times", go(two), two)
@@ -2834,6 +2839,141 @@ class Replayed(unittest.TestCase):
 
     TWO = "void\nC::Go(int a)\n{\n\tone(a);\n}\n\nvoid\nC::Go(int a, CVector *to = nil)\n{\n\ttwo(a);\n\tthree(a);\n\tfour(a);\n}\n"
 
+    # a case with every kind of jump; the number of each line is behind it
+    ORDER = """void
+C::Order(void)
+{
+	switch(m_o){
+	case STOP:
+		Stop();
+		break;
+	case WAIT:
+		if(m_a){
+			if(m_d)
+				break;
+		}
+		if(m_b){
+			if(m_e)
+				return;
+		}else{
+			while(m_c){
+				if(Three())
+					break;
+				Four();
+			}
+		}
+		// at the end
+		break;
+	}
+	End();
+}
+"""
+
+    def order(self, state=None, change=lambda new: new):
+        """{line in the helper's body: runs} for the whole case as a member function. r1 leaves by the first `break;`, r2 by
+        the `return;`, r3 at the end."""
+        body = self.ORDER[self.ORDER.index("\t\tif(m_a)"):self.ORDER.index("\t}\n\tEnd")]
+        helper = "bool\nC::Wait(void)\n{\n" + body.replace("break;\n\t\t}\n\t\tif", "return true;\n\t\t}\n\t\tif").replace("return;", "return false;").replace("end\n\t\tbreak;", "end\n\t\treturn true;") + "}\n\n"
+        new = change(helper) + self.ORDER.replace(body, "\t\tif(!Wait())\n\t\t\treturn;\n\t\tbreak;\n")
+        runs = {n: "r1 r2 r3" for n in range(1, 27)}
+        runs.update({6: "", 7: "", 11: "r1", 10: "r1 r2 r3", 13: "r2 r3", 14: "r2 r3", 15: "r2", 16: "r3", 17: "r3", 18: "r3", 19: "r3", 20: "r3", 24: "r3", 26: "r1 r3"})
+        runs.update(state or {})
+        import replayed
+        known = {n: replayed.Known(frozenset(r.split()), False) for n, r in runs.items()}
+        out = replayed.carry("a.cpp", self.ORDER, new, known)[0]
+        return {n - 3: " ".join(sorted(k.runs)) for n, k in out.items() if 4 <= n <= 20}
+
+    def test_the_jumps_of_a_whole_case(self):
+        """`return true;` is the `break;` it stands for, `return false;` the `return;`."""
+        found = self.order()
+        self.assertEqual(("r1", "r2", "r3"), (found[3], found[7], found[16]))
+        # each by itself: one that no run reaches, or of which nothing is certain, stays without a run
+        for old, new in ((11, 3), (15, 7), (24, 16)):
+            found = self.order({old: ""})
+            self.assertEqual({3: "r1", 7: "r2", 16: "r3", new: ""}, {n: found[n] for n in (3, 7, 16)}, old)
+
+    def test_the_break_of_a_loop_in_a_whole_case(self):
+        """It stays a `break;`, and is never the evidence for a `return true;`."""
+        import cases
+        import replayed
+        found = self.order({19: "r9", 24: ""})
+        self.assertEqual("", found[16])
+        self.assertNotIn("r9", " ".join(found[n] for n in (3, 7, 16)))
+        self.assertEqual("", self.order({19: "", 18: ""})[11])
+        text = self.ORDER.replace("while(m_c){", "switch(m_c){\n\t\t\tcase 1:")
+        body = text[text.index("\t\tif(m_a)"):text.index("\t}\n\tEnd")]
+        lines = body.replace("return;", "return false;").split("\n")
+        lines[2] = lines[2].replace("break", "return true")
+        lines[-2] = lines[-2].replace("break", "return true")
+        new = "bool\nC::Wait(void)\n{\n" + "\n".join(lines) + "}\n\n" + text.replace(body, "\t\tif(!Wait())\n\t\t\treturn;\n\t\tbreak;\n")
+        self.assertEqual({6: {11}, 10: {15}, 20: {25}}, {n: k for n, k in cases.lines_from(text, new, "C::Wait").items() if n in (6, 10, 20)})
+        self.assertFalse(replayed.JUMP_ALONE.fullmatch("if(a) break;"))
+        self.assertFalse(replayed.JUMP_ALONE.fullmatch("else break;"))
+        self.assertFalse(replayed.JUMP_ALONE.fullmatch("return Next();"))
+
+    def test_every_statement_keeps_its_ifs(self):
+        """This build may compile the same with a statement on the other side of an #endif. Another one does not."""
+        import replayed
+        old = "void\nf(int a)\n{\n\tone(a);\n#ifdef X\n\ttwo(a);\n\tthree(a);\n#else\n\tfour(a);\n#endif\n\tfive(a);\n}\n"
+        block = old[old.index("#ifdef"):old.index("\tfive")]
+        helper = "static void\nGo(int a)\n{\n%s}\n\n"
+        good = [helper % block + old.replace(block, "\tGo(a);\n"), helper % "\ttwo(a);\n\tthree(a);\n" + old.replace("\ttwo(a);\n\tthree(a);\n", "\tGo(a);\n"),
+                "#ifdef X\n" + helper % "\ttwo(a);\n\tthree(a);\n" + "#endif\n" + old.replace("\ttwo(a);\n\tthree(a);\n", "\tGo(a);\n"), old.replace("one(a)", "one(a + 1)")]
+        for new in good:
+            self.assertEqual("", replayed.other_ifs(old, new), new)
+        for a, b in (("\tthree(a);\n#else", "#else\n\tthree(a);"), ("#endif\n\tfive(a);\n", "\tfive(a);\n#endif\n"), ("\tone(a);\n#ifdef X", "#ifdef X\n\tone(a);"), ("#ifdef X\n\ttwo(a);", "\ttwo(a);\n#ifdef X"),
+                     ("#ifdef X", "#ifndef X"), ("#ifdef X", "#ifdef Y"), ("#else\n", "")):
+            for whole in (old, good[0].replace("}\n\nvoid", "\tfive(a);\n}\n\nvoid").replace("\tGo(a);\n\tfive(a);\n", "\tone(a);\n\tGo(a);\n") if a.startswith("#endif") else good[0]):
+                if a in whole:
+                    self.assertNotEqual("", replayed.other_ifs(old, whole.replace(a, b)), (a, b, whole))
+        # called once under the #if and once without it: it is not under it
+        self.assertIn("two(a)", replayed.other_ifs(old, good[1].replace("\tfive(a);", "\tGo(a);\n\tfive(a);")))
+
+    def test_an_ifdef_that_moves(self):
+        import replayed
+        text = "void\nf(int a)\n{\n\tone(a);\n#ifdef X\n\ttwo(a);\n#endif\n\tthree(a);\n}\n"
+        state = {4: {"r1", "r2"}, 6: {"r1", "r3"}, 8: {"r2"}}
+        see = lambda n, **k: replayed.around(text, lambda l: state.get(l, set()) if l not in k.get("off", ()) else set(), n)  # noqa: E731
+        self.assertEqual({"r1"}, see(5))
+        self.assertEqual(set(), see(7))        # no run executes both sides
+        self.assertEqual(set(), see(5, off=(6,)))  # the branch is not in this build
+        self.assertEqual(set(), replayed.around(text, lambda l: {"r1"}, 40))
+
+    def test_the_other_lines_of_a_whole_case(self):
+        """A line with the same text is executed by the same runs, but of a condition only by those that evaluated all of it."""
+        import replayed
+        old = self.ORDER.replace("if(m_d)", "if(m_d && m_e)").replace("\t\t\t\tFour();", "\t\t\t\tif(m_f) Four();")
+        with mock.patch.object(self, "ORDER", old):
+            found = self.order({10: "r5"})
+            self.assertEqual(("r1", "r3"), (found[2], found[11]))  # r5 gets there, but nothing says how far
+            state = {n: replayed.Known(frozenset(["r1", "r2"]), False, frozenset(["r2"])) for n in range(1, 27)}
+            body = old[old.index("\t\tif(m_a)"):old.index("\t}\n\tEnd")]
+            new = "bool\nC::Wait(void)\n{\n" + body.replace("break;\n\t\t}\n\t\tif", "return true;\n\t\t}\n\t\tif").replace("return;", "return false;").replace("end\n\t\tbreak;", "end\n\t\treturn true;") + "}\n\n" + \
+                old.replace(body, "\t\tif(!Wait())\n\t\t\treturn;\n\t\tbreak;\n")
+            helper = [g for g in replayed.splits.functions(new) if g.name == "C::Wait"]
+            got = {n - 3: runs for n, runs in replayed.whole_case(old, new, helper, {}, state).items()}
+            both, all_of_it = frozenset(["r1", "r2"]), frozenset(["r2"])
+            self.assertEqual((both, all_of_it, both, both), (got[1], got[2], got[3], got[16]))
+            self.assertEqual(all_of_it, got[12])  # `if(m_f) Four();`: reached is not enough
+            state = {n: replayed.Known(k.runs, False) for n, k in state.items()}  # no run is certain to evaluate it
+            self.assertNotIn(2, {n - 3 for n in replayed.whole_case(old, new, helper, {}, state)})
+        # a statement that stands in two lines now has no single line that it was
+        self.assertNotIn(11, {n - 3 for n in replayed.whole_case(self.ORDER, new, helper, {}, state)})
+
+    def test_a_whole_case_that_is_not_word_by_word_has_no_pairs(self):
+        """Two jumps or two statements that changed places, and a jump that became the other one."""
+        import cases
+        for change in (lambda t: t.replace("return true;", "return false;", 1), lambda t: t.replace("return false;", "return true;"),
+                       lambda t: t.replace("return true;", "X", 1).replace("return false;", "return true;").replace("X", "return false;"),
+                       lambda t: t.replace("m_d", "X").replace("m_e", "m_d").replace("X", "m_e"), lambda t: t.replace("Four();", ""),
+                       lambda t: t.replace("\t\t\t\t\tbreak;\n", "\t\t\t\t\treturn true;\n")):
+            with mock.patch.object(cases, "lines_from", side_effect=cases.lines_from) as asked:
+                found = self.order(change=change)
+            self.assertTrue(asked.called)
+            self.assertEqual("", found[16])
+        with mock.patch.object(cases, "lines_from", side_effect=cases.Refused("no")):
+            self.assertEqual("", self.order()[16])
+
     def test_overloads_are_told_apart_by_their_parameters(self):
         state = {n: "r1" if n < 6 else "r2" for n in range(1, 14)}
         new = self.TWO.replace("\ttwo(a);\n\tthree(a);", "\tBoth(a);").replace("void\nC::Go(int a)", "static void\nBoth(int a)\n{\n\ttwo(a);\n\tthree(a);\n}\n\nvoid\nC::Go(int a)")
@@ -3116,6 +3256,24 @@ class Replayed(unittest.TestCase):
         # one of the statements leaves
         self.assertEqual(self.go(new, runs, old.replace("six(2);", "return;"))["h(a, 2, 4);"], "")
 
+    def test_runs_that_only_draw_otherwise(self):
+        """They count for the logic of the game, not for what draws."""
+        import replayed
+        files = {f: {k: {"regions": 1, "runs": {"s1_seed1": "1", "s2_seed1": "1", "s3_seed1": "1"}}} for f, k in (
+            ("src/peds/PedDamage.cpp", "CPed::InflictDamage@1"), ("src/vehicles/Automobile.cpp", "CAutomobile::PreRender@1"), ("src/peds/PedDraw.cpp", "CPed::Go@1"),
+            ("src/renderer/Hud.cpp", "CHud::Go@1"), ("src/core/World.cpp", "CWorld::Go@1"))}
+        left = replayed.without(files, {"s1_seed1"}, ["s2_seed1"])
+        self.assertEqual({f: sorted(e["runs"]) for f, fs in left.items() for e in fs.values()},
+                         {f: ["s2_seed1", "s3_seed1"] if "Damage" in f else ["s3_seed1"] for f in files})
+
+    def test_the_same_game_with_other_draws(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
+        import measure
+        a = [["frame", "rng", "draw2d", "n_draw2d"], ["1", "5", "aa", "3"], ["2", "6", "ab", "3"]]
+        put = lambda n, k, v: [r[:k] + [v] + r[k + 1:] if i == n else r for i, r in enumerate(a)]  # noqa: E731
+        for b, play, game in ((a, True, True), (put(1, 2, "ff"), True, True), (put(2, 3, "4"), False, True), (put(2, 1, "7"), False, False), (a[:2], False, False)):
+            self.assertEqual((measure.same_play(a, b), measure.same_game(a, b)), (play, game))
+
     def test_new_plain_struct(self):
         """A new struct that only stores is no obstacle; everything else about types still is."""
         import replayed
@@ -3137,6 +3295,10 @@ class Replayed(unittest.TestCase):
         self.assertIsNotNone(left("static int count;\n"))
         # a struct that was there and changed
         self.assertIsNotNone(replayed.outside(plain + old, replayed.without_plain_structs(plain + old, plain.replace("bool", "int") + old, lambda n: False)))
+        for body, fine in (("float x, y;", True), ("float x, y; Box(float a, float b) : x(a), y(b) { }", True), ("float x, y; Box(float a, float b) : x(a), y(-b) { }", False),
+                           ("float x, y; Box(float a, float b) : x(a), y(b) { Go(); }", False), ("float x, y; ~Box() { }", False), ("CPed p, q;", False)):
+            said = replayed.outside(old, replayed.without_plain_structs(old, "struct Box\n{\n\t%s\n};\n" % body + old, lambda n: False))
+            self.assertEqual(said is None, fine, (body, said))
 
     def test_long_block_moves_out(self):
         """The block is longer than what stays above it: only its lines count as changed. A line that
@@ -4736,6 +4898,33 @@ class WholeCaseInARound(unittest.TestCase):
 
 class PackedArguments(unittest.TestCase):
     """packed.py: a function whose arguments a step packs into a struct is compared with them written out."""
+    def test_a_call_beside_the_packed_values(self):
+        """`IsOutside(pPed->GetPosition(), CVector2D(x, y))`, from CarCtrlWeave.cpp and ShadowsCast.cpp."""
+        import logic
+        old = "static bool\nIsOut(const CVector &pos, float x, float y)\n{\n\treturn pos.x < x || pos.y < y;\n}\n\nvoid\nWeave(CPed *pPed, float x_inf, float y_inf)\n{\n\tif(IsOut(pPed->GetPosition(), x_inf, y_inf))\n\t\tStop();\n}\n"
+        body = "(const CVector &pos, const %s &box)\n{\n\treturn pos.x < box.x || pos.y < box.y;"
+        was = "(const CVector &pos, float x, float y)\n{\n\treturn pos.x < x || pos.y < y;"
+        go = lambda new, before=old: logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (before, new)})  # noqa: E731
+        two = old.replace(was, body % "CVector2D").replace(", x_inf, y_inf))", ", CVector2D(x_inf, y_inf)))")
+        self.assertEqual(go(two), [])
+        fields = "struct Box\n{\n\tfloat x, y;%s\n};\n\n"
+        plain = fields % "" + old.replace(was, body % "Box").replace(", x_inf, y_inf))", ", { x_inf, y_inf }))")
+        maker = fields % "\n\tBox(float a, float b) : x(a), y(b) { }" + old.replace(was, body % "Box").replace(", x_inf, y_inf))", ", Box(x_inf, y_inf)))")
+        self.assertEqual(go(plain), [])
+        self.assertEqual(go(maker), [])
+        for right, now, then in ((two, "(x_inf, y_inf)", "(y_inf, x_inf)"), (two, "pos.y < box.y", "pos.y < box.x"), (plain, "{ x_inf, y_inf }", "{ y_inf, x_inf }"), (plain, "float x, y", "float y, x"),
+                                 (maker, "x(a), y(b)", "x(b), y(a)"), (maker, "x(a)", "x(-a)"), (maker, "Box(x_inf, y_inf)", "Box(y_inf, x_inf)")):
+            self.assertEqual(right.count(now), 1)
+            self.assertNotEqual(go(right.replace(now, then)), [], then)
+        # the call could change what is packed: a member, a variable whose address is known, two calls
+        for x in ("m_x", "pPed->m_x", "gX"):
+            self.assertNotEqual(go(two.replace("(x_inf,", "(%s," % x), old.replace(", x_inf, y_inf)", ", %s, y_inf)" % x)), [], x)
+        for line in ("\tfloat *p = &x_inf;\n", "\tfloat &p = x_inf;\n"):
+            with_it = lambda t: t.replace("\tif(IsOut", line + "\tif(IsOut")  # noqa: E731
+            self.assertNotEqual(go(with_it(two), with_it(old)), [], line)
+        outer = [t.replace("pPed->GetPosition()", "pPed->Move(x_inf)") for t in (old, two)]
+        self.assertNotEqual(go(outer[1], outer[0]), [])
+
     OLD = """static void Draw(float x, float y, uint8 a);
 
 static void
@@ -4973,7 +5162,8 @@ class WholeCase(unittest.TestCase):
         self.assertIn("run on into the next", both("== i) break;\n\t\treturn -1;", "== i) break;\n\t\tif(m_c) return -1;"))
         self.assertIn("run on into the next", both("== i) break;\n\t\treturn -1;", "== i) break;\n#ifdef PORTS\n\t\treturn -1;\n#endif"))
         # the case before it runs on into it
-        self.assertIn("run on into this one", self.go(self.swap(old, "\t\treturn 0;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT"), self.swap(new, "\t\treturn 0;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT")))
+        both_run_on = [self.swap(t, "\t\treturn 0;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT") for t in (old, new)]
+        self.assertEqual(self.go(*both_run_on), "case WAIT :")
 
     def test_other_words(self):
         for was, now in (("i < 3", "i <= 3"), ('"a b"', '"a  b"'), ("#ifdef PORTS", "#ifndef PORTS"), ("\t\t\tStop();\n}\n", "\t\t\tStop();\n\t\tStop();\n}\n"),
@@ -4983,11 +5173,49 @@ class WholeCase(unittest.TestCase):
                          ("\tcase WAIT:\n", ""), ("void\nCPed::Guard", "bool\nCPed::Guard")):
             self.assertIn("REFUSED", self.go(new=self.swap(self.NEW, was, now)), now)
 
+    def test_the_next_case_is_in_a_branch(self):
+        """`#ifdef A case B: ... #endif` behind a case is not a part of it."""
+        both = lambda was, now: self.go(self.swap(self.OLD, was, now), self.swap(self.NEW, was, now))  # noqa: E731
+        was = "\tdefault:\n"
+        more = "\tcase OTHER:\n\t\tStop();\n\t\tbreak;\n"
+        for now in ("#ifdef PORTS\n%s#endif\n" % more, "#ifdef PORTS\n%s#else\n\tcase OTHER2:\n\t\tbreak;\n#endif\n" % more, "#if A\n#ifdef PORTS\n%s#endif\n#endif\n" % more,
+                    "#ifdef PORTS\n%s#endif\n#ifdef B\n%s#endif\n" % (more, more.replace("OTHER", "OTHER3"))):
+            self.assertEqual(both(was, now + was), "case WAIT : case GUARD :", now)
+        # words of the case itself in a branch at its end are a part of it
+        for now in ("#ifdef PORTS\n\t\tStop();\n#endif\n", "#ifdef PORTS\n\t\tStop();\n%s#endif\n" % more):
+            self.assertIn("REFUSED", both(was, now + was), now)
+        # and the other case has to stay
+        branch = "#ifdef PORTS\n%s#endif\n" % more
+        for then in ("", more, branch.replace("Stop", "Go"), branch.replace("PORTS", "PORT"), branch.replace("#ifdef", "#ifndef")):
+            self.assertIn("REFUSED", self.go(self.swap(self.OLD, was, branch + was), self.swap(self.NEW, was, then + was)), then)
+
+    def test_the_case_before_runs_on(self):
+        """From above and by its label the same call is reached. What it needs has to be there either way."""
+        both = lambda was, now: self.go(self.swap(self.OLD, was, now), self.swap(self.NEW, was, now))  # noqa: E731
+        was, ok = "\t\tStop();\n\t\tbreak;\n\tcase WAIT", "case WAIT : case GUARD :"
+        # the upper case changes a variable of the function that this one gets
+        for now in ("\t\td.x = 2.0f;\n\tcase WAIT", "\t\tStop();\n\t\tif(m_a) break;\n\tcase WAIT", "\t\tStop();\n#ifdef PORTS\n\t\tbreak;\n#endif\n\tcase WAIT",
+                    "\t\t{\n\t\t\tint m_b2 = 3;\n\t\t\tStop();\n\t\t}\n\tcase WAIT", "\t\tint other;\n\t\tStop();\n\tcase WAIT"):
+            self.assertEqual(both(was, now), ok, now)
+        # a variable that only the way from above sets
+        for line in ("float m_a;", "int m_a, other;", "int other, m_a;", "CVector *m_a;", "static int m_a;", "unsigned int m_a;", "const CPed *m_a;", "A::B m_a;", "float m_a[3];",
+                     "std::vector<int> m_a;", "\n#ifdef PORTS\n\t\tint m_a;\n#endif\n"):
+            for end in ("", "\t\tbreak;\n"):
+                self.assertIn("uses `m_a`", both(was, "\t\t%s\n\t\tm_a = 3;\n%s\tcase WAIT" % (line, end)), line)
+        self.assertIn("uses `d`", self.go(*[self.swap(self.swap(t, "\tCVector d;\n", ""), was, "\t\tCVector d;\n\t\tGet(d);\n\tcase WAIT") for t in (self.OLD, self.NEW)]))
+        # the upper case has to stay as it was
+        run_on = "\t\td.x = 2.0f;\n\t\tStop();\n\tcase WAIT"
+        for then in ("\t\td.x = 3.0f;\n\t\tStop();\n\tcase WAIT", "\t\tStop();\n\tcase WAIT", "\t\td.x = 2.0f;\n\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n\t\td.x = 2.0f;\n\tcase WAIT"):
+            self.assertIn("in front of the call", self.go(self.swap(self.OLD, was, run_on), self.swap(self.NEW, was, then)))
+        # and the upper one itself, which runs on, may not move
+        up = "\t\tif(m_a)\n\t\t\tStop();\n"
+        old = self.swap(self.OLD, "\t\tStop();\n\t\tbreak;\n\tcase WAIT", up + "\tcase WAIT")
+        new = "void\nCPed::Guard(void)\n{\n" + up + "}\n\n" + self.swap(old, up, "\t\tGuard();\n\t\tbreak;\n")
+        self.assertIn("REFUSED", self.go(old, new))
+        self.assertIn("REFUSED", self.go(old, new.replace("\t\tGuard();\n\t\tbreak;\n", "\t\tGuard();\n")))
+
     def test_what_may_not_move(self):
         both = lambda was, now: self.go(self.swap(self.OLD, was, now), self.swap(self.NEW, was, now))  # noqa: E731
-        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT"))
-        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n\t\tif(m_a) break;\n\tcase WAIT"))
-        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n#ifdef PORTS\n\t\tbreak;\n#endif\n\tcase WAIT"))
         old = self.swap(self.OLD, "\t\t\tStop();\n\t\tbreak;\n\t}\n", "\t\t\tStop();\n\t}\n")
         self.assertIn("REFUSED", self.go(old))
         for line, why in (("if(m_c) continue;", "loop around"), ("if(m_c) goto out;", "goto"), ("out: Stop();", "label")):

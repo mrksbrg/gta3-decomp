@@ -15,7 +15,9 @@ function, are still changed places there. unpacked() does this for a function if
     own arguments);
   - every call writes the struct there and then, `CName(a, b)` or `{ a, b }`. Its values, and the other arguments
     of the call, change nothing and call nothing but functions that only calculate: then the order in which they
-    are worked out, which C++ leaves open, does not matter.
+    are worked out, which C++ leaves open, does not matter. One other argument may call anything, as in
+    `IsOutside(pPed->GetPosition(), CVector2D(x, y))`, if the packed values are numbers and variables of the calling
+    function that nobody else can reach: see untouchable().
 
 A function that is passed on by name, a macro with a call, a default argument: the text stays as it is, and logic.py
 says that it cannot follow it. The compiler finds the callers that the step forgot.
@@ -43,6 +45,25 @@ def only_value(text):
     return calls <= CALCULATE and not re.search(r"[\])>]\s*\(", re.sub(r"\(\s*(?:%s)\s*\)\s*\(" % "|".join(sorted(CALCULATE)), "((", text))
 
 
+PLAIN = r"(?:const\s+)?(?:%s)" % splits.PLAIN
+
+
+def untouchable(values, seen, at, others):
+    """Are these values made of numbers and of plain variables or parameters of the function around the place `at`,
+    whose address is not taken, that no reference names and that the arguments `others` do not mention?"""
+    words = {w for v in values for w in re.findall(r"(?<![\w.])[A-Za-z_]\w*", v)}
+    if any(re.search(r"\.\s*[A-Za-z_]|->|::|\[|(?:^|[(,+*/-])\s*[*&]", v) for v in values):
+        return False
+    around = [g.text for g in splits.functions(seen) for i in [seen.find(g.text)] if i <= at < i + len(g.text) and seen.count(g.text) == 1]
+    if len(around) != 1:
+        return False
+    for w in words - CALCULATE - {"true", "false"}:
+        if len(re.findall(r"(?:[({;,}]|\n)\s*%s\s+(?:\w+(?:\s*=[^;,()]*)?\s*,\s*)*%s\s*(?=[=;,)])" % (PLAIN, w), around[0])) != 1 or \
+                re.search(r"(?<!&)&\s*%s\b|&\s*\w+\s*=\s*%s\b|\[[&=][^]]*\]\s*[({]" % (w, w), around[0]) or any(re.search(r"\b%s\b" % w, o) for o in others):
+            return False
+    return True
+
+
 def struct(text, m):
     """([(type, name)], [the constructor's order]) of the struct that starts at the match m, or None."""
     seen = cppscan.blank(text)
@@ -54,6 +75,8 @@ def struct(text, m):
     order = None
     if makers:
         body = body[:makers[0].start()] + body[makers[0].end():]
+    # `float x, y;` is `float x; float y;`
+    body = re.sub(r"(?<![^;\s])(\s*)(%s)\s+(%s(?:\s*,\s*%s)+)\s*;" % (PLAIN, NAME, NAME), lambda d: d.group(1) + " ".join("%s %s;" % (d.group(2), n.strip()) for n in d.group(3).split(",")), body)
     own = fields.fields_of(re.sub(r"\bpublic\s*:", "", body))
     if not own or "(" in body or "=" in body or body.split(";")[-1].strip():
         return None
@@ -172,14 +195,20 @@ def function(texts, name, kinds):
             args = fields.arguments(seen, first, last)
             if len(args) != len(new):
                 return None
-            values = [None] * len(old)
+            values, plain, others = [None] * len(old), [], []
             for (a, b), (kind, _), to in zip(args, new, stands):
                 t = packed_type(kind, kinds)
                 got = written(seen, a, b, t, kinds) if t else [seen[a:b]]
-                if got is None or not t and not only_value(got[0]):
+                if got is None:
                     return None
+                if t:
+                    plain += got
+                elif not only_value(got[0]):
+                    others.append(got[0])
                 for k, v in zip(to, got):
                     values[k] = " ".join(v.split())
+            if len(others) > 1 or others and (re.search(r"[;{}]", others[0]) or not untouchable(plain, seen, m.start(), others)):
+                return None
             changes.append((first, last, ", ".join(values)))
         if f == home:
             start = (text or "").index(body.text)

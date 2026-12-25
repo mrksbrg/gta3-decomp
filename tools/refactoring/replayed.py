@@ -42,12 +42,17 @@ follow from the lines around them, run by run:
     executes the new one that stands at its place, also inside a helper and under another text:
     `Walk(x, y1, y2)` for five loops. If it can stand at several places, only what they share counts,
     and each of the old statements that it replaces has to be executed by some run
+  - a whole case that became a member function (Recipe C, compared word by word by cases.py): a line is
+    executed by the runs that executed the line it was. So is a jump that is alone on its line, `return true;` for
+    `break;` or `return false;` for `return;`, if the one it stands for was alone on its line, too
   - a `case` label, alone on its line and only once in the function, is reached as before, if the same
     `switch` holds it, that is reached, and the statement in front of the label leaves the switch in
     both versions, so that nothing falls through into it
 
-Two kinds of lines cannot be executed themselves:
+Three kinds of lines cannot be executed themselves:
 
+  - an `#ifdef` or `#endif` that has moved: the code lines on both sides of it have to be executed by the same run.
+    In every step each statement has to stand under the same #ifs as before, or be called under them
   - an `else` without a condition: the code lines before and after it have to be executed instead,
     so that runs take both ways
   - a declaration without a value that the compiler makes no code for (unset.py), if the function
@@ -1040,6 +1045,8 @@ def carry(rel, before, after, state, source=None):
         for name, conditions_ in went.items():
             for l, runs in ways.jumps(trees[name], conditions_).items() if conditions_ and name in trees else ():
                 more[l] = more.get(l, frozenset()) | runs
+        for l, runs in whole_case(before, after, changed, old, state).items():
+            more[l] = more.get(l, frozenset()) | runs
         if more:
             settle(trees, known, calls, more)
             first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more)
@@ -1051,6 +1058,33 @@ def carry(rel, before, after, state, source=None):
             if l in out:
                 out[l] = out[l]._replace(ways=w)
     return out, first[1]
+
+
+JUMP_ALONE = re.compile(r"[{}\s]*(?:break|return(?:\s+(?:true|false))?)\s*;[{}\s]*")
+
+
+def whole_case(before, after, changed, old, state):
+    """{line: runs} for the lines of a whole case that became a member function (Recipe C). cases.py has compared every
+    word of it and says which line stands for which. A line with the same text is executed by the same runs; of a
+    condition only those count that evaluated all of it. And the `return true;` of a run is the `break;` that it
+    took before, if both are alone on their lines: of `if(a) break;` the map does not know whether the jump was taken."""
+    import cases
+    out, was, now = {}, before.split("\n"), after.split("\n")
+    for g in changed:
+        if g.name in old or "::" not in g.name:
+            continue
+        try:
+            pairs = cases.lines_from(before, after, g.name)
+        except (cases.Refused, IndexError, ValueError):
+            continue
+        for n, theirs in pairs.items():
+            line, k = cppscan.blank(now[n - 1]).strip(), min(theirs)
+            other, known = cppscan.blank(was[k - 1]).strip(), state.get(k, NOTHING)
+            if len(theirs) == 1 and (line.split() == other.split() or JUMP_ALONE.fullmatch(line) and JUMP_ALONE.fullmatch(other)):
+                runs = frozenset(known.every if SHORT.search(line) or PARTLY.search(line) else known.runs)
+                if runs:
+                    out[n] = runs
+    return out
 
 
 def follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more):
@@ -1117,16 +1151,29 @@ def show(commit, rel):
 # build that is tested. What only they execute may never run there.
 OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s64_seed1 s64_seed2 s91_seed1 s102_seed1".split())
 
+# In these it plays the same game, but draws other 2D things: clang rounds a coordinate otherwise. They
+# count for the game's logic, not for what draws.
+DRAWN = frozenset(["s113_seed1"])
+LOGIC = re.compile(r"src/(?:control|peds|vehicles|entities|objects|weapons|collision|animation|audio|modelinfo)/")
+DRAWS = re.compile(r"render|draw|print|display|sprite|shadow|corona|visib|onscreen", re.I)
 
-def without(files, runs):
-    """The files of a coverage map without some runs."""
-    return {f: {k: dict(e, runs={r: m for r, m in e["runs"].items() if r not in runs}) for k, e in fs.items()} for f, fs in files.items()}
+
+def may_draw(path, name):
+    return not LOGIC.match(path) or bool(DRAWS.search(path[path.rfind("/"):]) or DRAWS.search(name))
+
+
+def without(files, runs, drawn=()):
+    """The files of a coverage map without some runs, and without those in `drawn` for what may draw."""
+    def left(f, k, e):
+        gone = set(runs) | set(drawn) if may_draw(f, k) else runs
+        return dict(e, runs={r: m for r, m in e["runs"].items() if r not in gone})
+    return {f: {k: left(f, k, e) for k, e in fs.items()} for f, fs in files.items()}
 
 
 @functools.lru_cache(None)
 def coverage():
     import covmap
-    return without(covmap.load()["files"], OTHERWISE), reach.load()
+    return without(covmap.load()["files"], OTHERWISE, DRAWN), reach.load()
 
 
 @functools.lru_cache(None)
@@ -1138,14 +1185,18 @@ def newer():
     cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
     if cov["commit"] != regions["commit"]:
         raise SystemExit("%s and %s belong to different commits" % NEWER)
-    return cov["commit"], without(cov["files"], set(cov["otherwise"])), regions["files"]
+    return cov["commit"], without(cov["files"], set(cov["otherwise"]), cov.get("drawn", ())), regions["files"]
 
 
 @functools.lru_cache(None)
 def newer_otherwise():
-    """The runs that the build of the newer map plays otherwise than the build that is tested."""
+    """The runs that the build of the newer map plays or draws otherwise than the build that is tested. Of
+    conditions both are left out: they are few, and this is the careful side."""
     import gzip
-    return frozenset(json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))["otherwise"]) if os.path.exists(NEWER[0]) else frozenset()
+    if not os.path.exists(NEWER[0]):
+        return frozenset()
+    cov = json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))
+    return frozenset(cov["otherwise"]) | frozenset(cov.get("drawn", ()))
 
 
 @functools.lru_cache(None)
@@ -1213,7 +1264,7 @@ def directives(text):
 
 # A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
 FIELD = re.compile(r"(?:const\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
-                   r"(?:\s+\w+|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
+                   r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
 
@@ -1230,6 +1281,16 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
         if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
         after = after[:m.start()] + "\n" * after[m.start():m.end()].count("\n") + after[m.end():]
+    # with one constructor that only stores: its code is that of its calls, which logic.py reads with packed.py
+    import packed
+    text = cppscan.blank(after)
+    for m in reversed(list(re.finditer(r"(?m)^struct\s+(\w+)\s*\{", text))):
+        end = re.match(r"\s*;[ \t]*\n?", text[packed.fields.closing(text, m.end() - 1) + 1:])
+        it = packed.struct(after, m)
+        if not end or not it or it[1] is None or not all(FIELD.fullmatch("%s %s" % f) for f in it[0]) or re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
+            continue
+        stop = packed.fields.closing(text, m.end() - 1) + 1 + end.end()
+        after = after[:m.start()] + "\n" * after[m.start():stop].count("\n") + after[stop:]
     return after
 
 
@@ -1263,6 +1324,52 @@ def both_ways(lines, runs, n):
     """Are the code lines around an `else` executed? `lines`: {line: text} of the function."""
     before, after = [k for k in lines if k < n], [k for k in lines if k > n]
     return bool(before and after and runs(max(before)) and runs(min(after)))
+
+
+def under(text, old=None):
+    """{statement or condition, one line without white space: how often it stands under which #ifs}. `old`: the text
+    before the step. A function that it does not have is also under the #ifs that all of its calls are under."""
+    out, stack, rows = collections.defaultdict(collections.Counter), [], []
+    for n, l in enumerate(cppscan.blank(text, True).split("\n"), 1):
+        m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", l)
+        if not m:
+            t = re.sub(r"\s+", "", l).lstrip("}{")
+            if "(" in t or "=" in t:
+                rows.append((n, t, frozenset(stack)))
+            continue
+        kind, what = m.group(1), re.sub(r"\s+", "", m.group(2))
+        if kind in ("elif", "else", "endif") and stack:
+            last = stack.pop()
+            if kind != "endif":
+                stack.append("not(%s)" % last + ("and(%s)" % what if kind == "elif" else ""))
+        elif kind in ("if", "ifdef", "ifndef"):
+            stack.append({"ifdef": "defined(%s)", "ifndef": "!defined(%s)", "if": "%s"}[kind] % what)
+    had, more = {f.name for f in splits.functions(old)} if old is not None else None, {}
+    for f in splits.functions(text) if had is not None else ():
+        if f.name not in had:
+            call = re.compile(r"\b%s\(" % re.escape(f.name.split("::")[-1]))
+            calls = [s for n, t, s in rows if not f.start <= n <= f.end and call.search(t)]
+            more.update({n: frozenset.intersection(*calls) for n in range(f.start, f.end + 1) if calls})
+    for n, t, s in rows:
+        out[t][s | more.get(n, frozenset())] += 1
+    return out
+
+
+def other_ifs(before, after):
+    """A statement that stands under other #ifs than before the step, or "". This build may not tell, others would."""
+    a, b = under(before), under(after, before)
+    for t in a:
+        if t in b and a[t] != b[t] and sum(a[t].values()) == sum(b[t].values()):  # otherwise it was rewritten, too
+            return t
+    return ""
+
+
+def around(text, runs, n):
+    """The runs that execute the code lines on both sides of an `#ifdef` or `#endif` in line `n` that has moved: nothing can execute
+    the line itself. A branch that is switched off has none."""
+    lines = next((code_lines(f) for f in splits.functions(text) if f.start <= n <= f.end), {})
+    before, after = [k for k in lines if k < n], [k for k in lines if k > n]
+    return frozenset(runs(max(before))) & frozenset(runs(min(after))) if before and after else frozenset()
 
 
 def declared(text, name):
@@ -1436,10 +1543,15 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True):
         more = directives(plain) - directives(before)
         if more:
             problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
+        odd = other_ifs(before, after)
+        if odd:
+            problems.append("%s: a line stands under other #ifs than before: %s" % (f, odd[:70]))
         now = state(f, base)
         here = []
         for n, x, text in reach.changed_in_functions(before, after):
             r = now.get(n, NOTHING).runs
+            if not r and re.match(r"\s*#\s*(?:if|ifdef|ifndef|endif)\b", text):
+                r = around(before, lambda k, now=now: now.get(k, NOTHING).runs, n)
             here.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
         then, added = carry(f, before, after, now)
         fine = cannot_run(f, before, after, now, then, here, added, roots)
