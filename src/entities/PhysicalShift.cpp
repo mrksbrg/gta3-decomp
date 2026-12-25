@@ -221,6 +221,13 @@ MoveAndHitBoat(CPhysical *physical, const CVector &shift, CEntity *boat, CColPoi
 		physical->ProcessEntityCollision(boat, colpoints);
 }
 
+static void
+CollideBoatWithPed(CPhysical *boat, CPhysical *ped, CColPoint *colpoints)
+{
+	if(boat->IsVehicle())
+		boat->ProcessEntityCollision(ped, colpoints);
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -306,8 +313,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				dir.Normalise();
 				B->GetMatrix().Translate(dir * colpoints[mostColliding].GetDepth() / (1.0f - f));
 				// BUG? how can that ever happen? A is a Ped
-				if(B->IsVehicle())
-					B->ProcessEntityCollision(A, colpoints);
+				CollideBoatWithPed(B, A, colpoints);
 			}else{
 				PushOffDeepest(colpoints[mostColliding], shift);
 			}
