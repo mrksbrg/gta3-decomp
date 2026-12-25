@@ -3624,6 +3624,22 @@ class Lanes(unittest.TestCase):
         self.assertEqual(self.combine(*both)[0], 1)  # still refused, without comparing again
         self.assertFalse(self.compared.called)
 
+    def test_a_step_of_another_lane(self):
+        """It passed, or was refused, in the results of the lane that made it: it is not compared again."""
+        self.git("checkout", "-q", "-B", "campaign/mac-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: with the batch\nEvidence: identical code, pending")
+        self.assertEqual(self.combine("campaign/mac-01")[0], 0)
+        self.git("checkout", "-q", "-B", "campaign/lap2-01", "campaign/mac-01")
+        self.assertEqual(self.combine("campaign/lap2-01", differ=[(c, "f differs")])[0], 0)
+        self.assertFalse(self.compared.called)
+        with mock.patch.object(machine, "REPO", self.dir):
+            self.assertEqual(gate.known("lap2")[c], "passed")
+            gate.note("mac", c, "x", "replay", "failed")
+            self.assertEqual(gate.known("lap2")[c], "failed")
+            gate.note("lap2", c, "x", "replay", "passed")
+            self.assertEqual(gate.known("lap2")[c], "passed")
+
     def test_not_identical_but_every_line_replayed(self):
         self.git("checkout", "-q", "-B", "campaign/mac-01", "shared")
         self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")

@@ -537,11 +537,23 @@ def not_passed(commits, tip, base=SHARED):
     return [c for c in commits if c not in passed]
 
 
+OTHER_LANES = ("lap1", "lap2", "mac", "win")
+
+
 def known(lane):
-    """{commit: result} of the single commits that were checked before (<lane>-results.md)."""
-    path = os.path.join(machine.REPO, RESULTS % lane)
-    rows = re.findall(r"^\| `([0-9a-f]{40})` \|.*\| (.*) \|$", open(path, encoding="utf-8").read(), re.M) if os.path.exists(path) else []
-    return dict(rows)
+    """{commit: result} of the single commits that were checked before (<lane>-results.md). A branch may hold steps
+    of other lanes, whose own results tell about them. What this lane's results say comes first, then a refusal."""
+    def rows(name):
+        path = os.path.join(machine.REPO, RESULTS % name)
+        return dict(re.findall(r"^\| `([0-9a-f]{40})` \|.*\| (.*) \|$", open(path, encoding="utf-8").read(), re.M)) if os.path.exists(path) else {}
+    out = {}
+    for other in OTHER_LANES:
+        if other != lane:
+            for c, r in rows(other).items():
+                if out.get(c, "passed").startswith("passed"):
+                    out[c] = r
+    out.update(rows(lane))
+    return out
 
 
 def check_texts(lane, commits):
