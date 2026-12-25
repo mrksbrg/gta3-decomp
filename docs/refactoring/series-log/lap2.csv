@@ -484,3 +484,4 @@ lap2-482,src/audio/oal/aldlist.cpp,smell smell ALDeviceList::ALDeviceList is dee
 lap2-483,src/weapons/WeaponSpread.cpp,smell smell CWeapon::FireShotgun is long and nested,2026-12-25 21:55,1dbc483043,8.37,1,2026-12-25 21:56,7debe3bff2,8.39,kept
 lap2-484,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:24,081a9ce5f8,3.77,8,2026-12-25 22:28,5b40e09bc4,3.9,kept
 lap2-485,src/objects/ObjectDamage.cpp,smell smell CObject::ObjectDamage is a large method,2026-12-25 22:28,dbb2a73332,8.91,0,2026-12-25 22:28,898e890ed6,8.91,undone
+lap2-486,src/audio/sampman_miles.cpp,smell smell cSampleManager::Initialise is a large method,2026-12-25 22:29,3e11b40f44,3.99,,,,,open
