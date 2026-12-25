@@ -120,9 +120,28 @@ compiled code as before when the new helper is put back into its caller.
 | 265d578a7 `TakePhotoOfFire` in `src/peds/PedInvestigate.cpp` | identical, with /O1 /Ob1 |
 | 42255b6ad `ActAtStall` in `src/peds/PedInvestigate.cpp` | identical, with /O1 /Ob1 |
 | 5fbcbfc0e `PassOnMission` in `src/peds/PedCollide.cpp` | identical, with /Ob1. It replaces d0b960cc1, which copied `waitTime` and was not |
+| f32ea23ee `AttackVictim` in `src/peds/PedStartAttack.cpp` | identical, with /Ob1 |
+| 0fa23da23 `LookAtStall` in `src/peds/PedInvestigate.cpp` | identical, with /O1 /Ob1 |
+| 54e836f8d `StandGuardAtSpot`, taken from `src/peds/PedObjective.cpp` | identical, with /O1 /Ob1 |
+| 66f58b0f0 `GuardAgainstIntruder`, taken from `src/peds/PedObjective.cpp` | identical, with /Ob1 |
 
 ccbe17fe2 (`CWeapon::FireMelee`) has no new helper, so this check cannot judge it. It is undone
 until the runs record those animations.
+
+## Lines that a run executes but that no step may rest on
+
+Taken out or changed one at a time, these leave the record as it was. Replayed lines are no
+evidence for them; the compiled code has to be identical.
+
+| Objective in `src/peds/PedObjective.cpp` | Statement | Run |
+| --- | --- | --- |
+| `OBJECTIVE_KILL_CHAR_ON_FOOT` | `bScriptObjectiveCompleted = true;` | s108 |
+| `OBJECTIVE_KILL_CHAR_ON_FOOT` | `bIsDucking = false;`, the first of the two | s108 |
+| `OBJECTIVE_KILL_CHAR_ON_FOOT` | `SetShootTimer(time - 500);` | s108 |
+| `OBJECTIVE_ENTER_CAR_AS_DRIVER` | `m_carInObjective->bIsBeingCarJacked = false;` | s108 |
+
+`SetAttackTimer(time);` beside the shoot timer does show in s108. In `src/peds/PedDamage.cpp` the
+count of head shots does not show in s113.
 
 ## Steps that stay in
 
