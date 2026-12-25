@@ -1276,6 +1276,15 @@ RestoreObjects(void)
 	}
 }
 
+void CReplay::RestoreWorld(void)
+{
+	memcpy(CWorld::GetSector(0, 0), pWorld1, sizeof(CSector) * NUMSECTORS_X * NUMSECTORS_Y);
+	delete[] pWorld1;
+	pWorld1 = nil;
+	CWorld::GetMovingEntityList().first = WorldPtrList;
+	CWorld::GetBigBuildingList(LEVEL_GENERIC).first = BigBuildingPtrList;
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1284,11 +1293,7 @@ void CReplay::RestoreStuffFromMem(void)
 	CPools::GetPtrNodePool()->CopyBack(pBuf6, pBuf7);
 	CPools::GetEntryInfoNodePool()->CopyBack(pBuf8, pBuf9);
 	CPools::GetDummyPool()->CopyBack(pBuf10, pBuf11);
-	memcpy(CWorld::GetSector(0, 0), pWorld1, sizeof(CSector) * NUMSECTORS_X * NUMSECTORS_Y);
-	delete[] pWorld1;
-	pWorld1 = nil;
-	CWorld::GetMovingEntityList().first = WorldPtrList;
-	CWorld::GetBigBuildingList(LEVEL_GENERIC).first = BigBuildingPtrList;
+	RestoreWorld();
 	memcpy(CPickups::aPickUps, pPickups, sizeof(CPickup) * NUMPICKUPS);
 	delete[] pPickups;
 	pPickups = nil;

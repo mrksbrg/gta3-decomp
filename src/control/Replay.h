@@ -319,6 +319,7 @@ private:
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
 	static void ProcessReplayCamera(void);
 	static void StoreStuffInMem(void);
+	static void RestoreWorld(void);
 	static void RestoreStuffFromMem(void);
 	static void EmptyPedsAndVehiclePools(void);
 	static void EmptyAllPools(void);
