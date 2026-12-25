@@ -1177,6 +1177,20 @@ LeavesPlayerAlone(CPed *ped)
 	return false;
 }
 
+static bool
+ArrestsPlayer(CPed *ped, float distWithTargetSc)
+{
+	if (IsCopNextToPlayer(ped, distWithTargetSc)) {
+		if (ped->m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds()
+			|| ped->m_pedInObjective->m_nPedState == PED_DRAG_FROM_CAR) {
+
+			((CCopPed*)ped)->SetArrestPlayer(ped->m_pedInObjective);
+			return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1331,14 +1345,8 @@ CPed::ProcessObjective(void)
 				SetLookFlag(m_pedInObjective, false);
 				TurnBody();
 			}
-			if (IsCopNextToPlayer(this, distWithTargetSc)) {
-				if (m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds()
-					|| m_pedInObjective->m_nPedState == PED_DRAG_FROM_CAR) {
-
-					((CCopPed*)this)->SetArrestPlayer(m_pedInObjective);
-					return;
-				}
-			}
+			if (ArrestsPlayer(this, distWithTargetSc))
+				return;
 			if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
 				if (ShouldGetCloserToTarget(this, wepRange, distWithTargetSc)) {
 
