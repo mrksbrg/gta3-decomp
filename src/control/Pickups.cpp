@@ -265,6 +265,21 @@ CPickup::ArmNauticalMine(float &waterLevel)
 	}
 }
 
+void
+CPickup::FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result)
+{
+	if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
+		m_pObject->GetMatrix().GetPosition().z = waterLevel;
+
+	m_pObject->GetMatrix().UpdateRW();
+	m_pObject->UpdateRwFrame();
+	if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
+		Remove();
+		result = true;
+		DMAudio.PlayFrontEndSound(SOUND_PICKUP_FLOAT_PACKAGE, 0);
+	}
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -411,16 +426,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 				m_eType = PICKUP_FLOATINGPACKAGE_FLOATING;
 			break;
 		case PICKUP_FLOATINGPACKAGE_FLOATING:
-			if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
-				m_pObject->GetMatrix().GetPosition().z = waterLevel;
-
-			m_pObject->GetMatrix().UpdateRW();
-			m_pObject->UpdateRwFrame();
-			if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
-				Remove();
-				result = true;
-				DMAudio.PlayFrontEndSound(SOUND_PICKUP_FLOAT_PACKAGE, 0);
-			}
+			FloatPackage(vehicle, waterLevel, result);
 			break;
 		default: break;
 		}

@@ -48,6 +48,7 @@ private:
 	void BuyInShop(CPlayerPed *player, int playerId, bool &result);
 	void TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result);
 	void ArmNauticalMine(float &waterLevel);
+	void FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result);
 };
 
 VALIDATE_SIZE(CPickup, 0x1C);
