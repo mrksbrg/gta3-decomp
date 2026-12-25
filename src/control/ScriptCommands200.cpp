@@ -75,6 +75,46 @@ StoreMissionVehicle(int handle, CVehicle *pCurrent)
 	}
 }
 
+static void
+StoreVehiclePlayerIsIn(int handle, CVehicle *pCurrent)
+{
+	CVehicle* pOld = CPools::GetVehiclePool()->GetAt(CTheScripts::StoreVehicleIndex);
+	if (pOld){
+		CCarCtrl::RemoveFromInterestingVehicleList(pOld);
+		if (pOld->VehicleCreatedBy == MISSION_VEHICLE && CTheScripts::StoreVehicleWasRandom){
+			pOld->VehicleCreatedBy = RANDOM_VEHICLE;
+			pOld->bIsLocked = false;
+			CCarCtrl::NumRandomCars++;
+			CCarCtrl::NumMissionCars--;
+			CTheScripts::MissionCleanUp.RemoveEntityFromList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+		}
+	}
+
+	CTheScripts::StoreVehicleIndex = handle;
+	switch (pCurrent->VehicleCreatedBy) {
+	case RANDOM_VEHICLE:
+		pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
+		CCarCtrl::NumMissionCars++;
+		CCarCtrl::NumRandomCars--;
+		CTheScripts::StoreVehicleWasRandom = true;
+		CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+		break;
+	case PARKED_VEHICLE:
+		pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
+		CCarCtrl::NumMissionCars++;
+		CCarCtrl::NumParkedCars--;
+		CTheScripts::StoreVehicleWasRandom = true;
+		CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+		break;
+	case MISSION_VEHICLE:
+	case PERMANENT_VEHICLE:
+		CTheScripts::StoreVehicleWasRandom = false;
+		break;
+	default:
+		break;
+	}
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -166,41 +206,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		script_assert(pCurrent); // Here pCurrent shouldn't be NULL anyway
 		int handle = CPools::GetVehiclePool()->GetIndex(pCurrent);
 		if (handle != CTheScripts::StoreVehicleIndex && m_bIsMissionScript) {
-			CVehicle* pOld = CPools::GetVehiclePool()->GetAt(CTheScripts::StoreVehicleIndex);
-			if (pOld){
-				CCarCtrl::RemoveFromInterestingVehicleList(pOld);
-				if (pOld->VehicleCreatedBy == MISSION_VEHICLE && CTheScripts::StoreVehicleWasRandom){
-					pOld->VehicleCreatedBy = RANDOM_VEHICLE;
-					pOld->bIsLocked = false;
-					CCarCtrl::NumRandomCars++;
-					CCarCtrl::NumMissionCars--;
-					CTheScripts::MissionCleanUp.RemoveEntityFromList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
-				}
-			}
-
-			CTheScripts::StoreVehicleIndex = handle;
-			switch (pCurrent->VehicleCreatedBy) {
-			case RANDOM_VEHICLE:
-				pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
-				CCarCtrl::NumMissionCars++;
-				CCarCtrl::NumRandomCars--;
-				CTheScripts::StoreVehicleWasRandom = true;
-				CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
-				break;
-			case PARKED_VEHICLE:
-				pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
-				CCarCtrl::NumMissionCars++;
-				CCarCtrl::NumParkedCars--;
-				CTheScripts::StoreVehicleWasRandom = true;
-				CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
-				break;
-			case MISSION_VEHICLE:
-			case PERMANENT_VEHICLE:
-				CTheScripts::StoreVehicleWasRandom = false;
-				break;
-			default:
-				break;
-			}
+			StoreVehiclePlayerIsIn(handle, pCurrent);
 		}
 		ScriptParams[0] = CTheScripts::StoreVehicleIndex;
 		StoreParameters(&m_nIp, 1);
