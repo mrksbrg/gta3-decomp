@@ -68,6 +68,16 @@ TurnPedToHeading(CPed *pPed)
 	pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
 }
 
+int8 CRunningScript::GetPlayerHeading()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
+	*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -482,14 +492,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_PLAYER_HEADING:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
-		*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetPlayerHeading();
 	case COMMAND_SET_PLAYER_HEADING:
 	{
 		CollectParameters(&m_nIp, 2);
