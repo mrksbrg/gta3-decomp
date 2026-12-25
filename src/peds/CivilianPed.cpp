@@ -177,6 +177,48 @@ ReactToGun(CCivilianPed *civilian)
 	civilian->SetLookTimer(500);
 }
 
+static void
+ReactToDeadPed(CCivilianPed *civilian)
+{
+	float eventDistSqr = (civilian->m_pEventEntity->GetPosition() - civilian->GetPosition()).MagnitudeSqr2D();
+	if (civilian->IsGangMember() && civilian->m_nPedType == ((CPed*)civilian->m_pEventEntity)->m_nPedType) {
+		if (eventDistSqr < sq(5.0f)) {
+			civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 2000);
+			civilian->SetMoveState(PEDMOVE_RUN);
+		}
+	} else if (civilian->IsGangMember() || eventDistSqr > sq(5.0f)) {
+		bool investigateDeadPed = true;
+		CEntity *killerOfDeadPed = ((CPed*)civilian->m_pEventEntity)->m_threatEntity;
+		if (killerOfDeadPed && killerOfDeadPed->IsPed()) {
+			CVector killerPos = killerOfDeadPed->GetPosition();
+			CVector deadPedPos = civilian->m_pEventEntity->GetPosition();
+			if (CVector2D(killerPos - deadPedPos).MagnitudeSqr() < sq(10.0f))
+				investigateDeadPed = false;
+		}
+
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+		int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
+		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
+		if (civilian->IsGangMember() || !eligibleToReport || !civilian->RunToReportCrime(crime))
+#endif
+		if (investigateDeadPed)
+			civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
+
+	} else {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+		int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
+		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
+		if(!eligibleToReport || !civilian->RunToReportCrime(crime))
+#endif
+		{
+			civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 5000);
+			civilian->SetMoveState(PEDMOVE_RUN);
+		}
+	}
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -192,43 +234,7 @@ CCivilianPed::CivilianAI(void)
 
 		ReactToGun(this);
 	} else if (closestThreatFlag == PED_FLAG_DEADPEDS) {
-		float eventDistSqr = (m_pEventEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
-		if (IsGangMember() && m_nPedType == ((CPed*)m_pEventEntity)->m_nPedType) {
-			if (eventDistSqr < sq(5.0f)) {
-				SetFindPathAndFlee(m_pEventEntity, 2000);
-				SetMoveState(PEDMOVE_RUN);
-			}
-		} else if (IsGangMember() || eventDistSqr > sq(5.0f)) {
-			bool investigateDeadPed = true;
-			CEntity *killerOfDeadPed = ((CPed*)m_pEventEntity)->m_threatEntity;
-			if (killerOfDeadPed && killerOfDeadPed->IsPed()) {
-				CVector killerPos = killerOfDeadPed->GetPosition();
-				CVector deadPedPos = m_pEventEntity->GetPosition();
-				if (CVector2D(killerPos - deadPedPos).MagnitudeSqr() < sq(10.0f))
-					investigateDeadPed = false;
-			}
-
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-			int32 eventId = CheckForPlayerCrimes((CPed*)m_pEventEntity);
-			eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-			bool eligibleToReport = crime != CRIME_NONE && m_pedStats->m_fear <= m_pedStats->m_lawfulness && m_pedStats->m_temper <= m_pedStats->m_fear;
-			if (IsGangMember() || !eligibleToReport || !RunToReportCrime(crime))
-#endif
-			if (investigateDeadPed)
-				SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
-
-		} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-			int32 eventId = CheckForPlayerCrimes((CPed*)m_pEventEntity);
-			eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-			bool eligibleToReport = crime != CRIME_NONE && m_pedStats->m_fear <= m_pedStats->m_lawfulness && m_pedStats->m_temper <= m_pedStats->m_fear;
-			if(!eligibleToReport || !RunToReportCrime(crime))
-#endif
-			{
-				SetFindPathAndFlee(m_pEventEntity, 5000);
-				SetMoveState(PEDMOVE_RUN);
-			}
-		}
+		ReactToDeadPed(this);
 	} else if (closestThreatFlag == PED_FLAG_EXPLOSION) {
 		ReactToExplosion(this);
 	} else {
