@@ -26,10 +26,16 @@ GetLightForCars(CEntity *ent)
 	return CTrafficLights::LightForCars2();
 }
 
+static bool
+IsNightOrFoggy()
+{
+	return CClock::GetHours() > 19 || CClock::GetHours() < 6 || CWeather::Foggyness > 0.05f;
+}
+
 static void
 LightGround(CEntity *ent, CVector &pos1, uint8 r, uint8 g)
 {
-	if(CClock::GetHours() > 19 || CClock::GetHours() < 6 || CWeather::Foggyness > 0.05f)
+	if(IsNightOrFoggy())
 		CPointLights::AddLight(CPointLights::LIGHT_POINT,
 			pos1, CVector(0.0f, 0.0f, 0.0f), 8.0f,
 			r/255.0f, g/255.0f, 0/255.0f, CPointLights::FOG_NORMAL, true);
