@@ -320,6 +320,21 @@ PressCarAndTurretButtons(CControllerConfigManager *self, int32 button, CControll
 	}
 }
 
+static void
+PressCarLookButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_LOOKBEHIND, type))
+	{
+		state.LeftShoulder2 = 255;
+		state.RightShoulder2 = 255;
+	}
+
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, type))
+		state.LeftShoulder2 = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, type))
+		state.RightShoulder2 = 255;
+}
+
 static bool
 IsPlayerInFlyingCar(void)
 {
@@ -340,16 +355,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, type))
 		state.Circle = 255;
 #endif
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_LOOKBEHIND, type))
-	{
-		state.LeftShoulder2 = 255;
-		state.RightShoulder2 = 255;
-	}
-
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, type))
-		state.LeftShoulder2 = 255;
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, type))
-		state.RightShoulder2 = 255;
+	PressCarLookButtons(this, button, state, type);
 	PressCarAndTurretButtons(this, button, state, type);
 	
 	bool isDodo = false;

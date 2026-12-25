@@ -1283,3 +1283,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,psInitialize,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
