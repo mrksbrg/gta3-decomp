@@ -562,6 +562,18 @@ ChangeControlsColumn(CMenuManager *menu, int changeValueBy)
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 }
 
+#ifdef FIX_BUGS
+static void
+ChangeControllerConfig(CMenuManager *menu, int changeValueBy)
+{
+	CPad::GetPad(0)->Mode += changeValueBy;
+	if (CPad::GetPad(0)->Mode > 3)
+		CPad::GetPad(0)->Mode = 0;
+	else if (CPad::GetPad(0)->Mode < 0)
+		CPad::GetPad(0)->Mode = 3;
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1158,11 +1170,7 @@ CMenuManager::ProcessButtonPresses(void)
 		switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
 #ifdef FIX_BUGS
 			case MENUACTION_CTRLCONFIG:
-				CPad::GetPad(0)->Mode += changeValueBy;
-				if (CPad::GetPad(0)->Mode > 3)
-					CPad::GetPad(0)->Mode = 0;
-				else if (CPad::GetPad(0)->Mode < 0)
-					CPad::GetPad(0)->Mode = 3;
+				ChangeControllerConfig(this, changeValueBy);
 				SaveSettings();
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 				break;
