@@ -271,6 +271,20 @@ static bool IsDecayInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	return true;
 }
 
+static bool IsEnvironmentInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
+{
+	if ( (lpEAX3LP->ulEnvironment < EAXLISTENER_MINENVIRONMENT) || (lpEAX3LP->ulEnvironment > EAXLISTENER_MAXENVIRONMENT) )
+		return false;
+
+	if ( (lpEAX3LP->flEnvironmentSize < EAXLISTENER_MINENVIRONMENTSIZE) || (lpEAX3LP->flEnvironmentSize > EAXLISTENER_MAXENVIRONMENTSIZE) )
+		return false;
+
+	if ( (lpEAX3LP->flEnvironmentDiffusion < EAXLISTENER_MINENVIRONMENTDIFFUSION) || (lpEAX3LP->flEnvironmentDiffusion > EAXLISTENER_MAXENVIRONMENTDIFFUSION) )
+		return false;
+
+	return true;
+}
+
 /*
 	CheckEAX3LP
 	Checks that the parameters in the EAX 3 Listener Properties structure are in-range
@@ -280,13 +294,7 @@ bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	if (!AreRoomLevelsInRange(lpEAX3LP))
 		return false;
 
-	if ( (lpEAX3LP->ulEnvironment < EAXLISTENER_MINENVIRONMENT) || (lpEAX3LP->ulEnvironment > EAXLISTENER_MAXENVIRONMENT) )
-		return false;
-
-	if ( (lpEAX3LP->flEnvironmentSize < EAXLISTENER_MINENVIRONMENTSIZE) || (lpEAX3LP->flEnvironmentSize > EAXLISTENER_MAXENVIRONMENTSIZE) )
-		return false;
-
-	if ( (lpEAX3LP->flEnvironmentDiffusion < EAXLISTENER_MINENVIRONMENTDIFFUSION) || (lpEAX3LP->flEnvironmentDiffusion > EAXLISTENER_MAXENVIRONMENTDIFFUSION) )
+	if (!IsEnvironmentInRange(lpEAX3LP))
 		return false;
 
 	if (!IsDecayInRange(lpEAX3LP))
