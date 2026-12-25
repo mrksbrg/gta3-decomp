@@ -457,6 +457,14 @@ CloseOpenDoor(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+CloseDriverDoor(CPlayerPed *player, CPad *padUsed)
+{
+	if (IsDriverDoorOpen(player)) {
+		CloseOpenDoor(player, padUsed);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -476,9 +484,7 @@ CPlayerPed::ProcessControl(void)
 	if (IsOutOfAction(this))
 		return;
 	if (IsStayingInCar(this)) {
-		if (IsDriverDoorOpen(this)) {
-			CloseOpenDoor(this, padUsed);
-		}
+		CloseDriverDoor(this, padUsed);
 		return;
 	}
 	StandStillOrLand(this, padUsed);
