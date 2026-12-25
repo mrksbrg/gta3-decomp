@@ -151,6 +151,17 @@ IsTimeToRestart(CPlayerInfo &pPlayerInfo)
 #endif
 }
 
+static void
+TakeMoneyAndWeapons(CPlayerInfo &pPlayerInfo, bool &bGetOutFree, int32 takeMoney)
+{
+	if (bGetOutFree) {
+		bGetOutFree = false;
+	} else {
+		pPlayerInfo.m_nMoney = Max(0, pPlayerInfo.m_nMoney - takeMoney);
+		pPlayerInfo.m_pPed->ClearWeapons();
+	}
+}
+
 void
 CGameLogic::Update()
 {
@@ -179,12 +190,7 @@ CGameLogic::Update()
 
 		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
-			if (pPlayerInfo.m_bGetOutOfHospitalFree) {
-				pPlayerInfo.m_bGetOutOfHospitalFree = false;
-			} else {
-				pPlayerInfo.m_nMoney = Max(0, pPlayerInfo.m_nMoney - 1000);
-				pPlayerInfo.m_pPed->ClearWeapons();
-			}
+			TakeMoneyAndWeapons(pPlayerInfo, pPlayerInfo.m_bGetOutOfHospitalFree, 1000);
 
 			RemovePlayerFromVehicle(pPlayerInfo);
 			ClearSurroundings(pPlayerInfo);
@@ -209,12 +215,7 @@ CGameLogic::Update()
 		if (IsTimeToRestart(pPlayerInfo)) {
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
 			int takeMoney = GetBustedFine(pPlayerInfo.m_pPed->m_pWanted->GetWantedLevel());
-			if (pPlayerInfo.m_bGetOutOfJailFree) {
-				pPlayerInfo.m_bGetOutOfJailFree = false;
-			} else {
-				pPlayerInfo.m_nMoney = Max(0, pPlayerInfo.m_nMoney - takeMoney);
-				pPlayerInfo.m_pPed->ClearWeapons();
-			}
+			TakeMoneyAndWeapons(pPlayerInfo, pPlayerInfo.m_bGetOutOfJailFree, takeMoney);
 
 			RemovePlayerFromVehicle(pPlayerInfo);
 			ClearSurroundings(pPlayerInfo);
