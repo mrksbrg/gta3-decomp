@@ -446,6 +446,27 @@ CEmergencyPed::PerformCPR(CVector &headPos, CVector &midPos)
 }
 
 void
+CEmergencyPed::LookForAccident(CAccident *&nearestAccident, float &distToEmergency, CVector &headPos, CVector &midPos)
+{
+	nearestAccident = gAccidentManager.FindNearestAccident(GetPosition(), &distToEmergency);
+	field_1360 = 0;
+	if (nearestAccident) {
+		m_pRevivedPed = nearestAccident->m_pVictim;
+		m_pRevivedPed->RegisterReference((CEntity**)&m_pRevivedPed);
+		m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
+		m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
+		SetSeek((headPos + midPos) * 0.5f, 1.0f);
+		SetObjective(OBJECTIVE_NONE);
+		bIsRunning = true;
+		m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+		m_pAttendedAccident = nearestAccident;
+		++m_pAttendedAccident->m_nMedicsAttending;
+	} else {
+		WaitForAccident(this);
+	}
+}
+
+void
 CEmergencyPed::MedicAI(void)
 {
 	float distToEmergency;
@@ -480,22 +501,7 @@ CEmergencyPed::MedicAI(void)
 	if (IsPedInControl()) {
 		switch (m_nEmergencyPedState) {
 			case EMERGENCY_PED_READY:
-				nearestAccident = gAccidentManager.FindNearestAccident(GetPosition(), &distToEmergency);
-				field_1360 = 0;
-				if (nearestAccident) {
-					m_pRevivedPed = nearestAccident->m_pVictim;
-					m_pRevivedPed->RegisterReference((CEntity**)&m_pRevivedPed);
-					m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
-					m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-					SetSeek((headPos + midPos) * 0.5f, 1.0f);
-					SetObjective(OBJECTIVE_NONE);
-					bIsRunning = true;
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-					m_pAttendedAccident = nearestAccident;
-					++m_pAttendedAccident->m_nMedicsAttending;
-				} else {
-					WaitForAccident(this);
-				}
+				LookForAccident(nearestAccident, distToEmergency, headPos, midPos);
 				break;
 			case EMERGENCY_PED_DETERMINE_NEXT_STATE:
 				DetermineNextState(nearestAccident, distToEmergency, headPos, midPos);
