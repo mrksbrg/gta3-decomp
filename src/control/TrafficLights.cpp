@@ -18,17 +18,38 @@
 // TODO: figure out the meaning of this
 enum { SOME_FLAG = 0x80 };
 
+static int
+GetLightForCars(CEntity *ent)
+{
+	if(CTrafficLights::FindTrafficLightType(ent) == 1)
+		return CTrafficLights::LightForCars1();
+	return CTrafficLights::LightForCars2();
+}
+
+static void
+LightGround(CEntity *ent, CVector &pos1, uint8 r, uint8 g)
+{
+	if(CClock::GetHours() > 19 || CClock::GetHours() < 6 || CWeather::Foggyness > 0.05f)
+		CPointLights::AddLight(CPointLights::LIGHT_POINT,
+			pos1, CVector(0.0f, 0.0f, 0.0f), 8.0f,
+			r/255.0f, g/255.0f, 0/255.0f, CPointLights::FOG_NORMAL, true);
+
+	CShadows::StoreStaticShadow((uintptr)ent,
+		SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos1,
+		8.0f, 0.0f, 0.0f, -8.0f, 128,
+		r*CTimeCycle::GetLightOnGroundBrightness()/8.0f,
+		g*CTimeCycle::GetLightOnGroundBrightness()/8.0f,
+		0*CTimeCycle::GetLightOnGroundBrightness()/8.0f,
+		12.0f, 1.0f, 40.0f, false, 0.0f);
+}
+
 void
 CTrafficLights::DisplayActualLight(CEntity *ent)
 {
 	if(ent->GetUp().z < 0.96f || ent->bRenderDamaged)
 		return;
 
-	int phase;
-	if(FindTrafficLightType(ent) == 1)
-		phase = LightForCars1();
-	else
-		phase = LightForCars2();
+	int phase = GetLightForCars(ent);
 
 	int i;
 	CBaseModelInfo *mi = CModelInfo::GetModelInfo(ent->GetModelIndex());
@@ -73,18 +94,7 @@ CTrafficLights::DisplayActualLight(CEntity *ent)
 		break;
 	}
 
-	if(CClock::GetHours() > 19 || CClock::GetHours() < 6 || CWeather::Foggyness > 0.05f)
-		CPointLights::AddLight(CPointLights::LIGHT_POINT,
-			pos1, CVector(0.0f, 0.0f, 0.0f), 8.0f,
-			r/255.0f, g/255.0f, 0/255.0f, CPointLights::FOG_NORMAL, true);
-
-	CShadows::StoreStaticShadow((uintptr)ent,
-		SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos1,
-		8.0f, 0.0f, 0.0f, -8.0f, 128,
-		r*CTimeCycle::GetLightOnGroundBrightness()/8.0f,
-		g*CTimeCycle::GetLightOnGroundBrightness()/8.0f,
-		0*CTimeCycle::GetLightOnGroundBrightness()/8.0f,
-		12.0f, 1.0f, 40.0f, false, 0.0f);
+	LightGround(ent, pos1, r, g);
 
 	if(DotProduct(TheCamera.GetForward(), ent->GetForward()) < 0.0f)
 		CCoronas::RegisterCorona((uintptr)ent + id,
@@ -154,29 +164,29 @@ CTrafficLights::ScanForLightsOnMap(void)
 				float dotY = Abs(DotProduct2D(dist, light->GetForward()));	// forward is direction of car light
 				float dotX = DotProduct2D(dist, light->GetRight());	// towards base of light
 				// it has to be on the correct side of the node and also not very far away
-				if(dotX < 0.0f && dotX > -15.0f && dotY < 3.0f){
-					float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
-						light->GetPosition().z;
-					if(dz < 15.0f){
-						ThePaths.m_carPathLinks[i].trafficLightType = FindTrafficLightType(light);
-						// Find two neighbour nodes of this one
-						int n1 = -1;
-						int n2 = -1;
-						for(j = 0; j < ThePaths.m_numPathNodes; j++)
-							for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
-								if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
-									if(n1 == -1)
-										n1 = j;
-									else
-										n2 = j;
-								}
-						// What's going on here?
-						if(ThePaths.m_pathNodes[n1].numLinks <= ThePaths.m_pathNodes[n2].numLinks)
-							n1 = n2;
-						if(ThePaths.m_carPathLinks[i].pathNodeIndex != n1)
-							ThePaths.m_carPathLinks[i].trafficLightType |= SOME_FLAG;
-					}
-				}
+				if(!(dotX < 0.0f && dotX > -15.0f && dotY < 3.0f))
+					continue;
+				float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
+					light->GetPosition().z;
+				if(!(dz < 15.0f))
+					continue;
+				ThePaths.m_carPathLinks[i].trafficLightType = FindTrafficLightType(light);
+				// Find two neighbour nodes of this one
+				int n1 = -1;
+				int n2 = -1;
+				for(j = 0; j < ThePaths.m_numPathNodes; j++)
+					for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
+						if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
+							if(n1 == -1)
+								n1 = j;
+							else
+								n2 = j;
+						}
+				// What's going on here?
+				if(ThePaths.m_pathNodes[n1].numLinks <= ThePaths.m_pathNodes[n2].numLinks)
+					n1 = n2;
+				if(ThePaths.m_carPathLinks[i].pathNodeIndex != n1)
+					ThePaths.m_carPathLinks[i].trafficLightType |= SOME_FLAG;
 			}
 
 			// Check peds
@@ -201,70 +211,64 @@ CTrafficLights::ScanForLightsOnMap(void)
 	}
 }
 
+static bool
+IsLightOnRoute(int node, int type, int32 routeNode)
+{
+	return (type & SOME_FLAG || ThePaths.m_carPathLinks[node].pathNodeIndex == routeNode) &&
+	   (!(type & SOME_FLAG) || ThePaths.m_carPathLinks[node].pathNodeIndex != routeNode);
+}
+
+static bool
+IsStopNeeded(int type, bool alwaysStop)
+{
+	return alwaysStop ||
+	   (type&~SOME_FLAG) == 1 && CTrafficLights::LightForCars1() != CAR_LIGHTS_GREEN ||
+	   (type&~SOME_FLAG) == 2 && CTrafficLights::LightForCars2() != CAR_LIGHTS_GREEN;
+}
+
+static bool
+IsJustBeforeLight(float dist, int8 direction, float range)
+{
+	if(direction == -1)
+		return dist > 0.0f && dist < range;
+	return dist < 0.0f && dist > -range;
+}
+
+static bool
+MustStopForLightAt(int node, int32 routeNode, bool alwaysStop)
+{
+	int type = ThePaths.m_carPathLinks[node].trafficLightType;
+	return type && IsLightOnRoute(node, type, routeNode) && IsStopNeeded(type, alwaysStop);
+}
+
 bool
 CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 {
-	int node, type;
+	int node;
 
 	node = vehicle->AutoPilot.m_nNextPathNodeInfo;
-	type = ThePaths.m_carPathLinks[node].trafficLightType;
-	if(type){
-		if((type & SOME_FLAG || ThePaths.m_carPathLinks[node].pathNodeIndex == vehicle->AutoPilot.m_nNextRouteNode) &&
-		   (!(type & SOME_FLAG) || ThePaths.m_carPathLinks[node].pathNodeIndex != vehicle->AutoPilot.m_nNextRouteNode))
-			if(alwaysStop ||
-			   (type&~SOME_FLAG) == 1 && LightForCars1() != CAR_LIGHTS_GREEN ||
-			   (type&~SOME_FLAG) == 2 && LightForCars2() != CAR_LIGHTS_GREEN){
-				float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-						ThePaths.m_carPathLinks[node].GetDirection());
-				if(vehicle->AutoPilot.m_nNextDirection == -1){
-					if(dist > 0.0f && dist < 8.0f)
-						return true;
-				}else{
-					if(dist < 0.0f && dist > -8.0f)
-						return true;
-				}
-			}
+	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nNextRouteNode, alwaysStop)){
+		float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
+				ThePaths.m_carPathLinks[node].GetDirection());
+		if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nNextDirection, 8.0f))
+			return true;
 	}
 
 	node = vehicle->AutoPilot.m_nCurrentPathNodeInfo;
-	type = ThePaths.m_carPathLinks[node].trafficLightType;
-	if(type){
-		if((type & SOME_FLAG || ThePaths.m_carPathLinks[node].pathNodeIndex == vehicle->AutoPilot.m_nCurrentRouteNode) &&
-		   (!(type & SOME_FLAG) || ThePaths.m_carPathLinks[node].pathNodeIndex != vehicle->AutoPilot.m_nCurrentRouteNode))
-			if(alwaysStop ||
-			   (type&~SOME_FLAG) == 1 && LightForCars1() != CAR_LIGHTS_GREEN ||
-			   (type&~SOME_FLAG) == 2 && LightForCars2() != CAR_LIGHTS_GREEN){
-				float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-						ThePaths.m_carPathLinks[node].GetDirection());
-				if(vehicle->AutoPilot.m_nCurrentDirection == -1){
-					if(dist > 0.0f && dist < 8.0f)
-						return true;
-				}else{
-					if(dist < 0.0f && dist > -8.0f)
-						return true;
-				}
-			}
+	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nCurrentRouteNode, alwaysStop)){
+		float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
+				ThePaths.m_carPathLinks[node].GetDirection());
+		if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nCurrentDirection, 8.0f))
+			return true;
 	}
 
 	if(vehicle->GetStatus() == STATUS_PHYSICS){
 		node = vehicle->AutoPilot.m_nPreviousPathNodeInfo;
-		type = ThePaths.m_carPathLinks[node].trafficLightType;
-		if(type){
-			if((type & SOME_FLAG || ThePaths.m_carPathLinks[node].pathNodeIndex == vehicle->AutoPilot.m_nPrevRouteNode) &&
-			   (!(type & SOME_FLAG) || ThePaths.m_carPathLinks[node].pathNodeIndex != vehicle->AutoPilot.m_nPrevRouteNode))
-				if(alwaysStop ||
-				   (type&~SOME_FLAG) == 1 && LightForCars1() != CAR_LIGHTS_GREEN ||
-				   (type&~SOME_FLAG) == 2 && LightForCars2() != CAR_LIGHTS_GREEN){
-					float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-							ThePaths.m_carPathLinks[node].GetDirection());
-					if(vehicle->AutoPilot.m_nPreviousDirection == -1){
-						if(dist > 0.0f && dist < 6.0f)
-							return true;
-					}else{
-						if(dist < 0.0f && dist > -6.0f)
-							return true;
-					}
-				}
+		if(MustStopForLightAt(node, vehicle->AutoPilot.m_nPrevRouteNode, alwaysStop)){
+			float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
+					ThePaths.m_carPathLinks[node].GetDirection());
+			if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nPreviousDirection, 6.0f))
+				return true;
 		}
 	}
 
@@ -278,12 +282,18 @@ CTrafficLights::ShouldCarStopForBridge(CVehicle *vehicle)
 		!ThePaths.m_carPathLinks[vehicle->AutoPilot.m_nCurrentPathNodeInfo].bBridgeLights;
 }
 
+static bool
+IsFacingNorthOrSouth(float orientation)
+{
+	return (orientation > 60.0f && orientation < 60.0f + 90.0f) ||
+	   (orientation > 240.0f && orientation < 240.0f + 90.0f);
+}
+
 int
 CTrafficLights::FindTrafficLightType(CEntity *light)
 {
 	float orientation = RADTODEG(CGeneral::GetATanOfXY(light->GetForward().x, light->GetForward().y));
-	if((orientation > 60.0f && orientation < 60.0f + 90.0f) ||
-	   (orientation > 240.0f && orientation < 240.0f + 90.0f))
+	if(IsFacingNorthOrSouth(orientation))
 		return 1;
 	return 2;
 }
