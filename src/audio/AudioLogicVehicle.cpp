@@ -1334,6 +1334,13 @@ SetSampleAndFrequency(cAudioManager *audio, uint32 sample, uint8 counter)
 	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(sample);
 }
 
+static void
+LimitTurretVolume(float &eventVol)
+{
+	if (eventVol > 96.0f / 2500.0f)
+		eventVol = 96.0f / 2500.0f;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1578,8 +1585,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			continue;
 		case SOUND_CAR_TANK_TURRET_ROTATE:
 			eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
-			if (eventVol > 96.0f / 2500.0f)
-				eventVol = 96.0f / 2500.0f;
+			LimitTurretVolume(eventVol);
 			m_sQueueSample.m_nSampleIndex = SFX_TANK_TURRET;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 79;
