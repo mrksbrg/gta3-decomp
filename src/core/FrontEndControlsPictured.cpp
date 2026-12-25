@@ -46,6 +46,13 @@ DrawSpriteOfOption(CMenuMultiChoicePictured *menu, int i, const CRGBA &selectedC
 	}
 }
 
+static void
+DrawSpritesOfOptions(CMenuMultiChoicePictured *menu, const CRGBA &selectedColor, const CRGBA &color, float x, float y)
+{
+	for(int i = 0; i < menu->m_numOptions; i++)
+		DrawSpriteOfOption(menu, i, selectedColor, color, x, y);
+}
+
 void
 CMenuMultiChoicePictured::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -59,8 +66,7 @@ CMenuMultiChoicePictured::Draw(const CRGBA &optionHighlight, const CRGBA &titleH
 
 	// The sprites
 	if(m_cursor == -1){
-		for(i = 0; i < m_numOptions; i++)
-			DrawSpriteOfOption(this, i, selectedColor, color, x, y);
+		DrawSpritesOfOptions(this, selectedColor, color, x, y);
 	}else{
 		for(i = 0; i < m_numOptions; i++)
 			if(i == m_cursor){
@@ -78,8 +84,6 @@ CMenuMultiChoicePictured::Draw(const CRGBA &optionHighlight, const CRGBA &titleH
 void
 CMenuMultiChoicePictured::DrawNormal(float x, float y)
 {
-	int i;
-
 	// The title and all the text
 	CMenuMultiChoice::DrawNormal(x, y);
 
@@ -87,15 +91,12 @@ CMenuMultiChoicePictured::DrawNormal(float x, float y)
 	CRGBA color = m_options[0].GetColor();
 
 	// The sprites
-	for(i = 0; i < m_numOptions; i++)
-		DrawSpriteOfOption(this, i, selectedColor, color, x, y);
+	DrawSpritesOfOptions(this, selectedColor, color, x, y);
 }
 
 void
 CMenuMultiChoicePictured::DrawHighlighted(const CRGBA &titleHighlight, float x, float y)
 {
-	int i;
-
 	// The title and all the text
 	CMenuMultiChoice::DrawHighlighted(titleHighlight, x, y);
 
@@ -103,8 +104,7 @@ CMenuMultiChoicePictured::DrawHighlighted(const CRGBA &titleHighlight, float x, 
 	CRGBA color = m_options[0].GetColor();
 
 	// The sprites
-	for(i = 0; i < m_numOptions; i++)
-		DrawSpriteOfOption(this, i, selectedColor, color, x, y);
+	DrawSpritesOfOptions(this, selectedColor, color, x, y);
 }
 
 void
