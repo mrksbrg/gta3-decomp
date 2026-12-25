@@ -357,6 +357,13 @@ FindAnimOfShot(eWeaponType method, uint8 direction, AnimationId &dieAnim)
 		dieAnim = ANIM_STD_KO_FRONT;
 }
 
+static void
+DieOnFoot(CPed *ped, AnimationId dieAnim, float dieDelta, float dieSpeed)
+{
+	ped->m_fHealth = 0.0f;
+	ped->SetDie(dieAnim, dieDelta, dieSpeed);
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -579,8 +586,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		DieInVehicle(this, player);
 		return true;
 	} else {
-		m_fHealth = 0.0f;
-		SetDie(dieAnim, dieDelta, dieSpeed);
+		DieOnFoot(this, dieAnim, dieDelta, dieSpeed);
 
 		RegisterDeath(this, damagedBy, player, method, headShot);
 		if (method == WEAPONTYPE_DROWNING)
