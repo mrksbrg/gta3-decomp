@@ -40,6 +40,16 @@ AddSpriteBlipForPlace(CRunningScript *script, eBlipType type, int32 color)
 	script->StoreParameters(&script->m_nIp, 1);
 }
 
+#ifdef GTA_SCRIPT_COLLECTIVE
+static void
+SetCollectiveObjectiveForPed(CRunningScript *script, eObjective objective)
+{
+	script->CollectParameters(&script->m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
+	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], objective, pPed);
+}
+#endif
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -90,9 +100,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		return 0;
 	case COMMAND_SET_COLL_OBJ_KILL_CHAR_ON_FOOT:
 	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_KILL_CHAR_ON_FOOT, pPed);
+		SetCollectiveObjectiveForPed(this, OBJECTIVE_KILL_CHAR_ON_FOOT);
 		return 0;
 	}
 	case COMMAND_SET_COLL_OBJ_KILL_PLAYER_ON_FOOT:
@@ -104,9 +112,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	}
 	case COMMAND_SET_COLL_OBJ_KILL_CHAR_ANY_MEANS:
 	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_KILL_CHAR_ANY_MEANS, pPed);
+		SetCollectiveObjectiveForPed(this, OBJECTIVE_KILL_CHAR_ANY_MEANS);
 		return 0;
 	}
 	case COMMAND_SET_COLL_OBJ_KILL_PLAYER_ANY_MEANS:
@@ -118,9 +124,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	}
 	case COMMAND_SET_COLL_OBJ_FLEE_CHAR_ON_FOOT_TILL_SAFE:
 	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, pPed);
+		SetCollectiveObjectiveForPed(this, OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE);
 		return 0;
 	}
 	case COMMAND_SET_COLL_OBJ_FLEE_PLAYER_ON_FOOT_TILL_SAFE:
@@ -132,9 +136,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	}
 	case COMMAND_SET_COLL_OBJ_FLEE_CHAR_ON_FOOT_ALWAYS:
 	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, pPed);
+		SetCollectiveObjectiveForPed(this, OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS);
 		return 0;
 	}
 	case COMMAND_SET_COLL_OBJ_FLEE_PLAYER_ON_FOOT_ALWAYS:
@@ -146,9 +148,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	}
 	case COMMAND_SET_COLL_OBJ_GOTO_CHAR_ON_FOOT:
 	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_GOTO_CHAR_ON_FOOT, pPed);
+		SetCollectiveObjectiveForPed(this, OBJECTIVE_GOTO_CHAR_ON_FOOT);
 		return 0;
 	}
 	case COMMAND_SET_COLL_OBJ_GOTO_PLAYER_ON_FOOT:
