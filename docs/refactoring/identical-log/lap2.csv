@@ -2633,3 +2633,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CTrain::ReadAndInterpretTrackFile,src/vehicles/TrainTrackFile.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/TrainTrackFile.cpp: PlanStops is new; CTrain::ReadAndInterpretTrackFile differs; CTrain::ReadAndInterpretTrackFile is gone
 2026-12-25,,P,CPed::Fight,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
+2026-12-25,,E,CPed::SetExitCar,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,

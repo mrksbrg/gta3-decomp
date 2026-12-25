@@ -528,6 +528,16 @@ CheckWhoUsesExitDoor(CVehicle *veh, uint32 optedDoorNode, bool &someoneEntersFro
 	}
 }
 
+static bool
+StaysForEnteringPed(CPed *ped, bool someoneEntersFromOurExitDoor)
+{
+	if (someoneEntersFromOurExitDoor && ped->m_objective == OBJECTIVE_LEAVE_CAR) {
+		ped->RestorePreviousObjective();
+		return true;
+	}
+	return false;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -547,10 +557,8 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 	bool someoneExitsFromOurExitDoor = false;
 	bool someoneEntersFromOurExitDoor = false;
 	CheckWhoUsesExitDoor(veh, optedDoorNode, someoneEntersFromOurExitDoor, someoneExitsFromOurExitDoor);
-	if (someoneEntersFromOurExitDoor && m_objective == OBJECTIVE_LEAVE_CAR) {
-		RestorePreviousObjective();
+	if (StaysForEnteringPed(this, someoneEntersFromOurExitDoor))
 		return;
-	}
 	if (!CanUseExitDoor(this, veh, someoneExitsFromOurExitDoor))
 		return;
 
