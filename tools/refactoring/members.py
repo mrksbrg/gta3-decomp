@@ -8,6 +8,7 @@ change what any other file compiles to if
 
   - it is one plain declaration inside the class: not virtual, no default argument, no macro or #if
     in it. So size, layout and the table of virtual functions stay;
+  - it needs the class, or it is a whole case of a big switch (Recipe C, cases.py);
   - the name occurs nowhere else under src/, in any case and under any #if, nor in vendor/. So no
     call can mean another function than before, and it hides or overrides nothing in the class, its
     base classes and the classes derived from it;
@@ -198,7 +199,14 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None):
         elif not any(all(not lines[k - 1].strip() for k in range(min(n, line) + 1, max(n, line))) for n, _ in origins):
             raise Refused("%s:%d: declare it next to the function it came from" % (name, line))
         if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()])):
-            raise Refused("%s uses no private member and no macro that calls a member: make it a static function with a pointer parameter" % full)
+            import cases
+            try:  # Recipe C: another file will have to see it
+                if re.search(r"\b(static|const)\s*;|^\s*static\b|\)\s*const\b", lines[line - 1]):
+                    raise cases.Refused("it is static or const")
+                cases.look(*(texts[home] + (full,)))
+            except cases.Refused as e:
+                raise Refused("%s uses no private member and no macro that calls a member: make it a static function with a pointer parameter "
+                              "(and it is no whole case of a switch, Recipe C: %s)" % (full, e))
         out.append(Member(h, line, cls[1], fn))
     if len(out) > 1:
         raise Refused("one new member function a step, not %d" % len(out))

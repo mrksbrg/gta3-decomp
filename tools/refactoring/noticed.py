@@ -137,9 +137,10 @@ def lines_of(f, base, tip, wanted):
     return out
 
 
-def find(base, tip):
+def find(base, tip, proven=()):
+    """`proven`: commits whose lines mean the same for another reason, such as putback.py."""
     commits = guard.git("log", "--no-merges", "--format=%H", "%s..%s" % (base, tip)).split()
-    wanted = {c for c in commits if replayed.rests_on_it(guard.git("log", "-1", "--format=%B", c))}
+    wanted = {c for c in commits if replayed.rests_on_it(guard.git("log", "-1", "--format=%B", c)) and not c.startswith(tuple(proven))}
     files = sorted({f for c in wanted for f in guard.git("diff-tree", "--no-commit-id", "--name-only", "-r", c, "--", "src").split() if f.endswith(".cpp")})
     found, without = [], 0
     for f in files:
@@ -256,13 +257,16 @@ def main():
     p.add_argument("--out", default=os.path.join(machine.GAME_DIR, "harness_out", "noticed"))
     p.add_argument("--first", type=int, default=3)
     p.add_argument("--list", action="store_true", help="only the lines")
+    p.add_argument("--proven", nargs="*", default=[], metavar="COMMIT", help="leave out these steps: putback.py found them identical")
     a = p.parse_args()
+    if any(len(c) < 7 for c in a.proven):
+        p.error("--proven: at least seven characters of each commit")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)
     machine.need_space()
     tip = guard.git("rev-parse", a.tip).strip()
     base = guard.git("merge-base", a.base, tip).strip()
-    found, without, steps = find(base, tip)
+    found, without, steps = find(base, tip, a.proven)
     print("%d steps on replayed lines: %d lines work out a value, %d others" % (steps, len(found), without))
     if a.list or not found:
         for q in found:

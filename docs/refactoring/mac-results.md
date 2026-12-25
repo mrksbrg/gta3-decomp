@@ -304,6 +304,27 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 16:41 NOT IDENTICAL `7950073279423183ae524da5a97a8169a031cab0` refactor(AudioActive): simplify cAudioManager::ProcessActiveQueues: not the same code in src/audio/AudioActive.cpp: cAudioManager::ProcessActiveQueues differs
+- 2026-12-25 16:41 IDENTICAL `d21923d3841f3b374607f5f5b5ad670a8ca868b3` refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionSkinned
+- 2026-12-25 16:40 IDENTICAL `edc755dc1c62088bbaeb03f9e9ab7e18ba826ed0` refactor(FrameUpdate): simplify FrameUpdateCallBackWith3dVelocityExtractionSkinned
+- 2026-12-25 16:40 NOT IDENTICAL `05f51438cc2a1249b9b69540caa5f72f349e8a6a` refactor(WaterLevel): simplify CWaterLevel::RemoveIsolatedWater: not the same code in src/renderer/WaterLevel.cpp: CWaterLevel::RemoveIsolatedWater differs; RemoveUnconnectedBlocks is new
+- 2026-12-25 16:35 NOT IDENTICAL `57bb4c7f2ba4cb064e6f562fed48d01b0b057a32` refactor(WaterLevel): simplify CWaterLevel::RemoveIsolatedWater: not the same code in src/renderer/WaterLevel.cpp: ConnectNeighbours is new; CWaterLevel::RemoveIsolatedWater differs
+- 2026-12-25 16:35 IDENTICAL `6edc4e2687c2bf4ef188063dc32a7d5a387c19d1` refactor(FrameUpdate): simplify FrameUpdateCallBackNonSkinned
+- 2026-12-25 16:30 NOT IDENTICAL `388a763362a408c59f3ff0c4482df39032d2cb74` refactor(CollisionVertical): simplify CCollision::ProcessVerticalLine: not the same code in src/collision/CollisionVertical.cpp: CCollision::ProcessVerticalLine differs
+- 2026-12-25 16:30 NOT IDENTICAL `cd52b2b7896bae18d2736662072e561d6f6b22e2` refactor(PolRadio): simplify cAudioManager::PlaySuspectLastSeen: not the same code in src/audio/PolRadio.cpp: cAudioManager::PlaySuspectLastSeen differs; cAudioManager::PlaySuspectLastSeen is gone
+- 2026-12-25 16:30 IDENTICAL `1e98b36993aa6370687d4d484d7174e06f55f7f3` refactor(CarCtrlWeave): simplify CCarCtrl::WeaveForObject
+- 2026-12-25 16:21 NOT IDENTICAL `0584962689087dc54c0e079b7bf0b9d2dcac39e7` refactor(sampman_oal): simplify cSampleManager::InitialiseChannel: not the same code in src/audio/sampman_oal.cpp: ??_C@_0BA@ENFNEJNF@StopUsedChannel@ is new; cSampleManager::InitialiseChannel differs
+- 2026-12-25 16:21 NOT IDENTICAL `a4b4d9aa2b509e04ff208631bd8624425dc5fa95` refactor(AudioLogicAircraft): simplify cAudioManager::ProcessJumbo: not the same code in src/audio/AudioLogicAircraft.cpp: cAudioManager::ProcessJumbo differs
+- 2026-12-25 16:20 NOT IDENTICAL `eea741266fc158684f46746ad42d498f8b7dd6a1` refactor(AudioLogicAircraft): simplify cAudioManager::ProcessJumbo: not the same code in src/audio/AudioLogicAircraft.cpp: cAudioManager::ProcessJumbo differs
+- 2026-12-25 16:10 NOT IDENTICAL `7cffbec4e285ba3c5457b1b50d01d5c8597fa12c` refactor(MessageInsert): simplify IsNumberToken: not the same code in src/text/MessageInsert.cpp: CMessages::InsertNumberInString differs; CMessages::InsertNumberInString is gone
+- 2026-12-25 15:52 IDENTICAL `8a3dcbdb931439aa2be8024f356c48d8e3dba0a6` refactor(MessageInsert): simplify CMessages::InsertPlayerControlKeysInString
+- 2026-12-25 15:51 IDENTICAL `f0e6362aecdcd08c1dab4528e9698e66be434975` refactor(MessageInsert): simplify CMessages::InsertStringInString
+- 2026-12-25 15:50 IDENTICAL `7509a995e2aa53b9db848005874416aa5ed215b8` refactor(MessageInsert): simplify CMessages::InsertNumberInString
+- 2026-12-25 15:35 IDENTICAL `2c70ace0729b7d6f6f2e38a37574d7c94c48b309` refactor(RendererEntity): simplify CRenderer::RenderOneNonRoad
+- 2026-12-25 15:30 IDENTICAL `19fe3150e55cd2ac62067f21812aa1d7fbe18086` refactor(CarCtrlRemove): simplify FindDistanceToRemoveCar
+- 2026-12-25 15:30 IDENTICAL `d42aa077b7c72c963ef0dda7d6f9916ca3f3428c` refactor(Train): simplify ProcessTrainAnnouncements
+- 2026-12-25 15:30 IDENTICAL `7793aa4a3a07be6b3931c8780fe857e5b4f3efbb` refactor(Draw): simplify CDraw::FindAspectRatio
+- 2026-12-25 15:25 IDENTICAL `3b38f3c7619ecab7a4dc291c2d9fa8d8c9df7ddf` refactor(Text): simplify CText::Load
 - 2026-12-25 15:10 NOT IDENTICAL `04ff1fd4127f6ca53762d6031c629b897b976aca` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCharCommand: not the same code in src/control/Script5Locate.cpp: CRunningScript::LocateCharCharCommand differs; CRunningScript::LocatePlayerCharCommand differs
 - 2026-12-25 15:10 IDENTICAL `b6da1a4ae57b40aab393a327f2ed1b27f8601c93` refactor(Script5Locate): simplify CRunningScript::LocateCarCommand
 - 2026-12-25 15:10 IDENTICAL `eba52f663cf2792bd191ab0cd8ab53174e2f5098` refactor(Script5Locate): simplify CRunningScript::LocateCharCommand

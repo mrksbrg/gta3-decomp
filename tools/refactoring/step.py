@@ -56,6 +56,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import copied  # noqa: E402
 import copies  # noqa: E402
+import cases  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import callcheck  # noqa: E402
@@ -69,6 +70,7 @@ import order  # noqa: E402
 import outputs  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
+import putback  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
 import settings  # noqa: E402
@@ -195,6 +197,12 @@ def main():
         return 1
     if inside:
         say("member", "ok, %s::%s is declared in %s, which changes nothing in other files" % (inside[0].cls, inside[0].name, os.path.basename(inside[0].header)))
+    if a.recipe == "C":
+        try:
+            say("case", "ok, " + cases.check(files))
+        except cases.Refused as e:
+            say("case", "FAIL: %s" % e)
+            return 1
     if a.recipe == "S":
         problem, moved = splits.check_split(files)
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
@@ -240,6 +248,8 @@ def main():
     if a.recipe != "S":  # Recipe E, 5: a test that notices faults does not see where the jump went
         jumps = [(f, replayed.fewer_gotos(*guard.before_after(f))) for f in files]
         unready += [(f, a.function, "`%s` became something else" % j) for f, j in jumps if j]
+    if a.recipe == "C":
+        unready, low = unready + [(files[0], a.function, "a whole case moves")], []
     if block:
         unready, low = [(files[0], a.function, "no run can execute what never was compiled")], []
     if a.recipe == "A":  # a caller may do with a test of its changed calls
@@ -340,7 +350,7 @@ def main():
         print("\n".join(fresh[:10]))
         return 1
 
-    evidence, proven = shared.EVIDENCE + together if together else "", False
+    evidence, proven, back = shared.EVIDENCE + together if together else "", False, ""
     needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
     if unready and a.recipe in REPLAYED:
         pass  # these recipes change the compiled code
@@ -373,13 +383,21 @@ def main():
         if reason and untested:
             print("nothing else protects this split: keep the functions together, or test the file first")
             return 1
-        if reason and unready and (not by_lines() or other_order()):
+        if reason and a.recipe == "C" and not by_lines() and not other_order():
+            try:
+                back = putback.check(cc, "HEAD", putback.of_working_tree(files))
+            except identical.Refused as e:
+                print("the compiler does not show it with the function put back either: %s" % e)
+        if reason and unready and not back and (not by_lines() or other_order()):
             if replayed.SWITCH and not block:
                 print("\n".join(["not executed, or not known to be:"] + ["  " + u for u in unread[:10]]) if unread else
                       "\n".join(["the order of random-number calls in one expression is not shown to stay the same:"] + ["  " + u for u in other_order()[:10]]))
             print("no test protects this function: revert, or try the step another way")
             return 1
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S", files)
+        if back:
+            evidence, sensitive, unready = putback.EVIDENCE + back, "recipe C", []
+            say("putback", "ok, " + back)
         proven = not reason and a.recipe != "S"
         if evidence and identical.COPIED in detail:
             evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
