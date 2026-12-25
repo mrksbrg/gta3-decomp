@@ -391,6 +391,20 @@ ReplaceElement(int32 start, int j, uint16 setid, bool &insertedSet)
 	insertedSet = true;
 }
 
+static void
+ReplaceSetInGroup(const int32 &start, const int32 &size, uint16 *set, uint16 setid)
+{
+	bool insertedSet = false;
+	for(int j = 0; j < size; j++){
+		for(int k = 0; k < 3; k++){
+			// replace first element by set, invalidate others
+			if(pTempArrayIndices[start+j] != set[k])
+				continue;
+			ReplaceElement(start, j, setid, insertedSet);
+		}
+	}
+}
+
 void
 CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 {
@@ -408,15 +422,7 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 			// yes it is, so replace it
 			if(n != 3)
 				continue;
-			bool insertedSet = false;
-			for(int j = 0; j < size; j++){
-				for(int k = 0; k < 3; k++){
-					// replace first element by set, invalidate others
-					if(pTempArrayIndices[start+j] != set[k])
-						continue;
-					ReplaceElement(start, j, setid, insertedSet);
-				}
-			}
+			ReplaceSetInGroup(start, size, set, setid);
 		}
 }
 

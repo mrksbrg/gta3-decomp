@@ -1284,3 +1284,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CControllerConfigManager::AffectControllerStateOn_ButtonUp,src/core/ControllerButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerButtons.cpp: CControllerConfigManager::AffectPadFromMouse differs
+2026-12-25,,E,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/ZoneCullIndices.cpp:234 is behind an #if and in another function now: #ifdef FIX_BUGS. Other settings do not prove it either: src/core/ZoneCullIndices.cpp does not compile with FIX_BUGS off after the change: C:\PROGRAM FILES (X86)\WINDOWS KITS\10\INCLUDE\10.0.26100.0\ucrt\ctype.h(6114,7): error C2065: 'aIndices': undeclared identifier"
+2026-12-25,,E,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::ReplaceSetForAllGroups differs
+2026-12-25,,E,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
