@@ -380,4 +380,4 @@ lap2-378,src/peds/PedLineUp.cpp,smell LineUpPedWithCar has many blocks,2026-12-2
 lap2-379,src/entities/PhysicalCollision.cpp,smell ProcessCollision has several blocks,2026-12-25 05:41,4418b91998,9.09,1,2026-12-25 05:41,18ee15867e,9.24,kept
 lap2-380,src/objects/ObjectDamage.cpp,smell ObjectDamage does everything in one function,2026-12-25 05:41,cd70e3c456,8.87,1,2026-12-25 05:41,87cf3eb75d,8.91,kept
 lap2-381,src/control/PathSearch.cpp,smell DoPathSearch does everything in one function,2026-12-25 05:44,f5c238e027,8.86,1,2026-12-25 05:45,aa637060d8,8.91,kept
-lap2-382,src/weapons/WeaponMelee.cpp,smell FireMelee does everything in one function,2026-12-25 05:45,13b4c12ab2,8.58,,,,,open
+lap2-382,src/weapons/WeaponMelee.cpp,smell FireMelee does everything in one function,2026-12-25 05:45,13b4c12ab2,8.58,1,2026-12-25 05:45,f81991f559,8.6,kept
