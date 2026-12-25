@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-25 22:06 PASSED: campaign/mac-05 at a70d644ff476f435928101926f477d17410e9285, merged with master c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9, 165 of 165, the merged src/ is tree bd951a0b7fef4ad2a615e1337a267c2882dfc3c0
 - 2026-12-25 21:02 PASSED: campaign/lap1-10 at 3d16d0dbf6 and campaign/lap2-20 at b9b9db8d85 and campaign/mac-05 at 3a3d694838, merged together with master bc3650963a, 165 of 165, the merged src/ is tree 58241887f443c5786d4a8aecc0fdc5e01ed1e785
 - 2026-12-25 21:55 WISHES, all on campaign/win-01 now (files only, no merge): (a) Recipe A follows arguments packed into a plain struct or CVector2D (`packed.py`; tried on made-up steps only, so say so if a real one is refused); (b) a split may share a `static const` table of plain numbers through its header; (c) Recipe C accepts a case that ends every way in `return` with a literal, `case X: return DoX(args);`; (d) old warnings of a split file are counted on the Mac, too. Also: a helper may leave CAutomobile::PreRender, whose six colours are in `checked-variables.csv`, if the code is the same with the helper put back. And 683ba01d (sampman_oal) was refused by the old comparison for the two name tables of `sampman.h` that both files have; it is accepted now, and so are 409e2e1b and ebb5fa37.
 - 2026-12-25 21:25 WISHES. Accepted, in this order after the next coverage map and one change for `PreRender`: (a) Recipe A for a plain struct or `CVector2D`, (b) a constant table shared by the parts of a split, (c) Recipe C for a case that ends every path in `return` with a literal, (d) old compiler warnings counted by number in the split check. Each gets a line here when it is on campaign/win-01; until then the checks refuse such steps.
@@ -1394,3 +1395,10 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `4089f83cc4e0dd5e5dd198d5f6419b9f062ab320` | refactor(Script6): simplify CRunningScript::ProcessCommands1000To1099 | identical code | passed |
 | `3a3d6948386190153d867da873711dc9e4602843` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::LoadVehicleColours | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..3a3d6948386190153d867da873711dc9e4602843` | 135 commits | all 165 runs, merged with 3d16d0dbf6, b9b9db8d85 | passed |
+| `b68b3aeb05de0ffa3b56f704b234c7b8a474a128` | refactor(Script6): simplify CRunningScript::ProcessCommands1000To1099 | identical code | passed |
+| `683ba01dab7cbdee70d4403a45d3db9d5d709698` | refactor(sampman_oal): split src/audio/SampleManagerStart.cpp, src/audio/SampleMp3.h off | identical code | passed |
+| `ebb5fa37da2add925294f14a7aa1b8d28f4b8332` | refactor(GenericGameStorage): simplify GenericSave | identical code | passed |
+| `776585eee8efd043ffd306e5fccfbe02bcdd3b4b` | refactor(RendererEntity): simplify CRenderer::RenderOneNonRoad | identical code | passed |
+| `3c03c325a2077be57ddee05731af57dfc9a8208e` | refactor(RendererEntity): simplify CRenderer::RenderOneNonRoad | identical code | passed |
+| `35327f7106f43b97821302af8df3e931c753944c` | refactor(RendererEntity): simplify CRenderer::RenderOneNonRoad | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..a70d644ff476f435928101926f477d17410e9285` | 143 commits | all 165 runs, merged with master only | passed |
