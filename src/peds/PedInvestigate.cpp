@@ -262,6 +262,12 @@ CanTakePhoto(CPed *ped)
 	return ped->bHasACamera && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer;
 }
 
+static bool
+IsHoldingUpCamera(CAnimBlendAssociation *animAssoc)
+{
+	return animAssoc && animAssoc->animId == ANIM_STD_IDLE_CAM;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -294,7 +300,7 @@ CPed::InvestigateEvent(void)
 					if (!animAssoc)
 						animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
 
-					if (animAssoc && animAssoc->animId == ANIM_STD_IDLE_CAM) {
+					if (IsHoldingUpCamera(animAssoc)) {
 						CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
 						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
 
