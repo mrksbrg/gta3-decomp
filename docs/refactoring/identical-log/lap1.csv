@@ -1292,4 +1292,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CFileLoader::LoadScene,src/core/FileLoaderScene.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,D,CMenuMultiChoiceTwoLines::Draw,src/core/FrontEndControlsTwoLines.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsTwoLines.cpp: CMenuMultiChoiceTwoLines::Draw differs; CMenuMultiChoiceTwoLines::DrawHighlighted differs; CMenuMultiChoiceTwoLines::DrawNormal differs; DrawPlainOptions is new
 2026-12-25,,D,CMenuMultiChoiceTwoLines::Draw,src/core/FrontEndControlsTwoLines.cpp,identical,19.44.35230,d06a7ceb3560,
-2026-12-25,,E,CMenuManager::PrintStats,src/core/FrontendPages.cpp,identical,19.44.35230,d06a7ceb3560,

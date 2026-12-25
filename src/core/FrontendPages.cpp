@@ -130,23 +130,6 @@ GetAlphaMultiplier(float distance, float length)
 		return distance / length;
 }
 
-static float
-FindAlphaOfStatLine(float y)
-{
-	float alphaMult;
-
-	// But about to dim from top
-	if (y - MENU_Y(STATS_BOTTOM_MARGIN) < MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH)) {
-		alphaMult = GetAlphaMultiplier(y - MENU_Y(STATS_BOTTOM_MARGIN), MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH));
-
-	// About to dim from bottom
-	} else if (y > SCREEN_SCALE_FROM_BOTTOM(STATS_TOP_DIMMING_AREA_LENGTH) - MENU_Y(STATS_BOTTOM_DIMMING_AREA_LENGTH)) {
-		alphaMult = GetAlphaMultiplier(SCREEN_SCALE_FROM_BOTTOM(STATS_BOTTOM_DIMMING_AREA_LENGTH) - y, MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH));
-	} else
-		alphaMult = 1.0f;
-	return alphaMult;
-}
-
 void
 CMenuManager::PrintStats()
 {
@@ -183,7 +166,15 @@ CMenuManager::PrintStats()
 		if (y > 0.0f && SCREEN_HEIGHT > y) {
 			ConstructStatLine(row);
 
-			alphaMult = FindAlphaOfStatLine(y);
+			// But about to dim from top
+			if (y - MENU_Y(STATS_BOTTOM_MARGIN) < MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH)) {
+				alphaMult = GetAlphaMultiplier(y - MENU_Y(STATS_BOTTOM_MARGIN), MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH));
+
+			// About to dim from bottom
+			} else if (y > SCREEN_SCALE_FROM_BOTTOM(STATS_TOP_DIMMING_AREA_LENGTH) - MENU_Y(STATS_BOTTOM_DIMMING_AREA_LENGTH)) {
+				alphaMult = GetAlphaMultiplier(SCREEN_SCALE_FROM_BOTTOM(STATS_BOTTOM_DIMMING_AREA_LENGTH) - y, MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH));
+			} else
+				alphaMult = 1.0f;
 
 			CFont::SetColor(CRGBA(LABEL_COLOR.r, LABEL_COLOR.g, LABEL_COLOR.b, FadeIn(255.0f * alphaMult)));
 			CFont::SetRightJustifyOff();
