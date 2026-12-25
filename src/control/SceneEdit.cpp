@@ -433,6 +433,27 @@ IsActorPairSelected(void)
 	       && CSceneEdit::m_nActor != -1 && CSceneEdit::m_nActor2 != -1 && CSceneEdit::m_nActor != CSceneEdit::m_nActor2;
 }
 
+static void
+ProcessDeleteVehicleCommand(void)
+{
+	CSceneEdit::SelectVehicle();
+	if (CSceneEdit::m_bVehicleSelected) {
+		CWorld::Remove(CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
+		delete CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
+		CSceneEdit::m_nCurrentVehicle = 0;
+		--CSceneEdit::m_nNumVehicles;
+		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
+		CSceneEdit::m_nVehicle = -1;
+		CSceneEdit::SelectVehicle();
+		CSceneEdit::m_bCommandActive = false;
+	}
+	else if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
+		CSceneEdit::m_nVehicle = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -621,22 +642,7 @@ void CSceneEdit::ProcessCommand(void)
 		SelectVehicle();
 		break;
 	case MOVIE_DELETE_VEHICLE:
-		SelectVehicle();
-		if (m_bVehicleSelected) {
-			CWorld::Remove(pVehicles[m_nVehicle]);
-			delete pVehicles[m_nVehicle];
-			m_nCurrentVehicle = 0;
-			--m_nNumVehicles;
-			pVehicles[m_nVehicle] = nil;
-			m_nVehicle = -1;
-			SelectVehicle();
-			m_bCommandActive = false;
-		}
-		else if (CPad::GetPad(1)->GetCircleJustDown()) {
-			pVehicles[m_nVehicle] = nil;
-			m_nVehicle = -1;
-			m_bCommandActive = false;
-		}
+		ProcessDeleteVehicleCommand();
 		break;
 	case MOVIE_GIVE_WEAPON:
 		if (m_bActorSelected) {
