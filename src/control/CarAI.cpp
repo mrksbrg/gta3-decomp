@@ -122,6 +122,26 @@ StopAmbulance(CVehicle *pVehicle)
 	}
 }
 
+static void
+StopFireTruck(CVehicle *pVehicle)
+{
+	float distance = 30.0f;
+	if (gFireManager.FindNearestFire(pVehicle->AutoPilot.m_vecDestinationCoors, &distance)) {
+		CCarAI::TellOccupantsToLeaveCar(pVehicle);
+		pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
+	}
+	else {
+		CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+		pVehicle->m_bSirenOrAlarm = false;
+		pVehicle->AutoPilot.m_nCruiseSpeed = 17;
+		if (pVehicle->bIsFireTruckOnDuty) {
+			pVehicle->bIsFireTruckOnDuty = false;
+			--CCarCtrl::NumFiretrucksOnDuty;
+		}
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -285,21 +305,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 					StopAmbulance(pVehicle);
 				}
 				if (pVehicle->bIsFireTruckOnDuty) {
-					float distance = 30.0f;
-					if (gFireManager.FindNearestFire(pVehicle->AutoPilot.m_vecDestinationCoors, &distance)) {
-						TellOccupantsToLeaveCar(pVehicle);
-						pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
-					}
-					else {
-						CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-						pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-						pVehicle->m_bSirenOrAlarm = false;
-						pVehicle->AutoPilot.m_nCruiseSpeed = 17;
-						if (pVehicle->bIsFireTruckOnDuty) {
-							pVehicle->bIsFireTruckOnDuty = false;
-							--CCarCtrl::NumFiretrucksOnDuty;
-						}
-					}
+					StopFireTruck(pVehicle);
 				}
 			}
 			break;
