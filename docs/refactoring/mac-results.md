@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 16:21 NOT IDENTICAL `0584962689087dc54c0e079b7bf0b9d2dcac39e7` refactor(sampman_oal): simplify cSampleManager::InitialiseChannel: not the same code in src/audio/sampman_oal.cpp: ??_C@_0BA@ENFNEJNF@StopUsedChannel@ is new; cSampleManager::InitialiseChannel differs
 - 2026-12-25 16:21 NOT IDENTICAL `a4b4d9aa2b509e04ff208631bd8624425dc5fa95` refactor(AudioLogicAircraft): simplify cAudioManager::ProcessJumbo: not the same code in src/audio/AudioLogicAircraft.cpp: cAudioManager::ProcessJumbo differs
 - 2026-12-25 16:20 NOT IDENTICAL `eea741266fc158684f46746ad42d498f8b7dd6a1` refactor(AudioLogicAircraft): simplify cAudioManager::ProcessJumbo: not the same code in src/audio/AudioLogicAircraft.cpp: cAudioManager::ProcessJumbo differs
 - 2026-12-25 16:10 NOT IDENTICAL `7cffbec4e285ba3c5457b1b50d01d5c8597fa12c` refactor(MessageInsert): simplify IsNumberToken: not the same code in src/text/MessageInsert.cpp: CMessages::InsertNumberInString differs; CMessages::InsertNumberInString is gone
