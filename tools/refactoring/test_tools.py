@@ -3116,6 +3116,24 @@ class Replayed(unittest.TestCase):
         # one of the statements leaves
         self.assertEqual(self.go(new, runs, old.replace("six(2);", "return;"))["h(a, 2, 4);"], "")
 
+    def test_runs_that_only_draw_otherwise(self):
+        """They count for the logic of the game, not for what draws."""
+        import replayed
+        files = {f: {k: {"regions": 1, "runs": {"s1_seed1": "1", "s2_seed1": "1", "s3_seed1": "1"}}} for f, k in (
+            ("src/peds/PedDamage.cpp", "CPed::InflictDamage@1"), ("src/vehicles/Automobile.cpp", "CAutomobile::PreRender@1"), ("src/peds/PedDraw.cpp", "CPed::Go@1"),
+            ("src/renderer/Hud.cpp", "CHud::Go@1"), ("src/core/World.cpp", "CWorld::Go@1"))}
+        left = replayed.without(files, {"s1_seed1"}, ["s2_seed1"])
+        self.assertEqual({f: sorted(e["runs"]) for f, fs in left.items() for e in fs.values()},
+                         {f: ["s2_seed1", "s3_seed1"] if "Damage" in f else ["s3_seed1"] for f in files})
+
+    def test_the_same_game_with_other_draws(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
+        import measure
+        a = [["frame", "rng", "draw2d", "n_draw2d"], ["1", "5", "aa", "3"], ["2", "6", "ab", "3"]]
+        put = lambda n, k, v: [r[:k] + [v] + r[k + 1:] if i == n else r for i, r in enumerate(a)]  # noqa: E731
+        for b, play, game in ((a, True, True), (put(1, 2, "ff"), True, True), (put(2, 3, "4"), False, True), (put(2, 1, "7"), False, False), (a[:2], False, False)):
+            self.assertEqual((measure.same_play(a, b), measure.same_game(a, b)), (play, game))
+
     def test_new_plain_struct(self):
         """A new struct that only stores is no obstacle; everything else about types still is."""
         import replayed
@@ -3137,6 +3155,10 @@ class Replayed(unittest.TestCase):
         self.assertIsNotNone(left("static int count;\n"))
         # a struct that was there and changed
         self.assertIsNotNone(replayed.outside(plain + old, replayed.without_plain_structs(plain + old, plain.replace("bool", "int") + old, lambda n: False)))
+        for body, fine in (("float x, y;", True), ("float x, y; Box(float a, float b) : x(a), y(b) { }", True), ("float x, y; Box(float a, float b) : x(a), y(-b) { }", False),
+                           ("float x, y; Box(float a, float b) : x(a), y(b) { Go(); }", False), ("float x, y; ~Box() { }", False), ("CPed p, q;", False)):
+            said = replayed.outside(old, replayed.without_plain_structs(old, "struct Box\n{\n\t%s\n};\n" % body + old, lambda n: False))
+            self.assertEqual(said is None, fine, (body, said))
 
     def test_long_block_moves_out(self):
         """The block is longer than what stays above it: only its lines count as changed. A line that
@@ -4736,6 +4758,33 @@ class WholeCaseInARound(unittest.TestCase):
 
 class PackedArguments(unittest.TestCase):
     """packed.py: a function whose arguments a step packs into a struct is compared with them written out."""
+    def test_a_call_beside_the_packed_values(self):
+        """`IsOutside(pPed->GetPosition(), CVector2D(x, y))`, from CarCtrlWeave.cpp and ShadowsCast.cpp."""
+        import logic
+        old = "static bool\nIsOut(const CVector &pos, float x, float y)\n{\n\treturn pos.x < x || pos.y < y;\n}\n\nvoid\nWeave(CPed *pPed, float x_inf, float y_inf)\n{\n\tif(IsOut(pPed->GetPosition(), x_inf, y_inf))\n\t\tStop();\n}\n"
+        body = "(const CVector &pos, const %s &box)\n{\n\treturn pos.x < box.x || pos.y < box.y;"
+        was = "(const CVector &pos, float x, float y)\n{\n\treturn pos.x < x || pos.y < y;"
+        go = lambda new, before=old: logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (before, new)})  # noqa: E731
+        two = old.replace(was, body % "CVector2D").replace(", x_inf, y_inf))", ", CVector2D(x_inf, y_inf)))")
+        self.assertEqual(go(two), [])
+        fields = "struct Box\n{\n\tfloat x, y;%s\n};\n\n"
+        plain = fields % "" + old.replace(was, body % "Box").replace(", x_inf, y_inf))", ", { x_inf, y_inf }))")
+        maker = fields % "\n\tBox(float a, float b) : x(a), y(b) { }" + old.replace(was, body % "Box").replace(", x_inf, y_inf))", ", Box(x_inf, y_inf)))")
+        self.assertEqual(go(plain), [])
+        self.assertEqual(go(maker), [])
+        for right, now, then in ((two, "(x_inf, y_inf)", "(y_inf, x_inf)"), (two, "pos.y < box.y", "pos.y < box.x"), (plain, "{ x_inf, y_inf }", "{ y_inf, x_inf }"), (plain, "float x, y", "float y, x"),
+                                 (maker, "x(a), y(b)", "x(b), y(a)"), (maker, "x(a)", "x(-a)"), (maker, "Box(x_inf, y_inf)", "Box(y_inf, x_inf)")):
+            self.assertEqual(right.count(now), 1)
+            self.assertNotEqual(go(right.replace(now, then)), [], then)
+        # the call could change what is packed: a member, a variable whose address is known, two calls
+        for x in ("m_x", "pPed->m_x", "gX"):
+            self.assertNotEqual(go(two.replace("(x_inf,", "(%s," % x), old.replace(", x_inf, y_inf)", ", %s, y_inf)" % x)), [], x)
+        for line in ("\tfloat *p = &x_inf;\n", "\tfloat &p = x_inf;\n"):
+            with_it = lambda t: t.replace("\tif(IsOut", line + "\tif(IsOut")  # noqa: E731
+            self.assertNotEqual(go(with_it(two), with_it(old)), [], line)
+        outer = [t.replace("pPed->GetPosition()", "pPed->Move(x_inf)") for t in (old, two)]
+        self.assertNotEqual(go(outer[1], outer[0]), [])
+
     OLD = """static void Draw(float x, float y, uint8 a);
 
 static void

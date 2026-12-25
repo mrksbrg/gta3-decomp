@@ -32,7 +32,7 @@ lines of every file, drawn at random, and then the rest of them. `queue` has all
 A file <list>.again in the plan names mutants whose first result does not count, for example because
 the computer stood still: they are left out of the scores and tested once more by the next start.
 --status and --collect name every lane that stopped before its list was done.
-`queue:150/near10+win` takes of these only the files that are in near10 or win too.
+`queue:again` tests only the mutants of queue.again. `queue:150/near10+win` takes of these only the files that are in near10 or win too.
 --from and --until ("2026-12-25 08:00") wait for a time and stop at one.
 
 Pausing it for something that needs a quiet computer, such as a round of replays:
@@ -264,10 +264,13 @@ def bring_driver(tree):
         f.write(text)
 
 
+AGAIN = -1
+
+
 def split_name(text):
-    """"queue:150" -> ("queue", 150); 0 = all of its mutants."""
+    """"queue:150" -> ("queue", 150); 0 = all of its mutants, AGAIN those of `queue:again`."""
     name, _, most = text.partition("/")[0].partition(":")
-    return name, int(most or 0)
+    return name, AGAIN if most == "again" else int(most or 0)
 
 
 def files_of(text, files):
@@ -306,6 +309,12 @@ def unpack(tree, name, most=0):
     if only_ids(name) is not None:
         ids = os.path.join(prepared, name + ".ids")
         shutil.copyfile(os.path.join(PLAN, name + ".ids"), ids)
+    elif most == AGAIN:
+        ids = os.path.join(prepared, name + "-again.ids")
+        again = run.read_ids(again_file(name))
+        files = [f for f in files if any(i.startswith(f + ":") for i in again)]
+        with open(ids, "w") as f:
+            f.write("\n".join(sorted(again)))
     elif most:
         ids = os.path.join(prepared, "%s-%d.ids" % (name, most))
         with open(ids, "w") as f:
