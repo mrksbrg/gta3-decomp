@@ -184,14 +184,30 @@ HasMissionAudio(cAudioManager *audio)
 	return audio->m_bIsInitialised && audio->m_nMissionAudioSampleIndex != NO_SAMPLE;
 }
 
+static void
+FindMissionAudioVolumeAndPan(cAudioManager *audio, uint8 &Vol, uint8 &pan)
+{
+	float dist;
+	float distSquared;
+	CVector vec;
+
+	distSquared = audio->GetDistanceSquared(audio->m_vecMissionAudioPosition);
+	if (distSquared < SQR(MISSION_AUDIO_MAX_DIST)) {
+		dist = Sqrt(distSquared);
+		Vol = audio->ComputeVolume(MISSION_AUDIO_VOLUME, MISSION_AUDIO_MAX_DIST, dist);
+		audio->TranslateEntity(&audio->m_vecMissionAudioPosition, &vec);
+		pan = audio->ComputePan(MISSION_AUDIO_MAX_DIST, &vec);
+	} else {
+		Vol = 0;
+		pan = 63;
+	}
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
-	float dist;
 	uint8 Vol;
 	uint8 pan;
-	float distSquared;
-	CVector vec;
 
 	static uint8 nCheckPlayingDelay = 0;
 	static uint8 nFramesUntilFailedLoad = 0;
@@ -278,16 +294,7 @@ cAudioManager::ProcessMissionAudio()
 						SampleManager.SetStreamedVolumeAndPan(MISSION_AUDIO_VOLUME, 63, TRUE, 1);
 #endif
 					} else {
-						distSquared = GetDistanceSquared(m_vecMissionAudioPosition);
-						if (distSquared < SQR(MISSION_AUDIO_MAX_DIST)) {
-							dist = Sqrt(distSquared);
-							Vol = ComputeVolume(MISSION_AUDIO_VOLUME, MISSION_AUDIO_MAX_DIST, dist);
-							TranslateEntity(&m_vecMissionAudioPosition, &vec);
-							pan = ComputePan(MISSION_AUDIO_MAX_DIST, &vec);
-						} else {
-							Vol = 0;
-							pan = 63;
-						}
+						FindMissionAudioVolumeAndPan(this, Vol, pan);
 #ifdef GTA_PS2
 						SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, Vol);
 						SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, pan);
