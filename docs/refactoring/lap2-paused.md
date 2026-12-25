@@ -26,6 +26,29 @@ lines, so a helper is only accepted when the compiled code stays identical.
 | `src/peds/PedFormation.cpp` | peds that are moved next to their leader are not executed | a gang that follows the player around a corner |
 | `src/peds/PedOpenCarDoor.cpp`, `src/peds/PedCloseCarDoor.cpp`, `src/peds/PedAlignToCar.cpp` | locked cars and cars that drive off are not executed | a ped that tries a locked car, and one whose car leaves |
 
+## Scenarios that would unlock most
+
+Each line is a helper that is drafted or found by the searches, and compiles differently. It can go in
+when a run executes the lines that are named here. The gain is for the file.
+
+| File | Gain | Lines not executed | What a run has to do |
+| --- | --- | --- | --- |
+| `src/peds/PlayerProcess.cpp` | +0.96 | 454 | the player gets into a low car, and its door rolls shut |
+| `src/entities/PhysicalShift.cpp` | +0.71 | 303 to 310 | a boat is pushed out of a ped that stands on it |
+| `src/peds/PedHitByCar.cpp` | +0.47 | 295 to 297, 308, 339 to 341 | a train hits a ped, and a car hits one from behind |
+| `src/entities/PhysicalForces.cpp` | +0.42 | 224, 225, 257, 258 | friction between a ped and a loose object, both ways round |
+| `src/weapons/BulletInfo.cpp` | +0.42 | 269 to 275 | a sniper shot hits a ped |
+| `src/peds/PedFightStrike.cpp` | +0.39 | 225 | the player hits someone after taking adrenaline |
+| `src/peds/PedAttack.cpp` | +0.38 | 609 to 612 | an attack with a weapon ends in the ways that no run shows |
+| `src/weapons/WeaponImpact.cpp` | +0.37 | 363 to 373 | shots at a dead ped on the ground |
+| `src/peds/PedDamage.cpp` | +0.26 | 427 to 430 | a fist or a bat hits a ped that has fallen |
+| `src/peds/PedCollide.cpp` | +0.23 | 464 to 469 | a mission ped on its way to a place meets another ped |
+| `src/entities/PhysicalImpact.cpp` | +0.21 | 256 to 258 | an object breaks when a body hits it, and loses its collision |
+| `src/weapons/WeaponSpread.cpp` | +0.13 | 423 to 433 | shotgun shots at a wall and an object |
+| `src/peds/PedStartAttack.cpp` | +0.12 | 464, 470, 471 | a ped shoots while it crouches, and at someone on the ground |
+| `src/peds/PlayerMove.cpp` | +0.09 | 414, 418 | the player stops while out of breath, and gets the breath back |
+| `src/peds/PedInvestigate.cpp` | +0.09 | 314 to 319 | a ped that watches an explosion moves its hands |
+
 ## Other reasons
 
 | File | What stops it |
