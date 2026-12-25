@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 19:29 NOT IDENTICAL `3ef132e97de50894b979aea5158ed5c84b1bd073` refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots: not the same code in src/audio/AudioLogicPed.cpp: cAudioManager::ProcessPedOneShots differs
 - 2026-12-25 19:29 NOT IDENTICAL `51b596076e942a9c930f530987a97c600a185707` refactor(AudioActive): simplify cAudioManager::ProcessActiveQueues: src/audio/AudioActive.cpp:119 is in a function that changed, and the code of this build may have moved past it: #ifdef EXTERNAL_3D_SOUND. Other settings do not prove it either: not the same code in src/audio/AudioActive.cpp with USE_TIME_SCALE_FOR_AUDIO off: cAudioManager::ProcessActiveQueues differs
 - 2026-12-25 19:28 NOT IDENTICAL `c7e0ec53153b33cb693595ae0780cbe5ca7f23b4` refactor(CarCtrlPeds): simplify CCarCtrl::SlowCarDownForPedsSectorList: not the same code in src/control/CarCtrlPeds.cpp: CCarCtrl::SlowCarDownForPedsSectorList differs
 - 2026-12-25 19:28 NOT IDENTICAL `28e3870eb19d26ebae2cd35c5050656d0661435f` refactor(AudioLogicWorld): simplify cAudioManager::ProcessFrontEnd: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessFrontEnd differs
