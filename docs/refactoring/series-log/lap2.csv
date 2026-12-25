@@ -488,4 +488,4 @@ lap2-486,src/audio/sampman_miles.cpp,smell smell cSampleManager::Initialise is a
 lap2-487,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:36,b0a3811501,3.9,5,2026-12-25 22:38,8a4a3f22f4,4.03,kept
 lap2-488,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:48,608aa4b5c6,4.03,4,2026-12-25 22:50,fce149bc64,4.04,kept
 lap2-489,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:55,199f8df62a,4.04,0,2026-12-25 22:56,ae17226195,4.04,undone
-lap2-490,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 23:01,cbae3d50da,4.04,,,,,open
+lap2-490,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 23:01,cbae3d50da,4.04,4,2026-12-25 23:02,21722d05bf,4.08,kept
