@@ -187,6 +187,15 @@ int8 CRunningScript::PointCameraAtPoint()
 	return 0;
 }
 
+int8 CRunningScript::SetCarHeading()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	pVehicle->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -614,13 +623,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_GET_CAR_HEADING:
 		return GetCarHeading();
 	case COMMAND_SET_CAR_HEADING:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		pVehicle->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
-		return 0;
-	}
+		return SetCarHeading();
 	case COMMAND_GET_OBJECT_HEADING:
 	{
 		CollectParameters(&m_nIp, 1);
