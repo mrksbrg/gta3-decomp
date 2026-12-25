@@ -18,6 +18,12 @@
 #include "World.h"
 #include "main.h"
 
+static bool
+IsStateBetween(uint16 state, uint16 first, uint16 last)
+{
+	return state >= first && state <= last;
+}
+
 void CRunningScript::UpdateCompareFlag(bool flag)
 {
 	if (m_bNotFlag)
@@ -26,14 +32,14 @@ void CRunningScript::UpdateCompareFlag(bool flag)
 		m_bCondResult = flag;
 		return;
 	}
-	if (m_nAndOrState >= ANDS_1 && m_nAndOrState <= ANDS_8) {
+	if (IsStateBetween(m_nAndOrState, ANDS_1, ANDS_8)) {
 		m_bCondResult &= flag;
 		if (m_nAndOrState == ANDS_1) {
 			m_nAndOrState = ANDOR_NONE;
 			return;
 		}
 	}
-	else if (m_nAndOrState >= ORS_1 && m_nAndOrState <= ORS_8) {
+	else if (IsStateBetween(m_nAndOrState, ORS_1, ORS_8)) {
 		m_bCondResult |= flag;
 		if (m_nAndOrState == ORS_1) {
 			m_nAndOrState = ANDOR_NONE;
