@@ -687,18 +687,6 @@ GoToRoutePoint(CPed *ped, CVector &distWithTarget)
 }
 
 static void
-AttackOrApproachIntruder(CPed *ped, float distWithTargetSc)
-{
-	if (ped->m_nPedState != PED_SEEK_ENTITY && distWithTargetSc >= 2.0f) {
-		ped->SetSeek(ped->m_pedInObjective, 1.0f);
-	} else {
-		ped->SetAttack(ped->m_pedInObjective);
-		ped->SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 1500.0f));
-	}
-	ped->SetAttackTimer(1000);
-}
-
-static void
 FollowRoute(CPed *ped)
 {
 	if (ped->HaveReachedNextPointOnRoute(1.0f)) {
@@ -1519,24 +1507,8 @@ CPed::ProcessObjective(void)
 			break;
 		}
 		case OBJECTIVE_GUARD_ATTACK:
-		{
-			if (m_pedInObjective) {
-				SetLookFlag(m_pedInObjective, true);
-				m_pLookTarget = m_pedInObjective;
-				m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-				m_lookTimer = m_attackTimer;
-				TurnBody();
-				float distWithTargetSc = distWithTarget.Magnitude();
-				if (distWithTargetSc >= 20.0f) {
-					RestorePreviousObjective();
-				} else if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
-					AttackOrApproachIntruder(this, distWithTargetSc);
-				}
-			} else {
-				RestorePreviousObjective();
-			}
+			GuardAgainstIntruder(distWithTarget);
 			break;
-		}
 		case OBJECTIVE_FOLLOW_ROUTE:
 			FollowRoute(this);
 			break;
