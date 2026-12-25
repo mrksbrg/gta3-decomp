@@ -414,6 +414,33 @@ LeaveCarHealthy(CCivilianPed *civilian)
 	civilian->SetObjective(OBJECTIVE_LEAVE_CAR, civilian->m_pMyVehicle);
 }
 
+static void
+RideInParkedCar(CCivilianPed *civilian)
+{
+	CColPoint foundCol;
+	CEntity* foundEnt;
+
+	CWorld::ProcessVerticalLine(civilian->m_pMyVehicle->GetPosition(), -100.0f,
+		foundCol, foundEnt, true, false, false, false, false, false, nil);
+
+	if (civilian->m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < sq(0.01f)
+		&& foundCol.surfaceB != SURFACE_DEFAULT && foundCol.surfaceB != SURFACE_TARMAC && foundCol.surfaceB != SURFACE_PAVEMENT) {
+
+		if (civilian->m_pMyVehicle->CarHasRoof()) {
+			civilian->m_pMyVehicle->ApplyTurnForce(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(-0.8f, -1.2f) * civilian->m_fMass,
+				civilian->GetPosition().x - civilian->m_pMyVehicle->GetPosition().x, civilian->GetPosition().y - civilian->m_pMyVehicle->GetPosition().y, 0.0f);
+
+			DMAudio.PlayOneShot(civilian->m_pMyVehicle->m_audioEntityId, SOUND_CAR_JERK, 0.0f);
+
+			PayOrLeave(civilian);
+		} else {
+			LeaveCarHealthy(civilian);
+		}
+	} else {
+		ResetSexFrequency();
+	}
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -477,28 +504,7 @@ CCivilianPed::ProcessControl(void)
 			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime) {
 				if (m_nPedState == PED_DRIVING
 					&& m_pMyVehicle->pDriver && m_pMyVehicle->pDriver->IsPlayer() && m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING) {
-					CColPoint foundCol;
-					CEntity* foundEnt;
-
-					CWorld::ProcessVerticalLine(m_pMyVehicle->GetPosition(), -100.0f,
-						foundCol, foundEnt, true, false, false, false, false, false, nil);
-
-					if (m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < sq(0.01f)
-						&& foundCol.surfaceB != SURFACE_DEFAULT && foundCol.surfaceB != SURFACE_TARMAC && foundCol.surfaceB != SURFACE_PAVEMENT) {
-
-						if (m_pMyVehicle->CarHasRoof()) {
-							m_pMyVehicle->ApplyTurnForce(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(-0.8f, -1.2f) * m_fMass,
-								GetPosition().x - m_pMyVehicle->GetPosition().x, GetPosition().y - m_pMyVehicle->GetPosition().y, 0.0f);
-
-							DMAudio.PlayOneShot(m_pMyVehicle->m_audioEntityId, SOUND_CAR_JERK, 0.0f);
-
-							PayOrLeave(this);
-						} else {
-							LeaveCarHealthy(this);
-						}
-					} else {
-						ResetSexFrequency();
-					}
+					RideInParkedCar(this);
 				} else {
 					LeaveUnsuitedCar(this);
 				}
