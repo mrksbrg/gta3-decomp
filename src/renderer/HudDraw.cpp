@@ -917,6 +917,25 @@ StartNewZoneName()
 	}
 }
 
+#ifdef GTA_PC
+static void
+ShowCrossHairWithMouse(bool &DrawCrossHairPC, int32 WeaponType, int32 Mode)
+{
+	if (IsFirstPersonRunabout(Mode))
+		DrawCrossHairPC = true;
+
+	/*
+		Draw Crosshairs
+	*/
+	if (CanAimWithMouse(Mode)) {
+		if (FindPlayerPed() && !FindPlayerPed()->EnteringCar()) {
+			if (HasCrossHair(WeaponType))
+				DrawCrossHairPC = true;
+		}
+	}
+}
+#endif
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -947,18 +966,7 @@ void CHud::Draw()
 		}
 		
 #ifdef GTA_PC
-		if (IsFirstPersonRunabout(Mode))
-			DrawCrossHairPC = true;
-
-		/*
-			Draw Crosshairs
-		*/
-		if (CanAimWithMouse(Mode)) {
-			if (FindPlayerPed() && !FindPlayerPed()->EnteringCar()) {
-				if (HasCrossHair(WeaponType))
-					DrawCrossHairPC = true;
-			}
-		}
+		ShowCrossHairWithMouse(DrawCrossHairPC, WeaponType, Mode);
 #endif
 
 		if ( DrawCrossHair 
