@@ -441,4 +441,4 @@ lap2-439,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow i
 lap2-440,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is a complex and nested method,2026-12-25 14:56,e3dc474e0b,8.39,2,2026-12-25 14:57,42255b6ad7,8.51,kept
 lap2-441,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nested,2026-12-25 16:34,b924217ca2,6.77,1,2026-12-25 16:35,5fbcbfc0e7,7.0,kept
 lap2-442,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is very long,2026-12-25 19:07,a838461190,7.67,0,2026-12-25 19:07,b70bee245a,7.67,undone
-lap2-443,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage is long and nested,2026-12-25 19:07,8902208aef,5.87,,,,,open
+lap2-443,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage is long and nested,2026-12-25 19:07,8902208aef,5.87,1,2026-12-25 19:07,da7b333166,5.91,kept
