@@ -533,6 +533,24 @@ CMenuManager::CheckIncrease(bool &increase)
 	}
 }
 
+static void
+PlaySoundOfMenuChange(CMenuManager *menu)
+{
+	if (strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FEDS_TB") != 0 &&
+		strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FESZ_CA") != 0) {
+
+		if (menu->m_nCurrScreen == MENUPAGE_CHOOSE_DELETE_SLOT) {
+			if (Slots[aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_SaveSlot - 1] == SLOT_EMPTY)
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
+			else
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		} else
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
+	} else {
+		// This is duplicate, back button already processed below
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -736,19 +754,7 @@ CMenuManager::ProcessButtonPresses(void)
 	if (optionSelected) {
 		int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
 		if ((option == MENUACTION_CHANGEMENU) || (option == MENUACTION_POPULATESLOTS_CHANGEMENU)) {
-			if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") != 0 &&
-				strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FESZ_CA") != 0) {
-
-				if (m_nCurrScreen == MENUPAGE_CHOOSE_DELETE_SLOT) {
-					if (Slots[aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot - 1] == SLOT_EMPTY)
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-					else
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				} else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
-			} else {
-				// This is duplicate, back button already processed below
-			}
+			PlaySoundOfMenuChange(this);
 		} else if (option == MENUACTION_CHECKSAVE) {
 			PlaySoundOfSaveCheck(this);
 		} else if (HasPlainOptionSound(option)) {
