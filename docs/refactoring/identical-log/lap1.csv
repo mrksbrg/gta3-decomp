@@ -1335,3 +1335,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,D,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -388,6 +388,29 @@ ForgetFinishedObjective(CPed *ped)
 	ped->RestorePreviousObjective();
 }
 
+static void
+TakePassengerSeat(CPed *ped, CVehicle *veh)
+{
+	if (veh->bIsBus) {
+		veh->AddPassenger(ped);
+	} else {
+		switch (ped->m_vehDoor) {
+			case CAR_DOOR_RF:
+				veh->AddPassenger(ped, 0);
+				break;
+			case CAR_DOOR_RR:
+				veh->AddPassenger(ped, 2);
+				break;
+			case CAR_DOOR_LR:
+				veh->AddPassenger(ped, 1);
+				break;
+			default:
+				veh->AddPassenger(ped);
+			break;
+		}
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -515,24 +538,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 
 	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		if (veh->bIsBus) {
-			veh->AddPassenger(ped);
-		} else {
-			switch (ped->m_vehDoor) {
-				case CAR_DOOR_RF:
-					veh->AddPassenger(ped, 0);
-					break;
-				case CAR_DOOR_RR:
-					veh->AddPassenger(ped, 2);
-					break;
-				case CAR_DOOR_LR:
-					veh->AddPassenger(ped, 1);
-					break;
-				default:
-					veh->AddPassenger(ped);
-				break;
-			}
-		}
+		TakePassengerSeat(ped, veh);
 		ped->SetPedState(PED_DRIVING);
 		ForgetFinishedObjective(ped);
 #ifdef VC_PED_PORTS
