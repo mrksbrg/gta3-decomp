@@ -306,6 +306,39 @@ HasLeftCloseRange(CParticleObject *self)
 	return false;
 }
 
+static void
+EmitShotgunFlash(CParticleObject *pobj)
+{
+	CRGBA flashcolor(120, 120, 120, 255);
+	
+	CVector vel = pobj->m_vecTarget;
+	
+	float size = 1.0f;
+	if ( pobj->m_fSize != 0.0f )
+		size = pobj->m_fSize;
+	
+	CVector pos = pobj->GetPosition();
+											
+	CVector velstep  = size * (0.1f * vel);
+	CVector flashpos = pos;
+	
+	flashpos += velstep;
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashpos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.0f, flashcolor);
+	
+	flashpos += velstep;
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashpos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.15f*size, flashcolor);
+	
+	flashpos += velstep;
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashpos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.2f*size, flashcolor);
+	
+	
+	CParticle::AddParticle(PARTICLE_GUNFLASH, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.0f, flashcolor);
+	
+	CVector smokepos = pobj->GetPosition();
+	CVector smokevel = 0.1f*vel;
+	CParticle::AddParticle(PARTICLE_GUNSMOKE2, smokepos, smokevel, NULL, 0.1f*size);
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( HasLeftCloseRange(this) )
@@ -691,35 +724,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_CATALINAS_SHOTGUNFLASH:
 				{
-					CRGBA flashcolor(120, 120, 120, 255);
-					
-					CVector vel = this->m_vecTarget;
-					
-					float size = 1.0f;
-					if ( this->m_fSize != 0.0f )
-						size = this->m_fSize;
-					
-					CVector pos = this->GetPosition();
-															
-					CVector velstep  = size * (0.1f * vel);
-					CVector flashpos = pos;
-					
-					flashpos += velstep;
-					CParticle::AddParticle(PARTICLE_GUNFLASH, flashpos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.0f, flashcolor);
-					
-					flashpos += velstep;
-					CParticle::AddParticle(PARTICLE_GUNFLASH, flashpos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.15f*size, flashcolor);
-					
-					flashpos += velstep;
-					CParticle::AddParticle(PARTICLE_GUNFLASH, flashpos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.2f*size, flashcolor);
-					
-					
-					CParticle::AddParticle(PARTICLE_GUNFLASH, pos, CVector(0.0f, 0.0f, 0.0f), NULL, 0.0f, flashcolor);
-					
-					CVector smokepos = this->GetPosition();
-					CVector smokevel = 0.1f*vel;
-					CParticle::AddParticle(PARTICLE_GUNSMOKE2, smokepos, smokevel, NULL, 0.1f*size);
-			
+					EmitShotgunFlash(this);
 					break;
 				}
 				
