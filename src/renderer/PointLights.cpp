@@ -89,6 +89,15 @@ FadeIntensityOutsideBeam(int i, const CVector &dir, float &intensity)
 	}
 }
 
+static void
+AddLightToWorld(int i, const CVector &dir, float intensity)
+{
+	if(intensity > 0.0f)
+		AddAnExtraDirectionalLight(Scene.world,
+			dir.x, dir.y, dir.z,
+			CPointLights::aLights[i].red*intensity, CPointLights::aLights[i].green*intensity, CPointLights::aLights[i].blue*intensity);
+}
+
 float
 CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 {
@@ -130,10 +139,7 @@ CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 
 		FadeIntensityOutsideBeam(i, dir, intensity);
 
-		if(intensity > 0.0f)
-			AddAnExtraDirectionalLight(Scene.world,
-				dir.x, dir.y, dir.z,
-				aLights[i].red*intensity, aLights[i].green*intensity, aLights[i].blue*intensity);
+		AddLightToWorld(i, dir, intensity);
 	}
 
 	return ret;
