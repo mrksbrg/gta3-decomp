@@ -103,6 +103,14 @@ RenderWithSides(CEntity *e)
 	e->Render();
 }
 
+#ifndef MASTER
+static bool
+IsObjectOrDummy(CEntity *e)
+{
+	return e->IsObject() || e->IsDummy();
+}
+#endif
+
 void
 CRenderer::RenderOneNonRoad(CEntity *e)
 {
@@ -135,7 +143,7 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 			return;
 	}
 #ifndef MASTER
-	else if(e->IsObject() || e->IsDummy()){
+	else if(IsObjectOrDummy(e)){
 		if(gbDontRenderObjects)
 			return;
 	}else if(e->IsVehicle()){
