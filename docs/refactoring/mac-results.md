@@ -305,6 +305,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 20:26 NOT IDENTICAL `7f0e26f6f617b66accf5e40060202d85944b2bb0` draft(Garages): move the crusher case of CGarage::Update to UpdateCrusher: not the same code in src/control/Garages.cpp: CGarage::Update is new; CGarage::Update differs
 - 2026-12-25 20:26 NOT IDENTICAL `80e6dfb5e1654c64ce2759b440fa7165e9f45e16` draft(Garages): move the collect cars case of CGarage::Update to UpdateCollectCarsGarage: CGarage::UpdateCollectCarsGarage uses no private member and no macro that calls a member: make it a static function with a pointer parameter (and it is no whole case of a switch, Recipe C: brackets do not match)
 - 2026-12-25 20:06 IDENTICAL `c7ace3c2183482f6161453055a2b59cd77e5d493` refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionSkinned
 - 2026-12-25 19:41 NOT IDENTICAL `b5ecdd4c4fc4143df485edc38fb1a7b308a6d15e` refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799: not the same code in src/control/Script3Commands700.cpp: CheckShootingInArea is new; CRunningScript::ProcessCommands700To799 differs
