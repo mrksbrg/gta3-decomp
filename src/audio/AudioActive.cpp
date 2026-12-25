@@ -87,6 +87,18 @@ SetXFromPan(const tSound &sample, float &x)
 }
 #endif
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+UpdateEmittingVolume(cAudioManager *manager, tSound &sample, uint8 j)
+{
+	if (sample.m_nEmittingVolume != manager->m_asActiveSamples[j].m_nEmittingVolume) {
+		uint8 vol = Clamp2((int8)sample.m_nEmittingVolume, (int8)manager->m_asActiveSamples[j].m_nEmittingVolume, 10);
+		SampleManager.SetChannelEmittingVolume(j, manager->m_bDoubleVolume ? 2 * Min(63, vol) : vol);
+		manager->m_asActiveSamples[j].m_nEmittingVolume = vol;
+	}
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -178,11 +190,7 @@ cAudioManager::ProcessActiveQueues()
 						}
 
 #ifdef EXTERNAL_3D_SOUND
-						if (sample.m_nEmittingVolume != m_asActiveSamples[j].m_nEmittingVolume) {
-							vol = Clamp2((int8)sample.m_nEmittingVolume, (int8)m_asActiveSamples[j].m_nEmittingVolume, 10);
-							SampleManager.SetChannelEmittingVolume(j, m_bDoubleVolume ? 2 * Min(63, vol) : vol);
-							m_asActiveSamples[j].m_nEmittingVolume = vol;
-						}
+						UpdateEmittingVolume(this, sample, j);
 						TranslateEntity(&sample.m_vecPos, &position);
 						SampleManager.SetChannel3DPosition(j, position.x, position.y, position.z);
 						SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
