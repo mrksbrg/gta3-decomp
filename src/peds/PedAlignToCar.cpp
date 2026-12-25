@@ -126,6 +126,37 @@ FindEnterDoor(CPed *ped, eDoors &enterDoor, bool &itsVan)
 	}
 }
 
+static AnimationId
+ChooseEnterAnim(const eDoors &enterDoor, const bool &itsVan, const bool &itsBus, const bool &itsLow)
+{
+	AnimationId enterAnim;
+
+	if (IsDoorOnRightSide(enterDoor)) {
+		if (itsVan) {
+			enterAnim = ANIM_STD_VAN_GET_IN_REAR_RHS;
+		} else if (itsBus) {
+			enterAnim = ANIM_STD_COACH_GET_IN_RHS;
+#ifdef FIX_BUGS
+		} else if (itsLow) {
+			enterAnim = ANIM_STD_CAR_GET_IN_LO_RHS;
+#endif
+		} else {
+			enterAnim = ANIM_STD_CAR_GET_IN_RHS;
+		}
+	} else if (itsVan) {
+		enterAnim = ANIM_STD_VAN_GET_IN_REAR_LHS;
+	} else if (itsBus) {
+		enterAnim = ANIM_STD_COACH_GET_IN_LHS;
+#ifdef FIX_BUGS
+	} else if (itsLow) {
+		enterAnim = ANIM_STD_CAR_GET_IN_LO_LHS;
+#endif
+	} else {
+		enterAnim = ANIM_STD_CAR_GET_IN_LHS;
+	}
+	return enterAnim;
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -166,29 +197,7 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->PedAnimDoorOpenCB(nil, ped);
 			return;
 		}
-		if (IsDoorOnRightSide(enterDoor)) {
-			if (itsVan) {
-				enterAnim = ANIM_STD_VAN_GET_IN_REAR_RHS;
-			} else if (itsBus) {
-				enterAnim = ANIM_STD_COACH_GET_IN_RHS;
-#ifdef FIX_BUGS
-			} else if (itsLow) {
-				enterAnim = ANIM_STD_CAR_GET_IN_LO_RHS;
-#endif
-			} else {
-				enterAnim = ANIM_STD_CAR_GET_IN_RHS;
-			}
-		} else if (itsVan) {
-			enterAnim = ANIM_STD_VAN_GET_IN_REAR_LHS;
-		} else if (itsBus) {
-			enterAnim = ANIM_STD_COACH_GET_IN_LHS;
-#ifdef FIX_BUGS
-		} else if (itsLow) {
-			enterAnim = ANIM_STD_CAR_GET_IN_LO_LHS;
-#endif
-		} else {
-			enterAnim = ANIM_STD_CAR_GET_IN_LHS;
-		}
+		enterAnim = ChooseEnterAnim(enterDoor, itsVan, itsBus, itsLow);
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, enterAnim);
 		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
 
