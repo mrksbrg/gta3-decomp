@@ -879,6 +879,29 @@ GetNewCarOffScreen(CPed *ped)
 	}
 }
 
+static void
+WaitForClearShot(CPed *ped, CEntity *foundEnt)
+{
+	if (foundEnt->IsPed()) {
+		ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(500.0f, 1000.0f));
+		ped->bObstacleShowedUpDuringKillObjective = false;
+	} else {
+		if (foundEnt->IsObject()) {
+			ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(200.0f, 400.0f));
+			ped->bObstacleShowedUpDuringKillObjective = true;
+		} else if (foundEnt->IsVehicle()) {
+			ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(400.0f, 600.0f));
+			ped->bObstacleShowedUpDuringKillObjective = true;
+		} else {
+			ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(700.0f, 1200.0f));
+			ped->bObstacleShowedUpDuringKillObjective = true;
+		}
+	}
+
+	ped->m_fleeFrom = foundEnt;
+	ped->m_fleeFrom->RegisterReference((CEntity**) &ped->m_fleeFrom);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1130,24 +1153,7 @@ CPed::ProcessObjective(void)
 
 					} else {
 						if (foundEnt) {
-							if (foundEnt->IsPed()) {
-								SetAttackTimer(CGeneral::GetRandomNumberInRange(500.0f, 1000.0f));
-								bObstacleShowedUpDuringKillObjective = false;
-							} else {
-								if (foundEnt->IsObject()) {
-									SetAttackTimer(CGeneral::GetRandomNumberInRange(200.0f, 400.0f));
-									bObstacleShowedUpDuringKillObjective = true;
-								} else if (foundEnt->IsVehicle()) {
-									SetAttackTimer(CGeneral::GetRandomNumberInRange(400.0f, 600.0f));
-									bObstacleShowedUpDuringKillObjective = true;
-								} else {
-									SetAttackTimer(CGeneral::GetRandomNumberInRange(700.0f, 1200.0f));
-									bObstacleShowedUpDuringKillObjective = true;
-								}
-							}
-
-							m_fleeFrom = foundEnt;
-							m_fleeFrom->RegisterReference((CEntity**) &m_fleeFrom);
+							WaitForClearShot(this, foundEnt);
 						}
 						SetPointGunAt(m_pedInObjective);
 					}
