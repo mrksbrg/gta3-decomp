@@ -364,3 +364,4 @@ lap2-362,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB has a complex con
 lap2-363,src/renderer/HudDraw.cpp,smell Draw does everything in one function,2026-12-25 04:09,f83595da62,5.75,4,2026-12-25 04:09,e62e71a5ed,6.22,kept
 lap2-364,src/renderer/HudDraw.cpp,smell Draw does everything in one function,2026-12-25 04:21,cd0f3c582f,6.22,1,2026-12-25 04:22,29523d1799,6.26,kept
 lap2-365,src/peds/PedFightHit.cpp,smell StartFightDefend does everything in one function,2026-12-25 04:42,2d864044ee,6.75,10,2026-12-25 04:45,7cf0c9d8ac,7.02,kept
+lap2-366,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon nests deeply,2026-12-25 04:47,51a81c7d91,8.03,,,,,open
