@@ -2569,3 +2569,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,

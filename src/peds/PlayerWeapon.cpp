@@ -368,6 +368,13 @@ AimsWithMouse(void)
 }
 #endif
 
+static void
+LockOnWhenPressed(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed->TargetJustDown())
+		player->FindWeaponLockOnTarget();
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -457,8 +464,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #else
 		else if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson) {
 #endif
-			if (padUsed->TargetJustDown())
-				FindWeaponLockOnTarget();
+			LockOnWhenPressed(this, padUsed);
 		}
 	} else if (m_pPointGunAt) {
 		ClearWeaponTarget();
