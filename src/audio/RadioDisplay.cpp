@@ -181,6 +181,13 @@ StartShowingStation(wchar *string, wchar *&pCurrentStation, uint8 &cDisplay)
 	cDisplay = 60;
 }
 
+static void
+ForgetStationOfLastCar(cMusicManager *manager, wchar *&pCurrentStation)
+{
+	if(HasJustEnteredCar(manager))
+		pCurrentStation = nil;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -192,8 +199,7 @@ cMusicManager::DisplayRadioStationName()
 	if(!ShouldDrawStationName(this))
 		return;
 
-	if(HasJustEnteredCar(this))
-		pCurrentStation = nil;
+	ForgetStationOfLastCar(this, pCurrentStation);
 
 #ifdef FIX_BUGS
 	const int curRadio = GetCarTuning();
