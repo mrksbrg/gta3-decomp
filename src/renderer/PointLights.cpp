@@ -80,6 +80,15 @@ IsFogOnlyLight(int i)
 	return CPointLights::aLights[i].type == CPointLights::LIGHT_FOGONLY || CPointLights::aLights[i].type == CPointLights::LIGHT_FOGONLY_ALWAYS;
 }
 
+static void
+FadeIntensityOutsideBeam(int i, const CVector &dir, float &intensity)
+{
+	if(CPointLights::aLights[i].type == CPointLights::LIGHT_DIRECTIONAL){
+		float dot = -DotProduct(dir, CPointLights::aLights[i].dir);
+		intensity *= Max((dot-0.5f)*2.0f, 0.0f);
+	}
+}
+
 float
 CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 {
@@ -119,10 +128,7 @@ CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 
 		CVector dir = dist / distance;
 
-		if(aLights[i].type == LIGHT_DIRECTIONAL){
-			float dot = -DotProduct(dir, aLights[i].dir);
-			intensity *= Max((dot-0.5f)*2.0f, 0.0f);
-		}
+		FadeIntensityOutsideBeam(i, dir, intensity);
 
 		if(intensity > 0.0f)
 			AddAnExtraDirectionalLight(Scene.world,
