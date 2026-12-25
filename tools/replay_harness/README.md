@@ -118,6 +118,9 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     The last eleven keep the player from getting in or out of a car by himself.
     `signs`: every 60 frames the city's signs with running text and its clocks stand in front of the camera, near
     and far, with another weather, hour and language and more of the city open; the player goes on as usual.
+    `effects`: every 30 frames another lasting particle effect starts in front of the camera, one after another
+    in several sizes and directions;
+    `glass`: every 70 frames a window stands near the player and breaks or cracks, by a hit, shots or an explosion.
     With `runover`, `bullets`, `shots` and `brawl` the world column also holds the animations of the ped that is hit
     or shot, or fights, because nothing else in the trace says how a dead ped lies.
     The settings file is never written and saves go to the run's own folder

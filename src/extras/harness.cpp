@@ -20,6 +20,7 @@
 #include "Stats.h"
 #include "Fluff.h"
 #include "FluffShared.h"
+#include "Glass.h"
 #include "Camera.h"
 #include "Renderer.h"
 #include "Timer.h"
@@ -3402,7 +3403,7 @@ UpdateShots(void)
 
 // "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
 // loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
-static bool gRub, gMeet, gSigns;
+static bool gRub, gMeet, gSigns, gEffects, gGlass;
 
 static void
 UpdateRub(void)
@@ -3496,6 +3497,55 @@ UpdateSigns(void)
 	for(i = 0; i < NUM_DIGITAL; i++)
 		aDigitalClocks[i].Init(cam + fwd*((turn + i) % 3 == 2 ? 85.0f : 12.0f) + right*(i*4.0f - 6.0f),
 			right.x, right.y, (uint8)(80*i), 255, 0, 100.0f, 0.8f);
+}
+
+// "effects": every 30 frames another lasting particle effect starts in front of the camera, in each size.
+static void
+UpdateEffects(void)
+{
+	enum { EFFECT_FRAMES = 30, NUM_EFFECTS = POBJECT_CATALINAS_SHOTGUNFLASH + 1 };
+	if(gFrame % EFFECT_FRAMES != 0)
+		return;
+	static const float sizes[] = { 1.0f, 0.0f, 0.4f, 2.0f };
+	static const CVector targets[] = { CVector(0.0f, 0.0f, 0.1f), CVector(0.05f, 0.03f, 0.08f), CVector(0.0f, 0.0f, 0.0f) };
+	int32 turn = gFrame / EFFECT_FRAMES;
+	int32 round = turn / NUM_EFFECTS;
+	RwRGBA color = { (uint8)(round * 60), 200, 255, 255 };
+	if(round == 0) // the colour of the effect itself
+		color.red = color.green = color.blue = color.alpha = 0;
+	CVector pos = TheCamera.GetPosition() + TheCamera.GetForward()*(turn % 11 == 10 ? 120.0f : 8.0f);
+	CParticleObject::AddObject((uint16)(turn % NUM_EFFECTS), pos, targets[round % ARRAY_SIZE(targets)],
+		sizes[round % ARRAY_SIZE(sizes)], turn % 7 == 6 ? 4000 : 1200, color, true);
+}
+
+// "glass": every 70 frames a window breaks or cracks, in each way that the game knows.
+static void
+UpdateGlass(void)
+{
+	enum { GLASS_FRAMES = 70 };
+	static const Smash panes[] = { { "glassfx1", 0, false }, { "glassfx3", 0, false }, { "glassfx55", 0, false } };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % GLASS_FRAMES != 0)
+		return;
+	int32 turn = gFrame / GLASS_FRAMES;
+	bool ok = PlaceObjectToSmash(panes[turn / 6 % ARRAY_SIZE(panes)], PlaceAround(player, 6.0f, 0.2f));
+	if(ok){
+		CVector fwd = player->GetForward();
+		CVector pos = gSmashed->GetPosition();
+		switch(turn % 6){
+		case 0: CGlass::WindowRespondsToCollision(gSmashed, 400.0f, fwd*0.2f, pos, false); break;
+		case 1: CGlass::WindowRespondsToCollision(gSmashed, 100.0f, fwd*0.1f, pos, false); break;
+		case 2: CGlass::WindowRespondsToSoftCollision(gSmashed, 60.0f); break;
+		case 3:
+			for(int32 i = 0; i < 12; i++)
+				CGlass::WasGlassHitByBullet(gSmashed, pos);
+			break;
+		case 4: CGlass::WindowRespondsToExplosion(gSmashed, pos + fwd*4.0f); break;
+		case 5: CGlass::WindowRespondsToExplosion(gSmashed, pos + fwd*20.0f); break;
+		}
+	}
+	if(gTrace)
+		fprintf(gTrace, "# glass %d at frame %d: %s\n", turn % 6, gFrame, ok ? "ok" : "no room");
 }
 
 static void
@@ -4267,6 +4317,15 @@ ApplyModifier(const char *tok)
 		gSigns = true;
 		return true;
 	}
+	if(strcmp(tok, "effects") == 0){
+		gEffects = true;
+		return true;
+	}
+	if(strcmp(tok, "glass") == 0){
+		gGlass = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
 	if(strcmp(tok, "rolldoor") == 0){
 		gRollDoor = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
@@ -5024,6 +5083,10 @@ CHarness::EndFrame(void)
 			UpdateShots();
 		if(gRub)
 			UpdateRub();
+		if(gEffects)
+			UpdateEffects();
+		if(gGlass)
+			UpdateGlass();
 		if(gSigns)
 			UpdateSigns();
 		if(gMeet)
