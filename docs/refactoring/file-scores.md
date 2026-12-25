@@ -4,13 +4,14 @@ Written by `tools/refactoring/ready.py` from `function-scores.csv`. Tested: faul
 executes. Noticed: the replay differed. The replays here did not compare pictures, so faults that only
 change a drawing count as not noticed.
 
-88 files, 13204 faults tested, 8088 noticed (61%), 31 files under 50%.
+89 files, 13480 faults tested, 8214 noticed (60%), 32 files under 50%.
 
 | File | Tested | Noticed | Share |
 | --- | ---: | ---: | ---: |
+| src/audio/MusicManager.cpp | 2 | 0 | 0% |
 | src/control/Bridge.cpp | 24 | 0 | 0% |
+| src/renderer/Shadows.cpp | 144 | 8 | 5% |
 | src/rw/VisibilityPlugins.cpp | 50 | 3 | 6% |
-| src/renderer/Shadows.cpp | 75 | 6 | 8% |
 | src/renderer/SpecialFX.cpp | 75 | 6 | 8% |
 | src/renderer/Skidmarks.cpp | 131 | 15 | 11% |
 | src/extras/custompipes.cpp | 111 | 13 | 11% |
@@ -20,19 +21,19 @@ change a drawing count as not noticed.
 | src/extras/postfx.cpp | 30 | 7 | 23% |
 | src/rw/RwHelper.cpp | 33 | 8 | 24% |
 | src/renderer/WaterCannon.cpp | 115 | 28 | 24% |
-| src/renderer/WaterLevel.cpp | 75 | 21 | 28% |
+| src/renderer/WaterLevel.cpp | 79 | 22 | 27% |
 | src/modelinfo/ModelInfo.cpp | 96 | 27 | 28% |
 | src/core/Accident.cpp | 10 | 3 | 30% |
-| src/extras/screendroplets.cpp | 145 | 49 | 33% |
-| src/collision/Collision.cpp | 29 | 10 | 34% |
+| src/extras/screendroplets.cpp | 150 | 52 | 34% |
 | src/core/Streaming.cpp | 150 | 55 | 36% |
 | src/core/References.cpp | 19 | 7 | 36% |
 | src/fakerw/fake.cpp | 62 | 23 | 37% |
 | src/renderer/Rubbish.cpp | 75 | 28 | 37% |
 | src/renderer/Weather.cpp | 75 | 28 | 37% |
-| src/core/Wanted.cpp | 42 | 16 | 38% |
 | src/rw/NodeName.cpp | 5 | 2 | 40% |
 | src/modelinfo/SimpleModelInfo.cpp | 31 | 13 | 41% |
+| src/core/Wanted.cpp | 51 | 22 | 43% |
+| src/collision/Collision.cpp | 37 | 16 | 43% |
 | src/core/Game.cpp | 75 | 33 | 44% |
 | src/modelinfo/ClumpModelInfo.cpp | 18 | 8 | 44% |
 | src/vehicles/Floater.cpp | 56 | 25 | 44% |
@@ -45,9 +46,9 @@ change a drawing count as not noticed.
 | src/animation/CutsceneMgr.cpp | 77 | 40 | 51% |
 | src/core/Zones.cpp | 75 | 39 | 52% |
 | src/modelinfo/VehicleModelInfo.cpp | 75 | 39 | 52% |
+| src/renderer/PointLights.cpp | 36 | 19 | 52% |
 | src/core/EventList.cpp | 32 | 17 | 53% |
 | src/collision/ColTriangle.cpp | 13 | 7 | 53% |
-| src/renderer/PointLights.cpp | 35 | 19 | 54% |
 | src/peds/PedFight.cpp | 150 | 82 | 54% |
 | src/audio/DMAudio.cpp | 30 | 17 | 56% |
 | src/control/TrafficLights.cpp | 171 | 97 | 56% |
@@ -57,7 +58,7 @@ change a drawing count as not noticed.
 | src/control/GameLogic.cpp | 108 | 62 | 57% |
 | src/core/Radar.cpp | 75 | 45 | 60% |
 | src/control/PathFind.cpp | 150 | 91 | 60% |
-| src/peds/PlayerPed.cpp | 150 | 92 | 61% |
+| src/peds/PlayerPed.cpp | 328 | 200 | 60% |
 | src/core/PlayerInfo.cpp | 57 | 35 | 61% |
 | src/core/World.cpp | 150 | 93 | 62% |
 | src/vehicles/Automobile.cpp | 1398 | 881 | 63% |
