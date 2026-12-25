@@ -1281,3 +1281,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs
 2026-12-25,,D,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/win.cpp: GoOnIfMovieIsSkipped is new; WinMain differs
 2026-12-25,,D,psInitialize,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,

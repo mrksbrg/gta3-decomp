@@ -291,15 +291,9 @@ FindSubSystems(void)
 	GcurSel = RwEngineGetCurrentSubSystem();
 }
 
-RwBool
-psSelectDevice()
+static RwBool
+ChooseSubSystem()
 {
-	RwVideoMode			vm;
-	RwInt32				AutoRenderer = 0;
-	
-
-	RwBool modeFound = FALSE;
-	
 	if ( !useDefault )
 	{
 		GnumSubSystems = RwEngineGetNumSubSystems();
@@ -321,6 +315,21 @@ psSelectDevice()
 	{
 		return FALSE;
 	}
+
+	return TRUE;
+}
+
+RwBool
+psSelectDevice()
+{
+	RwVideoMode			vm;
+	RwInt32				AutoRenderer = 0;
+	
+
+	RwBool modeFound = FALSE;
+	
+	if ( !ChooseSubSystem() )
+		return FALSE;
 
 #ifdef IMPROVED_VIDEOMODE
 	FrontEndMenuManager.m_nPrefsSubsystem = GcurSel;
