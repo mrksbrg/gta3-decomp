@@ -74,27 +74,31 @@ AvoidPedAhead(CPed *ped, CPed *nearestPed)
 	}
 }
 
+static void
+AvoidNearestPed(CPed *ped)
+{
+	CPed *nearestPed = ped->m_nearPeds[0];
+
+	if (ShouldAvoidPed(ped, nearestPed)) {
+
+		// Check if ped ped wants to avoid the nearest one
+		if (CPedType::GetAvoid(ped->m_nPedType) & CPedType::GetFlag(nearestPed->m_nPedType)) {
+
+			AvoidPedAhead(ped, nearestPed);
+		}
+	}
+}
+
 void
 CPed::Avoid(void)
 {
-	CPed *nearestPed;
-
 	if(m_pedStats->m_temper > m_pedStats->m_fear && m_pedStats->m_temper > 50)
 		return;
 
 	if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 
 		if (m_nMoveState != PEDMOVE_NONE && m_nMoveState != PEDMOVE_STILL) {
-			nearestPed = m_nearPeds[0];
-
-			if (ShouldAvoidPed(this, nearestPed)) {
-
-				// Check if this ped wants to avoid the nearest one
-				if (CPedType::GetAvoid(m_nPedType) & CPedType::GetFlag(nearestPed->m_nPedType)) {
-
-					AvoidPedAhead(this, nearestPed);
-				}
-			}
+			AvoidNearestPed(this);
 		}
 	}
 }
