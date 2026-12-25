@@ -397,6 +397,14 @@ ArriveAtSeekPosition(CCivilianPed *civilian)
 	}
 }
 
+static void
+LeaveUnsuitedCar(CCivilianPed *civilian)
+{
+	civilian->bWanderPathAfterExitingCar = true;
+	CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
+	civilian->SetObjective(OBJECTIVE_LEAVE_CAR, civilian->m_pMyVehicle);
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -486,9 +494,7 @@ CCivilianPed::ProcessControl(void)
 						ResetSexFrequency();
 					}
 				} else {
-					bWanderPathAfterExitingCar = true;
-					CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
-					SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
+					LeaveUnsuitedCar(this);
 				}
 			}
 
