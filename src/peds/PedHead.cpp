@@ -107,6 +107,17 @@ CanMakeGesture(CPed *ped)
 	return ped->bShakeFist && !ped->bIsAimingGun && !ped->bIsRestoringGun;
 }
 
+static void
+LookInDirection(CPed *ped)
+{
+	if (999999.0f == ped->m_fLookDirection) {
+		ped->ClearLookFlag();
+	} else if (!ped->m_pedIK.LookInDirection(ped->m_fLookDirection, 0.0f)) {
+		if (!ped->bKeepTryingToLook)
+			ped->ClearLookFlag();
+	}
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
@@ -207,11 +218,8 @@ CPed::MoveHeadToLook(void)
 		}
 		bShakeFist = false;
 		return;
-	} else if (999999.0f == m_fLookDirection) {
-		ClearLookFlag();
-	} else if (!m_pedIK.LookInDirection(m_fLookDirection, 0.0f)) {
-		if (!bKeepTryingToLook)
-			ClearLookFlag();
+	} else {
+		LookInDirection(this);
 	}
 }
 

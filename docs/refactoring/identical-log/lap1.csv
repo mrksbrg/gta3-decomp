@@ -1323,3 +1323,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::Wait,src/peds/PedWaitState.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::Wait,src/peds/PedWaitState.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::MoveHeadToLook,src/peds/PedHead.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::MoveHeadToLook,src/peds/PedHead.cpp,identical,19.44.35230,d06a7ceb3560,
