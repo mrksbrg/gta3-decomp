@@ -56,6 +56,17 @@ LeaveVehicle(CPed *ped)
 	}
 }
 
+static CVehicle*
+FindVehicleOfPed(CPed *ped)
+{
+	CVehicle* vehicle;
+	if (ped->bInVehicle)
+		vehicle = ped->m_pMyVehicle;
+	else
+		vehicle = nil;
+	return vehicle;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -471,10 +482,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CVehicle* vehicle;
 		CVector pos;
 		/* Seems a bit clumsy but I'll leave original flow */
-		if (ped->bInVehicle)
-			vehicle = ped->m_pMyVehicle;
-		else
-			vehicle = nil;
+		vehicle = FindVehicleOfPed(ped);
 		if (vehicle)
 			pos = vehicle->GetPosition();
 		else
@@ -489,10 +497,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(ped);
 		CVehicle* vehicle;
-		if (ped->bInVehicle)
-			vehicle = ped->m_pMyVehicle;
-		else
-			vehicle = nil;
+		vehicle = FindVehicleOfPed(ped);
 		CVector pos = *(CVector*)&ScriptParams[1];
 		PutOnGroundIfNoHeight(pos);
 		/* The following block was once again written
@@ -546,10 +551,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(ped);
 		CVehicle* vehicle;
-		if (ped->bInVehicle)
-			vehicle = ped->m_pMyVehicle;
-		else
-			vehicle = nil;
+		vehicle = FindVehicleOfPed(ped);
 		float x1 = *(float*)&ScriptParams[1];
 		float y1 = *(float*)&ScriptParams[2];
 		float x2 = *(float*)&ScriptParams[3];
@@ -570,10 +572,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(ped);
 		CVehicle* vehicle;
-		if (ped->bInVehicle)
-			vehicle = ped->m_pMyVehicle;
-		else
-			vehicle = nil;
+		vehicle = FindVehicleOfPed(ped);
 		float x1 = *(float*)&ScriptParams[1];
 		float y1 = *(float*)&ScriptParams[2];
 		float z1 = *(float*)&ScriptParams[3];
