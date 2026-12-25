@@ -428,3 +428,4 @@ lap2-426,src/peds/PedStartAttack.cpp,smell smell CPed::StartAttack is complex,20
 lap2-427,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is complex,2026-12-25 13:40,c934013ff9,7.9,1,2026-12-25 13:40,6bbd2388ce,8.3,kept
 lap2-428,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction repeats itself,2026-12-25 13:41,1e279eb3b0,8.04,1,2026-12-25 13:41,5601cfc3fb,8.44,kept
 lap2-429,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is complex,2026-12-25 13:41,c02eb578bc,8.1,1,2026-12-25 13:42,661ca25137,8.12,kept
+lap2-430,src/control/PathLinks.cpp,smell smell CPathFind::PreparePathDataForType is complex,2026-12-25 13:46,b3d1a26415,7.64,,,,,open
