@@ -181,6 +181,16 @@ IsOutOfRange(float angle, float min, float max)
 	return angle > max || angle < min;
 }
 
+static void
+MoveAngle(float &angle, float target, float delta)
+{
+	if (angle > target) {
+		angle -= delta;
+	} else if (angle < target) {
+		angle += delta;
+	}
+}
+
 LimbMoveStatus
 CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, LimbMovementInfo &moveInfo)
 {
@@ -188,11 +198,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 
 	// yaw
 
-	if (limb.yaw > targetYaw) {
-		limb.yaw -= moveInfo.yawD;
-	} else if (limb.yaw < targetYaw) {
-		limb.yaw += moveInfo.yawD;
-	}
+	MoveAngle(limb.yaw, targetYaw, moveInfo.yawD);
 
 	if (Abs(limb.yaw - targetYaw) < moveInfo.yawD) {
 		limb.yaw = targetYaw;
@@ -206,11 +212,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 
 	// pitch
 
-	if (limb.pitch > targetPitch) {
-		limb.pitch -= moveInfo.pitchD;
-	} else if (limb.pitch < targetPitch) {
-		limb.pitch += moveInfo.pitchD;
-	}
+	MoveAngle(limb.pitch, targetPitch, moveInfo.pitchD);
 
 	if (Abs(limb.pitch - targetPitch) < moveInfo.pitchD)
 		limb.pitch = targetPitch;
