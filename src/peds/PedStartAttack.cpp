@@ -63,6 +63,14 @@ RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
 		firstPed = currentPed;
 }
 
+static void
+RememberPedInFront(CPed *currentPed, float angleDiff, bool &foundBelow, CPed *&pedBelow)
+{
+	if (angleDiff < DEGTORAD(75.0f)) {
+		RememberFirst(foundBelow, pedBelow, currentPed);
+	}
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -110,9 +118,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 			pedBelow = currentPed;
 			break;
 		} else {
-			if (angleDiff < DEGTORAD(75.0f)) {
-				RememberFirst(foundBelow, pedBelow, currentPed);
-			}
+			RememberPedInFront(currentPed, angleDiff, foundBelow, pedBelow);
 		}
 	}
 
