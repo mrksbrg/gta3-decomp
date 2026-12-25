@@ -162,6 +162,13 @@ ShouldDrawStationName(cMusicManager *manager)
 	     !CReplay::IsPlayingBack();
 }
 
+static void
+PrintStationName(wchar *pCurrentStation)
+{
+	CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
+	CFont::DrawFonts();
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -248,6 +255,5 @@ cMusicManager::DisplayRadioStationName()
 
 	SetStationNameColour();
 
-	CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
-	CFont::DrawFonts();
+	PrintStationName(pCurrentStation);
 }
