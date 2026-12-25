@@ -360,6 +360,14 @@ LocksOnTarget(CWeaponInfo *weaponInfo)
 }
 #endif
 
+#ifdef FREE_CAM
+static bool
+AimsWithMouse(void)
+{
+	return !CCamera::bFreeCam && CCamera::m_bUseMouse3rdPerson;
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -430,7 +438,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			// what??
 			if (!m_pPointGunAt
 #ifdef FREE_CAM
-				|| (!CCamera::bFreeCam && CCamera::m_bUseMouse3rdPerson)
+				|| AimsWithMouse()
 #else
 				|| CCamera::m_bUseMouse3rdPerson
 #endif
