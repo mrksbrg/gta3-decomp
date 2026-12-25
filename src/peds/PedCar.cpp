@@ -136,6 +136,12 @@ UpdateEnteringSeekedCar(CPed *ped, CVehicle *veh, float distToDestSqr)
 		ped->bVehEnterDoorIsBlocked = false;
 }
 
+static bool
+IsAtHeightOf(const CVector &pos, const CVector &dest)
+{
+	return 1.5f + pos.z > dest.z && pos.z - 0.5f < dest.z;
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -217,7 +223,7 @@ CPed::SeekCar(void)
 	// Arrived to the car
 	if (Seek()) {
 		if (!foundBetterPosToSeek) {
-			if (1.5f + GetPosition().z > dest.z && GetPosition().z - 0.5f < dest.z) {
+			if (IsAtHeightOf(GetPosition(), dest)) {
 				if (vehToSeek->IsTrain()) {
 					SetEnterTrain(vehToSeek, m_vehDoor);
 				} else {
