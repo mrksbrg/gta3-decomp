@@ -856,6 +856,17 @@ LoadGameAfterRestart(void)
 	FrontEndMenuManager.m_bWantToLoad = false;
 }
 
+#ifndef MASTER
+static void
+OpenConsole(void)
+{
+	AllocConsole();
+	freopen("CONIN$", "r", stdin);
+	freopen("CONOUT$", "w", stdout);
+	freopen("CONOUT$", "w", stderr);
+}
+#endif
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -881,10 +892,7 @@ WinMain(HINSTANCE instance,
 #ifndef MASTER
 	if (strstr(cmdLine, "-console"))
 	{
-		AllocConsole();
-		freopen("CONIN$", "r", stdin);
-		freopen("CONOUT$", "w", stdout);
-		freopen("CONOUT$", "w", stderr);
+		OpenConsole();
 	}
 #endif
 
