@@ -154,6 +154,16 @@ EndWalkStart(CAnimBlendAssociation *walkStartAssoc)
 	}
 }
 
+static void
+EndWalkStop(CPed *ped, CAnimBlendAssociation *walkStopAssoc)
+{
+	if (walkStopAssoc) {
+		walkStopAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		walkStopAssoc->blendDelta = -1000.0f;
+		ped->RestoreHeadingRate();
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -307,11 +317,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 				CAnimBlendAssociation *walkStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
 				if (!walkStopAssoc)
 					walkStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-				if (walkStopAssoc) {
-					walkStopAssoc->flags |= ASSOC_DELETEFADEDOUT;
-					walkStopAssoc->blendDelta = -1000.0f;
-					RestoreHeadingRate();
-				}
+				EndWalkStop(this, walkStopAssoc);
 				SetMoveState(PEDMOVE_NONE);
 				m_nStoredMoveState = PEDMOVE_NONE;
 				CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
