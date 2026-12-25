@@ -198,3 +198,4 @@ lap1-192,src/core/main.cpp,function Idle,2026-12-25 18:21,0f240c848a,6.94,4,2026
 lap1-193,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:43,2ce5856a55,9.53,2,2026-12-25 18:43,e5cc20e20e,9.38,undone
 lap1-194,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:44,98eb0f6bf2,9.53,2,2026-12-25 18:44,aaf8e65b5c,9.38,undone
 lap1-195,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:45,242eeca771,9.53,3,2026-12-25 18:45,48de9eaa2c,10.0,kept
+lap1-196,src/peds/EmergencyPed.cpp,function CEmergencyPed::MedicAI,2026-12-25 18:56,0a9b31007f,8.44,,,,,open
