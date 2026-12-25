@@ -520,11 +520,11 @@ static bool gSeats;
 static Hasher gObbeHash;
 static bool gObbe;
 
-// The animations of the ped that "runover", "bullets" or "shots" watches. Of a dead ped nothing else in
+// The animations of the ped that "runover", "bullets", "shots" or "brawl" watches. Of a dead ped nothing else in
 // the trace says how it lies and moves.
 static CPed *gWatchedPed;
 static Hasher gAnimHash;
-static bool gRunOver, gBullets, gShots;
+static bool gRunOver, gBullets, gShots, gBrawl;
 
 static void
 WatchPed(CPed *ped)
@@ -559,7 +559,7 @@ HashWorld(void)
 	Hasher hs;
 	if(gObbe)
 		hs.U64(gObbeHash.h);
-	if(gRunOver || gBullets || gShots)
+	if(gRunOver || gBullets || gShots || gBrawl)
 		hs.U64(gAnimHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
@@ -1016,6 +1016,7 @@ HoldAmbulance(CControllerState &pad, CMouseControllerState &mouse)
 
 // "rolldoor": 40 frames of every 120 the driver's door stands open while nobody touches the controls,
 // so the driver pulls it shut. "adrenaline": the player with bare hands and adrenaline hits a ped.
+// With "brawl" the player only watches.
 enum { ROLL_CYCLE = 120, ROLL_WAIT = 40, STRIKE_CYCLE = 100 };
 static bool gRollDoor, gStrikes;
 
@@ -1023,7 +1024,7 @@ static void
 HoldForDoorOrStrike(CControllerState &pad, CMouseControllerState &mouse)
 {
 	bool waits = gRollDoor && gFrame % ROLL_CYCLE < ROLL_WAIT;
-	if(!waits && !gStrikes)
+	if(!waits && !gStrikes && !gBrawl)
 		return;
 	pad.Clear();
 	mouse.Clear();
@@ -3020,6 +3021,99 @@ UpdateStrikes(void)
 		fprintf(gTrace, "# strike at frame %d: %s\n", gFrame, ped ? "ok" : "no room");
 }
 
+// "brawl": every 100 frames a ped fights with bare hands, one ordered to attack the other or without an order.
+// The kind of ped decides which moves it may use. The others are held at a distance where one move is chosen,
+// they stand there, lie on the ground or are dead.
+static CPed *gBrawlers[3]; // the attacker, then the others
+
+static void
+UpdateBrawl(void)
+{
+	enum { EVERY = 100, START = 25, LAST_START = 45, PRESS_AFTER = 8, LAST_PRESS = 35 };
+	enum { STANDS, LIES, IS_DEAD };
+	enum { PRESSES, STEPS, ENDS, STOPS };
+	static const struct { int32 stat; bool ordered; int32 does; struct { int32 state; float dist, angle; } others[2]; } rounds[] = {
+		{ PEDSTAT_OLDSHOPPER, true, PRESSES, { { STANDS, 1.2f, 0.0f } } },
+		{ PEDSTAT_OLDSHOPPER, true, PRESSES, { { STANDS, 2.4f, 0.0f } } },
+		{ PEDSTAT_GEEK_GUY, true, PRESSES, { { STANDS, 1.0f, 0.0f } } },
+		{ PEDSTAT_GEEK_GUY, true, PRESSES, { { STANDS, 2.0f, 0.0f } } },
+		{ PEDSTAT_GANG2, true, PRESSES, { { STANDS, 3.6f, 0.0f } } },
+		{ PEDSTAT_GANG2, true, PRESSES, { { LIES, 1.0f, 0.0f } } },
+		{ PEDSTAT_GANG2, true, PRESSES, { { LIES, 1.8f, 0.0f } } },
+		{ PEDSTAT_GANG2, false, PRESSES, { { LIES, 1.0f, 0.2f } } },
+		{ PEDSTAT_GANG2, false, PRESSES, { { IS_DEAD, 1.0f, 0.3f }, { LIES, 1.1f, -0.3f } } },
+		{ PEDSTAT_GANG2, false, PRESSES, { { STANDS, 1.85f, 0.0f } } },
+		{ PEDSTAT_OLDSHOPPER, false, PRESSES, { { STANDS, 1.0f, 0.0f } } },
+		{ PEDSTAT_GEEK_GUY, false, PRESSES, { { STANDS, 1.0f, 0.0f } } },
+		{ PEDSTAT_GANG1, false, STEPS, { { STANDS, 1.2f, 0.0f } } },
+		{ PEDSTAT_GANG1, true, ENDS, { { STANDS, 1.2f, 0.0f } } },
+		{ PEDSTAT_GANG1, true, STOPS, { { STANDS, 1.2f, 0.0f } } }
+	};
+	static int32 started;
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil || player->bInVehicle)
+		return;
+	int32 no = frame / EVERY % ARRAY_SIZE(rounds), at = frame % EVERY;
+	if(at == 0){
+		started = -1;
+		WatchPed(nil);
+		for(int32 i = 0; i < ARRAY_SIZE(gBrawlers); i++)
+			if(gBrawlers[i] && !gBrawlers[i]->bInVehicle)
+				CPopulation::RemovePed(gBrawlers[i]);
+		for(int32 i = 0; i < ARRAY_SIZE(gBrawlers); i++){
+			gBrawlers[i] = nil;
+			if(i > 0 && rounds[no].others[i-1].dist == 0.0f)
+				continue;
+			for(int32 k = 0; k < 8 && gBrawlers[i] == nil; k++)
+				gBrawlers[i] = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 4.0f, i*2.0f + k*0.8f));
+			if(gBrawlers[i] == nil)
+				continue;
+			gBrawlers[i]->RegisterReference((CEntity**)&gBrawlers[i]);
+			gBrawlers[i]->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+			if(i > 0 && rounds[no].others[i-1].state == LIES)
+				gBrawlers[i]->SetFall(20000, ANIM_STD_KO_FRONT, true);
+			else if(i > 0 && rounds[no].others[i-1].state == IS_DEAD)
+				gBrawlers[i]->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
+		}
+		return;
+	}
+	CPed *attacker = gBrawlers[0];
+	if(gTrace && at == LAST_START && started < 0)
+		fprintf(gTrace, "# brawl %d at frame %d: no attacker, state %d\n", no, gFrame, attacker ? attacker->m_nPedState : -1);
+	if(attacker == nil || at < START || started < 0 && (at > LAST_START || !attacker->IsPedInControl()))
+		return;
+	for(int32 i = 1; i < ARRAY_SIZE(gBrawlers); i++)
+		if(gBrawlers[i]){
+			gBrawlers[i]->SetPosition(PlaceAround(attacker, rounds[no].others[i-1].dist, rounds[no].others[i-1].angle));
+			gBrawlers[i]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		}
+	if(started < 0){
+		started = at;
+		WatchPed(rounds[no].others[1].state == LIES ? gBrawlers[2] : rounds[no].others[0].state == LIES ? gBrawlers[1] : attacker);
+		attacker->m_pedStats = CPedStats::ms_apPedStats[rounds[no].stat];
+		attacker->ClearObjective();
+		if(rounds[no].ordered && gBrawlers[1]){ // only the ped: with the whole order he would go after it
+			attacker->m_pedInObjective = gBrawlers[1];
+			gBrawlers[1]->RegisterReference((CEntity**)&attacker->m_pedInObjective);
+		}
+		attacker->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+		attacker->m_attackTimer = 0;
+		attacker->StartFightAttack(200);
+	}else if(attacker->m_nPedState == PED_FIGHT && at - started >= PRESS_AFTER &&
+	   (at - started <= LAST_PRESS || rounds[no].does == STEPS)){
+		switch(rounds[no].does){
+		case PRESSES: attacker->StartFightAttack(at & 1 ? 100 : 200); break;
+		case STEPS: attacker->m_takeAStepAfterAttack = attacker->m_curFightMove != FIGHTMOVE_SHUFFLE_F; break;
+		case ENDS: attacker->m_curFightMove = FIGHTMOVE_IDLE2NORM; break;
+		case STOPS: attacker->m_curFightMove = FIGHTMOVE_NULL; break;
+		}
+	}
+	if(gTrace && (at - started) % 10 == 0)
+		fprintf(gTrace, "# brawl %d at frame %d: near %d, state %d, move %d\n", no, gFrame, attacker->m_numNearPeds,
+			attacker->m_nPedState, attacker->m_curFightMove);
+}
+
 // "runover" and "smash": a car of their own that is thrown at peds and at objects.
 static CVehicle *gRam;
 
@@ -4121,6 +4215,10 @@ ApplyModifier(const char *tok)
 		gbShowCollisionPolys = true;
 		return true;
 	}
+	if(strcmp(tok, "brawl") == 0){
+		gBrawl = true;
+		return true;
+	}
 	if(strcmp(tok, "rolldoor") == 0){
 		gRollDoor = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
@@ -4882,6 +4980,8 @@ CHarness::EndFrame(void)
 			UpdateMeet();
 		if(gStrikes)
 			UpdateStrikes();
+		if(gBrawl)
+			UpdateBrawl();
 		if(gRunOver)
 			UpdateRunOver();
 		if(gSmash)

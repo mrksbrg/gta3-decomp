@@ -113,9 +113,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `rub`: every 40 frames a loose object is thrown past a ped so that it scrapes along it, or a ped is
     pushed along the object;
     `meet`: every 120 frames two mission peds walk towards each other, or one towards one that stands.
-    The last ten keep the player from getting in or out of a car by himself.
-    With `runover`, `bullets` and `shots` the world column also holds the animations of the ped that is hit or
-    shot, because nothing else in the trace says how a dead ped lies.
+    `brawl`: every 100 frames a ped fights with bare hands, with or without an order to attack the other, who
+    is held where one move is chosen: near, far, on the ground or dead. The kinds of peds may use different moves.
+    The last eleven keep the player from getting in or out of a car by himself.
+    With `runover`, `bullets`, `shots` and `brawl` the world column also holds the animations of the ped that is hit
+    or shot, or fights, because nothing else in the trace says how a dead ped lies.
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
