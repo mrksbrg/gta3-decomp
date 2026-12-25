@@ -392,3 +392,4 @@ lap2-390,src/peds/PedOpenCarDoor.cpp,smell PedAnimDoorOpenCB has several blocks,
 lap2-391,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB does everything in one function,2026-12-25 07:03,41b0b46f37,8.77,1,2026-12-25 07:03,d425cce37b,8.89,kept
 lap2-392,src/peds/PlayerAnim.cpp,smell ChooseStrafeAnimGroup has several blocks,2026-12-25 07:04,1d01fe863e,9.84,0,2026-12-25 07:04,be1f1a2f4d,9.84,undone
 lap2-393,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList nests too deeply,2026-12-25 07:05,69bedc73ea,8.38,1,2026-12-25 07:05,6d364c5050,9.09,kept
+lap2-394,src/entities/PhysicalShift.cpp,smell ShiftOutOfAll has two equal loops,2026-12-25 07:15,e8a8056ab2,9.09,,,,,open
