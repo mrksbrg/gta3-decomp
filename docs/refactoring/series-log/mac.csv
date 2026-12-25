@@ -133,3 +133,4 @@ mac-131,src/control/CarCtrlRemove.cpp,smell Overall Code Complexity,2026-12-25 1
 mac-132,src/text/MessageInsert.cpp,smell Overall Code Complexity,2026-12-25 15:54,6c8718e3b9,6.39,3,2026-12-25 15:54,2973ff1e7a,6.98,kept
 mac-133,src/core/CameraControl.cpp,smell the six runabout and helicopter camera modes repeated in four conditions,2026-12-25 19:13,8919528819,2.32,4,2026-12-25 19:18,4805bc89a2,2.46,kept
 mac-134,src/animation/FrameUpdate.cpp,smell Bumpy Road Ahead,2026-12-25 20:02,f3517b4c62,7.59,2,2026-12-25 20:02,6ac9184f19,7.62,kept
+mac-135,src/renderer/RendererEntity.cpp,function CRenderer::RenderOneNonRoad,2026-12-25 21:48,776585eee8,9.38,,,,,open
