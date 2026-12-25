@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-25 20:06 NOT READY: campaign/mac-05 at f3d1faefa78c was not played: undo e0ddde72f8060da39bc9f63c7b2d3e45c41b8fa5 (CCarCtrl::GenerateOneEmergencyServicesCar), which reads variables that may be unset and is not identical code in the played build. All other new steps are identical code
 - 2026-12-25 14:33 NEW RUNS AND TOOLS, take them from campaign/win-01 (files only, no merge): 162 runs now, s102 to s106 are new (signs, effects and glass, onlookers, followers, scraping along peds). They execute 445 more places, most in `Glass.cpp` (99), `ParticleObject.cpp` (98), `Fluff.cpp` (95), `PedAI.cpp` (80) and `PedFight.cpp` (30), and in files split off them. Both maps know them. s102 (signs) is played, but does not count as proof. TWO PLACES THAT s105 EXECUTES ARE NOT USED BY ANY RUN: the condition in `PedLeader.cpp` for a follower who leaves the car, and the 3000 ms wait in `PedFormation.cpp`: no step may rest on them. `logic.py` had a fault (functions that take a reference could count as harmless); it is repaired, and no accepted step has to be undone.
 - 2026-12-25 14:12 PASSED: campaign/lap2-19 at c934013ff9 and campaign/mac-pr-05 at d373cef3b2, merged together with master 377fd708f7, 157 of 157
 - 2026-12-25 13:38 NOT READY: campaign/mac-05 at 0affe3113de25ecd8a77fc06660f2fd1692b7faa passed 157 of 157, but holds the commits to undo above or below this line
@@ -1320,3 +1321,38 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `dc83ed36fb8afd76c1d4b1a056955edc5c1877c6` | refactor(WaterLevel): simplify CWaterLevel::Initialise | text and compiled code | refused: src/renderer/WaterLevel.cpp:96 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::WriteWaterBlocks is new |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..0affe3113de25ecd8a77fc06660f2fd1692b7faa` | 274 commits | all 157 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..d373cef3b2dec50368e9447260dd5dfa1402afe5` | 223 commits | all 157 runs, merged with c934013ff9 | passed |
+| `814addcb7a4b0ce5ce0ec526d57078471f221e0f` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | identical code | passed |
+| `dd3744501ad951ba8d805b34110bb24b4e5e1013` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | identical code | passed |
+| `73d470537ef43db7d2c5abc274a4c3941b1a2de9` | refactor(debugmenu): simplify Menu::draw | identical code | passed |
+| `d07c2ab2976b78c2d91cd025150b8c7bacd2bd67` | refactor(Renderer): simplify CRenderer::RenderEverythingBarRoads | identical code | passed |
+| `d860cbdcc8018b7f78243d6b746fdec05ddf28c3` | refactor(debugmenu): simplify RepeatLastKey | identical code | passed |
+| `d11219a89b08497fc4413c6a8ff160f92a3d3a8b` | refactor(AudioLogicWorld): simplify cAudioManager::ProcessBridgeOneShots | identical code | passed |
+| `0c0343bfe00c16f84020791dc2525046f0732055` | refactor(RendererSectorLists): simplify CRenderer::ScanSectorEntity | identical code | passed |
+| `9cbeb0f856925e9171271301ce3907ca214779ed` | refactor(AudioLogicVehicle): simplify cAudioManager::ProcessPlayersVehicleEngine | identical code | passed |
+| `64ec52e5ce2b9cbf21783e42e500f80d3d705f6e` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots | identical code | passed |
+| `24ec3facd7091dc7153bd0f4ee6ccefdc2767e9e` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedHeadphones | identical code | passed |
+| `5abd0f30dada98253691bf0d1558658b826c6d4b` | refactor(StreamPlayback): simplify CStream::Update | identical code | passed |
+| `be0222b62506685766451671020ed4ababc1bcf8` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand | identical code | passed |
+| `ba2748a6ae5bc42cf082b4347b094919a1e000f0` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCharCommand | identical code | passed |
+| `7da85199d974d3cdf771eb0459755227f7fb0f8f` | refactor(Script5Locate): simplify CRunningScript::LocateCharCommand | identical code | passed |
+| `561d30dff63a5d59eb113d87f6b27a5d1422f59a` | refactor(Script5Locate): simplify CRunningScript::LocateCarCommand | identical code | passed |
+| `c80e71d06f5f1f38d6f84d9b8d3d43503d31c801` | refactor(Text): simplify CText::Load | identical code | passed |
+| `d8ac51f59237aba81a0a11fbe6060d0b87882729` | refactor(Draw): simplify CDraw::FindAspectRatio | identical code | passed |
+| `a410be5edb26c4620dafc5b1db871c41da2cf43f` | refactor(Train): simplify ProcessTrainAnnouncements | identical code | passed |
+| `3e270253ad12f9f703e1b64b24cc8c653e704c0e` | refactor(CarCtrlRemove): simplify FindDistanceToRemoveCar | identical code | passed |
+| `6c8718e3b978200ee60b1d5ec6b46cc2419fb39c` | refactor(RendererEntity): simplify CRenderer::RenderOneNonRoad | identical code | passed |
+| `009779e2d0d2231d0c28f95dbb8c81c3bfdadec3` | refactor(MessageInsert): simplify CMessages::InsertNumberInString | identical code | passed |
+| `3cd627d2812e229dd98b2665c1163b9ad8258b77` | refactor(MessageInsert): simplify CMessages::InsertStringInString | identical code | passed |
+| `2973ff1e7a5e574af5acce48406a9a41d0b6f430` | refactor(MessageInsert): simplify CMessages::InsertPlayerControlKeysInString | identical code | passed |
+| `e546b746d62037ff51c753f7c49bf558dc859412` | refactor(CarCtrlWeave): simplify CCarCtrl::WeaveForObject | identical code | passed |
+| `ab59be3d84dc28b53a7571d530c4679cc84bc770` | refactor(FrameUpdate): simplify FrameUpdateCallBackWith3dVelocityExtractionSkinned | identical code | passed |
+| `fa3b026ad3a6b34e8a03962f41edd68d397b545e` | refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionSkinned | identical code | passed |
+| `8d2dbc854927d8bdae8a8488eefb8ad9e1012a48` | refactor(Skidmarks): simplify CSkidmarks::RegisterOne | identical code | passed |
+| `9c207ff1fa4d59b8de08b5a6e042a629b603a1c6` | refactor(Skidmarks): simplify CSkidmarks::RegisterOne | identical code | passed |
+| `3d7f7a1d192bac1e9860f882ac6a259513a97eec` | refactor(Weather): simplify CWeather::Update | identical code | passed |
+| `0acfbbd982414606394e94f08086399d2e5b3ab4` | refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName | identical code | passed |
+| `116b1560314807060dcda8e38f78678ade948e13` | refactor(sampman_oal): simplify _FindMP3s | identical code | passed |
+| `e7fd7b6ff69bb6a225d1505b251701b4e3910194` | refactor(Script5Collective): simplify CRunningScript::CollectiveInAreaCheckCommand | identical code | passed |
+| `42bbd57807db94a900ab62bf04f96c7c008fd52d` | refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699 | identical code | passed |
+| `f3517b4c625d7315a41b18e5c03bf6ed8b44965f` | refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `e0ddde72f8060da39bc9f63c7b2d3e45c41b8fa5` | refactor(CarCtrlEmergency): simplify CCarCtrl::GenerateOneEmergencyServicesCar | text and compiled code | refused: it is not certain that runs execute all its lines (replayed.py e0ddde72f8), and not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs |
