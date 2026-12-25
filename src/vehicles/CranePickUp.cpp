@@ -101,15 +101,21 @@ PickUpIfUseful(CCrane *crane, CVehicle *pVehicle)
 	}
 }
 
+static void
+ScanVehicle(CCrane *crane, CVehicle *pVehicle)
+{
+	if (pVehicle->m_scanCode == CWorld::GetCurrentScanCode())
+		return;
+	pVehicle->m_scanCode = CWorld::GetCurrentScanCode();
+	PickUpIfUseful(crane, pVehicle);
+}
+
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
 	for (node = pList->first; node; node = node->next) {
 		CVehicle* pVehicle = (CVehicle*)node->item;
-		if (pVehicle->m_scanCode == CWorld::GetCurrentScanCode())
-			continue;
-		pVehicle->m_scanCode = CWorld::GetCurrentScanCode();
-		PickUpIfUseful(this, pVehicle);
+		ScanVehicle(this, pVehicle);
 	}
 }
 
