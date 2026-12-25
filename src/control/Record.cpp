@@ -297,6 +297,22 @@ void CRecordDataForChase::PlayBackCarPositions(void)
 	}
 }
 
+void CRecordDataForChase::ProcessRecordingKeys(void)
+{
+	if (AreBothShocksJustDown()) {
+		if (!CPad::GetPad(0)->GetRightShockJustDown()) {
+			pChaseCars[CurrentCar]->SetPosition(NewCoorsForRecordedCars[PositionChanges].pos);
+			pChaseCars[CurrentCar]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+			pChaseCars[CurrentCar]->GetMatrix().SetRotateZOnly(DEGTORAD(NewCoorsForRecordedCars[PositionChanges].angle));
+			++PositionChanges;
+		}
+		if (Status == STATE_PLAYBACK_BEFORE_RECORDING) {
+			Status = STATE_RECORD;
+			pChaseCars[CurrentCar]->SetStatus(STATUS_PLAYER);
+		}
+	}
+}
+
 void CRecordDataForChase::PlaceCarsBeforeRecording(void)
 {
 	for (int i = 0; i < NUM_CHASE_CARS; i++) {
@@ -311,18 +327,7 @@ void CRecordDataForChase::PlaceCarsBeforeRecording(void)
 		pChaseCars[CurrentCar]->GetMatrix().UpdateRW();
 		pChaseCars[CurrentCar]->UpdateRwFrame();
 	}
-	if (AreBothShocksJustDown()) {
-		if (!CPad::GetPad(0)->GetRightShockJustDown()) {
-			pChaseCars[CurrentCar]->SetPosition(NewCoorsForRecordedCars[PositionChanges].pos);
-			pChaseCars[CurrentCar]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-			pChaseCars[CurrentCar]->GetMatrix().SetRotateZOnly(DEGTORAD(NewCoorsForRecordedCars[PositionChanges].angle));
-			++PositionChanges;
-		}
-		if (Status == STATE_PLAYBACK_BEFORE_RECORDING) {
-			Status = STATE_RECORD;
-			pChaseCars[CurrentCar]->SetStatus(STATUS_PLAYER);
-		}
-	}
+	ProcessRecordingKeys();
 }
 
 void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
