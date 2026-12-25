@@ -1453,3 +1453,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:566 is in a function that changed, and the code of this build may have moved past it: #ifdef USE_DEBUG_SCRIPT_LOADER. Other settings do not prove it either: not the same code in src/core/FrontendButtons.cpp with FIX_BUGS off: CMenuManager::ProcessButtonPresses differs"
 2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,

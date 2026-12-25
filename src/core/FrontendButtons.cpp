@@ -574,6 +574,17 @@ ChangeControllerConfig(CMenuManager *menu, int changeValueBy)
 }
 #endif
 
+static void
+LeavePauseMenu(CMenuManager *menu)
+{
+	if (!menu->m_bGameNotLoaded && !menu->m_bMenuStateChanged) {
+		if (menu->m_PrefsVsyncDisp != menu->m_PrefsVsync) {
+			menu->m_PrefsVsync = menu->m_PrefsVsyncDisp;
+		}
+		menu->RequestFrontEndShutDown();
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1080,12 +1091,7 @@ CMenuManager::ProcessButtonPresses(void)
 #else
 		if (m_nCurrScreen == MENUPAGE_PAUSE_MENU) {
 #endif
-			if (!m_bGameNotLoaded && !m_bMenuStateChanged) {
-				if (m_PrefsVsyncDisp != m_PrefsVsync) {
-					m_PrefsVsync = m_PrefsVsyncDisp;
-				}
-				RequestFrontEndShutDown();
-			}
+			LeavePauseMenu(this);
 
 			// We're already resuming, we don't need further processing.
 #if defined(FIX_BUGS) || defined(PS2_LIKE_MENU)
