@@ -80,10 +80,7 @@ IsFirstPersonOrArrestMode(int16 ReqMode)
 {
 	return ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_M16_1STPERSON ||
 	       ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER ||
-	       ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	       ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
+	       IsRunaboutOrHelicannonMode(ReqMode) ||
 	       ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO;
 }
 
