@@ -946,31 +946,71 @@ def may_set(t, i, harmless=frozenset(), types=None):
             break
         k -= 1
     if k > 0 and t[k] == "(":
-        return t[k - 1] not in harmless
+        if t[k - 1] in harmless:
+            return False
+        places = getattr(harmless, "places", {}).get(t[k - 1])
+        return places is None or len(split(list(t[k + 1:i]), ",")) - 1 in places
     return k >= 0 and t[k] != "{"
 
 
-def harmless(names, tip, texts):
+class Harmless(frozenset):
+    """Functions that can set none of the variables they are given. `places`: {another function: the numbers of the
+    parameters, from 0, that it may set}. A function in neither may set all of them."""
+    places = {}
+
+
+def only_reads(head, body):
+    """Does a macro use its parameters as values only? Each stands in brackets of its own, `(x)`, that are no
+    arguments of a call. The macro calls and sets nothing, takes no address of them and does not go into them."""
+    if head is None or re.search(r"[#{};]|[\w)\]]\s*\(|\w\s*<[^<>()]*>\s*\(|\\\s*$|\.\.\.", head + "," + body) or re.search(r"\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=", body):
+        return False
+    for p in filter(None, (x.strip() for x in head.split(","))):
+        for m in re.finditer(r"\b%s\b" % re.escape(p), body):
+            if not re.search(r"(?:^|[^\w\s)\]&+-]|[^&]&&|[^+]\+|[^-]-)\s*\($", body[:m.start()]) or \
+                    not re.match(r"\)(?!\s*(?:\.|->|\[|\())", body[m.end():]):
+                return False
+    return True
+
+
+def harmless(names, tip, texts, seen=frozenset()):
     """Those of the called functions `names` that nowhere in src/ are a macro or take something by a reference that is
-    not const. So they cannot set a variable that they are given."""
+    not const. So they cannot set a variable that they are given. With `places` for those that take only some so."""
     if not names:
-        return frozenset()
-    found = guard.git("grep", "-h", "-w", "-E", "-A8", "(%s)[[:space:]]*\\(" % "|".join(sorted(names)), *([tip] if tip else []), "--", "src") or ""
-    risky = set()
-    for text in [found.replace("\r", "")] + texts:
-        risky |= set(re.findall(r"#[ \t]*define[ \t]+(\w+)", text))
+        return Harmless()
+    found = guard.git("grep", "-h", "-E", "-A8", "(^|[^[:alnum:]_])(%s)[[:space:]]*\\(|#[[:space:]]*define[[:space:]]+(%s)([^[:alnum:]_]|$)" % (("|".join(sorted(names)),) * 2), *([tip] if tip else []), "--", "src") or ""  # not -w: it wants no letter behind the bracket
+    risky, places, other = set(), collections.defaultdict(set), collections.defaultdict(set)
+    for text in found.replace("\r", "").split("\n--\n") + texts:
+        for m in re.finditer(r"#[ \t]*define[ \t]+(\w+)(?:\(([^()\n]*)\))?((?:[^\n]*\\\n)*[^\n]*)", text):
+            called = re.fullmatch(r"\s+(\w+)\s*", re.sub(r"//.*|/\*.*?\*/", "", m.group(3)))
+            if m.group(2) is None and called and m.group(1) in names:
+                other[m.group(1)].add(called.group(1))  # another name of that function
+            elif not only_reads(m.group(2), m.group(3).replace("\\\n", " ")):
+                risky.add(m.group(1))
         for m in re.finditer(r"\b(\w+)\s*\(", text):
             if m.group(1) in names and m.group(1) not in risky:
-                depth, e = 0, m.end() - 1
+                depth, e, cuts = 0, m.end() - 1, [m.end()]
                 while e < len(text):
-                    depth += (text[e] == "(") - (text[e] == ")")
+                    depth += (text[e] in "([{") - (text[e] in ")]}")
                     if not depth:
                         break
+                    if text[e] == "," and depth == 1:
+                        cuts.append(e + 1)
                     e += 1
-                for p in text[m.end():e].split(","):
+                whole = e < len(text) and "\n#" not in text[m.end():e] and "<" not in text[m.end():e]
+                for k, start in enumerate(cuts):
+                    p = text[start:(cuts[k + 1] - 1 if k + 1 < len(cuts) else e)]
                     if "&" in p.replace("&&", "") and not (re.search(r"\bconst\b", p) and "*" not in p):
-                        risky.add(m.group(1))
-    return frozenset(names) - risky
+                        if whole:
+                            places[m.group(1)].add(k)
+                        else:
+                            risky.add(m.group(1))
+    seen = seen | set(names)
+    if other:
+        fine = harmless({x for xs in other.values() for x in xs} - seen, tip, texts, seen)
+        risky |= {n for n, xs in other.items() if not xs <= fine}
+    out = Harmless(frozenset(names) - risky - set(places))
+    out.places = {n: frozenset(k) for n, k in places.items() if n not in risky}
+    return out
 
 
 def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None):

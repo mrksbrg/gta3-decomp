@@ -4270,6 +4270,53 @@ class Names(unittest.TestCase):
             self.assertTrue(self.go("Use(Roll)", "Use(CPed::Roll)", p=p))
 
 
+class Harmless(unittest.TestCase):
+    """Which variables that a call is given may it set?"""
+
+    def of(self, text, names=("Print",), found=""):
+        import logic
+        with mock.patch.object(logic.guard, "git", lambda *a, **k: found):
+            return logic.harmless(set(names), "c", [text])
+
+    def test_places(self):
+        h = self.of("void\nCredits::Print(float a, wchar *text, uint32 &line, float b)\n{\n}\n")
+        self.assertNotIn("Print", h)
+        self.assertEqual(h.places, {"Print": frozenset([2])})
+        import logic
+        call = "Print ( 1.7f , f ( a , b ) , line , off )".split()
+        self.assertEqual([logic.may_set(call, call.index(x), h) for x in ("line", "off")], [True, False])
+        self.assertTrue(logic.may_set("Other ( off )".split(), 2, h))  # a function that was not looked at
+        self.assertTrue(logic.may_set("Print ( 1 , 2 , 3 , & off )".split(), 9, h))
+        self.assertEqual(self.of("void Print(int a, int b);\nvoid Print(int &a, int b);\n").places, {"Print": frozenset([0])})  # overloads
+        self.assertIn("Print", self.of("void Print(const CVector &a, int b);\n"))
+        h = self.of("void Print(int a,\n#ifdef X\n\tint &b,\n#endif\n\tint c);\n")  # which one it is depends on the build
+        self.assertTrue("Print" not in h and "Print" not in h.places)
+
+    def test_the_search(self):
+        """The search must find a declaration whose first parameter begins with a letter."""
+        import logic
+        said = []
+        with mock.patch.object(logic.guard, "git", lambda *a, **k: said.append(a) or ""):
+            logic.harmless({"Print"}, "c", [])
+        rule = said[0][said[0].index("-A8") + 1]
+        self.assertNotIn("-w", said[0])
+        rule = rule.replace("[[:space:]]", "\\s").replace("[^[:alnum:]_]", "\\W")
+        for line, yes in (("Credits::Print(float a, uint32 &b)", True), ("Print(uint32 &b)", True), ("\tPrint (a);", True), ("#define Print Other", True), ("Prints(a)", False), ("DoPrint(a)", False)):
+            self.assertEqual(bool(re.search(rule, line)), yes, line)
+
+    def test_macros(self):
+        import logic
+        for head, body, only in (("a,b", " ((a) > (b) ? (a) : (b))", 1), ("x,y", " p[(x)*E + (y)]", 1), ("x", " ((x) == 1)", 1), ("a,b", " ((a) && (b))", 1), ("x", " ((x) - (x))", 1),
+                                 ("x", " x*2", 0), ("x", " F<int>((x))", 0), ("x", " f(x)", 0), ("x", " f((x))", 0), ("x", " f(1, (x))", 0), ("x", " ((x) = 1)", 0), ("x", " ((x)=1)", 0), ("x", " ((x) += 1)", 0), ("x", " ((x)++)", 0),
+                                 ("x", " (++(x))", 0), ("x", " (&(x))", 0), ("x", " ((x).f)", 0), ("x", " ((x)[1])", 0), ("x", " q##x", 0), (None, " Other", 0), ("x", " { (x) }", 0), ("...", " (1)", 0), ("x", " (x) \\", 0)):
+            self.assertEqual(logic.only_reads(head, body), bool(only), (head, body))
+        self.assertNotIn("M", self.of("#define M(x) ((x))\n#define M(x) f(x)\n", ["M"]))
+        self.assertIn("M", self.of("#define M(x) ((x))\n", ["M"]))
+        for text, good in (("#define M One\n#define M Two // or\nvoid One(P *p);\nvoid Two(P *p);\n", True), ("#define M One\n#define M Two\nvoid One(P *p);\nvoid Two(P *&p);\n", False),
+                           ("#define M One\n#define One M\n", False), ("#define M One\n#define One(x) ((x)++)\n", False), ("#define M *One\n", False)):
+            self.assertEqual("M" in self.of(text, ["M"]), good, text)
+
+
 class Ways(unittest.TestCase):
     """ways.py: the jump of a new guard clause is executed where the old condition went the other way."""
     OLD = "void\nf(CPed *p, int n)\n{\n\tfor(int i = 0; i < n; i++){\n\t\tone(i);\n\t\tif(p->Hit(i)){\n\t\t\ttwo(i);\n\t\t\tthree(i);\n\t\t}\n\t}\n}\n"
