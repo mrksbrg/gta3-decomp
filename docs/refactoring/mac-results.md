@@ -298,6 +298,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 11:50 NOT IDENTICAL `5c2642ef6a6ff8eb7d3f31d3933bc0537ab10730` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema: src/audio/AudioLogicScriptPlaces.cpp:46 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/audio/AudioLogicScriptPlaces.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
 - 2026-12-25 11:50 IDENTICAL `e03a8fa22bad2e58687ca14d9dd1ac247f42aa82` refactor(GaragesTest): simplify CGarage::IsAnyCarBlockingDoor
 - 2026-12-25 11:50 NOT IDENTICAL `d649bea6e34db835f1ad04dc461901808e48bf9c` refactor(GaragesTest): simplify CGarage::IsEntityEntirelyOutside: not the same code in src/control/GaragesTest.cpp: CGarage::IsEntityEntirelyOutside differs; CGarage::IsEntityEntirelyOutside is new
 - 2026-12-25 11:46 NOT IDENTICAL `160c881f729ba3181e0e4e6b33e5829c75241fde` refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside3D: not the same code in src/control/GaragesTest.cpp: CGarage::IsEntityEntirelyInside3D differs; CGarage::IsEntityEntirelyInside3D is new; CGarage::IsStaticPlayerCarEntirelyInside differs; CGarage::IsStaticPlayerCarEntirelyInside is new
