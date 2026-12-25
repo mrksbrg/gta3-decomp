@@ -442,6 +442,13 @@ SetTrafficMultiplier(CPlayerInfo *pPlayer, const CZoneInfo &zone)
 	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
 }
 
+static float
+FindHeightBetweenNodes(CPathNode *pCurNode, CPathNode *pNextNode, float positionBetweenNodes)
+{
+	return positionBetweenNodes * pNextNode->GetZ() +
+		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -640,8 +647,7 @@ CCarCtrl::GenerateOneRandomCar()
 	);
 	CVector vectorBetweenNodes = pCurNode->GetPosition() - pNextNode->GetPosition();
 	CVector finalPosition = positionIncludingCurve + vectorBetweenNodes * 2.0f / vectorBetweenNodes.Magnitude();
-	finalPosition.z = positionBetweenNodes * pNextNode->GetZ() +
-		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
+	finalPosition.z = FindHeightBetweenNodes(pCurNode, pNextNode, positionBetweenNodes);
 	float groundZ = FindGroundZForCar(finalPosition);
 	if (IsGroundTooFar(groundZ, finalPosition)) {
 		/* Failed to find ground or too far from expected position. */
