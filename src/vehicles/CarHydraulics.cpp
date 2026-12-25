@@ -179,6 +179,13 @@ RiseFurther(CAutomobile *car)
 	}
 }
 
+static void
+LowerSuspensionLimits(float &upperLimit, float &lowerLimit)
+{
+	upperLimit += HYDRAULIC_UPPER_EXT;
+	lowerLimit += HYDRAULIC_LOWER_EXT;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -260,8 +267,7 @@ CAutomobile::HydraulicControl(void)
 
 		if(m_hydraulicState < 100){
 			if(m_hydraulicState == 0){
-				normalUpperLimit += HYDRAULIC_UPPER_EXT;
-				normalLowerLimit += HYDRAULIC_LOWER_EXT;
+				LowerSuspensionLimits(normalUpperLimit, normalLowerLimit);
 				normalSpringLength = normalUpperLimit - normalLowerLimit;
 			}
 
@@ -318,8 +324,7 @@ CAutomobile::HydraulicControl(void)
 			// Lowered, move wheels up
 
 			if(m_hydraulicState == 0){
-				normalUpperLimit += HYDRAULIC_UPPER_EXT;
-				normalLowerLimit += HYDRAULIC_LOWER_EXT;
+				LowerSuspensionLimits(normalUpperLimit, normalLowerLimit);
 				normalSpringLength = normalUpperLimit - normalLowerLimit;
 			}
 
@@ -352,8 +357,7 @@ CAutomobile::HydraulicControl(void)
 			RiseFurther(this);
 
 			if(m_fVelocityChangeForAudio < 0.1f){
-				normalUpperLimit += HYDRAULIC_UPPER_EXT;
-				normalLowerLimit += HYDRAULIC_LOWER_EXT;
+				LowerSuspensionLimits(normalUpperLimit, normalLowerLimit);
 				normalSpringLength = normalUpperLimit - normalLowerLimit;
 			}
 
