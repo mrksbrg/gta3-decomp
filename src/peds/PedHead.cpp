@@ -101,6 +101,12 @@ IsLookingAtCop(CPed *ped)
 						|| ped->m_pLookTarget->IsPed() && ((CPed*)ped->m_pLookTarget)->m_nPedType == PEDTYPE_COP;
 }
 
+static bool
+CanMakeGesture(CPed *ped)
+{
+	return ped->bShakeFist && !ped->bIsAimingGun && !ped->bIsRestoringGun;
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
@@ -152,7 +158,7 @@ CPed::MoveHeadToLook(void)
 			return;
 		}
 
-		if (!bShakeFist || bIsAimingGun || bIsRestoringGun)
+		if (!CanMakeGesture(this))
 			return;
 
 		if (m_lookTimer - CTimer::GetTimeInMilliseconds() >= 1000)
