@@ -1636,3 +1636,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,C,CRecordDataForChase::SaveOrRetrieveCarPositions,src/control/Record.cpp src/control/Record.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Record.cpp: CRecordDataForChase::SaveOrRetrieveCarPositions is gone; CRecordDataForChase::SaveOrRetrieveCarPositions differs
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: PlaceNewVehicle is new; CSceneEdit::ProcessCommand differs; CPlaceable::SetOrientation is gone
 2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: PlaceNewActor is new; CSceneEdit::ProcessCommand differs

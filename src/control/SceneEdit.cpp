@@ -697,6 +697,41 @@ WaitForActorToArrive(void)
 	}
 }
 
+static void
+PlaceNewActor(void)
+{
+	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetPosition(CSceneEdit::m_vecCurrentPosition);
+	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetOrientation(0.0f, 0.0f, 0.0f);
+	int32 mi = CSceneEdit::m_nPedmodelId;
+	if (CPad::GetPad(1)->GetLeftShoulder1JustDown())
+		mi = NextValidModelId(CSceneEdit::m_nPedmodelId, -1);
+	else if (CPad::GetPad(1)->GetRightShoulder1JustDown())
+		mi = NextValidModelId(CSceneEdit::m_nPedmodelId, 1);
+	if (mi == CSceneEdit::m_nPedmodelId) {
+		if (CPad::GetPad(1)->GetTriangleJustDown()) {
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->bUsesCollision = true;
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->bAffectedByGravity = true;
+			++CSceneEdit::m_nNumActors;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_NEW_ACTOR;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_vecPosition = CSceneEdit::m_vecCurrentPosition;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nModelIndex = CSceneEdit::m_nPedmodelId;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActorId = CSceneEdit::m_nActor;
+			CSceneEdit::m_nActor = -1;
+			CSceneEdit::m_bCommandActive = false;
+		}
+		if (CPad::GetPad(1)->GetCircleJustDown()) {
+			CWorld::Remove(CSceneEdit::pActors[CSceneEdit::m_nActor]);
+			delete CSceneEdit::pActors[CSceneEdit::m_nActor];
+			CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+			CSceneEdit::m_nActor = -1;
+			CSceneEdit::m_bCommandActive = false;
+		}
+	}
+	else {
+		ChangeNewActorModel(mi);
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -722,36 +757,7 @@ void CSceneEdit::ProcessCommand(void)
 			PutNewActorInWorld();
 		}
 		else {
-			pActors[m_nActor]->SetPosition(m_vecCurrentPosition);
-			pActors[m_nActor]->SetOrientation(0.0f, 0.0f, 0.0f);
-			int32 mi = m_nPedmodelId;
-			if (CPad::GetPad(1)->GetLeftShoulder1JustDown())
-				mi = NextValidModelId(m_nPedmodelId, -1);
-			else if (CPad::GetPad(1)->GetRightShoulder1JustDown())
-				mi = NextValidModelId(m_nPedmodelId, 1);
-			if (mi == m_nPedmodelId) {
-				if (CPad::GetPad(1)->GetTriangleJustDown()) {
-					pActors[m_nActor]->bUsesCollision = true;
-					pActors[m_nActor]->bAffectedByGravity = true;
-					++m_nNumActors;
-					Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_NEW_ACTOR;
-					Movie[m_nNumMovieCommands].m_vecPosition = m_vecCurrentPosition;
-					Movie[m_nNumMovieCommands].m_nModelIndex = m_nPedmodelId;
-					Movie[m_nNumMovieCommands++].m_nActorId = m_nActor;
-					m_nActor = -1;
-					m_bCommandActive = false;
-				}
-				if (CPad::GetPad(1)->GetCircleJustDown()) {
-					CWorld::Remove(pActors[m_nActor]);
-					delete pActors[m_nActor];
-					pActors[m_nActor] = nil;
-					m_nActor = -1;
-					m_bCommandActive = false;
-				}
-			}
-			else {
-				ChangeNewActorModel(mi);
-			}
+			PlaceNewActor();
 		}
 		break;
 	case MOVIE_MOVE_ACTOR:
