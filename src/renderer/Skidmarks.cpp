@@ -243,6 +243,21 @@ IsActiveSkidmarkOf(const CSkidmark &skidmark, uintptr id)
 	return skidmark.m_state == 1 && skidmark.m_id == id;
 }
 
+static void
+SetSideOfLastPoint(CSkidmark &mark, CVector2D &fwd)
+{
+	CVector2D right(mark.m_pos[mark.m_last].y - mark.m_pos[mark.m_last - 1].y,
+	                mark.m_pos[mark.m_last - 1].x - mark.m_pos[mark.m_last].x);
+
+	right.NormaliseSafe();
+	fwd.NormaliseSafe();
+	float turn = DotProduct2D(fwd, right);
+	turn = Abs(turn) + 1.0f;
+	mark.m_side[mark.m_last] = CVector(right.x, right.y, 0.0f) * turn * 0.125f;
+	if(mark.m_last == 1)
+		mark.m_side[0] = mark.m_side[1];
+}
+
 void
 CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
 {
@@ -289,16 +304,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 
 		aSkidmarks[i].m_pos[aSkidmarks[i].m_last] = pos;
 
-		CVector2D right(aSkidmarks[i].m_pos[aSkidmarks[i].m_last].y - aSkidmarks[i].m_pos[aSkidmarks[i].m_last - 1].y,
-		                aSkidmarks[i].m_pos[aSkidmarks[i].m_last - 1].x - aSkidmarks[i].m_pos[aSkidmarks[i].m_last].x);
-
-		right.NormaliseSafe();
-		fwd.NormaliseSafe();
-		float turn = DotProduct2D(fwd, right);
-		turn = Abs(turn) + 1.0f;
-		aSkidmarks[i].m_side[aSkidmarks[i].m_last] = CVector(right.x, right.y, 0.0f) * turn * 0.125f;
-		if(aSkidmarks[i].m_last == 1)
-			aSkidmarks[i].m_side[0] = aSkidmarks[i].m_side[1];
+		SetSideOfLastPoint(aSkidmarks[i], fwd);
 
 		if(aSkidmarks[i].m_last > 8)
 			*isBloody = false;	// stop blood marks after 8
