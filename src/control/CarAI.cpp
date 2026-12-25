@@ -103,6 +103,25 @@ IsChasingCar(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE;
 }
 
+static void
+StopAmbulance(CVehicle *pVehicle)
+{
+	float distance = 30.0f;
+	if (gAccidentManager.FindNearestAccident(pVehicle->AutoPilot.m_vecDestinationCoors, &distance)){
+		CCarAI::TellOccupantsToLeaveCar(pVehicle);
+		pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
+	}else{
+		CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+		pVehicle->m_bSirenOrAlarm = false;
+		pVehicle->AutoPilot.m_nCruiseSpeed = 17;
+		if (pVehicle->bIsAmbulanceOnDuty){
+			pVehicle->bIsAmbulanceOnDuty = false;
+			--CCarCtrl::NumAmbulancesOnDuty;
+		}
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -263,20 +282,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 		case MISSION_EMERGENCYVEHICLE_STOP:
 			if (pVehicle->GetMoveSpeed().Magnitude2D() < 0.01f){
 				if (pVehicle->bIsAmbulanceOnDuty){
-					float distance = 30.0f;
-					if (gAccidentManager.FindNearestAccident(pVehicle->AutoPilot.m_vecDestinationCoors, &distance)){
-						TellOccupantsToLeaveCar(pVehicle);
-						pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
-					}else{
-						CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-						pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-						pVehicle->m_bSirenOrAlarm = false;
-						pVehicle->AutoPilot.m_nCruiseSpeed = 17;
-						if (pVehicle->bIsAmbulanceOnDuty){
-							pVehicle->bIsAmbulanceOnDuty = false;
-							--CCarCtrl::NumAmbulancesOnDuty;
-						}
-					}
+					StopAmbulance(pVehicle);
 				}
 				if (pVehicle->bIsFireTruckOnDuty) {
 					float distance = 30.0f;
