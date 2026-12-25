@@ -40,15 +40,6 @@ AddSpriteBlipForPlace(CRunningScript *script, eBlipType type, int32 color)
 	script->StoreParameters(&script->m_nIp, 1);
 }
 
-static void
-SwitchWideScreen(void)
-{
-	if (ScriptParams[0] != 0)
-		TheCamera.SetWideScreenOn();
-	else
-		TheCamera.SetWideScreenOff();
-}
-
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -537,7 +528,10 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	}
 	case COMMAND_SWITCH_WIDESCREEN:
 		CollectParameters(&m_nIp, 1);
-		SwitchWideScreen();
+		if (ScriptParams[0] != 0)
+			TheCamera.SetWideScreenOn();
+		else
+			TheCamera.SetWideScreenOff();
 		return 0;
 	case COMMAND_ADD_SPRITE_BLIP_FOR_CAR:
 	{
