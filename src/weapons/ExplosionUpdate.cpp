@@ -129,6 +129,20 @@ LightUpBlast(uintptr id, const CVector &position, const float &radius)
 	CCoronas::RegisterCorona(id + 1, 30, 30, 25, 255, position, radius, 120.0f, gpCoronaTexture[7], CCoronas::TYPE_STAR, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 }
 
+static void
+BurnCar(CEntity *const &victim, const bool &isBoat, float &startTime, RwRGBA &color)
+{
+	if (HasBurningCar(victim, isBoat)) {
+		if ((CGeneral::GetRandomNumber() & 0xF) == 0) {
+			AddJetFlame(victim);
+		}
+		if (CTimer::GetTimeInMilliseconds() > startTime) {
+			startTime = CTimer::GetTimeInMilliseconds() + 125 + (CGeneral::GetRandomNumber() & 0x7F);
+			AddFlamesToCar(victim, color);
+		}
+	}
+}
+
 void
 CExplosion::Update()
 {
@@ -164,15 +178,7 @@ CExplosion::Update()
 			case EXPLOSION_CAR:
 			case EXPLOSION_CAR_QUICK:
 				if (someTime >= 3500) {
-					if (HasBurningCar(explosion.m_pVictimEntity, explosion.m_bIsBoat)) {
-						if ((CGeneral::GetRandomNumber() & 0xF) == 0) {
-							AddJetFlame(explosion.m_pVictimEntity);
-						}
-						if (CTimer::GetTimeInMilliseconds() > explosion.m_fStartTime) {
-							explosion.m_fStartTime = CTimer::GetTimeInMilliseconds() + 125 + (CGeneral::GetRandomNumber() & 0x7F);
-							AddFlamesToCar(explosion.m_pVictimEntity, color);
-						}
-					}
+					BurnCar(explosion.m_pVictimEntity, explosion.m_bIsBoat, explosion.m_fStartTime, color);
 					if (CTimer::GetFrameCounter() & 1) {
 						CPointLights::AddLight(CPointLights::LIGHT_POINT, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), 15.0f, 1.0f, 0.0f, 0.0f, CPointLights::FOG_NONE, true);
 						CCoronas::RegisterCorona((uintptr)&explosion, 200, 100, 0, 255, explosion.m_vecPosition, 6.0f, 80.0f, gpCoronaTexture[0], CCoronas::TYPE_NORMAL, CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
