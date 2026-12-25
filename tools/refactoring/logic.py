@@ -613,6 +613,41 @@ def entered(statements, switch=False):
                any(isinstance(p, (list, tuple)) and p and not isinstance(p[0], str) and entered(p, switch or s[0] == "switch") for p in s[1:]) for s in statements)
 
 
+def handled(function, name, safe):
+    """How a function lets others at its variable: a Counter of the places that take the address of it or a reference to
+    it, call a member function of it, or give it to a function that may set it. Nothing else can set it unseen."""
+    out = collections.Counter()
+    for t in token_lists(function.body):
+        for i, x in enumerate(t):
+            if not local(x) or x.split("#")[0] != name:
+                continue
+            behind_it = t[i + 1] if i + 1 < len(t) else ""
+            if t[0] in function.refs or t[0] == "static":
+                out["a reference"] += 1
+            elif t[:2] == [x, "="] and not i or behind_it in ASSIGN | {"++", "--"} or i and t[i - 1] in ("++", "--"):
+                continue  # set in plain sight
+            elif may_set(t, i, safe, function.types):
+                k, depth = i - 1, 0
+                while k >= 0 and not (t[k] in OPEN and not depth):
+                    depth += (t[k] in CLOSE) - (t[k] in OPEN)
+                    k -= 1
+                out["&" if t[i - 1:i] == ["&"] else t[k - 1] if k > 0 else "?"] += 1
+    return out
+
+
+def newly_handled(before, after, name, rel, tip, whole):
+    """Does the function after a step let others at this variable in a way, or more often, than before? True if it cannot be read. `whole`: both texts of the file, where functions may be declared."""
+    import replayed
+    texts = [cppscan.blank(g.text) for g in (before, after)]
+    safe = harmless({w for t in texts for w in re.findall(r"\b(\w+)\s*\(", t) if w not in KEYWORDS}, tip, [cppscan.blank(t) for t in whole])
+    try:
+        old, new = [read(g, replayed.compiled_text(g.text, rel)) for g in (before, after)]
+    except (Unreadable, ValueError, StopIteration, IndexError, KeyError):
+        return True
+    there = [any(x.split("#")[0] == name for x in f.types) for f in (old, new)]
+    return not all(there) or bool(handled(new, name, safe) - handled(old, name, safe))
+
+
 def sets_it(t, x):
     return any(y == x and t[i + 1:i + 2] == ["="] for i, y in enumerate(t))
 

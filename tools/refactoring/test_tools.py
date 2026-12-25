@@ -4325,6 +4325,62 @@ class NeverTogether(unittest.TestCase):
             self.assertIn("tEntry is declared in", self.go(**kw) or "", why)
 
 
+class OnlySeemedUnset(unittest.TestCase):
+    """A warning of the old text that the new one no longer gives, with the real compiler."""
+    TWO = "void Use(int);\nvoid Get(int *);\nvoid Take(int &);\nvoid\nf(int *c, int n)\n{\n\tint w;\n\tif(c)\n\t\tw = *c;\n\tif(!c)\n\t\tw = 320;\n\tUse(w);\n}\n"
+    ONE = TWO.replace("\tif(!c)\n", "\telse\n")
+
+    def go(self, old, new, logic_too=True):
+        import logic
+        import replayed
+        import unset
+        cc = unset.compiler()
+        with tempfile.TemporaryDirectory() as d:
+            roots = {k: os.path.join(d, k) for k in ("old", "new")}
+            for k, t in (("old", old), ("new", new)):
+                os.makedirs(os.path.join(roots[k], "build"))
+                with open(os.path.join(roots[k], "a.cpp"), "w") as h:
+                    h.write(t)
+            for m in (unset.warned,):
+                m.cache_clear()
+            raw = lambda cc, root, rel: b"#line 1 \"a.cpp\"\n" + open(os.path.join(root, rel), "rb").read()  # noqa: E731
+
+            def same():
+                with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]):
+                    return not logic.check(["a.cpp"], "old", "new")
+            with mock.patch.object(unset.identical, "preprocess", raw), mock.patch.object(unset, "code_of", lambda cc, root, f: {"f": [root]}), \
+                    mock.patch.object(replayed, "compiled_text", lambda text, f: text), mock.patch.object(guard, "git", lambda *a, **k: None):
+                return replayed.reads_unset("a.cpp", old, new, lambda: (cc, roots["old"], roots["new"]), True, "new", same if logic_too else lambda: False), dict(unset.warned(cc, roots["new"], "a.cpp"))
+
+    @unittest.skipUnless(os.name == "nt", "needs the compiler of the game's build")
+    def test_it(self):
+        self.assertEqual(self.go(self.TWO, self.ONE), ([], {}))
+        self.assertTrue(self.go(self.TWO, self.ONE, logic_too=False)[0])
+        # the warning goes away, and the variable can still be unset
+        hole = self.TWO.replace("\tif(!c)\n\t\tw = 320;\n", "")
+        for new in (hole.replace("\tUse(w);", "\tGet(&w);\n\tUse(w);"), hole.replace("\tUse(w);", "\tint &r = w;\n\tUse(r);"), hole.replace("\tUse(w);", "\tTake(w);\n\tUse(w);")):
+            why, warned = self.go(hole, new)
+            self.assertTrue(why, new)
+            self.assertEqual(warned, {}, "the compiler does not see it either: " + new)
+        import replayed
+        real = replayed.only_seemed_unset
+        for new, fine in ((hole.replace("\tUse(w);", "\tGet(&w);\n\tUse(w);"), False), (hole.replace("\tUse(w);", "\tint &r = w;\n\tUse(r);"), False), (hole.replace("\tUse(w);", "\tTake(w);\n\tUse(w);"), False),
+                          (self.ONE, True)):  # not only logic.py refuses them
+            said = []
+            with mock.patch.object(replayed, "only_seemed_unset", lambda *a: said.append(real(*a)) or said[-1]):
+                self.go(hole if not fine else self.TWO, new)
+            self.assertEqual(said, [fine], new)
+
+    @unittest.skipUnless(os.name == "nt", "needs the compiler of the game's build")
+    def test_another_value(self):
+        hole = self.TWO.replace("\tif(!c)\n\t\tw = 320;\n", "")
+        for new in (self.ONE.replace("320", "50"), self.ONE.replace("int w;", "int w = 0;")):
+            self.assertTrue(self.go(self.TWO, new)[0], new)
+        self.assertTrue(self.go(hole, hole.replace("int w;", "int w = 0;"))[0])
+        self.assertTrue(self.go(hole, self.ONE)[0])
+        self.assertTrue(self.go(hole, hole.replace("if(c)", "if(c != 0)"))[0])  # still warns
+
+
 class IfAndElse(unittest.TestCase):
     """`if(c) A` and `if(!c) B` against `if(c) A else B`: Graph.paired()."""
     TWO = "void\nf(P *q, int n)\n{\n\tP *c = q->first;\n\tif(c){\n\t\tone(c->a);\n\t\tc->a = 1;\n\t}\n\tif(!c)\n\t\ttwo(n);\n\tthree(n);\n}\n"
