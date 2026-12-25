@@ -302,6 +302,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 14:11 IDENTICAL `8b22a65bc852deb4b6519e727c99c8b2502088b8` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299
 - 2026-12-25 14:10 NOT IDENTICAL `7d185d8d57a454588a1b47bf565dfbd6f9f25215` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299: src/control/ScriptCommands200.cpp:265 is in a function that changed, and the code of this build may have moved past it: #ifdef GTA_PC_CONTROLS. Other settings do not prove it either: not the same code in src/control/ScriptCommands200.cpp with GTA_PC_CONTROLS off: CRunningScript::ProcessCommands200To299 differs
 - 2026-12-25 14:10 NOT IDENTICAL `224a563e26526049e1ba37e811e7bdb15067ebee` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299: src/control/ScriptCommands200.cpp:264 is in a function that changed, and the code of this build may have moved past it: #ifdef GTA_PC_CONTROLS. Other settings do not prove it either: not the same code in src/control/ScriptCommands200.cpp with GTA_PC_CONTROLS off: CRunningScript::ProcessCommands200To299 differs
 - 2026-12-25 14:05 IDENTICAL `1e506e26a74030af515ca328c5338a5cd23bd600` refactor(debugmenu): simplify RepeatLastKey
