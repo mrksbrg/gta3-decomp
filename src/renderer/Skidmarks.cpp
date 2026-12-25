@@ -258,6 +258,17 @@ SetSideOfLastPoint(CSkidmark &mark, CVector2D &fwd)
 		mark.m_side[0] = mark.m_side[1];
 }
 
+static int
+FindActiveSkidmark(CSkidmark *skidmarks, uintptr id)
+{
+	int i;
+
+	for(i = 0; i < NUMSKIDMARKS; i++)
+		if(IsActiveSkidmarkOf(skidmarks[i], id))
+			break;
+	return i;
+}
+
 void
 CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
 {
@@ -268,9 +279,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 		return;
 
 	// Find a skidmark to continue
-	for(i = 0; i < NUMSKIDMARKS; i++)
-		if(IsActiveSkidmarkOf(aSkidmarks[i], id))
-			break;
+	i = FindActiveSkidmark(aSkidmarks, id);
 
 	if(i < NUMSKIDMARKS){
 		// Continue this one
