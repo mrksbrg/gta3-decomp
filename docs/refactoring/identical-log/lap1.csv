@@ -1616,3 +1616,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CStreaming::LoadCdDirectory,src/core/Streaming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Streaming.cpp: CStreaming::LoadCdDirectory differs
 2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RestoreStuffFromMem differs
+2026-12-25,,E,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,

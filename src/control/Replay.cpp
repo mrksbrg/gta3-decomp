@@ -272,6 +272,26 @@ IsVehicleToRecord(CVehicle *v)
 	return v && v->m_rwObject && v->GetModelIndex() != MI_AIRTRAIN && v->GetModelIndex() != MI_TRAIN;
 }
 
+void CReplay::StorePeds(void)
+{
+	CPedPool* peds = CPools::GetPedPool();
+	for (int i = 0; i < peds->GetSize(); i++) {
+		CPed* p = peds->GetSlot(i);
+		if (!p || !p->m_rwObject)
+			continue;
+		if (!p->bHasAlreadyBeenRecorded){
+			tPedHeaderPacket* ph = (tPedHeaderPacket*)&Record.m_pBase[Record.m_nOffset];
+			ph->type = REPLAYPACKET_PED_HEADER;
+			ph->index = i;
+			ph->mi = p->GetModelIndex();
+			ph->pedtype = p->m_nPedType;
+			Record.m_nOffset += sizeof(*ph);
+			p->bHasAlreadyBeenRecorded = true;
+		}
+		StorePedUpdate(p, i);
+	}
+}
+
 void CReplay::RecordThisFrame(void)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -336,22 +356,7 @@ void CReplay::RecordThisFrame(void)
 		if (IsVehicleToRecord(v))
 			StoreCarUpdate(v, i);
 	}
-	CPedPool* peds = CPools::GetPedPool();
-	for (int i = 0; i < peds->GetSize(); i++) {
-		CPed* p = peds->GetSlot(i);
-		if (!p || !p->m_rwObject)
-			continue;
-		if (!p->bHasAlreadyBeenRecorded){
-			tPedHeaderPacket* ph = (tPedHeaderPacket*)&Record.m_pBase[Record.m_nOffset];
-			ph->type = REPLAYPACKET_PED_HEADER;
-			ph->index = i;
-			ph->mi = p->GetModelIndex();
-			ph->pedtype = p->m_nPedType;
-			Record.m_nOffset += sizeof(*ph);
-			p->bHasAlreadyBeenRecorded = true;
-		}
-		StorePedUpdate(p, i);
-	}
+	StorePeds();
 	for (uint8 i = 0; i < NUMBULLETTRACES; i++){
 		if (!CBulletTraces::aTraces[i].m_bInUse)
 			continue;
