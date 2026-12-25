@@ -186,6 +186,21 @@ IgnoresGun(CPed *ped, CPed *pedWithGun)
 	return false;
 }
 
+static void
+PutHandsUp(CPed *ped, CPed *pedWithGun, int &waitTime)
+{
+	waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
+	ped->SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
+	ped->Say(SOUND_PED_HANDS_UP);
+	StopAndLookAtGunman(ped, pedWithGun);
+
+	if (DropsMoneyFor(ped, pedWithGun)) {
+		int money = CGeneral::GetRandomNumberInRange(100, 300);
+		DropMoneyAround(ped, money);
+		ped->bRichFromMugging = false;
+	}
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -221,17 +236,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		}
 
 		if (PutsHandsUp(this, pedWithGun)) {
-
-			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
-			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
-			Say(SOUND_PED_HANDS_UP);
-			StopAndLookAtGunman(this, pedWithGun);
-
-			if (DropsMoneyFor(this, pedWithGun)) {
-				int money = CGeneral::GetRandomNumberInRange(100, 300);
-				DropMoneyAround(this, money);
-				bRichFromMugging = false;
-			}
+			PutHandsUp(this, pedWithGun, waitTime);
 		}
 	}
 }
