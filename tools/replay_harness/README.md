@@ -356,3 +356,29 @@ mission scripts (`Script*.cpp` 17-35%), `Garages.cpp` 26%, `save/`.
 - **Uninitialised reads elsewhere.** Each one found so far was a real bug that showed up as
   a run-to-run difference. More may exist on paths the suite has not reached yet; when a
   self-check fails, use `-harness-detail` and `CHarness::ReportStack` to find the writer.
+
+## Wanted: runs for the garage types
+
+Five garage types of `CGarage::Update` cannot be moved to functions of their own yet
+(drafts in `campaign/mac-try-200`): put back, they are not the same machine code, and no run
+executes these lines of `src/control/Garages.cpp` (numbers of master bc3650963a). `default:`
+and the old branches of `FIX_BUGS` are left out: they are not reached, or not built.
+
+| Garage type (draft) | Lines without a run | What has to happen |
+|---|---|---|
+| `GARAGE_RESPRAY` (987a14dc0) | 191-194, 197-200, 239, 250, 255-256, 266, 291-293, 298 | too little money; a car the garage refuses; a player who is wanted, and a damaged car (both cost money); a car on its roof; the first colour drawn is the old one |
+| `GARAGE_MISSION` (46b0836de) | 440-444, 447-472, 475-476, 479-482, 485-492 | the target car comes near, the door opens, the player gets out and walks away: door shut, car gone; and once the player leaves without the car |
+| `GARAGE_COLLECTCARS_*` (80e6dfb5e) | 588-600, 602-604, 609-613, 617-628, 631-632, 640-643, 647, 654-665 | a wanted car is delivered; the same model again; a car of a mission; the player drives off |
+| `GARAGE_CRUSHER` (7f0e26f6f) | 716-718, 723-743, 746-766, 774 | an empty car stands in the crusher; the player stands in it when it shuts |
+| `GARAGE_MISSION_KEEPCAR*` (e7db09073) | 779-807, 810-811, 814-831 | the target car is parked inside with the player in it, door shut and opened again; once with `REMAINCLOSED`; once the player leaves |
+
+Each branch needs both outcomes, and the record has to show the result: money, the door's
+place, the car being gone. The step `garage` already adds six garages behind doors
+of the map and is the place to start.
+
+## Lines of PedObjective.cpp that no step may rest on
+
+Taken out one by one and played with 165 runs; one run executes them, and the record stays the
+same: `bScriptObjectiveCompleted = true;` (line 1075 of `campaign/lap2-tools` on 2026-12-25),
+`bIsDucking = false;` (1161), `SetShootTimer(time - 500);` (1226) and
+`m_carInObjective->bIsBeingCarJacked = false;` (1346). `SetAttackTimer(time);` (1225) shows in s108.
