@@ -364,6 +364,14 @@ IsTrainUnderground(CEntity *train)
 	return train && train->GetPosition().z < 0.0f;
 }
 
+#ifndef MASTER
+static bool
+IsBufferStateWanted(void)
+{
+	return CPad::GetPad(1)->GetLeftShoulder1JustDown() && CPad::GetPad(1)->GetRightShoulder1() && CPad::GetPad(1)->GetRightShoulder2();
+}
+#endif
+
 void
 CStreaming::Update(void)
 {
@@ -407,7 +415,7 @@ CStreaming::Update(void)
 	LoadRequestedModels();
 
 #ifndef MASTER
-	if (CPad::GetPad(1)->GetLeftShoulder1JustDown() && CPad::GetPad(1)->GetRightShoulder1() && CPad::GetPad(1)->GetRightShoulder2())
+	if (IsBufferStateWanted())
 		PrintStreamingBufferState();
 
 	// TODO: PrintRequestList
