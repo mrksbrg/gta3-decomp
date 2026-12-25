@@ -219,6 +219,23 @@ RetuneCarWithMP3s(CVehicle *veh)
 #endif
 }
 
+static void
+RetuneByPresses(CVehicle *veh)
+{
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+	if (gNumRetunePresses < 0) {
+		RetuneBack(veh);
+	} else
+#endif
+	if (SampleManager.IsMP3RadioChannelAvailable()) {
+		RetuneCarWithMP3s(veh);
+	} else if (gNumRetunePresses + veh->m_nRadioStation >= USERTRACK) {
+		RetuneForward(veh);
+	} else
+		veh->m_nRadioStation += gNumRetunePresses;
+	gNumRetunePresses = 0;
+}
+
 uint8
 cMusicManager::GetNextCarTuning()
 {
@@ -226,18 +243,7 @@ cMusicManager::GetNextCarTuning()
 	if (veh == nil) return RADIO_OFF;
 	if (UsesPoliceRadio(veh)) return POLICE_RADIO;
 	if (gNumRetunePresses != 0) {
-#ifdef RADIO_SCROLL_TO_PREV_STATION
-		if (gNumRetunePresses < 0) {
-			RetuneBack(veh);
-		} else
-#endif
-		if (SampleManager.IsMP3RadioChannelAvailable()) {
-			RetuneCarWithMP3s(veh);
-		} else if (gNumRetunePresses + veh->m_nRadioStation >= USERTRACK) {
-			RetuneForward(veh);
-		} else
-			veh->m_nRadioStation += gNumRetunePresses;
-		gNumRetunePresses = 0;
+		RetuneByPresses(veh);
 	}
 	return veh->m_nRadioStation;
 }
