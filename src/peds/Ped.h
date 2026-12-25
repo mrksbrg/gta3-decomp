@@ -665,6 +665,10 @@ public:
 	bool FindBestCoordsFromNodes(CVector, CVector*);
 	void Wait(void);
 	void ProcessObjective(void);
+private:
+	// Orders of ProcessObjective, each in a file of its own. False: ProcessObjective is over for this frame
+	bool MugVictim(const CVector &distWithTarget);
+public:
 	bool SeekFollowingPath(CVector*);
 	void Flee(void);
 	void FollowPath(void);
