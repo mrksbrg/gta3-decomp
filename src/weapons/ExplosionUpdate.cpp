@@ -71,6 +71,14 @@ AddFlamesToCar(CEntity *victim, RwRGBA &color)
 }
 
 void
+CExplosion::HurtSurroundings()
+{
+	m_nParticlesExpireTime = 0;
+	if (m_fPower != 0.0f)
+		CWorld::TriggerExplosion(m_vecPosition, m_fRadius, m_fPower, m_pCreatorEntity, (m_ExplosionType == EXPLOSION_ROCKET || m_ExplosionType == EXPLOSION_CAR_QUICK || m_ExplosionType == EXPLOSION_MINE || m_ExplosionType == EXPLOSION_BARREL || m_ExplosionType == EXPLOSION_TANK_GRENADE || m_ExplosionType == EXPLOSION_HELI_BOMB));
+}
+
+void
 CExplosion::Update()
 {
 	RwRGBA color = colUpdate;
@@ -80,9 +88,7 @@ CExplosion::Update()
 
 		if (explosion.m_nParticlesExpireTime != 0) {
 			if (CTimer::GetTimeInMilliseconds() > explosion.m_nParticlesExpireTime) {
-				explosion.m_nParticlesExpireTime = 0;
-				if (explosion.m_fPower != 0.0f)
-					CWorld::TriggerExplosion(explosion.m_vecPosition, explosion.m_fRadius, explosion.m_fPower, explosion.m_pCreatorEntity, (explosion.m_ExplosionType == EXPLOSION_ROCKET || explosion.m_ExplosionType == EXPLOSION_CAR_QUICK || explosion.m_ExplosionType == EXPLOSION_MINE || explosion.m_ExplosionType == EXPLOSION_BARREL || explosion.m_ExplosionType == EXPLOSION_TANK_GRENADE || explosion.m_ExplosionType == EXPLOSION_HELI_BOMB));
+				explosion.HurtSurroundings();
 			}
 		} else {
 			explosion.m_fRadius += explosion.m_fPropagationRate * CTimer::GetTimeStep();
