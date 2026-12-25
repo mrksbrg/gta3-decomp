@@ -275,6 +275,19 @@ HitStuffNear(CTrain *self, const CVector &front)
 		}
 }
 
+static float
+FindEndOfTrackSegment(CTrainNode *trackNodes, int16 numTrackNodes, float totalLengthOfTrack, int &nextTrackNode)
+{
+	float pos2;
+	if(nextTrackNode < numTrackNodes)
+		pos2 = trackNodes[nextTrackNode].t;
+	else{
+		nextTrackNode = 0;
+		pos2 = totalLengthOfTrack;
+	}
+	return pos2;
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -308,22 +321,12 @@ CTrain::ProcessControl(void)
 	float pos1, pos2;
 	int nextTrackNode = m_nCurTrackNode + 1;
 	pos1 = trackNodes[m_nCurTrackNode].t;
-	if(nextTrackNode < numTrackNodes)
-		pos2 = trackNodes[nextTrackNode].t;
-	else{
-		nextTrackNode = 0;
-		pos2 = totalLengthOfTrack;
-	}
+	pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNode);
 	while(trackPositionRear < pos1 || trackPositionRear > pos2){
 		m_nCurTrackNode = (m_nCurTrackNode+1) % numTrackNodes;
 		nextTrackNode = m_nCurTrackNode + 1;
 		pos1 = trackNodes[m_nCurTrackNode].t;
-		if(nextTrackNode < numTrackNodes)
-			pos2 = trackNodes[nextTrackNode].t;
-		else{
-			nextTrackNode = 0;
-			pos2 = totalLengthOfTrack;
-		}
+		pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNode);
 	}
 	float dist = trackNodes[nextTrackNode].t - trackNodes[m_nCurTrackNode].t;
 	WrapAroundTrack(dist, totalLengthOfTrack);
@@ -337,22 +340,12 @@ CTrain::ProcessControl(void)
 	int curTrackNodeFront = m_nCurTrackNode;
 	int nextTrackNodeFront = curTrackNodeFront + 1;
 	pos1 = trackNodes[curTrackNodeFront].t;
-	if(nextTrackNodeFront < numTrackNodes)
-		pos2 = trackNodes[nextTrackNodeFront].t;
-	else{
-		nextTrackNodeFront = 0;
-		pos2 = totalLengthOfTrack;
-	}
+	pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNodeFront);
 	while(trackPositionFront < pos1 || trackPositionFront > pos2){
 		curTrackNodeFront = (curTrackNodeFront+1) % numTrackNodes;
 		nextTrackNodeFront = curTrackNodeFront + 1;
 		pos1 = trackNodes[curTrackNodeFront].t;
-		if(nextTrackNodeFront < numTrackNodes)
-			pos2 = trackNodes[nextTrackNodeFront].t;
-		else{
-			nextTrackNodeFront = 0;
-			pos2 = totalLengthOfTrack;
-		}
+		pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNodeFront);
 	}
 	dist = trackNodes[nextTrackNodeFront].t - trackNodes[curTrackNodeFront].t;
 	WrapAroundTrack(dist, totalLengthOfTrack);
