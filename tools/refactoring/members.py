@@ -125,8 +125,18 @@ def all_macros(texts):
     return out
 
 
-def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None):
-    """[Member] of a step. `texts`: {file: (before, after)}. Raises Refused."""
+def added_here(lines, original):
+    """line number -> is this line a function's declaration that `original`, the header before the campaign, has not?
+    Without that text nothing is known to be added."""
+    if not original:
+        return lambda n: False
+    there = {l.strip() for l in original.replace("\r\n", "\n").split("\n")}
+    return lambda n: 0 < n <= len(lines) and lines[n - 1].strip() not in there and bool(DECLARATION.match(cppscan.blank(lines[n - 1])))
+
+
+def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=None):
+    """[Member] of a step. `texts`: {file: (before, after)}, `source`: header -> its text before the campaign.
+    Raises Refused."""
     texts = {f: tuple((t or "").replace("\r\n", "\n") for t in pair) for f, pair in texts.items()}
     out = []
     for h, (before, after) in sorted(texts.items()):
@@ -196,7 +206,8 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None):
         if any(a == "private" for _, _, a in functions):
             if access[line] != "private":
                 raise Refused("%s:%d: the class has private functions, so the helper is private" % (name, line))
-        elif not any(all(not lines[k - 1].strip() for k in range(min(n, line) + 1, max(n, line))) for n, _ in origins):
+        earlier = added_here(lines, source(h) or "") if source else lambda n: False  # helpers that stand there already
+        if access[line] != "private" and not any(all(not lines[k - 1].strip() or earlier(k) for k in range(min(n, line) + 1, max(n, line))) for n, _ in origins):
             raise Refused("%s:%d: declare it next to the function it came from" % (name, line))
         if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()])):
             import cases
@@ -224,12 +235,49 @@ def of(files, base="HEAD", tip=None):
     if tip is None or key not in SEEN:
         texts = {f: (guard.git("show", base + ":" + f) or "", splits.text_of(f, tip) or "") for f in files}
         try:
-            SEEN[key] = look(texts, tip=tip)
+            import tested
+            SEEN[key] = look(texts, tip=tip, source=lambda h: guard.git("show", tested.SOURCE + ":" + h))
         except Refused as e:
             SEEN[key] = e
     if isinstance(SEEN[key], Refused):
         raise SEEN[key]
     return SEEN[key]
+
+
+def misplaced(member, before, after, original, function):
+    """Why the line may not go into the header of another lane, or None. `original`: the header before the campaign.
+    The line stands directly after the declaration of the function it was taken from, or after the last one that the
+    campaign has added there: then two lanes seldom change the same place."""
+    name, lines = os.path.basename(member.header), after.replace("\r\n", "\n").split("\n")
+    if "/*" in lines[member.line - 1] or "//" in lines[member.line - 1]:
+        return "%s:%d: no comment in the header of another lane" % (name, member.line)
+    if not function.startswith(member.cls + "::"):
+        return "%s is no function of %s" % (function, member.cls)
+    cls, opened = enclosing_class(after, member.line)
+    inside = [(n, l, a) for n, l, a in sections(after, cls, opened) if n != member.line]
+    if any(a == "private" and "(" in l for _, l, a in inside):
+        return None  # then it is private, wherever the function stands that it was taken from
+    added = added_here(lines, original)
+    ends = []
+    for n, l, _ in inside:
+        if re.search(r"~?\b%s\s*\(" % re.escape(function.split("::")[-1].lstrip("~")), l):
+            while n + 1 != member.line and added(n + 1):
+                n += 1
+            ends.append(n + 1)
+    if member.line not in ends or added(member.line + 1):
+        return "%s:%d: declare it directly after %s, or after the last function that was added there" % (name, member.line, function)
+    return None
+
+
+def foreign(header, files, function, original):
+    """Why a step may not change this header of another lane, or None: only by the declaration of its one new member function."""
+    try:
+        found = [m for m in of(files) if m.header == header]
+    except Refused as e:
+        return str(e)
+    if not found:
+        return "%s changes by something else than the declaration of one new member function" % os.path.basename(header)
+    return misplaced(found[0], *(guard.before_after(header) + (original, function)))
 
 
 def without(files, base="HEAD", tip=None):
