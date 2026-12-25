@@ -213,12 +213,35 @@ FindMissionAudioVolumeAndPan(cAudioManager *audio, uint8 &Vol, uint8 &pan)
 	}
 }
 
-void
-cAudioManager::ProcessMissionAudio()
+static void
+SetMissionAudioVolumeAndPan(cAudioManager *audio)
 {
 	uint8 Vol;
 	uint8 pan;
 
+	if (audio->m_bIsMissionAudio2D) {
+#ifdef GTA_PS2
+		SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, MISSION_AUDIO_VOLUME);
+		SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, 63);
+		SampleManager.SetChannelReverbFlag(CHANNEL_MISSION_AUDIO, FALSE);
+#else
+		SampleManager.SetStreamedVolumeAndPan(MISSION_AUDIO_VOLUME, 63, TRUE, 1);
+#endif
+	} else {
+		FindMissionAudioVolumeAndPan(audio, Vol, pan);
+#ifdef GTA_PS2
+		SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, Vol);
+		SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, pan);
+		SampleManager.SetChannelReverbFlag(CHANNEL_MISSION_AUDIO, TRUE);
+#else
+		SampleManager.SetStreamedVolumeAndPan(Vol, pan, TRUE, 1);
+#endif
+	}
+}
+
+void
+cAudioManager::ProcessMissionAudio()
+{
 	static uint8 nCheckPlayingDelay = 0;
 	static uint8 nFramesUntilFailedLoad = 0;
 	static uint8 nFramesForPretendPlaying = 0;
@@ -291,24 +314,7 @@ cAudioManager::ProcessMissionAudio()
 					if (m_bIsPaused)
 						SampleManager.PauseStream(TRUE, 1);
 #endif
-					if (m_bIsMissionAudio2D) {
-#ifdef GTA_PS2
-						SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, MISSION_AUDIO_VOLUME);
-						SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, 63);
-						SampleManager.SetChannelReverbFlag(CHANNEL_MISSION_AUDIO, FALSE);
-#else
-						SampleManager.SetStreamedVolumeAndPan(MISSION_AUDIO_VOLUME, 63, TRUE, 1);
-#endif
-					} else {
-						FindMissionAudioVolumeAndPan(this, Vol, pan);
-#ifdef GTA_PS2
-						SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, Vol);
-						SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, pan);
-						SampleManager.SetChannelReverbFlag(CHANNEL_MISSION_AUDIO, TRUE);
-#else
-						SampleManager.SetStreamedVolumeAndPan(Vol, pan, TRUE, 1);
-#endif
-					}
+					SetMissionAudioVolumeAndPan(this);
 #ifdef GTA_PS2
 					SampleManager.StartChannel(CHANNEL_MISSION_AUDIO);
 #else
