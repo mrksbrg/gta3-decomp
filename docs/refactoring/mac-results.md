@@ -304,6 +304,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 15:30 IDENTICAL `7793aa4a3a07be6b3931c8780fe857e5b4f3efbb` refactor(Draw): simplify CDraw::FindAspectRatio
 - 2026-12-25 15:25 IDENTICAL `3b38f3c7619ecab7a4dc291c2d9fa8d8c9df7ddf` refactor(Text): simplify CText::Load
 - 2026-12-25 15:10 NOT IDENTICAL `04ff1fd4127f6ca53762d6031c629b897b976aca` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCharCommand: not the same code in src/control/Script5Locate.cpp: CRunningScript::LocateCharCharCommand differs; CRunningScript::LocatePlayerCharCommand differs
 - 2026-12-25 15:10 IDENTICAL `b6da1a4ae57b40aab393a327f2ed1b27f8601c93` refactor(Script5Locate): simplify CRunningScript::LocateCarCommand
