@@ -232,6 +232,24 @@ IsPedInBox(CPed *ped, float minx, float maxx, float miny, float maxy, float minz
 	       && ped->GetPosition().z > minz && ped->GetPosition().z < maxz;
 }
 
+static void
+PushPedByJet(CWaterCannon *cannon, CPed *ped)
+{
+	for ( int32 j = 0; j < CWaterCannon::NUM_SEGMENTPOINTS; j++ )
+	{
+		if (!cannon->m_abUsed[j])
+			continue;
+		CVector dist = cannon->m_avecPos[j] - ped->GetPosition();
+		
+		if ( dist.MagnitudeSqr() < 5.0f )
+		{
+			PushPed(ped, cannon->m_avecVelocity[j]);
+			
+			j = CWaterCannon::NUM_SEGMENTPOINTS;
+		}
+	}
+}
+
 void CWaterCannon::PushPeds(void)
 {
 	float minx = 10000.0f;
@@ -262,19 +280,7 @@ void CWaterCannon::PushPeds(void)
 			continue;
 		if (!IsPedInBox(ped, minx, maxx, miny, maxy, minz, maxz))
 			continue;
-		for ( int32 j = 0; j < NUM_SEGMENTPOINTS; j++ )
-		{
-			if (!m_abUsed[j])
-				continue;
-			CVector dist = m_avecPos[j] - ped->GetPosition();
-			
-			if ( dist.MagnitudeSqr() < 5.0f )
-			{
-				PushPed(ped, m_avecVelocity[j]);
-				
-				j = NUM_SEGMENTPOINTS;
-			}
-		}
+		PushPedByJet(this, ped);
 	}	
 }
 
