@@ -584,6 +584,18 @@ EnterCarAfterWaiting(CPed *ped)
 		ped->m_objectiveTimer = 0;
 	}
 }
+static void
+GetCarToTravelWith(CPed *ped)
+{
+	CVehicle *foundVeh = FindCarToTravelWith(ped);
+	ped->m_pMyVehicle = foundVeh;
+	if (ped->m_pMyVehicle) {
+		ped->m_pMyVehicle->RegisterReference((CEntity **) &ped->m_pMyVehicle);
+		ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -749,13 +761,7 @@ CPed::ProcessObjective(void)
 				if (m_pMyVehicle) {
 					m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 				} else {
-					CVehicle *foundVeh = FindCarToTravelWith(this);
-					m_pMyVehicle = foundVeh;
-					if (m_pMyVehicle) {
-						m_pMyVehicle->RegisterReference((CEntity **) &m_pMyVehicle);
-						m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-						SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-					}
+					GetCarToTravelWith(this);
 				}
 				break;
 			}
