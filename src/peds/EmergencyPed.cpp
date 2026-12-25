@@ -269,6 +269,20 @@ ComeNearPatient(CEmergencyPed *medic, const float &distToEmergency)
 	}
 }
 
+static bool
+IsMedicEnteringCar(CEmergencyPed *medic)
+{
+	for (int i = 0; i < medic->m_numNearPeds; ++i) {
+		CPed *nearPed = medic->m_nearPeds[i];
+		if (nearPed->m_nPedType == PEDTYPE_EMERGENCY) {
+			if (IsEnteringVehicle(nearPed, medic->m_pMyVehicle)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -296,16 +310,7 @@ CEmergencyPed::MedicAI(void)
 				Say(SOUND_PED_LEAVE_VEHICLE);
 			} else if (IsWaitingInAmbulance(this)) {
 
-				bool waitUntilMedicEntersCar = false;
-				for (int i = 0; i < m_numNearPeds; ++i) {
-					CPed *nearPed = m_nearPeds[i];
-					if (nearPed->m_nPedType == PEDTYPE_EMERGENCY) {
-						if (IsEnteringVehicle(nearPed, m_pMyVehicle)) {
-							waitUntilMedicEntersCar = true;
-							break;
-						}
-					}
-				}
+				bool waitUntilMedicEntersCar = IsMedicEnteringCar(this);
 				if (!waitUntilMedicEntersCar) {
 					CCarCtrl::JoinCarWithRoadSystem(m_pMyVehicle);
 					m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
