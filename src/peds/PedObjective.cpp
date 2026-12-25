@@ -1149,6 +1149,18 @@ CloseInOnTarget(CPed *ped, float wepRange, float distWithTargetSc, float &maxDis
 	ped->SetMoveAnim();
 }
 
+static void
+RideAlongIfDriven(CPed *ped)
+{
+	if (ped->m_carInObjective->pDriver
+#ifdef VC_PED_PORTS
+		&& (ped->CharCreatedBy != MISSION_CHAR || ped->m_carInObjective->pDriver->CharCreatedBy != RANDOM_CHAR)
+#endif
+		) {
+		RideWithFriend(ped);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1469,13 +1481,7 @@ CPed::ProcessObjective(void)
 							RideWithOtherHunter(this);
 						}
 					} else if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-						if (m_carInObjective->pDriver
-#ifdef VC_PED_PORTS
-							&& (CharCreatedBy != MISSION_CHAR || m_carInObjective->pDriver->CharCreatedBy != RANDOM_CHAR)
-#endif
-							) {
-							RideWithFriend(this);
-						}
+						RideAlongIfDriven(this);
 					}
 					if (m_carInObjective->IsUpsideDown() && m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
 						RestorePreviousObjective();
