@@ -78,6 +78,19 @@ CExplosion::HurtSurroundings()
 		CWorld::TriggerExplosion(m_vecPosition, m_fRadius, m_fPower, m_pCreatorEntity, (m_ExplosionType == EXPLOSION_ROCKET || m_ExplosionType == EXPLOSION_CAR_QUICK || m_ExplosionType == EXPLOSION_MINE || m_ExplosionType == EXPLOSION_BARREL || m_ExplosionType == EXPLOSION_TANK_GRENADE || m_ExplosionType == EXPLOSION_HELI_BOMB));
 }
 
+static void
+FindGroundForMolotov(uint8 iteration, const CVector &position, float &zShift)
+{
+	if (iteration == 1) {
+		CVector point1 = position;
+		point1.z += 5.0f;
+		CColPoint colPoint;
+		CEntity *pEntity;
+		CWorld::ProcessVerticalLine(point1, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil);
+		zShift = colPoint.point.z;
+	}
+}
+
 void
 CExplosion::Update()
 {
@@ -111,14 +124,7 @@ CExplosion::Update()
 				CWorld::SetPedsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
 				CWorld::SetCarsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
 				if (explosion.m_nIteration < 10) {
-					if (explosion.m_nIteration == 1) {
-						CVector point1 = explosion.m_vecPosition;
-						point1.z += 5.0f;
-						CColPoint colPoint;
-						CEntity *pEntity;
-						CWorld::ProcessVerticalLine(point1, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil);
-						explosion.m_fZshift = colPoint.point.z;
-					}
+					FindGroundForMolotov(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift);
 					float ff = ((float)explosion.m_nIteration * 0.55f);
 					for (int i = 0; i < 5 * ff; i++) {
 						float angle = CGeneral::GetRandomNumber() / 256.0f * 6.28f;
