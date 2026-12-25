@@ -284,6 +284,30 @@ ReactToLookTarget(CPed *ped, CPed *pedWeLook)
 	}
 }
 
+static AnimationId
+GetRandomStuckAnim(void)
+{
+	AnimationId animToPlay;
+
+	switch (CGeneral::GetRandomNumber() & 3) {
+		case 0:
+			animToPlay = ANIM_STD_ROADCROSS;
+			break;
+		case 1:
+			animToPlay = ANIM_STD_IDLE_TIRED;
+			break;
+		case 2:
+			animToPlay = ANIM_STD_XPRESS_SCRATCH;
+			break;
+		case 3:
+			animToPlay = ANIM_STD_TURN180;
+			break;
+		default:
+			break;
+	}
+	return animToPlay;
+}
+
 void
 CPed::Wait(void)
 {
@@ -417,22 +441,7 @@ CPed::Wait(void)
 
 			AnimationId animToPlay;
 
-			switch (CGeneral::GetRandomNumber() & 3) {
-				case 0:
-					animToPlay = ANIM_STD_ROADCROSS;
-					break;
-				case 1:
-					animToPlay = ANIM_STD_IDLE_TIRED;
-					break;
-				case 2:
-					animToPlay = ANIM_STD_XPRESS_SCRATCH;
-					break;
-				case 3:
-					animToPlay = ANIM_STD_TURN180;
-					break;
-				default:
-					break;
-			}
+			animToPlay = GetRandomStuckAnim();
 
 			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
 
