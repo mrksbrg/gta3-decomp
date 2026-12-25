@@ -675,6 +675,24 @@ IsEmergencyVehicle(CVehicle *vehicle)
 	return vehicle->bIsLawEnforcer || vehicle->bIsAmbulanceOnDuty || vehicle->bIsFireTruckOnDuty;
 }
 
+static void
+MakeWay(CVehicle *vehicle, const CVector2D &forward, const CVector2D &distance, float correlation)
+{
+	if (correlation > 0.8f && DotProduct2D(forward, vehicle->GetForward()) > 0.7f){
+		if (vehicle->AutoPilot.m_nTempAction != TEMPACT_SWERVELEFT && vehicle->AutoPilot.m_nTempAction != TEMPACT_SWERVERIGHT){
+			vehicle->AutoPilot.m_nTempAction = (distance.x * forward.y - distance.y * forward.x > 0.0f) ?
+				TEMPACT_SWERVELEFT : TEMPACT_SWERVERIGHT;
+			vehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+		}
+		vehicle->SetStatus(STATUS_PHYSICS);
+	}else{
+		if (DotProduct2D(vehicle->GetMoveSpeed(), distance) < 0.0f && vehicle->AutoPilot.m_nTempAction != TEMPACT_WAIT){
+			vehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+			vehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+		}
+	}
+}
+
 void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 {
 	float flatSpeed = pVehicle->GetMoveSpeed().Magnitude2D();
@@ -707,18 +725,6 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 		float correlation = DotProduct2D(forward, distance) / distance.Magnitude();
 		if (correlation <= 0.0f)
 			continue;
-		if (correlation > 0.8f && DotProduct2D(forward, vehicle->GetForward()) > 0.7f){
-			if (vehicle->AutoPilot.m_nTempAction != TEMPACT_SWERVELEFT && vehicle->AutoPilot.m_nTempAction != TEMPACT_SWERVERIGHT){
-				vehicle->AutoPilot.m_nTempAction = (distance.x * forward.y - distance.y * forward.x > 0.0f) ?
-					TEMPACT_SWERVELEFT : TEMPACT_SWERVERIGHT;
-				vehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
-			}
-			vehicle->SetStatus(STATUS_PHYSICS);
-		}else{
-			if (DotProduct2D(vehicle->GetMoveSpeed(), distance) < 0.0f && vehicle->AutoPilot.m_nTempAction != TEMPACT_WAIT){
-				vehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-				vehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
-			}
-		}
+		MakeWay(vehicle, forward, distance, correlation);
 	}
 }
