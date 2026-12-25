@@ -186,6 +186,14 @@ CPed::ProcessBuoyancy(void)
 	}
 }
 
+static void
+ForgetStoredGround(CPed *ped)
+{
+	ped->m_collPoly.valid = false;
+	ped->m_fCollisionSpeed = 0.0f;
+	ped->bHitSteepSlope = false;
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -223,9 +231,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 			bStillOnValidPoly = false;
 			if (IsPlayer() || m_fCollisionSpeed >= 1.0f
 				&& (m_fCollisionSpeed >= 2.0f || m_nPedState != PED_WANDER_PATH)) {
-				m_collPoly.valid = false;
-				m_fCollisionSpeed = 0.0f;
-				bHitSteepSlope = false;
+				ForgetStoredGround(this);
 			} else {
 				CVector pos = GetPosition();
 				float potentialGroundZ = GetPosition().z - FEET_OFFSET;
@@ -248,9 +254,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 					m_vecMoveSpeed.z = 0.0f;
 					bIsStanding = true;
 				} else {
-					m_collPoly.valid = false;
-					m_fCollisionSpeed = 0.0f;
-					bHitSteepSlope = false;
+					ForgetStoredGround(this);
 				}
 			}
 		}
