@@ -17,6 +17,9 @@
 #include "Script.h"
 #include "Clock.h"
 #include "Weather.h"
+#include "Stats.h"
+#include "Fluff.h"
+#include "FluffShared.h"
 #include "Camera.h"
 #include "Renderer.h"
 #include "Timer.h"
@@ -3399,7 +3402,7 @@ UpdateShots(void)
 
 // "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
 // loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
-static bool gRub, gMeet;
+static bool gRub, gMeet, gSigns;
 
 static void
 UpdateRub(void)
@@ -3452,6 +3455,47 @@ UpdateMeet(void)
 	}
 	if(gTrace)
 		fprintf(gTrace, "# meet %d at frame %d: %s\n", turn & 1, gFrame, a && b ? "ok" : "no room");
+}
+
+extern CScrollBar aScrollBars[11];
+extern CTowerClock aTowerClocks[2];
+extern CDigitalClock aDigitalClocks[3];
+
+// "signs": the signs with running text and the clocks of the city stand in front of the camera, near and
+// far. A sign picks its first message after 16 frames, at random.
+static void
+UpdateSigns(void)
+{
+	enum { SIGN_FRAMES = 60, NUM_SIGNS = 11, NUM_TOWER = 2, NUM_DIGITAL = 3 };
+	if(gFrame % SIGN_FRAMES != 0)
+		return;
+	static const int16 weathers[] = { WEATHER_SUNNY, WEATHER_FOGGY, WEATHER_RAINY };
+	int32 turn = gFrame / SIGN_FRAMES;
+	CWeather::ForceWeatherNow(weathers[turn / 5 % ARRAY_SIZE(weathers)]);
+	CClock::SetGameClock((uint8)(turn * 5 % 24), (uint8)(turn * 7 % 60));
+	CStats::IndustrialPassed = turn / 3 % 3 >= 1;
+	CStats::CommercialPassed = turn / 3 % 3 == 2;
+	CMenuManager::m_PrefsLanguage = turn / 4 & 1 ? CMenuManager::LANGUAGE_FRENCH : CMenuManager::LANGUAGE_AMERICAN;
+	CVector fwd = TheCamera.GetForward();
+	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+	right.Normalise();
+	CVector cam = TheCamera.GetPosition();
+	int32 i;
+	for(i = 0; i < NUM_SIGNS; i++){
+		// the last four keep their text, so that some messages run to their end
+		if(i >= SCROLL_USED_CARS + 1 && turn % 12 != 0)
+			continue;
+		float dist = (turn + i) % 5 == 4 ? 85.0f : 12.0f + i;
+		CVector pos = cam + fwd*dist - right*(dist*0.4f) + CVector(0.0f, 0.0f, (i - 5)*0.8f);
+		aScrollBars[i].Init(pos, (uint8)(i % (SCROLL_USED_CARS + 1)), right.x*dist*0.02f, right.y*dist*0.02f, dist*0.01f,
+			(uint8)(255 - 20*i), (uint8)(20*i), 128, 0.3f);
+	}
+	for(i = 0; i < NUM_TOWER; i++)
+		aTowerClocks[i].Init(cam + fwd*((turn + i) % 3 == 2 ? 70.0f : 10.0f) + right*(i*2.0f - 1.0f),
+			right.x, right.y, 200, (uint8)(100*i), 0, 80.0f, 2.0f);
+	for(i = 0; i < NUM_DIGITAL; i++)
+		aDigitalClocks[i].Init(cam + fwd*((turn + i) % 3 == 2 ? 85.0f : 12.0f) + right*(i*4.0f - 6.0f),
+			right.x, right.y, (uint8)(80*i), 255, 0, 100.0f, 0.8f);
 }
 
 static void
@@ -4219,6 +4263,10 @@ ApplyModifier(const char *tok)
 		gBrawl = true;
 		return true;
 	}
+	if(strcmp(tok, "signs") == 0){
+		gSigns = true;
+		return true;
+	}
 	if(strcmp(tok, "rolldoor") == 0){
 		gRollDoor = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
@@ -4976,6 +5024,8 @@ CHarness::EndFrame(void)
 			UpdateShots();
 		if(gRub)
 			UpdateRub();
+		if(gSigns)
+			UpdateSigns();
 		if(gMeet)
 			UpdateMeet();
 		if(gStrikes)
