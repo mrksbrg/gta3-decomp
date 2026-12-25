@@ -1195,6 +1195,23 @@ CStream::CStream(ALuint *sources, ALuint (&buffers)[NUM_STREAMBUFFERS]) :
 {
 }
 
+// Be case-insensitive on linux (from https://github.com/OneSadCookie/fcaseopen/)
+static void
+CopyFilename(char (&dest)[128], const char *filename)
+{
+#if !defined(_WIN32)
+	char *real = casepath(filename);
+	if (real) {
+		strcpy(dest, real);
+		free(real);
+	} else {
+#else
+	{
+#endif
+		strcpy(dest, filename);
+	}
+}
+
 bool CStream::Open(const char* filename, uint32 overrideSampleRate)
 {
 	if (IsOpened()) return false;
@@ -1214,18 +1231,7 @@ bool CStream::Open(const char* filename, uint32 overrideSampleRate)
 	m_nPosBeforeReset = 0;
 	m_nLoopCount = 1;
 
-// Be case-insensitive on linux (from https://github.com/OneSadCookie/fcaseopen/)
-#if !defined(_WIN32)
-	char *real = casepath(filename);
-	if (real) {
-		strcpy(m_aFilename, real);
-		free(real);
-	} else {
-#else
-	{
-#endif
-		strcpy(m_aFilename, filename);
-	}
+	CopyFilename(m_aFilename, filename);
 		
 	DEV("Stream %s\n", m_aFilename);
 
