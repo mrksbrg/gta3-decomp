@@ -204,6 +204,19 @@ IsVehicleInTheWay(CPed *ped, CVehicle *veh, CVehicle *collidingVeh)
 					aTempPedColPts, nil, nil) > 0);
 }
 
+static void
+HurtUnderCar(CPed *ped)
+{
+	if (ped->IsPlayer())
+		ped->InflictDamage(nil, WEAPONTYPE_RUNOVERBYCAR, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+	else {
+		if (!CPad::GetPad(0)->ArePlayerControlsDisabled())
+			return;
+
+		ped->InflictDamage(nil, WEAPONTYPE_RUNOVERBYCAR, 1000.0f, PEDPIECE_TORSO, 0);
+	}
+}
+
 void
 CPed::SetGetUp(void)
 {
@@ -229,14 +242,7 @@ CPed::SetGetUp(void)
 		if (IsVehicleInTheWay(this, veh, collidingVeh)) {
 
 			bGetUpAnimStarted = false;
-			if (IsPlayer())
-				InflictDamage(nil, WEAPONTYPE_RUNOVERBYCAR, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
-			else {
-				if (!CPad::GetPad(0)->ArePlayerControlsDisabled())
-					return;
-
-				InflictDamage(nil, WEAPONTYPE_RUNOVERBYCAR, 1000.0f, PEDPIECE_TORSO, 0);
-			}
+			HurtUnderCar(this);
 			return;
 		}
 		bGetUpAnimStarted = true;
