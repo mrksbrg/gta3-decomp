@@ -728,6 +728,12 @@ CRenderer::SetupClumpVisibility(CEntity *ent)
 	return VIS_VISIBLE;
 }
 
+static bool
+IsDrawnLast(CSimpleModelInfo *mi, CEntity *ent)
+{
+	return mi->m_drawLast || ent->bDrawLast;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -788,7 +794,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 			return VIS_INVISIBLE;
 		}
 
-		if(mi->m_drawLast || ent->bDrawLast){
+		if(IsDrawnLast(mi, ent)){
 			CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
 			ent->bDistanceFade = false;
 			return VIS_INVISIBLE;
