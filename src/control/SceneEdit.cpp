@@ -487,6 +487,22 @@ ProcessCameraTargetCommand(void)
 	}
 }
 
+static void
+ProcessWaitCommand(void)
+{
+	CSceneEdit::SelectActor();
+	if (CSceneEdit::m_bActorSelected) {
+		CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+		CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_WAIT;
+		CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActorId = CSceneEdit::m_nActor;
+	}
+	if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -748,17 +764,7 @@ void CSceneEdit::ProcessCommand(void)
 		}
 		break;
 	case MOVIE_WAIT:
-		SelectActor();
-		if (m_bActorSelected) {
-			pActors[m_nActor]->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
-			Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_WAIT;
-			Movie[m_nNumMovieCommands++].m_nActorId = m_nActor;
-		}
-		if (CPad::GetPad(1)->GetCircleJustDown()) {
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-			m_bCommandActive = false;
-		}
+		ProcessWaitCommand();
 		break;
 	case MOVIE_POSITION_CAMERA:
 		if (CPad::GetPad(1)->GetTriangleJustDown()) {
