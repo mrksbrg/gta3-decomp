@@ -134,3 +134,4 @@ mac-132,src/text/MessageInsert.cpp,smell Overall Code Complexity,2026-12-25 15:5
 mac-133,src/core/CameraControl.cpp,smell the six runabout and helicopter camera modes repeated in four conditions,2026-12-25 19:13,8919528819,2.32,4,2026-12-25 19:18,4805bc89a2,2.46,kept
 mac-134,src/animation/FrameUpdate.cpp,smell Bumpy Road Ahead,2026-12-25 20:02,f3517b4c62,7.59,2,2026-12-25 20:02,6ac9184f19,7.62,kept
 mac-135,src/renderer/RendererEntity.cpp,function CRenderer::RenderOneNonRoad,2026-12-25 21:48,776585eee8,9.38,2,2026-12-25 21:48,35327f7106,9.53,kept
+mac-136,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,2026-12-25 22:09,cb54b95390,6.96,,,,,open
