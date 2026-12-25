@@ -252,6 +252,13 @@ FinishSeek(CPed *ped)
 	}
 }
 
+static bool
+IsTimeToLookForWay(CPed *ped)
+{
+	return (!ped->m_pedInObjective || !ped->m_pedInObjective->bInVehicle)
+		&& !((CTimer::GetFrameCounter() + (ped->m_randomSeed % 256) + 17) & 7);
+}
+
 bool
 CPed::Seek(void)
 {
@@ -262,8 +269,7 @@ CPed::Seek(void)
 
 		if (IsSeekingOnFoot(this)) {
 			
-			if ((!m_pedInObjective || !m_pedInObjective->bInVehicle)
-				&& !((CTimer::GetFrameCounter() + (m_randomSeed % 256) + 17) & 7)) {
+			if (IsTimeToLookForWay(this)) {
 
 				CEntity *obstacle = CWorld::TestSphereAgainstWorld(m_vecSeekPos, 0.4f, nil,
 									false, true, false, false, false, false);
