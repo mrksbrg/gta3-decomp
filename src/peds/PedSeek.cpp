@@ -1,0 +1,283 @@
+#include "common.h"
+#include "main.h"
+#include "Pools.h"
+#include "Particle.h"
+#include "RpAnimBlend.h"
+#include "Bones.h"
+#include "Ped.h"
+#include "AnimBlendAssociation.h"
+#include "Fire.h"
+#include "DMAudio.h"
+#include "General.h"
+#include "VisibilityPlugins.h"
+#include "HandlingMgr.h"
+#include "Replay.h"
+#include "Radar.h"
+#include "PedPlacement.h"
+#include "Shadows.h"
+#include "Weather.h"
+#include "ZoneCull.h"
+#include "Population.h"
+#include "Pad.h"
+#include "Phones.h"
+#include "TrafficLights.h"
+#include "CopPed.h"
+#include "Script.h"
+#include "CarCtrl.h"
+#include "Garages.h"
+#include "WaterLevel.h"
+#include "Timecycle.h"
+#include "ParticleObject.h"
+#include "Floater.h"
+#include "Range2D.h"
+#include "Wanted.h"
+#include "SaveBuf.h"
+
+static bool
+IsHoldingLongGun(CPed *ped)
+{
+	return ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_M16
+		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_AK47
+		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE
+		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER
+		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN;
+}
+
+static bool
+IsSeekingPos(CPed *ped, const CVector &pos)
+{
+	return ped->m_nPedState == PED_SEEK_POS && ped->m_vecSeekPos.x == pos.x && ped->m_vecSeekPos.y == pos.y;
+}
+
+void
+CPed::SetSeek(CVector pos, float distanceToCountDone)
+{
+	if (!IsPedInControl()
+		|| IsSeekingPos(this, pos))
+		return;
+
+	if (IsHoldingLongGun(this)) {
+		ClearPointGunAt();
+	}
+
+	if (m_nPedState != PED_SEEK_POS)
+		SetStoredState();
+
+	SetPedState(PED_SEEK_POS);
+	m_distanceToCountSeekDone = distanceToCountDone;
+	m_vecSeekPos = pos;
+}
+
+void
+CPed::SetSeek(CEntity *seeking, float distanceToCountDone)
+{
+	if (!IsPedInControl())
+		return;
+
+	if (m_nPedState == PED_SEEK_ENTITY && m_pSeekTarget == seeking)
+		return;
+
+	if (!seeking)
+		return;
+
+	if (m_nPedState != PED_SEEK_ENTITY)
+		SetStoredState();
+
+	SetPedState(PED_SEEK_ENTITY);
+	m_distanceToCountSeekDone = distanceToCountDone;
+	m_pSeekTarget = seeking;
+	m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
+	SetMoveState(PEDMOVE_STILL);
+}
+
+void
+CPed::ClearSeek(void)
+{
+	SetIdle();
+	bRunningToPhone = false;
+}
+
+static bool
+CanChangeMoveState(CPed *ped, eMoveState nextMove)
+{
+	return ((ped->m_nPedState == PED_FLEE_POS || ped->m_nPedState == PED_FLEE_ENTITY) && ped->m_nMoveState < nextMove)
+			|| (ped->m_nPedState != PED_FLEE_POS && ped->m_nPedState != PED_FLEE_ENTITY && ped->m_objective != OBJECTIVE_GOTO_CHAR_ON_FOOT && ped->m_nWaitState == WAITSTATE_FALSE);
+}
+
+static bool
+IsSeekingOnFoot(CPed *ped)
+{
+	return ped->m_nPedState != PED_EXIT_TRAIN && ped->m_nPedState != PED_ENTER_TRAIN && ped->m_nPedState != PED_SEEK_IN_BOAT &&
+			ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_SOLICIT_VEHICLE && !ped->bDuckAndCover;
+}
+
+static bool
+IsSeekingInAHurry(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS || ped->m_objective == OBJECTIVE_RUN_TO_AREA || ped->bIsRunning;
+}
+
+static bool
+ShouldStandStill(CPed *ped)
+{
+	return (ped->m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION || ped->m_pedInObjective->m_nMoveState == PEDMOVE_STILL) && ped->m_nMoveState != PEDMOVE_STILL;
+}
+
+static bool
+IsGoingToArea(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || ped->m_objective == OBJECTIVE_RUN_TO_AREA || ped->m_objective == OBJECTIVE_GOTO_AREA_ANY_MEANS;
+}
+
+bool
+CPed::Seek(void)
+{
+	float distanceToCountItDone = m_distanceToCountSeekDone;
+	eMoveState nextMove = PEDMOVE_NONE;
+
+	if (m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+
+		if (IsSeekingOnFoot(this)) {
+			
+			if ((!m_pedInObjective || !m_pedInObjective->bInVehicle)
+				&& !((CTimer::GetFrameCounter() + (m_randomSeed % 256) + 17) & 7)) {
+
+				CEntity *obstacle = CWorld::TestSphereAgainstWorld(m_vecSeekPos, 0.4f, nil,
+									false, true, false, false, false, false);
+
+				if (obstacle) {
+					if (!obstacle->IsVehicle() || ((CVehicle*)obstacle)->m_vehType == VEHICLE_TYPE_CAR) {
+						distanceToCountItDone = 2.5f;
+					} else {
+						CVehicleModelInfo *vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(obstacle->GetModelIndex());
+						float yLength = vehModel->GetColModel()->boundingBox.max.y
+										- vehModel->GetColModel()->boundingBox.min.y;
+						distanceToCountItDone = yLength * 0.55f;
+					}
+				}
+			}
+		}
+	}
+
+	if (!m_pSeekTarget && m_nPedState == PED_SEEK_ENTITY)
+		ClearSeek();
+
+	float seekPosDist = (m_vecSeekPos - GetPosition()).Magnitude2D();
+	if (seekPosDist < 2.0f || m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT) {
+
+		if (m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
+
+			if (m_pedInObjective->m_nMoveState != PEDMOVE_STILL)
+				nextMove = m_pedInObjective->m_nMoveState;
+		} else
+			nextMove = PEDMOVE_WALK;
+
+	} else if (m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
+
+		if (IsSeekingInAHurry(this))
+			nextMove = PEDMOVE_RUN;
+		else
+			nextMove = PEDMOVE_WALK;
+
+	} else if (seekPosDist <= 2.0f) {
+
+		if (m_pedInObjective->m_nMoveState != PEDMOVE_STILL)
+			nextMove = m_pedInObjective->m_nMoveState;
+
+	} else {
+		nextMove = PEDMOVE_RUN;
+	}
+
+	if (m_nPedState == PED_SEEK_ENTITY) {
+		if (m_pSeekTarget->IsPed()) {
+			if (((CPed*)m_pSeekTarget)->bInVehicle)
+				distanceToCountItDone += 2.0f;
+		}
+	}
+
+	if (seekPosDist >= distanceToCountItDone) {
+		if (bIsRunning)
+			nextMove = PEDMOVE_RUN;
+
+		if (CTimer::GetTimeInMilliseconds() <= m_nPedStateTimer) {
+
+			if (m_actionX != 0.0f && m_actionY != 0.0f) {
+
+				m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+					m_actionX, m_actionY,
+					GetPosition().x, GetPosition().y);
+
+				float neededTurn = Abs(m_fRotationDest - m_fRotationCur);
+
+				if (neededTurn > PI)
+					neededTurn = TWOPI - neededTurn;
+
+				if (neededTurn > HALFPI) {
+					if (seekPosDist >= 1.0f) {
+						if (seekPosDist < 2.0f) {
+							if (bIsRunning)
+								nextMove = PEDMOVE_RUN;
+							else
+								nextMove = PEDMOVE_WALK;
+						}
+					} else {
+						nextMove = PEDMOVE_STILL;
+					}
+				}
+
+				CVector2D moveDist(GetPosition().x - m_actionX, GetPosition().y - m_actionY);
+				if (moveDist.Magnitude() < 0.5f) {
+					m_nPedStateTimer = 0;
+					m_actionX = 0;
+					m_actionY = 0;
+				}
+			}
+		} else {
+			m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+				m_vecSeekPos.x, m_vecSeekPos.y,
+				GetPosition().x, GetPosition().y);
+
+			float neededTurn = Abs(m_fRotationDest - m_fRotationCur);
+
+			if (neededTurn > PI)
+				neededTurn = TWOPI - neededTurn;
+
+			if (neededTurn > HALFPI) {
+				if (seekPosDist >= 1.0 && neededTurn <= DEGTORAD(135.0f)) {
+					if (seekPosDist < 2.0f)
+						nextMove = PEDMOVE_WALK;
+				} else {
+					nextMove = PEDMOVE_STILL;
+				}
+			}
+		}
+
+		if (CanChangeMoveState(this, nextMove)) {
+
+			SetMoveState(nextMove);
+		}
+		
+		SetMoveAnim();
+		return false;
+	}
+
+	if (ShouldStandStill(this)) {
+		m_nPedStateTimer = 0;
+		m_actionX = 0;
+		m_actionY = 0;
+	}
+
+	if (IsGoingToArea(this)) {
+		if (m_pNextPathNode)
+			m_pNextPathNode = nil;
+		else
+			bScriptObjectiveCompleted = true;
+
+		bUsePedNodeSeek = true;
+	}
+
+	if (SeekFollowingPath(nil))
+		m_nCurPathNode++;
+
+	return true;
+}

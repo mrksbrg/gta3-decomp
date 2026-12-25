@@ -95,3 +95,9 @@ src/skel/win/winProcessor.cpp,src/skel/win/win.cpp,17eada7fbc
 src/skel/win/winShared.h,src/skel/win/win.cpp,17eada7fbc
 src/skel/win/winVideo.cpp,src/skel/win/win.cpp,17eada7fbc
 src/peds/PedWaitState.cpp,src/peds/PedProcess.cpp,3518e751b9
+src/peds/PedEvade.cpp,src/peds/PedMove.cpp,30a11fb501
+src/peds/PedFlee.cpp,src/peds/PedMove.cpp,30a11fb501
+src/peds/PedHead.cpp,src/peds/PedMove.cpp,30a11fb501
+src/peds/PedSeek.cpp,src/peds/PedMove.cpp,30a11fb501
+src/peds/PedWalkAround.cpp,src/peds/PedMove.cpp,30a11fb501
+src/peds/PedWander.cpp,src/peds/PedMove.cpp,30a11fb501
