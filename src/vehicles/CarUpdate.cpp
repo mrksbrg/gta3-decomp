@@ -486,6 +486,12 @@ ShouldPassengerLeaveUpsideDownCar(CAutomobile *car, int i)
 		car->pPassengers[i]->CharCreatedBy != MISSION_CHAR;
 }
 
+static bool
+HasPassengersUpsideDown(CAutomobile *car)
+{
+	return car->m_nNumPassengers != 0 && car->IsUpsideDown() && car->CanPedEnterCar();
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -553,7 +559,7 @@ CAutomobile::ProcessControl(void)
 		bDriverLastFrame = false;
 
 	// Process passengers
-	if(m_nNumPassengers != 0 && IsUpsideDown() && CanPedEnterCar()){
+	if(HasPassengersUpsideDown(this)){
 		for(i = 0; i < m_nNumMaxPassengers; i++)
 			if(pPassengers[i])
 				if(ShouldPassengerLeaveUpsideDownCar(this, i))
