@@ -596,6 +596,19 @@ SayPursuit(CCopPed *cop)
 	}
 }
 
+static void
+DriveOffOnPatrol(CCopPed *cop)
+{
+	if (cop->m_pMyVehicle->pDriver == cop && cop->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
+		cop->CanPedDriveOff() && cop->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE) {
+
+		CCarCtrl::JoinCarWithRoadSystem(cop->m_pMyVehicle);
+		cop->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+		cop->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+		cop->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 17;
+	}
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -658,14 +671,7 @@ CCopPed::ProcessControl(void)
 				break;
 		} */
 	} else if (InVehicle()) {
-		if (m_pMyVehicle->pDriver == this && m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
-			CanPedDriveOff() && m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE) {
-
-			CCarCtrl::JoinCarWithRoadSystem(m_pMyVehicle);
-			m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-			m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-			m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 17;
-		}
+		DriveOffOnPatrol(this);
 	}
 	if (IsPedInControl() || m_nPedState == PED_DRIVING)
 		ScanForCrimes();
