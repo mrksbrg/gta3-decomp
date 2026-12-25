@@ -503,6 +503,15 @@ IsReactingToPlayer(CEmergencyPed *medic)
 	return false;
 }
 
+static void
+DriveOnIfNobodyEnters(CEmergencyPed *medic)
+{
+	bool waitUntilMedicEntersCar = IsMedicEnteringCar(medic);
+	if (!waitUntilMedicEntersCar) {
+		DriveOn(medic);
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -520,10 +529,7 @@ CEmergencyPed::MedicAI(void)
 				Say(SOUND_PED_LEAVE_VEHICLE);
 			} else if (IsWaitingInAmbulance(this)) {
 
-				bool waitUntilMedicEntersCar = IsMedicEnteringCar(this);
-				if (!waitUntilMedicEntersCar) {
-					DriveOn(this);
-				}
+				DriveOnIfNobodyEnters(this);
 			}
 		}
 	}
