@@ -271,16 +271,18 @@ IsAnySphereOutside(CGarage *self, CVehicle *pVehicle)
 	return false;
 }
 
+static bool
+IsBlockingDoor(CGarage *garage, CVehicle *pVehicle)
+{
+	return pVehicle && garage->IsEntityTouching3D(pVehicle) && IsAnySphereOutside(garage, pVehicle);
+}
+
 bool CGarage::IsAnyCarBlockingDoor()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
 	while (i--) {
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle)
-			continue;
-		if (!IsEntityTouching3D(pVehicle))
-			continue;
-		if(IsAnySphereOutside(this, pVehicle))
+		if (IsBlockingDoor(this, pVehicle))
 			return true;
 	}
 	return false;
