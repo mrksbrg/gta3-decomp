@@ -308,6 +308,15 @@ GetRandomStuckAnim(void)
 	return animToPlay;
 }
 
+static bool
+IsStillThreatened(CPed *ped)
+{
+	return (!ped->m_pLookTarget || !ped->m_pLookTarget->IsPed() || ((CPed*)ped->m_pLookTarget)->m_pPointGunAt)
+		&& ped->m_nPedState != PED_FLEE_ENTITY
+		&& ped->m_nPedState != PED_ATTACK
+		&& CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer;
+}
+
 void
 CPed::Wait(void)
 {
@@ -472,10 +481,7 @@ CPed::Wait(void)
 			animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), mustHaveAnim);
 			pedWeLook = (CPed*) m_pLookTarget;
 
-			if ((!m_pLookTarget || !m_pLookTarget->IsPed() || pedWeLook->m_pPointGunAt)
-				&& m_nPedState != PED_FLEE_ENTITY
-				&& m_nPedState != PED_ATTACK
-				&& CTimer::GetTimeInMilliseconds() <= m_nWaitTimer
+			if (IsStillThreatened(this)
 				&& animAssoc) {
 
 				TurnBody();
