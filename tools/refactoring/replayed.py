@@ -1213,7 +1213,7 @@ def directives(text):
 
 # A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
 FIELD = re.compile(r"(?:const\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
-                   r"(?:\s+\w+|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
+                   r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
 
@@ -1230,6 +1230,16 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
         if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
         after = after[:m.start()] + "\n" * after[m.start():m.end()].count("\n") + after[m.end():]
+    # with one constructor that only stores: its code is that of its calls, which logic.py reads with packed.py
+    import packed
+    text = cppscan.blank(after)
+    for m in reversed(list(re.finditer(r"(?m)^struct\s+(\w+)\s*\{", text))):
+        end = re.match(r"\s*;[ \t]*\n?", text[packed.fields.closing(text, m.end() - 1) + 1:])
+        it = packed.struct(after, m)
+        if not end or not it or it[1] is None or not all(FIELD.fullmatch("%s %s" % f) for f in it[0]) or re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
+            continue
+        stop = packed.fields.closing(text, m.end() - 1) + 1 + end.end()
+        after = after[:m.start()] + "\n" * after[m.start():stop].count("\n") + after[stop:]
     return after
 
 
