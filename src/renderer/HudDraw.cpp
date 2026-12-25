@@ -881,6 +881,97 @@ SetStyleOfZoneName()
 		CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
 }
 
+static void
+SetFontOfWastedBusted()
+{
+	CFont::SetBackgroundOff();
+
+	if (CGame::frenchGame || CGame::germanGame)
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.4f), SCREEN_SCALE_Y_PC(1.4f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X_PC(2.0f), SCREEN_SCALE_Y_PC(2.0f));
+}
+
+static void
+StartNewZoneName()
+{
+	if (CHud::m_pZoneName != CHud::m_pLastZoneName) {
+		switch (CHud::m_ZoneState) {
+		case 0:
+			CHud::m_ZoneState = 2;
+			CHud::m_ZoneToPrint = CHud::m_pZoneName;
+			CHud::m_ZoneNameTimer = 0;
+			CHud::m_ZoneFadeTimer = 0;
+			break;
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+			CHud::m_ZoneNameTimer = 5;
+			CHud::m_ZoneState = 4;
+			break;
+		default:
+			break;
+		}
+		CHud::m_pLastZoneName = CHud::m_pZoneName;
+	}
+}
+
+#ifdef GTA_PC
+static void
+ShowCrossHairWithMouse(bool &DrawCrossHairPC, int32 WeaponType, int32 Mode)
+{
+	if (IsFirstPersonRunabout(Mode))
+		DrawCrossHairPC = true;
+
+	/*
+		Draw Crosshairs
+	*/
+	if (CanAimWithMouse(Mode)) {
+		if (FindPlayerPed() && !FindPlayerPed()->EnteringCar()) {
+			if (HasCrossHair(WeaponType))
+				DrawCrossHairPC = true;
+		}
+	}
+}
+#endif
+
+static void
+SetFontOfMissionResult()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetBackGroundOnlyTextOff();
+
+	if (CGame::frenchGame || CGame::germanGame)
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
+
+	SetStyleOfMissionResult();
+}
+
+static void
+DrawWastedBusted()
+{
+	if (CHud::m_BigMessage[2][0]) {
+		if (BigMessageInUse[2] != 0.0f) {
+			FadeInWastedBusted();
+
+			SetFontOfWastedBusted();
+
+			PrintWastedBusted();
+		}
+		else {
+			BigMessageAlpha[2] = 0.0f;
+			BigMessageInUse[2] = 1.0f;
+		}
+	}
+	else {
+		BigMessageInUse[2] = 0.0f;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -911,18 +1002,7 @@ void CHud::Draw()
 		}
 		
 #ifdef GTA_PC
-		if (IsFirstPersonRunabout(Mode))
-			DrawCrossHairPC = true;
-
-		/*
-			Draw Crosshairs
-		*/
-		if (CanAimWithMouse(Mode)) {
-			if (FindPlayerPed() && !FindPlayerPed()->EnteringCar()) {
-				if (HasCrossHair(WeaponType))
-					DrawCrossHairPC = true;
-			}
-		}
+		ShowCrossHairWithMouse(DrawCrossHairPC, WeaponType, Mode);
 #endif
 
 		if ( DrawCrossHair 
@@ -1080,26 +1160,7 @@ void CHud::Draw()
 		if (m_pZoneName) {
 			float fZoneAlpha = 255.0f;
 
-			if (m_pZoneName != m_pLastZoneName) {
-				switch (m_ZoneState) {
-				case 0:
-					m_ZoneState = 2;
-					m_ZoneToPrint = m_pZoneName;
-					m_ZoneNameTimer = 0;
-					m_ZoneFadeTimer = 0;
-					break;
-				case 1:
-				case 2:
-				case 3:
-				case 4:
-					m_ZoneNameTimer = 5;
-					m_ZoneState = 4;
-					break;
-				default:
-					break;
-				}
-				m_pLastZoneName = m_pZoneName;
-			}
+			StartNewZoneName();
 
 			if (m_ZoneState) {
 				FadeZoneName(fZoneAlpha);
@@ -1331,16 +1392,7 @@ void CHud::Draw()
 		// MissionCompleteFailedText
 		if (m_BigMessage[0][0]) {
 			if (BigMessageInUse[0] != 0.0f) {
-				CFont::SetJustifyOff();
-				CFont::SetBackgroundOff();
-				CFont::SetBackGroundOnlyTextOff();
-				
-				if (CGame::frenchGame || CGame::germanGame)
-					CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
-				else
-					CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
-				
-				SetStyleOfMissionResult();
+				SetFontOfMissionResult();
 
 				// Appearently sliding text in here was abandoned very early, since this text is centered now.
 #ifdef FIX_BUGS
@@ -1379,26 +1431,6 @@ void CHud::Draw()
 		}
 
 		// WastedBustedText
-		if (m_BigMessage[2][0]) {
-			if (BigMessageInUse[2] != 0.0f) {
-				FadeInWastedBusted();
-
-				CFont::SetBackgroundOff();
-
-				if (CGame::frenchGame || CGame::germanGame)
-					CFont::SetScale(SCREEN_SCALE_X_PC(1.4f), SCREEN_SCALE_Y_PC(1.4f));
-				else
-					CFont::SetScale(SCREEN_SCALE_X_PC(2.0f), SCREEN_SCALE_Y_PC(2.0f));
-
-				PrintWastedBusted();
-			}
-			else {
-				BigMessageAlpha[2] = 0.0f;
-				BigMessageInUse[2] = 1.0f;
-			}
-		}
-		else {
-			BigMessageInUse[2] = 0.0f;
-		}
+		DrawWastedBusted();
 	}
 }

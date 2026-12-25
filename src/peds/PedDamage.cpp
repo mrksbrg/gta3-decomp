@@ -348,6 +348,30 @@ SurvivesDamage(CPed *ped, float healthImpact, bool willLinger)
 	return ped->m_fHealth - healthImpact >= 1.0f && !willLinger;
 }
 
+static void
+FindAnimOfShot(eWeaponType method, uint8 direction, AnimationId &dieAnim)
+{
+	if (method == WEAPONTYPE_SHOTGUN) {
+		FindAnimOfHit(direction, dieAnim);
+	} else
+		dieAnim = ANIM_STD_KO_FRONT;
+}
+
+static void
+DieOnFoot(CPed *ped, AnimationId dieAnim, float dieDelta, float dieSpeed)
+{
+	ped->m_fHealth = 0.0f;
+	ped->SetDie(dieAnim, dieDelta, dieSpeed);
+}
+
+static void
+ShieldWithArmour(CPed *ped, CPlayerPed *player, eWeaponType method, float &healthImpact)
+{
+	if (ped->m_fArmour != 0.0f && method != WEAPONTYPE_DROWNING) {
+		LoseArmour(ped, player, healthImpact);
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -432,10 +456,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				DecideWhetherLimbStays(this, method, dontRemoveLimb);
 
 				if (dontRemoveLimb) {
-					if (method == WEAPONTYPE_SHOTGUN) {
-						FindAnimOfHit(direction, dieAnim);
-					} else
-						dieAnim = ANIM_STD_KO_FRONT;
+					FindAnimOfShot(method, direction, dieAnim);
 
 					willLinger = false;
 				} else {
@@ -524,9 +545,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		}
 	}
 
-	if (m_fArmour != 0.0f && method != WEAPONTYPE_DROWNING) {
-		LoseArmour(this, player, healthImpact);
-	}
+	ShieldWithArmour(this, player, method, healthImpact);
 
 	if (healthImpact != 0.0f) {
 		RememberDamage(this, player, method);
@@ -573,8 +592,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		DieInVehicle(this, player);
 		return true;
 	} else {
-		m_fHealth = 0.0f;
-		SetDie(dieAnim, dieDelta, dieSpeed);
+		DieOnFoot(this, dieAnim, dieDelta, dieSpeed);
 
 		RegisterDeath(this, damagedBy, player, method, headShot);
 		if (method == WEAPONTYPE_DROWNING)

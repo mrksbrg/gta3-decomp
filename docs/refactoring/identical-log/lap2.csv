@@ -2539,3 +2539,60 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: CWeapon::FireInstantHitFromCar differs; CWeapon::FireInstantHitFromCar is gone
 2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: BleedFromShot is new; CWeapon::FireInstantHitFromCar differs; CWeapon::FireInstantHitFromCar is gone
+2026-12-25,,P,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,AttackWithSelectedWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,BeKnockedOverByCar,src/peds/PedHitByCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CanBeRunOver,src/peds/PedHitByCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CCarGenerator::Process,src/vehicles/CarGen.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::Process differs
+2026-12-25,,E,CExplosion::Update,src/weapons/Explosion.h src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::RcbanditCheck1CarWheels,src/vehicles/CarRcbandit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CAutomobile::RcbanditCheckHitWheels,src/vehicles/CarRcbandit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CheckForPedsOnGroundToAttack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPhysical::RemoveAndAdd,src/entities/PhysicalSectors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPhysical::ApplyCollisionAlt,src/entities/PhysicalImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CHud::Draw,src/renderer/HudDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudDraw.cpp: CHud::Draw differs; DrawWastedBusted is new
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: CPed::StartFightDefend differs; ReactToHit is new
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: CPed::StartFightDefend differs
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: CPed::StartFightDefend differs
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,PassesThroughObject,src/entities/PhysicalShift.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalShift.cpp: CPhysical::ProcessShiftSectorList differs
+2026-12-25,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: CPed::StartFightDefend differs; StartFightWhenHit is new
+2026-12-25,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: CWeapon::FireInstantHitFromCar differs
+2026-12-25,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: CWeapon::FireInstantHitFromCar differs; CWeapon::FireInstantHitFromCar is new
+2026-12-25,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: CWeapon::FireInstantHitFromCar differs; CWeapon::FireInstantHitFromCar is gone
+2026-12-25,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPathFind::DoPathSearch,src/control/PathSearch.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPathFind::FindNextNodeWandering,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,StealNearestCar,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalCollision.cpp: CPhysical::ProcessCollision differs

@@ -750,6 +750,19 @@ HailTaxi(CPed *ped)
 }
 
 static void
+RememberClosestCar(CPed *ped, CVehicle *nearVeh, CVehicle *&carToSteal, float &closestCarDist)
+{
+	if (nearVeh->CanPedOpenLocks(ped)) {
+		CVector vehDistVec = ped->GetPosition() - nearVeh->GetPosition();
+		float vehDist = vehDistVec.Magnitude();
+		if (vehDist < closestCarDist) {
+			carToSteal = nearVeh;
+			closestCarDist = vehDist;
+		}
+	}
+}
+
+static void
 StealNearestCar(CPed *ped)
 {
 	CVehicle *carToSteal = nil;
@@ -764,14 +777,7 @@ StealNearestCar(CPed *ped)
 		CVehicle *nearVeh = (CVehicle*)vehicles[i];
 		if (nearVeh->VehicleCreatedBy != MISSION_VEHICLE) {
 			if (nearVeh->m_vecMoveSpeed.Magnitude() <= 0.1f) {
-				if (nearVeh->CanPedOpenLocks(ped)) {
-					CVector vehDistVec = ped->GetPosition() - nearVeh->GetPosition();
-					float vehDist = vehDistVec.Magnitude();
-					if (vehDist < closestCarDist) {
-						carToSteal = nearVeh;
-						closestCarDist = vehDist;
-					}
-				}
+				RememberClosestCar(ped, nearVeh, carToSteal, closestCarDist);
 			}
 		}
 	}

@@ -186,6 +186,22 @@ FindSphereHit(CColModel *victimPedCol, const CVector &victimPedPos, const CVecto
 	}
 }
 
+static void
+AimLowAtLyingPed(CPed *victimPed, CColModel *&victimPedCol)
+{
+	if ( IsLyingLow(victimPed) )
+		victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
+}
+
+static bool
+IsPlayingSecondAttack(CEntity *shooter, CWeaponInfo *info)
+{
+	bool anim2Playing = false;
+	if ( RpAnimBlendClumpGetAssociation(shooter->GetClump(), info->m_Anim2ToPlay) )
+		anim2Playing = true;
+	return anim2Playing;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -193,9 +209,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 	CWeaponInfo *info = GetInfo();
 
-	bool anim2Playing = false;
-	if ( RpAnimBlendClumpGetAssociation(shooter->GetClump(), info->m_Anim2ToPlay) )
-		anim2Playing = true;
+	bool anim2Playing = IsPlayingSecondAttack(shooter, info);
 
 	ASSERT(shooter->IsPed());
 
@@ -212,8 +226,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		bool collided = false;
 
 		CColModel *victimPedCol = &CTempColModels::ms_colModelPed1;
-		if ( IsLyingLow(victimPed) )
-			victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
+		AimLowAtLyingPed(victimPed, victimPedCol);
 
 
 		float victimPedRadius = victimPed->GetBoundRadius() + info->m_fRadius;

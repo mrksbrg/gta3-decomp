@@ -254,13 +254,21 @@ MarkTarget(CPlayerPed *player)
 	player->m_bHasLockOnTarget = player->m_pPointGunAt != nil;
 }
 
+#ifdef FREE_CAM
+static bool
+FightsWithFreeCam(CPlayerPed *player, CWeaponInfo *weaponInfo)
+{
+	return CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE && player->m_fMoveSpeed < 1.0f;
+}
+#endif
+
 static void
 AttackWithSelectedWeapon(CPlayerPed *player, CPad *padUsed, CWeaponInfo *weaponInfo)
 {
 	if (player->m_nSelectedWepSlot == player->m_currentWeapon) {
 		if (player->m_pPointGunAt) {
 #ifdef FREE_CAM
-			if (CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE && player->m_fMoveSpeed < 1.0f)
+			if (FightsWithFreeCam(player, weaponInfo))
 				player->StartFightAttack(padUsed->GetWeapon());
 			else
 #endif
@@ -352,6 +360,21 @@ LocksOnTarget(CWeaponInfo *weaponInfo)
 }
 #endif
 
+#ifdef FREE_CAM
+static bool
+AimsWithMouse(void)
+{
+	return !CCamera::bFreeCam && CCamera::m_bUseMouse3rdPerson;
+}
+#endif
+
+static void
+LockOnWhenPressed(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed->TargetJustDown())
+		player->FindWeaponLockOnTarget();
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -422,7 +445,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			// what??
 			if (!m_pPointGunAt
 #ifdef FREE_CAM
-				|| (!CCamera::bFreeCam && CCamera::m_bUseMouse3rdPerson)
+				|| AimsWithMouse()
 #else
 				|| CCamera::m_bUseMouse3rdPerson
 #endif
@@ -441,8 +464,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #else
 		else if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson) {
 #endif
-			if (padUsed->TargetJustDown())
-				FindWeaponLockOnTarget();
+			LockOnWhenPressed(this, padUsed);
 		}
 	} else if (m_pPointGunAt) {
 		ClearWeaponTarget();

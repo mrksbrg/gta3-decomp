@@ -82,6 +82,12 @@ CPhysical::Remove(void)
 	}
 }
 
+static bool
+IsMiddleSector(int x, int xmid, int y, int ymid)
+{
+	return x == xmid && y == ymid;
+}
+
 void
 CPhysical::RemoveAndAdd(void)
 {
@@ -108,7 +114,7 @@ CPhysical::RemoveAndAdd(void)
 	for(y = ystart; y <= yend; y++)
 		for(x = xstart; x <= xend; x++){
 			s = CWorld::GetSector(x, y);
-			if(x == xmid && y == ymid) switch(m_type){
+			if(IsMiddleSector(x, xmid, y, ymid)) switch(m_type){
 			case ENTITY_TYPE_VEHICLE:
 				list = &s->m_lists[ENTITYLIST_VEHICLES];
 				break;

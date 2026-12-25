@@ -273,6 +273,14 @@ BleedWhenShot(CWeapon *weapon, CEntity *victim, CPed *victimPed, CColPoint *poin
 	SprayBlood(point, bloodAmount, dir, victimPed);
 }
 
+static void
+TwitchFromStart(CAnimBlendAssociation *asoc)
+{
+	asoc->SetCurrentTime(0.0f);
+	asoc->flags |= ASSOC_RUNNING;
+	asoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -362,9 +370,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 						if ( asoc )
 						{
-							asoc->SetCurrentTime(0.0f);
-							asoc->flags |= ASSOC_RUNNING;
-							asoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+							TwitchFromStart(asoc);
 						}
 					}
 				}

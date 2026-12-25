@@ -397,6 +397,15 @@ IsNotReadyToAttack(CPed *ped)
 	return false;
 }
 
+static float
+GetAttackAnimDelta(CWeaponInfo *weapon)
+{
+	float animDelta = 8.0f;
+	if (weapon->m_eWeaponFire == WEAPON_FIRE_MELEE)
+		animDelta = 1000.0f;
+	return animDelta;
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -454,9 +463,7 @@ CPed::SetAttack(CEntity *victim)
 			if (bCrouchWhenShooting) {
 				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
 			} else {
-				float animDelta = 8.0f;
-				if (curWeapon->m_eWeaponFire == WEAPON_FIRE_MELEE)
-					animDelta = 1000.0f;
+				float animDelta = GetAttackAnimDelta(curWeapon);
 
 				if (CanAttackStandingPed(this)) {
 					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, animDelta);

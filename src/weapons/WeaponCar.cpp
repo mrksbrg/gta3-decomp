@@ -187,6 +187,47 @@ BleedFromShot(CPed *victimPed, CVector pos)
 	}
 }
 
+static void
+StartShotAtLeftWindow(CAutomobile *shooter, CVehicleModelInfo *modelInfo, CVector &source)
+{
+	source = shooter->GetMatrix() * CVector(-shooter->GetColModel()->boundingBox.max.x + -0.2f,
+											float(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
+											modelInfo->GetFrontSeatPosn().z + 0.5f);
+	source += CTimer::GetTimeStep() * shooter->m_vecMoveSpeed;
+}
+
+static void
+AimToLeft(CAutomobile *shooter, CVehicleModelInfo *modelInfo, CWeaponInfo *info, CVector &target)
+{
+	target = shooter->GetMatrix() * CVector(-info->m_fRange,
+												modelInfo->GetFrontSeatPosn().y,
+												modelInfo->GetFrontSeatPosn().z + 0.5f);
+}
+
+static void
+StartShotAtRightWindow(CAutomobile *shooter, CVehicleModelInfo *modelInfo, CVector &source)
+{
+	source = shooter->GetMatrix() * CVector(shooter->GetColModel()->boundingBox.max.x + 0.2f,
+											float(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
+											modelInfo->GetFrontSeatPosn().z + 0.5f);
+	source += CTimer::GetTimeStep() * shooter->m_vecMoveSpeed;
+}
+
+static void
+AimToRight(CAutomobile *shooter, CVehicleModelInfo *modelInfo, CWeaponInfo *info, CVector &target)
+{
+	target = shooter->GetMatrix() * CVector(info->m_fRange,
+												modelInfo->GetFrontSeatPosn().y,
+												modelInfo->GetFrontSeatPosn().z + 0.5f);
+}
+
+static void
+ShakePadOfPlayer(CAutomobile *shooter)
+{
+	if ( shooter == FindPlayerVehicle() )
+		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y, FindPlayerVehicle()->GetPosition().z);
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -197,26 +238,16 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 	CVector source, target;
 	if ( left )
 	{
-		source = shooter->GetMatrix() * CVector(-shooter->GetColModel()->boundingBox.max.x + -0.2f,
-												float(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
-												modelInfo->GetFrontSeatPosn().z + 0.5f);
-		source += CTimer::GetTimeStep() * shooter->m_vecMoveSpeed;
+		StartShotAtLeftWindow(shooter, modelInfo, source);
 
 
-		target = shooter->GetMatrix() * CVector(-info->m_fRange,
-													modelInfo->GetFrontSeatPosn().y,
-													modelInfo->GetFrontSeatPosn().z + 0.5f);
+		AimToLeft(shooter, modelInfo, info, target);
 	}
 	else
 	{
-		source = shooter->GetMatrix() * CVector(shooter->GetColModel()->boundingBox.max.x + 0.2f,
-												float(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
-												modelInfo->GetFrontSeatPosn().z + 0.5f);
-		source += CTimer::GetTimeStep() * shooter->m_vecMoveSpeed;
+		StartShotAtRightWindow(shooter, modelInfo, source);
 
-		target = shooter->GetMatrix() * CVector(info->m_fRange,
-													modelInfo->GetFrontSeatPosn().y,
-													modelInfo->GetFrontSeatPosn().z + 0.5f);
+		AimToRight(shooter, modelInfo, info, target);
 	}
 	#undef FRONTSEATPOS
 
@@ -305,8 +336,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 		TraceMiss(info, source, target);
 	}
 
-	if ( shooter == FindPlayerVehicle() )
-		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y, FindPlayerVehicle()->GetPosition().z);
+	ShakePadOfPlayer(shooter);
 
 	return true;
 }

@@ -157,10 +157,16 @@ void CCarGenerator::DoInternalProcessing()
 	StopCountingIfUsedUp(m_nUsesRemaining);
 }
 
+static bool
+IsTimeForNewCar(uint32 timer)
+{
+	return CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter || CTimer::GetTimeInMilliseconds() >= timer;
+}
+
 void CCarGenerator::Process()
 {
 	if (m_nVehicleHandle == -1 && 
-		(CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter || CTimer::GetTimeInMilliseconds() >= m_nTimer) &&
+		IsTimeForNewCar(m_nTimer) &&
 		m_nUsesRemaining != 0 && CheckIfWithinRangeOfAnyPlayer())
 		DoInternalProcessing();
 	if (m_nVehicleHandle == -1)

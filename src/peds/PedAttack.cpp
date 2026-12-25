@@ -63,6 +63,14 @@ RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
 		firstPed = currentPed;
 }
 
+static void
+RememberPedInFront(CPed *currentPed, float angleDiff, bool &foundBelow, CPed *&pedBelow)
+{
+	if (angleDiff < DEGTORAD(75.0f)) {
+		RememberFirst(foundBelow, pedBelow, currentPed);
+	}
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -110,9 +118,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 			pedBelow = currentPed;
 			break;
 		} else {
-			if (angleDiff < DEGTORAD(75.0f)) {
-				RememberFirst(foundBelow, pedBelow, currentPed);
-			}
+			RememberPedInFront(currentPed, angleDiff, foundBelow, pedBelow);
 		}
 	}
 
@@ -501,6 +507,36 @@ IsAimingFreely(CPed *ped)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+KeepsAimingAtTarget(CPed *ped)
+{
+	return ped->IsPlayer() && ped->m_pPointGunAt && ped->bIsAimingGun && ped->GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING;
+}
+#endif
+
+static void
+KeepAttackingDuringShot(CPed *ped, bool &attackShouldContinue)
+{
+	if (CTimer::GetTimeInMilliseconds() < ped->m_shootTimer)
+		attackShouldContinue = true;
+}
+
+static void
+EjectShellOfShotgun(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc)
+{
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) {
+		EjectShotgunShell(ped, ourWeapon, weaponAnimAssoc);
+	}
+}
+
+static void
+StopAttackAfterFiring(CAnimBlendAssociation *weaponAnimAssoc, float delayBetweenAnimAndFire, bool &attackShouldContinue)
+{
+	if (weaponAnimAssoc->currentTime > delayBetweenAnimAndFire)
+		attackShouldContinue = false;
+}
+
 void
 CPed::Attack(void)
 {
@@ -530,8 +566,7 @@ CPed::Attack(void)
 	if (DucksOrReloads(this, reloadAnimAssoc))
 		return;
 
-	if (CTimer::GetTimeInMilliseconds() < m_shootTimer)
-		attackShouldContinue = true;
+	KeepAttackingDuringShot(this, attackShouldContinue);
 
 	if (!weaponAnimAssoc) {
 		FindSecondAttackAnim(this, ourWeapon, weaponAnimAssoc, delayBetweenAnimAndFire);
@@ -559,9 +594,7 @@ CPed::Attack(void)
 		attackShouldContinue = false;
 	}
 
-	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) {
-		EjectShotgunShell(this, ourWeapon, weaponAnimAssoc);
-	}
+	EjectShellOfShotgun(this, ourWeapon, weaponAnimAssoc);
 #ifdef VC_PED_PORTS
 	if (IsPlayer()) {
 		if (CPad::GetPad(0)->GetSprint()) {
@@ -598,7 +631,7 @@ CPed::Attack(void)
 					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
 			}
 #ifdef VC_PED_PORTS
-		} else if (IsPlayer() && m_pPointGunAt && bIsAimingGun && GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING) {
+		} else if (KeepsAimingAtTarget(this)) {
 			weaponAnimAssoc->SetCurrentTime(ourWeapon->m_fAnimLoopEnd);
 			weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
 			SetPointGunAt(m_pPointGunAt);
@@ -611,8 +644,7 @@ CPed::Attack(void)
 			FinishShooting(this, weaponAnimAssoc, ourWeapon);
 		}
 	}
-	if (weaponAnimAssoc->currentTime > delayBetweenAnimAndFire)
-		attackShouldContinue = false;
+	StopAttackAfterFiring(weaponAnimAssoc, delayBetweenAnimAndFire, attackShouldContinue);
 
 	bIsAttacking = attackShouldContinue;
 }

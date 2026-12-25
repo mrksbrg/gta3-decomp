@@ -202,6 +202,37 @@ GetStepsOfVehicle(CPhysical *physical, float distSq)
 	return n;
 }
 
+static bool
+CollidesAfterMove(CPhysical *physical, CPed *ped, const CMatrix &savedMatrix)
+{
+	if(MayHitSomething(physical, ped)){
+		if(physical->IsVehicle())
+			((CVehicle*)physical)->bVehicleColProcessed = true;
+		if(physical->CheckCollision()){
+			physical->GetMatrix() = savedMatrix;
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool
+SettlesWithoutCollision(CPhysical *physical)
+{
+	if(!physical->bUsesCollision){
+		SettleInSafePosition(physical);
+		return true;
+	}
+
+	if(physical->GetStatus() == STATUS_SIMPLE){
+		LeaveSimplePhysicsOnCollision(physical);
+		SettleInSafePosition(physical);
+		return true;
+	}
+
+	return false;
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -212,16 +243,8 @@ CPhysical::ProcessCollision(void)
 	m_bIsVehicleBeingShifted = false;
 	bSkipLineCol = false;
 
-	if(!bUsesCollision){
-		SettleInSafePosition(this);
+	if(SettlesWithoutCollision(this))
 		return;
-	}
-
-	if(GetStatus() == STATUS_SIMPLE){
-		LeaveSimplePhysicsOnCollision(this);
-		SettleInSafePosition(this);
-		return;
-	}
 
 	// Save current state
 	CMatrix savedMatrix(GetMatrix());
@@ -259,14 +282,8 @@ CPhysical::ProcessCollision(void)
 	GetMatrix().Reorthogonalise();
 	m_bIsVehicleBeingShifted = false;
 	bSkipLineCol = false;
-	if(MayHitSomething(this, ped)){
-		if(IsVehicle())
-			((CVehicle*)this)->bVehicleColProcessed = true;
-		if(CheckCollision()){
-			GetMatrix() = savedMatrix;
-			return;
-		}
-	}
+	if(CollidesAfterMove(this, ped, savedMatrix))
+		return;
 	bHitByTrain = false;
 	m_fDistanceTravelled = (GetPosition() - savedMatrix.GetPosition()).Magnitude();
 	bSkipLineCol = false;

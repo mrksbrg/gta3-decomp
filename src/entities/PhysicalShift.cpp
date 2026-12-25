@@ -195,14 +195,20 @@ CannotShift(CPhysical *A, CPhysical *B, bool canshift)
 }
 
 static void
+IgnoreObjectBelow(CPhysical *object, CPhysical *vehicle, bool &skipShift)
+{
+	if(LiesBelow(object, vehicle))
+		skipShift = true;
+}
+
+static void
 PassesThroughObject(CObject *Bobj, CPhysical *A, CPhysical *B, bool &skipShift)
 {
 	if(IsUntouchedObject(Bobj)){
 		if(Bobj->m_pCollidingEntity == A)
 			Bobj->m_pCollidingEntity = nil;
 	}else if(Bobj->m_pCollidingEntity != A){
-		if(LiesBelow(B, A))
-			skipShift = true;
+		IgnoreObjectBelow(B, A, skipShift);
 	} else
 		skipShift = true;
 }

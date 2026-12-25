@@ -356,6 +356,14 @@ KeepsItsPlace(CPed *ped, PedLineUpPhase phase)
 	return false;
 }
 
+static void
+StopMovingAtStart(CPed *ped, PedLineUpPhase phase)
+{
+	if (phase == LINE_UP_TO_CAR_START) {
+		StopMoving(ped);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -367,9 +375,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 	if (KeepsItsPlace(this, phase))
 		return;
-	if (phase == LINE_UP_TO_CAR_START) {
-		StopMoving(this);
-	}
+	StopMovingAtStart(this, phase);
 	CVehicle *veh = m_pMyVehicle;
 
 	// Not quite right, IsUpsideDown func. checks for <= -0.9f.
