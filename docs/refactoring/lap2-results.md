@@ -111,6 +111,7 @@
 
 ## Trials, newest first
 
+- 2026-12-25 14:10 NOT IDENTICAL `441a2007b6fefb9145195116c9f21c8c1a4d2e81` Trial, never to be merged: an order with returns in a file of its own: Ped.h may change by the declaration of the one new member function and nothing else
 - 2026-12-25 14:05 NOT IDENTICAL `29c7bcb6a836988fd07730efcce9c4f3ab5dc53e` Trial, never to be merged: one order of ProcessObjective in a file of its own: Ped.h may change by the declaration of the one new member function and nothing else
 
 **Splits of files without a mutation score, or with one below 50%, are possible now** (2026-12-23).
