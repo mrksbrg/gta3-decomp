@@ -95,16 +95,17 @@ GetBustedFine(int wantedLevel)
 static void
 RemovePlayerFromVehicle(CPlayerInfo &pPlayerInfo)
 {
-	if (pPlayerInfo.m_pPed->bInVehicle) {
-		CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
-		if (pVehicle != nil) {
-			if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
-				pVehicle->pDriver = nil;
-				if (pVehicle->GetStatus() != STATUS_WRECKED)
-					pVehicle->SetStatus(STATUS_ABANDONED);
-			} else
-				pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
-		}
+	if (!pPlayerInfo.m_pPed->bInVehicle)
+		return;
+
+	CVehicle *pVehicle = pPlayerInfo.m_pPed->m_pMyVehicle;
+	if (pVehicle != nil) {
+		if (pVehicle->pDriver == pPlayerInfo.m_pPed) {
+			pVehicle->pDriver = nil;
+			if (pVehicle->GetStatus() != STATUS_WRECKED)
+				pVehicle->SetStatus(STATUS_ABANDONED);
+		} else
+			pVehicle->RemovePassenger(pPlayerInfo.m_pPed);
 	}
 }
 
