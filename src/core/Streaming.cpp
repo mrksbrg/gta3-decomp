@@ -816,6 +816,14 @@ CStreaming::RemoveLeastUsedModel(void)
 	return ms_numVehiclesLoaded > 7 && RemoveLoadedVehicle();
 }
 
+static bool
+IsKeptButUnused(int i)
+{
+	return CStreaming::ms_aInfoForModel[i].m_loadState == STREAMSTATE_LOADED &&
+		CStreaming::ms_aInfoForModel[i].m_flags & STREAMFLAGS_DONT_REMOVE &&
+		 CModelInfo::GetModelInfo(i)->GetNumRefs() == 0;
+}
+
 void
 CStreaming::RemoveAllUnusedModels(void)
 {
@@ -825,9 +833,7 @@ CStreaming::RemoveAllUnusedModels(void)
 		RemoveLoadedVehicle();
 
 	for(i = NUM_DEFAULT_MODELS; i < MODELINFOSIZE; i++){
-		if(ms_aInfoForModel[i].m_loadState == STREAMSTATE_LOADED &&
-		   ms_aInfoForModel[i].m_flags & STREAMFLAGS_DONT_REMOVE &&
-		    CModelInfo::GetModelInfo(i)->GetNumRefs() == 0) {
+		if(IsKeptButUnused(i)) {
 			RemoveModel(i);
 			ms_aInfoForModel[i].m_loadState = STREAMSTATE_NOTLOADED;
 		}
