@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:55 NOT IDENTICAL `89f17d36ba844c1e4f2bbba5335794d69a5d2e25` refactor(WaterLevelRender): simplify CWaterLevel::RenderWater: src/renderer/WaterLevelRender.cpp:319 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevelRender.cpp with FIX_BUGS off: CWaterLevel::RenderWater differs
 - 2026-12-25 10:55 NOT IDENTICAL `715df73c8ae31e338bfcd3487fcb935911576cc2` refactor(stream): simplify CStream::Open: not the same code in src/audio/oal/stream.cpp: CStream::Open differs; CStream::Open is gone
 - 2026-12-25 10:55 IDENTICAL `4c8b15962691922cae4479785d02faead7213439` refactor(events): simplify HandleKeyDown
 - 2026-12-25 10:55 NOT IDENTICAL `cbf9ed11de90e94d8f63a1fab0fe18bf139950fc` refactor(CollisionTestLine): simplify CCollision::TestLineBox: not the same code in src/collision/CollisionTestLine.cpp: CCollision::TestLineBox differs; CrossesBoxYZ is new
