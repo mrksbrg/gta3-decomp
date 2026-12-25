@@ -80,6 +80,7 @@ class CWaterLevel
 	static int16       nGeomUsed;
 
 	static void    RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color);
+	static void    FindHeightOfWaterBlock(int32 blockX, int32 blockY, float &fZ);
 
 public:
 	static void    Initialise(Const char *pWaterDat); // out of class in III PC and later because of SecuROM

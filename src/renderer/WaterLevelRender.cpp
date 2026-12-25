@@ -313,6 +313,13 @@ CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float
 }
 
 void
+CWaterLevel::FindHeightOfWaterBlock(int32 blockX, int32 blockY, float &fZ)
+{
+	if ( aWaterBlockList[blockX][blockY] >= 0 )
+		fZ = ms_aWaterZs[ aWaterBlockList[blockX][blockY] ];
+}
+
+void
 CWaterLevel::RenderWater()
 {
 //"Custom" Don't Render Water Toggle
@@ -418,17 +425,13 @@ CWaterLevel::RenderWater()
 			{
 				float fZ;
 
-				if ( aWaterBlockList[2*x+0][2*y+0] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+0][2*y+0] ];
+				FindHeightOfWaterBlock(2*x+0, 2*y+0, fZ);
 
-				if ( aWaterBlockList[2*x+1][2*y+0] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+1][2*y+0] ];
+				FindHeightOfWaterBlock(2*x+1, 2*y+0, fZ);
 
-				if ( aWaterBlockList[2*x+0][2*y+1] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+0][2*y+1] ];
+				FindHeightOfWaterBlock(2*x+0, 2*y+1, fZ);
 
-				if ( aWaterBlockList[2*x+1][2*y+1] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+1][2*y+1] ];
+				FindHeightOfWaterBlock(2*x+1, 2*y+1, fZ);
 				
 				RenderOneFlatHugeWaterPoly(fX, fY, fZ, color);
 			}
