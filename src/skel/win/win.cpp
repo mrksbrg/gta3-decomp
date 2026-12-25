@@ -767,6 +767,19 @@ LoadControlSettings(void)
 	}
 }
 
+static void
+WaitForActivation(void)
+{
+	if ( RwCameraBeginUpdate(Scene.camera) )
+	{
+		RwCameraEndUpdate(Scene.camera);
+		ForegroundApp = TRUE;
+		RsEventHandler(rsACTIVATE, (void *)TRUE);
+	}
+	
+	WaitMessage();
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1267,14 +1280,7 @@ WinMain(HINSTANCE instance,
 			}
 			else
 			{
-				if ( RwCameraBeginUpdate(Scene.camera) )
-				{
-					RwCameraEndUpdate(Scene.camera);
-					ForegroundApp = TRUE;
-					RsEventHandler(rsACTIVATE, (void *)TRUE);
-				}
-				
-				WaitMessage();
+				WaitForActivation();
 			}
 		}
 
