@@ -69,6 +69,14 @@ BackOffFromPlayer(CVehicle *pVehicle)
 	}
 }
 
+static bool
+WantsToGetSomewhere(CVehicle *pVehicle)
+{
+	return pVehicle->AutoPilot.m_nCarMission != MISSION_STOP_FOREVER &&
+		pVehicle->AutoPilot.m_nCruiseSpeed != 0 &&
+		(pVehicle->VehicleCreatedBy != RANDOM_VEHICLE || pVehicle->AutoPilot.m_nCarMission != MISSION_CRUISE);
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -388,9 +396,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 	}
 	if (pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
 		if (pVehicle->AutoPilot.m_nCarMission != MISSION_NONE){
-			if (pVehicle->AutoPilot.m_nCarMission != MISSION_STOP_FOREVER &&
-			  pVehicle->AutoPilot.m_nCruiseSpeed != 0 &&
-			  (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE || pVehicle->AutoPilot.m_nCarMission != MISSION_CRUISE)){
+			if (WantsToGetSomewhere(pVehicle)){
 				if (pVehicle->AutoPilot.m_nDrivingStyle != DRIVINGSTYLE_STOP_FOR_CARS
 					) {
 					if (CTimer::GetTimeInMilliseconds() - pVehicle->m_nLastTimeCollided > 500)
