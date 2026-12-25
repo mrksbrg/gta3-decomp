@@ -505,4 +505,4 @@ lap2-503,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is lo
 lap2-504,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is long and nested,2026-12-26 00:20,3beb0185b9,8.72,0,2026-12-26 00:21,236e286193,8.72,undone
 lap2-505,src/objects/ObjectDamage.cpp,smell smell CObject::ObjectDamage is long and bumpy,2026-12-26 00:21,0900bc84a4,8.91,0,2026-12-26 00:21,1fd258546a,8.91,undone
 lap2-506,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is long and nested,2026-12-26 00:22,cf1ec54471,5.47,1,2026-12-26 00:23,2ba2d054e6,5.53,kept
-lap2-507,src/peds/PedAttack.cpp,smell smell CPed::Attack is long and nested,2026-12-26 00:25,41c0c89472,8.94,,,,,open
+lap2-507,src/peds/PedAttack.cpp,smell smell CPed::Attack is long and nested,2026-12-26 00:25,41c0c89472,8.94,0,2026-12-26 00:26,8ac77eee03,8.94,undone
