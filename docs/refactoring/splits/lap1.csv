@@ -101,3 +101,4 @@ src/peds/PedHead.cpp,src/peds/PedMove.cpp,30a11fb501
 src/peds/PedSeek.cpp,src/peds/PedMove.cpp,30a11fb501
 src/peds/PedWalkAround.cpp,src/peds/PedMove.cpp,30a11fb501
 src/peds/PedWander.cpp,src/peds/PedMove.cpp,30a11fb501
+src/peds/PedInCar.cpp,src/peds/PedCar.cpp,c5479a1898
