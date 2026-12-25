@@ -305,6 +305,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 20:31 NOT IDENTICAL `b9d7c09144775a535676c422227e264661e92eb3` refactor(CollisionVertical): simplify CCollision::ProcessVerticalLine: src/collision/CollisionVertical.cpp, line 195 uses MoveHitToWorld under other #if conditions than line 26 defines it
 - 2026-12-25 20:27 NOT IDENTICAL `d3db39dad59239a82e3412d6de2b5e9d07c6027a` draft(Garages): move the bomb shop case of CGarage::Update to UpdateBombShop: CGarage::UpdateBombShop uses no private member and no macro that calls a member: make it a static function with a pointer parameter (and it is no whole case of a switch, Recipe C: something else changed behind the call, or the call stands for a part of the case)
 - 2026-12-25 20:27 NOT IDENTICAL `987a14dc021af691c38ffac91383b2f4bec7da04` draft(Garages): move the respray case of CGarage::Update to UpdateRespray: not the same code in src/control/Garages.cpp: CGarage::Update differs; CGarage::Update is gone
 - 2026-12-25 20:26 NOT IDENTICAL `e7db09073ad7972459bbde332fc502ce2236e119` draft(Garages): move the keep car case of CGarage::Update to UpdateKeepCarGarage: not the same code in src/control/Garages.cpp: CGarage::Update differs
