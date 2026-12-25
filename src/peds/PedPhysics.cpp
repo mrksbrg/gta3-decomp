@@ -194,6 +194,13 @@ ForgetStoredGround(CPed *ped)
 	ped->bHitSteepSlope = false;
 }
 
+static bool
+ShouldCheckGroundAgain(CPed *ped)
+{
+	return ped->IsPlayer() || ped->m_fCollisionSpeed >= 1.0f
+		&& (ped->m_fCollisionSpeed >= 2.0f || ped->m_nPedState != PED_WANDER_PATH);
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -229,8 +236,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 			bCollisionProcessed = true;
 			m_fCollisionSpeed += m_vecMoveSpeed.Magnitude2D() * CTimer::GetTimeStep();
 			bStillOnValidPoly = false;
-			if (IsPlayer() || m_fCollisionSpeed >= 1.0f
-				&& (m_fCollisionSpeed >= 2.0f || m_nPedState != PED_WANDER_PATH)) {
+			if (ShouldCheckGroundAgain(this)) {
 				ForgetStoredGround(this);
 			} else {
 				CVector pos = GetPosition();
