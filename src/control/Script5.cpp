@@ -269,6 +269,24 @@ LoadRunningScripts(uint8 *&buf)
 		CTheScripts::StartNewScript(0)->Load(buf);
 }
 
+static void
+FindSwappedBuilding(uint32 i, uint32 type, uint32 handle)
+{
+	switch (type) {
+	case 0:
+		CTheScripts::BuildingSwapArray[i].m_pBuilding = nil;
+		break;
+	case 1:
+		CTheScripts::BuildingSwapArray[i].m_pBuilding = CPools::GetTreadablePool()->GetSlot(handle - 1);
+		break;
+	case 2:
+		CTheScripts::BuildingSwapArray[i].m_pBuilding = CPools::GetBuildingPool()->GetSlot(handle - 1);
+		break;
+	default:
+		script_assert(false);
+	}
+}
+
 void CTheScripts::LoadAllScripts(uint8* buf, uint32 size)
 {
 	Init();
@@ -292,19 +310,7 @@ INITSAVEBUF
 	for (uint32 i = 0; i < MAX_NUM_BUILDING_SWAPS; i++) {
 		ReadSaveBuf(&type, buf);
 		ReadSaveBuf(&handle, buf);
-		switch (type) {
-		case 0:
-			BuildingSwapArray[i].m_pBuilding = nil;
-			break;
-		case 1:
-			BuildingSwapArray[i].m_pBuilding = CPools::GetTreadablePool()->GetSlot(handle - 1);
-			break;
-		case 2:
-			BuildingSwapArray[i].m_pBuilding = CPools::GetBuildingPool()->GetSlot(handle - 1);
-			break;
-		default:
-			script_assert(false);
-		}
+		FindSwappedBuilding(i, type, handle);
 		ReadSaveBuf(&BuildingSwapArray[i].m_nNewModel, buf);
 		ReadSaveBuf(&BuildingSwapArray[i].m_nOldModel, buf);
 		if (BuildingSwapArray[i].m_pBuilding)
