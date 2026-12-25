@@ -1049,6 +1049,15 @@ GetCarToHuntWith(CPed *ped)
 	}
 }
 
+static void
+AimPastObstacle(CPed *ped, CEntity *foundEnt)
+{
+	if (foundEnt) {
+		WaitForClearShot(ped, foundEnt);
+	}
+	ped->SetPointGunAt(ped->m_pedInObjective);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1259,10 +1268,7 @@ CPed::ProcessObjective(void)
 						ShootAtTarget(this, distWithTargetSc, maxDistToKeep);
 
 					} else {
-						if (foundEnt) {
-							WaitForClearShot(this, foundEnt);
-						}
-						SetPointGunAt(m_pedInObjective);
+						AimPastObstacle(this, foundEnt);
 					}
 				}
 			} else {
