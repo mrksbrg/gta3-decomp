@@ -859,26 +859,6 @@ DuckDown(CPed *ped, CAnimBlendAssociation *duckAnim)
 }
 
 void
-CPed::GuardAgainstIntruder(const CVector &distWithTarget)
-{
-	if (m_pedInObjective) {
-		SetLookFlag(m_pedInObjective, true);
-		m_pLookTarget = m_pedInObjective;
-		m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-		m_lookTimer = m_attackTimer;
-		TurnBody();
-		float distWithTargetSc = distWithTarget.Magnitude();
-		if (distWithTargetSc >= 20.0f) {
-			RestorePreviousObjective();
-		} else if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
-			AttackOrApproachIntruder(this, distWithTargetSc);
-		}
-	} else {
-		RestorePreviousObjective();
-	}
-}
-
-void
 CPed::ProcessObjective(void)
 {
 	if (CanClearObjective(this)) {
@@ -1539,8 +1519,24 @@ CPed::ProcessObjective(void)
 			break;
 		}
 		case OBJECTIVE_GUARD_ATTACK:
-			GuardAgainstIntruder(distWithTarget);
+		{
+			if (m_pedInObjective) {
+				SetLookFlag(m_pedInObjective, true);
+				m_pLookTarget = m_pedInObjective;
+				m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
+				m_lookTimer = m_attackTimer;
+				TurnBody();
+				float distWithTargetSc = distWithTarget.Magnitude();
+				if (distWithTargetSc >= 20.0f) {
+					RestorePreviousObjective();
+				} else if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
+					AttackOrApproachIntruder(this, distWithTargetSc);
+				}
+			} else {
+				RestorePreviousObjective();
+			}
 			break;
+		}
 		case OBJECTIVE_FOLLOW_ROUTE:
 			FollowRoute(this);
 			break;
