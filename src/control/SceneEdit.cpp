@@ -454,6 +454,22 @@ ProcessDeleteVehicleCommand(void)
 	}
 }
 
+static void
+ProcessMoveActorCommand(void)
+{
+	CSceneEdit::SelectActor();
+	if (CSceneEdit::m_bCommandActive)
+		return;
+	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetPosition(CSceneEdit::m_vecCurrentPosition);
+	if (CPad::GetPad(1)->GetTriangleJustDown()) {
+		CSceneEdit::m_bCommandActive = false;
+#ifndef FIX_BUGS // why? it crashes, also makes no sense
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+#endif
+		CSceneEdit::SelectActor();
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -542,17 +558,7 @@ void CSceneEdit::ProcessCommand(void)
 		}
 		break;
 	case MOVIE_MOVE_ACTOR:
-		SelectActor();
-		if (m_bCommandActive)
-			break;
-		pActors[m_nActor]->SetPosition(m_vecCurrentPosition);
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_bCommandActive = false;
-#ifndef FIX_BUGS // why? it crashes, also makes no sense
-			pActors[m_nActor] = nil;
-#endif
-			SelectActor();
-		}
+		ProcessMoveActorCommand();
 		break;
 	case MOVIE_SELECT_ACTOR:
 		SelectActor();
