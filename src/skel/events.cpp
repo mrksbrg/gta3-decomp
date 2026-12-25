@@ -47,14 +47,14 @@ PressDPadKeys(RwInt32 c, CPad *pad1)
 }
 
 static void
-PressButtonKeys(RwInt32 c, CPad *pad1)
+SetButtonKeys(RwInt32 c, CPad *pad1, int16 value)
 {
-	if ( c == 'B' ) pad1->PCTempKeyState.Start = 255;
-	if ( c == 'N' ) pad1->PCTempKeyState.Select = 255;
-	if ( c == 'M' ) pad1->PCTempKeyState.Square = 255;
-	if ( c == ',' ) pad1->PCTempKeyState.Triangle = 255;
-	if ( c == '.' ) pad1->PCTempKeyState.Cross = 255;
-	if ( c == '/' ) pad1->PCTempKeyState.Circle = 255;
+	if ( c == 'B' ) pad1->PCTempKeyState.Start = value;
+	if ( c == 'N' ) pad1->PCTempKeyState.Select = value;
+	if ( c == 'M' ) pad1->PCTempKeyState.Square = value;
+	if ( c == ',' ) pad1->PCTempKeyState.Triangle = value;
+	if ( c == '.' ) pad1->PCTempKeyState.Cross = value;
+	if ( c == '/' ) pad1->PCTempKeyState.Circle = value;
 }
 
 /*
@@ -377,7 +377,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 			PressStickKeys(c, pad1);
 			PressShoulderKeys(c, pad1);
 			PressDPadKeys(c, pad1);
-			PressButtonKeys(c, pad1);
+			SetButtonKeys(c, pad1, 255);
 			PressShockKeys(c, pad1);
 		}
 	}
@@ -421,17 +421,6 @@ ReleaseDPadKeys(RwInt32 c, CPad *pad1)
 	if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 0;
 	if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 0;
 	if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 0;
-}
-
-static void
-ReleaseButtonKeys(RwInt32 c, CPad *pad1)
-{
-	if ( c == 'B' ) pad1->PCTempKeyState.Start = 0;
-	if ( c == 'N' ) pad1->PCTempKeyState.Select = 0;
-	if ( c == 'M' ) pad1->PCTempKeyState.Square = 0;
-	if ( c == ',' ) pad1->PCTempKeyState.Triangle = 0;
-	if ( c == '.' ) pad1->PCTempKeyState.Cross = 0;
-	if ( c == '/' ) pad1->PCTempKeyState.Circle = 0;
 }
 
 static void
@@ -750,7 +739,7 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 			ReleaseStickKeys(c, pad1);
 			ReleaseShoulderKeys(c, pad1);
 			ReleaseDPadKeys(c, pad1);
-			ReleaseButtonKeys(c, pad1);
+			SetButtonKeys(c, pad1, 0);
 			ReleaseShockKeys(c, pad1);
 		}
 	}
