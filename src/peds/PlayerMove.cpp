@@ -363,6 +363,15 @@ IsOutOfBreath(CPlayerPed *player)
 		nil, true, false, false, false, false, false);
 }
 
+static void
+RestartAnimsAfterReset(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	if (player->bResetWalkAnims) {
+		RestartMoveAnims(curWalkAssoc, curRunAssoc, curSprintAssoc);
+		player->bResetWalkAnims = false;
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -373,10 +382,7 @@ CPlayerPed::SetRealMoveAnim(void)
 	CAnimBlendAssociation *curIdleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
 	CAnimBlendAssociation *curRunStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
 	CAnimBlendAssociation *curRunStopRAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-	if (bResetWalkAnims) {
-		RestartMoveAnims(curWalkAssoc, curRunAssoc, curSprintAssoc);
-		bResetWalkAnims = false;
-	}
+	RestartAnimsAfterReset(this, curWalkAssoc, curRunAssoc, curSprintAssoc);
 
 	FindOtherIdleAnim(this, curIdleAssoc);
 

@@ -2659,3 +2659,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartAttack.cpp: CEntity::GetClump is gone; CPed::SetAttack differs
 2026-12-25,,E,CPlayerPed::ProcessControl,src/peds/PlayerProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerProcess.cpp: CPlayerPed::ProcessControl differs
 2026-12-25,,D,CPhysical::ApplyFriction,src/entities/PhysicalForces.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalForces.cpp: CPhysical::ApplyFriction differs
+2026-12-25,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
