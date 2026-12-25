@@ -105,6 +105,7 @@ of its flags; every comparison, also a refused one, is a row in `identical-log/<
 | `randoms.py` | functions where the compiler decides the order of random numbers |
 | `identical.py` | compares the compiled code before and after: the evidence for functions without tests |
 | `find_blocks.py` | an aid for Recipe E: blocks that can move into a function of their own with the same compiled code (Windows) |
+| `gamefiles.py` | `accept` notes the game's own files once they are known to be right, and keeps a copy; every tool that plays then checks them, and stops if one changed |
 | `ready.py` | rewrites `ready-functions.csv` from the mutation results |
 | `splits.py` | files made by Recipe S: where the evidence for moved functions is (`splits/<lane>.csv`) |
 | `score.py` | Code Health now vs a ref, or the smells of a file |

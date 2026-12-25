@@ -29,6 +29,7 @@ import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 
+EVIDENCE = "Put-back: "  # the line of a commit of Recipe C that rests on this
 OPTIONS = ("", " /Ob1", " /O1 /Ob1", " /Od /Ob1")
 
 
@@ -128,6 +129,12 @@ def check(cc, base, tip):
                 raise  # other options change nothing about that
             why.append("%s: %s" % (said, e))
     raise identical.Refused(" | ".join(why))
+
+
+def of_working_tree(files):
+    """A commit like HEAD with these files as they are now."""
+    import splits
+    return commit_with("HEAD", {f: splits.text_of(f).replace("\r\n", "\n") for f in files})
 
 
 def main():

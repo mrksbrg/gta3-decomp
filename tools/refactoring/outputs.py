@@ -169,8 +169,8 @@ def problems(before, after, recipe):
     if recipe == "D":
         out += ["the calls of %s differ in %d values (%s): Recipe D allows one, use Recipe M" % (h, len(d), ", ".join(d))
                 for h, d in sorted(differing(before, after).items()) if len(d) > 1]
-    if recipe == "M":
-        out += ["%s takes %d arguments: at most %d, Recipe M" % (f, n, ARGUMENTS) for f, n in too_many(before, after)]
+    if recipe in ("M", "C"):
+        out += ["%s takes %d arguments: at most %d, Recipe %s" % (f, n, ARGUMENTS, recipe) for f, n in too_many(before, after)]
     return out
 
 
