@@ -245,18 +245,24 @@ HitDeadPed(CPed *ped, uint8 hitLevel)
 	}
 }
 
+static void
+HitFallenPed(CPed *ped, uint8 hitLevel)
+{
+	if (hitLevel == HITLEVEL_GROUND && !ped->IsPedHeadAbovePos(-0.3f)) {
+		CAnimBlendAssociation *floorHitAssoc = RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_FRONTAL) ?
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f) :
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
+		FlinchOnFloor(floorHitAssoc);
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
 	if (m_nPedState == PED_DEAD) {
 		HitDeadPed(this, hitLevel);
 	} else if (m_nPedState == PED_FALL) {
-		if (hitLevel == HITLEVEL_GROUND && !IsPedHeadAbovePos(-0.3f)) {
-			CAnimBlendAssociation *floorHitAssoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL) ?
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f) :
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
-			FlinchOnFloor(floorHitAssoc);
-		}
+		HitFallenPed(this, hitLevel);
 	} else if (IsPedInControl()) {
 		if (IsRunningWhenHit(this)) {
 #ifndef VC_PED_PORTS
