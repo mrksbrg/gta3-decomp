@@ -400,3 +400,4 @@ lap2-398,src/weapons/ExplosionUpdate.cpp,function CExplosion::Update,2026-12-25 
 lap2-399,src/weapons/ExplosionUpdate.cpp,smell the effects of every type of explosion are written out in CExplosion::Update,2026-12-25 08:24,9b17810d67,8.12,5,2026-12-25 08:25,624c4ee9f2,8.16,kept
 lap2-400,src/vehicles/TrainTrackFile.cpp,smell smell ReadAndInterpretTrackFile is a large method,2026-12-25 10:00,750dc7379a,9.27,1,2026-12-25 10:00,6a23f2876c,9.68,kept
 lap2-401,src/peds/PedFight.cpp,smell smell Fight has several complex conditions,2026-12-25 10:09,fad4d3d163,6.23,1,2026-12-25 10:09,5af43bb5c5,6.42,kept
+lap2-402,src/entities/PhysicalImpact.cpp,smell smell ApplyCollision has several complex conditions,2026-12-25 10:10,1476f5c859,6.17,,,,,open
