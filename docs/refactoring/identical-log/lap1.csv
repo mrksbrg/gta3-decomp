@@ -1789,3 +1789,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CivilianPed.cpp: CCivilianPed::ProcessControl differs; CCivilianPed::ProcessControl is gone; RideInParkedCar is new
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CivilianPed.cpp:242 is a preprocessor line or switched off in this build, so the comparison cannot see the change: bool youShouldRunEventually = false;. Other settings do not prove it either: src/peds/CivilianPed.cpp does not compile with PEDS_REPORT_CRIMES_ON_PHONE on after the change: C:\PROGRAM FILES (X86)\WINDOWS KITS\10\INCLUDE\10.0.26100.0\ucrt\ctype.h(2182,4): error C2065: 'dontGoToPhone': undeclared identifier"
+2026-12-25,,P,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,

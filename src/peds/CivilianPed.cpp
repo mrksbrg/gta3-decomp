@@ -441,6 +441,13 @@ RideInParkedCar(CCivilianPed *civilian)
 	}
 }
 
+static bool
+IsPlayerDriving(CCivilianPed *civilian)
+{
+	return civilian->m_nPedState == PED_DRIVING
+		&& civilian->m_pMyVehicle->pDriver && civilian->m_pMyVehicle->pDriver->IsPlayer() && civilian->m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING;
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -502,8 +509,7 @@ CCivilianPed::ProcessControl(void)
 				break;
 
 			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime) {
-				if (m_nPedState == PED_DRIVING
-					&& m_pMyVehicle->pDriver && m_pMyVehicle->pDriver->IsPlayer() && m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING) {
+				if (IsPlayerDriving(this)) {
 					RideInParkedCar(this);
 				} else {
 					LeaveUnsuitedCar(this);
