@@ -222,6 +222,26 @@ RestartAfterDeath(CPlayerInfo &pPlayerInfo)
 	}
 }
 
+static void
+RestartAfterFailedMission(CPlayerInfo &pPlayerInfo)
+{
+	CVector vecRestartPos;
+	float fRestartFloat;
+	if (IsTimeToRestart(pPlayerInfo)) {
+		pPlayerInfo.m_WBState = WBSTATE_PLAYING;
+		RemovePlayerFromVehicle(pPlayerInfo);
+		ClearSurroundings(pPlayerInfo);
+		CRestart::FindClosestPoliceRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
+		CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
+		CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
+		CGameLogic::RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
+		CGameLogic::SortOutStreamingAndMemory(pPlayerInfo.GetPos());
+		ResetCameraAndControls();
+		TheCamera.SetFadeColour(0, 0, 0);
+		TheCamera.Fade(4.0f, FADE_IN);
+	}
+}
+
 void
 CGameLogic::Update()
 {
@@ -259,19 +279,7 @@ CGameLogic::Update()
 		break;
 	case WBSTATE_FAILED_CRITICAL_MISSION:
 		FadeOutInTime(pPlayerInfo, 0);
-		if (IsTimeToRestart(pPlayerInfo)) {
-			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
-			RemovePlayerFromVehicle(pPlayerInfo);
-			ClearSurroundings(pPlayerInfo);
-			CRestart::FindClosestPoliceRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
-			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
-			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
-			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
-			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
-			ResetCameraAndControls();
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(4.0f, FADE_IN);
-		}
+		RestartAfterFailedMission(pPlayerInfo);
 		break;
 	case 4:
 		return;
