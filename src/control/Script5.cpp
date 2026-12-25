@@ -73,6 +73,12 @@ ChooseFirstMessage(CPlayerInfo *pPlayer, int16 &messageId)
 		messageId = 10;
 }
 
+static bool
+CanMissionGoOn(CPlayerInfo* pPlayer)
+{
+	return !IsRestarting(pPlayer) && !CTheScripts::UpsideDownCars.AreAnyCarsUpsideDown();
+}
+
 void CRunningScript::DoDeatharrestCheck()
 {
 	if (!m_bDeatharrestEnabled)
@@ -80,7 +86,7 @@ void CRunningScript::DoDeatharrestCheck()
 	if (!CTheScripts::IsPlayerOnAMission())
 		return;
 	CPlayerInfo* pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
-	if (!IsRestarting(pPlayer) && !CTheScripts::UpsideDownCars.AreAnyCarsUpsideDown())
+	if (CanMissionGoOn(pPlayer))
 		return;
 #ifdef MISSION_REPLAY
 	if (AllowMissionReplay != MISSION_RETRY_STAGE_NORMAL)
