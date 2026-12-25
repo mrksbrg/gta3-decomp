@@ -166,10 +166,26 @@ IsNothingToRender(CSkidmark &mark)
 	return mark.m_state == 0 || mark.m_last < 1;
 }
 
+static void
+SetVerticesOfSkidmark(CSkidmark &mark, uint32 fade)
+{
+	uint32 alpha;
+	int j;
+
+	for(j = 0; j <= mark.m_last; j++){
+		alpha = 128;
+		if(IsEndOfSkidmark(mark, j))
+			alpha = 0;
+		alpha = alpha*fade/256;
+
+		SetSkidmarkVertices(mark, j, alpha);
+	}
+}
+
 void
 CSkidmarks::Render(void)
 {
-	int i, j;
+	int i;
 	RwTexture *lastTex = nil;
 
 	PUSH_RENDERGROUP("CSkidmarks::Render");
@@ -191,20 +207,13 @@ CSkidmarks::Render(void)
 			SetSkidTexture(gpSkidTex, lastTex);
 		}
 
-		uint32 fade, alpha;
+		uint32 fade;
 		if(aSkidmarks[i].m_state == 1 || CTimer::GetTimeInMilliseconds() < aSkidmarks[i].m_fadeStart)
 			fade = 255;
 		else
 			fade = 255*(aSkidmarks[i].m_fadeEnd - CTimer::GetTimeInMilliseconds()) / (aSkidmarks[i].m_fadeEnd - aSkidmarks[i].m_fadeStart);
 
-		for(j = 0; j <= aSkidmarks[i].m_last; j++){
-			alpha = 128;
-			if(IsEndOfSkidmark(aSkidmarks[i], j))
-				alpha = 0;
-			alpha = alpha*fade/256;
-
-			SetSkidmarkVertices(aSkidmarks[i], j, alpha);
-		}
+		SetVerticesOfSkidmark(aSkidmarks[i], fade);
 
 		DrawSkidmarkVertices(aSkidmarks[i]);
 	}
