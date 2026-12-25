@@ -686,6 +686,18 @@ CPed::SetPedPositionInCar(void)
 	SetMatrix(newMat);
 }
 
+static void
+ClaimFreeSeat(CPed *ped, CVehicle *car)
+{
+	for (int i = 0; i < 4; i++) {
+		if (!car->pPassengers[i]) {
+			car->pPassengers[i] = ped;
+			car->pPassengers[i]->RegisterReference((CEntity **) &car->pPassengers[i]);
+			break;
+		}
+	}
+}
+
 void
 CPed::WarpPedIntoCar(CVehicle *car)
 {
@@ -703,13 +715,7 @@ CPed::WarpPedIntoCar(CVehicle *car)
 		car->pDriver->RegisterReference((CEntity **) &car->pDriver);
 
 	} else if (m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		for (int i = 0; i < 4; i++) {
-			if (!car->pPassengers[i]) {
-				car->pPassengers[i] = this;
-				car->pPassengers[i]->RegisterReference((CEntity **) &car->pPassengers[i]);
-				break;
-			}
-		}
+		ClaimFreeSeat(this, car);
 	} else
 		return;
 
