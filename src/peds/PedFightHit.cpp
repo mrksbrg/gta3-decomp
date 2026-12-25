@@ -116,6 +116,16 @@ ShowHitInFight(CPed *ped)
 	ped->m_fightButtonPressure = 0;
 }
 
+static void
+BleedFromHead(CPed *ped, const CVector &headPos)
+{
+	for(int i = 0; i < 4; ++i) {
+		CVector bloodDir(0.0f, 0.0f, 0.1f);
+		CVector bloodPos = headPos - 0.2f * ped->GetForward();
+		CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -136,11 +146,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			}
 			if (CGame::nastyGame) {
 				CVector headPos = GetNodePosition(PED_HEAD);
-				for(int i = 0; i < 4; ++i) {
-					CVector bloodDir(0.0f, 0.0f, 0.1f);
-					CVector bloodPos = headPos - 0.2f * GetForward();
-					CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
-				}
+				BleedFromHead(this, headPos);
 			}
 		}
 	} else if (m_nPedState == PED_FALL) {
