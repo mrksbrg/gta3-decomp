@@ -1,0 +1,5 @@
+new_file,original,before
+src/peds/PedProcess.cpp,src/peds/Ped.cpp,7dce81d639
+src/peds/PedWait.cpp,src/peds/Ped.cpp,79b0e32f73
+src/peds/PedCar.cpp,src/peds/Ped.cpp,ba31cf7f8c
+src/peds/PedMove.cpp,src/peds/Ped.cpp,affafa8e59
