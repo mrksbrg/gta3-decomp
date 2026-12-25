@@ -478,3 +478,4 @@ lap2-476,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is long
 lap2-477,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is long and nested,2026-12-25 21:44,1ec41e3f51,7.78,2,2026-12-25 21:45,4734870600,8.18,kept
 lap2-478,src/renderer/Fluff.cpp,smell smell CMovingThings::Render has three loops with conditions,2026-12-25 21:47,d267473779,9.68,1,2026-12-25 21:48,adffd3dec9,9.68,undone
 lap2-479,src/audio/eax/eax-util.cpp,smell smell CheckEAX3LP is a complex method,2026-12-25 21:48,30ed6be512,7.78,3,2026-12-25 21:48,55eecaa588,8.11,kept
+lap2-480,src/renderer/Fluff.cpp,smell smell CMovingThings::Render has three loops with conditions,2026-12-25 21:52,c2b45a2553,9.68,,,,,open
