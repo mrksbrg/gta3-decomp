@@ -319,6 +319,28 @@ StartServiceInCar(CPed *prostitute, CVehicle *veh)
 	}
 }
 
+static void
+TakeWheelOfBoat(CPed *ped, CVehicle *veh)
+{
+	if (ped->IsPlayer()) {
+#if defined VC_PED_PORTS || defined FIX_BUGS
+		CCarCtrl::RegisterVehicleOfInterest(veh);
+#endif
+		if (veh->GetStatus() == STATUS_SIMPLE) {
+			veh->m_vecMoveSpeed = CVector(0.0f, 0.0f, -0.00001f);
+			veh->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+		}
+		veh->SetStatus(STATUS_PLAYER);
+		AudioManager.PlayerJustGotInCar();
+	}
+	veh->SetDriver(ped);
+	if (!veh->bEngineOn)
+		veh->bEngineOn = true;
+
+	ped->SetPedState(PED_DRIVING);
+	ped->StopNonPartialAnims();
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -379,23 +401,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		((CPlayerPed*)ped)->ClearAdrenaline();
 
 	if (veh->IsBoat()) {
-		if (ped->IsPlayer()) {
-#if defined VC_PED_PORTS || defined FIX_BUGS
-			CCarCtrl::RegisterVehicleOfInterest(veh);
-#endif
-			if (veh->GetStatus() == STATUS_SIMPLE) {
-				veh->m_vecMoveSpeed = CVector(0.0f, 0.0f, -0.00001f);
-				veh->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-			}
-			veh->SetStatus(STATUS_PLAYER);
-			AudioManager.PlayerJustGotInCar();
-		}
-		veh->SetDriver(ped);
-		if (!veh->bEngineOn)
-			veh->bEngineOn = true;
-
-		ped->SetPedState(PED_DRIVING);
-		ped->StopNonPartialAnims();
+		TakeWheelOfBoat(ped, veh);
 		return;
 	}
 
