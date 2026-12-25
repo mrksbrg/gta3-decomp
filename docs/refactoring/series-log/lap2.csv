@@ -492,4 +492,4 @@ lap2-490,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long an
 lap2-491,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 23:14,68a50292d6,4.08,5,2026-12-25 23:24,a1a52e012d,4.64 7.66,kept
 lap2-492,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 23:24,b60eb5e6b5,4.64,2,2026-12-25 23:27,c9b8c22b85,5.5 6.71,kept
 lap2-493,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is long and bumpy,2026-12-25 23:32,b51fdc7a3c,6.71,3,2026-12-25 23:34,d979fcd6cd,7.08,kept
-lap2-494,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 23:34,0f5c093741,5.5,,,,,open
+lap2-494,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 23:34,0f5c093741,5.5,3,2026-12-25 23:36,c6734c1283,5.55,kept
