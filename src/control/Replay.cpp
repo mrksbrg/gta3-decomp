@@ -1239,6 +1239,13 @@ RestoreDodoWheels(CAutomobile* dodo)
 	tmp1.UpdateRW();
 }
 
+static void AttachModel(CEntity* entity)
+{
+	entity->GetMatrix().m_attachment = nil;
+	if (RwObjectGetType(entity->m_rwObject) == rpATOMIC)
+		entity->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)entity->m_rwObject)), false);
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1320,9 +1327,7 @@ void CReplay::RestoreStuffFromMem(void)
 			continue;
 		int mi = object->GetModelIndex();
 		ReloadModel(object, mi);
-		object->GetMatrix().m_attachment = nil;
-		if (RwObjectGetType(object->m_rwObject) == rpATOMIC)
-			object->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)object->m_rwObject)), false);
+		AttachModel(object);
 	}
 	i = CPools::GetDummyPool()->GetSize();
 	while (--i >= 0) {
@@ -1331,9 +1336,7 @@ void CReplay::RestoreStuffFromMem(void)
 			continue;
 		int mi = dummy->GetModelIndex();
 		ReloadModel(dummy, mi);
-		dummy->GetMatrix().m_attachment = nil;
-		if (RwObjectGetType(dummy->m_rwObject) == rpATOMIC)
-			dummy->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)dummy->m_rwObject)), false);
+		AttachModel(dummy);
 	}
 	CTimer::SetTimeInMilliseconds(Time1);
 	CTimer::SetTimeInMillisecondsNonClipped(Time2);
