@@ -248,6 +248,12 @@ GetTurnTo(CPed *ped, float angle)
 	return neededTurn;
 }
 
+static bool
+IsStayingOnFeet(CPed *ped, bool handsUp)
+{
+	return handsUp || !ped->IsPlayer() && ped->m_pedStats->m_flags & STAT_NO_DIVE;
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -318,7 +324,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 		Say(SOUND_PED_EVADE);
 	}
 
-	if (handsUp || !IsPlayer() && m_pedStats->m_flags & STAT_NO_DIVE) {
+	if (IsStayingOnFeet(this, handsUp)) {
 		m_fRotationCur = angleToFace;
 		ClearLookFlag();
 		ClearAimFlag();
