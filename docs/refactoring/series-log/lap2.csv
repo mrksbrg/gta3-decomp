@@ -405,4 +405,4 @@ lap2-403,src/peds/PedStartExitCar.cpp,smell smell SetExitCar does everything in 
 lap2-404,src/peds/PedInvestigate.cpp,smell smell InvestigateEvent has several complex conditions,2026-12-25 10:11,bba14984d3,8.32,3,2026-12-25 10:12,a16db8fa24,8.39,kept
 lap2-405,src/entities/PhysicalShift.cpp,smell smell ProcessShiftSectorList has several complex conditions,2026-12-25 10:12,57fc483c13,9.23,2,2026-12-25 10:13,0f59b891e3,9.28,kept
 lap2-406,src/peds/PedDamage.cpp,smell smell InflictDamage has several blocks,2026-12-25 10:13,d0e260b1bf,5.85,1,2026-12-25 10:13,8585059eeb,5.87,kept
-lap2-407,src/vehicles/CarGen.cpp,smell smell DoInternalProcessing asks for the colours twice,2026-12-25 10:14,8e0c860c36,8.67,,,,,open
+lap2-407,src/vehicles/CarGen.cpp,smell smell DoInternalProcessing asks for the colours twice,2026-12-25 10:14,8e0c860c36,8.67,1,2026-12-25 10:14,9359c2dba3,8.72,kept
