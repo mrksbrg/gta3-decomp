@@ -242,6 +242,14 @@ IsTimeToReportCrime(cAudioManager *manager, eCrimeType type)
 		(type > CRIME_NONE || type < NUM_CRIME_TYPES) && manager->m_FrameCounter >= gMinTimeToNextReport[type];
 }
 
+static void
+SetNewCrime(cAMCrime &crime, eCrimeType type, const CVector &pos)
+{
+	crime.type = type;
+	crime.position = pos;
+	crime.timer = 0;
+}
+
 void
 cAudioManager::ReportCrime(eCrimeType type, const CVector &pos)
 {
@@ -260,9 +268,7 @@ cAudioManager::ReportCrime(eCrimeType type, const CVector &pos)
 		}
 
 		if (lastCrime < ARRAY_SIZE(m_aCrimes)) {
-			m_aCrimes[lastCrime].type = type;
-			m_aCrimes[lastCrime].position = pos;
-			m_aCrimes[lastCrime].timer = 0;
+			SetNewCrime(m_aCrimes[lastCrime], type, pos);
 			gMinTimeToNextReport[type] = m_FrameCounter + 500;
 		}
 	}
