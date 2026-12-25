@@ -155,11 +155,10 @@ CTrafficLights::DisplayActualLight(CEntity *ent)
 }
 
 static void
-MarkLightDirection(int i)
+FindNodesOfLink(int i, int &n1, int &n2)
 {
 	int j, l;
-	int n1 = -1;
-	int n2 = -1;
+
 	for(j = 0; j < ThePaths.m_numPathNodes; j++)
 		for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
 			if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
@@ -168,6 +167,14 @@ MarkLightDirection(int i)
 				else
 					n2 = j;
 			}
+}
+
+static void
+MarkLightDirection(int i)
+{
+	int n1 = -1;
+	int n2 = -1;
+	FindNodesOfLink(i, n1, n2);
 	// What's going on here?
 	if(ThePaths.m_pathNodes[n1].numLinks <= ThePaths.m_pathNodes[n2].numLinks)
 		n1 = n2;
