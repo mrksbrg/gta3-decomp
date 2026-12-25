@@ -120,6 +120,30 @@ WanderAwayFromCar(CPed *ped)
 	ped->m_nLastPedState = PED_NONE;
 }
 
+static void
+ChooseWhatToDoOutside(CPed *ped, CVehicle *veh, bool &startedToRun)
+{
+	if (ped->bFleeAfterExitingCar && veh) {
+		FleeFromCar(ped, veh);
+		startedToRun = true;
+
+		// This is not a good way to do this...
+		ped->m_nLastPedState = PED_WANDER_PATH;
+
+	} else if (ped->bWanderPathAfterExitingCar) {
+		WanderAwayFromCar(ped);
+
+	} else if (ped->bGonnaKillTheCarJacker) {
+
+		// Kill objective is already given at this point.
+		ped->bGonnaKillTheCarJacker = false;
+		GoAfterCarJacker(ped, veh);
+		startedToRun = true;
+	} else if (IsIdleWithoutObjective(ped)) {
+		ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+	}
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -156,25 +180,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->RestorePreviousState();
 
 		veh = ped->m_pMyVehicle;
-		if (ped->bFleeAfterExitingCar && veh) {
-			FleeFromCar(ped, veh);
-			startedToRun = true;
-
-			// This is not a good way to do this...
-			ped->m_nLastPedState = PED_WANDER_PATH;
-
-		} else if (ped->bWanderPathAfterExitingCar) {
-			WanderAwayFromCar(ped);
-
-		} else if (ped->bGonnaKillTheCarJacker) {
-
-			// Kill objective is already given at this point.
-			ped->bGonnaKillTheCarJacker = false;
-			GoAfterCarJacker(ped, veh);
-			startedToRun = true;
-		} else if (IsIdleWithoutObjective(ped)) {
-			ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
-		}
+		ChooseWhatToDoOutside(ped, veh, startedToRun);
 	}
 #ifdef VC_PED_PORTS
 	else {
