@@ -1424,3 +1424,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
 2026-12-25,,P,CRegisteredCorona::Update,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CRegisteredCorona::Update differs
 2026-12-25,,D,RenderCorona,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: RenderCorona differs
+2026-12-25,,D,ProcessKillCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; IsActorPairSelected is new

@@ -376,6 +376,13 @@ ProcessDeleteActorCommand(void)
 	}
 }
 
+static bool
+IsActorPairSelected(void)
+{
+	return CSceneEdit::m_bActorSelected && CSceneEdit::m_bActor2Selected
+	       && CSceneEdit::m_nActor != -1 && CSceneEdit::m_nActor2 != -1 && CSceneEdit::m_nActor != CSceneEdit::m_nActor2;
+}
+
 static void
 ProcessKillCommand(void)
 {
@@ -385,7 +392,7 @@ ProcessKillCommand(void)
 	}
 	else if (!CSceneEdit::m_bActor2Selected) {
 		CSceneEdit::SelectActor2();
-		if (CSceneEdit::m_bActorSelected && CSceneEdit::m_bActor2Selected && CSceneEdit::m_nActor != -1 && CSceneEdit::m_nActor2 != -1 && CSceneEdit::m_nActor != CSceneEdit::m_nActor2) {
+		if (IsActorPairSelected()) {
 			CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, CSceneEdit::pActors[CSceneEdit::m_nActor2]);
 			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_KILL;
 			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = CSceneEdit::m_nActor;
@@ -424,13 +431,6 @@ StartGoto(void)
 	CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_GOTO;
 	CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nActorId = CSceneEdit::m_nActor;
 	CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_vecPosition = CSceneEdit::m_vecGotoPosition;
-}
-
-static bool
-IsActorPairSelected(void)
-{
-	return CSceneEdit::m_bActorSelected && CSceneEdit::m_bActor2Selected
-	       && CSceneEdit::m_nActor != -1 && CSceneEdit::m_nActor2 != -1 && CSceneEdit::m_nActor != CSceneEdit::m_nActor2;
 }
 
 static void
