@@ -146,3 +146,4 @@ src/vehicles/BoatRender.cpp,src/vehicles/Boat.cpp,c97d6bb17a
 src/vehicles/BoatSetup.cpp,src/vehicles/Boat.cpp,c97d6bb17a
 src/audio/sampman_milesChannels.cpp,src/audio/sampman_miles.cpp,a84c543209
 src/audio/sampman_milesBanks.cpp,src/audio/sampman_miles.cpp,5154ee2c59
+src/entities/PhysicalWallImpact.cpp,src/entities/PhysicalImpact.cpp,5576cd7e0f
