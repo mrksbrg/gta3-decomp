@@ -415,6 +415,23 @@ LoadPadButtonsAndBindings(void)
 	LoadBindings();
 }
 
+#ifdef DETECT_JOYSTICK_MENU
+#ifdef XINPUT
+static void
+FindConnectedJoysticks(XINPUT_STATE &xstate)
+{
+	for (int i = 0; i <= 3; i++) {
+		if (XInputGetState(i, &xstate) != ERROR_SUCCESS)
+			continue;
+		if (CPad::XInputJoy1 == -1)
+			CPad::XInputJoy1 = i;
+		else if (CPad::XInputJoy2 == -1 && i != CPad::XInputJoy1)
+			CPad::XInputJoy2 = i;
+	}
+}
+#endif
+#endif
+
 void LoadINIControllerSettings()
 {
 #ifdef DETECT_JOYSTICK_MENU
@@ -431,14 +448,7 @@ void LoadINIControllerSettings()
 			CPad::XInputJoy1 = storedJoy1;
 		}
 
-		for (int i = 0; i <= 3; i++) {
-			if (XInputGetState(i, &xstate) != ERROR_SUCCESS)
-				continue;
-			if (CPad::XInputJoy1 == -1)
-				CPad::XInputJoy1 = i;
-			else if (CPad::XInputJoy2 == -1 && i != CPad::XInputJoy1)
-				CPad::XInputJoy2 = i;
-		}
+		FindConnectedJoysticks(xstate);
 
 		// There is no plug event on XInput, so let's leave XInputJoy1/2 as 0/1 respectively, and hotplug will be possible.
 		if (CPad::XInputJoy1 == -1) {
