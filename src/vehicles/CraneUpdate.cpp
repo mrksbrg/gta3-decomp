@@ -245,6 +245,13 @@ HasLostCar(CCrane *crane)
 		) && FindPlayerPed()->m_pSeekTarget == crane->m_pVehiclePickedUp;
 }
 
+static bool
+IsReadyToLookForCar(CCrane *crane)
+{
+	return crane->GoTowardsTarget(crane->m_fPickupAngle, crane->m_fPickupDistance, crane->GetHeightToPickup()) &&
+		CTimer::GetTimeInMilliseconds() > crane->m_nTimeForNextCheck;
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -255,8 +262,7 @@ void CCrane::Update(void)
 		m_nCraneState != IDLE) {
 		switch (m_nCraneState) {
 		case IDLE:
-			if (GoTowardsTarget(m_fPickupAngle, m_fPickupDistance, GetHeightToPickup()) &&
-				CTimer::GetTimeInMilliseconds() > m_nTimeForNextCheck) {
+			if (IsReadyToLookForCar(this)) {
 				CWorld::AdvanceCurrentScanCode();
 #ifdef FIX_BUGS
 				int xstart = Max(0, CWorld::GetSectorIndexX(m_fPickupX1));
