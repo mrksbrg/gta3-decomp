@@ -95,6 +95,13 @@ MarkAsSeen(CEntity *ent)
 	return true;
 }
 
+static void
+RequestRoadIfNeeded(CEntity *ent)
+{
+	if(CRenderer::SetupEntityVisibility(ent) == VIS_STREAMME)
+		RequestModelUnlessPriority(ent);
+}
+
 void
 CRenderer::ScanSectorEntity(CEntity *ent)
 {
@@ -122,8 +129,7 @@ CRenderer::ScanSectorEntity(CEntity *ent)
 		CountRenderedEntity(ent);
 #endif
 	}else if(IsStreamableRoad(ent)){
-		if(SetupEntityVisibility(ent) == VIS_STREAMME)
-			RequestModelUnlessPriority(ent);
+		RequestRoadIfNeeded(ent);
 	}else{
 #ifndef MASTER
 		EntitiesNotRendered++;
