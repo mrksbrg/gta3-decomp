@@ -1161,6 +1161,22 @@ RideAlongIfDriven(CPed *ped)
 	}
 }
 
+static bool
+LeavesPlayerAlone(CPed *ped)
+{
+	if (ped->m_pedInObjective->IsPlayer()) {
+		CPlayerPed *player = FindPlayerPed();
+		if (ShouldLeavePlayerAlone(ped, player)) {
+
+			if (ped->m_nPedState != PED_ARREST_PLAYER)
+				ped->SetIdle();
+
+			return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1272,16 +1288,8 @@ CPed::ProcessObjective(void)
 				SetMoveState(PEDMOVE_STILL);
 				break;
 			}
-			if (m_pedInObjective->IsPlayer()) {
-				CPlayerPed *player = FindPlayerPed();
-				if (ShouldLeavePlayerAlone(this, player)) {
-
-					if (m_nPedState != PED_ARREST_PLAYER)
-						SetIdle();
-
-					break;
-				}
-			}
+			if (LeavesPlayerAlone(this))
+				break;
 			CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 			float wepRange = wepInfo->m_fRange;
 			float maxDistToKeep;
