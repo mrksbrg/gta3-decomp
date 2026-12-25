@@ -68,6 +68,19 @@ TurnPedToHeading(CPed *pPed)
 	pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
 }
 
+int8 CRunningScript::SetObjectHeading()
+{
+	CollectParameters(&m_nIp, 2);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	CWorld::Remove(pObject);
+	pObject->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+	pObject->GetMatrix().UpdateRW();
+	pObject->UpdateRwFrame();
+	CWorld::Add(pObject);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -552,17 +565,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_OBJECT_HEADING:
-	{
-		CollectParameters(&m_nIp, 2);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CWorld::Remove(pObject);
-		pObject->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
-		pObject->GetMatrix().UpdateRW();
-		pObject->UpdateRwFrame();
-		CWorld::Add(pObject);
-		return 0;
-	}
+		return SetObjectHeading();
 	case COMMAND_IS_PLAYER_TOUCHING_OBJECT:
 	{
 		CollectParameters(&m_nIp, 2);
