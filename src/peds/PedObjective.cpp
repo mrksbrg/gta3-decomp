@@ -1316,6 +1316,20 @@ CPed::DestroyCar(const CVector &distWithTarget)
 }
 
 void
+CPed::CatchTrain(void)
+{
+	if (m_carInObjective) {
+		SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_carInObjective);
+	} else {
+		CVehicle *trainToEnter = FindNearestTrain(this);
+		if (trainToEnter) {
+			m_carInObjective = trainToEnter;
+			m_carInObjective->RegisterReference((CEntity **) &m_carInObjective);
+		}
+	}
+}
+
+void
 CPed::ProcessObjective(void)
 {
 	if (CanClearObjective(this)) {
@@ -1643,18 +1657,8 @@ CPed::ProcessObjective(void)
 			HailTaxi(this);
 			break;
 		case OBJECTIVE_CATCH_TRAIN:
-		{
-			if (m_carInObjective) {
-				SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_carInObjective);
-			} else {
-				CVehicle *trainToEnter = FindNearestTrain(this);
-				if (trainToEnter) {
-					m_carInObjective = trainToEnter;
-					m_carInObjective->RegisterReference((CEntity **) &m_carInObjective);
-				}
-			}
+			CatchTrain();
 			break;
-		}
 		case OBJECTIVE_BUY_ICE_CREAM:
 			if (m_carInObjective) {
 				if (m_nPedState != PED_FLEE_ENTITY && m_nPedState != PED_BUY_ICECREAM)
