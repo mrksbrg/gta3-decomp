@@ -57,6 +57,15 @@ CPointLights::AddLight(uint8 type, CVector coors, CVector dir, float radius, flo
 	}
 }
 
+static void
+FadeIntensityWithDistance(float distNorm, float &intensity)
+{
+	if(distNorm < 0.5f)
+		intensity = 1.0f;
+	else
+		intensity = 1.0f - (distNorm - 0.5f)/(1.0f - 0.5f);
+}
+
 float
 CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 {
@@ -91,10 +100,7 @@ CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 
 		float intensity;
 		// distance fade
-		if(distNorm < 0.5f)
-			intensity = 1.0f;
-		else
-			intensity = 1.0f - (distNorm - 0.5f)/(1.0f - 0.5f);
+		FadeIntensityWithDistance(distNorm, intensity);
 
 		if(!(distance != 0.0f))
 			continue;
