@@ -410,11 +410,9 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
-		if(HasMovingSequence(*node)){
-			if((*node)->association->HasTranslation()){
-				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-				AddXYTranslation(*node, vec, curx, cury);
-			}
+		if(IsTranslated(*node)){
+			(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
+			AddXYTranslation(*node, vec, curx, cury);
 		}
 
 	for(node = updateData->nodes; *node; node++){
