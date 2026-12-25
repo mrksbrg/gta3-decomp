@@ -215,10 +215,10 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 	}
 }
 
-void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCollectiveCarCommand(int32 command)
 {
-	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_CAR_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_CAR_2D:
@@ -229,6 +229,14 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 		b3D = true;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCollectiveCarCommand(command);
 	CollectParameters(pIp, b3D ? 6 : 5);
 	CVehicle* pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	script_assert(pTarget);
