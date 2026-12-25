@@ -90,10 +90,16 @@ RegisterLightCorona(uint32 id, const CVector &pos, uint8 r, uint8 g)
 		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 }
 
+static bool
+IsLightBroken(CEntity *ent)
+{
+	return ent->GetUp().z < 0.96f || ent->bRenderDamaged;
+}
+
 void
 CTrafficLights::DisplayActualLight(CEntity *ent)
 {
-	if(ent->GetUp().z < 0.96f || ent->bRenderDamaged)
+	if(IsLightBroken(ent))
 		return;
 
 	int phase = GetLightForCars(ent);
