@@ -68,6 +68,17 @@ LoadTextureFile(char *line, RwTexDictionary *savedTxd)
 	POP_MEMID();
 }
 
+static void
+LoadLevelCollision(char *line, eLevelName savedLevel)
+{
+	int level;
+	sscanf(line+8, "%d", &level);
+	CGame::currLevel = (eLevelName)level;
+	LoadingScreenLoadingFile(line+10);
+	CFileLoader::LoadCollisionFile(line+10);
+	CGame::currLevel = savedLevel;
+}
+
 void
 CFileLoader::LoadLevel(const char *filename)
 {
@@ -109,12 +120,7 @@ CFileLoader::LoadLevel(const char *filename)
 		}else if(strncmp(line, "TEXDICTION", 10) == 0){
 			LoadTextureFile(line, savedTxd);
 		}else if(strncmp(line, "COLFILE", 7) == 0){
-			int level;
-			sscanf(line+8, "%d", &level);
-			CGame::currLevel = (eLevelName)level;
-			LoadingScreenLoadingFile(line+10);
-			LoadCollisionFile(line+10);
-			CGame::currLevel = savedLevel;
+			LoadLevelCollision(line, savedLevel);
 		}else if(strncmp(line, "MODELFILE", 9) == 0){
 			LoadingScreenLoadingFile(line + 10);
 			LoadModelFile(line + 10);
