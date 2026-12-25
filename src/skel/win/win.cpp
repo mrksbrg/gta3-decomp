@@ -755,6 +755,18 @@ DisableScreenSaver(STICKYKEYS &SavedStickyKeys)
 	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &NewStickyKeys, SPIF_SENDCHANGE);
 }
 
+static void
+LoadControlSettings(void)
+{
+	int32 gta3set = CFileMgr::OpenFile("gta3.set", "r");
+
+	if ( gta3set )
+	{
+		ControlsManager.LoadSettings(gta3set);
+		CFileMgr::CloseFile(gta3set);
+	}
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -921,13 +933,7 @@ WinMain(HINSTANCE instance,
 		int connectedPadButtons = ControlsManager.ms_padButtonsInited;
 #endif
 
-		int32 gta3set = CFileMgr::OpenFile("gta3.set", "r");
-
-		if ( gta3set )
-		{
-			ControlsManager.LoadSettings(gta3set);
-			CFileMgr::CloseFile(gta3set);
-		}
+		LoadControlSettings();
 		
 		CFileMgr::SetDir("");
 
