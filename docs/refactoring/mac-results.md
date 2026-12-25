@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-25 14:33 NEW RUNS AND TOOLS, take them from campaign/win-01 (files only, no merge): 162 runs now, s102 to s106 are new (signs, effects and glass, onlookers, followers, scraping along peds). They execute 445 more places, most in `Glass.cpp` (99), `ParticleObject.cpp` (98), `Fluff.cpp` (95), `PedAI.cpp` (80) and `PedFight.cpp` (30), and in files split off them. Both maps know them. s102 (signs) is played, but does not count as proof. TWO PLACES THAT s105 EXECUTES ARE NOT USED BY ANY RUN: the condition in `PedLeader.cpp` for a follower who leaves the car, and the 3000 ms wait in `PedFormation.cpp`: no step may rest on them. `logic.py` had a fault (functions that take a reference could count as harmless); it is repaired, and no accepted step has to be undone.
 - 2026-12-25 14:12 PASSED: campaign/lap2-19 at c934013ff9 and campaign/mac-pr-05 at d373cef3b2, merged together with master 377fd708f7, 157 of 157
 - 2026-12-25 13:38 NOT READY: campaign/mac-05 at 0affe3113de25ecd8a77fc06660f2fd1692b7faa passed 157 of 157, but holds the commits to undo above or below this line
 - 2026-12-25 13:24 FAILED: undo dc83ed36fb8afd76c1d4b1a056955edc5c1877c6, src/renderer/WaterLevel.cpp:96 is in a function that changed, and the code of this build may have moved past it: #ifdef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevel.cpp with MASTER on: CWaterLevel::WriteWaterBlocks is new

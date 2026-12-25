@@ -118,6 +118,18 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `brawl`: every 100 frames a ped fights with bare hands, with or without an order to attack the other, who
     is held where one move is chosen: near, far, on the ground or dead. The kinds of peds may use different moves.
     The last eleven keep the player from getting in or out of a car by himself.
+    `signs`: every 60 frames the city's signs with running text and its clocks stand in front of the camera, near
+    and far, with another weather, hour and language and more of the city open; the player goes on as usual.
+    `effects`: every 30 frames another lasting particle effect starts in front of the camera, one after another
+    in several sizes and directions;
+    `glass`: every 70 frames a window stands near the player and breaks or cracks, by a hit, shots or an explosion.
+    `scrape`: in the first 1080 frames, every 30 frames a ped or an object moves past another one, and the friction
+    between them is calculated with a loose or a tight limit;
+    `onlook`: every 300 frames ten peds around the player investigate one event each: a fire with and without a
+    camera, a dead ped, an accident or a stall; some have to walk or run there first;
+    `follow`: every 70 frames a ped follows a leader, who waits, walks, fights, drives, dies or gets out of sight;
+    these three keep the player from getting in or out of a car by himself, and add the animations of one ped (the
+    one that moves, looks or follows) to the world column.
     With `runover`, `bullets`, `shots` and `brawl` the world column also holds the animations of the ped that is hit
     or shot, or fights, because nothing else in the trace says how a dead ped lies.
     `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
