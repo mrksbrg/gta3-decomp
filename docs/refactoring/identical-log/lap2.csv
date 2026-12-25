@@ -2706,3 +2706,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp src/vehicles/CarGen.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
 2026-12-25,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::StandGuardAtSpot,src/peds/PedGuardObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::ReactToPointGun,src/peds/PedReact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedReact.cpp: CPed::ReactToPointGun differs; __real@447a0000 is new; __real@44fa0000 is new

@@ -201,6 +201,21 @@ PutHandsUp(CPed *ped, CPed *pedWithGun, int &waitTime)
 	}
 }
 
+static bool
+DucksAsCop(CPed *ped, CPed *pedWithGun)
+{
+	if (ped->m_nPedType == PEDTYPE_COP) {
+		if (pedWithGun->IsPlayer()) {
+			((CPlayerPed*)pedWithGun)->m_pWanted->SetWantedLevelNoDrop(2);
+			if (ped->bCrouchWhenShooting || ped->bKindaStayInSamePlace) {
+				ped->SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -225,15 +240,8 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
 		WarnGangOrColleagues(this, pedWithGun);
 
-		if (m_nPedType == PEDTYPE_COP) {
-			if (pedWithGun->IsPlayer()) {
-				((CPlayerPed*)pedWithGun)->m_pWanted->SetWantedLevelNoDrop(2);
-				if (bCrouchWhenShooting || bKindaStayInSamePlace) {
-					SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
-					return;
-				}
-			}
-		}
+		if (DucksAsCop(this, pedWithGun))
+			return;
 
 		if (PutsHandsUp(this, pedWithGun)) {
 			PutHandsUp(this, pedWithGun, waitTime);
