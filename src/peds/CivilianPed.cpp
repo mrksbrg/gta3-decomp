@@ -289,6 +289,27 @@ ResetSexFrequency(void)
 		CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 250;
 }
 
+static void
+StandWithNearPeds(CCivilianPed *civilian)
+{
+	int pedsInSameState = 0;
+	civilian->Idle();
+	for (int i = 0; i < civilian->m_numNearPeds; ++i) {
+		CPed *nearPed = civilian->m_nearPeds[i];
+		if (nearPed->m_nPedType == civilian->m_nPedType && nearPed->m_nPedState == PED_UNKNOWN) {
+			++pedsInSameState;
+		}
+	}
+	if (pedsInSameState < 5) {
+		for (int j = 0; j < civilian->m_numNearPeds; ++j) {
+			CPed *nearPed = civilian->m_nearPeds[j];
+			if (nearPed->m_nPedType == civilian->m_nPedType && nearPed->m_nPedState == PED_WANDER_PATH) {
+				nearPed->SetPedState(PED_UNKNOWN);
+			}
+		}
+	}
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -372,22 +393,7 @@ CCivilianPed::ProcessControl(void)
 			break;
 		case PED_UNKNOWN:
 		{
-			int pedsInSameState = 0;
-			Idle();
-			for (int i = 0; i < m_numNearPeds; ++i) {
-				CPed *nearPed = m_nearPeds[i];
-				if (nearPed->m_nPedType == m_nPedType && nearPed->m_nPedState == PED_UNKNOWN) {
-					++pedsInSameState;
-				}
-			}
-			if (pedsInSameState < 5) {
-				for (int j = 0; j < m_numNearPeds; ++j) {
-					CPed *nearPed = m_nearPeds[j];
-					if (nearPed->m_nPedType == m_nPedType && nearPed->m_nPedState == PED_WANDER_PATH) {
-						nearPed->SetPedState(PED_UNKNOWN);
-					}
-				}
-			}
+			StandWithNearPeds(this);
 			break;
 		}
 		case PED_DRIVING:
