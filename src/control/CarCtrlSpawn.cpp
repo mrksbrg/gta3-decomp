@@ -395,6 +395,14 @@ AddCarToTraffic(CAutomobile *pVehicle, int carClass)
 		CCarCtrl::LastTimeLawEnforcerCreated = CTimer::GetTimeInMilliseconds();
 }
 
+static void
+SetFirstRouteNodes(CAutomobile *pVehicle, int32 curNodeId, int32 nextNodeId)
+{
+	pVehicle->AutoPilot.m_nPrevRouteNode = 0;
+	pVehicle->AutoPilot.m_nCurrentRouteNode = curNodeId;
+	pVehicle->AutoPilot.m_nNextRouteNode = nextNodeId;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -450,9 +458,7 @@ CCarCtrl::GenerateOneRandomCar()
 		/* Also not spawning bikes but they don't exist in final game. */
 		return;
 	CAutomobile* pVehicle = new CAutomobile(carModel, RANDOM_VEHICLE);
-	pVehicle->AutoPilot.m_nPrevRouteNode = 0;
-	pVehicle->AutoPilot.m_nCurrentRouteNode = curNodeId;
-	pVehicle->AutoPilot.m_nNextRouteNode = nextNodeId;
+	SetFirstRouteNodes(pVehicle, curNodeId, nextNodeId);
 	switch (carClass) {
 	case POOR:
 	case RICH:
