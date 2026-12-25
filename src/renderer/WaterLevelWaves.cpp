@@ -207,6 +207,22 @@ RenderAndDestroyAtomic(RpAtomic *atomic, RwV3d &pos, RwFrame *frame)
 	RwFrameDestroy(frame);
 }
 
+static void
+RenderAtomicAt(RpAtomic *atomic, float fX, float fY, float fZ)
+{
+	RwV3d pos = { 0.0f, 0.0f, 0.0f };
+
+	pos.x = fX;
+	pos.y = fY;
+	pos.z = fZ;
+	
+	ASSERT( atomic != nil );
+	
+	RwFrameTranslate(RpAtomicGetFrame(atomic), &pos, rwCOMBINEREPLACE);
+	
+	RpAtomicRender(atomic);
+}
+
 void
 CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
 {
@@ -315,17 +331,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 	}
 	else
 	{
-		RwV3d pos = { 0.0f, 0.0f, 0.0f };
-
-		pos.x = fX;
-		pos.y = fY;
-		pos.z = fZ;
-		
-		ASSERT( ms_pWavyAtomic != nil );
-		
-		RwFrameTranslate(RpAtomicGetFrame(ms_pWavyAtomic), &pos, rwCOMBINEREPLACE);
-		
-		RpAtomicRender(ms_pWavyAtomic);
+		RenderAtomicAt(ms_pWavyAtomic, fX, fY, fZ);
 	}
 }
 
