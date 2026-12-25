@@ -107,6 +107,30 @@ LimitSpringRatio(CAutomobile *car, int wheel)
 		car->m_aSuspensionSpringRatio[wheel] = 1.0f;
 }
 
+static void
+TakeNormalColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normalColModel, CColModel *specialColModel)
+{
+	int i;
+	float wheelPositions[4];
+
+	if(specialColModel != nil)	// this is always true
+		for(i = 0; i < 4; i++)
+			wheelPositions[i] = specialColModel->lines[i].p0.z - car->m_aSuspensionSpringRatio[i]*car->m_aSuspensionLineLength[i];
+	for(i = 0; i < 4; i++){
+		car->m_aSuspensionSpringLength[i] = car->pHandling->fSuspensionUpperLimit - car->pHandling->fSuspensionLowerLimit;
+		car->m_aSuspensionLineLength[i] = normalColModel->lines[i].p0.z - normalColModel->lines[i].p1.z;
+		car->m_aSuspensionSpringRatio[i] = (normalColModel->lines[i].p0.z - wheelPositions[i]) / car->m_aSuspensionLineLength[i];
+		LimitSpringRatio(car, i);
+	}
+
+	PlayReturnToNormal(car);
+
+	if(playerInfo->m_pVehicleEx == car)
+		playerInfo->m_pVehicleEx = nil;
+	car->bUsingSpecialColModel = false;
+	car->m_hydraulicState = 0;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -123,22 +147,7 @@ CAutomobile::HydraulicControl(void)
 
 		if(!bUsingSpecialColModel)
 			return;
-		if(specialColModel != nil)	// this is always true
-			for(i = 0; i < 4; i++)
-				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
-		for(i = 0; i < 4; i++){
-			m_aSuspensionSpringLength[i] = pHandling->fSuspensionUpperLimit - pHandling->fSuspensionLowerLimit;
-			m_aSuspensionLineLength[i] = normalColModel->lines[i].p0.z - normalColModel->lines[i].p1.z;
-			m_aSuspensionSpringRatio[i] = (normalColModel->lines[i].p0.z - wheelPositions[i]) / m_aSuspensionLineLength[i];
-			LimitSpringRatio(this, i);
-		}
-
-		PlayReturnToNormal(this);
-
-		if(playerInfo->m_pVehicleEx == this)
-			playerInfo->m_pVehicleEx = nil;
-		bUsingSpecialColModel = false;
-		m_hydraulicState = 0;
+		TakeNormalColModel(this, playerInfo, normalColModel, specialColModel);
 		return;
 	}
 
