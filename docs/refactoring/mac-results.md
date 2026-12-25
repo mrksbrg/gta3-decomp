@@ -291,6 +291,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:56 IDENTICAL `f637621b0130e4f061ba47b4c408cdfa55f61844` refactor(Script5Collective): simplify CRunningScript::LocateCollectivePlayerCommand
 - 2026-12-25 10:56 IDENTICAL `4e06ca916acafbeb5674e706469d9e063698cf77` refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCarCommand
 - 2026-12-25 10:56 IDENTICAL `72ac5976fb497508ddaeb83d6e49e66dd55e8c08` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand
 - 2026-12-25 10:55 NOT IDENTICAL `89f17d36ba844c1e4f2bbba5335794d69a5d2e25` refactor(WaterLevelRender): simplify CWaterLevel::RenderWater: src/renderer/WaterLevelRender.cpp:319 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevelRender.cpp with FIX_BUGS off: CWaterLevel::RenderWater differs
