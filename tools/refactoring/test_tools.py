@@ -703,6 +703,34 @@ class Settings(unittest.TestCase):
         # a change in another function than the one with the #if needs no other setting
         self.assertNotIn("other settings", go(f % off + "void G(int a)\n{\n" + one + "}\n", f % off + helper + "void G(int a)\n{\n" + one.replace("a > 1 && a < 9", "In(a)") + "}\n"))
 
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_same_line_further_down(self):
+        """A helper takes its #if past another function's. The file has more lines with the same text, one of
+        them its last #endif, and none of those may be taken for the one that moved."""
+        part = "#ifndef FIX\n\tB(%s);\n#endif\n"
+        first = "static void First(int a)\n{\n\tA(2);\n" + part % "a" + "}\n\n"
+        body = "void G(int a)\n{\n" + part % "7" + "\tC(a);\n%s}\n"
+        last = "\nvoid Z(int a)\n{\n" + part % "a" + "\tC(a + 1);\n}\n"
+        file = "#ifndef OTHER\n" + first + "%s" + body + last + "#endif\n"
+        file = file.replace("\tC(a);\n", "\tFirst(a);\n\tC(a);\n")
+        helper = "static void Help(int a)\n{\n\tA(a);\n" + part + "}\n\n"
+
+        def go(inside, more="", after=None, arguments="a"):
+            old = file % ("", "\tA(a);\n" + part % "a")
+            new = file % (more + helper % inside, "\tHelp(%s);\n" % arguments)
+            return self.go(old, after(new) if after else new)
+        self.assertEqual(go("a"), (True, "", "the same with 3 other settings of FIX, OTHER"))
+        # planted: other code behind the #if, a condition turned round, a block left behind or doubled
+        self.assertIn("not the same code in src/x/a.cpp with FIX off", go("a + 1")[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace(helper % "a", (helper % "a").replace("ifndef", "ifdef")))[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace(part % "7", ""))[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace("\tHelp(a);\n", "\tHelp(a);\n" + part % "a"))[1])
+        # planted: the line outside the functions is another one, or has another place
+        for word in ("#ifdef OTHER", "#ifndef PORT"):
+            self.assertIn("outside the changed functions", go("a", after=lambda t: t.replace("#ifndef OTHER", word))[1])
+        moved = go("a", after=lambda t: t.replace("#ifndef OTHER\n" + first, first + "#ifndef OTHER\n"))
+        self.assertIn("outside the changed functions", moved[1])  # First() is compiled with OTHER on now
+
     def test_too_many(self):
         conditions = ["defined(S%d)" % i for i in range(6)]
         with self.assertRaises(settings.identical.Refused):
@@ -952,6 +980,52 @@ class Series(unittest.TestCase):
                     self.assertEqual(open(os.path.join(d, files[0])).read() == before[files[0]], result == "undone")
                     self.assertEqual(os.path.exists(os.path.join(d, header)), result == "kept")
             for folder, _, names in os.walk(d):  # git's objects are read-only, and then Windows deletes none
+                for n in names:
+                    os.chmod(os.path.join(folder, n), 0o600)
+
+
+class SeriesWithMember(unittest.TestCase):
+    """A class is declared in a header with another name than the file of the series."""
+
+    def test_the_line_of_a_member_function(self):
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git"] + list(a), cwd=d, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # noqa: E731
+            put = lambda f, t: (os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True), identical.write(os.path.join(d, f), t))  # noqa: E731
+            git("init", "-q")
+            for k, v in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
+                git("config", k, v)
+            code, header, other = "src/v/MenuDraw.cpp", "src/v/Menu.h", "src/v/Bus.cpp"
+            put(code, Members.OLD)
+            put(header, Members.HEAD)
+            put(other, "int x;\n")
+            put("vendor/x.h", "int y;\n")
+            put("tools/refactoring/members.py", "")  # the rule is there: members.of() asks for it
+            git("add", ".")
+            git("commit", "-q", "-m", "start")
+            line = Members.HEAD.replace(Members.LINE, Members.LINE + "\tvoid DrawRow();\n")
+            with mock.patch.object(machine, "REPO", d), mock.patch.object(guard, "REPO", d), mock.patch.object(machine, "LANE", "win"):
+                for now, result in ((7.0, "undone"), (8.5, "kept")):
+                    sid = series.do_open(code, "function CMenu::Draw", 8.0)["id"]
+                    ask = lambda head, new=Members.NEW, more=(), name="CMenu::Draw": (  # noqa: E731
+                        put(header, head), put(code, new), series.problem(sid, name, [code, header] + list(more)))[-1]
+                    # planted: the header changes by something else, or by more than the one line
+                    for wrong in (Members.HEAD.replace("int m_nRow", "long m_nRow"), Members.HEAD.replace(Members.LINE, Members.LINE + "\tint m_nMore;\n"),
+                                  line.replace("int m_nRow", "long m_nRow"), line.replace("\tvoid DrawRow", "\tvirtual void DrawRow"),
+                                  line.replace("DrawRow();\n", "DrawRow();\n\tvoid DrawAll();\n"), Members.HEAD.replace("\tint Fade(int a);\n", "\tint Fade(int a);\n\tvoid DrawRow();\n")):
+                        self.assertIn("not " + header, ask(wrong) or "accepted", wrong)
+                    # planted: it is not called, not defined, or a third file comes along
+                    self.assertIn("not " + header, ask(line, Members.NEW.replace("\tDrawRow();\n", "\t;\n")) or "accepted")
+                    self.assertIn("not " + header, ask(line, Members.OLD) or "accepted", "declared, not defined")
+                    self.assertIn("not " + other, ask(line, more=[other]) or "accepted")
+                    self.assertIsNone(ask(line))
+                    self.assertIn("is open in", series.problem(None, "CMenu::Draw", [code, header]))
+                    git("add", "src")
+                    git("commit", "-q", "-m", "step\n\nSeries: " + sid)
+                    row = series.do_close(now)
+                    self.assertEqual((row["result"], row["steps"]), (result, "1"))
+                    text = open(os.path.join(d, header)).read()
+                    self.assertEqual(text, Members.HEAD if result == "undone" else line)
+            for folder, _, names in os.walk(d):
                 for n in names:
                     os.chmod(os.path.join(folder, n), 0o600)
 

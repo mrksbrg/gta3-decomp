@@ -34,7 +34,8 @@ python tools/refactoring/series.py close
 - One goal, stated when it is opened: `--function`, one function with the helpers extracted
   from it, or `--smell "..."`, one named smell, such as one duplicated block.
 - One file, at most 20 steps, one open series per lane. While it is open, change that file
-  only through it. A step that raises the score by itself needs no series.
+  only through it. A step may also add the one line that declares its new member function (Recipe E,
+  point 2) to a header with another name. A step that raises the score by itself needs no series.
 - `close` keeps the series if the file's score is higher than at the opening. Otherwise it
   reverts every step. Both outcomes are results: never delete a failed attempt.
 - An open series is never merged into `campaign/win-01`. An undone one may be, with its
@@ -717,3 +718,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 10:15 | win | Executed is not used: a line whose result no run reads counts as not executed. | Found in the camera code by lane lap1 (`CamHeight`). |
 | 2026-12-25 11:50 | win | Two more runs (144 in all): attacks beside peds who lie, get up, stand or are dead (`floor`), and passengers who change seats to make room (`seats`). The run with `zones` is stricter and has a new baseline. The newer coverage map is that of 7a4464be. | They execute 112 more places in the code (56,569 to 56,681 of 78,806), most of them in `PedFight.cpp` and `Vehicle.cpp`. Each repeats exactly and notices a planted fault. |
 | 2026-12-25 12:20 | win | Identical code: a step in a function that holds an `#if` is compared under the other settings too, also when none of the switched-off lines changed. Recipe M: `step.py` counts the parameters of the new helper (at most four). | A step could move code past a switched-off block unseen if it changed something else in the file as well. Six planted steps of this kind were accepted before and are refused now. The earlier steps of all lanes are being judged again. |
+| 2026-12-25 12:50 | lap1 | A series may declare its helper in a class header with another name, by the one line that Recipe E, point 2, allows (`series.py`). Other settings: when nothing changed outside the changed functions, only the lines inside them are compared (`settings.py`). | `CMenuManager` is declared in `Frontend.h`, so no menu file could have a series with a member function. A helper that took its `#if` past another line with the same text was refused, because the wrong `#endif` was taken for the moved one. Planted: ten other header changes or steps, and seven wrong forms of a moved block, all refused. |
