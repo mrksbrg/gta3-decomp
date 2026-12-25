@@ -665,6 +665,7 @@ public:
 	bool FindBestCoordsFromNodes(CVector, CVector*);
 	void Wait(void);
 	void ProcessObjective(void);
+	void GuardAgainstIntruder(const CVector &distWithTarget);
 	bool SeekFollowingPath(CVector*);
 	void Flee(void);
 	void FollowPath(void);
