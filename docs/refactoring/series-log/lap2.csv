@@ -456,3 +456,4 @@ lap2-454,src/peds/PedAttack.cpp,smell smell CPed::Attack is long and nested,2026
 lap2-455,src/peds/PedFightHit.cpp,smell smell CPed::StartFightDefend is long and nested,2026-12-25 21:06,353027380d,7.29,3,2026-12-25 21:09,17bbe6bfb2,8.25,kept
 lap2-456,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is long and nested,2026-12-25 21:09,12579f8739,8.56,1,2026-12-25 21:10,ab25469e8e,9.38,kept
 lap2-457,src/peds/PedReact.cpp,smell smell CPed::ReactToPointGun is long and nested,2026-12-25 21:11,ca2efd0d92,8.93,1,2026-12-25 21:11,a4a2014e5e,9.09,kept
+lap2-458,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is long and nested,2026-12-25 21:12,7387776e12,8.21,,,,,open
