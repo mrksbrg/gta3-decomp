@@ -189,4 +189,4 @@ lap1-183,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadi
 lap1-184,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 16:31,0070da54e0,3.72,4,2026-12-25 16:31,d6a28f71e4,3.75,kept
 lap1-185,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-25 16:38,b4f3374917,7.08,3,2026-12-25 16:39,f0642ca501,7.59,kept
 lap1-186,src/control/GameLogic.cpp,function CGameLogic::Update,2026-12-25 16:48,e0afdb9688,7.81,13,2026-12-25 16:53,1c4c77d785,10.0,kept
-lap1-187,src/renderer/ParticleUpdate.cpp,function CParticle::Update,2026-12-25 16:57,e8eff5c08e,6.36,,,,,open
+lap1-187,src/renderer/ParticleUpdate.cpp,function CParticle::Update,2026-12-25 16:57,e8eff5c08e,6.36,2,2026-12-25 16:58,a80f3f17a4,6.36,undone
