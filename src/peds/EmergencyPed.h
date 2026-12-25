@@ -35,6 +35,7 @@ public:
 	bool InRange(CPed*);
 	void ProcessControl(void);
 	void FiremanAI(void);
+	void DetermineNextState(CAccident *&nearestAccident, float &distToEmergency, CVector &headPos, CVector &midPos);
 	void MedicAI(void);
 };
 #ifndef PED_SKIN

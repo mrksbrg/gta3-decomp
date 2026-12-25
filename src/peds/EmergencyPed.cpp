@@ -380,6 +380,36 @@ IsPatientWell(CPed *patient)
 }
 
 void
+CEmergencyPed::DetermineNextState(CAccident *&nearestAccident, float &distToEmergency, CVector &headPos, CVector &midPos)
+{
+	nearestAccident = gAccidentManager.FindNearestAccident(GetPosition(), &distToEmergency);
+	if (nearestAccident) {
+		if (nearestAccident != m_pAttendedAccident || m_nPedState != PED_SEEK_POS) {
+			m_pRevivedPed = nearestAccident->m_pVictim;
+			m_pRevivedPed->RegisterReference((CEntity**)&m_pRevivedPed);
+			if (!InRange(m_pRevivedPed)) {
+				m_nEmergencyPedState = EMERGENCY_PED_STOP;
+				return;
+			}
+			m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
+			m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
+			SetSeek((headPos + midPos) * 0.5f, nearestAccident->m_nMedicsPerformingCPR * 0.5f + 1.0f);
+			SetObjective(OBJECTIVE_NONE);
+			bIsRunning = true;
+			--m_pAttendedAccident->m_nMedicsAttending;
+			++nearestAccident->m_nMedicsAttending;
+			m_pAttendedAccident = nearestAccident;
+		}
+	} else {
+		m_nEmergencyPedState = EMERGENCY_PED_STOP;
+		bIsRunning = false;
+	}
+	if (distToEmergency < 5.0f) {
+		ComeNearPatient(this, distToEmergency);
+	}
+}
+
+void
 CEmergencyPed::MedicAI(void)
 {
 	float distToEmergency;
@@ -432,31 +462,7 @@ CEmergencyPed::MedicAI(void)
 				}
 				break;
 			case EMERGENCY_PED_DETERMINE_NEXT_STATE:
-				nearestAccident = gAccidentManager.FindNearestAccident(GetPosition(), &distToEmergency);
-				if (nearestAccident) {
-					if (nearestAccident != m_pAttendedAccident || m_nPedState != PED_SEEK_POS) {
-						m_pRevivedPed = nearestAccident->m_pVictim;
-						m_pRevivedPed->RegisterReference((CEntity**)&m_pRevivedPed);
-						if (!InRange(m_pRevivedPed)) {
-							m_nEmergencyPedState = EMERGENCY_PED_STOP;
-							break;
-						}
-						m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
-						m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-						SetSeek((headPos + midPos) * 0.5f, nearestAccident->m_nMedicsPerformingCPR * 0.5f + 1.0f);
-						SetObjective(OBJECTIVE_NONE);
-						bIsRunning = true;
-						--m_pAttendedAccident->m_nMedicsAttending;
-						++nearestAccident->m_nMedicsAttending;
-						m_pAttendedAccident = nearestAccident;
-					}
-				} else {
-					m_nEmergencyPedState = EMERGENCY_PED_STOP;
-					bIsRunning = false;
-				}
-				if (distToEmergency < 5.0f) {
-					ComeNearPatient(this, distToEmergency);
-				}
+				DetermineNextState(nearestAccident, distToEmergency, headPos, midPos);
 				break;
 			case EMERGENCY_PED_START_CPR:
 				if (IsRevivedOrGone(m_pRevivedPed)) {
