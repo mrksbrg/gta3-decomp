@@ -239,6 +239,32 @@ CPickup::TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, boo
 	m_bRemoved = true;
 }
 
+void
+CPickup::ArmNauticalMine(float &waterLevel)
+{
+	if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
+		m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
+
+	m_pObject->GetMatrix().UpdateRW();
+	m_pObject->UpdateRwFrame();
+
+	bool touched = false;
+	for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
+		CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 1.5f)) {
+			touched = true;
+#ifdef FIX_BUGS
+			break;
+#endif
+		}
+	}
+
+	if (!touched) {
+		m_eType = PICKUP_NAUTICAL_MINE_ARMED;
+		m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
+	}
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -341,30 +367,8 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 			}
 			break;
 		case PICKUP_NAUTICAL_MINE_INACTIVE:
-		{
-			if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
-				m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
-
-			m_pObject->GetMatrix().UpdateRW();
-			m_pObject->UpdateRwFrame();
-
-			bool touched = false;
-			for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
-				CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
-				if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 1.5f)) {
-					touched = true;
-#ifdef FIX_BUGS
-					break;
-#endif
-				}
-			}
-
-			if (!touched) {
-				m_eType = PICKUP_NAUTICAL_MINE_ARMED;
-				m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
-			}
+			ArmNauticalMine(waterLevel);
 			break;
-		}
 		case PICKUP_NAUTICAL_MINE_ARMED:
 			if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
 				m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
