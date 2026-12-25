@@ -341,10 +341,36 @@ cAudioManager::ProcessShopLoop()
 }
 
 void
-cAudioManager::ProcessShopScriptObject(uint8 sound)
+cAudioManager::ProcessShopTill()
 {
 	uint32 time;
 	int32 rand;
+
+	time = CTimer::GetTimeInMilliseconds();
+	if (!(time > gShopNextTime))
+		return;
+
+	m_sQueueSample.m_nVolume = ComputeVolume(SHOP_TILL_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	rand = m_anRandomTable[1] & 1;
+	m_sQueueSample.m_nSampleIndex = rand + SFX_SHOP_TILL_1;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SHOP;
+	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+	m_sQueueSample.m_nCounter = rand + 1;
+	SetPedCommentSample(this);
+	SET_EMITTING_VOLUME(SHOP_TILL_VOLUME);
+	RESET_LOOP_OFFSETS
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+	gShopNextTime = time + 3000 + m_anRandomTable[3] % 7000;
+}
+
+void
+cAudioManager::ProcessShopScriptObject(uint8 sound)
+{
 	float distSquared;
 	float maxDistSquared;
 
@@ -371,26 +397,7 @@ cAudioManager::ProcessShopScriptObject(uint8 sound)
 #endif
 	m_sQueueSample.m_fDistance = Sqrt(distSquared);
 	ProcessShopLoop();
-	time = CTimer::GetTimeInMilliseconds();
-	if (!(time > gShopNextTime))
-		return;
-
-	m_sQueueSample.m_nVolume = ComputeVolume(SHOP_TILL_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-	if (!(m_sQueueSample.m_nVolume > 0))
-		return;
-
-	rand = m_anRandomTable[1] & 1;
-	m_sQueueSample.m_nSampleIndex = rand + SFX_SHOP_TILL_1;
-	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SHOP;
-	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-	m_sQueueSample.m_nCounter = rand + 1;
-	SetPedCommentSample(this);
-	SET_EMITTING_VOLUME(SHOP_TILL_VOLUME);
-	RESET_LOOP_OFFSETS
-	m_sQueueSample.m_bReverb = TRUE;
-	SET_SOUND_REFLECTION(FALSE);
-	AddSampleToRequestedQueue();
-	gShopNextTime = time + 3000 + m_anRandomTable[3] % 7000;
+	ProcessShopTill();
 }
 
 void
