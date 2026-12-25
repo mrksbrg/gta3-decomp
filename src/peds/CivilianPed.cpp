@@ -235,6 +235,18 @@ CCivilianPed::CivilianAI(void)
 	}
 }
 
+static void
+PayHooker(void)
+{
+	int playerMoney = CWorld::Players[CWorld::PlayerInFocus].m_nMoney;
+	if (playerMoney <= 1) {
+		CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 250;
+	} else {
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, playerMoney - 1);
+	}
+	CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime = CTimer::GetTimeInMilliseconds() + 1000;
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -403,13 +415,7 @@ CCivilianPed::ProcessControl(void)
 			}
 
 			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime) {
-				int playerMoney = CWorld::Players[CWorld::PlayerInFocus].m_nMoney;
-				if (playerMoney <= 1) {
-					CWorld::Players[CWorld::PlayerInFocus].m_nSexFrequency = 250;
-				} else {
-					CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, playerMoney - 1);
-				}
-				CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime = CTimer::GetTimeInMilliseconds() + 1000;
+				PayHooker();
 			}
 			break;
 		default:
