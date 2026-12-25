@@ -341,6 +341,15 @@ TakeWheelOfBoat(CPed *ped, CVehicle *veh)
 	ped->StopNonPartialAnims();
 }
 
+static void
+StopSimpleCar(CVehicle *veh)
+{
+	if (veh->GetStatus() == STATUS_SIMPLE) {
+		veh->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+		veh->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -414,18 +423,12 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	if (ped->IsPlayer()) {
 		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-			if (veh->GetStatus() == STATUS_SIMPLE) {
-				veh->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-				veh->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-			}
+			StopSimpleCar(veh);
 			veh->SetStatus(STATUS_PLAYER);
 		}
 		AudioManager.PlayerJustGotInCar();
 	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-		if (veh->GetStatus() == STATUS_SIMPLE) {
-			veh->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			veh->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-		}
+		StopSimpleCar(veh);
 		veh->SetStatus(STATUS_PHYSICS);
 	}
 	
