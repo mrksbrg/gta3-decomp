@@ -620,6 +620,16 @@ LeaveCarOrFlee(CPed *ped)
 	}
 }
 
+static void
+WalkToArea(CPed *ped, CVector &distWithTarget)
+{
+	if (MustLeaveCarToWalk(ped)) {
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+	} else {
+		GoToRoutePoint(ped, distWithTarget);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -741,11 +751,7 @@ CPed::ProcessObjective(void)
 		case OBJECTIVE_GOTO_AREA_ON_FOOT:
 		case OBJECTIVE_RUN_TO_AREA:
 		{
-			if (MustLeaveCarToWalk(this)) {
-				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-			} else {
-				GoToRoutePoint(this, distWithTarget);
-			}
+			WalkToArea(this, distWithTarget);
 
 			break;
 		}
