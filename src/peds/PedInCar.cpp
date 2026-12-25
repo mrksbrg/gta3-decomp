@@ -411,6 +411,19 @@ TakePassengerSeat(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+TakeCarOutOfService(CVehicle *car)
+{
+	if (car->bIsAmbulanceOnDuty) {
+		car->bIsAmbulanceOnDuty = false;
+		--CCarCtrl::NumAmbulancesOnDuty;
+	}
+	if (car->bIsFireTruckOnDuty) {
+		car->bIsFireTruckOnDuty = false;
+		--CCarCtrl::NumFiretrucksOnDuty;
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -712,14 +725,7 @@ CPed::WarpPedIntoCar(CVehicle *car)
 	SetPosition(car->GetPosition());
 	CWorld::Add(this);
 
-	if (car->bIsAmbulanceOnDuty) {
-		car->bIsAmbulanceOnDuty = false;
-		--CCarCtrl::NumAmbulancesOnDuty;
-	}
-	if (car->bIsFireTruckOnDuty) {
-		car->bIsFireTruckOnDuty = false;
-		--CCarCtrl::NumFiretrucksOnDuty;
-	}
+	TakeCarOutOfService(car);
 	if (!car->bEngineOn) {
 		car->bEngineOn = true;
 		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_ENGINE_START, 1.0f);
