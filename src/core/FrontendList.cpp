@@ -234,6 +234,21 @@ WaitForNewKeyInList(CMenuManager *menu)
 	}
 }
 
+static void
+PressHoveredScrollButton(CMenuManager *menu)
+{
+	switch (menu->m_nHoverOption) {
+		case HOVEROPTION_OVER_SCROLL_UP:
+			menu->m_nHoverOption = HOVEROPTION_CLICKED_SCROLL_UP;
+			break;
+		case HOVEROPTION_OVER_SCROLL_DOWN:
+			menu->m_nHoverOption = HOVEROPTION_CLICKED_SCROLL_DOWN;
+			break;
+		case HOVEROPTION_LIST:
+			menu->m_nHoverOption = HOVEROPTION_SKIN;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -370,16 +385,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	ClickOnPage(this, goBack);
 
 	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-		switch (m_nHoverOption) {
-			case HOVEROPTION_OVER_SCROLL_UP:
-				m_nHoverOption = HOVEROPTION_CLICKED_SCROLL_UP;
-				break;
-			case HOVEROPTION_OVER_SCROLL_DOWN:
-				m_nHoverOption = HOVEROPTION_CLICKED_SCROLL_DOWN;
-				break;
-			case HOVEROPTION_LIST:
-				m_nHoverOption = HOVEROPTION_SKIN;
-		}
+		PressHoveredScrollButton(this);
 	} else if ((CPad::GetPad(0)->GetLeftMouseJustUp())
 		&& ((m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_UP || (m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_DOWN)))) {
 		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
