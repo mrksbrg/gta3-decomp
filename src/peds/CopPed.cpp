@@ -366,6 +366,27 @@ LeaveDisabledZone(CCopPed *cop)
 	cop->ClearPursuit();
 }
 
+static void
+GoBackToPoliceCar(CCopPed *cop)
+{
+	if (cop->m_pMyVehicle->IsLawEnforcementVehicle()) {
+		if (cop->m_pMyVehicle->pDriver) {
+			if (cop->m_pMyVehicle->pDriver->m_nPedType == PEDTYPE_COP) {
+				if (cop->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER)
+					cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, cop->m_pMyVehicle);
+			} else if (cop->m_pMyVehicle->pDriver->IsPlayer()) {
+				FindPlayerPed()->SetWantedLevelNoDrop(1);
+			}
+		} else if (cop->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+			cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, cop->m_pMyVehicle);
+		}
+	} else {
+		cop->m_pMyVehicle = nil;
+		cop->ClearObjective();
+		cop->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -538,22 +559,7 @@ CCopPed::CopAI(void)
 				if (IsPedInControl()) {
 					// Entering the vehicle
 					if (m_pMyVehicle && !bInVehicle) {
-						if (m_pMyVehicle->IsLawEnforcementVehicle()) {
-							if (m_pMyVehicle->pDriver) {
-								if (m_pMyVehicle->pDriver->m_nPedType == PEDTYPE_COP) {
-									if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER)
-										SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_pMyVehicle);
-								} else if (m_pMyVehicle->pDriver->IsPlayer()) {
-									FindPlayerPed()->SetWantedLevelNoDrop(1);
-								}
-							} else if (m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-								SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-							}
-						} else {
-							m_pMyVehicle = nil;
-							ClearObjective();
-							SetWanderPath(CGeneral::GetRandomNumber() & 7);
-						}
+						GoBackToPoliceCar(this);
 					}
 #ifdef VC_PED_PORTS
 					else {
