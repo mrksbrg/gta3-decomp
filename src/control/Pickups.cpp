@@ -292,6 +292,24 @@ CPickup::DropPackageInWater(float &waterLevel)
 		m_eType = PICKUP_FLOATINGPACKAGE_FLOATING;
 }
 
+void
+CPickup::TakeCollectable(int playerId, bool &result)
+{
+	CWorld::Players[playerId].m_nCollectedPackages++;
+	CWorld::Players[playerId].m_nMoney += 1000;
+
+	if (CWorld::Players[playerId].m_nCollectedPackages == CWorld::Players[playerId].m_nTotalPackages) {
+		printf("All collectables have been picked up\n");
+		CGarages::TriggerMessage("CO_ALL", -1, 5000, -1);
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 1000000;
+	} else
+		CGarages::TriggerMessage("CO_ONE", CWorld::Players[CWorld::PlayerInFocus].m_nCollectedPackages, 5000, CWorld::Players[CWorld::PlayerInFocus].m_nTotalPackages);
+
+	result = true;
+	Remove();
+	DMAudio.PlayFrontEndSound(SOUND_PICKUP_HIDDEN_PACKAGE, 0);
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -356,19 +374,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 				Remove();
 				break;
 			case PICKUP_COLLECTABLE1:
-				CWorld::Players[playerId].m_nCollectedPackages++;
-				CWorld::Players[playerId].m_nMoney += 1000;
-
-				if (CWorld::Players[playerId].m_nCollectedPackages == CWorld::Players[playerId].m_nTotalPackages) {
-					printf("All collectables have been picked up\n");
-					CGarages::TriggerMessage("CO_ALL", -1, 5000, -1);
-					CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 1000000;
-				} else
-					CGarages::TriggerMessage("CO_ONE", CWorld::Players[CWorld::PlayerInFocus].m_nCollectedPackages, 5000, CWorld::Players[CWorld::PlayerInFocus].m_nTotalPackages);
-
-				result = true;
-				Remove();
-				DMAudio.PlayFrontEndSound(SOUND_PICKUP_HIDDEN_PACKAGE, 0);
+				TakeCollectable(playerId, result);
 				break;
 			case PICKUP_MONEY:
 				CWorld::Players[playerId].m_nMoney += m_nQuantity;

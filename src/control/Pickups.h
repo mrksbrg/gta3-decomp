@@ -50,6 +50,7 @@ private:
 	void ArmNauticalMine(float &waterLevel);
 	void FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result);
 	void DropPackageInWater(float &waterLevel);
+	void TakeCollectable(int playerId, bool &result);
 };
 
 VALIDATE_SIZE(CPickup, 0x1C);
