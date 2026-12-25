@@ -43,6 +43,34 @@ LightGround(CEntity *ent, CVector &pos1, uint8 r, uint8 g)
 		12.0f, 1.0f, 40.0f, false, 0.0f);
 }
 
+static void
+ShowPedLights(CEntity *ent)
+{
+	static const float top = -0.127f;
+	static const float bot = -0.539f;
+	static const float mid = bot + (top-bot)/3.0f;
+	static const float left = 1.256f;
+	static const float right = 0.706f;
+	int phase = CTrafficLights::LightForPeds();
+	if(phase == PED_LIGHTS_DONT_WALK){
+		CVector p0(2.7f, right, top);
+		CVector p1(2.7f, left, top);
+		CVector p2(2.7f, right, mid);
+		CVector p3(2.7f, left, mid);
+		CShinyTexts::RegisterOne(ent->GetMatrix()*p0, ent->GetMatrix()*p1, ent->GetMatrix()*p2, ent->GetMatrix()*p3,
+			1.0f, 0.0f,  0.0f, 0.0f,  1.0f, 1.0f,  0.0f, 1.0f,
+			SHINYTEXT_WALK, 255, 0, 0, 60.0f);
+	}else if(phase == PED_LIGHTS_WALK || CTimer::GetTimeInMilliseconds() & 0x100){
+		CVector p0(2.7f, right, mid);
+		CVector p1(2.7f, left, mid);
+		CVector p2(2.7f, right, bot);
+		CVector p3(2.7f, left, bot);
+		CShinyTexts::RegisterOne(ent->GetMatrix()*p0, ent->GetMatrix()*p1, ent->GetMatrix()*p2, ent->GetMatrix()*p3,
+			1.0f, 0.5f,  0.0f, 0.5f,  1.0f, 1.0f,  0.0f, 1.0f,
+			SHINYTEXT_WALK, 255, 255, 255, 60.0f);
+	}
+}
+
 void
 CTrafficLights::DisplayActualLight(CEntity *ent)
 {
@@ -118,36 +146,62 @@ CTrafficLights::DisplayActualLight(CEntity *ent)
 	CBrightLights::RegisterOne(pos1, ent->GetUp(), ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), id + BRIGHTLIGHT_TRAFFIC_GREEN);
 	CBrightLights::RegisterOne(pos2, ent->GetUp(), -ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), id + BRIGHTLIGHT_TRAFFIC_GREEN);
 
-	static const float top = -0.127f;
-	static const float bot = -0.539f;
-	static const float mid = bot + (top-bot)/3.0f;
-	static const float left = 1.256f;
-	static const float right = 0.706f;
-	phase = CTrafficLights::LightForPeds();
-	if(phase == PED_LIGHTS_DONT_WALK){
-		CVector p0(2.7f, right, top);
-		CVector p1(2.7f, left, top);
-		CVector p2(2.7f, right, mid);
-		CVector p3(2.7f, left, mid);
-		CShinyTexts::RegisterOne(ent->GetMatrix()*p0, ent->GetMatrix()*p1, ent->GetMatrix()*p2, ent->GetMatrix()*p3,
-			1.0f, 0.0f,  0.0f, 0.0f,  1.0f, 1.0f,  0.0f, 1.0f,
-			SHINYTEXT_WALK, 255, 0, 0, 60.0f);
-	}else if(phase == PED_LIGHTS_WALK || CTimer::GetTimeInMilliseconds() & 0x100){
-		CVector p0(2.7f, right, mid);
-		CVector p1(2.7f, left, mid);
-		CVector p2(2.7f, right, bot);
-		CVector p3(2.7f, left, bot);
-		CShinyTexts::RegisterOne(ent->GetMatrix()*p0, ent->GetMatrix()*p1, ent->GetMatrix()*p2, ent->GetMatrix()*p3,
-			1.0f, 0.5f,  0.0f, 0.5f,  1.0f, 1.0f,  0.0f, 1.0f,
-			SHINYTEXT_WALK, 255, 255, 255, 60.0f);
+	ShowPedLights(ent);
+}
+
+static void
+MarkLightDirection(int i)
+{
+	int j, l;
+	int n1 = -1;
+	int n2 = -1;
+	for(j = 0; j < ThePaths.m_numPathNodes; j++)
+		for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
+			if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
+				if(n1 == -1)
+					n1 = j;
+				else
+					n2 = j;
+			}
+	// What's going on here?
+	if(ThePaths.m_pathNodes[n1].numLinks <= ThePaths.m_pathNodes[n2].numLinks)
+		n1 = n2;
+	if(ThePaths.m_carPathLinks[i].pathNodeIndex != n1)
+		ThePaths.m_carPathLinks[i].trafficLightType |= SOME_FLAG;
+}
+
+static void
+MarkPedCrossing(int i, CEntity *light)
+{
+	int j, k, l;
+	float dist1, dist2;
+	dist1 = Abs(ThePaths.m_pathNodes[i].GetX() - light->GetPosition().x) +
+		Abs(ThePaths.m_pathNodes[i].GetY() - light->GetPosition().y);
+	if(dist1 < 50.0f){
+		for(l = 0; l < ThePaths.m_pathNodes[i].numLinks; l++){
+			j = ThePaths.m_pathNodes[i].firstLink + l;
+			if(ThePaths.ConnectionCrossesRoad(j)){
+				k = ThePaths.ConnectedNode(j);
+				dist2 = Abs(ThePaths.m_pathNodes[k].GetX() - light->GetPosition().x) +
+					Abs(ThePaths.m_pathNodes[k].GetY() - light->GetPosition().y);
+				if(dist1 < 15.0f || dist2 < 15.0f)
+					ThePaths.ConnectionSetTrafficLight(j);
+			}
+		}
 	}
+}
+
+static bool
+IsNextToLight(float dotX, float dotY)
+{
+	return dotX < 0.0f && dotX > -15.0f && dotY < 3.0f;
 }
 
 void
 CTrafficLights::ScanForLightsOnMap(void)
 {
 	int x, y;
-	int i, j, k, l;
+	int i;
 	CPtrNode *node;
 
 	for(x = 0; x < NUMSECTORS_X; x++)
@@ -164,7 +218,7 @@ CTrafficLights::ScanForLightsOnMap(void)
 				float dotY = Abs(DotProduct2D(dist, light->GetForward()));	// forward is direction of car light
 				float dotX = DotProduct2D(dist, light->GetRight());	// towards base of light
 				// it has to be on the correct side of the node and also not very far away
-				if(!(dotX < 0.0f && dotX > -15.0f && dotY < 3.0f))
+				if(!IsNextToLight(dotX, dotY))
 					continue;
 				float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
 					light->GetPosition().z;
@@ -172,40 +226,12 @@ CTrafficLights::ScanForLightsOnMap(void)
 					continue;
 				ThePaths.m_carPathLinks[i].trafficLightType = FindTrafficLightType(light);
 				// Find two neighbour nodes of this one
-				int n1 = -1;
-				int n2 = -1;
-				for(j = 0; j < ThePaths.m_numPathNodes; j++)
-					for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
-						if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
-							if(n1 == -1)
-								n1 = j;
-							else
-								n2 = j;
-						}
-				// What's going on here?
-				if(ThePaths.m_pathNodes[n1].numLinks <= ThePaths.m_pathNodes[n2].numLinks)
-					n1 = n2;
-				if(ThePaths.m_carPathLinks[i].pathNodeIndex != n1)
-					ThePaths.m_carPathLinks[i].trafficLightType |= SOME_FLAG;
+				MarkLightDirection(i);
 			}
 
 			// Check peds
 			for(i = ThePaths.m_numCarPathNodes; i < ThePaths.m_numPathNodes; i++){
-				float dist1, dist2;
-				dist1 = Abs(ThePaths.m_pathNodes[i].GetX() - light->GetPosition().x) +
-					Abs(ThePaths.m_pathNodes[i].GetY() - light->GetPosition().y);
-				if(dist1 < 50.0f){
-					for(l = 0; l < ThePaths.m_pathNodes[i].numLinks; l++){
-						j = ThePaths.m_pathNodes[i].firstLink + l;
-						if(ThePaths.ConnectionCrossesRoad(j)){
-							k = ThePaths.ConnectedNode(j);
-							dist2 = Abs(ThePaths.m_pathNodes[k].GetX() - light->GetPosition().x) +
-								Abs(ThePaths.m_pathNodes[k].GetY() - light->GetPosition().y);
-							if(dist1 < 15.0f || dist2 < 15.0f)
-								ThePaths.ConnectionSetTrafficLight(j);
-						}
-					}
-				}
+				MarkPedCrossing(i, light);
 			}
 		}
 	}

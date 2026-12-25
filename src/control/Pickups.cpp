@@ -154,6 +154,43 @@ HasTimedOut(CPickup *pickup)
 	return !pickup->m_bRemoved && (pickup->m_eType == PICKUP_ONCE_TIMEOUT || pickup->m_eType == PICKUP_MONEY) && CTimer::GetTimeInMilliseconds() > pickup->m_nTimer;
 }
 
+static void
+RespawnPickup(CPickup *pickup)
+{
+	float dist = (FindPlayerCoors().x - pickup->m_vecPos.x) * (FindPlayerCoors().x - pickup->m_vecPos.x) + (FindPlayerCoors().y - pickup->m_vecPos.y) * (FindPlayerCoors().y - pickup->m_vecPos.y);
+	if (IsOutOfReach(pickup, dist)) {
+		pickup->m_pObject = pickup->GiveUsAPickUpObject(-1);
+		if (pickup->m_pObject) {
+			CWorld::Add(pickup->m_pObject);
+			pickup->m_bRemoved = false;
+		}
+	}
+}
+
+static void
+SetRespawnTimer(CPickup *pickup)
+{
+	if (pickup->m_eType == PICKUP_ON_STREET) {
+		pickup->m_nTimer = CTimer::GetTimeInMilliseconds() + 30000;
+	} else if (pickup->m_eType == PICKUP_ON_STREET_SLOW) {
+		if (MI_PICKUP_BRIBE == pickup->m_pObject->GetModelIndex())
+			pickup->m_nTimer = CTimer::GetTimeInMilliseconds() + 300000;
+		else
+			pickup->m_nTimer = CTimer::GetTimeInMilliseconds() + 720000;
+	}
+}
+
+static void
+GiveFoundWeapon(CPickup *pickup, CPlayerPed *player)
+{
+	if (CPickups::WeaponForModel(pickup->m_pObject->GetModelIndex())) {
+		player->GiveWeapon(CPickups::WeaponForModel(pickup->m_pObject->GetModelIndex()), pickup->m_nQuantity != 0 ? pickup->m_nQuantity : AmmoForWeapon[CPickups::WeaponForModel(pickup->m_pObject->GetModelIndex())]);
+		if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED))
+			player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(pickup->m_pObject->GetModelIndex()));
+	}
+	DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, pickup->m_pObject->GetModelIndex() - MI_GRENADE);
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -163,14 +200,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 	if (m_bRemoved) {
 		if (CTimer::GetTimeInMilliseconds() > m_nTimer) {
 			// respawn pickup if we're far enough
-			float dist = (FindPlayerCoors().x - m_vecPos.x) * (FindPlayerCoors().x - m_vecPos.x) + (FindPlayerCoors().y - m_vecPos.y) * (FindPlayerCoors().y - m_vecPos.y);
-			if (IsOutOfReach(this, dist)) {
-				m_pObject = GiveUsAPickUpObject(-1);
-				if (m_pObject) {
-					CWorld::Add(m_pObject);
-					m_bRemoved = false;
-				}
-			}
+			RespawnPickup(this);
 		}
 		return false;
 	}
@@ -244,14 +274,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 						CPickups::StaticCamStartTime = CTimer::GetTimeInMilliseconds();
 					}
 				}
-				if (m_eType == PICKUP_ON_STREET) {
-					m_nTimer = CTimer::GetTimeInMilliseconds() + 30000;
-				} else if (m_eType == PICKUP_ON_STREET_SLOW) {
-					if (MI_PICKUP_BRIBE == m_pObject->GetModelIndex())
-						m_nTimer = CTimer::GetTimeInMilliseconds() + 300000;
-					else
-						m_nTimer = CTimer::GetTimeInMilliseconds() + 720000;
-				}
+				SetRespawnTimer(this);
 
 				result = true;
 				CWorld::Remove(m_pObject);
@@ -262,12 +285,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 			case PICKUP_ONCE:
 			case PICKUP_ONCE_TIMEOUT:
 				if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
-					if (CPickups::WeaponForModel(m_pObject->GetModelIndex())) {
-						player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), m_nQuantity != 0 ? m_nQuantity : AmmoForWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
-						if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED))
-							player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
-					}
-					DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, m_pObject->GetModelIndex() - MI_GRENADE);
+					GiveFoundWeapon(this, player);
 				}
 				result = true;
 				Remove();
@@ -723,6 +741,24 @@ HasMessageOrBonus(CObject *object)
 	return object->bPickupObjWithMessage || object->bOutOfStock || object->m_nBonusValue;
 }
 
+static int16
+GetPickupColour(CEntity *entity)
+{
+	int16 colorId;
+
+	if (entity->GetModelIndex() == MI_PICKUP_ADRENALINE || entity->GetModelIndex() == MI_PICKUP_CAMERA)
+		colorId = 11;
+	else if (entity->GetModelIndex() == MI_PICKUP_BODYARMOUR || entity->GetModelIndex() == MI_PICKUP_BRIBE)
+		colorId = 12;
+	else if (entity->GetModelIndex() == MI_PICKUP_INFO || entity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
+		colorId = 13;
+	else if (entity->GetModelIndex() == MI_PICKUP_HEALTH || entity->GetModelIndex() == MI_PICKUP_BONUS)
+		colorId = 14;
+	else
+		colorId = CPickups::FindColourIndexForWeaponMI(entity->GetModelIndex());
+	return colorId;
+}
+
 void
 CPickups::DoPickUpEffects(CEntity *entity)
 {
@@ -733,18 +769,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 		float modifiedSin = 0.3f * (Sin((float)((CTimer::GetTimeInMilliseconds() + PICKUP_PHASE(entity)) & 0x7FF) * DEGTORAD(360.0f / 0x800)) + 1.0f);
 
 
-		int16 colorId;
-
-		if (entity->GetModelIndex() == MI_PICKUP_ADRENALINE || entity->GetModelIndex() == MI_PICKUP_CAMERA)
-			colorId = 11;
-		else if (entity->GetModelIndex() == MI_PICKUP_BODYARMOUR || entity->GetModelIndex() == MI_PICKUP_BRIBE)
-			colorId = 12;
-		else if (entity->GetModelIndex() == MI_PICKUP_INFO || entity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
-			colorId = 13;
-		else if (entity->GetModelIndex() == MI_PICKUP_HEALTH || entity->GetModelIndex() == MI_PICKUP_BONUS)
-			colorId = 14;
-		else
-			colorId = FindColourIndexForWeaponMI(entity->GetModelIndex());
+		int16 colorId = GetPickupColour(entity);
 
 		assert(colorId >= 0);
 
