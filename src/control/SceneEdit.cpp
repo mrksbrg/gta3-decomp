@@ -585,6 +585,25 @@ PutNewActorInWorld(void)
 	}
 }
 
+static void
+PutNewVehicleInWorld(void)
+{
+	CVehicle* pVehicle = new CAutomobile(CSceneEdit::m_nVehiclemodelId, MISSION_VEHICLE);
+	pVehicle->SetStatus(STATUS_PHYSICS);
+	pVehicle->SetPosition(CSceneEdit::m_vecCurrentPosition);
+	pVehicle->SetOrientation(0.0f, 0.0f, 0.0f);
+	CWorld::Add(pVehicle);
+	pVehicle->bUsesCollision = false;
+	pVehicle->bAffectedByGravity = false;
+	for (int i = 0; i < CSceneEdit::NUM_VEHICLES_IN_MOVIE; i++) {
+		if (CSceneEdit::pVehicles[i] == nil) {
+			CSceneEdit::m_nVehicle = i;
+			CSceneEdit::pVehicles[i] = pVehicle;
+			break;
+		}
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -679,20 +698,7 @@ void CSceneEdit::ProcessCommand(void)
 #endif
 				break;
 			}
-			CVehicle* pVehicle = new CAutomobile(m_nVehiclemodelId, MISSION_VEHICLE);
-			pVehicle->SetStatus(STATUS_PHYSICS);
-			pVehicle->SetPosition(m_vecCurrentPosition);
-			pVehicle->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(pVehicle);
-			pVehicle->bUsesCollision = false;
-			pVehicle->bAffectedByGravity = false;
-			for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
-				if (pVehicles[i] == nil) {
-					m_nVehicle = i;
-					pVehicles[i] = pVehicle;
-					break;
-				}
-			}
+			PutNewVehicleInWorld();
 		}
 		else {
 			pVehicles[m_nVehicle]->SetPosition(m_vecCurrentPosition);
