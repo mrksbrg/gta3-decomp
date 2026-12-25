@@ -1274,6 +1274,48 @@ CPed::EnterCarAsDriver(CVector &distWithTarget)
 }
 
 void
+CPed::DestroyCar(const CVector &distWithTarget)
+{
+	if (!m_carInObjective) {
+		ClearLookFlag();
+		bObjectiveCompleted = true;
+		return;
+	}
+	float distWithTargetSc = distWithTarget.Magnitude();
+	CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
+	float wepRange = wepInfo->m_fRange;
+	m_pLookTarget = m_carInObjective;
+	m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
+
+	m_pSeekTarget = m_carInObjective;
+	m_pSeekTarget->RegisterReference((CEntity**) &m_pSeekTarget);
+
+	TurnBody();
+	if (m_carInObjective->m_fHealth <= 0.0f) {
+		ClearLookFlag();
+		bScriptObjectiveCompleted = true;
+		return;
+	}
+
+	if (CanFireAtTarget(this, wepInfo, distWithTargetSc, wepRange)) {
+
+		ShootAtCarToDestroy(this, wepInfo, distWithTargetSc);
+	} else if (m_nPedState != PED_ATTACK && !bKindaStayInSamePlace) {
+
+		float safeDistance;
+		if (wepRange <= 5.0f)
+			safeDistance = 3.0f;
+		else
+			safeDistance = wepRange * 0.25f;
+
+		SetSeek(m_carInObjective, safeDistance);
+		SetMoveState(PEDMOVE_RUN);
+	}
+	SetLookFlag(m_carInObjective, false);
+	TurnBody();
+}
+
+void
 CPed::ProcessObjective(void)
 {
 	if (CanClearObjective(this)) {
@@ -1545,46 +1587,8 @@ CPed::ProcessObjective(void)
 				return;
 			break;
 		case OBJECTIVE_DESTROY_CAR:
-		{
-			if (!m_carInObjective) {
-				ClearLookFlag();
-				bObjectiveCompleted = true;
-				break;
-			}
-			float distWithTargetSc = distWithTarget.Magnitude();
-			CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-			float wepRange = wepInfo->m_fRange;
-			m_pLookTarget = m_carInObjective;
-			m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-
-			m_pSeekTarget = m_carInObjective;
-			m_pSeekTarget->RegisterReference((CEntity**) &m_pSeekTarget);
-
-			TurnBody();
-			if (m_carInObjective->m_fHealth <= 0.0f) {
-				ClearLookFlag();
-				bScriptObjectiveCompleted = true;
-				break;
-			}
-
-			if (CanFireAtTarget(this, wepInfo, distWithTargetSc, wepRange)) {
-
-				ShootAtCarToDestroy(this, wepInfo, distWithTargetSc);
-			} else if (m_nPedState != PED_ATTACK && !bKindaStayInSamePlace) {
-
-				float safeDistance;
-				if (wepRange <= 5.0f)
-					safeDistance = 3.0f;
-				else
-					safeDistance = wepRange * 0.25f;
-
-				SetSeek(m_carInObjective, safeDistance);
-				SetMoveState(PEDMOVE_RUN);
-			}
-			SetLookFlag(m_carInObjective, false);
-			TurnBody();
+			DestroyCar(distWithTarget);
 			break;
-		}
 		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
 		{
 			distWithTarget = m_nextRoutePointPos - GetPosition();

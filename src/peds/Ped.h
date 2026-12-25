@@ -668,6 +668,7 @@ public:
 	void StandGuardAtSpot(CVector &distWithTarget);
 	void GuardAgainstIntruder(const CVector &distWithTarget);
 	bool EnterCarAsDriver(CVector &distWithTarget);
+	void DestroyCar(const CVector &distWithTarget);
 	bool SeekFollowingPath(CVector*);
 	void Flee(void);
 	void FollowPath(void);
