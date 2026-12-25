@@ -91,6 +91,22 @@ CEmergencyPed::ProcessControl(void)
 // This function was buggy and incomplete in both III and VC, firemen had to be in 5.0m range of fire etc. etc.
 // Copied some code from MedicAI to make it work.
 void
+CEmergencyPed::StopPuttingOutFires(void)
+{
+#ifdef FIX_BUGS
+	bIsRunning = false;
+	if (m_pAttendedFire)
+#endif
+		--m_pAttendedFire->m_nFiremenPuttingOut;
+
+	SetPedState(PED_NONE);
+	SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	m_pAttendedFire = nil;
+	m_nEmergencyPedState = EMERGENCY_PED_READY;
+	SetMoveState(PEDMOVE_WALK);
+}
+
+void
 CEmergencyPed::FiremanAI(void)
 {
 	float fireDist;
@@ -154,17 +170,7 @@ CEmergencyPed::FiremanAI(void)
 			Say(SOUND_PED_EXTINGUISHING_FIRE);
 			break;
 		case EMERGENCY_PED_STOP:
-#ifdef FIX_BUGS
-			bIsRunning = false;
-			if (m_pAttendedFire)
-#endif
-				--m_pAttendedFire->m_nFiremenPuttingOut;
-
-			SetPedState(PED_NONE);
-			SetWanderPath(CGeneral::GetRandomNumber() & 7);
-			m_pAttendedFire = nil;
-			m_nEmergencyPedState = EMERGENCY_PED_READY;
-			SetMoveState(PEDMOVE_WALK);
+			StopPuttingOutFires();
 			break;
 		default: break;
 	}
