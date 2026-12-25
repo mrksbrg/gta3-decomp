@@ -366,13 +366,19 @@ DrawPlaceBlips(CVector2D &in, CVector2D &out)
 	}
 }
 
-void CRadar::DrawBlips()
+static bool
+IsRadarShown(void)
 {
-	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
+	return (!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
 #ifdef MENU_MAP
 		|| CMenuManager::bMenuMapActive
 #endif
-		) {
+		;
+}
+
+void CRadar::DrawBlips()
+{
+	if (IsRadarShown()) {
 		SetBlipRenderStates();
 
 		CVector2D out;
