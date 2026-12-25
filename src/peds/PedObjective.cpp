@@ -925,6 +925,31 @@ RunToCarOfTarget(CPed *ped, CVehicle *vehOfTarget)
 	}
 }
 
+static CVehicle *
+FindNearestTrain(CPed *ped)
+{
+	CVehicle* trainToEnter = nil;
+	float closestCarDist = CHECK_NEARBY_THINGS_MAX_DIST;
+	CVector pos = ped->GetPosition();
+	int16 lastVehicle;
+	CEntity* vehicles[8];
+
+	CWorld::FindObjectsInRange(pos, 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle* nearVeh = (CVehicle*)vehicles[i];
+		if (nearVeh->IsTrain()) {
+			CVector vehDistVec = ped->GetPosition() - nearVeh->GetPosition();
+			float vehDist = vehDistVec.Magnitude();
+			if (vehDist < closestCarDist && ped->m_pedInObjective->m_pMyVehicle != nearVeh)
+			{
+				trainToEnter = nearVeh;
+				closestCarDist = vehDist;
+			}
+		}
+	}
+	return trainToEnter;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1508,25 +1533,7 @@ CPed::ProcessObjective(void)
 			if (m_carInObjective) {
 				SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_carInObjective);
 			} else {
-				CVehicle* trainToEnter = nil;
-				float closestCarDist = CHECK_NEARBY_THINGS_MAX_DIST;
-				CVector pos = GetPosition();
-				int16 lastVehicle;
-				CEntity* vehicles[8];
-
-				CWorld::FindObjectsInRange(pos, 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-				for (int i = 0; i < lastVehicle; i++) {
-					CVehicle* nearVeh = (CVehicle*)vehicles[i];
-					if (nearVeh->IsTrain()) {
-						CVector vehDistVec = GetPosition() - nearVeh->GetPosition();
-						float vehDist = vehDistVec.Magnitude();
-						if (vehDist < closestCarDist && m_pedInObjective->m_pMyVehicle != nearVeh)
-						{
-							trainToEnter = nearVeh;
-							closestCarDist = vehDist;
-						}
-					}
-				}
+				CVehicle *trainToEnter = FindNearestTrain(this);
 				if (trainToEnter) {
 					m_carInObjective = trainToEnter;
 					m_carInObjective->RegisterReference((CEntity **) &m_carInObjective);
