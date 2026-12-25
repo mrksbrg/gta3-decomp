@@ -90,6 +90,19 @@ RenderAlphaPartsOfVehicle(CEntity *e)
 	}
 }
 
+static void
+RenderWithSides(CEntity *e)
+{
+#ifdef EXTRA_MODEL_FLAGS
+	if(!e->IsBuilding() || CModelInfo::GetModelInfo(e->GetModelIndex())->RenderDoubleSided()){
+		BACKFACE_CULLING_OFF;
+		e->Render();
+		BACKFACE_CULLING_ON;
+	}else
+#endif
+	e->Render();
+}
+
 void
 CRenderer::RenderOneNonRoad(CEntity *e)
 {
@@ -135,14 +148,7 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 	PUSH_RENDERGROUP(CModelInfo::GetModelInfo(e->GetModelIndex())->GetModelName());
 
 	resetLights = PrepareToRenderEntity(e);
-#ifdef EXTRA_MODEL_FLAGS
-	if(!e->IsBuilding() || CModelInfo::GetModelInfo(e->GetModelIndex())->RenderDoubleSided()){
-		BACKFACE_CULLING_OFF;
-		e->Render();
-		BACKFACE_CULLING_ON;
-	}else
-#endif
-	e->Render();
+	RenderWithSides(e);
 
 	RenderAlphaPartsOfVehicle(e);
 
