@@ -574,6 +574,16 @@ void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
 	}
 }
 
+static void SetAnimCallback(CAnimBlendAssociation* anim, uint8 callback, CPed *ped)
+{
+	if (!callback)
+		anim->callbackType = CAnimBlendAssociation::CB_NONE;
+	else if (callback & 0x80)
+		anim->SetFinishCallback(FindCBFunction(callback & 0x7F), ped);
+	else
+		anim->SetDeleteCallback(FindCBFunction(callback & 0x7F), ped);
+}
+
 void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -604,13 +614,7 @@ void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationSt
 		anim->SetBlend(state->aBlendAmount[i], 1.0f);
 #endif
 		anim->flags = state->aFlags[i];
-		uint8 callback = state->aFunctionCallbackID[i];
-		if (!callback)
-			anim->callbackType = CAnimBlendAssociation::CB_NONE;
-		else if (callback & 0x80)
-			anim->SetFinishCallback(FindCBFunction(callback & 0x7F), ped);
-		else
-			anim->SetDeleteCallback(FindCBFunction(callback & 0x7F), ped);
+		SetAnimCallback(anim, state->aFunctionCallbackID[i], ped);
 	}
 	for (int i = 0; i < NUM_PARTIAL_ANIMS_IN_REPLAY; i++) {
 		if (state->aAnimId2[i] == ANIM_STD_NUM)
@@ -633,13 +637,7 @@ void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationSt
 		anim->SetBlend(state->aBlendAmount2[i], 1.0f);
 #endif
 		anim->flags = state->aFlags2[i];
-		uint8 callback = state->aFunctionCallbackID2[i];
-		if (!callback)
-			anim->callbackType = CAnimBlendAssociation::CB_NONE;
-		else if (callback & 0x80)
-			anim->SetFinishCallback(FindCBFunction(callback & 0x7F), ped);
-		else
-			anim->SetDeleteCallback(FindCBFunction(callback & 0x7F), ped);
+		SetAnimCallback(anim, state->aFunctionCallbackID2[i], ped);
 	}
 }
 
