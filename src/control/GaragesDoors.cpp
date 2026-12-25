@@ -175,24 +175,29 @@ IsNotDoor(CEntity *pEntity)
 	return !pEntity || !CGarages::IsModelIndexADoor(pEntity->GetModelIndex());
 }
 
+static uint8
+GetDoorPoolIndex(CEntity *pEntity, bool dummy)
+{
+	uint8 index;
+	if (dummy)
+		index = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
+	else
+		index = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+	return index;
+}
+
 static void
 SetFirstFreeDoor(CGarage *garage, CEntity *pEntity, bool dummy)
 {
 	if (!garage->m_pDoor1) {
 		garage->m_pDoor1 = pEntity;
 		garage->m_bDoor1IsDummy = dummy;
-		if (dummy)
-			garage->m_bDoor1PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
-		else
-			garage->m_bDoor1PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+		garage->m_bDoor1PoolIndex = GetDoorPoolIndex(pEntity, dummy);
 		return;
 	}
 	garage->m_pDoor2 = pEntity;
 	garage->m_bDoor2IsDummy = dummy;
-	if (dummy)
-		garage->m_bDoor2PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
-	else
-		garage->m_bDoor2PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+	garage->m_bDoor2PoolIndex = GetDoorPoolIndex(pEntity, dummy);
 }
 
 static void
@@ -204,19 +209,13 @@ SetDoorIfNear(CGarage *garage, CEntity *pEntity, bool dummy)
 		garage->m_pDoor1 = pEntity;
 		garage->m_bDoor1IsDummy = dummy;
 		// very odd pool operations, they could have used GetJustIndex
-		if (dummy)
-			garage->m_bDoor1PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
-		else
-			garage->m_bDoor1PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+		garage->m_bDoor1PoolIndex = GetDoorPoolIndex(pEntity, dummy);
 		return;
 	}
 	if (pEntity->GetModelIndex() == MI_CRUSHERLID) {
 		garage->m_pDoor2 = pEntity;
 		garage->m_bDoor2IsDummy = dummy;
-		if (dummy)
-			garage->m_bDoor2PoolIndex = (CPools::GetDummyPool()->GetIndex((CDummy*)pEntity)) & 0x7F;
-		else
-			garage->m_bDoor2PoolIndex = (CPools::GetObjectPool()->GetIndex((CObject*)pEntity)) & 0x7F;
+		garage->m_bDoor2PoolIndex = GetDoorPoolIndex(pEntity, dummy);
 		return;
 	}
 	SetFirstFreeDoor(garage, pEntity, dummy);
