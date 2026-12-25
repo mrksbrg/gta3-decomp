@@ -180,6 +180,15 @@ RestartLater(CPlayerInfo &pPlayerInfo, const CVector &vecRestartPos, float fRest
 	CGameLogic::RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
 }
 
+static void
+FadeInAfterRestart(bool &bFadeIn, uint8 brightness)
+{
+	if (bFadeIn) {
+		TheCamera.SetFadeColour(brightness, brightness, brightness);
+		TheCamera.Fade(4.0f, FADE_IN);
+	} else bFadeIn = true;
+}
+
 void
 CGameLogic::Update()
 {
@@ -213,10 +222,7 @@ CGameLogic::Update()
 			RestartLater(pPlayerInfo, vecRestartPos, fRestartFloat);
 			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
 			ResetCameraAndControls();
-			if (CRestart::bFadeInAfterNextDeath) { 
-				TheCamera.SetFadeColour(200, 200, 200);
-				TheCamera.Fade(4.0f, FADE_IN);
-			} else CRestart::bFadeInAfterNextDeath = true;
+			FadeInAfterRestart(CRestart::bFadeInAfterNextDeath, 200);
 		}
 		break;
 	case WBSTATE_BUSTED:
@@ -233,10 +239,7 @@ CGameLogic::Update()
 			pPlayerInfo.m_pPed->ClearWeapons();
 			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
 			ResetCameraAndControls();
-			if (CRestart::bFadeInAfterNextArrest) {
-				TheCamera.SetFadeColour(0, 0, 0);
-				TheCamera.Fade(4.0f, FADE_IN);
-			} else CRestart::bFadeInAfterNextArrest = true;
+			FadeInAfterRestart(CRestart::bFadeInAfterNextArrest, 0);
 		}
 		break;
 	case WBSTATE_FAILED_CRITICAL_MISSION:

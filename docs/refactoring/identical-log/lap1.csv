@@ -1593,3 +1593,9 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: CGameLogic::Update differs; RemovePlayerFromVehicle is new
 2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: ClearSurroundings is new; CGameLogic::Update differs
 2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: ResetCameraAndControls is new; CGameLogic::Update differs
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: IsTimeToFadeOut is new; CGameLogic::Update differs
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: CGameLogic::Update differs; CGameLogic::Update is new
+2026-12-25,,M,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: CGameLogic::Update differs
+2026-12-25,,M,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: FadeOutInTime is new; IsTimeToFadeOut is gone; CGameLogic::Update differs
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: RestartLater is new; CGameLogic::Update differs
+2026-12-25,,M,CGameLogic::Update,src/control/GameLogic.cpp,identical,19.44.35230,d06a7ceb3560,
