@@ -420,6 +420,20 @@ StandIdle(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
 	player->m_nMoveState = PEDMOVE_STILL;
 }
 
+static void
+IdleAfterRun(CPlayerPed *player, CAnimBlendAssociation *&curIdleAssoc)
+{
+	if (!curIdleAssoc) {
+		if (IsOutOfBreath(player)) {
+			curIdleAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 8.0f);
+
+		} else {
+			curIdleAssoc = CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_IDLE, 8.0f);
+		}
+		player->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -440,15 +454,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			FadeOutRunStops(curRunStopAssoc, curRunStopRAssoc);
 			
 			RestoreHeadingRate();
-			if (!curIdleAssoc) {
-				if (IsOutOfBreath(this)) {
-					curIdleAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 8.0f);
-
-				} else {
-					curIdleAssoc = CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 8.0f);
-				}
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
-			}
+			IdleAfterRun(this, curIdleAssoc);
 			FadeInIdle(curIdleAssoc);
 
 		} else if (HasStopped(this, curSprintAssoc)) {
