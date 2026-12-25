@@ -232,6 +232,55 @@ FlinchWhenShot(CPed *victimPed, int32 localDir, CWeapon *weapon)
 	}
 }
 
+static void
+HitVehicle(CWeapon *weapon, CEntity *shooter, CEntity *victim, CVector *source, CColPoint *point, CVector2D ahead, CWeaponInfo *info)
+{
+		((CVehicle *)victim)->InflictDamage(shooter, weapon->m_eWeaponType, info->m_nDamage);
+
+		AddSparks(point, 16);
+
+#ifndef FIX_BUGS
+		CVector dist = point->point - (*source);
+		CVector offset = dist - Max(0.2f*dist.Magnitude(), 0.5f) * CVector(ahead.x, ahead.y, 0.0f);
+	    CVector smokePos = *source + offset;
+#else
+	    CVector smokePos = point->point;
+#endif // !FIX_BUGS
+
+		CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+
+		LeaveCoverSpot(shooter, victim);
+}
+
+static void
+HitObject(CEntity *victim, CColPoint *point)
+{
+	AddSparks(point, 8);
+
+	CObject *victimObject = (CObject *)victim;
+
+	PushHitObject(point, victimObject);
+}
+
+static void
+BleedWhenShot(CWeapon *weapon, CEntity *victim, CPed *victimPed, CColPoint *point)
+{
+	uint8 bloodAmount = 8;
+	if ( KnocksOver(weapon) )
+		bloodAmount = 32;
+
+	CVector dir = (point->point - victim->GetPosition()) * 0.01f;
+	SprayBlood(point, bloodAmount, dir, victimPed);
+}
+
+static void
+TwitchFromStart(CAnimBlendAssociation *asoc)
+{
+	asoc->SetCurrentTime(0.0f);
+	asoc->flags |= ASSOC_RUNNING;
+	asoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -294,12 +343,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 					if ( CGame::nastyGame )
 					{
-						uint8 bloodAmount = 8;
-						if ( KnocksOver(this) )
-							bloodAmount = 32;
-
-						CVector dir = (point->point - victim->GetPosition()) * 0.01f;
-						SprayBlood(point, bloodAmount, dir, victimPed);
+						BleedWhenShot(this, victim, victimPed, point);
 					}
 				}
 			}
@@ -326,9 +370,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 						if ( asoc )
 						{
-							asoc->SetCurrentTime(0.0f);
-							asoc->flags |= ASSOC_RUNNING;
-							asoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+							TwitchFromStart(asoc);
 						}
 					}
 				}
@@ -360,31 +402,13 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				}
 				case ENTITY_TYPE_VEHICLE:
 				{
-					((CVehicle *)victim)->InflictDamage(shooter, m_eWeaponType, info->m_nDamage);
-
-					AddSparks(point, 16);
-
-#ifndef FIX_BUGS
-					CVector dist = point->point - (*source);
-					CVector offset = dist - Max(0.2f*dist.Magnitude(), 0.5f) * CVector(ahead.x, ahead.y, 0.0f);
-				    CVector smokePos = *source + offset;
-#else
-				    CVector smokePos = point->point;
-#endif // !FIX_BUGS
-
-					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
-
-					LeaveCoverSpot(shooter, victim);
+				HitVehicle(this, shooter, victim, source, point, ahead, info);
 
 					break;
 				}
 				case ENTITY_TYPE_OBJECT:
 				{
-					AddSparks(point, 8);
-
-					CObject *victimObject = (CObject *)victim;
-
-					PushHitObject(point, victimObject);
+					HitObject(victim, point);
 
 					break;
 				}

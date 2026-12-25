@@ -356,6 +356,13 @@ AddMissingMoveAnim(CPlayerPed *player, CAnimBlendAssociation *&moveAssoc, Animat
 	}
 }
 
+static bool
+IsOutOfBreath(CPlayerPed *player)
+{
+	return player->m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f,
+		nil, true, false, false, false, false, false);
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -380,8 +387,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			
 			RestoreHeadingRate();
 			if (!curIdleAssoc) {
-				if (m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(GetPosition(), 0.5f,
-						nil, true, false, false, false, false, false)) {
+				if (IsOutOfBreath(this)) {
 					curIdleAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 8.0f);
 
 				} else {

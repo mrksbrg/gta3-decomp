@@ -750,6 +750,19 @@ HailTaxi(CPed *ped)
 }
 
 static void
+RememberClosestCar(CPed *ped, CVehicle *nearVeh, CVehicle *&carToSteal, float &closestCarDist)
+{
+	if (nearVeh->CanPedOpenLocks(ped)) {
+		CVector vehDistVec = ped->GetPosition() - nearVeh->GetPosition();
+		float vehDist = vehDistVec.Magnitude();
+		if (vehDist < closestCarDist) {
+			carToSteal = nearVeh;
+			closestCarDist = vehDist;
+		}
+	}
+}
+
+static void
 StealNearestCar(CPed *ped)
 {
 	CVehicle *carToSteal = nil;
@@ -764,14 +777,7 @@ StealNearestCar(CPed *ped)
 		CVehicle *nearVeh = (CVehicle*)vehicles[i];
 		if (nearVeh->VehicleCreatedBy != MISSION_VEHICLE) {
 			if (nearVeh->m_vecMoveSpeed.Magnitude() <= 0.1f) {
-				if (nearVeh->CanPedOpenLocks(ped)) {
-					CVector vehDistVec = ped->GetPosition() - nearVeh->GetPosition();
-					float vehDist = vehDistVec.Magnitude();
-					if (vehDist < closestCarDist) {
-						carToSteal = nearVeh;
-						closestCarDist = vehDist;
-					}
-				}
+				RememberClosestCar(ped, nearVeh, carToSteal, closestCarDist);
 			}
 		}
 	}
@@ -841,6 +847,15 @@ LeaveVehicle(CPed *ped)
 #endif
 	else
 		ped->SetExitCar(ped->m_pMyVehicle, 0);
+}
+
+static void
+DuckDown(CPed *ped, CAnimBlendAssociation *duckAnim)
+{
+	if (!duckAnim || duckAnim->blendDelta < 0.0f) {
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_DOWN, 4.0f);
+		ped->bIsDucking = true;
+	}
 }
 
 void
@@ -1186,10 +1201,7 @@ CPed::ProcessObjective(void)
 					if (bNotAllowedToDuck && bKindaStayInSamePlace) {
 						if (!bIsDucking) {
 							CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
-							if (!duckAnim || duckAnim->blendDelta < 0.0f) {
-								CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_DOWN, 4.0f);
-								bIsDucking = true;
-							}
+							DuckDown(this, duckAnim);
 							break;
 						} else {
 							CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);

@@ -137,6 +137,12 @@ PickCarNode(CPathFind *paths)
 	return (CGeneral::GetRandomNumber()>>3) % paths->m_numCarPathNodes;
 }
 
+static bool
+IsClosedForCars(const CPathNode &node, bool ignoreDisabled)
+{
+	return node.bDisabled && !ignoreDisabled;
+}
+
 bool
 CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
 {
@@ -149,7 +155,7 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 
 	for(i = 0; i < 500; i++){
 		node1 = PickCarNode(this);
-		if(m_pathNodes[node1].bDisabled && !ignoreDisabled)
+		if(IsClosedForCars(m_pathNodes[node1], ignoreDisabled))
 			continue;
 		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), x, y);
 		if(!(dist1 < spawnDist + 60.0f))
@@ -158,7 +164,7 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 		d1 = dist1 - spawnDist;
 		for(j = 0; j < m_pathNodes[node1].numLinks; j++){
 			node2 = ConnectedNode(m_pathNodes[node1].firstLink + j);
-			if(m_pathNodes[node2].bDisabled && !ignoreDisabled)
+			if(IsClosedForCars(m_pathNodes[node2], ignoreDisabled))
 				continue;
 			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
 			d2 = dist2 - spawnDist;

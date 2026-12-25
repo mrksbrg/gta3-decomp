@@ -24,10 +24,23 @@ HitsWheelsInSector(CAutomobile *car, CSector *s)
 		car->RcbanditCheck1CarWheels(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
 }
 
+static bool
+HitsWheelsInRow(CAutomobile *car, int y, int xmin, int xmax)
+{
+	int x;
+
+	for(x = xmin; x <= xmax; x++){
+		CSector *s = CWorld::GetSector(x, y);
+		if(HitsWheelsInSector(car, s))
+			return true;
+	}
+	return false;
+}
+
 int32
 CAutomobile::RcbanditCheckHitWheels(void)
 {
-	int x, xmin, xmax;
+	int xmin, xmax;
 	int y, ymin, ymax;
 
 	xmin = CWorld::GetSectorIndexX(GetPosition().x - 2.0f);
@@ -42,11 +55,8 @@ CAutomobile::RcbanditCheckHitWheels(void)
 	CWorld::AdvanceCurrentScanCode();
 
 	for(y = ymin; y <= ymax; y++)
-		for(x = xmin; x <= xmax; x++){
-			CSector *s = CWorld::GetSector(x, y);
-			if(HitsWheelsInSector(this, s))
-				return 1;
-		}
+		if(HitsWheelsInRow(this, y, xmin, xmax))
+			return 1;
 	return 0;
 }
 
@@ -69,15 +79,37 @@ HasWheelOnGround(CAutomobile *car, int i)
 	return car->m_aSuspensionSpringRatioPrev[i] < 1.0f || car->GetStatus() == STATUS_SIMPLE;
 }
 
+static bool
+HitsWheelOf(CAutomobile *rcBandit, CAutomobile *car, CColModel *colModel, CMatrix &matW2B)
+{
+	int i;
+	CVehicleModelInfo *mi;
+
+	mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
+
+	for(i = 0; i < 4; i++){
+		if(!HasWheelOnGround(car, i))
+			continue;
+
+		CVector wheelPos;
+		CColSphere sph;
+		mi->GetWheelPosn(i, wheelPos);
+		matW2B = Invert(rcBandit->GetMatrix());
+		sph.center = matW2B * (car->GetMatrix() * wheelPos);
+		sph.radius = mi->m_wheelScale*0.25f;
+		if(CCollision::TestSphereBox(sph, colModel->boundingBox))
+			return true;
+	}
+	return false;
+}
+
 int32
 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 {
 	static CMatrix matW2B;
-	int i;
 	CPtrNode *node;
 	CAutomobile *car;
 	CColModel *colModel = GetColModel();
-	CVehicleModelInfo *mi;
 
 	for(node = list.first; node; node = node->next){
 		car = (CAutomobile*)node->item;
@@ -89,21 +121,8 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 		if(!IsCarNearby(this, car))
 			continue;
 
-		mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
-
-		for(i = 0; i < 4; i++){
-			if(!HasWheelOnGround(car, i))
-				continue;
-
-			CVector wheelPos;
-			CColSphere sph;
-			mi->GetWheelPosn(i, wheelPos);
-			matW2B = Invert(GetMatrix());
-			sph.center = matW2B * (car->GetMatrix() * wheelPos);
-			sph.radius = mi->m_wheelScale*0.25f;
-			if(CCollision::TestSphereBox(sph, colModel->boundingBox))
-				return 1;
-		}
+		if(HitsWheelOf(this, car, colModel, matW2B))
+			return 1;
 	}
 	return 0;
 }
