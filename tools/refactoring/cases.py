@@ -10,12 +10,16 @@ In the switch, `case A: ... break;` becomes `case A: DoA(x); break;`, or, if the
   - no `goto`, no label, and no `continue` that belongs to a loop around the switch;
   - the function has the same words. Only a `break;` that leaves the switch is `return true;` there and a
     `return;` is `return false;`; without any `return;` the function is void and that `break;` a bare `return;`;
+  - with an #if in it, each branch is read by itself, since two of them may open the same bracket. All of them have
+    to agree on where the case ends and on what each word becomes;
   - at most four parameters, which have the names of the variables they get;
   - nothing else in the old function changed.
 
 Whether it still does the same (a parameter that is a copy, for one) is the business of the other checks.
 """
 
+import functools
+import itertools
 import os
 import re
 import sys
@@ -36,6 +40,77 @@ class Refused(Exception):
 def words(text):
     return [re.sub(r"\s+", " ", re.sub(r"/\*.*?\*/|//.*", " ", m.group(1))).strip() if m.group(1)[0] == "#" else m.group(1)
             for m in WORD.finditer(text.replace("\r\n", "\n")) if m.group(1)]
+
+
+AWAY = "#"  # a word in a branch that is not read
+BRANCH = re.compile(r"# ?(ifdef|ifndef|if|elif|else|endif)\b")
+MOST_VERSIONS = 64
+
+
+def branches(t):
+    """{the place of an #if, an #elif or #else, or an #endif: (number of the #if, number of the branch that ends here or None)}"""
+    out, stack, count = {}, [], 0
+    for i, w in enumerate(t):
+        m = BRANCH.match(w)
+        if not m:
+            continue
+        if m.group(1).startswith("if"):
+            stack.append([count, 0])
+            out[i], count = (count, None), count + 1
+        elif not stack:
+            raise Refused("an #%s without its #if" % m.group(1))
+        else:
+            out[i] = tuple(stack[-1])
+            stack[-1][1] += 1
+            if m.group(1) == "endif":
+                stack.pop()
+    if stack:
+        raise Refused("an #if without its #endif")
+    return out
+
+
+def version(t, at, pick):
+    """The words with AWAY for those in other branches than `pick`(number of the #if)."""
+    out, stack = [], []
+    for i, w in enumerate(t):
+        if i in at:
+            no, ended = at[i]
+            if ended is None:
+                stack.append((no, 0))
+            elif BRANCH.match(w).group(1) == "endif":
+                stack.pop()
+            else:
+                stack[-1] = no, ended + 1
+            out.append(w)
+        else:
+            out.append(w if all(pick(no) == k for no, k in stack) else AWAY)
+    return out
+
+
+def sizes(t, at):
+    """The number of ways to read each #if: its branches, and none of them if it has no #else."""
+    n, other = {}, set()
+    for i, (no, ended) in at.items():
+        n[no] = max(n.get(no, 0), 0 if ended is None else ended + 1)
+        if BRANCH.match(t[i]).group(1) == "else":
+            other.add(no)
+    return {no: k + (no not in other) for no, k in n.items()}
+
+
+def alike(t):
+    """Versions in which every #if is read at its first branch, every one at its second, and so on."""
+    at = branches(t)
+    n = sizes(t, at)
+    return [version(t, at, lambda no: min(k, n[no] - 1)) for k in range(max(n.values(), default=1))]
+
+
+def every(t):
+    """Every version, one for each choice of branches."""
+    at = branches(t)
+    n = sizes(t, at)
+    if functools.reduce(lambda a, b: a * b, n.values(), 1) > MOST_VERSIONS:
+        raise Refused("the case has too many #ifs to read every one of their branches")
+    return [version(t, at, choice.__getitem__) for choice in itertools.product(*(range(n[no]) for no in sorted(n)))]
 
 
 def past(t, i):
@@ -93,7 +168,7 @@ def groups(t, start):
     out, i, end = [], start + 1, past(t, start) - 1
     while i < end:
         first = i
-        while i < end and (label(t, i) or t[i][0] == "#" and any(label(t, k) for k in range(i, min(i + 3, end)))):
+        while i < end and (label(t, i) or t[i][0] == "#" and label(t, next((k for k in range(i, end) if t[k][0] != "#"), end))):
             i = label(t, i) or i + 1
         if i == first and not out and t[i][0] != "#":
             raise Refused("the switch does not begin with a case")
@@ -106,13 +181,18 @@ def groups(t, start):
 
 def unwrapped(t):
     """The statements of a case without a pair of brackets around them: `{ ... break; }` and `{ ... } break;`."""
+    return [t[k] for k in inner(t)]
+
+
+def inner(t):
+    """The places of those words."""
     if t[:1] == ["{"]:
         k = past(t, 0)
         if k == len(t):
-            return t[1:-1]
+            return list(range(1, len(t) - 1))
         if t[k:] in (["break", ";"], ["return", ";"]):
-            return t[1:k - 1] + t[k:]
-    return t
+            return list(range(1, k - 1)) + list(range(k, len(t)))
+    return list(range(len(t)))
 
 
 def leaves(t):
@@ -120,7 +200,7 @@ def leaves(t):
     t, i, last = unwrapped(t), 0, []
     while i < len(t):
         k = statement(t, i)
-        last, i = t[i:k], k
+        last, i = t[i:k] if t[i] != AWAY else last, k
     if last[:1] == ["{"]:
         return leaves(last[1:-1])
     return last[:1] in (["break"], ["return"])
@@ -128,40 +208,50 @@ def leaves(t):
 
 def turned(t):
     """(the words that the new function has to have, does it return bool?) for the statements of a case."""
-    t = unwrapped(t)
-    if "goto" in t or any(re.match(r"[A-Za-z_]\w*$", w) and w != "default" and t[k + 1:k + 2] == [":"] and (not k or t[k - 1] in (";", "{", "}", ":"))
+    places, becomes, gives = None, {}, "return" in t
+    for v in every(t):
+        at = inner(v)
+        if places not in (None, at):
+            raise Refused("the branches of an #if disagree about the brackets around the case")
+        places = at
+        for k, w in zip(at, turned_version([v[k] for k in at], gives)):
+            if v[k] != AWAY and becomes.setdefault(k, w) != w:
+                raise Refused("the branches of an #if disagree about what a `%s` leaves" % t[k])
+    out = [w for k in places for w in becomes[k]]
+    if not gives and out[-2:] == ["return", ";"]:
+        out = out[:-2]
+    return out, gives
+
+
+def turned_version(t, gives):
+    """[the words that each word becomes] for one choice of branches."""
+    if "goto" in t or any(re.match(r"[A-Za-z_]\w*$", w) and w != "default" and t[k + 1:k + 2] == [":"] and (not k or t[k - 1] in (";", "{", "}", ":", AWAY) or t[k - 1][0] == "#")
                           for k, w in enumerate(t)):
         raise Refused("the case has a goto or a label")
     if any(w == "return" and t[k + 1] != ";" for k, w in enumerate(t)):
         raise Refused("the case returns a value")
-    gives, out = "return" in t, []
+    out = [[w] for w in t]
 
     def walk(i, end, mine, turn):
         """`mine`: a `break` here leaves the switch; `turn`: a `continue` here belongs to a loop of the case."""
         while i < end:
             if t[i] in ("for", "while", "switch", "do"):
                 k = i + 1 if t[i] == "do" else past(t, i + 1)
-                out.extend(t[i:k])
                 stop = body(t, k)
                 walk(k, stop, False, turn or t[i] != "switch")
+                if t[i] == "do" and t[stop:stop + 1] == ["while"]:
+                    stop = past(t, stop + 1)
                 i = stop
-                if t[i:i + 1] == ["while"] and out and t[k - 1] == "do":  # the end of a do loop
-                    out.extend(t[i:past(t, i + 1)])
-                    i = past(t, i + 1)
                 continue
             if t[i] == "continue" and not turn:
                 raise Refused("the case has a `continue` of a loop around the switch")
             if t[i] == "break" and mine:
-                out.extend(["return", "true"] if gives else ["return"])
+                out[i] = ["return", "true"] if gives else ["return"]
             elif t[i] == "return":
-                out.extend(["return", "false"])
-            else:
-                out.append(t[i])
+                out[i] = ["return", "false"]
             i += 1
     walk(0, len(t), True, False)
-    if not gives and out[-2:] == ["return", ";"]:
-        out = out[:-2]
-    return out, gives
+    return out
 
 
 def parameters(t):
@@ -174,6 +264,25 @@ def parameters(t):
         if (w == "," and not depth) or k == len(t) - 1:
             names.append(t[k - 1] if w == "," else w)
     return [] if names == ["void"] else names
+
+
+def whole_case(a, start):
+    """(first label, first statement, end) of the case whose statements begin at `start`."""
+    found = None
+    for s in [i for i, w in enumerate(a) if w == "switch" and i < start]:
+        brace = past(a, s + 1)
+        if a[brace:brace + 1] != ["{"] or past(a, brace) <= start:
+            continue
+        all_of_it = groups(a, brace)
+        for n, (first, inside, last) in enumerate(all_of_it):
+            if inside == start:
+                found = first, inside, last, n and all_of_it[n - 1]
+    if not found:
+        raise Refused("the call does not stand for a whole case of a switch")
+    first, inside, last, before = found
+    if before and not leaves(a[before[1]:before[2]]):
+        raise Refused("the case before it may run on into this one")
+    return first, inside, last
 
 
 def compare(old, new, helper, name):
@@ -194,23 +303,13 @@ def compare(old, new, helper, name):
     stop += 2
     if a[:start] != b[:start]:
         raise Refused("something else changed in front of the call")
-    found = None
-    for s in [i for i, w in enumerate(a) if w == "switch" and i < start]:
-        brace = past(a, s + 1)
-        if a[brace:brace + 1] != ["{"] or past(a, brace) <= start:
-            continue
-        all_of_it = groups(a, brace)
-        for n, (first, inside, last) in enumerate(all_of_it):
-            if inside == start:
-                found = first, inside, last, n and all_of_it[n - 1]
-    if not found:
-        raise Refused("the call does not stand for a whole case of a switch")
-    first, inside, last, before = found
+    places = {whole_case(v, start) for v in alike(a)}
+    if len(places) != 1:
+        raise Refused("the branches of an #if disagree about where the case ends")
+    first, inside, last = places.pop()
     if a[last:] != b[stop:]:
         raise Refused("something else changed behind the call, or the call stands for a part of the case")
-    if before and not leaves(a[before[1]:before[2]]):
-        raise Refused("the case before it may run on into this one")
-    if not leaves(a[inside:last]):
+    if not all(leaves(v) for v in every(a[inside:last])):
         raise Refused("the case may run on into the next one")
     right, gives = turned(a[inside:last])
     if gives != asks:
@@ -224,7 +323,10 @@ def compare(old, new, helper, name):
         raise Refused("%s has %d parameters, at most %d" % (name, len(named), MOST))
     if given != [w for n in named for w in (n, ",")][:-1]:
         raise Refused("the parameters have to have the names of the variables they get")
-    got = h[head_end + 1:past(h, head_end) - 1]
+    ends = {past(v, head_end) for v in alike(h)}
+    if len(ends) != 1:
+        raise Refused("the branches of an #if disagree about where %s ends" % name)
+    got = h[head_end + 1:ends.pop() - 1]
     if got != right:
         n = next((i for i, (x, y) in enumerate(zip(got + [""], right + [""])) if x != y), min(len(got), len(right)))
         raise Refused("not the words of the case: `%s` instead of `%s`" % (" ".join(got[n:n + 8]), " ".join(right[n:n + 8])))

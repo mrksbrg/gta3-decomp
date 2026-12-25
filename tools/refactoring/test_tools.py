@@ -4654,6 +4654,35 @@ class WholeCase(unittest.TestCase):
     def test_a_case(self):
         self.assertEqual(self.go(), "case WAIT : case GUARD :")
 
+    def test_a_bracket_that_two_branches_open(self):
+        """`#ifdef FIX_BUGS if(a){ #else if(b){ #endif`: each branch is read by itself."""
+        was = "\t\tif(m_a){\n"
+        two = "#ifdef FIX\n\t\tif(m_a > 1){\n#else\n\t\tif(m_a){\n#endif\n"
+        both = lambda text: self.swap(text, was, two)  # noqa: E731
+        self.assertEqual(self.go(both(self.OLD), both(self.NEW)), "case WAIT : case GUARD :")
+        # with a loop around it, a break in each branch, and an #if in an #if
+        deep = "#ifdef FIX\n#if VERSION > 2\n\t\tif(m_a > 1){\n#else\n\t\tif(m_a > 2){\n#endif\n#else\n\t\tif(m_a){\n#endif\n"
+        self.assertEqual(self.go(self.swap(self.OLD, was, deep), self.swap(self.NEW, was, deep)), "case WAIT : case GUARD :")
+        for old, new, why in (
+                (both(self.OLD), self.swap(self.NEW, was, two.replace("m_a > 1", "m_a > 2")), "not the words"),
+                (both(self.OLD), self.swap(self.NEW, was, two.replace("if(m_a){", "if(m_b){")), "not the words"),
+                (both(self.OLD), self.swap(self.NEW, was, two.replace("FIX", "FAX")), "not the words"),
+                # one branch opens a bracket more: they end in different places
+                (self.swap(self.OLD, was, two.replace("m_a > 1){", "m_a > 1){{")), self.swap(self.NEW, was, two.replace("m_a > 1){", "m_a > 1){{")), ""),
+                # one branch makes a loop of it, whose break stays
+                (self.swap(self.OLD, was, "#ifdef FIX\n\t\tcontinue;\n#endif\n" + was), self.swap(self.NEW, was, "#ifdef FIX\n\t\tcontinue;\n#endif\n" + was), "`continue`"),
+                (self.swap(self.OLD, was, "#ifdef FIX\n\t\treturn 1;\n#endif\n" + was), self.swap(self.NEW, was, "#ifdef FIX\n\t\treturn 1;\n#endif\n" + was), "returns a value")):
+            said = self.go(old, new)
+            self.assertIn("REFUSED", said)
+            self.assertIn(why, said)
+        import cases
+        loop = cases.words("#ifdef FIX\nwhile(a){\n#else\nif(a){\n#endif\nb(); break; } c(); break;")
+        with self.assertRaisesRegex(cases.Refused, "disagree about what a `break` leaves"):
+            cases.turned(loop)
+        many = cases.words("".join("#ifdef A%d\na();\n#endif\n" % i for i in range(7)) + "break;")
+        with self.assertRaisesRegex(cases.Refused, "too many #ifs"):
+            cases.turned(many)
+
     def test_a_case_with_returns(self):
         old = self.swap(self.OLD, "\t\t}else\n\t\t\tStop();\n", "\t\t}else{\n\t\t\tStop();\n\t\t\treturn;\n\t\t}\n\t\tif(m_c) break;\n")
         case = old[old.index("\t{\n\t\tif(m_a)"):old.index("\tdefault:")]
