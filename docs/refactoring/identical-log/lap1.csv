@@ -1729,6 +1729,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: CPed::PedSetInCarCB differs
 2026-12-25,,E,CPed::SetGetUp,src/peds/PedFall.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFall.cpp: CEntity::GetClump is gone; PlayGetUpAnim is new; CPed::SetGetUp differs; CPed::SetGetUp is gone
 2026-12-25,,E,CPed::MoveHeadToLook,src/peds/PedHead.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHead.cpp: CPed::MoveHeadToLook differs
-2026-12-25,,E,CPed::Wait,src/peds/PedWaitState.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWaitState.cpp: CPed::Wait differs
-2026-12-25,,E,CPed::Wait,src/peds/PedWaitState.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWaitState.cpp: CPed::Wait differs
-2026-12-25,,E,CPed::Wait,src/peds/PedWaitState.cpp,identical,19.44.35230,d06a7ceb3560,

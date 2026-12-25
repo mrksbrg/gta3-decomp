@@ -339,16 +339,6 @@ EndSurprise(CPed *ped)
 	}
 }
 
-static void
-FinishTurn(CPed *ped)
-{
-	ped->m_nWaitState = WAITSTATE_FALSE;
-	ped->SetMoveState(PEDMOVE_WALK);
-	ped->m_fRotationCur = ped->m_fRotationCur + PI;
-	if (ped->m_nPedState == PED_INVESTIGATE)
-		ped->ClearInvestigateEvent();
-}
-
 void
 CPed::Wait(void)
 {
@@ -420,7 +410,11 @@ CPed::Wait(void)
 
 		case WAITSTATE_TURN180:
 			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				FinishTurn(this);
+				m_nWaitState = WAITSTATE_FALSE;
+				SetMoveState(PEDMOVE_WALK);
+				m_fRotationCur = m_fRotationCur + PI;
+				if (m_nPedState == PED_INVESTIGATE)
+					ClearInvestigateEvent();
 			}
 
 			if (m_collidingThingTimer > CTimer::GetTimeInMilliseconds()) {
