@@ -63,6 +63,19 @@ FindSection(const char *line, int &section)
 	else if(isLine4(line, 'p','a','t','h')) section = PATH;
 }
 
+static void
+LoadPathLine(const char *line, int &pathIndex, char *pathTypeStr)
+{
+	if(pathIndex == -1){
+		CFileLoader::LoadPathHeader(line, pathTypeStr);
+		strcmp(pathTypeStr, "ped");
+		// type not set
+		pathIndex = 0;
+	}else{
+		SkipPathNode(pathIndex);
+	}
+}
+
 void
 CFileLoader::LoadScene(const char *filename)
 {
@@ -101,14 +114,7 @@ CFileLoader::LoadScene(const char *filename)
 			break;
 		case PATH:
 			// unfinished in the game
-			if(pathIndex == -1){
-				LoadPathHeader(line, pathTypeStr);
-				strcmp(pathTypeStr, "ped");
-				// type not set
-				pathIndex = 0;
-			}else{
-				SkipPathNode(pathIndex);
-			}
+			LoadPathLine(line, pathIndex, pathTypeStr);
 			break;
 		}
 	}
