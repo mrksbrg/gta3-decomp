@@ -107,6 +107,21 @@ GiveUpSeekingCar(CPed *ped, CVehicle *veh)
 	CCarCtrl::RemoveFromInterestingVehicleList(veh);
 }
 
+static void
+FindDoorToOpen(CPed *ped, CVehicle *veh, CVector &dest)
+{
+	if (ped->m_vehDoor && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+		if (ped->IsRoomToBeCarJacked()) {
+			dest = ped->GetPositionToOpenCarDoor(veh, ped->m_vehDoor);
+		} else if (ped->m_nPedType == PEDTYPE_COP) {
+			dest = ped->GetPositionToOpenCarDoor(veh, CAR_DOOR_RF);
+		} else {
+			ped->SetMoveState(PEDMOVE_STILL);
+		}
+	} else
+		ped->GetNearestDoor(veh, dest);
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -118,16 +133,7 @@ CPed::SeekCar(void)
 	}
 
 	if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		if (m_vehDoor && m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-			if (IsRoomToBeCarJacked()) {
-				dest = GetPositionToOpenCarDoor(vehToSeek, m_vehDoor);
-			} else if (m_nPedType == PEDTYPE_COP) {
-				dest = GetPositionToOpenCarDoor(vehToSeek, CAR_DOOR_RF);
-			} else {
-				SetMoveState(PEDMOVE_STILL);
-			}
-		} else
-			GetNearestDoor(vehToSeek, dest);
+		FindDoorToOpen(this, vehToSeek, dest);
 	} else {
 		if (m_carJackTimer > CTimer::GetTimeInMilliseconds()) {
 			SetMoveState(PEDMOVE_STILL);
