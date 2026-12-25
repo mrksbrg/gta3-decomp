@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-25 11:20 PASSED: campaign/mac-05 at c8659825fd6a971d87b274948fe6b8a26a4e9b83, merged with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree fa04986e963ef1969fb61609778f8e31fde526d5
 - 2026-12-25 11:00 HOLDS: 2930238760324882328286faf41499a29ceb1472, `ReadTweakValueTable` in `custompipes.cpp`. With the helper filled in, the compiled function is the same as the old one in which only `field = 0;` stands inside the `if`, unoptimised and optimised; `field` is a local variable that only the loop inside that `if` reads. A planted fault was seen. Nothing to undo.
 - 2026-12-25 11:12 NOT READY: campaign/mac-05 at 83e3a1d20248a47326f191e602770043018ac25d passed 142 of 142, but holds the commits to undo above or below this line
 - 2026-12-25 11:12 PLAYED, BUT NOT READY: campaign/lap1-08 at 7a4464beac and campaign/mac-05 at 83e3a1d202 and campaign/lap2-18 at 874db64eec, merged together with master 2401cf291b, 142 of 142
@@ -1161,3 +1162,10 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `83e3a1d20248a47326f191e602770043018ac25d` | refactor(FrameUpdate): simplify FrameUpdateCallBackNonSkinned | identical code | passed |
 | `d36bea5b9b399cdc653ad231460c3daaa28f7719` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | text and compiled code | refused: it is not certain that runs execute all its lines (replayed.py d36bea5b9b), and not the same code in src/control/ScriptCommands100.cpp: CRunningScript::ProcessCommands100To199 differs |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..83e3a1d20248a47326f191e602770043018ac25d` | 215 commits | all 142 runs, merged with 7a4464beac, 874db64eec | passed |
+| `6c9b6fbe7d29485188af4934f99ffebb43023065` | refactor(Renderer): simplify CRenderer::RenderRoads | identical code | passed |
+| `218551289aa051bb8618214df2a95b3a8a598e20` | refactor(CarCtrlSteer): simplify FindSpeedMultiplierForDrivingStyle | identical code | passed |
+| `d3dbd9159765e50bb030540008717a438832d4d4` | refactor(events): simplify HandleKeyDown | identical code | passed |
+| `4df2b7a739998a71355dece5b0b9dae4969d8c15` | refactor(Script5Locate): simplify CRunningScript::LocateCarCommand | identical code | passed |
+| `2ce519d833d233cd594aadbc8a6540a847e7a7ce` | refactor(Script5Collective): simplify CTheScripts::SetObjectiveForAllPedsInCollective | identical code | passed |
+| `cde03d84d06647654c4e4a1f45faf4dd3f14d500` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c8659825fd6a971d87b274948fe6b8a26a4e9b83` | 223 commits | all 142 runs, merged with master only | passed |
