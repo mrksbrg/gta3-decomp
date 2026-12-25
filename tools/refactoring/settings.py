@@ -14,6 +14,11 @@ For every changed .cpp file:
     before the change proves nothing, so the change is refused.
   - A changed function that holds lines which only such a combination compiles has to leave a trace
     in its object file, as in the usual proof.
+  - A block that is unchanged, but in another function now (a helper right above its own, so that
+    the order of the lines is the same), is compared too. There a combination that did not compile
+    before the change is not refused but named in the result and in the commit: a person reads it.
+  - A switch that another line sets back (`#undef` further down in config.h) is refused, since that
+    combination was never tried.
   - Code that no combination compiles (`#if 0`) has to stay in the same order.
   - GTA_VERSION is set to one version for each way the conditions in these functions can turn out,
     the one closest to the version of the normal build.
@@ -37,12 +42,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import wrapped  # noqa: E402
 
 MOST = 32  # combinations of one file
 VERSION = "GTA_VERSION"
 VERSIONS = re.compile(r"(?m)^#[ \t]*define[ \t]+(GTA3_\w+)[ \t]+(\d+)")
 CONDITION = re.compile(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)")
 MARK = "SETTING_IS_ON_"
+NOT_COMPARED = "a person has to read what no compiler compared: "
+
+
+class Unknown(identical.Refused):
+    """Not even the code before the step can be compiled like this, so nothing can be compared."""
 
 
 def groups(text):
@@ -90,6 +101,8 @@ def involved(texts, unseen):
     plain = [cppscan.blank(t, True) for t in texts]
     functions = identical.new_functions(texts[1], texts[0]), identical.new_functions(texts[0], texts[1])
     out = []
+    own = wrapped.lines(*texts)  # left out before the comparison, or an older #endif may pass for the new one
+    unseen = unseen[0], [(n, t) for n, t in unseen[1] if n not in own]
     for text, mine, lines in zip(plain, functions, changed_lines(*unseen)):
         rows = text.split("\n")
         for n in sorted(lines):
@@ -135,24 +148,34 @@ def switched_on(cc, root, rel, text, switches):
         found = identical.preprocess(cc, root, rel, path)
     finally:
         os.remove(path)
-    return {s for s in switches if re.search(rb"(?m)^\s*%s%s\s*$" % (MARK.encode(), s.encode()), found)}
+    return {s for s in switches if marked(s, found)}
 
 
-def combinations(conditions, config, on):
-    """[{switch: True or False, GTA_VERSION: name}] of every setting but the normal one."""
+def marked(switch, found):
+    """Does this preprocessed text have the line of a switch? Not with \\s, which goes on over the end of a
+    line: it took minutes for 50,000 empty lines."""
+    return bool(re.search(rb"(?m)^[ \t]*%s%s[ \t\r]*$" % (MARK.encode(), switch.encode()), found))
+
+
+def combinations(conditions, config, on, fewer=False):
+    """[{switch: True or False, GTA_VERSION: name}] of every setting but the normal one. `fewer`: if
+    there are too many, only those with one difference."""
     switches = sorted(set().union(*[names(c)[0] for c in conditions]))
     values = set().union(*[names(c)[1] for c in conditions])
     odd = sorted(v for v in values if v != VERSION and not v.startswith("GTA3_"))
     if odd:
-        raise identical.Refused("a switch that is compared by its value: " + ", ".join(odd))
+        raise Unknown("a switch that is compared by its value: " + ", ".join(odd))
     choices = [[(s, s in on), (s, s not in on)] for s in switches]
     if VERSION in values:
         choices.append([(VERSION, None)] + [(VERSION, v) for v in versions(conditions, config)])
     size = 1
     for c in choices:
         size *= len(c)
+    if size - 1 > MOST and fewer and sum(map(len, choices)) - len(choices) <= MOST:
+        normal = {k: v for (k, v), *_ in choices}
+        return [dict(normal, **{k: v}) for c in choices for k, v in c[1:]]
     if size - 1 > MOST:
-        raise identical.Refused("%d combinations of %s: more than %d" % (size - 1, ", ".join(switches), MOST))
+        raise Unknown("%d combinations of %s: more than %d" % (size - 1, ", ".join(switches), MOST))
     return [dict(c) for c in itertools.islice(itertools.product(*choices), 1, None)]
 
 
@@ -166,12 +189,20 @@ def configured(config, setting, on):
     try:
         return switches.switch(config, [s for s in differ if s in on], [s for s in differ if s not in on])
     except RuntimeError as e:
-        raise identical.Refused(str(e))
+        raise Unknown(str(e))
 
 
 def label(setting, on):
     return ", ".join("%s %s" % (s, v if s == VERSION else "on" if v else "off") for s, v in sorted(setting.items())
                      if (v is not None if s == VERSION else v != (s in on)))
+
+
+def link(a, b):
+    """A second name for the file, without copying it: nothing writes to these."""
+    try:
+        os.link(a, b)
+    except OSError:  # another drive
+        shutil.copyfile(a, b)
 
 
 def copy_of(root, name, rel, config):
@@ -180,14 +211,15 @@ def copy_of(root, name, rel, config):
     keep = os.path.basename(rel)
 
     def leave_out(folder, files):
-        return [f for f in files if f.endswith((".cpp", ".c")) and f != keep]
-    shutil.copytree(os.path.join(root, "src"), os.path.join(there, "src"), ignore=leave_out)
+        return [f for f in files if f.endswith((".cpp", ".c")) and f != keep or f == "config.h"]
+    shutil.copytree(os.path.join(root, "src"), os.path.join(there, "src"), ignore=leave_out, copy_function=link)
     identical.write(os.path.join(there, "src", "core", "config.h"), config)
     return there
 
 
-def compare(cc, roots, rel, texts, setting, on, normal, number):
-    """One setting: ({lines seen before}, {lines seen after}). `normal`: those of the normal build."""
+def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=()):
+    """One setting: ({lines seen before}, {lines seen after}). `normal`: those of the normal build.
+    `helpers`: lines of new functions (wrapped.py). Where one of them is compiled, the code need not be the same."""
     config = [identical.read(r, "src/core/config.h") for r in roots]
     says = label(setting, on)
     made, seen, objects = [], [], []
@@ -198,9 +230,16 @@ def compare(cc, roots, rel, texts, setting, on, normal, number):
                 raw = identical.preprocess(cc, made[side], rel)
                 objects.append(identical.compile_text(cc, rel, identical.neutral(raw)))
             except RuntimeError as e:
-                raise identical.Refused("%s does not compile with %s %s the change%s" % (
+                raise (identical.Refused if side else Unknown)("%s does not compile with %s %s the change%s" % (
                     rel, says, "after" if side else "before", ": " + str(e).strip().split("\n")[-1][-200:] if side else ", so that setting proves nothing"))
+            wanted = {s for s, state in setting.items() if s != VERSION and state}
+            if not side:
+                odd = sorted(wanted ^ switched_on(cc, made[side], rel, texts[side], set(setting) - {VERSION}))
+                if odd:
+                    raise Unknown("%s does not stay as set with %s: another line changes it again" % (", ".join(odd), says))
             seen.append(identical.visible(raw, made[side])[rel.upper()])
+        if any(n in seen[1] for n in helpers):
+            return seen
         diff = identical.differences(*objects)
         if diff:
             raise identical.Refused("not the same code in %s with %s: %s" % (rel, says, "; ".join(diff[:4])))
@@ -216,9 +255,20 @@ def compare(cc, roots, rel, texts, setting, on, normal, number):
             shutil.rmtree(d, ignore_errors=True)
 
 
-def check(cc, old, new, rel, texts, normal):
+def check(cc, old, new, rel, texts, normal, moved=False, how=compare):
     """(why it is refused, or "", what was compared) for one file. `old`, `new`: folders with src/,
-    `texts`: the file before and after, `normal`: the lines of both that the normal build sees."""
+    `texts`: the file before and after, `normal`: the lines of both that the normal build sees,
+    `moved`: these lines did not change, they are only in another function; see NOT_COMPARED."""
+    dropped = []
+
+    def one(k):
+        try:
+            return how(cc, (old, new), rel, texts, settings[k], on, normal, k)
+        except Unknown:
+            if not moved:
+                raise
+            dropped.append(k)
+            return set(), set()
     try:
         if not rel.endswith((".cpp", ".c")):
             raise identical.Refused("a header, which other settings are not compared for")
@@ -228,18 +278,26 @@ def check(cc, old, new, rel, texts, normal):
             raise identical.Refused("config.h changed as well")
         switches = set().union(*[names(c)[0] for c in conditions])
         on = switched_on(cc, old, rel, texts[0], switches)
-        settings = combinations(conditions, config, on)
-        for s in settings:
+        settings = combinations(conditions, config, on, moved)
+        for s in settings if not moved else ():
             configured(config, s, on)  # refuse before anything is compiled
         seen = [set(normal[0]), set(normal[1])]
         with concurrent.futures.ThreadPoolExecutor(max(1, machine.JOBS // 2)) as pool:
-            for found in pool.map(lambda k: compare(cc, (old, new), rel, texts, settings[k], on, normal, k), range(len(settings))):
+            for found in pool.map(one, range(len(settings))):
                 seen = [a | b for a, b in zip(seen, found)]
         never = [[(n, t) for n, t in identical.unseen(x, s) if not CONDITION.match(t)] for x, s in zip(texts, seen)]
         odd = identical.first_change(*never)
         if odd:
             raise identical.Refused("line %d is compiled with none of these settings: %s" % odd)
         used = collections.Counter(s for x in settings for s in x)
-        return "", "the same with %d other settings of %s" % (len(settings), ", ".join(sorted(used)))
+        result = "the same with %d other settings of %s" % (len(settings) - len(dropped), ", ".join(sorted(used)))
+        if dropped:
+            differ = {k: {(s, v) for s, v in settings[k].items() if (v is not None if s == VERSION else v != (s in on))} for k in dropped}
+            dropped = [k for k in dropped if not any(differ[o] < differ[k] for o in dropped)]  # X off says it for X off, Y on
+            result += "; %s%s with %s" % (NOT_COMPARED, rel, "; ".join(label(settings[k], on) for k in sorted(dropped)[:8]) + (
+                " and %d more" % (len(dropped) - 8) if len(dropped) > 8 else ""))
+        return "", result
+    except Unknown as e:
+        return ("", "%s%s, %s" % (NOT_COMPARED, rel, e)) if moved else (str(e), "")
     except identical.Refused as e:
         return str(e), ""

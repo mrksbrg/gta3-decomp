@@ -43,14 +43,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import covmap  # noqa: E402
 import cppscan  # noqa: E402
+import dead  # noqa: E402
+import drawn  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
-import randoms  # noqa: E402
 import machine  # noqa: E402
+import members  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
+import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import wrapped  # noqa: E402
 
 FRAMES = 3000
 REPEATS = 20  # of a difference, on both builds: see confirm()
@@ -113,10 +117,11 @@ DRAWS = ".draws.csv"  # beside a trace: textures, render states and the vertices
 
 def draws_differ(expect, trace):
     """Where the draws of two runs with equal traces part, or None. A build whose harness does not
-    write them is not compared. A * in the expected file stands for anything: there the original
+    write them proves nothing about what is drawn, so it does not pass. A * in the expected file stands for anything: there the original
     game itself draws differently from run to run (see tools/replay_harness/draws_baseline.py)."""
-    if not os.path.exists(expect + DRAWS) or not os.path.exists(trace + DRAWS):
-        return None
+    for path, what in ((expect, "the baseline has"), (trace, "this build wrote")):
+        if not os.path.exists(path + DRAWS):
+            return "%s no draws file: the newest harness is needed (merge campaign/win-01)" % what
     with open(expect + DRAWS) as a, open(trace + DRAWS) as b:
         old, new = a.read().split("\n"), b.read().split("\n")
     for x, y in zip(old, new):
@@ -284,6 +289,7 @@ def run_all(exe, runs, cov, tag="step", changes=("HEAD",)):
 
 def run_quietly(exe, runs, cov, tag="step", changes=("HEAD",)):
     """Plays the runs. `changes`: the commits under test, for the record of odd runs."""
+    machine.need_space()
     out = os.path.join(machine.REPO, "build", "gate_out", tag)
     os.makedirs(out, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(machine.GAMES) as pool:
@@ -514,12 +520,12 @@ def pending(tip="HEAD", base=SHARED):
     def listed(*spec):
         return (guard.git("log", "--format=%H", "--fixed-strings", *spec) or "").split()
     waiting = listed("--grep=Replay: pending", base + ".." + tip, "--", "src")
-    gone = guard.git("log", "--format=%B", base + ".." + tip) or ""
+    gone = guard.reverted(base + ".." + tip) if waiting else set()
     passed = set()
     if waiting:
         for b, t in logged([base, tip]):
             passed.update((guard.git("rev-list", b + ".." + t) or "").split())
-    return [c for c in waiting if c not in passed and "This reverts commit " + c not in gone]
+    return [c for c in waiting if c not in passed and c not in gone]
 
 
 def not_passed(commits, tip, base=SHARED):
@@ -543,7 +549,7 @@ def check_texts(lane, commits):
     before = known(lane)
     bad = [(c, before[c]) for c in commits if c in before and not before[c].startswith("passed") and "reverted" not in before[c]]
     commits = [c for c in commits if c not in before]
-    same = [c for c in commits if identical.PENDING in identical.message(c)]
+    same = [c for c in commits if identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
         for c in list(differ):
@@ -564,24 +570,42 @@ def check_texts(lane, commits):
             if c not in differ:
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
         bad += [(c, "it is not certain that runs execute all its lines (replayed.py %s), and %s" % (c[:10], why)) for c, why in differ.items()]
+    for c in commits:  # a helper inside an #if of its own, whatever the proof of the step: the other settings
+        why = "" if c in dict(bad) else wrapped.in_commit(identical.Compiler(), c)
+        if why:
+            bad.append((c, "a helper inside an #if: " + why))
     for c in commits:
+        if "\nRecipe: S\n" not in identical.message(c):
+            try:
+                members.of(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
+            except members.Refused as e:
+                bad.append((c, "a new member function: %s" % e))
         if "\nRecipe: S\n" in identical.message(c):
             why = splits.recheck(c)
             if why:
                 bad.append((c, "not a pure move: " + why))
+        if shared.is_one(identical.message(c)):
+            why, _ = shared.check(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
+            if why:
+                bad.append((c, "not a copied helper that may be shared: " + "; ".join(why[:4])))
+        if dead.is_one(identical.message(c)) and c not in same:  # those are looked at with their compiled code
+            try:
+                dead.check(guard.git("diff", "--name-only", c + "^", c, "--", "src").split(), c + "^", c)
+            except (dead.Refused, splits.Unmatched) as e:
+                bad.append((c, "it deletes more than approved never-compiled code: %s" % e))
     return bad
 
 
 def by_lines(commit):
     """The evidence "replayed lines" for a commit whose compiled code changed, or None."""
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
-    if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit):
-        return None
-    if any(randoms.in_change(guard.git("show", "%s^:%s" % (commit, f)) or "", guard.git("show", "%s:%s" % (commit, f)) or "") for f in files):
+    if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit) or dead.is_one(identical.message(commit)):
         return None
     # a step made before the lane had this rule is not measured by it
     rule = guard.git("cat-file", "-t", commit + ":tools/refactoring/unset.py") is not None
     problems, gone, new = replayed.check(files, commit + "^", commit, every_unset=rule)
+    if not problems and drawn.problems(files, commit + "^", commit):  # several random calls in one expression
+        return None
     return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
 
 
@@ -686,10 +710,10 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         print("%s is part of another branch" % b)
         del lanes[b]
     for b, l in lanes.items():
-        gone = guard.git("log", "--format=%B", l["base"] + ".." + l["tip"]) or ""
+        gone = guard.reverted(l["base"] + ".." + l["tip"])
         waiting = l["waiting"] = set(pending(l["tip"], shared))
         waiting = waiting | {c for c, r in known(l["lane"]).items() if not r.startswith("passed")}  # refused after its range had passed
-        for c, why in check_texts(l["lane"], [c for c in l["commits"] if "This reverts commit " + c not in gone and
+        for c, why in check_texts(l["lane"], [c for c in l["commits"] if c not in gone and
                                               (c in waiting or identical.PENDING in identical.message(c))]):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
             if c not in known(l["lane"]):
@@ -742,7 +766,9 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
                 name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
         elif by_itself:  # otherwise the line that names them all says it
-            announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d" % (name, l["tip"], master, len(everything), len(everything)))
+            tree = subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+            announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d, the merged src/ is tree %s" % (
+                name, l["tip"], master, len(everything), len(everything), tree))
 
     start()
     together, alone, single = [], [], None
@@ -887,6 +913,8 @@ def main():
         sys.stdout.reconfigure(line_buffering=True)  # progress shows in a file too
     a = p.parse_args()
     try:
+        if a.cmd in ("init", "step", "range", "combine", "master"):
+            machine.need_space()
         if a.cmd == "init":
             init(a.worktree)
         elif a.cmd == "step":

@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import identical  # noqa: E402
 import machine  # noqa: E402
 
-WORK = os.path.join(machine.REPO, "build", "switches")
+WORK = machine.cache("switches")
 START = "c6cbc7f8d325923cc58fac69e95306f431d29767"  # the last commit before the campaign; every lane contains it
 END = "#endif // VANILLA_DEFINES"
 # name: (switches to turn off, switches to turn on)
@@ -111,6 +111,7 @@ def main():
     p.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     a = p.parse_args()
     cc = identical.Compiler()
+    cc.learn([], a.tip)
     shutil.rmtree(WORK, ignore_errors=True)
     unpack(a.tip, "after")
     unpack(a.base, "before")

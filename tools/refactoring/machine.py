@@ -6,6 +6,8 @@ worktrees). Settings go in build/refactoring-machine.json of that copy (git-igno
 lane is "win" or "mac".
 """
 
+import atexit
+import ctypes
 import glob
 import json
 import os
@@ -13,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 WINDOWS = sys.platform == "win32"
@@ -45,6 +48,84 @@ MAC_CONFIG = setting("mac_config", "release_macosx-arm64-librw_gl3_glfw-oal")
 EXE = os.path.join("bin", WIN_PLATFORM, "Release", "re3.exe")
 
 
+# Where our processes, and those they start, put temporary files: a drive with room, not the
+# system's. "" leaves it to the system. Only the environment of these processes changes.
+TEMP = setting("temp_dir", "E:/gta3-temp" if REPLAYS_HERE and os.path.isdir("E:/") else "")
+LEAST_SPACE = setting("least_space_gb", 5)  # with less on a drive that we write to, nothing starts
+
+
+def alive(pid):
+    """Does this process run? In doubt yes."""
+    if not WINDOWS:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except OSError:
+            pass
+        return True
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    handle = kernel.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return ctypes.get_last_error() != 87  # ERROR_INVALID_PARAMETER: no such process
+    code = ctypes.c_ulong()
+    known = kernel.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code))
+    kernel.CloseHandle(ctypes.c_void_p(handle))
+    return not known or code.value == 259  # STILL_ACTIVE
+
+
+def remove_tree(path):
+    """Also git's read-only files; what is in use stays."""
+    def again(function, name, _):
+        try:
+            os.chmod(name, 0o700)
+            function(name)
+        except OSError:
+            pass
+    shutil.rmtree(path, onerror=again)
+
+
+def use_temp(base):
+    """One folder for this process and all that it starts, removed when it ends. What a process
+    left that was killed goes when the next one starts."""
+    if not base or os.environ.get("REFACTORING_TEMP"):  # the process that started this one has done it
+        return None
+    try:
+        os.makedirs(base, exist_ok=True)
+        for name in os.listdir(base):
+            m = re.match(r"run_(\d+)_", name)
+            if m and not alive(int(m.group(1))):
+                remove_tree(os.path.join(base, name))
+        own = os.path.normpath(tempfile.mkdtemp(prefix="run_%d_" % os.getpid(), dir=base))
+    except OSError as e:
+        print("temporary files stay in the system's folder: %s" % e)
+        return None
+    os.environ.update(REFACTORING_TEMP=own, TEMP=own, TMP=own, TMPDIR=own)
+    tempfile.tempdir = None  # asked again
+    atexit.register(remove_tree, own)
+    return own
+
+
+use_temp(TEMP)
+
+
+def cache(name):
+    """The folder where a tool of this checkout keeps what it can make again: on the drive for temporary files."""
+    return os.path.join(TEMP, "cache", os.path.basename(REPO), name) if TEMP else os.path.join(REPO, "build", name)
+
+
+def need_space(least=None):
+    """An error with a clear text if a drive that we write to is nearly full."""
+    least = LEAST_SPACE if least is None else least
+    for path in {os.path.splitdrive(os.path.abspath(p))[0] or p: p for p in (REPO, GAME_DIR, tempfile.gettempdir())}.values():
+        if os.path.isdir(path):
+            free = shutil.disk_usage(path).free / 2.0 ** 30
+            if free < least:
+                raise RuntimeError("only %.1f GB free on the drive of %s, and we stop below %g GB: free some space, then "
+                                   "start again. Nothing is broken." % (free, path, least))
+
+
 def cs_mcp():
     """The pinned cs-mcp executable; an error if this machine has another version."""
     exe = setting("cs_mcp", None)
@@ -60,6 +141,9 @@ def cs_mcp():
     if CS_MCP_VERSION not in out:
         raise RuntimeError("this machine has cs-mcp %s, the campaign is pinned to %s" % (out.strip(), CS_MCP_VERSION))
     return exe
+
+
+SAID = []  # [(warning_key, line number)] of the last build
 
 
 def build(tree=REPO, configuration="Release", platform=WIN_PLATFORM, regenerate=False, rebuild=False):
@@ -84,7 +168,8 @@ def build(tree=REPO, configuration="Release", platform=WIN_PLATFORM, regenerate=
     errors = [l.strip() for l in lines if re.search(r"\berror\b[ :]", l)]
     if p.returncode and not errors:
         errors = lines[-10:]
-    return p.returncode == 0, errors, sorted({w for w in map(warning_key, lines) if w})
+    SAID[:] = sorted({(warning_key(l), int(re.search(r"\.(?:cpp|c|h)[:(](\d+)", l).group(1))) for l in lines if warning_key(l)})
+    return p.returncode == 0, errors, sorted({w for w, _ in SAID})
 
 
 def warning_key(line):

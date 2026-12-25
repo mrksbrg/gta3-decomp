@@ -4,6 +4,7 @@
     python tools/refactoring/series.py open --file src/peds/Ped.cpp --function CPed::Wait
     python tools/refactoring/series.py open --file src/peds/Ped.cpp --smell "duplicated leg checks"
     python tools/refactoring/step.py --series lap1-003 --recipe E --function CPed::Wait --defer-replay --commit
+    python tools/refactoring/series.py open --file src/peds/A.cpp --file src/peds/B.cpp --helper Twice
     python tools/refactoring/series.py close
     python tools/refactoring/series.py list
 
@@ -11,6 +12,10 @@ Every step is still one recipe, one function, one commit, with every check but t
 A series has one goal: a function with the helpers extracted from it, or one named smell.
 It stays in one file (and its own header), has at most 20 steps, and a lane has one open at
 a time. While it is open, its file is changed only through it.
+
+The one exception to "one file" is a helper that a split has copied (`--helper`): the series takes in all
+the files that have a copy, and the header that declares it once it is shared (Recipe H). It is kept if no
+file is lower than at the opening and at least one is higher.
 
 close compares the file's score with the one at the opening. Higher: the series is kept.
 Otherwise every step is reverted, newest first, one revert commit each. Both are logged in
@@ -23,6 +28,7 @@ import datetime
 import glob
 import io
 import os
+import re
 import subprocess
 import sys
 
@@ -71,6 +77,33 @@ def open_at(commit):
     return [r["id"] for n in names for r in parse(guard.git("show", commit + ":" + n)) if r["result"] == "open"]
 
 
+def files_of(row):
+    return row["file"].split()
+
+
+def scores_of(text):
+    return [float(x) for x in text.split()]
+
+
+def better(start, now):
+    """No file lower, at least one higher."""
+    return len(start) == len(now) and all(b >= a for a, b in zip(start, now)) and any(b > a for a, b in zip(start, now))
+
+
+def headers(row):
+    """The headers a series may change: those beside its files with their names, and for a copied helper those
+    that the series itself has made."""
+    out = {os.path.splitext(f)[0] + ".h" for f in files_of(row)}
+    if row["goal"].startswith("helper "):
+        folder = os.path.dirname(files_of(row)[0])
+        there = set((guard.git("ls-tree", "--name-only", row["start"], folder + "/") or "").split())
+        for f in files_of(row):
+            text = guard.before_after(f)[1] or ""
+            out |= {folder + "/" + n for n in re.findall(r'(?m)^[ \t]*#[ \t]*include[ \t]*"([^"/]+)"', text)
+                    if folder + "/" + n not in there and os.path.exists(os.path.join(machine.REPO, folder, n))}
+    return out
+
+
 def steps(row, tip="HEAD"):
     """Commits of the series, newest first."""
     return (guard.git("log", "--format=%H", "--fixed-strings", "--grep=Series: " + row["id"],
@@ -78,27 +111,29 @@ def steps(row, tip="HEAD"):
 
 
 def not_reverted(row, commits):
-    log = guard.git("log", "--format=%B", row["start"] + "..HEAD") or ""
-    return [c for c in commits if "This reverts commit " + c not in log]
+    gone = guard.reverted(row["start"] + "..HEAD") if commits else set()
+    return [c for c in commits if c not in gone]
 
 
 def problem(series, function, files, rows=None, count=None):
     """Why step.py must refuse this step, or None. series is the --series option."""
     row = open_series(rows)
     if series is None:
-        if row and row["file"] in files:
+        if row and set(files_of(row)) & set(files):
             return "%s is open in %s: use --series %s, or close it first" % (row["id"], row["file"], row["id"])
         return None
     if row is None or row["id"] != series:
         return "series %s is not open%s" % (series, " (%s is)" % row["id"] if row else "")
-    allowed = {row["file"], os.path.splitext(row["file"])[0] + ".h"}
+    allowed = set(files_of(row)) | headers(row)
     if set(files) - allowed:
         return "series %s is for %s only, not %s" % (series, row["file"], ", ".join(sorted(set(files) - allowed)))
     if (len(steps(row)) if count is None else count) >= MAX_STEPS:
         return "series %s has %d steps, the most allowed: close it" % (series, MAX_STEPS)
     kind, _, name = row["goal"].partition(" ")
-    if kind == "function" and function != name:
-        then = cppscan.functions((guard.git("show", row["start"] + ":" + row["file"]) or "").replace("\r\n", "\n"))
+    if kind in ("function", "helper") and function != name:
+        then = [x for f in files_of(row) for x in cppscan.functions((guard.git("show", row["start"] + ":" + f) or "").replace("\r\n", "\n"))]
+        if kind == "helper" and any(f.name == name and re.search(r"\b%s\s*\(" % re.escape(function), cppscan.blank(f.text)) for f in then):
+            return None  # a helper of the helper: its copies have to be shared, too
         if function in {f.name for f in then}:
             return "series %s is for %s and helpers extracted from it, not %s" % (series, name, function)
     return None
@@ -113,27 +148,33 @@ def now():
     return datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
+def in_words(score):
+    return " ".join(repr(x) for x in score) if isinstance(score, list) else repr(score)
+
+
 def do_open(file, goal, score):
+    """`file`: one, or several with a space between them, and then a list of scores."""
     rows = load()
     if open_series(rows):
         raise SystemExit("%s is still open: close it first" % open_series(rows)["id"])
     numbers = [int(r["id"].rsplit("-", 1)[1]) for r in rows]
     row = dict.fromkeys(FIELDS, "")
     row.update(id="%s-%03d" % (machine.LANE, max(numbers + [0]) + 1), file=file, goal=goal, opened=now(),
-               start=guard.git("rev-parse", "HEAD").strip()[:10], start_score=repr(score), result="open")
+               start=guard.git("rev-parse", "HEAD").strip()[:10], start_score=in_words(score), result="open")
     save(rows + [row])
-    commit("Open series %s: %s, %s" % (row["id"], os.path.basename(file), goal), log_path())
+    commit("Open series %s: %s, %s" % (row["id"], ", ".join(os.path.basename(f) for f in file.split()), goal), log_path())
     return row
 
 
 def do_close(score):
-    """score is the file's Code Health now. Returns the closed row."""
+    """score is the file's Code Health now, or a list of all files'. Returns the closed row."""
     rows = load()
     row = open_series(rows)
     if row is None:
         raise SystemExit("no open series")
     done = steps(row)
-    kept = score > float(row["start_score"])
+    kept = better(scores_of(row["start_score"]), scores_of(in_words(score)))
+    mine = files_of(row) + sorted(headers(row))
     end = guard.git("rev-parse", "HEAD").strip()[:10]
     if not kept:
         for c in not_reverted(row, done):  # one may have been reverted already, after a replay
@@ -142,10 +183,9 @@ def do_close(score):
             if r.returncode:
                 raise SystemExit("reverting %s failed, finish it by hand and close again:\n%s"
                                  % (c[:10], r.stdout.decode("utf-8", "replace")[-600:]))
-        if guard.git("diff", "--name-only", row["start"], "HEAD", "--", row["file"],
-                     os.path.splitext(row["file"])[0] + ".h").strip():
+        if guard.git("diff", "--name-only", row["start"], "HEAD", "--", *mine).strip():
             raise SystemExit("%s is not what it was at %s after the reverts" % (row["file"], row["start"]))
-    row.update(steps=str(len(done)), closed=now(), end=end, end_score=repr(score), result="kept" if kept else "undone")
+    row.update(steps=str(len(done)), closed=now(), end=end, end_score=in_words(score), result="kept" if kept else "undone")
     save(rows)
     commit("Close series %s: %s, %d steps, %s -> %s" % (row["id"], row["result"], len(done),
                                                        row["start_score"], row["end_score"]), log_path())
@@ -164,14 +204,31 @@ def score_of(file):
         s.close()
 
 
+def not_all_copies(helper, files, families=None, text=None):
+    """Why these are not exactly the files with a copy of the helper, or None."""
+    import copied
+    import splits
+    text = text or (lambda f: copied.clean(splits.text_of(f)))
+    for family in copied.families() if families is None else families:
+        if files[0] not in family:
+            continue
+        found = [sorted(there) for k, there in copied.copies(family, text).items() if k[0] == helper]
+        if files in found:
+            return None
+        if found:
+            return "these files have a copy of %s: %s" % (helper, "  or  ".join(", ".join(f) for f in found))
+    return "%s is no static function that a split has copied" % helper
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd")
     sub.required = True
     o = sub.add_parser("open")
-    o.add_argument("--file", required=True)
+    o.add_argument("--file", required=True, action="append", help="several only with --helper")
     g = o.add_mutually_exclusive_group(required=True)
     g.add_argument("--function", help="this function and the helpers extracted from it")
+    g.add_argument("--helper", help="a static function that a split has copied, in all files that have it")
     g.add_argument("--smell", help="one named smell in the file, such as one duplicated block")
     sub.add_parser("close")
     sub.add_parser("list")
@@ -183,9 +240,20 @@ def main():
     if (guard.git("status", "--porcelain", "--untracked-files=no") or "").strip():
         raise SystemExit("commit or revert your changes first")
     if a.cmd == "open":
-        file = a.file.replace("\\", "/")
-        if not os.path.exists(os.path.join(machine.REPO, file)):
-            raise SystemExit("no such file: " + file)
+        many = sorted({f.replace("\\", "/") for f in a.file})
+        for f in many:
+            if not os.path.exists(os.path.join(machine.REPO, f)):
+                raise SystemExit("no such file: " + f)
+        if a.helper:
+            why = not_all_copies(a.helper, many)
+            if why:
+                raise SystemExit(why)
+            row = do_open(" ".join(many), "helper " + a.helper, [score_of(f) for f in many])
+            print("opened %(id)s for %(file)s, %(goal)s, at %(start_score)s" % row)
+            return 0
+        if len(many) > 1:
+            raise SystemExit("only a helper that a split has copied (--helper) may have a series over several files")
+        file = many[0]
         if a.function:
             with open(os.path.join(machine.REPO, file), "rb") as f:
                 text = f.read().decode("utf-8", "replace").replace("\r\n", "\n")
@@ -197,7 +265,8 @@ def main():
     row = open_series()
     if row is None:
         raise SystemExit("no open series")
-    row = do_close(score_of(row["file"]))
+    many = files_of(row)
+    row = do_close([score_of(f) for f in many] if len(many) > 1 else score_of(many[0]))
     print("%(id)s %(result)s: %(steps)s steps, %(start_score)s -> %(end_score)s" % row)
     import gate
     waiting = set(gate.pending("HEAD")) & set(steps(row))

@@ -1,0 +1,1304 @@
+#!/usr/bin/env python
+"""Does a function still do the same at the same place, with its helpers filled in?
+
+    python tools/refactoring/logic.py [COMMIT...]      # default: the working tree against HEAD
+
+"Replayed lines" only says that runs execute what changed. A condition that lost an operand is
+noticed only if the data of some run make that operand decide. So the old and the new text are
+compared here as well. Each version of a changed function becomes a graph: one node for every
+statement and for every operand of a condition, with arrows to what comes next. Calls of functions
+that are new, changed, gone, or called more or less often than before are replaced by their bodies.
+Then both graphs are walked side by side. They have to say the same at every step. So negation, De
+Morgan, early returns, `else`, merged and nested conditions make no difference, but another operand
+or order does.
+
+Local variables may have other names, if they have the same type and always hold the same value: a
+parameter is a copy of what the call gives it. What is not a local variable stands in the place of
+the parameter. early.py looks whether an argument such as `a->b` may change between the call, where it
+is read now, and its use, where it was read. Types of other expressions are not checked. A function that is given a variable may set it, unless no function of that
+name takes a reference. Whatever cannot be read or matched is a difference: then the step needs
+identical code.
+"""
+
+import bisect
+import collections
+import csv
+import functools
+import itertools
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cppscan  # noqa: E402
+import early  # noqa: E402
+import guard  # noqa: E402
+import reach  # noqa: E402
+import splits  # noqa: E402
+
+TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|\.?\d(?:[eE][+-]|[\w.])*|[A-Za-z_]\w*|->\*?|\+\+|--|<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||::|[-+*/%&|^]=|\S')
+KEYWORDS = {"return", "delete", "new", "goto", "else", "case", "default", "break", "continue", "if", "for", "while", "do", "switch", "sizeof", "throw", "typedef", "using", "extern"}
+MODIFIERS = {"const", "static", "unsigned", "signed", "struct", "class", "enum", "register", "volatile", "long", "short"}
+OPEN, CLOSE = {"(": ")", "[": "]", "{": "}"}, {")", "]", "}"}
+TRUE, FALSE = {"true", "TRUE", "1"}, {"false", "FALSE", "0"}
+SAME = {"int32": "int", "uint": "uint32"}  # types with two names
+READ = "docs/refactoring/read-steps.csv"  # steps older than this check that it cannot settle, each read by hand
+MOST = 60000  # steps of one walk
+
+
+class Unreadable(Exception):
+    pass
+
+
+class At(str):
+    """A token that knows its place: (line, number). `given`: it came as the argument of a call."""
+    __slots__ = ("at", "given", "of")
+
+    def __new__(cls, text, at, given=False, of=()):
+        x = str.__new__(cls, text)
+        x.at, x.given, x.of = at, given, of  # of: the arguments that it is part of (early.py)
+        return x
+
+
+def like(text, x, given=False):
+    """The text as a token at the place of x, if that has one."""
+    if not isinstance(x, At):
+        return text
+    return At(text, x.at, given or x.given, x.of)
+
+
+def word(t):
+    return bool(re.match(r"[A-Za-z_]", t))
+
+
+def end_of(t, i):
+    """The place of the bracket that closes t[i]."""
+    depth = 0
+    for k in range(i, len(t)):
+        depth += (t[k] in OPEN) - (t[k] in CLOSE)
+        if not depth:
+            return k
+    raise Unreadable("unbalanced")
+
+
+def split(t, sep):
+    out, depth, last = [], 0, 0
+    for i, x in enumerate(t):
+        depth += (x in OPEN) - (x in CLOSE)
+        if x == sep and not depth:
+            out.append(t[last:i])
+            last = i + 1
+    return out + [t[last:]]
+
+
+# ---------------------------------------------------------------------------
+# reading a function. Statements are tuples:
+#   ("do", tokens) ("if", tokens, then, else) ("loop", init, condition, step, body) ("until", body, condition)
+#   ("switch", tokens, body) ("case", tokens) ("label", name) ("goto", name) ("break",) ("continue",)
+#   ("return", tokens) ("block", [statements])
+
+class Reader:
+    """Reads a body, and gives every local variable a name of its own: `x#3`."""
+
+    def __init__(self, text, parameters, line=None):
+        """`line`: that of the text's beginning, if the tokens should know their places"""
+        found = TOKEN.findall(text)
+        if line is not None:
+            ends = [m.start() for m in re.finditer("\n", text)]
+            found = [At(m.group(), (line + bisect.bisect_left(ends, m.start()), k)) for k, m in enumerate(TOKEN.finditer(text))]
+        self.t, self.i, self.types, self.scopes, self.number = found, 0, {}, [{}], itertools.count(1)
+        self.parameters, self.refs = [], set()
+        for p in parameters:
+            t = TOKEN.findall(p)
+            if not t or t == ["void"]:
+                continue
+            t = split(t, "=")[0]
+            k = next((k for k in range(len(t) - 1, 0, -1) if word(t[k])), None) if len([x for x in t if word(x) and x not in MODIFIERS]) > 1 or t[-1] not in ("*", "&") and len(t) > 1 else None
+            if k is None:
+                self.parameters.append((None, " ".join(t)))
+            else:
+                self.parameters.append((self.declare(t[k], t[:k] + t[k + 1:]), " ".join(t[:k] + t[k + 1:])))
+        self.scopes.append({})
+
+    def declare(self, name, kind):
+        new = "%s#%d" % (name, next(self.number))
+        self.scopes[-1][name] = new
+        if "&" in kind:
+            self.refs.add(new)
+        self.types[new] = " ".join(SAME.get(x, x) for x in kind if x not in ("const", "&", "static", "register", "struct", "class", "enum"))
+        return like(new, name)
+
+    def named(self, t):
+        """The tokens, with local variables under their own names."""
+        out = []
+        for i, x in enumerate(t):
+            if word(x) and (not i or t[i - 1] not in ("->", ".", "::")) and t[i + 1:i + 2] != ["::"]:
+                x = like(next((s[x] for s in reversed(self.scopes) if x in s), x), x)
+            out.append(x)
+        return out
+
+    def next(self):
+        if self.i >= len(self.t):
+            raise Unreadable("ends early")
+        return self.t[self.i]
+
+    def take(self, x):
+        if self.next() != x:
+            raise Unreadable("%s instead of %s" % (self.t[self.i], x))
+        self.i += 1
+
+    def bracket(self):
+        if self.next() != "(":
+            raise Unreadable("no bracket")
+        e = end_of(self.t, self.i)
+        t = self.t[self.i + 1:e]
+        self.i = e + 1
+        return t
+
+    def simple(self):
+        """The tokens up to the next semicolon."""
+        a, depth = self.i, 0
+        while True:
+            x = self.next()
+            if x in CLOSE and not depth:
+                raise Unreadable("a statement without an end")
+            depth += (x in OPEN) - (x in CLOSE)
+            self.i += 1
+            if x == ";" and not depth:
+                return self.t[a:self.i - 1]
+
+    def block(self):
+        self.take("{")
+        self.scopes.append({})
+        out = []
+        while self.next() != "}":
+            out += self.statement()
+        self.i += 1
+        self.scopes.pop()
+        return out
+
+    def scoped(self):
+        self.scopes.append({})
+        out = self.statement()
+        self.scopes.pop()
+        return out
+
+    def statement(self):
+        x = self.next()
+        if x == "{":
+            return self.block()
+        if x == ";":
+            self.i += 1
+            return []
+        if x in ("if", "switch", "while"):
+            self.i += 1
+            head = self.named(self.bracket())
+            body = self.scoped()
+            while x == "switch" and body and body[-1][0] == "case":
+                body = body + self.scoped()  # a switch without braces: its cases, then one statement
+            if x == "while":
+                return [("loop", [], head, [], body)]
+            if x == "switch":
+                return [("switch", head, body)]
+            other = []
+            if self.i < len(self.t) and self.t[self.i] == "else":
+                self.i += 1
+                other = self.scoped()
+            return [("if", head, body, other)]
+        if x == "for":
+            self.i += 1
+            parts = split(self.bracket(), ";")
+            if len(parts) != 3:
+                raise Unreadable("a for")
+            self.scopes.append({})
+            first = self.plain(parts[0])
+            test, step = self.named(parts[1]), [("do", self.named(s)) for s in split(parts[2], ",") if s]
+            body = self.scoped()
+            self.scopes.pop()
+            return [("loop", first, test, step, body)]
+        if x == "do":
+            self.i += 1
+            body = self.scoped()
+            self.take("while")
+            head = self.named(self.bracket())
+            self.take(";")
+            return [("until", body, head)]
+        if x in ("case", "default"):
+            a = self.i
+            while self.next() != ":":
+                self.i += 1
+            self.i += 1
+            return [("case", self.t[a + 1:self.i - 1] if x == "case" else None)]
+        if word(x) and x not in KEYWORDS and self.t[self.i + 1:self.i + 2] == [":"]:
+            self.i += 2
+            return [("label", x)]
+        if x in ("break", "continue"):
+            self.i += 1
+            self.take(";")
+            return [(x,)]
+        if x == "goto":
+            t = self.simple()
+            return [("goto", t[1])]
+        if x == "return":
+            return [("return", self.named(self.simple()[1:]))]
+        if x in ("else", "try", "catch", "asm", "__asm"):
+            raise Unreadable(x)
+        if x in ("struct", "class", "union", "enum", "typedef"):
+            t = self.simple()
+            if "{" in t or x == "typedef":
+                return [("do", t)]  # a type of its own: word for word
+            return self.plain(t)
+        return self.plain(self.simple())
+
+    def plain(self, t):
+        """A statement without braces: a declaration sets each of its variables that has a value."""
+        if not t:
+            return []
+        i = 0
+        while i < len(t) and t[i] in MODIFIERS:
+            i += 1
+        if t[0] not in KEYWORDS and i < len(t) and (word(t[i]) or i):
+            if word(t[i]) and not (i and any(m in ("unsigned", "signed", "long", "short") for m in t[:i]) and (i + 1 == len(t) or t[i + 1] in ("=", ",", "[", "("))):
+                i += 1
+            while t[i:i + 1] == ["::"]:
+                i += 2
+            if t[i:i + 1] == ["<"] and ">" in t[i:]:
+                i = t.index(">", i) + 1
+            kind, k = t[:i], i
+            while k < len(t) and t[k] in ("*", "&", "const"):
+                k += 1
+            if k < len(t) and word(t[k]) and t[k] not in KEYWORDS and t[k + 1:k + 2] in ([], ["="], [","], ["("], ["["]) and kind:
+                return self.declaration(kind, split(t[i:], ","))
+        out = split(t, ",")
+        return [("do", self.named(x)) for x in out] if len(out) > 1 and t[0] not in KEYWORDS else [("do", self.named(t))]
+
+    def declaration(self, kind, parts):
+        out = []
+        for p in parts:
+            k = 0
+            while p[k] in ("*", "&", "const"):
+                k += 1
+            name, rest = p[k], p[k + 1:]
+            size = []
+            while rest[:1] == ["["]:
+                e = end_of(rest, 0)
+                size += rest[:e + 1]
+                rest = rest[e + 1:]
+            value = self.named(rest)
+            new = self.declare(name, kind + p[:k] + size)
+            if "static" in kind:
+                out.append(("do", ["static"] + kind + p[:k] + [new] + size + value))
+            elif rest[:1] == ["="]:
+                out.append(("do", [new] + value))
+            elif rest:
+                out.append(("do", [new, "="] + ["construct"] + value))
+            elif "&" in p[:k]:
+                raise Unreadable("a reference to nothing")
+        return out
+
+
+def expanded(text):
+    """The text of a function with its own macros without arguments filled in, where they hold. The
+    lines keep their numbers."""
+    for m in list(re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)(?!\()((?:.*\\\n)*.*)$", text))[::-1]:
+        value = " ".join(m.group(2).replace("\\\n", " ").split())
+        end = re.compile(r"(?m)^[ \t]*#[ \t]*(?:undef|define)[ \t]+%s\b" % m.group(1)).search(text, m.end())
+        end = end.start() if end else len(text)
+        text = text[:m.end()] + re.sub(r"\b%s\b" % m.group(1), lambda _: value, text[m.end():end]) + text[end:]
+    return text
+
+
+Known = collections.namedtuple("Known", "name body parameters types kind owner static refs")
+
+
+def read(function, text, places=False):
+    """A function as Known. `text`: as the build compiles it. `places`: the tokens know their lines."""
+    if places and re.search(r"(?m)^[ \t]*#[ \t]*(?:if|el|endif)", cppscan.blank(text, True)):
+        raise Unreadable("an #if of which it is not known what the build compiles")
+    plain = expanded(cppscan.blank(text, True))
+    plain = re.sub(r"(?m)^[ \t]*#(?:.*\\\n)*.*$", lambda m: "\n" * m.group().count("\n"), plain)
+    # a macro that is a whole statement: `INITSAVEBUF` has no semicolon
+    plain = re.sub(r"(?<=[;{}])(\s*\b[A-Z][A-Z0-9_]{3,}(?:\([^;{}\n]*\))?)(?=[ \t]*\n\s*[\w}*])", r"\1;", plain)
+    at = cppscan.blank(plain).index("{")
+    r = Reader(plain[at:], reach.parameters(function._replace(text=text)), function.start + plain.count("\n", 0, at) if places else None)
+    body = r.block()
+    if r.i != len(r.t) and r.t[r.i:] != [";"]:
+        raise Unreadable("more than one body")
+    short = function.name.split("::")[-1]
+    head = TOKEN.findall(cppscan.blank(plain[:at]))
+    kind = head[:head.index(short)] if short in head else []
+    while kind[-1:] == ["::"]:
+        kind = kind[:-2]
+    owner = function.name.rsplit("::", 1)[0] if "::" in function.name else ""
+    return Known(function.name, body, r.parameters, r.types, " ".join(x for x in kind if x not in ("static", "const", "inline", "&")), owner, "static" in kind, frozenset(r.refs))
+
+
+# ---------------------------------------------------------------------------
+# the graph
+
+class Node:
+    __slots__ = ("kind", "t", "next", "deep", "mark")
+
+    def __init__(self, kind, t=(), after=()):
+        self.kind, self.t, self.next = kind, tuple(t), after  # "do", "test" (yes, no), "switch", "return", "pass"
+        self.mark = None  # of a "pass": the place of a call that is filled in, or of a `return`; only for executed()
+
+
+LEVELS = {op: n for n, ops in enumerate(("||", "&&", "|", "^", "&", "== !=", "< > <= >=", "<< >>", "+ -", "* / %"), 3) for op in ops.split()}
+ASSIGN = {"=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="}
+NUMBERS = {"int", "float", "double", "char", "bool", "bool8", "int8", "int16", "int32", "uint8", "uint16", "uint32", "uint", "uchar", "unsigned", "signed", "long", "short", "size_t", "RwReal", "RwInt32", "RwUInt8", "eLevelName"}
+
+
+class Expression:
+    """Reads an expression and writes it with only the brackets it needs."""
+
+    def __init__(self, t):
+        self.t, self.i = t, 0
+
+    def next(self, k=0):
+        return self.t[self.i + k] if self.i + k < len(self.t) else ""
+
+    def all(self):
+        out = self.comma()
+        if self.i != len(self.t):
+            raise Unreadable("not one expression")
+        return out
+
+    def comma(self):
+        out = self.assign()[0]
+        while self.next() == ",":
+            self.i += 1
+            out = out + [","] + self.assign()[0]
+        return out
+
+    def assign(self):
+        left, level = self.choice()
+        if self.next() in ASSIGN and self.next():
+            op = self.next()
+            self.i += 1
+            return left + [op] + self.assign()[0], 1
+        return left, level
+
+    def choice(self):
+        test, level = self.binary(3)
+        if self.next() != "?":
+            return test, level
+        self.i += 1
+        yes = self.assign()[0]
+        if self.next() != ":":
+            raise Unreadable("half a choice")
+        self.i += 1
+        return self.needs((test, level), 3) + ["?"] + yes + [":"] + self.assign()[0], 2
+
+    @staticmethod
+    def needs(part, level):
+        return part[0] if part[1] >= level else ["("] + part[0] + [")"]
+
+    def binary(self, level):
+        left = self.unary()
+        while LEVELS.get(self.next(), 0) >= level:
+            op = self.next()
+            self.i += 1
+            right = self.binary(LEVELS[op] + 1)
+            left = self.needs(left, LEVELS[op]) + [op] + self.needs(right, LEVELS[op] + (op not in ("&&", "||"))), LEVELS[op]
+        return left
+
+    def unary(self):
+        x = self.next()
+        if x in ("!", "-", "+", "~", "*", "&", "++", "--"):
+            self.i += 1
+            part = self.unary()
+            if x in ("-", "+", "&") and part[0][0][0] == x:
+                raise Unreadable("two signs")
+            return [x] + self.needs(part, 13), 13
+        if x == "(":
+            e = end_of(self.t, self.i)
+            inside, then = self.t[self.i + 1:e], self.t[e + 1] if e + 1 < len(self.t) else ""
+            kind = inside and all(word(y) and "#" not in y or y in ("*", "&", "::") for y in inside) and (inside[-1] in ("*", "&") or not {"*", "&"} & set(inside))
+            if kind and (then[:1] in "\"'" or then == "(" or word(then) or re.match(r"\.?\d", then) or then == "!"
+                         or then in ("-", "*", "&", "~") and (inside[-1] == "*" or NUMBERS & set(inside))) and then:
+                self.i = e + 1
+                return ["("] + inside + [")"] + self.needs(self.unary(), 13), 13
+        return self.postfix()
+
+    def postfix(self):
+        x = self.next()
+        if x == "(":
+            e = end_of(self.t, self.i)
+            inner = Expression(self.t[self.i + 1:e])
+            left = inner.comma(), 0 if len(split(self.t[self.i + 1:e], ",")) > 1 else None
+            if inner.i != len(inner.t):
+                raise Unreadable("a bracket")
+            if left[1] is None:
+                again = Expression(self.t[self.i + 1:e])
+                left = again.assign()
+            self.i = e + 1
+        elif x in KEYWORDS and x != "sizeof" or not x:
+            raise Unreadable(x)
+        elif x == "::" or word(x):
+            out = []
+            while True:
+                if self.next() == "::":
+                    out.append("::")
+                    self.i += 1
+                if not word(self.next()):
+                    raise Unreadable("a name")
+                out.append(self.next())
+                self.i += 1
+                if out[-1].endswith("_cast") and self.next() == "<":
+                    e = self.t.index(">", self.i)
+                    out += self.t[self.i:e + 1]
+                    self.i = e + 1
+                    break
+                if self.next() != "::":
+                    break
+            left = out, 15
+        elif re.match(r"\.?\d|[\"']", x):
+            left = [x], 15
+            self.i += 1
+            while x[0] == '"' and self.next()[:1] == '"':
+                left[0].append(self.next())
+                self.i += 1
+        else:
+            raise Unreadable(x)
+        while True:
+            x = self.next()
+            if x in ("->", "."):
+                left = self.needs(left, 14) + [x, self.next(1)], 14
+                if not word(self.next(1)):
+                    raise Unreadable("a member")
+                self.i += 2
+            elif x in ("(", "["):
+                e = end_of(self.t, self.i)
+                inner = Expression(self.t[self.i + 1:e])
+                left = self.needs(left, 14) + [x] + (inner.all() if inner.t else []) + [OPEN[x]], 14
+                self.i = e + 1
+            elif x in ("++", "--"):
+                left = self.needs(left, 14) + [x], 14
+                self.i += 1
+            else:
+                return left
+
+
+@functools.lru_cache(100000)
+def bare(t):
+    """The tokens with only the brackets they need, if they are an expression."""
+    try:
+        return tuple(Expression(list(t)).all())
+    except (Unreadable, IndexError, ValueError):
+        return t
+
+
+def tidy(t, owners):
+    """The tokens without what makes no difference: `this->`, the own class, needless brackets."""
+    while True:
+        some = tuple(simpler(t, owners))  # the cache would give back equal tokens of another place
+        new = list((bare.__wrapped__ if any(isinstance(x, At) for x in some) else bare)(some))
+        if new == list(t):
+            return new
+        t = new
+
+
+def simpler(t, owners):
+    t = list(t)
+    while True:
+        n, out, i = len(t), [], 0
+        while i < len(t):
+            x, last = t[i], out[-1] if out else ""
+            if x == "this" and t[i + 1:i + 2] == ["->"]:
+                i += 2
+            elif x in owners and t[i + 1:i + 2] == ["::"] and last != "::":
+                i += 2
+            elif x == "::" and not word(last or "("):
+                i += 1
+            elif x == "(" and t[i + 1:i + 2] == ["&"] and t[i + 3:i + 5] == [")", "->"]:
+                out += [t[i + 2], "."]
+                i += 5
+            elif x == "(" and t[i + 1:i + 2] == ["*"] and t[i + 3:i + 5] == [")", "."]:
+                out += [t[i + 2], "->"]
+                i += 5
+            elif x == "&" and t[i + 1:i + 2] == ["*"] and (not last or not (word(last) or last in (")", "]"))):
+                i += 2
+            elif x == "*" and t[i + 1:i + 2] == ["&"]:
+                i += 2
+            elif x == "(" and t[i + 2:i + 3] == [")"] and not (word(last) and last not in KEYWORDS or last in (")", "]", ">")) \
+                    and not (t[i + 3:i + 4] and (word(t[i + 3]) or t[i + 3][0].isdigit() or t[i + 3] in ("(", "-", "*", "&", "!"))) :
+                out.append(t[i + 1])
+                i += 3
+            elif x == "(" and (not last or last in ("=", "(", ",", "return", "[")) and end_of(t, i) + 1 in range(len(t) + 1) \
+                    and (end_of(t, i) + 1 == len(t) or t[end_of(t, i) + 1] in (")", ",", "]")) and len(split(t[i + 1:end_of(t, i)], ",")) == 1:
+                e = end_of(t, i)
+                out += t[i + 1:e]
+                i = e + 1
+            else:
+                out.append(x)
+                i += 1
+        t = out
+        if len(t) == n:
+            return t
+
+
+def fresh(tree, mark):
+    """The tokens or statements with other names for their local variables."""
+    if isinstance(tree, str):
+        return like(tree + mark, tree) if "#" in tree and tree[0] not in "\"'" else tree
+    if isinstance(tree, (list, tuple)):
+        return type(tree)(fresh(x, mark) for x in tree)
+    return tree
+
+
+def put(tree, places):
+    """The tokens or statements with some of them replaced by several: {token: tokens}."""
+    if isinstance(tree, list) and (not tree or isinstance(tree[0], str)):
+        out = []
+        for i, x in enumerate(tree):
+            g = places.get(x)
+            if g is None:
+                out.append(x)
+            elif len(g) == 1 or all(re.match(r"\w|->|\.|::", y) for y in g) or tree[i - 1:i] in (["("], [","]) and tree[i + 1:i + 2] in ([")"], [","]):
+                out += g
+            else:
+                out += ["("] + g + [")"]
+        return out
+    if isinstance(tree, (list, tuple)):
+        return type(tree)(put(x, places) for x in tree)
+    return tree
+
+
+UNARY_BEFORE = ("(", ",", "=", "[", "{", "!", "~", "-", "+", "*", "/", "&&", "||", "?", ":", "==", "!=", "<", ">", "<=", ">=", "&", "return", "++", "--",
+                "+=", "-=", "*=", "/=", "|=", "&=", "^=")
+
+
+def behind(t, i):
+    """Does the statement change, at most, what the pointer t[i] points to?"""
+    return i > 0 and t[i - 1] == "*" and (i == 1 or t[i - 2] in UNARY_BEFORE) and list(t[i + 1:i + 2]) not in (["++"], ["--"], ["."], ["["], ["("])
+
+
+def sets(tree, name):
+    """Do the statements set this variable, or hand it out so that it may be set?"""
+    if isinstance(tree, list) and tree and isinstance(tree[0], str):
+        for i, x in enumerate(tree):
+            if x == name and tree[i + 1:i + 2] in (["->"], ["["]):
+                continue  # what it points to
+            if x == name and behind(tree, i):
+                continue  # `*x = 1`, `++*x`, `(*x)++`, but `*x++` moves x
+            if x == name and (tree[i + 1:i + 2] and (re.fullmatch(r"[-+*/%&|^]?=|<<=|>>=", tree[i + 1]) or tree[i + 1] in ("++", "--"))
+                              or i and (tree[i - 1] in ("++", "--") or tree[i - 1] == "&" and (i == 1 or tree[i - 2] in ("(", ",", "=")))):
+                return True
+        return False
+    return isinstance(tree, (list, tuple)) and any(sets(x, name) for x in tree)
+
+
+class Graph:
+    """The graph of a function. `helpers`: {short name: Known} of the functions to fill in."""
+
+    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset()):
+        self.macros = macros or {}  # of the file (early.py)
+        self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
+        self.size, self.deep = 0, 0  # deep: inside so many calls that are filled in
+        self.nodes, self.refs, self.taken, self.free, self.marked = [], set(function.refs), [], arrays, []  # free: see early.reads()
+        self.returns = set()
+        self.given = [p[0] for p in function.parameters if p[0]]
+        self.first = self.body(function, lambda t: self.value(t, function.kind == "bool", lambda v: self.node("return", v)), (function.name,))
+
+    def node(self, *a):
+        self.size += 1
+        if self.size > MOST:
+            raise Unreadable("too long")
+        n = Node(*a)
+        n.deep = self.deep
+        self.nodes.append(n)
+        return n
+
+    def marking(self, token, node):
+        """A "pass" before a node that remembers a place which leaves nothing else in the graph."""
+        if not isinstance(token, At) or token.given:
+            return node
+        n = Node("pass", (), (node,))
+        n.mark, n.deep = frozenset([token.at]), self.deep
+        self.marked.append(n)
+        return n
+
+    def body(self, function, give, stack):
+        labels = collections.defaultdict(lambda: Node("pass"))
+        return self.sequence(function.body, give([]), None, None, give, labels, stack)
+
+    def sequence(self, statements, after, leave, again, give, labels, stack, cases=None):
+        go = lambda s, a, l=leave, c=again: self.sequence(s, a, l, c, give, labels, stack, cases)  # noqa: E731
+        for s in reversed(statements):
+            what = s[0]
+            if what == "do":
+                after = self.do(s[1], after, stack)
+            elif what == "return":
+                after = self.giving(s[1], give, stack)
+                if s[1]:
+                    after = self.marking(s[1][0], after)
+                    self.returns |= {after.mark} - {None}
+            elif what == "if":
+                after = self.test(s[1], go(s[2], after), go(s[3], after), stack)
+            elif what == "loop":
+                head = Node("pass")
+                step = go(s[3], head)
+                inside = self.sequence(s[4], step, after, step, give, labels, stack, cases)
+                head.next = (self.test(s[2], inside, after, stack) if s[2] else inside,)
+                after = go(s[1], head)
+            elif what == "until":
+                head, tail = Node("pass"), Node("pass")
+                inside = self.sequence(s[1], tail, after, tail, give, labels, stack, cases)
+                tail.next = (self.test(s[2], head, after, stack),)
+                head.next = (inside,)
+                after = head
+            elif what == "switch":
+                inner = {}
+                self.sequence(s[2], after, after, again, give, labels, stack, inner)
+                inner.setdefault(None, after)
+                after = self.before(s[1], stack, lambda t, inner=inner: self.node("switch", t, inner))
+            elif what == "case":
+                if cases is None:
+                    raise Unreadable("a case without a switch")
+                cases[None if s[1] is None else tuple(tidy(s[1], self.owners))] = after
+            elif what == "label":
+                labels[s[1]].next = (after,)
+                after = labels[s[1]]
+            elif what == "goto":
+                after = labels[s[1]]
+            elif what in ("break", "continue"):
+                after = leave if what == "break" else again
+                if after is None:
+                    raise Unreadable(what)
+        return after
+
+    def called(self, t, stack):
+        """(start, end, helper, arguments, its name there) of the first call to fill in"""
+        for i, x in enumerate(t):
+            h = self.helpers.get(x)
+            if h is None or t[i + 1:i + 2] != ["("] or h.name in stack or t[i + 1:i + 2] == ["#"]:
+                continue
+            a = i
+            if t[i - 1:i] == ["::"] and i > 1:
+                if h.owner and t[i - 2] != h.owner.split("::")[-1]:
+                    continue
+                a = i - 2
+            elif t[i - 1:i] in (["->"], ["."]):
+                if t[i - 2:i] != ["this", "->"]:
+                    continue
+                a = i - 2
+            e = end_of(t, i + 1)
+            given = [g for g in split(t[i + 2:e], ",") if g]
+            if len(given) == len(h.parameters):
+                return a, e, h, given, x
+        return None
+
+    def bound(self, h, given):
+        """(body, [statements that set the parameters]) of a helper for one call"""
+        mark = ".%d" % next(self.number)
+        body, places, first = fresh(h.body, mark), {}, []
+        self.types.update((k + mark, v) for k, v in h.types.items())
+        self.refs |= {r + mark for r in h.refs}
+        self.arguments = []
+        for (p, kind), g in zip(h.parameters, given):
+            if p is None:
+                continue
+            p, g = p + mark, [like(x, x, given=True) for x in tidy(g, self.owners)]
+            what = early.taken(next(self.number), h.name, p, g, "&" in kind.split(), self.types, self.refs, self.free, self.macros)
+            if what:
+                g = [At(x, getattr(x, "at", None), True, getattr(x, "of", ()) + (what.number,)) for x in g]
+                self.arguments.append((what, p))
+            if "&" in kind.split():
+                places[p] = g
+            elif len(g) == 1 and "[" in self.types.get(g[0], "") and not sets(body, p):
+                places[p] = g  # an array, as a pointer to its beginning
+            elif len(g) == 1 and "#" in g[0] and g[0][0] not in "\"'":
+                if self.types.get(g[0]) != self.types[p] and not {"*"} & set(self.types.get(g[0], "").split()) & set(self.types[p].split()):
+                    raise Unreadable("%s gives %s as %s" % (g[0].split("#")[0], self.types.get(g[0]), self.types[p]))
+                first.append(("copy", p, g[0]))
+            elif sets(body, p) or any(x in ("++", "--", "=") for x in g):
+                first.append(("do", [p, "="] + g))
+            else:
+                members = [x for x in g if word(x) and "#" not in x]
+                if any(sets(body, x) for x in members):
+                    raise Unreadable("%s sets %s, which it is also given" % (h.name, " ".join(g)))
+                if "(" in g and sum(1 for x in flat(body) if x == p) > 1:
+                    self.notes.append("%s was read several times and is given to %s once" % (" ".join(g), h.name))
+                places[p] = g
+        return h._replace(body=put(body, places)), first
+
+    def enter(self, call, stack, give):
+        """The body of a helper in the place of its call."""
+        _, _, h, given, name = call
+        h, first = self.bound(h, given)
+        taken = self.arguments
+        self.deep += 1
+        node = self.body(h, give, stack + (h.name,))
+        for s in reversed(first):
+            node = self.node("copy", s[1:], (node,)) if s[0] == "copy" else self.do(s[1], node, stack)
+        self.deep -= 1
+        return self.marking(name, self.reading(node, taken))
+
+    def reading(self, node, taken):
+        """The place of a call, where its arguments are read."""
+        if not taken:
+            return node
+        mark = Node("pass", (), (node,))
+        self.taken += [(mark, what, p) for what, p in taken]
+        return mark
+
+    def only(self, h):
+        """The tokens of a helper that only returns something, or None."""
+        return h.body[0][1] if len(h.body) == 1 and h.body[0][0] == "return" and h.body[0][1] else None
+
+    def before(self, t, stack, then):
+        """`then(tokens)`, after what the helpers called in the tokens do."""
+        call = self.called(t, stack)
+        if not call:
+            return then(tidy(t, self.owners))
+        a, e, h, given, name = call
+        if self.only(h):
+            b, first = self.bound(h, given)
+            taken = self.arguments
+            if not first or all(s[0] == "copy" for s in first):
+                inner = put(b.body, {s[1]: [s[2]] for s in first})[0][1]
+                if len(inner) > 1 and (a or e + 1 < len(t)):
+                    inner = ["("] + inner + [")"]
+                self.deep += 1
+                node = self.before(t[:a] + inner + t[e + 1:], stack + (h.name,), then)
+                self.deep -= 1
+                return self.marking(name, self.reading(node, taken))
+        if any(x in ("&&", "||", "?") for x in t):
+            raise Unreadable("%s is called in a part of an expression" % h.name)
+        result = "result#%d" % next(self.number)
+        self.types[result] = h.kind
+        rest = self.before(t[:a] + [result] + t[e + 1:], stack, then)
+        return self.enter(call, stack, lambda v: self.giving(v, None, stack, result, rest) if v else rest)
+
+    def whole(self, t, stack):
+        """The call, if the tokens are nothing but one."""
+        call = self.called(t, stack)
+        return call if call and call[0] == 0 and call[1] == len(t) - 1 else None
+
+    def giving(self, t, give, stack, name=None, rest=None):
+        """`return t`, or `name = t` and then `rest`."""
+        t = tidy(t, self.owners)
+        kind = self.types.get(name, "")
+        end = give or (lambda v: self.value(v, kind == "bool", lambda v: self.set(name, v, rest)))
+        if not t:
+            return end(t)
+        call = self.whole(t, stack)
+        if call:
+            return self.enter(call, stack, lambda v: self.giving(v, give, stack, name, rest))
+        q = split(t, "?")
+        if len(q) == 2 and len(split(q[1], ":")) == 2:
+            yes, no = split(q[1], ":")
+            return self.test(q[0], self.giving(yes, give, stack, name, rest), self.giving(no, give, stack, name, rest), stack)
+        self.stack = stack
+        return self.before(t, stack, end) if not any(len(split(t, op)) > 1 for op in ("&&", "||")) else end(t)
+
+    def value(self, t, yes_or_no, end):
+        """A truth value is the test of it: `return a && b` is `if(a && b) return true; return false`."""
+        t = tidy(t, self.owners)
+        if t and (yes_or_no or any(len(split(t, op)) > 1 for op in ("&&", "||"))) and len(split(t, "?")) == 1:
+            return self.test(t, end(["true"]), end(["false"]), getattr(self, "stack", ()))
+        return end(t)
+
+    def set(self, name, t, rest):
+        if len(t) == 1 and "#" in t[0] and t[0][0] not in "\"'" and self.types.get(t[0]) == self.types.get(name):
+            return self.node("copy", (name, t[0]), (rest,))
+        return self.node("do", [name, "="] + t, (rest,))
+
+    def do(self, t, after, stack):
+        t = tidy(t, self.owners)
+        call = self.whole(t, stack)
+        if call:
+            return self.enter(call, stack, lambda v: self.do(v, after, stack) if any(x in ("(", "=", "++", "--") for x in v) else after)
+        if len(t) > 2 and "#" in t[0] and t[1] == "=" and t[2] not in ("{", "construct"):
+            return self.giving(t[2:], None, stack, t[0], after)
+        if t[0] in ("++", "--") and len(t) > 1:
+            t = (["("] + t[1:] + [")"] if t[1] in ("*", "&", "-", "+", "!", "~", "++", "--") else t[1:]) + t[:1]  # `++*n` is `(*n)++`, not `*n++`
+        parts = split(t, "=")
+        call = self.whole(parts[1], stack) if len(parts) == 2 and len(parts[0]) == 1 else None
+        if call:  # `m_x = Find(y);`: each `return` of the helper sets it. One plain name, so nothing is read earlier
+            return self.enter(call, stack, lambda v: self.do(parts[0] + ["="] + v, after, stack))
+        if len(parts) == 2 and any(len(split(parts[1], op)) > 1 for op in ("&&", "||")) and len(split(t, "?")) == 1:
+            return self.before(parts[0], stack, lambda left: self.test(parts[1], self.node("do", left + ["=", "true"], (after,)), self.node("do", left + ["=", "false"], (after,)), stack))
+        if len(parts) == 2 and len(split(parts[1], "?")) == 2 and len(split(split(parts[1], "?")[1], ":")) == 2:
+            q = split(parts[1], "?")
+            yes, no = split(q[1], ":")
+            return self.test(q[0], self.do(parts[0] + ["="] + yes, after, stack), self.do(parts[0] + ["="] + no, after, stack), stack)
+        return self.before(t, stack, lambda t: self.node("do", t, (after,)))
+
+    def test(self, t, yes, no, stack):
+        t = tidy(t, self.owners)
+        while t[:1] == ["("] and end_of(t, 0) == len(t) - 1:
+            t = t[1:-1]
+        for op in ("||", "&&"):
+            parts = split(t, op)
+            if len(parts) > 1 and len(split(t, "?")) == 1:
+                node = self.test(parts[-1], yes, no, stack)
+                for p in reversed(parts[:-1]):
+                    node = self.test(p, yes, node, stack) if op == "||" else self.test(p, node, no, stack)
+                return node
+        if t[:1] == ["!"] and (len(t) == 2 or t[1] == "(" and end_of(t, 1) == len(t) - 1 or not any(x in ("==", "!=", "<", ">", "<=", ">=", "&", "|", "+", "-", "*", "?", "=") for x in outside(t))):
+            return self.test(t[1:], no, yes, stack)
+        if len(t) == 1 and t[0] in TRUE | FALSE:
+            return yes if t[0] in TRUE else no
+        parts = split(t, "!=")
+        if len(parts) == 2 and not any(x in ("&", "|", "^", "?", "=") for x in outside(t)):
+            t = parts[0] + ["=="] + parts[1]
+            yes, no = no, yes
+        call = self.whole(t, stack)
+        if call:
+            return self.enter(call, stack, lambda v: self.test(v, yes, no, stack))
+        q = split(t, "?")
+        if len(q) == 2 and len(split(q[1], ":")) == 2:
+            a, b = split(q[1], ":")
+            return self.test(q[0], self.test(a, yes, no, stack), self.test(b, yes, no, stack), stack)
+        again = lambda v: self.node("test", v, (yes, no)) if v == t else self.test(v, yes, no, stack + tuple(self.names(t)))  # noqa: E731
+        return self.before(t, stack, again)
+
+    def names(self, t):
+        return [self.helpers[x].name for x in t if x in self.helpers]
+
+
+def outside(t):
+    depth, out = 0, []
+    for x in t:
+        depth -= x in CLOSE
+        if not depth:
+            out.append(x)
+        depth += x in OPEN
+    return out
+
+
+def flat(tree):
+    if isinstance(tree, str):
+        yield tree
+    elif isinstance(tree, (list, tuple)):
+        for x in tree:
+            yield from flat(x)
+
+
+# ---------------------------------------------------------------------------
+# side by side
+
+def local(x):
+    return "#" in x and x[0] not in "\"'"
+
+
+def show(t):
+    return " ".join(x.split("#")[0] if local(x) else x for x in t)[:90]
+
+
+def after(n):
+    return list(n.next.values()) if n.kind == "switch" else list(n.next)
+
+
+def living(first):
+    """{id(node): local variables whose values are still read from there on}"""
+    nodes, todo, before = {}, [first], collections.defaultdict(set)
+    while todo:
+        n = todo.pop()
+        if id(n) not in nodes:
+            nodes[id(n)] = n
+            for m in after(n):
+                before[id(m)].add(id(n))
+                todo.append(m)
+    live = {i: frozenset() for i in nodes}
+    todo = list(nodes)
+    while todo:
+        i = todo.pop()
+        n = nodes[i]
+        out = frozenset().union(*[live[id(m)] for m in after(n)])
+        if n.kind == "copy":
+            out = out - {n.t[0]} | {n.t[1]} if n.t[0] in out else out
+        elif n.t:
+            put_in = n.kind == "do" and len(n.t) > 1 and local(n.t[0]) and n.t[1] == "="
+            out = (out - {n.t[0]} if put_in else out) | {x for x in n.t[1 if put_in else 0:] if local(x)}
+        if out != live[i]:
+            live[i] = out
+            todo += before[i]
+    return live
+
+
+def may_set(t, i, harmless=frozenset(), types=None):
+    """May a statement set the variable at t[i]? `x = 1`, `x++`, `&x`, `x.f()`, `x[i] = 1`, and `f(x)`, unless f is one
+    of the `harmless` functions, which take no reference. `*x = 1` and `x[i] = 1` set no pointer x; `types` tells it from an array."""
+    if types is not None and "*" in types.get(t[i], "").split() and "[" not in types[t[i]] and (behind(t, i) or list(t[i + 1:i + 2]) == ["["]):
+        return False
+    e = i + 1  # behind x.y[i].z
+    while e < len(t) and t[e] in (".", "["):
+        if t[e] == "[":
+            e = end_of(t, e) + 1
+        elif t[e + 2:e + 3] == ["("]:
+            return True  # a member function
+        else:
+            e += 2
+    left, right = t[i - 1] if i else "", t[e] if e < len(t) else ""
+    if right in ("=", "++", "--") or re.fullmatch(r"[-+*/%&|^]=|<<=|>>=", right) or left in ("++", "--", "&"):
+        return True
+    if left not in ("(", ",", "{") or right not in (")", ",", "}"):
+        return False
+    depth, k = 0, i - 1
+    while k >= 0:  # the bracket that it stands in
+        depth += (t[k] in CLOSE) - (t[k] in OPEN)
+        if depth < 0:
+            break
+        k -= 1
+    if k > 0 and t[k] == "(":
+        return t[k - 1] not in harmless
+    return k >= 0 and t[k] != "{"
+
+
+def harmless(names, tip, texts):
+    """Those of the called functions `names` that nowhere in src/ are a macro or take something by a reference that is
+    not const. So they cannot set a variable that they are given."""
+    if not names:
+        return frozenset()
+    found = guard.git("grep", "-h", "-w", "-E", "-A8", "(%s)[[:space:]]*\\(" % "|".join(sorted(names)), *([tip] if tip else []), "--", "src") or ""
+    risky = set()
+    for text in [found.replace("\r", "")] + texts:
+        risky |= set(re.findall(r"#[ \t]*define[ \t]+(\w+)", text))
+        for m in re.finditer(r"\b(\w+)\s*\(", text):
+            if m.group(1) in names and m.group(1) not in risky:
+                depth, e = 0, m.end() - 1
+                while e < len(text):
+                    depth += (text[e] == "(") - (text[e] == ")")
+                    if not depth:
+                        break
+                    e += 1
+                for p in text[m.end():e].split(","):
+                    if "&" in p.replace("&&", "") and not (re.search(r"\bconst\b", p) and "*" not in p):
+                        risky.add(m.group(1))
+    return frozenset(names) - risky
+
+
+def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None):
+    """None if both graphs do the same, or (what the old one does, what the new one does) at the
+    first place where they do not. `pairs`: the parameters that hold the same at the beginning.
+    `held` are the variables, with their side, that may hold a value by now. Only two that hold none
+    can become a pair at their first use, such as `CVector v; Get(v);`. `ways` gets (old node, new node,
+    the marks on the way to each) for every way, also to a pair that was seen before."""
+    todo, seen = [(a.first, b.first, frozenset(pairs), frozenset([(0, x) for x in a.given] + [(1, x) for x in b.given]))], set()
+    reads = living(a.first), living(b.first)
+
+    def on(n, same, held, side, marks):
+        """Past what does nothing: jumps, and copies of one local variable to another."""
+        for _ in range(MOST):
+            if n.kind == "pass":
+                if n.mark:
+                    marks.append(n)
+                if not n.next:
+                    raise Unreadable("a jump to nowhere")
+                n = n.next[0]
+            elif n.kind == "copy":
+                x, y = n.t
+                old = [p for p in same if p[side] == y]
+                same = frozenset([p for p in same if p[side] != x] + [(x, p[1]) if side == 0 else (p[0], x) for p in old])
+                held |= {(side, x), (side, y)}
+                n = n.next[0]
+            else:
+                return n, same, held
+        raise Unreadable("a loop that does nothing")
+
+    def alike(s, t, same, held):
+        """The pairs after two equal statements, or None."""
+        if len(s) != len(t):
+            return None
+        put_in = len(s) > 1 and local(s[0]) and local(t[0]) and s[1] == t[1] == "="
+        both = set(same)
+        met = set()
+        for i, (x, y) in enumerate(zip(s, t)):
+            if local(x) != local(y) or not local(x) and x != y and not (x in TRUE and y in TRUE or x in FALSE and y in FALSE):
+                return None
+            if local(x) and not (put_in and i == 0):
+                if (x, y) not in both:
+                    if any(p[0] == x or p[1] == y for p in both) or (0, x) in held or (1, y) in held or a.types.get(x) != b.types.get(y):
+                        return None
+                    both.add((x, y))
+                if may_set(s, i, safe, a.types) or may_set(t, i, safe, b.types):
+                    met.add((x, y))
+        for x, y in met:
+            both = {p for p in both if p == (x, y) or p[0] != x and p[1] != y}
+        if put_in:
+            if a.types.get(s[0]) != b.types.get(t[0]):
+                return None
+            both = {p for p in both if p[0] != s[0] and p[1] != t[0]} | {(s[0], t[0])}
+        return frozenset(both)
+    while todo:
+        m, n, same, held = todo.pop()
+        passed = [], []
+        m, same, held = on(m, same, held, 0, passed[0])
+        n, same, held = on(n, same, held, 1, passed[1])
+        if ways is not None:
+            ways.append((m, n) + passed)
+        same = frozenset(p for p in same if p[0] in reads[0][id(m)] and p[1] in reads[1][id(n)])
+        held = frozenset(h for h in held if h[1] in reads[h[0]][id((m, n)[h[0]])])
+        key = id(m), id(n), same, held
+        if key in seen:
+            continue
+        seen.add(key)
+        if len(seen) > MOST:
+            raise Unreadable("too many ways through it")
+        then = alike(m.t, n.t, same, held) if m.kind == n.kind else None
+        if then is None:
+            return "%s %s" % (m.kind, show(m.t)), "%s %s" % (n.kind, show(n.t))
+        if met_by is not None:
+            met_by.append((m, n))
+        held |= {(side, x) for side, t in ((0, m.t), (1, n.t)) for x in t if local(x)}
+        if m.kind == "switch":
+            if set(m.next) != set(n.next):
+                return "switch %s" % show(m.t), "other cases: %s" % sorted(" ".join(x or ("default",)) for x in set(m.next) ^ set(n.next))[:5]
+            todo += [(m.next[k], n.next[k], then, held) for k in m.next]
+        elif m.kind != "return":
+            todo += [(x, y, then, held) for x, y in zip(m.next, n.next)]
+    return None
+
+
+# ---------------------------------------------------------------------------
+# which old statements stand at the place of a new line
+
+def own(n):
+    """The places of a node's tokens that stand in the text there, not in the argument of a call."""
+    return frozenset(x.at for x in n.t if isinstance(x, At) and not x.given)
+
+
+def reached(first, without=None):
+    """The ids of the nodes that can be reached, also when one of them is missing."""
+    todo, out = [first], set()
+    while todo:
+        n = todo.pop()
+        if n is not without and id(n) not in out:
+            out.add(id(n))
+            todo += after(n)
+    return out
+
+
+def executed(graph, met_by, runs_of, ways=()):
+    """{line of the new text: runs that certainly execute all of it}. `met_by`: the pairs of compare(),
+    after it found no difference; `runs_of`: line of the old text -> the runs that execute all of it.
+
+    A run that executed an old statement executes one of the new ones that stand at its place. What
+    is common to all of those is therefore executed: the same line of a helper, at whatever call, and
+    the plain copies of variables that every way to it passes. But each old statement that it replaces
+    has to be executed by some run, as for any changed line. Not used: old statements inside a
+    filled-in helper, which other callers may have executed, and the true or false that stands for
+    `x = a && b;`, of which only one is set.
+
+    A call that is filled in, and a `return` of a helper, stand nowhere in the graph but as marks. `ways`, of
+    compare(), tells which of them lie on the way to a node, on both sides. They count for the lines about which
+    the nodes say nothing: if a run executed an old statement, or passed an old mark, then in the new text it
+    passed the marks that all ways to there have in common.
+
+    The key ("returns", line) is for a line with `return x;` in it and maybe more, such as `if(!f()) return false;`:
+    (how many of them are marked, the runs that execute all of the line with them)."""
+    out, marked = by_nodes(graph, met_by, runs_of), by_marks(graph, ways, runs_of)
+    returns = collections.Counter(q[0] for p in {c.mark for c in graph.marked if c.mark in graph.returns} for q in p)
+    for l, r in marked.items():
+        out.setdefault(l, r)
+        if returns[l]:
+            out["returns", l] = [(returns[l], r)]
+    return out
+
+
+def by_marks(graph, ways, runs_of):
+    def key(m):
+        if m.deep or not own(m) or any(x in TRUE | FALSE and not isinstance(x, At) for x in m.t):
+            return []
+        return [own(m)]
+    everything, before_it = reached(graph.first), collections.defaultdict(set)
+    for c in graph.nodes + graph.marked:
+        place = c.mark or c.kind == "copy" and own(c)
+        if place and id(c) in everything:
+            for k in everything - reached(graph.first, c):
+                before_it[k].add(place)
+    then, stand = {}, collections.defaultdict(set)
+    for m, n, was, now in ways:
+        here = {own(n)} | before_it[id(n)] | {c.mark for c in now}
+        old = key(m) + [c.mark for c in was if not c.deep]
+        for k in old:
+            then[k] = then[k] & here if k in then else here
+        for p in {own(n)} | {c.mark for c in now}:
+            stand[p] |= set(old) or {None}  # None: nobody knows what it replaces
+    run = lambda k: set.intersection(*[set(runs_of(l)) for l in {p[0] for p in k}]) if k else set()  # noqa: E731
+    runs, lines = collections.defaultdict(set), collections.defaultdict(set)
+    for k, places in then.items():
+        for p in places:
+            runs[p] |= run(k)
+    for p, ks in stand.items():
+        if not all(run(k) for k in ks):
+            runs[p] = set()
+    for p in {own(n) for n in graph.nodes} | {c.mark for c in graph.marked}:
+        for l in {q[0] for q in p}:
+            lines[l].add(p)
+    out = {l: set.intersection(*[runs[p] for p in ps]) for l, ps in lines.items()}
+    return {l: r for l, r in out.items() if r}
+
+
+def by_nodes(graph, met_by, runs_of):
+    """See executed(): what the nodes say."""
+    everything, before_it = reached(graph.first), collections.defaultdict(set)
+    for c in graph.nodes:
+        if c.kind == "copy" and own(c) and id(c) in everything:
+            for k in everything - reached(graph.first, c):
+                before_it[k].add(own(c))
+    then, old, stand = {}, {}, collections.defaultdict(set)
+    for m, n in met_by:
+        if m.deep or not own(m) or any(x in TRUE | FALSE and not isinstance(x, At) for x in m.t):
+            continue
+        here = {own(n)} | before_it[id(n)]
+        k = m.kind, own(m)
+        then[k] = then[k] & here if k in then else here
+        old[k] = {p[0] for p in own(m)}
+        stand[own(n)].add(k)
+    runs, lines = collections.defaultdict(set), collections.defaultdict(list)
+    for k, places in then.items():
+        r = set.intersection(*[set(runs_of(l)) for l in old[k]])
+        for p in places:
+            runs[p] |= r
+    for p, ks in stand.items():
+        if not all(set.intersection(*[set(runs_of(l)) for l in old[k]]) for k in ks):
+            runs[p] = set()  # it replaces a statement that no run executed, or not to its end
+    for p in {own(n) for n in graph.nodes}:
+        for l in {q[0] for q in p}:
+            lines[l].append(p)
+    out = {l: set.intersection(*[runs[p] for p in ps]) for l, ps in lines.items()}
+    return {l: r for l, r in out.items() if r}
+
+
+# ---------------------------------------------------------------------------
+# a step
+
+def was_read(tip, path=None):
+    """Is this commit one of those that were accepted before this check, and compared by reading?"""
+    path = path or os.path.join(guard.REPO, *READ.split("/"))
+    tip = tip and (guard.git("rev-parse", tip) or "").strip()
+    if not tip or not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8", newline="") as f:
+        return any(r["commit"] == tip for r in csv.DictReader(f))
+
+
+def without_enums(statements, there):
+    """The statements without those enums that stand word for word in both versions of the file: such a type
+    makes no code, wherever it stands. `enums.py` judges the move itself."""
+    if isinstance(statements, list) and all(isinstance(s, tuple) for s in statements):
+        return [without_enums(s, there) for s in statements
+                if not (s[0] == "do" and s[1][:1] == ["enum"] and all(" ".join(s[1]) in t for t in there))]
+    if isinstance(statements, tuple):
+        return tuple(without_enums(x, there) for x in statements)
+    return statements
+
+
+FREE = frozenset()  # further functions that write nothing, besides those of early.py
+
+
+def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None):
+    """[what is not certainly the same] in the functions that a step changes. `texts_of`: {file: (before,
+    after)} instead of the commits; `runs_of` and `lines`: see executed(), whose result goes into `lines`."""
+    import replayed
+    old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
+    whole, macros, read_ = collections.defaultdict(list), collections.defaultdict(list), []
+    for f in files:
+        for commit, out in ((base, old), (tip, new)):
+            text = texts_of[f][out is new] if texts_of else replayed.show(commit, f) if commit else replayed.clean(splits.text_of(f, None))
+            macros[f].append(early.macros_of(text))
+            read_.append(text)
+            whole[f].append(" ".join(TOKEN.findall(cppscan.blank(text or ""))))
+            for g in splits.functions(text or ""):
+                out[f, g.name, replayed.signature(g)] = g
+    source = early.Source(tip, read_)
+    arrays = {f: [source.arrays_in(t) for t in read_[2 * i:2 * i + 2]] for i, f in enumerate(files)}
+    texts = lambda fs: collections.Counter((k[1], k[2], g.text) for k, g in fs.items())  # noqa: E731
+    was, now = texts(old), texts(new)
+    a = {k: g for k, g in old.items() if not now[k[1], k[2], g.text]}
+    b = {k: g for k, g in new.items() if not was[k[1], k[2], g.text]}
+
+    def calls(gs):
+        return collections.Counter(w for g in gs.values() for w in re.findall(r"\b(\w+)\s*\(", cppscan.blank(g.text)))
+    more, less = calls(b), calls(a)
+    safe = harmless({w for w in set(more) | set(less) if w not in KEYWORDS}, tip, [cppscan.blank(g.text) for g in list(old.values()) + list(new.values())])
+    pairs, out, cache = [], [], {}
+    for k in set(a) & set(b):
+        pairs.append((k, k))
+    gone, come = [k for k in a if k not in b], [k for k in b if k not in a]
+    for k in list(gone):  # moved to another file of the step, or with other parameters
+        other = [j for j in come if j[1:] == k[1:]] or [j for j in come if j[1] == k[1] and sum(i[1] == k[1] for i in gone) == 1]
+        if len(other) == 1:
+            pairs.append((k, other[0]))
+            come.remove(other[0])
+            gone.remove(k)
+
+    def known(k, functions):
+        g = functions[k]
+        if (id(functions), k) not in cache:
+            try:
+                it = read(g, replayed.compiled_text(g.text, k[0]), lines is not None)
+                cache[id(functions), k] = it._replace(body=without_enums(it.body, whole[k[0]]))
+            except (Unreadable, ValueError, StopIteration, IndexError, KeyError) as e:
+                cache[id(functions), k] = e
+        return cache[id(functions), k]
+
+    def helpers(functions, changed, leave):
+        """{short name: Known} of what to fill in: what changed, or is called more or less often"""
+        found = collections.defaultdict(list)
+        for k in functions:
+            short = k[1].split("::")[-1]
+            if k != leave and (k in changed or more[short] != less[short]):
+                found[short].append(k)
+        return {s: known(ks[0], functions) for s, ks in found.items() if len(ks) == 1 and isinstance(known(ks[0], functions), Known)}
+
+    def differs(j, k):
+        f, g = known(j, old), known(k, new)
+        for x in (f, g):
+            if not isinstance(x, Known):
+                return "cannot be read: %s" % x
+        if f.kind != g.kind:
+            return "returns %s, not %s" % (g.kind, f.kind)
+        owners = {x for x in (f.owner.split("::")[-1], g.owner.split("::")[-1]) if x}
+        if f.name == g.name and [p[1] for p in f.parameters] == [p[1] for p in g.parameters]:
+            same = [(p[0], q[0]) for p, q in zip(f.parameters, g.parameters) if p[0] and q[0]]
+        else:
+            name = lambda x: x.split("#")[0]  # noqa: E731
+            same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
+        try:
+            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0]), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1])
+            met_by, ways = [], []
+            d = compare(x, y, same, safe, met_by, ways if lines is not None else None)
+        except (Unreadable, RecursionError, IndexError, ValueError) as e:
+            return "cannot be compared: %s" % e
+        if d:
+            return "did `%s`, now `%s`" % d
+        extra = [n for n in y.notes if n not in x.notes]
+        extra += early.differences(x, y, met_by, FREE, lambda t, i: may_set(t, i, safe), source)
+        if lines is not None and met_by and not extra:
+            for l, r in executed(y, met_by, runs_of, ways).items():
+                lines.setdefault(l, []).extend(r if isinstance(l, tuple) else [r])
+        return extra[0] if extra else ""
+    failed = {k: differs(j, k) for j, k in pairs}
+
+    def excused(k):
+        """Another static function that is only called by functions that are the same with it filled in"""
+        short = k[1].split("::")[-1]
+        users = [j for j, g in new.items() if j != k and re.search(r"\b%s\b" % re.escape(short), cppscan.blank(g.text))]
+        return bool(users) and re.match(r"\s*static\b", new[k].text) and all(j in failed and not failed[j] and j[0] == k[0] for j in users)
+    for k, why in sorted(failed.items()):
+        if why and not excused(k):
+            out.append("%s %s: %s" % (k[0], k[1], why))
+    for k in come:  # a new function has to be filled in somewhere: otherwise it changes nothing that is there
+        pass
+    return out
+
+
+def main():
+    bad = 0
+    for c in sys.argv[1:] or [None]:
+        files = guard.git("diff", "--name-only", c + "^", c, "--", "src").split() if c else guard.changed_files()
+        found = check([f for f in files if f.endswith((".cpp", ".h"))], *((c + "^", c) if c else ()))
+        bad += bool(found)
+        print("%s%s" % (c[:9] + " " if c else "", "the same at every place" if not found else "not certainly the same"))
+        for p in found[:20]:
+            print("  " + p)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

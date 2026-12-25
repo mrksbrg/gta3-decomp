@@ -68,6 +68,9 @@ def export_run(job):
         mask = sum(1 << i for i, r in enumerate(regions) if r[4])
         # overloads and template instances share a name: keep them apart by position
         key = "%s@%d" % (name, f["regions"][0][0])
+        seen = result[path[len(root):]].get(key)  # a static function of a header is in several files
+        if seen and seen[0] == len(regions):
+            mask |= int(seen[1], 16)
         result[path[len(root):]][key] = [len(regions), "%x" % mask]
         places[path[len(root):]][key] = [[r[:4] for r in regions], [r[:4] for r in f["regions"] if r[5] == 0 and r[7] == 2]]
     # where the regions are is the same for every run of this build

@@ -74,29 +74,30 @@ def with_splits(tasks):
     """The tasks and one more for every file that Recipe S split off (splits.csv): G005a, G005b,
     with the owner, phase and baseline of the original, which hands over its lines. They are
     worked out every time, so that no lane has to write into backlog.csv. A split-off file with a
-    row of its own (G014c) has the owner in that row; the row counts where the file exists."""
+    row of its own (G014c) has the owner in that row; the row counts where the file exists, and files
+    split off from it later get its owner."""
     import splits
     own_row = [t for t in tasks if t["task"][-1].isalpha()]
     tasks = [t for t in tasks if t not in own_row]
-    of, out, count = {t["file"]: t for t in tasks}, [], collections.Counter()
+    of, out, used = {t["file"]: t for t in tasks}, [], {t["task"] for t in own_row}
     extra = collections.defaultdict(list)
     for t in own_row:
-        count[t["task"][:-1]] += 1
         if os.path.exists(os.path.join(machine.REPO, t["file"])):
             extra[next(f for f in of if of[f]["task"] == t["task"][:-1])].append(t)
         of[t["file"]] = t
-    for new in splits.load():
-        t, path = of.get(splits.root(new)), os.path.join(machine.REPO, new)
+    rows = splits.load()
+    for new in rows:
+        t, path = of.get(splits.root(new, rows=rows)), os.path.join(machine.REPO, new)
         if not t or new in of or not os.path.exists(path):
             continue
         with open(path, "rb") as f:
             loc = sum(1 for _ in f)
-        k = count[t["task"]]
-        count[t["task"]] += 1
-        extra[t["file"]].append(dict(t, task=t["task"] + chr(97 + k), file=new, loc=str(loc), owner=of[splits.nearest(new, of)]["owner"]))
+        name = next(n for n in (t["task"] + chr(97 + k) for k in range(26)) if n not in used)
+        used.add(name)
+        extra[t["file"]].append(dict(t, task=name, file=new, loc=str(loc), owner=of[splits.nearest(new, of)]["owner"]))
     for t in tasks:
         moved = sum(int(e["loc"]) for e in extra[t["file"]])
-        out += [dict(t, loc=str(max(1, int(t["loc"]) - moved)))] + extra[t["file"]]
+        out += [dict(t, loc=str(max(1, int(t["loc"]) - moved)))] + sorted(extra[t["file"]], key=lambda e: e["task"])
     return out
 
 

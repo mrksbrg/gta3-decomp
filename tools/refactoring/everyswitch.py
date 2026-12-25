@@ -1,0 +1,206 @@
+#!/usr/bin/env python
+"""Does every changed file still compile where it did, with each #if switch the other way?
+
+    python tools/refactoring/everyswitch.py                          # HEAD against the unmodified game
+    python tools/refactoring/everyswitch.py origin/campaign/mac-04
+    python tools/refactoring/everyswitch.py HEAD --base origin/master
+
+A few minutes, before a pull request. The normal build, the replays and identical.py see one setting
+only: code that moved out of an #if into a helper without that #if is right there and breaks the
+other setting. switches.py tries five sets of switches; this tries each switch by itself, and the
+other values of GTA_VERSION, on the changed files that mention it or were split off one that did.
+
+  BROKEN     the file (or the one it was split off) compiled with this setting before: repair it
+  TO READ    it did not compile before either, but there are other errors now: a person compares
+
+Not seen: two switches changed together, and code that compiles but does something else. It needs
+the compiler of this copy's last build (Windows) and changes nothing outside build/everyswitch.
+
+Exit code 0 = nothing broken, 1 = something is, 2 = setup error.
+"""
+
+import argparse
+import collections
+import concurrent.futures
+import io
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cppscan  # noqa: E402
+import identical  # noqa: E402
+import machine  # noqa: E402
+import settings  # noqa: E402
+import splits  # noqa: E402
+import switches  # noqa: E402
+
+WORK = machine.cache("everyswitch")
+CONFIG = "src/core/config.h"
+VERSION = r"(?m)^#[ \t]*define[ \t]+GTA_VERSION[ \t]+(\w+)[^\n]*$"
+LOW_PRIORITY = 0x4000 if machine.WINDOWS else 0  # games may be playing
+
+
+def mentioned(text):
+    """All names in the #if conditions of a text."""
+    out = set()
+    for m in re.finditer(r"(?m)^[ \t]*#[ \t]*(ifdef|ifndef|if|elif)\b(.*)", cppscan.blank(text, True)):
+        both = settings.names(m.group(2) if m.group(1) in ("if", "elif") else "defined(%s)" % m.group(2).strip())
+        out |= both[0] | both[1]
+    return {n for n in out if re.match(r"[A-Za-z_]\w*$", n)}
+
+
+def hooked(config, names, versions):
+    """config.h that obeys /D OFF_<switch>, /D ON_<switch> and /D VERSION_<version>, and is as before without."""
+    for n in names:
+        config = re.sub(r"(?m)^([ \t]*#[ \t]*define[ \t]+%s\b[^\n]*)$" % n, "#ifndef OFF_%s\n\\1\n#endif" % n, config)
+    m = re.search(VERSION, config)
+    if not m or switches.END not in config:
+        raise RuntimeError("config.h is not as expected")
+    choice = "".join("#%s defined(VERSION_%s)\n#define GTA_VERSION %s\n" % ("elif" if i else "if", v, v) for i, v in enumerate(versions))
+    config = config[:m.start()] + choice + "#else\n" + m.group(0) + "\n#endif" + config[m.end():]
+    on = "".join("#if defined(ON_%s) && !defined(%s)\n#define %s\n#endif\n" % (n, n, n) for n in names)
+    off = "".join("#ifdef OFF_%s\n#undef %s\n#endif\n" % (n, n) for n in names)  # those of the command line
+    config = config.replace(switches.END, switches.END + "\n" + on, 1)
+    return "#ifdef ON_MASTER\n#define MASTER\n#endif\n" + off + config
+
+
+class Tree:
+    """The src/ of a commit, unpacked."""
+
+    def __init__(self, commit):
+        self.dir = os.path.join(WORK, switches.git("rev-parse", commit).decode().strip()[:16])
+        if not os.path.isdir(self.dir):
+            with tarfile.open(fileobj=io.BytesIO(switches.git("archive", commit, "src"))) as t:
+                t.extractall(self.dir + ".new", **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+            os.makedirs(os.path.join(self.dir + ".new", "build"))
+            os.replace(self.dir + ".new", self.dir)
+        self.text = {}
+        for folder, _, files in os.walk(os.path.join(self.dir, "src")):
+            for f in files:
+                if f.endswith((".cpp", ".h")):
+                    path = os.path.join(folder, f)
+                    with open(path, encoding="latin-1") as h:
+                        self.text[os.path.relpath(path, self.dir).replace("\\", "/")] = h.read()
+        self.names = {f: mentioned(t) for f, t in self.text.items()}
+
+    def hook(self, names, versions):
+        with open(os.path.join(self.dir, CONFIG), "w", encoding="latin-1") as f:
+            f.write(hooked(self.text[CONFIG], names, versions))
+
+    def errors(self, cc, rel, flag):
+        """[(line, error)] of a compilation without output."""
+        # a switch from the command line is off from the first line on: a file may stand inside it as a whole
+        options = re.sub(r"\s/D\s*%s(?=\s|$)" % re.escape(flag[4:]), "", cc.options(rel)) if flag.startswith("OFF_") else cc.options(rel)
+        p = subprocess.run('"%s" /nologo /Zs %s /D%s /Tp"%s"' % (cc.exe, options, flag, os.path.join(self.dir, rel)),
+                           cwd=os.path.join(self.dir, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           creationflags=LOW_PRIORITY)
+        text = p.stdout.decode("mbcs", "replace")
+        found = [(int(n), e.strip()) for n, e in re.findall(r"[\w.]+\((\d+)(?:,\d+)?\) ?: (?:fatal )?error (C\d+: [^\r\n]*)", text)]
+        return found or ([(0, text.strip()[-200:])] if p.returncode else [])
+
+
+def defined(cc, tree, names, flag=None):
+    """Which of these are defined after common.h."""
+    path = os.path.join(tree.dir, "src", "everyswitch.cpp")
+    if not os.path.exists(path):
+        with open(path, "w") as f:
+            f.write('#include "common.h"\n' + "".join("#ifdef %s\nIS_ON_%s\n#endif\n" % (n, n) for n in names))
+    p = subprocess.run('"%s" /nologo /E %s %s /Tp"%s"' % (cc.exe, cc.options("src/core/Pad.cpp"), "/D" + flag if flag else "", path),
+                       cwd=os.path.join(tree.dir, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return set(re.findall(r"(?m)^IS_ON_(\w+)", p.stdout.decode("latin-1")))
+
+
+def flags(cc, tree, names, versions):
+    """({flag: switch}, [switches that nothing here can change])"""
+    on, out, fixed = defined(cc, tree, names), {}, []
+    for n in names:
+        flag = ("OFF_" if n in on else "ON_") + n
+        if (n in defined(cc, tree, names, flag)) != (n in on):
+            out[flag] = n
+        else:
+            fixed.append(n)
+    now = re.search(VERSION, tree.text[CONFIG]).group(1)
+    out.update(("VERSION_" + v, "GTA_VERSION") for v in versions if v != now)
+    return out, fixed
+
+
+def new_errors(now, before):
+    """The errors, without their lines, that the older version does not have."""
+    known = {e for _, e in before}
+    return [(n, e) for n, e in now if e not in known]
+
+
+def check(tip, start, jobs, say=print):
+    """[(flag, file, compiled before?, [(line, error)])]"""
+    t0 = time.time()
+    cc = identical.Compiler()
+    cc.learn([], tip)
+    cc.learn([], start)
+    shutil.rmtree(WORK, ignore_errors=True)
+    base, new = Tree(start), Tree(tip)
+    rows = splits.load(tip)
+    source = {f: splits.root(f, tip, rows) for f in new.text}
+    files = [f for f in new.text if f.endswith(".cpp") and cc.compiles(f) and new.text[f] != base.text.get(f)]
+    from_ = {f: f if f in base.text else source[f] for f in files}
+    names = sorted(set().union(*[n for t in (base, new) for f, n in t.names.items() if f.endswith(".cpp")]) - {"GTA_VERSION"})
+    names = [n for n in names if not n.startswith("GTA3_")]
+    versions = [v for v, _ in settings.VERSIONS.findall(base.text[CONFIG])]
+    for t in (base, new):
+        t.hook(names, versions)
+    choice, fixed = flags(cc, base, names, versions)
+    if fixed:
+        say("not decided by config.h: " + ", ".join(fixed))
+    todo = [(flag, f) for flag, n in sorted(choice.items()) for f in files if n in new.names[f] | base.names.get(from_[f], set())]
+    say("%d settings, %d changed files, %d compilations" % (len(choice), len(files), len(todo)))
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        now = dict(zip(todo, pool.map(lambda j: new.errors(cc, j[1], j[0]), todo)))
+        old = sorted({(flag, from_[f]) for (flag, f), e in now.items() if e and from_[f] in base.text})
+        before = dict(zip(old, pool.map(lambda j: base.errors(cc, j[1], j[0]), old)))
+    out = []
+    for (flag, f), found in now.items():
+        was = before.get((flag, from_[f]), [])
+        fresh = new_errors(found, was)
+        if fresh:
+            out.append((flag, f, not was, fresh))
+    say("%.0fs" % (time.time() - t0))
+    return out, new
+
+
+def describe(flag):
+    kind, _, name = flag.partition("_")
+    return "GTA_VERSION " + name if kind == "VERSION" else "%s %s" % (name, kind.lower())
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("tip", nargs="?", default="HEAD")
+    p.add_argument("--base", default=switches.START, help="default: the last commit before the campaign")
+    p.add_argument("--jobs", type=int, default=max(1, machine.JOBS // 2))
+    a = p.parse_args()
+    machine.need_space()
+    found, tree = check(a.tip, a.base, a.jobs)
+    for flag, f, compiled, errors in sorted(found, key=lambda r: (not r[2], r[1], r[0])):
+        functions = cppscan.functions(tree.text[f])
+        places = collections.OrderedDict()
+        for n, e in errors:
+            places.setdefault(next((x.name for x in functions if x.start <= n <= x.end), "outside functions"), "%s:%d %s" % (f, n, e))
+        print("%s with %s: %s" % ("BROKEN " if compiled else "TO READ", describe(flag), f))
+        for name, text in list(places.items())[:6]:
+            print("    %s, %s" % (name, text))
+    broken = sum(r[2] for r in found)
+    print("%d broken, %d to read" % (broken, len(found) - broken))
+    shutil.rmtree(WORK, ignore_errors=True)
+    return 1 if broken else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except RuntimeError as e:
+        print("everyswitch.py: %s" % e, file=sys.stderr)
+        sys.exit(2)

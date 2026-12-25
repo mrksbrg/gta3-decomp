@@ -29,6 +29,7 @@ Exit code 0 = pass, 1 = fail.
 import argparse
 import collections
 import os
+import re
 import subprocess
 import sys
 
@@ -41,6 +42,22 @@ import cppscan  # noqa: E402
 def git(*args):
     p = subprocess.run(["git"] + list(args), cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else None
+
+
+def show_many(places):
+    """{"commit:path": its text}, those that exist, with one process instead of a `git show` for each."""
+    p = subprocess.run(["git", "cat-file", "--batch"], cwd=REPO, input="".join(x + "\n" for x in places).encode(), stdout=subprocess.PIPE)
+    out, at, data = {}, 0, p.stdout
+    for x in places:
+        end = data.index(b"\n", at)
+        head, at = data[at:end].decode("utf-8", "replace").rsplit(" ", 2), end + 1
+        if len(head) == 3 and head[1] == "blob":
+            size = int(head[2])
+            out[x] = data[at:at + size].decode("utf-8", "replace")
+            at += size + 1
+        elif len(head) == 3 and head[2].isdigit():  # a folder, for example
+            at += int(head[2]) + 1
+    return out
 
 
 def changed_files(base="HEAD"):
@@ -57,6 +74,43 @@ def before_after(rel, base="HEAD"):
         with open(path, "rb") as f:
             after = f.read().decode("utf-8", "replace")
     return git("show", "%s:%s" % (base, rel)) or "", after
+
+
+def patch(commit, reverse=False):
+    """[(file, line)] that a commit adds and removes in src/, without blank ones; `reverse`: undone."""
+    out, name = [], ""
+    for l in (git("diff", "--no-renames", "--no-color", *(([commit, commit + "^"] if reverse else [commit + "^", commit]) + ["--", "src"])) or "").split("\n"):
+        if l.startswith(("diff ", "index ")):
+            name = l if l.startswith("diff ") else name
+            body = False
+        elif l.startswith("@@"):
+            body = True
+        elif body and l[:1] in ("+", "-") and l[1:].strip():
+            out.append((name, l.rstrip()))
+    return out
+
+
+def reverted(*spec):
+    """The commits that a commit in this range undoes: those it names in full, as git revert does, and
+    those it names in short, if it is their exact reverse. Blank lines do not count.
+    A name from before a rebase is in no branch: then it is the newest step of that title before the
+    revert, if that is its exact reverse."""
+    out = set()
+    entries = [e.strip().partition("\0")[::2] for e in (git("log", "--topo-order", "--format=%H%x00%B%x01", *spec) or "").split("\x01")]
+    for n, (by, text) in enumerate(entries):
+        for name in re.findall(r"This reverts commit ([0-9a-f]{7,40})\b", text):
+            if len(name) == 40:
+                out.add(name)
+                title = re.match(r'Revert "(.*)"\n', text)
+                if title and git("merge-base", "--is-ancestor", name, by) is None:
+                    step = next((c for c, t in entries[n + 1:] if t.split("\n")[0] == title.group(1) and c not in out), None)
+                    if step and patch(by) and patch(by) == patch(step, True) and git("merge-base", "--is-ancestor", step, by) is not None:
+                        out.add(step)
+                continue
+            full = (git("rev-parse", "--verify", "--quiet", name + "^{commit}") or "").strip()
+            if full and patch(by) and patch(by) == patch(full, True):
+                out.add(full)
+    return out
 
 
 def signature(text):
@@ -90,6 +144,8 @@ def check(files, base="HEAD", together=False, dedup=False):
     """Returns (ok, report lines)."""
     pairs = [(rel,) + before_after(rel, base) for rel in files]
     if together:
+        import splits  # the guard of a new header is no condition of its declarations
+        pairs = [(rel, a, b if a or not rel.endswith(".h") else splits.without_guard(b)[0] or b) for rel, a, b in pairs]
         pairs = [(" + ".join(files), "\n".join(p[1] for p in pairs), "\n".join(p[2] for p in pairs))]
     ok, lines = True, []
     for name, before, after in pairs:

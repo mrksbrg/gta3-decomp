@@ -101,10 +101,12 @@ def unready(files, base="HEAD"):
 def rows(results):
     scores = file_scores(results)
     now = {}  # where split-off functions are; the last split of a function wins
-    for new in splits.load():
+    recorded = splits.load()
+    for new in recorded:
         splits.trace(new)
-        for name in splits.names(splits.text_of(new)) - splits.names(splits.text_of(splits.root(new))):
-            now[(splits.root(new), name)] = new
+        top = splits.root(new, rows=recorded)
+        for name in splits.names(splits.text_of(new)) - splits.names(splits.text_of(top)):
+            now[(top, name)] = new
     out = []
     for f in sorted(results):
         if scores.get(f, 0) < FILE_BAR:
@@ -127,6 +129,24 @@ def all_scores(results):
     return sorted(out, key=lambda r: (r[0], float(r[4]), r[1]))
 
 
+def file_table(rows):
+    """A table for people from the rows of all_scores(), the weakest files first."""
+    files = {}
+    for f, _, n, k, _, _ in rows:
+        a, b = files.get(f, (0, 0))
+        files[f] = a + n, b + k
+    tested, noticed = (sum(v[i] for v in files.values()) for i in (0, 1))
+    low = sum(k / n < FILE_BAR for n, k in files.values())
+    lines = ["# Planted faults per file", "",
+             "Written by `tools/refactoring/ready.py` from `function-scores.csv`. Tested: faults on lines that a run",
+             "executes. Noticed: the replay differed. The replays here did not compare pictures, so faults that only",
+             "change a drawing count as not noticed.", "",
+             "%d files, %d faults tested, %d noticed (%d%%), %d files under %d%%." % (len(files), tested, noticed, 100 * noticed // max(tested, 1), low, 100 * FILE_BAR), "",
+             "| File | Tested | Noticed | Share |", "| --- | ---: | ---: | ---: |"]
+    lines += ["| %s | %d | %d | %d%% |" % (f, n, k, 100 * k // n) for f, (n, k) in sorted(files.items(), key=lambda x: (x[1][1] / x[1][0], x[0]))]
+    return "\n".join(lines) + "\n"
+
+
 def main():
     results = measure()
     with open(LIST, newline="") as f:
@@ -146,6 +166,8 @@ def main():
             f.write(text.getvalue())
         with open(SCORES, "w", newline="\n") as f:
             csv.writer(f, lineterminator="\n").writerows([HEAD[:4] + ["share", "unreached"]] + all_scores(results))
+        with open(os.path.join(os.path.dirname(SCORES), "file-scores.md"), "w", newline="\n") as f:
+            f.write(file_table(all_scores(results)))
     return 0
 
 

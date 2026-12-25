@@ -12,8 +12,9 @@ On the computer that replays for all lanes, also while a mutation run is going. 
      Then each branch that waits for its merge by itself with the newest master, if it wasn't yet
   4. lets the mutation run go on
   5. commits <lane>-results.md and the replay log and pushes them to campaign/win-01
-Between the rounds, every 20 minutes, the mutation results so far are published the same way, with
-ready-functions.csv and function-scores.csv.
+Between the rounds, every 15 minutes, the mutation results so far are published the same way, with
+ready-functions.csv and function-scores.csv. All the time, new commits of a trial branch (campaign/<lane>-try)
+are compared with their parents (trials.py --watch, a process of its own); those branches are never played.
 A lane reads its results file and reverts what is `failed` or `refused` there. Such a commit is
 not searched for again; until its revert is pushed, the lane's branch is left out of the rounds.
 
@@ -45,7 +46,12 @@ def say(text):
 
 
 def git(tree, *args, check=True):
-    p = subprocess.run(["git"] + list(args), cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+    for wait in (1, 3, 9, 0):
+        p = subprocess.run(["git"] + list(args), cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+        # the watcher and a round share their refs: when both fetch at once, one of them is refused
+        if not (args[0] == "fetch" and p.returncode and "cannot lock ref" in p.stdout):
+            break
+        time.sleep(wait)
     if check and p.returncode:
         raise RuntimeError("git %s: %s" % (args[0], p.stdout.strip()[-300:]))
     return p.stdout.strip() if check else p
@@ -69,7 +75,7 @@ def branches():
         name = re.search(r"/([a-z]+\d*)(-split)?-\d+$", b)
         if not name or b == "origin/" + SHARED or guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is not None:
             continue
-        newer = [o for o in refs if o != b and o.startswith("origin/campaign/%s-" % name.group(1)) and "-pr-" not in o and int(o.split("-")[-1]) > int(b.split("-")[-1])]
+        newer = [o for o in refs if o != b and o.startswith("origin/campaign/%s-" % name.group(1)) and not re.search(r"-(pr|try)-", o) and re.search(r"-\d+$", o) and int(o.split("-")[-1]) > int(b.split("-")[-1])]
         if any(guard.git("merge-base", "--is-ancestor", b, o) is not None for o in newer):
             continue
         waiting = gate.pending(b)
@@ -110,9 +116,9 @@ def frozen():
 def holds_refused(branch):
     """Is a step in it that has to be undone first? Then nobody merges it as it is."""
     results = gate.known(re.search(r"/([a-z]+\d*)", branch.split("campaign")[-1]).group(1))
-    gone = guard.git("log", "--format=%B", gate.MAIN + ".." + branch) or ""
+    gone = guard.reverted(gate.MAIN + ".." + branch)
     commits = (guard.git("rev-list", "--no-merges", gate.MAIN + ".." + branch, "--", "src") or "").split()
-    return any(not results.get(c, "passed").startswith("passed") and "reverted" not in results[c] and "This reverts commit " + c not in gone for c in commits)
+    return any(not results.get(c, "passed").startswith("passed") and "reverted" not in results[c] and c not in gone for c in commits)
 
 
 def follow(tree):
@@ -159,12 +165,26 @@ def results_so_far(tree, mutation_repo):
     if not lists:
         return
     follow(tree)
+    stopped = []
     for cmd in (["mutation", "night.py", "--collect", "--of", running] + lists, ["refactoring", "ready.py"]):
-        if subprocess.run([sys.executable, os.path.join(tree, "tools", *cmd[:2])] + cmd[2:], cwd=tree, stdout=subprocess.DEVNULL).returncode:
+        p = subprocess.run([sys.executable, os.path.join(tree, "tools", *cmd[:2])] + cmd[2:], cwd=tree,
+                           stdout=subprocess.PIPE, universal_newlines=True)
+        if p.returncode:
             say("the results could not be collected (%s)" % cmd[1])
             return
-    if publish(tree, "Mutation results so far"):
+        stopped += [l for l in p.stdout.split("\n") if "STOPPED LANE" in l]
+    for l in stopped:
+        say("mutation run, " + l)
+    if publish(tree, "Mutation results so far" + (" (%d stopped lanes)" % len(stopped) if stopped else "")):
         say("mutation results published")
+
+
+def between(tree, mutation_repo):
+    """What is done while no round is going."""
+    try:
+        results_so_far(tree, mutation_repo)
+    except Exception as e:
+        say("ERROR %s" % e)
 
 
 def one_round(tree, mutation_repo):
@@ -225,9 +245,20 @@ def main():
     if not os.path.exists(tree):
         git(machine.REPO, "worktree", "add", "--detach", tree, "origin/" + SHARED)
     gate.copy_vendor(tree)
+    watcher = None if a.once else subprocess.Popen([sys.executable, "-u", os.path.join(HERE, "trials.py"), "--watch", "5"])
+    try:
+        return go_on(a, end, tree)
+    finally:
+        if watcher:
+            watcher.terminate()
+
+
+def go_on(a, end, tree):
+    """Round after round, until the end."""
     while True:
         start = time.time()
         try:
+            machine.need_space(machine.LEAST_SPACE + 3)  # a round writes, too: better not start than stop in the middle
             follow(tree)
             subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "rounds.py"), "--in-copy", machine.REPO], cwd=tree)
         except Exception as e:  # no network, for example: the next round does it
@@ -239,12 +270,9 @@ def main():
             say("the next round would start after the end")
             return 0
         while time.time() < following:
-            time.sleep(max(0, min(1200, following - time.time())))
+            time.sleep(max(0, min(900, following - time.time())))
             if time.time() < following - 60:
-                try:
-                    results_so_far(tree, machine.REPO)
-                except Exception as e:
-                    say("ERROR %s" % e)
+                between(tree, machine.REPO)
 
 
 if __name__ == "__main__":
