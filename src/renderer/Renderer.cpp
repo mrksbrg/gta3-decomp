@@ -768,46 +768,9 @@ ShowAtFullAlpha(CTimeModelInfo *ti, int32 other)
 		ti->m_alpha = 255;
 }
 
-int32
-CRenderer::SetupEntityVisibility(CEntity *ent)
+static int32
+SetupVisibilityByDistance(CEntity *ent, CSimpleModelInfo *mi, float dist, bool request)
 {
-	CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(ent->m_modelIndex);
-	CTimeModelInfo *ti;
-	int32 other;
-	float dist;
-
-	bool request = true;
-	if (mi->GetModelType() == MITYPE_TIME) {
- 		ti = (CTimeModelInfo*)mi;
-		other = ti->GetOtherTimeModel();
-		if(CClock::GetIsTimeInRange(ti->GetTimeOn(), ti->GetTimeOff())){
-			// don't fade in, or between time objects
-			ShowAtFullAlpha(ti, other);
-		}else{
-			// Hide if possible
-			if(CANTIMECULL)
-				return VIS_INVISIBLE;
-			// can't cull, so we'll try to draw this one, but don't request
-			// it since what we really want is the other one.
-			request = false;
-		}
-	}else{
-		if (mi->GetModelType() != MITYPE_SIMPLE) {
-			return SetupClumpVisibility(ent);
-		}
-		if(IsTemporaryObject(ent)){
-			return SetupTemporaryObject(ent);
-		}
-	}
-
-	// Simple ModelInfo
-
-	dist = (ent->GetPosition() - ms_vecCameraPosition).Magnitude();
-
-	// This can only happen with multi-atomic models (e.g. railtracks)
-	// but why do we bump up the distance? can only be fading...
-	PrepareDistanceAndDamage(dist, mi, ent);
-
 	RpAtomic *a = mi->GetAtomicFromDistance(dist);
 	if(a){
 		mi->m_isDamaged = false;
@@ -869,6 +832,49 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		ent->bDistanceFade = true;
 		return VIS_OFFSCREEN;	// Why this?
 	}
+}
+
+int32
+CRenderer::SetupEntityVisibility(CEntity *ent)
+{
+	CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(ent->m_modelIndex);
+	CTimeModelInfo *ti;
+	int32 other;
+	float dist;
+
+	bool request = true;
+	if (mi->GetModelType() == MITYPE_TIME) {
+ 		ti = (CTimeModelInfo*)mi;
+		other = ti->GetOtherTimeModel();
+		if(CClock::GetIsTimeInRange(ti->GetTimeOn(), ti->GetTimeOff())){
+			// don't fade in, or between time objects
+			ShowAtFullAlpha(ti, other);
+		}else{
+			// Hide if possible
+			if(CANTIMECULL)
+				return VIS_INVISIBLE;
+			// can't cull, so we'll try to draw this one, but don't request
+			// it since what we really want is the other one.
+			request = false;
+		}
+	}else{
+		if (mi->GetModelType() != MITYPE_SIMPLE) {
+			return SetupClumpVisibility(ent);
+		}
+		if(IsTemporaryObject(ent)){
+			return SetupTemporaryObject(ent);
+		}
+	}
+
+	// Simple ModelInfo
+
+	dist = (ent->GetPosition() - ms_vecCameraPosition).Magnitude();
+
+	// This can only happen with multi-atomic models (e.g. railtracks)
+	// but why do we bump up the distance? can only be fading...
+	PrepareDistanceAndDamage(dist, mi, ent);
+
+	return SetupVisibilityByDistance(ent, mi, dist, request);
 }
 
 static bool
