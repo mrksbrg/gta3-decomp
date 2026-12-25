@@ -453,3 +453,4 @@ lap2-451,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:41
 lap2-452,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:49,d983153519,3.69,1,2026-12-25 19:54,31ca780c9d,3.62,undone
 lap2-453,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:54,85579840a8,3.69,3,2026-12-25 20:21,7ee4b1fc79,3.77 9.24,kept
 lap2-454,src/peds/PedAttack.cpp,smell smell CPed::Attack is long and nested,2026-12-25 21:04,2db36ef790,8.08,1,2026-12-25 21:05,bb90f2499d,8.94,kept
+lap2-455,src/peds/PedFightHit.cpp,smell smell CPed::StartFightDefend is long and nested,2026-12-25 21:06,353027380d,7.29,,,,,open
