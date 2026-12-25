@@ -199,4 +199,4 @@ lap1-193,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:43,2ce585
 lap1-194,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:44,98eb0f6bf2,9.53,2,2026-12-25 18:44,aaf8e65b5c,9.38,undone
 lap1-195,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:45,242eeca771,9.53,3,2026-12-25 18:45,48de9eaa2c,10.0,kept
 lap1-196,src/peds/EmergencyPed.cpp,function CEmergencyPed::MedicAI,2026-12-25 18:56,0a9b31007f,8.44,2,2026-12-25 18:57,65f84c1245,8.54,kept
-lap1-197,src/peds/PedWaitState.cpp,function CPed::Wait,2026-12-25 19:47,c6cbba5b20,5.51,,,,,open
+lap1-197,src/peds/PedWaitState.cpp,function CPed::Wait,2026-12-25 19:47,c6cbba5b20,5.51,3,2026-12-25 19:48,d23edffa1a,5.11,undone
