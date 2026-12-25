@@ -595,6 +595,13 @@ IsVehicleBeingLeftAtDoor(CVehicle *veh, uint32 door)
 	return veh && veh->m_nGettingOutFlags && door;
 }
 
+static bool
+IsArmedIdleWanted(CPed *ped, CAnimBlendAssociation *armedIdleAssoc, eWeaponType curWeapon)
+{
+	return !armedIdleAssoc ||
+		CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer && IsHoldingGun(curWeapon);
+}
+
 void
 CPed::Idle(void)
 {
@@ -623,8 +630,7 @@ CPed::Idle(void)
 	if (m_nMoveState == PEDMOVE_STILL) {
 
 		eWeaponType curWeapon = GetWeapon()->m_eWeaponType;
-		if (!armedIdleAssoc ||
-			CTimer::GetTimeInMilliseconds() <= m_nWaitTimer && IsHoldingGun(curWeapon)) {
+		if (IsArmedIdleWanted(this, armedIdleAssoc, curWeapon)) {
 
 			if (!HasBigGun(this)
 				|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
