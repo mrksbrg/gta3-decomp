@@ -348,6 +348,15 @@ SurvivesDamage(CPed *ped, float healthImpact, bool willLinger)
 	return ped->m_fHealth - healthImpact >= 1.0f && !willLinger;
 }
 
+static void
+FindAnimOfShot(eWeaponType method, uint8 direction, AnimationId &dieAnim)
+{
+	if (method == WEAPONTYPE_SHOTGUN) {
+		FindAnimOfHit(direction, dieAnim);
+	} else
+		dieAnim = ANIM_STD_KO_FRONT;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -432,10 +441,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				DecideWhetherLimbStays(this, method, dontRemoveLimb);
 
 				if (dontRemoveLimb) {
-					if (method == WEAPONTYPE_SHOTGUN) {
-						FindAnimOfHit(direction, dieAnim);
-					} else
-						dieAnim = ANIM_STD_KO_FRONT;
+					FindAnimOfShot(method, direction, dieAnim);
 
 					willLinger = false;
 				} else {

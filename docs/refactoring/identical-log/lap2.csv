@@ -2573,3 +2573,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,PassesThroughObject,src/entities/PhysicalShift.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalShift.cpp: CPhysical::ProcessShiftSectorList differs
+2026-12-25,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
