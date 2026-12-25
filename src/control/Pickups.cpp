@@ -212,6 +212,33 @@ CPickup::BuyInShop(CPlayerPed *player, int playerId, bool &result)
 	}
 }
 
+void
+CPickup::TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result)
+{
+	if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
+		if (CPickups::WeaponForModel(m_pObject->GetModelIndex())) {
+			player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), m_nQuantity != 0 ? m_nQuantity : AmmoForWeapon_OnStreet[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
+			if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED)) {
+				player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
+			}
+			DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, m_pObject->GetModelIndex() - MI_GRENADE);
+		} else if (m_pObject->GetModelIndex() == MI_PICKUP_CAMERA && vehicle != nil) {
+			DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
+			CPickups::bPickUpcamActivated = true;
+			CPickups::pPlayerVehicle = FindPlayerVehicle();
+			CPickups::StaticCamCoors = m_pObject->GetPosition();
+			CPickups::StaticCamStartTime = CTimer::GetTimeInMilliseconds();
+		}
+	}
+	SetRespawnTimer(this);
+
+	result = true;
+	CWorld::Remove(m_pObject);
+	delete m_pObject;
+	m_pObject = nil;
+	m_bRemoved = true;
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -265,28 +292,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 				break;
 			case PICKUP_ON_STREET:
 			case PICKUP_ON_STREET_SLOW:
-				if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
-					if (CPickups::WeaponForModel(m_pObject->GetModelIndex())) {
-						player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), m_nQuantity != 0 ? m_nQuantity : AmmoForWeapon_OnStreet[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
-						if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED)) {
-							player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
-						}
-						DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, m_pObject->GetModelIndex() - MI_GRENADE);
-					} else if (m_pObject->GetModelIndex() == MI_PICKUP_CAMERA && vehicle != nil) {
-						DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
-						CPickups::bPickUpcamActivated = true;
-						CPickups::pPlayerVehicle = FindPlayerVehicle();
-						CPickups::StaticCamCoors = m_pObject->GetPosition();
-						CPickups::StaticCamStartTime = CTimer::GetTimeInMilliseconds();
-					}
-				}
-				SetRespawnTimer(this);
-
-				result = true;
-				CWorld::Remove(m_pObject);
-				delete m_pObject;
-				m_pObject = nil;
-				m_bRemoved = true;
+				TakeFromStreet(player, vehicle, playerId, result);
 				break;
 			case PICKUP_ONCE:
 			case PICKUP_ONCE_TIMEOUT:
