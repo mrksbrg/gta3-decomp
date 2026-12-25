@@ -252,6 +252,40 @@ ThrowOffFeet(CPed *victimPed, const CVector2D &posOffset)
 	victimPed->ApplyMoveForce(posOffset.x*-6.0f, posOffset.y*-6.0f, 5.0f);
 }
 
+static void
+PlaySoundOfHit(CEntity *victim, CColPoint &point)
+{
+	switch ( victim->GetType() )
+	{
+		case ENTITY_TYPE_BUILDING:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
+			break;
+		}
+		case ENTITY_TYPE_VEHICLE:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+			break;
+		}
+		case ENTITY_TYPE_PED:
+		{
+			PlaySoundOfPedHit(victim);
+			break;
+		}
+		case ENTITY_TYPE_OBJECT:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
+			break;
+		}
+		case ENTITY_TYPE_DUMMY:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
+			break;
+		}
+		default: break;
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -403,35 +437,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 			}
 		}
 
-		switch ( victim->GetType() )
-		{
-			case ENTITY_TYPE_BUILDING:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
-				break;
-			}
-			case ENTITY_TYPE_VEHICLE:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
-				break;
-			}
-			case ENTITY_TYPE_PED:
-			{
-				PlaySoundOfPedHit(victim);
-				break;
-			}
-			case ENTITY_TYPE_OBJECT:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
-				break;
-			}
-			case ENTITY_TYPE_DUMMY:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
-				break;
-			}
-			default: break;
-		}
+		PlaySoundOfHit(victim, point);
 	}
 
 	ShakePadOfShooter(shooter);

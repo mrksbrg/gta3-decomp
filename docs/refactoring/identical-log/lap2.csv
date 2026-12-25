@@ -2695,3 +2695,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::ReactToPointGun,src/peds/PedReact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedReact.cpp: PutHandsUp is new; CPed::ReactToPointGun is gone; CPed::ReactToPointGun differs; __real@42c80000 is new and 2 more
 2026-12-25,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: CGeneral::GetRandomNumberInRange is gone; CPlayerPed::SetRealMoveAnim differs; CPlayerPed::SetRealMoveAnim is gone; StandIdle is new
 2026-12-25,,E,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs; CEntity::GetClump is gone
+2026-12-25,,E,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponSpread.cpp: CWeapon::FireShotgun differs
