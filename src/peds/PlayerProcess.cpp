@@ -418,6 +418,17 @@ IsOutOfAction(CPlayerPed *player)
 	return false;
 }
 
+static CAnimBlendAssociation*
+StartRollingDoor(CPlayerPed *player)
+{
+	CAnimBlendAssociation *rollDoorAssoc;
+	if (player->m_pMyVehicle->bLowVehicle)
+		rollDoorAssoc = CAnimManager::AddAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS);
+	else
+		rollDoorAssoc = CAnimManager::AddAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS);
+	return rollDoorAssoc;
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -450,10 +461,7 @@ CPlayerPed::ProcessControl(void)
 
 				} else {
 					m_pMyVehicle->m_nGettingOutFlags |= CAR_DOOR_FLAG_LF;
-					if (m_pMyVehicle->bLowVehicle)
-						rollDoorAssoc = CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS);
-					else
-						rollDoorAssoc = CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS);
+					rollDoorAssoc = StartRollingDoor(this);
 
 					rollDoorAssoc->SetFinishCallback(PedAnimDoorCloseRollingCB, this);
 				}
