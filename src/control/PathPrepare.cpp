@@ -186,6 +186,13 @@ ForgetConnections(CPathFind *paths)
 }
 
 static void
+AllowRoadBlock(CPathFind *paths, int i, float maxX, float maxY)
+{
+	paths->m_objectFlags[i] |= UseInRoadBlock;
+	SetEastWestFlag(paths->m_objectFlags[i], maxX, maxY);
+}
+
+static void
 MarkRoadsForBlocks(CPathFind *paths)
 {
 	int i, j, k;
@@ -214,12 +221,10 @@ MarkRoadsForBlocks(CPathFind *paths)
 		if(numIntern == 1 && numExtern == 2){
 			if(numLanes < 4){
 				if((i & 7) == 4){		// 1/8 probability
-					paths->m_objectFlags[i] |= UseInRoadBlock;
-					SetEastWestFlag(paths->m_objectFlags[i], maxX, maxY);
+					AllowRoadBlock(paths, i, maxX, maxY);
 				}
 			}else{
-				paths->m_objectFlags[i] |= UseInRoadBlock;
-				SetEastWestFlag(paths->m_objectFlags[i], maxX, maxY);
+				AllowRoadBlock(paths, i, maxX, maxY);
 			}
 		}
 	}
