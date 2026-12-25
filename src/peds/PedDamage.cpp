@@ -387,6 +387,28 @@ RememberDamageToHealth(CPed *ped, CPlayerPed *player, eWeaponType method, float 
 	}
 }
 
+#ifdef VC_PED_PORTS
+static void
+LeaveCarOrDieInside(CPed *ped, AnimationId dieAnim, float dieDelta, float dieSpeed)
+{
+	if (ped->m_pMyVehicle->CanPedExitCar()) {
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR_AND_DIE, ped->m_pMyVehicle);
+	} else {
+		ped->m_fHealth = 0.0f;
+		if (ped->m_pMyVehicle && ped->m_pMyVehicle->pDriver == ped) {
+			ped->SetRadioStation();
+			ped->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+		}
+		ped->SetDie(dieAnim, dieDelta, dieSpeed);
+		/*
+		if (damagedBy == FindPlayerPed() && damagedBy != ped) {
+			// PlayerInfo stuff
+		}
+		*/
+	}
+}
+#endif
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -574,21 +596,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 #ifdef VC_PED_PORTS
 			if (m_pMyVehicle) {
 				StopCarOfDeadDriver(this);
-				if (m_pMyVehicle->CanPedExitCar()) {
-					SetObjective(OBJECTIVE_LEAVE_CAR_AND_DIE, m_pMyVehicle);
-				} else {
-					m_fHealth = 0.0f;
-					if (m_pMyVehicle && m_pMyVehicle->pDriver == this) {
-						SetRadioStation();
-						m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-					}
-					SetDie(dieAnim, dieDelta, dieSpeed);
-					/*
-					if (damagedBy == FindPlayerPed() && damagedBy != this) {
-						// PlayerInfo stuff
-					}
-					*/
-				}
+				LeaveCarOrDieInside(this, dieAnim, dieDelta, dieSpeed);
 				TellPeopleInCar(this, damagedBy);
 
 				if (damagedBy == FindPlayerPed() || damagedBy && damagedBy == FindPlayerVehicle()) {
