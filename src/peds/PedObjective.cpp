@@ -859,6 +859,32 @@ DuckDown(CPed *ped, CAnimBlendAssociation *duckAnim)
 }
 
 void
+CPed::StandGuardAtSpot(CVector &distWithTarget)
+{
+	LookAtObjective(this, distWithTarget);
+	float distWithTargetSc = distWithTarget.Magnitude();
+	if (2.0f * m_distanceToCountSeekDoneEx >= distWithTargetSc) {
+		if (m_pedInObjective) {
+			if (distWithTargetSc <= m_distanceToCountSeekDoneEx)
+				SetIdle();
+			else
+				SetSeek(m_vecSeekPosEx, m_distanceToCountSeekDoneEx);
+		} else if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
+			int threatType = ScanForThreats();
+			SetLookTimer(CGeneral::GetRandomNumberInRange(500, 1500));
+
+			// Second condition is pointless and isn't there in Mobile.
+			if (IsThreat(this, threatType)) {
+				if (m_threatEntity->IsPed())
+					SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
+			}
+		}
+	} else {
+		SetSeek(m_vecSeekPosEx, m_distanceToCountSeekDoneEx);
+	}
+}
+
+void
 CPed::ProcessObjective(void)
 {
 	if (CanClearObjective(this)) {
@@ -904,30 +930,8 @@ CPed::ProcessObjective(void)
 			FleeOnFoot(this);
 			break;
 		case OBJECTIVE_GUARD_SPOT:
-		{
-			LookAtObjective(this, distWithTarget);
-			float distWithTargetSc = distWithTarget.Magnitude();
-			if (2.0f * m_distanceToCountSeekDoneEx >= distWithTargetSc) {
-				if (m_pedInObjective) {
-					if (distWithTargetSc <= m_distanceToCountSeekDoneEx)
-						SetIdle();
-					else
-						SetSeek(m_vecSeekPosEx, m_distanceToCountSeekDoneEx);
-				} else if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-					int threatType = ScanForThreats();
-					SetLookTimer(CGeneral::GetRandomNumberInRange(500, 1500));
-
-					// Second condition is pointless and isn't there in Mobile.
-					if (IsThreat(this, threatType)) {
-						if (m_threatEntity->IsPed())
-							SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-					}
-				}
-			} else {
-				SetSeek(m_vecSeekPosEx, m_distanceToCountSeekDoneEx);
-			}
+			StandGuardAtSpot(distWithTarget);
 			break;
-		}
 		case OBJECTIVE_WAIT_IN_CAR:
 			SetPedState(PED_DRIVING);
 			break;

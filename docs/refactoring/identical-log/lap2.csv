@@ -2685,3 +2685,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartAttack.cpp: AttackVictim is new; RunAttackAnim is gone; CPed::SetAttack differs
 2026-12-25,,E,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs; LookAtStall is new
+2026-12-25,,C,CPed::ProcessObjective,src/peds/Ped.h src/peds/PedObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedObjective.cpp: CPed::ProcessObjective differs
