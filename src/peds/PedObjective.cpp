@@ -1127,6 +1127,28 @@ RideWithOtherHunter(CPed *ped)
 	}
 }
 
+static void
+CloseInOnTarget(CPed *ped, float wepRange, float distWithTargetSc, float &maxDistToKeep)
+{
+	if (ped->m_pedInObjective->EnteringCar())
+		maxDistToKeep = 2.0f;
+
+	GetCloserToTarget(ped, maxDistToKeep);
+	ped->bCrouchWhenShooting = false;
+	if (ped->m_pedInObjective->m_pCurrentPhysSurface && distWithTargetSc < 5.0f) {
+		if (wepRange <= 5.0f) {
+			TakeGunForSpeedingPlayer(ped);
+		} else {
+			ped->bStopAndShoot = true;
+		}
+		ped->SetMoveState(PEDMOVE_STILL);
+		ped->SetMoveAnim();
+		return;
+	}
+	ped->bStopAndShoot = false;
+	ped->SetMoveAnim();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1300,23 +1322,7 @@ CPed::ProcessObjective(void)
 			if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
 				if (ShouldGetCloserToTarget(this, wepRange, distWithTargetSc)) {
 
-					if (m_pedInObjective->EnteringCar())
-						maxDistToKeep = 2.0f;
-
-					GetCloserToTarget(this, maxDistToKeep);
-					bCrouchWhenShooting = false;
-					if (m_pedInObjective->m_pCurrentPhysSurface && distWithTargetSc < 5.0f) {
-						if (wepRange <= 5.0f) {
-							TakeGunForSpeedingPlayer(this);
-						} else {
-							bStopAndShoot = true;
-						}
-						SetMoveState(PEDMOVE_STILL);
-						SetMoveAnim();
-						break;
-					}
-					bStopAndShoot = false;
-					SetMoveAnim();
+					CloseInOnTarget(this, wepRange, distWithTargetSc, maxDistToKeep);
 					break;
 				}
 			}
