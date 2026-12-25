@@ -43,6 +43,15 @@ Is3DLocateCollectiveCommand(int32 command)
 	return b3D;
 }
 
+static void
+DecideByStoppedPed(CPed* pPed, bool& result, bool& decided)
+{
+	if (!CTheScripts::IsPedStopped(pPed)) {
+		result = false;
+		decided = true;
+	}
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -77,10 +86,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
 		case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
 		case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-			if (!CTheScripts::IsPedStopped(pPed)) {
-				result = false;
-				decided = true;
-			}
+			DecideByStoppedPed(pPed, result, decided);
 			break;
 		default:
 			break;
