@@ -292,6 +292,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 11:10 IDENTICAL `b12eb38b63138f88c3e86974544181234ef4d9c6` refactor(WaterCannon): simplify CWaterCannon::PushPeds
 - 2026-12-25 11:00 IDENTICAL `0c01c03b1e9f2429fe3f22f380dada70dc41474a` refactor(CraneUpdate): simplify CCrane::Update
 - 2026-12-25 10:56 IDENTICAL `9132bd0b7a500d3aabc39fb6f7354179c10e4f26` refactor(Script5Collective): simplify CTheScripts::SetObjectiveForAllPedsInCollective
 - 2026-12-25 10:56 IDENTICAL `0e1d3643124ed6ca4c52fecebb70701c16b198d0` refactor(Script5Locate): simplify CRunningScript::LocateCarCommand
