@@ -88,7 +88,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `colpolys`: the collision shapes are drawn instead of the models;
     `islands=medium|high`: island loading is set to medium or high, in memory only and before the map is
     loaded, and every 300 frames the player on foot is on the next island (use it with 2000 frames; it
-    takes about 140 or 190 MB more memory than a run without it).
+    takes about 140 or 190 MB more memory than a run without it);
+    `floor`: every 100 frames the player with a bat, the player with bare hands or another ped with a bat
+    starts an attack beside others who lie on the ground, are dead, get up or stand; the last rounds are
+    without the violence of the uncensored game, set in memory only (use it with 3000 frames and `armed`);
+    `seats`: every 20 frames the car of the player is asked to make room for one more, with each choice of taken
+    seats and of doors in use; the passengers are only there during the call (use it with a car for four).
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
