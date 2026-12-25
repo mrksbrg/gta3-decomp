@@ -177,4 +177,4 @@ lap1-171,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,202
 lap1-172,src/peds/PedFall.cpp,function CPed::SetDie,2026-12-25 12:55,0d1184051e,7.57,2,2026-12-25 12:55,defe184304,7.71,kept
 lap1-173,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 12:58,6611f61ac4,2.61,5,2026-12-25 13:01,ce7b6c4d61,2.89,kept
 lap1-174,src/peds/CopPed.cpp,function CCopPed::ProcessControl,2026-12-25 13:02,2ff8a6c82f,2.66,5,2026-12-25 13:03,836cb80698,3.04,kept
-lap1-175,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-25 14:02,8323aa0e37,3.07,,,,,open
+lap1-175,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-25 14:02,8323aa0e37,3.07,11,2026-12-25 14:20,f52868333c,3.17,kept
