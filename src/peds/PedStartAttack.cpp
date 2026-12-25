@@ -21,120 +21,7 @@
 #include "Automobile.h"
 #include "WaterLevel.h"
 #include "World.h"
-
-static bool
-IsInFront(float distance, float angleDiff)
-{
-	return (distance < 0.8f && angleDiff < DEGTORAD(75.0f))
-			|| (distance < 1.3f && angleDiff < DEGTORAD(55.0f))
-			|| (distance < 1.7f && angleDiff < DEGTORAD(35.0f))
-			|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
-}
-
-static void
-GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
-{
-	float angleToFace;
-
-	angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-		currentPed->GetPosition().x, currentPed->GetPosition().y,
-		attacker->GetPosition().x, attacker->GetPosition().y);
-
-	angleToFace = CGeneral::LimitRadianAngle(angleToFace);
-	attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
-
-	angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
-
-	if (angleDiff > PI)
-		angleDiff = 2 * PI - angleDiff;
-}
-
-static bool
-LiesInReach(float angleDiff, float distance)
-{
-	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
-}
-
-static void
-RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
-{
-	found = 1;
-	if (!firstPed)
-		firstPed = currentPed;
-}
-
-static PedOnGroundState
-CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
-{
-	PedOnGroundState stateToReturn;
-	CPed *currentPed = nil;
-	PedState currentPedState;
-	CPed *pedOnTheFloor = nil;
-	CPed *deadPed = nil;
-	CPed *pedBelow = nil;
-	bool foundDead = false;
-	bool foundOnTheFloor = false;
-	bool foundBelow = false;
-	float angleDiff;
-	float distance;
-
-	if (!CGame::nastyGame)
-		return NO_PED;
-
-	for (int currentPedId = 0; currentPedId < attacker->m_numNearPeds; currentPedId++) {
-
-		currentPed = attacker->m_nearPeds[currentPedId];
-
-		CVector posDifference = currentPed->GetPosition() - attacker->GetPosition();
-		distance = posDifference.Magnitude();
-
-		if (!(distance < 2.0f))
-			continue;
-
-		GetAngleFromAttackerTo(attacker, currentPed, angleDiff);
-
-		currentPedState = currentPed->m_nPedState;
-
-		if (currentPed->OnGroundOrGettingUp()) {
-			if (LiesInReach(angleDiff, distance)) {
-				if (currentPedState == PED_DEAD) {
-					RememberFirst(foundDead, deadPed, currentPed);
-				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-					RememberFirst(foundOnTheFloor, pedOnTheFloor, currentPed);
-				}
-			}
-		} else if (IsInFront(distance, angleDiff)) {
-
-			// Either this condition or below one was probably returning 4 early in development. See Fight().
-			foundBelow = 1;
-			pedBelow = currentPed;
-			break;
-		} else {
-			if (angleDiff < DEGTORAD(75.0f)) {
-				RememberFirst(foundBelow, pedBelow, currentPed);
-			}
-		}
-	}
-
-	if (foundOnTheFloor) {
-		currentPed = pedOnTheFloor;
-		stateToReturn = PED_ON_THE_FLOOR;
-	} else if (foundDead) {
-		currentPed = deadPed;
-		stateToReturn = PED_DEAD_ON_THE_FLOOR;
-	} else if (foundBelow) {
-		currentPed = pedBelow;
-		stateToReturn = PED_IN_FRONT_OF_ATTACKER;
-	} else {
-		currentPed = nil;
-		stateToReturn = NO_PED;
-	}
-
-	if (pedOnGround)
-		*pedOnGround = currentPed;
-
-	return stateToReturn;
-}
+#include "PedOnGround.h"
 
 static bool
 CanPunchWhileMoving(CPed *ped)
@@ -406,6 +293,22 @@ GetAttackAnimDelta(CWeaponInfo *weapon)
 	return animDelta;
 }
 
+static void
+BlendAttackAnim(CPed *ped, CWeaponInfo *curWeapon, CAnimBlendAssociation *&animAssoc)
+{
+	if (ped->bCrouchWhenShooting) {
+		animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
+	} else {
+		float animDelta = GetAttackAnimDelta(curWeapon);
+
+		if (CanAttackStandingPed(ped)) {
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, animDelta);
+		} else {
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, curWeapon->m_Anim2ToPlay, animDelta);
+		}
+	}
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -460,17 +363,7 @@ CPed::SetAttack(CEntity *victim)
 		} else {
 			StartAttackState(this, curWeapon);
 			SetMoveState(PEDMOVE_NONE);
-			if (bCrouchWhenShooting) {
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
-			} else {
-				float animDelta = GetAttackAnimDelta(curWeapon);
-
-				if (CanAttackStandingPed(this)) {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, animDelta);
-				} else {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_Anim2ToPlay, animDelta);
-				}
-			}
+			BlendAttackAnim(this, curWeapon, animAssoc);
 
 			RunAttackAnim(this, animAssoc);
 		}

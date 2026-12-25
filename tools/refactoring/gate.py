@@ -31,6 +31,7 @@ import concurrent.futures
 import csv
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
@@ -620,6 +621,34 @@ def tree_passed(src, note=None):
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(known + ["%s,%s,%s" % (src, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), note.replace(",", ";"))]) + "\n")
     return True
+
+
+def passed_tips():
+    """The commits that passed a round, as this copy's log and the fetched shared branch know them, and the main
+    branch. Commits that are not on this computer are left out."""
+    name = "docs/refactoring/replay-log/win.csv"
+    path, texts = os.path.join(machine.REPO, name), [guard.git("show", SHARED + ":" + name) or ""]
+    if os.path.exists(path):
+        texts.append(open(path, encoding="utf-8").read())
+    tips = {r["tip"] for t in texts for r in csv.DictReader(io.StringIO(t.replace("\r\n", "\n"))) if r["result"] == "PASS"}
+    return [c for c in [MAIN] + sorted(tips) if guard.git("rev-parse", "--verify", "-q", c + "^{commit}")]
+
+
+def unplayed_splits(files):
+    """Those of `files` that were split off, directly or in steps, in a commit that no passed round contains: runs were
+    measured before the split, so until it is played nobody knows that they still execute the same lines."""
+    rows, out, tips = splits.load(), [], None
+    for f in files:
+        part, seen = f, set()
+        while part in rows and part not in seen:
+            seen.add(part)
+            made = (guard.git("log", "--diff-filter=A", "--format=%H", "HEAD", "--", part) or "").split()
+            tips = passed_tips() if tips is None else tips
+            if not made or not any(guard.git("merge-base", "--is-ancestor", made[-1], t) is not None for t in tips):
+                out.append("%s: split off in %s, which has not passed a replay round yet" % (part, made[-1][:9] if made else "a commit to come"))
+                break
+            part = rows[part]["original"]
+    return out
 
 
 def alone(branch):

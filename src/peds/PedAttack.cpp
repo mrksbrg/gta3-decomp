@@ -21,8 +21,9 @@
 #include "Automobile.h"
 #include "WaterLevel.h"
 #include "World.h"
+#include "PedOnGround.h"
 
-static bool
+bool
 IsInReachOfKick(float angleDiff, float distance)
 {
 	return (distance < 0.8f && angleDiff < DEGTORAD(75.0f))
@@ -31,7 +32,7 @@ IsInReachOfKick(float angleDiff, float distance)
 		|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
 }
 
-static void
+void
 GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
 {
 	float angleToFace;
@@ -49,13 +50,13 @@ GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
 		angleDiff = 2 * PI - angleDiff;
 }
 
-static bool
+bool
 LiesInReach(float angleDiff, float distance)
 {
 	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
 }
 
-static void
+void
 RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
 {
 	found = 1;
@@ -63,7 +64,7 @@ RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
 		firstPed = currentPed;
 }
 
-static void
+void
 RememberPedInFront(CPed *currentPed, float angleDiff, bool &foundBelow, CPed *&pedBelow)
 {
 	if (angleDiff < DEGTORAD(75.0f)) {
@@ -71,7 +72,7 @@ RememberPedInFront(CPed *currentPed, float angleDiff, bool &foundBelow, CPed *&p
 	}
 }
 
-static PedOnGroundState
+PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
 	PedOnGroundState stateToReturn;

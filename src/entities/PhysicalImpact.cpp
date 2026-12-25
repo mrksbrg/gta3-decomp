@@ -194,6 +194,12 @@ IsTornLoose(CPhysical *A, CPhysical *B, CObject *Bobj, float impulseA)
 		!B->bInfiniteMass;
 }
 
+static bool
+IsDamagedByImpact(CObject *object, float impulse)
+{
+	return object->m_nCollisionDamageEffect && impulse > 20.0f;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -250,7 +256,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					impulseA = eA * speedA * A->GetMass(pointposA, colpoint.normal);
 					impulseB = impulseA;
 
-					if(Bobj->m_nCollisionDamageEffect && impulseA > 20.0f){
+					if(IsDamagedByImpact(Bobj, impulseA)){
 						Bobj->ObjectDamage(impulseA);
 						if(!B->bUsesCollision){
 							if(!A->bInfiniteMass){
@@ -316,14 +322,8 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
 		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
-			if(A->bHasHitWall)
-				eA = speedSum;
-			else
-				eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
-			if(B->bHasHitWall)
-				eB = speedSum;
-			else
-				eB = speedSum - (speedB - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
 			impulseA = (eA - speedA) * mA;
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
@@ -341,14 +341,8 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float mB = B->m_fMass*massFactorB;
 		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
-			if(A->bHasHitWall)
-				eA = speedSum;
-			else
-				eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
-			if(B->bHasHitWall)
-				eB = speedSum;
-			else
-				eB = speedSum - (speedB - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
 			impulseA = (eA - speedA) * mA;
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
@@ -366,14 +360,8 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
 		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
-			if(A->bHasHitWall)
-				eA = speedSum;
-			else
-				eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
-			if(B->bHasHitWall)
-				eB = speedSum;
-			else
-				eB = speedSum - (speedB - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
 			impulseA = (eA - speedA) * mA;
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);

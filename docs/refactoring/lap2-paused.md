@@ -38,6 +38,7 @@ when a run executes the lines that are named here. The gain is for the file.
 | `src/entities/PhysicalForces.cpp` | +0.42 | 224, 225, 257, 258 | friction between a ped and a loose object, both ways round |
 | `src/weapons/BulletInfo.cpp` | +0.42 | 269 to 275 | a sniper shot hits a ped |
 | `src/peds/PedFightStrike.cpp` | +0.39 | 225 | the player hits someone after taking adrenaline |
+| `src/peds/PedAlignToCar.cpp` | +0.51 | 171, 173, 182, 184 | a ped gets into a van and a bus whose door is already open, on both sides |
 | `src/peds/PedAttack.cpp` | +0.38 | 609 to 612 | an attack with a weapon ends in the ways that no run shows |
 | `src/weapons/WeaponImpact.cpp` | +0.37 | 363 to 373 | shots at a dead ped on the ground |
 | `src/peds/PedCollide.cpp` | +0.23 | 464 to 469 | a mission ped on its way to a place meets another ped |
@@ -46,6 +47,14 @@ when a run executes the lines that are named here. The gain is for the file.
 | `src/peds/PedStartAttack.cpp` | +0.12 | 464, 470, 471 | a ped shoots while it crouches, and at someone on the ground |
 | `src/peds/PlayerMove.cpp` | +0.09 | 414, 418 | the player stops while out of breath, and gets the breath back |
 | `src/peds/PedInvestigate.cpp` | +0.09 | 314 to 319 | a ped that watches an explosion moves its hands |
+
+Two more runs would check steps that are already in. The runs execute these steps, but no run uses
+their whole result.
+
+| File | What a run has to do |
+| --- | --- |
+| `src/control/RoadBlocks.cpp`, with `src/control/PathPrepare.cpp` | the police put up a road block (lines 122 to 175), which reads the roads and the direction that `PathPrepare.cpp` stores |
+| `src/vehicles/CraneSave.cpp` | a game is loaded that was saved while a crane held a vehicle |
 
 ## Other reasons
 
@@ -62,8 +71,8 @@ when a run executes the lines that are named here. The gain is for the file.
 | `src/peds/PedFight.cpp` | `Fight` chooses the next move in one block of 200 lines; a helper for the parts that only scripted fights use compiles differently, and no run executes them |
 | `src/peds/PlayerControl.cpp` | the three loops of `CPlayerPed::ProcessWeaponSwitch` end with a `goto`; they stay out unless the owner asks for them |
 | `src/audio/sampman_miles.cpp` | stands inside `AUDIO_MSS`; waits for a check that can compile it |
-| `src/peds/PedAttack.cpp`, `src/peds/PedStartAttack.cpp`, `src/peds/PedFight.cpp`, `src/peds/PedStartFight.cpp` | each has its own copy of `CheckForPedsOnGroundToAttack`; it waits for a step that lets them share one |
 | `src/vehicles/CarHit.cpp` | one helper for the four doors compiles differently, and it needs a new `struct` for its arguments |
+| `src/vehicles/CarHydraulics.cpp` | two helpers for the four wheels are in (8.09 to 8.16), shown by replayed lines; larger parts take six or seven arguments |
 | `src/weapons/WeaponProjectile.cpp` | a name for the camera modes in first person (8.54 to 9.24) compiles differently, and not all modes are executed |
 | `src/peds/PedStartFight.cpp`, `src/peds/PedFightStrike.cpp`, `src/peds/PedFormation.cpp` | what is left are conditions that only a comparison could name, and pairs of helpers that would look alike |
 | `src/vehicles/Heli.cpp`, `src/vehicles/Plane.cpp` | a split is blocked by random numbers or by names that only this file knows |
@@ -77,6 +86,26 @@ when a run executes the lines that are named here. The gain is for the file.
 | `src/collision/TempColModels.cpp` | nothing: many blocks of `CTempColModels::Initialise` can become helpers |
 | `src/peds/PedInvestigate.cpp`, `src/peds/PedLeader.cpp`, `src/peds/PedAlignToCar.cpp`, `src/vehicles/CarDoorAnim.cpp`, `src/objects/ParticleObjectUpdate.cpp`, `src/renderer/GlassPane.cpp`, `src/entities/PhysicalSectorList.cpp` | the helpers that can be proved lower the score, because each is still complicated itself |
 | `src/peds/PlayerMove.cpp`, `src/peds/PlayerProcess.cpp`, `src/peds/PedAttack.cpp`, `src/peds/PedStartAttack.cpp`, `src/weapons/WeaponImpact.cpp`, `src/peds/PedHitByCar.cpp`, `src/control/PathLinks.cpp` | the larger blocks compile differently and hold lines that no run executes |
+
+## New runs for these files
+
+Added on 2026-12-25 on the branch campaign/lap2-tools. Steps that need them can be tried again as
+soon as the map of executed lines includes them.
+
+| Run | Files whose lines it executes |
+| --- | --- |
+| s89 `rolldoor` | `src/vehicles/CarDoorAnim.cpp` |
+| s90 `runover` | `src/peds/PedHitByCar.cpp` |
+| s91 `smash` | `src/objects/ObjectDamage.cpp` |
+| s92 `bullets` | `src/weapons/BulletInfo.cpp` |
+| s93 `roadblocks` | the road blocks of the police and the army |
+| s94 `adrenaline` | `src/peds/PedFightStrike.cpp`, `src/peds/PlayerProcess.cpp` |
+| s95 `opendoors` | `src/peds/PedAlignToCar.cpp`, `src/vehicles/CarDoorAnim.cpp` |
+| s96 `shots` | `src/weapons/WeaponImpact.cpp` |
+| s97 `rub`, `meet` | `src/entities/PhysicalForces.cpp`, `src/peds/PedCollide.cpp` |
+| s98 `brawl` | `src/peds/PedFight.cpp`, `src/peds/PedFightHit.cpp` |
+| s99 `signs` | `src/renderer/FluffScrollBar.cpp`, `src/renderer/FluffClocks.cpp` |
+| s100 `effects`, `glass` | `src/objects/ParticleObjectUpdate.cpp`, `src/renderer/Glass.cpp`, `src/renderer/GlassPane.cpp` |
 
 ## Steps that stay in
 

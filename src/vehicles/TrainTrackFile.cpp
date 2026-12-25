@@ -67,49 +67,11 @@ ReadNodesOfTrack(CTrainNode **nodes, int16 *numNodes, int &bp)
 	}
 }
 
-void
-CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
-		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
+static void
+PlanStops(int32 numStations, float *stationDists, const float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines)
 {
-	bool readingFile = false;
-	int bp;
-	int i, tmp;
+	int i;
 
-	if(*nodes == nil){
-		readingFile = true;
-
-		CFileMgr::LoadFile(filename, work_buff, sizeof(work_buff), "r");
-		bp = 0;
-		ReadLineOfTrack(bp);
-		sscanf(gString, "%d", &tmp);
-		*numNodes = tmp;
-		*nodes = new CTrainNode[*numNodes];
-
-		ReadNodesOfTrack(nodes, numNodes, bp);
-
-		// Coordinates are of one of the rails, but we want the center
-		float toCenter = rightRail ? 0.9f : -0.9f;
-		MoveNodesFromCenter(nodes, numNodes, toCenter);
-	}
-
-	// Calculate length of segments and track
-	CalculateLengthOfTrack(nodes, numNodes, totalLength);
-
-	// Find correct z values
-	if(readingFile){
-		CColPoint colpoint;
-		CEntity *entity;
-		for(i = 0; i < *numNodes; i++){
-			CVector p = (*nodes)[i].p;
-			p.z += 1.0f;
-			if(CWorld::ProcessVerticalLine(p, p.z-0.5f, colpoint, entity, true, false, false, false, true, false, nil))
-				(*nodes)[i].p.z = colpoint.point.z;
-			(*nodes)[i].p.z += 0.2f;
-		}
-	}
-
-	// Create animation for stopping at stations
-	// TODO: figure out magic numbers?
 	float position = 0.0f;
 	float time = 0.0f;
 	int j = 0;
@@ -166,4 +128,50 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 
 	// end
 	interpLines[j].time = *totalDuration;
+}
+
+void
+CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
+		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
+{
+	bool readingFile = false;
+	int bp;
+	int i, tmp;
+
+	if(*nodes == nil){
+		readingFile = true;
+
+		CFileMgr::LoadFile(filename, work_buff, sizeof(work_buff), "r");
+		bp = 0;
+		ReadLineOfTrack(bp);
+		sscanf(gString, "%d", &tmp);
+		*numNodes = tmp;
+		*nodes = new CTrainNode[*numNodes];
+
+		ReadNodesOfTrack(nodes, numNodes, bp);
+
+		// Coordinates are of one of the rails, but we want the center
+		float toCenter = rightRail ? 0.9f : -0.9f;
+		MoveNodesFromCenter(nodes, numNodes, toCenter);
+	}
+
+	// Calculate length of segments and track
+	CalculateLengthOfTrack(nodes, numNodes, totalLength);
+
+	// Find correct z values
+	if(readingFile){
+		CColPoint colpoint;
+		CEntity *entity;
+		for(i = 0; i < *numNodes; i++){
+			CVector p = (*nodes)[i].p;
+			p.z += 1.0f;
+			if(CWorld::ProcessVerticalLine(p, p.z-0.5f, colpoint, entity, true, false, false, false, true, false, nil))
+				(*nodes)[i].p.z = colpoint.point.z;
+			(*nodes)[i].p.z += 0.2f;
+		}
+	}
+
+	// Create animation for stopping at stations
+	// TODO: figure out magic numbers?
+	PlanStops(numStations, stationDists, totalLength, totalDuration, interpLines);
 }
