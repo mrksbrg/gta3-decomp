@@ -426,4 +426,4 @@ lap2-424,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is complex a
 lap2-425,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a brain method,2026-12-25 13:30,5ed589704c,7.42,1,2026-12-25 13:30,fa4177096d,7.48,kept
 lap2-426,src/peds/PedStartAttack.cpp,smell smell CPed::StartAttack is complex,2026-12-25 13:33,2bef1f40c3,8.88,1,2026-12-25 13:33,8dc47a58ee,9.51,kept
 lap2-427,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is complex,2026-12-25 13:40,c934013ff9,7.9,1,2026-12-25 13:40,6bbd2388ce,8.3,kept
-lap2-428,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction repeats itself,2026-12-25 13:41,1e279eb3b0,8.04,,,,,open
+lap2-428,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction repeats itself,2026-12-25 13:41,1e279eb3b0,8.04,1,2026-12-25 13:41,5601cfc3fb,8.44,kept
