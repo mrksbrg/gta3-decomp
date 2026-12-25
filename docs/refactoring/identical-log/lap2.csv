@@ -2653,3 +2653,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs; SprayBloodOfPedOnGround is new
 2026-12-25,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
 2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: HitDeadPed is new; CPed::StartFightDefend differs; CPed::StartFightDefend is gone
+2026-12-25,,E,CPed::Fight,src/peds/PedFight.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedFight.cpp:495 is outside functions and no plain declaration: struct FightSkills {

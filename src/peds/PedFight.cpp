@@ -492,6 +492,44 @@ CannotHurtPedOnGround(float nearPedDist, float neededTurn, bool punchOnly)
 		|| punchOnly;
 }
 
+struct FightSkills {
+	bool hasShoppingBags;
+	bool punchOnly;
+	bool canKick;
+	bool canKneeHead;
+	bool canRoundhouse;
+};
+
+static void
+ChooseMoveAgainstTarget(CPed *ped, const FightSkills &skills, int &nextFightMove)
+{
+	float nextAngle;
+
+	float fightingPedDist = (ped->m_pedInObjective->GetPosition() - ped->GetPosition()).Magnitude();
+	if (skills.hasShoppingBags) {
+		FightWithShoppingBags(fightingPedDist, nextFightMove);
+
+	} else if (skills.punchOnly) {
+		FightWithFistsOnly(fightingPedDist, nextFightMove);
+
+	} else if (fightingPedDist >= 3.0f) {
+		nextFightMove = FIGHTMOVE_STDPUNCH;
+
+	} else {
+		nextAngle = GetAngleTo(ped, ped->m_pedInObjective);
+		TurnAtOnce(ped, nextAngle);
+		if (!ped->m_pedInObjective->OnGroundOrGettingUp()) {
+
+			if (fightingPedDist >= 0.8f || !skills.canKneeHead) {
+
+				ChooseMoveByDistance(fightingPedDist, skills.canKick, skills.canRoundhouse, nextFightMove);
+			}
+		} else {
+			FightPedOnGround(ped, fightingPedDist, nextFightMove);
+		}
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -615,29 +653,7 @@ CPed::Fight(void)
 			// Because we're in a scripted fight with some particular ped.
 			canAffectMultiplePeople = false;
 
-			float fightingPedDist = (m_pedInObjective->GetPosition() - GetPosition()).Magnitude();
-			if (hasShoppingBags) {
-				FightWithShoppingBags(fightingPedDist, nextFightMove);
-
-			} else if (punchOnly) {
-				FightWithFistsOnly(fightingPedDist, nextFightMove);
-
-			} else if (fightingPedDist >= 3.0f) {
-				nextFightMove = FIGHTMOVE_STDPUNCH;
-
-			} else {
-				nextAngle = GetAngleTo(this, m_pedInObjective);
-				TurnAtOnce(this, nextAngle);
-				if (!m_pedInObjective->OnGroundOrGettingUp()) {
-
-					if (fightingPedDist >= 0.8f || !canKneeHead) {
-
-						ChooseMoveByDistance(fightingPedDist, canKick, canRoundhouse, nextFightMove);
-					}
-				} else {
-					FightPedOnGround(this, fightingPedDist, nextFightMove);
-				}
-			}
+			ChooseMoveAgainstTarget(this, { hasShoppingBags, punchOnly, canKick, canKneeHead, canRoundhouse }, nextFightMove);
 		}
 
 		if (canAffectMultiplePeople) {
