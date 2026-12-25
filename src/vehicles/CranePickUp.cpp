@@ -83,6 +83,17 @@ PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
 }
 
 static void
+PickUpOrRefuse(CCrane *crane, CVehicle *pVehicle)
+{
+	if (IsCarOfNoUse(crane, pVehicle)) {
+		ExplainRefusal(crane, pVehicle);
+	}
+	else {
+		PickUpVehicle(crane, pVehicle);
+	}
+}
+
+static void
 PickUpIfUseful(CCrane *crane, CVehicle *pVehicle)
 {
 	if (IsOutsidePickupArea(crane, pVehicle))
@@ -93,12 +104,7 @@ PickUpIfUseful(CCrane *crane, CVehicle *pVehicle)
 		return;
 	if (IsNoUsableCar(pVehicle))
 		return;
-	if (IsCarOfNoUse(crane, pVehicle)) {
-		ExplainRefusal(crane, pVehicle);
-	}
-	else {
-		PickUpVehicle(crane, pVehicle);
-	}
+	PickUpOrRefuse(crane, pVehicle);
 }
 
 void CCrane::FindCarInSectorList(CPtrList* pList)
