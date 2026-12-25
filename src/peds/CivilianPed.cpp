@@ -163,6 +163,20 @@ FleeOrFight(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
 	}
 }
 
+static void
+ReactToGun(CCivilianPed *civilian)
+{
+	CPed *threatPed = (CPed*)civilian->m_threatEntity;
+	float threatDistSqr = (civilian->m_threatEntity->GetPosition() - civilian->GetPosition()).MagnitudeSqr2D();
+	if (civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness) {
+		FleeOrFight(civilian, threatPed, threatDistSqr);
+	} else {
+		FleeFromGun(civilian, threatDistSqr);
+	}
+	civilian->SetLookFlag(civilian->m_threatEntity, false);
+	civilian->SetLookTimer(500);
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -176,15 +190,7 @@ CCivilianPed::CivilianAI(void)
 		if (!m_threatEntity || !m_threatEntity->IsPed())
 			return;
 
-		CPed *threatPed = (CPed*)m_threatEntity;
-		float threatDistSqr = (m_threatEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
-		if (m_pedStats->m_fear <= m_pedStats->m_lawfulness) {
-			FleeOrFight(this, threatPed, threatDistSqr);
-		} else {
-			FleeFromGun(this, threatDistSqr);
-		}
-		SetLookFlag(m_threatEntity, false);
-		SetLookTimer(500);
+		ReactToGun(this);
 	} else if (closestThreatFlag == PED_FLAG_DEADPEDS) {
 		float eventDistSqr = (m_pEventEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
 		if (IsGangMember() && m_nPedType == ((CPed*)m_pEventEntity)->m_nPedType) {
