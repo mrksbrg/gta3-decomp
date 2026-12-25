@@ -411,4 +411,4 @@ lap2-409,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup asks the same
 lap2-410,src/vehicles/CarHydraulics.cpp,smell smell HydraulicControl repeats how it sets a wheel,2026-12-25 10:19,ad4c009a20,8.09,2,2026-12-25 10:20,0b3e12f437,8.16,kept
 lap2-411,src/entities/PhysicalSectors.cpp,smell smell Add has a complex condition,2026-12-25 10:21,2944449783,8.47,1,2026-12-25 10:21,c6818bf1bd,8.5,kept
 lap2-412,src/renderer/HudDraw.cpp,smell smell Draw repeats how it draws the sight,2026-12-25 10:22,14f72f3c2a,6.26,1,2026-12-25 10:22,212e399f03,6.29,kept
-lap2-413,src/entities/PhysicalImpact.cpp,smell smell ApplyCollision repeats how it works out the speed after a hit,2026-12-25 10:28,60245b3667,6.19,,,,,open
+lap2-413,src/entities/PhysicalImpact.cpp,smell smell ApplyCollision repeats how it works out the speed after a hit,2026-12-25 10:28,60245b3667,6.19,1,2026-12-25 10:28,b7cb1fbfb0,6.29,kept
