@@ -292,6 +292,31 @@ void CReplay::StorePeds(void)
 	}
 }
 
+void CReplay::StoreGameState(void)
+{
+	tGeneralPacket* general = (tGeneralPacket*)&Record.m_pBase[Record.m_nOffset];
+	general->type = REPLAYPACKET_GENERAL;
+	general->camera_pos.CopyOnlyMatrix(TheCamera.GetMatrix());
+	general->player_pos = FindPlayerCoors();
+	general->in_rcvehicle = CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle ? true : false;
+	Record.m_nOffset += sizeof(*general);
+	tClockPacket* clock = (tClockPacket*)&Record.m_pBase[Record.m_nOffset];
+	clock->type = REPLAYPACKET_CLOCK;
+	clock->hours = CClock::GetHours();
+	clock->minutes = CClock::GetMinutes();
+	Record.m_nOffset += sizeof(*clock);
+	tWeatherPacket* weather = (tWeatherPacket*)&Record.m_pBase[Record.m_nOffset];
+	weather->type = REPLAYPACKET_WEATHER;
+	weather->old_weather = CWeather::OldWeatherType;
+	weather->new_weather = CWeather::NewWeatherType;
+	weather->interpolation = CWeather::InterpolationValue;
+	Record.m_nOffset += sizeof(*weather);
+	tTimerPacket* timer = (tTimerPacket*)&Record.m_pBase[Record.m_nOffset];
+	timer->type = REPLAYPACKET_TIMER;
+	timer->timer = CTimer::GetTimeInMilliseconds();
+	Record.m_nOffset += sizeof(*timer);
+}
+
 void CReplay::RecordThisFrame(void)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -329,27 +354,7 @@ void CReplay::RecordThisFrame(void)
 		MarkEverythingAsNew();
 	}
 #endif
-	tGeneralPacket* general = (tGeneralPacket*)&Record.m_pBase[Record.m_nOffset];
-	general->type = REPLAYPACKET_GENERAL;
-	general->camera_pos.CopyOnlyMatrix(TheCamera.GetMatrix());
-	general->player_pos = FindPlayerCoors();
-	general->in_rcvehicle = CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle ? true : false;
-	Record.m_nOffset += sizeof(*general);
-	tClockPacket* clock = (tClockPacket*)&Record.m_pBase[Record.m_nOffset];
-	clock->type = REPLAYPACKET_CLOCK;
-	clock->hours = CClock::GetHours();
-	clock->minutes = CClock::GetMinutes();
-	Record.m_nOffset += sizeof(*clock);
-	tWeatherPacket* weather = (tWeatherPacket*)&Record.m_pBase[Record.m_nOffset];
-	weather->type = REPLAYPACKET_WEATHER;
-	weather->old_weather = CWeather::OldWeatherType;
-	weather->new_weather = CWeather::NewWeatherType;
-	weather->interpolation = CWeather::InterpolationValue;
-	Record.m_nOffset += sizeof(*weather);
-	tTimerPacket* timer = (tTimerPacket*)&Record.m_pBase[Record.m_nOffset];
-	timer->type = REPLAYPACKET_TIMER;
-	timer->timer = CTimer::GetTimeInMilliseconds();
-	Record.m_nOffset += sizeof(*timer);
+	StoreGameState();
 	CVehiclePool* vehicles = CPools::GetVehiclePool();
 	for (int i = 0; i < vehicles->GetSize(); i++){
 		CVehicle* v = vehicles->GetSlot(i);
