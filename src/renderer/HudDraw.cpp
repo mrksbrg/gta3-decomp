@@ -986,6 +986,30 @@ DrawThirdPersonSight(CRect &rect, float f3rdX, float f3rdY, float size)
 }
 #endif
 
+static void
+DrawRectanglesOfScript(void)
+{
+	for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroRectangles); i++) {
+		intro_script_rectangle &IntroRect = CTheScripts::IntroRectangles[i];
+
+		// Yeah, top and bottom changed place. R* vision
+		if (IntroRect.m_bIsUsed && IntroRect.m_bBeforeFade) {
+			if (IntroRect.m_nTextureId >= 0) {
+				CRect rect (
+					IntroRect.m_sRect.left,
+					IntroRect.m_sRect.bottom,
+					IntroRect.m_sRect.right,
+					IntroRect.m_sRect.top );
+
+				CTheScripts::ScriptSprites[IntroRect.m_nTextureId].Draw(rect, IntroRect.m_sColor);
+			}
+			else {
+				FillIntroRectangle(IntroRect);
+			}
+		}
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1337,25 +1361,7 @@ void CHud::Draw()
 #endif
 			}
 		}
-		for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroRectangles); i++) {
-			intro_script_rectangle &IntroRect = CTheScripts::IntroRectangles[i];
-
-			// Yeah, top and bottom changed place. R* vision
-			if (IntroRect.m_bIsUsed && IntroRect.m_bBeforeFade) {
-				if (IntroRect.m_nTextureId >= 0) {
-					CRect rect (
-						IntroRect.m_sRect.left,
-						IntroRect.m_sRect.bottom,
-						IntroRect.m_sRect.right,
-						IntroRect.m_sRect.top );
-
-					CTheScripts::ScriptSprites[IntroRect.m_nTextureId].Draw(rect, IntroRect.m_sColor);
-				}
-				else {
-					FillIntroRectangle(IntroRect);
-				}
-			}
-		}
+		DrawRectanglesOfScript();
 
 		/*
 			DrawSubtitles
