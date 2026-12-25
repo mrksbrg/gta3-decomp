@@ -1372,3 +1372,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::Solicit,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::RestorePreviousState,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::CPed,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInterests.cpp:116 is in a function that changed, and the code of this build may have moved past it: #ifndef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/PedInterests.cpp with VC_PED_PORTS on: CPed::ScanForInterestingStuff differs"
