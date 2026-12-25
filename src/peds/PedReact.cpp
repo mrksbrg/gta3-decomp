@@ -369,6 +369,21 @@ DucksInDanger(CPed *ped)
 	return ped->bCrouchWhenShooting || ped->bKindaStayInSamePlace;
 }
 
+static bool
+TakesCover(CPed *ped, CPed *attackerPed)
+{
+	if (ped->bNotAllowedToDuck) {
+		if (!attackerPed->GetWeapon()->IsTypeMelee()) {
+			ped->m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds();
+			return true;
+		}
+	} else if (DucksInDanger(ped)) {
+		ped->SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -388,15 +403,8 @@ CPed::ReactToAttack(CEntity *attacker)
 		if (CanReactToAttacker(ourLeader, attacker)) {
 
 			CPed *attackerPed = (CPed*)attacker; 
-			if (bNotAllowedToDuck) {
-				if (!attackerPed->GetWeapon()->IsTypeMelee()) {
-					m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds();
-					return;
-				}
-			} else if (DucksInDanger(this)) {
-				SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
+			if (TakesCover(this, attackerPed))
 				return;
-			}
 
 			FaceOrFleeAttacker(this, attacker, attackerPed);
 		}
