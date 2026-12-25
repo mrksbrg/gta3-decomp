@@ -280,6 +280,14 @@ FitCarBetweenNodes(CAutomobile* pVehicle, float distanceBetweenNodes, float posi
 }
 
 static void
+SetCarDirection(CAutomobile* pVehicle, float forwardX, float forwardY)
+{
+	pVehicle->GetForward() = CVector(forwardX, forwardY, 0.0f);
+	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
+	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+}
+
+static void
 TurnCarTowardsNode(CAutomobile* pVehicle, const CVector2D& vecBetweenNodes, float distanceBetweenNodes)
 {
 	float forwardX, forwardY;
@@ -293,9 +301,7 @@ TurnCarTowardsNode(CAutomobile* pVehicle, const CVector2D& vecBetweenNodes, floa
 	}
 	/* I think the following might be some form of SetRotateZOnly. */
 	/* Setting up direction between two car nodes. */
-	pVehicle->GetForward() = CVector(forwardX, forwardY, 0.0f);
-	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
-	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+	SetCarDirection(pVehicle, forwardX, forwardY);
 }
 
 static void
