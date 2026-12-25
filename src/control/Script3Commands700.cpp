@@ -48,6 +48,16 @@ ReadLowerCaseName(CRunningScript *self, char *name)
 		name[i] = tolower(name[i]);
 }
 
+static void
+CheckPedDamagedByWeapon(CRunningScript *script)
+{
+	script->CollectParameters(&script->m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (!pPed)
+		printf("HAS_CHAR_BEEN_DAMAGED_BY_WEAPON - Character doesn't exist\n");
+	script->UpdateCompareFlag(pPed && pPed->m_lastWepDam == ScriptParams[1]);
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -862,11 +872,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	}
 	case COMMAND_HAS_CHAR_BEEN_DAMAGED_BY_WEAPON:
 	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		if (!pPed)
-			printf("HAS_CHAR_BEEN_DAMAGED_BY_WEAPON - Character doesn't exist\n");
-		UpdateCompareFlag(pPed && pPed->m_lastWepDam == ScriptParams[1]);
+		CheckPedDamagedByWeapon(this);
 		return 0;
 	}
 	case COMMAND_HAS_CAR_BEEN_DAMAGED_BY_WEAPON:
