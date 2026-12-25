@@ -741,6 +741,24 @@ HasMessageOrBonus(CObject *object)
 	return object->bPickupObjWithMessage || object->bOutOfStock || object->m_nBonusValue;
 }
 
+static int16
+GetPickupColour(CEntity *entity)
+{
+	int16 colorId;
+
+	if (entity->GetModelIndex() == MI_PICKUP_ADRENALINE || entity->GetModelIndex() == MI_PICKUP_CAMERA)
+		colorId = 11;
+	else if (entity->GetModelIndex() == MI_PICKUP_BODYARMOUR || entity->GetModelIndex() == MI_PICKUP_BRIBE)
+		colorId = 12;
+	else if (entity->GetModelIndex() == MI_PICKUP_INFO || entity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
+		colorId = 13;
+	else if (entity->GetModelIndex() == MI_PICKUP_HEALTH || entity->GetModelIndex() == MI_PICKUP_BONUS)
+		colorId = 14;
+	else
+		colorId = CPickups::FindColourIndexForWeaponMI(entity->GetModelIndex());
+	return colorId;
+}
+
 void
 CPickups::DoPickUpEffects(CEntity *entity)
 {
@@ -751,18 +769,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 		float modifiedSin = 0.3f * (Sin((float)((CTimer::GetTimeInMilliseconds() + PICKUP_PHASE(entity)) & 0x7FF) * DEGTORAD(360.0f / 0x800)) + 1.0f);
 
 
-		int16 colorId;
-
-		if (entity->GetModelIndex() == MI_PICKUP_ADRENALINE || entity->GetModelIndex() == MI_PICKUP_CAMERA)
-			colorId = 11;
-		else if (entity->GetModelIndex() == MI_PICKUP_BODYARMOUR || entity->GetModelIndex() == MI_PICKUP_BRIBE)
-			colorId = 12;
-		else if (entity->GetModelIndex() == MI_PICKUP_INFO || entity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
-			colorId = 13;
-		else if (entity->GetModelIndex() == MI_PICKUP_HEALTH || entity->GetModelIndex() == MI_PICKUP_BONUS)
-			colorId = 14;
-		else
-			colorId = FindColourIndexForWeaponMI(entity->GetModelIndex());
+		int16 colorId = GetPickupColour(entity);
 
 		assert(colorId >= 0);
 
