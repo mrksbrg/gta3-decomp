@@ -1503,3 +1503,11 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,RenderCorona,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: RenderCorona differs
 2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,D,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:418 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: IsPlayerLeftAloneBy is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: StopChasingPlayer is new; CCarAI::UpdateCarAI differs
+2026-12-25,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: ChasePlayerOnFoot is new; CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
