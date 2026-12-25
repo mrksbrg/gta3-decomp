@@ -302,6 +302,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 13:40 NOT IDENTICAL `d61cff13801ca8eeda235367bd33e2990c64c3c6` refactor(Skidmarks): simplify CSkidmarks::Render: not the same code in src/renderer/Skidmarks.cpp: CSkidmarks::Render differs
 - 2026-12-25 13:40 NOT IDENTICAL `1d867aebb0ea742a2f70ec798eebafd1cf863687` refactor(PolRadio): simplify cAudioManager::SetupCrimeReport: not the same code in src/audio/PolRadio.cpp: AddPlaceInZone is new; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is gone
 - 2026-12-25 13:30 NOT IDENTICAL `657a0c9d622922636f2dbc9ae0a5cd93298e0bc8` refactor(AudioLogicWorld): simplify cAudioManager::ProcessGarages: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessGarages differs
 - 2026-12-25 13:25 IDENTICAL `08e6d28fe95ef4b0369232f5f10f33512943bc6b` refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio
