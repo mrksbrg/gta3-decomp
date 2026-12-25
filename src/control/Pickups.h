@@ -49,6 +49,7 @@ private:
 	void TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result);
 	void ArmNauticalMine(float &waterLevel);
 	void FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result);
+	void DropPackageInWater(float &waterLevel);
 };
 
 VALIDATE_SIZE(CPickup, 0x1C);
