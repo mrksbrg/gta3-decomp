@@ -217,6 +217,168 @@ IsWaitingInAmbulance(CPed *medic)
 		&& medic->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE && !(CGeneral::GetRandomNumber() & 31);
 }
 
+static void
+FacePatient(CEmergencyPed *medic, CVector &headPos, CVector &midPos)
+{
+	medic->m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
+	medic->m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
+	midPos = (headPos + midPos) * 0.5f;
+	medic->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		midPos.x, midPos.y,
+		medic->GetPosition().x, medic->GetPosition().y);
+	medic->m_fRotationDest = CGeneral::LimitAngle(medic->m_fRotationDest);
+	medic->m_pLookTarget = medic->m_pRevivedPed;
+	medic->m_pLookTarget->RegisterReference((CEntity**)&medic->m_pLookTarget);
+	medic->TurnBody();
+}
+
+static void
+WaitForAccident(CEmergencyPed *medic)
+{
+	if (medic->m_pMyVehicle) {
+		if (!medic->bInVehicle) {
+			if (IsDriverSeatTaken(medic)) {
+
+				CPed* driver = medic->m_pMyVehicle->pDriver;
+				if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+					medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
+				} else if (IsIdleOutsideAmbulance(medic)) {
+					medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, medic->m_pMyVehicle);
+				}
+			} else {
+				medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, medic->m_pMyVehicle);
+			}
+		}
+	} else if (medic->m_nPedState != PED_WANDER_PATH) {
+		medic->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	}
+}
+
+static void
+ComeNearPatient(CEmergencyPed *medic, const float &distToEmergency)
+{
+	if (medic->m_pRevivedPed->m_pFire) {
+		medic->bIsRunning = false;
+		medic->SetMoveState(PEDMOVE_STILL);
+	} else if (distToEmergency < 4.5f) {
+		medic->bIsRunning = false;
+		medic->SetMoveState(PEDMOVE_WALK);
+		if (IsNextToAccident(distToEmergency, medic->m_pAttendedAccident)) {
+			medic->m_nEmergencyPedState = EMERGENCY_PED_START_CPR;
+		}
+	}
+}
+
+static bool
+IsMedicEnteringCar(CEmergencyPed *medic)
+{
+	for (int i = 0; i < medic->m_numNearPeds; ++i) {
+		CPed *nearPed = medic->m_nearPeds[i];
+		if (nearPed->m_nPedType == PEDTYPE_EMERGENCY) {
+			if (IsEnteringVehicle(nearPed, medic->m_pMyVehicle)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+static void
+StartCPR(CEmergencyPed *medic)
+{
+	medic->m_pRevivedPed->m_bloodyFootprintCountOrDeathTime = CTimer::GetTimeInMilliseconds();
+	medic->SetMoveState(PEDMOVE_STILL);
+	medic->SetPedState(PED_CPR);
+	medic->m_nLastPedState = PED_CPR;
+	medic->SetLookFlag(medic->m_pRevivedPed, 0);
+	medic->SetLookTimer(500);
+	medic->Say(SOUND_PED_HEALING);
+	if (medic->m_pAttendedAccident->m_nMedicsPerformingCPR) {
+		medic->SetIdle();
+		medic->m_nEmergencyPedState = EMERGENCY_PED_STAND_STILL;
+	} else {
+		medic->m_nEmergencyPedState = EMERGENCY_PED_FACE_TO_PATIENT;
+		medic->m_pVehicleAnim = CAnimManager::BlendAnimation(medic->GetClump(), ASSOCGRP_STD, ANIM_MEDIC_CPR, 4.0f);
+		medic->bIsDucking = true;
+	}
+	medic->SetLookTimer(2000);
+	++medic->m_pAttendedAccident->m_nMedicsPerformingCPR;
+	medic->m_bStartedToCPR = true;
+}
+
+static void
+DriveOn(CEmergencyPed *medic)
+{
+	CCarCtrl::JoinCarWithRoadSystem(medic->m_pMyVehicle);
+	medic->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	medic->m_pMyVehicle->m_bSirenOrAlarm = false;
+	medic->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 12;
+	medic->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_SLOW_DOWN_FOR_CARS;
+	if (medic->m_pMyVehicle->bIsAmbulanceOnDuty) {
+		medic->m_pMyVehicle->bIsAmbulanceOnDuty = false;
+		--CCarCtrl::NumAmbulancesOnDuty;
+	}
+}
+
+static void
+EndOperation(CEmergencyPed *medic)
+{
+	medic->m_bStartedToCPR = false;
+	medic->SetPedState(PED_NONE);
+	if (medic->m_pAttendedAccident) {
+		medic->m_pAttendedAccident->m_pVictim = nil;
+		--medic->m_pAttendedAccident->m_nMedicsAttending;
+		medic->m_pAttendedAccident = nil;
+	}
+	medic->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	medic->m_pRevivedPed = nil;
+	medic->m_nEmergencyPedState = EMERGENCY_PED_READY;
+	medic->SetMoveState(PEDMOVE_WALK);
+}
+
+static void
+LookForOtherWork(CEmergencyPed *medic)
+{
+	if (!medic->m_pAttendedAccident->m_pVictim)
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	if (!medic->m_pAttendedAccident->m_nMedicsPerformingCPR)
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	if (gAccidentManager.UnattendedAccidents())
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+}
+
+static void
+RevivePatient(CEmergencyPed *medic)
+{
+	medic->m_pRevivedPed->m_fHealth = 100.0f;
+	medic->m_pRevivedPed->SetPedState(PED_NONE);
+	medic->m_pRevivedPed->m_nLastPedState = PED_WANDER_PATH;
+	medic->m_pRevivedPed->SetGetUp();
+	medic->m_pRevivedPed->bUsesCollision = true;
+	medic->m_pRevivedPed->SetMoveState(PEDMOVE_WALK);
+	medic->m_pRevivedPed->RestartNonPartialAnims();
+	medic->m_pRevivedPed->bIsPedDieAnimPlaying = false;
+	medic->m_pRevivedPed->bKnockedUpIntoAir = false;
+	medic->m_pRevivedPed->m_pCollidingEntity = nil;
+}
+
+static void
+ReactToThreat(CEmergencyPed *medic)
+{
+	if (((CPed*)medic->m_threatEntity)->GetWeapon()->IsTypeMelee()) {
+		medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, medic->m_threatEntity);
+	} else {
+		medic->SetFlee(medic->m_threatEntity, 6000);
+		medic->Say(SOUND_PED_FLEE_SPRINT);
+	}
+}
+
+static bool
+IsPatientWell(CPed *patient)
+{
+	return !patient || patient->m_fHealth > 0.0f;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -224,12 +386,7 @@ CEmergencyPed::MedicAI(void)
 	if (!bInVehicle && IsPedInControl()) {
 		ScanForThreats();
 		if (IsThreatenedByPlayer(this)) {
-			if (((CPed*)m_threatEntity)->GetWeapon()->IsTypeMelee()) {
-				SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-			} else {
-				SetFlee(m_threatEntity, 6000);
-				Say(SOUND_PED_FLEE_SPRINT);
-			}
+			ReactToThreat(this);
 			return;
 		}
 	}
@@ -244,26 +401,9 @@ CEmergencyPed::MedicAI(void)
 				Say(SOUND_PED_LEAVE_VEHICLE);
 			} else if (IsWaitingInAmbulance(this)) {
 
-				bool waitUntilMedicEntersCar = false;
-				for (int i = 0; i < m_numNearPeds; ++i) {
-					CPed *nearPed = m_nearPeds[i];
-					if (nearPed->m_nPedType == PEDTYPE_EMERGENCY) {
-						if (IsEnteringVehicle(nearPed, m_pMyVehicle)) {
-							waitUntilMedicEntersCar = true;
-							break;
-						}
-					}
-				}
+				bool waitUntilMedicEntersCar = IsMedicEnteringCar(this);
 				if (!waitUntilMedicEntersCar) {
-					CCarCtrl::JoinCarWithRoadSystem(m_pMyVehicle);
-					m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-					m_pMyVehicle->m_bSirenOrAlarm = false;
-					m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 12;
-					m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_SLOW_DOWN_FOR_CARS;
-					if (m_pMyVehicle->bIsAmbulanceOnDuty) {
-						m_pMyVehicle->bIsAmbulanceOnDuty = false;
-						--CCarCtrl::NumAmbulancesOnDuty;
-					}
+					DriveOn(this);
 				}
 			}
 		}
@@ -288,23 +428,7 @@ CEmergencyPed::MedicAI(void)
 					m_pAttendedAccident = nearestAccident;
 					++m_pAttendedAccident->m_nMedicsAttending;
 				} else {
-					if (m_pMyVehicle) {
-						if (!bInVehicle) {
-							if (IsDriverSeatTaken(this)) {
-
-								CPed* driver = m_pMyVehicle->pDriver;
-								if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-									SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
-								} else if (IsIdleOutsideAmbulance(this)) {
-									SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_pMyVehicle);
-								}
-							} else {
-								SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-							}
-						}
-					} else if (m_nPedState != PED_WANDER_PATH) {
-						SetWanderPath(CGeneral::GetRandomNumber() & 7);
-					}
+					WaitForAccident(this);
 				}
 				break;
 			case EMERGENCY_PED_DETERMINE_NEXT_STATE:
@@ -331,56 +455,21 @@ CEmergencyPed::MedicAI(void)
 					bIsRunning = false;
 				}
 				if (distToEmergency < 5.0f) {
-					if (m_pRevivedPed->m_pFire) {
-						bIsRunning = false;
-						SetMoveState(PEDMOVE_STILL);
-					} else if (distToEmergency < 4.5f) {
-						bIsRunning = false;
-						SetMoveState(PEDMOVE_WALK);
-						if (IsNextToAccident(distToEmergency, m_pAttendedAccident)) {
-							m_nEmergencyPedState = EMERGENCY_PED_START_CPR;
-						}
-					}
+					ComeNearPatient(this, distToEmergency);
 				}
 				break;
 			case EMERGENCY_PED_START_CPR:
 				if (IsRevivedOrGone(m_pRevivedPed)) {
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				} else {
-					m_pRevivedPed->m_bloodyFootprintCountOrDeathTime = CTimer::GetTimeInMilliseconds();
-					SetMoveState(PEDMOVE_STILL);
-					SetPedState(PED_CPR);
-					m_nLastPedState = PED_CPR;
-					SetLookFlag(m_pRevivedPed, 0);
-					SetLookTimer(500);
-					Say(SOUND_PED_HEALING);
-					if (m_pAttendedAccident->m_nMedicsPerformingCPR) {
-						SetIdle();
-						m_nEmergencyPedState = EMERGENCY_PED_STAND_STILL;
-					} else {
-						m_nEmergencyPedState = EMERGENCY_PED_FACE_TO_PATIENT;
-						m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_MEDIC_CPR, 4.0f);
-						bIsDucking = true;
-					}
-					SetLookTimer(2000);
-					++m_pAttendedAccident->m_nMedicsPerformingCPR;
-					m_bStartedToCPR = true;
+					StartCPR(this);
 				}
 				break;
 			case EMERGENCY_PED_FACE_TO_PATIENT:
-				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f)
+				if (IsPatientWell(m_pRevivedPed))
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				else {
-					m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
-					m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-					midPos = (headPos + midPos) * 0.5f;
-					m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-						midPos.x, midPos.y,
-						GetPosition().x, GetPosition().y);
-					m_fRotationDest = CGeneral::LimitAngle(m_fRotationDest);
-					m_pLookTarget = m_pRevivedPed;
-					m_pLookTarget->RegisterReference((CEntity**)&m_pLookTarget);
-					TurnBody();
+					FacePatient(this, headPos, midPos);
 
 					if (Abs(m_fRotationCur - m_fRotationDest) < DEGTORAD(45.0f))
 						m_nEmergencyPedState = EMERGENCY_PED_PERFORM_CPR;
@@ -389,20 +478,11 @@ CEmergencyPed::MedicAI(void)
 				}
 				break;
 			case EMERGENCY_PED_PERFORM_CPR:
-				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f) {
+				if (IsPatientWell(m_pRevivedPed)) {
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 					break;
 				}
-				m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
-				m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-				midPos = (headPos + midPos) * 0.5f;
-				m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-					midPos.x, midPos.y,
-					GetPosition().x, GetPosition().y);
-				m_fRotationDest = CGeneral::LimitAngle(m_fRotationDest);
-				m_pLookTarget = m_pRevivedPed;
-				m_pLookTarget->RegisterReference((CEntity**)&m_pLookTarget);
-				TurnBody();
+				FacePatient(this, headPos, midPos);
 				if (CTimer::GetTimeInMilliseconds() <= m_lookTimer) {
 					SetMoveState(PEDMOVE_STILL);
 					break;
@@ -412,16 +492,7 @@ CEmergencyPed::MedicAI(void)
 				SetMoveState(PEDMOVE_WALK);
 				m_pVehicleAnim = nil;
 				if (!m_pRevivedPed->bBodyPartJustCameOff) {
-					m_pRevivedPed->m_fHealth = 100.0f;
-					m_pRevivedPed->SetPedState(PED_NONE);
-					m_pRevivedPed->m_nLastPedState = PED_WANDER_PATH;
-					m_pRevivedPed->SetGetUp();
-					m_pRevivedPed->bUsesCollision = true;
-					m_pRevivedPed->SetMoveState(PEDMOVE_WALK);
-					m_pRevivedPed->RestartNonPartialAnims();
-					m_pRevivedPed->bIsPedDieAnimPlaying = false;
-					m_pRevivedPed->bKnockedUpIntoAir = false;
-					m_pRevivedPed->m_pCollidingEntity = nil;
+					RevivePatient(this);
 				}
 				break;
 			case EMERGENCY_PED_STOP_CPR:
@@ -429,29 +500,14 @@ CEmergencyPed::MedicAI(void)
 				bIsDucking = true;
 				break;
 			case EMERGENCY_PED_STAND_STILL:
-				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f)
+				if (IsPatientWell(m_pRevivedPed))
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				else {
-					if (!m_pAttendedAccident->m_pVictim)
-						m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-					if (!m_pAttendedAccident->m_nMedicsPerformingCPR)
-						m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-					if (gAccidentManager.UnattendedAccidents())
-						m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+					LookForOtherWork(this);
 				}
 				break;
 			case EMERGENCY_PED_STOP:
-				m_bStartedToCPR = false;
-				SetPedState(PED_NONE);
-				if (m_pAttendedAccident) {
-					m_pAttendedAccident->m_pVictim = nil;
-					--m_pAttendedAccident->m_nMedicsAttending;
-					m_pAttendedAccident = nil;
-				}
-				SetWanderPath(CGeneral::GetRandomNumber() & 7);
-				m_pRevivedPed = nil;
-				m_nEmergencyPedState = EMERGENCY_PED_READY;
-				SetMoveState(PEDMOVE_WALK);
+				EndOperation(this);
 				break;
 			default: break;
 		}

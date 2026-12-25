@@ -43,13 +43,16 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import covmap  # noqa: E402
+import cases  # noqa: E402
 import cppscan  # noqa: E402
 import dead  # noqa: E402
 import drawn  # noqa: E402
+import gamefiles  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 import members  # noqa: E402
+import putback  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
 import shared  # noqa: E402
@@ -170,17 +173,24 @@ def play_once(exe, scenario, seed, trace, expect, timeout):
             cmd.append("-harness-scenario=" + scenario)
         if expect:
             cmd.append("-harness-expect=" + expect)
+        gamefiles.check(machine.GAME_DIR)
         try:
             code = subprocess.run(cmd, cwd=machine.GAME_DIR, env=GAME_ENV, timeout=timeout, stdout=subprocess.DEVNULL,
                                   stderr=subprocess.DEVNULL).returncode
         except subprocess.TimeoutExpired:  # run() has ended the process
             return "timeout"
+        finally:
+            gamefiles.check(machine.GAME_DIR)
     return outcome(trace) if os.path.exists(trace) else "no trace, exit code %s" % code
 
 
 def parse(run):
     k, seed = run.split("_seed")
     return int(k[1:]), int(seed)
+
+
+DRIFTED = set()  # the runs of this process whose baseline the original build no longer plays
+DRIFT_AT_MOST = 3  # on 2026-12-25 about 100 were recorded again with a wrong water file, and the round "passed"
 
 
 def check_run(run, scenario, exe, out):
@@ -209,6 +219,11 @@ def check_run(run, scenario, exe, out):
     again = play(BASE_EXE, scenario, seed, os.path.join(out, run + "_base.csv"), base)
     if again == "same":
         return run, "FAIL", r
+    DRIFTED.add(run)
+    if len(DRIFTED) > DRIFT_AT_MOST:
+        return run, "ERROR", ("%d baselines had drifted (%s): something around the game has changed. Find out what before "
+                              "any is recorded again" % (len(DRIFTED), again))
+    shutil.copyfile(base, base + ".before")
     if record() != "same":
         return run, "ERROR", "the baseline build no longer finishes this run"
     second = play(exe, scenario, seed, trace, base)
@@ -275,7 +290,7 @@ def run_all(exe, runs, cov, tag="step", changes=("HEAD",)):
     """run_quietly(), with the mutation run paused if a round asks for it. After a run that differs
     the pause goes on, because a search follows; the round ends it."""
     night, start = os.environ.get(NIGHT), time.time()
-    if night and subprocess.run([sys.executable, night, "--pause"], stdout=subprocess.DEVNULL).returncode:
+    if night and subprocess.run([sys.executable, night, "--pause", "--for", str(os.getpid())], stdout=subprocess.DEVNULL).returncode:
         print("the mutation run is NOT quiet")
     res, played = None, time.time()
     try:
@@ -537,11 +552,23 @@ def not_passed(commits, tip, base=SHARED):
     return [c for c in commits if c not in passed]
 
 
+OTHER_LANES = ("lap1", "lap2", "mac", "win")
+
+
 def known(lane):
-    """{commit: result} of the single commits that were checked before (<lane>-results.md)."""
-    path = os.path.join(machine.REPO, RESULTS % lane)
-    rows = re.findall(r"^\| `([0-9a-f]{40})` \|.*\| (.*) \|$", open(path, encoding="utf-8").read(), re.M) if os.path.exists(path) else []
-    return dict(rows)
+    """{commit: result} of the single commits that were checked before (<lane>-results.md). A branch may hold steps
+    of other lanes, whose own results tell about them. What this lane's results say comes first, then a refusal."""
+    def rows(name):
+        path = os.path.join(machine.REPO, RESULTS % name)
+        return dict(re.findall(r"^\| `([0-9a-f]{40})` \|.*\| (.*) \|$", open(path, encoding="utf-8").read(), re.M)) if os.path.exists(path) else {}
+    out = {}
+    for other in OTHER_LANES:
+        if other != lane:
+            for c, r in rows(other).items():
+                if out.get(c, "passed").startswith("passed"):
+                    out[c] = r
+    out.update(rows(lane))
+    return out
 
 
 def check_texts(lane, commits):
@@ -554,7 +581,7 @@ def check_texts(lane, commits):
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
         for c in list(differ):
-            why = by_lines(c)
+            why = by_lines(c) or put_back(c)
             if why:  # as step.py would have decided it with a compiler at hand
                 print("  but %s: %s" % (c[:10], why))
                 note(lane, c, one_line(c).split(" ", 1)[1], "not identical, but " + why, "passed, if its replay does")
@@ -585,6 +612,15 @@ def check_texts(lane, commits):
             why = splits.recheck(c)
             if why:
                 bad.append((c, "not a pure move: " + why))
+        if cases.is_one(identical.message(c)):
+            files = guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split()
+            try:
+                cases.check(files, c + "^", c)
+            except cases.Refused as e:
+                bad.append((c, "not a whole case, word by word: %s" % e))
+            else:
+                if c not in same and putback.EVIDENCE in identical.message(c) and not put_back(c):
+                    bad.append((c, "not the same code with the function put back (putback.py %s)" % c[:10]))
         if shared.is_one(identical.message(c)):
             why, _ = shared.check(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
             if why:
@@ -608,6 +644,17 @@ def by_lines(commit):
     if not problems and drawn.problems(files, commit + "^", commit):  # several random calls in one expression
         return None
     return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
+
+
+def put_back(commit):
+    """For Recipe C: the compiled code is the same if the compiler puts the new function back into its switch. Or None."""
+    if not cases.is_one(identical.message(commit)):
+        return None
+    files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+    try:
+        return None if drawn.problems(files, commit + "^", commit) else putback.check(identical.Compiler(), commit + "^", commit)
+    except identical.Refused:
+        return None
 
 
 def tree_passed(src, note=None):
@@ -731,7 +778,12 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         base = guard.git("merge-base", shared, tip).strip()
         spec = [base + ".." + tip] + (["^" + MAIN] if guard.git("rev-parse", "--verify", "--quiet", MAIN) else [])
         commits = guard.git("rev-list", "--reverse", "--no-merges", *(spec + ["--", "src"])).split()  # master's are merged already
-        print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))))
+        if not commits and len(spec) > 1 and guard.git("diff", "--name-only", MAIN + "..." + tip, "--", "src"):
+            # the shared branch once had them and took them back: they are still new to master
+            base = guard.git("merge-base", MAIN, tip).strip()
+            commits = guard.git("rev-list", "--reverse", "--no-merges", tip, "^" + MAIN, "--", "src").split()
+        print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))) if commits else
+              "%s is LEFT OUT: it has no game code that master does not have" % b)
         if commits:
             lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits, refused=set())
     for b in [b for b in lanes if any(o != b and lanes[o]["tip"] != lanes[b]["tip"] and guard.git(

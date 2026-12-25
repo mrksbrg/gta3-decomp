@@ -1,0 +1,232 @@
+#include "common.h"
+#include "main.h"
+#include "Pools.h"
+#include "Particle.h"
+#include "RpAnimBlend.h"
+#include "Bones.h"
+#include "Ped.h"
+#include "AnimBlendAssociation.h"
+#include "Fire.h"
+#include "DMAudio.h"
+#include "General.h"
+#include "VisibilityPlugins.h"
+#include "HandlingMgr.h"
+#include "Replay.h"
+#include "Radar.h"
+#include "PedPlacement.h"
+#include "Shadows.h"
+#include "Weather.h"
+#include "ZoneCull.h"
+#include "Population.h"
+#include "Pad.h"
+#include "Phones.h"
+#include "TrafficLights.h"
+#include "CopPed.h"
+#include "Script.h"
+#include "CarCtrl.h"
+#include "Garages.h"
+#include "WaterLevel.h"
+#include "Timecycle.h"
+#include "ParticleObject.h"
+#include "Floater.h"
+#include "Range2D.h"
+#include "Wanted.h"
+#include "SaveBuf.h"
+
+void
+CPed::SetLookFlag(float direction, bool keepTryingToLook)
+{
+	if (m_lookTimer < CTimer::GetTimeInMilliseconds()) {
+		bIsLooking = true;
+		bIsRestoringLook = false;
+		m_pLookTarget = nil;
+		m_fLookDirection = direction;
+		m_lookTimer = 0;
+		bKeepTryingToLook = keepTryingToLook;
+		if (m_nPedState != PED_DRIVING) {
+			m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+		}
+	}
+}
+
+void
+CPed::SetLookFlag(CEntity *target, bool keepTryingToLook)
+{
+	if (m_lookTimer < CTimer::GetTimeInMilliseconds()) {
+		bIsLooking = true;
+		bIsRestoringLook = false;
+		m_pLookTarget = target;
+		m_pLookTarget->RegisterReference((CEntity**)&m_pLookTarget);
+		m_fLookDirection = 999999.0f;
+		m_lookTimer = 0;
+		bKeepTryingToLook = keepTryingToLook;
+		if (m_nPedState != PED_DRIVING) {
+			m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+		}
+	}
+}
+
+void
+CPed::ClearLookFlag(void) {
+	if (bIsLooking) {
+		bIsLooking = false;
+		bIsRestoringLook = true;
+		bShakeFist = false;
+
+		m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+		if (IsPlayer())
+			m_lookTimer = CTimer::GetTimeInMilliseconds() + 2000;
+		else
+			m_lookTimer = CTimer::GetTimeInMilliseconds() + 4000;
+
+		if (m_nPedState == PED_LOOK_HEADING || m_nPedState == PED_LOOK_ENTITY) {
+			ClearLook();
+		}
+	}
+}
+
+void
+FinishFuckUCB(CAnimBlendAssociation *animAssoc, void *arg)
+{
+	CPed *ped = (CPed*)arg;
+
+	if (animAssoc->animId == ANIM_STD_PARTIAL_FUCKU && ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED)
+			ped->RemoveWeaponModel(0);
+}
+
+static bool
+IsLookingAtCop(CPed *ped)
+{
+	return ped->m_pLookTarget->GetModelIndex() == MI_POLICE
+						|| ped->m_pLookTarget->IsPed() && ((CPed*)ped->m_pLookTarget)->m_nPedType == PEDTYPE_COP;
+}
+
+static bool
+CanMakeGesture(CPed *ped)
+{
+	return ped->bShakeFist && !ped->bIsAimingGun && !ped->bIsRestoringGun;
+}
+
+static void
+LookInDirection(CPed *ped)
+{
+	if (999999.0f == ped->m_fLookDirection) {
+		ped->ClearLookFlag();
+	} else if (!ped->m_pedIK.LookInDirection(ped->m_fLookDirection, 0.0f)) {
+		if (!ped->bKeepTryingToLook)
+			ped->ClearLookFlag();
+	}
+}
+
+void
+CPed::MoveHeadToLook(void)
+{
+	CVector lookPos;
+
+	if (m_lookTimer && CTimer::GetTimeInMilliseconds() > m_lookTimer) {
+		ClearLookFlag();
+	} else if (m_nPedState == PED_DRIVING) {
+		m_pedIK.m_flags |= CPedIK::LOOKAROUND_HEAD_ONLY;
+	}
+
+	if (m_pLookTarget) {
+
+		if (!bShakeFist && GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
+
+			CAnimBlendAssociation *fuckUAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_PARTIAL_FUCKU);
+			if (fuckUAssoc) {
+
+				float animTime = fuckUAssoc->currentTime;
+				if (animTime > 4.0f / 30.0f && animTime - fuckUAssoc->timeStep > 4.0f / 30.0f) {
+
+					bool lookingToCop = false;
+					if (IsLookingAtCop(this)) {
+
+						lookingToCop = true;
+					}
+
+					if (IsPlayer() && (m_pedStats->m_temper >= 52 || lookingToCop)) {
+						AddWeaponModel(MI_FINGERS);
+						((CPlayerPed*)this)->AnnoyPlayerPed(true);
+
+					} else if ((CGeneral::GetRandomNumber() & 3) == 0) {
+						AddWeaponModel(MI_FINGERS);
+					}
+				}
+			}
+		}
+
+		if (m_pLookTarget->IsPed()) {
+			((CPed*)m_pLookTarget)->m_pedIK.GetComponentPosition(lookPos, PED_MID);
+		} else {
+			lookPos = m_pLookTarget->GetPosition();
+		}
+
+		if (!m_pedIK.LookAtPosition(lookPos)) {
+			if (!bKeepTryingToLook) {
+				ClearLookFlag();
+			}
+			return;
+		}
+
+		if (!CanMakeGesture(this))
+			return;
+
+		if (m_lookTimer - CTimer::GetTimeInMilliseconds() >= 1000)
+			return;
+
+		bool notRocketLauncher = false;
+		bool notTwoHanded = false;
+		AnimationId animToPlay = ANIM_STD_NUM;
+
+		if (!GetWeapon()->IsType2Handed())
+			notTwoHanded = true;
+
+		if (notTwoHanded && GetWeapon()->m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER)
+			notRocketLauncher = true;
+
+		if (IsPlayer() && notRocketLauncher) {
+
+			if (m_pLookTarget->IsPed()) {
+
+				if (m_pedStats->m_temper >= 49 && ((CPed*)m_pLookTarget)->m_nPedType != PEDTYPE_COP) {
+
+					// FIX: Unreachable and meaningless condition
+#ifndef FIX_BUGS
+					if (m_pedStats->m_temper < 47)
+#endif
+						animToPlay = ANIM_STD_PARTIAL_PUNCH;
+				} else {
+					animToPlay = ANIM_STD_PARTIAL_FUCKU;
+				}
+			} else if (m_pedStats->m_temper > 49 || m_pLookTarget->GetModelIndex() == MI_POLICE) {
+				animToPlay = ANIM_STD_PARTIAL_FUCKU;
+			}
+		} else if (notRocketLauncher && (CGeneral::GetRandomNumber() & 1)) {
+			animToPlay = ANIM_STD_PARTIAL_FUCKU;
+		}
+
+		if (animToPlay != ANIM_STD_NUM) {
+			CAnimBlendAssociation *newAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
+
+			if (newAssoc) {
+				newAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+				newAssoc->flags |= ASSOC_DELETEFADEDOUT;
+				if (newAssoc->animId == ANIM_STD_PARTIAL_FUCKU)
+					newAssoc->SetDeleteCallback(FinishFuckUCB, this);
+			}
+		}
+		bShakeFist = false;
+		return;
+	} else {
+		LookInDirection(this);
+	}
+}
+
+void
+CPed::RestoreHeadPosition(void)
+{
+	if (m_pedIK.RestoreLookAt()) {
+		bIsRestoringLook = false;
+	}
+}

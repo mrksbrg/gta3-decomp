@@ -437,6 +437,17 @@ RenderBlurAndRestoreStates(RwCamera *cam, uint32 bluralpha)
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 }
 
+static void
+RenderNormalOverlay(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur)
+{
+	if(CPostFX::MotionBlurOn){
+		if(!CPostFX::bJustInitialised)
+			CPostFX::RenderOverlayBlur(cam, red, green, blue, blur);
+	}else{
+		CPostFX::RenderOverlayShader(cam, red, green, blue, blur);
+	}
+}
+
 void
 CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
 {
@@ -493,12 +504,7 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 		RenderOverlaySimple(cam, red, green, blue, blur);
 		break;
 	case POSTFX_NORMAL:
-		if(MotionBlurOn){
-			if(!bJustInitialised)
-				RenderOverlayBlur(cam, red, green, blue, blur);
-		}else{
-			RenderOverlayShader(cam, red, green, blue, blur);
-		}
+		RenderNormalOverlay(cam, red, green, blue, blur);
 		break;
 	case POSTFX_MOBILE:
 		RenderOverlayShader(cam, red, green, blue, blur);

@@ -363,6 +363,95 @@ CMenuManager::DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight,
 	}
 }
 
+static void
+GetNameOfControllerConfig(wchar *&rightText)
+{
+	switch (CPad::GetPad(0)->Mode) {
+	case 0:
+		rightText = TheText.Get("FEC_CF1");
+		break;
+	case 1:
+		rightText = TheText.Get("FEC_CF2");
+		break;
+	case 2:
+		rightText = TheText.Get("FEC_CF3");
+		break;
+	case 3:
+		rightText = TheText.Get("FEC_CF4");
+		break;
+	}
+}
+
+static void
+GetNameOfSpeakers(CMenuManager *menu, wchar *&rightText)
+{
+	if (menu->m_nPrefsAudio3DProviderIndex == -1)
+		rightText = TheText.Get("FEA_NAH");
+	else {
+		switch (CMenuManager::m_PrefsSpeakers) {
+		case 0:
+			rightText = TheText.Get("FEA_2SP");
+			break;
+		case 1:
+			rightText = TheText.Get("FEA_EAR");
+			break;
+		case 2:
+			rightText = TheText.Get("FEA_4SP");
+			break;
+		}
+	}
+}
+
+static void
+GetTextsOfSavedGame(const int &i, wchar *&leftText, wchar *&rightText)
+{
+	CFont::SetRightJustifyOff();
+	leftText = GetNameOfSavedGame(i - 1);
+
+	if (Slots[i] != SLOT_EMPTY)
+		rightText = GetSavedGameDateAndTime(i - 1);
+
+	if (leftText[0] == '\0') {
+		sprintf(gString, "FEM_SL%d", i);
+		leftText = TheText.Get(gString);
+	}
+}
+
+void
+CMenuManager::DrawRadioIcons(const float &nextYToUse)
+{
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO1], MENU_X_LEFT_ALIGNED(30.0f), MENU_Y(nextYToUse), 0, HOVEROPTION_RADIO_0);
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO2], MENU_X_LEFT_ALIGNED(90.0f), MENU_Y(nextYToUse), 1, HOVEROPTION_RADIO_1);
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO5], MENU_X_LEFT_ALIGNED(150.0f), MENU_Y(nextYToUse), 2, HOVEROPTION_RADIO_2);
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO7], MENU_X_LEFT_ALIGNED(210.0f), MENU_Y(nextYToUse), 3, HOVEROPTION_RADIO_3);
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO8], MENU_X_LEFT_ALIGNED(270.0f), MENU_Y(nextYToUse), 4, HOVEROPTION_RADIO_4);
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO3], MENU_X_LEFT_ALIGNED(320.0f), MENU_Y(nextYToUse), 5, HOVEROPTION_RADIO_5);
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO4], MENU_X_LEFT_ALIGNED(360.0f), MENU_Y(nextYToUse), 6, HOVEROPTION_RADIO_6);
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO6], MENU_X_LEFT_ALIGNED(420.0f), MENU_Y(nextYToUse), 7, HOVEROPTION_RADIO_7);
+	ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO9], MENU_X_LEFT_ALIGNED(480.0f), MENU_Y(nextYToUse), 8, HOVEROPTION_RADIO_8);
+
+	if (DMAudio.IsMP3RadioChannelAvailable())
+		ProcessRadioIcon(m_aMenuSprites[MENUSPRITE_MP3LOGO], MENU_X_LEFT_ALIGNED(540.0f), MENU_Y(nextYToUse), 9, HOVEROPTION_RADIO_9);
+}
+
+static bool
+HasText(int action, const char *name)
+{
+	return action != MENUACTION_LABEL && name[0] != '\0';
+}
+
+static bool
+IsSaveSlot(int saveSlot)
+{
+	return saveSlot >= SAVESLOT_1 && saveSlot <= SAVESLOT_8;
+}
+
+static bool
+HasMouseMoved(CMenuManager *menu)
+{
+	return menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY;
+}
+
 void
 CMenuManager::Draw()
 {
@@ -573,8 +662,7 @@ CMenuManager::Draw()
 					CFont::SetRightJustifyOff();
 					CFont::SetCentreOn();
 				}
-			}
-			if (!custom)
+			} else
 #endif
 			{
 				columnWidth = 320;
@@ -640,21 +728,12 @@ CMenuManager::Draw()
 		if ((i == NUM_MENUROWS - 1 || aScreens[m_nCurrScreen].m_aEntries[i+1].m_EntryName[0] == '\0') && strcmp(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName, "FEDS_TB") == 0)
 			break;
 #endif
-		if (aScreens[m_nCurrScreen].m_aEntries[i].m_Action != MENUACTION_LABEL && aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName[0] != '\0') {
+		if (HasText(aScreens[m_nCurrScreen].m_aEntries[i].m_Action, aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName)) {
 			wchar *rightText = nil;
 			wchar *leftText;
 
-			if (aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot >= SAVESLOT_1 && aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot <= SAVESLOT_8) {
-				CFont::SetRightJustifyOff();
-				leftText = GetNameOfSavedGame(i - 1);
-
-				if (Slots[i] != SLOT_EMPTY)
-					rightText = GetSavedGameDateAndTime(i - 1);
-
-				if (leftText[0] == '\0') {
-					sprintf(gString, "FEM_SL%d", i);
-					leftText = TheText.Get(gString);
-				}
+			if (IsSaveSlot(aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot)) {
+				GetTextsOfSavedGame(i, leftText, rightText);
 			} else {
 				leftText = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName);
 			}
@@ -734,20 +813,7 @@ CMenuManager::Draw()
 					rightText = TheText.Get("FEM_OFF");
 				break;
 			case MENUACTION_CTRLCONFIG:
-				switch (CPad::GetPad(0)->Mode) {
-				case 0:
-					rightText = TheText.Get("FEC_CF1");
-					break;
-				case 1:
-					rightText = TheText.Get("FEC_CF2");
-					break;
-				case 2:
-					rightText = TheText.Get("FEC_CF3");
-					break;
-				case 3:
-					rightText = TheText.Get("FEC_CF4");
-					break;
-				}
+				GetNameOfControllerConfig(rightText);
 				break;
 			case MENUACTION_CTRLDISPLAY:
 				if (m_DisplayControllerOnFoot)
@@ -854,21 +920,7 @@ CMenuManager::Draw()
 				}
 				break;
 			case MENUACTION_SPEAKERCONF: {
-				if (m_nPrefsAudio3DProviderIndex == -1)
-					rightText = TheText.Get("FEA_NAH");
-				else {
-					switch (m_PrefsSpeakers) {
-					case 0:
-						rightText = TheText.Get("FEA_2SP");
-						break;
-					case 1:
-						rightText = TheText.Get("FEA_EAR");
-						break;
-					case 2:
-						rightText = TheText.Get("FEA_4SP");
-						break;
-					}
-				}
+				GetNameOfSpeakers(this, rightText);
 				break;
 			}
 			case MENUACTION_CTRLMETHOD: {
@@ -973,7 +1025,7 @@ CMenuManager::Draw()
 						static int oldScreen = m_nCurrScreen;
 
 						m_nOptionMouseHovering = rowToCheck;
-						if (m_nMouseOldPosX != m_nMousePosX || m_nMouseOldPosY != m_nMousePosY) {
+						if (HasMouseMoved(this)) {
 							m_nCurrOption = rowToCheck;
 							m_bShowMouse = true;
 						}
@@ -1125,18 +1177,7 @@ CMenuManager::Draw()
 
 			// Radio icons
 			if (aScreens[m_nCurrScreen].m_aEntries[i].m_Action == MENUACTION_RADIO) {
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO1], MENU_X_LEFT_ALIGNED(30.0f), MENU_Y(nextYToUse), 0, HOVEROPTION_RADIO_0);
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO2], MENU_X_LEFT_ALIGNED(90.0f), MENU_Y(nextYToUse), 1, HOVEROPTION_RADIO_1);
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO5], MENU_X_LEFT_ALIGNED(150.0f), MENU_Y(nextYToUse), 2, HOVEROPTION_RADIO_2);
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO7], MENU_X_LEFT_ALIGNED(210.0f), MENU_Y(nextYToUse), 3, HOVEROPTION_RADIO_3);
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO8], MENU_X_LEFT_ALIGNED(270.0f), MENU_Y(nextYToUse), 4, HOVEROPTION_RADIO_4);
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO3], MENU_X_LEFT_ALIGNED(320.0f), MENU_Y(nextYToUse), 5, HOVEROPTION_RADIO_5);
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO4], MENU_X_LEFT_ALIGNED(360.0f), MENU_Y(nextYToUse), 6, HOVEROPTION_RADIO_6);
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO6], MENU_X_LEFT_ALIGNED(420.0f), MENU_Y(nextYToUse), 7, HOVEROPTION_RADIO_7);
-				ProcessRadioIcon(m_aFrontEndSprites[FE_RADIO9], MENU_X_LEFT_ALIGNED(480.0f), MENU_Y(nextYToUse), 8, HOVEROPTION_RADIO_8);
-
-				if (DMAudio.IsMP3RadioChannelAvailable())
-					ProcessRadioIcon(m_aMenuSprites[MENUSPRITE_MP3LOGO], MENU_X_LEFT_ALIGNED(540.0f), MENU_Y(nextYToUse), 9, HOVEROPTION_RADIO_9);
+				DrawRadioIcons(nextYToUse);
 
 				nextYToUse += 70.0f;
 			}

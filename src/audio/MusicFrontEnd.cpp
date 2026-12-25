@@ -69,6 +69,23 @@ RestartFrontEndTrack(cMusicManager *manager)
 		SampleManager.StartStreamedFile(manager->m_nNextTrack, 0);
 }
 
+static bool
+UpdateFrontEndTrack(cMusicManager *manager)
+{
+	if (manager->m_bFrontendTrackFinished) {
+		StopFrontEndTrackWhenDone(manager);
+	} else if (bHasStarted) {
+		RestartFrontEndTrack(manager);
+	} else {
+		SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
+		if (!SampleManager.StartStreamedFile(manager->m_nNextTrack, manager->m_nNextTrack < NUM_RADIOS ? manager->GetTrackStartPos(manager->m_nNextTrack) : 0))
+			return false;
+		SampleManager.SetStreamedVolumeAndPan(100, 63, FALSE);
+		NoteFrontEndTrackStarted(manager);
+	}
+	return true;
+}
+
 void
 cMusicManager::ServiceFrontEndMode()
 {
@@ -79,17 +96,8 @@ cMusicManager::ServiceFrontEndMode()
 #endif
 
 	if (m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
-		if (m_bFrontendTrackFinished) {
-			StopFrontEndTrackWhenDone(this);
-		} else if (bHasStarted) {
-			RestartFrontEndTrack(this);
-		} else {
-			SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-			if (!SampleManager.StartStreamedFile(m_nNextTrack, m_nNextTrack < NUM_RADIOS ? GetTrackStartPos(m_nNextTrack) : 0))
-				return;
-			SampleManager.SetStreamedVolumeAndPan(100, 63, FALSE);
-			NoteFrontEndTrackStarted(this);
-		}
+		if (!UpdateFrontEndTrack(this))
+			return;
 	}
 	SetFrontEndVolume();
 }

@@ -40,7 +40,9 @@ Pausing it for something that needs a quiet computer, such as a round of replays
     python tools/mutation/night.py --pause      # returns when every lane has finished its mutant
     python tools/mutation/night.py --resume
 
-It goes on by itself an hour after --pause, should --resume never come.
+With `--for PID` the pause lasts until --resume or until that process has ended. Without, it ends after an
+hour. In no case does it end while a tool that compares or records games plays one, and a lane also waits
+when nobody has asked for a pause but such a game is on.
 
 Results: <repo>-mutation/build/mutation/<date>-<list>/results_lane*.jsonl and report.md.
 """
@@ -170,6 +172,12 @@ def with_earlier(lines, earlier, files, moved=None):
     return [l for l in old if json.loads(l)["file"] in files and json.loads(l)["id"] not in again] + lines
 
 
+def without_folders(line):
+    """A result as it may be published: a message of the compiler names files of this computer, and only what comes
+    from the copy's own folder on (`gta3-mutlane0\\src\\...`) says something to others."""
+    return re.sub(r"\b[A-Za-z]:(?:(?:\\\\)+|\\|/)(?:[^\\/:*?\"<>|\r\n]+(?:(?:\\\\)+|\\|/))*?(?=[^\\/:*?\"<>|\s]*-mutlane\d)", "", line)
+
+
 def collect(out, name, stopped=()):
     """Copies the results to tools/mutation/results/ of this copy, ready to commit."""
     # the last folder by name counts for a file: a retest after the results it completes
@@ -187,7 +195,7 @@ def collect(out, name, stopped=()):
         lines = with_earlier(lines, earlier_results(), open(os.path.join(PLAN, name + ".txt")).read().split(),
                              earlier_ids(name))
     with open(os.path.join(dest, target), "w", newline="\n") as f:
-        f.write("".join(l + "\n" for l in lines))
+        f.write("".join(without_folders(l) + "\n" for l in lines))
     for n in ("report.md", "baseline_drift.json"):
         if os.path.exists(os.path.join(out, n)):
             shutil.copyfile(os.path.join(out, n), os.path.join(dest, n))
@@ -316,13 +324,14 @@ def refresh(out, prepared):
         shutil.copyfile(os.path.join(prepared, "coverage_map.json"), path)
 
 
-def pause(tree, wait=900):
+def pause(tree, wait=900, owner=""):
     """Asks the running lanes to stop between two mutants and waits until all have. Returns
     whether the computer is quiet. The coordinator itself (baselines, the check at the end)
     does not pause: then this waits for `wait` seconds at most and says so."""
     folder = os.path.join(tree, "build", "mutation")
     os.makedirs(folder, exist_ok=True)
-    open(os.path.join(folder, "PAUSE"), "w").close()
+    with open(os.path.join(folder, "PAUSE"), "w") as f:
+        f.write(str(owner or ""))
     until = time.time() + wait
     while time.time() < until:
         running = lanes_running(tree)
@@ -360,6 +369,7 @@ def main():
     p.add_argument("--status", action="store_true", help="progress and speed, also while it runs")
     p.add_argument("--collect", action="store_true", help="copy the results to tools/mutation/results/")
     p.add_argument("--pause", action="store_true", help="wait until every lane is quiet")
+    p.add_argument("--for", dest="owner", type=int, help="with --pause: the process that needs the quiet")
     p.add_argument("--resume", action="store_true")
     a = p.parse_args()
 
@@ -367,7 +377,7 @@ def main():
     if a.pause or a.resume:
         if a.resume:
             resume(tree)
-        elif not pause(tree):
+        elif not pause(tree, owner=args.owner):
             print("not quiet: a list is just starting or ending")
             return 1
         print("quiet" if a.pause else "goes on")
@@ -410,6 +420,9 @@ def main():
         print("starts at " + a.begin, flush=True)
         while time.time() < moment(a.begin):
             time.sleep(min(30, max(0.1, moment(a.begin) - time.time())))
+    if not lanes_running(tree):  # a lane that was stopped while paused leaves its mark: the next pause would take it for quiet
+        for m in glob.glob(os.path.join(tree, "build", "mutation", "PAUSED_lane*")):
+            os.remove(m)
     worst = 0
     for n in a.lists:
         if a.until and time.time() > moment(a.until):
