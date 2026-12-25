@@ -244,6 +244,14 @@ SplatterBlood(CPed *victimPed, CEntity *victim, CColPoint &point, eWeaponType we
 	}
 }
 
+static void
+ThrowOffFeet(CPed *victimPed, const CVector2D &posOffset)
+{
+	victimPed->bIsStanding = false;
+
+	victimPed->ApplyMoveForce(posOffset.x*-6.0f, posOffset.y*-6.0f, 5.0f);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -326,9 +334,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 				if ( victimPed->bIsStanding && cantStandup )
 				{
-					victimPed->bIsStanding = false;
-
-					victimPed->ApplyMoveForce(posOffset.x*-6.0f, posOffset.y*-6.0f, 5.0f);
+					ThrowOffFeet(victimPed, posOffset);
 				}
 				else
 					victimPed->ApplyMoveForce(posOffset.x*-2.0f, posOffset.y*-2.0f, 0.0f);
