@@ -204,6 +204,21 @@ GetBlipMode(const CVector &blipPos)
 }
 #endif
 
+static float
+GetRadarCentreAngle(void)
+{
+	float angle;
+	if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
+		angle = PI + FindPlayerHeading();
+#ifdef FIX_BUGS
+	else if (TheCamera.GetLookDirection() != LOOKING_FORWARD)
+		angle = FindPlayerHeading() - (PI + (TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].SourceBeforeLookBehind).Heading());
+#endif
+	else
+		angle = FindPlayerHeading() - (PI + TheCamera.GetForward().Heading());
+	return angle;
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -220,15 +235,7 @@ void CRadar::DrawBlips()
 #ifdef MENU_MAP
 		if (!CMenuManager::bMenuMapActive) {
 #endif
-			float angle;
-			if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
-				angle = PI + FindPlayerHeading();
-#ifdef FIX_BUGS
-			else if (TheCamera.GetLookDirection() != LOOKING_FORWARD)
-				angle = FindPlayerHeading() - (PI + (TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].SourceBeforeLookBehind).Heading());
-#endif
-			else
-				angle = FindPlayerHeading() - (PI + TheCamera.GetForward().Heading());
+			float angle = GetRadarCentreAngle();
 
 			DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, angle, 255);
 
