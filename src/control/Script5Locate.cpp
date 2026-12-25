@@ -23,10 +23,10 @@ IsStoppedLocatePlayerCommand(int32 command)
 	}
 }
 
-void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocatePlayerCommand(int32 command)
 {
-	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_PLAYER_ANY_MEANS_3D:
 	case COMMAND_LOCATE_PLAYER_ON_FOOT_3D:
@@ -40,6 +40,14 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocatePlayerCommand(command);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
 	if (IsStoppedLocatePlayerCommand(command)) {
