@@ -504,6 +504,19 @@ AccelerateWheelInAir(CAutomobile *car, int wheel, float acceleration)
 	}
 }
 
+static void
+UpdateWheelTimer(CAutomobile *car, int i)
+{
+	if(car->m_aSuspensionSpringRatio[i] < 1.0f)
+		car->m_aWheelTimer[i] = 4.0f;
+	else
+		car->m_aWheelTimer[i] = Max(car->m_aWheelTimer[i]-CTimer::GetTimeStep(), 0.0f);
+
+	if(car->m_aWheelTimer[i] > 0.0f){
+		CountWheelOnGround(car, i);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -819,14 +832,7 @@ CAutomobile::ProcessControl(void)
 		m_nDriveWheelsOnGround = 0;
 
 		for(i = 0; i < 4; i++){
-			if(m_aSuspensionSpringRatio[i] < 1.0f)
-				m_aWheelTimer[i] = 4.0f;
-			else
-				m_aWheelTimer[i] = Max(m_aWheelTimer[i]-CTimer::GetTimeStep(), 0.0f);
-
-			if(m_aWheelTimer[i] > 0.0f){
-				CountWheelOnGround(this, i);
-			}
+			UpdateWheelTimer(this, i);
 		}
 
 		float traction = FindTraction(this);
