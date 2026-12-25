@@ -2237,6 +2237,9 @@ ComputeZones(int32 a, int32 b)
 	CCullZones::aZones[1] = gSavedZones.zones[b];
 	CCullZones::NumCullZones = 2;
 	CCullZones::EntityIndicesUsed = 0;
+	// the finished file holds the same pairs, so without this nobody would notice if none were found
+	memset(CCullZones::aPointersToBigBuildingsForBuildings, 0xFF, sizeof(gSavedZones.buildings)); // all -1
+	memset(CCullZones::aPointersToBigBuildingsForTreadables, 0xFF, sizeof(gSavedZones.treadables));
 	CCullZones::BuildListForBigBuildings();
 	pTempArrayIndices = new uint16[NUM_TEMP_INDICES];
 	TempEntityIndicesUsed = 0;
