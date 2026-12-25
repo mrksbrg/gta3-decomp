@@ -1202,6 +1202,38 @@ DebugMenuRender(void)
 
 
 
+static void
+setArrowBackground(RwIm2DVertex *arrowVerts, const RwRect &r, RwCamera *cam, float recipz)
+{
+	RwIm2DVertexSetScreenX(&arrowVerts[0], r.x);
+	RwIm2DVertexSetScreenY(&arrowVerts[0], r.y-1);
+	RwIm2DVertexSetScreenZ(&arrowVerts[0], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&arrowVerts[0], RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetRecipCameraZ(&arrowVerts[0], recipz);
+	RwIm2DVertexSetIntRGBA(&arrowVerts[0], 132, 132, 132, 255);
+
+	RwIm2DVertexSetScreenX(&arrowVerts[1], r.x+r.w);
+	RwIm2DVertexSetScreenY(&arrowVerts[1], r.y-1);
+	RwIm2DVertexSetScreenZ(&arrowVerts[1], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&arrowVerts[1], RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetRecipCameraZ(&arrowVerts[1], recipz);
+	RwIm2DVertexSetIntRGBA(&arrowVerts[1], 132, 132, 132, 255);
+
+	RwIm2DVertexSetScreenX(&arrowVerts[2], r.x);
+	RwIm2DVertexSetScreenY(&arrowVerts[2], r.y+r.h+1);
+	RwIm2DVertexSetScreenZ(&arrowVerts[2], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&arrowVerts[2], RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetRecipCameraZ(&arrowVerts[2], recipz);
+	RwIm2DVertexSetIntRGBA(&arrowVerts[2], 132, 132, 132, 255);
+
+	RwIm2DVertexSetScreenX(&arrowVerts[3], r.x+r.w);
+	RwIm2DVertexSetScreenY(&arrowVerts[3], r.y+r.h+1);
+	RwIm2DVertexSetScreenZ(&arrowVerts[3], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&arrowVerts[3], RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetRecipCameraZ(&arrowVerts[3], recipz);
+	RwIm2DVertexSetIntRGBA(&arrowVerts[3], 132, 132, 132, 255);
+}
+
 void
 drawArrow(RwRect r, int direction, int style)
 {
@@ -1229,33 +1261,7 @@ drawArrow(RwRect r, int direction, int style)
 	}
 
 	if(style){
-		RwIm2DVertexSetScreenX(&arrowVerts[0], r.x);
-		RwIm2DVertexSetScreenY(&arrowVerts[0], r.y-1);
-		RwIm2DVertexSetScreenZ(&arrowVerts[0], RwIm2DGetNearScreenZ());
-		RwIm2DVertexSetCameraZ(&arrowVerts[0], RwCameraGetNearClipPlane(cam));
-		RwIm2DVertexSetRecipCameraZ(&arrowVerts[0], recipz);
-		RwIm2DVertexSetIntRGBA(&arrowVerts[0], 132, 132, 132, 255);
-
-		RwIm2DVertexSetScreenX(&arrowVerts[1], r.x+r.w);
-		RwIm2DVertexSetScreenY(&arrowVerts[1], r.y-1);
-		RwIm2DVertexSetScreenZ(&arrowVerts[1], RwIm2DGetNearScreenZ());
-		RwIm2DVertexSetCameraZ(&arrowVerts[1], RwCameraGetNearClipPlane(cam));
-		RwIm2DVertexSetRecipCameraZ(&arrowVerts[1], recipz);
-		RwIm2DVertexSetIntRGBA(&arrowVerts[1], 132, 132, 132, 255);
-
-		RwIm2DVertexSetScreenX(&arrowVerts[2], r.x);
-		RwIm2DVertexSetScreenY(&arrowVerts[2], r.y+r.h+1);
-		RwIm2DVertexSetScreenZ(&arrowVerts[2], RwIm2DGetNearScreenZ());
-		RwIm2DVertexSetCameraZ(&arrowVerts[2], RwCameraGetNearClipPlane(cam));
-		RwIm2DVertexSetRecipCameraZ(&arrowVerts[2], recipz);
-		RwIm2DVertexSetIntRGBA(&arrowVerts[2], 132, 132, 132, 255);
-
-		RwIm2DVertexSetScreenX(&arrowVerts[3], r.x+r.w);
-		RwIm2DVertexSetScreenY(&arrowVerts[3], r.y+r.h+1);
-		RwIm2DVertexSetScreenZ(&arrowVerts[3], RwIm2DGetNearScreenZ());
-		RwIm2DVertexSetCameraZ(&arrowVerts[3], RwCameraGetNearClipPlane(cam));
-		RwIm2DVertexSetRecipCameraZ(&arrowVerts[3], recipz);
-		RwIm2DVertexSetIntRGBA(&arrowVerts[3], 132, 132, 132, 255);
+		setArrowBackground(arrowVerts, r, cam, recipz);
 
 		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
 		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
