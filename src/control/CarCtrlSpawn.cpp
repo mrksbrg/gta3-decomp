@@ -410,6 +410,12 @@ AreAllAllowedCarsInUse()
 		CCarCtrl::NumMissionCars + CCarCtrl::NumLawEnforcerCars + CCarCtrl::NumRandomCars >= CCarCtrl::MaxNumberOfCarsInUse;
 }
 
+static bool
+IsMovingAway(const CVector2D &speedDifference, const CVector2D &distance)
+{
+	return speedDifference.x * distance.x + speedDifference.y * distance.y >= 0.0f;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -657,8 +663,7 @@ CCarCtrl::GenerateOneRandomCar()
 		delete pVehicle;
 		return;
 	}
-	if (speedDifferenceWithTarget.x * distanceToTarget.x +
-		speedDifferenceWithTarget.y * distanceToTarget.y >= 0.0f){
+	if (IsMovingAway(speedDifferenceWithTarget, distanceToTarget)){
 		delete pVehicle;
 		return;
 	}
