@@ -566,6 +566,25 @@ ChooseWhoFlees(void)
 	}
 }
 
+static void
+PutNewActorInWorld(void)
+{
+	CPed* pPed = new CCivilianPed(PEDTYPE_SPECIAL, CSceneEdit::m_nPedmodelId);
+	pPed->CharCreatedBy = MISSION_CHAR;
+	pPed->SetPosition(CSceneEdit::m_vecCurrentPosition);
+	pPed->SetOrientation(0.0f, 0.0f, 0.0f);
+	CWorld::Add(pPed);
+	pPed->bUsesCollision = false;
+	pPed->bAffectedByGravity = false;
+	for (int i = 0; i < CSceneEdit::NUM_ACTORS_IN_MOVIE; i++) {
+		if (CSceneEdit::pActors[i] == nil) {
+			CSceneEdit::m_nActor = i;
+			CSceneEdit::pActors[i] = pPed;
+			break;
+		}
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -599,20 +618,7 @@ void CSceneEdit::ProcessCommand(void)
 #endif
 				break;
 			}
-			CPed* pPed = new CCivilianPed(PEDTYPE_SPECIAL, m_nPedmodelId);
-			pPed->CharCreatedBy = MISSION_CHAR;
-			pPed->SetPosition(m_vecCurrentPosition);
-			pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(pPed);
-			pPed->bUsesCollision = false;
-			pPed->bAffectedByGravity = false;
-			for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-				if (pActors[i] == nil) {
-					m_nActor = i;
-					pActors[i] = pPed;
-					break;
-				}
-			}
+			PutNewActorInWorld();
 		}
 		else {
 			pActors[m_nActor]->SetPosition(m_vecCurrentPosition);
