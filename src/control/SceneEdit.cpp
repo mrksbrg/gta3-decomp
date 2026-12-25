@@ -470,6 +470,23 @@ ProcessMoveActorCommand(void)
 	}
 }
 
+static void
+ProcessCameraTargetCommand(void)
+{
+	if (!CSceneEdit::m_bActorSelected) {
+		CSceneEdit::SelectActor();
+		CSceneEdit::m_bCommandActive = true;
+	}
+	else {
+		TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity = CSceneEdit::pActors[CSceneEdit::m_nActor];
+		if (CPad::GetPad(1)->GetTriangleJustDown()) {
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_SET_CAMERA_TARGET;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActorId = CSceneEdit::m_nActor;
+			CSceneEdit::m_bCommandActive = false;
+		}
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -755,18 +772,7 @@ void CSceneEdit::ProcessCommand(void)
 		}
 		break;
 	case MOVIE_SET_CAMERA_TARGET:
-		if (!m_bActorSelected) {
-			SelectActor();
-			m_bCommandActive = true;
-		}
-		else {
-			TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity = pActors[m_nActor];
-			if (CPad::GetPad(1)->GetTriangleJustDown()) {
-				Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_SET_CAMERA_TARGET;
-				Movie[m_nNumMovieCommands++].m_nActorId = m_nActor;
-				m_bCommandActive = false;
-			}
-		}
+		ProcessCameraTargetCommand();
 		break;
 	case MOVIE_SELECT_CAMERA_MODE:
 		m_bCommandActive = false;
