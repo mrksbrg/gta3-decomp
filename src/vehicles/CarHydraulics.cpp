@@ -84,6 +84,13 @@ if(suspChange[wheel] > 1.0f)
 	suspChange[wheel] = 1.0f;
 }
 
+static void
+KeepLargestMove(const float &oldZ, const float &newZ, float &maxDelta)
+{
+if(Abs(newZ - oldZ) > Abs(maxDelta))
+	maxDelta = newZ - oldZ;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -278,8 +285,7 @@ CAutomobile::HydraulicControl(void)
 				pos.z += upperLimit;
 				specialColModel->lines[i].p0 = pos;
 				pos.z -= lineLength;
-				if(Abs(pos.z - specialColModel->lines[i].p1.z) > Abs(maxDelta))
-					maxDelta = pos.z - specialColModel->lines[i].p1.z;
+				KeepLargestMove(specialColModel->lines[i].p1.z, pos.z, maxDelta);
 				specialColModel->lines[i].p1 = pos;
 				m_aSuspensionSpringLength[i] = springLength;
 				m_aSuspensionLineLength[i] = lineLength;
@@ -316,8 +322,7 @@ CAutomobile::HydraulicControl(void)
 				pos.z += upperLimit;
 				specialColModel->lines[i].p0 = pos;
 				pos.z -= lineLength;
-				if(Abs(pos.z - specialColModel->lines[i].p1.z) > Abs(maxDelta))
-					maxDelta = pos.z - specialColModel->lines[i].p1.z;
+				KeepLargestMove(specialColModel->lines[i].p1.z, pos.z, maxDelta);
 				specialColModel->lines[i].p1 = pos;
 				m_aSuspensionSpringLength[i] = springLength;
 				m_aSuspensionLineLength[i] = lineLength;
