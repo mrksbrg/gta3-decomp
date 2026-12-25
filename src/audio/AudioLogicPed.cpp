@@ -102,6 +102,12 @@ RaiseVolumeIfDoorOpen(CAutomobile *veh, uint8 &Vol)
 	}
 }
 
+static bool
+IsDriving(CPed *ped)
+{
+	return ped->bInVehicle && ped->m_nPedState == PED_DRIVING;
+}
+
 void
 cAudioManager::ProcessPedHeadphones(cPedParams &params)
 {
@@ -117,7 +123,7 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 		return;
 
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-	if (ped->bInVehicle && ped->m_nPedState == PED_DRIVING) {
+	if (IsDriving(ped)) {
 		Vol = PED_HEADPHONES_IN_CAR_VOLUME;
 		veh = (CAutomobile *)ped->m_pMyVehicle;
 		if (veh && veh->IsCar()) {
