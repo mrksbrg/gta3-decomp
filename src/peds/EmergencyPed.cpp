@@ -484,17 +484,25 @@ CEmergencyPed::LookForAccident(CAccident *&nearestAccident, float &distToEmergen
 	}
 }
 
+static bool
+IsReactingToPlayer(CEmergencyPed *medic)
+{
+	if (!medic->bInVehicle && medic->IsPedInControl()) {
+		medic->ScanForThreats();
+		if (IsThreatenedByPlayer(medic)) {
+			ReactToThreat(medic);
+			return true;
+		}
+	}
+	return false;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
 	float distToEmergency;
-	if (!bInVehicle && IsPedInControl()) {
-		ScanForThreats();
-		if (IsThreatenedByPlayer(this)) {
-			ReactToThreat(this);
-			return;
-		}
-	}
+	if (IsReactingToPlayer(this))
+		return;
 
 	if (InVehicle()) {
 		if (m_pMyVehicle->IsCar() && m_objective != OBJECTIVE_LEAVE_CAR) {
