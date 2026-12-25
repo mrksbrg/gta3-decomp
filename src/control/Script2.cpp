@@ -169,6 +169,15 @@ int8 CRunningScript::PointCameraAtChar()
 	return 0;
 }
 
+int8 CRunningScript::SetFixedCameraPosition()
+{
+	CollectParameters(&m_nIp, 6);
+	TheCamera.SetCamPositionForFixedMode(
+		CVector(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2]),
+		CVector(*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5]));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -433,13 +442,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_IS_CAR_IN_AIR:
 		return IsCarInAir();
 	case COMMAND_SET_FIXED_CAMERA_POSITION:
-	{
-		CollectParameters(&m_nIp, 6);
-		TheCamera.SetCamPositionForFixedMode(
-			CVector(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2]),
-			CVector(*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5]));
-		return 0;
-	}
+		return SetFixedCameraPosition();
 	case COMMAND_POINT_CAMERA_AT_POINT:
 	{
 		CollectParameters(&m_nIp, 4);
