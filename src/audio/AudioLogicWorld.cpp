@@ -278,6 +278,17 @@ SetFrontEndPan(cAudioManager *audio, bool8 stereo)
 		audio->m_sQueueSample.m_nPan = 63;
 }
 
+static void
+PlaySecondChannelIfStereo(cAudioManager *audio, bool8 stereo, uint8 &iSound)
+{
+	if (stereo) {
+		audio->m_sQueueSample.m_nSampleIndex++;
+		audio->m_sQueueSample.m_nCounter = iSound++;
+		audio->m_sQueueSample.m_nPan = 127 - audio->m_sQueueSample.m_nPan;
+		audio->AddSampleToRequestedQueue();
+	}
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -443,12 +454,7 @@ cAudioManager::ProcessFrontEnd()
 		m_sQueueSample.m_bReverb = FALSE;
 		SET_SOUND_REFLECTION(FALSE);
 		AddSampleToRequestedQueue();
-		if (stereo) {
-			m_sQueueSample.m_nSampleIndex++;
-			m_sQueueSample.m_nCounter = iSound++;
-			m_sQueueSample.m_nPan = 127 - m_sQueueSample.m_nPan;
-			AddSampleToRequestedQueue();
-		}
+		PlaySecondChannelIfStereo(this, stereo, iSound);
 	}
 }
 
