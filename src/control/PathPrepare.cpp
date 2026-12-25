@@ -185,12 +185,51 @@ ForgetConnections(CPathFind *paths)
 		paths->m_pathNodes[i].unkBits = 0;
 }
 
-void
-CPathFind::PreparePathData(void)
+static void
+MarkRoadsForBlocks(CPathFind *paths)
 {
 	int i, j, k;
 	int numExtern, numIntern, numLanes;
 	float maxX, maxY;
+
+	// TODO: figure out what exactly is going on here
+	// Some roads seem to get a west/east flag
+	for(i = 0; i < paths->m_numMapObjects; i++){
+		numExtern = 0;
+		numIntern = 0;
+		numLanes = 0;
+		maxX = 0.0f;
+		maxY = 0.0f;
+		for(j = 0; j < 12; j++){
+			k = paths->m_mapObjects[i]->GetModelIndex()*12 + j;
+			if(InfoForTileCars[k].type == NodeTypeExtern){
+				numExtern++;
+				numLanes = Max(numLanes, InfoForTileCars[k].numLeftLanes + InfoForTileCars[k].numRightLanes);
+				maxX = Max(maxX, Abs(InfoForTileCars[k].x));
+				maxY = Max(maxY, Abs(InfoForTileCars[k].y));
+			}else if(InfoForTileCars[k].type == NodeTypeIntern)
+				numIntern++;
+		}
+
+		if(numIntern == 1 && numExtern == 2){
+			if(numLanes < 4){
+				if((i & 7) == 4){		// 1/8 probability
+					paths->m_objectFlags[i] |= UseInRoadBlock;
+					SetEastWestFlag(paths->m_objectFlags[i], maxX, maxY);
+				}
+			}else{
+				paths->m_objectFlags[i] |= UseInRoadBlock;
+				SetEastWestFlag(paths->m_objectFlags[i], maxX, maxY);
+			}
+		}
+	}
+}
+
+void
+CPathFind::PreparePathData(void)
+{
+	int i, j;
+	int numExtern, numIntern;
 	CTempNode *tempNodes;
 
 	printf("PreparePathData\n");
@@ -222,37 +261,7 @@ CPathFind::PreparePathData(void)
 		PreparePathDataForType(PATH_PED, tempNodes, InfoForTilePeds, 1.0f, DetachedNodesPeds, NUMDETACHED_PEDS);
 		m_numPedPathNodes = m_numPathNodes - m_numCarPathNodes;
 
-		// TODO: figure out what exactly is going on here
-		// Some roads seem to get a west/east flag
-		for(i = 0; i < m_numMapObjects; i++){
-			numExtern = 0;
-			numIntern = 0;
-			numLanes = 0;
-			maxX = 0.0f;
-			maxY = 0.0f;
-			for(j = 0; j < 12; j++){
-				k = m_mapObjects[i]->GetModelIndex()*12 + j;
-				if(InfoForTileCars[k].type == NodeTypeExtern){
-					numExtern++;
-					numLanes = Max(numLanes, InfoForTileCars[k].numLeftLanes + InfoForTileCars[k].numRightLanes);
-					maxX = Max(maxX, Abs(InfoForTileCars[k].x));
-					maxY = Max(maxY, Abs(InfoForTileCars[k].y));
-				}else if(InfoForTileCars[k].type == NodeTypeIntern)
-					numIntern++;
-			}
-
-			if(numIntern == 1 && numExtern == 2){
-				if(numLanes < 4){
-					if((i & 7) == 4){		// 1/8 probability
-						m_objectFlags[i] |= UseInRoadBlock;
-						SetEastWestFlag(m_objectFlags[i], maxX, maxY);
-					}
-				}else{
-					m_objectFlags[i] |= UseInRoadBlock;
-					SetEastWestFlag(m_objectFlags[i], maxX, maxY);
-				}
-			}
-		}
+		MarkRoadsForBlocks(this);
 
 		delete[] tempNodes;
 
