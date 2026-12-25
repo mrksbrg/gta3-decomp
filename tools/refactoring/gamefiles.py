@@ -102,6 +102,9 @@ def accept(game_dir, keep):
 
 def private(game_dir, folder):
     """A folder to play in that shares nothing with the game's folder. About 1.3 GB."""
+    a, b = (os.path.join(os.path.normcase(os.path.realpath(p)), "") for p in (game_dir, folder))
+    if a.startswith(b) or b.startswith(a):
+        raise RuntimeError("%s and %s: one holds the other" % (game_dir, folder))
     want = sum(v[0] for v in own(game_dir).values()) - sum(v[0] for v in own(folder).values()) if os.path.isdir(folder) else 2 << 30
     os.makedirs(os.path.join(folder, "harness_userfiles"), exist_ok=True)
     if shutil.disk_usage(folder).free < want + (LEAST << 30):

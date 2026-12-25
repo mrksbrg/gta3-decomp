@@ -984,6 +984,123 @@ class Series(unittest.TestCase):
                     os.chmod(os.path.join(folder, n), 0o600)
 
 
+class SeriesOfCases(unittest.TestCase):
+    """Recipe C: whole cases move to functions, and one split takes these out at the end."""
+    FILE, NEW, HEAD = "src/peds/Order.cpp", "src/peds/OrderCases.cpp", "src/peds/Ped.h"
+    F = "void\nCPed::%s(void)\n{\n\t%s\n}\n\n"
+    S = "static int\n%s(void)\n{\n\treturn 1;\n}\n\n"
+
+    def setUp(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, onerror=lambda f, path, e: (os.chmod(path, 0o600), f(path)))
+        self.dir = d
+        for a in (["init", "-q"], ["config", "user.name", "t"], ["config", "user.email", "t@t"], ["config", "core.autocrlf", "false"]):
+            self.git(*a)
+        S, F = self.S, self.F
+        self.start = S % "One" + S % "Two" + F % ("Stay", "Two();") + F % ("Order", "switch(m_o){ case 1: One(); case 2: Two(); }")
+        self.first = S % "One" + S % "Two" + F % ("Stay", "Two();") + F % ("DoOne", "One();") + F % ("Order", "switch(m_o){ case 1: DoOne(); case 2: Two(); }")
+        self.after = S % "Two" + F % ("Stay", "Two();") + F % ("Order", "switch(m_o){ case 1: DoOne(); case 2: Two(); }")
+        self.out = S % "One" + F % ("DoOne", "One();")
+        self.put(self.FILE, self.start)
+        self.put(self.HEAD, Members.HEAD)
+        self.put("src/peds/Other.cpp", "int x;\n")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "start")
+        for p in (mock.patch.object(machine, "REPO", d), mock.patch.object(guard, "REPO", d), mock.patch.object(machine, "LANE", "win")):
+            p.start()
+            self.addCleanup(p.stop)
+        self.sid = series.do_open(self.FILE, "cases CPed::Order", 3.69)["id"]
+
+    def git(self, *a):
+        return subprocess.run(["git"] + list(a), cwd=self.dir, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode()
+
+    def put(self, f, text):
+        os.makedirs(os.path.dirname(os.path.join(self.dir, f)), exist_ok=True)
+        identical.write(os.path.join(self.dir, f), text)
+
+    def ask(self, recipe, files=None, function="CPed::Order"):
+        return series.problem(self.sid, function, files or guard.changed_files(), recipe=recipe)
+
+    def commit(self, recipe):
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "step\n\nRecipe: %s\nSeries: %s" % (recipe, self.sid))
+
+    def case(self):
+        self.put(self.FILE, self.first)
+        self.assertIsNone(self.ask("C"))
+        self.commit("C")
+
+    def split(self):
+        self.put(self.FILE, self.after)
+        self.put(self.NEW, self.out)
+        self.assertIsNone(self.ask("S"))
+        self.commit("S")
+
+    def test_kept(self):
+        self.case()
+        self.split()
+        self.assertIn("has had its split", self.ask("C", [self.FILE]))
+        self.assertEqual(series.open_at("HEAD"), [self.sid])  # gate.py lets no branch pass with it
+        row = series.do_close([3.82, 9.1])
+        self.assertEqual((row["result"], row["steps"], row["end_score"]), ("kept", "2", "3.82 9.1"))
+        self.assertEqual(series.open_at("HEAD"), [])
+
+    def test_undone_with_its_split(self):
+        for score in ([3.69, 9.1], [3.5, 9.1], [3.82, 3.68]):
+            self.case()
+            self.split()
+            self.assertEqual(series.do_close(score)["result"], "undone", score)
+            self.assertEqual(open(os.path.join(self.dir, self.FILE)).read(), self.start)
+            self.assertFalse(os.path.exists(os.path.join(self.dir, self.NEW)))
+            self.sid = series.do_open(self.FILE, "cases CPed::Order", 3.69)["id"]
+
+    def test_without_the_split(self):
+        for steps in ((), (self.case,)):
+            for s in steps:
+                s()
+            with self.assertRaisesRegex(SystemExit, "exactly one split"):
+                series.do_close(4.0)
+        self.assertEqual(series.open_series()["id"], self.sid)
+        self.assertEqual(series.do_close(4.0, undo=True)["result"], "undone")
+        self.assertEqual(open(os.path.join(self.dir, self.FILE)).read(), self.start)
+
+    def test_the_split_moves_other_functions(self):
+        self.put(self.FILE, self.after)
+        self.put(self.NEW, self.out)
+        self.assertIn("no Recipe C step", self.ask("S"))
+        self.put(self.FILE, self.start)
+        os.remove(os.path.join(self.dir, self.NEW))
+        self.case()
+        stay, two = self.F % ("Stay", "Two();"), self.S % "Two"
+        for now, why in ((self.after.replace(stay, ""), "moves CPed::Stay, which no step"),
+                         (self.after.replace(two, ""), "moves Two, which .* still uses"),
+                         (self.first.replace(self.S % "One", ""), "leaves CPed::DoOne")):
+            self.put(self.FILE, now)
+            self.put(self.NEW, self.out)
+            self.assertRegex(self.ask("S"), why)
+        self.commit("S")  # a commit by hand: closing looks again
+        with self.assertRaisesRegex(SystemExit, "leaves CPed::DoOne"):
+            series.do_close([9.0, 9.0])
+
+    def test_steps_that_do_not_belong(self):
+        self.put(self.FILE, self.first)
+        self.assertIn("not CPed::Stay", self.ask("C", function="CPed::Stay"))
+        self.assertIn("not Recipe E", self.ask("E"))
+        self.assertIn("is for", self.ask("C", [self.FILE, "src/peds/Other.cpp"]))
+        self.assertIn("is open in", series.problem(None, "CPed::Order", [self.FILE], recipe="C"))
+        self.commit("C")
+        self.put(self.FILE, self.after)
+        self.assertIn("one new .cpp", self.ask("S"))
+        self.put(self.NEW, self.out)
+        self.assertIn("one new .cpp", self.ask("S", [self.FILE, self.NEW, "src/peds/Third.cpp"]))
+        self.assertIn("is for", self.ask("S", [self.FILE, self.NEW, "src/peds/Other.cpp"]))
+        self.commit("S")
+        self.put(self.FILE, self.after + "// x\n")
+        self.commit("C")
+        with self.assertRaisesRegex(SystemExit, "as its last step"):
+            series.do_close([9.0, 9.0])
+
+
 class SeriesWithMember(unittest.TestCase):
     """A class is declared in a header with another name than the file of the series."""
 
@@ -3182,7 +3299,7 @@ class Step(unittest.TestCase):
                                     before_after=lambda *a: texts, git=lambda *a: ""), \
                 mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: list(unready)), \
                 mock.patch.multiple(step.machine, WINDOWS=windows, REPLAYS_HERE=windows and here, build=lambda **k: (True, [], [])), \
-                mock.patch.object(step.series, "problem", lambda *a: None), \
+                mock.patch.object(step.series, "problem", lambda *a, **k: None), \
                 mock.patch.object(step.replayed, "check", lambda f: (list(lines), [], [step.replayed.Line(f, 1, "A::B", {"s1_seed1"}, "", "x")])), \
                 mock.patch.object(step.replayed, "few_noticed", lambda *a: few), \
                 mock.patch.object(step.splits, "check_split", lambda f: (None, "moved")), \
