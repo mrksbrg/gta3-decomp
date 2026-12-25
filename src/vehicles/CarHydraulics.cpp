@@ -152,6 +152,21 @@ SinkWhenCalm(CAutomobile *car)
 	}
 }
 
+static void
+ReactToBumps(CAutomobile *car, bool &setPrevRatio)
+{
+	if(car->m_hydraulicState < 20 && car->m_fVelocityChangeForAudio > 0.2f){
+		if(car->m_hydraulicState == 0){
+			KnockOutOfLowered(car);
+			setPrevRatio = true;
+		}else{
+			car->m_hydraulicState++;
+		}
+	}else if(car->m_hydraulicState != 0){	// must always be true
+		SinkWhenCalm(car);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -224,16 +239,7 @@ CAutomobile::HydraulicControl(void)
 		return;
 
 	bool setPrevRatio = false;
-	if(m_hydraulicState < 20 && m_fVelocityChangeForAudio > 0.2f){
-		if(m_hydraulicState == 0){
-			KnockOutOfLowered(this);
-			setPrevRatio = true;
-		}else{
-			m_hydraulicState++;
-		}
-	}else if(m_hydraulicState != 0){	// must always be true
-		SinkWhenCalm(this);
-	}
+	ReactToBumps(this, setPrevRatio);
 
 	if(CPad::GetPad(0)->HornJustDown()){
 		// Switch between normal and extended
