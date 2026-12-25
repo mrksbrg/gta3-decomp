@@ -322,6 +322,26 @@ HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 	ped->Say(SOUND_PED_DEFEND);
 }
 
+static bool
+FallsWhenHitLow(CPed *ped, uint8 direction)
+{
+#ifndef VC_PED_PORTS
+	if (direction == 2) {
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
+		return true;
+	}
+#else
+	if (direction == 2 && (!ped->IsPlayer() || ((CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f))) {
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
+		return true;
+	} else if (direction != 2 && !ped->IsPlayer() && (CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f) {
+		ped->SetFall(1000, ANIM_STD_KO_SHOT_STOMACH, false);
+		return true;
+	}
+#endif
+	return false;
+}
+
 static void
 HitStandingPed(CPed *ped, uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -331,20 +351,8 @@ HitStandingPed(CPed *ped, uint8 direction, uint8 hitLevel, uint8 unk)
 			ped->m_curFightMove = FIGHTMOVE_HITONFLOOR;
 			break;
 		case HITLEVEL_LOW:
-#ifndef VC_PED_PORTS
-			if (direction == 2) {
-				ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
+			if (FallsWhenHitLow(ped, direction))
 				return;
-			}
-#else
-			if (direction == 2 && (!ped->IsPlayer() || ((CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f))) {
-				ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
-				return;
-			} else if (direction != 2 && !ped->IsPlayer() && (CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f) {
-				ped->SetFall(1000, ANIM_STD_KO_SHOT_STOMACH, false);
-				return;
-			}	
-#endif
 			ped->m_curFightMove = FIGHTMOVE_HITBODY;
 			break;
 		case HITLEVEL_HIGH:
