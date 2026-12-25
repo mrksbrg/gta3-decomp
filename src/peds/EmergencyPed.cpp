@@ -41,6 +41,26 @@ CEmergencyPed::InRange(CPed *victim)
 	return true;
 }
 
+static void
+GoToSeekTarget(CEmergencyPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_SEEK_POS:
+			ped->Seek();
+			break;
+		case PED_SEEK_ENTITY:
+			if (ped->m_pSeekTarget) {
+				ped->m_vecSeekPos = ped->m_pSeekTarget->GetPosition();
+				ped->Seek();
+			} else {
+				ped->ClearSeek();
+			}
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CEmergencyPed::ProcessControl(void)
 {
@@ -57,21 +77,7 @@ CEmergencyPed::ProcessControl(void)
 		if (IsPedInControl() && m_moved.Magnitude() > 0.0f)
 			Avoid();
 
-		switch (m_nPedState) {
-			case PED_SEEK_POS:
-				Seek();
-				break;
-			case PED_SEEK_ENTITY:
-				if (m_pSeekTarget) {
-					m_vecSeekPos = m_pSeekTarget->GetPosition();
-					Seek();
-				} else {
-					ClearSeek();
-				}
-				break;
-			default:
-				break;
-		}
+		GoToSeekTarget(this);
 
 		switch (m_nPedType) {
 			case PEDTYPE_EMERGENCY:
