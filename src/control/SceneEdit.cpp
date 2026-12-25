@@ -352,6 +352,30 @@ ProcessGetInCommand(void)
 	}
 }
 
+static void
+ProcessDeleteActorCommand(void)
+{
+	CSceneEdit::SelectActor();
+	if (CSceneEdit::m_bActorSelected) {
+		CPopulation::RemovePed(CSceneEdit::pActors[CSceneEdit::m_nActor]);
+		CSceneEdit::m_nCurrentActor = 0;
+		--CSceneEdit::m_nNumActors;
+#ifdef FIX_BUGS
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+#else
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+#endif
+		CSceneEdit::SelectActor();
+		CSceneEdit::m_bCommandActive = false;
+	}
+	else if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -456,25 +480,7 @@ void CSceneEdit::ProcessCommand(void)
 		SelectActor();
 		break;
 	case MOVIE_DELETE_ACTOR:
-		SelectActor();
-		if (m_bActorSelected) {
-			CPopulation::RemovePed(pActors[m_nActor]);
-			m_nCurrentActor = 0;
-			--m_nNumActors;
-#ifdef FIX_BUGS
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-#else
-			m_nActor = -1;
-			pActors[m_nActor] = nil;
-#endif
-			SelectActor();
-			m_bCommandActive = false;
-		}
-		else if (CPad::GetPad(1)->GetCircleJustDown()) {
-			m_nActor = -1;
-			m_bCommandActive = false;
-		}
+		ProcessDeleteActorCommand();
 		break;
 	case MOVIE_NEW_VEHICLE:
 		if (m_nVehicle == -1) {
