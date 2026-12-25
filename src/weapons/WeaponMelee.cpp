@@ -186,6 +186,13 @@ FindSphereHit(CColModel *victimPedCol, const CVector &victimPedPos, const CVecto
 	}
 }
 
+static void
+AimLowAtLyingPed(CPed *victimPed, CColModel *&victimPedCol)
+{
+	if ( IsLyingLow(victimPed) )
+		victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -212,8 +219,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		bool collided = false;
 
 		CColModel *victimPedCol = &CTempColModels::ms_colModelPed1;
-		if ( IsLyingLow(victimPed) )
-			victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
+		AimLowAtLyingPed(victimPed, victimPedCol);
 
 
 		float victimPedRadius = victimPed->GetBoundRadius() + info->m_fRadius;
