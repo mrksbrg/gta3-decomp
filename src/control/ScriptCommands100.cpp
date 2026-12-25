@@ -56,6 +56,12 @@ LeaveVehicle(CPed *ped)
 	}
 }
 
+static bool
+IsEmergencyPedTypeRequested(void)
+{
+	return ScriptParams[0] == PEDTYPE_EMERGENCY || ScriptParams[0] == PEDTYPE_FIREMAN;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -389,7 +395,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CPed* ped;
 		if (ScriptParams[0] == PEDTYPE_COP)
 			ped = new CCopPed((eCopType)ScriptParams[1]);
-		else if (ScriptParams[0] == PEDTYPE_EMERGENCY || ScriptParams[0] == PEDTYPE_FIREMAN)
+		else if (IsEmergencyPedTypeRequested())
 			ped = new CEmergencyPed(ScriptParams[1]);
 		else
 			ped = new CCivilianPed((ePedType)ScriptParams[0], ScriptParams[1]);
