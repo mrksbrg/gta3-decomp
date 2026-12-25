@@ -297,6 +297,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 11:46 NOT IDENTICAL `98e56b3f7400fbd960dcd0243a3b429a898b2c39` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName: not the same code in src/audio/RadioDisplay.cpp: cMusicManager::DisplayRadioStationName differs
 - 2026-12-25 11:45 IDENTICAL `2e1132255224f41c8ef54683eea1461e24af46a3` refactor(PolRadio): simplify cAudioManager::InitialisePoliceRadioZones
 - 2026-12-25 11:45 NOT IDENTICAL `fcf2c5571bc8b2254dbcf32f0684b1c5f81a32b4` refactor(PolRadio): simplify cAudioManager::SetupCrimeReport: not the same code in src/audio/PolRadio.cpp: cAudioManager::PlaySuspectLastSeen differs; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is gone; SayNorthEast is new
 - 2026-12-25 11:45 IDENTICAL `d06e94231863af4159e0633bc1ff7c86d2a71048` refactor(PolRadio): simplify cAudioManager::InitialisePoliceRadioZones
