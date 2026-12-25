@@ -3562,6 +3562,15 @@ class Lanes(unittest.TestCase):
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2, the merged src/ is tree [0-9a-f]{40}\n" % tip)
         self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
+    def test_a_branch_that_the_shared_one_took_back(self):
+        self.git("update-ref", "refs/remotes/origin/master", self.git("rev-parse", "shared"))
+        self.lane("campaign/lap1-01", "one\n\n\n\n\nBAD\n")
+        self.git("checkout", "-q", "shared")
+        self.git("merge", "-q", "--no-ff", "--no-edit", "campaign/lap1-01")
+        self.git("revert", "--no-edit", "-m", "1", "HEAD")
+        code, _, played = self.combine("campaign/lap1-01")
+        self.assertEqual((code, played > 0), (1, True))  # it is played, and the fault in it is seen
+
     def test_the_merged_code_is_remembered(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
         self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
@@ -4265,9 +4274,87 @@ class Names(unittest.TestCase):
         self.assertTrue(self.go("Move()", "CPlayer::Move()", p=p))  # the own class: a class derived from it may override it
         self.assertFalse(self.go("Go()", "CPlayer::Go()"))
 
+    def test_virtual_in_another_class(self):
+        """`Stand` is virtual in a class that CPlayer has nothing to do with."""
+        self.assertFalse(self.go("Go()", "CPlayer::Go()", more="class COther\n{\n\tvirtual void Go(void);\n};\n"))
+        self.assertTrue(self.go("Go()", "CPlayer::Go()", h=self.H.replace("\tvoid Stand(void);", "\tvoid Stand(void);\n\tvirtual void\n\t\tGo(void);")))
+
     def test_unreadable_classes(self):
         for p in (self.P.replace("public CPed", "public List<CPed>"), self.P + self.P, self.P.replace("class CPlayer", "class CNobody")):
             self.assertTrue(self.go("Use(Roll)", "Use(CPed::Roll)", p=p))
+
+
+class IfAndElse(unittest.TestCase):
+    """`if(c) A` and `if(!c) B` against `if(c) A else B`: Graph.paired()."""
+    TWO = "void\nf(P *q, int n)\n{\n\tP *c = q->first;\n\tif(c){\n\t\tone(c->a);\n\t\tc->a = 1;\n\t}\n\tif(!c)\n\t\ttwo(n);\n\tthree(n);\n}\n"
+    ONE = TWO.replace("\tif(!c)\n", "\telse\n")
+
+    def differs(self, old, new, more=""):
+        import logic
+        import replayed
+        def git(*a, **k):
+            return more if a[0] == "grep" else None
+        with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]), mock.patch.object(logic.guard, "git", git):
+            return bool(logic.check(["a.cpp"], "old", "new"))
+
+    def test_both_ways(self):
+        for a, b in ((self.TWO, self.ONE), (self.ONE, self.TWO)):
+            self.assertFalse(self.differs(a, b))
+        turned = [t.replace("if(c)", "if(!c)", 1).replace("\tif(!c)\n\t\ttwo", "\tif(c)\n\t\ttwo") for t in (self.TWO, self.ONE)]
+        self.assertFalse(self.differs(*turned))
+        for t in ("int", "bool"):
+            self.assertFalse(self.differs(*[x.replace("P *c = q->first", t + " c = q->n").replace("c->a = 1;", "n = 1;").replace("one(c->a)", "one(n)") for x in (self.TWO, self.ONE)]))
+        left = [t.replace("c->a = 1;", "return;") for t in (self.TWO, self.ONE)]
+        self.assertFalse(self.differs(*left))
+        given = [t.replace("\tP *c = q->first;\n", "").replace("P *q", "P *c") for t in (self.TWO, self.ONE)]  # a parameter
+        self.assertFalse(self.differs(*given))
+
+    def test_what_may_change_it(self):
+        for what, a, b in (("set", "c->a = 1;", "c = nil;"), ("counted", "c->a = 1;", "c++;"), ("set in a condition", "c->a = 1;", "if((c = q->next) != nil) one(1);"),
+                           ("set in a loop", "c->a = 1;", "for(c = q; n; n--) one(1);"), ("address", "c->a = 1;", "Next(&c);"), ("address in brackets", "c->a = 1;", "Next(&(c));"),
+                           ("address earlier", "P *c = q->first;", "P *c = q->first; P **d = &c;"), ("address later", "three(n);", "three(n); Keep(&c);"),
+                           ("a reference", "P *c = q->first;", "P *c = q->first; P *&d = c;"), ("given to a reference", "c->a = 1;", "Next(c);"),
+                           ("given to a reference before", "P *c = q->first;", "P *c = q->first; Next(c);"), ("a reference parameter", "int n)\n{\n\tP *c = q->first;", "P *&c, int n)\n{"),
+                           ("static", "P *c =", "static P *c ="), ("no local", "P *c = q->first;", "one(1);"), ("volatile", "P *c =", "P *volatile c ="),
+                           ("a class", "P *c = q->first;", "Q c;"), ("a jump into A", "one(c->a);", "one(1); inside:"), ("a jump into B", "\t\ttwo(n);", "\t\t{ one(2); inside: two(n); }"),
+                           ("something between", "\tif(!c)", "\tfour(n);\n\tif(!c)"), ("another variable", "if(!c)", "if(!q)"), ("not turned", "if(!c)", "if(c)")):
+            two = self.TWO.replace(a, b, 1)
+            self.assertNotEqual(two, self.TWO, what)
+            one = two.replace("\tif(!c)\n", "\telse\n") if "if(!c)" in two and what != "something between" else self.ONE
+            head = "void Next(P *&p);\n"
+            self.assertTrue(self.differs(two, one, head) or self.differs(two, one, head) is None, what)
+
+    def test_a_test_that_reads_through_it(self):
+        for c in ("c->a", "*c", "c->a == 1", "(*c)", "g_c", "q[0]", "Is(c)"):
+            two = self.TWO.replace("if(c)", "if(%s)" % c).replace("if(!c)", "if(!(%s))" % c)
+            self.assertTrue(self.differs(two, two.replace("\tif(!(%s))\n" % c, "\telse\n")), c)
+
+    def test_in_a_switch(self):
+        two = "void\nf(int c, int n)\n{\n\tswitch(n){\n\tcase 1:\n\t\tif(c){\n\t\t\tone(1);\n\t\t%s}\n\t\tif(!c)\n\t\t\ttwo(n);\n\t\tbreak;\n\t}\n}\n"
+        for case, bad in (("", False), ("case 2:\n\t\t\tone(2);\n\t\t", True), ("switch(n){ case 3: one(3); }\n\t\t", False)):
+            self.assertEqual(self.differs(two % case, (two % case).replace("\t\tif(!c)\n", "\t\telse\n")), bad, case)
+
+    def test_a_reference_parameter_of_a_helper(self):
+        """The helper's c is a variable of the caller, which others may change."""
+        help_ = "static void\nHelp(P *&c, int n)\n{\n\tif(c)\n\t\tone(c->a);\n\t%s\n\t\ttwo(n);\n}\n\n"
+        rest = "void\nf(P *q, int n)\n{\n\tP *c = q->first;\n\tKeep(&c);\n\tHelp(c, n);\n}\n"
+        self.assertTrue(self.differs(help_ % "if(!c)" + rest, help_ % "else" + rest))
+
+    def test_executed_lines(self):
+        """The line of the second condition is executed whenever the first one leaves A by its end."""
+        import logic
+        import replayed
+        both = self.ONE, self.TWO
+        for (old, new), runs, count in ((both, lambda l: {"r1"}, True), (both, lambda l: {"r1"} if l < 9 else set(), False)):
+            lines = {}
+            with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]), mock.patch.object(logic.guard, "git", lambda *a, **k: None):
+                self.assertEqual(logic.check(["a.cpp"], "old", "new", runs_of=runs, lines=lines), [])
+            self.assertEqual(bool(lines.get(9) and lines[9][0]), count, lines)
+        # from two conditions to one: runs that reach the second condition say nothing of B
+        lines = {}
+        with mock.patch.object(replayed, "show", lambda commit, f: {"old": both[1], "new": both[0]}[commit]), mock.patch.object(logic.guard, "git", lambda *a, **k: None):
+            logic.check(["a.cpp"], "old", "new", runs_of=lambda l: {"r1"} if l < 10 else set(), lines=lines)
+        self.assertFalse(any(lines.get(10, [])), lines)
 
 
 class Harmless(unittest.TestCase):
