@@ -255,6 +255,14 @@ CGlass::FindFreePane(void)
 	return nil;
 }
 
+static void
+TurnPaneRandomly(CFallingGlassPane *pane)
+{
+	pane->m_vecTurn.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+	pane->m_vecTurn.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+	pane->m_vecTurn.z = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+}
+
 void
 CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
 								float moveSpeed, bool cracked, bool explosion)
@@ -328,9 +336,7 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 						pane->m_vecMoveSpeed += moveSpeed * dist;
 					}
 
-					pane->m_vecTurn.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
-					pane->m_vecTurn.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
-					pane->m_vecTurn.z = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+					TurnPaneRandomly(pane);
 
 					switch ( type )
 					{
