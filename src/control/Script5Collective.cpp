@@ -7,6 +7,13 @@
 #include "main.h"
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static void
+ForgetCollectiveMember(int i)
+{
+	CTheScripts::CollectiveArray[i].colIndex = -1;
+	CTheScripts::CollectiveArray[i].pedIndex = 0;
+}
+
 static bool
 IsWithinDistance2D(const CVector &pos, float X, float Y, float dX, float dY)
 {
@@ -62,8 +69,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
@@ -172,8 +178,7 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
@@ -250,8 +255,7 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
@@ -327,8 +331,7 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
@@ -422,8 +425,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
@@ -575,8 +577,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
@@ -592,8 +593,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
@@ -609,8 +609,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
@@ -626,8 +625,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
@@ -643,8 +641,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
