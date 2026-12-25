@@ -431,6 +431,18 @@ IsSentByMission(const CPed *ped, const bool &isMissionChar)
 	return isMissionChar && (ped->m_nPedState == PED_SEEK_POS || ped->m_nPedState == PED_SEEK_ENTITY);
 }
 
+static void
+PassOnMission(CPed *ped, CPed *collideWith, int waitTime)
+{
+	if (collideWith->m_nMoveState != PEDMOVE_STILL
+		&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled())) {
+		float seekPosDist = (ped->GetPosition() - ped->m_vecSeekPos).MagnitudeSqr2D();
+		LetNearestCrossFirst(ped, collideWith, seekPosDist, waitTime);
+	} else if (collideWith->m_nMoveState == PEDMOVE_STILL) {
+		ped->SetDirectionToWalkAroundObject(collideWith);
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -466,14 +478,7 @@ CPed::CollideWithPed(CPed *collideWith)
 					if (GivesWayTo(collideWith, weAreMissionChar, heIsMissionChar)) {
 
 						if (IsSentByMission(this, weAreMissionChar)) {
-
-							if (collideWith->m_nMoveState != PEDMOVE_STILL
-								&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled())) {
-								float seekPosDist = (GetPosition() - m_vecSeekPos).MagnitudeSqr2D();
-								LetNearestCrossFirst(this, collideWith, seekPosDist, waitTime);
-							} else if (collideWith->m_nMoveState == PEDMOVE_STILL) {
-								SetDirectionToWalkAroundObject(collideWith);
-							}
+							PassOnMission(this, collideWith, waitTime);
 						} else {
 							WalkAroundOrStepAside(this, collideWith, weAreMissionChar);
 						}
