@@ -54,6 +54,23 @@ PayProstitute(CPed *prostitute, CVehicle *veh)
 	}
 }
 
+static void
+LeaveSeat(CPed *ped, CVehicle *veh)
+{
+	if (veh->pDriver == ped) {
+		veh->RemoveDriver();
+#ifndef FIX_BUGS // RemoveDriver does it anyway
+		veh->SetStatus(STATUS_ABANDONED);
+#endif
+		if (veh->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
+			veh->m_nDoorLock = CARLOCK_UNLOCKED;
+		if (ped->m_nPedType == PEDTYPE_COP && veh->IsLawEnforcementVehicle())
+			veh->ChangeLawEnforcerState(false);
+	} else {
+		veh->RemovePassenger(ped);
+	}
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -156,18 +173,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 			PayProstitute(ped, veh);
 		}
 		veh->m_nGettingOutFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
-		if (veh->pDriver == ped) {
-			veh->RemoveDriver();
-#ifndef FIX_BUGS // RemoveDriver does it anyway
-			veh->SetStatus(STATUS_ABANDONED);
-#endif
-			if (veh->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
-				veh->m_nDoorLock = CARLOCK_UNLOCKED;
-			if (ped->m_nPedType == PEDTYPE_COP && veh->IsLawEnforcementVehicle())
-				veh->ChangeLawEnforcerState(false);
-		} else {
-			veh->RemovePassenger(ped);
-		}
+		LeaveSeat(ped, veh);
 
 		if (veh->bIsBus && !veh->IsUpsideDown() && !veh->IsOnItsSide()) {
 			float angleAfterExit;
