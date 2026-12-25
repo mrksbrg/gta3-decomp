@@ -322,6 +322,43 @@ HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 	ped->Say(SOUND_PED_DEFEND);
 }
 
+static void
+HitStandingPed(CPed *ped, uint8 direction, uint8 hitLevel, uint8 unk)
+{
+	ped->Say(SOUND_PED_DEFEND);
+	switch (hitLevel) {
+		case HITLEVEL_GROUND:
+			ped->m_curFightMove = FIGHTMOVE_HITONFLOOR;
+			break;
+		case HITLEVEL_LOW:
+#ifndef VC_PED_PORTS
+			if (direction == 2) {
+				ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
+				return;
+			}
+#else
+			if (direction == 2 && (!ped->IsPlayer() || ((CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f))) {
+				ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
+				return;
+			} else if (direction != 2 && !ped->IsPlayer() && (CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f) {
+				ped->SetFall(1000, ANIM_STD_KO_SHOT_STOMACH, false);
+				return;
+			}	
+#endif
+			ped->m_curFightMove = FIGHTMOVE_HITBODY;
+			break;
+		case HITLEVEL_HIGH:
+			ReactToHit(ped, direction, unk, FIGHTMOVE_HITHEAD);
+			break;
+		default:
+			ReactToHit(ped, direction, unk, FIGHTMOVE_HITCHEST);
+			break;
+	}
+	StayDownWhenHit(ped);
+
+	ShowHitMove(ped);
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -333,38 +370,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 		if (IsRunningWhenHit(this)) {
 			HitRunningPed(this, direction, hitLevel);
 		} else {
-			Say(SOUND_PED_DEFEND);
-			switch (hitLevel) {
-				case HITLEVEL_GROUND:
-					m_curFightMove = FIGHTMOVE_HITONFLOOR;
-					break;
-				case HITLEVEL_LOW:
-#ifndef VC_PED_PORTS
-					if (direction == 2) {
-						SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
-						return;
-					}
-#else
-					if (direction == 2 && (!IsPlayer() || ((CGeneral::GetRandomNumber() & 1) && m_fHealth < 30.0f))) {
-						SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
-						return;
-					} else if (direction != 2 && !IsPlayer() && (CGeneral::GetRandomNumber() & 1) && m_fHealth < 30.0f) {
-						SetFall(1000, ANIM_STD_KO_SHOT_STOMACH, false);
-						return;
-					}	
-#endif
-					m_curFightMove = FIGHTMOVE_HITBODY;
-					break;
-				case HITLEVEL_HIGH:
-					ReactToHit(this, direction, unk, FIGHTMOVE_HITHEAD);
-					break;
-				default:
-					ReactToHit(this, direction, unk, FIGHTMOVE_HITCHEST);
-					break;
-			}
-			StayDownWhenHit(this);
-
-			ShowHitMove(this);
+			HitStandingPed(this, direction, hitLevel, unk);
 		}
 	}
 }

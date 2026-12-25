@@ -2690,3 +2690,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::Attack,src/peds/PedAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAttack.cpp: CPed::Attack differs
 2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: CPed::StartFightDefend differs
 2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: HitRunningPed is new; CPed::StartFightDefend differs; CPed::StartFightDefend is gone
+2026-12-25,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightHit.cpp: HitStandingPed is new; CPed::StartFightDefend differs; ReactToHit is gone
