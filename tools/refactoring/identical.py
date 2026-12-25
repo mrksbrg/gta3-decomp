@@ -740,7 +740,7 @@ def age(folder):
         return 0
 
 
-def prune(keep=6, unused=0):
+def prune(keep=6, unused=3600):
     """Deletes this tool's oldest source folders, those that nothing has asked for in so many seconds, and
     then what no folder is joined to."""
     if os.path.isdir(WORK):

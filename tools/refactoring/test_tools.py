@@ -3784,7 +3784,7 @@ class Space(unittest.TestCase):
         with mock.patch.object(identical, "WORK", self.base):
             identical.prune(1, 2500)
             self.assertEqual([0, 1, 2], left())
-            identical.prune(2)
+            identical.prune(2, 0)
             self.assertEqual([0, 1], left())
 
     @unittest.skipUnless(machine.WINDOWS, "joints are made on Windows only")
@@ -3799,11 +3799,11 @@ class Space(unittest.TestCase):
                     self.assertEqual(identical.read(folder, f), guard.git("show", "%s:%s" % (commit, f)).replace("\r\n", "\n"))
             os.makedirs(os.path.join(root, "build"))  # the compiler is started there
             parts = {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d.startswith("part_")}
-            identical.prune(0)
+            identical.prune(0, 0)
             self.assertEqual(parts, {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base)})  # only the joints are gone
             for d in parts:
                 os.utime(os.path.join(self.base, d), (1, 1))
-            identical.prune(0)
+            identical.prune(0, 0)
             self.assertEqual([], os.listdir(self.base))
 
     def test_nearly_full(self):
