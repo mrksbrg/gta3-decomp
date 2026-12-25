@@ -162,6 +162,12 @@ ShowMarkerForDebugging(int blipId, const CVector &pos, uint32 color)
 	}
 }
 
+static bool
+HasVisibleBlip(int blipId)
+{
+	return CRadar::ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY;
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -231,7 +237,7 @@ void CRadar::DrawBlips()
 						if (blipEntity) {
 							uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
 							ShowMarkerForDebugging(blipId, blipEntity->GetPosition(), color);
-							if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
+							if (HasVisibleBlip(blipId)) {
 								float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
 								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
 									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
@@ -259,7 +265,7 @@ void CRadar::DrawBlips()
 
 						uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
 						ShowMarkerForDebugging(blipId, ms_RadarTrace[blipId].m_vecPos, color);
-						if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
+						if (HasVisibleBlip(blipId)) {
 							float dist = FindPlaceOnRadar(ms_RadarTrace[blipId].m_vec2DPos, in, out);
 							if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
 								DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
@@ -315,7 +321,7 @@ void CRadar::DrawBlips()
 						if (blipEntity) {
 							uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
 							ShowMarkerForDebugging(blipId, blipEntity->GetPosition(), color);
-							if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
+							if (HasVisibleBlip(blipId)) {
 								float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
 								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
 									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
@@ -355,7 +361,7 @@ void CRadar::DrawBlips()
 
 						uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
 						ShowMarkerForDebugging(blipId, ms_RadarTrace[blipId].m_vecPos, color);
-						if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
+						if (HasVisibleBlip(blipId)) {
 							float dist = FindPlaceOnRadar(ms_RadarTrace[blipId].m_vec2DPos, in, out);
 							if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
 								DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
