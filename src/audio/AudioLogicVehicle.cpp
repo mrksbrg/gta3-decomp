@@ -830,6 +830,19 @@ FindAccelerateState(CAutomobile *automobile)
 	return Pads[0].GetAccelerate();
 }
 
+static void
+StartUnusedChannel(cAudioManager *audio, uint32 channel, bool8 channelUsed)
+{
+	if (!channelUsed) {
+#if GTA_VERSION >= GTA3_PC_10
+		SampleManager.SetChannelReverbFlag(channel, audio->m_bDynamicAcousticModelingStatus != FALSE);
+#else
+		SampleManager.SetChannelReverbFlag(channel, TRUE);
+#endif
+		SampleManager.StartChannel(channel);
+	}
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -970,14 +983,7 @@ PlayCruising:
 #else
 				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq);
 #endif
-				if (!channelUsed) {
-#if GTA_VERSION >= GTA3_PC_10
-					SampleManager.SetChannelReverbFlag(CHANNEL_PLAYER_VEHICLE_ENGINE, m_bDynamicAcousticModelingStatus != FALSE);
-#else
-					SampleManager.SetChannelReverbFlag(CHANNEL_PLAYER_VEHICLE_ENGINE, TRUE);
-#endif
-					SampleManager.StartChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
-				}
+				StartUnusedChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, channelUsed);
 			}
 		}
 	} else {
