@@ -90,6 +90,18 @@ IsDoorOpenOrMissing(CAutomobile *veh, int32 i)
 	return !veh->IsDoorClosed((eDoors)i) || veh->IsDoorMissing((eDoors)i);
 }
 
+static void
+RaiseVolumeIfDoorOpen(CAutomobile *veh, uint8 &Vol)
+{
+	for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
+		if (!(IsDoorOpenOrMissing(veh, i)))
+			continue;
+
+		Vol = PED_HEADPHONES_VOLUME;
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessPedHeadphones(cPedParams &params)
 {
@@ -109,13 +121,7 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 		Vol = PED_HEADPHONES_IN_CAR_VOLUME;
 		veh = (CAutomobile *)ped->m_pMyVehicle;
 		if (veh && veh->IsCar()) {
-			for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
-				if (!(IsDoorOpenOrMissing(veh, i)))
-					continue;
-
-				Vol = PED_HEADPHONES_VOLUME;
-				break;
-			}
+			RaiseVolumeIfDoorOpen(veh, Vol);
 		}
 	} else
 		Vol = PED_HEADPHONES_VOLUME;
