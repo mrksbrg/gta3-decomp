@@ -1224,6 +1224,55 @@ DucksOnTheSpot(CPed *ped)
 	return false;
 }
 
+bool
+CPed::EnterCarAsDriver(CVector &distWithTarget)
+{
+	if (!m_carInObjective || bInVehicle) {
+		FinishEnteringCar(this);
+	} else {
+		if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds()) {
+			SetMoveState(PEDMOVE_STILL);
+			return true;
+		}
+		if (IsPedInControl()) {
+			if (m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+				if (distWithTarget.Magnitude() < 20.0f) {
+					RestorePreviousObjective();
+					RestorePreviousState();
+					return false;
+				}
+				if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+					RideWithOtherHunter(this);
+				}
+			} else if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+				RideAlongIfDriven(this);
+			}
+			if (m_carInObjective->IsUpsideDown() && m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
+				RestorePreviousObjective();
+				RestorePreviousState();
+				return false;
+			}
+			SeekCarOrBoat(this);
+
+			if (m_carInObjective && m_carInObjective->m_fHealth > 0.0f) {
+				distWithTarget = m_carInObjective->GetPosition() - GetPosition();
+				if (!bInVehicle) {
+					if (nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
+						GiveUpFarCar(this);
+					}
+				}
+			} else if (!bInVehicle) {
+				RestorePreviousObjective();
+				RestorePreviousState();
+				if (IsPedInControl())
+					m_pMyVehicle = nil;
+			}
+		}
+	}
+
+	return true;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1492,51 +1541,9 @@ CPed::ProcessObjective(void)
 			// fall through
 		}
 		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-		{
-			if (!m_carInObjective || bInVehicle) {
-				FinishEnteringCar(this);
-			} else {
-				if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds()) {
-					SetMoveState(PEDMOVE_STILL);
-					break;
-				}
-				if (IsPedInControl()) {
-					if (m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-						if (distWithTarget.Magnitude() < 20.0f) {
-							RestorePreviousObjective();
-							RestorePreviousState();
-							return;
-						}
-						if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-							RideWithOtherHunter(this);
-						}
-					} else if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-						RideAlongIfDriven(this);
-					}
-					if (m_carInObjective->IsUpsideDown() && m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
-						RestorePreviousObjective();
-						RestorePreviousState();
-						return;
-					}
-					SeekCarOrBoat(this);
-
-					if (m_carInObjective && m_carInObjective->m_fHealth > 0.0f) {
-						distWithTarget = m_carInObjective->GetPosition() - GetPosition();
-						if (!bInVehicle) {
-							if (nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
-								GiveUpFarCar(this);
-							}
-						}
-					} else if (!bInVehicle) {
-						RestorePreviousObjective();
-						RestorePreviousState();
-						if (IsPedInControl())
-							m_pMyVehicle = nil;
-					}
-				}
-			}
+			if (!EnterCarAsDriver(distWithTarget))
+				return;
 			break;
-		}
 		case OBJECTIVE_DESTROY_CAR:
 		{
 			if (!m_carInObjective) {
