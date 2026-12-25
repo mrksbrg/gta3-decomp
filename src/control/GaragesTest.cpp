@@ -89,18 +89,24 @@ IsSphereOutsideMargin(CGarage *pGarage, CVector pos, float radius, float fMargin
 		pos.z + radius < pGarage->m_fZ1 - fMargin || pos.z - radius > pGarage->m_fZ2 + fMargin;
 }
 
+static bool
+IsAnySphereOutsideMargin(CGarage *garage, CEntity *pEntity, CColModel *pColModel, float fMargin)
+{
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		if (IsSphereOutsideMargin(garage, pos, radius, fMargin))
+			return true;
+	}
+	return false;
+}
+
 bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
 {
 	if (IsCentreOutside(this, pEntity, fMargin))
 		return false;
 	CColModel* pColModel = pEntity->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereOutsideMargin(this, pos, radius, fMargin))
-			return false;
-	}
-	return true;
+	return !IsAnySphereOutsideMargin(this, pEntity, pColModel, fMargin);
 }
 
 static bool
