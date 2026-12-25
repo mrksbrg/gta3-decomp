@@ -837,6 +837,15 @@ SetDefaultResolution(void)
 	}
 }
 
+static void
+PlayTitles(int cmdShow)
+{
+	if ( CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN )
+		PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
+	else
+		PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1138,10 +1147,7 @@ WinMain(HINSTANCE instance,
 						CoUninitialize();
 #endif
 						
-						if ( CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN )
-							PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
-						else
-							PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
+						PlayTitles(cmdShow);
 						
 						gGameState = GS_INTRO_MPEG;
 						TRACE("gGameState = GS_INTRO_MPEG;");
