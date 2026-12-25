@@ -173,20 +173,47 @@ IsSecondOrThirdZoneOfShoresideVale(uint32 sampleIndex, CZone *zone)
 	       (strcmp(zone->name, SubZo2Label) == 0 || strcmp(zone->name, SubZo3Label) == 0);
 }
 
-bool8
-cAudioManager::SetupCrimeReport()
+static void
+AddPlaceInZone(cAudioManager *audio, CZone *zone, const CVector &pos)
 {
-	int16 audioZoneId;
-	CZone *zone;
 	float rangeX;
 	float rangeY;
 	float halfX;
 	float halfY;
 	float quarterX;
 	float quarterY;
+	bool8 processed = FALSE;
+
+	rangeX = zone->maxx - zone->minx;
+	rangeY = zone->maxy - zone->miny;
+	halfX = 0.5f * rangeX + zone->minx;
+	halfY = 0.5f * rangeY + zone->miny;
+	quarterX = 0.25f * rangeX;
+	quarterY = 0.25f * rangeY;
+
+	if (pos.y > halfY + quarterY) {
+		audio->m_sPoliceRadioQueue.Add(SFX_NORTH);
+		processed = TRUE;
+	} else if (pos.y < halfY - quarterY) {
+		audio->m_sPoliceRadioQueue.Add(SFX_SOUTH);
+		processed = TRUE;
+	}
+
+	if (pos.x > halfX + quarterX)
+		audio->m_sPoliceRadioQueue.Add(SFX_EAST);
+	else if (pos.x < halfX - quarterX)
+		audio->m_sPoliceRadioQueue.Add(SFX_WEST);
+	else if (!processed)
+		audio->m_sPoliceRadioQueue.Add(SFX_CENTRAL);
+}
+
+bool8
+cAudioManager::SetupCrimeReport()
+{
+	int16 audioZoneId;
+	CZone *zone;
 	int i;
 	uint32 sampleIndex;
-	bool8 processed = FALSE;
 
 	if (MusicManager.m_nMusicMode == MUSICMODE_CUTSCENE) return FALSE;
 
@@ -212,27 +239,7 @@ cAudioManager::SetupCrimeReport()
 					m_sPoliceRadioQueue.Add(SFX_NORTH);
 					m_sPoliceRadioQueue.Add(SFX_EAST);
 				} else {
-					rangeX = zone->maxx - zone->minx;
-					rangeY = zone->maxy - zone->miny;
-					halfX = 0.5f * rangeX + zone->minx;
-					halfY = 0.5f * rangeY + zone->miny;
-					quarterX = 0.25f * rangeX;
-					quarterY = 0.25f * rangeY;
-
-					if (m_aCrimes[i].position.y > halfY + quarterY) {
-						m_sPoliceRadioQueue.Add(SFX_NORTH);
-						processed = TRUE;
-					} else if (m_aCrimes[i].position.y < halfY - quarterY) {
-						m_sPoliceRadioQueue.Add(SFX_SOUTH);
-						processed = TRUE;
-					}
-
-					if (m_aCrimes[i].position.x > halfX + quarterX)
-						m_sPoliceRadioQueue.Add(SFX_EAST);
-					else if (m_aCrimes[i].position.x < halfX - quarterX)
-						m_sPoliceRadioQueue.Add(SFX_WEST);
-					else if (!processed)
-						m_sPoliceRadioQueue.Add(SFX_CENTRAL);
+					AddPlaceInZone(this, zone, m_aCrimes[i].position);
 
 					m_sPoliceRadioQueue.Add(sampleIndex);
 					m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
