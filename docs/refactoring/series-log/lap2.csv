@@ -498,4 +498,4 @@ lap2-496,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 23:47
 lap2-497,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 23:53,e71bbca5a1,6.06,2,2026-12-25 23:56,30e1a23b4a,6.51 8.93,kept
 lap2-498,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-26 00:00,4d84972fe6,6.51,4,2026-12-26 00:01,dd1ce36754,7.18,kept
 lap2-499,src/peds/PedCarObjective.cpp,smell smell CPed::EnterCarAsDriver is bumpy and nested,2026-12-26 00:02,431d754909,7.66,2,2026-12-26 00:02,33ad2deb71,8.41,kept
-lap2-500,src/peds/PedMugObjective.cpp,smell smell CPed::MugVictim is nested,2026-12-26 00:03,285a660d39,8.93,,,,,open
+lap2-500,src/peds/PedMugObjective.cpp,smell smell CPed::MugVictim is nested,2026-12-26 00:03,285a660d39,8.93,1,2026-12-26 00:04,7edf7f86c8,9.53,kept
