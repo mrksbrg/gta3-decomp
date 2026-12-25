@@ -4,7 +4,7 @@
     python tools/replay_harness/measure.py COMMIT --worktree FOLDER --out FOLDER [--built]
 
 Builds COMMIT with coverage in the worktree, with the harness of campaign/win-01, plays every run
-of the coverage map and writes docs/refactoring/covmap-newer.json.gz and covregions-newer.json.gz.
+of the coverage map and writes covmap-newer, covregions-newer and covbranches-newer.json.gz in docs/refactoring.
 replayed.py starts from them for every version that contains COMMIT, instead of following each line
 from the first map (tested.SOURCE) through all commits since. The first map stays: the choice of
 runs, the mutation tests and older versions go by it.
@@ -29,6 +29,7 @@ import guard  # noqa: E402
 import machine  # noqa: E402
 import new_runs  # noqa: E402
 import replayed  # noqa: E402
+import ways  # noqa: E402
 
 
 def build(worktree, commit):
@@ -116,7 +117,19 @@ def main():
                 if mask != "0":
                     e["runs"][run] = mask
     regions = json.load(open(os.path.join(out, "regions.json")))
-    for path, data in ((replayed.NEWER[0], {"commit": commit, "patched": a.patched, "otherwise": odd, "runs": runs, "files": files}), (replayed.NEWER[1], {"commit": commit, "files": regions})):
+    went = {}
+    for run in runs:
+        for path, functions in json.load(open(covmap.ways_of(os.path.join(out, run + ".json")))).items():
+            if path in gate.HARNESS:
+                continue
+            for name, (places, mask) in functions.items():
+                e = went.setdefault(path, {}).setdefault(name, [places, {}])
+                if e[0] != places:
+                    raise SystemExit("%s: other conditions in %s of %s" % (run, name, path))
+                if mask != "0":
+                    e[1][run] = mask
+    for path, data in ((ways.FILE, {"commit": commit, "files": went}),
+                       (replayed.NEWER[0], {"commit": commit, "patched": a.patched, "otherwise": odd, "runs": runs, "files": files}), (replayed.NEWER[1], {"commit": commit, "files": regions})):
         with open(path, "wb") as fh:
             fh.write(gzip.compress(json.dumps(data, sort_keys=True, separators=(",", ":")).encode(), 9))
     print("%d files, %d functions, %d executed" % (len(files), sum(map(len, files.values())), sum(bool(e["runs"]) for f in files.values() for e in f.values())))

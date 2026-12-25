@@ -386,6 +386,15 @@ IsClosedToCar(int16 lanesOnCurrentRoad, CVehicleModelInfo *pModelInfo)
 	return lanesOnCurrentRoad == 0 || pModelInfo->m_vehicleType == VEHICLE_TYPE_BIKE;
 }
 
+static void
+AddCarToTraffic(CAutomobile *pVehicle, int carClass)
+{
+	AddCarWithOccupants(pVehicle, carClass);
+	MakeSomeDriversReckless(pVehicle);
+	if (carClass == CCarCtrl::COPS)
+		CCarCtrl::LastTimeLawEnforcerCreated = CTimer::GetTimeInMilliseconds();
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -641,8 +650,5 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	}
 	pVehicleModel->AvoidSameVehicleColour(&pVehicle->m_currentColour1, &pVehicle->m_currentColour2);
-	AddCarWithOccupants(pVehicle, carClass);
-	MakeSomeDriversReckless(pVehicle);
-	if (carClass == COPS)
-		LastTimeLawEnforcerCreated = CTimer::GetTimeInMilliseconds();
+	AddCarToTraffic(pVehicle, carClass);
 }

@@ -34,6 +34,7 @@ import cppscan  # noqa: E402
 import early  # noqa: E402
 import fields  # noqa: E402
 import guard  # noqa: E402
+import names  # noqa: E402
 import reach  # noqa: E402
 import splits  # noqa: E402
 
@@ -508,7 +509,7 @@ def simpler(t, owners):
             x, last = t[i], out[-1] if out else ""
             if x == "this" and t[i + 1:i + 2] == ["->"]:
                 i += 2
-            elif x in owners and t[i + 1:i + 2] == ["::"] and last != "::":
+            elif t[i + 1:i + 2] == ["::"] and last != "::" and word(x) and (owners.leaves_out(x, t[i + 2:i + 4]) if isinstance(owners, names.Owners) else x in owners):
                 i += 2
             elif x == "::" and not word(last or "("):
                 i += 1
@@ -1250,6 +1251,8 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
                 found[short].append(k)
         return {s: known(ks[0], functions) for s, ks in found.items() if len(ks) == 1 and isinstance(known(ks[0], functions), Known)}
 
+    whose = functools.lru_cache(None)(lambda o: names.owners(o, base, tip)) if not texts_of else lambda o: o
+
     def differs(j, k):
         f, g = known(j, old), known(k, new)
         for x in (f, g):
@@ -1257,7 +1260,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
                 return "cannot be read: %s" % x
         if f.kind != g.kind:
             return "returns %s, not %s" % (g.kind, f.kind)
-        owners = {x for x in (f.owner.split("::")[-1], g.owner.split("::")[-1]) if x}
+        owners = whose(frozenset(x for x in (f.owner.split("::")[-1], g.owner.split("::")[-1]) if x))
         if f.name == g.name and [p[1] for p in f.parameters] == [p[1] for p in g.parameters]:
             same = [(p[0], q[0]) for p, q in zip(f.parameters, g.parameters) if p[0] and q[0]]
         else:

@@ -75,6 +75,18 @@ UseCarPanelForLightHit(uint16 &s1, float &ratio)
 	}
 }
 
+static void
+ChooseSurfaces(const cAudioCollision &col, int32 i, uint16 &s1, uint16 &s2)
+{
+	if(i) {
+		s1 = col.m_bSurface2;
+		s2 = col.m_bSurface1;
+	} else {
+		s1 = col.m_bSurface1;
+		s2 = col.m_bSurface2;
+	}
+}
+
 void
 cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 {
@@ -87,13 +99,7 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 	static uint16 counter = 28;
 
 	for(int32 i = 0; i < 2; i++) {
-		if(i) {
-			s1 = col.m_bSurface2;
-			s2 = col.m_bSurface1;
-		} else {
-			s1 = col.m_bSurface1;
-			s2 = col.m_bSurface2;
-		}
+		ChooseSurfaces(col, i, s1, s2);
 		ratio = GetCollisionOneShotRatio(s1, col.m_fIntensity1);
 		if(IsCarHittingPed(s1, s2)) ratio /= 4.0f;
 		UseCarPanelForLightHit(s1, ratio);
@@ -201,6 +207,13 @@ IsBrushingPlants(uint8 surface1, uint8 surface2)
 		surface2 == SURFACE_HEDGE;
 }
 
+static bool
+IsLooseGround(uint8 surface1, uint8 surface2)
+{
+	return surface1 == SURFACE_GRAVEL || surface2 == SURFACE_GRAVEL || surface1 == SURFACE_MUD_DRY ||
+		surface2 == SURFACE_MUD_DRY || surface1 == SURFACE_SAND || surface2 == SURFACE_SAND;
+}
+
 uint32
 cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollision &audioCollision)
 {
@@ -219,8 +232,7 @@ cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollisio
 		m_sQueueSample.m_nSampleIndex = SFX_BOAT_WATER_LOOP;
 		m_sQueueSample.m_nFrequency = 6050.f * ratio + 16000;
 		vol = 30.f * ratio;
-	} else if(surface1 == SURFACE_GRAVEL || surface2 == SURFACE_GRAVEL || surface1 == SURFACE_MUD_DRY ||
-		surface2 == SURFACE_MUD_DRY || surface1 == SURFACE_SAND || surface2 == SURFACE_SAND) {
+	} else if(IsLooseGround(surface1, surface2)) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
 		m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
 		m_sQueueSample.m_nFrequency = 6000.f * ratio + 10000;

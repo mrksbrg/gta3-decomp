@@ -11,6 +11,28 @@
 
 extern int32 nParticleCreationInterval;
 
+static void
+AddSteamOfEffect(C2dEffect *effect, CVector &pos)
+{
+	switch(effect->particle.particleType){
+	case 0:
+		CParticleObject::AddObject(POBJECT_PAVEMENT_STEAM, pos, effect->particle.dir, effect->particle.scale, false);
+		break;
+	case 1:
+		CParticleObject::AddObject(POBJECT_WALL_STEAM, pos, effect->particle.dir, effect->particle.scale, false);
+		break;
+	case 2:
+		CParticleObject::AddObject(POBJECT_DRY_ICE, pos, effect->particle.scale, false);
+		break;
+	case 3:
+		CParticleObject::AddObject(POBJECT_SMALL_FIRE, pos, effect->particle.dir, effect->particle.scale, false);
+		break;
+	case 4:
+		CParticleObject::AddObject(POBJECT_DARK_SMOKE, pos, effect->particle.dir, effect->particle.scale, false);
+		break;
+	}
+}
+
 void
 CEntity::AddSteamsFromGround(CVector *unused)
 {
@@ -25,23 +47,7 @@ CEntity::AddSteamsFromGround(CVector *unused)
 			continue;
 
 		pos = GetMatrix() * effect->pos;
-		switch(effect->particle.particleType){
-		case 0:
-			CParticleObject::AddObject(POBJECT_PAVEMENT_STEAM, pos, effect->particle.dir, effect->particle.scale, false);
-			break;
-		case 1:
-			CParticleObject::AddObject(POBJECT_WALL_STEAM, pos, effect->particle.dir, effect->particle.scale, false);
-			break;
-		case 2:
-			CParticleObject::AddObject(POBJECT_DRY_ICE, pos, effect->particle.scale, false);
-			break;
-		case 3:
-			CParticleObject::AddObject(POBJECT_SMALL_FIRE, pos, effect->particle.dir, effect->particle.scale, false);
-			break;
-		case 4:
-			CParticleObject::AddObject(POBJECT_DARK_SMOKE, pos, effect->particle.dir, effect->particle.scale, false);
-			break;
-		}
+		AddSteamOfEffect(effect, pos);
 	}
 }
 

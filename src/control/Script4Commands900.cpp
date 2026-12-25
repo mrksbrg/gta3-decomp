@@ -63,6 +63,18 @@ SwapIfReversed(float &inf, float &sup)
 	}
 }
 
+static void
+SetIgnoredByEveryone(CPlayerPed *pPed)
+{
+	if (ScriptParams[1]) {
+		pPed->m_pWanted->m_bIgnoredByEveryone = true;
+		CWorld::StopAllLawEnforcersInTheirTracks();
+	}
+	else {
+		pPed->m_pWanted->m_bIgnoredByEveryone = false;
+	}
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -562,13 +574,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		CollectParameters(&m_nIp, 2);
 		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
 		script_assert(pPed);
-		if (ScriptParams[1]) {
-			pPed->m_pWanted->m_bIgnoredByEveryone = true;
-			CWorld::StopAllLawEnforcersInTheirTracks();
-		}
-		else {
-			pPed->m_pWanted->m_bIgnoredByEveryone = false;
-		}
+		SetIgnoredByEveryone(pPed);
 		return 0;
 	}
 	case COMMAND_STORE_CAR_CHAR_IS_IN_NO_SAVE:

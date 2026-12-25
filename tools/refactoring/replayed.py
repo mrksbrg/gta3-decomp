@@ -35,6 +35,8 @@ follow from the lines around them, run by run:
     and the caller is the old function with one call in its place
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
+  - the jump of a new guard clause is also executed in a run where the old condition went the other way at
+    least once, if the logic is the same and the condition stands once in the function (ways.py)
   - a helper is executed when its call is, and the other way around
   - where the logic of old and new is the same (logic.py), a run that executed an old statement
     executes the new one that stands at its place, also inside a helper and under another text:
@@ -77,6 +79,7 @@ import ready  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 import unset  # noqa: E402
+import ways  # noqa: E402
 import wrapped  # noqa: E402
 
 SWITCH = True
@@ -88,8 +91,9 @@ FEW = 0.25  # of the planted faults noticed: such a function gets a closer look
 
 Line = collections.namedtuple("Line", "file line function runs why text")
 # exact: no other run executes the line; every: runs that evaluate all of it, also behind || and &&
-Known = collections.namedtuple("Known", "runs exact every")
-Known.__new__.__defaults__ = (frozenset(),)
+# ways: which way the single conditions that begin on the line went (ways.py)
+Known = collections.namedtuple("Known", "runs exact every ways")
+Known.__new__.__defaults__ = (frozenset(), ())
 NOTHING = Known(frozenset(), False)
 
 
@@ -683,10 +687,10 @@ def one_call(line, gone):
 JUMP = re.compile(r"\b(?:break|continue|goto)\b|\breturn\b\s*(?:\(?\s*(?:true|false|TRUE|FALSE|nil|NULL|nullptr|[-\d.]+f?)\s*\)?\s*)?;")
 
 
-def same_place(rel, before, after, state, why=None):
+def same_place(rel, before, after, state, why=None, unread=None):
     """{line of `after`: runs that execute all of it}, from the old statements that stand at the same
     place in the logic (logic.executed). Nothing for a function whose logic is not certainly the same; the
-    reasons go into the list `why`."""
+    reasons go into the list `why`, and the file into `unread` if it could not be compared."""
     import logic
     found, rows = {}, cppscan.blank(after).split("\n")
     try:
@@ -694,6 +698,8 @@ def same_place(rel, before, after, state, why=None):
         if why is not None:
             why.extend(reasons)
     except (ValueError, IndexError, KeyError, RecursionError):
+        if unread is not None:
+            unread.append(rel)
         return {}
     out = {l: frozenset().union(*r) for l, r in found.items() if not isinstance(l, tuple) and
            (not JUMP.search(rows[l - 1]) or re.fullmatch(r"\s*return\b[^;]*;\s*", rows[l - 1]))}
@@ -1022,15 +1028,28 @@ def carry(rel, before, after, state, source=None):
         known.update(reached)
         settle(trees, known, calls)
     first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, {})
-    if source == rel and any(not l.runs and l.why != UNCLEAR for l in first[1]):
-        why = []
-        more = same_place(rel, before, after, state, why)
+    # the conditions of which it is known which way they went, for the functions that were there before
+    went = {g.name: ways.once(old[g.name], g, state) for g in changed if g.name in old and count[g.name] == 1} if source == rel else {}
+    missing = source == rel and any(not l.runs and l.why != UNCLEAR for l in first[1])
+    if missing or any(went.values()):
+        why, unread = [], []
+        more = same_place(rel, before, after, state, why, unread)
+        if why or unread:
+            went = {}
+    if missing:
+        for name, conditions_ in went.items():
+            for l, runs in ways.jumps(trees[name], conditions_).items() if conditions_ and name in trees else ():
+                more[l] = more.get(l, frozenset()) | runs
         if more:
             settle(trees, known, calls, more)
             first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more)
         if why:  # what stands in the way, not only that something does
             first = first[0], [l._replace(why="%s; logic.py: %s" % (UNCERTAIN, why[0].split(" ", 1)[-1])) if l.why == UNCERTAIN else l for l in first[1]]
     out.update(first[0])
+    for g in changed:
+        for l, w in ways.carried(g, went[g.name]).items() if went.get(g.name) else ():
+            if l in out:
+                out[l] = out[l]._replace(ways=w)
     return out, first[1]
 
 
@@ -1123,6 +1142,13 @@ def newer():
 
 
 @functools.lru_cache(None)
+def newer_otherwise():
+    """The runs that the build of the newer map plays otherwise than the build that is tested."""
+    import gzip
+    return frozenset(json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))["otherwise"]) if os.path.exists(NEWER[0]) else frozenset()
+
+
+@functools.lru_cache(None)
 def start_of(tip):
     """The measured version that the lines of `tip` are followed from."""
     commit = newer()[0]
@@ -1138,7 +1164,8 @@ def measured(rel, start):
     cov, regions = coverage() if start == tested.SOURCE else newer()[1:]
     here = {n: n for n in range(1, len(rows) + 1)}
     found = reach.look(rel, source, "\n".join(rows), source, cov.get(rel, {}), regions.get(rel, {}), here)
-    return {l.line: Known(frozenset(l.runs), l.why != "not in this build", l.every) for l in found}
+    went = {} if start == tested.SOURCE else ways.measured(source, ways.load(start).get(rel, {}), newer_otherwise())
+    return {l.line: Known(frozenset(l.runs), l.why != "not in this build", l.every, went.get(l.line, ())) for l in found}
 
 
 @functools.lru_cache(None)

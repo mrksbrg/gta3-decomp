@@ -3138,9 +3138,42 @@ class Replayed(unittest.TestCase):
             replayed.Parser("void\nf(void)\n{\n\tif x;\n}", 1).body()
 
 
+class UnplayedSplits(unittest.TestCase):
+    """A split counts as played when a tip that passed, or the main branch, contains its commit."""
+    LOG = "date,lane,base,tip,commits,runs,result\nd,win,b,good,1,157,PASS\nd,win,b,bad,1,157,FAIL; first bad x\nd,win,b,elsewhere,1,157,PASS\n"
+
+    def go(self, inside, files=("src/b.cpp",), made="split"):
+        """`inside`: the tips that contain the commit of each new file."""
+        import gate
+
+        def git(*a):
+            if a[0] == "show":
+                return self.LOG
+            if a[0] == "rev-parse":
+                return None if "elsewhere" in a[-1] else "x"
+            if a[0] == "log":
+                return made and "%s-%s\n" % (made, a[-1])
+            return "" if a[3] in inside.get(a[2].split("-", 1)[1], ()) else None
+        rows = {"src/b.cpp": {"original": "src/a.cpp"}, "src/c.cpp": {"original": "src/b.cpp"}}
+        with mock.patch.object(gate.guard, "git", git), mock.patch.object(splits, "load", lambda *a: rows), mock.patch.object(gate.machine, "REPO", "no such folder"):
+            return [p.split(":")[0] for p in gate.unplayed_splits(files)]
+
+    def test_unplayed_splits(self):
+        import gate
+        self.assertEqual(self.go({}), ["src/b.cpp"])
+        for tip in ("good", gate.MAIN):
+            self.assertEqual(self.go({"src/b.cpp": [tip]}), [])
+        for tip in ("bad", "elsewhere"):  # planted: a round that failed, a commit that is not here
+            self.assertEqual(self.go({"src/b.cpp": [tip]}), ["src/b.cpp"])
+        self.assertEqual(self.go({}, ("src/a.cpp",)), [])  # never split
+        self.assertEqual(self.go({"src/c.cpp": ["good"]}, ("src/c.cpp",)), ["src/b.cpp"])  # the split it came from counts too
+        self.assertEqual(self.go({"src/b.cpp": ["good"]}, ("src/c.cpp",)), ["src/c.cpp"])
+        self.assertEqual(self.go({"src/b.cpp": ["good"]}, made=""), ["src/b.cpp"])  # not committed yet
+
+
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=()):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=(), unplayed=()):
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
@@ -3160,6 +3193,7 @@ class Step(unittest.TestCase):
                 mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
                 mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
                                     check=same), \
+                mock.patch.object(step.gate, "unplayed_splits", lambda f: list(unplayed)), \
                 mock.patch.object(step.gate, "step", return_value=("PASS", "PASS", [])) as replay, \
                 mock.patch.object(sys, "argv", ["step.py", "--recipe", recipe, "--function", "A::B"] + list(args)):
             step.Scorer.return_value.before_after.return_value = (5.0, 6.0)
@@ -3184,6 +3218,10 @@ class Step(unittest.TestCase):
             self.assertEqual(self.go(verdict, lines=(), **kw), (0, True, False))
             self.assertEqual(self.go(verdict, "it differs", lines=(), here=False, **kw), (0, True, False))
             self.assertIn("pending, sensitive (replayed lines)", self.said)
+            # a file whose split has not been played: only identical code will do
+            self.assertEqual(self.go(verdict, "it differs", lines=(), unplayed=["src/a.cpp: split off"], **kw), (1, True, False))
+            self.assertIn("split off", self.said)
+            self.assertEqual(self.go(verdict, lines=(), unplayed=["src/a.cpp: split off"], **kw), (0, True, False))
             # several random calls in one expression: the machine code has to show the same order
             two = dict(lines=(), random=[("x", 1, 2, "x")])
             self.assertEqual(self.go(verdict, "it differs", other=["another order"], **two, **kw), (1, True, False))
@@ -4175,6 +4213,136 @@ class ArgumentStructs(unittest.TestCase):
         left = lambda enum: replayed.outside("int a;\n", replayed.without_plain_structs("int a;\n", self.STRUCT + "int a;\n", lambda n: False, enum))  # noqa: E731
         self.assertIsNone(left(lambda n: n == "eDoors"))
         self.assertIsNotNone(left(lambda n: False))
+
+
+class Names(unittest.TestCase):
+    """names.py: `Roll` and `CPed::Roll` inside a member function of CPlayer, which inherits from CPed."""
+    H = "class CEntity\n{\npublic:\n\tvirtual void Move(void);\n\tvoid Stand(void);\n};\nclass CPed : public CEntity\n{\npublic:\n\tstatic void Roll(int a, void *b);\n\tvoid Move(void);\n};\n"
+    P = "class CPlayer : public CPed\n{\npublic:\n\tint m_n;\n\tvoid Go(void);\n};\n"
+    PED = "void\nCPed::Roll(int a, void *b)\n{\n\tb = nil;\n}\n"
+    GO = "void\nCPlayer::Go(void)\n{\n\tif(m_n)\n\t\t%s;\n}\n"
+
+    def go(self, a, b, h=None, p=None, before="", ped=None, more=""):
+        """What logic.py says of a step from call a to call b."""
+        import logic
+        import names
+        import replayed
+        old, new = before + self.GO % a, before + self.GO % b
+        texts = {"src/h.h": h or self.H, "src/p.h": p or self.P, "src/ped.cpp": ped or self.PED, "src/more.cpp": more}
+        there = {c: names.Classes(lambda w, t=t: {f: x for f, x in dict(texts, **{"src/a.cpp": t}).items() if w in x}) for c, t in (("old", old), ("new", new))}
+        with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]), mock.patch.object(names, "classes", lambda c: there[c]), \
+                mock.patch.object(names.guard, "git", lambda *a, **k: None):
+            return bool(logic.check(["src/a.cpp"], "old", "new"))
+
+    def test_one_function(self):
+        for a, b in (("Use(Roll)", "Use(CPed::Roll)"), ("Use(&CPed::Roll)", "Use(&Roll)"), ("Roll(1, this)", "CPed::Roll(1, this)"), ("Stand()", "CEntity::Stand()")):
+            self.assertFalse(self.go(a, b), (a, b))
+        self.assertTrue(self.go("Use(Roll)", "Use(COther::Roll)"))
+        self.assertTrue(self.go("Use(Roll)", "Use(CEntity::Roll)"))  # not declared there
+
+    def test_hidden(self):
+        a, b = "Use(Roll)", "Use(CPed::Roll)"
+        for member in ("void Roll(int a);", "int Roll;", "enum { Roll };", "typedef int Roll;"):  # by the own class
+            self.assertTrue(self.go(a, b, p=self.P.replace("int m_n;", "int m_n;\n\t" + member)), member)
+        between = "class CMiddle : public CPed\n{\npublic:\n\tstatic void Roll(int a, void *b);\n};\n" + self.P.replace("public CPed", "public CMiddle")
+        self.assertTrue(self.go(a, b, p=between))
+        self.assertFalse(self.go(a, b, p=between.replace("Roll", "Fall")))
+        two = "class CRoller\n{\npublic:\n\tvoid Roll(void);\n};\n" + self.P.replace("public CPed", "public CPed, public CRoller")
+        self.assertTrue(self.go(a, b, p=two))
+        local = "{ int Roll = 1; Use(%s); }"
+        self.assertTrue(self.go(local % "Roll", local % "CPed::Roll"))
+        for text in ("static void Roll(int a, void *b);\n", "#define Roll Fall\n", "int Roll;\n"):  # by the file
+            self.assertTrue(self.go(a, b, before=text), text)
+            self.assertTrue(self.go(a, b, more=text), text)
+        helper = "static void\nHelp(void)\n{\n\tRoll(1, nil);\n}\n"
+        self.assertTrue(self.go("CPed::Roll(1, nil)", "Help()", before=helper))
+
+    def test_a_virtual_function(self):
+        """`CPed::Move()` goes past the function that overrides it."""
+        self.assertTrue(self.go("Move()", "CPed::Move()"))
+        self.assertTrue(self.go("Move()", "CEntity::Move()"))
+        p = self.P.replace("int m_n;", "int m_n;\n\tvoid Move(void);")
+        self.assertTrue(self.go("Move()", "CPlayer::Move()", p=p))  # the own class: a class derived from it may override it
+        self.assertFalse(self.go("Go()", "CPlayer::Go()"))
+
+    def test_unreadable_classes(self):
+        for p in (self.P.replace("public CPed", "public List<CPed>"), self.P + self.P, self.P.replace("class CPlayer", "class CNobody")):
+            self.assertTrue(self.go("Use(Roll)", "Use(CPed::Roll)", p=p))
+
+
+class Ways(unittest.TestCase):
+    """ways.py: the jump of a new guard clause is executed where the old condition went the other way."""
+    OLD = "void\nf(CPed *p, int n)\n{\n\tfor(int i = 0; i < n; i++){\n\t\tone(i);\n\t\tif(p->Hit(i)){\n\t\t\ttwo(i);\n\t\t\tthree(i);\n\t\t}\n\t}\n}\n"
+    NEW = "void\nf(CPed *p, int n)\n{\n\tfor(int i = 0; i < n; i++){\n\t\tone(i);\n\t\tif(!p->Hit(i))\n\t\t\tcontinue;\n\t\ttwo(i);\n\t\tthree(i);\n\t}\n}\n"
+
+    def go(self, new=None, old=None, way=("r1 r2", "r2 r3"), text="p->Hit(i)", line=6):
+        """The runs of the added jumps. Every line is executed by r1 and r2."""
+        import replayed
+        old, new = old or self.OLD, new or self.NEW
+        both = frozenset(["r1", "r2"])
+        known = {n: replayed.Known(both, True, both) for n in range(1, old.count("\n") + 1)}
+        known[line] = known[line]._replace(ways=((text,) + tuple(frozenset(w.split()) for w in way),))
+        out, lines = replayed.carry("a.cpp", old, new, known)
+        self.out = out
+        return [" ".join(sorted(l.runs)) for l in lines if re.match(r"(continue|return|break)\b", l.text)]
+
+    def test_a_guard(self):
+        self.assertEqual(self.go(), ["r2 r3"])
+        # a second step finds the condition again, the other way around
+        self.assertEqual([k.ways for k in self.out.values() if k.ways], [(("p->Hit(i)", frozenset(["r1", "r2"]), frozenset(["r2", "r3"])),)])
+        # planted: never false in any run, or nothing is known of it
+        self.assertEqual(self.go(way=("r1 r2", "")), [""])
+        self.assertEqual(self.go(text="p->Miss(i)"), [""])
+
+    def test_planted_faults(self):
+        for a, b in (("if(!p->Hit(i))", "if(p->Hit(i))"),  # the condition turned wrongly
+                     ("\t\ttwo(i);\n\t\tthree(i);\n", "\t\ttwo(i);\n\t\tthree(i);\n\t\tfour(i);\n"),
+                     ("continue;", "break;"), ("continue;", "return;"), ("!p->Hit(i)", "!p->Hit(n)")):
+            self.assertIn(a, self.NEW)
+            self.assertEqual(self.go(self.NEW.replace(a, b)), [""], b)
+        # a line that ran after the block is skipped now
+        after = self.OLD.replace("\t\t}\n\t}\n", "\t\t}\n\t\tfour(i);\n\t}\n")
+        self.assertEqual(self.go(self.NEW.replace("\t\tthree(i);\n", "\t\tthree(i);\n\t\tfour(i);\n"), after), [""])
+
+    def test_a_condition_that_stands_twice(self):
+        twice = lambda t: t.replace("\t\tone(i);\n", "\t\tone(i);\n\t\tif(p->Hit(i))\n\t\t\tzero(i);\n")  # noqa: E731
+        self.assertEqual(self.go(twice(self.NEW), twice(self.OLD), line=8), [""])
+
+    def test_several_conditions(self):
+        import ways
+        self.assertEqual(ways.anyone("!(a && b != c)"), [("a", True), ("b==c", False)])
+        self.assertEqual(ways.anyone("!a || (b || !(c && d))"), [("a", True), ("b", False), ("c", True), ("d", True)])
+        for text in ("a && b", "!(a || b)", "!(a && (b || c))", "a ? b : c", "a || b && c"):
+            self.assertIsNone(ways.anyone(text), text)
+        old, new = self.OLD.replace("if(p->Hit(i))", "if(p->Hit(i) && n > 2)"), self.NEW.replace("if(!p->Hit(i))", "if(!(p->Hit(i) && n > 2))")
+        self.assertEqual(self.go(new, old), [""])  # nothing is known of the second one
+        # as two guards: each counts by itself
+        two = self.NEW.replace("\t\ttwo(i);", "\t\tif(!(n > 2))\n\t\t\tcontinue;\n\t\ttwo(i);")
+        self.assertEqual(self.go(two, old), ["r2 r3", ""])
+
+    def test_reading_a_condition(self):
+        import ways
+        for text, found in (("!(a)", ("a", True)), ("a != b", ("a==b", True)), ("!(a < b)", ("a<b", True)), ("!a == b", ("!a==b", False)),
+                            ("!f(a) + g(b)", ("!f(a)+g(b)", False)), ("!this->bOn", ("bOn", True)), ("a >= b", ("a>=b", False))):
+            self.assertEqual(ways.single(text), found, text)
+
+    def test_where_a_condition_stands(self):
+        import cppscan
+        import ways
+        f = cppscan.functions("void f()\n{\n\tbool hit = false;\n\tg(&hit);\n\thit = h();\n\tif(!hit && a != b)\n\t\treturn;\n\tif(hits || p->hit)\n\t\tk(a == b);\n}\n")[0]
+        self.assertEqual(ways.stands(f, "a==b"), [5])  # the other one is an argument
+        self.assertEqual(ways.stands(f, "hits"), [7])
+        self.assertEqual(ways.stands(f, "p->hit"), [7])
+        self.assertEqual(ways.stands(f, "hit"), [3, 5])  # an address taken counts too: rather one too many
+        self.assertEqual(ways.stands(f._replace(text=f.text.replace("&hit", "2, hit").replace("h()", "h(hit)")), "hit"), [5])
+        self.assertEqual(ways.stands(f._replace(text=f.text.replace("&hit", "2, hit || a").replace("h()", "h(!hit)")), "hit"), [3, 4, 5])
+
+    def test_measured(self):
+        import ways
+        source = "void f()\n{\n\tif(!a && b != 2)\n\t\tg();\n}\n"
+        got = ways.measured(source, {"f@1": [[[3, 5, 3, 7], [3, 11, 3, 17]], {"r1": "6", "r2": "2", "bad": "f"}]}, {"bad"})
+        fs = lambda *a: frozenset(a)  # noqa: E731
+        self.assertEqual(got, {3: (("a", fs("r1", "r2"), fs()), ("b==2", fs(), fs("r1")))})
 
 
 class FetchAtOnce(unittest.TestCase):

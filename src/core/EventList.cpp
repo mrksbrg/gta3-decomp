@@ -113,6 +113,30 @@ RegisterCriminal(int i)
 		gaEvent[i].criminal->RegisterReference((CEntity**)&gaEvent[i].criminal);
 }
 
+static bool
+ProlongSameEvent(eEventType type, eEventEntity entityType, int ref, int32 timeout, int &i)
+{
+	for(i = 0; i < NUMEVENTS; i++)
+		if(IsSameEvent(i, type, entityType, ref)){
+			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
+			return true;
+		}
+	return false;
+}
+
+int
+CEventList::TakeFreeEventSlot(void)
+{
+	int i;
+
+	for(i = ms_nFirstFreeSlotIndex; i < NUMEVENTS; i++)
+		if(gaEvent[i].type == EVENT_NULL){
+			ms_nFirstFreeSlotIndex = i;
+			break;
+		}
+	return i;
+}
+
 void
 CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
 {
@@ -130,17 +154,10 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 	ref = FindEntityRef(ent, entityType, copsDontCare);
 
 	// only update time if event exists already
-	for(i = 0; i < NUMEVENTS; i++)
-		if(IsSameEvent(i, type, entityType, ref)){
-			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
-			return;
-		}
+	if(ProlongSameEvent(type, entityType, ref, timeout, i))
+		return;
 
-	for(i = ms_nFirstFreeSlotIndex; i < NUMEVENTS; i++)
-		if(gaEvent[i].type == EVENT_NULL){
-			ms_nFirstFreeSlotIndex = i;
-			break;
-		}
+	i = TakeFreeEventSlot();
 	if(i < NUMEVENTS){
 		gaEvent[i].type = type;
 		gaEvent[i].entityType = entityType;
@@ -178,11 +195,7 @@ CEventList::RegisterEvent(eEventType type, CVector posn, int32 timeout)
 			return;
 		}
 
-	for(i = ms_nFirstFreeSlotIndex; i < NUMEVENTS; i++)
-		if(gaEvent[i].type == EVENT_NULL){
-			ms_nFirstFreeSlotIndex = i;
-			break;
-		}
+	i = TakeFreeEventSlot();
 	if(i < NUMEVENTS){
 		gaEvent[i].type = type;
 		gaEvent[i].entityType = EVENT_ENTITY_NONE;
