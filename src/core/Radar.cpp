@@ -219,6 +219,18 @@ GetRadarCentreAngle(void)
 	return angle;
 }
 
+#ifdef MENU_MAP
+static void
+DrawPlayerOnMap(void)
+{
+	CVector2D in, out;
+	CRadar::TransformRealWorldPointToRadarSpace(in, FindPlayerCentreOfWorld_NoSniperShift());
+	CRadar::LimitRadarPoint(in);
+	CRadar::TransformRadarPointToScreenSpace(out, in);
+	CRadar::DrawYouAreHereSprite(out.x, out.y);
+}
+#endif
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -376,11 +388,7 @@ void CRadar::DrawBlips()
 		}
 #ifdef MENU_MAP
 		if (CMenuManager::bMenuMapActive) {
-			CVector2D in, out;
-			TransformRealWorldPointToRadarSpace(in, FindPlayerCentreOfWorld_NoSniperShift());
-			LimitRadarPoint(in);
-			TransformRadarPointToScreenSpace(out, in);
-			DrawYouAreHereSprite(out.x, out.y);
+			DrawPlayerOnMap();
 		}
 #endif
 	}
