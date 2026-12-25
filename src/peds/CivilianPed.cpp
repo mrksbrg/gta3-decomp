@@ -405,6 +405,15 @@ LeaveUnsuitedCar(CCivilianPed *civilian)
 	civilian->SetObjective(OBJECTIVE_LEAVE_CAR, civilian->m_pMyVehicle);
 }
 
+static void
+LeaveCarHealthy(CCivilianPed *civilian)
+{
+	civilian->bWanderPathAfterExitingCar = true;
+	CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
+	civilian->m_pMyVehicle->pDriver->m_fHealth = 125.0f;
+	civilian->SetObjective(OBJECTIVE_LEAVE_CAR, civilian->m_pMyVehicle);
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -485,10 +494,7 @@ CCivilianPed::ProcessControl(void)
 
 							PayOrLeave(this);
 						} else {
-							bWanderPathAfterExitingCar = true;
-							CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
-							m_pMyVehicle->pDriver->m_fHealth = 125.0f;
-							SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
+							LeaveCarHealthy(this);
 						}
 					} else {
 						ResetSexFrequency();
