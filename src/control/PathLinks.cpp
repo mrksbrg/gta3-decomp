@@ -439,6 +439,17 @@ CrossesRoadTo(const CPathInfoForObject &node, int other)
 }
 
 static void
+MarkCrossing(CPathFind *paths, const CPathInfoForObject &node, int iseg, const CPathInfoForObject &other, int jseg)
+{
+	// Crosses road
+	if(CrossesRoadTo(node, jseg) ||
+	   CrossesRoadTo(other, iseg))
+		paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = true;
+	else
+		paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
+}
+
+static void
 LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, int oldNumPathNodes, int i)
 {
 	int j;
@@ -467,12 +478,7 @@ LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpath
 			if(type == PATH_CAR){
 				ConnectInternalCarNodes(paths, i, j);
 			}else{
-				// Crosses road
-				if(CrossesRoadTo(objectpathinfo[istart + iseg], jseg) ||
-				   CrossesRoadTo(objectpathinfo[jstart + jseg], iseg))
-					paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = true;
-				else
-					paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
+				MarkCrossing(paths, objectpathinfo[istart + iseg], iseg, objectpathinfo[jstart + jseg], jseg);
 			}
 
 			CountLink(paths, i);

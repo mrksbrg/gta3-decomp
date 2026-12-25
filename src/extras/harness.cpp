@@ -17,6 +17,9 @@
 #include "Script.h"
 #include "Clock.h"
 #include "Weather.h"
+#include "Stats.h"
+#include "Fluff.h"
+#include "Glass.h"
 #include "Camera.h"
 #include "Renderer.h"
 #include "Timer.h"
@@ -3877,7 +3880,7 @@ UpdateShots(void)
 
 // "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
 // loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
-static bool gRub, gMeet;
+static bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape;
 
 static void
 UpdateRub(void)
@@ -3930,6 +3933,337 @@ UpdateMeet(void)
 	}
 	if(gTrace)
 		fprintf(gTrace, "# meet %d at frame %d: %s\n", turn & 1, gFrame, a && b ? "ok" : "no room");
+}
+
+// "scrape": every 30 frames, in the first 1080 frames, the friction between two peds, a ped and an object,
+// or an object and a ped, when the first moves past the second: with a loose and with a tight limit, and
+// when the second is the faster one.
+static void
+UpdateScrape(void)
+{
+	static const Smash bin = { "wastebin", 0, false };
+	static const float speeds[][2] = { { 0.2f, 0.0f }, { 0.2f, -0.1f }, { 0.05f, 0.2f } };
+	static const float limits[] = { 1000.0f, 0.5f };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % 30 != 0 || gFrame >= 1080)
+		return;
+	int32 turn = gFrame / 30;
+	int32 pair = turn % 3;
+	const float *speed = speeds[turn / 3 % ARRAY_SIZE(speeds)];
+	float limit = limits[turn / 9 % ARRAY_SIZE(limits)];
+	CVector right = player->GetRight();
+	CVector fwd = player->GetForward();
+	CVector pos = PlaceAround(player, 5.0f, (turn & 3)*HALFPI);
+	CPhysical *a = nil, *b = nil;
+	CPhysical *ped = AddPedAt(pos);
+	if(pair == 0){
+		a = ped;
+		b = AddPedAt(pos + right*1.2f);
+	}else if(ped && PlaceObjectToSmash(bin, pos + right*1.2f) && gSmashed){
+		if(gSmashed->GetIsStatic()){
+			gSmashed->SetIsStatic(false);
+			gSmashed->AddToMovingList();
+		}
+		a = pair == 1 ? ped : gSmashed;
+		b = pair == 1 ? gSmashed : ped;
+	}
+	bool rubbed = false;
+	if(a && b){
+		WatchPed((CPed*)ped);
+		a->SetMoveSpeed(fwd*speed[0]);
+		b->SetMoveSpeed(fwd*speed[1]);
+		CColPoint point;
+		point.point = (a->GetPosition() + b->GetPosition())*0.5f;
+		point.normal = a->GetPosition() - b->GetPosition();
+		point.normal.Normalise();
+		rubbed = a->ApplyFriction(b, limit, point);
+	}
+	if(gTrace)
+		fprintf(gTrace, "# scrape %d at frame %d: %s %d\n", turn % 18, gFrame, a && b ? "ok" : "no room", rubbed);
+}
+
+extern CScrollBar aScrollBars[11];
+extern CTowerClock aTowerClocks[2];
+extern CDigitalClock aDigitalClocks[3];
+
+// "signs": the signs with running text and the clocks of the city stand in front of the camera, near and
+// far. A sign picks its first message after 16 frames, at random.
+static void
+UpdateSigns(void)
+{
+	enum { SIGN_FRAMES = 60, NUM_SIGNS = 11, NUM_KINDS = 7, NUM_TOWER = 2, NUM_DIGITAL = 3 };
+	if(gFrame % SIGN_FRAMES != 0)
+		return;
+	static const int16 weathers[] = { WEATHER_SUNNY, WEATHER_FOGGY, WEATHER_RAINY };
+	int32 turn = gFrame / SIGN_FRAMES;
+	CWeather::ForceWeatherNow(weathers[turn / 5 % ARRAY_SIZE(weathers)]);
+	CClock::SetGameClock((uint8)(turn * 5 % 24), (uint8)(turn * 7 % 60));
+	CStats::IndustrialPassed = turn / 3 % 3 >= 1;
+	CStats::CommercialPassed = turn / 3 % 3 == 2;
+	CMenuManager::m_PrefsLanguage = turn / 4 & 1 ? CMenuManager::LANGUAGE_FRENCH : CMenuManager::LANGUAGE_AMERICAN;
+	CVector fwd = TheCamera.GetForward();
+	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+	right.Normalise();
+	CVector cam = TheCamera.GetPosition();
+	int32 i;
+	for(i = 0; i < NUM_SIGNS; i++){
+		// the last four keep their text, so that some messages run to their end
+		if(i >= NUM_KINDS && turn % 12 != 0)
+			continue;
+		float dist = (turn + i) % 5 == 4 ? 85.0f : 12.0f + i;
+		CVector pos = cam + fwd*dist - right*(dist*0.4f) + CVector(0.0f, 0.0f, (i - 5)*0.8f);
+		aScrollBars[i].Init(pos, (uint8)(i % NUM_KINDS), right.x*dist*0.02f, right.y*dist*0.02f, dist*0.01f,
+			(uint8)(255 - 20*i), (uint8)(20*i), 128, 0.3f);
+	}
+	for(i = 0; i < NUM_TOWER; i++)
+		aTowerClocks[i].Init(cam + fwd*((turn + i) % 3 == 2 ? 70.0f : 10.0f) + right*(i*2.0f - 1.0f),
+			right.x, right.y, 200, (uint8)(100*i), 0, 80.0f, 2.0f);
+	for(i = 0; i < NUM_DIGITAL; i++)
+		aDigitalClocks[i].Init(cam + fwd*((turn + i) % 3 == 2 ? 85.0f : 12.0f) + right*(i*4.0f - 6.0f),
+			right.x, right.y, (uint8)(80*i), 255, 0, 100.0f, 0.8f);
+}
+
+// "effects": every 30 frames another lasting particle effect starts in front of the camera, in each size.
+static void
+UpdateEffects(void)
+{
+	enum { EFFECT_FRAMES = 30, NUM_EFFECTS = POBJECT_CATALINAS_SHOTGUNFLASH + 1 };
+	if(gFrame % EFFECT_FRAMES != 0)
+		return;
+	static const float sizes[] = { 1.0f, 0.0f, 0.4f, 2.0f };
+	static const CVector targets[] = { CVector(0.0f, 0.0f, 0.1f), CVector(0.05f, 0.03f, 0.08f), CVector(0.0f, 0.0f, 0.0f) };
+	int32 turn = gFrame / EFFECT_FRAMES;
+	int32 round = turn / NUM_EFFECTS;
+	RwRGBA color = { (uint8)(round * 60), 200, 255, 255 };
+	if(round == 0) // the colour of the effect itself
+		color.red = color.green = color.blue = color.alpha = 0;
+	CVector pos = TheCamera.GetPosition() + TheCamera.GetForward()*(turn % 11 == 10 ? 120.0f : 8.0f);
+	CParticleObject::AddObject((uint16)(turn % NUM_EFFECTS), pos, targets[round % ARRAY_SIZE(targets)],
+		sizes[round % ARRAY_SIZE(sizes)], turn % 7 == 6 ? 4000 : 1200, color, true);
+}
+
+// "glass": every 70 frames a window breaks or cracks, in each way that the game knows.
+static void
+UpdateGlass(void)
+{
+	enum { GLASS_FRAMES = 70 };
+	static const Smash panes[] = { { "glassfx1", 0, false }, { "glassfx3", 0, false }, { "glassfx55", 0, false } };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % GLASS_FRAMES != 0)
+		return;
+	int32 turn = gFrame / GLASS_FRAMES;
+	bool ok = PlaceObjectToSmash(panes[turn / 6 % ARRAY_SIZE(panes)], PlaceAround(player, 6.0f, 0.2f));
+	if(ok){
+		CVector fwd = player->GetForward();
+		CVector pos = gSmashed->GetPosition();
+		switch(turn % 6){
+		case 0: CGlass::WindowRespondsToCollision(gSmashed, 400.0f, fwd*0.2f, pos, false); break;
+		case 1: CGlass::WindowRespondsToCollision(gSmashed, 100.0f, fwd*0.1f, pos, false); break;
+		case 2: CGlass::WindowRespondsToSoftCollision(gSmashed, 60.0f); break;
+		case 3:
+			for(int32 i = 0; i < 12; i++)
+				CGlass::WasGlassHitByBullet(gSmashed, pos);
+			break;
+		case 4: CGlass::WindowRespondsToExplosion(gSmashed, pos + fwd*4.0f); break;
+		case 5: CGlass::WindowRespondsToExplosion(gSmashed, pos + fwd*20.0f); break;
+		}
+	}
+	if(gTrace)
+		fprintf(gTrace, "# glass %d at frame %d: %s\n", turn % 6, gFrame, ok ? "ok" : "no room");
+}
+
+// "onlook": every 300 frames peds around the player investigate one event each: a fire with and without a
+// camera, a dead ped, an accident, a stall, and some walk or run there first or find the place taken.
+static void
+UpdateOnlook(void)
+{
+	enum { ONLOOK_FRAMES = 300 };
+	static const struct { eEventType event; float dist; bool camera, taken; } onlookers[] = {
+		{ EVENT_FIRE, 2.0f, true, false }, { EVENT_FIRE, 2.0f, false, false }, { EVENT_DEAD_PED, 2.0f, false, false },
+		{ EVENT_HIT_AND_RUN, 7.0f, false, false }, { EVENT_ICECREAM, 2.0f, false, false }, { EVENT_SHOPSTALL, 5.0f, false, false },
+		{ EVENT_EXPLOSION, 12.0f, true, false }, { EVENT_ICECREAM, 5.0f, false, true }, { EVENT_ASSAULT, 2.0f, false, false },
+		{ EVENT_ICECREAM, 4.0f, false, false }
+	};
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % ONLOOK_FRAMES != 0)
+		return;
+	int32 turn = gFrame / ONLOOK_FRAMES;
+	for(int32 i = 0; i < ARRAY_SIZE(onlookers); i++){
+		float angle = i*TWOPI/ARRAY_SIZE(onlookers);
+		CPed *ped = AddPedAt(PlaceAround(player, 6.0f, angle));
+		if(ped == nil)
+			continue;
+		CVector place = PlaceAround(player, 6.0f + onlookers[i].dist, angle);
+		CPed *other = onlookers[i].taken ? AddPedAt(place) : nil;
+		if(other)
+			other->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+		ped->bHasACamera = onlookers[i].camera;
+		ped->m_pEventEntity = player;
+		player->RegisterReference(&ped->m_pEventEntity);
+		ped->SetInvestigateEvent(onlookers[i].event, place, onlookers[i].dist > 3.0f ? 0.3f : 3.0f, i & 1 ? 9500 : 7000, angle);
+		if(i == turn % ARRAY_SIZE(onlookers))
+			WatchPed(ped);
+	}
+}
+
+// "follow": every 70 frames a ped follows a leader who does something else each time.
+enum { FOLLOW_WAIT, FOLLOW_WALK, FOLLOW_ATTACK, FOLLOW_DEAD, FOLLOW_CAR, FOLLOW_PLAYER, FOLLOW_TAXI, FOLLOW_FORMATION,
+	FOLLOW_FAR, FOLLOW_ALONE, FOLLOW_CLEAR, FOLLOW_GUARD, FOLLOW_WARP, FOLLOW_FIGHT, FOLLOW_DRIVER, FOLLOW_RIDE, NUM_FOLLOWS };
+static CPed *gLeader, *gFollower;
+static CPed *gFollowPeds[12];
+
+static void
+KeepPed(CPed *&place, CPed *ped)
+{
+	place = ped;
+	if(ped)
+		ped->RegisterReference((CEntity**)&place);
+}
+
+// The peds of the last turn go away, unless they sit in a car.
+static void
+RemoveFollowPeds(void)
+{
+	for(int32 i = 0; i < ARRAY_SIZE(gFollowPeds); i++){
+		if(gFollowPeds[i] && !gFollowPeds[i]->bInVehicle && gFollowPeds[i]->IsPedInControl())
+			CPopulation::RemovePed(gFollowPeds[i]);
+		gFollowPeds[i] = nil;
+	}
+}
+
+static CPed*
+AddFollowPed(const CVector &pos)
+{
+	CPed *ped = AddPedAt(pos);
+	for(int32 i = 0; ped && i < ARRAY_SIZE(gFollowPeds); i++)
+		if(gFollowPeds[i] == nil){
+			KeepPed(gFollowPeds[i], ped);
+			break;
+		}
+	return ped;
+}
+
+static CVehicle*
+FindRoomForCar(CPlayerPed *player)
+{
+	CVehicle *car = nil;
+	for(int32 i = 0; i < 12 && car == nil; i++)
+		car = SpawnParkedCar(MI_IDAHO, PlaceAround(player, 10.0f + i % 3 * 3.0f, i*TWOPI/12.0f));
+	return car;
+}
+
+static void
+StartFormation(CPed *leader, const CVector &pos, int32 round)
+{
+	for(int32 i = 0; i < 8; i++){
+		CPed *ped = AddFollowPed(pos + CVector(Cos(i*HALFPI/2.0f), Sin(i*HALFPI/2.0f), 0.0f)*3.0f);
+		if(ped == nil)
+			continue;
+		ped->CharCreatedBy = MISSION_CHAR;
+		ped->SetObjective(OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, leader); // sets the formation to the rear
+		ped->SetFormation((eFormation)(FORMATION_REAR + i));
+	}
+	leader->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos + CVector(12.0f, 0.0f, 0.0f));
+	if(round & 1){ // the followers go on after the next one; without one the game would crash
+		KeepPed(leader->m_pedInObjective, FindPlayerPed());
+		leader->SetDead();
+	}
+}
+
+static void
+UpdateFollow(void)
+{
+	enum { FOLLOW_FRAMES = 70, FOLLOW_CHANGE = 45 };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	int32 turn = gFrame / FOLLOW_FRAMES;
+	int32 what = turn % NUM_FOLLOWS;
+	int32 round = turn / NUM_FOLLOWS;
+	if(gFrame % FOLLOW_FRAMES == FOLLOW_CHANGE){
+		if((what == FOLLOW_CAR || what == FOLLOW_DRIVER || what == FOLLOW_RIDE) && gLeader && gLeader->m_pMyVehicle)
+			gLeader->SetObjective(OBJECTIVE_LEAVE_CAR, gLeader->m_pMyVehicle);
+		if(what == FOLLOW_CLEAR && gFollower)
+			gFollower->ClearLeader();
+		if(what == FOLLOW_WAIT && gLeader)
+			gLeader->SetObjective(OBJECTIVE_HAIL_TAXI);
+		return;
+	}
+	if(gFrame % FOLLOW_FRAMES != 0)
+		return;
+	RemoveFollowPeds();
+	bool behind = what == FOLLOW_TAXI || what == FOLLOW_WARP; // nobody may see it
+	CVector pos = PlaceAround(player, behind ? 14.0f : 6.0f, behind ? PI : 0.3f);
+	KeepPed(gLeader, what == FOLLOW_PLAYER ? player : AddFollowPed(pos));
+	KeepPed(gFollower, AddFollowPed(pos + (behind ? CVector(9.0f, 9.0f, 0.0f) : CVector(2.0f, 0.0f, 0.0f))));
+	if(gTrace)
+		fprintf(gTrace, "# follow %d at frame %d: %s\n", what, gFrame, gLeader && gFollower ? "ok" : "no room");
+	if(gLeader == nil || gFollower == nil)
+		return;
+	if(gLeader != player)
+		gLeader->CharCreatedBy = MISSION_CHAR;
+	gFollower->CharCreatedBy = what == FOLLOW_ALONE || round & 1 ? RANDOM_CHAR : MISSION_CHAR;
+	if(what == FOLLOW_ALONE)
+		gFollower->m_nPedType = PEDTYPE_PROSTITUTE;
+	gFollower->SetLeader(gLeader);
+	gFollower->SetObjective(OBJECTIVE_NONE);
+	gFollower->SetObjectiveTimer(0);
+	WatchPed(gFollower);
+	CVehicle *car;
+	CPed *victim = nil;
+	if(what == FOLLOW_ATTACK || what == FOLLOW_PLAYER || what == FOLLOW_FIGHT){
+		victim = AddFollowPed(pos + CVector(-3.0f, 3.0f, 0.0f));
+		if(victim == nil)
+			return;
+		victim->CharCreatedBy = MISSION_CHAR;
+		victim->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+		gFollower->SetCurrentWeapon(gFollower->GiveWeapon(WEAPONTYPE_COLT45, 100));
+	}
+	switch(what){
+	case FOLLOW_WAIT: gLeader->SetObjective(OBJECTIVE_WAIT_ON_FOOT); break;
+	case FOLLOW_WALK: gLeader->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos + CVector(10.0f, 5.0f, 0.0f)); break;
+	case FOLLOW_ATTACK:
+		gLeader->SetCurrentWeapon(gLeader->GiveWeapon(WEAPONTYPE_UZI, 200));
+		gLeader->SetObjective(OBJECTIVE_NONE);
+		gLeader->SetLookFlag(victim, true);
+		gLeader->SetWeaponLockOnTarget(victim);
+		gLeader->SetAttack(victim);
+		break;
+	case FOLLOW_DEAD: gLeader->SetDead(); break;
+	case FOLLOW_CAR:
+	case FOLLOW_DRIVER:
+	case FOLLOW_RIDE:
+		car = FindRoomForCar(player);
+		if(gTrace)
+			fprintf(gTrace, "# follow car: %s\n", car ? "ok" : "no room");
+		if(car == nil)
+			break;
+		if(what == FOLLOW_CAR){
+			gLeader->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+			break;
+		}
+		gLeader->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+		gLeader->WarpPedIntoCar(car);
+		gLeader->SetObjective(OBJECTIVE_NONE);
+		if(what == FOLLOW_RIDE){
+			gFollower->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, car);
+			gFollower->WarpPedIntoCar(car);
+			gFollower->SetObjective(OBJECTIVE_NONE);
+		}
+		break;
+	case FOLLOW_PLAYER: // guards the player against the other
+		gFollower->m_fearFlags |= CPedType::GetFlag(PEDTYPE_CIVMALE);
+		break;
+	case FOLLOW_TAXI:
+		gFollower->m_nWaitState = WAITSTATE_PLAYANIM_TAXI;
+		gFollower->UpdateFromLeader();
+		break;
+	case FOLLOW_FORMATION: StartFormation(gLeader, pos, round); break;
+	case FOLLOW_FAR: gLeader->Teleport(pos + CVector(40.0f, 0.0f, 0.0f)); break;
+	case FOLLOW_GUARD: gLeader->SetObjective(OBJECTIVE_GUARD_SPOT, pos + CVector(3.0f, 3.0f, 0.0f)); break;
+	case FOLLOW_WARP: gFollower->WarpPedToNearEntityOffScreen(gLeader); break;
+	case FOLLOW_FIGHT: gLeader->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, victim); break;
+	}
 }
 
 static void
@@ -4710,6 +5044,29 @@ ApplyModifier(const char *tok)
 		gBrawl = true;
 		return true;
 	}
+	if(strcmp(tok, "signs") == 0){
+		gSigns = true;
+		return true;
+	}
+	if(strcmp(tok, "scrape") == 0){
+		gScrape = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "onlook") == 0 || strcmp(tok, "follow") == 0){
+		(tok[0] == 'o' ? gOnlook : gFollow) = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "effects") == 0){
+		gEffects = true;
+		return true;
+	}
+	if(strcmp(tok, "glass") == 0){
+		gGlass = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
 	if(strcmp(tok, "rolldoor") == 0){
 		gRollDoor = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
@@ -5471,6 +5828,18 @@ CHarness::EndFrame(void)
 			UpdateShots();
 		if(gRub)
 			UpdateRub();
+		if(gOnlook)
+			UpdateOnlook();
+		if(gFollow)
+			UpdateFollow();
+		if(gScrape)
+			UpdateScrape();
+		if(gEffects)
+			UpdateEffects();
+		if(gGlass)
+			UpdateGlass();
+		if(gSigns)
+			UpdateSigns();
 		if(gMeet)
 			UpdateMeet();
 		if(gStrikes)

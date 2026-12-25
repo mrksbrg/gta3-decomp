@@ -1,0 +1,81 @@
+#include "common.h"
+#include "Timer.h"
+#include "Vehicle.h"
+#include "Object.h"
+#include "Physical.h"
+#include "Bike.h"
+
+static bool
+IsSlowerThan(CPhysical *body, float minspeed)
+{
+	return Abs(body->m_vecMoveSpeed.x) < minspeed &&
+	          Abs(body->m_vecMoveSpeed.y) < minspeed &&
+	          Abs(body->m_vecMoveSpeed.z) < minspeed*2.0f;
+}
+
+static bool
+IsSlowAtFixedEntity(CPhysical *A, CEntity *B)
+{
+	return !(A->m_vecMoveSpeed.MagnitudeSqr() > 0.1 || !(B->IsBuilding() || ((CPhysical*)B)->bInfiniteMass));
+}
+
+#if GTA_VERSION >= GTA3_PC_11
+static bool
+CanComeToRest(CPhysical *body)
+{
+	return body->IsObject() || body->IsVehicle() && (body->GetUp().z < -0.3f || ((CVehicle*)body)->IsBike() && (body->GetStatus() == STATUS_ABANDONED || body->GetStatus() == STATUS_WRECKED));
+}
+#endif
+
+bool
+CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
+{
+	float normalSpeed;
+	float e;
+	CVector speed;
+	CVector vImpulse;
+
+	if(bPedPhysics){
+		normalSpeed = DotProduct(m_vecMoveSpeed, colpoint.normal);
+		if(normalSpeed < 0.0f){
+			impulse = -normalSpeed * m_fMass;
+			ApplyMoveForce(colpoint.normal * impulse);
+			return true;
+		}
+	}else{
+		CVector pointpos = colpoint.point - GetPosition();
+		speed = GetSpeed(pointpos);
+		normalSpeed = DotProduct(speed, colpoint.normal);
+		if(normalSpeed < 0.0f){
+			float minspeed = 1.3f*GRAVITY * CTimer::GetTimeStep();
+#if GTA_VERSION >= GTA3_PC_11
+			if (CanComeToRest(this) &&
+#else
+			if((IsObject() || IsVehicle() && GetUp().z < -0.3f) &&
+#endif
+			   !bHasContacted &&
+			   IsSlowerThan(this, minspeed))
+				e = -1.0f;
+			else
+				e = -(m_fElasticity + 1.0f);
+			impulse = normalSpeed * e * GetMass(pointpos, colpoint.normal);
+
+			// ApplyMoveForce
+			vImpulse = colpoint.normal*impulse;
+			if(IsVehicle() &&
+			   (!bHasHitWall ||
+			    IsSlowAtFixedEntity(this, B)))
+				moveSpeed += vImpulse * 1.2f * (1.0f/m_fMass);
+			else
+				moveSpeed += vImpulse * (1.0f/m_fMass);
+
+			// ApplyTurnForce
+			CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
+			CVector turnimpulse = CrossProduct(pointpos-com, vImpulse);
+			turnSpeed += turnimpulse*(1.0f/m_fTurnMass);
+
+			return true;
+		}
+	}
+	return false;
+}

@@ -143,6 +143,22 @@ BurnCar(CEntity *const &victim, const bool &isBoat, float &startTime, RwRGBA &co
 	}
 }
 
+static void
+SetSurroundingsOnFire(const CVector &position, CEntity *const &creator)
+{
+	CWorld::SetPedsOnFire(position.x, position.y, position.z, 6.0f, creator);
+	CWorld::SetCarsOnFire(position.x, position.y, position.z, 6.0f, creator);
+}
+
+static void
+FeedMolotovFire(const uint8 &iteration, const CVector &position, float &zShift, RwRGBA &color)
+{
+	if (iteration < 10) {
+		FindGroundForMolotov(iteration, position, zShift);
+		SpreadMolotovFlames(iteration, position, zShift, color);
+	}
+}
+
 void
 CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color)
 {
@@ -156,12 +172,8 @@ CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color
 		LightUpBlast((uintptr)&explosion, explosion.m_vecPosition, explosion.m_fRadius);
 		break;
 	case EXPLOSION_MOLOTOV:
-		CWorld::SetPedsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
-		CWorld::SetCarsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
-		if (explosion.m_nIteration < 10) {
-			FindGroundForMolotov(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift);
-			SpreadMolotovFlames(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift, color);
-		}
+		SetSurroundingsOnFire(explosion.m_vecPosition, explosion.m_pCreatorEntity);
+		FeedMolotovFire(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift, color);
 		break;
 	case EXPLOSION_CAR:
 	case EXPLOSION_CAR_QUICK:

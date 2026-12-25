@@ -2,6 +2,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 21:02 PASSED: campaign/lap1-10 at 3d16d0dbf6 and campaign/lap2-20 at b9b9db8d85 and campaign/mac-05 at 3a3d694838, merged together with master bc3650963a, 165 of 165, the merged src/ is tree 58241887f443c5786d4a8aecc0fdc5e01ed1e785
+- 2026-12-25 20:43 NEW RUNS, take them from campaign/win-01: 165 runs now, and the animations of every ped and object are compared in every frame. s107 to s109 are new: orders that cannot be followed, attacks in odd situations, dents. Master bc3650963a passed all 165. The places in s107 to s109 that no step may rest on are named in `tools/replay_harness/README.md`; for s104 to s106 the animation lines count again.
 - 2026-12-25 19:45 PASSED: campaign/lap1-10 at 3d16d0dbf6 and campaign/lap2-20 at b9b9db8d85, merged together with master bc3650963a, 162 of 162, the merged src/ is tree 5f6ec616f77ecddaf8afa02c72b2093d944a5ad2
 - 2026-12-25 19:19 PASSED: campaign/lap1-10 at 3d16d0dbf6b7bbf5b4d54b410b266bb045e57d28, merged with master bc3650963a5b5707943bed56911ade8f19a708ad, 162 of 162, the merged src/ is tree 127b241187dbae579b572b0ff8f8eaf2513f91c7
 - 2026-12-25 14:33 NEW RUNS AND TOOLS, take them from campaign/win-01: 162 runs now, s102 to s106 are new (signs, effects and glass, onlookers, followers, scraping along peds). They execute 445 more places, most in `Glass.cpp` (99), `ParticleObject.cpp` (98), `Fluff.cpp` (95), `PedAI.cpp` (80) and `PedFight.cpp` (30), and in files split off them. Both maps know them. s102 (signs) is played, but does not count as proof. TWO PLACES THAT s105 EXECUTES ARE NOT USED BY ANY RUN: the condition in `PedLeader.cpp` for a follower who leaves the car, and the 3000 ms wait in `PedFormation.cpp`: no step may rest on them. `logic.py` had a fault (functions that take a reference could count as harmless); it is repaired, and no accepted step has to be undone.
@@ -164,3 +166,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..6970f8e73c00a14cb0dd291293937493a694b3fd` | 23 commits | all 157 runs, merged with master only | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..3d16d0dbf6b7bbf5b4d54b410b266bb045e57d28` | 171 commits | all 162 runs, merged with master only | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..3d16d0dbf6b7bbf5b4d54b410b266bb045e57d28` | 171 commits | all 162 runs, merged with b9b9db8d85 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..3d16d0dbf6b7bbf5b4d54b410b266bb045e57d28` | 171 commits | all 165 runs, merged with b9b9db8d85, 3a3d694838 | passed |
