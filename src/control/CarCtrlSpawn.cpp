@@ -62,13 +62,19 @@ ShouldSpawnPoliceCar(CWanted* pWanted)
 }
 
 static void
-SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
+ChooseCruiseSpeed(CAutomobile* pVehicle, int carClass)
 {
 	pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(9, 14);
 	if (carClass == CCarCtrl::EXEC)
 		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 18);
 	else if (carClass == CCarCtrl::POOR || carClass == CCarCtrl::SPECIAL)
 		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(7, 10);
+}
+
+static void
+SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
+{
+	ChooseCruiseSpeed(pVehicle, carClass);
 	CVehicleModelInfo* pVehicleInfo = pVehicle->GetModelInfo();
 	if (pVehicleInfo->GetColModel()->boundingBox.max.y - pVehicle->GetModelInfo()->GetColModel()->boundingBox.min.y > 10.0f || carClass == CCarCtrl::BIG) {
 		pVehicle->AutoPilot.m_nCruiseSpeed *= 3;
