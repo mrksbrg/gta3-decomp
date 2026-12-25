@@ -133,18 +133,6 @@ CheckSpawnPlaceIsFree(const CVector& spawnPos, bool& created)
 		created = true;
 }
 
-static void
-FindNearestGroundZ(const CVector& spawnPos, float& groundZ)
-{
-	CColPoint colPoint;
-	CEntity* pEntity;
-	if (CWorld::ProcessVerticalLine(spawnPos, 1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil))
-		groundZ = colPoint.point.z;
-	if (CWorld::ProcessVerticalLine(spawnPos, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil) &&
-	  ABS(colPoint.point.z - spawnPos.z) < ABS(groundZ - spawnPos.z))
-		groundZ = colPoint.point.z;
-}
-
 bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 {
 	CVector pPlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
@@ -176,7 +164,13 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
 	spawnPos.z = posBetweenNodes * ThePaths.m_pathNodes[curNode].GetZ() + (1.0f - posBetweenNodes) * ThePaths.m_pathNodes[nextNode].GetZ();
 	float groundZ = INFINITE_Z;
-	FindNearestGroundZ(spawnPos, groundZ);
+	CColPoint colPoint;
+	CEntity* pEntity;
+	if (CWorld::ProcessVerticalLine(spawnPos, 1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil))
+		groundZ = colPoint.point.z;
+	if (CWorld::ProcessVerticalLine(spawnPos, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil) &&
+	  ABS(colPoint.point.z - spawnPos.z) < ABS(groundZ - spawnPos.z))
+		groundZ = colPoint.point.z;
 	if (groundZ == INFINITE_Z) {
 		delete pVehicle;
 		return false;
