@@ -70,12 +70,7 @@ NeedsJumpCutToFollowPed(int16 mode)
 	       mode == CCam::MODE_M16_1STPERSON ||
 	       mode == CCam::MODE_PED_DEAD_BABY ||
 	       mode == CCam::MODE_PILLOWS_PAPS ||
-	       mode == CCam::MODE_SNIPER_RUNABOUT ||
-	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	       mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       IsRunaboutOrHelicannonMode(mode) ||
 	       mode == CCam::MODE_TOPDOWN ||
 	       mode == CCam::MODE_TOP_DOWN_PED;
 }
