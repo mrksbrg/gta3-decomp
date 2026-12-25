@@ -950,6 +950,23 @@ FindNearestTrain(CPed *ped)
 	return trainToEnter;
 }
 
+static void
+GetInAtFreeSeat(CPed *ped)
+{
+	bool foundSeat = false;
+	FindFreePassengerDoor(ped, foundSeat);
+	for (int i = 2; i < ped->m_carInObjective->m_nNumMaxPassengers; ++i) {
+		if (!ped->m_carInObjective->pPassengers[i] && !(ped->m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
+			ped->m_vehDoor = CAR_DOOR_RF;
+			foundSeat = true;
+		}
+	}
+	if (foundSeat) {
+		ped->SetPosition(ped->GetPositionToOpenCarDoor(ped->m_carInObjective, ped->m_vehDoor));
+		ped->SetEnterCar(ped->m_carInObjective, ped->m_vehDoor);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1290,18 +1307,7 @@ CPed::ProcessObjective(void)
 				}
 				if (m_objectiveTimer && m_objectiveTimer < CTimer::GetTimeInMilliseconds()) {
 					if (!EnteringCar()) {
-						bool foundSeat = false;
-						FindFreePassengerDoor(this, foundSeat);
-						for (int i = 2; i < m_carInObjective->m_nNumMaxPassengers; ++i) {
-							if (!m_carInObjective->pPassengers[i] && !(m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
-								m_vehDoor = CAR_DOOR_RF;
-								foundSeat = true;
-							}
-						}
-						if (foundSeat) {
-							SetPosition(GetPositionToOpenCarDoor(m_carInObjective, m_vehDoor));
-							SetEnterCar(m_carInObjective, m_vehDoor);
-						}
+						GetInAtFreeSeat(this);
 					}
 					m_objectiveTimer = 0;
 				}
