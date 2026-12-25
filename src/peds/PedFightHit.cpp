@@ -164,6 +164,32 @@ EndWalkStop(CPed *ped, CAnimBlendAssociation *walkStopAssoc)
 	}
 }
 
+static void
+StartFightWhenHit(CPed *ped)
+{
+	if (ped->m_nPedState != PED_AIM_GUN && ped->m_nPedState != PED_ATTACK)
+		ped->SetStoredState();
+
+	StopWaiting(ped);
+	ped->SetPedState(PED_FIGHT);
+	ped->m_fightButtonPressure = 0;
+	RpAnimBlendClumpRemoveAssociations(ped->GetClump(), ASSOC_REPEAT);
+	CAnimBlendAssociation *walkStartAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_STARTWALK);
+	EndWalkStart(walkStartAssoc);
+	CAnimBlendAssociation *walkStopAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP1);
+	if (!walkStopAssoc)
+		walkStopAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP2);
+	EndWalkStop(ped, walkStopAssoc);
+	ped->SetMoveState(PEDMOVE_NONE);
+	ped->m_nStoredMoveState = PEDMOVE_NONE;
+	CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
+	CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 8.0f);
+	moveAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+	ped->m_fightState = FIGHTSTATE_NO_MOVE;
+	ped->m_takeAStepAfterAttack = false;
+	ped->bIsAttacking = true;
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -305,27 +331,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 				moveAssoc->SetCurrentTime(0.0f);
 				moveAssoc->speed = 1.3f;
 			} else {
-				if (m_nPedState != PED_AIM_GUN && m_nPedState != PED_ATTACK)
-					SetStoredState();
-
-				StopWaiting(this);
-				SetPedState(PED_FIGHT);
-				m_fightButtonPressure = 0;
-				RpAnimBlendClumpRemoveAssociations(GetClump(), ASSOC_REPEAT);
-				CAnimBlendAssociation *walkStartAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_STARTWALK);
-				EndWalkStart(walkStartAssoc);
-				CAnimBlendAssociation *walkStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
-				if (!walkStopAssoc)
-					walkStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-				EndWalkStop(this, walkStopAssoc);
-				SetMoveState(PEDMOVE_NONE);
-				m_nStoredMoveState = PEDMOVE_NONE;
-				CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
-				CAnimBlendAssociation *moveAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 8.0f);
-				moveAssoc->SetFinishCallback(FinishFightMoveCB, this);
-				m_fightState = FIGHTSTATE_NO_MOVE;
-				m_takeAStepAfterAttack = false;
-				bIsAttacking = true;
+				StartFightWhenHit(this);
 			}
 		}
 	}
