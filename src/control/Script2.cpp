@@ -196,6 +196,14 @@ int8 CRunningScript::SetCarHeading()
 	return 0;
 }
 
+int8 CRunningScript::DisplayOnscreenTimer()
+{
+	script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
+	m_nIp++;
+	CUserDisplay::OnscnTimer.AddClock((uint16)CTheScripts::Read2BytesFromScript(&m_nIp), nil);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -324,12 +332,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_DISPLAY_ONSCREEN_TIMER:
-	{
-		script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
-		m_nIp++;
-		CUserDisplay::OnscnTimer.AddClock((uint16)CTheScripts::Read2BytesFromScript(&m_nIp), nil);
-		return 0;
-	}
+		return DisplayOnscreenTimer();
 	case COMMAND_CLEAR_ONSCREEN_TIMER:
 	{
 		script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
