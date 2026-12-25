@@ -1067,7 +1067,6 @@ void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
 	int fd;
-	int i;
 	char line[1024];
 	int start;
 	int section, numCols;
