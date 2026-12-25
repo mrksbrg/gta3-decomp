@@ -232,6 +232,28 @@ FacePatient(CEmergencyPed *medic, CVector &headPos, CVector &midPos)
 	medic->TurnBody();
 }
 
+static void
+WaitForAccident(CEmergencyPed *medic)
+{
+	if (medic->m_pMyVehicle) {
+		if (!medic->bInVehicle) {
+			if (IsDriverSeatTaken(medic)) {
+
+				CPed* driver = medic->m_pMyVehicle->pDriver;
+				if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+					medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
+				} else if (IsIdleOutsideAmbulance(medic)) {
+					medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, medic->m_pMyVehicle);
+				}
+			} else {
+				medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, medic->m_pMyVehicle);
+			}
+		}
+	} else if (medic->m_nPedState != PED_WANDER_PATH) {
+		medic->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -303,23 +325,7 @@ CEmergencyPed::MedicAI(void)
 					m_pAttendedAccident = nearestAccident;
 					++m_pAttendedAccident->m_nMedicsAttending;
 				} else {
-					if (m_pMyVehicle) {
-						if (!bInVehicle) {
-							if (IsDriverSeatTaken(this)) {
-
-								CPed* driver = m_pMyVehicle->pDriver;
-								if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-									SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
-								} else if (IsIdleOutsideAmbulance(this)) {
-									SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_pMyVehicle);
-								}
-							} else {
-								SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-							}
-						}
-					} else if (m_nPedState != PED_WANDER_PATH) {
-						SetWanderPath(CGeneral::GetRandomNumber() & 7);
-					}
+					WaitForAccident(this);
 				}
 				break;
 			case EMERGENCY_PED_DETERMINE_NEXT_STATE:

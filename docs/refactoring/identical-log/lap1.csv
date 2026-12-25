@@ -1538,3 +1538,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
 2026-12-25,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
 2026-12-25,,D,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/EmergencyPed.cpp: FacePatient is new; CGeneral::GetRadianAngleBetweenPoints is gone; CEmergencyPed::MedicAI is new; CEmergencyPed::MedicAI differs and 1 more
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
