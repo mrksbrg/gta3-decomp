@@ -143,6 +143,28 @@ evidence for them; the compiled code has to be identical.
 `SetAttackTimer(time);` beside the shoot timer does show in s108. In `src/peds/PedDamage.cpp` the
 count of head shots does not show in s113.
 
+### Steps that move these lines, checked by putting the helper back
+
+`step.py` logged replayed lines for both steps, which is no evidence for the lines above.
+
+| Step | Lines | Result of `putback.py` |
+| --- | --- | --- |
+| 9e90da697 `HitTargetWithGun` | `SetShootTimer(time - 500);` | identical, with /O1 /Ob1 |
+| 5202e5c97 `KillOnFoot`, a whole case | all three of `OBJECTIVE_KILL_CHAR_ON_FOOT` | says nothing about the whole case; see below |
+
+For `KillOnFoot` the three places were checked one by one in the parent of 5202e5c97, in commits
+that are not on this branch. Each place was put into a small helper, one after the other, and
+`putback.py` compared each with the step before:
+
+| Helper | Line | Result |
+| --- | --- | --- |
+| `StandsUpFromDucking` | `bIsDucking = false;` | identical, with /O1 /Ob1, and with the other setting of `VC_PED_PORTS` |
+| `HitTargetWithGun` | `SetShootTimer(time - 500);` | identical, with /O1 /Ob1, and with the other setting of `VC_PED_PORTS` |
+| `FinishKilling` | `bScriptObjectiveCompleted = true;` | identical, with /Ob1, and with the other setting of `VC_PED_PORTS` |
+
+With these helpers in place first, moving the case moves only their calls. d979fcd6c and 9e90da697
+have the first two helpers on this branch; `FinishKilling` was for the check only.
+
 ## Steps that stay in
 
 These change how a value is written, and the result is the same.
