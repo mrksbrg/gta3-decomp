@@ -319,10 +319,10 @@ IsStoppedLocateCharCommand(int32 command)
 	}
 }
 
-void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCharCommand(int32 command)
 {
-	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_CHAR_ANY_MEANS_3D:
 	case COMMAND_LOCATE_CHAR_ON_FOOT_3D:
@@ -336,6 +336,14 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCharCommand(command);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
