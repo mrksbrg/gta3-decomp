@@ -388,4 +388,4 @@ lap2-386,src/entities/PhysicalCollision.cpp,smell ProcessCollision has several b
 lap2-387,src/peds/PedDamage.cpp,smell InflictDamage has several blocks,2026-12-25 06:46,24f507cea5,5.59,1,2026-12-25 06:46,f508dd1087,5.85,kept
 lap2-388,src/peds/PedFightHit.cpp,smell StartFightDefend does everything in one function,2026-12-25 06:53,0c2df91167,7.07,2,2026-12-25 06:53,bc52ce5e77,7.21,kept
 lap2-389,src/peds/PedOpenCarDoor.cpp,smell PedAnimDoorOpenCB has several blocks,2026-12-25 06:53,d191829af5,9.4,0,2026-12-25 06:53,a828812374,9.4,undone
-lap2-390,src/peds/PedOpenCarDoor.cpp,smell PedAnimDoorOpenCB has several blocks,2026-12-25 06:54,24744b1f86,9.4,,,,,open
+lap2-390,src/peds/PedOpenCarDoor.cpp,smell PedAnimDoorOpenCB has several blocks,2026-12-25 06:54,24744b1f86,9.4,1,2026-12-25 06:54,1ae5e0d0f1,9.43,kept
