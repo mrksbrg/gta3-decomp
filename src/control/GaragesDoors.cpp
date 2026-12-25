@@ -149,6 +149,12 @@ FindDoorsInSector(CGarage *garage, CSector *s)
 	garage->FindDoorsEntitiesSectorList(s->m_lists[ENTITYLIST_DUMMIES_OVERLAP], true);
 }
 
+static bool
+IsPartOfCrusher(CEntity *pDoor)
+{
+	return pDoor->GetModelIndex() == MI_CRUSHERBODY || pDoor->GetModelIndex() == MI_CRUSHERLID;
+}
+
 void CGarage::FindDoorsEntities()
 {
 	m_pDoor1 = nil;
@@ -170,7 +176,7 @@ void CGarage::FindDoorsEntities()
 	}
 	if (!m_pDoor1 || !m_pDoor2)
 		return;
-	if (m_pDoor1->GetModelIndex() == MI_CRUSHERBODY || m_pDoor1->GetModelIndex() == MI_CRUSHERLID)
+	if (IsPartOfCrusher(m_pDoor1))
 		return;
 	DropDoorOnSameSide(this);
 }
