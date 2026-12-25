@@ -65,6 +65,19 @@ IsSeatAtDoorTaken(CVehicle *veh, uint32 door)
 		|| door == CAR_DOOR_LR && veh->pPassengers[1] || door == CAR_DOOR_RR && veh->pPassengers[2];
 }
 
+static void
+EnterOrJackCar(CPed *ped, CVehicle *veh)
+{
+	if (!veh->bIsBus && (!ped->m_leader || ped->m_leader != veh->pDriver) &&
+		IsSeatAtDoorTaken(veh, ped->m_vehDoor)) {
+		ped->SetCarJack(veh);
+		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && ped->m_vehDoor != CAR_DOOR_LF)
+			veh->pDriver->bFleeAfterExitingCar = true;
+	} else {
+		ped->SetEnterCar(veh, ped->m_vehDoor);
+	}
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -190,14 +203,7 @@ CPed::SeekCar(void)
 								case STATUS_SIMPLE:
 								case STATUS_PHYSICS:
 								case STATUS_PLAYER_DISABLED:
-									if (!vehToSeek->bIsBus && (!m_leader || m_leader != vehToSeek->pDriver) &&
-										IsSeatAtDoorTaken(vehToSeek, m_vehDoor)) {
-										SetCarJack(vehToSeek);
-										if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && m_vehDoor != CAR_DOOR_LF)
-											vehToSeek->pDriver->bFleeAfterExitingCar = true;
-									} else {
-										SetEnterCar(vehToSeek, m_vehDoor);
-									}
+									EnterOrJackCar(this, vehToSeek);
 									break;
 								case STATUS_ABANDONED:
 									if (m_vehDoor == CAR_DOOR_RF && vehToSeek->pPassengers[0]) {
