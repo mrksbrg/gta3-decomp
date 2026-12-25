@@ -82,6 +82,15 @@ ShineHeadlights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
 		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->FrontLights + BRIGHTLIGHT_FRONT);
 }
 
+static void
+LeaveSkidmark(CAutomobile *car, int i)
+{
+	if(car->m_aWheelTimer[i] > 0.0f)
+		CSkidmarks::RegisterOne((uintptr)car + i, car->m_aWheelColPoints[i].point,
+			car->GetForward().x, car->GetForward().y,
+			&car->m_aWheelSkidmarkMuddy[i], &car->m_aWheelSkidmarkBloody[i]);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -168,10 +177,7 @@ CAutomobile::PreRender(void)
 						m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
 						CVector(0.0f, 0.0f, 0.0f));
 
-					if(m_aWheelTimer[i] > 0.0f)
-						CSkidmarks::RegisterOne((uintptr)this + i, m_aWheelColPoints[i].point,
-							GetForward().x, GetForward().y,
-							&m_aWheelSkidmarkMuddy[i], &m_aWheelSkidmarkBloody[i]);
+					LeaveSkidmark(this, i);
 					break;
 
 				case WHEEL_STATE_SKIDDING:
@@ -184,10 +190,7 @@ CAutomobile::PreRender(void)
 							m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
 							CVector(0.0f, 0.0f, 0.0f));
 
-						if(m_aWheelTimer[i] > 0.0f)
-							CSkidmarks::RegisterOne((uintptr)this + i, m_aWheelColPoints[i].point,
-								GetForward().x, GetForward().y,
-								&m_aWheelSkidmarkMuddy[i], &m_aWheelSkidmarkBloody[i]);
+						LeaveSkidmark(this, i);
 					}
 					break;
 
@@ -198,10 +201,7 @@ CAutomobile::PreRender(void)
 						m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
 						CVector(0.0f, 0.0f, 0.0f));
 
-					if(m_aWheelTimer[i] > 0.0f)
-						CSkidmarks::RegisterOne((uintptr)this + i, m_aWheelColPoints[i].point,
-							GetForward().x, GetForward().y,
-							&m_aWheelSkidmarkMuddy[i], &m_aWheelSkidmarkBloody[i]);
+					LeaveSkidmark(this, i);
 					break;
 
 				default:
