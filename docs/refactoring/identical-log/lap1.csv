@@ -1346,3 +1346,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,P,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -78,6 +78,21 @@ EnterOrJackCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+EnterAbandonedCar(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]) {
+		if (veh->pPassengers[0]->bDontDragMeOutCar) {
+			if (ped->IsPlayer())
+				ped->SetEnterCar(veh, ped->m_vehDoor);
+		} else {
+			ped->SetCarJack(veh);
+		}
+	} else {
+		ped->SetEnterCar(veh, ped->m_vehDoor);
+	}
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -206,16 +221,7 @@ CPed::SeekCar(void)
 									EnterOrJackCar(this, vehToSeek);
 									break;
 								case STATUS_ABANDONED:
-									if (m_vehDoor == CAR_DOOR_RF && vehToSeek->pPassengers[0]) {
-										if (vehToSeek->pPassengers[0]->bDontDragMeOutCar) {
-											if (IsPlayer())
-												SetEnterCar(vehToSeek, m_vehDoor);
-										} else {
-											SetCarJack(vehToSeek);
-										}
-									} else {
-										SetEnterCar(vehToSeek, m_vehDoor);
-									}
+									EnterAbandonedCar(this, vehToSeek);
 									break;
 								case STATUS_WRECKED:
 									SetIdle();
