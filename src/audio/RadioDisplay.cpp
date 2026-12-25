@@ -113,6 +113,17 @@ FindRetunedStation(int8 curRadio, int8 &pRetune, int8 &gStreamedSound)
 
 #ifdef RADIO_SCROLL_TO_PREV_STATION
 static void
+MoveToPreviousStation(int8 &pRetune)
+{
+	if(pRetune == HEAD_RADIO) {
+		pRetune = RADIO_OFF;
+	} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
+		pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
+	} else
+		pRetune--;
+}
+
+static void
 CountStationsBack(int8 &pRetune, int8 gStreamedSound)
 {
 	int8 gRetuneCounter;
@@ -121,12 +132,7 @@ CountStationsBack(int8 &pRetune, int8 gStreamedSound)
 	pRetune = gStreamedSound;
 
 	while(gRetuneCounter < 0) {
-		if(pRetune == HEAD_RADIO) {
-			pRetune = RADIO_OFF;
-		} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
-			pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
-		} else
-			pRetune--;
+		MoveToPreviousStation(pRetune);
 
 		++gRetuneCounter;
 	}
