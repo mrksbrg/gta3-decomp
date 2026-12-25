@@ -350,6 +350,66 @@ ShowCurrentFrame(bool canDraw, tParticleSystemData *psystem, RwRaster **frames, 
 	}
 }
 
+static void
+RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
+{
+	tParticleSystemData *psystem = &mod_ParticleSystemManager.m_aParticles[i];
+#ifdef PC_PARTICLE
+	bool particleBanned = false;
+#endif
+	CParticle *particle = psystem->m_pParticles;
+	
+	RwRaster **frames = psystem->m_ppRaster;
+#ifdef PC_PARTICLE
+	tParticleType type = psystem->m_Type;
+
+	if ( IsSmokeOrDustParticle(type) )
+	{
+		particleBanned = true;
+	}
+#endif
+
+	if ( particle )
+	{
+		SwitchBlendStateAndTexture(psystem, frames, flags, prevFrame);
+	}
+	
+	while ( particle != nil )
+	{
+		bool canDraw = true;
+#ifdef PC_PARTICLE
+
+		if ( particle->m_nAlpha == 0 )
+			canDraw = false;
+#endif
+		ShowCurrentFrame(canDraw, psystem, frames, particle, prevFrame);
+		
+		canDraw = DrawIfTop2D(psystem, particle, canDraw);
+		
+		if ( canDraw )
+		{
+			CVector coors;
+			float w;
+			float h;
+
+			if ( CSprite::CalcScreenCoors(particle->m_vecPosition, &coors, &w, &h, true) )
+			{
+#ifdef PC_PARTICLE
+				if ( (!particleBanned || SCREEN_WIDTH * fParticleScaleLimit >= w)
+										&& SCREEN_HEIGHT * fParticleScaleLimit >= h )
+#endif
+				{
+					RenderParticle(i, particle, psystem, coors, w, h);
+				}
+			}
+		}
+		
+		particle = particle->m_pNext;
+	}
+
+	CSprite::FlushSpriteBuffer();
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -364,62 +424,7 @@ void CParticle::Render()
 	
 	for ( int32 i = 0; i < MAX_PARTICLES; i++ )
 	{
-		tParticleSystemData *psystem = &mod_ParticleSystemManager.m_aParticles[i];
-#ifdef PC_PARTICLE
-		bool particleBanned = false;
-#endif
-		CParticle *particle = psystem->m_pParticles;
-		
-		RwRaster **frames = psystem->m_ppRaster;
-#ifdef PC_PARTICLE
-		tParticleType type = psystem->m_Type;
-
-		if ( IsSmokeOrDustParticle(type) )
-		{
-			particleBanned = true;
-		}
-#endif
-
-		if ( particle )
-		{
-			SwitchBlendStateAndTexture(psystem, frames, flags, prevFrame);
-		}
-		
-		while ( particle != nil )
-		{
-			bool canDraw = true;
-#ifdef PC_PARTICLE
-
-			if ( particle->m_nAlpha == 0 )
-				canDraw = false;
-#endif
-			ShowCurrentFrame(canDraw, psystem, frames, particle, prevFrame);
-			
-			canDraw = DrawIfTop2D(psystem, particle, canDraw);
-			
-			if ( canDraw )
-			{
-				CVector coors;
-				float w;
-				float h;
-
-				if ( CSprite::CalcScreenCoors(particle->m_vecPosition, &coors, &w, &h, true) )
-				{
-#ifdef PC_PARTICLE
-					if ( (!particleBanned || SCREEN_WIDTH * fParticleScaleLimit >= w)
-											&& SCREEN_HEIGHT * fParticleScaleLimit >= h )
-#endif
-					{
-						RenderParticle(i, particle, psystem, coors, w, h);
-					}
-				}
-			}
-			
-			particle = particle->m_pNext;
-		}
-
-		CSprite::FlushSpriteBuffer();
-
+		RenderParticleSystem(i, flags, prevFrame);
 	}
 	
 	RestoreRenderStates();
