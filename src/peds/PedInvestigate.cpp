@@ -297,6 +297,34 @@ TakePhotoOfFire(CPed *ped)
 	}
 }
 
+static void
+ActAtStall(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+	AnimationId animToPlay;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_ROADCROSS);
+
+	if (animAssoc) {
+		animAssoc->blendDelta = -8.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		ChooseStallAnim(ped, animToPlay);
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay,4.0f);
+		ped->SetLookTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
+
+	} else {
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CHAT);
+		if (animAssoc) {
+			FadeOutAnim(animAssoc);
+			ped->ClearInvestigateEvent();
+		} else {
+			animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_XPRESS_SCRATCH);
+			FadeOutAnim(animAssoc);
+			ped->ClearInvestigateEvent();
+		}
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -356,26 +384,7 @@ CPed::InvestigateEvent(void)
 				if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
 
 					if (m_lookTimer) {
-						animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ROADCROSS);
-
-						if (animAssoc) {
-							animAssoc->blendDelta = -8.0f;
-							animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-							ChooseStallAnim(this, animToPlay);
-							CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay,4.0f);
-							SetLookTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
-
-						} else {
-							animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CHAT);
-							if (animAssoc) {
-								FadeOutAnim(animAssoc);
-								ClearInvestigateEvent();
-							} else {
-								animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_XPRESS_SCRATCH);
-								FadeOutAnim(animAssoc);
-								ClearInvestigateEvent();
-							}
-						}
+						ActAtStall(this);
 					} else {
 						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 4.0f);
 						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
