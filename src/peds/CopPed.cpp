@@ -354,6 +354,18 @@ LeaveRoadblockForTarget(CCopPed *cop, CPhysical *playerOrHisVeh, const CVector &
 	}
 }
 
+static void
+LeaveDisabledZone(CCopPed *cop)
+{
+	cop->m_bZoneDisabled = false;
+	cop->m_bIsDisabledCop = false;
+	cop->m_bStopAndShootDisabledZone = false;
+	cop->bKindaStayInSamePlace = false;
+	cop->bCrouchWhenShooting = false;
+	cop->bDuckAndCover = false;
+	cop->ClearPursuit();
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -392,13 +404,7 @@ CCopPed::CopAI(void)
 				m_bStopAndShootDisabledZone = true;
 		}
 	} else if (m_bZoneDisabled && !CCullZones::NoPolice()) {
-		m_bZoneDisabled = false;
-		m_bIsDisabledCop = false;
-		m_bStopAndShootDisabledZone = false;
-		bKindaStayInSamePlace = false;
-		bCrouchWhenShooting = false;
-		bDuckAndCover = false;
-		ClearPursuit();
+		LeaveDisabledZone(this);
 	}
 	if (wantedLevel > 0) {
 		if (!m_bIsDisabledCop) {
