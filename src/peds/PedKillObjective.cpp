@@ -479,6 +479,15 @@ HitTargetWithGun(CPed *ped)
 	ped->SetMoveState(PEDMOVE_STILL);
 }
 
+static void
+LookAtTarget(CPed *ped)
+{
+	if (ped->m_nMoveState == PEDMOVE_STILL && ped->IsPedInControl()) {
+		ped->SetLookFlag(ped->m_pedInObjective, false);
+		ped->TurnBody();
+	}
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -555,10 +564,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 		SetMoveAnim();
 		return true;
 	}
-	if (m_nMoveState == PEDMOVE_STILL && IsPedInControl()) {
-		SetLookFlag(m_pedInObjective, false);
-		TurnBody();
-	}
+	LookAtTarget(this);
 	if (ArrestsPlayer(this, distWithTargetSc))
 		return false;
 	if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
