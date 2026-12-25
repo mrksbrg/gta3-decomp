@@ -211,6 +211,14 @@ KeepSpringRatios(CAutomobile *car)
 	}
 }
 
+static void
+CreakWhenMoved(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio)
+{
+	if(limitDiff != 0.0f && Abs(maxDelta/limitDiff) > 0.01f){
+		PlayCreak(car, maxDelta, limitDiff, setPrevRatio);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -403,9 +411,7 @@ CAutomobile::HydraulicControl(void)
 		}
 
 		float limitDiff = extendedLowerLimit - normalLowerLimit;
-		if(limitDiff != 0.0f && Abs(maxDelta/limitDiff) > 0.01f){
-			PlayCreak(this, maxDelta, limitDiff, setPrevRatio);
-		}
+		CreakWhenMoved(this, maxDelta, limitDiff, setPrevRatio);
 	}
 
 	if(setPrevRatio)
