@@ -543,6 +543,21 @@ StandByPatient(CEmergencyPed *medic)
 	}
 }
 
+static void
+LeaveOrDriveAmbulance(CEmergencyPed *medic, float &distToEmergency)
+{
+	if (gAccidentManager.FindNearestAccident(medic->m_pMyVehicle->GetPosition(), &distToEmergency)
+		&& distToEmergency < 25.0f && medic->m_pMyVehicle->m_vecMoveSpeed.Magnitude() < 0.01f) {
+
+		medic->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+		medic->SetObjective(OBJECTIVE_LEAVE_CAR, medic->m_pMyVehicle);
+		medic->Say(SOUND_PED_LEAVE_VEHICLE);
+	} else if (IsWaitingInAmbulance(medic)) {
+
+		DriveOnIfNobodyEnters(medic);
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -552,16 +567,7 @@ CEmergencyPed::MedicAI(void)
 
 	if (InVehicle()) {
 		if (m_pMyVehicle->IsCar() && m_objective != OBJECTIVE_LEAVE_CAR) {
-			if (gAccidentManager.FindNearestAccident(m_pMyVehicle->GetPosition(), &distToEmergency)
-				&& distToEmergency < 25.0f && m_pMyVehicle->m_vecMoveSpeed.Magnitude() < 0.01f) {
-
-				m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-				Say(SOUND_PED_LEAVE_VEHICLE);
-			} else if (IsWaitingInAmbulance(this)) {
-
-				DriveOnIfNobodyEnters(this);
-			}
+			LeaveOrDriveAmbulance(this, distToEmergency);
 		}
 	}
 
