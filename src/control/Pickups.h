@@ -45,6 +45,7 @@ private:
 	inline bool IsMine() { return m_eType >= PICKUP_MINE_INACTIVE && m_eType <= PICKUP_FLOATINGPACKAGE_FLOATING; }
 	inline bool CanBePickedUp(CPlayerPed *player);
 	inline void Remove();
+	void BuyInShop(CPlayerPed *player, int playerId, bool &result);
 };
 
 VALIDATE_SIZE(CPickup, 0x1C);
