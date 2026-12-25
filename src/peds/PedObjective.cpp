@@ -640,6 +640,28 @@ HuntsByCar(CPed *ped, const CVector &distWithTarget)
 	return false;
 }
 
+static bool
+GivesUpRide(CPed *ped)
+{
+	if (!ped->bInVehicle && ped->m_carInObjective->m_nNumPassengers >= ped->m_carInObjective->m_nNumMaxPassengers) {
+		ped->RestorePreviousObjective();
+		ped->RestorePreviousState();
+		if (ped->IsPedInControl())
+			ped->m_pMyVehicle = nil;
+
+		return true;
+	}
+
+	if (ped->m_prevObjective == OBJECTIVE_HAIL_TAXI && !((CAutomobile*)ped->m_carInObjective)->bTaxiLight) {
+		ped->RestorePreviousObjective();
+		ped->ClearObjective();
+		ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+		ped->bIsRunning = false;
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -742,22 +764,8 @@ CPed::ProcessObjective(void)
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
 		{
 			if (m_carInObjective) {
-				if (!bInVehicle && m_carInObjective->m_nNumPassengers >= m_carInObjective->m_nNumMaxPassengers) {
-					RestorePreviousObjective();
-					RestorePreviousState();
-					if (IsPedInControl())
-						m_pMyVehicle = nil;
-
+				if (GivesUpRide(this))
 					break;
-				}
-
-				if (m_prevObjective == OBJECTIVE_HAIL_TAXI && !((CAutomobile*)m_carInObjective)->bTaxiLight) {
-					RestorePreviousObjective();
-					ClearObjective();
-					SetWanderPath(CGeneral::GetRandomNumber() & 7);
-					bIsRunning = false;
-					break;
-				}
 				EnterCarAfterWaiting(this);
 			}
 			// fall through
