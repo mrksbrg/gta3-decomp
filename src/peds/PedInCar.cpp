@@ -365,6 +365,20 @@ TakeOverCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+SendOutPassengers(CVehicle *veh)
+{
+	for (int i = 0; i < veh->m_nNumMaxPassengers; ++i) {
+		CPed *passenger = veh->pPassengers[i];
+		if (passenger && passenger->CharCreatedBy == RANDOM_CHAR) {
+			passenger->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+#ifdef VC_PED_PORTS
+			passenger->m_leaveCarTimer = CTimer::GetTimeInMilliseconds();
+#endif
+		}
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -439,15 +453,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	TakeOverCar(ped, veh);
 	
 	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-		for (int i = 0; i < veh->m_nNumMaxPassengers; ++i) {
-			CPed *passenger = veh->pPassengers[i];
-			if (passenger && passenger->CharCreatedBy == RANDOM_CHAR) {
-				passenger->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-#ifdef VC_PED_PORTS
-				passenger->m_leaveCarTimer = CTimer::GetTimeInMilliseconds();
-#endif
-			}
-		}
+		SendOutPassengers(veh);
 	}
 	// This shouldn't happen at all. Passengers can't enter with PED_CARJACK. Even though they did, we shouldn't call AddPassenger in here and SetDriver in below.
 #if !defined VC_PED_PORTS && !defined FIX_BUGS
