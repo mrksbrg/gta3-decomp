@@ -91,6 +91,23 @@ FindGroundForMolotov(uint8 iteration, const CVector &position, float &zShift)
 	}
 }
 
+static void
+SpreadMolotovFlames(uint8 iteration, const CVector &position, const float &zShift, RwRGBA &color)
+{
+	float ff = ((float)iteration * 0.55f);
+	for (int i = 0; i < 5 * ff; i++) {
+		float angle = CGeneral::GetRandomNumber() / 256.0f * 6.28f;
+
+		CVector pos = position;
+		pos.x += ff * Sin(angle);
+		pos.y += ff * Cos(angle);
+		pos.z += 5.0f; // what is the point of this?
+
+		pos.z = zShift + 0.5f;
+		CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3.0f, 3.0f), CGeneral::GetRandomNumberInRange(-180.0f, 180.0f));
+	}
+}
+
 void
 CExplosion::Update()
 {
@@ -125,18 +142,7 @@ CExplosion::Update()
 				CWorld::SetCarsOnFire(explosion.m_vecPosition.x, explosion.m_vecPosition.y, explosion.m_vecPosition.z, 6.0f, explosion.m_pCreatorEntity);
 				if (explosion.m_nIteration < 10) {
 					FindGroundForMolotov(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift);
-					float ff = ((float)explosion.m_nIteration * 0.55f);
-					for (int i = 0; i < 5 * ff; i++) {
-						float angle = CGeneral::GetRandomNumber() / 256.0f * 6.28f;
-
-						CVector pos = explosion.m_vecPosition;
-						pos.x += ff * Sin(angle);
-						pos.y += ff * Cos(angle);
-						pos.z += 5.0f; // what is the point of this?
-
-						pos.z = explosion.m_fZshift + 0.5f;
-						CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3.0f, 3.0f), CGeneral::GetRandomNumberInRange(-180.0f, 180.0f));
-					}
+					SpreadMolotovFlames(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift, color);
 				}
 				break;
 			case EXPLOSION_CAR:
