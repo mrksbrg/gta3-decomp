@@ -9,11 +9,17 @@
 #include "Font.h"
 
 static bool
+IsLetterInTildes(wchar *str, int32 i, wchar letter)
+{
+	return str[i] == '~' && str[i + 1] == letter && str[i + 2] == '~';
+}
+
+static bool
 IsNumberToken(wchar *str, int32 c)
 {
 #ifdef MORE_LANGUAGES
 	return (CFont::IsJapanese() && str[c] == (0x8000 | '~') && str[c + 1] == (0x8000 | '1') && str[c + 2] == (0x8000 | '~')) ||
-		(!CFont::IsJapanese() && str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~');
+		(!CFont::IsJapanese() && IsLetterInTildes(str, c, '1'));
 #else
 	return str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~';
 #endif
@@ -132,7 +138,7 @@ IsKeyToken(wchar *str, int32 i)
 {
 #ifdef MORE_LANGUAGES
 	return (CFont::IsJapanese() && str[i] == (0x8000 | '~') && str[i + 1] == (0x8000 | 'k') && str[i + 2] == (0x8000 | '~')) ||
-		(!CFont::IsJapanese() && str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~');
+		(!CFont::IsJapanese() && IsLetterInTildes(str, i, 'k'));
 #else
 	return str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~';
 #endif
