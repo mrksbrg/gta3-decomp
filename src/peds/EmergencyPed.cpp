@@ -410,6 +410,21 @@ CEmergencyPed::DetermineNextState(CAccident *&nearestAccident, float &distToEmer
 }
 
 void
+CEmergencyPed::FaceToPatient(CVector &headPos, CVector &midPos)
+{
+	if (IsPatientWell(m_pRevivedPed))
+		m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	else {
+		FacePatient(this, headPos, midPos);
+
+		if (Abs(m_fRotationCur - m_fRotationDest) < DEGTORAD(45.0f))
+			m_nEmergencyPedState = EMERGENCY_PED_PERFORM_CPR;
+		else
+			m_fRotationCur = (m_fRotationCur + m_fRotationDest) * 0.5f;
+	}
+}
+
+void
 CEmergencyPed::MedicAI(void)
 {
 	float distToEmergency;
@@ -472,16 +487,7 @@ CEmergencyPed::MedicAI(void)
 				}
 				break;
 			case EMERGENCY_PED_FACE_TO_PATIENT:
-				if (IsPatientWell(m_pRevivedPed))
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-				else {
-					FacePatient(this, headPos, midPos);
-
-					if (Abs(m_fRotationCur - m_fRotationDest) < DEGTORAD(45.0f))
-						m_nEmergencyPedState = EMERGENCY_PED_PERFORM_CPR;
-					else
-						m_fRotationCur = (m_fRotationCur + m_fRotationDest) * 0.5f;
-				}
+				FaceToPatient(headPos, midPos);
 				break;
 			case EMERGENCY_PED_PERFORM_CPR:
 				if (IsPatientWell(m_pRevivedPed)) {
