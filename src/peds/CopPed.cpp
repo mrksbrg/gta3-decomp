@@ -577,6 +577,25 @@ CCopPed::CopAI(void)
 	}
 }
 
+static void
+SayPursuit(CCopPed *cop)
+{
+	switch (cop->m_nCopType) {
+		case COP_FBI:
+			cop->Say(SOUND_PED_PURSUIT_FBI);
+			break;
+		case COP_SWAT:
+			cop->Say(SOUND_PED_PURSUIT_SWAT);
+			break;
+		case COP_ARMY:
+			cop->Say(SOUND_PED_PURSUIT_ARMY);
+			break;
+		default:
+			cop->Say(SOUND_PED_PURSUIT_COP);
+			break;
+	}
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -617,20 +636,7 @@ CCopPed::ProcessControl(void)
 	}
 	if (m_bIsInPursuit) {
 		if (player->m_nPedState != PED_ARRESTED && !player->DyingOrDead()) {
-			switch (m_nCopType) {
-				case COP_FBI:
-					Say(SOUND_PED_PURSUIT_FBI);
-					break;
-				case COP_SWAT:
-					Say(SOUND_PED_PURSUIT_SWAT);
-					break;
-				case COP_ARMY:
-					Say(SOUND_PED_PURSUIT_ARMY);
-					break;
-				default:
-					Say(SOUND_PED_PURSUIT_COP);
-					break;
-			}
+			SayPursuit(this);
 		}
 	}
 
