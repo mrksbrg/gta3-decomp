@@ -231,6 +231,17 @@ DrawPlayerOnMap(void)
 }
 #endif
 
+static void
+ShowBlipTrace(int blipId, const CVector2D &out, uint32 color, const CVector &blipPos)
+{
+#ifdef TRIANGULAR_BLIPS
+	uint8 mode = GetBlipMode(blipPos);
+	CRadar::ShowRadarTraceWithHeight(out.x, out.y, CRadar::ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
+#else
+	CRadar::ShowRadarTrace(out.x, out.y, CRadar::ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
+#endif
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -281,12 +292,7 @@ void CRadar::DrawBlips()
 								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
 									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
 								} else {
-#ifdef TRIANGULAR_BLIPS
-									uint8 mode = GetBlipMode(blipEntity->GetPosition());
-									ShowRadarTraceWithHeight(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
-#else
-									ShowRadarTrace(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
-#endif
+									ShowBlipTrace(blipId, out, color, blipEntity->GetPosition());
 								}
 							}
 						}
@@ -303,12 +309,7 @@ void CRadar::DrawBlips()
 							if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
 								DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
 							} else {
-#ifdef TRIANGULAR_BLIPS
-								uint8 mode = GetBlipMode(ms_RadarTrace[blipId].m_vecPos);
-								ShowRadarTraceWithHeight(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
-#else
-								ShowRadarTrace(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
-#endif
+								ShowBlipTrace(blipId, out, color, ms_RadarTrace[blipId].m_vecPos);
 							}
 						}
 					}
@@ -337,14 +338,7 @@ void CRadar::DrawBlips()
 								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
 									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
 								else
-#ifdef TRIANGULAR_BLIPS
-								{
-									uint8 mode = GetBlipMode(blipEntity->GetPosition());
-									ShowRadarTraceWithHeight(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
-								}
-#else
-									ShowRadarTrace(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
-#endif
+									ShowBlipTrace(blipId, out, color, blipEntity->GetPosition());
 							}
 						}
 					}
@@ -369,14 +363,7 @@ void CRadar::DrawBlips()
 							if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
 								DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
 							else
-#ifdef TRIANGULAR_BLIPS
-							{
-								uint8 mode = GetBlipMode(ms_RadarTrace[blipId].m_vecPos);
-								ShowRadarTraceWithHeight(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
-							}
-#else
-								ShowRadarTrace(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
-#endif
+								ShowBlipTrace(blipId, out, color, ms_RadarTrace[blipId].m_vecPos);
 						}
 					}
 					break;
