@@ -712,6 +712,45 @@ FollowSeekEntity(CCopPed *cop, CPlayerPed *player)
 	}
 }
 
+static void
+FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
+{
+	if (player->m_nPedState == PED_ARRESTED) {
+		cop->SetIdle();
+		cop->SetLookFlag(player, false);
+		cop->SetLookTimer(1000);
+		cop->RestorePreviousObjective();
+	} else {
+		if (player->m_pMyVehicle && player->m_pMyVehicle->m_nNumGettingIn != 0) {
+			// This is 1.3f when arresting in car without seeking first (in above)
+#if defined(VC_PED_PORTS) || defined(FIX_BUGS)
+			cop->m_distanceToCountSeekDone = 1.3f;
+#else
+			cop->m_distanceToCountSeekDone = 2.0f;
+#endif
+		}
+
+		if (cop->bDuckAndCover) {
+#if GTA_VERSION < GTA3_PC_11 && !defined(VC_PED_PORTS)
+			if (!cop->bNotAllowedToDuck && cop->Seek()) {
+				cop->SetMoveState(PEDMOVE_STILL);
+				cop->SetMoveAnim();
+				cop->SetPointGunAt(cop->m_pedInObjective);
+			}
+#endif
+		} else if (cop->Seek()) {
+			CVehicle *playerVeh = FindPlayerVehicle();
+			if (!playerVeh && player && player->EnteringCar()) {
+				cop->SetArrestPlayer(player);
+			} else if (1.5f + cop->GetPosition().z <= cop->m_vecSeekPos.z || cop->GetPosition().z - 0.3f >= cop->m_vecSeekPos.z) {
+				cop->SetMoveState(PEDMOVE_STILL);
+			} else if (playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0) {
+				cop->SetCarJack(playerVeh);
+			}
+		}
+	}
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -787,40 +826,7 @@ CCopPed::ProcessControl(void)
 		}
 	} else {
 		if (m_nPedState == PED_SEEK_POS) {
-			if (player->m_nPedState == PED_ARRESTED) {
-				SetIdle();
-				SetLookFlag(player, false);
-				SetLookTimer(1000);
-				RestorePreviousObjective();
-			} else {
-				if (player->m_pMyVehicle && player->m_pMyVehicle->m_nNumGettingIn != 0) {
-					// This is 1.3f when arresting in car without seeking first (in above)
-#if defined(VC_PED_PORTS) || defined(FIX_BUGS)
-					m_distanceToCountSeekDone = 1.3f;
-#else
-					m_distanceToCountSeekDone = 2.0f;
-#endif
-				}
-
-				if (bDuckAndCover) {
-#if GTA_VERSION < GTA3_PC_11 && !defined(VC_PED_PORTS)
-					if (!bNotAllowedToDuck && Seek()) {
-						SetMoveState(PEDMOVE_STILL);
-						SetMoveAnim();
-						SetPointGunAt(m_pedInObjective);
-					}
-#endif
-				} else if (Seek()) {
-					CVehicle *playerVeh = FindPlayerVehicle();
-					if (!playerVeh && player && player->EnteringCar()) {
-						SetArrestPlayer(player);
-					} else if (1.5f + GetPosition().z <= m_vecSeekPos.z || GetPosition().z - 0.3f >= m_vecSeekPos.z) {
-						SetMoveState(PEDMOVE_STILL);
-					} else if (playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0) {
-						SetCarJack(playerVeh);
-					}
-				}
-			}
+			FollowSeekPosition(this, player);
 		} else if (m_nPedState == PED_SEEK_ENTITY) {
 			FollowSeekEntity(this, player);
 		}
