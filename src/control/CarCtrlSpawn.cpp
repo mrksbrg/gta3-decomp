@@ -423,6 +423,13 @@ SetPoliceCarOnDuty(CAutomobile *pVehicle)
 	pVehicle->ChangeLawEnforcerState(1);
 }
 
+static void
+PutCarOnGround(CAutomobile *pVehicle, CVector &finalPosition, float groundZ)
+{
+	finalPosition.z = groundZ + pVehicle->GetHeightAboveRoad();
+	pVehicle->SetPosition(finalPosition);
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -629,8 +636,7 @@ CCarCtrl::GenerateOneRandomCar()
 		delete pVehicle;
 		return;
 	}
-	finalPosition.z = groundZ + pVehicle->GetHeightAboveRoad();
-	pVehicle->SetPosition(finalPosition);
+	PutCarOnGround(pVehicle, finalPosition, groundZ);
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 	CVector2D speedDifferenceWithTarget = (CVector2D)pVehicle->GetMoveSpeed() - vecPlayerSpeed;
 	CVector2D distanceToTarget = positionIncludingCurve - vecTargetPos;
