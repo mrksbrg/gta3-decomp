@@ -115,3 +115,4 @@ mac-113,src/renderer/PointLights.cpp,smell Overall Code Complexity,2026-12-25 11
 mac-114,src/control/CarCtrlSpawn.cpp,smell Overall Code Complexity,2026-12-25 11:29,e807a49c9b,8.06,10,2026-12-25 11:32,d39c398040,8.6,kept
 mac-115,src/renderer/RendererSectorLists.cpp,smell Overall Code Complexity,2026-12-25 11:36,701caf6884,8.28,4,2026-12-25 11:36,e21b9d6592,8.81,kept
 mac-116,src/audio/RadioStation.cpp,smell Overall Code Complexity,2026-12-25 11:51,05a58611cf,7.96,6,2026-12-25 11:52,98e0c06003,8.47,kept
+mac-117,src/control/GaragesDoors.cpp,smell Overall Code Complexity,2026-12-25 12:01,34be451f21,7.67,,,,,open
