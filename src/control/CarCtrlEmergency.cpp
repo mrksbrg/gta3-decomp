@@ -20,15 +20,21 @@
 #define INFINITE_Z 1000000000.0f
 
 static void
+SendAmbulanceTo(CAccident* pNearestAccident)
+{
+	CStreaming::RequestModel(MI_AMBULAN, STREAMFLAGS_DEPENDENCY);
+	CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE);
+	if (CStreaming::HasModelLoaded(MI_AMBULAN) && CStreaming::HasModelLoaded(MI_MEDIC)){
+		if (CCarCtrl::GenerateOneEmergencyServicesCar(MI_AMBULAN, pNearestAccident->m_pVictim->GetPosition()))
+			CCarCtrl::LastTimeAmbulanceCreated = CTimer::GetTimeInMilliseconds();
+	}
+}
+
+static void
 GenerateAmbulanceFor(CAccident* pNearestAccident)
 {
 	if (CCarCtrl::CountCarsOfType(MI_AMBULAN) < 2 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeAmbulanceCreated + 30000){
-		CStreaming::RequestModel(MI_AMBULAN, STREAMFLAGS_DEPENDENCY);
-		CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE);
-		if (CStreaming::HasModelLoaded(MI_AMBULAN) && CStreaming::HasModelLoaded(MI_MEDIC)){
-			if (CCarCtrl::GenerateOneEmergencyServicesCar(MI_AMBULAN, pNearestAccident->m_pVictim->GetPosition()))
-				CCarCtrl::LastTimeAmbulanceCreated = CTimer::GetTimeInMilliseconds();
-		}
+		SendAmbulanceTo(pNearestAccident);
 	}
 }
 
