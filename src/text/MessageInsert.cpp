@@ -8,11 +8,19 @@
 #include "ControllerConfig.h"
 #include "Font.h"
 
+#ifdef MORE_LANGUAGES
+static bool
+IsJapaneseNumberToken(wchar *str, int32 c)
+{
+	return CFont::IsJapanese() && str[c] == (0x8000 | '~') && str[c + 1] == (0x8000 | '1') && str[c + 2] == (0x8000 | '~');
+}
+#endif
+
 static bool
 IsNumberToken(wchar *str, int32 c)
 {
 #ifdef MORE_LANGUAGES
-	return (CFont::IsJapanese() && str[c] == (0x8000 | '~') && str[c + 1] == (0x8000 | '1') && str[c + 2] == (0x8000 | '~')) ||
+	return IsJapaneseNumberToken(str, c) ||
 		(!CFont::IsJapanese() && str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~');
 #else
 	return str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~';
