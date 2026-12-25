@@ -153,6 +153,36 @@ LookForFire(CEmergencyPed *fireman, CFire *&nearestFire, float &fireDist)
 	}
 }
 
+static void
+GoToNextFire(CEmergencyPed *fireman, CFire *&nearestFire, float &fireDist)
+{
+	nearestFire = gFireManager.FindNearestFire(fireman->GetPosition(), &fireDist);
+	if (nearestFire && nearestFire != fireman->m_pAttendedFire) {
+		fireman->SetPedState(PED_NONE);
+		fireman->SetSeek(nearestFire->m_vecPos, 1.0f);
+		fireman->SetMoveState(PEDMOVE_RUN);
+#ifdef FIX_BUGS
+		fireman->bIsRunning = true;
+		if (fireman->m_pAttendedFire) {
+			--fireman->m_pAttendedFire->m_nFiremenPuttingOut;
+		}
+		++nearestFire->m_nFiremenPuttingOut;
+		fireman->m_pAttendedFire = nearestFire;
+	} else if (!nearestFire) {
+#else
+		fireman->m_pAttendedFire = nearestFire;
+	} else {
+#endif
+		fireman->m_nEmergencyPedState = EMERGENCY_PED_STOP;
+	}
+
+	// "Extinguish" the fire (Will overwrite the stop decision above if the attended and nearest fires are same)
+	if (fireDist < 5.0f) {
+		fireman->SetIdle();
+		fireman->m_nEmergencyPedState = EMERGENCY_PED_STAND_STILL;
+	}
+}
+
 void
 CEmergencyPed::FiremanAI(void)
 {
@@ -164,31 +194,7 @@ CEmergencyPed::FiremanAI(void)
 			LookForFire(this, nearestFire, fireDist);
 			break;
 		case EMERGENCY_PED_DETERMINE_NEXT_STATE:
-			nearestFire = gFireManager.FindNearestFire(GetPosition(), &fireDist);
-			if (nearestFire && nearestFire != m_pAttendedFire) {
-				SetPedState(PED_NONE);
-				SetSeek(nearestFire->m_vecPos, 1.0f);
-				SetMoveState(PEDMOVE_RUN);
-#ifdef FIX_BUGS
-				bIsRunning = true;
-				if (m_pAttendedFire) {
-					--m_pAttendedFire->m_nFiremenPuttingOut;
-				}
-				++nearestFire->m_nFiremenPuttingOut;
-				m_pAttendedFire = nearestFire;
-			} else if (!nearestFire) {
-#else
-				m_pAttendedFire = nearestFire;
-			} else {
-#endif
-				m_nEmergencyPedState = EMERGENCY_PED_STOP;
-			}
-
-			// "Extinguish" the fire (Will overwrite the stop decision above if the attended and nearest fires are same)
-			if (fireDist < 5.0f) {
-				SetIdle();
-				m_nEmergencyPedState = EMERGENCY_PED_STAND_STILL;
-			}
+			GoToNextFire(this, nearestFire, fireDist);
 			break;
 		case EMERGENCY_PED_STAND_STILL:
 			ExtinguishFire(this, nearestFire, fireDist);
