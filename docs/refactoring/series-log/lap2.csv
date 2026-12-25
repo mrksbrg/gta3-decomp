@@ -353,4 +353,4 @@ lap2-351,src/peds/PlayerWeapon.cpp,smell AttackWithSelectedWeapon has a complex 
 lap2-352,src/peds/PedHitByCar.cpp,smell BeKnockedOverByCar has a complex condition,2026-12-25 00:17,7842e432ee,7.22,1,2026-12-25 00:17,00393e6879,7.33,kept
 lap2-353,src/peds/PedHitByCar.cpp,smell BeKnockedOverByCar has a complex condition,2026-12-25 03:24,7bce6f2477,7.33,1,2026-12-25 03:24,a243410308,7.68,kept
 lap2-354,src/vehicles/CarGen.cpp,smell Process has a complex condition,2026-12-25 03:25,2c3d04f03c,8.53,1,2026-12-25 03:25,4ee2614ba6,8.67,kept
-lap2-355,src/vehicles/CarRcbandit.cpp,smell RcbanditCheck1CarWheels has nested blocks,2026-12-25 03:48,0c3f590af9,9.53,,,,,open
+lap2-355,src/vehicles/CarRcbandit.cpp,smell RcbanditCheck1CarWheels has nested blocks,2026-12-25 03:48,0c3f590af9,9.53,2,2026-12-25 03:49,8f5ccdde71,10.0,kept
