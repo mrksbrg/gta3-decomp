@@ -188,3 +188,4 @@ lap1-182,src/control/TrafficLights.cpp,function CTrafficLights::ScanForLightsOnM
 lap1-183,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-25 16:20,d4aba5df78,7.66,1,2026-12-25 16:22,1567cf70e1,7.66,undone
 lap1-184,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 16:31,0070da54e0,3.72,4,2026-12-25 16:31,d6a28f71e4,3.75,kept
 lap1-185,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-25 16:38,b4f3374917,7.08,3,2026-12-25 16:39,f0642ca501,7.59,kept
+lap1-186,src/control/GameLogic.cpp,function CGameLogic::Update,2026-12-25 16:48,e0afdb9688,7.81,,,,,open
