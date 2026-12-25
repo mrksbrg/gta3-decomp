@@ -1097,6 +1097,21 @@ EnterCarAfterWaiting(CPed *ped)
 	}
 }
 
+static void
+FinishEnteringCar(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if (ped->bInVehicle && ped->m_pMyVehicle != ped->m_carInObjective) {
+		ped->SetExitCar(ped->m_pMyVehicle, 0);
+	} else
+#endif
+	{
+		ped->bObjectiveCompleted = true;
+		ped->bScriptObjectiveCompleted = true;
+		ped->RestorePreviousState();
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1416,16 +1431,7 @@ CPed::ProcessObjective(void)
 		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
 		{
 			if (!m_carInObjective || bInVehicle) {
-#ifdef VC_PED_PORTS
-				if (bInVehicle && m_pMyVehicle != m_carInObjective) {
-					SetExitCar(m_pMyVehicle, 0);
-				} else
-#endif
-				{
-					bObjectiveCompleted = true;
-					bScriptObjectiveCompleted = true;
-					RestorePreviousState();
-				}
+				FinishEnteringCar(this);
 			} else {
 				if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds()) {
 					SetMoveState(PEDMOVE_STILL);
