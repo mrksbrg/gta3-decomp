@@ -66,6 +66,14 @@ FadeIntensityWithDistance(float distNorm, float &intensity)
 		intensity = 1.0f - (distNorm - 0.5f)/(1.0f - 0.5f);
 }
 
+static bool
+IsWithinRadiusOnEachAxis(const CVector &dist, float radius)
+{
+	return Abs(dist.x) < radius &&
+		Abs(dist.y) < radius &&
+		Abs(dist.z) < radius;
+}
+
 float
 CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 {
@@ -82,9 +90,7 @@ CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 		// same weird distance calculation. simplified here
 		dist = aLights[i].coors - *objCoors;
 		radius = aLights[i].radius;
-		if(!(Abs(dist.x) < radius &&
-		   Abs(dist.y) < radius &&
-		   Abs(dist.z) < radius))
+		if(!IsWithinRadiusOnEachAxis(dist, radius))
 			continue;
 
 		distance = dist.Magnitude();
