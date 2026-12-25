@@ -364,6 +364,14 @@ DieOnFoot(CPed *ped, AnimationId dieAnim, float dieDelta, float dieSpeed)
 	ped->SetDie(dieAnim, dieDelta, dieSpeed);
 }
 
+static void
+ShieldWithArmour(CPed *ped, CPlayerPed *player, eWeaponType method, float &healthImpact)
+{
+	if (ped->m_fArmour != 0.0f && method != WEAPONTYPE_DROWNING) {
+		LoseArmour(ped, player, healthImpact);
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -537,9 +545,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		}
 	}
 
-	if (m_fArmour != 0.0f && method != WEAPONTYPE_DROWNING) {
-		LoseArmour(this, player, healthImpact);
-	}
+	ShieldWithArmour(this, player, method, healthImpact);
 
 	if (healthImpact != 0.0f) {
 		RememberDamage(this, player, method);
