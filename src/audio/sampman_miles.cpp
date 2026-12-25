@@ -1018,6 +1018,29 @@ KeepStreamLengths(const int32 *streamLength)
 }
 #endif
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+ForgetProviders(void)
+{
+	curprovider = -1;
+	prevprovider = -1;
+	
+	_usingMilesFast2D = FALSE;
+	usingEAX=0;
+	usingEAX3=0;
+	
+	_fEffectsLevel = 0.0f;
+	
+	_maxSamples = 0;
+
+	opened_provider = NULL;
+	DIG = NULL;
+	
+	for ( int32 i = 0; i < MAXCHANNELS; i++ )
+		opened_samples[i] = NULL;
+}
+#endif
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1048,22 +1071,7 @@ cSampleManager::Initialise(void)
 	// miles 
 	TRACE("MILES");
 	{
-		curprovider = -1;
-		prevprovider = -1;
-		
-		_usingMilesFast2D = FALSE;
-		usingEAX=0;
-		usingEAX3=0;
-		
-		_fEffectsLevel = 0.0f;
-		
-		_maxSamples = 0;
-	
-		opened_provider = NULL;
-		DIG = NULL;
-		
-		for ( int32 i = 0; i < MAXCHANNELS; i++ )
-			opened_samples[i] = NULL;
+		ForgetProviders();
 	}
 #endif
 	
