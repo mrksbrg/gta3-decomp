@@ -102,13 +102,19 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 }
 
 static void
+PutFireTruckOnDuty(CAutomobile* pVehicle)
+{
+	pVehicle->bIsFireTruckOnDuty = true;
+	++CCarCtrl::NumFiretrucksOnDuty;
+	CCarAI::AddFiretruckOccupants(pVehicle);
+}
+
+static void
 PutOnDutyWithOccupants(CAutomobile* pVehicle, uint32 mi)
 {
 	switch (mi){
 	case MI_FIRETRUCK:
-		pVehicle->bIsFireTruckOnDuty = true;
-		++CCarCtrl::NumFiretrucksOnDuty;
-		CCarAI::AddFiretruckOccupants(pVehicle);
+		PutFireTruckOnDuty(pVehicle);
 		break;
 	case MI_AMBULAN:
 		pVehicle->bIsAmbulanceOnDuty = true;
