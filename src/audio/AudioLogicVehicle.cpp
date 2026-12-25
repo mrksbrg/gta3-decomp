@@ -1325,6 +1325,15 @@ SetPriorityAndRange(cAudioManager *audio, uint8 priority, float speedMultiplier,
 	audio->m_sQueueSample.m_MaxDistance = maxDistance;
 }
 
+static void
+SetSampleAndFrequency(cAudioManager *audio, uint32 sample, uint8 counter)
+{
+	audio->m_sQueueSample.m_nSampleIndex = sample;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = counter;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(sample);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1393,10 +1402,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		case SOUND_CAR_ENGINE_START: 
 			Vol = VEHICLE_ONE_SHOT_CAR_ENGINE_START_VOLUME;
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
-			m_sQueueSample.m_nSampleIndex = SFX_CAR_STARTER;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 33;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_STARTER);
+			SetSampleAndFrequency(this, SFX_CAR_STARTER, 33);
 			SetPriorityAndRange(this, 1, 2.0f, VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
 			SET_SOUND_REFLECTION(TRUE);
 			break;
@@ -1414,10 +1420,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		case SOUND_55:
 		case SOUND_BOMB_ONIGNITION_ACTIVATED:
 		case SOUND_BOMB_TICK:
-			m_sQueueSample.m_nSampleIndex = SFX_ARM_BOMB;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 36;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ARM_BOMB);
+			SetSampleAndFrequency(this, SFX_ARM_BOMB, 36);
 			SetPriorityAndRange(this, 0, 0.0f, VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
 			SET_SOUND_REFLECTION(TRUE);
 			Vol = VEHICLE_ONE_SHOT_BOMB_ARMED_VOLUME;
@@ -1429,10 +1432,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			Vol = m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
 			break;
 		case SOUND_PLANE_ON_GROUND: 
-			m_sQueueSample.m_nSampleIndex = SFX_JUMBO_LAND_WHEELS;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 81;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_JUMBO_LAND_WHEELS);
+			SetSampleAndFrequency(this, SFX_JUMBO_LAND_WHEELS, 81);
 			SetPriorityAndRange(this, 2, 0.0f, VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
 			maxDist = SQR(VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
 			Vol = m_anRandomTable[4] % 25 + VEHICLE_ONE_SHOT_PLANE_ON_GROUND_VOLUME;
@@ -1455,10 +1455,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			Vol = m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
 			break;
 		case SOUND_CAR_HYDRAULIC_3:
-			m_sQueueSample.m_nSampleIndex = SFX_SUSPENSION_SLOW_MOVE_LOOP;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 86;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SUSPENSION_SLOW_MOVE_LOOP);
+			SetSampleAndFrequency(this, SFX_SUSPENSION_SLOW_MOVE_LOOP, 86);
 			SetPriorityAndRange(this, 5, 0.0f, VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
 			m_sQueueSample.m_nFramesToPlay = 7;
 			bLoop = TRUE;
