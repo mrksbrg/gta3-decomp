@@ -540,6 +540,13 @@ ProcessGiveWeaponCommand(void)
 	}
 }
 
+static bool
+HasActorArrived(void)
+{
+	return CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle && CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE ||
+	       !CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle && CSceneEdit::pActors[CSceneEdit::m_nActor]->m_objective == OBJECTIVE_NONE;
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -737,8 +744,7 @@ void CSceneEdit::ProcessCommand(void)
 				StartGoto();
 			}
 			if (!m_bDrawGotoArrow) {
-				if (pActors[m_nActor]->bInVehicle && pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE ||
-					!pActors[m_nActor]->bInVehicle && pActors[m_nActor]->m_objective == OBJECTIVE_NONE) {
+				if (HasActorArrived()) {
 					if (pActors[m_nActor]) // if there is something that requires this check the least, it's this one
 						m_vecCamHeading = TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].Source;
 					m_bCommandActive = false;
