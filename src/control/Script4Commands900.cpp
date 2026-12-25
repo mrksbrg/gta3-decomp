@@ -75,6 +75,15 @@ SetIgnoredByEveryone(CPlayerPed *pPed)
 	}
 }
 
+static void
+ReadLowerCaseName(CRunningScript *script, char *str)
+{
+	strncpy(str, (char*)&CTheScripts::ScriptSpace[script->m_nIp], KEY_LENGTH_IN_SCRIPT);
+	for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
+		str[i] = tolower(str[i]);
+	script->m_nIp += KEY_LENGTH_IN_SCRIPT;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -190,10 +199,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	case COMMAND_LOAD_SPRITE:
 	{
 		CollectParameters(&m_nIp, 1);
-		strncpy(str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-			str[i] = tolower(str[i]);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
+		ReadLowerCaseName(this, str);
 		int slot = CTxdStore::FindTxdSlot("script");
 		CTxdStore::PushCurrentTxd();
 		CTxdStore::SetCurrentTxd(slot);
@@ -384,10 +390,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	}
 	case COMMAND_SCRIPT_NAME:
 	{
-		strncpy(str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-			str[i] = tolower(str[i]);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
+		ReadLowerCaseName(this, str);
 		strncpy(m_abScriptName, str, KEY_LENGTH_IN_SCRIPT);
 		return 0;
 	}
@@ -797,10 +800,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		UpdateCompareFlag(CTheScripts::StuckCars.HasCarBeenStuckForAWhile(ScriptParams[0]));
 		return 0;
 	case COMMAND_LOAD_MISSION_AUDIO:
-		strncpy(str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-			str[i] = tolower(str[i]);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
+		ReadLowerCaseName(this, str);
 		DMAudio.PreloadMissionAudio(str);
 		return 0;
 	case COMMAND_HAS_MISSION_AUDIO_LOADED:
