@@ -155,6 +155,13 @@ FindStationWithMP3s(int8 &gStreamedSound, const int curRadio, int8 &pRetune)
 	return false;
 }
 
+static bool
+ShouldDrawStationName(cMusicManager *manager)
+{
+	return CanShowStationName(manager) &&
+	     !CReplay::IsPlayingBack();
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -163,8 +170,7 @@ cMusicManager::DisplayRadioStationName()
 	static wchar *pCurrentStation = nil;
 	static uint8 cDisplay = 0;
 
-	if(!(CanShowStationName(this) &&
-	     !CReplay::IsPlayingBack()))
+	if(!ShouldDrawStationName(this))
 		return;
 
 	if(HasJustEnteredCar(this))
