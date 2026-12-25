@@ -49,6 +49,8 @@ follow from the lines around them, run by run:
     `switch` holds it, that is reached, and the statement in front of the label leaves the switch in
     both versions, so that nothing falls through into it
 
+A line of docs/refactoring/weak-lines.csv counts as not executed: a run executes it, but noticed no planted fault in it.
+
 Three kinds of lines cannot be executed themselves:
 
   - an `#ifdef` or `#endif` that has moved: the code lines on both sides of it have to be executed by the same run.
@@ -66,6 +68,7 @@ Nothing else counts. `SWITCH` turns this kind of evidence off for all machines.
 """
 
 import collections
+import csv
 import difflib
 import functools
 import hashlib
@@ -1372,6 +1375,59 @@ def around(text, runs, n):
     return frozenset(runs(max(before))) & frozenset(runs(min(after))) if before and after else frozenset()
 
 
+WEAK = os.path.join(guard.REPO, "docs", "refactoring", "weak-lines.csv")
+PROVEN = os.path.join(guard.REPO, "docs", "refactoring", "weak-proofs.csv")  # step,line,proof: what else shows that this step keeps this line
+ON_THE_LIST = "a run executes it but did not notice a planted fault in it (weak-lines.csv: %s)"
+
+
+@functools.lru_cache(None)
+def weak_lines():
+    """[(row, the file that its file was first split off from, the functions that all files from there had at the row's
+    commit)] of the lines that runs execute without noticing a fault in them. A row whose fault another run did notice
+    (`shown_by`) no longer counts."""
+    if not os.path.exists(WEAK):
+        return ()
+    with open(WEAK, encoding="utf-8", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if not r["shown_by"]]
+    had = {}
+    for r in rows:
+        first = family(r["file"], r["commit"])
+        if (r["commit"], first) not in had:
+            files = [first] + [f for f in splits.load(r["commit"]) if family(f, r["commit"]) == first]
+            had[r["commit"], first] = frozenset(f.name for g in files for f in splits.functions(show(r["commit"], g) or ""))
+    return tuple((r, family(r["file"], r["commit"]), had[r["commit"], family(r["file"], r["commit"])]) for r in rows)
+
+
+@functools.lru_cache(None)
+def proofs():
+    if not os.path.exists(PROVEN):
+        return ()
+    with open(PROVEN, encoding="utf-8", newline="") as f:
+        return tuple((r["step"], plain(cppscan.blank(r["line"], True)).strip("{}")) for r in csv.DictReader(f) if len(r["step"]) == 40 and (r["proof"] or "").strip())
+
+
+def on_the_list(f, function, text, tip=None):
+    """Why this line has no evidence although a run executes it, or "". It is found by its text, in the function of the
+    list or in one that is newer than the list: a helper that got the line, also in a file that was split off. The
+    same text elsewhere in the function counts, too: which of them it was cannot be told once lines have moved."""
+    line = plain(cppscan.blank(text.lstrip(OFF), True).strip()).strip("{}")
+    if not line or (tip, line) in proofs():
+        return ""
+    for r, first, had in weak_lines():
+        if plain(cppscan.blank(r["line"], True)).strip("{}") == line and (function == r["function"] or function not in had) and family(f, tip) == first:
+            return ON_THE_LIST % r["reason"]
+    return ""
+
+
+@functools.lru_cache(None)
+def family(f, tip):
+    """The file that `f` was first split off from."""
+    try:
+        return splits.root(f, tip)
+    except (splits.Unmatched, OSError):
+        return f
+
+
 def declared(text, name):
     """How often the function's text declares the variable, its parameters included."""
     return len(re.findall(r"(?<![\w.>])(?!(?:return|else|delete|new|goto|case|throw)\b)[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:\w+\s*(?:\[[^\]]*\]\s*)*,\s*[*&]*\s*)*%s\s*(?=[=;,()\[])" % name, text))
@@ -1467,6 +1523,8 @@ def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: Fals
         odd = {k: v for k, v in odd.items() if k not in fine}
     if put_back:
         odd = {k: v for k, v in odd.items() if not unset.checked(cc, old, new, f, k, fs, gs)}
+    elif odd:
+        odd = {k: v for k, v in odd.items() if not unset.checked_lines(cc, old, new, f, k, fs, gs)}
     if not odd:
         return []
     a, b = (unset.code_of(cc, root, f) for root in (old, new))
@@ -1555,8 +1613,11 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True):
             here.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
         then, added = carry(f, before, after, now)
         fine = cannot_run(f, before, after, now, then, here, added, roots)
-        gone += [l for l in here if l not in fine]
-        new += [l for l in added if l not in fine]
+        for lines, out in ((here, gone), (added, new)):
+            for l in lines:
+                why = on_the_list(f, l.function, l.text, tip) if executed and l.runs else ""
+                if l not in fine:
+                    out.append(l._replace(runs=frozenset(), why=why) if why else l)
         if executed and fine and len(fine) == len(here) + len(added):
             problems.append("%s: nothing changed that a run can execute, so it needs identical code" % f)
         if not executed or all(l.runs for l in gone + new):  # it takes a few seconds to compile
