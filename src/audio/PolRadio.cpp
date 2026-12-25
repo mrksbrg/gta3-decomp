@@ -30,6 +30,13 @@ int8 g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
 bool8 gSpecialSuspectLastSeenReport;
 uint32 gMinTimeToNextReport[NUM_CRIME_TYPES];
 
+static void
+SetShoresideValeLabels()
+{
+	strcpy(SubZo2Label, "SUB_ZO2");
+	strcpy(SubZo3Label, "SUB_ZO3");
+}
+
 void
 cAudioManager::InitialisePoliceRadioZones()
 {
@@ -78,8 +85,7 @@ cAudioManager::InitialisePoliceRadioZones()
 
 #undef SETZONESFX
 
-	strcpy(SubZo2Label, "SUB_ZO2");
-	strcpy(SubZo3Label, "SUB_ZO3");
+	SetShoresideValeLabels();
 }
 
 void
