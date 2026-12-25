@@ -491,6 +491,18 @@ PlaySitAnimation(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+BecomePassenger(CPed *ped, CVehicle *veh)
+{
+	TakePassengerSeat(ped, veh);
+	ped->SetPedState(PED_DRIVING);
+	ForgetFinishedObjective(ped);
+#ifdef VC_PED_PORTS
+	if(veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR)
+		veh->AutoPilot.m_nCruiseSpeed = 17;
+#endif
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -614,13 +626,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 
 	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		TakePassengerSeat(ped, veh);
-		ped->SetPedState(PED_DRIVING);
-		ForgetFinishedObjective(ped);
-#ifdef VC_PED_PORTS
-		if(veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR)
-			veh->AutoPilot.m_nCruiseSpeed = 17;
-#endif
+		BecomePassenger(ped, veh);
 	}
 
 	veh->m_nGettingInFlags &= ~GetCarDoorFlag(ped->m_vehDoor);

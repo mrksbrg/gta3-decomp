@@ -1736,3 +1736,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CReplay::RetrieveDetailedPedAnimation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/Replay.cpp:616 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #else. Other settings do not prove it either: config.h does not define FIX_REPLAY_BUGS"
 2026-12-25,,E,CStreaming::Update,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CRecordDataForChase::PlaceCarsBeforeRecording,src/control/Record.cpp src/control/Record.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
