@@ -483,6 +483,15 @@ CannotFightNextToPed(float nearPedDist, float neededTurn, bool hasShoppingBags)
 	return nearPedDist >= 1.3f || neededTurn >= DEGTORAD(55.0f) || hasShoppingBags;
 }
 
+static bool
+CannotHurtPedOnGround(float nearPedDist, float neededTurn, bool punchOnly)
+{
+	return !CGame::nastyGame
+		|| nearPedDist >= 1.3f
+		|| neededTurn >= DEGTORAD(55.0f)
+		|| punchOnly;
+}
+
 void
 CPed::Fight(void)
 {
@@ -583,10 +592,7 @@ CPed::Fight(void)
 
 							canAffectMultiplePeople = false;
 						}
-					} else if (!CGame::nastyGame
-						|| nearPedDist >= 1.3f
-						|| neededTurn >= DEGTORAD(55.0f)
-						|| punchOnly) {
+					} else if (CannotHurtPedOnGround(nearPedDist, neededTurn, punchOnly)) {
 
 						GoForwardToPed(nearPedDist, neededTurn, goForward);
 
