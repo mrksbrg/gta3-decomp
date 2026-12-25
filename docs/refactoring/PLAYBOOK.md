@@ -572,6 +572,11 @@ python tools/refactoring/replayed.py                       # only this check: wh
   struct is fine too if it only stores: `struct Name { ... };` with fields that are numbers, CVector,
   CVector2D, pointers or references, without functions, defaults, base class or static members, and with
   a name that no other file under src uses. A changed field or global variable needs identical code.
+  A field may be of an `enum` type too (since 2026-12-25). `logic.py` follows such a struct into a new helper if
+  the helper takes it as `const NAME &` and only reads single fields, and every call writes all fields between
+  braces, as names or numbers: `DamageDoor(this, { CAR_DOOR_LF, COMPONENT_DOOR_FRONT_LEFT, DOOR_FRONT_LEFT }, damage, money);`.
+  Keep each value's own type: no `5` in a `float` or `uint32` field, no `0.1` without `f`. A step that keeps the struct in a
+  variable, copies it or changes a field is not followed (`fields.py`).
 - **A function that may read a variable before it is set** needs identical code, because the value
   depends on the code around it. `python tools/refactoring/unset.py HEAD src/x.cpp` lists them: those the
   compiler warns about (C4700, C4701, C4703) and a short list by hand. Often it is only a `switch`
@@ -588,6 +593,12 @@ python tools/refactoring/replayed.py                       # only this check: wh
   stay as it is, in its function. Never split it over two variables. Calls whose order C++ fixes itself
   (`&&`, `||`, `?:`, the comma operator, separate statements or declarations) are no such case. Needs Windows: on
   a Mac such a step is refused, as before. `python tools/refactoring/drawn.py COMMIT` shows it.
+- **Executed is not used** (since 2026-12-25). A run can execute a line whose result nothing in that run reads: lane
+  lap1 met a camera height that is worked out in the runs, but used only with the classic controls. The replay stays
+  the same whatever the line does. So ask of every changed line that works out a value: does a line that a known run
+  executes read it afterwards, and does that change the game, the picture or a random number? If it is only read behind a
+  condition that no known run fulfils, the line counts as **not executed**: it needs identical code or a
+  new run. The tools do not notice this yet, so look yourself and write one line about it in the commit message.
 - **Not covered:** code that `#if` switches off, splits.
 - Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
   and writes the count into the commit. Reread such a diff twice.
@@ -697,3 +708,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 22:45 | win | Replayed lines cover several random-number calls in one expression, if the compiled code shows the same order (`drawn.py`). `step.py` counts what a new helper gives back (at most two) and in how many values the calls of a Recipe D helper differ (at most one, else Recipe M), for new steps only (`outputs.py`). | Asked by the lanes. The two known faults of this kind, dac5aef8 and 9dd344b4, are both found. In a trial, moving the rain splash of `CarPreRender.cpp` into a helper changed the order: refused. |
 | 2026-12-24 22:45 | win | Recipe S: up to ten `static` variables may become `extern` in the split's header. Recipe E, point 2: when a helper may be a member function, and what has to stay the same then. The checks follow. | Asked by the lanes: `win.cpp`, whose seven shared variables keep it in one file, and the menu, whose macros call members. |
 | 2026-12-24 23:12 | win | `step.py` and `gate.py` now check the `static` variables that a split shares, and member functions as helpers (`members.py`). The name of such a helper, or of such a variable, may not be used elsewhere. The first coverage map is new, measured in one go; five runs instead of 14 are left out of it. A file that was split, put back and split again keeps its known runs. `logic.py`: `x[i] = 1` sets no pointer `x`. | The old map was put together from pieces, some measured before the harness gave new objects cleared memory: 412 of its claims about executed lines did not agree with the later map. With the new one 213 remain, all explained: code that changed in between, the real clock, and messages to the window. |
+| 2026-12-25 10:15 | win | Replayed lines: a new argument struct may have fields of an `enum` type, and `logic.py` follows it into a new helper (`fields.py`). A field must keep its value's type. | Four equal door cases in `CarHit.cpp` were refused. The compiler itself refuses a value that does not fit between braces, but 5 in a `float` or `uint32` field fits and then calculates in another way. Of eight wrong or changed forms of that step seven are refused, and the eighth, a `uint8` field, does the same as before. |
+| 2026-12-25 10:15 | win | Executed is not used: a line whose result no run reads counts as not executed. | Found in the camera code by lane lap1 (`CamHeight`). |

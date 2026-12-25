@@ -1190,13 +1190,15 @@ FIELD = re.compile(r"(?:const\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|sho
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
 
-def without_plain_structs(before, after, elsewhere):
+def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
     """The text after a step without the new structs that only store: they make no code. `elsewhere`:
-    is this name used in another file? Two structs of one name in a program get mixed up."""
+    is this name used in another file? Two structs of one name in a program get mixed up. `enum`: is
+    this the name of an enum? Such a field is a number too."""
     text = cppscan.blank(after)
     for m in reversed(list(STRUCT.finditer(text))):
         fields = [" ".join(x.split()) for x in m.group(2).split(";")]
-        if fields.pop() or not fields or not all(FIELD.fullmatch(x) for x in fields):
+        number = lambda x: re.fullmatch(r"(?:const\s+)?\w+\s+\w+", x) and enum(x.split()[-2])  # noqa: E731
+        if fields.pop() or not fields or not all(FIELD.fullmatch(x) or number(x) for x in fields):
             continue
         if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
@@ -1207,6 +1209,12 @@ def without_plain_structs(before, after, elsewhere):
 def used_elsewhere(name, f, tip):
     names = guard.git("grep", "-l", "-w", "-e", name, *([tip] if tip else []) + ["--", "src"]) or ""
     return any(n.split(":", 1)[-1] != f for n in names.split())
+
+
+@functools.lru_cache(None)
+def is_enum(name, base):
+    """Does the code before the step declare this enum?"""
+    return bool(guard.git("grep", "-l", "-E", "-e", r"^\s*enum\s+%s\b" % name, base, "--", "src"))
 
 
 def outside(before, after):
@@ -1359,7 +1367,7 @@ def check(files, base="HEAD", tip=None, every_unset=True):
             plain, why = after, str(e)
         if why:
             problems.append("%s, a helper inside an #if: %s" % (f, why))
-        seen = without_plain_structs(before, plain, lambda name, f=f: used_elsewhere(name, f, tip))
+        seen = without_plain_structs(before, plain, lambda name, f=f: used_elsewhere(name, f, tip), lambda name: is_enum(name, base))
         try:
             if f.endswith(".cpp") and enums.found(seen) and roots():
                 seen = enums.hoisted(before, seen, enums.reader(roots()[0], roots()[1], f))
