@@ -647,15 +647,21 @@ CCoronas::DoSunAndMoon(void)
 	}
 }
 
+static bool
+IsCoronaBlocked(CRegisteredCorona *corona)
+{
+	return corona->LOScheck &&
+	   (CCoronas::SunBlockedByClouds && corona->id == CCoronas::SUN_CORONA ||
+	    !CWorld::GetIsLineOfSightClear(corona->coors, TheCamera.GetPosition(), true, false, false, false, false, false));
+}
+
 void
 CRegisteredCorona::Update(void)
 {
 	if(!registeredThisFrame)
 		alpha = 0;
 
-	if(LOScheck &&
-	   (CCoronas::SunBlockedByClouds && id == CCoronas::SUN_CORONA ||
-	    !CWorld::GetIsLineOfSightClear(coors, TheCamera.GetPosition(), true, false, false, false, false, false))){
+	if(IsCoronaBlocked(this)){
 		// Corona is blocked, fade out
 		fadeAlpha = Max(fadeAlpha - 15.0f*CTimer::GetTimeStep(), 0.0f);
 	}else if(offScreen){

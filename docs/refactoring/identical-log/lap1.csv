@@ -1420,3 +1420,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RestoreStuffFromMem differs; RestoreVehicles is new; CReplay::RestoreStuffFromMem is gone
 2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,P,CRegisteredCorona::Update,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CRegisteredCorona::Update differs
