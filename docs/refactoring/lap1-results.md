@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 11:40 PASSED TOGETHER: campaign/lap1-08 at 7a4464beac849e9b0deae3d5b55a86523760c1de, campaign/mac-05 at c8659825fd6a971d87b274948fe6b8a26a4e9b83, campaign/win-02 at 45472512154f37b8de1a0a051ac2b17987c82f17 and campaign/lap2-18 at 874db64eec33a6863e0e4e23adf7d48440f19a76, merged in this order with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree 49ea6e94bdf9904462bb54d35608931c92d9da11. On the way, not played by itself: lap1-08 + mac-05 is tree b70739ab95828068c7ee0b1a9fb16eec56162b64, + win-02 is tree e2d480126ef9cc151d3d36883992e13aa3f471df. A merge of master into one of these branches needs no new round if its src/ holds nothing but these parts.
 - 2026-12-25 11:12 PASSED: campaign/lap1-08 at 7a4464beac and campaign/mac-05 at 83e3a1d202 and campaign/lap2-18 at 874db64eec, merged together with master 2401cf291b, 142 of 142
 - 2026-12-25 10:15 READY, take the tools of campaign/win-01: a small struct that carries arguments into a new helper may have `enum` fields, and `step.py` follows it (see "Outside functions" in the playbook). New rule, please read "Executed is not used" there: a line whose result no known run reads needs identical code or a new run.
 - 2026-12-25 10:13 PASSED: campaign/lap1-08 at b63ce579233eba67f1956222130a89eda0d09581, merged with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree e4bbe6c784a489a08b41062951f8013611b7698e
