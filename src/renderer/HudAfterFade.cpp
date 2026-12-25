@@ -484,6 +484,42 @@ DrawOddJobResult(void)
 	}
 }
 
+static void
+DrawMissionTitle(void)
+{
+	if (CHud::m_BigMessage[1][0]) {
+		if (BigMessageInUse[1] != 0.0f) {
+			SetMissionTitleFont();
+#ifdef FIX_BUGS
+			CFont::SetRightJustifyWrap(SCREEN_SCALE_FROM_RIGHT(DEFAULT_SCREEN_WIDTH + 500.0f));
+#else
+			CFont::SetRightJustifyWrap(-500.0f);
+#endif
+			CFont::SetRightJustifyOn();
+			CFont::SetFontStyle(FONT_HEADING);
+			
+			FadeMissionTitle();
+
+			CFont::SetColor(CRGBA(40, 40, 40, BigMessageAlpha[1]));
+#ifdef BETA_SLIDING_TEXT
+			CFont::PrintString(SCREEN_SCALE_X(2.0f) + BigMessageX[1], SCREEN_SCALE_FROM_BOTTOM(120.0f) + SCREEN_SCALE_Y_PC(2.0f), CHud::m_BigMessage[1]);
+			CFont::SetColor(CRGBA(MISSIONTITLE_COLOR.r, MISSIONTITLE_COLOR.g, MISSIONTITLE_COLOR.b, BigMessageAlpha[1]));
+			CFont::PrintString(BigMessageX[1], SCREEN_SCALE_FROM_BOTTOM(120.0f), CHud::m_BigMessage[1]);
+#else
+			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_FROM_BOTTOM(120.0f) + SCREEN_SCALE_Y_PC(2.0f), CHud::m_BigMessage[1]);
+			CFont::SetColor(CRGBA(MISSIONTITLE_COLOR.r, MISSIONTITLE_COLOR.g, MISSIONTITLE_COLOR.b, BigMessageAlpha[1]));
+			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_FROM_BOTTOM(120.0f), CHud::m_BigMessage[1]);
+#endif
+		}
+		else {
+			StartMissionTitle();
+		}
+	}
+	else {
+		BigMessageInUse[1] = 0.0f;
+	}
+}
+
 void CHud::DrawAfterFade()
 {
 	if (IsHidden())
@@ -570,35 +606,5 @@ void CHud::DrawAfterFade()
 	/*
 		DrawMissionTitle
 	*/
-	if (m_BigMessage[1][0]) {
-		if (BigMessageInUse[1] != 0.0f) {
-			SetMissionTitleFont();
-#ifdef FIX_BUGS
-			CFont::SetRightJustifyWrap(SCREEN_SCALE_FROM_RIGHT(DEFAULT_SCREEN_WIDTH + 500.0f));
-#else
-			CFont::SetRightJustifyWrap(-500.0f);
-#endif
-			CFont::SetRightJustifyOn();
-			CFont::SetFontStyle(FONT_HEADING);
-			
-			FadeMissionTitle();
-
-			CFont::SetColor(CRGBA(40, 40, 40, BigMessageAlpha[1]));
-#ifdef BETA_SLIDING_TEXT
-			CFont::PrintString(SCREEN_SCALE_X(2.0f) + BigMessageX[1], SCREEN_SCALE_FROM_BOTTOM(120.0f) + SCREEN_SCALE_Y_PC(2.0f), m_BigMessage[1]);
-			CFont::SetColor(CRGBA(MISSIONTITLE_COLOR.r, MISSIONTITLE_COLOR.g, MISSIONTITLE_COLOR.b, BigMessageAlpha[1]));
-			CFont::PrintString(BigMessageX[1], SCREEN_SCALE_FROM_BOTTOM(120.0f), m_BigMessage[1]);
-#else
-			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_FROM_BOTTOM(120.0f) + SCREEN_SCALE_Y_PC(2.0f), m_BigMessage[1]);
-			CFont::SetColor(CRGBA(MISSIONTITLE_COLOR.r, MISSIONTITLE_COLOR.g, MISSIONTITLE_COLOR.b, BigMessageAlpha[1]));
-			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_FROM_BOTTOM(120.0f), m_BigMessage[1]);
-#endif
-		}
-		else {
-			StartMissionTitle();
-		}
-	}
-	else {
-		BigMessageInUse[1] = 0.0f;
-	}
+	DrawMissionTitle();
 }
