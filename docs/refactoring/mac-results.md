@@ -305,6 +305,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 20:33 NOT IDENTICAL `c2cc6d1582bb0c8d1dedb14b203729291fefb5ef` refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199: not the same code in src/control/Script6.cpp: CRunningScript::ProcessCommands1100To1199 differs
 - 2026-12-25 20:33 IDENTICAL `050f3ddd484efd0ea5501f4d3831a81bfe76043f` refactor(Script6): simplify CRunningScript::ProcessCommands1000To1099
 - 2026-12-25 20:31 NOT IDENTICAL `74ae323f3b48e0e3efd59950faef284656b65dfe` refactor(Renderer): simplify CRenderer::SetupEntityVisibility: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new; SetupVisibilityByDistance is new
 - 2026-12-25 20:31 NOT IDENTICAL `5e18657397fce619842d8a7e7ff61a4cc86b6bf0` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject: not the same code in src/audio/AudioLogicScriptObject.cpp: cAudioManager::ProcessOneShotScriptObject differs
