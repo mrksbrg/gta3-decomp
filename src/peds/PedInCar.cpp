@@ -87,6 +87,23 @@ FleeFromCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+GoAfterCarJacker(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_pedInObjective) {
+		if (!(CGeneral::GetRandomNumber() & 1)
+			&& ped->m_nPedType != PEDTYPE_COP
+			&& (!ped->m_pedInObjective->IsPlayer() || !CTheScripts::IsPlayerOnAMission())) {
+			ped->ClearObjective();
+			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
+		}
+		ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 1500;
+	}
+	int waitTime = 1500;
+	ped->SetWaitState(WAITSTATE_PLAYANIM_COWER, &waitTime);
+	ped->SetMoveState(PEDMOVE_RUN);
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -141,18 +158,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 			// Kill objective is already given at this point.
 			ped->bGonnaKillTheCarJacker = false;
-			if (ped->m_pedInObjective) {
-				if (!(CGeneral::GetRandomNumber() & 1)
-					&& ped->m_nPedType != PEDTYPE_COP
-					&& (!ped->m_pedInObjective->IsPlayer() || !CTheScripts::IsPlayerOnAMission())) {
-					ped->ClearObjective();
-					ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
-				}
-				ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 1500;
-			}
-			int waitTime = 1500;
-			ped->SetWaitState(WAITSTATE_PLAYANIM_COWER, &waitTime);
-			ped->SetMoveState(PEDMOVE_RUN);
+			GoAfterCarJacker(ped, veh);
 			startedToRun = true;
 		} else if (IsIdleWithoutObjective(ped)) {
 			ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
