@@ -336,6 +336,17 @@ EndOperation(CEmergencyPed *medic)
 	medic->SetMoveState(PEDMOVE_WALK);
 }
 
+static void
+LookForOtherWork(CEmergencyPed *medic)
+{
+	if (!medic->m_pAttendedAccident->m_pVictim)
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	if (!medic->m_pAttendedAccident->m_nMedicsPerformingCPR)
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	if (gAccidentManager.UnattendedAccidents())
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -474,12 +485,7 @@ CEmergencyPed::MedicAI(void)
 				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f)
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				else {
-					if (!m_pAttendedAccident->m_pVictim)
-						m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-					if (!m_pAttendedAccident->m_nMedicsPerformingCPR)
-						m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-					if (gAccidentManager.UnattendedAccidents())
-						m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+					LookForOtherWork(this);
 				}
 				break;
 			case EMERGENCY_PED_STOP:
