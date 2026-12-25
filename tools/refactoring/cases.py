@@ -7,7 +7,9 @@ In the switch, `case A: ... break;` becomes `case A: DoA(x); break;`, or, if the
 `case A: if(!DoA(x)) return; break;`. If every way through it ends in a `return` with a literal, as
 in the script files, it becomes `case A: return DoA(x);`. Then this has to hold:
 
-  - the case ends in `break;` or `return;`, and the one before it does, too, so nothing runs on into it or out of it;
+  - the case ends in `break;` or `return;` on every way, so nothing runs on out of it. The one before it may run on
+    into it: from there and by its label the same call is reached at the same place;
+  - it uses no variable that is declared in the switch, but outside of it: who comes by the label finds it unset;
   - no `goto`, no label, and no `continue` that belongs to a loop around the switch;
   - the function has the same words. Only a `break;` that leaves the switch is `return true;` there and a
     `return;` is `return false;`; without any `return;` the function is void and that `break;` a bare `return;`.
@@ -281,7 +283,49 @@ def parameters(t):
     return [] if names == ["void"] else names
 
 
-def whole_case(a, start):
+DECLARES = re.compile(r"(?:(?:static|const|register|volatile|unsigned|signed|struct|class|enum) )*(?:\w+ :: )*[A-Za-z_]\w*(?: < [^;()]* >)?(?: const)?(?: [*&])* ([A-Za-z_]\w*) (?:[=;,(\[{]|$)")
+NO_TYPE = {"return", "break", "continue", "goto", "delete", "new", "throw", "else", "case", "default"}
+
+
+def declared_beside(a, brace, start, end):
+    """The variables that the switch whose `{` is at `brace` declares outside of brackets, but not in the case at
+    start:end. They live on in the cases below, without a value for who comes by a label."""
+    out, i, last = set(), brace + 1, past(a, brace) - 1
+    while i < last:
+        if start <= i < end:
+            i = end
+            continue
+        if a[i] == AWAY:
+            i += 1
+            continue
+        k = label(a, i)
+        if k:
+            i = k
+            continue
+        k = statement(a, i)
+        if a[i] not in ("{", "if", "for", "while", "do", "switch") and a[i][0] != "#":
+            words_ = [w for w in a[i:k] if w != AWAY and w[0] != "#"]
+            m = DECLARES.match(" ".join(words_))
+            if m and not NO_TYPE & set(words_[:2]):  # with `int a, *b = &c;` c counts, too: the careful side
+                out |= {m.group(1)} | {w for w, then in zip(words_, words_[1:]) if re.match(r"[A-Za-z_]\w*$", w) and then in ("=", ";", ",", "[", "(")}
+        i = k
+    return out
+
+
+def before_next(v, whole, inside, last):
+    """The end of a case without an #if behind it whose first word is the next label: `break; #ifdef A case B: ...`.
+    `v` reads one branch, `whole` has the words of all."""
+    out = last
+    while last > inside and (v[last - 1] == AWAY or v[last - 1][0] == "#"):
+        last -= 1
+        w = BRANCH.match(whole[last])
+        then = next((x for x in whole[last + 1:] if x[0] != "#"), "")
+        if w and w.group(1) not in ("else", "elif", "endif") and then in ("case", "default"):
+            out = last
+    return out
+
+
+def whole_case(a, start, whole=None):
     """(first label, first statement, end) of the case whose statements begin at `start`."""
     found = None
     for s in [i for i, w in enumerate(a) if w == "switch" and i < start]:
@@ -289,14 +333,16 @@ def whole_case(a, start):
         if a[brace:brace + 1] != ["{"] or past(a, brace) <= start:
             continue
         all_of_it = groups(a, brace)
-        for n, (first, inside, last) in enumerate(all_of_it):
+        for first, inside, last in all_of_it:
             if inside == start:
-                found = first, inside, last, n and all_of_it[n - 1]
+                found = first, inside, last, brace
     if not found:
         raise Refused("the call does not stand for a whole case of a switch")
-    first, inside, last, before = found
-    if before and not leaves(a[before[1]:before[2]]):
-        raise Refused("the case before it may run on into this one")
+    first, inside, last, brace = found
+    last = before_next(a, whole or a, inside, last)
+    lost = sorted(declared_beside(a, brace, inside, last) & set(a[inside:last]))
+    if lost:
+        raise Refused("the case uses `%s`, which the switch declares outside of it" % "`, `".join(lost))
     return first, inside, last
 
 
@@ -337,7 +383,7 @@ def compare(old, new, helper, name):
         stop += 2
     if a[:start] != b[:start]:
         raise Refused("something else changed in front of the call")
-    places = {whole_case(v, start) for v in alike(a)}
+    places = {whole_case(v, start, a) for v in alike(a)}
     if len(places) != 1:
         raise Refused("the branches of an #if disagree about where the case ends")
     first, inside, last = places.pop()

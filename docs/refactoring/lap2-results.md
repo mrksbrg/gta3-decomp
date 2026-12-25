@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 22:45 Recipe C, take the tools from campaign/win-01: the case before may run on into the moved one, and the next case may stand in an `#ifdef`. In CPed::ProcessObjective KILL_CHAR_ON_FOOT, ENTER_CAR_AS_DRIVER, GOTO_AREA_ON_FOOT and LEAVE_CAR can be moved now. The upper case stays word by word; it cannot be moved itself.
 - 2026-12-25 22:22 NEW RUNS, take the files from campaign/win-01: 167 runs now. s113 `wounds` hurts peds with every kind of weapon at every part of the body and breaks objects; s114 `deliver` brings cars to every kind of garage and executes 265 more places of Garages.cpp. s110 to s112 stay free for three runs of lane lap1. Both coverage maps know them. The end of `tools/replay_harness/README.md` lists the garage lines that no step may rest on.
 - 2026-12-25 21:02 PASSED: campaign/lap1-10 at 3d16d0dbf6 and campaign/lap2-20 at b9b9db8d85 and campaign/mac-05 at 3a3d694838, merged together with master bc3650963a, 165 of 165, the merged src/ is tree 58241887f443c5786d4a8aecc0fdc5e01ed1e785
 - 2026-12-25 21:25 LISTS at the end of `tools/replay_harness/README.md` on campaign/win-01: the garage lines that need a run, and four lines of PedObjective.cpp that no step may rest on (1225, the attack timer, shows now).

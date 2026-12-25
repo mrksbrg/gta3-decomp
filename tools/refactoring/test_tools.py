@@ -5022,7 +5022,8 @@ class WholeCase(unittest.TestCase):
         self.assertIn("run on into the next", both("== i) break;\n\t\treturn -1;", "== i) break;\n\t\tif(m_c) return -1;"))
         self.assertIn("run on into the next", both("== i) break;\n\t\treturn -1;", "== i) break;\n#ifdef PORTS\n\t\treturn -1;\n#endif"))
         # the case before it runs on into it
-        self.assertIn("run on into this one", self.go(self.swap(old, "\t\treturn 0;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT"), self.swap(new, "\t\treturn 0;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT")))
+        both_run_on = [self.swap(t, "\t\treturn 0;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT") for t in (old, new)]
+        self.assertEqual(self.go(*both_run_on), "case WAIT :")
 
     def test_other_words(self):
         for was, now in (("i < 3", "i <= 3"), ('"a b"', '"a  b"'), ("#ifdef PORTS", "#ifndef PORTS"), ("\t\t\tStop();\n}\n", "\t\t\tStop();\n\t\tStop();\n}\n"),
@@ -5032,11 +5033,49 @@ class WholeCase(unittest.TestCase):
                          ("\tcase WAIT:\n", ""), ("void\nCPed::Guard", "bool\nCPed::Guard")):
             self.assertIn("REFUSED", self.go(new=self.swap(self.NEW, was, now)), now)
 
+    def test_the_next_case_is_in_a_branch(self):
+        """`#ifdef A case B: ... #endif` behind a case is not a part of it."""
+        both = lambda was, now: self.go(self.swap(self.OLD, was, now), self.swap(self.NEW, was, now))  # noqa: E731
+        was = "\tdefault:\n"
+        more = "\tcase OTHER:\n\t\tStop();\n\t\tbreak;\n"
+        for now in ("#ifdef PORTS\n%s#endif\n" % more, "#ifdef PORTS\n%s#else\n\tcase OTHER2:\n\t\tbreak;\n#endif\n" % more, "#if A\n#ifdef PORTS\n%s#endif\n#endif\n" % more,
+                    "#ifdef PORTS\n%s#endif\n#ifdef B\n%s#endif\n" % (more, more.replace("OTHER", "OTHER3"))):
+            self.assertEqual(both(was, now + was), "case WAIT : case GUARD :", now)
+        # words of the case itself in a branch at its end are a part of it
+        for now in ("#ifdef PORTS\n\t\tStop();\n#endif\n", "#ifdef PORTS\n\t\tStop();\n%s#endif\n" % more):
+            self.assertIn("REFUSED", both(was, now + was), now)
+        # and the other case has to stay
+        branch = "#ifdef PORTS\n%s#endif\n" % more
+        for then in ("", more, branch.replace("Stop", "Go"), branch.replace("PORTS", "PORT"), branch.replace("#ifdef", "#ifndef")):
+            self.assertIn("REFUSED", self.go(self.swap(self.OLD, was, branch + was), self.swap(self.NEW, was, then + was)), then)
+
+    def test_the_case_before_runs_on(self):
+        """From above and by its label the same call is reached. What it needs has to be there either way."""
+        both = lambda was, now: self.go(self.swap(self.OLD, was, now), self.swap(self.NEW, was, now))  # noqa: E731
+        was, ok = "\t\tStop();\n\t\tbreak;\n\tcase WAIT", "case WAIT : case GUARD :"
+        # the upper case changes a variable of the function that this one gets
+        for now in ("\t\td.x = 2.0f;\n\tcase WAIT", "\t\tStop();\n\t\tif(m_a) break;\n\tcase WAIT", "\t\tStop();\n#ifdef PORTS\n\t\tbreak;\n#endif\n\tcase WAIT",
+                    "\t\t{\n\t\t\tint m_b2 = 3;\n\t\t\tStop();\n\t\t}\n\tcase WAIT", "\t\tint other;\n\t\tStop();\n\tcase WAIT"):
+            self.assertEqual(both(was, now), ok, now)
+        # a variable that only the way from above sets
+        for line in ("float m_a;", "int m_a, other;", "int other, m_a;", "CVector *m_a;", "static int m_a;", "unsigned int m_a;", "const CPed *m_a;", "A::B m_a;", "float m_a[3];",
+                     "std::vector<int> m_a;", "\n#ifdef PORTS\n\t\tint m_a;\n#endif\n"):
+            for end in ("", "\t\tbreak;\n"):
+                self.assertIn("uses `m_a`", both(was, "\t\t%s\n\t\tm_a = 3;\n%s\tcase WAIT" % (line, end)), line)
+        self.assertIn("uses `d`", self.go(*[self.swap(self.swap(t, "\tCVector d;\n", ""), was, "\t\tCVector d;\n\t\tGet(d);\n\tcase WAIT") for t in (self.OLD, self.NEW)]))
+        # the upper case has to stay as it was
+        run_on = "\t\td.x = 2.0f;\n\t\tStop();\n\tcase WAIT"
+        for then in ("\t\td.x = 3.0f;\n\t\tStop();\n\tcase WAIT", "\t\tStop();\n\tcase WAIT", "\t\td.x = 2.0f;\n\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n\t\td.x = 2.0f;\n\tcase WAIT"):
+            self.assertIn("in front of the call", self.go(self.swap(self.OLD, was, run_on), self.swap(self.NEW, was, then)))
+        # and the upper one itself, which runs on, may not move
+        up = "\t\tif(m_a)\n\t\t\tStop();\n"
+        old = self.swap(self.OLD, "\t\tStop();\n\t\tbreak;\n\tcase WAIT", up + "\tcase WAIT")
+        new = "void\nCPed::Guard(void)\n{\n" + up + "}\n\n" + self.swap(old, up, "\t\tGuard();\n\t\tbreak;\n")
+        self.assertIn("REFUSED", self.go(old, new))
+        self.assertIn("REFUSED", self.go(old, new.replace("\t\tGuard();\n\t\tbreak;\n", "\t\tGuard();\n")))
+
     def test_what_may_not_move(self):
         both = lambda was, now: self.go(self.swap(self.OLD, was, now), self.swap(self.NEW, was, now))  # noqa: E731
-        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n\tcase WAIT"))
-        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n\t\tif(m_a) break;\n\tcase WAIT"))
-        self.assertIn("run on into this one", both("\t\tStop();\n\t\tbreak;\n\tcase WAIT", "\t\tStop();\n#ifdef PORTS\n\t\tbreak;\n#endif\n\tcase WAIT"))
         old = self.swap(self.OLD, "\t\t\tStop();\n\t\tbreak;\n\t}\n", "\t\t\tStop();\n\t}\n")
         self.assertIn("REFUSED", self.go(old))
         for line, why in (("if(m_c) continue;", "loop around"), ("if(m_c) goto out;", "goto"), ("out: Stop();", "label")):

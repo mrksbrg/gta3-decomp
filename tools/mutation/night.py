@@ -274,9 +274,12 @@ def split_name(text):
 
 
 def files_of(text, files):
-    """Of the files of the list "queue:150/near10+win" those that are in near10 or win too; without `/` all."""
+    """Of the files of the list "queue:150/near10+win" those that are in near10 or win too; without `/` all.
+    One list alone, "queue:50/noscore", also gives the order."""
     others = [o for o in text.partition("/")[2].split("+") if o]
-    wanted = {f for o in others for f in open(os.path.join(PLAN, o + ".txt")).read().split()}
+    wanted = [f for o in others for f in open(os.path.join(PLAN, o + ".txt")).read().split()]
+    if len(others) == 1:
+        return [f for f in wanted if f in files]
     return [f for f in files if f in wanted] if others else files
 
 

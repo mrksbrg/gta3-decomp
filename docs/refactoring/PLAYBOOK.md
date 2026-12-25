@@ -408,7 +408,11 @@ python tools/refactoring/series.py close
   the new one not below the old one's score at the opening. Otherwise every step is reverted, the split included.
 - Without the split it cannot be closed; `close --undo` takes the steps back. While it is open, no round lets the branch pass.
 
-**Not:** a case that runs on into the next one, or that the one before runs on into; a `goto` or a label in the
+**The case before may run on into it:** from there and by its label the same call is reached at the same place. The upper case
+stays word by word as it was and cannot be moved itself. A variable that the switch declares outside of the moved case may not be used
+in it: who comes by the label finds it unset.
+
+**Not:** a case that runs on into the next one; a `goto` or a label in the
 case; a `continue` of a loop around the switch; a `return` with a value that is no literal. `cases.py` checks all of this.
 
 **Evidence for the first commit**, one of these: identical code; *Replayed lines*, if runs execute every line and use its
@@ -831,3 +835,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 22:01 | win | Recipe A: `packed.py` also follows a call with one other argument that calls something, such as `IsOutsideArea(pPed->GetPosition(), CVector2D(x, y))`, and structs with `float x, y;` or a constructor that only stores. | Three correct steps in `CarCtrlWeave.cpp` and `ShadowsCast.cpp` were refused. The packed values have to be numbers and variables of the caller that nobody else can reach. Planted there: values swapped in the call, in the struct, in the constructor or in the body, a constructor that calculates: all refused. Recipe C with values, tried on the script files: 721 cases accepted, 953 with a changed value refused. | |
 | 2026-12-25 22:17 | win | Two more runs (167 in all): `wounds` (s113) and `deliver` (s114). s110 to s112 are kept free. | They execute 265 more places of `Garages.cpp` and 27 of `PedDamage.cpp`. Each recorded twice, once with delays: the same. | |
 | 2026-12-25 22:17 | win | Coverage maps: a run that clang plays as the same game but draws otherwise counts for the logic of the game, not for what draws. | In s91 and s113 a coordinate is rounded otherwise, so a few 2D things more or less are drawn; random numbers, peds, vehicles, objects, player and world are the same in every frame. | |
+| 2026-12-25 22:36 | win | Recipe C: the case before may run on into the moved one, and the next case may be in an `#ifdef`. | Tried on `CPed::ProcessObjective`: KILL_CHAR_ON_FOOT, ENTER_CAR_AS_DRIVER, GOTO_AREA_ON_FOOT and LEAVE_CAR are accepted; each of the 1006 words of the four cases above them, left out, is refused. | |
