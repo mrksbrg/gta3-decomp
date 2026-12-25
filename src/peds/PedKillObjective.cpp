@@ -467,6 +467,18 @@ DucksOnTheSpot(CPed *ped)
 	return false;
 }
 
+static void
+HitTargetWithGun(CPed *ped)
+{
+	ped->SetAttack(ped->m_pedInObjective);
+	if (ped->m_attackTimer < CTimer::GetTimeInMilliseconds()) {
+		int time = CGeneral::GetRandomNumberInRange(500.0f, 1000.0f);
+		ped->SetAttackTimer(time);
+		ped->SetShootTimer(time - 500);
+	}
+	ped->SetMoveState(PEDMOVE_STILL);
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -585,13 +597,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 
 	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
 
-		SetAttack(m_pedInObjective);
-		if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
-			int time = CGeneral::GetRandomNumberInRange(500.0f, 1000.0f);
-			SetAttackTimer(time);
-			SetShootTimer(time - 500);
-		}
-		SetMoveState(PEDMOVE_STILL);
+		HitTargetWithGun(this);
 	}
 	if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer)
 		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y, GetPosition().x, GetPosition().y);
