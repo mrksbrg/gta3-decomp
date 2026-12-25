@@ -243,11 +243,17 @@ cMusicManager::GetNextCarTuning()
 }
 
 static void
+KeepPositionOfPlayingTrack(cMusicManager *manager)
+{
+	manager->m_aTracks[manager->m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+	manager->m_aTracks[manager->m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+}
+
+static void
 StopPlayingTrack(cMusicManager *manager)
 {
 	if (manager->m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
-		manager->m_aTracks[manager->m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-		manager->m_aTracks[manager->m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+		KeepPositionOfPlayingTrack(manager);
 		SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
 		SampleManager.StopStreamedFile();
 	}
