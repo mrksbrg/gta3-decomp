@@ -446,6 +446,12 @@ IsSaveSlot(int saveSlot)
 	return saveSlot >= SAVESLOT_1 && saveSlot <= SAVESLOT_8;
 }
 
+static bool
+HasMouseMoved(CMenuManager *menu)
+{
+	return menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY;
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1019,7 +1025,7 @@ CMenuManager::Draw()
 						static int oldScreen = m_nCurrScreen;
 
 						m_nOptionMouseHovering = rowToCheck;
-						if (m_nMouseOldPosX != m_nMousePosX || m_nMouseOldPosY != m_nMousePosY) {
+						if (HasMouseMoved(this)) {
 							m_nCurrOption = rowToCheck;
 							m_bShowMouse = true;
 						}
