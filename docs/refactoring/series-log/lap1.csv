@@ -183,4 +183,4 @@ lap1-177,src/peds/CopPed.cpp,function CCopPed::ProcessControl,2026-12-25 14:33,7
 lap1-178,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 14:35,8d6831cc16,2.89,2,2026-12-25 14:37,d85781ff76,2.93,kept
 lap1-179,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 14:45,28b05f9d03,3.02,0,2026-12-25 14:47,1c5614cdc2,3.02,undone
 lap1-180,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-25 14:54,3c4645b5dd,3.82,7,2026-12-25 15:07,841203b6c8,4.03,kept
-lap1-181,src/peds/CivilianPed.cpp,function CCivilianPed::ProcessControl,2026-12-25 15:22,f471b203e1,4.4,,,,,open
+lap1-181,src/peds/CivilianPed.cpp,function CCivilianPed::ProcessControl,2026-12-25 15:22,f471b203e1,4.4,5,2026-12-25 15:23,d33f49486b,4.49,kept
