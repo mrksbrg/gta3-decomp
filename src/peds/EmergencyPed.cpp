@@ -217,6 +217,21 @@ IsWaitingInAmbulance(CPed *medic)
 		&& medic->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE && !(CGeneral::GetRandomNumber() & 31);
 }
 
+static void
+FacePatient(CEmergencyPed *medic, CVector &headPos, CVector &midPos)
+{
+	medic->m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
+	medic->m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
+	midPos = (headPos + midPos) * 0.5f;
+	medic->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		midPos.x, midPos.y,
+		medic->GetPosition().x, medic->GetPosition().y);
+	medic->m_fRotationDest = CGeneral::LimitAngle(medic->m_fRotationDest);
+	medic->m_pLookTarget = medic->m_pRevivedPed;
+	medic->m_pLookTarget->RegisterReference((CEntity**)&medic->m_pLookTarget);
+	medic->TurnBody();
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -371,16 +386,7 @@ CEmergencyPed::MedicAI(void)
 				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f)
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				else {
-					m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
-					m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-					midPos = (headPos + midPos) * 0.5f;
-					m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-						midPos.x, midPos.y,
-						GetPosition().x, GetPosition().y);
-					m_fRotationDest = CGeneral::LimitAngle(m_fRotationDest);
-					m_pLookTarget = m_pRevivedPed;
-					m_pLookTarget->RegisterReference((CEntity**)&m_pLookTarget);
-					TurnBody();
+					FacePatient(this, headPos, midPos);
 
 					if (Abs(m_fRotationCur - m_fRotationDest) < DEGTORAD(45.0f))
 						m_nEmergencyPedState = EMERGENCY_PED_PERFORM_CPR;
@@ -393,16 +399,7 @@ CEmergencyPed::MedicAI(void)
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 					break;
 				}
-				m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
-				m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-				midPos = (headPos + midPos) * 0.5f;
-				m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-					midPos.x, midPos.y,
-					GetPosition().x, GetPosition().y);
-				m_fRotationDest = CGeneral::LimitAngle(m_fRotationDest);
-				m_pLookTarget = m_pRevivedPed;
-				m_pLookTarget->RegisterReference((CEntity**)&m_pLookTarget);
-				TurnBody();
+				FacePatient(this, headPos, midPos);
 				if (CTimer::GetTimeInMilliseconds() <= m_lookTimer) {
 					SetMoveState(PEDMOVE_STILL);
 					break;
