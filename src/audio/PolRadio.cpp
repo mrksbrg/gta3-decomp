@@ -107,11 +107,17 @@ cAudioManager::InitialisePoliceRadio()
 		gMinTimeToNextReport[i] = m_FrameCounter;
 }
 
+static void
+StopPoliceRadioChannel()
+{
+	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
+}
+
 void
 cAudioManager::ResetPoliceRadio()
 {
 	if (!m_bIsInitialised) return;
-	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
+	StopPoliceRadioChannel();
 	InitialisePoliceRadio();
 }
 
