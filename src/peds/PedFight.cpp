@@ -530,10 +530,25 @@ ChooseMoveAgainstTarget(CPed *ped, const FightSkills &skills, int &nextFightMove
 	}
 }
 
+static void
+StepAfterAttack(CPed *ped)
+{
+	ped->m_curFightMove = FIGHTMOVE_SHUFFLE_F;
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), tFightMoves[ped->m_curFightMove].animId);
+
+	if (animAssoc) {
+		RestartStep(animAssoc);
+	} else {
+		animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 32.0f);
+	}
+	animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+	ForgetAttack(ped);
+}
+
 void
 CPed::Fight(void)
 {
-	CAnimBlendAssociation *currentAssoc, *animAssoc;
+	CAnimBlendAssociation *currentAssoc;
 	bool hasShoppingBags, punchOnly, canKick, canKneeHead, canRoundhouse;
 	float nextAngle;
 	bool goForward = false;
@@ -673,16 +688,7 @@ CPed::Fight(void)
 #else
 		&& CheckForPedsOnGroundToAttack(this, nil) == PED_IN_FRONT_OF_ATTACKER) {
 #endif
-		m_curFightMove = FIGHTMOVE_SHUFFLE_F;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId);
-
-		if (animAssoc) {
-			RestartStep(animAssoc);
-		} else {
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 32.0f);
-		}
-		animAssoc->SetFinishCallback(FinishFightMoveCB, this);
-		ForgetAttack(this);
+		StepAfterAttack(this);
 
 	} else if (m_takeAStepAfterAttack) {
 		EndFight(ENDFIGHT_FAST);
