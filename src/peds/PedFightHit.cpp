@@ -83,6 +83,19 @@ ReactToHit(CPed *ped, uint8 direction, uint8 unk, PedFightMoves frontMove)
 	}
 }
 
+static void
+ShowHitByGun(CPed *ped, uint8 direction)
+{
+	AnimationId shotAnim = FindHitByGunAnim(direction);
+	CAnimBlendAssociation *shotAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), shotAnim);
+	if (!shotAssoc || shotAssoc->blendDelta < 0.0f)
+		shotAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, shotAnim, 8.0f);
+
+	shotAssoc->SetCurrentTime(0.0f);
+	shotAssoc->SetRun();
+	shotAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -129,14 +142,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (IsPlayer() || CGeneral::GetRandomNumber() & 1) && CGeneral::GetRandomNumber() & 7) {
 				if (IsPlayer() || CGeneral::GetRandomNumber() & 1) {
 #endif
-					AnimationId shotAnim = FindHitByGunAnim(direction);
-					CAnimBlendAssociation *shotAssoc = RpAnimBlendClumpGetAssociation(GetClump(), shotAnim);
-					if (!shotAssoc || shotAssoc->blendDelta < 0.0f)
-						shotAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, shotAnim, 8.0f);
-
-					shotAssoc->SetCurrentTime(0.0f);
-					shotAssoc->SetRun();
-					shotAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+					ShowHitByGun(this, direction);
 				} else {
 					int time = CGeneral::GetRandomNumberInRange(1000, 3000);
 					SetWaitState(WAITSTATE_PLAYANIM_DUCK, &time);
