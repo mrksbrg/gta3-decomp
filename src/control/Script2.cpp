@@ -61,6 +61,13 @@ CollectRestartPoint(CRunningScript *script, CVector &pos)
 	return angle;
 }
 
+static void
+TurnPedToHeading(CPed *pPed)
+{
+	pPed->m_fRotationDest = pPed->m_fRotationCur = DEGTORAD(*(float*)&ScriptParams[1]);
+	pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -491,8 +498,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 			// Is script_assertion required?
 			return 0;
 		}
-		pPed->m_fRotationDest = pPed->m_fRotationCur = DEGTORAD(*(float*)&ScriptParams[1]);
-		pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+		TurnPedToHeading(pPed);
 		return 0;
 	}
 	case COMMAND_GET_CHAR_HEADING:
@@ -514,8 +520,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 			// Is script_assertion required?
 			return 0;
 		}
-		pPed->m_fRotationDest = pPed->m_fRotationCur = DEGTORAD(*(float*)&ScriptParams[1]);
-		pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+		TurnPedToHeading(pPed);
 		return 0;
 	}
 	case COMMAND_GET_CAR_HEADING:
