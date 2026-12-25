@@ -82,16 +82,16 @@ PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
 	crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET;
 }
 
+static bool
+IsNotReadyForPickup(CCrane *crane, CVehicle *pVehicle)
+{
+	return IsOutsidePickupArea(crane, pVehicle) || pVehicle->pDriver || IsMoving(pVehicle) || IsNoUsableCar(pVehicle);
+}
+
 static void
 PickUpIfUseful(CCrane *crane, CVehicle *pVehicle)
 {
-	if (IsOutsidePickupArea(crane, pVehicle))
-		return;
-	if (pVehicle->pDriver)
-		return;
-	if (IsMoving(pVehicle))
-		return;
-	if (IsNoUsableCar(pVehicle))
+	if (IsNotReadyForPickup(crane, pVehicle))
 		return;
 	if (IsCarOfNoUse(crane, pVehicle)) {
 		ExplainRefusal(crane, pVehicle);
