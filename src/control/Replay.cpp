@@ -840,6 +840,23 @@ void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float spli
 	bPlayerInRCBuggy = pg->in_rcvehicle;
 }
 
+void CReplay::PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer)
+{
+	tPedHeaderPacket* ph = (tPedHeaderPacket*)&ptr[offset];
+	if (!CPools::GetPedPool()->GetSlot(ph->index)) {
+		if (CStreaming::ms_aInfoForModel[ph->mi].m_loadState != 1) {
+			CStreaming::RequestModel(ph->mi, 0);
+		}
+		else {
+			CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
+			new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+			new_p->GetMatrix().SetUnity();
+			CWorld::Add(new_p);
+		}
+	}
+	buffer->m_nOffset += sizeof(tPedHeaderPacket);
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -918,22 +935,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 			break;
 		}
 		case REPLAYPACKET_PED_HEADER:
-		{
-			tPedHeaderPacket* ph = (tPedHeaderPacket*)&ptr[offset];
-			if (!CPools::GetPedPool()->GetSlot(ph->index)) {
-				if (CStreaming::ms_aInfoForModel[ph->mi].m_loadState != 1) {
-					CStreaming::RequestModel(ph->mi, 0);
-				}
-				else {
-					CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
-					new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
-					new_p->GetMatrix().SetUnity();
-					CWorld::Add(new_p);
-				}
-			}
-			buffer->m_nOffset += sizeof(tPedHeaderPacket);
+			PlayBackPedHeader(ptr, offset, buffer);
 			break;
-		}
 		case REPLAYPACKET_PED_UPDATE:
 		{
 			tPedUpdatePacket* pu = (tPedUpdatePacket*)&ptr[offset];
