@@ -530,6 +530,13 @@ EjectShellOfShotgun(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *we
 	}
 }
 
+static void
+StopAttackAfterFiring(CAnimBlendAssociation *weaponAnimAssoc, float delayBetweenAnimAndFire, bool &attackShouldContinue)
+{
+	if (weaponAnimAssoc->currentTime > delayBetweenAnimAndFire)
+		attackShouldContinue = false;
+}
+
 void
 CPed::Attack(void)
 {
@@ -637,8 +644,7 @@ CPed::Attack(void)
 			FinishShooting(this, weaponAnimAssoc, ourWeapon);
 		}
 	}
-	if (weaponAnimAssoc->currentTime > delayBetweenAnimAndFire)
-		attackShouldContinue = false;
+	StopAttackAfterFiring(weaponAnimAssoc, delayBetweenAnimAndFire, attackShouldContinue);
 
 	bIsAttacking = attackShouldContinue;
 }
