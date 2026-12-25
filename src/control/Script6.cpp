@@ -111,6 +111,31 @@ MarkRoadsBetweenLevels(CRunningScript *script)
 	ThePaths.MarkRoadsBetweenLevelsInArea(infX, supX, infY, supY, infZ, supZ);
 }
 
+static void
+MarkPedRoadsBetweenLevels(CRunningScript *script)
+{
+	script->CollectParameters(&script->m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	if (infX > supX) {
+		infX = *(float*)&ScriptParams[3];
+		supX = *(float*)&ScriptParams[0];
+	}
+	if (infY > supY) {
+		infY = *(float*)&ScriptParams[4];
+		supY = *(float*)&ScriptParams[1];
+	}
+	if (infZ > supZ) {
+		infZ = *(float*)&ScriptParams[5];
+		supZ = *(float*)&ScriptParams[2];
+	}
+	ThePaths.PedMarkRoadsBetweenLevelsInArea(infX, supX, infY, supY, infZ, supZ);
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -503,26 +528,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 	}
 	case COMMAND_MARK_PED_ROADS_BETWEEN_LEVELS:
 	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
-		}
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
-		}
-		ThePaths.PedMarkRoadsBetweenLevelsInArea(infX, supX, infY, supY, infZ, supZ);
+		MarkPedRoadsBetweenLevels(this);
 		return 0;
 	}
 	case COMMAND_SET_CAR_AVOID_LEVEL_TRANSITIONS:
