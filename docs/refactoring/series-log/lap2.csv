@@ -407,3 +407,4 @@ lap2-405,src/entities/PhysicalShift.cpp,smell smell ProcessShiftSectorList has s
 lap2-406,src/peds/PedDamage.cpp,smell smell InflictDamage has several blocks,2026-12-25 10:13,d0e260b1bf,5.85,1,2026-12-25 10:13,8585059eeb,5.87,kept
 lap2-407,src/vehicles/CarGen.cpp,smell smell DoInternalProcessing asks for the colours twice,2026-12-25 10:14,8e0c860c36,8.67,1,2026-12-25 10:14,9359c2dba3,8.72,kept
 lap2-408,src/vehicles/CarHit.cpp,smell smell VehicleDamage repeats the same block for four doors,2026-12-25 10:17,70fbab8fdd,8.0,1,2026-12-25 10:18,9d6af7515d,8.18,kept
+lap2-409,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup asks the same thing three times,2026-12-25 10:18,dcbe8bd5e9,9.84,,,,,open
