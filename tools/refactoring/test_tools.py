@@ -3138,9 +3138,42 @@ class Replayed(unittest.TestCase):
             replayed.Parser("void\nf(void)\n{\n\tif x;\n}", 1).body()
 
 
+class UnplayedSplits(unittest.TestCase):
+    """A split counts as played when a tip that passed, or the main branch, contains its commit."""
+    LOG = "date,lane,base,tip,commits,runs,result\nd,win,b,good,1,157,PASS\nd,win,b,bad,1,157,FAIL; first bad x\nd,win,b,elsewhere,1,157,PASS\n"
+
+    def go(self, inside, files=("src/b.cpp",), made="split"):
+        """`inside`: the tips that contain the commit of each new file."""
+        import gate
+
+        def git(*a):
+            if a[0] == "show":
+                return self.LOG
+            if a[0] == "rev-parse":
+                return None if "elsewhere" in a[-1] else "x"
+            if a[0] == "log":
+                return made and "%s-%s\n" % (made, a[-1])
+            return "" if a[3] in inside.get(a[2].split("-", 1)[1], ()) else None
+        rows = {"src/b.cpp": {"original": "src/a.cpp"}, "src/c.cpp": {"original": "src/b.cpp"}}
+        with mock.patch.object(gate.guard, "git", git), mock.patch.object(splits, "load", lambda *a: rows), mock.patch.object(gate.machine, "REPO", "no such folder"):
+            return [p.split(":")[0] for p in gate.unplayed_splits(files)]
+
+    def test_unplayed_splits(self):
+        import gate
+        self.assertEqual(self.go({}), ["src/b.cpp"])
+        for tip in ("good", gate.MAIN):
+            self.assertEqual(self.go({"src/b.cpp": [tip]}), [])
+        for tip in ("bad", "elsewhere"):  # planted: a round that failed, a commit that is not here
+            self.assertEqual(self.go({"src/b.cpp": [tip]}), ["src/b.cpp"])
+        self.assertEqual(self.go({}, ("src/a.cpp",)), [])  # never split
+        self.assertEqual(self.go({"src/c.cpp": ["good"]}, ("src/c.cpp",)), ["src/b.cpp"])  # the split it came from counts too
+        self.assertEqual(self.go({"src/b.cpp": ["good"]}, ("src/c.cpp",)), ["src/c.cpp"])
+        self.assertEqual(self.go({"src/b.cpp": ["good"]}, made=""), ["src/b.cpp"])  # not committed yet
+
+
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=()):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=(), unplayed=()):
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
@@ -3160,6 +3193,7 @@ class Step(unittest.TestCase):
                 mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
                 mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
                                     check=same), \
+                mock.patch.object(step.gate, "unplayed_splits", lambda f: list(unplayed)), \
                 mock.patch.object(step.gate, "step", return_value=("PASS", "PASS", [])) as replay, \
                 mock.patch.object(sys, "argv", ["step.py", "--recipe", recipe, "--function", "A::B"] + list(args)):
             step.Scorer.return_value.before_after.return_value = (5.0, 6.0)
@@ -3184,6 +3218,10 @@ class Step(unittest.TestCase):
             self.assertEqual(self.go(verdict, lines=(), **kw), (0, True, False))
             self.assertEqual(self.go(verdict, "it differs", lines=(), here=False, **kw), (0, True, False))
             self.assertIn("pending, sensitive (replayed lines)", self.said)
+            # a file whose split has not been played: only identical code will do
+            self.assertEqual(self.go(verdict, "it differs", lines=(), unplayed=["src/a.cpp: split off"], **kw), (1, True, False))
+            self.assertIn("split off", self.said)
+            self.assertEqual(self.go(verdict, lines=(), unplayed=["src/a.cpp: split off"], **kw), (0, True, False))
             # several random calls in one expression: the machine code has to show the same order
             two = dict(lines=(), random=[("x", 1, 2, "x")])
             self.assertEqual(self.go(verdict, "it differs", other=["another order"], **two, **kw), (1, True, False))
