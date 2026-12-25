@@ -298,6 +298,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 11:55 IDENTICAL `11470401372fbc485b76092a5265f89d1970825f` refactor(WaterLevel): simplify CWaterLevel::Initialise
 - 2026-12-25 11:50 NOT IDENTICAL `e4bf29116b30e8a19b95d8eaae419cdb158286b4` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessSawMillScriptObject: src/audio/AudioLogicScriptPlaces.cpp:226 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/audio/AudioLogicScriptPlaces.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
 - 2026-12-25 11:50 NOT IDENTICAL `5c2642ef6a6ff8eb7d3f31d3933bc0537ab10730` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema: src/audio/AudioLogicScriptPlaces.cpp:46 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/audio/AudioLogicScriptPlaces.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
 - 2026-12-25 11:50 IDENTICAL `e03a8fa22bad2e58687ca14d9dd1ac247f42aa82` refactor(GaragesTest): simplify CGarage::IsAnyCarBlockingDoor
