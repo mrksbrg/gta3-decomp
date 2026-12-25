@@ -232,11 +232,28 @@ ReportIllegalTile(int i, int numIntern, int numExtern)
 		printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
 }
 
-void
-CPathFind::PreparePathData(void)
+static void
+CheckTiles(void)
 {
 	int i, j;
 	int numExtern, numIntern;
+
+	for(i = 0; i < PATHNODESIZE; i++){
+		numExtern = 0;
+		numIntern = 0;
+		for(j = 0; j < 12; j++){
+			if(InfoForTileCars[i*12 + j].type == NodeTypeExtern)
+				numExtern++;
+			if(InfoForTileCars[i*12 + j].type == NodeTypeIntern)
+				numIntern++;
+		}
+		ReportIllegalTile(i, numIntern, numExtern);
+	}
+}
+
+void
+CPathFind::PreparePathData(void)
+{
 	CTempNode *tempNodes;
 
 	printf("PreparePathData\n");
@@ -247,17 +264,7 @@ CPathFind::PreparePathData(void)
 
 		ForgetConnections(this);
 
-		for(i = 0; i < PATHNODESIZE; i++){
-			numExtern = 0;
-			numIntern = 0;
-			for(j = 0; j < 12; j++){
-				if(InfoForTileCars[i*12 + j].type == NodeTypeExtern)
-					numExtern++;
-				if(InfoForTileCars[i*12 + j].type == NodeTypeIntern)
-					numIntern++;
-			}
-			ReportIllegalTile(i, numIntern, numExtern);
-		}
+		CheckTiles();
 
 		CheckNumberOfLanes();
 
