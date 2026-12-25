@@ -609,6 +609,13 @@ DriveOffOnPatrol(CCopPed *cop)
 	}
 }
 
+static bool
+CanArrestNearPlayer(CCopPed *cop, CPlayerPed *player)
+{
+	return player->m_nPedState == PED_ARRESTED || player->m_nPedState == PED_ENTER_CAR ||
+		(player->m_nPedState == PED_CARJACK && cop->m_fDistanceToTarget < 1.3f);
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -725,8 +732,7 @@ CCopPed::ProcessControl(void)
 				m_vecSeekPos = m_pSeekTarget->GetPosition();
 				if (Seek()) {
 					if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && m_fDistanceToTarget < 2.5f && player) {
-						if (player->m_nPedState == PED_ARRESTED || player->m_nPedState == PED_ENTER_CAR ||
-							(player->m_nPedState == PED_CARJACK && m_fDistanceToTarget < 1.3f)) {
+						if (CanArrestNearPlayer(this, player)) {
 							SetArrestPlayer(player);
 						} else
 							RestorePreviousState();
