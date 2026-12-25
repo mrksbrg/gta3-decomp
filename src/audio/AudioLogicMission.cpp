@@ -184,6 +184,16 @@ HasMissionAudio(cAudioManager *audio)
 	return audio->m_bIsInitialised && audio->m_nMissionAudioSampleIndex != NO_SAMPLE;
 }
 
+static void
+PretendToPlayMissionAudio(cAudioManager *audio, uint8 &nFrames)
+{
+	if (++nFrames >= 120) {
+		audio->m_nMissionAudioPlayStatus = PLAY_STATUS_FINISHED;
+		audio->m_nMissionAudioSampleIndex = NO_SAMPLE;
+	} else
+		audio->m_nMissionAudioPlayStatus = PLAY_STATUS_PLAYING;
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -246,11 +256,7 @@ cAudioManager::ProcessMissionAudio()
 					nCheckPlayingDelay = 0;
 					nFramesUntilFailedLoad = 0;
 				} else if (!m_bIsPaused) {
-					if (++nFramesForPretendPlaying >= 120) {
-						m_nMissionAudioPlayStatus = PLAY_STATUS_FINISHED;
-						m_nMissionAudioSampleIndex = NO_SAMPLE;
-					} else
-						m_nMissionAudioPlayStatus = PLAY_STATUS_PLAYING;
+					PretendToPlayMissionAudio(this, nFramesForPretendPlaying);
 				}
 				break;
 			}
