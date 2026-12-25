@@ -10,7 +10,8 @@
 
 Every step is still one recipe, one function, one commit, with every check but the score's.
 A series has one goal: a function with the helpers extracted from it, or one named smell.
-It stays in one file (and its own header), has at most 20 steps, and a lane has one open at
+It stays in one file (and its own header, and the header of a class that gets one new member function
+as Recipe E, point 2, allows it: that one line and nothing else), has at most 20 steps, and a lane has one open at
 a time. While it is open, its file is changed only through it.
 
 The one exception to "one file" is a helper that a split has copied (`--helper`): the series takes in all
@@ -36,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import members  # noqa: E402
 
 FOLDER = "docs/refactoring/series-log"
 FIELDS = ["id", "file", "goal", "opened", "start", "start_score", "steps", "closed", "end", "end_score", "result"]
@@ -110,6 +112,28 @@ def steps(row, tip="HEAD"):
                       row["start"] + ".." + tip, "--", "src") or "").split()
 
 
+def beyond(row, files, base="HEAD", tip=None):
+    """The files of a step that its series does not cover. A class may be declared in a header with another name:
+    that header may change by the declaration of the step's one new member function (members.py)."""
+    more = set(files) - set(files_of(row)) - headers(row)
+    if any(f.endswith(".h") for f in more):
+        try:
+            more &= set(members.without(files, base, tip))
+        except members.Refused:
+            pass  # then the header stays beyond it
+    return more
+
+
+def declared(row, commits):
+    """[(header, name)] of the member functions that these steps have declared in headers beyond the series' own"""
+    out = []
+    for c in commits:
+        files = (guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src") or "").split()
+        if set(files) - set(files_of(row)) - headers(row):
+            out += [(m.header, m.name) for m in members.of(files, c + "^", c)]
+    return out
+
+
 def not_reverted(row, commits):
     gone = guard.reverted(row["start"] + "..HEAD") if commits else set()
     return [c for c in commits if c not in gone]
@@ -124,9 +148,9 @@ def problem(series, function, files, rows=None, count=None):
         return None
     if row is None or row["id"] != series:
         return "series %s is not open%s" % (series, " (%s is)" % row["id"] if row else "")
-    allowed = set(files_of(row)) | headers(row)
-    if set(files) - allowed:
-        return "series %s is for %s only, not %s" % (series, row["file"], ", ".join(sorted(set(files) - allowed)))
+    more = beyond(row, files)
+    if more:
+        return "series %s is for %s only, not %s" % (series, row["file"], ", ".join(sorted(more)))
     if (len(steps(row)) if count is None else count) >= MAX_STEPS:
         return "series %s has %d steps, the most allowed: close it" % (series, MAX_STEPS)
     kind, _, name = row["goal"].partition(" ")
@@ -176,6 +200,7 @@ def do_close(score):
     kept = better(scores_of(row["start_score"]), scores_of(in_words(score)))
     mine = files_of(row) + sorted(headers(row))
     end = guard.git("rev-parse", "HEAD").strip()[:10]
+    lines = [] if kept else declared(row, done)
     if not kept:
         for c in not_reverted(row, done):  # one may have been reverted already, after a replay
             r = subprocess.run(["git", "revert", "--no-edit", c], cwd=machine.REPO, stdout=subprocess.PIPE,
@@ -185,6 +210,9 @@ def do_close(score):
                                  % (c[:10], r.stdout.decode("utf-8", "replace")[-600:]))
         if guard.git("diff", "--name-only", row["start"], "HEAD", "--", *mine).strip():
             raise SystemExit("%s is not what it was at %s after the reverts" % (row["file"], row["start"]))
+        for h, name in lines:
+            if re.search(r"\b%s\b" % re.escape(name), guard.git("show", "HEAD:" + h) or ""):
+                raise SystemExit("%s still declares %s after the reverts" % (h, name))
     row.update(steps=str(len(done)), closed=now(), end=end, end_score=in_words(score), result="kept" if kept else "undone")
     save(rows)
     commit("Close series %s: %s, %d steps, %s -> %s" % (row["id"], row["result"], len(done),
