@@ -191,6 +191,12 @@ MarkPedCrossing(int i, CEntity *light)
 	}
 }
 
+static bool
+IsNextToLight(float dotX, float dotY)
+{
+	return dotX < 0.0f && dotX > -15.0f && dotY < 3.0f;
+}
+
 void
 CTrafficLights::ScanForLightsOnMap(void)
 {
@@ -212,7 +218,7 @@ CTrafficLights::ScanForLightsOnMap(void)
 				float dotY = Abs(DotProduct2D(dist, light->GetForward()));	// forward is direction of car light
 				float dotX = DotProduct2D(dist, light->GetRight());	// towards base of light
 				// it has to be on the correct side of the node and also not very far away
-				if(!(dotX < 0.0f && dotX > -15.0f && dotY < 3.0f))
+				if(!IsNextToLight(dotX, dotY))
 					continue;
 				float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
 					light->GetPosition().z;
