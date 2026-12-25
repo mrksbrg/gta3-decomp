@@ -77,6 +77,23 @@ WantsToGetSomewhere(CVehicle *pVehicle)
 		(pVehicle->VehicleCreatedBy != RANDOM_VEHICLE || pVehicle->AutoPilot.m_nCarMission != MISSION_CRUISE);
 }
 
+static void
+WaitForPlayerBehind(CVehicle *pVehicle)
+{
+	if (FindPlayerSpeed().Magnitude() > 0.1f){
+		if (DotProduct2D(FindPlayerVehicle()->GetForward(), pVehicle->GetForward()) > 0.0f){
+			CVector2D dist = pVehicle->GetPosition() - FindPlayerCoors();
+			CVector2D speed = FindPlayerSpeed();
+			if (0.5f * dist.Magnitude() * speed.Magnitude() < DotProduct2D(dist, speed)){
+				if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() > 12.0f){
+					pVehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+					pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 500;
+				}
+			}
+		}
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -439,18 +456,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 		case MISSION_BLOCKPLAYER_FARAWAY:
 		case MISSION_BLOCKPLAYER_CLOSE:
 			if (FindPlayerVehicle() && FindPlayerSpeed().Magnitude() > pVehicle->GetMoveSpeed().Magnitude()){
-				if (FindPlayerSpeed().Magnitude() > 0.1f){
-					if (DotProduct2D(FindPlayerVehicle()->GetForward(), pVehicle->GetForward()) > 0.0f){
-						CVector2D dist = pVehicle->GetPosition() - FindPlayerCoors();
-						CVector2D speed = FindPlayerSpeed();
-						if (0.5f * dist.Magnitude() * speed.Magnitude() < DotProduct2D(dist, speed)){
-							if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() > 12.0f){
-								pVehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-								pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 500;
-							}
-						}
-					}
-				}
+				WaitForPlayerBehind(pVehicle);
 			}
 			break;
 		default: break;
