@@ -186,6 +186,19 @@ LowerSuspensionLimits(float &upperLimit, float &lowerLimit)
 	lowerLimit += HYDRAULIC_LOWER_EXT;
 }
 
+static void
+ReadSuspensionStick(float *suspChange)
+{
+	float rear = CPad::GetPad(0)->GetCarGunUpDown()/128.0f;
+	float front = -rear;
+	float right = CPad::GetPad(0)->GetCarGunLeftRight()/128.0f;
+	float left = -right;
+	suspChange[CARWHEEL_FRONT_LEFT] = Max(front+left, 0.0f);
+	suspChange[CARWHEEL_REAR_LEFT] = Max(rear+left, 0.0f);
+	suspChange[CARWHEEL_FRONT_RIGHT] = Max(front+right, 0.0f);
+	suspChange[CARWHEEL_REAR_RIGHT] = Max(rear+right, 0.0f);
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -311,14 +324,7 @@ CAutomobile::HydraulicControl(void)
 	}else{
 		float suspChange[4];
 		float maxDelta = 0.0f;
-		float rear = CPad::GetPad(0)->GetCarGunUpDown()/128.0f;
-		float front = -rear;
-		float right = CPad::GetPad(0)->GetCarGunLeftRight()/128.0f;
-		float left = -right;
-		suspChange[CARWHEEL_FRONT_LEFT] = Max(front+left, 0.0f);
-		suspChange[CARWHEEL_REAR_LEFT] = Max(rear+left, 0.0f);
-		suspChange[CARWHEEL_FRONT_RIGHT] = Max(front+right, 0.0f);
-		suspChange[CARWHEEL_REAR_RIGHT] = Max(rear+right, 0.0f);
+		ReadSuspensionStick(suspChange);
 
 		if(m_hydraulicState < 100){
 			// Lowered, move wheels up
