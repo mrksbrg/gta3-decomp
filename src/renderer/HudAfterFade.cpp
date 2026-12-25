@@ -520,20 +520,18 @@ DrawMissionTitle(void)
 	}
 }
 
-void CHud::DrawAfterFade()
+static void
+DrawHelpMessage(void)
 {
-	if (IsHidden())
-		return;
-
-	if (m_HelpMessage[0]) {
+	if (CHud::m_HelpMessage[0]) {
 		StartNewHelpMessage();
 
 		float fAlpha = 225.0f;
 
-		if (m_HelpMessageState != 0) {
+		if (CHud::m_HelpMessageState != 0) {
 			StepHelpMessageFade(fAlpha);
 
-			m_HelpMessageTimer += CTimer::GetTimeStepInMilliseconds();
+			CHud::m_HelpMessageTimer += CTimer::GetTimeStepInMilliseconds();
 
 			CFont::SetAlphaFade(fAlpha);
 			CFont::SetCentreOff();
@@ -561,10 +559,18 @@ void CHud::DrawAfterFade()
 			CFont::SetBackGroundOnlyTextOff();
 			CFont::SetBackgroundColor(CRGBA(0, 0, 0, fAlpha * 0.9f));
 			CFont::SetColor(CRGBA(175, 175, 175, 255));
-			CFont::PrintString(SCREEN_SCALE_X(26.0f), SCREEN_SCALE_Y(28.0f) + SCREEN_SCALE_Y_FIX((150.0f - PagerXOffset) * 0.6f), m_HelpMessageToPrint);
+			CFont::PrintString(SCREEN_SCALE_X(26.0f), SCREEN_SCALE_Y(28.0f) + SCREEN_SCALE_Y_FIX((150.0f - PagerXOffset) * 0.6f), CHud::m_HelpMessageToPrint);
 			CFont::SetAlphaFade(255.0f);
 		}
 	}
+}
+
+void CHud::DrawAfterFade()
+{
+	if (IsHidden())
+		return;
+
+	DrawHelpMessage();
 
 	for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroTextLines); i++) {
 		intro_text_line &line = CTheScripts::IntroTextLines[i];
