@@ -824,6 +824,22 @@ static void RemovePedInSlot(int i)
 	delete p;
 }
 
+void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float split)
+{
+	TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
+	TheCamera.GetMatrix().GetPosition() *= split;
+	TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
+	RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
+	pm->pos = TheCamera.GetPosition();
+	pm->at = TheCamera.GetForward();
+	pm->up = TheCamera.GetUp();
+	pm->right = TheCamera.GetRight();
+	CameraFocusX = split * CameraFocusX + interpolation * pg->player_pos.x;
+	CameraFocusY = split * CameraFocusY + interpolation * pg->player_pos.y;
+	CameraFocusZ = split * CameraFocusZ + interpolation * pg->player_pos.z;
+	bPlayerInRCBuggy = pg->in_rcvehicle;
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -930,18 +946,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_GENERAL:
 		{
 			tGeneralPacket* pg = (tGeneralPacket*)&ptr[offset];
-			TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
-			TheCamera.GetMatrix().GetPosition() *= split;
-			TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
-			RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-			pm->pos = TheCamera.GetPosition();
-			pm->at = TheCamera.GetForward();
-			pm->up = TheCamera.GetUp();
-			pm->right = TheCamera.GetRight();
-			CameraFocusX = split * CameraFocusX + interpolation * pg->player_pos.x;
-			CameraFocusY = split * CameraFocusY + interpolation * pg->player_pos.y;
-			CameraFocusZ = split * CameraFocusZ + interpolation * pg->player_pos.z;
-			bPlayerInRCBuggy = pg->in_rcvehicle;
+			PlayBackCamera(pg, interpolation, split);
 			buffer->m_nOffset += sizeof(tGeneralPacket);
 			break;
 		}
