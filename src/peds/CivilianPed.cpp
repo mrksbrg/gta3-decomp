@@ -334,6 +334,45 @@ StandWithNearPeds(CCivilianPed *civilian)
 	}
 }
 
+static void
+ArriveAtSeekPosition(CCivilianPed *civilian)
+{
+	if ((civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA) && civilian->m_pNextPathNode) {
+		civilian->m_pNextPathNode = nil;
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	} else if (civilian->bRunningToPhone && civilian->m_objective < OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE) {
+		if (crimeReporters[civilian->m_phoneId] != civilian) {
+			civilian->RestorePreviousState();
+			civilian->m_phoneId = -1;
+			civilian->bRunningToPhone = false;
+		} else {
+			civilian->m_facePhoneStart = true;
+			civilian->SetPedState(PED_FACE_PHONE);
+		}
+#else
+	} else if (civilian->bRunningToPhone) {
+		if (gPhoneInfo.m_aPhones[civilian->m_phoneId].m_nState != PHONE_STATE_FREE) {
+			civilian->RestorePreviousState();
+			civilian->m_phoneId = -1;
+		} else {
+			gPhoneInfo.m_aPhones[civilian->m_phoneId].m_nState = PHONE_STATE_REPORTING_CRIME;
+			civilian->SetPedState(PED_FACE_PHONE);
+		}
+#endif
+	} else if (civilian->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS && civilian->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+		if (civilian->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
+			FollowInFormation(civilian);
+		} else if (civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
+			&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
+			civilian->SetMoveState(civilian->m_pedInObjective->m_nMoveState);
+		} else if (civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA) {
+			civilian->SetIdle();
+		} else {
+			civilian->RestorePreviousState();
+		}
+	}
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -365,40 +404,7 @@ CCivilianPed::ProcessControl(void)
 			// fall through
 		case PED_SEEK_POS:
 			if (Seek()) {
-				if ((m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || m_objective == OBJECTIVE_RUN_TO_AREA) && m_pNextPathNode) {
-					m_pNextPathNode = nil;
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-				} else if (bRunningToPhone && m_objective < OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE) {
-					if (crimeReporters[m_phoneId] != this) {
-						RestorePreviousState();
-						m_phoneId = -1;
-						bRunningToPhone = false;
-					} else {
-						m_facePhoneStart = true;
-						SetPedState(PED_FACE_PHONE);
-					}
-#else
-				} else if (bRunningToPhone) {
-					if (gPhoneInfo.m_aPhones[m_phoneId].m_nState != PHONE_STATE_FREE) {
-						RestorePreviousState();
-						m_phoneId = -1;
-					} else {
-						gPhoneInfo.m_aPhones[m_phoneId].m_nState = PHONE_STATE_REPORTING_CRIME;
-						SetPedState(PED_FACE_PHONE);
-					}
-#endif
-				} else if (m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-					if (m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
-						FollowInFormation(this);
-					} else if (m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
-						&& m_pedInObjective && m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
-						SetMoveState(m_pedInObjective->m_nMoveState);
-					} else if (m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || m_objective == OBJECTIVE_RUN_TO_AREA) {
-						SetIdle();
-					} else {
-						RestorePreviousState();
-					}
-				}
+				ArriveAtSeekPosition(this);
 			}
 			break;
 		case PED_FACE_PHONE:
