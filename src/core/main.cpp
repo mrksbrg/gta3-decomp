@@ -957,6 +957,18 @@ RenderScreenEffects(void)
 	tbEndTimer("RenderMotionBlur");
 }
 
+static void
+RenderOverMenus(void)
+{
+	tbStartTimer(0, "DoFade");
+	DoFade();
+	tbEndTimer("DoFade");
+
+	tbStartTimer(0, "Render2dStuff-Fade");
+	Render2dStuffAfterFade();
+	tbEndTimer("Render2dStuff-Fade");
+}
+
 void
 Idle(void *arg)
 {
@@ -1120,13 +1132,7 @@ Idle(void *arg)
 		goto popret;
 #endif
 
-	tbStartTimer(0, "DoFade");
-	DoFade();
-	tbEndTimer("DoFade");
-
-	tbStartTimer(0, "Render2dStuff-Fade");
-	Render2dStuffAfterFade();
-	tbEndTimer("Render2dStuff-Fade");
+	RenderOverMenus();
 
 	FinishFrame();
 	return;
