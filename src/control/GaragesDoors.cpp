@@ -9,6 +9,13 @@
 
 #define DISTANCE_TO_CONSIDER_DOOR_FOR_GARAGE (20.0f)
 
+static void
+UpdateDoorFrame(CEntity *pDoor)
+{
+	pDoor->GetMatrix().UpdateRW();
+	pDoor->UpdateRwFrame();
+}
+
 void CGarage::UpdateDoorsHeight()
 {
 	RefreshDoorPointers(false);
@@ -16,16 +23,14 @@ void CGarage::UpdateDoorsHeight()
 		m_pDoor1->GetMatrix().GetPosition().z = m_fDoorPos + m_fDoor1Z;
 		if (m_bRotatedDoor)
 			BuildRotatedDoorMatrix(m_pDoor1, m_fDoorPos / m_fDoorHeight);
-		m_pDoor1->GetMatrix().UpdateRW();
-		m_pDoor1->UpdateRwFrame();
+		UpdateDoorFrame(m_pDoor1);
 	}
 	if (!m_pDoor2)
 		return;
 	m_pDoor2->GetMatrix().GetPosition().z = m_fDoorPos + m_fDoor2Z;
 	if (m_bRotatedDoor)
 		BuildRotatedDoorMatrix(m_pDoor2, m_fDoorPos / m_fDoorHeight);
-	m_pDoor2->GetMatrix().UpdateRW();
-	m_pDoor2->UpdateRwFrame();
+	UpdateDoorFrame(m_pDoor2);
 }
 
 void CGarage::BuildRotatedDoorMatrix(CEntity * pDoor, float fPosition)
@@ -40,8 +45,7 @@ void CGarage::UpdateCrusherAngle()
 {
 	RefreshDoorPointers(false);
 	m_pDoor2->GetMatrix().SetRotateXOnly(TWOPI - m_fDoorPos);
-	m_pDoor2->GetMatrix().UpdateRW();
-	m_pDoor2->UpdateRwFrame();
+	UpdateDoorFrame(m_pDoor2);
 }
 
 void CGarage::UpdateCrusherShake(float X, float Y)
@@ -49,14 +53,12 @@ void CGarage::UpdateCrusherShake(float X, float Y)
 	RefreshDoorPointers(false);
 	m_pDoor1->GetMatrix().GetPosition().x += X;
 	m_pDoor1->GetMatrix().GetPosition().y += Y;
-	m_pDoor1->GetMatrix().UpdateRW();
-	m_pDoor1->UpdateRwFrame();
+	UpdateDoorFrame(m_pDoor1);
 	m_pDoor1->GetMatrix().GetPosition().x -= X;
 	m_pDoor1->GetMatrix().GetPosition().y -= Y;
 	m_pDoor2->GetMatrix().GetPosition().x += X;
 	m_pDoor2->GetMatrix().GetPosition().y += Y;
-	m_pDoor2->GetMatrix().UpdateRW();
-	m_pDoor2->UpdateRwFrame();
+	UpdateDoorFrame(m_pDoor2);
 	m_pDoor2->GetMatrix().GetPosition().x -= X;
 	m_pDoor2->GetMatrix().GetPosition().y -= Y;
 }
@@ -261,8 +263,7 @@ ResetDoorHeights(int i)
 			((CObject*)CGarages::aGarages[i].m_pDoor1)->m_objectMatrix.GetPosition().z = CGarages::aGarages[i].m_fDoor1Z;
 		if (CGarages::aGarages[i].m_bRotatedDoor)
 			CGarages::aGarages[i].BuildRotatedDoorMatrix(CGarages::aGarages[i].m_pDoor1, 0.0f);
-		CGarages::aGarages[i].m_pDoor1->GetMatrix().UpdateRW();
-		CGarages::aGarages[i].m_pDoor1->UpdateRwFrame();
+		UpdateDoorFrame(CGarages::aGarages[i].m_pDoor1);
 	}
 	if (!CGarages::aGarages[i].m_pDoor2)
 		return;
@@ -271,8 +272,7 @@ ResetDoorHeights(int i)
 		((CObject*)CGarages::aGarages[i].m_pDoor2)->m_objectMatrix.GetPosition().z = CGarages::aGarages[i].m_fDoor2Z;
 	if (CGarages::aGarages[i].m_bRotatedDoor)
 		CGarages::aGarages[i].BuildRotatedDoorMatrix(CGarages::aGarages[i].m_pDoor2, 0.0f);
-	CGarages::aGarages[i].m_pDoor2->GetMatrix().UpdateRW();
-	CGarages::aGarages[i].m_pDoor2->UpdateRwFrame();
+	UpdateDoorFrame(CGarages::aGarages[i].m_pDoor2);
 }
 
 void CGarages::SetAllDoorsBackToOriginalHeight()
