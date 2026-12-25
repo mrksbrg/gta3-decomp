@@ -362,6 +362,49 @@ Same evidence as Recipe A, without its exception for callers: every changed line
 
 ---
 
+## Recipe C - Case to Function
+
+**Use when:** a function is one very big `switch` whose cases hold the logic, such as `CPed::ProcessObjective`, and its
+helpers have to go to another file in the end. Smaller blocks inside a case: Recipe E.
+
+**How:** two commits for each case.
+
+1. The whole case, from after its label to its `break;`, moves **word by word** into a new member function of the
+   class, in the same file, directly above the function it came from. `step.py --recipe C --function <the function with the switch> --commit`.
+   - Without a `return;` in the case the function is `void`, and the call reads `case X: DoX(args); break;`.
+   - With one, the function returns `bool`, which says whether the caller goes on: a `break;` that leaves the switch
+     becomes `return true;`, a `return;` becomes `return false;`. The call reads `if(!DoX(args)) return;`, then `break;`.
+   - The parameters have the names of the variables they get: at most four of them, and at most two outputs, the returned value included.
+   - The class's header changes by that one declaration and nothing else: no `private:`, no comment. It is not
+     virtual, and its name occurs nowhere else under `src/` or `vendor/`. Only here it need not use a private member.
+2. Recipe S moves the function, with the `static` helpers that only it calls, to a new file. Several cases may share one split.
+
+**Not:** a case that runs on into the next one, or that the one before runs on into; a `goto` or a label in the
+case; a `continue` of a loop around the switch; a `return` with a value. `cases.py` checks all of this.
+
+**Evidence for the first commit**, one of these: identical code; *Replayed lines*, if runs execute every line and use its
+result; or, where no run executes a line, the same machine code when the compiler puts the function back (`putback.py`, which
+`step.py` asks itself). That the text says the same is not enough there. The step is replayed in any case.
+
+```cpp
+// before
+	case OBJECTIVE_GUARD_ATTACK:
+	{
+		if(m_pedInObjective){
+			// ... 14 lines ...
+		}else
+			RestorePreviousObjective();
+		break;
+	}
+
+// after
+	case OBJECTIVE_GUARD_ATTACK:
+		GuardAgainstIntruder(distWithTarget);
+		break;
+```
+
+---
+
 ## Recipe H - Share a Copied Helper
 
 **Use when:** a split (Recipe S, point 4) has copied a `static` function, and the copies have to stay one function.
@@ -734,3 +777,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 14:33 | win | Five more runs (162 in all), s102 to s106: the signs with running text, effects and glass, peds who look on, peds who follow a leader, and scraping along peds. The newer map is still that of 7a4464be, with these runs. | Made by lane lap2. They execute 445 more places of the original (58,134 to 58,579 of 78,806). Each repeats exactly, also with delays, and notices a planted fault. Run s102 (signs) plays otherwise in the build that measures, so it is played in every round but proves nothing in `replayed.py`, like s91. In s105 two planted faults do not show, so these places do not count as used: the condition in `PedLeader.cpp` for a follower who leaves the car, and the 3000 ms wait in `PedFormation.cpp`. |
 | 2026-12-25 14:40 | win | A function whose old text got the warning "may be read before it is set" does not need identical code any more if the step makes the warning go away: `logic.py` finds both the same, the new text gives no such warning, and the step does not newly take the variable's address, bind a reference to it or hand it to a function that takes one. | Asked for by lane lap1: in `CMenuManager::Draw` the compiler warns of `columnWidth` and `headerHeight` until `if(!custom)` is an `else`. Planted: a variable that stays unset while its address or a reference to it silences the warning, and one that gets a value it never had: refused. |
 | 2026-12-25 15:57 | lap1, win | `putback.py`: a step's new static or member function is put back into its caller by the compiler (`__forceinline`, with `/Ob1`, `/O1 /Ob1`, `/Od /Ob1` or no other options), and the machine code is compared with that before the step. A pass answers "Executed is not used" for that step. It does not replace the replay, and "says nothing" is no fault. A step that also puts its functions into new files is compared in two: in the old file, then as a plain split. | Drafted by lane lap1. Eleven kinds of planted fault are refused, among them a helper that stays a call. |
+| 2026-12-25 16:52 | win | Recipe C: a whole `case` of a `switch` may go to a new function, in two commits per case. The new function may be declared by one header line although it uses no private member, and the machine code must be the same with the function put back (`putback.py`). | For the long switches in `PedObjective.cpp`. Planted: a second header line, a comment, `virtual`, other words, a name in use: all refused. |
+| 2026-12-25 16:52 | win | The game's own files are checked before and after every game (`gamefiles.py`), and a planted fault plays in a full copy of the game per worker, which is put right around each game. A result says in `wrote` which files a fault changed. If more than three baselines have drifted in one round, the round stops and records nothing again. | A planted fault in `WaterLevel.cpp` made the game write its own `data/waterpro.dat` on 2026-12-25 at 15:34. The original build then drew other water, so about 100 baselines "had drifted" and were recorded again, and a round "passed" against them. That round does not count and is played again. The original file is back. |
