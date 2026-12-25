@@ -150,6 +150,22 @@ CCopPed::SetArrestPlayer(CPed *player)
 		SetCurrentWeapon(WEAPONTYPE_COLT45);
 }
 
+static void
+ReturnFromPursuit(CCopPed *cop, CWanted *wanted)
+{
+	if (!cop->m_pMyVehicle || wanted->GetWantedLevel() != 0)  {
+		if (cop->m_pMyVehicle && (cop->m_pMyVehicle->GetPosition() - cop->GetPosition()).MagnitudeSqr() < sq(5.0f)) {
+			cop->m_nLastPedState = PED_IDLE;
+			cop->SetSeek((CEntity*)cop->m_pMyVehicle, 2.5f);
+		} else {
+			cop->m_nLastPedState = PED_WANDER_PATH;
+			cop->SetFindPathAndFlee(FindPlayerPed()->GetPosition(), 10000, true);
+		}
+	} else {
+		cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, cop->m_pMyVehicle);
+	}
+}
+
 void
 CCopPed::ClearPursuit(void)
 {
@@ -191,17 +207,7 @@ CCopPed::ClearPursuit(void)
 	m_bZoneDisabled = false;
 	ClearObjective();
 	if (IsPedInControl()) {
-		if (!m_pMyVehicle || wanted->GetWantedLevel() != 0)  {
-			if (m_pMyVehicle && (m_pMyVehicle->GetPosition() - GetPosition()).MagnitudeSqr() < sq(5.0f)) {
-				m_nLastPedState = PED_IDLE;
-				SetSeek((CEntity*)m_pMyVehicle, 2.5f);
-			} else {
-				m_nLastPedState = PED_WANDER_PATH;
-				SetFindPathAndFlee(FindPlayerPed()->GetPosition(), 10000, true);
-			}
-		} else {
-			SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-		}
+		ReturnFromPursuit(this, wanted);
 	}
 }
 
