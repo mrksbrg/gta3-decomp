@@ -91,6 +91,17 @@ LeaveSkidmark(CAutomobile *car, int i)
 			&car->m_aWheelSkidmarkMuddy[i], &car->m_aWheelSkidmarkBloody[i]);
 }
 
+static bool
+ShouldLightsBeOn(CAutomobile *car)
+{
+	return CClock::GetHours() > 20 ||
+		CClock::GetHours() > 19 && CClock::GetMinutes() > (car->m_randomSeed & 0x3F) ||
+		CClock::GetHours() < 7 ||
+		CClock::GetHours() < 8 && CClock::GetMinutes() < (car->m_randomSeed & 0x3F) ||
+		car->m_randomSeed/50000.0f < CWeather::Foggyness ||
+		car->m_randomSeed/50000.0f < CWeather::WetRoads;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -468,13 +479,7 @@ CAutomobile::PreRender(void)
 	// Process lights
 
 	// Turn lights on/off
-	bool shouldLightsBeOn = 
-		CClock::GetHours() > 20 ||
-		CClock::GetHours() > 19 && CClock::GetMinutes() > (m_randomSeed & 0x3F) ||
-		CClock::GetHours() < 7 ||
-		CClock::GetHours() < 8 && CClock::GetMinutes() < (m_randomSeed & 0x3F) ||
-		m_randomSeed/50000.0f < CWeather::Foggyness ||
-		m_randomSeed/50000.0f < CWeather::WetRoads;
+	bool shouldLightsBeOn = ShouldLightsBeOn(this);
 	if(shouldLightsBeOn != bLightsOn && GetStatus() != STATUS_WRECKED){
 		if(GetStatus() == STATUS_ABANDONED){
 			// Turn off lights on abandoned vehicles only when we they're far away
