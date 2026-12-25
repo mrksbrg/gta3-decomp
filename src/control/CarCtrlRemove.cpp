@@ -102,6 +102,13 @@ FadeOutOrDelete(CVehicle* pVehicle)
 	}
 }
 
+static void
+LengthenForExtendedRange(CVehicle* pVehicle, float& threshold)
+{
+	if (pVehicle->bExtendedRange)
+		threshold *= 1.5f;
+}
+
 static float
 FindDistanceToRemoveCar(CVehicle* pVehicle)
 {
@@ -122,8 +129,7 @@ FindDistanceToRemoveCar(CVehicle* pVehicle)
 	{
 		threshold = 130.0f * TheCamera.GenerationDistMultiplier;
 	}
-	if (pVehicle->bExtendedRange)
-		threshold *= 1.5f;
+	LengthenForExtendedRange(pVehicle, threshold);
 	return threshold;
 }
 
