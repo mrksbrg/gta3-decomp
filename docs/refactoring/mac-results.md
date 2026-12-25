@@ -297,6 +297,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 11:45 IDENTICAL `d06e94231863af4159e0633bc1ff7c86d2a71048` refactor(PolRadio): simplify cAudioManager::InitialisePoliceRadioZones
 - 2026-12-25 11:45 IDENTICAL `24f842f1d7c3963891fb44ddcadf66374a7c81b2` refactor(RadioStation): simplify cMusicManager::GetNextCarTuning
 - 2026-12-25 11:45 IDENTICAL `47917d86424e58c2951742264a7057509ac9e2c2` refactor(RadioStation): simplify cMusicManager::ChangeRadioChannel
 - 2026-12-25 11:30 NOT IDENTICAL `db8285a10c94ec7988edc48ff0265911898abd6d` refactor(RadioStation): simplify cMusicManager::SetRadioInCar: not the same code in src/audio/RadioStation.cpp: cMusicManager::SetRadioInCar differs; cMusicManager::SetRadioInCar is gone
