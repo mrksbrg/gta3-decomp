@@ -486,3 +486,4 @@ lap2-484,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long an
 lap2-485,src/objects/ObjectDamage.cpp,smell smell CObject::ObjectDamage is a large method,2026-12-25 22:28,dbb2a73332,8.91,0,2026-12-25 22:28,898e890ed6,8.91,undone
 lap2-486,src/audio/sampman_miles.cpp,smell smell cSampleManager::Initialise is a large method,2026-12-25 22:29,3e11b40f44,3.99,2,2026-12-25 22:29,9e85f9f00e,4.03,kept
 lap2-487,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:36,b0a3811501,3.9,5,2026-12-25 22:38,8a4a3f22f4,4.03,kept
+lap2-488,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:48,608aa4b5c6,4.03,,,,,open
