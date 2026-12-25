@@ -592,8 +592,7 @@ CMenuManager::Draw()
 					CFont::SetRightJustifyOff();
 					CFont::SetCentreOn();
 				}
-			}
-			if (!custom)
+			} else
 #endif
 			{
 				columnWidth = 320;
