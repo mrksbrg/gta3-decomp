@@ -2548,3 +2548,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CAutomobile::RcbanditCheck1CarWheels,src/vehicles/CarRcbandit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CAutomobile::RcbanditCheckHitWheels,src/vehicles/CarRcbandit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CheckForPedsOnGroundToAttack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPhysical::RemoveAndAdd,src/entities/PhysicalSectors.cpp,identical,19.44.35230,d06a7ceb3560,
