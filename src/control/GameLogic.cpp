@@ -171,6 +171,15 @@ FadeOutInTime(CPlayerInfo &pPlayerInfo, uint8 brightness)
 	}
 }
 
+static void
+RestartLater(CPlayerInfo &pPlayerInfo, const CVector &vecRestartPos, float fRestartFloat)
+{
+	CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
+	CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
+	CGameLogic::PassTime(720);
+	CGameLogic::RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
+}
+
 void
 CGameLogic::Update()
 {
@@ -201,10 +210,7 @@ CGameLogic::Update()
 			RemovePlayerFromVehicle(pPlayerInfo);
 			ClearSurroundings(pPlayerInfo);
 			CRestart::FindClosestHospitalRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
-			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
-			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
-			PassTime(720);
-			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
+			RestartLater(pPlayerInfo, vecRestartPos, fRestartFloat);
 			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
 			ResetCameraAndControls();
 			if (CRestart::bFadeInAfterNextDeath) { 
@@ -223,10 +229,7 @@ CGameLogic::Update()
 			RemovePlayerFromVehicle(pPlayerInfo);
 			ClearSurroundings(pPlayerInfo);
 			CRestart::FindClosestPoliceRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
-			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
-			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
-			PassTime(720);
-			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
+			RestartLater(pPlayerInfo, vecRestartPos, fRestartFloat);
 			pPlayerInfo.m_pPed->ClearWeapons();
 			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
 			ResetCameraAndControls();
