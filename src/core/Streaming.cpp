@@ -1028,17 +1028,25 @@ CStreaming::UpdateMemoryUsed(void)
 
 
 
+#ifdef FIX_BUGS
+static void
+ChooseAvailableMemory(void)
+{
+#define MB (1024 * 1024)
+	extern size_t _dwMemAvailPhys;
+	CStreaming::ms_memoryAvailable = (_dwMemAvailPhys - 10 * MB) / 2;
+	if(CStreaming::ms_memoryAvailable < 50 * MB) CStreaming::ms_memoryAvailable = 50 * MB;
+#undef MB
+}
+#endif
+
 void
 CStreaming::MakeSpaceFor(int32 size)
 {
 #ifdef FIX_BUGS
-#define MB (1024 * 1024)
 	if(ms_memoryAvailable == 0) {
-		extern size_t _dwMemAvailPhys;
-		ms_memoryAvailable = (_dwMemAvailPhys - 10 * MB) / 2;
-		if(ms_memoryAvailable < 50 * MB) ms_memoryAvailable = 50 * MB;
+		ChooseAvailableMemory();
 	}
-#undef MB
 #endif
 	while(ms_memoryUsed >= ms_memoryAvailable - size)
 		if(!RemoveLeastUsedModel()) {
