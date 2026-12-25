@@ -293,10 +293,10 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 	}
 }
 
-void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCollectivePlayerCommand(int32 command)
 {
-	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_PLAYER_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_PLAYER_2D:
@@ -307,6 +307,14 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 		b3D = true;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCollectivePlayerCommand(command);
 	CollectParameters(pIp, b3D ? 6 : 5);
 	CVector pos = CWorld::Players[ScriptParams[1]].GetPos();
 	X = pos.x;
