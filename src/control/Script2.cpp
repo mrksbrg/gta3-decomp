@@ -68,6 +68,30 @@ TurnPedToHeading(CPed *pPed)
 	pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
 }
 
+int8 CRunningScript::DrawShadow()
+{
+	CollectParameters(&m_nIp, 10);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	float angle = *(float*)&ScriptParams[4];
+	float length = *(float*)&ScriptParams[5];
+	float x, y;
+	if (angle != 0.0f){
+		y = Cos(angle) * length;
+		x = Sin(angle) * length;
+	}else{
+		y = length;
+		x = 0.0f;
+	}
+	float frontX = -x;
+	float frontY = y;
+	float sideX = y;
+	float sideY = x;
+	/* Not very nicely named intermediate variables. */
+	CShadows::StoreShadowToBeRendered(ScriptParams[0], &pos, frontX, frontY, sideX, sideY,
+		ScriptParams[6], ScriptParams[7], ScriptParams[8], ScriptParams[9]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -459,28 +483,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_DRAW_SHADOW:
-	{
-		CollectParameters(&m_nIp, 10);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		float angle = *(float*)&ScriptParams[4];
-		float length = *(float*)&ScriptParams[5];
-		float x, y;
-		if (angle != 0.0f){
-			y = Cos(angle) * length;
-			x = Sin(angle) * length;
-		}else{
-			y = length;
-			x = 0.0f;
-		}
-		float frontX = -x;
-		float frontY = y;
-		float sideX = y;
-		float sideY = x;
-		/* Not very nicely named intermediate variables. */
-		CShadows::StoreShadowToBeRendered(ScriptParams[0], &pos, frontX, frontY, sideX, sideY,
-			ScriptParams[6], ScriptParams[7], ScriptParams[8], ScriptParams[9]);
-		return 0;
-	}
+		return DrawShadow();
 	case COMMAND_GET_PLAYER_HEADING:
 	{
 		CollectParameters(&m_nIp, 1);
