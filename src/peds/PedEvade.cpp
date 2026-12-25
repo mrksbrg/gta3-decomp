@@ -222,6 +222,16 @@ GetRandomDiveDirection(CVehicle *veh)
 	return angleToFace;
 }
 
+static float
+GetTurnTo(CPed *ped, float angle)
+{
+	float neededTurn = Abs(angle - ped->m_fRotationCur);
+
+	if (neededTurn > PI)
+		neededTurn = 2 * PI - neededTurn;
+	return neededTurn;
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -280,10 +290,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 			angleToFace = vehDirection - 0.5f * PI;
 #endif
 
-		neededTurn = Abs(angleToFace - m_fRotationCur);
-
-		if (neededTurn > PI)
-			neededTurn = 2 * PI - neededTurn;
+		neededTurn = GetTurnTo(this, angleToFace);
 
 		if (neededTurn <= 0.5f*PI) {
 			if (CGeneral::GetRandomNumber() & 1)
