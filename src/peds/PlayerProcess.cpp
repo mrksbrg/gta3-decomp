@@ -444,6 +444,19 @@ DriveOffOrCloseDoor(CPlayerPed *player, CPad *padUsed, CAnimBlendAssociation *ro
 	}
 }
 
+static void
+CloseOpenDoor(CPlayerPed *player, CPad *padUsed)
+{
+	CAnimBlendAssociation *rollDoorAssoc = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS);
+
+	if (IsDoorBusy(player, rollDoorAssoc) || (rollDoorAssoc = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS))) {
+		MoveRollingDoor(player, rollDoorAssoc);
+
+	} else {
+		DriveOffOrCloseDoor(player, padUsed, rollDoorAssoc);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -464,14 +477,7 @@ CPlayerPed::ProcessControl(void)
 		return;
 	if (IsStayingInCar(this)) {
 		if (IsDriverDoorOpen(this)) {
-			CAnimBlendAssociation *rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS);
-
-			if (IsDoorBusy(this, rollDoorAssoc) || (rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS))) {
-				MoveRollingDoor(this, rollDoorAssoc);
-
-			} else {
-				DriveOffOrCloseDoor(this, padUsed, rollDoorAssoc);
-			}
+			CloseOpenDoor(this, padUsed);
 		}
 		return;
 	}
