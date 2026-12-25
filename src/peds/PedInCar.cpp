@@ -144,6 +144,32 @@ ChooseWhatToDoOutside(CPed *ped, CVehicle *veh, bool &startedToRun)
 	}
 }
 
+static void
+LeaveVehicle(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
+		PayProstitute(ped, veh);
+	}
+	veh->m_nGettingOutFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
+	LeaveSeat(ped, veh);
+
+	if (veh->bIsBus && !veh->IsUpsideDown() && !veh->IsOnItsSide()) {
+		float angleAfterExit;
+		if (ped->m_vehDoor == CAR_DOOR_LF) {
+			angleAfterExit = HALFPI + veh->GetForward().Heading();
+		} else {
+			angleAfterExit = veh->GetForward().Heading() - HALFPI;
+		}
+		ped->SetHeading(angleAfterExit);
+		ped->m_fRotationDest = angleAfterExit;
+		ped->m_fRotationCur = angleAfterExit;
+		if (!ped->bBusJacked)
+			ped->SetMoveState(PEDMOVE_WALK);
+	}
+	if (CGarages::IsPointWithinAnyGarage(ped->GetPosition()))
+		veh->bLightsOn = false;
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -199,27 +225,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	ped->SetPosition(posFromZ);
 	veh = ped->m_pMyVehicle;
 	if (veh) {
-		if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
-			PayProstitute(ped, veh);
-		}
-		veh->m_nGettingOutFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
-		LeaveSeat(ped, veh);
-
-		if (veh->bIsBus && !veh->IsUpsideDown() && !veh->IsOnItsSide()) {
-			float angleAfterExit;
-			if (ped->m_vehDoor == CAR_DOOR_LF) {
-				angleAfterExit = HALFPI + veh->GetForward().Heading();
-			} else {
-				angleAfterExit = veh->GetForward().Heading() - HALFPI;
-			}
-			ped->SetHeading(angleAfterExit);
-			ped->m_fRotationDest = angleAfterExit;
-			ped->m_fRotationCur = angleAfterExit;
-			if (!ped->bBusJacked)
-				ped->SetMoveState(PEDMOVE_WALK);
-		}
-		if (CGarages::IsPointWithinAnyGarage(ped->GetPosition()))
-			veh->bLightsOn = false;
+		LeaveVehicle(ped, veh);
 	}
 
 	if (ped->IsPlayer())
