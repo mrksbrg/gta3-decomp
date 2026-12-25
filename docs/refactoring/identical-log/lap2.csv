@@ -2594,3 +2594,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPathFind::DoPathSearch,src/control/PathSearch.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPathFind::FindNextNodeWandering,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,StealNearestCar,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
