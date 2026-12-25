@@ -662,6 +662,24 @@ GivesUpRide(CPed *ped)
 	return false;
 }
 
+static bool
+TravelsByCar(CPed *ped, const CVector &distWithTarget)
+{
+	if (ped->InVehicle()) {
+		DriveToArea(ped, distWithTarget);
+		return true;
+	}
+	if (distWithTarget.Magnitude() > 30.0f) {
+		if (ped->m_pMyVehicle) {
+			ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+		} else {
+			GetCarToTravelWith(ped);
+		}
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -781,18 +799,8 @@ CPed::ProcessObjective(void)
 		{
 			distWithTarget = m_nextRoutePointPos - GetPosition();
 			distWithTarget.z = 0.0f;
-			if (InVehicle()) {
-				DriveToArea(this, distWithTarget);
+			if (TravelsByCar(this, distWithTarget))
 				break;
-			}
-			if (distWithTarget.Magnitude() > 30.0f) {
-				if (m_pMyVehicle) {
-					m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-				} else {
-					GetCarToTravelWith(this);
-				}
-				break;
-			}
 			// fall through
 		}
 		case OBJECTIVE_GOTO_AREA_ON_FOOT:
