@@ -731,7 +731,12 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         base = guard.git("merge-base", shared, tip).strip()
         spec = [base + ".." + tip] + (["^" + MAIN] if guard.git("rev-parse", "--verify", "--quiet", MAIN) else [])
         commits = guard.git("rev-list", "--reverse", "--no-merges", *(spec + ["--", "src"])).split()  # master's are merged already
-        print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))))
+        if not commits and len(spec) > 1 and guard.git("diff", "--name-only", MAIN + "..." + tip, "--", "src"):
+            # the shared branch once had them and took them back: they are still new to master
+            base = guard.git("merge-base", MAIN, tip).strip()
+            commits = guard.git("rev-list", "--reverse", "--no-merges", tip, "^" + MAIN, "--", "src").split()
+        print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))) if commits else
+              "%s is LEFT OUT: it has no game code that master does not have" % b)
         if commits:
             lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits, refused=set())
     for b in [b for b in lanes if any(o != b and lanes[o]["tip"] != lanes[b]["tip"] and guard.git(

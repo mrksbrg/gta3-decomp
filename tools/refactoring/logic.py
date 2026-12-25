@@ -12,6 +12,8 @@ Then both graphs are walked side by side. They have to say the same at every ste
 Morgan, early returns, `else`, merged and nested conditions make no difference, but another operand
 or order does.
 
+`if(c) A` and then `if(!c) B` is `if(c) A else B`, if nothing in A can change c: see Graph.paired().
+
 Local variables may have other names, if they have the same type and always hold the same value: a
 parameter is a copy of what the call gives it. What is not a local variable stands in the place of
 the parameter. early.py looks whether an argument such as `a->b` may change between the call, where it
@@ -591,10 +593,35 @@ def sets(tree, name):
     return isinstance(tree, (list, tuple)) and any(sets(x, name) for x in tree)
 
 
+WHOLE_NUMBERS = {"bool", "bool8", "int", "int8", "int16", "uint8", "uint16", "uint32", "char", "uchar", "short", "unsigned", "unsigned int", "float"}
+
+
+def token_lists(statements):
+    """All expressions and plain statements in these statements."""
+    for s in statements:
+        for part in s[1:] if s[0] not in ("label", "goto", "was") else ():
+            if isinstance(part, (list, tuple)) and part:
+                if isinstance(part[0], str):
+                    yield list(part)
+                else:
+                    yield from token_lists(part)
+
+
+def entered(statements, switch=False):
+    """Can a jump from outside lead into these statements?"""
+    return any(s[0] == "label" or s[0] == "case" and not switch or
+               any(isinstance(p, (list, tuple)) and p and not isinstance(p[0], str) and entered(p, switch or s[0] == "switch") for p in s[1:]) for s in statements)
+
+
+def sets_it(t, x):
+    return any(y == x and t[i + 1:i + 2] == ["="] for i, y in enumerate(t))
+
+
 class Graph:
     """The graph of a function. `helpers`: {short name: Known} of the functions to fill in."""
 
-    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset()):
+    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset()):
+        self.safe, self.steady = safe, set()  # steady: see paired()
         self.macros = macros or {}  # of the file (early.py)
         self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
         self.size, self.deep = 0, 0  # deep: inside so many calls that are filled in
@@ -623,13 +650,16 @@ class Graph:
 
     def body(self, function, give, stack):
         labels = collections.defaultdict(lambda: Node("pass"))
+        self.steady |= self.only_set(function)
         return self.sequence(function.body, give([]), None, None, give, labels, stack)
 
     def sequence(self, statements, after, leave, again, give, labels, stack, cases=None):
         go = lambda s, a, l=leave, c=again: self.sequence(s, a, l, c, give, labels, stack, cases)  # noqa: E731
-        for s in reversed(statements):
+        for s in reversed(self.paired(statements)):
             what = s[0]
-            if what == "do":
+            if what == "was":
+                after = self.marking(s[1], after)
+            elif what == "do":
                 after = self.do(s[1], after, stack)
             elif what == "return":
                 after = self.giving(s[1], give, stack)
@@ -669,6 +699,37 @@ class Graph:
                 if after is None:
                     raise Unreadable(what)
         return after
+
+    def only_set(self, function):
+        """The local variables of a function that nothing but a plain `x = ...;` can change, of a type whose test calls nothing."""
+        out = {x for x, kind in function.types.items() if "volatile" not in kind.split() and "[" not in kind and (kind.split()[-1:] == ["*"] or
+               kind in WHOLE_NUMBERS)} - set(function.refs)
+        for x in {t for t in out if any(re.search(r"\b%s\b" % re.escape(t.split("#")[0]), " ".join(b)) for _, b in self.macros.values())}:
+            out.discard(x)
+        for t in token_lists(function.body):
+            t = tidy(t, self.owners)
+            for i, x in enumerate(t):
+                if x in out and (t[0] in ("static", "asm") or t[0] in function.refs or not (i == 0 and t[1:2] == ["="]) and may_set(t, i, self.safe, self.types)):
+                    out.discard(x)
+        return out
+
+    def paired(self, statements):
+        """`if(c) A` followed by `if(!c) B` as `if(c) A else B`, and with the `!` in the first one too. c is a local variable or a
+        parameter passed by value, nothing in A sets it, and no jump leads into A or B: a `goto` or `case` there could come
+        in with the other value of c. The second condition leaves a mark at the end of A and before B, where it was tested."""
+        out = []
+        for s in statements:
+            last = out[-1] if out else None
+            if last and s[0] == last[0] == "if" and not s[3] and not last[3] and s[2]:
+                c, d = tidy(last[1], self.owners), tidy(s[1], self.owners)
+                x = [y for y in c + d if y != "!"][:1]
+                if sorted(map(len, (c, d))) == [1, 2] and [y for y in c + d if y != "!"] == x * 2 and (c + d).count("!") == 1 and (c if len(c) == 2 else d)[0] == "!" \
+                        and x[0] in self.steady and not entered(last[2]) and not entered(s[2]) and not any(sets_it(t, x[0]) for t in token_lists(last[2])):
+                    was = [("was", s[1][0])]
+                    out[-1] = ("if", last[1], list(last[2]) + was, was + list(s[2]))
+                    continue
+            out.append(s)
+        return out
 
     def called(self, t, stack):
         """(start, end, helper, arguments, its name there) of the first call to fill in"""
@@ -723,7 +784,7 @@ class Graph:
                 if "(" in g and sum(1 for x in flat(body) if x == p) > 1:
                     self.notes.append("%s was read several times and is given to %s once" % (" ".join(g), h.name))
                 places[p] = g
-        return h._replace(body=put(body, places)), first
+        return h._replace(body=put(body, places), types={k + mark: v for k, v in h.types.items()}, refs=frozenset(r + mark for r in h.refs)), first
 
     def enter(self, call, stack, give):
         """The body of a helper in the place of its call."""
@@ -1307,7 +1368,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
             name = lambda x: x.split("#")[0]  # noqa: E731
             same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
         try:
-            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0]), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1])
+            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0], safe), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1], safe)
             met_by, ways = [], []
             d = compare(x, y, same, safe, met_by, ways if lines is not None else None)
         except (Unreadable, RecursionError, IndexError, ValueError) as e:

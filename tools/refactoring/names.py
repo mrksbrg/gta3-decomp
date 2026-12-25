@@ -9,7 +9,7 @@ logic.py leaves out the name of the function's own class, and that of a base cla
     or inside member functions of the class or of classes that inherit from it. So a helper that is no member,
     a macro or a function of a file cannot mean another one;
   - no class declares it virtual. `CPed::f()` calls that very function, `f()` the one that overrides it. This also
-    holds for the own class.
+    holds for the own class, if it or a class that it inherits from says virtual.
 
 A local variable of that name is not looked for here: logic.py gives those names of their own (`f#3`).
 Whatever cannot be read makes the two names different.
@@ -75,6 +75,12 @@ class Classes:
         """Does any class declare a virtual function of this name? A declaration may go over two lines."""
         w = re.escape(word)
         return any(re.search(r"\bvirtual\b[^;{}]*\b%s\s*\(" % w, t) or re.search(r"\b%s\s*\([^;{}]*\)[\s\w]*\boverride\b" % w, t) for t in self.find(word).values())
+
+    def dispatched(self, owner, word):
+        """Does `word()` inside this class call the function that a class derived from it has? So if the class or one that
+        it inherits from declares it virtual, or if that cannot be read and any class does."""
+        line = self.above(owner)
+        return self.virtual(word) and (not line or any(re.search(r"\bvirtual\b[^;{}]*\b%s\s*\(" % re.escape(word), self.read(c)[1]) for c in line))
 
     def one_function(self, owner, base, word):
         line = self.above(owner)
@@ -146,7 +152,7 @@ class Owners(frozenset):
             return qualifier in self
         try:
             if qualifier in self:
-                return not (called and any(c.virtual(word) for c in self.versions))
+                return not (called and any(c.dispatched(str(qualifier), word) for c in self.versions))
             return bool(self.versions) and len(self) == 1 and all(c.one_function(next(iter(self)), str(qualifier), word) for c in self.versions)
         except (ValueError, IndexError):
             return False
