@@ -310,6 +310,23 @@ BounceGunshell(CParticle *particle, const CRGBA &color)
 	PlayOneShotScriptObject(SCRIPT_SOUND_GUNSHELL_DROP, particle->m_vecPosition);
 }
 
+static void
+BounceGunshellAgain(CParticle *particle, const CRGBA &color)
+{
+	CParticle::AddParticle(PARTICLE_GUNSHELL_BUMP2,
+				CVector
+				(
+					particle->m_vecPosition.x,
+					particle->m_vecPosition.y,
+					0.05f + particle->m_fZGround
+				),
+				CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.03f, 0.06f)),
+				nil,
+				particle->m_fSize, color, 0, 0, 0, 0);
+	
+	PlayOneShotScriptObject(SCRIPT_SOUND_GUNSHELL_DROP_SOFT, particle->m_vecPosition);
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -465,18 +482,7 @@ void CParticle::Update()
 								{
 									bRemoveParticle = true;
 									
-									AddParticle(PARTICLE_GUNSHELL_BUMP2,
-												CVector
-												(
-													particle->m_vecPosition.x,
-													particle->m_vecPosition.y,
-													0.05f + particle->m_fZGround
-												),
-												CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.03f, 0.06f)),
-												nil,
-												particle->m_fSize, color, 0, 0, 0, 0);
-									
-									PlayOneShotScriptObject(SCRIPT_SOUND_GUNSHELL_DROP_SOFT, particle->m_vecPosition);
+									BounceGunshellAgain(particle, color);
 								}
 								break;
 								
