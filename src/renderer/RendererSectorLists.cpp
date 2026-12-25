@@ -17,14 +17,20 @@ extern int32 RenderedDummies;
 
 #ifndef MASTER
 static void
+CountRenderedBuilding(CEntity *ent)
+{
+	if(ent->bIsBIGBuilding)
+		RenderedBigBuildings++;
+	else
+		RenderedBuildings++;
+}
+
+static void
 CountRenderedEntity(CEntity *ent)
 {
 	switch(ent->GetType()){
 	case ENTITY_TYPE_BUILDING:
-		if(ent->bIsBIGBuilding)
-			RenderedBigBuildings++;
-		else
-			RenderedBuildings++;
+		CountRenderedBuilding(ent);
 		break;
 	case ENTITY_TYPE_VEHICLE:
 		RenderedCars++;
