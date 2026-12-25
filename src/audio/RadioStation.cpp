@@ -28,15 +28,21 @@ IsLeavingCar(int32 State)
 	return State == PED_DRAG_FROM_CAR || State == PED_EXIT_CAR || State == PED_ARRESTED;
 }
 
-bool8
-cMusicManager::PlayerInCar()
+static bool
+IsPlayerOutsideCar()
 {
 	if(!FindPlayerVehicle())
-		return FALSE;
+		return true;
 
 	int32 State = FindPlayerPed()->m_nPedState;
 
-	if(IsLeavingCar(State))
+	return IsLeavingCar(State);
+}
+
+bool8
+cMusicManager::PlayerInCar()
+{
+	if(IsPlayerOutsideCar())
 		return FALSE;
 
 	if (!FindPlayerVehicle())
