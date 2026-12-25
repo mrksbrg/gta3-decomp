@@ -20,22 +20,27 @@ enum
 	EVENT_STATE_CLEAR,
 };
 
+static void
+ClearSlot(int i)
+{
+	gaEvent[i].type = EVENT_NULL;
+	gaEvent[i].entityType = EVENT_ENTITY_NONE;
+	gaEvent[i].entityRef = 0;
+	gaEvent[i].posn.x = 0.0f;
+	gaEvent[i].posn.y = 0.0f;
+	gaEvent[i].posn.z = 0.0f;
+	gaEvent[i].timeout = 0;
+	gaEvent[i].state = EVENT_STATE_0;
+}
+
 void
 CEventList::Initialise(void)
 {
 	int i;
 
 	debug("Initialising CEventList...");
-	for(i = 0; i < NUMEVENTS; i++){
-		gaEvent[i].type = EVENT_NULL;
-		gaEvent[i].entityType = EVENT_ENTITY_NONE;
-		gaEvent[i].entityRef = 0;
-		gaEvent[i].posn.x = 0.0f;
-		gaEvent[i].posn.y = 0.0f;
-		gaEvent[i].posn.z = 0.0f;
-		gaEvent[i].timeout = 0;
-		gaEvent[i].state = EVENT_STATE_0;
-	}
+	for(i = 0; i < NUMEVENTS; i++)
+		ClearSlot(i);
 	ms_nFirstFreeSlotIndex = 0;
 }
 
