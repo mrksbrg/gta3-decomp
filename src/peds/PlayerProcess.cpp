@@ -465,6 +465,60 @@ CloseDriverDoor(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static bool
+ActByState(CPlayerPed *player, CPad *padUsed)
+{
+	switch (player->m_nPedState) {
+		case PED_NONE:
+		case PED_IDLE:
+		case PED_FLEE_POS:
+		case PED_FLEE_ENTITY:
+		case PED_ATTACK:
+		case PED_FIGHT:
+		case PED_AIM_GUN:
+			MoveAndAttackOnFoot(player, padUsed);
+			break;
+		case PED_SEEK_ENTITY:
+			player->m_vecSeekPos = player->m_pSeekTarget->GetPosition();
+
+			// fall through
+		case PED_SEEK_POS:
+			WalkToSeekPos(player);
+			break;
+		case PED_SNIPER_MODE:
+			ControlFirstPersonWeapon(player, padUsed);
+			break;
+		case PED_SEEK_CAR:
+		case PED_SEEK_IN_BOAT:
+			WalkToVehicle(player, padUsed);
+			break;
+		case PED_JUMP:
+			JumpAsPlayer(player, padUsed);
+			if (player->bIsLanding)
+				break;
+
+			// This has been added later it seems
+			return false;
+		case PED_FALL:
+		case PED_GETUP:
+		case PED_ENTER_TRAIN:
+		case PED_EXIT_TRAIN:
+		case PED_CARJACK:
+		case PED_DRAG_FROM_CAR:
+		case PED_ENTER_CAR:
+		case PED_STEAL_CAR:
+		case PED_EXIT_CAR:
+			player->ClearWeaponTarget();
+			break;
+		case PED_ARRESTED:
+			BeDraggedWhenArrested(player);
+			break;
+		default:
+			break;
+	}
+	return true;
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -490,54 +544,8 @@ CPlayerPed::ProcessControl(void)
 	StandStillOrLand(this, padUsed);
 	PlaySoundOfWeaponWithoutZoom(this, padUsed);
 
-	switch (m_nPedState) {
-		case PED_NONE:
-		case PED_IDLE:
-		case PED_FLEE_POS:
-		case PED_FLEE_ENTITY:
-		case PED_ATTACK:
-		case PED_FIGHT:
-		case PED_AIM_GUN:
-			MoveAndAttackOnFoot(this, padUsed);
-			break;
-		case PED_SEEK_ENTITY:
-			m_vecSeekPos = m_pSeekTarget->GetPosition();
-
-			// fall through
-		case PED_SEEK_POS:
-			WalkToSeekPos(this);
-			break;
-		case PED_SNIPER_MODE:
-			ControlFirstPersonWeapon(this, padUsed);
-			break;
-		case PED_SEEK_CAR:
-		case PED_SEEK_IN_BOAT:
-			WalkToVehicle(this, padUsed);
-			break;
-		case PED_JUMP:
-			JumpAsPlayer(this, padUsed);
-			if (bIsLanding)
-				break;
-
-			// This has been added later it seems
-			return;
-		case PED_FALL:
-		case PED_GETUP:
-		case PED_ENTER_TRAIN:
-		case PED_EXIT_TRAIN:
-		case PED_CARJACK:
-		case PED_DRAG_FROM_CAR:
-		case PED_ENTER_CAR:
-		case PED_STEAL_CAR:
-		case PED_EXIT_CAR:
-			ClearWeaponTarget();
-			break;
-		case PED_ARRESTED:
-			BeDraggedWhenArrested(this);
-			break;
-		default:
-			break;
-	}
+	if (!ActByState(this, padUsed))
+		return;
 	UpdateWeapon(this, padUsed);
 	ProcessAnimGroups();
 	LookBehindOrStopLooking(this, padUsed);
