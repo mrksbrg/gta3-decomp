@@ -425,6 +425,22 @@ EnterDisabledZone(CCopPed *cop)
 		cop->m_bStopAndShootDisabledZone = true;
 }
 
+static void
+GoBackToDuty(CCopPed *cop)
+{
+	if (cop->m_bIsInPursuit && cop->m_nPedState != PED_AIM_GUN)
+		cop->ClearPursuit();
+
+	cop->m_bIsDisabledCop = false;
+	cop->bKindaStayInSamePlace = false;
+	cop->bNotAllowedToDuck = false;
+	cop->bCrouchWhenShooting = false;
+	cop->bIsDucking = false;
+	cop->bDuckAndCover = false;
+	if (cop->m_pMyVehicle)
+		cop->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, cop->m_pMyVehicle);
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -610,17 +626,7 @@ CCopPed::CopAI(void)
 				}
 			}
 		} else {
-			if (m_bIsInPursuit && m_nPedState != PED_AIM_GUN)
-				ClearPursuit();
-
-			m_bIsDisabledCop = false;
-			bKindaStayInSamePlace = false;
-			bNotAllowedToDuck = false;
-			bCrouchWhenShooting = false;
-			bIsDucking = false;
-			bDuckAndCover = false;
-			if (m_pMyVehicle)
-				SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
+			GoBackToDuty(this);
 		}
 	}
 }
