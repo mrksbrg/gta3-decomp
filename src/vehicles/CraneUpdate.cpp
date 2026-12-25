@@ -252,13 +252,19 @@ IsReadyToLookForCar(CCrane *crane)
 		CTimer::GetTimeInMilliseconds() > crane->m_nTimeForNextCheck;
 }
 
+static bool
+IsInUseNearCamera(CCrane *crane)
+{
+	return (crane->m_nCraneStatus == CCrane::ACTIVATED || crane->m_nCraneStatus == CCrane::DEACTIVATED) &&
+		Abs(TheCamera.GetGameCamPosition().x - crane->m_pCraneEntity->GetPosition().x) < CRANE_MOVEMENT_PROCESSING_RADIUS &&
+		Abs(TheCamera.GetGameCamPosition().y - crane->m_pCraneEntity->GetPosition().y) < CRANE_MOVEMENT_PROCESSING_RADIUS;
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
 		return;
-	if (((m_nCraneStatus == ACTIVATED || m_nCraneStatus == DEACTIVATED) &&
-		Abs(TheCamera.GetGameCamPosition().x - m_pCraneEntity->GetPosition().x) < CRANE_MOVEMENT_PROCESSING_RADIUS &&
-		Abs(TheCamera.GetGameCamPosition().y - m_pCraneEntity->GetPosition().y) < CRANE_MOVEMENT_PROCESSING_RADIUS) ||
+	if (IsInUseNearCamera(this) ||
 		m_nCraneState != IDLE) {
 		switch (m_nCraneState) {
 		case IDLE:
