@@ -69,15 +69,37 @@ HasWheelOnGround(CAutomobile *car, int i)
 	return car->m_aSuspensionSpringRatioPrev[i] < 1.0f || car->GetStatus() == STATUS_SIMPLE;
 }
 
+static bool
+HitsWheelOf(CAutomobile *rcBandit, CAutomobile *car, CColModel *colModel, CMatrix &matW2B)
+{
+	int i;
+	CVehicleModelInfo *mi;
+
+	mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
+
+	for(i = 0; i < 4; i++){
+		if(!HasWheelOnGround(car, i))
+			continue;
+
+		CVector wheelPos;
+		CColSphere sph;
+		mi->GetWheelPosn(i, wheelPos);
+		matW2B = Invert(rcBandit->GetMatrix());
+		sph.center = matW2B * (car->GetMatrix() * wheelPos);
+		sph.radius = mi->m_wheelScale*0.25f;
+		if(CCollision::TestSphereBox(sph, colModel->boundingBox))
+			return true;
+	}
+	return false;
+}
+
 int32
 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 {
 	static CMatrix matW2B;
-	int i;
 	CPtrNode *node;
 	CAutomobile *car;
 	CColModel *colModel = GetColModel();
-	CVehicleModelInfo *mi;
 
 	for(node = list.first; node; node = node->next){
 		car = (CAutomobile*)node->item;
@@ -89,21 +111,8 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 		if(!IsCarNearby(this, car))
 			continue;
 
-		mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
-
-		for(i = 0; i < 4; i++){
-			if(!HasWheelOnGround(car, i))
-				continue;
-
-			CVector wheelPos;
-			CColSphere sph;
-			mi->GetWheelPosn(i, wheelPos);
-			matW2B = Invert(GetMatrix());
-			sph.center = matW2B * (car->GetMatrix() * wheelPos);
-			sph.radius = mi->m_wheelScale*0.25f;
-			if(CCollision::TestSphereBox(sph, colModel->boundingBox))
-				return 1;
-		}
+		if(HitsWheelOf(this, car, colModel, matW2B))
+			return 1;
 	}
 	return 0;
 }
