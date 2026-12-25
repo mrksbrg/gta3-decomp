@@ -212,6 +212,24 @@ RideAlongIfDriven(CPed *ped)
 	}
 }
 
+static bool
+AttacksOnFoot(CPed *ped, const CVector &distWithTarget)
+{
+	if (ped->m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+		if (distWithTarget.Magnitude() < 20.0f) {
+			ped->RestorePreviousObjective();
+			ped->RestorePreviousState();
+			return true;
+		}
+		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+			RideWithOtherHunter(ped);
+		}
+	} else if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		RideAlongIfDriven(ped);
+	}
+	return false;
+}
+
 bool
 CPed::EnterCarAsDriver(CVector &distWithTarget)
 {
@@ -223,18 +241,8 @@ CPed::EnterCarAsDriver(CVector &distWithTarget)
 			return true;
 		}
 		if (IsPedInControl()) {
-			if (m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-				if (distWithTarget.Magnitude() < 20.0f) {
-					RestorePreviousObjective();
-					RestorePreviousState();
-					return false;
-				}
-				if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-					RideWithOtherHunter(this);
-				}
-			} else if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-				RideAlongIfDriven(this);
-			}
+			if (AttacksOnFoot(this, distWithTarget))
+				return false;
 			if (m_carInObjective->IsUpsideDown() && m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
 				RestorePreviousObjective();
 				RestorePreviousState();
