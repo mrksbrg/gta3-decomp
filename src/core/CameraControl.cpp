@@ -468,6 +468,18 @@ SmoothPedZoomTowards(CCamera *cam, float target)
 	}
 }
 
+static void
+SmoothCarZoomTowards(CCamera *cam, float zoom)
+{
+	if(cam->CarZoomValueSmooth < zoom){
+		cam->CarZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
+		cam->CarZoomValueSmooth = Min(cam->CarZoomValueSmooth, zoom);
+	}else{
+		cam->CarZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
+		cam->CarZoomValueSmooth = Max(cam->CarZoomValueSmooth, zoom);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -651,30 +663,12 @@ CCamera::CamControl(void)
 
 				// Smooth zoom value - ugly code
 				if(m_bUseScriptZoomValueCar){
-					if(CarZoomValueSmooth < m_fCarZoomValueScript){
-						CarZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Min(CarZoomValueSmooth, m_fCarZoomValueScript);
-					}else{
-						CarZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Max(CarZoomValueSmooth, m_fCarZoomValueScript);
-					}
+					SmoothCarZoomTowards(this, m_fCarZoomValueScript);
 				}else if(m_bFailedCullZoneTestPreviously){
 					CloseInCarHeightTarget = 0.65f;
-					if(CarZoomValueSmooth < -0.65f){
-						CarZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Min(CarZoomValueSmooth, -0.65f);
-					}else{
-						CarZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Max(CarZoomValueSmooth, -0.65f);
-					}
+					SmoothCarZoomTowards(this, -0.65f);
 				}else{
-					if(CarZoomValueSmooth < CarZoomValue){
-						CarZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Min(CarZoomValueSmooth, CarZoomValue);
-					}else{
-						CarZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Max(CarZoomValueSmooth, CarZoomValue);
-					}
+					SmoothCarZoomTowards(this, CarZoomValue);
 				}
 
 				WellBufferMe(CloseInCarHeightTarget, &Cams[ActiveCam].m_fCloseInCarHeightOffset, &Cams[ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
