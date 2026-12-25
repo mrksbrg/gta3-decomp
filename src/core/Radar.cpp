@@ -294,6 +294,15 @@ DrawPointBlips(CVector2D &in, CVector2D &out)
 }
 
 static void
+FindAndDrawEntityBlip(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D &out)
+{
+	FindBlipEntity(blipId, blipEntity);
+	if (blipEntity) {
+		DrawEntityBlip(blipId, blipEntity, in, out);
+	}
+}
+
+static void
 DrawEntityBlips(CVector2D &in, CVector2D &out)
 {
 	CEntity *blipEntity = nil;
@@ -307,11 +316,7 @@ DrawEntityBlips(CVector2D &in, CVector2D &out)
 			case BLIP_OBJECT:
 				if (!HasPlaceSprite(blipId)) {
 
-					FindBlipEntity(blipId, blipEntity);
-
-					if (blipEntity) {
-						DrawEntityBlip(blipId, blipEntity, in, out);
-					}
+					FindAndDrawEntityBlip(blipId, blipEntity, in, out);
 				}
 				break;
 			default:
@@ -347,10 +352,7 @@ DrawPlaceBlips(CVector2D &in, CVector2D &out)
 			case BLIP_OBJECT:
 				if (HasPlaceSprite(blipId)) {
 
-					FindBlipEntity(blipId, blipEntity);
-					if (blipEntity) {
-						DrawEntityBlip(blipId, blipEntity, in, out);
-					}
+					FindAndDrawEntityBlip(blipId, blipEntity, in, out);
 				}
 				break;
 			case BLIP_COORD:
