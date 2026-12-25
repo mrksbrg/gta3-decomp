@@ -101,15 +101,21 @@ CCullZones::ForceCullZoneCoors(CVector coors)
 	}
 }
 
+static bool
+IsInCullZone(const CVector &coors, const CCullZone &zone)
+{
+	return coors.x >= zone.minx && coors.x <= zone.maxx &&
+	       coors.y >= zone.miny && coors.y <= zone.maxy &&
+	       coors.z >= zone.minz && coors.z <= zone.maxz;
+}
+
 int32
 CCullZones::FindCullZoneForCoors(CVector coors)
 {
 	int i;
 
 	for(i = 0; i < NumCullZones; i++)
-		if(coors.x >= aZones[i].minx && coors.x <= aZones[i].maxx &&
-		   coors.y >= aZones[i].miny && coors.y <= aZones[i].maxy &&
-		   coors.z >= aZones[i].minz && coors.z <= aZones[i].maxz)
+		if(IsInCullZone(coors, aZones[i]))
 			return i;
 	return -1;
 }
@@ -254,18 +260,22 @@ CCullZone::DoStuffLeavingZone(void)
 		DoStuffLeavingZone_OneTreadableBoth(CCullZones::aIndices[m_indexStart + i]);
 }
 
+static void
+SetBigBuildingCulled(int16 bb, bool culled)
+{
+	if(bb != -1)
+		CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = culled;
+}
+
 void
 CCullZone::DoStuffLeavingZone_OneBuilding(uint16 i)
 {
-	int16 bb;
 	int j;
 
 
 	if(i < NUMUNCOMPRESSED){
 		CPools::GetBuildingPool()->GetSlot(i)->bZoneCulled = false;
-		bb = CCullZones::aPointersToBigBuildingsForBuildings[i];
-		if(bb != -1)
-			CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = false;
+		SetBigBuildingCulled(CCullZones::aPointersToBigBuildingsForBuildings[i], false);
 	}else{
 		i -= NUMUNCOMPRESSED;
 		for(j = 0; j < 3; j++)
@@ -276,12 +286,9 @@ CCullZone::DoStuffLeavingZone_OneBuilding(uint16 i)
 static void
 ShowTreadable(uint16 i)
 {
-	int16 bb;
 	CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = false;
 	CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled2 = false;
-	bb = CCullZones::aPointersToBigBuildingsForTreadables[i];
-	if(bb != -1)
-		CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = false;
+	SetBigBuildingCulled(CCullZones::aPointersToBigBuildingsForTreadables[i], false);
 }
 
 void
@@ -314,14 +321,11 @@ CCullZone::DoStuffEnteringZone(void)
 void
 CCullZone::DoStuffEnteringZone_OneBuilding(uint16 i)
 {
-	int16 bb;
 	int j;
 
 	if(i < NUMUNCOMPRESSED){
 		CPools::GetBuildingPool()->GetSlot(i)->bZoneCulled = true;
-		bb = CCullZones::aPointersToBigBuildingsForBuildings[i];
-		if(bb != -1)
-			CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = true;
+		SetBigBuildingCulled(CCullZones::aPointersToBigBuildingsForBuildings[i], true);
 	}else{
 		i -= NUMUNCOMPRESSED;
 		for(j = 0; j < 3; j++)
@@ -332,15 +336,12 @@ CCullZone::DoStuffEnteringZone_OneBuilding(uint16 i)
 void
 CCullZone::DoStuffEnteringZone_OneTreadablePlus10m(uint16 i)
 {
-	int16 bb;
 	int j;
 
 	if(i < NUMUNCOMPRESSED){
 		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = true;
 		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled2 = true;
-		bb = CCullZones::aPointersToBigBuildingsForTreadables[i];
-		if(bb != -1)
-			CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = true;
+		SetBigBuildingCulled(CCullZones::aPointersToBigBuildingsForTreadables[i], true);
 	}else{
 		i -= NUMUNCOMPRESSED;
 		for(j = 0; j < 3; j++)
@@ -351,14 +352,11 @@ CCullZone::DoStuffEnteringZone_OneTreadablePlus10m(uint16 i)
 void
 CCullZone::DoStuffEnteringZone_OneTreadable(uint16 i)
 {
-	int16 bb;
 	int j;
 
 	if(i < NUMUNCOMPRESSED){
 		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = true;
-		bb = CCullZones::aPointersToBigBuildingsForTreadables[i];
-		if(bb != -1)
-			CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = true;
+		SetBigBuildingCulled(CCullZones::aPointersToBigBuildingsForTreadables[i], true);
 	}else{
 		i -= NUMUNCOMPRESSED;
 		for(j = 0; j < 3; j++)

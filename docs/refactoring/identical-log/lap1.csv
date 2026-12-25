@@ -960,7 +960,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::IsItTimeForNewcam differs; IsPlayerInBoat is new; CCamera::TryToStartNewCamMode differs
 2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::TryToStartNewCamMode differs
 2026-12-24,,E,CStreaming::DeleteRwObjectsBehindCamera,src/core/StreamingDelete.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingDelete.cpp: CStreaming::DeleteRwObjectsBehindCamera differs; CStreaming::DeleteRwObjectsBehindCamera is new; DeleteRwObjectsBehindCameraAlongX is new; ??_C@_0CC@HHOFFNHC@DeleteRwObjectsBehindCameraAlon@ is new
-2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CopyUsedIndices is new; CCullZones::TidyUpAndMergeLists differs; ??_C@_0BA@KJJCHOJK@CopyUsedIndices@ is new; ??_C@_0CA@MMJAMEBH@CCullZones?3?3TidyUpAndMergeLists@ is gone and 2 more
 2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::TidyUpAndMergeLists differs
 2026-12-24,,E,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::ReplaceSetForAllGroups differs
 2026-12-24,,E,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: ??_C@_0BL@LFOGEJJE@AddHiddenTreadablesPlus10m@ is new; CCullZones::DoVisibilityTestCullZone differs
@@ -999,6 +998,298 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,MarkFreePoints,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,RemoveDuplicatePoints,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,RemoveDuplicatePoints,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
-2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::FindTestPoints differs; CCullZone::FindTestPoints is new; MarkFreeColumn is new; MarkNeighbours is gone
 2026-12-24,,P,MarkNeighbours,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::FindTestPoints differs; CCullZone::FindTestPoints is new; MarkFreeColumn is new; MarkNeighbours is gone
+2026-12-24,,D,CCullZone::DoThoroughLineTest,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::DoThoroughLineTest differs; IsLineBlocked is new
+2026-12-24,,D,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSave.cpp: CPools::SaveVehiclePool differs
+2026-12-24,,E,CStreaming::ProcessEntitiesInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWorld::ProcessLineOfSightSectorList,src/core/WorldLineOfSight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::ProcessLineOfSightSectorList differs
+2026-12-24,,G,FindBoundPointsAtX,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,FindBoundPointsAtY,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: dummy in AddSpawnMenu is new; dummy in DebugMenuPopulate is gone; spawnCarId in AddSpawnMenu is new; spawnCarId in DebugMenuPopulate is gone and 3 more
+2026-12-24,,P,CCullZones::FindCullZoneForCoors,src/core/ZoneCull.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCull.cpp: CCullZones::ForceCullZoneCoors differs
+2026-12-24,,D,CCullZone::DoStuffLeavingZone_OneBuilding,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionDrawColoured.cpp: CCollision::DrawColModel_Coloured differs
+2026-12-24,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-24,,E,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionDrawColoured.cpp: CCollision::DrawColModel_Coloured differs
+2026-12-24,,E,CCamera::ProcessMusicFade,src/core/CameraFade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCam::Process_FollowPed_WithBinding,src/core/CamScene.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamScene.cpp: FindLeftStickAngle is new; CCam::Process_FollowPed_WithBinding differs; CCam::Process_FollowPed_WithBinding is new; CCam::Process_ReactionCam differs and 1 more
+2026-12-24,,D,CCamera::ProcessMusicFade,src/core/CameraFade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,src/core/WorldLineOfSightClear.cpp:27 is outside functions and no plain declaration: struct ClearSearch {
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,src/core/WorldLineOfSightClear.cpp:27 is outside functions and no plain declaration: struct ClearSearch {
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,D,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::ProcessLineOfSight differs; ScanColumn is new
+2026-12-24,,D,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::ProcessLineOfSight differs; ScanColumn is new
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddNewRendererMenu is new; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: filternames in AddColourFilterMenu is new; filternames in DebugMenuPopulate is gone; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddDebugMenu is new; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddNewRendererMenu is new; DebugMenuPopulate differs
+2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: CCamera::UpdateSoundDistances differs
+2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: CCamera::UpdateSoundDistances differs
+2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::FindTestPoints differs; CCullZone::FindTestPoints is new; MarkFreeColumn is new; MarkNeighbours is gone
+2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CopyUsedIndices is new; CCullZones::TidyUpAndMergeLists differs; ??_C@_0BA@KJJCHOJK@CopyUsedIndices@ is new; ??_C@_0CA@MMJAMEBH@CCullZones?3?3TidyUpAndMergeLists@ is gone and 2 more
+2026-12-24,,P,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PoolsSave.cpp, line 204 uses IsWorthSaving under other #if conditions than line 147 defines it"
+2026-12-24,,D,CCullZone::DoThoroughLineTest,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::DoThoroughLineTest differs; IsLineBlocked is new
+2026-12-24,,P,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PoolsSave.cpp, line 204 uses IsWorthSaving under other #if conditions than line 147 defines it"
+2026-12-24,,P,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSave.cpp: CPools::SaveVehiclePool differs
+2026-12-24,,P,CStreaming::RequestBigBuildings,src/core/StreamingIslands.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingIslands.cpp: CStreaming::RequestBigBuildings differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; FindBlipEntity is new
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; ShowMarkerForDebugging is new
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is gone; CRadar::DrawBlips differs; FindBlipEntity is new
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CCullZone::DoThoroughLineTest,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::DoThoroughLineTest differs; IsLineBlocked is new
+2026-12-24,,P,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PoolsSave.cpp, line 204 uses IsWorthSaving under other #if conditions than line 147 defines it"
+2026-12-24,,P,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSave.cpp: CPools::SaveVehiclePool differs
+2026-12-24,,P,CStreaming::RequestBigBuildings,src/core/StreamingIslands.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingIslands.cpp: CStreaming::RequestBigBuildings differs
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddNewRendererMenu is new; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: filternames in AddColourFilterMenu is new; filternames in DebugMenuPopulate is gone; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddDebugMenu is new; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/re3DebugMenu.cpp:395 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef MENU_MAP. Other settings do not prove it either: 8191 combinations of DEBUGMENU, DRAW_GAME_VERSION_TEXT, EXTENDED_COLOURFILTER, EXTENDED_PIPELINES, FINAL, FREE_CAM, GTA_SCENE_EDIT, LIBRW, MENU_MAP, MISSION_SWITCHER, NEW_RENDERER, TIMEBARS, USE_CUSTOM_ALLOCATOR: more than 32"
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: missions in AddMissionMenu is new; missions in DebugMenuPopulate is gone; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/re3DebugMenu.cpp:398 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FREE_CAM. Other settings do not prove it either: line 530 is outside the changed functions: #endif"
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddNewRendererMenu is new; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: missions in AddMissionMenu is new; missions in DebugMenuPopulate is gone; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: filternames in AddColourFilterMenu is new; filternames in DebugMenuPopulate is gone; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: vehpipenames in AddPipelineMenu is new; vehpipenames in DebugMenuPopulate is gone; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddRenderListMenu is new; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CRadar::LoadTextures,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CRadar::LoadTextures,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::LoadTextures differs
+2026-12-24,,P,CRadar::LoadTextures,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::LoadTextures differs
+2026-12-24,,E,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::GetRadarTraceColour,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CopyUsedIndices is new; CCullZones::TidyUpAndMergeLists differs; ??_C@_0BA@KJJCHOJK@CopyUsedIndices@ is new; ??_C@_0CA@MMJAMEBH@CCullZones?3?3TidyUpAndMergeLists@ is gone and 2 more
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; ShowShrinkingMarker is new
+2026-12-24,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingConvert.cpp: ??_C@_0BO@MHENIONF@?$FLDBG?$FN?3?5Failed?5to?5load?5?$CFs?4dff?6@ is new
+2026-12-24,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::FindTestPoints differs; CCullZone::FindTestPoints is new; MarkFreeColumn is new; MarkNeighbour is new and 1 more
+2026-12-24,,E,CStreaming::GetNextFileOnCd,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,FindBoundPointsAtX,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::MessageScreen,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCullZone::TestEntityVisibilityFromCullZone,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::TestEntityVisibilityFromCullZone differs
+2026-12-24,,D,CCullZone::TestEntityVisibilityFromCullZone,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::TestEntityVisibilityFromCullZone differs
+2026-12-24,,P,CPlane::TestRocketCollision,src/vehicles/PlaneCesna.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWorld::TriggerExplosionSectorList,src/core/WorldExplosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldExplosion.cpp: LoosenByExplosion is new; CWorld::TriggerExplosionSectorList differs; CWorld::TriggerExplosionSectorList is gone
+2026-12-24,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CHeli::UpdateHelis,src/vehicles/HeliUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CHeli::UpdateHelis,src/vehicles/HeliUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HeliUpdate.cpp: CHeli::UpdateHelis differs
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendProcess.cpp: CMenuManager::Process differs; WaitForNewKey is new
+2026-12-24,,D,CPlaceableShText::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPlaceableShText::Draw,src/core/FrontEndControls.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControls.cpp: CMenuPictureAndText::Draw differs; CMenuPictureAndText::Draw is new; CPlaceableShText::Draw is gone; CPlaceableShOption::Draw differs and 1 more
+2026-12-24,,D,CMenuMultiChoicePictured::Draw,src/core/FrontEndControlsPictured.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CMenuPictureAndText::AddPicture,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CMenuOnOff::Draw,src/core/FrontEndControlsOnOff.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsOnOff.cpp: CMenuOnOff::Draw differs; CMenuOnOff::DrawHighlighted differs; CMenuOnOff::DrawNormal differs; SetTextOfOptions is new
+2026-12-24,,D,CMenuMultiChoice::Draw,src/core/FrontEndControlsChoice.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CMenuMultiChoice::Draw,src/core/FrontEndControlsChoice.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsChoice.cpp: CMenuMultiChoice::Draw differs; CMenuMultiChoiceTriggeredAlways::Draw differs; CMenuMultiChoice::DrawHighlighted differs; CMenuMultiChoiceTriggeredAlways::DrawHighlighted differs and 3 more
+2026-12-24,,D,CMenuPage::GoLeftMenuOnPage,src/core/FrontEndControlsPage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsPage.cpp: CMenuPageAnyMove::GoDownMenuOnPage differs; CMenuPageAnyMove::GoUpMenuOnPage differs
+2026-12-24,,D,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsSlider.cpp: CMenuSlider::Draw differs; CMenuSlider::DrawHighlighted differs; CMenuSlider::DrawNormal differs; DrawPercentage is new
+2026-12-24,,E,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsSlider.cpp: CMenuSlider::Draw differs; CMenuSlider::Draw is gone; CMenuSliderTriggered::Draw differs; CMenuSliderTriggered::Draw is new and 1 more
+2026-12-24,,E,CMenuManager::FilterOutColorMarkersFromString,src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,FindSplinePathPositionVector,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPad::SniperZoomIn,src/core/PadCamera.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PadCamera.cpp: CPad::SniperZoomIn differs; CPad::SniperZoomOut differs
+2026-12-24,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs
+2026-12-24,,D,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs
+2026-12-24,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: MinHeightAboveRoad in MoveUpForRoad is new; MinHeightAboveRoad in CCam::ProcessSpecialHeightRoutines is gone; CCam::ProcessSpecialHeightRoutines differs
+2026-12-24,,D,CMenuManager::LoadAllTextures,src/core/FrontendTextures.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::LoadAllTextures,src/core/FrontendTextures.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CRadar::SetCoordBlip,src/core/RadarBlips.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,PrintMemoryUsage,src/core/mainMemory.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/mainMemory.cpp: PrintMemoryUsage differs; PrintMemoryUsage is gone; PrintPoolsUsage is new
+2026-12-24,,P,CPopulation::FindClosestZoneForCoors,src/peds/PopulationZones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationZones.cpp: CPopulation::FindClosestZoneForCoors differs
+2026-12-24,,P,CPopulation::FindClosestZoneForCoors,src/peds/PopulationZones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationZones.cpp: CPopulation::FindClosestZoneForCoors differs
+2026-12-24,,E,CMenuManager::InitialiseChangedLanguageSettings,src/core/FrontendSettings.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::LoadSettings,src/core/FrontendSettings.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
+2026-12-24,,E,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CMenuMultiChoicePictured::DrawNormal,src/core/FrontEndControlsPictured.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsPictured.cpp: DrawAllSprites is new; CMenuMultiChoicePictured::DrawHighlighted differs; CMenuMultiChoicePictured::DrawHighlighted is gone; CMenuMultiChoicePictured::DrawNormal differs and 1 more
+2026-12-24,,D,ReadIniIfExists,src/core/re3.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3.cpp: ??$ReadSignedIfExists@C@@YA_NPEBD0PEAC@Z is new; ??$ReadSignedIfExists@H@@YA_NPEBD0PEAH@Z is new; ??$ReadUnsignedIfExists@E@@YA_NPEBD0PEAE@Z is new; ??$ReadUnsignedIfExists@I@@YA_NPEBD0PEAI@Z is new and 5 more
+2026-12-24,,E,CMenuManager::ThingsToDoBeforeGoingBack,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:114 is a preprocessor line or switched off in this build, so the comparison cannot see the change: } else if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {. Other settings do not prove it either: config.h does not define TIDY_UP_PBP"
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::MessageScreen,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CMenuManager::DrawControllerScreenExtraText,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerScreenExtraText differs
+2026-12-24,,E,CMenuManager::DrawControllerScreenExtraText,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerScreenExtraText differs
+2026-12-24,,D,CMenuManager::PrintStats,src/core/FrontendPages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::PrintStats,src/core/FrontendPages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPages.cpp: CMenuManager::PrintStats differs
+2026-12-24,,E,CMenuManager::PrintStats,src/core/FrontendPages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPages.cpp: CMenuManager::PrintStats differs
+2026-12-24,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCamera::UpdateTargetEntity,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCamera::Init,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCamera::UpdateTargetEntity,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CFire::ProcessFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::ChangeMusicMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::ChangeMusicMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CFire::ProcessFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCam::Process_FollowPed_WithBinding,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CopyUsedIndices is new; CCullZones::TidyUpAndMergeLists differs; ??_C@_0BA@KJJCHOJK@CopyUsedIndices@ is new; ??_C@_0CA@MMJAMEBH@CCullZones?3?3TidyUpAndMergeLists@ is gone and 2 more
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; ShowMarkerForDebugging is new
+2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::FindTestPoints differs; CCullZone::FindTestPoints is new; MarkFreeColumn is new; MarkIfReached is new and 1 more
+2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::FindTestPoints differs; CCullZone::FindTestPoints is new; MarkFreeColumn is new; MarkIfReached is new and 1 more
+2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::FindTestPoints differs; CCullZone::FindTestPoints is new; MarkFreeColumn is new; MarkIfReached is new and 1 more
+2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::FindTestPoints differs; CCullZone::FindTestPoints is new; MarkFreeColumn is new; MarkIfReached is new and 1 more
+2026-12-24,,E,CVehicle::CanBeDeleted,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CStreaming::AddModelsToRequestList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsSlider.cpp: CMenuSlider::Draw differs
+2026-12-24,,E,CMenuManager::PrintMap,src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::PrintMap,src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioManager::ServicePoliceRadio,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/ZoneCullIndices.cpp:220 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (aIndices[k] == i). Other settings do not prove it either: src/core/ZoneCullIndices.cpp does not compile with FIX_BUGS off after the change: C:\PROGRAM FILES (X86)\WINDOWS KITS\10\INCLUDE\10.0.26100.0\ucrt\ctype.h(6098,7): error C2065: 'aIndices': undeclared identifier"
+2026-12-24,,E,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/ZoneCullIndices.cpp:217 is behind an #if and in another function now: #ifdef FIX_BUGS. Other settings do not prove it either: src/core/ZoneCullIndices.cpp does not compile with FIX_BUGS off after the change: C:\PROGRAM FILES (X86)\WINDOWS KITS\10\INCLUDE\10.0.26100.0\ucrt\ctype.h(6098,7): error C2065: 'aIndices': undeclared identifier"
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCullZones::CompressIndicesArray,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::CompressIndicesArray differs; CompressSets is new; CCullZones::ResolveVisibilities differs; CCullZones::ResolveVisibilities is new
+2026-12-24,,E,CCullZones::BuildListForBigBuildings,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::BuildListForBigBuildings differs; LinkCloseEntities is new; CCullZones::ResolveVisibilities differs; CCullZones::ResolveVisibilities is new
+2026-12-24,,D,CountIndicesOfZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::TidyUpAndMergeLists differs
+2026-12-24,,E,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::ReplaceSetForAllGroups differs
+2026-12-24,,D,CountIndicesOfZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::TidyUpAndMergeLists differs
+2026-12-24,,D,CountIndicesOfZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::TidyUpAndMergeLists differs
+2026-12-24,,E,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::ReplaceSetForAllGroups differs
+2026-12-24,,E,LinkCloseEntities,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: LinkCloseEntities differs; LinkCloseEntities is new; LinkCloseTreadables is new
+2026-12-24,,D,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CWorld::FindObjectsOfTypeInRangeSectorList,src/core/WorldFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldFind.cpp: CWorld::FindObjectsOfTypeInRange differs; CWorld::FindObjectsOfTypeInRangeSectorList differs
+2026-12-24,,S,CRadar::ShowRadarTrace,src/core/Radar.cpp src/core/RadarMarkers.cpp src/core/RadarSprites.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,"the split would change when globals are set up: CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR is set up before main with the help of ?CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR@@3VCRGBA@@B, ?MENUOPTION_COLOR@@3VCRGBA@@B; CONTSETUP_HIGHLIGHTBG_COLOR is set up before main with the help of ?CONTSETUP_HIGHLIGHTBG_COLOR@@3VCRGBA@@B, ?SELECTEDMENUOPTION_COLOR@@3VCRGBA@@B"
+2026-12-24,,S,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp src/core/CameraSound.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CCullZone::FindTestPoints,src/core/ZoneCullPoints.cpp src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
+2026-12-24,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerSetupScreen differs; FindActionTexts is new
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerSetupScreen differs
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerSetupScreen differs; FindActionTexts is new
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerSetupScreen differs; FindActionTexts is new
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,P,CStreaming::RequestBigBuildings,src/core/StreamingIslands.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingIslands.cpp: CStreaming::RequestBigBuildings differs
+2026-12-24,,D,CWorld::FindObjectsOfTypeInRangeSectorList,src/core/WorldFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldFind.cpp: CWorld::FindObjectsOfTypeInRange differs; CWorld::FindObjectsOfTypeInRangeSectorList differs
+2026-12-24,,D,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-24,,E,CStreaming::DeleteRwObjectsBehindCamera,src/core/StreamingDelete.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingDelete.cpp: CStreaming::DeleteRwObjectsBehindCamera differs; CStreaming::DeleteRwObjectsBehindCamera is new; DeleteRwObjectsBehindCameraAlongX is new; ??_C@_0CC@HHOFFNHC@DeleteRwObjectsBehindCameraAlon@ is new
+2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::IsItTimeForNewcam differs; IsPlayerInBoat is new; CCamera::TryToStartNewCamMode differs
+2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::TryToStartNewCamMode differs
+2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: IsBehindPlayerSameWay is new; CCamera::TryToStartNewCamMode differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,D,CHeli::UpdateHelis,src/vehicles/HeliUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HeliUpdate.cpp: CHeli::UpdateHelis differs
+2026-12-24,,E,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionDrawColoured.cpp: CCollision::DrawColModel_Coloured differs
+2026-12-24,,E,CCamera::UpdateSoundDistances,src/core/CameraSound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraSound.cpp: CCamera::UpdateSoundDistances differs
+2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraSound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraSound.cpp: CCamera::UpdateSoundDistances differs
+2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraSound.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ThingsToDoBeforeGoingBack,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:114 is a preprocessor line or switched off in this build, so the comparison cannot see the change: } else if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {. Other settings do not prove it either: config.h does not define TIDY_UP_PBP"
+2026-12-24,,D,CWorld::FindMissionEntitiesIntersectingCubeSectorList,src/core/WorldFindInCube.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldFindInCube.cpp: CWorld::FindMissionEntitiesIntersectingCube differs; CWorld::FindObjectsIntersectingCube differs
+2026-12-24,,D,CCam::Process_FollowPed_WithBinding,src/core/CamScene.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamScene.cpp: FindLeftStickAngle is new; CCam::Process_FollowPed_WithBinding differs; CCam::Process_FollowPed_WithBinding is new; CCam::Process_ReactionCam differs and 1 more
+2026-12-24,,D,CCam::Process_FollowPed_WithBinding,src/core/CamScene.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamScene.cpp: FindLeftStickAngle is new; CCam::Process_FollowPed_WithBinding differs; CCam::Process_FollowPed_WithBinding is new; CCam::Process_ReactionCam differs and 1 more
+2026-12-24,,D,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:659 is a preprocessor line or switched off in this build, so the comparison cannot see the change: } else if (CPad::GetPad(0)->GetLeftJustDown() || CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown(). Other settings do not prove it either: 4095 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, FIX_BUGS, LOAD_INI_SETTINGS, MISSION_REPLAY, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, RW_GL3, SCROLLABLE_PAGES, USE_DEBUG_SCRIPT_LOADER: more than 32"
+2026-12-24,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:511 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef CUSTOM_FRONTEND_OPTIONS. Other settings do not prove it either: 4095 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, FIX_BUGS, LOAD_INI_SETTINGS, MISSION_REPLAY, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, RW_GL3, SCROLLABLE_PAGES, USE_DEBUG_SCRIPT_LOADER: more than 32"
+2026-12-24,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: MoveAlongFlightPath is new; CPlane::ProcessControl differs
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs; TurnTowardsTarget is new
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs; TurnTowardsTarget is new
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs; CHeli::ProcessControl is new; SearchForPlayer is new
+2026-12-24,,P,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,P,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,P,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-24,,P,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,P,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,P,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CCam::Process_Sniper,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,TurnPedWithCamera,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: CCamera::StartTransition differs
+2026-12-24,,P,CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving,src/core/ControllerButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerButtons.cpp: CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving differs
+2026-12-24,,P,CFireManager::FindFurthestFire_NeverMindFireMen,src/core/Fire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFireManager::FindFurthestFire_NeverMindFireMen differs
+2026-12-24,,P,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsSlider.cpp: CMenuSlider::Draw differs
+2026-12-24,,P,CMenuManager::FadeIn,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-24,,P,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CStreaming::RequestBigBuildings,src/core/StreamingIslands.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerSetupScreen differs
+2026-12-24,,P,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CRadar::LoadTextures differs
+2026-12-24,,D,CWorld::ClearCarsFromArea,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CWorld::CallOffChaseForAreaSectorListVehicles,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPopulation::FindClosestZoneForCoors,src/peds/PopulationZones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationZones.cpp: CPopulation::FindClosestZoneForCoors differs
+2026-12-24,,P,MarkIfReached,src/core/ZoneCullPoints.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PoolsSave.cpp, line 204 uses IsMissionVehicle under other #if conditions than line 147 defines it"
+2026-12-24,,D,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSave.cpp: CPools::SaveVehiclePool differs
+2026-12-24,,P,MoveOrRemoveCar,src/peds/PopulationZones.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,RemoveEntityOfLevel,src/core/StreamingIslands.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CRadar::ShowRadarTrace,src/core/RadarSprites.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PoolsSave.cpp, line 204 uses IsMissionVehicle under other #if conditions than line 147 defines it"
+2026-12-24,,P,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
+2026-12-24,,P,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
+2026-12-24,,P,CMenuManager::ProcessList,src/core/FrontendList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendList.cpp: CMenuManager::ProcessList differs
+2026-12-24,,P,CMenuManager::ProcessList,src/core/FrontendList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendList.cpp: CMenuManager::ProcessList differs
+2026-12-24,,P,CMenuManager::ProcessList,src/core/FrontendList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendList.cpp: CMenuManager::ProcessList differs
+2026-12-24,,P,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs
+2026-12-24,,P,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,MainWndProc,src/skel/win/win.cpp src/skel/win/winMessages.cpp src/skel/win/winProcessor.cpp src/skel/win/winShared.h src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CWorld::FindObjectsOfTypeInRangeSectorList,src/core/WorldFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldFind.cpp: CWorld::FindObjectsOfTypeInRange differs; CWorld::FindObjectsOfTypeInRangeSectorList differs
+2026-12-24,,P,CMenuManager::DrawControllerSetupScreen,src/core/Frontend.h src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is gone
+2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
+2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
+2026-12-24,,D,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is new; IsMouseInScrollBarColumn is new
+2026-12-24,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs; CMenuManager::Draw is new
+2026-12-25,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp CMenuManager::Draw: `lineHeight` may be unset where DrawTextOfOldControlsPage() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-25,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,TurnOtherCamBack,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: CCamera::Process differs
+2026-12-25,,P,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs
+2026-12-25,,D,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/win.cpp: GoOnIfMovieIsSkipped is new; WinMain differs
+2026-12-25,,D,psInitialize,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CControllerConfigManager::AffectControllerStateOn_ButtonUp,src/core/ControllerButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerButtons.cpp: CControllerConfigManager::AffectPadFromMouse differs
+2026-12-25,,E,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/ZoneCullIndices.cpp:234 is behind an #if and in another function now: #ifdef FIX_BUGS. Other settings do not prove it either: src/core/ZoneCullIndices.cpp does not compile with FIX_BUGS off after the change: C:\PROGRAM FILES (X86)\WINDOWS KITS\10\INCLUDE\10.0.26100.0\ucrt\ctype.h(6114,7): error C2065: 'aIndices': undeclared identifier"
+2026-12-25,,E,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::ReplaceSetForAllGroups differs
+2026-12-25,,E,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CMenuMultiChoicePictured::Draw,src/core/FrontEndControlsPictured.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CFileLoader::LoadScene,src/core/FileLoaderScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CMenuMultiChoiceTwoLines::Draw,src/core/FrontEndControlsTwoLines.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsTwoLines.cpp: CMenuMultiChoiceTwoLines::Draw differs; CMenuMultiChoiceTwoLines::DrawHighlighted differs; CMenuMultiChoiceTwoLines::DrawNormal differs; DrawPlainOptions is new
+2026-12-25,,D,CMenuMultiChoiceTwoLines::Draw,src/core/FrontEndControlsTwoLines.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CMenuManager::PrintStats,src/core/Frontend.h src/core/FrontendPages.cpp,identical,19.44.35230,d06a7ceb3560,

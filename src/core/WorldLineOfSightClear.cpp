@@ -23,13 +23,33 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static bool
+IsColumnClear(int x, int y1, int y2, const CColLine &line, bool checkBuildings, bool checkVehicles, bool checkPeds,
+              bool checkObjects, bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
+{
+	int y;
+
+	if(y1 < y2) {
+		for(y = y1; y <= y2; y++)
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), line, checkBuildings, checkVehicles, checkPeds,
+			                                        checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects))
+				return false;
+	} else {
+		for(y = y1; y >= y2; y--)
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), line, checkBuildings, checkVehicles, checkPeds,
+			                                        checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects))
+				return false;
+	}
+	return true;
+}
+
 bool
 CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool checkBuildings, bool checkVehicles,
                               bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough,
                               bool ignoreSomeObjects)
 {
 	int x, xstart, xend;
-	int y, ystart, yend;
+	int ystart, yend;
 	int y1, y2;
 
 	AdvanceCurrentScanCode();
@@ -48,13 +68,8 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 		return GetIsLineOfSightSectorClear(*GetSector(xstart, ystart), LOSARGS);
 	} else if(xstart == xend) {
 		// Only step in y
-		if(ystart < yend) {
-			for(y = ystart; y <= yend; y++)
-				if(!GetIsLineOfSightSectorClear(*GetSector(xstart, y), LOSARGS)) return false;
-		} else {
-			for(y = ystart; y >= yend; y--)
-				if(!GetIsLineOfSightSectorClear(*GetSector(xstart, y), LOSARGS)) return false;
-		}
+		if(!IsColumnClear(xstart, ystart, yend, LOSARGS))
+			return false;
 	} else if(ystart == yend) {
 		// Only step in x
 		if(xstart < xend) {
@@ -71,26 +86,14 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 
 			y1 = ystart;
 			y2 = GetSectorIndexY((GetWorldX(xstart + 1) - point1.x) * m + point1.y);
-			if(y1 < y2) {
-				for(y = y1; y <= y2; y++)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xstart, y), LOSARGS)) return false;
-			} else {
-				for(y = y1; y >= y2; y--)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xstart, y), LOSARGS)) return false;
-			}
+			if(!IsColumnClear(xstart, y1, y2, LOSARGS))
+				return false;
 
 			for(x = xstart + 1; x < xend; x++) {
 				y1 = y2;
 				y2 = GetSectorIndexY((GetWorldX(x + 1) - point1.x) * m + point1.y);
-				if(y1 < y2) {
-					for(y = y1; y <= y2; y++)
-						if(!GetIsLineOfSightSectorClear(*GetSector(x, y), LOSARGS))
-							return false;
-				} else {
-					for(y = y1; y >= y2; y--)
-						if(!GetIsLineOfSightSectorClear(*GetSector(x, y), LOSARGS))
-							return false;
-				}
+				if(!IsColumnClear(x, y1, y2, LOSARGS))
+					return false;
 			}
 		} else {
 			// Step from right to left
@@ -98,38 +101,21 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 
 			y1 = ystart;
 			y2 = GetSectorIndexY((GetWorldX(xstart) - point1.x) * m + point1.y);
-			if(y1 < y2) {
-				for(y = y1; y <= y2; y++)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xstart, y), LOSARGS)) return false;
-			} else {
-				for(y = y1; y >= y2; y--)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xstart, y), LOSARGS)) return false;
-			}
+			if(!IsColumnClear(xstart, y1, y2, LOSARGS))
+				return false;
 
 			for(x = xstart - 1; x > xend; x--) {
 				y1 = y2;
 				y2 = GetSectorIndexY((GetWorldX(x) - point1.x) * m + point1.y);
-				if(y1 < y2) {
-					for(y = y1; y <= y2; y++)
-						if(!GetIsLineOfSightSectorClear(*GetSector(x, y), LOSARGS))
-							return false;
-				} else {
-					for(y = y1; y >= y2; y--)
-						if(!GetIsLineOfSightSectorClear(*GetSector(x, y), LOSARGS))
-							return false;
-				}
+				if(!IsColumnClear(x, y1, y2, LOSARGS))
+					return false;
 			}
 		}
 
 		y1 = y2;
 		y2 = yend;
-		if(y1 < y2) {
-			for(y = y1; y <= y2; y++)
-				if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-		} else {
-			for(y = y1; y >= y2; y--)
-				if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-		}
+		if(!IsColumnClear(xend, y1, y2, LOSARGS))
+			return false;
 	}
 
 	return true;

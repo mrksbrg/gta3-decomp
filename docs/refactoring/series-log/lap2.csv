@@ -398,3 +398,30 @@ lap2-396,src/vehicles/CarHydraulics.cpp,smell HydraulicControl does everything i
 lap2-397,src/renderer/FluffScrollBar.cpp,smell CScrollBar::Update picks messages and adds glitches in place,2026-12-25 07:54,6fbc8ae04b,6.46,1,2026-12-25 07:54,6389455a8e,6.49,kept
 lap2-398,src/weapons/ExplosionUpdate.cpp,function CExplosion::Update,2026-12-25 08:00,5af667196d,8.12,0,2026-12-25 08:00,84e27e86f7,8.12,undone
 lap2-399,src/weapons/ExplosionUpdate.cpp,smell the effects of every type of explosion are written out in CExplosion::Update,2026-12-25 08:24,9b17810d67,8.12,5,2026-12-25 08:25,624c4ee9f2,8.16,kept
+lap2-400,src/vehicles/TrainTrackFile.cpp,smell smell ReadAndInterpretTrackFile is a large method,2026-12-25 10:00,750dc7379a,9.27,1,2026-12-25 10:00,6a23f2876c,9.68,kept
+lap2-401,src/peds/PedFight.cpp,smell smell Fight has several complex conditions,2026-12-25 10:09,fad4d3d163,6.23,1,2026-12-25 10:09,5af43bb5c5,6.42,kept
+lap2-402,src/entities/PhysicalImpact.cpp,smell smell ApplyCollision has several complex conditions,2026-12-25 10:10,1476f5c859,6.17,1,2026-12-25 10:10,e77430436c,6.19,kept
+lap2-403,src/peds/PedStartExitCar.cpp,smell smell SetExitCar does everything in one function,2026-12-25 10:11,fd98d23fb2,9.27,1,2026-12-25 10:11,6685863673,9.29,kept
+lap2-404,src/peds/PedInvestigate.cpp,smell smell InvestigateEvent has several complex conditions,2026-12-25 10:11,bba14984d3,8.32,3,2026-12-25 10:12,a16db8fa24,8.39,kept
+lap2-405,src/entities/PhysicalShift.cpp,smell smell ProcessShiftSectorList has several complex conditions,2026-12-25 10:12,57fc483c13,9.23,2,2026-12-25 10:13,0f59b891e3,9.28,kept
+lap2-406,src/peds/PedDamage.cpp,smell smell InflictDamage has several blocks,2026-12-25 10:13,d0e260b1bf,5.85,1,2026-12-25 10:13,8585059eeb,5.87,kept
+lap2-407,src/vehicles/CarGen.cpp,smell smell DoInternalProcessing asks for the colours twice,2026-12-25 10:14,8e0c860c36,8.67,1,2026-12-25 10:14,9359c2dba3,8.72,kept
+lap2-408,src/vehicles/CarHit.cpp,smell smell VehicleDamage repeats the same block for four doors,2026-12-25 10:17,70fbab8fdd,8.0,1,2026-12-25 10:18,9d6af7515d,8.18,kept
+lap2-409,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup asks the same thing three times,2026-12-25 10:18,dcbe8bd5e9,9.84,0,2026-12-25 10:19,1d4633f136,9.84,undone
+lap2-410,src/vehicles/CarHydraulics.cpp,smell smell HydraulicControl repeats how it sets a wheel,2026-12-25 10:19,ad4c009a20,8.09,2,2026-12-25 10:20,0b3e12f437,8.16,kept
+lap2-411,src/entities/PhysicalSectors.cpp,smell smell Add has a complex condition,2026-12-25 10:21,2944449783,8.47,1,2026-12-25 10:21,c6818bf1bd,8.5,kept
+lap2-412,src/renderer/HudDraw.cpp,smell smell Draw repeats how it draws the sight,2026-12-25 10:22,14f72f3c2a,6.26,1,2026-12-25 10:22,212e399f03,6.29,kept
+lap2-413,src/entities/PhysicalImpact.cpp,smell smell ApplyCollision repeats how it works out the speed after a hit,2026-12-25 10:28,60245b3667,6.19,1,2026-12-25 10:28,b7cb1fbfb0,6.29,kept
+lap2-414,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-25 12:09,62a099d74d,7.65 6.42 8.38 8.85,6,2026-12-25 12:13,6b73d3486a,7.65 6.99 8.88 10.0,kept
+lap2-415,src/peds/PedFight.cpp,smell smell Fight has complex conditions,2026-12-25 12:19,bee35dd5f4,6.99,1,2026-12-25 12:19,e1a2d9417f,7.05,kept
+lap2-416,src/vehicles/CarHydraulics.cpp,smell smell HydraulicControl repeats how it places the line of a wheel,2026-12-25 12:26,50cd067625,8.11,1,2026-12-25 12:26,0edf053d39,8.16,kept
+lap2-417,src/renderer/FluffScrollBar.cpp,smell smell CScrollBar::Update is long,2026-12-25 12:46,e1d5e0a83a,6.49,0,2026-12-25 12:47,5eb070f060,6.49,undone
+lap2-418,src/renderer/FluffScrollBar.cpp,smell smell CScrollBar::Update is long,2026-12-25 12:47,fd38f62af2,6.49,1,2026-12-25 12:48,45c9c77abd,6.55,kept
+lap2-419,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a brain method,2026-12-25 13:09,4a28e6718d,7.07,1,2026-12-25 13:10,8b5a8c530a,7.42,kept
+lap2-420,src/peds/PedCollide.cpp,smell smell nested conditions,2026-12-25 13:11,416869d254,6.57,1,2026-12-25 13:11,3deb87e027,6.77,kept
+lap2-421,src/peds/PedFightHit.cpp,smell smell CPed::StartFightDefend is complex,2026-12-25 13:12,b5991c3a7b,7.21,1,2026-12-25 13:12,ceafe33beb,7.29,kept
+lap2-422,src/peds/PedFight.cpp,smell smell CPed::Fight is complex and long,2026-12-25 13:17,a6439c454d,7.05,1,2026-12-25 13:18,6cf13bc923,7.17,kept
+lap2-423,src/peds/PedAlignToCar.cpp,smell smell CPed::PedAnimAlignCB is complex,2026-12-25 13:19,6c9c65cdf0,8.89,0,2026-12-25 13:19,c8969b4efe,8.89,undone
+lap2-424,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is complex and nested,2026-12-25 13:26,c683c67dbb,8.17,1,2026-12-25 13:27,68a75ba840,8.59,kept
+lap2-425,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a brain method,2026-12-25 13:30,5ed589704c,7.42,1,2026-12-25 13:30,fa4177096d,7.48,kept
+lap2-426,src/peds/PedStartAttack.cpp,smell smell CPed::StartAttack is complex,2026-12-25 13:33,2bef1f40c3,8.88,1,2026-12-25 13:33,8dc47a58ee,9.51,kept

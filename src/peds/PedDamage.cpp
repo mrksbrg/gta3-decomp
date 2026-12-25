@@ -379,6 +379,14 @@ LeaveAirWhenDrowned(CPed *ped, eWeaponType method)
 		ped->bIsInTheAir = false;
 }
 
+static void
+RememberDamageToHealth(CPed *ped, CPlayerPed *player, eWeaponType method, float healthImpact)
+{
+	if (healthImpact != 0.0f) {
+		RememberDamage(ped, player, method);
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -554,9 +562,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 
 	ShieldWithArmour(this, player, method, healthImpact);
 
-	if (healthImpact != 0.0f) {
-		RememberDamage(this, player, method);
-	}
+	RememberDamageToHealth(this, player, method, healthImpact);
 
 	if (SurvivesDamage(this, healthImpact, willLinger)) {
 		m_fHealth -= healthImpact;

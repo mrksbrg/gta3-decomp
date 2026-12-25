@@ -225,25 +225,31 @@ FallWhileRunning(CPed *ped, uint8 direction)
 }
 #endif
 
+static void
+HitDeadPed(CPed *ped, uint8 hitLevel)
+{
+	if (CGame::nastyGame) {
+		if (hitLevel == HITLEVEL_GROUND) {
+			CAnimBlendAssociation *floorHitAssoc;
+			if (RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_FRONTAL)) {
+				floorHitAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+			} else {
+				floorHitAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[FIGHTMOVE_HITONFLOOR].animId, 8.0f);
+			}
+			TwitchOnFloor(floorHitAssoc);
+		}
+		if (CGame::nastyGame) {
+			CVector headPos = ped->GetNodePosition(PED_HEAD);
+			BleedFromHead(ped, headPos);
+		}
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
 	if (m_nPedState == PED_DEAD) {
-		if (CGame::nastyGame) {
-			if (hitLevel == HITLEVEL_GROUND) {
-				CAnimBlendAssociation *floorHitAssoc;
-				if (RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL)) {
-					floorHitAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
-				} else {
-					floorHitAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[FIGHTMOVE_HITONFLOOR].animId, 8.0f);
-				}
-				TwitchOnFloor(floorHitAssoc);
-			}
-			if (CGame::nastyGame) {
-				CVector headPos = GetNodePosition(PED_HEAD);
-				BleedFromHead(this, headPos);
-			}
-		}
+		HitDeadPed(this, hitLevel);
 	} else if (m_nPedState == PED_FALL) {
 		if (hitLevel == HITLEVEL_GROUND && !IsPedHeadAbovePos(-0.3f)) {
 			CAnimBlendAssociation *floorHitAssoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL) ?

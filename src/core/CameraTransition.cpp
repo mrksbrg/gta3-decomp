@@ -68,13 +68,18 @@ IsRunaboutOrHelicannonCamActive(CCamera *camera)
 		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT;
 }
 
+static bool
+IsFirstPersonCamActive(CCamera *camera)
+{
+	return IsWeaponCamActive(camera) || IsRunaboutOrHelicannonCamActive(camera);
+}
+
 static void
 TurnPedWithCamera(CCamera *camera)
 {
 	camera->m_bUseTransitionBeta = false;
 
-	if((IsWeaponCamActive(camera) ||
-	    IsRunaboutOrHelicannonCamActive(camera)) &&
+	if(IsFirstPersonCamActive(camera) &&
 	   camera->pTargetEntity->IsPed()){
 		float angle = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) - HALFPI;
 		((CPed*)camera->pTargetEntity)->m_fRotationCur = angle;
@@ -204,6 +209,14 @@ UseScriptInterpolation(CCamera *camera)
 }
 #endif
 
+static bool
+IsCarInObjectiveUpright(CPed *ped)
+{
+	return ped->m_carInObjective &&
+	       ped->m_carInObjective->GetForward().x == 0.0f &&
+	       ped->m_carInObjective->GetForward().y == 0.0f;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -312,9 +325,7 @@ CCamera::StartTransition(int16 newMode)
 			break;
 		m_bUseTransitionBeta = true;
 		vehicleVertical = false;
-		if(((CPed*)pTargetEntity)->m_carInObjective &&
-		   ((CPed*)pTargetEntity)->m_carInObjective->GetForward().x == 0.0f &&
-		   ((CPed*)pTargetEntity)->m_carInObjective->GetForward().y == 0.0f)
+		if(IsCarInObjectiveUpright((CPed*)pTargetEntity))
 			vehicleVertical = true;
 		if(vehicleVertical){
 			Cams[ActiveCam].m_fTransitionBeta = 0.0f;

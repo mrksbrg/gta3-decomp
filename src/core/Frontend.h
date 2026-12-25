@@ -777,15 +777,19 @@ public:
 	void DisplayHelperText();
 	int DisplaySlider(float, float, float, float, float, float);
 	void DoSettingsBeforeStartingAGame();
+	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
 	void Draw();
 	void DrawControllerBound(int32, int32, int32, int8);
 	void DrawControllerScreenExtraText(int, int, int);
+	bool IsMouseOnControlsList();
 	void DrawControllerSetupScreen();
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
 #ifdef PS2_SAVE_DIALOG
 	void DrawFrontEndSaveZone();
 #endif
+	bool IsMouseOnUseSkin();
+	bool IsMouseOnSkinList();
 	void DrawPlayerSetupScreen();
 	int FadeIn(int alpha);
 	void FilterOutColorMarkersFromString(wchar*, CRGBA &);
@@ -797,6 +801,7 @@ public:
 	void PickNewPlayerColour();
 	void PrintBriefs();
 	static void PrintErrorMessage();
+	float FindAlphaOfStatLine(float y);
 	void PrintStats();
 	void Process();
 	void ProcessButtonPresses();

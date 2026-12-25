@@ -104,10 +104,7 @@ CMenuMultiChoice::DrawNormal(float x, float y)
 	for(i = 0; i < m_numOptions; i++)
 		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 
-	if(m_bSetTextScale){
-		CFont::DrawFonts();
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
-	}
+	RestoreTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
@@ -126,10 +123,7 @@ CMenuMultiChoice::DrawHighlighted(CRGBA const &titleHighlight, float x, float y)
 	for(i = 0; i < m_numOptions; i++)
 		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 
-	if(m_bSetTextScale){
-		CFont::DrawFonts();
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
-	}
+	RestoreTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void

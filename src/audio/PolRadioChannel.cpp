@@ -44,6 +44,23 @@ IsPoliceRadioOff(void)
 	return CReplay::IsPlayingBack() || !FindPlayerPed() || !FindPlayerPed()->m_pWanted;
 }
 
+static void
+ReportLastSeen(cAudioManager *manager, int32 wantedLevel, uint32 &nLastSeen)
+{
+	if (wantedLevel != 0) {
+		if (nLastSeen != 0) {
+#ifdef FIX_BUGS
+			nLastSeen -= CTimer::GetLogicalFramesPassed();
+#else
+			nLastSeen--;
+#endif
+		} else {
+			nLastSeen = manager->m_anRandomTable[1] % 1000 + 2000;
+			manager->SetupSuspectLastSeenReport();
+		}
+	}
+}
+
 void
 cAudioManager::ServicePoliceRadio()
 {
@@ -60,18 +77,7 @@ cAudioManager::ServicePoliceRadio()
 #endif
 		wantedLevel = FindPlayerPed()->m_pWanted->GetWantedLevel();
 		if (!crimeReport) {
-			if (wantedLevel != 0) {
-				if (nLastSeen != 0) {
-#ifdef FIX_BUGS
-					nLastSeen -= CTimer::GetLogicalFramesPassed();
-#else
-					nLastSeen--;
-#endif
-				} else {
-					nLastSeen = m_anRandomTable[1] % 1000 + 2000;
-					SetupSuspectLastSeenReport();
-				}
-			}
+			ReportLastSeen(this, wantedLevel, nLastSeen);
 		}
 	}
 	ServicePoliceRadioChannel(wantedLevel);
@@ -130,6 +136,12 @@ CloseChannelAfterNoise(uint32 sample, bool8 &bChannelOpen, bool8 &processed)
 	}
 }
 
+static bool
+IsMissionAudioStarting(uint8 physicalPlayingStatus)
+{
+	return g_nMissionAudioPlayingStatus == PLAY_STATUS_PLAYING && physicalPlayingStatus == PLAY_STATUS_STOPPED;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -175,7 +187,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	}
 	if (g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && !bChannelOpen) {
 		if (g_nMissionAudioPlayingStatus != PLAY_STATUS_STOPPED) {
-			if (g_nMissionAudioPlayingStatus == PLAY_STATUS_PLAYING && bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_STOPPED &&
+			if (IsMissionAudioStarting(bMissionAudioPhysicalPlayingStatus) &&
 #ifdef GTA_PS2
 				SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
 #else

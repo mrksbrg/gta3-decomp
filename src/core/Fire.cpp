@@ -125,40 +125,63 @@ CanPlayerCatchFire(CFire *fire)
 		&& ((FindPlayerPed()->GetPosition() - fire->m_vecPos).MagnitudeSqr() < 2.0f);
 }
 
+static bool
+BurnEntity(CFire *fire, CPed *ped, CVehicle *veh)
+{
+	float fDamageVehicle;
+
+	if (fire->m_pEntity) {
+		fire->m_vecPos = fire->m_pEntity->GetPosition();
+
+		if (((CPed *)fire->m_pEntity)->IsPed()) {
+			if (ped->m_pFire != fire) {
+				fire->Extinguish();
+				return true;
+			}
+			if (ped->m_nMoveState != PEDMOVE_RUN)
+				fire->m_vecPos.z -= 1.0f;
+			BurnPed(fire, ped);
+		} else if (fire->m_pEntity->IsVehicle()) {
+			if (veh->m_pCarFire != fire) {
+				fire->Extinguish();
+				return true;
+			}
+			if (!fire->m_bIsScriptFire) {
+				fDamageVehicle = 1.2f * CTimer::GetTimeStep();
+				veh->InflictDamage((CVehicle *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER, fDamageVehicle);
+			}
+		}
+	}
+	return false;
+}
+
+static void
+LightUpFire(CFire *fire, int16 nRandNumber, CVector &lightpos)
+{
+	float fGreen;
+	float fRed;
+
+	if (!fire->m_pEntity) {
+		CShadows::StoreStaticShadow((uintptr)fire, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &lightpos, 7.0f, 0.0f, 0.0f, -7.0f, 0, nRandNumber / 2,
+		                            nRandNumber / 2, 0, 10.0f, 1.0f, 40.0f, 0, 0.0f);
+	}
+	fGreen = nRandNumber / 128.f;
+	fRed = nRandNumber / 128.f;
+
+	CPointLights::AddLight(CPointLights::LIGHT_POINT, fire->m_vecPos, CVector(0.0f, 0.0f, 0.0f), 12.0f, fRed, fGreen, 0, 0, 0);
+}
+
 void
 CFire::ProcessFire(void)
 {
-	float fDamageVehicle;
 	int16 nRandNumber;
-	float fGreen;
-	float fRed;
 	CVector lightpos;
 	CVector firePos;
 	CPed *ped = (CPed *)m_pEntity;
 	CVehicle *veh = (CVehicle*)m_pEntity;
 
-	if (m_pEntity) {
-		m_vecPos = m_pEntity->GetPosition();
-
-		if (((CPed *)m_pEntity)->IsPed()) {
-			if (ped->m_pFire != this) {
-				Extinguish();
-				return;
-			}
-			if (ped->m_nMoveState != PEDMOVE_RUN)
-				m_vecPos.z -= 1.0f;
-			BurnPed(this, ped);
-		} else if (m_pEntity->IsVehicle()) {
-			if (veh->m_pCarFire != this) {
-				Extinguish();
-				return;
-			}
-			if (!m_bIsScriptFire) {
-				fDamageVehicle = 1.2f * CTimer::GetTimeStep();
-				veh->InflictDamage((CVehicle *)m_pSource, WEAPONTYPE_FLAMETHROWER, fDamageVehicle);
-			}
-		}
-	}
+	if (BurnEntity(this, ped, veh))
+		return;
 	if (CanPlayerCatchFire(this)) {
 		FindPlayerPed()->DoStuffToGoOnFire();
 		gFireManager.StartFire(FindPlayerPed(), m_pSource, 0.8f, 1);
@@ -179,14 +202,7 @@ CFire::ProcessFire(void)
 		lightpos.y = m_vecPos.y;
 		lightpos.z = m_vecPos.z + 5.0f;
 
-		if (!m_pEntity) {
-			CShadows::StoreStaticShadow((uintptr)this, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &lightpos, 7.0f, 0.0f, 0.0f, -7.0f, 0, nRandNumber / 2,
-			                            nRandNumber / 2, 0, 10.0f, 1.0f, 40.0f, 0, 0.0f);
-		}
-		fGreen = nRandNumber / 128.f;
-		fRed = nRandNumber / 128.f;
-
-		CPointLights::AddLight(CPointLights::LIGHT_POINT, m_vecPos, CVector(0.0f, 0.0f, 0.0f), 12.0f, fRed, fGreen, 0, 0, 0);
+		LightUpFire(this, nRandNumber, lightpos);
 	} else {
 		Extinguish();
 	}

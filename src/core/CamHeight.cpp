@@ -81,6 +81,37 @@ FindHeightAbovePlayer(CPed *Ped, CPed *Player)
 	return PedZDist;
 }
 
+static bool
+IsPlayerOnBoat(void)
+{
+	return FindPlayerPed()->m_pCurSurface && FindPlayerPed()->m_pCurSurface->IsVehicle() &&
+	       ((CVehicle*)FindPlayerPed()->m_pCurSurface)->IsBoat();
+}
+
+static bool
+MovesUpForVehicles(CCam *cam)
+{
+	return cam->m_bCollisionChecksOn && (cam->Mode == CCam::MODE_FOLLOWPED || cam->Mode == CCam::MODE_FIGHT_CAM);
+}
+
+static bool
+MovesUpForRoad(int mode)
+{
+	return mode == CCam::MODE_FOLLOWPED || mode == CCam::MODE_FIGHT_CAM ||
+	       mode == CCam::MODE_SYPHON || mode == CCam::MODE_SYPHON_CRIM_IN_FRONT || mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+}
+
+static void
+GetOffsetOverClosePed(float PedZDist, float &Offset, float DistScale)
+{
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_1)
+		Offset = 0.45f*DistScale + PedZDist;
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_2)
+		Offset = 0.35f*DistScale + PedZDist;
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_3)
+		Offset = 0.25f*DistScale + PedZDist;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -107,8 +138,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 		DistOnGround = 10.0f;
 
 	if(CamTargetEntity && CamTargetEntity->IsPed()){
-		if(FindPlayerPed()->m_pCurSurface && FindPlayerPed()->m_pCurSurface->IsVehicle() &&
-		   ((CVehicle*)FindPlayerPed()->m_pCurSurface)->IsBoat())
+		if(IsPlayerOnBoat())
 			StandingOnBoat = true;
 
 		// Move up the camera if there is a ped close to it
@@ -145,12 +175,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 					float DistScale = (2.1f - dist)/2.1f;
 					if(Mode == MODE_FOLLOWPED){
-						if(TheCamera.PedZoomIndicator == CAM_ZOOM_1)
-							Offset = 0.45f*DistScale + PedZDist;
-						if(TheCamera.PedZoomIndicator == CAM_ZOOM_2)
-							Offset = 0.35f*DistScale + PedZDist;
-						if(TheCamera.PedZoomIndicator == CAM_ZOOM_3)
-							Offset = 0.25f*DistScale + PedZDist;
+						GetOffsetOverClosePed(PedZDist, Offset, DistScale);
 						if(Abs(CGeneral::GetRadianAngleBetweenPoints(CamToPed.x, CamToPed.y, CamToTarget.x, CamToTarget.y)) > HALFPI)
 							Offset += 0.3f;
 						m_fPedBetweenCameraHeightOffset = Offset + 1.3f;
@@ -168,7 +193,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 
 		// Move camera up for vehicles in the way
-		if(m_bCollisionChecksOn && (Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM)){
+		if(MovesUpForVehicles(this)){
 			bool FoundCar = false;
 			CEntity *vehicle = nil;
 			float TestDist = DistOnGround + 1.25f;
@@ -224,8 +249,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 		}
 
 		// Move up for road
-		if(Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM ||
-		   Mode == MODE_SYPHON || Mode == MODE_SYPHON_CRIM_IN_FRONT || Mode == MODE_SPECIAL_FIXED_FOR_SYPHON){
+		if(MovesUpForRoad(Mode)){
 			bool Inside = false;
 			bool OnRoad = IsOnRoadSurface(CamTargetEntity);
 

@@ -131,18 +131,128 @@ CMenuManager::PageDownList(bool playSoundOnSuccess)
 	}
 }
 
+static bool
+IsUpPressed(void)
+{
+	return CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown();
+}
+
+static bool
+IsDownPressed(void)
+{
+	return CPad::GetPad(0)->GetDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown();
+}
+
+static bool
+IsUseSkinSelected(int screen, int layer)
+{
+	return screen == MENUPAGE_SKIN_SELECT && layer == HOVEROPTION_USESKIN;
+}
+
+static bool
+IsDeleteBindingPressed(CMenuManager *menu)
+{
+	return CPad::GetPad(0)->GetBackspaceJustDown() && menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS && !menu->field_535;
+}
+
+static void
+ClickOnPage(CMenuManager *menuManager, bool &goBack)
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
+		switch (menuManager->m_nHoverOption) {
+			case HOVEROPTION_BACK:
+				goBack = true;
+				break;
+			case HOVEROPTION_PAGEUP:
+				menuManager->PageUpList(true);
+				break;
+			case HOVEROPTION_PAGEDOWN:
+				menuManager->PageDownList(true);
+				break;
+			case HOVEROPTION_USESKIN:
+				if (menuManager->m_nSkinsTotal > 0) {
+					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+					menuManager->m_pSelectedSkin = menuManager->m_pSkinListHead.nextSkin;
+					strcpy(CMenuManager::m_PrefsSkinFile, menuManager->m_aSkinName);
+					CWorld::Players[0].SetPlayerSkin(CMenuManager::m_PrefsSkinFile);
+					menuManager->SaveSettings();
+				}
+		}
+	}
+}
+
+static void
+CountRows(CMenuManager *menuManager)
+{
+	if (menuManager->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
+		menuManager->m_nTotalListRow = menuManager->m_nSkinsTotal;
+	}
+	if (menuManager->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
+		// GetNumOptionsCntrlConfigScreens would have been a better choice
+		menuManager->m_nTotalListRow = CMenuManager::m_ControlMethod == CONTROL_CLASSIC ? 30 : 25;
+		if (menuManager->m_nSelectedListRow > menuManager->m_nTotalListRow)
+			menuManager->m_nSelectedListRow = menuManager->m_nTotalListRow - 1;
+	}
+}
+
+static void
+GoToNextLayer(CMenuManager *menuManager)
+{
+	switch (menuManager->m_nCurrExLayer) {
+		case HOVEROPTION_BACK:
+		default:
+			menuManager->m_nCurrExLayer = HOVEROPTION_LIST;
+			break;
+		case HOVEROPTION_LIST:
+			menuManager->m_nCurrExLayer = HOVEROPTION_USESKIN;
+			break;
+		case HOVEROPTION_USESKIN:
+			menuManager->m_nCurrExLayer = HOVEROPTION_BACK;
+	}
+}
+
+static void
+SkipUseSkin(CMenuManager *menuManager)
+{
+	if (IsUseSkinSelected(menuManager->m_nCurrScreen, menuManager->m_nCurrExLayer) && strcmp(menuManager->m_aSkinName, CMenuManager::m_PrefsSkinFile) == 0) {
+		menuManager->m_nCurrExLayer = HOVEROPTION_BACK;
+	}
+	if ((menuManager->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) && (menuManager->m_nCurrExLayer == HOVEROPTION_USESKIN)) {
+		menuManager->m_nCurrExLayer = HOVEROPTION_BACK;
+	}
+}
+
+static void
+WaitForNewKeyInList(CMenuManager *menu)
+{
+	if (menu->m_nCurrExLayer == HOVEROPTION_LIST) {
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+		menu->m_bWaitingForNewKeyBind = true;
+		menu->m_bStartWaitingForKeyBind = true;
+		menu->m_bKeyChangeNotProcessed = true;
+		pControlEdit = &menu->m_KeyPressedCode;
+	}
+}
+
+static void
+PressHoveredScrollButton(CMenuManager *menu)
+{
+	switch (menu->m_nHoverOption) {
+		case HOVEROPTION_OVER_SCROLL_UP:
+			menu->m_nHoverOption = HOVEROPTION_CLICKED_SCROLL_UP;
+			break;
+		case HOVEROPTION_OVER_SCROLL_DOWN:
+			menu->m_nHoverOption = HOVEROPTION_CLICKED_SCROLL_DOWN;
+			break;
+		case HOVEROPTION_LIST:
+			menu->m_nHoverOption = HOVEROPTION_SKIN;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
-	if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-		m_nTotalListRow = m_nSkinsTotal;
-	}
-	if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-		// GetNumOptionsCntrlConfigScreens would have been a better choice
-		m_nTotalListRow = m_ControlMethod == CONTROL_CLASSIC ? 30 : 25;
-		if (m_nSelectedListRow > m_nTotalListRow)
-			m_nSelectedListRow = m_nTotalListRow - 1;
-	}
+	CountRows(this);
 
 #ifndef TIDY_UP_PBP
 	if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
@@ -150,14 +260,8 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 		optionSelected = true;
 	}
 #endif
-	if (CPad::GetPad(0)->GetBackspaceJustDown() && m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS && !field_535) {
-		if (m_nCurrExLayer == HOVEROPTION_LIST) {
-			m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			m_bWaitingForNewKeyBind = true;
-			m_bStartWaitingForKeyBind = true;
-			m_bKeyChangeNotProcessed = true;
-			pControlEdit = &m_KeyPressedCode;
-		}
+	if (IsDeleteBindingPressed(this)) {
+		WaitForNewKeyInList(this);
 	} else {
 		field_535 = false;
 	}
@@ -176,27 +280,12 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	if (CPad::GetPad(0)->GetTabJustDown()) {
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 		m_bShowMouse = false;
-		switch (m_nCurrExLayer) {
-			case HOVEROPTION_BACK:
-			default:
-				m_nCurrExLayer = HOVEROPTION_LIST;
-				break;
-			case HOVEROPTION_LIST:
-				m_nCurrExLayer = HOVEROPTION_USESKIN;
-				break;
-			case HOVEROPTION_USESKIN:
-				m_nCurrExLayer = HOVEROPTION_BACK;
-		}
-		if (((m_nCurrScreen == MENUPAGE_SKIN_SELECT) && (m_nCurrExLayer == HOVEROPTION_USESKIN)) && strcmp(m_aSkinName, m_PrefsSkinFile) == 0) {
-			m_nCurrExLayer = HOVEROPTION_BACK;
-		}
-		if ((m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) && (m_nCurrExLayer == HOVEROPTION_USESKIN)) {
-			m_nCurrExLayer = HOVEROPTION_BACK;
-		}
+		GoToNextLayer(this);
+		SkipUseSkin(this);
 	}
 
 	bool pressed = false;
-	if (CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown()) {
+	if (IsUpPressed()) {
 		m_bShowMouse = false;
 		pressed = true;
 	} else if (CPad::GetPad(0)->GetMouseWheelUpJustUp()) {
@@ -218,7 +307,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	}
 
 	pressed = false;
-	if (CPad::GetPad(0)->GetDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown()) {
+	if (IsDownPressed()) {
 		m_bShowMouse = false;
 		pressed = true;
 	} else if (CPad::GetPad(0)->GetMouseWheelDownJustDown()) {
@@ -293,39 +382,10 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	}
 #endif
 
-	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-		switch (m_nHoverOption) {
-			case HOVEROPTION_BACK:
-				goBack = true;
-				break;
-			case HOVEROPTION_PAGEUP:
-				PageUpList(true);
-				break;
-			case HOVEROPTION_PAGEDOWN:
-				PageDownList(true);
-				break;
-			case HOVEROPTION_USESKIN:
-				if (m_nSkinsTotal > 0) {
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-					m_pSelectedSkin = m_pSkinListHead.nextSkin;
-					strcpy(m_PrefsSkinFile, m_aSkinName);
-					CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-					SaveSettings();
-				}
-		}
-	}
+	ClickOnPage(this, goBack);
 
 	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-		switch (m_nHoverOption) {
-			case HOVEROPTION_OVER_SCROLL_UP:
-				m_nHoverOption = HOVEROPTION_CLICKED_SCROLL_UP;
-				break;
-			case HOVEROPTION_OVER_SCROLL_DOWN:
-				m_nHoverOption = HOVEROPTION_CLICKED_SCROLL_DOWN;
-				break;
-			case HOVEROPTION_LIST:
-				m_nHoverOption = HOVEROPTION_SKIN;
-		}
+		PressHoveredScrollButton(this);
 	} else if ((CPad::GetPad(0)->GetLeftMouseJustUp())
 		&& ((m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_UP || (m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_DOWN)))) {
 		m_nHoverOption = HOVEROPTION_NOT_HOVERING;

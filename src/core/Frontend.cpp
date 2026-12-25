@@ -345,6 +345,25 @@ CMenuManager::DisplaySlider(float x, float y, float mostLeftBarSize, float mostR
 }
 
 void
+CMenuManager::DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable)
+{
+	switch (m_nCurrScreen) {
+		case MENUPAGE_CONTROLLER_PC_OLD1:
+		case MENUPAGE_CONTROLLER_PC_OLD2:
+		case MENUPAGE_CONTROLLER_PC_OLD3:
+		case MENUPAGE_CONTROLLER_PC_OLD4:
+		case MENUPAGE_CONTROLLER_DEBUG:
+			if (m_bWaitingForNewKeyBind)
+				itemsAreSelectable = false;
+
+			DrawControllerScreenExtraText(nextYToUse - 8.0f, MENU_X_LEFT_ALIGNED(350), lineHeight);
+			break;
+		default:
+			break;
+	}
+}
+
+void
 CMenuManager::Draw()
 {
 	CFont::SetBackgroundOff();
@@ -572,20 +591,7 @@ CMenuManager::Draw()
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 #endif
 
-	switch (m_nCurrScreen) {
-		case MENUPAGE_CONTROLLER_PC_OLD1:
-		case MENUPAGE_CONTROLLER_PC_OLD2:
-		case MENUPAGE_CONTROLLER_PC_OLD3:
-		case MENUPAGE_CONTROLLER_PC_OLD4:
-		case MENUPAGE_CONTROLLER_DEBUG:
-			if (m_bWaitingForNewKeyBind)
-				itemsAreSelectable = false;
-
-			DrawControllerScreenExtraText(nextYToUse - 8.0f, MENU_X_LEFT_ALIGNED(350), lineHeight);
-			break;
-		default:
-			break;
-	}
+	DrawTextOfOldControlsPage(nextYToUse, lineHeight, itemsAreSelectable);
 
 	float usableLineHeight = lineHeight * 0.9f; // also height of biggest bar in slider
 	float smallestSliderBar = lineHeight * 0.1f;
@@ -1199,12 +1205,18 @@ CMenuManager::Draw()
 
 }
 
+static bool
+IsProgressScreen(int screen)
+{
+	return screen == MENUPAGE_LOADING_IN_PROGRESS ||
+	       screen == MENUPAGE_SAVING_IN_PROGRESS ||
+	       screen == MENUPAGE_DELETING;
+}
+
 int
 CMenuManager::FadeIn(int alpha)
 {
-	if (m_nCurrScreen == MENUPAGE_LOADING_IN_PROGRESS ||
-		m_nCurrScreen == MENUPAGE_SAVING_IN_PROGRESS ||
-		m_nCurrScreen == MENUPAGE_DELETING)
+	if (IsProgressScreen(m_nCurrScreen))
 		return alpha;
 
 	return Min(m_nMenuFadeAlpha, alpha);
@@ -1213,13 +1225,9 @@ CMenuManager::FadeIn(int alpha)
 bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 Alpha);
 void DoRWStuffEndOfFrame(void);
 
-void
-CMenuManager::MessageScreen(const char *text)
+static void
+DrawSplashScreen(CSprite2d *splash)
 {
-	CSprite2d *splash = LoadSplash(nil);
-	if (!DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
-		return;
-
 	CSprite2d::SetRecipNearClip();
 	CSprite2d::InitPerFrame();
 	CFont::InitPerFrame();
@@ -1227,13 +1235,29 @@ CMenuManager::MessageScreen(const char *text)
 
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
+}
 
+static void
+SetFontOfMessage(CMenuManager *menuManager)
+{
 	CFont::SetBackgroundOff();
 	CFont::SetPropOn();
 	CFont::SetJustifyOn();
 	CFont::SetBackGroundOnlyTextOn();
-	CFont::SetWrapx(SCREEN_WIDTH - StretchX(170.0f)); // unused
-	CFont::SetRightJustifyWrap(SCREEN_WIDTH - StretchX(170.0f)); // unused
+	CFont::SetWrapx(SCREEN_WIDTH - menuManager->StretchX(170.0f)); // unused
+	CFont::SetRightJustifyWrap(SCREEN_WIDTH - menuManager->StretchX(170.0f)); // unused
+}
+
+void
+CMenuManager::MessageScreen(const char *text)
+{
+	CSprite2d *splash = LoadSplash(nil);
+	if (!DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
+		return;
+
+	DrawSplashScreen(splash);
+
+	SetFontOfMessage(this);
 	CSprite2d::DrawRect(CRect(StretchX(120.0f), StretchY(150.0f), SCREEN_WIDTH - StretchX(120.0f), SCREEN_HEIGHT - StretchY(220.0f)), CRGBA(50, 50, 50, 210));
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 	CFont::SetCentreSize(SCREEN_SCALE_X(380.0f));

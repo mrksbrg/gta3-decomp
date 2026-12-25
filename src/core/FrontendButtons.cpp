@@ -491,6 +491,31 @@ ChangeSpeakers(CMenuManager *menu, int changeValueBy)
 	}
 }
 
+static bool
+HasPlainOptionSound(int option)
+{
+	return option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
+	       && option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
+	       && option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
+	       && option != MENUACTION_MOUSESENS && option != MENUACTION_SCREENRES
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	       && option != MENUACTION_CFO_SLIDER
+#endif
+	       ;
+}
+
+static bool
+IsLeftHeld(void)
+{
+	return CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetPedWalkLeftRight() < 0 || CPad::GetPad(0)->GetDPadLeft();
+}
+
+static bool
+IsRightHeld(void)
+{
+	return CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetPedWalkLeftRight() > 0 || CPad::GetPad(0)->GetDPadRight();
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -709,16 +734,7 @@ CMenuManager::ProcessButtonPresses(void)
 			}
 		} else if (option == MENUACTION_CHECKSAVE) {
 			PlaySoundOfSaveCheck(this);
-		} else if (option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
-			&& option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
-			&& option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
-			&& option != MENUACTION_MOUSESENS && option != MENUACTION_SCREENRES
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				&& option != MENUACTION_CFO_SLIDER
-#endif
-				)
-		{
-
+		} else if (HasPlainOptionSound(option)) {
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 		}
 
@@ -1070,13 +1086,13 @@ CMenuManager::ProcessButtonPresses(void)
 	int changeValueBy = 0;
 	bool decrease = false;
 	bool increase = assumeIncrease;
-	if (CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetPedWalkLeftRight() < 0 || CPad::GetPad(0)->GetDPadLeft()) {
+	if (IsLeftHeld()) {
 		static uint32 lastSliderDecrease = 0;
 		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderDecrease > 150) {
 			CheckSliderMovement(-1);
 			lastSliderDecrease = CTimer::GetTimeInMillisecondsPauseMode();
 		}
-	} else if (CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetPedWalkLeftRight() > 0 || CPad::GetPad(0)->GetDPadRight()) {
+	} else if (IsRightHeld()) {
 		static uint32 lastSliderIncrease = 0;
 		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderIncrease > 150) {
 			CheckSliderMovement(1);
