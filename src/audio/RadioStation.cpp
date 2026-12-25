@@ -28,6 +28,22 @@ IsLeavingCar(int32 State)
 	return State == PED_DRAG_FROM_CAR || State == PED_EXIT_CAR || State == PED_ARRESTED;
 }
 
+static bool8
+HasPlayerVehicleRadio()
+{
+	switch (FindPlayerVehicle()->GetModelIndex()) {
+	case MI_FIRETRUCK:
+	case MI_AMBULAN:
+	case MI_MRWHOOP:
+	case MI_PREDATOR:
+	case MI_TRAIN:
+	case MI_SPEEDER:
+	case MI_REEFER:
+	case MI_GHOST: return FALSE;
+	default: return TRUE;
+	}
+}
+
 bool8
 cMusicManager::PlayerInCar()
 {
@@ -45,17 +61,7 @@ cMusicManager::PlayerInCar()
 	if (FindPlayerVehicle()->GetStatus() == STATUS_WRECKED)
 		return FALSE;
 
-	switch (FindPlayerVehicle()->GetModelIndex()) {
-	case MI_FIRETRUCK:
-	case MI_AMBULAN:
-	case MI_MRWHOOP:
-	case MI_PREDATOR:
-	case MI_TRAIN:
-	case MI_SPEEDER:
-	case MI_REEFER:
-	case MI_GHOST: return FALSE;
-	default: return TRUE;
-	}
+	return HasPlayerVehicleRadio();
 }
 
 uint8
