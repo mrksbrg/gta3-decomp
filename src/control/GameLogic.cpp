@@ -108,6 +108,18 @@ RemovePlayerFromVehicle(CPlayerInfo &pPlayerInfo)
 	}
 }
 
+static void
+ClearSurroundings(CPlayerInfo &pPlayerInfo)
+{
+	CEventList::Initialise();
+#ifdef SCREEN_DROPLETS
+	ScreenDroplets::Initialise();
+#endif
+	CMessages::ClearMessages();
+	CCarCtrl::ClearInterestingVehicleList();
+	CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
+}
+
 void
 CGameLogic::Update()
 {
@@ -152,13 +164,7 @@ CGameLogic::Update()
 			}
 
 			RemovePlayerFromVehicle(pPlayerInfo);
-			CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-			ScreenDroplets::Initialise();
-#endif
-			CMessages::ClearMessages();
-			CCarCtrl::ClearInterestingVehicleList();
-			CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
+			ClearSurroundings(pPlayerInfo);
 			CRestart::FindClosestHospitalRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
 			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
 			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
@@ -201,13 +207,7 @@ CGameLogic::Update()
 			}
 
 			RemovePlayerFromVehicle(pPlayerInfo);
-			CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-			ScreenDroplets::Initialise();
-#endif
-			CMessages::ClearMessages();
-			CCarCtrl::ClearInterestingVehicleList();
-			CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
+			ClearSurroundings(pPlayerInfo);
 			CRestart::FindClosestPoliceRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
 			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
 			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
@@ -243,13 +243,7 @@ CGameLogic::Update()
 #endif
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
 			RemovePlayerFromVehicle(pPlayerInfo);
-			CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-			ScreenDroplets::Initialise();
-#endif
-			CMessages::ClearMessages();
-			CCarCtrl::ClearInterestingVehicleList();
-			CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
+			ClearSurroundings(pPlayerInfo);
 			CRestart::FindClosestPoliceRestartPoint(pPlayerInfo.GetPos(), &vecRestartPos, &fRestartFloat);
 			CRestart::OverridePoliceStationLevel = LEVEL_GENERIC;
 			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
