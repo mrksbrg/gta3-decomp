@@ -72,6 +72,15 @@ ChooseCruiseSpeed(CAutomobile* pVehicle, int carClass)
 }
 
 static void
+StartCruising(CAutomobile* pVehicle)
+{
+	pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
+	pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+}
+
+static void
 SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
 {
 	ChooseCruiseSpeed(pVehicle, carClass);
@@ -80,10 +89,7 @@ SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
 		pVehicle->AutoPilot.m_nCruiseSpeed *= 3;
 		pVehicle->AutoPilot.m_nCruiseSpeed /= 4;
 	}
-	pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
-	pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+	StartCruising(pVehicle);
 }
 
 static bool
