@@ -1722,6 +1722,37 @@ class Members(unittest.TestCase):
         secret = self.NEW.replace("MENU_X(3.0f)", "m_nSecret")
         self.assertEqual(self.look(was=was, new=secret, head=was.replace("\tint Fade", "\tvoid DrawRow();\n\tint Fade")), [("CMenu", "DrawRow", 14)])
 
+    def in_another_lane(self, head, was=None, function="CMenu::Draw", new=None):
+        """step.py's scope, with the header another lane's."""
+        import step
+        was = was or self.HEAD
+        texts = {"src/v/Menu.cpp": (self.OLD, new or self.NEW), "src/v/Menu.h": (was, head)}
+        members.SEEN.clear()
+        with mock.patch.object(step, "owners", lambda: {"src/v/Menu.cpp": "lap1", "src/v/Menu.h": "win"}), mock.patch.object(machine, "LANE", "lap1"), \
+                mock.patch.object(guard, "before_after", lambda f, base="HEAD": texts[f]), mock.patch.object(splits, "text_of", lambda f, tip=None: texts[f][1]), \
+                mock.patch.object(splits, "nearest", lambda f, own, tip=None: f), \
+                mock.patch.object(members, "look", lambda t, tip=None, source=None, look=members.look: look(t, lambda w, tip=None: {f: a for f, (_, a) in texts.items() if w in a}, lambda names: {}, source=source)), \
+                mock.patch.object(guard, "git", lambda *a: texts[a[1].split(":", 1)[1]][0] if a[1].startswith("HEAD:") else self.HEAD):
+            return {r: step.check_scope(r, function, sorted(texts)) for r in "CEDP"}
+
+    def test_the_header_of_another_lane(self):
+        add = lambda line, at=self.LINE, was=self.HEAD: was.replace(at, at + line)  # noqa: E731
+        got = self.in_another_lane(add("\tvoid DrawRow();\n"))
+        self.assertEqual((got["C"], got["E"]), (None, None))
+        self.assertIn("is win's", got["D"])
+        self.assertIn("is win's", got["P"])
+        # one that the campaign has added stands there already
+        was = add("\tvoid DrawFirst();\n")
+        self.assertIsNone(self.in_another_lane(add("\tvoid DrawRow();\n", "\tvoid DrawFirst();\n", was), was)["C"])
+        self.assertIn("directly after", self.in_another_lane(add("\tvoid DrawRow();\n", was=was), was)["C"])
+        for head in (add("\tvoid DrawRow();\n\tvoid DrawAll();\n"), add("\tvoid DrawRow(); // a row\n"), add("\t// a row\n\tvoid DrawRow();\n"),
+                     add("\tvoid DrawRow();\n").replace("int m_nRow", "long m_nRow"), add("\tvoid DrawRow();\n", "\tint Fade(int a);\n"),
+                     add("\tint m_nMore;\n"), add("\tvirtual void DrawRow();\n"), self.HEAD.replace(self.LINE, "\tvoid DrawRow();\n" + self.LINE),
+                     add("\tvoid DrawRow();\n", "\tvirtual void Update(void);\n"),
+                     add("\tvoid DrawRow();\n").replace("\tint m_nRow;\n", "").replace("\tint Fade(", "\tint m_nRow;\n\tint Fade(")):
+            for r, why in self.in_another_lane(head).items():
+                self.assertIn("is win's", why or "accepted", (r, head))
+
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_the_code_of_a_new_member_is_no_difference(self):
         see = lambda t: identical.compile_text(compiler(), "src/renderer/Sprite.cpp", t.encode())  # noqa: E731

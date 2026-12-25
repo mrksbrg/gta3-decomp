@@ -118,8 +118,12 @@ def check_scope(recipe, function, files):
     if recipe == "A" and own_of.get(home(function, files)) == machine.LANE:
         # callers must change with the function, in whose file ever they are
         foreign = [f for f in foreign if not only_calls(f)]
+    why = []
+    if recipe in ("C", "E"):  # a class may be another lane's, and get the one line that declares a helper
+        said = {f: members.foreign(f, files, function, guard.git("show", tested.SOURCE + ":" + f) or "") for f in foreign if f.endswith(".h")}
+        foreign, why = [f for f in foreign if said.get(f, "no header")], [w for w in said.values() if w]
     if foreign:
-        return "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
+        return "; ".join(why + [""]) + "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
     if recipe in MANY_FUNCTIONS:
         return None
     touched = set()
