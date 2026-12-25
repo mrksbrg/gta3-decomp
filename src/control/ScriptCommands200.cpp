@@ -75,6 +75,14 @@ StoreMissionVehicle(int handle, CVehicle *pCurrent)
 	}
 }
 
+static void
+DeleteScriptObject(CObject *pObj)
+{
+	CWorld::Remove(pObj);
+	CWorld::RemoveReferencesToDeletedObject(pObj);
+	delete pObj;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -351,9 +359,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CObject* pObj = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 		if (pObj){
-			CWorld::Remove(pObj);
-			CWorld::RemoveReferencesToDeletedObject(pObj);
-			delete pObj;
+			DeleteScriptObject(pObj);
 		}
 		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_OBJECT);
 		return 0;
