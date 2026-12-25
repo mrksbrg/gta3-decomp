@@ -936,6 +936,21 @@ ShowCrossHairWithMouse(bool &DrawCrossHairPC, int32 WeaponType, int32 Mode)
 }
 #endif
 
+static void
+SetFontOfMissionResult()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetBackGroundOnlyTextOff();
+
+	if (CGame::frenchGame || CGame::germanGame)
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
+
+	SetStyleOfMissionResult();
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1356,16 +1371,7 @@ void CHud::Draw()
 		// MissionCompleteFailedText
 		if (m_BigMessage[0][0]) {
 			if (BigMessageInUse[0] != 0.0f) {
-				CFont::SetJustifyOff();
-				CFont::SetBackgroundOff();
-				CFont::SetBackGroundOnlyTextOff();
-				
-				if (CGame::frenchGame || CGame::germanGame)
-					CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
-				else
-					CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
-				
-				SetStyleOfMissionResult();
+				SetFontOfMissionResult();
 
 				// Appearently sliding text in here was abandoned very early, since this text is centered now.
 #ifdef FIX_BUGS
