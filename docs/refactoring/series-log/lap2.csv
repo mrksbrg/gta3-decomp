@@ -414,3 +414,4 @@ lap2-412,src/renderer/HudDraw.cpp,smell smell Draw repeats how it draws the sigh
 lap2-413,src/entities/PhysicalImpact.cpp,smell smell ApplyCollision repeats how it works out the speed after a hit,2026-12-25 10:28,60245b3667,6.19,1,2026-12-25 10:28,b7cb1fbfb0,6.29,kept
 lap2-414,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-25 12:09,62a099d74d,7.65 6.42 8.38 8.85,6,2026-12-25 12:13,6b73d3486a,7.65 6.99 8.88 10.0,kept
 lap2-415,src/peds/PedFight.cpp,smell smell Fight has complex conditions,2026-12-25 12:19,bee35dd5f4,6.99,1,2026-12-25 12:19,e1a2d9417f,7.05,kept
+lap2-416,src/vehicles/CarHydraulics.cpp,smell smell HydraulicControl repeats how it places the line of a wheel,2026-12-25 12:26,50cd067625,8.11,,,,,open
