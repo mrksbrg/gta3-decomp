@@ -291,6 +291,16 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 10:49 NOT IDENTICAL `df6b6b728d2dc239085c4870f371431278dbf9f5` refactor(WaterLevel): simplify CWaterLevel::RenderWater: not the same code in src/renderer/WaterLevelRender.cpp: CWaterLevel::RenderWater differs
+- 2026-12-25 10:47 NOT IDENTICAL `4c8b15962691922cae4479785d02faead7213439` refactor(events): simplify HandleKeyDown: src/skel/events.cpp is new: only a split of one compiled file into itself and new ones can be compared
+- 2026-12-25 10:47 IDENTICAL `784a8f904f6e0ed2d6d35d08fc5a5815daed4b53` refactor(FrameUpdate): simplify FrameUpdateCallBackNonSkinned
+- 2026-12-25 10:47 NOT IDENTICAL `cbf9ed11de90e94d8f63a1fab0fe18bf139950fc` refactor(CollisionTestLine): simplify CCollision::TestLineBox: src/collision/CollisionTestLine.cpp is new: only a split of one compiled file into itself and new ones can be compared
+- 2026-12-25 10:47 IDENTICAL `21e1500a012253fe27ed502d668623e1b9d6e622` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema
+- 2026-12-25 10:47 NOT IDENTICAL `c7ed250c306a7949730e93b8c501146caa6f7065` refactor(sampman_oal): simplify cSampleManager::StartStreamedFile: not the same code in src/audio/sampman_oal.cpp: OpenStreamedFile is new; cSampleManager::StartStreamedFile differs
+- 2026-12-25 10:47 NOT IDENTICAL `4e62a065e6616c0be8563a9dae03980ea3f6dda0` refactor(GenericGameStorage): simplify GenericSave: not the same code in src/save/GenericGameStorage.cpp: FixSave differs; GenericSave differs
+- 2026-12-25 10:46 NOT IDENTICAL `22436213f02e767dbc9caa8ae5ae3aa73b3e6a49` refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999: not the same code in src/control/Script4Commands900.cpp: CRunningScript::ProcessCommands900To999 differs; ReadLowerCaseName is new
+- 2026-12-25 10:46 IDENTICAL `78ab23a809b4d7a776faa7cd0f5ac0fbf2e893a1` refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199
+- 2026-12-25 10:46 NOT IDENTICAL `c1d74a66d97f8f5ce2cb00832060354a2f208155` refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799: not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs
 - 2026-12-25 10:46 IDENTICAL `b1530ecc836879e6a2b15772ab49d40285cb3759` refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699
 - 2026-12-25 10:46 NOT IDENTICAL `79359918c4208dd78ae96b919c3361ce43be8288` refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199: src/control/Script6.cpp is new: only a split of one compiled file into itself and new ones can be compared
 - 2026-12-25 10:45 NOT IDENTICAL `e4f53281df0a1b72277bd00ef6185303bdf42cd0` refactor(sampman_oal): simplify cSampleManager::StartStreamedFile: not the same code in src/audio/sampman_oal.cpp: StartOrCloseStream is new; cSampleManager::StartStreamedFile differs
