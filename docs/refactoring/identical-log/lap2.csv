@@ -2589,3 +2589,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
