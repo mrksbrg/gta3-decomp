@@ -382,4 +382,4 @@ lap2-380,src/objects/ObjectDamage.cpp,smell ObjectDamage does everything in one 
 lap2-381,src/control/PathSearch.cpp,smell DoPathSearch does everything in one function,2026-12-25 05:44,f5c238e027,8.86,1,2026-12-25 05:45,aa637060d8,8.91,kept
 lap2-382,src/weapons/WeaponMelee.cpp,smell FireMelee does everything in one function,2026-12-25 05:45,13b4c12ab2,8.58,1,2026-12-25 05:45,f81991f559,8.6,kept
 lap2-383,src/peds/PedObjective.cpp,smell StealNearestCar nests too deeply,2026-12-25 05:46,f64b5c8139,3.59,0,2026-12-25 05:46,88ba96c38e,3.59,undone
-lap2-384,src/control/PathWander.cpp,smell FindNextNodeWandering does everything in one function,2026-12-25 05:47,3876b22518,9.09,,,,,open
+lap2-384,src/control/PathWander.cpp,smell FindNextNodeWandering does everything in one function,2026-12-25 05:47,3876b22518,9.09,1,2026-12-25 05:47,cbdcd46803,9.38,kept
