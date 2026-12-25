@@ -73,7 +73,7 @@ their whole result.
 | `src/audio/sampman_miles.cpp` | stands inside `AUDIO_MSS`; waits for a check that can compile it |
 | `src/peds/PedAttack.cpp`, `src/peds/PedStartAttack.cpp`, `src/peds/PedFight.cpp`, `src/peds/PedStartFight.cpp` | each has its own copy of `CheckForPedsOnGroundToAttack`; it waits for a step that lets them share one |
 | `src/vehicles/CarHit.cpp` | one helper for the four doors compiles differently, and it needs a new `struct` for its arguments |
-| `src/vehicles/CarHydraulics.cpp` | the blocks for the four wheels differ in two values, so one helper for them needs fault tests; larger parts take six or seven arguments |
+| `src/vehicles/CarHydraulics.cpp` | two helpers for the four wheels are in (8.09 to 8.16), shown by replayed lines; larger parts take six or seven arguments |
 | `src/weapons/WeaponProjectile.cpp` | a name for the camera modes in first person (8.54 to 9.24) compiles differently, and not all modes are executed |
 | `src/peds/PedStartFight.cpp`, `src/peds/PedFightStrike.cpp`, `src/peds/PedFormation.cpp` | what is left are conditions that only a comparison could name, and pairs of helpers that would look alike |
 | `src/vehicles/Heli.cpp`, `src/vehicles/Plane.cpp` | a split is blocked by random numbers or by names that only this file knows |
