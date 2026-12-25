@@ -37,6 +37,13 @@ ClearZoneNames()
 		memset(ZoneSfx[i].m_aName, 0, 8);
 }
 
+static void
+SetShoresideValeLabels()
+{
+	strcpy(SubZo2Label, "SUB_ZO2");
+	strcpy(SubZo3Label, "SUB_ZO3");
+}
+
 void
 cAudioManager::InitialisePoliceRadioZones()
 {
@@ -84,8 +91,7 @@ cAudioManager::InitialisePoliceRadioZones()
 
 #undef SETZONESFX
 
-	strcpy(SubZo2Label, "SUB_ZO2");
-	strcpy(SubZo3Label, "SUB_ZO3");
+	SetShoresideValeLabels();
 }
 
 void
