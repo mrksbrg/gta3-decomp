@@ -1489,3 +1489,15 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
 2026-12-25,,E,CCarAI::MellowOutChaseSpeed,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CCarAI::MakeWayForCarWithSiren,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,D,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: FloatPickupOnWater is new; CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickup::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,E,CPickups::GenerateNewOne,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickups::GenerateNewOne differs
+2026-12-25,,D,CPacManPickups::GeneratePMPickUps,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPacManPickups::GeneratePMPickUps differs
+2026-12-25,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CreateVehicleForPlayback is new; CReplay::PlayBackThisFrameInterpolation differs; CReplay::PlayBackThisFrameInterpolation is gone
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RestoreStuffFromMem differs; RestoreVehicles is new; CReplay::RestoreStuffFromMem is gone
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
+2026-12-25,,D,RenderCorona,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: RenderCorona differs
