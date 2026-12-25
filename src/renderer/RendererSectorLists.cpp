@@ -253,6 +253,13 @@ CRenderer::SortBIGBuildings(void)
 		}
 }
 
+static void
+MoveToFront(CPtrList *list, CPtrNode *node)
+{
+	list->RemoveNode(node);
+	list->InsertNode(node);
+}
+
 void
 CRenderer::SortBIGBuildingsForSectorList(CPtrList *list)
 {
@@ -262,8 +269,7 @@ CRenderer::SortBIGBuildingsForSectorList(CPtrList *list)
 	for(node = list->first; node; node = node->next){
 		ent = (CEntity*)node->item;
 		if(ent->bIsBIGBuilding){
-			list->RemoveNode(node);
-			list->InsertNode(node);
+			MoveToFront(list, node);
 		}
 	}
 }
