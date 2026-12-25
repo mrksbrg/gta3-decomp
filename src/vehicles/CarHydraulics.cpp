@@ -77,6 +77,13 @@ TakeSpecialColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normal
 	car->bUsingSpecialColModel = true;
 }
 
+static void
+LimitSuspensionChange(float *suspChange, int wheel)
+{
+if(suspChange[wheel] > 1.0f)
+	suspChange[wheel] = 1.0f;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -259,8 +266,7 @@ CAutomobile::HydraulicControl(void)
 			// Set suspension
 			CVector pos;
 			for(i = 0; i < 4; i++){
-				if(suspChange[i] > 1.0f)
-					suspChange[i] = 1.0f;
+				LimitSuspensionChange(suspChange, i);
 
 				float oldZ = specialColModel->lines[i].p1.z;
 				float upperLimit = suspChange[i]*(extendedUpperLimit-normalUpperLimit) + normalUpperLimit;
@@ -299,8 +305,7 @@ CAutomobile::HydraulicControl(void)
 			// Set suspension
 			CVector pos;
 			for(i = 0; i < 4; i++){
-				if(suspChange[i] > 1.0f)
-					suspChange[i] = 1.0f;
+				LimitSuspensionChange(suspChange, i);
 
 				float upperLimit = suspChange[i]*(normalUpperLimit-extendedUpperLimit) + extendedUpperLimit;
 				float springLength = suspChange[i]*(normalSpringLength-extendedSpringLength) + extendedSpringLength;
