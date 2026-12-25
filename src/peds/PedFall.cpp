@@ -36,10 +36,16 @@
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
+static bool
+IsUnableToFall(CPed *ped, uint8 evenIfNotInControl)
+{
+	return !ped->IsPedInControl() && (!evenIfNotInControl || ped->DyingOrDead());
+}
+
 void
 CPed::SetFall(int extraTime, AnimationId animId, uint8 evenIfNotInControl)
 {
-	if (!IsPedInControl() && (!evenIfNotInControl || DyingOrDead()))
+	if (IsUnableToFall(this, evenIfNotInControl))
 		return;
 
 	ClearLookFlag();

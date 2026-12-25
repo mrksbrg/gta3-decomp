@@ -1773,3 +1773,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,P,CPed::CanPedDriveOff,src/peds/PedRadio.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::Seek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,LeaveVehicle,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SetFall,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
