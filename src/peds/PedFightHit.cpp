@@ -61,6 +61,28 @@ FindHitByGunAnim(uint8 direction)
 	return shotAnim;
 }
 
+static void
+ReactToHit(CPed *ped, uint8 direction, uint8 unk, PedFightMoves frontMove)
+{
+	switch (direction) {
+		case 1:
+			ped->m_curFightMove = FIGHTMOVE_HITLEFT;
+			break;
+		case 2:
+			ped->m_curFightMove = FIGHTMOVE_HITBACK;
+			break;
+		case 3:
+			ped->m_curFightMove = FIGHTMOVE_HITRIGHT;
+			break;
+		default:
+			if (unk <= 5)
+				ped->m_curFightMove = frontMove;
+			else
+				ped->m_curFightMove = FIGHTMOVE_HITBIGSTEP;
+			break;
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -205,23 +227,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 					m_curFightMove = FIGHTMOVE_HITBODY;
 					break;
 				case HITLEVEL_HIGH:
-					switch (direction) {
-						case 1:
-							m_curFightMove = FIGHTMOVE_HITLEFT;
-							break;
-						case 2:
-							m_curFightMove = FIGHTMOVE_HITBACK;
-							break;
-						case 3:
-							m_curFightMove = FIGHTMOVE_HITRIGHT;
-							break;
-						default:
-							if (unk <= 5)
-								m_curFightMove = FIGHTMOVE_HITHEAD;
-							else
-								m_curFightMove = FIGHTMOVE_HITBIGSTEP;
-							break;
-					}
+					ReactToHit(this, direction, unk, FIGHTMOVE_HITHEAD);
 					break;
 				default:
 					switch (direction) {
