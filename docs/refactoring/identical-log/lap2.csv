@@ -2636,3 +2636,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPed::SetExitCar,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,

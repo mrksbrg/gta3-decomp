@@ -268,6 +268,12 @@ IsHoldingUpCamera(CAnimBlendAssociation *animAssoc)
 	return animAssoc && animAssoc->animId == ANIM_STD_IDLE_CAM;
 }
 
+static bool
+IsMovingHands(CAnimBlendAssociation *animAssoc)
+{
+	return animAssoc && animAssoc->animId == ANIM_STD_IDLE_HBHB;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -322,7 +328,7 @@ CPed::InvestigateEvent(void)
 						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
 						SetLookTimer(CGeneral::GetRandomNumberInRange(1500, 4000));
 
-					} else if (animAssoc && animAssoc->animId == ANIM_STD_IDLE_HBHB) {
+					} else if (IsMovingHands(animAssoc)) {
 						animAssoc->blendDelta = -8.0f;
 						animAssoc->flags |= ASSOC_DELETEFADEDOUT;
 						ChooseAnimAfterMovingHands(this, animToPlay, animGroup);
