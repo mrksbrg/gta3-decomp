@@ -151,3 +151,4 @@ src/peds/PedOnGround.cpp,src/peds/PedAttack.cpp,934fd9ea05
 src/peds/PedGuardObjective.cpp,src/peds/PedObjective.cpp,66f58b0f0d
 src/audio/sampman_milesMP3.h,src/audio/sampman_miles.cpp,6be3d87a17
 src/audio/sampman_milesStreams.cpp,src/audio/sampman_miles.cpp,6be3d87a17
+src/peds/PedCarObjective.cpp,src/peds/PedObjective.cpp,75027b0465
