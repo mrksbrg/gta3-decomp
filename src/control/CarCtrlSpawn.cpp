@@ -416,6 +416,13 @@ IsMovingAway(const CVector2D &speedDifference, const CVector2D &distance)
 	return speedDifference.x * distance.x + speedDifference.y * distance.y >= 0.0f;
 }
 
+static void
+SetPoliceCarOnDuty(CAutomobile *pVehicle)
+{
+	pVehicle->SetStatus((pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE) ? STATUS_SIMPLE : STATUS_PHYSICS);
+	pVehicle->ChangeLawEnforcerState(1);
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -647,8 +654,7 @@ CCarCtrl::GenerateOneRandomCar()
 		pVehicle->SetStatus(STATUS_SIMPLE);
 		break;
 	case COPS:
-		pVehicle->SetStatus((pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE) ? STATUS_SIMPLE : STATUS_PHYSICS);
-		pVehicle->ChangeLawEnforcerState(1);
+		SetPoliceCarOnDuty(pVehicle);
 		break;
 	default:
 		break;
