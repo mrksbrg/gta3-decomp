@@ -153,3 +153,4 @@ src/audio/sampman_milesMP3.h,src/audio/sampman_miles.cpp,6be3d87a17
 src/audio/sampman_milesStreams.cpp,src/audio/sampman_miles.cpp,6be3d87a17
 src/peds/PedCarObjective.cpp,src/peds/PedObjective.cpp,75027b0465
 src/peds/PedKillObjective.cpp,src/peds/PedObjective.cpp,5202e5c973
+src/peds/PedLeaveCarObjective.cpp,src/peds/PedObjective.cpp,1b276f90f1
