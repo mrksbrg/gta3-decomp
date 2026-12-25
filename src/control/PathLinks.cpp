@@ -589,6 +589,19 @@ WarnAboutDoubleRoads(CPathFind *paths)
 }
 #endif
 
+static void
+FinishCarPaths(CPathFind *paths, uint8 type)
+{
+	if(type == PATH_CAR){
+		SetNumberOfLanes(paths);
+	}
+
+	// Set flags for car nodes
+	if(type == PATH_CAR){
+		FindDeadEnds(paths);
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -663,14 +676,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		LinkToInternalNodes(this, type, objectpathinfo, oldNumPathNodes, i);
 	}
 
-	if(type == PATH_CAR){
-		SetNumberOfLanes(this);
-	}
-
-	// Set flags for car nodes
-	if(type == PATH_CAR){
-		FindDeadEnds(this);
-	}
+	FinishCarPaths(this, type);
 
 	// Remove isolated ped nodes
 	RemoveIsolatedPedNodes(this, type, oldNumPathNodes, oldNumLinks);
