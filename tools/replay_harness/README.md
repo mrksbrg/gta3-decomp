@@ -167,6 +167,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
     folder, never in the game's, and plays it; the player stands still (use it with 3000 frames and `armed`, which
     loads the weapons);
+    `phone`: every 420 frames another phone of the map rings as scripts let it, once, again and again or without a
+    message, and the player picks it up; once the player sits in a car beside it;
+    `firemen`: every 600 frames a fire truck with two men stands near two fires (once near one), and they get out;
+    some fires get another one beside them, and some are out before the men are there;
+    `fate=passenger`: as `fate`, always in a car that somebody else drives;
     `credits`: the credits of the end of the game run faster over the screen, every other time with the spaces of the
     Italian version and the bars of a cutscene (use it with 3000 frames).
     The settings file is never written and saves go to the run's own folder
