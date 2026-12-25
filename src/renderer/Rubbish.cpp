@@ -226,12 +226,6 @@ FindSpeedToCheck(float distSide, const CVector2D &size, float speed)
 	return distSide < size.x ? speed : speed*0.5f;
 }
 
-static bool
-IsMovingOverGround(CVehicle *veh)
-{
-	return Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f;
-}
-
 void
 CRubbish::StirUp(CVehicle *veh)
 {
@@ -240,7 +234,7 @@ CRubbish::StirUp(CVehicle *veh)
 
 	if(!IsNearCamera(veh))
 		return;
-	if(!IsMovingOverGround(veh))
+	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
 		return;
 	float speed = veh->GetMoveSpeed().Magnitude2D();
 	if(!(speed > 0.05f))
