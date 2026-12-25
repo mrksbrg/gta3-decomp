@@ -211,6 +211,22 @@ RestartCounterIfNarrow(bool8 narrowSoundRange, uint8 &iSound)
 		iSound = 21;
 }
 
+static void
+PlaySecondPedChannel(cAudioManager *audio, CWeapon *weapon, uint8 i, uint8 &iSound)
+{
+	audio->m_sQueueSample.m_nPan = 127;
+	audio->m_sQueueSample.m_nSampleIndex++;
+	if (audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] == SOUND_WEAPON_SHOT_FIRED &&
+	    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+		audio->m_sQueueSample.m_nCounter++;
+	else {
+		audio->m_sQueueSample.m_nCounter = iSound++;
+		if (iSound > 60)
+			iSound = 21;
+	}
+	audio->AddSampleToRequestedQueue();
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -710,16 +726,6 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		if (!stereo)
 			continue;
 
-		m_sQueueSample.m_nPan = 127;
-		m_sQueueSample.m_nSampleIndex++;
-		if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] == SOUND_WEAPON_SHOT_FIRED &&
-		    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-			m_sQueueSample.m_nCounter++;
-		else {
-			m_sQueueSample.m_nCounter = iSound++;
-			if (iSound > 60)
-				iSound = 21;
-		}
-		AddSampleToRequestedQueue();
+		PlaySecondPedChannel(this, weapon, i, iSound);
 	}
 }
