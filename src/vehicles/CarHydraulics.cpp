@@ -241,15 +241,6 @@ SetSuspensionLength(CAutomobile *car, int wheel, float springLength, float lineL
 	car->m_aSuspensionLineLength[wheel] = lineLength;
 }
 
-static void
-PlaceWheelLine(CColModel *colModel, int wheel, CVector &pos, float upperLimit, float lineLength)
-{
-	pos.z += upperLimit;
-	colModel->lines[wheel].p0 = pos;
-	pos.z -= lineLength;
-	colModel->lines[wheel].p1 = pos;
-}
-
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -300,7 +291,10 @@ CAutomobile::HydraulicControl(void)
 		for(i = 0; i < 4; i++){
 			wheelPositions[i] = GetWheelHeight(this, normalColModel, i);
 			mi->GetWheelPosn(i, pos);
-			PlaceWheelLine(specialColModel, i, pos, normalUpperLimit, normalLineLength);
+			pos.z += normalUpperLimit;
+			specialColModel->lines[i].p0 = pos;
+			pos.z -= normalLineLength;
+			specialColModel->lines[i].p1 = pos;
 			SetSuspensionLength(this, i, normalSpringLength, normalLineLength);
 
 			KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
@@ -337,7 +331,10 @@ CAutomobile::HydraulicControl(void)
 			for(i = 0; i < 4; i++){
 				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
-				PlaceWheelLine(specialColModel, i, pos, normalUpperLimit, normalLineLength);
+				pos.z += normalUpperLimit;
+				specialColModel->lines[i].p0 = pos;
+				pos.z -= normalLineLength;
+				specialColModel->lines[i].p1 = pos;
 				SetSuspensionLength(this, i, normalSpringLength, normalLineLength);
 
 				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
@@ -350,7 +347,10 @@ CAutomobile::HydraulicControl(void)
 			for(i = 0; i < 4; i++){
 				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
-				PlaceWheelLine(specialColModel, i, pos, extendedUpperLimit, extendedLineLength);
+				pos.z += extendedUpperLimit;
+				specialColModel->lines[i].p0 = pos;
+				pos.z -= extendedLineLength;
+				specialColModel->lines[i].p1 = pos;
 				SetSuspensionLength(this, i, extendedSpringLength, extendedLineLength);
 
 				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
