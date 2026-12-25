@@ -245,6 +245,15 @@ CPedIK::RotateHead(void)
 }
 #endif
 
+static void
+TakeOverHead(CPedIK *ik, RwMatrix *frameMat)
+{
+	if (!(ik->m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION)) {
+		ik->m_ped->m_pFrames[PED_HEAD]->flag |= AnimBlendFrameData::IGNORE_ROTATION;
+		ik->ExtractYawAndPitchLocal(frameMat, &ik->m_headOrient.yaw, &ik->m_headOrient.pitch);
+	}
+}
+
 bool
 CPedIK::LookInDirection(float targetYaw, float targetPitch)
 {
@@ -285,10 +294,7 @@ CPedIK::LookInDirection(float targetYaw, float targetPitch)
 		RwFrame *frame = m_ped->m_pFrames[PED_HEAD]->frame;
 		RwMatrix *frameMat = RwFrameGetMatrix(frame);
 
-		if (!(m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION)) {
-			m_ped->m_pFrames[PED_HEAD]->flag |= AnimBlendFrameData::IGNORE_ROTATION;
-			ExtractYawAndPitchLocal(frameMat, &m_headOrient.yaw, &m_headOrient.pitch);
-		}
+		TakeOverHead(this, frameMat);
 
 		RwMatrix *worldMat = RwMatrixCreate();
 		worldMat = GetWorldMatrix(RwFrameGetParent(frame), worldMat);
