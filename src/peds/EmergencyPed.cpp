@@ -254,6 +254,21 @@ WaitForAccident(CEmergencyPed *medic)
 	}
 }
 
+static void
+ComeNearPatient(CEmergencyPed *medic, const float &distToEmergency)
+{
+	if (medic->m_pRevivedPed->m_pFire) {
+		medic->bIsRunning = false;
+		medic->SetMoveState(PEDMOVE_STILL);
+	} else if (distToEmergency < 4.5f) {
+		medic->bIsRunning = false;
+		medic->SetMoveState(PEDMOVE_WALK);
+		if (IsNextToAccident(distToEmergency, medic->m_pAttendedAccident)) {
+			medic->m_nEmergencyPedState = EMERGENCY_PED_START_CPR;
+		}
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -352,16 +367,7 @@ CEmergencyPed::MedicAI(void)
 					bIsRunning = false;
 				}
 				if (distToEmergency < 5.0f) {
-					if (m_pRevivedPed->m_pFire) {
-						bIsRunning = false;
-						SetMoveState(PEDMOVE_STILL);
-					} else if (distToEmergency < 4.5f) {
-						bIsRunning = false;
-						SetMoveState(PEDMOVE_WALK);
-						if (IsNextToAccident(distToEmergency, m_pAttendedAccident)) {
-							m_nEmergencyPedState = EMERGENCY_PED_START_CPR;
-						}
-					}
+					ComeNearPatient(this, distToEmergency);
 				}
 				break;
 			case EMERGENCY_PED_START_CPR:
