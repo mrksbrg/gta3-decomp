@@ -471,4 +471,4 @@ lap2-469,src/renderer/HudDraw.cpp,smell smell CHud::Draw is long and nested,2026
 lap2-470,src/peds/PedGuardObjective.cpp,smell smell CPed::StandGuardAtSpot is long and nested,2026-12-25 21:37,682146b20d,9.24,1,2026-12-25 21:37,52a6d1c0aa,10.0,kept
 lap2-471,src/peds/PedReact.cpp,smell smell CPed::ReactToPointGun is long and nested,2026-12-25 21:37,15c188ebd3,9.09,2,2026-12-25 21:38,b8df6de801,10.0,kept
 lap2-472,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is long and nested,2026-12-25 21:39,f8052b8779,8.91,1,2026-12-25 21:39,0d1f1324a6,8.93,kept
-lap2-473,src/renderer/HudAfterFade.cpp,smell smell CHud::DrawAfterFade is long and nested,2026-12-25 21:40,b07b77945d,9.48,,,,,open
+lap2-473,src/renderer/HudAfterFade.cpp,smell smell CHud::DrawAfterFade is long and nested,2026-12-25 21:40,b07b77945d,9.48,1,2026-12-25 21:41,6ddc7b0182,10.0,kept
