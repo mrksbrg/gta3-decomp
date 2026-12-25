@@ -243,11 +243,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 }
 
 
-/*
-	CheckEAX3LP
-	Checks that the parameters in the EAX 3 Listener Properties structure are in-range
-*/
-bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
+static bool AreRoomLevelsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
 	if ( (lpEAX3LP->lRoom < EAXLISTENER_MINROOM) || (lpEAX3LP->lRoom > EAXLISTENER_MAXROOM) )
 		return false;
@@ -256,6 +252,18 @@ bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
 		return false;
 
 	if ( (lpEAX3LP->lRoomLF < EAXLISTENER_MINROOMLF) || (lpEAX3LP->lRoomLF > EAXLISTENER_MAXROOMLF) )
+		return false;
+
+	return true;
+}
+
+/*
+	CheckEAX3LP
+	Checks that the parameters in the EAX 3 Listener Properties structure are in-range
+*/
+bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
+{
+	if (!AreRoomLevelsInRange(lpEAX3LP))
 		return false;
 
 	if ( (lpEAX3LP->ulEnvironment < EAXLISTENER_MINENVIRONMENT) || (lpEAX3LP->ulEnvironment > EAXLISTENER_MAXENVIRONMENT) )
