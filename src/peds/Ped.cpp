@@ -589,11 +589,17 @@ IsHoldingGun(eWeaponType weapon)
 	return weapon != WEAPONTYPE_UNARMED && weapon != WEAPONTYPE_MOLOTOV && weapon != WEAPONTYPE_GRENADE;
 }
 
+static bool
+IsVehicleBeingLeftAtDoor(CVehicle *veh, uint32 door)
+{
+	return veh && veh->m_nGettingOutFlags && door;
+}
+
 void
 CPed::Idle(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (veh && veh->m_nGettingOutFlags && m_vehDoor) {
+	if (IsVehicleBeingLeftAtDoor(veh, m_vehDoor)) {
 
 		if (veh->m_nGettingOutFlags & GetCarDoorFlag(m_vehDoor)) {
 
