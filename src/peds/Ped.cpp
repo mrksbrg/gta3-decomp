@@ -279,22 +279,28 @@ CPed::CPed(uint32 pedType) : m_pedIK(this)
 	CPopulation::UpdatePedCount((ePedType)m_nPedType, false);
 }
 
+static void
+LeaveVehicleWhenDeleted(CPed *ped)
+{
+	uint8 door_flag = GetCarDoorFlag(ped->m_vehDoor);
+	if (ped->m_pMyVehicle->pDriver == ped)
+		ped->m_pMyVehicle->pDriver = nil;
+	else {
+		// FIX: Passenger counter now decreasing after removing ourself from vehicle.
+		ped->m_pMyVehicle->RemovePassenger(ped);
+	}
+	if (ped->m_nPedState == PED_EXIT_CAR || ped->m_nPedState == PED_DRAG_FROM_CAR)
+		ped->m_pMyVehicle->m_nGettingOutFlags &= ~door_flag;
+	ped->bInVehicle = false;
+	ped->m_pMyVehicle = nil;
+}
+
 CPed::~CPed(void)
 {
 	CWorld::Remove(this);
 	CRadar::ClearBlipForEntity(BLIP_CHAR, CPools::GetPedPool()->GetIndex(this));
 	if (InVehicle()){
-		uint8 door_flag = GetCarDoorFlag(m_vehDoor);
-		if (m_pMyVehicle->pDriver == this)
-			m_pMyVehicle->pDriver = nil;
-		else {
-			// FIX: Passenger counter now decreasing after removing ourself from vehicle.
-			m_pMyVehicle->RemovePassenger(this);
-		}
-		if (m_nPedState == PED_EXIT_CAR || m_nPedState == PED_DRAG_FROM_CAR)
-			m_pMyVehicle->m_nGettingOutFlags &= ~door_flag;
-		bInVehicle = false;
-		m_pMyVehicle = nil;
+		LeaveVehicleWhenDeleted(this);
 	} else if (EnteringCar()) {
 		QuitEnteringCar();
 	}
