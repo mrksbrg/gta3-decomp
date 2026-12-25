@@ -281,6 +281,27 @@ CanReuseLastGround(bool bValidGroundFound, const CVector &vecPos, CVector &LastT
 	return bValidGroundFound && IsAtLastTestCoors(vecPos, LastTestCoors);
 }
 
+static bool
+FindGroundForBump(CParticle *pParticle, tParticleSystemData *psystem, const CVector &vecPos)
+{
+	static float Z_Ground = 0.0f;
+	
+	if ( psystem->Flags & ZCHECK_BUMP_FIRST )
+	{
+		bool bZFound = false;
+
+		Z_Ground = CWorld::FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, (bool *)&bZFound);
+
+		if ( bZFound == false )
+			return false;
+
+		pParticle->m_fZGround = Z_Ground;
+	}
+	
+	pParticle->m_fZGround = Z_Ground;
+	return true;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -377,21 +398,8 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	if ( psystem->Flags & ZCHECK_BUMP )
 	{
-		static float Z_Ground = 0.0f;
-		
-		if ( psystem->Flags & ZCHECK_BUMP_FIRST )
-		{
-			bool bZFound = false;
-
-			Z_Ground = CWorld::FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, (bool *)&bZFound);
-
-			if ( bZFound == false )
-				return nil;
-
-			pParticle->m_fZGround = Z_Ground;
-		}
-		
-		pParticle->m_fZGround = Z_Ground;
+		if ( !FindGroundForBump(pParticle, psystem, vecPos) )
+			return nil;
 	}
 	
 	FinishParticle(type, pParticle, psystem, fSize);
