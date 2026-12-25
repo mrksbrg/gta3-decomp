@@ -3944,6 +3944,62 @@ class Gate(unittest.TestCase):
         self.assertEqual(gate.verdict([]), "UNPROTECTED")
 
 
+class ArgumentStructs(unittest.TestCase):
+    """fields.py: a new struct that only carries arguments is read as the arguments."""
+    OLD = "void\nf(CCar *car, int n)\n{\n\tif(car->Hit(LEFT, 2.0f))\n\t\tcar->Open(LEFT, DOOR_L);\n\tone();\n\tif(car->Hit(RIGHT, 2.0f))\n\t\tcar->Open(RIGHT, DOOR_R);\n}\n"
+    STRUCT = "struct CDoor\n{\n\tint32 part;\n\teDoors door;\n};\n\n"
+    HELPER = "static void\nhit(CCar *car, const CDoor &d, int n)\n{\n\tif(car->Hit(d.part, 2.0f))\n\t\tcar->Open(d.part, d.door);\n}\n\n"
+    CALLS = "void\nf(CCar *car, int n)\n{\n\thit(car, { LEFT, DOOR_L }, n);\n\tone();\n\thit(car, { RIGHT, DOOR_R }, n);\n}\n"
+
+    def differences(self, struct=None, helper=None, calls=None, old=None):
+        import logic
+        new = (struct or self.STRUCT) + (helper or self.HELPER) + (calls or self.CALLS)
+        with mock.patch.object(logic, "harmless", lambda *a: frozenset()):
+            return logic.check(["a.cpp"], texts_of={"a.cpp": (old or self.OLD, new)})
+
+    def test_the_same_step_is_followed(self):
+        import fields
+        self.assertEqual(self.differences(), [])
+        new = self.STRUCT + self.HELPER + self.CALLS
+        got = fields.apart(self.OLD, new)
+        self.assertEqual(got.count("\n"), new.count("\n"))  # every line where it was
+        self.assertIn("hit(CCar *car, int32 d__part, eDoors d__door, int n)", got)
+        self.assertNotIn("CDoor", got)
+
+    def test_planted_faults_are_found(self):
+        for a, b in (("{ RIGHT, DOOR_R }", "{ RIGHT, DOOR_L }"), ("{ RIGHT, DOOR_R }", "{ LEFT, DOOR_R }"), ("{ RIGHT, DOOR_R }", "{ RIGHT }")):
+            self.assertTrue(self.differences(calls=self.CALLS.replace(a, b)), b)
+        self.assertTrue(self.differences(helper=self.HELPER.replace("d.part, d.door", "d.door, d.part")))
+        self.assertTrue(self.differences(struct=self.STRUCT.replace("\tint32 part;\n\teDoors door;", "\teDoors door;\n\tint32 part;")))
+
+    def test_other_uses_are_not_followed(self):
+        import fields
+        new = self.STRUCT + self.HELPER + self.CALLS
+        for a, b in (("const CDoor &d", "CDoor &d"), ("const CDoor &d", "CDoor d"), ("Hit(d.part, 2.0f)", "Hit(g(d), 2.0f)"),
+                     ("{ LEFT, DOOR_L }", "{ next(), DOOR_L }"), ("{ LEFT, DOOR_L }", "{ i++, DOOR_L }"), ("{ LEFT, DOOR_L }", "kept"),
+                     ("\tone();", "\tCDoor kept = { LEFT, DOOR_L };"), ("\tone();", "\tvoid *p = hit;"), ("int32 part;", "int32 part[2];")):
+            self.assertIn(a, new)
+            self.assertEqual(fields.apart(self.OLD, new.replace(a, b)), new.replace(a, b), b)
+        self.assertEqual(fields.apart(self.OLD + "\n// x\nint CDoor;\n", new), new)  # the name was there
+        self.assertEqual(fields.apart(self.OLD + "void hit(int);\n", new), new)
+
+    def test_a_value_keeps_its_type(self):
+        import fields
+        seen = "void f(float x, int n, uint32 u, double y)\n{\n\tCVector pos;\n}\n"
+        for kind, value in (("int32", "CAR_DOOR"), ("uint8", "CAR_DOOR"), ("int32", "5"), ("int32", "0x1F"), ("bool", "true"), ("eDoors", "DOOR_L"),
+                            ("float", "0.5f"), ("float", "-1.0f"), ("float", "x"), ("uint32", "u"), ("CVector", "pos"), ("CPed *", "ped"), ("CPed *", "nil")):
+            self.assertTrue(fields.keeps(kind, value, seen), (kind, value))
+        for kind, value in (("float", "5"), ("float", "0.1"), ("float", "n"), ("float", "y"), ("float", "SIZE"), ("double", "0.5f"), ("double", "x"), ("uint32", "5"),
+                            ("uint32", "n"), ("int64", "n"), ("int32", "5u"), ("int32", "0.5"), ("float", "x*n"), ("CVector", "x")):
+            self.assertFalse(fields.keeps(kind, value, seen), (kind, value))
+
+    def test_an_enum_is_a_plain_field(self):
+        import replayed
+        left = lambda enum: replayed.outside("int a;\n", replayed.without_plain_structs("int a;\n", self.STRUCT + "int a;\n", lambda n: False, enum))  # noqa: E731
+        self.assertIsNone(left(lambda n: n == "eDoors"))
+        self.assertIsNotNone(left(lambda n: False))
+
+
 class FetchAtOnce(unittest.TestCase):
     """The watcher and a round fetch into the same refs: 2026-12-24 a round passed and was not published."""
     def fetch(self, *answers):
