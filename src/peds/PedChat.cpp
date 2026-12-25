@@ -87,6 +87,44 @@ IsNewSound(CPed *ped, uint16 audio)
 	return audio != ped->m_lastQueuedSound || audio == SOUND_PED_DEATH;
 }
 
+static bool
+IsHeardAtCameraSpeed(uint16 audio)
+{
+	if (TheCamera.m_CameraAverageSpeed > 1.65f) {
+#ifdef VC_PED_PORTS
+		if (audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND)
+#endif
+			return false;
+
+	} else if (TheCamera.m_CameraAverageSpeed > 1.25f) {
+		if (audio != SOUND_PED_DEATH &&
+#ifdef VC_PED_PORTS
+			audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND &&
+#endif
+			audio != SOUND_PED_TAXI_WAIT && audio != SOUND_PED_EVADE)
+			return false;
+
+	} else if (TheCamera.m_CameraAverageSpeed > 0.9f) {
+		switch (audio) {
+			case SOUND_PED_DEATH:
+#ifdef VC_PED_PORTS
+			case SOUND_PED_DAMAGE:
+			case SOUND_PED_HIT:
+			case SOUND_PED_LAND:
+#endif
+			case SOUND_PED_BURNING:
+			case SOUND_PED_FLEE_SPRINT:
+			case SOUND_PED_TAXI_WAIT:
+			case SOUND_PED_EVADE:
+			case SOUND_PED_ANNOYED_DRIVER:
+				break;
+			default:
+				return false;
+		}
+	}
+	return true;
+}
+
 void
 CPed::Say(uint16 audio)
 {
@@ -113,38 +151,8 @@ CPed::Say(uint16 audio)
 		if (TheCamera.GetPosition().z + 3.0f < GetPosition().z)
 			return;
 
-		if (TheCamera.m_CameraAverageSpeed > 1.65f) {
-#ifdef VC_PED_PORTS
-			if (audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND)
-#endif
-				return;
-
-		} else if (TheCamera.m_CameraAverageSpeed > 1.25f) {
-			if (audio != SOUND_PED_DEATH &&
-#ifdef VC_PED_PORTS
-				audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND &&
-#endif
-				audio != SOUND_PED_TAXI_WAIT && audio != SOUND_PED_EVADE)
-				return;
-
-		} else if (TheCamera.m_CameraAverageSpeed > 0.9f) {
-			switch (audio) {
-				case SOUND_PED_DEATH:
-#ifdef VC_PED_PORTS
-				case SOUND_PED_DAMAGE:
-				case SOUND_PED_HIT:
-				case SOUND_PED_LAND:
-#endif
-				case SOUND_PED_BURNING:
-				case SOUND_PED_FLEE_SPRINT:
-				case SOUND_PED_TAXI_WAIT:
-				case SOUND_PED_EVADE:
-				case SOUND_PED_ANNOYED_DRIVER:
-					break;
-				default:
-					return;
-			}
-		}
+		if (!IsHeardAtCameraSpeed(audio))
+			return;
 	}
 
 	if (audio < m_queuedSound) {
