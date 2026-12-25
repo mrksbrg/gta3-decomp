@@ -91,12 +91,7 @@ IsAnyFirstPersonMode(int16 mode)
 	       mode == CCam::MODE_SNIPER ||
 	       mode == CCam::MODE_ROCKETLAUNCHER ||
 	       mode == CCam::MODE_M16_1STPERSON ||
-	       mode == CCam::MODE_SNIPER_RUNABOUT ||
-	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	       mode == CCam::MODE_HELICANNON_1STPERSON;
+	       IsRunaboutOrHelicannonMode(mode);
 }
 
 static bool
