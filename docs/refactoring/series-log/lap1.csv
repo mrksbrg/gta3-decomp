@@ -185,3 +185,4 @@ lap1-179,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 14:45,28b
 lap1-180,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-25 14:54,3c4645b5dd,3.82,7,2026-12-25 15:07,841203b6c8,4.03,kept
 lap1-181,src/peds/CivilianPed.cpp,function CCivilianPed::ProcessControl,2026-12-25 15:22,f471b203e1,4.4,5,2026-12-25 15:23,d33f49486b,4.49,kept
 lap1-182,src/control/TrafficLights.cpp,function CTrafficLights::ScanForLightsOnMap,2026-12-25 15:25,c1c3c814fc,6.58,2,2026-12-25 15:26,436f823eac,6.78,kept
+lap1-183,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-25 16:20,d4aba5df78,7.66,,,,,open
