@@ -4300,6 +4300,31 @@ class Names(unittest.TestCase):
             self.assertTrue(self.go("Use(Roll)", "Use(CPed::Roll)", p=p))
 
 
+class NeverTogether(unittest.TestCase):
+    """A type name that a file of another sound system has, too."""
+    H = "#pragma once\n\nstruct tEntry\n{\n\tint a;\n};\n"
+    A = "#include \"common.h\"\n#ifdef AUDIO_OAL\n#include \"x.h\"\nvoid f(void) {}\n#endif\n"
+    B = "#define W\n#ifdef AUDIO_MSS\nstruct tEntry\n{\n\tfloat b;\n};\n#endif\n"
+
+    def go(self, a=None, b=None, other="src/b.cpp", second=None):
+        import splits
+        parts = {"src/a.cpp": self.A if a is None else a, "src/a2.cpp": second or self.A}
+        there = {"src/x.h": self.H, other: self.B if b is None else b}
+        return splits.elsewhere("src/x.h", self.H, parts, None, lambda w, tip: {f: t for f, t in there.items() if w in t}, ["src/x.h"])
+
+    def test_it(self):
+        self.assertIsNone(self.go())
+        swap = lambda t: t.replace("OAL", "?").replace("MSS", "OAL").replace("?", "MSS")  # noqa: E731
+        self.assertIsNone(self.go(swap(self.A), swap(self.B), second=swap(self.A)))
+        self.assertIsNone(self.go(b=self.B + "/* struct\n */\n"))
+        for why, kw in (("no #if", dict(b=self.B.replace("#ifdef AUDIO_MSS\n", "").replace("#endif\n", ""))), ("the same setting", dict(b=self.B.replace("MSS", "OAL"))),
+                        ("not whole", dict(b="int n;\n" + self.B)), ("behind it", dict(b=self.B + "int n;\n")), ("in the #else", dict(b=self.B.replace("#ifdef AUDIO_MSS\n", "#ifdef AUDIO_MSS\n#else\n"))),
+                        ("#ifndef", dict(b=self.B.replace("ifdef", "ifndef"))), ("another setting", dict(b=self.B.replace("AUDIO_MSS", "RW_GL3"))), ("a header", dict(other="src/b.h")),
+                        ("ours not whole", dict(a="int n;\n" + self.A)), ("one of ours not", dict(second="void g(void) {}\n")), ("ours has nothing", dict(a="")),
+                        ("both, ours in the other's too", dict(a=self.A.replace("void f(void) {}", "#ifdef AUDIO_MSS\nvoid f(void) {}\n#endif")))):
+            self.assertIn("tEntry is declared in", self.go(**kw) or "", why)
+
+
 class IfAndElse(unittest.TestCase):
     """`if(c) A` and `if(!c) B` against `if(c) A else B`: Graph.paired()."""
     TWO = "void\nf(P *q, int n)\n{\n\tP *c = q->first;\n\tif(c){\n\t\tone(c->a);\n\t\tc->a = 1;\n\t}\n\tif(!c)\n\t\ttwo(n);\n\tthree(n);\n}\n"
