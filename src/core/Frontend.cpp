@@ -440,6 +440,12 @@ HasText(int action, const char *name)
 	return action != MENUACTION_LABEL && name[0] != '\0';
 }
 
+static bool
+IsSaveSlot(int saveSlot)
+{
+	return saveSlot >= SAVESLOT_1 && saveSlot <= SAVESLOT_8;
+}
+
 void
 CMenuManager::Draw()
 {
@@ -720,7 +726,7 @@ CMenuManager::Draw()
 			wchar *rightText = nil;
 			wchar *leftText;
 
-			if (aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot >= SAVESLOT_1 && aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot <= SAVESLOT_8) {
+			if (IsSaveSlot(aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot)) {
 				GetTextsOfSavedGame(i, leftText, rightText);
 			} else {
 				leftText = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName);
