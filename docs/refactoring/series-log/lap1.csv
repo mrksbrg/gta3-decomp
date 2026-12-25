@@ -186,4 +186,4 @@ lap1-180,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-25 14:54,3c46
 lap1-181,src/peds/CivilianPed.cpp,function CCivilianPed::ProcessControl,2026-12-25 15:22,f471b203e1,4.4,5,2026-12-25 15:23,d33f49486b,4.49,kept
 lap1-182,src/control/TrafficLights.cpp,function CTrafficLights::ScanForLightsOnMap,2026-12-25 15:25,c1c3c814fc,6.58,2,2026-12-25 15:26,436f823eac,6.78,kept
 lap1-183,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-25 16:20,d4aba5df78,7.66,1,2026-12-25 16:22,1567cf70e1,7.66,undone
-lap1-184,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 16:31,0070da54e0,3.72,,,,,open
+lap1-184,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 16:31,0070da54e0,3.72,4,2026-12-25 16:31,d6a28f71e4,3.75,kept
