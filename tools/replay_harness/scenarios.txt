@@ -126,3 +126,33 @@ freeroam,armed,floor
 # Passengers who change seats to make room for one more.
 freeroam,car=taxi,seats
 # leave out: s87_seed2 s87_seed3 s88_seed2 s88_seed3
+# The driver of a low car pulls the door shut, which stands open.
+freeroam,car=cheetah,rolldoor
+# Peds hit by a car from the right, from the left, straight and with its front up, and by a train.
+freeroam,runover
+# Objects that a car breaks in every way that the game knows.
+freeroam,smash
+# A sniper's bullets that hit a ped, the same ped once more, a car and an object.
+freeroam,bullets
+# Road blocks of the police, the SWAT, the FBI and the army.
+freeroam,car=taxi,roadblocks
+# The player hits peds with bare hands, with and without adrenaline.
+freeroam,adrenaline
+# Peds get into vans, buses and cars whose doors stand open, on both sides.
+freeroam,opendoors
+# A pistol shoots at a ped that lies dead, a shotgun at an object.
+freeroam,shots
+# Loose objects scrape along peds, and mission peds walk into each other.
+freeroam,rub,meet
+# Peds fight with bare hands, with and without an order, near others who stand, lie or are dead.
+freeroam,brawl
+# leave out: s89_seed2 s89_seed3 s90_seed2 s90_seed3 s91_seed2 s91_seed3 s92_seed2 s92_seed3 s93_seed2 s93_seed3 s94_seed2 s94_seed3 s95_seed2 s95_seed3 s96_seed2 s96_seed3 s97_seed2 s97_seed3 s98_seed2 s98_seed3
+# The scene editor of the debug menu: makes, saves, loads and plays a movie.
+freeroam,armed,scene
+# leave out: s99_seed2 s99_seed3
+# The credits, also with the spaces of the Italian version.
+freeroam,credits
+# leave out: s100_seed2 s100_seed3
+# Pages of the menu that cannot be opened any more, and every value of every setting.
+freeroam,menu=rare
+# leave out: s101_seed2 s101_seed3
