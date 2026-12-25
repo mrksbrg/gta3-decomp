@@ -7,6 +7,15 @@
 #include "main.h"
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static bool
+IsWithinDistance2D(const CVector &pos, float X, float Y, float dX, float dY)
+{
+	return X - dX <= pos.x &&
+		X + dX >= pos.x &&
+		Y - dY <= pos.y &&
+		Y + dY >= pos.y;
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -65,18 +74,12 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		if (!decided) {
 			bool in_area;
 			if (b3D) {
-				in_area = X - dX <= pos.x &&
-					X + dX >= pos.x &&
-					Y - dY <= pos.y &&
-					Y + dY >= pos.y &&
+				in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 					Z - dZ <= pos.z &&
 					Z + dZ >= pos.z;
 			}
 			else {
-				in_area = X - dX <= pos.x &&
-					X + dX >= pos.x &&
-					Y - dY <= pos.y &&
-					Y + dY >= pos.y;
+				in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 			}
 			result = false;
 			if (in_area) {
@@ -160,18 +163,12 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		result = false;
 		if (in_area) {
@@ -244,18 +241,12 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		result = false;
 		if (in_area) {
@@ -327,18 +318,12 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		result = false;
 		if (in_area) {
