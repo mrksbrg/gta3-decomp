@@ -629,6 +629,33 @@ ArrestOrGiveUp(CCopPed *cop, CPlayerPed *player)
 	}
 }
 
+static bool
+RemoveIfNotSeen(CCopPed *cop)
+{
+	bool dontShoot = false;
+	if (cop->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(cop)) {
+		if (((CTimer::GetFrameCounter() + cop->m_randomSeed) & 0x1F) == 17) {
+			CEntity *foundBuilding = nil;
+			CColPoint foundCol;
+			CVector lookPos = cop->GetPosition() + CVector(0.0f, 0.0f, 0.7f);
+			CVector camPos = TheCamera.GetGameCamPosition();
+			CWorld::ProcessLineOfSight(camPos, lookPos, foundCol, foundBuilding,
+				true, false, false, false, false, false, false);
+
+			// He's at least 15.0 far, in disabled zone, collided into somewhere (that's why m_bStopAndShootDisabledZone set),
+			// and now has building on front of him. He's stupid, we don't need him.
+			if (foundBuilding) {
+				cop->FlagToDestroyWhenNextProcessed();
+				dontShoot = true;
+			}
+		}
+	} else {
+		cop->FlagToDestroyWhenNextProcessed();
+		dontShoot = true;
+	}
+	return dontShoot;
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -753,27 +780,7 @@ CCopPed::ProcessControl(void)
 	if (!m_bStopAndShootDisabledZone)
 		return;
 
-	bool dontShoot = false;
-	if (GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(this)) {
-		if (((CTimer::GetFrameCounter() + m_randomSeed) & 0x1F) == 17) {
-			CEntity *foundBuilding = nil;
-			CColPoint foundCol;
-			CVector lookPos = GetPosition() + CVector(0.0f, 0.0f, 0.7f);
-			CVector camPos = TheCamera.GetGameCamPosition();
-			CWorld::ProcessLineOfSight(camPos, lookPos, foundCol, foundBuilding,
-				true, false, false, false, false, false, false);
-
-			// He's at least 15.0 far, in disabled zone, collided into somewhere (that's why m_bStopAndShootDisabledZone set),
-			// and now has building on front of him. He's stupid, we don't need him.
-			if (foundBuilding) {
-				FlagToDestroyWhenNextProcessed();
-				dontShoot = true;
-			}
-		}
-	} else {
-		FlagToDestroyWhenNextProcessed();
-		dontShoot = true;
-	}
+	bool dontShoot = RemoveIfNotSeen(this);
 
 	if (!dontShoot) {
 		bStopAndShoot = true;
