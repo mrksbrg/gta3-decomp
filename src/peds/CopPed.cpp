@@ -317,6 +317,25 @@ CCopPed::ScanForCrimes(void)
 	}
 }
 
+static void
+ShootFromRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
+{
+	CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(cop->GetWeapon()->m_eWeaponType);
+	CVector gunPos = weaponInfo->m_vecFireOffset;
+	cop->TransformToNode(gunPos, PED_HANDR);
+
+	CColPoint foundCol;
+	CEntity *foundEnt;
+	if (!CWorld::ProcessLineOfSight(gunPos, playerOrHisVeh->GetPosition(), foundCol, foundEnt,
+		false, true, false, false, true, false, false)
+		|| foundEnt && foundEnt == playerOrHisVeh) {
+		cop->SetWeaponLockOnTarget(playerOrHisVeh);
+		cop->SetAttack(playerOrHisVeh);
+		cop->SetShootTimer(CGeneral::GetRandomNumberInRange(500, 1000));
+	}
+	cop->SetAttackTimer(CGeneral::GetRandomNumberInRange(200, 300));
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -493,20 +512,7 @@ CCopPed::CopAI(void)
 				}
 			} else {
 				if (m_fDistanceToTarget < weaponRange) {
-					CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-					CVector gunPos = weaponInfo->m_vecFireOffset;
-					TransformToNode(gunPos, PED_HANDR);
-
-					CColPoint foundCol;
-					CEntity *foundEnt;
-					if (!CWorld::ProcessLineOfSight(gunPos, playerOrHisVeh->GetPosition(), foundCol, foundEnt,
-						false, true, false, false, true, false, false)
-						|| foundEnt && foundEnt == playerOrHisVeh) {
-						SetWeaponLockOnTarget(playerOrHisVeh);
-						SetAttack(playerOrHisVeh);
-						SetShootTimer(CGeneral::GetRandomNumberInRange(500, 1000));
-					}
-					SetAttackTimer(CGeneral::GetRandomNumberInRange(200, 300));
+					ShootFromRoadblock(this, playerOrHisVeh);
 				}
 				SetMoveState(PEDMOVE_STILL);
 			}
