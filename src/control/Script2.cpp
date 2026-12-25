@@ -51,6 +51,16 @@ CreateAudioScriptObject(void)
 	return obj;
 }
 
+static float
+CollectRestartPoint(CRunningScript *script, CVector &pos)
+{
+	script->CollectParameters(&script->m_nIp, 4);
+	pos = *(CVector*)&ScriptParams[0];
+	float angle = *(float*)&ScriptParams[3];
+	PutOnGroundIfNoHeight(pos);
+	return angle;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -422,28 +432,22 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	case COMMAND_ADD_HOSPITAL_RESTART:
 	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		float angle = *(float*)&ScriptParams[3];
-		PutOnGroundIfNoHeight(pos);
+		CVector pos;
+		float angle = CollectRestartPoint(this, pos);
 		CRestart::AddHospitalRestartPoint(pos, angle);
 		return 0;
 	}
 	case COMMAND_ADD_POLICE_RESTART:
 	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		float angle = *(float*)&ScriptParams[3];
-		PutOnGroundIfNoHeight(pos);
+		CVector pos;
+		float angle = CollectRestartPoint(this, pos);
 		CRestart::AddPoliceRestartPoint(pos, angle);
 		return 0;
 	}
 	case COMMAND_OVERRIDE_NEXT_RESTART:
 	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		float angle = *(float*)&ScriptParams[3];
-		PutOnGroundIfNoHeight(pos);
+		CVector pos;
+		float angle = CollectRestartPoint(this, pos);
 		CRestart::OverrideNextRestart(pos, angle);
 		return 0;
 	}
