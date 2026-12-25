@@ -362,6 +362,17 @@ RevivePatient(CEmergencyPed *medic)
 	medic->m_pRevivedPed->m_pCollidingEntity = nil;
 }
 
+static void
+ReactToThreat(CEmergencyPed *medic)
+{
+	if (((CPed*)medic->m_threatEntity)->GetWeapon()->IsTypeMelee()) {
+		medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, medic->m_threatEntity);
+	} else {
+		medic->SetFlee(medic->m_threatEntity, 6000);
+		medic->Say(SOUND_PED_FLEE_SPRINT);
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -369,12 +380,7 @@ CEmergencyPed::MedicAI(void)
 	if (!bInVehicle && IsPedInControl()) {
 		ScanForThreats();
 		if (IsThreatenedByPlayer(this)) {
-			if (((CPed*)m_threatEntity)->GetWeapon()->IsTypeMelee()) {
-				SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-			} else {
-				SetFlee(m_threatEntity, 6000);
-				Say(SOUND_PED_FLEE_SPRINT);
-			}
+			ReactToThreat(this);
 			return;
 		}
 	}
