@@ -436,6 +436,12 @@ PutCarOnGround(CAutomobile *pVehicle, CVector &finalPosition, float groundZ)
 	pVehicle->SetPosition(finalPosition);
 }
 
+static void
+SetTrafficMultiplier(CPlayerInfo *pPlayer, const CZoneInfo &zone)
+{
+	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -445,7 +451,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CVector2D vecPlayerSpeed = FindPlayerSpeed();
 	CZoneInfo zone;
 	CTheZones::GetZoneInfoForTimeOfDay(&vecTargetPos, &zone);
-	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
+	SetTrafficMultiplier(pPlayer, zone);
 	if (NumRandomCars >= pPlayer->m_nTrafficMultiplier * CarDensityMultiplier * CIniFile::CarNumberMultiplier)
 		return;
 	if (AreAllAllowedCarsInUse())
