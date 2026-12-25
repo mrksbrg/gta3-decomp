@@ -916,6 +916,12 @@ SetupBigBuildingModel(CEntity *ent, CSimpleModelInfo *mi, float dist)
 	return VIS_INVISIBLE;
 }
 
+static bool
+IsHiddenBelowNearDistance(float dist, CSimpleModelInfo *mi, CSimpleModelInfo *nonLOD)
+{
+	return dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE && IsNonLODDrawnInstead(nonLOD);
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -940,7 +946,7 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 	// Find out whether to draw below near distance.
 	// This is only the case if there is a non-LOD which is either not
 	// loaded or not completely faded in yet.
-	if(dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE && IsNonLODDrawnInstead(nonLOD))
+	if(IsHiddenBelowNearDistance(dist, mi, nonLOD))
 		return VIS_INVISIBLE;
 
 	return SetupBigBuildingModel(ent, mi, dist);
