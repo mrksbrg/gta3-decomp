@@ -73,6 +73,10 @@
 #include "Text.h"
 #include "RoadBlocks.h"
 #include "BulletInfo.h"
+#include "Fire.h"
+#include "EmergencyPed.h"
+#include "CarAI.h"
+#include "AnimManager.h"
 
 #include "TxdStore.h"
 #include "Garages.h"
@@ -557,6 +561,18 @@ static bool gScene;
 // "credits": those at the end of the game
 static bool gCredits;
 
+// "phone": what the phones of scripts do
+static bool gPhones;
+static void HashPhones(Hasher &hs);
+
+// "firemen": what firemen do at a fire
+static bool gFiremen;
+static void HashFiremen(Hasher &hs);
+
+// "fate=passenger": who sits where
+static bool gFatePassenger;
+static void HashSeats(Hasher &hs);
+
 // "obbe": what the cinematic camera answers
 static Hasher gObbeHash;
 static bool gObbe;
@@ -618,6 +634,12 @@ HashWorld(void)
 		hs.U64(gCubeHash.h);
 	if(gSeats)
 		hs.U64(gSeatHash.h);
+	if(gPhones)
+		HashPhones(hs);
+	if(gFiremen)
+		HashFiremen(hs);
+	if(gFatePassenger)
+		HashSeats(hs);
 	if(gScene)
 		HashScene(hs);
 	if(gCredits)
@@ -2243,6 +2265,48 @@ static const struct Fate {
 	{ FATE_ARREST, true, 6, false, false }
 };
 
+// "fate=passenger": the same in a car that somebody else drives.
+static const Fate aPassengerFates[] = {
+	{ FATE_DEATH, true, 0, false, false },
+	{ FATE_ARREST, true, 2, false, false },
+	{ FATE_FAIL, true, 0, false, false },
+	{ FATE_DEATH, true, 3, true, true },
+	{ FATE_ARREST, true, 5, true, false }
+};
+
+static void
+HashSeats(Hasher &hs)
+{
+	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++){
+		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(i);
+		if(veh == nil)
+			continue;
+		hs.I32(i);
+		hs.I32(EntityRef(veh->pDriver));
+		hs.I32(veh->m_nNumPassengers);
+		for(int32 j = 0; j < veh->m_nNumMaxPassengers; j++)
+			hs.I32(EntityRef(veh->pPassengers[j]));
+	}
+}
+
+static void
+MakePlayerPassenger(CPlayerPed *player)
+{
+	CVehicle *veh = player->m_pMyVehicle;
+	CPed *driver = CPopulation::AddPedInCar(veh);
+	if(driver == nil)
+		return;
+	veh->pDriver = driver;
+	driver->m_pMyVehicle = veh;
+	driver->m_pMyVehicle->RegisterReference((CEntity**)&driver->m_pMyVehicle);
+	driver->bInVehicle = true;
+	driver->SetPedState(PED_DRIVING);
+	veh->AddPassenger(player);
+	veh->AutoPilot.m_nCarMission = MISSION_NONE;
+	veh->AutoPilot.m_nCruiseSpeed = 0;
+	veh->SetStatus(STATUS_PHYSICS);
+}
+
 static void
 AddRestartPoints(void)
 {
@@ -2281,10 +2345,14 @@ UpdateFate(void)
 	if(!gFateDue || player == nil || info.m_WBState != WBSTATE_PLAYING || !player->IsPedInControl() && !player->InVehicle())
 		return;
 
-	const Fate &fate = aFates[gFateNo % ARRAY_SIZE(aFates)];
+	const Fate &fate = gFatePassenger ? aPassengerFates[gFateNo % ARRAY_SIZE(aPassengerFates)] : aFates[gFateNo % ARRAY_SIZE(aFates)];
 	if(fate.inCar && !player->bInVehicle){
 		ScenarioCar("taxi");
 		return; // and the rest in the next frame
+	}
+	if(gFatePassenger && player->m_pMyVehicle->pDriver == player){
+		MakePlayerPassenger(player);
+		return;
 	}
 	if(gFateNo == 0)
 		AddRestartPoints();
@@ -2295,7 +2363,10 @@ UpdateFate(void)
 		if(!ArrestPlayerNow(player))
 			return; // no room for the policeman: again in the next frame
 	}else if(fate.what == FATE_DEATH){
-		if(player->bInVehicle)
+		if(gFatePassenger){ // an explosion would take a passenger out of the world
+			player->m_fHealth = 0.0f;
+			player->SetDead();
+		}else if(player->bInVehicle)
 			player->m_pMyVehicle->BlowUpCar(nil);
 		else
 			player->InflictDamage(nil, WEAPONTYPE_FALL, 1000.0f, PEDPIECE_TORSO, 0);
@@ -3347,6 +3418,221 @@ UpdateScene(void)
 	}
 	CPad::GetPad(1)->OldState.Clear();
 	CPad::GetPad(1)->NewState = pad;
+}
+
+// "phone": every 420 frames another phone of the map rings, as scripts let it: once, again and again, or without a
+// message. The player stands beside it, then on its wrong side, then goes to it and picks it up; once the player sits in a car. The time until
+// a message comes again is a minute, so its start is put back. At the end of one call the player has stopped talking.
+enum { PHONE_ROUND = 420, PHONE_BEHIND = 60, PHONE_PICKUP = 90, PHONE_AGAIN = 300 };
+enum { RING_ONCE, RING_AGAIN, RING_ONLY, RING_CAR, RING_REMOVED, NUM_RINGS };
+static int32 gPhoneRound = -1, gPhoneId = -1, gPhoneCalls;
+
+static void
+HashPhones(Hasher &hs)
+{
+	hs.U32(CPhoneInfo::bDisplayingPhoneMessage);
+	hs.U32(CPhoneInfo::bPickingUpPhone);
+	hs.U32(CPhoneInfo::PhoneEnableControlsTimer);
+	for(int32 i = 0; i < gPhoneInfo.m_nScriptPhonesMax; i++){
+		const CPhone &phone = gPhoneInfo.m_aPhones[i];
+		hs.I32(phone.m_nState);
+		hs.U32(phone.m_visibleToCam);
+		hs.U32(phone.m_repeatedMessagePickupStart);
+		hs.U32(gPhoneInfo.HasMessageBeenDisplayed(i));
+		hs.U32(gPhoneInfo.IsMessageBeingDisplayed(i));
+		if(phone.m_pEntity)
+			hs.F(phone.m_pEntity->GetUp().z);
+	}
+}
+
+// The next phone of this island that no script has, as GRAB_PHONE gives it.
+static int32
+GrabNextPhone(void)
+{
+	for(int32 i = gPhoneInfo.m_nScriptPhonesMax; i < gPhoneInfo.m_nMax; i++){
+		CVector pos = gPhoneInfo.m_aPhones[i].m_vecPos;
+		if(CTheZones::GetLevelFromPosition(&pos) == CGame::currLevel)
+			return gPhoneInfo.GrabPhone(pos.x, pos.y);
+	}
+	return -1;
+}
+
+static void
+SetPhoneRinging(int32 kind)
+{
+	switch(kind){
+	case RING_ONCE:
+		gPhoneInfo.SetPhoneMessage_JustOnce(gPhoneId, HudText(0), nil, nil, nil, nil, nil);
+		break;
+	case RING_AGAIN:
+	case RING_CAR:
+		gPhoneInfo.SetPhoneMessage_Repeatedly(gPhoneId, HudText(0), HudText(12), nil, nil, nil, nil);
+		break;
+	case RING_ONLY:
+		gPhoneInfo.m_aPhones[gPhoneId].m_nState = PHONE_STATE_9;
+		break;
+	case RING_REMOVED:
+		gPhoneInfo.SetPhoneMessage_JustOnce(gPhoneId, nil, nil, nil, nil, nil, nil);
+		break;
+	}
+}
+
+static void
+PutPlayerAtPhone(CPlayerPed *player, const CPhone &phone, float dist)
+{
+	CVector pos = phone.m_vecPos - dist*phone.m_pEntity->GetForward();
+	bool found;
+	float ground = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, phone.m_vecPos.z + 1.0f, &found);
+	pos.z = (found ? ground : phone.m_vecPos.z) + 1.0f;
+	player->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	player->Teleport(pos);
+}
+
+static void
+StartPhoneRound(CPlayerPed *player)
+{
+	int32 kind = (gPhoneRound + 1) % NUM_RINGS;
+	if(player->bInVehicle){
+		player->m_pMyVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		player->SetObjective(OBJECTIVE_LEAVE_CAR, player->m_pMyVehicle);
+		return; // and the rest when the player is out
+	}
+	gPhoneId = GrabNextPhone();
+	gPhoneRound++;
+	if(gPhoneId < 0)
+		return;
+	const CPhone &phone = gPhoneInfo.m_aPhones[gPhoneId];
+	CStreaming::LoadScene(phone.m_vecPos);
+	PutPlayerAtPhone(player, phone, 3.0f);
+	SetPhoneRinging(kind);
+	if(kind == RING_CAR)
+		ScenarioCar("taxi");
+	if(gTrace)
+		fprintf(gTrace, "# phone: frame %d phone %d kind %d\n", gFrame, gPhoneId, kind);
+}
+
+static void
+UpdatePhones(void)
+{
+	static int32 start = -PHONE_ROUND;
+	static bool wasPicking;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->DyingOrDead())
+		return;
+	if(CPhoneInfo::bPickingUpPhone && !wasPicking && gTrace)
+		fprintf(gTrace, "# phone: call %d in frame %d\n", ++gPhoneCalls, gFrame);
+	wasPicking = CPhoneInfo::bPickingUpPhone;
+	bool calling = CPhoneInfo::bPickingUpPhone || CPhoneInfo::bDisplayingPhoneMessage;
+	if(gFrame >= start + PHONE_ROUND && !calling){
+		int32 before = gPhoneRound;
+		StartPhoneRound(player);
+		if(gPhoneRound != before)
+			start = gFrame;
+		return;
+	}
+	if(gPhoneId < 0)
+		return;
+	CPhone &phone = gPhoneInfo.m_aPhones[gPhoneId];
+	int32 age = gFrame - start;
+	bool rings = phone.m_nState >= PHONE_STATE_ONETIME_MESSAGE_SET && phone.m_nState <= PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
+	if(age >= PHONE_BEHIND && rings && !calling && !player->bInVehicle && player->IsPedInControl())
+		PutPlayerAtPhone(player, phone, age < PHONE_PICKUP ? -0.7f : 0.6f + 0.1f*(gPhoneRound % 3));
+	if(age >= PHONE_AGAIN && !calling)
+		for(int32 i = 0; i < gPhoneInfo.m_nScriptPhonesMax; i++)
+			if(gPhoneInfo.m_aPhones[i].m_nState == PHONE_STATE_REPEATED_MESSAGE_STARTED)
+				gPhoneInfo.m_aPhones[i].m_repeatedMessagePickupStart -= 1000;
+	CAnimBlendAssociation *talk = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK);
+	if(talk && gPhoneRound == RING_ONCE && CTimer::GetTimeInMilliseconds() + 400 > CPhoneInfo::PhoneEnableControlsTimer){
+		talk->blendDelta = -8.0f;
+		talk->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
+// "firemen": every 600 frames a fire truck with its two men stands near the player and two fires, and the men get out
+// as at the end of a drive. In every third round there is another fire, nearer to the men, while they run, and in
+// every third the fires are out before the men are there. In the fourth round there is one fire: then the two men
+// find that it has enough firemen, and walk away.
+enum { FIRE_ROUND = 600, FIRE_CHANGE = 40 };
+
+static CEmergencyPed*
+GetFireman(int32 i)
+{
+	CPed *ped = CPools::GetPedPool()->GetSlot(i);
+	return ped && ped->m_nPedType == PEDTYPE_FIREMAN ? (CEmergencyPed*)ped : nil;
+}
+
+static void
+HashFiremen(Hasher &hs)
+{
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){
+		CEmergencyPed *man = GetFireman(i);
+		if(man == nil)
+			continue;
+		hs.I32(i);
+		hs.I32(man->m_nEmergencyPedState);
+		// the game sets this when the man finds his first fire, not when it makes him
+		if(man->m_nEmergencyPedState != EMERGENCY_PED_READY)
+			hs.I32(man->m_pAttendedFire ? man->m_pAttendedFire - gFireManager.m_aFires : -1);
+	}
+	for(int32 i = 0; i < NUM_FIRES; i++){
+		const CFire &fire = gFireManager.m_aFires[i];
+		hs.U32(fire.m_bIsOngoing);
+		hs.U32(fire.m_nFiremenPuttingOut);
+		hs.U32(fire.m_nExtinguishTime);
+	}
+}
+
+static void
+StartFireAt(CVector pos)
+{
+	bool found;
+	float ground = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 2.0f, &found);
+	if(found)
+		pos.z = ground;
+	gFireManager.StartFire(pos, 1.0f, false);
+}
+
+static void
+UpdateFiremen(void)
+{
+	static int32 next = 50, round, running;
+	static CVector place;
+	static uint32 seen;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil)
+		return;
+	if(gFrame >= next){
+		CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::LoadAllRequestedModels(false);
+		CVector truckPos = PlaceAround(player, 14.0f, 0.5f*(gFrame - next));
+		CVehicle *truck = SpawnParkedCar(MI_FIRETRUCK, truckPos);
+		if(truck == nil)
+			return; // no room for it: another place in the next frame
+		CCarAI::AddFiretruckOccupants(truck);
+		CCarAI::TellOccupantsToLeaveCar(truck);
+		place = truck->GetPosition() + CVector(0.0f, 14.0f, 0.0f);
+		StartFireAt(place);
+		if(round % 4 != 3)
+			StartFireAt(place + CVector(4.0f, 0.0f, 0.0f));
+		running = 0;
+		round++;
+		next = gFrame + FIRE_ROUND;
+		if(gTrace)
+			fprintf(gTrace, "# firemen: frame %d fire %d, states seen %x\n", gFrame, round, seen);
+		seen = 0;
+	}
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){
+		CEmergencyPed *man = GetFireman(i);
+		if(man == nil)
+			continue;
+		seen |= man->m_nEmergencyPedState;
+		if(man->m_nEmergencyPedState != EMERGENCY_PED_DETERMINE_NEXT_STATE || man->m_nPedState != PED_SEEK_POS || ++running != FIRE_CHANGE)
+			continue;
+		if(round % 3 == 0)
+			gFireManager.ExtinguishPoint(place, 10.0f);
+		else if(round % 3 == 2)
+			StartFireAt(man->GetPosition() + CVector(6.0f, 0.0f, 0.0f));
+	}
 }
 
 // "obbe": the player drives, and every 60 frames the cinematic camera is asked for the next of its 14 positions,
@@ -5601,6 +5887,18 @@ ApplyModifier(const char *tok)
 		gHoldSlot = FindPlayerPed()->m_nSelectedWepSlot;
 		return true;
 	}
+	if(strcmp(tok, "fate=passenger") == 0){
+		gFate = gFatePassenger = true;
+		return true;
+	}
+	if(strcmp(tok, "phone") == 0){
+		gPhones = true;
+		return true;
+	}
+	if(strcmp(tok, "firemen") == 0){
+		gFiremen = true;
+		return true;
+	}
 	if(strcmp(tok, "fate") == 0){
 		gFate = true;
 		return true;
@@ -6441,6 +6739,10 @@ CHarness::EndFrame(void)
 			UpdateFloor();
 		if(gSeats)
 			UpdateSeats();
+		if(gPhones)
+			UpdatePhones();
+		if(gFiremen)
+			UpdateFiremen();
 		if(gCredits)
 			UpdateCredits();
 		if(gObbe)
