@@ -362,3 +362,4 @@ lap2-360,src/entities/PhysicalImpact.cpp,smell ApplyCollisionAlt has a complex c
 lap2-361,src/peds/PlayerMove.cpp,smell SetRealMoveAnim has complex conditions,2026-12-25 03:54,08f490a480,8.08,1,2026-12-25 03:54,6f2edd48fb,8.1,kept
 lap2-362,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB has a complex condition,2026-12-25 03:54,d5314c3eed,9.45,1,2026-12-25 03:55,71750d66b4,9.48,kept
 lap2-363,src/renderer/HudDraw.cpp,smell Draw does everything in one function,2026-12-25 04:09,f83595da62,5.75,4,2026-12-25 04:09,e62e71a5ed,6.22,kept
+lap2-364,src/renderer/HudDraw.cpp,smell Draw does everything in one function,2026-12-25 04:21,cd0f3c582f,6.22,,,,,open
