@@ -433,4 +433,4 @@ lap2-431,src/weapons/WeaponMelee.cpp,smell smell CWeapon::FireMelee is deeply ne
 lap2-432,src/weapons/ExplosionUpdate.cpp,smell smell CExplosion::DoEffectsOfType is complex,2026-12-25 14:02,6ae3e1e743,8.69,2,2026-12-25 14:03,b1592b64ad,9.43,kept
 lap2-433,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a large and deeply nested method,2026-12-25 14:15,1ec5e10d7e,7.68,1,2026-12-25 14:16,a82017efec,7.75,kept
 lap2-434,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is deeply nested,2026-12-25 14:19,1c4c7b7213,8.3,1,2026-12-25 14:19,34f9430c1f,8.86,kept
-lap2-435,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nested,2026-12-25 14:19,c57ae38cfe,6.77,,,,,open
+lap2-435,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nested,2026-12-25 14:19,c57ae38cfe,6.77,1,2026-12-25 14:20,d0b960cc1d,7.0,kept
