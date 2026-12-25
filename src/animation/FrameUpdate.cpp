@@ -103,6 +103,13 @@ AddRotation(CQuaternion &rot, const CQuaternion &q)
 		rot += q;
 }
 
+static bool
+IsMovingClump(AnimBlendFrameData *frame)
+{
+	return frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION &&
+		gpAnimBlendClump->velocity2d;
+}
+
 void
 FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -113,8 +120,7 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
 
-	if(frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION &&
-	   gpAnimBlendClump->velocity2d){
+	if(IsMovingClump(frame)){
 		ExtractVelocityNonSkinned(frame, arg);
 		return;
 	}
