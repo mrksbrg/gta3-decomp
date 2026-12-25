@@ -72,6 +72,19 @@ CrossesZPlaneInBox(const CColLine &line, const CColBox &box)
 	return false;
 }
 
+static bool
+CrossesBoxYZ(const CColLine &line, const CColBox &box, float t)
+{
+	float y, z;
+	y = line.p0.y + (line.p1.y - line.p0.y)*t;
+	if(IsBetween(y, box.min.y, box.max.y)){
+		z = line.p0.z + (line.p1.z - line.p0.z)*t;
+		if(IsBetween(z, box.min.z, box.max.z))
+			return true;
+	}
+	return false;
+}
+
 bool
 CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 {
@@ -86,25 +99,15 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 	if((box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f){
 		// parameter along line where we intersect
 		t = (box.min.x - line.p0.x) / (line.p1.x - line.p0.x);
-		// y of intersection
-		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(IsBetween(y, box.min.y, box.max.y)){
-			// z of intersection
-			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				return true;
-		}
+		if(CrossesBoxYZ(line, box, t))
+			return true;
 	}
 
 	// same test with max x plane
 	if((line.p1.x - box.max.x) * (line.p0.x - box.max.x) < 0.0f){
 		t = (line.p0.x - box.max.x) / (line.p0.x - line.p1.x);
-		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(IsBetween(y, box.min.y, box.max.y)){
-			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				return true;
-		}
+		if(CrossesBoxYZ(line, box, t))
+			return true;
 	}
 
 	// min y plne
