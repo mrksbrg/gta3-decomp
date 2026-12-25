@@ -213,6 +213,25 @@ FindMissionAudioVolumeAndPan(cAudioManager *audio, uint8 &Vol, uint8 &pan)
 	}
 }
 
+static void
+FollowPoliceMissionAudio(cAudioManager *audio, uint8 &nCheckPlayingDelay)
+{
+	if (!audio->m_bIsPaused) {
+		if (nCheckPlayingDelay > 0) {
+			nCheckPlayingDelay--;
+		} else if (audio->GetMissionScriptPoliceAudioPlayingStatus() == PLAY_STATUS_FINISHED || audio->m_nMissionAudioFramesToPlay-- == 0) {
+			audio->m_nMissionAudioPlayStatus = PLAY_STATUS_FINISHED;
+			audio->m_nMissionAudioSampleIndex = NO_SAMPLE;
+#ifdef GTA_PS2
+			SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
+#else
+			SampleManager.StopStreamedFile(1);
+#endif
+			audio->m_nMissionAudioFramesToPlay = 0;
+		}
+	}
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -330,20 +349,7 @@ cAudioManager::ProcessMissionAudio()
 					return;
 				}
 				if (MissionScriptAudioUsesPoliceChannel(m_nMissionAudioSampleIndex)) {
-					if (!m_bIsPaused) {
-						if (nCheckPlayingDelay > 0) {
-							nCheckPlayingDelay--;
-						} else if (GetMissionScriptPoliceAudioPlayingStatus() == PLAY_STATUS_FINISHED || m_nMissionAudioFramesToPlay-- == 0) {
-							m_nMissionAudioPlayStatus = PLAY_STATUS_FINISHED;
-							m_nMissionAudioSampleIndex = NO_SAMPLE;
-#ifdef GTA_PS2
-							SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
-#else
-							SampleManager.StopStreamedFile(1);
-#endif
-							m_nMissionAudioFramesToPlay = 0;
-						}
-					}
+					FollowPoliceMissionAudio(this, nCheckPlayingDelay);
 				} else if (m_bIsMissionAudioPlaying) {
 #ifdef GTA_PS2
 					if (!SampleManager.GetChannelUsedFlag(CHANNEL_MISSION_AUDIO) && !m_bIsPaused && !m_bWasPaused) {
