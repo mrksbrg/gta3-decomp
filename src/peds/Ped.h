@@ -670,6 +670,7 @@ public:
 	bool EnterCarAsDriver(CVector &distWithTarget);
 	void DestroyCar(const CVector &distWithTarget);
 	void CatchTrain(void);
+	void StealAnyCar(void);
 	bool SeekFollowingPath(CVector*);
 	void Flee(void);
 	void FollowPath(void);

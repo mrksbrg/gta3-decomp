@@ -1330,6 +1330,17 @@ CPed::CatchTrain(void)
 }
 
 void
+CPed::StealAnyCar(void)
+{
+	if (bInVehicle) {
+		bScriptObjectiveCompleted = true;
+		RestorePreviousObjective();
+	} else if (m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
+		StealNearestCar(this);
+	}
+}
+
+void
 CPed::ProcessObjective(void)
 {
 	if (CanClearObjective(this)) {
@@ -1671,15 +1682,8 @@ CPed::ProcessObjective(void)
 			}
 			break;
 		case OBJECTIVE_STEAL_ANY_CAR:
-		{
-			if (bInVehicle) {
-				bScriptObjectiveCompleted = true;
-				RestorePreviousObjective();
-			} else if (m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
-				StealNearestCar(this);
-			}
+			StealAnyCar();
 			break;
-		}
 		case OBJECTIVE_MUG_CHAR:
 		{
 			if (m_pedInObjective) {
