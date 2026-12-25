@@ -1058,6 +1058,34 @@ AimPastObstacle(CPed *ped, CEntity *foundEnt)
 	ped->SetPointGunAt(ped->m_pedInObjective);
 }
 
+static void
+ShootAtCarToDestroy(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc)
+{
+	// I hope so
+	CVector ourHead = ped->GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
+	CVector maxShotPos = ped->m_carInObjective->GetPosition() - ourHead;
+	maxShotPos *= wepInfo->m_fRange / maxShotPos.Magnitude();
+	maxShotPos += ourHead;
+
+	CColPoint foundCol;
+	CEntity *foundEnt;
+
+	CWorld::bIncludeDeadPeds = true;
+	CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
+	CWorld::bIncludeDeadPeds = false;
+	if (foundEnt == ped->m_carInObjective) {
+		ped->SetAttack(ped->m_carInObjective);
+		ped->SetWeaponLockOnTarget(ped->m_carInObjective);
+		ped->SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));
+		if (distWithTargetSc > 10.0f && !ped->bKindaStayInSamePlace) {
+			ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
+		} else {
+			ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(50, 300));
+			ped->SetMoveState(PEDMOVE_STILL);
+		}
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1474,29 +1502,7 @@ CPed::ProcessObjective(void)
 
 			if (CanFireAtTarget(this, wepInfo, distWithTargetSc, wepRange)) {
 
-				// I hope so
-				CVector ourHead = GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
-				CVector maxShotPos = m_carInObjective->GetPosition() - ourHead;
-				maxShotPos *= wepInfo->m_fRange / maxShotPos.Magnitude();
-				maxShotPos += ourHead;
-
-				CColPoint foundCol;
-				CEntity *foundEnt;
-
-				CWorld::bIncludeDeadPeds = true;
-				CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
-				CWorld::bIncludeDeadPeds = false;
-				if (foundEnt == m_carInObjective) {
-					SetAttack(m_carInObjective);
-					SetWeaponLockOnTarget(m_carInObjective);
-					SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));
-					if (distWithTargetSc > 10.0f && !bKindaStayInSamePlace) {
-						SetAttackTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
-					} else {
-						SetAttackTimer(CGeneral::GetRandomNumberInRange(50, 300));
-						SetMoveState(PEDMOVE_STILL);
-					}
-				}
+				ShootAtCarToDestroy(this, wepInfo, distWithTargetSc);
 			} else if (m_nPedState != PED_ATTACK && !bKindaStayInSamePlace) {
 
 				float safeDistance;
