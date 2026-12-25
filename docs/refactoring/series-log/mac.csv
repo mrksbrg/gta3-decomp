@@ -112,4 +112,4 @@ mac-110,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 16:20
 mac-111,src/renderer/PointLights.cpp,function CPointLights::RenderFogEffect,2026-12-25 00:12,fe3d1dc174,7.68,4,2026-12-25 00:13,9d080a12e3,8.03,kept
 mac-112,src/core/EventList.cpp,smell Overall Code Complexity,2026-12-25 11:11,9cec363357,8.74,2,2026-12-25 11:12,940328491d,9.31,kept
 mac-113,src/renderer/PointLights.cpp,smell Overall Code Complexity,2026-12-25 11:13,969469873c,8.28,2,2026-12-25 11:14,a1ae84faad,8.81,kept
-mac-114,src/control/CarCtrlSpawn.cpp,smell Overall Code Complexity,2026-12-25 11:29,e807a49c9b,8.06,,,,,open
+mac-114,src/control/CarCtrlSpawn.cpp,smell Overall Code Complexity,2026-12-25 11:29,e807a49c9b,8.06,10,2026-12-25 11:32,d39c398040,8.6,kept
