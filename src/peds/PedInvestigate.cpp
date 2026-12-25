@@ -325,6 +325,21 @@ ActAtStall(CPed *ped)
 	}
 }
 
+static void
+LookAtStall(CPed *ped)
+{
+	ped->m_fRotationDest = ped->m_fAngleToEvent;
+	if (CTimer::GetTimeInMilliseconds() > ped->m_lookTimer) {
+
+		if (ped->m_lookTimer) {
+			ActAtStall(ped);
+		} else {
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 4.0f);
+			ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
+		}
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -380,16 +395,7 @@ CPed::InvestigateEvent(void)
 			case EVENT_ICECREAM:
 			case EVENT_SHOPSTALL:
 
-				m_fRotationDest = m_fAngleToEvent;
-				if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-
-					if (m_lookTimer) {
-						ActAtStall(this);
-					} else {
-						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 4.0f);
-						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
-					}
-				}
+				LookAtStall(this);
 				break;
 			default:
 				return;
