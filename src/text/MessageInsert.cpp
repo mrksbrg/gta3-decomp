@@ -150,6 +150,26 @@ MoveKeyNames(wchar *keybuf, uint16 keybuf_size, wchar *&_outstr)
 }
 #endif
 
+#ifdef GTA_PC_CONTROLS
+static void
+WriteKeysOfAction(wchar *str, uint16 &i, wchar *keybuf, wchar *&_outstr)
+{
+	bool done = false;
+	for (int32 cont = 0; cont < MAX_CONTROLLERACTIONS && !done; cont++) {
+		uint16 contSize = CMessages::GetWideStringLength(ControlsManager.m_aActionNames[cont]);
+		if (contSize != 0) {
+			if (CMessages::WideStringCompare(&str[i], ControlsManager.m_aActionNames[cont], contSize)) {
+				done = true;
+				ControlsManager.GetWideStringOfCommandKeys(cont, keybuf, 256);
+				uint16 keybuf_size = CMessages::GetWideStringLength(keybuf);
+				MoveKeyNames(keybuf, keybuf_size, _outstr);
+				i += contSize + 1;
+			}
+		}
+	}
+}
+#endif
+
 void
 CMessages::InsertPlayerControlKeysInString(wchar *str)
 {
@@ -166,19 +186,7 @@ CMessages::InsertPlayerControlKeysInString(wchar *str)
 	for (i = 0; i < strSize;) {
 		if (IsKeyToken(str, i)) {
 			i += 4;
-			bool done = false;
-			for (int32 cont = 0; cont < MAX_CONTROLLERACTIONS && !done; cont++) {
-				uint16 contSize = GetWideStringLength(ControlsManager.m_aActionNames[cont]);
-				if (contSize != 0) {
-					if (WideStringCompare(&str[i], ControlsManager.m_aActionNames[cont], contSize)) {
-						done = true;
-						ControlsManager.GetWideStringOfCommandKeys(cont, keybuf, 256);
-						uint16 keybuf_size = GetWideStringLength(keybuf);
-						MoveKeyNames(keybuf, keybuf_size, _outstr);
-						i += contSize + 1;
-					}
-				}
-			}
+			WriteKeysOfAction(str, i, keybuf, _outstr);
 		} else {
 			*(_outstr++) = str[i++];
 		}
