@@ -317,6 +317,16 @@ IsStillThreatened(CPed *ped)
 		&& CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer;
 }
 
+static void
+LookAroundOnWayBack(CPed *ped)
+{
+	uint32 timeLeft = ped->m_nWaitTimer - CTimer::GetTimeInMilliseconds();
+	if (timeLeft < 2500 && timeLeft > 2000) {
+		ped->m_nWaitTimer -= 500;
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_XPRESS_SCRATCH, 4.0f);
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -369,11 +379,7 @@ CPed::Wait(void)
 
 		case WAITSTATE_DOUBLEBACK:
 			if (CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
-				uint32 timeLeft = m_nWaitTimer - CTimer::GetTimeInMilliseconds();
-				if (timeLeft < 2500 && timeLeft > 2000) {
-					m_nWaitTimer -= 500;
-					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_XPRESS_SCRATCH, 4.0f);
-				}
+				LookAroundOnWayBack(this);
 			} else {
 				m_nWaitState = WAITSTATE_FALSE;
 				SetMoveState(PEDMOVE_WALK);
