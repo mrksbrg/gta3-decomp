@@ -263,18 +263,23 @@ IsStrangerDriving(CPed *driver)
 }
 
 static void
+DealWithTakenSeat(CEmergencyPed *medic)
+{
+	CPed* driver = medic->m_pMyVehicle->pDriver;
+	if (IsStrangerDriving(driver) && medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+		medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
+	} else if (IsIdleOutsideAmbulance(medic)) {
+		medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, medic->m_pMyVehicle);
+	}
+}
+
+static void
 WaitForAccident(CEmergencyPed *medic)
 {
 	if (medic->m_pMyVehicle) {
 		if (!medic->bInVehicle) {
 			if (IsDriverSeatTaken(medic)) {
-
-				CPed* driver = medic->m_pMyVehicle->pDriver;
-				if (IsStrangerDriving(driver) && medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-					medic->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
-				} else if (IsIdleOutsideAmbulance(medic)) {
-					medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, medic->m_pMyVehicle);
-				}
+				DealWithTakenSeat(medic);
 			} else {
 				medic->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, medic->m_pMyVehicle);
 			}
