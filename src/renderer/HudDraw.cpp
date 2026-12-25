@@ -892,6 +892,31 @@ SetFontOfWastedBusted()
 		CFont::SetScale(SCREEN_SCALE_X_PC(2.0f), SCREEN_SCALE_Y_PC(2.0f));
 }
 
+static void
+StartNewZoneName()
+{
+	if (CHud::m_pZoneName != CHud::m_pLastZoneName) {
+		switch (CHud::m_ZoneState) {
+		case 0:
+			CHud::m_ZoneState = 2;
+			CHud::m_ZoneToPrint = CHud::m_pZoneName;
+			CHud::m_ZoneNameTimer = 0;
+			CHud::m_ZoneFadeTimer = 0;
+			break;
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+			CHud::m_ZoneNameTimer = 5;
+			CHud::m_ZoneState = 4;
+			break;
+		default:
+			break;
+		}
+		CHud::m_pLastZoneName = CHud::m_pZoneName;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1091,26 +1116,7 @@ void CHud::Draw()
 		if (m_pZoneName) {
 			float fZoneAlpha = 255.0f;
 
-			if (m_pZoneName != m_pLastZoneName) {
-				switch (m_ZoneState) {
-				case 0:
-					m_ZoneState = 2;
-					m_ZoneToPrint = m_pZoneName;
-					m_ZoneNameTimer = 0;
-					m_ZoneFadeTimer = 0;
-					break;
-				case 1:
-				case 2:
-				case 3:
-				case 4:
-					m_ZoneNameTimer = 5;
-					m_ZoneState = 4;
-					break;
-				default:
-					break;
-				}
-				m_pLastZoneName = m_pZoneName;
-			}
+			StartNewZoneName();
 
 			if (m_ZoneState) {
 				FadeZoneName(fZoneAlpha);
