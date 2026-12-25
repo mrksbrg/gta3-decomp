@@ -281,6 +281,66 @@ LoadTimeStepAndWeather(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
 }
 
+static bool
+LoadRestOfGame(int32 file, uint32 size)
+{
+	uint8 *buf;
+
+	// Load the rest
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading PedPool \n", CPools::LoadPedPool);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Garages \n", CGarages::Load);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Vehicles \n", CPools::LoadVehiclePool);
+	LoadSaveDataBlock();
+	CProjectileInfo::RemoveAllProjectiles();
+	CObject::DeleteAllTempObjects();
+	ReadDataFromBlock("Loading Objects \n", CPools::LoadObjectPool);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Paths \n", ThePaths.Load);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Cranes \n", CCranes::Load);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Pickups \n", CPickups::Load);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Phoneinfo \n", gPhoneInfo.Load);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Restart \n", CRestart::LoadAllRestartPoints);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Radar Blips \n", CRadar::LoadAllRadarBlips);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Zones \n", CTheZones::LoadAllZones);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Gang Data \n", CGangs::LoadAllGangData);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Car Generators \n", CTheCarGenerators::LoadAllCarGenerators);
+	CParticle::ReloadConfig();
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Particles \n", CParticleObject::LoadParticle);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading AudioScript Objects \n", cAudioScriptObject::LoadAllAudioScriptObjects);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Player Info \n", CWorld::Players[CWorld::PlayerInFocus].LoadPlayerInfo);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Stats \n", CStats::LoadStats);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading Streaming Stuff \n", CStreaming::MemoryCardLoad);
+	LoadSaveDataBlock();
+	ReadDataFromBlock("Loading PedType Stuff \n", CPedType::Load);
+
+	DMAudio.SetMusicMasterVolume(CMenuManager::m_PrefsMusicVolume);
+	DMAudio.SetEffectsMasterVolume(CMenuManager::m_PrefsSfxVolume);
+	if (!CloseFile(file)) {
+		PcSaveHelper.nErrorCode = SAVESTATUS_ERR_LOAD_CLOSE;
+		return false;
+	}
+
+	DoGameSpecificStuffAfterSucessLoad();
+	debug("Game successfully loaded \n");
+	return true;
+}
+
 bool
 GenericLoad()
 {
@@ -343,59 +403,7 @@ GenericLoad()
 #endif
 	ReadDataFromBlock("Loading Scripts \n", CTheScripts::LoadAllScripts);
 
-	// Load the rest
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading PedPool \n", CPools::LoadPedPool);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Garages \n", CGarages::Load);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Vehicles \n", CPools::LoadVehiclePool);
-	LoadSaveDataBlock();
-	CProjectileInfo::RemoveAllProjectiles();
-	CObject::DeleteAllTempObjects();
-	ReadDataFromBlock("Loading Objects \n", CPools::LoadObjectPool);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Paths \n", ThePaths.Load);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Cranes \n", CCranes::Load);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Pickups \n", CPickups::Load);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Phoneinfo \n", gPhoneInfo.Load);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Restart \n", CRestart::LoadAllRestartPoints);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Radar Blips \n", CRadar::LoadAllRadarBlips);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Zones \n", CTheZones::LoadAllZones);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Gang Data \n", CGangs::LoadAllGangData);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Car Generators \n", CTheCarGenerators::LoadAllCarGenerators);
-	CParticle::ReloadConfig();
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Particles \n", CParticleObject::LoadParticle);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading AudioScript Objects \n", cAudioScriptObject::LoadAllAudioScriptObjects);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Player Info \n", CWorld::Players[CWorld::PlayerInFocus].LoadPlayerInfo);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Stats \n", CStats::LoadStats);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading Streaming Stuff \n", CStreaming::MemoryCardLoad);
-	LoadSaveDataBlock();
-	ReadDataFromBlock("Loading PedType Stuff \n", CPedType::Load);
-
-	DMAudio.SetMusicMasterVolume(CMenuManager::m_PrefsMusicVolume);
-	DMAudio.SetEffectsMasterVolume(CMenuManager::m_PrefsSfxVolume);
-	if (!CloseFile(file)) {
-		PcSaveHelper.nErrorCode = SAVESTATUS_ERR_LOAD_CLOSE;
-		return false;
-	}
-
-	DoGameSpecificStuffAfterSucessLoad();
-	debug("Game successfully loaded \n");
-	return true;
+	return LoadRestOfGame(file, size);
 }
 
 bool
