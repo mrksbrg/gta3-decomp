@@ -174,6 +174,13 @@ ShouldDrawStationName(cMusicManager *manager)
 	     !CReplay::IsPlayingBack();
 }
 
+static void
+StartShowingStation(wchar *string, wchar *&pCurrentStation, uint8 &cDisplay)
+{
+	pCurrentStation = string;
+	cDisplay = 60;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -240,8 +247,7 @@ cMusicManager::DisplayRadioStationName()
 	};
 
 	if(IsNewStation(this, string, pCurrentStation)) {
-		pCurrentStation = string;
-		cDisplay = 60;
+		StartShowingStation(string, pCurrentStation, cDisplay);
 	} else {
 		if(cDisplay == 0) return;
 #ifdef FIX_BUGS
