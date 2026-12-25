@@ -1115,7 +1115,7 @@ def show(commit, rel):
 
 # The coverage builds are made with clang, and in these runs the first one plays otherwise than the
 # build that is tested. What only they execute may never run there.
-OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s64_seed1 s64_seed2 s91_seed1".split())
+OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s64_seed1 s64_seed2 s91_seed1 s102_seed1".split())
 
 
 def without(files, runs):

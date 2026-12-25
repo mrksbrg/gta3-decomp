@@ -3624,6 +3624,22 @@ class Lanes(unittest.TestCase):
         self.assertEqual(self.combine(*both)[0], 1)  # still refused, without comparing again
         self.assertFalse(self.compared.called)
 
+    def test_a_step_of_another_lane(self):
+        """It passed, or was refused, in the results of the lane that made it: it is not compared again."""
+        self.git("checkout", "-q", "-B", "campaign/mac-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: with the batch\nEvidence: identical code, pending")
+        self.assertEqual(self.combine("campaign/mac-01")[0], 0)
+        self.git("checkout", "-q", "-B", "campaign/lap2-01", "campaign/mac-01")
+        self.assertEqual(self.combine("campaign/lap2-01", differ=[(c, "f differs")])[0], 0)
+        self.assertFalse(self.compared.called)
+        with mock.patch.object(machine, "REPO", self.dir):
+            self.assertEqual(gate.known("lap2")[c], "passed")
+            gate.note("mac", c, "x", "replay", "failed")
+            self.assertEqual(gate.known("lap2")[c], "failed")
+            gate.note("lap2", c, "x", "replay", "passed")
+            self.assertEqual(gate.known("lap2")[c], "passed")
+
     def test_not_identical_but_every_line_replayed(self):
         self.git("checkout", "-q", "-B", "campaign/mac-01", "shared")
         self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
@@ -4282,6 +4298,31 @@ class Names(unittest.TestCase):
     def test_unreadable_classes(self):
         for p in (self.P.replace("public CPed", "public List<CPed>"), self.P + self.P, self.P.replace("class CPlayer", "class CNobody")):
             self.assertTrue(self.go("Use(Roll)", "Use(CPed::Roll)", p=p))
+
+
+class NeverTogether(unittest.TestCase):
+    """A type name that a file of another sound system has, too."""
+    H = "#pragma once\n\nstruct tEntry\n{\n\tint a;\n};\n"
+    A = "#include \"common.h\"\n#ifdef AUDIO_OAL\n#include \"x.h\"\nvoid f(void) {}\n#endif\n"
+    B = "#define W\n#ifdef AUDIO_MSS\nstruct tEntry\n{\n\tfloat b;\n};\n#endif\n"
+
+    def go(self, a=None, b=None, other="src/b.cpp", second=None):
+        import splits
+        parts = {"src/a.cpp": self.A if a is None else a, "src/a2.cpp": second or self.A}
+        there = {"src/x.h": self.H, other: self.B if b is None else b}
+        return splits.elsewhere("src/x.h", self.H, parts, None, lambda w, tip: {f: t for f, t in there.items() if w in t}, ["src/x.h"])
+
+    def test_it(self):
+        self.assertIsNone(self.go())
+        swap = lambda t: t.replace("OAL", "?").replace("MSS", "OAL").replace("?", "MSS")  # noqa: E731
+        self.assertIsNone(self.go(swap(self.A), swap(self.B), second=swap(self.A)))
+        self.assertIsNone(self.go(b=self.B + "/* struct\n */\n"))
+        for why, kw in (("no #if", dict(b=self.B.replace("#ifdef AUDIO_MSS\n", "").replace("#endif\n", ""))), ("the same setting", dict(b=self.B.replace("MSS", "OAL"))),
+                        ("not whole", dict(b="int n;\n" + self.B)), ("behind it", dict(b=self.B + "int n;\n")), ("in the #else", dict(b=self.B.replace("#ifdef AUDIO_MSS\n", "#ifdef AUDIO_MSS\n#else\n"))),
+                        ("#ifndef", dict(b=self.B.replace("ifdef", "ifndef"))), ("another setting", dict(b=self.B.replace("AUDIO_MSS", "RW_GL3"))), ("a header", dict(other="src/b.h")),
+                        ("ours not whole", dict(a="int n;\n" + self.A)), ("one of ours not", dict(second="void g(void) {}\n")), ("ours has nothing", dict(a="")),
+                        ("both, ours in the other's too", dict(a=self.A.replace("void f(void) {}", "#ifdef AUDIO_MSS\nvoid f(void) {}\n#endif")))):
+            self.assertIn("tEntry is declared in", self.go(**kw) or "", why)
 
 
 class IfAndElse(unittest.TestCase):

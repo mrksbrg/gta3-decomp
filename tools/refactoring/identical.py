@@ -759,7 +759,7 @@ def prune(keep=6, unused=3600):
     if os.path.isdir(WORK):
         dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(KEPT, d) and not d.startswith("part_")]
         for d in sorted(dirs, key=age, reverse=True)[keep:]:
-            if time.time() - age(d) < unused:
+            if max(0, time.time() - age(d)) < unused:  # a new folder can look newer than Python's clock
                 continue
             remove(d)
         for d in (os.path.join(WORK, d) for d in os.listdir(WORK) if re.match("part_[0-9a-f]{16}$", d)):
