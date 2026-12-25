@@ -651,6 +651,25 @@ GetSeatPosition(CPed *ped, CVehicleModelInfo *vehModel)
 	return seatPos;
 }
 
+static void
+TurnToSeatInVan(CPed *ped, CMatrix &newMat)
+{
+	CMatrix tempMat;
+	if (ped->m_pMyVehicle->pPassengers[1] == ped) {
+		ped->m_fRotationCur = ped->m_pMyVehicle->GetForward().Heading() - HALFPI;
+		tempMat.SetTranslate(0.0f, 0.0f, 0.0f);
+		tempMat.RotateZ(-HALFPI);
+		newMat = newMat * tempMat;
+	} else if (ped->m_pMyVehicle->pPassengers[2] == ped) {
+		ped->m_fRotationCur = ped->m_pMyVehicle->GetForward().Heading() + HALFPI;
+		tempMat.SetTranslate(0.0f, 0.0f, 0.0f);
+		tempMat.RotateZ(HALFPI);
+		newMat = newMat * tempMat;
+	} else {
+		ped->m_fRotationCur = ped->m_pMyVehicle->GetForward().Heading();
+	}
+}
+
 void
 CPed::SetPedPositionInCar(void)
 {
@@ -673,20 +692,7 @@ CPed::SetPedPositionInCar(void)
 
 	// Rear seats on vans don't face to front, so rotate them HALFPI.
 	if (m_pMyVehicle->bIsVan) {
-		CMatrix tempMat;
-		if (m_pMyVehicle->pPassengers[1] == this) {
-			m_fRotationCur = m_pMyVehicle->GetForward().Heading() - HALFPI;
-			tempMat.SetTranslate(0.0f, 0.0f, 0.0f);
-			tempMat.RotateZ(-HALFPI);
-			newMat = newMat * tempMat;
-		} else if (m_pMyVehicle->pPassengers[2] == this) {
-			m_fRotationCur = m_pMyVehicle->GetForward().Heading() + HALFPI;
-			tempMat.SetTranslate(0.0f, 0.0f, 0.0f);
-			tempMat.RotateZ(HALFPI);
-			newMat = newMat * tempMat;
-		} else {
-			m_fRotationCur = m_pMyVehicle->GetForward().Heading();
-		}
+		TurnToSeatInVan(this, newMat);
 	} else {
 		m_fRotationCur = m_pMyVehicle->GetForward().Heading();
 	}
