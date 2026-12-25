@@ -38,29 +38,29 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 		ASSERT( pEntity != NULL );
 
-		if ( nScanCode != CWorld::GetCurrentScanCode() )
+		if ( nScanCode == CWorld::GetCurrentScanCode() )
+			continue;
+
+		if ( !(pEntity->bUsesCollision && pEntity->IsBuilding()) )
+			continue;
+
+		pEntity->m_scanCode = CWorld::GetCurrentScanCode();
+
+		Bound = pEntity->GetBoundRect();
+
+		if ( IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
 		{
-			if ( pEntity->bUsesCollision && pEntity->IsBuilding() )
+			if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
+				&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
 			{
-				pEntity->m_scanCode = CWorld::GetCurrentScanCode();
-
-				Bound = pEntity->GetBoundRect();
-
-				if ( IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
-				{
-					if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
-						&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
-					{
-						CastShadowEntity(pEntity,
-							fStartX, fStartY,
-							fEndX, fEndY,
-							pPosn,
-							fFrontX, fFrontY,
-							fSideX, fSideY,
-							nIntensity, nRed, nGreen, nBlue,
-							fZDistance, fScale, ppPolyBunch);
-					}
-				}
+				CastShadowEntity(pEntity,
+					fStartX, fStartY,
+					fEndX, fEndY,
+					pPosn,
+					fFrontX, fFrontY,
+					fSideX, fSideY,
+					nIntensity, nRed, nGreen, nBlue,
+					fZDistance, fScale, ppPolyBunch);
 			}
 		}
 	}

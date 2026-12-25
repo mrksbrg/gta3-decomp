@@ -1311,3 +1311,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,D,CRunningScript::ProcessCommands500To599,src/control/Script3.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,CPostFX::Render,src/extras/postfx.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,IsTriangleInShadowBox,src/renderer/ShadowsCast.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ShadowsCast.cpp: CShadows::CastShadowEntity differs
+2026-12-25,,G,CShadows::CastShadowSectorList,src/renderer/ShadowsCast.cpp,identical,19.44.35230,d06a7ceb3560,
