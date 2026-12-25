@@ -3784,8 +3784,27 @@ class Space(unittest.TestCase):
         with mock.patch.object(identical, "WORK", self.base):
             identical.prune(1, 2500)
             self.assertEqual([0, 1, 2], left())
-            identical.prune(2)
+            identical.prune(2, 0)
             self.assertEqual([0, 1], left())
+
+    @unittest.skipUnless(machine.WINDOWS, "joints are made on Windows only")
+    def test_joined_source_folder(self):
+        with mock.patch.object(identical, "WORK", self.base):
+            root, before = identical.snapshot("HEAD"), identical.snapshot("HEAD~30")
+            for commit, folder in (("HEAD", root), ("HEAD~30", before)):
+                names = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit, "src"], cwd=machine.REPO, stdout=subprocess.PIPE, universal_newlines=True).stdout.split()
+                here = [os.path.relpath(os.path.join(d, f), folder).replace("\\", "/") for d, _, fs in os.walk(folder) for f in fs]
+                self.assertEqual(sorted(names), sorted(here))
+                for f in names[::40]:
+                    self.assertEqual(identical.read(folder, f), guard.git("show", "%s:%s" % (commit, f)).replace("\r\n", "\n"))
+            os.makedirs(os.path.join(root, "build"))  # the compiler is started there
+            parts = {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d.startswith("part_")}
+            identical.prune(0, 0)
+            self.assertEqual(parts, {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base)})  # only the joints are gone
+            for d in parts:
+                os.utime(os.path.join(self.base, d), (1, 1))
+            identical.prune(0, 0)
+            self.assertEqual([], os.listdir(self.base))
 
     def test_nearly_full(self):
         machine.need_space(0)
@@ -3942,6 +3961,42 @@ class Gate(unittest.TestCase):
 
     def test_nothing_covers(self):
         self.assertEqual(gate.verdict([]), "UNPROTECTED")
+
+
+class NoticedValues(unittest.TestCase):
+    """noticed.py: a switch at every line that works out a value"""
+
+    def test_lines(self):
+        import noticed
+        for line, value in (("\tint x = 5;", "5"), ("\treturn a < b;", "a < b"), ("\tif(x == 3) y += 4 * z;", "4 * z"),
+                            ("\ta[b] = f(1, 2);", "f(1, 2)"), ("\tCPed *p = nil;", "nil"), ("\tbool y = a == b;", "a == b")):
+            at = noticed.value_in(line)
+            self.assertEqual(line[at[0]:at[1]], value)
+        for line in ("\tx += a, b;", "\tCVector &p = q;", "\tfloat m[2] = { 1, 2 };", "\treturn;", "\tstatic int k = 3;", "\tx >= 3;",
+                     "\tfor(i = 0; i < 3; i++) x = 1;", "\tfloat a = 1.0f, b = 2.0f;", "\tCVector2D p[3] = {", "\tf(x);", "\tcase A: x = 3; break;"):
+            self.assertIsNone(noticed.value_in(line), line)
+
+    def test_switch(self):
+        import noticed
+        text = "int\nF(int a)\n{\n\tint x = a + 1; // one more\n\tG(x);\n\treturn x;\n}\n"
+        found, without = noticed.places("a.cpp", text, {4, 5})
+        self.assertEqual([(p.line, p.function, p.new[0] % 7 + p.new[1]) for p in found], [(4, "F", "\tint x = Noticed(7, a + 1); // one more")])
+        self.assertEqual(without, [5])
+
+    def test_search(self):
+        import concurrent.futures
+        import noticed
+        hits = {k: {"s%d_seed1" % s for s in range(1, 20)} for k in range(8)}
+        sees = {0: {"s1_seed1"}, 1: {"s15_seed1"}, 2: set(), 3: {"s2_seed1"}, 4: {"s19_seed1"}, 5: set(), 6: {"s3_seed1"}, 7: {"s9_seed1"}}
+
+        def play(run, on):
+            return any(run in sees[k] for k in on)
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            left = noticed.one_by_one(play, hits, 3, pool)
+            self.assertEqual(left, {1, 2, 4, 5, 7})
+            self.assertEqual(noticed.together(play, hits, left, 3, pool), {2, 5})
+            hits[1] = {"s1_seed1", "s2_seed1"}  # it was alone in all of them already
+            self.assertEqual(noticed.together(play, hits, {1}, 3, pool), {1})
 
 
 class ArgumentStructs(unittest.TestCase):
