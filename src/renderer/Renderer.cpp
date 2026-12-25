@@ -761,6 +761,13 @@ IsModelWorthRequesting(float dist, CSimpleModelInfo *mi, bool request)
 	return dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request;
 }
 
+static void
+ShowAtFullAlpha(CTimeModelInfo *ti, int32 other)
+{
+	if(CANTIMECULL)
+		ti->m_alpha = 255;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -775,8 +782,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		other = ti->GetOtherTimeModel();
 		if(CClock::GetIsTimeInRange(ti->GetTimeOn(), ti->GetTimeOff())){
 			// don't fade in, or between time objects
-			if(CANTIMECULL)
-				ti->m_alpha = 255;
+			ShowAtFullAlpha(ti, other);
 		}else{
 			// Hide if possible
 			if(CANTIMECULL)
