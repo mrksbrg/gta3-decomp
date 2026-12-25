@@ -344,12 +344,18 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 	}
 }
 
+static void
+AgeCrime(cAMCrime &crime)
+{
+	if (crime.type != CRIME_NONE) {
+		if (++crime.timer > 1500) crime.type = CRIME_NONE;
+	}
+}
+
 void
 cAudioManager::AgeCrimes()
 {
 	for (uint8 i = 0; i < ARRAY_SIZE(m_aCrimes); i++) {
-		if (m_aCrimes[i].type != CRIME_NONE) {
-			if (++m_aCrimes[i].timer > 1500) m_aCrimes[i].type = CRIME_NONE;
-		}
+		AgeCrime(m_aCrimes[i]);
 	}
 }
