@@ -203,6 +203,14 @@ IsCarHonkingAtPed(CPed *ped, CPhysical *reason, CVehicle *veh)
 	return reason->IsVehicle() && veh->m_vehType == VEHICLE_TYPE_CAR && veh->m_nCarHornTimer != 0 && !ped->IsPlayer();
 }
 
+static void
+LetPlayerEvade(CPlayerPed *player, CPhysical *reason)
+{
+	player->m_nEvadeAmount = 5;
+	player->m_pEvadingFrom = reason;
+	reason->RegisterReference((CEntity**) &player->m_pEvadingFrom);
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -232,9 +240,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 		}
 	} else {
 		if (IsPlayer()) {
-			((CPlayerPed*)this)->m_nEvadeAmount = 5;
-			((CPlayerPed*)this)->m_pEvadingFrom = reason;
-			reason->RegisterReference((CEntity**) &((CPlayerPed*)this)->m_pEvadingFrom);
+			LetPlayerEvade((CPlayerPed*)this, reason);
 			return;
 		}
 
