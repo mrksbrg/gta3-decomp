@@ -298,6 +298,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 13:05 IDENTICAL `2dc20efc40ad1b8410b1215c9c48cd9fd2850bf5` refactor(GaragesTest): simplify CGarage::IsEntityEntirelyOutside
 - 2026-12-25 13:05 IDENTICAL `aa1f21a8d538791fb8ceb27b916b817c45a695ec` refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside3D
 - 2026-12-25 13:05 IDENTICAL `f50f27cb89d0fbf353ac70e61ae28ba839b9e95d` refactor(GaragesTest): simplify CGarage::IsEntityEntirelyInside
 - 2026-12-25 13:05 NOT IDENTICAL `5b022139ee57052240c272bf82bee86ebf848a66` refactor(WaterLevelWaves): simplify CWaterLevel::RenderOneWavySector: not the same code in src/renderer/WaterLevelWaves.cpp: CWaterLevel::RenderOneWavySector differs; ??_C@_0P@KFOOBIML@RenderAtomicAt@ is new
