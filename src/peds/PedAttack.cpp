@@ -515,6 +515,13 @@ KeepsAimingAtTarget(CPed *ped)
 }
 #endif
 
+static void
+KeepAttackingDuringShot(CPed *ped, bool &attackShouldContinue)
+{
+	if (CTimer::GetTimeInMilliseconds() < ped->m_shootTimer)
+		attackShouldContinue = true;
+}
+
 void
 CPed::Attack(void)
 {
@@ -544,8 +551,7 @@ CPed::Attack(void)
 	if (DucksOrReloads(this, reloadAnimAssoc))
 		return;
 
-	if (CTimer::GetTimeInMilliseconds() < m_shootTimer)
-		attackShouldContinue = true;
+	KeepAttackingDuringShot(this, attackShouldContinue);
 
 	if (!weaponAnimAssoc) {
 		FindSecondAttackAnim(this, ourWeapon, weaponAnimAssoc, delayBetweenAnimAndFire);
