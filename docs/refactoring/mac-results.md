@@ -303,6 +303,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 14:35 IDENTICAL `9137b93fc874e02109eff11f82393164b0d3f9f2` refactor(RendererSectorLists): simplify CRenderer::ScanSectorEntity
 - 2026-12-25 14:16 IDENTICAL `efe9384c9500433dd7560ead4ae25f299f47a191` refactor(AudioLogicWorld): simplify cAudioManager::ProcessBridgeOneShots
 - 2026-12-25 14:15 NOT IDENTICAL `857e199c444014e731aed820d97dd0ce7bf5cb07` refactor(CarCtrlModels): simplify CCarCtrl::ChooseModel: not the same code in src/control/CarCtrlModels.cpp: CCarCtrl::ChooseModel differs; ChooseModelByShares is new
 - 2026-12-25 14:11 IDENTICAL `8b22a65bc852deb4b6519e727c99c8b2502088b8` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299
