@@ -434,6 +434,12 @@ CMenuManager::DrawRadioIcons(const float &nextYToUse)
 		ProcessRadioIcon(m_aMenuSprites[MENUSPRITE_MP3LOGO], MENU_X_LEFT_ALIGNED(540.0f), MENU_Y(nextYToUse), 9, HOVEROPTION_RADIO_9);
 }
 
+static bool
+HasText(int action, const char *name)
+{
+	return action != MENUACTION_LABEL && name[0] != '\0';
+}
+
 void
 CMenuManager::Draw()
 {
@@ -710,7 +716,7 @@ CMenuManager::Draw()
 		if ((i == NUM_MENUROWS - 1 || aScreens[m_nCurrScreen].m_aEntries[i+1].m_EntryName[0] == '\0') && strcmp(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName, "FEDS_TB") == 0)
 			break;
 #endif
-		if (aScreens[m_nCurrScreen].m_aEntries[i].m_Action != MENUACTION_LABEL && aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName[0] != '\0') {
+		if (HasText(aScreens[m_nCurrScreen].m_aEntries[i].m_Action, aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName)) {
 			wchar *rightText = nil;
 			wchar *leftText;
 
