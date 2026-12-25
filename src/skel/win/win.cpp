@@ -628,6 +628,12 @@ EndArg(const RwInt32 &i, RwChar *str)
 	}
 }
 
+static RwBool
+IsEndOfArg(RwChar *cmdLine, RwInt32 i, RwInt32 len, RwBool inString)
+{
+	return (cmdLine[i] <= ' ' && !inString) || i == len;
+}
+
 static RwChar **
 CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 {
@@ -651,7 +657,7 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			inString = !inString;
 		}
 
-		if( (cmdLine[i] <= ' ' && !inString) || i == len )
+		if( IsEndOfArg(cmdLine, i, len, inString) )
 		{
 			if( inArg ) 
 			{
@@ -688,7 +694,7 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			inString = !inString;
 		}
 
-		if( (cmdLine[i] <= ' ' && !inString) || i == len )
+		if( IsEndOfArg(cmdLine, i, len, inString) )
 		{
 			if( inArg ) 
 			{
