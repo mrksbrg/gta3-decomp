@@ -142,6 +142,16 @@ KnockOutOfLowered(CAutomobile *car)
 	DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
 }
 
+static void
+SinkWhenCalm(CAutomobile *car)
+{
+	if(car->m_hydraulicState < 21 && car->m_fVelocityChangeForAudio < 0.1f){
+		car->m_hydraulicState--;
+		if(car->m_hydraulicState == 0)
+			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -222,11 +232,7 @@ CAutomobile::HydraulicControl(void)
 			m_hydraulicState++;
 		}
 	}else if(m_hydraulicState != 0){	// must always be true
-		if(m_hydraulicState < 21 && m_fVelocityChangeForAudio < 0.1f){
-			m_hydraulicState--;
-			if(m_hydraulicState == 0)
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
-		}
+		SinkWhenCalm(this);
 	}
 
 	if(CPad::GetPad(0)->HornJustDown()){
