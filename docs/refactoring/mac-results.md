@@ -310,6 +310,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 22:06 NOT IDENTICAL `cf4b5b95d007cd6dab3757dc643c67e62c9b1a82` refactor(Script): simplify CRunningScript::ProcessCommands300To399: src/control/Script2.cpp:735 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/Script2.cpp with FIX_BUGS off: CRunningScript::DrawShadow is new
 - 2026-12-25 21:56 NOT IDENTICAL `eddd6c551ace16e90a5180e230cc2ad177922606` refactor(ParticleAdd): simplify CParticle::AddParticle: not the same code in src/renderer/ParticleAdd.cpp: Z_Ground in CParticle::AddParticle is gone; Z_Ground in FindGroundForBump is new; CParticle::AddParticle differs
 - 2026-12-25 21:56 NOT IDENTICAL `7ec7007b2909cc5bd5d0bb62d3565d1e85ed156e` refactor(ParticleAdd): simplify CParticle::AddParticle: not the same code in src/renderer/ParticleAdd.cpp: LastTestCoors in CParticle::AddParticle is gone; LastTestCoors in FindFirstGround is new; LastTestGroundZ in CParticle::AddParticle is gone; LastTestGroundZ in FindFirstGround is new and 3 more
 - 2026-12-25 21:51 NOT IDENTICAL `b64218e4742162f4242f970acbe521c9c8e34a25` refactor(Train): simplify ProcessTrainAnnouncements: not the same code in src/vehicles/Train.cpp: ProcessTrainAnnouncements differs; ProcessTrainAnnouncements is gone; CTrain::UpdateTrains differs
