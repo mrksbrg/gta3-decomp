@@ -160,6 +160,15 @@ int8 CRunningScript::IsCarModel()
 	return 0;
 }
 
+int8 CRunningScript::PointCameraAtChar()
+{
+	CollectParameters(&m_nIp, 3);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	TheCamera.TakeControl(pPed, ScriptParams[1], ScriptParams[2], CAMCONTROL_SCRIPT);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -395,13 +404,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_POINT_CAMERA_AT_CHAR:
-	{
-		CollectParameters(&m_nIp, 3);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		TheCamera.TakeControl(pPed, ScriptParams[1], ScriptParams[2], CAMCONTROL_SCRIPT);
-		return 0;
-	}
+		return PointCameraAtChar();
 	case COMMAND_RESTORE_CAMERA:
 		TheCamera.Restore();
 		return 0;
