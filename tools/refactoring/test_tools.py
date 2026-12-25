@@ -664,6 +664,73 @@ class Settings(unittest.TestCase):
         self.assertEqual(moved("#if LEVEL > 1\n\tA(a);\n#else\n\tB(a);\n#endif\n", "int a", "a"), ("", settings.NOT_COMPARED + "src/x/a.cpp, a switch that is compared by its value: LEVEL"))
         self.assertIsNone(identical.moved_unseen("int F()\n{\n#ifdef A\n\tB();\n#endif\n}\n", "int F()\n{\n\tC();\n#ifdef A\n\tB();\n#endif\n}\n", ({1, 2, 6}, {1, 2, 3, 7})))
 
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_seen_code_moves_past_a_block(self):
+        """The hidden lines stay as they are, and this build gets the same code: only another setting shows it."""
+        import splits
+        rel, off, on = "src/core/World.cpp", "#ifdef PORT\n\tB(a);\n#endif\n", "#ifdef FIX\n\tB(a);\n#endif\n"
+        ps2, level = off.replace("PORT", "PS2"), off.replace("#ifdef PORT", "#if LEVEL > 1")
+
+        def go(before, after, name=rel):
+            os.makedirs(identical.WORK, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=identical.WORK) as d:
+                for side, text in (("old", before), ("new", after)):
+                    for f, content in (("src/core/config.h", self.CONFIG), (name, self.HEAD + text)):
+                        os.makedirs(os.path.dirname(os.path.join(d, side, f)), exist_ok=True)
+                        identical.write(os.path.join(d, side, f), content)
+                with mock.patch.object(identical, "snapshot", lambda c: os.path.join(d, c)), mock.patch.object(splits, "load", lambda tip=None: {}):
+                    return identical.check(compiler(), [name], "old", "new")
+        f = "void F(int a)\n{\n%s}\n"
+        one, helper = "\tif(a > 1 && a < 9)\n\t\tA(a);\n", "static bool In(int a)\n{\n\treturn a > 1 && a < 9;\n}\n\n"
+        wrong = {"past a block": (f % ("\tA(a);\n" + off), f % (off + "\tA(a);\n"), "with PORT on"),
+                 "into a block": (f % ("\tA(a);\n" + on), f % on.replace("\tB", "\tA(a);\n\tB"), "with FIX off"),
+                 "out of a block": (f % (on + "\tA(a);\n"), f % on.replace("(a);\n", "(a);\n\tA(a);\n"), "with FIX off"),
+                 "past a block, in a helper": (f % (one + off), helper + f % (off + one.replace("a > 1 && a < 9", "In(a)")), "with PORT on"),
+                 "a value the block reads": (f % ("\ta = C(1);\n" + off + "\ta = C(2);\n\tA(a);\n"), f % ("\tC(1);\n" + off + "\ta = C(2);\n\tA(a);\n"), "with PORT on"),
+                 "a new #if around a helper, and the block moves": (
+                     f % (off + on.replace("B(a)", "C(a)")), "#ifdef FIX\nstatic void Help(int a)\n{\n\tC(a);\n}\n#endif\n\n" + f % (on.replace("B(a)", "Help(a)") + off), "PORT on"),
+                 }
+        other = "void G(int a)\n{\n%s}\n"  # with another change in the same file, and without
+        for name, (before, after, why) in wrong.items():
+            for more in (("", ""), (other % one, other % "\tif(a > 1){\n\t\tif(a < 9)\n\t\t\tA(a);\n\t}\n")):
+                with self.subTest(name), self.assertRaisesRegex(identical.Refused, why):
+                    go(before + more[0], after + more[1])
+        # the same step without the move
+        self.assertIn("the same with 1 other settings of PORT", go(f % (one + off), helper + f % (one.replace("a > 1 && a < 9", "In(a)") + off)))
+        # what no compiler can compare here is named, so that a person reads it
+        for block, said in ((ps2, "PS2 on"), (level, "LEVEL")):
+            self.assertRegex(go(f % ("\tA(a);\n" + block), f % (block + "\tA(a);\n")), settings.NOT_COMPARED + ".*" + said)
+        # a change in another function than the one with the #if needs no other setting
+        self.assertNotIn("other settings", go(f % off + "void G(int a)\n{\n" + one + "}\n", f % off + helper + "void G(int a)\n{\n" + one.replace("a > 1 && a < 9", "In(a)") + "}\n"))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_same_line_further_down(self):
+        """A helper takes its #if past another function's. The file has more lines with the same text, one of
+        them its last #endif, and none of those may be taken for the one that moved."""
+        part = "#ifndef FIX\n\tB(%s);\n#endif\n"
+        first = "static void First(int a)\n{\n\tA(2);\n" + part % "a" + "}\n\n"
+        body = "void G(int a)\n{\n" + part % "7" + "\tC(a);\n%s}\n"
+        last = "\nvoid Z(int a)\n{\n" + part % "a" + "\tC(a + 1);\n}\n"
+        file = "#ifndef OTHER\n" + first + "%s" + body + last + "#endif\n"
+        file = file.replace("\tC(a);\n", "\tFirst(a);\n\tC(a);\n")
+        helper = "static void Help(int a)\n{\n\tA(a);\n" + part + "}\n\n"
+
+        def go(inside, more="", after=None, arguments="a"):
+            old = file % ("", "\tA(a);\n" + part % "a")
+            new = file % (more + helper % inside, "\tHelp(%s);\n" % arguments)
+            return self.go(old, after(new) if after else new)
+        self.assertEqual(go("a"), (True, "", "the same with 3 other settings of FIX, OTHER"))
+        # planted: other code behind the #if, a condition turned round, a block left behind or doubled
+        self.assertIn("not the same code in src/x/a.cpp with FIX off", go("a + 1")[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace(helper % "a", (helper % "a").replace("ifndef", "ifdef")))[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace(part % "7", ""))[1])
+        self.assertIn("not the same code", go("a", after=lambda t: t.replace("\tHelp(a);\n", "\tHelp(a);\n" + part % "a"))[1])
+        # planted: the line outside the functions is another one, or has another place
+        for word in ("#ifdef OTHER", "#ifndef PORT"):
+            self.assertIn("outside the changed functions", go("a", after=lambda t: t.replace("#ifndef OTHER", word))[1])
+        moved = go("a", after=lambda t: t.replace("#ifndef OTHER\n" + first, first + "#ifndef OTHER\n"))
+        self.assertIn("outside the changed functions", moved[1])  # First() is compiled with OTHER on now
+
     def test_too_many(self):
         conditions = ["defined(S%d)" % i for i in range(6)]
         with self.assertRaises(settings.identical.Refused):
@@ -917,6 +984,52 @@ class Series(unittest.TestCase):
                     os.chmod(os.path.join(folder, n), 0o600)
 
 
+class SeriesWithMember(unittest.TestCase):
+    """A class is declared in a header with another name than the file of the series."""
+
+    def test_the_line_of_a_member_function(self):
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git"] + list(a), cwd=d, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # noqa: E731
+            put = lambda f, t: (os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True), identical.write(os.path.join(d, f), t))  # noqa: E731
+            git("init", "-q")
+            for k, v in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
+                git("config", k, v)
+            code, header, other = "src/v/MenuDraw.cpp", "src/v/Menu.h", "src/v/Bus.cpp"
+            put(code, Members.OLD)
+            put(header, Members.HEAD)
+            put(other, "int x;\n")
+            put("vendor/x.h", "int y;\n")
+            put("tools/refactoring/members.py", "")  # the rule is there: members.of() asks for it
+            git("add", ".")
+            git("commit", "-q", "-m", "start")
+            line = Members.HEAD.replace(Members.LINE, Members.LINE + "\tvoid DrawRow();\n")
+            with mock.patch.object(machine, "REPO", d), mock.patch.object(guard, "REPO", d), mock.patch.object(machine, "LANE", "win"):
+                for now, result in ((7.0, "undone"), (8.5, "kept")):
+                    sid = series.do_open(code, "function CMenu::Draw", 8.0)["id"]
+                    ask = lambda head, new=Members.NEW, more=(), name="CMenu::Draw": (  # noqa: E731
+                        put(header, head), put(code, new), series.problem(sid, name, [code, header] + list(more)))[-1]
+                    # planted: the header changes by something else, or by more than the one line
+                    for wrong in (Members.HEAD.replace("int m_nRow", "long m_nRow"), Members.HEAD.replace(Members.LINE, Members.LINE + "\tint m_nMore;\n"),
+                                  line.replace("int m_nRow", "long m_nRow"), line.replace("\tvoid DrawRow", "\tvirtual void DrawRow"),
+                                  line.replace("DrawRow();\n", "DrawRow();\n\tvoid DrawAll();\n"), Members.HEAD.replace("\tint Fade(int a);\n", "\tint Fade(int a);\n\tvoid DrawRow();\n")):
+                        self.assertIn("not " + header, ask(wrong) or "accepted", wrong)
+                    # planted: it is not called, not defined, or a third file comes along
+                    self.assertIn("not " + header, ask(line, Members.NEW.replace("\tDrawRow();\n", "\t;\n")) or "accepted")
+                    self.assertIn("not " + header, ask(line, Members.OLD) or "accepted", "declared, not defined")
+                    self.assertIn("not " + other, ask(line, more=[other]) or "accepted")
+                    self.assertIsNone(ask(line))
+                    self.assertIn("is open in", series.problem(None, "CMenu::Draw", [code, header]))
+                    git("add", "src")
+                    git("commit", "-q", "-m", "step\n\nSeries: " + sid)
+                    row = series.do_close(now)
+                    self.assertEqual((row["result"], row["steps"]), (result, "1"))
+                    text = open(os.path.join(d, header)).read()
+                    self.assertEqual(text, Members.HEAD if result == "undone" else line)
+            for folder, _, names in os.walk(d):
+                for n in names:
+                    os.chmod(os.path.join(folder, n), 0o600)
+
+
 class PickRuns(unittest.TestCase):
     def test_greedy(self):
         e = {"regions": 4, "runs": {"s1_seed1": "3", "s1_seed2": "3", "s2_seed1": "c", "s3_seed1": "1"}}
@@ -951,7 +1064,7 @@ class Deal(unittest.TestCase):
             self.assertEqual(own["src/skel/glfw/glfw.cpp"], "mac")
             self.assertNotEqual(own["src/skel/win/win.cpp"], "mac")
             self.assertEqual(own["src/core/skyfs.c"], "none")
-            self.assertEqual(own["src/renderer/Sprite.cpp"], "win")  # phase 1 was not dealt
+            self.assertEqual([own[r["file"]] for r in before if r["phase"] == "1"], [r["owner"] for r in before if r["phase"] == "1"])  # not dealt
             lines = {l: sum(int(r["loc"]) for r in after if r["owner"] == l and r["phase"] == "2")
                      for l in ("win", "win2", "lap1", "mac")}
             self.assertLess(max(lines.values()) - min(lines.values()), 2000)
@@ -1087,6 +1200,12 @@ class Outputs(unittest.TestCase):
         self.assertIn("gives back 3 values (a, b, c)", outputs.problems(self.OLD, new, "E")[0])
         self.assertEqual(outputs.problems(new, new.replace("G(a, b, c)", "G(a, b, c + 1)"), "E"), [], "only new helpers count")
         self.assertEqual(outputs.problems(self.OLD, new.replace("int &z", "int z"), "E"), [])
+        # Recipe M: at most four arguments, unless the function had as many before
+        many = lambda n: "static void\nH(%s)\n{\n}\n\n" % ", ".join("int a%d" % i for i in range(n))  # noqa: E731
+        self.assertEqual(outputs.problems(self.OLD, many(5) + self.OLD, "M"), ["H takes 5 arguments: at most 4, Recipe M"])
+        self.assertEqual(outputs.problems(many(5) + self.OLD, many(6) + self.OLD, "M"), ["H takes 6 arguments: at most 4, Recipe M"])
+        for old, now, recipe in ((self.OLD, many(4), "M"), (many(5), many(5), "M"), (many(6), many(5), "M"), (self.OLD, many(5), "E")):
+            self.assertEqual(outputs.problems(old, now + self.OLD, recipe), [])
 
     def test_recipe_d(self):
         def go(*calls):
@@ -3796,7 +3915,10 @@ class Space(unittest.TestCase):
                 here = [os.path.relpath(os.path.join(d, f), folder).replace("\\", "/") for d, _, fs in os.walk(folder) for f in fs]
                 self.assertEqual(sorted(names), sorted(here))
                 for f in names[::40]:
-                    self.assertEqual(identical.read(folder, f), guard.git("show", "%s:%s" % (commit, f)).replace("\r\n", "\n"))
+                    with open(os.path.join(folder, f), "rb") as h:  # some are no text: compiled shaders
+                        now = h.read()
+                    kept = subprocess.run(["git", "show", "%s:%s" % (commit, f)], cwd=machine.REPO, stdout=subprocess.PIPE, check=True).stdout
+                    self.assertEqual(now.replace(b"\r\n", b"\n"), kept.replace(b"\r\n", b"\n"), f)
             os.makedirs(os.path.join(root, "build"))  # the compiler is started there
             parts = {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d.startswith("part_")}
             identical.prune(0, 0)

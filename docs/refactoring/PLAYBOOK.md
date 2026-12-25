@@ -34,7 +34,8 @@ python tools/refactoring/series.py close
 - One goal, stated when it is opened: `--function`, one function with the helpers extracted
   from it, or `--smell "..."`, one named smell, such as one duplicated block.
 - One file, at most 20 steps, one open series per lane. While it is open, change that file
-  only through it. A step that raises the score by itself needs no series.
+  only through it. A step may also add the one line that declares its new member function (Recipe E,
+  point 2) to a header with another name. A step that raises the score by itself needs no series.
 - `close` keeps the series if the file's score is higher than at the opening. Otherwise it
   reverts every step. Both outcomes are results: never delete a failed attempt.
 - An open series is never merged into `campaign/win-01`. An undone one may be, with its
@@ -483,6 +484,11 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
   another function, such as a helper right above, is compared as well; a setting that did not compile before the step
   either is then named in the commit (`Not-compared:`), and a person has to read that block. The rule
   against moving code into or out of a branch stays: a helper takes the whole block with it.
+- **Code of this build that may have moved past a switched-off block:** the block itself is unchanged, but it
+  now runs before or after something else. So every step that changes a function with an `#if`, `#elif`,
+  `#else` or `#endif` in it is compared under the other settings as well, whatever else it changes. A setting
+  that does not compile is named in the commit (`Not-compared:`), and a person reads that place. *Replayed
+  lines* have no such check: for those, keep the order of everything around an `#if` yourself.
 - **Limit:** the proof holds for this compiler and this build only. Another compiler, or the
   other platforms of the project, may treat the two texts differently. A branch that the compiler
   drops inside a living function (`if(false)`) is not seen either: reread your diff.
@@ -711,3 +717,7 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 10:15 | win | Replayed lines: a new argument struct may have fields of an `enum` type, and `logic.py` follows it into a new helper (`fields.py`). A field must keep its value's type. | Four equal door cases in `CarHit.cpp` were refused. The compiler itself refuses a value that does not fit between braces, but 5 in a `float` or `uint32` field fits and then calculates in another way. Of eight wrong or changed forms of that step seven are refused, and the eighth, a `uint8` field, does the same as before. |
 | 2026-12-25 10:15 | win | Executed is not used: a line whose result no run reads counts as not executed. | Found in the camera code by lane lap1 (`CamHeight`). |
 | 2026-12-25 11:50 | win | Two more runs (144 in all): attacks beside peds who lie, get up, stand or are dead (`floor`), and passengers who change seats to make room (`seats`). The run with `zones` is stricter and has a new baseline. The newer coverage map is that of 7a4464be. | They execute 112 more places in the code (56,569 to 56,681 of 78,806), most of them in `PedFight.cpp` and `Vehicle.cpp`. Each repeats exactly and notices a planted fault. |
+| 2026-12-25 12:20 | win | Identical code: a step in a function that holds an `#if` is compared under the other settings too, also when none of the switched-off lines changed. Recipe M: `step.py` counts the parameters of the new helper (at most four). | A step could move code past a switched-off block unseen if it changed something else in the file as well. Six planted steps of this kind were accepted before and are refused now. The earlier steps of all lanes are being judged again. |
+| 2026-12-25 12:50 | lap1 | A series may declare its helper in a class header with another name, by the one line that Recipe E, point 2, allows (`series.py`). Other settings: when nothing changed outside the changed functions, only the lines inside them are compared (`settings.py`). | `CMenuManager` is declared in `Frontend.h`, so no menu file could have a series with a member function. A helper that took its `#if` past another line with the same text was refused, because the wrong `#endif` was taken for the moved one. Planted: ten other header changes or steps, and seven wrong forms of a moved block, all refused. |
+| 2026-12-25 13:05 | win | Thirteen more runs (157 in all), s89 to s101: a door pulled shut, peds run over, objects smashed, sniper bullets, road blocks, punches with adrenaline, open doors, shots at the dead, objects rubbing along peds and mission peds who meet, brawls, the scene editor, the credits, and menu pages that nobody can open. The newer map is still that of 7a4464be, with these runs. | Made by lanes lap2 and lap1. They execute 1,415 more places in the code (56,681 to 58,096 of 78,806). Each repeats exactly, also with delays, and notices a planted fault. Run s91 draws a few flat pictures more or fewer in the build that measures, in 31 of 3,000 frames, and the cause is not known, so it is played in every round but proves nothing in `replayed.py`. |
+| 2026-12-25 13:05 | win | First trial of `noticed.py` (a line counts as used only if a run changes when its result is another): of 77 executed lines that work out a value, in 47 steps of lap1-08, the runs notice 64. | The other 13 are a debug menu, map markers and helicopter timers for the most part. Until the check is part of the gate, it is run once per batch, before the pull request. |

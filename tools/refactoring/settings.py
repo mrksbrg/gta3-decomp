@@ -17,6 +17,8 @@ For every changed .cpp file:
   - A block that is unchanged, but in another function now (a helper right above its own, so that
     the order of the lines is the same), is compared too. There a combination that did not compile
     before the change is not refused but named in the result and in the commit: a person reads it.
+  - So is every other change in a function that holds an #if, if no hidden line changed: the code that
+    this build sees may have moved past a block that it does not see.
   - A switch that another line sets back (`#undef` further down in config.h) is refused, since that
     combination was never tried.
   - Code that no combination compiles (`#if 0`) has to stay in the same order.
@@ -95,6 +97,14 @@ def changed_lines(before, after):
     return old, new
 
 
+def outside(text, unseen, changed, other):
+    """What this build does not see outside the changed functions, in its order, and between it the names of
+    the functions that `other` has too. The same before and after: each of these lines has its place still."""
+    both = {f.name for f in cppscan.functions(other)}
+    rows = [(n, "line " + t) for n, t in unseen if not any(f.start <= n <= f.end for f in changed)]
+    return [t for _, t in sorted(rows + [(f.start, "function " + f.name) for f in cppscan.functions(text) if f.name in both])]
+
+
 def involved(texts, unseen):
     """The conditions in and around the changed functions. `texts`, `unseen`: before and after,
     the second as identical.unseen() gives it."""
@@ -103,6 +113,9 @@ def involved(texts, unseen):
     out = []
     own = wrapped.lines(*texts)  # left out before the comparison, or an older #endif may pass for the new one
     unseen = unseen[0], [(n, t) for n, t in unseen[1] if n not in own]
+    if outside(texts[0], unseen[0], functions[0], texts[1]) == outside(texts[1], unseen[1], functions[1], texts[0]):
+        # nothing changed there, so an #endif further down cannot be the one that came or went
+        unseen = [[(n, t) for n, t in rows if any(f.start <= n <= f.end for f in mine)] for rows, mine in zip(unseen, functions)]
     for text, mine, lines in zip(plain, functions, changed_lines(*unseen)):
         rows = text.split("\n")
         for n in sorted(lines):
