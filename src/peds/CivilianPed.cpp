@@ -144,6 +144,25 @@ FleeCarefully(CCivilianPed *civilian, float threatDistSqr)
 	}
 }
 
+static void
+FleeOrFight(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
+{
+	if (civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear) {
+		FleeOrReport(civilian, threatPed, threatDistSqr);
+	} else if (civilian->m_objective != OBJECTIVE_NONE || civilian->GetWeapon()->IsTypeMelee()) {
+		FleeCarefully(civilian, threatDistSqr);
+	} else if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0)  {
+		civilian->SetFindPathAndFlee(civilian->m_threatEntity, 5000);
+		if (threatDistSqr < sq(10.0f)) {
+			civilian->SetMoveState(PEDMOVE_RUN);
+		} else {
+			civilian->SetMoveState(PEDMOVE_WALK);
+		}
+	} else {
+		civilian->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, civilian->m_threatEntity);
+	}
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -160,20 +179,7 @@ CCivilianPed::CivilianAI(void)
 		CPed *threatPed = (CPed*)m_threatEntity;
 		float threatDistSqr = (m_threatEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
 		if (m_pedStats->m_fear <= m_pedStats->m_lawfulness) {
-			if (m_pedStats->m_temper <= m_pedStats->m_fear) {
-				FleeOrReport(this, threatPed, threatDistSqr);
-			} else if (m_objective != OBJECTIVE_NONE || GetWeapon()->IsTypeMelee()) {
-				FleeCarefully(this, threatDistSqr);
-			} else if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0)  {
-				SetFindPathAndFlee(m_threatEntity, 5000);
-				if (threatDistSqr < sq(10.0f)) {
-					SetMoveState(PEDMOVE_RUN);
-				} else {
-					SetMoveState(PEDMOVE_WALK);
-				}
-			} else {
-				SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-			}
+			FleeOrFight(this, threatPed, threatDistSqr);
 		} else {
 			FleeFromGun(this, threatDistSqr);
 		}
