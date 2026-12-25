@@ -258,6 +258,17 @@ SetSideOfLastPoint(CSkidmark &mark, CVector2D &fwd)
 		mark.m_side[0] = mark.m_side[1];
 }
 
+static int
+FindFreeSkidmark(CSkidmark *skidmarks)
+{
+	int i;
+
+	for(i = 0; i < NUMSKIDMARKS; i++)
+		if(skidmarks[i].m_state == 0)
+			break;
+	return i;
+}
+
 void
 CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
 {
@@ -312,9 +323,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 	}
 
 	// Start a new one
-	for(i = 0; i < NUMSKIDMARKS; i++)
-		if(aSkidmarks[i].m_state == 0)
-			break;
+	i = FindFreeSkidmark(aSkidmarks);
 	if(i < NUMSKIDMARKS){
 		// Found a free slot
 		StartSkidmark(aSkidmarks[i], id, pos);
