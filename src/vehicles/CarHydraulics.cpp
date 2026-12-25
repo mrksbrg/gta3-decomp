@@ -100,6 +100,13 @@ PlayReturnToNormal(CAutomobile *car)
 		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 }
 
+static void
+LimitSpringRatio(CAutomobile *car, int wheel)
+{
+	if(car->m_aSuspensionSpringRatio[wheel] > 1.0f)
+		car->m_aSuspensionSpringRatio[wheel] = 1.0f;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -123,8 +130,7 @@ CAutomobile::HydraulicControl(void)
 			m_aSuspensionSpringLength[i] = pHandling->fSuspensionUpperLimit - pHandling->fSuspensionLowerLimit;
 			m_aSuspensionLineLength[i] = normalColModel->lines[i].p0.z - normalColModel->lines[i].p1.z;
 			m_aSuspensionSpringRatio[i] = (normalColModel->lines[i].p0.z - wheelPositions[i]) / m_aSuspensionLineLength[i];
-			if(m_aSuspensionSpringRatio[i] > 1.0f)
-				m_aSuspensionSpringRatio[i] = 1.0f;
+			LimitSpringRatio(this, i);
 		}
 
 		PlayReturnToNormal(this);
