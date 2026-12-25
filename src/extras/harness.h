@@ -43,6 +43,8 @@
 //                            train            ride trains: in at one stop, out at the next
 //                            menu=tour        open every page of the menu in turn, with random buttons, keys,
 //                                             mouse positions and clicks
+//                            menu=rare        pages of the menu that cannot be opened any more, and every value
+//                                             of the settings on them
 //                            menu=keys        bind every key and mouse button in turn on the keyboard page
 //                            input=keys       play with keyboard and mouse: each key and button in turn, bound
 //                                             to one action after the other

@@ -138,3 +138,6 @@ freeroam,armed,scene
 # The credits, also with the spaces of the Italian version.
 freeroam,credits
 # leave out: s87_seed2 s87_seed3
+# Pages of the menu that cannot be opened any more, and every value of every setting.
+freeroam,menu=rare
+# leave out: s88_seed2 s88_seed3

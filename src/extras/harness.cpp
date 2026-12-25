@@ -22,6 +22,7 @@
 #include "Timer.h"
 #include "Streaming.h"
 #include "Frontend.h"
+#include "PCSave.h"
 #include "PlayerSkin.h"
 #include "Radar.h"
 #include "Hud.h"
@@ -768,6 +769,161 @@ GenTourFrame(CControllerState &pad, CMouseControllerState &mouse)
 	}
 }
 
+// "menu=rare": first the pages that nobody can open any more, or only for a moment, then two pages with rows that
+// show every value of the settings, also the values that cannot be chosen here. On the first pages only the choice moves.
+static bool gMenuRare;
+struct tRareRow
+{
+	int32 action;
+	const char *name;
+	int32 target;
+};
+static const tRareRow aRareRows[][NUM_MENUROWS - 1] = {
+	{
+		{ MENUACTION_CHANGEMENU, "FEM_SL1", MENUPAGE_MULTIPLAYER_MAP },
+		{ MENUACTION_CHANGEMENU, "FEM_SL2", MENUPAGE_MULTIPLAYER_MODE },
+		{ MENUACTION_WIDESCREEN, "FED_WIS", MENUPAGE_NONE },
+		{ MENUACTION_RADIO, "FEA_RSS", MENUPAGE_NONE },
+		{ MENUACTION_CTRLVIBRATION, "FEC_VIB", MENUPAGE_NONE },
+		{ MENUACTION_CTRLCONFIG, "FEC_CCF", MENUPAGE_NONE },
+		{ MENUACTION_CTRLDISPLAY, "FEC_CDP", MENUPAGE_NONE },
+		{ MENUACTION_CTRLMETHOD, "FET_CME", MENUPAGE_NONE },
+	},
+	{
+		{ MENUACTION_SPEAKERCONF, "FEA_SPK", MENUPAGE_NONE },
+		{ MENUACTION_AUDIOHW, "FEA_3DH", MENUPAGE_NONE },
+		{ MENUACTION_DYNAMICACOUSTIC, "FET_DAM", MENUPAGE_NONE },
+		{ MENUACTION_FRAMESYNC, "FEM_VSC", MENUPAGE_NONE },
+		{ MENUACTION_FRAMELIMIT, "FEM_FRM", MENUPAGE_NONE },
+		{ MENUACTION_TRAILS, "FED_TRA", MENUPAGE_NONE },
+		{ MENUACTION_SUBTITLES, "FED_SUB", MENUPAGE_NONE },
+		{ MENUACTION_INVVERT, "FEC_IVV", MENUPAGE_NONE },
+		{ MENUACTION_MOUSESTEER, "FET_MST", MENUPAGE_NONE },
+		{ MENUACTION_SCREENRES, "FED_RES", MENUPAGE_NONE },
+	},
+	{
+		{ MENUACTION_SETDBGFLAG, "FED_DFL", MENUPAGE_NONE },
+		{ MENUACTION_SWITCHBIGWHITEDEBUGLIGHT, "FED_DLS", MENUPAGE_NONE },
+		{ MENUACTION_PEDROADGROUPS, "FED_SPR", MENUPAGE_NONE },
+		{ MENUACTION_CARROADGROUPS, "FED_SCR", MENUPAGE_NONE },
+		{ MENUACTION_COLLISIONPOLYS, "FED_SCP", MENUPAGE_NONE },
+		{ MENUACTION_SHOWCULL, "FED_SCZ", MENUPAGE_NONE },
+		{ MENUACTION_SHOWHEADBOB, "FEC_GSL", MENUPAGE_NONE },
+	},
+};
+static const int16 aRarePages[] = { // without the pages that save, load or delete as soon as they open
+	MENUPAGE_LOAD_SLOT_CONFIRM, MENUPAGE_SAVE_OVERWRITE_CONFIRM, MENUPAGE_EXIT, MENUPAGE_START_MENU,
+	MENUPAGE_DELETE_SLOT_CONFIRM, MENUPAGE_NEW_GAME_RELOAD, MENUPAGE_DELETING_IN_PROGRESS, MENUPAGE_DEBUG_MENU,
+	MENUPAGE_MEMORY_CARD_DEBUG, MENUPAGE_MULTIPLAYER_MAIN, MENUPAGE_SAVE, MENUPAGE_NO_MEMORY_CARD_2,
+	MENUPAGE_CHOOSE_SAVE_SLOT, MENUPAGE_MULTIPLAYER_MAP, MENUPAGE_MULTIPLAYER_CONNECTION,
+	MENUPAGE_MULTIPLAYER_FIND_GAME, MENUPAGE_MULTIPLAYER_MODE, MENUPAGE_MULTIPLAYER_CREATE,
+	MENUPAGE_MULTIPLAYER_START, MENUPAGE_SKIN_SELECT_OLD, MENUPAGE_CONTROLLER_PC_OLD1, MENUPAGE_CONTROLLER_PC_OLD2,
+	MENUPAGE_CONTROLLER_PC_OLD3, MENUPAGE_CONTROLLER_PC_OLD4, MENUPAGE_CONTROLLER_DEBUG, MENUPAGE_SAVE_SUCCESSFUL,
+	MENUPAGE_DELETE_SUCCESS, MENUPAGE_LOAD_FAILED_2, MENUPAGE_CHOOSE_MODE, MENUPAGE_OPTIONS
+};
+enum {
+	RARE_PAGE_FRAMES = 24, RARE_ROWS_FRAMES = 260, RARE_VALUE_FRAMES = 100,
+	RARE_PAGES_END = RARE_PAGE_FRAMES * 2 * (int32)ARRAY_SIZE(aRarePages), // once in the game, once as before a game
+	RARE_ROWS_PAGE = MENUPAGE_MULTIPLAYER_CREATE // has no rows of its own
+};
+
+static void
+OpenRareRows(int32 set)
+{
+	for(int32 i = 0; i < NUM_MENUROWS; i++){
+		CMenuScreenCustom::CMenuEntry &entry = aScreens[RARE_ROWS_PAGE].m_aEntries[i];
+		memset(&entry, 0, sizeof(entry));
+		if(i >= NUM_MENUROWS - 1 || aRareRows[set][i].name == nil)
+			continue;
+		entry.m_Action = aRareRows[set][i].action;
+		strcpy(entry.m_EntryName, aRareRows[set][i].name);
+		entry.m_TargetMenu = aRareRows[set][i].target;
+	}
+	OpenTourPage(RARE_ROWS_PAGE);
+}
+
+static void
+SetRareValues(int32 n)
+{
+	CMenuManager &menu = FrontEndMenuManager;
+	CMenuManager::m_SelectedMap = n % 9; // 8 and more have no name
+	CMenuManager::m_SelectedGameType = (n + 4) % 9;
+	CMenuManager::m_PrefsUseWideScreen = n % AR_MAX;
+	CMenuManager::m_PrefsRadioStation = n % (USERTRACK + 2);
+	CMenuManager::m_PrefsSpeakers = n % 4;
+	CMenuManager::m_PrefsUseVibration = n & 1;
+	CMenuManager::m_DisplayControllerOnFoot = n >> 1 & 1;
+	CMenuManager::m_PrefsVsyncDisp = n & 1;
+	CMenuManager::m_PrefsShowSubtitles = n >> 1 & 1;
+	CMenuManager::m_ControlMethod = n >> 2 & 1;
+	menu.m_nPrefsAudio3DProviderIndex = n % 3 == 0 ? -1 : 0;
+	menu.m_nCurrOption = n % 7;
+}
+
+static void
+GenRareFrame(CControllerState &pad)
+{
+	CMenuManager &menu = FrontEndMenuManager;
+	int32 frame = gFrame - gScenarioFrame - 20; // the menu needs some frames to open
+	if(frame < 0)
+		return;
+	if(!menu.m_bMenuActive){
+		if(frame % 10 == 0)
+			menu.RequestFrontEndStartUp();
+		return;
+	}
+	if(frame < RARE_PAGES_END){
+		int32 page = aRarePages[frame / RARE_PAGE_FRAMES % ARRAY_SIZE(aRarePages)];
+		if(frame % RARE_PAGE_FRAMES == 0){
+			OpenTourPage(page);
+			menu.m_bGameNotLoaded = frame >= RARE_PAGES_END / 2;
+			menu.m_nCurrSaveSlot = 0;
+			if(page == MENUPAGE_SAVE_OVERWRITE_CONFIRM)
+				PcSaveHelper.PopulateSlotInfo(); // as the menu's own entry does
+		}else if(frame % 6 == 3)
+			pad.DPadDown = 255;
+		// as while a key is awaited, but none is read
+		if(page >= MENUPAGE_CONTROLLER_PC_OLD1 && page <= MENUPAGE_CONTROLLER_DEBUG && frame % RARE_PAGE_FRAMES >= 12)
+			menu.m_bWaitingForNewKeyBind = menu.m_bStartWaitingForKeyBind = true;
+		return;
+	}
+	menu.m_bGameNotLoaded = false;
+	frame -= RARE_PAGES_END;
+	if(frame % RARE_ROWS_FRAMES == 0 || menu.m_nCurrScreen != RARE_ROWS_PAGE){
+		OpenRareRows(frame / RARE_ROWS_FRAMES % ARRAY_SIZE(aRareRows));
+		return;
+	}
+	// first the values are set, then every row gets left, right and cross
+	frame %= RARE_ROWS_FRAMES;
+	if(frame < RARE_VALUE_FRAMES){
+		if(frame % 5 == 0)
+			SetRareValues(frame / 5);
+		return;
+	}
+	frame -= RARE_VALUE_FRAMES;
+	int32 row = frame / 16;
+	if(aScreens[RARE_ROWS_PAGE].m_aEntries[row].m_Action == MENUACTION_NOTHING)
+		return;
+	menu.m_nCurrOption = row;
+	int32 action = aScreens[RARE_ROWS_PAGE].m_aEntries[row].m_Action;
+	switch(frame % 16){
+	case 2: // from the first value to the last
+		CMenuManager::m_PrefsRadioStation = HEAD_RADIO;
+		CMenuManager::m_PrefsUseWideScreen = AR_AUTO;
+		break;
+	case 4: pad.DPadLeft = 255; break;
+	case 6: // and back
+		CMenuManager::m_PrefsRadioStation = USERTRACK;
+		CMenuManager::m_PrefsUseWideScreen = AR_MAX - 1;
+		break;
+	case 8: pad.DPadRight = 255; break;
+	case 12: // the resolution stays, and the pages of the first rows are empty
+		if(action != MENUACTION_CHANGEMENU && action != MENUACTION_SCREENRES)
+			pad.Cross = 255;
+		break;
+	}
+}
+
 // "menu=keys": binds every key and every mouse button in turn on the keyboard page.
 // "input=keys": plays with the keyboard and the mouse instead of the pad; every key and button in
 // turn is bound to an action and held for some frames.
@@ -980,6 +1136,10 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 	}
 	if(gTour){
 		GenTourFrame(pad, mouse);
+		return;
+	}
+	if(gMenuRare){
+		GenRareFrame(pad);
 		return;
 	}
 
@@ -3371,6 +3531,11 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "menu=tour") == 0){
 		gTour = gUseKeys = true;
+		FrontEndMenuManager.RequestFrontEndStartUp();
+		return true;
+	}
+	if(strcmp(tok, "menu=rare") == 0){
+		gMenuRare = true;
 		FrontEndMenuManager.RequestFrontEndStartUp();
 		return true;
 	}

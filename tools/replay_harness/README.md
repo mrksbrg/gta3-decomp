@@ -60,6 +60,8 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     resumes, restarts or quits)
   - `menu=tour`: open every page of the menu in turn, with random buttons, keys, mouse
     positions and clicks; `menu=keys`: bind every key and mouse button on the keyboard page;
+    `menu=rare`: pages of the menu that nobody can open any more, or only for a moment, once in the game and once as
+    before a game, then every setting with every value, changed with the buttons (use it with 3000 frames);
     `input=keys`: play with each key and button in turn; `cheats`: type the cheats;
     `hud`: everything scripts put on the screen and the radar.
     `fate`: every 350 frames the player is arrested, killed or fails a critical mission, on foot and
