@@ -1071,6 +1071,63 @@ HasStreamWork()
 	return gStreamsToProcess.size() > 0 || gStreamsToClose.size() > 0 || gAudioThreadTerm;
 }
 
+static void
+FillStreamBuffers(CStream *stream)
+{
+	std::unique_lock<std::mutex> lock(stream->m_mutex);
+
+	std::pair<ALuint, ALuint> buffers, *lastBufAddr;
+	bool insertBufsAfterCheck = false;
+
+	do {
+		if (!stream->IsOpened()) {
+			break;
+		}
+
+		if (stream->m_bReset)
+			break;
+
+		// We gave up this idea for now
+		/*
+		stream->m_pSoundFile->FileOpen();
+
+		// Deffered allocation, do it now
+		if (stream->m_pBuffer == nil) {
+			stream->m_pBuffer = malloc(stream->m_pSoundFile->GetBufferSize());
+			ASSERT(stream->m_pBuffer != nil);
+		}
+		*/
+
+		if (stream->m_bDoSeek) {
+			stream->m_bDoSeek = false;
+			int pos = stream->m_SeekPos;
+			lock.unlock();
+			stream->m_pSoundFile->Seek(pos);
+			lock.lock();
+
+			continue; // let's do the checks again, make sure we didn't miss anything while Seeking
+		}
+
+		QueueCheckedBuffers(stream, buffers, insertBufsAfterCheck);
+
+		if (!stream->m_fillBuffers.empty()) {
+			lastBufAddr = &stream->m_fillBuffers.front();
+			buffers = *lastBufAddr;
+			lock.unlock();
+
+			ALuint alBuffers[2] = {buffers.first, buffers.second}; // left - right
+			bool filled = stream->FillBuffer(alBuffers);
+			
+			lock.lock();
+		
+			// Make sure queue isn't touched after we released mutex
+			DropLastBuffer(filled, stream, lastBufAddr, insertBufsAfterCheck);
+		} else
+			break;
+
+	} while (true);
+}
+
 void audioFileOpsThread()
 {
 	do
@@ -1092,58 +1149,7 @@ void audioFileOpsThread()
 				continue;
 		}
 
-		std::unique_lock<std::mutex> lock(stream->m_mutex);
-
-		std::pair<ALuint, ALuint> buffers, *lastBufAddr;
-		bool insertBufsAfterCheck = false;
-
-		do {
-			if (!stream->IsOpened()) {
-				break;
-			}
-
-			if (stream->m_bReset)
-				break;
-
-			// We gave up this idea for now
-			/*
-			stream->m_pSoundFile->FileOpen();
-
-			// Deffered allocation, do it now
-			if (stream->m_pBuffer == nil) {
-				stream->m_pBuffer = malloc(stream->m_pSoundFile->GetBufferSize());
-				ASSERT(stream->m_pBuffer != nil);
-			}
-			*/
-
-			if (stream->m_bDoSeek) {
-				stream->m_bDoSeek = false;
-				int pos = stream->m_SeekPos;
-				lock.unlock();
-				stream->m_pSoundFile->Seek(pos);
-				lock.lock();
-
-				continue; // let's do the checks again, make sure we didn't miss anything while Seeking
-			}
-
-			QueueCheckedBuffers(stream, buffers, insertBufsAfterCheck);
-
-			if (!stream->m_fillBuffers.empty()) {
-				lastBufAddr = &stream->m_fillBuffers.front();
-				buffers = *lastBufAddr;
-				lock.unlock();
-
-				ALuint alBuffers[2] = {buffers.first, buffers.second}; // left - right
-				bool filled = stream->FillBuffer(alBuffers);
-				
-				lock.lock();
-			
-				// Make sure queue isn't touched after we released mutex
-				DropLastBuffer(filled, stream, lastBufAddr, insertBufsAfterCheck);
-			} else
-				break;
-
-		} while (true);
+		FillStreamBuffers(stream);
 
 	} while(true);
 }
