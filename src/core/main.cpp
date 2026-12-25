@@ -969,6 +969,19 @@ RenderOverMenus(void)
 	tbEndTimer("Render2dStuff-Fade");
 }
 
+#if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
+static void
+CentreMouse(void)
+{
+	if (!FrontEndMenuManager.m_bRenderGameInMenu) {
+		RwV2d pos;
+		pos.x = SCREEN_WIDTH / 2.0f;
+		pos.y = SCREEN_HEIGHT / 2.0f;
+		RsMouseSetPos(&pos);
+	}
+}
+#endif
+
 void
 Idle(void *arg)
 {
@@ -1049,12 +1062,7 @@ Idle(void *arg)
 	{
 #if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
 		// This is from SA, but it's nice for windowed mode
-		if (!FrontEndMenuManager.m_bRenderGameInMenu) {
-			RwV2d pos;
-			pos.x = SCREEN_WIDTH / 2.0f;
-			pos.y = SCREEN_HEIGHT / 2.0f;
-			RsMouseSetPos(&pos);
-		}
+		CentreMouse();
 #endif
 
 		PUSH_MEMID(MEMID_RENDERLIST);
