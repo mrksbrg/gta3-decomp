@@ -63,6 +63,7 @@
 #include "CarAI.h"
 #include "RpAnimBlend.h"
 #include "AnimManager.h"
+#include "AnimBlendAssociation.h"
 
 #include "TxdStore.h"
 #include "Garages.h"
@@ -526,6 +527,10 @@ static void HashPhones(Hasher &hs);
 static bool gFiremen;
 static void HashFiremen(Hasher &hs);
 
+// "fate=passenger": who sits where
+static bool gFatePassenger;
+static void HashSeats(Hasher &hs);
+
 // "obbe": what the cinematic camera answers
 static Hasher gObbeHash;
 static bool gObbe;
@@ -554,6 +559,8 @@ HashWorld(void)
 		HashPhones(hs);
 	if(gFiremen)
 		HashFiremen(hs);
+	if(gFatePassenger)
+		HashSeats(hs);
 	if(gScene)
 		HashScene(hs);
 	if(gCredits)
@@ -2081,7 +2088,6 @@ static const struct Fate {
 };
 
 // "fate=passenger": the same in a car that somebody else drives.
-static bool gFatePassenger;
 static const Fate aPassengerFates[] = {
 	{ FATE_DEATH, true, 0, false, false },
 	{ FATE_ARREST, true, 2, false, false },
@@ -2089,6 +2095,21 @@ static const Fate aPassengerFates[] = {
 	{ FATE_DEATH, true, 3, true, true },
 	{ FATE_ARREST, true, 5, true, false }
 };
+
+static void
+HashSeats(Hasher &hs)
+{
+	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++){
+		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(i);
+		if(veh == nil)
+			continue;
+		hs.I32(i);
+		hs.I32(EntityRef(veh->pDriver));
+		hs.I32(veh->m_nNumPassengers);
+		for(int32 j = 0; j < veh->m_nNumMaxPassengers; j++)
+			hs.I32(EntityRef(veh->pPassengers[j]));
+	}
+}
 
 static void
 MakePlayerPassenger(CPlayerPed *player)
@@ -3222,9 +3243,9 @@ UpdateScene(void)
 }
 
 // "phone": every 420 frames another phone of the map rings, as scripts let it: once, again and again, or without a
-// message. The player stands beside it, then goes to it and picks it up; once the player sits in a car. The time until
+// message. The player stands beside it, then on its wrong side, then goes to it and picks it up; once the player sits in a car. The time until
 // a message comes again is a minute, so its start is put back. At the end of one call the player has stopped talking.
-enum { PHONE_ROUND = 420, PHONE_PICKUP = 90, PHONE_AGAIN = 300 };
+enum { PHONE_ROUND = 420, PHONE_BEHIND = 60, PHONE_PICKUP = 90, PHONE_AGAIN = 300 };
 enum { RING_ONCE, RING_AGAIN, RING_ONLY, RING_CAR, RING_REMOVED, NUM_RINGS };
 static int32 gPhoneRound = -1, gPhoneId = -1, gPhoneCalls;
 
@@ -3336,14 +3357,17 @@ UpdatePhones(void)
 	CPhone &phone = gPhoneInfo.m_aPhones[gPhoneId];
 	int32 age = gFrame - start;
 	bool rings = phone.m_nState >= PHONE_STATE_ONETIME_MESSAGE_SET && phone.m_nState <= PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
-	if(age >= PHONE_PICKUP && rings && !calling && !player->bInVehicle && player->IsPedInControl())
-		PutPlayerAtPhone(player, phone, 0.6f + 0.1f*(gPhoneRound % 3));
-	if(age >= PHONE_AGAIN && phone.m_nState == PHONE_STATE_REPEATED_MESSAGE_STARTED && !calling)
-		phone.m_repeatedMessagePickupStart -= 1000;
-	if(gPhoneRound == RING_ONCE && CPhoneInfo::bDisplayingPhoneMessage &&
-	   CTimer::GetTimeInMilliseconds() + 400 > CPhoneInfo::PhoneEnableControlsTimer &&
-	   RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK))
-		CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
+	if(age >= PHONE_BEHIND && rings && !calling && !player->bInVehicle && player->IsPedInControl())
+		PutPlayerAtPhone(player, phone, age < PHONE_PICKUP ? -0.7f : 0.6f + 0.1f*(gPhoneRound % 3));
+	if(age >= PHONE_AGAIN && !calling)
+		for(int32 i = 0; i < gPhoneInfo.m_nScriptPhonesMax; i++)
+			if(gPhoneInfo.m_aPhones[i].m_nState == PHONE_STATE_REPEATED_MESSAGE_STARTED)
+				gPhoneInfo.m_aPhones[i].m_repeatedMessagePickupStart -= 1000;
+	CAnimBlendAssociation *talk = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK);
+	if(talk && gPhoneRound == RING_ONCE && CTimer::GetTimeInMilliseconds() + 400 > CPhoneInfo::PhoneEnableControlsTimer){
+		talk->blendDelta = -8.0f;
+		talk->flags |= ASSOC_DELETEFADEDOUT;
+	}
 }
 
 // "firemen": every 600 frames a fire truck with its two men stands near the player and two fires, and the men get out
