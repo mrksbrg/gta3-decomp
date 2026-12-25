@@ -216,6 +216,23 @@ CollidesAfterMove(CPhysical *physical, CPed *ped, const CMatrix &savedMatrix)
 	return false;
 }
 
+static bool
+SettlesWithoutCollision(CPhysical *physical)
+{
+	if(!physical->bUsesCollision){
+		SettleInSafePosition(physical);
+		return true;
+	}
+
+	if(physical->GetStatus() == STATUS_SIMPLE){
+		LeaveSimplePhysicsOnCollision(physical);
+		SettleInSafePosition(physical);
+		return true;
+	}
+
+	return false;
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -226,16 +243,8 @@ CPhysical::ProcessCollision(void)
 	m_bIsVehicleBeingShifted = false;
 	bSkipLineCol = false;
 
-	if(!bUsesCollision){
-		SettleInSafePosition(this);
+	if(SettlesWithoutCollision(this))
 		return;
-	}
-
-	if(GetStatus() == STATUS_SIMPLE){
-		LeaveSimplePhysicsOnCollision(this);
-		SettleInSafePosition(this);
-		return;
-	}
 
 	// Save current state
 	CMatrix savedMatrix(GetMatrix());
