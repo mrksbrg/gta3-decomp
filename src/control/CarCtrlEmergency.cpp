@@ -118,6 +118,15 @@ PutOnDutyWithOccupants(CAutomobile* pVehicle, uint32 mi)
 	}
 }
 
+static void
+CheckSpawnPlaceIsFree(const CVector& spawnPos, bool& created)
+{
+	int16 colliding[2];
+	CWorld::FindObjectsKindaColliding(spawnPos, 10.0f, true, colliding, 2, nil, false, true, true, false, false);
+	if (colliding[0] == 0)
+		created = true;
+}
+
 bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 {
 	CVector pPlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
@@ -129,10 +138,7 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	while (!created && attempts < 5){
 		if (ThePaths.NewGenerateCarCreationCoors(pPlayerPos.x, pPlayerPos.y, 0.707f, 0.707f,
 		  120.0f, -1.0f, true, &spawnPos, &curNode, &nextNode, &posBetweenNodes, false)){
-			int16 colliding[2];
-			CWorld::FindObjectsKindaColliding(spawnPos, 10.0f, true, colliding, 2, nil, false, true, true, false, false);
-			if (colliding[0] == 0)
-				created = true;
+			CheckSpawnPlaceIsFree(spawnPos, created);
 		}
 		attempts += 1;
 	}
