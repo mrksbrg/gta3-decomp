@@ -915,17 +915,23 @@ ProcessActiveEntry(void)
 }
 
 static void
+RepeatPress(int *pressed)
+{
+	int curtime = CTimer::GetTimeInMilliseconds();
+	if(curtime - downtime > REPEATDELAY){
+		if(curtime - repeattime > REPEATINTERVAL){
+			repeattime = curtime;
+			*pressed = 1;
+		}
+	}
+}
+
+static void
 RepeatLastKey(void)
 {
 	if(lastkeydown){
 		if(KEYDOWN(lastkeydown)){
-			int curtime = CTimer::GetTimeInMilliseconds();
-			if(curtime - downtime > REPEATDELAY){
-				if(curtime - repeattime > REPEATINTERVAL){
-					repeattime = curtime;
-					*keyptr = 1;
-				}
-			}
+			RepeatPress(keyptr);
 		}else{
 			lastkeydown = 0;
 		}
@@ -1028,13 +1034,7 @@ RepeatLastButton(void)
 {
 	if(lastbuttondown){
 		if(buttondown[lastbuttondown-1]){
-			int curtime = CTimer::GetTimeInMilliseconds();
-			if(curtime - downtime > REPEATDELAY){
-				if(curtime - repeattime > REPEATINTERVAL){
-					repeattime = curtime;
-					*buttonptr = 1;
-				}
-			}
+			RepeatPress(buttonptr);
 		}else{
 			lastbuttondown = 0;
 		}
