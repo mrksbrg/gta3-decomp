@@ -194,4 +194,4 @@ lap1-188,src/core/FileLoader.cpp,function CFileLoader::LoadLevel,2026-12-25 17:0
 lap1-189,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 17:22,ced891814e,3.75,1,2026-12-25 17:23,25a8edd0d0,3.97,kept
 lap1-190,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 17:31,7fe3237ab8,7.43,0,2026-12-25 17:33,260ec392b5,7.43,undone
 lap1-191,src/skel/win/win.cpp,function WinMain,2026-12-25 17:58,f3d487d23e,5.14,11,2026-12-25 18:04,4cfbbb6494,5.28,kept
-lap1-192,src/core/main.cpp,function Idle,2026-12-25 18:21,0f240c848a,6.94,,,,,open
+lap1-192,src/core/main.cpp,function Idle,2026-12-25 18:21,0f240c848a,6.94,4,2026-12-25 18:23,e424d00c42,7.02,kept
