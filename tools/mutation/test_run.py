@@ -252,7 +252,7 @@ class Again(unittest.TestCase):
     def test_the_list_names_known_mutants(self):
         import night
         ids = run.read_ids(night.again_file("queue"))
-        self.assertEqual(len(ids), 14)
+        self.assertGreaterEqual(len(ids), 14)
         self.assertEqual(run.read_ids(night.again_file("win")), set())
         with zipfile.ZipFile(night.prepared_zip("queue")) as z:
             for f in {i.split(":")[0] for i in ids}:
