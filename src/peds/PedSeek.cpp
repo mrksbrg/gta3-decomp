@@ -129,6 +129,19 @@ IsGoingToArea(CPed *ped)
 	return ped->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || ped->m_objective == OBJECTIVE_RUN_TO_AREA || ped->m_objective == OBJECTIVE_GOTO_AREA_ANY_MEANS;
 }
 
+static float
+GetDistanceForObstacle(CEntity *obstacle)
+{
+	if (!obstacle->IsVehicle() || ((CVehicle*)obstacle)->m_vehType == VEHICLE_TYPE_CAR) {
+		return 2.5f;
+	} else {
+		CVehicleModelInfo *vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(obstacle->GetModelIndex());
+		float yLength = vehModel->GetColModel()->boundingBox.max.y
+						- vehModel->GetColModel()->boundingBox.min.y;
+		return yLength * 0.55f;
+	}
+}
+
 bool
 CPed::Seek(void)
 {
@@ -146,14 +159,7 @@ CPed::Seek(void)
 									false, true, false, false, false, false);
 
 				if (obstacle) {
-					if (!obstacle->IsVehicle() || ((CVehicle*)obstacle)->m_vehType == VEHICLE_TYPE_CAR) {
-						distanceToCountItDone = 2.5f;
-					} else {
-						CVehicleModelInfo *vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(obstacle->GetModelIndex());
-						float yLength = vehModel->GetColModel()->boundingBox.max.y
-										- vehModel->GetColModel()->boundingBox.min.y;
-						distanceToCountItDone = yLength * 0.55f;
-					}
+					distanceToCountItDone = GetDistanceForObstacle(obstacle);
 				}
 			}
 		}
