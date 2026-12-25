@@ -136,6 +136,15 @@ TwitchOnFloor(CAnimBlendAssociation *floorHitAssoc)
 	}
 }
 
+static void
+FlinchOnFloor(CAnimBlendAssociation *floorHitAssoc)
+{
+	if (floorHitAssoc) {
+		floorHitAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+		floorHitAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -160,10 +169,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			CAnimBlendAssociation *floorHitAssoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL) ?
 				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f) :
 				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
-			if (floorHitAssoc) {
-				floorHitAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-				floorHitAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			}
+			FlinchOnFloor(floorHitAssoc);
 		}
 	} else if (IsPedInControl()) {
 		if (IsRunningWhenHit(this)) {
