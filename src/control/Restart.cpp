@@ -71,6 +71,20 @@ CRestart::CancelOverrideRestart()
 	bOverrideRestart = false;
 }
 
+static void
+FindClosestHospitalOnLevel(const CVector &pos, eLevelName curlevel, float &fMinDist, int &closestPoint)
+{
+	for (int i = 0; i < CRestart::NumberOfHospitalRestarts; i++) {
+		if (CTheZones::FindZoneForPoint(CRestart::HospitalRestartPoints[i]) == (CRestart::OverrideHospitalLevel != LEVEL_GENERIC ? CRestart::OverrideHospitalLevel : curlevel)) {
+			float dist = (pos - CRestart::HospitalRestartPoints[i]).MagnitudeSqr();
+			if (fMinDist >= dist) {
+				fMinDist = dist;
+				closestPoint = i;
+			}
+		}
+	}
+}
+
 void
 CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, float *outHeading)
 {
@@ -86,15 +100,7 @@ CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, f
 	int closestPoint = NUM_RESTART_POINTS;
 
 	// find closest point on this level
-	for (int i = 0; i < NumberOfHospitalRestarts; i++) {
-		if (CTheZones::FindZoneForPoint(HospitalRestartPoints[i]) == (OverrideHospitalLevel != LEVEL_GENERIC ? OverrideHospitalLevel : curlevel)) {
-			float dist = (pos - HospitalRestartPoints[i]).MagnitudeSqr();
-			if (fMinDist >= dist) {
-				fMinDist = dist;
-				closestPoint = i;
-			}
-		}
-	}
+	FindClosestHospitalOnLevel(pos, curlevel, fMinDist, closestPoint);
 
 	// if we didn't find anything, find closest point on any level
 	if (closestPoint == NUM_RESTART_POINTS) {

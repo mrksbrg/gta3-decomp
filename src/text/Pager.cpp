@@ -101,6 +101,17 @@ CPager::Display()
 	CHud::SetPagerMessage(outstr2);
 }
 
+static void
+ClearNumbers(PagerMessage &message)
+{
+	message.m_nNumber[0] = -1;
+	message.m_nNumber[1] = -1;
+	message.m_nNumber[2] = -1;
+	message.m_nNumber[3] = -1;
+	message.m_nNumber[4] = -1;
+	message.m_nNumber[5] = -1;
+}
+
 void
 CPager::AddMessage(wchar *str, uint16 speed, uint16 priority, uint16 a5)
 {
@@ -121,12 +132,7 @@ CPager::AddMessage(wchar *str, uint16 speed, uint16 priority, uint16 a5)
 		m_messages[i].m_nCurrentPosition = -(m_nNumDisplayLetters + 10);
 		m_messages[i].m_nTimeToChangePosition = CTimer::GetTimeInMilliseconds() + speed;
 		m_messages[i].m_nStringLength = size;
-		m_messages[i].m_nNumber[0] = -1;
-		m_messages[i].m_nNumber[1] = -1;
-		m_messages[i].m_nNumber[2] = -1;
-		m_messages[i].m_nNumber[3] = -1;
-		m_messages[i].m_nNumber[4] = -1;
-		m_messages[i].m_nNumber[5] = -1;
+		ClearNumbers(m_messages[i]);
 
 		if (i == 0)
 			CMessages::AddToPreviousBriefArray(

@@ -3787,6 +3787,25 @@ class Space(unittest.TestCase):
             identical.prune(2)
             self.assertEqual([0, 1], left())
 
+    @unittest.skipUnless(machine.WINDOWS, "joints are made on Windows only")
+    def test_joined_source_folder(self):
+        with mock.patch.object(identical, "WORK", self.base):
+            root, before = identical.snapshot("HEAD"), identical.snapshot("HEAD~30")
+            for commit, folder in (("HEAD", root), ("HEAD~30", before)):
+                names = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit, "src"], cwd=machine.REPO, stdout=subprocess.PIPE, universal_newlines=True).stdout.split()
+                here = [os.path.relpath(os.path.join(d, f), folder).replace("\\", "/") for d, _, fs in os.walk(folder) for f in fs]
+                self.assertEqual(sorted(names), sorted(here))
+                for f in names[::40]:
+                    self.assertEqual(identical.read(folder, f), guard.git("show", "%s:%s" % (commit, f)).replace("\r\n", "\n"))
+            os.makedirs(os.path.join(root, "build"))  # the compiler is started there
+            parts = {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d.startswith("part_")}
+            identical.prune(0)
+            self.assertEqual(parts, {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base)})  # only the joints are gone
+            for d in parts:
+                os.utime(os.path.join(self.base, d), (1, 1))
+            identical.prune(0)
+            self.assertEqual([], os.listdir(self.base))
+
     def test_nearly_full(self):
         machine.need_space(0)
         with self.assertRaisesRegex(RuntimeError, "GB free on the drive of"):
@@ -3942,6 +3961,98 @@ class Gate(unittest.TestCase):
 
     def test_nothing_covers(self):
         self.assertEqual(gate.verdict([]), "UNPROTECTED")
+
+
+class NoticedValues(unittest.TestCase):
+    """noticed.py: a switch at every line that works out a value"""
+
+    def test_lines(self):
+        import noticed
+        for line, value in (("\tint x = 5;", "5"), ("\treturn a < b;", "a < b"), ("\tif(x == 3) y += 4 * z;", "4 * z"),
+                            ("\ta[b] = f(1, 2);", "f(1, 2)"), ("\tCPed *p = nil;", "nil"), ("\tbool y = a == b;", "a == b")):
+            at = noticed.value_in(line)
+            self.assertEqual(line[at[0]:at[1]], value)
+        for line in ("\tx += a, b;", "\tCVector &p = q;", "\tfloat m[2] = { 1, 2 };", "\treturn;", "\tstatic int k = 3;", "\tx >= 3;",
+                     "\tfor(i = 0; i < 3; i++) x = 1;", "\tfloat a = 1.0f, b = 2.0f;", "\tCVector2D p[3] = {", "\tf(x);", "\tcase A: x = 3; break;"):
+            self.assertIsNone(noticed.value_in(line), line)
+
+    def test_switch(self):
+        import noticed
+        text = "int\nF(int a)\n{\n\tint x = a + 1; // one more\n\tG(x);\n\treturn x;\n}\n"
+        found, without = noticed.places("a.cpp", text, {4, 5})
+        self.assertEqual([(p.line, p.function, p.new[0] % 7 + p.new[1]) for p in found], [(4, "F", "\tint x = Noticed(7, a + 1); // one more")])
+        self.assertEqual(without, [5])
+
+    def test_search(self):
+        import concurrent.futures
+        import noticed
+        hits = {k: {"s%d_seed1" % s for s in range(1, 20)} for k in range(8)}
+        sees = {0: {"s1_seed1"}, 1: {"s15_seed1"}, 2: set(), 3: {"s2_seed1"}, 4: {"s19_seed1"}, 5: set(), 6: {"s3_seed1"}, 7: {"s9_seed1"}}
+
+        def play(run, on):
+            return any(run in sees[k] for k in on)
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            left = noticed.one_by_one(play, hits, 3, pool)
+            self.assertEqual(left, {1, 2, 4, 5, 7})
+            self.assertEqual(noticed.together(play, hits, left, 3, pool), {2, 5})
+            hits[1] = {"s1_seed1", "s2_seed1"}  # it was alone in all of them already
+            self.assertEqual(noticed.together(play, hits, {1}, 3, pool), {1})
+
+
+class ArgumentStructs(unittest.TestCase):
+    """fields.py: a new struct that only carries arguments is read as the arguments."""
+    OLD = "void\nf(CCar *car, int n)\n{\n\tif(car->Hit(LEFT, 2.0f))\n\t\tcar->Open(LEFT, DOOR_L);\n\tone();\n\tif(car->Hit(RIGHT, 2.0f))\n\t\tcar->Open(RIGHT, DOOR_R);\n}\n"
+    STRUCT = "struct CDoor\n{\n\tint32 part;\n\teDoors door;\n};\n\n"
+    HELPER = "static void\nhit(CCar *car, const CDoor &d, int n)\n{\n\tif(car->Hit(d.part, 2.0f))\n\t\tcar->Open(d.part, d.door);\n}\n\n"
+    CALLS = "void\nf(CCar *car, int n)\n{\n\thit(car, { LEFT, DOOR_L }, n);\n\tone();\n\thit(car, { RIGHT, DOOR_R }, n);\n}\n"
+
+    def differences(self, struct=None, helper=None, calls=None, old=None):
+        import logic
+        new = (struct or self.STRUCT) + (helper or self.HELPER) + (calls or self.CALLS)
+        with mock.patch.object(logic, "harmless", lambda *a: frozenset()):
+            return logic.check(["a.cpp"], texts_of={"a.cpp": (old or self.OLD, new)})
+
+    def test_the_same_step_is_followed(self):
+        import fields
+        self.assertEqual(self.differences(), [])
+        new = self.STRUCT + self.HELPER + self.CALLS
+        got = fields.apart(self.OLD, new)
+        self.assertEqual(got.count("\n"), new.count("\n"))  # every line where it was
+        self.assertIn("hit(CCar *car, int32 d__part, eDoors d__door, int n)", got)
+        self.assertNotIn("CDoor", got)
+
+    def test_planted_faults_are_found(self):
+        for a, b in (("{ RIGHT, DOOR_R }", "{ RIGHT, DOOR_L }"), ("{ RIGHT, DOOR_R }", "{ LEFT, DOOR_R }"), ("{ RIGHT, DOOR_R }", "{ RIGHT }")):
+            self.assertTrue(self.differences(calls=self.CALLS.replace(a, b)), b)
+        self.assertTrue(self.differences(helper=self.HELPER.replace("d.part, d.door", "d.door, d.part")))
+        self.assertTrue(self.differences(struct=self.STRUCT.replace("\tint32 part;\n\teDoors door;", "\teDoors door;\n\tint32 part;")))
+
+    def test_other_uses_are_not_followed(self):
+        import fields
+        new = self.STRUCT + self.HELPER + self.CALLS
+        for a, b in (("const CDoor &d", "CDoor &d"), ("const CDoor &d", "CDoor d"), ("Hit(d.part, 2.0f)", "Hit(g(d), 2.0f)"),
+                     ("{ LEFT, DOOR_L }", "{ next(), DOOR_L }"), ("{ LEFT, DOOR_L }", "{ i++, DOOR_L }"), ("{ LEFT, DOOR_L }", "kept"),
+                     ("\tone();", "\tCDoor kept = { LEFT, DOOR_L };"), ("\tone();", "\tvoid *p = hit;"), ("int32 part;", "int32 part[2];")):
+            self.assertIn(a, new)
+            self.assertEqual(fields.apart(self.OLD, new.replace(a, b)), new.replace(a, b), b)
+        self.assertEqual(fields.apart(self.OLD + "\n// x\nint CDoor;\n", new), new)  # the name was there
+        self.assertEqual(fields.apart(self.OLD + "void hit(int);\n", new), new)
+
+    def test_a_value_keeps_its_type(self):
+        import fields
+        seen = "void f(float x, int n, uint32 u, double y)\n{\n\tCVector pos;\n}\n"
+        for kind, value in (("int32", "CAR_DOOR"), ("uint8", "CAR_DOOR"), ("int32", "5"), ("int32", "0x1F"), ("bool", "true"), ("eDoors", "DOOR_L"),
+                            ("float", "0.5f"), ("float", "-1.0f"), ("float", "x"), ("uint32", "u"), ("CVector", "pos"), ("CPed *", "ped"), ("CPed *", "nil")):
+            self.assertTrue(fields.keeps(kind, value, seen), (kind, value))
+        for kind, value in (("float", "5"), ("float", "0.1"), ("float", "n"), ("float", "y"), ("float", "SIZE"), ("double", "0.5f"), ("double", "x"), ("uint32", "5"),
+                            ("uint32", "n"), ("int64", "n"), ("int32", "5u"), ("int32", "0.5"), ("float", "x*n"), ("CVector", "x")):
+            self.assertFalse(fields.keeps(kind, value, seen), (kind, value))
+
+    def test_an_enum_is_a_plain_field(self):
+        import replayed
+        left = lambda enum: replayed.outside("int a;\n", replayed.without_plain_structs("int a;\n", self.STRUCT + "int a;\n", lambda n: False, enum))  # noqa: E731
+        self.assertIsNone(left(lambda n: n == "eDoors"))
+        self.assertIsNotNone(left(lambda n: False))
 
 
 class FetchAtOnce(unittest.TestCase):

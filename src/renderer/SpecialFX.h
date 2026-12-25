@@ -32,6 +32,7 @@ public:
 	static void Init(void);
 	static void Update(void);
 	static void RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVector p1, CVector p2);
+	static bool FindFreeStreak(int &i);
 	static void Render(void);
 };
 

@@ -397,34 +397,40 @@ IsFlybyCutscene(const char *name)
 	return CGeneral::faststricmp(name, "end") && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FLYBY;
 }
 
-void
-CCutsceneMgr::Update(void)
-{
-	enum {
-		CUTSCENE_LOADING_0 = 0,
-		CUTSCENE_LOADING_AUDIO,
-		CUTSCENE_LOADING_2,
-		CUTSCENE_LOADING_3,
-		CUTSCENE_LOADING_4
-	};
+enum {
+	CUTSCENE_LOADING_0 = 0,
+	CUTSCENE_LOADING_AUDIO,
+	CUTSCENE_LOADING_2,
+	CUTSCENE_LOADING_3,
+	CUTSCENE_LOADING_4
+};
 
-	switch (ms_cutsceneLoadStatus) {
+static void
+ContinueLoadingCutscene(const char *cutsceneName)
+{
+	switch (CCutsceneMgr::ms_cutsceneLoadStatus) {
 	case CUTSCENE_LOADING_AUDIO:
-		SetupCutsceneToStart();
-		if (CGeneral::faststricmp(ms_cutsceneName, "end"))
+		CCutsceneMgr::SetupCutsceneToStart();
+		if (CGeneral::faststricmp(cutsceneName, "end"))
 			DMAudio.PlayPreloadedCutSceneMusic();
-		ms_cutsceneLoadStatus++;
+		CCutsceneMgr::ms_cutsceneLoadStatus++;
 		break;
 	case CUTSCENE_LOADING_2:
 	case CUTSCENE_LOADING_3:
-		ms_cutsceneLoadStatus++;
+		CCutsceneMgr::ms_cutsceneLoadStatus++;
 		break;
 	case CUTSCENE_LOADING_4:
-		ms_cutsceneLoadStatus = CUTSCENE_LOADING_0;
+		CCutsceneMgr::ms_cutsceneLoadStatus = CUTSCENE_LOADING_0;
 		break;
 	default:
 		break;
 	}
+}
+
+void
+CCutsceneMgr::Update(void)
+{
+	ContinueLoadingCutscene(ms_cutsceneName);
 
 	if (!ms_running) return;
 

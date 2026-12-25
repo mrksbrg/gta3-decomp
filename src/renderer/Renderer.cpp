@@ -171,6 +171,21 @@ CRenderer::PreRender(void)
 	CShadows::RenderExtraPlayerShadows();
 }
 
+#ifndef MASTER
+static void
+TintRoadByGroup(CTreadable *t)
+{
+	if(gbShowCarRoadGroups || gbShowPedRoadGroups){
+		int ind = 0;
+		if(gbShowCarRoadGroups)
+			ind += ThePaths.m_pathNodes[t->m_nodeIndices[PATH_CAR][0]].group;
+		if(gbShowPedRoadGroups)
+			ind += ThePaths.m_pathNodes[t->m_nodeIndices[PATH_PED][0]].group;
+		SetAmbientColoursToIndicateRoadGroup(ind);
+	}
+}
+#endif
+
 void
 CRenderer::RenderRoads(void)
 {
@@ -189,14 +204,7 @@ CRenderer::RenderRoads(void)
 			continue;
 
 #ifndef MASTER
-		if(gbShowCarRoadGroups || gbShowPedRoadGroups){
-			int ind = 0;
-			if(gbShowCarRoadGroups)
-				ind += ThePaths.m_pathNodes[t->m_nodeIndices[PATH_CAR][0]].group;
-			if(gbShowPedRoadGroups)
-				ind += ThePaths.m_pathNodes[t->m_nodeIndices[PATH_PED][0]].group;
-			SetAmbientColoursToIndicateRoadGroup(ind);
-		}
+		TintRoadByGroup(t);
 #endif
 		RenderOneRoad(t);
 #ifndef MASTER
@@ -415,10 +423,9 @@ CRenderer::RenderOneBuilding(CEntity *ent, float camdist)
 }
 
 static void
-RenderBuildingsWithoutRoads(void)
+RenderSortedBuildings()
 {
 	CEntity *e;
-	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
 	for(CLink<EntityInfo> *node = gSortedBuildings.tail.prev;
 	    node != &gSortedBuildings.head;
 	    node = node->prev){
@@ -426,6 +433,14 @@ RenderBuildingsWithoutRoads(void)
 		if(!(e->bIsBIGBuilding || IsRoad(e)))
 			CRenderer::RenderOneBuilding(e);
 	}
+}
+
+static void
+RenderBuildingsWithoutRoads(void)
+{
+	CEntity *e;
+	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
+	RenderSortedBuildings();
 	for(node = CVisibilityPlugins::m_alphaBuildingList.tail.prev;
 	    node != &CVisibilityPlugins::m_alphaBuildingList.head;
 	    node = node->prev){
@@ -693,6 +708,47 @@ SetupTemporaryObject(CEntity *ent)
 }
 
 int32
+CRenderer::SetupClumpVisibility(CEntity *ent)
+{
+	float dist;
+
+	if(IsPlayerVehicleInFirstPerson(ent)){
+		// Player's vehicle in first person mode
+		if(IsHiddenInFirstPerson(ent)){
+			ent->bNoBrightHeadLights = true;
+		}else{
+			m_pFirstPersonVehicle = (CVehicle*)ent;
+			ent->bNoBrightHeadLights = false;
+		}
+		return VIS_OFFSCREEN;
+	}
+	// All sorts of Clumps
+	if(IsInvisible(ent))
+		return VIS_INVISIBLE;
+	if(!ent->GetIsOnScreen())
+		return VIS_OFFSCREEN;
+	if(ent->bDrawLast){
+		dist = (ent->GetPosition() - ms_vecCameraPosition).Magnitude();
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = false;
+		return VIS_INVISIBLE;
+	}
+	return VIS_VISIBLE;
+}
+
+static bool
+IsDrawnLast(CSimpleModelInfo *mi, CEntity *ent)
+{
+	return mi->m_drawLast || ent->bDrawLast;
+}
+
+static bool
+IsModelWorthRequesting(float dist, CSimpleModelInfo *mi, bool request)
+{
+	return dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request;
+}
+
+int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
 	CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(ent->m_modelIndex);
@@ -718,28 +774,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		}
 	}else{
 		if (mi->GetModelType() != MITYPE_SIMPLE) {
-			if(IsPlayerVehicleInFirstPerson(ent)){
-				// Player's vehicle in first person mode
-				if(IsHiddenInFirstPerson(ent)){
-					ent->bNoBrightHeadLights = true;
-				}else{
-					m_pFirstPersonVehicle = (CVehicle*)ent;
-					ent->bNoBrightHeadLights = false;
-				}
-				return VIS_OFFSCREEN;
-			}
-			// All sorts of Clumps
-			if(IsInvisible(ent))
-				return VIS_INVISIBLE;
-			if(!ent->GetIsOnScreen())
-				return VIS_OFFSCREEN;
-			if(ent->bDrawLast){
-				dist = (ent->GetPosition() - ms_vecCameraPosition).Magnitude();
-				CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-				ent->bDistanceFade = false;
-				return VIS_INVISIBLE;
-			}
-			return VIS_VISIBLE;
+			return SetupClumpVisibility(ent);
 		}
 		if(IsTemporaryObject(ent)){
 			return SetupTemporaryObject(ent);
@@ -773,7 +808,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 			return VIS_INVISIBLE;
 		}
 
-		if(mi->m_drawLast || ent->bDrawLast){
+		if(IsDrawnLast(mi, ent)){
 			CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
 			ent->bDistanceFade = false;
 			return VIS_INVISIBLE;
@@ -786,7 +821,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	if(mi->m_noFade){
 		mi->m_isDamaged = false;
 		// request model
-		if(dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
+		if(IsModelWorthRequesting(dist, mi, request))
 			return VIS_STREAMME;
 		return VIS_INVISIBLE;
 	}
@@ -797,7 +832,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	mi->m_isDamaged = false;
 	if(a == nil){
 		// request model
-		if(dist - FADE_DISTANCE - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
+		if(IsModelWorthRequesting(dist - FADE_DISTANCE, mi, request))
 			return VIS_STREAMME;
 		return VIS_INVISIBLE;
 	}
@@ -901,6 +936,12 @@ SetupBigBuildingModel(CEntity *ent, CSimpleModelInfo *mi, float dist)
 	return VIS_INVISIBLE;
 }
 
+static bool
+IsHiddenBelowNearDistance(float dist, CSimpleModelInfo *mi, CSimpleModelInfo *nonLOD)
+{
+	return dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE && IsNonLODDrawnInstead(nonLOD);
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -925,10 +966,8 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 	// Find out whether to draw below near distance.
 	// This is only the case if there is a non-LOD which is either not
 	// loaded or not completely faded in yet.
-	if(dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE){
-		if(IsNonLODDrawnInstead(nonLOD))
-			return VIS_INVISIBLE;
-	}
+	if(IsHiddenBelowNearDistance(dist, mi, nonLOD))
+		return VIS_INVISIBLE;
 
 	return SetupBigBuildingModel(ent, mi, dist);
 }
@@ -1138,6 +1177,19 @@ IsLookingFromAbove(void)
 	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED;
 }
 
+static void
+FindSectorsOfArea(const CRect &rect, int &x1, int &x2, int &y1, int &y2)
+{
+	x1 = CWorld::GetSectorIndexX(rect.left);
+	if(x1 < 0) x1 = 0;
+	x2 = CWorld::GetSectorIndexX(rect.right);
+	if(x2 >= NUMSECTORS_X-1) x2 = NUMSECTORS_X-1;
+	y1 = CWorld::GetSectorIndexY(rect.top);
+	if(y1 < 0) y1 = 0;
+	y2 = CWorld::GetSectorIndexY(rect.bottom);
+	if(y2 >= NUMSECTORS_Y-1) y2 = NUMSECTORS_Y-1;
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1183,14 +1235,7 @@ CRenderer::ScanWorld(void)
 		CRect rect;
 		int x1, x2, y1, y2;
 		ContainFarCorners(rect, vectors);
-		x1 = CWorld::GetSectorIndexX(rect.left);
-		if(x1 < 0) x1 = 0;
-		x2 = CWorld::GetSectorIndexX(rect.right);
-		if(x2 >= NUMSECTORS_X-1) x2 = NUMSECTORS_X-1;
-		y1 = CWorld::GetSectorIndexY(rect.top);
-		if(y1 < 0) y1 = 0;
-		y2 = CWorld::GetSectorIndexY(rect.bottom);
-		if(y2 >= NUMSECTORS_Y-1) y2 = NUMSECTORS_Y-1;
+		FindSectorsOfArea(rect, x1, x2, y1, y2);
 		for(; x1 <= x2; x1++)
 			for(int y = y1; y <= y2; y++)
 				ScanSectorList(CWorld::GetSector(x1, y)->m_lists);
@@ -1251,14 +1296,7 @@ CRenderer::RequestObjectsInFrustum(void)
 		rect.ContainPoint(vectors[CORNER_FAR_BOTRIGHT]);
 		LimitFrustumVector(vectors[CORNER_FAR_BOTLEFT], vectors[CORNER_CAM], -100.0f);
 		rect.ContainPoint(vectors[CORNER_FAR_BOTLEFT]);
-		x1 = CWorld::GetSectorIndexX(rect.left);
-		if(x1 < 0) x1 = 0;
-		x2 = CWorld::GetSectorIndexX(rect.right);
-		if(x2 >= NUMSECTORS_X-1) x2 = NUMSECTORS_X-1;
-		y1 = CWorld::GetSectorIndexY(rect.top);
-		if(y1 < 0) y1 = 0;
-		y2 = CWorld::GetSectorIndexY(rect.bottom);
-		if(y2 >= NUMSECTORS_Y-1) y2 = NUMSECTORS_Y-1;
+		FindSectorsOfArea(rect, x1, x2, y1, y2);
 		for(; x1 <= x2; x1++)
 			for(int y = y1; y <= y2; y++)
 				ScanSectorList_RequestModels(CWorld::GetSector(x1, y)->m_lists);

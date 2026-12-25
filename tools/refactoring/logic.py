@@ -32,6 +32,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import early  # noqa: E402
+import fields  # noqa: E402
 import guard  # noqa: E402
 import reach  # noqa: E402
 import splits  # noqa: E402
@@ -1200,6 +1201,9 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
     for f in files:
         for commit, out in ((base, old), (tip, new)):
             text = texts_of[f][out is new] if texts_of else replayed.show(commit, f) if commit else replayed.clean(splits.text_of(f, None))
+            if out is new:
+                text = fields.apart(earlier, text)
+            earlier = text
             macros[f].append(early.macros_of(text))
             read_.append(text)
             whole[f].append(" ".join(TOKEN.findall(cppscan.blank(text or ""))))

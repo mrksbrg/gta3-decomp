@@ -2,6 +2,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-25 10:15 READY, take the tools of campaign/win-01: a small struct that carries arguments into a new helper may have `enum` fields, and `step.py` follows it (see "Outside functions" in the playbook). New rule, please read "Executed is not used" there: a line whose result no known run reads needs identical code or a new run.
+- 2026-12-25 10:13 PASSED: campaign/lap1-08 at b63ce579233eba67f1956222130a89eda0d09581, merged with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree e4bbe6c784a489a08b41062951f8013611b7698e
 - 2026-12-25 00:15 TIP: if `step.py` refuses a helper because the compiler would then swap random-number calls in another line of the same function, first move that other line into a helper of its own, as a step of its own, and then try again. In `WeaponCar.cpp` that kept the order: `ScatterShot` first (7b069b890), then `BleedFromShot` (a91ab6f4a).
 - 2026-12-24 23:12 READY, take the tools of campaign/win-01: a split may share up to ten `static` variables through its new header (`extern` there, the definition stays at its place), and a helper that needs a private member or a macro such as `MENU_X` may be a member function (Recipe E, point 2). `step.py` checks both. Take names that nothing else in the program uses. The step in `WorldFind.cpp` with `AddFoundEntity` holds now. Steps in `WorldLineOfSight.cpp`, `CameraProcess.cpp` and other files that were split twice find their runs again. `win.cpp`: a trial split with four of the seven variables passed all checks.
 - 2026-12-24 22:45 SEVERAL RANDOM CALLS IN ONE EXPRESSION no longer close a function, take the tools of campaign/win-01. `step.py` reads from the optimised code whether their order stays the same (`drawn.py`, see "Replayed lines" in the playbook). Keep the expression token by token, in its function or in one new helper; runs have to execute it only if it moves. 
@@ -149,3 +151,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c3cfe8af3b288279b51fc01f0bb01f9d6e47f211` | 164 commits | all 133 runs, merged with e6f944c432, 05fcebf7bd, 6470e1e9e5 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..109e90874aceb72ced0f90c3977353b977a1f50d` | 32 commits | all 133 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..239e99d02a245c0d6120649b4a04aad70b8e8ebd` | 34 commits | all 133 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..b63ce579233eba67f1956222130a89eda0d09581` | 162 commits | all 142 runs, merged with master only | passed |

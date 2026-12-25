@@ -78,7 +78,10 @@ def export_run(job):
     if not os.path.exists(where) or os.path.getmtime(where) < os.path.getmtime(exe):
         with open("%s.%d" % (where, os.getpid()), "w") as fh:
             json.dump(places, fh)
-        os.replace("%s.%d" % (where, os.getpid()), where)
+        try:
+            os.replace("%s.%d" % (where, os.getpid()), where)
+        except PermissionError:  # another run's export writes the same file at this moment
+            os.remove("%s.%d" % (where, os.getpid()))
     with open(cache + ".tmp", "w") as fh:
         json.dump(result, fh)
     os.replace(cache + ".tmp", cache)

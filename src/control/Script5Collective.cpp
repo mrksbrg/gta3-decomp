@@ -7,10 +7,26 @@
 #include "main.h"
 
 #ifdef GTA_SCRIPT_COLLECTIVE
-void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
+static void
+ForgetCollectiveMember(int i)
 {
-	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	CTheScripts::CollectiveArray[i].colIndex = -1;
+	CTheScripts::CollectiveArray[i].pedIndex = 0;
+}
+
+static bool
+IsWithinDistance2D(const CVector &pos, float X, float Y, float dX, float dY)
+{
+	return X - dX <= pos.x &&
+		X + dX >= pos.x &&
+		Y - dY <= pos.y &&
+		Y + dY >= pos.y;
+}
+
+static bool
+Is3DLocateCollectiveCommand(int32 command)
+{
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_2D:
@@ -24,6 +40,14 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		b3D = true;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCollectiveCommand(command);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	X = *(float*)&ScriptParams[1];
 	Y = *(float*)&ScriptParams[2];
@@ -45,8 +69,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
@@ -65,18 +88,12 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		if (!decided) {
 			bool in_area;
 			if (b3D) {
-				in_area = X - dX <= pos.x &&
-					X + dX >= pos.x &&
-					Y - dY <= pos.y &&
-					Y + dY >= pos.y &&
+				in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 					Z - dZ <= pos.z &&
 					Z + dZ >= pos.z;
 			}
 			else {
-				in_area = X - dX <= pos.x &&
-					X + dX >= pos.x &&
-					Y - dY <= pos.y &&
-					Y + dY >= pos.y;
+				in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 			}
 			result = false;
 			if (in_area) {
@@ -111,10 +128,10 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 	}
 }
 
-void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCollectiveCharCommand(int32 command)
 {
-	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_CHAR_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_CHAR_2D:
@@ -125,6 +142,14 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 		b3D = true;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCollectiveCharCommand(command);
 	CollectParameters(pIp, b3D ? 6 : 5);
 	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
 	script_assert(pTarget);
@@ -153,25 +178,18 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		result = false;
 		if (in_area) {
@@ -237,25 +255,18 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		result = false;
 		if (in_area) {
@@ -320,25 +331,18 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		result = false;
 		if (in_area) {
@@ -421,8 +425,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 			continue;
 		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
 		if (!pPed) {
-			CTheScripts::CollectiveArray[i].colIndex = -1;
-			CTheScripts::CollectiveArray[i].pedIndex = 0;
+			ForgetCollectiveMember(i);
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
@@ -574,8 +577,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
@@ -591,8 +593,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
@@ -608,8 +609,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
@@ -625,8 +625,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;
@@ -642,8 +641,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 		if (CollectiveArray[i].colIndex == colIndex) {
 			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
 			if (pPed == nil) {
-				CollectiveArray[i].colIndex = -1;
-				CollectiveArray[i].pedIndex = 0;
+				ForgetCollectiveMember(i);
 			}
 			else {
 				pPed->bScriptObjectiveCompleted = false;

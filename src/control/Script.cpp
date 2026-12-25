@@ -480,6 +480,22 @@ IsWaitingForSave(void)
 }
 #endif
 
+#ifdef MISSION_REPLAY
+static bool
+UpdateMissionWait()
+{
+	if (WaitForMissionActivate) {
+		if (WaitForMissionActivate > CTimer::GetTimeInMilliseconds())
+			return true;
+		WaitForMissionActivate = 0;
+		WaitForSave = CTimer::GetTimeInMilliseconds() + 3000;
+	}
+	if (IsWaitingForSave())
+		WaitForSave = 0;
+	return false;
+}
+#endif
+
 void CTheScripts::Process()
 {
 	if (CReplay::IsPlayingBack())
@@ -520,14 +536,8 @@ void CTheScripts::Process()
 		}
 		break;
 	}
-	if (WaitForMissionActivate) {
-		if (WaitForMissionActivate > CTimer::GetTimeInMilliseconds())
-			return;
-		WaitForMissionActivate = 0;
-		WaitForSave = CTimer::GetTimeInMilliseconds() + 3000;
-	}
-	if (IsWaitingForSave())
-		WaitForSave = 0;
+	if(UpdateMissionWait())
+		return;
 #endif
 
 #ifdef USE_ADVANCED_SCRIPT_DEBUG_OUTPUT
