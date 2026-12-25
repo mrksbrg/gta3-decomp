@@ -139,7 +139,13 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     show, so they do not count as noticed: the attack and shoot timers of a gunman who is too close, that he stops ducking,
     that the script hears of the end of an attack on a victim without health, and that the friend's car is no longer
     marked as being stolen;
-    these five keep the player from getting in or out of a car by himself, and add the animations of one ped (the
+    `dents`: every 3 frames a parked car gets a blow on one of its pieces, first light, then hard ones, and after 51
+    blows the next car comes: normal and sturdy ones, a buggy with little health, a security van and a taxi. The world
+    column also holds which pieces of that car are dented, open or gone. Two planted faults did not show, so
+    these places do not count as noticed: at how much health the engine of the buggy gets worse the second time, and
+    that an engine catches fire;
+    `scrape`, `onlook`, `follow`, `errand`, `attack` and `dents` keep the player from getting in or out of a car by
+    himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
     `scrape`, `onlook` and `follow`: traces of them from before then lack the animations.
     With `runover`, `bullets`, `shots` and `brawl` the world column also holds the animations of the ped that is hit

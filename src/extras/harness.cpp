@@ -537,6 +537,8 @@ static bool gObbe;
 // The animations of the ped that a run watches. Of a dead ped nothing else in the trace says how it lies and moves,
 // and of one that looks at something or follows somebody nothing else says what it does with its body.
 static CPed *gWatchedPed;
+static bool gDents;
+static Hasher gDentHash;
 static bool gWatching; // from the first watched ped on
 static Hasher gAnimHash;
 static bool gRunOver, gBullets, gShots, gBrawl;
@@ -579,6 +581,8 @@ HashWorld(void)
 		hs.U64(gObbeHash.h);
 	if(gRunOver || gBullets || gShots || gBrawl || gWatching)
 		hs.U64(gAnimHash.h);
+	if(gDents)
+		hs.U64(gDentHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
 	if(gZones)
@@ -4290,15 +4294,21 @@ RemoveErrandCar(void)
 }
 
 static CVehicle*
-FindRoomForFourDoors(CPed *ped)
+FindRoomForCar(CPed *ped, int32 model)
 {
 	CVehicle *car = nil;
 	for(int32 i = 0; i < 48 && car == nil; i++)
-		car = SpawnParkedCar(MI_KURUMA, PlaceAround(ped, 7.0f + i % 4 * 4.0f, i*TWOPI/16.0f));
+		car = SpawnParkedCar(model, PlaceAround(ped, 7.0f + i % 4 * 4.0f, i*TWOPI/16.0f));
 	gErrandCar = car;
 	if(car)
 		car->RegisterReference((CEntity**)&gErrandCar);
 	return car;
+}
+
+static CVehicle*
+FindRoomForFourDoors(CPed *ped)
+{
+	return FindRoomForCar(ped, MI_KURUMA);
 }
 
 // On its feet at once: a ped that still falls does nothing.
@@ -4780,6 +4790,71 @@ UpdateAttack(void)
 	WatchPed(gFollower);
 	StartAttack(what, turn / NUM_ATTACKS % 3, pos, car);
 	KeepAttack(what, car);
+}
+
+// "dents": a parked car gets a blow on each of its pieces, first a light and then a hard one, then the next car comes:
+// normal and sturdy ones, a buggy whose engine shows its health, a security van, and cars that only the player damages.
+static void
+DentCar(CAutomobile *car, int32 blow, int32 round)
+{
+	enum { NUM_PIECES = CAR_PIECE_WINDSCREEN - CAR_PIECE_BONNET + 1 };
+	static const float impulses[] = { 26.0f, 60.0f, 140.0f };
+	static const int32 nodes[] = { CAR_BONNET, CAR_BOOT, CAR_BUMP_FRONT, CAR_BUMP_REAR, CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR,
+		CAR_DOOR_RR, CAR_WING_LF, CAR_WING_RF, CAR_WING_LR, CAR_WING_RR, CAR_WHEEL_LF, CAR_WHEEL_RF, CAR_WHEEL_LB, CAR_WHEEL_RB,
+		CAR_WINDSCREEN };
+	if(car->m_aCarNodes[nodes[blow % NUM_PIECES]] == nil)
+		return; // no collision reports a piece that the car does not have
+	CEntity *player = FindPlayerPed();
+	car->bOnlyDamagedByPlayer = round % 3 == 2;
+	car->m_pDamageEntity = blow % 5 == 4 ? nil : player;
+	if(car->m_pDamageEntity)
+		car->m_pDamageEntity->RegisterReference(&car->m_pDamageEntity);
+	car->VehicleDamage(impulses[blow / NUM_PIECES], CAR_PIECE_BONNET + blow % NUM_PIECES);
+}
+
+// Nothing else in the trace says which pieces are dented, open or gone.
+static void
+HashDents(void)
+{
+	if(gErrandCar == nil)
+		return;
+	CDamageManager &damage = ((CAutomobile*)gErrandCar)->Damage;
+	gDentHash.I32(damage.GetEngineStatus());
+	for(int32 i = 0; i < 4; i++){
+		gDentHash.I32(damage.GetWheelStatus(i));
+		gDentHash.I32(damage.GetLightStatus((eLights)i));
+	}
+	for(int32 i = 0; i < 6; i++)
+		gDentHash.I32(damage.GetDoorStatus(i));
+	for(int32 i = 0; i < 7; i++)
+		gDentHash.I32(damage.GetPanelStatus(i));
+}
+
+static void
+UpdateDents(void)
+{
+	enum { DENT_FRAMES = 3, NUM_BLOWS = 3*(CAR_PIECE_WINDSCREEN - CAR_PIECE_BONNET + 1) };
+	static const int32 models[] = { MI_KURUMA, MI_BFINJECT, MI_SECURICA, MI_TAXI };
+	static int32 round, blow;
+	HashDents();
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % DENT_FRAMES != 0)
+		return;
+	if(gErrandCar == nil || blow == NUM_BLOWS){
+		RemoveErrandCar();
+		blow = 0;
+		CAutomobile *next = (CAutomobile*)FindRoomForCar(player, models[round % ARRAY_SIZE(models)]);
+		if(gTrace)
+			fprintf(gTrace, "# dents %d at frame %d: %s\n", round, gFrame, next ? "ok" : "no room");
+		if(next == nil)
+			return;
+		next->bMoreResistantToDamage = round / ARRAY_SIZE(models) % 2 == 1;
+		if(next->GetModelIndex() == MI_BFINJECT)
+			next->m_fHealth = 620.0f;
+		round++;
+		return;
+	}
+	DentCar((CAutomobile*)gErrandCar, blow++, round - 1);
 }
 
 static void
@@ -5574,6 +5649,11 @@ ApplyModifier(const char *tok)
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
+	if(strcmp(tok, "dents") == 0){
+		gDents = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
 	if(strcmp(tok, "onlook") == 0 || strcmp(tok, "follow") == 0){
 		(tok[0] == 'o' ? gOnlook : gFollow) = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
@@ -6357,6 +6437,8 @@ CHarness::EndFrame(void)
 			UpdateScrape();
 		if(gAttack)
 			UpdateAttack();
+		if(gDents)
+			UpdateDents();
 		if(gErrand)
 			UpdateErrand();
 		if(gEffects)
