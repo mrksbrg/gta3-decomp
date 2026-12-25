@@ -336,6 +336,24 @@ ShootFromRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
 	cop->SetAttackTimer(CGeneral::GetRandomNumberInRange(200, 300));
 }
 
+static void
+LeaveRoadblockForTarget(CCopPed *cop, CPhysical *playerOrHisVeh, const CVector &targetDist)
+{
+	CAnimBlendAssociation* crouchShootAssoc = RpAnimBlendClumpGetAssociation(cop->GetClump(), ANIM_STD_RBLOCK_SHOOT);
+	if (crouchShootAssoc)
+		crouchShootAssoc->blendDelta = -1000.0f;
+
+	// Target is coming onto us
+	if (DotProduct(playerOrHisVeh->m_vecMoveSpeed, targetDist) > 0.0f) {
+		cop->m_bIsDisabledCop = false;
+		cop->bKindaStayInSamePlace = false;
+		cop->bNotAllowedToDuck = false;
+		cop->bDuckAndCover = false;
+		cop->SetPursuit(false);
+		cop->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, FindPlayerPed());
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -450,19 +468,7 @@ CCopPed::CopAI(void)
 				if (m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT && !m_bZoneDisabled) {
 					CVector targetDist = playerOrHisVeh->GetPosition() - GetPosition();
 					if (m_fDistanceToTarget > 30.0f) {
-						CAnimBlendAssociation* crouchShootAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RBLOCK_SHOOT);
-						if (crouchShootAssoc)
-							crouchShootAssoc->blendDelta = -1000.0f;
-
-						// Target is coming onto us
-						if (DotProduct(playerOrHisVeh->m_vecMoveSpeed, targetDist) > 0.0f) {
-							m_bIsDisabledCop = false;
-							bKindaStayInSamePlace = false;
-							bNotAllowedToDuck = false;
-							bDuckAndCover = false;
-							SetPursuit(false);
-							SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, FindPlayerPed());
-						}
+						LeaveRoadblockForTarget(this, playerOrHisVeh, targetDist);
 					} else if (m_fDistanceToTarget < 5.0f
 							&& (!FindPlayerVehicle() || FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() < sq(1.f/200.f))) {
 						m_bIsDisabledCop = false;
