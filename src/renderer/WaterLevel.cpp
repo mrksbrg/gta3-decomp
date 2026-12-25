@@ -69,16 +69,6 @@ LoadWaterTexture(void)
 }
 
 void
-CWaterLevel::ReadWaterBlocks(int32 hFile)
-{
-	CFileMgr::Read(hFile, (char *)&ms_nNoOfWaterLevels, sizeof(ms_nNoOfWaterLevels));
-	CFileMgr::Read(hFile, (char *)ms_aWaterZs, sizeof(ms_aWaterZs));
-	CFileMgr::Read(hFile, (char *)ms_aWaterRects, sizeof(ms_aWaterRects));
-	CFileMgr::Read(hFile, (char *)aWaterBlockList, sizeof(aWaterBlockList));
-	CFileMgr::Read(hFile, (char *)aWaterFineBlockList, sizeof(aWaterFineBlockList));
-}
-
-void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
 	ms_nNoOfWaterLevels = 0;
@@ -97,7 +87,11 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 
 	if (hFile > 0)
 	{
-		ReadWaterBlocks(hFile);
+		CFileMgr::Read(hFile, (char *)&ms_nNoOfWaterLevels, sizeof(ms_nNoOfWaterLevels));
+		CFileMgr::Read(hFile, (char *)ms_aWaterZs, sizeof(ms_aWaterZs));
+		CFileMgr::Read(hFile, (char *)ms_aWaterRects, sizeof(ms_aWaterRects));
+		CFileMgr::Read(hFile, (char *)aWaterBlockList, sizeof(aWaterBlockList));
+		CFileMgr::Read(hFile, (char *)aWaterFineBlockList, sizeof(aWaterFineBlockList));
 
 		CFileMgr::CloseFile(hFile);
 	}
