@@ -484,12 +484,39 @@ PAUSE_AT_MOST = 3600
 
 
 def pause_wanted(now=None):
-    """Someone needs a quiet computer (night.py --pause). A forgotten file must not end the run,
-    so it counts for an hour after it was written."""
+    """Someone needs a quiet computer (night.py --pause). The file names the process that asked, and counts
+    as long as that runs. Without one, a forgotten file must not end the run: it counts for an hour."""
     try:
+        with open(PAUSE) as f:
+            owner = f.read().strip()
+        if owner:
+            import machine
+            return machine.alive(int(owner))
         return (now or time.time()) - os.path.getmtime(PAUSE) < PAUSE_AT_MOST
-    except OSError:
+    except (OSError, ValueError):
         return False
+
+
+def replaying():
+    """Does a tool that compares or records games play one now? On 2026-12-25 a pause ended after its hour while
+    recordings were to be made."""
+    if os.name != "nt":
+        return False
+    import msvcrt
+    import machine
+    for path in glob.glob(os.path.join(machine.STATE, "slots", "slot*.lock")):
+        try:
+            with open(path, "a+") as f:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            return True
+    return False
+
+
+QUIET = 20  # seconds without a game of a round, after which it is over
 
 
 LEAST_SPACE = 5.0  # GB
@@ -506,12 +533,15 @@ def nearly_full(*paths):
 
 def wait_while_paused(tag, step=2):
     """Between two mutants. The file PAUSED<tag> says that this lane is quiet."""
-    if not pause_wanted():
+    if not pause_wanted() and not replaying():
         return 0
     start, mine = time.time(), "%sD%s" % (PAUSE, tag)
     open(mine, "w").close()
     print("lane%s: paused" % tag, flush=True)
-    while pause_wanted():
+    last = time.time() if replaying() else 0
+    while pause_wanted() or time.time() - last < QUIET:
+        if replaying():
+            last = time.time()
         time.sleep(step)
     os.remove(mine)
     print("lane%s: goes on after %.0fs" % (tag, time.time() - start), flush=True)

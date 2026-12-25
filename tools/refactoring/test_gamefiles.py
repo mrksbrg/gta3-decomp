@@ -115,6 +115,11 @@ class Private(Folder):
         self.assertEqual(len(gamefiles.refresh(self.game, self.own)), 2)
         self.assertTrue(os.access(os.path.join(self.own, "models/txd.img"), os.W_OK))
 
+    def test_neither_folder_holds_the_other(self):
+        for folder in (self.game, os.path.join(self.game, "a"), self.top):
+            with self.assertRaisesRegex(RuntimeError, "holds the other"):
+                gamefiles.private(self.game, folder)
+
     def test_no_room(self):
         with mock.patch.object(gamefiles.shutil, "disk_usage", return_value=types.SimpleNamespace(free=1 << 30)):
             with self.assertRaisesRegex(RuntimeError, "no room"):
