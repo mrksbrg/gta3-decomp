@@ -488,6 +488,18 @@ LookAtTarget(CPed *ped)
 	}
 }
 
+static bool
+StandsUpFromDucking(CPed *ped)
+{
+	CAnimBlendAssociation *duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
+	if (duckAnim) {
+		duckAnim->blendDelta = -2.0f;
+		return true;
+	}
+	ped->bIsDucking = false;
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -576,12 +588,8 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 	}
 	if (CanAttackTarget(this, wepRange, distWithTargetSc)) {
 		if (bIsDucking) {
-			CAnimBlendAssociation *duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
-			if (duckAnim) {
-				duckAnim->blendDelta = -2.0f;
+			if (StandsUpFromDucking(this))
 				return true;
-			}
-			bIsDucking = false;
 		} else if (wepRange <= 5.0f) {
 			HitTarget(this);
 
