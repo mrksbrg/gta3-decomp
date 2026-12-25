@@ -533,6 +533,16 @@ BeginCPR(CEmergencyPed *medic)
 	}
 }
 
+static void
+StandByPatient(CEmergencyPed *medic)
+{
+	if (IsPatientWell(medic->m_pRevivedPed))
+		medic->m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
+	else {
+		LookForOtherWork(medic);
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -579,11 +589,7 @@ CEmergencyPed::MedicAI(void)
 				bIsDucking = true;
 				break;
 			case EMERGENCY_PED_STAND_STILL:
-				if (IsPatientWell(m_pRevivedPed))
-					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
-				else {
-					LookForOtherWork(this);
-				}
+				StandByPatient(this);
 				break;
 			case EMERGENCY_PED_STOP:
 				EndOperation(this);
