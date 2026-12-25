@@ -141,3 +141,12 @@ freeroam,credits
 # Pages of the menu that cannot be opened any more, and every value of every setting.
 freeroam,menu=rare
 # leave out: s88_seed2 s88_seed3
+# Phones of the map that ring with and without messages; the player picks them up.
+freeroam,phone
+# leave out: s89_seed2 s89_seed3
+# Firemen who get out of their truck and go to fires.
+freeroam,firemen
+# leave out: s90_seed2 s90_seed3
+# Death, arrest and a failed mission while somebody else drives the car of the player.
+freeroam,fate=passenger
+# leave out: s91_seed2 s91_seed3
