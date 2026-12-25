@@ -112,17 +112,18 @@ CCullZone::IsEntityCloseEnoughToZone(CEntity *entity, bool checkLevel)
 	return CTheZones::GetLevelFromPosition(&pos) == CTheZones::GetLevelFromPosition(&tempPos);
 }
 
+static bool
+IsWithinRange(float coor, float low, float high, float radius)
+{
+	return !(low - radius > coor || high + radius < coor);
+}
+
 bool
 CCullZone::PointFallsWithinZone(CVector pos, float radius)
 {
-	if(minx - radius > pos.x ||
-	   maxx + radius < pos.x ||
-	   miny - radius > pos.y ||
-	   maxy + radius < pos.y ||
-	   minz - radius > pos.z ||
-	   maxz + radius < pos.z)
-		return false;
-	return true;
+	return IsWithinRange(pos.x, minx, maxx, radius) &&
+	       IsWithinRange(pos.y, miny, maxy, radius) &&
+	       IsWithinRange(pos.z, minz, maxz, radius);
 }
 
 int32 NumTestPoints;
