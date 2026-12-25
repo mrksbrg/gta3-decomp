@@ -435,3 +435,4 @@ lap2-433,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a large an
 lap2-434,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is deeply nested,2026-12-25 14:19,1c4c7b7213,8.3,1,2026-12-25 14:19,34f9430c1f,8.86,kept
 lap2-435,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nested,2026-12-25 14:19,c57ae38cfe,6.77,1,2026-12-25 14:20,d0b960cc1d,7.0,kept
 lap2-436,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is a complex method,2026-12-25 14:20,a43b031252,8.12,1,2026-12-25 14:21,6173cebd7d,8.21,kept
+lap2-437,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-25 14:34,98fee51dec,8.86,,,,,open
