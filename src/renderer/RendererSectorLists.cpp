@@ -184,6 +184,13 @@ AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 
 	}
 }
 
+static void
+RequestRoadWithoutFlags(CEntity *ent)
+{
+	if(CRenderer::SetupEntityVisibility(ent) == VIS_STREAMME)
+		CStreaming::RequestModel(ent->GetModelIndex(), 0);
+}
+
 void
 CRenderer::ScanSectorList_Priority(CPtrList *lists)
 {
@@ -207,8 +214,7 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 				CountRenderedEntity(ent);
 #endif
 			}else if(IsStreamableRoad(ent)){
-				if(SetupEntityVisibility(ent) == VIS_STREAMME)
-					CStreaming::RequestModel(ent->GetModelIndex(), 0);
+				RequestRoadWithoutFlags(ent);
 			}else{
 #ifndef MASTER
 				// actually missing in game
