@@ -39,6 +39,21 @@ IsIdleWithoutObjective(CPed *ped)
 	return ped->m_objective == OBJECTIVE_NONE && ped->CharCreatedBy != MISSION_CHAR && ped->m_nPedState == PED_IDLE && !ped->IsPlayer();
 }
 
+static void
+PayProstitute(CPed *prostitute, CVehicle *veh)
+{
+	if (veh->pDriver) {
+		if (veh->pDriver->IsPlayer() && prostitute->CharCreatedBy == RANDOM_CHAR) {
+			CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime = 0;
+			CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = 0;
+			CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
+			CWorld::Players[CWorld::PlayerInFocus].m_nMoney -= 100;
+			if (CWorld::Players[CWorld::PlayerInFocus].m_nMoney < 0)
+				CWorld::Players[CWorld::PlayerInFocus].m_nMoney = 0;
+		}
+	}
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -138,16 +153,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	veh = ped->m_pMyVehicle;
 	if (veh) {
 		if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
-			if (veh->pDriver) {
-				if (veh->pDriver->IsPlayer() && ped->CharCreatedBy == RANDOM_CHAR) {
-					CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime = 0;
-					CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime = 0;
-					CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
-					CWorld::Players[CWorld::PlayerInFocus].m_nMoney -= 100;
-					if (CWorld::Players[CWorld::PlayerInFocus].m_nMoney < 0)
-						CWorld::Players[CWorld::PlayerInFocus].m_nMoney = 0;
-				}
-			}
+			PayProstitute(ped, veh);
 		}
 		veh->m_nGettingOutFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
 		if (veh->pDriver == ped) {
