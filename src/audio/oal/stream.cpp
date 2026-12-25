@@ -1195,25 +1195,8 @@ CStream::CStream(ALuint *sources, ALuint (&buffers)[NUM_STREAMBUFFERS]) :
 {
 }
 
-bool CStream::Open(const char* filename, uint32 overrideSampleRate)
+void CStream::OpenSoundFile(const char *filename, uint32 overrideSampleRate)
 {
-	if (IsOpened()) return false;
-
-#ifdef MULTITHREADED_AUDIO
-	std::unique_lock<std::mutex> lock(m_mutex);
-
-	m_bDoSeek = false;
-	m_SeekPos = 0;
-#endif
-
-	m_bPaused = false;
-	m_bActive = false;
-	m_bReset = false;
-	m_nVolume = 0;
-	m_nPan = 0;
-	m_nPosBeforeReset = 0;
-	m_nLoopCount = 1;
-
 // Be case-insensitive on linux (from https://github.com/OneSadCookie/fcaseopen/)
 #if !defined(_WIN32)
 	char *real = casepath(filename);
@@ -1247,6 +1230,28 @@ bool CStream::Open(const char* filename, uint32 overrideSampleRate)
 #endif
 	else 
 		m_pSoundFile = nil;
+}
+
+bool CStream::Open(const char* filename, uint32 overrideSampleRate)
+{
+	if (IsOpened()) return false;
+
+#ifdef MULTITHREADED_AUDIO
+	std::unique_lock<std::mutex> lock(m_mutex);
+
+	m_bDoSeek = false;
+	m_SeekPos = 0;
+#endif
+
+	m_bPaused = false;
+	m_bActive = false;
+	m_bReset = false;
+	m_nVolume = 0;
+	m_nPan = 0;
+	m_nPosBeforeReset = 0;
+	m_nLoopCount = 1;
+
+	OpenSoundFile(filename, overrideSampleRate);
 
 	if ( m_pSoundFile && m_pSoundFile->IsOpened() )
 	{

@@ -122,6 +122,7 @@ class CStream
 	
 	bool     m_bPaused;
 	bool     m_bActive;
+	void   OpenSoundFile(const char *filename, uint32 overrideSampleRate);
 	
 public:
 #ifdef MULTITHREADED_AUDIO
