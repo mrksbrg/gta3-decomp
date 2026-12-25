@@ -336,6 +336,7 @@ public:
 	int8 SetObjectHeading();
 	int8 AddBlipForCar();
 	int8 AddBlipForChar();
+	int8 AddBlipForCoord();
 	int8 ProcessCommands400To499(int32);
 	int8 ProcessCommands500To599(int32);
 	int8 ProcessCommands600To699(int32);
