@@ -16,10 +16,10 @@ IsWithinDistance2D(const CVector &pos, float X, float Y, float dX, float dY)
 		Y + dY >= pos.y;
 }
 
-void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCollectiveCommand(int32 command)
 {
-	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_2D:
@@ -33,6 +33,14 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		b3D = true;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCollectiveCommand(command);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	X = *(float*)&ScriptParams[1];
 	Y = *(float*)&ScriptParams[2];
