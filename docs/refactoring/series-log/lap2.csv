@@ -431,3 +431,4 @@ lap2-429,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is comp
 lap2-430,src/control/PathLinks.cpp,smell smell CPathFind::PreparePathDataForType is complex,2026-12-25 13:46,b3d1a26415,7.64,1,2026-12-25 13:46,7d07945357,7.86,kept
 lap2-431,src/weapons/WeaponMelee.cpp,smell smell CWeapon::FireMelee is deeply nested,2026-12-25 13:51,4c0ed9e88b,8.6,2,2026-12-25 13:52,ccbe17fe2c,9.11,kept
 lap2-432,src/weapons/ExplosionUpdate.cpp,smell smell CExplosion::DoEffectsOfType is complex,2026-12-25 14:02,6ae3e1e743,8.69,2,2026-12-25 14:03,b1592b64ad,9.43,kept
+lap2-433,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a large and deeply nested method,2026-12-25 14:15,1ec5e10d7e,7.68,,,,,open
