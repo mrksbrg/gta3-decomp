@@ -1708,3 +1708,8 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: CPed::ScanForInterestingStuff differs
 2026-12-25,,P,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPhysics.cpp: CPed::ProcessEntityCollision differs
+2026-12-25,,P,GoAfterCarJacker,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: CPed::PedSetOutCarCB differs; CPed::PedSetOutCarCB is new
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: LeaveVehicle is new; CPed::PedSetOutCarCB differs; CPed::PedSetOutCarCB is gone
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: ChooseWhatToDoOutside is new; CGeneral::GetRandomNumberInRange is gone; CPed::PedSetOutCarCB differs; CPed::PedSetOutCarCB is gone
+2026-12-25,,E,CPed::PedSetDraggedOutCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInCar.cpp:297 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/PedInCar.cpp with VC_PED_PORTS on: CPed::PedSetDraggedOutCarCB differs"
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -448,6 +448,16 @@ TakeCarOutOfService(CVehicle *car)
 	}
 }
 
+static void
+DriveOffInStolenCar(CVehicle *veh)
+{
+	CCarCtrl::JoinCarWithRoadSystem(veh);
+	veh->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	veh->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	veh->AutoPilot.m_nCruiseSpeed = 25;
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -562,11 +572,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 		if (IsRandomPedStealingCar(ped)) {
 
-			CCarCtrl::JoinCarWithRoadSystem(veh);
-			veh->AutoPilot.m_nCarMission = MISSION_CRUISE;
-			veh->AutoPilot.m_nTempAction = TEMPACT_NONE;
-			veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-			veh->AutoPilot.m_nCruiseSpeed = 25;
+			DriveOffInStolenCar(veh);
 		}
 		ped->SetPedState(PED_DRIVING);
 		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
