@@ -91,33 +91,39 @@ ReactToExplosion(CCivilianPed *civilian)
 	}
 }
 
+static void
+LookAroundWhileBusy(CCivilianPed *civilian)
+{
+	if (civilian->m_objective == OBJECTIVE_GUARD_SPOT)
+		return;
+
+	if (civilian->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || civilian->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+		if (civilian->m_pedInObjective && civilian->m_pedInObjective->IsPlayer())
+			return;
+	}
+	if (CTimer::GetTimeInMilliseconds() <= civilian->m_lookTimer)
+		return;
+
+	uint32 closestThreatFlag = civilian->ScanForThreats();
+	if (closestThreatFlag == PED_FLAG_EXPLOSION) {
+		float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			civilian->m_eventOrThreat.x,  civilian->m_eventOrThreat.y,
+			civilian->GetPosition().x, civilian->GetPosition().y);
+		civilian->SetLookFlag(angleToFace, true);
+		civilian->SetLookTimer(500);
+
+	} else if (closestThreatFlag == PED_FLAG_GUN) {
+		civilian->SetLookFlag(civilian->m_threatEntity, true);
+		civilian->SetLookTimer(500);
+	}
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
 	if (IsBusy(this))  {
 
-		if (m_objective == OBJECTIVE_GUARD_SPOT)
-			return;
-
-		if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-			if (m_pedInObjective && m_pedInObjective->IsPlayer())
-				return;
-		}
-		if (CTimer::GetTimeInMilliseconds() <= m_lookTimer)
-			return;
-
-		uint32 closestThreatFlag = ScanForThreats();
-		if (closestThreatFlag == PED_FLAG_EXPLOSION) {
-			float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-				m_eventOrThreat.x,  m_eventOrThreat.y,
-				GetPosition().x, GetPosition().y);
-			SetLookFlag(angleToFace, true);
-			SetLookTimer(500);
-
-		} else if (closestThreatFlag == PED_FLAG_GUN) {
-			SetLookFlag(m_threatEntity, true);
-			SetLookTimer(500);
-		}
+		LookAroundWhileBusy(this);
 		return;
 	}
 	uint32 closestThreatFlag = ScanForThreats();
