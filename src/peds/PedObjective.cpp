@@ -667,6 +667,60 @@ TravelsByCar(CPed *ped, const CVector &distWithTarget)
 	return false;
 }
 
+bool
+CPed::MugVictim(const CVector &distWithTarget)
+{
+	if (m_pedInObjective) {
+		if (IsVictimOutOfReach(this)) {
+			ClearObjective();
+			return false;
+		}
+		if (m_pedInObjective->m_nMoveState > PEDMOVE_WALK) {
+			ClearObjective();
+			return false;
+		}
+		if (m_pedInObjective->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && m_pedInObjective->m_pedInObjective == this) {
+			SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, m_pedInObjective);
+			SetMoveState(PEDMOVE_SPRINT);
+			return false;
+		}
+		if (IsVictimFleeing(this)) {
+			ClearObjective();
+			SetFindPathAndFlee(m_pedInObjective, 15000, true);
+			return false;
+		}
+		float distWithTargetScSqr = distWithTarget.MagnitudeSqr();
+		if (distWithTargetScSqr <= sq(10.0f)) {
+			if (distWithTargetScSqr <= sq(1.4f)) {
+				CAnimBlendAssociation *reloadAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_AK_RELOAD);
+				m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+					m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y,
+					GetPosition().x, GetPosition().y);
+
+				if (reloadAssoc || !m_pedInObjective->IsPedShootable()) {
+					if (IsReloadAlmostDone(reloadAssoc)) {
+						RobVictim(this, distWithTarget);
+					}
+				} else {
+					ThreatenVictim(this);
+				}
+			} else {
+				WalkToVictim(this);
+			}
+		} else {
+			ClearObjective();
+			SetWanderPath(CGeneral::GetRandomNumber() & 7);
+		}
+	} else {
+#ifdef VC_PED_PORTS
+		m_objective = OBJECTIVE_NONE;
+#endif
+		ClearObjective();
+	}
+
+	return true;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -831,56 +885,9 @@ CPed::ProcessObjective(void)
 			StealAnyCar();
 			break;
 		case OBJECTIVE_MUG_CHAR:
-		{
-			if (m_pedInObjective) {
-				if (IsVictimOutOfReach(this)) {
-					ClearObjective();
-					return;
-				}
-				if (m_pedInObjective->m_nMoveState > PEDMOVE_WALK) {
-					ClearObjective();
-					return;
-				}
-				if (m_pedInObjective->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && m_pedInObjective->m_pedInObjective == this) {
-					SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, m_pedInObjective);
-					SetMoveState(PEDMOVE_SPRINT);
-					return;
-				}
-				if (IsVictimFleeing(this)) {
-					ClearObjective();
-					SetFindPathAndFlee(m_pedInObjective, 15000, true);
-					return;
-				}
-				float distWithTargetScSqr = distWithTarget.MagnitudeSqr();
-				if (distWithTargetScSqr <= sq(10.0f)) {
-					if (distWithTargetScSqr <= sq(1.4f)) {
-						CAnimBlendAssociation *reloadAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_AK_RELOAD);
-						m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-							m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y,
-							GetPosition().x, GetPosition().y);
-
-						if (reloadAssoc || !m_pedInObjective->IsPedShootable()) {
-							if (IsReloadAlmostDone(reloadAssoc)) {
-								RobVictim(this, distWithTarget);
-							}
-						} else {
-							ThreatenVictim(this);
-						}
-					} else {
-						WalkToVictim(this);
-					}
-				} else {
-					ClearObjective();
-					SetWanderPath(CGeneral::GetRandomNumber() & 7);
-				}
-			} else {
-#ifdef VC_PED_PORTS
-				m_objective = OBJECTIVE_NONE;
-#endif
-				ClearObjective();
-			}
+			if (!MugVictim(distWithTarget))
+				return;
 			break;
-		}
 		case OBJECTIVE_FLEE_CAR:
 			if (CanFleeFromCar(this)) {
 				RestorePreviousObjective();
