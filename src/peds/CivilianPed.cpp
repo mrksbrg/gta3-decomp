@@ -49,6 +49,19 @@ IsBusy(CPed *ped)
 		|| !ped->IsPedInControl();
 }
 
+static void
+FleeOrReport(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
+{
+	if (!threatPed->IsPlayer() || !civilian->RunToReportCrime(CRIME_POSSESSION_GUN)) {
+		if (threatDistSqr < sq(10.0f)) {
+			civilian->Say(SOUND_PED_FLEE_SPRINT);
+			civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000);
+		} else {
+			civilian->SetFindPathAndFlee(civilian->m_threatEntity->GetPosition(), 5000, true);
+		}
+	}
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -87,14 +100,7 @@ CCivilianPed::CivilianAI(void)
 		float threatDistSqr = (m_threatEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
 		if (m_pedStats->m_fear <= m_pedStats->m_lawfulness) {
 			if (m_pedStats->m_temper <= m_pedStats->m_fear) {
-				if (!threatPed->IsPlayer() || !RunToReportCrime(CRIME_POSSESSION_GUN)) {
-					if (threatDistSqr < sq(10.0f)) {
-						Say(SOUND_PED_FLEE_SPRINT);
-						SetFindPathAndFlee(m_threatEntity, 10000);
-					} else {
-						SetFindPathAndFlee(m_threatEntity->GetPosition(), 5000, true);
-					}
-				}
+				FleeOrReport(this, threatPed, threatDistSqr);
 			} else if (m_objective != OBJECTIVE_NONE || GetWeapon()->IsTypeMelee()) {
 				SetFindPathAndFlee(m_threatEntity, 5000);
 				if (threatDistSqr < sq(20.0f)) {
