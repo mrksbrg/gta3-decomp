@@ -120,6 +120,17 @@ ClearSurroundings(CPlayerInfo &pPlayerInfo)
 	CWorld::ClearExcitingStuffFromArea(pPlayerInfo.GetPos(), 4000.0f, 1);
 }
 
+static void
+ResetCameraAndControls(void)
+{
+	TheCamera.m_fCamShakeForce = 0.0f;
+	TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
+	CPad::GetPad(0)->StopShaking(0);
+	CReferences::RemoveReferencesToPlayer();
+	CCarCtrl::CountDownToCarsAtStart = 2;
+	CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = PLAYERCONTROL_ENABLED;
+}
+
 void
 CGameLogic::Update()
 {
@@ -171,12 +182,7 @@ CGameLogic::Update()
 			PassTime(720);
 			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
 			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
-			TheCamera.m_fCamShakeForce = 0.0f;
-			TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
-			CPad::GetPad(0)->StopShaking(0);
-			CReferences::RemoveReferencesToPlayer();
-			CCarCtrl::CountDownToCarsAtStart = 2;
-			CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = PLAYERCONTROL_ENABLED;
+			ResetCameraAndControls();
 			if (CRestart::bFadeInAfterNextDeath) { 
 				TheCamera.SetFadeColour(200, 200, 200);
 				TheCamera.Fade(4.0f, FADE_IN);
@@ -215,12 +221,7 @@ CGameLogic::Update()
 			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
 			pPlayerInfo.m_pPed->ClearWeapons();
 			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
-			TheCamera.m_fCamShakeForce = 0.0f;
-			TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
-			CPad::GetPad(0)->StopShaking(0);
-			CReferences::RemoveReferencesToPlayer();
-			CCarCtrl::CountDownToCarsAtStart = 2;
-			CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = PLAYERCONTROL_ENABLED;
+			ResetCameraAndControls();
 			if (CRestart::bFadeInAfterNextArrest) {
 				TheCamera.SetFadeColour(0, 0, 0);
 				TheCamera.Fade(4.0f, FADE_IN);
@@ -249,12 +250,7 @@ CGameLogic::Update()
 			CRestart::OverrideHospitalLevel = LEVEL_GENERIC;
 			RestorePlayerStuffDuringResurrection(pPlayerInfo.m_pPed, vecRestartPos, fRestartFloat);
 			SortOutStreamingAndMemory(pPlayerInfo.GetPos());
-			TheCamera.m_fCamShakeForce = 0.0f;
-			TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
-			CPad::GetPad(0)->StopShaking(0);
-			CReferences::RemoveReferencesToPlayer();
-			CCarCtrl::CountDownToCarsAtStart = 2;
-			CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = PLAYERCONTROL_ENABLED;
+			ResetCameraAndControls();
 			TheCamera.SetFadeColour(0, 0, 0);
 			TheCamera.Fade(4.0f, FADE_IN);
 		}
