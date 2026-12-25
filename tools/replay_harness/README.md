@@ -144,7 +144,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     column also holds which pieces of that car are dented, open or gone. Two planted faults did not show, so
     these places do not count as noticed: at how much health the engine of the buggy gets worse the second time, and
     that an engine catches fire;
-    `scrape`, `onlook`, `follow`, `errand`, `attack` and `dents` keep the player from getting in or out of a car by
+    `wounds`: every 12 frames a ped is hurt by another kind of weapon, at another part of the body, from another side, by
+    the player, by somebody else or by nobody, on foot or in a car, with armour, or protected from it; six frames
+    later an object breaks, in each way that the game knows. The world column also holds the ped's health, armour and
+    lost limbs, and what is left of the object. One planted fault did not show, so it does not count as noticed: that the
+    game counts a shot in the head;
+    `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
     `scrape`, `onlook` and `follow`: traces of them from before then lack the animations.

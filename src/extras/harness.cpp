@@ -539,6 +539,8 @@ static bool gObbe;
 static CPed *gWatchedPed;
 static bool gDents;
 static Hasher gDentHash;
+static bool gWounds;
+static Hasher gWoundHash;
 static bool gWatching; // from the first watched ped on
 static Hasher gAnimHash;
 static bool gRunOver, gBullets, gShots, gBrawl;
@@ -583,6 +585,8 @@ HashWorld(void)
 		hs.U64(gAnimHash.h);
 	if(gDents)
 		hs.U64(gDentHash.h);
+	if(gWounds)
+		hs.U64(gWoundHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
 	if(gZones)
@@ -4857,6 +4861,123 @@ UpdateDents(void)
 	DentCar((CAutomobile*)gErrandCar, blow++, round - 1);
 }
 
+// "wounds": every 12 frames a ped is hurt in another way: by each kind of weapon, at each part of the body and from each
+// side, by the player, somebody else or nobody, on foot or in a car, with armour, or protected from it. Six frames later
+// an object breaks, in each way that the game knows.
+enum { WOUND_PLAIN, WOUND_PROOF, WOUND_DRIVER, WOUND_PASSENGER, WOUND_ARMOUR, WOUND_BY_PLAYER, WOUND_LIGHT, NUM_WOUNDS = 13 };
+
+static void
+RemoveWoundedPeds(void)
+{
+	for(int32 i = 0; i < ARRAY_SIZE(gFollowPeds); i++){
+		if(gFollowPeds[i] && !gFollowPeds[i]->bInVehicle)
+			CPopulation::RemovePed(gFollowPeds[i]);
+		gFollowPeds[i] = nil;
+	}
+}
+
+static void
+PrepareWound(CPed *ped, int32 what, CVehicle *car, const CVector &pos)
+{
+	switch(what){
+	case WOUND_PROOF:
+		ped->bMeleeProof = ped->bBulletProof = ped->bExplosionProof = ped->bFireProof = ped->bCollisionProof = true;
+		break;
+	case WOUND_DRIVER:
+		SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+		AddPassengers(car, pos, 2);
+		break;
+	case WOUND_PASSENGER:
+		AddPassengers(car, pos, 1);
+		SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
+		ped->bUsesCollision = true; // else nothing but water hurts anybody in a car
+		break;
+	case WOUND_ARMOUR: ped->m_fArmour = 60.0f; break;
+	case WOUND_BY_PLAYER: ped->bOnlyDamagedByPlayer = true; break;
+	}
+}
+
+// Nothing else in the trace says what the blow did to the body.
+static void
+HashWounds(void)
+{
+	if(gFollower){
+		gWoundHash.F(gFollower->m_fHealth);
+		gWoundHash.F(gFollower->m_fArmour);
+		gWoundHash.I32(gFollower->m_nPedState);
+		gWoundHash.I32(gFollower->m_lastWepDam);
+		gWoundHash.I32(gFollower->bBodyPartJustCameOff ? gFollower->m_bodyPartBleeding : -1);
+		gWoundHash.I32(gFollower->m_threatEntity == FindPlayerPed());
+		gWoundHash.I32(CDarkel::QueryModelsKilledByPlayer(gFollower->GetModelIndex()));
+	}
+	if(gSmashed){
+		gWoundHash.I32(gSmashed->bRenderDamaged);
+		gWoundHash.I32(gSmashed->bIsVisible);
+		gWoundHash.I32(gSmashed->bUsesCollision);
+		gWoundHash.I32(gSmashed->bExplosionProof);
+		gWoundHash.I32(gSmashed->GetIsStatic());
+	}
+	gWoundHash.I32(CObject::nBodyCastHealth);
+}
+
+static void
+HurtPed(CPlayerPed *player, int32 turn)
+{
+	static const eWeaponType methods[] = { WEAPONTYPE_SNIPERRIFLE, WEAPONTYPE_UNARMED, WEAPONTYPE_M16, WEAPONTYPE_BASEBALLBAT,
+		WEAPONTYPE_ROCKETLAUNCHER, WEAPONTYPE_SHOTGUN, WEAPONTYPE_SNIPERRIFLE, WEAPONTYPE_GRENADE, WEAPONTYPE_RAMMEDBYCAR,
+		WEAPONTYPE_EXPLOSION, WEAPONTYPE_MOLOTOV, WEAPONTYPE_COLT45, WEAPONTYPE_RUNOVERBYCAR, WEAPONTYPE_FLAMETHROWER,
+		WEAPONTYPE_SNIPERRIFLE, WEAPONTYPE_DROWNING, WEAPONTYPE_FALL };
+	int32 what = turn % NUM_WOUNDS;
+	bool needsCar = what == WOUND_DRIVER || what == WOUND_PASSENGER;
+	RemoveWoundedPeds();
+	RemoveErrandCar();
+	CVector pos = PlaceAround(player, 5.0f, 0.3f);
+	CVehicle *car = needsCar ? FindRoomForFourDoors(player) : nil;
+	KeepPed(gFollower, AddStandingPed(pos));
+	KeepPed(gLeader, AddStandingPed(pos + CVector(3.0f, 0.0f, 0.0f)));
+	bool ok = gFollower && gLeader && (car || !needsCar);
+	eWeaponType method = methods[turn % ARRAY_SIZE(methods)];
+	ePedPieceTypes piece = (ePedPieceTypes)(turn % (PEDPIECE_HEAD + 1));
+	if(ok){
+		CEntity *attackers[] = { player, gLeader, nil };
+		gFollower->CharCreatedBy = MISSION_CHAR;
+		gLeader->CharCreatedBy = MISSION_CHAR;
+		gLeader->SetMoveSpeed(0.2f, 0.1f, 0.0f); // the speed of what hits the ped
+		WatchPed(gFollower);
+		PrepareWound(gFollower, what, car, pos);
+		float damage = what == WOUND_LIGHT ? 10.0f : what == WOUND_ARMOUR ? 50.0f + turn % 3 * 60.0f : 500.0f;
+		gWoundHash.I32(gFollower->InflictDamage(attackers[turn % 3], method, damage, piece, turn / 7 % 4));
+		HashWounds(); // before the next blow hides it
+		gWoundHash.I32(gFollower->InflictDamage(player, WEAPONTYPE_COLT45, 1.0f, PEDPIECE_TORSO, 0)); // often dead by now
+		bool canBeDamaged = player->m_bCanBeDamaged;
+		player->m_bCanBeDamaged = false;
+		gWoundHash.I32(player->InflictDamage(gLeader, method, damage, piece, 0));
+		player->m_bCanBeDamaged = canBeDamaged;
+	}
+	player->m_pWanted->SetWantedLevel(0);
+	if(gTrace)
+		fprintf(gTrace, "# wound %d by %d at %d at frame %d: %s\n", what, method, piece, gFrame, ok ? "ok" : "no room");
+}
+
+static void
+UpdateWounds(void)
+{
+	enum { WOUND_FRAMES = 12 };
+	static int32 turn, smashed;
+	HashWounds();
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	if(gFrame % WOUND_FRAMES == 0)
+		HurtPed(player, turn++);
+	else if(gFrame % WOUND_FRAMES == WOUND_FRAMES/2){
+		const Smash &smash = aSmashes[smashed++ % ARRAY_SIZE(aSmashes)];
+		bool ok = smash.again ? gSmashed != nil : PlaceObjectToSmash(smash, PlaceAround(player, 7.0f, -0.4f));
+		if(ok)
+			gSmashed->ObjectDamage(smashed % 5 == 0 ? 40.0f : 820.0f);
+	}
+}
+
 static void
 UpdateRoadBlocks(void)
 {
@@ -5649,8 +5770,8 @@ ApplyModifier(const char *tok)
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
-	if(strcmp(tok, "dents") == 0){
-		gDents = true;
+	if(strcmp(tok, "dents") == 0 || strcmp(tok, "wounds") == 0){
+		(tok[0] == 'd' ? gDents : gWounds) = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
@@ -6439,6 +6560,8 @@ CHarness::EndFrame(void)
 			UpdateAttack();
 		if(gDents)
 			UpdateDents();
+		if(gWounds)
+			UpdateWounds();
 		if(gErrand)
 			UpdateErrand();
 		if(gEffects)
