@@ -98,6 +98,19 @@ IsNextOnDisc(int32 lastPosn, uint32 posn, uint32 posnNext)
 	return posn < posnNext && posn >= (uint32)lastPosn;
 }
 
+static void
+WrapAround(int &streamIdNext, int streamIdFirst, int32 lastPosn)
+{
+	if(streamIdNext == -1)
+		streamIdNext = streamIdFirst;
+
+	if(streamIdNext == -1 && CStreaming::ms_numPriorityRequests != 0){
+		// try non-priority files
+		CStreaming::ms_numPriorityRequests = 0;
+		streamIdNext = CStreaming::GetNextFileOnCd(lastPosn, false);
+	}
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
@@ -148,15 +161,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 		}
 	}
 
-	// wrap around
-	if(streamIdNext == -1)
-		streamIdNext = streamIdFirst;
-
-	if(streamIdNext == -1 && ms_numPriorityRequests != 0){
-		// try non-priority files
-		ms_numPriorityRequests = 0;
-		streamIdNext = GetNextFileOnCd(lastPosn, false);
-	}
+	WrapAround(streamIdNext, streamIdFirst, lastPosn);
 
 	return streamIdNext;
 }

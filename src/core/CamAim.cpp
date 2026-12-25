@@ -682,6 +682,14 @@ ResetSniperCam(CCam *cam, bool &FailedTestTwelveFramesAgo, float &TargetFOV)
 	}
 }
 
+#ifdef GTA_PC_CONTROLS
+static bool
+IsSniperZoomPressed(void)
+{
+	return CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut();
+}
+#endif
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -743,7 +751,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 			}
 		}
 	}
-	if((CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut()) && !UseMouse){
+	if(IsSniperZoomPressed() && !UseMouse){
 #else
 	if((CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut())){
 #endif

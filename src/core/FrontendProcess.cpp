@@ -182,6 +182,71 @@ UseNewKey(CMenuManager *menu, int32 TypeOfControl)
 	}
 }
 
+static void
+ServiceAudioWithoutGame(CMenuManager *menu)
+{
+	if (!menu->m_bWantToRestart) {
+		if (menu->m_bGameNotLoaded)
+			DMAudio.Service();
+	}
+}
+
+static void
+WaitForNewKey(CMenuManager *menu)
+{
+	if (menu->m_bStartWaitingForKeyBind)
+		menu->m_bStartWaitingForKeyBind = false;
+	else {
+		pControlEdit = CPad::EditCodesForControls(pControlEdit, 1);
+		JoyButtonJustClicked = false;
+		MouseButtonJustClicked = false;
+
+		FindClickedMouseButton();
+
+		JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
+
+		int32 TypeOfControl = FindTypeOfControl();
+
+		UseNewKey(menu, TypeOfControl);
+	}
+}
+
+static void
+LoadGameOfSlot(CMenuManager *menuManager)
+{
+	if (menuManager->m_nCurrScreen == MENUPAGE_LOADING_IN_PROGRESS) {
+#ifdef MISSION_REPLAY
+		if (doingMissionRetry) {
+			RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
+			menuManager->m_nCurrSaveSlot = SLOT_COUNT;
+			doingMissionRetry = false;
+		}
+#endif
+		if (CheckSlotDataValid(menuManager->m_nCurrSaveSlot)) {
+#ifdef USE_DEBUG_SCRIPT_LOADER
+			CTheScripts::ScriptToLoad = 0;
+#endif
+#ifdef PC_PLAYER_CONTROLS
+			TheCamera.m_bUseMouse3rdPerson = CMenuManager::m_ControlMethod == CONTROL_STANDARD;
+#endif
+			LoadChosenGame(menuManager);
+		} else
+			menuManager->SaveLoadFileError_SetUpErrorScreen();
+	}
+}
+
+static void
+ReadNamesAndKeys(CMenuManager *menuManager)
+{
+	if (pEditString && CPad::EditString(pEditString, 0) == nil) {
+		FinishEditingName(menuManager);
+	}
+
+	if (menuManager->m_bWaitingForNewKeyBind) {
+		WaitForNewKey(menuManager);
+	}
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -227,50 +292,12 @@ CMenuManager::Process(void)
 			else
 				SaveLoadFileError_SetUpErrorScreen();
 		}
-		if (m_nCurrScreen == MENUPAGE_LOADING_IN_PROGRESS) {
-#ifdef MISSION_REPLAY
-			if (doingMissionRetry) {
-				RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
-				m_nCurrSaveSlot = SLOT_COUNT;
-				doingMissionRetry = false;
-			}
-#endif
-			if (CheckSlotDataValid(m_nCurrSaveSlot)) {
-#ifdef USE_DEBUG_SCRIPT_LOADER
-				CTheScripts::ScriptToLoad = 0;
-#endif
-#ifdef PC_PLAYER_CONTROLS
-				TheCamera.m_bUseMouse3rdPerson = m_ControlMethod == CONTROL_STANDARD;
-#endif
-				LoadChosenGame(this);
-			} else
-				SaveLoadFileError_SetUpErrorScreen();
-		}
+		LoadGameOfSlot(this);
 
 		ProcessButtonPresses();
 
 		// Set binding keys.
-		if (pEditString && CPad::EditString(pEditString, 0) == nil) {
-			FinishEditingName(this);
-		}
-
-		if (m_bWaitingForNewKeyBind) {
-			if (m_bStartWaitingForKeyBind)
-				m_bStartWaitingForKeyBind = false;
-			else {
-				pControlEdit = CPad::EditCodesForControls(pControlEdit, 1);
-				JoyButtonJustClicked = false;
-				MouseButtonJustClicked = false;
-
-				FindClickedMouseButton();
-
-				JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
-
-				int32 TypeOfControl = FindTypeOfControl();
-
-				UseNewKey(this, TypeOfControl);
-			}
-		}
+		ReadNamesAndKeys(this);
 
 		if ((m_nCurrScreen == MENUPAGE_NO_MEMORY_CARD || m_nCurrScreen == MENUPAGE_PS2_LOAD_FAILED) && CTimer::GetTimeInMillisecondsPauseMode() > field_558) {
 			m_nCurrScreen = m_nPrevScreen;
@@ -289,10 +316,7 @@ CMenuManager::Process(void)
 		m_bWaitingForNewKeyBind = false;
 	}
 
-	if (!m_bWantToRestart) {
-		if (m_bGameNotLoaded)
-			DMAudio.Service();
-	}
+	ServiceAudioWithoutGame(this);
 }
 
 void

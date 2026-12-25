@@ -88,6 +88,14 @@ CWorld::FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &v
 	}
 }
 
+static bool
+IsInCube(const CVector &entityPos, float fRadius, const CVector &vecStartPos, const CVector &vecEndPos)
+{
+	return fRadius + entityPos.x >= vecStartPos.x && entityPos.x - fRadius <= vecEndPos.x &&
+	       fRadius + entityPos.y >= vecStartPos.y && entityPos.y - fRadius <= vecEndPos.y &&
+	       fRadius + entityPos.z >= vecStartPos.z && entityPos.z - fRadius <= vecEndPos.z;
+}
+
 void
 CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vecStartPos, const CVector &vecEndPos,
                                               int16 *nIntersecting, int16 maxEntitiesToFind, CEntity **aEntities)
@@ -98,10 +106,7 @@ CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vec
 			pEntity->m_scanCode = GetCurrentScanCode();
 			float fRadius = pEntity->GetBoundRadius();
 			const CVector &entityPos = pEntity->GetPosition();
-			if(fRadius + entityPos.x >= vecStartPos.x && entityPos.x - fRadius <= vecEndPos.x &&
-			   fRadius + entityPos.y >= vecStartPos.y && entityPos.y - fRadius <= vecEndPos.y &&
-			   fRadius + entityPos.z >= vecStartPos.z && entityPos.z - fRadius <= vecEndPos.z &&
-			   *nIntersecting < maxEntitiesToFind) {
+			if(IsInCube(entityPos, fRadius, vecStartPos, vecEndPos) && *nIntersecting < maxEntitiesToFind) {
 				AddFoundEntity(aEntities, nIntersecting, pEntity);
 			}
 		}
@@ -250,10 +255,7 @@ CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVec
 				bIsMissionEntity = ((CObject *)pEntity)->ObjectCreatedBy == MISSION_OBJECT;
 			float fRadius = pEntity->GetBoundRadius();
 			const CVector &entityPos = pEntity->GetPosition();
-			if(bIsMissionEntity && fRadius + entityPos.x >= vecStartPos.x &&
-			   entityPos.x - fRadius <= vecEndPos.x && fRadius + entityPos.y >= vecStartPos.y &&
-			   entityPos.y - fRadius <= vecEndPos.y && fRadius + entityPos.z >= vecStartPos.z &&
-			   entityPos.z - fRadius <= vecEndPos.z && *nIntersecting < maxEntitiesToFind) {
+			if(bIsMissionEntity && IsInCube(entityPos, fRadius, vecStartPos, vecEndPos) && *nIntersecting < maxEntitiesToFind) {
 				AddFoundEntity(aEntities, nIntersecting, pEntity);
 			}
 		}

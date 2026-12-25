@@ -85,3 +85,12 @@ src/core/CamLook.cpp,src/core/Cam.cpp,d5bd257244
 src/core/RadarBlips.cpp,src/core/Radar.cpp,a353af6e8b
 src/core/RadarCoords.cpp,src/core/Radar.cpp,a353af6e8b
 src/core/RadarMap.cpp,src/core/Radar.cpp,a353af6e8b
+src/core/RadarMarkers.cpp,src/core/Radar.cpp,300fae31ce
+src/core/RadarSprites.cpp,src/core/Radar.cpp,300fae31ce
+src/core/FrontendControllerBound.cpp,src/core/FrontendControllerSetup.cpp,bcf9474a8f
+src/core/CameraSound.cpp,src/core/CameraProcess.cpp,7a87f982d7
+src/core/ZoneCullPoints.cpp,src/core/ZoneCullTest.cpp,4643aba70a
+src/skel/win/winMessages.cpp,src/skel/win/win.cpp,17eada7fbc
+src/skel/win/winProcessor.cpp,src/skel/win/win.cpp,17eada7fbc
+src/skel/win/winShared.h,src/skel/win/win.cpp,17eada7fbc
+src/skel/win/winVideo.cpp,src/skel/win/win.cpp,17eada7fbc
