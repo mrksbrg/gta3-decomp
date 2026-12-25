@@ -384,27 +384,28 @@ CanEnterOrExitVehicle(CPlayerInfo *info, bool enterOrExitVeh)
 static void
 EnterVehicle(CPlayerInfo *info)
 {
-	if (CPad::GetPad(0)->ExitVehicleJustDown()) {
-		bool weAreOnBoat = false;
-		float lastCloseness = 0.0f;
-		CVehicle *carBelow = nil;
-		CEntity *surfaceBelow = info->m_pPed->m_pCurrentPhysSurface;
-		if (IsVehicleSurface(surfaceBelow)) {
-			carBelow = (CVehicle*)surfaceBelow;
-			if (carBelow->IsBoat()) {
-				weAreOnBoat = true;
-				info->m_pPed->bOnBoat = true;
+	if (!CPad::GetPad(0)->ExitVehicleJustDown())
+		return;
+
+	bool weAreOnBoat = false;
+	float lastCloseness = 0.0f;
+	CVehicle *carBelow = nil;
+	CEntity *surfaceBelow = info->m_pPed->m_pCurrentPhysSurface;
+	if (IsVehicleSurface(surfaceBelow)) {
+		carBelow = (CVehicle*)surfaceBelow;
+		if (carBelow->IsBoat()) {
+			weAreOnBoat = true;
+			info->m_pPed->bOnBoat = true;
 #ifdef VC_PED_PORTS
-				if (carBelow->GetStatus() != STATUS_WRECKED && carBelow->GetUp().z > 0.3f)
+			if (carBelow->GetStatus() != STATUS_WRECKED && carBelow->GetUp().z > 0.3f)
 #else
-				if (carBelow->GetStatus() != STATUS_WRECKED)
+			if (carBelow->GetStatus() != STATUS_WRECKED)
 #endif
-					info->m_pPed->SetSeekBoatPosition(carBelow);
-			}
+				info->m_pPed->SetSeekBoatPosition(carBelow);
 		}
-		// Find closest car
-		EnterClosestCar(info, carBelow, lastCloseness, weAreOnBoat);
 	}
+	// Find closest car
+	EnterClosestCar(info, carBelow, lastCloseness, weAreOnBoat);
 }
 
 void
