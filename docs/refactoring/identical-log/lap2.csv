@@ -2662,3 +2662,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,E,LinkToInternalNodes,src/control/PathLinks.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathLinks.cpp: LinkToInternalNodes differs
 2026-12-25,,G,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,G,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponMelee.cpp: CWeapon::FireMelee differs
