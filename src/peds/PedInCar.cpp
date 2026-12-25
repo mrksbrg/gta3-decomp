@@ -627,6 +627,30 @@ IsChangingSeat(CPed *ped)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_COACH_GET_IN_RHS);
 }
 
+static CVector
+GetSeatPosition(CPed *ped, CVehicleModelInfo *vehModel)
+{
+	CVector seatPos;
+	if (ped->m_pMyVehicle->pDriver == ped) {
+		seatPos = vehModel->GetFrontSeatPosn();
+		if (!ped->m_pMyVehicle->IsBoat() && ped->m_pMyVehicle->m_vehType != VEHICLE_TYPE_BIKE)
+			seatPos.x = -seatPos.x;
+
+	} else if (ped->m_pMyVehicle->pPassengers[0] == ped) {
+		seatPos = vehModel->GetFrontSeatPosn();
+	} else if (ped->m_pMyVehicle->pPassengers[1] == ped) {
+		seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
+		seatPos.x = -seatPos.x;
+	} else {
+		if (ped->m_pMyVehicle->pPassengers[2] == ped) {
+			seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
+		} else {
+			seatPos = vehModel->GetFrontSeatPosn();
+		}
+	}
+	return seatPos;
+}
+
 void
 CPed::SetPedPositionInCar(void)
 {
@@ -642,24 +666,7 @@ CPed::SetPedPositionInCar(void)
 	}
 	CVehicleModelInfo *vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());
 	CMatrix newMat(m_pMyVehicle->GetMatrix());
-	CVector seatPos;
-	if (m_pMyVehicle->pDriver == this) {
-		seatPos = vehModel->GetFrontSeatPosn();
-		if (!m_pMyVehicle->IsBoat() && m_pMyVehicle->m_vehType != VEHICLE_TYPE_BIKE)
-			seatPos.x = -seatPos.x;
-
-	} else if (m_pMyVehicle->pPassengers[0] == this) {
-		seatPos = vehModel->GetFrontSeatPosn();
-	} else if (m_pMyVehicle->pPassengers[1] == this) {
-		seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
-		seatPos.x = -seatPos.x;
-	} else {
-		if (m_pMyVehicle->pPassengers[2] == this) {
-			seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
-		} else {
-			seatPos = vehModel->GetFrontSeatPosn();
-		}
-	}
+	CVector seatPos = GetSeatPosition(this, vehModel);
 	newMat.GetPosition() += Multiply3x3(newMat, seatPos);
 	// Already done below (SetTranslate(0.0f, 0.0f, 0.0f))
 	// tempMat.SetUnity();
