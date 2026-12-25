@@ -160,17 +160,23 @@ GetDirectionVector(uint8 curDir)
 	return CVector2D(Sin(curDir*PI/4.0f), Cos(curDir * PI / 4.0f));
 }
 
+static CPathNode*
+FindNodeComingFrom(CPathFind *paths, uint8 type, const CVector &coors, CPathNode **lastNode)
+{
+	CPathNode *node;
+	if(lastNode == nil || (node = *lastNode) == nil || (coors - (*lastNode)->GetPosition()).MagnitudeSqr() > 7.0f){
+		// need to find the node we're coming from
+		node = nil;
+		FindNodeOfClosestObject(paths, type, coors, node);
+	}
+	return node;
+}
+
 void
 CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
 {
 	int i;
-	CPathNode *node;
-
-	if(lastNode == nil || (node = *lastNode) == nil || (coors - (*lastNode)->GetPosition()).MagnitudeSqr() > 7.0f){
-		// need to find the node we're coming from
-		node = nil;
-		FindNodeOfClosestObject(this, type, coors, node);
-	}
+	CPathNode *node = FindNodeComingFrom(this, type, coors, lastNode);
 
 	CVector2D vCurDir = GetDirectionVector(curDir);
 	*nextNode = 0;
