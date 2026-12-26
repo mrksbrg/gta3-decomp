@@ -158,6 +158,39 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     one; the text `GA_16`; that a mission's garage refuses a car that is wrecked or about to blow up as the game reads it;
     that a garage which opens with the player inside keeps the car; that a garage remembers to shut without a car;
     and that the crusher stops the car, takes its gravity and shakes the camera;
+    `nudge`: every 8 frames, in turn, one of two parked cars meets the other one or a smashed car, with every mix of
+    what decides the way they bump (which one is alone, was touched, slides faster); a small pane breaks, whole or
+    cracked, by a hit or an explosion; or a pedestrian gets the order it already has, with the same or another place,
+    person or distance (use it with 3000 frames). The world column also holds the cars, their damage, the pieces of
+    glass and the orders. 63 of 64 planted faults showed. This one did not, so no step may rest on it: that the
+    other car is noted as touched too when only the first one was touched before the two rub each other;
+    `lamps`: ten kinds of parked cars, among them taxis, police cars, fire engines and trucks with six wheels, stand for the
+    moment of the drawing in front of the camera, 5 frames at a time, and turn round for the last two: from the front, the
+    back or the side, near or far, with the lamps on, off or broken on one side or both, with the alarm or the siren, while
+    they brake, reverse or skid, and as the car of the player (use it with 3000 frames). The world column also holds the
+    point lights and shadows that the lamps cast, and whether the lamps are on. 80 of 85 planted faults showed, 7 of them only in what
+    is drawn. These did not, so no step may rest on them: where the lamp of the left headlight goes when the car is seen
+    from behind, and the four lamps that `CAutomobile::PreRender` registers with a drawing distance of 0, for which
+    `RegisterCorona` always returns at once;
+    `ram`: every 4 frames one thing hits another: a car, a pedestrian or a box runs into a pane of glass, a hydrant, a cone, a box
+    that breaks, another car or another pedestrian, softly or hard, standing still or moving, stuck, heavy, too heavy to
+    move, or after it has hit a wall; in between a heavy gun or a shotgun hits a pedestrian, and a car runs one over from any side
+    (use it with 3000 frames). The world column also holds the speeds, the forces and the state of both. 47 of 54 planted faults
+    showed. These did not, so no step may rest on them: that a hydrant that has been hit already doesn't spray again, the
+    part of `CanComeToRest` about bikes, that a pedestrian no longer stands when a heavy shot throws him, the upper limit of
+    how fast the pad shakes in `ShakePadOfDriver`, and what `IsHardHit` and `IsCarriedByVehicle` ask about the player;
+    `beside`: every 240 frames a car with a passenger in front stands near the player, and a pedestrian who is closer to the
+    right door gets in as the driver, round the car to the left door if the passenger has a reason to stay. Before that he is
+    asked for the nearest door from both sides of the car, for all kinds of taken seats and doors and with other cars close by
+    (use it with 3000 frames). The world column also holds the doors that were chosen. 43 of 44 planted faults
+    showed. This one did not, so no step may rest on it: that `CAutomobile::IsRoomForPedToLeaveCar` looks for a wall between
+    the seat and the door;
+    `drift`: every 60 frames another speeder, reefer or predator is near the player's boat: with simple steering, at anchor,
+    on fire, smoking, falling from above, hit, wrecked or far away; every other time some of them lie on dry land. The
+    player's boat is hit too, and now and then the camera looks from above (use it with 3000 frames and `boat=ghost`).
+    62 of 64 planted faults showed. These two did not, so no step may rest on them: that `CBoat::ProcessControl` clears
+    `bIsInWater` when the boat is out of the water (`CPhysical::ProcessControl` has done so before), and the start value
+    of `splash1Size`;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
@@ -167,6 +200,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
     folder, never in the game's, and plays it; the player stands still (use it with 3000 frames and `armed`, which
     loads the weapons);
+    `phone`: every 420 frames another phone of the map rings as scripts let it, once, again and again or without a
+    message, and the player picks it up; once the player sits in a car beside it;
+    `firemen`: every 600 frames a fire truck with two men stands near two fires (once near one), and they get out;
+    some fires get another one beside them, and some are out before the men are there;
+    `fate=passenger`: as `fate`, always in a car that somebody else drives;
     `credits`: the credits of the end of the game run faster over the screen, every other time with the spaces of the
     Italian version and the bars of a cutscene (use it with 3000 frames).
     The settings file is never written and saves go to the run's own folder
@@ -370,6 +408,14 @@ mission scripts (`Script*.cpp` 17-35%), `Garages.cpp` 26%, `save/`.
 - **Uninitialised reads elsewhere.** Each one found so far was a real bug that showed up as
   a run-to-run difference. More may exist on paths the suite has not reached yet; when a
   self-check fails, use `-harness-detail` and `CHarness::ReportStack` to find the writer.
+
+## Lines that no step may rest on
+
+`docs/refactoring/weak-lines.csv` has all of them, and `replayed.py` reads it: a changed line of the list counts as not
+executed. It is found by its text, in that function, in a helper made later, and in a file split off later. When
+another run notices a fault in the line, write that run into `shown_by`. If a step has to move such a line with much
+else, prove the line alone: on the step's parent, a small helper around it that `putback.py` finds equal. Then add the
+step, the line and the proof to `docs/refactoring/weak-proofs.csv`. The sections below keep the reasons.
 
 ## Lines of PedObjective.cpp that no step may rest on
 

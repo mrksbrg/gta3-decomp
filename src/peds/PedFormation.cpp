@@ -146,19 +146,15 @@ WarpIfUnseen(CPed *ped, const CVector &appropriatePos, const CVector &warpToPos,
 	}
 }
 
-bool
-CPed::WarpPedToNearLeaderOffScreen(void)
+static bool
+WarpTowards(CPed *ped, const CVector &warpToPos)
 {
 	bool teleported = false;
-	if (MustStayHere(this))
-		return false;
-
-	CVector warpToPos = m_leader->GetPosition();
-	CVector distVec = warpToPos - GetPosition();
+	CVector distVec = warpToPos - ped->GetPosition();
 	float halfOfDist = distVec.Magnitude() * 0.5f;
 	CVector halfNormalizedDist = distVec / halfOfDist;
 
-	CVector appropriatePos = GetPosition();
+	CVector appropriatePos = ped->GetPosition();
 	CVector zCorrectedPos = appropriatePos;
 	int tryCount = Min(10, halfOfDist);
 	for (int i = 0; i < tryCount; ++i) {
@@ -168,36 +164,28 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		WarpIfUnseen(this, appropriatePos, warpToPos, teleported);
+		WarpIfUnseen(ped, appropriatePos, warpToPos, teleported);
 	}
-	WaitAfterWarp(this);
+	WaitAfterWarp(ped);
 	return teleported;
+}
+
+bool
+CPed::WarpPedToNearLeaderOffScreen(void)
+{
+	if (MustStayHere(this))
+		return false;
+
+	CVector warpToPos = m_leader->GetPosition();
+	return WarpTowards(this, warpToPos);
 }
 
 bool
 CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 {
-	bool teleported = false;
 	if (MustStayHere(this))
 		return false;
 
 	CVector warpToPos = warpTo->GetPosition();
-	CVector distVec = warpToPos - GetPosition();
-	float halfOfDist = distVec.Magnitude() * 0.5f;
-	CVector halfNormalizedDist = distVec / halfOfDist;
-
-	CVector appropriatePos = GetPosition();
-	CVector zCorrectedPos = appropriatePos;
-	int tryCount = Min(10, halfOfDist);
-	for (int i = 0; i < tryCount; ++i) {
-		TryNextPlace(appropriatePos, halfNormalizedDist, zCorrectedPos);
-
-		if (IsAtOtherLevel(zCorrectedPos, warpToPos, appropriatePos))
-			continue;
-
-		appropriatePos.z = zCorrectedPos.z;
-		WarpIfUnseen(this, appropriatePos, warpToPos, teleported);
-	}
-	WaitAfterWarp(this);
-	return teleported;
+	return WarpTowards(this, warpToPos);
 }

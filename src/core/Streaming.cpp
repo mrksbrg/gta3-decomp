@@ -364,6 +364,27 @@ IsTrainUnderground(CEntity *train)
 	return train && train->GetPosition().z < 0.0f;
 }
 
+#ifndef MASTER
+static bool
+IsBufferStateWanted(void)
+{
+	return CPad::GetPad(1)->GetLeftShoulder1JustDown() && CPad::GetPad(1)->GetRightShoulder1() && CPad::GetPad(1)->GetRightShoulder2();
+}
+#endif
+
+static void
+StreamAroundPlayer(bool requestedSubway)
+{
+	if(CanStreamTraffic(requestedSubway)
+#ifdef FIX_BUGS
+		&& !CReplay::IsPlayingBack()
+#endif
+		){
+		CStreaming::StreamVehiclesAndPeds();
+		CStreaming::StreamZoneModels(FindPlayerCoors());
+	}
+}
+
 void
 CStreaming::Update(void)
 {
@@ -395,19 +416,12 @@ CStreaming::Update(void)
 
 	DeleteFarAwayRwObjects(TheCamera.GetPosition());
 
-	if(CanStreamTraffic(requestedSubway)
-#ifdef FIX_BUGS
-		&& !CReplay::IsPlayingBack()
-#endif
-		){
-		StreamVehiclesAndPeds();
-		StreamZoneModels(FindPlayerCoors());
-	}
+	StreamAroundPlayer(requestedSubway);
 
 	LoadRequestedModels();
 
 #ifndef MASTER
-	if (CPad::GetPad(1)->GetLeftShoulder1JustDown() && CPad::GetPad(1)->GetRightShoulder1() && CPad::GetPad(1)->GetRightShoulder2())
+	if (IsBufferStateWanted())
 		PrintStreamingBufferState();
 
 	// TODO: PrintRequestList
@@ -420,6 +434,16 @@ CStreaming::Update(void)
 		if((si->m_flags & (STREAMFLAGS_KEEP_IN_MEMORY|STREAMFLAGS_PRIORITY)) == 0)
 			RemoveModel(si - ms_aInfoForModel);
 	}
+}
+
+static void
+AddToCdChain(int id, CDirectory::DirectoryInfo &direntry, int imgSelector, int &lastID)
+{
+	direntry.offset |= imgSelector;
+	CStreaming::ms_aInfoForModel[id].SetCdPosnAndSize(direntry.offset, direntry.size);
+	if(lastID != -1)
+		CStreaming::ms_aInfoForModel[lastID].m_nextID = id;
+	lastID = id;
 }
 
 void
@@ -496,11 +520,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 					debug("%s appears more than once in %s\n", direntry.name, dirname);
 					lastID = -1;
 				}else{
-					direntry.offset |= imgSelector;
-					ms_aInfoForModel[modelId].SetCdPosnAndSize(direntry.offset, direntry.size);
-					if(lastID != -1)
-						ms_aInfoForModel[lastID].m_nextID = modelId;
-					lastID = modelId;
+					AddToCdChain(modelId, direntry, imgSelector, lastID);
 				}
 			}else{
 #ifdef FIX_BUGS
@@ -519,11 +539,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 				debug("%s appears more than once in %s\n", direntry.name, dirname);
 				lastID = -1;
 			}else{
-				direntry.offset |= imgSelector;
-				ms_aInfoForModel[txdId + STREAM_OFFSET_TXD].SetCdPosnAndSize(direntry.offset, direntry.size);
-				if(lastID != -1)
-					ms_aInfoForModel[lastID].m_nextID = txdId + STREAM_OFFSET_TXD;
-				lastID = txdId + STREAM_OFFSET_TXD;
+				AddToCdChain(txdId + STREAM_OFFSET_TXD, direntry, imgSelector, lastID);
 			}
 		}else
 			lastID = -1;
@@ -814,6 +830,14 @@ CStreaming::RemoveLeastUsedModel(void)
 	return ms_numVehiclesLoaded > 7 && RemoveLoadedVehicle();
 }
 
+static bool
+IsKeptButUnused(int i)
+{
+	return CStreaming::ms_aInfoForModel[i].m_loadState == STREAMSTATE_LOADED &&
+		CStreaming::ms_aInfoForModel[i].m_flags & STREAMFLAGS_DONT_REMOVE &&
+		 CModelInfo::GetModelInfo(i)->GetNumRefs() == 0;
+}
+
 void
 CStreaming::RemoveAllUnusedModels(void)
 {
@@ -823,9 +847,7 @@ CStreaming::RemoveAllUnusedModels(void)
 		RemoveLoadedVehicle();
 
 	for(i = NUM_DEFAULT_MODELS; i < MODELINFOSIZE; i++){
-		if(ms_aInfoForModel[i].m_loadState == STREAMSTATE_LOADED &&
-		   ms_aInfoForModel[i].m_flags & STREAMFLAGS_DONT_REMOVE &&
-		    CModelInfo::GetModelInfo(i)->GetNumRefs() == 0) {
+		if(IsKeptButUnused(i)) {
 			RemoveModel(i);
 			ms_aInfoForModel[i].m_loadState = STREAMSTATE_NOTLOADED;
 		}
@@ -1020,17 +1042,25 @@ CStreaming::UpdateMemoryUsed(void)
 
 
 
+#ifdef FIX_BUGS
+static void
+ChooseAvailableMemory(void)
+{
+#define MB (1024 * 1024)
+	extern size_t _dwMemAvailPhys;
+	CStreaming::ms_memoryAvailable = (_dwMemAvailPhys - 10 * MB) / 2;
+	if(CStreaming::ms_memoryAvailable < 50 * MB) CStreaming::ms_memoryAvailable = 50 * MB;
+#undef MB
+}
+#endif
+
 void
 CStreaming::MakeSpaceFor(int32 size)
 {
 #ifdef FIX_BUGS
-#define MB (1024 * 1024)
 	if(ms_memoryAvailable == 0) {
-		extern size_t _dwMemAvailPhys;
-		ms_memoryAvailable = (_dwMemAvailPhys - 10 * MB) / 2;
-		if(ms_memoryAvailable < 50 * MB) ms_memoryAvailable = 50 * MB;
+		ChooseAvailableMemory();
 	}
-#undef MB
 #endif
 	while(ms_memoryUsed >= ms_memoryAvailable - size)
 		if(!RemoveLeastUsedModel()) {

@@ -301,6 +301,26 @@ LeaveVehicleWhenDeleted(CPed *ped)
 	ped->m_pMyVehicle = nil;
 }
 
+#ifdef FIX_BUGS
+static void
+RemoveFromNearPeds(CPed *nearPed, CPed *ped)
+{
+	for(int j = 0; j < nearPed->m_numNearPeds;) {
+		assert(j == ARRAY_SIZE(ped->m_nearPeds) - 1 || nearPed->m_nearPeds[j] || !nearPed->m_nearPeds[j+1]); // ensure nil comes after nil
+
+		if (nearPed->m_nearPeds[j] == ped) {
+			for (int k = j; k < ARRAY_SIZE(ped->m_nearPeds) - 1; k++) {
+				nearPed->m_nearPeds[k] = nearPed->m_nearPeds[k + 1];
+				nearPed->m_nearPeds[k + 1] = nil;
+			}
+			nearPed->m_nearPeds[ARRAY_SIZE(ped->m_nearPeds) - 1] = nil;
+			nearPed->m_numNearPeds--;
+		} else
+			j++;
+	}
+}
+#endif
+
 CPed::~CPed(void)
 {
 	CWorld::Remove(this);
@@ -324,19 +344,7 @@ CPed::~CPed(void)
 		if (!nearPed->IsPointerValid())
 			continue;
 
-		for(int j = 0; j < nearPed->m_numNearPeds;) {
-			assert(j == ARRAY_SIZE(m_nearPeds) - 1 || nearPed->m_nearPeds[j] || !nearPed->m_nearPeds[j+1]); // ensure nil comes after nil
-
-			if (nearPed->m_nearPeds[j] == this) {
-				for (int k = j; k < ARRAY_SIZE(m_nearPeds) - 1; k++) {
-					nearPed->m_nearPeds[k] = nearPed->m_nearPeds[k + 1];
-					nearPed->m_nearPeds[k + 1] = nil;
-				}
-				nearPed->m_nearPeds[ARRAY_SIZE(m_nearPeds) - 1] = nil;
-				nearPed->m_numNearPeds--;
-			} else
-				j++;
-		}
+		RemoveFromNearPeds(nearPed, this);
 	}
 #endif
 }
@@ -410,6 +418,34 @@ CanStartWandering(CPed *ped)
 	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR && ped->m_objective == OBJECTIVE_NONE;
 }
 
+static void
+ReturnToLastState(CPed *ped)
+{
+	switch (ped->m_nLastPedState) {
+		case PED_IDLE:
+			ped->SetIdle();
+			break;
+		case PED_WANDER_PATH:
+			ped->SetPedState(PED_WANDER_PATH);
+			ped->bIsRunning = false;
+			if (ped->bFindNewNodeAfterStateRestore) {
+				if (ped->m_pNextPathNode) {
+					CVector diff = ped->m_pNextPathNode->GetPosition() - ped->GetPosition();
+					if (diff.MagnitudeSqr() < sq(7.0f)) {
+						ped->SetMoveState(PEDMOVE_WALK);
+						break;
+					}
+				}
+			}
+			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+			break;
+		default:
+			ped->SetPedState(ped->m_nLastPedState);
+			ped->SetMoveState((eMoveState) ped->m_nPrevMoveState);
+			break;
+	}
+}
+
 void
 CPed::RestorePreviousState(void)
 {
@@ -430,29 +466,7 @@ CPed::RestorePreviousState(void)
 			return;
 		}
 
-		switch (m_nLastPedState) {
-			case PED_IDLE:
-				SetIdle();
-				break;
-			case PED_WANDER_PATH:
-				SetPedState(PED_WANDER_PATH);
-				bIsRunning = false;
-				if (bFindNewNodeAfterStateRestore) {
-					if (m_pNextPathNode) {
-						CVector diff = m_pNextPathNode->GetPosition() - GetPosition();
-						if (diff.MagnitudeSqr() < sq(7.0f)) {
-							SetMoveState(PEDMOVE_WALK);
-							break;
-						}
-					}
-				}
-				SetWanderPath(CGeneral::GetRandomNumber() & 7);
-				break;
-			default:
-				SetPedState(m_nLastPedState);
-				SetMoveState((eMoveState) m_nPrevMoveState);
-				break;
-		}
+		ReturnToLastState(this);
 		m_nLastPedState = PED_NONE;
 	}
 }
@@ -575,11 +589,24 @@ IsHoldingGun(eWeaponType weapon)
 	return weapon != WEAPONTYPE_UNARMED && weapon != WEAPONTYPE_MOLOTOV && weapon != WEAPONTYPE_GRENADE;
 }
 
+static bool
+IsVehicleBeingLeftAtDoor(CVehicle *veh, uint32 door)
+{
+	return veh && veh->m_nGettingOutFlags && door;
+}
+
+static bool
+IsArmedIdleWanted(CPed *ped, CAnimBlendAssociation *armedIdleAssoc, eWeaponType curWeapon)
+{
+	return !armedIdleAssoc ||
+		CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer && IsHoldingGun(curWeapon);
+}
+
 void
 CPed::Idle(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (veh && veh->m_nGettingOutFlags && m_vehDoor) {
+	if (IsVehicleBeingLeftAtDoor(veh, m_vehDoor)) {
 
 		if (veh->m_nGettingOutFlags & GetCarDoorFlag(m_vehDoor)) {
 
@@ -603,8 +630,7 @@ CPed::Idle(void)
 	if (m_nMoveState == PEDMOVE_STILL) {
 
 		eWeaponType curWeapon = GetWeapon()->m_eWeaponType;
-		if (!armedIdleAssoc ||
-			CTimer::GetTimeInMilliseconds() <= m_nWaitTimer && IsHoldingGun(curWeapon)) {
+		if (IsArmedIdleWanted(this, armedIdleAssoc, curWeapon)) {
 
 			if (!HasBigGun(this)
 				|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
@@ -785,14 +811,26 @@ CPed::FlagToDestroyWhenNextProcessed(void)
 	m_pVehicleAnim = nil;
 }
 
+static bool
+IsUnableToSolicit(CPed *ped)
+{
+	return ped->m_nPedState == PED_SOLICIT || !ped->IsPedInControl() || !ped->m_carInObjective;
+}
+
+static bool
+HasTimeToSolicit(CPed *ped)
+{
+	return ped->CharCreatedBy != MISSION_CHAR && ped->m_carInObjective->m_nNumGettingIn == 0
+		&& CTimer::GetTimeInMilliseconds() < ped->m_objectiveTimer;
+}
+
 void
 CPed::SetSolicit(uint32 time)
 {
-	if (m_nPedState == PED_SOLICIT || !IsPedInControl() || !m_carInObjective)
+	if (IsUnableToSolicit(this))
 		return;
 
-	if (CharCreatedBy != MISSION_CHAR && m_carInObjective->m_nNumGettingIn == 0
-		&& CTimer::GetTimeInMilliseconds() < m_objectiveTimer) {
+	if (HasTimeToSolicit(this)) {
 		if (m_vehDoor == CAR_DOOR_LF) {
 			m_fRotationDest = m_carInObjective->GetForward().Heading() - HALFPI;
 		} else {

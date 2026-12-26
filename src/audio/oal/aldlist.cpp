@@ -82,7 +82,6 @@ ALDeviceList::ALDeviceList()
 	char *devices;
 	int index;
 	const char *defaultDeviceName;
-	const char *actualDeviceName;
 
 	// DeviceInfo vector stores, for each enumerated device, it's device name, selection status, spec version #, and extension support
 	nNumOfDevices = 0;
@@ -101,26 +100,7 @@ ALDeviceList::ALDeviceList()
 			}
 			ALCdevice *device = alcOpenDevice(devices);
 			if (device) {
-				ALCcontext *context = alcCreateContext(device, NULL);
-				if (context) {
-					alcMakeContextCurrent(context);
-					// if new actual device name isn't already in the list, then add it...
-					actualDeviceName = alcGetString(device, ALC_ALL_DEVICES_SPECIFIER);
-					if ((actualDeviceName != NULL) && (strlen(actualDeviceName) > 0)) {
-						ALDEVICEINFO &ALDeviceInfo = aDeviceInfo[nNumOfDevices++];
-						ALDeviceInfo.bSelected = true;
-						ALDeviceInfo.SetName(actualDeviceName);
-						ReadVersionAndContextExtensions(ALDeviceInfo, device);
-
-						// Check for AL Extensions
-						ReadSoundExtensions(ALDeviceInfo);
-
-						// Get Source Count
-						ALDeviceInfo.uiSourceCount = GetMaxNumSources();
-					}
-					alcMakeContextCurrent(NULL);
-					alcDestroyContext(context);
-				}
+				AddDevice(device);
 				alcCloseDevice(device);
 			}
 			devices += strlen(devices) + 1;
@@ -129,6 +109,30 @@ ALDeviceList::ALDeviceList()
 	}
 
 	ResetFilters();
+}
+
+void ALDeviceList::AddDevice(ALCdevice *device)
+{
+	ALCcontext *context = alcCreateContext(device, NULL);
+	if (context) {
+		alcMakeContextCurrent(context);
+		// if new actual device name isn't already in the list, then add it...
+		const char *actualDeviceName = alcGetString(device, ALC_ALL_DEVICES_SPECIFIER);
+		if ((actualDeviceName != NULL) && (strlen(actualDeviceName) > 0)) {
+			ALDEVICEINFO &ALDeviceInfo = aDeviceInfo[nNumOfDevices++];
+			ALDeviceInfo.bSelected = true;
+			ALDeviceInfo.SetName(actualDeviceName);
+			ReadVersionAndContextExtensions(ALDeviceInfo, device);
+
+			// Check for AL Extensions
+			ReadSoundExtensions(ALDeviceInfo);
+
+			// Get Source Count
+			ALDeviceInfo.uiSourceCount = GetMaxNumSources();
+		}
+		alcMakeContextCurrent(NULL);
+		alcDestroyContext(context);
+	}
 }
 
 /* 

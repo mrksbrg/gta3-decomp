@@ -191,6 +191,125 @@ GiveFoundWeapon(CPickup *pickup, CPlayerPed *player)
 	DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, pickup->m_pObject->GetModelIndex() - MI_GRENADE);
 }
 
+void
+CPickup::BuyInShop(CPlayerPed *player, int playerId, bool &result)
+{
+	if (CWorld::Players[playerId].m_nMoney < CostOfWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]) {
+		CGarages::TriggerMessage("PU_MONY", -1, 6000, -1);
+	} else {
+		CWorld::Players[playerId].m_nMoney -= CostOfWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())];
+		if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
+			player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), AmmoForWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
+			player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
+			DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON_BOUGHT, m_pObject->GetModelIndex() - MI_GRENADE);
+		}
+		result = true;
+		CWorld::Remove(m_pObject);
+		delete m_pObject;
+		m_pObject = nil;
+		m_nTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		m_bRemoved = true;
+	}
+}
+
+void
+CPickup::TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result)
+{
+	if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
+		if (CPickups::WeaponForModel(m_pObject->GetModelIndex())) {
+			player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), m_nQuantity != 0 ? m_nQuantity : AmmoForWeapon_OnStreet[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
+			if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED)) {
+				player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
+			}
+			DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, m_pObject->GetModelIndex() - MI_GRENADE);
+		} else if (m_pObject->GetModelIndex() == MI_PICKUP_CAMERA && vehicle != nil) {
+			DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
+			CPickups::bPickUpcamActivated = true;
+			CPickups::pPlayerVehicle = FindPlayerVehicle();
+			CPickups::StaticCamCoors = m_pObject->GetPosition();
+			CPickups::StaticCamStartTime = CTimer::GetTimeInMilliseconds();
+		}
+	}
+	SetRespawnTimer(this);
+
+	result = true;
+	CWorld::Remove(m_pObject);
+	delete m_pObject;
+	m_pObject = nil;
+	m_bRemoved = true;
+}
+
+void
+CPickup::ArmNauticalMine(float &waterLevel)
+{
+	if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
+		m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
+
+	m_pObject->GetMatrix().UpdateRW();
+	m_pObject->UpdateRwFrame();
+
+	bool touched = false;
+	for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
+		CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 1.5f)) {
+			touched = true;
+#ifdef FIX_BUGS
+			break;
+#endif
+		}
+	}
+
+	if (!touched) {
+		m_eType = PICKUP_NAUTICAL_MINE_ARMED;
+		m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
+	}
+}
+
+void
+CPickup::FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result)
+{
+	if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
+		m_pObject->GetMatrix().GetPosition().z = waterLevel;
+
+	m_pObject->GetMatrix().UpdateRW();
+	m_pObject->UpdateRwFrame();
+	if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
+		Remove();
+		result = true;
+		DMAudio.PlayFrontEndSound(SOUND_PICKUP_FLOAT_PACKAGE, 0);
+	}
+}
+
+void
+CPickup::DropPackageInWater(float &waterLevel)
+{
+	m_pObject->m_vecMoveSpeed.z -= 0.01f * CTimer::GetTimeStep();
+	m_pObject->GetMatrix().GetPosition() += m_pObject->GetMoveSpeed() * CTimer::GetTimeStep();
+
+	m_pObject->GetMatrix().UpdateRW();
+	m_pObject->UpdateRwFrame();
+	if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false) && waterLevel >= m_pObject->GetPosition().z)
+		m_eType = PICKUP_FLOATINGPACKAGE_FLOATING;
+}
+
+void
+CPickup::TakeCollectable(int playerId, bool &result)
+{
+	CWorld::Players[playerId].m_nCollectedPackages++;
+	CWorld::Players[playerId].m_nMoney += 1000;
+
+	if (CWorld::Players[playerId].m_nCollectedPackages == CWorld::Players[playerId].m_nTotalPackages) {
+		printf("All collectables have been picked up\n");
+		CGarages::TriggerMessage("CO_ALL", -1, 5000, -1);
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 1000000;
+	} else
+		CGarages::TriggerMessage("CO_ONE", CWorld::Players[CWorld::PlayerInFocus].m_nCollectedPackages, 5000, CWorld::Players[CWorld::PlayerInFocus].m_nTotalPackages);
+
+	result = true;
+	Remove();
+	DMAudio.PlayFrontEndSound(SOUND_PICKUP_HIDDEN_PACKAGE, 0);
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -240,47 +359,11 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 			switch (m_eType)
 			{
 			case PICKUP_IN_SHOP:
-				if (CWorld::Players[playerId].m_nMoney < CostOfWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]) {
-					CGarages::TriggerMessage("PU_MONY", -1, 6000, -1);
-				} else {
-					CWorld::Players[playerId].m_nMoney -= CostOfWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())];
-					if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
-						player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), AmmoForWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
-						player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
-						DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON_BOUGHT, m_pObject->GetModelIndex() - MI_GRENADE);
-					}
-					result = true;
-					CWorld::Remove(m_pObject);
-					delete m_pObject;
-					m_pObject = nil;
-					m_nTimer = CTimer::GetTimeInMilliseconds() + 5000;
-					m_bRemoved = true;
-				}
+				BuyInShop(player, playerId, result);
 				break;
 			case PICKUP_ON_STREET:
 			case PICKUP_ON_STREET_SLOW:
-				if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
-					if (CPickups::WeaponForModel(m_pObject->GetModelIndex())) {
-						player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), m_nQuantity != 0 ? m_nQuantity : AmmoForWeapon_OnStreet[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
-						if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED)) {
-							player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
-						}
-						DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, m_pObject->GetModelIndex() - MI_GRENADE);
-					} else if (m_pObject->GetModelIndex() == MI_PICKUP_CAMERA && vehicle != nil) {
-						DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
-						CPickups::bPickUpcamActivated = true;
-						CPickups::pPlayerVehicle = FindPlayerVehicle();
-						CPickups::StaticCamCoors = m_pObject->GetPosition();
-						CPickups::StaticCamStartTime = CTimer::GetTimeInMilliseconds();
-					}
-				}
-				SetRespawnTimer(this);
-
-				result = true;
-				CWorld::Remove(m_pObject);
-				delete m_pObject;
-				m_pObject = nil;
-				m_bRemoved = true;
+				TakeFromStreet(player, vehicle, playerId, result);
 				break;
 			case PICKUP_ONCE:
 			case PICKUP_ONCE_TIMEOUT:
@@ -291,19 +374,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 				Remove();
 				break;
 			case PICKUP_COLLECTABLE1:
-				CWorld::Players[playerId].m_nCollectedPackages++;
-				CWorld::Players[playerId].m_nMoney += 1000;
-
-				if (CWorld::Players[playerId].m_nCollectedPackages == CWorld::Players[playerId].m_nTotalPackages) {
-					printf("All collectables have been picked up\n");
-					CGarages::TriggerMessage("CO_ALL", -1, 5000, -1);
-					CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 1000000;
-				} else
-					CGarages::TriggerMessage("CO_ONE", CWorld::Players[CWorld::PlayerInFocus].m_nCollectedPackages, 5000, CWorld::Players[CWorld::PlayerInFocus].m_nTotalPackages);
-
-				result = true;
-				Remove();
-				DMAudio.PlayFrontEndSound(SOUND_PICKUP_HIDDEN_PACKAGE, 0);
+				TakeCollectable(playerId, result);
 				break;
 			case PICKUP_MONEY:
 				CWorld::Players[playerId].m_nMoney += m_nQuantity;
@@ -329,30 +400,8 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 			}
 			break;
 		case PICKUP_NAUTICAL_MINE_INACTIVE:
-		{
-			if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
-				m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
-
-			m_pObject->GetMatrix().UpdateRW();
-			m_pObject->UpdateRwFrame();
-
-			bool touched = false;
-			for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
-				CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
-				if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 1.5f)) {
-					touched = true;
-#ifdef FIX_BUGS
-					break;
-#endif
-				}
-			}
-
-			if (!touched) {
-				m_eType = PICKUP_NAUTICAL_MINE_ARMED;
-				m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
-			}
+			ArmNauticalMine(waterLevel);
 			break;
-		}
 		case PICKUP_NAUTICAL_MINE_ARMED:
 			if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
 				m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
@@ -386,25 +435,10 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 			break;
 		}
 		case PICKUP_FLOATINGPACKAGE:
-			m_pObject->m_vecMoveSpeed.z -= 0.01f * CTimer::GetTimeStep();
-			m_pObject->GetMatrix().GetPosition() += m_pObject->GetMoveSpeed() * CTimer::GetTimeStep();
-
-			m_pObject->GetMatrix().UpdateRW();
-			m_pObject->UpdateRwFrame();
-			if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false) && waterLevel >= m_pObject->GetPosition().z)
-				m_eType = PICKUP_FLOATINGPACKAGE_FLOATING;
+			DropPackageInWater(waterLevel);
 			break;
 		case PICKUP_FLOATINGPACKAGE_FLOATING:
-			if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
-				m_pObject->GetMatrix().GetPosition().z = waterLevel;
-
-			m_pObject->GetMatrix().UpdateRW();
-			m_pObject->UpdateRwFrame();
-			if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
-				Remove();
-				result = true;
-				DMAudio.PlayFrontEndSound(SOUND_PICKUP_FLOAT_PACKAGE, 0);
-			}
+			FloatPackage(vehicle, waterLevel, result);
 			break;
 		default: break;
 		}

@@ -18,7 +18,7 @@ Local variables may have other names, if they have the same type and always hold
 parameter is a copy of what the call gives it. What is not a local variable stands in the place of
 the parameter. early.py looks whether an argument such as `a->b` may change between the call, where it
 is read now, and its use, where it was read. Types of other expressions are not checked. A function that is given a variable may set it, unless no function of that
-name takes a reference. Whatever cannot be read or matched is a difference: then the step needs
+name takes a reference. A constant start value may be set later, in a helper: see starts.py. Whatever cannot be read or matched is a difference: then the step needs
 identical code.
 """
 
@@ -40,6 +40,7 @@ import guard  # noqa: E402
 import names  # noqa: E402
 import reach  # noqa: E402
 import splits  # noqa: E402
+import starts  # noqa: E402
 
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|\.?\d(?:[eE][+-]|[\w.])*|[A-Za-z_]\w*|->\*?|\+\+|--|<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||::|[-+*/%&|^]=|\S')
 KEYWORDS = {"return", "delete", "new", "goto", "else", "case", "default", "break", "continue", "if", "for", "while", "do", "switch", "sizeof", "throw", "typedef", "using", "extern"}
@@ -1330,9 +1331,35 @@ def without_enums(statements, there):
 FREE = frozenset()  # further functions that write nothing, besides those of early.py
 
 
+def takes_a_value(name, k, tip):
+    """Can no function of that name set its argument number k, from 0?"""
+    fine = harmless({name}, tip, [])
+    return name in fine or name in fine.places and k not in fine.places[name]
+
+
 def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None):
+    """[what is not certainly the same] in the functions that a step changes; the parameters are those of compared().
+    If something is, the start values that starts.py allows to move are taken out of both versions, and it looks again."""
+    import replayed
+    first = {} if lines is not None else None
+    out = compared(files, base, tip, texts_of, runs_of, first)
+    if out:
+        given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
+        given = {f: tuple(t.replace("\r\n", "\n") if t else t for t in ab) for f, ab in given.items()}
+        values = functools.lru_cache(None)(lambda name, k: takes_a_value(name, k, tip))
+        less = {f: starts.without(*ab, values, f, functools.lru_cache(None)(lambda name: starts.bodies(name, tip))) for f, ab in given.items()}
+        if less != given:
+            again = {} if lines is not None else None
+            if not compared(files, base, tip, less, runs_of, again, bool(texts_of)):
+                out, first = [], again
+    if lines is not None:
+        lines.update(first)
+    return out
+
+
+def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None):
     """[what is not certainly the same] in the functions that a step changes. `texts_of`: {file: (before,
-    after)} instead of the commits; `runs_of` and `lines`: see executed(), whose result goes into `lines`."""
+    after)} instead of the commits, and no commits are there to ask if `alone`; `runs_of` and `lines`: see executed(), whose result goes into `lines`."""
     import replayed
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
     whole, macros, read_ = collections.defaultdict(list), collections.defaultdict(list), []
@@ -1390,7 +1417,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
                 found[short].append(k)
         return {s: known(ks[0], functions) for s, ks in found.items() if len(ks) == 1 and isinstance(known(ks[0], functions), Known)}
 
-    whose = functools.lru_cache(None)(lambda o: names.owners(o, base, tip)) if not texts_of else lambda o: o
+    whose = functools.lru_cache(None)(lambda o: names.owners(o, base, tip)) if not (texts_of if alone is None else alone) else lambda o: o
 
     def differs(j, k):
         f, g = known(j, old), known(k, new)

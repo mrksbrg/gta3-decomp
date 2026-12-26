@@ -103,7 +103,8 @@ def lane_commands(tree):
                            "ForEach-Object { $_.CommandLine }"], stdout=subprocess.PIPE, universal_newlines=True)
     if text.returncode:
         return None
-    return [l for l in text.stdout.replace("\\", "/").split("\n") if tree.replace("\\", "/") + "/tools/mutation/run.py" in l]
+    here = os.path.abspath(tree).replace("\\", "/") + "/tools/mutation/run.py"  # a relative path would find no lane: "quiet"
+    return [l for l in text.stdout.replace("\\", "/").split("\n") if here.lower() in l.lower()]
 
 
 def lanes_in(commands):
@@ -274,9 +275,12 @@ def split_name(text):
 
 
 def files_of(text, files):
-    """Of the files of the list "queue:150/near10+win" those that are in near10 or win too; without `/` all."""
+    """Of the files of the list "queue:150/near10+win" those that are in near10 or win too; without `/` all.
+    One list alone, "queue:50/noscore", also gives the order."""
     others = [o for o in text.partition("/")[2].split("+") if o]
-    wanted = {f for o in others for f in open(os.path.join(PLAN, o + ".txt")).read().split()}
+    wanted = [f for o in others for f in open(os.path.join(PLAN, o + ".txt")).read().split()]
+    if len(others) == 1:
+        return [f for f in wanted if f in files]
     return [f for f in files if f in wanted] if others else files
 
 
@@ -386,7 +390,7 @@ def main():
     if a.pause or a.resume:
         if a.resume:
             resume(tree)
-        elif not pause(tree, owner=args.owner):
+        elif not pause(tree, owner=a.owner):
             print("not quiet: a list is just starting or ending")
             return 1
         print("quiet" if a.pause else "goes on")

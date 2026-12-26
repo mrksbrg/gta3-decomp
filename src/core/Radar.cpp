@@ -162,13 +162,237 @@ ShowMarkerForDebugging(int blipId, const CVector &pos, uint32 color)
 	}
 }
 
-void CRadar::DrawBlips()
+static bool
+HasVisibleBlip(int blipId)
 {
-	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
+	return CRadar::ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY;
+}
+
+static void
+FindBlipEntity(int blipId, CEntity *&blipEntity)
+{
+	switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+		case BLIP_CAR:
+			blipEntity = CPools::GetVehiclePool()->GetAt(CRadar::ms_RadarTrace[blipId].m_nEntityHandle);
+			break;
+		case BLIP_CHAR:
+			blipEntity = CPools::GetPedPool()->GetAt(CRadar::ms_RadarTrace[blipId].m_nEntityHandle);
+			if (blipEntity != nil) {
+				if (((CPed*)blipEntity)->InVehicle())
+					blipEntity = ((CPed*)blipEntity)->m_pMyVehicle;
+			}
+			break;
+		case BLIP_OBJECT:
+			blipEntity = CPools::GetObjectPool()->GetAt(CRadar::ms_RadarTrace[blipId].m_nEntityHandle);
+			break;
+		default:
+			break;
+	}
+}
+
+#ifdef TRIANGULAR_BLIPS
+static uint8
+GetBlipMode(const CVector &blipPos)
+{
+	const CVector &pos = FindPlayerCentreOfWorld_NoSniperShift();
+	uint8 mode = BLIP_MODE_TRIANGULAR_UP;
+	if (blipPos.z - pos.z <= 2.0f) {
+		if (blipPos.z - pos.z < -4.0f) mode = BLIP_MODE_TRIANGULAR_DOWN;
+		else mode = BLIP_MODE_SQUARE;
+	}
+	return mode;
+}
+#endif
+
+static float
+GetRadarCentreAngle(void)
+{
+	float angle;
+	if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
+		angle = PI + FindPlayerHeading();
+#ifdef FIX_BUGS
+	else if (TheCamera.GetLookDirection() != LOOKING_FORWARD)
+		angle = FindPlayerHeading() - (PI + (TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].SourceBeforeLookBehind).Heading());
+#endif
+	else
+		angle = FindPlayerHeading() - (PI + TheCamera.GetForward().Heading());
+	return angle;
+}
+
+#ifdef MENU_MAP
+static void
+DrawPlayerOnMap(void)
+{
+	CVector2D in, out;
+	CRadar::TransformRealWorldPointToRadarSpace(in, FindPlayerCentreOfWorld_NoSniperShift());
+	CRadar::LimitRadarPoint(in);
+	CRadar::TransformRadarPointToScreenSpace(out, in);
+	CRadar::DrawYouAreHereSprite(out.x, out.y);
+}
+#endif
+
+static void
+ShowBlipTrace(int blipId, const CVector2D &out, uint32 color, const CVector &blipPos)
+{
+#ifdef TRIANGULAR_BLIPS
+	uint8 mode = GetBlipMode(blipPos);
+	CRadar::ShowRadarTraceWithHeight(out.x, out.y, CRadar::ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
+#else
+	CRadar::ShowRadarTrace(out.x, out.y, CRadar::ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
+#endif
+}
+
+static void
+DrawEntityBlip(int blipId, CEntity *blipEntity, CVector2D &in, CVector2D &out)
+{
+	uint32 color = CRadar::GetRadarTraceColour(CRadar::ms_RadarTrace[blipId].m_nColor, CRadar::ms_RadarTrace[blipId].m_bDim);
+	ShowMarkerForDebugging(blipId, blipEntity->GetPosition(), color);
+	if (HasVisibleBlip(blipId)) {
+		float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
+		if (CRadar::ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
+			CRadar::DrawRadarSprite(CRadar::ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CRadar::CalculateBlipAlpha(dist));
+		} else {
+			ShowBlipTrace(blipId, out, color, blipEntity->GetPosition());
+		}
+	}
+}
+
+static void
+DrawPointBlip(int blipId, CVector2D &in, CVector2D &out)
+{
+	uint32 color = CRadar::GetRadarTraceColour(CRadar::ms_RadarTrace[blipId].m_nColor, CRadar::ms_RadarTrace[blipId].m_bDim);
+	ShowMarkerForDebugging(blipId, CRadar::ms_RadarTrace[blipId].m_vecPos, color);
+	if (HasVisibleBlip(blipId)) {
+		float dist = FindPlaceOnRadar(CRadar::ms_RadarTrace[blipId].m_vec2DPos, in, out);
+		if (CRadar::ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
+			CRadar::DrawRadarSprite(CRadar::ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CRadar::CalculateBlipAlpha(dist));
+		} else {
+			ShowBlipTrace(blipId, out, color, CRadar::ms_RadarTrace[blipId].m_vecPos);
+		}
+	}
+}
+
+static void
+DrawPointBlips(CVector2D &in, CVector2D &out)
+{
+	for (int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
+		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
+			continue;
+
+		switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+			case BLIP_COORD:
+			case BLIP_CONTACT_POINT:
+				if (!HasPlaceSprite(blipId) && IsShownNow(blipId)) {
+
+					DrawPointBlip(blipId, in, out);
+				}
+				break;
+			default:
+				break;
+		}
+	}
+}
+
+static void
+FindAndDrawEntityBlip(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D &out)
+{
+	FindBlipEntity(blipId, blipEntity);
+	if (blipEntity) {
+		DrawEntityBlip(blipId, blipEntity, in, out);
+	}
+}
+
+static void
+DrawBlipWithoutSprite(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D &out)
+{
+	switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+		case BLIP_CAR:
+		case BLIP_CHAR:
+		case BLIP_OBJECT:
+			if (!HasPlaceSprite(blipId)) {
+
+				FindAndDrawEntityBlip(blipId, blipEntity, in, out);
+			}
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+DrawEntityBlips(CVector2D &in, CVector2D &out)
+{
+	CEntity *blipEntity = nil;
+	for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
+		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
+			continue;
+
+		DrawBlipWithoutSprite(blipId, blipEntity, in, out);
+	}
+}
+
+#ifdef MENU_MAP
+static bool
+IsEntityBlip(int blipId)
+{
+	return CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_CAR ||
+		CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_CHAR || CRadar::ms_RadarTrace[blipId].m_eBlipType == BLIP_OBJECT;
+}
+#endif
+
+static void
+DrawPlaceBlip(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D &out)
+{
+	switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
+		case BLIP_CAR:
+		case BLIP_CHAR:
+		case BLIP_OBJECT:
+			if (HasPlaceSprite(blipId)) {
+
+				FindAndDrawEntityBlip(blipId, blipEntity, in, out);
+			}
+			break;
+		case BLIP_COORD:
+		case BLIP_CONTACT_POINT:
+			if (HasPlaceSprite(blipId) && IsShownNow(blipId)) {
+
+				DrawPointBlip(blipId, in, out);
+			}
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+DrawPlaceBlips(CVector2D &in, CVector2D &out)
+{
+	CEntity *blipEntity = nil;
+	for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
+#ifdef MENU_MAP
+		// A little hack to reuse cleared blips in menu map. hehe
+		if (!CMenuManager::bMenuMapActive || IsEntityBlip(blipId))
+#endif
+		if (!CRadar::ms_RadarTrace[blipId].m_bInUse)
+			continue;
+
+		DrawPlaceBlip(blipId, blipEntity, in, out);
+	}
+}
+
+static bool
+IsRadarShown(void)
+{
+	return (!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
 #ifdef MENU_MAP
 		|| CMenuManager::bMenuMapActive
 #endif
-		) {
+		;
+}
+
+void CRadar::DrawBlips()
+{
+	if (IsRadarShown()) {
 		SetBlipRenderStates();
 
 		CVector2D out;
@@ -178,15 +402,7 @@ void CRadar::DrawBlips()
 #ifdef MENU_MAP
 		if (!CMenuManager::bMenuMapActive) {
 #endif
-			float angle;
-			if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
-				angle = PI + FindPlayerHeading();
-#ifdef FIX_BUGS
-			else if (TheCamera.GetLookDirection() != LOOKING_FORWARD)
-				angle = FindPlayerHeading() - (PI + (TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].SourceBeforeLookBehind).Heading());
-#endif
-			else
-				angle = FindPlayerHeading() - (PI + TheCamera.GetForward().Heading());
+			float angle = GetRadarCentreAngle();
 
 			DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, angle, 255);
 
@@ -195,201 +411,12 @@ void CRadar::DrawBlips()
 		}
 #endif
 
-		CEntity *blipEntity = nil;
-		for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-#ifdef MENU_MAP
-			// A little hack to reuse cleared blips in menu map. hehe
-			if (!CMenuManager::bMenuMapActive || ms_RadarTrace[blipId].m_eBlipType == BLIP_CAR ||
-				ms_RadarTrace[blipId].m_eBlipType == BLIP_CHAR || ms_RadarTrace[blipId].m_eBlipType == BLIP_OBJECT)
-#endif
-			if (!ms_RadarTrace[blipId].m_bInUse)
-				continue;
-
-			switch (ms_RadarTrace[blipId].m_eBlipType) {
-				case BLIP_CAR:
-				case BLIP_CHAR:
-				case BLIP_OBJECT:
-					if (HasPlaceSprite(blipId)) {
-
-						switch (ms_RadarTrace[blipId].m_eBlipType) {
-							case BLIP_CAR:
-								blipEntity = CPools::GetVehiclePool()->GetAt(ms_RadarTrace[blipId].m_nEntityHandle);
-								break;
-							case BLIP_CHAR:
-								blipEntity = CPools::GetPedPool()->GetAt(ms_RadarTrace[blipId].m_nEntityHandle);
-								if (blipEntity != nil) {
-									if (((CPed*)blipEntity)->InVehicle())
-										blipEntity = ((CPed*)blipEntity)->m_pMyVehicle;
-								}
-								break;
-							case BLIP_OBJECT:
-								blipEntity = CPools::GetObjectPool()->GetAt(ms_RadarTrace[blipId].m_nEntityHandle);
-								break;
-							default:
-								break;
-						}
-						if (blipEntity) {
-							uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
-							ShowMarkerForDebugging(blipId, blipEntity->GetPosition(), color);
-							if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
-								float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
-								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
-									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
-								} else {
-#ifdef TRIANGULAR_BLIPS
-								    const CVector &pos = FindPlayerCentreOfWorld_NoSniperShift();
-									const CVector &blipPos = blipEntity->GetPosition();
-									uint8 mode = BLIP_MODE_TRIANGULAR_UP;
-									if (blipPos.z - pos.z <= 2.0f) {
-										if (blipPos.z - pos.z < -4.0f) mode = BLIP_MODE_TRIANGULAR_DOWN;
-										else mode = BLIP_MODE_SQUARE;
-									}
-									ShowRadarTraceWithHeight(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
-#else
-									ShowRadarTrace(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
-#endif
-								}
-							}
-						}
-					}
-					break;
-				case BLIP_COORD:
-				case BLIP_CONTACT_POINT:
-					if ((ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_BOMB || ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_SAVE
-						|| ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_SPRAY || ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_WEAPON)
-						&& IsShownNow(blipId)) {
-
-						uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
-						ShowMarkerForDebugging(blipId, ms_RadarTrace[blipId].m_vecPos, color);
-						if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
-							float dist = FindPlaceOnRadar(ms_RadarTrace[blipId].m_vec2DPos, in, out);
-							if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
-								DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
-							} else {
-#ifdef TRIANGULAR_BLIPS
-							    const CVector &pos = FindPlayerCentreOfWorld_NoSniperShift();
-							    const CVector &blipPos = ms_RadarTrace[blipId].m_vecPos;
-								uint8 mode = BLIP_MODE_TRIANGULAR_UP;
-								if (blipPos.z - pos.z <= 2.0f) {
-									if (blipPos.z - pos.z < -4.0f) mode = BLIP_MODE_TRIANGULAR_DOWN;
-									else mode = BLIP_MODE_SQUARE;
-								}
-								ShowRadarTraceWithHeight(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
-#else
-								ShowRadarTrace(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
-#endif
-							}
-						}
-					}
-					break;
-				default:
-					break;
-			}
-		}
-		for(int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-			if (!ms_RadarTrace[blipId].m_bInUse)
-				continue;
-
-			switch (ms_RadarTrace[blipId].m_eBlipType) {
-				case BLIP_CAR:
-				case BLIP_CHAR:
-				case BLIP_OBJECT:
-					if (!HasPlaceSprite(blipId)) {
-
-						switch (ms_RadarTrace[blipId].m_eBlipType) {
-							case BLIP_CAR:
-								blipEntity = CPools::GetVehiclePool()->GetAt(ms_RadarTrace[blipId].m_nEntityHandle);
-								break;
-							case BLIP_CHAR:
-								blipEntity = CPools::GetPedPool()->GetAt(ms_RadarTrace[blipId].m_nEntityHandle);
-								if (blipEntity != nil) {
-									if (((CPed*)blipEntity)->InVehicle())
-										blipEntity = ((CPed*)blipEntity)->m_pMyVehicle;
-								}
-								break;
-							case BLIP_OBJECT:
-								blipEntity = CPools::GetObjectPool()->GetAt(ms_RadarTrace[blipId].m_nEntityHandle);
-								break;
-							default:
-								break;
-						}
-
-						if (blipEntity) {
-							uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
-							ShowMarkerForDebugging(blipId, blipEntity->GetPosition(), color);
-							if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
-								float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
-								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
-									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
-								else
-#ifdef TRIANGULAR_BLIPS
-								{
-								    const CVector &pos = FindPlayerCentreOfWorld_NoSniperShift();
-									const CVector &blipPos = blipEntity->GetPosition();
-									uint8 mode = BLIP_MODE_TRIANGULAR_UP;
-									if (blipPos.z - pos.z <= 2.0f) {
-										if (blipPos.z - pos.z < -4.0f) mode = BLIP_MODE_TRIANGULAR_DOWN;
-										else mode = BLIP_MODE_SQUARE;
-									}
-									ShowRadarTraceWithHeight(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
-								}
-#else
-									ShowRadarTrace(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
-#endif
-							}
-						}
-					}
-					break;
-				default:
-					break;
-			}
-		}
-		for (int blipId = 0; blipId < NUMRADARBLIPS; blipId++) {
-			if (!ms_RadarTrace[blipId].m_bInUse)
-				continue;
-
-			switch (ms_RadarTrace[blipId].m_eBlipType) {
-				case BLIP_COORD:
-				case BLIP_CONTACT_POINT:
-					if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_BOMB && ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_SAVE
-						&& ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_SPRAY && ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_WEAPON
-						&& IsShownNow(blipId)) {
-
-						uint32 color = GetRadarTraceColour(ms_RadarTrace[blipId].m_nColor, ms_RadarTrace[blipId].m_bDim);
-						ShowMarkerForDebugging(blipId, ms_RadarTrace[blipId].m_vecPos, color);
-						if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
-							float dist = FindPlaceOnRadar(ms_RadarTrace[blipId].m_vec2DPos, in, out);
-							if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
-								DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
-							else
-#ifdef TRIANGULAR_BLIPS
-							{
-							    const CVector &pos = FindPlayerCentreOfWorld_NoSniperShift();
-							    const CVector &blipPos = ms_RadarTrace[blipId].m_vecPos;
-								uint8 mode = BLIP_MODE_TRIANGULAR_UP;
-								if (blipPos.z - pos.z <= 2.0f) {
-									if (blipPos.z - pos.z < -4.0f) mode = BLIP_MODE_TRIANGULAR_DOWN;
-									else mode = BLIP_MODE_SQUARE;
-								}
-								ShowRadarTraceWithHeight(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
-							}
-#else
-								ShowRadarTrace(out.x, out.y, ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
-#endif
-						}
-					}
-					break;
-				default:
-					break;
-			}
-		}
+		DrawPlaceBlips(in, out);
+		DrawEntityBlips(in, out);
+		DrawPointBlips(in, out);
 #ifdef MENU_MAP
 		if (CMenuManager::bMenuMapActive) {
-			CVector2D in, out;
-			TransformRealWorldPointToRadarSpace(in, FindPlayerCentreOfWorld_NoSniperShift());
-			LimitRadarPoint(in);
-			TransformRadarPointToScreenSpace(out, in);
-			DrawYouAreHereSprite(out.x, out.y);
+			DrawPlayerOnMap();
 		}
 #endif
 	}

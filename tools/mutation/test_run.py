@@ -380,5 +380,31 @@ class Published(unittest.TestCase):
             self.assertEqual(night.without_folders(line), line)
 
 
+class PauseFromTheCommandLine(unittest.TestCase):
+    """2026-12-26: --pause failed with a NameError, and with a relative path it was "quiet" at once."""
+
+    def test_relative_paths_find_the_lanes(self):
+        import night
+        with tempfile.TemporaryDirectory() as d:
+            here = os.path.abspath(d).replace("\\", "/")
+            said = "python %s/tools/mutation/run.py a.cpp --lane 2\npython X:/other/tools/mutation/run.py a.cpp --lane 0\n" % here
+            old = os.getcwd()
+            try:
+                os.chdir(os.path.dirname(here))
+                with mock.patch.object(night.subprocess, "run", lambda *a, **k: mock.Mock(returncode=0, stdout=said)):
+                    for tree in (here, here.upper(), here.replace("/", "\\"), "./" + os.path.basename(here), "../%s/%s" % (os.path.basename(os.path.dirname(here)), os.path.basename(here))):
+                        self.assertEqual({"2"}, night.lanes_running(tree), tree)
+            finally:
+                os.chdir(old)
+
+    def test_pause_names_its_owner(self):
+        import night
+        for quiet, code in ((True, 0), (False, 1)):
+            asked = []
+            with mock.patch.object(night, "pause", lambda tree, **k: asked.append(k) or quiet), mock.patch.object(sys, "argv", ["night.py", "--pause", "--for", "7"]):
+                self.assertEqual(code, night.main() or 0)
+            self.assertEqual([{"owner": 7}], asked)
+
+
 if __name__ == "__main__":
     unittest.main(warnings="ignore")

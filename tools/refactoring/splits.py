@@ -155,17 +155,17 @@ def around(text):
     """{line number: the #if conditions around it}"""
     lines, stack, at = cppscan.blank(text.replace("\r\n", "\n"), True).split("\n"), [], {}
     for i, l in enumerate(lines):
-        at[i + 1] = tuple(stack)
+        at[i + 1] = tuple(cppscan.branch(s) for s in stack)
         m = re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)", l)
         if not m:
             continue
         kind, rest = m.group(1), re.sub(r"\s+", " ", m.group(2)).strip()
         if kind in ("if", "ifdef", "ifndef"):
-            stack.append("%s %s" % (kind, rest))
+            stack.append([("%s %s" % (kind, rest)).strip()])
         elif kind == "endif":
             stack.pop()
         else:
-            stack[-1] += " / %s %s" % (kind, rest)
+            stack[-1].append(("%s %s" % (kind, rest)).strip())
     return at
 
 
@@ -708,7 +708,8 @@ def both_branches(its, names):
             found[n].append(i.cond)
     out = {}
     for n, conds in found.items():
-        if len(conds) == 2 and conds[0] and conds[0][:-1] == conds[1][:-1] and conds[1][-1:] == (conds[0][-1] + " / else ",):
+        if len(conds) == 2 and conds[0] and conds[0][:-1] == conds[1][:-1] and " / " not in conds[0][-1] \
+                and conds[1][-1] == cppscan.branch([conds[0][-1], "else"]):
             out[n] = conds[0][:-1]
     return out
 

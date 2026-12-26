@@ -1,0 +1,11 @@
+step,line,proof
+5202e5c973519711e480205c29a253fd43b2c5e4,bScriptObjectiveCompleted = true;,"on the parent a small helper around this line, put back, is the same machine code with no other options and both settings of VC_PED_PORTS; a planted fault in it is refused"
+5202e5c973519711e480205c29a253fd43b2c5e4,bIsDucking = false;,"on the parent a small helper around this line, put back, is the same machine code with no other options and both settings of VC_PED_PORTS; a planted fault in it is refused"
+5202e5c973519711e480205c29a253fd43b2c5e4,SetShootTimer(time - 500);,"on the parent a small helper around this line, put back, is the same machine code with /O1 /Ob1 and both settings of VC_PED_PORTS; a planted fault in it is refused"
+75027b046587e0899301e2ff45a1787e27b8400c,bScriptObjectiveCompleted = true;,"on the parent a small helper around this line, put back, is the same machine code with /Od /Ob1 and both settings of VC_PED_PORTS"
+fafbe95a49a917e325deb72b7f7d67b775cc1f26,bScriptObjectiveCompleted = true;,"on the parent a small helper around this line, put back, is the same machine code with no other options and both settings of VC_PED_PORTS"
+bf71231f5e5bacdcb440c861ac081bb4b1503dd2,"SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));","on the parent a small helper around this line, put back, is the same machine code with /O1 /Ob1 and both settings of VC_PED_PORTS"
+1c01efe75a7e244ec6c80631f332a8b255cd59ae,"SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 1500.0f));","on the parent a small helper around this line, put back, is the same machine code with /O1 /Ob1 and both settings of VC_PED_PORTS"
+bd2285b41683eb8b4f924e6cbf2f2a7212eeb7a3,"SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 2000.0f));","on the parent a small helper around this line, put back, is the same machine code with /O1 /Ob1 and both settings of VC_PED_PORTS"
+66b89a396881c75debe829079e38b9e5ba226a49,"SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));","on the parent a small helper around this line, put back, is the same machine code with /O1 /Ob1 and both settings of VC_PED_PORTS"
+740817210ea31fe3a10dbb863112f34cd6f24e1b,"CCoronas::UpdateCoronaCoors((uintptr)this, lightL, 50.0f*TheCamera.LODDistMultiplier, angle);","the whole step, MoveHeadLights put back, is the same machine code with /Od /Ob1; planted faults in the line are refused"

@@ -73,6 +73,215 @@ AreLightsVisible(CAutomobile *car, bool alarmOn, bool alarmOff)
 	return car->bEngineOn && car->bLightsOn || alarmOn || alarmOff;
 }
 
+static void
+ShineHeadlights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK && !car->bNoBrightHeadLights)
+		CBrightLights::RegisterOne(lightL, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->FrontLights + BRIGHTLIGHT_FRONT);
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK && !car->bNoBrightHeadLights)
+		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->FrontLights + BRIGHTLIGHT_FRONT);
+}
+
+static void
+LeaveSkidmark(CAutomobile *car, int i)
+{
+	if(car->m_aWheelTimer[i] > 0.0f)
+		CSkidmarks::RegisterOne((uintptr)car + i, car->m_aWheelColPoints[i].point,
+			car->GetForward().x, car->GetForward().y,
+			&car->m_aWheelSkidmarkMuddy[i], &car->m_aWheelSkidmarkBloody[i]);
+}
+
+static bool
+ShouldLightsBeOn(CAutomobile *car)
+{
+	return CClock::GetHours() > 20 ||
+		CClock::GetHours() > 19 && CClock::GetMinutes() > (car->m_randomSeed & 0x3F) ||
+		CClock::GetHours() < 7 ||
+		CClock::GetHours() < 8 && CClock::GetMinutes() < (car->m_randomSeed & 0x3F) ||
+		car->m_randomSeed/50000.0f < CWeather::Foggyness ||
+		car->m_randomSeed/50000.0f < CWeather::WetRoads;
+}
+
+static void
+MoveTailLights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::UpdateCoronaCoors((uintptr)car + 14, lightL, 50.0f*TheCamera.LODDistMultiplier, 0.0f);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::UpdateCoronaCoors((uintptr)car + 15, lightR, 50.0f*TheCamera.LODDistMultiplier, 0.0f);
+}
+
+static void
+MoveHeadLights(CAutomobile *car, const CVector &lightL, const CVector &lightR, float angle)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::UpdateCoronaCoors((uintptr)car, lightL, 50.0f*TheCamera.LODDistMultiplier, angle);
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::UpdateCoronaCoors((uintptr)car + 1, lightR, 50.0f*TheCamera.LODDistMultiplier, angle);
+}
+
+static void
+PlaceWheelsOfSimpleCar(CAutomobile *car)
+{
+	CMatrix mat;
+	CVector pos;
+
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_RB]));
+	pos = mat.GetPosition();
+	pos.z = 1.5f*car->m_aWheelPosition[CARWHEEL_REAR_RIGHT];
+	car->m_aWheelColPoints[CARWHEEL_REAR_RIGHT].point = car->GetMatrix() * pos;
+	car->m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceB = SURFACE_DEFAULT;
+
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_LB]));
+	pos = mat.GetPosition();
+	pos.z = 1.5f*car->m_aWheelPosition[CARWHEEL_REAR_LEFT];
+	car->m_aWheelColPoints[CARWHEEL_REAR_LEFT].point = car->GetMatrix() * pos;
+	car->m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceB = SURFACE_DEFAULT;
+
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_RF]));
+	pos = mat.GetPosition();
+	pos.z = 1.5f*car->m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
+	car->m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].point = car->GetMatrix() * pos;
+	car->m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceB = SURFACE_DEFAULT;
+
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_LF]));
+	pos = mat.GetPosition();
+	pos.z = 1.5f*car->m_aWheelPosition[CARWHEEL_FRONT_LEFT];
+	car->m_aWheelColPoints[CARWHEEL_FRONT_LEFT].point = car->GetMatrix() * pos;
+	car->m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceB = SURFACE_DEFAULT;
+}
+
+static void
+AddRubberSmoke(CAutomobile *car, int i)
+{
+	CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
+		car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+		CVector(0.0f, 0.0f, 0.0f));
+}
+
+static void
+RegisterBrightTailLights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CBrightLights::RegisterOne(lightL, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_REAR);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_REAR);
+}
+
+static void
+ShowReversingLights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 14, 120, 120, 120, 255,
+			lightL, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 15, 120, 120, 120, 255,
+			lightR, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CBrightLights::RegisterOne(lightL, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_FRONT);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_FRONT);
+}
+
+static void
+ShowBrakeLights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 14, 120, 0, 0, 255,
+			lightL, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 15, 120, 0, 0, 255,
+			lightR, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	RegisterBrightTailLights(car, lightL, lightR);
+}
+
+static bool
+MustSwitchLights(CAutomobile *car, bool shouldLightsBeOn)
+{
+	return shouldLightsBeOn != car->bLightsOn && car->GetStatus() != STATUS_WRECKED;
+}
+
+static void
+BurnRubber(CAutomobile *car, int i, int drawParticles)
+{
+	if(car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles)){
+		CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
+			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+			CVector(0.0f, 0.0f, 0.0f));
+
+		CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
+			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+			CVector(0.0f, 0.0f, 0.05f));
+	}
+}
+
+static bool
+LeavesMark(int i, bool rearSkidding)
+{
+	return i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding;
+}
+
+static void
+MoveTailLightsBehind(CAutomobile *car, const CVector &lightL, const CVector &lightR, float angle)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::UpdateCoronaCoors((uintptr)car + 14, lightL, 50.0f, angle);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::UpdateCoronaCoors((uintptr)car + 15, lightR, 50.0f, angle);
+}
+
+static void
+AddFbiLight(CAutomobile *car)
+{
+	CVector pos = car->GetMatrix() * CVector(0.4f, 0.6f, 0.3f);
+	if(CTimer::GetTimeInMilliseconds() & 0x100 &&
+	   DotProduct(car->GetForward(), car->GetPosition() - TheCamera.GetPosition()) < 0.0f)
+		CCoronas::RegisterCorona((uintptr)car + 21,
+			0, 0, 255, 255,
+			pos, 0.4f, 50.0f,
+			CCoronas::TYPE_STAR,
+			CCoronas::FLARE_NONE,
+			CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+	else
+		CCoronas::UpdateCoronaCoors((uintptr)car + 21, pos, 50.0f, 0.0f);
+}
+
+static void
+ShowBrakeAndReversingLights(CAutomobile *car, CVehicleModelInfo *mi)
+{
+	CVector lightPos = mi->m_positions[CAR_POS_TAILLIGHTS];
+	CVector lightR = car->GetMatrix() * lightPos;
+	CVector lightL = lightR;
+	lightL -= car->GetRight()*2.0f*lightPos.x;
+
+	if(car->m_fBrakePedal > 0.0f || car->m_fGasPedal < 0.0f){
+		CVector lookVector = car->GetPosition() - TheCamera.GetPosition();
+		lookVector.Normalise();
+		float behindness = DotProduct(lookVector, car->GetForward());
+		if(behindness > 0.0f){
+			if(car->m_fGasPedal < 0.0f){
+				// reversing
+				ShowReversingLights(car, lightL, lightR);
+			}else{
+				// braking
+				ShowBrakeLights(car, lightL, lightR);
+			}
+		}else{
+			MoveTailLights(car, lightL, lightR);
+		}
+	}else{
+		MoveTailLights(car, lightL, lightR);
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -107,32 +316,7 @@ CAutomobile::PreRender(void)
 		}
 	}else{
 		if(GetStatus() == STATUS_SIMPLE){
-			CMatrix mat;
-			CVector pos;
-
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RB]));
-			pos = mat.GetPosition();
-			pos.z = 1.5f*m_aWheelPosition[CARWHEEL_REAR_RIGHT];
-			m_aWheelColPoints[CARWHEEL_REAR_RIGHT].point = GetMatrix() * pos;
-			m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceB = SURFACE_DEFAULT;
-
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LB]));
-			pos = mat.GetPosition();
-			pos.z = 1.5f*m_aWheelPosition[CARWHEEL_REAR_LEFT];
-			m_aWheelColPoints[CARWHEEL_REAR_LEFT].point = GetMatrix() * pos;
-			m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceB = SURFACE_DEFAULT;
-
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]));
-			pos = mat.GetPosition();
-			pos.z = 1.5f*m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
-			m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].point = GetMatrix() * pos;
-			m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceB = SURFACE_DEFAULT;
-
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LF]));
-			pos = mat.GetPosition();
-			pos.z = 1.5f*m_aWheelPosition[CARWHEEL_FRONT_LEFT];
-			m_aWheelColPoints[CARWHEEL_FRONT_LEFT].point = GetMatrix() * pos;
-			m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceB = SURFACE_DEFAULT;
+			PlaceWheelsOfSimpleCar(this);
 		}
 
 		int drawParticles = Abs(fwdSpeed) < 90.0f;
@@ -145,63 +329,38 @@ CAutomobile::PreRender(void)
 			for(i = 0; i < 4; i++){
 				switch(m_aWheelState[i]){
 				case WHEEL_STATE_SPINNING:
-					if(AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles)){
-						CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
-							m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-							CVector(0.0f, 0.0f, 0.0f));
+					BurnRubber(this, i, drawParticles);
 
-						CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
-							m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-							CVector(0.0f, 0.0f, 0.05f));
-					}
+					AddRubberSmoke(this, i);
 
-					CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-						m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-						CVector(0.0f, 0.0f, 0.0f));
-
-					if(m_aWheelTimer[i] > 0.0f)
-						CSkidmarks::RegisterOne((uintptr)this + i, m_aWheelColPoints[i].point,
-							GetForward().x, GetForward().y,
-							&m_aWheelSkidmarkMuddy[i], &m_aWheelSkidmarkBloody[i]);
+					LeaveSkidmark(this, i);
 					break;
 
 				case WHEEL_STATE_SKIDDING:
-					if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding){
+					if(LeavesMark(i, rearSkidding)){
 						// same as below
 
 						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
 
-						CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-							m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-							CVector(0.0f, 0.0f, 0.0f));
+						AddRubberSmoke(this, i);
 
-						if(m_aWheelTimer[i] > 0.0f)
-							CSkidmarks::RegisterOne((uintptr)this + i, m_aWheelColPoints[i].point,
-								GetForward().x, GetForward().y,
-								&m_aWheelSkidmarkMuddy[i], &m_aWheelSkidmarkBloody[i]);
+						LeaveSkidmark(this, i);
 					}
 					break;
 
 				case WHEEL_STATE_FIXED:
 					AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
 
-					CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-						m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-						CVector(0.0f, 0.0f, 0.0f));
+					AddRubberSmoke(this, i);
 
-					if(m_aWheelTimer[i] > 0.0f)
-						CSkidmarks::RegisterOne((uintptr)this + i, m_aWheelColPoints[i].point,
-							GetForward().x, GetForward().y,
-							&m_aWheelSkidmarkMuddy[i], &m_aWheelSkidmarkBloody[i]);
+					LeaveSkidmark(this, i);
 					break;
 
 				default:
 					if(Abs(fwdSpeed) > 5.0f)
 						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
-					if(m_aWheelSkidmarkBloody[i] && m_aWheelTimer[i] > 0.0f)
-						CSkidmarks::RegisterOne((uintptr)this + i, m_aWheelColPoints[i].point,
-							GetForward().x, GetForward().y,
-							&m_aWheelSkidmarkMuddy[i], &m_aWheelSkidmarkBloody[i]);
+					if(m_aWheelSkidmarkBloody[i])
+						LeaveSkidmark(this, i);
 				}
 			}
 		}
@@ -423,17 +582,7 @@ CAutomobile::PreRender(void)
 
 	case MI_FBICAR:
 		if(m_bSirenOrAlarm){
-			CVector pos = GetMatrix() * CVector(0.4f, 0.6f, 0.3f);
-			if(CTimer::GetTimeInMilliseconds() & 0x100 &&
-			   DotProduct(GetForward(), GetPosition() - TheCamera.GetPosition()) < 0.0f)
-				CCoronas::RegisterCorona((uintptr)this + 21,
-					0, 0, 255, 255,
-					pos, 0.4f, 50.0f,
-					CCoronas::TYPE_STAR,
-					CCoronas::FLARE_NONE,
-					CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-			else
-				CCoronas::UpdateCoronaCoors((uintptr)this + 21, pos, 50.0f, 0.0f);
+			AddFbiLight(this);
 		}
 		break;
 
@@ -459,14 +608,8 @@ CAutomobile::PreRender(void)
 	// Process lights
 
 	// Turn lights on/off
-	bool shouldLightsBeOn = 
-		CClock::GetHours() > 20 ||
-		CClock::GetHours() > 19 && CClock::GetMinutes() > (m_randomSeed & 0x3F) ||
-		CClock::GetHours() < 7 ||
-		CClock::GetHours() < 8 && CClock::GetMinutes() < (m_randomSeed & 0x3F) ||
-		m_randomSeed/50000.0f < CWeather::Foggyness ||
-		m_randomSeed/50000.0f < CWeather::WetRoads;
-	if(shouldLightsBeOn != bLightsOn && GetStatus() != STATUS_WRECKED){
+	bool shouldLightsBeOn = ShouldLightsBeOn(this);
+	if(MustSwitchLights(this, shouldLightsBeOn)){
 		if(GetStatus() == STATUS_ABANDONED){
 			// Turn off lights on abandoned vehicles only when we they're far away
 			if(bLightsOn &&
@@ -579,17 +722,11 @@ CAutomobile::PreRender(void)
 			}
 		}else{
 			// Behind car
-			if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-				CCoronas::UpdateCoronaCoors((uintptr)this, lightL, 50.0f*TheCamera.LODDistMultiplier, angle);
-			if(Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-				CCoronas::UpdateCoronaCoors((uintptr)this + 1, lightR, 50.0f*TheCamera.LODDistMultiplier, angle);
+			MoveHeadLights(this, lightL, lightR, angle);
 		}
 
 		// bright lights
-		if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK && !bNoBrightHeadLights)
-			CBrightLights::RegisterOne(lightL, GetUp(), GetRight(), GetForward(), pHandling->FrontLights + BRIGHTLIGHT_FRONT);
-		if(Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK && !bNoBrightHeadLights)
-			CBrightLights::RegisterOne(lightR, GetUp(), GetRight(), GetForward(), pHandling->FrontLights + BRIGHTLIGHT_FRONT);
+		ShineHeadlights(this, lightL, lightR);
 
 		// Taillights
 
@@ -651,17 +788,11 @@ CAutomobile::PreRender(void)
 		}else{
 			// In front of car
 			// missing LODDistMultiplier probably a BUG
-			if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-				CCoronas::UpdateCoronaCoors((uintptr)this + 14, lightL, 50.0f, angle);
-			if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-				CCoronas::UpdateCoronaCoors((uintptr)this + 15, lightR, 50.0f, angle);
+			MoveTailLightsBehind(this, lightL, lightR, angle);
 		}
 
 		// bright lights
-		if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-			CBrightLights::RegisterOne(lightL, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_REAR);
-		if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-			CBrightLights::RegisterOne(lightR, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_REAR);
+		RegisterBrightTailLights(this, lightL, lightR);
 
 		// Light shadows
 		if(!alarmOff){
@@ -707,61 +838,7 @@ CAutomobile::PreRender(void)
 	}else if(GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED){
 		// Lights off
 
-		CVector lightPos = mi->m_positions[CAR_POS_TAILLIGHTS];
-		CVector lightR = GetMatrix() * lightPos;
-		CVector lightL = lightR;
-		lightL -= GetRight()*2.0f*lightPos.x;
-
-		if(m_fBrakePedal > 0.0f || m_fGasPedal < 0.0f){
-			CVector lookVector = GetPosition() - TheCamera.GetPosition();
-			lookVector.Normalise();
-			float behindness = DotProduct(lookVector, GetForward());
-			if(behindness > 0.0f){
-				if(m_fGasPedal < 0.0f){
-					// reversing
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 14, 120, 120, 120, 255,
-							lightL, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 15, 120, 120, 120, 255,
-							lightR, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CBrightLights::RegisterOne(lightL, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_FRONT);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CBrightLights::RegisterOne(lightR, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_FRONT);
-				}else{
-					// braking
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 14, 120, 0, 0, 255,
-							lightL, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 15, 120, 0, 0, 255,
-							lightR, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CBrightLights::RegisterOne(lightL, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_REAR);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CBrightLights::RegisterOne(lightR, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_REAR);
-				}
-			}else{
-				if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-					CCoronas::UpdateCoronaCoors((uintptr)this + 14, lightL, 50.0f*TheCamera.LODDistMultiplier, 0.0f);
-				if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-					CCoronas::UpdateCoronaCoors((uintptr)this + 15, lightR, 50.0f*TheCamera.LODDistMultiplier, 0.0f);
-			}
-		}else{
-			if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-				CCoronas::UpdateCoronaCoors((uintptr)this + 14, lightL, 50.0f*TheCamera.LODDistMultiplier, 0.0f);
-			if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-				CCoronas::UpdateCoronaCoors((uintptr)this + 15, lightR, 50.0f*TheCamera.LODDistMultiplier, 0.0f);
-		}
+		ShowBrakeAndReversingLights(this, mi);
 	}
 	// end of lights
 	}

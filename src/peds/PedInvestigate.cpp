@@ -325,13 +325,55 @@ ActAtStall(CPed *ped)
 	}
 }
 
+static void
+LookAtStall(CPed *ped)
+{
+	ped->m_fRotationDest = ped->m_fAngleToEvent;
+	if (CTimer::GetTimeInMilliseconds() > ped->m_lookTimer) {
+
+		if (ped->m_lookTimer) {
+			ActAtStall(ped);
+		} else {
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 4.0f);
+			ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
+		}
+	}
+}
+
+static void
+WatchFire(CPed *ped)
+{
+	if (CanTakePhoto(ped)) {
+		TakePhotoOfFire(ped);
+	} else if (CTimer::GetTimeInMilliseconds() > ped->m_lookTimer) {
+		CAnimBlendAssociation *animAssoc = FindIdleAnim(ped);
+		AnimationId animToPlay;
+		AssocGroupId animGroup;
+
+		if (animAssoc && animAssoc->animId == ANIM_STD_IDLE) {
+			ChooseIdleAnim(animToPlay);
+
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
+			ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1500, 4000));
+
+		} else if (IsMovingHands(animAssoc)) {
+			animAssoc->blendDelta = -8.0f;
+			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+			ChooseAnimAfterMovingHands(ped, animToPlay, animGroup);
+
+			CAnimManager::BlendAnimation(ped->GetClump(), animGroup, animToPlay, 4.0f);
+			ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
+
+		} else {
+			StandStillOrMoveHands(ped);
+		}
+		ped->Say(SOUND_PED_CHAT_EVENT);
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
-	CAnimBlendAssociation *animAssoc;
-	AnimationId animToPlay;
-	AssocGroupId animGroup;
-
 	if (IsDoneInvestigating(this))
 		return;
 
@@ -352,44 +394,12 @@ CPed::InvestigateEvent(void)
 			case EVENT_FIRE:
 			case EVENT_EXPLOSION:
 
-				if (CanTakePhoto(this)) {
-					TakePhotoOfFire(this);
-				} else if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-					animAssoc = FindIdleAnim(this);
-
-					if (animAssoc && animAssoc->animId == ANIM_STD_IDLE) {
-						ChooseIdleAnim(animToPlay);
-
-						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
-						SetLookTimer(CGeneral::GetRandomNumberInRange(1500, 4000));
-
-					} else if (IsMovingHands(animAssoc)) {
-						animAssoc->blendDelta = -8.0f;
-						animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-						ChooseAnimAfterMovingHands(this, animToPlay, animGroup);
-
-						CAnimManager::BlendAnimation(GetClump(), animGroup, animToPlay, 4.0f);
-						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
-
-					} else {
-						StandStillOrMoveHands(this);
-					}
-					Say(SOUND_PED_CHAT_EVENT);
-				}
+				WatchFire(this);
 				break;
 			case EVENT_ICECREAM:
 			case EVENT_SHOPSTALL:
 
-				m_fRotationDest = m_fAngleToEvent;
-				if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-
-					if (m_lookTimer) {
-						ActAtStall(this);
-					} else {
-						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 4.0f);
-						SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
-					}
-				}
+				LookAtStall(this);
 				break;
 			default:
 				return;

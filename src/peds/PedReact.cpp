@@ -186,6 +186,36 @@ IgnoresGun(CPed *ped, CPed *pedWithGun)
 	return false;
 }
 
+static void
+PutHandsUp(CPed *ped, CPed *pedWithGun, int &waitTime)
+{
+	waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
+	ped->SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
+	ped->Say(SOUND_PED_HANDS_UP);
+	StopAndLookAtGunman(ped, pedWithGun);
+
+	if (DropsMoneyFor(ped, pedWithGun)) {
+		int money = CGeneral::GetRandomNumberInRange(100, 300);
+		DropMoneyAround(ped, money);
+		ped->bRichFromMugging = false;
+	}
+}
+
+static bool
+DucksAsCop(CPed *ped, CPed *pedWithGun)
+{
+	if (ped->m_nPedType == PEDTYPE_COP) {
+		if (pedWithGun->IsPlayer()) {
+			((CPlayerPed*)pedWithGun)->m_pWanted->SetWantedLevelNoDrop(2);
+			if (ped->bCrouchWhenShooting || ped->bKindaStayInSamePlace) {
+				ped->SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -210,28 +240,11 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
 		WarnGangOrColleagues(this, pedWithGun);
 
-		if (m_nPedType == PEDTYPE_COP) {
-			if (pedWithGun->IsPlayer()) {
-				((CPlayerPed*)pedWithGun)->m_pWanted->SetWantedLevelNoDrop(2);
-				if (bCrouchWhenShooting || bKindaStayInSamePlace) {
-					SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
-					return;
-				}
-			}
-		}
+		if (DucksAsCop(this, pedWithGun))
+			return;
 
 		if (PutsHandsUp(this, pedWithGun)) {
-
-			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
-			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
-			Say(SOUND_PED_HANDS_UP);
-			StopAndLookAtGunman(this, pedWithGun);
-
-			if (DropsMoneyFor(this, pedWithGun)) {
-				int money = CGeneral::GetRandomNumberInRange(100, 300);
-				DropMoneyAround(this, money);
-				bRichFromMugging = false;
-			}
+			PutHandsUp(this, pedWithGun, waitTime);
 		}
 	}
 }
@@ -356,6 +369,21 @@ DucksInDanger(CPed *ped)
 	return ped->bCrouchWhenShooting || ped->bKindaStayInSamePlace;
 }
 
+static bool
+TakesCover(CPed *ped, CPed *attackerPed)
+{
+	if (ped->bNotAllowedToDuck) {
+		if (!attackerPed->GetWeapon()->IsTypeMelee()) {
+			ped->m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds();
+			return true;
+		}
+	} else if (DucksInDanger(ped)) {
+		ped->SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -375,15 +403,8 @@ CPed::ReactToAttack(CEntity *attacker)
 		if (CanReactToAttacker(ourLeader, attacker)) {
 
 			CPed *attackerPed = (CPed*)attacker; 
-			if (bNotAllowedToDuck) {
-				if (!attackerPed->GetWeapon()->IsTypeMelee()) {
-					m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds();
-					return;
-				}
-			} else if (DucksInDanger(this)) {
-				SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
+			if (TakesCover(this, attackerPed))
 				return;
-			}
 
 			FaceOrFleeAttacker(this, attacker, attackerPed);
 		}

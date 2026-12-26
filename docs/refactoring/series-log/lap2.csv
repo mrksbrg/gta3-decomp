@@ -440,3 +440,90 @@ lap2-438,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a 
 lap2-439,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow is a complex method,2026-12-25 14:53,ad49b20ab7,7.56,4,2026-12-25 14:55,e339d191eb,8.81,kept
 lap2-440,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is a complex and nested method,2026-12-25 14:56,e3dc474e0b,8.39,2,2026-12-25 14:57,42255b6ad7,8.51,kept
 lap2-441,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is deeply nested,2026-12-25 16:34,b924217ca2,6.77,1,2026-12-25 16:35,5fbcbfc0e7,7.0,kept
+lap2-442,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is very long,2026-12-25 19:07,a838461190,7.67,0,2026-12-25 19:07,b70bee245a,7.67,undone
+lap2-443,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage is long and nested,2026-12-25 19:07,8902208aef,5.87,1,2026-12-25 19:07,da7b333166,5.91,kept
+lap2-444,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is long and bumpy,2026-12-25 19:08,877bce4791,7.47,0,2026-12-25 19:08,0c7977c3a7,7.47,undone
+lap2-445,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is very long,2026-12-25 19:09,b8d12a8254,7.67,0,2026-12-25 19:10,f0974f3c02,7.67,undone
+lap2-446,src/peds/PedStartAttack.cpp,smell smell CPed::SetAttack is long,2026-12-25 19:10,c62476274e,9.51,1,2026-12-25 19:13,f32ea23eea,9.68,kept
+lap2-447,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:19,e678c7e98f,3.69,0,2026-12-25 19:19,0b0482e5ee,3.69,undone
+lap2-448,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is long and nested,2026-12-25 19:19,13f12a9d32,8.51,0,2026-12-25 19:20,ed7cd805a5,8.51,undone
+lap2-449,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is long and bumpy,2026-12-25 19:27,168f318f28,7.75,1,2026-12-25 19:27,c4b3421984,7.78,kept
+lap2-450,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is long and nested,2026-12-25 19:28,88195adad0,8.51,1,2026-12-25 19:28,0fa23da236,8.56,kept
+lap2-451,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:41,e0a86f3661,3.69,0,2026-12-25 19:43,5e5f54b18a,3.69,undone
+lap2-452,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:49,d983153519,3.69,1,2026-12-25 19:54,31ca780c9d,3.62,undone
+lap2-453,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 19:54,85579840a8,3.69,3,2026-12-25 20:21,7ee4b1fc79,3.77 9.24,kept
+lap2-454,src/peds/PedAttack.cpp,smell smell CPed::Attack is long and nested,2026-12-25 21:04,2db36ef790,8.08,1,2026-12-25 21:05,bb90f2499d,8.94,kept
+lap2-455,src/peds/PedFightHit.cpp,smell smell CPed::StartFightDefend is long and nested,2026-12-25 21:06,353027380d,7.29,3,2026-12-25 21:09,17bbe6bfb2,8.25,kept
+lap2-456,src/peds/PedInvestigate.cpp,smell smell CPed::InvestigateEvent is long and nested,2026-12-25 21:09,12579f8739,8.56,1,2026-12-25 21:10,ab25469e8e,9.38,kept
+lap2-457,src/peds/PedReact.cpp,smell smell CPed::ReactToPointGun is long and nested,2026-12-25 21:11,ca2efd0d92,8.93,1,2026-12-25 21:11,a4a2014e5e,9.09,kept
+lap2-458,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is long and nested,2026-12-25 21:12,7387776e12,8.21,1,2026-12-25 21:12,469872f101,8.41,kept
+lap2-459,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is long and nested,2026-12-25 21:13,bc5cfc2c93,7.0,1,2026-12-25 21:14,cbfd1f31da,7.1,kept
+lap2-460,src/peds/PedFight.cpp,smell smell CPed::Fight is long and nested,2026-12-25 21:14,7b32e32bca,7.17,0,2026-12-25 21:14,c3be22786c,7.17,undone
+lap2-461,src/weapons/WeaponSpread.cpp,smell smell CWeapon::FireShotgun is long and nested,2026-12-25 21:15,5665c9bbcc,8.24,1,2026-12-25 21:15,ed93bbbd29,8.37,kept
+lap2-462,src/control/PathPedRoute.cpp,smell smell CPedPath::CalcPedRoute is long and nested,2026-12-25 21:16,8d7132f098,8.79,1,2026-12-25 21:17,40024b0afb,8.97,kept
+lap2-463,src/renderer/HudAfterFade.cpp,smell smell CHud::DrawAfterFade is long and nested,2026-12-25 21:17,9940fffb37,9.22,2,2026-12-25 21:19,9cde9babaf,9.48,kept
+lap2-464,src/entities/PhysicalWallImpact.cpp,smell smell CPhysical::ApplyCollisionAlt is long and nested,2026-12-25 21:19,50fa1c04b8,8.95,1,2026-12-25 21:20,1dcad471b3,9.24,kept
+lap2-465,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is long and bumpy,2026-12-25 21:20,2f276a503c,7.67,1,2026-12-25 21:20,cdd1d78ff0,7.74,kept
+lap2-466,src/objects/ObjectDamage.cpp,smell smell CObject::ObjectDamage is long and bumpy,2026-12-25 21:21,9feafc8935,8.91,0,2026-12-25 21:21,aa897b3608,8.91,undone
+lap2-467,src/peds/PedFight.cpp,smell smell CPed::Fight is long and nested,2026-12-25 21:33,9315665fb1,7.17,1,2026-12-25 21:33,c4eee6c529,7.19,kept
+lap2-468,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is long and nested,2026-12-25 21:34,53d11823a9,8.72,0,2026-12-25 21:34,3e2d25a8f6,8.72,undone
+lap2-469,src/renderer/HudDraw.cpp,smell smell CHud::Draw is long and nested,2026-12-25 21:35,552b0a7aaf,6.29,1,2026-12-25 21:35,bb7764ba59,6.34,kept
+lap2-470,src/peds/PedGuardObjective.cpp,smell smell CPed::StandGuardAtSpot is long and nested,2026-12-25 21:37,682146b20d,9.24,1,2026-12-25 21:37,52a6d1c0aa,10.0,kept
+lap2-471,src/peds/PedReact.cpp,smell smell CPed::ReactToPointGun is long and nested,2026-12-25 21:37,15c188ebd3,9.09,2,2026-12-25 21:38,b8df6de801,10.0,kept
+lap2-472,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is long and nested,2026-12-25 21:39,f8052b8779,8.91,1,2026-12-25 21:39,0d1f1324a6,8.93,kept
+lap2-473,src/renderer/HudAfterFade.cpp,smell smell CHud::DrawAfterFade is long and nested,2026-12-25 21:40,b07b77945d,9.48,1,2026-12-25 21:41,6ddc7b0182,10.0,kept
+lap2-474,src/peds/PedAttack.cpp,smell smell CPed::Attack is long and nested,2026-12-25 21:42,cfc0300ef1,8.94,0,2026-12-25 21:42,deff187ec9,8.94,undone
+lap2-475,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon is long and nested,2026-12-25 21:42,159e73b7f5,8.41,1,2026-12-25 21:43,56cdbe060f,8.44,kept
+lap2-476,src/peds/PlayerMove.cpp,smell smell CPlayerPed::SetRealMoveAnim is long and nested,2026-12-25 21:43,6ba58d9038,8.41,1,2026-12-25 21:43,07014d4e45,8.95,kept
+lap2-477,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is long and nested,2026-12-25 21:44,1ec41e3f51,7.78,2,2026-12-25 21:45,4734870600,8.18,kept
+lap2-478,src/renderer/Fluff.cpp,smell smell CMovingThings::Render has three loops with conditions,2026-12-25 21:47,d267473779,9.68,1,2026-12-25 21:48,adffd3dec9,9.68,undone
+lap2-479,src/audio/eax/eax-util.cpp,smell smell CheckEAX3LP is a complex method,2026-12-25 21:48,30ed6be512,7.78,3,2026-12-25 21:48,55eecaa588,8.11,kept
+lap2-480,src/renderer/Fluff.cpp,smell smell CMovingThings::Render has three loops with conditions,2026-12-25 21:52,c2b45a2553,9.68,1,2026-12-25 21:52,c09a1ead31,9.68,undone
+lap2-481,src/peds/PedFightHit.cpp,smell smell HitStandingPed is a complex method,2026-12-25 21:53,3260f28937,8.25,1,2026-12-25 21:53,6f3dda86c7,8.35,kept
+lap2-482,src/audio/oal/aldlist.cpp,smell smell ALDeviceList::ALDeviceList is deeply nested,2026-12-25 21:53,1c48294dbd,8.95,1,2026-12-25 21:54,361f3a0760,9.68,kept
+lap2-483,src/weapons/WeaponSpread.cpp,smell smell CWeapon::FireShotgun is long and nested,2026-12-25 21:55,1dbc483043,8.37,1,2026-12-25 21:56,7debe3bff2,8.39,kept
+lap2-484,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:24,081a9ce5f8,3.77,8,2026-12-25 22:28,5b40e09bc4,3.9,kept
+lap2-485,src/objects/ObjectDamage.cpp,smell smell CObject::ObjectDamage is a large method,2026-12-25 22:28,dbb2a73332,8.91,0,2026-12-25 22:28,898e890ed6,8.91,undone
+lap2-486,src/audio/sampman_miles.cpp,smell smell cSampleManager::Initialise is a large method,2026-12-25 22:29,3e11b40f44,3.99,2,2026-12-25 22:29,9e85f9f00e,4.03,kept
+lap2-487,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:36,b0a3811501,3.9,5,2026-12-25 22:38,8a4a3f22f4,4.03,kept
+lap2-488,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:48,608aa4b5c6,4.03,4,2026-12-25 22:50,fce149bc64,4.04,kept
+lap2-489,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 22:55,199f8df62a,4.04,0,2026-12-25 22:56,ae17226195,4.04,undone
+lap2-490,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 23:01,cbae3d50da,4.04,4,2026-12-25 23:02,21722d05bf,4.08,kept
+lap2-491,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 23:14,68a50292d6,4.08,5,2026-12-25 23:24,a1a52e012d,4.64 7.66,kept
+lap2-492,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 23:24,b60eb5e6b5,4.64,2,2026-12-25 23:27,c9b8c22b85,5.5 6.71,kept
+lap2-493,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is long and bumpy,2026-12-25 23:32,b51fdc7a3c,6.71,3,2026-12-25 23:34,d979fcd6cd,7.08,kept
+lap2-494,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 23:34,0f5c093741,5.5,3,2026-12-25 23:36,c6734c1283,5.55,kept
+lap2-495,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-25 23:43,ebc1c6c063,5.55,3,2026-12-25 23:44,b08ff7bd36,5.64,kept
+lap2-496,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 23:47,70fde75239,5.64,2,2026-12-25 23:53,0124e436c3,6.06 8.54,kept
+lap2-497,src/peds/PedObjective.cpp,cases CPed::ProcessObjective,2026-12-25 23:53,e71bbca5a1,6.06,2,2026-12-25 23:56,30e1a23b4a,6.51 8.93,kept
+lap2-498,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective is long and nested,2026-12-26 00:00,4d84972fe6,6.51,4,2026-12-26 00:01,dd1ce36754,7.18,kept
+lap2-499,src/peds/PedCarObjective.cpp,smell smell CPed::EnterCarAsDriver is bumpy and nested,2026-12-26 00:02,431d754909,7.66,2,2026-12-26 00:02,33ad2deb71,8.41,kept
+lap2-500,src/peds/PedMugObjective.cpp,smell smell CPed::MugVictim is nested,2026-12-26 00:03,285a660d39,8.93,1,2026-12-26 00:04,7edf7f86c8,9.53,kept
+lap2-501,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is long and bumpy,2026-12-26 00:05,401514bace,7.08,1,2026-12-26 00:05,d60cdd3a2c,7.08,undone
+lap2-502,src/peds/PedFight.cpp,smell smell CPed::Fight is long and nested,2026-12-26 00:09,bd529f05f1,7.19,1,2026-12-26 00:10,c8c918b429,7.62,kept
+lap2-503,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is long and nested,2026-12-26 00:19,43b33c492a,8.93,1,2026-12-26 00:20,644cd4bf3c,9.02,kept
+lap2-504,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is long and nested,2026-12-26 00:20,3beb0185b9,8.72,0,2026-12-26 00:21,236e286193,8.72,undone
+lap2-505,src/objects/ObjectDamage.cpp,smell smell CObject::ObjectDamage is long and bumpy,2026-12-26 00:21,0900bc84a4,8.91,0,2026-12-26 00:21,1fd258546a,8.91,undone
+lap2-506,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is long and nested,2026-12-26 00:22,cf1ec54471,5.47,1,2026-12-26 00:23,2ba2d054e6,5.53,kept
+lap2-507,src/peds/PedAttack.cpp,smell smell CPed::Attack is long and nested,2026-12-26 00:25,41c0c89472,8.94,0,2026-12-26 00:26,8ac77eee03,8.94,undone
+lap2-508,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup is bumpy,2026-12-26 00:50,ea44444d7b,9.84,0,2026-12-26 00:50,b720c27339,9.84,undone
+lap2-509,src/peds/PedAlignToCar.cpp,smell smell CPed::PedAnimAlignCB is long and nested,2026-12-26 00:51,57e39672d2,8.89,1,2026-12-26 00:51,f52038050d,9.51,kept
+lap2-510,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup is bumpy,2026-12-26 00:52,31f00b3114,9.84,0,2026-12-26 00:52,456baa18f4,9.84,undone
+lap2-511,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is very long and nested,2026-12-26 00:56,6d500ed763,5.53,14,2026-12-26 01:11,84c5e49d12,5.7,kept
+lap2-512,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is very long and bumpy,2026-12-26 01:17,96915649fd,5.7,2,2026-12-26 01:21,d8e9f567c1,5.78,kept
+lap2-513,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is very long,2026-12-26 01:27,48e4af7177,8.16,1,2026-12-26 01:28,7ced2be19f,8.19,kept
+lap2-514,src/peds/PlayerControl.cpp,smell smell the same condition in two places,2026-12-26 01:28,116ab9cef5,8.68,1,2026-12-26 01:29,4c6a512c77,8.73,kept
+lap2-515,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 01:38,de2504c095,7.74,1,2026-12-26 01:40,df66557bc9,7.74,undone
+lap2-516,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 01:40,2da437a768,7.74,1,2026-12-26 01:42,6b0a5545ac,7.74,undone
+lap2-517,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 01:43,6d4d29d14a,7.74,0,2026-12-26 01:44,e4b6679326,7.74,undone
+lap2-518,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 02:31,35547adc9a,7.74,3,2026-12-26 02:34,1c3cf2a008,8.04,kept
+lap2-519,src/peds/PedSetObjective.cpp,smell smell the test for the three area objectives stands three times,2026-12-26 02:34,1a56a2b164,8.2,1,2026-12-26 02:35,c884ff0ff6,8.33,kept
+lap2-520,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage is long and has a large switch,2026-12-26 02:35,f1ed064ee1,8.18,1,2026-12-26 02:36,fe3e9b63c7,8.68,kept
+lap2-521,src/peds/PedFormation.cpp,smell smell the two warp functions hold the same code,2026-12-26 02:36,42d9704255,8.87,1,2026-12-26 02:37,19877f5367,9.44,kept
+lap2-522,src/peds/PlayerMove.cpp,smell smell a complex condition in the sprint of the player,2026-12-26 03:00,428709d563,8.95,1,2026-12-26 03:00,c75a07f89c,9.09,kept
+lap2-523,src/audio/sampman_miles.cpp,smell smell cSampleManager::Initialise is long,2026-12-26 03:01,ac3d84b5ba,4.69,1,2026-12-26 03:01,966b38eede,4.74,kept
+lap2-524,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage has complex conditions,2026-12-26 03:02,763afc3bf1,5.91,1,2026-12-26 03:02,a51c9a5a5f,5.95,kept
+lap2-525,src/entities/PhysicalSimpleCar.cpp,smell smell the friction of two bumping cars stands three times,2026-12-26 03:18,7111634771,8.48,0,2026-12-26 03:18,a8f12a0bac,8.48,undone
+lap2-526,src/weapons/WeaponSpread.cpp,smell smell the shot at a ped is long and nested,2026-12-26 03:19,e249f313a3,8.39,1,2026-12-26 03:19,7bc5a9ec36,8.41,kept
+lap2-527,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is long,2026-12-26 03:19,aafacb9193,8.04,1,2026-12-26 03:20,45db6352fe,8.08,kept
+lap2-528,src/renderer/HudDraw.cpp,smell smell CHud::Draw has complex conditions and is long,2026-12-26 03:23,b5a984158c,6.34,2,2026-12-26 03:24,55f151ea9a,6.62,kept

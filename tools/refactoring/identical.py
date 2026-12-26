@@ -18,7 +18,8 @@ and line numbers inside asserts and traces are left out of it.
 The comparison cannot see code that is not compiled, so a change is refused too when
 
   - it touches a line that an #if switches off in this build, or a preprocessor line, unless the
-    code is the same under every other setting of those switches too (settings.py),
+    code is the same under every other setting of those switches too, or at least the text that
+    such a setting compiles, with the new helpers filled in (settings.py),
   - a changed function leaves no trace in the object file: a trap instruction put into it
     changes nothing. That also finds a helper that is only called from dead code,
   - it changes something outside functions that is not a plain declaration.
@@ -125,9 +126,9 @@ class Compiler:
         self.usual = usual.pop() if len(usual) == 1 else None
         self.hash = hashlib.sha256("\n".join(sorted(same)).encode()).hexdigest()[:12]
 
-    def run(self, args, cwd):
+    def run(self, args, cwd, priority=0):
         p = subprocess.run('"%s" /nologo %s' % (self.exe, args), cwd=cwd, env=self.env, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT)
+                           stderr=subprocess.STDOUT, creationflags=priority)
         if p.returncode:
             raise RuntimeError("the compiler failed: " + p.stdout.decode("mbcs", "replace")[-600:])
 
@@ -917,11 +918,14 @@ def wrongly_opened(before, parts, opened):
 
 def only_read(text, name):
     """Does this text use the table `name` only as `Call(name[i], ...)`, never with a cast or an address? The type of
-    the parameter then decides whether it can be written, and the compiler knows that."""
+    the parameter then decides whether it can be written, and the compiler knows that. The index may have brackets
+    of its own, `name[table[1] % 3]`, but it sets nothing."""
     code = cppscan.blank(text)
     for m in re.finditer(r"\b%s\b" % re.escape(name), code):
-        if not re.search(r"(?:\b(?!return\b|if\b|while\b|sizeof\b|switch\b)[A-Za-z_]\w*\s*\(|,)\s*$", code[:m.start()]) \
-                or not re.match(r"\s*\[[^][]*\]\s*[,)]", code[m.end():]):
+        index = re.match(r"\s*\[((?:[^][]|\[[^][]*\])*)\]\s*[,)]", code[m.end():])
+        if not index or re.search(r"\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=", index.group(1)):
+            return False
+        if not re.search(r"(?:\b(?!return\b|if\b|while\b|sizeof\b|switch\b)[A-Za-z_]\w*\s*\(|,)\s*$", code[:m.start()]):
             return False
     return True
 
@@ -1130,7 +1134,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
         import wrapped
         for f, why in list(dark.items()) + list(moved.items()):
             lines = seen[0][f.upper()], seen[1][f.upper()]
-            reason, found = settings.check(cc, old, new, f, texts[f], lines, f in moved or wrapped.only_these(texts[f], lines))
+            reason, found = settings.check(cc, old, new, f, texts[f], lines, f in moved or wrapped.only_these(texts[f], lines), same_code=not headers, tip=tip)
             if reason:
                 raise Refused("%s. Other settings do not prove it either: %s" % (why, reason))
             more += "; %s: %s" % (f, found)

@@ -69,6 +69,45 @@ static float SetStateAndGetLiftHeight(uint16 timeElapsed)
 	return liftHeight;
 }
 
+static float RunBridgeCycle()
+{
+	if (CBridge::TimeOfBridgeBecomingOperational == 0)
+		CBridge::TimeOfBridgeBecomingOperational = CTimer::GetTimeInMilliseconds();
+
+	// Time remaining for bridge to become operational
+	// uint16, so after about a minute it overflows to 0 and the cycle repeats
+	uint16 timeElapsed = CTimer::GetTimeInMilliseconds() - CBridge::TimeOfBridgeBecomingOperational;
+
+	// Calculate lift part height and bridge state
+	return SetStateAndGetLiftHeight(timeElapsed);
+}
+
+static void SwitchLinkLights()
+{
+	if (CBridge::State == STATE_LIFT_PART_ABOUT_TO_MOVE_UP && CBridge::OldState == STATE_LIFT_PART_IS_DOWN)
+		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, true);
+	else if (CBridge::State == STATE_LIFT_PART_IS_DOWN && CBridge::OldState == STATE_LIFT_PART_MOVING_DOWN)
+		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, false);
+}
+
+static void MoveBridge(float liftHeight)
+{
+	CBridge::pLiftPart->GetMatrix().GetPosition().z = CBridge::DefaultZLiftPart + liftHeight;
+	CBridge::pLiftPart->GetMatrix().UpdateRW();
+	CBridge::pLiftPart->UpdateRwFrame();
+	if (CBridge::pLiftRoad)
+	{
+		CBridge::pLiftRoad->GetMatrix().GetPosition().z = CBridge::DefaultZLiftRoad + liftHeight;
+		CBridge::pLiftRoad->GetMatrix().UpdateRW();
+		CBridge::pLiftRoad->UpdateRwFrame();
+	}
+	CBridge::pWeight->GetMatrix().GetPosition().z = CBridge::DefaultZLiftWeight - liftHeight;
+	CBridge::pWeight->GetMatrix().UpdateRW();
+	CBridge::pWeight->UpdateRwFrame();
+
+	CBridge::OldLift = liftHeight;
+}
+
 void CBridge::Update()
 {
 	if (!pLiftPart || !pWeight)
@@ -81,15 +120,7 @@ void CBridge::Update()
 	// Set bridge height and state
 	if (CStats::CommercialPassed)
 	{
-		if (TimeOfBridgeBecomingOperational == 0)
-			TimeOfBridgeBecomingOperational = CTimer::GetTimeInMilliseconds();
-
-		// Time remaining for bridge to become operational
-		// uint16, so after about a minute it overflows to 0 and the cycle repeats
-		uint16 timeElapsed = CTimer::GetTimeInMilliseconds() - TimeOfBridgeBecomingOperational;
-
-		// Calculate lift part height and bridge state
-		liftHeight = SetStateAndGetLiftHeight(timeElapsed);
+		liftHeight = RunBridgeCycle();
 	}
 	else
 	{
@@ -101,26 +132,10 @@ void CBridge::Update()
 	// Move bridge part
 	if (liftHeight != OldLift)
 	{
-		pLiftPart->GetMatrix().GetPosition().z = DefaultZLiftPart + liftHeight;
-		pLiftPart->GetMatrix().UpdateRW();
-		pLiftPart->UpdateRwFrame();
-		if (pLiftRoad)
-		{
-			pLiftRoad->GetMatrix().GetPosition().z = DefaultZLiftRoad + liftHeight;
-			pLiftRoad->GetMatrix().UpdateRW();
-			pLiftRoad->UpdateRwFrame();
-		}
-		pWeight->GetMatrix().GetPosition().z = DefaultZLiftWeight - liftHeight;
-		pWeight->GetMatrix().UpdateRW();
-		pWeight->UpdateRwFrame();
-
-		OldLift = liftHeight;
+		MoveBridge(liftHeight);
 	}
 
-	if (State == STATE_LIFT_PART_ABOUT_TO_MOVE_UP && OldState == STATE_LIFT_PART_IS_DOWN)
-		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, true);
-	else if (State == STATE_LIFT_PART_IS_DOWN && OldState == STATE_LIFT_PART_MOVING_DOWN)
-		ThePaths.SetLinksBridgeLights(-330.0, -230.0, -700.0, -588.0, false);
+	SwitchLinkLights();
 }
 
 bool CBridge::ShouldLightsBeFlashing()

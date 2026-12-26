@@ -375,6 +375,20 @@ LockOnWhenPressed(CPlayerPed *player, CPad *padUsed)
 		player->FindWeaponLockOnTarget();
 }
 
+#ifdef FREE_CAM
+static void
+KeepAimingWithArm(CPlayerPed *player, CPad *padUsed)
+{
+	if (!padUsed->GetWeapon() && (player->m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY) == 0) {
+		float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+
+		player->SetAimFlag(limitedCam);
+		player->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+		player->m_bFreeAimActive = true;
+	}
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -426,13 +440,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	}
 	if (pointedGun == 1) {
 		if (m_nPedState == PED_ATTACK) {
-			if (!padUsed->GetWeapon() && (m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY) == 0) {
-				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-
-				SetAimFlag(limitedCam);
-				((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
-				m_bFreeAimActive = true;
-			}
+			KeepAimingWithArm(this, padUsed);
 		} else {
 			pointedGun = 0;
 			ClearPointGunAt();

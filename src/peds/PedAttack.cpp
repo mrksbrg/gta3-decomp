@@ -418,6 +418,24 @@ StopAttackAfterFiring(CAnimBlendAssociation *weaponAnimAssoc, float delayBetween
 		attackShouldContinue = false;
 }
 
+static void
+RepeatAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
+{
+	int32 weaponAnim = weaponAnimAssoc->animId;
+	if (KeepsStanding(ped, ourWeapon)) {
+		if (IsFirstAttackAnim(weaponAnim, ourWeapon)) {
+			weaponAnimAssoc->Start(ourWeapon->m_fAnimLoopStart);
+		} else {
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
+		}
+	} else {
+		if (weaponAnim == ourWeapon->m_Anim2ToPlay)
+			weaponAnimAssoc->SetCurrentTime(0.1f);
+		else
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -498,19 +516,7 @@ CPed::Attack(void)
 
 		if (KeepsAttacking(this, weaponAnimAssoc, weaponAnimTime, animLoopEnd)) {
 
-			weaponAnim = weaponAnimAssoc->animId;
-			if (KeepsStanding(this, ourWeapon)) {
-				if (IsFirstAttackAnim(weaponAnim, ourWeapon)) {
-					weaponAnimAssoc->Start(ourWeapon->m_fAnimLoopStart);
-				} else {
-					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
-				}
-			} else {
-				if (weaponAnim == ourWeapon->m_Anim2ToPlay)
-					weaponAnimAssoc->SetCurrentTime(0.1f);
-				else
-					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
-			}
+			RepeatAttackAnim(this, weaponAnimAssoc, ourWeapon);
 #ifdef VC_PED_PORTS
 		} else if (KeepsAimingAtTarget(this)) {
 			weaponAnimAssoc->SetCurrentTime(ourWeapon->m_fAnimLoopEnd);

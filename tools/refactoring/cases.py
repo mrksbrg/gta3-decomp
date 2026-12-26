@@ -7,7 +7,9 @@ In the switch, `case A: ... break;` becomes `case A: DoA(x); break;`, or, if the
 `case A: if(!DoA(x)) return; break;`. If every way through it ends in a `return` with a literal, as
 in the script files, it becomes `case A: return DoA(x);`. Then this has to hold:
 
-  - the case ends in `break;` or `return;`, and the one before it does, too, so nothing runs on into it or out of it;
+  - the case ends in `break;` or `return;` on every way, so nothing runs on out of it. The one before it may run on
+    into it: from there and by its label the same call is reached at the same place;
+  - it uses no variable that is declared in the switch, but outside of it: who comes by the label finds it unset;
   - no `goto`, no label, and no `continue` that belongs to a loop around the switch;
   - the function has the same words. Only a `break;` that leaves the switch is `return true;` there and a
     `return;` is `return false;`; without any `return;` the function is void and that `break;` a bare `return;`.
@@ -55,6 +57,12 @@ def valued(t):
 def words(text):
     return [re.sub(r"\s+", " ", re.sub(r"/\*.*?\*/|//.*", " ", m.group(1))).strip() if m.group(1)[0] == "#" else m.group(1)
             for m in WORD.finditer(text.replace("\r\n", "\n")) if m.group(1)]
+
+
+def lines_of(text):
+    """The line of each of these words, the first one is 0."""
+    text = text.replace("\r\n", "\n")
+    return [text.count("\n", 0, m.start()) for m in WORD.finditer(text) if m.group(1)]
 
 
 AWAY = "#"  # a word in a branch that is not read
@@ -223,6 +231,11 @@ def leaves(t):
 
 def turned(t):
     """(the words that the new function has to have, does it return bool?) for the statements of a case."""
+    return turned_from(t)[:2]
+
+
+def turned_from(t):
+    """The same, and for each of the new words the place of the one it stands for, `true` for its `break`."""
     places, becomes, gives = None, {}, VALUE if valued(t) else "return" in t
     for v in every(t):
         at = inner(v)
@@ -232,10 +245,10 @@ def turned(t):
         for k, w in zip(at, turned_version([v[k] for k in at], gives)):
             if v[k] != AWAY and becomes.setdefault(k, w) != w:
                 raise Refused("the branches of an #if disagree about what a `%s` leaves" % t[k])
-    out = [w for k in places for w in becomes[k]]
+    out, comes_from = [w for k in places for w in becomes[k]], [k for k in places for _ in becomes[k]]
     if not gives and out[-2:] == ["return", ";"]:
         out = out[:-2]
-    return out, gives
+    return out, gives, comes_from[:len(out)]
 
 
 def turned_version(t, gives):
@@ -281,7 +294,49 @@ def parameters(t):
     return [] if names == ["void"] else names
 
 
-def whole_case(a, start):
+DECLARES = re.compile(r"(?:(?:static|const|register|volatile|unsigned|signed|struct|class|enum) )*(?:\w+ :: )*[A-Za-z_]\w*(?: < [^;()]* >)?(?: const)?(?: [*&])* ([A-Za-z_]\w*) (?:[=;,(\[{]|$)")
+NO_TYPE = {"return", "break", "continue", "goto", "delete", "new", "throw", "else", "case", "default"}
+
+
+def declared_beside(a, brace, start, end):
+    """The variables that the switch whose `{` is at `brace` declares outside of brackets, but not in the case at
+    start:end. They live on in the cases below, without a value for who comes by a label."""
+    out, i, last = set(), brace + 1, past(a, brace) - 1
+    while i < last:
+        if start <= i < end:
+            i = end
+            continue
+        if a[i] == AWAY:
+            i += 1
+            continue
+        k = label(a, i)
+        if k:
+            i = k
+            continue
+        k = statement(a, i)
+        if a[i] not in ("{", "if", "for", "while", "do", "switch") and a[i][0] != "#":
+            words_ = [w for w in a[i:k] if w != AWAY and w[0] != "#"]
+            m = DECLARES.match(" ".join(words_))
+            if m and not NO_TYPE & set(words_[:2]):  # with `int a, *b = &c;` c counts, too: the careful side
+                out |= {m.group(1)} | {w for w, then in zip(words_, words_[1:]) if re.match(r"[A-Za-z_]\w*$", w) and then in ("=", ";", ",", "[", "(")}
+        i = k
+    return out
+
+
+def before_next(v, whole, inside, last):
+    """The end of a case without an #if behind it whose first word is the next label: `break; #ifdef A case B: ...`.
+    `v` reads one branch, `whole` has the words of all."""
+    out = last
+    while last > inside and (v[last - 1] == AWAY or v[last - 1][0] == "#"):
+        last -= 1
+        w = BRANCH.match(whole[last])
+        then = next((x for x in whole[last + 1:] if x[0] != "#"), "")
+        if w and w.group(1) not in ("else", "elif", "endif") and then in ("case", "default"):
+            out = last
+    return out
+
+
+def whole_case(a, start, whole=None):
     """(first label, first statement, end) of the case whose statements begin at `start`."""
     found = None
     for s in [i for i, w in enumerate(a) if w == "switch" and i < start]:
@@ -289,14 +344,16 @@ def whole_case(a, start):
         if a[brace:brace + 1] != ["{"] or past(a, brace) <= start:
             continue
         all_of_it = groups(a, brace)
-        for n, (first, inside, last) in enumerate(all_of_it):
+        for first, inside, last in all_of_it:
             if inside == start:
-                found = first, inside, last, n and all_of_it[n - 1]
+                found = first, inside, last, brace
     if not found:
         raise Refused("the call does not stand for a whole case of a switch")
-    first, inside, last, before = found
-    if before and not leaves(a[before[1]:before[2]]):
-        raise Refused("the case before it may run on into this one")
+    first, inside, last, brace = found
+    last = before_next(a, whole or a, inside, last)
+    lost = sorted(declared_beside(a, brace, inside, last) & set(a[inside:last]))
+    if lost:
+        raise Refused("the case uses `%s`, which the switch declares outside of it" % "`, `".join(lost))
     return first, inside, last
 
 
@@ -317,8 +374,9 @@ def ends_in_return(t):
     return ends_in_return(last[1:-1]) if last[:1] == ["{"] else last[:1] == ["return"]
 
 
-def compare(old, new, helper, name):
-    """The words of the case labels. `old`, `new`: the function with the switch, `helper`: the new one's text."""
+def compare(old, new, helper, name, pairs=None):
+    """The words of the case labels. `old`, `new`: the function with the switch, `helper`: the new one's text.
+    `pairs` gets {line of `helper`: lines of `old` whose words it has}, both from 0."""
     a, b, h = words(old), words(new), words(helper)
     at = [k for k, w in enumerate(b) if w == name]
     if len(at) != 1:
@@ -337,7 +395,7 @@ def compare(old, new, helper, name):
         stop += 2
     if a[:start] != b[:start]:
         raise Refused("something else changed in front of the call")
-    places = {whole_case(v, start) for v in alike(a)}
+    places = {whole_case(v, start, a) for v in alike(a)}
     if len(places) != 1:
         raise Refused("the branches of an #if disagree about where the case ends")
     first, inside, last = places.pop()
@@ -345,7 +403,7 @@ def compare(old, new, helper, name):
         raise Refused("something else changed behind the call, or the call stands for a part of the case")
     if not all(leaves(v) for v in every(a[inside:last])):
         raise Refused("the case may run on into the next one")
-    right, gives = turned(a[inside:last])
+    right, gives, comes_from = turned_from(a[inside:last])
     if (gives == VALUE) != hands:
         raise Refused("the case returns literals, so the call is `return %s(...);`" % name if gives == VALUE else "the case returns no literal on every way")
     if not hands and gives != asks:
@@ -372,10 +430,21 @@ def compare(old, new, helper, name):
     if got != right:
         n = next((i for i, (x, y) in enumerate(zip(got + [""], right + [""])) if x != y), min(len(got), len(right)))
         raise Refused("not the words of the case: `%s` instead of `%s`" % (" ".join(got[n:n + 8]), " ".join(right[n:n + 8])))
+    if pairs is not None:
+        theirs, mine = lines_of(old), lines_of(helper)
+        for n, k in enumerate(comes_from):
+            pairs.setdefault(mine[head_end + 1 + n], set()).add(theirs[inside + k])
     return " ".join(a[first:inside])
 
 
-def look(before, after, full):
+def lines_from(before, after, full):
+    """{line of `after`, in the new member function `full`: lines of `before` whose words it has}."""
+    found = {}
+    look(before, after, full, found)
+    return found
+
+
+def look(before, after, full, pairs=None):
     """The labels of the case that the new member function `full` stands for. `before`, `after`: the .cpp file."""
     old = {}
     for f in cppscan.functions(before.replace("\r\n", "\n")):
@@ -388,7 +457,11 @@ def look(before, after, full):
         raise Refused("%s has to be new and called by one function that was there before" % full)
     if users[0].name.split("::")[:-1] != full.split("::")[:-1]:
         raise Refused("%s is not of the class of %s" % (full, users[0].name))
-    return compare(old[users[0].name].text, users[0].text, helper[0].text, name)
+    here = {}
+    said = compare(old[users[0].name].text, users[0].text, helper[0].text, name, here)
+    if pairs is not None:
+        pairs.update({helper[0].start + n: {old[users[0].name].start + k for k in ks} for n, ks in here.items()})
+    return said
 
 
 def check(files, base="HEAD", tip=None):

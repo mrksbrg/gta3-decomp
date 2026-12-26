@@ -131,11 +131,17 @@ FadeOutRunStops(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *c
 	}
 }
 
+static bool
+IsNoLongerSprinting(CAnimBlendAssociation *curSprintAssoc)
+{
+	return !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f;
+}
+
 static void
 StopSprintWhenTired(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc, CAnimBlendAssociation *curWalkStartAssoc)
 {
 	if (player->m_nMoveState == PEDMOVE_SPRINT) {
-		if (player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f))
+		if (player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || IsNoLongerSprinting(curSprintAssoc)))
 			player->m_nMoveState = PEDMOVE_STILL;
 
 		if (curWalkStartAssoc)
@@ -391,6 +397,49 @@ BlendMoveAnims(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBle
 	}
 }
 
+static void
+StandIdle(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
+{
+	if (!curIdleAssoc) {
+		if (player->m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f,
+				nil, true, false, false, false, false, false)) {
+			curIdleAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
+			
+		} else {
+			curIdleAssoc = CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_IDLE, 4.0f);
+		}
+
+		player->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
+	}
+
+	if (HasRecovered(player, curIdleAssoc)) {
+		CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_IDLE, 4.0f);
+
+	} else if (player->m_nPedState != PED_FIGHT) {
+		if (HasToCatchBreath(player, curIdleAssoc)) {
+			CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
+
+		} else if (curIdleAssoc->animId != ANIM_STD_IDLE) {
+			CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_IDLE, 4.0f);
+		}
+	}
+	player->m_nMoveState = PEDMOVE_STILL;
+}
+
+static void
+IdleAfterRun(CPlayerPed *player, CAnimBlendAssociation *&curIdleAssoc)
+{
+	if (!curIdleAssoc) {
+		if (IsOutOfBreath(player)) {
+			curIdleAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 8.0f);
+
+		} else {
+			curIdleAssoc = CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_IDLE, 8.0f);
+		}
+		player->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -411,42 +460,11 @@ CPlayerPed::SetRealMoveAnim(void)
 			FadeOutRunStops(curRunStopAssoc, curRunStopRAssoc);
 			
 			RestoreHeadingRate();
-			if (!curIdleAssoc) {
-				if (IsOutOfBreath(this)) {
-					curIdleAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 8.0f);
-
-				} else {
-					curIdleAssoc = CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 8.0f);
-				}
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
-			}
+			IdleAfterRun(this, curIdleAssoc);
 			FadeInIdle(curIdleAssoc);
 
 		} else if (HasStopped(this, curSprintAssoc)) {
-			if (!curIdleAssoc) {
-				if (m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(GetPosition(), 0.5f,
-						nil, true, false, false, false, false, false)) {
-					curIdleAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
-					
-				} else {
-					curIdleAssoc = CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
-				}
-
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
-			}
-
-			if (HasRecovered(this, curIdleAssoc)) {
-				CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
-
-			} else if (m_nPedState != PED_FIGHT) {
-				if (HasToCatchBreath(this, curIdleAssoc)) {
-					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
-
-				} else if (curIdleAssoc->animId != ANIM_STD_IDLE) {
-					CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
-				}
-			}
-			m_nMoveState = PEDMOVE_STILL;
+			StandIdle(this, curIdleAssoc);
 
 		} else {
 			if (curIdleAssoc) {
