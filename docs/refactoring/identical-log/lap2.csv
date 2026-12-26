@@ -3055,3 +3055,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPhysical::ProcessShiftSectorList,src/entities/PhysicalShift.cpp,refused,19.44.35230,d06a7ceb3560,src/entities/PhysicalShift.cpp:281 is outside functions and no plain declaration: struct CollidingPair
 2026-12-26,,E,CPhysical::ProcessShiftSectorList,src/entities/PhysicalShift.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CDamageManager::ApplyDamage,src/vehicles/DamageManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/ProjectileAdd.cpp:104 is outside functions and no plain declaration: struct RocketShot
+2026-12-26,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedAlignToCar.cpp:139 is outside functions and no plain declaration: struct CarToOpen
