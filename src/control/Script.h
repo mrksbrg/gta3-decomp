@@ -440,6 +440,7 @@ public:
 	int8 CreateObjectForCutscene();
 	int8 SetAnimOfCutsceneObject();
 	int8 ProcessCommands800To899(int32);
+	int8 CreateRandomChar();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();

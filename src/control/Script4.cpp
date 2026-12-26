@@ -100,6 +100,45 @@ TurnIntoMissionCar(CVehicle* pVehicle)
 	--CCarCtrl::NumRandomCars;
 }
 
+int8 CRunningScript::CreateRandomChar()
+{
+	CollectParameters(&m_nIp, 3);
+	CZoneInfo zoneinfo;
+	CTheZones::GetZoneInfoForTimeOfDay(&CWorld::Players[CWorld::PlayerInFocus].GetPos(), &zoneinfo);
+	int mi;
+	ePedType pedtype = PEDTYPE_COP;
+	int attempt = 0;
+	while (pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5) {
+		mi = CPopulation::ChooseCivilianOccupation(zoneinfo.pedGroup);
+		if (CModelInfo::GetModelInfo(mi)->GetRwObject())
+			pedtype = ((CPedModelInfo*)(CModelInfo::GetModelInfo(mi)))->m_pedType;
+		attempt++;
+	}
+	if (!CModelInfo::GetModelInfo(mi)->GetRwObject()) {
+		mi = MI_MALE01;
+		pedtype = ((CPedModelInfo*)(CModelInfo::GetModelInfo(mi)))->m_pedType;
+	}
+	CPed* ped = new CCivilianPed(pedtype, mi);
+	ped->CharCreatedBy = MISSION_CHAR;
+	ped->bRespondsToThreats = false;
+	ped->bAllowMedicsToReviveMe = false;
+	CVector pos = *(CVector*)&ScriptParams[0];
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	pos.z += 1.0f;
+	ped->SetPosition(pos);
+	ped->SetOrientation(0.0f, 0.0f, 0.0f);
+	CTheScripts::ClearSpaceForMissionEntity(pos, ped);
+	CWorld::Add(ped);
+	ped->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pos);
+	CPopulation::ms_nTotalMissionPeds++;
+	ScriptParams[0] = CPools::GetPedPool()->GetIndex(ped);
+	StoreParameters(&m_nIp, 1);
+	if (m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -976,43 +1015,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_CREATE_RANDOM_CHAR:
-	{
-		CollectParameters(&m_nIp, 3);
-		CZoneInfo zoneinfo;
-		CTheZones::GetZoneInfoForTimeOfDay(&CWorld::Players[CWorld::PlayerInFocus].GetPos(), &zoneinfo);
-		int mi;
-		ePedType pedtype = PEDTYPE_COP;
-		int attempt = 0;
-		while (pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5) {
-			mi = CPopulation::ChooseCivilianOccupation(zoneinfo.pedGroup);
-			if (CModelInfo::GetModelInfo(mi)->GetRwObject())
-				pedtype = ((CPedModelInfo*)(CModelInfo::GetModelInfo(mi)))->m_pedType;
-			attempt++;
-		}
-		if (!CModelInfo::GetModelInfo(mi)->GetRwObject()) {
-			mi = MI_MALE01;
-			pedtype = ((CPedModelInfo*)(CModelInfo::GetModelInfo(mi)))->m_pedType;
-		}
-		CPed* ped = new CCivilianPed(pedtype, mi);
-		ped->CharCreatedBy = MISSION_CHAR;
-		ped->bRespondsToThreats = false;
-		ped->bAllowMedicsToReviveMe = false;
-		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		pos.z += 1.0f;
-		ped->SetPosition(pos);
-		ped->SetOrientation(0.0f, 0.0f, 0.0f);
-		CTheScripts::ClearSpaceForMissionEntity(pos, ped);
-		CWorld::Add(ped);
-		ped->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pos);
-		CPopulation::ms_nTotalMissionPeds++;
-		ScriptParams[0] = CPools::GetPedPool()->GetIndex(ped);
-		StoreParameters(&m_nIp, 1);
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
-		return 0;
-	}
+		return CreateRandomChar();
 	case COMMAND_SET_CHAR_OBJ_STEAL_ANY_CAR:
 	{
 		CollectParameters(&m_nIp, 1);
