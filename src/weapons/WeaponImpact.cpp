@@ -372,6 +372,38 @@ FindSmokePosition(const CColPoint *point, const CVector *source, const CVector2D
 	return smokePos;
 }
 
+static void
+HurtPed(CWeapon *weapon, CPed *victimPed, CWeaponInfo *info, const BulletHit &hit)
+{
+	CVector pos = victimPed->GetPosition();
+
+	CVector2D posOffset(hit.source->x-pos.x, hit.source->y-pos.y);
+	int32 localDir = victimPed->GetLocalDirection(posOffset);
+
+	victimPed->ReactToAttack(hit.shooter);
+
+	if ( CannotFlinch(victimPed) )
+	{
+		victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+	}
+	else
+	{
+		if ( KnocksOver(weapon) )
+		{
+			PushOver(victimPed, posOffset, localDir);
+
+
+			victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+		}
+		else
+		{
+			FlinchWhenShot(victimPed, localDir, weapon);
+
+			victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+		}
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -399,33 +431,8 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 			{
 				if ( victimPed->DoesLOSBulletHitPed(*point) )
 				{
-					CVector pos = victimPed->GetPosition();
+					HurtPed(this, victimPed, info, { shooter, source, point, ahead });
 
-					CVector2D posOffset(source->x-pos.x, source->y-pos.y);
-					int32 localDir = victimPed->GetLocalDirection(posOffset);
-
-					victimPed->ReactToAttack(shooter);
-
-					if ( CannotFlinch(victimPed) )
-					{
-						victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
-					}
-					else
-					{
-						if ( KnocksOver(this) )
-						{
-							PushOver(victimPed, posOffset, localDir);
-
-
-							victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
-						}
-						else
-						{
-							FlinchWhenShot(victimPed, localDir, this);
-
-							victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
-						}
-					}
 
 					ReportShotPed(victimPed, victim, shooter);
 
