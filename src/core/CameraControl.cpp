@@ -549,6 +549,22 @@ UpdateFirstPersonMode(CCamera *cam, int16 &ReqMode)
 	ApplyFirstPersonUse(cam, ReqMode);
 }
 
+static void
+PlaceFixedCamForSniper(CCamera *camera, float fixedModeDist, float camAngle)
+{
+	// Find position
+	CEntity *entity;
+	CColPoint colPoint;
+	CVector fixedPos = camera->pTargetEntity->GetPosition();
+	fixedPos.x += fixedModeDist*Cos(camAngle);
+	fixedPos.y += fixedModeDist*Sin(camAngle);
+	fixedPos.z += 1.15f;
+	if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), fixedPos, colPoint, entity, true, false, false, true, false, true, true))
+		camera->SetCamPositionForFixedMode(colPoint.point, CVector(0.0f, 0.0f, 0.0f));
+	else
+		camera->SetCamPositionForFixedMode(fixedPos, CVector(0.0f, 0.0f, 0.0f));
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -982,17 +998,7 @@ CCamera::CamControl(void)
 						}
 						if(ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
 							if(!PlaceForFixedWhenSniperFound){
-								// Find position
-								CEntity *entity;
-								CColPoint colPoint;
-								CVector fixedPos = pTargetEntity->GetPosition();
-								fixedPos.x += fixedModeDist*Cos(camAngle);
-								fixedPos.y += fixedModeDist*Sin(camAngle);
-								fixedPos.z += 1.15f;
-								if(CWorld::ProcessLineOfSight(pTargetEntity->GetPosition(), fixedPos, colPoint, entity, true, false, false, true, false, true, true))
-									SetCamPositionForFixedMode(colPoint.point, CVector(0.0f, 0.0f, 0.0f));
-								else
-									SetCamPositionForFixedMode(fixedPos, CVector(0.0f, 0.0f, 0.0f));
+								PlaceFixedCamForSniper(this, fixedModeDist, camAngle);
 								PlaceForFixedWhenSniperFound = true;
 							}
 						}else
