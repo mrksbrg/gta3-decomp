@@ -553,3 +553,4 @@ lap2-551,src/peds/PedCloseCarDoor.cpp,smell smell CPed::PedAnimDoorCloseCB has s
 lap2-552,src/peds/PedAI.cpp,smell smell SelectClosestNodeForSeek is a complex method,2026-12-26 06:02,158aab94ad,9.24,1,2026-12-26 06:02,4b6aeab7bc,9.53,kept
 lap2-553,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-26 06:03,db4064d4e6,9.02,1,2026-12-26 06:03,965b04dba4,9.28,kept
 lap2-554,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoTankDoomAiming is deeply nested,2026-12-26 06:06,cc5e06df29,9.09,5,2026-12-26 06:07,c4410e40b1,9.38,kept
+lap2-555,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 06:07,65a71e455b,9.38,,,,,open
