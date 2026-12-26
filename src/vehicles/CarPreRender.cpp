@@ -571,6 +571,15 @@ ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 	}
 }
 
+static void
+RollOnWheel(CAutomobile *car, int i, float fwdSpeed, int drawParticles)
+{
+	if(Abs(fwdSpeed) > 5.0f)
+		car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles);
+	if(car->m_aWheelSkidmarkBloody[i])
+		LeaveSkidmark(car, i);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -636,10 +645,7 @@ CAutomobile::PreRender(void)
 					break;
 
 				default:
-					if(Abs(fwdSpeed) > 5.0f)
-						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
-					if(m_aWheelSkidmarkBloody[i])
-						LeaveSkidmark(this, i);
+					RollOnWheel(this, i, fwdSpeed, drawParticles);
 				}
 			}
 		}
