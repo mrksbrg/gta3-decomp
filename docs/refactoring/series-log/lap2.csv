@@ -563,4 +563,4 @@ lap2-561,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a complex 
 lap2-562,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has deep nesting,2026-12-26 06:23,a9019af6d4,8.08,2,2026-12-26 06:24,5651f558bc,8.25,kept
 lap2-563,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has deep nesting,2026-12-26 06:24,8e1900d5e2,8.25,1,2026-12-26 06:25,9e05377a5a,8.83,kept
 lap2-564,src/control/PathDisplay.cpp,smell smell CPathFind::DisplayPathData is a large method,2026-12-26 06:26,9282cfd712,9.4,3,2026-12-26 06:28,a51f6c0559,10.0,kept
-lap2-565,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 06:28,129a897a50,7.86,,,,,open
+lap2-565,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 06:28,129a897a50,7.86,1,2026-12-26 06:29,031d1d0650,7.94,kept
