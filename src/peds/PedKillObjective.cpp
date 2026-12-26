@@ -542,6 +542,16 @@ WaitsAfterLeavingCar(CPed *ped)
 	return false;
 }
 
+static bool
+FleesFromPlayersCops(CPed *ped)
+{
+	if (ShouldFleeFromPlayersCops(ped)) {
+		ped->SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
+		return true;
+	}
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -575,10 +585,8 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 	float wepRange = wepInfo->m_fRange;
 	float maxDistToKeep;
 	maxDistToKeep = GetDistanceToKeep(this, wepRange);
-	if (ShouldFleeFromPlayersCops(this)) {
-		SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
+	if (FleesFromPlayersCops(this))
 		return true;
-	}
 	if (m_pedInObjective->m_fHealth <= 0.0f) {
 		bObjectiveCompleted = true;
 		bScriptObjectiveCompleted = true;
