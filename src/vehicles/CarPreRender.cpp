@@ -335,6 +335,21 @@ LightsWayOfPlayer(CAutomobile *car, bool alarmOff)
 	return car == FindPlayerVehicle() && !alarmOff;
 }
 
+static void
+SwitchLightsOnOrOff(CAutomobile *car)
+{
+	bool shouldLightsBeOn = ShouldLightsBeOn(car);
+	if(MustSwitchLights(car, shouldLightsBeOn)){
+		if(car->GetStatus() == STATUS_ABANDONED){
+			// Turn off lights on abandoned vehicles only when we they're far away
+			if(car->bLightsOn &&
+			   Abs(TheCamera.GetPosition().x - car->GetPosition().x) + Abs(TheCamera.GetPosition().y - car->GetPosition().y) > 100.0f)
+				car->bLightsOn = false;
+		}else
+			car->bLightsOn = shouldLightsBeOn;
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -651,16 +666,7 @@ CAutomobile::PreRender(void)
 	// Process lights
 
 	// Turn lights on/off
-	bool shouldLightsBeOn = ShouldLightsBeOn(this);
-	if(MustSwitchLights(this, shouldLightsBeOn)){
-		if(GetStatus() == STATUS_ABANDONED){
-			// Turn off lights on abandoned vehicles only when we they're far away
-			if(bLightsOn &&
-			   Abs(TheCamera.GetPosition().x - GetPosition().x) + Abs(TheCamera.GetPosition().y - GetPosition().y) > 100.0f)
-				bLightsOn = false;
-		}else
-			bLightsOn = shouldLightsBeOn;
-	}
+	SwitchLightsOnOrOff(this);
 
 	// Actually render the lights
 	bool alarmOn = false;
