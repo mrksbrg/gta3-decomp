@@ -2441,6 +2441,22 @@ main(int argc, char *argv[])
 RwV2d leftStickPos;
 RwV2d rightStickPos;
 
+static void
+MoveSticks(CPad *pad)
+{
+	if ( Abs(leftStickPos.x)  > 0.3f )
+		pad->PCTempJoyState.LeftStickX	= (int32)(leftStickPos.x  * 128.0f);
+	
+	if ( Abs(leftStickPos.y)  > 0.3f )
+		pad->PCTempJoyState.LeftStickY	= (int32)(leftStickPos.y  * 128.0f);
+	
+	if ( Abs(rightStickPos.x) > 0.3f )
+		pad->PCTempJoyState.RightStickX = (int32)(rightStickPos.x * 128.0f);
+
+	if ( Abs(rightStickPos.y) > 0.3f )
+		pad->PCTempJoyState.RightStickY = (int32)(rightStickPos.y * 128.0f);
+}
+
 void CapturePad(RwInt32 padID)
 {
 	int8 glfwPad = -1;
@@ -2520,17 +2536,7 @@ void CapturePad(RwInt32 padID)
 		
 		CPad *pad = CPad::GetPad(bs.padID);
 
-		if ( Abs(leftStickPos.x)  > 0.3f )
-			pad->PCTempJoyState.LeftStickX	= (int32)(leftStickPos.x  * 128.0f);
-		
-		if ( Abs(leftStickPos.y)  > 0.3f )
-			pad->PCTempJoyState.LeftStickY	= (int32)(leftStickPos.y  * 128.0f);
-		
-		if ( Abs(rightStickPos.x) > 0.3f )
-			pad->PCTempJoyState.RightStickX = (int32)(rightStickPos.x * 128.0f);
-
-		if ( Abs(rightStickPos.y) > 0.3f )
-			pad->PCTempJoyState.RightStickY = (int32)(rightStickPos.y * 128.0f);
+		MoveSticks(pad);
 	}
 
 	_psHandleVibration();
