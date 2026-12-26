@@ -86,6 +86,25 @@ GetModelFromParam(int32 model)
 	return model;
 }
 
+int8 CRunningScript::SetCharHealth()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	if (ScriptParams[1]) {
+		pPed->m_fHealth = ScriptParams[1];
+	}
+	else if (pPed->bInVehicle) {
+		pPed->SetDead();
+		if (!pPed->IsPlayer())
+			pPed->FlagToDestroyWhenNextProcessed();
+	}
+	else {
+		pPed->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -420,23 +439,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_HEALTH:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		if (ScriptParams[1]) {
-			pPed->m_fHealth = ScriptParams[1];
-		}
-		else if (pPed->bInVehicle) {
-			pPed->SetDead();
-			if (!pPed->IsPlayer())
-				pPed->FlagToDestroyWhenNextProcessed();
-		}
-		else {
-			pPed->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
-		}
-		return 0;
-	}
+		return SetCharHealth();
 	case COMMAND_SET_CAR_HEALTH:
 	{
 		CollectParameters(&m_nIp, 2);
