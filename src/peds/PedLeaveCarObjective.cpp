@@ -33,6 +33,12 @@ LeaveVehicle(CPed *ped)
 		ped->SetExitCar(ped->m_pMyVehicle, 0);
 }
 
+static bool
+IsNotLeavingYet(CPed *ped)
+{
+	return ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN;
+}
+
 void
 CPed::LeaveCarWhenAllowed(void)
 {
@@ -43,7 +49,7 @@ CPed::LeaveCarWhenAllowed(void)
 				|| bBusJacked)
 #endif
 			) {
-			if (m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR && m_nPedState != PED_EXIT_TRAIN
+			if (IsNotLeavingYet(this)
 				&& (m_nPedType != PEDTYPE_COP
 #ifdef VC_PED_PORTS
 					|| m_pMyVehicle->IsBoat()
