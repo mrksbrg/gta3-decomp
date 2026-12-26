@@ -339,8 +339,8 @@ RememberCarThatHit(CPed *ped, CVehicle *car)
 		ped->m_pCollidingEntity = car;
 }
 
-void
-CPed::KillPedWithCar(CVehicle *car, float impulse)
+static void
+BeRunOver(CPed *ped, CVehicle *car, CVector &distVec)
 {
 	CVehicleModelInfo *vehModel;
 	CColModel *vehColModel;
@@ -348,6 +348,71 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 	PedNode nodeToDamage;
 	eWeaponType killMethod;
 
+	nodeToDamage = PED_TORSO;
+	killMethod = WEAPONTYPE_RAMMEDBYCAR;
+	uint8 randVal = CGeneral::GetRandomNumber() & 3;
+
+	LoseFooting(ped, car, damageDir);
+	vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex());
+	vehColModel = vehModel->GetColModel();
+	float carRightAndDistDotProd = DotProduct(distVec, car->GetRight());
+
+	if (car->GetModelIndex() == MI_TRAIN) {
+		killMethod = WEAPONTYPE_RUNOVERBYCAR;
+		nodeToDamage = PED_HEAD;
+		MoveWithCarAndSplatter(ped, car, damageDir);
+
+	// Car doesn't look to us
+	} else if (DotProduct(car->m_vecMoveSpeed, car->GetForward()) >= 0.0f){
+
+		if (0.99f * vehColModel->boundingBox.max.x < Abs(carRightAndDistDotProd)) {
+
+			// We're at the right of the car
+			nodeToDamage = FindArmHitByCar(carRightAndDistDotProd);
+
+			if (Abs(DotProduct(distVec, car->GetForward())) < 0.85f * vehColModel->boundingBox.max.y) {
+				killMethod = WEAPONTYPE_RUNOVERBYCAR;
+				MoveWithCarAndSplatter(ped, car, damageDir);
+
+			}
+		} else {
+			float carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
+
+			// carFrontAndDistDotProd <= 0.0 car looks to us
+			if (HitsFrontOfCar(carFrontAndDistDotProd, randVal)) {
+				killMethod = WEAPONTYPE_RUNOVERBYCAR;
+				nodeToDamage = PED_HEAD;
+				MoveWithCarAndSplatter(ped, car, damageDir);
+
+			} else {
+				nodeToDamage = PED_MID;
+				float pedJumpSpeedToReachHighestZ = FindSpeedToReachTop(ped, car, vehColModel);
+
+				// TODO: What are we doing down here?
+				float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
+
+				FindThrowDirection(car, distVec, damageDir, unknown);
+
+				ped->m_vecMoveSpeed = distVec;
+				TurnDamageAround(damageDir);
+
+				ThrowBonnet(car);
+			}
+		}
+	}
+
+	ReportHitAndRun(ped, car);
+
+	ePedPieceTypes pieceToDamage;
+	FindPieceToDamage(nodeToDamage, pieceToDamage);
+	ped->InflictDamage(car, killMethod, 1000.0f, pieceToDamage, damageDir);
+
+	StayUnderCar(ped, car, nodeToDamage);
+}
+
+void
+CPed::KillPedWithCar(CVehicle *car, float impulse)
+{
 	if (IsAlreadyFalling(this)) {
 		RememberCarThatHit(this, car);
 		return;
@@ -359,66 +424,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 	CVector distVec = GetPosition() - car->GetPosition();
 
 	if (IsRunOver(this, car, impulse)) {
-		nodeToDamage = PED_TORSO;
-		killMethod = WEAPONTYPE_RAMMEDBYCAR;
-		uint8 randVal = CGeneral::GetRandomNumber() & 3;
-
-		LoseFooting(this, car, damageDir);
-		vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex());
-		vehColModel = vehModel->GetColModel();
-		float carRightAndDistDotProd = DotProduct(distVec, car->GetRight());
-
-		if (car->GetModelIndex() == MI_TRAIN) {
-			killMethod = WEAPONTYPE_RUNOVERBYCAR;
-			nodeToDamage = PED_HEAD;
-			MoveWithCarAndSplatter(this, car, damageDir);
-
-		// Car doesn't look to us
-		} else if (DotProduct(car->m_vecMoveSpeed, car->GetForward()) >= 0.0f){
-
-			if (0.99f * vehColModel->boundingBox.max.x < Abs(carRightAndDistDotProd)) {
-
-				// We're at the right of the car
-				nodeToDamage = FindArmHitByCar(carRightAndDistDotProd);
-
-				if (Abs(DotProduct(distVec, car->GetForward())) < 0.85f * vehColModel->boundingBox.max.y) {
-					killMethod = WEAPONTYPE_RUNOVERBYCAR;
-					MoveWithCarAndSplatter(this, car, damageDir);
-
-				}
-			} else {
-				float carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
-
-				// carFrontAndDistDotProd <= 0.0 car looks to us
-				if (HitsFrontOfCar(carFrontAndDistDotProd, randVal)) {
-					killMethod = WEAPONTYPE_RUNOVERBYCAR;
-					nodeToDamage = PED_HEAD;
-					MoveWithCarAndSplatter(this, car, damageDir);
-
-				} else {
-					nodeToDamage = PED_MID;
-					float pedJumpSpeedToReachHighestZ = FindSpeedToReachTop(this, car, vehColModel);
-
-					// TODO: What are we doing down here?
-					float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
-
-					FindThrowDirection(car, distVec, damageDir, unknown);
-
-					m_vecMoveSpeed = distVec;
-					TurnDamageAround(damageDir);
-
-					ThrowBonnet(car);
-				}
-			}
-		}
-
-		ReportHitAndRun(this, car);
-
-		ePedPieceTypes pieceToDamage;
-		FindPieceToDamage(nodeToDamage, pieceToDamage);
-		InflictDamage(car, killMethod, 1000.0f, pieceToDamage, damageDir);
-
-		StayUnderCar(this, car, nodeToDamage);
+		BeRunOver(this, car, distVec);
 
 		distVec.Normalise();
 
