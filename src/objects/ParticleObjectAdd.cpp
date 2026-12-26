@@ -55,6 +55,19 @@ SetEffectRate(CParticleObject *pobj, uint8 numEffectCycles, uint8 skipFrames, in
 	pobj->m_nCreationChance  = creationChance;
 }
 
+static void
+MakeSteam(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_STEAM_NY;
+	pobj->m_nNumEffectCycles = 1;
+#ifdef PC_PARTICLE
+	pobj->m_nSkipFrames      = 3;
+#else
+	pobj->m_nSkipFrames      = 1;
+#endif
+	pobj->m_nCreationChance  = 8;
+}
+
 CParticleObject *
 CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
 {
@@ -95,14 +108,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 		{
 			case POBJECT_PAVEMENT_STEAM:
 			{
-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 3;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 8;
+				MakeSteam(pobj);
 				break;
 			}
 			
@@ -115,14 +121,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			
 			case POBJECT_WALL_STEAM:
 			{
-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 3;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 8;
+				MakeSteam(pobj);
 				break;
 			}
 			
@@ -135,14 +134,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			
 			case POBJECT_DARK_SMOKE:
 			{
-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 3;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 8;
+				MakeSteam(pobj);
 				pobj->m_Color            = CRGBA(16, 16, 16, 255);
 				break;
 			}
