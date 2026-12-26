@@ -131,11 +131,17 @@ FadeOutRunStops(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *c
 	}
 }
 
+static bool
+IsNoLongerSprinting(CAnimBlendAssociation *curSprintAssoc)
+{
+	return !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f;
+}
+
 static void
 StopSprintWhenTired(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc, CAnimBlendAssociation *curWalkStartAssoc)
 {
 	if (player->m_nMoveState == PEDMOVE_SPRINT) {
-		if (player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f))
+		if (player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || IsNoLongerSprinting(curSprintAssoc)))
 			player->m_nMoveState = PEDMOVE_STILL;
 
 		if (curWalkStartAssoc)
