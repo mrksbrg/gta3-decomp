@@ -254,6 +254,34 @@ AddFbiLight(CAutomobile *car)
 		CCoronas::UpdateCoronaCoors((uintptr)car + 21, pos, 50.0f, 0.0f);
 }
 
+static void
+ShowBrakeAndReversingLights(CAutomobile *car, CVehicleModelInfo *mi)
+{
+	CVector lightPos = mi->m_positions[CAR_POS_TAILLIGHTS];
+	CVector lightR = car->GetMatrix() * lightPos;
+	CVector lightL = lightR;
+	lightL -= car->GetRight()*2.0f*lightPos.x;
+
+	if(car->m_fBrakePedal > 0.0f || car->m_fGasPedal < 0.0f){
+		CVector lookVector = car->GetPosition() - TheCamera.GetPosition();
+		lookVector.Normalise();
+		float behindness = DotProduct(lookVector, car->GetForward());
+		if(behindness > 0.0f){
+			if(car->m_fGasPedal < 0.0f){
+				// reversing
+				ShowReversingLights(car, lightL, lightR);
+			}else{
+				// braking
+				ShowBrakeLights(car, lightL, lightR);
+			}
+		}else{
+			MoveTailLights(car, lightL, lightR);
+		}
+	}else{
+		MoveTailLights(car, lightL, lightR);
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -810,29 +838,7 @@ CAutomobile::PreRender(void)
 	}else if(GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED){
 		// Lights off
 
-		CVector lightPos = mi->m_positions[CAR_POS_TAILLIGHTS];
-		CVector lightR = GetMatrix() * lightPos;
-		CVector lightL = lightR;
-		lightL -= GetRight()*2.0f*lightPos.x;
-
-		if(m_fBrakePedal > 0.0f || m_fGasPedal < 0.0f){
-			CVector lookVector = GetPosition() - TheCamera.GetPosition();
-			lookVector.Normalise();
-			float behindness = DotProduct(lookVector, GetForward());
-			if(behindness > 0.0f){
-				if(m_fGasPedal < 0.0f){
-					// reversing
-					ShowReversingLights(this, lightL, lightR);
-				}else{
-					// braking
-					ShowBrakeLights(this, lightL, lightR);
-				}
-			}else{
-				MoveTailLights(this, lightL, lightR);
-			}
-		}else{
-			MoveTailLights(this, lightL, lightR);
-		}
+		ShowBrakeAndReversingLights(this, mi);
 	}
 	// end of lights
 	}
