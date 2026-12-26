@@ -139,6 +139,31 @@ SetLoopCountAndReverb(uint8 j, const tSound &active)
 	SampleManager.SetChannelReverbFlag(j, active.m_bReverb);
 }
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+SetStartPosition(tSound &sample, uint8 j, const CVector &position)
+{
+	float x;
+	float usedX;
+	float usedY;
+	float usedZ;
+
+	if (sample.m_bIs2D) {
+		SetXFromPan(sample, x);
+		usedX = x;
+		usedY = 0.0f;
+		usedZ = 0.0f;
+		sample.m_MaxDistance = 100000.0f;
+	} else {
+		usedX = position.x;
+		usedY = position.y;
+		usedZ = position.z;
+	}
+	SampleManager.SetChannel3DPosition(j, usedX, usedY, usedZ);
+	SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -148,13 +173,6 @@ cAudioManager::ProcessActiveQueues()
 
 	uint32 samplesPerFrame;
 	uint32 samplesToPlay;
-
-#ifdef EXTERNAL_3D_SOUND
-	float x;
-	float usedX;
-	float usedY;
-	float usedZ;
-#endif
 
 	uint8 vol;
 	uint8 emittingVol;
@@ -300,19 +318,7 @@ cAudioManager::ProcessActiveQueues()
 #endif
 							SetLoopCountAndReverb(j, m_asActiveSamples[j]);
 #ifdef EXTERNAL_3D_SOUND
-							if (m_asActiveSamples[j].m_bIs2D) {
-								SetXFromPan(m_asActiveSamples[j], x);
-								usedX = x;
-								usedY = 0.0f;
-								usedZ = 0.0f;
-								m_asActiveSamples[j].m_MaxDistance = 100000.0f;
-							} else {
-								usedX = position.x;
-								usedY = position.y;
-								usedZ = position.z;
-							}
-							SampleManager.SetChannel3DPosition(j, usedX, usedY, usedZ);
-							SampleManager.SetChannel3DDistances(j, m_asActiveSamples[j].m_MaxDistance, 0.25f * m_asActiveSamples[j].m_MaxDistance);
+							SetStartPosition(m_asActiveSamples[j], j, position);
 #endif
 							SampleManager.StartChannel(j);
 						}
