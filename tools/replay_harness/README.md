@@ -185,6 +185,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     (use it with 3000 frames). The world column also holds the doors that were chosen. 43 of 44 planted faults
     showed. This one did not, so no step may rest on it: that `CAutomobile::IsRoomForPedToLeaveCar` looks for a wall between
     the seat and the door;
+    `drift`: every 60 frames another speeder, reefer or predator is near the player's boat: with simple steering, at anchor,
+    on fire, smoking, falling from above, hit, wrecked or far away; every other time some of them lie on dry land. The
+    player's boat is hit too, and now and then the camera looks from above (use it with 3000 frames and `boat=ghost`).
+    62 of 64 planted faults showed. These two did not, so no step may rest on them: that `CBoat::ProcessControl` clears
+    `bIsInWater` when the boat is out of the water (`CPhysical::ProcessControl` has done so before), and the start value
+    of `splash1Size`;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
