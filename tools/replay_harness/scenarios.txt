@@ -213,3 +213,6 @@ freeroam,boat=ghost,drift
 # s120: texts on the screen in five languages until they have faded out, a script's picture, a hydrant hit twice.
 freeroam,armed,car=taxi,words
 # leave out: s120_seed2 s120_seed3
+# s121: people get out of coaches, vans and cars through every door, with another car beside it or not.
+freeroam,alight
+# leave out: s121_seed2 s121_seed3

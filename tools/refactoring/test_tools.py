@@ -3802,6 +3802,34 @@ C::Order(void)
             said = replayed.outside(old, replayed.without_plain_structs(old, "struct Box\n{\n\t%s\n};\n" % body + old, lambda n: False))
             self.assertEqual(said is None, fine, (body, said))
 
+    def test_a_struct_that_other_files_fill_in(self):
+        """`struct CollisionNoise` in AudioCollision.h: PhysicalSectorList.cpp writes it in its calls."""
+        import replayed
+        header = "struct Noise\n{\n\tCEntity *a;\n\tfloat power;\n};\n\nclass cAudio\n{\npublic:\n\tvoid Report(const Noise &noise, int n);\n};\n"
+        texts = {"a.h": header, "a.cpp": "void\ncAudio::Report(const Noise &noise, int n)\n{\n\tif(noise.power > 1.0f)\n\t\tQueue(noise.a, n);\n\tNext.Pass(noise, n);\n}\n",
+                 "b.cpp": "void\nHit(CEntity *a)\n{\n\tAudio.Report({ a, 1.0f }, 2);\n\tAudio.Report(Noise{ a, 1.0f }, 2);\n}\n"}
+        def go(f=None, a="", b="", before=(), library=""):  # noqa: E306
+            now = dict(texts)
+            if f:
+                self.assertEqual(now.get(f, a).count(a), 1, a)
+                now[f] = now.get(f, a).replace(a, b)
+            def git(*args):  # noqa: E306
+                return "\n".join(before) if "base" in args else "\n".join("tip:" + n for n in now if re.search(r"\bNoise\b", now[n]))
+            with mock.patch.object(replayed.guard, "git", git), mock.patch.object(replayed, "show", lambda tip, n: now[n]), mock.patch.object(replayed, "library_words", lambda: library):
+                return not replayed.used_elsewhere("Noise", "a.h", "tip", "base")
+        self.assertTrue(go())
+        self.assertTrue(go("c.h", "", "struct Noise;\nvoid Hear(const Noise &);\n"))
+        maker = go("a.h", "\tfloat power;\n", "\tfloat power;\n\tNoise(CEntity *e, float p) : a(e), power(p) { }\n")
+        self.assertTrue(maker)
+        self.assertFalse(go(before=["base:src/x.cpp"]), "the name is there already")
+        self.assertFalse(go(library="Matrix Noise V3d"), "a library has it")
+        for why, f, a, b in (("defined twice", "c.cpp", "", "struct Noise\n{\n\tint n;\n};\n"), ("a class of this name", "c.cpp", "", "class Noise\n{\n};\n"), ("a macro", "c.h", "", "#define Noise 3\n"), ("a macro with it", "c.h", "", "#define NOISY(x) Noise{ x, 1.0f }\n"),
+                             ("its size", "b.cpp", "2);\n}", "sizeof(Noise));\n}"), ("a parameter's size", "a.cpp", "Next.Pass(noise, n)", "Next.Pass(sizeof(noise), n)"), ("copied as memory", "a.cpp", "Next.Pass(noise, n)", "memcpy(gBuf, noise, n)"),
+                             ("its address", "a.cpp", "Next.Pass(noise, n)", "Next.Pass(&noise, n)"), ("a variable", "b.cpp", "{\n\tAudio.Report({", "{\n\tNoise loud;\n\tAudio.Report({"), ("a global variable", "c.cpp", "", "static Noise gNoise;\n"),
+                             ("a cast", "b.cpp", "2);\n}", "Get((Noise *)a));\n}"), ("may be changed", "a.h", "const Noise &noise", "Noise &noise"), ("a pointer", "a.h", "const Noise &noise", "const Noise *noise"), ("returned", "c.h", "", "Noise Make(int n);\n"),
+                             ("a base", "c.h", "", "struct Loud : Noise\n{\n};\n"), ("another name", "c.h", "", "typedef Noise Loud;\n"), ("copied", "a.cpp", "\tNext.Pass(noise, n)", "\tauto x = noise")):
+            self.assertFalse(go(f, a, b), why)
+
     def test_long_block_moves_out(self):
         """The block is longer than what stays above it: only its lines count as changed. A line that
         changed next to it does too, and so does one of two equal lines that went."""
@@ -4872,6 +4900,16 @@ class Reach(unittest.TestCase):
                             (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { int a; void f() { if(a) a = 1; } };\nvoid\nC::Draw")), "only store")):
             self.assertIn(why, " ".join(self.limits(*change)), change)
 
+    def test_limits_of_another_function_with_the_name(self):
+        """CWeaponEffects::MarkTarget, and the static MarkTarget(CPlayerPed *) of PlayerWeapon.cpp"""
+        five = "int a, int b, int c, int d, int e"
+        old = "struct S { int a, b, c, d, e; };\nvoid\nC::Mark(%s)\n{\n\tone(a);\n}\n\nstatic void\nMark(CPed *ped)\n{\n\tC::Mark(1, 2, 3, 4, 5);\n}\n\nvoid\nCPed::Aim(void)\n{\n\tMark(this);\n}\n" % five
+        go = lambda t: reach.limits([], texts={"a.cpp": (old, t)})  # noqa: E731
+        new = old.replace(five, "const S &s").replace("one(a)", "one(s.a)").replace("C::Mark(1, 2, 3, 4, 5)", "C::Mark({ 1, 2, 3, 4, 5 })")
+        self.assertEqual(go(new), [])
+        self.assertIn("still called with 5", " ".join(go(new.replace("C::Mark({ 1, 2, 3, 4, 5 })", "C::Mark(1, 2, 3, 4, 5)"))))
+        self.assertIn("still called with 2", " ".join(go(new.replace("Mark(this)", "Mark(this, 1)"))))
+
 
 class Enums(unittest.TestCase):
     OLD = "#include \"a.h\"\nvoid\nf(int s)\n{\n\tenum { NONE, OBJS = 4, LAST = OBJS };\n\tif(s == NONE)\n\t\tone(OBJS);\n}\n\nvoid\ng(void)\n{\n\ttwo();\n}\n"
@@ -5683,6 +5721,34 @@ class PackedArguments(unittest.TestCase):
         # what the values point to changes between the call and the use
         member = lambda t: t.replace("{ shooter, source", "{ m_pOwner, source").replace("Push(shooter", "Push(m_pOwner").replace("Mark(shooter", "Mark(m_pOwner")  # noqa: E731
         self.assertNotEqual(go(member(new), member(old)), [])
+
+    def test_a_text_in_quotes(self):
+        """`Read({ "data\\\\tracks.dat", &pNodes }, 3)`, from Train.cpp."""
+        import logic
+        import packed
+        old = "static void\nRead(Const char *filename, Node **nodes, int n)\n{\n\tLoad(filename, \"r\");\n\t*nodes = Make(n);\n}\n\nvoid\nInit(void)\n{\n" \
+              "\tRead(\"data\\\\a.dat\", &pNodes, 3);\n\tRead(\"data\\\\b, (c.dat\", &pNodes_S, 4);\n}\n"
+        new = "struct Track\n{\n\tConst char *filename;\n\tNode **nodes;\n};\n\n" + old.replace("Const char *filename, Node **nodes,", "const Track &track,").replace("Load(filename", "Load(track.filename") \
+            .replace("*nodes = Make", "*track.nodes = Make").replace('Read("data\\\\a.dat", &pNodes,', 'Read({ "data\\\\a.dat", &pNodes },').replace('Read("data\\\\b, (c.dat", &pNodes_S,', 'Read({ "data\\\\b, (c.dat", &pNodes_S },')
+        go = lambda t, was=old: logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (was, t)})  # noqa: E731
+        self.assertIn('Read("data\\\\a.dat", &pNodes, 3)', packed.unpacked({"a.cpp": (old, new)})["a.cpp"][1])
+        self.assertEqual(go(new), [])
+        for a, b in (("a.dat", "b.dat"), ("&pNodes }", "&pNodes_S }"), ('"data\\\\a.dat"', 'Name("data\\\\a.dat")'), ("Load(track.filename", 'Load("filename"'), ('"r"', '"w"')):
+            self.assertEqual(new.count(a), 1, a)
+            self.assertNotEqual(go(new.replace(a, b)), [], b)
+        # it could be written through, or its address compared
+        for a, b, now, then in (("Const char *filename", "char *filename", "Const char *filename", "char *filename"),
+                                ("\tLoad(filename", "\tif(filename == gLast)\n\t\treturn;\n\tLoad(filename", "\tLoad(track", "\tif(track.filename == gLast)\n\t\treturn;\n\tLoad(track"),
+                                ("Load(filename", "Load((char*)filename", "Load(track", "Load((char*)track")):
+            self.assertNotEqual(go(new.replace(now, then), old.replace(a, b)), [], b)
+        # a new helper
+        was = "void\nInit(Node *pNodes)\n{\n\tLoad(\"a.dat\", \"r\");\n\tMake(pNodes);\n}\n"
+        kind = "struct Track\n{\n\tconst char *name;\n\tNode *nodes;\n};\n\n"
+        now = kind + "static void\nRead(const Track &track)\n{\n\tLoad(track.name, \"r\");\n\tMake(track.nodes);\n}\n\nvoid\nInit(Node *pNodes)\n{\n\tRead({ \"a.dat\", pNodes });\n}\n"
+        self.assertEqual(go(now, was), [])
+        self.assertNotEqual(go(now.replace("a.dat", "b.dat"), was), [])
+        self.assertNotEqual(go(now.replace("const char *name", "char *name"), was), [])
+        self.assertNotEqual(go(now.replace("\tLoad(track", "\tif(track.name == gLast)\n\t\tReturn();\n\tLoad(track"), was.replace("\tLoad(", "\tif(\"a.dat\" == gLast)\n\t\tReturn();\n\tLoad(")), [])
 
     def test_another_function_of_this_name(self):
         """cDMAudio::Report calls cAudioManager::Report, and a file has its own Report()."""
