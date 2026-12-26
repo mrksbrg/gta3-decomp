@@ -335,6 +335,20 @@ FindSwappedBuilding(uint32 i, uint32 type, uint32 handle)
 	}
 }
 
+static void
+LoadInvisibilitySettings(uint8 *&buf)
+{
+	uint32 type, handle;
+
+	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
+		ReadSaveBuf(&type, buf);
+		ReadSaveBuf(&handle, buf);
+		FindInvisibleEntity(i, type, handle);
+		if (CTheScripts::InvisibilitySettingArray[i])
+			CTheScripts::InvisibilitySettingArray[i]->bIsVisible = false;
+	}
+}
+
 void CTheScripts::LoadAllScripts(uint8* buf, uint32 size)
 {
 	Init();
@@ -364,13 +378,7 @@ INITSAVEBUF
 		if (BuildingSwapArray[i].m_pBuilding)
 			BuildingSwapArray[i].m_pBuilding->ReplaceWithNewModel(BuildingSwapArray[i].m_nNewModel);
 	}
-	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
-		ReadSaveBuf(&type, buf);
-		ReadSaveBuf(&handle, buf);
-		FindInvisibleEntity(i, type, handle);
-		if (InvisibilitySettingArray[i])
-			InvisibilitySettingArray[i]->bIsVisible = false;
-	}
+	LoadInvisibilitySettings(buf);
 	bool tmpBool;
 	ReadSaveBuf(&tmpBool, buf);
 	script_assert(tmpBool == bUsingAMultiScriptFile);
