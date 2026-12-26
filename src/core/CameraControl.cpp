@@ -273,6 +273,17 @@ SwitchToMode(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
 }
 
 static bool
+IsFirstPersonOrRunaboutMode(int16 mode)
+{
+	return mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT;
+}
+
+static bool
 NeedsJumpCutToGarage(int16 mode, bool stairs)
 {
 	return mode == CCam::MODE_SNIPER ||
@@ -281,12 +292,7 @@ NeedsJumpCutToGarage(int16 mode, bool stairs)
 	       mode == CCam::MODE_M16_1STPERSON ||
 	       mode == CCam::MODE_TOP_DOWN_PED ||
 	       stairs ||
-	       mode == CCam::MODE_1STPERSON ||
-	       mode == CCam::MODE_SNIPER_RUNABOUT ||
-	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	       mode == CCam::MODE_1STPERSON_RUNABOUT;
+	       IsFirstPersonOrRunaboutMode(mode);
 }
 
 static bool
