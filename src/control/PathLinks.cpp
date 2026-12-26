@@ -567,22 +567,14 @@ IsOneWayRoad(CPathInfoForObject *objectpathinfo, int start, int j)
 	return objectpathinfo[start + j].numLeftLanes == 0 || objectpathinfo[start + j].numRightLanes == 0;
 }
 
-// Where a node stands in the table of the roads
-struct NodeInTable
-{
-	CPathInfoForObject *objectpathinfo;
-	int start;
-	int j;
-};
-
 static void
-KeepOneWayRoad(CTempNode *tempnodes, int nearestId, const NodeInTable &node)
+KeepOneWayRoad(CTempNode *tempnodes, int nearestId, CPathInfoForObject *objectpathinfo, int start, int j)
 {
 	if(HasLanesInBothDirections(tempnodes[nearestId]) &&
-	   IsOneWayRoad(node.objectpathinfo, node.start, node.j)){
+	   IsOneWayRoad(objectpathinfo, start, j)){
 		// why switch left and right here?
-		tempnodes[nearestId].numLeftLanes = node.objectpathinfo[node.start + node.j].numRightLanes;
-		tempnodes[nearestId].numRightLanes = node.objectpathinfo[node.start + node.j].numLeftLanes;
+		tempnodes[nearestId].numLeftLanes = objectpathinfo[start + j].numRightLanes;
+		tempnodes[nearestId].numRightLanes = objectpathinfo[start + j].numLeftLanes;
 	}
 }
 
@@ -706,7 +698,7 @@ AddRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEnd &en
 		MergeWithNearestNode(paths, tempnodes, end.nearestId, end.pos);
 		// do something when number of lanes doesn't agree
 		if(type == PATH_CAR)
-			KeepOneWayRoad(tempnodes, end.nearestId, { end.objectpathinfo, end.start, end.j });
+			KeepOneWayRoad(tempnodes, end.nearestId, end.objectpathinfo, end.start, end.j);
 	}
 }
 
