@@ -427,6 +427,38 @@ AddRandomGlitch(uint8 *messageBar, int size)
 	}
 }
 
+static void
+PickBusinessMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 7)
+		{
+		case 0:
+			message = "SHARES  UYE<10% DWD<20% NDWE>22% . . .   ";
+			break;
+		case 1:
+			message = "CRIME WAVE HITS LIBERTY CITY . . .   ";
+			break;
+		case 2:
+			message = "SHARES  OBR>29% MADD<76% LEZ<11% ADAMSKI>53% AAG>110%. . .   ";
+			break;
+		case 3:
+			message = FindTunnelMessage();
+			break;
+		case 4:
+			message = FindBridgeMessage();
+			break;
+		case 5:
+			message = FindTimeMessage();
+			break;
+		case 6:
+			PickLastBusinessMessage(message);
+			break;
+		}
+	}
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -449,33 +481,7 @@ void CScrollBar::Update()
 		switch (m_Type)
 		{
 		case SCROLL_BUSINESS:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 7)
-				{
-				case 0:
-					m_pMessage = "SHARES  UYE<10% DWD<20% NDWE>22% . . .   ";
-					break;
-				case 1:
-					m_pMessage = "CRIME WAVE HITS LIBERTY CITY . . .   ";
-					break;
-				case 2:
-					m_pMessage = "SHARES  OBR>29% MADD<76% LEZ<11% ADAMSKI>53% AAG>110%. . .   ";
-					break;
-				case 3:
-					m_pMessage = FindTunnelMessage();
-					break;
-				case 4:
-					m_pMessage = FindBridgeMessage();
-					break;
-				case 5:
-					m_pMessage = FindTimeMessage();
-					break;
-				case 6:
-					PickLastBusinessMessage(m_pMessage);
-					break;
-				}
-			}
+			PickBusinessMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_TRAFFIC:
 			PickTrafficMessage(previousMessage, m_pMessage);
