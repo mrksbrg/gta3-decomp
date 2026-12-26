@@ -211,6 +211,18 @@ IsSecondBigFile(int haveBigFile, uint32 size)
 	return haveBigFile && size > 200;
 }
 
+static bool
+MustBigModelWait(int32 ch, uint32 size)
+{
+	if(size > (uint32)CStreaming::ms_streamingBufferSize){
+		// Can only load big models on channel 0, and 1 has to be idle
+		if(ch == 1 || CStreaming::ms_channel[1].state != CHANNELSTATE_IDLE)
+			return true;
+		CStreaming::ms_bLoadingBigModel = true;
+	}
+	return false;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -242,12 +254,8 @@ CStreaming::RequestModelStream(int32 ch)
 		return;
 
 	ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size);
-	if(size > (uint32)ms_streamingBufferSize){
-		// Can only load big models on channel 0, and 1 has to be idle
-		if(ch == 1 || ms_channel[1].state != CHANNELSTATE_IDLE)
-			return;
-		ms_bLoadingBigModel = true;
-	}
+	if(MustBigModelWait(ch, size))
+		return;
 
 	// Load up to 4 adjacent files
 	haveBigFile = 0;
