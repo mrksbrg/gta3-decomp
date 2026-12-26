@@ -419,6 +419,15 @@ StopAttackAfterFiring(CAnimBlendAssociation *weaponAnimAssoc, float delayBetween
 }
 
 static void
+RepeatSecondAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon, int32 weaponAnim)
+{
+	if (weaponAnim == ourWeapon->m_Anim2ToPlay)
+		weaponAnimAssoc->SetCurrentTime(0.1f);
+	else
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
+}
+
+static void
 RepeatAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
 {
 	int32 weaponAnim = weaponAnimAssoc->animId;
@@ -429,10 +438,7 @@ RepeatAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo 
 			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
 		}
 	} else {
-		if (weaponAnim == ourWeapon->m_Anim2ToPlay)
-			weaponAnimAssoc->SetCurrentTime(0.1f);
-		else
-			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
+		RepeatSecondAttackAnim(ped, weaponAnimAssoc, ourWeapon, weaponAnim);
 	}
 }
 
