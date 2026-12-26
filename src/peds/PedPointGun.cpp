@@ -329,6 +329,15 @@ GetPointBlankDistance(CPed *ped)
 	return pbDistance;
 }
 
+static uint8
+GetPointBlankStatus(CPed *pedToVerify, CPed *nearPed)
+{
+	if (pedToVerify == nearPed)
+		return POINT_BLANK_FOR_WANTED_PED;
+	else
+		return POINT_BLANK_FOR_SOMEONE_ELSE;
+}
+
 uint8
 CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 {
@@ -352,10 +361,7 @@ CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 		if (!(neededTurn < CAN_SEE_ENTITY_ANGLE_THRESHOLD))
 			continue;
 
-		if (pedToVerify == nearPed)
-			return POINT_BLANK_FOR_WANTED_PED;
-		else
-			return POINT_BLANK_FOR_SOMEONE_ELSE;
+		return GetPointBlankStatus(pedToVerify, nearPed);
 	}
 	return NO_POINT_BLANK_PED;
 }
