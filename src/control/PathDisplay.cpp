@@ -77,6 +77,42 @@ DisplayCarPaths(CPathFind *paths, const CVector &pos, float maxDist)
 	}
 }
 
+static void
+DisplayCarPathLinks(CPathFind *paths, const CVector &pos, float maxDist)
+{
+	int i, j, k;
+
+	for(i = 0; i < paths->m_numCarPathLinks; i++){
+		CVector2D n1_2d = paths->m_carPathLinks[i].GetPosition();
+		if((n1_2d - pos).MagnitudeSqr() > SQR(maxDist))
+			continue;
+
+		int ni = paths->m_carPathLinks[i].pathNodeIndex;
+		CVector pn1 = paths->m_pathNodes[ni].GetPosition();
+		pn1.z += 0.3f;
+		CVector n1(n1_2d.x, n1_2d.y, pn1.z);
+		n1.z += 0.3f;
+
+		// Draw car node itself
+		DrawCarPathLink(paths, n1, pn1, i);
+
+		for(j = 0; j < paths->m_pathNodes[ni].numLinks; j++){
+			k = paths->m_carPathConnections[paths->m_pathNodes[ni].firstLink + j];
+			CVector2D n2_2d = paths->m_carPathLinks[k].GetPosition();
+			int nk = paths->m_carPathLinks[k].pathNodeIndex;
+			CVector pn2 = paths->m_pathNodes[nk].GetPosition();
+			pn2.z += 0.3f;
+			CVector n2(n2_2d.x, n2_2d.y, pn2.z);
+			n2.z += 0.3f;
+
+			// Draw links to neighbours
+			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
+				n2.x, n2.y, n2.z,
+				0xFF00FFFF, 0xFF00FFFF);
+		}
+	}
+}
+
 void
 CPathFind::DisplayPathData(void)
 {
@@ -93,35 +129,7 @@ CPathFind::DisplayPathData(void)
 
 	// Render car path nodes
 	if(gbShowCarPathsLinks)
-	for(i = 0; i < m_numCarPathLinks; i++){
-		CVector2D n1_2d = m_carPathLinks[i].GetPosition();
-		if((n1_2d - pos).MagnitudeSqr() > SQR(maxDist))
-			continue;
-
-		int ni = m_carPathLinks[i].pathNodeIndex;
-		CVector pn1 = m_pathNodes[ni].GetPosition();
-		pn1.z += 0.3f;
-		CVector n1(n1_2d.x, n1_2d.y, pn1.z);
-		n1.z += 0.3f;
-
-		// Draw car node itself
-		DrawCarPathLink(this, n1, pn1, i);
-
-		for(j = 0; j < m_pathNodes[ni].numLinks; j++){
-			k = m_carPathConnections[m_pathNodes[ni].firstLink + j];
-			CVector2D n2_2d = m_carPathLinks[k].GetPosition();
-			int nk = m_carPathLinks[k].pathNodeIndex;
-			CVector pn2 = m_pathNodes[nk].GetPosition();
-			pn2.z += 0.3f;
-			CVector n2(n2_2d.x, n2_2d.y, pn2.z);
-			n2.z += 0.3f;
-
-			// Draw links to neighbours
-			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-				n2.x, n2.y, n2.z,
-				0xFF00FFFF, 0xFF00FFFF);
-		}
-	}
+		DisplayCarPathLinks(this, pos, maxDist);
 
 	// Render ped path nodes
 	if(gbShowPedPaths)
