@@ -578,3 +578,4 @@ lap2-576,src/entities/PhysicalSectors.cpp,smell smell CPhysical::RemoveAndAdd is
 lap2-577,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is a large method,2026-12-26 09:04,77248ae4fe,7.47,0,2026-12-26 09:06,dcfabe687f,7.47,undone
 lap2-578,src/peds/PedFight.cpp,smell smell CPed::Fight is a complex method,2026-12-26 09:06,91289a66f8,7.62,3,2026-12-26 09:07,3f2c9ec2f1,8.11,kept
 lap2-579,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is a large method,2026-12-26 09:16,7c06fd707a,8.59,2,2026-12-26 09:18,e7e876cb01,8.66,kept
+lap2-580,src/peds/PedDamage.cpp,smell smell the animation of a hit on the floor is chosen twice,2026-12-26 09:19,65c7ae3790,5.95,,,,,open
