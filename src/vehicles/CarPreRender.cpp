@@ -366,6 +366,29 @@ ShowTaxiSign(CAutomobile *car)
 }
 
 static void
+LightWayOfPlayer(CAutomobile *car)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
+	   car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+		CPointLights::AddLight(CPointLights::LIGHT_DIRECTIONAL, car->GetPosition(), car->GetForward(),
+			20.0f, 1.0f, 1.0f, 1.0f,
+			FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.45f) ? CPointLights::FOG_NORMAL : CPointLights::FOG_NONE,
+			false);
+	CVector pos = car->GetPosition() - 4.0f*car->GetForward();
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
+	   car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+		if(car->m_fBrakePedal > 0.0f)
+			CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
+				10.0f, 1.0f, 0.0f, 0.0f,
+				CPointLights::FOG_NONE, false);
+		else
+			CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
+				7.0f, 0.6f, 0.0f, 0.0f,
+				CPointLights::FOG_NONE, false);
+	}
+}
+
+static void
 ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 {
 	// Process lights
@@ -545,24 +568,7 @@ ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 		}
 
 		if(LightsWayOfPlayer(car, alarmOff)){
-			if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
-			   car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-				CPointLights::AddLight(CPointLights::LIGHT_DIRECTIONAL, car->GetPosition(), car->GetForward(),
-					20.0f, 1.0f, 1.0f, 1.0f,
-					FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.45f) ? CPointLights::FOG_NORMAL : CPointLights::FOG_NONE,
-					false);
-			CVector pos = car->GetPosition() - 4.0f*car->GetForward();
-			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
-			   car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
-				if(car->m_fBrakePedal > 0.0f)
-					CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
-						10.0f, 1.0f, 0.0f, 0.0f,
-						CPointLights::FOG_NONE, false);
-				else
-					CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
-						7.0f, 0.6f, 0.0f, 0.0f,
-						CPointLights::FOG_NONE, false);
-			}
+			LightWayOfPlayer(car);
 		}
 	}else if(car->GetStatus() != STATUS_ABANDONED && car->GetStatus() != STATUS_WRECKED){
 		// Lights off
