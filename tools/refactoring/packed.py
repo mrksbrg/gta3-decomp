@@ -19,11 +19,14 @@ function, are still changed places there. unpacked() does this for a function if
     `IsOutside(pPed->GetPosition(), CVector2D(x, y))`, if the packed values are numbers and variables of the calling
     function that nobody else can reach: see untouchable().
 
+Another function may have the same last name, such as cDMAudio::ReportCollision and cAudioManager::ReportCollision: see owner().
+
 A function that is passed on by name, a macro with a call, a default argument: the text stays as it is, and logic.py
 says that it cannot follow it. The compiler finds the callers that the step forgot.
 """
 
 import collections
+import functools
 import re
 
 import cppscan
@@ -92,6 +95,19 @@ def struct(text, m):
     return own, order
 
 
+def structs(texts):
+    """{name: struct()} of those that these texts define once, that hold their fields and do nothing else"""
+    out, found = {}, collections.Counter()
+    for t in texts:
+        for m in re.finditer(r"\bstruct\s+(%s)\s*\{" % NAME, cppscan.blank(t or "")):
+            found[m.group(1)] += 1
+            try:
+                out[m.group(1)] = struct(t, m)
+            except (ValueError, IndexError):
+                out[m.group(1)] = None
+    return {k: v for k, v in out.items() if v and found[k] == 1}
+
+
 def heads(seen, short):
     """[(where the arguments start, where they end, is it a definition?)] of a function's heads, not its calls."""
     out = []
@@ -153,12 +169,53 @@ def written(text, a, b, name, kinds):
     return given if all(only_value(g) for g in given) else None
 
 
-def function(texts, name, kinds):
-    """{file: text} with the arguments of this function back in its heads, its body and its calls, or None."""
-    short, out = name.split("::")[-1], {}
-    was, now = [[(f, g) for f, t in texts.items() for g in splits.functions(t[side] or "") if g.name == name] for side in (0, 1)]
-    if len(was) != 1 or len(now) != 1 or any(g.name != name and g.name.split("::")[-1] == short for t in texts.values() for s in t for g in splits.functions(s or "")):
+@functools.lru_cache(None)
+def functions_with_places(seen):
+    return [(g, seen.find(g.text)) for g in splits.functions(seen) if seen.count(g.text) == 1]
+
+
+def around(seen, at):
+    """The class, or the class of the member function, that the place is in, or ""."""
+    for g, i in functions_with_places(seen):
+        if i <= at < i + len(g.text) and "::" in g.name:
+            return g.name.rsplit("::", 1)[0]
+    home = ""
+    for m in re.finditer(r"\b(?:class|struct)\s+(%s)\b[^;{}()]*\{" % NAME, seen[:at]):
+        if fields.closing(seen, m.end() - 1) > at:
+            home = m.group(1)
+    return home
+
+
+def owner(seen, at, is_head, classes, find):
+    """The class of the function whose last name stands at this place: "" for none, None if that is not certain. `classes`:
+    those of all functions of this name that the step's files have, `find`: name -> {file: text} for those that say it."""
+    said = re.search(r"((?:%s\s*::\s*)+)$" % NAME, seen[:at])
+    if said:
+        return re.sub(r"\s+", "", said.group(1))[:-2]
+    if is_head:
+        return around(seen, at)
+    through = re.search(r"(?<![\w.>)\]])(%s)\s*\.\s*$" % NAME, seen[:at])
+    if through:  # of a global object
+        types = {m.group(1) for t in find(through.group(1)).values() for m in re.finditer(r"\bextern\s+(%s)\s+%s\s*;" % (NAME, through.group(1)), cppscan.blank(t))}
+        again = re.search(r"(?<!\bextern )\b(?!(?:return|else|extern)\b)%s[\s*&]+%s\s*[;=,)({\[]" % (NAME, through.group(1)), seen)
+        return types.pop() if len(types) == 1 and not again else None
+    if re.search(r"(?:\.|->)\s*$", seen[:at]):
         return None
+    here = around(seen, at)
+    return here if here in classes else "" if classes == {""} else None
+
+
+def function(texts, name, kinds, find=lambda n: {}):
+    """{file: text} with the arguments of this function back in its heads, its body and its calls, or None. Another
+    function may have the same last name, if each place says which of the two it is, by its class or by the number of arguments."""
+    short, out = name.split("::")[-1], {}
+    mine = name.rpartition("::")[0]
+    same = {(g.name, side) for t in texts.values() for side in (0, 1) for g in splits.functions(t[side] or "") if g.name.split("::")[-1] == short}
+    classes, alone = {n.rpartition("::")[0] for n, _ in same}, len({n for n, _ in same}) == 1
+    was, now = [[(f, g) for f, t in texts.items() for g in splits.functions(t[side] or "") if g.name == name] for side in (0, 1)]
+    if len(was) != 1 or len(now) != 1:
+        return None
+    counts = {len(parameters(h) or []) if h.strip() not in ("", "void") else 0 for t in texts.values() for h in others_heads(cppscan.blank(t[1] or ""), short, mine)}
     texts_of_head = []
     for _, g in (was[0], now[0]):
         seen = cppscan.blank(g.text)
@@ -174,11 +231,14 @@ def function(texts, name, kinds):
     for f, (_, text) in texts.items():
         seen, changes, done = cppscan.blank(text or ""), [], []
         for start, end, definition in heads(seen, short):
-            mine = seen[start:end]
-            if definition or parameters(mine) == new:
+            if owner(seen, re.search(r"%s\s*\($" % re.escape(short), seen[:start]).start(), True, classes, find) != mine:
+                done.append((start, end))
+                continue
+            head = seen[start:end]
+            if definition or parameters(head) == new:
                 changes.append((start, end, ", ".join("%s %s" % p for p in old)))
             else:  # a prototype may leave the names out
-                kinds_only = [re.sub(r"\s*([*&])\s*", r" \1", " ".join(p.split())).strip() for p in mine.split(",")]
+                kinds_only = [re.sub(r"\s*([*&])\s*", r" \1", " ".join(p.split())).strip() for p in head.split(",")]
                 if kinds_only != [k for k, _ in new]:
                     return None
                 changes.append((start, end, ", ".join(k for k, _ in old)))
@@ -193,6 +253,16 @@ def function(texts, name, kinds):
             first = m.end() + p.end()
             last = fields.closing(seen, first - 1)
             args = fields.arguments(seen, first, last)
+            whose = owner(seen, m.start(), False, classes, find)
+            if whose is None and not alone:
+                if len(args) == len(new) and len(new) not in counts:
+                    whose = mine
+                elif len(args) != len(new) and len(args) in counts:
+                    whose = "another"
+                else:
+                    return None
+            if whose is not None and whose != mine:
+                continue
             if len(args) != len(new):
                 return None
             values, plain, others = [None] * len(old), [], []
@@ -240,7 +310,14 @@ def function(texts, name, kinds):
     return out
 
 
-def unpacked(texts):
+def others_heads(seen, short, mine):
+    """The parameters of the functions with this last name that are not of the class `mine`."""
+    for start, end, _ in heads(seen, short):
+        if owner(seen, re.search(r"%s\s*\($" % re.escape(short), seen[:start]).start(), True, (), None) != mine:
+            yield seen[start:end]
+
+
+def unpacked(texts, find=lambda n: {}):
     """{file: (before, after)} -> the same, with the arguments back in every function where that is certain."""
     kinds, all_before = {}, "\n".join(cppscan.blank(b or "") for b, _ in texts.values())
     if any(re.search(r"\bCVector2D\b", a or "") for _, a in texts.values()):
@@ -264,7 +341,7 @@ def unpacked(texts):
     names = sorted({g.name for _, a in texts.values() for g in splits.functions(a or "") if word.search(cppscan.blank(g.text).split("{")[0])})
     for name in names:
         try:
-            got = function(texts, name, kinds)
+            got = function(texts, name, kinds, find)
         except (ValueError, IndexError, StopIteration, AttributeError):
             got = None
         if got:

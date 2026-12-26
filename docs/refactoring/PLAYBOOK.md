@@ -352,6 +352,10 @@ only stores; if the function reads single fields of it (`pos.x`, never `pos` as 
 `CVector2D(a, b)` or `{ a, b }`; and if no argument of the call changes a variable or calls more than `Abs`, `Min`, `Sin`,
 `SCREEN_SCALE_X` and the like. One other argument may call anything if the packed values are numbers and plain variables of the
 caller whose address nobody takes. The fields have the names of the old arguments, or stand in their order, with exactly their types.
+Another function may have the same last name (`cDMAudio::ReportCollision`, `cAudioManager::ReportCollision`) if each call says which one
+it means: by its class, by a global object with one `extern` declaration, or by a number of arguments that only one of them has.
+A **new** helper of Recipe C or E may get such a struct, too: `HitObject(victim, { shooter, source, point })`. `logic.py` reads
+`hit.point` in it as `point`, under the same conditions, and the helper may hand the whole struct on to another one.
 
 **Callers that no test protects.** Most callers are in files that were never mutation-tested.
 Such a caller may still change if only its call changes and exactly that call was tested:
@@ -586,6 +590,9 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
   the clang build crash while the Windows code stayed the same. Leave the reading of `x` where it was,
   hand it over by reference, or set it first. The same goes for `return x;` in a new helper. That an
   earlier step already hands it to a helper of the same file is no excuse. (`unset.py`; Windows only.)
+  A variable of `checked-variables.csv` may go to a new helper by value, as a plain argument of a call that is a statement of its own,
+  if the function is what it was with the helper written out there, and if the variable was read before in every case that comes
+  to the call, or is the first thing that the helper reads. The step then rests on replayed lines or on the put back code, as others do.
 - **A computer without the compiler** commits such steps as `Evidence: identical code, pending`.
   `gate.py range` and `identical.py range` on a Windows computer check them and list the ones to
   revert.
@@ -909,3 +916,7 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 11:30 | win | A kind of evidence for steps that nothing proves, **switched off** (`unproven.py`, `argmap.py`, see "Not proven"). | With the switch off every such step is refused, by `step.py` and in a round. Planted with the switch on: a changed number, a lost line, a turned condition, a call moved out of its `if`, a call left out: each has to be read by eye or is refused; an unset variable, another order of calls or random numbers, and a helper that changes its own copy stay refused. `argmap.py` was tried on 146 functions of the game whose arguments a script packed: all right as they were, and two swapped arguments were refused in each of the 139 that some call gives two different values. |
 | 2026-12-26 14:55 | win | Recipe S: a table of structs that hold only numbers may be shared, too (`splits.py`, "A `static` variable that both files need"). | Asked for by lane mac. Tried on `aVehicleSettings` in `AudioLogicVehicle.cpp`, with the siren in a new file: every function and every byte of the table is the same. Refused in the tests: a changed number, a table that is not const, a pointer, a class or a constructor among the fields, a type nobody finds, an address taken or compared. |
 | 2026-12-26 14:55 | win | `checked-variables.csv` has a column `scope`. `block`: the reason needs no more than the block that declares the variable, so the rest of the function may change (`unset.py`). | The Windows compiler warns of `car` in one case of `CRunningScript::ProcessCommands900To999`, and four steps that moved other cases were refused in a round. The Mac's compiler does not give this warning. `car` is unset only for a bike, and the game has none. |
+| 2026-12-26 15:30 | win | Recipe A: `packed.py` tells functions with the same last name apart by their class. | Asked for by lane lap2 (`MarkTarget`, `ReportCollision`). Refused if a call does not say whose function it is. Planted: values swapped in the call, in either body, the other class called, a local variable with the name of the global object. |
+| 2026-12-26 15:30 | win | Recipes C and E: a new helper may get a struct that the call writes there and then (`logic.py`). | Asked for by lane lap2 for `WeaponImpact.cpp`. Planted: 14 faults, such as another field, fields in another order, a constructor that mixes them up, a value that calls or sets something, the struct's address. |
+| 2026-12-26 15:30 | win | Checked variables: a new helper may get one by value (`unset.py`). | Asked for by lane lap2 for `nearPed` in `CPed::FightStrike`. Refused if it was read in some cases only, if the helper reads it earlier than the code before, and if a function that may take it by reference would now set the helper's copy. |
+| 2026-12-26 15:30 | win | `DoBulletImpact`: the driver takes both signatures, so the driver stays closed. | A changed call in a lane's own commit would be lost, as every round plays with the driver of the shared branch. Besides the old one it takes `DoBulletImpact(victim, { shooter, source, target, point, ahead })`. For another function the lane asks first. |

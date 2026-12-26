@@ -573,6 +573,29 @@ def put(tree, places):
     return tree
 
 
+def single_fields(tree, p, names):
+    """The tokens or statements with `p.field` as a variable of its own, `names[field]`, and p, handed on as a whole, as `{ all of them }`."""
+    if isinstance(tree, list) and (not tree or isinstance(tree[0], str)):
+        out, i = [], 0
+        while i < len(tree):
+            x = tree[i]
+            if x != p:
+                out.append(x)
+                i += 1
+            elif tree[i + 1:i + 2] == ["."] and tree[i + 2] in names and tree[i + 3:i + 4] != ["("] and not (tree[i - 1:i] == ["&"] and (i == 1 or tree[i - 2] in UNARY_BEFORE)):
+                out.append(like(names[tree[i + 2]], x))
+                i += 3
+            elif i and tree[i - 1] in ("(", ",") and tree[i + 1:i + 2] in ([")"], [","]):
+                out += ["{"] + [y for n in names.values() for y in (like(n, x), ",")][:-1] + ["}"]
+                i += 1
+            else:
+                raise Unreadable("%s is used in another way than by its fields" % p.split("#")[0])
+        return out
+    if isinstance(tree, (list, tuple)):
+        return type(tree)(single_fields(x, p, names) for x in tree)
+    return tree
+
+
 UNARY_BEFORE = ("(", ",", "=", "[", "{", "!", "~", "-", "+", "*", "/", "&&", "||", "?", ":", "==", "!=", "<", ">", "<=", ">=", "&", "return", "++", "--",
                 "+=", "-=", "*=", "/=", "|=", "&=", "^=")
 
@@ -660,7 +683,8 @@ def sets_it(t, x):
 class Graph:
     """The graph of a function. `helpers`: {short name: Known} of the functions to fill in."""
 
-    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset()):
+    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset(), structs=None):
+        self.structs = structs or {}
         self.safe, self.steady = safe, set()  # steady: see paired()
         self.macros = macros or {}  # of the file (early.py)
         self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
@@ -792,8 +816,33 @@ class Graph:
                 return a, e, h, given, x
         return None
 
+    def without_structs(self, h, given):
+        """The helper and its arguments, with a parameter for each field of a struct that the call writes there and then: `{ a, b }`
+        or `Hit(a, b)`. The struct only stores, so each field is a copy, as a parameter by value is. None of the values may do anything."""
+        for k, ((p, kind), g) in enumerate(zip(h.parameters, given)):
+            t = [x for x in kind.split() if x not in ("const", "struct")]
+            if p is None or t[:1] == [] or t[0] not in self.structs or not (t[1:] == [] or t[1:] == ["&"] and "const" in kind.split()):
+                continue
+            own, order = self.structs[t[0]]
+            values = list(g[1:]) if g[0] == t[0] and len(g) > 1 else list(g)
+            if values[0] != ("{" if order is None else "(") or end_of(values, 0) != len(values) - 1 or order is not None and g[0] != t[0]:
+                continue
+            values = split(values[1:-1], ",")
+            if len(values) != len(own) or not all(v and packed.only_value(" ".join(x.split("#")[0] if local(x) else x for x in v)) for v in values):
+                raise Unreadable("%s is not given plain values for each field of %s" % (h.name, t[0]))
+            values = values if order is None else [values[order.index(i)] for i in range(len(own))]
+            names_ = collections.OrderedDict((n, "%s_%s#%d" % (p.split("#")[0], n, next(self.number))) for _, n in own)
+            kinds = [" ".join(SAME.get(x, x) for x in TOKEN.findall(c) if x not in ("const", "struct", "class", "enum")) for c, _ in own]
+            types = {x: v for x, v in h.types.items() if x != p}
+            types.update(zip(names_.values(), kinds))
+            h = h._replace(parameters=h.parameters[:k] + list(zip(names_.values(), kinds)) + h.parameters[k + 1:], types=types,
+                           refs=frozenset(h.refs) - {p}, body=single_fields(h.body, p, names_))
+            return self.without_structs(h, given[:k] + values + given[k + 1:])
+        return h, given
+
     def bound(self, h, given):
         """(body, [statements that set the parameters]) of a helper for one call"""
+        h, given = self.without_structs(h, given)
         mark = ".%d" % next(self.number)
         body, places, first = fresh(h.body, mark), {}, []
         self.types.update((k + mark, v) for k, v in h.types.items())
@@ -1399,7 +1448,7 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
     whole, macros, read_ = collections.defaultdict(list), collections.defaultdict(list), []
     given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
-    given = packed.unpacked(given)
+    given = packed.unpacked(given, (lambda n: {}) if alone or texts_of else lambda n: splits.grep(n, tip))
     for f in files:
         for out in (old, new):
             text = given[f][out is new]
@@ -1413,6 +1462,7 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
                 out[f, g.name, replayed.signature(g)] = g
     source = early.Source(tip, read_)
     arrays = {f: [source.arrays_in(t) for t in read_[2 * i:2 * i + 2]] for i, f in enumerate(files)}
+    plain = [packed.structs(read_[i::2]) for i in (0, 1)]
     texts = lambda fs: collections.Counter((k[1], k[2], g.text) for k, g in fs.items())  # noqa: E731
     was, now = texts(old), texts(new)
     a = {k: g for k, g in old.items() if not now[k[1], k[2], g.text]}
@@ -1470,7 +1520,7 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
             name = lambda x: x.split("#")[0]  # noqa: E731
             same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
         try:
-            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0], safe), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1], safe)
+            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0], safe, plain[0]), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1], safe, plain[1])
             met_by, ways = [], []
             d = compare(x, y, same, safe, met_by, ways if lines is not None else None)
         except (Unreadable, RecursionError, IndexError, ValueError) as e:
