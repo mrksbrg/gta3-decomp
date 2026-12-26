@@ -524,13 +524,19 @@ UpdateWheelTimer(CAutomobile *car, int i)
 	}
 }
 
+struct CSpringContacts
+{
+	CVector *springDirections;
+	CVector *contactPoints;
+};
+
 static void
-FindSpringDirection(CAutomobile *car, CColModel *colModel, int i, CVector *springDirections, CVector *contactPoints)
+FindSpringDirection(CAutomobile *car, CColModel *colModel, int i, const CSpringContacts &springs)
 {
 	if(car->m_aSuspensionSpringRatio[i] < 1.0f){
-		contactPoints[i] = car->m_aWheelColPoints[i].point - car->GetPosition();
-		springDirections[i] = Multiply3x3(car->GetMatrix(), colModel->lines[i].p1 - colModel->lines[i].p0);
-		springDirections[i].Normalise();
+		springs.contactPoints[i] = car->m_aWheelColPoints[i].point - car->GetPosition();
+		springs.springDirections[i] = Multiply3x3(car->GetMatrix(), colModel->lines[i].p1 - colModel->lines[i].p0);
+		springs.springDirections[i].Normalise();
 	}
 }
 
@@ -808,7 +814,7 @@ CAutomobile::ProcessControl(void)
 			}
 
 			// get points and directions if spring is compressed
-			FindSpringDirection(this, colModel, i, springDirections, contactPoints);
+			FindSpringDirection(this, colModel, i, { springDirections, contactPoints });
 		}
 
 		// Make springs push up vehicle
