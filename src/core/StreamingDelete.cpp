@@ -225,6 +225,29 @@ DeleteRwObjectsNotInFrustumInSector(CSector *sect, size_t mem)
 	       CStreaming::DeleteRwObjectsNotInFrustumInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem);
 }
 
+// The sectors from xmin to xmax and from ymin to ymax; inc is the step in the direction of the view
+struct SectorBlock
+{
+	int xmin, xmax, ymin, ymax;
+	int inc;
+};
+
+static bool
+DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(y = block.ymin; y <= block.ymax; y++){
+		for(x = block.xmin; x != block.xmax; x += block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+				return true;
+		}
+	}
+	return false;
+}
+
 static void
 DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 {
@@ -251,13 +274,9 @@ DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 		xmin = Min(ix + 10, NUMSECTORS_X - 1);
 		inc = -1;
 	}
-	for(y = ymin; y <= ymax; y++){
-		for(x = xmin; x != xmax; x += inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
+	if(DeleteBehindCameraRowByRow({ xmin, xmax, ymin, ymax, inc }, mem))
+		return;
+
 
 	// Now a block that intersects with the camera's frustum
 	if(TheCamera.GetForward().x > 0.0f){
