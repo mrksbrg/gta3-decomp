@@ -97,6 +97,13 @@ StartInFrontOfShooter(CEntity *shooter, CVector *fireSource)
 		*fireSource += (0.3f-dot) * shooter->GetForward();
 }
 
+static void
+ReachFurtherWhenAbove(CEntity *shooter, CVector &target)
+{
+	if ( target.z - shooter->GetPosition().z > 0.0f )
+		target += 0.6f*shooter->GetForward();
+}
+
 bool
 CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 {
@@ -130,8 +137,7 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 
 		target = *fireSource;
 
-		if ( target.z - shooter->GetPosition().z > 0.0f )
-			target += 0.6f*shooter->GetForward();
+		ReachFurtherWhenAbove(shooter, target);
 
 		source = *fireSource - shooter->GetPosition();
 
