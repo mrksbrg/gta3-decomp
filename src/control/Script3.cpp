@@ -301,6 +301,15 @@ int8 CRunningScript::GetCharHealth()
 	return 0;
 }
 
+int8 CRunningScript::SetPlayerHealth()
+{
+	CollectParameters(&m_nIp, 2);
+	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	pPed->m_fHealth = ScriptParams[1];
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -567,13 +576,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CPad::GetPad(ScriptParams[0])->bApplyBrakes = (ScriptParams[1] != 0);
 		return 0;
 	case COMMAND_SET_PLAYER_HEALTH:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		pPed->m_fHealth = ScriptParams[1];
-		return 0;
-	}
+		return SetPlayerHealth();
 	case COMMAND_SET_CHAR_HEALTH:
 		return SetCharHealth();
 	case COMMAND_SET_CAR_HEALTH:
