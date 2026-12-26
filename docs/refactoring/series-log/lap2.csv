@@ -601,4 +601,4 @@ lap2-599,src/entities/PhysicalSimpleCar.cpp,smell smell four branches do the sam
 lap2-600,src/entities/PhysicalImpact.cpp,"smell smell CPhysical::ApplyCollision is a large, complex method",2026-12-26 14:10,0b731d7f8b,7.16,1,2026-12-26 14:11,123ca941cb,7.58,kept
 lap2-601,src/peds/PedKillObjective.cpp,"smell smell CPed::KillOnFoot is a large, complex method",2026-12-26 14:11,b467f8f742,7.08,1,2026-12-26 14:13,b32ff29d5d,7.14,kept
 lap2-602,src/weapons/WeaponSpread.cpp,"smell smell CWeapon::FireShotgun is a large, complex method",2026-12-26 14:14,13805cfc93,9.11,1,2026-12-26 14:15,079e3388ac,9.53,kept
-lap2-603,src/vehicles/CarWeapons.cpp,smell smell CAutomobile::DoDriveByShootings is a complex method with bumps,2026-12-26 14:15,daac8976a9,8.71,,,,,open
+lap2-603,src/vehicles/CarWeapons.cpp,smell smell CAutomobile::DoDriveByShootings is a complex method with bumps,2026-12-26 14:15,daac8976a9,8.71,8,2026-12-26 14:19,26cec02995,8.93,kept
