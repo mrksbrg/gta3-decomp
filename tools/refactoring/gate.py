@@ -42,6 +42,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import callorder  # noqa: E402
 import covmap  # noqa: E402
 import cases  # noqa: E402
 import cppscan  # noqa: E402
@@ -632,6 +633,12 @@ def check_texts(lane, commits):
                 dead.check(guard.git("diff", "--name-only", c + "^", c, "--", "src").split(), c + "^", c)
             except (dead.Refused, splits.Unmatched) as e:
                 bad.append((c, "it deletes more than approved never-compiled code: %s" % e))
+    now = known(lane)
+    for c, (swapped, read) in callorder.of_commits([c for c in commits if c not in dict(bad) and now.get(c) != "passed"]):
+        if swapped:
+            bad.append((c, "the played build makes two calls in another order (callorder.py %s): %s" % (c[:10], "; ".join(swapped[:3]))))
+        elif read:
+            print("  %s: %d expressions to read, the order of their calls is not to be seen (callorder.py)" % (c[:10], len(read)))
     return bad
 
 
@@ -828,6 +835,10 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         ok, errors, _ = machine.build(worktree, regenerate=True)
         if not ok:
             return "BUILD", errors[:3]
+        swapped = other_orders() if runs == everything else []
+        if swapped:
+            print("".join("  ANOTHER ORDER than in the original game: %s\n" % x for x in swapped), end="")
+            return "ORDER", [("callorder.py", "ORDER", x) for x in swapped]
         res = run_all(os.path.join(worktree, machine.EXE), runs, cov, "combine", changes)
         odd.extend("%s %s" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2])
         print("".join("  %s: %s\n" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2]), end="")
@@ -835,6 +846,12 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             tree_passed(subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, check=True,
                                        universal_newlines=True).stdout.strip(), " and ".join(c[:10] for c in changes))
         return verdict(res), [r for r in res if r[1] != "ok"]
+
+    def other_orders():
+        """Two calls that the merged game makes in another order than the game before the campaign, but master does not."""
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=worktree, stdout=subprocess.PIPE, check=True, universal_newlines=True).stdout.strip()
+        swapped = callorder.against_original(head)[0]
+        return [x for x in swapped if x not in callorder.against_original(MAIN)[0]] if swapped else []
 
     def merged_src():
         return subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
@@ -896,6 +913,10 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             return 2
         if v == "PASS":
             passed(b, "all %d runs, merged with master only" % len(everything))
+            continue
+        if v == "ORDER":  # not a matter of runs, so no search with them
+            announce(l["lane"], "NOT READY: %s at %s calls in another order than the original game: %s" % (re.sub("^origin/", "", b), l["tip"], failing[0][2]))
+            bad.append(b)
             continue
         runs = [r[0] for r in failing] if v == "FAIL" else []
 

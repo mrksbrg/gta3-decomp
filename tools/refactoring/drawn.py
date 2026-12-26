@@ -102,10 +102,14 @@ def tagged(text, root, rel):
             a += len(s) - len(s.lstrip())
             line = lambda at: f.start - 1 + f.text.count("\n", 0, skip + at)  # noqa: E731
             e = Expression(f.name, numbers[line(a)], numbers[line(b - 1)], re.sub(r"\s+", " ", f.text[skip + a:skip + b]).strip())
-            for m in call.finditer(body, a, b):
+            calls = list(call.finditer(body, a, b))
+            around = lambda m: all(m.start() <= n.start() < randoms.closing(body, m.end()) for n in calls)  # noqa: E731
+            if order.free(s, direct) > 1:  # a function around all of them runs after them: `AddParticle(rand(), rand())`
+                calls = [m for m in calls if m.group(1) not in local or not around(m)]
+            for m in calls:
                 if m.group(1) not in NAMES or m.group(1) in local:
                     e.why = "%s() draws random numbers in it" % m.group(1)
-            for m in () if e.why else call.finditer(body, a, b):
+            for m in () if e.why else calls:
                 count += 1
                 e.calls += (count,)
                 end = skip + m.end(1)
@@ -193,8 +197,9 @@ def off(source, own, found):
     return sorted(out)
 
 
-def look(cc, root, rel):
-    """([Expression] of a file, with the order of its calls at each place in the optimised code, off())"""
+def look(cc, root, rel, strict=True):
+    """([Expression] of a file, with the order of its calls at each place in the optimised code, off()). If the names
+    change the code: Unmatched, or without `strict` no order for the expressions that stand in such a function."""
     text = identical.preprocess(cc, root, rel, played=True).decode("latin-1").replace("\r", "")
     new, found = tagged(text, root, rel)
     lines, numbers = own_lines(text, root, rel)
@@ -205,9 +210,13 @@ def look(cc, root, rel):
     read = lambda b: order.instructions(cc, b)  # noqa: E731
     plain, named = [identical.compile_text(cc, rel, identical.neutral(t.encode("latin-1")), read, played=True) for t in (text, new)]
     without = lambda code: {(TAG.sub("", k), tuple(TAG.sub("", l) for l in v)) for k, v in code.items()}  # noqa: E731
-    if without(named) != {(k, tuple(v)) for k, v in plain.items()}:
+    same = without(named) & {(k, tuple(v)) for k, v in plain.items()}
+    if strict and not len(same) == len(plain) == len(without(named)):
         raise Unmatched("the code is another with a name for each call")
     places(named, found)
+    for e in found:
+        if not set(e.places) <= {k for k, _ in same}:
+            e.places = {}
     return found, silent
 
 

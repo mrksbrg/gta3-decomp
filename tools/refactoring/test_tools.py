@@ -1430,6 +1430,94 @@ class Outputs(unittest.TestCase):
         self.assertEqual(len(go("H(a, 1, ped);", "H(a, 2, ped);", "H(b, 1, ped);")), 1, "over all calls together")
 
 
+class CallOrder(unittest.TestCase):
+    """callorder.py: two calls of one expression, one of which sets what the other reads or sets"""
+    GAME = {"src/a.h": "class CPool { public: int m_n; int Take(void) { return m_n++; } int Left(void) { return m_n; } int Size(void) { return 5; } };\n"
+                       "struct CVector { float x, y; CVector(float a) { x = a; y = a; } };\nextern int gLast;\n",
+            "src/a.cpp": "int gLast;\nint Next(void)\n{\n\tgLast = gLast + 1;\n\treturn gLast;\n}\nint Deep(void)\n{\n\treturn Next();\n}\n"
+                         "void Fill(CVector &v)\n{\n\tv.x = 1.0f;\n}\nfloat Look(const CVector &v)\n{\n\treturn v.x;\n}\nint Local(int a)\n{\n\tint n = a;\n\tn++;\n\treturn n;\n}\n"
+                         "static int Same(void)\n{\n\treturn 1;\n}\n",
+            "src/b.cpp": "static int Same(void)\n{\n\tgLast = 0;\n\treturn 2;\n}\n"}
+
+    def pairs(self, line, rel="src/a.cpp"):
+        import callorder
+        known = callorder.effects_of(self.GAME)
+        return [(p.first, p.second) for e in callorder.find("void\nF(int a, CVector v)\n{\n\t%s\n}\n" % line, None, known, rel) for p in e.pairs]
+
+    def test_which_pairs_matter(self):
+        for line, found in (
+                ("Use(Next(), Deep());", [("Next", "Deep")]),  # through what it calls
+                ("Use(pool->Take(), pool->Left());", [("Take", "Left")]),  # one only reads
+                ("Use(pool->Left(), pool->Size());", []),
+                ("Use(pool->Left(), Next());", []),  # other variables
+                ("Use(Local(1), Local(2));", []),  # only its own variables
+                ("a = Next() ? Next() : Deep();", []), ("a = Next() && Deep();", []),  # C++ fixes these
+                ("Use(gLast, Next());", [("Next", "=gLast")]),
+                ("Use(Next(), a);", []),
+                ("gLast = Next();", []),
+                ("a = Look(v) + v.x;", []),
+                ("Use(CVector(1.0f), CVector(2.0f));", []),
+                ("Use(Outside(), Outside());", [("Outside", "Outside")])):  # nothing is known about it
+            self.assertEqual(self.pairs(line), found, line)
+
+    def test_a_static_function_of_this_file(self):
+        self.assertEqual(self.pairs("Use(Same(), gLast);"), [])
+        self.assertEqual(self.pairs("Use(Same(), gLast);", "src/b.cpp"), [("Same", "=gLast")])
+
+    def judge(self, before, after, text=None, names=("F",), function="F"):
+        import callorder as c
+        line = "Use(Next(), Deep());"
+        e = lambda t, f: c.Expression(f, 5, 5, t, [c.Pair("Next", "Deep", "both use gLast")])  # noqa: E731
+        code = lambda calls: {"F": [(5, x) for x in calls]}  # noqa: E731
+        return c.compare([("a.cpp", e(line, "F"))], [("b.cpp", e(text or line, function))], {"a.cpp": code(before)}, {"b.cpp": code(after)}, set(names))
+
+    def test_verdict(self):
+        ab, ba = ["Next", "Deep"], ["Deep", "Next"]
+        self.assertEqual(self.judge(ab, ab), ([], []))
+        for names in (("F",), ()):  # also in a function that the step leaves alone
+            bad, notes = self.judge(ab, ba, names=names)
+            self.assertIn("in another order after the step", bad[0])
+            self.assertEqual(notes, [])
+        bad, notes = self.judge(ab, ["Deep"])  # one of them was put into its caller
+        self.assertEqual((bad, len(notes)), ([], 1))
+        self.assertEqual(self.judge(ab, ["Deep"], names=()), ([], []))
+        bad, notes = self.judge(ab, ba, text="Use(Next(), 1 + Deep());")
+        self.assertEqual((bad, len(notes)), ([], 2))
+        self.assertIn("in another order", self.judge(ab, ba, function="H")[0][0])  # it moved into a helper
+
+    def test_random_numbers(self):
+        import callorder as c
+        ab, ba = (0, 1), (1, 0)
+
+        def e(orders, function="F", why=""):
+            x = drawn.Expression(function, 5, 5, "f(rand(), rand())", (1, 2), why)
+            x.places = {"F": orders} if orders else {}
+            return x
+        go = lambda old, new, names=(): [len(x) for x in c.compare_drawn([("a.cpp", x) for x in old], [("b.cpp", x) for x in new], set(names))]  # noqa: E731
+        self.assertEqual(go([e([ab])], [e([ab])]), [0, 0])
+        self.assertEqual(go([e([ab])], [e([ba])]), [1, 0])
+        self.assertEqual(go([e([ab])], [e([ab, ba])]), [1, 0])
+        self.assertEqual(go([e([ab, ba])], [e([ab, ba, ba])]), [0, 1])
+        self.assertEqual(go([e([ab])], [e([])]), [0, 0])
+        self.assertEqual(go([e([ab])], [e([])], ("F",)), [0, 1])
+        self.assertEqual([go([e([ab])], []), go([], [e([ab])])], [[0, 1]] * 2)  # written in another way
+
+    def test_listing(self):
+        import callorder
+        text = ("?F@@YAXXZ\tPROC\n; File C:\\x\\src\\a.cpp\n; Line 5\n\tcall\t?Deep@@YAHXZ\t; Deep\n; File C:\\x\\src\\b.h\n; Line 5\n\tcall\t?Not@@YAHXZ\n"
+                "; File C:\\x\\src\\a.cpp\n; Line 6\n\tjmp\t?Next@CPool@@YAHXZ\n\tjmp\tSHORT $LN5@F\n\tcall\tQWORD PTR __imp_sinf\n?F@@YAXXZ\tENDP\n")
+        self.assertEqual(callorder.in_listing(text, "src/a.cpp"), {"?F@@YAXXZ": [(5, "Deep"), (6, "Next"), (6, "sinf")]})
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_the_split_that_swapped_two_random_numbers(self):
+        import callorder
+        if guard.git("cat-file", "-t", "30a11fb501") is None:
+            self.skipTest("not in this clone")
+        bad, _ = callorder.of_commit("30a11fb501")
+        self.assertEqual(len(bad), 1)
+        self.assertIn("CPed::ProcessControl", bad[0])
+
+
 class Drawn(unittest.TestCase):
     """The order of the random calls of one expression, read from the machine code (drawn.py)."""
     HEAD = """typedef unsigned short uint16;
@@ -3843,11 +3931,11 @@ class UnplayedSplits(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=(), unplayed=(), switched=((), 2, ())):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=(), unplayed=(), switched=((), 2, ()), calls=((), ())):
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
-        with mock.patch.multiple(step, check_scope=lambda *a: None, Scorer=mock.MagicMock(), fmt=str), \
+        with mock.patch.multiple(step, check_scope=lambda *a: None, Scorer=mock.MagicMock(), fmt=str, callorder=mock.Mock(problems=lambda *a: calls)), \
                 mock.patch.multiple(step.guard, changed_files=lambda: [f], check=lambda *a, **k: (True, []),
                                     before_after=lambda *a: texts, git=lambda *a: ""), \
                 mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: list(unready)), \
@@ -3872,6 +3960,17 @@ class Step(unittest.TestCase):
                 code = step.main()
             self.said = " ".join(str(c[0][0]) for c in out.call_args_list if c[0])
             return code, same.called, replay.called
+
+    def test_order_of_calls(self):
+        """Another order in the played build: no commit, unless the compiled code is the same."""
+        swapped, read = (["a.cpp F, line 3"], []), ([], ["a.cpp F, line 3"])
+        for recipe in ("G", "S"):
+            self.assertEqual(self.go("ok", "it differs", recipe=recipe, calls=swapped)[0], 1)
+            self.assertIn("another order than before", self.said)
+            self.assertEqual(self.go("ok", "it differs", recipe=recipe, calls=read)[0], 0)
+            self.assertIn("READ IT YOURSELF: a.cpp F, line 3", self.said)
+        self.assertEqual(self.go("ok", calls=swapped)[0], 0, "identical code")
+        self.assertEqual(self.go("ok", "it differs", windows=False, calls=swapped)[0], 0, "gate.py asks later")
 
     def test_other_switches(self):
         """A file that no longer compiles with a switch turned over: no commit, not even with identical code."""
@@ -4231,6 +4330,7 @@ class Lanes(unittest.TestCase):
         same = mock.MagicMock(return_value=kw.get("differ", []))
         self.compared = same
         tree = os.path.join(self.dir, "wt")
+        orders = lambda tip: kw.get("orders", {}).get("master" if tip == gate.MAIN else "merged", [])  # noqa: E731
         self.git("checkout", "-q", "shared")
         played = []
 
@@ -4250,6 +4350,7 @@ class Lanes(unittest.TestCase):
         with mock.patch.multiple(gate, need_replay=lambda: None, run_all=run_all, by_lines=lambda c: kw.get("lines"), prepare_worktree=prepare), \
                 mock.patch.object(gate.covmap, "load", lambda: {"runs": {"s1_seed1": "x", "s2_seed1": "x"}}), \
                 mock.patch.object(gate.guard, "git", self.quiet), \
+                mock.patch.multiple(gate.callorder, of_commits=lambda cs: [], against_original=lambda tip: (orders(tip), [])), \
                 mock.patch.multiple(gate.identical, Compiler=mock.MagicMock(), check_commits=same), \
                 mock.patch.object(gate.identical, "message", lambda c: self.git("log", "-1", "--format=%B", c)), \
                 mock.patch.object(machine, "build", lambda *a, **k: (True, [], [])), mock.patch("builtins.print"):
@@ -4279,6 +4380,14 @@ class Lanes(unittest.TestCase):
         self.combine("campaign/lap1-01")
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2, the merged src/ is tree [0-9a-f]{40}\n" % tip)
         self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
+
+    def test_calls_in_another_order_than_in_the_original_game(self):
+        self.lane("campaign/lap1-01", "one\n")
+        code, _, played = self.combine("campaign/lap1-01", orders={"merged": ["a.cpp F, line 3"]})
+        self.assertEqual((code, played), (1, 0))
+        self.assertIn("NOT READY: campaign/lap1-01", self.results("lap1"))
+        same = {"merged": ["a.cpp F, line 3"], "master": ["a.cpp F, line 3"]}  # not the lane's fault
+        self.assertEqual(self.combine("campaign/lap1-01", orders=same)[::2], (0, 1))
 
     def test_a_branch_that_the_shared_one_took_back(self):
         self.git("update-ref", "refs/remotes/origin/master", self.git("rev-parse", "shared"))
@@ -5133,13 +5242,13 @@ class OnlySeemedUnset(unittest.TestCase):
 
 class WholeCaseInARound(unittest.TestCase):
     """gate.py looks at the commits of Recipe C, and at those of E that rest on putback.py, again."""
-    def go(self, message, case="", back=""):
+    def go(self, message, case="", back="", calls=((), ())):
         import gate
         fail = lambda e: mock.MagicMock(side_effect=e)  # noqa: E731
         with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda c: message), \
                 mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
-                mock.patch.object(gate.drawn, "problems", lambda *a: []), \
+                mock.patch.object(gate.drawn, "problems", lambda *a: []), mock.patch.object(gate.callorder, "of_commit", lambda c: calls), \
                 mock.patch.object(gate.cases, "check", fail(gate.cases.Refused(case)) if case else lambda *a: "ok"), \
                 mock.patch.object(gate.putback, "check", fail(gate.identical.Refused(back)) if back else lambda *a: "ok"):
             return [w for _, w in gate.check_texts("win", ["c" * 40])]
@@ -5149,6 +5258,8 @@ class WholeCaseInARound(unittest.TestCase):
         self.assertEqual(self.go(message), [])
         self.assertIn("other words", self.go(message, case="other words")[0])
         self.assertIn("put back", self.go(message, back="not the same code")[0])
+        self.assertIn("in another order", self.go(message, calls=(["F, line 3"], []))[0])
+        self.assertEqual(self.go(message, calls=([], ["F, line 3"])), [])
         # Recipe E too, with its other rules; and no other recipe may claim it
         import gate
         for problems, back, recipe, bad in (([], "", "E", ""), ([], "not the same code", "E", "put back"), (["reads an unset variable"], "", "E", "put back"),

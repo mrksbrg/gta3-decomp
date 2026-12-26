@@ -24,6 +24,8 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   5. build    it compiles, with no warning that was not there before
               and, on a Windows computer, each changed file still compiles where it did with each #if
               switch that stands in it turned over (everyswitch.py)
+              and, unless the compiled code is the same, no two calls of one expression whose order may matter
+              run in another order than before, in any function of the changed files (callorder.py)
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
 
 A function that is not in ready-functions.csv has no test that is known to protect it, and
@@ -62,6 +64,7 @@ import cases  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import callcheck  # noqa: E402
+import callorder  # noqa: E402
 import dead  # noqa: E402
 import drawn  # noqa: E402
 import everyswitch  # noqa: E402
@@ -374,7 +377,7 @@ def main():
             print("  READ IT YOURSELF: %s did not compile with %s before either, but line %d has another error now: %s" % (
                 (os.path.basename(f), everyswitch.describe(flag)) + errors[0]))
 
-    evidence, proven, back = shared.EVIDENCE + together if together else "", False, ""
+    evidence, proven, back, same_code = shared.EVIDENCE + together if together else "", False, "", False
     needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
     if unready and a.recipe in REPLAYED:
         pass  # these recipes change the compiled code
@@ -425,7 +428,8 @@ def main():
         if back:
             evidence, sensitive, unready = putback.EVIDENCE + back, "recipe C" if a.recipe == "C" else "put back", []
             say("putback", "ok, " + back)
-        proven = not reason and a.recipe != "S"
+        same_code = not reason
+        proven = same_code and a.recipe != "S"
         if evidence and identical.COPIED in detail:
             evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
         if evidence and settings.NOT_COMPARED in detail:
@@ -446,6 +450,15 @@ def main():
         if gone:
             say("copies", "FAIL: a new function changes its own copy of a variable")
             print("\n".join("  " + copies.say(*g) for g in gone) + "\n  pass a reference (int &n), or return the new value")
+            return 1
+
+    if not same_code and not block and machine.WINDOWS:
+        swapped, read = callorder.problems(files)
+        say("calls", "FAIL: the played build calls them in another order than before" if swapped else
+            "ok, no order of two calls in one expression is seen to change" + ("; %d to read" % len(read) if read else ""))
+        print("".join("  %s\n" % x for x in swapped or ["READ IT YOURSELF: " + r for r in read[:10]]), end="")
+        if swapped:
+            print("C++ leaves this order to the compiler: revert, or try the step another way")
             return 1
 
     if unready and not evidence:  # it rests on the runs that execute every line
