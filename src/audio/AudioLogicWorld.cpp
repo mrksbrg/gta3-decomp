@@ -643,6 +643,29 @@ SetCrushedCarSample(cAudioManager *audio, uint8 &iSound)
 }
 
 void
+cAudioManager::QueueGarageDoorSound(uint32 i, uint8 j, uint8 &iSound)
+{
+	if (m_sQueueSample.m_nVolume > 0) {
+		SetGarageDoorSample(this, i, j);
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_nPriority = 4;
+		SET_EMITTING_VOLUME(GARAGES_DOOR_VOLUME);
+		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+		m_sQueueSample.m_MaxDistance = GARAGES_MAX_DIST;
+		m_sQueueSample.m_bReverb = TRUE; 
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_bStatic = TRUE;
+		m_sQueueSample.m_nLoopCount = 1;
+		RESET_LOOP_OFFSETS
+		m_sQueueSample.m_nCounter = iSound++;
+		if (iSound < 32)
+			iSound = 32;
+		SET_SOUND_REFLECTION(TRUE);
+		AddSampleToRequestedQueue();
+	}
+}
+
+void
 cAudioManager::ProcessGarages()
 {
 	CEntity *entity;
@@ -718,24 +741,7 @@ CheckGarageEvents:
 				if (distSquared < SQR(GARAGES_MAX_DIST)) {
 					CalculateDistance(distCalculated, distSquared);
 					m_sQueueSample.m_nVolume = ComputeVolume(GARAGES_DOOR_VOLUME, GARAGES_MAX_DIST, m_sQueueSample.m_fDistance);
-					if (m_sQueueSample.m_nVolume > 0) {
-						SetGarageDoorSample(this, i, j);
-						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-						m_sQueueSample.m_nPriority = 4;
-						SET_EMITTING_VOLUME(GARAGES_DOOR_VOLUME);
-						m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-						m_sQueueSample.m_MaxDistance = GARAGES_MAX_DIST;
-						m_sQueueSample.m_bReverb = TRUE; 
-						m_sQueueSample.m_bIs2D = FALSE;
-						m_sQueueSample.m_bStatic = TRUE;
-						m_sQueueSample.m_nLoopCount = 1;
-						RESET_LOOP_OFFSETS
-						m_sQueueSample.m_nCounter = iSound++;
-						if (iSound < 32)
-							iSound = 32;
-						SET_SOUND_REFLECTION(TRUE);
-						AddSampleToRequestedQueue();
-					}
+					QueueGarageDoorSound(i, j, iSound);
 				}
 				break;
 			default:
