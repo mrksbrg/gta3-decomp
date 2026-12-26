@@ -290,6 +290,22 @@ int8 CRunningScript::IsExplosionInZone()
 	return 0;
 }
 
+int8 CRunningScript::IsSniperBulletInArea()
+{
+	CollectParameters(&m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	SwapBoundsIfReversed(infX, supX, 3, 0);
+	SwapBoundsIfReversed(infY, supY, 4, 1);
+	SwapBoundsIfReversed(infZ, supZ, 5, 2);
+	UpdateCompareFlag(CBulletInfo::TestForSniperBullet(infX, supX, infY, supY, infZ, supZ));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -844,20 +860,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_SNIPER_BULLET_IN_AREA:
-	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		SwapBoundsIfReversed(infX, supX, 3, 0);
-		SwapBoundsIfReversed(infY, supY, 4, 1);
-		SwapBoundsIfReversed(infZ, supZ, 5, 2);
-		UpdateCompareFlag(CBulletInfo::TestForSniperBullet(infX, supX, infY, supY, infZ, supZ));
-		return 0;
-	}
+		return IsSniperBulletInArea();
 	case COMMAND_GIVE_PLAYER_DETONATOR:
 		CGarages::GivePlayerDetonator();
 		return 0;
