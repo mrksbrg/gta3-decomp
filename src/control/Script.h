@@ -350,6 +350,7 @@ public:
 	int8 ProcessCommands100To199(int32);
 	int8 GetCarCoordinates();
 	int8 SetCarDrivingStyle();
+	int8 PrintNow();
 	int8 ProcessCommands200To299(int32);
 	int8 IsButtonPressed();
 	int8 IsPlayerInZone();
