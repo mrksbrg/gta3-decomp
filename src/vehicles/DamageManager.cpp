@@ -65,6 +65,14 @@ DamageEngineBehindPanel(CDamageManager *manager, tComponent component, float dam
 		manager->ProgressEngineDamage();
 }
 
+static void
+HitBonnet(CDamageManager *manager, uint8 subComp, float damage)
+{
+	if(damage > 220.0f)
+		manager->ProgressEngineDamage();
+	manager->ProgressDoorDamage(subComp);
+}
+
 bool
 CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 {
@@ -83,9 +91,7 @@ CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 			ProgressDoorDamage(subComp);
 			break;
 		case COMPGROUP_BONNET:
-			if(damage > 220.0f)
-				ProgressEngineDamage();
-			ProgressDoorDamage(subComp);
+			HitBonnet(this, subComp, damage);
 			break;
 		case COMPGROUP_PANEL:
 			// so windscreen is a light?
