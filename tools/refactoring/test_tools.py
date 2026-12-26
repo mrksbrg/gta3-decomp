@@ -770,6 +770,9 @@ class Settings(unittest.TestCase):
         self.assertEqual(len(settings.combinations(conditions[:2], self.CONFIG, {"S0"})), 3)
         one = settings.combinations(conditions, self.CONFIG, {"S0"}, True)
         self.assertEqual((len(one), one[0]["S0"], one[1]), (6, False, {"S0": True, "S1": True, "S2": False, "S3": False, "S4": False, "S5": False}))
+        self.assertEqual(63, len(settings.combinations(conditions, self.CONFIG, set(), most=settings.MOST_PUT_BACK)))
+        with self.assertRaises(settings.identical.Refused):
+            settings.combinations(conditions + ["defined(T0) && defined(T1)"], self.CONFIG, set(), most=settings.MOST_PUT_BACK)
         self.assertEqual(settings.names("defined(A) || !defined B && GTA_VERSION < GTA3_PC_11"), ({"A", "B"}, {"GTA_VERSION", "GTA3_PC_11"}))
 
 
@@ -3732,7 +3735,7 @@ class UnplayedSplits(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=(), unplayed=()):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=(), unplayed=(), switched=((), 2, ())):
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
@@ -3753,6 +3756,7 @@ class Step(unittest.TestCase):
                 mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
                                     check=same), \
                 mock.patch.object(step.gate, "unplayed_splits", lambda f: list(unplayed)), \
+                mock.patch.object(step.everyswitch, "of_step", mock.MagicMock(side_effect=switched if isinstance(switched, Exception) else None, return_value=switched)), \
                 mock.patch.object(step.gate, "step", return_value=("PASS", "PASS", [])) as replay, \
                 mock.patch.object(sys, "argv", ["step.py", "--recipe", recipe, "--function", "A::B"] + list(args)):
             step.Scorer.return_value.before_after.return_value = (5.0, 6.0)
@@ -3760,6 +3764,20 @@ class Step(unittest.TestCase):
                 code = step.main()
             self.said = " ".join(str(c[0][0]) for c in out.call_args_list if c[0])
             return code, same.called, replay.called
+
+    def test_other_switches(self):
+        """A file that no longer compiles with a switch turned over: no commit, not even with identical code."""
+        import step
+        odd = lambda before: ([("OFF_FIX_BUGS", "src/a.cpp", before, [(7, "C2065: 'itsLow'")])], 2, [])  # noqa: E731
+        self.assertEqual(self.go("ok", switched=odd(True)), (1, False, False))
+        self.assertIn("line 7: C2065: 'itsLow'", self.said)
+        self.go("ok", switched=odd(False))
+        self.assertIn("READ IT YOURSELF: a.cpp did not compile", self.said)
+        self.go("ok", switched=([], 1, ["ODD"]))
+        self.assertIn("NOT turned over, config.h does not decide them: ODD", self.said)
+        for e in (step.identical.Refused("config.h changed"), RuntimeError("config.h does not compile as it is")):
+            self.assertEqual(self.go("ok", switched=e), (1, False, False))
+        self.assertNotIn("each switch", (self.go("ok", windows=False, switched=RuntimeError("not on a Mac")), self.said)[1])
 
     def test_surviving_mutants_need_identical_code(self):
         self.assertEqual(self.go("FAIL"), (0, True, False))
@@ -4497,6 +4515,25 @@ class EverySwitch(unittest.TestCase):
         text = "#ifdef A\n#elif defined(B) && GTA_VERSION >= GTA3_PC_11\n#endif\n// #ifdef C\n#if 0\n#endif\n"
         self.assertEqual({"A", "B", "GTA_VERSION", "GTA3_PC_11"}, everyswitch.mentioned(text))
         self.assertEqual([(9, "C2 y")], everyswitch.new_errors([(4, "C1 x"), (9, "C2 y")], [(70, "C1 x")]))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_one_step(self):
+        """2026-12-26: a call outside any #if handed over `itsLow`, which is declared with FIX_BUGS only."""
+        import everyswitch
+        import putback
+        base, f = "c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9", "src/peds/PedAlignToCar.cpp"
+        old, at = putback.text_of(base, f), "\tFindEnterDoor(ped, enterDoor, itsVan);\n"
+        self.assertEqual(1, old.count(at))
+        use = "\tif (itsLow) itsVan = false;\n"
+        for what, more, broken in (("outside the #if", use, ["OFF_FIX_BUGS"]), ("within it", "#ifdef FIX_BUGS\n%s#endif\n" % use, []),
+                                   ("in the #else", "#ifdef FIX_BUGS\n#else\n%s#endif\n" % use, ["OFF_FIX_BUGS"]), ("in a port", "#ifdef VC_PED_PORTS\n\tNobodyKnows();\n#endif\n", ["ON_VC_PED_PORTS"])):
+            found, count, left = everyswitch.of_step([f], base, putback.commit_with(base, {f: old.replace(at, at + more)}))
+            self.assertEqual(broken, [o[0] for o in found if o[2]], what)
+            self.assertEqual((2, []), (count, left), what)
+        new = "src/peds/PedAlignMore.cpp"  # a new file is compared with the one it was split off
+        part = '#include "common.h"\n#include "Ped.h"\n#ifdef FIX_BUGS\nint gLow;\n#endif\nint Low(void) { return gLow; }\n'
+        found, _, _ = everyswitch.of_step([f, new], base, putback.commit_with(base, {f: old + "\n", new: part}))
+        self.assertEqual([("OFF_FIX_BUGS", new)], [o[:2] for o in found if o[2]])
 
 
 class ReadMany(unittest.TestCase):

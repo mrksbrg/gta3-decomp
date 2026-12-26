@@ -62,14 +62,33 @@ def hooked(config, names, versions):
     if not m or switches.END not in config:
         raise RuntimeError("config.h is not as expected")
     choice = "".join("#%s defined(VERSION_%s)\n#define GTA_VERSION %s\n" % ("elif" if i else "if", v, v) for i, v in enumerate(versions))
-    config = config[:m.start()] + choice + "#else\n" + m.group(0) + "\n#endif" + config[m.end():]
+    if versions:
+        config = config[:m.start()] + choice + "#else\n" + m.group(0) + "\n#endif" + config[m.end():]
     on = "".join("#if defined(ON_%s) && !defined(%s)\n#define %s\n#endif\n" % (n, n, n) for n in names)
     off = "".join("#ifdef OFF_%s\n#undef %s\n#endif\n" % (n, n) for n in names)  # those of the command line
     config = config.replace(switches.END, switches.END + "\n" + on, 1)
     return "#ifdef ON_MASTER\n#define MASTER\n#endif\n" + off + config
 
 
-class Tree:
+class Folder:
+    """A folder with a src/ whose config.h is hooked."""
+
+    def __init__(self, path):
+        self.dir = path
+
+    def errors(self, cc, rel, flag):
+        """[(line, error)] of a compilation without output."""
+        # a switch from the command line is off from the first line on: a file may stand inside it as a whole
+        options = re.sub(r"\s/D\s*%s(?=\s|$)" % re.escape(flag[4:]), "", cc.options(rel)) if flag.startswith("OFF_") else cc.options(rel)
+        p = subprocess.run('"%s" /nologo /Zs %s /D%s /Tp"%s"' % (cc.exe, options, flag, os.path.join(self.dir, rel)),
+                           cwd=os.path.join(self.dir, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           creationflags=LOW_PRIORITY)
+        text = p.stdout.decode("mbcs", "replace")
+        found = [(int(n), e.strip()) for n, e in re.findall(r"[\w.]+\((\d+)(?:,\d+)?\) ?: (?:fatal )?error (C\d+: [^\r\n]*)", text)]
+        return found or ([(0, text.strip()[-200:])] if p.returncode else [])
+
+
+class Tree(Folder):
     """The src/ of a commit, unpacked."""
 
     def __init__(self, commit):
@@ -92,17 +111,6 @@ class Tree:
         with open(os.path.join(self.dir, CONFIG), "w", encoding="latin-1") as f:
             f.write(hooked(self.text[CONFIG], names, versions))
 
-    def errors(self, cc, rel, flag):
-        """[(line, error)] of a compilation without output."""
-        # a switch from the command line is off from the first line on: a file may stand inside it as a whole
-        options = re.sub(r"\s/D\s*%s(?=\s|$)" % re.escape(flag[4:]), "", cc.options(rel)) if flag.startswith("OFF_") else cc.options(rel)
-        p = subprocess.run('"%s" /nologo /Zs %s /D%s /Tp"%s"' % (cc.exe, options, flag, os.path.join(self.dir, rel)),
-                           cwd=os.path.join(self.dir, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           creationflags=LOW_PRIORITY)
-        text = p.stdout.decode("mbcs", "replace")
-        found = [(int(n), e.strip()) for n, e in re.findall(r"[\w.]+\((\d+)(?:,\d+)?\) ?: (?:fatal )?error (C\d+: [^\r\n]*)", text)]
-        return found or ([(0, text.strip()[-200:])] if p.returncode else [])
-
 
 def defined(cc, tree, names, flag=None):
     """Which of these are defined after common.h."""
@@ -111,20 +119,24 @@ def defined(cc, tree, names, flag=None):
         with open(path, "w") as f:
             f.write('#include "common.h"\n' + "".join("#ifdef %s\nIS_ON_%s\n#endif\n" % (n, n) for n in names))
     p = subprocess.run('"%s" /nologo /E %s %s /Tp"%s"' % (cc.exe, cc.options("src/core/Pad.cpp"), "/D" + flag if flag else "", path),
-                       cwd=os.path.join(tree.dir, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                       cwd=os.path.join(tree.dir, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=LOW_PRIORITY)
+    if p.returncode and not flag:
+        raise RuntimeError("config.h does not compile as it is: " + p.stderr.decode("mbcs", "replace").strip()[-300:])
     return set(re.findall(r"(?m)^IS_ON_(\w+)", p.stdout.decode("latin-1")))
 
 
-def flags(cc, tree, names, versions):
+def flags(cc, tree, names, versions, now=None):
     """({flag: switch}, [switches that nothing here can change])"""
     on, out, fixed = defined(cc, tree, names), {}, []
-    for n in names:
-        flag = ("OFF_" if n in on else "ON_") + n
-        if (n in defined(cc, tree, names, flag)) != (n in on):
+    turned = [("OFF_" if n in on else "ON_") + n for n in names]
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        found = list(pool.map(lambda flag: defined(cc, tree, names, flag), turned))
+    for n, flag, there in zip(names, turned, found):
+        if (n in there) != (n in on):
             out[flag] = n
         else:
             fixed.append(n)
-    now = re.search(VERSION, tree.text[CONFIG]).group(1)
+    now = now or re.search(VERSION, tree.text[CONFIG]).group(1)
     out.update(("VERSION_" + v, "GTA_VERSION") for v in versions if v != now)
     return out, fixed
 
@@ -169,6 +181,48 @@ def check(tip, start, jobs, say=print):
             out.append((flag, f, not was, fresh))
     say("%.0fs" % (time.time() - t0))
     return out, new
+
+
+def of_step(files, base="HEAD", tip=None, jobs=8):
+    """([(flag, file, compiled before?, [(line, error)])], number of settings, [switches it could not turn over]) of one step: each changed .cpp file with each
+    switch that stands in it turned over, before and after. `tip`: a commit, or None for the files as they are now."""
+    import putback
+    tip = tip or putback.of_working_tree(files)
+    cc = identical.Compiler()
+    cc.learn([], tip)
+    cc.learn([], base)
+    old, new = identical.snapshot(base), identical.snapshot(tip)
+    if CONFIG in files:
+        raise identical.Refused("config.h changed: everyswitch.py has to look at the whole branch")
+    units = [f for f in files if f.endswith(".cpp") and os.path.exists(os.path.join(new, f))]
+    there = [f for f in units if os.path.exists(os.path.join(old, f))]
+    out, count, left, config = [], 0, set(), identical.read(old, CONFIG)
+    version, versions = re.search(VERSION, config).group(1), [v for v, _ in settings.VERSIONS.findall(config)]
+    for rel in units:
+        was = rel if rel in there else there[0] if len(there) == 1 else None  # the file that a new one was split off
+        names = mentioned(identical.read(new, rel)) | (mentioned(identical.read(old, was)) if was else set())
+        some = versions if "GTA_VERSION" in names else []
+        names = sorted(n for n in names if n != "GTA_VERSION" and not n.startswith("GTA3_"))
+        if not names and not some:
+            continue
+        made = []
+        try:
+            for k, (root, f) in enumerate(((old, was), (new, rel))):
+                if f:
+                    made.append(Folder(settings.copy_of(root, "step_%d" % k, f, hooked(config, names, some))))
+                    os.makedirs(os.path.join(made[-1].dir, "build"), exist_ok=True)
+            choice, fixed = flags(cc, made[-1], names, some, version)
+            left |= set(fixed)
+            with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+                now = dict(zip(choice, pool.map(lambda flag: made[-1].errors(cc, rel, flag), choice)))
+                bad = [flag for flag in choice if now[flag]]
+                before = dict(zip(bad, pool.map(lambda flag: made[0].errors(cc, was, flag), bad))) if was else {}
+            count += len(choice)
+            out += [(flag, rel, not before.get(flag), fresh) for flag in bad for fresh in [new_errors(now[flag], before.get(flag, []))] if fresh]
+        finally:
+            for m in made:
+                shutil.rmtree(m.dir, ignore_errors=True)
+    return out, count, sorted(left)
 
 
 def describe(flag):

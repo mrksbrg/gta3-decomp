@@ -47,6 +47,7 @@ import machine  # noqa: E402
 import wrapped  # noqa: E402
 
 MOST = 32  # combinations of one file
+MOST_PUT_BACK = 128  # the same for putback.py, which has to show each of them
 VERSION = "GTA_VERSION"
 VERSIONS = re.compile(r"(?m)^#[ \t]*define[ \t]+(GTA3_\w+)[ \t]+(\d+)")
 CONDITION = re.compile(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)")
@@ -170,7 +171,7 @@ def marked(switch, found):
     return bool(re.search(rb"(?m)^[ \t]*%s%s[ \t\r]*$" % (MARK.encode(), switch.encode()), found))
 
 
-def combinations(conditions, config, on, fewer=False):
+def combinations(conditions, config, on, fewer=False, most=MOST):
     """[{switch: True or False, GTA_VERSION: name}] of every setting but the normal one. `fewer`: if
     there are too many, only those with one difference."""
     switches = sorted(set().union(*[names(c)[0] for c in conditions]))
@@ -184,11 +185,11 @@ def combinations(conditions, config, on, fewer=False):
     size = 1
     for c in choices:
         size *= len(c)
-    if size - 1 > MOST and fewer and sum(map(len, choices)) - len(choices) <= MOST:
+    if size - 1 > most and fewer and sum(map(len, choices)) - len(choices) <= most:
         normal = {k: v for (k, v), *_ in choices}
         return [dict(normal, **{k: v}) for c in choices for k, v in c[1:]]
-    if size - 1 > MOST:
-        raise Unknown("%d combinations of %s: more than %d" % (size - 1, ", ".join(switches), MOST))
+    if size - 1 > most:
+        raise Unknown("%d combinations of %s: more than %d" % (size - 1, ", ".join(switches), most))
     return [dict(c) for c in itertools.islice(itertools.product(*choices), 1, None)]
 
 
@@ -294,7 +295,7 @@ def check(cc, old, new, rel, texts, normal, moved=False, how=compare):
             raise identical.Refused("config.h changed as well")
         switches = set().union(*[names(c)[0] for c in conditions])
         on = switched_on(cc, old, rel, texts[0], switches)
-        settings = combinations(conditions, config, on, moved)
+        settings = combinations(conditions, config, on, moved, MOST_PUT_BACK if strict else MOST)
         for s in settings if not moved else ():
             configured(config, s, on)  # refuse before anything is compiled
         seen = [set(normal[0]), set(normal[1])]
