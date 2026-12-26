@@ -314,6 +314,21 @@ ChooseAnimOfRunningPed(uint8 direction, uint8 hitLevel, bool &fall, AnimationId 
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+FallOrFlinchWhileRunning(CPed *ped, uint8 direction, uint8 hitLevel)
+{
+	bool fall = true;
+	AnimationId hitAnim;
+	ChooseAnimOfRunningPed(direction, hitLevel, fall, hitAnim);
+	if (fall) {
+		ped->SetFall(500, hitAnim, false);
+	} else {
+		FlinchWhileRunning(ped, hitAnim);
+	}
+}
+#endif
+
 static void
 HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 {
@@ -333,14 +348,7 @@ HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 #ifndef VC_PED_PORTS
 		FallWhileRunning(ped, direction);
 #else
-		bool fall = true;
-		AnimationId hitAnim;
-		ChooseAnimOfRunningPed(direction, hitLevel, fall, hitAnim);
-		if (fall) {
-			ped->SetFall(500, hitAnim, false);
-		} else {
-			FlinchWhileRunning(ped, hitAnim);
-		}
+		FallOrFlinchWhileRunning(ped, direction, hitLevel);
 #endif
 	}
 	ped->Say(SOUND_PED_DEFEND);
