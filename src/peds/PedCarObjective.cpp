@@ -122,6 +122,15 @@ FindNearestTrain(CPed *ped)
 }
 
 static void
+ForgetCar(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->RestorePreviousState();
+	if (ped->IsPedInControl())
+		ped->m_pMyVehicle = nil;
+}
+
+static void
 GiveUpFarCar(CPed *ped)
 {
 	if (IsEmptyCarOffScreen(ped))
@@ -132,10 +141,7 @@ GiveUpFarCar(CPed *ped)
 		|| ped->IsPlayer() && !CPad::GetPad(0)->ArePlayerControlsDisabled()
 #endif
 		) {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		ForgetCar(ped);
 	} else {
 		ped->SetIdle();
 		ped->SetMoveState(PEDMOVE_STILL);
@@ -247,10 +253,7 @@ GiveUpCarOutOfReach(CPed *ped, CVector &distWithTarget)
 	if (ped->m_carInObjective && ped->m_carInObjective->m_fHealth > 0.0f) {
 		GiveUpCarTooFarAway(ped, distWithTarget);
 	} else if (!ped->bInVehicle) {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		ForgetCar(ped);
 	}
 }
 
