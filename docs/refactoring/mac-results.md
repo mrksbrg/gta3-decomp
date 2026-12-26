@@ -324,6 +324,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 11:32 IDENTICAL `8bf6b282ce768768e7fdb64e630949f140b5ccf6` refactor(PointLights): simplify CPointLights::GenerateLightsAffectingObject
 - 2026-12-25 22:31 NOT IDENTICAL `8c9c78d3d88e160da42a2fc3da014fdb4f64d54f` refactor(RendererVisibility): simplify CRenderer::SetupEntityVisibility: not the same code in src/renderer/RendererVisibility.cpp: CRenderer::SetupEntityVisibility differs
 - 2026-12-25 22:06 NOT IDENTICAL `574575918a17fe7b523fda3bd1ebe588cc2495fa` refactor(Script): simplify CRunningScript::ProcessCommands300To399: not the same code in src/control/Script2.cpp: CRunningScript::ProcessCommands300To399 differs
 - 2026-12-25 22:06 NOT IDENTICAL `cf4b5b95d007cd6dab3757dc643c67e62c9b1a82` refactor(Script): simplify CRunningScript::ProcessCommands300To399: src/control/Script2.cpp:735 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/Script2.cpp with FIX_BUGS off: CRunningScript::DrawShadow is new
