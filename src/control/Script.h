@@ -409,6 +409,7 @@ public:
 	int8 SetPlayerHealth();
 	int8 SetGarageWithCarModel();
 	int8 SetGarage();
+	int8 SwitchPedRoadsOn();
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();
