@@ -100,25 +100,23 @@ int16 CPad::GetSteeringUpDown(void)
 	return SteerWith(CURMODE, NewState.LeftStickY, (NewState.DPadUp - NewState.DPadDown) / 2);
 }
 
-int16 CPad::GetCarGunUpDown(void)
+static int16
+TurnGunWith(int16 mode, int16 stick, int16 dpad)
 {
-	if ( ArePlayerControlsDisabled() )
-		return 0;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 1:
 		case 2:
 		{
-			return NewState.RightStickY;
+			return stick;
 
 			break;
 		}
 
 		case 3:
 		{
-			return (NewState.DPadUp - NewState.DPadDown) / 2;
+			return dpad;
 
 			break;
 		}
@@ -127,31 +125,20 @@ int16 CPad::GetCarGunUpDown(void)
 	return 0;
 }
 
+int16 CPad::GetCarGunUpDown(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return 0;
+
+	return TurnGunWith(CURMODE, NewState.RightStickY, (NewState.DPadUp - NewState.DPadDown) / 2);
+}
+
 int16 CPad::GetCarGunLeftRight(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return NewState.RightStickX;
-
-			break;
-		}
-
-		case 3:
-		{
-			return (NewState.DPadRight - NewState.DPadLeft) / 2;
-
-			break;
-		}
-	}
-
-	return 0;
+	return TurnGunWith(CURMODE, NewState.RightStickX, (NewState.DPadRight - NewState.DPadLeft) / 2);
 }
 
 bool CPad::GetLookLeft(void)
