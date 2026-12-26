@@ -471,6 +471,7 @@ public:
 	int8 PlaceObjectRelativeToCar();
 	int8 MakeScriptObjectTargettable();
 	int8 CreateFloatingPackage();
+	int8 SetCameraZoom();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();

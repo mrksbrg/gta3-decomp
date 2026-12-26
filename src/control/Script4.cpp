@@ -371,6 +371,16 @@ int8 CRunningScript::CreateFloatingPackage()
 	return 0;
 }
 
+int8 CRunningScript::SetCameraZoom()
+{
+	CollectParameters(&m_nIp, 1);
+	if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+		TheCamera.SetZoomValueFollowPedScript(ScriptParams[0]);
+	else if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
+		TheCamera.SetZoomValueCamStringScript(ScriptParams[0]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -446,14 +456,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CAMERA_ZOOM:
-	{
-		CollectParameters(&m_nIp, 1);
-		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
-			TheCamera.SetZoomValueFollowPedScript(ScriptParams[0]);
-		else if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
-			TheCamera.SetZoomValueCamStringScript(ScriptParams[0]);
-		return 0;
-	}
+		return SetCameraZoom();
 	case COMMAND_CREATE_PICKUP_WITH_AMMO:
 		return CreatePickupWithAmmo();
 	case COMMAND_SET_CAR_RAM_CAR:
