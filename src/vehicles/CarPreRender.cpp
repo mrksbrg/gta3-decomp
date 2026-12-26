@@ -209,6 +209,20 @@ MustSwitchLights(CAutomobile *car, bool shouldLightsBeOn)
 	return shouldLightsBeOn != car->bLightsOn && car->GetStatus() != STATUS_WRECKED;
 }
 
+static void
+BurnRubber(CAutomobile *car, int i, int drawParticles)
+{
+	if(car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles)){
+		CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
+			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+			CVector(0.0f, 0.0f, 0.0f));
+
+		CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
+			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+			CVector(0.0f, 0.0f, 0.05f));
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -256,15 +270,7 @@ CAutomobile::PreRender(void)
 			for(i = 0; i < 4; i++){
 				switch(m_aWheelState[i]){
 				case WHEEL_STATE_SPINNING:
-					if(AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles)){
-						CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
-							m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-							CVector(0.0f, 0.0f, 0.0f));
-
-						CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
-							m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-							CVector(0.0f, 0.0f, 0.05f));
-					}
+					BurnRubber(this, i, drawParticles);
 
 					AddRubberSmoke(this, i);
 
