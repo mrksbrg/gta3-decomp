@@ -533,13 +533,29 @@ PassOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar, int &waitTi
 	}
 }
 
+static void
+GiveWayOrGoAround(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heIsMissionChar)
+{
+	int waitTime = 0;
+
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer) {
+
+		if (GivesWayTo(collideWith, weAreMissionChar, heIsMissionChar)) {
+
+			PassOrStepAside(ped, collideWith, weAreMissionChar, waitTime);
+		} else {
+			GoAroundOrAttack(ped, collideWith, weAreMissionChar);
+			ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(250, 450);
+		}
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
 	bool weAreMissionChar = CharCreatedBy == MISSION_CHAR;
 	bool heIsMissionChar = collideWith->CharCreatedBy == MISSION_CHAR;
 	CVector posDiff = collideWith->GetPosition() - GetPosition();
-	int waitTime = 0;
 
 	if (!weAreMissionChar && IsPlayerOnPhone(collideWith)) {
 		FleeFromPlayer(this, collideWith);
@@ -556,16 +572,7 @@ CPed::CollideWithPed(CPed *collideWith)
 
 			if (IsToldToGoToPed(this)) {
 
-				if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
-
-					if (GivesWayTo(collideWith, weAreMissionChar, heIsMissionChar)) {
-
-						PassOrStepAside(this, collideWith, weAreMissionChar, waitTime);
-					} else {
-						GoAroundOrAttack(this, collideWith, weAreMissionChar);
-						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(250, 450);
-					}
-				}
+				GiveWayOrGoAround(this, collideWith, weAreMissionChar, heIsMissionChar);
 			} else {
 #ifdef VC_PED_PORTS
 				if (HasReachedItsPedOrRival(this, collideWith) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
