@@ -611,6 +611,18 @@ AttackOrFindBetterPlace(CPed *ped, const FootAttack &attack)
 	return false;
 }
 
+static bool
+IsDoneWithTarget(CPed *ped)
+{
+	if (ped->m_pedInObjective->m_fHealth <= 0.0f) {
+		ped->bObjectiveCompleted = true;
+		ped->bScriptObjectiveCompleted = true;
+		ped->SetMoveAnim();
+		return true;
+	}
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -646,12 +658,8 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 	maxDistToKeep = GetDistanceToKeep(this, wepRange);
 	if (FleesFromPlayersCops(this))
 		return true;
-	if (m_pedInObjective->m_fHealth <= 0.0f) {
-		bObjectiveCompleted = true;
-		bScriptObjectiveCompleted = true;
-		SetMoveAnim();
+	if (IsDoneWithTarget(this))
 		return true;
-	}
 	float distWithTargetSc = distWithTarget.Magnitude();
 	if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
 		CVehicle *vehOfTarget = m_pedInObjective->m_pMyVehicle;
