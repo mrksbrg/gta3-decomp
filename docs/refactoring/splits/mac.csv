@@ -59,3 +59,4 @@ src/audio/SampleMp3.h,src/audio/sampman_oal.cpp,d6d35c697f
 src/renderer/RendererVisibility.cpp,src/renderer/Renderer.cpp,683ba01dab
 src/control/Script2Cases.cpp,src/control/Script2.cpp,452e8c7402
 src/control/ScriptCommands0Cases.cpp,src/control/ScriptCommands0.cpp,fe53f12fcd
+src/control/Script2Commands400Cases.cpp,src/control/Script2Commands400.cpp,ae01b21f70
