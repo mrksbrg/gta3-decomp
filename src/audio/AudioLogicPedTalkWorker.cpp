@@ -147,32 +147,23 @@ cAudioManager::GetStewardFemaleTalkSfx(uint16 sound)
 	return (SFX_STEWARD_FEMALE_VOICE_2_DRIVER_ABUSE_1 - SFX_STEWARD_FEMALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
+static const tPedPhrase aHospitalMalePhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_HOSPITAL_MALE_VOICE_1_GUN_PANIC_1, 4 },
+	{ SOUND_PED_ATTACK, SFX_HOSPITAL_MALE_VOICE_1_FIGHT_1, 4 },
+	{ SOUND_PED_EVADE, SFX_HOSPITAL_MALE_VOICE_1_DODGE_1, 4 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_HOSPITAL_MALE_VOICE_1_DRIVER_ABUSE_1, 5 },
+	{ SOUND_PED_CHAT, SFX_HOSPITAL_MALE_VOICE_1_CHAT_1, 5 },
+};
+
 uint32
 cAudioManager::GetHospitalMaleTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_HOSPITAL_MALE_VOICE_1_GUN_PANIC_1, 4);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_HOSPITAL_MALE_VOICE_1_FIGHT_1, 4);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_HOSPITAL_MALE_VOICE_1_DODGE_1, 4);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_HOSPITAL_MALE_VOICE_1_DRIVER_ABUSE_1, 5);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_HOSPITAL_MALE_VOICE_1_CHAT_1, 5);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aHospitalMalePhrases, ARRAY_SIZE(aHospitalMalePhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
