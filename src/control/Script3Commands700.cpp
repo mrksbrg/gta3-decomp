@@ -98,6 +98,15 @@ int8 CRunningScript::GetCarSpeed()
 	return 0;
 }
 
+int8 CRunningScript::LoadCutscene()
+{
+	char name[KEY_LENGTH_IN_SCRIPT];
+	strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
+	m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CCutsceneMgr::LoadCutsceneData(name);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -459,13 +468,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	case COMMAND_GET_CAR_SPEED:
 		return GetCarSpeed();
 	case COMMAND_LOAD_CUTSCENE:
-	{
-		char name[KEY_LENGTH_IN_SCRIPT];
-		strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CCutsceneMgr::LoadCutsceneData(name);
-		return 0;
-	}
+		return LoadCutscene();
 	case COMMAND_CREATE_CUTSCENE_OBJECT:
 	{
 		CollectParameters(&m_nIp, 1);
