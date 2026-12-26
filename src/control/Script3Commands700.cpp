@@ -77,6 +77,24 @@ CheckCarDamagedByWeapon(CRunningScript *script)
 	script->UpdateCompareFlag(pVehicle && pVehicle->m_nLastWeaponDamage == ScriptParams[1]);
 }
 
+static bool
+IsRandomPedFree(CRunningScript *script, CPed *pPed)
+{
+	if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
+		return false;
+	if (pPed->CharCreatedBy != RANDOM_CHAR)
+		return false;
+	if (!IsPedActive(pPed))
+		return false;
+	if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN)
+		return false;
+	if (!script->ThisIsAValidRandomPed(pPed->m_nPedType))
+		return false;
+	if (pPed->bIsLeader || pPed->m_leader)
+		return false;
+	return true;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -325,17 +343,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 			CPed* pPed = CPools::GetPedPool()->GetSlot(i);
 			if (!pPed)
 				continue;
-			if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-				continue;
-			if (pPed->CharCreatedBy != RANDOM_CHAR)
-				continue;
-			if (!IsPedActive(pPed))
-				continue;
-			if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN)
-				continue;
-			if (!ThisIsAValidRandomPed(pPed->m_nPedType))
-				continue;
-			if (pPed->bIsLeader || pPed->m_leader)
+			if (!IsRandomPedFree(this, pPed))
 				continue;
 			if (!pPed->IsWithinArea(x1, y1, x2, y2))
 				continue;
@@ -368,17 +376,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 			CPed* pPed = CPools::GetPedPool()->GetSlot(i);
 			if (!pPed)
 				continue;
-			if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-				continue;
-			if (pPed->CharCreatedBy != RANDOM_CHAR)
-				continue;
-			if (!IsPedActive(pPed))
-				continue;
-			if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN)
-				continue;
-			if (!ThisIsAValidRandomPed(pPed->m_nPedType))
-				continue;
-			if (pPed->bIsLeader || pPed->m_leader)
+			if (!IsRandomPedFree(this, pPed))
 				continue;
 			if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
 				continue;
