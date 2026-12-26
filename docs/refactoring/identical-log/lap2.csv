@@ -3049,3 +3049,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCollide.cpp:554 is outside functions and no plain declaration: struct PedMeeting
 2026-12-26,,E,BumpWhileWalking,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: BumpWhileWalking differs; MakeRoomOrTurnAway is new
 2026-12-26,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PlayerWeapon.cpp:466 is outside functions and no plain declaration: struct FreeAim
+2026-12-26,,P,CPed::GetNextPointOnRoute,src/peds/PedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRoute.cpp: CPed::GetNextPointOnRoute differs
