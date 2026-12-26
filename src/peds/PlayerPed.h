@@ -7,6 +7,15 @@ class CPad;
 class CCopPed;
 class CWanted;
 
+// The best target found so far and how good it is, how far the weapon reaches, and the direction in which one looks
+struct TargetSearch
+{
+	CEntity **targetPtr;
+	float *lastCloseness;
+	float distLimit;
+	float angleOffset;
+};
+
 class CPlayerPed : public CPed
 {
 public:
@@ -75,7 +84,7 @@ public:
 	void MakeObjectTargettable(int32);
 	void PlayerControl1stPersonRunAround(CPad *padUsed);
 	void EvaluateNeighbouringTarget(CEntity*, CEntity**, float*, float, float, bool);
-	void EvaluateTarget(CEntity*, CEntity**, float*, float, float, bool);
+	void EvaluateTarget(CEntity*, const TargetSearch&, bool);
 	bool FindNextWeaponLockOnTarget(CEntity*, bool);
 	bool FindWeaponLockOnTarget(void);
 	void ProcessAnimGroups(void);
