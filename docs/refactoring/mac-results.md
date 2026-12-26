@@ -336,6 +336,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 16:53 IDENTICAL `84979a36f225aac41999b34bc4e71e1b84b5a514` refactor(SampleManagerStart): simplify cSampleManager::Initialise
 - 2026-12-26 16:22 NOT IDENTICAL `6e81f2f228dbb238a67d89752b2672d152596304` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateRectangle
 - 2026-12-26 16:22 NOT IDENTICAL `14c58bc66a7f55f7ff2478dd95ed9ffa91644105` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateBox
 - 2026-12-26 16:02 NOT IDENTICAL `0584be773d3a9385aa11cb903e346bb9991da56c` refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999: not the same code in src/control/Script4Commands900.cpp: CRunningScript::ProcessCommands900To999 differs
