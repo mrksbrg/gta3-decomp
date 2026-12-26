@@ -150,38 +150,38 @@ SwitchNodeIfNeeded(CPathFind *paths, int i, bool disable)
 }
 
 void
-CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
+CPathFind::SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 mode)
 {
 	int i;
 	int firstNode, lastNode;
 
 	FindNodesOfType(this, type, firstNode, lastNode);
 
-	SortHeights(z1, z2);
+	SortHeights(area.z1, area.z2);
 
 	// angle of vector from p2 to p1
-	float angle = CGeneral::GetRadianAngleBetweenPoints(x1, y1, x2, y2) + HALFPI;
+	float angle = CGeneral::GetRadianAngleBetweenPoints(area.x1, area.y1, area.x2, area.y2) + HALFPI;
 	LimitAngleToFullTurn(angle);
 	// vector from p1 to p2
-	CVector2D v12(x2 - x1, y2 - y1);
+	CVector2D v12(area.x2 - area.x1, area.y2 - area.y1);
 	float len12 = v12.Magnitude();
 	v12 /= len12;
 
 	// vector from p2 to new point p3
-	CVector2D v23(Sin(angle)*length, -(Cos(angle)*length));
+	CVector2D v23(Sin(angle)*area.length, -(Cos(angle)*area.length));
 	v23 /= v23.Magnitude();	// obivously just 'length' but whatever
 
 	bool disable = mode == SWITCH_OFF;
 	for(i = firstNode; i < lastNode; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsAboveOrBelow(pos, z1, z2))
+		if(IsAboveOrBelow(pos, area.z1, area.z2))
 			continue;
-		CVector2D d(pos.x - x1, pos.y - y1);
+		CVector2D d(pos.x - area.x1, pos.y - area.y1);
 		float dot = DotProduct2D(d, v12);
 		if(IsOutside(dot, len12))
 			continue;
 		dot = DotProduct2D(d, v23);
-		if(IsOutside(dot, length))
+		if(IsOutside(dot, area.length))
 			continue;
 		SwitchNodeIfNeeded(this, i, disable);
 	}

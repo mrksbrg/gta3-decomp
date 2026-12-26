@@ -202,6 +202,18 @@ struct RoadArea
 	float z2;
 };
 
+// A slanting box in the world: one side goes from the first point to the second, the other is length long
+struct AngledArea
+{
+	float x1;
+	float y1;
+	float z1;
+	float x2;
+	float y2;
+	float z2;
+	float length;
+};
+
 class CPathFind
 {
 public:
@@ -247,7 +259,7 @@ public:
 	void SwitchOffNodeAndNeighbours(int32 nodeId, bool disable);
 	void SwitchRoadsOffInArea(const RoadArea &area, bool disable);
 	void SwitchPedRoadsOffInArea(const RoadArea &area, bool disable);
-	void SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 enable);
+	void SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 enable);
 	void MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId);
 	void MarkRoadsBetweenLevelsInArea(const RoadArea &area);
 	void PedMarkRoadsBetweenLevelsInArea(const RoadArea &area);
