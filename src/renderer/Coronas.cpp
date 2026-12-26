@@ -720,6 +720,12 @@ UpdateFlicker(uint32 seed, bool &lightOn, bool &lightFlickering)
 		lightOn = true;
 }
 
+static bool
+IsNight(void)
+{
+	return CClock::GetHours() > 18 || CClock::GetHours() < 7;
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -752,14 +758,14 @@ CEntity::ProcessLightsForEntity(void)
 			lightOn = true;
 			break;
 		case LIGHT_ON_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7)
+			if(IsNight())
 				lightOn = true;
 			break;
 		case LIGHT_FLICKER:
 			UpdateFlicker(m_randomSeed, lightOn, lightFlickering);
 			break;
 		case LIGHT_FLICKER_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7 || CWeather::WetRoads > 0.5f){
+			if(IsNight() || CWeather::WetRoads > 0.5f){
 				UpdateFlicker(m_randomSeed, lightOn, lightFlickering);
 			}
 			break;
@@ -768,7 +774,7 @@ CEntity::ProcessLightsForEntity(void)
 				lightOn = true;
 			break;
 		case LIGHT_FLASH1_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7)
+			if(IsNight())
 				if((CTimer::GetTimeInMilliseconds() + flashTimer1) & 0x200)
 					lightOn = true;
 			break;
@@ -777,7 +783,7 @@ CEntity::ProcessLightsForEntity(void)
 				lightOn = true;
 			break;
 		case LIGHT_FLASH2_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7)
+			if(IsNight())
 				if((CTimer::GetTimeInMilliseconds() + flashTimer2) & 0x400)
 					lightOn = true;
 			break;
@@ -786,7 +792,7 @@ CEntity::ProcessLightsForEntity(void)
 				lightOn = true;
 			break;
 		case LIGHT_FLASH3_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7)
+			if(IsNight())
 				if((CTimer::GetTimeInMilliseconds() + flashTimer3) & 0x800)
 					lightOn = true;
 			break;
@@ -798,7 +804,7 @@ CEntity::ProcessLightsForEntity(void)
 			}
 			break;
 		case LIGHT_RANDOM_FLICKER_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7){
+			if(IsNight()){
 				if(m_randomSeed > 16)
 					lightOn = true;
 				else{
