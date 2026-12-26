@@ -276,6 +276,20 @@ int8 CRunningScript::IsExplosionInArea()
 	return 0;
 }
 
+int8 CRunningScript::IsExplosionInZone()
+{
+	CollectParameters(&m_nIp, 1);
+	char zone[KEY_LENGTH_IN_SCRIPT];
+	CTheScripts::ReadTextLabelFromScript(&m_nIp, zone);
+	int zone_id = CTheZones::FindZoneByLabelAndReturnIndex(zone);
+	if (zone_id != -1)
+		m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CZone* pZone = CTheZones::GetZone(zone_id);
+	UpdateCompareFlag(CExplosion::TestForExplosionInArea((eExplosionType)ScriptParams[0],
+		{ pZone->minx, pZone->maxx, pZone->miny, pZone->maxy, pZone->minz, pZone->maxz }));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -587,18 +601,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 	case COMMAND_IS_EXPLOSION_IN_AREA:
 		return IsExplosionInArea();
 	case COMMAND_IS_EXPLOSION_IN_ZONE:
-	{
-		CollectParameters(&m_nIp, 1);
-		char zone[KEY_LENGTH_IN_SCRIPT];
-		CTheScripts::ReadTextLabelFromScript(&m_nIp, zone);
-		int zone_id = CTheZones::FindZoneByLabelAndReturnIndex(zone);
-		if (zone_id != -1)
-			m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CZone* pZone = CTheZones::GetZone(zone_id);
-		UpdateCompareFlag(CExplosion::TestForExplosionInArea((eExplosionType)ScriptParams[0],
-			{ pZone->minx, pZone->maxx, pZone->miny, pZone->maxy, pZone->minz, pZone->maxz }));
-		return 0;
-	}
+		return IsExplosionInZone();
 	case COMMAND_START_DRUG_DROP_OFF:
 		CPlane::CreateDropOffCesna();
 		return 0;
