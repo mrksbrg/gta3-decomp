@@ -616,3 +616,4 @@ lap2-614,src/peds/PedOpenCarDoor.cpp,smell smell CPed::PedAnimDoorOpenCB is a co
 lap2-615,src/peds/PedCloseCarDoor.cpp,"smell smell CPed::PedAnimDoorCloseCB is a bumpy, complex method",2026-12-26 14:40,0a8117a55c,9.48,1,2026-12-26 14:40,34a1c004e5,9.51,kept
 lap2-616,src/peds/PedStartExitCar.cpp,"smell smell FindsRoomToLeaveCar is a bumpy, complex method",2026-12-26 14:41,e4d8f8ab97,9.4,2,2026-12-26 14:42,60e1b6ab50,9.51,kept
 lap2-617,src/peds/PedAlignToCar.cpp,"smell smell CPed::PedAnimAlignCB is a bumpy, complex method",2026-12-26 14:42,46605fd775,8.89,1,2026-12-26 14:43,bead5032b7,9.35,kept
+lap2-618,src/weapons/WeaponFire.cpp,"smell smell CWeapon::Fire is a large, complex method",2026-12-26 14:43,b8d1964a20,9.39,,,,,open
