@@ -643,6 +643,28 @@ GetsCloserToTarget(CPed *ped, bool killPlayerInNoPoliceZone, const TargetDistanc
 	return false;
 }
 
+static bool
+TakesCoverFromTarget(CPed *ped, bool killPlayerInNoPoliceZone)
+{
+	if (!ped->bNotAllowedToDuck || killPlayerInNoPoliceZone) {
+		if (IsCopInGunfight(ped))
+			ped->bNotAllowedToDuck = true;
+	} else {
+		if (!ped->m_pedInObjective->bInVehicle) {
+			if (ped->m_pedInObjective->GetWeapon()->IsTypeMelee() || ped->GetWeapon()->IsTypeMelee()) {
+				ped->bNotAllowedToDuck = false;
+				ped->bCrouchWhenShooting = false;
+			} else if (ped->DuckAndCover()) {
+				return true;
+			}
+		} else {
+			ped->bNotAllowedToDuck = false;
+			ped->bCrouchWhenShooting = false;
+		}
+	}
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -652,22 +674,8 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 	if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
 		killPlayerInNoPoliceZone = true;
 
-	if (!bNotAllowedToDuck || killPlayerInNoPoliceZone) {
-		if (IsCopInGunfight(this))
-			bNotAllowedToDuck = true;
-	} else {
-		if (!m_pedInObjective->bInVehicle) {
-			if (m_pedInObjective->GetWeapon()->IsTypeMelee() || GetWeapon()->IsTypeMelee()) {
-				bNotAllowedToDuck = false;
-				bCrouchWhenShooting = false;
-			} else if (DuckAndCover()) {
-				return true;
-			}
-		} else {
-			bNotAllowedToDuck = false;
-			bCrouchWhenShooting = false;
-		}
-	}
+	if (TakesCoverFromTarget(this, killPlayerInNoPoliceZone))
+		return true;
 	if (WaitsAfterLeavingCar(this))
 		return true;
 	if (LeavesPlayerAlone(this))
