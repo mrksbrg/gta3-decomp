@@ -350,6 +350,15 @@ RaiseSmokeNear(CVector smokePos)
 	CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
 }
 
+static void
+PushOver(CPed *victimPed, CVector2D &posOffset, int32 localDir)
+{
+	posOffset.Normalise();
+	victimPed->bIsStanding = false;
+
+	KnockOverWhenShot(victimPed, posOffset, localDir);
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -392,10 +401,8 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 					{
 						if ( KnocksOver(this) )
 						{
-							posOffset.Normalise();
-							victimPed->bIsStanding = false;
+							PushOver(victimPed, posOffset, localDir);
 
-							KnockOverWhenShot(victimPed, posOffset, localDir);
 
 							victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
 						}
