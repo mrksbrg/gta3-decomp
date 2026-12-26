@@ -491,6 +491,15 @@ IsMovingToPlayer(CCamera *cam)
 }
 #endif
 
+#ifndef PS2_CAM_TRANSITION
+static bool
+IsPlayerTooFarToSyphon(const CVector &playerDist, int16 ReqMode)
+{
+	return playerDist.Magnitude() > 17.5f &&
+	       (ReqMode == CCam::MODE_SYPHON || ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT);
+}
+#endif
+
 void
 CCamera::CamControl(void)
 {
@@ -1154,8 +1163,7 @@ CCamera::CamControl(void)
 				playerDist.z = FindPlayerPed()->GetPosition().z - GetPosition().z;
 				// if player is too far away, keep interpolating and don't transition
 				if(pTargetEntity && pTargetEntity->IsPed()){
-					if(playerDist.Magnitude() > 17.5f &&
-					   (ReqMode == CCam::MODE_SYPHON || ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT))
+					if(IsPlayerTooFarToSyphon(playerDist, ReqMode))
 						m_bWaitForInterpolToFinish = true;
 				}
 			}
