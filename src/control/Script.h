@@ -334,6 +334,7 @@ public:
 	int8 GetPlayerCoordinates();
 	int8 SetVarFloat();
 	int8 AddValToIntVar();
+	int8 AddValToFloatVar();
 	int8 ProcessCommands100To199(int32);
 	int8 ProcessCommands200To299(int32);
 	int8 ProcessCommands300To399(int32);
