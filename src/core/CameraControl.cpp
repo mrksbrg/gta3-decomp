@@ -506,6 +506,13 @@ HasFixedCameraNewTarget(CCamera *cam, int16 ReqMode)
 	return ReqMode == CCam::MODE_FIXED && cam->pTargetEntity != cam->Cams[cam->ActiveCam].CamTargetEntity && cam->m_bPlayerIsInGarage;
 }
 
+static bool
+IsPlayerHittingWithBat(CCamera *cam)
+{
+	return ((CPed*)cam->pTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT &&
+	       FindPlayerPed()->GetPedState() == PED_ATTACK && !cam->m_bUseMouse3rdPerson;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -789,8 +796,7 @@ CCamera::CamControl(void)
 			if(!m_bFirstPersonBeingUsed){
 				if(FindPlayerPed()->GetPedState() == PED_FIGHT && !m_bUseMouse3rdPerson)
 					ReqMode = CCam::MODE_FIGHT_CAM;
-				if(((CPed*)pTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT &&
-				   FindPlayerPed()->GetPedState() == PED_ATTACK && !m_bUseMouse3rdPerson)
+				if(IsPlayerHittingWithBat(this))
 					ReqMode = CCam::MODE_FIGHT_CAM;
 			}
 
