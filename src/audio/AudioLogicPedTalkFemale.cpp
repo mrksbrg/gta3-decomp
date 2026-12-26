@@ -96,40 +96,26 @@ cAudioManager::GetFemaleNo3TalkSfx(uint16 sound)
 	return PickSample(this, *phrase, lastSfx);
 }
 
+static const tPedPhrase aWhiteBusinessFemalePhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_GUN_PANIC_1, 4 },
+	{ SOUND_PED_CAR_JACKED, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ROBBED, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_MUGGED_1, 2 },
+	{ SOUND_PED_EVADE, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_DODGE_1, 6 },
+	{ SOUND_PED_FLEE_RUN, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_RUN_FROM_FIGHT_1, 4 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_DRIVER_ABUSE_1, 5 },
+	{ SOUND_PED_CHAT_EVENT, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_SHOCKED_1, 4 },
+	{ SOUND_PED_CHAT, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_CHAT_1, 7 },
+};
+
 uint32
 cAudioManager::GetWhiteBusinessFemaleTalkSfx(uint16 sound, uint32 model)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_GUN_PANIC_1, 4);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_CARJACKED_1, 2);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_MUGGED_1, 2);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_DODGE_1, 6);
-		break;
-	case SOUND_PED_FLEE_RUN:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_RUN_FROM_FIGHT_1, 4);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_DRIVER_ABUSE_1, 5);
-		break;
-	case SOUND_PED_CHAT_EVENT:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_SHOCKED_1, 4);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_BUSINESS_FEMALE_VOICE_1_CHAT_1, 7);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aWhiteBusinessFemalePhrases, ARRAY_SIZE(aWhiteBusinessFemalePhrases), sound);
+	if (phrase == nil)
 		return GetGenericFemaleTalkSfx(sound);
-	}
+	uint32 sfx = PickSample(this, *phrase, lastSfx);
 
 	if (model == MI_B_WOM2)
 		sfx += (SFX_WHITE_BUSINESS_FEMALE_VOICE_2_DRIVER_ABUSE_1 - SFX_WHITE_BUSINESS_FEMALE_VOICE_1_DRIVER_ABUSE_1);
