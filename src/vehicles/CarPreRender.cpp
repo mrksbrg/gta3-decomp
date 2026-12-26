@@ -203,6 +203,12 @@ ShowBrakeLights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
 	RegisterBrightTailLights(car, lightL, lightR);
 }
 
+static bool
+MustSwitchLights(CAutomobile *car, bool shouldLightsBeOn)
+{
+	return shouldLightsBeOn != car->bLightsOn && car->GetStatus() != STATUS_WRECKED;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -550,7 +556,7 @@ CAutomobile::PreRender(void)
 
 	// Turn lights on/off
 	bool shouldLightsBeOn = ShouldLightsBeOn(this);
-	if(shouldLightsBeOn != bLightsOn && GetStatus() != STATUS_WRECKED){
+	if(MustSwitchLights(this, shouldLightsBeOn)){
 		if(GetStatus() == STATUS_ABANDONED){
 			// Turn off lights on abandoned vehicles only when we they're far away
 			if(bLightsOn &&
