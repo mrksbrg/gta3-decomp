@@ -494,6 +494,31 @@ operator*(const CMatrix &m1, const CMatrix &m2)
 	return out;
 }
 
+#ifndef GTA_PS2
+static void
+TransposeOrientation(const CMatrix &src, CMatrix &dst)
+{
+	dst.f[0][0] = src.f[0][0];
+	dst.f[0][1] = src.f[1][0];
+	dst.f[0][2] = src.f[2][0];
+#ifndef FIX_BUGS
+	dst.f[0][3] = src.f[3][0];
+#endif
+	dst.f[1][0] = src.f[0][1];
+	dst.f[1][1] = src.f[1][1];
+	dst.f[1][2] = src.f[2][1];
+#ifndef FIX_BUGS
+	dst.f[1][3] = src.f[3][1];
+#endif
+	dst.f[2][0] = src.f[0][2];
+	dst.f[2][1] = src.f[1][2];
+	dst.f[2][2] = src.f[2][2];
+#ifndef FIX_BUGS
+	dst.f[2][3] = src.f[3][2];
+#endif
+}
+#endif
+
 CMatrix &
 Invert(const CMatrix &src, CMatrix &dst)
 {
@@ -537,24 +562,7 @@ Invert(const CMatrix &src, CMatrix &dst)
 	dst.f[3][3] = src.f[3][3];
 #endif
 
-	dst.f[0][0] = src.f[0][0];
-	dst.f[0][1] = src.f[1][0];
-	dst.f[0][2] = src.f[2][0];
-#ifndef FIX_BUGS
-	dst.f[0][3] = src.f[3][0];
-#endif
-	dst.f[1][0] = src.f[0][1];
-	dst.f[1][1] = src.f[1][1];
-	dst.f[1][2] = src.f[2][1];
-#ifndef FIX_BUGS
-	dst.f[1][3] = src.f[3][1];
-#endif
-	dst.f[2][0] = src.f[0][2];
-	dst.f[2][1] = src.f[1][2];
-	dst.f[2][2] = src.f[2][2];
-#ifndef FIX_BUGS
-	dst.f[2][3] = src.f[3][2];
-#endif
+	TransposeOrientation(src, dst);
 
 	dst.f[3][0] += dst.f[0][0] * src.f[3][0];
 	dst.f[3][1] += dst.f[0][1] * src.f[3][0];
