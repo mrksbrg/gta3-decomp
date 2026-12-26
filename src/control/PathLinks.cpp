@@ -102,10 +102,30 @@ HasUnknownLanes(CPathFind *paths, int link)
 }
 
 static void
+SpreadLanesAcrossNode(CPathFind *paths, int i, int &done)
+{
+	int l1, l2;
+
+	l1 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink];
+	l2 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink+1];
+
+	if(HasUnknownLanes(paths, l1) &&
+	   !HasUnknownLanes(paths, l2)){
+		done = 0;
+		CopyNumberOfLanes(paths, l2, l1, i);
+	}else if(!HasUnknownLanes(paths, l1) &&
+	         HasUnknownLanes(paths, l2)){
+		done = 0;
+		CopyNumberOfLanes(paths, l1, l2, i);
+	}else if(HasUnknownLanes(paths, l1) &&
+	         HasUnknownLanes(paths, l2))
+		done = 0;
+}
+
+static void
 SpreadNumberOfLanes(CPathFind *paths)
 {
 	int i, k;
-	int l1, l2;
 	int done;
 
 	done = 0;
@@ -116,20 +136,7 @@ SpreadNumberOfLanes(CPathFind *paths)
 		for(i = 0; i < paths->m_numPathNodes; i++){
 			if(paths->m_pathNodes[i].numLinks != 2)
 				continue;
-			l1 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink];
-			l2 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink+1];
-
-			if(HasUnknownLanes(paths, l1) &&
-			   !HasUnknownLanes(paths, l2)){
-				done = 0;
-				CopyNumberOfLanes(paths, l2, l1, i);
-			}else if(!HasUnknownLanes(paths, l1) &&
-			         HasUnknownLanes(paths, l2)){
-				done = 0;
-				CopyNumberOfLanes(paths, l1, l2, i);
-			}else if(HasUnknownLanes(paths, l1) &&
-			         HasUnknownLanes(paths, l2))
-				done = 0;
+			SpreadLanesAcrossNode(paths, i, done);
 		}
 	}
 }
