@@ -119,6 +119,20 @@ int8 CRunningScript::SetCharObjRunToCoord()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjGotoCoordOnFoot()
+{
+	CollectParameters(&m_nIp, 3);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVector target;
+	target.x = *(float*)&ScriptParams[1];
+	target.y = *(float*)&ScriptParams[2];
+	target.z = CWorld::FindGroundZForCoord(target.x, target.y);
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, target);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -278,18 +292,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_OBJ_GOTO_COORD_ON_FOOT:
-	{
-		CollectParameters(&m_nIp, 3);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVector target;
-		target.x = *(float*)&ScriptParams[1];
-		target.y = *(float*)&ScriptParams[2];
-		target.z = CWorld::FindGroundZForCoord(target.x, target.y);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, target);
-		return 0;
-	}
+		return SetCharObjGotoCoordOnFoot();
 	/* Not implemented*/
 	//case COMMAND_SET_CHAR_OBJ_GOTO_COORD_IN_CAR:
 	case COMMAND_CREATE_PICKUP:
