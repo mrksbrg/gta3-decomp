@@ -46,6 +46,30 @@ SwitchToRealPhysics(CPhysical *B)
 	}
 }
 
+static void
+BumpWithoutFriction(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions)
+{
+	int i;
+	float impulseA = -1.0f;
+	float impulseB = -1.0f;
+
+	for(i = 0; i < numCollisions; i++){
+		if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
+			continue;
+
+		if(impulseA > A->m_fDamageImpulse)
+			A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+
+		if(impulseB > B->m_fDamageImpulse)
+			B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+
+		float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+		float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+
+		DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 {
@@ -88,21 +112,7 @@ CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 collision:
 
 	if(A->bHasContacted && B->bHasContacted){
-		for(i = 0; i < numCollisions; i++){
-			if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
-				continue;
-
-			if(impulseA > A->m_fDamageImpulse)
-				A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
-
-			if(impulseB > B->m_fDamageImpulse)
-				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
-
-			float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
-
-			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
-		}
+		BumpWithoutFriction(A, B, aColPoints, numCollisions);
 	}else if(A->bHasContacted){
 		CVector savedMoveFriction = A->m_vecMoveFriction;
 		CVector savedTurnFriction = A->m_vecTurnFriction;
