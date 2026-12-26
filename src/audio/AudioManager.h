@@ -486,6 +486,7 @@ public:
 	void ProcessScriptObject(int32 id); // inlined on PS2
 	void ProcessOneShotScriptObject(uint8 sound);
 	void ProcessLoopingScriptObject(uint8 sound);
+	void RequestLoopingScriptObject(uint8 Vol, float maxDistSquared, bool8 bLoadBank);
 	void ProcessPornCinema(uint8 sound);
 	void ProcessWorkShopScriptObject(uint8 sound);
 	void ProcessSawMillScriptObject(uint8 sound);
