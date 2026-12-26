@@ -532,6 +532,23 @@ UpdatePedZoom(CCamera *cam, float CloseInPedHeightTarget)
 	WellBufferMe(CloseInPedHeightTarget, &cam->Cams[cam->ActiveCam].m_fCloseInPedHeightOffset, &cam->Cams[cam->ActiveCam].m_fCloseInPedHeightOffsetSpeed, 0.1f, 0.025f, false);
 }
 
+static void
+UpdateFirstPersonMode(CCamera *cam, int16 &ReqMode)
+{
+	// Check 1st person mode
+	if(cam->m_bLookingAtPlayer && cam->pTargetEntity->IsPed() && !cam->m_WideScreenOn && !cam->Cams[0].Using3rdPersonMouseCam()
+#ifdef FREE_CAM
+	   && !CCamera::bFreeCam
+#endif
+	   ){
+		// See if we want to enter first person mode
+		UpdateFirstPersonUse(cam);
+	}else
+		cam->m_bFirstPersonBeingUsed = false;
+
+	ApplyFirstPersonUse(cam, ReqMode);
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -782,18 +799,7 @@ CCamera::CamControl(void)
 
 			ReqMode = CCam::MODE_FOLLOWPED;
 
-			// Check 1st person mode
-			if(m_bLookingAtPlayer && pTargetEntity->IsPed() && !m_WideScreenOn && !Cams[0].Using3rdPersonMouseCam()
-#ifdef FREE_CAM
-			   && !CCamera::bFreeCam
-#endif
-			   ){
-				// See if we want to enter first person mode
-				UpdateFirstPersonUse(this);
-			}else
-				m_bFirstPersonBeingUsed = false;
-
-			ApplyFirstPersonUse(this, ReqMode);
+			UpdateFirstPersonMode(this, ReqMode);
 
 			UpdatePedZoom(this, CloseInPedHeightTarget);
 
