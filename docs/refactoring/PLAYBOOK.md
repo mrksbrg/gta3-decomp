@@ -670,6 +670,14 @@ python tools/refactoring/replayed.py                       # only this check: wh
 - The commit says `Evidence: replayed lines, N changed or added lines, ...` and `Replay: pending,
   sensitive (replayed lines)`. `gate.py range` and `combine` then play all runs. It is not done before
   they passed.
+- **Two calls in one expression, where the order may matter** (since 2026-12-26 08:44): `callorder.py`, called by `step.py` and
+  `gate.py` for every recipe, splits included, unless the compiled code is the same. C++ leaves the order of
+  `Use(Take(), Count())` to the compiler, and a change anywhere in the file can turn it round, also in a function that
+  the step does not touch: a split once swapped two random numbers in a function that it left as it was. A step is refused if the played build calls
+  two such functions in another order than before. If the order cannot be seen, `step.py` prints READ IT YOURSELF: make
+  sure that at most one of the two sets something the other uses. That a run executes the line is no proof, since the
+  trace may not hold what the calls set. `gate.py combine` compares all files with the game before the campaign once
+  more. Do not write an order out yourself: undo the step, or ask.
 - **Several random-number calls in one expression** (since 2026-12-24 22:45): covered if `drawn.py` sees in the
   optimised code of the played build that their order stays the same. Each such expression stands token by
   token as before, in its function or in exactly one new helper; no random call is new or gone; the order is
@@ -859,3 +867,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 08:04 | win | Code behind `#if` in a new helper: if a setting that is not played gives other machine code, the step may still pass by its text (`settings.py`). | Only where the played build has the very same code. `logic.py` has to find the text that this setting compiles the same at every place, with the helpers filled in. Each new helper gets plain variables of just the types that it takes, and returns a variable of just its own type (a `bool` may also be a condition). The commit names the setting. `putback.py` does not use it. Tried on `PhysicalForces.cpp` (the direction of friction in four places) and `WeaponSpread.cpp` (the smoke of a shot); planted faults in the hidden lines, the arguments and the types are refused. | |
 | 2026-12-26 08:04 | win | `drawn.py`: equal expressions with random numbers are told apart by the place where the helper is called. | The order in the compiled code of the played build still has to be the same. Identical code from `putback.py` is **not** enough for it: in `ObjectDamage.cpp` it says identical for `WoodenBox`, `TrafficCone` and `Barpost`, but in the played build the compiler then calls the random numbers in another order. Those steps would change the game and stay refused. | |
 | 2026-12-26 08:04 | win | `members.py`: a protected member counts like a private one, also one of a base class. | So a helper that uses `m_type` or `m_matrix` may be a member function. | |
+| 2026-12-26 08:44 | win | `callorder.py`: a step may not turn round two calls of one expression, one of which sets what the other uses; every function of the changed files is compared in the played build, also for splits. | The split that made `PedWaitState.cpp` swapped two random numbers in a function whose text it left alone. `drawn.py` looked only at functions whose text changes, and the trace does not hold what the numbers set, so 174 runs passed. | | |
