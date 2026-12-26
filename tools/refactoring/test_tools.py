@@ -5575,6 +5575,17 @@ class NeverTogether(unittest.TestCase):
             self.assertIn("tEntry is declared in", self.go(**kw) or "", why)
 
 
+class UnsetInAHeader(unittest.TestCase):
+    """2026-12-26: ModelIndices.h does not compile without common.h, and that stopped a round."""
+    def test_it(self):
+        import unset
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.h"), "w") as f:
+                f.write("inline bool\nIsOne(int16 id)\n{\n\tint n = 1;\n\treturn id == n;\n}\n\ninline int\nTwo(int c)\n{\n\tint w, v;\n\tif(c) { float u; u = 1; }\n\treturn w;\n}\n")
+            self.assertEqual({"Two": ["u", "v", "w"]}, unset.warned(None, d, "a.h"))
+            self.assertEqual({}, unset.code_of(None, d, "a.h"))
+
+
 class OnlySeemedUnset(unittest.TestCase):
     """A warning of the old text that the new one no longer gives, with the real compiler."""
     TWO = "void Use(int);\nvoid Get(int *);\nvoid Take(int &);\nvoid\nf(int *c, int n)\n{\n\tint w;\n\tif(c)\n\t\tw = *c;\n\tif(!c)\n\t\tw = 320;\n\tUse(w);\n}\n"

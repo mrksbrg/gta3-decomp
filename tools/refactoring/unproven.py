@@ -99,9 +99,16 @@ def judge(files, base="HEAD", tip=None, recipe="E"):
         why.append("%d of %d lines executed by no known run" % (len(bare), len(lines)))
     if weak:
         why.append("%d of %d lines in weak-lines.csv" % (len(weak), len(lines)))
+    why = "; ".join(why) or "other machine code"
+    if recipe == "A":  # argmap.py has compared every word, which is more than logic.py asks
+        return [], why, jumps
     import logic
-    # of Recipe A argmap.py has compared every word, which is more than logic.py asks
-    return [], "; ".join(why) or "other machine code", jumps + (logic.check(files, base, tip) if recipe != "A" else [])
+    import samewords
+    unclear = jumps + logic.check(files, base, tip)
+    words = samewords.check(files, base, tip) if unclear or samewords.has_settings(files, base, tip) else []
+    if unclear and words:  # a swapped constant is easily read over, and no game shows it
+        return ["not the same words: " + w for w in words], "", []
+    return [], why, unclear + ["not the same words: " + w for w in words]  # logic.py reads only what this build compiles
 
 
 def trailers(why, read, reasoning):
