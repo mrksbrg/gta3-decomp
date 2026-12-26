@@ -1331,9 +1331,11 @@ CPed::ProcessControl(void)
 						if (cameraDist.MagnitudeSqr() < sq(50.0f)) {
 
 							float length = (CGeneral::GetRandomNumber() & 127) * 0.0015f + 0.15f;
+							float bloodOffsetX = ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
+							float bloodOffsetY = ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
 							CVector bloodPos(
-								((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f,
-								((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f,
+								bloodOffsetX,
+								bloodOffsetY,
 								1.0f);
 							bloodPos += GetPosition();
 
