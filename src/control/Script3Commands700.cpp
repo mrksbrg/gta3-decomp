@@ -151,6 +151,15 @@ int8 CRunningScript::SetCharRunning()
 	return 0;
 }
 
+int8 CRunningScript::CreateObjectForCutscene()
+{
+	CollectParameters(&m_nIp, 1);
+	CCutsceneObject* pCutObj = CCutsceneMgr::CreateCutsceneObject(ScriptParams[0]);
+	ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pCutObj);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -514,13 +523,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	case COMMAND_LOAD_CUTSCENE:
 		return LoadCutscene();
 	case COMMAND_CREATE_CUTSCENE_OBJECT:
-	{
-		CollectParameters(&m_nIp, 1);
-		CCutsceneObject* pCutObj = CCutsceneMgr::CreateCutsceneObject(ScriptParams[0]);
-		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pCutObj);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreateObjectForCutscene();
 	case COMMAND_SET_CUTSCENE_ANIM:
 	{
 		CollectParameters(&m_nIp, 1);
