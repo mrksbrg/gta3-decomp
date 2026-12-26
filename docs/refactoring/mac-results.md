@@ -1,5 +1,13 @@
 # Results of the Windows checks of lane mac
 
+**RELAXED RULE, IN FORCE** since campaign/win-01 7012b2087 (2026-12-26): a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is right. PLAYBOOK, *Not proven*.
+
+- **How:** take `tools/`, `docs/refactoring/` and the driver from campaign/win-01 at that commit or newer, as files. Use `step.py` as before. It tries all other evidence first; if there is none it writes a line `Not-proven: ...` into the commit. Where it asks for it, read old and new beside each other and give the reason with `--read-by-eye "..."`.
+- **What stays:** the build, all replays before the merge, the other settings of the `#if`s, one recipe on one function per commit, a better score, `guard.py`, `logic.py`, the order of calls and random numbers. A variable that may be read before it is set still needs identical code.
+- **Never covered:** files that the played build leaves empty, never-compiled code, Recipe H.
+- Prefer proof where it is easy; proven steps first in every file. Begin with `only-arguments.csv` and the paused lists.
+- Nothing notices a fault in such a step, so read each diff twice. A swapped constant in a line that no run executes passes every check but your eyes.
+
 **Moved to lane lap1 on 2026-12-24:** `src/control/ScriptDebug.cpp`, `src/extras/ini.h`, `src/math/Quaternion.cpp`, `src/renderer/ParticleMgr.cpp`, `src/rw/Lights.cpp`, `src/animation/AnimBlendSequence.cpp`, `src/extras/frontendoption.cpp`, `src/animation/Bones.cpp`. Push or drop uncommitted work in them first, and change nothing in them afterwards.
 
 ## New files for this lane (2026-12-23 21:35)
@@ -17,10 +25,13 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-26 17:08 `FrameUpdate.cpp`, `copies`: answered, in the tools now. A value that every caller sets first may be set in the helper; reading it before that is refused.
+- 2026-12-26 17:08 `Skidmarks.cpp`: a getter such as `GetForward().x` may be an argument of a packed struct, and the prototype may name its parameters differently. Tried: `CSkidmarks::RegisterOne` with one struct for the direction and one for the two flags goes to 10.00, proven by replayed lines.
+- 2026-12-26 17:08 Phrase tables (proposal mac-01) are Recipe T now, `phrases.py`, see the PLAYBOOK for the form of the table. It compares every sound, model and random number and plants three faults in every row. Commit with `--recipe T`; one function per commit. Tried on `GetWhiteDockerMaleTalkSfx`: accepted.
+- 2026-12-26 17:08 Next round: campaign/mac-05 at efb6f1fbf. `putback.py` on the list of mac-03 and drafts 277 and 278 come after it, the answers here.
 - 2026-12-26 16:12 Two messages from the owner, 13:52 and 13:53, are waiting in your thread. End your turn to read them, then go on.
 - 2026-12-26 16:12 Phrase tables (proposal mac-01): the comparison over every input is good evidence, but these lines are mostly never run, and the owner's strict rule still asks for identical code there. So the recipe belongs under the relaxed rule, which waits for the owner's word. Do not commit it yet; keep the drafts ready.
 - 2026-12-26 16:12 Argument structs may change the declaration in the header and the calls in other files, in one commit, with the tools at c31307fbe or newer. Leave out callers in files that another machine is changing.
-- 2026-12-26 16:12 `FrameUpdate.cpp`, `copies`: being looked at; the answer comes here.
 - 2026-12-26 16:31 READY for a pull request, still: campaign/mac-05 at 4359fdbc10 has now been played with campaign/lap2-23 at 28d07072bf2c, too. Your steps up to 9dda9e10d come with the next round.
 - 2026-12-26 16:28 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-23 at 28d07072bf, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 3139215c08ac88304f09a0199da2a70826913d8d
 - 2026-12-26 15:16 LEAVE ALONE: the two calls of `ReadAndInterpretTrackFile` in `Train.cpp` (lines 416 and 420), until the change from lane lap2 is in master.
