@@ -522,3 +522,4 @@ lap2-520,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage is long 
 lap2-521,src/peds/PedFormation.cpp,smell smell the two warp functions hold the same code,2026-12-26 02:36,42d9704255,8.87,1,2026-12-26 02:37,19877f5367,9.44,kept
 lap2-522,src/peds/PlayerMove.cpp,smell smell a complex condition in the sprint of the player,2026-12-26 03:00,428709d563,8.95,1,2026-12-26 03:00,c75a07f89c,9.09,kept
 lap2-523,src/audio/sampman_miles.cpp,smell smell cSampleManager::Initialise is long,2026-12-26 03:01,ac3d84b5ba,4.69,1,2026-12-26 03:01,966b38eede,4.74,kept
+lap2-524,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage has complex conditions,2026-12-26 03:02,763afc3bf1,5.91,,,,,open
