@@ -59,6 +59,15 @@ struct FireRange
 	float radius;
 };
 
+// How far a blast reaches, how strong it is and who caused it
+struct Blast
+{
+	float fRadius;
+	float fPower;
+	CEntity *pCreator;
+	bool bProcessVehicleBombTimer;
+};
+
 class CWorld
 {
 	static CPtrList ms_bigBuildingsList[NUM_LEVELS];
@@ -157,7 +166,7 @@ public:
 	static void RemoveStaticObjects();
 	static void Process();
 	static void TriggerExplosion(const CVector& position, float fRadius, float fPower, CEntity* pCreator, bool bProcessVehicleBombTimer);
-	static void TriggerExplosionSectorList(CPtrList& list, const CVector& position, float fRadius, float fPower, CEntity* pCreator, bool bProcessVehicleBombTimer);
+	static void TriggerExplosionSectorList(CPtrList& list, const CVector& position, const Blast &blast);
 	static void UseDetonator(CEntity *pEntity);
 };
 

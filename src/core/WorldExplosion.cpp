@@ -94,12 +94,12 @@ CWorld::TriggerExplosion(const CVector &position, float fRadius, float fPower, C
 	for(int32 y = nStartY; y <= nEndY; y++) {
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
-			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], position, fRadius,
-			                                   fPower, pCreator, bProcessVehicleBombTimer);
-			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_PEDS], position, fRadius, fPower,
-			                                   pCreator, bProcessVehicleBombTimer);
-			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], position, fRadius,
-			                                   fPower, pCreator, bProcessVehicleBombTimer);
+			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], position,
+			                           { fRadius, fPower, pCreator, bProcessVehicleBombTimer });
+			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_PEDS], position,
+			                           { fRadius, fPower, pCreator, bProcessVehicleBombTimer });
+			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], position,
+			                           { fRadius, fPower, pCreator, bProcessVehicleBombTimer });
 		}
 	}
 }
@@ -232,14 +232,13 @@ CanExplosionHit(CPhysical *pEntity, CPed *pPed)
 }
 
 void
-CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
-                                   CEntity *pCreator, bool bProcessVehicleBombTimer)
+CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, const Blast &blast)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CPhysical *pEntity = (CPhysical *)pNode->item;
 		CVector vecDistance = pEntity->GetPosition() - position;
 		float fMagnitude = vecDistance.Magnitude();
-		if(!(fRadius > fMagnitude))
+		if(!(blast.fRadius > fMagnitude))
 			continue;
 		CWeapon::BlowUpExplosiveThings(pEntity);
 		CPed *pPed = (CPed *)pEntity;
@@ -249,28 +248,28 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 			continue;
 		if(pEntity->GetIsStatic()) {
 			if(pEntity->IsObject()) {
-				UprootObjectByExplosion(fPower, pEntity, pObject, position);
-				DamageStaticObject(fMagnitude, fRadius, pEntity, pObject);
+				UprootObjectByExplosion(blast.fPower, pEntity, pObject, position);
+				DamageStaticObject(fMagnitude, blast.fRadius, pEntity, pObject);
 			} else {
 				pEntity->SetIsStatic(false);
 				pEntity->AddToMovingList();
 			}
 		}
 		if(!pEntity->GetIsStatic()) {
-			float fDamageMultiplier = Min((fRadius - fMagnitude) * 2.0f / fRadius, 1.0f);
+			float fDamageMultiplier = Min((blast.fRadius - fMagnitude) * 2.0f / blast.fRadius, 1.0f);
 			CVector vecForceDir =
-			    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
+			    vecDistance * (blast.fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
 			                   Max(fMagnitude, 0.01f));
 			PushEntityByExplosion(pEntity, position, vecForceDir);
 			switch(pEntity->GetType()) {
 			case ENTITY_TYPE_VEHICLE:
 				SwitchToPhysics(pEntity, pVehicle);
-				pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
+				pVehicle->InflictDamage(blast.pCreator, WEAPONTYPE_EXPLOSION,
 				                        1100.0f * fDamageMultiplier);
-				ShortenBombTimer(bProcessVehicleBombTimer, pVehicle);
+				ShortenBombTimer(blast.bProcessVehicleBombTimer, pVehicle);
 				break;
 			case ENTITY_TYPE_PED:
-				AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
+				AffectPedByExplosion(pPed, blast.pCreator, vecForceDir, fDamageMultiplier);
 				break;
 			case ENTITY_TYPE_OBJECT:
 				pObject->ObjectDamage(300.0f * fDamageMultiplier);
