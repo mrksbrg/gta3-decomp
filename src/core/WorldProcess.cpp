@@ -343,6 +343,22 @@ UpdateAnimations(CEntity *movingEnt)
 	                                              : CTimer::GetTimeStepInSeconds());
 }
 
+static void
+UpdateAnimationsOfEntities(CPtrList &list)
+{
+	for(CPtrNode *node = list.first; node; node = node->next) {
+		CEntity *movingEnt = (CEntity *)node->item;
+#ifdef FIX_BUGS // from VC
+		if(HasClump(movingEnt) &&
+#else
+		if(movingEnt->m_rwObject && RwObjectGetType(movingEnt->m_rwObject) == rpCLUMP &&
+#endif
+		   RpAnimBlendClumpGetFirstAssociation(movingEnt->GetClump())) {
+			UpdateAnimations(movingEnt);
+		}
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -353,17 +369,7 @@ CWorld::Process(void)
 		CRecordDataForChase::ProcessControlCars();
 		CRecordDataForChase::SaveOrRetrieveCarPositions();
 	} else {
-		for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-			CEntity *movingEnt = (CEntity *)node->item;
-#ifdef FIX_BUGS // from VC
-			if(HasClump(movingEnt) &&
-#else
-			if(movingEnt->m_rwObject && RwObjectGetType(movingEnt->m_rwObject) == rpCLUMP &&
-#endif
-			   RpAnimBlendClumpGetFirstAssociation(movingEnt->GetClump())) {
-				UpdateAnimations(movingEnt);
-			}
-		}
+		UpdateAnimationsOfEntities(ms_listMovingEntityPtrs);
 		ProcessControlOfEntities(ms_listMovingEntityPtrs);
 		ProcessPostponedEntities(ms_listMovingEntityPtrs);
 		if(CReplay::IsPlayingBack()) {
