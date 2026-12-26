@@ -93,6 +93,21 @@ TurnIntoMissionCar(CVehicle* pVehicle)
 	--CCarCtrl::NumRandomCars;
 }
 
+int8 CRunningScript::CreatePickupWithAmmo()
+{
+	CollectParameters(&m_nIp, 6);
+	int16 model = ScriptParams[0];
+	if (model < 0)
+		model = CTheScripts::UsedObjectArray[-model].index;
+	CVector pos = *(CVector*)&ScriptParams[3];
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
+	CPickups::GetActualPickupIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
+	ScriptParams[0] = CPickups::GenerateNewOne(pos, model, ScriptParams[1], ScriptParams[2]);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -177,19 +192,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_CREATE_PICKUP_WITH_AMMO:
-	{
-		CollectParameters(&m_nIp, 6);
-		int16 model = ScriptParams[0];
-		if (model < 0)
-			model = CTheScripts::UsedObjectArray[-model].index;
-		CVector pos = *(CVector*)&ScriptParams[3];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
-		CPickups::GetActualPickupIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		ScriptParams[0] = CPickups::GenerateNewOne(pos, model, ScriptParams[1], ScriptParams[2]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreatePickupWithAmmo();
 	case COMMAND_SET_CAR_RAM_CAR:
 		return SetCarRamCar();
 	case COMMAND_SET_CAR_BLOCK_CAR:
