@@ -329,6 +329,12 @@ CastLightsOnRoad(CAutomobile *car, const CVector &headLightPos, const CVector &t
 			3.0f, 0.0f, 0.0f, -3.0f, 35, 0, 0, 4.0f);
 }
 
+static bool
+LightsWayOfPlayer(CAutomobile *car, bool alarmOff)
+{
+	return car == FindPlayerVehicle() && !alarmOff;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -827,7 +833,7 @@ CAutomobile::PreRender(void)
 			CastLightsOnRoad(this, headLightPos, tailLightPos);
 		}
 
-		if(this == FindPlayerVehicle() && !alarmOff){
+		if(LightsWayOfPlayer(this, alarmOff)){
 			if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
 			   Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
 				CPointLights::AddLight(CPointLights::LIGHT_DIRECTIONAL, GetPosition(), GetForward(),
