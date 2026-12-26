@@ -36,6 +36,11 @@ python tools/refactoring/series.py close
 - One file, at most 20 steps, one open series per lane. While it is open, change that file
   only through it. A step may also add the one line that declares its new member function (Recipe E,
   point 2) to a header with another name. A step that raises the score by itself needs no series.
+- A Recipe A step of a series may also change the declaration in a header and the calls in other files, and nothing else there
+  (`argmap.py` compares them word for word). Its struct may come from an earlier step. A header may name it with `struct X;`,
+  and a .cpp file may add the `#include` of the header that defines it: as its last one, under no `#if`, if that header includes
+  nothing itself and brings no name that the file already uses. `close` asks that none of these files is
+  lower than at the opening, and an undone series is taken back in all of them.
 - `close` keeps the series if the file's score is higher than at the opening. Otherwise it
   reverts every step. Both outcomes are results: never delete a failed attempt.
 - An open series is never merged into `campaign/win-01`. An undone one may be, with its
@@ -953,3 +958,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 16:35 | win | Recipe T (a table instead of a switch that only chooses a phrase), **not in force** before the relaxed rule is (`phrases.py`). | Proposed by lane mac (`proposals/mac-01-phrase-table.md`). Tried on 59 functions with 380 rows in seven files: the same results for every sound, model and random number, and a wrong sound, sample or number shows in each row. |
 | 2026-12-26 16:40 | win | Recipe A: *Replayed lines* sees structs that another file of the step declares, and the line of a call that writes a struct (`replayed.py`, `logic.py`). | Asked for by lane lap2 (`Train.h`, `PathLinks.cpp`). The new line counts as executed only if the old line at its place was, and the function is the old one word for word with the arguments written out. Tried on `KeepOneWayRoad`: accepted; two values swapped: refused. |
 | 2026-12-26 16:40 | win | A declaration over several lines outside functions is read as one (`identical.py`, `replayed.py`). | Asked for by lane lap2 (`Train.h`, `PathFind.h`). A default value, a body and a new field are still refused. |
+| 2026-12-26 18:05 | win | A series may hold Recipe A steps that change a header and the calls in other files (`series.py`); `struct X;` in a header and the one `#include` that such a step needs (`argmap.py`). | Asked for by lane lap2 (`TrainTrackFile.cpp`, `PathLinks.cpp`, `DMAudio.h`). Refused in the tests: a call left the old way, swapped arguments, another statement, a header that brings a macro, a function or an enumerator of a name in use. |
+| 2026-12-26 18:05 | win | A setting that `config.h` refuses with an `#error` (such as `GTA_PS2` with the sound of the PC) is compared by its text (`settings.py`). A loop may declare its variable in its head when the helper does (`samewords.py`). | Two steps of lane mac were refused although the text of that setting was the same. If the text differs there, the step is still refused. |

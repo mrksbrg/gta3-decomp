@@ -15,7 +15,7 @@
 
 ## Answers to note 3 (put-back list)
 
-61 of 62 drafts looked at (2026-12-26 18:03). Draw each one again from the current file, one per commit; `step.py` decides then (Recipe P also asks that the condition stood at one place and moved word for word).
+62 of 62 drafts looked at (2026-12-26 18:07). Draw each one again from the current file, one per commit; `step.py` decides then (Recipe P also asks that the condition stood at one place and moved word for word).
 
 | Draft | File, function | Answer |
 |---|---|---|
@@ -80,6 +80,7 @@
 | `3f93a437ce` | CameraControl, CCamera::CamControl | allowed as not proven (9 of 27 lines executed by no known run) |
 | `bffd96a85c` | CameraControl, CCamera::CamControl | PROVEN, `putback.py` |
 | `857e199c44` | CarCtrlModels, CCarCtrl::ChooseModel | PROVEN, `putback.py` |
+| `0a537dc2b4` | CameraControl, CCamera::CamControl | allowed as not proven (2 of 19 lines executed by no known run) |
 | `eb006601b` (277) | FrameUpdate, FrameUpdateCallBackWithVelocityExtractionNonSkinned | allowed as not proven (other machine code). Read by eye, fine: `Update()` sets all of `vec` before it reads it, so the old value of `vec` cannot matter |
 | `84979a36f` (278) | SampleManagerStart, cSampleManager::Initialise | allowed as not proven (40 of 55 lines executed by no known run). `putback.py` finds the same code, but not for the lines behind `AUDIO_CACHE` |
 

@@ -151,6 +151,12 @@ class SameWords(unittest.TestCase):
         old = "void\nF(int a)\n{\n\tif (a) goto end;\n\tG();\nend:\n\tH();\n}\n"
         self.assertEqual([], ask("static bool\nTry(int a)\n{\n\tif (a) return;\n\tG();\n}\n\nvoid\nF(int a)\n{\n\tTry(a);\n\tH();\n}\n", old))
 
+    def test_a_variable_declared_in_the_loop(self):
+        new = OLD.replace("\tint32 i;\n", "").replace("for (i = 0", "for (int32 i = 0")
+        self.assertEqual([], ask(new))
+        self.assertTrue(ask(new.replace("int32 i", "uint8 i")))
+        self.assertTrue(ask(new.replace("i = 0", "i = 1")))
+
     def test_what_cannot_be_read(self):
         self.assertTrue(ask(EXTRACTED.replace("AddSide(zone, x, y);", "AddSide(zone, x);")))
         self.assertIn("is gone", ask(OLD.replace("cRadio::Report", "cRadio::Say"))[0])

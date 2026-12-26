@@ -96,6 +96,32 @@ class Arguments(unittest.TestCase):
     def test_a_struct_made_elsewhere(self):
         self.refused(NEW.replace("Quad({ 1.0f, 2.0f, m_w, m_h }", "Quad(box"), "made in the call")
 
+    def test_a_struct_of_a_file_that_the_step_leaves_alone(self):
+        """The header only says that the struct is there (`struct CPlace;`)."""
+        place = "struct CPlace\n{\n\tfloat x;\n\tfloat y;\n};\n"
+        new = {f: t.replace("const CVector2D &pos", "const CPlace &pos").replace("CVector2D(g_x, g_y)", "{ g_x, g_y }") for f, t in MEMBER_NEW.items()}
+        new["src/a.h"] = "struct CPlace;\n\n" + new["src/a.h"]
+        there = {"src/place.h": place}
+        self.assertEqual([], self.go(new, MEMBER_OLD, there)[0])
+        self.assertEqual([], self.go({**new, "src/a.h": new["src/a.h"][len("struct CPlace;\n\n"):]}, MEMBER_OLD, there)[0])
+        # the file with the call may include the header that defines it
+        inc = '#include "place.h"\n'
+        old = {**MEMBER_OLD, "src/b.cpp": '#include "a.h"\n' + MEMBER_OLD["src/b.cpp"]}
+        more = {**new, "src/b.cpp": '#include "a.h"\n' + inc + new["src/b.cpp"]}
+        guarded = "#ifndef PLACE_H\n#define PLACE_H\n#define MOST 10\n\nclass CEntity;\n\n%s\nclass cMore\n{\npublic:\n\tint32 g_x;\n\tvoid Reset() { g_x = 0; }\n};\n\nVALIDATE_SIZE(cMore, 4);\n#endif\n" % place
+        self.assertEqual([], self.go(more, old, {"src/place.h": guarded})[0])
+        for text, says in ((guarded.replace("MOST", "g_x"), "stand here already: g_x"), (guarded.replace("cMore", "CLine"), "already: CLine"), (guarded.replace("class CEntity;", "enum { g_y, OTHER };"), "already: g_y"),
+                           (guarded.replace("class CEntity;", "void F(int);"), "already: F"), (guarded.replace("class CEntity;", "#include \"b.h\""), "includes others"), (guarded.replace("class CEntity;", "#pragma pack(1)"), "#pragma"),
+                           (guarded.replace("class CEntity;", "static int32 x;"), "more than types"), (guarded.replace("struct CPlace", "struct CPlaces"), "")):
+            self.refused(more, says, old=old, others={"src/place.h": text})
+        for b in (inc + '#include "a.h"\n', '#include "a.h"\n#ifdef PS2\n' + inc + "#endif\n", '#include "a.h"\n#include "other.h"\n', '#include "a.h"\n#include "other.h"\n' + inc):
+            self.refused({**more, "src/b.cpp": b + new["src/b.cpp"]}, old=old, others={"src/place.h": guarded, "src/other.h": "int32 z;\n"})
+        self.refused(new, old=MEMBER_OLD)  # nobody defines it
+        self.refused(new, old=MEMBER_OLD, others={"src/place.h": place, "src/other.h": place.replace("x;", "z;")})  # two of that name
+        self.refused(new, old=MEMBER_OLD, others={"src/place.h": place.replace("float y;", "int32 y;")})
+        self.refused({**new, "src/a.h": "struct CMore;\n" + new["src/a.h"]}, "old text", old=MEMBER_OLD, others=there)
+        self.refused({**new, "src/b.cpp": new["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}, old=MEMBER_OLD, others=there)
+
     def test_what_the_arguments_call(self):
         two = lambda t: t.replace("1.0f, 2.0f, m_w", "Left(), Right(), m_w")  # noqa: E731
         quiet = "int Left(void)\n{\n\treturn m_a;\n}\nint Right(void)\n{\n\treturn m_a;\n}\n"
