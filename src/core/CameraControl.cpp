@@ -506,6 +506,13 @@ HasFixedCameraNewTarget(CCamera *cam, int16 ReqMode)
 	return ReqMode == CCam::MODE_FIXED && cam->pTargetEntity != cam->Cams[cam->ActiveCam].CamTargetEntity && cam->m_bPlayerIsInGarage;
 }
 
+static bool
+NeedsJumpCutForIceCreamVan(CCamera *cam, int16 ReqMode)
+{
+	return cam->pTargetEntity->IsVehicle() && cam->pTargetEntity->GetModelIndex() == MI_MRWHOOP &&
+	       ReqMode != cam->Cams[cam->ActiveCam].Mode;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1140,8 +1147,7 @@ CCamera::CamControl(void)
 			switchByJumpCut = true;
 		if(m_bPlayerIsInGarage && pToGarageWeAreIn){
 			if(IsBombShop(pToGarageWeAreIn)){
-				if(pTargetEntity->IsVehicle() && pTargetEntity->GetModelIndex() == MI_MRWHOOP &&
-				   ReqMode != Cams[ActiveCam].Mode)
+				if(NeedsJumpCutForIceCreamVan(this, ReqMode))
 					switchByJumpCut = true;
 			}
 		}
