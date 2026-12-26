@@ -398,6 +398,7 @@ public:
 	int8 StopPlayerLooking();
 	int8 StopCharLooking();
 	int8 PlayerLookAtCharAlways();
+	int8 CharLookAtPlayerAlways();
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();

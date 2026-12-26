@@ -208,6 +208,18 @@ int8 CRunningScript::PlayerLookAtCharAlways()
 	return 0;
 }
 
+int8 CRunningScript::CharLookAtPlayerAlways()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pSourcePed);
+	CPed* pTargetPed = CWorld::Players[ScriptParams[1]].m_pPed;
+	script_assert(pTargetPed);
+	pSourcePed->SetLookFlag(pTargetPed, true);
+	pSourcePed->SetLookTimer(60000);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -598,16 +610,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_CHAR_LOOK_AT_PLAYER_ALWAYS:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pSourcePed);
-		CPed* pTargetPed = CWorld::Players[ScriptParams[1]].m_pPed;
-		script_assert(pTargetPed);
-		pSourcePed->SetLookFlag(pTargetPed, true);
-		pSourcePed->SetLookTimer(60000);
-		return 0;
-	}
+		return CharLookAtPlayerAlways();
 	case COMMAND_PLAYER_LOOK_AT_CHAR_ALWAYS:
 		return PlayerLookAtCharAlways();
 	case COMMAND_STOP_CHAR_LOOKING:
