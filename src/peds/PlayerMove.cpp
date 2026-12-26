@@ -324,17 +324,26 @@ IsRunStopPlaying(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *
 	return (curRunStopAssoc && curRunStopAssoc->IsRunning()) || (curRunStopRAssoc && curRunStopRAssoc->IsRunning());
 }
 
+// The animations of the player that adrenaline makes faster
+struct AdrenalineAnims
+{
+	CAnimBlendAssociation *curWalkStartAssoc;
+	CAnimBlendAssociation *curWalkAssoc;
+	CAnimBlendAssociation *curRunAssoc;
+	CAnimBlendAssociation *curSprintAssoc;
+};
+
 static void
-ProcessAdrenaline(CPlayerPed *player, CAnimBlendAssociation *curWalkStartAssoc, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+ProcessAdrenaline(CPlayerPed *player, const AdrenalineAnims &anims)
 {
 	if (player->m_bAdrenalineActive) {
 		if (CTimer::GetTimeInMilliseconds() > player->m_nAdrenalineTime) {
 			player->m_bAdrenalineActive = false;
 			CTimer::SetTimeScale(1.0f);
-			SetMoveAnimSpeeds({ curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc }, 1.0f);
+			SetMoveAnimSpeeds({ anims.curWalkStartAssoc, anims.curWalkAssoc, anims.curRunAssoc, anims.curSprintAssoc }, 1.0f);
 		} else {
 			CTimer::SetTimeScale(1.0f / 3);
-			SetMoveAnimSpeeds({ curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc }, 2.0f);
+			SetMoveAnimSpeeds({ anims.curWalkStartAssoc, anims.curWalkAssoc, anims.curRunAssoc, anims.curSprintAssoc }, 2.0f);
 		}
 	}
 }
@@ -528,7 +537,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			BlendMoveAnims(this, { curWalkAssoc, curRunAssoc, curWalkStartAssoc }, curSprintAssoc);
 		}
 	}
-	ProcessAdrenaline(this, curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc);
+	ProcessAdrenaline(this, { curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc });
 }
 
 void
