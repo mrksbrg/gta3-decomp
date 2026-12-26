@@ -404,6 +404,31 @@ HurtPed(CWeapon *weapon, CPed *victimPed, CWeaponInfo *info, const BulletHit &hi
 	}
 }
 
+static void
+ShootPed(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &hit)
+{
+	CPed *victimPed = (CPed *)victim;
+	if ( CanBeHurtBy(victimPed, victim, hit.shooter) )
+	{
+		if ( victimPed->DoesLOSBulletHitPed(*hit.point) )
+		{
+			HurtPed(weapon, victimPed, info, hit);
+
+
+			ReportShotPed(victimPed, victim, hit.shooter);
+
+			if ( CGame::nastyGame )
+			{
+				BleedWhenShot(weapon, victim, victimPed, hit.point);
+			}
+		}
+	}
+	else
+	{
+		ShootPedOnGround(victimPed, victim, hit.point);
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -426,26 +451,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 		if ( IsOfOtherType(victim, shooter) )
 		{
-			CPed *victimPed = (CPed *)victim;
-			if ( CanBeHurtBy(victimPed, victim, shooter) )
-			{
-				if ( victimPed->DoesLOSBulletHitPed(*point) )
-				{
-					HurtPed(this, victimPed, info, { shooter, source, point, ahead });
-
-
-					ReportShotPed(victimPed, victim, shooter);
-
-					if ( CGame::nastyGame )
-					{
-						BleedWhenShot(this, victim, victimPed, point);
-					}
-				}
-			}
-			else
-			{
-				ShootPedOnGround(victimPed, victim, point);
-			}
+			ShootPed(this, victim, info, { shooter, source, point, ahead });
 		}
 		else
 		{
