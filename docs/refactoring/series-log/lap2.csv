@@ -604,4 +604,4 @@ lap2-602,src/weapons/WeaponSpread.cpp,"smell smell CWeapon::FireShotgun is a lar
 lap2-603,src/vehicles/CarWeapons.cpp,smell smell CAutomobile::DoDriveByShootings is a complex method with bumps,2026-12-26 14:15,daac8976a9,8.71,8,2026-12-26 14:19,26cec02995,8.93,kept
 lap2-604,src/entities/PhysicalShift.cpp,smell smell CPhysical::ProcessShiftSectorList is a complex method,2026-12-26 14:19,5c243f017b,9.28,2,2026-12-26 14:21,7c8e93d2fb,9.58,kept
 lap2-605,src/renderer/HudDraw.cpp,"smell smell CHud::Draw is a large, complex method",2026-12-26 14:21,89abf79ef9,7.6,9,2026-12-26 14:25,ab88069019,8.81,kept
-lap2-606,src/renderer/Glass.cpp,smell smell CGlass::WindowRespondsToCollision has five arguments,2026-12-26 14:25,8052b7b0f2,9.68,,,,,open
+lap2-606,src/renderer/Glass.cpp,smell smell CGlass::WindowRespondsToCollision has five arguments,2026-12-26 14:25,8052b7b0f2,9.68,0,2026-12-26 14:25,cf0f433e5b,9.68,undone
