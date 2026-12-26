@@ -193,3 +193,6 @@ freeroam,nudge
 # s116: parked cars show their lamps, sirens and wheels right in front of the camera.
 freeroam,lamps
 # leave out: s116_seed2 s116_seed3
+# s117: cars, pedestrians and boxes run into things, softly and hard; heavy shots; people are run over.
+freeroam,ram
+# leave out: s117_seed2 s117_seed3
