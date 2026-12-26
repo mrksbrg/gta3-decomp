@@ -69,6 +69,16 @@ int8 CRunningScript::GosubFile()
 	return 0;
 }
 
+int8 CRunningScript::GetGroundZFor3DCoord()
+{
+	CollectParameters(&m_nIp, 3);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	bool success;
+	*(float*)&ScriptParams[0] = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &success);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -177,14 +187,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	case COMMAND_GOSUB_FILE:
 		return GosubFile();
 	case COMMAND_GET_GROUND_Z_FOR_3D_COORD:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		bool success;
-		*(float*)&ScriptParams[0] = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &success);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetGroundZFor3DCoord();
 	case COMMAND_START_SCRIPT_FIRE:
 	{
 		CollectParameters(&m_nIp, 3);
