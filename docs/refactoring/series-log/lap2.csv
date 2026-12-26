@@ -598,4 +598,4 @@ lap2-596,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed and its helper
 lap2-597,src/peds/PlayerMove.cpp,smell smell a complex condition,2026-12-26 14:04,72866ad976,9.24,1,2026-12-26 14:05,0e727ea07d,9.53,kept
 lap2-598,src/peds/PedFightStrike.cpp,"smell smell CPed::FightStrike is a large, complex method",2026-12-26 14:05,5d045b3d4a,7.47,1,2026-12-26 14:07,8fdbd2fda3,7.84,kept
 lap2-599,src/entities/PhysicalSimpleCar.cpp,smell smell four branches do the same with other values,2026-12-26 14:08,b54a8135b2,8.48,1,2026-12-26 14:10,7f77319ef6,9.01,kept
-lap2-600,src/entities/PhysicalImpact.cpp,"smell smell CPhysical::ApplyCollision is a large, complex method",2026-12-26 14:10,0b731d7f8b,7.16,,,,,open
+lap2-600,src/entities/PhysicalImpact.cpp,"smell smell CPhysical::ApplyCollision is a large, complex method",2026-12-26 14:10,0b731d7f8b,7.16,1,2026-12-26 14:11,123ca941cb,7.58,kept
