@@ -351,6 +351,22 @@ Burn(CBoat *boat, const CVector &smokePos)
 		boat->BlowUpCar(boat->m_pSetOnFireEntity);
 }
 
+static void
+HoldAtAnchor(CBoat *boat)
+{
+	boat->m_vecMoveSpeed.x = 0.0f;
+	boat->m_vecMoveSpeed.y = 0.0f;
+
+	if(boat->m_fOrientation == INVALID_ORIENTATION){
+		boat->m_fOrientation = boat->GetForward().Heading();
+	}else{
+		// is boat some inlined CPlaceable method?
+		CVector pos = boat->GetPosition();
+		boat->GetMatrix().RotateZ(boat->m_fOrientation - boat->GetForward().Heading());
+		boat->GetMatrix().SetTranslateOnly(pos);
+	}
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -622,17 +638,7 @@ CBoat::ProcessControl(void)
 	}
 
 	if(m_bIsAnchored){
-		m_vecMoveSpeed.x = 0.0f;
-		m_vecMoveSpeed.y = 0.0f;
-
-		if(m_fOrientation == INVALID_ORIENTATION){
-			m_fOrientation = GetForward().Heading();
-		}else{
-			// is this some inlined CPlaceable method?
-			CVector pos = GetPosition();
-			GetMatrix().RotateZ(m_fOrientation - GetForward().Heading());
-			GetMatrix().SetTranslateOnly(pos);
-		}
+		HoldAtAnchor(this);
 	}
 
 	ProcessDelayedExplosion();
