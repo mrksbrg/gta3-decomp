@@ -428,6 +428,16 @@ AnnoysPlayer(CPed *ped, CPlayerPed *player)
 	}	return true;
 }
 
+static void
+TearApart(CPed *ped, float healthImpact, uint8 direction, bool &willLinger)
+{
+	if (IsTornApart(ped, healthImpact)) {
+
+		int random = CGeneral::GetRandomNumber();
+		RemoveSomeBodyParts(ped, direction, willLinger, random);
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -555,11 +565,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bExplosionProof)
 					return false;
 
-				if (IsTornApart(this, healthImpact)) {
-
-					random = CGeneral::GetRandomNumber();
-					RemoveSomeBodyParts(this, direction, willLinger, random);
-				}
+				TearApart(this, healthImpact, direction, willLinger);
 				// fall through
 			case WEAPONTYPE_MOLOTOV:
 				if (bExplosionProof)
