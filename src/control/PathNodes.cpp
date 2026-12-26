@@ -143,6 +143,41 @@ IsClosedForCars(const CPathNode &node, bool ignoreDisabled)
 	return node.bDisabled && !ignoreDisabled;
 }
 
+// Two linked nodes, and how far each lies outside the circle on which cars appear
+struct LinkedNodes
+{
+	int node1;
+	int node2;
+	float d1;
+	float d2;
+};
+
+static bool
+GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView &view, const CreationPlace &place)
+{
+	// nodes are on different sides of spawn distance
+	float f2 = GetCrossingBetween(link.d1, link.d2);
+	*place.pPositionBetweenNodes = f2;
+	CVector pos = GetPositionBetween(paths, link.node1, link.node2, f2);
+	float dot = GetDotWithDirection(CVector2D(pos.x - view.x, pos.y - view.y), CVector2D(view.dirX, view.dirY));
+	if(view.forward){
+		if(dot > view.angleLimit){
+			*place.pNode1 = link.node1;
+			*place.pNode2 = link.node2;
+			*place.pPosition = pos;
+			return true;
+		}
+	}else{
+		if(dot <= view.angleLimit){
+			*place.pNode1 = link.node1;
+			*place.pNode2 = link.node2;
+			*place.pPosition = pos;
+			return true;
+		}
+	}
+	return false;
+}
+
 bool
 CPathFind::NewGenerateCarCreationCoors(const SpawnView &view, const CreationPlace &place, bool ignoreDisabled)
 {
@@ -169,26 +204,8 @@ CPathFind::NewGenerateCarCreationCoors(const SpawnView &view, const CreationPlac
 			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), view.x, view.y);
 			d2 = dist2 - view.spawnDist;
 			if(AreOnDifferentSides(d1, d2)){
-				// nodes are on different sides of spawn distance
-				float f2 = GetCrossingBetween(d1, d2);
-				*place.pPositionBetweenNodes = f2;
-				CVector pos = GetPositionBetween(this, node1, node2, f2);
-				float dot = GetDotWithDirection(CVector2D(pos.x - view.x, pos.y - view.y), CVector2D(view.dirX, view.dirY));
-				if(view.forward){
-					if(dot > view.angleLimit){
-						*place.pNode1 = node1;
-						*place.pNode2 = node2;
-						*place.pPosition = pos;
-						return true;
-					}
-				}else{
-					if(dot <= view.angleLimit){
-						*place.pNode1 = node1;
-						*place.pNode2 = node2;
-						*place.pPosition = pos;
-						return true;
-					}
-				}
+				if(GeneratesPlaceOnLink(this, { node1, node2, d1, d2 }, view, place))
+					return true;
 			}
 		}
 	}
