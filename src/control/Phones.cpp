@@ -65,6 +65,18 @@ RingPhone(CPhone &phone, bool scratchTheCabinet, bool phoneRings)
 	phone.m_pEntity->UpdateRwFrame();
 }
 
+static void
+TimePhone(bool &scratchTheCabinet, bool &phoneRings)
+{
+	if (CPhoneInfo::bPickingUpPhone) {
+		scratchTheCabinet = false;
+		phoneRings = false;
+	} else {
+		scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
+		phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
+	}
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -107,13 +119,7 @@ CPhoneInfo::Update(void)
 				case PHONE_STATE_ONETIME_MESSAGE_SET:
 				case PHONE_STATE_REPEATED_MESSAGE_SET:
 				case PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE:
-					if (bPickingUpPhone) {
-						scratchTheCabinet = false;
-						phoneRings = false;
-					} else {
-						scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
-						phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
-					}
+					TimePhone(scratchTheCabinet, phoneRings);
 					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
 					if (notInCar && !bPickingUpPhone && player->IsPedInControl()) {
 						CVector2D distToPhone = playerPos - m_aPhones[phoneId].m_vecPos;
