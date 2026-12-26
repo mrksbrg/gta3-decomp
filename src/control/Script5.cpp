@@ -392,6 +392,15 @@ SaveScriptStack(CRunningScript *script, uint8 *&buf)
 }
 #endif
 
+#ifdef COMPATIBLE_SAVES
+static void
+SaveScriptVariables(CRunningScript *script, uint8 *&buf)
+{
+	for (int i = 0; i < NUM_LOCAL_VARS + NUM_TIMERS; i++)
+		WriteSaveBuf(buf, script->m_anLocalVariables[i]);
+}
+#endif
+
 void CRunningScript::Save(uint8*& buf)
 {
 #ifdef COMPATIBLE_SAVES
@@ -404,8 +413,7 @@ void CRunningScript::Save(uint8*& buf)
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(NUM_LOCAL_VARS + NUM_TIMERS == 18, "Compatibility loss: NUM_LOCAL_VARS + NUM_TIMERS != 18");
 #endif
-	for (int i = 0; i < NUM_LOCAL_VARS + NUM_TIMERS; i++)
-		WriteSaveBuf(buf, m_anLocalVariables[i]);
+	SaveScriptVariables(this, buf);
 	WriteSaveBuf(buf, m_bCondResult);
 	WriteSaveBuf(buf, m_bIsMissionScript);
 	WriteSaveBuf(buf, m_bSkipWakeTime);
