@@ -118,12 +118,19 @@ IsRollingFreely(CAutomobile *car, bool skipPhysics, float brake)
 	       (car->m_fGasPedal == 0.0f && brake == 0.0f || car->GetStatus() == STATUS_WRECKED);
 }
 
-static bool
-IsAlmostStatic(CAutomobile *car, float moveSpeedLimit, float turnSpeedLimit, float distanceLimit, bool makeStatic)
+struct CStaticLimits
 {
-	return car->m_vecMoveSpeedAvg.MagnitudeSqr() <= sq(moveSpeedLimit*CTimer::GetTimeStep()) &&
-	       car->m_vecTurnSpeedAvg.MagnitudeSqr() <= sq(turnSpeedLimit*CTimer::GetTimeStep()) &&
-	       car->m_fDistanceTravelled < distanceLimit ||
+	float moveSpeedLimit;
+	float turnSpeedLimit;
+	float distanceLimit;
+};
+
+static bool
+IsAlmostStatic(CAutomobile *car, const CStaticLimits &limits, bool makeStatic)
+{
+	return car->m_vecMoveSpeedAvg.MagnitudeSqr() <= sq(limits.moveSpeedLimit*CTimer::GetTimeStep()) &&
+	       car->m_vecTurnSpeedAvg.MagnitudeSqr() <= sq(limits.turnSpeedLimit*CTimer::GetTimeStep()) &&
+	       car->m_fDistanceTravelled < limits.distanceLimit ||
 	       makeStatic;
 }
 
@@ -464,7 +471,7 @@ StopIfStaticForLong(CAutomobile *car, bool &skipPhysics)
 		car->m_vecMoveSpeedAvg = (car->m_vecMoveSpeedAvg + car->m_vecMoveSpeed)/2.0f;
 		car->m_vecTurnSpeedAvg = (car->m_vecTurnSpeedAvg + car->m_vecTurnSpeed)/2.0f;
 
-		if(IsAlmostStatic(car, moveSpeedLimit, turnSpeedLimit, distanceLimit, makeStatic)){
+		if(IsAlmostStatic(car, { moveSpeedLimit, turnSpeedLimit, distanceLimit }, makeStatic)){
 			StopAfterStaticFrames(car, makeStatic, skipPhysics);
 		}else
 			car->m_nStaticFrames = 0;
