@@ -337,6 +337,18 @@ int8 CRunningScript::DisplayText()
 	return 0;
 }
 
+int8 CRunningScript::PlaceObjectRelativeToCar()
+{
+	CollectParameters(&m_nIp, 5);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
+	script_assert(pVehicle);
+	CVector offset = *(CVector*)&ScriptParams[2];
+	CPhysical::PlacePhysicalRelativeToOtherPhysical(pVehicle, pObject, offset);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -661,16 +673,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_PLACE_OBJECT_RELATIVE_TO_CAR:
-	{
-		CollectParameters(&m_nIp, 5);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-		script_assert(pVehicle);
-		CVector offset = *(CVector*)&ScriptParams[2];
-		CPhysical::PlacePhysicalRelativeToOtherPhysical(pVehicle, pObject, offset);
-		return 0;
-	}
+		return PlaceObjectRelativeToCar();
 	case COMMAND_MAKE_OBJECT_TARGETTABLE:
 	{
 		CollectParameters(&m_nIp, 1);

@@ -468,6 +468,7 @@ public:
 	int8 IsSniperBulletInArea();
 	int8 ActivateMilitaryCrane();
 	int8 DisplayText();
+	int8 PlaceObjectRelativeToCar();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();
