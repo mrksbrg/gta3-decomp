@@ -244,6 +244,17 @@ void CBulletInfo::HitVehicleWithBullet(CEntity *pHitEntity, const CColPoint &poi
 #endif
 }
 
+void CBulletInfo::StopInBody(CPed *pPed, const CColPoint &point, CVector &vecNewPos)
+{
+	AddBloodParticles(pPed, point);
+	PlayDeadPedHitAnim(pPed);
+	m_bInUse = false;
+#ifdef SQUEEZE_PERFORMANCE
+	bulletInfoInUse--;
+#endif
+	vecNewPos = point.point;
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -291,13 +302,7 @@ void CBulletInfo::Update(void)
 					}
 				}
 				if (CGame::nastyGame) {
-					AddBloodParticles(pPed, point);
-					PlayDeadPedHitAnim(pPed);
-					pBullet->m_bInUse = false;
-#ifdef SQUEEZE_PERFORMANCE
-					bulletInfoInUse--;
-#endif
-					vecNewPos = point.point;
+					pBullet->StopInBody(pPed, point, vecNewPos);
 				}
 			}
 			else if (pHitEntity->IsVehicle()) {
