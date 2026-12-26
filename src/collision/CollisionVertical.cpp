@@ -28,6 +28,21 @@ IsSurfaceIgnored(bool ignoreSeeThrough, const uint8 &surface)
 	return ignoreSeeThrough && IsSeeThrough(surface);
 }
 
+#ifndef VU_COLLISION
+static void
+MoveHitToWorld(const CMatrix &matrix, CColPoint &point, const CStoredCollPoly &TempStoredPoly, CStoredCollPoly *poly)
+{
+	point.point = matrix * point.point;
+	point.normal = Multiply3x3(matrix, point.normal);
+	if(TempStoredPoly.valid && poly){
+		*poly = TempStoredPoly;
+		poly->verts[0] = matrix * poly->verts[0];
+		poly->verts[1] = matrix * poly->verts[1];
+		poly->verts[2] = matrix * poly->verts[2];
+	}
+}
+#endif
+
 bool
 CCollision::ProcessVerticalLine(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -183,14 +198,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 	}
 
 	if(coldist < mindist){
-		point.point = matrix * point.point;
-		point.normal = Multiply3x3(matrix, point.normal);
-		if(TempStoredPoly.valid && poly){
-			*poly = TempStoredPoly;
-			poly->verts[0] = matrix * poly->verts[0];
-			poly->verts[1] = matrix * poly->verts[1];
-			poly->verts[2] = matrix * poly->verts[2];
-		}
+		MoveHitToWorld(matrix, point, TempStoredPoly, poly);
 		mindist = coldist;
 		return true;
 	}
