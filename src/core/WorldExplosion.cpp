@@ -230,6 +230,29 @@ CanExplosionHit(CPhysical *pEntity, CPed *pPed)
 	return !pEntity->bExplosionProof && (IsNotInVehicle(pEntity, pPed));
 }
 
+static void
+HurtByBlast(CPhysical *pEntity, const CVector &vecForceDir, float fDamageMultiplier, const Blast &blast)
+{
+	CPed *pPed = (CPed *)pEntity;
+	CObject *pObject = (CObject *)pEntity;
+	CVehicle *pVehicle = (CVehicle *)pEntity;
+	switch(pEntity->GetType()) {
+	case ENTITY_TYPE_VEHICLE:
+		SwitchToPhysics(pEntity, pVehicle);
+		pVehicle->InflictDamage(blast.pCreator, WEAPONTYPE_EXPLOSION,
+		                        1100.0f * fDamageMultiplier);
+		ShortenBombTimer(blast.bProcessVehicleBombTimer, pVehicle);
+		break;
+	case ENTITY_TYPE_PED:
+		AffectPedByExplosion(pPed, blast.pCreator, vecForceDir, fDamageMultiplier);
+		break;
+	case ENTITY_TYPE_OBJECT:
+		pObject->ObjectDamage(300.0f * fDamageMultiplier);
+		break;
+	default: break;
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, const Blast &blast)
 {
@@ -242,7 +265,6 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, cons
 		CWeapon::BlowUpExplosiveThings(pEntity);
 		CPed *pPed = (CPed *)pEntity;
 		CObject *pObject = (CObject *)pEntity;
-		CVehicle *pVehicle = (CVehicle *)pEntity;
 		if(!CanExplosionHit(pEntity, pPed))
 			continue;
 		if(pEntity->GetIsStatic()) {
@@ -260,21 +282,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, cons
 			    vecDistance * (blast.fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
 			                   Max(fMagnitude, 0.01f));
 			PushEntityByExplosion(pEntity, position, vecForceDir);
-			switch(pEntity->GetType()) {
-			case ENTITY_TYPE_VEHICLE:
-				SwitchToPhysics(pEntity, pVehicle);
-				pVehicle->InflictDamage(blast.pCreator, WEAPONTYPE_EXPLOSION,
-				                        1100.0f * fDamageMultiplier);
-				ShortenBombTimer(blast.bProcessVehicleBombTimer, pVehicle);
-				break;
-			case ENTITY_TYPE_PED:
-				AffectPedByExplosion(pPed, blast.pCreator, vecForceDir, fDamageMultiplier);
-				break;
-			case ENTITY_TYPE_OBJECT:
-				pObject->ObjectDamage(300.0f * fDamageMultiplier);
-				break;
-			default: break;
-			}
+			HurtByBlast(pEntity, vecForceDir, fDamageMultiplier, blast);
 		}
 	}
 }
