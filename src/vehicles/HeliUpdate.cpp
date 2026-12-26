@@ -282,6 +282,12 @@ StartHeliExplosion(int i)
 		CHeli::pHelis[i]->m_fAngularSpeed *= 1.03f;
 }
 
+static bool
+IsTimeToBurst(CHeli *heli)
+{
+	return heli && heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds() > heli->m_nExplosionTimer;
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -313,7 +319,7 @@ CHeli::UpdateHelis(void)
 
 	// Handle explosions
 	for(i = 0; i < NUM_HELIS; i++){
-		if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds() > pHelis[i]->m_nExplosionTimer){
+		if(IsTimeToBurst(pHelis[i])){
 			// Second part of explosion
 			static int nFrameGen;
 			CRGBA colors[8];
