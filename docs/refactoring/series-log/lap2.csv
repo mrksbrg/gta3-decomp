@@ -655,4 +655,4 @@ lap2-653,src/control/PathLinks.cpp,smell smell functions of the links take many 
 lap2-654,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is a large method,2026-12-26 18:59,c3668a235d,8.19,2,2026-12-26 19:01,f29866770d,8.48,kept
 lap2-655,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:01,4cbc3176a3,8.54,3,2026-12-26 19:04,436a4cd8bd,8.74,kept
 lap2-656,src/peds/PedSetObjective.cpp,smell smell CPed::SetObjective has bumps,2026-12-26 19:07,f7f289d980,8.33,4,2026-12-26 19:08,466b46644d,8.43,kept
-lap2-657,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 19:11,f42abbb9bb,9.68,,,,,open
+lap2-657,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 19:11,f42abbb9bb,9.68,0,2026-12-26 19:11,9136eac56d,9.68,undone
