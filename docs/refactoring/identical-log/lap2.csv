@@ -3051,3 +3051,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PlayerWeapon.cpp:466 is outside functions and no plain declaration: struct FreeAim
 2026-12-26,,P,CPed::GetNextPointOnRoute,src/peds/PedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRoute.cpp: CPed::GetNextPointOnRoute differs
 2026-12-26,,E,IsAttackIgnored,src/peds/PedGang.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedGang.cpp: CPed::RegisterThreatWithGangPeds differs
+2026-12-26,,E,CBoat::IsSectorAffectedByWake,src/vehicles/BoatWake.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/BoatWake.cpp:30 is outside functions and no plain declaration: struct WakeAtSector

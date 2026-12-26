@@ -26,6 +26,32 @@ extern float fShapeTime;
 extern float fRangeMult;
 extern float fTimeMult;
 
+// The wake of a boat, and the sector that it may reach
+struct WakeAtSector
+{
+	CBoat *pBoat;
+	int32 i;
+	CVector2D sector;
+	float fSize;
+};
+
+static void
+NoteWakeAtSector(const WakeAtSector &wake, CBoat **apBoats, uint8 &numVerts)
+{
+	for ( int j = 0; j < wake.pBoat->m_nNumWakePoints; j++ )
+	{
+		 float fDist = (WAKE_LIFETIME - wake.pBoat->m_afWakePointLifeTime[j]) * fShapeTime + float(j) * fShapeLength + wake.fSize;
+			 
+		 if ( Abs(wake.pBoat->m_avec2dWakePoints[j].x - wake.sector.x) < fDist
+			&& Abs(wake.pBoat->m_avec2dWakePoints[wake.i].y - wake.sector.y) < fDist )
+		 {
+			 apBoats[numVerts] = wake.pBoat;
+			 numVerts = 1; // += ?
+			 return;
+		 }
+	}
+}
+
 bool
 CBoat::IsSectorAffectedByWake(CVector2D sector, float fSize, CBoat **apBoats)
 {
@@ -40,18 +66,7 @@ CBoat::IsSectorAffectedByWake(CVector2D sector, float fSize, CBoat **apBoats)
 		if ( !pBoat )
 			break;
 		
-		for ( int j = 0; j < pBoat->m_nNumWakePoints; j++ )
-		{
-			 float fDist = (WAKE_LIFETIME - pBoat->m_afWakePointLifeTime[j]) * fShapeTime + float(j) * fShapeLength + fSize;
-			 
-			 if ( Abs(pBoat->m_avec2dWakePoints[j].x - sector.x) < fDist
-				&& Abs(pBoat->m_avec2dWakePoints[i].y - sector.y) < fDist )
-			 {
-				 apBoats[numVerts] = pBoat;
-				 numVerts = 1; // += ?
-				 break;
-			 }
-		}
+		NoteWakeAtSector({ pBoat, i, sector, fSize }, apBoats, numVerts);
 	}
 	
 	return numVerts != 0;
