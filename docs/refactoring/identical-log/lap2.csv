@@ -3089,3 +3089,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPhysical::ApplyFriction,src/entities/PhysicalForces.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalForces.cpp: CPhysical::ApplyFriction differs; ApplyFrictionOfPedOnObject is new
 2026-12-26,,E,CPhysical::ApplyFriction,src/entities/PhysicalForces.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalForces.cpp: CPhysical::ApplyFriction differs; ApplyFrictionBetweenObjects is new
+2026-12-26,,E,MarkRoadsForBlocks,src/control/PathPrepare.cpp,refused,19.44.35230,d06a7ceb3560,src/control/PathPrepare.cpp:204 is outside functions and no plain declaration: struct RoadSize
