@@ -168,6 +168,26 @@ FindStationWithMP3s(int8 &gStreamedSound, const int curRadio, int8 &pRetune)
 }
 
 static bool
+FindStationToShow(const int curRadio, int8 &pRetune, int8 &gStreamedSound)
+{
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+	if(gNumRetunePresses < 0) {
+		gStreamedSound = curRadio;
+
+		CountStationsBack(pRetune, gStreamedSound);
+	} else
+#endif
+	if(SampleManager.IsMP3RadioChannelAvailable()) {
+		if(FindStationWithMP3s(gStreamedSound, curRadio, pRetune))
+			return false;
+	} else {
+		FindRetunedStation(curRadio, pRetune, gStreamedSound);
+	}
+
+	return true;
+}
+
+static bool
 ShouldDrawStationName(cMusicManager *manager)
 {
 	return CanShowStationName(manager) &&
@@ -223,19 +243,8 @@ cMusicManager::DisplayRadioStationName()
 	const int curRadio = m_nNextTrack;
 #endif
 
-#ifdef RADIO_SCROLL_TO_PREV_STATION
-	if(gNumRetunePresses < 0) {
-		gStreamedSound = curRadio;
-
-		CountStationsBack(pRetune, gStreamedSound);
-	} else
-#endif
-	if(SampleManager.IsMP3RadioChannelAvailable()) {
-		if(FindStationWithMP3s(gStreamedSound, curRadio, pRetune))
-			return;
-	} else {
-		FindRetunedStation(curRadio, pRetune, gStreamedSound);
-	}
+	if(!FindStationToShow(curRadio, pRetune, gStreamedSound))
+		return;
 
 	wchar *string;
 
