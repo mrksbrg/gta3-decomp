@@ -439,6 +439,16 @@ FinishTurnOfHeavyGun(CPlayerPed *ped, CPad *padUsed, CWeaponInfo *weaponInfo)
 }
 #endif
 
+#ifdef FREE_CAM
+static void
+PointArmWithCamera(CPlayerPed *ped, float limitedCam)
+{
+	ped->m_bFreeAimActive = true;
+	ped->SetLookFlag(limitedCam, true);
+	PointGunWithCamera(ped, limitedCam);
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -468,9 +478,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				// On this one we can rotate arm.
 				if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
 					pointedGun = 2;
-					m_bFreeAimActive = true;
-					SetLookFlag(limitedCam, true);
-					PointGunWithCamera(this, limitedCam);
+					PointArmWithCamera(this, limitedCam);
 				} else {
 					m_fRotationDest = limitedCam;
 					changedHeadingRate = 2;
