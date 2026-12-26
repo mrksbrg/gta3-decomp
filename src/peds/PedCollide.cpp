@@ -431,11 +431,17 @@ IsSentByMission(const CPed *ped, const bool &isMissionChar)
 	return isMissionChar && (ped->m_nPedState == PED_SEEK_POS || ped->m_nPedState == PED_SEEK_ENTITY);
 }
 
+static bool
+WalksByItself(CPed *collideWith)
+{
+	return collideWith->m_nMoveState != PEDMOVE_STILL
+		&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled());
+}
+
 static void
 PassOnMission(CPed *ped, CPed *collideWith, int &waitTime)
 {
-	if (collideWith->m_nMoveState != PEDMOVE_STILL
-		&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled())) {
+	if (WalksByItself(collideWith)) {
 		float seekPosDist = (ped->GetPosition() - ped->m_vecSeekPos).MagnitudeSqr2D();
 		LetNearestCrossFirst(ped, collideWith, seekPosDist, waitTime);
 	} else if (collideWith->m_nMoveState == PEDMOVE_STILL) {
