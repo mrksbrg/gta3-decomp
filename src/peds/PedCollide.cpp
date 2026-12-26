@@ -468,6 +468,12 @@ TurnAwayOrPunch(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heIsM
 	}
 }
 
+static bool
+IsHardToKnockDown(CPed *ped, bool isMissionChar)
+{
+	return ped->m_pedStats->m_defendWeakness <= 1.5f || isMissionChar;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -522,7 +528,7 @@ CPed::CollideWithPed(CPed *collideWith)
 					TurnAwayOrPunch(this, collideWith, posDiff, heIsMissionChar);
 				}
 			}
-		} else if (collideWith->m_pedStats->m_defendWeakness <= 1.5f || heIsMissionChar
+		} else if (IsHardToKnockDown(collideWith, heIsMissionChar)
 #ifdef VC_PED_PORTS
 		|| m_pedStats->m_defendWeakness <= collideWith->m_pedStats->m_defendWeakness
 #endif
