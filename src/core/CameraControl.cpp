@@ -744,6 +744,13 @@ KeepCarZoomInRange(CCamera *cam)
 	}
 }
 
+static void
+KeepPedZoomInRange(CCamera *cam)
+{
+	if(cam->PedZoomIndicator < CAM_ZOOM_1) cam->PedZoomIndicator = CAM_ZOOM_TOPDOWN;
+	else if(cam->PedZoomIndicator > CAM_ZOOM_TOPDOWN) cam->PedZoomIndicator = CAM_ZOOM_1;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -980,8 +987,7 @@ CCamera::CamControl(void)
 					PedZoomIndicator++;
 			}
 			// disabled obbe's cam here
-			if(PedZoomIndicator < CAM_ZOOM_1) PedZoomIndicator = CAM_ZOOM_TOPDOWN;
-			else if(PedZoomIndicator > CAM_ZOOM_TOPDOWN) PedZoomIndicator = CAM_ZOOM_1;
+			KeepPedZoomInRange(this);
 
 			ReqMode = CCam::MODE_FOLLOWPED;
 
