@@ -338,6 +338,16 @@ GetPointBlankStatus(CPed *pedToVerify, CPed *nearPed)
 		return POINT_BLANK_FOR_SOMEONE_ELSE;
 }
 
+static bool
+IsWithinReach(CPed *ped, CPed *pedToVerify, CPed *nearPed, float pbDistance)
+{
+	if (IsSomeoneElse(pedToVerify, nearPed))
+		return false;
+
+	CVector diff = nearPed->GetPosition() - ped->GetPosition();
+	return diff.Magnitude() < pbDistance;
+}
+
 uint8
 CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 {
@@ -346,11 +356,7 @@ CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 	for (int i = 0; i < m_numNearPeds; i++)	{
 		CPed *nearPed = m_nearPeds[i];
 
-		if (IsSomeoneElse(pedToVerify, nearPed))
-			continue;
-
-		CVector diff = nearPed->GetPosition() - GetPosition();
-		if (!(diff.Magnitude() < pbDistance))
+		if (!IsWithinReach(this, pedToVerify, nearPed, pbDistance))
 			continue;
 
 		float neededTurn = FindTurnTo(this, nearPed);

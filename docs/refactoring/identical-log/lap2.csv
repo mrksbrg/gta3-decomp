@@ -2838,3 +2838,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::CheckForPointBlankPeds,src/peds/PedPointGun.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPointGun.cpp: CPed::CheckForPointBlankPeds differs
+2026-12-26,,E,CPed::CheckForPointBlankPeds,src/peds/PedPointGun.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPointGun.cpp: CPed::CheckForPointBlankPeds differs
