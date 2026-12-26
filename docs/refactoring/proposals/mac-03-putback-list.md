@@ -77,3 +77,16 @@ new drawing. Not checked by eye: the conditions of Recipe P for `putback.py` (on
 | `bffd96a85cc0f3c75d14c863ded7f71abedb8c2e` | CameraControl.cpp | 3.24 -> 3.26 | E | `CCamera::CamControl` | Chooses the camera for an arrest in its own function. | redrawn |
 | `857e199c444014e731aed820d97dd0ce7bf5cb07` | CarCtrlModels.cpp | 9.26 -> 9.28 | E | `CCarCtrl::ChooseModel` | Chooses a model at random by the shares of the zone in its own function. |  |
 | `0a537dc2b42598ffca0d93358cbe29403fc42670` | CameraControl.cpp | 3.24 -> 3.25 | E | `CCamera::CamControl` | Waits for the camera to reach a player who is too far away in its own function. | redrawn |
+
+## Second list, 2026-12-26 19:35
+
+Three drafts that were refused for differing code and whose code has moved since, drawn again from the current files. Each is the
+only commit of its trial branch. **Wish:** if the comparison calls one NOT IDENTICAL, run `putback.py` on it as well.
+
+| Commit | File | Score | Recipe | Function | What it does | Earlier draft |
+|---|---|---|---|---|---|---|
+| `5ac1e8740014225cedad57beb0f168e3f8aa0d60` | PolRadio.cpp | 8.43 -> 8.88 | E | `cAudioManager::SetupCrimeReport` | Says in which part of a zone a crime happened in its own function. | `1d867aebb` |
+| `55f5a3e30589c0334bfebf68ce8c31dfe583dd73` | GaragesSave.cpp | 9.53 -> 9.84 | E | `CGarage::TidyUpGarageClose` | Removes a car that is outside the garage in its own function. | `7be8005b0` |
+| `ac29b5fe13037d89c8c93fd952e6ac9d18b054d4` | StreamPlayback.cpp | 9.13 -> 9.16 | E | `CStream::Update` | Takes the buffers that were played out of both sources in its own function. | `c118332c7` |
+
+If the first one is proven, `PlaySuspectLastSeen` can use the same helper (Recipe D, PolRadio.cpp 8.88 -> 9.09).
