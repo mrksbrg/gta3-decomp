@@ -1439,6 +1439,17 @@ SetBoatSlowdownSound(cAudioManager *audio, uint16 i, uint8 &Vol, float &maxDist)
 	maxDist = SQR(VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
 }
 
+static void
+SetWaterFallSound(cAudioManager *audio, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_SPLASH_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 15;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 16000;
+	SetPriorityAndRange(audio, 1, 0.0f, VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1556,12 +1567,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			Vol = m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
 			break;
 		case SOUND_WATER_FALL:
-			m_sQueueSample.m_nSampleIndex = SFX_SPLASH_1;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 15;
-			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 16000;
-			SetPriorityAndRange(this, 1, 0.0f, VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
-			maxDist = SQR(VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
+			SetWaterFallSound(this, maxDist);
 			SET_SOUND_REFLECTION(TRUE);
 			Vol = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
 			break;
