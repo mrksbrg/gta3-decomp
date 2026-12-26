@@ -523,3 +523,4 @@ lap2-521,src/peds/PedFormation.cpp,smell smell the two warp functions hold the s
 lap2-522,src/peds/PlayerMove.cpp,smell smell a complex condition in the sprint of the player,2026-12-26 03:00,428709d563,8.95,1,2026-12-26 03:00,c75a07f89c,9.09,kept
 lap2-523,src/audio/sampman_miles.cpp,smell smell cSampleManager::Initialise is long,2026-12-26 03:01,ac3d84b5ba,4.69,1,2026-12-26 03:01,966b38eede,4.74,kept
 lap2-524,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage has complex conditions,2026-12-26 03:02,763afc3bf1,5.91,1,2026-12-26 03:02,a51c9a5a5f,5.95,kept
+lap2-525,src/entities/PhysicalSimpleCar.cpp,smell smell the friction of two bumping cars stands three times,2026-12-26 03:18,7111634771,8.48,,,,,open
