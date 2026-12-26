@@ -419,6 +419,16 @@ class PauseFromTheCommandLine(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_only_what_has_no_result_is_left(self):
+        import run
+        plan = [{"id": i} for i in "abc"]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(plan, run.left(plan, d, set()))
+            with open(os.path.join(d, "results_lane1.jsonl"), "w") as f:
+                f.write("".join('{"id": "%s", "status": "killed"}\n' % i for i in "abc"))
+            self.assertEqual([], run.left(plan, d, set()))
+            self.assertEqual([{"id": "b"}], run.left(plan, d, {"b"}))  # to be tested once more
+
     def test_pause_names_its_owner(self):
         import night
         for quiet, code in ((True, 0), (False, 1)):

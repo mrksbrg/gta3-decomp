@@ -290,7 +290,7 @@ def function(texts, name, kinds, find=lambda n: {}):
                 done.append((start, end))
                 continue
             head = seen[start:end]
-            if definition or parameters(head) == new:
+            if definition or [k for k, _ in parameters(head) or []] == [k for k, _ in new]:  # a prototype may use other names
                 changes.append((start, end, ", ".join("%s %s" % p for p in old)))
             else:  # a prototype may leave the names out
                 kinds_only = [re.sub(r"\s*([*&])\s*", r" \1", " ".join(p.split())).strip() for p in head.split(",")]

@@ -5936,6 +5936,11 @@ Show(int n)
 """
     STRUCT = "struct CSpot {\n\tfloat x, y;\n\tCSpot(float x, float y) : x(x), y(y) {}\n};\n"
 
+    def test_a_prototype_with_other_names(self):
+        """Skidmarks.h says `fwd` where the definition says `direction`."""
+        self.assertEqual([], self.go(self.NEW.replace("Draw(const CVector2D &pos, uint8 a);", "Draw(const CVector2D &place, uint8 a);")))
+        self.assertNotEqual([], self.go(self.NEW.replace("Draw(const CVector2D &pos, uint8 a);", "Draw(const CVector &place, uint8 a);")))
+
     def go(self, new, old=None, more=()):
         import logic
         texts = {"a.cpp": (old or self.OLD, new)}

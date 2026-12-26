@@ -613,12 +613,17 @@ def share(plan, lane, lanes):
     return [m for i, m in enumerate(plan) if i % lanes == lane] + [m for i, m in enumerate(plan) if i % lanes != lane]
 
 
+def left(plan, out, again):
+    """The mutants of the plan that have no result yet."""
+    done = {r["id"] for r in settled(load_results(out), again)}
+    return [m for m in plan if m["id"] not in done]
+
+
 def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time, tree, tag):
     """Runs the plan in one source tree. tag names its exe, files and folders."""
     pending = os.path.join(out, "pending%s.json" % tag)
     recover(pending)
     results_path = os.path.join(out, "results%s.jsonl" % tag)
-    done = {r["id"] for r in settled(load_results(out), read_ids(getattr(args, "again", None)))}
     exe = exe_of(tree)
     source = args.game_dir  # a planted fault never plays in the game's own folder
     gamefiles.check(source)
@@ -638,7 +643,7 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
             return 3
     start = time.time()
     held = []  # results of games that wrote no trace: written once a later game runs normally
-    todo = [m for m in plan if m["id"] not in done]
+    todo = left(plan, out, read_ids(getattr(args, "again", None)))
     print("%s%d mutants to run%s" % ("lane%s: " % tag if tag else "", len(todo), ", shared with the other lanes" if args.lane is not None else ""))
     for i, m in enumerate(todo, 1):
         start += wait_while_paused(tag)
@@ -776,6 +781,9 @@ def main():
         return worker(args, out, files, share(plan, args.lane, args.lanes), cover, runs_desc, lo, hi, base_dir, base_time,
                       lane_dir(args.lane), "_lane%d" % args.lane)
 
+    if plan and not left(plan, out, read_ids(args.again)):  # lanes and baselines took ten minutes for nothing (2026-12-26)
+        print("nothing left to run: all %d mutants have a result" % len(plan))
+        return 0
     # coordinator: an unmutated build of the repo records the baselines
     ok, errors = msbuild(REPO)
     if not ok:
