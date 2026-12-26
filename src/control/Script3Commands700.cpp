@@ -128,6 +128,20 @@ int8 CRunningScript::CreateCutsceneHead()
 	return 0;
 }
 
+int8 CRunningScript::SetCutsceneHeadAnim()
+{
+	CollectParameters(&m_nIp, 1);
+	CObject* pCutHead = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pCutHead);
+	char name[KEY_LENGTH_IN_SCRIPT];
+	strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
+	m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CTimer::Stop();
+	CCutsceneMgr::SetHeadAnim(name, pCutHead);
+	CTimer::Update();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -621,18 +635,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	case COMMAND_CREATE_CUTSCENE_HEAD:
 		return CreateCutsceneHead();
 	case COMMAND_SET_CUTSCENE_HEAD_ANIM:
-	{
-		CollectParameters(&m_nIp, 1);
-		CObject* pCutHead = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pCutHead);
-		char name[KEY_LENGTH_IN_SCRIPT];
-		strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CTimer::Stop();
-		CCutsceneMgr::SetHeadAnim(name, pCutHead);
-		CTimer::Update();
-		return 0;
-	}
+		return SetCutsceneHeadAnim();
 	case COMMAND_SIN:
 		CollectParameters(&m_nIp, 1);
 		*(float*)&ScriptParams[0] = Sin(DEGTORAD(*(float*)&ScriptParams[0]));
