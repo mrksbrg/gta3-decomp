@@ -677,6 +677,12 @@ IsBigVehicleInTunnel(CCamera *cam)
 	       cam->pToGarageWeAreInForHackAvoidFirstPerson == nil;
 }
 
+static bool
+IsTargetInFrontOfPlayer(float angleDiff, float playerTargetDist, const CVector &playerToTarget)
+{
+	return Abs(angleDiff) < HALFPI && playerTargetDist < 3.5f && playerToTarget.z > -1.0f;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1082,7 +1088,7 @@ CCamera::CamControl(void)
 							float angleDiff = camAngle - targetAngle;
 							while(angleDiff >= PI) angleDiff -= 2*PI;
 							while(angleDiff < -PI) angleDiff += 2*PI;
-							if(Abs(angleDiff) < HALFPI && playerTargetDist < 3.5f && playerToTarget.z > -1.0f)
+							if(IsTargetInFrontOfPlayer(angleDiff, playerTargetDist, playerToTarget))
 								ReqMode = CCam::MODE_SYPHON_CRIM_IN_FRONT;
 						}
 
