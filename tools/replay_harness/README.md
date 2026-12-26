@@ -204,6 +204,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     the pedestrian and the car. 35 of 38 planted faults showed. These did not, so no step may rest on them: that
     `CPed::SetExitCar` gives a pedestrian who flees the last movement `PEDMOVE_RUN` and the movement `PEDMOVE_SPRINT`, and
     that a car whose driver gets out becomes `STATUS_ABANDONED` (it is that already);
+    `boxes`: use it with `armed`. Every ten frames a script opens, closes or marks the roads of cars or of people in a box
+    around a node of the map, and in boxes that end just before it on each of the six sides; the same boxes look for an
+    explosion (and two zones of the map do), and look for and destroy a grenade. The lift bridge comes down, is down, is about
+    to go up and is up. The player looks for the best target among people and things in eight directions and changes it to the
+    left and to the right. People and loose things rub against each other, as the faster and as the slower one, with a tight
+    and a loose limit. A ped gets the order for a place that is already his. All roads that a script changed are put back;
     `pill`: every 200 frames the player takes an adrenaline pill and walks, runs or sprints with it until it ends, and a
     while after; in every fourth part the player hits a pedestrian who lies on the ground with the bat until it dies (use it
     with 3000 frames). The world column also holds the speeds of the player's movements, the time scale and the movement of

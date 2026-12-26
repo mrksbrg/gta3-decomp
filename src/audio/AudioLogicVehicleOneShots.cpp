@@ -298,6 +298,29 @@ SetLightBreakSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
 	Vol = audio->m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
 }
 
+static void
+SetCarJumpSound(cAudioManager *audio, cVehicleParams &params, uint8 &iWheelIndex, uint8 &Vol)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_TYRE_BUMP;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = TakeCounterAndAdvance(iWheelIndex, 82, 85);
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_TYRE_BUMP);
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 4);
+	if (params.m_nIndex == RCBANDIT) {
+		audio->m_sQueueSample.m_nFrequency <<= 1;
+		Vol >>= 1;
+	}
+	SetPriorityAndRange(audio, 6, 2.0f, VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
+}
+
+static float
+FindSplashVolume(cAudioManager *audio, uint16 i, float eventVol)
+{
+	if (eventVol > 1200)
+		audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[i] = 1200;
+	return (audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[i] - 300) / (1200 - 300);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -417,9 +440,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
 			if (eventVol <= 300)
 				continue;
-			if (eventVol > 1200)
-				m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] = 1200;
-			eventRelVol = (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] - 300) / (1200 - 300);
+			eventRelVol = FindSplashVolume(this, i, eventVol);
 			SetCarSplashSample(this, eventRelVol, WaveIndex);
 			Vol = (VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol);
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
@@ -432,16 +453,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			static uint8 iWheelIndex = 82;
 			Vol = Max(VEHICLE_ONE_SHOT_CAR_JUMP_VOLUME, 2 * (100 * m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i]));
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
-			m_sQueueSample.m_nSampleIndex = SFX_TYRE_BUMP;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = TakeCounterAndAdvance(iWheelIndex, 82, 85);
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_TYRE_BUMP);
-			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
-			if (params.m_nIndex == RCBANDIT) {
-				m_sQueueSample.m_nFrequency <<= 1;
-				Vol >>= 1;
-			}
-			SetPriorityAndRange(this, 6, 2.0f, VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
+			SetCarJumpSound(this, params, iWheelIndex, Vol);
 			break;
 		}
 		case SOUND_WEAPON_SHOT_FIRED:

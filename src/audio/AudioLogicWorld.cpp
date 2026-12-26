@@ -315,6 +315,12 @@ MustMissionSoundWait(bool8 processedPickup, bool8 processedMission, uint32 frame
 	return !processedPickup && processedMission && !StartWaitIfOver(frame, nextFrame);
 }
 
+static bool8
+MustPickupSoundWait(bool8 processedPickup, uint32 frameCounter, uint32 &nextFrame)
+{
+	return processedPickup && !StartWaitIfOver(frameCounter, nextFrame);
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -461,7 +467,7 @@ cAudioManager::ProcessFrontEnd()
 			continue;
 		}
 
-		if (processedPickup && !StartWaitIfOver(m_FrameCounter, cPickupNextFrame))
+		if (MustPickupSoundWait(processedPickup, m_FrameCounter, cPickupNextFrame))
 			continue;
 		if (MustMissionSoundWait(processedPickup, processedMission, m_FrameCounter, cPartMisComNextFrame))
 			continue;
@@ -785,32 +791,39 @@ cAudioManager::ProcessFireHydrant()
 
 #pragma region BRIDGE
 
+static void
+PlayBridgeSounds(cAudioManager *audio, float dist)
+{
+	bool8 distCalculated = FALSE;
+
+	audio->CalculateDistance(distCalculated, dist);
+	switch (CBridge::State) {
+	case STATE_BRIDGE_LOCKED:
+	case STATE_LIFT_PART_IS_UP:
+	case STATE_LIFT_PART_ABOUT_TO_MOVE_UP:
+		audio->ProcessBridgeWarning();
+		break;
+	case STATE_LIFT_PART_MOVING_DOWN:
+	case STATE_LIFT_PART_MOVING_UP:
+		audio->ProcessBridgeWarning();
+		audio->ProcessBridgeMotor();
+		break;
+	default:
+		break;
+	}
+	audio->ProcessBridgeOneShots();
+}
+
 void
 cAudioManager::ProcessBridge()
 {
 	float dist;
-	bool8 distCalculated = FALSE;
 
 	if (CBridge::pLiftRoad) {
 		m_sQueueSample.m_vecPos = CBridge::pLiftRoad->GetPosition();
 		dist = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		if (dist < SQR(BRIDGE_MAX_DIST)) {
-			CalculateDistance(distCalculated, dist);
-			switch (CBridge::State) {
-			case STATE_BRIDGE_LOCKED:
-			case STATE_LIFT_PART_IS_UP:
-			case STATE_LIFT_PART_ABOUT_TO_MOVE_UP:
-				ProcessBridgeWarning();
-				break;
-			case STATE_LIFT_PART_MOVING_DOWN:
-			case STATE_LIFT_PART_MOVING_UP:
-				ProcessBridgeWarning();
-				ProcessBridgeMotor();
-				break;
-			default:
-				break;
-			}
-			ProcessBridgeOneShots();
+			PlayBridgeSounds(this, dist);
 		}
 	}
 }

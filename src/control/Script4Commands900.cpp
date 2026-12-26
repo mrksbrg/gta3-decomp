@@ -87,6 +87,16 @@ ClearAreaOfCars(void)
 	CWorld::ClearCarsFromArea(infX, infY, infZ, supX, supY, supZ);
 }
 
+static bool
+IsHelpTextSkippedWithMouse(uint32 ip)
+{
+	return CCamera::m_bUseMouse3rdPerson && (
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "HELP15") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_2A") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_3A") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_4A") == 0);
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -876,11 +886,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	case COMMAND_PRINT_HELP:
 	{
-		if (CCamera::m_bUseMouse3rdPerson && (
-			strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "HELP15") == 0 ||
-			strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "GUN_2A") == 0 ||
-			strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "GUN_3A") == 0 ||
-			strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "GUN_4A") == 0)) {
+		if (IsHelpTextSkippedWithMouse(m_nIp)) {
 			m_nIp += KEY_LENGTH_IN_SCRIPT;
 			return 0;
 		}

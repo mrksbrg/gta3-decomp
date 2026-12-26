@@ -402,6 +402,28 @@ DecideByCommand(CPed* pPed, int32 command, bool& result, bool& decided)
 	}
 }
 
+static void
+DecideByVehicle(CPed* pPed, int32 command, bool& result)
+{
+	switch (command) {
+	case COMMAND_IS_COLL_IN_AREA_2D:
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_2D:
+		result = true;
+		break;
+	case COMMAND_IS_COLL_IN_AREA_ON_FOOT_2D:
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_ON_FOOT_2D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_IS_COLL_IN_AREA_IN_CAR_2D:
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_IN_CAR_2D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -477,23 +499,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 			}
 			result = false;
 			if (in_area) {
-				switch (command) {
-				case COMMAND_IS_COLL_IN_AREA_2D:
-				case COMMAND_IS_COLL_STOPPED_IN_AREA_2D:
-					result = true;
-					break;
-				case COMMAND_IS_COLL_IN_AREA_ON_FOOT_2D:
-				case COMMAND_IS_COLL_STOPPED_IN_AREA_ON_FOOT_2D:
-					result = !pPed->bInVehicle;
-					break;
-				case COMMAND_IS_COLL_IN_AREA_IN_CAR_2D:
-				case COMMAND_IS_COLL_STOPPED_IN_AREA_IN_CAR_2D:
-					result = pPed->bInVehicle;
-					break;
-				default:
-					script_assert(false);
-					break;
-				}
+				DecideByVehicle(pPed, command, result);
 			}
 		}
 	}
@@ -559,7 +565,7 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 	for (int16 i = 0; i < numFound; i++) {
 		if (pEntities[i]->GetType() == ENTITY_TYPE_PED) {
 			CPed* pPed = (CPed*)pEntities[i];
-			if (pPed && !pPed->IsPlayer() && pPed->CharCreatedBy != MISSION_CHAR && pPed->m_nPedType != PEDTYPE_COP) {
+			if (CanJoinCollective(pPed)) {
 				int index = FindFreeSlotInCollectiveArray();
 				if (index > -1) {
 					CollectiveArray[index].colIndex = colIndex;
@@ -570,7 +576,7 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 		else if (pEntities[i]->GetType() == ENTITY_TYPE_VEHICLE) {
 			CVehicle* pVehicle = (CVehicle*)pEntities[i];
 			CPed* pDriver = pVehicle->pDriver;
-			if (pDriver && !pDriver->IsPlayer() && pDriver->CharCreatedBy != MISSION_CHAR && pDriver->m_nPedType != PEDTYPE_COP) {
+			if (CanJoinCollective(pDriver)) {
 				int index = FindFreeSlotInCollectiveArray();
 				if (index > -1) {
 					CollectiveArray[index].colIndex = colIndex;

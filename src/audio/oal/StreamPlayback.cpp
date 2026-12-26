@@ -401,6 +401,36 @@ HasBuffersToRefill(bool active, ALint processed)
 	return active && processed;
 }
 
+static void
+RestartTrack(CStream *stream)
+{
+#ifdef MULTITHREADED_AUDIO
+	std::lock_guard<std::mutex> lock(stream->m_mutex);
+
+	if (stream->m_fillBuffers.empty() && stream->m_queueBuffers.emptyNts()) // we already acquired stream mutex, which is enough for second thread. thus Nts variant
+#endif
+	{
+		stream->Setup(true, false);
+		stream->BuffersShouldBeFilled(); // will also call SetPlay(true)
+		if (stream->m_nLoopCount != 0)
+			stream->m_nLoopCount--;
+	}
+}
+
+static void
+ReadBufferCounts(ALuint *sources, ALint *totalBuffers, ALint *buffersProcessed)
+{
+	do
+	{
+		//alSourcef(sources[0], AL_ROLLOFF_FACTOR, 0.0f);
+		alGetSourcei(sources[0], AL_BUFFERS_QUEUED, &totalBuffers[0]);
+		alGetSourcei(sources[0], AL_BUFFERS_PROCESSED, &buffersProcessed[0]);
+		//alSourcef(sources[1], AL_ROLLOFF_FACTOR, 0.0f);
+		alGetSourcei(sources[1], AL_BUFFERS_QUEUED, &totalBuffers[1]);
+		alGetSourcei(sources[1], AL_BUFFERS_PROCESSED, &buffersProcessed[1]);
+	} while (buffersProcessed[0] != buffersProcessed[1]);
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -430,15 +460,7 @@ void CStream::Update()
 
 		// Relying a lot on left buffer states in here
 
-		do
-		{
-			//alSourcef(m_pAlSources[0], AL_ROLLOFF_FACTOR, 0.0f);
-			alGetSourcei(m_pAlSources[0], AL_BUFFERS_QUEUED, &totalBuffers[0]);
-			alGetSourcei(m_pAlSources[0], AL_BUFFERS_PROCESSED, &buffersProcessed[0]);
-			//alSourcef(m_pAlSources[1], AL_ROLLOFF_FACTOR, 0.0f);
-			alGetSourcei(m_pAlSources[1], AL_BUFFERS_QUEUED, &totalBuffers[1]);
-			alGetSourcei(m_pAlSources[1], AL_BUFFERS_PROCESSED, &buffersProcessed[1]);
-		} while (buffersProcessed[0] != buffersProcessed[1]);
+		ReadBufferCounts(m_pAlSources, totalBuffers, buffersProcessed);
 
 		assert(buffersProcessed[0] == buffersProcessed[1]);
 
@@ -450,17 +472,7 @@ void CStream::Update()
 		// We should wait queue to be cleared to loop track, because position calculation relies on queue.
 		if (HasLoopRunOut(m_nLoopCount, m_bActive, totalBuffers[0]))
 		{
-#ifdef MULTITHREADED_AUDIO
-			std::lock_guard<std::mutex> lock(m_mutex);
-
-			if (m_fillBuffers.empty() && m_queueBuffers.emptyNts()) // we already acquired stream mutex, which is enough for second thread. thus Nts variant
-#endif
-			{
-				Setup(true, false);
-				BuffersShouldBeFilled(); // will also call SetPlay(true)
-				if (m_nLoopCount != 0)
-					m_nLoopCount--;
-			}
+			RestartTrack(this);
 		}
 		else
 		{

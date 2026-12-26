@@ -491,6 +491,7 @@ public:
 	void ProcessWorkShopScriptObject(uint8 sound);
 	void ProcessSawMillScriptObject(uint8 sound);
 	void ProcessSawMillLoop();
+	void ProcessPlaceLoop(uint8 volume, uint32 sample, uint8 bank);
 	void ProcessLaunderetteScriptObject(uint8 sound);
 	void ProcessShopScriptObject(uint8 sound);
 	void ProcessShopLoop();
