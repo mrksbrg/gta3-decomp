@@ -559,3 +559,4 @@ lap2-557,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow i
 lap2-558,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage has several nested blocks,2026-12-26 06:13,79dedf9715,8.96,2,2026-12-26 06:14,c58bcc29a7,9.1,kept
 lap2-559,src/peds/PedCarObjective.cpp,smell smell the functions of the file are complex on average,2026-12-26 06:17,1137a650df,8.54,3,2026-12-26 06:21,2ec3722a46,9.09,kept
 lap2-560,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is a large method,2026-12-26 06:21,c48cd0b4a6,8.08,0,2026-12-26 06:22,5e61d1eb43,8.08,undone
+lap2-561,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a complex method,2026-12-26 06:22,6e492d9a71,8.18,,,,,open
