@@ -237,6 +237,41 @@ int8 CRunningScript::WarpCharIntoCar()
 	return 0;
 }
 
+int8 CRunningScript::RemoveCharElegantly()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (pPed && pPed->CharCreatedBy == MISSION_CHAR){
+		CWorld::RemoveReferencesToDeletedObject(pPed);
+		if (pPed->bInVehicle){
+			if (pPed->m_pMyVehicle){
+				if (pPed == pPed->m_pMyVehicle->pDriver){
+					pPed->m_pMyVehicle->RemoveDriver();
+					pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+					if (pPed->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
+						pPed->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+					if (pPed->m_nPedType == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
+						pPed->m_pMyVehicle->ChangeLawEnforcerState(0);
+				}else{
+					pPed->m_pMyVehicle->RemovePassenger(pPed);
+				}
+			}
+			delete pPed;
+			--CPopulation::ms_nTotalMissionPeds;
+		}else{
+			pPed->CharCreatedBy = RANDOM_CHAR;
+			pPed->bRespondsToThreats = true;
+			pPed->bScriptObjectiveCompleted = false;
+			pPed->ClearLeader();
+			--CPopulation::ms_nTotalMissionPeds;
+			pPed->bFadeOut = true;
+		}
+	}
+	if (m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -722,39 +757,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_REMOVE_CHAR_ELEGANTLY:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		if (pPed && pPed->CharCreatedBy == MISSION_CHAR){
-			CWorld::RemoveReferencesToDeletedObject(pPed);
-			if (pPed->bInVehicle){
-				if (pPed->m_pMyVehicle){
-					if (pPed == pPed->m_pMyVehicle->pDriver){
-						pPed->m_pMyVehicle->RemoveDriver();
-						pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-						if (pPed->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
-							pPed->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-						if (pPed->m_nPedType == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
-							pPed->m_pMyVehicle->ChangeLawEnforcerState(0);
-					}else{
-						pPed->m_pMyVehicle->RemovePassenger(pPed);
-					}
-				}
-				delete pPed;
-				--CPopulation::ms_nTotalMissionPeds;
-			}else{
-				pPed->CharCreatedBy = RANDOM_CHAR;
-				pPed->bRespondsToThreats = true;
-				pPed->bScriptObjectiveCompleted = false;
-				pPed->ClearLeader();
-				--CPopulation::ms_nTotalMissionPeds;
-				pPed->bFadeOut = true;
-			}
-		}
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
-		return 0;
-	}
+		return RemoveCharElegantly();
 	case COMMAND_SET_CHAR_STAY_IN_SAME_PLACE:
 	{
 		CollectParameters(&m_nIp, 2);
