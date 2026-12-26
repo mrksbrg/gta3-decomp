@@ -105,6 +105,20 @@ int8 CRunningScript::SetCharHealth()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjRunToCoord()
+{
+	CollectParameters(&m_nIp, 3);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVector pos;
+	pos.x = *(float*)&ScriptParams[1];
+	pos.y = *(float*)&ScriptParams[2];
+	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(OBJECTIVE_RUN_TO_AREA, pos);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -617,18 +631,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_OBJ_RUN_TO_COORD:
-	{
-		CollectParameters(&m_nIp, 3);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVector pos;
-		pos.x = *(float*)&ScriptParams[1];
-		pos.y = *(float*)&ScriptParams[2];
-		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_RUN_TO_AREA, pos);
-		return 0;
-	}
+		return SetCharObjRunToCoord();
 	case COMMAND_IS_PLAYER_TOUCHING_OBJECT_ON_FOOT:
 	{
 		CollectParameters(&m_nIp, 2);
