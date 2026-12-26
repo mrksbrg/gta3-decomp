@@ -1,13 +1,15 @@
 # Results of the Windows checks of lane mac
 
+**Leave the call of `FindParametersForTarget` in `CraneUpdate.cpp` alone** until `56aaa938c` of lane lap2 is in master. A new call needs its first three arguments in braces after that merge.
+
 **RELAXED RULE, IN FORCE** since campaign/win-01 7012b2087 (2026-12-26): a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is right. PLAYBOOK, *Not proven*.
 
 - **How:** take `tools/`, `docs/refactoring/` and the driver from campaign/win-01 at that commit or newer, as files. Use `step.py` as before. It tries all other evidence first; if there is none it writes a line `Not-proven: ...` into the commit. Where it asks for it, read old and new beside each other and give the reason with `--read-by-eye "..."`.
 - **What stays:** the build, all replays before the merge, the other settings of the `#if`s, one recipe on one function per commit, a better score, `guard.py`, `logic.py`, the order of calls and random numbers. A variable that may be read before it is set still needs identical code.
 - **Never covered:** files that the played build leaves empty, never-compiled code, Recipe H.
 - Prefer proof where it is easy; proven steps first in every file. Begin with `only-arguments.csv` and the paused lists.
-- **Until a check for it is in the tools:** compare the constants, names, numbers and texts of old and new word for word by script before you commit a not-proven step, also their order inside a moved block. The check is being written, and will be run over the steps made before it, too.
-- Nothing notices a fault in such a step, so read each diff twice. A swapped constant in a line that no run executes passes every check but your eyes.
+- **The words are checked now**, `samewords.py`, since campaign/win-01 929e60f4a: take the tools again. Where `logic.py` cannot follow a step, the names, constants, numbers, texts, operators, loops and jumps have to be the old ones in the old order, with the new helpers written out at their calls. What was swapped is named, and the step is refused. Run `python tools/refactoring/samewords.py COMMIT` on not-proven steps that you made before it.
+- Nothing notices a fault in such a step, so read each diff twice.
 
 **Moved to lane lap1 on 2026-12-24:** `src/control/ScriptDebug.cpp`, `src/extras/ini.h`, `src/math/Quaternion.cpp`, `src/renderer/ParticleMgr.cpp`, `src/rw/Lights.cpp`, `src/animation/AnimBlendSequence.cpp`, `src/extras/frontendoption.cpp`, `src/animation/Bones.cpp`. Push or drop uncommitted work in them first, and change nothing in them afterwards.
 
