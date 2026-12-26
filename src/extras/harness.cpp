@@ -554,6 +554,8 @@ static bool gRamming;
 static Hasher gRamHash;
 static bool gBeside;
 static Hasher gBesideHash;
+static bool gAlight;
+static Hasher gAlightHash;
 static bool gDrift;
 static Hasher gDriftHash;
 static Hasher gWordsHash;
@@ -614,6 +616,8 @@ HashWorld(void)
 		hs.U64(gRamHash.h);
 	if(gBeside)
 		hs.U64(gBesideHash.h);
+	if(gAlight)
+		hs.U64(gAlightHash.h);
 	if(gDrift)
 		hs.U64(gDriftHash.h);
 		hs.U64(gWordsHash.h);
@@ -6772,6 +6776,165 @@ UpdateWords(void)
 		fprintf(gTrace, "# words %d %d at frame %d: result %d\n", round, step, gFrame, CHud::m_BigMessage[0][0] != 0);
 }
 
+// "alight": every 100 or 200 frames a coach, a van or a car stands near the player with people in it, and one of them gets out:
+// through each door, with another car close to one side or to both, in low cars and vans, and from a seat behind the third
+// passenger. Ten frames later the next one wants to get out through the same door.
+enum { ALIGHT_DRIVER = -1, ALIGHT_LEFT_WALL = 1, ALIGHT_RIGHT_WALL = 2, ALIGHT_LOW = 4, ALIGHT_RANDOM = 8, ALIGHT_FLEES = 16, ALIGHT_ALONE = 32 };
+
+struct AlightTurn
+{
+	int32 model;
+	uint32 door; // 0: the ped chooses one
+	int32 seat;
+	int32 passengers;
+	int32 how;
+};
+
+static const AlightTurn aAlightTurns[] = {
+	{ MI_KURUMA, CAR_DOOR_LR, 1, 3, ALIGHT_LEFT_WALL | ALIGHT_RANDOM },
+	{ MI_COACH, CAR_DOOR_LF, 1, 2, 0 },
+	{ MI_COACH, CAR_DOOR_RF, ALIGHT_DRIVER, 1, 0 },
+	{ MI_KURUMA, CAR_DOOR_LR, 1, 2, ALIGHT_LEFT_WALL },
+	{ MI_KURUMA, CAR_DOOR_LR, 1, 3, ALIGHT_LEFT_WALL },
+	{ MI_KURUMA, CAR_DOOR_RR, 2, 3, ALIGHT_RIGHT_WALL },
+	{ MI_KURUMA, CAR_DOOR_RF, 0, 1, ALIGHT_LEFT_WALL | ALIGHT_RIGHT_WALL },
+	{ MI_KURUMA, CAR_DOOR_LF, ALIGHT_DRIVER, 0, ALIGHT_LEFT_WALL | ALIGHT_RIGHT_WALL | ALIGHT_RANDOM },
+	{ MI_KURUMA, CAR_DOOR_LR, 1, 2, ALIGHT_LOW },
+	{ MI_KURUMA, CAR_DOOR_RR, 2, 3, ALIGHT_LOW },
+	{ MI_KURUMA, CAR_DOOR_RF, 0, 1, ALIGHT_LOW | ALIGHT_FLEES },
+	{ MI_PONY, 0, 3, 5, 0 },
+	{ MI_COACH, 0, 0, 3, ALIGHT_LEFT_WALL },
+	{ MI_COACH, 0, ALIGHT_DRIVER, 0, ALIGHT_LEFT_WALL | ALIGHT_FLEES },
+	{ MI_COACH, CAR_DOOR_RF, 0, 1, ALIGHT_RIGHT_WALL | ALIGHT_ALONE },
+	{ MI_KURUMA, CAR_DOOR_RF, 0, 1, ALIGHT_RIGHT_WALL | ALIGHT_ALONE },
+	{ MI_KURUMA, CAR_DOOR_LF, ALIGHT_DRIVER, 1, ALIGHT_LEFT_WALL },
+	{ MI_KURUMA, CAR_DOOR_LF, ALIGHT_DRIVER, 0, ALIGHT_LEFT_WALL },
+	{ MI_KURUMA, CAR_DOOR_LF, ALIGHT_DRIVER, 1, ALIGHT_LEFT_WALL | ALIGHT_RANDOM },
+	{ MI_KURUMA, CAR_DOOR_RF, 0, 1, ALIGHT_RIGHT_WALL | ALIGHT_RANDOM },
+	{ MI_KURUMA, CAR_DOOR_RR, 2, 3, ALIGHT_RIGHT_WALL | ALIGHT_RANDOM },
+	{ MI_KURUMA, CAR_DOOR_LR, 1, 2, ALIGHT_LOW },
+	{ MI_KURUMA, CAR_DOOR_RR, 0, 1, ALIGHT_RIGHT_WALL }
+};
+
+static bool
+FillCarToAlight(CPlayerPed *player, const AlightTurn &turn)
+{
+	RemoveBesideWalls();
+	RemoveFollowPeds();
+	RemoveErrandCar();
+	CVehicle *car = FindRoomForCar(player, turn.model);
+	if(car == nil)
+		return false;
+	if(turn.how & ALIGHT_LOW)
+		car->bLowVehicle = true;
+	CVector place = car->GetPosition() + car->GetRight()*5.0f;
+	if(!(turn.how & ALIGHT_ALONE)){
+		CPed *driver = AddStandingPed(place);
+		if(driver == nil)
+			return false;
+		SeatPed(driver, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+	}
+	if(turn.passengers > car->m_nNumMaxPassengers)
+		car->m_nNumMaxPassengers = ARRAY_SIZE(car->pPassengers);
+	AddPassengers(car, place, turn.passengers);
+	car->SetStatus(STATUS_ABANDONED);
+	return true;
+}
+
+static CPed*
+FindPedOnSeat(CVehicle *car, int32 seat)
+{
+	return seat == ALIGHT_DRIVER ? car->pDriver : car->pPassengers[seat];
+}
+
+static void
+GetOutOfCar(CVehicle *car, const AlightTurn &turn)
+{
+	for(int32 side = 0; side < 2; side++)
+		if(turn.how & (side ? ALIGHT_RIGHT_WALL : ALIGHT_LEFT_WALL))
+			PutWallBeside(car, side, 0.1f);
+	car->SetMoveSpeed(0.0f, 0.0f, 0.0f); // nobody gets out of a car that still settles
+	car->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+	CPed *ped = FindPedOnSeat(car, turn.seat);
+	if(ped == nil)
+		return;
+	WatchPed(ped);
+	ped->CharCreatedBy = turn.how & ALIGHT_RANDOM ? RANDOM_CHAR : MISSION_CHAR;
+	if(turn.how & ALIGHT_FLEES)
+		ped->m_nPedState = PED_FLEE_POS;
+	ped->SetExitCar(car, turn.door);
+	if(gTrace)
+		fprintf(gTrace, "# alight in frame %d: door %d, state %d, anim %d\n", gFrame, (int)ped->m_vehDoor, ped->m_nPedState,
+			ped->m_pVehicleAnim ? ped->m_pVehicleAnim->animId : -1);
+}
+
+static void
+GetOutNext(CVehicle *car, const AlightTurn &turn)
+{
+	for(int32 i = 0; i < turn.passengers; i++){
+		CPed *next = car->pPassengers[i];
+		if(next && next != gWatchedPed){
+			car->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+			car->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+			next->SetExitCar(car, turn.door);
+			gAlightHash.U32(next->m_vehDoor);
+			gAlightHash.I32(next->m_nPedState);
+			return;
+		}
+	}
+}
+
+// A coach or a van takes two parts of the time: its people need longer.
+static int32
+FindAlightTurn(int32 part, int32 &partOfTurn)
+{
+	partOfTurn = part;
+	for(int32 i = 0; i < ARRAY_SIZE(aAlightTurns); i++){
+		int32 parts = aAlightTurns[i].model == MI_KURUMA ? 1 : 2;
+		if(partOfTurn < parts)
+			return i;
+		partOfTurn -= parts;
+	}
+	return -1;
+}
+
+static void
+UpdateAlight(void)
+{
+	enum { PART_FRAMES = 100, FRAME_TO_GET_OUT = 12 };
+	int32 frame = ViewFrame();
+	CPlayerPed *player = FindPlayerPed();
+	if(frame < 0 || player == nil || player->bInVehicle)
+		return;
+	int32 part, no = FindAlightTurn(frame / PART_FRAMES, part);
+	if(no < 0)
+		return;
+	const AlightTurn &turn = aAlightTurns[no];
+	int32 frameOfTurn = part*PART_FRAMES + frame % PART_FRAMES;
+	if(gWatchedPed){
+		gAlightHash.U32(gWatchedPed->m_vehDoor);
+		gAlightHash.I32(gWatchedPed->m_nPedState);
+		gAlightHash.I32(gWatchedPed->bInVehicle);
+		gAlightHash.I32(gWatchedPed->bRenderPedInCar);
+	}
+	if(gErrandCar){
+		gAlightHash.I32(gErrandCar->GetStatus());
+		gAlightHash.I32(gErrandCar->m_nGettingOutFlags);
+		for(int32 door = DOOR_FRONT_LEFT; door <= DOOR_REAR_RIGHT; door++)
+			gAlightHash.F(((CAutomobile*)gErrandCar)->Doors[door].GetAngleOpenRatio());
+	}
+	if(frameOfTurn == 0){
+		if(gTrace && gWatchedPed)
+			fprintf(gTrace, "# before frame %d: in a car %d, state %d\n", gFrame, (int)gWatchedPed->bInVehicle, gWatchedPed->m_nPedState);
+		bool ok = FillCarToAlight(player, turn);
+		if(gTrace)
+			fprintf(gTrace, "# alight %d at frame %d: %s\n", no, gFrame, ok ? "ok" : "no");
+	}else if(gErrandCar && frameOfTurn == FRAME_TO_GET_OUT)
+		GetOutOfCar(gErrandCar, turn);
+	else if(gErrandCar && frameOfTurn == FRAME_TO_GET_OUT + 10)
+		GetOutNext(gErrandCar, turn);
+}
+
 static void
 NoteSave(const char *what, int32 result, int32 slot)
 {
@@ -7178,6 +7341,11 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "beside") == 0){
 		gBeside = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "alight") == 0){
+		gAlight = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
@@ -7993,6 +8161,8 @@ CHarness::EndFrame(void)
 			UpdateRams();
 		if(gBeside)
 			UpdateBeside();
+		if(gAlight)
+			UpdateAlight();
 		if(gDrift)
 			UpdateDrift();
 		if(gWords)
