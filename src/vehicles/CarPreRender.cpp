@@ -151,6 +151,14 @@ PlaceWheelsOfSimpleCar(CAutomobile *car)
 	car->m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceB = SURFACE_DEFAULT;
 }
 
+static void
+AddRubberSmoke(CAutomobile *car, int i)
+{
+	CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
+		car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+		CVector(0.0f, 0.0f, 0.0f));
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -208,9 +216,7 @@ CAutomobile::PreRender(void)
 							CVector(0.0f, 0.0f, 0.05f));
 					}
 
-					CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-						m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-						CVector(0.0f, 0.0f, 0.0f));
+					AddRubberSmoke(this, i);
 
 					LeaveSkidmark(this, i);
 					break;
@@ -221,9 +227,7 @@ CAutomobile::PreRender(void)
 
 						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
 
-						CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-							m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-							CVector(0.0f, 0.0f, 0.0f));
+						AddRubberSmoke(this, i);
 
 						LeaveSkidmark(this, i);
 					}
@@ -232,9 +236,7 @@ CAutomobile::PreRender(void)
 				case WHEEL_STATE_FIXED:
 					AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
 
-					CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-						m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
-						CVector(0.0f, 0.0f, 0.0f));
+					AddRubberSmoke(this, i);
 
 					LeaveSkidmark(this, i);
 					break;
