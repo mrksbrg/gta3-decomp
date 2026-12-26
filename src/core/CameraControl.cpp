@@ -762,6 +762,15 @@ CheckFightCam(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static float
+FindAngleDiff(float camAngle, float targetAngle)
+{
+	float angleDiff = camAngle - targetAngle;
+	while(angleDiff >= PI) angleDiff -= 2*PI;
+	while(angleDiff < -PI) angleDiff += 2*PI;
+	return angleDiff;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1155,9 +1164,7 @@ CCamera::CamControl(void)
 
 						// Check whether to start aiming in crim-in-front mode
 						if(Cams[ActiveCam].Mode != CCam::MODE_SYPHON){
-							float angleDiff = camAngle - targetAngle;
-							while(angleDiff >= PI) angleDiff -= 2*PI;
-							while(angleDiff < -PI) angleDiff += 2*PI;
+							float angleDiff = FindAngleDiff(camAngle, targetAngle);
 							if(IsTargetInFrontOfPlayer(angleDiff, playerTargetDist, playerToTarget))
 								ReqMode = CCam::MODE_SYPHON_CRIM_IN_FRONT;
 						}
