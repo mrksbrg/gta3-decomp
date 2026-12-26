@@ -624,6 +624,10 @@ def check_texts(lane, commits):
             why = by_lines(c) or put_back(c)
             if not why and unproven.rests_on_it(identical.message(c)) and not unproven.refused(c):
                 why = "nothing has to prove it (unproven.py)"
+            elif not why and unproven.found(c):
+                why = "nothing has to prove it (not-proven-found.csv)"
+                announce(lane, "NOT PROVEN: %s promised identical code and does not have it. It passes every check of a step that nothing proves, so it stays, "
+                         "and is on that list now: %s" % (one_line(c), unproven.of_rounds().get(c, "")))  # never without saying so
             if why:  # as step.py would have decided it with a compiler at hand
                 print("  but %s: %s" % (c[:10], why))
                 note(lane, c, one_line(c).split(" ", 1)[1], "not identical, but " + why, "passed, if its replay does")

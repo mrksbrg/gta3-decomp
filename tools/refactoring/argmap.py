@@ -34,7 +34,8 @@ import splits  # noqa: E402
 KNOWN = {"CVector2D": ([("float", "x"), ("float", "y")], [0, 1]), "CRGBA": ([("uint8", "r"), ("uint8", "g"), ("uint8", "b"), ("uint8", "a")], [0, 1, 2, 3])}
 OPEN, CLOSE = ("(", "[", "{"), (")", "]", "}")
 CHANGES = re.compile(r"\+\+|--|(?:[-+*/%&|^]|<<|>>)?=")
-Changed = collections.namedtuple("Changed", "name short owner alone old new leaves")  # old: [(type, name)]; new: [(type, name, struct or "")]
+Changed = collections.namedtuple("Changed", "name short owner alone old new leaves optional foreign", defaults=(0, {}))  # old: [(type, name)]; new: [(type, name, struct or "")]
+# optional: how many of the last parameters have a default value; foreign: {global object of another class that has a function of this name: its parameters}
 # leaves: [(type, (name,) or (name, field))] in the order in which a call writes them
 
 
@@ -88,6 +89,38 @@ def parameter(t):
     named = len(t) > 1 and re.match(r"[A-Za-z_]\w*$", t[-1]) and t[-1] not in ("int", "float", "char", "bool", "double", "long", "short", "unsigned") and \
         not (len(t) == 2 and t[0] in ("const", "struct", "unsigned"))
     return (" ".join(t[:-1]), t[-1]) if named else (" ".join(t), "")
+
+
+ONE_TYPE = {"int32": ["int"], "uint32": ["unsigned", "int"], "bool8": ["uint8"]}  # as common.h has them
+
+
+def like(kind):
+    return [y for x in kind.split() for y in ONE_TYPE.get(x, [x])]
+
+
+def declaration(t, i, own, name):
+    """(its end, [words of each default value]) if the words at i declare the function with these parameters [(type, name)].
+    Types and default values count. The names may be missing, but one that the definition has, too, has to stand at its place."""
+    end = closing(t, i + 1)
+    if t[end + 1:end + 2] == ["{"]:
+        return None
+    given = pieces(t[i + 2:end])
+    try:
+        found = [parameter(p[:p.index("=")] if "=" in p else p) for p in given]
+    except Refused:
+        return None
+    if [like(k) for k, _ in found] != [like(p[0]) for p in own]:
+        return None
+    names = [p[1] for p in own]
+    for n, (_, x) in enumerate(found):
+        if x in names and names[n] != x:
+            raise Refused("the declaration of %s has %s at another place than the definition" % (name, x))
+    return end, [p[p.index("=") + 1:] if "=" in p else [] for p in given]
+
+
+def declared(t, i, c, values):
+    """The words of a declaration with the old types, and these default values"""
+    return [t[i], "("] + [x for (k, _), v in zip(c.old, values) for x in k.split() + (["="] + v if v else []) + [","]] + [")"]
 
 
 def heads(text):
@@ -196,7 +229,7 @@ def changed_functions(old, new, known):
             if not any(kinds) or any(not n for _, n in was + now):
                 raise Refused("%s: %s has other parameters, but no arguments packed into a struct" % (f, name))
             leaves = [leaf for (t, n), s in zip(now, kinds) for leaf in ([(known[s][0][i][0], (n, known[s][0][i][1])) for i in known[s][1]] if s else [(t, (n,))])]
-            if sorted(k for k, _ in leaves) != sorted(k for k, _ in was):
+            if sorted(like(k) for k, _ in leaves) != sorted(like(k) for k, _ in was):
                 raise Refused("%s: with the struct written out, %s has not exactly the types that it had" % (f, name))
             owner, _, short = name.rpartition("::")
             out.append(Changed(name, short, owner, alone and not owner, was, [(t, n, s) for (t, n), s in zip(now, kinds)], leaves))
@@ -222,9 +255,33 @@ def written_out(arg, struct, known, around):
     return values
 
 
+def is_foreign(t, i, c):
+    return i > 1 and t[i - 1] == "." and t[i - 2] in c.foreign and t[i - 3:i - 2] not in (["."], ["->"], ["::"])
+
+
+def foreign(c, texts, effects):
+    """{object: parameters} for the calls `object.F(...)` that certainly mean a function F of another class: every header says
+    of the object that it is a global one of that class, the class has an F of its own, and no file with such a call declares
+    something else of the object's name."""
+    out, call = {}, r"(?<![\w.>:)\]])(\w+)\s*\.\s*%s\s*\(" % c.short
+    seen = {f: cppscan.blank(t) for f, t in texts.items() if re.search(r"\b%s\b" % c.short, t)}
+    for x in {m.group(1) for t in seen.values() for m in re.finditer(call, t)} if c.owner else ():
+        said = r"\bextern\s+(\w+)\s+%s\s*;" % x
+        types = {m.group(1) for t in texts.values() if x in t for m in re.finditer(said, cppscan.blank(t))}
+        kind = types.pop() if len(types) == 1 else ""
+        there = [b for b in effects.bodies.get(c.short, []) if b.owner == kind]
+        again = r"\b(?!(?:return|else|case|goto)\b)\w[\w:<>]*[\s*&]+%s\s*[;=,)({\[]" % x
+        if kind and kind != c.owner.split("::")[-1] and len(there) == 1 and not any(
+                re.search(again, re.sub(said, "", t)) for t in seen.values() if re.search(r"\b%s\s*\.\s*%s\b" % (x, c.short), t)):
+            out[x] = there[0].parameters
+    return out
+
+
 def is_call_of(t, i, c):
     """Do the words at i call this function? None: perhaps, another class may have one of that name"""
     before = t[i - 1] if i else ""
+    if is_foreign(t, i, c):
+        return False
     if before == "::":
         return i > 1 and t[i - 2] == c.owner.split("::")[-1]
     if before in (".", "->"):
@@ -243,7 +300,7 @@ def unpacked(text, functions, known, maps, notes):
         """The arguments of the call at i, in the order of the new parameters, all structs written out"""
         end = closing(t, i + 1)
         given = pieces(t[i + 2:end])
-        if len(given) != len(c.new):
+        if not len(c.new) - c.optional <= len(given) <= len(c.new):
             raise Refused("line %d: %s gets %d arguments, not %d" % (lines[i], c.name, len(given), len(c.new)))
         return end, [v for x, (_, _, s) in zip(given, c.new) for v in written_out(x, s, known, around)]
 
@@ -253,10 +310,11 @@ def unpacked(text, functions, known, maps, notes):
         while i < b:
             c = by.get(t[i])
             if c and i + 1 < len(t) and t[i + 1] == "(" and is_call_of(t, i, c) is not False:
-                kinds = [parameter(p)[0] for p in pieces(t[i + 2:closing(t, i + 1)])] if not around else []
-                if kinds and kinds == [k for k, _, _ in c.new]:  # a declaration
-                    out += [t[i], "("] + [x for k, _ in c.old for x in k.split() + [","]] + [")"]
-                    i = closing(t, i + 1) + 1
+                found = declaration(t, i, c.new, c.name) if not around else None
+                if found:
+                    left = len(c.old) - c.optional
+                    out += declared(t, i, c, [[]] * left + found[1][len(c.new) - c.optional:])
+                    i = found[0] + 1
                     continue
                 if around or a:
                     end, given = values(i, c, around)
@@ -264,15 +322,26 @@ def unpacked(text, functions, known, maps, notes):
                     order = maps.get(c.name)
                     if order is None:
                         raise Refused("%s is called before its parameters are known" % c.name)
-                    place = [order[leaf] for _, leaf in c.leaves]
+                    place = [order[leaf] for _, leaf in c.leaves][:len(given)]
                     notes.append((lines[i], c, given, place))
-                    back = [given[place.index(k)] for k in range(len(c.old))]
+                    back = [given[place.index(k)] for k in range(len(given))]
                     out += [t[i], "("] + [x for n, v in enumerate(back) for x in ([","] if n else []) + v] + [")"]
                     i = end + 1
                     continue
+            if around and c and is_foreign(t, i, c):  # that function may take the struct as a whole, where the old text made one
+                end = closing(t, i + 1)
+                out += [t[i], "("] + [x for n, v in enumerate(pieces(t[i + 2:end])) for x in ([","] if n else []) + in_full(v, c, around)] + [")"]
+                i = end + 1
+                continue
             out.append(t[i])
             i += 1
         return out
+
+    def in_full(v, c, around):
+        s = next((s for _, n, s in around.new if [n] == v and s), "")
+        if not s or not any(re.search(r"\b%s\b" % s, p) for p in c.foreign.values()):
+            return v
+        return ["{"] + [x for n, (_, name) in enumerate(known[s][0]) for x in ([","] if n else []) + [v[0], ".", name]] + ["}"]
 
     def turn_words(v, around):
         if any(x in by for x in v):
@@ -363,7 +432,7 @@ def map_of(c, old, new, known, by):
     if sorted(out.values()) != list(range(len(c.old))):
         raise Refused("two fields of %s stand for one parameter" % c.name)
     for kind, leaf in c.leaves:
-        if c.old[out[leaf]][0] != kind:
+        if like(c.old[out[leaf]][0]) != like(kind):
             raise Refused("%s in %s is %s, but `%s` was %s" % (".".join(leaf), c.name, kind, c.old[out[leaf]][1], c.old[out[leaf]][0]))
     return out
 
@@ -373,15 +442,11 @@ def old_words(text, functions):
     t, by, out, i = [w for w, _ in words(text)], {c.short: c for c in functions}, [], 0
     while i < len(t):
         c = by.get(t[i])
-        if c and t[i + 1:i + 2] == ["("] and t[closing(t, i + 1) + 1:closing(t, i + 1) + 2] != ["{"]:
-            try:
-                kinds = [parameter(p)[0] for p in pieces(t[i + 2:closing(t, i + 1)])]
-            except Refused:
-                kinds = []
-            if kinds == [k for k, _ in c.old]:
-                out += [t[i], "("] + [x for k in kinds for x in k.split() + [","]] + [")"]
-                i = closing(t, i + 1) + 1
-                continue
+        found = declaration(t, i, c.old, c.name) if c and t[i + 1:i + 2] == ["("] else None
+        if found:
+            out += declared(t, i, c, found[1])
+            i = found[0] + 1
+            continue
         out.append(t[i])
         i += 1
     return out
@@ -425,7 +490,7 @@ def left_behind(functions, others, effects):
                 if x != c.short or t[i + 1:i + 2] != ["("]:
                     continue
                 sure = is_call_of(t, i, c)
-                if sure is False or len(pieces(t[i + 2:closing(t, i + 1)])) != len(c.old):
+                if sure is False or not len(c.old) - c.optional <= len(pieces(t[i + 2:closing(t, i + 1)])) <= len(c.old):
                     continue
                 twins = [b for b in effects.bodies.get(c.short, []) if b.owner != c.owner]
                 if sure or not twins:
@@ -446,6 +511,58 @@ def beside(c):
             out.append("%s: %s are all %s, are they in their places at every call?" % (c.name, ", ".join(n for _, n in run), run[0][0]))
         run = [p]
     return out
+
+
+def optional(c, texts):
+    """How many of the last parameters have a default value, in the new declaration. None may be in a struct."""
+    most = 0
+    for text in texts.values():
+        t = [w for w, _ in words(text)] if re.search(r"\b%s\b" % c.short, text) else []
+        for i, x in enumerate(t):
+            found = declaration(t, i, c.new, c.name) if x == c.short and t[i + 1:i + 2] == ["("] else None
+            if found and any(found[1]):
+                n = len([v for v in found[1] if v])
+                if not all(found[1][len(c.new) - n:]) or any(s for _, _, s in c.new[len(c.new) - n:]):
+                    raise Refused("a struct of %s has a default value" % c.name)
+                most = max(most, n)
+    return most
+
+
+UNSET = re.compile(r"(\S+) (\S+): ((?:`\w+`(?:, )?)+) may be read before it is set, so it needs identical code$")
+
+
+def without_unset(problems, old, new):
+    """(the problems that stay, what a person has to read) of a step that compare() allows. That a function may read an unset variable stays
+    a problem, unless only the arguments of calls of changed functions differ in it, and the variable is not among them."""
+    stay, read = [], []
+    heads_of = [{f: heads(t) for f, t in texts.items()} for texts in (old, new)]
+    shorts = {n.split("::")[-1] for f in new for n in heads_of[1][f] if heads_of[0][f].get(n, 0) != heads_of[1][f][n]}
+
+    def rest(text, name):
+        """(the function's words without those arguments, the words of the arguments)"""
+        same = [g for g in splits.functions(text.replace("\r\n", "\n")) if g.name == name]
+        t, out, given, i = [w for w, _ in words(same[0].text)] if len(same) == 1 else [], [], [], 0
+        while i < len(t):
+            out.append(t[i])
+            if t[i] in shorts and t[i + 1:i + 2] == ["("]:
+                end = closing(t, i + 1)
+                given += t[i + 1:end + 1]
+                i = end
+            i += 1
+        return out, given
+    for p in problems:
+        m = UNSET.match(p)
+        if m and m.group(1) in new and m.group(2).split("::")[-1] not in shorts:
+            (a, x), (b, y) = rest(old[m.group(1)], m.group(2)), rest(new[m.group(1)], m.group(2))
+            if a and a == b and x and not set(re.findall(r"\w+", m.group(3))) & set(re.findall(r"\w+", " ".join(x + y))):
+                read.append("%s %s: %s may be read before it is set, and the step does not touch it: does every path that reads it set it?" % m.group(1, 2, 3))
+                continue
+        stay.append(p)
+    return stay, read
+
+
+def texts_of(files, base, tip):
+    return {f: guard.git("show", "%s:%s" % (base, f)) or "" for f in files}, {f: splits.text_of(f, tip) or "" for f in files}
 
 
 def compare(old, new, others, effects):
@@ -470,10 +587,14 @@ def compare(old, new, others, effects):
         functions = changed_functions(was, bare, known)
         if not functions:
             raise Refused("no function gets its arguments packed")
+        functions = [c._replace(optional=optional(c, bare), foreign=foreign(c, {**others, **bare}, effects)) for c in functions]
         by, maps = {c.short: c for c in functions}, {}
         for c in functions:
             (home,) = [f for f in bare if any(g.name == c.name for g in splits.functions(bare[f]))]
             maps[c.name] = map_of(c, was[home], bare[home], known, by)
+            last = [maps[c.name][leaf] for _, leaf in c.leaves][len(c.leaves) - c.optional:]
+            if last != list(range(len(c.old)))[len(c.old) - c.optional:]:
+                raise Refused("the parameters of %s with a default value are not the last ones that they were" % c.name)
         for c in functions:
             for t in was, bare:
                 for f in t:
@@ -497,8 +618,7 @@ def compare(old, new, others, effects):
 
 def check(files, base="HEAD", tip=None):
     commit = guard.git("rev-parse", tip or base).strip()
-    old = {f: guard.git("show", "%s:%s" % (base, f)) or "" for f in files}
-    new = {f: splits.text_of(f, tip) or "" for f in files}
+    old, new = texts_of(files, base, tip)
     texts = callorder.src_texts(commit)
     texts = dict(texts) if not isinstance(texts, dict) else texts
     return compare(old, new, {f: t for f, t in texts.items() if f not in files}, callorder.effects(commit))
