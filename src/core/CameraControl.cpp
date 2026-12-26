@@ -549,6 +549,24 @@ UpdateFirstPersonMode(CCamera *cam, int16 &ReqMode)
 	ApplyFirstPersonUse(cam, ReqMode);
 }
 
+#ifndef PS2_CAM_TRANSITION
+static void
+WaitIfPlayerIsTooFar(CCamera *camera, int16 ReqMode)
+{
+	if(IsMovingToPlayer(camera)){
+		CVector playerDist;
+		playerDist.x = FindPlayerPed()->GetPosition().x - camera->GetPosition().x;
+		playerDist.y = FindPlayerPed()->GetPosition().y - camera->GetPosition().y;
+		playerDist.z = FindPlayerPed()->GetPosition().z - camera->GetPosition().z;
+		// if player is too far away, keep interpolating and don't transition
+		if(camera->pTargetEntity && camera->pTargetEntity->IsPed()){
+			if(IsPlayerTooFarToSyphon(playerDist, ReqMode))
+				camera->m_bWaitForInterpolToFinish = true;
+		}
+	}
+}
+#endif
+
 void
 CCamera::CamControl(void)
 {
@@ -1180,17 +1198,7 @@ CCamera::CamControl(void)
 
 #ifndef PS2_CAM_TRANSITION
 			// done in Process on PS2
-			if(IsMovingToPlayer(this)){
-				CVector playerDist;
-				playerDist.x = FindPlayerPed()->GetPosition().x - GetPosition().x;
-				playerDist.y = FindPlayerPed()->GetPosition().y - GetPosition().y;
-				playerDist.z = FindPlayerPed()->GetPosition().z - GetPosition().z;
-				// if player is too far away, keep interpolating and don't transition
-				if(pTargetEntity && pTargetEntity->IsPed()){
-					if(IsPlayerTooFarToSyphon(playerDist, ReqMode))
-						m_bWaitForInterpolToFinish = true;
-				}
-			}
+			WaitIfPlayerIsTooFar(this, ReqMode);
 #endif
 			if(m_bWaitForInterpolToFinish)
 				startTransition = false;
