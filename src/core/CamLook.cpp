@@ -142,30 +142,13 @@ LookLeftFromCar(CCam *cam)
 	cam->Front.Normalise();
 }
 
-static void
-StayBeforeWall(CCam *cam, const CVector &TargetCoors)
-{
-	CColPoint colPoint;
-	CEntity *entity;
-
-	cam->Source.z -= 1.0f;
-	if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colPoint, entity, true, false, false, true, false, true, true)){
-		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-		cam->Source = colPoint.point;
-	}
-	cam->Source.z += 1.0f;
-	cam->Front = cam->CamTargetEntity->GetPosition() - cam->Source;
-	cam->Front.z += 1.1f;
-	if(cam->Mode == CCam::MODE_BEHINDBOAT)
-		cam->Front.z += 1.2f;
-	cam->GetVectorsReadyForRW();
-}
-
 void
 CCam::LookLeft(void)
 {
 	float Dist, TargetOrientation;
 	CVector TargetCoors, TargetFwd;
+	CColPoint colPoint;
+	CEntity *entity;
 
 	if(IsStringOrBoatCam(this)){
 		LookingLeft = true;
@@ -177,7 +160,17 @@ CCam::LookLeft(void)
 		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
 		Source.x = Dist*Cos(TargetOrientation - HALFPI) + TargetCoors.x;
 		Source.y = Dist*Sin(TargetOrientation - HALFPI) + TargetCoors.y;
-		StayBeforeWall(this, TargetCoors);
+		Source.z -= 1.0f;
+		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, false, false, true, false, true, true)){
+			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+			Source = colPoint.point;
+		}
+		Source.z += 1.0f;
+		Front = CamTargetEntity->GetPosition() - Source;
+		Front.z += 1.1f;
+		if(Mode == MODE_BEHINDBOAT)
+			Front.z += 1.2f;
+		GetVectorsReadyForRW();
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
 		LookLeftFromCar(this);
@@ -193,6 +186,8 @@ CCam::LookRight(void)
 {
 	float Dist, TargetOrientation;
 	CVector TargetCoors, TargetFwd;
+	CColPoint colPoint;
+	CEntity *entity;
 
 	if(IsStringOrBoatCam(this)){
 		LookingRight = true;
@@ -204,7 +199,17 @@ CCam::LookRight(void)
 		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
 		Source.x = Dist*Cos(TargetOrientation + HALFPI) + TargetCoors.x;
 		Source.y = Dist*Sin(TargetOrientation + HALFPI) + TargetCoors.y;
-		StayBeforeWall(this, TargetCoors);
+		Source.z -= 1.0f;
+		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, false, false, true, false, true, true)){
+			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+			Source = colPoint.point;
+		}
+		Source.z += 1.0f;
+		Front = CamTargetEntity->GetPosition() - Source;
+		Front.z += 1.1f;
+		if(Mode == MODE_BEHINDBOAT)
+			Front.z += 1.2f;
+		GetVectorsReadyForRW();
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
 		LookingRight = true;
