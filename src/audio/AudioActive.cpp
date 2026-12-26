@@ -184,15 +184,23 @@ UpdateEmittingVolume(cAudioManager *manager, tSound &sample, uint8 j)
 }
 #endif
 
+static bool
+CountFramesToPlay(cAudioManager *manager, tSound &sample)
+{
+	uint32 samplesPerFrame = sample.m_nFrequency / manager->m_nTimeSpent;
+	uint32 samplesToPlay = sample.m_nLoopCount * SampleManager.GetSampleLength(sample.m_nSampleIndex);
+	if (samplesPerFrame == 0)
+		return false;
+	sample.m_nFramesToPlay = samplesToPlay / samplesPerFrame + 1;
+	return true;
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
 	bool8 flag;
 	float position2;
 	float position1;
-
-	uint32 samplesPerFrame;
-	uint32 samplesToPlay;
 
 	uint8 vol;
 	uint8 emittingVol;
@@ -297,13 +305,8 @@ cAudioManager::ProcessActiveQueues()
 			{
 				for (uint8 j = 0; j < m_nActiveSamples; j++) {
 					if (!m_asActiveSamples[j].m_bIsBeingPlayed) {
-						if (sample.m_nLoopCount > 0) {
-							samplesPerFrame = sample.m_nFrequency / m_nTimeSpent;
-							samplesToPlay = sample.m_nLoopCount * SampleManager.GetSampleLength(sample.m_nSampleIndex);
-							if (samplesPerFrame == 0)
-								continue;
-							sample.m_nFramesToPlay = samplesToPlay / samplesPerFrame + 1;
-						}
+						if (sample.m_nLoopCount > 0 && !CountFramesToPlay(this, sample))
+							continue;
 						memcpy(&m_asActiveSamples[j], &sample, sizeof(tSound));
 						if (!m_asActiveSamples[j].m_bIs2D) {
 							TranslateEntity(&m_asActiveSamples[j].m_vecPos, &position);
