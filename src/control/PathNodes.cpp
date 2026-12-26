@@ -144,7 +144,7 @@ IsClosedForCars(const CPathNode &node, bool ignoreDisabled)
 }
 
 bool
-CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
+CPathFind::NewGenerateCarCreationCoors(const SpawnView &view, const CreationPlace &place, bool ignoreDisabled)
 {
 	int i, j;
 	int node1, node2;
@@ -157,35 +157,35 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 		node1 = PickCarNode(this);
 		if(IsClosedForCars(m_pathNodes[node1], ignoreDisabled))
 			continue;
-		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), x, y);
-		if(!(dist1 < spawnDist + 60.0f))
+		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), view.x, view.y);
+		if(!(dist1 < view.spawnDist + 60.0f))
 			continue;
 
-		d1 = dist1 - spawnDist;
+		d1 = dist1 - view.spawnDist;
 		for(j = 0; j < m_pathNodes[node1].numLinks; j++){
 			node2 = ConnectedNode(m_pathNodes[node1].firstLink + j);
 			if(IsClosedForCars(m_pathNodes[node2], ignoreDisabled))
 				continue;
-			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
-			d2 = dist2 - spawnDist;
+			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), view.x, view.y);
+			d2 = dist2 - view.spawnDist;
 			if(AreOnDifferentSides(d1, d2)){
 				// nodes are on different sides of spawn distance
 				float f2 = GetCrossingBetween(d1, d2);
-				*pPositionBetweenNodes = f2;
+				*place.pPositionBetweenNodes = f2;
 				CVector pos = GetPositionBetween(this, node1, node2, f2);
-				float dot = GetDotWithDirection(CVector2D(pos.x - x, pos.y - y), CVector2D(dirX, dirY));
-				if(forward){
-					if(dot > angleLimit){
-						*pNode1 = node1;
-						*pNode2 = node2;
-						*pPosition = pos;
+				float dot = GetDotWithDirection(CVector2D(pos.x - view.x, pos.y - view.y), CVector2D(view.dirX, view.dirY));
+				if(view.forward){
+					if(dot > view.angleLimit){
+						*place.pNode1 = node1;
+						*place.pNode2 = node2;
+						*place.pPosition = pos;
 						return true;
 					}
 				}else{
-					if(dot <= angleLimit){
-						*pNode1 = node1;
-						*pNode2 = node2;
-						*pPosition = pos;
+					if(dot <= view.angleLimit){
+						*place.pNode1 = node1;
+						*place.pNode2 = node2;
+						*place.pPosition = pos;
 						return true;
 					}
 				}

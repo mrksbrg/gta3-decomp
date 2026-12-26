@@ -142,8 +142,8 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	int curNode, nextNode;
 	float posBetweenNodes;
 	while (!created && attempts < 5){
-		if (ThePaths.NewGenerateCarCreationCoors(pPlayerPos.x, pPlayerPos.y, 0.707f, 0.707f,
-		  120.0f, -1.0f, true, &spawnPos, &curNode, &nextNode, &posBetweenNodes, false)){
+		if (ThePaths.NewGenerateCarCreationCoors({ pPlayerPos.x, pPlayerPos.y, 0.707f, 0.707f,
+		  120.0f, -1.0f, true }, { &spawnPos, &curNode, &nextNode, &posBetweenNodes }, false)){
 			CheckSpawnPlaceIsFree(spawnPos, created);
 		}
 		attempts += 1;
