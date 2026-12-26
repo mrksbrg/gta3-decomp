@@ -339,6 +339,165 @@ EmitShotgunFlash(CParticleObject *pobj)
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, smokepos, smokevel, NULL, 0.1f*size);
 }
 
+static void
+EmitCarWaterSplash(CParticleObject *object)
+{
+#ifdef PC_PARTICLE
+	CRGBA colorsmoke(255, 255, 255, 196);
+	
+	CVector pos = object->GetPosition();
+	CVector vel = object->m_vecTarget;
+	
+	float size = CGeneral::GetRandomNumberInRange(1.0f, 2.5f);
+	
+	for ( int32 i = 0; i < 3; i++ )
+	{
+		int32 angle = 90 * i;
+		
+		float fCos = CParticle::Cos(angle);
+		float fSin = CParticle::Sin(angle);
+		
+		CVector splashpos;
+		CVector splashvel;
+		
+		splashpos = pos + CVector(2.0f*fCos, 2.0f*fSin, 0.0f);
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
+		
+		CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, splashpos, splashvel, NULL, size, colorsmoke);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+		
+
+		splashpos = pos + CVector(2.0f*fCos, 2.0f*-fSin, 0.0f);						
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * -fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
+		
+		CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, splashpos, splashvel, NULL, size, colorsmoke);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+		
+		splashpos = pos + CVector(2.0f*-fCos, 2.0f*fSin, 0.0f);
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * -fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
+		
+		CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, splashpos, splashvel, NULL, size, colorsmoke);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+		
+		splashpos = pos + CVector(2.0f*-fCos, 2.0f*-fSin, 0.0f);
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * -fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * -fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
+		
+		CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, splashpos, splashvel, NULL, size, colorsmoke);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+	}
+	
+	for ( int32 i = 0; i < 1; i++ )
+	{
+		int32 angle = 180 * (i + 1);
+		
+		float fCos = CParticle::Cos(angle);
+		float fSin = CParticle::Sin(angle);
+		
+		CVector splashpos;
+		CVector splashvel;
+		
+		
+		splashpos = pos + CVector(1.25f*fCos, 1.25f*fSin, 0.0f);
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+		
+		splashpos = pos + CVector(1.25f*fCos, 1.25f*-fSin, 0.0f);						
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+		
+		splashpos = pos + CVector(1.25f*-fCos, 1.25f*fSin, 0.0f);						
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+
+		splashpos = pos + CVector(1.25f*-fCos, 1.25f*-fSin, 0.0f);						
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+	}
+#else
+	CVector pos;
+	CVector vel;
+		
+	for ( int32 i = -3; i < 4; i++ )
+	{
+		pos = object->GetPosition();
+		pos += CVector(-1.5f, 0.5f * float(i), 0.0f);
+		
+			
+		vel = object->m_vecTarget;
+		vel.x += -3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, object->m_Color);
+	
+	
+		pos = object->GetPosition();
+		pos += CVector(1.5f, 0.5f * float(i), 0.0f);
+		
+		vel = object->m_vecTarget;
+		vel.x += 3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, object->m_Color);
+	
+	
+		pos = object->GetPosition();
+		pos += CVector(0.5f * float(i), -1.5f, 0.0f);
+			
+		vel = object->m_vecTarget;
+		vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.y += -3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, object->m_Color);
+	
+	
+		pos = object->GetPosition();
+		pos += CVector(0.5f * float(i), 1.5f, 0.0f);
+			
+			
+		vel = object->m_vecTarget;
+		vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.y += 3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);						
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, object->m_Color);
+	}
+	
+	for ( int32 i = 0; i < 8; i++ )
+	{	
+		pos = object->GetPosition();
+		pos.x += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
+		pos.y += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
+			
+		vel = object->m_vecTarget;			
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, object->m_Color);
+	}
+#endif				
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( HasLeftCloseRange(this) )
@@ -552,160 +711,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_CAR_WATER_SPLASH:
 				{
-#ifdef PC_PARTICLE
-					CRGBA colorsmoke(255, 255, 255, 196);
-					
-					CVector pos = this->GetPosition();
-					CVector vel = this->m_vecTarget;
-					
-					float size = CGeneral::GetRandomNumberInRange(1.0f, 2.5f);
-					
-					for ( int32 i = 0; i < 3; i++ )
-					{
-						int32 angle = 90 * i;
-						
-						float fCos = CParticle::Cos(angle);
-						float fSin = CParticle::Sin(angle);
-						
-						CVector splashpos;
-						CVector splashvel;
-						
-						splashpos = pos + CVector(2.0f*fCos, 2.0f*fSin, 0.0f);
-						splashvel = vel;
-						splashvel.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * fCos;
-						splashvel.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * fSin;
-						splashvel.z += CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
-						
-						CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, splashpos, splashvel, NULL, size, colorsmoke);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, this->m_Color);
-						
-
-						splashpos = pos + CVector(2.0f*fCos, 2.0f*-fSin, 0.0f);						
-						splashvel = vel;
-						splashvel.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * fCos;
-						splashvel.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * -fSin;
-						splashvel.z += CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
-						
-						CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, splashpos, splashvel, NULL, size, colorsmoke);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, this->m_Color);
-						
-						splashpos = pos + CVector(2.0f*-fCos, 2.0f*fSin, 0.0f);
-						splashvel = vel;
-						splashvel.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * -fCos;
-						splashvel.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * fSin;
-						splashvel.z += CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
-						
-						CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, splashpos, splashvel, NULL, size, colorsmoke);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, this->m_Color);
-						
-						splashpos = pos + CVector(2.0f*-fCos, 2.0f*-fSin, 0.0f);
-						splashvel = vel;
-						splashvel.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * -fCos;
-						splashvel.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) * -fSin;
-						splashvel.z += CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
-						
-						CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, splashpos, splashvel, NULL, size, colorsmoke);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, this->m_Color);
-					}
-					
-					for ( int32 i = 0; i < 1; i++ )
-					{
-						int32 angle = 180 * (i + 1);
-						
-						float fCos = CParticle::Cos(angle);
-						float fSin = CParticle::Sin(angle);
-						
-						CVector splashpos;
-						CVector splashvel;
-						
-						
-						splashpos = pos + CVector(1.25f*fCos, 1.25f*fSin, 0.0f);
-						splashvel = vel;
-						splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fCos;
-						splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fSin;
-						splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, this->m_Color);
-						
-						splashpos = pos + CVector(1.25f*fCos, 1.25f*-fSin, 0.0f);						
-						splashvel = vel;
-						splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fCos;
-						splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fSin;
-						splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, this->m_Color);
-						
-						splashpos = pos + CVector(1.25f*-fCos, 1.25f*fSin, 0.0f);						
-						splashvel = vel;
-						splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fCos;
-						splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fSin;
-						splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, this->m_Color);
-
-						splashpos = pos + CVector(1.25f*-fCos, 1.25f*-fSin, 0.0f);						
-						splashvel = vel;
-						splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fCos;
-						splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fSin;
-						splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, this->m_Color);
-					}
-#else
-					CVector pos;
-					CVector vel;
-						
-					for ( int32 i = -3; i < 4; i++ )
-					{
-						pos = this->GetPosition();
-						pos += CVector(-1.5f, 0.5f * float(i), 0.0f);
-						
-			
-						vel = this->m_vecTarget;
-						vel.x += -3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
-					
-					
-						pos = this->GetPosition();
-						pos += CVector(1.5f, 0.5f * float(i), 0.0f);
-						
-						vel = this->m_vecTarget;
-						vel.x += 3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
-					
-					
-						pos = this->GetPosition();
-						pos += CVector(0.5f * float(i), -1.5f, 0.0f);
-			
-						vel = this->m_vecTarget;
-						vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.y += -3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
-					
-					
-						pos = this->GetPosition();
-						pos += CVector(0.5f * float(i), 1.5f, 0.0f);
-			
-			
-						vel = this->m_vecTarget;
-						vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.y += 3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);						
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
-					}
-					
-					for ( int32 i = 0; i < 8; i++ )
-					{	
-						pos = this->GetPosition();
-						pos.x += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
-						pos.y += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
-			
-						vel = this->m_vecTarget;			
-						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
-					}
-#endif				
+					EmitCarWaterSplash(this);
 					break;
 				}
 				
