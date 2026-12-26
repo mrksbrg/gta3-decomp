@@ -395,6 +395,12 @@ KeepBufferToRefill(bool isActive, ALuint *buffer, std::queue<std::pair<ALuint, A
 	}
 }
 
+static bool
+HasBuffersToRefill(bool active, ALint processed)
+{
+	return active && processed;
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -470,7 +476,7 @@ void CStream::Update()
 				KeepBufferToRefill(m_bActive, buffer, tempFillBuffer);
 			}
 
-			if (m_bActive && buffersProcessed[1])
+			if (HasBuffersToRefill(m_bActive, buffersProcessed[1]))
 			{
 #ifdef MULTITHREADED_AUDIO
 				m_mutex.lock();
