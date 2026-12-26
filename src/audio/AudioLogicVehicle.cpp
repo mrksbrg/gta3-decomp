@@ -1366,6 +1366,18 @@ cAudioManager::PlayVehicleOneShot(cVehicleParams &params, uint8 Vol, float maxDi
 	AddSampleToRequestedQueue();
 }
 
+static void
+SetTrainDoorSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_AIR_BRAKES;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 59;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 11025;
+	SetPriorityAndRange(audio, 5, 5.0f, VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST);
+	Vol = audio->m_anRandomTable[1] % 20 + VEHICLE_ONE_SHOT_TRAIN_DOOR_VOLUME;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1564,13 +1576,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			break;
 		case SOUND_TRAIN_DOOR_CLOSE:
 		case SOUND_TRAIN_DOOR_OPEN:
-			m_sQueueSample.m_nSampleIndex = SFX_AIR_BRAKES;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 59;
-			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 11025;
-			SetPriorityAndRange(this, 5, 5.0f, VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST);
-			maxDist = SQR(VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST);
-			Vol = m_anRandomTable[1] % 20 + VEHICLE_ONE_SHOT_TRAIN_DOOR_VOLUME;
+			SetTrainDoorSound(this, Vol, maxDist);
 			break;
 		case SOUND_SPLATTER:
 		{
