@@ -653,3 +653,4 @@ lap2-651,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is a l
 lap2-652,src/vehicles/TrainTrackFile.cpp,smell smell PlanStops and CTrain::ReadAndInterpretTrackFile take many arguments,2026-12-26 18:52,75b08d6bc1,9.68,2,2026-12-26 18:56,94c5d20d05,10.0,kept
 lap2-653,src/control/PathLinks.cpp,smell smell functions of the links take many arguments,2026-12-26 18:56,2ebff0f871,8.95,2,2026-12-26 18:58,4cae39927b,8.95,undone
 lap2-654,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is a large method,2026-12-26 18:59,c3668a235d,8.19,2,2026-12-26 19:01,f29866770d,8.48,kept
+lap2-655,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:01,4cbc3176a3,8.54,,,,,open
