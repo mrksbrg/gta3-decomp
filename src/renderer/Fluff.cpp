@@ -111,16 +111,26 @@ UpdateFarThings(void)
 }
 #endif
 
+#ifndef SQUEEZE_PERFORMANCE
+static void
+UpdateThings(void)
+{
+	int16 i;
+
+	UpdateFarThings();
+
+	for (i = 0; i < CMovingThings::Num; i++) {
+		if (CMovingThings::aMovingThings[i].m_nHidden == 0)
+			CMovingThings::aMovingThings[i].Update();
+	}
+}
+#endif
+
 void CMovingThings::Update()
 {
 	int16 i;
 #ifndef SQUEEZE_PERFORMANCE
-	UpdateFarThings();
-
-	for (i = 0; i < CMovingThings::Num; i++) {
-		if (aMovingThings[i].m_nHidden == 0)
-			aMovingThings[i].Update();
-	}
+	UpdateThings();
 #endif
 
 	UpdateScrollBarsAndTowerClocks();
