@@ -701,4 +701,4 @@ lap2-699,src/core/PadCar.cpp,smell smell pairs of functions choose the button by
 lap2-700,src/core/PadCamera.cpp,smell smell pairs of functions choose the button by the mode in the same way,2026-12-26 22:25,ec43b467c2,8.54,2,2026-12-26 22:27,6b3c1efddc,9.38,kept
 lap2-701,src/control/Phones.cpp,"smell smell one function hangs up, rings and answers every phone",2026-12-26 22:27,efb6edf943,6.6,5,2026-12-26 22:32,bcd39c85fc,7.58,kept
 lap2-702,src/renderer/Coronas.cpp,"smell smell one function switches, registers and draws every kind of light",2026-12-26 22:33,5c7ddcab31,6.27,2,2026-12-26 22:35,d0d0f7a9d4,6.3,kept
-lap2-703,src/core/StreamingDelete.cpp,smell smell the same loops over sectors stand four and six times,2026-12-26 22:36,18d750448c,6.16,,,,,open
+lap2-703,src/core/StreamingDelete.cpp,smell smell the same loops over sectors stand four and six times,2026-12-26 22:36,18d750448c,6.16,3,2026-12-26 22:40,b4465c16c9,6.49,kept
