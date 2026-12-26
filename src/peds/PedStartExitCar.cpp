@@ -538,32 +538,9 @@ StaysForEnteringPed(CPed *ped, bool someoneEntersFromOurExitDoor)
 	return false;
 }
 
-// wantedDoorNode = 0 means that func. will determine it
-void
-CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
+static bool
+FindsRoomToLeaveCar(CPed *ped, CVehicle *veh, uint32 &optedDoorNode, bool &teleportNeeded)
 {
-	uint32 optedDoorNode = wantedDoorNode;
-	bool teleportNeeded = false;
-	bool isLow = !!veh->bLowVehicle;
-	if (!veh->CanPedExitCar()) {
-		StopCarWithoutPlayer(veh);
-		return;
-	}
-
-	if (IsAlreadyLeavingCar(this))
-		return;
-
-	StopAndChooseExitDoor(this, veh, wantedDoorNode, optedDoorNode);
-	bool someoneExitsFromOurExitDoor = false;
-	bool someoneEntersFromOurExitDoor = false;
-	CheckWhoUsesExitDoor(veh, optedDoorNode, someoneEntersFromOurExitDoor, someoneExitsFromOurExitDoor);
-	if (StaysForEnteringPed(this, someoneEntersFromOurExitDoor))
-		return;
-	if (!CanUseExitDoor(this, veh, someoneExitsFromOurExitDoor))
-		return;
-
-	// Again, unused...
-	// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
 	bool thereIsRoom = veh->IsRoomForPedToLeaveCar(optedDoorNode, nil);
 	if (veh->IsOnItsSide()) {
 		teleportNeeded = true;
@@ -607,20 +584,51 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 				break;
 		}
 		if (trySideSeat) {
-			if (CannotUseSideSeat(this, pedOnSideSeat))
-				return;
+			if (CannotUseSideSeat(ped, pedOnSideSeat))
+				return false;
 
 			optedDoorNode = GetDoorOnOtherSide(optedDoorNode);
 		}
 		// ...
 		// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
 		if (!veh->IsRoomForPedToLeaveCar(optedDoorNode, nil)) {
-			if (IsRandomPed(this))
-				return;
+			if (IsRandomPed(ped))
+				return false;
 
 			teleportNeeded = true;
 		}
 	}
+	return true;
+}
+
+// wantedDoorNode = 0 means that func. will determine it
+void
+CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
+{
+	uint32 optedDoorNode = wantedDoorNode;
+	bool teleportNeeded = false;
+	bool isLow = !!veh->bLowVehicle;
+	if (!veh->CanPedExitCar()) {
+		StopCarWithoutPlayer(veh);
+		return;
+	}
+
+	if (IsAlreadyLeavingCar(this))
+		return;
+
+	StopAndChooseExitDoor(this, veh, wantedDoorNode, optedDoorNode);
+	bool someoneExitsFromOurExitDoor = false;
+	bool someoneEntersFromOurExitDoor = false;
+	CheckWhoUsesExitDoor(veh, optedDoorNode, someoneEntersFromOurExitDoor, someoneExitsFromOurExitDoor);
+	if (StaysForEnteringPed(this, someoneEntersFromOurExitDoor))
+		return;
+	if (!CanUseExitDoor(this, veh, someoneExitsFromOurExitDoor))
+		return;
+
+	// Again, unused...
+	// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
+	if (!FindsRoomToLeaveCar(this, veh, optedDoorNode, teleportNeeded))
+		return;
 	ChooseMovementAfterExit(this);
 
 	ReplaceWeaponWhenExitingVehicle();
