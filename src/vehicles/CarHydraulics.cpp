@@ -348,6 +348,30 @@ RaiseWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 	}
 }
 
+static void
+LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
+{
+	int i;
+	float wheelPositions[4];
+
+	// Set suspension
+	CVector pos;
+	for(i = 0; i < 4; i++){
+		LimitSuspensionChange(range.suspChange, i);
+
+		float upperLimit = range.suspChange[i]*(range.normalUpperLimit-range.extendedUpperLimit) + range.extendedUpperLimit;
+		float springLength = range.suspChange[i]*(range.normalSpringLength-range.extendedSpringLength) + range.extendedSpringLength;
+		float lineLength = springLength + range.wheelRadius;
+
+		wheelPositions[i] = GetWheelHeight(car, range.colModel, i);
+		range.mi->GetWheelPosn(i, pos);
+		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
+		SetSuspensionLength(car, i, springLength, lineLength);
+
+		KeepWheelAtHeight(car, range.colModel, i, wheelPositions[i]);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -466,22 +490,7 @@ CAutomobile::HydraulicControl(void)
 				normalSpringLength = normalUpperLimit - normalLowerLimit;
 			}
 
-			// Set suspension
-			CVector pos;
-			for(i = 0; i < 4; i++){
-				LimitSuspensionChange(suspChange, i);
-
-				float upperLimit = suspChange[i]*(normalUpperLimit-extendedUpperLimit) + extendedUpperLimit;
-				float springLength = suspChange[i]*(normalSpringLength-extendedSpringLength) + extendedSpringLength;
-				float lineLength = springLength + wheelRadius;
-
-				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
-				mi->GetWheelPosn(i, pos);
-				MoveWheelLine(specialColModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
-				SetSuspensionLength(this, i, springLength, lineLength);
-
-				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
-			}
+			LowerWithStick(this, { specialColModel, mi, suspChange, normalUpperLimit, normalSpringLength, extendedUpperLimit, extendedSpringLength, wheelRadius }, maxDelta);
 		}
 
 		float limitDiff = extendedLowerLimit - normalLowerLimit;
