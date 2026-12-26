@@ -323,6 +323,13 @@ DamageDoor(CAutomobile *car, const CDamagedDoor &piece, float impulse, bool &dou
 }
 
 static void
+ShowDebrisOfPiece(CAutomobile *car, int32 node, CVector &pos, float impulse)
+{
+	car->GetComponentWorldPosition(node, pos);
+	car->dmgDrawCarCollidingParticles(pos, impulse);
+}
+
+static void
 DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubleMoney)
 {
 	CVector pos(0.0f, 0.0f, 0.0f);
@@ -331,48 +338,40 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 
 	switch(damagedPiece){
 	case CAR_PIECE_BUMP_FRONT:
-		car->GetComponentWorldPosition(CAR_BUMP_FRONT, pos);
-		car->dmgDrawCarCollidingParticles(pos, impulse);
+		ShowDebrisOfPiece(car, CAR_BUMP_FRONT, pos, impulse);
 		DamageFrontBumper(car, impulse, impulseMult, doubleMoney);
 		if(IsBonnetExposed(car)){
 	case CAR_PIECE_BONNET:
-			car->GetComponentWorldPosition(CAR_BONNET, pos);
-			car->dmgDrawCarCollidingParticles(pos, impulse);
+			ShowDebrisOfPiece(car, CAR_BONNET, pos, impulse);
 			if(car->GetModelIndex() != MI_DODO)
 			DamageBonnet(car, impulse, impulseMult, doubleMoney);
 		}
 		break;
 
 	case CAR_PIECE_BUMP_REAR:
-		car->GetComponentWorldPosition(CAR_BUMP_REAR, pos);
-		car->dmgDrawCarCollidingParticles(pos, impulse);
+		ShowDebrisOfPiece(car, CAR_BUMP_REAR, pos, impulse);
 		DamageRearBumper(car, impulse, impulseMult, doubleMoney);
 		if(IsBootExposed(car)){
 	case CAR_PIECE_BOOT:
-			car->GetComponentWorldPosition(CAR_BOOT, pos);
-			car->dmgDrawCarCollidingParticles(pos, impulse);
+			ShowDebrisOfPiece(car, CAR_BOOT, pos, impulse);
 			DamageBoot(car, impulse, impulseMult, doubleMoney);
 		}
 		break;
 
 	case CAR_PIECE_DOOR_LF:
-		car->GetComponentWorldPosition(CAR_DOOR_LF, pos);
-		car->dmgDrawCarCollidingParticles(pos, impulse);
+		ShowDebrisOfPiece(car, CAR_DOOR_LF, pos, impulse);
 		DamageDoor(car, { CAR_DOOR_LF, COMPONENT_DOOR_FRONT_LEFT, DOOR_FRONT_LEFT }, impulse*impulseMult, doubleMoney);
 		break;
 	case CAR_PIECE_DOOR_RF:
-		car->GetComponentWorldPosition(CAR_DOOR_RF, pos);
-		car->dmgDrawCarCollidingParticles(pos, impulse);
+		ShowDebrisOfPiece(car, CAR_DOOR_RF, pos, impulse);
 		DamageDoor(car, { CAR_DOOR_RF, COMPONENT_DOOR_FRONT_RIGHT, DOOR_FRONT_RIGHT }, impulse*impulseMult, doubleMoney);
 		break;
 	case CAR_PIECE_DOOR_LR:
-		car->GetComponentWorldPosition(CAR_DOOR_LR, pos);
-		car->dmgDrawCarCollidingParticles(pos, impulse);
+		ShowDebrisOfPiece(car, CAR_DOOR_LR, pos, impulse);
 		DamageDoor(car, { CAR_DOOR_LR, COMPONENT_DOOR_REAR_LEFT, DOOR_REAR_LEFT }, impulse*impulseMult, doubleMoney);
 		break;
 	case CAR_PIECE_DOOR_RR:
-		car->GetComponentWorldPosition(CAR_DOOR_RR, pos);
-		car->dmgDrawCarCollidingParticles(pos, impulse);
+		ShowDebrisOfPiece(car, CAR_DOOR_RR, pos, impulse);
 		DamageDoor(car, { CAR_DOOR_RR, COMPONENT_DOOR_REAR_RIGHT, DOOR_REAR_RIGHT }, impulse*impulseMult, doubleMoney);
 		break;
 
