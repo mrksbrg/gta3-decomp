@@ -1120,6 +1120,15 @@ DrawVehicleName(void)
 	}
 }
 
+static void
+PrintZoneName(float fZoneAlpha)
+{
+	CHud::m_ZoneNameTimer += CTimer::GetTimeStepInMilliseconds();
+	SetStyleOfZoneName();
+
+	PrintNameAtBottom(CHud::m_ZoneToPrint, ZONE_Y, CRGBA(ZONE_COLOR.r, ZONE_COLOR.g, ZONE_COLOR.b, fZoneAlpha));
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1302,10 +1311,7 @@ void CHud::Draw()
 				if (!m_Message[0] && !m_BigMessage[2][0]) // Hide zone name if wasted/busted text is displaying
 #endif
 				{
-					m_ZoneNameTimer += CTimer::GetTimeStepInMilliseconds();
-					SetStyleOfZoneName();
-
-					PrintNameAtBottom(m_ZoneToPrint, ZONE_Y, CRGBA(ZONE_COLOR.r, ZONE_COLOR.g, ZONE_COLOR.b, fZoneAlpha));
+					PrintZoneName(fZoneAlpha);
 				}
 			}
 		}
