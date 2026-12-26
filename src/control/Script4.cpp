@@ -357,6 +357,17 @@ int8 CRunningScript::IsCharInPlayersGroup()
 	return 0;
 }
 
+int8 CRunningScript::HasCharSpottedChar()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
+	script_assert(pTarget);
+	UpdateCompareFlag(pPed->OurPedCanSeeThisOne(pTarget));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -936,15 +947,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_HAS_CHAR_SPOTTED_CHAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		script_assert(pTarget);
-		UpdateCompareFlag(pPed->OurPedCanSeeThisOne(pTarget));
-		return 0;
-	}
+		return HasCharSpottedChar();
 	case COMMAND_SET_CHAR_OBJ_HAIL_TAXI:
 	{
 		CollectParameters(&m_nIp, 1);
