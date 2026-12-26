@@ -2797,3 +2797,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,P,StopSprintWhenTired,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,D,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSimpleCar.cpp: CPhysical::ProcessCollisionSectorList_SimpleCar differs
