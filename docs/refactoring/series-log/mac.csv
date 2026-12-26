@@ -136,4 +136,4 @@ mac-134,src/animation/FrameUpdate.cpp,smell Bumpy Road Ahead,2026-12-25 20:02,f3
 mac-135,src/renderer/RendererEntity.cpp,function CRenderer::RenderOneNonRoad,2026-12-25 21:48,776585eee8,9.38,2,2026-12-25 21:48,35327f7106,9.53,kept
 mac-136,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,2026-12-25 22:09,cb54b95390,6.96,17,2026-12-25 22:23,d1979cb40d,7.39 9.38,kept
 mac-137,src/control/ScriptCommands0.cpp,cases CRunningScript::ProcessCommands0To99,2026-12-26 11:11,56caacc216,6.61,18,2026-12-26 11:23,c76586fa80,6.99 10.0,kept
-mac-138,src/control/Script2Commands400.cpp,cases CRunningScript::ProcessCommands400To499,2026-12-26 11:30,bd4c2ee0a8,6.21,,,,,open
+mac-138,src/control/Script2Commands400.cpp,cases CRunningScript::ProcessCommands400To499,2026-12-26 11:30,bd4c2ee0a8,6.21,13,2026-12-26 11:40,8ac1dad3e1,6.48 9.38,kept
