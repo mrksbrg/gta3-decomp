@@ -161,6 +161,13 @@ CanEnterRearRightDoor(CVehicle *veh)
 	       && veh->IsRoomForPedToLeaveCar(CAR_DOOR_RR, nil);
 }
 
+static void
+MakeSpaceIfBlocked(CVehicle *veh, bool canEnter)
+{
+	if (!canEnter)
+		veh->ShufflePassengersToMakeSpace();
+}
+
 bool
 CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 {
@@ -202,8 +209,7 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 		}
 
 		// When the door we should enter is blocked by some object.
-		if (!canEnter)
-			veh->ShufflePassengersToMakeSpace();
+		MakeSpaceIfBlocked(veh, canEnter);
 	}
 
 	CVector2D nextToCompare = rfPosDist;
