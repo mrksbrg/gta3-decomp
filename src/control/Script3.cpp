@@ -102,6 +102,22 @@ int8 CRunningScript::SwitchPedRoadsOn()
 	return 0;
 }
 
+int8 CRunningScript::SwitchPedRoadsOff()
+{
+	CollectParameters(&m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	SwapBoundsIfReversed(infX, supX, 3, 0);
+	SwapBoundsIfReversed(infY, supY, 4, 1);
+	SwapBoundsIfReversed(infZ, supZ, 5, 2);
+	ThePaths.SwitchPedRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, true);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -393,20 +409,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_SWITCH_PED_ROADS_ON:
 		return SwitchPedRoadsOn();
 	case COMMAND_SWITCH_PED_ROADS_OFF:
-	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		SwapBoundsIfReversed(infX, supX, 3, 0);
-		SwapBoundsIfReversed(infY, supY, 4, 1);
-		SwapBoundsIfReversed(infZ, supZ, 5, 2);
-		ThePaths.SwitchPedRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, true);
-		return 0;
-	}
+		return SwitchPedRoadsOff();
 	case COMMAND_CHAR_LOOK_AT_CHAR_ALWAYS:
 		return CharLookAtCharAlways();
 	case COMMAND_CHAR_LOOK_AT_PLAYER_ALWAYS:
