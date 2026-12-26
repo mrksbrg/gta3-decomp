@@ -258,6 +258,25 @@ PassOtherThings(CPhysical *A, CPhysical *B, bool &skipShift)
 		skipShift = true;
 }
 
+static void
+DecideWhetherToSkip(CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(B->IsBuilding())
+		skipShift = false;
+	else if(IsFallenStreetLightOn(A, B))
+		skipShift = true;
+	else if(IsUnderFallenStreetLight(A, B))
+		skipShift = true;
+	else if(A->IsObject() && B->IsVehicle()){
+		CObject *Aobj = (CObject*)A;
+		PassesThroughVehicle(Aobj, A, B, skipShift);
+	}else if(B->IsObject() && A->IsVehicle()){
+		CObject *Bobj = (CObject*)B;
+		PassesThroughObject(Bobj, A, B, skipShift);
+	}else
+		PassOtherThings(A, B, skipShift);
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -298,20 +317,8 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			// This could perhaps be done a bit nicer
 
-			if(B->IsBuilding())
-				skipShift = false;
-			else if(IsFallenStreetLightOn(A, B))
-				skipShift = true;
-			else if(IsUnderFallenStreetLight(A, B))
-				skipShift = true;
-			else if(A->IsObject() && B->IsVehicle()){
-				CObject *Aobj = (CObject*)A;
-				PassesThroughVehicle(Aobj, A, B, skipShift);
-			}else if(B->IsObject() && A->IsVehicle()){
-				CObject *Bobj = (CObject*)B;
-				PassesThroughObject(Bobj, A, B, skipShift);
-			}else
-				PassOtherThings(A, B, skipShift);
+			DecideWhetherToSkip(A, B, skipShift);
+
 
 			if(skipShift)
 				continue;
