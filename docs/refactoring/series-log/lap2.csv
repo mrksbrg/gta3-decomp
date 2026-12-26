@@ -561,3 +561,4 @@ lap2-559,src/peds/PedCarObjective.cpp,smell smell the functions of the file are 
 lap2-560,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is a large method,2026-12-26 06:21,c48cd0b4a6,8.08,0,2026-12-26 06:22,5e61d1eb43,8.08,undone
 lap2-561,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a complex method,2026-12-26 06:22,6e492d9a71,8.18,2,2026-12-26 06:23,2681941612,8.19,kept
 lap2-562,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has deep nesting,2026-12-26 06:23,a9019af6d4,8.08,2,2026-12-26 06:24,5651f558bc,8.25,kept
+lap2-563,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has deep nesting,2026-12-26 06:24,8e1900d5e2,8.25,,,,,open
