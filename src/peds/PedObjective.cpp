@@ -710,12 +710,18 @@ ClearObjectiveInTime(CPed *ped)
 }
 
 #ifdef VC_PED_PORTS
+static bool
+StaysInVehicle(CPed *ped)
+{
+	return ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN;
+}
+
 static void
 DieInCarInTime(CPed *ped)
 {
 	if (CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer) {
 		if (ped->InVehicle()) {
-			if (ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN) {
+			if (StaysInVehicle(ped)) {
 				DieInCar(ped);
 			}
 		}
