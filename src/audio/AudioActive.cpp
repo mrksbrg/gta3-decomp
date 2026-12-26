@@ -122,6 +122,16 @@ MarkAsNotPlayed(tSound &sample, tSound &active)
 	active.m_bIsBeingPlayed = FALSE;
 }
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+PlaceChannel(cAudioManager *manager, uint8 j, tSound &sample, CVector &position)
+{
+	manager->TranslateEntity(&sample.m_vecPos, &position);
+	SampleManager.SetChannel3DPosition(j, position.x, position.y, position.z);
+	SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -213,9 +223,7 @@ cAudioManager::ProcessActiveQueues()
 							SampleManager.SetChannelEmittingVolume(j, m_bDoubleVolume ? 2 * Min(63, vol) : vol);
 							m_asActiveSamples[j].m_nEmittingVolume = vol;
 						}
-						TranslateEntity(&sample.m_vecPos, &position);
-						SampleManager.SetChannel3DPosition(j, position.x, position.y, position.z);
-						SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
+						PlaceChannel(this, j, sample, position);
 #else
 						if (sample.m_nVolume != m_asActiveSamples[j].m_nVolume) {
 							vol = Clamp2((int8)sample.m_nVolume, (int8)m_asActiveSamples[j].m_nVolume, 10);
