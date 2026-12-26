@@ -67,6 +67,16 @@ FindVehicleOfPed(CPed *ped)
 	return vehicle;
 }
 
+int8 CRunningScript::GetCarCoordinates()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(car);
+	*(CVector*)&ScriptParams[0] = car->GetPosition();
+	StoreParameters(&m_nIp, 3);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -688,14 +698,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CAR_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(car);
-		*(CVector*)&ScriptParams[0] = car->GetPosition();
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetCarCoordinates();
 	case COMMAND_SET_CAR_COORDINATES:
 	{
 		CollectParameters(&m_nIp, 4);
