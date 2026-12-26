@@ -313,6 +313,12 @@ IsPoliceRadioBusy(cAudioManager *audio)
 	return MusicManager.m_nMusicMode == MUSICMODE_CUTSCENE || POLICE_RADIO_QUEUE_MAX_SAMPLES - audio->m_sPoliceRadioQueue.m_nSamplesInQueue <= 9;
 }
 
+static bool
+IsZoneUnknown(int16 audioZone)
+{
+	return audioZone < 0 || audioZone >= NUMAUDIOZONES;
+}
+
 void
 cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 {
@@ -334,7 +340,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 		return;
 
 	audioZone = CTheZones::FindAudioZone(&vec);
-	if (audioZone < 0 || audioZone >= NUMAUDIOZONES)
+	if (IsZoneUnknown(audioZone))
 		return;
 
 	zone = CTheZones::GetAudioZone(audioZone);
