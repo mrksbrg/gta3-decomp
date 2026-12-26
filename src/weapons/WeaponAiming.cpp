@@ -176,22 +176,22 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 		if ( !IsOutsideTank(victim, shooter, driver) )
 			continue;
 
-		if ( !IsTrainHeliOrPlane(victim) )
-		{
-			if ( !(IsBurntOut(victim)) )
-			{
-				float distToVictim  = (shooter->GetPosition()-victim->GetPosition()).Magnitude2D();
-				float distToVictimZ = Abs(shooter->GetPosition().z - (distToVictim*normZ + victim->GetPosition().z));
+		if ( IsTrainHeliOrPlane(victim) )
+			continue;
 
-				if ( 3.0f*distToVictimZ < distToVictim )
+		if ( !(IsBurntOut(victim)) )
+		{
+			float distToVictim  = (shooter->GetPosition()-victim->GetPosition()).Magnitude2D();
+			float distToVictimZ = Abs(shooter->GetPosition().z - (distToVictim*normZ + victim->GetPosition().z));
+
+			if ( 3.0f*distToVictimZ < distToVictim )
+			{
+				CVector tmp = CVector(victim->GetPosition().x, victim->GetPosition().y, 0.0f);
+				if ( CCollision::DistToLine(source, target,
+						&tmp) < victim->GetBoundRadius()*3.0f )
 				{
-					CVector tmp = CVector(victim->GetPosition().x, victim->GetPosition().y, 0.0f);
-					if ( CCollision::DistToLine(source, target,
-							&tmp) < victim->GetBoundRadius()*3.0f )
-					{
-						float vehicleDist = Sqrt(SQR(distToVictim) + SQR(distToVictimZ));
-						KeepIfClosest(vehicleDist, i, closestEntityDist, closestEntity);
-					}
+					float vehicleDist = Sqrt(SQR(distToVictim) + SQR(distToVictimZ));
+					KeepIfClosest(vehicleDist, i, closestEntityDist, closestEntity);
 				}
 			}
 		}
