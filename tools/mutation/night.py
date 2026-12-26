@@ -103,7 +103,8 @@ def lane_commands(tree):
                            "ForEach-Object { $_.CommandLine }"], stdout=subprocess.PIPE, universal_newlines=True)
     if text.returncode:
         return None
-    return [l for l in text.stdout.replace("\\", "/").split("\n") if tree.replace("\\", "/") + "/tools/mutation/run.py" in l]
+    here = os.path.abspath(tree).replace("\\", "/") + "/tools/mutation/run.py"  # a relative path would find no lane: "quiet"
+    return [l for l in text.stdout.replace("\\", "/").split("\n") if here.lower() in l.lower()]
 
 
 def lanes_in(commands):
@@ -389,7 +390,7 @@ def main():
     if a.pause or a.resume:
         if a.resume:
             resume(tree)
-        elif not pause(tree, owner=args.owner):
+        elif not pause(tree, owner=a.owner):
             print("not quiet: a list is just starting or ending")
             return 1
         print("quiet" if a.pause else "goes on")

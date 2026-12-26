@@ -12,9 +12,10 @@ this holds; without() takes the start value out of both versions of the text the
   * the helper declares it with the same type and value, outside of any condition or loop, before its first use
   * the old function has it nowhere but in the block: it names it as often as the helper, and the new one never does
   * the block is in the same loops as the old declaration, so each turn starts with the value; no goto in any of them
-  * nobody keeps its address: no `&x`, no reference to it, and a function that may set it is one of this file that
-    does not take its address either
-  * the helper is new and named at one place only, in that function
+  * nobody keeps its address: no `&x`, no reference to it, and of a function that may set it every body in src/ is
+    found and does not take its address either
+  * the helper is new and named at one place only, in that function. If it stands for equal copies, one in each of some
+    functions, all of this has to hold in each of them
 """
 import collections
 import os
@@ -95,9 +96,38 @@ def parameters(code):
     return [p.strip() for p in head.split(",")] if head.strip() not in ("", "void") else []
 
 
-def keeps_address(code, name, others, values, seen=()):
+def bodies(name, tip=None):
+    """The code of all functions of that name in src/, also of those inside a class, or [] if one of them cannot be read."""
+    import guard
+    files = (guard.git("grep", "-l", "-E", r"(^|[^[:alnum:]_])%s[[:space:]]*\(" % name, *([tip] if tip else []), "--", "src") or "").split()
+    out = []
+    for f in files:
+        f = f.split(":", 1)[-1]
+        text = guard.git("show", "%s:%s" % (tip, f)) if tip else open(os.path.join(guard.REPO, f), encoding="utf-8", errors="surrogateescape", newline="").read()
+        text = (text or "").replace("\r\n", "\n")
+        code = cppscan.blank(text)
+        if re.search(r"#[ \t]*define[ \t]+%s\b" % name, code):
+            return []
+        for m in re.finditer(r"(?<![\w.>])%s\s*\((?:[^;{}()]|\([^;{}()]*\))*\)\s*(?:const\b\s*)?(?::[^;{}]*)?\{" % name, code):
+            before = code[max(0, code.rfind("\n", 0, m.start())):m.start()]
+            if re.search(r"\b(if|while|for|switch)\s*\(", before):
+                continue  # a call in a condition
+            depth, e = 0, m.end() - 1
+            while e < len(code):
+                depth += (code[e] == "{") - (code[e] == "}")
+                e += 1
+                if not depth:
+                    break
+            if depth or "\n#" in code[m.start():e]:
+                return []
+            out.append(code[m.start():e])
+    return out
+
+
+def keeps_address(code, name, others, values, seen=(), find=lambda name: []):
     """May this code keep the address of its variable `name`? `others`: {short name: [code of the file's functions]},
-    `values(function, place)`: does no function of that name take that argument by a reference that is not const?"""
+    `values(function, place)`: does no function of that name take that argument by a reference that is not const?
+    `find(function)`: bodies()."""
     if re.search(r"(?<!&)&\s*\(*\s*%s" % word(name), code) or re.search(r"&\s*\w+\s*(?:=|\(|\{)\s*%s" % word(name), code) or re.search(r"\[[&=\w\s,]*\]\s*(?:\([^)]*\))?\s*\{", code):
         return True
     for m in re.finditer(r"\b(\w+)\s*\(", code):
@@ -115,21 +145,25 @@ def keeps_address(code, name, others, values, seen=()):
             given = code[at:(cuts[k + 1] - 1 if k + 1 < len(cuts) else e)].strip().strip("()").strip()
             if given != name and not re.fullmatch(r"\(?\s*\w+[\s*]*\)?\s*%s" % re.escape(name), given) and not re.fullmatch(r"%s\s*\.\s*\w+" % re.escape(name), given):
                 continue  # a value that is worked out from it
-            here = others.get(m.group(1), [])
-            if len(here) == 1 and m.group(1) not in seen:
-                ps = parameters(here[0])
-                if k >= len(ps):
-                    return True
-                inner = re.findall(r"\w+", ps[k])
-                if "&" in ps[k] and (not inner or keeps_address(body(here[0]), inner[-1], others, values, seen + (m.group(1),))):
-                    return True
-            elif not values(m.group(1), k):
+            here, near = others.get(m.group(1), []), others
+            if len(here) != 1:
+                if values(m.group(1), k):
+                    continue
+                here, near = find(m.group(1)), {}  # another file does not see the static functions of this one
+            takes = [x for x in here if len(parameters(x)) > k]
+            if m.group(1) in seen or not takes:
                 return True
+            for x in takes:
+                p = parameters(x)[k]
+                inner = re.findall(r"\w+", p.split("=")[0])
+                if "&" in p and (not inner or keeps_address(body(x), inner[-1], near, values, seen + (m.group(1),), find)):
+                    return True
     return False
 
 
-def found(before, after, values, rel=""):
-    """[(old function, new function, helper, name)] for which all of the above holds."""
+def found(before, after, values, rel="", find=lambda name: []):
+    """[([(old function, new function)], helper, name)] for which all of the above holds."""
+    import replayed
     fs, gs = (compiled(splits.functions(t), rel) for t in (before, after))
     had = {f.name for f in fs}
     alone = {n for n, k in collections.Counter(g.name for g in gs).items() if k == 1} & {n for n, k in collections.Counter(f.name for f in fs).items() if k == 1}
@@ -139,31 +173,37 @@ def found(before, after, values, rel=""):
         others[g.name.split("::")[-1]].append(cppscan.blank(g.text))
     for h in gs:
         short, code = h.name.split("::")[-1], cppscan.blank(h.text)
-        if h.name in had or "{" not in code or sum(g.name == h.name for g in gs) != 1 or len(re.findall(r"\b%s\b" % re.escape(short), text)) != 2 or not DECLARED.search(body(code)):
-            continue  # the definition and one call
+        if h.name in had or "{" not in code or sum(g.name == h.name for g in gs) != 1 or not DECLARED.search(body(code)):
+            continue
         users = [g for g in gs if g.name in alone and g.name != h.name and re.search(r"\b%s\s*\(" % re.escape(short), body(cppscan.blank(g.text)))]
-        if len(users) != 1:
+        if not users or len(re.findall(r"\b%s\b" % re.escape(short), text)) != 1 + len(users):
+            continue  # the definition and one call in each
+        if re.search(r"\bgoto\b", code) or "&" in code[:code.index("(")]:
             continue
-        g = users[0]
-        f = next(x for x in fs if x.name == g.name)
-        was, now = body(cppscan.blank(f.text)), body(cppscan.blank(g.text))
-        if any(re.search(r"\bgoto\b", c) for c in (was, now, code)) or "&" in code[:code.index("(")]:
-            continue
+        pairs = [(next(x for x in fs if x.name == g.name), g) for g in users]
         try:
-            old, new, loops = starts(f), starts(h), loops_around_call(g, short)
-        except Exception as e:  # what cannot be read stays as it is, and logic.py finds the difference
-            import replayed
-            if isinstance(e, (replayed.Unreadable, ValueError, StopIteration, IndexError)):
-                continue
-            raise
-        for x in sorted(set(old) & set(new)):
-            a, b = old[x], new[x]
-            line = code[:code.index("{")].count("\n")
-            first = next(i for i, l in enumerate(code.split("\n")) if i > line and re.search(word(x), l))
-            if (a.type, a.value) == (b.type, b.value) and b.loops == 0 and at_top(h, x) and first == b.line and loops == a.loops and named(now, x) == 0 and \
-                    named(cppscan.blank(g.text), x) == 0 and named(was, x) == named(body(code), x) and named(code, x) == named(body(code), x) and \
-                    not keeps_address(body(code), x, others, values):
-                out.append((f, g, h, x))
+            new, wanted = starts(h), None
+            for f, g in pairs:
+                good = moved(f, g, h, new, short)
+                wanted = good if wanted is None else wanted & good
+        except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+            continue  # what cannot be read stays as it is, and logic.py finds the difference
+        out += [(pairs, h, x) for x in sorted(wanted) if not keeps_address(body(code), x, dict(others), values, find=find)]
+    return out
+
+
+def moved(f, g, h, new, short):
+    """The names whose start value goes from the old function `f` into the helper `h` that the new one, `g`, calls."""
+    code, now, was = cppscan.blank(h.text), cppscan.blank(g.text), body(cppscan.blank(f.text))
+    if any(re.search(r"\bgoto\b", c) for c in (was, now)):
+        return set()
+    old, loops, head, out = starts(f), loops_around_call(g, short), code[:code.index("{")].count("\n"), set()
+    for x in set(old) & set(new):
+        a, b = old[x], new[x]
+        first = next(i for i, l in enumerate(code.split("\n")) if i > head and re.search(word(x), l))
+        if (a.type, a.value) == (b.type, b.value) and b.loops == 0 and at_top(h, x) and first == b.line and loops == a.loops and \
+                named(now, x) == 0 and named(was, x) == named(body(code), x) and named(code, x) == named(body(code), x):
+            out.add(x)
     return out
 
 
@@ -172,13 +212,13 @@ def at_top(h, name):
     return any(m and m.group("name") == name for m in (DECLARED.fullmatch(p.text.strip()) for p in tree(h).parts if p.kind == "simple"))
 
 
-def without(before, after, values, rel=""):
+def without(before, after, values, rel="", find=lambda name: []):
     """Both versions of a file without the start values of the variables in found()."""
     if not before or not after:
         return before, after
     a, b = before.split("\n"), after.split("\n")
-    for f, _, h, x in found(before, after, values, rel):
-        for lines, fn in ((a, f), (b, h)):
+    for pairs, h, x in found(before, after, values, rel, find):
+        for lines, fn in [(a, f) for f, _ in pairs] + [(b, h)]:
             s = starts(fn)[x]
             i = fn.start - 1 + s.line
             new = re.sub(r"(%s)\s*(?:=[^;]*|\([^;]*\))\s*;" % word(x), r"\1;", lines[i], 1)

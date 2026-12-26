@@ -1347,7 +1347,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
         given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
         given = {f: tuple(t.replace("\r\n", "\n") if t else t for t in ab) for f, ab in given.items()}
         values = functools.lru_cache(None)(lambda name, k: takes_a_value(name, k, tip))
-        less = {f: starts.without(*ab, values, f) for f, ab in given.items()}
+        less = {f: starts.without(*ab, values, f, functools.lru_cache(None)(lambda name: starts.bodies(name, tip))) for f, ab in given.items()}
         if less != given:
             again = {} if lines is not None else None
             if not compared(files, base, tip, less, runs_of, again, bool(texts_of)):

@@ -586,6 +586,8 @@ static bool gWounds;
 static Hasher gWoundHash;
 static bool gDeliver;
 static Hasher gDeliverHash;
+static bool gNudge;
+static Hasher gNudgeHash;
 static bool gWatching; // from the first watched ped on
 static Hasher gAnimHash;
 static bool gRunOver, gBullets, gShots, gBrawl;
@@ -634,6 +636,8 @@ HashWorld(void)
 		hs.U64(gWoundHash.h);
 	if(gDeliver)
 		hs.U64(gDeliverHash.h);
+	if(gNudge)
+		hs.U64(gNudgeHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
 	if(gZones)
@@ -6011,6 +6015,163 @@ UpdateDeliveries(void)
 		fprintf(gTrace, "# delivery %d of model %d to garage of type %d at frame %d: %s\n", no, job->model, job->type, gFrame, ok ? "ok" : "no room");
 }
 
+// "nudge": every 8 frames one of these: a car that only follows its lane bumps into another car or an object, and
+// both, one or none of them has touched something before; a window breaks that is small, narrow or low; a ped gets an
+// order to go to a place, once more for the same place, and then for another one.
+static CVehicle *gNudgeCars[2];
+static CVector gNudgeHomes[2]; // where they stand between two bumps, apart from each other
+
+static void
+HashNudged(CPhysical *a)
+{
+	if(a == nil)
+		return;
+	const CVector *vectors[] = { &a->m_vecMoveSpeed, &a->m_vecTurnSpeed, &a->m_vecMoveFriction, &a->m_vecTurnFriction, &a->m_vecDamageNormal };
+	for(uint32 i = 0; i < ARRAY_SIZE(vectors); i++){
+		gNudgeHash.F(vectors[i]->x);
+		gNudgeHash.F(vectors[i]->y);
+		gNudgeHash.F(vectors[i]->z);
+	}
+	gNudgeHash.F(a->m_fDamageImpulse);
+	gNudgeHash.I32(a->m_nDamagePieceType);
+	gNudgeHash.I32(a->m_pDamageEntity != nil);
+	gNudgeHash.I32(a->bHasContacted);
+	gNudgeHash.I32(a->GetStatus());
+}
+
+static CVehicle*
+FindNudgeCar(int32 i, CPlayerPed *player)
+{
+	static const int32 models[] = { MI_KURUMA, MI_SENTINEL };
+	if(gNudgeCars[i])
+		return gNudgeCars[i];
+	for(int32 j = 0; j < 24 && gNudgeCars[i] == nil; j++)
+		gNudgeCars[i] = SpawnParkedCar(models[i], PlaceAround(player, 8.0f + j/8*4.0f, j*TWOPI/8.0f + i));
+	if(gNudgeCars[i]){
+		gNudgeCars[i]->RegisterReference((CEntity**)&gNudgeCars[i]);
+		gNudgeCars[i]->VehicleCreatedBy = MISSION_VEHICLE; // stays, however far the player is
+		gNudgeHomes[i] = gNudgeCars[i]->GetPosition();
+	}
+	return gNudgeCars[i];
+}
+
+static bool
+BumpInto(int32 turn, CPlayerPed *player)
+{
+	CVehicle *a = FindNudgeCar(0, player);
+	CPhysical *b = FindNudgeCar(1, player);
+	if(a == nil || b == nil)
+		return false;
+	a->Teleport(gNudgeHomes[0]);
+	a->SetOrientation(0.0f, 0.0f, 0.0f);
+	CVector pos = a->GetPosition();
+	CVector fwd = a->GetForward();
+	if(turn & 4){
+		static const Smash bin = { "wastebin", 0, false };
+		if(!PlaceObjectToSmash(bin, pos + fwd*2.4f) || gSmashed == nil)
+			return false;
+		b = gSmashed;
+		if(b->GetIsStatic() && turn & 8){
+			b->SetIsStatic(false);
+			b->AddToMovingList();
+		}
+	}else
+		b->Teleport(pos + fwd*(turn & 8 ? 4.6f : 4.0f) + a->GetRight()*0.4f);
+	a->m_fHealth = 1000.0f;
+	a->SetStatus(STATUS_SIMPLE);
+	a->SetMoveSpeed(fwd*(turn & 16 ? 0.02f : 0.3f) + a->GetRight()*(turn / 4 % 3 == 0 ? 0.25f : 0.0f));
+	a->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+	if(b != gSmashed){
+		b->SetStatus(turn & 32 ? STATUS_SIMPLE : STATUS_ABANDONED);
+		b->SetMoveSpeed(a->GetRight()*(turn / 4 % 3 == 1 ? 0.25f : 0.0f));
+		b->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+	}
+	for(int32 i = 0; i < 2; i++){
+		CPhysical *body = i ? b : a;
+		body->m_vecMoveFriction = CVector(0.01f + i, 0.02f, 0.03f);
+		body->m_vecTurnFriction = CVector(0.04f + i, 0.05f, 0.06f);
+		body->m_fDamageImpulse = 0.0f;
+		body->bHasContacted = turn >> i & 1;
+	}
+	bool bumped = a->CheckCollision_SimpleCar();
+	gNudgeHash.I32(bumped);
+	HashNudged(a);
+	HashNudged(b);
+	for(int32 i = 0; i < 2; i++){
+		CPhysical *body = i ? b : a;
+		body->m_vecMoveFriction = body->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+		body->bHasContacted = false;
+		body->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		body->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+	}
+	a->SetStatus(STATUS_ABANDONED);
+	if(b != gSmashed){
+		b->SetStatus(STATUS_ABANDONED);
+		b->SetOrientation(0.0f, 0.0f, 0.0f);
+		b->Teleport(gNudgeHomes[1]);
+	}
+	return bumped;
+}
+
+static bool
+BreakSmallPane(int32 turn, CPlayerPed *player)
+{
+	static const float sizes[][2] = { { 0.2f, 0.2f }, { 0.2f, 1.5f }, { 2.6f, 0.1f }, { 0.25f, 0.26f }, { 5.0f, 0.2f }, { 0.2f, 5.0f }, { 1.5f, 5.0f } };
+	const float *size = sizes[turn % ARRAY_SIZE(sizes)];
+	CVector pos = PlaceAround(player, 4.0f, 0.3f);
+	CVector fwd = player->GetForward();
+	CGlass::GeneratePanesForWindow(turn & 1, pos, CVector(0.0f, 0.0f, size[0]), player->GetRight()*size[1], fwd*0.1f, pos, 0.1f, turn & 2, turn & 4);
+	return true;
+}
+
+static bool
+RepeatOrder(int32 turn, CPlayerPed *player)
+{
+	static const eObjective orders[] = { OBJECTIVE_GOTO_AREA_ANY_MEANS, OBJECTIVE_GOTO_AREA_ON_FOOT, OBJECTIVE_RUN_TO_AREA, OBJECTIVE_GUARD_SPOT,
+		OBJECTIVE_WAIT_ON_FOOT };
+	CPed *ped = AddPedAt(PlaceAround(player, 5.0f, turn*HALFPI));
+	if(ped == nil)
+		return false;
+	WatchPed(ped);
+	eObjective order = orders[turn / 2 % ARRAY_SIZE(orders)];
+	CVector there = ped->GetPosition() + CVector(20.0f, 0.0f, 0.0f);
+	for(int32 i = 0; i < 3; i++){
+		// the same order for the same place counts only once, one for another place counts
+		CVector place = i == 2 ? there + CVector(0.0f, 9.0f, 0.0f) : there;
+		ped->bObjectiveCompleted = true;
+		ped->bUsePedNodeSeek = false;
+		if(turn & 1)
+			ped->SetObjective(order, place, order == OBJECTIVE_GUARD_SPOT ? 2.0f : ped->m_distanceToCountSeekDone);
+		else
+			ped->SetObjective(order, place);
+		gNudgeHash.I32(ped->m_objective);
+		gNudgeHash.I32(ped->m_prevObjective);
+		gNudgeHash.I32(ped->bObjectiveCompleted);
+		gNudgeHash.I32(ped->bUsePedNodeSeek);
+		gNudgeHash.F(ped->m_nextRoutePointPos.x);
+		gNudgeHash.F(ped->m_nextRoutePointPos.y);
+		gNudgeHash.F(ped->m_vecSeekPos.y);
+		gNudgeHash.F(ped->m_distanceToCountSeekDone);
+	}
+	return true;
+}
+
+static void
+UpdateNudges(void)
+{
+	enum { NUDGE_FRAMES = 8, NUM_KINDS = 3 };
+	static bool (*const kinds[NUM_KINDS])(int32, CPlayerPed*) = { BumpInto, BreakSmallPane, RepeatOrder };
+	static const char *const names[NUM_KINDS] = { "bump", "small pane", "order" };
+	int32 frame = ViewFrame();
+	CPlayerPed *player = FindPlayerPed();
+	if(frame < 0 || player == nil || frame % NUDGE_FRAMES != 0)
+		return;
+	int32 turn = frame / NUDGE_FRAMES;
+	bool ok = kinds[turn % NUM_KINDS](turn / NUM_KINDS, player);
+	if(gTrace)
+		fprintf(gTrace, "# %s %d at frame %d: %s\n", names[turn % NUM_KINDS], turn / NUM_KINDS, gFrame, ok ? "ok" : "no");
+}
+
 static void
 NoteSave(const char *what, int32 result, int32 slot)
 {
@@ -6409,6 +6570,11 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "dents") == 0 || strcmp(tok, "wounds") == 0){
 		(tok[0] == 'd' ? gDents : gWounds) = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "nudge") == 0){
+		gNudge = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
@@ -7210,6 +7376,8 @@ CHarness::EndFrame(void)
 			UpdateWounds();
 		if(gDeliver)
 			UpdateDeliveries();
+		if(gNudge)
+			UpdateNudges();
 		if(gErrand)
 			UpdateErrand();
 		if(gEffects)

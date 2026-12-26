@@ -1338,15 +1338,16 @@ def under(text, old=None):
         if not m:
             t = re.sub(r"\s+", "", l).lstrip("}{")
             if "(" in t or "=" in t:
-                rows.append((n, t, frozenset(stack)))
+                rows.append((n, t, frozenset(cppscan.branch(s) for s in stack)))
             continue
-        kind, what = m.group(1), re.sub(r"\s+", "", m.group(2))
+        kind, what = m.group(1), re.sub(r"\s*([^\w\s])\s*", r"\1", " ".join(m.group(2).split()))
         if kind in ("elif", "else", "endif") and stack:
-            last = stack.pop()
-            if kind != "endif":
-                stack.append("not(%s)" % last + ("and(%s)" % what if kind == "elif" else ""))
+            if kind == "endif":
+                stack.pop()
+            else:
+                stack[-1] = stack[-1] + [("%s %s" % (kind, what)).strip()]
         elif kind in ("if", "ifdef", "ifndef"):
-            stack.append({"ifdef": "defined(%s)", "ifndef": "!defined(%s)", "if": "%s"}[kind] % what)
+            stack.append(["%s %s" % (kind, what)])
     had, more = {f.name for f in splits.functions(old)} if old is not None else None, {}
     for f in splits.functions(text) if had is not None else ():
         if f.name not in had:
@@ -1406,15 +1407,61 @@ def proofs():
         return tuple((r["step"], plain(cppscan.blank(r["line"], True)).strip("{}")) for r in csv.DictReader(f) if len(r["step"]) == 40 and (r["proof"] or "").strip())
 
 
-def on_the_list(f, function, text, tip=None):
+def spaced(text):
+    return " ".join(cppscan.blank(text, True).split())
+
+
+def spot(source, n):
+    """(function, words of line n, the conditions around it from the outside in, each with the side it is on), or None"""
+    f = next((f for f in splits.functions(source) if f.start <= n <= f.end), None)
+    try:
+        node, around_it = Parser(f.text, f.start).body() if f else None, []
+    except (Unreadable, ValueError, IndexError):
+        return None
+    while node and node.parts:
+        k = next((k for k, x in enumerate(node.parts) if min(y.first for y in x.walk()) <= n <= max(y.last for y in x.walk())), None)
+        if k is None:
+            break
+        if node.kind != "block":
+            around_it.append((node.kind, " ".join(node.text.split()), k))
+        elif any(x.kind == "label" and x.text in ("case", "default") for x in node.parts):
+            return None  # the case is not in the conditions
+        node = node.parts[k]
+    if not node or node.kind != "simple" or not node.first == n == node.last:
+        return None
+    return f.name, spaced(source.split("\n")[n - 1]), tuple(around_it)
+
+
+@functools.lru_cache(None)
+def look_alikes(file, commit, function, line, which):
+    """The places in the listed function whose lines look like the listed one, the `which`-th with these words, but are not it."""
+    source = clean(show(commit, file) or "")
+    f = [f for f in splits.functions(source) if f.name == function]
+    if len(f) != 1:
+        return frozenset()
+    rows, key = source.split("\n"), plain(cppscan.blank(line, True)).strip("{}")
+    alike = [n for n in range(f[0].start, f[0].end + 1) if plain(cppscan.blank(rows[n - 1], True).strip()).strip("{}") == key]
+    same = [n for n in alike if spaced(rows[n - 1]) == spaced(line)]
+    listed = spot(source, same[which - 1]) if 0 < which <= len(same) else None
+    return frozenset(x for x in (spot(source, n) for n in alike) if x and x != listed) if listed else frozenset()
+
+
+def on_the_list(f, function, text, tip=None, at=None):
     """Why this line has no evidence although a run executes it, or "". It is found by its text, in the function of the
     list or in one that is newer than the list: a helper that got the line, also in a file that was split off. The
-    same text elsewhere in the function counts, too: which of them it was cannot be told once lines have moved."""
-    line = plain(cppscan.blank(text.lstrip(OFF), True).strip()).strip("{}")
+    same text elsewhere in the function counts, too: which of them it was cannot be told once lines have moved. Only
+    where the list says which one it is (`which`) and the line `at` = (source, number) is certainly another one, with
+    the words and all conditions around it as in the listed version, does it not count."""
+    code = cppscan.blank(text.lstrip(OFF), True).strip()
+    line = plain(code).strip("{}")
     if not line or (tip, line) in proofs():
         return ""
+    m = re.match(r"\}?\s*(?:else\s+)?if\s*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))(?=.*\w)|\}?\s*else\b(?!\s*if\b)", code)
+    lines = {line, plain(code[m.end():].strip()).strip("{}")} if m else {line}  # a condition and its statement on one line
     for r, first, had in weak_lines():
-        if plain(cppscan.blank(r["line"], True)).strip("{}") == line and (function == r["function"] or function not in had) and family(f, tip) == first:
+        if plain(cppscan.blank(r["line"], True)).strip("{}") in lines and (function == r["function"] or function not in had) and family(f, tip) == first:
+            if at and r.get("which") and (f, function) == (r["file"], r["function"]) and spot(*at) in look_alikes(r["file"], r["commit"], r["function"], r["line"], int(r["which"])):
+                continue
             return ON_THE_LIST % r["reason"]
     return ""
 
@@ -1613,9 +1660,9 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True):
             here.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
         then, added = carry(f, before, after, now)
         fine = cannot_run(f, before, after, now, then, here, added, roots)
-        for lines, out in ((here, gone), (added, new)):
+        for lines, out, source in ((here, gone, before), (added, new, after)):
             for l in lines:
-                why = on_the_list(f, l.function, l.text, tip) if executed and l.runs else ""
+                why = on_the_list(f, l.function, l.text, tip, (source, l.line)) if executed and l.runs else ""
                 if l not in fine:
                     out.append(l._replace(runs=frozenset(), why=why) if why else l)
         if executed and fine and len(fine) == len(here) + len(added):
