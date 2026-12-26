@@ -706,4 +706,4 @@ lap2-704,src/core/StreamingLoad.cpp,"smell smell two functions choose, check and
 lap2-705,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 22:56,170668fb16,9.68,0,2026-12-26 22:58,13eff392d8,9.68,undone
 lap2-706,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 22:59,25b2d14991,7.94,4,2026-12-26 23:05,e4d7bd5376,8.63,kept
 lap2-707,src/core/ZoneCullIndices.cpp,"smell smell one test finds buildings, big buildings and roads for a zone",2026-12-26 23:06,4866374c4b,7.9,3,2026-12-26 23:08,9a10c50de1,8.28,kept
-lap2-708,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 23:12,51e89a0b3d,9.68,,,,,open
+lap2-708,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 23:12,51e89a0b3d,9.68,1,2026-12-26 23:15,68e3d6b6df,10.0,kept
