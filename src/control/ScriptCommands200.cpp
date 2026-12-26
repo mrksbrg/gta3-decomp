@@ -137,6 +137,14 @@ int8 CRunningScript::IsCharInAnyCar()
 	return 0;
 }
 
+int8 CRunningScript::IsPlayerInAnyCar()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	UpdateCompareFlag(pPed->bInVehicle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -287,12 +295,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_IS_CHAR_IN_ANY_CAR:
 		return IsCharInAnyCar();
 	case COMMAND_IS_PLAYER_IN_ANY_CAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		UpdateCompareFlag(pPed->bInVehicle);
-		return 0;
-	}
+		return IsPlayerInAnyCar();
 	case COMMAND_IS_BUTTON_PRESSED:
 		return IsButtonPressed();
 	case COMMAND_GET_PAD_STATE:
