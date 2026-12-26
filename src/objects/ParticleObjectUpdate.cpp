@@ -495,6 +495,17 @@ EmitAtSameVelocity(CParticleObject *object)
 	}
 }
 
+static void
+EmitAtRandomVelocity(CParticleObject *object)
+{
+	for ( int32 i = 0; i < object->m_nNumEffectCycles; i++ )
+	{
+		CVector vel = object->m_vecTarget;
+		
+		AddParticleWithRandomVelocity(object, vel);
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( HasLeftCloseRange(this) )
@@ -786,12 +797,7 @@ void CParticleObject::UpdateClose(void)
 						break;
 					}
 
-					for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-					{
-						CVector vel = this->m_vecTarget;
-						
-						AddParticleWithRandomVelocity(this, vel);
-					}
+					EmitAtRandomVelocity(this);
 					
 					break;
 				}
