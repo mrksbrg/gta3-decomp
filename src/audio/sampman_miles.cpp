@@ -1004,6 +1004,47 @@ ForgetSampleBanks(void)
 	}
 }
 
+static void
+StartMP3Player(void)
+{
+	nNumMP3s = 0;
+		
+	_pMP3List = NULL;
+		
+	_FindMP3s();
+		
+	if ( nNumMP3s != 0 )
+	{
+		nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] = 0;
+			
+		PlaceMP3sInStream();
+			
+		time_t t = time(NULL);
+		tm *localtm;
+		bool8 bUseRandomTable;
+			
+		if ( t == -1 )
+			bUseRandomTable = TRUE;
+		else
+		{
+			bUseRandomTable = FALSE;
+			localtm = localtime(&t);
+		}
+			
+		int32 randval = ChooseRandomNumber(bUseRandomTable, localtm);
+			
+		_CurMP3Index = randval % nNumMP3s;
+			
+		tMP3Entry *randmp3 = GetMP3AfterSteps(randval);
+			
+		ChooseMP3Position(bUseRandomTable, localtm, randmp3);
+	}
+	else
+		_CurMP3Pos = 0;
+		
+	_bIsMp3Active = FALSE;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1323,42 +1364,7 @@ cSampleManager::Initialise(void)
 	// mp3
 	TRACE("mp3");
 	{
-		nNumMP3s = 0;
-		
-		_pMP3List = NULL;
-		
-		_FindMP3s();
-		
-		if ( nNumMP3s != 0 )
-		{
-			nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] = 0;
-			
-			PlaceMP3sInStream();
-			
-			time_t t = time(NULL);
-			tm *localtm;
-			bool8 bUseRandomTable;
-			
-			if ( t == -1 )
-				bUseRandomTable = TRUE;
-			else
-			{
-				bUseRandomTable = FALSE;
-				localtm = localtime(&t);
-			}
-			
-			int32 randval = ChooseRandomNumber(bUseRandomTable, localtm);
-			
-			_CurMP3Index = randval % nNumMP3s;
-			
-			tMP3Entry *randmp3 = GetMP3AfterSteps(randval);
-			
-			ChooseMP3Position(bUseRandomTable, localtm, randmp3);
-		}
-		else
-			_CurMP3Pos = 0;
-		
-		_bIsMp3Active = FALSE;
+		StartMP3Player();
 	}
 	
 	TRACE("end");
