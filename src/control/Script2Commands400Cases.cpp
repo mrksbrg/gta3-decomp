@@ -38,25 +38,27 @@ int8 CRunningScript::SwitchRoadsOff()
 	return 0;
 }
 
-int8 CRunningScript::SetCharObjLeaveCar()
+static void
+SetCharObjectiveWithCar(eObjective objective)
 {
-	CollectParameters(&m_nIp, 2);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_LEAVE_CAR, pVehicle);
+	pPed->SetObjective(objective, pVehicle);
+}
+
+int8 CRunningScript::SetCharObjLeaveCar()
+{
+	CollectParameters(&m_nIp, 2);
+	SetCharObjectiveWithCar(OBJECTIVE_LEAVE_CAR);
 	return 0;
 }
 
 int8 CRunningScript::SetCharObjEnterCarAsPassenger()
 {
 	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, pVehicle);
+	SetCharObjectiveWithCar(OBJECTIVE_ENTER_CAR_AS_PASSENGER);
 	return 0;
 }
 
