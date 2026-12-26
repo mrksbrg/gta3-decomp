@@ -631,4 +631,4 @@ lap2-629,src/peds/PedFightHit.cpp,smell smell HitRunningPed has deep nesting and
 lap2-630,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a large method with deep nesting,2026-12-26 15:47,70861725c8,7.53,3,2026-12-26 15:49,580f1e0548,9.53,kept
 lap2-631,src/vehicles/CarDoorAnim.cpp,smell Excess Number of Function Arguments,2026-12-26 16:21,c9f8a3ab31,8.12,2,2026-12-26 16:24,48d76088e1,8.12,undone
 lap2-632,src/vehicles/CarDoorAnim.cpp,smell Excess Number of Function Arguments,2026-12-26 16:26,aaad2cb59d,8.12,3,2026-12-26 16:29,5bf4ff0a31,8.64,kept
-lap2-633,src/control/PathLinks.cpp,smell Bumpy Road Ahead and too many arguments in the linking of the nodes,2026-12-26 16:29,8d91f6923d,8.28,,,,,open
+lap2-633,src/control/PathLinks.cpp,smell Bumpy Road Ahead and too many arguments in the linking of the nodes,2026-12-26 16:29,8d91f6923d,8.28,4,2026-12-26 16:32,82c036a249,8.95,kept
