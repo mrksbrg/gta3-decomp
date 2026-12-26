@@ -556,3 +556,4 @@ lap2-554,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoTankDoomAiming is d
 lap2-555,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 06:07,65a71e455b,9.38,2,2026-12-26 06:08,8745dc06ed,9.38,undone
 lap2-556,src/weapons/WeaponMelee.cpp,smell smell CWeapon::FireMelee is deeply nested,2026-12-26 06:09,32cd08d85f,8.58,2,2026-12-26 06:10,39205ebd0e,9.08,kept
 lap2-557,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow is a complex method,2026-12-26 06:11,cff2e04c00,8.81,2,2026-12-26 06:12,238f4767bc,9.09,kept
+lap2-558,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage has several nested blocks,2026-12-26 06:13,79dedf9715,8.96,,,,,open
