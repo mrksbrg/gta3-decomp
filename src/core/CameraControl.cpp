@@ -196,13 +196,19 @@ JumpCutBack(CCamera *cam, int16 ReqMode)
 	cam->m_vecDoingSpecialInterPolation = false;
 }
 
+static bool
+IsSeenThroughPlayersEyes(CCamera *cam)
+{
+	return (cam->Cams[cam->ActiveCam].Mode == CCam::MODE_1STPERSON ||
+	       cam->Cams[cam->ActiveCam].Mode == CCam::MODE_SNIPER ||
+	       cam->Cams[cam->ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+	       cam->Cams[cam->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER);
+}
+
 static void
 SetPlayerVisibility(CCamera *cam)
 {
-	if((cam->Cams[cam->ActiveCam].Mode == CCam::MODE_1STPERSON ||
-	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_SNIPER ||
-	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER) && cam->pTargetEntity->IsPed() ||
+	if(IsSeenThroughPlayersEyes(cam) && cam->pTargetEntity->IsPed() ||
 	   cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FLYBY)
 		FindPlayerPed()->bIsVisible = false;
 	else
