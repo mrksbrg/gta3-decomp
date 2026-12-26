@@ -438,12 +438,20 @@ void CRunningScript::Save(uint8*& buf)
 #endif
 }
 
+#ifdef COMPATIBLE_SAVES
+static void
+LoadScriptName(CRunningScript *script, uint8 *&buf)
+{
+	SkipSaveBuf(buf, 8);
+	for (int i = 0; i < 8; i++)
+		ReadSaveBuf(&script->m_abScriptName[i], buf);
+}
+#endif
+
 void CRunningScript::Load(uint8*& buf)
 {
 #ifdef COMPATIBLE_SAVES
-	SkipSaveBuf(buf, 8);
-	for (int i = 0; i < 8; i++)
-		ReadSaveBuf(&m_abScriptName[i], buf);
+	LoadScriptName(this, buf);
 	ReadSaveBuf(&m_nIp, buf);
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(MAX_STACK_DEPTH == 6, "Compatibility loss: MAX_STACK_DEPTH != 6");
