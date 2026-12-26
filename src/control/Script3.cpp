@@ -133,6 +133,19 @@ int8 CRunningScript::SetCharObjGotoCoordOnFoot()
 	return 0;
 }
 
+int8 CRunningScript::TurnPlayerToFaceChar()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
+	CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
+	CVehicle* pVehicle = pSourcePed->bInVehicle ? pSourcePed->m_pMyVehicle : nil;
+	CVector2D sourcePos = pSourcePed->bInVehicle ? pVehicle->GetPosition() : pSourcePed->GetPosition();
+	CVector2D targetPos = pTargetPed->bInVehicle ? pTargetPed->m_pMyVehicle->GetPosition() : pTargetPed->GetPosition();
+	float angle = CGeneral::GetATanOfXY(sourcePos.x - targetPos.x, sourcePos.y - targetPos.y) + HALFPI;
+	TurnPedIfOnFoot(pSourcePed, pVehicle, angle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -280,17 +293,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_TURN_PLAYER_TO_FACE_CHAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
-		CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		CVehicle* pVehicle = pSourcePed->bInVehicle ? pSourcePed->m_pMyVehicle : nil;
-		CVector2D sourcePos = pSourcePed->bInVehicle ? pVehicle->GetPosition() : pSourcePed->GetPosition();
-		CVector2D targetPos = pTargetPed->bInVehicle ? pTargetPed->m_pMyVehicle->GetPosition() : pTargetPed->GetPosition();
-		float angle = CGeneral::GetATanOfXY(sourcePos.x - targetPos.x, sourcePos.y - targetPos.y) + HALFPI;
-		TurnPedIfOnFoot(pSourcePed, pVehicle, angle);
-		return 0;
-	}
+		return TurnPlayerToFaceChar();
 	case COMMAND_SET_CHAR_OBJ_GOTO_COORD_ON_FOOT:
 		return SetCharObjGotoCoordOnFoot();
 	/* Not implemented*/
