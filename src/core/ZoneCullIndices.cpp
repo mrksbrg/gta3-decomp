@@ -197,6 +197,19 @@ AddHiddenTreadablesPlus10m(int zoneId)
 }
 
 static void
+LookForIndex(int start, int end, int i, bool &alreadyAdded)
+{
+	for (int k = start; k < end; k++) {
+#ifdef FIX_BUGS
+		if (pTempArrayIndices[k] == i)
+#else
+		if (CCullZones::aIndices[k] == i)
+#endif
+			alreadyAdded = true;
+	}
+}
+
+static void
 AddHiddenTreadables(int zoneId)
 {
 	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
@@ -207,14 +220,7 @@ AddHiddenTreadables(int zoneId)
 
 			bool alreadyAdded = false;
 
-			for (int k = start; k < end; k++) {
-#ifdef FIX_BUGS
-				if (pTempArrayIndices[k] == i)
-#else
-				if (CCullZones::aIndices[k] == i)
-#endif
-					alreadyAdded = true;
-			}
+			LookForIndex(start, end, i, alreadyAdded);
 
 			if (!alreadyAdded) {
 				CBuilding *LODbuilding = GetBigBuilding(CCullZones::aPointersToBigBuildingsForTreadables[i]);
