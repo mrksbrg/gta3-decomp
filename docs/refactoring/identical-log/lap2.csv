@@ -3099,3 +3099,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPathFind::DoPathSearch,src/control/PathSearch.cpp,refused,19.44.35230,d06a7ceb3560,src/control/PathSearch.cpp:270 is outside functions and no plain declaration: struct SearchStart
 2026-12-26,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearch.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathSearch.cpp: CPathFind::DoPathSearch differs; CPathFind::FindNodeClosestToCoors differs
 2026-12-26,,D,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:297 is outside functions and no plain declaration: struct WheelLine
+2026-12-26,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:314 is outside functions and no plain declaration: struct StickRange

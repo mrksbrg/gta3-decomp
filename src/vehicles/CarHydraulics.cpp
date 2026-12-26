@@ -310,6 +310,44 @@ MoveWheelLine(CColLine &line, CVector &pos, const WheelLine &moved, float &maxDe
 	line.p1 = pos;
 }
 
+// How far the stick moves each wheel between the normal and the raised height
+struct StickRange
+{
+	CColModel *colModel;
+	CVehicleModelInfo *mi;
+	float *suspChange;
+	float normalUpperLimit;
+	float normalSpringLength;
+	float extendedUpperLimit;
+	float extendedSpringLength;
+	float wheelRadius;
+};
+
+static void
+RaiseWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
+{
+	int i;
+	float wheelPositions[4];
+
+	// Set suspension
+	CVector pos;
+	for(i = 0; i < 4; i++){
+		LimitSuspensionChange(range.suspChange, i);
+
+		float oldZ = range.colModel->lines[i].p1.z;
+		float upperLimit = range.suspChange[i]*(range.extendedUpperLimit-range.normalUpperLimit) + range.normalUpperLimit;
+		float springLength = range.suspChange[i]*(range.extendedSpringLength-range.normalSpringLength) + range.normalSpringLength;
+		float lineLength = springLength + range.wheelRadius;
+
+		wheelPositions[i] = GetWheelHeight(car, range.colModel, i);
+		range.mi->GetWheelPosn(i, pos);
+		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
+		SetSuspensionLength(car, i, springLength, lineLength);
+
+		HoldWheelOnGround(car, range.colModel, i, { wheelPositions[i], oldZ });
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -419,23 +457,7 @@ CAutomobile::HydraulicControl(void)
 				normalSpringLength = normalUpperLimit - normalLowerLimit;
 			}
 
-			// Set suspension
-			CVector pos;
-			for(i = 0; i < 4; i++){
-				LimitSuspensionChange(suspChange, i);
-
-				float oldZ = specialColModel->lines[i].p1.z;
-				float upperLimit = suspChange[i]*(extendedUpperLimit-normalUpperLimit) + normalUpperLimit;
-				float springLength = suspChange[i]*(extendedSpringLength-normalSpringLength) + normalSpringLength;
-				float lineLength = springLength + wheelRadius;
-
-				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
-				mi->GetWheelPosn(i, pos);
-				MoveWheelLine(specialColModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
-				SetSuspensionLength(this, i, springLength, lineLength);
-
-				HoldWheelOnGround(this, specialColModel, i, { wheelPositions[i], oldZ });
-			}
+			RaiseWithStick(this, { specialColModel, mi, suspChange, normalUpperLimit, normalSpringLength, extendedUpperLimit, extendedSpringLength, wheelRadius }, maxDelta);
 		}else{
 			RiseFurther(this);
 
