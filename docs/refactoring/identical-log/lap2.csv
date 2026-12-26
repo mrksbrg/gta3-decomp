@@ -3070,3 +3070,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarPreRender.cpp:369 is outside functions and no plain declaration: struct HeadLightView
 2026-12-26,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarPreRender.cpp:369 is outside functions and no plain declaration: struct TailLightView
 2026-12-26,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedKillObjective.cpp: CPed::KillOnFoot differs
+2026-12-26,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35230,d06a7ceb3560,

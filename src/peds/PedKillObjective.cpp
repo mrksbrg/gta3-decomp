@@ -665,6 +665,16 @@ TakesCoverFromTarget(CPed *ped, bool killPlayerInNoPoliceZone)
 	return false;
 }
 
+static void
+AttackCarUnlessTaken(CPed *ped, CVehicle *vehOfTarget, const CarAttack &attack)
+{
+	if (ped->m_nPedState != PED_CARJACK) {
+		if (ped->m_pedInObjective->m_nPedState != PED_ARRESTED) {
+			AttackCarOfTarget(ped, vehOfTarget, { attack.wepInfo, attack.wepRange, attack.distWithTargetSc, attack.killPlayerInNoPoliceZone });
+		}
+	}
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -696,11 +706,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 			return false;
 		}
 		SetLookFlag(vehOfTarget, false);
-		if (m_nPedState != PED_CARJACK) {
-			if (m_pedInObjective->m_nPedState != PED_ARRESTED) {
-				AttackCarOfTarget(this, vehOfTarget, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
-			}
-		}
+		AttackCarUnlessTaken(this, vehOfTarget, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
 		SetMoveAnim();
 		return true;
 	}
