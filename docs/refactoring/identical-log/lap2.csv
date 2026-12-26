@@ -3058,3 +3058,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/ProjectileAdd.cpp:104 is outside functions and no plain declaration: struct RocketShot
 2026-12-26,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedAlignToCar.cpp:139 is outside functions and no plain declaration: struct CarToOpen
 2026-12-26,,E,CPedPath::AddBlockade,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,src/control/PathPedRoute.cpp:286 is outside functions and no plain declaration: struct BlockedBox
+2026-12-26,,E,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponSpread.cpp: CWeapon::FireShotgun differs
