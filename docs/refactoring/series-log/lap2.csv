@@ -662,4 +662,4 @@ lap2-660,src/weapons/BulletSniper.cpp,smell smell CBulletInfo::TestForSniperBull
 lap2-661,src/weapons/ProjectileInfo.cpp,smell smell CProjectileInfo::IsProjectileInRange takes seven arguments,2026-12-26 19:17,ccd1447e7a,8.81,0,2026-12-26 19:18,9459d98495,8.81,undone
 lap2-662,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 19:18,dcb9d5fbff,7.94,0,2026-12-26 19:19,cf23cd89f2,7.94,undone
 lap2-663,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is a large method,2026-12-26 19:20,125a0bef1a,8.48,3,2026-12-26 19:23,70c86bafde,8.63,kept
-lap2-664,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:23,2bcc08b850,8.74,,,,,open
+lap2-664,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:23,2bcc08b850,8.74,1,2026-12-26 19:24,93e8cad118,8.81,kept
