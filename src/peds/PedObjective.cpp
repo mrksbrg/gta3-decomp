@@ -650,6 +650,18 @@ GoToIceCreamVan(CPed *ped)
 	}
 }
 
+static void
+WalkInFormation(CPed *ped, const CVector &carOrOurPos, CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		CVector posToGo = ped->GetFormationPosition();
+		distWithTarget = posToGo - carOrOurPos;
+		WalkAlongside(ped, posToGo, distWithTarget);
+	} else {
+		ped->SetObjective(OBJECTIVE_NONE);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -735,13 +747,7 @@ CPed::ProcessObjective(void)
 		}
 		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
 		{
-			if (m_pedInObjective) {
-				CVector posToGo = GetFormationPosition();
-				distWithTarget = posToGo - carOrOurPos;
-				WalkAlongside(this, posToGo, distWithTarget);
-			} else {
-				SetObjective(OBJECTIVE_NONE);
-			}
+			WalkInFormation(this, carOrOurPos, distWithTarget);
 			break;
 		}
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
