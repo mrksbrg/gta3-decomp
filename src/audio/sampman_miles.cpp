@@ -548,6 +548,43 @@ FillMP3(tMP3Entry *e, const WIN32_FIND_DATA &fd, const S32 &total_ms)
 	e->pNext = NULL;
 }
 
+static bool8
+CheckShortcutOrLength(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE *f)
+{
+	if ( filepathlen > 4 )
+	{
+		if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
+		{
+			if ( _ResolveLink(filepath, filepath) )
+			{
+				OutputDebugString("Resolving Link");
+				OutputDebugString(filepath);
+							
+				if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
+			}
+			else
+			{
+				if ( f ) fprintf(f, " - couldn't resolve shortcut");
+			}
+						
+			bShortcut = TRUE;
+		}
+		else
+		{
+			bShortcut = FALSE;
+						
+			if ( filepathlen > MAX_PATH )
+			{
+				if ( f ) fprintf(f, " - Filename and path too long - %s - IGNORED)\n", filepath);
+							
+				return FALSE;
+			}
+		}
+	}
+	
+	return TRUE;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -657,36 +694,9 @@ _FindMP3s(void)
 			
 			if ( filepathlen > 0 )
 			{
-				if ( filepathlen > 4 )
-				{
-					if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
-					{
-						if ( _ResolveLink(filepath, filepath) )
-						{
-							OutputDebugString("Resolving Link");
-							OutputDebugString(filepath);
-							
-							if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
-						}
-						else
-						{
-							if ( f ) fprintf(f, " - couldn't resolve shortcut");
-						}
-						
-						bShortcut = TRUE;
-					}
-					else
-					{
-						bShortcut = FALSE;
-						
-						if ( filepathlen > MAX_PATH )
-						{
-							if ( f ) fprintf(f, " - Filename and path too long - %s - IGNORED)\n", filepath);
-							
-							continue;
-						}
-					}
-				}
+				if ( !CheckShortcutOrLength(filepath, filepathlen, bShortcut, f) )
+					continue;
+
 				
 				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 				if ( mp3Stream[0] )
