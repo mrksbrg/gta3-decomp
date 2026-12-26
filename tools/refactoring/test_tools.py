@@ -2966,6 +2966,15 @@ C::Order(void)
         self.assertEqual([list(at[n]) for n in (2, 4, 7, 9, 11, 14, 16)], [enums.around(both, n) for n in (2, 4, 7, 9, 11, 14, 16)])
         self.assertEqual("ifndef X", cppscan.branch(["ifdef X", "else"]))
 
+    def test_the_number_of_a_lamp(self):
+        """`(uintptr)this + 1` is `(uintptr)car + 1` in a helper; the lamp + 14 is another one."""
+        import replayed
+        row = {"file": "a.cpp", "function": "C::F", "line": "Lamps::Add((uintptr)this + 1, 0, 0,", "reason": "why", "commit": "c", "which": ""}
+        with mock.patch.multiple(replayed, weak_lines=lambda: ((row, "a.cpp", frozenset(["C::F"])),), family=lambda f, tip: "a.cpp"):
+            for text, weak in (("\tLamps::Add((uintptr)this + 1, 0, 0,", True), ("\tLamps::Add((uintptr)car + 1, 0, 0,", True), ("\tif(a) Lamps::Add((uintptr) car+1, 0, 0,", True),
+                               ("\tLamps::Add((uintptr)car + 14, 0, 0,", False), ("\tLamps::Add((uintptr)car, 0, 0,", False), ("\tLamps::Add((uintptr)car + 1, 0, 9,", False)):
+                self.assertEqual(weak, bool(replayed.on_the_list("a.cpp", "Helper", text, "t")), text)
+
     def test_which_of_several_equal_lines(self):
         """The others are free only with the words and the conditions around them that they had."""
         import replayed
