@@ -1038,6 +1038,28 @@ EndVehicleNameInTime(void)
 	}
 }
 
+static void
+DrawCounter(wchar *sTimer)
+{
+	if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed) {
+		StepFlash(CounterOnLastFrame, CounterFlashTimer);
+
+		if (FRAMECOUNTER & 4 || !CounterFlashTimer) {
+			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_nType == COUNTER_DISPLAY_NUMBER) {
+				PrintCounterNumber(sTimer);
+			} else {
+				int counter = atoi(CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterBuffer);
+#ifdef FIX_BUGS
+				counter = Min(counter, 100);
+#endif
+				DrawCounterBar(counter);
+			}
+
+			PrintCounterText();
+		}
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1297,23 +1319,7 @@ void CHud::Draw()
 			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
 				DrawTimer(sTimer);
 			}
-			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed) {
-				StepFlash(CounterOnLastFrame, CounterFlashTimer);
-
-				if (FRAMECOUNTER & 4 || !CounterFlashTimer) {
-					if (CUserDisplay::OnscnTimer.m_sEntries[0].m_nType == COUNTER_DISPLAY_NUMBER) {
-						PrintCounterNumber(sTimer);
-					} else {
-						int counter = atoi(CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterBuffer);
-#ifdef FIX_BUGS
-						counter = Min(counter, 100);
-#endif
-						DrawCounterBar(counter);
-					}
-
-					PrintCounterText();
-				}
-			}
+			DrawCounter(sTimer);
 		}
 
 		/////////////////////////////////
