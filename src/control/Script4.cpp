@@ -272,6 +272,35 @@ int8 CRunningScript::RemoveCharElegantly()
 	return 0;
 }
 
+int8 CRunningScript::GetRandomCarOfTypeInArea()
+{
+	CollectParameters(&m_nIp, 5);
+	int handle = -1;
+	uint32 i = CPools::GetVehiclePool()->GetSize();
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float supX = *(float*)&ScriptParams[2];
+	float supY = *(float*)&ScriptParams[3];
+	while (i--) {
+		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (!pVehicle)
+			continue;
+		if (ScriptParams[4] != pVehicle->GetModelIndex() && ScriptParams[4] >= 0)
+			continue;
+		if (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE)
+			continue;
+		if (!pVehicle->IsWithinArea(infX, infY, supX, supY))
+			continue;
+		handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
+		TurnIntoMissionCar(pVehicle);
+		if (m_bIsMissionScript)
+			CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR);
+	}
+	ScriptParams[0] = handle;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -331,33 +360,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_RANDOM_CAR_OF_TYPE_IN_AREA:
-	{
-		CollectParameters(&m_nIp, 5);
-		int handle = -1;
-		uint32 i = CPools::GetVehiclePool()->GetSize();
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float supX = *(float*)&ScriptParams[2];
-		float supY = *(float*)&ScriptParams[3];
-		while (i--) {
-			CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-			if (!pVehicle)
-				continue;
-			if (ScriptParams[4] != pVehicle->GetModelIndex() && ScriptParams[4] >= 0)
-				continue;
-			if (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE)
-				continue;
-			if (!pVehicle->IsWithinArea(infX, infY, supX, supY))
-				continue;
-			handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
-			TurnIntoMissionCar(pVehicle);
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR);
-		}
-		ScriptParams[0] = handle;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetRandomCarOfTypeInArea();
 	case COMMAND_GET_RANDOM_CAR_OF_TYPE_IN_ZONE:
 	{
 		char zone[KEY_LENGTH_IN_SCRIPT];
