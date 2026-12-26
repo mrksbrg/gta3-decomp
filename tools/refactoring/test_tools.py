@@ -5457,8 +5457,80 @@ class OnlySeemedUnset(unittest.TestCase):
         self.assertTrue(self.go(hole, hole.replace("if(c)", "if(c != 0)"))[0])  # still warns
 
 
+class NotProven(Step):
+    """step.py with and without unproven.SWITCH: only the demand for the same machine code goes."""
+    go_ = Step.go
+
+    def ask(self, switch=True, judged=([], "2 of 9 lines executed by no known run", []), args=(), **kw):
+        import unproven
+        kw = dict(dict(verdict="ok", reason="it differs", recipe="E", unready=[("src/a.cpp", "A::B", "x")]), **kw)
+        with mock.patch.object(unproven, "SWITCH", switch), mock.patch.object(unproven, "judge", lambda *a, **k: judged), \
+                mock.patch("putback.problems", lambda *a, **k: ["no"]):
+            return Step.go(self, args=args, **kw)
+
+    def test_only_with_the_switch(self):
+        import unproven
+        self.assertFalse(unproven.SWITCH)  # the owner turns it on, and changes this line then
+        for recipe in "EPGM":
+            self.assertEqual((1, True if recipe != "M" else False), self.ask(False, recipe=recipe)[:2], recipe)
+            self.assertEqual((0, recipe != "M", False), self.ask(recipe=recipe), recipe)  # not replayed at once: all runs, in a round
+            self.assertIn("pending, sensitive (not proven)", self.said)
+        self.assertEqual((1, False), self.ask(False, recipe="A")[:2])
+        self.assertEqual((0, False, False), self.ask(recipe="A"))
+        self.assertIn("pending, sensitive (not proven)", self.said)
+
+    def test_a_better_proof_comes_first(self):
+        self.assertEqual(0, self.ask(reason="")[0])
+        self.assertNotIn("not proven", self.said)  # identical code
+        self.assertEqual(0, self.ask(lines=())[0])
+        self.assertNotIn("not proven", self.said)  # replayed lines
+
+    def test_what_stays(self):
+        self.assertEqual(1, self.ask(judged=(["reads an unset variable"], "", []))[0])
+        self.assertIn("reads an unset variable", self.said)
+        self.assertEqual(1, self.ask(random=[("x", 1, 2, "x")], other=["another order"])[0])
+        self.assertEqual(1, self.ask(calls=(["F, line 3"], []))[0])
+        self.assertEqual(1, self.ask(lost=1)[0])  # a helper that changes its own copy
+        self.assertEqual(1, self.ask(switched=([("/DX", "src/a.cpp", True, [(3, "no such name")])], 2, ()))[0])
+
+    def test_what_a_person_has_to_read(self):
+        for more in (dict(judged=([], "why", ["logic: F"])), dict(calls=([], ["F, line 3"]))):
+            self.assertEqual(1, self.ask(**more)[0])
+            self.assertIn("--read-by-eye", self.said)
+            self.assertEqual(0, self.ask(args=["--read-by-eye", "both leave at once"], **more)[0])
+            self.assertIn("read by eye", self.said)
+        self.assertEqual(1, self.ask(judged=([], "why", ["logic: F"]), args=["--read-by-eye", "  "])[0])
+
+    def test_a_split(self):
+        for switch, code in ((False, 1), (True, 0)):
+            self.assertEqual(code, self.ask(switch, recipe="S", unready=(), untested="no score")[0])
+
+    def test_on_a_mac(self):
+        self.assertEqual((0, False, False), self.ask(windows=False))
+        self.assertIn("pending, sensitive (not proven)", self.said)
+
+    def test_the_commit(self):
+        import step
+        with mock.patch.object(step.subprocess, "run") as run, mock.patch.object(step.gate, "pending", lambda *a: []):
+            self.assertEqual(0, self.ask(judged=([], "2 of 9 lines executed by no known run", ["logic"]), args=["--commit", "--read-by-eye", "both\n leave"])[0])
+            text = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0][-1]
+        self.assertIn("\nNot-proven: 2 of 9 lines executed by no known run\nRead-by-eye: both leave\n", text)
+        self.assertIn("\nReplay: pending, sensitive (not proven)\n", text)
+
+
+for _n in [n for n in dir(Step) if n.startswith("test_")]:  # those run once, in Step
+    setattr(NotProven, _n, None)
+
+
 class WholeCaseInARound(unittest.TestCase):
     """gate.py looks at the commits of Recipe C, and at those of E that rest on putback.py, again."""
+    def checked(self, message):
+        import gate
+        with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda c: message), mock.patch.object(gate.members, "of", lambda *a: []), \
+                mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
+                mock.patch.object(gate.callorder, "of_commits", lambda cs: []):
+            return gate.check_texts("win", ["c" * 40])
+
     def go(self, message, case="", back="", calls=((), ())):
         import gate
         fail = lambda e: mock.MagicMock(side_effect=e)  # noqa: E731
@@ -5479,6 +5551,14 @@ class WholeCaseInARound(unittest.TestCase):
         self.assertEqual(self.go(message, calls=([], ["F, line 3"])), [])
         # Recipe E too, with its other rules; and no other recipe may claim it
         import gate
+        import unproven
+        for switch, judged, more, bad in ((False, ([], "why", []), "", "not allowed"), (True, ([], "why", []), "", ""), (True, (["an unset variable"], "", []), "", "unset"),
+                                          (True, ([], "why", ["logic"]), "", "Read-by-eye"), (True, ([], "why", ["logic"]), "Read-by-eye: the same\n", ""),
+                                          (True, ([], "why", ["logic"]), "Read-by-eye:  \n", "Read-by-eye")):
+            text = "x\n\nRecipe: E\nNot-proven: why\n" + more
+            with mock.patch.object(unproven, "SWITCH", switch), mock.patch.object(unproven, "judge", lambda *a: judged), mock.patch.object(gate.guard, "git", lambda *a: text if a[0] == "log" else "src/a.cpp"):
+                found = [w for _, w in self.checked(text)]
+                self.assertEqual([bad in w for w in found], [True] if bad else [], (switch, judged, more, found))
         for problems, back, recipe, bad in (([], "", "E", ""), ([], "not the same code", "E", "put back"), (["reads an unset variable"], "", "E", "put back"),
                                             ([], "", "P", ""), (["stands at 2 places"], "", "P", "put back"),
                                             ([], "", "M", "put back"), ([], "", "G", "put back")):

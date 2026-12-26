@@ -708,6 +708,28 @@ python tools/refactoring/replayed.py                       # only this check: wh
   that no combination compiles are refused. All other checks stay, and the step is replayed as well. The commit
   names the options and the switches (`Put-back:`). Recipe C has this too, and Recipe P under conditions of its own (see there).
 - **Not covered:** code that `#if` switches off (but see the point above), splits.
+
+### Not proven (switched off)
+
+Prepared on 2026-12-26 and **not in force**: `SWITCH` in `tools/refactoring/unproven.py` is off, and only the owner turns it on.
+While it is off, `step.py` works as before and a round refuses every step that says `Not-proven:`.
+
+With the switch on, a step of Recipe E, P, G, D, C, M, A or S may also be made where no test, no run and no compiler shows that it is
+right: a line that no run executes, a line of `weak-lines.csv`, other machine code. `step.py` tries all other evidence first.
+
+- **What stays:** the build, all replays before the merge, the other settings of the `#if`s, the score, one recipe on one function
+  per commit, `guard.py`, `logic.py`, unset variables, the order of calls and of random numbers.
+- **Where `logic.py` cannot follow** or the order of two calls is not to be seen, a person or an agent reads old and new and gives the
+  reason in one line: `--read-by-eye "..."`. Without it the step is refused. A `goto` that became something else always needs it.
+- **Recipe A** has a check of its own, as a swapped argument compiles and no run shows it: `argmap.py` writes every call, old and new,
+  in the order of the old parameters, also between the `#if`s of other platforms, and the whole text has to be the old one again. The
+  body of the function says which field is which parameter. Refused: a call that is left the old way in any file, a struct that is not made in the
+  call, a default value, an argument that changes something, calls in arguments that change places or use the same thing. Parameters of
+  one type beside each other (`float x, float y`) are read by eye. `only-arguments.csv` lists the files where nothing else is left.
+- **Never:** files that the played build leaves empty, never-compiled code, Recipe H.
+- The commit says `Not-proven: 2 of 9 lines executed by no known run`. It waits for a round with all runs.
+- `not-proven.csv` lists these steps by file and function, `not-proven-play.md` says what to play by hand, the riskiest first
+  (the places are in `play-places.csv`). After a crash: `python tools/refactoring/unproven.py --in FUNCTION`, then `git revert COMMIT`.
 - Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
   and writes the count into the commit. Reread such a diff twice.
 - A file's 50% bar no longer closes it: its functions go by these two kinds of evidence.
@@ -881,3 +903,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 11:00 | win | A third file is recorded and compared in every run: the state of the game's objects, and what is written on the screen (`.state.csv`). | The trace does not hold what a random number sets, and so missed two swapped numbers. `tools/replay_harness/README.md` names the columns and what is left out. The mutation tests do not use it, so that all scores are measured alike. |
 | 2026-12-26 11:00 | win | One more run (176 in all): `words` (s120). | Made by lane lap2. It notices that a hydrant that has been hit already does not spray again. Recorded twice with the original game: the same. |
 | 2026-12-26 11:00 | win | `night.py --pause` lasts until `--resume` or until the program that asked for it has ended, also without `--for`. | It ended after an hour, and mutation tests played beside other games. |
+| 2026-12-26 11:30 | win | A kind of evidence for steps that nothing proves, **switched off** (`unproven.py`, `argmap.py`, see "Not proven"). | With the switch off every such step is refused, by `step.py` and in a round. Planted with the switch on: a changed number, a lost line, a turned condition, a call moved out of its `if`, a call left out: each has to be read by eye or is refused; an unset variable, another order of calls or random numbers, and a helper that changes its own copy stay refused. `argmap.py` was tried on 146 functions of the game whose arguments a script packed: all right as they were, and two swapped arguments were refused in each of the 139 that some call gives two different values. |

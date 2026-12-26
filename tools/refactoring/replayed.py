@@ -1663,10 +1663,11 @@ def fewer_gotos(before, after):
     return sorted(left or old)[0] if len(new) < len(old) else ""
 
 
-def check(files, base="HEAD", tip=None, every_unset=True, executed=True):
+def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning.
-    `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?"""
+    `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?
+    `put_back`: will the code be shown to be the same with the new function put back? Not for unproven.py, which leaves out the same questions."""
     import identical
     import members
     problems, gone, new = [], [], []
@@ -1733,7 +1734,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True):
         if not executed or all(l.runs for l in gone + new):  # it takes a few seconds to compile
             if unset.has_rule(tip) and roots():
                 problems += unset.handed_over(*(roots() + (f,)))
-            problems += reads_unset(f, before, after, roots, every_unset, tip, same, put_back=not executed)
+            problems += reads_unset(f, before, after, roots, every_unset, tip, same, put_back=not executed if put_back is None else put_back)
     for l in gone + new:
         if executed and not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))

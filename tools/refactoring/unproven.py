@@ -1,0 +1,250 @@
+#!/usr/bin/env python
+"""Steps that nothing proves: the evidence "Not-proven". SWITCHED OFF.
+
+    python tools/refactoring/unproven.py                 # writes not-proven.csv and not-proven-play.md
+    python tools/refactoring/unproven.py BRANCH...       # the same for these branches and the main branch
+    python tools/refactoring/unproven.py --in FUNCTION   # after a crash: the steps in this function or file, riskiest first
+
+Until now a step needs one of these: a test that notices faults, runs that execute every line, or the same machine
+code. With SWITCH = True a step that has none of them may be made as well. The commit says so, and why:
+
+    Not-proven: 2 of 9 lines executed by no known run
+    Read-by-eye: <one line of reasoning>      only where logic.py or callorder.py cannot follow the step
+
+It replaces only the demand for the same machine code. What stays: the build, every replay (all runs, before the
+merge), the other settings of the #ifs, the score, one recipe on one function in a commit, logic.py, guard.py,
+unset variables, the order of calls and random numbers, the values that a helper gives back.
+
+Never with this evidence: a file that the played build leaves empty (no replay and nobody who plays would see it),
+never-compiled code (Recipe N), and Recipe H. Recipe A only if argmap.py finds every argument in its old place, at every call,
+also between the #ifs of other platforms; parameters of one type that stand beside each other are read by eye as well.
+
+Only the owner turns the switch on. It counts where the steps are checked: a round refuses every such step while it is
+off on the shared branch, whatever the lane had.
+"""
+
+import argparse
+import collections
+import csv
+import io
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import cppscan  # noqa: E402
+import guard  # noqa: E402
+
+SWITCH = False
+EVIDENCE = "Not-proven: "
+READ = "Read-by-eye: "
+RECIPES = set("EPGDCMSA")
+DOCS = os.path.join(guard.REPO, "docs", "refactoring")
+LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
+COLUMNS = "risk,commit,date,lane,recipe,file,functions,lines,without_a_run,why,read_by_eye,undo".split(",")
+MAIN = "origin/master"
+ASKS = "logic.py cannot follow this step, or the order of two calls is not to be seen. Read old and new beside each other, then " \
+       "give the reasoning in one line: --read-by-eye \"...\""
+
+
+def judge(files, base="HEAD", tip=None, recipe="E"):
+    """-> ([why the step is refused all the same], "why nothing proves it", [what a person has to read])"""
+    import drawn
+    import identical
+    import replayed
+    import splits
+    if recipe not in RECIPES:
+        return ["Recipe %s may not rest on this" % recipe], "", []
+    away = [f for f in files if identical.other_home(f, tip)]
+    if away:
+        return ["%s is empty in the played build: no game shows a mistake there" % f for f in away], "", []
+    if recipe == "S":  # splits.py has compared every line
+        return [], "a split with other machine code", []
+    problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False)
+    jumps = []
+    for f in files:
+        jump = replayed.fewer_gotos(replayed.show(base, f) or "", replayed.clean(splits.text_of(f, tip)))
+        if jump:
+            problems = [p for p in problems if not (p.startswith(f + ": `") and "became something else" in p)]
+            jumps.append("%s: `%s` became something else" % (f, " ".join(jump.split())))
+    problems += drawn.problems(files, base, tip)
+    if recipe == "A":
+        import argmap
+        moved, twins = argmap.check(files, base, tip)
+        problems += moved
+        jumps += twins
+    if problems:
+        return problems, "", []
+    _, gone, new = replayed.check(files, base, tip)
+    lines = gone + new
+    weak = [l for l in lines if not l.runs and l.why.startswith(replayed.ON_THE_LIST.split("%")[0])]
+    bare = [l for l in lines if not l.runs and l not in weak]
+    why = []
+    if bare:
+        why.append("%d of %d lines executed by no known run" % (len(bare), len(lines)))
+    if weak:
+        why.append("%d of %d lines in weak-lines.csv" % (len(weak), len(lines)))
+    import logic
+    # of Recipe A argmap.py has compared every word, which is more than logic.py asks
+    return [], "; ".join(why) or "other machine code", jumps + (logic.check(files, base, tip) if recipe != "A" else [])
+
+
+def trailers(why, read, reasoning):
+    out = EVIDENCE + why
+    return out + ("\n" + READ + " ".join(reasoning.split()) if read else "")
+
+
+def field(name, message):
+    m = re.search(r"(?m)^%s(.*)$" % re.escape(name), message)
+    return m.group(1).strip() if m else ""
+
+
+def rests_on_it(message):
+    return "\n" + EVIDENCE in message
+
+
+def refused(commit):
+    """Why a commit with this evidence may not stay, or "". Asked again in every round, with the switch of the shared branch."""
+    if not SWITCH:
+        return "nothing proves it, and the owner has not allowed such steps (unproven.py)"
+    text = guard.git("log", "-1", "--format=%B", commit) or ""
+    files = guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src").split()
+    problems, _, read = judge(files, commit + "^", commit, field("Recipe: ", text))
+    if problems:
+        return "; ".join(problems[:4])
+    return "logic.py cannot follow it, and it has no line \"%s\"" % READ.strip() if read and not field(READ, text) else ""
+
+
+# ---------------------------------------------------------------------------
+# the list, and the guide for playing by hand
+
+def functions_of(commit, files):
+    out = []
+    for f in files:
+        texts = [(guard.git("show", "%s:%s" % (c, f)) or "").replace("\r\n", "\n") for c in (commit + "^", commit)]
+        out += [n for n in cppscan.changed_functions(*texts)[0] if n not in out]
+    return out
+
+
+def undoing(commit, tip):
+    """Can this commit alone be taken back at `tip`? "git revert" does it, or the files where later steps are in the way."""
+    import subprocess
+    p = subprocess.run(["git", "merge-tree", "--write-tree", "--name-only", "--no-messages", "--merge-base", commit, tip, commit + "^"],
+                       cwd=guard.REPO, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, universal_newlines=True)
+    away = [l for l in p.stdout.split("\n")[1:] if l.startswith("src/")]
+    if p.returncode not in (0, 1):
+        return "not known"
+    return "later steps are in the way in " + " ".join(sorted(set(away))) if away else "git revert"
+
+
+def risk(row):
+    """More is worse: lines that nothing ran, a step that only a person has compared, and recipes that change more."""
+    return min(int(row["without_a_run"]), 20) + (15 if row["read_by_eye"] else 0) + (5 if "weak-lines" in row["why"] else 0) + {"A": 10, "M": 10, "C": 3, "D": 3}.get(row["recipe"], 0)
+
+
+def row_of(commit, tip):
+    text = guard.git("log", "-1", "--format=%cs%n%B", commit)
+    files = guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src").split()
+    why, units = field(EVIDENCE, text), [f for f in files if f.endswith(".cpp")] or files
+    bare = re.search(r"(\d+) of (\d+) lines executed by no", why)
+    lines = re.search(r"\d+ of (\d+) lines", why)
+    row = dict(commit=commit, date=text.split("\n")[0], lane=field("Lane: ", text), recipe=field("Recipe: ", text), file=" ".join(units),
+               functions=" ".join(functions_of(commit, files)), lines=lines.group(1) if lines else "", without_a_run=bare.group(1) if bare else "0",
+               why=why, read_by_eye=field(READ, text), undo=undoing(commit, tip))
+    return dict(row, risk=str(risk(row)))
+
+
+def collect(tips):
+    """The rows of all steps with this evidence that are in one of `tips` and were not taken back there, riskiest first"""
+    out = collections.OrderedDict()
+    for tip in tips:
+        found = (guard.git("log", "--no-merges", "--format=%H", "--grep=^" + EVIDENCE, tip, "--", "src") or "").split()
+        gone = guard.reverted(found[-1] + ".." + tip) if found else set()
+        for c in found:
+            if c not in gone and c not in out:
+                out[c] = row_of(c, tip)
+    return sorted(out.values(), key=lambda r: (-int(r["risk"]), r["file"], r["commit"]))
+
+
+def places():
+    with open(PLACES, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def place(file, functions, rows):
+    """The first row that fits the file and, if it names functions, one of these"""
+    for r in rows:
+        if re.fullmatch(r["files"], file[len("src/"):]) and (not r["functions"] or any(re.search(r["functions"], n) for n in functions.split())):
+            return r
+    return None
+
+
+def guide(rows, known):
+    """The text for the one who plays: what to do in the game, the riskiest first"""
+    by = collections.defaultdict(list)
+    for r in rows:
+        for f in r["file"].split():
+            p = place(f, r["functions"], known)
+            by[(p["place"], p["do"]) if p else ("Not on the list of places", "Look at the file's name, and add it to play-places.csv.")].append((f, r))
+    out = ["# What to play by hand", "",
+           "Written by `tools/refactoring/unproven.py` from `not-proven.csv`: %d steps that neither a test nor the compiler shows to be right." % len(rows),
+           "The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the",
+           "steps in that function or file, and `git revert COMMIT` takes one back.", ""]
+    worst = lambda x: (-max(int(r["risk"]) for _, r in x[1]), -sum(int(r["risk"]) for _, r in x[1]), x[0])  # noqa: E731
+    for n, ((name, what), found) in enumerate(sorted(by.items(), key=worst), 1):
+        out += ["## %d. %s" % (n, name), "", what, ""]
+        for f, r in sorted(found, key=lambda x: -int(x[1]["risk"])):
+            out.append("- risk %s: %s in `%s`, %s%s" % (r["risk"], ", ".join("`%s`" % x for x in r["functions"].split()[:4]) or "no function", os.path.basename(f), r["commit"][:10],
+                                                        ", compared only by eye" if r["read_by_eye"] else ""))
+        out.append("")
+    if not rows:
+        out += ["Nothing at the moment.", ""]
+    return "\n".join(out)
+
+
+def as_csv(rows):
+    out = io.StringIO()
+    w = csv.DictWriter(out, COLUMNS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    return out.getvalue()
+
+
+def write(tips):
+    rows = collect(tips)
+    for path, text in ((LIST, as_csv(rows)), (GUIDE, guide(rows, places()))):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    return rows
+
+
+def newest():
+    """The main branch, and the newest branch of each lane"""
+    tips = {}
+    for name in (guard.git("for-each-ref", "--sort=committerdate", "--format=%(refname:short)", "refs/remotes/origin/campaign") or "").split():
+        m = re.fullmatch(r"origin/campaign/(win|mac|lap\d+)-\d+", name)
+        if m:
+            tips[m.group(1)] = name
+    return [MAIN] + sorted(tips.values())
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("branches", nargs="*")
+    p.add_argument("--in", dest="where", help="a function or a file: only show the steps there")
+    a = p.parse_args()
+    tips = a.branches + [MAIN] if a.branches else newest()
+    if a.where:
+        rows = [r for r in collect(tips) if a.where in r["file"] or any(a.where in x for x in r["functions"].split())]
+        for r in rows:
+            print("risk %s  %s  %s  Recipe %s  %s  %s\n    %s%s\n    undo: %s" % (r["risk"], r["commit"][:10], r["date"], r["recipe"], r["file"], r["functions"], r["why"],
+                                                                          "\n    read by eye: " + r["read_by_eye"] if r["read_by_eye"] else "", r["undo"]))
+        print("%d steps that nothing proves" % len(rows))
+        return 0
+    print("%d steps that nothing proves, in %s and %s; the switch is %s" % (len(write(tips)), os.path.basename(LIST), os.path.basename(GUIDE), "ON" if SWITCH else "off"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

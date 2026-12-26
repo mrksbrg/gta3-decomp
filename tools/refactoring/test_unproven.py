@@ -1,0 +1,172 @@
+"""Tests of unproven.py: python -m unittest test_unproven. No compiler and no game."""
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import guard  # noqa: E402
+import replayed  # noqa: E402
+import unproven  # noqa: E402
+
+OLD = """void
+CPed::Go(void)
+{
+	if(m_a){
+		m_b = 1;
+		m_c = 2;
+	}
+	Stop();
+}
+"""
+HELPER = "static void\nSetBoth(CPed *ped)\n{\n\tped->m_b = 1;\n\tped->m_c = 2;\n}\n\n"
+NEW = HELPER + OLD.replace("\t\tm_b = 1;\n\t\tm_c = 2;\n", "\t\tSetBoth(this);\n")
+FILE = "src/peds/PedKillObjective.cpp"
+
+
+def message(recipe="E", why="1 of 3 lines executed by no known run", more=""):
+    return "a step\n\nRecipe: %s\nNot-proven: %s\n%sLane: win\n" % (recipe, why, more)
+
+
+class Repository(unittest.TestCase):
+    """A repository of its own with one file"""
+    def setUp(self):
+        self.repo = tempfile.mkdtemp()
+
+        def writable(remove, path, _):  # git's own files are read-only
+            os.chmod(path, 0o700)
+            remove(path)
+        self.addCleanup(shutil.rmtree, self.repo, onerror=writable)
+        for p in (mock.patch.object(guard, "REPO", self.repo), mock.patch.object(unproven, "LIST", os.path.join(self.repo, "list.csv")),
+                  mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md"))):
+            p.start()
+            self.addCleanup(p.stop)
+        self.git("init", "-q")
+        self.commit(OLD, "start")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@b.c", "-c", "core.autocrlf=false"] + list(args), cwd=self.repo, check=True,
+                              stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+
+    def commit(self, text, said, file=FILE):
+        path = os.path.join(self.repo, file)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", newline="\n") as f:
+            f.write(text)
+        self.git("add", "-A", "src")
+        self.git("commit", "-q", "-m", said)
+        return self.git("rev-parse", "HEAD")
+
+
+class TheList(Repository):
+    def test_a_step_is_found_and_leaves_with_its_revert(self):
+        c = self.commit(NEW, message(more="Read-by-eye: two plain lines\n"))
+        (row,) = unproven.collect(["HEAD"])
+        self.assertEqual((c, "E", "win", FILE, "3", "1", "two plain lines", "git revert"),
+                         tuple(row[k] for k in ("commit", "recipe", "lane", "file", "lines", "without_a_run", "read_by_eye", "undo")))
+        self.assertEqual({"SetBoth", "CPed::Go"}, set(row["functions"].split()))
+        self.git("revert", "--no-edit", c)
+        self.assertEqual([], unproven.collect(["HEAD"]))
+
+    def test_other_evidence_is_not_on_it(self):
+        self.commit(NEW, "a step\n\nRecipe: E\nEvidence: replayed lines, 3 changed\nNot proven: x\n")
+        self.assertEqual([], unproven.collect(["HEAD"]))
+
+    def test_a_later_step_in_the_way(self):
+        self.commit(NEW, message())
+        self.commit(NEW.replace("ped->m_c = 2", "ped->m_c = 3"), "a later step\n\nRecipe: E\n")
+        self.assertIn("later steps are in the way in " + FILE, unproven.collect(["HEAD"])[0]["undo"])
+
+    def test_the_riskiest_first(self):
+        self.commit(NEW, message())
+        worse = self.commit(NEW + "\nvoid\nCPed::Arrest(void)\n{\n}\n", message("M", "2 of 9 lines executed by no known run; 1 of 9 lines in weak-lines.csv"))
+        self.assertEqual([worse], [r["commit"] for r in unproven.collect(["HEAD"])][:1])
+        rows = unproven.write(["HEAD"])
+        text = open(unproven.GUIDE, encoding="utf-8").read()
+        self.assertEqual(2, len(rows))
+        self.assertLess(text.index("Being arrested"), text.index("People who attack"))
+        self.assertIn(worse[:10], text)
+        self.assertEqual(3, len(open(unproven.LIST, encoding="utf-8").read().strip().split("\n")))
+
+    def test_nothing_at_the_moment(self):
+        self.assertEqual([], unproven.write(["HEAD"]))
+        self.assertIn("Nothing at the moment", open(unproven.GUIDE, encoding="utf-8").read())
+
+
+class Judge(unittest.TestCase):
+    LINES = [replayed.Line(FILE, n, "SetBoth", frozenset(r), w, "x") for n, r, w in ((1, ["r1"], ""), (2, [], "no run is known to execute it"), (3, [], replayed.ON_THE_LIST % "weak"))]
+
+    def ask(self, new=NEW, lines=LINES, problems=(), odd=(), old=OLD, **more):
+        import drawn
+        import logic
+        import splits
+        kinds = []
+
+        def check(files, base, tip, executed=True, put_back=None):
+            kinds.append((executed, put_back))
+            return (["not executed"] if executed else list(problems)), list(lines), []
+        real = logic.check
+        texts = {FILE: (old, new)}
+        with mock.patch.object(replayed, "check", check), mock.patch.object(replayed, "show", lambda c, f: old), mock.patch.object(splits, "text_of", lambda f, t: new), \
+                mock.patch.object(drawn, "problems", lambda *a: list(odd)), mock.patch.object(logic, "check", lambda files, b, t: real(files, texts_of=texts)):
+            out = unproven.judge([FILE], "a", "b", **more)
+        self.assertTrue(not kinds or kinds[0] == (False, False))  # the questions besides the runs, without the promise of putback.py
+        return out
+
+    def test_a_right_step(self):
+        self.assertEqual(([], "1 of 3 lines executed by no known run; 1 of 3 lines in weak-lines.csv", []), self.ask())
+        self.assertEqual("other machine code", self.ask(lines=self.LINES[:1])[1])
+
+    def test_planted_faults_have_to_be_read(self):
+        for was, now in (("m_c = 2;\n}\n\nvoid", "m_c = 3;\n}\n\nvoid"), ("ped->m_b = 1;\n\tped->m_c = 2;", "ped->m_c = 2;"), ("if(m_a)", "if(!m_a)"), ("\t\tSetBoth(this);\n", ""),
+                         ("SetBoth(this);\n\t}\n\tStop();", "SetBoth(this);\n\t\tStop();\n\t}")):
+            self.assertIn(was, NEW)
+            no, _, read = self.ask(NEW.replace(was, now, 1))
+            self.assertTrue(no or read, (was, now))
+
+    def test_a_jump_that_became_something_else(self):
+        old = OLD.replace("m_c = 2;", "goto end;").replace("Stop();", "Stop();\nend:\n\tm_d = 1;")
+        said = ["%s: `goto end` became something else, so it needs identical code" % FILE]
+        no, _, read = self.ask(old.replace("goto end;", "return;"), old=old, problems=said)
+        self.assertEqual([], no)
+        self.assertIn("became something else", read[0])
+        self.assertEqual(["unset"], self.ask(old.replace("goto end;", "return;"), old=old, problems=said + ["unset"])[0])
+
+    def test_packed_arguments(self):
+        import argmap
+        for said, no, read in ((([], []), [], []), ((["swapped"], []), ["swapped"], []), (([], ["x, y are all float"]), [], ["x, y are all float"])):
+            with mock.patch.object(argmap, "check", lambda *a: said):
+                out = self.ask(recipe="A")
+            self.assertEqual((no, read), (out[0], out[2]))
+
+    def test_what_stays_refused(self):
+        self.assertEqual(["unset"], self.ask(problems=["unset"])[0])
+        self.assertEqual(["order"], self.ask(odd=["order"])[0])
+        for recipe in ("H", "N"):
+            self.assertTrue(self.ask(recipe=recipe)[0], recipe)
+        import identical
+        with mock.patch.object(identical, "other_home", lambda f, t: "x"):
+            self.assertIn("empty in the played build", self.ask()[0][0])
+
+
+class Places(unittest.TestCase):
+    def test_every_file_has_a_place(self):
+        rows = unproven.places()
+        for r in rows:
+            re.compile(r["files"]), re.compile(r["functions"])
+            self.assertTrue(r["place"] and r["do"].endswith("."))
+        src = os.path.join(guard.REPO, "src")
+        for d, _, names in os.walk(src):
+            for n in names:
+                if n.endswith(".cpp"):
+                    f = "src/" + os.path.relpath(os.path.join(d, n), src).replace("\\", "/")
+                    self.assertIsNotNone(unproven.place(f, "X::Y", rows), f)
+
+
+if __name__ == "__main__":
+    unittest.main()
