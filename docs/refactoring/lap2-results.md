@@ -13,6 +13,9 @@
 
 ## Rounds, newest first
 
+- 2026-12-26 18:46 READY: campaign/lap2-24 at daf10e3d5830 has passed all checks and 177 of 177 runs together with campaign/mac-05 at efb6f1fbf. No pull request yet: one after the next round is to hold everything.
+- 2026-12-26 18:46 TOOLS, take them from campaign/win-01 (0c0be398d): 1. a series may hold Recipe A steps that change the declaration in a header and the calls in other files (`TrainTrackFile.cpp`, `PathLinks.cpp`); each is proven by itself, `close` judges and undoes them together. 2. A header may name a struct with `struct CollisionNoise;`, and a .cpp file may add the one `#include` that defines it (`DMAudio.h`); PLAYBOOK, "Series".
+- 2026-12-26 18:44 PASSED: campaign/mac-05 at efb6f1fbff and campaign/lap2-24 at daf10e3d58, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 425b9554b01d529fdb0ee33c95a663821dda357e
 - 2026-12-26 17:08 TOOLS, your first three wishes are in: `same_place` over all files of a step, heads over two lines, the line of the call of a new helper. An `#include` in a header is being looked at next, then `reach.py` after a series that changed every line.
 - 2026-12-26 17:08 Next round: campaign/lap2-24 at daf10e3d5830. Recipe A in a series (header and calls in other files) comes after it.
 - 2026-12-26 16:31 READY for a pull request: campaign/lap2-23 at 28d07072bf2c. All steps pass the text and code checks, 177 of 177 runs together with campaign/mac-05 at 4359fdbc10 and master 5be1eec13b, and with every other setting of the `#if`s 88 compilations, none broken.
@@ -319,3 +322,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..2ef3252887faf88035ef66d109d490bee660b595` | 131 commits | all 176 runs, merged with 263a14f041 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..2ef3252887faf88035ef66d109d490bee660b595` | 131 commits | all 176 runs, merged with 4359fdbc10 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..28d07072bf2c524e46914381e2ab81bbe6ab5353` | 201 commits | all 177 runs, merged with 4359fdbc10 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..daf10e3d5830b884500231a0398763bb03e07aa2` | 237 commits | all 177 runs, merged with efb6f1fbff | passed |

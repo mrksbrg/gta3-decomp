@@ -99,6 +99,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-26 18:46 READY: campaign/mac-05 at efb6f1fbf has passed all checks and 177 of 177 runs together with campaign/lap2-24. No pull request yet: one after the next round is to hold everything. The next round takes d4260dfec.
+- 2026-12-26 18:44 PASSED: campaign/mac-05 at efb6f1fbff and campaign/lap2-24 at daf10e3d58, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 425b9554b01d529fdb0ee33c95a663821dda357e
 - 2026-12-26 17:08 `FrameUpdate.cpp`, `copies`: answered, in the tools now. A value that every caller sets first may be set in the helper; reading it before that is refused.
 - 2026-12-26 17:08 `Skidmarks.cpp`: a getter such as `GetForward().x` may be an argument of a packed struct, and the prototype may name its parameters differently. Tried: `CSkidmarks::RegisterOne` with one struct for the direction and one for the two flags goes to 10.00, proven by replayed lines.
 - 2026-12-26 17:08 Phrase tables (proposal mac-01) are Recipe T now, `phrases.py`, see the PLAYBOOK for the form of the table. It compares every sound, model and random number and plants three faults in every row. Commit with `--recipe T`; one function per commit. Tried on `GetWhiteDockerMaleTalkSfx`: accepted.
@@ -1579,3 +1581,8 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `927ed5e993ae34ec8532ae96618b2953358d77d1` | refactor(Script4Commands900): split src/control/Script4Commands900Cases.cpp off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..4359fdbc10a103c463c55b977a7eea8c527d4402` | 136 commits | all 176 runs, merged with 2ef3252887 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..4359fdbc10a103c463c55b977a7eea8c527d4402` | 136 commits | all 177 runs, merged with 28d07072bf | passed |
+| `83a2b7e03368142e630ddf99e12c4ad053f84c36` | refactor(AudioLogicVehicle): split src/audio/AudioLogicVehicleEngine.cpp, src/audio/AudioLogicVehicleOneShots.cpp, src/audio/AudioLogicVehicleSettings.h, src/audio/AudioLogicVehicleSignals.cpp off | identical code | passed |
+| `8ee3ae453cb7ac5dd4e8d46040397cd299f8169c` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessLoopingScriptObject | identical code | passed |
+| `3b7be50b9a53333c08cf4505ec707cd201c49014` | refactor(screendroplets): simplify RenderIndexedPrimitive_UV2 | identical code | passed |
+| `259c7d7c35023a58c92b11a43a5e46278d7060c7` | refactor(StreamPlayback): simplify CStream::Update | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..efb6f1fbff8332231b60a8a77d34db968bcbf88f` | 163 commits | all 177 runs, merged with daf10e3d58 | passed |
