@@ -367,6 +367,7 @@ public:
 	int8 AddHospitalRestart();
 	int8 AddPoliceRestart();
 	int8 ProcessCommands400To499(int32);
+	int8 SwitchRoadsOff();
 	int8 ProcessCommands500To599(int32);
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);

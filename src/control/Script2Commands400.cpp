@@ -60,6 +60,31 @@ KeepPlayerSafeForNow()
 		CTheScripts::DelayMakingPlayerUnsafeThisTime--;
 }
 
+int8 CRunningScript::SwitchRoadsOff()
+{
+	CollectParameters(&m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	if (infX > supX) {
+		infX = *(float*)&ScriptParams[3];
+		supX = *(float*)&ScriptParams[0];
+	}
+	if (infY > supY) {
+		infY = *(float*)&ScriptParams[4];
+		supY = *(float*)&ScriptParams[1];
+	}
+	if (infZ > supZ) {
+		infZ = *(float*)&ScriptParams[5];
+		supZ = *(float*)&ScriptParams[2];
+	}
+	ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, true);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -713,29 +738,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_SWITCH_ROADS_OFF:
-	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
-		}
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
-		}
-		ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, true);
-		return 0;
-	}
+		return SwitchRoadsOff();
 	case COMMAND_GET_NUMBER_OF_PASSENGERS:
 	{
 		CollectParameters(&m_nIp, 1);
