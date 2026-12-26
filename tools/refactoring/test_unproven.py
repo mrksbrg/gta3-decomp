@@ -43,7 +43,7 @@ class Repository(unittest.TestCase):
             remove(path)
         self.addCleanup(shutil.rmtree, self.repo, onerror=writable)
         for p in (mock.patch.object(guard, "REPO", self.repo), mock.patch.object(unproven, "LIST", os.path.join(self.repo, "list.csv")),
-                  mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md"))):
+                  mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md")), mock.patch.object(unproven, "FOUND", os.path.join(self.repo, "found.csv"))):
             p.start()
             self.addCleanup(p.stop)
         self.git("init", "-q")
@@ -76,6 +76,29 @@ class TheList(Repository):
     def test_other_evidence_is_not_on_it(self):
         self.commit(NEW, "a step\n\nRecipe: E\nEvidence: replayed lines, 3 changed\nNot proven: x\n")
         self.assertEqual([], unproven.collect(["HEAD"]))
+
+    def test_a_step_whose_lane_could_not_know(self):
+        """It promised the same machine code, and a round found another one."""
+        pending = "a step\n\nRecipe: E\nEvidence: identical code, pending\nLane: mac\n"
+        c = self.commit(NEW, pending)
+        self.assertEqual([], unproven.collect(["HEAD"]))
+        fine = ([], "1 of 3 lines executed by no known run", [])
+        for switch, judged in ((False, fine), (True, (["an unset variable"], "", [])), (True, ([], "why", ["logic.py cannot follow it"]))):
+            with mock.patch.object(unproven, "SWITCH", switch), mock.patch.object(unproven, "judge", lambda *a: judged):
+                self.assertEqual("", unproven.found(c))
+        self.assertEqual({}, unproven.of_rounds())
+        with mock.patch.object(unproven, "judge", lambda *a: fine):
+            self.assertEqual([fine[1]] * 2, [unproven.found(c), unproven.found(c)])
+        (row,) = unproven.collect(["HEAD"])
+        self.assertEqual((c, "mac", fine[1], "1"), tuple(row[k] for k in ("commit", "lane", "why", "without_a_run")))
+        self.assertEqual([], unproven.collect(["HEAD^"]))
+        self.git("revert", "--no-edit", c)
+        self.assertEqual([], unproven.collect(["HEAD"]))
+        for more in ("Evidence: identical code\n", "Evidence: replayed lines, 3 changed\n"):  # its lane had the compiler
+            other = self.commit(NEW, "a step\n\nRecipe: E\n" + more)
+            with mock.patch.object(unproven, "judge", lambda *a: fine):
+                self.assertEqual("", unproven.found(other), more)
+            self.git("revert", "--no-edit", other)
 
     def test_a_later_step_in_the_way(self):
         self.commit(NEW, message())

@@ -21,6 +21,10 @@ Never with this evidence: a file that the played build leaves empty (no replay a
 never-compiled code (Recipe N), and Recipe H. Recipe A only if argmap.py finds every argument in its old place, at every call,
 also between the #ifs of other platforms; parameters of one type that stand beside each other are read by eye as well.
 
+A lane without the compiler commits "Evidence: identical code, pending", and may be wrong about that. If a round finds other
+machine code, and the step passes everything above with nothing to read by eye, it stays as well: found() notes it in
+not-proven-found.csv, and it is on the list like the others.
+
 Only the owner turns the switch on or off. It counts where the steps are checked: a round refuses every such step while it is
 off on the shared branch, whatever the lane had.
 """
@@ -44,6 +48,7 @@ READ = "Read-by-eye: "
 RECIPES = set("EPGDCMSAT")  # T exists only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
+FOUND = os.path.join(DOCS, "not-proven-found.csv")  # commit,why: steps of which only a round could tell that nothing proves them
 COLUMNS = "risk,commit,date,lane,recipe,file,functions,lines,without_a_run,why,read_by_eye,undo".split(",")
 MAIN = "origin/master"
 ASKS = "logic.py cannot follow this step, or the order of two calls is not to be seen. Read old and new beside each other, then " \
@@ -86,6 +91,9 @@ def judge(files, base="HEAD", tip=None, recipe="E"):
     if recipe == "A":
         import argmap
         moved, twins = argmap.check(files, base, tip)
+        if problems and not moved:
+            problems, unset = argmap.without_unset(problems, *argmap.texts_of(files, base, tip))
+            twins = twins + unset
         problems += moved
         jumps += twins
     if problems:
@@ -137,6 +145,32 @@ def refused(commit):
     return "logic.py cannot follow it, and it has no line \"%s\"" % READ.strip() if read and not field(READ, text) else ""
 
 
+def of_rounds():
+    """{commit: why nothing proves it} of the steps that found() has noted"""
+    if not os.path.exists(FOUND):
+        return {}
+    with open(FOUND, encoding="utf-8", newline="") as f:
+        return {r["commit"]: r["why"] for r in csv.DictReader(f)}
+
+
+def found(commit):
+    """May a step that promised the same machine code, and does not have it, stay as one that nothing proves? Then why, otherwise "".
+    Only if its lane could not know: with the compiler at hand step.py has decided it."""
+    import identical
+    if not SWITCH or identical.PENDING not in identical.message(commit):
+        return ""
+    files = guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src").split()
+    problems, why, read = judge(files, commit + "^", commit, field("Recipe: ", guard.git("log", "-1", "--format=%B", commit) or ""))
+    if problems or read:
+        return ""
+    if commit not in of_rounds():
+        new = not os.path.exists(FOUND)
+        with open(FOUND, "a", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerows(([["commit", "why"]] if new else []) + [[commit, why]])
+    return why
+
+
 # ---------------------------------------------------------------------------
 # the list, and the guide for playing by hand
 
@@ -167,7 +201,7 @@ def risk(row):
 def row_of(commit, tip):
     text = guard.git("log", "-1", "--format=%cs%n%B", commit)
     files = guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src").split()
-    why, units = field(EVIDENCE, text), [f for f in files if f.endswith(".cpp")] or files
+    why, units = field(EVIDENCE, text) or of_rounds().get(commit, ""), [f for f in files if f.endswith(".cpp")] or files
     bare = re.search(r"(\d+) of (\d+) lines executed by no", why)
     lines = re.search(r"\d+ of (\d+) lines", why)
     row = dict(commit=commit, date=text.split("\n")[0], lane=field("Lane: ", text), recipe=field("Recipe: ", text), file=" ".join(units),
@@ -181,7 +215,9 @@ def collect(tips):
     out = collections.OrderedDict()
     for tip in tips:
         found = (guard.git("log", "--no-merges", "--format=%H", "--grep=^" + EVIDENCE, tip, "--", "src") or "").split()
-        gone = guard.reverted(found[-1] + ".." + tip) if found else set()
+        found += [c for c in of_rounds() if c not in found and guard.git("merge-base", "--is-ancestor", c, tip) is not None]
+        first = guard.git("merge-base", "--octopus", *found).strip() if found else ""
+        gone = guard.reverted(first + ".." + tip) if found else set()
         for c in found:
             if c not in gone and c not in out:
                 out[c] = row_of(c, tip)
