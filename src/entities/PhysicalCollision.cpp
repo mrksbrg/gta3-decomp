@@ -163,31 +163,39 @@ MayHitSomething(CPhysical *physical, CPed *ped)
 	   IsPlayer(physical, ped);
 }
 
+// How far something moves in a time step, squared, and how long that time step is
+struct TimedMove
+{
+	float distSq;
+	float timeStep;
+};
+
+static void
+DivideStep(const TimedMove &move, float longestMove, int8 &n, float &step)
+{
+	float distSq = move.distSq;
+	if(distSq >= sq(longestMove)){
+		n = NUMSTEPS(longestMove);
+		step = move.timeStep / n;
+	}
+}
+
 static void
 DivideStepOfObject(CPhysical *physical, float distSq, float savedTimeStep, int8 &n, float &step)
 {
 	int responsecase = ((CObject*)physical)->m_nSpecialCollisionResponseCases;
 	if(responsecase == COLLRESPONSE_LAMPOST){
 		SetLamppostDistSq(physical, distSq);
-		if(distSq >= sq(0.3f)){
-			n = NUMSTEPS(0.3f);
-			step = savedTimeStep / n;
-		}
+		DivideStep({ distSq, savedTimeStep }, 0.3f, n, step);
 	}else if(responsecase == COLLRESPONSE_UNKNOWN5){
 		if(distSq >= 0.009f){
 			n = NUMSTEPS(0.09f);
 			step = savedTimeStep / n;
 		}
 	}else if(IsLightThing(responsecase)){
-		if(distSq >= sq(0.15f)){
-			n = NUMSTEPS(0.15f);
-			step = savedTimeStep / n;
-		}
+		DivideStep({ distSq, savedTimeStep }, 0.15f, n, step);
 	}else{
-		if(distSq >= sq(0.3f)){
-			n = NUMSTEPS(0.3f);
-			step = savedTimeStep / n;
-		}
+		DivideStep({ distSq, savedTimeStep }, 0.3f, n, step);
 	}
 }
 
