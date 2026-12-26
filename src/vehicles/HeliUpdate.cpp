@@ -255,6 +255,20 @@ AddHeliDebris(const CVector &pos, CRGBA *colors, int &nFrameGen)
 	}
 }
 
+static void
+SpawnPoliceHeli(void)
+{
+	CHeli::NumRandomHelis++;
+	CHeli *heli = CHeli::GenerateHeli(false);
+	heli->m_heliType = HELI_TYPE_RANDOM;
+	if(CHeli::pHelis[HELI_RANDOM0] == nil)
+		CHeli::pHelis[HELI_RANDOM0] = heli;
+	else if(CHeli::pHelis[HELI_RANDOM1] == nil)
+		CHeli::pHelis[HELI_RANDOM1] = heli;
+	else
+		assert(0 && "too many helis");
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -270,15 +284,7 @@ CHeli::UpdateHelis(void)
 		// Spawn a police heli
 		TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
 		if(NumRandomHelis < numHelisRequired){
-			NumRandomHelis++;
-			CHeli *heli = GenerateHeli(false);
-			heli->m_heliType = HELI_TYPE_RANDOM;
-			if(pHelis[HELI_RANDOM0] == nil)
-				pHelis[HELI_RANDOM0] = heli;
-			else if(pHelis[HELI_RANDOM1] == nil)
-				pHelis[HELI_RANDOM1] = heli;
-			else
-				assert(0 && "too many helis");
+			SpawnPoliceHeli();
 		}
 	}
 
