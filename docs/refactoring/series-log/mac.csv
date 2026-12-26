@@ -155,4 +155,4 @@ mac-153,src/renderer/WaterLevelRender.cpp,smell Excess Number of Function Argume
 mac-154,src/renderer/WaterLevelWaves.cpp,smell Excess Number of Function Arguments,2026-12-26 19:44,939d5e86dd,9.68,0,2026-12-26 19:45,c0ba1f2bbf,9.68,undone
 mac-155,src/audio/AudioLogicPedTalkWorker.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 20:57,f6827c7392,9.38,5,2026-12-26 21:00,6f0810661c,10.0,kept
 mac-156,src/audio/AudioLogicPedTalkDistrict.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:00,6f632c9d7a,8.54,4,2026-12-26 21:02,d883b970d2,9.68,kept
-mac-157,src/audio/AudioLogicPedTalkGang.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:02,e6acc24a24,7.81,,,,,open
+mac-157,src/audio/AudioLogicPedTalkGang.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:02,e6acc24a24,7.81,1,2026-12-26 21:02,976d85023d,7.81,undone
