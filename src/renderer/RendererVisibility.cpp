@@ -155,6 +155,24 @@ SetupLoadedEntity(CEntity *ent, CSimpleModelInfo *mi, RpAtomic *a, float dist)
 	return VIS_VISIBLE;
 }
 
+static int32
+SetupFadingEntity(CEntity *ent, CSimpleModelInfo *mi, RpAtomic *a, float dist)
+{
+	SetEntityGeometry(ent, a);
+	mi->IncreaseAlpha();
+	if(IsInvisible(ent))
+		return VIS_INVISIBLE;
+
+	if(!ent->GetIsOnScreen()){
+		mi->m_alpha = 255;
+		return VIS_OFFSCREEN;
+	}else{
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = true;
+		return VIS_OFFSCREEN;	// Why this?
+	}
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -221,19 +239,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		return VIS_INVISIBLE;
 	}
 
-	SetEntityGeometry(ent, a);
-	mi->IncreaseAlpha();
-	if(IsInvisible(ent))
-		return VIS_INVISIBLE;
-
-	if(!ent->GetIsOnScreen()){
-		mi->m_alpha = 255;
-		return VIS_OFFSCREEN;
-	}else{
-		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-		ent->bDistanceFade = true;
-		return VIS_OFFSCREEN;	// Why this?
-	}
+	return SetupFadingEntity(ent, mi, a, dist);
 }
 
 static bool
