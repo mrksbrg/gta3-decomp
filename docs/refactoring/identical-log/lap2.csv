@@ -2874,3 +2874,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::GetNearestDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs
 2026-12-26,,E,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: BeRunOver is new; CPed::KillPedWithCar differs; CPed::KillPedWithCar is gone
 2026-12-26,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs
+2026-12-26,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs; CWeapon::DoBulletImpact is new; CGeneral::GetRandomNumberInRange is gone; __real@3ecccccd is new and 1 more

@@ -324,6 +324,16 @@ KnockOverWhenShot(CPed *victimPed, const CVector2D &posOffset, int32 localDir)
 	victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
 }
 
+static void
+RaiseSmokeNear(CVector smokePos)
+{
+	smokePos.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+	smokePos.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+	smokePos.z += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+
+	CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -410,11 +420,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				    CVector smokePos = point->point;
 #endif // !FIX_BUGS
 
-					smokePos.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-					smokePos.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-					smokePos.z += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-
-					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+					RaiseSmokeNear(smokePos);
 
 					break;
 				}
