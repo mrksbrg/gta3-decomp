@@ -3029,3 +3029,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedKillObjective.cpp:627 is outside functions and no plain declaration: struct TargetDistances
 2026-12-26,,D,CPathFind::SwitchRoadsOffInArea,src/control/PathSwitch.cpp,refused,19.44.35230,d06a7ceb3560,src/control/PathSwitch.cpp:64 is outside functions and no plain declaration: struct SwitchedArea
 2026-12-26,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/WeaponCar.cpp:232 is outside functions and no plain declaration: struct ShotFromCar
+2026-12-26,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/WeaponMelee.cpp:206 is outside functions and no plain declaration: struct MeleeBlow

@@ -202,6 +202,29 @@ IsPlayingSecondAttack(CEntity *shooter, CWeaponInfo *info)
 	return anim2Playing;
 }
 
+// What a ped is hit with, and from where
+struct MeleeBlow
+{
+	CWeaponInfo *info;
+	bool isBat;
+	bool anim2Playing;
+	int32 localDir;
+};
+
+static void
+HurtVictim(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &blow)
+{
+	if ( !victimPed->DyingOrDead() )
+		victimPed->ReactToAttack(shooterPed);
+
+	DefendFromMelee(victimPed, blow.localDir, blow.isBat);
+
+	if ( !victimPed->DyingOrDead() )
+	{
+		InflictMeleeDamage(weapon, blow.info, shooterPed, victimPed, blow.isBat, blow.anim2Playing, blow.localDir);
+	}
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -256,15 +279,8 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 		bool isBat = m_eWeaponType == WEAPONTYPE_BASEBALLBAT;
 
-		if ( !victimPed->DyingOrDead() )
-			victimPed->ReactToAttack(shooterPed);
+		HurtVictim(this, shooterPed, victimPed, { info, isBat, anim2Playing, localDir });
 
-		DefendFromMelee(victimPed, localDir, isBat);
-
-		if ( !victimPed->DyingOrDead() )
-		{
-			InflictMeleeDamage(this, info, shooterPed, victimPed, isBat, anim2Playing, localDir);
-		}
 
 		AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
 
