@@ -1378,6 +1378,19 @@ SetTrainDoorSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
 	Vol = audio->m_anRandomTable[1] % 20 + VEHICLE_ONE_SHOT_TRAIN_DOOR_VOLUME;
 }
 
+static void
+SetVehicleHitSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex % ARRAY_SIZE(audio->m_anRandomTable)] % 6 + SFX_BULLET_CAR_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 34;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 5);
+	SetPriorityAndRange(audio, 7, 0.0f, VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST);
+	Vol = audio->m_anRandomTable[3] % 20 + VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_VOLUME;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1451,14 +1464,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_WEAPON_HIT_VEHICLE:
-			m_sQueueSample.m_nSampleIndex = m_anRandomTable[m_sQueueSample.m_nEntityIndex % ARRAY_SIZE(m_anRandomTable)] % 6 + SFX_BULLET_CAR_1;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 34;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-			SetPriorityAndRange(this, 7, 0.0f, VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST);
-			maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST);
-			Vol = m_anRandomTable[3] % 20 + VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_VOLUME;
+			SetVehicleHitSound(this, Vol, maxDist);
 			break;
 		case SOUND_BOMB_TIMED_ACTIVATED:
 		case SOUND_55:
