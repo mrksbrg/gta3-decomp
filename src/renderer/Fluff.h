@@ -61,6 +61,7 @@ public:
 	void Update();
 	void LoadNextMessage();
 	void Render();
+	void RenderColumn(int i, uint8 r, uint8 g, uint8 b);
 };
 
 class CTowerClock
