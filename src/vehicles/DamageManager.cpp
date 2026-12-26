@@ -73,6 +73,40 @@ HitBonnet(CDamageManager *manager, uint8 subComp, float damage)
 	manager->ProgressDoorDamage(subComp);
 }
 
+// The part that is hit, and which one of its kind it is
+struct HitComponent
+{
+	tComponent component;
+	tComponentGroup group;
+	uint8 subComp;
+};
+
+static void
+BreakComponent(CDamageManager *manager, const HitComponent &hit, float damage)
+{
+	switch(hit.group){
+	case COMPGROUP_WHEEL:
+		manager->ProgressWheelDamage(hit.subComp);
+		break;
+	case COMPGROUP_DOOR:
+	case COMPGROUP_BOOT:
+		manager->ProgressDoorDamage(hit.subComp);
+		break;
+	case COMPGROUP_BONNET:
+		HitBonnet(manager, hit.subComp, damage);
+		break;
+	case COMPGROUP_PANEL:
+		// so windscreen is a light?
+		manager->SetLightStatus((eLights)hit.subComp, 1);
+		// fall through
+	case COMPGROUP_BUMPER:
+		DamageEngineBehindPanel(manager, hit.component, damage);
+		manager->ProgressPanelDamage(hit.subComp);
+		break;
+	default: break;
+	}
+}
+
 bool
 CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 {
@@ -82,27 +116,7 @@ CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 	GetComponentGroup(component, &group, &subComp);
 	damage *= G_aComponentDamage[group];
 	if(damage > 150.0f){
-		switch(group){
-		case COMPGROUP_WHEEL:
-			ProgressWheelDamage(subComp);
-			break;
-		case COMPGROUP_DOOR:
-		case COMPGROUP_BOOT:
-			ProgressDoorDamage(subComp);
-			break;
-		case COMPGROUP_BONNET:
-			HitBonnet(this, subComp, damage);
-			break;
-		case COMPGROUP_PANEL:
-			// so windscreen is a light?
-			SetLightStatus((eLights)subComp, 1);
-			// fall through
-		case COMPGROUP_BUMPER:
-			DamageEngineBehindPanel(this, component, damage);
-			ProgressPanelDamage(subComp);
-			break;
-		default: break;
-		}
+		BreakComponent(this, { component, group, subComp }, damage);
 		return true;
 	}
 	return false;
