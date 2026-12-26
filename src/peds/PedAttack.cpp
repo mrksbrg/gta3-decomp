@@ -461,13 +461,44 @@ BreaksOffAttack(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, bool attackSh
 }
 #endif
 
+static void
+RepeatOrFinishAttack(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
+{
+	float weaponAnimTime;
+	float animLoopEnd;
+
+	animLoopEnd = GetAnimLoopEnd(weaponAnimAssoc, ourWeapon);
+
+	weaponAnimTime = weaponAnimAssoc->currentTime;
+
+	// Anim loop end, either start the loop again or finish the attack
+	if (IsAtEndOfAttackAnim(weaponAnimAssoc, weaponAnimTime, animLoopEnd, ourWeapon)) {
+
+		if (KeepsAttacking(ped, weaponAnimAssoc, weaponAnimTime, animLoopEnd)) {
+
+			RepeatAttackAnim(ped, weaponAnimAssoc, ourWeapon);
+#ifdef VC_PED_PORTS
+		} else if (KeepsAimingAtTarget(ped)) {
+			weaponAnimAssoc->SetCurrentTime(ourWeapon->m_fAnimLoopEnd);
+			weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
+			ped->SetPointGunAt(ped->m_pPointGunAt);
+#endif
+#ifdef FREE_CAM
+		} else if (IsAimingFreely(ped)) {
+			AimFreely((CPlayerPed*)ped);
+#endif
+		} else {
+			FinishShooting(ped, weaponAnimAssoc, ourWeapon);
+		}
+	}
+}
+
 void
 CPed::Attack(void)
 {
 	CAnimBlendAssociation *weaponAnimAssoc;
 	int32 weaponAnim;
 	float weaponAnimTime;
-	float animLoopEnd;
 	CWeaponInfo *ourWeapon;
 	bool attackShouldContinue;
 	AnimationId reloadAnim;
@@ -523,30 +554,7 @@ CPed::Attack(void)
 	if (BreaksOffAttack(this, weaponAnimAssoc, attackShouldContinue))
 		return;
 #endif
-	animLoopEnd = GetAnimLoopEnd(weaponAnimAssoc, ourWeapon);
-
-	weaponAnimTime = weaponAnimAssoc->currentTime;
-
-	// Anim loop end, either start the loop again or finish the attack
-	if (IsAtEndOfAttackAnim(weaponAnimAssoc, weaponAnimTime, animLoopEnd, ourWeapon)) {
-
-		if (KeepsAttacking(this, weaponAnimAssoc, weaponAnimTime, animLoopEnd)) {
-
-			RepeatAttackAnim(this, weaponAnimAssoc, ourWeapon);
-#ifdef VC_PED_PORTS
-		} else if (KeepsAimingAtTarget(this)) {
-			weaponAnimAssoc->SetCurrentTime(ourWeapon->m_fAnimLoopEnd);
-			weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
-			SetPointGunAt(m_pPointGunAt);
-#endif
-#ifdef FREE_CAM
-		} else if (IsAimingFreely(this)) {
-			AimFreely((CPlayerPed*)this);
-#endif
-		} else {
-			FinishShooting(this, weaponAnimAssoc, ourWeapon);
-		}
-	}
+	RepeatOrFinishAttack(this, weaponAnimAssoc, ourWeapon);
 	StopAttackAfterFiring(weaponAnimAssoc, delayBetweenAnimAndFire, attackShouldContinue);
 
 	bIsAttacking = attackShouldContinue;
