@@ -354,6 +354,7 @@ public:
 	int8 IsPlayerInCar();
 	int8 LaunchMission();
 	int8 IsPlayerInModel();
+	int8 IsCharInAnyCar();
 	int8 ProcessCommands300To399(int32);
 	int8 SetObjectHeading();
 	int8 AddBlipForCar();

@@ -129,6 +129,14 @@ int8 CRunningScript::IsPlayerInModel()
 	return 0;
 }
 
+int8 CRunningScript::IsCharInAnyCar()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	UpdateCompareFlag(pPed->bInVehicle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -277,12 +285,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_IS_PLAYER_IN_MODEL:
 		return IsPlayerInModel();
 	case COMMAND_IS_CHAR_IN_ANY_CAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(pPed->bInVehicle);
-		return 0;
-	}
+		return IsCharInAnyCar();
 	case COMMAND_IS_PLAYER_IN_ANY_CAR:
 	{
 		CollectParameters(&m_nIp, 1);
