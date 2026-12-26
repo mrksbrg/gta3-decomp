@@ -39,15 +39,9 @@ IsPlayerOutsideCar()
 	return IsLeavingCar(State);
 }
 
-bool8
-cMusicManager::PlayerInCar()
+static bool8
+HasPlayerVehicleRadio()
 {
-	if(IsPlayerOutsideCar())
-		return FALSE;
-
-	if (!FindPlayerVehicle())
-		return TRUE;
-
 	if (FindPlayerVehicle()->GetStatus() == STATUS_WRECKED)
 		return FALSE;
 
@@ -62,6 +56,18 @@ cMusicManager::PlayerInCar()
 	case MI_GHOST: return FALSE;
 	default: return TRUE;
 	}
+}
+
+bool8
+cMusicManager::PlayerInCar()
+{
+	if(IsPlayerOutsideCar())
+		return FALSE;
+
+	if (!FindPlayerVehicle())
+		return TRUE;
+
+	return HasPlayerVehicleRadio();
 }
 
 static bool
