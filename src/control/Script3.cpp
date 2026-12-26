@@ -214,6 +214,16 @@ int8 CRunningScript::IsCarArmedWithAnyBomb()
 	return 0;
 }
 
+int8 CRunningScript::SetTaxiLights()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
+	((CAutomobile*)pVehicle)->SetTaxiLight(ScriptParams[1] != 0);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -338,14 +348,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CPickups::RemovePickUp(ScriptParams[0]);
 		return 0;
 	case COMMAND_SET_TAXI_LIGHTS:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
-		((CAutomobile*)pVehicle)->SetTaxiLight(ScriptParams[1] != 0);
-		return 0;
-	}
+		return SetTaxiLights();
 	case COMMAND_PRINT_BIG_Q:
 	{
 		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
