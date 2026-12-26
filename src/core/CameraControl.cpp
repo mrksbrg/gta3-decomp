@@ -786,6 +786,17 @@ ProcessObbeCam(CCamera *cam, bool &canUseObbeCam, bool &switchByJumpCut)
 	}
 }
 
+static void
+CheckJumpCutInBombShop(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
+{
+	if(cam->m_bPlayerIsInGarage && cam->pToGarageWeAreIn){
+		if(IsBombShop(cam->pToGarageWeAreIn)){
+			if(NeedsJumpCutForIceCreamVan(cam, ReqMode))
+				switchByJumpCut = true;
+		}
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1320,12 +1331,7 @@ CCamera::CamControl(void)
 
 		if(ReqMode != Cams[ActiveCam].Mode && Cams[ActiveCam].CamTargetEntity == nil)
 			switchByJumpCut = true;
-		if(m_bPlayerIsInGarage && pToGarageWeAreIn){
-			if(IsBombShop(pToGarageWeAreIn)){
-				if(NeedsJumpCutForIceCreamVan(this, ReqMode))
-					switchByJumpCut = true;
-			}
-		}
+		CheckJumpCutInBombShop(this, ReqMode, switchByJumpCut);
 #ifdef GTA_SCENE_EDIT
 		if(CSceneEdit::m_bEditOn)
 			ReqMode = CCam::MODE_EDITOR;
