@@ -1391,6 +1391,17 @@ SetVehicleHitSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
 	Vol = audio->m_anRandomTable[3] % 20 + VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_VOLUME;
 }
 
+static void
+SetFastHydraulicsSound(cAudioManager *audio, int16 event, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nFrequency = FindHydraulicFrequency(event);
+	audio->m_sQueueSample.m_nSampleIndex = SFX_SUSPENSION_FAST_MOVE;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 51;
+	maxDist = SetHydraulicsSample(audio);
+	Vol = audio->m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1497,12 +1508,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			break;
 		case SOUND_CAR_HYDRAULIC_1:
 		case SOUND_CAR_HYDRAULIC_2:
-			m_sQueueSample.m_nFrequency = FindHydraulicFrequency(event);
-			m_sQueueSample.m_nSampleIndex = SFX_SUSPENSION_FAST_MOVE;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 51;
-			maxDist = SetHydraulicsSample(this);
-			Vol = m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+			SetFastHydraulicsSound(this, event, Vol, maxDist);
 			break;
 		case SOUND_CAR_HYDRAULIC_3:
 			SetSampleAndFrequency(this, SFX_SUSPENSION_SLOW_MOVE_LOOP, 86);
