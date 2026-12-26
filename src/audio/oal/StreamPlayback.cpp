@@ -401,6 +401,20 @@ HasBuffersToRefill(bool active, ALint processed)
 	return active && processed;
 }
 
+static void
+UnqueueProcessedBuffers(ALuint *sources, bool active, ALint *buffersProcessed, std::queue<std::pair<ALuint, ALuint>> &tempFillBuffer)
+{
+	while ( buffersProcessed[0]-- )
+	{
+		ALuint buffer[2];
+				
+		alSourceUnqueueBuffers(sources[0], 1, &buffer[0]);
+		alSourceUnqueueBuffers(sources[1], 1, &buffer[1]);
+
+		KeepBufferToRefill(active, buffer, tempFillBuffer);
+	}
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -466,15 +480,7 @@ void CStream::Update()
 		{
 			static std::queue<std::pair<ALuint, ALuint>> tempFillBuffer;
 
-			while ( buffersProcessed[0]-- )
-			{
-				ALuint buffer[2];
-				
-				alSourceUnqueueBuffers(m_pAlSources[0], 1, &buffer[0]);
-				alSourceUnqueueBuffers(m_pAlSources[1], 1, &buffer[1]);
-
-				KeepBufferToRefill(m_bActive, buffer, tempFillBuffer);
-			}
+			UnqueueProcessedBuffers(m_pAlSources, m_bActive, buffersProcessed, tempFillBuffer);
 
 			if (HasBuffersToRefill(m_bActive, buffersProcessed[1]))
 			{
