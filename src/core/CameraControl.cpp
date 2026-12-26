@@ -622,6 +622,28 @@ StartTransitionOfScript(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static void
+StartArrestCam(CCamera *camera, int16 &ReqMode)
+{
+	if(camera->m_uiTransitionState)
+		ReqMode = camera->Cams[camera->ActiveCam].Mode;
+	else{
+		bool valid;
+		if(camera->pTargetEntity->IsPed()){
+			// How can this happen if arrest cam is only done in cars?
+			camera->Cams[(camera->ActiveCam+1)%2].ResetStatics = true;
+			valid = camera->Cams[(camera->ActiveCam+1)%2].ProcessArrestCamOne();
+			ReqMode = CCam::MODE_ARRESTCAM_ONE;
+		}else{
+			camera->Cams[(camera->ActiveCam+1)%2].ResetStatics = true;
+			valid = camera->Cams[(camera->ActiveCam+1)%2].ProcessArrestCamTwo();
+			ReqMode = CCam::MODE_ARRESTCAM_TWO;
+		}
+		if(!valid)
+			ReqMode = camera->Cams[camera->ActiveCam].Mode;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1081,23 +1103,7 @@ CCamera::CamControl(void)
 		startArrestCam = false;
 	LastPedState = PLAYER->GetPedState();
 	if(startArrestCam){
-		if(m_uiTransitionState)
-			ReqMode = Cams[ActiveCam].Mode;
-		else{
-			bool valid;
-			if(pTargetEntity->IsPed()){
-				// How can this happen if arrest cam is only done in cars?
-				Cams[(ActiveCam+1)%2].ResetStatics = true;
-				valid = Cams[(ActiveCam+1)%2].ProcessArrestCamOne();
-				ReqMode = CCam::MODE_ARRESTCAM_ONE;
-			}else{
-				Cams[(ActiveCam+1)%2].ResetStatics = true;
-				valid = Cams[(ActiveCam+1)%2].ProcessArrestCamTwo();
-				ReqMode = CCam::MODE_ARRESTCAM_TWO;
-			}
-			if(!valid)
-				ReqMode = Cams[ActiveCam].Mode;
-		}
+		StartArrestCam(this, ReqMode);
 	}
 	ThePickedArrestMode = ReqMode;
 	if(PLAYER->GetPedState() == PED_ARRESTED)
