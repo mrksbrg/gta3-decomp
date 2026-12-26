@@ -543,4 +543,4 @@ lap2-541,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage has seve
 lap2-542,src/peds/PedAttack.cpp,smell smell RepeatAttackAnim has two nested blocks,2026-12-26 05:38,d01daad3e2,8.94,1,2026-12-26 05:39,8677f5035d,9.08,kept
 lap2-543,src/entities/PhysicalWallImpact.cpp,smell smell CPhysical::ApplyCollisionAlt has a complex condition,2026-12-26 05:40,d281a9092b,9.24,1,2026-12-26 05:41,c989e2cab1,9.53,kept
 lap2-544,src/objects/ParticleObjectAdd.cpp,smell smell CParticleObject::AddObject repeats the same three values in most cases,2026-12-26 05:42,39db85cc7d,8.51,1,2026-12-26 05:42,cc7670b4af,8.6,kept
-lap2-545,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective and two helpers have nested blocks,2026-12-26 05:46,c85613623c,7.18,,,,,open
+lap2-545,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective and two helpers have nested blocks,2026-12-26 05:46,c85613623c,7.18,5,2026-12-26 05:48,28aa574ed7,7.47,kept
