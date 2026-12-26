@@ -592,3 +592,4 @@ lap2-590,src/renderer/Fluff.cpp,smell smell CMovingThings::Update has a bumpy ro
 lap2-591,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup has a bumpy road,2026-12-26 09:59,9e17f91869,9.84,0,2026-12-26 09:59,9c37c8ab7a,9.84,undone
 lap2-592,src/control/PathSearch.cpp,smell smell CPathFind::FindNodeClosestToCoors is a complex method,2026-12-26 09:59,990d50bb9e,8.91,1,2026-12-26 09:59,d3a9423560,9.01,kept
 lap2-593,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup has a bumpy road,2026-12-26 10:02,fe9f6a6070,9.84,3,2026-12-26 10:02,f81cce34dd,10.0,kept
+lap2-594,src/renderer/HudDraw.cpp,smell smell CHud::Draw is a large method,2026-12-26 10:22,fe51200683,6.63,,,,,open
