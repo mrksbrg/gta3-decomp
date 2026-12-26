@@ -307,6 +307,14 @@ IsCrusherPart(uint32 id)
 		id == MI_CRUSHERLID;
 }
 
+static bool
+IsTowerGarageDoor(uint32 id)
+{
+	return id == MI_GARAGEDOOR25 ||
+		id == MI_GARAGEDOOR26 ||
+		id == MI_GARAGEDOOR27;
+}
+
 bool
 CGarages::IsModelIndexADoor(uint32 id)
 {
@@ -333,9 +341,7 @@ CGarages::IsModelIndexADoor(uint32 id)
 		id == MI_GARAGEDOOR22 ||
 		id == MI_GARAGEDOOR23 ||
 		id == MI_GARAGEDOOR24 ||
-		id == MI_GARAGEDOOR25 ||
-		id == MI_GARAGEDOOR26 ||
-		id == MI_GARAGEDOOR27 ||
+		IsTowerGarageDoor(id) ||
 		id == MI_GARAGEDOOR28 ||
 		id == MI_GARAGEDOOR29 ||
 		id == MI_GARAGEDOOR30 ||
