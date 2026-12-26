@@ -429,6 +429,16 @@ ShootPed(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &h
 	}
 }
 
+static void
+HitWall(CColPoint *point, CVector *source, const CVector2D &ahead)
+{
+	AddSparks(point, 16);
+
+	CVector smokePos = FindSmokePosition(point, source, ahead);
+
+	RaiseSmokeNear(smokePos);
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -459,11 +469,8 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 			{
 				case ENTITY_TYPE_BUILDING:
 				{
-					AddSparks(point, 16);
+					HitWall(point, source, ahead);
 
-					CVector smokePos = FindSmokePosition(point, source, ahead);
-
-					RaiseSmokeNear(smokePos);
 
 					break;
 				}
