@@ -204,22 +204,20 @@ cAudioManager::GetFiremanTalkSfx(uint16 sound)
 	return GetGenericMaleTalkSfx(sound);
 }
 
+static const tPedPhrase aAsianTaxiDriverPhrases[] = {
+	{ SOUND_PED_CAR_JACKED, SFX_ASIAN_TAXI_DRIVER_VOICE_1_CARJACKED_1, 7 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_ASIAN_TAXI_DRIVER_VOICE_1_DRIVER_ABUSE_1, 6 },
+};
+
 uint32
 cAudioManager::GetAsianTaxiDriverTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_ASIAN_TAXI_DRIVER_VOICE_1_CARJACKED_1, 7);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_ASIAN_TAXI_DRIVER_VOICE_1_DRIVER_ABUSE_1, 6);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aAsianTaxiDriverPhrases, ARRAY_SIZE(aAsianTaxiDriverPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
+	uint32 sfx = PickSample(this, *phrase, lastSfx);
 
 	return (SFX_ASIAN_TAXI_DRIVER_VOICE_2_DRIVER_ABUSE_1 - SFX_ASIAN_TAXI_DRIVER_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
