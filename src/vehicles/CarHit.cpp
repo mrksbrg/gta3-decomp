@@ -427,6 +427,17 @@ DamageBodywork(CAutomobile *car, uint16 damagedPiece, float impulse)
 	}
 }
 
+static bool
+SufferUnderFlippedCar(CAutomobile *car)
+{
+	if(IsOtherCarUpsideDown(car)){
+		if(IsProtectedFromUpsideDownDamage(car))
+			return false;
+		car->m_fHealth -= 4.0f*CTimer::GetTimeStep();
+	}
+	return true;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -442,11 +453,8 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		return;
 
 	// damage flipped over car
-	if(IsOtherCarUpsideDown(this)){
-		if(IsProtectedFromUpsideDownDamage(this))
-			return;
-		m_fHealth -= 4.0f*CTimer::GetTimeStep();
-	}
+	if(!SufferUnderFlippedCar(this))
+		return;
 
 	if(IsDamagedByImpulse(this, impulse)){
 		ReactToHitByPlayer(this, impulse);

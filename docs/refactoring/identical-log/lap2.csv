@@ -2854,3 +2854,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,D,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/GlassPane.cpp: CGlass::GeneratePanesForWindow differs
 2026-12-26,,D,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/GlassPane.cpp: CGlass::GeneratePanesForWindow differs
 2026-12-26,,D,DamageHitPiece,src/vehicles/CarHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CAutomobile::VehicleDamage,src/vehicles/CarHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarHit.cpp: CAutomobile::VehicleDamage differs
