@@ -183,6 +183,15 @@ int8 CRunningScript::DontRemoveObject()
 	return 0;
 }
 
+int8 CRunningScript::ClearCharThreatSearch()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	pPed->m_fearFlags = 0;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -802,13 +811,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_CLEAR_CHAR_THREAT_SEARCH:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->m_fearFlags = 0;
-		return 0;
-	}
+		return ClearCharThreatSearch();
 	case COMMAND_ACTIVATE_CRANE:
 	{
 		CollectParameters(&m_nIp, 10);
