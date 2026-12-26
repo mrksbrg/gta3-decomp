@@ -321,6 +321,17 @@ RidesOnVehicle(CPed *ped)
 	return false;
 }
 
+static bool
+CannotBeHitByCar(CPed *ped)
+{
+	if (ped->m_nPedState == PED_DEAD)
+		return true;
+
+	if (RidesOnVehicle(ped))
+		return true;
+	return false;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -336,10 +347,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		return;
 	}
 
-	if (m_nPedState == PED_DEAD)
-		return;
-
-	if (RidesOnVehicle(this))
+	if (CannotBeHitByCar(this))
 		return;
 
 	CVector distVec = GetPosition() - car->GetPosition();
