@@ -565,4 +565,4 @@ lap2-563,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::Updat
 lap2-564,src/control/PathDisplay.cpp,smell smell CPathFind::DisplayPathData is a large method,2026-12-26 06:26,9282cfd712,9.4,3,2026-12-26 06:28,a51f6c0559,10.0,kept
 lap2-565,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 06:28,129a897a50,7.86,1,2026-12-26 06:29,031d1d0650,7.94,kept
 lap2-566,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 07:50,237ae6059b,9.38,3,2026-12-26 07:52,2b3f0702ce,10.0,kept
-lap2-567,src/peds/PedCarDoor.cpp,smell smell CPed::GetNearestDoor is a complex method,2026-12-26 07:58,0fdc628ae3,9.24,,,,,open
+lap2-567,src/peds/PedCarDoor.cpp,smell smell CPed::GetNearestDoor is a complex method,2026-12-26 07:58,0fdc628ae3,9.24,1,2026-12-26 07:59,5c9a883f8d,9.53,kept
