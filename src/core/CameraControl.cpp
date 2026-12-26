@@ -506,6 +506,24 @@ HasFixedCameraNewTarget(CCamera *cam, int16 ReqMode)
 	return ReqMode == CCam::MODE_FIXED && cam->pTargetEntity != cam->Cams[cam->ActiveCam].CamTargetEntity && cam->m_bPlayerIsInGarage;
 }
 
+static void
+StartTransitionOfScript(CCamera *cam, int16 &ReqMode)
+{
+	if(IsInterpolationOfScriptStarting(cam)){
+		ReqMode = cam->m_iModeToGoTo;
+		cam->StartTransition(ReqMode);
+		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	}else if(cam->m_uiTransitionState != 0 && cam->m_bStartInterScript && cam->m_iTypeOfSwitch == INTERPOLATION){
+		ReqMode = cam->m_iModeToGoTo;
+		cam->StartTransitionWhenNotFinishedInter(ReqMode);
+		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	}else if(cam->m_bStartInterScript && cam->m_iTypeOfSwitch == JUMP_CUT){
+		JumpCutOfScript(cam);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1196,19 +1214,7 @@ CCamera::CamControl(void)
 		}
 	}else{
 		// not following player
-		if(IsInterpolationOfScriptStarting(this)){
-			ReqMode = m_iModeToGoTo;
-			StartTransition(ReqMode);
-			pTargetEntity->RegisterReference(&pTargetEntity);
-			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-		}else if(m_uiTransitionState != 0 && m_bStartInterScript && m_iTypeOfSwitch == INTERPOLATION){
-			ReqMode = m_iModeToGoTo;
-			StartTransitionWhenNotFinishedInter(ReqMode);
-			pTargetEntity->RegisterReference(&pTargetEntity);
-			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-		}else if(m_bStartInterScript && m_iTypeOfSwitch == JUMP_CUT){
-			JumpCutOfScript(this);
-		}
+		StartTransitionOfScript(this, ReqMode);
 	}
 
 	m_bStartInterScript = false;
