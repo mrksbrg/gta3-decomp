@@ -59,6 +59,16 @@ int8 CRunningScript::GetClosestCharNode()
 	return 0;
 }
 
+int8 CRunningScript::GosubFile()
+{
+	CollectParameters(&m_nIp, 2);
+	script_assert(m_nStackPointer < MAX_STACK_DEPTH);
+	m_anStack[m_nStackPointer++] = m_nIp;
+	SetIP(ScriptParams[0]);
+	// ScriptParams[1] == filename
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -165,14 +175,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_GOSUB_FILE:
-	{
-		CollectParameters(&m_nIp, 2);
-		script_assert(m_nStackPointer < MAX_STACK_DEPTH);
-		m_anStack[m_nStackPointer++] = m_nIp;
-		SetIP(ScriptParams[0]);
-		// ScriptParams[1] == filename
-		return 0;
-	}
+		return GosubFile();
 	case COMMAND_GET_GROUND_Z_FOR_3D_COORD:
 	{
 		CollectParameters(&m_nIp, 3);
