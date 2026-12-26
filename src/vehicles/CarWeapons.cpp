@@ -257,6 +257,18 @@ FindSideLookedAt(bool &lookingLeft, bool &lookingRight)
 	}
 }
 
+static void
+AimOutOfWindow(CAutomobile *car, bool lookingLeft)
+{
+	if(lookingLeft){
+		StopAiming(car->pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
+		HoldGunOut(car, ANIM_STD_CAR_DRIVEBY_LEFT);
+	}else if(car->pDriver->m_pMyVehicle->pPassengers[0] == nil || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON){
+		StopAiming(car->pDriver, ANIM_STD_CAR_DRIVEBY_LEFT);
+		HoldGunOut(car, ANIM_STD_CAR_DRIVEBY_RIGHT);
+	}
+}
+
 void
 CAutomobile::DoDriveByShootings(void)
 {
@@ -272,13 +284,8 @@ CAutomobile::DoDriveByShootings(void)
 
 
 	if(lookingLeft || lookingRight){
-		if(lookingLeft){
-			StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
-			HoldGunOut(this, ANIM_STD_CAR_DRIVEBY_LEFT);
-		}else if(pDriver->m_pMyVehicle->pPassengers[0] == nil || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON){
-			StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_LEFT);
-			HoldGunOut(this, ANIM_STD_CAR_DRIVEBY_RIGHT);
-		}
+		AimOutOfWindow(this, lookingLeft);
+
 
 		ShootFromWindow(this, weapon, lookingLeft);
 	}else{
