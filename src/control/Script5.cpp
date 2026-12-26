@@ -85,6 +85,14 @@ CanMissionGoOn(CPlayerInfo* pPlayer)
 	return !IsRestarting(pPlayer) && !CTheScripts::UpsideDownCars.AreAnyCarsUpsideDown();
 }
 
+static void
+AddMessageOfMissionContact(int16 &messageId, bool &found)
+{
+	for (int16 contact = 0; !found && contact < MAX_NUM_CONTACTS; contact++) {
+		AddMessageOfContact(contact, messageId, found);
+	}
+}
+
 void CRunningScript::DoDeatharrestCheck()
 {
 	if (!m_bDeatharrestEnabled)
@@ -108,9 +116,7 @@ void CRunningScript::DoDeatharrestCheck()
 	ChooseFirstMessage(pPlayer, messageId);
 	messageId += CGeneral::GetRandomNumberInRange(0, 5);
 	bool found = false;
-	for (int16 contact = 0; !found && contact < MAX_NUM_CONTACTS; contact++) {
-		AddMessageOfContact(contact, messageId, found);
-	}
+	AddMessageOfMissionContact(messageId, found);
 	if (!found)
 		messageId = 8001;
 	char tmp[16];
