@@ -1380,6 +1380,16 @@ DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
 	}
 }
 
+static bool
+AimsInFirstPerson(int32 Mode)
+{
+	return AimsHeldWeapon(Mode)
+#ifdef GTA_PC
+		|| Mode == CCam::MODE_HELICANNON_1STPERSON
+#endif
+		;
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1400,11 +1410,7 @@ void CHud::Draw()
 		int32 WeaponType = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_eWeaponType;
 		int32 Mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 
-		if (AimsHeldWeapon(Mode)
-#ifdef GTA_PC
-			|| Mode == CCam::MODE_HELICANNON_1STPERSON
-#endif
-			)
+		if (AimsInFirstPerson(Mode))
 		{
 			DrawCrossHair = true;
 		}
