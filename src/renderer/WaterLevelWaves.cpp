@@ -228,10 +228,8 @@ CalculateWaves(RpGeometry *geometry, RwRGBA const &color, float fAngle)
 }
 
 void
-CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
+CWaterLevel::CalculateWavesOfFrame(RwRGBA const &color, float fAngle)
 {
-	float fAngle = (CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f);	
-	
 	if ( !WavesCalculatedThisFrame )
 	{
 		nGeomUsed = 0;
@@ -248,6 +246,14 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 
 		CalculateWaves(geometry, color, fAngle);
 	}
+}
+
+void
+CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
+{
+	float fAngle = (CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f);	
+	
+	CalculateWavesOfFrame(color, fAngle);
 	
 	static CBoat *apBoatList[4] = { nil };
 	
