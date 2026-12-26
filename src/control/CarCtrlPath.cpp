@@ -267,6 +267,16 @@ PickOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nextLink)
 		PickFirstOpenNode(pVehicle, prevNode, curNode, nextLink);
 }
 
+static void
+SwitchToRealPhysicsToTurnAround(CVehicle* pVehicle, int32 prevNode)
+{
+	if (prevNode == pVehicle->AutoPilot.m_nNextRouteNode){
+		/* We can no longer shift vehicle without physics if we have to turn it around. */
+		pVehicle->SetStatus(STATUS_PHYSICS);
+		CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+	}
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -302,11 +312,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 		PickOpenNode(pVehicle, prevNode, curNode, nextLink);
 	pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
 	pNextLink = GetConnectedCarLink(pCurPathNode, nextLink);
-	if (prevNode == pVehicle->AutoPilot.m_nNextRouteNode){
-		/* We can no longer shift vehicle without physics if we have to turn it around. */
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		SwitchVehicleToRealPhysics(pVehicle);
-	}
+	SwitchToRealPhysicsToTurnAround(pVehicle, prevNode);
 	AdvanceToNextLink(pVehicle);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink];
 	int8 lanesOnNextNode = SetNextDirectionAndCountLanes(pVehicle, pNextLink, curNode);
