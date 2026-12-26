@@ -546,4 +546,4 @@ lap2-544,src/objects/ParticleObjectAdd.cpp,smell smell CParticleObject::AddObjec
 lap2-545,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective and two helpers have nested blocks,2026-12-26 05:46,c85613623c,7.18,5,2026-12-26 05:48,28aa574ed7,7.47,kept
 lap2-546,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon has several nested blocks,2026-12-26 05:50,14ee1efbbb,8.44,1,2026-12-26 05:50,ba248f58c3,8.46,kept
 lap2-547,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 05:54,ed0864d640,7.83,1,2026-12-26 05:54,a8130f8baf,7.86,kept
-lap2-548,src/peds/PedStartAttack.cpp,smell smell CPed::SetAttack is a complex method,2026-12-26 05:56,432c64b012,9.68,,,,,open
+lap2-548,src/peds/PedStartAttack.cpp,smell smell CPed::SetAttack is a complex method,2026-12-26 05:56,432c64b012,9.68,1,2026-12-26 05:57,e0aed98a3b,10.0,kept
