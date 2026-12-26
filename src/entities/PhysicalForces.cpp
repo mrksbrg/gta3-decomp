@@ -188,6 +188,41 @@ FindFrictionImpulses(const SlidingPair &pair, float adhesiveLimit, float &impuls
 	LimitImpulses(impulseA, impulseB, impulseLimit);
 }
 
+static bool
+ApplyFrictionOfPedOnObject(CPhysical *A, CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
+{
+	CVector speedB;
+	float normalSpeedA, normalSpeedB;
+	CVector vOtherSpeedA, vOtherSpeedB;
+	float fOtherSpeedA, fOtherSpeedB;
+	float speedSum;
+	CVector frictionDir;
+	float impulseA, impulseB;
+
+	CVector pointposB = colpoint.point - B->GetPosition();
+	speedB = B->GetSpeed(pointposB);
+
+	normalSpeedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
+	normalSpeedB = DotProduct(speedB, colpoint.normal);
+	vOtherSpeedA = A->m_vecMoveSpeed - colpoint.normal*normalSpeedA;
+	vOtherSpeedB = speedB - colpoint.normal*normalSpeedB;
+
+	fOtherSpeedA = vOtherSpeedA.Magnitude();
+	fOtherSpeedB = vOtherSpeedB.Magnitude();
+
+	SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
+	float massB = B->GetMass(pointposB, frictionDir);
+	speedSum = (massB*fOtherSpeedB + A->m_fMass*fOtherSpeedA)/(massB + A->m_fMass);
+	if(fOtherSpeedA > speedSum){
+		FindFrictionImpulses({ fOtherSpeedA, fOtherSpeedB, speedSum, A->m_fMass, massB }, adhesiveLimit, impulseA, impulseB);
+		A->ApplyFrictionMoveForce(frictionDir*impulseA);
+		B->ApplyFrictionMoveForce(frictionDir*impulseB);
+		B->ApplyFrictionTurnForce(frictionDir*impulseB, pointposB);
+		return true;
+	}
+	return false;
+}
+
 bool
 CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 {
@@ -230,27 +265,8 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 	}else if(A->bPedPhysics){
 		if(B->IsVehicle())
 			return false;
-		CVector pointposB = colpoint.point - B->GetPosition();
-		speedB = B->GetSpeed(pointposB);
-
-		normalSpeedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
-		normalSpeedB = DotProduct(speedB, colpoint.normal);
-		vOtherSpeedA = A->m_vecMoveSpeed - colpoint.normal*normalSpeedA;
-		vOtherSpeedB = speedB - colpoint.normal*normalSpeedB;
-
-		fOtherSpeedA = vOtherSpeedA.Magnitude();
-		fOtherSpeedB = vOtherSpeedB.Magnitude();
-
-		SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
-		float massB = B->GetMass(pointposB, frictionDir);
-		speedSum = (massB*fOtherSpeedB + A->m_fMass*fOtherSpeedA)/(massB + A->m_fMass);
-		if(fOtherSpeedA > speedSum){
-			FindFrictionImpulses({ fOtherSpeedA, fOtherSpeedB, speedSum, A->m_fMass, massB }, adhesiveLimit, impulseA, impulseB);
-			A->ApplyFrictionMoveForce(frictionDir*impulseA);
-			B->ApplyFrictionMoveForce(frictionDir*impulseB);
-			B->ApplyFrictionTurnForce(frictionDir*impulseB, pointposB);
+		if(ApplyFrictionOfPedOnObject(A, B, adhesiveLimit, colpoint))
 			return true;
-		}
 	}else if(B->bPedPhysics){
 		if(A->IsVehicle())
 			return false;
