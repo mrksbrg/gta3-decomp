@@ -657,4 +657,4 @@ lap2-655,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is
 lap2-656,src/peds/PedSetObjective.cpp,smell smell CPed::SetObjective has bumps,2026-12-26 19:07,f7f289d980,8.33,4,2026-12-26 19:08,466b46644d,8.43,kept
 lap2-657,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 19:11,f42abbb9bb,9.68,0,2026-12-26 19:11,9136eac56d,9.68,undone
 lap2-658,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is large and has bumps,2026-12-26 19:11,175d5db94c,9.13,0,2026-12-26 19:13,02e918cde7,9.13,undone
-lap2-659,src/weapons/Explosion.cpp,smell smell CExplosion::TestForExplosionInArea takes seven arguments,2026-12-26 19:14,e51d3a93c5,9.31,,,,,open
+lap2-659,src/weapons/Explosion.cpp,smell smell CExplosion::TestForExplosionInArea takes seven arguments,2026-12-26 19:14,e51d3a93c5,9.31,0,2026-12-26 19:15,6cda69c5ef,9.31,undone
