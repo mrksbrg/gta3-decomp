@@ -286,16 +286,22 @@ FindSpeedToReachTop(CPed *ped, CVehicle *car, CColModel *vehColModel)
 }
 
 #ifdef VC_PED_PORTS
+static bool
+IsThreatToGang(CPed *ped, CPed *driver)
+{
+	return driver && driver->IsPlayer()
+#ifdef FIX_BUGS
+		&& (ped->CharCreatedBy != MISSION_CHAR || ped->bRespondsToThreats) && (!ped->m_leader || ped->m_leader != driver)
+#endif
+		;
+}
+
 static void
 AngerGangOfVictim(CPed *ped, CVehicle *car)
 {
 	if (ped->IsGangMember()) {
 		CPed *driver = car->pDriver;
-		if (driver && driver->IsPlayer()
-#ifdef FIX_BUGS
-			&& (ped->CharCreatedBy != MISSION_CHAR || ped->bRespondsToThreats) && (!ped->m_leader || ped->m_leader != driver)
-#endif
-			) {
+		if (IsThreatToGang(ped, driver)) {
 			ped->RegisterThreatWithGangPeds(driver);
 		}
 	}
