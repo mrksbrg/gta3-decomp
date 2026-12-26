@@ -145,6 +145,17 @@ FindReach(CPed *ped, CPed *nearPed)
 	return maxDistanceToBeBeaten;
 }
 
+static void
+StrengthenHit(CPed *ped, int &damageMult)
+{
+	if (ped->IsPlayer()) {
+		if (((CPlayerPed*)ped)->m_bAdrenalineActive)
+			damageMult = 20;
+	} else {
+		damageMult *= ped->m_pedStats->m_attackStrength;
+	}
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -220,12 +231,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 
 		CVector2D diff (GetPosition() - nearPed->GetPosition());
 		int direction = nearPed->GetLocalDirection(diff);
-		if (IsPlayer()) {
-			if (((CPlayerPed*)this)->m_bAdrenalineActive)
-				damageMult = 20;
-		} else {
-			damageMult *= m_pedStats->m_attackStrength;
-		}
+		StrengthenHit(this, damageMult);
 
 		// Change direction if we used kick.
 		if (m_curFightMove == FIGHTMOVE_KICK) {
