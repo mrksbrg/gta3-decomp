@@ -401,6 +401,16 @@ int8 CRunningScript::StartCarFire()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjStealAnyCar()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(OBJECTIVE_STEAL_ANY_CAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -1075,14 +1085,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 	case COMMAND_CREATE_RANDOM_CHAR:
 		return CreateRandomChar();
 	case COMMAND_SET_CHAR_OBJ_STEAL_ANY_CAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_STEAL_ANY_CAR);
-		return 0;
-	}
+		return SetCharObjStealAnyCar();
 	case COMMAND_SET_2_REPEATED_PHONE_MESSAGES:
 	{
 		CollectParameters(&m_nIp, 1);
