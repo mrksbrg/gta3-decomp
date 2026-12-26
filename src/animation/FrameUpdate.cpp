@@ -187,6 +187,33 @@ AddXYTranslation(CAnimBlendNode *node, const CVector &vec, float &x, float &y)
 	AddXTranslation(node, vec, x);
 }
 
+struct CAnimMotion2d
+{
+	float transx;
+	float transy;
+	float curx;
+	float cury;
+	float endx;
+	float endy;
+	bool looped;
+};
+
+static void
+ExtractVelocity2d(AnimBlendFrameData *frame, RwMatrix *mat, const CVector &pos, const CAnimMotion2d &motion)
+{
+	if(CanTranslate(frame)){
+		gpAnimBlendClump->velocity2d->x = motion.transx - motion.curx;
+		gpAnimBlendClump->velocity2d->y = motion.transy - motion.cury;
+		AddLoopedVelocity(motion.looped, motion.endx, motion.endy);
+		mat->pos.x = pos.x - motion.transx;
+		mat->pos.y = pos.y - motion.transy;
+		mat->pos.z = pos.z;
+		AddRestHeight(mat->pos, frame);
+		mat->pos.x += frame->resetPos.x;
+		mat->pos.y += frame->resetPos.y;
+	}
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -230,17 +257,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 
 	ApplyRotation(frame, mat, rot);
 
-	if(CanTranslate(frame)){
-		gpAnimBlendClump->velocity2d->x = transx - curx;
-		gpAnimBlendClump->velocity2d->y = transy - cury;
-		AddLoopedVelocity(looped, endx, endy);
-		mat->pos.x = pos.x - transx;
-		mat->pos.y = pos.y - transy;
-		mat->pos.z = pos.z;
-		AddRestHeight(mat->pos, frame);
-		mat->pos.x += frame->resetPos.x;
-		mat->pos.y += frame->resetPos.y;
-	}
+	ExtractVelocity2d(frame, mat, pos, { transx, transy, curx, cury, endx, endy, looped });
 	RwMatrixUpdate(mat);
 }
 

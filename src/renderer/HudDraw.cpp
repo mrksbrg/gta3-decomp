@@ -1291,10 +1291,16 @@ PrintSubtitles(void)
 #endif // #ifdef XBOX_SUBTITLES
 }
 
+static bool
+AreSubtitlesShown(void)
+{
+	return CHud::m_Message[0] && !CHud::m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn);
+}
+
 static void
 DrawSubtitles(void)
 {
-	if (CHud::m_Message[0] && !CHud::m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
+	if (AreSubtitlesShown()) {
 		SetStyleOfSubtitles();
 
 		PrintSubtitles();
@@ -1331,15 +1337,21 @@ DrawScriptTexts(void)
 	}
 }
 
-static void
-DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
+static bool
+AimsMachineGun(int32 Mode)
 {
-	if (Mode == CCam::MODE_M16_1STPERSON
+	return Mode == CCam::MODE_M16_1STPERSON
 #ifdef GTA_PC
 		|| Mode == CCam::MODE_M16_1STPERSON_RUNABOUT
 		|| Mode == CCam::MODE_HELICANNON_1STPERSON
 #endif
-		)
+		;
+}
+
+static void
+DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
+{
+	if (AimsMachineGun(Mode))
 	{
 		DrawM16Sight(rect);
 	}
@@ -1368,6 +1380,207 @@ DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
 	}
 }
 
+static bool
+AimsInFirstPerson(int32 Mode)
+{
+	return AimsHeldWeapon(Mode)
+#ifdef GTA_PC
+		|| Mode == CCam::MODE_HELICANNON_1STPERSON
+#endif
+		;
+}
+
+static bool
+IsPagerShown(void)
+{
+	return CHud::m_PagerMessage[0] || PagerOn == 2;
+}
+
+#ifdef GTA_PC
+static void
+DrawSightOfMouse(CRect &rect, int32 WeaponType)
+{
+	float f3rdX = SCREEN_WIDTH * TheCamera.m_f3rdPersonCHairMultX;
+	float f3rdY = SCREEN_HEIGHT * TheCamera.m_f3rdPersonCHairMultY;
+#ifdef ASPECT_RATIO_SCALE
+	f3rdY -= SCREEN_SCALE_Y(2.0f);
+#endif
+	DrawSightForWeapon(rect, f3rdX, f3rdY, WeaponType);
+}
+#endif
+
+static void
+DrawTimerAndCounter(wchar *sTimer)
+{
+	if (CUserDisplay::OnscnTimer.m_bProcessed) {
+		if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
+			DrawTimer(sTimer);
+		}
+		DrawCounter(sTimer);
+	}
+}
+
+static void
+DrawHealth(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
+{
+	if (IsItemShown(ITEM_HEALTH)
+		|| IsLowHealthBlinking()) {
+		PrintHealthOfPlayer(sTemp, sPrint, sPrintIcon);
+	}
+}
+
+static void
+DrawMessages(void)
+{
+	DrawScriptTexts();
+	DrawRectanglesOfScript();
+
+	/*
+		DrawSubtitles
+	*/
+	DrawSubtitles();
+
+	/*
+		DrawBigMessage
+	*/
+	// MissionCompleteFailedText
+	DrawMissionResult();
+
+	// WastedBustedText
+	DrawWastedBusted();
+}
+
+static void
+DrawAllButMessages(void)
+{
+	bool DrawCrossHair = false;
+#ifdef GTA_PC
+	bool DrawCrossHairPC = false;
+#endif
+
+	int32 WeaponType = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_eWeaponType;
+	int32 Mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+
+	if (AimsInFirstPerson(Mode))
+	{
+		DrawCrossHair = true;
+	}
+		
+#ifdef GTA_PC
+	ShowCrossHairWithMouse(DrawCrossHairPC, WeaponType, Mode);
+#endif
+
+	if ( DrawCrossHair 
+#ifdef GTA_PC
+		|| DrawCrossHairPC  
+#endif
+		)
+	{
+		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+		CHud::SpriteBrightness = Min(CHud::SpriteBrightness+1, 30);
+
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+
+		float fStep = Sin((CTimer::GetTimeInMilliseconds() & 1023)/1024.0f * 6.28f);
+		float fMultBright = CHud::SpriteBrightness / 30.0f * (0.25f * fStep + 0.75f);
+		CRect rect;
+#ifdef GTA_PC
+		if (DrawCrossHairPC && TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam()) {
+			DrawSightOfMouse(rect, WeaponType);
+		}
+		else
+#endif
+		{
+			DrawSightOfCamera(rect, Mode, fMultBright);
+		}
+		RestoreAfterCrossHair();
+	}
+	else {
+		CHud::SpriteBrightness = 0;
+	}
+
+	/*
+		DrawMoneyCounter
+	*/
+	wchar sPrint[16];
+	wchar sPrintIcon[16];
+	char sTemp[16];
+
+	DrawMoney(sTemp, sPrint);
+
+	/*
+		DrawAmmo
+	*/
+	PrintAmmoToString(WeaponType, sTemp);
+
+	AsciiToUnicode(sTemp, sPrint);
+
+	/*
+		DrawWeaponIcon
+	*/
+	DrawWeaponIcon(WeaponType);
+		
+	DrawAmmo(WeaponType, sPrint);
+
+	/*
+		DrawHealth
+	*/
+	SetStyleOfHealth();
+
+	DrawHealth(sTemp, sPrint, sPrintIcon);
+
+
+	/*
+		DrawArmour
+	*/
+	DrawArmour(sTemp, sPrint, sPrintIcon);
+
+	/*
+		DrawWantedLevel
+	*/
+	DrawWantedLevel(sPrintIcon);
+
+	/*
+		DrawZoneName
+	*/
+	DrawZoneName();
+
+	/*
+		DrawVehicleName
+	*/
+	DrawVehicleName();
+
+	/*
+		DrawClock
+	*/
+	DrawClock(sTemp, sPrint);
+
+	/*
+		DrawOnScreenTimer
+	*/
+	wchar sTimer[16];
+
+	ResetTimerFlash();
+
+	DrawTimerAndCounter(sTimer);
+
+
+	/////////////////////////////////
+	/*
+		DrawPager
+	*/
+	StepPagerState();
+	if (IsPagerShown()) {
+		DrawPager();
+	}
+
+	/*
+		DrawRadar
+	*/
+	DrawRadar();
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1380,147 +1593,7 @@ void CHud::Draw()
 #endif
 
 	if (m_Wants_To_Draw_Hud && !TheCamera.m_WideScreenOn) {
-		bool DrawCrossHair = false;
-#ifdef GTA_PC
-		bool DrawCrossHairPC = false;
-#endif
-
-		int32 WeaponType = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_eWeaponType;
-		int32 Mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-
-		if (AimsHeldWeapon(Mode)
-#ifdef GTA_PC
-			|| Mode == CCam::MODE_HELICANNON_1STPERSON
-#endif
-			)
-		{
-			DrawCrossHair = true;
-		}
-		
-#ifdef GTA_PC
-		ShowCrossHairWithMouse(DrawCrossHairPC, WeaponType, Mode);
-#endif
-
-		if ( DrawCrossHair 
-#ifdef GTA_PC
-			|| DrawCrossHairPC  
-#endif
-			)
-		{
-			RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-
-			SpriteBrightness = Min(SpriteBrightness+1, 30);
-
-			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-
-			float fStep = Sin((CTimer::GetTimeInMilliseconds() & 1023)/1024.0f * 6.28f);
-			float fMultBright = SpriteBrightness / 30.0f * (0.25f * fStep + 0.75f);
-			CRect rect;
-#ifdef GTA_PC
-			if (DrawCrossHairPC && TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam()) {
-				float f3rdX = SCREEN_WIDTH * TheCamera.m_f3rdPersonCHairMultX;
-				float f3rdY = SCREEN_HEIGHT * TheCamera.m_f3rdPersonCHairMultY;
-#ifdef ASPECT_RATIO_SCALE
-				f3rdY -= SCREEN_SCALE_Y(2.0f);
-#endif
-				DrawSightForWeapon(rect, f3rdX, f3rdY, WeaponType);
-			}
-			else
-#endif
-			{
-				DrawSightOfCamera(rect, Mode, fMultBright);
-			}
-			RestoreAfterCrossHair();
-		}
-		else {
-			SpriteBrightness = 0;
-		}
-
-		/*
-			DrawMoneyCounter
-		*/
-		wchar sPrint[16];
-		wchar sPrintIcon[16];
-		char sTemp[16];
-
-		DrawMoney(sTemp, sPrint);
-
-		/*
-			DrawAmmo
-		*/
-		PrintAmmoToString(WeaponType, sTemp);
-
-		AsciiToUnicode(sTemp, sPrint);
-
-		/*
-			DrawWeaponIcon
-		*/
-		DrawWeaponIcon(WeaponType);
-		
-		DrawAmmo(WeaponType, sPrint);
-
-		/*
-			DrawHealth
-		*/
-		SetStyleOfHealth();
-
-		if (IsItemShown(ITEM_HEALTH)
-			|| IsLowHealthBlinking()) {
-			PrintHealthOfPlayer(sTemp, sPrint, sPrintIcon);
-		}
-
-		/*
-			DrawArmour
-		*/
-		DrawArmour(sTemp, sPrint, sPrintIcon);
-
-		/*
-			DrawWantedLevel
-		*/
-		DrawWantedLevel(sPrintIcon);
-
-		/*
-			DrawZoneName
-		*/
-		DrawZoneName();
-
-		/*
-			DrawVehicleName
-		*/
-		DrawVehicleName();
-
-		/*
-			DrawClock
-		*/
-		DrawClock(sTemp, sPrint);
-
-		/*
-			DrawOnScreenTimer
-		*/
-		wchar sTimer[16];
-
-		ResetTimerFlash();
-
-		if (CUserDisplay::OnscnTimer.m_bProcessed) {
-			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
-				DrawTimer(sTimer);
-			}
-			DrawCounter(sTimer);
-		}
-
-		/////////////////////////////////
-		/*
-			DrawPager
-		*/
-		StepPagerState();
-		if (m_PagerMessage[0] || PagerOn == 2) {
-			DrawPager();
-		}
-
-		/*
-			DrawRadar
-		*/
-		DrawRadar();
+		DrawAllButMessages();
 	}
 
 	/*
@@ -1534,21 +1607,6 @@ void CHud::Draw()
 		DrawScriptText
 	*/
 	if (!CTimer::GetIsUserPaused()) {
-		DrawScriptTexts();
-		DrawRectanglesOfScript();
-
-		/*
-			DrawSubtitles
-		*/
-		DrawSubtitles();
-
-		/*
-			DrawBigMessage
-		*/
-		// MissionCompleteFailedText
-		DrawMissionResult();
-
-		// WastedBustedText
-		DrawWastedBusted();
+		DrawMessages();
 	}
 }

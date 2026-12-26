@@ -386,6 +386,21 @@ QueueUnqueuedBuffers(CStream *stream, std::queue<std::pair<ALuint, ALuint>> &tem
 	}
 }
 
+static void
+KeepBufferToRefill(bool isActive, ALuint *buffer, std::queue<std::pair<ALuint, ALuint>> &tempFillBuffer)
+{
+	if (isActive)
+	{
+		tempFillBuffer.push(std::pair<ALuint, ALuint>(buffer[0], buffer[1]));
+	}
+}
+
+static bool
+HasBuffersToRefill(bool active, ALint processed)
+{
+	return active && processed;
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -458,13 +473,10 @@ void CStream::Update()
 				alSourceUnqueueBuffers(m_pAlSources[0], 1, &buffer[0]);
 				alSourceUnqueueBuffers(m_pAlSources[1], 1, &buffer[1]);
 
-				if (m_bActive)
-				{
-					tempFillBuffer.push(std::pair<ALuint, ALuint>(buffer[0], buffer[1]));
-				}
+				KeepBufferToRefill(m_bActive, buffer, tempFillBuffer);
 			}
 
-			if (m_bActive && buffersProcessed[1])
+			if (HasBuffersToRefill(m_bActive, buffersProcessed[1]))
 			{
 #ifdef MULTITHREADED_AUDIO
 				m_mutex.lock();

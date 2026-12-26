@@ -205,7 +205,7 @@ CPed::SetFollowPath(CVector dest)
 
 	CVector pointPoses[7];
 	int16 pointsFound;
-	CPedPath::CalcPedRoute(0, GetPosition(), dest, pointPoses, &pointsFound, 7);
+	CPedPath::CalcPedRoute({ 0, GetPosition(), dest, 7 }, pointPoses, &pointsFound);
 	for(int i = 0; i < pointsFound; i++) {
 		m_stPathNodeStates[i].x = pointPoses[i].x;
 		m_stPathNodeStates[i].y = pointPoses[i].y;

@@ -31,15 +31,6 @@ DontCleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.RemoveEntityFromList(handle, type);
 }
 
-static int
-FindZoneAndSkipLabel(CRunningScript *script, char *label)
-{
-	int zone = CTheZones::FindZoneByLabelAndReturnIndex(label);
-	if (zone != -1)
-		script->m_nIp += KEY_LENGTH_IN_SCRIPT;
-	return zone;
-}
-
 static void
 PutOnGroundIfNoHeight(CVector &pos)
 {
@@ -110,12 +101,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		}
 		return 0;
 	case COMMAND_LAUNCH_MISSION:
-	{
-		CollectParameters(&m_nIp, 1);
-		CRunningScript* pNew = CTheScripts::StartNewScript(ScriptParams[0]);
-		pNew->m_bIsMissionScript = true;
-		return 0;
-	}
+		return LaunchMission();
 	case COMMAND_MISSION_HAS_FINISHED:
 	{
 		if (!m_bIsMissionScript)
@@ -216,13 +202,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_PLAYER_IN_CAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pCheckedVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		UpdateCompareFlag(pPed->bInVehicle && pPed->m_pMyVehicle == pCheckedVehicle);
-		return 0;
-	}
+		return IsPlayerInCar();
 	case COMMAND_IS_CHAR_IN_MODEL:
 	{
 		CollectParameters(&m_nIp, 2);
@@ -232,41 +212,13 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_PLAYER_IN_MODEL:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		UpdateCompareFlag(pPed->bInVehicle && pPed->m_pMyVehicle->GetModelIndex() == ScriptParams[1]);
-		return 0;
-	}
+		return IsPlayerInModel();
 	case COMMAND_IS_CHAR_IN_ANY_CAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(pPed->bInVehicle);
-		return 0;
-	}
+		return IsCharInAnyCar();
 	case COMMAND_IS_PLAYER_IN_ANY_CAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		UpdateCompareFlag(pPed->bInVehicle);
-		return 0;
-	}
+		return IsPlayerInAnyCar();
 	case COMMAND_IS_BUTTON_PRESSED:
-	{
-		CollectParameters(&m_nIp, 2);
-		bool value = GetPadState(ScriptParams[0], ScriptParams[1]) != 0;
-#ifdef GTA_PC_CONTROLS
-		if (CGame::playingIntro && ScriptParams[0] == 0 && ScriptParams[1] == 12) {
-			if (CPad::GetPad(0)->GetLeftMouseJustDown() ||
-				CPad::GetPad(0)->GetEnterJustDown() ||
-				CPad::GetPad(0)->GetCharJustDown(' '))
-				value = true;
-		}
-#endif
-		UpdateCompareFlag(value);
-		return 0;
-	}
+		return IsButtonPressed();
 	case COMMAND_GET_PAD_STATE:
 	{
 		CollectParameters(&m_nIp, 1);
@@ -425,19 +377,9 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		UpdateCompareFlag(CWorld::Players[ScriptParams[0]].m_WBState == WBSTATE_WASTED);
 		return 0;
 	case COMMAND_IS_CHAR_DEAD:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(!pPed || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD);
-		return 0;
-	}
+		return IsCharDead();
 	case COMMAND_IS_CAR_DEAD:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(!pVehicle || pVehicle->GetStatus() == STATUS_WRECKED || !pVehicle->IsBoat() && pVehicle->bIsInWater);
-		return 0;
-	}
+		return IsCarDead();
 	case COMMAND_SET_CHAR_THREAT_SEARCH:
 	{
 		CollectParameters(&m_nIp, 2);
@@ -465,17 +407,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_IS_PLAYER_IN_GANGZONE:
 	*/
 	case COMMAND_IS_PLAYER_IN_ZONE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
-		char label[12];
-		CTheScripts::ReadTextLabelFromScript(&m_nIp, label);
-		int zoneToCheck = FindZoneAndSkipLabel(this, label); /* why only if zone != -1? */
-		CVector pos = pPlayer->GetPos();
-		CZone* pZone = CTheZones::GetZone(zoneToCheck);
-		UpdateCompareFlag(CTheZones::PointLiesWithinZone(&pos, pZone));
-		return 0;
-	}
+		return IsPlayerInZone();
 	case COMMAND_IS_PLAYER_PRESSING_HORN:
 		CollectParameters(&m_nIp, 1);
 		UpdateCompareFlag(CWorld::Players[ScriptParams[0]].m_pPed->GetPedState() == PED_DRIVING &&

@@ -29,6 +29,7 @@ import functools
 import itertools
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +39,7 @@ import fields  # noqa: E402
 import packed  # noqa: E402
 import guard  # noqa: E402
 import names  # noqa: E402
+import owned  # noqa: E402
 import reach  # noqa: E402
 import splits  # noqa: E402
 import starts  # noqa: E402
@@ -571,6 +573,29 @@ def put(tree, places):
     return tree
 
 
+def single_fields(tree, p, names):
+    """The tokens or statements with `p.field` as a variable of its own, `names[field]`, and p, handed on as a whole, as `{ all of them }`."""
+    if isinstance(tree, list) and (not tree or isinstance(tree[0], str)):
+        out, i = [], 0
+        while i < len(tree):
+            x = tree[i]
+            if x != p:
+                out.append(x)
+                i += 1
+            elif tree[i + 1:i + 2] == ["."] and tree[i + 2] in names and tree[i + 3:i + 4] != ["("] and not (tree[i - 1:i] == ["&"] and (i == 1 or tree[i - 2] in UNARY_BEFORE)):
+                out.append(like(names[tree[i + 2]], x))
+                i += 3
+            elif i and tree[i - 1] in ("(", ",") and tree[i + 1:i + 2] in ([")"], [","]):
+                out += ["{"] + [y for n in names.values() for y in (like(n, x), ",")][:-1] + ["}"]
+                i += 1
+            else:
+                raise Unreadable("%s is used in another way than by its fields" % p.split("#")[0])
+        return out
+    if isinstance(tree, (list, tuple)):
+        return type(tree)(single_fields(x, p, names) for x in tree)
+    return tree
+
+
 UNARY_BEFORE = ("(", ",", "=", "[", "{", "!", "~", "-", "+", "*", "/", "&&", "||", "?", ":", "==", "!=", "<", ">", "<=", ">=", "&", "return", "++", "--",
                 "+=", "-=", "*=", "/=", "|=", "&=", "^=")
 
@@ -641,7 +666,8 @@ def newly_handled(before, after, name, rel, tip, whole):
     """Does the function after a step let others at this variable in a way, or more often, than before? True if it cannot be read. `whole`: both texts of the file, where functions may be declared."""
     import replayed
     texts = [cppscan.blank(g.text) for g in (before, after)]
-    safe = harmless({w for t in texts for w in re.findall(r"\b(\w+)\s*\(", t) if w not in KEYWORDS}, tip, [cppscan.blank(t) for t in whole])
+    called = {w for t in texts for w in re.findall(r"\b(\w+)\s*\(", t) if w not in KEYWORDS}
+    safe = in_its_file(called, harmless(called, tip, [cppscan.blank(t) for t in whole]), tip, [(rel, t) for t in whole])
     try:
         old, new = [read(g, replayed.compiled_text(g.text, rel)) for g in (before, after)]
     except (Unreadable, ValueError, StopIteration, IndexError, KeyError):
@@ -657,7 +683,8 @@ def sets_it(t, x):
 class Graph:
     """The graph of a function. `helpers`: {short name: Known} of the functions to fill in."""
 
-    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset()):
+    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset(), structs=None):
+        self.structs = structs or {}
         self.safe, self.steady = safe, set()  # steady: see paired()
         self.macros = macros or {}  # of the file (early.py)
         self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
@@ -789,8 +816,39 @@ class Graph:
                 return a, e, h, given, x
         return None
 
+    def without_structs(self, h, given):
+        """The helper and its arguments, with a parameter for each field of a struct that the call writes there and then: `{ a, b }`
+        or `Hit(a, b)`. The struct only stores, so each field is a copy, as a parameter by value is. None of the values may do anything."""
+        for k, ((p, kind), g) in enumerate(zip(h.parameters, given)):
+            t = [x for x in kind.split() if x not in ("const", "struct")]
+            if p is None or t[:1] == [] or t[0] not in self.structs or not (t[1:] == [] or t[1:] == ["&"] and "const" in kind.split()):
+                continue
+            own, order = self.structs[t[0]]
+            values = list(g[1:]) if g[0] == t[0] and len(g) > 1 else list(g)
+            if values[0] != ("{" if order is None else "(") or end_of(values, 0) != len(values) - 1 or order is not None and g[0] != t[0]:
+                continue
+            values = split(values[1:-1], ",")
+            if len(values) == len(own) and order is not None:
+                values = [values[order.index(i)] for i in range(len(own))]
+            said = [" ".join(x.split("#")[0] if local(x) else x for x in v) for v in values]
+            quoted = [packed.plain_text(v, c) for v, (c, _) in zip(said, own)]
+            if len(values) != len(own) or not all(q or v and packed.only_value(v) for v, q in zip(said, quoted)):
+                raise Unreadable("%s is not given plain values for each field of %s" % (h.name, t[0]))
+            inside = " ".join(x.split("#")[0] if local(x) else x for x in flat(h.body) if x[:1] != '"')
+            if any(q and packed.handled_oddly(inside, n) for q, (_, n) in zip(quoted, own)):
+                raise Unreadable("%s compares or casts a text of %s" % (h.name, t[0]))
+            names_ = collections.OrderedDict((n, "%s_%s#%d" % (p.split("#")[0], n, next(self.number))) for _, n in own)
+            kinds = [" ".join(SAME.get(x, x) for x in TOKEN.findall(c) if x not in ("const", "struct", "class", "enum")) for c, _ in own]
+            types = {x: v for x, v in h.types.items() if x != p}
+            types.update(zip(names_.values(), kinds))
+            h = h._replace(parameters=h.parameters[:k] + list(zip(names_.values(), kinds)) + h.parameters[k + 1:], types=types,
+                           refs=frozenset(h.refs) - {p}, body=single_fields(h.body, p, names_))
+            return self.without_structs(h, given[:k] + values + given[k + 1:])
+        return h, given
+
     def bound(self, h, given):
         """(body, [statements that set the parameters]) of a helper for one call"""
+        h, given = self.without_structs(h, given)
         mark = ".%d" % next(self.number)
         body, places, first = fresh(h.body, mark), {}, []
         self.types.update((k + mark, v) for k, v in h.types.items())
@@ -1076,8 +1134,20 @@ def harmless(names, tip, texts, seen=frozenset()):
     if not names:
         return Harmless()
     found = guard.git("grep", "-h", "-E", "-A8", "(^|[^[:alnum:]_])(%s)[[:space:]]*\\(|#[[:space:]]*define[[:space:]]+(%s)([^[:alnum:]_]|$)" % (("|".join(sorted(names)),) * 2), *([tip] if tip else []), "--", "src") or ""  # not -w: it wants no letter behind the bracket
+    risky, places, other = judged_by(found.replace("\r", "").split("\n--\n") + texts, names)
+    seen = seen | set(names)
+    if other:
+        fine = harmless({x for xs in other.values() for x in xs} - seen, tip, texts, seen)
+        risky |= {n for n, xs in other.items() if not xs <= fine}
+    out = Harmless(frozenset(names) - risky - set(places))
+    out.places = {n: frozenset(k) for n, k in places.items() if n not in risky}
+    return out
+
+
+def judged_by(texts, names):
+    """(names that may set all they are given, {name: numbers of the parameters it may set}, {name: the names it is a macro for})"""
     risky, places, other = set(), collections.defaultdict(set), collections.defaultdict(set)
-    for text in found.replace("\r", "").split("\n--\n") + texts:
+    for text in texts:
         for m in re.finditer(r"#[ \t]*define[ \t]+(\w+)(?:\(([^()\n]*)\))?((?:[^\n]*\\\n)*[^\n]*)", text):
             called = re.fullmatch(r"\s+(\w+)\s*", re.sub(r"//.*|/\*.*?\*/", "", m.group(3)))
             if m.group(2) is None and called and m.group(1) in names:
@@ -1102,13 +1172,7 @@ def harmless(names, tip, texts, seen=frozenset()):
                             places[m.group(1)].add(k)
                         else:
                             risky.add(m.group(1))
-    seen = seen | set(names)
-    if other:
-        fine = harmless({x for xs in other.values() for x in xs} - seen, tip, texts, seen)
-        risky |= {n for n, xs in other.items() if not xs <= fine}
-    out = Harmless(frozenset(names) - risky - set(places))
-    out.places = {n: frozenset(k) for n, k in places.items() if n not in risky}
-    return out
+    return risky, places, other
 
 
 def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None):
@@ -1331,18 +1395,44 @@ def without_enums(statements, there):
 FREE = frozenset()  # further functions that write nothing, besides those of early.py
 
 
+def in_its_file(names, safe, tip, texts):
+    """`safe`, with the called `names` that mean one static function in every file of the step judged by those functions
+    alone, and not by others of that name elsewhere (owned.py). `texts`: [(file, text)], both versions of each file."""
+    import callorder
+    mine, headers = {}, None
+    for name in names - safe:
+        here = [(f, t) for f, t in texts if t and re.search(r"\b%s\b" % re.escape(name), t)]
+        if not any(re.search(r"(?m)^\s*static\b[^;={}]*\b%s\s*\(" % re.escape(name), t) for _, t in here) or not all(f.endswith(".cpp") for f, _ in here):
+            continue
+        if headers is None:
+            try:
+                headers = owned.header_words(callorder.src_texts(tip))
+            except (AttributeError, OSError, subprocess.CalledProcessError):  # no commit to ask
+                return safe
+        bodies = [owned.body(name, t, headers) for _, t in here]
+        if all(bodies):
+            mine[name] = [cppscan.blank(g.text).split("{")[0] for g in bodies]
+    if not mine:
+        return safe
+    risky, places, _ = judged_by([h for hs in mine.values() for h in hs], set(mine))
+    out = Harmless(safe | (set(mine) - risky - set(places)))
+    out.places = {n: k for n, k in getattr(safe, "places", {}).items() if n not in mine}
+    out.places.update((n, frozenset(k)) for n, k in places.items() if n not in risky)
+    return out
+
+
 def takes_a_value(name, k, tip):
     """Can no function of that name set its argument number k, from 0?"""
     fine = harmless({name}, tip, [])
     return name in fine or name in fine.places and k not in fine.places[name]
 
 
-def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None):
+def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, beside=None):
     """[what is not certainly the same] in the functions that a step changes; the parameters are those of compared().
     If something is, the start values that starts.py allows to move are taken out of both versions, and it looks again."""
     import replayed
     first = {} if lines is not None else None
-    out = compared(files, base, tip, texts_of, runs_of, first)
+    out = compared(files, base, tip, texts_of, runs_of, first, beside=beside)
     if out:
         given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
         given = {f: tuple(t.replace("\r\n", "\n") if t else t for t in ab) for f, ab in given.items()}
@@ -1350,21 +1440,37 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
         less = {f: starts.without(*ab, values, f, functools.lru_cache(None)(lambda name: starts.bodies(name, tip))) for f, ab in given.items()}
         if less != given:
             again = {} if lines is not None else None
-            if not compared(files, base, tip, less, runs_of, again, bool(texts_of)):
+            if not compared(files, base, tip, less, runs_of, again, bool(texts_of), beside):
                 out, first = [], again
     if lines is not None:
         lines.update(first)
     return out
 
 
-def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None):
+def packed_calls(text, plain, pairs, runs_of):
+    """{line of `text`: runs that execute all of it} for the lines that are an old line again once the packed arguments are
+    written out, in a function that is then the old one word for word: `Keep(nodes, { n, j });` was `Keep(nodes, n, j);`. `plain`:
+    the text with them written out, `pairs`: [(old function or None, function of `plain`)]."""
+    rows, out = [t.replace("\r\n", "\n").split("\n") for t in (text or "", plain or "")], {}
+    if len(rows[0]) != len(rows[1]):
+        return out
+    for f, g in pairs:
+        if f and f.text == g.text and rows[1][g.start - 1:g.end] == g.text.rstrip("\n").split("\n")[:g.end - g.start + 1]:
+            out.update((n, runs_of(f.start + n - g.start)) for n in range(g.start, g.end + 1) if rows[0][n - 1] != rows[1][n - 1] and runs_of(f.start + n - g.start))
+    return out
+
+
+def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None, beside=None):
     """[what is not certainly the same] in the functions that a step changes. `texts_of`: {file: (before,
-    after)} instead of the commits, and no commits are there to ask if `alone`; `runs_of` and `lines`: see executed(), whose result goes into `lines`."""
+    after)} instead of the commits, and no commits are there to ask if `alone`; `runs_of` and `lines`: see executed(), whose result goes into `lines`.
+    `beside`: {file: (before, after)} of other files of the step. Only their new structs count, the functions in them are not compared."""
     import replayed
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
     whole, macros, read_ = collections.defaultdict(list), collections.defaultdict(list), []
     given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
-    given = packed.unpacked(given)
+    beside = {f: t for f, t in (beside or {}).items() if f not in given}
+    raw = given
+    given = packed.unpacked({**given, **beside}, (lambda n: {}) if alone or texts_of else lambda n: splits.grep(n, tip))
     for f in files:
         for out in (old, new):
             text = given[f][out is new]
@@ -1376,8 +1482,13 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
             whole[f].append(" ".join(TOKEN.findall(cppscan.blank(text or ""))))
             for g in splits.functions(text or ""):
                 out[f, g.name, replayed.signature(g)] = g
+    if lines is not None:
+        for f in files:
+            for l, r in packed_calls(raw[f][1], read_[2 * files.index(f) + 1], [(old.get(k), g) for k, g in new.items() if k[0] == f], runs_of).items():
+                lines.setdefault(l, []).append(r)
     source = early.Source(tip, read_)
     arrays = {f: [source.arrays_in(t) for t in read_[2 * i:2 * i + 2]] for i, f in enumerate(files)}
+    plain = [packed.structs(read_[i::2] + [t[i] for t in beside.values()]) for i in (0, 1)]
     texts = lambda fs: collections.Counter((k[1], k[2], g.text) for k, g in fs.items())  # noqa: E731
     was, now = texts(old), texts(new)
     a = {k: g for k, g in old.items() if not now[k[1], k[2], g.text]}
@@ -1386,7 +1497,9 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     def calls(gs):
         return collections.Counter(w for g in gs.values() for w in re.findall(r"\b(\w+)\s*\(", cppscan.blank(g.text)))
     more, less = calls(b), calls(a)
-    safe = harmless({w for w in set(more) | set(less) if w not in KEYWORDS}, tip, [cppscan.blank(g.text) for g in list(old.values()) + list(new.values())])
+    called = {w for w in set(more) | set(less) if w not in KEYWORDS}
+    safe = harmless(called, tip, [cppscan.blank(g.text) for g in list(old.values()) + list(new.values())])
+    safe = in_its_file(called, safe, tip, [(f, given[f][i]) for f in files for i in (0, 1)])
     pairs, out, cache = [], [], {}
     for k in set(a) & set(b):
         pairs.append((k, k))
@@ -1433,7 +1546,7 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
             name = lambda x: x.split("#")[0]  # noqa: E731
             same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
         try:
-            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0], safe), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1], safe)
+            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0], safe, plain[0]), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1], safe, plain[1])
             met_by, ways = [], []
             d = compare(x, y, same, safe, met_by, ways if lines is not None else None)
         except (Unreadable, RecursionError, IndexError, ValueError) as e:

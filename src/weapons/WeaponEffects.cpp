@@ -53,15 +53,15 @@ CWeaponEffects::Shutdown(void)
 }
 
 void
-CWeaponEffects::MarkTarget(CVector pos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float size)
+CWeaponEffects::MarkTarget(CVector pos, const CrossHairLook &look)
 {
 	gCrossHair.m_bActive = true;
 	gCrossHair.m_vecPos = pos;
-	gCrossHair.m_nRed = red;
-	gCrossHair.m_nGreen = green;
-	gCrossHair.m_nBlue = blue;
-	gCrossHair.m_nAlpha = alpha;
-	gCrossHair.m_fSize = size;
+	gCrossHair.m_nRed = look.red;
+	gCrossHair.m_nGreen = look.green;
+	gCrossHair.m_nBlue = look.blue;
+	gCrossHair.m_nAlpha = look.alpha;
+	gCrossHair.m_fSize = look.size;
 }
 
 void

@@ -1,0 +1,504 @@
+#include "common.h"
+
+#include "AudioManager.h"
+#include "audio_enums.h"
+#include "DMAudio.h"
+#include "sampman.h"
+#include "AudioLogicVehicleShared.h"
+#include "AudioLogicVehicleSettings.h"
+
+static uint32
+FindDoorOpenSample(uint8 doorType)
+{
+	switch (doorType) {
+	case OLD_DOOR:
+		return SFX_OLD_CAR_DOOR_OPEN;
+	case NEW_DOOR:
+	default:
+		return SFX_NEW_CAR_DOOR_OPEN;
+	case TRUCK_DOOR:
+		return SFX_TRUCK_DOOR_OPEN;
+	case BUS_DOOR:
+		return SFX_AIR_BRAKES;
+	}
+}
+
+static uint32
+FindDoorCloseSample(uint8 doorType)
+{
+	switch (doorType) {
+	case OLD_DOOR:
+		return SFX_OLD_CAR_DOOR_CLOSE;
+	case NEW_DOOR:
+	default:
+		return SFX_NEW_CAR_DOOR_CLOSE;
+	case TRUCK_DOOR:
+		return SFX_TRUCK_DOOR_CLOSE;
+	case BUS_DOOR:
+		return SFX_AIR_BRAKES;
+	}
+}
+
+static void
+SetupPedCommentsAboutVehicle(cAudioManager *audio, cVehicleParams &params, uint16 sound)
+{
+	cPedParams pedParams;
+	pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
+	pedParams.m_fDistance = params.m_fDistance;
+	audio->SetupPedComments(pedParams, sound);
+}
+
+static void
+SetDoorFrequencyAndRange(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 5);
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_DOOR_MAX_DIST;
+}
+
+static uint8
+TakeCounterAndAdvance(uint8 &counter, uint8 first, uint8 last)
+{
+	uint8 taken = counter++;
+	if (counter > last)
+		counter = first;
+	return taken;
+}
+
+static uint32
+FindHydraulicFrequency(int16 event)
+{
+	if (event == SOUND_CAR_HYDRAULIC_1)
+		return 15600;
+	return 13118;
+}
+
+static void
+SetLooping(tSound &sample, bool8 bLoop)
+{
+	if (bLoop) {
+		sample.m_nLoopCount = 0;
+		sample.m_bStatic = FALSE;
+	} else {
+		sample.m_nLoopCount = 1;
+		sample.m_bStatic = TRUE;
+	}
+}
+
+static void
+SetBombTickSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_BOMB_BEEP;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 80;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_BOMB_BEEP);
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST;
+}
+
+static void
+SetBrokenLightSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_GLASS_SHARD_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 37;
+	audio->m_sQueueSample.m_nFrequency = 9 * SampleManager.GetSampleBaseFrequency(SFX_GLASS_SHARD_1) / 10;
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 3);
+	audio->m_sQueueSample.m_nPriority = 5;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST;
+}
+
+static float
+SetHydraulicsSample(cAudioManager *audio)
+{
+	float maxDist;
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 3);
+	audio->m_sQueueSample.m_nPriority = 5;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST;
+	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+	return maxDist;
+}
+
+static void
+SetPriorityAndRange(cAudioManager *audio, uint8 priority, float speedMultiplier, float maxDistance)
+{
+	audio->m_sQueueSample.m_nPriority = priority;
+	audio->m_sQueueSample.m_fSpeedMultiplier = speedMultiplier;
+	audio->m_sQueueSample.m_MaxDistance = maxDistance;
+}
+
+static void
+SetSampleAndFrequency(cAudioManager *audio, uint32 sample, uint8 counter)
+{
+	audio->m_sQueueSample.m_nSampleIndex = sample;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = counter;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(sample);
+}
+
+static void
+LimitTurretVolume(float &eventVol)
+{
+	if (eventVol > 96.0f / 2500.0f)
+		eventVol = 96.0f / 2500.0f;
+}
+
+void
+cAudioManager::PlayVehicleOneShot(cVehicleParams &params, uint8 Vol, float maxDist, bool8 bLoop)
+{
+	if (!(params.m_fDistance < maxDist))
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	SetLooping(m_sQueueSample, bLoop);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	SET_EMITTING_VOLUME(Vol);
+	m_sQueueSample.m_bReverb = TRUE;
+	m_sQueueSample.m_bIs2D = FALSE;
+	AddSampleToRequestedQueue();
+}
+
+static void
+SetTrainDoorSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_AIR_BRAKES;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 59;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 11025;
+	SetPriorityAndRange(audio, 5, 5.0f, VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST);
+	Vol = audio->m_anRandomTable[1] % 20 + VEHICLE_ONE_SHOT_TRAIN_DOOR_VOLUME;
+}
+
+static void
+SetVehicleHitSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex % ARRAY_SIZE(audio->m_anRandomTable)] % 6 + SFX_BULLET_CAR_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 34;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 5);
+	SetPriorityAndRange(audio, 7, 0.0f, VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST);
+	Vol = audio->m_anRandomTable[3] % 20 + VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_VOLUME;
+}
+
+static void
+SetFastHydraulicsSound(cAudioManager *audio, int16 event, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nFrequency = FindHydraulicFrequency(event);
+	audio->m_sQueueSample.m_nSampleIndex = SFX_SUSPENSION_FAST_MOVE;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 51;
+	maxDist = SetHydraulicsSample(audio);
+	Vol = audio->m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+}
+
+static void
+SetTankTurretSound(cAudioManager *audio, float eventVol, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_TANK_TURRET;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 79;
+	audio->m_sQueueSample.m_nFrequency = (3000 * eventVol / (96.0f / 2500.0f)) + 9000;
+	audio->m_sQueueSample.m_nPriority = 2;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	audio->m_sQueueSample.m_nFramesToPlay = 3;
+	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_TANK_TURRET_MAX_DIST;
+	Vol = (37 * eventVol / (96.0f / 2500.0f)) + VEHICLE_ONE_SHOT_CAR_TANK_TURRET_VOLUME;
+	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_TANK_TURRET_MAX_DIST);
+}
+
+static void
+SetCarSplashSample(cAudioManager *audio, float eventRelVol, uint8 &WaveIndex)
+{
+	audio->m_sQueueSample.m_nSampleIndex = (audio->m_anRandomTable[0] % 2) + SFX_BOAT_SPLASH_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = TakeCounterAndAdvance(WaveIndex, 41, 46);
+	audio->m_sQueueSample.m_nFrequency = (7000 * eventRelVol) + 6000;
+	SetPriorityAndRange(audio, 3, 2.0f, VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
+}
+
+static void
+SetBoatSlowdownSound(cAudioManager *audio, uint16 i, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_THUMB_OFF;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 47;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(600) + SampleManager.GetSampleBaseFrequency(SFX_POLICE_BOAT_THUMB_OFF);
+	SetPriorityAndRange(audio, 2, 0.0f, VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
+	Vol = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[i];
+	maxDist = SQR(VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
+}
+
+static void
+SetWaterFallSound(cAudioManager *audio, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_SPLASH_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 15;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 16000;
+	SetPriorityAndRange(audio, 1, 0.0f, VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
+}
+
+static void
+SetPedCollisionSound(cAudioManager *audio, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = (audio->m_anRandomTable[2] % 4) + SFX_FIGHT_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 50;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex) >> 1;
+	SetPriorityAndRange(audio, 1, 0.0f, VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
+}
+
+static void
+SetSlowHydraulicsSound(cAudioManager *audio, bool8 &bLoop, float &maxDist)
+{
+	SetSampleAndFrequency(audio, SFX_SUSPENSION_SLOW_MOVE_LOOP, 86);
+	SetPriorityAndRange(audio, 5, 0.0f, VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+	audio->m_sQueueSample.m_nFramesToPlay = 7;
+	bLoop = TRUE;
+	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+}
+
+static void
+SetEngineStartSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	Vol = VEHICLE_ONE_SHOT_CAR_ENGINE_START_VOLUME;
+	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
+	SetSampleAndFrequency(audio, SFX_CAR_STARTER, 33);
+	SetPriorityAndRange(audio, 1, 2.0f, VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
+}
+
+static void
+SetPlaneLandingSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	SetSampleAndFrequency(audio, SFX_JUMBO_LAND_WHEELS, 81);
+	SetPriorityAndRange(audio, 2, 0.0f, VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
+	Vol = audio->m_anRandomTable[4] % 25 + VEHICLE_ONE_SHOT_PLANE_ON_GROUND_VOLUME;
+}
+
+static void
+SetLightBreakSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	SetBrokenLightSample(audio);
+	maxDist = SQR(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
+	Vol = audio->m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
+}
+
+void
+cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
+{
+	int16 event;
+	uint8 Vol;
+	float eventRelVol;
+	float eventVol;
+	bool8 bLoop;
+	float maxDist;
+
+	static uint8 WaveIndex = 41;
+	static uint8 GunIndex = 53;
+
+	for (uint16 i = 0; i < m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents; i++) {
+		bLoop = FALSE;
+		SET_SOUND_REFLECTION(FALSE);
+		event = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i];
+		switch (event) {
+		case SOUND_CAR_WINDSHIELD_CRACK:
+			maxDist = SQR(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
+			m_sQueueSample.m_nSampleIndex = SFX_GLASS_CRACK;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = 68;
+			Vol = m_anRandomTable[1] % 30 + VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_VOLUME;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_GLASS_CRACK);
+			m_sQueueSample.m_nPriority = 5;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST;
+			break;
+		case SOUND_CAR_DOOR_OPEN_BONNET:
+		case SOUND_CAR_DOOR_OPEN_BUMPER:
+		case SOUND_CAR_DOOR_OPEN_FRONT_LEFT:
+		case SOUND_CAR_DOOR_OPEN_FRONT_RIGHT:
+		case SOUND_CAR_DOOR_OPEN_BACK_LEFT:
+		case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
+			maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
+			Vol = m_anRandomTable[1] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME) + VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME;
+			m_sQueueSample.m_nSampleIndex = FindDoorOpenSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+#ifdef THIS_IS_STUPID
+			m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] + 10;
+#else
+			m_sQueueSample.m_nCounter = event + 10;
+#endif
+			SetDoorFrequencyAndRange(this);
+			SET_SOUND_REFLECTION(TRUE);
+			break;
+		case SOUND_CAR_DOOR_CLOSE_BONNET:
+		case SOUND_CAR_DOOR_CLOSE_BUMPER:
+		case SOUND_CAR_DOOR_CLOSE_FRONT_LEFT:
+		case SOUND_CAR_DOOR_CLOSE_FRONT_RIGHT:
+		case SOUND_CAR_DOOR_CLOSE_BACK_LEFT:
+		case SOUND_CAR_DOOR_CLOSE_BACK_RIGHT:
+			maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
+			Vol = m_anRandomTable[2] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME) + VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME;
+			m_sQueueSample.m_nSampleIndex = FindDoorCloseSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+#ifdef THIS_IS_STUPID
+			m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] + 22;
+#else
+			m_sQueueSample.m_nCounter = event + 22;
+#endif
+			SetDoorFrequencyAndRange(this);
+			SET_SOUND_REFLECTION(TRUE);
+			break;
+		case SOUND_CAR_ENGINE_START: 
+			SetEngineStartSound(this, Vol, maxDist);
+			SET_SOUND_REFLECTION(TRUE);
+			break;
+		case SOUND_WEAPON_HIT_VEHICLE:
+			SetVehicleHitSound(this, Vol, maxDist);
+			break;
+		case SOUND_BOMB_TIMED_ACTIVATED:
+		case SOUND_55:
+		case SOUND_BOMB_ONIGNITION_ACTIVATED:
+		case SOUND_BOMB_TICK:
+			SetSampleAndFrequency(this, SFX_ARM_BOMB, 36);
+			SetPriorityAndRange(this, 0, 0.0f, VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
+			SET_SOUND_REFLECTION(TRUE);
+			Vol = VEHICLE_ONE_SHOT_BOMB_ARMED_VOLUME;
+			maxDist = SQR(VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
+			break;
+		case SOUND_CAR_LIGHT_BREAK:
+			SetLightBreakSound(this, Vol, maxDist);
+			break;
+		case SOUND_PLANE_ON_GROUND: 
+			SetPlaneLandingSound(this, Vol, maxDist);
+			break;
+		case SOUND_CAR_JERK: 
+			m_sQueueSample.m_nSampleIndex = SFX_SHAG_SUSPENSION;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = 87;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SHAG_SUSPENSION);
+			maxDist = SetHydraulicsSample(this);
+			Vol = m_anRandomTable[1] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+			break;
+		case SOUND_CAR_HYDRAULIC_1:
+		case SOUND_CAR_HYDRAULIC_2:
+			SetFastHydraulicsSound(this, event, Vol, maxDist);
+			break;
+		case SOUND_CAR_HYDRAULIC_3:
+			SetSlowHydraulicsSound(this, bLoop, maxDist);
+			Vol = m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+			break;
+		case SOUND_WATER_FALL:
+			SetWaterFallSound(this, maxDist);
+			SET_SOUND_REFLECTION(TRUE);
+			Vol = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
+			break;
+		case SOUND_CAR_BOMB_TICK:
+			SetBombTickSample(this);
+			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
+			SET_SOUND_REFLECTION(TRUE);
+			Vol = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME;
+			break;
+		case SOUND_CAR_SPLASH:
+			eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
+			if (eventVol <= 300)
+				continue;
+			if (eventVol > 1200)
+				m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] = 1200;
+			eventRelVol = (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] - 300) / (1200 - 300);
+			SetCarSplashSample(this, eventRelVol, WaveIndex);
+			Vol = (VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol);
+			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
+			break;
+		case SOUND_BOAT_SLOWDOWN:
+			SetBoatSlowdownSound(this, i, Vol, maxDist);
+			break;
+		case SOUND_CAR_JUMP:
+		{
+			static uint8 iWheelIndex = 82;
+			Vol = Max(VEHICLE_ONE_SHOT_CAR_JUMP_VOLUME, 2 * (100 * m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i]));
+			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
+			m_sQueueSample.m_nSampleIndex = SFX_TYRE_BUMP;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = TakeCounterAndAdvance(iWheelIndex, 82, 85);
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_TYRE_BUMP);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
+			if (params.m_nIndex == RCBANDIT) {
+				m_sQueueSample.m_nFrequency <<= 1;
+				Vol >>= 1;
+			}
+			SetPriorityAndRange(this, 6, 2.0f, VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
+			break;
+		}
+		case SOUND_WEAPON_SHOT_FIRED:
+			Vol = m_anRandomTable[2];
+			maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
+			m_sQueueSample.m_nSampleIndex = SFX_UZI_LEFT;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = TakeCounterAndAdvance(GunIndex, 53, 58);
+			Vol = Vol % 15 + VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_VOLUME;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_UZI_LEFT);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
+			SetPriorityAndRange(this, 3, 0.0f, VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
+			break;
+		case SOUND_TRAIN_DOOR_CLOSE:
+		case SOUND_TRAIN_DOOR_OPEN:
+			SetTrainDoorSound(this, Vol, maxDist);
+			break;
+		case SOUND_SPLATTER:
+		{
+			static uint8 CrunchOffset = 0;
+			m_sQueueSample.m_nSampleIndex = CrunchOffset + SFX_PED_CRUNCH_1;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nCounter = 48;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(600) + SampleManager.GetSampleBaseFrequency(SFX_PED_CRUNCH_1);
+			m_sQueueSample.m_nPriority = 1;
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST;
+			CrunchOffset++;
+			maxDist = SQR(VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST);
+			Vol = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_SPLATTER_VOLUME;
+			CrunchOffset %= 2;
+			SET_SOUND_REFLECTION(TRUE);
+			break;
+		}
+		case SOUND_CAR_PED_COLLISION:
+			eventVol = Min(20.0f, m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i]);
+			Vol = (eventVol / 20 * MAX_VOLUME);
+			if (Vol == 0)
+				continue;
+
+			SetPedCollisionSound(this, maxDist);
+			break;
+		case SOUND_PED_HELI_PLAYER_FOUND:
+			SetupPedCommentsAboutVehicle(this, params, SOUND_PED_HELI_PLAYER_FOUND);
+			continue;
+		case SOUND_PED_BODYCAST_HIT:
+			SetupPedCommentsAboutVehicle(this, params, SOUND_PED_BODYCAST_HIT);
+			continue;
+		case SOUND_CAR_TANK_TURRET_ROTATE:
+			eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
+			LimitTurretVolume(eventVol);
+			SetTankTurretSound(this, eventVol, Vol, maxDist);
+			bLoop = TRUE;
+			break;
+		default:
+			continue;
+		}
+		PlayVehicleOneShot(params, Vol, maxDist, bLoop);
+	}
+}

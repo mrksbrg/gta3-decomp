@@ -233,12 +233,8 @@ FlinchWhenShot(CPed *victimPed, int32 localDir, CWeapon *weapon)
 }
 
 static void
-HitVehicle(CWeapon *weapon, CEntity *shooter, CEntity *victim, CVector *source, CColPoint *point, CVector2D ahead, CWeaponInfo *info)
+RaiseSmokeFromVehicle(CVector *source, CColPoint *point, const CVector2D &ahead)
 {
-		((CVehicle *)victim)->InflictDamage(shooter, weapon->m_eWeaponType, info->m_nDamage);
-
-		AddSparks(point, 16);
-
 #ifndef FIX_BUGS
 		CVector dist = point->point - (*source);
 		CVector offset = dist - Max(0.2f*dist.Magnitude(), 0.5f) * CVector(ahead.x, ahead.y, 0.0f);
@@ -248,8 +244,28 @@ HitVehicle(CWeapon *weapon, CEntity *shooter, CEntity *victim, CVector *source, 
 #endif // !FIX_BUGS
 
 		CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+}
 
-		LeaveCoverSpot(shooter, victim);
+// Who shot from where in which direction, and what the bullet hit
+struct BulletHit
+{
+	CEntity *shooter;
+	CVector *source;
+	CColPoint *point;
+	CVector2D ahead;
+};
+
+static void
+HitVehicle(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &hit)
+{
+		((CVehicle *)victim)->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage);
+
+		AddSparks(hit.point, 16);
+
+	RaiseSmokeFromVehicle(hit.source, hit.point, hit.ahead);
+
+
+		LeaveCoverSpot(hit.shooter, victim);
 }
 
 static void
@@ -334,6 +350,130 @@ RaiseSmokeNear(CVector smokePos)
 	CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
 }
 
+static void
+PushOver(CPed *victimPed, CVector2D &posOffset, int32 localDir)
+{
+	posOffset.Normalise();
+	victimPed->bIsStanding = false;
+
+	KnockOverWhenShot(victimPed, posOffset, localDir);
+}
+
+static CVector
+FindSmokePosition(const CColPoint *point, const CVector *source, const CVector2D &ahead)
+{
+#ifndef FIX_BUGS
+	CVector dist = point->point - (*source);
+	CVector offset = dist - Max(0.2f * dist.Magnitude(), 2.0f) * CVector(ahead.x, ahead.y, 0.0f);
+	CVector smokePos = *source + offset;
+#else
+	CVector smokePos = point->point;
+#endif // !FIX_BUGS
+	return smokePos;
+}
+
+static void
+HurtPed(CWeapon *weapon, CPed *victimPed, CWeaponInfo *info, const BulletHit &hit)
+{
+	CVector pos = victimPed->GetPosition();
+
+	CVector2D posOffset(hit.source->x-pos.x, hit.source->y-pos.y);
+	int32 localDir = victimPed->GetLocalDirection(posOffset);
+
+	victimPed->ReactToAttack(hit.shooter);
+
+	if ( CannotFlinch(victimPed) )
+	{
+		victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+	}
+	else
+	{
+		if ( KnocksOver(weapon) )
+		{
+			PushOver(victimPed, posOffset, localDir);
+
+
+			victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+		}
+		else
+		{
+			FlinchWhenShot(victimPed, localDir, weapon);
+
+			victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+		}
+	}
+}
+
+static void
+ShootPed(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &hit)
+{
+	CPed *victimPed = (CPed *)victim;
+	if ( CanBeHurtBy(victimPed, victim, hit.shooter) )
+	{
+		if ( victimPed->DoesLOSBulletHitPed(*hit.point) )
+		{
+			HurtPed(weapon, victimPed, info, hit);
+
+
+			ReportShotPed(victimPed, victim, hit.shooter);
+
+			if ( CGame::nastyGame )
+			{
+				BleedWhenShot(weapon, victim, victimPed, hit.point);
+			}
+		}
+	}
+	else
+	{
+		ShootPedOnGround(victimPed, victim, hit.point);
+	}
+}
+
+static void
+HitWall(CColPoint *point, CVector *source, const CVector2D &ahead)
+{
+	AddSparks(point, 16);
+
+	CVector smokePos = FindSmokePosition(point, source, ahead);
+
+	RaiseSmokeNear(smokePos);
+}
+
+static void
+HitVictim(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &hit)
+{
+	if ( IsOfOtherType(victim, hit.shooter) )
+	{
+		ShootPed(weapon, victim, info, { hit.shooter, hit.source, hit.point, hit.ahead });
+	}
+	else
+	{
+		switch ( victim->GetType() )
+		{
+			case ENTITY_TYPE_BUILDING:
+			{
+				HitWall(hit.point, hit.source, hit.ahead);
+
+
+				break;
+			}
+			case ENTITY_TYPE_VEHICLE:
+			{
+			HitVehicle(weapon, victim, info, { hit.shooter, hit.source, hit.point, hit.ahead });
+
+				break;
+			}
+			case ENTITY_TYPE_OBJECT:
+			{
+				HitObject(victim, hit.point);
+
+				break;
+			}
+			default: break;
+		}
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -354,91 +494,8 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 		CountHitOfPlayer(shooter, victim);
 
-		if ( IsOfOtherType(victim, shooter) )
-		{
-			CPed *victimPed = (CPed *)victim;
-			if ( CanBeHurtBy(victimPed, victim, shooter) )
-			{
-				if ( victimPed->DoesLOSBulletHitPed(*point) )
-				{
-					CVector pos = victimPed->GetPosition();
+		HitVictim(this, victim, info, { shooter, source, point, ahead });
 
-					CVector2D posOffset(source->x-pos.x, source->y-pos.y);
-					int32 localDir = victimPed->GetLocalDirection(posOffset);
-
-					victimPed->ReactToAttack(shooter);
-
-					if ( CannotFlinch(victimPed) )
-					{
-						victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
-					}
-					else
-					{
-						if ( KnocksOver(this) )
-						{
-							posOffset.Normalise();
-							victimPed->bIsStanding = false;
-
-							KnockOverWhenShot(victimPed, posOffset, localDir);
-
-							victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
-						}
-						else
-						{
-							FlinchWhenShot(victimPed, localDir, this);
-
-							victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
-						}
-					}
-
-					ReportShotPed(victimPed, victim, shooter);
-
-					if ( CGame::nastyGame )
-					{
-						BleedWhenShot(this, victim, victimPed, point);
-					}
-				}
-			}
-			else
-			{
-				ShootPedOnGround(victimPed, victim, point);
-			}
-		}
-		else
-		{
-			switch ( victim->GetType() )
-			{
-				case ENTITY_TYPE_BUILDING:
-				{
-					AddSparks(point, 16);
-
-#ifndef FIX_BUGS
-				    CVector dist = point->point - (*source);
-				    CVector offset = dist - Max(0.2f * dist.Magnitude(), 2.0f) * CVector(ahead.x, ahead.y, 0.0f);
-				    CVector smokePos = *source + offset;
-#else
-				    CVector smokePos = point->point;
-#endif // !FIX_BUGS
-
-					RaiseSmokeNear(smokePos);
-
-					break;
-				}
-				case ENTITY_TYPE_VEHICLE:
-				{
-				HitVehicle(this, shooter, victim, source, point, ahead, info);
-
-					break;
-				}
-				case ENTITY_TYPE_OBJECT:
-				{
-					HitObject(victim, point);
-
-					break;
-				}
-				default: break;
-			}
-		}
 
 		PlayHitSound(victim, point);
 	}

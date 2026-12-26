@@ -605,11 +605,33 @@ def unseen(text, lines):
             if l.strip() and n not in lines]
 
 
+DECLARATION = re.compile(r"\s*[\w:<>*&,\s~()\[\].]+;\s*$")
+
+
+def one_line_each(lines, inside=()):
+    """[(line, text)] of these lines, with a declaration whose brackets go over several lines as one: Train.h,
+    ReadAndInterpretTrackFile. `inside`: the lines to leave out. What is no plain declaration stays in its lines."""
+    out, n = [], 1
+    while n <= len(lines):
+        last, whole = n, lines[n - 1]
+        while n not in inside and re.match(r"\s*[\w~]", whole) and whole.count("(") > whole.count(")") and last < min(n + 12, len(lines)) and last + 1 not in inside:
+            last += 1
+            whole += " " + lines[last - 1]
+        if last > n and whole.count("(") == whole.count(")") and DECLARATION.match(whole) and whole.count(";") == 1:
+            out.append((n, whole))
+            n = last + 1
+            continue
+        if n not in inside:
+            out.append((n, lines[n - 1]))
+        n += 1
+    return out
+
+
 def outside(text):
     """[(line, text)] of the code outside functions that is no plain declaration."""
     inside = {n for f in cppscan.functions(text) for n in range(f.start, f.end + 1)}
-    return [(n, re.sub(r"\s+", " ", l).strip()) for n, l in enumerate(cppscan.blank(text, True).split("\n"), 1)
-            if l.strip() and n not in inside and not re.match(r"\s*[\w:<>*&,\s~()\[\].]+;\s*$", l)]
+    return [(n, re.sub(r"\s+", " ", l).strip()) for n, l in one_line_each(cppscan.blank(text, True).split("\n"), inside)
+            if l.strip() and not DECLARATION.match(l)]
 
 
 def moved_unseen(before, after, lines):

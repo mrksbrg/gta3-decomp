@@ -5,6 +5,15 @@
 
 class CEntity;
 
+// What a collision sounds like
+struct CollisionNoise
+{
+	uint8 surface1;
+	uint8 surface2;
+	float collisionPower;
+	float velocity;
+};
+
 class cAudioCollision
 {
 public:

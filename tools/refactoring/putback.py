@@ -31,7 +31,7 @@ import identical  # noqa: E402
 import machine  # noqa: E402
 import machine  # noqa: E402
 
-EVIDENCE = "Put-back: "  # the line of a commit of Recipe C or E that rests on this
+EVIDENCE = "Put-back: "  # the line of a commit of Recipe C, E or P that rests on this
 OPTIONS = ("", " /Ob1", " /O1 /Ob1", " /Od /Ob1")
 
 
@@ -147,14 +147,21 @@ def of_working_tree(files):
 
 
 def is_enough(message):
-    """May a commit rest on this? Recipes C and E."""
-    return re.search(r"(?m)^Recipe: [CE]$", message) is not None
+    """May a commit rest on this? Recipes C, E and P."""
+    return re.search(r"(?m)^Recipe: [CEP]$", message) is not None
 
 
-def problems(files, base="HEAD", tip=None):
-    """What the evidence "replayed lines" asks of a step of Recipe E besides runs that execute its lines."""
+def problems(files, base="HEAD", tip=None, recipe="E"):
+    """What the evidence "replayed lines" asks of a step of Recipe E or P besides runs that execute its lines. For Recipe P
+    also that the condition moved word for word from its only place (predicate.py)."""
+    import predicate
     import replayed
-    return replayed.check(files, base, tip, executed=False)[0]
+    return (predicate.problems(files, base, tip) if recipe == "P" else []) + replayed.check(files, base, tip, executed=False)[0]
+
+
+def recipe_of(message):
+    found = re.search(r"(?m)^Recipe: (\w+)$", message)
+    return found.group(1) if found else ""
 
 
 def main():

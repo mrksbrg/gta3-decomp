@@ -510,6 +510,24 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static bool
+CanJoinCollective(CPed* pPed)
+{
+	return pPed && !pPed->IsPlayer() && pPed->CharCreatedBy != MISSION_CHAR && pPed->m_nPedType != PEDTYPE_COP;
+}
+
+static void
+AddPassengerToCollective(CPed* pPassenger, int colIndex)
+{
+	if (CanJoinCollective(pPassenger)) {
+		int index = CTheScripts::FindFreeSlotInCollectiveArray();
+		if (index > -1) {
+			CTheScripts::CollectiveArray[index].colIndex = colIndex;
+			CTheScripts::CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPassenger);
+		}
+	}
+}
+
 int CTheScripts::AddPedsInVehicleToCollective(int index)
 {
 	int colIndex = NextFreeCollectiveIndex;
@@ -517,7 +535,7 @@ int CTheScripts::AddPedsInVehicleToCollective(int index)
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(index);
 	script_assert(pVehicle);
 	CPed* pDriver = pVehicle->pDriver;
-	if (pDriver && !pDriver->IsPlayer() && pDriver->CharCreatedBy != MISSION_CHAR && pDriver->m_nPedType != PEDTYPE_COP) {
+	if (CanJoinCollective(pDriver)) {
 		int index = FindFreeSlotInCollectiveArray();
 		if (index > -1) {
 			CollectiveArray[index].colIndex = colIndex;
@@ -526,13 +544,7 @@ int CTheScripts::AddPedsInVehicleToCollective(int index)
 	}
 	for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
 		CPed* pPassenger = pVehicle->pPassengers[i];
-		if (pPassenger && !pPassenger->IsPlayer() && pPassenger->CharCreatedBy != MISSION_CHAR && pPassenger->m_nPedType != PEDTYPE_COP) {
-			int index = FindFreeSlotInCollectiveArray();
-			if (index > -1) {
-				CollectiveArray[index].colIndex = colIndex;
-				CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPassenger);
-			}
-		}
+		AddPassengerToCollective(pPassenger, colIndex);
 	}
 	return colIndex;
 }

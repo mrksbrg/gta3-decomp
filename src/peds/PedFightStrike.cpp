@@ -145,6 +145,27 @@ FindReach(CPed *ped, CPed *nearPed)
 	return maxDistanceToBeBeaten;
 }
 
+static void
+StrengthenHit(CPed *ped, int &damageMult)
+{
+	if (ped->IsPlayer()) {
+		if (((CPlayerPed*)ped)->m_bAdrenalineActive)
+			damageMult = 20;
+	} else {
+		damageMult *= ped->m_pedStats->m_attackStrength;
+	}
+}
+
+static void
+SpillBlood(const CVector &bloodPos, CVector &attackDistance)
+{
+	// Just for blood particle. We will restore it below.
+	attackDistance /= (10.0f * attackDistance.Magnitude());
+	for(int i=0; i<4; i++) {
+		CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, attackDistance, nil, 0.0f, 0, 0, 0, 0);
+	}
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -220,12 +241,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 
 		CVector2D diff (GetPosition() - nearPed->GetPosition());
 		int direction = nearPed->GetLocalDirection(diff);
-		if (IsPlayer()) {
-			if (((CPlayerPed*)this)->m_bAdrenalineActive)
-				damageMult = 20;
-		} else {
-			damageMult *= m_pedStats->m_attackStrength;
-		}
+		StrengthenHit(this, damageMult);
 
 		// Change direction if we used kick.
 		if (m_curFightMove == FIGHTMOVE_KICK) {
@@ -253,11 +269,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			&& nearPed->m_nPedState == PED_DIE
 			&& nearPed->GetIsOnScreen()) {
 
-			// Just for blood particle. We will restore it below.
-			attackDistance /= (10.0f * attackDistance.Magnitude());
-			for(int i=0; i<4; i++) {
-				CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, attackDistance, nil, 0.0f, 0, 0, 0, 0);
-			}
+			SpillBlood(bloodPos, attackDistance);
 		}
 		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
 		if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {

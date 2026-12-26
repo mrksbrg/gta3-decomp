@@ -158,19 +158,9 @@ SearchStart(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedPath
 }
 
 static void
-FindNextNode(CPedPathNode pathNodes[][40], CPedPathNode *&pPathNode)
+FindDiagonalNode(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, CPedPathNode *&pPathNode)
 {
-	const uint8 nodeIdX = pPathNode->nodeIdX;
-	const uint8 nodeIdY = pPathNode->nodeIdY;
-	if (nodeIdX > 0 && pathNodes[nodeIdX - 1][nodeIdY].id + 5 == pPathNode->id) 
-		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY];
-	else if (nodeIdX > 39 && pathNodes[nodeIdX + 1][nodeIdY].id + 5 == pPathNode->id)
-		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY];
-	else if (nodeIdY > 0 && pathNodes[nodeIdX][nodeIdY - 1].id + 5 == pPathNode->id) 
-		pPathNode = &pathNodes[nodeIdX][nodeIdY - 1];
-	else if (nodeIdY > 39 && pathNodes[nodeIdX][nodeIdY + 1].id + 5 == pPathNode->id) 
-		pPathNode = &pathNodes[nodeIdX][nodeIdY + 1];
-	else if (HasNodeBelowLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id)
+	if (HasNodeBelowLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id)
 		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY - 1];
 	else if (HasNodeAboveLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY + 1].id + 7 == pPathNode->id)
 		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY + 1];
@@ -180,27 +170,51 @@ FindNextNode(CPedPathNode pathNodes[][40], CPedPathNode *&pPathNode)
 		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY + 1];
 }
 
+static void
+FindNodeInOtherRow(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, CPedPathNode *&pPathNode)
+{
+	if (nodeIdY > 0 && pathNodes[nodeIdX][nodeIdY - 1].id + 5 == pPathNode->id) 
+		pPathNode = &pathNodes[nodeIdX][nodeIdY - 1];
+	else if (nodeIdY > 39 && pathNodes[nodeIdX][nodeIdY + 1].id + 5 == pPathNode->id) 
+		pPathNode = &pathNodes[nodeIdX][nodeIdY + 1];
+	else
+		FindDiagonalNode(pathNodes, nodeIdX, nodeIdY, pPathNode);
+}
+
+static void
+FindNextNode(CPedPathNode pathNodes[][40], CPedPathNode *&pPathNode)
+{
+	const uint8 nodeIdX = pPathNode->nodeIdX;
+	const uint8 nodeIdY = pPathNode->nodeIdY;
+	if (nodeIdX > 0 && pathNodes[nodeIdX - 1][nodeIdY].id + 5 == pPathNode->id) 
+		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY];
+	else if (nodeIdX > 39 && pathNodes[nodeIdX + 1][nodeIdY].id + 5 == pPathNode->id)
+		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY];
+	else
+		FindNodeInOtherRow(pathNodes, nodeIdX, nodeIdY, pPathNode);
+}
+
 bool 
-CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
+CPedPath::CalcPedRoute(const PedRoute &route, CVector *pointPoses, int16 *pointsFound)
 {
 	*pointsFound = 0;
-	CVector vecDistance = destination - position;
+	CVector vecDistance = route.destination - route.position;
 	if (IsTooFarForPedRoute(vecDistance))
 		return false;
-	CVector vecPos = (position + destination) * 0.5f;
+	CVector vecPos = (route.position + route.destination) * 0.5f;
 	CVector vecSectorStartPos (vecPos.x - 14.0f, vecPos.y - 14.0f, vecPos.z);
 	CVector2D vecSectorEndPos (vecPos.x + 28.0f, vecPos.x + 28.0f);
-	const int16 nodeStartX = (position.x - vecSectorStartPos.x) / 0.7f;
-	const int16 nodeStartY = (position.y - vecSectorStartPos.y) / 0.7f;
-	const int16 nodeEndX = (destination.x - vecSectorStartPos.x) / 0.7f;
-	const int16 nodeEndY = (destination.y - vecSectorStartPos.y) / 0.7f;
+	const int16 nodeStartX = (route.position.x - vecSectorStartPos.x) / 0.7f;
+	const int16 nodeStartY = (route.position.y - vecSectorStartPos.y) / 0.7f;
+	const int16 nodeEndX = (route.destination.x - vecSectorStartPos.x) / 0.7f;
+	const int16 nodeEndY = (route.destination.y - vecSectorStartPos.y) / 0.7f;
 	if (nodeStartX == nodeEndX && nodeStartY == nodeEndY)
 		return false;
 	CPedPathNode pathNodes[40][40]; 
 	CPedPathNode pathNodesList[416];
 	ResetNodes(pathNodes);
 	CWorld::AdvanceCurrentScanCode();
-	if (pathType != ROUTE_NO_BLOCKADE) {
+	if (route.pathType != ROUTE_NO_BLOCKADE) {
 		AddBlockades(pathNodes, vecSectorStartPos, vecSectorEndPos);
 	}
 	ClearPathNodes(pathNodesList);
@@ -211,7 +225,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	if (pathNodeIndex == 414)
 		return false;
 	CPedPathNode *pPathNode = pStartPathNode;
-	for (*pointsFound = 0; pPathNode != pEndPathNode && *pointsFound < maxPoints; ++ *pointsFound) {
+	for (*pointsFound = 0; pPathNode != pEndPathNode && *pointsFound < route.maxPoints; ++ *pointsFound) {
 		FindNextNode(pathNodes, pPathNode);
 		SetRoutePoint(pointPoses[*pointsFound], vecSectorStartPos, pPathNode);
 	}
@@ -282,6 +296,25 @@ IsWithinLength(const float fBoundMinY, const float fBoundMaxY, float fDotProduct
 	return fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct;
 }
 
+// How far the thing reaches that stands in the way
+struct BlockedBox
+{
+	float fBoundMinY;
+	float fBoundMaxY;
+	float fBoundMaxX;
+};
+
+static void
+BlockNodeUnderEntity(CEntity *pEntity, const CVector2D &point, const BlockedBox &box, CPedPathNode &node)
+{
+	if (!(box.fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))))
+		return;
+
+	float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
+	if (IsWithinLength(box.fBoundMinY, box.fBoundMaxY, fDotProduct))
+		node.bBlockade = true;
+}
+
 void 
 CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
@@ -304,12 +337,7 @@ CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *p
 
 			const float pointY = y * 0.7f + fDistanceY;
 			CVector2D point(pointX, pointY);
-			if (!(fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))))
-				continue;
-
-			float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
-			if (IsWithinLength(fBoundMinY, fBoundMaxY, fDotProduct))
-				pathNodes[x][y].bBlockade = true;
+			BlockNodeUnderEntity(pEntity, point, { fBoundMinY, fBoundMaxY, fBoundMaxX }, pathNodes[x][y]);
 		}
 	}
 }

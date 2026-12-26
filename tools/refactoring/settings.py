@@ -345,6 +345,29 @@ def same_text(rel, texts, seen, tip=None):
     return why or "; ".join(odd[:2])
 
 
+def never_compiled(cc, roots, rel, texts, setting, on, config, number, helpers):
+    """What compare() returns, for a setting that does not even compile before the step (GTA_PS2 has its own assembler):
+    nothing can break there if the compiler gets the same text as before, or if the helper stands in it. Otherwise None.
+    config.h refuses some settings with an #error. Those lines are left out of the copies, so that the text can be seen."""
+    made, raws = [], []
+    config = [re.sub(r"(?m)^[ \t]*#[ \t]*error\b[^\n]*", "", c) for c in config]
+    wanted = {s for s, state in setting.items() if s != VERSION and state}
+    try:
+        for side, root in enumerate(roots):
+            made.append(copy_of(root, "%s_%d" % (number, side), rel, configured(config[side], setting, on)))
+            raws.append(identical.preprocess(cc, made[side], rel))
+            if wanted ^ switched_on(cc, made[side], rel, texts[side], set(setting) - {VERSION}):
+                return None
+        seen = [identical.visible(raw, d)[rel.upper()] for raw, d in zip(raws, made)]
+        same = identical.neutral(raws[0]).split() == identical.neutral(raws[1]).split()
+        return seen if same or any(n in seen[1] for n in helpers) else None
+    except (RuntimeError, KeyError):
+        return None
+    finally:
+        for d in made:
+            shutil.rmtree(d, ignore_errors=True)
+
+
 def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=(), by_text=None):
     """One setting: ({lines seen before}, {lines seen after}). `normal`: those of the normal build.
     `helpers`: lines of new functions (wrapped.py). Where one of them is compiled, the code need not be the same.
@@ -359,6 +382,9 @@ def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=(), by_t
                 raw = identical.preprocess(cc, made[side], rel)
                 objects.append(identical.compile_text(cc, rel, identical.neutral(raw)))
             except RuntimeError as e:
+                as_text = None if side else never_compiled(cc, roots, rel, texts, setting, on, config, "%s_text" % number, helpers)
+                if as_text:
+                    return as_text
                 raise (identical.Refused if side else Unknown)("%s does not compile with %s %s the change%s" % (
                     rel, says, "after" if side else "before", ": " + str(e).strip().split("\n")[-1][-200:] if side else ", so that setting proves nothing"))
             wanted = {s for s, state in setting.items() if s != VERSION and state}

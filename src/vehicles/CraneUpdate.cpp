@@ -44,9 +44,9 @@ ReachForVehicle(CCrane *crane)
 {
 	float fAngle, fOffset, fHeight;
 	crane->FindParametersForTarget(
-		crane->m_pVehiclePickedUp->GetPosition().x,
+		{ crane->m_pVehiclePickedUp->GetPosition().x,
 		crane->m_pVehiclePickedUp->GetPosition().y,
-		crane->m_pVehiclePickedUp->GetPosition().z + crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z,
+		crane->m_pVehiclePickedUp->GetPosition().z + crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z },
 		&fAngle, &fOffset, &fHeight);
 	if (crane->GoTowardsTarget(fAngle, fOffset, fHeight)) {
 		CVector distance = crane->m_pVehiclePickedUp->GetPosition() - crane->m_vecHookCurPos;
@@ -260,12 +260,17 @@ IsInUseNearCamera(CCrane *crane)
 		Abs(TheCamera.GetGameCamPosition().y - crane->m_pCraneEntity->GetPosition().y) < CRANE_MOVEMENT_PROCESSING_RADIUS;
 }
 
+static bool
+MustUpdate(CCrane *crane)
+{
+	return IsInUseNearCamera(crane) || crane->m_nCraneState != CCrane::IDLE;
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
 		return;
-	if (IsInUseNearCamera(this) ||
-		m_nCraneState != IDLE) {
+	if (MustUpdate(this)) {
 		switch (m_nCraneState) {
 		case IDLE:
 			if (IsReadyToLookForCar(this)) {

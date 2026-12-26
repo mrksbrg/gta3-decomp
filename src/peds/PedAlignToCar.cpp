@@ -126,6 +126,41 @@ FindEnterDoor(CPed *ped, eDoors &enterDoor, bool &itsVan)
 	}
 }
 
+static void
+QuitUnlessDriving(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if (ped->m_nPedState != PED_DRIVING)
+#endif
+		ped->QuitEnteringCar();
+}
+
+// What kind of car a ped wants to open
+struct CarToOpen
+{
+	bool itsVan;
+	bool itsBus;
+};
+
+static void
+StartOpeningDoor(CPed *ped, CVehicle *veh, const eDoors &enterDoor, const CarToOpen &car)
+{
+	veh->AutoPilot.m_nCruiseSpeed = 0;
+	if (IsDoorOnRightSide(enterDoor)) {
+		PlayOpenRightDoorAnim(ped, car.itsVan, car.itsBus);
+	} else if (car.itsVan) {
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_VAN_OPEN_DOOR_REAR_LHS);
+	} else if (car.itsBus) {
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_OPEN_LHS);
+	} else {
+
+		if (QuickJacksDriver(ped, veh))
+			return;
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_OPEN_DOOR_LHS);
+	}
+	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimDoorOpenCB, ped);
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -138,10 +173,8 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 		return;
 
 	if (!ped->EnteringCar()) {
-#ifdef VC_PED_PORTS
-		if (ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
+		QuitUnlessDriving(ped);
+
 
 		return;
 	}
@@ -194,20 +227,7 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	} else if (veh->CanPedOpenLocks(ped)) {
 
-		veh->AutoPilot.m_nCruiseSpeed = 0;
-		if (IsDoorOnRightSide(enterDoor)) {
-			PlayOpenRightDoorAnim(ped, itsVan, itsBus);
-		} else if (itsVan) {
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_VAN_OPEN_DOOR_REAR_LHS);
-		} else if (itsBus) {
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_OPEN_LHS);
-		} else {
-
-			if (QuickJacksDriver(ped, veh))
-				return;
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_OPEN_DOOR_LHS);
-		}
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorOpenCB, ped);
+		StartOpeningDoor(ped, veh, enterDoor, { itsVan, itsBus });
 
 	} else {
 		PlayLockedDoorAnim(ped, enterDoor);

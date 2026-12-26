@@ -211,6 +211,25 @@ RestartCounterIfNarrow(bool8 narrowSoundRange, uint8 &iSound)
 		iSound = 21;
 }
 
+static void
+SetSampleOfFall(cAudioManager *audio, CPed *ped, int16 sound)
+{
+	if (ped->m_nSurfaceTouched == SURFACE_WATER)
+		audio->m_sQueueSample.m_nSampleIndex = (audio->m_anRandomTable[3] % 4) + SFX_FOOTSTEP_WATER_1;
+	else if (sound == SOUND_FALL_LAND)
+		audio->m_sQueueSample.m_nSampleIndex = SFX_BODY_LAND;
+	else
+		audio->m_sQueueSample.m_nSampleIndex = SFX_BODY_LAND_AND_FALL;
+}
+
+static void
+TakeNextCounter(cAudioManager *audio, uint8 &iSound)
+{
+	audio->m_sQueueSample.m_nCounter = iSound++;
+	if (iSound > 60)
+		iSound = 21;
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -244,12 +263,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				continue;
 			maxDist = SQR(PED_ONE_SHOT_FALL_MAX_DIST);
 			Vol = m_anRandomTable[3] % 20 + PED_ONE_SHOT_FALL_VOLUME;
-			if (ped->m_nSurfaceTouched == SURFACE_WATER)
-				m_sQueueSample.m_nSampleIndex = (m_anRandomTable[3] % 4) + SFX_FOOTSTEP_WATER_1;
-			else if (sound == SOUND_FALL_LAND)
-				m_sQueueSample.m_nSampleIndex = SFX_BODY_LAND;
-			else
-				m_sQueueSample.m_nSampleIndex = SFX_BODY_LAND_AND_FALL;
+			SetSampleOfFall(this, ped, sound);
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 1;
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
@@ -716,9 +730,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
 			m_sQueueSample.m_nCounter++;
 		else {
-			m_sQueueSample.m_nCounter = iSound++;
-			if (iSound > 60)
-				iSound = 21;
+			TakeNextCounter(this, iSound);
 		}
 		AddSampleToRequestedQueue();
 	}

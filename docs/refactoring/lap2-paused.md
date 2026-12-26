@@ -79,7 +79,6 @@ their whole result.
 | `src/entities/PhysicalSectors.cpp`, `src/peds/PedRoute.cpp` | every helper tried compiles differently, and no run is known to execute the lines |
 | `src/peds/PedCollide.cpp` | the next helpers bring the file to seven functions, and then its average complexity counts against it |
 | `src/peds/PlayerAnim.cpp` | one helper for the three groups of walking animations (9.84 to 10.00) compiles the same, but it takes several values, so it needs fault tests |
-| `src/entities/PhysicalForces.cpp` | the four cases of `ApplyFriction` can become functions, but no run is known to reach the `return false;` at their ends |
 | `src/weapons/ExplosionUpdate.cpp` | a series cannot change `Explosion.h`, which other files share, so only single steps can add members |
 | `src/vehicles/Plane.cpp` | nothing: the end of `CPlane::ProcessControl` (lines 588 to 592) can become a helper, +0.01 |
 | `src/peds/PopulationManage.cpp` | nothing: lines 152 to 161 of `CPopulation::ManagePopulation` can become a helper, +0.07 |
@@ -255,3 +254,23 @@ Other wishes:
 - Run s120 `words` (campaign/lap2-tools at 550a026c) isn't in the map yet. `BigMessageInUse[0] = 120.0f` in `FadeOutBigMessage` belongs on the weak lines: the run didn't notice a fault there.
 - `HudDraw.cpp` (7.60): `FadeVehicleName` gives the same code put back, but lowers the score.
 - Tried without gain: `PhysicalForces.cpp` in four parts (8.28), `WeaponFire.cpp`, `PedInvestigate.cpp`, and the left door in `PedAlignToCar.cpp` (8.80).
+
+## Left out on 2026-12-26
+
+Tried or read on the branch campaign/lap2-25, with the rule for steps that nothing proves.
+
+| File | What stops the next step |
+| --- | --- |
+| `src/vehicles/CarPreRender.cpp` | the random numbers of the rain splashes: some helpers in `PreRender` change the order in which the compiler draws them. Moving the lights first keeps it; one helper for what each wheel leaves behind (a further 0.3) changes it in every order tried, and `SmokeFromExhaust` changes its own `i` |
+| `src/objects/ProjectileAdd.cpp`, `src/peds/PedCloseCarDoor.cpp`, `src/peds/PedFightStrike.cpp` | a variable that some path leaves unset (`time`, `door`, `nearPed`) would be handed over |
+| `src/weapons/WeaponProjectile.cpp`, `src/weapons/WeaponInstantHit.cpp`, `src/weapons/WeaponSpread.cpp` | the function with five or more arguments was copied by a split, and packing its arguments in both files is refused |
+| `src/weapons/WeaponSpread.cpp` | a helper that hands a struct on compares the address of a field with the field, so its words differ |
+| `src/entities/PhysicalSectorList.cpp`, `src/entities/PhysicalImpact.cpp`, `src/peds/PedDamage.cpp`, `src/peds/PedStartExitCar.cpp`, `src/peds/PedFight.cpp` | the blocks set three or more variables of their function |
+| `src/peds/PedLineUp.cpp`, `src/peds/PedAlignToCar.cpp` | the blocks use variables that exist only under a setting, so the head of a helper would need an `#ifdef` |
+| `src/vehicles/CarDoorAnim.cpp`, `src/vehicles/CarHit.cpp`, `src/weapons/WeaponFire.cpp`, `src/weapons/ExplosionUpdate.cpp`, `src/peds/PedFormation.cpp`, `src/peds/PedFight.cpp`, `src/peds/PlayerProcess.cpp`, `src/peds/PedInvestigate.cpp` | plain `switch` blocks with many labels; every label counts, and a table is not a recipe |
+| `src/control/PathSwitch.cpp`, `src/control/PathSearch.cpp`, `src/control/PathWander.cpp`, `src/weapons/BulletSniper.cpp`, `src/peds/PedInvestigate.cpp` | functions with many arguments whose calls stand in files of other lanes |
+| `src/weapons/BulletSniper.cpp`, `src/objects/ParticleObjectUpdate.cpp` | the code is never compiled with the settings of the game that is played |
+| `src/vehicles/CarHydraulics.cpp` | a helper for the raised height would look like the one for a new model (8.67 to 8.57) |
+| `src/entities/PhysicalForces.cpp` | a helper for the friction of a thing on a person would look like the other two (8.81 to 8.28) |
+| `src/weapons/ExplosionAdd.cpp` | the search for a free slot needs a static member function |
+| `src/peds/PlayerTarget.cpp`, `src/peds/PedHitByCar.cpp`, `src/entities/PhysicalWallImpact.cpp`, `src/entities/PhysicalCollision.cpp` | the helpers tried give no better score |

@@ -296,10 +296,16 @@ LoseLimb(CPed *ped, PedNode limb, uint8 direction)
 }
 
 #ifdef VC_PED_PORTS
+static bool
+IsSomebodyElse(CPed *ped, CPed *witness)
+{
+	return witness && witness != ped;
+}
+
 static void
 TellWitness(CPed *ped, CPed *witness, CEntity *damagedBy)
 {
-	if (witness && witness != ped && damagedBy)
+	if (IsSomebodyElse(ped, witness) && damagedBy)
 		witness->ReactToAttack(damagedBy);
 }
 #endif
@@ -417,6 +423,49 @@ IsKilledByPlayer(CEntity *damagedBy)
 }
 #endif
 
+static bool
+AnnoysPlayer(CPed *ped, CPlayerPed *player)
+{
+	if (player == ped) {
+		if (!player->m_bCanBeDamaged)
+			return false;
+
+		player->AnnoyPlayerPed(false);
+	}	return true;
+}
+
+static void
+TearApart(CPed *ped, float healthImpact, uint8 direction, bool &willLinger)
+{
+	if (IsTornApart(ped, healthImpact)) {
+
+		int random = CGeneral::GetRandomNumber();
+		RemoveSomeBodyParts(ped, direction, willLinger, random);
+	}
+}
+
+#ifdef VC_PED_PORTS
+static void
+RegisterKillInCar(CPed *ped, CEntity *damagedBy, eWeaponType method, bool headShot)
+{
+	if (IsKilledByPlayer(damagedBy)) {
+		CDarkel::RegisterKillByPlayer(ped, method, headShot);
+		ped->m_threatEntity = FindPlayerPed();
+	} else {
+		CDarkel::RegisterKillNotByPlayer(ped, method);
+	}
+}
+#endif
+
+static void
+FindAnimOfHitOnFloor(CPed *ped, AnimationId &dieAnim)
+{
+	if (RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_FRONTAL))
+		dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
+	else
+		dieAnim = ANIM_STD_HIT_FLOOR;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -428,12 +477,9 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	bool willLinger = false;
 	int random;
 
-	if (player == this) {
-		if (!player->m_bCanBeDamaged)
-			return false;
+	if (!AnnoysPlayer(this, player))
+		return false;
 
-		player->AnnoyPlayerPed(false);
-	}
 
 	if (DyingOrDead())
 		return false;
@@ -458,10 +504,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					if (IsPedHeadAbovePos(-0.3f)) {
 						dieAnim = ANIM_STD_NUM;
 					} else {
-						if (RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL))
-							dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
-						else
-							dieAnim = ANIM_STD_HIT_FLOOR;
+						FindAnimOfHitOnFloor(this, dieAnim);
 						dieDelta = dieDelta * 2.0f;
 						dieSpeed = 0.5f;
 					}
@@ -477,10 +520,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					if (IsPedHeadAbovePos(-0.3f)) {
 						dieAnim = ANIM_STD_NUM;
 					} else {
-					    if (RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL))
-							dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
-						else
-							dieAnim = ANIM_STD_HIT_FLOOR;
+						FindAnimOfHitOnFloor(this, dieAnim);
 						dieDelta = dieDelta * 2.0f;
 						dieSpeed = 0.5f;
 					}
@@ -547,11 +587,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bExplosionProof)
 					return false;
 
-				if (IsTornApart(this, healthImpact)) {
-
-					random = CGeneral::GetRandomNumber();
-					RemoveSomeBodyParts(this, direction, willLinger, random);
-				}
+				TearApart(this, healthImpact, direction, willLinger);
 				// fall through
 			case WEAPONTYPE_MOLOTOV:
 				if (bExplosionProof)
@@ -607,12 +643,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				LeaveCarOrDieInside(this, dieAnim, dieDelta, dieSpeed);
 				TellPeopleInCar(this, damagedBy);
 
-				if (IsKilledByPlayer(damagedBy)) {
-					CDarkel::RegisterKillByPlayer(this, method, headShot);
-					m_threatEntity = FindPlayerPed();
-				} else {
-					CDarkel::RegisterKillNotByPlayer(this, method);
-				}
+				RegisterKillInCar(this, damagedBy, method, headShot);
 			}
 #endif
 			m_fHealth = 1.0f;

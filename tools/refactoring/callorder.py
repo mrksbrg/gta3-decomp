@@ -41,6 +41,7 @@ import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 import order  # noqa: E402
+import owned  # noqa: E402
 import randoms  # noqa: E402
 
 CALL = re.compile(r"(?<![\w~])(?:([A-Za-z_]\w*)\s*::\s*)?([A-Za-z_]\w*)\s*\(")
@@ -83,15 +84,23 @@ def bodies_in(text, rel=""):
 
 class Effects:
     """What each function of src/ may read and set, by name, with all that it calls."""
-    def __init__(self, bodies, classes=()):
+    def __init__(self, bodies, classes=(), texts=()):
         self.bodies, self.classes, self.known, self.own = bodies, set(classes), {}, {}
+        self.texts, self.alone, self.headers = dict(texts), {}, False
 
     def named(self, owner, name, rel=""):
-        """The bodies that a call in this file may mean: a static function of the file hides those of other files,
-        and no other file sees it. A member function may hide it in turn, so then all count."""
+        """The bodies that a call in this file may mean. No other file sees a static function; in its own it hides
+        those of other files if owned.py finds nothing else of that name there. Otherwise all count."""
         found = [b for b in self.bodies.get(name, []) if b.file in ("", rel)]
         here = [b for b in found if b.file]
-        return here if here and not owner and not any(b.owner or b.macro for b in found) else found
+        return here if here and not owner and not any(b.owner or b.macro for b in found) and self.is_owned(name, rel) else found
+
+    def is_owned(self, name, rel):
+        if (name, rel) not in self.alone:
+            if self.headers is False:
+                self.headers = owned.header_words(self.texts)
+            self.alone[name, rel] = bool(owned.body(name, self.texts.get(rel, ""), self.headers))
+        return self.alone[name, rel]
 
     def direct(self, owner, name, rel=""):
         """(names it sets, names it reads, {(owner, name, file) it calls}) of the bodies with this name"""
@@ -233,7 +242,7 @@ def effects_of(texts):
         for name, found in bodies_in(t, f).items():
             bodies[name] += found
         classes.update(re.findall(r"(?m)^[ \t]*(?:class|struct)\s+(\w+)", t))
-    return Effects(bodies, classes)
+    return Effects(bodies, classes, texts)
 
 
 @functools.lru_cache(2)

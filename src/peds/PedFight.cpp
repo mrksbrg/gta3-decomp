@@ -551,6 +551,26 @@ StepAfterAttack(CPed *ped)
 	ForgetAttack(ped);
 }
 
+// Whether, where to and at whom a ped kicks on the ground
+struct GroundKick
+{
+	bool kickGround;
+	float angle;
+	CPed *pedOnGround;
+};
+
+static void
+AttackSeveralPeds(CPed *ped, const GroundKick &kick, bool goForward, int &nextFightMove)
+{
+	if (kick.kickGround && ped->IsPlayer()) {
+		ped->m_fRotationDest = kick.angle;
+		nextFightMove = FIGHTMOVE_GROUNDKICK;
+		KickOnGround(ped, kick.pedOnGround, kick.angle);
+	} else {
+		StepOrPunch(goForward, nextFightMove);
+	}
+}
+
 static void
 AttackWithNextMove(CPed *ped)
 {
@@ -645,13 +665,7 @@ AttackWithNextMove(CPed *ped)
 	}
 
 	if (canAffectMultiplePeople) {
-		if (kickGround && ped->IsPlayer()) {
-			ped->m_fRotationDest = angleForGroundKick;
-			nextFightMove = FIGHTMOVE_GROUNDKICK;
-			KickOnGround(ped, pedOnGround, angleForGroundKick);
-		} else {
-			StepOrPunch(goForward, nextFightMove);
-		}
+		AttackSeveralPeds(ped, { kickGround, angleForGroundKick, pedOnGround }, goForward, nextFightMove);
 	}
 
 	StartChosenMove(ped, nextFightMove);

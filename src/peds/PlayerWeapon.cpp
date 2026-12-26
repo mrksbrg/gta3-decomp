@@ -172,9 +172,9 @@ static void
 MarkTargetPos(CPlayerPed *player, CVector &markPos)
 {
 	if (player->bCanPointGunAtTarget) {
-		CWeaponEffects::MarkTarget(markPos, 64, 0, 0, 255, 0.8f);
+		CWeaponEffects::MarkTarget(markPos, { 64, 0, 0, 255, 0.8f });
 	} else {
-		CWeaponEffects::MarkTarget(markPos, 64, 32, 0, 255, 0.8f);
+		CWeaponEffects::MarkTarget(markPos, { 64, 32, 0, 255, 0.8f });
 	}
 }
 
@@ -400,6 +400,118 @@ KeepOrStopPointingArm(CPlayerPed *player, CPad *padUsed, int8 &pointedGun)
 }
 #endif
 
+static bool
+CannotAimAtTarget(CPlayerPed *ped)
+{
+	return !ped->m_pPointGunAt
+#ifdef FREE_CAM
+		|| AimsWithMouse()
+#else
+		|| CCamera::m_bUseMouse3rdPerson
+#endif
+		|| IsPedInVehicle(ped);
+}
+
+static bool
+KeepsTarget(CPlayerPed *ped, CPad *padUsed)
+{
+	// what??
+	if (CannotAimAtTarget(ped)) {
+		ped->ClearWeaponTarget();
+		return false;
+	}
+	if (ped->DoesTargetHaveToBeBroken(ped->m_pPointGunAt->GetPosition(), ped->GetWeapon())) {
+		ped->ClearWeaponTarget();
+		return false;
+	}
+	FollowTarget(ped, padUsed);
+	return true;
+}
+
+#ifdef FREE_CAM
+static void
+FinishTurnOfHeavyGun(CPlayerPed *ped, CPad *padUsed, CWeaponInfo *weaponInfo)
+{
+	// Anim. fix for shotgun, ak47 and m16 (we must finish rot. it quickly)
+	if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && padUsed->WeaponJustDown()) {
+		FinishTurnQuickly(ped);
+	}
+}
+#endif
+
+#ifdef FREE_CAM
+static void
+PointArmWithCamera(CPlayerPed *ped, float limitedCam)
+{
+	ped->m_bFreeAimActive = true;
+	ped->SetLookFlag(limitedCam, true);
+	PointGunWithCamera(ped, limitedCam);
+}
+#endif
+
+#ifdef FREE_CAM
+static void
+EndTurnAndPointing(CPlayerPed *ped, CPad *padUsed, int8 &changedHeadingRate, int8 &pointedGun)
+{
+	if (changedHeadingRate == 1) {
+		changedHeadingRate = 0;
+		ped->RestoreHeadingRate();
+	}
+	if (pointedGun == 1) {
+		KeepOrStopPointingArm(ped, padUsed, pointedGun);
+	}
+}
+
+// With what the player aims while the camera moves freely
+struct FreeAim
+{
+	CPad *padUsed;
+	CWeaponInfo *weaponInfo;
+};
+
+static void
+TurnOrPointWithCamera(CPlayerPed *ped, const FreeAim &aim, int8 &changedHeadingRate, int8 &pointedGun)
+{
+	// Weapons except throwable and melee ones
+	if (CanAimFreely(aim.weaponInfo)) {
+		if (TurnsWhileAiming(aim.weaponInfo, aim.padUsed)) {
+			float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+
+			RememberCamera(ped);
+
+			// On this one we can rotate arm.
+			if (aim.weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
+				pointedGun = 2;
+				PointArmWithCamera(ped, limitedCam);
+			} else {
+				ped->m_fRotationDest = limitedCam;
+				changedHeadingRate = 2;
+				ped->m_headingRate = 12.5f;
+
+				FinishTurnOfHeavyGun(ped, aim.padUsed, aim.weaponInfo);
+			}
+		}
+	}
+}
+#endif
+
+static bool
+KeepsOrLocksOnTarget(CPlayerPed *ped, CPad *padUsed, CWeaponInfo *weaponInfo)
+{
+	if (ped->m_pPointGunAt) {
+		if (!KeepsTarget(ped, padUsed))
+			return false;
+	}
+#ifdef FREE_CAM
+	else if (LocksOnTarget(weaponInfo)) {
+#else
+	else if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson) {
+#endif
+		LockOnWhenPressed(ped, padUsed);
+	}
+	return true;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -419,67 +531,14 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	// Rotate player/arm when shooting. We don't have auto-rotation anymore
 	if (TurnsWithCamera(this)) {
 
-		// Weapons except throwable and melee ones
-		if (CanAimFreely(weaponInfo)) {
-			if (TurnsWhileAiming(weaponInfo, padUsed)) {
-				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-
-				RememberCamera(this);
-
-				// On this one we can rotate arm.
-				if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
-					pointedGun = 2;
-					m_bFreeAimActive = true;
-					SetLookFlag(limitedCam, true);
-					PointGunWithCamera(this, limitedCam);
-				} else {
-					m_fRotationDest = limitedCam;
-					changedHeadingRate = 2;
-					m_headingRate = 12.5f;
-
-					// Anim. fix for shotgun, ak47 and m16 (we must finish rot. it quickly)
-					if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && padUsed->WeaponJustDown()) {
-						FinishTurnQuickly(this);
-					}
-				}
-			}
-		}
+		TurnOrPointWithCamera(this, { padUsed, weaponInfo }, changedHeadingRate, pointedGun);
 	}
-	if (changedHeadingRate == 1) {
-		changedHeadingRate = 0;
-		RestoreHeadingRate();
-	}
-	if (pointedGun == 1) {
-		KeepOrStopPointingArm(this, padUsed, pointedGun);
-	}
+	EndTurnAndPointing(this, padUsed, changedHeadingRate, pointedGun);
 #endif
 
 	if (IsAiming(this, padUsed)) {
-		if (m_pPointGunAt) {
-			// what??
-			if (!m_pPointGunAt
-#ifdef FREE_CAM
-				|| AimsWithMouse()
-#else
-				|| CCamera::m_bUseMouse3rdPerson
-#endif
-				|| IsPedInVehicle(this)) {
-				ClearWeaponTarget();
-				return;
-			}
-			if (CPlayerPed::DoesTargetHaveToBeBroken(m_pPointGunAt->GetPosition(), GetWeapon())) {
-				ClearWeaponTarget();
-				return;
-			}
-			FollowTarget(this, padUsed);
-		}
-#ifdef FREE_CAM
-		else if (LocksOnTarget(weaponInfo)) {
-#else
-		else if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson) {
-#endif
-			LockOnWhenPressed(this, padUsed);
-		}
+		if (!KeepsOrLocksOnTarget(this, padUsed, weaponInfo))
+			return;
 	} else if (m_pPointGunAt) {
 		ClearWeaponTarget();
 	}

@@ -36,6 +36,11 @@ python tools/refactoring/series.py close
 - One file, at most 20 steps, one open series per lane. While it is open, change that file
   only through it. A step may also add the one line that declares its new member function (Recipe E,
   point 2) to a header with another name. A step that raises the score by itself needs no series.
+- A Recipe A step of a series may also change the declaration in a header and the calls in other files, and nothing else there
+  (`argmap.py` compares them word for word). Its struct may come from an earlier step. A header may name it with `struct X;`,
+  and a .cpp file may add the `#include` of the header that defines it: as its last one, under no `#if`, if that header includes
+  nothing itself and brings no name that the file already uses. `close` asks that none of these files is
+  lower than at the opening, and an undone series is taken back in all of them.
 - `close` keeps the series if the file's score is higher than at the opening. Otherwise it
   reverts every step. Both outcomes are results: never delete a failed attempt.
 - An open series is never merged into `campaign/win-01`. An undone one may be, with its
@@ -194,6 +199,12 @@ IsPlayersBurningCar(CVehicle *veh)
 Copy the expression **character for character**. Do not simplify it or reorder operands:
 `&&` and `||` short-circuit, so the order decides which calls run.
 
+**Where no run executes a line of the condition** (since 2026-12-26), `step.py` asks `putback.py` as for Recipe E, if the
+condition stands at just this place of the file and moves word for word, with its `#if` lines (`predicate.py`). Part of a
+condition may move only if it is a whole operand, or operands that stand side by side: `b && c` of `a || b && c`, never
+`a || b`. Parameters keep the names that the caller uses, or stand for `this`. Not allowed: `=`, `++`, `--`, a random number, a call
+that sets anything. A condition that stands at several places needs runs, as the step would merge copies that no run has compared.
+
 ---
 
 ## Recipe D - Deduplicate
@@ -277,6 +288,9 @@ split's one new header. All of this has to hold:
 - Of constants only a table of plain numbers, `static const float aSpeed[] = { ... };`: the original keeps it without `static`, and the
   header declares `extern const float aSpeed[];`. Nobody may compare or take its address (`&aSpeed`, `p == aSpeed`), and since the
   header does not tell its length, `ARRAY_SIZE(aSpeed)` only works in the original. Other constants: point 4.
+- The same for a table of structs, `static const tCar aCars[MAX_CARS] = { ... };` (or `Const static`), if every field of the struct is a number,
+  an enum or an array of these: no pointer, base, constructor or `#if`. The struct moves word for word to the header, which declares
+  `extern const tCar aCars[MAX_CARS];`. There stays one table, in the original, so no second copy has to be compared.
 - Not for a `static` variable inside a function.
 
 Mutants, coverage and ready functions stay recorded under the original file. The tools find
@@ -343,6 +357,11 @@ only stores; if the function reads single fields of it (`pos.x`, never `pos` as 
 `CVector2D(a, b)` or `{ a, b }`; and if no argument of the call changes a variable or calls more than `Abs`, `Min`, `Sin`,
 `SCREEN_SCALE_X` and the like. One other argument may call anything if the packed values are numbers and plain variables of the
 caller whose address nobody takes. The fields have the names of the old arguments, or stand in their order, with exactly their types.
+Another function may have the same last name (`cDMAudio::ReportCollision`, `cAudioManager::ReportCollision`) if each call says which one
+it means: by its class, by a global object with one `extern` declaration, or by a number of arguments that only one of them has.
+A **new** helper of Recipe C or E may get such a struct, too: `HitObject(victim, { shooter, source, point })`. `logic.py` reads
+`hit.point` in it as `point`, under the same conditions, and the helper may hand the whole struct on to another one.
+A text in quotes is a value, too, if the field is `const char *` (or `Const char *`) and the function neither casts it nor compares its address.
 
 **Callers that no test protects.** Most callers are in files that were never mutation-tested.
 Such a caller may still change if only its call changes and exactly that call was tested:
@@ -435,6 +454,25 @@ result; or, where no run executes a line, the same machine code when the compile
 		GuardAgainstIntruder(distWithTarget);
 		break;
 ```
+
+---
+
+## Recipe T - Table for a Switch
+
+It needs the relaxed rule (*Not proven*).
+
+**Use when:** *Code Duplication* or *Complex Method* in a function of `src/audio/AudioLogicPedTalk*.cpp` that is one
+`switch (sound)`, whose cases do nothing but choose a phrase: `GetPhrase(sfx, lastSfx, SFX_X, 3)` or `sfx = SFX_X`.
+
+**How:** the exact form is at the top of `tools/refactoring/phrases.py`: the struct, `FindPhrase`, `PickSample`, and what is left
+of the function. Names are free. One row per case label, in the order of the switch, constants copied word for word; the third
+number is 0 for `sfx = SFX_X`. The default and the code after the switch stay as they are. One function per commit; the first
+commit of a file brings the struct and the two functions.
+
+**Not when** a case has a condition, returns, falls through into another action or sits in an `#if`.
+
+**The check:** `phrases.py --text FILE` compares the rows on any computer. On Windows a program also calls old and new with every
+sound, model and random number, and shows that it notices each row if its sound, sample or number is wrong.
 
 ---
 
@@ -577,6 +615,9 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
   the clang build crash while the Windows code stayed the same. Leave the reading of `x` where it was,
   hand it over by reference, or set it first. The same goes for `return x;` in a new helper. That an
   earlier step already hands it to a helper of the same file is no excuse. (`unset.py`; Windows only.)
+  A variable of `checked-variables.csv` may go to a new helper by value, as a plain argument of a call that is a statement of its own,
+  if the function is what it was with the helper written out there, and if the variable was read before in every case that comes
+  to the call, or is the first thing that the helper reads. The step then rests on replayed lines or on the put back code, as others do.
 - **A computer without the compiler** commits such steps as `Evidence: identical code, pending`.
   `gate.py range` and `identical.py range` on a Windows computer check them and list the ones to
   revert.
@@ -700,8 +741,34 @@ python tools/refactoring/replayed.py                       # only this check: wh
   every combination of the switches in and around the changed functions. Old and new are compiled with the same
   options. A helper that stays a call, a combination that did not compile before the step, and a line of the helper
   that no combination compiles are refused. All other checks stay, and the step is replayed as well. The commit
-  names the options and the switches (`Put-back:`). No other recipe has this but Recipe C, which had it already.
+  names the options and the switches (`Put-back:`). Recipe C has this too, and Recipe P under conditions of its own (see there).
 - **Not covered:** code that `#if` switches off (but see the point above), splits.
+
+### Not proven (switched on)
+
+**In force** since the owner turned it on: `SWITCH` in `tools/refactoring/unproven.py`. Take the tools from campaign/win-01 first: with
+the switch off, `step.py` works as before. If it is ever turned off again, a round refuses every step that says `Not-proven:`.
+
+With the switch on, a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is
+right: a line that no run executes, a line of `weak-lines.csv`, other machine code. `step.py` tries all other evidence first.
+
+- **What stays:** the build, all replays before the merge, the other settings of the `#if`s, the score, one recipe on one function
+  per commit, `guard.py`, `logic.py`, unset variables, the order of calls and of random numbers.
+- **Where `logic.py` cannot follow** or the order of two calls is not to be seen, a person or an agent reads old and new and gives the
+  reason in one line: `--read-by-eye "..."`. Without it the step is refused. A `goto` that became something else always needs it.
+- **Such a step also has to keep its words** (`samewords.py`): with every new helper written out at its calls, the names, constants,
+  numbers, texts, operators, loops and jumps have to be the old ones, in the old order, and a parameter has the type of what it is given.
+  What was swapped, added or lost is named, and the step is refused: a swapped constant compiles, and no game shows it. A
+  condition may be turned round if all of it is and a jump follows. If the check can't write a helper out, make the step smaller.
+- **Recipe A** has a check of its own, as a swapped argument compiles and no run shows it: `argmap.py` writes every call, old and new,
+  in the order of the old parameters, also between the `#if`s of other platforms, and the whole text has to be the old one again. The
+  body of the function says which field is which parameter. Refused: a call that is left the old way in any file, a struct that is not made in the
+  call, a default value, an argument that changes something, calls in arguments that change places or use the same thing. Parameters of
+  one type beside each other (`float x, float y`) are read by eye. `only-arguments.csv` lists the files where nothing else is left.
+- **Never:** files that the played build leaves empty, never-compiled code, Recipe H.
+- The commit says `Not-proven: 2 of 9 lines executed by no known run`. It waits for a round with all runs.
+- `not-proven.csv` lists these steps by file and function, `not-proven-play.md` says what to play by hand, the riskiest first
+  (the places are in `play-places.csv`). After a crash: `python tools/refactoring/unproven.py --in FUNCTION`, then `git revert COMMIT`.
 - Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
   and writes the count into the commit. Reread such a diff twice.
 - A file's 50% bar no longer closes it: its functions go by these two kinds of evidence.
@@ -868,3 +935,28 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 08:04 | win | `drawn.py`: equal expressions with random numbers are told apart by the place where the helper is called. | The order in the compiled code of the played build still has to be the same. Identical code from `putback.py` is **not** enough for it: in `ObjectDamage.cpp` it says identical for `WoodenBox`, `TrafficCone` and `Barpost`, but in the played build the compiler then calls the random numbers in another order. Those steps would change the game and stay refused. | |
 | 2026-12-26 08:04 | win | `members.py`: a protected member counts like a private one, also one of a base class. | So a helper that uses `m_type` or `m_matrix` may be a member function. | |
 | 2026-12-26 08:44 | win | `callorder.py`: a step may not turn round two calls of one expression, one of which sets what the other uses; every function of the changed files is compared in the played build, also for splits. | The split that made `PedWaitState.cpp` swapped two random numbers in a function whose text it left alone. `drawn.py` looked only at functions whose text changes, and the trace does not hold what the numbers set, so 174 runs passed. | | |
+| 2026-12-26 11:00 | win | Recipe P: where no run executes the condition, the same machine code with the function put back counts, as for Recipes C and E. | `predicate.py` asks for one place, the same words, the same order of `&&` and `\|\|`, and nothing that sets something. Tried on steps that are in the code: in `PedHitByCar.cpp` and twice in `PedLeaveCarObjective.cpp` it shows the same code; one in `PlayerMove.cpp` is refused, as the condition stands at two places, and one in `PedEvade.cpp`, as it draws a random number. Planted: other words, another order, `#ifndef` for `#ifdef`, a swapped argument, an assignment, a second place: all refused. |
+| 2026-12-26 11:00 | win | Replayed lines: a block may move into a helper together with a constant start value at its top. | `replayed.py` looks at the step once more without these declarations, if `starts.py` allows their move. A line of `weak-lines.csv` stays refused. |
+| 2026-12-26 11:00 | win | Replayed lines: `return true;` or another jump alone behind `if(Helper(x))` has the runs that execute a `return true;` of the helper. | Only if the helper is static, returns `bool` and is called at no other place. Then the jump's text may stand as often as it likes. In `CPed::KillOnFoot` four such lines counted as not executed; they have 9, 18, 10 and 10 runs now. |
+| 2026-12-26 11:00 | win | `callorder.py`, `logic.py`: a static function counts only in its own file (`owned.py`). | Two files have a static `AddSparks`, and each was taken for the other. |
+| 2026-12-26 11:00 | win | A third file is recorded and compared in every run: the state of the game's objects, and what is written on the screen (`.state.csv`). | The trace does not hold what a random number sets, and so missed two swapped numbers. `tools/replay_harness/README.md` names the columns and what is left out. The mutation tests do not use it, so that all scores are measured alike. |
+| 2026-12-26 11:00 | win | One more run (176 in all): `words` (s120). | Made by lane lap2. It notices that a hydrant that has been hit already does not spray again. Recorded twice with the original game: the same. |
+| 2026-12-26 11:00 | win | `night.py --pause` lasts until `--resume` or until the program that asked for it has ended, also without `--for`. | It ended after an hour, and mutation tests played beside other games. |
+| 2026-12-26 11:30 | win | A kind of evidence for steps that nothing proves, **switched off** (`unproven.py`, `argmap.py`, see "Not proven"). | With the switch off every such step is refused, by `step.py` and in a round. Planted with the switch on: a changed number, a lost line, a turned condition, a call moved out of its `if`, a call left out: each has to be read by eye or is refused; an unset variable, another order of calls or random numbers, and a helper that changes its own copy stay refused. `argmap.py` was tried on 146 functions of the game whose arguments a script packed: all right as they were, and two swapped arguments were refused in each of the 139 that some call gives two different values. |
+| 2026-12-26 14:55 | win | Recipe S: a table of structs that hold only numbers may be shared, too (`splits.py`, "A `static` variable that both files need"). | Asked for by lane mac. Tried on `aVehicleSettings` in `AudioLogicVehicle.cpp`, with the siren in a new file: every function and every byte of the table is the same. Refused in the tests: a changed number, a table that is not const, a pointer, a class or a constructor among the fields, a type nobody finds, an address taken or compared. |
+| 2026-12-26 14:55 | win | `checked-variables.csv` has a column `scope`. `block`: the reason needs no more than the block that declares the variable, so the rest of the function may change (`unset.py`). | The Windows compiler warns of `car` in one case of `CRunningScript::ProcessCommands900To999`, and four steps that moved other cases were refused in a round. The Mac's compiler does not give this warning. `car` is unset only for a bike, and the game has none. |
+| 2026-12-26 15:30 | win | Recipe A: `packed.py` tells functions with the same last name apart by their class. | Asked for by lane lap2 (`MarkTarget`, `ReportCollision`). Refused if a call does not say whose function it is. Planted: values swapped in the call, in either body, the other class called, a local variable with the name of the global object. |
+| 2026-12-26 15:30 | win | Recipes C and E: a new helper may get a struct that the call writes there and then (`logic.py`). | Asked for by lane lap2 for `WeaponImpact.cpp`. Planted: 14 faults, such as another field, fields in another order, a constructor that mixes them up, a value that calls or sets something, the struct's address. |
+| 2026-12-26 15:30 | win | Checked variables: a new helper may get one by value (`unset.py`). | Asked for by lane lap2 for `nearPed` in `CPed::FightStrike`. Refused if it was read in some cases only, if the helper reads it earlier than the code before, and if a function that may take it by reference would now set the helper's copy. |
+| 2026-12-26 15:30 | win | `DoBulletImpact`: the driver takes both signatures, so the driver stays closed. | A changed call in a lane's own commit would be lost, as every round plays with the driver of the shared branch. Besides the old one it takes `DoBulletImpact(victim, { shooter, source, target, point, ahead })`. For another function the lane asks first. |
+| 2026-12-26 15:50 | win | Recipe A, and structs for new helpers: a text in quotes may be the value of a `const char *` field (`packed.py`, `logic.py`). | Asked for by lane lap2 for `TrainTrackFile.cpp`; tried on its two calls in `Train.cpp`. Planted: another file name, the other call's arguments, a call that makes the name, a field that can be written through, a cast, a compared address. |
+| 2026-12-26 16:00 | win | One more run (177 in all): `alight` (s121). | Made by lane lap2: people get out of coaches, vans and cars through every door. 35 of 38 planted faults showed; the lines of the other three are in `weak-lines.csv`. Recorded twice with the original game, once with delays: the same. |
+| 2026-12-26 16:00 | win | Recipe A: the struct may stand in a header and be filled in by callers in other files (`replayed.py`). | Asked for by lane lap2 (`CollisionNoise`). Its name must be new in `src/` and in the libraries' headers, it is defined once, and it is used only as a `const &` or by-value parameter that is read by field or handed on, and in what a call writes. Planted: 17 other uses, such as `sizeof`, `memcpy`, a variable, a cast, a second definition. |
+| 2026-12-26 16:00 | win | `reach.py`: "is still called with" tells functions with the same last name apart by their class. | Asked for by lane lap2 (`MarkTarget`). |
+| 2026-12-26 16:20 | win | Recipe E: the caller may keep its own variable of the name that a new function declares (`copies.py`), if a call sets it before it is read. | Asked for by lane mac (`vec` in `FrameUpdate.cpp`). The called function takes it by reference and gives it a value before all else, and the new function sets its own first. Planted: 13 other cases, such as set in some cases only, read first, another function of this name. |
+| 2026-12-26 16:20 | win | Recipe A: a packed value may come from a plain getter, `GetForward().x` (`packed.py`). | Asked for by lane mac for `Skidmarks.cpp`; tried on its three calls. Every function of the name in `src/` must take nothing and only return a member. Planted: 13 other cases, and x and y swapped in the real calls. |
+| 2026-12-26 16:35 | win | Recipe T (a table instead of a switch that only chooses a phrase), **not in force** before the relaxed rule is (`phrases.py`). | Proposed by lane mac (`proposals/mac-01-phrase-table.md`). Tried on 59 functions with 380 rows in seven files: the same results for every sound, model and random number, and a wrong sound, sample or number shows in each row. |
+| 2026-12-26 16:40 | win | Recipe A: *Replayed lines* sees structs that another file of the step declares, and the line of a call that writes a struct (`replayed.py`, `logic.py`). | Asked for by lane lap2 (`Train.h`, `PathLinks.cpp`). The new line counts as executed only if the old line at its place was, and the function is the old one word for word with the arguments written out. Tried on `KeepOneWayRoad`: accepted; two values swapped: refused. |
+| 2026-12-26 16:40 | win | A declaration over several lines outside functions is read as one (`identical.py`, `replayed.py`). | Asked for by lane lap2 (`Train.h`, `PathFind.h`). A default value, a body and a new field are still refused. |
+| 2026-12-26 18:05 | win | A series may hold Recipe A steps that change a header and the calls in other files (`series.py`); `struct X;` in a header and the one `#include` that such a step needs (`argmap.py`). | Asked for by lane lap2 (`TrainTrackFile.cpp`, `PathLinks.cpp`, `DMAudio.h`). Refused in the tests: a call left the old way, swapped arguments, another statement, a header that brings a macro, a function or an enumerator of a name in use. |
+| 2026-12-26 18:05 | win | A setting that `config.h` refuses with an `#error` (such as `GTA_PS2` with the sound of the PC) is compared by its text (`settings.py`). A loop may declare its variable in its head when the helper does (`samewords.py`). | Two steps of lane mac were refused although the text of that setting was the same. If the text differs there, the step is still refused. |

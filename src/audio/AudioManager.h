@@ -370,6 +370,7 @@ public:
 	bool8 ProcessEngineDamage(cVehicleParams &params);
 	bool8 ProcessCarBombTick(cVehicleParams &params);
 	void ProcessVehicleOneShots(cVehicleParams &params);
+	void PlayVehicleOneShot(cVehicleParams &params, uint8 Vol, float maxDist, bool8 bLoop);
 	void PlayNearTrainSound(uint8 Vol);
 	bool8 ProcessTrainNoise(cVehicleParams &params);
 	bool8 ProcessBoatEngine(cVehicleParams &params);
@@ -485,6 +486,7 @@ public:
 	void ProcessScriptObject(int32 id); // inlined on PS2
 	void ProcessOneShotScriptObject(uint8 sound);
 	void ProcessLoopingScriptObject(uint8 sound);
+	void RequestLoopingScriptObject(uint8 Vol, float maxDistSquared, bool8 bLoadBank);
 	void ProcessPornCinema(uint8 sound);
 	void ProcessWorkShopScriptObject(uint8 sound);
 	void ProcessSawMillScriptObject(uint8 sound);
@@ -501,10 +503,12 @@ public:
 	// misc
 	void ProcessWeather(int32 id);
 	void ProcessFrontEnd();
+	void QueueFrontEndSample(uint32 i, bool8 stereo, bool8 frontendBank, uint8 &iSound);
 	void ProcessCrane();
 	void ProcessProjectiles();
 	void PlayProjectileSound(uint8 i, uint8 Vol);
 	void ProcessGarages();
+	void QueueGarageDoorSound(uint32 i, uint8 j, uint8 &iSound);
 	void ProcessFireHydrant();
 
 	// bridge
@@ -542,7 +546,7 @@ public:
 	void AgeCrimes(); // inlined on PS2
 		
 	// collision stuff
-	void ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower, float intensity2);
+	void ReportCollision(CEntity *entity1, CEntity *entity2, const CollisionNoise &noise);
 	void ServiceCollisions();
 	void SetUpOneShotCollisionSound(const cAudioCollision &col);
 	void SetUpLoopingCollisionSound(const cAudioCollision &col, uint8 counter);

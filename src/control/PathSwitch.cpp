@@ -60,16 +60,33 @@ IsInArea(const CVector &pos, float x1, float x2, float y1, float y2, float z1, f
 		   IsInRange(pos.z, z1, z2);
 }
 
+// The box in the world in which roads are switched on or off
+struct SwitchedArea
+{
+	float x1;
+	float x2;
+	float y1;
+	float y2;
+	float z1;
+	float z2;
+};
+
+static void
+SwitchNodeInArea(CPathFind *paths, int i, const SwitchedArea &area, bool disable)
+{
+	CVector pos = paths->m_pathNodes[i].GetPosition();
+	if(IsInArea(pos, area.x1, area.x2, area.y1, area.y2, area.z1, area.z2) &&
+		disable != paths->m_pathNodes[i].bDisabled)
+		paths->SwitchOffNodeAndNeighbours(i, disable);
+}
+
 void
 CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
 {
 	int i;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsInArea(pos, x1, x2, y1, y2, z1, z2) &&
-			disable != m_pathNodes[i].bDisabled)
-			SwitchOffNodeAndNeighbours(i, disable);
+		SwitchNodeInArea(this, i, { x1, x2, y1, y2, z1, z2 }, disable);
 	}
 }
 
@@ -79,10 +96,7 @@ CPathFind::SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float
 	int i;
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
-		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsInArea(pos, x1, x2, y1, y2, z1, z2) &&
-			disable != m_pathNodes[i].bDisabled)
-			SwitchOffNodeAndNeighbours(i, disable);
+		SwitchNodeInArea(this, i, { x1, x2, y1, y2, z1, z2 }, disable);
 	}
 }
 

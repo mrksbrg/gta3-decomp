@@ -685,13 +685,65 @@ HuntsByCarIfAnyTarget(CPed *ped, const CVector &distWithTarget)
 	return false;
 }
 
+static bool
+FindOwnPosition(CPed *ped, CVector &carOrOurPos)
+{
+	if (ped->bInVehicle) {
+		if (!ped->m_pMyVehicle) {
+			ped->bInVehicle = false;
+			return false;
+		}
+		carOrOurPos = ped->m_pMyVehicle->GetPosition();
+	} else {
+		carOrOurPos = ped->GetPosition();
+	}
+	return true;
+}
+
+static void
+ClearObjectiveInTime(CPed *ped)
+{
+	if (CanClearObjective(ped)) {
+		ped->ClearObjective();
+		ped->bClearObjective = false;
+	}
+}
+
+#ifdef VC_PED_PORTS
+static bool
+StaysInVehicle(CPed *ped)
+{
+	return ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN;
+}
+
+static void
+DieInCarInTime(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer) {
+		if (ped->InVehicle()) {
+			if (StaysInVehicle(ped)) {
+				DieInCar(ped);
+			}
+		}
+	}
+}
+#endif
+
+static bool
+GivesUpRideOrWaits(CPed *ped)
+{
+	if (ped->m_carInObjective) {
+		if (GivesUpRide(ped))
+			return true;
+		EnterCarAfterWaiting(ped);
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
-	if (CanClearObjective(this)) {
-		ClearObjective();
-		bClearObjective = false;
-	}
+	ClearObjectiveInTime(this);
 	UpdateFromLeader();
 
 	CVector carOrOurPos;
@@ -700,15 +752,9 @@ CPed::ProcessObjective(void)
 	if (!CanProcessObjective(this))
 		return;
 
-	if (bInVehicle) {
-		if (!m_pMyVehicle) {
-			bInVehicle = false;
-			return;
-		}
-		carOrOurPos = m_pMyVehicle->GetPosition();
-	} else {
-		carOrOurPos = GetPosition();
-	}
+	if (!FindOwnPosition(this, carOrOurPos))
+		return;
+
 
 	FindDistanceToTarget(this, carOrOurPos, distWithTarget);
 
@@ -766,11 +812,8 @@ CPed::ProcessObjective(void)
 		}
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
 		{
-			if (m_carInObjective) {
-				if (GivesUpRide(this))
-					break;
-				EnterCarAfterWaiting(this);
-			}
+			if (GivesUpRideOrWaits(this))
+				break;
 			// fall through
 		}
 		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
@@ -833,13 +876,7 @@ CPed::ProcessObjective(void)
 #ifdef VC_PED_PORTS
 		case OBJECTIVE_LEAVE_CAR_AND_DIE:
 		{
-			if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
-				if (InVehicle()) {
-					if (m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR && m_nPedState != PED_EXIT_TRAIN) {
-						DieInCar(this);
-					}
-				}
-			}
+			DieInCarInTime(this);
 			break;
 		}
 #endif

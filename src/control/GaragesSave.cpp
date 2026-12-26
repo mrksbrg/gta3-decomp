@@ -43,6 +43,15 @@ SetDirectionOfVehicle(CVehicle *pVehicle, const CVector &vecAngle)
 	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
 }
 
+void CStoredCar::RestoreProofs(CVehicle* pVehicle)
+{
+	if (m_nFlags & FLAG_BULLETPROOF) pVehicle->bBulletProof = true;
+	if (m_nFlags & FLAG_FIREPROOF) pVehicle->bFireProof = true;
+	if (m_nFlags & FLAG_EXPLOSIONPROOF) pVehicle->bExplosionProof = true;
+	if (m_nFlags & FLAG_COLLISIONPROOF) pVehicle->bCollisionProof = true;
+	if (m_nFlags & FLAG_MELEEPROOF) pVehicle->bMeleeProof = true;
+}
+
 CVehicle* CStoredCar::RestoreCar()
 {
 	CStreaming::RequestModel(m_nModelIndex, STREAMFLAGS_DEPENDENCY);
@@ -85,11 +94,7 @@ CVehicle* CStoredCar::RestoreCar()
 	}
 	pVehicle->bHasBeenOwnedByPlayer = true;
 	pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-	if (m_nFlags & FLAG_BULLETPROOF) pVehicle->bBulletProof = true;
-	if (m_nFlags & FLAG_FIREPROOF) pVehicle->bFireProof = true;
-	if (m_nFlags & FLAG_EXPLOSIONPROOF) pVehicle->bExplosionProof = true;
-	if (m_nFlags & FLAG_COLLISIONPROOF) pVehicle->bCollisionProof = true;
-	if (m_nFlags & FLAG_MELEEPROOF) pVehicle->bMeleeProof = true;
+	RestoreProofs(pVehicle);
 	return pVehicle;
 }
 
@@ -200,6 +205,31 @@ IsSphereBesideGarage(CGarage *self, CVector &pos, float radius)
 		pos.y + radius < self->m_fY1 || pos.y - radius > self->m_fY2;
 }
 
+static bool
+IsSphereOutsideGarage(CGarage *garage, CVector &pos, float radius)
+{
+	return IsSphereBesideGarage(garage, pos, radius) ||
+		pos.z + radius < garage->m_fZ1 || pos.z - radius > garage->m_fZ2;
+}
+
+static void
+RemoveIfSphereIsOutside(CGarage *garage, CVector &pos, float radius, bool &bRemove)
+{
+	if (IsSphereOutsideGarage(garage, pos, radius)) {
+		bRemove = true;
+	}
+}
+
+static void
+RemoveIfAnySphereIsOutside(CGarage *garage, CVehicle *pVehicle, CColModel *pColModel, bool &bRemove)
+{
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		RemoveIfSphereIsOutside(garage, pos, radius, bRemove);
+	}
+}
+
 void CGarage::TidyUpGarageClose()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -216,14 +246,7 @@ void CGarage::TidyUpGarageClose()
 		bool bRemove = false;
 		if (m_eGarageState != GS_FULLYCLOSED) {
 			CColModel* pColModel = pVehicle->GetColModel();
-			for (int i = 0; i < pColModel->numSpheres; i++) {
-				CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-				float radius = pColModel->spheres[i].radius;
-				if (IsSphereBesideGarage(this, pos, radius) ||
-					pos.z + radius < m_fZ1 || pos.z - radius > m_fZ2) {
-					bRemove = true;
-				}
-			}
+			RemoveIfAnySphereIsOutside(this, pVehicle, pColModel, bRemove);
 		}
 		else
 			bRemove = true;

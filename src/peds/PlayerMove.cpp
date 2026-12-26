@@ -66,17 +66,26 @@ FadeOutRunStop(CAnimBlendAssociation *runStopAssoc)
 	runStopAssoc->blendDelta = -8.0f;
 }
 
-static void
-SetMoveAnimSpeeds(CAnimBlendAssociation *walkStart, CAnimBlendAssociation *walk, CAnimBlendAssociation *run, CAnimBlendAssociation *sprint, float speed)
+// The animations of a moving ped, which all play at one speed
+struct SpeedAnims
 {
-	if (walkStart)
-		walkStart->speed = speed;
-	if (walk)
-		walk->speed = speed;
-	if (run)
-		run->speed = speed;
-	if (sprint)
-		sprint->speed = speed;
+	CAnimBlendAssociation *walkStart;
+	CAnimBlendAssociation *walk;
+	CAnimBlendAssociation *run;
+	CAnimBlendAssociation *sprint;
+};
+
+static void
+SetMoveAnimSpeeds(const SpeedAnims &anims, float speed)
+{
+	if (anims.walkStart)
+		anims.walkStart->speed = speed;
+	if (anims.walk)
+		anims.walk->speed = speed;
+	if (anims.run)
+		anims.run->speed = speed;
+	if (anims.sprint)
+		anims.sprint->speed = speed;
 }
 
 static void
@@ -137,11 +146,17 @@ IsNoLongerSprinting(CAnimBlendAssociation *curSprintAssoc)
 	return !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f;
 }
 
+static bool
+IsTooTiredToSprint(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc)
+{
+	return player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || IsNoLongerSprinting(curSprintAssoc));
+}
+
 static void
 StopSprintWhenTired(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc, CAnimBlendAssociation *curWalkStartAssoc)
 {
 	if (player->m_nMoveState == PEDMOVE_SPRINT) {
-		if (player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || IsNoLongerSprinting(curSprintAssoc)))
+		if (IsTooTiredToSprint(player, curSprintAssoc))
 			player->m_nMoveState = PEDMOVE_STILL;
 
 		if (curWalkStartAssoc)
@@ -309,17 +324,26 @@ IsRunStopPlaying(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *
 	return (curRunStopAssoc && curRunStopAssoc->IsRunning()) || (curRunStopRAssoc && curRunStopRAssoc->IsRunning());
 }
 
+// The animations of the player that adrenaline makes faster
+struct AdrenalineAnims
+{
+	CAnimBlendAssociation *curWalkStartAssoc;
+	CAnimBlendAssociation *curWalkAssoc;
+	CAnimBlendAssociation *curRunAssoc;
+	CAnimBlendAssociation *curSprintAssoc;
+};
+
 static void
-ProcessAdrenaline(CPlayerPed *player, CAnimBlendAssociation *curWalkStartAssoc, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+ProcessAdrenaline(CPlayerPed *player, const AdrenalineAnims &anims)
 {
 	if (player->m_bAdrenalineActive) {
 		if (CTimer::GetTimeInMilliseconds() > player->m_nAdrenalineTime) {
 			player->m_bAdrenalineActive = false;
 			CTimer::SetTimeScale(1.0f);
-			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 1.0f);
+			SetMoveAnimSpeeds({ anims.curWalkStartAssoc, anims.curWalkAssoc, anims.curRunAssoc, anims.curSprintAssoc }, 1.0f);
 		} else {
 			CTimer::SetTimeScale(1.0f / 3);
-			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 2.0f);
+			SetMoveAnimSpeeds({ anims.curWalkStartAssoc, anims.curWalkAssoc, anims.curRunAssoc, anims.curSprintAssoc }, 2.0f);
 		}
 	}
 }
@@ -378,22 +402,30 @@ RestartAnimsAfterReset(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, 
 	}
 }
 
+// The animations of a player who starts to walk, walks and runs
+struct WalkRunAnims
+{
+	CAnimBlendAssociation *curWalkAssoc;
+	CAnimBlendAssociation *curRunAssoc;
+	CAnimBlendAssociation *curWalkStartAssoc;
+};
+
 static void
-BlendMoveAnims(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *&curSprintAssoc, CAnimBlendAssociation *curWalkStartAssoc)
+BlendMoveAnims(CPlayerPed *player, const WalkRunAnims &anims, CAnimBlendAssociation *&curSprintAssoc)
 {
 	if (curSprintAssoc && IsNotSprinting(player)) {
 		// Stop sprinting in various conditions
-		StopSprinting(player, curWalkAssoc, curRunAssoc, curSprintAssoc);
+		StopSprinting(player, anims.curWalkAssoc, anims.curRunAssoc, curSprintAssoc);
 
-	} else if (curWalkStartAssoc) {
+	} else if (anims.curWalkStartAssoc) {
 		// Walk start and walk/run shouldn't run at the same time
-		StopWalkAndRun(curWalkAssoc, curRunAssoc);
+		StopWalkAndRun(anims.curWalkAssoc, anims.curRunAssoc);
 
 	} else if (player->m_nMoveState == PEDMOVE_SPRINT) {
-		SprintOrStartSprint(player, curWalkAssoc, curRunAssoc, curSprintAssoc);
+		SprintOrStartSprint(player, anims.curWalkAssoc, anims.curRunAssoc, curSprintAssoc);
 		player->UseSprintEnergy();
 	} else {
-		BlendWalkAndRun(player, curWalkAssoc, curRunAssoc);
+		BlendWalkAndRun(player, anims.curWalkAssoc, anims.curRunAssoc);
 	}
 }
 
@@ -446,6 +478,28 @@ IdleAfterRun(CPlayerPed *player, CAnimBlendAssociation *&curIdleAssoc)
 	}
 }
 
+// The animations that change when an idle player starts to walk
+struct IdleMoveAnims
+{
+	CAnimBlendAssociation *curIdleAssoc;
+	CAnimBlendAssociation *curWalkAssoc;
+	CAnimBlendAssociation *curRunAssoc;
+};
+
+static void
+LeaveIdling(CPlayerPed *player, const IdleMoveAnims &anims, CAnimBlendAssociation *&curWalkStartAssoc, CAnimBlendAssociation *&curSprintAssoc)
+{
+	if (anims.curIdleAssoc) {
+		StartWalking(player, curWalkStartAssoc);
+		RestartWalkAndRun(anims.curWalkAssoc, anims.curRunAssoc);
+
+		DeleteIdleAnims(player, anims.curIdleAssoc, curSprintAssoc);
+
+		curSprintAssoc = nil;
+		player->m_nMoveState = PEDMOVE_WALK;
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -473,25 +527,17 @@ CPlayerPed::SetRealMoveAnim(void)
 			StandIdle(this, curIdleAssoc);
 
 		} else {
-			if (curIdleAssoc) {
-				StartWalking(this, curWalkStartAssoc);
-				RestartWalkAndRun(curWalkAssoc, curRunAssoc);
-
-				DeleteIdleAnims(this, curIdleAssoc, curSprintAssoc);
-
-				curSprintAssoc = nil;
-				m_nMoveState = PEDMOVE_WALK;
-			}
+			LeaveIdling(this, { curIdleAssoc, curWalkAssoc, curRunAssoc }, curWalkStartAssoc, curSprintAssoc);
 			DeleteRunStops(this, curRunStopAssoc, curRunStopRAssoc);
 			AddMissingMoveAnim(this, curWalkAssoc, ANIM_STD_WALK);
 			AddMissingMoveAnim(this, curRunAssoc, ANIM_STD_RUN);
 			EndWalkStart(curWalkAssoc, curRunAssoc, curWalkStartAssoc);
 			StopSprintWhenTired(this, curSprintAssoc, curWalkStartAssoc);
 
-			BlendMoveAnims(this, curWalkAssoc, curRunAssoc, curSprintAssoc, curWalkStartAssoc);
+			BlendMoveAnims(this, { curWalkAssoc, curRunAssoc, curWalkStartAssoc }, curSprintAssoc);
 		}
 	}
-	ProcessAdrenaline(this, curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc);
+	ProcessAdrenaline(this, { curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc });
 }
 
 void

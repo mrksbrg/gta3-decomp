@@ -1,6 +1,88 @@
 # Results of the Windows checks of lane mac
 
+**Leave the call of `FindParametersForTarget` in `CraneUpdate.cpp` alone** until `56aaa938c` of lane lap2 is in master. A new call needs its first three arguments in braces after that merge.
+
+**RELAXED RULE, IN FORCE** since campaign/win-01 7012b2087 (2026-12-26): a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is right. PLAYBOOK, *Not proven*.
+
+- **How:** take `tools/`, `docs/refactoring/` and the driver from campaign/win-01 at that commit or newer, as files. Use `step.py` as before. It tries all other evidence first; if there is none it writes a line `Not-proven: ...` into the commit. Where it asks for it, read old and new beside each other and give the reason with `--read-by-eye "..."`.
+- **What stays:** the build, all replays before the merge, the other settings of the `#if`s, one recipe on one function per commit, a better score, `guard.py`, `logic.py`, the order of calls and random numbers. A variable that may be read before it is set still needs identical code.
+- **Never covered:** files that the played build leaves empty, never-compiled code, Recipe H.
+- Prefer proof where it is easy; proven steps first in every file. Begin with `only-arguments.csv` and the paused lists.
+- **The words are checked now**, `samewords.py`, since campaign/win-01 929e60f4a: take the tools again. Where `logic.py` cannot follow a step, the names, constants, numbers, texts, operators, loops and jumps have to be the old ones in the old order, with the new helpers written out at their calls. What was swapped is named, and the step is refused. Run `python tools/refactoring/samewords.py COMMIT` on not-proven steps that you made before it.
+- Nothing notices a fault in such a step, so read each diff twice.
+
 **Moved to lane lap1 on 2026-12-24:** `src/control/ScriptDebug.cpp`, `src/extras/ini.h`, `src/math/Quaternion.cpp`, `src/renderer/ParticleMgr.cpp`, `src/rw/Lights.cpp`, `src/animation/AnimBlendSequence.cpp`, `src/extras/frontendoption.cpp`, `src/animation/Bones.cpp`. Push or drop uncommitted work in them first, and change nothing in them afterwards.
+
+## Answers to note 3 (put-back list)
+
+62 of 62 drafts looked at (2026-12-26 18:07). Draw each one again from the current file, one per commit; `step.py` decides then (Recipe P also asks that the condition stood at one place and moved word for word).
+
+| Draft | File, function | Answer |
+|---|---|---|
+| `40670c7961` | ParticleRender, CParticle::Render | PROVEN, `putback.py` |
+| `60db0bc646` | RadioStation, cMusicManager::GetRadioInCar | allowed as not proven (3 of 7 lines executed by no known run) |
+| `8f27865ace` | RadioStation, cMusicManager::GetRadioInCar | allowed as not proven (3 of 7 lines executed by no known run) |
+| `0a4088de70` | MessageInsert, IsKeyToken | allowed as not proven (3 of 5 lines executed by no known run) |
+| `7cffbec4e2` | MessageInsert, IsNumberToken | allowed as not proven (3 of 5 lines executed by no known run) |
+| `18f4af5d84` | SampleBanks, cSampleManager::LoadPedComment | allowed as not proven (9 of 25 lines executed by no known run), read by eye: not the same words: line 181: MayPedsTalk returns at several places, so its words cannot stand here for the call |
+| `a199f5bacb` | WaterCannon, CWaterCannon::PushPeds | allowed as not proven (2 of 17 lines executed by no known run) |
+| `7d5eeddda0` | debugmenu, drawArrow | PROVEN, `putback.py` |
+| `6ce79d9193` | stream, audioFileOpsThread | PROVEN, `putback.py` |
+| `224a563e26` | ScriptCommands200, CRunningScript::ProcessCommands200To299 | allowed as not proven (21 of 21 lines executed by no known run) |
+| `287e446947` | RadioStation, cMusicManager::GetRadioInCar | allowed as not proven (5 of 7 lines executed by no known run) |
+| `8f4b899a0d` | Script5, CTheScripts::SaveAllScripts | allowed as not proven (36 of 55 lines executed by no known run) |
+| `780196df53` | Script5Collective, CRunningScript::CollectiveInAreaCheckCommand | allowed as not proven (35 of 35 lines executed by no known run) |
+| `e84ef1cf69` | Script5Collective, CTheScripts::AddPedsInVehicleToCollective | PROVEN, `putback.py` |
+| `7d185d8d57` | ScriptCommands200, CRunningScript::ProcessCommands200To299 | allowed as not proven (46 of 65 lines executed by no known run) |
+| `0584962689` | sampman_oal, cSampleManager::InitialiseChannel | no: src/audio/sampman_oal.cpp cSampleManager::InitialiseChannel: `addr` may be read before it is set, so it needs identical code |
+| `657a0c9d62` | AudioLogicWorld, cAudioManager::ProcessGarages | PROVEN, `putback.py` |
+| `3e48344337` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 13 lines executed by no known run) |
+| `e121583594` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 13 lines executed by no known run) |
+| `2ca3894b48` | CameraControl, CCamera::CamControl | allowed as not proven (5 of 9 lines executed by no known run) |
+| `715ff206df` | AudioCollisionSound, cAudioManager::SetUpOneShotCollisionSound | PROVEN, `putback.py` |
+| `3ef132e97d` | AudioLogicPed, cAudioManager::ProcessPedOneShots | allowed as not proven (23 of 23 lines executed by no known run), read by eye: src/audio/AudioLogicPed.cpp cAudioManager::ProcessPedOneShots: cannot be compared: i gives uint32 as uint8 |
+| `3ff73df032` | AudioLogicWorld, cAudioManager::ProcessBridge | allowed as not proven (14 of 35 lines executed by no known run) |
+| `f0d8e12193` | Restart, CRestart::FindClosestPoliceRestartPoint | PROVEN, `putback.py` |
+| `ee53d4fcc9` | WaterLevel, CWaterLevel::Initialise | PROVEN, `putback.py` |
+| `5509148a6f` | Renderer, CRenderer::PreRender | allowed as not proven (5 of 11 lines executed by no known run), read by eye: PreRenderInvisibleEntities gets `ms_aInVisibleEntityPtrs`, an array, at its call: its address stays the same |
+| `d9157e0b20` | Script5, CTheScripts::LoadAllScripts | allowed as not proven (28 of 39 lines executed by no known run) |
+| `57bb4c7f2b` | WaterLevel, CWaterLevel::RemoveIsolatedWater | PROVEN, `putback.py` |
+| `64205a460a` | AudioLogicPed, cAudioManager::ProcessPedOneShots | PROVEN, `putback.py` |
+| `c83d91bd63` | CameraControl, CCamera::CamControl | allowed as not proven (6 of 7 lines executed by no known run) |
+| `f089d4b471` | Script5, CTheScripts::LoadAllScripts | allowed as not proven (16 of 27 lines executed by no known run) |
+| `fafb6f2c65` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 5 lines executed by no known run) |
+| `1214237b23` | Script5, CTheScripts::SaveAllScripts | allowed as not proven (12 of 33 lines executed by no known run) |
+| `9a0a945942` | StreamPlayback, CStream::Update | allowed as not proven (17 of 17 lines executed by no known run) |
+| `f02f5ed243` | CameraControl, CCamera::CamControl | allowed as not proven (2 of 9 lines executed by no known run) |
+| `033e108619` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 5 lines executed by no known run) |
+| `527c9249c3` | CameraControl, CCamera::CamControl | allowed as not proven (2 of 7 lines executed by no known run) |
+| `1dee0d39b1` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 5 lines executed by no known run) |
+| `76ae711603` | Script3Commands700, CRunningScript::ProcessCommands700To799 | PROVEN, `putback.py` |
+| `0584be773d` | Script4Commands900, CRunningScript::ProcessCommands900To999 | allowed as not proven (1 of 13 lines executed by no known run) |
+| `720774f84e` | CraneUpdate, CCrane::Update | allowed as not proven (36 of 36 lines executed by no known run) |
+| `b52b8a0ce0` | GenericGameStorage, GenericSave | allowed as not proven (10 of 30 lines executed by no known run) |
+| `ceb8beff3c` | WaterLevelRender, CWaterLevel::RenderWater | PROVEN, `putback.py` |
+| `89f17d36ba` | WaterLevelRender, CWaterLevel::RenderWater | PROVEN, `putback.py` |
+| `67e1978d6f` | Script5Collective, CTheScripts::AddPedsInVehicleToCollective | PROVEN, `putback.py` |
+| `61aae3431d` | AudioLogicWorld, cAudioManager::ProcessGarages | PROVEN, `putback.py` |
+| `864455a961` | Script3Commands700, CRunningScript::ProcessCommands700To799 | PROVEN, `putback.py` |
+| `35735e5a02` | Script3Commands700, CRunningScript::ProcessCommands700To799 | PROVEN, `putback.py` |
+| `e5494704b5` | Script3Commands700, CRunningScript::ProcessCommands700To799 | PROVEN, `putback.py` |
+| `f56b28dcfd` | CraneUpdate, CCrane::Update | PROVEN, `putback.py` |
+| `cd52b2b789` | PolRadio, cAudioManager::PlaySuspectLastSeen | PROVEN, `putback.py` |
+| `86af046b62` | StreamPlayback, CStream::Update | allowed as not proven (1 of 15 lines executed by no known run), read by eye: src/audio/oal/StreamPlayback.cpp CStream::Update: ReadBufferCounts gets `m_pAlSources` at its call, before alGetSourcei() can change it |
+| `84f99600d6` | stream, CStream::Open | allowed as not proven (other machine code), read by eye: src/audio/oal/stream.cpp CStream::Open: IsFileOpen gets `m_pSoundFile` at its call, before IsOpened() can change it |
+| `e75cc1ec24` | AudioLogicPedTalkSpecial, cAudioManager::GetSpecialCharacterTalkSfx | allowed as not proven (5 of 5 lines executed by no known run) |
+| `a8c55a29df` | AudioLogicPedTalkSpecial, cAudioManager::GetSpecialCharacterTalkSfx | allowed as not proven (5 of 5 lines executed by no known run) |
+| `71300bbc25` | CameraControl, CCamera::CamControl | allowed as not proven (9 of 27 lines executed by no known run) |
+| `fd69d735c1` | CameraControl, CCamera::CamControl | PROVEN, `putback.py` |
+| `14d73ae08d` | CameraControl, CCamera::CamControl | PROVEN, `putback.py` |
+| `3f93a437ce` | CameraControl, CCamera::CamControl | allowed as not proven (9 of 27 lines executed by no known run) |
+| `bffd96a85c` | CameraControl, CCamera::CamControl | PROVEN, `putback.py` |
+| `857e199c44` | CarCtrlModels, CCarCtrl::ChooseModel | PROVEN, `putback.py` |
+| `0a537dc2b4` | CameraControl, CCamera::CamControl | allowed as not proven (2 of 19 lines executed by no known run) |
+| `eb006601b` (277) | FrameUpdate, FrameUpdateCallBackWithVelocityExtractionNonSkinned | allowed as not proven (other machine code). Read by eye, fine: `Update()` sets all of `vec` before it reads it, so the old value of `vec` cannot matter |
+| `84979a36f` (278) | SampleManagerStart, cSampleManager::Initialise | allowed as not proven (40 of 55 lines executed by no known run). `putback.py` finds the same code, but not for the lines behind `AUDIO_CACHE` |
 
 ## New files for this lane (2026-12-23 21:35)
 
@@ -17,7 +99,33 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
-- 2026-12-25 21:02 PASSED: campaign/lap1-10 at 3d16d0dbf6 and campaign/lap2-20 at b9b9db8d85 and campaign/mac-05 at 3a3d694838, merged together with master bc3650963a, 165 of 165, the merged src/ is tree 58241887f443c5786d4a8aecc0fdc5e01ed1e785
+- 2026-12-26 17:08 `FrameUpdate.cpp`, `copies`: answered, in the tools now. A value that every caller sets first may be set in the helper; reading it before that is refused.
+- 2026-12-26 17:08 `Skidmarks.cpp`: a getter such as `GetForward().x` may be an argument of a packed struct, and the prototype may name its parameters differently. Tried: `CSkidmarks::RegisterOne` with one struct for the direction and one for the two flags goes to 10.00, proven by replayed lines.
+- 2026-12-26 17:08 Phrase tables (proposal mac-01) are Recipe T now, `phrases.py`, see the PLAYBOOK for the form of the table. It compares every sound, model and random number and plants three faults in every row. Commit with `--recipe T`; one function per commit. Tried on `GetWhiteDockerMaleTalkSfx`: accepted.
+- 2026-12-26 17:08 Next round: campaign/mac-05 at efb6f1fbf. `putback.py` on the list of mac-03 and drafts 277 and 278 come after it, the answers here.
+- 2026-12-26 16:12 Two messages from the owner, 13:52 and 13:53, are waiting in your thread. End your turn to read them, then go on.
+- 2026-12-26 16:12 Phrase tables (proposal mac-01): the comparison over every input is good evidence, but these lines are mostly never run, and the owner's strict rule still asks for identical code there. So the recipe belongs under the relaxed rule, which waits for the owner's word. Do not commit it yet; keep the drafts ready.
+- 2026-12-26 16:12 Argument structs may change the declaration in the header and the calls in other files, in one commit, with the tools at c31307fbe or newer. Leave out callers in files that another machine is changing.
+- 2026-12-26 16:31 READY for a pull request, still: campaign/mac-05 at 4359fdbc10 has now been played with campaign/lap2-23 at 28d07072bf2c, too. Your steps up to 9dda9e10d come with the next round.
+- 2026-12-26 16:28 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-23 at 28d07072bf, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 3139215c08ac88304f09a0199da2a70826913d8d
+- 2026-12-26 15:16 LEAVE ALONE: the two calls of `ReadAndInterpretTrackFile` in `Train.cpp` (lines 416 and 420), until the change from lane lap2 is in master.
+- 2026-12-26 15:38 READY for a pull request: campaign/mac-05 at 4359fdbc10. All steps pass the text and code checks, 176 of 176 runs, and with every other setting of the `#if`s 78 compilations, none broken. The four steps aa805654fe, 2dabd57f7a, c6f4f498ca and 68cfa4fa31 were refused at first, because the Windows compiler warns of `car` in `CRunningScript::ProcessCommands900To999`. It is unset only for a bike, and the game has none, so it is in `checked-variables.csv` now; nothing is to be undone.
+- 2026-12-26 15:35 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-22 at 2ef3252887, merged together with master 5be1eec13b, 176 of 176, the merged src/ is tree 17013d1d1ee5d2120596f5f709442c9e630f64c1
+- 2026-12-26 14:55 NEW, take the tools from campaign/win-01: Recipe S shares a table of structs that hold only numbers. `aVehicleSettings` of `AudioLogicVehicle.cpp`: the definition stays where it is and loses `static`; the split's own new header gets `struct tVehicleSampleData` word for word and `extern Const tVehicleSampleData aVehicleSettings[MAX_CARS];`, and includes what these need. So the table is not copied. Tried with `ProcessVehicleSirenOrAlarm` and its two helpers: identical. The four steps on `ProcessCommands900To999` that the round of 14:43 refused because of `car` are fine now; nothing to undo.
+- 2026-12-26 14:02 READY for a pull request: campaign/mac-05 at 263a14f04199. Merged with that master alone, not played by itself: mac-05 is src/ tree 48a6112de083ef428744069b8ba4450cb5b8bb46, lap2-22 is 3efbfa1a5ce83b5387a4e293cd8efcdff8fe064e (played on 2026-12-26 11:37). With every other setting of the `#if`s (`everyswitch.py`, 43 compilations of 14 files): 0 broken, 0 to read. No step has to be undone. The two steps of Recipe A in functions whose tests notice few faults, d6188d8a8 (`RenderOneRainStreak`, 0 of 62) and 26dc4c387 (`IsPedInBox`, 2 of 18), were read line by line and checked with the compiler: the changed function was put into its caller before and after the step, and the code is the same; with swapped or changed arguments it is not. Draft 89894c6d5 (`TestLineOfSight`) is not identical. Put back, it is the same code in the played build, but `VU_COLLISION` does not compile even before the change, so it is no evidence.
+- 2026-12-26 14:00 PASSED: campaign/campaign/mac-05 at 263a14f041 and campaign/campaign/lap2-22 at 2ef3252887, merged together with master 5be1eec13b, 176 of 176, the merged src/ is tree 749cf65c7caa68b611953701fc05673b91a3a233
+- 2026-12-26 11:10 NEW, take tools and driver from campaign/win-01: 176 runs, with s120 `words` and a third file that holds the state of the game's objects. Recipe P may rest on `putback.py` where no run executes the condition, if it stands at one place and moves word for word; a block may move into a helper with a constant start value at its top; `return true;` alone behind `if(Helper(x))` has the runs of the helper's own `return true;`. The rules are in the last lines of `PLAYBOOK.md`.
+- 2026-12-26 08:44 ORDER OF CALLS, take the tools of campaign/win-01. `step.py` now compares, in every function of the changed files and also for splits, the order in which the played build makes two calls of one expression (`callorder.py`). It refuses a step that turns it round, and prints READ IT YOURSELF where it cannot see it. It takes some 20 seconds a step. `gate.py` compares all files with the original game in each round. PLAYBOOK.md, "Two calls in one expression".
+- 2026-12-26 08:04 NEW tools, take them from campaign/win-01. (1) A constant start value may go into several helpers if only one of their blocks can run (`starts.py`). (2) A helper may take an `#if` block with it although the setting that is not played gives other machine code, if the text is the same and the helper gets and returns plain variables of just its own types (`settings.py`); tried on the direction of friction in `PhysicalForces.cpp` and the smoke in `WeaponSpread.cpp`. (3) Protected members count like private ones (`members.py`). (4) Several random numbers in one expression: `ObjectDamage.cpp` stays refused, because the played build really calls them in another order after the step, although `putback.py` says identical.
+- 2026-12-26 07:56 NEW, take the files from campaign/win-01: 175 runs. s119 `drift` (boats at anchor, on fire, smoking, falling, hit, wrecked, far away and on dry land) is recorded and in both maps; the driver there is the one every lane builds with now. `weak-lines.csv` has two new lines, both in `CBoat::ProcessControl`: `bIsInWater = false;` and `float splash1Size = speed;`.
+- 2026-12-26 07:36 NEW, take the files from campaign/win-01: 174 runs. s117 `ram` (hard and soft hits between cars, pedestrians and boxes, heavy shots, people run over) and s118 `beside` (a pedestrian gets in as the driver beside a passenger who stays, and the nearest door for all kinds of taken seats) are recorded and in both maps; the driver there is the one every lane builds with now. `weak-lines.csv` has eight new lines: `model == MI_FIRE_HYDRANT && !Bobj->bHasBeenDamaged`, the whole condition of `CanComeToRest`, `bIsStanding = false` in `CWeapon::DoBulletImpact`, the upper limit in `ShakePadOfDriver` (two lines), `IsHardHit`, `IsCarriedByVehicle`, and the first line-of-sight check of `CAutomobile::IsRoomForPedToLeaveCar`. `checked-variables.csv`: `closestEntity` in `DoDoomAiming`, `DoTankDoomAiming` and `DoDriveByAutoAiming` was read in the code and is always set where it is used. `door` in `PedAnimDoorCloseCB` can really be unset, so steps there still need identical code. Two old bugs are new in `suspected-bugs.md`; both stay as they are.
+- 2026-12-26 03:35 NEW, take the files from campaign/win-01: 172 runs. s116 `lamps` (the lamps, sirens and wheels of parked cars) is recorded and in both maps, the driver there is the one every lane builds with now. The coverage builds draw the same as the normal build, so what is drawn counts there, too. `weak-lines.csv` has 43 lines: new are the left headlight seen from behind and the four lamps with a drawing distance of 0 in `CAutomobile::PreRender` (their first two rows each), also in a helper with `(uintptr)car`. One helper for the left and the right lamp writes these lines in a new way, which the list cannot recognise: such a step needs identical code or a proof of its own.
+- 2026-12-26 02:26 NEW, take the files from campaign/win-01: (a) 171 runs. s115 `nudge` (cars that bump into each other, small panes, the same order again) is recorded and in both maps; the driver there is the one every lane builds with now. (b) `weak-lines.csv` has 37 lines and a column `which` for equal lines. (c) `starts.py`: one helper may take the place of equal copies in several functions, each with the same start value, and a function in another file may set the variable through a reference if its body does not keep the address. (d) The `#else` of `#ifdef X` counts as `#ifndef X` in all tools, `defined(X)` too.
+- 2026-12-26 00:45 NEW RUNS, take the files from campaign/win-01: 170 runs now. s110 `phone` rings the phones of the map and the player answers, s111 `firemen` has men get out of a fire truck and go to fires, s112 `fate=passenger` is death, arrest and a failed mission in a car that somebody else drives. They execute 82 more places of `Phones.cpp`, 30 of `EmergencyPed.cpp`, 5 of `CarAI.cpp` and 3 of `GameLogic.cpp`; both maps know them. All 19 planted faults were noticed, so no line of theirs is in `weak-lines.csv`.
+- 2026-12-26 00:30 PASSED: campaign/mac-05 at f0a5c69678 and campaign/lap1-11 at ec6499cea3 and campaign/lap2-21 at 1e2cc70148, merged together with master c0b269c925, 167 of 167, the merged src/ is tree dbff6a2d5b01faa92ee95b73b88226f9a209e594. Each branch with that master, not played alone: mac-05 is tree 1742d5e91d2b323123943afb6ea744fe9d7af973, lap1-11 is 1ff1ae0ff5de4d1cc50fc91ae1079a160a3a7329, lap2-21 is d072d6aa4f2a3e85a179e6b215db9e225231b698
+- 2026-12-25 23:35 NEW on campaign/win-01, files only: (a) `docs/refactoring/weak-lines.csv` lists 40 lines that runs execute without noticing a planted fault; `replayed.py` counts them as not executed, so a step that changes one needs identical code or `putback.py`. Of all steps so far 18 changed one. `putback.py` proves 11 of them whole, and for 7 each such line alone (`weak-proofs.csv`). (b) A constant start value may go into the helper with the only block that uses it (`starts.py`, conditions there): `goForward` in `CPed::Fight` works, `CarHit.cpp` and `PedFormation.cpp` have not been tried. (c) `CAutomobile::PreRender`: a step may rest on runs although `r1` to `b2` seem unset, as long as the lines, conditions, labels and exits around them stay; the siren block may move as a whole, with its declarations and `int i;`, word by word. No run lights a taxi sign, so that block still needs identical code.
+- 2026-12-25 23:10 Take the tools from campaign/win-01. replayed.py: the lines of a whole case (Recipe C) have the runs of the lines they were, also `return true;` for `break;`. It refuses a statement that stands under other #ifs than before. identical.py: a table from a header may have an index with brackets of its own.
+- 2026-12-25 22:45 Recipe C, take the tools from campaign/win-01: the case before may run on into the moved one, and the next case may stand in an `#ifdef`. In CPed::ProcessObjective KILL_CHAR_ON_FOOT, ENTER_CAR_AS_DRIVER, GOTO_AREA_ON_FOOT and LEAVE_CAR can be moved now. The upper case stays word by word; it cannot be moved itself.
 - 2026-12-25 22:22 NEW RUNS, take the files from campaign/win-01: 167 runs now. s113 `wounds` hurts peds with every kind of weapon at every part of the body and breaks objects; s114 `deliver` brings cars to every kind of garage and executes 265 more places of Garages.cpp. s110 to s112 stay free for three runs of lane lap1. Both coverage maps know them. The end of `tools/replay_harness/README.md` lists the garage lines that no step may rest on. The seven garage cases of campaign/mac-try-200, judged again: three may go in: 46b0836de (every line replayed), 63d5c692b and d3db39dad (same code with the function put back). 7f0e26f6f, e7db09073, 80e6dfb5e and 987a14dc0 may not: each moves lines of that list.
 - 2026-12-25 22:06 PASSED: campaign/mac-05 at a70d644ff476f435928101926f477d17410e9285, merged with master c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9, 165 of 165, the merged src/ is tree bd951a0b7fef4ad2a615e1337a267c2882dfc3c0
 - 2026-12-25 21:02 PASSED: campaign/lap1-10 at 3d16d0dbf6 and campaign/lap2-20 at b9b9db8d85 and campaign/mac-05 at 3a3d694838, merged together with master bc3650963a, 165 of 165, the merged src/ is tree 58241887f443c5786d4a8aecc0fdc5e01ed1e785
@@ -313,6 +421,53 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 17:08 NOT IDENTICAL `c5fffaf658515d8b3e4b5f3b7f41979f6a820d0b` refactor(Script): simplify CRunningScript::ProcessCommands0To99: not the same code in src/control/ScriptCommands0.cpp: CRunningScript::ProcessCommands0To99 differs
+- 2026-12-26 17:07 NOT IDENTICAL `9e64e854add855b94a61c570430957ab0e29840f` refactor(SampleManagerStart): simplify _ResolveLink: src/audio/SampleManagerStart.cpp:406 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: config.h does not define _WIN32
+- 2026-12-26 16:53 NOT IDENTICAL `eb006601be6adc328a470863175cdccf51ed2b31` refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionNonSkinned: not the same code in src/animation/FrameUpdate.cpp: FrameUpdateCallBackWithVelocityExtractionNonSkinned differs; FrameUpdateCallBackWithVelocityExtractionNonSkinned is new
+- 2026-12-26 16:53 IDENTICAL `84979a36f225aac41999b34bc4e71e1b84b5a514` refactor(SampleManagerStart): simplify cSampleManager::Initialise
+- 2026-12-26 16:22 NOT IDENTICAL `6e81f2f228dbb238a67d89752b2672d152596304` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateRectangle
+- 2026-12-26 16:22 NOT IDENTICAL `14c58bc66a7f55f7ff2478dd95ed9ffa91644105` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateBox
+- 2026-12-26 16:02 NOT IDENTICAL `0584be773d3a9385aa11cb903e346bb9991da56c` refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999: not the same code in src/control/Script4Commands900.cpp: CRunningScript::ProcessCommands900To999 differs
+- 2026-12-26 15:53 NOT IDENTICAL `84f99600d66e4501cb7f8d86c0733452badc9fb8` refactor(stream): simplify CStream::Open: not the same code in src/audio/oal/stream.cpp: IDecoder::GetBufferSize is gone; CStream::Open differs
+- 2026-12-26 15:53 IDENTICAL `b49bdd434020de44403c4beb5b7a38c4f486cc8a` refactor(StreamPlayback): simplify CStream::Update
+- 2026-12-26 15:22 IDENTICAL `df166a3c3f06e53c12a573af8b4f837b6fe9b615` refactor(screendroplets): simplify RenderIndexedPrimitive_UV2
+- 2026-12-26 15:18 IDENTICAL `eaba3e88ca2c97ea340f808929a627e8bd48efc9` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessLoopingScriptObject
+- 2026-12-26 13:48 IDENTICAL `31ab205c64f89d81465b2c84f073208f07232d95` refactor(Garages): simplify CStoredCar::RestoreCar
+- 2026-12-26 13:47 NOT IDENTICAL `69f81da8ed6a0855bd0a79af251583ee2a83d1f7` refactor(CollisionTestLine): simplify CCollision::TestLineOfSight: not the same code in src/collision/CollisionTestLine.cpp: TestLineAgainstParts is new; CCollision::TestLineOfSight differs
+- 2026-12-26 13:35 NOT IDENTICAL `1078dbd16ae5f80a54ee40871aaf89e843584f02` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName: not the same code in src/audio/RadioDisplay.cpp: cMusicManager::DisplayRadioStationName differs; cMusicManager::DisplayRadioStationName is gone; FindStationToShow is new
+- 2026-12-26 13:34 NOT IDENTICAL `61aae3431d402f1ce67a715d0cde5a3f38248856` refactor(AudioLogicWorld): simplify cAudioManager::ProcessGarages: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessGarages differs
+- 2026-12-26 13:34 IDENTICAL `c2933a46f2871a924b647c1e74f1dea9a1689902` refactor(CameraControl): simplify CCamera::CamControl
+- 2026-12-26 13:33 NOT IDENTICAL `0a537dc2b42598ffca0d93358cbe29403fc42670` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 13:33 NOT IDENTICAL `71300bbc25c39daab51d96cab8de9a22cc1a608e` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 13:33 NOT IDENTICAL `fd69d735c18756bcc5e93fef9aeec01802d08f92` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 13:33 NOT IDENTICAL `9a0a945942f06b4b7d4ee85a1480567a51786e13` refactor(StreamPlayback): simplify CStream::Update: not the same code in src/audio/oal/StreamPlayback.cpp: CStream::Update differs
+- 2026-12-26 13:33 IDENTICAL `7dae24104954a352676d21f1f0bf7ce2cce51956` refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots
+- 2026-12-26 13:33 NOT IDENTICAL `720774f84e6e310a635c882724857ce353a43ff3` refactor(CraneUpdate): simplify CCrane::Update: not the same code in src/vehicles/CraneUpdate.cpp: ??_C@_0BD@NOCCLNLO@LookForCarToPickUp@ is new; ??_C@_0P@ODMGHEDJ@CCrane?3?3Update@ is gone; CCrane::Update differs
+- 2026-12-26 13:32 IDENTICAL `3ea9e93bae9b906951825dcd2aed33a47d56b01c` refactor(Garages): simplify CStoredCar::RestoreCar
+- 2026-12-26 12:46 IDENTICAL `e522bbd53fa119415c927d16a78f914c782016af` refactor(Script5): simplify CRunningScript::DoDeatharrestCheck
+- 2026-12-26 12:46 IDENTICAL `ebae1018c075ca35965409955f2f0ecd0d1f8561` refactor(GaragesSave): simplify CGarage::TidyUpGarageClose
+- 2026-12-26 12:41 IDENTICAL `0123ab7bb12e1467cfc01bfe335620beb3767609` refactor(StreamPlayback): simplify CStream::Update
+- 2026-12-26 12:41 NOT IDENTICAL `a199f5bacb104f5cdf4724953cdfa7ca4133ac15` refactor(WaterCannon): simplify CWaterCannon::PushPeds: not the same code in src/renderer/WaterCannon.cpp: CWaterCannon::PushPeds differs; CWaterCannon::PushPeds is gone; PushPedsInBox is new
+- 2026-12-26 12:31 IDENTICAL `f02c8822856bedc6388e5770d1fdac04f64ff2cc` refactor(GaragesSave): simplify CGarage::TidyUpGarageClose
+- 2026-12-26 12:31 NOT IDENTICAL `033e108619847ef9ee2c6d8280a1f570143315d4` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 12:31 NOT IDENTICAL `e121583594c23c59325a1992f887c43716c10d1e` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 12:26 IDENTICAL `50c17491251d35e325023331f04f3caafd62b93d` refactor(CarCtrlPath): simplify CCarCtrl::PickNextNodeToFollowPath
+- 2026-12-26 12:26 IDENTICAL `34bf90ead953d31189ddff260b3e77a0ebde25df` refactor(CarCtrlPath): simplify CCarCtrl::PickNextNodeToFollowPath
+- 2026-12-26 12:16 NOT IDENTICAL `89894c6d57abd095e644ea18a559be719d4477c0` refactor(CollisionTestLine): simplify CCollision::TestLineOfSight: not the same code in src/collision/CollisionTestLine.cpp: DoesLineHitModel is new; CCollision::TestLineOfSight differs
+- 2026-12-26 12:02 NOT IDENTICAL `14d73ae08d029033c539633d530dc2903abace62` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 12:02 NOT IDENTICAL `3f93a437ce4adaf5b9d2ce8f1855c53458182715` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 12:01 NOT IDENTICAL `bffd96a85cc0f3c75d14c863ded7f71abedb8c2e` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 12:01 NOT IDENTICAL `1dee0d39b1f9da0eb01d598a9f20b3b865aa1d9c` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 12:01 NOT IDENTICAL `527c9249c3a2edfd6de63cba0493f358b3a33be6` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 12:01 NOT IDENTICAL `101da10174244189f2deb9883e71237c2f1f761a` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 11:56 NOT IDENTICAL `f02f5ed24390ccb6c19415259c4c66d5dea1bfaf` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 11:56 NOT IDENTICAL `c83d91bd631d1b43031f96e761d508ba5bc67d82` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 11:56 NOT IDENTICAL `2ca3894b48ca72f60ba4e8539c9010766f3f1082` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 11:56 NOT IDENTICAL `c6f540828ae18f5027dd648ba24408ac31f3781a` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-26 11:33 NOT IDENTICAL `30ebed5a9406fabb0c46c1a7a3b2ff3f7657fdf1` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject: not the same code in src/audio/AudioLogicScriptObject.cpp: cAudioManager::ProcessOneShotScriptObject differs
+- 2026-12-26 11:33 IDENTICAL `8cc2c2c73ccdb83e9e77b52830a27e50dc211093` refactor(AudioLogicVehicle): simplify cAudioManager::ProcessVehicleOneShots
+- 2026-12-26 11:32 IDENTICAL `8bf6b282ce768768e7fdb64e630949f140b5ccf6` refactor(PointLights): simplify CPointLights::GenerateLightsAffectingObject
+- 2026-12-25 22:31 NOT IDENTICAL `8c9c78d3d88e160da42a2fc3da014fdb4f64d54f` refactor(RendererVisibility): simplify CRenderer::SetupEntityVisibility: not the same code in src/renderer/RendererVisibility.cpp: CRenderer::SetupEntityVisibility differs
 - 2026-12-25 22:06 NOT IDENTICAL `574575918a17fe7b523fda3bd1ebe588cc2495fa` refactor(Script): simplify CRunningScript::ProcessCommands300To399: not the same code in src/control/Script2.cpp: CRunningScript::ProcessCommands300To399 differs
 - 2026-12-25 22:06 NOT IDENTICAL `cf4b5b95d007cd6dab3757dc643c67e62c9b1a82` refactor(Script): simplify CRunningScript::ProcessCommands300To399: src/control/Script2.cpp:735 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/Script2.cpp with FIX_BUGS off: CRunningScript::DrawShadow is new
 - 2026-12-25 21:56 NOT IDENTICAL `eddd6c551ace16e90a5180e230cc2ad177922606` refactor(ParticleAdd): simplify CParticle::AddParticle: not the same code in src/renderer/ParticleAdd.cpp: Z_Ground in CParticle::AddParticle is gone; Z_Ground in FindGroundForBump is new; CParticle::AddParticle differs
@@ -1404,3 +1559,23 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `3c03c325a2077be57ddee05731af57dfc9a8208e` | refactor(RendererEntity): simplify CRenderer::RenderOneNonRoad | identical code | passed |
 | `35327f7106f43b97821302af8df3e931c753944c` | refactor(RendererEntity): simplify CRenderer::RenderOneNonRoad | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..a70d644ff476f435928101926f477d17410e9285` | 143 commits | all 165 runs, merged with master only | passed |
+| `d1979cb40d76ae56cf325521070880eca699368c` | refactor(Script2): split src/control/Script2Cases.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..f0a5c696783780ac7ed38438451e2d13c0d500f2` | 160 commits | all 167 runs, merged with ec6499cea3, 1e2cc70148 | passed |
+| `c76586fa807e6c1fc07c1baeecf9b6bd0cbfd056` | refactor(ScriptCommands0): split src/control/ScriptCommands0Cases.cpp off | identical code | passed |
+| `8ac1dad3e1c1252036dd8f7bb5932c773dea887d` | refactor(Script2Commands400): split src/control/Script2Commands400Cases.cpp off | identical code | passed |
+| `396b0f845a0676ca92b4c4c1006ba763863601cc` | refactor(PointLights): simplify CPointLights::GenerateLightsAffectingObject | identical code | passed |
+| `e7efcd7b8842ca67e23f86117847f922a40d8f39` | refactor(AudioLogicVehicle): simplify cAudioManager::ProcessVehicleOneShots | identical code | passed |
+| `839b8bd999bfd1b4fbef1745ba7a06ca5e343bdb` | refactor(ScriptCommands200): split src/control/ScriptCommands200Cases.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..263a14f0419913e390fd6585a41d58bae85ed0d7` | 57 commits | all 176 runs, merged with 2ef3252887 | passed |
+| `d7898d6d56d64650701c04612ecdcd5c67d267f3` | refactor(CarCtrlPath): simplify CCarCtrl::PickNextNodeToFollowPath | identical code | passed |
+| `269cf87bde0441b54efb8b7d15dd10c91654ea6f` | refactor(GaragesSave): simplify CGarage::TidyUpGarageClose | identical code | passed |
+| `bb1c274a40d05dbe842e477b30596a51c9bd12e5` | refactor(StreamPlayback): simplify CStream::Update | identical code | passed |
+| `52affaea02877d2b2a1bcebfb627d801b3b350bc` | refactor(GaragesSave): simplify CGarage::TidyUpGarageClose | identical code | passed |
+| `3e24ead02c3446da48a557aaaaf8009e8d90850e` | refactor(Script5): simplify CRunningScript::DoDeatharrestCheck | identical code | passed |
+| `4eb4bbc868e9bb9e018987cc1af14010bf6807d3` | refactor(Garages): simplify CStoredCar::RestoreCar | identical code | passed |
+| `f744d88a806026b3cc4532b7ad0595c840a5cd5a` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots | identical code | passed |
+| `d73761b4c914d5717fc862cfefc757187df7507b` | refactor(CameraControl): simplify CCamera::CamControl | identical code | passed |
+| `741daeb3bedc6ef1cbc976b9d19fc9c52a7d8ca5` | refactor(Script3Commands700): split src/control/Script3Commands700Cases.cpp off | identical code | passed |
+| `927ed5e993ae34ec8532ae96618b2953358d77d1` | refactor(Script4Commands900): split src/control/Script4Commands900Cases.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..4359fdbc10a103c463c55b977a7eea8c527d4402` | 136 commits | all 176 runs, merged with 2ef3252887 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..4359fdbc10a103c463c55b977a7eea8c527d4402` | 136 commits | all 177 runs, merged with 28d07072bf | passed |
