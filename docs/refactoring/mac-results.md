@@ -17,6 +17,10 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-26 16:12 Two messages from the owner, 13:52 and 13:53, are waiting in your thread. End your turn to read them, then go on.
+- 2026-12-26 16:12 Phrase tables (proposal mac-01): the comparison over every input is good evidence, but these lines are mostly never run, and the owner's strict rule still asks for identical code there. So the recipe belongs under the relaxed rule, which waits for the owner's word. Do not commit it yet; keep the drafts ready.
+- 2026-12-26 16:12 Argument structs may change the declaration in the header and the calls in other files, in one commit, with the tools at c31307fbe or newer. Leave out callers in files that another machine is changing.
+- 2026-12-26 16:12 `FrameUpdate.cpp`, `copies`: being looked at; the answer comes here.
 - 2026-12-26 15:16 LEAVE ALONE: the two calls of `ReadAndInterpretTrackFile` in `Train.cpp` (lines 416 and 420), until the change from lane lap2 is in master.
 - 2026-12-26 15:38 READY for a pull request: campaign/mac-05 at 4359fdbc10. All steps pass the text and code checks, 176 of 176 runs, and with every other setting of the `#if`s 78 compilations, none broken. The four steps aa805654fe, 2dabd57f7a, c6f4f498ca and 68cfa4fa31 were refused at first, because the Windows compiler warns of `car` in `CRunningScript::ProcessCommands900To999`. It is unset only for a bike, and the game has none, so it is in `checked-variables.csv` now; nothing is to be undone.
 - 2026-12-26 15:35 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-22 at 2ef3252887, merged together with master 5be1eec13b, 176 of 176, the merged src/ is tree 17013d1d1ee5d2120596f5f709442c9e630f64c1
