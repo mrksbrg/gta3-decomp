@@ -1016,6 +1016,19 @@ AimsHeldWeapon(int32 Mode)
 	return Mode == CCam::MODE_SNIPER || Mode == CCam::MODE_ROCKETLAUNCHER || Mode == CCam::MODE_M16_1STPERSON;
 }
 
+#ifdef GTA_PC
+static void
+DrawSightForWeapon(CRect &rect, float x, float y, int32 WeaponType)
+{
+	if (FindPlayerPed() && WeaponType == WEAPONTYPE_M16) {
+		DrawThirdPersonSight(rect, x, y, 0.6f);
+	}
+	else {
+		DrawThirdPersonSight(rect, x, y, 0.4f);
+	}
+}
+#endif
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1071,12 +1084,7 @@ void CHud::Draw()
 #ifdef ASPECT_RATIO_SCALE
 				f3rdY -= SCREEN_SCALE_Y(2.0f);
 #endif
-				if (FindPlayerPed() && WeaponType == WEAPONTYPE_M16) {
-					DrawThirdPersonSight(rect, f3rdX, f3rdY, 0.6f);
-				}
-				else {
-					DrawThirdPersonSight(rect, f3rdX, f3rdY, 0.4f);
-				}
+				DrawSightForWeapon(rect, f3rdX, f3rdY, WeaponType);
 			}
 			else
 #endif
