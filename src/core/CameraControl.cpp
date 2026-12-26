@@ -751,6 +751,17 @@ KeepPedZoomInRange(CCamera *cam)
 	else if(cam->PedZoomIndicator > CAM_ZOOM_TOPDOWN) cam->PedZoomIndicator = CAM_ZOOM_1;
 }
 
+static void
+CheckFightCam(CCamera *cam, int16 &ReqMode)
+{
+	if(!cam->m_bFirstPersonBeingUsed){
+		if(FindPlayerPed()->GetPedState() == PED_FIGHT && !cam->m_bUseMouse3rdPerson)
+			ReqMode = CCam::MODE_FIGHT_CAM;
+		if(IsPlayerHittingWithBat(cam))
+			ReqMode = CCam::MODE_FIGHT_CAM;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -996,12 +1007,7 @@ CCamera::CamControl(void)
 			UpdatePedZoom(this, CloseInPedHeightTarget);
 
 			// Check if entering fight cam
-			if(!m_bFirstPersonBeingUsed){
-				if(FindPlayerPed()->GetPedState() == PED_FIGHT && !m_bUseMouse3rdPerson)
-					ReqMode = CCam::MODE_FIGHT_CAM;
-				if(IsPlayerHittingWithBat(this))
-					ReqMode = CCam::MODE_FIGHT_CAM;
-			}
+			CheckFightCam(this, ReqMode);
 
 			// Garage cam
 			if(CCullZones::CamStairsForPlayer() && CCullZones::FindZoneWithStairsAttributeForPlayer())
