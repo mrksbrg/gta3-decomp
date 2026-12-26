@@ -614,4 +614,4 @@ lap2-612,src/vehicles/CarGen.cpp,"smell smell CCarGenerator::DoInternalProcessin
 lap2-613,src/peds/PedAttack.cpp,smell smell complex conditions,2026-12-26 14:38,d62b075b1c,9.53,1,2026-12-26 14:38,3c350cd27e,9.84,kept
 lap2-614,src/peds/PedOpenCarDoor.cpp,smell smell CPed::PedAnimDoorOpenCB is a complex method,2026-12-26 14:39,4a00388335,9.43,1,2026-12-26 14:39,26d15b243d,9.6,kept
 lap2-615,src/peds/PedCloseCarDoor.cpp,"smell smell CPed::PedAnimDoorCloseCB is a bumpy, complex method",2026-12-26 14:40,0a8117a55c,9.48,1,2026-12-26 14:40,34a1c004e5,9.51,kept
-lap2-616,src/peds/PedStartExitCar.cpp,"smell smell FindsRoomToLeaveCar is a bumpy, complex method",2026-12-26 14:41,e4d8f8ab97,9.4,,,,,open
+lap2-616,src/peds/PedStartExitCar.cpp,"smell smell FindsRoomToLeaveCar is a bumpy, complex method",2026-12-26 14:41,e4d8f8ab97,9.4,2,2026-12-26 14:42,60e1b6ab50,9.51,kept
