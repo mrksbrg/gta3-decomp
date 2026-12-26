@@ -124,6 +124,16 @@ RequestMissingTxd(int streamId)
 	return false;
 }
 
+static void
+NoteFirstFile(int streamId, uint32 posn, int &streamIdFirst, uint32 &posnFirst)
+{
+	if(posn < posnFirst){
+		// find first requested file in image
+		streamIdFirst = streamId;
+		posnFirst = posn;
+	}
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
@@ -151,11 +161,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 			continue;
 
 		if(ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
-			if(posn < posnFirst){
-				// find first requested file in image
-				streamIdFirst = streamId;
-				posnFirst = posn;
-			}
+			NoteFirstFile(streamId, posn, streamIdFirst, posnFirst);
 			if(IsNextOnDisc(lastPosn, posn, posnNext)){
 				// find first requested file after last read position
 				streamIdNext = streamId;

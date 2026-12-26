@@ -3190,3 +3190,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,DeleteRwObjectsWestOrEast,src/core/StreamingDelete.cpp,refused,19.44.35230,d06a7ceb3560,src/core/StreamingDelete.cpp:229 is outside functions and no plain declaration: struct SectorBlock
 2026-12-26,,E,DeleteRwObjectsWestOrEast,src/core/StreamingDelete.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingDelete.cpp: DeleteRwObjectsWestOrEast differs
 2026-12-26,,E,CStreaming::GetNextFileOnCd,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CStreaming::GetNextFileOnCd,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
