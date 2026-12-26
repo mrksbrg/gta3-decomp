@@ -62,11 +62,20 @@ IsBesideShotY(CPed *ped, float miny, float maxy)
 	return ped->GetPosition().y > miny && ped->GetPosition().y < maxy;
 }
 
-static bool
-IsBesideShot(CPed *ped, float minx, float maxx, float miny, float maxy)
+// The strip along a shot in which people take fright, seen from above
+struct ShotStrip
 {
-	return IsBesideShotX(ped, minx, maxx)
-		&& IsBesideShotY(ped, miny, maxy);
+	float minx;
+	float maxx;
+	float miny;
+	float maxy;
+};
+
+static bool
+IsBesideShot(CPed *ped, const ShotStrip &strip)
+{
+	return IsBesideShotX(ped, strip.minx, strip.maxx)
+		&& IsBesideShotY(ped, strip.miny, strip.maxy);
 }
 
 void
@@ -89,7 +98,7 @@ CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target
 
 		if ( ped )
 		{
-			if (   IsBesideShot(ped, minx, maxx, miny, maxy)
+			if (   IsBesideShot(ped, { minx, maxx, miny, maxy })
 				&& IsAtShotHeight(ped, minz, maxz) )
 			{
 				MaybeDiveFromShot(ped, shooter);
