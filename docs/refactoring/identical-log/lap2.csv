@@ -2913,3 +2913,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CMovingThings::Render,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CMovingThings::Render,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearch.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,ChooseStrafeAnimGroup,src/peds/PlayerAnim.cpp,identical,19.44.35230,d06a7ceb3560,

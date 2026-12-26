@@ -53,14 +53,20 @@ IsWalkingSideways(CPlayerPed *player)
 }
 
 static void
+ChooseStrafeLeftGroup(CPlayerPed *player, AssocGroupId &groupToSet)
+{
+	if (HoldsRocketLauncher(player))
+		groupToSet = ASSOCGRP_ROCKETLEFT;
+	else
+		groupToSet = ASSOCGRP_PLAYERLEFT;
+}
+
+static void
 ChooseStrafeAnimGroup(CPlayerPed *player, AssocGroupId &groupToSet)
 {
 	if (player->m_fWalkAngle >= -DEGTORAD(130.0f) && player->m_fWalkAngle <= DEGTORAD(130.0f)) {
 		if (player->m_fWalkAngle > 0.0f) {
-			if (HoldsRocketLauncher(player))
-				groupToSet = ASSOCGRP_ROCKETLEFT;
-			else
-				groupToSet = ASSOCGRP_PLAYERLEFT;
+			ChooseStrafeLeftGroup(player, groupToSet);
 		} else {
 			if (HoldsRocketLauncher(player))
 				groupToSet = ASSOCGRP_ROCKETRIGHT;
