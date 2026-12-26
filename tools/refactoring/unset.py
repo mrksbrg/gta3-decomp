@@ -145,13 +145,15 @@ def checked(cc, old, new, rel, function, fs, gs):
     return bool(helpers)
 
 
-def skeleton(fs, function, name, top, tail=None, seen=()):
+def skeleton(fs, function, name, top, tail=None, seen=(), block=False):
     """All that decides whether the variable is set where `function` (of the file's functions `fs`) reads it: its lines, the
     heads and labels around them, and what can leave the function or the block in between. For a function that is not
-    `top`, the place where its only caller calls it is a part of it, up to `top`. None if it cannot be told."""
+    `top`, the place where its only caller calls it is a part of it, up to `top`. None if it cannot be told.
+    `block`: only of the block that declares the variable, such as one case of a long switch. Nothing around it can
+    set the variable or read it, but it may be what the reason on the list speaks of: so the list has to say it."""
     import replayed
     mine = [f for f in fs if f.name == function]
-    if len(mine) != 1 or function in seen or len(seen) > 4:
+    if block and function != top or len(mine) != 1 or function in seen or len(seen) > 4:
         return None
     lines = mine[0].text.split("\n")
     if any(re.match(r"\s*#", l) for l in lines) and re.search(r"\b%s\b" % re.escape(name), "\n".join(
@@ -191,7 +193,13 @@ def skeleton(fs, function, name, top, tail=None, seen=()):
                 out.append(all_of_it(n))
         return out
     try:
-        here = renamed(walk([replayed.Parser(mine[0].text, 0).body()]), {})
+        body = replayed.Parser(mine[0].text, 0).body()
+        if block:
+            homes = [n for n in body.walk() if n.kind == "block" and any(p.kind == "simple" and name in variables(text(p)) for p in n.parts)]
+            if len(homes) != 1 or sum(len(word.findall(n.text)) for n in homes[0].walk()) != len(word.findall(cppscan.blank(mine[0].text))):
+                return None  # another variable of this name
+            body = homes[0]
+        here = renamed(walk([body]), {})
     except (replayed.Unreadable, ValueError, StopIteration, IndexError):
         return None
     if tail and (len(found) != 1 or word.search(cppscan.blank(mine[0].text))):
@@ -232,13 +240,15 @@ def flat(nodes):
 
 def as_it_was_read(rel, function, name, versions):
     """Is the variable on the list, and is its skeleton() in each of `versions`, (functions of the file, the one that has the
-    variable), still the one that was read?"""
+    variable), still the one that was read? The list's column `scope` says `block` if the reason needs no more than the
+    block that declares the variable."""
     for r in list_of_checked():
         if r["variable"] != name or splits.root(r["file"]) != splits.root(rel):
             continue
         then = cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n"))
-        read = skeleton(then, r["function"], name, r["function"])
-        if read and all(skeleton(fs, f, name, r["function"]) == read for fs, f in versions):
+        block = r.get("scope") == "block"
+        read = skeleton(then, r["function"], name, r["function"], block=block)
+        if read and all(skeleton(fs, f, name, r["function"], block=block) == read for fs, f in versions):
             return True
     return False
 

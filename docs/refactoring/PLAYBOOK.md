@@ -283,6 +283,9 @@ split's one new header. All of this has to hold:
 - Of constants only a table of plain numbers, `static const float aSpeed[] = { ... };`: the original keeps it without `static`, and the
   header declares `extern const float aSpeed[];`. Nobody may compare or take its address (`&aSpeed`, `p == aSpeed`), and since the
   header does not tell its length, `ARRAY_SIZE(aSpeed)` only works in the original. Other constants: point 4.
+- The same for a table of structs, `static const tCar aCars[MAX_CARS] = { ... };` (or `Const static`), if every field of the struct is a number,
+  an enum or an array of these: no pointer, base, constructor or `#if`. The struct moves word for word to the header, which declares
+  `extern const tCar aCars[MAX_CARS];`. There stays one table, in the original, so no second copy has to be compared.
 - Not for a `static` variable inside a function.
 
 Mutants, coverage and ready functions stay recorded under the original file. The tools find
@@ -904,3 +907,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 11:00 | win | One more run (176 in all): `words` (s120). | Made by lane lap2. It notices that a hydrant that has been hit already does not spray again. Recorded twice with the original game: the same. |
 | 2026-12-26 11:00 | win | `night.py --pause` lasts until `--resume` or until the program that asked for it has ended, also without `--for`. | It ended after an hour, and mutation tests played beside other games. |
 | 2026-12-26 11:30 | win | A kind of evidence for steps that nothing proves, **switched off** (`unproven.py`, `argmap.py`, see "Not proven"). | With the switch off every such step is refused, by `step.py` and in a round. Planted with the switch on: a changed number, a lost line, a turned condition, a call moved out of its `if`, a call left out: each has to be read by eye or is refused; an unset variable, another order of calls or random numbers, and a helper that changes its own copy stay refused. `argmap.py` was tried on 146 functions of the game whose arguments a script packed: all right as they were, and two swapped arguments were refused in each of the 139 that some call gives two different values. |
+| 2026-12-26 14:55 | win | Recipe S: a table of structs that hold only numbers may be shared, too (`splits.py`, "A `static` variable that both files need"). | Asked for by lane mac. Tried on `aVehicleSettings` in `AudioLogicVehicle.cpp`, with the siren in a new file: every function and every byte of the table is the same. Refused in the tests: a changed number, a table that is not const, a pointer, a class or a constructor among the fields, a type nobody finds, an address taken or compared. |
+| 2026-12-26 14:55 | win | `checked-variables.csv` has a column `scope`. `block`: the reason needs no more than the block that declares the variable, so the rest of the function may change (`unset.py`). | The Windows compiler warns of `car` in one case of `CRunningScript::ProcessCommands900To999`, and four steps that moved other cases were refused in a round. The Mac's compiler does not give this warning. `car` is unset only for a bike, and the game has none. |

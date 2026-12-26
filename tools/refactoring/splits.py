@@ -668,13 +668,49 @@ VALUE = re.compile(r"(?:%s|L?\"(?:[^\"\\]|\\.)*\"|L?'(?:[^'\\]|\\.)+'|true|false
 PLAIN = r"u?int(?:8|16|32|64)?|float|double|bool|char|wchar|(?:un)?signed(?: int| char| short)?|short|long|RwUInt8|RwInt32|RwUInt32|RwReal"
 
 
-def variables(text):
+FIRST = re.compile(r"^(\s*(?:[Cc]onst )?)static\b ?")  # the game also writes `Const static T a[]`; Const is const
+
+
+def bare(text):
+    """A declaration without its `static`."""
+    return squeeze(FIRST.sub(r"\1", squeeze(text)))
+
+
+def is_static(text):
+    return bool(FIRST.match(squeeze(text)))
+
+
+def plain_structs(text, find=None, tip=None):
+    """A function: is this the name of a struct that holds only numbers, enums and arrays of them, so that a table of
+    it needs no code? The struct and the enums are declared in `text`, the split's header, or once in a header of the game."""
+    find = find or grep
+
+    def body(name, what):
+        """What is between the braces of the one `what name { ... }`, or None."""
+        kind = re.compile(r"\b(struct|class|union|enum)\s+%s\b([^;{}()]*)\{" % re.escape(name))
+        there = lambda t: [(c, m) for c in [cppscan.blank(t.replace("\r\n", "\n"))] for m in kind.finditer(c)]  # noqa: E731
+        found = there(text) or [x for f, t in sorted(find(name, tip).items()) if f.endswith(".h") for x in there(t)]
+        if len(found) != 1 or found[0][1].group(1) != what or what == "struct" and found[0][1].group(2).strip():
+            return None
+        code, m = found[0]
+        return code[m.end():(closing(code, m.end() - 1) or 0) - 1]
+
+    def plain(name):
+        fields = (body(name, "struct") or "").strip()
+        its = [re.match(r"(%s|[A-Za-z_]\w*) [A-Za-z_]\w*(?: ?\[[\w ]+\])*$" % PLAIN, squeeze(f)) for f in fields[:-1].split(";")]
+        return fields.endswith(";") and all(m and (re.match(r"(?:%s)$" % PLAIN, m.group(1)) or body(m.group(1), "enum") is not None) for m in its)
+    return plain
+
+
+def variables(text, plain=lambda name: False):
     """[(name, how it is declared but for its value, its value or None)] of a declaration such as
     `static int a = 1, *b, c[3] = { 0 };`, without `static` and `extern`, or None if it is not understood.
-    A constant has to be a table of plain numbers, `static const float a[] = { 1.0f };`."""
-    text = squeeze(re.sub(r"^\s*(static|extern)\b", "", squeeze(text)))
-    if text.startswith("const "):
-        its = variables(text[6:]) if re.match(r"const (?:%s) [^*&]*$" % PLAIN, text.split("=")[0].rstrip("; ")) else None
+    A constant has to be a table of plain numbers, `static const float a[] = { 1.0f };`, or of structs for which
+    `plain` says that they hold nothing else."""
+    text = squeeze(re.sub(r"^\s*extern\b", "", bare(text)))
+    if re.match("[Cc]onst ", text):
+        kind = re.match(r"\w+ (%s|\w+) [^*&]*$" % PLAIN, text.split("=")[0].rstrip("; "))
+        its = variables(text[6:]) if kind and (re.match(r"(?:%s)$" % PLAIN, kind.group(1)) or plain(kind.group(1))) else None
         return [(n, "const " + how, v) for n, how, v in its] if its and all("[" in how for _, how, _ in its) else None
     if not text.endswith(";") or re.match(r'"|(const|class|typedef|using|template|volatile|thread_local)\b', text):
         return None
@@ -714,7 +750,7 @@ def both_branches(its, names):
     return out
 
 
-def shared_variables(path, text, old, after, parts):
+def shared_variables(path, text, old, after, parts, tip=None, find=None):
     """(the header without its `extern` lines, the original after the split with `static` back in its place, names,
     problem or None). The rest of the checks then sees a split in which nothing has lost its `static`."""
     name, inner = os.path.basename(path), without_guard(text)[0]
@@ -722,9 +758,10 @@ def shared_variables(path, text, old, after, parts):
     if not its:
         return text, after, [], None
     declared, back = {}, []
+    plain = plain_structs(inner, find, tip)
     stop = lambda why: (text, after, sorted(declared), "%s: %s" % (name, why))  # noqa: E731
     for i in its:
-        for v in variables(i.text) or [None]:
+        for v in variables(i.text, plain) or [None]:
             if v is None or v[2] is not None:
                 return stop("only plain variables without a value may be extern in it, not this: %s" % squeeze(i.text)[:70])
             if v[0] in declared:
@@ -738,7 +775,7 @@ def shared_variables(path, text, old, after, parts):
     for k, o in enumerate(before):
         if o.kind != "other" or not o.names & set(declared):
             continue
-        its = variables(o.text) if re.match(r"static\b", o.text) else None
+        its = variables(o.text, plain) if is_static(o.text) else None
         if its is None:
             return stop("%s is no plain static variable of the original: %s" % (sorted(o.names & set(declared))[0], squeeze(o.text)[:70]))
         for n, how, value in its:
@@ -755,20 +792,19 @@ def shared_variables(path, text, old, after, parts):
                 return stop("%s has another type or #if than in the original" % n)
             if value is not None and not VALUE.match(value):
                 return stop("the value of %s is no constant: %s" % (n, value[:60]))
-        bare = squeeze(re.sub(r"^static\b", "", o.text))
-        there = [j for j, x in enumerate(now) if x.kind == "other" and x.cond == o.cond and squeeze(x.text) == bare]
+        there = [j for j, x in enumerate(now) if x.kind == "other" and x.cond == o.cond and squeeze(x.text) == bare(o.text)]
         if len(there) != 1:
             return stop("the original has to keep the definition as it was, but for `static`: %s" % o.text[:70])
         # its place: the same declarations stand before it, but for what has moved
         above = lambda some, n: [x.text for x in some[:n] if x.kind == "other"]  # noqa: E731
-        kept = {squeeze(x.text) for x in now}
-        want = [squeeze(re.sub(r"^static\b", "", t)) for t in above(before, k)]
-        have = [squeeze(re.sub(r"^static\b", "", t)) for t in above(now, there[0])]
+        kept = {bare(x.text) for x in now}
+        want = [bare(t) for t in above(before, k)]
+        have = [bare(t) for t in above(now, there[0])]
         if there[0] < last or [t for t in have if t in want] != [t for t in want if t in have] or \
-                [t for t in want if (t in kept or "static " + t in kept) and t not in have]:
+                [t for t in want if t in kept and t not in have]:
             return stop("%s does not stand at its place in the original" % its[0][0])
         last = there[0]
-        back.append(now[there[0]])
+        back.append((now[there[0]], o.text))
     if left:
         return stop("%s is no static variable of the original" % sorted(left)[0])
     for f, t in parts.items():
@@ -789,11 +825,12 @@ def shared_variables(path, text, old, after, parts):
             return stop("%s has two meanings in it" % sorted(i.names & set(declared))[0])
     for n in sorted(declared):  # and the new files have no other declaration of it
         for f, t in parts.items():
-            if any(n in o.names and (o.kind == "define" or squeeze(re.sub(r"^static\b", "", o.text)) not in {squeeze(b.text) for b in back}) for o in items(t)):
+            if any(n in o.names and (o.kind == "define" or bare(o.text) not in {squeeze(b.text) for b, _ in back}) for o in items(t)):
                 return stop("%s is declared in another way in %s, too" % (n, os.path.basename(f)))
     lines = after.replace("\r\n", "\n").split("\n")
-    for i in back:
-        lines[i.start - 1] = re.sub(r"^(\s*)", r"\1static ", lines[i.start - 1], 1)
+    for i, was in back:  # `static` goes back where it was
+        first = r"^(\s*[Cc]onst )" if re.match("[Cc]onst static", was) else r"^(\s*)"
+        lines[i.start - 1] = re.sub(first, r"\1static ", lines[i.start - 1], 1)
     head = text.replace("\r\n", "\n").split("\n")
     for i in items(inner):
         if i.kind == "other" and re.match(r"extern\b", i.text):
@@ -861,7 +898,7 @@ def split_problem(original, before, after, new, tip=None):
     for h in headers:
         if os.path.dirname(h) != os.path.dirname(original) or any(os.path.dirname(f) != os.path.dirname(h) for f in parts):
             return "%s and the files of the split have to be in one folder" % h
-        text, parts[original], found, problem = shared_variables(h, new[h], before, after, parts)
+        text, parts[original], found, problem = shared_variables(h, new[h], before, after, parts, tip)
         if found and not problem:
             problem = name_is_taken(found, set(parts) | {h}, tip)
         problem = problem or shared_header(h, text, before, parts, found) or elsewhere(h, text, parts, tip)
