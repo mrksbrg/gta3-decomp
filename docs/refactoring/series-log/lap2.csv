@@ -639,3 +639,4 @@ lap2-637,src/entities/PhysicalSimpleCar.cpp,smell smell the same collision code 
 lap2-638,src/peds/PlayerMove.cpp,smell smell Excess Number of Function Arguments,2026-12-26 17:25,56aaa938c9,9.68,3,2026-12-26 17:28,38eeb0932d,10.0,kept
 lap2-639,src/objects/ParticleObjectAdd.cpp,smell smell the settings of steam and of fire stand in several cases,2026-12-26 17:48,69a626c977,8.6,2,2026-12-26 17:48,0f1eed9766,8.78,kept
 lap2-640,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a complex method,2026-12-26 17:49,a7f6a4ff5f,8.75,0,2026-12-26 17:49,ff2adf9fbb,8.75,undone
+lap2-641,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon is a complex method,2026-12-26 17:50,e3d6415b0a,8.85,,,,,open
