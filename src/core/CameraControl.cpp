@@ -771,6 +771,21 @@ FindAngleDiff(float camAngle, float targetAngle)
 	return angleDiff;
 }
 
+static void
+ProcessObbeCam(CCamera *cam, bool &canUseObbeCam, bool &switchByJumpCut)
+{
+	if(cam->m_bObbeCinematicPedCamOn && canUseObbeCam)
+		cam->ProcessObbeCinemaCameraPed();
+	else if(cam->m_bObbeCinematicCarCamOn && canUseObbeCam)
+		cam->ProcessObbeCinemaCameraCar();
+	else{
+		if(cam->m_bPlayerIsInGarage && cam->m_bObbeCinematicCarCamOn)
+			switchByJumpCut = true;
+		canUseObbeCam = false;
+		cam->DontProcessObbeCinemaCamera();
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1249,16 +1264,7 @@ CCamera::CamControl(void)
 	if(IsObbeCamForbidden(this, ReqMode))
 		canUseObbeCam = false;
 
-	if(m_bObbeCinematicPedCamOn && canUseObbeCam)
-		ProcessObbeCinemaCameraPed();
-	else if(m_bObbeCinematicCarCamOn && canUseObbeCam)
-		ProcessObbeCinemaCameraCar();
-	else{
-		if(m_bPlayerIsInGarage && m_bObbeCinematicCarCamOn)
-			switchByJumpCut = true;
-		canUseObbeCam = false;
-		DontProcessObbeCinemaCamera();
-	}
+	ProcessObbeCam(this, canUseObbeCam, switchByJumpCut);
 
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
