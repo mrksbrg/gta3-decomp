@@ -93,6 +93,15 @@ ProcessJumboOnApproach(cAudioManager *audio, CPlane *plane, float position)
 		audio->ProcessJumboLanding(plane);
 }
 
+static void
+ProcessJumboBeforeTakeOff(cAudioManager *audio, CPlane *plane)
+{
+	if (plane->m_fSpeed > 0.103344f)
+		audio->ProcessJumboAccel(plane);
+	else
+		audio->ProcessJumboTaxi();
+}
+
 void
 cAudioManager::ProcessJumbo(cVehicleParams& params)
 {
@@ -117,10 +126,7 @@ cAudioManager::ProcessJumbo(cVehicleParams& params)
 		}
 		ProcessJumboOnApproach(this, plane, position);
 	} else {
-		if (plane->m_fSpeed > 0.103344f)
-			ProcessJumboAccel(plane);
-		else
-			ProcessJumboTaxi();
+		ProcessJumboBeforeTakeOff(this, plane);
 	}
 }
 
