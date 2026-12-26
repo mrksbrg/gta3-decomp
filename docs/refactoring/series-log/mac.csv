@@ -159,3 +159,4 @@ mac-157,src/audio/AudioLogicPedTalkGang.cpp,smell Code Duplication: switches tha
 mac-158,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:03,e3d601b594,9.38,2,2026-12-26 21:04,8c03df2d08,9.09,undone
 mac-159,src/text/Text.cpp,smell Code Duplication,2026-12-27 00:32,68cffece3b,8.79,2,2026-12-27 00:32,652ff122f5,9.36,kept
 mac-160,src/audio/AudioLogicAircraft.cpp,smell Bumpy Road Ahead,2026-12-27 00:48,4c054b24ce,9.84,2,2026-12-27 00:49,055b9546d4,10.0,kept
+mac-161,src/control/Script4World.cpp,smell Bumpy Road Ahead,2026-12-27 00:49,feb5bbd312,9.84,,,,,open
