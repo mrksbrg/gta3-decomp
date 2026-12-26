@@ -173,6 +173,15 @@ struct PathTables
 	int numDetached;
 };
 
+// The place of a node within its object, in sixteenths of a metre, and the number of the object
+struct PlaceInObject
+{
+	int16 x;
+	int16 y;
+	int16 z;
+	int id;
+};
+
 class CPathFind
 {
 public:
@@ -200,7 +209,7 @@ public:
 	void RegisterMapObject(CTreadable *mapObject);
 	void StoreNodeInfoPed(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, bool crossing);
 	void StoreNodeInfoCar(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, int8 numLeft, int8 numRight);
-	void CalcNodeCoors(int16 x, int16 y, int16 z, int32 id, CVector *out);
+	void CalcNodeCoors(const PlaceInObject &place, CVector *out);
 	bool LoadPathFindData(void);
 	void PreparePathData(void);
 	void CountFloodFillGroups(uint8 type);

@@ -8,13 +8,13 @@
 #include "PathFind.h"
 
 void
-CPathFind::CalcNodeCoors(int16 x, int16 y, int16 z, int id, CVector *out)
+CPathFind::CalcNodeCoors(const PlaceInObject &place, CVector *out)
 {
 	CVector pos;
-	pos.x = x / 16.0f;
-	pos.y = y / 16.0f;
-	pos.z = z / 16.0f;
-	*out = m_mapObjects[id]->GetMatrix() * pos;
+	pos.x = place.x / 16.0f;
+	pos.y = place.y / 16.0f;
+	pos.z = place.z / 16.0f;
+	*out = m_mapObjects[place.id]->GetMatrix() * pos;
 }
 
 int32 TempListLength;
@@ -364,7 +364,7 @@ MergeWithNearestNode(CPathFind *paths, CTempNode *tempnodes, int nearestId, cons
 static void
 CalcCoorsOfNode(CPathFind *paths, const CPathInfoForObject &node, int id, CVector *out)
 {
-	paths->CalcNodeCoors(node.x, node.y, node.z, id, out);
+	paths->CalcNodeCoors({ node.x, node.y, node.z, id }, out);
 }
 
 static void
