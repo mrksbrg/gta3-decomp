@@ -1,13 +1,11 @@
 file,owner,score,functions,which (arguments),primitive_obsession
-src/core/CameraFade.cpp,,9.68,1,CCamera::SetMotionBlur (5),
-src/core/FrontEndControlsTwoLines.cpp,,9.38,4,CMenuMultiChoiceTwoLines::AddOption (5); CMenuMultiChoiceTwoLines::AddOption (8); CMenuMultiChoiceTwoLinesTriggered::AddOption (6); CMenuMultiChoiceTwoLinesTriggered::AddOption (9),yes
-src/core/WorldVerticalLine.cpp,,9.68,3,CWorld::ProcessVerticalLine (11); CWorld::ProcessVerticalLineSector (11); CWorld::ProcessVerticalLineSectorList (7),
-src/renderer/SpecialFXMarkers.cpp,,9.68,5,C3dMarker::AddMarker (10); SetMarkerSizeAndAlpha (5); AnimateMarker (5); C3dMarkers::PlaceMarker (11); C3dMarkers::PlaceMarkerSet (11),
-src/weapons/WeaponProjectile.cpp,,9.68,1,Find3rdPersonCamTargetVectorFromCachedVectors (7),
 src/core/CamTopDown.cpp,lap1,9.68,0,,yes
+src/core/CameraFade.cpp,lap1,9.68,1,CCamera::SetMotionBlur (5),
 src/core/FileMgr.cpp,lap1,9.68,0,,yes
+src/core/FrontEndControlsTwoLines.cpp,lap1,9.38,4,CMenuMultiChoiceTwoLines::AddOption (5); CMenuMultiChoiceTwoLines::AddOption (8); CMenuMultiChoiceTwoLinesTriggered::AddOption (6); CMenuMultiChoiceTwoLinesTriggered::AddOption (9),yes
 src/core/Frontend.h,lap1,9.38,3,CCFOSelect (8); CCFOSlider (6); CCFODynamic (5),yes
 src/core/Placeable.cpp,lap1,9.68,1,CPlaceable::IsWithinArea (6),
+src/core/WorldVerticalLine.cpp,lap1,9.68,3,CWorld::ProcessVerticalLine (11); CWorld::ProcessVerticalLineSector (11); CWorld::ProcessVerticalLineSectorList (7),
 src/core/Zones.cpp,lap1,9.68,4,CTheZones::CreateZone (9); CTheZones::CreateMapZone (9); CTheZones::SetZoneCarInfo (19); CTheZones::SetZonePedInfo (13),
 src/core/obrstr.cpp,lap1,9.68,2,ObrInt5 (5); ObrInt6 (6),
 src/extras/frontendoption.cpp,lap1,9.38,3,FrontendOptionAddSelect (9); FrontendOptionAddDynamic (6); FrontendScreenAdd (12),yes
@@ -26,6 +24,7 @@ src/vehicles/Cranes.cpp,lap2,9.38,1,CCranes::ActivateCrane (12),yes
 src/vehicles/TrainTrackFile.cpp,lap2,9.68,2,PlanStops (5); CTrain::ReadAndInterpretTrackFile (9),
 src/weapons/Weapon.cpp,lap2,9.68,1,CWeapon::ProcessLineOfSight (13),
 src/weapons/WeaponEffects.cpp,lap2,9.68,1,CWeaponEffects::MarkTarget (6),
+src/weapons/WeaponProjectile.cpp,lap2,9.68,1,Find3rdPersonCamTargetVectorFromCachedVectors (7),
 src/audio/AudioLogicVehicleNoise.cpp,mac,9.68,1,FindWheelSkidValue (5),
 src/control/Curves.cpp,mac,9.68,2,CCurves::CalcSpeedScaleFactor (6); CCurves::CalcCurvePoint (8),
 src/control/Remote.cpp,mac,9.68,1,CRemote::GivePlayerRemoteControlledCar (5),
@@ -36,6 +35,7 @@ src/renderer/Lines.cpp,mac,9.68,1,CLines::RenderLineWithClipping (8),
 src/renderer/ShadowsEntity.cpp,mac,9.38,6,CShadows::StoreCarLightShadow (12); CShadows::StoreShadowForPed (7); CShadows::StoreShadowForPedObject (7); CShadows::StoreShadowForPole (7); CShadows::CalcPedShadowValues (7); CShadows::RenderIndicatorShadow (9),yes
 src/renderer/ShadowsStatic.cpp,mac,9.38,4,IsStaticShadowUnchanged (6); SetStaticShadowLook (9); SetStaticShadowPlace (6); CShadows::StoreStaticShadow (17),yes
 src/renderer/Skidmarks.cpp,mac,9.68,1,CSkidmarks::RegisterOne (6),
+src/renderer/SpecialFXMarkers.cpp,mac,9.68,5,C3dMarker::AddMarker (10); SetMarkerSizeAndAlpha (5); AnimateMarker (5); C3dMarkers::PlaceMarker (11); C3dMarkers::PlaceMarkerSet (11),
 src/renderer/Sprite2d.cpp,mac,9.09,12,CSprite2d::AddSpriteToBank (11); CSprite2d::Draw (5); CSprite2d::Draw (10); CSprite2d::Draw (5); CSprite2d::Draw (9); CSprite2d::SetVertices (6); CSprite2d::SetVertices (13); CSprite2d::SetVertices (12); CSprite2d::SetVertices (14); CSprite2d::DrawRect (5); CSprite2d::DrawRectXLU (5); CSprite2d::Draw2DPolygon (9),yes
 src/renderer/Timecycle.cpp,mac,9.68,0,,yes
 src/rw/NodeName.cpp,mac,9.68,2,NodeNameStreamRead (5); NodeNameStreamWrite (5),

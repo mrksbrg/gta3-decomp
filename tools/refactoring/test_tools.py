@@ -4089,6 +4089,12 @@ class UnplayedSplits(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
+    def setUp(self):  # these cases ask for proof, whatever the switch says; NotProven turns it on where it wants to
+        import unproven
+        off = mock.patch.object(unproven, "SWITCH", False)
+        off.start()
+        self.addCleanup(off.stop)
+
     def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=(), unplayed=(), switched=((), 2, ()), calls=((), ())):
         import step
         f = "src/a.cpp"
@@ -5469,8 +5475,6 @@ class NotProven(Step):
             return Step.go(self, args=args, **kw)
 
     def test_only_with_the_switch(self):
-        import unproven
-        self.assertFalse(unproven.SWITCH)  # the owner turns it on, and changes this line then
         for recipe in "EPGM":
             self.assertEqual((1, True if recipe != "M" else False), self.ask(False, recipe=recipe)[:2], recipe)
             self.assertEqual((0, recipe != "M", False), self.ask(recipe=recipe), recipe)  # not replayed at once: all runs, in a round

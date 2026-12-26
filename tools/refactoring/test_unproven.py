@@ -154,6 +154,11 @@ class Judge(unittest.TestCase):
             self.assertIn("empty in the played build", self.ask()[0][0])
 
 
+class TheSwitch(unittest.TestCase):
+    def test_as_the_owner_left_it(self):
+        self.assertFalse(unproven.SWITCH)  # only the owner changes it, and this line with it
+
+
 class Places(unittest.TestCase):
     def test_every_file_has_a_place(self):
         rows = unproven.places()
