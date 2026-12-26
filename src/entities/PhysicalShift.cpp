@@ -277,6 +277,35 @@ DecideWhetherToSkip(CPhysical *A, CPhysical *B, bool &skipShift)
 		PassOtherThings(A, B, skipShift);
 }
 
+// Two things that stand inside each other, and the point where they do so most
+struct CollidingPair
+{
+	CPhysical *A;
+	CPhysical *B;
+	int mostColliding;
+};
+
+static void
+ShiftApart(const CollidingPair &pair, CColPoint *colpoints, CVector &shift, CEntity *&boat)
+{
+	if(pair.A->IsVehicle() && pair.B->IsVehicle()){
+		PushVehicleDown(pair.A, pair.B, colpoints[pair.mostColliding], shift);
+	}else if(IsPedOnBoat(pair.A, pair.B)){
+		PushPedOffBoat(colpoints[pair.mostColliding], shift);
+		boat = pair.B;
+	}else if(IsPedOnBoat(pair.B, pair.A)){
+		CVector dir = colpoints[pair.mostColliding].GetNormal() * -1.0f;
+		float f = Min(Abs(dir.z), 0.9f);
+		dir.z = 0.0f;
+		dir.Normalise();
+		pair.B->GetMatrix().Translate(dir * colpoints[pair.mostColliding].GetDepth() / (1.0f - f));
+		// BUG? how can that ever happen? A is a Ped
+		CollideBoatWithPed(pair.B, pair.A, colpoints);
+	}else{
+		PushOffDeepest(colpoints[pair.mostColliding], shift);
+	}
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -332,22 +361,8 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			ShiftOutOfAll(shift, colpoints, numCollisions);
 
-			if(A->IsVehicle() && B->IsVehicle()){
-				PushVehicleDown(A, B, colpoints[mostColliding], shift);
-			}else if(IsPedOnBoat(A, B)){
-				PushPedOffBoat(colpoints[mostColliding], shift);
-				boat = B;
-			}else if(IsPedOnBoat(B, A)){
-				CVector dir = colpoints[mostColliding].GetNormal() * -1.0f;
-				float f = Min(Abs(dir.z), 0.9f);
-				dir.z = 0.0f;
-				dir.Normalise();
-				B->GetMatrix().Translate(dir * colpoints[mostColliding].GetDepth() / (1.0f - f));
-				// BUG? how can that ever happen? A is a Ped
-				CollideBoatWithPed(B, A, colpoints);
-			}else{
-				PushOffDeepest(colpoints[mostColliding], shift);
-			}
+			ShiftApart({ A, B, mostColliding }, colpoints, shift, boat);
+
 
 			doShift = true;
 		}
