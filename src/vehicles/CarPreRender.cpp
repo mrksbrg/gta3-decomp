@@ -384,28 +384,6 @@ ShowSiren(CAutomobile *car)
 	}
 }
 
-static void
-CastLightsOnRoad(CAutomobile *car, const CVector &headLightPos, const CVector &tailLightPos)
-{
-	CVector pos = car->GetPosition();
-	CVector2D fwd(car->GetForward());
-	fwd.Normalise();
-	float f = headLightPos.y + 6.0f;
-	pos += CVector(f*fwd.x, f*fwd.y, 2.0f);
-
-	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
-	   car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-		CShadows::StoreCarLightShadow(car, (uintptr)car + 22, gpShadowHeadLightsTex, &pos,
-			7.0f*fwd.x, 7.0f*fwd.y, 7.0f*fwd.y, -7.0f*fwd.x, 45, 45, 45, 7.0f);
-
-	f = (tailLightPos.y - 2.5f) - (headLightPos.y + 6.0f);
-	pos += CVector(f*fwd.x, f*fwd.y, 0.0f);
-	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
-	   car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-		CShadows::StoreCarLightShadow(car, (uintptr)car + 25, gpShadowExplosionTex, &pos,
-			3.0f, 0.0f, 0.0f, -3.0f, 35, 0, 0, 4.0f);
-}
-
 void
 CAutomobile::PreRender(void)
 {
@@ -825,7 +803,23 @@ CAutomobile::PreRender(void)
 
 		// Light shadows
 		if(!alarmOff){
-			CastLightsOnRoad(this, headLightPos, tailLightPos);
+			CVector pos = GetPosition();
+			CVector2D fwd(GetForward());
+			fwd.Normalise();
+			float f = headLightPos.y + 6.0f;
+			pos += CVector(f*fwd.x, f*fwd.y, 2.0f);
+
+			if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
+			   Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+				CShadows::StoreCarLightShadow(this, (uintptr)this + 22, gpShadowHeadLightsTex, &pos,
+					7.0f*fwd.x, 7.0f*fwd.y, 7.0f*fwd.y, -7.0f*fwd.x, 45, 45, 45, 7.0f);
+
+			f = (tailLightPos.y - 2.5f) - (headLightPos.y + 6.0f);
+			pos += CVector(f*fwd.x, f*fwd.y, 0.0f);
+			if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
+			   Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+				CShadows::StoreCarLightShadow(this, (uintptr)this + 25, gpShadowExplosionTex, &pos,
+					3.0f, 0.0f, 0.0f, -3.0f, 35, 0, 0, 4.0f);
 		}
 
 		if(this == FindPlayerVehicle() && !alarmOff){
