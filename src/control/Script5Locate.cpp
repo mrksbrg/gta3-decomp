@@ -54,6 +54,27 @@ FailIfPlayerHasNotStopped(int32 command, CPlayerInfo* pPlayerInfo, bool &result,
 	}
 }
 
+struct CLocateBox
+{
+	float X;
+	float Y;
+	float Z;
+	float dX;
+	float dY;
+	float dZ;
+};
+
+static bool
+IsInLocateBox(const CVector &pos, const CLocateBox &area)
+{
+	return area.X - area.dX <= pos.x &&
+		area.X + area.dX >= pos.x &&
+		area.Y - area.dY <= pos.y &&
+		area.Y + area.dY >= pos.y &&
+		area.Z - area.dZ <= pos.z &&
+		area.Z + area.dZ >= pos.z;
+}
+
 void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -80,12 +101,7 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 		result = false;
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
-				Z - dZ <= pos.z &&
-				Z + dZ >= pos.z;
+			in_area = IsInLocateBox(pos, { X, Y, Z, dX, dY, dZ });
 		} else {
 			in_area = X - dX <= pos.x &&
 				X + dX >= pos.x &&
@@ -177,12 +193,7 @@ void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
-			Z - dZ <= pos.z &&
-			Z + dZ >= pos.z;
+		in_area = IsInLocateBox(pos, { X, Y, Z, dX, dY, dZ });
 	}
 	else {
 		in_area = X - dX <= pos.x &&
