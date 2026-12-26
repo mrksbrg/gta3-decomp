@@ -565,7 +565,7 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 	for (int16 i = 0; i < numFound; i++) {
 		if (pEntities[i]->GetType() == ENTITY_TYPE_PED) {
 			CPed* pPed = (CPed*)pEntities[i];
-			if (pPed && !pPed->IsPlayer() && pPed->CharCreatedBy != MISSION_CHAR && pPed->m_nPedType != PEDTYPE_COP) {
+			if (CanJoinCollective(pPed)) {
 				int index = FindFreeSlotInCollectiveArray();
 				if (index > -1) {
 					CollectiveArray[index].colIndex = colIndex;
@@ -576,7 +576,7 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 		else if (pEntities[i]->GetType() == ENTITY_TYPE_VEHICLE) {
 			CVehicle* pVehicle = (CVehicle*)pEntities[i];
 			CPed* pDriver = pVehicle->pDriver;
-			if (pDriver && !pDriver->IsPlayer() && pDriver->CharCreatedBy != MISSION_CHAR && pDriver->m_nPedType != PEDTYPE_COP) {
+			if (CanJoinCollective(pDriver)) {
 				int index = FindFreeSlotInCollectiveArray();
 				if (index > -1) {
 					CollectiveArray[index].colIndex = colIndex;
