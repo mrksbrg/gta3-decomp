@@ -68,13 +68,6 @@ LoadWaterTexture(void)
 	CTxdStore::PopCurrentTxd();
 }
 
-static bool
-IsWaterPointBlocked(const CVector &worldPos)
-{
-	return IsWaterPointInsideMap(worldPos) &&
-	       (!CWaterLevel::WaterLevelAccordingToRectangles(worldPos.x, worldPos.y) || CWaterLevel::TestVisibilityForFineWaterBlocks(worldPos));
-}
-
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -180,7 +173,8 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 					{
 						CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
 
-						if (IsWaterPointBlocked(worldPos))
+						if (IsWaterPointInsideMap(worldPos) &&
+						    (!WaterLevelAccordingToRectangles(worldPos.x, worldPos.y) || TestVisibilityForFineWaterBlocks(worldPos)))
 							continue;
 
 						// at least one point in the tile wasn't blocked, so don't remove water
