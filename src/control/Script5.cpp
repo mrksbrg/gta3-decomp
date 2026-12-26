@@ -189,6 +189,13 @@ CountRunningScripts(uint32 &runningScripts)
 		runningScripts++;
 }
 
+static void
+SaveRunningScripts(uint8 *&buf)
+{
+	for (CRunningScript* pScript = CTheScripts::pActiveScripts; pScript; pScript = pScript->GetNext())
+		pScript->Save(buf);
+}
+
 void CTheScripts::SaveAllScripts(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -260,8 +267,7 @@ INITSAVEBUF
 		WriteSaveBuf(buf, handle);
 	}
 	SaveSizesOfScripts(buf, runningScripts);
-	for (CRunningScript* pScript = pActiveScripts; pScript; pScript = pScript->GetNext())
-		pScript->Save(buf);
+	SaveRunningScripts(buf);
 VALIDATESAVEBUF(*size)
 }
 
