@@ -699,3 +699,4 @@ lap2-697,src/control/Script3.cpp,cases CRunningScript::ProcessCommands500To599,2
 lap2-698,src/renderer/ParticleUpdate.cpp,"smell smell one loop ends, slows, bounces, fades and turns every particle",2026-12-26 22:11,b9bbfc672a,6.36,6,2026-12-26 22:18,82d665a619,7.15,kept
 lap2-699,src/core/PadCar.cpp,smell smell pairs of functions choose the button by the mode in the same way,2026-12-26 22:18,76489c0a54,7.78,5,2026-12-26 22:23,ebf8061ad2,9.38,kept
 lap2-700,src/core/PadCamera.cpp,smell smell pairs of functions choose the button by the mode in the same way,2026-12-26 22:25,ec43b467c2,8.54,2,2026-12-26 22:27,6b3c1efddc,9.38,kept
+lap2-701,src/control/Phones.cpp,"smell smell one function hangs up, rings and answers every phone",2026-12-26 22:27,efb6edf943,6.6,,,,,open
