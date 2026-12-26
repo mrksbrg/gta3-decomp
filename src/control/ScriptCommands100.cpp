@@ -95,6 +95,14 @@ int8 CRunningScript::PrintNow()
 	return 0;
 }
 
+int8 CRunningScript::GetTimeOfDay()
+{
+	ScriptParams[0] = CClock::GetHours();
+	ScriptParams[1] = CClock::GetMinutes();
+	StoreParameters(&m_nIp, 2);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -879,10 +887,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CMessages::ClearMessages();
 		return 0;
 	case COMMAND_GET_TIME_OF_DAY:
-		ScriptParams[0] = CClock::GetHours();
-		ScriptParams[1] = CClock::GetMinutes();
-		StoreParameters(&m_nIp, 2);
-		return 0;
+		return GetTimeOfDay();
 	case COMMAND_SET_TIME_OF_DAY:
 		CollectParameters(&m_nIp, 2);
 		CClock::SetGameClock(ScriptParams[0], ScriptParams[1]);
