@@ -515,6 +515,14 @@ HasReachedItsPed(CPed *ped, CPed *collideWith)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+HasReachedItsPedOrRival(CPed *ped, CPed *collideWith)
+{
+	return ped->m_pedInObjective && (collideWith == ped->m_pedInObjective || collideWith->m_pedInObjective == ped->m_pedInObjective);
+}
+#endif
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -554,7 +562,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				}
 			} else {
 #ifdef VC_PED_PORTS
-				if (m_pedInObjective && (collideWith == m_pedInObjective || collideWith->m_pedInObjective == m_pedInObjective) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
+				if (HasReachedItsPedOrRival(this, collideWith) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 #else
 				if (HasReachedItsPed(this, collideWith) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 #endif

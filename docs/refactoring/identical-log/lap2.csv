@@ -3004,3 +3004,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CScrollBar::Render,src/renderer/Fluff.h src/renderer/FluffScrollBar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/FluffScrollBar.cpp: CScrollBar::Render differs
 2026-12-26,,S,CScrollBar::LoadNextMessage,src/renderer/FluffMessages.cpp src/renderer/FluffScrollBar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
+2026-12-26,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,identical,19.44.35230,d06a7ceb3560,
