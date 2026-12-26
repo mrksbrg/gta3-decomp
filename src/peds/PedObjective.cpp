@@ -685,6 +685,21 @@ HuntsByCarIfAnyTarget(CPed *ped, const CVector &distWithTarget)
 	return false;
 }
 
+static bool
+FindOwnPosition(CPed *ped, CVector &carOrOurPos)
+{
+	if (ped->bInVehicle) {
+		if (!ped->m_pMyVehicle) {
+			ped->bInVehicle = false;
+			return false;
+		}
+		carOrOurPos = ped->m_pMyVehicle->GetPosition();
+	} else {
+		carOrOurPos = ped->GetPosition();
+	}
+	return true;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -700,15 +715,9 @@ CPed::ProcessObjective(void)
 	if (!CanProcessObjective(this))
 		return;
 
-	if (bInVehicle) {
-		if (!m_pMyVehicle) {
-			bInVehicle = false;
-			return;
-		}
-		carOrOurPos = m_pMyVehicle->GetPosition();
-	} else {
-		carOrOurPos = GetPosition();
-	}
+	if (!FindOwnPosition(this, carOrOurPos))
+		return;
+
 
 	FindDistanceToTarget(this, carOrOurPos, distWithTarget);
 
