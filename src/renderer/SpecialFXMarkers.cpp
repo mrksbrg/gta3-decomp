@@ -18,7 +18,7 @@ MarkerAtomicCB(RpAtomic *atomic, void *data)
 }
 
 bool
-C3dMarker::AddMarker(uint32 identifier, uint16 type, const CMarkerLook &look)
+C3dMarker::AddMarker(uint32 identifier, uint16 type, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
 	m_nIdentifier = identifier;
 
@@ -39,15 +39,15 @@ C3dMarker::AddMarker(uint32 identifier, uint16 type, const CMarkerLook &look)
 	m_pAtomic = atomic;
 	m_Matrix.Attach(RwFrameGetMatrix(RpAtomicGetFrame(m_pAtomic)));
 	m_pMaterial = RpGeometryGetMaterial(geometry, 0);
-	m_fSize = look.size;
+	m_fSize = fSize;
 	m_fStdSize = m_fSize;
-	m_Color.red = look.r;
-	m_Color.green = look.g;
-	m_Color.blue = look.b;
-	m_Color.alpha = look.a;
-	m_nPulsePeriod = look.pulsePeriod;
-	m_fPulseFraction = look.pulseFraction;
-	m_nRotateRate = look.rotateRate;
+	m_Color.red = r;
+	m_Color.green = g;
+	m_Color.blue = b;
+	m_Color.alpha = a;
+	m_nPulsePeriod = pulsePeriod;
+	m_fPulseFraction = pulseFraction;
+	m_nRotateRate = rotateRate;
 	m_nStartTime = CTimer::GetTimeInMilliseconds();
 	m_nType = type;
 	return m_pAtomic != nil;
@@ -317,7 +317,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 	if (pMarker->m_nIdentifier != 0)
 		pMarker->DeleteMarkerObject();
 
-	pMarker->AddMarker(identifier, type, { size, r, g, b, a, pulsePeriod, pulseFraction, rotateRate });
+	pMarker->AddMarker(identifier, type, size, r, g, b, a, pulsePeriod, pulseFraction, rotateRate);
 	if (StandsOnGround(type)) {
 		PutOnGround(pos, size);
 	}
