@@ -212,18 +212,28 @@ DeleteHeliThatFlewAway(int i)
 	}
 }
 
+// A helicopter that a mission can switch on: its place in the list, its model and how that is loaded, and its type
+struct MissionHeli
+{
+	int i;
+	int model;
+	int32 flags;
+	bool catalina;
+	int type;
+};
+
 static void
-UpdateHeliOfMission(bool isOn, int i, int model, int32 flags, bool catalina, int type)
+UpdateHeliOfMission(bool isOn, const MissionHeli &heli)
 {
 	if(isOn){
-		if(CStreaming::HasModelLoaded(model) && CHeli::pHelis[i] == nil){
-			CHeli::pHelis[i] = CHeli::GenerateHeli(catalina);
-			CHeli::pHelis[i]->m_heliType = type;
+		if(CStreaming::HasModelLoaded(heli.model) && CHeli::pHelis[heli.i] == nil){
+			CHeli::pHelis[heli.i] = CHeli::GenerateHeli(heli.catalina);
+			CHeli::pHelis[heli.i]->m_heliType = heli.type;
 		}else
-			CStreaming::RequestModel(model, flags);
+			CStreaming::RequestModel(heli.model, heli.flags);
 	}else{
-		if(CHeli::pHelis[i])
-			CHeli::pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+		if(CHeli::pHelis[heli.i])
+			CHeli::pHelis[heli.i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
 	}
 }
 
@@ -273,10 +283,10 @@ CHeli::UpdateHelis(void)
 	}
 
 	// Handle script heli
-	UpdateHeliOfMission(ScriptHeliOn, HELI_SCRIPT, MI_CHOPPER, 0, false, HELI_TYPE_SCRIPT);
+	UpdateHeliOfMission(ScriptHeliOn, { HELI_SCRIPT, MI_CHOPPER, 0, false, HELI_TYPE_SCRIPT });
 
 	// Handle Catalina's heli
-	UpdateHeliOfMission(CatalinaHeliOn, HELI_CATALINA, MI_ESCAPE, STREAMFLAGS_DONT_REMOVE, true, HELI_TYPE_CATALINA);
+	UpdateHeliOfMission(CatalinaHeliOn, { HELI_CATALINA, MI_ESCAPE, STREAMFLAGS_DONT_REMOVE, true, HELI_TYPE_CATALINA });
 
 	// Delete helis that we no longer need
 	for(i = 0; i < NUM_HELIS; i++)
