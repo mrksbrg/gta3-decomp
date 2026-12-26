@@ -361,6 +361,12 @@ PadToSector(int32 &size, int32 &num, RwStream *img, uint8 *buf)
 	}
 }
 
+static bool
+IsWindowsNT(void)
+{
+	return _dwOperatingSystemVersion == OS_WINNT || _dwOperatingSystemVersion == OS_WIN2000 || _dwOperatingSystemVersion == OS_WINXP;
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -380,7 +386,7 @@ CreateTxdImageForVideoCard()
 		delete []buf;
 		delete pDir;
 
-		if (_dwOperatingSystemVersion == OS_WINNT || _dwOperatingSystemVersion == OS_WIN2000 || _dwOperatingSystemVersion == OS_WINXP)
+		if (IsWindowsNT())
 			DealWithTxdWriteError(0, TXDSTORESIZE, "CVT_CRT");
 
 		return false;
