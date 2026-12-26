@@ -663,3 +663,4 @@ lap2-661,src/weapons/ProjectileInfo.cpp,smell smell CProjectileInfo::IsProjectil
 lap2-662,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 19:18,dcb9d5fbff,7.94,0,2026-12-26 19:19,cf23cd89f2,7.94,undone
 lap2-663,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is a large method,2026-12-26 19:20,125a0bef1a,8.48,3,2026-12-26 19:23,70c86bafde,8.63,kept
 lap2-664,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:23,2bcc08b850,8.74,1,2026-12-26 19:24,93e8cad118,8.81,kept
+lap2-665,src/weapons/WeaponShotAt.cpp,smell smell CWeapon::MakePedsJumpAtShot has a complex condition,2026-12-26 19:26,7ea6ffd5b7,9.68,,,,,open
