@@ -571,3 +571,4 @@ lap2-569,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a l
 lap2-570,src/vehicles/Boat.cpp,smell smell CBoat::ProcessControl is a complex method,2026-12-26 08:04,2cbc2582f1,7.42,7,2026-12-26 08:08,3ed2560477,7.99,kept
 lap2-571,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 08:17,c0ec8c03f4,8.44,1,2026-12-26 08:17,a83026daf6,8.54,kept
 lap2-572,src/weapons/WeaponSpread.cpp,smell smell CWeapon::FireShotgun is a large method,2026-12-26 08:18,03bc1f3188,8.41,3,2026-12-26 08:20,fcaff06872,9.11,kept
+lap2-573,src/entities/PhysicalImpact.cpp,smell smell CPhysical::ApplyCollision is a large method,2026-12-26 08:23,3c0bfb366e,6.83,,,,,open
