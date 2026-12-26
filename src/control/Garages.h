@@ -76,6 +76,7 @@ public:
 	const CStoredCar &operator=(const CStoredCar& other);
 	void StoreCar(CVehicle*);
 	CVehicle* RestoreCar();
+	void RestoreProofs(CVehicle *pVehicle);
 };
 
 VALIDATE_SIZE(CStoredCar, 0x28);

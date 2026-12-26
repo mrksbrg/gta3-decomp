@@ -43,6 +43,16 @@ SetDirectionOfVehicle(CVehicle *pVehicle, const CVector &vecAngle)
 	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
 }
 
+void
+CStoredCar::RestoreProofs(CVehicle *pVehicle)
+{
+	if (m_nFlags & FLAG_BULLETPROOF) pVehicle->bBulletProof = true;
+	if (m_nFlags & FLAG_FIREPROOF) pVehicle->bFireProof = true;
+	if (m_nFlags & FLAG_EXPLOSIONPROOF) pVehicle->bExplosionProof = true;
+	if (m_nFlags & FLAG_COLLISIONPROOF) pVehicle->bCollisionProof = true;
+	if (m_nFlags & FLAG_MELEEPROOF) pVehicle->bMeleeProof = true;
+}
+
 CVehicle* CStoredCar::RestoreCar()
 {
 	CStreaming::RequestModel(m_nModelIndex, STREAMFLAGS_DEPENDENCY);
@@ -85,11 +95,7 @@ CVehicle* CStoredCar::RestoreCar()
 	}
 	pVehicle->bHasBeenOwnedByPlayer = true;
 	pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-	if (m_nFlags & FLAG_BULLETPROOF) pVehicle->bBulletProof = true;
-	if (m_nFlags & FLAG_FIREPROOF) pVehicle->bFireProof = true;
-	if (m_nFlags & FLAG_EXPLOSIONPROOF) pVehicle->bExplosionProof = true;
-	if (m_nFlags & FLAG_COLLISIONPROOF) pVehicle->bCollisionProof = true;
-	if (m_nFlags & FLAG_MELEEPROOF) pVehicle->bMeleeProof = true;
+	RestoreProofs(pVehicle);
 	return pVehicle;
 }
 
