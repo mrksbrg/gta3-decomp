@@ -400,6 +400,28 @@ KeepOrStopPointingArm(CPlayerPed *player, CPad *padUsed, int8 &pointedGun)
 }
 #endif
 
+static bool
+KeepsTarget(CPlayerPed *ped, CPad *padUsed)
+{
+	// what??
+	if (!ped->m_pPointGunAt
+#ifdef FREE_CAM
+		|| AimsWithMouse()
+#else
+		|| CCamera::m_bUseMouse3rdPerson
+#endif
+		|| IsPedInVehicle(ped)) {
+		ped->ClearWeaponTarget();
+		return false;
+	}
+	if (ped->DoesTargetHaveToBeBroken(ped->m_pPointGunAt->GetPosition(), ped->GetWeapon())) {
+		ped->ClearWeaponTarget();
+		return false;
+	}
+	FollowTarget(ped, padUsed);
+	return true;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -456,22 +478,8 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 
 	if (IsAiming(this, padUsed)) {
 		if (m_pPointGunAt) {
-			// what??
-			if (!m_pPointGunAt
-#ifdef FREE_CAM
-				|| AimsWithMouse()
-#else
-				|| CCamera::m_bUseMouse3rdPerson
-#endif
-				|| IsPedInVehicle(this)) {
-				ClearWeaponTarget();
+			if (!KeepsTarget(this, padUsed))
 				return;
-			}
-			if (CPlayerPed::DoesTargetHaveToBeBroken(m_pPointGunAt->GetPosition(), GetWeapon())) {
-				ClearWeaponTarget();
-				return;
-			}
-			FollowTarget(this, padUsed);
 		}
 #ifdef FREE_CAM
 		else if (LocksOnTarget(weaponInfo)) {
