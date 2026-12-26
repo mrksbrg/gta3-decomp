@@ -459,6 +459,66 @@ ShowHeadLightsFromAhead(CAutomobile *car, const CVector &lightL, const CVector &
 	}
 }
 
+// How the back of a car is seen, and whether its lights are off for a moment
+struct TailLightView
+{
+	float behindness;
+	float angle;
+	bool alarmOff;
+};
+
+static void
+ShowTailLightsFromBehind(CAutomobile *car, const CVector &lightL, const CVector &lightR, const TailLightView &view)
+{
+	float intensity = (view.behindness + 1.0f)*0.4f;
+	float size = (view.behindness + 1.0f)*0.5f;
+
+	if(car->m_fGasPedal < 0.0f){
+		// reversing
+		intensity += 0.4f;
+		size += 0.3f;
+		if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+			CCoronas::RegisterCorona((uintptr)car + 14, 128*intensity, 128*intensity, 128*intensity, 255,
+				lightL, size, 50.0f*TheCamera.LODDistMultiplier,
+				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+		if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+			CCoronas::RegisterCorona((uintptr)car + 15, 128*intensity, 128*intensity, 128*intensity, 255,
+				lightR, size, 50.0f*TheCamera.LODDistMultiplier,
+				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+	}else{
+		if(car->m_fBrakePedal > 0.0f){
+			intensity += 0.4f;
+			size += 0.3f;
+		}
+
+		if(view.alarmOff){
+			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car + 14, 0, 0, 0, 0,
+					lightL, size, 0.0f,
+					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car + 15, 0, 0, 0, 0,
+					lightR, size, 0.0f,
+					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+		}else{
+			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car + 14, 128*intensity, 0, 0, 255,
+					lightL, size, 50.0f*TheCamera.LODDistMultiplier,
+					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car + 15, 128*intensity, 0, 0, 255,
+					lightR, size, 50.0f*TheCamera.LODDistMultiplier,
+					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+		}
+	}
+}
+
 static void
 ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 {
@@ -521,53 +581,7 @@ ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 		// Taillight coronas
 		if(behindness > 0.0f){
 			// Behind car
-			float intensity = (behindness + 1.0f)*0.4f;
-			float size = (behindness + 1.0f)*0.5f;
-
-			if(car->m_fGasPedal < 0.0f){
-				// reversing
-				intensity += 0.4f;
-				size += 0.3f;
-				if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-					CCoronas::RegisterCorona((uintptr)car + 14, 128*intensity, 128*intensity, 128*intensity, 255,
-						lightL, size, 50.0f*TheCamera.LODDistMultiplier,
-						CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-						CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-				if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-					CCoronas::RegisterCorona((uintptr)car + 15, 128*intensity, 128*intensity, 128*intensity, 255,
-						lightR, size, 50.0f*TheCamera.LODDistMultiplier,
-						CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-						CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-			}else{
-				if(car->m_fBrakePedal > 0.0f){
-					intensity += 0.4f;
-					size += 0.3f;
-				}
-
-				if(alarmOff){
-					if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car + 14, 0, 0, 0, 0,
-							lightL, size, 0.0f,
-							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-					if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car + 15, 0, 0, 0, 0,
-							lightR, size, 0.0f,
-							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-				}else{
-					if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car + 14, 128*intensity, 0, 0, 255,
-							lightL, size, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-					if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car + 15, 128*intensity, 0, 0, 255,
-							lightR, size, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-				}
-			}
+			ShowTailLightsFromBehind(car, lightL, lightR, { behindness, angle, alarmOff });
 		}else{
 			// In front of car
 			// missing LODDistMultiplier probably a BUG
