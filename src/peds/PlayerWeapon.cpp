@@ -428,6 +428,17 @@ KeepsTarget(CPlayerPed *ped, CPad *padUsed)
 	return true;
 }
 
+#ifdef FREE_CAM
+static void
+FinishTurnOfHeavyGun(CPlayerPed *ped, CPad *padUsed, CWeaponInfo *weaponInfo)
+{
+	// Anim. fix for shotgun, ak47 and m16 (we must finish rot. it quickly)
+	if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && padUsed->WeaponJustDown()) {
+		FinishTurnQuickly(ped);
+	}
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -465,10 +476,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 					changedHeadingRate = 2;
 					m_headingRate = 12.5f;
 
-					// Anim. fix for shotgun, ak47 and m16 (we must finish rot. it quickly)
-					if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && padUsed->WeaponJustDown()) {
-						FinishTurnQuickly(this);
-					}
+					FinishTurnOfHeavyGun(this, padUsed, weaponInfo);
 				}
 			}
 		}
