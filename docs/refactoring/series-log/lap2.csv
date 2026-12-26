@@ -641,4 +641,4 @@ lap2-639,src/objects/ParticleObjectAdd.cpp,smell smell the settings of steam and
 lap2-640,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a complex method,2026-12-26 17:49,a7f6a4ff5f,8.75,0,2026-12-26 17:49,ff2adf9fbb,8.75,undone
 lap2-641,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon is a complex method,2026-12-26 17:50,e3d6415b0a,8.85,1,2026-12-26 17:51,7e74068054,8.95,kept
 lap2-642,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a complex method,2026-12-26 17:54,06f6cd7d55,8.75,3,2026-12-26 17:57,4ba685cc77,10.0,kept
-lap2-643,src/entities/PhysicalShift.cpp,smell smell CPhysical::ProcessShiftSectorList is a complex method,2026-12-26 18:01,4e14f8f984,9.58,,,,,open
+lap2-643,src/entities/PhysicalShift.cpp,smell smell CPhysical::ProcessShiftSectorList is a complex method,2026-12-26 18:01,4e14f8f984,9.58,2,2026-12-26 18:02,6ea995c9f0,10.0,kept
