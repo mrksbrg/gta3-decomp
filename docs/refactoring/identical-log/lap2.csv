@@ -3031,3 +3031,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/WeaponCar.cpp:232 is outside functions and no plain declaration: struct ShotFromCar
 2026-12-26,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/WeaponMelee.cpp:206 is outside functions and no plain declaration: struct MeleeBlow
 2026-12-26,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: CWeapon::FireInstantHitFromCar differs
+2026-12-26,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/WeaponMelee.cpp:229 is outside functions and no plain declaration: struct MeleeHit

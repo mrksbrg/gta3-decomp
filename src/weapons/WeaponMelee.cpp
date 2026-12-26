@@ -225,6 +225,39 @@ HurtVictim(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &
 	}
 }
 
+// How a ped is hit
+struct MeleeHit
+{
+	bool isBat;
+	bool anim2Playing;
+	int32 localDir;
+	float victimPedHealth;
+};
+
+static void
+KnockDownVictim(CPed *shooterPed, CPed *victimPed, CVector2D &posOffset, const MeleeHit &hit)
+{
+	if ( !victimPed->OnGround() )
+	{
+		if ( IsKnockedDown(hit.victimPedHealth, hit.isBat, victimPed) )
+		{
+			posOffset.Normalise();
+			victimPed->bIsStanding = false;
+			victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+
+			FallFromHit(victimPed, hit.isBat, hit.localDir);
+
+			SeekVictim(shooterPed, victimPed);
+		}
+	}
+	else if (DiesOnGround(victimPed, hit.anim2Playing))
+	{
+		posOffset.Normalise();
+		victimPed->bIsStanding = false;
+		victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+	}
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -284,25 +317,8 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 		AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
 
-		if ( !victimPed->OnGround() )
-		{
-			if ( IsKnockedDown(victimPedHealth, isBat, victimPed) )
-			{
-				posOffset.Normalise();
-				victimPed->bIsStanding = false;
-				victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+		KnockDownVictim(shooterPed, victimPed, posOffset, { isBat, anim2Playing, localDir, victimPedHealth });
 
-				FallFromHit(victimPed, isBat, localDir);
-
-				SeekVictim(shooterPed, victimPed);
-			}
-		}
-		else if (DiesOnGround(victimPed, anim2Playing))
-		{
-			posOffset.Normalise();
-			victimPed->bIsStanding = false;
-			victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
-		}
 
 		m_eWeaponState = WEAPONSTATE_MELEE_MADECONTACT;
 
