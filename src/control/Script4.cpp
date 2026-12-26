@@ -213,6 +213,18 @@ int8 CRunningScript::WarpCharFromCarToCoord()
 	return 0;
 }
 
+int8 CRunningScript::WarpPlayerIntoCar()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
+	script_assert(pVehicle);
+	pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicle);
+	pPed->WarpPedIntoCar(pVehicle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -942,16 +954,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_WARP_PLAYER_INTO_CAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-		script_assert(pVehicle);
-		pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicle);
-		pPed->WarpPedIntoCar(pVehicle);
-		return 0;
-	}
+		return WarpPlayerIntoCar();
 	case COMMAND_WARP_CHAR_INTO_CAR:
 	{
 		CollectParameters(&m_nIp, 2);
