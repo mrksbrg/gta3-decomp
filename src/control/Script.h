@@ -451,6 +451,7 @@ public:
 	int8 DressChar();
 	int8 SetCarRamCar();
 	int8 SetCarBlockCar();
+	int8 SetCarBigWheels();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();
