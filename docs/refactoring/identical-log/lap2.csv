@@ -3172,3 +3172,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,S,CRunningScript::ProcessCommands500To599,src/control/Script3.cpp src/control/Script3Peds.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,D,SplashWheelWater,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: AddRainSplash is new; CParticle::Update differs
 2026-12-26,,D,SplashRaindrop,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-26,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,src/renderer/ParticleUpdate.cpp:277 is outside functions and no plain declaration: struct FrictionOverTime

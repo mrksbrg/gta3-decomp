@@ -273,6 +273,49 @@ SplashRaindrop(CParticle *particle)
 	}
 }
 
+// What is left of a speed after this time step, for each friction that a kind of particles can have
+struct FrictionOverTime
+{
+	float fFricDeccel50;
+	float fFricDeccel80;
+	float fFricDeccel90;
+	float fFricDeccel95;
+	float fFricDeccel96;
+	float fFricDeccel99;
+};
+
+static void
+SlowParticleDown(CParticle *particle, tParticleSystemData *psystem, const FrictionOverTime &friction)
+{
+	switch ( psystem->m_nFrictionDecceleration )
+	{
+		case 50:
+			particle->m_vecVelocity *= friction.fFricDeccel50;
+			break;
+		
+		case 80:
+			particle->m_vecVelocity *= friction.fFricDeccel80;
+			break;
+		
+		case 90:
+			particle->m_vecVelocity *= friction.fFricDeccel90;
+			break;
+		
+		case 95:
+			particle->m_vecVelocity *= friction.fFricDeccel95;
+			break;
+		
+		case 96:
+			particle->m_vecVelocity *= friction.fFricDeccel96;
+			break;
+		
+		case 99:
+			particle->m_vecVelocity *= friction.fFricDeccel99;
+			break;				
+	}
+			
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -335,33 +378,7 @@ void CParticle::Update()
 			
 			particle->m_fSize = size;
 			
-			switch ( psystem->m_nFrictionDecceleration )
-			{
-				case 50:
-					particle->m_vecVelocity *= fFricDeccel50;
-					break;
-		
-				case 80:
-					particle->m_vecVelocity *= fFricDeccel80;
-					break;
-		
-				case 90:
-					particle->m_vecVelocity *= fFricDeccel90;
-					break;
-		
-				case 95:
-					particle->m_vecVelocity *= fFricDeccel95;
-					break;
-		
-				case 96:
-					particle->m_vecVelocity *= fFricDeccel96;
-					break;
-		
-				case 99:
-					particle->m_vecVelocity *= fFricDeccel99;
-					break;				
-			}
-			
+			SlowParticleDown(particle, psystem, { fFricDeccel50, fFricDeccel80, fFricDeccel90, fFricDeccel95, fFricDeccel96, fFricDeccel99 });
 			if ( psystem->m_fGravitationalAcceleration > 0.0f )
 			{
 				PullParticleDown(particle, psystem);
