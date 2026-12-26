@@ -99,6 +99,14 @@ ClearAreaOfCars(void)
 	CWorld::ClearCarsFromArea(infX, infY, infZ, supX, supY, supZ);
 }
 
+int8 CRunningScript::LoadAllModelsNow()
+{
+	CTimer::Stop();
+	CStreaming::LoadAllRequestedModels(false);
+	CTimer::Update();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -177,10 +185,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_LOAD_ALL_MODELS_NOW:
-		CTimer::Stop();
-		CStreaming::LoadAllRequestedModels(false);
-		CTimer::Update();
-		return 0;
+		return LoadAllModelsNow();
 	case COMMAND_ADD_TO_OBJECT_VELOCITY:
 	{
 		CollectParameters(&m_nIp, 4);
