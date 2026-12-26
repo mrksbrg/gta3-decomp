@@ -65,35 +65,41 @@ ShootWaterWithPad(CAutomobile *car)
 	CWaterCannons::UpdateOne((uintptr)car, &cannonPos, &cannonDir);
 }
 
+static void
+ShootWaterAtFire(CAutomobile *car)
+{
+	CFire *fire = gFireManager.FindFurthestFire_NeverMindFireMen(car->GetPosition(), 10.0f, 35.0f);
+	if(fire == nil)
+		return;
+
+	// Target cannon onto fire
+	TurnCannonToFire(car, fire);
+
+	// Go up and down a bit
+	float upDown = Sin((float)(CTimer::GetTimeInMilliseconds() & 0xFFF)/0x1000 * TWOPI);
+	car->m_fCarGunUD = 0.2f + 0.2f*upDown;
+
+	// Spray water every once in a while
+	if((CTimer::GetTimeInMilliseconds()>>10) & 3){
+		CVector cannonPos(0.0f, 0.0f, 2.2f);	// different position than player's firetruck!
+		cannonPos = car->GetMatrix() * cannonPos;
+		CVector cannonDir(
+			Sin(car->m_fCarGunLR) * Cos(car->m_fCarGunUD),
+			Cos(car->m_fCarGunLR) * Cos(car->m_fCarGunUD),
+			Sin(car->m_fCarGunUD));
+		cannonDir = Multiply3x3(car->GetMatrix(), cannonDir);
+		cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
+		CWaterCannons::UpdateOne((uintptr)car, &cannonPos, &cannonDir);
+	}
+}
+
 void
 CAutomobile::FireTruckControl(void)
 {
 	if(this == FindPlayerVehicle()){
 		ShootWaterWithPad(this);
 	}else if(GetStatus() == STATUS_PHYSICS){
-		CFire *fire = gFireManager.FindFurthestFire_NeverMindFireMen(GetPosition(), 10.0f, 35.0f);
-		if(fire == nil)
-			return;
-
-		// Target cannon onto fire
-		TurnCannonToFire(this, fire);
-
-		// Go up and down a bit
-		float upDown = Sin((float)(CTimer::GetTimeInMilliseconds() & 0xFFF)/0x1000 * TWOPI);
-		m_fCarGunUD = 0.2f + 0.2f*upDown;
-
-		// Spray water every once in a while
-		if((CTimer::GetTimeInMilliseconds()>>10) & 3){
-			CVector cannonPos(0.0f, 0.0f, 2.2f);	// different position than player's firetruck!
-			cannonPos = GetMatrix() * cannonPos;
-			CVector cannonDir(
-				Sin(m_fCarGunLR) * Cos(m_fCarGunUD),
-				Cos(m_fCarGunLR) * Cos(m_fCarGunUD),
-				Sin(m_fCarGunUD));
-			cannonDir = Multiply3x3(GetMatrix(), cannonDir);
-			cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
-			CWaterCannons::UpdateOne((uintptr)this, &cannonPos, &cannonDir);
-		}
+		ShootWaterAtFire(this);
 	}
 }
 
