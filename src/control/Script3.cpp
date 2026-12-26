@@ -204,6 +204,16 @@ int8 CRunningScript::IsCarArmedWithBomb()
 	return 0;
 }
 
+int8 CRunningScript::IsCarArmedWithAnyBomb()
+{
+	CollectParameters(&m_nIp, 1);
+	CAutomobile* pCar = (CAutomobile*)CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pCar);
+	script_assert(pCar->m_vehType == VEHICLE_TYPE_CAR);
+	UpdateCompareFlag(pCar->m_bombType != 0); //TODO: enum
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -405,14 +415,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CAutomobile::SetAllTaxiLights(ScriptParams[0] != 0);
 		return 0;
 	case COMMAND_IS_CAR_ARMED_WITH_ANY_BOMB:
-	{
-		CollectParameters(&m_nIp, 1);
-		CAutomobile* pCar = (CAutomobile*)CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pCar);
-		script_assert(pCar->m_vehType == VEHICLE_TYPE_CAR);
-		UpdateCompareFlag(pCar->m_bombType != 0); //TODO: enum
-		return 0;
-	}
+		return IsCarArmedWithAnyBomb();
 	case COMMAND_APPLY_BRAKES_TO_PLAYERS_CAR:
 		CollectParameters(&m_nIp, 2);
 		CPad::GetPad(ScriptParams[0])->bApplyBrakes = (ScriptParams[1] != 0);
