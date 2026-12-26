@@ -53,6 +53,28 @@ CompareIntVariableGreaterOrEqual(CRunningScript *script, uint32 type)
 	script->UpdateCompareFlag(*ptr >= ScriptParams[0]);
 }
 
+int8 CRunningScript::CreatePlayer()
+{
+	CollectParameters(&m_nIp, 4);
+	int32 index = ScriptParams[0];
+	script_assert(index < 1); /* Constant? Also no more double player glitch */
+	printf("&&&&&&&&&&&&&Creating player: %d\n", index);
+	LoadPlayerModel();
+	CPlayerPed::SetupPlayerPed(index);
+	CWorld::Players[index].m_pPed->CharCreatedBy = MISSION_CHAR;
+	CPlayerPed::DeactivatePlayerPed(index);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	pos.z += CWorld::Players[index].m_pPed->GetDistanceFromCentreOfMassToBaseOfModel();
+	CWorld::Players[index].m_pPed->SetPosition(pos);
+	CTheScripts::ClearSpaceForMissionEntity(pos, CWorld::Players[index].m_pPed);
+	CPlayerPed::ReactivatePlayerPed(index);
+	ScriptParams[0] = index;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -590,26 +612,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		/* Something must have been here */
 		return 0;
 	case COMMAND_CREATE_PLAYER:
-	{
-		CollectParameters(&m_nIp, 4);
-		int32 index = ScriptParams[0];
-		script_assert(index < 1); /* Constant? Also no more double player glitch */
-		printf("&&&&&&&&&&&&&Creating player: %d\n", index);
-		LoadPlayerModel();
-		CPlayerPed::SetupPlayerPed(index);
-		CWorld::Players[index].m_pPed->CharCreatedBy = MISSION_CHAR;
-		CPlayerPed::DeactivatePlayerPed(index);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		pos.z += CWorld::Players[index].m_pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-		CWorld::Players[index].m_pPed->SetPosition(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, CWorld::Players[index].m_pPed);
-		CPlayerPed::ReactivatePlayerPed(index);
-		ScriptParams[0] = index;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreatePlayer();
 	case COMMAND_GET_PLAYER_COORDINATES:
 	{
 		CVector pos;
