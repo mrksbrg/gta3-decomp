@@ -327,56 +327,10 @@ LoadCameraPositionAndClock(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
 }
 
-bool
-GenericLoad()
+static bool
+LoadRestOfGame(int32 file, uint32 size)
 {
 	uint8 *buf;
-	int32 file;
-	uint32 size;
-#ifdef MISSION_REPLAY
-	int8 qs;
-#endif
-
-	int32 saveSize;
-	CPad *currPad;
-
-	// Load SimpleVars and Scripts
-	CheckSum = 0;
-	CDate dummy; // unused
-	CPad::ResetCheats();
-	if (!ReadInSizeofSaveFileBuffer(file, size))
-		return false;
-	size = align4bytes(size);
-	ReadDataFromFile(file, work_buff, size);
-	buf = (work_buff + 0x40);
-	ReadDataFromBufferPointer(buf, saveSize);
-#ifdef MISSION_REPLAY // a hack to keep compatibility but get new data from save
-	qs = saveSize >> 24;
-#endif
-	LoadCameraPositionAndClock(buf);
-	currPad = CPad::GetPad(0);
-	ReadDataFromBufferPointer(buf, currPad->Mode);
-	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeScale);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
-	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
-	LoadTimeStepAndWeather(buf);
-#ifdef COMPATIBLE_SAVES
-	// converted to float for compatibility with original format
-	// TODO: maybe remove this? not really gonna break anything vital
-	LoadZoom(buf);
-#else
-	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
-	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
-#endif
-	assert(buf - work_buff == SIZE_OF_SIMPLEVARS);
-#ifdef MISSION_REPLAY
-	WaitForSave = 0;
-	if (FrontEndMenuManager.m_nCurrSaveSlot == PAUSE_SAVE_SLOT && qs == 3)
-		WaitForMissionActivate = CTimer::GetTimeInMilliseconds() + 2000;
-#endif
-	ReadDataFromBlock("Loading Scripts \n", CTheScripts::LoadAllScripts);
 
 	// Load the rest
 	LoadSaveDataBlock();
@@ -431,6 +385,60 @@ GenericLoad()
 	DoGameSpecificStuffAfterSucessLoad();
 	debug("Game successfully loaded \n");
 	return true;
+}
+
+bool
+GenericLoad()
+{
+	uint8 *buf;
+	int32 file;
+	uint32 size;
+#ifdef MISSION_REPLAY
+	int8 qs;
+#endif
+
+	int32 saveSize;
+	CPad *currPad;
+
+	// Load SimpleVars and Scripts
+	CheckSum = 0;
+	CDate dummy; // unused
+	CPad::ResetCheats();
+	if (!ReadInSizeofSaveFileBuffer(file, size))
+		return false;
+	size = align4bytes(size);
+	ReadDataFromFile(file, work_buff, size);
+	buf = (work_buff + 0x40);
+	ReadDataFromBufferPointer(buf, saveSize);
+#ifdef MISSION_REPLAY // a hack to keep compatibility but get new data from save
+	qs = saveSize >> 24;
+#endif
+	LoadCameraPositionAndClock(buf);
+	currPad = CPad::GetPad(0);
+	ReadDataFromBufferPointer(buf, currPad->Mode);
+	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeScale);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
+	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
+	LoadTimeStepAndWeather(buf);
+#ifdef COMPATIBLE_SAVES
+	// converted to float for compatibility with original format
+	// TODO: maybe remove this? not really gonna break anything vital
+	LoadZoom(buf);
+#else
+	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
+	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
+#endif
+	assert(buf - work_buff == SIZE_OF_SIMPLEVARS);
+#ifdef MISSION_REPLAY
+	WaitForSave = 0;
+	if (FrontEndMenuManager.m_nCurrSaveSlot == PAUSE_SAVE_SLOT && qs == 3)
+		WaitForMissionActivate = CTimer::GetTimeInMilliseconds() + 2000;
+#endif
+	ReadDataFromBlock("Loading Scripts \n", CTheScripts::LoadAllScripts);
+
+	return LoadRestOfGame(file, size);
 }
 
 bool
