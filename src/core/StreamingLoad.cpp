@@ -385,6 +385,13 @@ IsVehicleDroppable(int32 id)
 	return (CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 || CStreaming::GetAvailableVehicleSlot() == -1;
 }
 
+static bool
+IsVehicleTooMany(int id)
+{
+	return id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
+		CStreaming::ms_numVehiclesLoaded >= desiredNumVehiclesLoaded;
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
@@ -412,8 +419,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 				continue;
 
 			cdsize = ms_aInfoForModel[id].GetCdSize();
-			if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
-			   ms_numVehiclesLoaded >= desiredNumVehiclesLoaded &&
+			if(IsVehicleTooMany(id) &&
 			   !RemoveLoadedVehicle() &&
 			   IsVehicleDroppable(id)){
 				DropVehicle(id);

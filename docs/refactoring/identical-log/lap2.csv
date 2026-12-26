@@ -3196,3 +3196,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,P,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingLoad.cpp: CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is new
+2026-12-26,,P,CStreaming::ProcessLoadingChannel,src/core/StreamingLoad.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingLoad.cpp: CStreaming::ProcessLoadingChannel differs
