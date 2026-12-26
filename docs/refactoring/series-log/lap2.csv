@@ -517,3 +517,4 @@ lap2-515,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::Updat
 lap2-516,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 01:40,2da437a768,7.74,1,2026-12-26 01:42,6b0a5545ac,7.74,undone
 lap2-517,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 01:43,6d4d29d14a,7.74,0,2026-12-26 01:44,e4b6679326,7.74,undone
 lap2-518,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 02:31,35547adc9a,7.74,3,2026-12-26 02:34,1c3cf2a008,8.04,kept
+lap2-519,src/peds/PedSetObjective.cpp,smell smell the test for the three area objectives stands three times,2026-12-26 02:34,1a56a2b164,8.2,,,,,open
