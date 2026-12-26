@@ -117,6 +117,17 @@ int8 CRunningScript::LoadSpecialModel()
 	return 0;
 }
 
+int8 CRunningScript::CreateCutsceneHead()
+{
+	CollectParameters(&m_nIp, 2);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	CCutsceneHead* pCutHead = CCutsceneMgr::AddCutsceneHead(pObject, ScriptParams[1]);
+	ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pCutHead);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -608,15 +619,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	case COMMAND_LOAD_SPECIAL_MODEL:
 		return LoadSpecialModel();
 	case COMMAND_CREATE_CUTSCENE_HEAD:
-	{
-		CollectParameters(&m_nIp, 2);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CCutsceneHead* pCutHead = CCutsceneMgr::AddCutsceneHead(pObject, ScriptParams[1]);
-		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pCutHead);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreateCutsceneHead();
 	case COMMAND_SET_CUTSCENE_HEAD_ANIM:
 	{
 		CollectParameters(&m_nIp, 1);
