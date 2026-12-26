@@ -3025,3 +3025,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp,refused,19.44.35230,d06a7ceb3560,src/control/PathLinks.cpp:635 is outside functions and no plain declaration: struct RoadEnd
 2026-12-26,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedKillObjective.cpp:563 is outside functions and no plain declaration: struct CarAttack
 2026-12-26,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedKillObjective.cpp:585 is outside functions and no plain declaration: struct FootAttack
+2026-12-26,,E,AttackWithNextMove,src/peds/PedFight.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedFight.cpp:555 is outside functions and no plain declaration: struct GroundKick
