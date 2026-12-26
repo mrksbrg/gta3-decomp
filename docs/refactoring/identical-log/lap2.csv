@@ -2789,3 +2789,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35230,d06a7ceb3560,"src/objects/ParticleObjectUpdate.cpp, line 707 uses SplashAroundCar under other #if conditions than line 343 defines it"
 2026-12-26,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35230,d06a7ceb3560,"src/objects/ParticleObjectUpdate.cpp, line 546 uses SplashToAllSidesOfPed under other #if conditions than line 343 defines it"
 2026-12-26,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ParticleObjectUpdate.cpp: SplashToAllSidesOfCar is new; CParticleObject::UpdateClose is new; CParticleObject::UpdateClose differs
+2026-12-26,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,

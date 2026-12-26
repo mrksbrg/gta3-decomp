@@ -392,6 +392,26 @@ SplashToAllSidesOfCar(CParticleObject *object)
 }
 #endif
 
+#ifndef PC_PARTICLE
+static void
+SplashAroundCar(CParticleObject *object)
+{
+	CVector pos;
+	CVector vel;
+
+	for ( int32 i = 0; i < 8; i++ )
+	{	
+		pos = object->GetPosition();
+		pos.x += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
+		pos.y += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
+
+		vel = object->m_vecTarget;			
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, object->m_Color);
+	}
+}
+#endif
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( HasLeftCloseRange(this) )
@@ -706,16 +726,7 @@ void CParticleObject::UpdateClose(void)
 						
 					SplashToAllSidesOfCar(this);
 					
-					for ( int32 i = 0; i < 8; i++ )
-					{	
-						pos = this->GetPosition();
-						pos.x += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
-						pos.y += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
-			
-						vel = this->m_vecTarget;			
-						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
-					}
+					SplashAroundCar(this);
 #endif				
 					break;
 				}
