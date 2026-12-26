@@ -347,6 +347,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 17:07 NOT IDENTICAL `9e64e854add855b94a61c570430957ab0e29840f` refactor(SampleManagerStart): simplify _ResolveLink: src/audio/SampleManagerStart.cpp:406 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: config.h does not define _WIN32
 - 2026-12-26 16:53 NOT IDENTICAL `eb006601be6adc328a470863175cdccf51ed2b31` refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionNonSkinned: not the same code in src/animation/FrameUpdate.cpp: FrameUpdateCallBackWithVelocityExtractionNonSkinned differs; FrameUpdateCallBackWithVelocityExtractionNonSkinned is new
 - 2026-12-26 16:53 IDENTICAL `84979a36f225aac41999b34bc4e71e1b84b5a514` refactor(SampleManagerStart): simplify cSampleManager::Initialise
 - 2026-12-26 16:22 NOT IDENTICAL `6e81f2f228dbb238a67d89752b2672d152596304` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateRectangle
