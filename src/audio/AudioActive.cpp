@@ -172,6 +172,18 @@ HasChannelFinished(bool8 flag, uint8 j)
 }
 #endif
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+UpdateEmittingVolume(cAudioManager *manager, tSound &sample, uint8 j)
+{
+	if (sample.m_nEmittingVolume != manager->m_asActiveSamples[j].m_nEmittingVolume) {
+		uint8 vol = Clamp2((int8)sample.m_nEmittingVolume, (int8)manager->m_asActiveSamples[j].m_nEmittingVolume, 10);
+		SampleManager.SetChannelEmittingVolume(j, manager->m_bDoubleVolume ? 2 * Min(63, vol) : vol);
+		manager->m_asActiveSamples[j].m_nEmittingVolume = vol;
+	}
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -251,11 +263,7 @@ cAudioManager::ProcessActiveQueues()
 						}
 
 #ifdef EXTERNAL_3D_SOUND
-						if (sample.m_nEmittingVolume != m_asActiveSamples[j].m_nEmittingVolume) {
-							vol = Clamp2((int8)sample.m_nEmittingVolume, (int8)m_asActiveSamples[j].m_nEmittingVolume, 10);
-							SampleManager.SetChannelEmittingVolume(j, m_bDoubleVolume ? 2 * Min(63, vol) : vol);
-							m_asActiveSamples[j].m_nEmittingVolume = vol;
-						}
+						UpdateEmittingVolume(this, sample, j);
 						PlaceChannel(this, j, sample, position);
 #else
 						if (sample.m_nVolume != m_asActiveSamples[j].m_nVolume) {
