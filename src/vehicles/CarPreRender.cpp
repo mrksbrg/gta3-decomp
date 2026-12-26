@@ -388,6 +388,77 @@ LightWayOfPlayer(CAutomobile *car)
 	}
 }
 
+// How the front of a car is seen, and whether its lights are off for a moment
+struct HeadLightView
+{
+	float behindness;
+	float camDist;
+	float angle;
+	bool alarmOff;
+};
+
+static void
+ShowHeadLightsFromAhead(CAutomobile *car, const CVector &lightL, const CVector &lightR, const HeadLightView &view)
+{
+	float intensity = -0.5f*view.behindness + 0.3f;
+	float size = 1.0f - view.behindness;
+
+	if(view.behindness < -0.97f && view.camDist < 30.0f){
+		// Directly in front and not too far away
+		if(car->pHandling->Flags & HANDLING_HALOGEN_LIGHTS){
+			if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car + 6, 150, 150, 195, 255,
+					lightL, 1.2f, 45.0f*TheCamera.LODDistMultiplier,
+					CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, view.angle);
+			if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car + 7, 150, 150, 195, 255,
+					lightR, 1.2f, 45.0f*TheCamera.LODDistMultiplier,
+					CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, view.angle);
+		}else{
+			ShowWhiteHeadLights(car, lightL, lightR, view.angle);
+		}
+	}
+
+	if(view.alarmOff){
+		if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
+			CCoronas::RegisterCorona((uintptr)car, 0, 0, 0, 0,
+				lightL, size, 0.0f,
+				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+		if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+			CCoronas::RegisterCorona((uintptr)car + 1, 0, 0, 0, 0,
+				lightR, size, 0.0f,
+				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+	}else{
+		if(car->pHandling->Flags & HANDLING_HALOGEN_LIGHTS){
+			if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car, 190*intensity, 190*intensity, 255*intensity, 255,
+					lightL, size, 50.0f*TheCamera.LODDistMultiplier,
+					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+			if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car + 1, 190*intensity, 190*intensity, 255*intensity, 255,
+					lightR, size, 50.0f*TheCamera.LODDistMultiplier,
+					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+		}else{
+			if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car, 210*intensity, 210*intensity, 195*intensity, 255,
+					lightL, size, 50.0f*TheCamera.LODDistMultiplier,
+					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+			if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+				CCoronas::RegisterCorona((uintptr)car + 1, 210*intensity, 210*intensity, 195*intensity, 255,
+					lightR, size, 50.0f*TheCamera.LODDistMultiplier,
+					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+		}
+	}
+}
+
 static void
 ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 {
@@ -431,63 +502,7 @@ ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 		// Headlight coronas
 		if(behindness < 0.0f){
 			// In front of car
-			float intensity = -0.5f*behindness + 0.3f;
-			float size = 1.0f - behindness;
-
-			if(behindness < -0.97f && camDist < 30.0f){
-				// Directly in front and not too far away
-				if(car->pHandling->Flags & HANDLING_HALOGEN_LIGHTS){
-					if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car + 6, 150, 150, 195, 255,
-							lightL, 1.2f, 45.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
-					if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car + 7, 150, 150, 195, 255,
-							lightR, 1.2f, 45.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
-				}else{
-					ShowWhiteHeadLights(car, lightL, lightR, angle);
-				}
-			}
-
-			if(alarmOff){
-				if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-					CCoronas::RegisterCorona((uintptr)car, 0, 0, 0, 0,
-						lightL, size, 0.0f,
-						CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-						CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-				if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-					CCoronas::RegisterCorona((uintptr)car + 1, 0, 0, 0, 0,
-						lightR, size, 0.0f,
-						CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-						CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-			}else{
-				if(car->pHandling->Flags & HANDLING_HALOGEN_LIGHTS){
-					if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car, 190*intensity, 190*intensity, 255*intensity, 255,
-							lightL, size, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-					if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car + 1, 190*intensity, 190*intensity, 255*intensity, 255,
-							lightR, size, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-				}else{
-					if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car, 210*intensity, 210*intensity, 195*intensity, 255,
-							lightL, size, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-					if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)car + 1, 210*intensity, 210*intensity, 195*intensity, 255,
-							lightR, size, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
-				}
-			}
+			ShowHeadLightsFromAhead(car, lightL, lightR, { behindness, camDist, angle, alarmOff });
 		}else{
 			// Behind car
 			MoveHeadLights(car, lightL, lightR, angle);
