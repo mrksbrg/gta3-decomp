@@ -280,6 +280,19 @@ SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, co
 	}
 }
 
+static void
+StartRaisedOrLowered(CAutomobile *car, float &normalUpperLimit, float &normalSpringLength, float normalLowerLimit)
+{
+	if(car->m_fVelocityChangeForAudio > 0.1f)
+		car->m_hydraulicState = 20;
+	else{
+		car->m_hydraulicState = 0;
+		normalUpperLimit += HYDRAULIC_UPPER_EXT;
+		normalSpringLength = normalUpperLimit - (normalLowerLimit+HYDRAULIC_LOWER_EXT);
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -315,14 +328,8 @@ CAutomobile::HydraulicControl(void)
 		TakeSpecialColModel(this, playerInfo, normalColModel);
 		specialColModel = &playerInfo->m_ColModel;
 
-		if(m_fVelocityChangeForAudio > 0.1f)
-			m_hydraulicState = 20;
-		else{
-			m_hydraulicState = 0;
-			normalUpperLimit += HYDRAULIC_UPPER_EXT;
-			normalSpringLength = normalUpperLimit - (normalLowerLimit+HYDRAULIC_LOWER_EXT);
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
-		}
+		StartRaisedOrLowered(this, normalUpperLimit, normalSpringLength, normalLowerLimit);
+
 
 		// Setup suspension
 		float normalLineLength = normalSpringLength + wheelRadius;
