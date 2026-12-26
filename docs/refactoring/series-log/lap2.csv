@@ -644,3 +644,4 @@ lap2-642,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a complex m
 lap2-643,src/entities/PhysicalShift.cpp,smell smell CPhysical::ProcessShiftSectorList is a complex method,2026-12-26 18:01,4e14f8f984,9.58,2,2026-12-26 18:02,6ea995c9f0,10.0,kept
 lap2-644,src/vehicles/DamageManager.cpp,smell smell CDamageManager::ApplyDamage is a complex method,2026-12-26 18:03,c71c071050,9.68,2,2026-12-26 18:04,e0ea5cd024,10.0,kept
 lap2-645,src/peds/PedCloseCarDoor.cpp,smell smell CPed::PedAnimDoorCloseCB is a complex method,2026-12-26 18:04,2a096aefb7,9.51,0,2026-12-26 18:04,ffa2f4d6f3,9.51,undone
+lap2-646,src/peds/PedCloseCarDoor.cpp,smell smell CPed::PedAnimDoorCloseCB is a complex method,2026-12-26 18:08,dad48d5cec,9.51,,,,,open
