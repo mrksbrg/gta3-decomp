@@ -139,6 +139,20 @@ int8 CRunningScript::CreateRandomChar()
 	return 0;
 }
 
+int8 CRunningScript::ExplodePlayerHead()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	if (CGame::nastyGame) {
+		pPed->ApplyHeadShot(WEAPONTYPE_SNIPERRIFLE, pPed->GetNodePosition(PED_HEAD), true);
+	}
+	else {
+		pPed->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -172,18 +186,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_EXPLODE_PLAYER_HEAD:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		if (CGame::nastyGame) {
-			pPed->ApplyHeadShot(WEAPONTYPE_SNIPERRIFLE, pPed->GetNodePosition(PED_HEAD), true);
-		}
-		else {
-			pPed->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
-		}
-		return 0;
-	}
+		return ExplodePlayerHead();
 	case COMMAND_ANCHOR_BOAT:
 	{
 		CollectParameters(&m_nIp, 2);
