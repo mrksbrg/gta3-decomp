@@ -618,6 +618,26 @@ HasNoSongAtPosition(uint32 &position, tMP3Entry *&e)
 	return !_GetMP3PosFromStreamPos(&position, &e) && !e;
 }
 
+static bool8
+OpenAndStartFromPosition(uint8 nFile, uint8 nStream, uint32 position)
+{
+	CStream *stream = aStream[nStream];
+#ifdef PS2_AUDIO_PATHS
+	if(!stream->Open(PS2StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000))
+#endif
+		stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
+
+	if (stream->Setup()) {
+		StartFromPosition(stream, position);
+
+
+		return TRUE;
+	} else {
+		stream->Close();
+	}
+	return FALSE;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -649,19 +669,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 				// Try to continue from previous song, if already started
 				if(HasNoSongAtPosition(position, e)) {
 					nFile = 0;
-					CStream *stream = aStream[nStream];
-#ifdef PS2_AUDIO_PATHS
-					if(!stream->Open(PS2StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000))
-#endif
-						stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-					if ( stream->Setup() ) {
-						StartFromPosition(stream, position);
-
-						return TRUE;
-					} else {
-						stream->Close();
-					}
-					return FALSE;
+					return OpenAndStartFromPosition(nFile, nStream, position);
 
 				} else {
 					OpenPreviousSong(e, nFile, nStream, filename);
@@ -685,20 +693,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					{
 						nFile = 0;
 						_bIsMp3Active = FALSE;
-						CStream *stream = aStream[nStream];
-#ifdef PS2_AUDIO_PATHS
-						if(!stream->Open(PS2StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000))
-#endif
-							stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-
-						if (stream->Setup()) {
-							StartFromPosition(stream, position);
-
-							return TRUE;
-						} else {
-							stream->Close();
-						}
-						return FALSE;
+						return OpenAndStartFromPosition(nFile, nStream, position);
 					}
 				}
 				OpenSong(mp3, nFile, nStream, filename);
@@ -720,20 +715,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 		position = 0;
 		nFile = 0;
 	}
-	CStream *stream = aStream[nStream];
-#ifdef PS2_AUDIO_PATHS
-	if(!stream->Open(PS2StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000))
-#endif
-		stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-	
-	if ( stream->Setup() ) {
-		StartFromPosition(stream, position);
-		
-		return TRUE;
-	} else {
-		stream->Close();
-	}
-	return FALSE;
+	return OpenAndStartFromPosition(nFile, nStream, position);
 }
 
 void
