@@ -75,6 +75,22 @@ StoreMissionVehicle(int handle, CVehicle *pCurrent)
 	}
 }
 
+int8 CRunningScript::IsButtonPressed()
+{
+	CollectParameters(&m_nIp, 2);
+	bool value = GetPadState(ScriptParams[0], ScriptParams[1]) != 0;
+#ifdef GTA_PC_CONTROLS
+	if (CGame::playingIntro && ScriptParams[0] == 0 && ScriptParams[1] == 12) {
+		if (CPad::GetPad(0)->GetLeftMouseJustDown() ||
+			CPad::GetPad(0)->GetEnterJustDown() ||
+			CPad::GetPad(0)->GetCharJustDown(' '))
+			value = true;
+	}
+#endif
+	UpdateCompareFlag(value);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -253,20 +269,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_BUTTON_PRESSED:
-	{
-		CollectParameters(&m_nIp, 2);
-		bool value = GetPadState(ScriptParams[0], ScriptParams[1]) != 0;
-#ifdef GTA_PC_CONTROLS
-		if (CGame::playingIntro && ScriptParams[0] == 0 && ScriptParams[1] == 12) {
-			if (CPad::GetPad(0)->GetLeftMouseJustDown() ||
-				CPad::GetPad(0)->GetEnterJustDown() ||
-				CPad::GetPad(0)->GetCharJustDown(' '))
-				value = true;
-		}
-#endif
-		UpdateCompareFlag(value);
-		return 0;
-	}
+		return IsButtonPressed();
 	case COMMAND_GET_PAD_STATE:
 	{
 		CollectParameters(&m_nIp, 1);
