@@ -401,16 +401,22 @@ KeepOrStopPointingArm(CPlayerPed *player, CPad *padUsed, int8 &pointedGun)
 #endif
 
 static bool
-KeepsTarget(CPlayerPed *ped, CPad *padUsed)
+CannotAimAtTarget(CPlayerPed *ped)
 {
-	// what??
-	if (!ped->m_pPointGunAt
+	return !ped->m_pPointGunAt
 #ifdef FREE_CAM
 		|| AimsWithMouse()
 #else
 		|| CCamera::m_bUseMouse3rdPerson
 #endif
-		|| IsPedInVehicle(ped)) {
+		|| IsPedInVehicle(ped);
+}
+
+static bool
+KeepsTarget(CPlayerPed *ped, CPad *padUsed)
+{
+	// what??
+	if (CannotAimAtTarget(ped)) {
 		ped->ClearWeaponTarget();
 		return false;
 	}
