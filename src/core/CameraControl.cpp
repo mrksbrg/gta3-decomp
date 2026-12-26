@@ -483,6 +483,14 @@ MaySwitchModeAtOnce(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
 	return (cam->m_uiTransitionState == 0 || switchByJumpCut) && ReqMode != cam->Cams[cam->ActiveCam].Mode;
 }
 
+#ifndef PS2_CAM_TRANSITION
+static bool
+IsMovingToPlayer(CCamera *cam)
+{
+	return !cam->m_bWaitForInterpolToFinish && cam->m_bLookingAtPlayer && cam->m_uiTransitionState != 0;
+}
+#endif
+
 void
 CCamera::CamControl(void)
 {
@@ -1139,7 +1147,7 @@ CCamera::CamControl(void)
 
 #ifndef PS2_CAM_TRANSITION
 			// done in Process on PS2
-			if(!m_bWaitForInterpolToFinish && m_bLookingAtPlayer && m_uiTransitionState != 0){
+			if(IsMovingToPlayer(this)){
 				CVector playerDist;
 				playerDist.x = FindPlayerPed()->GetPosition().x - GetPosition().x;
 				playerDist.y = FindPlayerPed()->GetPosition().y - GetPosition().y;
