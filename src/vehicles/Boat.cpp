@@ -300,6 +300,27 @@ SlowDownInWater(CBoat *boat, bool onLand)
 		boat->ApplyWaterResistance();
 }
 
+static void
+FindSmokeOfModel(CBoat *boat, CVector &smokePos, CVector &smokeDir)
+{
+	switch(boat->GetModelIndex()){
+	case MI_SPEEDER:
+		smokePos = CVector(0.4f, -2.4f, 0.8f);
+		smokeDir += 0.05f*boat->GetRight();
+		smokeDir.z += 0.2f*boat->m_vecMoveSpeed.z;
+		break;
+	case MI_REEFER:
+		smokePos = CVector(2.0f, -1.0f, 0.5f);
+		smokeDir += 0.07f*boat->GetRight();
+		break;
+	case MI_PREDATOR:
+	default:
+		smokePos = CVector(-1.5f, -0.5f, 1.2f);
+		smokeDir += -0.08f*boat->GetRight();
+		break;
+	}
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -382,22 +403,7 @@ CBoat::ProcessControl(void)
 		float speedSq = m_vecMoveSpeed.MagnitudeSqr();
 		CVector smokeDir = 0.8f*m_vecMoveSpeed;
 		CVector smokePos;
-		switch(GetModelIndex()){
-		case MI_SPEEDER:
-			smokePos = CVector(0.4f, -2.4f, 0.8f);
-			smokeDir += 0.05f*GetRight();
-			smokeDir.z += 0.2f*m_vecMoveSpeed.z;
-			break;
-		case MI_REEFER:
-			smokePos = CVector(2.0f, -1.0f, 0.5f);
-			smokeDir += 0.07f*GetRight();
-			break;
-		case MI_PREDATOR:
-		default:
-			smokePos = CVector(-1.5f, -0.5f, 1.2f);
-			smokeDir += -0.08f*GetRight();
-			break;
-		}
+		FindSmokeOfModel(this, smokePos, smokeDir);
 
 		smokePos = GetMatrix() * smokePos;
 
