@@ -2989,3 +2989,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,FindsRoomToLeaveCar,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,FindsRoomToLeaveCar,src/peds/PedStartExitCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartExitCar.cpp: FindsRoomToLeaveCar differs
 2026-12-26,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CWeapon::Fire,src/weapons/WeaponFire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponFire.cpp: CWeapon::Fire differs; FireByType is new
+2026-12-26,,P,CWeapon::Fire,src/weapons/WeaponFire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponFire.cpp: CWeapon::Fire differs
