@@ -200,6 +200,13 @@ IsDamagedByImpact(CObject *object, float impulse)
 	return object->m_nCollisionDamageEffect && impulse > 20.0f;
 }
 
+static void
+TouchGlass(CPhysical *B, float impulseA)
+{
+	if(IsGlass(B->GetModelIndex()))
+		CGlass::WindowRespondsToSoftCollision(B, impulseA);
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -230,8 +237,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 						else if(!B->bInfiniteMass)
 							B->SetIsStatic(false);
 					}else{
-						if(IsGlass(B->GetModelIndex()))
-							CGlass::WindowRespondsToSoftCollision(B, impulseA);
+						TouchGlass(B, impulseA);
 						if(!A->bInfiniteMass)
 							A->ApplyMoveForce(colpoint.GetNormal() * (1.0f + A->m_fElasticity) * impulseA);
 						return true;
@@ -279,8 +285,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 						}else if(B->IsObject() && !IsExplosiveThingModel(model))
 							Bobj->bHasBeenDamaged = true;
 					}else{
-						if(IsGlass(B->GetModelIndex()))
-							CGlass::WindowRespondsToSoftCollision(B, impulseA);
+						TouchGlass(B, impulseA);
 						PushOffObject(A, colpoint, pointposA, impulseA);
 						return true;
 					}
