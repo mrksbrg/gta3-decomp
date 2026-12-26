@@ -2902,3 +2902,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,EmitParticles,src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,EmitCarSplash,src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,EmitParticles,src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,P,CPed::LeaveCarWhenAllowed,src/peds/PedLeaveCarObjective.cpp,identical,19.44.35230,d06a7ceb3560,

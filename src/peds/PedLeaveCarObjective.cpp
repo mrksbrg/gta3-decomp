@@ -39,6 +39,16 @@ IsNotLeavingYet(CPed *ped)
 	return ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN;
 }
 
+static bool
+MayGetOutAtThisSpeed(CPed *ped)
+{
+	return ped->m_nPedType != PEDTYPE_COP
+#ifdef VC_PED_PORTS
+		|| ped->m_pMyVehicle->IsBoat()
+#endif
+		|| ped->m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f);
+}
+
 void
 CPed::LeaveCarWhenAllowed(void)
 {
@@ -50,11 +60,7 @@ CPed::LeaveCarWhenAllowed(void)
 #endif
 			) {
 			if (IsNotLeavingYet(this)
-				&& (m_nPedType != PEDTYPE_COP
-#ifdef VC_PED_PORTS
-					|| m_pMyVehicle->IsBoat()
-#endif
-					|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f))) {
+				&& MayGetOutAtThisSpeed(this)) {
 				LeaveVehicle(this);
 			}
 		} else {
