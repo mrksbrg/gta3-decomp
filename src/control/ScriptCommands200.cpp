@@ -113,6 +113,14 @@ int8 CRunningScript::IsPlayerInCar()
 	return 0;
 }
 
+int8 CRunningScript::LaunchMission()
+{
+	CollectParameters(&m_nIp, 1);
+	CRunningScript* pNew = CTheScripts::StartNewScript(ScriptParams[0]);
+	pNew->m_bIsMissionScript = true;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -148,12 +156,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		}
 		return 0;
 	case COMMAND_LAUNCH_MISSION:
-	{
-		CollectParameters(&m_nIp, 1);
-		CRunningScript* pNew = CTheScripts::StartNewScript(ScriptParams[0]);
-		pNew->m_bIsMissionScript = true;
-		return 0;
-	}
+		return LaunchMission();
 	case COMMAND_MISSION_HAS_FINISHED:
 	{
 		if (!m_bIsMissionScript)

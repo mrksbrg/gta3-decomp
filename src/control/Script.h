@@ -352,6 +352,7 @@ public:
 	int8 IsButtonPressed();
 	int8 IsPlayerInZone();
 	int8 IsPlayerInCar();
+	int8 LaunchMission();
 	int8 ProcessCommands300To399(int32);
 	int8 SetObjectHeading();
 	int8 AddBlipForCar();
