@@ -279,22 +279,30 @@ IsTimeToReportCrime(cAudioManager *manager, eCrimeType type)
 		(type > CRIME_NONE || type < NUM_CRIME_TYPES) && manager->m_FrameCounter >= gMinTimeToNextReport[type];
 }
 
+static bool
+ReportKnownCrimeAgain(cAudioManager *audio, eCrimeType type, const CVector &pos, int32 &lastCrime)
+{
+	for (int32 i = 0; i < ARRAY_SIZE(audio->m_aCrimes); i++) {
+		if (audio->m_aCrimes[i].type != CRIME_NONE) {
+			if (audio->m_aCrimes[i].type == type) {
+				audio->m_aCrimes[i].position = pos;
+				audio->m_aCrimes[i].timer = 0;
+				return true;
+			}
+		} else {
+			lastCrime = i;
+		}
+	}
+	return false;
+}
+
 void
 cAudioManager::ReportCrime(eCrimeType type, const CVector &pos)
 {
 	int32 lastCrime = ARRAY_SIZE(m_aCrimes);
 	if (IsTimeToReportCrime(this, type)) {
-		for (int32 i = 0; i < ARRAY_SIZE(m_aCrimes); i++) {
-			if (m_aCrimes[i].type != CRIME_NONE) {
-				if (m_aCrimes[i].type == type) {
-					m_aCrimes[i].position = pos;
-					m_aCrimes[i].timer = 0;
-					return;
-				}
-			} else {
-				lastCrime = i;
-			}
-		}
+		if (ReportKnownCrimeAgain(this, type, pos, lastCrime))
+			return;
 
 		if (lastCrime < ARRAY_SIZE(m_aCrimes)) {
 			m_aCrimes[lastCrime].type = type;
