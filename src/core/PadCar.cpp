@@ -53,18 +53,16 @@ IsJustDown(int16 now, int16 before)
 #define CURMODE (Mode)
 #endif
 
-int16 CPad::GetSteeringLeftRight(void)
+static int16
+SteerWith(int16 mode, int16 stick, int16 pad)
 {
-	if ( ArePlayerControlsDisabled() )
-		return 0;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 2:
 		{
-			int16 axis = NewState.LeftStickX;
-			int16 dpad = (NewState.DPadRight - NewState.DPadLeft) / 2;
+			int16 axis = stick;
+			int16 dpad = pad;
 
 			if ( Abs(axis) > Abs(dpad) )
 				return axis;
@@ -77,7 +75,7 @@ int16 CPad::GetSteeringLeftRight(void)
 		case 1:
 		case 3:
 		{
-			return NewState.LeftStickX;
+			return stick;
 
 			break;
 		}
@@ -86,37 +84,20 @@ int16 CPad::GetSteeringLeftRight(void)
 	return 0;
 }
 
+int16 CPad::GetSteeringLeftRight(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return 0;
+
+	return SteerWith(CURMODE, NewState.LeftStickX, (NewState.DPadRight - NewState.DPadLeft) / 2);
+}
+
 int16 CPad::GetSteeringUpDown(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 2:
-		{
-			int16 axis = NewState.LeftStickY;
-			int16 dpad = (NewState.DPadUp - NewState.DPadDown) / 2;
-
-			if ( Abs(axis) > Abs(dpad) )
-				return axis;
-			else
-				return dpad;
-
-			break;
-		}
-
-		case 1:
-		case 3:
-		{
-			return NewState.LeftStickY;
-
-			break;
-		}
-	}
-
-	return 0;
+	return SteerWith(CURMODE, NewState.LeftStickY, (NewState.DPadUp - NewState.DPadDown) / 2);
 }
 
 int16 CPad::GetCarGunUpDown(void)
