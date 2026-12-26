@@ -670,3 +670,4 @@ lap2-668,src/entities/PhysicalSimpleCar.cpp,smell smell CPhysical::ProcessCollis
 lap2-669,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is a complex method with bumps,2026-12-26 19:32,00782fdd71,8.87,2,2026-12-26 19:35,df60cbb299,9.53,kept
 lap2-670,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is a complex method with bumps,2026-12-26 19:35,459d6c3a4e,7.86,1,2026-12-26 19:37,3171a513d4,7.88,kept
 lap2-671,src/weapons/ProjectileInfo.cpp,smell smell CProjectileInfo::IsProjectileInRange has seven arguments,2026-12-26 19:37,7264aa4050,8.81,1,2026-12-26 19:39,0f1a5e13cb,9.09,kept
+lap2-672,src/entities/PhysicalSectorList.cpp,smell smell CPhysical::ProcessCollisionSectorList is a complex method with nine bumps,2026-12-26 19:39,5e13caf998,7.92,,,,,open
