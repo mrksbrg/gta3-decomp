@@ -127,6 +127,16 @@ int8 CRunningScript::GetObjectCoordinates()
 	return 0;
 }
 
+int8 CRunningScript::GetNumberOfPassengers()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	ScriptParams[0] = pVehicle->m_nNumPassengers;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -752,14 +762,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SWITCH_ROADS_OFF:
 		return SwitchRoadsOff();
 	case COMMAND_GET_NUMBER_OF_PASSENGERS:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		ScriptParams[0] = pVehicle->m_nNumPassengers;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetNumberOfPassengers();
 	case COMMAND_GET_MAXIMUM_NUMBER_OF_PASSENGERS:
 	{
 		CollectParameters(&m_nIp, 1);
