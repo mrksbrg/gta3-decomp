@@ -538,3 +538,4 @@ lap2-536,src/peds/PlayerMove.cpp,smell smell StandIdle has several nested blocks
 lap2-537,src/peds/PedGetInCar.cpp,smell smell CPed::PedAnimGetInCB has several nested blocks,2026-12-26 05:28,620f79d1bb,9.53,2,2026-12-26 05:30,7f527ab85d,10.0,kept
 lap2-538,src/peds/PedMugObjective.cpp,smell smell CPed::MugVictim has several nested blocks,2026-12-26 05:31,cc2d074667,9.53,1,2026-12-26 05:31,51e50d799a,10.0,kept
 lap2-539,src/weapons/WeaponProjectile.cpp,smell smell CWeapon::FireProjectile has several nested blocks,2026-12-26 05:32,7fd67a1deb,9.24,1,2026-12-26 05:32,4820a802a0,9.53,kept
+lap2-540,src/weapons/WeaponProjectile.cpp,smell smell CWeapon::FireProjectile has several nested blocks in its two branches,2026-12-26 05:32,3a2a0aeddf,9.53,,,,,open
