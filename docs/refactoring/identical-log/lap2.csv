@@ -2820,3 +2820,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,GiveUpCarOutOfReach,src/peds/PedCarObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,StandIdle,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,P,CPed::PedAnimGetInCB,src/peds/PedGetInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedGetInCar.cpp: CPed::PedAnimGetInCB differs
+2026-12-26,,E,CPed::PedAnimGetInCB,src/peds/PedGetInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedGetInCar.cpp: CPed::PedAnimGetInCB differs; RemoveDriver is new

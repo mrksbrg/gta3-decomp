@@ -249,6 +249,19 @@ IsKilledWhileEntering(CPed *ped)
 	return !ped->IsNotInWreckedVehicle() || ped->DyingOrDead();
 }
 
+static bool
+RemoveDriver(CPed *ped, CVehicle *veh, CPed *driver)
+{
+	if (ShouldRemoveDriver(ped, driver)) {
+		if (veh->bIsBus) {
+			TakeOverBus(ped, veh, driver);
+			return true;
+		}
+		ClearSeatFromOtherSide(ped, veh, driver);
+	}
+	return false;
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -285,13 +298,8 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 	FindEnterDoor(ped, enterDoor, isVan);
 	LeaveDoorSwinging(veh, enterDoor);
 	CPed *driver = veh->pDriver;
-	if (ShouldRemoveDriver(ped, driver)) {
-		if (veh->bIsBus) {
-			TakeOverBus(ped, veh, driver);
-			return;
-		}
-		ClearSeatFromOtherSide(ped, veh, driver);
-	}
+	if (RemoveDriver(ped, veh, driver))
+		return;
 	if (HasNoDoorToClose(veh, enterDoor, isBus)) {
 		PedAnimDoorCloseCB(nil, ped);
 	} else {
