@@ -90,6 +90,14 @@ AddLightToWorld(int i, const CVector &dir, float intensity)
 			CPointLights::aLights[i].red*intensity, CPointLights::aLights[i].green*intensity, CPointLights::aLights[i].blue*intensity);
 }
 
+static bool
+IsWithinBoxOfLight(const CVector &dist, float radius)
+{
+	return Abs(dist.x) < radius &&
+	   Abs(dist.y) < radius &&
+	   Abs(dist.z) < radius;
+}
+
 static void
 LightObject(int i, Const CVector *objCoors, float &ret)
 {
@@ -102,9 +110,7 @@ LightObject(int i, Const CVector *objCoors, float &ret)
 	// same weird distance calculation. simplified here
 	dist = CPointLights::aLights[i].coors - *objCoors;
 	radius = CPointLights::aLights[i].radius;
-	if(!(Abs(dist.x) < radius &&
-	   Abs(dist.y) < radius &&
-	   Abs(dist.z) < radius))
+	if(!IsWithinBoxOfLight(dist, radius))
 		return;
 
 	distance = dist.Magnitude();
