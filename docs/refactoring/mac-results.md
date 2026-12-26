@@ -328,6 +328,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 15:22 IDENTICAL `df166a3c3f06e53c12a573af8b4f837b6fe9b615` refactor(screendroplets): simplify RenderIndexedPrimitive_UV2
 - 2026-12-26 15:18 IDENTICAL `eaba3e88ca2c97ea340f808929a627e8bd48efc9` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessLoopingScriptObject
 - 2026-12-26 13:48 IDENTICAL `31ab205c64f89d81465b2c84f073208f07232d95` refactor(Garages): simplify CStoredCar::RestoreCar
 - 2026-12-26 13:47 NOT IDENTICAL `69f81da8ed6a0855bd0a79af251583ee2a83d1f7` refactor(CollisionTestLine): simplify CCollision::TestLineOfSight: not the same code in src/collision/CollisionTestLine.cpp: TestLineAgainstParts is new; CCollision::TestLineOfSight differs
