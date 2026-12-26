@@ -409,6 +409,14 @@ LeaveCarOrDieInside(CPed *ped, AnimationId dieAnim, float dieDelta, float dieSpe
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+IsKilledByPlayer(CEntity *damagedBy)
+{
+	return damagedBy == FindPlayerPed() || damagedBy && damagedBy == FindPlayerVehicle();
+}
+#endif
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -599,7 +607,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				LeaveCarOrDieInside(this, dieAnim, dieDelta, dieSpeed);
 				TellPeopleInCar(this, damagedBy);
 
-				if (damagedBy == FindPlayerPed() || damagedBy && damagedBy == FindPlayerVehicle()) {
+				if (IsKilledByPlayer(damagedBy)) {
 					CDarkel::RegisterKillByPlayer(this, method, headShot);
 					m_threatEntity = FindPlayerPed();
 				} else {

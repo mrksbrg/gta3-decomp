@@ -2796,3 +2796,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,D,CPed::WarpPedToNearLeaderOffScreen,src/peds/PedFormation.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFormation.cpp: CPed::WarpPedToNearEntityOffScreen differs; CPed::WarpPedToNearEntityOffScreen is gone; CPed::WarpPedToNearLeaderOffScreen differs; CPed::WarpPedToNearLeaderOffScreen is gone and 1 more
 2026-12-26,,P,StopSprintWhenTired,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
