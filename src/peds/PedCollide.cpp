@@ -507,6 +507,14 @@ LetsOtherPass(CPed *ped, CPed *collideWith, bool heIsMissionChar, bool weAreMiss
 		;
 }
 
+#ifndef VC_PED_PORTS
+static bool
+HasReachedItsPed(CPed *ped, CPed *collideWith)
+{
+	return ped->m_pedInObjective && collideWith == ped->m_pedInObjective;
+}
+#endif
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -548,7 +556,7 @@ CPed::CollideWithPed(CPed *collideWith)
 #ifdef VC_PED_PORTS
 				if (m_pedInObjective && (collideWith == m_pedInObjective || collideWith->m_pedInObjective == m_pedInObjective) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 #else
-				if (m_pedInObjective && collideWith == m_pedInObjective && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
+				if (HasReachedItsPed(this, collideWith) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 #endif
 					MakeRoomIfSeen(this, collideWith, heLooksToUs);
 				} else if (weDontLookToHim && IsPedInControl()) {
