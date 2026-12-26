@@ -107,6 +107,14 @@ DelayReflection(tSound &sample)
 }
 #endif
 
+static void
+MarkAsPlayed(tSound &sample, tSound &active)
+{
+	sample.m_bIsBeingPlayed = TRUE;
+	active.m_bIsBeingPlayed = TRUE;
+	sample.m_nVolumeChange = -1;
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -162,9 +170,7 @@ cAudioManager::ProcessActiveQueues()
 						continue;
 					}
 				}
-				sample.m_bIsBeingPlayed = TRUE;
-				m_asActiveSamples[j].m_bIsBeingPlayed = TRUE;
-				sample.m_nVolumeChange = -1;
+				MarkAsPlayed(sample, m_asActiveSamples[j]);
 				if (!sample.m_bStatic) {
 					if (sample.m_bIs2D) {
 						emittingVol = m_bDoubleVolume ? 2 * Min(63, sample.WORKING_VOLUME_FIELD) : sample.WORKING_VOLUME_FIELD;
