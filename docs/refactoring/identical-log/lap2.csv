@@ -2998,3 +2998,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; ShowAk47Shot is new
 2026-12-26,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CGeneral::GetRandomNumberInRange is gone; __real@3ecccccd is new; __real@be4ccccd is gone
 2026-12-26,,P,CCarGenerator::Process,src/vehicles/CarGen.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CTheCarGenerators::Process differs
+2026-12-26,,E,AddRandomGlitch,src/renderer/FluffScrollBar.cpp,identical,19.44.35230,d06a7ceb3560,

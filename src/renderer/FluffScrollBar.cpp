@@ -424,7 +424,8 @@ AddRandomGlitch(uint8 *messageBar, int size)
 	case 0x0D: messageBar[size-1] = 0;                 break;
 	case 0xE3: messageBar[size-1] = 0xE3;              break;
 	case 0x64: messageBar[size-1] = ~messageBar[size-1]; break;
-	}}
+	}
+}
 
 void CScrollBar::Update()
 {
