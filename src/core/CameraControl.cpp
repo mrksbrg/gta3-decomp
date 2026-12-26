@@ -830,6 +830,23 @@ StartTransitionIfAllowed(CCamera *cam, int16 ReqMode)
 	}
 }
 
+static void
+CheckJumpCutToFollowPed(CCamera *cam, bool &switchByJumpCut)
+{
+	if(NeedsJumpCutToFollowPed(cam->Cams[cam->ActiveCam].Mode)){
+		if(!cam->m_bJustCameOutOfGarage){
+			if(IsAnyFirstPersonMode(cam->Cams[cam->ActiveCam].Mode)){
+				float angle = CGeneral::GetATanOfXY(cam->Cams[cam->ActiveCam].Front.x, cam->Cams[cam->ActiveCam].Front.y) - HALFPI;
+				((CPed*)cam->pTargetEntity)->m_fRotationCur = angle;
+				((CPed*)cam->pTargetEntity)->m_fRotationDest = angle;
+			}
+			cam->m_bUseTransitionBeta = true;
+			switchByJumpCut = true;
+			SetTransitionBetaToFollowPed(cam);
+		}
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1342,18 +1359,7 @@ CCamera::CamControl(void)
 					switchByJumpCut = true;
 			}
 		}else if(ReqMode == CCam::MODE_FOLLOWPED){
-			if(NeedsJumpCutToFollowPed(Cams[ActiveCam].Mode)){
-				if(!m_bJustCameOutOfGarage){
-					if(IsAnyFirstPersonMode(Cams[ActiveCam].Mode)){
-						float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
-						((CPed*)pTargetEntity)->m_fRotationCur = angle;
-						((CPed*)pTargetEntity)->m_fRotationDest = angle;
-					}
-					m_bUseTransitionBeta = true;
-					switchByJumpCut = true;
-					SetTransitionBetaToFollowPed(this);
-				}
-			}
+			CheckJumpCutToFollowPed(this, switchByJumpCut);
 		}else if(ReqMode == CCam::MODE_FIGHT_CAM){
 			if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON)
 				switchByJumpCut = true;
