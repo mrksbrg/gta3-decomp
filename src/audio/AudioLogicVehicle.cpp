@@ -1461,6 +1461,16 @@ SetPedCollisionSound(cAudioManager *audio, float &maxDist)
 	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
 }
 
+static void
+SetSlowHydraulicsSound(cAudioManager *audio, bool8 &bLoop, float &maxDist)
+{
+	SetSampleAndFrequency(audio, SFX_SUSPENSION_SLOW_MOVE_LOOP, 86);
+	SetPriorityAndRange(audio, 5, 0.0f, VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+	audio->m_sQueueSample.m_nFramesToPlay = 7;
+	bLoop = TRUE;
+	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1570,11 +1580,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			SetFastHydraulicsSound(this, event, Vol, maxDist);
 			break;
 		case SOUND_CAR_HYDRAULIC_3:
-			SetSampleAndFrequency(this, SFX_SUSPENSION_SLOW_MOVE_LOOP, 86);
-			SetPriorityAndRange(this, 5, 0.0f, VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
-			m_sQueueSample.m_nFramesToPlay = 7;
-			bLoop = TRUE;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+			SetSlowHydraulicsSound(this, bLoop, maxDist);
 			Vol = m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
 			break;
 		case SOUND_WATER_FALL:
