@@ -1129,6 +1129,29 @@ PrintZoneName(float fZoneAlpha)
 	PrintNameAtBottom(CHud::m_ZoneToPrint, ZONE_Y, CRGBA(ZONE_COLOR.r, ZONE_COLOR.g, ZONE_COLOR.b, fZoneAlpha));
 }
 
+static void
+DrawZoneName(void)
+{
+	if (CHud::m_pZoneName) {
+		float fZoneAlpha = 255.0f;
+
+		StartNewZoneName();
+
+		if (CHud::m_ZoneState) {
+			FadeZoneName(fZoneAlpha);
+
+#ifndef HUD_ENHANCEMENTS
+			if (!CHud::m_Message[0])
+#else
+			if (!CHud::m_Message[0] && !CHud::m_BigMessage[2][0]) // Hide zone name if wasted/busted text is displaying
+#endif
+			{
+				PrintZoneName(fZoneAlpha);
+			}
+		}
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1297,24 +1320,7 @@ void CHud::Draw()
 		/*
 			DrawZoneName
 		*/
-		if (m_pZoneName) {
-			float fZoneAlpha = 255.0f;
-
-			StartNewZoneName();
-
-			if (m_ZoneState) {
-				FadeZoneName(fZoneAlpha);
-
-#ifndef HUD_ENHANCEMENTS
-				if (!m_Message[0])
-#else
-				if (!m_Message[0] && !m_BigMessage[2][0]) // Hide zone name if wasted/busted text is displaying
-#endif
-				{
-					PrintZoneName(fZoneAlpha);
-				}
-			}
-		}
+		DrawZoneName();
 
 		/*
 			DrawVehicleName
