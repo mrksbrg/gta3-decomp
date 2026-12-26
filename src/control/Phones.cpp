@@ -51,6 +51,20 @@ isPhoneAvailable(int m_phoneId)
 }
 #endif
 
+static void
+RingPhone(CPhone &phone, bool scratchTheCabinet, bool phoneRings)
+{
+	if (scratchTheCabinet) {
+		phone.m_pEntity->GetUp().z = (CGeneral::GetRandomNumber() % 1024) / 16000.0f + 1.0f;
+		if (!phoneRings)
+		    PlayOneShotScriptObject(SCRIPT_SOUND_PAYPHONE_RINGING, phone.m_pEntity->GetPosition());
+	} else {
+		phone.m_pEntity->GetUp().z = 1.0f;
+	}
+	phone.m_pEntity->GetMatrix().UpdateRW();
+	phone.m_pEntity->UpdateRwFrame();
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -100,15 +114,7 @@ CPhoneInfo::Update(void)
 						scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
 						phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
 					}
-					if (scratchTheCabinet) {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = (CGeneral::GetRandomNumber() % 1024) / 16000.0f + 1.0f;
-						if (!phoneRings)
-						    PlayOneShotScriptObject(SCRIPT_SOUND_PAYPHONE_RINGING, m_aPhones[phoneId].m_pEntity->GetPosition());
-					} else {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = 1.0f;
-					}
-					m_aPhones[phoneId].m_pEntity->GetMatrix().UpdateRW();
-					m_aPhones[phoneId].m_pEntity->UpdateRwFrame();
+					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
 					if (notInCar && !bPickingUpPhone && player->IsPedInControl()) {
 						CVector2D distToPhone = playerPos - m_aPhones[phoneId].m_vecPos;
 						if (!(Abs(distToPhone.x) < 1.0f && Abs(distToPhone.y) < 1.0f))
@@ -139,15 +145,7 @@ CPhoneInfo::Update(void)
 				case PHONE_STATE_9:
 					scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
 					phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
-					if (scratchTheCabinet) {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = (CGeneral::GetRandomNumber() % 1024) / 16000.0f + 1.0f;
-						if (!phoneRings)
-						    PlayOneShotScriptObject(SCRIPT_SOUND_PAYPHONE_RINGING, m_aPhones[phoneId].m_pEntity->GetPosition());
-					} else {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = 1.0f;
-					}
-					m_aPhones[phoneId].m_pEntity->GetMatrix().UpdateRW();
-					m_aPhones[phoneId].m_pEntity->UpdateRwFrame();
+					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
 					break;
 				default:
 					break;
