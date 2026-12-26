@@ -253,6 +253,21 @@ HurtByBlast(CPhysical *pEntity, const CVector &vecForceDir, float fDamageMultipl
 	}
 }
 
+static void
+ShakeStaticEntityLoose(CPhysical *pEntity, const CVector &position, float fMagnitude, const Blast &blast)
+{
+	CObject *pObject = (CObject *)pEntity;
+	if(pEntity->GetIsStatic()) {
+		if(pEntity->IsObject()) {
+			UprootObjectByExplosion(blast.fPower, pEntity, pObject, position);
+			DamageStaticObject(fMagnitude, blast.fRadius, pEntity, pObject);
+		} else {
+			pEntity->SetIsStatic(false);
+			pEntity->AddToMovingList();
+		}
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, const Blast &blast)
 {
@@ -264,18 +279,9 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, cons
 			continue;
 		CWeapon::BlowUpExplosiveThings(pEntity);
 		CPed *pPed = (CPed *)pEntity;
-		CObject *pObject = (CObject *)pEntity;
 		if(!CanExplosionHit(pEntity, pPed))
 			continue;
-		if(pEntity->GetIsStatic()) {
-			if(pEntity->IsObject()) {
-				UprootObjectByExplosion(blast.fPower, pEntity, pObject, position);
-				DamageStaticObject(fMagnitude, blast.fRadius, pEntity, pObject);
-			} else {
-				pEntity->SetIsStatic(false);
-				pEntity->AddToMovingList();
-			}
-		}
+		ShakeStaticEntityLoose(pEntity, position, fMagnitude, blast);
 		if(!pEntity->GetIsStatic()) {
 			float fDamageMultiplier = Min((blast.fRadius - fMagnitude) * 2.0f / blast.fRadius, 1.0f);
 			CVector vecForceDir =
