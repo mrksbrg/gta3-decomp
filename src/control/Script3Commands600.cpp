@@ -82,16 +82,10 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		CollectParameters(&m_nIp, 5);
 		float infX = *(float*)&ScriptParams[1];
 		float supX = *(float*)&ScriptParams[3];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[1];
-		}
+		SwapBoundsIfReversed(infX, supX, 3, 1);
 		float infY = *(float*)&ScriptParams[2];
 		float supY = *(float*)&ScriptParams[4];
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[2];
-		}
+		SwapBoundsIfReversed(infY, supY, 4, 2);
 		CVector pos;
 		pos.x = (infX + supX) / 2;
 		pos.y = (infY + supY) / 2;
@@ -209,16 +203,10 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		CollectParameters(&m_nIp, 5);
 		float infX = *(float*)&ScriptParams[1];
 		float supX = *(float*)&ScriptParams[3];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[1];
-		}
+		SwapBoundsIfReversed(infX, supX, 3, 1);
 		float infY = *(float*)&ScriptParams[2];
 		float supY = *(float*)&ScriptParams[4];
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[2];
-		}
+		SwapBoundsIfReversed(infY, supY, 4, 2);
 		CVector pos;
 		pos.x = (infX + supX) / 2;
 		pos.y = (infY + supY) / 2;
@@ -249,16 +237,10 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		CollectParameters(&m_nIp, 5);
 		float infX = *(float*)&ScriptParams[1];
 		float supX = *(float*)&ScriptParams[3];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[1];
-		}
+		SwapBoundsIfReversed(infX, supX, 3, 1);
 		float infY = *(float*)&ScriptParams[2];
 		float supY = *(float*)&ScriptParams[4];
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[2];
-		}
+		SwapBoundsIfReversed(infY, supY, 4, 2);
 		CVector pos;
 		pos.x = (infX + supX) / 2;
 		pos.y = (infY + supY) / 2;
@@ -495,16 +477,10 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		CollectParameters(&m_nIp, 5);
 		float infX = *(float*)&ScriptParams[1];
 		float supX = *(float*)&ScriptParams[3];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[1];
-		}
+		SwapBoundsIfReversed(infX, supX, 3, 1);
 		float infY = *(float*)&ScriptParams[2];
 		float supY = *(float*)&ScriptParams[4];
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[2];
-		}
+		SwapBoundsIfReversed(infY, supY, 4, 2);
 		CVector pos;
 		pos.x = (infX + supX) / 2;
 		pos.y = (infY + supY) / 2;
