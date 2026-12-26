@@ -326,6 +326,23 @@ FindSmokePosition(const CColPoint &point, const CVector *fireSource, const CVect
 	return smokePos;
 }
 
+static void
+HitBuildingOrObject(CEntity *victim, CColPoint &point, const CVector *fireSource, const CVector2D &shootRot)
+{
+	AddSparks(point);
+
+	CVector smokePos = FindSmokePosition(point, fireSource, shootRot);
+
+	MoveSmokeABit(smokePos);
+
+	CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+
+	if ( victim->IsObject() )
+	{
+		PushObjectWithShot(victim, point);
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -433,18 +450,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				case ENTITY_TYPE_BUILDING:
 				case ENTITY_TYPE_OBJECT:
 				{
-					AddSparks(point);
-
-					CVector smokePos = FindSmokePosition(point, fireSource, shootRot);
-
-					MoveSmokeABit(smokePos);
-
-					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
-
-					if ( victim->IsObject() )
-					{
-						PushObjectWithShot(victim, point);
-					}
+					HitBuildingOrObject(victim, point, fireSource, shootRot);
 
 					break;
 				}
