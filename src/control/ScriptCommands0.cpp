@@ -200,6 +200,14 @@ int8 CRunningScript::IsIntVarEqualToNumber()
 	return 0;
 }
 
+int8 CRunningScript::IsIntVarEqualToIntVar()
+{
+	int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+	int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+	UpdateCompareFlag(*ptr1 == *ptr2);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -518,12 +526,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_INT_VAR_EQUAL_TO_INT_VAR:
-	{
-		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*ptr1 == *ptr2);
-		return 0;
-	}
+		return IsIntVarEqualToIntVar();
 	case COMMAND_IS_INT_VAR_EQUAL_TO_INT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
