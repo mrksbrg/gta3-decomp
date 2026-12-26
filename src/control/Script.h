@@ -331,6 +331,7 @@ public:
 
 	int8 ProcessCommands0To99(int32);
 	int8 CreatePlayer();
+	int8 GetPlayerCoordinates();
 	int8 ProcessCommands100To199(int32);
 	int8 ProcessCommands200To299(int32);
 	int8 ProcessCommands300To399(int32);

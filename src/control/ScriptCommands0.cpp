@@ -75,6 +75,19 @@ int8 CRunningScript::CreatePlayer()
 	return 0;
 }
 
+int8 CRunningScript::GetPlayerCoordinates()
+{
+	CVector pos;
+	CollectParameters(&m_nIp, 1);
+	if (CWorld::Players[ScriptParams[0]].m_pPed->bInVehicle)
+		pos = CWorld::Players[ScriptParams[0]].m_pPed->m_pMyVehicle->GetPosition();
+	else
+		pos = CWorld::Players[ScriptParams[0]].m_pPed->GetPosition();
+	*(CVector*)&ScriptParams[0] = pos;
+	StoreParameters(&m_nIp, 3);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -614,17 +627,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_CREATE_PLAYER:
 		return CreatePlayer();
 	case COMMAND_GET_PLAYER_COORDINATES:
-	{
-		CVector pos;
-		CollectParameters(&m_nIp, 1);
-		if (CWorld::Players[ScriptParams[0]].m_pPed->bInVehicle)
-			pos = CWorld::Players[ScriptParams[0]].m_pPed->m_pMyVehicle->GetPosition();
-		else
-			pos = CWorld::Players[ScriptParams[0]].m_pPed->GetPosition();
-		*(CVector*)&ScriptParams[0] = pos;
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetPlayerCoordinates();
 	case COMMAND_SET_PLAYER_COORDINATES:
 	{
 		CollectParameters(&m_nIp, 4);
