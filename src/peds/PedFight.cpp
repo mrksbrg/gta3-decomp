@@ -672,6 +672,28 @@ FindCurrentMove(CPed *ped, CAnimBlendAssociation *&currentAssoc)
 	}	return true;
 }
 
+static void
+StepOrWait(CPed *ped)
+{
+	if (ShouldStepAfterAttack(ped)
+#ifndef FIX_BUGS
+		&& CheckForPedsOnGroundToAttack(ped, nil) == 4) {
+#else
+		&& CheckForPedsOnGroundToAttack(ped, nil) == PED_IN_FRONT_OF_ATTACKER) {
+#endif
+		StepAfterAttack(ped);
+
+	} else if (ped->m_takeAStepAfterAttack) {
+		ped->EndFight(ENDFIGHT_FAST);
+
+	} else if (ped->m_curFightMove == FIGHTMOVE_IDLE) {
+		CheckIdleFight(ped);
+
+	} else {
+		WaitForNextMove(ped);
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -696,21 +718,7 @@ CPed::Fight(void)
 
 	} else if (m_fightButtonPressure != 0) {
 		AttackWithNextMove(this);
-	} else if (ShouldStepAfterAttack(this)
-#ifndef FIX_BUGS
-		&& CheckForPedsOnGroundToAttack(this, nil) == 4) {
-#else
-		&& CheckForPedsOnGroundToAttack(this, nil) == PED_IN_FRONT_OF_ATTACKER) {
-#endif
-		StepAfterAttack(this);
-
-	} else if (m_takeAStepAfterAttack) {
-		EndFight(ENDFIGHT_FAST);
-
-	} else if (m_curFightMove == FIGHTMOVE_IDLE) {
-		CheckIdleFight(this);
-
 	} else {
-		WaitForNextMove(this);
+		StepOrWait(this);
 	}
 }
