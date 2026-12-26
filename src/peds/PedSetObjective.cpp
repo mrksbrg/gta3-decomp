@@ -197,6 +197,12 @@ StartRouteObjective(CPed *ped, eObjective newObj, int16 routePoint, int16 routeT
 	}
 }
 
+static bool
+FollowsRouteAlready(CPed *ped, eObjective newObj, int16 routePoint, int16 routeType)
+{
+	return ped->m_objective == newObj && newObj == OBJECTIVE_FOLLOW_ROUTE && ped->m_routeLastPoint == routePoint && ped->m_routeType == routeType;
+}
+
 // Only used in 01E1: SET_CHAR_OBJ_FOLLOW_ROUTE opcode
 // IDA fails very badly in here, puts a fake loop and ignores SetFollowRoute call...
 void
@@ -210,7 +216,7 @@ CPed::SetObjective(eObjective newObj, int16 routePoint, int16 routeType)
 
 	SetObjectiveTimer(0);
 
-	if (m_objective == newObj && newObj == OBJECTIVE_FOLLOW_ROUTE && m_routeLastPoint == routePoint && m_routeType == routeType)
+	if (FollowsRouteAlready(this, newObj, routePoint, routeType))
 		return;
 
 	StartRouteObjective(this, newObj, routePoint, routeType);
