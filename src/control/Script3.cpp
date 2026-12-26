@@ -244,6 +244,16 @@ int8 CRunningScript::DrawLight()
 	return 0;
 }
 
+int8 CRunningScript::GetCarHealth()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	ScriptParams[0] = pVehicle->m_fHealth; // correct cast float to int
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -460,14 +470,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_GET_CHAR_HEALTH:
 		return GetCharHealth();
 	case COMMAND_GET_CAR_HEALTH:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		ScriptParams[0] = pVehicle->m_fHealth; // correct cast float to int
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetCarHealth();
 	case COMMAND_IS_CAR_ARMED_WITH_BOMB:
 		return IsCarArmedWithBomb();
 	case COMMAND_CHANGE_CAR_COLOUR:
