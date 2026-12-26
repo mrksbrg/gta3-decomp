@@ -443,16 +443,22 @@ PassOnMission(CPed *ped, CPed *collideWith, int &waitTime)
 	}
 }
 
+static bool
+TurnsAwayPeacefully(CPed *ped, CPed *collideWith)
+{
+	return collideWith->m_pedStats->m_fear <= 100 - ped->m_pedStats->m_temper
+#ifdef VC_PED_PORTS
+		|| collideWith->IsPlayer() || CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer
+#endif						
+		;
+}
+
 static void
 TurnAwayOrPunch(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heIsMissionChar)
 {
 	if (ped->m_pedStats != collideWith->m_pedStats) {
 
-		if (collideWith->m_pedStats->m_fear <= 100 - ped->m_pedStats->m_temper
-#ifdef VC_PED_PORTS
-			|| collideWith->IsPlayer() || CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer
-#endif						
-			) {
+		if (TurnsAwayPeacefully(ped, collideWith)) {
 
 			TurnAwayFromPed(ped, collideWith, posDiff);
 		} else {
