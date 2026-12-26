@@ -386,6 +386,36 @@ ShouldStepAfterAttack(CPed *ped)
 	return ped->m_takeAStepAfterAttack && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F;
 }
 
+static void
+FindTouchingNode(CPed *ped, CVector &touchingNodePos)
+{
+	switch (ped->m_curFightMove) {
+		case FIGHTMOVE_STDPUNCH:
+		case FIGHTMOVE_PUNCHHOOK:
+		case FIGHTMOVE_BODYBLOW:
+			ped->TransformToNode(touchingNodePos, PED_HANDR);
+			break;
+		case FIGHTMOVE_IDLE:
+		case FIGHTMOVE_SHUFFLE_F:
+			break;
+		case FIGHTMOVE_KNEE:
+			ped->TransformToNode(touchingNodePos, PED_LOWERLEGR);
+			break;
+		case FIGHTMOVE_HEADBUTT:
+			ped->TransformToNode(touchingNodePos, PED_HEAD);
+			break;
+		case FIGHTMOVE_PUNCHJAB:
+			ped->TransformToNode(touchingNodePos, PED_HANDL);
+			break;
+		case FIGHTMOVE_KICK:
+		case FIGHTMOVE_LONGKICK:
+		case FIGHTMOVE_ROUNDHOUSE:
+		case FIGHTMOVE_GROUNDKICK:
+			ped->TransformToNode(touchingNodePos, PED_FOOTR);
+			break;
+	}
+}
+
 static bool
 StrikesDuringMove(CPed *ped, float animTime, FightMove &curMove)
 {
@@ -393,31 +423,7 @@ StrikesDuringMove(CPed *ped, float animTime, FightMove &curMove)
 
 		CVector touchingNodePos(0.0f, 0.0f, 0.0f);
 
-		switch (ped->m_curFightMove) {
-			case FIGHTMOVE_STDPUNCH:
-			case FIGHTMOVE_PUNCHHOOK:
-			case FIGHTMOVE_BODYBLOW:
-				ped->TransformToNode(touchingNodePos, PED_HANDR);
-				break;
-			case FIGHTMOVE_IDLE:
-			case FIGHTMOVE_SHUFFLE_F:
-				break;
-			case FIGHTMOVE_KNEE:
-				ped->TransformToNode(touchingNodePos, PED_LOWERLEGR);
-				break;
-			case FIGHTMOVE_HEADBUTT:
-				ped->TransformToNode(touchingNodePos, PED_HEAD);
-				break;
-			case FIGHTMOVE_PUNCHJAB:
-				ped->TransformToNode(touchingNodePos, PED_HANDL);
-				break;
-			case FIGHTMOVE_KICK:
-			case FIGHTMOVE_LONGKICK:
-			case FIGHTMOVE_ROUNDHOUSE:
-			case FIGHTMOVE_GROUNDKICK:
-				ped->TransformToNode(touchingNodePos, PED_FOOTR);
-				break;
-		}
+		FindTouchingNode(ped, touchingNodePos);
 
 		ReachForward(ped, touchingNodePos);
 		ped->FightStrike(touchingNodePos);
