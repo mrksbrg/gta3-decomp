@@ -342,6 +342,7 @@ public:
 	int8 DivFloatVarByVal();
 	int8 IsIntVarGreaterThanIntVar();
 	int8 IsFloatVarGreaterThanNumber();
+	int8 IsNumberGreaterThanFloatVar();
 	int8 ProcessCommands100To199(int32);
 	int8 ProcessCommands200To299(int32);
 	int8 ProcessCommands300To399(int32);
