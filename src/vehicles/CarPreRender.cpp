@@ -520,6 +520,17 @@ ShowTailLightsFromBehind(CAutomobile *car, const CVector &lightL, const CVector 
 }
 
 static void
+FindAlarmState(CAutomobile *car, bool &alarmOn, bool &alarmOff)
+{
+	if(car->IsAlarmOn()){
+		if(CTimer::GetTimeInMilliseconds() & 0x100)
+			alarmOn = true;
+		else
+			alarmOff = true;
+	}
+}
+
+static void
 ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 {
 	// Process lights
@@ -530,12 +541,7 @@ ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 	// Actually render the lights
 	bool alarmOn = false;
 	bool alarmOff = false;
-	if(car->IsAlarmOn()){
-		if(CTimer::GetTimeInMilliseconds() & 0x100)
-			alarmOn = true;
-		else
-			alarmOff = true;
-	}
+	FindAlarmState(car, alarmOn, alarmOff);
 	if(AreLightsVisible(car, alarmOn, alarmOff)){
 		CVector lookVector = car->GetPosition() - TheCamera.GetPosition();
 		float camDist = lookVector.Magnitude();
