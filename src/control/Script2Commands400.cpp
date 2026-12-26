@@ -117,6 +117,16 @@ int8 CRunningScript::SetCharObjWaitOnFoot()
 	return 0;
 }
 
+int8 CRunningScript::GetObjectCoordinates()
+{
+	CollectParameters(&m_nIp, 1);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	*(CVector*)&ScriptParams[0] = pObject->GetPosition();
+	StoreParameters(&m_nIp, 3);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -296,14 +306,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	/* Not implemented */
 	//case COMMAND_SET_CURRENT_CAR_WEAPON:
 	case COMMAND_GET_OBJECT_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 1);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		*(CVector*)&ScriptParams[0] = pObject->GetPosition();
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetObjectCoordinates();
 	case COMMAND_SET_OBJECT_COORDINATES:
 	{
 		CollectParameters(&m_nIp, 4);

@@ -371,6 +371,7 @@ public:
 	int8 SetCharObjLeaveCar();
 	int8 SetCharObjEnterCarAsPassenger();
 	int8 SetCharObjWaitOnFoot();
+	int8 GetObjectCoordinates();
 	int8 ProcessCommands500To599(int32);
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);
