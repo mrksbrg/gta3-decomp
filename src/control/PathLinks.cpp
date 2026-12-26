@@ -490,23 +490,30 @@ LinkNodesOfSegment(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathi
 	}
 }
 
+// A new node, and how many nodes there were before the new ones
+struct AddedNode
+{
+	int i;
+	int oldNumPathNodes;
+};
+
 static void
-LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, int oldNumPathNodes, int i)
+LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, const AddedNode &node)
 {
 	int j;
 	int iseg;
 	int istart;
 
 	// Find i inside path segment
-	iseg = FindIndexInSegment(paths, oldNumPathNodes, i);
+	iseg = FindIndexInSegment(paths, node.oldNumPathNodes, node.i);
 
-	istart = 12 * paths->m_mapObjects[paths->m_pathNodes[i].objectIndex]->GetModelIndex();
+	istart = 12 * paths->m_mapObjects[paths->m_pathNodes[node.i].objectIndex]->GetModelIndex();
 	// Add links to other internal nodes
-	for(j = Max(oldNumPathNodes, i-12); j < Min(paths->m_numPathNodes, i+12); j++){
-		if(!AreInSameObject(paths, i, j) || i == j)
+	for(j = Max(node.oldNumPathNodes, node.i-12); j < Min(paths->m_numPathNodes, node.i+12); j++){
+		if(!AreInSameObject(paths, node.i, j) || node.i == j)
 			continue;
 		// N.B.: in every path segment, the externals have to be at the end
-		LinkNodesOfSegment(paths, type, objectpathinfo, { i, j, iseg, istart });
+		LinkNodesOfSegment(paths, type, objectpathinfo, { node.i, j, iseg, istart });
 	}
 }
 
@@ -644,7 +651,7 @@ LinkAddedNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, CPathInfoForO
 		// See if node connects to external nodes
 		LinkToExternalNodes(paths, type, tempnodes, i);
 
-		LinkToInternalNodes(paths, type, objectpathinfo, oldNumPathNodes, i);
+		LinkToInternalNodes(paths, type, objectpathinfo, { i, oldNumPathNodes });
 	}
 }
 
