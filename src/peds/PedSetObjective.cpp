@@ -239,6 +239,21 @@ GuardSpot(CPed *ped, const CVector &dest)
 	ped->SetMoveState(PEDMOVE_STILL);
 }
 
+static bool
+GoesThereAlready(CPed *ped, eObjective newObj, const CVector &dest)
+{
+	if (ped->m_objective == newObj) {
+		if (LeadsToArea(newObj)) {
+			if (ped->m_nextRoutePointPos == dest)
+				return true;
+		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
+			if (ped->m_vecSeekPosEx == dest)
+				return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest)
 {
@@ -249,15 +264,8 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 		return;
 
 	SetObjectiveTimer(0);
-	if (m_objective == newObj) {
-		if (LeadsToArea(newObj)) {
-			if (m_nextRoutePointPos == dest)
-				return;
-		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
-			if (m_vecSeekPosEx == dest)
-				return;
-		}
-	}
+	if (GoesThereAlready(this, newObj, dest))
+		return;
 
 #ifdef VC_PED_PORTS
 	ClearPointGunAt();
