@@ -328,15 +328,21 @@ SeekOrLeaveSolicitedCar(CPed *ped)
 }
 
 static void
+GiveUpVehicle(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->RestorePreviousState();
+	if (ped->IsPedInControl())
+		ped->m_pMyVehicle = nil;
+}
+
+static void
 SolicitVehicle(CPed *ped)
 {
 	if (ped->m_carInObjective) {
 		SeekOrLeaveSolicitedCar(ped);
 	} else {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 	}
 }
 
@@ -555,10 +561,7 @@ static bool
 GivesUpRide(CPed *ped)
 {
 	if (!ped->bInVehicle && ped->m_carInObjective->m_nNumPassengers >= ped->m_carInObjective->m_nNumMaxPassengers) {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 
 		return true;
 	}
@@ -643,10 +646,7 @@ GoToIceCreamVan(CPed *ped)
 		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_BUY_ICECREAM)
 			ped->SetSeekCar(ped->m_carInObjective, 0);
 	} else {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 	}
 }
 

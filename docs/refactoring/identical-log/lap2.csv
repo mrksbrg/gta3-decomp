@@ -2830,3 +2830,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,RepeatAttackAnim,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,P,CPhysical::ApplyCollisionAlt,src/entities/PhysicalWallImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalWallImpact.cpp: CPhysical::ApplyCollisionAlt differs; CPhysical::ApplyCollisionAlt is gone
 2026-12-26,,E,SeekOrLeaveSolicitedCar,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,D,SolicitVehicle,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
