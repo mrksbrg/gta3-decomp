@@ -623,6 +623,26 @@ IsDoneWithTarget(CPed *ped)
 	return false;
 }
 
+// How far the weapon reaches, and how far away the target is
+struct TargetDistances
+{
+	float wepRange;
+	float distWithTargetSc;
+};
+
+static bool
+GetsCloserToTarget(CPed *ped, bool killPlayerInNoPoliceZone, const TargetDistances &distances, float maxDistToKeep)
+{
+	if (CanFollowTarget(ped, killPlayerInNoPoliceZone)) {
+		if (ShouldGetCloserToTarget(ped, distances.wepRange, distances.distWithTargetSc)) {
+
+			CloseInOnTarget(ped, distances.wepRange, distances.distWithTargetSc, maxDistToKeep);
+			return true;
+		}
+	}
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -679,13 +699,8 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 	LookAtTarget(this);
 	if (ArrestsPlayer(this, distWithTargetSc))
 		return false;
-	if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
-		if (ShouldGetCloserToTarget(this, wepRange, distWithTargetSc)) {
-
-			CloseInOnTarget(this, wepRange, distWithTargetSc, maxDistToKeep);
-			return true;
-		}
-	}
+	if (GetsCloserToTarget(this, killPlayerInNoPoliceZone, { wepRange, distWithTargetSc }, maxDistToKeep))
+		return true;
 	if (AttackOrFindBetterPlace(this, { wepInfo, wepRange, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone }))
 		return true;
 
