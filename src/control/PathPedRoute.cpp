@@ -282,6 +282,25 @@ IsWithinLength(const float fBoundMinY, const float fBoundMaxY, float fDotProduct
 	return fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct;
 }
 
+// How far the thing reaches that stands in the way
+struct BlockedBox
+{
+	float fBoundMinY;
+	float fBoundMaxY;
+	float fBoundMaxX;
+};
+
+static void
+BlockNodeUnderEntity(CEntity *pEntity, const CVector2D &point, const BlockedBox &box, CPedPathNode &node)
+{
+	if (!(box.fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))))
+		return;
+
+	float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
+	if (IsWithinLength(box.fBoundMinY, box.fBoundMaxY, fDotProduct))
+		node.bBlockade = true;
+}
+
 void 
 CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
@@ -304,12 +323,7 @@ CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *p
 
 			const float pointY = y * 0.7f + fDistanceY;
 			CVector2D point(pointX, pointY);
-			if (!(fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))))
-				continue;
-
-			float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
-			if (IsWithinLength(fBoundMinY, fBoundMaxY, fDotProduct))
-				pathNodes[x][y].bBlockade = true;
+			BlockNodeUnderEntity(pEntity, point, { fBoundMinY, fBoundMaxY, fBoundMaxX }, pathNodes[x][y]);
 		}
 	}
 }
