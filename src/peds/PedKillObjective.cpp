@@ -516,20 +516,28 @@ FindsBetterPlace(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool ki
 	return false;
 }
 
+static bool
+CannotStartToKill(CPed *ped)
+{
+	if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && ped->InVehicle()) {
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+		return true;
+	}
+	if (!ped->m_pedInObjective || ped->m_pedInObjective->DyingOrDead()) {
+		ped->ClearLookFlag();
+		ped->bObjectiveCompleted = true;
+		ped->SetMoveAnim();
+		return true;
+	}
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
 	bool killPlayerInNoPoliceZone = false;
-	if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && InVehicle()) {
-		SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
+	if (CannotStartToKill(this))
 		return true;
-	}
-	if (!m_pedInObjective || m_pedInObjective->DyingOrDead()) {
-		ClearLookFlag();
-		bObjectiveCompleted = true;
-		SetMoveAnim();
-		return true;
-	}
 	if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
 		killPlayerInNoPoliceZone = true;
 

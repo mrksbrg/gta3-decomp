@@ -3006,3 +3006,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
 2026-12-26,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs; PassOrStepAside is new
+2026-12-26,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedKillObjective.cpp: CPed::KillOnFoot differs; CPed::KillOnFoot is gone
