@@ -158,13 +158,9 @@ SearchStart(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedPath
 }
 
 static void
-FindNodeInOtherRow(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, CPedPathNode *&pPathNode)
+FindDiagonalNode(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, CPedPathNode *&pPathNode)
 {
-	if (nodeIdY > 0 && pathNodes[nodeIdX][nodeIdY - 1].id + 5 == pPathNode->id) 
-		pPathNode = &pathNodes[nodeIdX][nodeIdY - 1];
-	else if (nodeIdY > 39 && pathNodes[nodeIdX][nodeIdY + 1].id + 5 == pPathNode->id) 
-		pPathNode = &pathNodes[nodeIdX][nodeIdY + 1];
-	else if (HasNodeBelowLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id)
+	if (HasNodeBelowLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id)
 		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY - 1];
 	else if (HasNodeAboveLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY + 1].id + 7 == pPathNode->id)
 		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY + 1];
@@ -172,6 +168,17 @@ FindNodeInOtherRow(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, C
 		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY - 1];
 	else if (HasNodeAboveRight(nodeIdX, nodeIdY) && pathNodes[nodeIdX + 1][nodeIdY + 1].id + 7 == pPathNode->id)
 		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY + 1];
+}
+
+static void
+FindNodeInOtherRow(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, CPedPathNode *&pPathNode)
+{
+	if (nodeIdY > 0 && pathNodes[nodeIdX][nodeIdY - 1].id + 5 == pPathNode->id) 
+		pPathNode = &pathNodes[nodeIdX][nodeIdY - 1];
+	else if (nodeIdY > 39 && pathNodes[nodeIdX][nodeIdY + 1].id + 5 == pPathNode->id) 
+		pPathNode = &pathNodes[nodeIdX][nodeIdY + 1];
+	else
+		FindDiagonalNode(pathNodes, nodeIdX, nodeIdY, pPathNode);
 }
 
 static void
