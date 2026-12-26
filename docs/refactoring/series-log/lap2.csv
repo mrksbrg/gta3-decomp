@@ -589,3 +589,4 @@ lap2-587,src/peds/PedCarObjective.cpp,smell smell CPed::EnterCarAsDriver has a b
 lap2-588,src/peds/PedHitByCar.cpp,smell smell AngerGangOfVictim has a complex conditional,2026-12-26 09:50,a42c4ad035,9.09,1,2026-12-26 09:50,eed4fbae2c,9.84,kept
 lap2-589,src/peds/PedSetObjective.cpp,smell smell CPed::SetObjective is a complex method,2026-12-26 09:51,104545c2f9,8.33,1,2026-12-26 09:51,ae6bfd450a,8.33,undone
 lap2-590,src/renderer/Fluff.cpp,smell smell CMovingThings::Update has a bumpy road,2026-12-26 09:58,7325ae9fca,9.68,4,2026-12-26 09:58,c739312bd7,10.0,kept
+lap2-591,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup has a bumpy road,2026-12-26 09:59,9e17f91869,9.84,,,,,open
