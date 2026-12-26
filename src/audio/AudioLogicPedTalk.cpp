@@ -178,31 +178,23 @@ cAudioManager::GetArmyTalkSfx(uint16 sound)
 	return (SFX_ARMY_VOICE_2_CHASE_1 - SFX_ARMY_VOICE_1_CHASE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
+static const tPedPhrase aMedicPhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_MEDIC_VOICE_1_GUN_PANIC_1, 5 },
+	{ SOUND_PED_CAR_JACKED, SFX_MEDIC_VOICE_1_CARJACKED_1, 5 },
+	{ SOUND_PED_HEALING, SFX_MEDIC_VOICE_1_AT_VICTIM_1, 12 },
+	{ SOUND_PED_LEAVE_VEHICLE, SFX_MEDIC_VOICE_1_GET_OUT_VAN_CHAT_1, 9 },
+	{ SOUND_PED_FLEE_RUN, SFX_MEDIC_VOICE_1_RUN_FROM_FIGHT_1, 6 },
+};
+
 uint32
 cAudioManager::GetMedicTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_MEDIC_VOICE_1_GUN_PANIC_1, 5);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_MEDIC_VOICE_1_CARJACKED_1, 5);
-		break;
-	case SOUND_PED_HEALING:
-		GetPhrase(sfx, lastSfx, SFX_MEDIC_VOICE_1_AT_VICTIM_1, 12);
-		break;
-	case SOUND_PED_LEAVE_VEHICLE:
-		GetPhrase(sfx, lastSfx, SFX_MEDIC_VOICE_1_GET_OUT_VAN_CHAT_1, 9);
-		break;
-	case SOUND_PED_FLEE_RUN:
-		GetPhrase(sfx, lastSfx, SFX_MEDIC_VOICE_1_RUN_FROM_FIGHT_1, 6);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aMedicPhrases, ARRAY_SIZE(aMedicPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
+	uint32 sfx = PickSample(this, *phrase, lastSfx);
 	return (SFX_MEDIC_VOICE_2_GUN_PANIC_1 - SFX_MEDIC_VOICE_1_GUN_PANIC_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
