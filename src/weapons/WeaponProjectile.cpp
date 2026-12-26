@@ -89,6 +89,14 @@ HandleBlockedProjectile(CWeapon *weapon, CEntity *shooter, CVector *fireSource, 
 	}
 }
 
+static void
+StartInFrontOfShooter(CEntity *shooter, CVector *fireSource)
+{
+	float dot = DotProduct(*fireSource-shooter->GetPosition(), shooter->GetForward());
+	if ( dot < 0.3f )
+		*fireSource += (0.3f-dot) * shooter->GetForward();
+}
+
 bool
 CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 {
@@ -118,10 +126,7 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 	}
 	else
 	{
-		float dot = DotProduct(*fireSource-shooter->GetPosition(), shooter->GetForward());
-
-		if ( dot < 0.3f )
-			*fireSource += (0.3f-dot) * shooter->GetForward();
+		StartInFrontOfShooter(shooter, fireSource);
 
 		target = *fireSource;
 
