@@ -48,6 +48,35 @@ AddConnectionColour(CPathFind *paths, uint32 &col, int i, int j)
 		col += 0xFF000000;
 }
 
+static void
+DisplayCarPaths(CPathFind *paths, const CVector &pos, float maxDist)
+{
+	int i, j, k;
+
+	for(i = 0; i < paths->m_numCarPathNodes; i++){
+		if((paths->m_pathNodes[i].GetPosition() - pos).MagnitudeSqr() > SQR(maxDist))
+			continue;
+
+		CVector n1 = paths->m_pathNodes[i].GetPosition();
+		n1.z += 0.3f;
+
+		// Draw node itself
+		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
+			n1.x, n1.y, n1.z + 1.0f,
+			0xFFFFFFFF, 0xFFFFFFFF);
+
+		for(j = 0; j < paths->m_pathNodes[i].numLinks; j++){
+			k = paths->ConnectedNode(paths->m_pathNodes[i].firstLink + j);
+			CVector n2 = paths->m_pathNodes[k].GetPosition();
+			n2.z += 0.3f;
+			// Draw links to neighbours
+			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
+				n2.x, n2.y, n2.z,
+				0xFFFFFFFF, 0xFFFFFFFF);
+		}
+	}
+}
+
 void
 CPathFind::DisplayPathData(void)
 {
@@ -60,28 +89,7 @@ CPathFind::DisplayPathData(void)
 
 	// Render car path nodes
 	if(gbShowCarPaths)
-	for(i = 0; i < m_numCarPathNodes; i++){
-		if((m_pathNodes[i].GetPosition() - pos).MagnitudeSqr() > SQR(maxDist))
-			continue;
-
-		CVector n1 = m_pathNodes[i].GetPosition();
-		n1.z += 0.3f;
-
-		// Draw node itself
-		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-			n1.x, n1.y, n1.z + 1.0f,
-			0xFFFFFFFF, 0xFFFFFFFF);
-
-		for(j = 0; j < m_pathNodes[i].numLinks; j++){
-			k = ConnectedNode(m_pathNodes[i].firstLink + j);
-			CVector n2 = m_pathNodes[k].GetPosition();
-			n2.z += 0.3f;
-			// Draw links to neighbours
-			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-				n2.x, n2.y, n2.z,
-				0xFFFFFFFF, 0xFFFFFFFF);
-		}
-	}
+		DisplayCarPaths(this, pos, maxDist);
 
 	// Render car path nodes
 	if(gbShowCarPathsLinks)
