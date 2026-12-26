@@ -397,6 +397,7 @@ public:
 	int8 IsPlayerInTaxi();
 	int8 GetCarSpeed();
 	int8 LoadCutscene();
+	int8 LoadSpecialModel();
 	int8 ProcessCommands800To899(int32);
 	int8 ProcessCommands900To999(int32);
 	int8 ProcessCommands1000To1099(int32);

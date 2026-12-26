@@ -107,6 +107,16 @@ int8 CRunningScript::LoadCutscene()
 	return 0;
 }
 
+int8 CRunningScript::LoadSpecialModel()
+{
+	CollectParameters(&m_nIp, 1);
+	char name[KEY_LENGTH_IN_SCRIPT];
+	ReadLowerCaseName(this, name);
+	CStreaming::RequestSpecialModel(ScriptParams[0], name, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
+	m_nIp += KEY_LENGTH_IN_SCRIPT;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -596,14 +606,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_LOAD_SPECIAL_MODEL:
-	{
-		CollectParameters(&m_nIp, 1);
-		char name[KEY_LENGTH_IN_SCRIPT];
-		ReadLowerCaseName(this, name);
-		CStreaming::RequestSpecialModel(ScriptParams[0], name, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		return 0;
-	}
+		return LoadSpecialModel();
 	case COMMAND_CREATE_CUTSCENE_HEAD:
 	{
 		CollectParameters(&m_nIp, 2);
