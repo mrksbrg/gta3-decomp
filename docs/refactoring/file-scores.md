@@ -2,7 +2,8 @@
 
 Written by `tools/refactoring/ready.py` from `function-scores.csv`. Tested: faults on lines that a run
 executes. Noticed: the replay differed. The replays here did not compare pictures, so faults that only
-change a drawing count as not noticed.
+change a drawing count as not noticed. Nor did they compare the third file beside a trace
+(`<trace>.state.csv`, since 2026-12-26), which only the rounds do: so all scores are measured alike.
 
 96 files, 15491 faults tested, 9233 noticed (59%), 34 files under 50%.
 

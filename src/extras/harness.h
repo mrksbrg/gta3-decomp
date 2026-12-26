@@ -61,6 +61,9 @@
 //                          first difference ("# diverged at frame N"); for mutation testing
 //   -harness-fill=N       new objects get memory filled with the byte N instead of 0, to find
 //                          fields that the game reads and never sets
+//   -harness-state        also write <trace>.state.csv: a hash per frame of what the trace
+//                         does not hold (35 kinds: shadows, pickups, garages, peds' timers, ...)
+//   -harness-state=FROM:TO  the same, and every field by its name for these frames
 //   -harness-detail        also write <trace>.detail.txt: scripts, changed script
 //                          variables and vehicle fields per frame, for diagnosis
 

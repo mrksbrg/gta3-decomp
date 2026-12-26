@@ -410,8 +410,8 @@ def main():
         if reason and untested:
             print("nothing else protects this split: keep the functions together, or test the file first")
             return 1
-        if reason and unready and a.recipe in ("C", "E") and not by_lines() and not other_order():
-            against = putback.problems(files) if a.recipe == "E" else []
+        if reason and unready and a.recipe in ("C", "E", "P") and not by_lines() and not other_order():
+            against = putback.problems(files, recipe=a.recipe) if a.recipe != "C" else []
             try:
                 back = "" if against else putback.check(cc, "HEAD", putback.of_working_tree(files))
             except identical.Refused as e:

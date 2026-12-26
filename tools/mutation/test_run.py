@@ -405,6 +405,24 @@ class PauseFromTheCommandLine(unittest.TestCase):
                 self.assertEqual(code, night.main() or 0)
             self.assertEqual([{"owner": 7}], asked)
 
+    def test_a_pause_from_a_shell_names_the_program_behind_it(self):
+        """2026-12-26: without --for a pause ended after an hour, beside the last games of a check."""
+        import night
+        chain = {9: (8, "python.exe"), 8: (7, "bash.exe"), 7: (6, "cmd.exe"), 6: (5, "editor.exe"), 5: (4, "explorer.exe")}
+        self.assertEqual(night.who_asks(chain, 9), 6)
+        self.assertIsNone(night.who_asks({**chain, 6: (5, "powershell.exe")}, 9))  # by hand, from a console of its own
+        self.assertIsNone(night.who_asks({9: (8, "python.exe"), 8: (9, "bash.exe")}, 9))
+        self.assertIsNone(night.who_asks({9: (8, "python.exe")}, 9))  # its shell has ended already
+        for found, asks in ((chain, [{"owner": 6}]), ({}, [])):
+            asked = []
+            with mock.patch.object(night, "pause", lambda tree, **k: asked.append(k) or True), mock.patch.object(sys, "argv", ["night.py", "--pause"]), \
+                    mock.patch.object(night, "processes", lambda: found), mock.patch.object(night.os, "getpid", lambda: 9), mock.patch.object(sys, "stderr"):
+                if asks:
+                    self.assertEqual(0, night.main())
+                else:
+                    self.assertRaises(SystemExit, night.main)
+            self.assertEqual(asks, asked)
+
 
 if __name__ == "__main__":
     unittest.main(warnings="ignore")

@@ -140,7 +140,8 @@ def file_table(rows):
     lines = ["# Planted faults per file", "",
              "Written by `tools/refactoring/ready.py` from `function-scores.csv`. Tested: faults on lines that a run",
              "executes. Noticed: the replay differed. The replays here did not compare pictures, so faults that only",
-             "change a drawing count as not noticed.", "",
+             "change a drawing count as not noticed. Nor did they compare the third file beside a trace",
+             "(`<trace>.state.csv`, since 2026-12-26), which only the rounds do: so all scores are measured alike.", "",
              "%d files, %d faults tested, %d noticed (%d%%), %d files under %d%%." % (len(files), tested, noticed, 100 * noticed // max(tested, 1), low, 100 * FILE_BAR), "",
              "| File | Tested | Noticed | Share |", "| --- | ---: | ---: | ---: |"]
     lines += ["| %s | %d | %d | %d%% |" % (f, n, k, 100 * k // n) for f, (n, k) in sorted(files.items(), key=lambda x: (x[1][1] / x[1][0], x[0]))]

@@ -42,6 +42,8 @@ follow from the lines around them, run by run:
     executes the new one that stands at its place, also inside a helper and under another text:
     `Walk(x, y1, y2)` for five loops. If it can stand at several places, only what they share counts,
     and each of the old statements that it replaces has to be executed by some run
+  - `return true;` or another jump alone behind `if(Helper(x))`: executed by the runs that execute a
+    `return true;` of the helper, if it is static and called at no other place
   - a whole case that became a member function (Recipe C, compared word by word by cases.py): a line is
     executed by the runs that executed the line it was. So is a jump that is alone on its line, `return true;` for
     `break;` or `return false;` for `return;`, if the one it stands for was alone on its line, too
@@ -82,6 +84,7 @@ import copies  # noqa: E402
 import cppscan  # noqa: E402
 import enums  # noqa: E402
 import guard  # noqa: E402
+import randoms  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
 import splits  # noqa: E402
@@ -907,6 +910,22 @@ def moved_blocks(fs, changed, seen, state):
     return out
 
 
+def without_starts(rel, before, after, fs, changed):
+    """(fs, changed) without the declarations whose constant start value a helper took along, if starts.py allows
+    that; None if there are none. All other lines stay where they are."""
+    import logic
+    import starts
+    values = functools.lru_cache(None)(lambda name, k: logic.takes_a_value(name, k, None))
+    less = starts.without(before, after, values, rel, functools.lru_cache(None)(lambda name: starts.bodies(name, None)))
+    if less == (before, after):
+        return None
+    sides = []
+    for text, new, functions in zip((before, after), less, (fs, changed)):
+        rows = [("" if a != b and FREE.fullmatch(b.strip()) else b) for a, b in zip(text.split("\n"), new.split("\n"))]
+        sides.append([f._replace(text="\n".join(rows[f.start - 1:f.start - 1 + f.text.count("\n") + 1])) for f in functions])
+    return sides
+
+
 def signature(function):
     """The types of the parameters, or None if they cannot be read."""
     try:
@@ -994,7 +1013,13 @@ def carry(rel, before, after, state, source=None):
             trees[g.name] = Parser(compiled_text(seen[id(g)].text, rel), g.start).body()
         except (Unreadable, ValueError, StopIteration, IndexError) as e:
             problems[g.name] = "its statements cannot be read (%s)" % e
-    moved = {n: k for n, k in moved_blocks(fs, changed, seen, state).items() if k.runs}
+    moved = moved_blocks(fs, changed, seen, state)
+    if any(g.name not in old for g in changed):
+        bare = without_starts(rel, before, after, fs, changed)
+        if bare:
+            members = {id(g): g if g.name in old else g._replace(text=as_member(g, [x.text for x in bare[1]])) for g in bare[1]}
+            moved = {**moved_blocks(bare[0], bare[1], members, state), **moved}
+    moved = {n: k for n, k in moved.items() if k.runs}
     known.update(moved)
     heads = {}
     for g in changed:
@@ -1037,6 +1062,14 @@ def carry(rel, before, after, state, source=None):
         settle(trees, known, calls)
     first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, {})
     # the conditions of which it is known which way they went, for the functions that were there before
+    answers = {}
+    for _ in range(3):  # a helper may pass on the answer of another one
+        answers_now = answered(after, trees, {**out, **first[0]})
+        if all(runs <= first[0].get(l, NOTHING).runs for l, runs in answers_now.items()):
+            break
+        answers = {l: answers.get(l, frozenset()) | answers_now.get(l, frozenset()) for l in set(answers) | set(answers_now)}
+        settle(trees, known, calls, answers)
+        first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, answers)
     went = {g.name: ways.once(old[g.name], g, state) for g in changed if g.name in old and count[g.name] == 1} if source == rel else {}
     missing = source == rel and any(not l.runs and l.why != UNCLEAR for l in first[1])
     if missing or any(went.values()):
@@ -1048,7 +1081,7 @@ def carry(rel, before, after, state, source=None):
         for name, conditions_ in went.items():
             for l, runs in ways.jumps(trees[name], conditions_).items() if conditions_ and name in trees else ():
                 more[l] = more.get(l, frozenset()) | runs
-        for l, runs in whole_case(before, after, changed, old, state).items():
+        for l, runs in [*whole_case(before, after, changed, old, state).items(), *answers.items()]:
             more[l] = more.get(l, frozenset()) | runs
         if more:
             settle(trees, known, calls, more)
@@ -1061,6 +1094,31 @@ def carry(rel, before, after, state, source=None):
             if l in out:
                 out[l] = out[l]._replace(ways=w)
     return out, first[1]
+
+
+def answered(after, trees, known):
+    """{line: runs} for the only line, a jump, behind `if(Helper(x))` or `if(!Helper(x))`: a run that executed a `return true;`
+    (or `return false;`) of the helper went that way. Only for a static function that this one place calls, so the text of
+    the jump may stand as often as it likes. `known`: {line of `after`: Known}."""
+    text, out = cppscan.blank(after), {}
+    rows, there = text.split("\n"), collections.defaultdict(list)
+    for f in splits.functions(after):
+        there[f.name.split("::")[-1]].append(f)
+    for n in [n for tree in trees.values() for n in tree.walk()]:
+        m = re.match(r"if\s*\(\s*(!?)\s*(\w+)\s*\(", n.text) if n.kind == "if" else None
+        if not m or len(there[m.group(2)]) != 1 or not re.fullmatch(r"\s*\)\s*", n.text[randoms.closing(n.text, m.end()):]):
+            continue
+        helper, body = there[m.group(2)][0], n.parts[0].parts if n.parts[0].kind == "block" else n.parts[:1]
+        head = cppscan.blank(helper.text).split("{")[0]
+        if "::" in helper.name or not re.match(r"\s*(?:inline\s+)?static\s+(?:inline\s+)?bool\b", head) or len(re.findall(r"\b%s\b" % m.group(2), text)) != 2:
+            continue
+        if len(body) != 1 or body[0].kind != "simple" or not body[0].first == body[0].last > n.last or not JUMP_ALONE.fullmatch(rows[body[0].first - 1]):
+            continue
+        says = re.compile(r"[{}\s]*return\s+%s\s*;[{}\s]*" % ("false" if m.group(1) else "true"))
+        runs = frozenset().union(*[known.get(l, NOTHING).runs for l in range(helper.start, helper.end + 1) if says.fullmatch(rows[l - 1])])
+        if runs:
+            out[body[0].first] = runs
+    return out
 
 
 JUMP_ALONE = re.compile(r"[{}\s]*(?:break|return(?:\s+(?:true|false))?)\s*;[{}\s]*")
