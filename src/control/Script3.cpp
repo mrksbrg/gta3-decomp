@@ -281,6 +281,16 @@ int8 CRunningScript::SetPoliceIgnorePlayer()
 	return 0;
 }
 
+int8 CRunningScript::GetPlayerChar()
+{
+	CollectParameters(&m_nIp, 1);
+	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	ScriptParams[0] = CPools::GetPedPool()->GetIndex(pPed);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -293,14 +303,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_PLAYER_CHAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		ScriptParams[0] = CPools::GetPedPool()->GetIndex(pPed);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetPlayerChar();
 	case COMMAND_CANCEL_OVERRIDE_RESTART:
 		CRestart::CancelOverrideRestart();
 		return 0;
