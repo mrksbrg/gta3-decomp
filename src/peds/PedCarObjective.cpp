@@ -286,15 +286,16 @@ CPed::EnterCarAsDriver(CVector &distWithTarget)
 {
 	if (!m_carInObjective || bInVehicle) {
 		FinishEnteringCar(this);
-	} else {
-		if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds()) {
-			SetMoveState(PEDMOVE_STILL);
-			return true;
-		}
-		if (IsPedInControl()) {
-			if (!GoToCarToDrive(this, distWithTarget))
-				return false;
-		}
+		return true;
+	}
+
+	if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds()) {
+		SetMoveState(PEDMOVE_STILL);
+		return true;
+	}
+	if (IsPedInControl()) {
+		if (!GoToCarToDrive(this, distWithTarget))
+			return false;
 	}
 
 	return true;
