@@ -523,6 +523,16 @@ HasReachedItsPedOrRival(CPed *ped, CPed *collideWith)
 }
 #endif
 
+static void
+PassOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar, int &waitTime)
+{
+	if (IsSentByMission(ped, weAreMissionChar)) {
+		PassOnMission(ped, collideWith, waitTime);
+	} else {
+		WalkAroundOrStepAside(ped, collideWith, weAreMissionChar);
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -550,11 +560,7 @@ CPed::CollideWithPed(CPed *collideWith)
 
 					if (GivesWayTo(collideWith, weAreMissionChar, heIsMissionChar)) {
 
-						if (IsSentByMission(this, weAreMissionChar)) {
-							PassOnMission(this, collideWith, waitTime);
-						} else {
-							WalkAroundOrStepAside(this, collideWith, weAreMissionChar);
-						}
+						PassOrStepAside(this, collideWith, weAreMissionChar, waitTime);
 					} else {
 						GoAroundOrAttack(this, collideWith, weAreMissionChar);
 						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(250, 450);
