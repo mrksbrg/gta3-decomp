@@ -259,6 +259,23 @@ int8 CRunningScript::IsAreaOccupied()
 	return 0;
 }
 
+int8 CRunningScript::IsExplosionInArea()
+{
+	CollectParameters(&m_nIp, 7);
+	float infX = *(float*)&ScriptParams[1];
+	float infY = *(float*)&ScriptParams[2];
+	float infZ = *(float*)&ScriptParams[3];
+	float supX = *(float*)&ScriptParams[4];
+	float supY = *(float*)&ScriptParams[5];
+	float supZ = *(float*)&ScriptParams[6];
+	SwapBoundsIfReversed(infX, supX, 4, 1);
+	SwapBoundsIfReversed(infY, supY, 5, 2);
+	SwapBoundsIfReversed(infZ, supZ, 6, 3);
+	UpdateCompareFlag(CExplosion::TestForExplosionInArea((eExplosionType)ScriptParams[0],
+		{ infX, supX, infY, supY, infZ, supZ }));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -568,21 +585,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		CRecordDataForChase::CleanUpChaseScene();
 		return 0;
 	case COMMAND_IS_EXPLOSION_IN_AREA:
-	{
-		CollectParameters(&m_nIp, 7);
-		float infX = *(float*)&ScriptParams[1];
-		float infY = *(float*)&ScriptParams[2];
-		float infZ = *(float*)&ScriptParams[3];
-		float supX = *(float*)&ScriptParams[4];
-		float supY = *(float*)&ScriptParams[5];
-		float supZ = *(float*)&ScriptParams[6];
-		SwapBoundsIfReversed(infX, supX, 4, 1);
-		SwapBoundsIfReversed(infY, supY, 5, 2);
-		SwapBoundsIfReversed(infZ, supZ, 6, 3);
-		UpdateCompareFlag(CExplosion::TestForExplosionInArea((eExplosionType)ScriptParams[0],
-			{ infX, supX, infY, supY, infZ, supZ }));
-		return 0;
-	}
+		return IsExplosionInArea();
 	case COMMAND_IS_EXPLOSION_IN_ZONE:
 	{
 		CollectParameters(&m_nIp, 1);
