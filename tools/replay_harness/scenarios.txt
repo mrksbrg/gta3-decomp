@@ -187,3 +187,6 @@ freeroam,wounds
 # s114: the player brings cars to every kind of garage, and the crusher shuts.
 freeroam,deliver
 # leave out: s114_seed2 s114_seed3
+# s115: cars bump into each other, small panes break and people get the same order again.
+freeroam,nudge
+# leave out: s115_seed2 s115_seed3

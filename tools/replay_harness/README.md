@@ -158,6 +158,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     one; the text `GA_16`; that a mission's garage refuses a car that is wrecked or about to blow up as the game reads it;
     that a garage which opens with the player inside keeps the car; that a garage remembers to shut without a car;
     and that the crusher stops the car, takes its gravity and shakes the camera;
+    `nudge`: every 8 frames, in turn, one of two parked cars meets the other one or a smashed car, with every mix of
+    what decides the way they bump (which one is alone, was touched, slides faster); a small pane breaks, whole or
+    cracked, by a hit or an explosion; or a pedestrian gets the order it already has, with the same or another place,
+    person or distance (use it with 3000 frames). The world column also holds the cars, their damage, the pieces of
+    glass and the orders. 63 of 64 planted faults showed. This one did not, so no step may rest on it: that the
+    other car is noted as touched too when only the first one was touched before the two rub each other;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
