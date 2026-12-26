@@ -3104,6 +3104,50 @@ class SamePlace(unittest.TestCase):
         rows = new.split("\n")
         return {rows[n - 1].strip(): " ".join(sorted(r)) for n, r in found.items()}
 
+    def packed(self, old, new, state=None, beside=None):
+        """[(is it known, the line)] of the lines of `new` that write a struct"""
+        import replayed
+        known = {n: replayed.Known(frozenset(["r1"]), True, frozenset(["r1"])) for n in range(1, old.count("\n") + 2) if state is None or n in state}
+        why = []
+        found = replayed.same_place("a.cpp", old, new, known, why, [], beside)
+        return [n in found and found[n] == {"r1"} for n, l in enumerate(new.split("\n"), 1) if re.search(r"\(\{|, \{", l)], why
+
+    def test_a_call_that_writes_a_struct(self):
+        """KeepOneWayRoad in PathLinks.cpp: the call is filled in and begins with an `if`, so no statement stands for its line."""
+        kind = "struct Road\n{\n\tint n, j;\n};\n\n"
+        old = "static void\nKeep(Node *nodes, int n, int j)\n{\n\tif(Has(nodes[n]) &&\n\t   One(j))\n\t\tnodes[n].left = j;\n}\n\nvoid\nGo(int n, int j)\n{\n\tif(type == 2)\n\t\tKeep(nodes, n, j);\n\tMore();\n}\n"
+        new = kind + old.replace("int n, int j)\n{\n\tif(Has", "const Road &road)\n{\n\tif(Has").replace("nodes[n]", "nodes[road.n]").replace("One(j)", "One(road.j)").replace("left = j", "left = road.j").replace("Keep(nodes, n, j)", "Keep(nodes, { n, j })")
+        call = old[:old.index("\t\tKeep(")].count("\n") + 1
+        everything = set(range(1, 20))
+        self.assertEqual(([True], []), self.packed(old, new))
+        self.assertEqual([False], self.packed(old, new, everything - {call})[0])  # no run executed the old call
+        found, why = self.packed(old, new.replace("{ n, j }", "{ j, n }"))
+        self.assertTrue(why and found == [False])
+
+    def test_a_struct_in_a_header(self):
+        """Train.cpp: two calls alike, and the struct stands in Train.h."""
+        old = "void\nRead(Const char *name, Node **nodes, int num)\n{\n\tif(*nodes == nil)\n\t\t*nodes = Make(name, num);\n}\n\n" \
+              "void\nInit(void)\n{\n\tif(pA == nil)\n\t\tRead(\"a.dat\", &pA, 3);\n\tif(pB == nil)\n\t\tRead(\"b.dat\", &pB, 4);\n}\n"
+        new = old.replace("Const char *name, Node **nodes, int num", "const Track &track").replace("*nodes", "*track.nodes").replace("Make(name, num)", "Make(track.name, track.num)") \
+            .replace('"a.dat", &pA, 3', '{ "a.dat", &pA, 3 }').replace('"b.dat", &pB, 4', '{ "b.dat", &pB, 4 }')
+        header = {"a.h": ("class CTrain;\n", "struct Track\n{\n\tConst char *name;\n\tNode **nodes;\n\tint num;\n};\nclass CTrain;\n")}
+        self.assertEqual([False, False], self.packed(old, new)[0])
+        self.assertEqual(([True, True], []), self.packed(old, new, None, header))
+        for a, b in (('"b.dat", &pB', '"b.dat", &pA'), ('"b.dat"', '"a.dat"'), ("&pB, 4", "&pB, 3")):
+            self.assertIn(a, new)
+            self.assertNotEqual([], self.packed(old, new.replace(a, b), None, header)[1], b)
+        other = {"a.h": (header["a.h"][0], header["a.h"][1].replace("\tConst char *name;\n", "").replace("int num;", "int num;\n\tConst char *name;"))}
+        self.assertNotEqual([], self.packed(old, new, None, other)[1])
+
+    def test_a_head_over_two_lines(self):
+        """Train.h, ReadAndInterpretTrackFile: its arguments change, and it is still a plain declaration."""
+        import replayed
+        old = "class CTrain\n{\n\tint n;\n\tstatic void Read(Const char *name, Node **nodes,\n\t\tfloat *length, bool right);\n\tstatic void Go(void);\n};\n"
+        for a, b, fine in (("Const char *name, Node **nodes,", "const Track &track,", True), ("Const char *name, Node **nodes,\n\t\tfloat", "const Track &track, float", True), ("bool right);", "bool right = true);", False),
+                           ("\tint n;", "\tint n;\n\tint m;", False), ("bool right);\n", "bool right);\n\tint m;\n", False), ("bool right);", "bool right) { n = 2; }", False)):
+            self.assertIn(a, old)
+            self.assertEqual(fine, replayed.outside(old, old.replace(a, b)) is None, b)
+
     def test_loops_that_become_one_helper(self):
         old = "void\nf(int a, int b, int c)\n{\n\tint y;\n" + self.WALK % ("c", "c") + "\tif(c)\n\t\treturn;\n" + self.WALK % ("a", "a") + "}\n"
         new = "static void\nWalk(int x, int a, int b)\n{\n\tint y;\n" + self.WALK % ("x", "x") + "}\n\n" \

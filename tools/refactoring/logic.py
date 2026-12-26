@@ -1427,12 +1427,12 @@ def takes_a_value(name, k, tip):
     return name in fine or name in fine.places and k not in fine.places[name]
 
 
-def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None):
+def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, beside=None):
     """[what is not certainly the same] in the functions that a step changes; the parameters are those of compared().
     If something is, the start values that starts.py allows to move are taken out of both versions, and it looks again."""
     import replayed
     first = {} if lines is not None else None
-    out = compared(files, base, tip, texts_of, runs_of, first)
+    out = compared(files, base, tip, texts_of, runs_of, first, beside=beside)
     if out:
         given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
         given = {f: tuple(t.replace("\r\n", "\n") if t else t for t in ab) for f, ab in given.items()}
@@ -1440,21 +1440,37 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
         less = {f: starts.without(*ab, values, f, functools.lru_cache(None)(lambda name: starts.bodies(name, tip))) for f, ab in given.items()}
         if less != given:
             again = {} if lines is not None else None
-            if not compared(files, base, tip, less, runs_of, again, bool(texts_of)):
+            if not compared(files, base, tip, less, runs_of, again, bool(texts_of), beside):
                 out, first = [], again
     if lines is not None:
         lines.update(first)
     return out
 
 
-def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None):
+def packed_calls(text, plain, pairs, runs_of):
+    """{line of `text`: runs that execute all of it} for the lines that are an old line again once the packed arguments are
+    written out, in a function that is then the old one word for word: `Keep(nodes, { n, j });` was `Keep(nodes, n, j);`. `plain`:
+    the text with them written out, `pairs`: [(old function or None, function of `plain`)]."""
+    rows, out = [t.replace("\r\n", "\n").split("\n") for t in (text or "", plain or "")], {}
+    if len(rows[0]) != len(rows[1]):
+        return out
+    for f, g in pairs:
+        if f and f.text == g.text and rows[1][g.start - 1:g.end] == g.text.rstrip("\n").split("\n")[:g.end - g.start + 1]:
+            out.update((n, runs_of(f.start + n - g.start)) for n in range(g.start, g.end + 1) if rows[0][n - 1] != rows[1][n - 1] and runs_of(f.start + n - g.start))
+    return out
+
+
+def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None, beside=None):
     """[what is not certainly the same] in the functions that a step changes. `texts_of`: {file: (before,
-    after)} instead of the commits, and no commits are there to ask if `alone`; `runs_of` and `lines`: see executed(), whose result goes into `lines`."""
+    after)} instead of the commits, and no commits are there to ask if `alone`; `runs_of` and `lines`: see executed(), whose result goes into `lines`.
+    `beside`: {file: (before, after)} of other files of the step. Only their new structs count, the functions in them are not compared."""
     import replayed
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
     whole, macros, read_ = collections.defaultdict(list), collections.defaultdict(list), []
     given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
-    given = packed.unpacked(given, (lambda n: {}) if alone or texts_of else lambda n: splits.grep(n, tip))
+    beside = {f: t for f, t in (beside or {}).items() if f not in given}
+    raw = given
+    given = packed.unpacked({**given, **beside}, (lambda n: {}) if alone or texts_of else lambda n: splits.grep(n, tip))
     for f in files:
         for out in (old, new):
             text = given[f][out is new]
@@ -1466,9 +1482,13 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
             whole[f].append(" ".join(TOKEN.findall(cppscan.blank(text or ""))))
             for g in splits.functions(text or ""):
                 out[f, g.name, replayed.signature(g)] = g
+    if lines is not None:
+        for f in files:
+            for l, r in packed_calls(raw[f][1], read_[2 * files.index(f) + 1], [(old.get(k), g) for k, g in new.items() if k[0] == f], runs_of).items():
+                lines.setdefault(l, []).append(r)
     source = early.Source(tip, read_)
     arrays = {f: [source.arrays_in(t) for t in read_[2 * i:2 * i + 2]] for i, f in enumerate(files)}
-    plain = [packed.structs(read_[i::2]) for i in (0, 1)]
+    plain = [packed.structs(read_[i::2] + [t[i] for t in beside.values()]) for i in (0, 1)]
     texts = lambda fs: collections.Counter((k[1], k[2], g.text) for k, g in fs.items())  # noqa: E731
     was, now = texts(old), texts(new)
     a = {k: g for k, g in old.items() if not now[k[1], k[2], g.text]}
