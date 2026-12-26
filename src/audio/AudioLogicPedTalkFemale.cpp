@@ -143,38 +143,25 @@ cAudioManager::GetBlackFatFemaleTalkSfx(uint16 sound)
 	return PickSample(this, *phrase, lastSfx);
 }
 
+static const tPedPhrase aWhiteFatFemalePhrases[] = {
+	{ SOUND_PED_CAR_JACKED, SFX_WHITE_FAT_FEMALE_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ROBBED, SFX_WHITE_FAT_FEMALE_VOICE_1_MUGGED_1, 2 },
+	{ SOUND_PED_EVADE, SFX_WHITE_FAT_FEMALE_VOICE_1_DODGE_1, 6 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_WHITE_FAT_FEMALE_VOICE_1_DRIVER_ABUSE_1, 8 },
+	{ SOUND_PED_WAIT_DOUBLEBACK, SFX_WHITE_FAT_FEMALE_VOICE_1_LOST_1, 2 },
+	{ SOUND_PED_CHAT_EVENT, SFX_WHITE_FAT_FEMALE_VOICE_1_SHOCKED_1, 4 },
+	{ SOUND_PED_CHAT, SFX_WHITE_FAT_FEMALE_VOICE_1_CHAT_1, 8 },
+};
+
 uint32
 cAudioManager::GetWhiteFatFemaleTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_FAT_FEMALE_VOICE_1_CARJACKED_1, 2);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_FAT_FEMALE_VOICE_1_MUGGED_1, 2);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_FAT_FEMALE_VOICE_1_DODGE_1, 6);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_FAT_FEMALE_VOICE_1_DRIVER_ABUSE_1, 8);
-		break;
-	case SOUND_PED_WAIT_DOUBLEBACK:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_FAT_FEMALE_VOICE_1_LOST_1, 2);
-		break;
-	case SOUND_PED_CHAT_EVENT:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_FAT_FEMALE_VOICE_1_SHOCKED_1, 4);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_FAT_FEMALE_VOICE_1_CHAT_1, 8);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aWhiteFatFemalePhrases, ARRAY_SIZE(aWhiteFatFemalePhrases), sound);
+	if (phrase == nil)
 		return GetGenericFemaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
