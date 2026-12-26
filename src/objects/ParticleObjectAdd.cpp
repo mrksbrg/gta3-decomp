@@ -68,6 +68,20 @@ MakeSteam(CParticleObject *pobj)
 	pobj->m_nCreationChance  = 8;
 }
 
+static void
+MakeFire(CParticleObject *pobj, int8 creationChance)
+{
+	pobj->m_ParticleType     = PARTICLE_FLAME;
+	pobj->m_nNumEffectCycles = 1;
+#ifdef PC_PARTICLE
+	pobj->m_nSkipFrames      = 2;
+#else
+	pobj->m_nSkipFrames      = 1;
+#endif
+	pobj->m_nCreationChance  = creationChance;
+	pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+}
+
 CParticleObject *
 CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
 {
@@ -181,29 +195,13 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			
 			case POBJECT_SMALL_FIRE:
 			{
-				pobj->m_ParticleType     = PARTICLE_FLAME;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 2;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 2;
-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+				MakeFire(pobj, 2);
 				break;
 			}
 			
 			case POBJECT_BIG_FIRE:
 			{
-				pobj->m_ParticleType     = PARTICLE_FLAME;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 2;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 4;
-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+				MakeFire(pobj, 4);
 				break;
 			}
 			
