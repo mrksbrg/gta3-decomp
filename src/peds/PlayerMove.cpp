@@ -398,7 +398,7 @@ BlendMoveAnims(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBle
 }
 
 static void
-StandIdle(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
+StartIdling(CPlayerPed *player, CAnimBlendAssociation *&curIdleAssoc)
 {
 	if (!curIdleAssoc) {
 		if (player->m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f,
@@ -411,6 +411,12 @@ StandIdle(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
 
 		player->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
 	}
+}
+
+static void
+StandIdle(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
+{
+	StartIdling(player, curIdleAssoc);
 
 	if (HasRecovered(player, curIdleAssoc)) {
 		CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_IDLE, 4.0f);
