@@ -461,6 +461,38 @@ EndTurnAndPointing(CPlayerPed *ped, CPad *padUsed, int8 &changedHeadingRate, int
 		KeepOrStopPointingArm(ped, padUsed, pointedGun);
 	}
 }
+
+// With what the player aims while the camera moves freely
+struct FreeAim
+{
+	CPad *padUsed;
+	CWeaponInfo *weaponInfo;
+};
+
+static void
+TurnOrPointWithCamera(CPlayerPed *ped, const FreeAim &aim, int8 &changedHeadingRate, int8 &pointedGun)
+{
+	// Weapons except throwable and melee ones
+	if (CanAimFreely(aim.weaponInfo)) {
+		if (TurnsWhileAiming(aim.weaponInfo, aim.padUsed)) {
+			float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+
+			RememberCamera(ped);
+
+			// On this one we can rotate arm.
+			if (aim.weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
+				pointedGun = 2;
+				PointArmWithCamera(ped, limitedCam);
+			} else {
+				ped->m_fRotationDest = limitedCam;
+				changedHeadingRate = 2;
+				ped->m_headingRate = 12.5f;
+
+				FinishTurnOfHeavyGun(ped, aim.padUsed, aim.weaponInfo);
+			}
+		}
+	}
+}
 #endif
 
 static bool
@@ -499,26 +531,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	// Rotate player/arm when shooting. We don't have auto-rotation anymore
 	if (TurnsWithCamera(this)) {
 
-		// Weapons except throwable and melee ones
-		if (CanAimFreely(weaponInfo)) {
-			if (TurnsWhileAiming(weaponInfo, padUsed)) {
-				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-
-				RememberCamera(this);
-
-				// On this one we can rotate arm.
-				if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
-					pointedGun = 2;
-					PointArmWithCamera(this, limitedCam);
-				} else {
-					m_fRotationDest = limitedCam;
-					changedHeadingRate = 2;
-					m_headingRate = 12.5f;
-
-					FinishTurnOfHeavyGun(this, padUsed, weaponInfo);
-				}
-			}
-		}
+		TurnOrPointWithCamera(this, { padUsed, weaponInfo }, changedHeadingRate, pointedGun);
 	}
 	EndTurnAndPointing(this, padUsed, changedHeadingRate, pointedGun);
 #endif
