@@ -322,6 +322,17 @@ CBulletInfo::HitBody(CEntity *pHitEntity, CColPoint &point, CVector &vecNewPos, 
 	}
 }
 
+void
+CBulletInfo::StopOutsideMap(void)
+{
+	if (IsOutsideMap(m_vecPosition)) {
+		m_bInUse = false;
+#ifdef SQUEEZE_PERFORMANCE
+		bulletInfoInUse--;
+#endif
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -379,11 +390,6 @@ void CBulletInfo::Update(void)
 		CWorld::bIncludeCarTyres = false;
 		RememberSniperBullet(pBullet->m_eWeaponType, pBullet->m_vecPosition, vecNewPos);
 		pBullet->m_vecPosition = vecNewPos;
-		if (IsOutsideMap(pBullet->m_vecPosition)) {
-			pBullet->m_bInUse = false;
-#ifdef SQUEEZE_PERFORMANCE
-			bulletInfoInUse--;
-#endif
-		}
+		pBullet->StopOutsideMap();
 	}
 }
