@@ -93,6 +93,15 @@ CannotMoveOver(CPed *ped, CAutomobile *veh)
 	return ped->m_vehDoor == CAR_DOOR_RF && IsDriverSeatTaken(veh);
 }
 
+static void
+QuitUnlessDriving(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if (ped->m_nPedState != PED_DRIVING)
+#endif
+		ped->QuitEnteringCar();
+}
+
 void
 CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -138,9 +147,6 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->m_pVehicleAnim->SetFinishCallback(PedSetInCarCB, ped);
 		}
 	} else {
-#ifdef VC_PED_PORTS
-		if (ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
+		QuitUnlessDriving(ped);
 	}
 }
