@@ -415,6 +415,7 @@ public:
 	int8 CreatePickup();
 	int8 RestartCriticalMission();
 	int8 DrawCorona();
+	int8 ChangeCarColour();
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();

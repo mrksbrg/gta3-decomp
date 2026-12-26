@@ -172,6 +172,17 @@ int8 CRunningScript::DrawCorona()
 	return 0;
 }
 
+int8 CRunningScript::ChangeCarColour()
+{
+	CollectParameters(&m_nIp, 3);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	if (ScriptParams[1] >= 256 || ScriptParams[2] >= 256)
+		debug("CHANGE_CAR_COLOUR - Colours must be less than %d", 256);
+	pVehicle->m_currentColour1 = ScriptParams[1];
+	pVehicle->m_currentColour2 = ScriptParams[2];
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -427,15 +438,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_CHANGE_CAR_COLOUR:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		if (ScriptParams[1] >= 256 || ScriptParams[2] >= 256)
-			debug("CHANGE_CAR_COLOUR - Colours must be less than %d", 256);
-		pVehicle->m_currentColour1 = ScriptParams[1];
-		pVehicle->m_currentColour2 = ScriptParams[2];
-		return 0;
-	}
+		return ChangeCarColour();
 	case COMMAND_SWITCH_PED_ROADS_ON:
 		return SwitchPedRoadsOn();
 	case COMMAND_SWITCH_PED_ROADS_OFF:
