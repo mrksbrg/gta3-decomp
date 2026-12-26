@@ -609,3 +609,4 @@ lap2-607,src/peds/PedObjective.cpp,"smell smell CPed::ProcessObjective is a larg
 lap2-608,src/peds/PedObjective.cpp,"smell smell CPed::ProcessObjective is a large, complex method",2026-12-26 14:28,f6fb7e3d2f,7.51,2,2026-12-26 14:28,518214da13,8.09,kept
 lap2-609,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon is a complex method,2026-12-26 14:29,f6150ade11,8.46,5,2026-12-26 14:32,5018399666,8.85,kept
 lap2-610,src/weapons/WeaponImpact.cpp,"smell smell CWeapon::DoBulletImpact is a large, deeply nested method",2026-12-26 14:32,06326f6936,7.5,4,2026-12-26 14:34,901195245c,7.53,kept
+lap2-611,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed and its helpers have complex conditions,2026-12-26 14:35,129c97fd5d,8.15,,,,,open
