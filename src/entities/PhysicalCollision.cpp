@@ -181,21 +181,22 @@ DivideStep(const TimedMove &move, float longestMove, int8 &n, float &step)
 }
 
 static void
-DivideStepOfObject(CPhysical *physical, float distSq, float savedTimeStep, int8 &n, float &step)
+DivideStepOfObject(CPhysical *physical, const TimedMove &move, int8 &n, float &step)
 {
+	float distSq = move.distSq;
 	int responsecase = ((CObject*)physical)->m_nSpecialCollisionResponseCases;
 	if(responsecase == COLLRESPONSE_LAMPOST){
 		SetLamppostDistSq(physical, distSq);
-		DivideStep({ distSq, savedTimeStep }, 0.3f, n, step);
+		DivideStep({ distSq, move.timeStep }, 0.3f, n, step);
 	}else if(responsecase == COLLRESPONSE_UNKNOWN5){
 		if(distSq >= 0.009f){
 			n = NUMSTEPS(0.09f);
-			step = savedTimeStep / n;
+			step = move.timeStep / n;
 		}
 	}else if(IsLightThing(responsecase)){
-		DivideStep({ distSq, savedTimeStep }, 0.15f, n, step);
+		DivideStep({ distSq, move.timeStep }, 0.15f, n, step);
 	}else{
-		DivideStep({ distSq, savedTimeStep }, 0.3f, n, step);
+		DivideStep({ distSq, move.timeStep }, 0.3f, n, step);
 	}
 }
 
@@ -269,7 +270,7 @@ CPhysical::ProcessCollision(void)
 		n = GetStepsOfVehicle(this, distSq);
 		step = savedTimeStep / n;
 	}else if(IsObject()){
-		DivideStepOfObject(this, distSq, savedTimeStep, n, step);
+		DivideStepOfObject(this, { distSq, savedTimeStep }, n, step);
 	}
 
 	for(i = 1; i < n; i++){
