@@ -401,6 +401,18 @@ SaveScriptVariables(CRunningScript *script, uint8 *&buf)
 }
 #endif
 
+#ifdef COMPATIBLE_SAVES
+static void
+SaveScriptFlags(CRunningScript *script, uint8 *&buf)
+{
+	WriteSaveBuf(buf, script->m_bNotFlag);
+	WriteSaveBuf(buf, script->m_bDeatharrestEnabled);
+	WriteSaveBuf(buf, script->m_bDeatharrestExecuted);
+	WriteSaveBuf(buf, script->m_bMissionFlag);
+	ZeroSaveBuf(buf, 2);
+}
+#endif
+
 void CRunningScript::Save(uint8*& buf)
 {
 #ifdef COMPATIBLE_SAVES
@@ -420,11 +432,7 @@ void CRunningScript::Save(uint8*& buf)
 	ZeroSaveBuf(buf, 1);
 	WriteSaveBuf(buf, m_nWakeTime);
 	WriteSaveBuf(buf, m_nAndOrState);
-	WriteSaveBuf(buf, m_bNotFlag);
-	WriteSaveBuf(buf, m_bDeatharrestEnabled);
-	WriteSaveBuf(buf, m_bDeatharrestExecuted);
-	WriteSaveBuf(buf, m_bMissionFlag);
-	ZeroSaveBuf(buf, 2);
+	SaveScriptFlags(this, buf);
 #else
 	WriteSaveBuf(buf, *this);
 #endif
