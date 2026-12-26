@@ -1323,6 +1323,14 @@ DrawScriptText(int i)
 	}
 }
 
+static void
+DrawScriptTexts(void)
+{
+	for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroTextLines); i++) {
+		DrawScriptText(i);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1520,9 +1528,7 @@ void CHud::Draw()
 		DrawScriptText
 	*/
 	if (!CTimer::GetIsUserPaused()) {
-		for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroTextLines); i++) {
-			DrawScriptText(i);
-		}
+		DrawScriptTexts();
 		DrawRectanglesOfScript();
 
 		/*
