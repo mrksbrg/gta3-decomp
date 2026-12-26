@@ -1409,6 +1409,17 @@ DrawSightOfMouse(CRect &rect, int32 WeaponType)
 }
 #endif
 
+static void
+DrawTimerAndCounter(wchar *sTimer)
+{
+	if (CUserDisplay::OnscnTimer.m_bProcessed) {
+		if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
+			DrawTimer(sTimer);
+		}
+		DrawCounter(sTimer);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1533,12 +1544,8 @@ void CHud::Draw()
 
 		ResetTimerFlash();
 
-		if (CUserDisplay::OnscnTimer.m_bProcessed) {
-			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
-				DrawTimer(sTimer);
-			}
-			DrawCounter(sTimer);
-		}
+		DrawTimerAndCounter(sTimer);
+
 
 		/////////////////////////////////
 		/*
