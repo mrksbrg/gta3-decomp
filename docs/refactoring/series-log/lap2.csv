@@ -582,4 +582,4 @@ lap2-580,src/peds/PedDamage.cpp,smell smell the animation of a hit on the floor 
 lap2-581,src/entities/PhysicalSectorList.cpp,smell smell CPhysical::ProcessCollisionSectorList is a large method,2026-12-26 09:21,f0b3f7087a,7.77,1,2026-12-26 09:22,0011b6ceb2,7.92,kept
 lap2-582,src/peds/PedAttack.cpp,smell smell CPed::Attack is a large method,2026-12-26 09:26,4d81068ac2,9.08,2,2026-12-26 09:27,66d67251e6,9.53,kept
 lap2-583,src/entities/PhysicalImpact.cpp,smell smell CPhysical::ApplyCollision is deeply nested,2026-12-26 09:27,30eb5baf10,6.93,1,2026-12-26 09:28,b7778d5705,7.16,kept
-lap2-584,src/entities/PhysicalImpact.cpp,smell smell CPhysical::ApplyCollision is a large method,2026-12-26 09:29,c5bfb24124,7.16,,,,,open
+lap2-584,src/entities/PhysicalImpact.cpp,smell smell CPhysical::ApplyCollision is a large method,2026-12-26 09:29,c5bfb24124,7.16,0,2026-12-26 09:29,15afa7100a,7.16,undone
