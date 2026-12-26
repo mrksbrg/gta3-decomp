@@ -108,6 +108,12 @@ PickUpPhoneInFront(CPlayerPed *player, CPlayerInfo *playerInfo, const CVector &p
 	}
 }
 
+static bool
+CanPickUpPhone(bool notInCar, CPlayerPed *player)
+{
+	return notInCar && !CPhoneInfo::bPickingUpPhone && player->IsPedInControl();
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -152,7 +158,7 @@ CPhoneInfo::Update(void)
 				case PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE:
 					TimePhone(scratchTheCabinet, phoneRings);
 					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
-					if (notInCar && !bPickingUpPhone && player->IsPedInControl()) {
+					if (CanPickUpPhone(notInCar, player)) {
 						PickUpPhoneInFront(player, playerInfo, playerPos, m_aPhones[phoneId]);
 					}
 					break;
