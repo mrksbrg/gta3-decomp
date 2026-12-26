@@ -503,7 +503,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		SwapBoundsIfReversed(infX, supX, 3, 0);
 		SwapBoundsIfReversed(infY, supY, 4, 1);
 		SwapBoundsIfReversed(infZ, supZ, 5, 2);
-		ThePaths.SwitchPedRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, false);
+		ThePaths.SwitchPedRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, false);
 		return 0;
 	}
 	case COMMAND_SWITCH_PED_ROADS_OFF:
@@ -518,7 +518,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		SwapBoundsIfReversed(infX, supX, 3, 0);
 		SwapBoundsIfReversed(infY, supY, 4, 1);
 		SwapBoundsIfReversed(infZ, supZ, 5, 2);
-		ThePaths.SwitchPedRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, true);
+		ThePaths.SwitchPedRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, true);
 		return 0;
 	}
 	case COMMAND_CHAR_LOOK_AT_CHAR_ALWAYS:

@@ -246,7 +246,7 @@ public:
 	void SetLinksBridgeLights(const BridgeArea &area, bool enable);
 	void SwitchOffNodeAndNeighbours(int32 nodeId, bool disable);
 	void SwitchRoadsOffInArea(const RoadArea &area, bool disable);
-	void SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable);
+	void SwitchPedRoadsOffInArea(const RoadArea &area, bool disable);
 	void SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 enable);
 	void MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId);
 	void MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2);
