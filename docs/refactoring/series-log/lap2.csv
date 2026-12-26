@@ -580,3 +580,4 @@ lap2-578,src/peds/PedFight.cpp,smell smell CPed::Fight is a complex method,2026-
 lap2-579,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is a large method,2026-12-26 09:16,7c06fd707a,8.59,2,2026-12-26 09:18,e7e876cb01,8.66,kept
 lap2-580,src/peds/PedDamage.cpp,smell smell the animation of a hit on the floor is chosen twice,2026-12-26 09:19,65c7ae3790,5.95,0,2026-12-26 09:19,16367620c6,5.95,undone
 lap2-581,src/entities/PhysicalSectorList.cpp,smell smell CPhysical::ProcessCollisionSectorList is a large method,2026-12-26 09:21,f0b3f7087a,7.77,1,2026-12-26 09:22,0011b6ceb2,7.92,kept
+lap2-582,src/peds/PedAttack.cpp,smell smell CPed::Attack is a large method,2026-12-26 09:26,4d81068ac2,9.08,,,,,open
