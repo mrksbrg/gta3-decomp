@@ -639,8 +639,15 @@ FinishCarPaths(CPathFind *paths, uint8 type)
 	}
 }
 
+// The nodes at the ends of the roads, and the table of the nodes of every object
+struct LinkTables
+{
+	CTempNode *tempnodes;
+	CPathInfoForObject *objectpathinfo;
+};
+
 static void
-LinkAddedNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, int oldNumPathNodes)
+LinkAddedNodes(CPathFind *paths, uint8 type, const LinkTables &tables, int oldNumPathNodes)
 {
 	int i;
 
@@ -649,9 +656,9 @@ LinkAddedNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, CPathInfoForO
 		InitLinks(paths, i);
 
 		// See if node connects to external nodes
-		LinkToExternalNodes(paths, type, tempnodes, i);
+		LinkToExternalNodes(paths, type, tables.tempnodes, i);
 
-		LinkToInternalNodes(paths, type, objectpathinfo, { i, oldNumPathNodes });
+		LinkToInternalNodes(paths, type, tables.objectpathinfo, { i, oldNumPathNodes });
 	}
 }
 
@@ -737,7 +744,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	}
 
 	// Loop through previously added internal nodes and link them
-	LinkAddedNodes(this, type, tempnodes, objectpathinfo, oldNumPathNodes);
+	LinkAddedNodes(this, type, { tempnodes, objectpathinfo }, oldNumPathNodes);
 
 	FinishCarPaths(this, type);
 
