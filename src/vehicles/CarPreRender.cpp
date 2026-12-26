@@ -531,6 +531,15 @@ FindAlarmState(CAutomobile *car, bool &alarmOn, bool &alarmOff)
 }
 
 static void
+NormaliseView(CVector &lookVector, float camDist)
+{
+	if(camDist != 0.0f)
+		lookVector *= 1.0f/camDist;
+	else
+		lookVector = CVector(1.0f, 0.0f, 0.0f);
+}
+
+static void
 ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 {
 	// Process lights
@@ -545,10 +554,8 @@ ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 	if(AreLightsVisible(car, alarmOn, alarmOff)){
 		CVector lookVector = car->GetPosition() - TheCamera.GetPosition();
 		float camDist = lookVector.Magnitude();
-		if(camDist != 0.0f)
-			lookVector *= 1.0f/camDist;
-		else
-			lookVector = CVector(1.0f, 0.0f, 0.0f);
+		NormaliseView(lookVector, camDist);
+
 
 		// 1.0 if directly behind car, -1.0 if in front
 		// BUG on PC: Abs of DotProduct is taken
