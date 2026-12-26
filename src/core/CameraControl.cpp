@@ -66,7 +66,7 @@ IsObbeCamForbidden(CCamera *cam, int16 ReqMode)
 }
 
 static bool
-NeedsJumpCutToFollowPed(int16 mode)
+IsModeOfPlayerOnFoot(int16 mode)
 {
 	return mode == CCam::MODE_1STPERSON ||
 	       mode == CCam::MODE_SNIPER ||
@@ -75,7 +75,13 @@ NeedsJumpCutToFollowPed(int16 mode)
 	       mode == CCam::MODE_ARRESTCAM_TWO ||
 	       mode == CCam::MODE_M16_1STPERSON ||
 	       mode == CCam::MODE_PED_DEAD_BABY ||
-	       mode == CCam::MODE_PILLOWS_PAPS ||
+	       mode == CCam::MODE_PILLOWS_PAPS;
+}
+
+static bool
+NeedsJumpCutToFollowPed(int16 mode)
+{
+	return IsModeOfPlayerOnFoot(mode) ||
 	       IsRunaboutOrHelicannonMode(mode) ||
 	       mode == CCam::MODE_TOPDOWN ||
 	       mode == CCam::MODE_TOP_DOWN_PED;
