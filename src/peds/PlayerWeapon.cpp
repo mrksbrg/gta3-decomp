@@ -463,6 +463,23 @@ EndTurnAndPointing(CPlayerPed *ped, CPad *padUsed, int8 &changedHeadingRate, int
 }
 #endif
 
+static bool
+KeepsOrLocksOnTarget(CPlayerPed *ped, CPad *padUsed, CWeaponInfo *weaponInfo)
+{
+	if (ped->m_pPointGunAt) {
+		if (!KeepsTarget(ped, padUsed))
+			return false;
+	}
+#ifdef FREE_CAM
+	else if (LocksOnTarget(weaponInfo)) {
+#else
+	else if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson) {
+#endif
+		LockOnWhenPressed(ped, padUsed);
+	}
+	return true;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -507,17 +524,8 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #endif
 
 	if (IsAiming(this, padUsed)) {
-		if (m_pPointGunAt) {
-			if (!KeepsTarget(this, padUsed))
-				return;
-		}
-#ifdef FREE_CAM
-		else if (LocksOnTarget(weaponInfo)) {
-#else
-		else if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson) {
-#endif
-			LockOnWhenPressed(this, padUsed);
-		}
+		if (!KeepsOrLocksOnTarget(this, padUsed, weaponInfo))
+			return;
 	} else if (m_pPointGunAt) {
 		ClearWeaponTarget();
 	}
