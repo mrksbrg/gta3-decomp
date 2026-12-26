@@ -223,14 +223,20 @@ struct MissionHeli
 };
 
 static void
+LoadAndAddHeli(const MissionHeli &heli)
+{
+	if(CStreaming::HasModelLoaded(heli.model) && CHeli::pHelis[heli.i] == nil){
+		CHeli::pHelis[heli.i] = CHeli::GenerateHeli(heli.catalina);
+		CHeli::pHelis[heli.i]->m_heliType = heli.type;
+	}else
+		CStreaming::RequestModel(heli.model, heli.flags);
+}
+
+static void
 UpdateHeliOfMission(bool isOn, const MissionHeli &heli)
 {
 	if(isOn){
-		if(CStreaming::HasModelLoaded(heli.model) && CHeli::pHelis[heli.i] == nil){
-			CHeli::pHelis[heli.i] = CHeli::GenerateHeli(heli.catalina);
-			CHeli::pHelis[heli.i]->m_heliType = heli.type;
-		}else
-			CStreaming::RequestModel(heli.model, heli.flags);
+		LoadAndAddHeli(heli);
 	}else{
 		if(CHeli::pHelis[heli.i])
 			CHeli::pHelis[heli.i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
