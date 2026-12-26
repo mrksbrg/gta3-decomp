@@ -16,15 +16,23 @@ FindZoneAndSkipLabel(CRunningScript *script, char *label)
 	return zone;
 }
 
+#ifdef GTA_PC_CONTROLS
+static bool
+IsSkipIntroKeyJustDown(void)
+{
+	return CPad::GetPad(0)->GetLeftMouseJustDown() ||
+			CPad::GetPad(0)->GetEnterJustDown() ||
+			CPad::GetPad(0)->GetCharJustDown(' ');
+}
+#endif
+
 int8 CRunningScript::IsButtonPressed()
 {
 	CollectParameters(&m_nIp, 2);
 	bool value = GetPadState(ScriptParams[0], ScriptParams[1]) != 0;
 #ifdef GTA_PC_CONTROLS
 	if (CGame::playingIntro && ScriptParams[0] == 0 && ScriptParams[1] == 12) {
-		if (CPad::GetPad(0)->GetLeftMouseJustDown() ||
-			CPad::GetPad(0)->GetEnterJustDown() ||
-			CPad::GetPad(0)->GetCharJustDown(' '))
+		if (IsSkipIntroKeyJustDown())
 			value = true;
 	}
 #endif
