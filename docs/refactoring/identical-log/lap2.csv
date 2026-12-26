@@ -3074,3 +3074,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,DucksOnTheSpot,src/peds/PedKillObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedKillObjective.cpp: FindsBetterPlace differs; CEntity::GetClump is gone
 2026-12-26,,D,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedDamage.cpp: CEntity::GetClump is gone; CPed::InflictDamage differs
 2026-12-26,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
+2026-12-26,,E,FindNextNode,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: CPedPath::CalcPedRoute differs; FindNextNode is gone; FindNodeInOtherRow is new

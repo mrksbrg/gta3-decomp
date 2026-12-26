@@ -158,15 +158,9 @@ SearchStart(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedPath
 }
 
 static void
-FindNextNode(CPedPathNode pathNodes[][40], CPedPathNode *&pPathNode)
+FindNodeInOtherRow(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, CPedPathNode *&pPathNode)
 {
-	const uint8 nodeIdX = pPathNode->nodeIdX;
-	const uint8 nodeIdY = pPathNode->nodeIdY;
-	if (nodeIdX > 0 && pathNodes[nodeIdX - 1][nodeIdY].id + 5 == pPathNode->id) 
-		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY];
-	else if (nodeIdX > 39 && pathNodes[nodeIdX + 1][nodeIdY].id + 5 == pPathNode->id)
-		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY];
-	else if (nodeIdY > 0 && pathNodes[nodeIdX][nodeIdY - 1].id + 5 == pPathNode->id) 
+	if (nodeIdY > 0 && pathNodes[nodeIdX][nodeIdY - 1].id + 5 == pPathNode->id) 
 		pPathNode = &pathNodes[nodeIdX][nodeIdY - 1];
 	else if (nodeIdY > 39 && pathNodes[nodeIdX][nodeIdY + 1].id + 5 == pPathNode->id) 
 		pPathNode = &pathNodes[nodeIdX][nodeIdY + 1];
@@ -178,6 +172,19 @@ FindNextNode(CPedPathNode pathNodes[][40], CPedPathNode *&pPathNode)
 		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY - 1];
 	else if (HasNodeAboveRight(nodeIdX, nodeIdY) && pathNodes[nodeIdX + 1][nodeIdY + 1].id + 7 == pPathNode->id)
 		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY + 1];
+}
+
+static void
+FindNextNode(CPedPathNode pathNodes[][40], CPedPathNode *&pPathNode)
+{
+	const uint8 nodeIdX = pPathNode->nodeIdX;
+	const uint8 nodeIdY = pPathNode->nodeIdY;
+	if (nodeIdX > 0 && pathNodes[nodeIdX - 1][nodeIdY].id + 5 == pPathNode->id) 
+		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY];
+	else if (nodeIdX > 39 && pathNodes[nodeIdX + 1][nodeIdY].id + 5 == pPathNode->id)
+		pPathNode = &pathNodes[nodeIdX + 1][nodeIdY];
+	else
+		FindNodeInOtherRow(pathNodes, nodeIdX, nodeIdY, pPathNode);
 }
 
 bool 
