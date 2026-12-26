@@ -146,6 +146,21 @@ AimAtHeight(CEntity *victim, CVector *source, CVector *target)
 	(*target).z = (distToTarget / distToSource) * (0.3f + victim->GetPosition().z - (*source).z) + (*source).z;
 }
 
+static bool
+MayTankAimAt(CEntity *victim, CEntity *shooter, CEntity *driver)
+{
+	if ( !IsOutsideTank(victim, shooter, driver) )
+		return false;
+
+	if ( IsTrainHeliOrPlane(victim) )
+		return false;
+
+	if ( IsBurntOut(victim) )
+		return false;
+
+	return true;
+}
+
 void
 CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CVector *target)
 {
@@ -173,13 +188,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 
 		ASSERT(victim!=nil);
 
-		if ( !IsOutsideTank(victim, shooter, driver) )
-			continue;
-
-		if ( IsTrainHeliOrPlane(victim) )
-			continue;
-
-		if ( IsBurntOut(victim) )
+		if ( !MayTankAimAt(victim, shooter, driver) )
 			continue;
 
 		float distToVictim  = (shooter->GetPosition()-victim->GetPosition()).Magnitude2D();
