@@ -5,6 +5,7 @@ that opens a window, and nothing outside a temporary folder is written.
     python tools/refactoring/test_tools.py
 """
 
+import collections
 import json
 import os
 import re
@@ -956,6 +957,36 @@ CFoo::Count(CPed *ped)
 
 class Copies(unittest.TestCase):
     """A new function that changes its own copy of a variable, while the caller reads the old one."""
+    def test_a_call_that_sets_it(self):
+        """`vec` of FrameUpdate.cpp: `node->Update(vec, q, w)` gives it a value before all else."""
+        import copies
+        first, second = "\tfor(node = nodes; *node; node++){\n\t\t(*node)->Now(vec, w);\n\t\tcur += vec;\n\t}\n", "\tfor(node = nodes; *node; node++){\n\t\t(*node)->Update(vec, q, w);\n\t\tpos += vec;\n\t}\n\tShow(cur, pos);\n"
+        old = "void\nFrame(Node **nodes, float w)\n{\n\tCVector vec, cur, pos;\n\tNode **node;\n" + first + second + "}\n"
+        helper = "static void\nAddCurrent(Node **nodes, float w, CVector &cur)\n{\n\tCVector vec;\n\tNode **node;\n" + first + "}\n\n"
+        new = helper + old.replace(first, "\tAddCurrent(nodes, w, cur);\n")
+        sets = "void\nNode::Update(CVector &trans, CQuaternion &rot, float w)\n{\n\tint n = 0;\n\n\ttrans = CVector(0.0f, 0.0f, 0.0f);\n\tif(w > 0.0f)\n\t\ttrans.x = w;\n}\n\nvoid\nGame::Update(void)\n{\n\tRun();\n}\n\nvoid\nPickup::Update(CPed *ped, int a, int b)\n{\n\tRun();\n}\n\nvoid\nNode::Now(CVector &trans, float w)\n{\n\ttrans = CVector(w, 0.0f, 0.0f);\n}\n"
+        def go(new=new, sets=sets, old=old):  # noqa: E306
+            found = collections.defaultdict(list)
+            for g in copies.cppscan.functions(sets):
+                found[g.name.split("::")[-1]].append(g)
+            copies.sets_at_once.cache_clear()
+            try:
+                with mock.patch.object(copies, "bodies", lambda: found), mock.patch.object(copies, "by_reference", lambda: {"Now": {0}, "Update": {0, 1}}):
+                    return [x.argument for x in copies.lost(old, new)]
+            finally:
+                copies.sets_at_once.cache_clear()
+        self.assertEqual(go(), [])
+        for why, a, b in (("it is set in some cases only", "\ttrans = CVector(0.0f, 0.0f, 0.0f);\n\tif(w > 0.0f)\n", "\tif(w > 0.0f)\n"), ("it is read first", "\tint n = 0;\n", "\tint n = trans.x;\n"), ("the function may leave first", "\tint n = 0;\n", "\tif(w < 0.0f)\n\t\treturn;\n"),
+                          ("set with its old value", "trans = CVector(0.0f, 0.0f, 0.0f)", "trans = trans * w"), ("another place", "(CVector &trans, CQuaternion &rot,", "(CQuaternion &rot, CVector &trans,"), ("a copy", "CVector &trans, CQuaternion", "CVector trans, CQuaternion"),
+                          ("another function of this name does not", "void\nGame::Update(void)", "void\nGame::Update(CVector &a, int b, int c)"), ("nobody has its text", "Node::Update", "Node::Other")):
+            self.assertEqual(sets.count(a), 1, why)
+            self.assertEqual(go(sets=sets.replace(a, b)), ["vec"], why)
+        for why, a, b in (("read before the call", "\tAddCurrent(nodes, w, cur);\n", "\tAddCurrent(nodes, w, cur);\n\tpos = vec;\n"), ("called in some cases only", "\t\t(*node)->Update(vec, q, w);\n", "\t\tif(w > 1.0f)\n\t\t\t(*node)->Update(vec, q, w);\n"),
+                          ("also read by the call", "Update(vec, q, w)", "Update(vec, q, vec.x)"), ("behind a condition", "(*node)->Update(vec, q, w);\n\t\tpos += vec;", "if(w > 1.0f && (*node)->Update(vec, q, w))\n\t\t\tw = 0.0f;\n\t\tpos += vec;"),
+                          ("the helper reads its own first", "\tCVector vec;\n\tNode **node;\n", "\tCVector vec;\n\tNode **node;\n\tcur = vec;\n")):
+            self.assertEqual(new.count(a), 1, why)
+            self.assertEqual(go(new.replace(a, b)), ["vec"], why)
+
     OLD = "void\nCFoo::Count(CPed *ped)\n{\n\tint n = 0;\n\t%s\n}\n"
     NEW = "static void\nStep(CPed *ped, %s)\n{\n\t%s\n}\n\n"
 
@@ -5665,6 +5696,34 @@ class WholeCaseInARound(unittest.TestCase):
 
 class PackedArguments(unittest.TestCase):
     """packed.py: a function whose arguments a step packs into a struct is compared with them written out."""
+    def test_values_from_plain_getters(self):
+        """Skidmarks.cpp: `GetForward().x` reads a member through two functions that only return one."""
+        import packed
+        matrix = "class CMatrix\n{\npublic:\n\tCVector &GetForward(void) { return *(CVector*)&fx; }\n\tconst CVector &GetForward(void) const { return *(CVector*)&fx; }\n};\n"
+        place = "class CPlaceable\n{\npublic:\n\tCVector &GetForward(void) { return m_matrix.GetForward(); }\n};\n"
+        user = "void\nFoo(void)\n{\n\tx = GetForward();\n\tif(a) return GetForward();\n}\n"
+
+        def go(text, *more, files=None):
+            packed.plain_getter.cache_clear()
+            try:
+                with mock.patch.object(packed.splits, "grep", lambda name, tip=None: files if files is not None else {"a.h": matrix, "b.h": place, "c.cpp": user, **{"d%d.h" % i: m for i, m in enumerate(more)}}):
+                    return packed.only_value(text)
+            finally:
+                packed.plain_getter.cache_clear()
+        for good in ("GetForward().x", "car->GetForward().y", "GetForward().x + 1.0f"):
+            self.assertTrue(go(good), good)
+        for bad, more in (("GetForward(1).x", ""), ("GetForward().x + GetForward(n).y", ""), ("GetForward().Normalise()", ""), ("GetForward().x++", ""),
+                          ("GetForward().x", "class A {\n\tfloat GetForward(void) { n++; return x; }\n};\n"),
+                          ("GetForward().x", "class A {\n\tfloat GetForward(void) { return n++; }\n};\n"),
+                          ("GetForward().x", "class A {\n\tfloat GetForward(void) { return x = 2; }\n};\n"),
+                          ("GetForward().x", "class A {\n\tfloat GetForward(void) { return Next(); }\n};\nfloat Next(void) { return n++; }\n"),
+                          ("GetForward().x", "class A {\n\tfloat GetForward(int n) { return x; }\n};\n"),
+                          ("GetForward().x", "float\nA::GetForward(void)\n{\n\tn = 2;\n\treturn x;\n}\n"),
+                          ("GetForward().x", "class A {\n\tfloat GetForward(int n);\n};\n")):
+            self.assertFalse(go(bad, more), (bad, more))
+        self.assertFalse(go("GetForward().x", files={}))  # nobody has its text
+        self.assertFalse(go("GetForward().x", files={"a.h": "class A {\n\tfloat GetForward(void);\n};\n"}))
+
     def test_a_call_beside_the_packed_values(self):
         """`IsOutside(pPed->GetPosition(), CVector2D(x, y))`, from CarCtrlWeave.cpp and ShadowsCast.cpp."""
         import logic
@@ -5685,9 +5744,12 @@ class PackedArguments(unittest.TestCase):
             self.assertNotEqual(go(right.replace(now, then)), [], then)
         # the call could change what is packed: a member, a variable whose address is known, two calls
         for x in ("m_x", "pPed->m_x", "gX"):
-            self.assertNotEqual(go(two.replace("(x_inf,", "(%s," % x), old.replace(", x_inf, y_inf)", ", %s, y_inf)" % x)), [], x)
+            with_x = [t.replace("(x_inf,", "(%s," % x).replace(", x_inf, y_inf)", ", %s, y_inf)" % x) for t in (old, two)]
+            self.assertEqual(go(with_x[1], with_x[0]), [], x)  # GetPosition() only returns a member: a plain getter
+            other = [t.replace("pPed->GetPosition()", "pPed->StepAside()") for t in with_x]
+            self.assertNotEqual(go(other[1], other[0]), [], x)
         for line in ("\tfloat *p = &x_inf;\n", "\tfloat &p = x_inf;\n"):
-            with_it = lambda t: t.replace("\tif(IsOut", line + "\tif(IsOut")  # noqa: E731
+            with_it = lambda t: t.replace("pPed->GetPosition()", "pPed->StepAside()").replace("\tif(IsOut", line + "\tif(IsOut")  # noqa: E731
             self.assertNotEqual(go(with_it(two), with_it(old)), [], line)
         outer = [t.replace("pPed->GetPosition()", "pPed->Move(x_inf)") for t in (old, two)]
         self.assertNotEqual(go(outer[1], outer[0]), [])
