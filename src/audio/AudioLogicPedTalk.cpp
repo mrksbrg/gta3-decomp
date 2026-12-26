@@ -10,6 +10,32 @@
 #include "PlayerPed.h"
 #include "World.h"
 
+struct tPedPhrase
+{
+	uint16 sound;
+	uint32 sample;
+	uint32 numSamples;	// 0: always this sample
+};
+
+static const tPedPhrase*
+FindPhrase(const tPedPhrase *phrases, uint32 numPhrases, uint16 sound)
+{
+	for (uint32 i = 0; i < numPhrases; i++)
+		if (phrases[i].sound == sound)
+			return &phrases[i];
+	return nil;
+}
+
+static uint32
+PickSample(cAudioManager *manager, const tPedPhrase &phrase, uint32 &lastSfx)
+{
+	if (phrase.numSamples == 0)
+		return phrase.sample;
+	uint32 sfx;
+	manager->GetPhrase(sfx, lastSfx, phrase.sample, phrase.numSamples);
+	return sfx;
+}
+
 static void
 AvoidLastPhrase(uint32 &phrase, uint32 prevPhrase, uint32 sample, uint32 maxOffset)
 {
@@ -206,36 +232,23 @@ cAudioManager::GetAsianTaxiDriverTalkSfx(uint16 sound)
 	return (SFX_ASIAN_TAXI_DRIVER_VOICE_2_DRIVER_ABUSE_1 - SFX_ASIAN_TAXI_DRIVER_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
+static const tPedPhrase aPimpPhrases[] = {
+	{ SOUND_PED_HANDS_UP, SFX_PIMP_GUN_COOL_1, 7 },
+	{ SOUND_PED_CAR_JACKED, SFX_PIMP_CARJACKED_1, 4 },
+	{ SOUND_PED_DEFEND, SFX_PIMP_FIGHT_1, 9 },
+	{ SOUND_PED_EVADE, SFX_PIMP_DODGE_1, 6 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_PIMP_DRIVER_ABUSE_1, 5 },
+	{ SOUND_PED_CHAT_EVENT, SFX_PIMP_SHOCKED_1, 2 },
+	{ SOUND_PED_CHAT, SFX_PIMP_CHAT_1, 17 },
+};
+
 uint32
 cAudioManager::GetPimpTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_UP:
-		GetPhrase(sfx, lastSfx, SFX_PIMP_GUN_COOL_1, 7);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_PIMP_CARJACKED_1, 4);
-		break;
-	case SOUND_PED_DEFEND:
-		GetPhrase(sfx, lastSfx, SFX_PIMP_FIGHT_1, 9);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_PIMP_DODGE_1, 6);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_PIMP_DRIVER_ABUSE_1, 5);
-		break;
-	case SOUND_PED_CHAT_EVENT:
-		GetPhrase(sfx, lastSfx, SFX_PIMP_SHOCKED_1, 2);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_PIMP_CHAT_1, 17);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aPimpPhrases, ARRAY_SIZE(aPimpPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
