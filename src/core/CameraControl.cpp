@@ -604,6 +604,12 @@ IsPlayerHittingWithBat(CCamera *cam)
 	       FindPlayerPed()->GetPedState() == PED_ATTACK && !cam->m_bUseMouse3rdPerson;
 }
 
+static bool
+IsScriptInterruptingTransition(CCamera *cam)
+{
+	return cam->m_uiTransitionState != 0 && cam->m_bStartInterScript && cam->m_iTypeOfSwitch == INTERPOLATION;
+}
+
 static void
 StartTransitionOfScript(CCamera *cam, int16 &ReqMode)
 {
@@ -612,7 +618,7 @@ StartTransitionOfScript(CCamera *cam, int16 &ReqMode)
 		cam->StartTransition(ReqMode);
 		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
 		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
-	}else if(cam->m_uiTransitionState != 0 && cam->m_bStartInterScript && cam->m_iTypeOfSwitch == INTERPOLATION){
+	}else if(IsScriptInterruptingTransition(cam)){
 		ReqMode = cam->m_iModeToGoTo;
 		cam->StartTransitionWhenNotFinishedInter(ReqMode);
 		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
