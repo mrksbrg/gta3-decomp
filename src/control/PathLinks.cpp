@@ -456,12 +456,46 @@ MarkCrossing(CPathFind *paths, const CPathInfoForObject &node, int iseg, const C
 		paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
 }
 
+// Two internal nodes, and where the first stands in its segment and in the table
+struct NodePair
+{
+	int i;
+	int j;
+	int iseg;
+	int istart;
+};
+
+static void
+LinkNodesOfSegment(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, const NodePair &pair)
+{
+	int jseg, jstart;
+
+	jseg = pair.j-pair.i + pair.iseg;
+
+	jstart = 12 * paths->m_mapObjects[paths->m_pathNodes[pair.j].objectIndex]->GetModelIndex();
+	if(objectpathinfo[pair.istart + pair.iseg].next == jseg ||
+	   objectpathinfo[jstart + jseg].next == pair.iseg){
+		// Found a link between i and jConnectionSetCrossesRoad
+		// NB this clears the flags in MIAMI
+		paths->m_connections[paths->m_numConnections] = pair.j;
+		SetLinkLength(paths, pair.i, pair.j);
+
+		if(type == PATH_CAR){
+			ConnectInternalCarNodes(paths, pair.i, pair.j);
+		}else{
+			MarkCrossing(paths, objectpathinfo[pair.istart + pair.iseg], pair.iseg, objectpathinfo[jstart + jseg], jseg);
+		}
+
+		CountLink(paths, pair.i);
+	}
+}
+
 static void
 LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, int oldNumPathNodes, int i)
 {
 	int j;
-	int iseg, jseg;
-	int istart, jstart;
+	int iseg;
+	int istart;
 
 	// Find i inside path segment
 	iseg = FindIndexInSegment(paths, oldNumPathNodes, i);
@@ -472,24 +506,7 @@ LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpath
 		if(!AreInSameObject(paths, i, j) || i == j)
 			continue;
 		// N.B.: in every path segment, the externals have to be at the end
-		jseg = j-i + iseg;
-
-		jstart = 12 * paths->m_mapObjects[paths->m_pathNodes[j].objectIndex]->GetModelIndex();
-		if(objectpathinfo[istart + iseg].next == jseg ||
-		   objectpathinfo[jstart + jseg].next == iseg){
-			// Found a link between i and jConnectionSetCrossesRoad
-			// NB this clears the flags in MIAMI
-			paths->m_connections[paths->m_numConnections] = j;
-			SetLinkLength(paths, i, j);
-
-			if(type == PATH_CAR){
-				ConnectInternalCarNodes(paths, i, j);
-			}else{
-				MarkCrossing(paths, objectpathinfo[istart + iseg], iseg, objectpathinfo[jstart + jseg], jseg);
-			}
-
-			CountLink(paths, i);
-		}
+		LinkNodesOfSegment(paths, type, objectpathinfo, { i, j, iseg, istart });
 	}
 }
 
