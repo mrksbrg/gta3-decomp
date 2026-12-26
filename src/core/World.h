@@ -146,7 +146,7 @@ public:
 	static void SetAllCarsCanBeDamaged(bool);
 	static void ExtinguishAllCarFiresInArea(CVector, float);
 	static void SetCarsOnFire(const FireRange &range, CEntity* reason);
-	static void SetPedsOnFire(float x, float y, float z, float radius, CEntity* reason);
+	static void SetPedsOnFire(const FireRange &range, CEntity* reason);
 
 	static void Initialise();
 	static void AddParticles();

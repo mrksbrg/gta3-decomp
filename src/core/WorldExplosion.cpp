@@ -69,13 +69,13 @@ IsPedInRange(CPed *pPed, float radius, float x, float y)
 }
 
 void
-CWorld::SetPedsOnFire(float x, float y, float z, float radius, CEntity *reason)
+CWorld::SetPedsOnFire(const FireRange &range, CEntity *reason)
 {
 	int32 poolSize = CPools::GetPedPool()->GetSize();
 	for(int32 i = poolSize - 1; i >= 0; i--) {
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
 		if(CanPedCatchFire(pPed)) {
-			if(Abs(pPed->GetPosition().z - z) < 5.0f && IsPedInRange(pPed, radius, x, y))
+			if(Abs(pPed->GetPosition().z - range.z) < 5.0f && IsPedInRange(pPed, range.radius, range.x, range.y))
 				gFireManager.StartFire(pPed, reason, 0.8f, true);
 		}
 	}
