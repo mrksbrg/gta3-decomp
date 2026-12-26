@@ -225,6 +225,15 @@ BreakOrMove(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
 		B->SetIsStatic(false);
 }
 
+static void
+PushBackLightly(CPhysical *A, CColPoint &colpoint, const CVector &pointposA, const float &impulseA)
+{
+	if(!A->bInfiniteMass){
+		A->ApplyMoveForce(colpoint.normal*0.2f*impulseA);
+		A->ApplyTurnForce(colpoint.normal*0.2f*impulseA, pointposA);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -280,10 +289,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					if(IsDamagedByImpact(Bobj, impulseA)){
 						Bobj->ObjectDamage(impulseA);
 						if(!B->bUsesCollision){
-							if(!A->bInfiniteMass){
-								A->ApplyMoveForce(colpoint.normal*0.2f*impulseA);
-								A->ApplyTurnForce(colpoint.normal*0.2f*impulseA, pointposA);
-							}
+							PushBackLightly(A, colpoint, pointposA, impulseA);
 							return false;
 						}
 					}
