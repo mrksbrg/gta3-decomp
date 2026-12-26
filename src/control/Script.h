@@ -443,6 +443,7 @@ public:
 	int8 CreateRandomChar();
 	int8 ExplodePlayerHead();
 	int8 ExplodeCharHead();
+	int8 WarpCharFromCarToCoord();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();

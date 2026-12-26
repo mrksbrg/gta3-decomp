@@ -172,6 +172,47 @@ int8 CRunningScript::ExplodeCharHead()
 	return 0;
 }
 
+int8 CRunningScript::WarpCharFromCarToCoord()
+{
+	CollectParameters(&m_nIp, 4);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	if (pPed->bInVehicle){
+		if (pPed->m_pMyVehicle->bIsBus)
+			pPed->bRenderPedInCar = true;
+		if (pPed->m_pMyVehicle->pDriver == pPed){
+			pPed->m_pMyVehicle->RemoveDriver();
+			pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+			pPed->m_pMyVehicle->bEngineOn = false;
+			pPed->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+		}else{
+			pPed->m_pMyVehicle->RemovePassenger(pPed);
+		}
+		pPed->m_pMyVehicle->SetMoveSpeed(0.0f, 0.0f, -0.00001f);
+		pPed->m_pMyVehicle->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+	}
+	pPed->bInVehicle = false;
+	pPed->m_pMyVehicle = nil;
+	pPed->SetPedState(PED_IDLE);
+	pPed->m_nLastPedState = PED_NONE;
+	pPed->bUsesCollision = true;
+	pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	pPed->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pPed->m_weapons[pPed->m_currentWeapon].m_eWeaponType)->m_nModelId);
+	pPed->RemoveInCarAnims();
+	if (pPed->m_pVehicleAnim)
+		pPed->m_pVehicleAnim->blendDelta = -1000.0f;
+	pPed->m_pVehicleAnim = nil;
+	pPed->RestartNonPartialAnims();
+	pPed->SetMoveState(PEDMOVE_NONE);
+	CAnimManager::BlendAnimation(pPed->GetClump(), pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
+	pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
+	pPed->Teleport(pos);
+	CTheScripts::ClearSpaceForMissionEntity(pos, pPed);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -830,45 +871,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_WARP_CHAR_FROM_CAR_TO_COORD:
-	{
-		CollectParameters(&m_nIp, 4);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		if (pPed->bInVehicle){
-			if (pPed->m_pMyVehicle->bIsBus)
-				pPed->bRenderPedInCar = true;
-			if (pPed->m_pMyVehicle->pDriver == pPed){
-				pPed->m_pMyVehicle->RemoveDriver();
-				pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-				pPed->m_pMyVehicle->bEngineOn = false;
-				pPed->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-			}else{
-				pPed->m_pMyVehicle->RemovePassenger(pPed);
-			}
-			pPed->m_pMyVehicle->SetMoveSpeed(0.0f, 0.0f, -0.00001f);
-			pPed->m_pMyVehicle->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		}
-		pPed->bInVehicle = false;
-		pPed->m_pMyVehicle = nil;
-		pPed->SetPedState(PED_IDLE);
-		pPed->m_nLastPedState = PED_NONE;
-		pPed->bUsesCollision = true;
-		pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		pPed->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pPed->m_weapons[pPed->m_currentWeapon].m_eWeaponType)->m_nModelId);
-		pPed->RemoveInCarAnims();
-		if (pPed->m_pVehicleAnim)
-			pPed->m_pVehicleAnim->blendDelta = -1000.0f;
-		pPed->m_pVehicleAnim = nil;
-		pPed->RestartNonPartialAnims();
-		pPed->SetMoveState(PEDMOVE_NONE);
-		CAnimManager::BlendAnimation(pPed->GetClump(), pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
-		pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-		pPed->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, pPed);
-		return 0;
-	}
+		return WarpCharFromCarToCoord();
 	case COMMAND_SET_VISIBILITY_OF_CLOSEST_OBJECT_OF_TYPE:
 	{
 		CollectParameters(&m_nIp, 6);
