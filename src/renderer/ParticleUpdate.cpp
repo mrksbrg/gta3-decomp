@@ -396,6 +396,19 @@ IsParticleGone(CParticle *particle, tParticleSystemData *psystem, bool &bRemoveP
 	return false;
 }
 
+static bool
+BecomesSteam(tParticleSystemData *psystem, const CVector &moveStep, bool &bRemoveParticle)
+{
+	if ( psystem->m_Type == PARTICLE_HELI_ATTACK )
+	{
+		bRemoveParticle = true;
+		CParticle::AddParticle(PARTICLE_STEAM, moveStep, CVector(0.0f, 0.0f, 0.05f), nil, 0.2f, 0, 0, 0, 0);
+		return true;
+	}
+
+	return false;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -524,12 +537,8 @@ void CParticle::Update()
 							if ( moveStep.z <= point.point.z )
 							{
 								moveStep.z = point.point.z;
-								if ( psystem->m_Type == PARTICLE_HELI_ATTACK )
-								{
-									bRemoveParticle = true;
-									AddParticle(PARTICLE_STEAM, moveStep, CVector(0.0f, 0.0f, 0.05f), nil, 0.2f, 0, 0, 0, 0);
+								if ( BecomesSteam(psystem, moveStep, bRemoveParticle) )
 									continue;
-								}
 							}
 						}
 					}
