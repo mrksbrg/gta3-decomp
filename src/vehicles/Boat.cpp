@@ -341,6 +341,16 @@ HurtOtherBoat(CBoat *boat, float collisionDamage)
 		boat->m_fHealth -= (collisionDamage-25.0f)/4.0f;
 }
 
+static void
+Burn(CBoat *boat, const CVector &smokePos)
+{
+	ShowFlames(smokePos);
+
+	boat->m_fDamage += CTimer::GetTimeStepInMilliseconds();
+	if(boat->m_fDamage > 5000.0f)
+		boat->BlowUpCar(boat->m_pSetOnFireEntity);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -421,11 +431,7 @@ CBoat::ProcessControl(void)
 
 		// On fire
 		if(m_fHealth < 150.0f){
-			ShowFlames(smokePos);
-
-			m_fDamage += CTimer::GetTimeStepInMilliseconds();
-			if(m_fDamage > 5000.0f)
-				BlowUpCar(m_pSetOnFireEntity);
+			Burn(this, smokePos);
 		}
 
 		ShowSmoke(this, speedSq, smokePos, smokeDir);
