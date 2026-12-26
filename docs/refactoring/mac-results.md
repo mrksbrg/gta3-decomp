@@ -347,6 +347,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 17:08 NOT IDENTICAL `c5fffaf658515d8b3e4b5f3b7f41979f6a820d0b` refactor(Script): simplify CRunningScript::ProcessCommands0To99: not the same code in src/control/ScriptCommands0.cpp: CRunningScript::ProcessCommands0To99 differs
 - 2026-12-26 17:07 NOT IDENTICAL `9e64e854add855b94a61c570430957ab0e29840f` refactor(SampleManagerStart): simplify _ResolveLink: src/audio/SampleManagerStart.cpp:406 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: config.h does not define _WIN32
 - 2026-12-26 16:53 NOT IDENTICAL `eb006601be6adc328a470863175cdccf51ed2b31` refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionNonSkinned: not the same code in src/animation/FrameUpdate.cpp: FrameUpdateCallBackWithVelocityExtractionNonSkinned differs; FrameUpdateCallBackWithVelocityExtractionNonSkinned is new
 - 2026-12-26 16:53 IDENTICAL `84979a36f225aac41999b34bc4e71e1b84b5a514` refactor(SampleManagerStart): simplify cSampleManager::Initialise
