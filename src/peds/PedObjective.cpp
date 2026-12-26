@@ -729,6 +729,17 @@ DieInCarInTime(CPed *ped)
 }
 #endif
 
+static bool
+GivesUpRideOrWaits(CPed *ped)
+{
+	if (ped->m_carInObjective) {
+		if (GivesUpRide(ped))
+			return true;
+		EnterCarAfterWaiting(ped);
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -801,11 +812,8 @@ CPed::ProcessObjective(void)
 		}
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
 		{
-			if (m_carInObjective) {
-				if (GivesUpRide(this))
-					break;
-				EnterCarAfterWaiting(this);
-			}
+			if (GivesUpRideOrWaits(this))
+				break;
 			// fall through
 		}
 		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
