@@ -557,6 +557,17 @@ FindFrontWheelThrust(CAutomobile *car, float acceleration)
 	return 0.0f;
 }
 
+static void
+SpinWheelInAir(CAutomobile *car, int wheel, bool isDriven, float acceleration)
+{
+	if(isDriven){
+		AccelerateWheelInAir(car, wheel, acceleration);
+	}else{
+		car->m_aWheelSpeed[wheel] *= 0.95f;
+	}
+	car->m_aWheelRotation[wheel] += car->m_aWheelSpeed[wheel];
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -966,20 +977,10 @@ CAutomobile::ProcessControl(void)
 		// Process front wheels off ground
 
 		if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
-			if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				AccelerateWheelInAir(this, CARWHEEL_FRONT_LEFT, acceleration);
-			}else{
-				m_aWheelSpeed[CARWHEEL_FRONT_LEFT] *= 0.95f;
-			}
-			m_aWheelRotation[CARWHEEL_FRONT_LEFT] += m_aWheelSpeed[CARWHEEL_FRONT_LEFT];
+			SpinWheelInAir(this, CARWHEEL_FRONT_LEFT, mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 		}
 		if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
-			if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				AccelerateWheelInAir(this, CARWHEEL_FRONT_RIGHT, acceleration);
-			}else{
-				m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] *= 0.95f;
-			}
-			m_aWheelRotation[CARWHEEL_FRONT_RIGHT] += m_aWheelSpeed[CARWHEEL_FRONT_RIGHT];
+			SpinWheelInAir(this, CARWHEEL_FRONT_RIGHT, mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 		}
 
 		// Process rear wheels
@@ -1063,20 +1064,10 @@ CAutomobile::ProcessControl(void)
 		// Process rear wheels off ground
 
 		if(m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
-			if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				AccelerateWheelInAir(this, CARWHEEL_REAR_LEFT, acceleration);
-			}else{
-				m_aWheelSpeed[CARWHEEL_REAR_LEFT] *= 0.95f;
-			}
-			m_aWheelRotation[CARWHEEL_REAR_LEFT] += m_aWheelSpeed[CARWHEEL_REAR_LEFT];
+			SpinWheelInAir(this, CARWHEEL_REAR_LEFT, mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 		}
 		if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
-			if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				AccelerateWheelInAir(this, CARWHEEL_REAR_RIGHT, acceleration);
-			}else{
-				m_aWheelSpeed[CARWHEEL_REAR_RIGHT] *= 0.95f;
-			}
-			m_aWheelRotation[CARWHEEL_REAR_RIGHT] += m_aWheelSpeed[CARWHEEL_REAR_RIGHT];
+			SpinWheelInAir(this, CARWHEEL_REAR_RIGHT, mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 		}
 
 		UpdateWheelPositions(this, colModel);
