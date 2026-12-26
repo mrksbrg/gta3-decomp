@@ -1,0 +1,41 @@
+# E: The door is open, and the ped gets in
+--- a/src/peds/PedOpenCarDoor.cpp
++++ b/src/peds/PedOpenCarDoor.cpp
+@@ -279,6 +279,20 @@
+ }
+ #endif
+ 
++static void
++GetInThroughOpenDoor(CPed *ped, bool isVan, bool isBus, bool isLow)
++{
++	AnimationId animToPlay;
++	if (IsAtRightDoor(ped)) {
++
++		ChooseGetInAnimOnRightSide(animToPlay, isVan, isBus, isLow);
++	} else {
++		ChooseGetInAnimOnLeftSide(animToPlay, isVan, isBus, isLow);
++	}
++	ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
++	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
++}
++
+ void
+ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
+ {
+@@ -340,15 +354,7 @@
+ 	TreatFrontDoorOfVanAsCar(ped, isVan);
+ 
+ 	if (ped->m_nPedState != PED_CARJACK || isBus) {
+-		AnimationId animToPlay;
+-		if (IsAtRightDoor(ped)) {
+-
+-			ChooseGetInAnimOnRightSide(animToPlay, isVan, isBus, isLow);
+-		} else {
+-			ChooseGetInAnimOnLeftSide(animToPlay, isVan, isBus, isLow);
+-		}
+-		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
+-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
++		GetInThroughOpenDoor(ped, isVan, isBus, isLow);
+ 	} else {
+ 		DragOutOrSitDown(ped, veh, isLow, vehUpsideDown);
+ 	}

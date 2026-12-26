@@ -1,0 +1,191 @@
+# E: Two bodies that both touched something already bump without friction
+# E: Only the friction of the second body, which touched something already, is kept
+# E: Two bodies that touched nothing yet bump with friction
+--- a/src/entities/PhysicalSimpleCar.cpp
++++ b/src/entities/PhysicalSimpleCar.cpp
+@@ -46,6 +46,100 @@
+ 	}
+ }
+ 
++static void
++BumpWithoutFriction(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions)
++{
++	int i;
++	float impulseA = -1.0f;
++	float impulseB = -1.0f;
++
++	for(i = 0; i < numCollisions; i++){
++		if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
++			continue;
++
++		if(impulseA > A->m_fDamageImpulse)
++			A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
++
++		if(impulseB > B->m_fDamageImpulse)
++			B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
++
++		float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
++		float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
++
++		DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
++	}
++}
++
++static void
++BumpAndKeepFrictionOfB(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions)
++{
++	int i;
++	float impulseA = -1.0f;
++	float impulseB = -1.0f;
++
++	CVector savedMoveFriction = B->m_vecMoveFriction;
++	CVector savedTurnFriction = B->m_vecTurnFriction;
++	B->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
++	B->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
++	B->bHasContacted = false;
++
++	for(i = 0; i < numCollisions; i++){
++		if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
++			continue;
++
++		if(impulseA > A->m_fDamageImpulse)
++			A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
++
++		if(impulseB > B->m_fDamageImpulse)
++			B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
++
++		float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
++		float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
++
++		DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
++
++		if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
++			A->bHasContacted = true;
++			B->bHasContacted = true;
++		}
++	}
++
++	if(!B->bHasContacted){
++		B->bHasContacted = true;
++		B->m_vecMoveFriction = savedMoveFriction;
++		B->m_vecTurnFriction = savedTurnFriction;
++	}
++}
++
++static void
++BumpWithFriction(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions)
++{
++	int i;
++	float impulseA = -1.0f;
++	float impulseB = -1.0f;
++
++	for(i = 0; i < numCollisions; i++){
++		if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
++			continue;
++
++		if(impulseA > A->m_fDamageImpulse)
++			A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
++
++		if(impulseB > B->m_fDamageImpulse)
++			B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
++
++		float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
++		float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
++
++		DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
++
++		if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
++			A->bHasContacted = true;
++			B->bHasContacted = true;
++		}
++	}
++}
++
+ bool
+ CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
+ {
+@@ -88,21 +182,7 @@
+ collision:
+ 
+ 	if(A->bHasContacted && B->bHasContacted){
+-		for(i = 0; i < numCollisions; i++){
+-			if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
+-				continue;
+-
+-			if(impulseA > A->m_fDamageImpulse)
+-				A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+-
+-			if(impulseB > B->m_fDamageImpulse)
+-				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+-
+-			float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+-			float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+-
+-			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+-		}
++		BumpWithoutFriction(A, B, aColPoints, numCollisions);
+ 	}else if(A->bHasContacted){
+ 		CVector savedMoveFriction = A->m_vecMoveFriction;
+ 		CVector savedTurnFriction = A->m_vecTurnFriction;
+@@ -137,59 +217,9 @@
+ 			A->m_vecTurnFriction = savedTurnFriction;
+ 		}
+ 	}else if(B->bHasContacted){
+-		CVector savedMoveFriction = B->m_vecMoveFriction;
+-		CVector savedTurnFriction = B->m_vecTurnFriction;
+-		B->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+-		B->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+-		B->bHasContacted = false;
+-
+-		for(i = 0; i < numCollisions; i++){
+-			if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
+-				continue;
+-
+-			if(impulseA > A->m_fDamageImpulse)
+-				A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+-
+-			if(impulseB > B->m_fDamageImpulse)
+-				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+-
+-			float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+-			float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+-
+-			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+-
+-			if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
+-				A->bHasContacted = true;
+-				B->bHasContacted = true;
+-			}
+-		}
+-
+-		if(!B->bHasContacted){
+-			B->bHasContacted = true;
+-			B->m_vecMoveFriction = savedMoveFriction;
+-			B->m_vecTurnFriction = savedTurnFriction;
+-		}
++		BumpAndKeepFrictionOfB(A, B, aColPoints, numCollisions);
+ 	}else{
+-		for(i = 0; i < numCollisions; i++){
+-			if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
+-				continue;
+-
+-			if(impulseA > A->m_fDamageImpulse)
+-				A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+-
+-			if(impulseB > B->m_fDamageImpulse)
+-				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+-
+-			float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+-			float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+-
+-			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+-
+-			if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
+-				A->bHasContacted = true;
+-				B->bHasContacted = true;
+-			}
+-		}
++		BumpWithFriction(A, B, aColPoints, numCollisions);
+ 	}
+ 
+ 	SwitchToRealPhysics(B);

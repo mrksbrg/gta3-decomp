@@ -1,0 +1,22 @@
+# P: The player has no breath left, or stops sprinting with little of it
+--- a/src/peds/PlayerMove.cpp
++++ b/src/peds/PlayerMove.cpp
+@@ -137,11 +137,17 @@
+ 	return !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f;
+ }
+ 
++static bool
++IsTooTiredToSprint(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc)
++{
++	return player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || IsNoLongerSprinting(curSprintAssoc));
++}
++
+ static void
+ StopSprintWhenTired(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc, CAnimBlendAssociation *curWalkStartAssoc)
+ {
+ 	if (player->m_nMoveState == PEDMOVE_SPRINT) {
+-		if (player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || IsNoLongerSprinting(curSprintAssoc)))
++		if (IsTooTiredToSprint(player, curSprintAssoc))
+ 			player->m_nMoveState = PEDMOVE_STILL;
+ 
+ 		if (curWalkStartAssoc)

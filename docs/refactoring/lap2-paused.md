@@ -219,3 +219,39 @@ than Recipe E, point 4, allows. The behaviour is unchanged, so nothing was undon
 - `drawn.py`: `CObject::ObjectDamage` has the same expression with three random numbers in four cases, compiled with several orders, so no case may move, although put back each compiles to the same code (8.91 to about 9.4). Run s91 breaks all four; could its random numbers decide?
 - `putback.py`: a helper that itself stands inside an `#if` is refused when the build with that switch on differs. `ParticleObjectUpdate.cpp` has four blocks of splashes inside `#ifdef PC_PARTICLE` that could come out of `EmitParticles` (LoC 187); for three of them the build with the switch on differs, for the fourth put back gives the same code and only the step check refuses.
 - `CPed::SetObjective` with a place (`PedSetObjective.cpp`, 8.33 to 8.41): "already goes to this place" as a helper compiles differently, also put back, and no run is known to reach its two early returns.
+
+## Paused on 2026-12-26: drafts that aren't committed yet
+
+The code of every draft is in `docs/refactoring/lap2-drafts/`, one patch per file, with the steps in their order at the top.
+They apply to the commit that adds them (`git apply --ignore-whitespace`). A patch holds several steps: commit them one by one with `step.py`.
+
+Ready. The code is the same, the runs execute the lines, or put back it is the same; only the step check itself hasn't run:
+
+| Patch | Steps | Score |
+| --- | --- | --- |
+| `PhysicalShift` | 2 | 9.28 to 9.58 |
+| `CarWeapons` | 8 | 8.71 to 8.93 |
+| `WeaponSpread` | 1 | 9.11 to 9.53 |
+
+Waiting for a rule, a tool or a run:
+
+| Patch | Steps | Score | What it waits for |
+| --- | --- | --- | --- |
+| `PedCarObjective` | 2 | 9.24 to 10 | put-back proof for recipe P |
+| `PedCollide` | 4 | from 7.32; 8.54 with a fifth step that isn't proven | put-back proof for recipe P |
+| `PlayerMove` | 1 | 9.24 to 9.53 | put-back proof for recipe P |
+| `PedFightStrike` | 4 | 7.47 to 7.85 | `nearPed` in checked-variables.csv, which has been added on the tools branch: try it first |
+| `PhysicalImpact` | 1 | 7.16 to 7.58 | the map with run s120, and the line of the hydrant off weak-lines.csv |
+| `PhysicalSimpleCar` | 3 | from 8.48 | declarations with a start value in a moved block |
+| `PedKillObjective` | 2 | from 7.08 | several equal lines `return true;` |
+| `WeaponImpact` | 2 | 7.50 to 8.67 | `logic.py` |
+| `PedCloseCarDoor`, `PedOpenCarDoor` | 1 each | 9.48 to 9.51, 9.43 to 9.60 | `door` may be unset: put-back proof isn't accepted for it |
+| `ParticleObjectAdd` | 2 | 8.60 to 8.78 | nothing, but each step alone lowers the score |
+| `BulletInfo` | 2 | 8.66 to 9.51 | the sound of a hit (a dummy is never hit), and a helper with three outputs, one more than allowed |
+| `WeaponCar` | 2 | 9.50 to 10 | the sound of a hit, as above. The other step has the same code |
+
+Other wishes:
+
+- Run s120 `words` (campaign/lap2-tools at 550a026c) isn't in the map yet. `BigMessageInUse[0] = 120.0f` in `FadeOutBigMessage` belongs on the weak lines: the run didn't notice a fault there.
+- `HudDraw.cpp` (7.60): `FadeVehicleName` gives the same code put back, but lowers the score.
+- Tried without gain: `PhysicalForces.cpp` in four parts (8.28), `WeaponFire.cpp`, `PedInvestigate.cpp`, and the left door in `PedAlignToCar.cpp` (8.80).

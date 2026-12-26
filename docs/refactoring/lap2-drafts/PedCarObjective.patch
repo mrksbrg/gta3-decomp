@@ -1,0 +1,62 @@
+# P: The script does not need this ped to get into the car
+# P: Somebody drives the car, and the ped may ride along
+--- a/src/peds/PedCarObjective.cpp
++++ b/src/peds/PedCarObjective.cpp
+@@ -130,17 +130,23 @@
+ 		ped->m_pMyVehicle = nil;
+ }
+ 
+-static void
+-GiveUpFarCar(CPed *ped)
+-{
+-	if (IsEmptyCarOffScreen(ped))
+-		ped->WarpPedToNearEntityOffScreen(ped->m_carInObjective);
+-
+-	if (ped->CharCreatedBy != MISSION_CHAR || ped->m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS
++static bool
++MayForgetCar(CPed *ped)
++{
++	return ped->CharCreatedBy != MISSION_CHAR || ped->m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS
+ #ifdef VC_PED_PORTS
+ 		|| ped->IsPlayer() && !CPad::GetPad(0)->ArePlayerControlsDisabled()
+ #endif
+-		) {
++		;
++}
++
++static void
++GiveUpFarCar(CPed *ped)
++{
++	if (IsEmptyCarOffScreen(ped))
++		ped->WarpPedToNearEntityOffScreen(ped->m_carInObjective);
++
++	if (MayForgetCar(ped)) {
+ 		ForgetCar(ped);
+ 	} else {
+ 		ped->SetIdle();
+@@ -206,14 +212,20 @@
+ 	}
+ }
+ 
+-static void
+-RideAlongIfDriven(CPed *ped)
+-{
+-	if (ped->m_carInObjective->pDriver
++static bool
++HasDriverToRideWith(CPed *ped)
++{
++	return ped->m_carInObjective->pDriver
+ #ifdef VC_PED_PORTS
+ 		&& (ped->CharCreatedBy != MISSION_CHAR || ped->m_carInObjective->pDriver->CharCreatedBy != RANDOM_CHAR)
+ #endif
+-		) {
++		;
++}
++
++static void
++RideAlongIfDriven(CPed *ped)
++{
++	if (HasDriverToRideWith(ped)) {
+ 		RideWithFriend(ped);
+ 	}
+ }

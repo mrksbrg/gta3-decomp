@@ -1,0 +1,147 @@
+# E: The blood of a dying victim that is seen
+# E: How hard a hit is depends on who strikes
+# E: The shape that a blow is compared with
+# E: The victim defends itself, and only an unarmed blow counts with its strength
+--- a/src/peds/PedFightStrike.cpp
++++ b/src/peds/PedFightStrike.cpp
+@@ -145,6 +145,67 @@
+ 	return maxDistanceToBeBeaten;
+ }
+ 
++static void
++SpurtBlood(CPed *ped, CPed *nearPed, const CVector &bloodPos, CVector &attackDistance)
++{
++	if (CGame::nastyGame
++		&& tFightMoves[ped->m_curFightMove].hitLevel > HITLEVEL_MEDIUM
++		&& nearPed->m_nPedState == PED_DIE
++		&& nearPed->GetIsOnScreen()) {
++
++		// Just for blood particle. We will restore it below.
++		attackDistance /= (10.0f * attackDistance.Magnitude());
++		for(int i=0; i<4; i++) {
++			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, attackDistance, nil, 0.0f, 0, 0, 0, 0);
++		}
++	}
++}
++
++static void
++StrengthenHit(CPed *ped, int &damageMult)
++{
++	if (ped->IsPlayer()) {
++		if (((CPlayerPed*)ped)->m_bAdrenalineActive)
++			damageMult = 20;
++	} else {
++		damageMult *= ped->m_pedStats->m_attackStrength;
++	}
++}
++
++static void
++FindColModelToHit(CPed *ped, CPed *nearPed, CColModel *&ourCol)
++{
++#ifdef PED_SKIN
++	// Have to animate a skinned clump because the initial col model is useless
++	if(IsClumpSkinned(ped->GetClump()))
++		ourCol = ((CPedModelInfo *)CModelInfo::GetModelInfo(ped->GetModelIndex()))->AnimatePedColModelSkinned(ped->GetClump());
++	else
++#endif
++	if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
++		ourCol = &CTempColModels::ms_colModelPedGroundHit;
++	} else {
++#ifdef ANIMATE_PED_COL_MODEL
++		ourCol = CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(ped->GetModelIndex()))->GetHitColModel(),
++		                                           RpClumpGetFrame(ped->GetClump()));
++#else
++		ourCol = ((CPedModelInfo*)CModelInfo::GetModelInfo(ped->m_modelIndex))->GetHitColModel();
++#endif
++	}
++}
++
++static void
++DefendAgainstHit(CPed *ped, CPed *nearPed, int direction, int damageMult)
++{
++	// Mostly unused. if > 5, ANIM_HIT_WALK will be run, that's it.
++	int unk2;
++	if (ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !nearPed->IsPlayer())
++		unk2 = 101;
++	else
++		unk2 = damageMult;
++
++	nearPed->StartFightDefend(direction, tFightMoves[ped->m_curFightMove].hitLevel, unk2);
++}
++
+ bool
+ CPed::FightStrike(CVector &touchedNodePos)
+ {
+@@ -174,22 +235,7 @@
+ 			// He can beat us
+ 			if (sq(maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
+ 
+-#ifdef PED_SKIN
+-				// Have to animate a skinned clump because the initial col model is useless
+-				if(IsClumpSkinned(GetClump()))
+-					ourCol = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->AnimatePedColModelSkinned(GetClump());
+-				else
+-#endif
+-				if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
+-					ourCol = &CTempColModels::ms_colModelPedGroundHit;
+-				} else {
+-#ifdef ANIMATE_PED_COL_MODEL
+-					ourCol = CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetHitColModel(),
+-					                                           RpClumpGetFrame(GetClump()));
+-#else
+-					ourCol = ((CPedModelInfo*)CModelInfo::GetModelInfo(m_modelIndex))->GetHitColModel();
+-#endif
+-				}
++				FindColModelToHit(this, nearPed, ourCol);
+ 
+ 				for (int j = 0; j < ourCol->numSpheres; j++) {
+ 					attackDistance = nearPed->GetPosition() + ourCol->spheres[j].center;
+@@ -220,12 +266,7 @@
+ 
+ 		CVector2D diff (GetPosition() - nearPed->GetPosition());
+ 		int direction = nearPed->GetLocalDirection(diff);
+-		if (IsPlayer()) {
+-			if (((CPlayerPed*)this)->m_bAdrenalineActive)
+-				damageMult = 20;
+-		} else {
+-			damageMult *= m_pedStats->m_attackStrength;
+-		}
++		StrengthenHit(this, damageMult);
+ 
+ 		// Change direction if we used kick.
+ 		if (m_curFightMove == FIGHTMOVE_KICK) {
+@@ -233,14 +274,7 @@
+ 		}
+ 		nearPed->ReactToAttack(this);
+ 
+-		// Mostly unused. if > 5, ANIM_HIT_WALK will be run, that's it.
+-		int unk2;
+-		if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !nearPed->IsPlayer())
+-			unk2 = 101;
+-		else
+-			unk2 = damageMult;
+-
+-		nearPed->StartFightDefend(direction, tFightMoves[m_curFightMove].hitLevel, unk2);
++		DefendAgainstHit(this, nearPed, direction, damageMult);
+ 		PlayHitSound(nearPed);
+ 		m_fightState = FIGHTSTATE_JUST_ATTACKED;
+ 		RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId)->speed = 0.6f;
+@@ -248,17 +282,7 @@
+ 			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, closestPedPiece, direction);
+ 		}
+ 
+-		if (CGame::nastyGame
+-			&& tFightMoves[m_curFightMove].hitLevel > HITLEVEL_MEDIUM
+-			&& nearPed->m_nPedState == PED_DIE
+-			&& nearPed->GetIsOnScreen()) {
+-
+-			// Just for blood particle. We will restore it below.
+-			attackDistance /= (10.0f * attackDistance.Magnitude());
+-			for(int i=0; i<4; i++) {
+-				CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, attackDistance, nil, 0.0f, 0, 0, 0, 0);
+-			}
+-		}
++		SpurtBlood(this, nearPed, bloodPos, attackDistance);
+ 		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
+ 		if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {
+ 			PushHitPed(this, damageMult, attackDistance, nearPed);

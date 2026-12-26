@@ -1,0 +1,35 @@
+# E: An object that was torn loose is damaged from now on, and a hydrant starts to spray
+--- a/src/entities/PhysicalImpact.cpp
++++ b/src/entities/PhysicalImpact.cpp
+@@ -232,6 +232,17 @@
+ 		A->ApplyMoveForce(colpoint.normal*0.2f*impulseA);
+ 		A->ApplyTurnForce(colpoint.normal*0.2f*impulseA, pointposA);
+ 	}
++}
++
++static void
++NoteDamage(CPhysical *B, CObject *Bobj)
++{
++	int16 model = B->GetModelIndex();
++	if(model == MI_FIRE_HYDRANT && !Bobj->bHasBeenDamaged){
++		CParticleObject::AddObject(POBJECT_FIRE_HYDRANT, B->GetPosition() - CVector(0.0f, 0.0f, 0.5f), true);
++		Bobj->bHasBeenDamaged = true;
++	}else if(B->IsObject() && !IsExplosiveThingModel(model))
++		Bobj->bHasBeenDamaged = true;
+ }
+ 
+ bool
+@@ -296,12 +307,7 @@
+ 
+ 					if(IsTornLoose(A, B, Bobj, impulseA)){
+ 						BreakOrLoosen(A, B, colpoint, impulseA);
+-						int16 model = B->GetModelIndex();
+-						if(model == MI_FIRE_HYDRANT && !Bobj->bHasBeenDamaged){
+-							CParticleObject::AddObject(POBJECT_FIRE_HYDRANT, B->GetPosition() - CVector(0.0f, 0.0f, 0.5f), true);
+-							Bobj->bHasBeenDamaged = true;
+-						}else if(B->IsObject() && !IsExplosiveThingModel(model))
+-							Bobj->bHasBeenDamaged = true;
++						NoteDamage(B, Bobj);
+ 					}else{
+ 						TouchGlass(B, impulseA);
+ 						PushOffObject(A, colpoint, pointposA, impulseA);
