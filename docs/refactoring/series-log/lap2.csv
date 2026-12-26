@@ -574,3 +574,4 @@ lap2-572,src/weapons/WeaponSpread.cpp,smell smell CWeapon::FireShotgun is a larg
 lap2-573,src/entities/PhysicalImpact.cpp,smell smell CPhysical::ApplyCollision is a large method,2026-12-26 08:23,3c0bfb366e,6.83,3,2026-12-26 08:25,cf7757ce1b,6.93,kept
 lap2-574,src/control/PathLinks.cpp,smell smell CPathFind::PreparePathDataForType is a large method,2026-12-26 08:50,e793a15534,7.86,1,2026-12-26 08:50,e7d0f88ea6,8.05,kept
 lap2-575,src/renderer/HudDraw.cpp,smell smell CHud::Draw is a large method,2026-12-26 08:51,f981d21816,6.62,1,2026-12-26 08:51,7f03d029e1,6.63,kept
+lap2-576,src/entities/PhysicalSectors.cpp,smell smell CPhysical::RemoveAndAdd is a complex method,2026-12-26 08:58,ebe5dbd3c9,8.5,,,,,open
