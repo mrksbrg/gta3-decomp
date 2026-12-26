@@ -305,16 +305,22 @@ FollowRoute(CPed *ped)
 }
 
 static void
+StopSoliciting(CPed *ped)
+{
+	if (!ped->bInVehicle) {
+		ped->SetObjective(OBJECTIVE_NONE);
+		ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+		ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
+		if (ped->IsPedInControl())
+			ped->m_pMyVehicle = nil;
+	}
+}
+
+static void
 SeekOrLeaveSolicitedCar(CPed *ped)
 {
 	if (ped->m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
-		if (!ped->bInVehicle) {
-			ped->SetObjective(OBJECTIVE_NONE);
-			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
-			ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
-			if (ped->IsPedInControl())
-				ped->m_pMyVehicle = nil;
-		}
+		StopSoliciting(ped);
 	} else {
 		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_SOLICIT)
 			ped->SetSeekCar(ped->m_carInObjective, 0);
