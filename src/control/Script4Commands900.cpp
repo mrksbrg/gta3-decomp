@@ -142,6 +142,15 @@ int8 CRunningScript::IsCharMale()
 	return 0;
 }
 
+int8 CRunningScript::SetEveryoneIgnorePlayer()
+{
+	CollectParameters(&m_nIp, 2);
+	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	SetIgnoredByEveryone(pPed);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -595,13 +604,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		CHeli::MakeCatalinaHeliFlyAway();
 		return 0;
 	case COMMAND_SET_EVERYONE_IGNORE_PLAYER:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		SetIgnoredByEveryone(pPed);
-		return 0;
-	}
+		return SetEveryoneIgnorePlayer();
 	case COMMAND_STORE_CAR_CHAR_IS_IN_NO_SAVE:
 	{
 		CollectParameters(&m_nIp, 1);
