@@ -262,6 +262,45 @@ ApplyFrictionBetweenObjects(CPhysical *A, CPhysical *B, float adhesiveLimit, CCo
 	return false;
 }
 
+static bool
+ApplyFrictionBetweenPeds(CPhysical *A, CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
+{
+	float normalSpeedA, normalSpeedB;
+	CVector vOtherSpeedA, vOtherSpeedB;
+	float fOtherSpeedA, fOtherSpeedB;
+	float speedSum;
+	CVector frictionDir;
+	float impulseA, impulseB;
+	float impulseLimit;
+
+	normalSpeedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
+	normalSpeedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
+	vOtherSpeedA = A->m_vecMoveSpeed - colpoint.normal*normalSpeedA;
+	vOtherSpeedB = B->m_vecMoveSpeed - colpoint.normal*normalSpeedB;
+
+	fOtherSpeedA = vOtherSpeedA.Magnitude();
+	fOtherSpeedB = vOtherSpeedB.Magnitude();
+
+	SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
+
+	speedSum = (B->m_fMass*fOtherSpeedB + A->m_fMass*fOtherSpeedA)/(B->m_fMass + A->m_fMass);
+	if(fOtherSpeedA > speedSum){
+		impulseA = (speedSum - fOtherSpeedA) * A->m_fMass;
+		impulseB = (speedSum - fOtherSpeedB) * B->m_fMass;
+		impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
+		if(impulseA < -impulseLimit) impulseA = -impulseLimit;
+#ifdef FIX_BUGS
+		if(impulseB > impulseLimit) impulseB = impulseLimit;
+#else
+		if(impulseA < -impulseLimit) impulseA = -impulseLimit; // duplicate
+#endif
+		A->ApplyFrictionMoveForce(frictionDir*impulseA);
+		B->ApplyFrictionMoveForce(frictionDir*impulseB);
+		return true;
+	}
+	return false;
+}
+
 bool
 CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 {
@@ -272,35 +311,11 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 	float speedSum;
 	CVector frictionDir;
 	float impulseA, impulseB;
-	float impulseLimit;
 	CPhysical *A = this;
 
 	if(A->bPedPhysics && B->bPedPhysics){
-		normalSpeedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
-		normalSpeedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
-		vOtherSpeedA = A->m_vecMoveSpeed - colpoint.normal*normalSpeedA;
-		vOtherSpeedB = B->m_vecMoveSpeed - colpoint.normal*normalSpeedB;
-
-		fOtherSpeedA = vOtherSpeedA.Magnitude();
-		fOtherSpeedB = vOtherSpeedB.Magnitude();
-
-		SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
-
-		speedSum = (B->m_fMass*fOtherSpeedB + A->m_fMass*fOtherSpeedA)/(B->m_fMass + A->m_fMass);
-		if(fOtherSpeedA > speedSum){
-			impulseA = (speedSum - fOtherSpeedA) * A->m_fMass;
-			impulseB = (speedSum - fOtherSpeedB) * B->m_fMass;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
-			if(impulseA < -impulseLimit) impulseA = -impulseLimit;
-#ifdef FIX_BUGS
-			if(impulseB > impulseLimit) impulseB = impulseLimit;
-#else
-			if(impulseA < -impulseLimit) impulseA = -impulseLimit; // duplicate
-#endif
-			A->ApplyFrictionMoveForce(frictionDir*impulseA);
-			B->ApplyFrictionMoveForce(frictionDir*impulseB);
+		if(ApplyFrictionBetweenPeds(A, B, adhesiveLimit, colpoint))
 			return true;
-		}
 	}else if(A->bPedPhysics){
 		if(B->IsVehicle())
 			return false;
