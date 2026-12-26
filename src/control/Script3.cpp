@@ -263,6 +263,15 @@ int8 CRunningScript::SetCarHealth()
 	return 0;
 }
 
+int8 CRunningScript::PrintWithNumberBigQ()
+{
+	wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	CollectParameters(&m_nIp, 3);
+	CMessages::AddBigMessageWithNumberQ(text, ScriptParams[1], ScriptParams[2] - 1,
+		ScriptParams[0], -1, -1, -1, -1, -1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -389,13 +398,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_PRINT_WITH_NUMBER_BIG_Q:
-	{
-		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		CollectParameters(&m_nIp, 3);
-		CMessages::AddBigMessageWithNumberQ(text, ScriptParams[1], ScriptParams[2] - 1,
-			ScriptParams[0], -1, -1, -1, -1, -1);
-		return 0;
-	}
+		return PrintWithNumberBigQ();
 	case COMMAND_SET_GARAGE:
 		return SetGarage();
 	case COMMAND_SET_GARAGE_WITH_CAR_MODEL:
