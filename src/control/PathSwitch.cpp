@@ -203,11 +203,11 @@ CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId)
 }
 
 static bool
-IsStrictlyInsideArea(const CVector &pos, float x1, float x2, float y1, float y2, float z1, float z2)
+IsStrictlyInsideArea(const CVector &pos, const RoadArea &area)
 {
-	return IsBetween(pos.x, x1, x2) &&
-		   IsBetween(pos.y, y1, y2) &&
-		   IsBetween(pos.z, z1, z2);
+	return IsBetween(pos.x, area.x1, area.x2) &&
+		   IsBetween(pos.y, area.y1, area.y2) &&
+		   IsBetween(pos.z, area.z1, area.z2);
 }
 
 void
@@ -217,7 +217,7 @@ CPathFind::MarkRoadsBetweenLevelsInArea(const RoadArea &area)
 
 	for(i = 0; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsStrictlyInsideArea(pos, area.x1, area.x2, area.y1, area.y2, area.z1, area.z2))
+		if(IsStrictlyInsideArea(pos, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }
@@ -229,7 +229,7 @@ CPathFind::PedMarkRoadsBetweenLevelsInArea(const RoadArea &area)
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsStrictlyInsideArea(pos, area.x1, area.x2, area.y1, area.y2, area.z1, area.z2))
+		if(IsStrictlyInsideArea(pos, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }
