@@ -633,3 +633,4 @@ lap2-631,src/vehicles/CarDoorAnim.cpp,smell Excess Number of Function Arguments,
 lap2-632,src/vehicles/CarDoorAnim.cpp,smell Excess Number of Function Arguments,2026-12-26 16:26,aaad2cb59d,8.12,3,2026-12-26 16:29,5bf4ff0a31,8.64,kept
 lap2-633,src/control/PathLinks.cpp,smell Bumpy Road Ahead and too many arguments in the linking of the nodes,2026-12-26 16:29,8d91f6923d,8.28,4,2026-12-26 16:32,82c036a249,8.95,kept
 lap2-634,src/peds/PedKillObjective.cpp,smell Bumpy Road Ahead in KillOnFoot,2026-12-26 16:36,0250cc5d0c,7.24,3,2026-12-26 16:40,75c3da763d,8.22,kept
+lap2-635,src/peds/PlayerMove.cpp,smell smell Excess Number of Function Arguments,2026-12-26 17:18,1bc76b8229,9.68,,,,,open
