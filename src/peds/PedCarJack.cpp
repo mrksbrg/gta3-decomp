@@ -84,6 +84,16 @@ IsDoorUsable(CVehicle *car, eDoors door)
 	return car->IsDoorReady(door) || car->IsDoorFullyOpen(door);
 }
 
+static void
+StartCarJackAtDoor(CPed *ped, CVehicle *car, const eDoors &door, uint8 doorFlag)
+{
+	if (!((IsDoorUsable(car, door))))
+		return;
+	if (!IsDoorUnused(car, doorFlag))
+		return;
+	ped->SetCarJack_AllClear(car, ped->m_vehDoor, doorFlag);
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -124,11 +134,7 @@ CPed::SetCarJack(CVehicle* car)
 
 	if (!CanStartCarJack(this, car, pedInSeat))
 		return;
-	if (!((IsDoorUsable(car, door))))
-		return;
-	if (!IsDoorUnused(car, doorFlag))
-		return;
-	SetCarJack_AllClear(car, m_vehDoor, doorFlag);
+	StartCarJackAtDoor(this, car, door, doorFlag);
 }
 
 static bool
