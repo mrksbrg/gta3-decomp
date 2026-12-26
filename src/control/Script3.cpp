@@ -234,6 +234,16 @@ int8 CRunningScript::StartKillFrenzy()
 	return 0;
 }
 
+int8 CRunningScript::DrawLight()
+{
+	CollectParameters(&m_nIp, 6);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	CVector unused(0.0f, 0.0f, 0.0f);
+	CPointLights::AddLight(0, *(CVector*)&ScriptParams[0], CVector(0.0f, 0.0f, 0.0f), 12.0f,
+		ScriptParams[3] / 255.0f, ScriptParams[4] / 255.0f, ScriptParams[5] / 255.0f, 0, true);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -642,14 +652,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_DRAW_CORONA:
 		return DrawCorona();
 	case COMMAND_DRAW_LIGHT:
-	{
-		CollectParameters(&m_nIp, 6);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		CVector unused(0.0f, 0.0f, 0.0f);
-		CPointLights::AddLight(0, *(CVector*)&ScriptParams[0], CVector(0.0f, 0.0f, 0.0f), 12.0f,
-			ScriptParams[3] / 255.0f, ScriptParams[4] / 255.0f, ScriptParams[5] / 255.0f, 0, true);
-		return 0;
-	}
+		return DrawLight();
 	case COMMAND_STORE_WEATHER:
 		CWeather::StoreWeatherState();
 		return 0;
