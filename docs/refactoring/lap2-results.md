@@ -6,6 +6,7 @@
 - **What stays:** the build, all replays before the merge, the other settings of the `#if`s, one recipe on one function per commit, a better score, `guard.py`, `logic.py`, the order of calls and random numbers. A variable that may be read before it is set still needs identical code.
 - **Never covered:** files that the played build leaves empty, never-compiled code, Recipe H.
 - Prefer proof where it is easy; proven steps first in every file. Begin with `only-arguments.csv` and the paused lists.
+- **Until a check for it is in the tools:** compare the constants, names, numbers and texts of old and new word for word by script before you commit a not-proven step, also their order inside a moved block. The check is being written, and will be run over the steps made before it, too.
 - Nothing notices a fault in such a step, so read each diff twice. A swapped constant in a line that no run executes passes every check but your eyes.
 
 **Moved to lane lap1 on 2026-12-24:** `src/vehicles/HandlingMgr.cpp`. Push or drop uncommitted work in it first, and change nothing in it afterwards.
