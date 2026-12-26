@@ -95,18 +95,27 @@ UpdateScrollBarsAndTowerClocks()
 	}
 }
 
-void CMovingThings::Update()
+#ifndef SQUEEZE_PERFORMANCE
+static void
+UpdateFarThings(void)
 {
 	int16 i;
-#ifndef SQUEEZE_PERFORMANCE
 	const int TIME_SPAN = 64; // frames to process all aMovingThings
 
 	int block = CTimer::GetFrameCounter() % TIME_SPAN;
 
 	for (i = (block * NUMMOVINGTHINGS) / TIME_SPAN; i < ((block + 1) * NUMMOVINGTHINGS) / TIME_SPAN; i++) {
-		if (aMovingThings[i].m_nHidden == 1)
-			aMovingThings[i].Update();
+		if (CMovingThings::aMovingThings[i].m_nHidden == 1)
+			CMovingThings::aMovingThings[i].Update();
 	}
+}
+#endif
+
+void CMovingThings::Update()
+{
+	int16 i;
+#ifndef SQUEEZE_PERFORMANCE
+	UpdateFarThings();
 
 	for (i = 0; i < CMovingThings::Num; i++) {
 		if (aMovingThings[i].m_nHidden == 0)
