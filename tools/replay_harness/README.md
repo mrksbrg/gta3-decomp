@@ -128,8 +128,26 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `onlook`: every 300 frames ten peds around the player investigate one event each: a fire with and without a
     camera, a dead ped, an accident or a stall; some have to walk or run there first;
     `follow`: every 70 frames a ped follows a leader, who waits, walks, fights, drives, dies or gets out of sight;
-    these three keep the player from getting in or out of a car by himself, and add the animations of one ped (the
-    one that moves, looks or follows) to the world column.
+    `errand`: every 45 frames a ped gets an order that he cannot follow at once: steal a car where none is, get into a
+    car that is full or gone, ram, rob or kill somebody far away or in a car, go to a far place. Every fourth turn two
+    peds warp nearer to another one while nobody looks, and in two turns somebody looks at a fire. Planted faults at
+    these places did not show, so they do not count as noticed: the door of the left back seat, the shoot timer, how long
+    a robber or somebody without a car flees, and that a ped may only appear where the camera does not look;
+    `attack`: every 45 frames a ped attacks somebody in a situation of its own: the player where no police may come, a
+    victim without health, on the left back seat, on the roof of a car, behind an object or out of reach of bullets;
+    a gunman ducks; and somebody wants the car that his friend already drives. Planted faults at these places did not
+    show, so they do not count as noticed: the attack and shoot timers of a gunman who is too close, that he stops ducking,
+    that the script hears of the end of an attack on a victim without health, and that the friend's car is no longer
+    marked as being stolen;
+    `dents`: every 3 frames a parked car gets a blow on one of its pieces, first light, then hard ones, and after 51
+    blows the next car comes: normal and sturdy ones, a buggy with little health, a security van and a taxi. The world
+    column also holds which pieces of that car are dented, open or gone. Two planted faults did not show, so
+    these places do not count as noticed: at how much health the engine of the buggy gets worse the second time, and
+    that an engine catches fire;
+    `scrape`, `onlook`, `follow`, `errand`, `attack` and `dents` keep the player from getting in or out of a car by
+    himself, and all but `dents` add the animations of one ped (the
+    one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
+    `scrape`, `onlook` and `follow`: traces of them from before then lack the animations.
     With `runover`, `bullets`, `shots` and `brawl` the world column also holds the animations of the ped that is hit
     or shot, or fights, because nothing else in the trace says how a dead ped lies.
     `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own

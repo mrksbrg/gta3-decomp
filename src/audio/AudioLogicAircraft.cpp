@@ -235,6 +235,16 @@ SetJumboLoopSample(cAudioManager *audio, uint32 freq)
 	audio->m_sQueueSample.m_nLoopCount = 0;
 }
 
+static void
+SetJumboSampleRange(cAudioManager *audio, float maxDist, uint32 frames)
+{
+	audio->m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+	audio->m_sQueueSample.m_MaxDistance = maxDist;
+	audio->m_sQueueSample.m_bStatic = FALSE;
+	audio->m_sQueueSample.m_nFramesToPlay = frames;
+	audio->m_sQueueSample.m_bReverb = TRUE;
+}
+
 bool8
 cAudioManager::SetupJumboWhineSound(uint8 Vol, uint32 freq)
 {
@@ -271,11 +281,7 @@ cAudioManager::SetupJumboEngineSound(uint8 Vol, uint32 freq)
 			SetJumboLoopSample(this, freq);
 			SET_EMITTING_VOLUME(FinalVol);
 			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-			m_sQueueSample.m_MaxDistance = JUMBO_ENGINE_SOUND_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_nFramesToPlay = 4;
-			m_sQueueSample.m_bReverb = TRUE;
+			SetJumboSampleRange(this, JUMBO_ENGINE_SOUND_MAX_DIST, 4);
 			SET_SOUND_REFLECTION(FALSE);
 			AddSampleToRequestedQueue();
 		}
@@ -299,11 +305,7 @@ cAudioManager::SetupJumboFlySound(uint8 Vol)
 			m_sQueueSample.m_nLoopCount = 0;
 			SET_EMITTING_VOLUME(Vol);
 			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-			m_sQueueSample.m_MaxDistance = JUMBO_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_nFramesToPlay = 5;
-			m_sQueueSample.m_bReverb = TRUE;
+			SetJumboSampleRange(this, JUMBO_MAX_DIST, 5);
 			SET_SOUND_REFLECTION(FALSE);
 			AddSampleToRequestedQueue();
 		}

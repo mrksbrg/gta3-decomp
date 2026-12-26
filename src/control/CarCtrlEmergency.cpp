@@ -20,15 +20,21 @@
 #define INFINITE_Z 1000000000.0f
 
 static void
+SendAmbulanceTo(CAccident* pNearestAccident)
+{
+	CStreaming::RequestModel(MI_AMBULAN, STREAMFLAGS_DEPENDENCY);
+	CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE);
+	if (CStreaming::HasModelLoaded(MI_AMBULAN) && CStreaming::HasModelLoaded(MI_MEDIC)){
+		if (CCarCtrl::GenerateOneEmergencyServicesCar(MI_AMBULAN, pNearestAccident->m_pVictim->GetPosition()))
+			CCarCtrl::LastTimeAmbulanceCreated = CTimer::GetTimeInMilliseconds();
+	}
+}
+
+static void
 GenerateAmbulanceFor(CAccident* pNearestAccident)
 {
 	if (CCarCtrl::CountCarsOfType(MI_AMBULAN) < 2 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeAmbulanceCreated + 30000){
-		CStreaming::RequestModel(MI_AMBULAN, STREAMFLAGS_DEPENDENCY);
-		CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE);
-		if (CStreaming::HasModelLoaded(MI_AMBULAN) && CStreaming::HasModelLoaded(MI_MEDIC)){
-			if (CCarCtrl::GenerateOneEmergencyServicesCar(MI_AMBULAN, pNearestAccident->m_pVictim->GetPosition()))
-				CCarCtrl::LastTimeAmbulanceCreated = CTimer::GetTimeInMilliseconds();
-		}
+		SendAmbulanceTo(pNearestAccident);
 	}
 }
 
@@ -52,6 +58,30 @@ AllowRemovingModel(int32 vehicleModel, int32 occupantModel)
 		CStreaming::SetModelIsDeletable(occupantModel);
 }
 
+static void
+GenerateAmbulanceIfNeeded(void)
+{
+	if (gAccidentManager.CountActiveAccidents() < 2){
+		AllowRemovingModel(MI_AMBULAN, MI_MEDIC);
+	}else{
+		float distance = 30.0f;
+		CAccident* pNearestAccident = gAccidentManager.FindNearestAccident(FindPlayerCoors(), &distance);
+		if (pNearestAccident){
+			GenerateAmbulanceFor(pNearestAccident);
+		}
+	}
+}
+
+static void
+GenerateFireTruckForNearestFire(void)
+{
+	float distance = 30.0f;
+	CFire* pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance);
+	if (pNearestFire) {
+		GenerateFireTruckFor(pNearestFire);
+	}
+}
+
 void CCarCtrl::GenerateEmergencyServicesCar(void)
 {
 	if (FindPlayerPed()->m_pWanted->GetWantedLevel() > 3)
@@ -60,27 +90,23 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 		NumLawEnforcerCars + NumRandomCars > MaxNumberOfCarsInUse)
 		return;
 	if (NumAmbulancesOnDuty == 0){
-		if (gAccidentManager.CountActiveAccidents() < 2){
-			AllowRemovingModel(MI_AMBULAN, MI_MEDIC);
-		}else{
-			float distance = 30.0f;
-			CAccident* pNearestAccident = gAccidentManager.FindNearestAccident(FindPlayerCoors(), &distance);
-			if (pNearestAccident){
-				GenerateAmbulanceFor(pNearestAccident);
-			}
-		}
+		GenerateAmbulanceIfNeeded();
 	}
 	if (NumFiretrucksOnDuty == 0){
 		if (gFireManager.GetTotalActiveFires() < 3){
 			AllowRemovingModel(MI_FIRETRUCK, MI_FIREMAN);
 		}else{
-			float distance = 30.0f;
-			CFire* pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance);
-			if (pNearestFire) {
-				GenerateFireTruckFor(pNearestFire);
-			}
+			GenerateFireTruckForNearestFire();
 		}
 	}
+}
+
+static void
+PutFireTruckOnDuty(CAutomobile* pVehicle)
+{
+	pVehicle->bIsFireTruckOnDuty = true;
+	++CCarCtrl::NumFiretrucksOnDuty;
+	CCarAI::AddFiretruckOccupants(pVehicle);
 }
 
 static void
@@ -88,9 +114,7 @@ PutOnDutyWithOccupants(CAutomobile* pVehicle, uint32 mi)
 {
 	switch (mi){
 	case MI_FIRETRUCK:
-		pVehicle->bIsFireTruckOnDuty = true;
-		++CCarCtrl::NumFiretrucksOnDuty;
-		CCarAI::AddFiretruckOccupants(pVehicle);
+		PutFireTruckOnDuty(pVehicle);
 		break;
 	case MI_AMBULAN:
 		pVehicle->bIsAmbulanceOnDuty = true;
@@ -98,6 +122,15 @@ PutOnDutyWithOccupants(CAutomobile* pVehicle, uint32 mi)
 		CCarAI::AddAmbulanceOccupants(pVehicle);
 		break;
 	}
+}
+
+static void
+CheckSpawnPlaceIsFree(const CVector& spawnPos, bool& created)
+{
+	int16 colliding[2];
+	CWorld::FindObjectsKindaColliding(spawnPos, 10.0f, true, colliding, 2, nil, false, true, true, false, false);
+	if (colliding[0] == 0)
+		created = true;
 }
 
 bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
@@ -111,10 +144,7 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	while (!created && attempts < 5){
 		if (ThePaths.NewGenerateCarCreationCoors(pPlayerPos.x, pPlayerPos.y, 0.707f, 0.707f,
 		  120.0f, -1.0f, true, &spawnPos, &curNode, &nextNode, &posBetweenNodes, false)){
-			int16 colliding[2];
-			CWorld::FindObjectsKindaColliding(spawnPos, 10.0f, true, colliding, 2, nil, false, true, true, false, false);
-			if (colliding[0] == 0)
-				created = true;
+			CheckSpawnPlaceIsFree(spawnPos, created);
 		}
 		attempts += 1;
 	}

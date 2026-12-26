@@ -110,3 +110,26 @@ mac-108,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 13:54
 mac-109,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 14:41,ef7aa7b611,1.8,5,2026-12-24 14:43,23ee8a435e,1.84,kept
 mac-110,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 16:20,80e44aeb26,2.25,4,2026-12-24 16:21,f1f907e59d,2.27,kept
 mac-111,src/renderer/PointLights.cpp,function CPointLights::RenderFogEffect,2026-12-25 00:12,fe3d1dc174,7.68,4,2026-12-25 00:13,9d080a12e3,8.03,kept
+mac-112,src/core/EventList.cpp,smell Overall Code Complexity,2026-12-25 11:11,9cec363357,8.74,2,2026-12-25 11:12,940328491d,9.31,kept
+mac-113,src/renderer/PointLights.cpp,smell Overall Code Complexity,2026-12-25 11:13,969469873c,8.28,2,2026-12-25 11:14,a1ae84faad,8.81,kept
+mac-114,src/control/CarCtrlSpawn.cpp,smell Overall Code Complexity,2026-12-25 11:29,e807a49c9b,8.06,10,2026-12-25 11:32,d39c398040,8.6,kept
+mac-115,src/renderer/RendererSectorLists.cpp,smell Overall Code Complexity,2026-12-25 11:36,701caf6884,8.28,4,2026-12-25 11:36,e21b9d6592,8.81,kept
+mac-116,src/audio/RadioStation.cpp,smell Overall Code Complexity,2026-12-25 11:51,05a58611cf,7.96,6,2026-12-25 11:52,98e0c06003,8.47,kept
+mac-117,src/control/GaragesDoors.cpp,smell Overall Code Complexity,2026-12-25 12:01,34be451f21,7.67,2,2026-12-25 12:02,a2a2b84f4f,8.16,kept
+mac-118,src/audio/PolRadio.cpp,smell Overall Code Complexity,2026-12-25 12:03,52ee163344,7.86,4,2026-12-25 12:04,9572cafde6,8.36,kept
+mac-119,src/vehicles/CranePickUp.cpp,smell Overall Code Complexity,2026-12-25 12:06,dc83ed36fb,8.52,2,2026-12-25 12:07,397087a133,9.07,kept
+mac-120,src/vehicles/CarUpdate.cpp,smell Overall Code Complexity,2026-12-25 12:22,8a5e3743da,4.45,4,2026-12-25 12:23,bd10a46fcc,4.58,kept
+mac-121,src/audio/RadioDisplay.cpp,smell Overall Code Complexity,2026-12-25 12:34,170f680b74,8.68,3,2026-12-25 12:35,40913423e5,9.24,kept
+mac-122,src/control/GaragesTest.cpp,smell Overall Code Complexity,2026-12-25 13:06,a1c59084c5,8.15,5,2026-12-25 13:08,56c9000269,8.67,kept
+mac-123,src/control/CarCtrlEmergency.cpp,smell Overall Code Complexity,2026-12-25 13:58,d07c2ab297,9.29,5,2026-12-25 14:00,49cd42fe7d,9.68,kept
+mac-124,src/renderer/Antennas.cpp,smell Overall Code Complexity,2026-12-25 14:18,e0ddde72f8,9.84,2,2026-12-25 14:18,0f6c6d3083,10.0,kept
+mac-125,src/renderer/RendererSectorLists.cpp,smell Overall Code Complexity,2026-12-25 14:23,df3cab3c3e,8.81,2,2026-12-25 14:24,1c318eb773,9.68,kept
+mac-126,src/renderer/Renderer.cpp,smell Overall Code Complexity,2026-12-25 14:32,d11219a89b,7.68,2,2026-12-25 14:33,a935a4b74b,7.9,kept
+mac-127,src/audio/AudioLogicPed.cpp,smell Overall Code Complexity,2026-12-25 14:52,9cbeb0f856,6.74,4,2026-12-25 14:54,61ca5cdbd6,6.81,kept
+mac-128,src/renderer/Skidmarks.cpp,smell Overall Code Complexity,2026-12-25 15:01,247d86386b,8.79,2,2026-12-25 15:01,7c552c9a60,9.21,kept
+mac-129,src/control/Script5Collective.cpp,smell Overall Code Complexity,2026-12-25 15:11,5abd0f30da,3.29,2,2026-12-25 15:11,ba2748a6ae,3.43,kept
+mac-130,src/control/Script5Locate.cpp,smell Overall Code Complexity,2026-12-25 15:14,2452efe613,4.07,2,2026-12-25 15:15,561d30dff6,4.09,kept
+mac-131,src/control/CarCtrlRemove.cpp,smell Overall Code Complexity,2026-12-25 15:31,a410be5edb,9.66,2,2026-12-25 15:31,3e270253ad,10.0,kept
+mac-132,src/text/MessageInsert.cpp,smell Overall Code Complexity,2026-12-25 15:54,6c8718e3b9,6.39,3,2026-12-25 15:54,2973ff1e7a,6.98,kept
+mac-133,src/core/CameraControl.cpp,smell the six runabout and helicopter camera modes repeated in four conditions,2026-12-25 19:13,8919528819,2.32,4,2026-12-25 19:18,4805bc89a2,2.46,kept
+mac-134,src/animation/FrameUpdate.cpp,smell Bumpy Road Ahead,2026-12-25 20:02,f3517b4c62,7.59,2,2026-12-25 20:02,6ac9184f19,7.62,kept

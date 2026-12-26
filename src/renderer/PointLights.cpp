@@ -215,6 +215,18 @@ RenderFogInBeam(const CRegisteredPointLight &light, float fogginess, int16 xi, i
 	}
 }
 
+static float
+FadeFogWithDistance(float camdist)
+{
+	float intensity;
+	// distance fade
+	if(camdist < MAX_DIST/2)
+		intensity = 1.0f;
+	else
+		intensity = 1.0f - (camdist - MAX_DIST/2) / (MAX_DIST/2);
+	return intensity;
+}
+
 static void
 RenderFogNearLight(const CRegisteredPointLight &light, float fogginess, int16 xi, int16 yi, float groundZ)
 {
@@ -236,12 +248,7 @@ RenderFogNearLight(const CRegisteredPointLight &light, float fogginess, int16 xi
 	float camdist = Sqrt(sq(dx) + sq(dy));
 	if(!(camdist < MAX_DIST))
 		return;
-	float intensity;
-	// distance fade
-	if(camdist < MAX_DIST/2)
-		intensity = 1.0f;
-	else
-		intensity = 1.0f - (camdist - MAX_DIST/2) / (MAX_DIST/2);
+	float intensity = FadeFogWithDistance(camdist);
 	intensity *= 132.0f * fogginess;
 	// more intensity the closer to light source
 	intensity *= 1.0f - sq(lightdist / FOG_AREA_RADIUS);
@@ -327,6 +334,12 @@ HasPointFog(const CRegisteredPointLight &light)
 	return light.type == CPointLights::LIGHT_POINT || light.type == CPointLights::LIGHT_FOGONLY || light.type == CPointLights::LIGHT_FOGONLY_ALWAYS;
 }
 
+static bool
+MakesFog(const CRegisteredPointLight &light)
+{
+	return light.fogType == CPointLights::FOG_NORMAL || light.fogType == CPointLights::FOG_ALWAYS;
+}
+
 static void
 RenderFogOfLight(const CRegisteredPointLight &light, float fogginess)
 {
@@ -352,7 +365,7 @@ CPointLights::RenderFogEffect(void)
 	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpPointlightRaster);
 
 	for(i = 0; i < NumLights; i++){
-		if(aLights[i].fogType != FOG_NORMAL && aLights[i].fogType != FOG_ALWAYS)
+		if(!MakesFog(aLights[i]))
 			continue;
 
 		fogginess = aLights[i].fogType == FOG_NORMAL ? CWeather::Foggyness : 1.0f;

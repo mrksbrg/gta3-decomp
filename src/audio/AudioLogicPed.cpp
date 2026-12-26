@@ -90,6 +90,24 @@ IsDoorOpenOrMissing(CAutomobile *veh, int32 i)
 	return !veh->IsDoorClosed((eDoors)i) || veh->IsDoorMissing((eDoors)i);
 }
 
+static void
+RaiseVolumeIfDoorOpen(CAutomobile *veh, uint8 &Vol)
+{
+	for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
+		if (!(IsDoorOpenOrMissing(veh, i)))
+			continue;
+
+		Vol = PED_HEADPHONES_VOLUME;
+		break;
+	}
+}
+
+static bool
+IsDriving(CPed *ped)
+{
+	return ped->bInVehicle && ped->m_nPedState == PED_DRIVING;
+}
+
 void
 cAudioManager::ProcessPedHeadphones(cPedParams &params)
 {
@@ -105,17 +123,11 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 		return;
 
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-	if (ped->bInVehicle && ped->m_nPedState == PED_DRIVING) {
+	if (IsDriving(ped)) {
 		Vol = PED_HEADPHONES_IN_CAR_VOLUME;
 		veh = (CAutomobile *)ped->m_pMyVehicle;
 		if (veh && veh->IsCar()) {
-			for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
-				if (!(IsDoorOpenOrMissing(veh, i)))
-					continue;
-
-				Vol = PED_HEADPHONES_VOLUME;
-				break;
-			}
+			RaiseVolumeIfDoorOpen(veh, Vol);
 		}
 	} else
 		Vol = PED_HEADPHONES_VOLUME;
@@ -173,6 +185,30 @@ AdjustFootstepToMoveState(cAudioManager *audio, int32 moveState, uint8 &Vol)
 	default:
 		break;
 	}
+}
+
+static void
+PanStereoSoundIfNear(cAudioManager *audio, bool8 &stereo)
+{
+	if (audio->m_sQueueSample.m_fDistance < 0.2f * audio->m_sQueueSample.m_MaxDistance) {
+		audio->m_sQueueSample.m_bIs2D = TRUE;
+		audio->m_sQueueSample.m_nPan = 0;
+	} else
+		stereo = FALSE;
+}
+
+static void
+HalveVolumeUnlessPlayer(cAudioManager *audio, uint8 &Vol)
+{
+	if (FindPlayerPed() != audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_pEntity)
+		Vol >>= 1;
+}
+
+static void
+RestartCounterIfNarrow(bool8 narrowSoundRange, uint8 &iSound)
+{
+	if (narrowSoundRange && iSound > 60)
+		iSound = 21;
 }
 
 void
@@ -233,8 +269,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			if (params.m_pPed->bIsInTheAir)
 				continue;
 			Vol = m_anRandomTable[3] % 15 + PED_ONE_SHOT_STEP_VOLUME;
-			if (FindPlayerPed() != m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_pEntity)
-				Vol >>= 1;
+			HalveVolumeUnlessPlayer(this, Vol);
 			maxDist = SQR(PED_ONE_SHOT_STEP_MAX_DIST);
 			switch (params.m_pPed->m_nSurfaceTouched) {
 			case SURFACE_GRASS:
@@ -658,8 +693,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			continue;
 		}
 
-		if (narrowSoundRange && iSound > 60)
-			iSound = 21;
+		RestartCounterIfNarrow(narrowSoundRange, iSound);
 		if (!(params.m_fDistance < maxDist))
 			continue;
 
@@ -669,11 +703,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			continue;
 
 		if (stereo) {
-			if (m_sQueueSample.m_fDistance < 0.2f * m_sQueueSample.m_MaxDistance) {
-				m_sQueueSample.m_bIs2D = TRUE;
-				m_sQueueSample.m_nPan = 0;
-			} else
-				stereo = FALSE;
+			PanStereoSoundIfNear(this, stereo);
 		}
 		m_sQueueSample.m_bReverb = TRUE;
 		AddSampleToRequestedQueue();

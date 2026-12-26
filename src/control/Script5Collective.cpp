@@ -43,6 +43,15 @@ Is3DLocateCollectiveCommand(int32 command)
 	return b3D;
 }
 
+static void
+DecideByStoppedPed(CPed* pPed, bool& result, bool& decided)
+{
+	if (!CTheScripts::IsPedStopped(pPed)) {
+		result = false;
+		decided = true;
+	}
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -77,10 +86,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
 		case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
 		case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-			if (!CTheScripts::IsPedStopped(pPed)) {
-				result = false;
-				decided = true;
-			}
+			DecideByStoppedPed(pPed, result, decided);
 			break;
 		default:
 			break;
@@ -145,6 +151,18 @@ Is3DLocateCollectiveCharCommand(int32 command)
 	return b3D;
 }
 
+static void
+ReadHeightAndDebug(bool b3D, float& dZ, bool& debug)
+{
+	if (b3D) {
+		dZ = *(float*)&ScriptParams[4];
+		debug = ScriptParams[5];
+	}
+	else {
+		debug = ScriptParams[4];
+	}
+}
+
 void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -165,13 +183,7 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 	}
 	dX = *(float*)&ScriptParams[2];
 	dY = *(float*)&ScriptParams[3];
-	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
-		debug = ScriptParams[5];
-	}
-	else {
-		debug = ScriptParams[4];
-	}
+	ReadHeightAndDebug(b3D, dZ, debug);
 	result = true;
 	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
 		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
@@ -373,6 +385,23 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 	}
 }
 
+static void
+DecideByCommand(CPed* pPed, int32 command, bool& result, bool& decided)
+{
+	switch (command) {
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_2D:
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_ON_FOOT_2D:
+	case COMMAND_IS_COLL_STOPPED_IN_AREA_IN_CAR_2D:
+		if (!CTheScripts::IsPedStopped(pPed)) {
+			result = false;
+			decided = true;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -429,18 +458,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 			continue;
 		}
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
-		switch (command) {
-		case COMMAND_IS_COLL_STOPPED_IN_AREA_2D:
-		case COMMAND_IS_COLL_STOPPED_IN_AREA_ON_FOOT_2D:
-		case COMMAND_IS_COLL_STOPPED_IN_AREA_IN_CAR_2D:
-			if (!CTheScripts::IsPedStopped(pPed)) {
-				result = false;
-				decided = true;
-			}
-			break;
-		default:
-			break;
-		}
+		DecideByCommand(pPed, command, result, decided);
 		if (!decided) {
 			bool in_area;
 			if (b3D) {

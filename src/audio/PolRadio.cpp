@@ -30,11 +30,24 @@ int8 g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
 bool8 gSpecialSuspectLastSeenReport;
 uint32 gMinTimeToNextReport[NUM_CRIME_TYPES];
 
-void
-cAudioManager::InitialisePoliceRadioZones()
+static void
+ClearZoneNames()
 {
 	for (int32 i = 0; i < NUMAUDIOZONES; i++)
 		memset(ZoneSfx[i].m_aName, 0, 8);
+}
+
+static void
+SetShoresideValeLabels()
+{
+	strcpy(SubZo2Label, "SUB_ZO2");
+	strcpy(SubZo3Label, "SUB_ZO3");
+}
+
+void
+cAudioManager::InitialisePoliceRadioZones()
+{
+	ClearZoneNames();
 
 #define SETZONESFX(i, name, sample) \
 	strcpy(ZoneSfx[i].m_aName, name); \
@@ -78,8 +91,7 @@ cAudioManager::InitialisePoliceRadioZones()
 
 #undef SETZONESFX
 
-	strcpy(SubZo2Label, "SUB_ZO2");
-	strcpy(SubZo3Label, "SUB_ZO3");
+	SetShoresideValeLabels();
 }
 
 void
@@ -95,11 +107,17 @@ cAudioManager::InitialisePoliceRadio()
 		gMinTimeToNextReport[i] = m_FrameCounter;
 }
 
+static void
+StopPoliceRadioChannel()
+{
+	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
+}
+
 void
 cAudioManager::ResetPoliceRadio()
 {
 	if (!m_bIsInitialised) return;
-	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
+	StopPoliceRadioChannel();
 	InitialisePoliceRadio();
 }
 
@@ -155,6 +173,15 @@ IsSecondOrThirdZoneOfShoresideVale(uint32 sampleIndex, CZone *zone)
 	       (strcmp(zone->name, SubZo2Label) == 0 || strcmp(zone->name, SubZo3Label) == 0);
 }
 
+static void
+FindNextCrime(cAudioManager *audio, int &i)
+{
+	for (i = 0; i < ARRAY_SIZE(audio->m_aCrimes); i++) {
+		if (audio->m_aCrimes[i].type != CRIME_NONE)
+			break;
+	}
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -177,10 +204,7 @@ cAudioManager::SetupCrimeReport()
 		return TRUE;
 	}
 
-	for (i = 0; i < ARRAY_SIZE(m_aCrimes); i++) {
-		if (m_aCrimes[i].type != CRIME_NONE)
-			break;
-	}
+	FindNextCrime(this, i);
 
 	if (i == ARRAY_SIZE(m_aCrimes)) return FALSE;
 	audioZoneId = CTheZones::FindAudioZone(&m_aCrimes[i].position);
@@ -344,12 +368,18 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 	}
 }
 
+static void
+AgeCrime(cAMCrime &crime)
+{
+	if (crime.type != CRIME_NONE) {
+		if (++crime.timer > 1500) crime.type = CRIME_NONE;
+	}
+}
+
 void
 cAudioManager::AgeCrimes()
 {
 	for (uint8 i = 0; i < ARRAY_SIZE(m_aCrimes); i++) {
-		if (m_aCrimes[i].type != CRIME_NONE) {
-			if (++m_aCrimes[i].timer > 1500) m_aCrimes[i].type = CRIME_NONE;
-		}
+		AgeCrime(m_aCrimes[i]);
 	}
 }

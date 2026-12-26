@@ -40,6 +40,22 @@ AddSpriteBlipForPlace(CRunningScript *script, eBlipType type, int32 color)
 	script->StoreParameters(&script->m_nIp, 1);
 }
 
+static void
+SwitchWideScreen(void)
+{
+	if (ScriptParams[0] != 0)
+		TheCamera.SetWideScreenOn();
+	else
+		TheCamera.SetWideScreenOff();
+}
+
+static void
+ReturnSpriteBlip(int id, int32 sprite)
+{
+	CRadar::SetBlipSprite(id, sprite);
+	ScriptParams[0] = id;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -528,10 +544,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	}
 	case COMMAND_SWITCH_WIDESCREEN:
 		CollectParameters(&m_nIp, 1);
-		if (ScriptParams[0] != 0)
-			TheCamera.SetWideScreenOn();
-		else
-			TheCamera.SetWideScreenOff();
+		SwitchWideScreen();
 		return 0;
 	case COMMAND_ADD_SPRITE_BLIP_FOR_CAR:
 	{
@@ -540,8 +553,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		script_assert(pVehicle);
 		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
 		int id = CRadar::SetEntityBlip(BLIP_CAR, ScriptParams[0], 0, BLIP_DISPLAY_BOTH);
-		CRadar::SetBlipSprite(id, ScriptParams[1]);
-		ScriptParams[0] = id;
+		ReturnSpriteBlip(id, ScriptParams[1]);
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -552,8 +564,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		script_assert(pPed);
 		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
 		int id = CRadar::SetEntityBlip(BLIP_CHAR, ScriptParams[0], 1, BLIP_DISPLAY_BOTH);
-		CRadar::SetBlipSprite(id, ScriptParams[1]);
-		ScriptParams[0] = id;
+		ReturnSpriteBlip(id, ScriptParams[1]);
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -564,8 +575,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		script_assert(pObject);
 		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
 		int id = CRadar::SetEntityBlip(BLIP_OBJECT, ScriptParams[0], 6, BLIP_DISPLAY_BOTH);
-		CRadar::SetBlipSprite(id, ScriptParams[1]);
-		ScriptParams[0] = id;
+		ReturnSpriteBlip(id, ScriptParams[1]);
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}

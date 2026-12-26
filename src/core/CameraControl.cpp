@@ -36,6 +36,17 @@
 #define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
 
 static bool
+IsRunaboutOrHelicannonMode(int16 mode)
+{
+	return mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
+static bool
 IsObbeCamForbidden(CCamera *cam, int16 ReqMode)
 {
 	return cam->m_bTargetJustBeenOnTrain ||
@@ -43,9 +54,7 @@ IsObbeCamForbidden(CCamera *cam, int16 ReqMode)
 	       ReqMode == CCam::MODE_PED_DEAD_BABY || ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO ||
 	       ReqMode == CCam::MODE_FIGHT_CAM || ReqMode == CCam::MODE_PLAYER_FALLEN_WATER ||
 	       ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER || ReqMode == CCam::MODE_M16_1STPERSON ||
-	       ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT || ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
+	       IsRunaboutOrHelicannonMode(ReqMode) ||
 	       cam->WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT ||
 	       cam->m_bJustCameOutOfGarage || cam->m_bPlayerIsInGarage;
 }
@@ -61,12 +70,7 @@ NeedsJumpCutToFollowPed(int16 mode)
 	       mode == CCam::MODE_M16_1STPERSON ||
 	       mode == CCam::MODE_PED_DEAD_BABY ||
 	       mode == CCam::MODE_PILLOWS_PAPS ||
-	       mode == CCam::MODE_SNIPER_RUNABOUT ||
-	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	       mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       IsRunaboutOrHelicannonMode(mode) ||
 	       mode == CCam::MODE_TOPDOWN ||
 	       mode == CCam::MODE_TOP_DOWN_PED;
 }
@@ -76,10 +80,7 @@ IsFirstPersonOrArrestMode(int16 ReqMode)
 {
 	return ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_M16_1STPERSON ||
 	       ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER ||
-	       ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	       ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
+	       IsRunaboutOrHelicannonMode(ReqMode) ||
 	       ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO;
 }
 
@@ -90,12 +91,7 @@ IsAnyFirstPersonMode(int16 mode)
 	       mode == CCam::MODE_SNIPER ||
 	       mode == CCam::MODE_ROCKETLAUNCHER ||
 	       mode == CCam::MODE_M16_1STPERSON ||
-	       mode == CCam::MODE_SNIPER_RUNABOUT ||
-	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	       mode == CCam::MODE_HELICANNON_1STPERSON;
+	       IsRunaboutOrHelicannonMode(mode);
 }
 
 static bool

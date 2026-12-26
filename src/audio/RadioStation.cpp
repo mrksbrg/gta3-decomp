@@ -28,15 +28,21 @@ IsLeavingCar(int32 State)
 	return State == PED_DRAG_FROM_CAR || State == PED_EXIT_CAR || State == PED_ARRESTED;
 }
 
-bool8
-cMusicManager::PlayerInCar()
+static bool
+IsPlayerOutsideCar()
 {
 	if(!FindPlayerVehicle())
-		return FALSE;
+		return true;
 
 	int32 State = FindPlayerPed()->m_nPedState;
 
-	if(IsLeavingCar(State))
+	return IsLeavingCar(State);
+}
+
+bool8
+cMusicManager::PlayerInCar()
+{
+	if(IsPlayerOutsideCar())
 		return FALSE;
 
 	if (!FindPlayerVehicle())
@@ -134,28 +140,40 @@ IsUserTrackMissing(CVehicle *veh)
 	return veh->m_nRadioStation == USERTRACK && !SampleManager.IsMP3RadioChannelAvailable();
 }
 
+static void
+ReplaceMissingUserTrack(CVehicle *veh)
+{
+	if (IsUserTrackMissing(veh))
+		veh->m_nRadioStation = AudioManager.m_anRandomTable[2] % USERTRACK;
+}
+
 uint8
 cMusicManager::GetCarTuning()
 {
 	CVehicle *veh = FindPlayerVehicle();
 	if (veh == nil) return RADIO_OFF;
 	if (UsesPoliceRadio(veh)) return POLICE_RADIO;
-	if (IsUserTrackMissing(veh))
-		veh->m_nRadioStation = AudioManager.m_anRandomTable[2] % USERTRACK;
+	ReplaceMissingUserTrack(veh);
 	return veh->m_nRadioStation;
+}
+
+static void
+TuneToNextStation(CVehicle *veh)
+{
+	if (veh->m_nRadioStation == RADIO_OFF)
+		veh->m_nRadioStation = HEAD_RADIO;
+	else if (veh->m_nRadioStation < USERTRACK)
+		++veh->m_nRadioStation;
+
+	if (veh->m_nRadioStation == USERTRACK)
+		veh->m_nRadioStation = RADIO_OFF;
 }
 
 static void
 RetuneForward(CVehicle *veh)
 {
 	while (gNumRetunePresses) {
-		if (veh->m_nRadioStation == RADIO_OFF)
-			veh->m_nRadioStation = HEAD_RADIO;
-		else if (veh->m_nRadioStation < USERTRACK)
-			++veh->m_nRadioStation;
-
-		if (veh->m_nRadioStation == USERTRACK)
-			veh->m_nRadioStation = RADIO_OFF;
+		TuneToNextStation(veh);
 		--gNumRetunePresses;
 	}
 }
@@ -170,15 +188,21 @@ RetuneCar(CVehicle *veh)
 
 #ifdef RADIO_SCROLL_TO_PREV_STATION
 static void
+TuneToPreviousStation(CVehicle *veh)
+{
+	if(veh->m_nRadioStation == HEAD_RADIO) {
+		veh->m_nRadioStation = RADIO_OFF;
+	} else if(veh->m_nRadioStation == RADIO_OFF || veh->m_nRadioStation == NUM_RADIOS) {
+		veh->m_nRadioStation = SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
+	} else
+		veh->m_nRadioStation--;
+}
+
+static void
 RetuneBack(CVehicle *veh)
 {
 	while (gNumRetunePresses < 0) {
-		if(veh->m_nRadioStation == HEAD_RADIO) {
-			veh->m_nRadioStation = RADIO_OFF;
-		} else if(veh->m_nRadioStation == RADIO_OFF || veh->m_nRadioStation == NUM_RADIOS) {
-			veh->m_nRadioStation = SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
-		} else
-			veh->m_nRadioStation--;
+		TuneToPreviousStation(veh);
 
 		++gNumRetunePresses;
 	}
@@ -201,6 +225,23 @@ RetuneCarWithMP3s(CVehicle *veh)
 #endif
 }
 
+static void
+RetuneByPresses(CVehicle *veh)
+{
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+	if (gNumRetunePresses < 0) {
+		RetuneBack(veh);
+	} else
+#endif
+	if (SampleManager.IsMP3RadioChannelAvailable()) {
+		RetuneCarWithMP3s(veh);
+	} else if (gNumRetunePresses + veh->m_nRadioStation >= USERTRACK) {
+		RetuneForward(veh);
+	} else
+		veh->m_nRadioStation += gNumRetunePresses;
+	gNumRetunePresses = 0;
+}
+
 uint8
 cMusicManager::GetNextCarTuning()
 {
@@ -208,31 +249,32 @@ cMusicManager::GetNextCarTuning()
 	if (veh == nil) return RADIO_OFF;
 	if (UsesPoliceRadio(veh)) return POLICE_RADIO;
 	if (gNumRetunePresses != 0) {
-#ifdef RADIO_SCROLL_TO_PREV_STATION
-		if (gNumRetunePresses < 0) {
-			RetuneBack(veh);
-		} else
-#endif
-		if (SampleManager.IsMP3RadioChannelAvailable()) {
-			RetuneCarWithMP3s(veh);
-		} else if (gNumRetunePresses + veh->m_nRadioStation >= USERTRACK) {
-			RetuneForward(veh);
-		} else
-			veh->m_nRadioStation += gNumRetunePresses;
-		gNumRetunePresses = 0;
+		RetuneByPresses(veh);
 	}
 	return veh->m_nRadioStation;
+}
+
+static void
+KeepPositionOfPlayingTrack(cMusicManager *manager)
+{
+	manager->m_aTracks[manager->m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+	manager->m_aTracks[manager->m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
 }
 
 static void
 StopPlayingTrack(cMusicManager *manager)
 {
 	if (manager->m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
-		manager->m_aTracks[manager->m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-		manager->m_aTracks[manager->m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+		KeepPositionOfPlayingTrack(manager);
 		SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
 		SampleManager.StopStreamedFile();
 	}
+}
+
+static void
+SetVolumeOfNewTrack()
+{
+	SampleManager.SetStreamedVolumeAndPan(AudioManager.ShouldDuckMissionAudio() ? 25 : 100, 63, FALSE);
 }
 
 bool8
@@ -244,7 +286,7 @@ cMusicManager::ChangeRadioChannel()
 			return FALSE;
 		if (!SampleManager.StartStreamedFile(m_nNextTrack, GetTrackStartPos(m_nNextTrack)))
 			return FALSE;
-		SampleManager.SetStreamedVolumeAndPan(AudioManager.ShouldDuckMissionAudio() ? 25 : 100, 63, FALSE);
+		SetVolumeOfNewTrack();
 	}
 	return TRUE;
 }

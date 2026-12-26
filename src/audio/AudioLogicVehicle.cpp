@@ -830,6 +830,15 @@ FindAccelerateState(CAutomobile *automobile)
 	return Pads[0].GetAccelerate();
 }
 
+static void
+StopEngineSampleIfPlaying(cAudioManager *audio, bool8 channelUsed, bool8 &bAccelSampleStopped)
+{
+	if (channelUsed) {
+		SampleManager.StopChannel(audio->CHANNEL_PLAYER_VEHICLE_ENGINE);
+		bAccelSampleStopped = TRUE;
+	}
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -915,10 +924,7 @@ PlayCruising:
 				}
 				freq = freqModifier + baseFreq;
 				freq = LowerFreqForTruck(freq, engineSoundType);
-				if (channelUsed) {
-					SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
-					bAccelSampleStopped = TRUE;
-				}
+				StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
 				AddPlayerCarSample(vol, freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_REV_1), SFX_BANK_0, 2, TRUE);
 			} else {
 				TranslateEntity(&m_sQueueSample.m_vecPos, &pos);
@@ -982,17 +988,11 @@ PlayCruising:
 		}
 	} else {
 		if (slowingDown) {
-			if (channelUsed) {
-				SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
-				bAccelSampleStopped = TRUE;
-			}
+			StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
 			gasPedalAudio = FindSlowingGasPedalAudio(params, automobile, lostTraction);
 			automobile->m_fGasPedalAudio = gasPedalAudio;
 		} else if (LastAccel > 0) {
-			if (channelUsed) {
-				SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
-				bAccelSampleStopped = TRUE;
-			}
+			StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
 			nCruising = 0;
 			if (IsLosingLoad(params, automobile, lostTraction)) {
 				automobile->m_fGasPedalAudio *= 0.6f;
@@ -1334,6 +1334,13 @@ SetSampleAndFrequency(cAudioManager *audio, uint32 sample, uint8 counter)
 	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(sample);
 }
 
+static void
+LimitTurretVolume(float &eventVol)
+{
+	if (eventVol > 96.0f / 2500.0f)
+		eventVol = 96.0f / 2500.0f;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1578,8 +1585,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			continue;
 		case SOUND_CAR_TANK_TURRET_ROTATE:
 			eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
-			if (eventVol > 96.0f / 2500.0f)
-				eventVol = 96.0f / 2500.0f;
+			LimitTurretVolume(eventVol);
 			m_sQueueSample.m_nSampleIndex = SFX_TANK_TURRET;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 79;

@@ -24,14 +24,18 @@ HasMovingSequence(CAnimBlendNode *node)
 	return node->sequence && node->sequence->HasTranslation();
 }
 
+static bool
+IsTranslated(CAnimBlendNode *node)
+{
+	return HasMovingSequence(node) && node->association->HasTranslation();
+}
+
 static void
 AddCurrentTranslation(CAnimBlendNode *node, float totalBlendAmount, CVector &vec, CVector &cur)
 {
-	if(HasMovingSequence(node)){
-		if(node->association->HasTranslation()){
-			node->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-			cur += vec;
-		}
+	if(IsTranslated(node)){
+		node->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
+		cur += vec;
 	}
 }
 
@@ -103,6 +107,13 @@ AddRotation(CQuaternion &rot, const CQuaternion &q)
 		rot += q;
 }
 
+static bool
+IsMovingClump(AnimBlendFrameData *frame)
+{
+	return frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION &&
+		gpAnimBlendClump->velocity2d;
+}
+
 void
 FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -113,8 +124,7 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
 
-	if(frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION &&
-	   gpAnimBlendClump->velocity2d){
+	if(IsMovingClump(frame)){
 		ExtractVelocityNonSkinned(frame, arg);
 		return;
 	}
@@ -194,11 +204,9 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
-		if(HasMovingSequence(*node)){
-			if((*node)->association->HasTranslation()){
-				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-				AddXYTranslation(*node, vec, curx, cury);
-			}
+		if(IsTranslated(*node)){
+			(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
+			AddXYTranslation(*node, vec, curx, cury);
 		}
 
 	for(node = updateData->nodes; *node; node++){
@@ -402,22 +410,15 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
-		if(HasMovingSequence(*node)){
-			if((*node)->association->HasTranslation()){
-				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-				AddXYTranslation(*node, vec, curx, cury);
-			}
+		if(IsTranslated(*node)){
+			(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
+			AddXYTranslation(*node, vec, curx, cury);
 		}
 
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
 			bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
-#ifdef FIX_BUGS
-			if(DotProduct(rot, q) < 0.0f)
-				rot -= q;
-			else
-#endif
-				rot += q;
+			AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
 				if((*node)->association->HasTranslation()){
@@ -470,12 +471,7 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
 			bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
-#ifdef FIX_BUGS
-			if(DotProduct(rot, q) < 0.0f)
-				rot -= q;
-			else
-#endif
-				rot += q;
+			AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
 				if((*node)->association->HasTranslation()){

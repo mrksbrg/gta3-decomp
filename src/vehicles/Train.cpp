@@ -502,6 +502,18 @@ IsEngineBetween(int engine, float start, float end)
 	return EngineTrackPosition[engine] > start && EngineTrackPosition[engine] < end;
 }
 
+static void
+WrapBehindStation(float &postDist)
+{
+#ifdef FIX_BUGS
+	if (postDist > TotalLengthOfTrack)
+		postDist -= TotalLengthOfTrack;
+#else
+	if (postDist < 0.0f) // does this even make sense here?
+		postDist += TotalLengthOfTrack;
+#endif
+}
+
 void
 ProcessTrainAnnouncements(void)
 {
@@ -519,13 +531,7 @@ ProcessTrainAnnouncements(void)
 			}
 
 			float postDist = StationDist[i] + 10.0f;
-#ifdef FIX_BUGS
-			if (postDist > TotalLengthOfTrack)
-				postDist -= TotalLengthOfTrack;
-#else
-			if (postDist < 0.0f) // does this even make sense here?
-				postDist += TotalLengthOfTrack;
-#endif
+			WrapBehindStation(postDist);
 			if (IsEngineBetween(j, StationDist[i], postDist)) {
 				bTrainArrivalAnnounced[i] = false;
 				PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);

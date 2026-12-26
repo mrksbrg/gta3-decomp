@@ -75,23 +75,29 @@ IsCarOfNoUse(CCrane *crane, CVehicle *pVehicle)
 }
 
 static void
-PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
+KeepPickedUpVehicle(CCrane *crane, CVehicle *pVehicle)
 {
 	crane->m_pVehiclePickedUp = pVehicle;
 	pVehicle->RegisterReference((CEntity**)&crane->m_pVehiclePickedUp);
+}
+
+static void
+PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
+{
+	KeepPickedUpVehicle(crane, pVehicle);
 	crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET;
+}
+
+static bool
+IsNotReadyForPickup(CCrane *crane, CVehicle *pVehicle)
+{
+	return IsOutsidePickupArea(crane, pVehicle) || pVehicle->pDriver || IsMoving(pVehicle) || IsNoUsableCar(pVehicle);
 }
 
 static void
 PickUpIfUseful(CCrane *crane, CVehicle *pVehicle)
 {
-	if (IsOutsidePickupArea(crane, pVehicle))
-		return;
-	if (pVehicle->pDriver)
-		return;
-	if (IsMoving(pVehicle))
-		return;
-	if (IsNoUsableCar(pVehicle))
+	if (IsNotReadyForPickup(crane, pVehicle))
 		return;
 	if (IsCarOfNoUse(crane, pVehicle)) {
 		ExplainRefusal(crane, pVehicle);

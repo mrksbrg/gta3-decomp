@@ -62,22 +62,34 @@ ShouldSpawnPoliceCar(CWanted* pWanted)
 }
 
 static void
-SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
+ChooseCruiseSpeed(CAutomobile* pVehicle, int carClass)
 {
 	pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(9, 14);
 	if (carClass == CCarCtrl::EXEC)
 		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 18);
 	else if (carClass == CCarCtrl::POOR || carClass == CCarCtrl::SPECIAL)
 		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(7, 10);
+}
+
+static void
+StartCruising(CAutomobile* pVehicle)
+{
+	pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
+	pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+}
+
+static void
+SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
+{
+	ChooseCruiseSpeed(pVehicle, carClass);
 	CVehicleModelInfo* pVehicleInfo = pVehicle->GetModelInfo();
 	if (pVehicleInfo->GetColModel()->boundingBox.max.y - pVehicle->GetModelInfo()->GetColModel()->boundingBox.min.y > 10.0f || carClass == CCarCtrl::BIG) {
 		pVehicle->AutoPilot.m_nCruiseSpeed *= 3;
 		pVehicle->AutoPilot.m_nCruiseSpeed /= 4;
 	}
-	pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
-	pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+	StartCruising(pVehicle);
 }
 
 static bool
@@ -274,6 +286,14 @@ FitCarBetweenNodes(CAutomobile* pVehicle, float distanceBetweenNodes, float posi
 }
 
 static void
+SetCarDirection(CAutomobile* pVehicle, float forwardX, float forwardY)
+{
+	pVehicle->GetForward() = CVector(forwardX, forwardY, 0.0f);
+	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
+	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+}
+
+static void
 TurnCarTowardsNode(CAutomobile* pVehicle, const CVector2D& vecBetweenNodes, float distanceBetweenNodes)
 {
 	float forwardX, forwardY;
@@ -287,9 +307,7 @@ TurnCarTowardsNode(CAutomobile* pVehicle, const CVector2D& vecBetweenNodes, floa
 	}
 	/* I think the following might be some form of SetRotateZOnly. */
 	/* Setting up direction between two car nodes. */
-	pVehicle->GetForward() = CVector(forwardX, forwardY, 0.0f);
-	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
-	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+	SetCarDirection(pVehicle, forwardX, forwardY);
 }
 
 static void
@@ -395,6 +413,54 @@ AddCarToTraffic(CAutomobile *pVehicle, int carClass)
 		CCarCtrl::LastTimeLawEnforcerCreated = CTimer::GetTimeInMilliseconds();
 }
 
+static void
+SetFirstRouteNodes(CAutomobile *pVehicle, int32 curNodeId, int32 nextNodeId)
+{
+	pVehicle->AutoPilot.m_nPrevRouteNode = 0;
+	pVehicle->AutoPilot.m_nCurrentRouteNode = curNodeId;
+	pVehicle->AutoPilot.m_nNextRouteNode = nextNodeId;
+}
+
+static bool
+AreAllAllowedCarsInUse()
+{
+	return CCarCtrl::NumFiretrucksOnDuty + CCarCtrl::NumAmbulancesOnDuty + CCarCtrl::NumParkedCars +
+		CCarCtrl::NumMissionCars + CCarCtrl::NumLawEnforcerCars + CCarCtrl::NumRandomCars >= CCarCtrl::MaxNumberOfCarsInUse;
+}
+
+static bool
+IsMovingAway(const CVector2D &speedDifference, const CVector2D &distance)
+{
+	return speedDifference.x * distance.x + speedDifference.y * distance.y >= 0.0f;
+}
+
+static void
+SetPoliceCarOnDuty(CAutomobile *pVehicle)
+{
+	pVehicle->SetStatus((pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE) ? STATUS_SIMPLE : STATUS_PHYSICS);
+	pVehicle->ChangeLawEnforcerState(1);
+}
+
+static void
+PutCarOnGround(CAutomobile *pVehicle, CVector &finalPosition, float groundZ)
+{
+	finalPosition.z = groundZ + pVehicle->GetHeightAboveRoad();
+	pVehicle->SetPosition(finalPosition);
+}
+
+static void
+SetTrafficMultiplier(CPlayerInfo *pPlayer, const CZoneInfo &zone)
+{
+	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
+}
+
+static float
+FindHeightBetweenNodes(CPathNode *pCurNode, CPathNode *pNextNode, float positionBetweenNodes)
+{
+	return positionBetweenNodes * pNextNode->GetZ() +
+		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -404,10 +470,10 @@ CCarCtrl::GenerateOneRandomCar()
 	CVector2D vecPlayerSpeed = FindPlayerSpeed();
 	CZoneInfo zone;
 	CTheZones::GetZoneInfoForTimeOfDay(&vecTargetPos, &zone);
-	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
+	SetTrafficMultiplier(pPlayer, zone);
 	if (NumRandomCars >= pPlayer->m_nTrafficMultiplier * CarDensityMultiplier * CIniFile::CarNumberMultiplier)
 		return;
-	if (NumFiretrucksOnDuty + NumAmbulancesOnDuty + NumParkedCars + NumMissionCars + NumLawEnforcerCars + NumRandomCars >= MaxNumberOfCarsInUse)
+	if (AreAllAllowedCarsInUse())
 		return;
 	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
 	int carClass;
@@ -450,9 +516,7 @@ CCarCtrl::GenerateOneRandomCar()
 		/* Also not spawning bikes but they don't exist in final game. */
 		return;
 	CAutomobile* pVehicle = new CAutomobile(carModel, RANDOM_VEHICLE);
-	pVehicle->AutoPilot.m_nPrevRouteNode = 0;
-	pVehicle->AutoPilot.m_nCurrentRouteNode = curNodeId;
-	pVehicle->AutoPilot.m_nNextRouteNode = nextNodeId;
+	SetFirstRouteNodes(pVehicle, curNodeId, nextNodeId);
 	switch (carClass) {
 	case POOR:
 	case RICH:
@@ -595,16 +659,14 @@ CCarCtrl::GenerateOneRandomCar()
 	);
 	CVector vectorBetweenNodes = pCurNode->GetPosition() - pNextNode->GetPosition();
 	CVector finalPosition = positionIncludingCurve + vectorBetweenNodes * 2.0f / vectorBetweenNodes.Magnitude();
-	finalPosition.z = positionBetweenNodes * pNextNode->GetZ() +
-		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
+	finalPosition.z = FindHeightBetweenNodes(pCurNode, pNextNode, positionBetweenNodes);
 	float groundZ = FindGroundZForCar(finalPosition);
 	if (IsGroundTooFar(groundZ, finalPosition)) {
 		/* Failed to find ground or too far from expected position. */
 		delete pVehicle;
 		return;
 	}
-	finalPosition.z = groundZ + pVehicle->GetHeightAboveRoad();
-	pVehicle->SetPosition(finalPosition);
+	PutCarOnGround(pVehicle, finalPosition, groundZ);
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 	CVector2D speedDifferenceWithTarget = (CVector2D)pVehicle->GetMoveSpeed() - vecPlayerSpeed;
 	CVector2D distanceToTarget = positionIncludingCurve - vecTargetPos;
@@ -628,8 +690,7 @@ CCarCtrl::GenerateOneRandomCar()
 		pVehicle->SetStatus(STATUS_SIMPLE);
 		break;
 	case COPS:
-		pVehicle->SetStatus((pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE) ? STATUS_SIMPLE : STATUS_PHYSICS);
-		pVehicle->ChangeLawEnforcerState(1);
+		SetPoliceCarOnDuty(pVehicle);
 		break;
 	default:
 		break;
@@ -644,8 +705,7 @@ CCarCtrl::GenerateOneRandomCar()
 		delete pVehicle;
 		return;
 	}
-	if (speedDifferenceWithTarget.x * distanceToTarget.x +
-		speedDifferenceWithTarget.y * distanceToTarget.y >= 0.0f){
+	if (IsMovingAway(speedDifferenceWithTarget, distanceToTarget)){
 		delete pVehicle;
 		return;
 	}

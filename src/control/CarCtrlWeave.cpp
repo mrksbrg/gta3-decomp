@@ -235,6 +235,12 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, 
 	}
 }
 
+static bool
+IsStreetLamp(CEntity* pEntity)
+{
+	return pEntity->GetModelIndex() == MI_STREETLAMP1 || pEntity->GetModelIndex() == MI_STREETLAMP2;
+}
+
 void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
 	float rightCoef;
@@ -257,7 +263,7 @@ void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, float* 
 	}else if (IsTreeModel(pOtherEntity->GetModelIndex())){
 		rightCoef = 0.0f;
 		forwardCoef = 0.0f;
-	}else if (pOtherEntity->GetModelIndex() == MI_STREETLAMP1 || pOtherEntity->GetModelIndex() == MI_STREETLAMP2){
+	}else if (IsStreetLamp(pOtherEntity)){
 		rightCoef = 0.0f;
 		forwardCoef = 0.0f;
 	}else

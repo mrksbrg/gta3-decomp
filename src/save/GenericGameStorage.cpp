@@ -521,6 +521,13 @@ AddBlockToCheckSum(int32 blocksize, uint32 &bytes_processed)
 	}
 }
 
+static void
+ReadLevelFromFirstBlock(int32 blocknum, eLevelName &level)
+{
+	if (blocknum == 0)
+		memcpy(&level, work_buff+4, sizeof(level));
+}
+
 bool
 CheckDataNotCorrupt(int32 slot, char *name)
 {
@@ -554,8 +561,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 
 		AddBlockToCheckSum(blocksize, bytes_processed);
 
-		if (blocknum == 0)
-			memcpy(&level, work_buff+4, sizeof(level));
+		ReadLevelFromFirstBlock(blocknum, level);
 		blocknum++;
 	}
 	int32 _checkSum;
