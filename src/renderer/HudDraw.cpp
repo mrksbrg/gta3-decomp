@@ -1263,6 +1263,34 @@ DrawRadar(void)
 	}
 }
 
+static void
+PrintSubtitles(void)
+{
+#ifdef XBOX_SUBTITLES
+	float radarBulge = SCREEN_SCALE_X(45.0f) + SCREEN_SCALE_X(16.0f);
+	float rectWidth = SCREEN_WIDTH - SCREEN_SCALE_X(45.0f) - SCREEN_SCALE_X(16.0f) - radarBulge;
+	CFont::SetCentreSize(rectWidth);
+	CFont::SetColor(CRGBA(180, 180, 180, 255));
+
+	CFont::PrintOutlinedString(rectWidth / 2.0f + radarBulge, SCREEN_SCALE_Y(4.0f) + SCREEN_SCALE_FROM_BOTTOM(48.0f) - SCREEN_SCALE_Y(1), CHud::m_Message,
+		2.0f, true, CRGBA(0, 0, 0, 255));
+#else
+	float radarBulge = SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(8.0f);
+	float rectWidth = SCREEN_SCALE_FROM_RIGHT(50.0f) - SCREEN_SCALE_X(8.0f) - radarBulge;
+			
+	CFont::SetCentreSize(rectWidth);
+
+	const int16 shadow = 1;
+	CFont::SetDropShadowPosition(shadow);
+	CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+	CFont::SetColor(CRGBA(235, 235, 235, 255));
+
+	// I'm not sure shadow substaction was intentional here, might be a leftover if CFont::PrintString was used for a shadow draw call
+	CFont::PrintString(rectWidth / 2.0f + radarBulge - SCREEN_SCALE_X_FIX(shadow), SCREEN_SCALE_Y_PC(4.0f) + SCREEN_SCALE_FROM_BOTTOM(SUBS_Y) - SCREEN_SCALE_Y_FIX(shadow), CHud::m_Message);
+	CFont::SetDropShadowPosition(0);
+#endif // #ifdef XBOX_SUBTITLES
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1487,29 +1515,7 @@ void CHud::Draw()
 		if (m_Message[0] && !m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
 			SetStyleOfSubtitles();
 
-#ifdef XBOX_SUBTITLES
-			float radarBulge = SCREEN_SCALE_X(45.0f) + SCREEN_SCALE_X(16.0f);
-			float rectWidth = SCREEN_WIDTH - SCREEN_SCALE_X(45.0f) - SCREEN_SCALE_X(16.0f) - radarBulge;
-			CFont::SetCentreSize(rectWidth);
-			CFont::SetColor(CRGBA(180, 180, 180, 255));
-
-			CFont::PrintOutlinedString(rectWidth / 2.0f + radarBulge, SCREEN_SCALE_Y(4.0f) + SCREEN_SCALE_FROM_BOTTOM(48.0f) - SCREEN_SCALE_Y(1), m_Message,
-				2.0f, true, CRGBA(0, 0, 0, 255));
-#else
-			float radarBulge = SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(8.0f);
-			float rectWidth = SCREEN_SCALE_FROM_RIGHT(50.0f) - SCREEN_SCALE_X(8.0f) - radarBulge;
-			
-			CFont::SetCentreSize(rectWidth);
-
-			const int16 shadow = 1;
-			CFont::SetDropShadowPosition(shadow);
-			CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-			CFont::SetColor(CRGBA(235, 235, 235, 255));
-
-			// I'm not sure shadow substaction was intentional here, might be a leftover if CFont::PrintString was used for a shadow draw call
-			CFont::PrintString(rectWidth / 2.0f + radarBulge - SCREEN_SCALE_X_FIX(shadow), SCREEN_SCALE_Y_PC(4.0f) + SCREEN_SCALE_FROM_BOTTOM(SUBS_Y) - SCREEN_SCALE_Y_FIX(shadow), m_Message);
-			CFont::SetDropShadowPosition(0);
-#endif // #ifdef XBOX_SUBTITLES
+			PrintSubtitles();
 		}
 
 		/*
