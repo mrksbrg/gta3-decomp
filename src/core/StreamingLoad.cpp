@@ -236,6 +236,17 @@ MustFileWait(int haveBigFile, int havePed, int streamId, uint32 size)
 	return false;
 }
 
+static void
+NoteKindOfFile(int streamId, uint32 size, int &haveBigFile, int &havePed)
+{
+	if(streamId < STREAM_OFFSET_TXD){
+		NoteKindOfModel(streamId, haveBigFile, havePed);
+	}else{
+		if(size > 200)
+			haveBigFile = 1;
+	}
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -298,12 +309,7 @@ CStreaming::RequestModelStream(int32 ch)
 			totalSize -= size;
 			break;
 		}
-		if(streamId < STREAM_OFFSET_TXD){
-			NoteKindOfModel(streamId, haveBigFile, havePed);
-		}else{
-			if(size > 200)
-				haveBigFile = 1;
-		}
+		NoteKindOfFile(streamId, size, haveBigFile, havePed);
 		ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
 		ms_aInfoForModel[streamId].RemoveFromList();
 		DecrementRef(streamId);
