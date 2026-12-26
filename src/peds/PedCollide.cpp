@@ -490,6 +490,17 @@ KeepsStanding(CPed *ped, CPed *collideWith, bool heIsMissionChar)
 		;
 }
 
+static bool
+LetsOtherPass(CPed *ped, CPed *collideWith, bool heIsMissionChar, bool weAreMissionChar)
+{
+	return CanLetOtherPass(ped, heIsMissionChar, weAreMissionChar)
+#ifdef VC_PED_PORTS
+		|| ped->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && ped->m_pedInObjective == collideWith
+		|| collideWith->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && collideWith->m_pedInObjective == ped
+#endif			
+		;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -509,12 +520,7 @@ CPed::CollideWithPed(CPed *collideWith)
 	if (IsWalkingSomewhere(this)) {
 
 		if (IsSlowEnoughToGiveWay(this)
-			&& (CanLetOtherPass(this, heIsMissionChar, weAreMissionChar)
-#ifdef VC_PED_PORTS
-				|| m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && m_pedInObjective == collideWith
-				|| collideWith->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && collideWith->m_pedInObjective == this
-#endif			
-				)) {
+			&& LetsOtherPass(this, collideWith, heIsMissionChar, weAreMissionChar)) {
 
 			if (IsToldToGoToPed(this)) {
 
