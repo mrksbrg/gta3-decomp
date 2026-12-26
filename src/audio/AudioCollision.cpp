@@ -28,14 +28,13 @@ IsNotWorthReporting(cAudioManager *manager, float collisionPower, float velocity
 }
 
 void
-cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower,
-                               float velocity)
+cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, const CollisionNoise &noise)
 {
 	float distSquared;
 	CVector v1;
 	CVector v2;
 
-	if(IsNotWorthReporting(this, collisionPower, velocity))
+	if(IsNotWorthReporting(this, noise.collisionPower, noise.velocity))
 		return;
 
 	if(entity1->IsBuilding()) {
@@ -51,10 +50,10 @@ cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface
 	if(distSquared < SQR(COLLISION_MAX_DIST)) {
 		m_sCollisionManager.m_sQueue.m_pEntity1 = entity1;
 		m_sCollisionManager.m_sQueue.m_pEntity2 = entity2;
-		m_sCollisionManager.m_sQueue.m_bSurface1 = surface1;
-		m_sCollisionManager.m_sQueue.m_bSurface2 = surface2;
-		m_sCollisionManager.m_sQueue.m_fIntensity1 = collisionPower;
-		m_sCollisionManager.m_sQueue.m_fIntensity2 = velocity;
+		m_sCollisionManager.m_sQueue.m_bSurface1 = noise.surface1;
+		m_sCollisionManager.m_sQueue.m_bSurface2 = noise.surface2;
+		m_sCollisionManager.m_sQueue.m_fIntensity1 = noise.collisionPower;
+		m_sCollisionManager.m_sQueue.m_fIntensity2 = noise.velocity;
 		m_sCollisionManager.m_sQueue.m_vecPosition = pos;
 		m_sCollisionManager.m_sQueue.m_fDistance = distSquared;
 		m_sCollisionManager.AddCollisionToRequestedQueue();
