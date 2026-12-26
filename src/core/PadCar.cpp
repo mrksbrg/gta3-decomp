@@ -243,25 +243,23 @@ bool CPad::HornJustDown(void)
 	return false;
 }
 
-bool CPad::GetCarGunFired(void)
+static bool
+IsGunButton(int16 mode, bool circle, bool rightShoulder)
 {
-	if ( ArePlayerControlsDisabled() )
-		return false;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 1:
 		case 2:
 		{
-			return !!NewState.Circle;
+			return circle;
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!NewState.RightShoulder1;
+			return rightShoulder;
 
 			break;
 		}
@@ -270,31 +268,20 @@ bool CPad::GetCarGunFired(void)
 	return false;
 }
 
+bool CPad::GetCarGunFired(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return false;
+
+	return IsGunButton(CURMODE, !!NewState.Circle, !!NewState.RightShoulder1);
+}
+
 bool CPad::CarGunJustDown(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return IsJustDown(NewState.Circle, OldState.Circle);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
-
-			break;
-		}
-	}
-
-	return false;
+	return IsGunButton(CURMODE, IsJustDown(NewState.Circle, OldState.Circle), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1));
 }
 
 int16 CPad::GetHandBrake(void)
