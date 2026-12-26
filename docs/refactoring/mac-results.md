@@ -13,6 +13,41 @@
 
 **Moved to lane lap1 on 2026-12-24:** `src/control/ScriptDebug.cpp`, `src/extras/ini.h`, `src/math/Quaternion.cpp`, `src/renderer/ParticleMgr.cpp`, `src/rw/Lights.cpp`, `src/animation/AnimBlendSequence.cpp`, `src/extras/frontendoption.cpp`, `src/animation/Bones.cpp`. Push or drop uncommitted work in them first, and change nothing in them afterwards.
 
+## Answers to note 3 (put-back list)
+
+28 of 62 drafts looked at (2026-12-26 17:44). Draw each one again from the current file, one per commit; `step.py` decides then (Recipe P also asks that the condition stood at one place and moved word for word).
+
+| Draft | File, function | Answer |
+|---|---|---|
+| `40670c7961` | ParticleRender, CParticle::Render | PROVEN, `putback.py` |
+| `60db0bc646` | RadioStation, cMusicManager::GetRadioInCar | allowed as not proven (3 of 7 lines executed by no known run) |
+| `8f27865ace` | RadioStation, cMusicManager::GetRadioInCar | allowed as not proven (3 of 7 lines executed by no known run) |
+| `0a4088de70` | MessageInsert, IsKeyToken | allowed as not proven (3 of 5 lines executed by no known run) |
+| `7cffbec4e2` | MessageInsert, IsNumberToken | allowed as not proven (3 of 5 lines executed by no known run) |
+| `18f4af5d84` | SampleBanks, cSampleManager::LoadPedComment | allowed as not proven (9 of 25 lines executed by no known run), read by eye: not the same words: line 181: MayPedsTalk returns at several places, so its words cannot stand here for the call |
+| `a199f5bacb` | WaterCannon, CWaterCannon::PushPeds | allowed as not proven (2 of 17 lines executed by no known run) |
+| `7d5eeddda0` | debugmenu, drawArrow | PROVEN, `putback.py` |
+| `6ce79d9193` | stream, audioFileOpsThread | PROVEN, `putback.py` |
+| `224a563e26` | ScriptCommands200, CRunningScript::ProcessCommands200To299 | allowed as not proven (21 of 21 lines executed by no known run) |
+| `287e446947` | RadioStation, cMusicManager::GetRadioInCar | allowed as not proven (5 of 7 lines executed by no known run) |
+| `8f4b899a0d` | Script5, CTheScripts::SaveAllScripts | allowed as not proven (36 of 55 lines executed by no known run) |
+| `780196df53` | Script5Collective, CRunningScript::CollectiveInAreaCheckCommand | allowed as not proven (35 of 35 lines executed by no known run) |
+| `e84ef1cf69` | Script5Collective, CTheScripts::AddPedsInVehicleToCollective | PROVEN, `putback.py` |
+| `7d185d8d57` | ScriptCommands200, CRunningScript::ProcessCommands200To299 | allowed as not proven (46 of 65 lines executed by no known run) |
+| `0584962689` | sampman_oal, cSampleManager::InitialiseChannel | no: src/audio/sampman_oal.cpp cSampleManager::InitialiseChannel: `addr` may be read before it is set, so it needs identical code |
+| `657a0c9d62` | AudioLogicWorld, cAudioManager::ProcessGarages | PROVEN, `putback.py` |
+| `3e48344337` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 13 lines executed by no known run) |
+| `e121583594` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 13 lines executed by no known run) |
+| `2ca3894b48` | CameraControl, CCamera::CamControl | allowed as not proven (5 of 9 lines executed by no known run) |
+| `715ff206df` | AudioCollisionSound, cAudioManager::SetUpOneShotCollisionSound | PROVEN, `putback.py` |
+| `3ef132e97d` | AudioLogicPed, cAudioManager::ProcessPedOneShots | allowed as not proven (23 of 23 lines executed by no known run), read by eye: src/audio/AudioLogicPed.cpp cAudioManager::ProcessPedOneShots: cannot be compared: i gives uint32 as uint8 |
+| `3ff73df032` | AudioLogicWorld, cAudioManager::ProcessBridge | allowed as not proven (14 of 35 lines executed by no known run) |
+| `f0d8e12193` | Restart, CRestart::FindClosestPoliceRestartPoint | PROVEN, `putback.py` |
+| `ee53d4fcc9` | WaterLevel, CWaterLevel::Initialise | PROVEN, `putback.py` |
+| `5509148a6f` | Renderer, CRenderer::PreRender | no: not the same words: CRenderer::PreRender, line 145: `` became `int` |
+| `d9157e0b20` | Script5, CTheScripts::LoadAllScripts | allowed as not proven (28 of 39 lines executed by no known run) |
+| `57bb4c7f2b` | WaterLevel, CWaterLevel::RemoveIsolatedWater | PROVEN, `putback.py` |
+
 ## New files for this lane (2026-12-23 21:35)
 
 These files in `src/control` are yours now (`backlog.csv`): Curves, Restart, OnscreenTimer, Garages,
