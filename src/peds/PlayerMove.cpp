@@ -66,17 +66,26 @@ FadeOutRunStop(CAnimBlendAssociation *runStopAssoc)
 	runStopAssoc->blendDelta = -8.0f;
 }
 
-static void
-SetMoveAnimSpeeds(CAnimBlendAssociation *walkStart, CAnimBlendAssociation *walk, CAnimBlendAssociation *run, CAnimBlendAssociation *sprint, float speed)
+// The animations of a moving ped, which all play at one speed
+struct SpeedAnims
 {
-	if (walkStart)
-		walkStart->speed = speed;
-	if (walk)
-		walk->speed = speed;
-	if (run)
-		run->speed = speed;
-	if (sprint)
-		sprint->speed = speed;
+	CAnimBlendAssociation *walkStart;
+	CAnimBlendAssociation *walk;
+	CAnimBlendAssociation *run;
+	CAnimBlendAssociation *sprint;
+};
+
+static void
+SetMoveAnimSpeeds(const SpeedAnims &anims, float speed)
+{
+	if (anims.walkStart)
+		anims.walkStart->speed = speed;
+	if (anims.walk)
+		anims.walk->speed = speed;
+	if (anims.run)
+		anims.run->speed = speed;
+	if (anims.sprint)
+		anims.sprint->speed = speed;
 }
 
 static void
@@ -322,10 +331,10 @@ ProcessAdrenaline(CPlayerPed *player, CAnimBlendAssociation *curWalkStartAssoc, 
 		if (CTimer::GetTimeInMilliseconds() > player->m_nAdrenalineTime) {
 			player->m_bAdrenalineActive = false;
 			CTimer::SetTimeScale(1.0f);
-			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 1.0f);
+			SetMoveAnimSpeeds({ curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc }, 1.0f);
 		} else {
 			CTimer::SetTimeScale(1.0f / 3);
-			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 2.0f);
+			SetMoveAnimSpeeds({ curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc }, 2.0f);
 		}
 	}
 }
