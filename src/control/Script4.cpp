@@ -108,6 +108,64 @@ int8 CRunningScript::CreatePickupWithAmmo()
 	return 0;
 }
 
+int8 CRunningScript::SlideObject(CMatrix &tmp_matrix)
+{
+	CollectParameters(&m_nIp, 8);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	CVector pos = pObject->GetPosition();
+	CVector posTarget = *(CVector*)&ScriptParams[1];
+#ifdef FIX_BUGS
+	CVector slideBy = *(CVector*)&ScriptParams[4] * CTimer::GetTimeStepFix();
+#else
+	CVector slideBy = *(CVector*)&ScriptParams[4];
+#endif
+	if (posTarget == pos) { // using direct comparasion here is fine
+		UpdateCompareFlag(true);
+		return 0;
+	}
+	CVector posDiff = pos - posTarget;
+	CVector newPosition;
+	if (posDiff.x < 0)
+		newPosition.x = -posDiff.x < slideBy.x ? posTarget.x : pos.x + slideBy.x;
+	else
+		newPosition.x = posDiff.x < slideBy.x ? posTarget.x : pos.x - slideBy.x;
+	if (posDiff.y < 0)
+		newPosition.y = -posDiff.y < slideBy.y ? posTarget.y : pos.y + slideBy.y;
+	else
+		newPosition.y = posDiff.y < slideBy.y ? posTarget.y : pos.y - slideBy.y;
+	if (posDiff.z < 0)
+		newPosition.z = -posDiff.z < slideBy.z ? posTarget.z : pos.z + slideBy.z;
+	else
+		newPosition.z = posDiff.z < slideBy.z ? posTarget.z : pos.z - slideBy.z;
+	bool obstacleInPath = false;
+	if (ScriptParams[7]) {
+		tmp_matrix = pObject->GetMatrix();
+		tmp_matrix.GetPosition() = newPosition;
+		CColModel* pColModel = pObject->GetColModel();
+		CVector cp1 = tmp_matrix * pColModel->boundingBox.min;
+		CVector cp2 = tmp_matrix * CVector(pColModel->boundingBox.max.x, pColModel->boundingBox.min.y, pColModel->boundingBox.min.z);
+		CVector cp3 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.max.y, pColModel->boundingBox.min.z);
+		CVector cp4 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.min.y, pColModel->boundingBox.max.z);
+		int16 collisions;
+		CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox, tmp_matrix, newPosition,
+			Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))),
+			Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
+			Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))),
+			Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
+			&collisions, 2, nil, false, true, true, false, false);
+		if (collisions > 0)
+			obstacleInPath = true;
+	}
+	if (obstacleInPath) {
+		UpdateCompareFlag(true);
+		return 0;
+	}
+	pObject->Teleport(newPosition);
+	UpdateCompareFlag(newPosition == posTarget); // using direct comparasion here is fine
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -452,62 +510,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_SLIDE_OBJECT:
-	{
-		CollectParameters(&m_nIp, 8);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CVector pos = pObject->GetPosition();
-		CVector posTarget = *(CVector*)&ScriptParams[1];
-#ifdef FIX_BUGS
-		CVector slideBy = *(CVector*)&ScriptParams[4] * CTimer::GetTimeStepFix();
-#else
-		CVector slideBy = *(CVector*)&ScriptParams[4];
-#endif
-		if (posTarget == pos) { // using direct comparasion here is fine
-			UpdateCompareFlag(true);
-			return 0;
-		}
-		CVector posDiff = pos - posTarget;
-		CVector newPosition;
-		if (posDiff.x < 0)
-			newPosition.x = -posDiff.x < slideBy.x ? posTarget.x : pos.x + slideBy.x;
-		else
-			newPosition.x = posDiff.x < slideBy.x ? posTarget.x : pos.x - slideBy.x;
-		if (posDiff.y < 0)
-			newPosition.y = -posDiff.y < slideBy.y ? posTarget.y : pos.y + slideBy.y;
-		else
-			newPosition.y = posDiff.y < slideBy.y ? posTarget.y : pos.y - slideBy.y;
-		if (posDiff.z < 0)
-			newPosition.z = -posDiff.z < slideBy.z ? posTarget.z : pos.z + slideBy.z;
-		else
-			newPosition.z = posDiff.z < slideBy.z ? posTarget.z : pos.z - slideBy.z;
-		bool obstacleInPath = false;
-		if (ScriptParams[7]) {
-			tmp_matrix = pObject->GetMatrix();
-			tmp_matrix.GetPosition() = newPosition;
-			CColModel* pColModel = pObject->GetColModel();
-			CVector cp1 = tmp_matrix * pColModel->boundingBox.min;
-			CVector cp2 = tmp_matrix * CVector(pColModel->boundingBox.max.x, pColModel->boundingBox.min.y, pColModel->boundingBox.min.z);
-			CVector cp3 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.max.y, pColModel->boundingBox.min.z);
-			CVector cp4 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.min.y, pColModel->boundingBox.max.z);
-			int16 collisions;
-			CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox, tmp_matrix, newPosition,
-				Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))),
-				Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
-				Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))),
-				Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
-				&collisions, 2, nil, false, true, true, false, false);
-			if (collisions > 0)
-				obstacleInPath = true;
-		}
-		if (obstacleInPath) {
-			UpdateCompareFlag(true);
-			return 0;
-		}
-		pObject->Teleport(newPosition);
-		UpdateCompareFlag(newPosition == posTarget); // using direct comparasion here is fine
-		return 0;
-	}
+		return SlideObject(tmp_matrix);
 	case COMMAND_REMOVE_CHAR_ELEGANTLY:
 		return RemoveCharElegantly();
 	case COMMAND_SET_CHAR_STAY_IN_SAME_PLACE:

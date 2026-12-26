@@ -459,6 +459,7 @@ public:
 	int8 StartCarFire();
 	int8 SetCharObjStealAnyCar();
 	int8 CreatePickupWithAmmo();
+	int8 SlideObject(CMatrix &tmp_matrix);
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();
