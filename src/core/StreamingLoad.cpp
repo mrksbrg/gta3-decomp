@@ -247,6 +247,12 @@ NoteKindOfFile(int streamId, uint32 size, int &haveBigFile, int &havePed)
 	}
 }
 
+static bool
+IsNothingToRead(int streamId)
+{
+	return streamId == -1 || CStreaming::ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_INQUEUE;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -287,7 +293,7 @@ CStreaming::RequestModelStream(int32 ch)
 	totalSize = 0;
 	for(i = 0; i < 4; i++){
 		// no more files we can read
-		if(streamId == -1 || ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_INQUEUE)
+		if(IsNothingToRead(streamId))
 			break;
 
 		// also stop at non-priority files
