@@ -703,4 +703,4 @@ lap2-701,src/control/Phones.cpp,"smell smell one function hangs up, rings and an
 lap2-702,src/renderer/Coronas.cpp,"smell smell one function switches, registers and draws every kind of light",2026-12-26 22:33,5c7ddcab31,6.27,2,2026-12-26 22:35,d0d0f7a9d4,6.3,kept
 lap2-703,src/core/StreamingDelete.cpp,smell smell the same loops over sectors stand four and six times,2026-12-26 22:36,18d750448c,6.16,3,2026-12-26 22:40,b4465c16c9,6.49,kept
 lap2-704,src/core/StreamingLoad.cpp,"smell smell two functions choose, check and read the next files in one go",2026-12-26 22:40,7416bd1958,7.22,7,2026-12-26 22:44,82ff95be22,8.04,kept
-lap2-705,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 22:56,170668fb16,9.68,,,,,open
+lap2-705,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 22:56,170668fb16,9.68,0,2026-12-26 22:58,13eff392d8,9.68,undone
