@@ -690,3 +690,4 @@ lap2-688,src/core/WorldExplosion.cpp,smell smell what is known of an explosion o
 lap2-689,src/core/CamLook.cpp,smell smell looking to the left and to the right is the same code twice,2026-12-26 21:18,cb0716e5b6,9.38,2,2026-12-26 21:20,66359dc52a,9.38,undone
 lap2-690,src/renderer/ParticleRender.cpp,smell smell what is drawn of a particle is handed on as five or six arguments,2026-12-26 21:20,1bb7c206f4,9.24,0,2026-12-26 21:20,8f15325f91,9.24,undone
 lap2-691,src/vehicles/HeliUpdate.cpp,"smell smell one function sends, explodes and removes all helicopters",2026-12-26 21:21,0047b6e671,7.78,6,2026-12-26 21:26,b8d3e82fd3,9.53,kept
+lap2-692,src/core/StreamingSectors.cpp,smell smell the condition for what is streamed is long and stands twice,2026-12-26 21:26,04d1beec67,9.09,,,,,open
