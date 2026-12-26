@@ -3181,3 +3181,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,D,CPhoneInfo::Update,src/control/Phones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Phones.cpp: RingPhone is new; CPhoneInfo::Update differs
 2026-12-26,,E,CPhoneInfo::Update,src/control/Phones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Phones.cpp: CPhoneInfo::Update differs
 2026-12-26,,E,CPhoneInfo::Update,src/control/Phones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Phones.cpp: PickUpPhone is new; CPhoneInfo::Update differs
+2026-12-26,,E,CPhoneInfo::Update,src/control/Phones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Phones.cpp: CPhoneInfo::Update differs

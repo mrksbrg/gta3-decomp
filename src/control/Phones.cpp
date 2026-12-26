@@ -97,6 +97,17 @@ PickUpPhone(CPlayerPed *player, CPlayerInfo *playerInfo, const CVector &playerPo
 	CPhoneInfo::pCallBackPed = player;
 }
 
+static void
+PickUpPhoneInFront(CPlayerPed *player, CPlayerInfo *playerInfo, const CVector &playerPos, CPhone &phone)
+{
+	CVector2D distToPhone = playerPos - phone.m_vecPos;
+	if (!(Abs(distToPhone.x) < 1.0f && Abs(distToPhone.y) < 1.0f))
+		return;
+	if (DotProduct2D(distToPhone, phone.m_pEntity->GetForward()) / distToPhone.Magnitude() < -0.85f) {
+		PickUpPhone(player, playerInfo, playerPos, phone);
+	}
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -142,12 +153,7 @@ CPhoneInfo::Update(void)
 					TimePhone(scratchTheCabinet, phoneRings);
 					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
 					if (notInCar && !bPickingUpPhone && player->IsPedInControl()) {
-						CVector2D distToPhone = playerPos - m_aPhones[phoneId].m_vecPos;
-						if (!(Abs(distToPhone.x) < 1.0f && Abs(distToPhone.y) < 1.0f))
-							break;
-						if (DotProduct2D(distToPhone, m_aPhones[phoneId].m_pEntity->GetForward()) / distToPhone.Magnitude() < -0.85f) {
-							PickUpPhone(player, playerInfo, playerPos, m_aPhones[phoneId]);
-						}
+						PickUpPhoneInFront(player, playerInfo, playerPos, m_aPhones[phoneId]);
 					}
 					break;
 				case PHONE_STATE_REPEATED_MESSAGE_STARTED:
