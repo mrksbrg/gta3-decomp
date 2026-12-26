@@ -331,10 +331,8 @@ CAutomobile::PreRender(void)
 				default:
 					if(Abs(fwdSpeed) > 5.0f)
 						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
-					if(m_aWheelSkidmarkBloody[i] && m_aWheelTimer[i] > 0.0f)
-						CSkidmarks::RegisterOne((uintptr)this + i, m_aWheelColPoints[i].point,
-							GetForward().x, GetForward().y,
-							&m_aWheelSkidmarkMuddy[i], &m_aWheelSkidmarkBloody[i]);
+					if(m_aWheelSkidmarkBloody[i])
+						LeaveSkidmark(this, i);
 				}
 			}
 		}
