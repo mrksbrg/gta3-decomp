@@ -351,38 +351,25 @@ cAudioManager::GetShopperFemaleTalkSfx(uint16 sound, uint32 model)
 	return sfx;
 }
 
+static const tPedPhrase aStudentFemalePhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_STUDENT_FEMALE_VOICE_1_GUN_PANIC_1, 4 },
+	{ SOUND_PED_ROBBED, SFX_STUDENT_FEMALE_VOICE_1_MUGGED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_STUDENT_FEMALE_VOICE_1_FIGHT_1, 4 },
+	{ SOUND_PED_EVADE, SFX_STUDENT_FEMALE_VOICE_1_DODGE_1, 4 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_STUDENT_FEMALE_VOICE_1_DRIVER_ABUSE_1, 4 },
+	{ SOUND_PED_CHAT_EVENT, SFX_STUDENT_FEMALE_VOICE_1_SHOCKED_1, 2 },
+	{ SOUND_PED_CHAT, SFX_STUDENT_FEMALE_VOICE_1_CHAT_1, 4 },
+};
+
 uint32
 cAudioManager::GetStudentFemaleTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_STUDENT_FEMALE_VOICE_1_GUN_PANIC_1, 4);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_STUDENT_FEMALE_VOICE_1_MUGGED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_STUDENT_FEMALE_VOICE_1_FIGHT_1, 4);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_STUDENT_FEMALE_VOICE_1_DODGE_1, 4);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_STUDENT_FEMALE_VOICE_1_DRIVER_ABUSE_1, 4);
-		break;
-	case SOUND_PED_CHAT_EVENT:
-		GetPhrase(sfx, lastSfx, SFX_STUDENT_FEMALE_VOICE_1_SHOCKED_1, 2);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_STUDENT_FEMALE_VOICE_1_CHAT_1, 4);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aStudentFemalePhrases, ARRAY_SIZE(aStudentFemalePhrases), sound);
+	if (phrase == nil)
 		return GetGenericFemaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
