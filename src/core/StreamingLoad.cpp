@@ -111,6 +111,19 @@ WrapAround(int &streamIdNext, int streamIdFirst, int32 lastPosn)
 	}
 }
 
+static bool
+RequestMissingTxd(int streamId)
+{
+	if(streamId < STREAM_OFFSET_TXD){
+		int txdId = CModelInfo::GetModelInfo(streamId)->GetTxdSlot();
+		if(TxdNotLoaded(txdId)){
+			CStreaming::ReRequestTxd(txdId);
+			return true;
+		}
+	}
+	return false;
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
@@ -134,13 +147,8 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 			continue;
 
 		// request Txd if necessary
-		if(streamId < STREAM_OFFSET_TXD){
-			int txdId = CModelInfo::GetModelInfo(streamId)->GetTxdSlot();
-			if(TxdNotLoaded(txdId)){
-				ReRequestTxd(txdId);
-				continue;
-			}
-		}
+		if(RequestMissingTxd(streamId))
+			continue;
 
 		if(ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
 			if(posn < posnFirst){
