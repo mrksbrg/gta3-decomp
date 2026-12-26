@@ -445,12 +445,19 @@ CrossesRoadTo(const CPathInfoForObject &node, int other)
 	return node.next == other && node.crossing;
 }
 
+// Where two linked nodes stand in their segment
+struct LinkedPlaces
+{
+	int iseg;
+	int jseg;
+};
+
 static void
-MarkCrossing(CPathFind *paths, const CPathInfoForObject &node, int iseg, const CPathInfoForObject &other, int jseg)
+MarkCrossing(CPathFind *paths, const CPathInfoForObject &node, const CPathInfoForObject &other, const LinkedPlaces &places)
 {
 	// Crosses road
-	if(CrossesRoadTo(node, jseg) ||
-	   CrossesRoadTo(other, iseg))
+	if(CrossesRoadTo(node, places.jseg) ||
+	   CrossesRoadTo(other, places.iseg))
 		paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = true;
 	else
 		paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
@@ -483,7 +490,7 @@ LinkNodesOfSegment(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathi
 		if(type == PATH_CAR){
 			ConnectInternalCarNodes(paths, pair.i, pair.j);
 		}else{
-			MarkCrossing(paths, objectpathinfo[pair.istart + pair.iseg], pair.iseg, objectpathinfo[jstart + jseg], jseg);
+			MarkCrossing(paths, objectpathinfo[pair.istart + pair.iseg], objectpathinfo[jstart + jseg], { pair.iseg, jseg });
 		}
 
 		CountLink(paths, pair.i);
