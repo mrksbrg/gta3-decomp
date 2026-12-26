@@ -359,6 +359,43 @@ EndsOnGround(CParticle *particle, tParticleSystemData *psystem, bool &bRemovePar
 	return false;
 }
 
+static bool
+IsParticleGone(CParticle *particle, tParticleSystemData *psystem, bool &bRemoveParticle)
+{
+	if (  CTimer::GetTimeInMilliseconds() > particle->m_nTimeWhenWillBeDestroyed || particle->m_nAlpha == 0 )
+	{
+		bRemoveParticle = true;
+		return true;
+	}
+
+	if ( particle->m_nTimeWhenColorWillBeChanged != 0 )
+	{
+		FadeParticleColor(particle, psystem);
+	}
+			
+	if ( psystem->Flags & CLIPOUT2D )
+	{
+		if ( IsParticleOffScreen(particle) )
+		{
+			bRemoveParticle = true;
+			return true;
+		}
+	}
+			
+	float size = particle->m_fSize + particle->m_fExpansionRate;
+			
+	if ( size < 0.0f )
+	{
+		bRemoveParticle = true;
+		return true;
+	}
+			
+	particle->m_fSize = size;
+			
+
+	return false;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -391,36 +428,8 @@ void CParticle::Update()
 
 			CVector moveStep = particle->m_vecPosition + ( particle->m_vecVelocity * CTimer::GetTimeStep() );
 			
-			if (  CTimer::GetTimeInMilliseconds() > particle->m_nTimeWhenWillBeDestroyed || particle->m_nAlpha == 0 )
-			{
-				bRemoveParticle = true;
+			if ( IsParticleGone(particle, psystem, bRemoveParticle) )
 				continue;
-			}
-
-			if ( particle->m_nTimeWhenColorWillBeChanged != 0 )
-			{
-				FadeParticleColor(particle, psystem);
-			}
-			
-			if ( psystem->Flags & CLIPOUT2D )
-			{
-				if ( IsParticleOffScreen(particle) )
-				{
-					bRemoveParticle = true;
-					continue;
-				}
-			}
-			
-			float size = particle->m_fSize + particle->m_fExpansionRate;
-			
-			if ( size < 0.0f )
-			{
-				bRemoveParticle = true;
-				continue;
-			}
-			
-			particle->m_fSize = size;
-			
 			SlowParticleDown(particle, psystem, { fFricDeccel50, fFricDeccel80, fFricDeccel90, fFricDeccel95, fFricDeccel96, fFricDeccel99 });
 			if ( psystem->m_fGravitationalAcceleration > 0.0f )
 			{
