@@ -80,6 +80,19 @@ DoJumboVolOffset()
 		gJumboVolOffsetPercentage = AudioManager.m_anRandomTable[1] % 60;
 }
 
+static void
+ProcessJumboOnApproach(cAudioManager *audio, CPlane *plane, float position)
+{
+	if (position > LandingPoint) {
+		if (plane->m_fSpeed > 0.103344f)
+			audio->ProcessJumboDecel(plane);
+		else
+			audio->ProcessJumboTaxi();
+	}
+	else
+		audio->ProcessJumboLanding(plane);
+}
+
 void
 cAudioManager::ProcessJumbo(cVehicleParams& params)
 {
@@ -102,14 +115,7 @@ cAudioManager::ProcessJumbo(cVehicleParams& params)
 			ProcessJumboFlying();
 			return;
 		}
-		if (position > LandingPoint) {
-			if (plane->m_fSpeed > 0.103344f)
-				ProcessJumboDecel(plane);
-			else
-				ProcessJumboTaxi();
-		}
-		else
-			ProcessJumboLanding(plane);
+		ProcessJumboOnApproach(this, plane, position);
 	} else {
 		if (plane->m_fSpeed > 0.103344f)
 			ProcessJumboAccel(plane);
