@@ -169,6 +169,25 @@ SetFrictionDirection(CVector &frictionDir, const CVector &vOtherSpeed, float fOt
 #endif
 }
 
+// How fast two things slide past each other, how fast both would go together, and how heavy they are
+struct SlidingPair
+{
+	float fOtherSpeedA;
+	float fOtherSpeedB;
+	float speedSum;
+	float massA;
+	float massB;
+};
+
+static void
+FindFrictionImpulses(const SlidingPair &pair, float adhesiveLimit, float &impulseA, float &impulseB)
+{
+	impulseA = (pair.speedSum - pair.fOtherSpeedA) * pair.massA;
+	impulseB = (pair.speedSum - pair.fOtherSpeedB) * pair.massB;
+	float impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
+	LimitImpulses(impulseA, impulseB, impulseLimit);
+}
+
 bool
 CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 {
@@ -226,10 +245,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 		float massB = B->GetMass(pointposB, frictionDir);
 		speedSum = (massB*fOtherSpeedB + A->m_fMass*fOtherSpeedA)/(massB + A->m_fMass);
 		if(fOtherSpeedA > speedSum){
-			impulseA = (speedSum - fOtherSpeedA) * A->m_fMass;
-			impulseB = (speedSum - fOtherSpeedB) * massB;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
-			LimitImpulses(impulseA, impulseB, impulseLimit);
+			FindFrictionImpulses({ fOtherSpeedA, fOtherSpeedB, speedSum, A->m_fMass, massB }, adhesiveLimit, impulseA, impulseB);
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
 			B->ApplyFrictionMoveForce(frictionDir*impulseB);
 			B->ApplyFrictionTurnForce(frictionDir*impulseB, pointposB);
@@ -253,10 +269,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 		float massA = A->GetMass(pointposA, frictionDir);
 		speedSum = (B->m_fMass*fOtherSpeedB + massA*fOtherSpeedA)/(B->m_fMass + massA);
 		if(fOtherSpeedA > speedSum){
-			impulseA = (speedSum - fOtherSpeedA) * massA;
-			impulseB = (speedSum - fOtherSpeedB) * B->m_fMass;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
-			LimitImpulses(impulseA, impulseB, impulseLimit);
+			FindFrictionImpulses({ fOtherSpeedA, fOtherSpeedB, speedSum, massA, B->m_fMass }, adhesiveLimit, impulseA, impulseB);
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
 			A->ApplyFrictionTurnForce(frictionDir*impulseA, pointposA);
 			B->ApplyFrictionMoveForce(frictionDir*impulseB);
@@ -281,10 +294,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 		float massB = B->GetMass(pointposB, frictionDir);
 		speedSum = (massB*fOtherSpeedB + massA*fOtherSpeedA)/(massB + massA);
 		if(fOtherSpeedA > speedSum){
-			impulseA = (speedSum - fOtherSpeedA) * massA;
-			impulseB = (speedSum - fOtherSpeedB) * massB;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
-			LimitImpulses(impulseA, impulseB, impulseLimit);
+			FindFrictionImpulses({ fOtherSpeedA, fOtherSpeedB, speedSum, massA, massB }, adhesiveLimit, impulseA, impulseB);
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
 			A->ApplyFrictionTurnForce(frictionDir*impulseA, pointposA);
 			B->ApplyFrictionMoveForce(frictionDir*impulseB);
