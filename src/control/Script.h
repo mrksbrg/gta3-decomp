@@ -423,6 +423,7 @@ public:
 	int8 StartKillFrenzy();
 	int8 DrawLight();
 	int8 GetCarHealth();
+	int8 SetCarHealth();
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();

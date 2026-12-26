@@ -254,6 +254,15 @@ int8 CRunningScript::GetCarHealth()
 	return 0;
 }
 
+int8 CRunningScript::SetCarHealth()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	pVehicle->m_fHealth = ScriptParams[1];
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -451,13 +460,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_SET_CHAR_HEALTH:
 		return SetCharHealth();
 	case COMMAND_SET_CAR_HEALTH:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		pVehicle->m_fHealth = ScriptParams[1];
-		return 0;
-	}
+		return SetCarHealth();
 	case COMMAND_GET_PLAYER_HEALTH:
 	{
 		CollectParameters(&m_nIp, 1);
