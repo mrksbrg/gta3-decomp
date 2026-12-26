@@ -797,6 +797,15 @@ CheckJumpCutInBombShop(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 	}
 }
 
+static void
+CheckDisabledGarageCam(CCamera *cam, bool &disableGarageCam)
+{
+	if(cam->Cams[cam->ActiveCam].Using3rdPersonMouseCam() && CCollision::ms_collisionInMemory == LEVEL_COMMERCIAL){
+		if(IsTargetNearBombShop(cam))
+			disableGarageCam = true;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1048,10 +1057,7 @@ CCamera::CamControl(void)
 			if(CCullZones::CamStairsForPlayer() && CCullZones::FindZoneWithStairsAttributeForPlayer())
 				stairs = true;
 			// Some hack for Mr Whoopee in a bomb shop
-			if(Cams[ActiveCam].Using3rdPersonMouseCam() && CCollision::ms_collisionInMemory == LEVEL_COMMERCIAL){
-				if(IsTargetNearBombShop(this))
-					disableGarageCam = true;
-			}
+			CheckDisabledGarageCam(this, disableGarageCam);
 			if(IsInGarageCamZone(this, disableGarageCam, stairs)){
 				if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer){
 					if(pToGarageWeAreIn || stairs){
