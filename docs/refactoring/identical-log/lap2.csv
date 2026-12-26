@@ -3020,3 +3020,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs; ShootPed is new
 2026-12-26,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::Attack,src/peds/PedAttack.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedAttack.cpp:503 is outside functions and no plain declaration: struct ShotMoment
+2026-12-26,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PlayerMove.cpp:456 is outside functions and no plain declaration: struct IdleMoveAnims

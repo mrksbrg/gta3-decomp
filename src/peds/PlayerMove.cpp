@@ -452,6 +452,28 @@ IdleAfterRun(CPlayerPed *player, CAnimBlendAssociation *&curIdleAssoc)
 	}
 }
 
+// The animations that change when an idle player starts to walk
+struct IdleMoveAnims
+{
+	CAnimBlendAssociation *curIdleAssoc;
+	CAnimBlendAssociation *curWalkAssoc;
+	CAnimBlendAssociation *curRunAssoc;
+};
+
+static void
+LeaveIdling(CPlayerPed *player, const IdleMoveAnims &anims, CAnimBlendAssociation *&curWalkStartAssoc, CAnimBlendAssociation *&curSprintAssoc)
+{
+	if (anims.curIdleAssoc) {
+		StartWalking(player, curWalkStartAssoc);
+		RestartWalkAndRun(anims.curWalkAssoc, anims.curRunAssoc);
+
+		DeleteIdleAnims(player, anims.curIdleAssoc, curSprintAssoc);
+
+		curSprintAssoc = nil;
+		player->m_nMoveState = PEDMOVE_WALK;
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -479,15 +501,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			StandIdle(this, curIdleAssoc);
 
 		} else {
-			if (curIdleAssoc) {
-				StartWalking(this, curWalkStartAssoc);
-				RestartWalkAndRun(curWalkAssoc, curRunAssoc);
-
-				DeleteIdleAnims(this, curIdleAssoc, curSprintAssoc);
-
-				curSprintAssoc = nil;
-				m_nMoveState = PEDMOVE_WALK;
-			}
+			LeaveIdling(this, { curIdleAssoc, curWalkAssoc, curRunAssoc }, curWalkStartAssoc, curSprintAssoc);
 			DeleteRunStops(this, curRunStopAssoc, curRunStopRAssoc);
 			AddMissingMoveAnim(this, curWalkAssoc, ANIM_STD_WALK);
 			AddMissingMoveAnim(this, curRunAssoc, ANIM_STD_RUN);
