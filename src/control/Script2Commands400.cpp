@@ -165,6 +165,15 @@ int8 CRunningScript::MarkCharAsNoLongerNeeded()
 	return 0;
 }
 
+int8 CRunningScript::MarkCarAsNoLongerNeeded()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	CTheScripts::CleanUpThisVehicle(pVehicle);
+	DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -415,13 +424,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_MARK_CHAR_AS_NO_LONGER_NEEDED:
 		return MarkCharAsNoLongerNeeded();
 	case COMMAND_MARK_CAR_AS_NO_LONGER_NEEDED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		CTheScripts::CleanUpThisVehicle(pVehicle);
-		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CAR);
-		return 0;
-	}
+		return MarkCarAsNoLongerNeeded();
 	case COMMAND_MARK_OBJECT_AS_NO_LONGER_NEEDED:
 	{
 		CollectParameters(&m_nIp, 1);
