@@ -359,6 +359,19 @@ PushOver(CPed *victimPed, CVector2D &posOffset, int32 localDir)
 	KnockOverWhenShot(victimPed, posOffset, localDir);
 }
 
+static CVector
+FindSmokePosition(const CColPoint *point, const CVector *source, const CVector2D &ahead)
+{
+#ifndef FIX_BUGS
+	CVector dist = point->point - (*source);
+	CVector offset = dist - Max(0.2f * dist.Magnitude(), 2.0f) * CVector(ahead.x, ahead.y, 0.0f);
+	CVector smokePos = *source + offset;
+#else
+	CVector smokePos = point->point;
+#endif // !FIX_BUGS
+	return smokePos;
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -435,13 +448,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				{
 					AddSparks(point, 16);
 
-#ifndef FIX_BUGS
-				    CVector dist = point->point - (*source);
-				    CVector offset = dist - Max(0.2f * dist.Magnitude(), 2.0f) * CVector(ahead.x, ahead.y, 0.0f);
-				    CVector smokePos = *source + offset;
-#else
-				    CVector smokePos = point->point;
-#endif // !FIX_BUGS
+					CVector smokePos = FindSmokePosition(point, source, ahead);
 
 					RaiseSmokeNear(smokePos);
 
