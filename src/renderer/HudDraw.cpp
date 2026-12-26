@@ -1331,6 +1331,43 @@ DrawScriptTexts(void)
 	}
 }
 
+static void
+DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
+{
+	if (Mode == CCam::MODE_M16_1STPERSON
+#ifdef GTA_PC
+		|| Mode == CCam::MODE_M16_1STPERSON_RUNABOUT
+		|| Mode == CCam::MODE_HELICANNON_1STPERSON
+#endif
+		)
+	{
+		DrawM16Sight(rect);
+	}
+#ifdef GTA_PC
+	else if (Mode == CCam::MODE_1STPERSON_RUNABOUT) {
+		rect.left = (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(32.0f * 0.7f);
+		rect.top = (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(32.0f * 0.7f);
+		rect.right = (SCREEN_WIDTH / 2) + SCREEN_SCALE_X(32.0f * 0.7f);
+		rect.bottom = (SCREEN_HEIGHT / 2) + SCREEN_SCALE_Y(32.0f * 0.7f);
+
+		CHud::Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+			0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+	}
+#endif
+	else if (Mode == CCam::MODE_ROCKETLAUNCHER
+#ifdef GTA_PC
+		|| Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT
+#endif
+		)
+	{
+		BlendRocketSight();
+		CSprite::RenderOneXLUSprite(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f), (100.0f * fMultBright), (200.0f * fMultBright), (100.0f * fMultBright), 255, 1.0f, 255);
+	}
+	else {
+		DrawSniperSight(rect);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1391,38 +1428,7 @@ void CHud::Draw()
 			else
 #endif
 			{
-				if (Mode == CCam::MODE_M16_1STPERSON
-#ifdef GTA_PC
-					|| Mode == CCam::MODE_M16_1STPERSON_RUNABOUT
-					|| Mode == CCam::MODE_HELICANNON_1STPERSON
-#endif
-					)
-				{
-					DrawM16Sight(rect);
-				}
-#ifdef GTA_PC
-				else if (Mode == CCam::MODE_1STPERSON_RUNABOUT) {
-					rect.left = (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(32.0f * 0.7f);
-					rect.top = (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(32.0f * 0.7f);
-					rect.right = (SCREEN_WIDTH / 2) + SCREEN_SCALE_X(32.0f * 0.7f);
-					rect.bottom = (SCREEN_HEIGHT / 2) + SCREEN_SCALE_Y(32.0f * 0.7f);
-
-					Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
-				}
-#endif
-				else if (Mode == CCam::MODE_ROCKETLAUNCHER
-#ifdef GTA_PC
-					|| Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT
-#endif
-					)
-				{
-					BlendRocketSight();
-					CSprite::RenderOneXLUSprite(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f), (100.0f * fMultBright), (200.0f * fMultBright), (100.0f * fMultBright), 255, 1.0f, 255);
-				}
-				else {
-					DrawSniperSight(rect);
-				}
+				DrawSightOfCamera(rect, Mode, fMultBright);
 			}
 			RestoreAfterCrossHair();
 		}
