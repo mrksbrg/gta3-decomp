@@ -635,3 +635,4 @@ lap2-633,src/control/PathLinks.cpp,smell Bumpy Road Ahead and too many arguments
 lap2-634,src/peds/PedKillObjective.cpp,smell Bumpy Road Ahead in KillOnFoot,2026-12-26 16:36,0250cc5d0c,7.24,3,2026-12-26 16:40,75c3da763d,8.22,kept
 lap2-635,src/peds/PlayerMove.cpp,smell smell Excess Number of Function Arguments,2026-12-26 17:18,1bc76b8229,9.68,1,2026-12-26 17:19,2f10da1f92,9.68,undone
 lap2-636,src/peds/PedCarDoor.cpp,smell smell CPed::GetNearestPassengerDoor is a complex method,2026-12-26 17:20,ead55609be,9.68,2,2026-12-26 17:21,fcd52a6e3f,10.0,kept
+lap2-637,src/entities/PhysicalSimpleCar.cpp,smell smell the same collision code stands in three branches,2026-12-26 17:21,89c66e69d3,9.01,,,,,open
