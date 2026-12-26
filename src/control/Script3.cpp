@@ -194,6 +194,16 @@ int8 CRunningScript::ArmCarWithBomb()
 	return 0;
 }
 
+int8 CRunningScript::IsCarArmedWithBomb()
+{
+	CollectParameters(&m_nIp, 2);
+	CAutomobile* pCar = (CAutomobile*)CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pCar);
+	script_assert(pCar->m_vehType == VEHICLE_TYPE_CAR);
+	UpdateCompareFlag(pCar->m_bombType == ScriptParams[1]); //TODO: enum
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -440,14 +450,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CAR_ARMED_WITH_BOMB:
-	{
-		CollectParameters(&m_nIp, 2);
-		CAutomobile* pCar = (CAutomobile*)CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pCar);
-		script_assert(pCar->m_vehType == VEHICLE_TYPE_CAR);
-		UpdateCompareFlag(pCar->m_bombType == ScriptParams[1]); //TODO: enum
-		return 0;
-	}
+		return IsCarArmedWithBomb();
 	case COMMAND_CHANGE_CAR_COLOUR:
 		return ChangeCarColour();
 	case COMMAND_SWITCH_PED_ROADS_ON:

@@ -417,6 +417,7 @@ public:
 	int8 DrawCorona();
 	int8 ChangeCarColour();
 	int8 ArmCarWithBomb();
+	int8 IsCarArmedWithBomb();
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();
