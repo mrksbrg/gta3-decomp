@@ -1471,6 +1471,15 @@ SetSlowHydraulicsSound(cAudioManager *audio, bool8 &bLoop, float &maxDist)
 	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
 }
 
+static void
+SetEngineStartSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	Vol = VEHICLE_ONE_SHOT_CAR_ENGINE_START_VOLUME;
+	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
+	SetSampleAndFrequency(audio, SFX_CAR_STARTER, 33);
+	SetPriorityAndRange(audio, 1, 2.0f, VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1537,10 +1546,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_CAR_ENGINE_START: 
-			Vol = VEHICLE_ONE_SHOT_CAR_ENGINE_START_VOLUME;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
-			SetSampleAndFrequency(this, SFX_CAR_STARTER, 33);
-			SetPriorityAndRange(this, 1, 2.0f, VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
+			SetEngineStartSound(this, Vol, maxDist);
 			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_WEAPON_HIT_VEHICLE:
