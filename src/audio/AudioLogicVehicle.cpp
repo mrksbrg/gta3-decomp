@@ -1480,6 +1480,15 @@ SetEngineStartSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
 	SetPriorityAndRange(audio, 1, 2.0f, VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
 }
 
+static void
+SetPlaneLandingSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	SetSampleAndFrequency(audio, SFX_JUMBO_LAND_WHEELS, 81);
+	SetPriorityAndRange(audio, 2, 0.0f, VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
+	Vol = audio->m_anRandomTable[4] % 25 + VEHICLE_ONE_SHOT_PLANE_ON_GROUND_VOLUME;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1568,10 +1577,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			Vol = m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
 			break;
 		case SOUND_PLANE_ON_GROUND: 
-			SetSampleAndFrequency(this, SFX_JUMBO_LAND_WHEELS, 81);
-			SetPriorityAndRange(this, 2, 0.0f, VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
-			maxDist = SQR(VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
-			Vol = m_anRandomTable[4] % 25 + VEHICLE_ONE_SHOT_PLANE_ON_GROUND_VOLUME;
+			SetPlaneLandingSound(this, Vol, maxDist);
 			break;
 		case SOUND_CAR_JERK: 
 			m_sQueueSample.m_nSampleIndex = SFX_SHAG_SUSPENSION;
