@@ -224,6 +224,16 @@ int8 CRunningScript::SetTaxiLights()
 	return 0;
 }
 
+int8 CRunningScript::StartKillFrenzy()
+{
+	wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	CollectParameters(&m_nIp, 8);
+	CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2],
+		ScriptParams[3], text, ScriptParams[4], ScriptParams[5],
+		ScriptParams[6], ScriptParams[7] != 0, false);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -251,14 +261,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_START_KILL_FRENZY:
-	{
-		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		CollectParameters(&m_nIp, 8);
-		CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2],
-			ScriptParams[3], text, ScriptParams[4], ScriptParams[5],
-			ScriptParams[6], ScriptParams[7] != 0, false);
-		return 0;
-	}
+		return StartKillFrenzy();
 	case COMMAND_READ_KILL_FRENZY_STATUS:
 	{
 		ScriptParams[0] = CDarkel::ReadStatus();
