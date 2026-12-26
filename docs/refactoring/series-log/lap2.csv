@@ -525,4 +525,4 @@ lap2-523,src/audio/sampman_miles.cpp,smell smell cSampleManager::Initialise is l
 lap2-524,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage has complex conditions,2026-12-26 03:02,763afc3bf1,5.91,1,2026-12-26 03:02,a51c9a5a5f,5.95,kept
 lap2-525,src/entities/PhysicalSimpleCar.cpp,smell smell the friction of two bumping cars stands three times,2026-12-26 03:18,7111634771,8.48,0,2026-12-26 03:18,a8f12a0bac,8.48,undone
 lap2-526,src/weapons/WeaponSpread.cpp,smell smell the shot at a ped is long and nested,2026-12-26 03:19,e249f313a3,8.39,1,2026-12-26 03:19,7bc5a9ec36,8.41,kept
-lap2-527,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is long,2026-12-26 03:19,aafacb9193,8.04,,,,,open
+lap2-527,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is long,2026-12-26 03:19,aafacb9193,8.04,1,2026-12-26 03:20,45db6352fe,8.08,kept
