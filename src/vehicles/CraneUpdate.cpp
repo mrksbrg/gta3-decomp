@@ -260,6 +260,31 @@ IsInUseNearCamera(CCrane *crane)
 		Abs(TheCamera.GetGameCamPosition().y - crane->m_pCraneEntity->GetPosition().y) < CRANE_MOVEMENT_PROCESSING_RADIUS;
 }
 
+static void
+LookForCarToPickUp(CCrane *crane)
+{
+	CWorld::AdvanceCurrentScanCode();
+#ifdef FIX_BUGS
+	int xstart = Max(0, CWorld::GetSectorIndexX(crane->m_fPickupX1));
+	int xend = Min(NUMSECTORS_X - 1, CWorld::GetSectorIndexX(crane->m_fPickupX2));
+	int ystart = Max(0, CWorld::GetSectorIndexY(crane->m_fPickupY1));
+	int yend = Min(NUMSECTORS_Y - 1, CWorld::GetSectorIndexY(crane->m_fPickupY2));
+#else
+	int xstart = CWorld::GetSectorIndexX(crane->m_fPickupX1);
+	int xend = CWorld::GetSectorIndexX(crane->m_fPickupX2);
+	int ystart = CWorld::GetSectorIndexY(crane->m_fPickupY1);
+	int yend = CWorld::GetSectorIndexY(crane->m_fPickupY1);
+#endif
+	assert(xstart <= xend);
+	assert(ystart <= yend);
+	for (int i = xstart; i <= xend; i++) {
+		for (int j = ystart; j <= yend; j++) {
+			crane->FindCarInSectorList(&CWorld::GetSector(i, j)->m_lists[ENTITYLIST_VEHICLES]);
+			crane->FindCarInSectorList(&CWorld::GetSector(i, j)->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
+		}
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -269,26 +294,7 @@ void CCrane::Update(void)
 		switch (m_nCraneState) {
 		case IDLE:
 			if (IsReadyToLookForCar(this)) {
-				CWorld::AdvanceCurrentScanCode();
-#ifdef FIX_BUGS
-				int xstart = Max(0, CWorld::GetSectorIndexX(m_fPickupX1));
-				int xend = Min(NUMSECTORS_X - 1, CWorld::GetSectorIndexX(m_fPickupX2));
-				int ystart = Max(0, CWorld::GetSectorIndexY(m_fPickupY1));
-				int yend = Min(NUMSECTORS_Y - 1, CWorld::GetSectorIndexY(m_fPickupY2));
-#else
-				int xstart = CWorld::GetSectorIndexX(m_fPickupX1);
-				int xend = CWorld::GetSectorIndexX(m_fPickupX2);
-				int ystart = CWorld::GetSectorIndexY(m_fPickupY1);
-				int yend = CWorld::GetSectorIndexY(m_fPickupY1);
-#endif
-				assert(xstart <= xend);
-				assert(ystart <= yend);
-				for (int i = xstart; i <= xend; i++) {
-					for (int j = ystart; j <= yend; j++) {
-						FindCarInSectorList(&CWorld::GetSector(i, j)->m_lists[ENTITYLIST_VEHICLES]);
-						FindCarInSectorList(&CWorld::GetSector(i, j)->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
-					}
-				}
+				LookForCarToPickUp(this);
 			}
 			break;
 		case GOING_TOWARDS_TARGET:
