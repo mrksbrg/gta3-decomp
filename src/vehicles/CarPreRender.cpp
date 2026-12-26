@@ -602,6 +602,28 @@ IsRearWheelSkidding(CAutomobile *car)
 		car->m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SKIDDING;
 }
 
+static void
+SmokeFromMiddleWheel(CAutomobile *car, int wheel, int id, const CVector &offset)
+{
+	switch(car->m_aWheelState[wheel]){
+	// Game has same code three times here
+	case WHEEL_STATE_SPINNING:
+	case WHEEL_STATE_SKIDDING:
+	case WHEEL_STATE_FIXED:
+		CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
+			car->m_aWheelColPoints[wheel].point + CVector(0.0f, 0.0f, 0.25f) + offset,
+			CVector(0.0f, 0.0f, 0.0f));
+
+		if(car->m_aWheelTimer[wheel] > 0.0f)
+			CSkidmarks::RegisterOne((uintptr)car + id,
+				car->m_aWheelColPoints[wheel].point + offset,
+				car->GetForward().x, car->GetForward().y,
+				&car->m_aWheelSkidmarkMuddy[wheel], &car->m_aWheelSkidmarkBloody[wheel]);
+		break;
+	default: break;
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -676,41 +698,8 @@ CAutomobile::PreRender(void)
 		// assume middle wheels are two units before rear ones
 		CVector offset = GetForward()*2.0f;
 
-		switch(m_aWheelState[CARWHEEL_REAR_LEFT]){
-		// Game has same code three times here
-		case WHEEL_STATE_SPINNING:
-		case WHEEL_STATE_SKIDDING:
-		case WHEEL_STATE_FIXED:
-			CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-				m_aWheelColPoints[CARWHEEL_REAR_LEFT].point + CVector(0.0f, 0.0f, 0.25f) + offset,
-				CVector(0.0f, 0.0f, 0.0f));
-
-			if(m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f)
-				CSkidmarks::RegisterOne((uintptr)this + 5,
-					m_aWheelColPoints[CARWHEEL_REAR_LEFT].point + offset,
-					GetForward().x, GetForward().y,
-					&m_aWheelSkidmarkMuddy[CARWHEEL_REAR_LEFT], &m_aWheelSkidmarkBloody[CARWHEEL_REAR_LEFT]);
-			break;
-		default: break;
-		}
-
-		switch(m_aWheelState[CARWHEEL_REAR_RIGHT]){
-		// Game has same code three times here
-		case WHEEL_STATE_SPINNING:
-		case WHEEL_STATE_SKIDDING:
-		case WHEEL_STATE_FIXED:
-			CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-				m_aWheelColPoints[CARWHEEL_REAR_RIGHT].point + CVector(0.0f, 0.0f, 0.25f) + offset,
-				CVector(0.0f, 0.0f, 0.0f));
-
-			if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f)
-				CSkidmarks::RegisterOne((uintptr)this + 6,
-					m_aWheelColPoints[CARWHEEL_REAR_RIGHT].point + offset,
-					GetForward().x, GetForward().y,
-					&m_aWheelSkidmarkMuddy[CARWHEEL_REAR_RIGHT], &m_aWheelSkidmarkBloody[CARWHEEL_REAR_RIGHT]);
-			break;
-		default: break;
-		}
+		SmokeFromMiddleWheel(this, CARWHEEL_REAR_LEFT, 5, offset);
+		SmokeFromMiddleWheel(this, CARWHEEL_REAR_RIGHT, 6, offset);
 	}
 
 
