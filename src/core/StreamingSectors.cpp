@@ -193,8 +193,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list)
 			continue;
 
 		e->m_scanCode = CWorld::GetCurrentScanCode();
-		if(!e->bStreamingDontDelete && !e->bIsSubway &&
-		   (IsNotTemporaryObject(e))){
+		if(IsStreamable(e)){
 			RequestVisibleEntity(e);
 		}
 	}
