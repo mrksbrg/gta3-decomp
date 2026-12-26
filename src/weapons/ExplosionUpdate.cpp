@@ -212,6 +212,14 @@ CExplosion::SpreadAndFade(RwRGBA &color)
 }
 
 void
+CExplosion::HurtAfterDelay()
+{
+	if (CTimer::GetTimeInMilliseconds() > m_nParticlesExpireTime) {
+		HurtSurroundings();
+	}
+}
+
+void
 CExplosion::Update()
 {
 	RwRGBA color = colUpdate;
@@ -220,9 +228,7 @@ CExplosion::Update()
 		if (explosion.m_nIteration == 0) continue;
 
 		if (explosion.m_nParticlesExpireTime != 0) {
-			if (CTimer::GetTimeInMilliseconds() > explosion.m_nParticlesExpireTime) {
-				explosion.HurtSurroundings();
-			}
+			explosion.HurtAfterDelay();
 		} else {
 			explosion.SpreadAndFade(color);
 		}

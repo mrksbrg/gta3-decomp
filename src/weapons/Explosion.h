@@ -44,6 +44,7 @@ public:
 	static bool AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime);
 	static void Update();
 	void SpreadAndFade(RwRGBA &color);
+	void HurtAfterDelay();
 	static void DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color);
 	void HurtSurroundings();
 	static bool TestForExplosionInArea(eExplosionType type, float x1, float x2, float y1, float y2, float z1, float z2);
