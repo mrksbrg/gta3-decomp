@@ -148,6 +148,19 @@ int8 CRunningScript::CreatePickup()
 	return 0;
 }
 
+int8 CRunningScript::RestartCriticalMission()
+{
+	CollectParameters(&m_nIp, 4);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	CRestart::OverrideNextRestart(pos, *(float*)&ScriptParams[3]);
+	if (CWorld::Players[CWorld::PlayerInFocus].m_WBState != WBSTATE_PLAYING)
+		printf("RESTART_CRITICAL_MISSION - Player state is not PLAYING\n");
+	CWorld::Players[CWorld::PlayerInFocus].PlayerFailedCriticalMission();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -629,17 +642,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CClock::RestoreClock();
 		return 0;
 	case COMMAND_RESTART_CRITICAL_MISSION:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		CRestart::OverrideNextRestart(pos, *(float*)&ScriptParams[3]);
-		if (CWorld::Players[CWorld::PlayerInFocus].m_WBState != WBSTATE_PLAYING)
-			printf("RESTART_CRITICAL_MISSION - Player state is not PLAYING\n");
-		CWorld::Players[CWorld::PlayerInFocus].PlayerFailedCriticalMission();
-		return 0;
-	}
+		return RestartCriticalMission();
 	case COMMAND_IS_PLAYER_PLAYING:
 	{
 		CollectParameters(&m_nIp, 1);
