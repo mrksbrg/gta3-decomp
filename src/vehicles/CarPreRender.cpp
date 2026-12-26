@@ -238,6 +238,22 @@ MoveTailLightsBehind(CAutomobile *car, const CVector &lightL, const CVector &lig
 		CCoronas::UpdateCoronaCoors((uintptr)car + 15, lightR, 50.0f, angle);
 }
 
+static void
+AddFbiLight(CAutomobile *car)
+{
+	CVector pos = car->GetMatrix() * CVector(0.4f, 0.6f, 0.3f);
+	if(CTimer::GetTimeInMilliseconds() & 0x100 &&
+	   DotProduct(car->GetForward(), car->GetPosition() - TheCamera.GetPosition()) < 0.0f)
+		CCoronas::RegisterCorona((uintptr)car + 21,
+			0, 0, 255, 255,
+			pos, 0.4f, 50.0f,
+			CCoronas::TYPE_STAR,
+			CCoronas::FLARE_NONE,
+			CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+	else
+		CCoronas::UpdateCoronaCoors((uintptr)car + 21, pos, 50.0f, 0.0f);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -540,17 +556,7 @@ CAutomobile::PreRender(void)
 
 	case MI_FBICAR:
 		if(m_bSirenOrAlarm){
-			CVector pos = GetMatrix() * CVector(0.4f, 0.6f, 0.3f);
-			if(CTimer::GetTimeInMilliseconds() & 0x100 &&
-			   DotProduct(GetForward(), GetPosition() - TheCamera.GetPosition()) < 0.0f)
-				CCoronas::RegisterCorona((uintptr)this + 21,
-					0, 0, 255, 255,
-					pos, 0.4f, 50.0f,
-					CCoronas::TYPE_STAR,
-					CCoronas::FLARE_NONE,
-					CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-			else
-				CCoronas::UpdateCoronaCoors((uintptr)this + 21, pos, 50.0f, 0.0f);
+			AddFbiLight(this);
 		}
 		break;
 
