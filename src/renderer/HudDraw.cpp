@@ -1301,6 +1301,28 @@ DrawSubtitles(void)
 	}
 }
 
+static void
+DrawScriptText(int i)
+{
+	if (IsTextBeforeFade(i)) {
+		CFont::SetScale(SCREEN_SCALE_X_PC(CTheScripts::IntroTextLines[i].m_fScaleX), SCREEN_SCALE_Y_PC(CTheScripts::IntroTextLines[i].m_fScaleY) 
+#if !defined(PS2_HUD) || defined(FIX_BUGS)
+			* 0.5f
+#endif
+		);
+
+		CFont::SetColor(CTheScripts::IntroTextLines[i].m_sColor);
+
+		SetStyleOfIntroText(CTheScripts::IntroTextLines[i]);
+				
+#if defined(PS2_HUD) && !defined(FIX_BUGS)
+		CFont::PrintString(CTheScripts::IntroTextLines[i].m_fAtX, CTheScripts::IntroTextLines[i].m_fAtY, CTheScripts::IntroTextLines[i].m_Text);
+#else
+		CFont::PrintString(SCALE_AND_CENTER_X(DEFAULT_SCREEN_WIDTH - CTheScripts::IntroTextLines[i].m_fAtX), SCREEN_SCALE_Y(DEFAULT_SCREEN_HEIGHT - CTheScripts::IntroTextLines[i].m_fAtY), CTheScripts::IntroTextLines[i].m_Text);
+#endif
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1499,23 +1521,7 @@ void CHud::Draw()
 	*/
 	if (!CTimer::GetIsUserPaused()) {
 		for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroTextLines); i++) {
-			if (IsTextBeforeFade(i)) {
-				CFont::SetScale(SCREEN_SCALE_X_PC(CTheScripts::IntroTextLines[i].m_fScaleX), SCREEN_SCALE_Y_PC(CTheScripts::IntroTextLines[i].m_fScaleY) 
-#if !defined(PS2_HUD) || defined(FIX_BUGS)
-					* 0.5f
-#endif
-				);
-
-				CFont::SetColor(CTheScripts::IntroTextLines[i].m_sColor);
-
-				SetStyleOfIntroText(CTheScripts::IntroTextLines[i]);
-				
-#if defined(PS2_HUD) && !defined(FIX_BUGS)
-				CFont::PrintString(CTheScripts::IntroTextLines[i].m_fAtX, CTheScripts::IntroTextLines[i].m_fAtY, CTheScripts::IntroTextLines[i].m_Text);
-#else
-				CFont::PrintString(SCALE_AND_CENTER_X(DEFAULT_SCREEN_WIDTH - CTheScripts::IntroTextLines[i].m_fAtX), SCREEN_SCALE_Y(DEFAULT_SCREEN_HEIGHT - CTheScripts::IntroTextLines[i].m_fAtY), CTheScripts::IntroTextLines[i].m_Text);
-#endif
-			}
+			DrawScriptText(i);
 		}
 		DrawRectanglesOfScript();
 
