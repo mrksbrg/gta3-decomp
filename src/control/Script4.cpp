@@ -153,6 +153,25 @@ int8 CRunningScript::ExplodePlayerHead()
 	return 0;
 }
 
+int8 CRunningScript::ExplodeCharHead()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	if (pPed->m_nPedState == PED_DRIVING) {
+		pPed->SetDead();
+		if (!pPed->IsPlayer())
+			pPed->FlagToDestroyWhenNextProcessed();
+	}
+	else if (CGame::nastyGame && pPed->IsPedInControl()) {
+		pPed->ApplyHeadShot(WEAPONTYPE_SNIPERRIFLE, pPed->GetNodePosition(PED_HEAD), true);
+	}
+	else {
+		pPed->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -168,23 +187,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_EXPLODE_CHAR_HEAD:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		if (pPed->m_nPedState == PED_DRIVING) {
-			pPed->SetDead();
-			if (!pPed->IsPlayer())
-				pPed->FlagToDestroyWhenNextProcessed();
-		}
-		else if (CGame::nastyGame && pPed->IsPedInControl()) {
-			pPed->ApplyHeadShot(WEAPONTYPE_SNIPERRIFLE, pPed->GetNodePosition(PED_HEAD), true);
-		}
-		else {
-			pPed->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
-		}
-		return 0;
-	}
+		return ExplodeCharHead();
 	case COMMAND_EXPLODE_PLAYER_HEAD:
 		return ExplodePlayerHead();
 	case COMMAND_ANCHOR_BOAT:
