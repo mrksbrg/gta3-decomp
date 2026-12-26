@@ -624,6 +624,22 @@ SmokeFromMiddleWheel(CAutomobile *car, int wheel, int id, const CVector &offset)
 	}
 }
 
+static void
+SmokeFromToyWheel(CAutomobile *car, int i)
+{
+	// Game has same code three times here
+	switch(car->m_aWheelState[i]){
+	case WHEEL_STATE_SPINNING:
+	case WHEEL_STATE_SKIDDING:
+	case WHEEL_STATE_FIXED:
+		CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
+			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.05f),
+			CVector(0.0f, 0.0f, 0.0f), nil, 0.1f);
+		break;
+	default: break;
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -644,17 +660,7 @@ CAutomobile::PreRender(void)
 		; // nothing
 	}else if(GetModelIndex() == MI_RCBANDIT){
 		for(i = 0; i < 4; i++){
-			// Game has same code three times here
-			switch(m_aWheelState[i]){
-			case WHEEL_STATE_SPINNING:
-			case WHEEL_STATE_SKIDDING:
-			case WHEEL_STATE_FIXED:
-				CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-					m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.05f),
-					CVector(0.0f, 0.0f, 0.0f), nil, 0.1f);
-				break;
-			default: break;
-			}
+			SmokeFromToyWheel(this, i);
 		}
 	}else{
 		if(GetStatus() == STATUS_SIMPLE){
