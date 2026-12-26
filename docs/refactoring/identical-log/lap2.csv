@@ -3104,3 +3104,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPhysical::ApplyFriction,src/entities/PhysicalForces.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalForces.cpp: CPhysical::ApplyFriction differs; CPhysical::ApplyFriction is new; ApplyFrictionBetweenPeds is new
 2026-12-26,,P,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: CPed::PedAnimDoorCloseCB differs; CPed::PedAnimDoorCloseCB is gone
 2026-12-26,,E,CPed::SetCarJack,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,P,CWeapon::MakePedsJumpAtShot,src/weapons/WeaponShotAt.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponShotAt.cpp: CWeapon::MakePedsJumpAtShot differs
