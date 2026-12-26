@@ -15,7 +15,7 @@
 
 ## Answers to note 3 (put-back list)
 
-28 of 62 drafts looked at (2026-12-26 17:44). Draw each one again from the current file, one per commit; `step.py` decides then (Recipe P also asks that the condition stood at one place and moved word for word).
+62 of 62 drafts looked at (2026-12-26 18:07). Draw each one again from the current file, one per commit; `step.py` decides then (Recipe P also asks that the condition stood at one place and moved word for word).
 
 | Draft | File, function | Answer |
 |---|---|---|
@@ -44,9 +44,45 @@
 | `3ff73df032` | AudioLogicWorld, cAudioManager::ProcessBridge | allowed as not proven (14 of 35 lines executed by no known run) |
 | `f0d8e12193` | Restart, CRestart::FindClosestPoliceRestartPoint | PROVEN, `putback.py` |
 | `ee53d4fcc9` | WaterLevel, CWaterLevel::Initialise | PROVEN, `putback.py` |
-| `5509148a6f` | Renderer, CRenderer::PreRender | no: not the same words: CRenderer::PreRender, line 145: `` became `int` |
+| `5509148a6f` | Renderer, CRenderer::PreRender | allowed as not proven (5 of 11 lines executed by no known run), read by eye: PreRenderInvisibleEntities gets `ms_aInVisibleEntityPtrs`, an array, at its call: its address stays the same |
 | `d9157e0b20` | Script5, CTheScripts::LoadAllScripts | allowed as not proven (28 of 39 lines executed by no known run) |
 | `57bb4c7f2b` | WaterLevel, CWaterLevel::RemoveIsolatedWater | PROVEN, `putback.py` |
+| `64205a460a` | AudioLogicPed, cAudioManager::ProcessPedOneShots | PROVEN, `putback.py` |
+| `c83d91bd63` | CameraControl, CCamera::CamControl | allowed as not proven (6 of 7 lines executed by no known run) |
+| `f089d4b471` | Script5, CTheScripts::LoadAllScripts | allowed as not proven (16 of 27 lines executed by no known run) |
+| `fafb6f2c65` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 5 lines executed by no known run) |
+| `1214237b23` | Script5, CTheScripts::SaveAllScripts | allowed as not proven (12 of 33 lines executed by no known run) |
+| `9a0a945942` | StreamPlayback, CStream::Update | allowed as not proven (17 of 17 lines executed by no known run) |
+| `f02f5ed243` | CameraControl, CCamera::CamControl | allowed as not proven (2 of 9 lines executed by no known run) |
+| `033e108619` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 5 lines executed by no known run) |
+| `527c9249c3` | CameraControl, CCamera::CamControl | allowed as not proven (2 of 7 lines executed by no known run) |
+| `1dee0d39b1` | CameraControl, CCamera::CamControl | allowed as not proven (1 of 5 lines executed by no known run) |
+| `76ae711603` | Script3Commands700, CRunningScript::ProcessCommands700To799 | PROVEN, `putback.py` |
+| `0584be773d` | Script4Commands900, CRunningScript::ProcessCommands900To999 | allowed as not proven (1 of 13 lines executed by no known run) |
+| `720774f84e` | CraneUpdate, CCrane::Update | allowed as not proven (36 of 36 lines executed by no known run) |
+| `b52b8a0ce0` | GenericGameStorage, GenericSave | allowed as not proven (10 of 30 lines executed by no known run) |
+| `ceb8beff3c` | WaterLevelRender, CWaterLevel::RenderWater | PROVEN, `putback.py` |
+| `89f17d36ba` | WaterLevelRender, CWaterLevel::RenderWater | PROVEN, `putback.py` |
+| `67e1978d6f` | Script5Collective, CTheScripts::AddPedsInVehicleToCollective | PROVEN, `putback.py` |
+| `61aae3431d` | AudioLogicWorld, cAudioManager::ProcessGarages | PROVEN, `putback.py` |
+| `864455a961` | Script3Commands700, CRunningScript::ProcessCommands700To799 | PROVEN, `putback.py` |
+| `35735e5a02` | Script3Commands700, CRunningScript::ProcessCommands700To799 | PROVEN, `putback.py` |
+| `e5494704b5` | Script3Commands700, CRunningScript::ProcessCommands700To799 | PROVEN, `putback.py` |
+| `f56b28dcfd` | CraneUpdate, CCrane::Update | PROVEN, `putback.py` |
+| `cd52b2b789` | PolRadio, cAudioManager::PlaySuspectLastSeen | PROVEN, `putback.py` |
+| `86af046b62` | StreamPlayback, CStream::Update | allowed as not proven (1 of 15 lines executed by no known run), read by eye: src/audio/oal/StreamPlayback.cpp CStream::Update: ReadBufferCounts gets `m_pAlSources` at its call, before alGetSourcei() can change it |
+| `84f99600d6` | stream, CStream::Open | allowed as not proven (other machine code), read by eye: src/audio/oal/stream.cpp CStream::Open: IsFileOpen gets `m_pSoundFile` at its call, before IsOpened() can change it |
+| `e75cc1ec24` | AudioLogicPedTalkSpecial, cAudioManager::GetSpecialCharacterTalkSfx | allowed as not proven (5 of 5 lines executed by no known run) |
+| `a8c55a29df` | AudioLogicPedTalkSpecial, cAudioManager::GetSpecialCharacterTalkSfx | allowed as not proven (5 of 5 lines executed by no known run) |
+| `71300bbc25` | CameraControl, CCamera::CamControl | allowed as not proven (9 of 27 lines executed by no known run) |
+| `fd69d735c1` | CameraControl, CCamera::CamControl | PROVEN, `putback.py` |
+| `14d73ae08d` | CameraControl, CCamera::CamControl | PROVEN, `putback.py` |
+| `3f93a437ce` | CameraControl, CCamera::CamControl | allowed as not proven (9 of 27 lines executed by no known run) |
+| `bffd96a85c` | CameraControl, CCamera::CamControl | PROVEN, `putback.py` |
+| `857e199c44` | CarCtrlModels, CCarCtrl::ChooseModel | PROVEN, `putback.py` |
+| `0a537dc2b4` | CameraControl, CCamera::CamControl | allowed as not proven (2 of 19 lines executed by no known run) |
+| `eb006601b` (277) | FrameUpdate, FrameUpdateCallBackWithVelocityExtractionNonSkinned | allowed as not proven (other machine code). Read by eye, fine: `Update()` sets all of `vec` before it reads it, so the old value of `vec` cannot matter |
+| `84979a36f` (278) | SampleManagerStart, cSampleManager::Initialise | allowed as not proven (40 of 55 lines executed by no known run). `putback.py` finds the same code, but not for the lines behind `AUDIO_CACHE` |
 
 ## New files for this lane (2026-12-23 21:35)
 

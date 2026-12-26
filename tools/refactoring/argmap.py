@@ -11,7 +11,7 @@ where none gets there. So this file asks the text, in every changed file, also b
   * each field has exactly the type of its parameter, and the struct only stores (packed.py)
   * each call, with its values written out in the order of the old parameters, is word for word the old call. A struct that a
     function got as a parameter may be handed on as a whole
-  * everything else in the file is word for word as before, but for the new struct
+  * everything else in the file is word for word as before, but for the new struct. The struct may also stand there already
   * no call is left that is written the old way, in no file of src/
   * the arguments that call something stand in the order they had, and no two of them set or read the same (callorder.py)
 
@@ -119,6 +119,55 @@ def structs(text, before):
         text = text[:m.start()] + re.sub(r"[^\n]", " ", text[m.start():end + tail.end()]) + text[end + tail.end():]
         seen = cppscan.blank(text)
     return found, text
+
+
+PLAIN = set("class struct union enum public private protected const static inline extern virtual void bool char short int long float double "
+            "unsigned signed int8 uint8 int16 uint16 int32 uint32 bool8 bool16 bool32 nil true false typedef operator".split())
+
+
+def brought(text):
+    """The names that a header brings into a file: its macros, all it declares outside braces, and what its enums hold."""
+    text = text.replace("\r\n", "\n")
+    if re.search(r"(?m)^[ \t]*#[ \t]*(?:include|pragma|undef)\b", text):
+        raise Refused("the header that defines the struct includes others, or has a #pragma or #undef")
+    out = set(re.findall(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)", text))
+    depth, enum = 0, []
+    flat = re.sub(r"(?m)^[ \t]*#(?:.*\\\n)*.*$", "", cppscan.blank(text))
+    only_named = set(re.findall(r"(?m)^(?:class|struct)\s+(\w+)\s*;", flat))
+    flat = re.sub(r"(?m)^(?:class|struct)\s+\w+\s*;", "", flat)
+    if re.search(r"(?m)^(?:static|const|namespace|template|using)\b", flat):
+        raise Refused("the header that defines the struct has more than types and declarations")
+    head = ""
+    for w in re.findall(r"\w+|[{};]", flat):
+        if w == "{":
+            enum.append(bool(re.search(r"\benum\b[^{};]*$", head)))
+            depth += 1
+        elif w == "}":
+            depth -= 1
+            enum.pop()
+        elif w != ";" and not w[0].isdigit() and (depth == 0 or enum[-1]):
+            out.add(w)
+        head = "" if w in "{};" else head + " " + w
+    return out - PLAIN - only_named
+
+
+def without_include(f, was, now, asked, headers):
+    """The new text without the one #include that brings in a struct of this step. It is the last one of the file's head,
+    under no #if, and no name that the header brings stands in the old file: then nothing there can get another meaning."""
+    lines, old = now.split("\n"), was.split("\n")
+    new = [i for i, l in enumerate(lines) if re.match(r'#include "[\w.]+"\s*$', l) and l not in old]
+    if not f.endswith(".cpp") or not new:
+        return now
+    name = re.search(r'"(.*)"', lines[new[0]]).group(1)
+    texts = [t for h, t in headers.items() if h.rpartition("/")[2] == name]
+    if len(new) > 1 or len(texts) != 1 or not any(re.search(r"(?m)^struct\s+%s\s*\{" % n, texts[0].replace("\r\n", "\n")) for n in asked):
+        raise Refused("%s: only the header that defines a struct of this step may be included" % f)
+    if any(re.match(r"\s*#\s*include\b", l) for l in lines[new[0] + 1:]) or sum(bool(re.match(r"\s*#\s*if", l)) - bool(re.match(r"\s*#\s*endif", l)) for l in lines[:new[0]]):
+        raise Refused("%s: the new #include has to be the last one, and under no #if" % f)
+    both = brought(texts[0]) & set(re.findall(r"\w+", was))
+    if both:
+        raise Refused("%s: the included header brings names that stand here already: %s" % (f, ", ".join(sorted(both)[:5])))
+    return "\n".join(lines[:new[0]] + lines[new[0] + 1:])
 
 
 def struct_of(kind, known):
@@ -406,7 +455,18 @@ def compare(old, new, others, effects):
         for f in new:
             found, bare[f] = structs(new[f].replace("\r\n", "\n"), everything)
             known.update(found)
+        # one that an earlier step has made, here or in a file that this step leaves alone
+        asked = {n for t in new.values() for n in re.findall(r"\bconst\s+(\w+)\s*&", t)} - set(known)
+        rest = [t for t in others.values() if any(re.search(r"\bstruct\s+%s\s*\{" % n, t) for n in asked & set(re.findall(r"\w+", t)))]
+        was_there = packed.structs(list(old.values()) + rest)
+        for n, it in packed.structs(list(new.values()) + rest).items():
+            if was_there.get(n) == it:
+                known.setdefault(n, (it[0], it[1] if it[1] is not None else list(range(len(it[0])))))
         was = {f: t.replace("\r\n", "\n") for f, t in old.items()}
+        for f in bare:
+            bare[f] = without_include(f, was[f], bare[f], asked, {**others, **new})
+        for f in bare:  # `struct X;` in front, so that a header need not include the file that defines X
+            bare[f] = re.sub(r"(?m)^struct (\w+);[ \t]*$", lambda m: "" if m.group(1) in known and m.group(0) not in was[f] else m.group(0), bare[f])
         functions = changed_functions(was, bare, known)
         if not functions:
             raise Refused("no function gets its arguments packed")
