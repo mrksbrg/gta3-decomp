@@ -437,6 +437,29 @@ FindAngleChangeToNode(CPathNode* pCurNode, int node, float currentAngle)
 	return ABS(angle);
 }
 
+static int
+FindNodeWithLowestAngleChange(CPathNode* pCurNode, int prevNode, float currentAngle, int& nextLink)
+{
+	int newNextNode;
+
+	nextLink = 0;
+	float lowestAngleChange = 10.0f;
+	int numLinks = pCurNode->numLinks;
+	newNextNode = 0;
+	for (int i = 0; i < numLinks; i++){
+		int conNode = ThePaths.ConnectedNode(i + pCurNode->firstLink);
+		if (conNode == prevNode && i > 1)
+			continue;
+		float angle = FindAngleChangeToNode(pCurNode, conNode, currentAngle);
+		if (angle < lowestAngleChange){
+			lowestAngleChange = angle;
+			newNextNode = conNode;
+			nextLink = i;
+		}
+	}
+	return newNextNode;
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -475,21 +498,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	int nextLink;
 	if (numNodes != 1 || pTargetNode == pCurNode){
 		float currentAngle = CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y);
-		nextLink = 0;
-		float lowestAngleChange = 10.0f;
-		int numLinks = pCurNode->numLinks;
-		newNextNode = 0;
-		for (int i = 0; i < numLinks; i++){
-			int conNode = ThePaths.ConnectedNode(i + pCurNode->firstLink);
-			if (conNode == prevNode && i > 1)
-				continue;
-			float angle = FindAngleChangeToNode(pCurNode, conNode, currentAngle);
-			if (angle < lowestAngleChange){
-				lowestAngleChange = angle;
-				newNextNode = conNode;
-				nextLink = i;
-			}
-		}
+		newNextNode = FindNodeWithLowestAngleChange(pCurNode, prevNode, currentAngle, nextLink);
 	}else{
 		newNextNode = pTargetNode - ThePaths.m_pathNodes;
 		nextLink = FindLinkBetweenNodes(pCurNode, newNextNode);
