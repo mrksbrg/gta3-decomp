@@ -291,6 +291,16 @@ int8 CRunningScript::GetPlayerChar()
 	return 0;
 }
 
+int8 CRunningScript::GetCharHealth()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	ScriptParams[0] = pPed->m_fHealth; // correct cast float to int
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -584,14 +594,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CHAR_HEALTH:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		ScriptParams[0] = pPed->m_fHealth; // correct cast float to int
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetCharHealth();
 	case COMMAND_GET_CAR_HEALTH:
 	{
 		CollectParameters(&m_nIp, 1);
