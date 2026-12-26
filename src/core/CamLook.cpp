@@ -188,6 +188,19 @@ CCam::LookLeft(void)
 	}
 }
 
+static void
+LookRightFromCar(CCam *cam)
+{
+	cam->LookingRight = true;
+	LookAheadFromCar(cam);
+	cam->Front = CrossProduct(cam->Front, cam->Up);
+	cam->Front.Normalise();
+#ifdef FIX_BUGS
+	// not sure if this is a bug...
+	cam->GetVectorsReadyForRW();
+#endif
+}
+
 void
 CCam::LookRight(void)
 {
@@ -207,14 +220,7 @@ CCam::LookRight(void)
 		StayBeforeWall(this, TargetCoors);
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookingRight = true;
-		LookAheadFromCar(this);
-		Front = CrossProduct(Front, Up);
-		Front.Normalise();
-#ifdef FIX_BUGS
-		// not sure if this is a bug...
-		GetVectorsReadyForRW();
-#endif
+		LookRightFromCar(this);
 	}
 }
 
