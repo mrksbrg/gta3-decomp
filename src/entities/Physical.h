@@ -76,6 +76,7 @@ public:
 	virtual int32 ProcessEntityCollision(CEntity *ent, CColPoint *colpoints);
 
 	void RemoveAndAdd(void);
+	void FindSectorList(CSector *s, bool isMiddle, CPtrList *&list);
 	void AddToMovingList(void);
 	void RemoveFromMovingList(void);
 	void SetDamagedPieceRecord(uint16 piece, float impulse, CEntity *entity, CVector dir);

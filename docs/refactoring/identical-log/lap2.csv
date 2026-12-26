@@ -2884,3 +2884,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs; IsGlass is gone
 2026-12-26,,E,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CHud::Draw,src/renderer/HudDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudDraw.cpp: CHud::Draw differs
+2026-12-26,,E,CPhysical::RemoveAndAdd,src/entities/Physical.h src/entities/PhysicalSectors.cpp,identical,19.44.35230,d06a7ceb3560,
