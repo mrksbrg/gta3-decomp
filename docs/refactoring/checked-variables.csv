@@ -8,3 +8,4 @@ src/vehicles/CarPreRender.cpp,CAutomobile::PreRender,b2,fbe00bdbcb9fd4c3208d40c4
 src/weapons/WeaponAiming.cpp,CWeapon::DoDoomAiming,closestEntity,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,"it is set together with closestEntityDist, and read only if that has fallen from 10000 to below 9000"
 src/weapons/WeaponAiming.cpp,CWeapon::DoTankDoomAiming,closestEntity,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,"it is set together with closestEntityDist, and read only if that has fallen from 10000 to below 9000"
 src/weapons/WeaponAiming.cpp,CWeapon::DoDriveByAutoAiming,closestEntity,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,"it is set together with closestEntityDist, and read only if that has fallen from 10000 to below 2.5"
+src/peds/PedFightStrike.cpp,CPed::FightStrike,nearPed,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,"assigned at the top of each turn of the loop, and read after the loop only inside if(pedFound), which is set only inside that loop after the assignment"

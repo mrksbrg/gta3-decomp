@@ -194,11 +194,11 @@ class Drift(unittest.TestCase):
         top = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, top)
 
-        def play(exe, scenario, seed, trace, expect=None, timeout=120):
+        def play(exe, scenario, seed, trace, expect=None, timeout=120, state=None):
             with open(trace, "w") as f:
                 f.write("new")
             return "same" if expect is None or read(top, os.path.basename(expect)) == "new" else "diverged:3"
-        with mock.patch.object(gate, "BASE_DIR", top), mock.patch.object(gate, "play", play), mock.patch.object(gate, "DRIFTED", set()):
+        with mock.patch.object(gate, "BASE_DIR", top), mock.patch.object(gate, "STATE_DIR", top), mock.patch.object(gate, "play", play), mock.patch.object(gate, "DRIFTED", set()):
             got = []
             for k in range(1, 6):
                 key = gate.hashlib.sha1(b"x").hexdigest()[:8]
