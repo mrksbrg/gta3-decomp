@@ -839,6 +839,15 @@ StopEngineSampleIfPlaying(cAudioManager *audio, bool8 channelUsed, bool8 &bAccel
 	}
 }
 
+static void
+LowerGasPedalAudio(cVehicleParams& params, CAutomobile *automobile, bool8 lostTraction, float &gasPedalAudio)
+{
+	if (IsLosingLoad(params, automobile, lostTraction)) {
+		automobile->m_fGasPedalAudio *= 0.6f;
+		gasPedalAudio = automobile->m_fGasPedalAudio;
+	}
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -994,10 +1003,7 @@ PlayCruising:
 		} else if (LastAccel > 0) {
 			StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
 			nCruising = 0;
-			if (IsLosingLoad(params, automobile, lostTraction)) {
-				automobile->m_fGasPedalAudio *= 0.6f;
-				gasPedalAudio = automobile->m_fGasPedalAudio;
-			}
+			LowerGasPedalAudio(params, automobile, lostTraction, gasPedalAudio);
 			PlayFingerOffAccel(this, gasPedalAudio, soundOffset, engineSoundType);
 		}
 		freq = (10000 * gasPedalAudio) + 22050;
