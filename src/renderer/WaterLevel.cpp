@@ -68,6 +68,13 @@ LoadWaterTexture(void)
 	CTxdStore::PopCurrentTxd();
 }
 
+static bool
+IsWaterPointBlocked(const CVector &worldPos)
+{
+	return IsWaterPointInsideMap(worldPos) &&
+	       (!CWaterLevel::WaterLevelAccordingToRectangles(worldPos.x, worldPos.y) || CWaterLevel::TestVisibilityForFineWaterBlocks(worldPos));
+}
+
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -173,8 +180,7 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 					{
 						CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
 
-						if (IsWaterPointInsideMap(worldPos) &&
-						    (!WaterLevelAccordingToRectangles(worldPos.x, worldPos.y) || TestVisibilityForFineWaterBlocks(worldPos)))
+						if (IsWaterPointBlocked(worldPos))
 							continue;
 
 						// at least one point in the tile wasn't blocked, so don't remove water
@@ -354,6 +360,43 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 	return true;
 }
 
+static void
+ConnectNeighbours(int8 (*waterBlocks)[MAX_SMALL_SECTORS], bool (*isConnected)[MAX_SMALL_SECTORS], bool &keepGoing)
+{
+	for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
+	{
+		for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
+		{
+			if (waterBlocks[x][y] < 0 || isConnected[x][y])
+				continue;
+
+			if (x > 0 && isConnected[x - 1][y])
+			{
+				isConnected[x][y] = true;
+				keepGoing = true;
+			}
+
+			if (y > 0 && isConnected[x][y - 1])
+			{
+				isConnected[x][y] = true;
+				keepGoing = true;
+			}
+
+			if (x + 1 < MAX_SMALL_SECTORS && isConnected[x + 1][y])
+			{
+				isConnected[x][y] = true;
+				keepGoing = true;
+			}
+
+			if (y + 1 < MAX_SMALL_SECTORS && isConnected[x][y + 1])
+			{
+				isConnected[x][y] = true;
+				keepGoing = true;
+			}
+		}
+	}
+}
+
 void
 CWaterLevel::RemoveIsolatedWater()
 {
@@ -374,38 +417,7 @@ CWaterLevel::RemoveIsolatedWater()
 	{
 		keepGoing = false;
 
-		for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
-		{
-			for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
-			{
-				if (aWaterFineBlockList[x][y] < 0 || isConnected[x][y])
-					continue;
-
-				if (x > 0 && isConnected[x - 1][y])
-				{
-					isConnected[x][y] = true;
-					keepGoing = true;
-				}
-
-				if (y > 0 && isConnected[x][y - 1])
-				{
-					isConnected[x][y] = true;
-					keepGoing = true;
-				}
-
-				if (x + 1 < MAX_SMALL_SECTORS && isConnected[x + 1][y])
-				{
-					isConnected[x][y] = true;
-					keepGoing = true;
-				}
-
-				if (y + 1 < MAX_SMALL_SECTORS && isConnected[x][y + 1])
-				{
-					isConnected[x][y] = true;
-					keepGoing = true;
-				}
-			}
-		}
+		ConnectNeighbours(aWaterFineBlockList, isConnected, keepGoing);
 	}
 	while (keepGoing);
 

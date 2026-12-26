@@ -168,6 +168,17 @@ CCollision::TestVerticalLineBox(const CColLine &line, const CColBox &box)
 	return true;
 }
 
+#ifndef VU_COLLISION
+static bool
+IsOutsideTriangle(const CVector2D &vec1, const CVector2D &vec2, const CVector2D &vec3, const CVector2D &vect)
+{
+	if(CrossProduct2D(vec2-vec1, vect-vec1) < 0.0f) return true;
+	if(CrossProduct2D(vec3-vec1, vect-vec1) > 0.0f) return true;
+	if(CrossProduct2D(vec3-vec2, vect-vec2) < 0.0f) return true;
+	return false;
+}
+#endif
+
 bool
 CCollision::TestLineTriangle(const CColLine &line, const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane)
 {
@@ -262,9 +273,7 @@ CCollision::TestLineTriangle(const CColLine &line, const CompressedVector *verts
 	//     1
 	// We can use the "2d cross product" to check on which side
 	// a vector is of another. Test is true if point is inside of all edges.
-	if(CrossProduct2D(vec2-vec1, vect-vec1) < 0.0f) return false;
-	if(CrossProduct2D(vec3-vec1, vect-vec1) > 0.0f) return false;
-	if(CrossProduct2D(vec3-vec2, vect-vec2) < 0.0f) return false;
+	if(IsOutsideTriangle(vec1, vec2, vec3, vect)) return false;
 	return true;
 #endif
 }

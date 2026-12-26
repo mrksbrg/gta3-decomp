@@ -2,6 +2,7 @@
 """Tests of run.py's worker without a compiler or a game: python tools/mutation/test_run.py"""
 
 import argparse
+import concurrent.futures
 import glob
 import json
 import os
@@ -46,7 +47,7 @@ class Worker(unittest.TestCase):
         run.msbuild, run.run_game, run.time.sleep = self.saved
         self.tmp.cleanup()
 
-    def work(self, builds, trace):
+    def work(self, builds, trace, lane=None):
         """builds(mutated source?, number of builds so far) -> ok; trace(game number) -> text or None"""
         n = {"b": 0, "g": 0}
 
@@ -62,13 +63,34 @@ class Worker(unittest.TestCase):
                     f.write(text)
             return False, 1.0
         run.msbuild, run.run_game = msbuild, run_game
-        args = argparse.Namespace(game_dir=self.tree, lane=None, hours=0, until=0, only_survivors_of=None, frames=1)
+        args = argparse.Namespace(game_dir=self.tree, lane=lane, hours=0, until=0, only_survivors_of=None, frames=1)
         rc = run.worker(args, self.tree, ["src/a.cpp"], self.plan, {"src/a.cpp": {1: [(1, 1)]}}, {"1": "newgame"},
                         0, 6, self.tree, {(1, 1): 1.0}, self.tree, "")
         p = os.path.join(self.tree, "results.jsonl")
         rows = [json.loads(l) for l in open(p)] if os.path.exists(p) else []
         self.assertNotIn("-", open(self.path).read())  # always restored
         return rc, [r["status"] for r in rows]
+
+    def test_a_lane_that_is_done_helps_the_others(self):
+        """2026-12-26: two of four lanes had nothing left for an hour. Each mutant is tested by one lane only."""
+        plan = [{"id": "src/a.cpp:%d" % n} for n in range(41)]
+        parts = [run.share(plan, k, 4) for k in range(4)]
+        for k, part in enumerate(parts):
+            self.assertEqual(part[:len(plan[k::4])], plan[k::4])
+            self.assertEqual(sorted(m["id"] for m in part), sorted(m["id"] for m in plan))
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            took = list(pool.map(lambda part: [m["id"] for m in part if run.claim(self.tree, m)], parts))
+        self.assertEqual(sorted(sum(took, [])), sorted(m["id"] for m in plan))
+        # the worker leaves out what another one has
+        taken, check = run.claim, run.reproduces
+        try:
+            run.reproduces = lambda *a: True
+            run.claim = lambda out, m: False
+            self.assertEqual((0, []), self.work(lambda mutated, n: True, lambda n: "", lane=0))
+            run.claim = lambda out, m: True
+            self.assertNotEqual([], self.work(lambda mutated, n: True, lambda n: "", lane=0)[1])
+        finally:
+            run.claim, run.reproduces = taken, check
 
     def test_a_nearly_full_drive_stops_the_run_and_loses_nothing(self):
         saved, run.LEAST_SPACE = run.LEAST_SPACE, 10.0 ** 9
@@ -378,6 +400,60 @@ class Published(unittest.TestCase):
             self.assertRegex(got["by"], r"re3-\S*mutlane\d[\\\\/](src|build)")
         for line in ('{"original": "a ? b : c/d", "by": "s5_seed1"}', '{"by": "case A::B: x/y"}'):
             self.assertEqual(night.without_folders(line), line)
+
+
+class PauseFromTheCommandLine(unittest.TestCase):
+    """2026-12-26: --pause failed with a NameError, and with a relative path it was "quiet" at once."""
+
+    def test_relative_paths_find_the_lanes(self):
+        import night
+        with tempfile.TemporaryDirectory() as d:
+            here = os.path.abspath(d).replace("\\", "/")
+            said = "python %s/tools/mutation/run.py a.cpp --lane 2\npython X:/other/tools/mutation/run.py a.cpp --lane 0\n" % here
+            old = os.getcwd()
+            try:
+                os.chdir(os.path.dirname(here))
+                with mock.patch.object(night.subprocess, "run", lambda *a, **k: mock.Mock(returncode=0, stdout=said)):
+                    for tree in (here, here.upper(), here.replace("/", "\\"), "./" + os.path.basename(here), "../%s/%s" % (os.path.basename(os.path.dirname(here)), os.path.basename(here))):
+                        self.assertEqual({"2"}, night.lanes_running(tree), tree)
+            finally:
+                os.chdir(old)
+
+    def test_only_what_has_no_result_is_left(self):
+        import run
+        plan = [{"id": i} for i in "abc"]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(plan, run.left(plan, d, set()))
+            with open(os.path.join(d, "results_lane1.jsonl"), "w") as f:
+                f.write("".join('{"id": "%s", "status": "killed"}\n' % i for i in "abc"))
+            self.assertEqual([], run.left(plan, d, set()))
+            self.assertEqual([{"id": "b"}], run.left(plan, d, {"b"}))  # to be tested once more
+
+    def test_pause_names_its_owner(self):
+        import night
+        for quiet, code in ((True, 0), (False, 1)):
+            asked = []
+            with mock.patch.object(night, "pause", lambda tree, **k: asked.append(k) or quiet), mock.patch.object(sys, "argv", ["night.py", "--pause", "--for", "7"]):
+                self.assertEqual(code, night.main() or 0)
+            self.assertEqual([{"owner": 7}], asked)
+
+    def test_a_pause_from_a_shell_names_the_program_behind_it(self):
+        """2026-12-26: without --for a pause ended after an hour, beside the last games of a check."""
+        import night
+        chain = {9: (8, "python.exe"), 8: (7, "bash.exe"), 7: (6, "cmd.exe"), 6: (5, "editor.exe"), 5: (4, "explorer.exe")}
+        self.assertEqual(night.who_asks(chain, 9), 6)
+        self.assertIsNone(night.who_asks({**chain, 6: (5, "powershell.exe")}, 9))  # by hand, from a console of its own
+        self.assertIsNone(night.who_asks({9: (8, "python.exe"), 8: (9, "bash.exe")}, 9))
+        self.assertIsNone(night.who_asks({9: (8, "python.exe")}, 9))  # its shell has ended already
+        for found, asks in ((chain, [{"owner": 6}]), ({}, [])):
+            asked = []
+            with mock.patch.object(night, "pause", lambda tree, **k: asked.append(k) or True), mock.patch.object(sys, "argv", ["night.py", "--pause"]), \
+                    mock.patch.object(night, "processes", lambda: found), mock.patch.object(night.os, "getpid", lambda: 9), mock.patch.object(sys, "stderr"):
+                if asks:
+                    self.assertEqual(0, night.main())
+                else:
+                    self.assertRaises(SystemExit, night.main)
+            self.assertEqual(asks, asked)
 
 
 if __name__ == "__main__":

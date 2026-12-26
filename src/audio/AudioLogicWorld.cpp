@@ -290,6 +290,32 @@ PlaySecondChannelIfStereo(cAudioManager *audio, bool8 stereo, uint8 &iSound)
 }
 
 void
+cAudioManager::QueueFrontEndSample(uint32 i, bool8 stereo, bool8 frontendBank, uint8 &iSound)
+{
+	SetFrontEndFrequency(this, i);
+	m_sQueueSample.m_nVolume = FRONTEND_VOLUME;
+	m_sQueueSample.m_nCounter = iSound++;
+	m_sQueueSample.m_nLoopCount = 1;
+	m_sQueueSample.m_bStatic = TRUE;
+	m_sQueueSample.m_nBankIndex = frontendBank ? SFX_BANK_FRONT_END_MENU : SFX_BANK_0;
+	m_sQueueSample.m_nPriority = 0;
+	m_sQueueSample.m_bIs2D = TRUE;
+	SET_EMITTING_VOLUME(m_sQueueSample.m_nVolume);
+	RESET_LOOP_OFFSETS
+	SetFrontEndPan(this, stereo);
+	m_sQueueSample.m_bReverb = FALSE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+	PlaySecondChannelIfStereo(this, stereo, iSound);
+}
+
+static bool8
+MustMissionSoundWait(bool8 processedPickup, bool8 processedMission, uint32 frame, uint32 &nextFrame)
+{
+	return !processedPickup && processedMission && !StartWaitIfOver(frame, nextFrame);
+}
+
+void
 cAudioManager::ProcessFrontEnd()
 {
 	bool8 stereo;
@@ -437,24 +463,10 @@ cAudioManager::ProcessFrontEnd()
 
 		if (processedPickup && !StartWaitIfOver(m_FrameCounter, cPickupNextFrame))
 			continue;
-		if (!processedPickup && processedMission && !StartWaitIfOver(m_FrameCounter, cPartMisComNextFrame))
+		if (MustMissionSoundWait(processedPickup, processedMission, m_FrameCounter, cPartMisComNextFrame))
 			continue;
 
-		SetFrontEndFrequency(this, i);
-		m_sQueueSample.m_nVolume = FRONTEND_VOLUME;
-		m_sQueueSample.m_nCounter = iSound++;
-		m_sQueueSample.m_nLoopCount = 1;
-		m_sQueueSample.m_bStatic = TRUE;
-		m_sQueueSample.m_nBankIndex = frontendBank ? SFX_BANK_FRONT_END_MENU : SFX_BANK_0;
-		m_sQueueSample.m_nPriority = 0;
-		m_sQueueSample.m_bIs2D = TRUE;
-		SET_EMITTING_VOLUME(m_sQueueSample.m_nVolume);
-		RESET_LOOP_OFFSETS
-		SetFrontEndPan(this, stereo);
-		m_sQueueSample.m_bReverb = FALSE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
-		PlaySecondChannelIfStereo(this, stereo, iSound);
+		QueueFrontEndSample(i, stereo, frontendBank, iSound);
 	}
 }
 
@@ -614,12 +626,50 @@ FindCrushedCarSample(cAudioManager *audio)
 	return sampleIndex;
 }
 
+static void
+SetCrushedCarSample(cAudioManager *audio, uint8 &iSound)
+{
+	uint32 sampleIndex;
+
+	sampleIndex = FindCrushedCarSample(audio);
+	audio->m_sQueueSample.m_nSampleIndex = sampleIndex;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex) >> 1;
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 4);
+	audio->m_sQueueSample.m_nLoopCount = 1;
+	audio->m_sQueueSample.m_bStatic = TRUE;
+	audio->m_sQueueSample.m_nCounter = iSound++;
+	if (iSound < 32)
+		iSound = 32;
+}
+
+void
+cAudioManager::QueueGarageDoorSound(uint32 i, uint8 j, uint8 &iSound)
+{
+	if (m_sQueueSample.m_nVolume > 0) {
+		SetGarageDoorSample(this, i, j);
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_nPriority = 4;
+		SET_EMITTING_VOLUME(GARAGES_DOOR_VOLUME);
+		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+		m_sQueueSample.m_MaxDistance = GARAGES_MAX_DIST;
+		m_sQueueSample.m_bReverb = TRUE; 
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_bStatic = TRUE;
+		m_sQueueSample.m_nLoopCount = 1;
+		RESET_LOOP_OFFSETS
+		m_sQueueSample.m_nCounter = iSound++;
+		if (iSound < 32)
+			iSound = 32;
+		SET_SOUND_REFLECTION(TRUE);
+		AddSampleToRequestedQueue();
+	}
+}
+
 void
 cAudioManager::ProcessGarages()
 {
 	CEntity *entity;
 	uint8 state;
-	uint32 sampleIndex;
 	uint8 j;
 	float distSquared;
 	bool8 distCalculated;
@@ -648,15 +698,7 @@ cAudioManager::ProcessGarages()
 					if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
 						if (CGarages::aGarages[i].m_eGarageState == GS_AFTERDROPOFF) {
 							if (m_FrameCounter & 1) {
-								sampleIndex = FindCrushedCarSample(this);
-								m_sQueueSample.m_nSampleIndex = sampleIndex;
-								m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) >> 1;
-								m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
-								m_sQueueSample.m_nLoopCount = 1;
-								m_sQueueSample.m_bStatic = TRUE;
-								m_sQueueSample.m_nCounter = iSound++;
-								if (iSound < 32)
-									iSound = 32;
+								SetCrushedCarSample(this, iSound);
 							} else
 								goto CheckGarageEvents; // premature exit to go straight to the for loop
 						} else {
@@ -699,24 +741,7 @@ CheckGarageEvents:
 				if (distSquared < SQR(GARAGES_MAX_DIST)) {
 					CalculateDistance(distCalculated, distSquared);
 					m_sQueueSample.m_nVolume = ComputeVolume(GARAGES_DOOR_VOLUME, GARAGES_MAX_DIST, m_sQueueSample.m_fDistance);
-					if (m_sQueueSample.m_nVolume > 0) {
-						SetGarageDoorSample(this, i, j);
-						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-						m_sQueueSample.m_nPriority = 4;
-						SET_EMITTING_VOLUME(GARAGES_DOOR_VOLUME);
-						m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-						m_sQueueSample.m_MaxDistance = GARAGES_MAX_DIST;
-						m_sQueueSample.m_bReverb = TRUE; 
-						m_sQueueSample.m_bIs2D = FALSE;
-						m_sQueueSample.m_bStatic = TRUE;
-						m_sQueueSample.m_nLoopCount = 1;
-						RESET_LOOP_OFFSETS
-						m_sQueueSample.m_nCounter = iSound++;
-						if (iSound < 32)
-							iSound = 32;
-						SET_SOUND_REFLECTION(TRUE);
-						AddSampleToRequestedQueue();
-					}
+					QueueGarageDoorSound(i, j, iSound);
 				}
 				break;
 			default:

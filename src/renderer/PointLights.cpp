@@ -90,50 +90,57 @@ AddLightToWorld(int i, const CVector &dir, float intensity)
 			CPointLights::aLights[i].red*intensity, CPointLights::aLights[i].green*intensity, CPointLights::aLights[i].blue*intensity);
 }
 
+static void
+LightObject(int i, Const CVector *objCoors, float &ret)
+{
+	CVector dist;
+	float radius, distance;
+
+	if(IsFogOnlyLight(i))
+		return;
+
+	// same weird distance calculation. simplified here
+	dist = CPointLights::aLights[i].coors - *objCoors;
+	radius = CPointLights::aLights[i].radius;
+	if(!(Abs(dist.x) < radius &&
+	   Abs(dist.y) < radius &&
+	   Abs(dist.z) < radius))
+		return;
+
+	distance = dist.Magnitude();
+	if(!(distance < radius))
+		return;
+
+	float distNorm = distance/radius;
+	if(CPointLights::aLights[i].type == CPointLights::LIGHT_DARKEN){
+		// darken the object the closer it is
+		ret *= distNorm;
+		return;
+	}
+
+	float intensity;
+	// distance fade
+	FadeIntensityWithDistance(distNorm, intensity);
+
+	if(!(distance != 0.0f))
+		return;
+
+	CVector dir = dist / distance;
+
+	FadeIntensityOutsideBeam(i, dir, intensity);
+
+	AddLightToWorld(i, dir, intensity);
+}
+
 float
 CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 {
 	int i;
 	float ret;
-	CVector dist;
-	float radius, distance;
 
 	ret = 1.0f;
 	for(i = 0; i < NumLights; i++){
-		if(IsFogOnlyLight(i))
-			continue;
-
-		// same weird distance calculation. simplified here
-		dist = aLights[i].coors - *objCoors;
-		radius = aLights[i].radius;
-		if(!(Abs(dist.x) < radius &&
-		   Abs(dist.y) < radius &&
-		   Abs(dist.z) < radius))
-			continue;
-
-		distance = dist.Magnitude();
-		if(!(distance < radius))
-			continue;
-
-		float distNorm = distance/radius;
-		if(aLights[i].type == LIGHT_DARKEN){
-			// darken the object the closer it is
-			ret *= distNorm;
-			continue;
-		}
-
-		float intensity;
-		// distance fade
-		FadeIntensityWithDistance(distNorm, intensity);
-
-		if(!(distance != 0.0f))
-			continue;
-
-		CVector dir = dist / distance;
-
-		FadeIntensityOutsideBeam(i, dir, intensity);
-
-		AddLightToWorld(i, dir, intensity);
+		LightObject(i, objCoors, ret);
 	}
 
 	return ret;

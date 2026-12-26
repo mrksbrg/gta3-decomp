@@ -176,24 +176,36 @@ IsBoatWakeFree(RpGeometry *geometry, int32 used)
 		&& used < MAX_BOAT_WAKES;
 }
 
-static void
-SetWakeColour(RwRGBA *geomPreLights, int32 i, int32 j, RwRGBA const &color, float fWakeColor, float fDistMult)
+struct CWakeVertex
 {
-	if ( fDistMult > 0.0f )
+	int32 i;
+	int32 j;
+};
+
+struct CWakeStrength
+{
+	float fWakeColor;
+	float fDistMult;
+};
+
+static void
+SetWakeColour(RwRGBA *geomPreLights, const CWakeVertex &vertex, RwRGBA const &color, const CWakeStrength &wake)
+{
+	if ( wake.fDistMult > 0.0f )
 	{
 		RwRGBA wakeColor;
 		
 		RwRGBAAssign(&wakeColor, &color);
 	
-		wakeColor.red   = Min(color.red   + int32(fWakeColor * fRedMult   * fDistMult), 255);
-		wakeColor.green = Min(color.green + int32(fWakeColor * fGreenMult * fDistMult), 255);
-		wakeColor.blue  = Min(color.blue  + int32(fWakeColor * fBlueMult  * fDistMult), 255);
+		wakeColor.red   = Min(color.red   + int32(wake.fWakeColor * fRedMult   * wake.fDistMult), 255);
+		wakeColor.green = Min(color.green + int32(wake.fWakeColor * fGreenMult * wake.fDistMult), 255);
+		wakeColor.blue  = Min(color.blue  + int32(wake.fWakeColor * fBlueMult  * wake.fDistMult), 255);
 		
-		RwRGBAAssign(&geomPreLights[9*i+j], &wakeColor);
+		RwRGBAAssign(&geomPreLights[9*vertex.i+vertex.j], &wakeColor);
 	
 	}
 	else
-		RwRGBAAssign(&geomPreLights[9*i+j], &color);
+		RwRGBAAssign(&geomPreLights[9*vertex.i+vertex.j], &color);
 }
 
 static void
@@ -228,10 +240,8 @@ CalculateWaves(RpGeometry *geometry, RwRGBA const &color, float fAngle)
 }
 
 void
-CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
+CWaterLevel::CalculateWavesOfFrame(RwRGBA const &color, float fAngle)
 {
-	float fAngle = (CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f);	
-	
 	if ( !WavesCalculatedThisFrame )
 	{
 		nGeomUsed = 0;
@@ -248,6 +258,14 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 
 		CalculateWaves(geometry, color, fAngle);
 	}
+}
+
+void
+CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
+{
+	float fAngle = (CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f);	
+	
+	CalculateWavesOfFrame(color, fAngle);
 	
 	static CBoat *apBoatList[4] = { nil };
 	
@@ -301,7 +319,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 
 				float fDistMult = FindWakeEffect(fVertexX, fVertexY, apBoatList);
 				
-				SetWakeColour(geomPreLights, i, j, color, fWakeColor, fDistMult);
+				SetWakeColour(geomPreLights, { i, j }, color, { fWakeColor, fDistMult });
 				
 				
 				geomVertices[9*i+j].z = wavyVertices[9*i+j].z;

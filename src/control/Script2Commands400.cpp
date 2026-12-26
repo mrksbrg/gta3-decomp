@@ -46,18 +46,17 @@ CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 }
 
 static void
-DontCleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
-{
-	if (script->m_bIsMissionScript)
-		CTheScripts::MissionCleanUp.RemoveEntityFromList(handle, type);
-}
-
-static void
 KeepPlayerSafeForNow()
 {
 	CTheScripts::CountdownToMakePlayerUnsafe = 50;
 	if (CTheScripts::DelayMakingPlayerUnsafeThisTime)
 		CTheScripts::DelayMakingPlayerUnsafeThisTime--;
+}
+
+static bool
+IsPlayerKeptSafe(void)
+{
+	return CGame::playingIntro || CTheScripts::DelayMakingPlayerUnsafeThisTime;
 }
 
 int8 CRunningScript::ProcessCommands400To499(int32 command)
@@ -80,14 +79,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_OBJ_WAIT_ON_FOOT:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
-		return 0;
-	}
+		return SetCharObjWaitOnFoot();
 	case COMMAND_SET_CHAR_OBJ_FLEE_ON_FOOT_TILL_SAFE:
 	{
 		CollectParameters(&m_nIp, 1);
@@ -197,7 +189,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 2);
 		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
 		if (ScriptParams[1]){
-			if (CGame::playingIntro || CTheScripts::DelayMakingPlayerUnsafeThisTime){
+			if (IsPlayerKeptSafe()){
 				KeepPlayerSafeForNow();
 			}else{
 				pPlayer->MakePlayerSafe(false);
@@ -246,14 +238,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	/* Not implemented */
 	//case COMMAND_SET_CURRENT_CAR_WEAPON:
 	case COMMAND_GET_OBJECT_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 1);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		*(CVector*)&ScriptParams[0] = pObject->GetPosition();
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetObjectCoordinates();
 	case COMMAND_SET_OBJECT_COORDINATES:
 	{
 		CollectParameters(&m_nIp, 4);
@@ -320,29 +305,11 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CAR_STOPPED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		UpdateCompareFlag(CTheScripts::IsVehicleStopped(pVehicle));
-		return 0;
-	}
+		return IsCarStopped();
 	case COMMAND_MARK_CHAR_AS_NO_LONGER_NEEDED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		CTheScripts::CleanUpThisPed(pPed);
-		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
-		return 0;
-	}
+		return MarkCharAsNoLongerNeeded();
 	case COMMAND_MARK_CAR_AS_NO_LONGER_NEEDED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		CTheScripts::CleanUpThisVehicle(pVehicle);
-		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CAR);
-		return 0;
-	}
+		return MarkCarAsNoLongerNeeded();
 	case COMMAND_MARK_OBJECT_AS_NO_LONGER_NEEDED:
 	{
 		CollectParameters(&m_nIp, 1);
@@ -369,13 +336,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_DONT_REMOVE_OBJECT:
-	{
-		CollectParameters(&m_nIp, 1);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
-		return 0;
-	}
+		return DontRemoveObject();
 	case COMMAND_CREATE_CHAR_AS_PASSENGER:
 	{
 		CollectParameters(&m_nIp, 4);
@@ -548,25 +509,9 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_OBJ_LEAVE_CAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_LEAVE_CAR, pVehicle);
-		return 0;
-	}
+		return SetCharObjLeaveCar();
 	case COMMAND_SET_CHAR_OBJ_ENTER_CAR_AS_PASSENGER:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, pVehicle);
-		return 0;
-	}
+		return SetCharObjEnterCarAsPassenger();
 	case COMMAND_SET_CHAR_OBJ_ENTER_CAR_AS_DRIVER:
 	{
 		CollectParameters(&m_nIp, 2);
@@ -713,47 +658,11 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_SWITCH_ROADS_OFF:
-	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
-		}
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
-		}
-		ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, true);
-		return 0;
-	}
+		return SwitchRoadsOff();
 	case COMMAND_GET_NUMBER_OF_PASSENGERS:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		ScriptParams[0] = pVehicle->m_nNumPassengers;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetNumberOfPassengers();
 	case COMMAND_GET_MAXIMUM_NUMBER_OF_PASSENGERS:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		ScriptParams[0] = pVehicle->m_nNumMaxPassengers;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetMaximumNumberOfPassengers();
 	case COMMAND_SET_CAR_DENSITY_MULTIPLIER:
 	{
 		CollectParameters(&m_nIp, 1);
@@ -769,13 +678,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_CLEAR_CHAR_THREAT_SEARCH:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->m_fearFlags = 0;
-		return 0;
-	}
+		return ClearCharThreatSearch();
 	case COMMAND_ACTIVATE_CRANE:
 	{
 		CollectParameters(&m_nIp, 10);

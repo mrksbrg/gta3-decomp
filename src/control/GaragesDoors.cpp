@@ -300,6 +300,31 @@ void CGarages::SetAllDoorsBackToOriginalHeight()
 	}
 }
 
+static bool
+IsCrusherPart(uint32 id)
+{
+	return id == MI_CRUSHERBODY ||
+		id == MI_CRUSHERLID;
+}
+
+static bool
+IsTowerGarageDoor(uint32 id)
+{
+	return id == MI_GARAGEDOOR25 ||
+		id == MI_GARAGEDOOR26 ||
+		id == MI_GARAGEDOOR27;
+}
+
+static bool
+IsCompoundDoor(uint32 id)
+{
+	return id == MI_GARAGEDOOR14 ||
+		id == MI_GARAGEDOOR15 ||
+		id == MI_GARAGEDOOR16 ||
+		id == MI_GARAGEDOOR17 ||
+		id == MI_GARAGEDOOR18;
+}
+
 bool
 CGarages::IsModelIndexADoor(uint32 id)
 {
@@ -315,25 +340,18 @@ CGarages::IsModelIndexADoor(uint32 id)
 		id == MI_GARAGEDOOR11 ||
 		id == MI_GARAGEDOOR12 ||
 		id == MI_GARAGEDOOR13 ||
-		id == MI_GARAGEDOOR14 ||
-		id == MI_GARAGEDOOR15 ||
-		id == MI_GARAGEDOOR16 ||
-		id == MI_GARAGEDOOR17 ||
-		id == MI_GARAGEDOOR18 ||
+		IsCompoundDoor(id) ||
 		id == MI_GARAGEDOOR19 ||
 		id == MI_GARAGEDOOR20 ||
 		id == MI_GARAGEDOOR21 ||
 		id == MI_GARAGEDOOR22 ||
 		id == MI_GARAGEDOOR23 ||
 		id == MI_GARAGEDOOR24 ||
-		id == MI_GARAGEDOOR25 ||
-		id == MI_GARAGEDOOR26 ||
-		id == MI_GARAGEDOOR27 ||
+		IsTowerGarageDoor(id) ||
 		id == MI_GARAGEDOOR28 ||
 		id == MI_GARAGEDOOR29 ||
 		id == MI_GARAGEDOOR30 ||
 		id == MI_GARAGEDOOR31 ||
 		id == MI_GARAGEDOOR32 ||
-		id == MI_CRUSHERBODY ||
-		id == MI_CRUSHERLID;
+		IsCrusherPart(id);
 }

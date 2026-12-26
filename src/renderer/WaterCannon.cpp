@@ -224,12 +224,22 @@ PushPed(CPed *ped, const CVector &velocity)
 		fire->Extinguish();
 }
 
-static bool
-IsPedInBox(CPed *ped, float minx, float maxx, float miny, float maxy, float minz, float maxz)
+struct CJetBox
 {
-	return ped->GetPosition().x > minx && ped->GetPosition().x < maxx
-	       && ped->GetPosition().y > miny && ped->GetPosition().y < maxy
-	       && ped->GetPosition().z > minz && ped->GetPosition().z < maxz;
+	float minx;
+	float maxx;
+	float miny;
+	float maxy;
+	float minz;
+	float maxz;
+};
+
+static bool
+IsPedInBox(CPed *ped, const CJetBox &box)
+{
+	return ped->GetPosition().x > box.minx && ped->GetPosition().x < box.maxx
+	       && ped->GetPosition().y > box.miny && ped->GetPosition().y < box.maxy
+	       && ped->GetPosition().z > box.minz && ped->GetPosition().z < box.maxz;
 }
 
 static void
@@ -278,7 +288,7 @@ void CWaterCannon::PushPeds(void)
 		CPed *ped = CPools::GetPedPool()->GetSlot(i);
 		if (!ped)
 			continue;
-		if (!IsPedInBox(ped, minx, maxx, miny, maxy, minz, maxz))
+		if (!IsPedInBox(ped, { minx, maxx, miny, maxy, minz, maxz }))
 			continue;
 		PushPedByJet(this, ped);
 	}	

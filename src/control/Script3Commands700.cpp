@@ -41,11 +41,40 @@ IsPedAtOtherHeight(CPed *pPed, const CVector &pos)
 }
 
 static void
-ReadLowerCaseName(CRunningScript *self, char *name)
+CheckForProjectileInArea(CRunningScript *script)
 {
-	strncpy(name, (const char*)&CTheScripts::ScriptSpace[self->m_nIp], KEY_LENGTH_IN_SCRIPT);
-	for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-		name[i] = tolower(name[i]);
+	script->CollectParameters(&script->m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	if (infX > supX) {
+		infX = *(float*)&ScriptParams[3];
+		supX = *(float*)&ScriptParams[0];
+	}
+	if (infY > supY) {
+		infY = *(float*)&ScriptParams[4];
+		supY = *(float*)&ScriptParams[1];
+	}
+	if (infZ > supZ) {
+		infZ = *(float*)&ScriptParams[5];
+		supZ = *(float*)&ScriptParams[2];
+	}
+	script->UpdateCompareFlag(CProjectileInfo::IsProjectileInRange(infX, supX, infY, supY, infZ, supZ, false));
+	if (CTheScripts::DbgFlag)
+		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
+}
+
+static void
+CheckCarDamagedByWeapon(CRunningScript *script)
+{
+	script->CollectParameters(&script->m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	if (!pVehicle)
+		printf("HAS_CAR_BEEN_DAMAGED_BY_WEAPON - Vehicle doesn't exist\n");
+	script->UpdateCompareFlag(pVehicle && pVehicle->m_nLastWeaponDamage == ScriptParams[1]);
 }
 
 int8 CRunningScript::ProcessCommands700To799(int32 command)
@@ -71,15 +100,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CLOSEST_CHAR_NODE:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		CPathNode* pNode = &ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, 1, 999999.9f)];
-		*(CVector*)&ScriptParams[0] = pNode->GetPosition();
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetClosestCharNode();
 	case COMMAND_GET_CLOSEST_CAR_NODE:
 	{
 		CollectParameters(&m_nIp, 3);
@@ -162,23 +183,9 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_GOSUB_FILE:
-	{
-		CollectParameters(&m_nIp, 2);
-		script_assert(m_nStackPointer < MAX_STACK_DEPTH);
-		m_anStack[m_nStackPointer++] = m_nIp;
-		SetIP(ScriptParams[0]);
-		// ScriptParams[1] == filename
-		return 0;
-	}
+		return GosubFile();
 	case COMMAND_GET_GROUND_Z_FOR_3D_COORD:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		bool success;
-		*(float*)&ScriptParams[0] = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &success);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetGroundZFor3DCoord();
 	case COMMAND_START_SCRIPT_FIRE:
 	{
 		CollectParameters(&m_nIp, 3);
@@ -392,13 +399,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_PLAYER_IN_TAXI:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		UpdateCompareFlag(pPed->bInVehicle && pPed->m_pMyVehicle->IsTaxi());
-		return 0;
-	}
+		return IsPlayerInTaxi();
 	case COMMAND_IS_PLAYER_SHOOTING:
 	{
 		CollectParameters(&m_nIp, 1);
@@ -435,41 +436,13 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CAR_SPEED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		*(float*)&ScriptParams[0] = pVehicle->GetSpeed().Magnitude() * GAME_SPEED_TO_METERS_PER_SECOND;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetCarSpeed();
 	case COMMAND_LOAD_CUTSCENE:
-	{
-		char name[KEY_LENGTH_IN_SCRIPT];
-		strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CCutsceneMgr::LoadCutsceneData(name);
-		return 0;
-	}
+		return LoadCutscene();
 	case COMMAND_CREATE_CUTSCENE_OBJECT:
-	{
-		CollectParameters(&m_nIp, 1);
-		CCutsceneObject* pCutObj = CCutsceneMgr::CreateCutsceneObject(ScriptParams[0]);
-		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pCutObj);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreateObjectForCutscene();
 	case COMMAND_SET_CUTSCENE_ANIM:
-	{
-		CollectParameters(&m_nIp, 1);
-		char name[KEY_LENGTH_IN_SCRIPT];
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CCutsceneMgr::SetCutsceneAnim(name, pObject);
-		return 0;
-	}
+		return SetAnimOfCutsceneObject();
 	case COMMAND_START_CUTSCENE:
 		CCutsceneMgr::ms_cutsceneLoadStatus = 1;
 		return 0;
@@ -501,28 +474,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	case COMMAND_IS_PROJECTILE_IN_AREA:
 	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
-		}
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
-		}
-		UpdateCompareFlag(CProjectileInfo::IsProjectileInRange(infX, supX, infY, supY, infZ, supZ, false));
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
+		CheckForProjectileInArea(this);
 		return 0;
 	}
 	case COMMAND_DESTROY_PROJECTILES_IN_AREA:
@@ -578,37 +530,11 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_LOAD_SPECIAL_MODEL:
-	{
-		CollectParameters(&m_nIp, 1);
-		char name[KEY_LENGTH_IN_SCRIPT];
-		ReadLowerCaseName(this, name);
-		CStreaming::RequestSpecialModel(ScriptParams[0], name, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		return 0;
-	}
+		return LoadSpecialModel();
 	case COMMAND_CREATE_CUTSCENE_HEAD:
-	{
-		CollectParameters(&m_nIp, 2);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CCutsceneHead* pCutHead = CCutsceneMgr::AddCutsceneHead(pObject, ScriptParams[1]);
-		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pCutHead);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreateCutsceneHead();
 	case COMMAND_SET_CUTSCENE_HEAD_ANIM:
-	{
-		CollectParameters(&m_nIp, 1);
-		CObject* pCutHead = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pCutHead);
-		char name[KEY_LENGTH_IN_SCRIPT];
-		strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CTimer::Stop();
-		CCutsceneMgr::SetHeadAnim(name, pCutHead);
-		CTimer::Update();
-		return 0;
-	}
+		return SetCutsceneHeadAnim();
 	case COMMAND_SIN:
 		CollectParameters(&m_nIp, 1);
 		*(float*)&ScriptParams[0] = Sin(DEGTORAD(*(float*)&ScriptParams[0]));
@@ -834,13 +760,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_RUNNING:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->bIsRunning = (ScriptParams[1] != 0);
-		return 0;
-	}
+		return SetCharRunning();
 	case COMMAND_REMOVE_ALL_SCRIPT_FIRES:
 		gFireManager.RemoveAllScriptFires();
 		return 0;
@@ -871,11 +791,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	}
 	case COMMAND_HAS_CAR_BEEN_DAMAGED_BY_WEAPON:
 	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		if (!pVehicle)
-			printf("HAS_CAR_BEEN_DAMAGED_BY_WEAPON - Vehicle doesn't exist\n");
-		UpdateCompareFlag(pVehicle && pVehicle->m_nLastWeaponDamage == ScriptParams[1]);
+		CheckCarDamagedByWeapon(this);
 		return 0;
 	}
 	case COMMAND_IS_CHAR_IN_CHARS_GROUP:

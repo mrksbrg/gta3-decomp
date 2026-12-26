@@ -373,10 +373,36 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 }
 
 void
+cAudioManager::RequestLoopingScriptObject(uint8 Vol, float maxDistSquared, bool8 bLoadBank)
+{
+	float distSquared;
+
+	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	if (distSquared < maxDistSquared) {
+		m_sQueueSample.m_fDistance = Sqrt(distSquared);
+		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+		if (m_sQueueSample.m_nVolume > 0) {
+#ifdef GTA_PS2
+			if (bLoadBank && !LoadBankIfNecessary(m_sQueueSample.m_nBankIndex))
+				return;
+#endif
+			m_sQueueSample.m_nCounter = 0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_bReverb = TRUE;
+			SET_EMITTING_VOLUME(Vol);
+			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+			SET_SOUND_REFLECTION(FALSE);
+			AddSampleToRequestedQueue();
+		}
+	}
+}
+
+void
 cAudioManager::ProcessLoopingScriptObject(uint8 sound)
 {
 	uint8 Vol;
-	float distSquared;
 	float maxDistSquared;
 	bool8 bLoadBank = FALSE;
 
@@ -885,24 +911,5 @@ Rave3:
 		return;
 	}
 
-	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-	if (distSquared < maxDistSquared) {
-		m_sQueueSample.m_fDistance = Sqrt(distSquared);
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-#ifdef GTA_PS2
-			if (bLoadBank && !LoadBankIfNecessary(m_sQueueSample.m_nBankIndex))
-				return;
-#endif
-			m_sQueueSample.m_nCounter = 0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nLoopCount = 0;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_EMITTING_VOLUME(Vol);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
-	}
+	RequestLoopingScriptObject(Vol, maxDistSquared, bLoadBank);
 }

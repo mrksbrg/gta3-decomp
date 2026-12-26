@@ -506,7 +506,13 @@ SetRainStreakIndices(void)
 	TempBufferRenderIndexList[TempBufferIndicesStored + 11] = TempBufferVerticesStored + 4;
 }
 
-void RenderOneRainStreak(CVector pos, CVector unused, int intensity, bool scale, float distance)
+struct CRainStreakLook
+{
+	int intensity;
+	bool scale;
+};
+
+void RenderOneRainStreak(CVector pos, CVector unused, const CRainStreakLook &look, float distance)
 {
 	static float RandomTex;
 	static float RandomTexX;
@@ -516,7 +522,7 @@ void RenderOneRainStreak(CVector pos, CVector unused, int intensity, bool scale,
 	RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + 0], pos.x + 11.0f * TheCamera.GetUp().x, pos.y + 11.0f * TheCamera.GetUp().y, pos.z + 11.0f * TheCamera.GetUp().z);
 	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + 1], 0, 0, 0, 0);
 	RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + 1], pos.x - 9.0f * TheCamera.GetRight().x, pos.y - 9.0f * TheCamera.GetRight().y, pos.z - 9.0f * TheCamera.GetRight().z);
-	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + 2], RAIN_COLOUR_R * intensity / 256, RAIN_COLOUR_G * intensity / 256, RAIN_COLOUR_B * intensity / 256, RAIN_ALPHA);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + 2], RAIN_COLOUR_R * look.intensity / 256, RAIN_COLOUR_G * look.intensity / 256, RAIN_COLOUR_B * look.intensity / 256, RAIN_ALPHA);
 	RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + 2], pos.x, pos.y, pos.z);
 	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + 3], 0, 0, 0, 0);
 	RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + 3], pos.x + 9.0f * TheCamera.GetRight().x, pos.y + 9.0f * TheCamera.GetRight().y, pos.z + 9.0f * TheCamera.GetRight().z);
@@ -524,7 +530,7 @@ void RenderOneRainStreak(CVector pos, CVector unused, int intensity, bool scale,
 	RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + 4], pos.x - 11.0f * TheCamera.GetUp().x, pos.y - 11.0f * TheCamera.GetUp().y, pos.z - 11.0f * TheCamera.GetUp().z);
 	float u = STREAK_U;
 	float v = STREAK_V;
-	if (scale) {
+	if (look.scale) {
 		u *= LARGE_STREAK_COEFFICIENT;
 		v *= LARGE_STREAK_COEFFICIENT;
 	}
@@ -615,7 +621,7 @@ ProcessRainStreak(int i, int base_intensity)
 		CVector dir = Streaks[i].direction;
 		dir.Normalise();
 		CVector pos = Streaks[i].position + secondsElapsed * Streaks[i].direction;
-		RenderOneRainStreak(pos, dir, intensity, false, (pos - TheCamera.GetPosition()).Magnitude());
+		RenderOneRainStreak(pos, dir, { intensity, false }, (pos - TheCamera.GetPosition()).Magnitude());
 #ifndef FIX_BUGS // remove useless code
 		if (secondsElapsed > 1.0f && secondsElapsed < STREAK_LIFETIME - 1.0f) {
 			CGeneral::GetRandomNumber(), CGeneral::GetRandomNumber();

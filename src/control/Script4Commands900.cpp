@@ -64,18 +64,6 @@ SwapIfReversed(float &inf, float &sup)
 }
 
 static void
-SetIgnoredByEveryone(CPlayerPed *pPed)
-{
-	if (ScriptParams[1]) {
-		pPed->m_pWanted->m_bIgnoredByEveryone = true;
-		CWorld::StopAllLawEnforcersInTheirTracks();
-	}
-	else {
-		pPed->m_pWanted->m_bIgnoredByEveryone = false;
-	}
-}
-
-static void
 ClearAreaOfCars(void)
 {
 	float infX = *(float*)&ScriptParams[0];
@@ -177,10 +165,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_LOAD_ALL_MODELS_NOW:
-		CTimer::Stop();
-		CStreaming::LoadAllRequestedModels(false);
-		CTimer::Update();
-		return 0;
+		return LoadAllModelsNow();
 	case COMMAND_ADD_TO_OBJECT_VELOCITY:
 	{
 		CollectParameters(&m_nIp, 4);
@@ -294,13 +279,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		CUserDisplay::OnscnTimer.m_bDisabled = ScriptParams[0] != 0;
 		return 0;
 	case COMMAND_SWITCH_CAR_SIREN:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		pVehicle->m_bSirenOrAlarm = ScriptParams[1] != 0;
-		return 0;
-	}
+		return SwitchCarSiren();
 	case COMMAND_SWITCH_PED_ROADS_ON_ANGLED:
 	{
 		CollectParameters(&m_nIp, 7);
@@ -309,10 +288,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_SWITCH_PED_ROADS_OFF_ANGLED:
-		CollectParameters(&m_nIp, 7);
-		ThePaths.SwitchRoadsInAngledArea(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
-			*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6], 0, 0);
-		return 0;
+		return SwitchPedRoadsOffAngled();
 	case COMMAND_SWITCH_ROADS_ON_ANGLED:
 		CollectParameters(&m_nIp, 7);
 		ThePaths.SwitchRoadsInAngledArea(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
@@ -354,13 +330,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_CANT_BE_DRAGGED_OUT:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->bDontDragMeOutCar = ScriptParams[1] != 0;
-		return 0;
-	}
+		return SetCharCantBeDraggedOut();
 	case COMMAND_TURN_CAR_TO_FACE_COORD:
 	{
 		CollectParameters(&m_nIp, 3);
@@ -399,13 +369,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CHAR_MALE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		UpdateCompareFlag(pPed->m_nPedType != PEDTYPE_CIVFEMALE && pPed->m_nPedType != PEDTYPE_PROSTITUTE);
-		return 0;
-	}
+		return IsCharMale();
 	case COMMAND_SCRIPT_NAME:
 	{
 		strncpy(str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
@@ -576,13 +540,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		CHeli::MakeCatalinaHeliFlyAway();
 		return 0;
 	case COMMAND_SET_EVERYONE_IGNORE_PLAYER:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		SetIgnoredByEveryone(pPed);
-		return 0;
-	}
+		return SetEveryoneIgnorePlayer();
 	case COMMAND_STORE_CAR_CHAR_IS_IN_NO_SAVE:
 	{
 		CollectParameters(&m_nIp, 1);
@@ -776,14 +734,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		UpdateCompareFlag(CPools::GetObjectPool()->GetAt(ScriptParams[0]));
 		return 0;
 	case COMMAND_LOAD_SCENE:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		CTimer::Stop();
-		CStreaming::LoadScene(pos);
-		CTimer::Update();
-		return 0;
-	}
+		return LoadSceneAtPosition();
 	case COMMAND_ADD_STUCK_CAR_CHECK:
 	{
 		CollectParameters(&m_nIp, 3);
