@@ -1,0 +1,7 @@
+file,function,variable,commit,reason
+src/vehicles/CarPreRender.cpp,CAutomobile::PreRender,r1,fbe00bdbcb9fd4c3208d40c49767205526076826,"the outer switch lets only four models through, and the inner one sets all six colours for each of them"
+src/vehicles/CarPreRender.cpp,CAutomobile::PreRender,g1,fbe00bdbcb9fd4c3208d40c49767205526076826,"the outer switch lets only four models through, and the inner one sets all six colours for each of them"
+src/vehicles/CarPreRender.cpp,CAutomobile::PreRender,b1,fbe00bdbcb9fd4c3208d40c49767205526076826,"the outer switch lets only four models through, and the inner one sets all six colours for each of them"
+src/vehicles/CarPreRender.cpp,CAutomobile::PreRender,r2,fbe00bdbcb9fd4c3208d40c49767205526076826,"the outer switch lets only four models through, and the inner one sets all six colours for each of them"
+src/vehicles/CarPreRender.cpp,CAutomobile::PreRender,g2,fbe00bdbcb9fd4c3208d40c49767205526076826,"the outer switch lets only four models through, and the inner one sets all six colours for each of them"
+src/vehicles/CarPreRender.cpp,CAutomobile::PreRender,b2,fbe00bdbcb9fd4c3208d40c49767205526076826,"the outer switch lets only four models through, and the inner one sets all six colours for each of them"

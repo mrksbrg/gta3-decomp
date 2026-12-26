@@ -27,6 +27,22 @@ CanComeToRest(CPhysical *body)
 }
 #endif
 
+static float
+GetBounceOffFixed(CPhysical *body)
+{
+	float minspeed = 1.3f*GRAVITY * CTimer::GetTimeStep();
+#if GTA_VERSION >= GTA3_PC_11
+	if (CanComeToRest(body) &&
+#else
+	if((body->IsObject() || body->IsVehicle() && body->GetUp().z < -0.3f) &&
+#endif
+	   !body->bHasContacted &&
+	   IsSlowerThan(body, minspeed))
+		return -1.0f;
+	else
+		return -(body->m_fElasticity + 1.0f);
+}
+
 bool
 CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
@@ -47,17 +63,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 		speed = GetSpeed(pointpos);
 		normalSpeed = DotProduct(speed, colpoint.normal);
 		if(normalSpeed < 0.0f){
-			float minspeed = 1.3f*GRAVITY * CTimer::GetTimeStep();
-#if GTA_VERSION >= GTA3_PC_11
-			if (CanComeToRest(this) &&
-#else
-			if((IsObject() || IsVehicle() && GetUp().z < -0.3f) &&
-#endif
-			   !bHasContacted &&
-			   IsSlowerThan(this, minspeed))
-				e = -1.0f;
-			else
-				e = -(m_fElasticity + 1.0f);
+			e = GetBounceOffFixed(this);
 			impulse = normalSpeed * e * GetMass(pointpos, colpoint.normal);
 
 			// ApplyMoveForce

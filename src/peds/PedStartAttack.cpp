@@ -309,6 +309,25 @@ BlendAttackAnim(CPed *ped, CWeaponInfo *curWeapon, CAnimBlendAssociation *&animA
 	}
 }
 
+static void
+AttackVictim(CPed *ped, CPed *victimPed, CWeaponInfo *curWeapon, CAnimBlendAssociation *&animAssoc)
+{
+	if (ped->IsPlayer())
+		CPad::GetPad(0)->ResetAverageWeapon();
+
+	uint8 pointBlankStatus;
+	if (IsAimedWithoutScope(ped, curWeapon)
+		&& (pointBlankStatus = ped->CheckForPointBlankPeds(victimPed)) != NO_POINT_BLANK_PED) {
+		FightAtPointBlank(ped, victimPed, pointBlankStatus);
+	} else {
+		StartAttackState(ped, curWeapon);
+		ped->SetMoveState(PEDMOVE_NONE);
+		BlendAttackAnim(ped, curWeapon, animAssoc);
+
+		RunAttackAnim(ped, animAssoc);
+	}
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -353,20 +372,7 @@ CPed::SetAttack(CEntity *victim)
 	}
 
 	if (CanAttackVictim(this, victimPed)) {
-		if (IsPlayer())
-			CPad::GetPad(0)->ResetAverageWeapon();
-
-		uint8 pointBlankStatus;
-		if (IsAimedWithoutScope(this, curWeapon)
-			&& (pointBlankStatus = CheckForPointBlankPeds(victimPed)) != NO_POINT_BLANK_PED) {
-			FightAtPointBlank(this, victimPed, pointBlankStatus);
-		} else {
-			StartAttackState(this, curWeapon);
-			SetMoveState(PEDMOVE_NONE);
-			BlendAttackAnim(this, curWeapon, animAssoc);
-
-			RunAttackAnim(this, animAssoc);
-		}
+		AttackVictim(this, victimPed, curWeapon, animAssoc);
 		return;
 	}
 

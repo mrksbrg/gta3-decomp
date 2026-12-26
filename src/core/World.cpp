@@ -96,23 +96,25 @@ CWorld::Remove(CEntity *ent)
 	if(!ent->GetIsStatic()) ((CPhysical *)ent)->RemoveFromMovingList();
 }
 
+static void
+ClearScanCodesOfList(CPtrList &list)
+{
+	CPtrNode *node;
+	for(node = list.first; node; node = node->next)
+		((CEntity *)node->item)->m_scanCode = 0;
+}
+
 void
 CWorld::ClearScanCodes(void)
 {
-	CPtrNode *node;
 	for(int i = 0; i < NUMSECTORS_Y; i++)
 		for(int j = 0; j < NUMSECTORS_X; j++) {
 			CSector *s = &ms_aSectors[i][j];
-			for(node = s->m_lists[ENTITYLIST_BUILDINGS].first; node; node = node->next)
-				((CEntity *)node->item)->m_scanCode = 0;
-			for(node = s->m_lists[ENTITYLIST_VEHICLES].first; node; node = node->next)
-				((CEntity *)node->item)->m_scanCode = 0;
-			for(node = s->m_lists[ENTITYLIST_PEDS].first; node; node = node->next)
-				((CEntity *)node->item)->m_scanCode = 0;
-			for(node = s->m_lists[ENTITYLIST_OBJECTS].first; node; node = node->next)
-				((CEntity *)node->item)->m_scanCode = 0;
-			for(node = s->m_lists[ENTITYLIST_DUMMIES].first; node; node = node->next)
-				((CEntity *)node->item)->m_scanCode = 0;
+			ClearScanCodesOfList(s->m_lists[ENTITYLIST_BUILDINGS]);
+			ClearScanCodesOfList(s->m_lists[ENTITYLIST_VEHICLES]);
+			ClearScanCodesOfList(s->m_lists[ENTITYLIST_PEDS]);
+			ClearScanCodesOfList(s->m_lists[ENTITYLIST_OBJECTS]);
+			ClearScanCodesOfList(s->m_lists[ENTITYLIST_DUMMIES]);
 		}
 }
 

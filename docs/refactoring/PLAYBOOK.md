@@ -274,7 +274,10 @@ split's one new header. All of this has to hold:
   declares the name locally or in another way.
 - The unoptimised code of all functions is identical, apart from the linkage of the symbol.
 - At most ten variables a split, all listed in the commit message. A full replay, as for each split.
-- Not for constants (point 4), and not for a `static` variable inside a function.
+- Of constants only a table of plain numbers, `static const float aSpeed[] = { ... };`: the original keeps it without `static`, and the
+  header declares `extern const float aSpeed[];`. Nobody may compare or take its address (`&aSpeed`, `p == aSpeed`), and since the
+  header does not tell its length, `ARRAY_SIZE(aSpeed)` only works in the original. Other constants: point 4.
+- Not for a `static` variable inside a function.
 
 Mutants, coverage and ready functions stay recorded under the original file. The tools find
 them through these lists, by function name and unchanged line text, and refuse a function
@@ -334,6 +337,13 @@ needs more than others: **some harness run executes every changed line**, the fu
 as each caller's (`reach.py`), all changed functions are in `ready-functions.csv` or fulfil *Replayed lines*, and the step
 is sensitive (a caller has an exception, below): replayed at once, or pushed at once as pending where no replay runs. A call that no run reaches, or that this build switches off, means no.
 
+**How the logic is compared.** `packed.py` writes the arguments out again, in the function and at every call, and `logic.py` compares
+that with the old text. It can do so if the struct is `CVector2D` or a new `struct` with plain fields and at most one constructor that
+only stores; if the function reads single fields of it (`pos.x`, never `pos` as a whole); if each call writes it there and then,
+`CVector2D(a, b)` or `{ a, b }`; and if no argument of the call changes a variable or calls more than `Abs`, `Min`, `Sin`,
+`SCREEN_SCALE_X` and the like. One other argument may call anything if the packed values are numbers and plain variables of the
+caller whose address nobody takes. The fields have the names of the old arguments, or stand in their order, with exactly their types.
+
 **Callers that no test protects.** Most callers are in files that were never mutation-tested.
 Such a caller may still change if only its call changes and exactly that call was tested:
 `tools/mutation/calls.py` puts every argument in a wrong place (two neighbours of one type
@@ -374,6 +384,8 @@ helpers have to go to another file in the end. Smaller blocks inside a case: Rec
    - Without a `return;` in the case the function is `void`, and the call reads `case X: DoX(args); break;`.
    - With one, the function returns `bool`, which says whether the caller goes on: a `break;` that leaves the switch
      becomes `return true;`, a `return;` becomes `return false;`. The call reads `if(!DoX(args)) return;`, then `break;`.
+   - A case that ends on every way in a `return` with a literal, as in the script files, moves with no word changed. The function
+     has the type of the old one, the call reads `case X: return DoX(args);`, and no `break;` may leave the case.
    - The parameters have the names of the variables they get: at most four of them, and at most two outputs, the returned value included.
    - The class's header changes by that one declaration and nothing else: no `private:`, no comment. It is not
      virtual, and its name occurs nowhere else under `src/` or `vendor/`. Only here it need not use a private member.
@@ -396,8 +408,12 @@ python tools/refactoring/series.py close
   the new one not below the old one's score at the opening. Otherwise every step is reverted, the split included.
 - Without the split it cannot be closed; `close --undo` takes the steps back. While it is open, no round lets the branch pass.
 
-**Not:** a case that runs on into the next one, or that the one before runs on into; a `goto` or a label in the
-case; a `continue` of a loop around the switch; a `return` with a value. `cases.py` checks all of this.
+**The case before may run on into it:** from there and by its label the same call is reached at the same place. The upper case
+stays word by word as it was and cannot be moved itself. A variable that the switch declares outside of the moved case may not be used
+in it: who comes by the label finds it unset.
+
+**Not:** a case that runs on into the next one; a `goto` or a label in the
+case; a `continue` of a loop around the switch; a `return` with a value that is no literal. `cases.py` checks all of this.
 
 **Evidence for the first commit**, one of these: identical code; *Replayed lines*, if runs execute every line and use its
 result; or, where no run executes a line, the same machine code when the compiler puts the function back (`putback.py`, which
@@ -622,7 +638,7 @@ python tools/refactoring/replayed.py                       # only this check: wh
   code for it, all lines with the variable are executed, and, where it is new or moved into a helper
   or a loop, the next use sets it whole (`x = ...;`). Passing it to a function first is not enough.
   Declarations need the Windows compiler, so on a Mac they still need identical code.
-- **Measured again:** `covmap-newer.json.gz` holds the coverage of 7a4464be (lap1-08). The tool starts from it
+- **Measured again:** `covmap-newer.json.gz` holds the coverage of fbe00bdbcb (lap1-10, lap2-20 and mac-05 with master). The tool starts from it
   for every version that contains that commit, so merge master to profit. Runs that the coverage
   build (clang) plays otherwise than the game's build prove nothing and are left out.
 - **`#if` inside a function** is read as the build compiles it. A changed line in a
@@ -808,3 +824,26 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-25 19:57 | win | Recipe E: where no run executes a line, or `#if` switches it off, the step may rest on `putback.py`, as Recipe C does: the same machine code with the function put back, in every combination of the switches in and around the changed functions (`step.py`, `gate.py`, `settings.py`). The step is replayed as well. Now nothing is left for a person to read there: a combination that did not compile before, or a line of the helper that none compiles, is refused, for Recipe C too. | `DrawAfterFade` in `HudAfterFade.cpp` holds two blocks with `BETA_SLIDING_TEXT`: both can be extracted, the same in 31 other combinations. Planted: another number, offset or variable, another order, a missing line and a swapped condition in switched-off lines, a helper that stays a call: all refused. | |
 | 2026-12-25 19:57 | win | `guard.py`: the `#else` of `#ifdef X` counts as `#ifndef X`, and `#if defined(X)` as `#ifdef X`, also nested. Conditions with `&&`, `||` or numbers stay as they are written. | A helper for the `#else` of `PC_PARTICLE` in `ParticleObjectUpdate.cpp` counted as removed code. Planted: a helper under the other condition, under another switch, under `&&`, `||` or a value, and the inner or outer condition reversed: all refused. | |
 | 2026-12-25 20:30 | win | The driver records the animations of every ped and object in each frame (which, how far, how fast, how strongly blended). Three more runs, 165 in all: s107 to s109, orders that cannot be followed, attacks in odd situations, dents. New baselines from the original game. | Until now only 3D drawing and sound showed a wrong animation, so one of a ped off camera could stay unnoticed. All 165 runs were recorded twice and repeat exactly; against the old baselines only the columns of peds and objects differ, and in s104 to s106 the world column, whose animations were missing. The new runs execute 252 more places (58,579 to 58,831 of 78,806). | |
+| 2026-12-25 20:38 | win | Recipe C: `cases.py` reads each branch of an `#if` by itself. | In two garage types of `CGarage::Update`, `#ifdef FIX_BUGS` and its `#else` open the same bracket, which counted as two. Planted: another word in one branch, another switch, a bracket more in one branch, a `break` that leaves the switch in one branch and a loop in the other, a `return` with a value or a `continue` in one branch, too many `#if`s: all refused. | |
+| 2026-12-25 21:36 | win | Recipes C and E: a helper may leave a function whose variables only seem unset, if the code is the same with the helper put back, and the variables are listed in `checked-variables.csv`. | The compiler warned of six colours in `CAutomobile::PreRender` that every path sets, and so refused each step there. A person reads the function once; an entry counts only while the lines that name the variable stay as they were. Planted: a variable not on the list, one of two missing, another function, a changed or new line, a helper that uses, gets or sets it, another name for it: all refused. | |
+| 2026-12-25 21:36 | win | Recipe A: `packed.py` writes packed arguments out again, so that `logic.py` can compare the step. | It could not follow an existing function whose arguments became a struct. Planted: values swapped in a call, in the body or in the constructor, a changed value or type, a call with side effects, a caller that was forgotten, a constructor that calculates, a destructor, a struct passed on as a whole: all refused. | |
+| 2026-12-25 21:36 | win | Recipe S: a `static const` table of plain numbers may be shared through the header of the split. | Two parts of a file read the same table. Planted: another type, length or value, no value, pointers and classes, a computed value, a second table, a parameter or a local of its name, its name elsewhere, its address compared or taken: all refused. | |
+| 2026-12-25 21:36 | win | Recipe C: a case that ends every way in `return` with a literal becomes `case X: return DoX(args);`. | The script files consist of such cases. Planted: `break;` out of the case, a value that is no literal, a bare `return;`, a way that runs on, another type, another word: all refused. | |
+| 2026-12-25 21:36 | win | Recipe S: on the Mac the old warnings of a split file are counted, too, with the compile command of make. | Until now one of each kind was taken for granted there, so two old ones in the parts looked new. If make does not know the file, it stays at one. | |
+| 2026-12-25 21:46 | win | Recipe S: a `static` table from a header, such as `StreamedNameTable` in `sampman.h`, may be in both files of a split. | Each file that includes the header has its own copy already. It has to be used only as `Call(names[i], ...)`, and with `const` in front of it both files have to compile to the same code. Planted: a write, a call that takes `char *`, a cast, another function chosen by the type, its address kept, compared or returned, a changed header: all refused. | |
+| 2026-12-25 21:46 | win | Newer coverage map: all 165 runs on fbe00bdbcb. | The old one was that of 7a4464be. What a controller executes is left out, since this computer has one plugged in. Six runs play otherwise with clang and prove nothing: s5 with all three seeds, s64 seed 2, s91, s102. | |
+| 2026-12-25 22:01 | win | Recipe A: `packed.py` also follows a call with one other argument that calls something, such as `IsOutsideArea(pPed->GetPosition(), CVector2D(x, y))`, and structs with `float x, y;` or a constructor that only stores. | Three correct steps in `CarCtrlWeave.cpp` and `ShadowsCast.cpp` were refused. The packed values have to be numbers and variables of the caller that nobody else can reach. Planted there: values swapped in the call, in the struct, in the constructor or in the body, a constructor that calculates: all refused. Recipe C with values, tried on the script files: 721 cases accepted, 953 with a changed value refused. | |
+| 2026-12-25 22:17 | win | Two more runs (167 in all): `wounds` (s113) and `deliver` (s114). s110 to s112 are kept free. | They execute 265 more places of `Garages.cpp` and 27 of `PedDamage.cpp`. Each recorded twice, once with delays: the same. | |
+| 2026-12-25 22:17 | win | Coverage maps: a run that clang plays as the same game but draws otherwise counts for the logic of the game, not for what draws. | In s91 and s113 a coordinate is rounded otherwise, so a few 2D things more or less are drawn; random numbers, peds, vehicles, objects, player and world are the same in every frame. | |
+| 2026-12-25 22:36 | win | Recipe C: the case before may run on into the moved one, and the next case may be in an `#ifdef`. | Tried on `CPed::ProcessObjective`: KILL_CHAR_ON_FOOT, ENTER_CAR_AS_DRIVER, GOTO_AREA_ON_FOOT and LEAVE_CAR are accepted; each of the 1006 words of the four cases above them, left out, is refused. | |
+| 2026-12-25 23:03 | win | Replayed lines of Recipe C: a line of the moved case has the runs of the line it was; `return true;` those of its `break;`, `return false;` those of its `return;`. | cases.py compares every word and says which line is which. Of a condition only the runs count that evaluated all of it. Of the lines of `CPed::ProcessObjective` that ran before, KILL_CHAR_ON_FOOT keeps all but one, a condition of which no run is certain to evaluate the end. | |
+| 2026-12-25 23:03 | win | Replayed lines: a statement has to stand under the same `#if`s as before the step. | An `#endif` one line higher was accepted: this build compiles the same, another one does not. None of the 1010 earlier steps did that. An `#ifdef` that moves counts if a run executes the code on both sides of it. | |
+| 2026-12-25 23:03 | win | Splits with a table from a header: the index may have brackets of its own, `names[table[1] % 3]`, but sets nothing. | For the split of sampman_miles.cpp, which is compiled with the Miles settings. | |
+| 2026-12-25 23:16 | win | Replayed lines: a line of `weak-lines.csv` counts as not executed. | Runs execute these 40 lines but noticed no fault planted in them. Of 2011 steps that rest on runs 18 changed one: 11 are the same machine code with the function put back, and for 7 each such line alone is (`weak-proofs.csv`). | |
+| 2026-12-25 23:23 | win | Checked variables: a step may rest on runs, too, not only on the put back code. | `checked-variables.csv` says that a person read why the variable is always set. The lines that name it, the conditions, loops, labels and exits around them have to stay as they were read; a helper may take the whole block with its declarations, word by word (`car->` for `this->`). Whatever crosses the call needs identical code as before. | |
+| 2026-12-25 23:31 | win | Recipe E: a local variable with a constant start value may go into the helper with the only block that uses it. | `starts.py` proves it: a literal or a CVector of literals, the same type and value in both, declared at the top of the helper before its first use, named nowhere else in the old function and not at all in the new one, the same loops around the block as around the old declaration, no goto, nobody keeps its address, one call. Of 5621 earlier steps 4 more pass and none fewer. | |
+| 2026-12-26 00:37 | win | Three more runs (170 in all): `phone` (s110), `firemen` (s111) and `fate=passenger` (s112). | Made by lane lap1. They execute 82 more places of `Phones.cpp` and 30 of `EmergencyPed.cpp`. Each recorded twice with the original game, once with delays: the same. 19 of 19 planted faults were noticed. | |
+| 2026-12-26 02:09 | win | Recipe E, start values: one helper may now take the place of equal copies in several functions, and a function that sets the variable through a reference may stand anywhere in `src/`. | Each copy has to meet all conditions of its own. The body of the called function is read, and that of every function with its name: none may keep the address. Real cases: `WarpTowards` (PedFormation.cpp, with `MustStayHere` left in the callers) and `DamageHitPiece` (CarHit.cpp). 5690 steps: 5 more pass, none fewer. | | |
+| 2026-12-26 02:09 | win | `weak-lines.csv` has a column `which`, and 37 lines. | Which of several equal lines it is: the others are free if their words and all conditions around them are as in the listed version. A condition and its statement on one line count as that statement. One planted fault each: the shoot timers in `ShootAtCarOfTarget`, `HitTarget`, `ShootAtTarget` and `AttackOrApproachIntruder` were noticed and are off the list, `MustStayHere` too; `CanAppearAt` is new on it. | | |
+| 2026-12-26 02:09 | win | All tools: the `#else` of `#ifdef X` is `#ifndef X`, and `defined(X)` is the same as both. | One function, `cppscan.plainly()`, for guard.py, wrapped.py, replayed.py, enums.py, members.py and splits.py. Conditions with `&&` or `||` stay as they are. Case: `PC_PARTICLE` in ParticleObjectUpdate.cpp. Lines moved from one side to the other are refused. 6244 steps: the same answers as before. | | |
+| 2026-12-26 02:21 | win | One more run (171 in all): `nudge` (s115). | Made by lane lap2. It executes 34 more places of `PedSetObjective.cpp`, 27 of `PhysicalSimpleCar.cpp` and 5 of `AudioLogic*.cpp`. Recorded twice with the original game, once with delays: the same. 63 of 64 planted faults were noticed; the last one is in `weak-lines.csv`. | | |

@@ -13,6 +13,10 @@ does not look at it: another compiler may take it that this never happens and dr
 case. `handed_over` finds where a step begins to do so. The compiled code of the Windows build does
 not show it: SetEnterCar was identical there, and crashed at every boat when built with clang.
 
+`checked` knows the exceptions: variables of which a person has read that every path that reads them
+has set them (docs/refactoring/checked-variables.csv). They count only where the new function has
+nothing to do with them and the code is the same with it put back (putback.py).
+
 `idle` finds declarations without a value (`float x;`, `CVector pos;`) for which the compiler
 makes no code: not even a constructor that does anything. They cannot be executed, so the check
 for replayed lines (replayed.py) has nothing to ask of them. This is read from an unoptimised
@@ -21,6 +25,7 @@ build of the file and its line numbers, not from the text.
 
 import collections
 import concurrent.futures
+import csv
 import functools
 import os
 import re
@@ -34,11 +39,13 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import splits  # noqa: E402
 
 KNOWN = {
     # `target` is only set when the shot goes somewhere: MakePedsJumpAtShot and DoBulletImpact read it always
     "CWeapon::FireInstantHit",
 }
+CHECKED = "docs/refactoring/checked-variables.csv"  # file,function,variable,commit,reason
 WARNINGS = "/w14700 /w14701 /w14703"
 NO_VALUE = re.compile(r"(?![^;]*(?<!:):(?!:))(?!(?:static|extern|typedef|return|goto|delete|throw|using|break|continue|else|case|default)\b)(?:(?:const|unsigned|signed|struct|volatile)\s+)*"
                       r"[A-Za-z_][\w:<>]*(?:\s*\*+\s*|\s+)[A-Za-z_]\w*(?:\[[^\]=]*\])*(?:\s*,\s*\**\w+(?:\[[^\]=]*\])*)*\s*;$")
@@ -90,6 +97,183 @@ def functions(cc, root, rel):
         if f.name in KNOWN:
             out[f.name] = "it is known to read a variable that is not always set"
     return out
+
+
+def touching(text, name):
+    """The lines of a function that name the variable, without comments and spacing."""
+    return [" ".join(l.split()) for l in cppscan.blank(text).split("\n") if re.search(r"\b%s\b" % re.escape(name), l)]
+
+
+@functools.lru_cache(None)
+def list_of_checked():
+    path = os.path.join(machine.REPO, CHECKED)
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8", newline="") as f:
+        return [r for r in csv.DictReader(f) if r["reason"].strip()]
+
+
+def was_checked(rel, function, name, texts):
+    """Is the variable on the list, and are the lines that name it still those that were read, in each of `texts`?"""
+    for r in list_of_checked():
+        if (r["function"], r["variable"]) != (function, name) or splits.root(r["file"]) != splits.root(rel):
+            continue
+        then = [f.text for f in cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n")) if f.name == function]
+        if len(then) == 1 and touching(then[0], name) and all(touching(t, name) == touching(then[0], name) for t in texts):
+            return True
+    return False
+
+
+def checked(cc, old, new, rel, function, fs, gs):
+    """Is each variable that this function may read before it is set on the list, and has no new function of the step
+    anything to do with it: it does not name it, and the statement that calls it does not either?"""
+    was, now = ([x for x in xs if x.name == function] for xs in (fs, gs))
+    names = set(warned(cc, old, rel).get(function, ())) | set(warned(cc, new, rel).get(function, ()))
+    if function in KNOWN or not names or len(was) != 1 or len(now) != 1:
+        return False
+    text, helpers = cppscan.blank(now[0].text), [g for g in gs if g.name not in {f.name for f in fs}]
+    text = text[text.find("{") + 1:]
+    calls = [s for s in re.split(r"[;{}]", text) if any(re.search(r"\b%s\s*\(" % re.escape(g.name.split("::")[-1]), s) for g in helpers)]
+    for v in names:
+        word = re.compile(r"\b%s\b" % re.escape(v))
+        if any(word.search(cppscan.blank(g.text)) for g in helpers) or any(word.search(s) for s in calls):
+            return False
+        if re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
+            return False  # it has another name, too
+        if not was_checked(rel, function, v, [was[0].text, now[0].text]):
+            return False
+    return bool(helpers)
+
+
+def skeleton(fs, function, name, top, tail=None, seen=()):
+    """All that decides whether the variable is set where `function` (of the file's functions `fs`) reads it: its lines, the
+    heads and labels around them, and what can leave the function or the block in between. For a function that is not
+    `top`, the place where its only caller calls it is a part of it, up to `top`. None if it cannot be told."""
+    import replayed
+    mine = [f for f in fs if f.name == function]
+    if len(mine) != 1 or function in seen or len(seen) > 4:
+        return None
+    lines = mine[0].text.split("\n")
+    if any(re.match(r"\s*#", l) for l in lines) and re.search(r"\b%s\b" % re.escape(name), "\n".join(
+            l for a, b in replayed.Parser(mine[0].text, 0).off for l in lines[a:b + 1])):
+        return None  # under an #if inside the function
+    word = re.compile(r"\b%s\b" % re.escape(name))
+    called = re.compile(r"(?:this\s*->\s*)?%s\s*\([^;]*\)\s*;" % re.escape(tail[0])) if tail else None
+    found = []
+
+    def text(n):
+        return " ".join(cppscan.blank("\n".join(lines[n.first:n.last + 1])).split()) if n.kind in ("label", "off") else " ".join(n.text.split())
+
+    def matters(n):
+        return any(word.search(m.text) or tail and re.search(r"\b%s\s*\(" % re.escape(tail[0]), m.text) for m in n.walk())
+
+    def all_of_it(n):
+        return (n.kind, text(n)) + tuple(all_of_it(p) for p in n.parts)
+
+    def walk(parts):
+        out = []
+        for i, n in enumerate(parts):
+            if tail and n.kind == "simple" and called.fullmatch(text(n)):
+                found.append(n)
+                given = [a.strip() for a in text(n)[text(n).index("(") + 1:text(n).rindex(")")].split(",")]
+                if given == [""]:
+                    given = []
+                if len(given) != len(tail[2]) or not all(re.fullmatch(r"\w+", a) for a in given):
+                    raise replayed.Unreadable("something is worked out for the helper")
+                out += renamed(tail[1], dict(zip(tail[2], given)))
+            elif n.kind == "block":
+                out += walk(n.parts)
+            elif n.kind == "label":
+                out.append(("label", text(n)))
+            elif matters(n):
+                out.append((n.kind, text(n)) + tuple(tuple(walk([p])) for p in n.parts))
+            elif n.leaves():
+                out.append(all_of_it(n))
+        return out
+    try:
+        here = renamed(walk([replayed.Parser(mine[0].text, 0).body()]), {})
+    except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+        return None
+    if tail and (len(found) != 1 or word.search(cppscan.blank(mine[0].text))):
+        return None
+    if function == top:
+        return here
+    short = function.split("::")[-1]
+    callers = [f for f in fs if f.name != function and re.search(r"\b%s\b" % re.escape(short), cppscan.blank(f.text))]
+    if len(callers) != 1 or len(re.findall(r"\b%s\b" % re.escape(short), cppscan.blank(callers[0].text))) != 1:
+        return None
+    if here and here[-1] in (("simple", "return ;"), ("simple", "return;")):
+        here = here[:-1]
+    if any(re.match(r"return\b", m[1]) for m in flat(here)):
+        return None  # it leaves only the helper now
+    code = cppscan.blank(mine[0].text)
+    head = code[code.index("(") + 1:code[:code.index("{")].rindex(")")]
+    names = [re.findall(r"\w+", p)[-1] for p in head.split(",")] if head.strip() not in ("", "void") else []
+    if any(re.search(r"(?<![\w.>])%s\s*([-+*/|&^]?=(?!=)|\+\+|--)|(\+\+|--)\s*%s\b" % (p, p), code) for p in names):
+        return None  # a parameter does not stay what the call gave
+    return skeleton(fs, callers[0].name, name, top, (short, here, names), seen + (function,))
+
+
+def renamed(nodes, names):
+    """The nodes with a helper's parameters replaced by what its call gives, and without `this->`."""
+    def text(t):
+        t = re.sub(r"(?<![\w.>])(?<!::)[A-Za-z_]\w*", lambda m: names.get(m.group(0), m.group(0)), t)
+        return re.sub(r"\bthis\s*->\s*", "", t)
+    return [(n[0], text(n[1])) + tuple(tuple(renamed(p, names)) if p and not isinstance(p[0], str) else renamed([p], names)[0] if p else p for p in n[2:]) for n in nodes]
+
+
+def flat(nodes):
+    for n in nodes:
+        if n and isinstance(n[0], str):
+            yield n
+            for p in n[2:]:
+                yield from flat(p if p and not isinstance(p[0], str) else [p])
+
+
+def as_it_was_read(rel, function, name, versions):
+    """Is the variable on the list, and is its skeleton() in each of `versions`, (functions of the file, the one that has the
+    variable), still the one that was read?"""
+    for r in list_of_checked():
+        if r["variable"] != name or splits.root(r["file"]) != splits.root(rel):
+            continue
+        then = cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n"))
+        read = skeleton(then, r["function"], name, r["function"])
+        if read and all(skeleton(fs, f, name, r["function"]) == read for fs, f in versions):
+            return True
+    return False
+
+
+def checked_lines(cc, old, new, rel, function, fs, gs):
+    """The same question as checked() for a step that rests on replayed lines, where the machine code may differ. Each variable
+    has to be in one function only, before and after the step: the old one, or a new one that got the whole block with
+    its declaration. All that decides whether it is set has to be as it was read."""
+    if function in KNOWN or not any(splits.root(r["file"]) == splits.root(rel) for r in list_of_checked()):
+        return False
+    names = set(warned(cc, old, rel).get(function, ())) | set(warned(cc, new, rel).get(function, ()))
+    if not names:
+        return False
+    had, has = {f.name for f in fs}, {g.name for g in gs}
+    fresh = [g for g in gs if g.name not in had]
+    for v in names:
+        word = re.compile(r"\b%s\b" % re.escape(v))
+        inside = lambda f: bool(word.search(cppscan.blank(f.text)))  # noqa: E731
+        if function in had:
+            before, now = function, [g for g in gs if g.name == function or g in fresh]
+        else:  # a new function: its caller had the variable
+            short = function.split("::")[-1]
+            callers = [g.name for g in gs if g.name in had and re.search(r"\b%s\s*\(" % re.escape(short), cppscan.blank(g.text))]
+            if len(callers) != 1:
+                return False
+            before, now = callers[0], [g for g in gs if g.name == callers[0] or g in fresh]
+        now = [g for g in now if inside(g)]
+        if len(now) != 1 or before not in has:
+            return False
+        text = cppscan.blank(now[0].text)
+        if re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text[text.find("{"):]) or word.search(text[:text.find("{")]):
+            return False  # it has another name, or comes from outside
+        if not as_it_was_read(rel, before, v, [(fs, before), (gs, now[0].name)]):
+            return False
+    return True
 
 
 def by_value(text, name, takers):

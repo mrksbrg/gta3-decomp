@@ -74,27 +74,31 @@ AvoidPedAhead(CPed *ped, CPed *nearestPed)
 	}
 }
 
+static void
+AvoidNearestPed(CPed *ped)
+{
+	CPed *nearestPed = ped->m_nearPeds[0];
+
+	if (ShouldAvoidPed(ped, nearestPed)) {
+
+		// Check if ped ped wants to avoid the nearest one
+		if (CPedType::GetAvoid(ped->m_nPedType) & CPedType::GetFlag(nearestPed->m_nPedType)) {
+
+			AvoidPedAhead(ped, nearestPed);
+		}
+	}
+}
+
 void
 CPed::Avoid(void)
 {
-	CPed *nearestPed;
-
 	if(m_pedStats->m_temper > m_pedStats->m_fear && m_pedStats->m_temper > 50)
 		return;
 
 	if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 
 		if (m_nMoveState != PEDMOVE_NONE && m_nMoveState != PEDMOVE_STILL) {
-			nearestPed = m_nearPeds[0];
-
-			if (ShouldAvoidPed(this, nearestPed)) {
-
-				// Check if this ped wants to avoid the nearest one
-				if (CPedType::GetAvoid(m_nPedType) & CPedType::GetFlag(nearestPed->m_nPedType)) {
-
-					AvoidPedAhead(this, nearestPed);
-				}
-			}
+			AvoidNearestPed(this);
 		}
 	}
 }
@@ -142,6 +146,29 @@ IsHonkingCar(CPhysical *reason)
 	return reason->IsVehicle() && ((CVehicle*)reason)->IsCar() && ((CVehicle*)reason)->m_nCarHornTimer != 0;
 }
 
+static bool
+IsWavingInstead(CPhysical *reason, uint8 animType)
+{
+	return (CGeneral::GetRandomNumber() & 1) && reason->GetModelIndex() != MI_RCBANDIT && animType == 0;
+}
+
+static void
+ChooseEvasiveStep(CPhysical *reason, uint8 animType, float &angleToFace, AnimationId &stepAnim)
+{
+	if (IsWavingInstead(reason, animType)) {
+		stepAnim = ANIM_STD_HAILTAXI;
+	} else {
+
+		angleToFace = GetDirectionAwayFromDanger(reason, angleToFace);
+
+		stepAnim = ANIM_STD_NUM;
+		if (animType == 0 || animType == 1)
+			stepAnim = ANIM_STD_EVADE_STEP;
+		else if (animType == 2)
+			stepAnim = ANIM_STD_HANDSCOWER;
+	}
+}
+
 void
 CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 {
@@ -169,18 +196,7 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 
 	if (CanSeeDanger(reason, animType, neededTurn, vehPressedHorn)) {
 		SetLookFlag(reason, true);
-		if ((CGeneral::GetRandomNumber() & 1) && reason->GetModelIndex() != MI_RCBANDIT && animType == 0) {
-			stepAnim = ANIM_STD_HAILTAXI;
-		} else {
-
-			angleToFace = GetDirectionAwayFromDanger(reason, angleToFace);
-
-			stepAnim = ANIM_STD_NUM;
-			if (animType == 0 || animType == 1)
-				stepAnim = ANIM_STD_EVADE_STEP;
-			else if (animType == 2)
-				stepAnim = ANIM_STD_HANDSCOWER;
-		}
+		ChooseEvasiveStep(reason, animType, angleToFace, stepAnim);
 		if (!RpAnimBlendClumpGetAssociation(GetClump(), stepAnim)) {
 			CAnimBlendAssociation *stepAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, stepAnim, 8.0f);
 			stepAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
@@ -230,6 +246,12 @@ GetTurnTo(CPed *ped, float angle)
 	if (neededTurn > PI)
 		neededTurn = 2 * PI - neededTurn;
 	return neededTurn;
+}
+
+static bool
+IsStayingOnFeet(CPed *ped, bool handsUp)
+{
+	return handsUp || !ped->IsPlayer() && ped->m_pedStats->m_flags & STAT_NO_DIVE;
 }
 
 void
@@ -302,7 +324,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 		Say(SOUND_PED_EVADE);
 	}
 
-	if (handsUp || !IsPlayer() && m_pedStats->m_flags & STAT_NO_DIVE) {
+	if (IsStayingOnFeet(this, handsUp)) {
 		m_fRotationCur = angleToFace;
 		ClearLookFlag();
 		ClearAimFlag();

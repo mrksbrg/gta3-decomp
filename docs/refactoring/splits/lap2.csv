@@ -148,3 +148,10 @@ src/audio/sampman_milesChannels.cpp,src/audio/sampman_miles.cpp,a84c543209
 src/audio/sampman_milesBanks.cpp,src/audio/sampman_miles.cpp,5154ee2c59
 src/entities/PhysicalWallImpact.cpp,src/entities/PhysicalImpact.cpp,5576cd7e0f
 src/peds/PedOnGround.cpp,src/peds/PedAttack.cpp,934fd9ea05
+src/peds/PedGuardObjective.cpp,src/peds/PedObjective.cpp,66f58b0f0d
+src/audio/sampman_milesMP3.h,src/audio/sampman_miles.cpp,6be3d87a17
+src/audio/sampman_milesStreams.cpp,src/audio/sampman_miles.cpp,6be3d87a17
+src/peds/PedCarObjective.cpp,src/peds/PedObjective.cpp,75027b0465
+src/peds/PedKillObjective.cpp,src/peds/PedObjective.cpp,5202e5c973
+src/peds/PedLeaveCarObjective.cpp,src/peds/PedObjective.cpp,1b276f90f1
+src/peds/PedMugObjective.cpp,src/peds/PedObjective.cpp,1b9be840a4

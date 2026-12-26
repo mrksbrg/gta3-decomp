@@ -237,6 +237,31 @@ EntityRef(CEntity *e)
 	return 0x40000 + e->GetModelIndex(); // buildings and dummies: their model
 }
 
+// The animations of a ped or a thing: which, how far, how strong, and whether something follows when they end.
+// Nothing else in the trace shows a wrong one at once (2026-12-25).
+static void
+HashAnims(Hasher &hs, RwObject *obj)
+{
+	if(obj == nil || RwObjectGetType(obj) != rpCLUMP || !RpAnimBlendClumpIsInitialized((RpClump*)obj))
+		return;
+	int32 count = 0;
+	CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation((RpClump*)obj);
+	for(; assoc; assoc = RpAnimBlendGetNextAssociation(assoc)){
+		count++;
+		hs.I32(assoc->animId);
+		if(assoc->hierarchy) // animId alone does not say of which group
+			for(const char *c = assoc->hierarchy->name; *c; c++)
+				hs.I32(*c);
+		hs.I32(assoc->flags);
+		hs.F(assoc->currentTime);
+		hs.F(assoc->speed);
+		hs.F(assoc->blendAmount);
+		hs.F(assoc->blendDelta);
+		hs.I32(assoc->callbackType);
+	}
+	hs.I32(count);
+}
+
 static uint64
 HashPeds(int32 &count)
 {
@@ -266,6 +291,8 @@ HashPeds(int32 &count)
 		hs.I32(EntityRef(ped->m_pLookTarget));
 		hs.F(ped->m_fLookDirection);
 		hs.U32(ped->bIsLooking);
+		hs.I32(ped->m_animGroup);
+		HashAnims(hs, ped->m_rwObject);
 	}
 	return hs.h;
 }
@@ -331,6 +358,7 @@ HashObjects(int32 &count)
 		count++;
 		hs.I32(i);
 		HashPhysical(hs, obj);
+		HashAnims(hs, obj->m_rwObject);
 	}
 	return hs.h;
 }
@@ -533,9 +561,12 @@ static bool gCredits;
 static Hasher gObbeHash;
 static bool gObbe;
 
-// The animations of the ped that "runover", "bullets", "shots" or "brawl" watches. Of a dead ped nothing else in
-// the trace says how it lies and moves.
+// The animations of the ped that a run watches. Of a dead ped nothing else in the trace says how it lies and moves,
+// and of one that looks at something or follows somebody nothing else says what it does with its body.
 static CPed *gWatchedPed;
+static bool gDents;
+static Hasher gDentHash;
+static bool gWatching; // from the first watched ped on
 static Hasher gAnimHash;
 static bool gRunOver, gBullets, gShots, gBrawl;
 
@@ -543,6 +574,7 @@ static void
 WatchPed(CPed *ped)
 {
 	gWatchedPed = ped;
+	gWatching = true;
 	if(ped)
 		ped->RegisterReference((CEntity**)&gWatchedPed);
 }
@@ -574,8 +606,10 @@ HashWorld(void)
 	Hasher hs;
 	if(gObbe)
 		hs.U64(gObbeHash.h);
-	if(gRunOver || gBullets || gShots || gBrawl)
+	if(gRunOver || gBullets || gShots || gBrawl || gWatching)
 		hs.U64(gAnimHash.h);
+	if(gDents)
+		hs.U64(gDentHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
 	if(gZones)
@@ -1051,7 +1085,7 @@ ProbeKeys(void)
 	for(int32 key = 0; key <= rsNULL; key++){
 		if(key == 256)
 			key = rsESC;
-		int32 answer = ControlsManager.GetIsKeyboardKeyDown((RsKeyCodes)key) | ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)key) << 1;
+		int32 answer = (int32)ControlsManager.GetIsKeyboardKeyDown((RsKeyCodes)key) | ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)key) << 1;
 		if(key <= rsMOUSEX2BUTTON)
 			answer |= ControlsManager.GetIsMouseButtonDown((RsKeyCodes)key) << 2 | ControlsManager.GetIsMouseButtonUp((RsKeyCodes)key) << 3;
 		gAnswers = (gAnswers ^ (uint64)(answer + key*16)) * 1099511628211ULL;
@@ -2421,7 +2455,7 @@ static void
 AddGarageBehind(CEntity *door)
 {
 	static const uint8 types[] = { GARAGE_RESPRAY, GARAGE_BOMBSHOP1, GARAGE_COLLECTCARS_1, GARAGE_HIDEOUT_ONE, GARAGE_BOMBSHOP2, GARAGE_MISSION_KEEPCAR };
-	uint32 no = gGaragePlaces.size();
+	uint32 no = (uint32)gGaragePlaces.size();
 	if(door == nil || no >= ARRAY_SIZE(types) || !CGarages::IsModelIndexADoor(door->GetModelIndex()))
 		return;
 	CVector pos = door->GetPosition();
@@ -3880,7 +3914,7 @@ UpdateShots(void)
 
 // "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
 // loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
-static bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape;
+static bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape, gErrand, gAttack;
 
 static void
 UpdateRub(void)
@@ -4264,6 +4298,590 @@ UpdateFollow(void)
 	case FOLLOW_WARP: gFollower->WarpPedToNearEntityOffScreen(gLeader); break;
 	case FOLLOW_FIGHT: gLeader->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, victim); break;
 	}
+}
+
+// "errand": every 45 frames a ped gets an order that needs a car, a victim far away, or that has lost its aim. Without
+// room for the ped and the car it is tried again after 5 frames, ten times.
+enum { ERRAND_STEAL_CAR, ERRAND_MAKE_CAR, ERRAND_OWN_CAR, ERRAND_RAM, ERRAND_STOP, ERRAND_NOBODY, ERRAND_SHOOT_CAR,
+	ERRAND_PUNCH_CAR, ERRAND_DRIVE_TO, ERRAND_FIND_CAR, ERRAND_RIDE, ERRAND_LEAVE, ERRAND_TRAIN, ERRAND_MUG,
+	ERRAND_HAS_CAR, ERRAND_FLEE_CAR, ERRAND_FLEE_DRIVER, ERRAND_SIT, ERRAND_GUARD, ERRAND_KILL_IN_CAR, NUM_ERRANDS };
+
+static CVehicle *gErrandCar;
+
+// The car of the last turn makes room, with whoever sits in it, unless somebody is getting in or out.
+static void
+RemoveErrandCar(void)
+{
+	CVehicle *car = gErrandCar;
+	gErrandCar = nil;
+	if(car == nil || car->m_nNumGettingIn != 0 || car->m_nGettingInFlags != 0 || car->m_nGettingOutFlags != 0)
+		return;
+	CWorld::Remove(car);
+	delete car;
+}
+
+static CVehicle*
+FindRoomForCar(CPed *ped, int32 model)
+{
+	CVehicle *car = nil;
+	for(int32 i = 0; i < 48 && car == nil; i++)
+		car = SpawnParkedCar(model, PlaceAround(ped, 7.0f + i % 4 * 4.0f, i*TWOPI/16.0f));
+	gErrandCar = car;
+	if(car)
+		car->RegisterReference((CEntity**)&gErrandCar);
+	return car;
+}
+
+static CVehicle*
+FindRoomForFourDoors(CPed *ped)
+{
+	return FindRoomForCar(ped, MI_KURUMA);
+}
+
+// On its feet at once: a ped that still falls does nothing.
+static CPed*
+AddStandingPed(CVector pos)
+{
+	bool found;
+	float ground = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 2.0f, &found);
+	if(found)
+		pos.z = ground + FEET_OFFSET;
+	CPed *ped = AddFollowPed(pos);
+	if(ped)
+		ped->bIsStanding = true;
+	return ped;
+}
+
+static void
+SeatPed(CPed *ped, CVehicle *car, eObjective seat)
+{
+	ped->SetObjective(seat, car);
+	ped->WarpPedIntoCar(car);
+	if(seat == OBJECTIVE_ENTER_CAR_AS_PASSENGER)
+		car->m_nNumPassengers++;
+	ped->m_objective = ped->m_prevObjective = OBJECTIVE_NONE; // SetObjective waits until the ped is out again
+}
+
+static void
+AddPassengers(CVehicle *car, const CVector &pos, int32 num)
+{
+	for(int32 i = 0; i < num; i++){
+		CPed *ped = AddStandingPed(pos + CVector(0.0f, 3.0f + i, 0.0f));
+		if(ped){
+			ped->CharCreatedBy = MISSION_CHAR;
+			SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
+		}
+	}
+}
+
+// Orders whose car is gone, or that somebody else gives up.
+static void
+SendToLostCar(const CVector &pos, CPed *victim, CVehicle *car)
+{
+	CPed *ped = gFollower;
+	ped->SetObjective(OBJECTIVE_BUY_ICE_CREAM, car);
+	ped->m_carInObjective = nil;
+	ped = AddStandingPed(pos + CVector(0.0f, 2.0f, 0.0f));
+	if(ped){ // a taxi without a light
+		ped->SetObjective(OBJECTIVE_HAIL_TAXI);
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, car);
+	}
+	ped = AddStandingPed(pos + CVector(0.0f, -2.0f, 0.0f));
+	if(ped)
+		ped->SetObjective(OBJECTIVE_GUARD_ATTACK, victim);
+	victim->Teleport(pos + CVector(25.0f, 0.0f, 0.0f));
+}
+
+// Orders whose aim is gone.
+static void
+SendNowhere(const CVector &pos, CPed *victim)
+{
+	static const eObjective orders[] = { OBJECTIVE_KILL_CHAR_ANY_MEANS, OBJECTIVE_KILL_CHAR_ON_FOOT, OBJECTIVE_GOTO_CHAR_ON_FOOT,
+		OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, OBJECTIVE_GUARD_ATTACK, OBJECTIVE_MUG_CHAR };
+	for(int32 i = 0; i < ARRAY_SIZE(orders); i++){
+		CPed *ped = AddStandingPed(pos + CVector(Cos(i*1.0f), Sin(i*1.0f), 0.0f)*3.0f);
+		if(ped == nil)
+			continue;
+		ped->CharCreatedBy = MISSION_CHAR;
+		ped->SetObjective(orders[i], victim);
+		ped->m_pedInObjective = nil;
+	}
+}
+
+static void
+SetMugging(CPed *mugger, CPed *victim, int32 round)
+{
+	mugger->SetObjective(OBJECTIVE_MUG_CHAR, victim);
+	if(round == 0)
+		return;
+	victim->SetObjective(round == 1 ? OBJECTIVE_KILL_CHAR_ON_FOOT : OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, mugger);
+	victim->SetMoveState(PEDMOVE_STILL);
+}
+
+// Every fourth turn two peds come nearer to another one in steps while nobody looks. Every other time one of them hangs
+// too high above the ground to find a place. A third one is in sight and stays. Half a turn later they have to wait.
+static CPed *gWarped[3];
+static CPed *gWarpGoal;
+
+static void
+WarpPed(CPed *ped, bool toLeader, float height)
+{
+	ped->GetMatrix().GetPosition().z += height;
+	gWarpGoal->GetMatrix().GetPosition().z += 2.0f*height;
+	if(toLeader){
+		ped->SetLeader(gWarpGoal);
+		ped->WarpPedToNearLeaderOffScreen();
+		ped->ClearLeader();
+	}else
+		ped->WarpPedToNearEntityOffScreen(gWarpGoal);
+	ped->GetMatrix().GetPosition().z -= height;
+	gWarpGoal->GetMatrix().GetPosition().z -= 2.0f*height;
+}
+
+static void
+WarpPeds(CPlayerPed *player, int32 turn, bool first)
+{
+	static const float dists[] = { 20.0f, 32.0f, 8.0f };
+	static const float angles[] = { PI + 0.5f, -2.0f, -0.6f };
+	if(turn % 4 != 0)
+		return;
+	if(first)
+		KeepPed(gWarpGoal, AddStandingPed(PlaceAround(player, 18.0f, -1.7f)));
+	int32 high = turn / 4 % 4;
+	for(int32 i = 0; i < ARRAY_SIZE(gWarped); i++){
+		if(first)
+			KeepPed(gWarped[i], AddStandingPed(PlaceAround(player, dists[i], angles[i])));
+		if(gWarped[i] == nil || gWarpGoal == nil)
+			continue;
+		gWarped[i]->CharCreatedBy = MISSION_CHAR;
+		WarpPed(gWarped[i], i == 0, first && i == high ? 5.0f : 0.0f);
+	}
+}
+
+// Somebody looks at a fire. With a camera he lowers it half a turn later. Without one he then stands there tired and is moving his hands when he
+// thinks of something else to do. The hands move on top of the way he stands, and only a tired ped has no other idea.
+static CPed *gFireWatcher;
+
+static void
+AddFireWatcher(CPlayerPed *player, bool camera)
+{
+	KeepPed(gFireWatcher, AddStandingPed(PlaceAround(player, 6.0f, 1.2f)));
+	if(gFireWatcher == nil)
+		return;
+	gFireWatcher->CharCreatedBy = RANDOM_CHAR;
+	gFireWatcher->bHasACamera = camera;
+	gFireWatcher->SetInvestigateEvent(EVENT_FIRE, gFireWatcher->GetPosition(), 3.0f, 7000, 0.0f);
+	gFireWatcher->SetLookTimer(5000);
+	WatchPed(gFireWatcher);
+}
+
+static void
+ActAtFire(void)
+{
+	if(gFireWatcher == nil)
+		return;
+	if(gFireWatcher->bHasACamera)
+		CAnimManager::BlendAnimation(gFireWatcher->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_CAM, 1000.0f);
+	else{
+		CAnimManager::BlendAnimation(gFireWatcher->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 1000.0f);
+		CAnimManager::BlendAnimation(gFireWatcher->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 1000.0f);
+	}
+	gFireWatcher->m_lookTimer = CTimer::GetTimeInMilliseconds() + 100;
+}
+
+// After half the time: the victim comes near, the car is lost or destroyed, or the order was given long ago.
+static void
+ChangeErrand(int32 what, int32 round)
+{
+	if(gFollower == nil)
+		return;
+	CVehicle *car = gFollower->m_carInObjective;
+	switch(what){
+	case ERRAND_STEAL_CAR:
+	case ERRAND_OWN_CAR:
+		if(gLeader && round != 1)
+			gLeader->Teleport(gFollower->GetPosition() + CVector(6.0f, 0.0f, 0.0f));
+		break;
+	case ERRAND_SHOOT_CAR:
+		if(car)
+			car->m_fHealth = 0.0f;
+		break;
+	case ERRAND_PUNCH_CAR:
+		gFollower->m_carInObjective = nil;
+		break;
+	case ERRAND_TRAIN:
+		gFollower->m_objectiveTimer = 1; // long ago
+		break;
+	}
+}
+
+// A place on a road out of sight, where no car stands or drives near.
+static bool
+FindEmptyRoad(CPed *ped, CVector &road)
+{
+	for(int32 i = 0; i < 300; i++){
+		int32 node = ThePaths.FindNodeClosestToCoors(PlaceAround(ped, 40.0f + i % 60, i*2.4f), PATH_CAR, 15.0f);
+		if(node < 0)
+			continue;
+		road = ThePaths.m_pathNodes[node].GetPosition();
+		road.x += 13.0f; // a new car needs the place itself
+		int16 cars;
+		CWorld::FindObjectsInRange(road, 26.0f, true, &cars, 2, nil, false, true, false, false, false);
+		if(cars == 0 && (road - ped->GetPosition()).Magnitude2D() > 35.0f && !TheCamera.IsSphereVisible(road, 3.0f))
+			return true;
+	}
+	return false;
+}
+
+static void
+StartErrand(int32 what, int32 round, const CVector &pos, CVehicle *car)
+{
+	CPed *ped = gFollower;
+	switch(what){
+	case ERRAND_OWN_CAR:
+		KeepPed((CPed*&)ped->m_pMyVehicle, (CPed*)car);
+		// fall through
+	case ERRAND_STEAL_CAR: ped->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader); break;
+	case ERRAND_MAKE_CAR: ped->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, FindPlayerPed()); break;
+	case ERRAND_RAM:
+		if(round == 1)
+			ped->m_nPedType = PEDTYPE_COP;
+		// fall through
+	case ERRAND_STOP:
+		SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
+		break;
+	case ERRAND_NOBODY:
+		if(round == 0)
+			SendNowhere(pos, gLeader);
+		else
+			SendToLostCar(pos, gLeader, car);
+		break;
+	case ERRAND_SHOOT_CAR:
+		ped->SetCurrentWeapon(ped->GiveWeapon(round == 1 ? WEAPONTYPE_UZI : WEAPONTYPE_COLT45, 200));
+		if(round != 0)
+			ped->Teleport(car->GetPosition() + CVector(round == 1 ? 4.0f : 12.0f, 0.0f, 0.0f));
+		// fall through
+	case ERRAND_PUNCH_CAR: ped->SetObjective(OBJECTIVE_DESTROY_CAR, car); break;
+	case ERRAND_DRIVE_TO:
+		SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+		ped->SetObjective(OBJECTIVE_GOTO_AREA_ANY_MEANS, car->GetPosition() + CVector(round == 1 ? 10.0f : 50.0f, 0.0f, 0.0f));
+		break;
+	case ERRAND_FIND_CAR: // the search asks whose car it is, and without a victim the game would crash
+		ped->SetObjective(OBJECTIVE_GOTO_AREA_ANY_MEANS, pos + CVector(50.0f, 0.0f, 0.0f));
+		KeepPed(ped->m_pedInObjective, FindPlayerPed());
+		if(round == 2)
+			KeepPed((CPed*&)ped->m_pMyVehicle, (CPed*)car);
+		break;
+	case ERRAND_RIDE:
+		AddPassengers(car, pos, round == 0 ? 0 : round + 1);
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, car);
+		ped->m_objectiveTimer = 1; // long ago
+		break;
+	case ERRAND_LEAVE:
+		AddPassengers(car, pos, round);
+		SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, car);
+		break;
+	case ERRAND_TRAIN:
+		KeepPed(ped->m_pedInObjective, FindPlayerPed());
+		ped->SetObjective(OBJECTIVE_CATCH_TRAIN);
+		if(round != 0){
+			AddPassengers(car, pos, 1);
+			KeepPed((CPed*&)ped->m_carInObjective, (CPed*)car);
+		}
+		break;
+	case ERRAND_MUG: SetMugging(ped, gLeader, round); break;
+	case ERRAND_HAS_CAR:
+		SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+		ped->SetObjective(OBJECTIVE_STEAL_ANY_CAR);
+		break;
+	case ERRAND_FLEE_CAR:
+		KeepPed((CPed*&)ped->m_pMyVehicle, (CPed*)car);
+		ped->SetObjective(OBJECTIVE_FLEE_CAR, car);
+		break;
+	case ERRAND_FLEE_DRIVER:
+		SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+		ped->SetObjective(round == 1 ? OBJECTIVE_RUN_TO_AREA : OBJECTIVE_GOTO_AREA_ON_FOOT, pos);
+		if(round == 0)
+			ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, gLeader);
+		break;
+	case ERRAND_SIT:
+		SeatPed(ped, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+		if(round != 0)
+			ped->SetObjective(OBJECTIVE_WAIT_IN_CAR);
+		else
+			ped->SetObjective(OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT, (void*)700);
+		break;
+	case ERRAND_GUARD:
+		ped->SetHeading(0.0f);
+		ped->m_fRotationCur = ped->m_fRotationDest = 0.0f;
+		ped->m_fearFlags |= CPedType::GetFlag(PEDTYPE_CIVMALE);
+		ped->SetObjective(OBJECTIVE_GUARD_SPOT, pos + CVector(round == 1 ? 3.0f : 0.0f, 0.0f, 0.0f), 2.0f);
+		gLeader->Teleport(pos + CVector(0.0f, 3.0f, 0.0f)); // in front of the guard
+		if(round == 2)
+			KeepPed(ped->m_pedInObjective, gLeader);
+		break;
+	case ERRAND_KILL_IN_CAR:
+		AddPassengers(car, pos, round);
+		SeatPed(gLeader, car, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, gLeader);
+		ped = AddStandingPed(pos + CVector(0.0f, -2.0f, 0.0f));
+		if(ped)
+			ped->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, gLeader);
+		break;
+	}
+}
+
+static void
+UpdateErrand(void)
+{
+	enum { ERRAND_FRAMES = 45, ERRAND_CHANGE = 22, ERRAND_RETRY = 5, ERRAND_TRIES = 10 };
+	static int32 turn, tries, start;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	int32 what = turn % NUM_ERRANDS;
+	int32 round = turn / NUM_ERRANDS % 3;
+	if(start != 0 && gFrame - start == ERRAND_CHANGE){
+		ChangeErrand(what, round);
+		WarpPeds(player, turn, false);
+		if(what == ERRAND_NOBODY)
+			ActAtFire();
+	}
+	if(gFrame - start < (tries ? ERRAND_RETRY : ERRAND_FRAMES))
+		return;
+	if(start != 0 && tries == 0){
+		turn++;
+		what = turn % NUM_ERRANDS;
+		round = turn / NUM_ERRANDS % 3;
+	}
+	start = gFrame;
+	RemoveFollowPeds();
+	RemoveErrandCar();
+	bool isFar = what == ERRAND_STEAL_CAR || what == ERRAND_OWN_CAR || what == ERRAND_RAM;
+	bool noCar = what == ERRAND_MAKE_CAR || what == ERRAND_NOBODY && round == 0 || what == ERRAND_MUG || what == ERRAND_GUARD;
+	CVector pos = PlaceAround(player, 5.0f, 0.3f);
+	bool found = what != ERRAND_MAKE_CAR || FindEmptyRoad(player, pos);
+	CVehicle *car = noCar ? nil : FindRoomForFourDoors(player);
+	KeepPed(gLeader, AddStandingPed(pos + CVector(isFar ? 40.0f : 3.0f, 0.0f, 0.0f)));
+	KeepPed(gFollower, AddStandingPed(pos));
+	bool ok = gLeader && gFollower && (car || noCar) && found;
+	if(gTrace)
+		fprintf(gTrace, "# errand %d at frame %d: %s%s\n", what, gFrame, ok ? "ok" : "no room", car || noCar ? "" : " for a car");
+	if(!ok){
+		tries = (tries + 1) % ERRAND_TRIES;
+		return;
+	}
+	tries = 0;
+	gLeader->CharCreatedBy = MISSION_CHAR;
+	gLeader->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+	gFollower->CharCreatedBy = MISSION_CHAR;
+	WatchPed(gFollower);
+	StartErrand(what, round, pos, car);
+	WarpPeds(player, turn, true);
+	if(what == ERRAND_NOBODY && round != 0)
+		AddFireWatcher(player, round == 2);
+}
+
+// "attack": every 45 frames a ped attacks somebody in a situation of its own: the player where no police may come, a
+// victim without health, on the left back seat, on the roof of a car, behind an object or out of reach of bullets; a
+// gunman who ducks; and somebody whose friend already drives the car he wants.
+enum { ATTACK_NO_POLICE, ATTACK_NO_HEALTH, ATTACK_BACK_SEAT, ATTACK_ON_ROOF, ATTACK_DUCKING, ATTACK_OBJECT, ATTACK_NO_HIT,
+	ATTACK_FRIEND_DRIVES, NUM_ATTACKS };
+
+static void
+StartAttack(int32 what, int32 round, const CVector &pos, CVehicle *car)
+{
+	static const Smash bin = { "wastebin", 0, false };
+	CPed *ped = gFollower;
+	CPed *friendInCar;
+	if(what != ATTACK_BACK_SEAT)
+		ped->SetCurrentWeapon(ped->GiveWeapon(round == 1 ? WEAPONTYPE_UZI : WEAPONTYPE_COLT45, 200));
+	switch(what){
+	case ATTACK_NO_POLICE:
+		if(round == 1)
+			ped->m_nPedType = PEDTYPE_COP;
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, FindPlayerPed());
+		return;
+	case ATTACK_BACK_SEAT:
+		AddPassengers(car, pos, 1);
+		SeatPed(gLeader, car, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
+		break;
+	case ATTACK_ON_ROOF:
+		ped->Teleport(car->GetPosition() + CVector(3.0f, 0.0f, 0.0f));
+		gLeader->Teleport(car->GetPosition() + CVector(0.0f, 0.0f, 1.8f));
+		break;
+	case ATTACK_DUCKING:
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_LOW, 1000.0f);
+		break;
+	case ATTACK_OBJECT:
+		PlaceObjectToSmash(bin, pos);
+		break;
+	case ATTACK_FRIEND_DRIVES:
+		friendInCar = AddStandingPed(pos + CVector(0.0f, 3.0f, 0.0f));
+		if(friendInCar == nil)
+			return;
+		friendInCar->CharCreatedBy = MISSION_CHAR;
+		SeatPed(friendInCar, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+		friendInCar->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
+		ped = AddStandingPed(car->GetPosition() + CVector(round == 1 ? -24.0f : 24.0f, 0.0f, 0.0f));
+		if(ped == nil)
+			return;
+		KeepPed(gFollower, ped);
+		WatchPed(ped);
+		ped->CharCreatedBy = MISSION_CHAR;
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+		return;
+	}
+	ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, gLeader);
+}
+
+// What the game would change again in the next frames.
+static void
+KeepAttack(int32 what, CVehicle *car)
+{
+	CPed *ped = gFollower;
+	CPed *victim = gLeader;
+	if(ped == nil || victim == nil)
+		return;
+	CVector head = ped->GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
+	CVector dir = victim->GetPosition() - head;
+	dir.Normalise();
+	switch(what){
+	case ATTACK_NO_POLICE:
+		CCullZones::CurrentFlags_Player |= ATTRZONE_NOPOLICE;
+		break;
+	case ATTACK_NO_HEALTH:
+		victim->m_fHealth = 0.0f;
+		break;
+	case ATTACK_ON_ROOF:
+		victim->m_getUpTimer = CTimer::GetTimeInMilliseconds() + 1000;
+		break;
+	case ATTACK_DUCKING:
+		ped->bIsDucking = true;
+		ped->m_attackTimer = 0;
+		break;
+	case ATTACK_OBJECT:
+		if(gSmashed){
+			gSmashed->SetPosition(head + dir*0.8f);
+			gSmashed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		}
+		break;
+	case ATTACK_FRIEND_DRIVES:
+		if(car && car->pDriver)
+			car->pDriver->m_objective = OBJECTIVE_KILL_CHAR_ANY_MEANS;
+		break;
+	case ATTACK_NO_HIT:
+		victim->Teleport(ped->GetPosition() + ped->GetForward() + CVector(0.0f, 0.0f, 2.0f)); // the bullets fly into the sky
+		victim->bUsesCollision = false;
+		break;
+	}
+}
+
+static void
+UpdateAttack(void)
+{
+	enum { ATTACK_FRAMES = 45, ATTACK_RETRY = 5, ATTACK_TRIES = 10 };
+	static int32 turn, tries, start;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	if(start != 0 && tries == 0)
+		KeepAttack(turn % NUM_ATTACKS, gErrandCar);
+	if(gFrame - start < (tries ? ATTACK_RETRY : ATTACK_FRAMES))
+		return;
+	if(start != 0 && tries == 0)
+		turn++;
+	int32 what = turn % NUM_ATTACKS;
+	start = gFrame;
+	RemoveFollowPeds();
+	RemoveErrandCar();
+	bool needsCar = what == ATTACK_BACK_SEAT || what == ATTACK_ON_ROOF || what == ATTACK_FRIEND_DRIVES;
+	CVehicle *car = needsCar ? FindRoomForFourDoors(player) : nil;
+	CVector pos = PlaceAround(player, 5.0f, 0.3f);
+	KeepPed(gLeader, AddStandingPed(pos + CVector(what == ATTACK_NO_HIT ? 2.0f : 6.0f, 0.0f, 0.0f)));
+	KeepPed(gFollower, AddStandingPed(pos));
+	bool ok = gLeader && gFollower && (car || !needsCar);
+	if(gTrace)
+		fprintf(gTrace, "# attack %d at frame %d: %s\n", what, gFrame, ok ? "ok" : "no room");
+	if(!ok){
+		tries = (tries + 1) % ATTACK_TRIES;
+		return;
+	}
+	tries = 0;
+	gLeader->CharCreatedBy = MISSION_CHAR;
+	gLeader->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+	gFollower->CharCreatedBy = MISSION_CHAR;
+	WatchPed(gFollower);
+	StartAttack(what, turn / NUM_ATTACKS % 3, pos, car);
+	KeepAttack(what, car);
+}
+
+// "dents": a parked car gets a blow on each of its pieces, first a light and then a hard one, then the next car comes:
+// normal and sturdy ones, a buggy whose engine shows its health, a security van, and cars that only the player damages.
+static void
+DentCar(CAutomobile *car, int32 blow, int32 round)
+{
+	enum { NUM_PIECES = CAR_PIECE_WINDSCREEN - CAR_PIECE_BONNET + 1 };
+	static const float impulses[] = { 26.0f, 60.0f, 140.0f };
+	static const int32 nodes[] = { CAR_BONNET, CAR_BOOT, CAR_BUMP_FRONT, CAR_BUMP_REAR, CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR,
+		CAR_DOOR_RR, CAR_WING_LF, CAR_WING_RF, CAR_WING_LR, CAR_WING_RR, CAR_WHEEL_LF, CAR_WHEEL_RF, CAR_WHEEL_LB, CAR_WHEEL_RB,
+		CAR_WINDSCREEN };
+	if(car->m_aCarNodes[nodes[blow % NUM_PIECES]] == nil)
+		return; // no collision reports a piece that the car does not have
+	CEntity *player = FindPlayerPed();
+	car->bOnlyDamagedByPlayer = round % 3 == 2;
+	car->m_pDamageEntity = blow % 5 == 4 ? nil : player;
+	if(car->m_pDamageEntity)
+		car->m_pDamageEntity->RegisterReference(&car->m_pDamageEntity);
+	car->VehicleDamage(impulses[blow / NUM_PIECES], CAR_PIECE_BONNET + blow % NUM_PIECES);
+}
+
+// Nothing else in the trace says which pieces are dented, open or gone.
+static void
+HashDents(void)
+{
+	if(gErrandCar == nil)
+		return;
+	CDamageManager &damage = ((CAutomobile*)gErrandCar)->Damage;
+	gDentHash.I32(damage.GetEngineStatus());
+	for(int32 i = 0; i < 4; i++){
+		gDentHash.I32(damage.GetWheelStatus(i));
+		gDentHash.I32(damage.GetLightStatus((eLights)i));
+	}
+	for(int32 i = 0; i < 6; i++)
+		gDentHash.I32(damage.GetDoorStatus(i));
+	for(int32 i = 0; i < 7; i++)
+		gDentHash.I32(damage.GetPanelStatus(i));
+}
+
+static void
+UpdateDents(void)
+{
+	enum { DENT_FRAMES = 3, NUM_BLOWS = 3*(CAR_PIECE_WINDSCREEN - CAR_PIECE_BONNET + 1) };
+	static const int32 models[] = { MI_KURUMA, MI_BFINJECT, MI_SECURICA, MI_TAXI };
+	static int32 round, blow;
+	HashDents();
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || gFrame % DENT_FRAMES != 0)
+		return;
+	if(gErrandCar == nil || blow == NUM_BLOWS){
+		RemoveErrandCar();
+		blow = 0;
+		CAutomobile *next = (CAutomobile*)FindRoomForCar(player, models[round % ARRAY_SIZE(models)]);
+		if(gTrace)
+			fprintf(gTrace, "# dents %d at frame %d: %s\n", round, gFrame, next ? "ok" : "no room");
+		if(next == nil)
+			return;
+		next->bMoreResistantToDamage = round / ARRAY_SIZE(models) % 2 == 1;
+		if(next->GetModelIndex() == MI_BFINJECT)
+			next->m_fHealth = 620.0f;
+		round++;
+		return;
+	}
+	DentCar((CAutomobile*)gErrandCar, blow++, round - 1);
 }
 
 static void
@@ -5053,6 +5671,16 @@ ApplyModifier(const char *tok)
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
+	if(strcmp(tok, "errand") == 0 || strcmp(tok, "attack") == 0){
+		(tok[0] == 'e' ? gErrand : gAttack) = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "dents") == 0){
+		gDents = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
 	if(strcmp(tok, "onlook") == 0 || strcmp(tok, "follow") == 0){
 		(tok[0] == 'o' ? gOnlook : gFollow) = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
@@ -5834,6 +6462,12 @@ CHarness::EndFrame(void)
 			UpdateFollow();
 		if(gScrape)
 			UpdateScrape();
+		if(gAttack)
+			UpdateAttack();
+		if(gDents)
+			UpdateDents();
+		if(gErrand)
+			UpdateErrand();
 		if(gEffects)
 			UpdateEffects();
 		if(gGlass)

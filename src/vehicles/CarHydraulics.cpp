@@ -250,6 +250,29 @@ PlaceWheelLine(CColLine &line, CVector &pos, float upperLimit, float lineLength)
 	line.p1 = pos;
 }
 
+struct SuspensionLengths {
+	float upperLimit;
+	float springLength;
+	float lineLength;
+};
+
+static void
+SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, const SuspensionLengths &lengths)
+{
+	int i;
+	float wheelPositions[4];
+	CVector pos;
+
+	for(i = 0; i < 4; i++){
+		wheelPositions[i] = GetWheelHeight(car, colModel, i);
+		mi->GetWheelPosn(i, pos);
+		PlaceWheelLine(colModel->lines[i], pos, lengths.upperLimit, lengths.lineLength);
+		SetSuspensionLength(car, i, lengths.springLength, lengths.lineLength);
+
+		KeepWheelAtHeight(car, colModel, i, wheelPositions[i]);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -333,15 +356,7 @@ CAutomobile::HydraulicControl(void)
 
 			// Reset suspension to normal
 			float normalLineLength = normalSpringLength + wheelRadius;
-			CVector pos;
-			for(i = 0; i < 4; i++){
-				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
-				mi->GetWheelPosn(i, pos);
-				PlaceWheelLine(specialColModel->lines[i], pos, normalUpperLimit, normalLineLength);
-				SetSuspensionLength(this, i, normalSpringLength, normalLineLength);
-
-				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
-			}
+			SetNormalHeight(this, specialColModel, mi, { normalUpperLimit, normalSpringLength, normalLineLength });
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 		}else{
 			// Reset suspension to extended

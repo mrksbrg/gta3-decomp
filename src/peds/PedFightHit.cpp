@@ -245,114 +245,140 @@ HitDeadPed(CPed *ped, uint8 hitLevel)
 	}
 }
 
+static void
+HitFallenPed(CPed *ped, uint8 hitLevel)
+{
+	if (hitLevel == HITLEVEL_GROUND && !ped->IsPedHeadAbovePos(-0.3f)) {
+		CAnimBlendAssociation *floorHitAssoc = RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_FRONTAL) ?
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f) :
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
+		FlinchOnFloor(floorHitAssoc);
+	}
+}
+
+static void
+HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
+{
+#ifndef VC_PED_PORTS
+	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (ped->IsPlayer() || CGeneral::GetRandomNumber() & 3) && CGeneral::GetRandomNumber() & 7) {
+		if (ped->IsPlayer() || CGeneral::GetRandomNumber() & 3) {
+#else
+	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (ped->IsPlayer() || CGeneral::GetRandomNumber() & 1) && CGeneral::GetRandomNumber() & 7) {
+		if (ped->IsPlayer() || CGeneral::GetRandomNumber() & 1) {
+#endif
+			ShowHitByGun(ped, direction);
+		} else {
+			int time = CGeneral::GetRandomNumberInRange(1000, 3000);
+			ped->SetWaitState(WAITSTATE_PLAYANIM_DUCK, &time);
+		}
+	} else {
+#ifndef VC_PED_PORTS
+		FallWhileRunning(ped, direction);
+#else
+		bool fall = true;
+		AnimationId hitAnim;
+		switch (direction) {
+			case 1:
+				hitAnim = ANIM_STD_HIGHIMPACT_LEFT;
+				break;
+			case 2:
+				if (CGeneral::GetRandomNumber() & 1) {
+					fall = false;
+					hitAnim = ANIM_STD_HIT_BACK;
+				} else	{
+					hitAnim = ANIM_STD_HIGHIMPACT_BACK;
+				}
+				break;
+			case 3:
+				hitAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+				break;
+			default:
+				if (hitLevel == HITLEVEL_LOW) {
+					hitAnim = ANIM_STD_KO_SHOT_STOMACH;
+				} else if (CGeneral::GetRandomNumber() & 1) {
+					fall = false;
+					hitAnim = ANIM_STD_HIT_WALK;
+				} else if (CGeneral::GetRandomNumber() & 1) {
+					fall = false;
+					hitAnim = ANIM_STD_HIT_HEAD;
+				} else {
+					hitAnim = ANIM_STD_KO_SHOT_FACE;
+				}
+				break;
+		}
+		if (fall) {
+			ped->SetFall(500, hitAnim, false);
+		} else {
+			CAnimBlendAssociation *hitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), hitAnim);
+			if (!hitAssoc || hitAssoc->blendDelta < 0.0f)
+				hitAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, hitAnim, 8.0f);
+
+			hitAssoc->SetCurrentTime(0.0f);
+			hitAssoc->SetRun();
+			hitAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+		}
+#endif
+	}
+	ped->Say(SOUND_PED_DEFEND);
+}
+
+static bool
+FallsWhenHitLow(CPed *ped, uint8 direction)
+{
+#ifndef VC_PED_PORTS
+	if (direction == 2) {
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
+		return true;
+	}
+#else
+	if (direction == 2 && (!ped->IsPlayer() || ((CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f))) {
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
+		return true;
+	} else if (direction != 2 && !ped->IsPlayer() && (CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f) {
+		ped->SetFall(1000, ANIM_STD_KO_SHOT_STOMACH, false);
+		return true;
+	}
+#endif
+	return false;
+}
+
+static void
+HitStandingPed(CPed *ped, uint8 direction, uint8 hitLevel, uint8 unk)
+{
+	ped->Say(SOUND_PED_DEFEND);
+	switch (hitLevel) {
+		case HITLEVEL_GROUND:
+			ped->m_curFightMove = FIGHTMOVE_HITONFLOOR;
+			break;
+		case HITLEVEL_LOW:
+			if (FallsWhenHitLow(ped, direction))
+				return;
+			ped->m_curFightMove = FIGHTMOVE_HITBODY;
+			break;
+		case HITLEVEL_HIGH:
+			ReactToHit(ped, direction, unk, FIGHTMOVE_HITHEAD);
+			break;
+		default:
+			ReactToHit(ped, direction, unk, FIGHTMOVE_HITCHEST);
+			break;
+	}
+	StayDownWhenHit(ped);
+
+	ShowHitMove(ped);
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
 	if (m_nPedState == PED_DEAD) {
 		HitDeadPed(this, hitLevel);
 	} else if (m_nPedState == PED_FALL) {
-		if (hitLevel == HITLEVEL_GROUND && !IsPedHeadAbovePos(-0.3f)) {
-			CAnimBlendAssociation *floorHitAssoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL) ?
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f) :
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
-			FlinchOnFloor(floorHitAssoc);
-		}
+		HitFallenPed(this, hitLevel);
 	} else if (IsPedInControl()) {
 		if (IsRunningWhenHit(this)) {
-#ifndef VC_PED_PORTS
-			if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (IsPlayer() || CGeneral::GetRandomNumber() & 3) && CGeneral::GetRandomNumber() & 7) {
-				if (IsPlayer() || CGeneral::GetRandomNumber() & 3) {
-#else
-			if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (IsPlayer() || CGeneral::GetRandomNumber() & 1) && CGeneral::GetRandomNumber() & 7) {
-				if (IsPlayer() || CGeneral::GetRandomNumber() & 1) {
-#endif
-					ShowHitByGun(this, direction);
-				} else {
-					int time = CGeneral::GetRandomNumberInRange(1000, 3000);
-					SetWaitState(WAITSTATE_PLAYANIM_DUCK, &time);
-				}
-			} else {
-#ifndef VC_PED_PORTS
-				FallWhileRunning(this, direction);
-#else
-				bool fall = true;
-				AnimationId hitAnim;
-				switch (direction) {
-					case 1:
-						hitAnim = ANIM_STD_HIGHIMPACT_LEFT;
-						break;
-					case 2:
-						if (CGeneral::GetRandomNumber() & 1) {
-							fall = false;
-							hitAnim = ANIM_STD_HIT_BACK;
-						} else	{
-							hitAnim = ANIM_STD_HIGHIMPACT_BACK;
-						}
-						break;
-					case 3:
-						hitAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-						break;
-					default:
-						if (hitLevel == HITLEVEL_LOW) {
-							hitAnim = ANIM_STD_KO_SHOT_STOMACH;
-						} else if (CGeneral::GetRandomNumber() & 1) {
-							fall = false;
-							hitAnim = ANIM_STD_HIT_WALK;
-						} else if (CGeneral::GetRandomNumber() & 1) {
-							fall = false;
-							hitAnim = ANIM_STD_HIT_HEAD;
-						} else {
-							hitAnim = ANIM_STD_KO_SHOT_FACE;
-						}
-						break;
-				}
-				if (fall) {
-					SetFall(500, hitAnim, false);
-				} else {
-					CAnimBlendAssociation *hitAssoc = RpAnimBlendClumpGetAssociation(GetClump(), hitAnim);
-					if (!hitAssoc || hitAssoc->blendDelta < 0.0f)
-						hitAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, hitAnim, 8.0f);
-
-					hitAssoc->SetCurrentTime(0.0f);
-					hitAssoc->SetRun();
-					hitAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-				}
-#endif
-			}
-			Say(SOUND_PED_DEFEND);
+			HitRunningPed(this, direction, hitLevel);
 		} else {
-			Say(SOUND_PED_DEFEND);
-			switch (hitLevel) {
-				case HITLEVEL_GROUND:
-					m_curFightMove = FIGHTMOVE_HITONFLOOR;
-					break;
-				case HITLEVEL_LOW:
-#ifndef VC_PED_PORTS
-					if (direction == 2) {
-						SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
-						return;
-					}
-#else
-					if (direction == 2 && (!IsPlayer() || ((CGeneral::GetRandomNumber() & 1) && m_fHealth < 30.0f))) {
-						SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
-						return;
-					} else if (direction != 2 && !IsPlayer() && (CGeneral::GetRandomNumber() & 1) && m_fHealth < 30.0f) {
-						SetFall(1000, ANIM_STD_KO_SHOT_STOMACH, false);
-						return;
-					}	
-#endif
-					m_curFightMove = FIGHTMOVE_HITBODY;
-					break;
-				case HITLEVEL_HIGH:
-					ReactToHit(this, direction, unk, FIGHTMOVE_HITHEAD);
-					break;
-				default:
-					ReactToHit(this, direction, unk, FIGHTMOVE_HITCHEST);
-					break;
-			}
-			StayDownWhenHit(this);
-
-			ShowHitMove(this);
+			HitStandingPed(this, direction, hitLevel, unk);
 		}
 	}
 }

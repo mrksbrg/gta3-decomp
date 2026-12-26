@@ -1562,3 +1562,232 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-25,,E,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::ScanForLightsOnMap differs
 2026-12-25,,E,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-25,,P,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/PolRadioChannel.cpp:77 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/audio/PolRadioChannel.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing"
+2026-12-25,,M,CPedIK::MoveLimb,src/peds/PedIK.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedIK.cpp: CPedIK::MoveLimb differs
+2026-12-25,,E,CPedIK::LookInDirection,src/peds/PedIK.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedIK.cpp: CPedIK::LookInDirection differs
+2026-12-25,,E,CPedIK::PointGunInDirectionUsingArm,src/peds/PedIK.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,void CRecordDataForChase::SaveOrRetrieveDataForThisFrame,src/control/Record.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; FindBlipEntity is new
+2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; CRadar::DrawBlips is new; ShowBlipTrace is new
+2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; DrawEntityBlip is new
+2026-12-25,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; CRadar::DrawBlips is gone; DrawPointBlip is new
+2026-12-25,,E,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-25,,E,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,DrawEntityBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; DrawEntityBlip is gone; FindAndDrawEntityBlip is new; FindBlipEntity is gone
+2026-12-25,,P,DrawPlaceBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,DrawEntityBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; CRadar::DrawBlips is new; DrawEntityBlip is gone; FindBlipEntity is gone
+2026-12-25,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: CGameLogic::Update differs; RemovePlayerFromVehicle is new
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: ClearSurroundings is new; CGameLogic::Update differs
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: ResetCameraAndControls is new; CGameLogic::Update differs
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: IsTimeToFadeOut is new; CGameLogic::Update differs
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: CGameLogic::Update differs; CGameLogic::Update is new
+2026-12-25,,M,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: CGameLogic::Update differs
+2026-12-25,,M,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: FadeOutInTime is new; IsTimeToFadeOut is gone; CGameLogic::Update differs
+2026-12-25,,D,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: RestartLater is new; CGameLogic::Update differs
+2026-12-25,,M,CGameLogic::Update,src/control/GameLogic.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,G,RemovePlayerFromVehicle,src/control/GameLogic.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CGameLogic::Update,src/control/GameLogic.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: RestartAfterDeath is new; CGameLogic::Update differs
+2026-12-25,,E,CGameLogic::Update,src/control/GameLogic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GameLogic.cpp: CGameLogic::Update differs
+2026-12-25,,E,CPlayerInfo::Process,src/core/PlayerInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-25,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-25,,G,EnterVehicle,src/core/PlayerInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Say,src/peds/PedChat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Say,src/peds/PedChat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CFileLoader::LoadLevel,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CFileLoader::LoadLevel,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CFileLoader::LoadLevel,src/core/FileLoader.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FileLoader.cpp: CFileLoader::LoadLevel differs; LoadNamedFile is new
+2026-12-25,,E,CStreaming::LoadCdDirectory,src/core/Streaming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Streaming.cpp: CStreaming::LoadCdDirectory differs
+2026-12-25,,E,CStreaming::LoadCdDirectory,src/core/Streaming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Streaming.cpp: CStreaming::LoadCdDirectory differs
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RestoreStuffFromMem differs
+2026-12-25,,E,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp src/control/Replay.h,refused,19.44.35230,d06a7ceb3560,"src/control/Replay.cpp:1311 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/Replay.cpp with FIX_BUGS off: CReplay::RestoreWorld is new"
+2026-12-25,,D,CReplay::TriggerPlayback,src/control/Replay.cpp src/control/Replay.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::SaveReplayToHD differs; CReplay::TriggerPlayback differs; CReplay::Update differs; CReplay::Update is gone
+2026-12-25,,E,CReplay::RetrieveDetailedPedAnimation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/Replay.cpp:606 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #else. Other settings do not prove it either: config.h does not define FIX_REPLAY_BUGS"
+2026-12-25,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,cAudioManager::AddReleasingSounds,src/audio/AudioQueue.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/AudioQueue.cpp:140 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES. Other settings do not prove it either: src/audio/AudioQueue.cpp does not compile with EXTERNAL_3D_SOUND off before the change, so that setting proves nothing"
+2026-12-25,,E,cAudioManager::AddReleasingSounds,src/audio/AudioQueue.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/AudioQueue.cpp:148 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef EXTERNAL_3D_SOUND. Other settings do not prove it either: src/audio/AudioQueue.cpp does not compile with EXTERNAL_3D_SOUND off before the change, so that setting proves nothing"
+2026-12-25,,E,cAudioManager::AddReleasingSounds,src/audio/AudioQueue.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/AudioQueue.cpp:140 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES. Other settings do not prove it either: src/audio/AudioQueue.cpp does not compile with EXTERNAL_3D_SOUND off before the change, so that setting proves nothing"
+2026-12-25,,E,cAudioManager::AddReleasingSounds,src/audio/AudioQueue.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioQueue.cpp: cAudioManager::AddReleasingSounds differs; FollowEntityOfSound is new
+2026-12-25,,C,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,C,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPed.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/EmergencyPed.cpp: CEmergencyPed::MedicAI is gone; CEmergencyPed::MedicAI differs
+2026-12-25,,C,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPed.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,C,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPed.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,C,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPed.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/EmergencyPed.cpp: CEmergencyPed::MedicAI differs; CEmergencyPed::MedicAI is gone
+2026-12-25,,C,CEmergencyPed::FiremanAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPed.h,refused,19.44.35230,d06a7ceb3560,"src/peds/EmergencyPed.cpp:127 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: not the same code in src/peds/EmergencyPed.cpp with FIX_BUGS off: CEmergencyPed::StopPuttingOutFires is new"
+2026-12-25,,C,CRecordDataForChase::SaveOrRetrieveCarPositions,src/control/Record.cpp src/control/Record.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Record.cpp: CRecordDataForChase::SaveOrRetrieveCarPositions differs; CRecordDataForChase::SaveOrRetrieveCarPositions is new; CRecordDataForChase::SaveOrRetrieveCarPositions is gone
+2026-12-25,,C,CRecordDataForChase::SaveOrRetrieveCarPositions,src/control/Record.cpp src/control/Record.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Record.cpp: CRecordDataForChase::SaveOrRetrieveCarPositions is gone; CRecordDataForChase::SaveOrRetrieveCarPositions differs
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: PlaceNewVehicle is new; CSceneEdit::ProcessCommand differs; CPlaceable::SetOrientation is gone
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CSceneEdit::ProcessCommand,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: PlaceNewActor is new; CSceneEdit::ProcessCommand differs
+2026-12-25,,D,PlaceNewVehicle,src/control/SceneEdit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/SceneEdit.cpp: ChooseModelId is new; PlaceNewActor differs; PlaceNewVehicle differs
+2026-12-25,,E,CCopPed::ClearPursuit,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,LoadINIControllerSettings,src/core/re3.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CommandLineToArgv,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/win.cpp: CommandLineToArgv differs
+2026-12-25,,E,CommandLineToArgv,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/win.cpp: CommandLineToArgv differs
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:804 is in a function that changed, and the code of this build may have moved past it: #ifdef REPLAY_HARNESS. Other settings do not prove it either: not the same code in src/skel/win/win.cpp with PS2_MENU on: PlayGameFrame is new; WinMain differs"
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:869 is in a function that changed, and the code of this build may have moved past it: #ifdef REPLAY_HARNESS. Other settings do not prove it either: src/skel/win/win.cpp does not compile with PS2_MENU on after the change: C:\PROGRAM FILES (X86)\WINDOWS KITS\10\INCLUDE\10.0.26100.0\ucrt\time.h(2235,7): note: see declaration of 'CMenuManager'"
+2026-12-25,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,DrawEntityBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,DrawPlaceBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs; CRadar::DrawBlips is gone; FindAndDrawEntityBlip is new
+2026-12-25,,E,Idle,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp:949 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef SCREEN_DROPLETS. Other settings do not prove it either: 1023 combinations of ASPECT_RATIO_SCALE, EXTENDED_PIPELINES, FIX_BUGS, GTA_PC, NEW_RENDERER, PS2_MENU, PS2_SAVE_DIALOG, REPLAY_HARNESS, RW_GL3, SCREEN_DROPLETS: more than 32"
+2026-12-25,,E,Idle,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp:965 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #else. Other settings do not prove it either: 511 combinations of ASPECT_RATIO_SCALE, EXTENDED_PIPELINES, FIX_BUGS, GTA_PC, NEW_RENDERER, PS2_MENU, PS2_SAVE_DIALOG, REPLAY_HARNESS, RW_GL3: more than 32"
+2026-12-25,,E,Idle,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,Idle,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,Idle,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,DoRWStuffStartOfFrame,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp:222 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: not the same code in src/core/main.cpp with ASPECT_RATIO_SCALE off: DoRWStuffStartOfFrame differs; DoRWStuffStartOfFrame_Horizon differs; SetGameCamera is new; TheModelViewer differs"
+2026-12-25,,E,DisplayGameDebugText,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,DisplayGameDebugText,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp:741 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS. Other settings do not prove it either: 262143 combinations of AUDIO_MSS, AUDIO_OAL, DEBUG, DRAW_GAME_VERSION_TEXT, FINAL, FIX_BUGS, MASTER, RWLIBS, RW_D3D9, RW_GL3, USE_OUR_VERSIONING, _DEBUG, _WIN32, _WIN64, __APPLE__, __FreeBSD__, __LP64__, __linux__: more than 32"
+2026-12-25,,E,DisplayGameDebugText,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp:740 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS. Other settings do not prove it either: 262143 combinations of AUDIO_MSS, AUDIO_OAL, DEBUG, DRAW_GAME_VERSION_TEXT, FINAL, FIX_BUGS, MASTER, RWLIBS, RW_D3D9, RW_GL3, USE_OUR_VERSIONING, _DEBUG, _WIN32, _WIN64, __APPLE__, __FreeBSD__, __LP64__, __linux__: more than 32"
+2026-12-25,,E,DoFade,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,CWorld::ClearScanCodes,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CGame::InitialiseOnceAfterRW,src/core/Game.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Game.cpp:377 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #if GTA_VERSION > GTA3_PS2_160. Other settings do not prove it either: config.h does not define AUDIO_OAL"
+2026-12-25,,P,CGame::InitialiseOnceAfterRW,src/core/Game.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,LightGround,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::DisplayActualLight differs
+2026-12-25,,E,MarkPedCrossing,src/control/TrafficLights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,MarkLightDirection,src/control/TrafficLights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::ScanForLightsOnMap differs
+2026-12-25,,E,ProcessKillCommand,src/control/SceneEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CFireManager::FindFurthestFire_NeverMindFireMen,src/core/Fire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFireManager::FindFurthestFire_NeverMindFireMen differs
+2026-12-25,,E,CBridge::Update,src/control/Bridge.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CBridge::Update,src/control/Bridge.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CBridge::Update,src/control/Bridge.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-25,,P,CTrafficLights::DisplayActualLight,src/control/TrafficLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/TrafficLights.cpp: CTrafficLights::DisplayActualLight differs; RegisterLightCorona is gone
+2026-12-25,,P,CStreaming::RemoveAllUnusedModels,src/core/Streaming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Streaming.cpp: CStreaming::RemoveAllUnusedModels differs
+2026-12-25,,E,CStreaming::MakeSpaceFor,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,WaitForAccident,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::ProcessControl,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::FiremanAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::FiremanAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CStreaming::Update,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,WaitForAccident,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,LeaveOrDriveAmbulance,src/peds/EmergencyPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/EmergencyPed.cpp: CEmergencyPed::MedicAI differs; CEmergencyPed::MedicAI is gone
+2026-12-25,,E,CEmergencyPed::ProcessControl,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CEmergencyPed::FiremanAI,src/peds/EmergencyPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:521 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_nRoadblockNode != -1) {. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:535 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,E,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CivilianPed.cpp:142 is a preprocessor line or switched off in this build, so the comparison cannot see the change: dontGoToPhone = true;. Other settings do not prove it either: src/peds/CivilianPed.cpp does not compile with PEDS_REPORT_CRIMES_ON_PHONE on after the change: C:\PROGRAM FILES (X86)\WINDOWS KITS\10\INCLUDE\10.0.26100.0\ucrt\ctype.h(2105,4): error C2065: 'dontGoToPhone': undeclared identifier"
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: CPed::ScanForInterestingStuff differs
+2026-12-25,,P,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPhysics.cpp: CPed::ProcessEntityCollision differs
+2026-12-25,,P,GoAfterCarJacker,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: CPed::PedSetOutCarCB differs; CPed::PedSetOutCarCB is new
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: LeaveVehicle is new; CPed::PedSetOutCarCB differs; CPed::PedSetOutCarCB is gone
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: ChooseWhatToDoOutside is new; CGeneral::GetRandomNumberInRange is gone; CPed::PedSetOutCarCB differs; CPed::PedSetOutCarCB is gone
+2026-12-25,,E,CPed::PedSetDraggedOutCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInCar.cpp:297 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/PedInCar.cpp with VC_PED_PORTS on: CPed::PedSetDraggedOutCarCB differs"
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedProcess.cpp:77 is in a function that changed, and the code of this build may have moved past it: #ifndef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/PedProcess.cpp with FIX_BUGS off: CPed::ProcessControl differs"
+2026-12-25,,D,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedProcess.cpp:448 is a preprocessor line or switched off in this build, so the comparison cannot see the change: eWeaponType weaponType = GetWeapon()->m_eWeaponType;. Other settings do not prove it either: not the same code in src/peds/PedProcess.cpp with FIX_BUGS off: CPed::ProcessControl differs"
+2026-12-25,,E,CPed::PedSetDraggedOutCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::MoveHeadToLook,src/peds/PedHead.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::CalculateNewVelocity,src/peds/PedMove.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,D,GetPaceToSeek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::BuildPedLists,src/peds/PedNearby.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetEvasiveStep,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::~CPed,src/peds/Ped.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Ped.cpp: ??_C@_0BD@FOGLBPIO@RemoveFromNearPeds@ is new; ??_C@_0FE@GMFLGEPH@j?5?$DN?$DN?5ARRAY_SIZE?$CIped?9?$DOm_nearPeds@ is new; ??_C@_0FH@NEMBEDEM@j?5?$DN?$DN?5ARRAY_SIZE?$CIm_nearPeds?$CJ?5?9?51@ is gone; CPed::~CPed differs
+2026-12-25,,E,CPed::RestorePreviousState,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::InTheAir,src/peds/PedFall.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFall.cpp: CPed::InTheAir differs
+2026-12-25,,E,CPed::~CPed,src/peds/Ped.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Ped.cpp: ??_C@_0BD@FOGLBPIO@RemoveFromNearPeds@ is new; ??_C@_0FH@NEMBEDEM@j?5?$DN?$DN?5ARRAY_SIZE?$CIm_nearPeds?$CJ?5?9?51@ is gone; ??_C@_0FM@DHGFOHMP@j?5?$DN?$DN?5ARRAY_SIZE?$CIped?9?$DOm_nearPeds@ is new; CPed::~CPed differs
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: CPed::PedSetInCarCB differs
+2026-12-25,,E,CPed::SetGetUp,src/peds/PedFall.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFall.cpp: CEntity::GetClump is gone; PlayGetUpAnim is new; CPed::SetGetUp differs; CPed::SetGetUp is gone
+2026-12-25,,E,CPed::MoveHeadToLook,src/peds/PedHead.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHead.cpp: CPed::MoveHeadToLook differs
+2026-12-25,,E,CPedIK::PointGunInDirectionUsingArm,src/peds/PedIK.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CRunningScript::LogBeforeProcessingCommand,src/control/ScriptDebug.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/ScriptDebug.cpp:1313 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/control/ScriptDebug.cpp does not compile with USE_ADVANCED_SCRIPT_DEBUG_OUTPUT on after the change: C:\gta3-temp\cache\gta3-decomp\identical\ROOT\SRC\CORE\common.h(7087,10): error C2065: 'commandInfo': undeclared identifier"
+2026-12-25,,E,CRunningScript::LogAfterProcessingCommand,src/control/ScriptDebug.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/ScriptDebug.cpp:1351 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/control/ScriptDebug.cpp does not compile with USE_ADVANCED_SCRIPT_DEBUG_OUTPUT on after the change: C:\gta3-temp\cache\gta3-decomp\identical\ROOT\SRC\CORE\common.h(7113,131): error C2065: 'commandInfo': undeclared identifier"
+2026-12-25,,E,CRunningScript::LogAfterProcessingCommand,src/control/ScriptDebug.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/ScriptDebug.cpp:1351 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/control/ScriptDebug.cpp does not compile with USE_ADVANCED_SCRIPT_DEBUG_OUTPUT on after the change: C:\gta3-temp\cache\gta3-decomp\identical\ROOT\SRC\CORE\common.h(7111,23): error C2065: 'commandInfo': undeclared identifier"
+2026-12-25,,E,CReplay::RetrieveDetailedPedAnimation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/Replay.cpp:616 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #else. Other settings do not prove it either: config.h does not define FIX_REPLAY_BUGS"
+2026-12-25,,E,CStreaming::Update,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CRecordDataForChase::PlaceCarsBeforeRecording,src/control/Record.cpp src/control/Record.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::Avoid,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::SetGetUp,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::AimGun,src/peds/PedCarriedWeapons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,GoBackToPoliceCar,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:541 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:547 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,E,CRecordDataForGame::CalcGameChecksum,src/control/Record.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CRunningScript::LogBeforeProcessingCommand,src/control/ScriptDebug.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/ScriptDebug.cpp:1313 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/control/ScriptDebug.cpp does not compile with USE_ADVANCED_SCRIPT_DEBUG_OUTPUT on after the change: C:\gta3-temp\cache\gta3-decomp\identical\ROOT\SRC\CORE\common.h(7087,10): error C2065: 'commandInfo': undeclared identifier"
+2026-12-25,,E,CRunningScript::LogAfterProcessingCommand,src/control/ScriptDebug.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/ScriptDebug.cpp:1351 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/control/ScriptDebug.cpp does not compile with USE_ADVANCED_SCRIPT_DEBUG_OUTPUT on after the change: C:\gta3-temp\cache\gta3-decomp\identical\ROOT\SRC\CORE\common.h(7113,131): error C2065: 'commandInfo': undeclared identifier"
+2026-12-25,,E,CRunningScript::LogAfterProcessingCommand,src/control/ScriptDebug.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/ScriptDebug.cpp:1351 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/control/ScriptDebug.cpp does not compile with USE_ADVANCED_SCRIPT_DEBUG_OUTPUT on after the change: C:\gta3-temp\cache\gta3-decomp\identical\ROOT\SRC\CORE\common.h(7111,23): error C2065: 'commandInfo': undeclared identifier"
+2026-12-25,,E,CReplay::RetrieveDetailedPedAnimation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/Replay.cpp:616 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #else. Other settings do not prove it either: config.h does not define FIX_REPLAY_BUGS"
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInCar.cpp: LeaveVehicle is new; CPed::PedSetOutCarCB differs; CPed::PedSetOutCarCB is gone
+2026-12-25,,D,CDarkel::RegisterCarBlownUpByPlayer,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,"src/control/Darkel.cpp:235 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/Darkel.cpp with FIX_BUGS off: CDarkel::IsModelToKill is new"
+2026-12-25,,E,CDarkel::DrawMessages,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::DrawMessages differs
+2026-12-25,,D,CDarkel::ResetOnPlayerDeath,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::ResetOnPlayerDeath is gone; CDarkel::Update differs; CDarkel::Update is new; CDarkel::ResetOnPlayerDeath differs
+2026-12-25,,D,CDarkel::RegisterCarBlownUpByPlayer,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,"src/control/Darkel.cpp:235 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/Darkel.cpp with FIX_BUGS off: CDarkel::IsModelToKill is new"
+2026-12-25,,E,CDarkel::DrawMessages,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::DrawMessages differs
+2026-12-25,,D,CDarkel::ResetOnPlayerDeath,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::ResetOnPlayerDeath is gone; CDarkel::Update differs; CDarkel::Update is new; CDarkel::ResetOnPlayerDeath differs
+2026-12-25,,C,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,"src/control/Pickups.cpp:317 is in a function that changed, and the code of this build may have moved past it: #ifdef MONEY_MESSAGES. Other settings do not prove it either: not the same code in src/control/Pickups.cpp with MONEY_MESSAGES on: CPickup::BuyInShop is new"
+2026-12-25,,C,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs
+2026-12-25,,C,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,"src/control/Pickups.cpp:256 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/Pickups.cpp with MONEY_MESSAGES on: CPickup::ArmNauticalMine is new"
+2026-12-25,,C,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,"src/control/Pickups.cpp:364 is in a function that changed, and the code of this build may have moved past it: #ifdef MONEY_MESSAGES. Other settings do not prove it either: not the same code in src/control/Pickups.cpp with MONEY_MESSAGES on: CPickup::FloatPackage is new"
+2026-12-25,,C,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,"src/control/Pickups.cpp:376 is in a function that changed, and the code of this build may have moved past it: #ifdef MONEY_MESSAGES. Other settings do not prove it either: not the same code in src/control/Pickups.cpp with MONEY_MESSAGES on: CPickup::DropPackageInWater is new"
+2026-12-25,,C,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,"src/control/Pickups.cpp:382 is in a function that changed, and the code of this build may have moved past it: #ifdef MONEY_MESSAGES. Other settings do not prove it either: not the same code in src/control/Pickups.cpp with MONEY_MESSAGES on: CPickup::TakeCollectable is new"
+2026-12-25,,P,CPed::Idle,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::Idle,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SetSolicit,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,DriveOffOnPatrol,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,ArrestOrGiveUp,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:553 is in a function that changed, and the code of this build may have moved past it: #ifdef VC_PED_PORTS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with VC_PED_PORTS on: CCopPed::CopAI differs"
+2026-12-25,,P,EnterOrJackCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,ChooseEvasiveStep,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::CanPedDriveOff,src/peds/PedRadio.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::Seek,src/peds/PedSeek.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,LeaveVehicle,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SetFall,src/peds/PedFall.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::PlayFootSteps,src/peds/PedFootsteps.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedFootsteps.cpp:128 is in a function that changed, and the code of this build may have moved past it: #ifdef GTA_PS2_STUFF. Other settings do not prove it either: not the same code in src/peds/PedFootsteps.cpp with PC_PARTICLE on: CPed::PlayFootSteps differs"
+2026-12-25,,P,CPed::Render,src/peds/PedRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPed::SetSolicit,src/peds/Ped.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,CPad::UpdatePads,src/core/Pad.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Pad.cpp, line 464 uses IsControllerPutAside under other #if conditions than line 418 defines it"
+2026-12-25,,E,CPed::PedSetInCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CPed::PedSetOutCarCB,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CRunningScript::LogBeforeProcessingCommand,src/control/ScriptDebug.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/ScriptDebug.cpp:1313 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/control/ScriptDebug.cpp does not compile with USE_ADVANCED_SCRIPT_DEBUG_OUTPUT on after the change: C:\gta3-temp\cache\gta3-decomp\identical\ROOT\SRC\CORE\common.h(7087,10): error C2065: 'commandInfo': undeclared identifier"
+2026-12-25,,E,CReplay::RetrieveDetailedPedAnimation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/Replay.cpp:616 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #else. Other settings do not prove it either: config.h does not define FIX_REPLAY_BUGS"
+2026-12-25,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CivilianPed.cpp: CCivilianPed::CivilianAI differs; CCivilianPed::CivilianAI is new; FleeOrFight is new
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CivilianPed.cpp:212 is a preprocessor line or switched off in this build, so the comparison cannot see the change: int32 eventId = CheckForPlayerCrimes((CPed*)m_pEventEntity);. Other settings do not prove it either: not the same code in src/peds/CivilianPed.cpp with PEDS_REPORT_CRIMES_ON_PHONE on: CCivilianPed::CivilianAI differs; CCivilianPed::CivilianAI is new; ReactToDeadPed is new"
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CivilianPed.cpp: CCivilianPed::ProcessControl differs; CCivilianPed::ProcessControl is gone; RideInParkedCar is new
+2026-12-25,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CivilianPed.cpp:242 is a preprocessor line or switched off in this build, so the comparison cannot see the change: bool youShouldRunEventually = false;. Other settings do not prove it either: src/peds/CivilianPed.cpp does not compile with PEDS_REPORT_CRIMES_ON_PHONE on after the change: C:\PROGRAM FILES (X86)\WINDOWS KITS\10\INCLUDE\10.0.26100.0\ucrt\ctype.h(2182,4): error C2065: 'dontGoToPhone': undeclared identifier"
+2026-12-25,,P,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,

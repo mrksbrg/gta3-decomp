@@ -443,11 +443,34 @@ PassOnMission(CPed *ped, CPed *collideWith, int &waitTime)
 	}
 }
 
+static void
+TurnAwayOrPunch(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heIsMissionChar)
+{
+	if (ped->m_pedStats != collideWith->m_pedStats) {
+
+		if (collideWith->m_pedStats->m_fear <= 100 - ped->m_pedStats->m_temper
+#ifdef VC_PED_PORTS
+			|| collideWith->IsPlayer() || CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer
+#endif						
+			) {
+
+			TurnAwayFromPed(ped, collideWith, posDiff);
+		} else {
+			ped->SetLookFlag(collideWith, false);
+			ped->TurnBody();
+			CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_PARTIAL_PUNCH, 8.0f);
+			animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+#ifdef VC_PED_PORTS
+			ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 2000;
+#endif
+			PunchWhoIsInTheWay(collideWith, posDiff, heIsMissionChar);
+		}
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
-	CAnimBlendAssociation *animAssoc;
-
 	bool weAreMissionChar = CharCreatedBy == MISSION_CHAR;
 	bool heIsMissionChar = collideWith->CharCreatedBy == MISSION_CHAR;
 	CVector posDiff = collideWith->GetPosition() - GetPosition();
@@ -496,26 +519,7 @@ CPed::CollideWithPed(CPed *collideWith)
 					MakeRoomIfSeen(this, collideWith, heLooksToUs);
 				} else if (weDontLookToHim && IsPedInControl()) {
 
-					if (m_pedStats != collideWith->m_pedStats) {
-
-						if (collideWith->m_pedStats->m_fear <= 100 - m_pedStats->m_temper
-#ifdef VC_PED_PORTS
-							|| collideWith->IsPlayer() || CTimer::GetTimeInMilliseconds() < m_nPedStateTimer
-#endif						
-							) {
-
-							TurnAwayFromPed(this, collideWith, posDiff);
-						} else {
-							SetLookFlag(collideWith, false);
-							TurnBody();
-							animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_PARTIAL_PUNCH, 8.0f);
-							animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-#ifdef VC_PED_PORTS
-							m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 2000;
-#endif
-							PunchWhoIsInTheWay(collideWith, posDiff, heIsMissionChar);
-						}
-					}
+					TurnAwayOrPunch(this, collideWith, posDiff, heIsMissionChar);
 				}
 			}
 		} else if (collideWith->m_pedStats->m_defendWeakness <= 1.5f || heIsMissionChar

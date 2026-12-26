@@ -37,6 +37,19 @@
 CPed *gapTempPedList[50];
 uint16 gnNumTempPedList;
 
+#ifdef FIX_BUGS
+static void
+MakeRoomInTempPedList(CPed *ped)
+{
+	if( gnNumTempPedList == ARRAY_SIZE(gapTempPedList) - 1 )
+	{
+		gapTempPedList[gnNumTempPedList] = nil;
+		ped->SortPeds(gapTempPedList, 0, gnNumTempPedList - 1);
+		gnNumTempPedList = ARRAY_SIZE(ped->m_nearPeds);
+	}
+}
+#endif
+
 void
 CPed::BuildPedLists(void)
 {
@@ -62,12 +75,7 @@ CPed::BuildPedLists(void)
 #ifdef FIX_BUGS
 							// If the gap ped list is full, sort it and truncate it
 							// before pushing more unsorted peds
-							if( gnNumTempPedList == ARRAY_SIZE(gapTempPedList) - 1 )
-							{
-								gapTempPedList[gnNumTempPedList] = nil;
-								SortPeds(gapTempPedList, 0, gnNumTempPedList - 1);
-								gnNumTempPedList = ARRAY_SIZE(m_nearPeds);
-							}
+							MakeRoomInTempPedList(this);
 #endif
 
 							gapTempPedList[gnNumTempPedList] = ped;

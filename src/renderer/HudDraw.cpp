@@ -986,6 +986,49 @@ DrawThirdPersonSight(CRect &rect, float f3rdX, float f3rdY, float size)
 }
 #endif
 
+static void
+DrawRectanglesOfScript(void)
+{
+	for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroRectangles); i++) {
+		intro_script_rectangle &IntroRect = CTheScripts::IntroRectangles[i];
+
+		// Yeah, top and bottom changed place. R* vision
+		if (IntroRect.m_bIsUsed && IntroRect.m_bBeforeFade) {
+			if (IntroRect.m_nTextureId >= 0) {
+				CRect rect (
+					IntroRect.m_sRect.left,
+					IntroRect.m_sRect.bottom,
+					IntroRect.m_sRect.right,
+					IntroRect.m_sRect.top );
+
+				CTheScripts::ScriptSprites[IntroRect.m_nTextureId].Draw(rect, IntroRect.m_sColor);
+			}
+			else {
+				FillIntroRectangle(IntroRect);
+			}
+		}
+	}
+}
+
+static bool
+AimsHeldWeapon(int32 Mode)
+{
+	return Mode == CCam::MODE_SNIPER || Mode == CCam::MODE_ROCKETLAUNCHER || Mode == CCam::MODE_M16_1STPERSON;
+}
+
+#ifdef GTA_PC
+static void
+DrawSightForWeapon(CRect &rect, float x, float y, int32 WeaponType)
+{
+	if (FindPlayerPed() && WeaponType == WEAPONTYPE_M16) {
+		DrawThirdPersonSight(rect, x, y, 0.6f);
+	}
+	else {
+		DrawThirdPersonSight(rect, x, y, 0.4f);
+	}
+}
+#endif
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1006,7 +1049,7 @@ void CHud::Draw()
 		int32 WeaponType = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_eWeaponType;
 		int32 Mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 
-		if (Mode == CCam::MODE_SNIPER || Mode == CCam::MODE_ROCKETLAUNCHER || Mode == CCam::MODE_M16_1STPERSON
+		if (AimsHeldWeapon(Mode)
 #ifdef GTA_PC
 			|| Mode == CCam::MODE_HELICANNON_1STPERSON
 #endif
@@ -1041,12 +1084,7 @@ void CHud::Draw()
 #ifdef ASPECT_RATIO_SCALE
 				f3rdY -= SCREEN_SCALE_Y(2.0f);
 #endif
-				if (FindPlayerPed() && WeaponType == WEAPONTYPE_M16) {
-					DrawThirdPersonSight(rect, f3rdX, f3rdY, 0.6f);
-				}
-				else {
-					DrawThirdPersonSight(rect, f3rdX, f3rdY, 0.4f);
-				}
+				DrawSightForWeapon(rect, f3rdX, f3rdY, WeaponType);
 			}
 			else
 #endif
@@ -1337,25 +1375,7 @@ void CHud::Draw()
 #endif
 			}
 		}
-		for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroRectangles); i++) {
-			intro_script_rectangle &IntroRect = CTheScripts::IntroRectangles[i];
-
-			// Yeah, top and bottom changed place. R* vision
-			if (IntroRect.m_bIsUsed && IntroRect.m_bBeforeFade) {
-				if (IntroRect.m_nTextureId >= 0) {
-					CRect rect (
-						IntroRect.m_sRect.left,
-						IntroRect.m_sRect.bottom,
-						IntroRect.m_sRect.right,
-						IntroRect.m_sRect.top );
-
-					CTheScripts::ScriptSprites[IntroRect.m_nTextureId].Draw(rect, IntroRect.m_sColor);
-				}
-				else {
-					FillIntroRectangle(IntroRect);
-				}
-			}
-		}
+		DrawRectanglesOfScript();
 
 		/*
 			DrawSubtitles

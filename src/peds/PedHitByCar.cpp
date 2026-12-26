@@ -285,6 +285,42 @@ FindSpeedToReachTop(CPed *ped, CVehicle *car, CColModel *vehColModel)
 	return (carHighestZ - ped->GetPosition().z) / (carLength / car->m_vecMoveSpeed.Magnitude());
 }
 
+#ifdef VC_PED_PORTS
+static void
+AngerGangOfVictim(CPed *ped, CVehicle *car)
+{
+	if (ped->IsGangMember()) {
+		CPed *driver = car->pDriver;
+		if (driver && driver->IsPlayer()
+#ifdef FIX_BUGS
+			&& (ped->CharCreatedBy != MISSION_CHAR || ped->bRespondsToThreats) && (!ped->m_leader || ped->m_leader != driver)
+#endif
+			) {
+			ped->RegisterThreatWithGangPeds(driver);
+		}
+	}
+}
+#endif
+
+static PedNode
+FindArmHitByCar(float carRightAndDistDotProd)
+{
+	if (carRightAndDistDotProd <= 0.0f)
+		return PED_UPPERARML;
+	else
+		return PED_UPPERARMR;
+}
+
+static bool
+RidesOnVehicle(CPed *ped)
+{
+	if (ped->m_pCurSurface) {
+		if (IsCarriedByVehicle(ped))
+			return true;
+	}
+	return false;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -303,10 +339,8 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 	if (m_nPedState == PED_DEAD)
 		return;
 
-	if (m_pCurSurface) {
-		if (IsCarriedByVehicle(this))
-			return;
-	}
+	if (RidesOnVehicle(this))
+		return;
 
 	CVector distVec = GetPosition() - car->GetPosition();
 
@@ -331,10 +365,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 			if (0.99f * vehColModel->boundingBox.max.x < Abs(carRightAndDistDotProd)) {
 
 				// We're at the right of the car
-				if (carRightAndDistDotProd <= 0.0f)
-					nodeToDamage = PED_UPPERARML;
-				else
-					nodeToDamage = PED_UPPERARMR;
+				nodeToDamage = FindArmHitByCar(carRightAndDistDotProd);
 
 				if (Abs(DotProduct(distVec, car->GetForward())) < 0.85f * vehColModel->boundingBox.max.y) {
 					killMethod = WEAPONTYPE_RUNOVERBYCAR;
@@ -396,15 +427,6 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 #ifdef VC_PED_PORTS
 	// Killing gang members with car wasn't triggering a fight, until now... Taken from VC.
-	if (IsGangMember()) {
-		CPed *driver = car->pDriver;
-		if (driver && driver->IsPlayer()
-#ifdef FIX_BUGS
-			&& (CharCreatedBy != MISSION_CHAR || bRespondsToThreats) && (!m_leader || m_leader != driver)
-#endif
-			) {
-			RegisterThreatWithGangPeds(driver);
-		}
-	}
+	AngerGangOfVictim(this, car);
 #endif
 }

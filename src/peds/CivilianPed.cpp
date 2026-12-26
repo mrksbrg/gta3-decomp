@@ -132,6 +132,93 @@ FleeFromGun(CCivilianPed *civilian, float threatDistSqr)
 	}
 }
 
+static void
+FleeCarefully(CCivilianPed *civilian, float threatDistSqr)
+{
+	civilian->SetFindPathAndFlee(civilian->m_threatEntity, 5000);
+	if (threatDistSqr < sq(20.0f)) {
+		civilian->SetMoveState(PEDMOVE_RUN);
+		civilian->Say(SOUND_PED_FLEE_SPRINT);
+	} else {
+		civilian->SetMoveState(PEDMOVE_WALK);
+	}
+}
+
+static void
+FleeOrFight(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
+{
+	if (civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear) {
+		FleeOrReport(civilian, threatPed, threatDistSqr);
+	} else if (civilian->m_objective != OBJECTIVE_NONE || civilian->GetWeapon()->IsTypeMelee()) {
+		FleeCarefully(civilian, threatDistSqr);
+	} else if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0)  {
+		civilian->SetFindPathAndFlee(civilian->m_threatEntity, 5000);
+		if (threatDistSqr < sq(10.0f)) {
+			civilian->SetMoveState(PEDMOVE_RUN);
+		} else {
+			civilian->SetMoveState(PEDMOVE_WALK);
+		}
+	} else {
+		civilian->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, civilian->m_threatEntity);
+	}
+}
+
+static void
+ReactToGun(CCivilianPed *civilian)
+{
+	CPed *threatPed = (CPed*)civilian->m_threatEntity;
+	float threatDistSqr = (civilian->m_threatEntity->GetPosition() - civilian->GetPosition()).MagnitudeSqr2D();
+	if (civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness) {
+		FleeOrFight(civilian, threatPed, threatDistSqr);
+	} else {
+		FleeFromGun(civilian, threatDistSqr);
+	}
+	civilian->SetLookFlag(civilian->m_threatEntity, false);
+	civilian->SetLookTimer(500);
+}
+
+static void
+ReactToDeadPed(CCivilianPed *civilian)
+{
+	float eventDistSqr = (civilian->m_pEventEntity->GetPosition() - civilian->GetPosition()).MagnitudeSqr2D();
+	if (civilian->IsGangMember() && civilian->m_nPedType == ((CPed*)civilian->m_pEventEntity)->m_nPedType) {
+		if (eventDistSqr < sq(5.0f)) {
+			civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 2000);
+			civilian->SetMoveState(PEDMOVE_RUN);
+		}
+	} else if (civilian->IsGangMember() || eventDistSqr > sq(5.0f)) {
+		bool investigateDeadPed = true;
+		CEntity *killerOfDeadPed = ((CPed*)civilian->m_pEventEntity)->m_threatEntity;
+		if (killerOfDeadPed && killerOfDeadPed->IsPed()) {
+			CVector killerPos = killerOfDeadPed->GetPosition();
+			CVector deadPedPos = civilian->m_pEventEntity->GetPosition();
+			if (CVector2D(killerPos - deadPedPos).MagnitudeSqr() < sq(10.0f))
+				investigateDeadPed = false;
+		}
+
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+		int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
+		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
+		if (civilian->IsGangMember() || !eligibleToReport || !civilian->RunToReportCrime(crime))
+#endif
+		if (investigateDeadPed)
+			civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
+
+	} else {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+		int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
+		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
+		if(!eligibleToReport || !civilian->RunToReportCrime(crime))
+#endif
+		{
+			civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 5000);
+			civilian->SetMoveState(PEDMOVE_RUN);
+		}
+	}
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -145,72 +232,9 @@ CCivilianPed::CivilianAI(void)
 		if (!m_threatEntity || !m_threatEntity->IsPed())
 			return;
 
-		CPed *threatPed = (CPed*)m_threatEntity;
-		float threatDistSqr = (m_threatEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
-		if (m_pedStats->m_fear <= m_pedStats->m_lawfulness) {
-			if (m_pedStats->m_temper <= m_pedStats->m_fear) {
-				FleeOrReport(this, threatPed, threatDistSqr);
-			} else if (m_objective != OBJECTIVE_NONE || GetWeapon()->IsTypeMelee()) {
-				SetFindPathAndFlee(m_threatEntity, 5000);
-				if (threatDistSqr < sq(20.0f)) {
-					SetMoveState(PEDMOVE_RUN);
-					Say(SOUND_PED_FLEE_SPRINT);
-				} else {
-					SetMoveState(PEDMOVE_WALK);
-				}
-			} else if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0)  {
-				SetFindPathAndFlee(m_threatEntity, 5000);
-				if (threatDistSqr < sq(10.0f)) {
-					SetMoveState(PEDMOVE_RUN);
-				} else {
-					SetMoveState(PEDMOVE_WALK);
-				}
-			} else {
-				SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-			}
-		} else {
-			FleeFromGun(this, threatDistSqr);
-		}
-		SetLookFlag(m_threatEntity, false);
-		SetLookTimer(500);
+		ReactToGun(this);
 	} else if (closestThreatFlag == PED_FLAG_DEADPEDS) {
-		float eventDistSqr = (m_pEventEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
-		if (IsGangMember() && m_nPedType == ((CPed*)m_pEventEntity)->m_nPedType) {
-			if (eventDistSqr < sq(5.0f)) {
-				SetFindPathAndFlee(m_pEventEntity, 2000);
-				SetMoveState(PEDMOVE_RUN);
-			}
-		} else if (IsGangMember() || eventDistSqr > sq(5.0f)) {
-			bool investigateDeadPed = true;
-			CEntity *killerOfDeadPed = ((CPed*)m_pEventEntity)->m_threatEntity;
-			if (killerOfDeadPed && killerOfDeadPed->IsPed()) {
-				CVector killerPos = killerOfDeadPed->GetPosition();
-				CVector deadPedPos = m_pEventEntity->GetPosition();
-				if (CVector2D(killerPos - deadPedPos).MagnitudeSqr() < sq(10.0f))
-					investigateDeadPed = false;
-			}
-
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-			int32 eventId = CheckForPlayerCrimes((CPed*)m_pEventEntity);
-			eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-			bool eligibleToReport = crime != CRIME_NONE && m_pedStats->m_fear <= m_pedStats->m_lawfulness && m_pedStats->m_temper <= m_pedStats->m_fear;
-			if (IsGangMember() || !eligibleToReport || !RunToReportCrime(crime))
-#endif
-			if (investigateDeadPed)
-				SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
-
-		} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-			int32 eventId = CheckForPlayerCrimes((CPed*)m_pEventEntity);
-			eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-			bool eligibleToReport = crime != CRIME_NONE && m_pedStats->m_fear <= m_pedStats->m_lawfulness && m_pedStats->m_temper <= m_pedStats->m_fear;
-			if(!eligibleToReport || !RunToReportCrime(crime))
-#endif
-			{
-				SetFindPathAndFlee(m_pEventEntity, 5000);
-				SetMoveState(PEDMOVE_RUN);
-			}
-		}
+		ReactToDeadPed(this);
 	} else if (closestThreatFlag == PED_FLAG_EXPLOSION) {
 		ReactToExplosion(this);
 	} else {
@@ -334,6 +358,96 @@ StandWithNearPeds(CCivilianPed *civilian)
 	}
 }
 
+static void
+ArriveAtSeekPosition(CCivilianPed *civilian)
+{
+	if ((civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA) && civilian->m_pNextPathNode) {
+		civilian->m_pNextPathNode = nil;
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	} else if (civilian->bRunningToPhone && civilian->m_objective < OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE) {
+		if (crimeReporters[civilian->m_phoneId] != civilian) {
+			civilian->RestorePreviousState();
+			civilian->m_phoneId = -1;
+			civilian->bRunningToPhone = false;
+		} else {
+			civilian->m_facePhoneStart = true;
+			civilian->SetPedState(PED_FACE_PHONE);
+		}
+#else
+	} else if (civilian->bRunningToPhone) {
+		if (gPhoneInfo.m_aPhones[civilian->m_phoneId].m_nState != PHONE_STATE_FREE) {
+			civilian->RestorePreviousState();
+			civilian->m_phoneId = -1;
+		} else {
+			gPhoneInfo.m_aPhones[civilian->m_phoneId].m_nState = PHONE_STATE_REPORTING_CRIME;
+			civilian->SetPedState(PED_FACE_PHONE);
+		}
+#endif
+	} else if (civilian->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS && civilian->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+		if (civilian->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
+			FollowInFormation(civilian);
+		} else if (civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
+			&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
+			civilian->SetMoveState(civilian->m_pedInObjective->m_nMoveState);
+		} else if (civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA) {
+			civilian->SetIdle();
+		} else {
+			civilian->RestorePreviousState();
+		}
+	}
+}
+
+static void
+LeaveUnsuitedCar(CCivilianPed *civilian)
+{
+	civilian->bWanderPathAfterExitingCar = true;
+	CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
+	civilian->SetObjective(OBJECTIVE_LEAVE_CAR, civilian->m_pMyVehicle);
+}
+
+static void
+LeaveCarHealthy(CCivilianPed *civilian)
+{
+	civilian->bWanderPathAfterExitingCar = true;
+	CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
+	civilian->m_pMyVehicle->pDriver->m_fHealth = 125.0f;
+	civilian->SetObjective(OBJECTIVE_LEAVE_CAR, civilian->m_pMyVehicle);
+}
+
+static void
+RideInParkedCar(CCivilianPed *civilian)
+{
+	CColPoint foundCol;
+	CEntity* foundEnt;
+
+	CWorld::ProcessVerticalLine(civilian->m_pMyVehicle->GetPosition(), -100.0f,
+		foundCol, foundEnt, true, false, false, false, false, false, nil);
+
+	if (civilian->m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < sq(0.01f)
+		&& foundCol.surfaceB != SURFACE_DEFAULT && foundCol.surfaceB != SURFACE_TARMAC && foundCol.surfaceB != SURFACE_PAVEMENT) {
+
+		if (civilian->m_pMyVehicle->CarHasRoof()) {
+			civilian->m_pMyVehicle->ApplyTurnForce(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(-0.8f, -1.2f) * civilian->m_fMass,
+				civilian->GetPosition().x - civilian->m_pMyVehicle->GetPosition().x, civilian->GetPosition().y - civilian->m_pMyVehicle->GetPosition().y, 0.0f);
+
+			DMAudio.PlayOneShot(civilian->m_pMyVehicle->m_audioEntityId, SOUND_CAR_JERK, 0.0f);
+
+			PayOrLeave(civilian);
+		} else {
+			LeaveCarHealthy(civilian);
+		}
+	} else {
+		ResetSexFrequency();
+	}
+}
+
+static bool
+IsPlayerDriving(CCivilianPed *civilian)
+{
+	return civilian->m_nPedState == PED_DRIVING
+		&& civilian->m_pMyVehicle->pDriver && civilian->m_pMyVehicle->pDriver->IsPlayer() && civilian->m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING;
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -365,40 +479,7 @@ CCivilianPed::ProcessControl(void)
 			// fall through
 		case PED_SEEK_POS:
 			if (Seek()) {
-				if ((m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || m_objective == OBJECTIVE_RUN_TO_AREA) && m_pNextPathNode) {
-					m_pNextPathNode = nil;
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-				} else if (bRunningToPhone && m_objective < OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE) {
-					if (crimeReporters[m_phoneId] != this) {
-						RestorePreviousState();
-						m_phoneId = -1;
-						bRunningToPhone = false;
-					} else {
-						m_facePhoneStart = true;
-						SetPedState(PED_FACE_PHONE);
-					}
-#else
-				} else if (bRunningToPhone) {
-					if (gPhoneInfo.m_aPhones[m_phoneId].m_nState != PHONE_STATE_FREE) {
-						RestorePreviousState();
-						m_phoneId = -1;
-					} else {
-						gPhoneInfo.m_aPhones[m_phoneId].m_nState = PHONE_STATE_REPORTING_CRIME;
-						SetPedState(PED_FACE_PHONE);
-					}
-#endif
-				} else if (m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-					if (m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
-						FollowInFormation(this);
-					} else if (m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
-						&& m_pedInObjective && m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
-						SetMoveState(m_pedInObjective->m_nMoveState);
-					} else if (m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || m_objective == OBJECTIVE_RUN_TO_AREA) {
-						SetIdle();
-					} else {
-						RestorePreviousState();
-					}
-				}
+				ArriveAtSeekPosition(this);
 			}
 			break;
 		case PED_FACE_PHONE:
@@ -428,37 +509,10 @@ CCivilianPed::ProcessControl(void)
 				break;
 
 			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime) {
-				if (m_nPedState == PED_DRIVING
-					&& m_pMyVehicle->pDriver && m_pMyVehicle->pDriver->IsPlayer() && m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING) {
-					CColPoint foundCol;
-					CEntity* foundEnt;
-
-					CWorld::ProcessVerticalLine(m_pMyVehicle->GetPosition(), -100.0f,
-						foundCol, foundEnt, true, false, false, false, false, false, nil);
-
-					if (m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < sq(0.01f)
-						&& foundCol.surfaceB != SURFACE_DEFAULT && foundCol.surfaceB != SURFACE_TARMAC && foundCol.surfaceB != SURFACE_PAVEMENT) {
-
-						if (m_pMyVehicle->CarHasRoof()) {
-							m_pMyVehicle->ApplyTurnForce(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(-0.8f, -1.2f) * m_fMass,
-								GetPosition().x - m_pMyVehicle->GetPosition().x, GetPosition().y - m_pMyVehicle->GetPosition().y, 0.0f);
-
-							DMAudio.PlayOneShot(m_pMyVehicle->m_audioEntityId, SOUND_CAR_JERK, 0.0f);
-
-							PayOrLeave(this);
-						} else {
-							bWanderPathAfterExitingCar = true;
-							CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
-							m_pMyVehicle->pDriver->m_fHealth = 125.0f;
-							SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-						}
-					} else {
-						ResetSexFrequency();
-					}
+				if (IsPlayerDriving(this)) {
+					RideInParkedCar(this);
 				} else {
-					bWanderPathAfterExitingCar = true;
-					CWorld::Players[CWorld::PlayerInFocus].m_pHooker = nil;
-					SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
+					LeaveUnsuitedCar(this);
 				}
 			}
 

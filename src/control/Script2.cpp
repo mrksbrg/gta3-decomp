@@ -103,13 +103,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 			*(float*)&ScriptParams[3]);
 		return 0;
 	case COMMAND_IS_CAR_MODEL:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		UpdateCompareFlag(pVehicle->GetModelIndex() == ScriptParams[1]);
-		return 0;
-	}
+		return IsCarModel();
 	/* Not implemented.
 	case COMMAND_IS_CAR_REMAP:
 	case COMMAND_HAS_CAR_JUST_SUNK:
@@ -202,19 +196,9 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_DISPLAY_ONSCREEN_TIMER:
-	{
-		script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
-		m_nIp++;
-		CUserDisplay::OnscnTimer.AddClock((uint16)CTheScripts::Read2BytesFromScript(&m_nIp), nil);
-		return 0;
-	}
+		return DisplayOnscreenTimer();
 	case COMMAND_CLEAR_ONSCREEN_TIMER:
-	{
-		script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
-		m_nIp++;
-		CUserDisplay::OnscnTimer.ClearClock((uint16)CTheScripts::Read2BytesFromScript(&m_nIp));
-		return 0;
-	}
+		return ClearOnscreenTimer();
 	case COMMAND_DISPLAY_ONSCREEN_COUNTER:
 	{
 		script_assert(CTheScripts::ScriptSpace[m_nIp] == ARGUMENT_GLOBALVAR);
@@ -309,13 +293,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_POINT_CAMERA_AT_CHAR:
-	{
-		CollectParameters(&m_nIp, 3);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		TheCamera.TakeControl(pPed, ScriptParams[1], ScriptParams[2], CAMCONTROL_SCRIPT);
-		return 0;
-	}
+		return PointCameraAtChar();
 	case COMMAND_RESTORE_CAMERA:
 		TheCamera.Restore();
 		return 0;
@@ -342,30 +320,11 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CTimer::SetTimeScale(*(float*)&ScriptParams[0]);
 		return 0;
 	case COMMAND_IS_CAR_IN_AIR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle && pVehicle->IsCar());
-		CAutomobile* pCar = (CAutomobile*)pVehicle;
-		UpdateCompareFlag(pCar->GetAllWheelsOffGround());
-		return 0;
-	}
+		return IsCarInAir();
 	case COMMAND_SET_FIXED_CAMERA_POSITION:
-	{
-		CollectParameters(&m_nIp, 6);
-		TheCamera.SetCamPositionForFixedMode(
-			CVector(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2]),
-			CVector(*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5]));
-		return 0;
-	}
+		return SetFixedCameraPosition();
 	case COMMAND_POINT_CAMERA_AT_POINT:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		TheCamera.TakeControlNoEntity(pos, ScriptParams[3], CAMCONTROL_SCRIPT);
-		return 0;
-	}
+		return PointCameraAtPoint();
 	case COMMAND_ADD_BLIP_FOR_CAR_OLD:
 	{
 		CollectParameters(&m_nIp, 3);
@@ -438,19 +397,9 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		UpdateCompareFlag(TheCamera.GetFading());
 		return 0;
 	case COMMAND_ADD_HOSPITAL_RESTART:
-	{
-		CVector pos;
-		float angle = CollectRestartPoint(this, pos);
-		CRestart::AddHospitalRestartPoint(pos, angle);
-		return 0;
-	}
+		return AddHospitalRestart();
 	case COMMAND_ADD_POLICE_RESTART:
-	{
-		CVector pos;
-		float angle = CollectRestartPoint(this, pos);
-		CRestart::AddPoliceRestartPoint(pos, angle);
-		return 0;
-	}
+		return AddPoliceRestart();
 	case COMMAND_OVERRIDE_NEXT_RESTART:
 	{
 		CVector pos;
@@ -524,23 +473,9 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CAR_HEADING:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		float angle = pVehicle->GetForward().Heading();
-		*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetCarHeading();
 	case COMMAND_SET_CAR_HEADING:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		pVehicle->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
-		return 0;
-	}
+		return SetCarHeading();
 	case COMMAND_GET_OBJECT_HEADING:
 	{
 		CollectParameters(&m_nIp, 1);
@@ -552,17 +487,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_OBJECT_HEADING:
-	{
-		CollectParameters(&m_nIp, 2);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CWorld::Remove(pObject);
-		pObject->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
-		pObject->GetMatrix().UpdateRW();
-		pObject->UpdateRwFrame();
-		CWorld::Add(pObject);
-		return 0;
-	}
+		return SetObjectHeading();
 	case COMMAND_IS_PLAYER_TOUCHING_OBJECT:
 	{
 		CollectParameters(&m_nIp, 2);
@@ -638,29 +563,9 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_ADD_BLIP_FOR_CAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		// Useless call.
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int handle = CRadar::SetEntityBlip(BLIP_CAR, ScriptParams[0], 0, BLIP_DISPLAY_BOTH);
-		ReturnBlipOfNormalSize(handle);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddBlipForCar();
 	case COMMAND_ADD_BLIP_FOR_CHAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		// Useless call.
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int handle = CRadar::SetEntityBlip(BLIP_CHAR, ScriptParams[0], 1, BLIP_DISPLAY_BOTH);
-		ReturnBlipOfNormalSize(handle);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddBlipForChar();
 	case COMMAND_ADD_BLIP_FOR_OBJECT:
 	{
 		CollectParameters(&m_nIp, 1);
@@ -686,17 +591,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_ADD_BLIP_FOR_COORD:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		// Useless call
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int handle = CRadar::SetCoordBlip(BLIP_COORD, pos, 5, BLIP_DISPLAY_BOTH);
-		ReturnBlipOfNormalSize(handle);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddBlipForCoord();
 	case COMMAND_CHANGE_BLIP_DISPLAY:
 		CollectParameters(&m_nIp, 2);
 		CRadar::ChangeBlipDisplay(ScriptParams[0], (eBlipDisplay)ScriptParams[1]);
@@ -740,14 +635,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_ADD_CONTINUOUS_SOUND:
-	{
-		CollectParameters(&m_nIp, 4);
-		cAudioScriptObject* obj = CreateAudioScriptObject();
-		obj->AudioEntity = DMAudio.CreateLoopingScriptObject(obj);
-		ScriptParams[0] = CPools::GetAudioScriptObjectPool()->GetIndex(obj);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddContinuousSound();
 	case COMMAND_REMOVE_SOUND:
 	{
 		CollectParameters(&m_nIp, 1);

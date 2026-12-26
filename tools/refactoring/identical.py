@@ -509,10 +509,10 @@ def library_lambdas(found):
     return {new(n): p._replace(value=with_names(p.value, new)) for n, p in found.items()}
 
 
-def split_differences(old, parts, names=(), constants=()):
+def split_differences(old, parts, names=(), constants=(), tables=()):
     """['CPed::Wait differs' ...]: what of the object `old` is not once and unchanged in
     `parts` ({file: pieces}). `names`: functions of the original text. `constants`: names of those
-    that may be in several files, see splits.may_be_copied()."""
+    that may be in several files, see splits.may_be_copied(). `tables`: those of header_tables()."""
     out = []
     old, parts = library_lambdas(old), {f: library_lambdas(p) for f, p in parts.items()}
     say = lambda name, what: out.append("%s %s" % (readable(("", name)), what))  # noqa: E731
@@ -533,7 +533,7 @@ def split_differences(old, parts, names=(), constants=()):
         for f, p in sorted(copies.items()):
             if p.value != a.value or p.what != a.what:
                 say(name, "differs in " + f)
-        if len(copies) > 1 and not a.anywhere and not (a.what == "constant" or a.what == "code" and all(p.static for p in copies.values())) \
+        if len(copies) > 1 and name not in tables and not a.anywhere and not (a.what == "constant" or a.what == "code" and all(p.static for p in copies.values())) \
                 and not (object_of(name, constants) and a.static and all(p.static for p in copies.values())):
             say(name, "is there %d times: %s" % (len(copies), ", ".join(sorted(copies))))
     return out
@@ -915,6 +915,61 @@ def wrongly_opened(before, parts, opened):
     return "%s lost `static`, and the split's header does not declare it" % ", ".join(lost[:5]) if lost else None
 
 
+def only_read(text, name):
+    """Does this text use the table `name` only as `Call(name[i], ...)`, never with a cast or an address? The type of
+    the parameter then decides whether it can be written, and the compiler knows that. The index may have brackets
+    of its own, `name[table[1] % 3]`, but it sets nothing."""
+    code = cppscan.blank(text)
+    for m in re.finditer(r"\b%s\b" % re.escape(name), code):
+        index = re.match(r"\s*\[((?:[^][]|\[[^][]*\])*)\]\s*[,)]", code[m.end():])
+        if not index or re.search(r"\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=", index.group(1)):
+            return False
+        if not re.search(r"(?:\b(?!return\b|if\b|while\b|sizeof\b|switch\b)[A-Za-z_]\w*\s*\(|,)\s*$", code[:m.start()]):
+            return False
+    return True
+
+
+def header_tables(before, parts, units, texts, changed=()):
+    """The keys of tables like `static char names[][25] = {...};` in a header. Every file that includes it has a copy
+    already, so one more changes nothing, if nobody writes to them: with `const` in front of the table each part has
+    to compile to the same code. `units`: {file: (its preprocessed text, a function that compiles one)}, `texts`:
+    {file: its own text}, `changed`: the texts of the headers that the step changes."""
+    out = []
+    for key, p in before.items():
+        having = [f for f in parts if key in parts[f]]
+        name = readable(("", key))
+        if len(having) < 2 or p.what != "data" or not p.static or not re.match(r"\w+$", name):
+            continue
+        head = re.compile((r"\bstatic\s+(?=(?:%s)\s+%s\s*\[)" % (_plain(), re.escape(name))).encode())
+        if any(re.search(r"\b%s\b" % re.escape(name), t) for t in changed) or not all(only_read(texts[f], name) for f in having):
+            continue
+        same = True
+        for f in having:
+            text, compiled = units[f]
+            if len(head.findall(text)) != 1:
+                same = False
+                break
+            try:
+                fixed = compiled(head.sub(b"static const ", text))
+            except (Refused, RuntimeError):  # it does not compile: somebody may write to the table
+                same = False
+                break
+            other = [k for k in fixed if readable(("", k)) == name]
+            strip = lambda v, k: repr(v).replace(k, "the table")  # noqa: E731
+            code = lambda o, k: {n: strip(q.value, k) for n, q in o.items() if q.what == "code"}  # noqa: E731
+            if len(other) != 1 or code(fixed, other[0]) != code(parts[f], key):
+                same = False
+                break
+        if same:
+            out.append(key)
+    return out
+
+
+def _plain():
+    import splits
+    return splits.PLAIN
+
+
 def check_split(cc, old, new, files, texts, base, tip):
     """The check of a split (Recipe S): one .cpp file against itself and the new ones.
     Compiled without optimisation: only then does the code of a function depend on nothing but
@@ -964,7 +1019,10 @@ def check_split(cc, old, new, files, texts, base, tip):
     why = wrongly_opened(before, parts, opened)
     if why:
         raise Refused(why)
-    diff = split_differences(before, parts, splits.names(texts[original][0]), fixed)
+    units = {f: (neutral(preprocess(cc, new, f)), lambda t, f=f: compile_text(cc, f, t, pieces, " /Od")) for f in together} \
+        if any(p.static and p.what == "data" and sum(n in q for q in parts.values()) > 1 for n, p in before.items()) else {}
+    tables = header_tables(before, parts, units, {f: texts[f][1] for f in together}, [t or "" for f in headers + shared for t in texts[f]]) if units else []
+    diff = split_differences(before, parts, splits.names(texts[original][0]), fixed, tables)
     if diff:
         raise Refused("not the same code after the split of %s: %s%s" % (
             original, "; ".join(diff[:6]), " and %d more" % (len(diff) - 6) if len(diff) > 6 else ""))
@@ -975,6 +1033,8 @@ def check_split(cc, old, new, files, texts, base, tip):
         note += "; %d variables that were static are shared: %s" % (len(opened), ", ".join(opened))
     if fixed:
         note += "; %d of them are constants that more than one file has: %s" % (len(fixed), ", ".join(fixed))
+    if tables:
+        note += "; both have their own copy of %s from a header, which nobody writes to" % ", ".join(sorted(readable(("", t)) for t in tables))
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
     if copied:  # pure_move() allows it for a helper that keeps no data
         note += "; %s%d: %s" % (COPIED, len(copied), ", ".join(sorted(copied)))

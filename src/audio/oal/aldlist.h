@@ -75,6 +75,7 @@ public:
 	int GetNextFilteredDevice();
 
 private:
+	void AddDevice(ALCdevice *device);
 	unsigned int GetMaxNumSources();
 };
 #endif

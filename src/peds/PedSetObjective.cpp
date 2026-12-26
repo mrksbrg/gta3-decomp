@@ -118,6 +118,12 @@ CPed::SetObjective(eObjective newObj)
 }
 
 static bool
+LeadsToArea(eObjective newObj)
+{
+	return newObj == OBJECTIVE_GOTO_AREA_ANY_MEANS || newObj == OBJECTIVE_GOTO_AREA_ON_FOOT || newObj == OBJECTIVE_RUN_TO_AREA;
+}
+
+static bool
 HadObjectiveBefore(CPed *ped, eObjective newObj)
 {
 	return ped->m_prevObjective != OBJECTIVE_NONE && ped->m_prevObjective == newObj;
@@ -140,7 +146,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 
 	SetObjectiveTimer(0);
 	if (m_objective == newObj) {
-		if (newObj == OBJECTIVE_GOTO_AREA_ANY_MEANS || newObj == OBJECTIVE_GOTO_AREA_ON_FOOT || newObj == OBJECTIVE_RUN_TO_AREA) {
+		if (LeadsToArea(newObj)) {
 			if (IsAlreadyGoingTo(this, dest, safeDist))
 				return;
 		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
@@ -158,7 +164,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	if (newObj == OBJECTIVE_GUARD_SPOT) {
 		m_vecSeekPosEx = dest;
 		m_distanceToCountSeekDoneEx = safeDist;
-	} else if (newObj == OBJECTIVE_GOTO_AREA_ANY_MEANS || newObj == OBJECTIVE_GOTO_AREA_ON_FOOT || newObj == OBJECTIVE_RUN_TO_AREA) {
+	} else if (LeadsToArea(newObj)) {
 		m_pNextPathNode = nil;
 		m_nextRoutePointPos = dest;
 		m_vecSeekPos = m_nextRoutePointPos;
@@ -244,7 +250,7 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 
 	SetObjectiveTimer(0);
 	if (m_objective == newObj) {
-		if (newObj == OBJECTIVE_GOTO_AREA_ANY_MEANS || newObj == OBJECTIVE_GOTO_AREA_ON_FOOT || newObj == OBJECTIVE_RUN_TO_AREA) {
+		if (LeadsToArea(newObj)) {
 			if (m_nextRoutePointPos == dest)
 				return;
 		} else if (newObj == OBJECTIVE_GUARD_SPOT) {

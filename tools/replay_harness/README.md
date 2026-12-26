@@ -144,7 +144,27 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     column also holds which pieces of that car are dented, open or gone. Two planted faults did not show, so
     these places do not count as noticed: at how much health the engine of the buggy gets worse the second time, and
     that an engine catches fire;
-    `scrape`, `onlook`, `follow`, `errand`, `attack` and `dents` keep the player from getting in or out of a car by
+    `wounds`: every 12 frames a ped is hurt by another kind of weapon, at another part of the body, from another side, by
+    the player, by somebody else or by nobody, on foot or in a car, with armour, or protected from it; six frames
+    later an object breaks, in each way that the game knows. The world column also holds the ped's health, armour and
+    lost limbs, and what is left of the object. One planted fault did not show, so it does not count as noticed: that the
+    game counts a shot in the head;
+    `deliver`: one garage of the map is each kind of garage in turn, 33 times: paint shops, bomb shops, garages that a
+    mission uses and garages that collect cars. The player brings the right or a wrong car, with and without money,
+    wanted by the police, upside down or burning, gets out and walks off, or drives away; the crusher of the map shuts
+    on empty cars and once on the player (use it with 3000 frames). The world column also holds the state of every
+    garage, its messages, the money, the wanted level and the car. 58 of 70 planted faults showed. These did not, so no
+    step may rest on them: which sound a refused paint job plays; that a new colour is drawn again when it is the old
+    one; the text `GA_16`; that a mission's garage refuses a car that is wrecked or about to blow up as the game reads it;
+    that a garage which opens with the player inside keeps the car; that a garage remembers to shut without a car;
+    and that the crusher stops the car, takes its gravity and shakes the camera;
+    `nudge`: every 8 frames, in turn, one of two parked cars meets the other one or a smashed car, with every mix of
+    what decides the way they bump (which one is alone, was touched, slides faster); a small pane breaks, whole or
+    cracked, by a hit or an explosion; or a pedestrian gets the order it already has, with the same or another place,
+    person or distance (use it with 3000 frames). The world column also holds the cars, their damage, the pieces of
+    glass and the orders. 63 of 64 planted faults showed. This one did not, so no step may rest on it: that the
+    other car is noted as touched too when only the first one was touched before the two rub each other;
+    `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
     `scrape`, `onlook` and `follow`: traces of them from before then lack the animations.
@@ -153,6 +173,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
     folder, never in the game's, and plays it; the player stands still (use it with 3000 frames and `armed`, which
     loads the weapons);
+    `phone`: every 420 frames another phone of the map rings as scripts let it, once, again and again or without a
+    message, and the player picks it up; once the player sits in a car beside it;
+    `firemen`: every 600 frames a fire truck with two men stands near two fires (once near one), and they get out;
+    some fires get another one beside them, and some are out before the men are there;
+    `fate=passenger`: as `fate`, always in a car that somebody else drives;
     `credits`: the credits of the end of the game run faster over the screen, every other time with the spaces of the
     Italian version and the bars of a cutscene (use it with 3000 frames).
     The settings file is never written and saves go to the run's own folder
@@ -356,3 +381,42 @@ mission scripts (`Script*.cpp` 17-35%), `Garages.cpp` 26%, `save/`.
 - **Uninitialised reads elsewhere.** Each one found so far was a real bug that showed up as
   a run-to-run difference. More may exist on paths the suite has not reached yet; when a
   self-check fails, use `-harness-detail` and `CHarness::ReportStack` to find the writer.
+
+## Lines that no step may rest on
+
+`docs/refactoring/weak-lines.csv` has all of them, and `replayed.py` reads it: a changed line of the list counts as not
+executed. It is found by its text, in that function, in a helper made later, and in a file split off later. When
+another run notices a fault in the line, write that run into `shown_by`. If a step has to move such a line with much
+else, prove the line alone: on the step's parent, a small helper around it that `putback.py` finds equal. Then add the
+step, the line and the proof to `docs/refactoring/weak-proofs.csv`. The sections below keep the reasons.
+
+## Lines of PedObjective.cpp that no step may rest on
+
+Taken out one by one and played with 165 runs; one run executes them, and the record stays the
+same: `bScriptObjectiveCompleted = true;` (line 1075 of `campaign/lap2-tools` on 2026-12-25),
+`bIsDucking = false;` (1161), `SetShootTimer(time - 500);` (1226) and
+`m_carInObjective->bIsBeingCarJacked = false;` (1346). `SetAttackTimer(time);` (1225) shows in s108.
+
+## Lines of Garages.cpp that no step may rest on
+
+The run `deliver` (s114) executes them, but the record stays the same when they are taken out. 12 of 70 planted
+faults did not show. Line numbers of master c0b269c925:
+
+- `GARAGE_RESPRAY`: the sound without money (194) and the one for a refused car (200); drawing a new colour again when it
+  is the old one (264 to 266); the text `GA_16` (299).
+- `GARAGE_COLLECTCARS_*`: the test `m_fFireBlowUpTimer == 0.0f` (604, 607); the test for a wrecked car (609); that an opened
+  garage sets `m_pTarget`, with `RegisterReference`, to the player's car (590, 591).
+- `GARAGE_CRUSHER`: `bAffectedByGravity = false` (728); `SetMoveSpeed(0.0f, 0.0f, 0.0f)` (729); `UpdateCrusherShake`, both the one
+  with random numbers (752) and the one at rest (755).
+- `GARAGE_MISSION_KEEPCAR*`: `m_bClosingWithoutTargetCar = true` (783).
+
+`CGarages::SetTargetCarForMissonGarage` also keeps a pointer that is not registered (see suspected-bugs.md): no step may
+move, add or drop a read of `m_pTarget`.
+
+What `deliver` proves of the drafts in `campaign/mac-try-200`: 46b0836de (`GARAGE_MISSION`), every line. 63d5c692b (car to come
+out of) and d3db39dad (bomb shops) are the same machine code with the function put back. The other four contain
+lines of this list. Of 7f0e26f6f (crusher) and e7db09073 (keep car) runs execute all but `default: break;`; 80e6dfb5e
+(collect cars) and 987a14dc0 (paint shop) also have a branch that is not built, and in the paint shop no run puts `pos`
+at a random place (608 to 610 of that commit).
+
+In `wounds` (s113) no step may rest on the count of shots in the head.

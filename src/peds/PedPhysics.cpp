@@ -201,6 +201,14 @@ ShouldCheckGroundAgain(CPed *ped)
 		&& (ped->m_fCollisionSpeed >= 2.0f || ped->m_nPedState != PED_WANDER_PATH);
 }
 
+static bool
+IsGroundAboveFeet(CPed *ped, float groundZ, bool onBoat)
+{
+	return !ped->bIsStanding
+		|| FEET_OFFSET + groundZ > ped->GetPosition().z
+		|| onBoat && 3.12f + groundZ > ped->GetPosition().z;
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -301,9 +309,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 #ifndef VC_PED_PORTS
 					if (!collidingEnt->IsPed()) {
 #endif
-						if (!bIsStanding
-							|| FEET_OFFSET + intersectionPoint.point.z > GetPosition().z
-							|| collidedWithBoat && 3.12f + intersectionPoint.point.z > GetPosition().z) {
+						if (IsGroundAboveFeet(this, intersectionPoint.point.z, collidedWithBoat)) {
 
 							if (!collidingEnt->IsVehicle() && !collidingEnt->IsObject()) {
 								m_pCurSurface = collidingEnt;

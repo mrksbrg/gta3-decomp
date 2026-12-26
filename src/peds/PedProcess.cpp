@@ -33,6 +33,16 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+static bool
+IsSeenInFirstPerson(int16 camMode)
+{
+	return camMode == CCam::MODE_SNIPER
+		|| camMode == CCam::MODE_ROCKETLAUNCHER
+		|| camMode == CCam::MODE_M16_1STPERSON
+		|| camMode == CCam::MODE_1STPERSON
+		|| camMode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -90,11 +100,7 @@ CPed::ProcessControl(void)
 							if (nearPed->IsPlayer()) {
 								if (!nearPed->bIsLooking && nearPed->m_nPedState != PED_ATTACK) {
 									int16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-									if (camMode != CCam::MODE_SNIPER
-										&& camMode != CCam::MODE_ROCKETLAUNCHER
-										&& camMode != CCam::MODE_M16_1STPERSON
-										&& camMode != CCam::MODE_1STPERSON
-										&& camMode != CCam::MODE_HELICANNON_1STPERSON
+									if (!IsSeenInFirstPerson(camMode)
 										&& !TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn()) {
 
 										nearPed->SetLookFlag(this, true);

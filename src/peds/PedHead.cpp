@@ -118,6 +118,39 @@ LookInDirection(CPed *ped)
 	}
 }
 
+static void
+ChoosePlayerGesture(CPed *ped, AnimationId &animToPlay)
+{
+	if (ped->m_pLookTarget->IsPed()) {
+
+		if (ped->m_pedStats->m_temper >= 49 && ((CPed*)ped->m_pLookTarget)->m_nPedType != PEDTYPE_COP) {
+
+			// FIX: Unreachable and meaningless condition
+#ifndef FIX_BUGS
+			if (ped->m_pedStats->m_temper < 47)
+#endif
+				animToPlay = ANIM_STD_PARTIAL_PUNCH;
+		} else {
+			animToPlay = ANIM_STD_PARTIAL_FUCKU;
+		}
+	} else if (ped->m_pedStats->m_temper > 49 || ped->m_pLookTarget->GetModelIndex() == MI_POLICE) {
+		animToPlay = ANIM_STD_PARTIAL_FUCKU;
+	}
+}
+
+static void
+PlayAngryGesture(CPed *ped, AnimationId animToPlay)
+{
+	CAnimBlendAssociation *newAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
+
+	if (newAssoc) {
+		newAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+		newAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		if (newAssoc->animId == ANIM_STD_PARTIAL_FUCKU)
+			newAssoc->SetDeleteCallback(FinishFuckUCB, ped);
+	}
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
@@ -187,34 +220,13 @@ CPed::MoveHeadToLook(void)
 
 		if (IsPlayer() && notRocketLauncher) {
 
-			if (m_pLookTarget->IsPed()) {
-
-				if (m_pedStats->m_temper >= 49 && ((CPed*)m_pLookTarget)->m_nPedType != PEDTYPE_COP) {
-
-					// FIX: Unreachable and meaningless condition
-#ifndef FIX_BUGS
-					if (m_pedStats->m_temper < 47)
-#endif
-						animToPlay = ANIM_STD_PARTIAL_PUNCH;
-				} else {
-					animToPlay = ANIM_STD_PARTIAL_FUCKU;
-				}
-			} else if (m_pedStats->m_temper > 49 || m_pLookTarget->GetModelIndex() == MI_POLICE) {
-				animToPlay = ANIM_STD_PARTIAL_FUCKU;
-			}
+			ChoosePlayerGesture(this, animToPlay);
 		} else if (notRocketLauncher && (CGeneral::GetRandomNumber() & 1)) {
 			animToPlay = ANIM_STD_PARTIAL_FUCKU;
 		}
 
 		if (animToPlay != ANIM_STD_NUM) {
-			CAnimBlendAssociation *newAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
-
-			if (newAssoc) {
-				newAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-				newAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				if (newAssoc->animId == ANIM_STD_PARTIAL_FUCKU)
-					newAssoc->SetDeleteCallback(FinishFuckUCB, this);
-			}
+			PlayAngryGesture(this, animToPlay);
 		}
 		bShakeFist = false;
 		return;

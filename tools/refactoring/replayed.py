@@ -42,12 +42,19 @@ follow from the lines around them, run by run:
     executes the new one that stands at its place, also inside a helper and under another text:
     `Walk(x, y1, y2)` for five loops. If it can stand at several places, only what they share counts,
     and each of the old statements that it replaces has to be executed by some run
+  - a whole case that became a member function (Recipe C, compared word by word by cases.py): a line is
+    executed by the runs that executed the line it was. So is a jump that is alone on its line, `return true;` for
+    `break;` or `return false;` for `return;`, if the one it stands for was alone on its line, too
   - a `case` label, alone on its line and only once in the function, is reached as before, if the same
     `switch` holds it, that is reached, and the statement in front of the label leaves the switch in
     both versions, so that nothing falls through into it
 
-Two kinds of lines cannot be executed themselves:
+A line of docs/refactoring/weak-lines.csv counts as not executed: a run executes it, but noticed no planted fault in it.
 
+Three kinds of lines cannot be executed themselves:
+
+  - an `#ifdef` or `#endif` that has moved: the code lines on both sides of it have to be executed by the same run.
+    In every step each statement has to stand under the same #ifs as before, or be called under them
   - an `else` without a condition: the code lines before and after it have to be executed instead,
     so that runs take both ways
   - a declaration without a value that the compiler makes no code for (unset.py), if the function
@@ -61,6 +68,7 @@ Nothing else counts. `SWITCH` turns this kind of evidence off for all machines.
 """
 
 import collections
+import csv
 import difflib
 import functools
 import hashlib
@@ -1040,6 +1048,8 @@ def carry(rel, before, after, state, source=None):
         for name, conditions_ in went.items():
             for l, runs in ways.jumps(trees[name], conditions_).items() if conditions_ and name in trees else ():
                 more[l] = more.get(l, frozenset()) | runs
+        for l, runs in whole_case(before, after, changed, old, state).items():
+            more[l] = more.get(l, frozenset()) | runs
         if more:
             settle(trees, known, calls, more)
             first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more)
@@ -1051,6 +1061,33 @@ def carry(rel, before, after, state, source=None):
             if l in out:
                 out[l] = out[l]._replace(ways=w)
     return out, first[1]
+
+
+JUMP_ALONE = re.compile(r"[{}\s]*(?:break|return(?:\s+(?:true|false))?)\s*;[{}\s]*")
+
+
+def whole_case(before, after, changed, old, state):
+    """{line: runs} for the lines of a whole case that became a member function (Recipe C). cases.py has compared every
+    word of it and says which line stands for which. A line with the same text is executed by the same runs; of a
+    condition only those count that evaluated all of it. And the `return true;` of a run is the `break;` that it
+    took before, if both are alone on their lines: of `if(a) break;` the map does not know whether the jump was taken."""
+    import cases
+    out, was, now = {}, before.split("\n"), after.split("\n")
+    for g in changed:
+        if g.name in old or "::" not in g.name:
+            continue
+        try:
+            pairs = cases.lines_from(before, after, g.name)
+        except (cases.Refused, IndexError, ValueError):
+            continue
+        for n, theirs in pairs.items():
+            line, k = cppscan.blank(now[n - 1]).strip(), min(theirs)
+            other, known = cppscan.blank(was[k - 1]).strip(), state.get(k, NOTHING)
+            if len(theirs) == 1 and (line.split() == other.split() or JUMP_ALONE.fullmatch(line) and JUMP_ALONE.fullmatch(other)):
+                runs = frozenset(known.every if SHORT.search(line) or PARTLY.search(line) else known.runs)
+                if runs:
+                    out[n] = runs
+    return out
 
 
 def follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more):
@@ -1117,16 +1154,29 @@ def show(commit, rel):
 # build that is tested. What only they execute may never run there.
 OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s64_seed1 s64_seed2 s91_seed1 s102_seed1".split())
 
+# In these it plays the same game, but draws other 2D things: clang rounds a coordinate otherwise. They
+# count for the game's logic, not for what draws.
+DRAWN = frozenset(["s113_seed1"])
+LOGIC = re.compile(r"src/(?:control|peds|vehicles|entities|objects|weapons|collision|animation|audio|modelinfo)/")
+DRAWS = re.compile(r"render|draw|print|display|sprite|shadow|corona|visib|onscreen", re.I)
 
-def without(files, runs):
-    """The files of a coverage map without some runs."""
-    return {f: {k: dict(e, runs={r: m for r, m in e["runs"].items() if r not in runs}) for k, e in fs.items()} for f, fs in files.items()}
+
+def may_draw(path, name):
+    return not LOGIC.match(path) or bool(DRAWS.search(path[path.rfind("/"):]) or DRAWS.search(name))
+
+
+def without(files, runs, drawn=()):
+    """The files of a coverage map without some runs, and without those in `drawn` for what may draw."""
+    def left(f, k, e):
+        gone = set(runs) | set(drawn) if may_draw(f, k) else runs
+        return dict(e, runs={r: m for r, m in e["runs"].items() if r not in gone})
+    return {f: {k: left(f, k, e) for k, e in fs.items()} for f, fs in files.items()}
 
 
 @functools.lru_cache(None)
 def coverage():
     import covmap
-    return without(covmap.load()["files"], OTHERWISE), reach.load()
+    return without(covmap.load()["files"], OTHERWISE, DRAWN), reach.load()
 
 
 @functools.lru_cache(None)
@@ -1138,14 +1188,18 @@ def newer():
     cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
     if cov["commit"] != regions["commit"]:
         raise SystemExit("%s and %s belong to different commits" % NEWER)
-    return cov["commit"], without(cov["files"], set(cov["otherwise"])), regions["files"]
+    return cov["commit"], without(cov["files"], set(cov["otherwise"]), cov.get("drawn", ())), regions["files"]
 
 
 @functools.lru_cache(None)
 def newer_otherwise():
-    """The runs that the build of the newer map plays otherwise than the build that is tested."""
+    """The runs that the build of the newer map plays or draws otherwise than the build that is tested. Of
+    conditions both are left out: they are few, and this is the careful side."""
     import gzip
-    return frozenset(json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))["otherwise"]) if os.path.exists(NEWER[0]) else frozenset()
+    if not os.path.exists(NEWER[0]):
+        return frozenset()
+    cov = json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))
+    return frozenset(cov["otherwise"]) | frozenset(cov.get("drawn", ()))
 
 
 @functools.lru_cache(None)
@@ -1213,7 +1267,7 @@ def directives(text):
 
 # A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
 FIELD = re.compile(r"(?:const\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
-                   r"(?:\s+\w+|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
+                   r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
 
@@ -1230,6 +1284,16 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
         if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
         after = after[:m.start()] + "\n" * after[m.start():m.end()].count("\n") + after[m.end():]
+    # with one constructor that only stores: its code is that of its calls, which logic.py reads with packed.py
+    import packed
+    text = cppscan.blank(after)
+    for m in reversed(list(re.finditer(r"(?m)^struct\s+(\w+)\s*\{", text))):
+        end = re.match(r"\s*;[ \t]*\n?", text[packed.fields.closing(text, m.end() - 1) + 1:])
+        it = packed.struct(after, m)
+        if not end or not it or it[1] is None or not all(FIELD.fullmatch("%s %s" % f) for f in it[0]) or re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
+            continue
+        stop = packed.fields.closing(text, m.end() - 1) + 1 + end.end()
+        after = after[:m.start()] + "\n" * after[m.start():stop].count("\n") + after[stop:]
     return after
 
 
@@ -1263,6 +1327,152 @@ def both_ways(lines, runs, n):
     """Are the code lines around an `else` executed? `lines`: {line: text} of the function."""
     before, after = [k for k in lines if k < n], [k for k in lines if k > n]
     return bool(before and after and runs(max(before)) and runs(min(after)))
+
+
+def under(text, old=None):
+    """{statement or condition, one line without white space: how often it stands under which #ifs}. `old`: the text
+    before the step. A function that it does not have is also under the #ifs that all of its calls are under."""
+    out, stack, rows = collections.defaultdict(collections.Counter), [], []
+    for n, l in enumerate(cppscan.blank(text, True).split("\n"), 1):
+        m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", l)
+        if not m:
+            t = re.sub(r"\s+", "", l).lstrip("}{")
+            if "(" in t or "=" in t:
+                rows.append((n, t, frozenset(cppscan.branch(s) for s in stack)))
+            continue
+        kind, what = m.group(1), re.sub(r"\s*([^\w\s])\s*", r"\1", " ".join(m.group(2).split()))
+        if kind in ("elif", "else", "endif") and stack:
+            if kind == "endif":
+                stack.pop()
+            else:
+                stack[-1] = stack[-1] + [("%s %s" % (kind, what)).strip()]
+        elif kind in ("if", "ifdef", "ifndef"):
+            stack.append(["%s %s" % (kind, what)])
+    had, more = {f.name for f in splits.functions(old)} if old is not None else None, {}
+    for f in splits.functions(text) if had is not None else ():
+        if f.name not in had:
+            call = re.compile(r"\b%s\(" % re.escape(f.name.split("::")[-1]))
+            calls = [s for n, t, s in rows if not f.start <= n <= f.end and call.search(t)]
+            more.update({n: frozenset.intersection(*calls) for n in range(f.start, f.end + 1) if calls})
+    for n, t, s in rows:
+        out[t][s | more.get(n, frozenset())] += 1
+    return out
+
+
+def other_ifs(before, after):
+    """A statement that stands under other #ifs than before the step, or "". This build may not tell, others would."""
+    a, b = under(before), under(after, before)
+    for t in a:
+        if t in b and a[t] != b[t] and sum(a[t].values()) == sum(b[t].values()):  # otherwise it was rewritten, too
+            return t
+    return ""
+
+
+def around(text, runs, n):
+    """The runs that execute the code lines on both sides of an `#ifdef` or `#endif` in line `n` that has moved: nothing can execute
+    the line itself. A branch that is switched off has none."""
+    lines = next((code_lines(f) for f in splits.functions(text) if f.start <= n <= f.end), {})
+    before, after = [k for k in lines if k < n], [k for k in lines if k > n]
+    return frozenset(runs(max(before))) & frozenset(runs(min(after))) if before and after else frozenset()
+
+
+WEAK = os.path.join(guard.REPO, "docs", "refactoring", "weak-lines.csv")
+PROVEN = os.path.join(guard.REPO, "docs", "refactoring", "weak-proofs.csv")  # step,line,proof: what else shows that this step keeps this line
+ON_THE_LIST = "a run executes it but did not notice a planted fault in it (weak-lines.csv: %s)"
+
+
+@functools.lru_cache(None)
+def weak_lines():
+    """[(row, the file that its file was first split off from, the functions that all files from there had at the row's
+    commit)] of the lines that runs execute without noticing a fault in them. A row whose fault another run did notice
+    (`shown_by`) no longer counts."""
+    if not os.path.exists(WEAK):
+        return ()
+    with open(WEAK, encoding="utf-8", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if not r["shown_by"]]
+    had = {}
+    for r in rows:
+        first = family(r["file"], r["commit"])
+        if (r["commit"], first) not in had:
+            files = [first] + [f for f in splits.load(r["commit"]) if family(f, r["commit"]) == first]
+            had[r["commit"], first] = frozenset(f.name for g in files for f in splits.functions(show(r["commit"], g) or ""))
+    return tuple((r, family(r["file"], r["commit"]), had[r["commit"], family(r["file"], r["commit"])]) for r in rows)
+
+
+@functools.lru_cache(None)
+def proofs():
+    if not os.path.exists(PROVEN):
+        return ()
+    with open(PROVEN, encoding="utf-8", newline="") as f:
+        return tuple((r["step"], plain(cppscan.blank(r["line"], True)).strip("{}")) for r in csv.DictReader(f) if len(r["step"]) == 40 and (r["proof"] or "").strip())
+
+
+def spaced(text):
+    return " ".join(cppscan.blank(text, True).split())
+
+
+def spot(source, n):
+    """(function, words of line n, the conditions around it from the outside in, each with the side it is on), or None"""
+    f = next((f for f in splits.functions(source) if f.start <= n <= f.end), None)
+    try:
+        node, around_it = Parser(f.text, f.start).body() if f else None, []
+    except (Unreadable, ValueError, IndexError):
+        return None
+    while node and node.parts:
+        k = next((k for k, x in enumerate(node.parts) if min(y.first for y in x.walk()) <= n <= max(y.last for y in x.walk())), None)
+        if k is None:
+            break
+        if node.kind != "block":
+            around_it.append((node.kind, " ".join(node.text.split()), k))
+        elif any(x.kind == "label" and x.text in ("case", "default") for x in node.parts):
+            return None  # the case is not in the conditions
+        node = node.parts[k]
+    if not node or node.kind != "simple" or not node.first == n == node.last:
+        return None
+    return f.name, spaced(source.split("\n")[n - 1]), tuple(around_it)
+
+
+@functools.lru_cache(None)
+def look_alikes(file, commit, function, line, which):
+    """The places in the listed function whose lines look like the listed one, the `which`-th with these words, but are not it."""
+    source = clean(show(commit, file) or "")
+    f = [f for f in splits.functions(source) if f.name == function]
+    if len(f) != 1:
+        return frozenset()
+    rows, key = source.split("\n"), plain(cppscan.blank(line, True)).strip("{}")
+    alike = [n for n in range(f[0].start, f[0].end + 1) if plain(cppscan.blank(rows[n - 1], True).strip()).strip("{}") == key]
+    same = [n for n in alike if spaced(rows[n - 1]) == spaced(line)]
+    listed = spot(source, same[which - 1]) if 0 < which <= len(same) else None
+    return frozenset(x for x in (spot(source, n) for n in alike) if x and x != listed) if listed else frozenset()
+
+
+def on_the_list(f, function, text, tip=None, at=None):
+    """Why this line has no evidence although a run executes it, or "". It is found by its text, in the function of the
+    list or in one that is newer than the list: a helper that got the line, also in a file that was split off. The
+    same text elsewhere in the function counts, too: which of them it was cannot be told once lines have moved. Only
+    where the list says which one it is (`which`) and the line `at` = (source, number) is certainly another one, with
+    the words and all conditions around it as in the listed version, does it not count."""
+    code = cppscan.blank(text.lstrip(OFF), True).strip()
+    line = plain(code).strip("{}")
+    if not line or (tip, line) in proofs():
+        return ""
+    m = re.match(r"\}?\s*(?:else\s+)?if\s*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))(?=.*\w)|\}?\s*else\b(?!\s*if\b)", code)
+    lines = {line, plain(code[m.end():].strip()).strip("{}")} if m else {line}  # a condition and its statement on one line
+    for r, first, had in weak_lines():
+        if plain(cppscan.blank(r["line"], True)).strip("{}") in lines and (function == r["function"] or function not in had) and family(f, tip) == first:
+            if at and r.get("which") and (f, function) == (r["file"], r["function"]) and spot(*at) in look_alikes(r["file"], r["commit"], r["function"], r["line"], int(r["which"])):
+                continue
+            return ON_THE_LIST % r["reason"]
+    return ""
+
+
+@functools.lru_cache(None)
+def family(f, tip):
+    """The file that `f` was first split off from."""
+    try:
+        return splits.root(f, tip)
+    except (splits.Unmatched, OSError):
+        return f
 
 
 def declared(text, name):
@@ -1338,9 +1548,10 @@ def only_seemed_unset(cc, old, new, f, before, after, tip, whole):
     return all(not logic.newly_handled(before, after, v, f, tip, whole) for v in unset.warned(cc, old, f).get(name, [None]) if v) and bool(unset.warned(cc, old, f).get(name))
 
 
-def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: False):
+def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: False, put_back=False):
     """[why] for the changed functions that may read a variable before it is set and do not keep
-    their compiled code. `same`: does logic.py find both versions of the step the same?"""
+    their compiled code. `same`: does logic.py find both versions of the step the same? `put_back`: the
+    code has to be the same with the new function put back, so variables that a person has checked are fine."""
     fs, gs = splits.functions(before), splits.functions(after)
     kept = {(x.name, x.text) for x in fs} & {(x.name, x.text) for x in gs}
     changed = {x.name for x in fs + gs if (x.name, x.text) not in kept}
@@ -1357,6 +1568,10 @@ def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: Fals
     fine = {k for k in odd if alone(k, fs) and alone(k, gs) and only_seemed_unset(cc, old, new, f, alone(k, fs)[0], alone(k, gs)[0], tip, (before, after))}
     if fine and same():
         odd = {k: v for k, v in odd.items() if k not in fine}
+    if put_back:
+        odd = {k: v for k, v in odd.items() if not unset.checked(cc, old, new, f, k, fs, gs)}
+    elif odd:
+        odd = {k: v for k, v in odd.items() if not unset.checked_lines(cc, old, new, f, k, fs, gs)}
     if not odd:
         return []
     a, b = (unset.code_of(cc, root, f) for root in (old, new))
@@ -1433,21 +1648,29 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True):
         more = directives(plain) - directives(before)
         if more:
             problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
+        odd = other_ifs(before, after)
+        if odd:
+            problems.append("%s: a line stands under other #ifs than before: %s" % (f, odd[:70]))
         now = state(f, base)
         here = []
         for n, x, text in reach.changed_in_functions(before, after):
             r = now.get(n, NOTHING).runs
+            if not r and re.match(r"\s*#\s*(?:if|ifdef|ifndef|endif)\b", text):
+                r = around(before, lambda k, now=now: now.get(k, NOTHING).runs, n)
             here.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
         then, added = carry(f, before, after, now)
         fine = cannot_run(f, before, after, now, then, here, added, roots)
-        gone += [l for l in here if l not in fine]
-        new += [l for l in added if l not in fine]
+        for lines, out, source in ((here, gone, before), (added, new, after)):
+            for l in lines:
+                why = on_the_list(f, l.function, l.text, tip, (source, l.line)) if executed and l.runs else ""
+                if l not in fine:
+                    out.append(l._replace(runs=frozenset(), why=why) if why else l)
         if executed and fine and len(fine) == len(here) + len(added):
             problems.append("%s: nothing changed that a run can execute, so it needs identical code" % f)
         if not executed or all(l.runs for l in gone + new):  # it takes a few seconds to compile
             if unset.has_rule(tip) and roots():
                 problems += unset.handed_over(*(roots() + (f,)))
-            problems += reads_unset(f, before, after, roots, every_unset, tip, same)
+            problems += reads_unset(f, before, after, roots, every_unset, tip, same, put_back=not executed)
     for l in gone + new:
         if executed and not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))
