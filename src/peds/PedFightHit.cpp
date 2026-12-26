@@ -256,6 +256,20 @@ HitFallenPed(CPed *ped, uint8 hitLevel)
 	}
 }
 
+#ifdef VC_PED_PORTS
+static void
+FlinchWhileRunning(CPed *ped, AnimationId hitAnim)
+{
+	CAnimBlendAssociation *hitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), hitAnim);
+	if (!hitAssoc || hitAssoc->blendDelta < 0.0f)
+		hitAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, hitAnim, 8.0f);
+
+	hitAssoc->SetCurrentTime(0.0f);
+	hitAssoc->SetRun();
+	hitAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+}
+#endif
+
 static void
 HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 {
@@ -309,13 +323,7 @@ HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 		if (fall) {
 			ped->SetFall(500, hitAnim, false);
 		} else {
-			CAnimBlendAssociation *hitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), hitAnim);
-			if (!hitAssoc || hitAssoc->blendDelta < 0.0f)
-				hitAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, hitAnim, 8.0f);
-
-			hitAssoc->SetCurrentTime(0.0f);
-			hitAssoc->SetRun();
-			hitAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+			FlinchWhileRunning(ped, hitAnim);
 		}
 #endif
 	}
