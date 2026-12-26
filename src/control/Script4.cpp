@@ -346,20 +346,23 @@ int8 CRunningScript::SetCarBigWheels()
 	return 0;
 }
 
+int8 CRunningScript::IsCharInPlayersGroup()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	CPed* pLeader = CWorld::Players[ScriptParams[1]].m_pPed;
+	script_assert(pPed);
+	script_assert(pLeader);
+	UpdateCompareFlag(pPed->m_leader == pLeader);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
 	switch (command) {
 	case COMMAND_IS_CHAR_IN_PLAYERS_GROUP:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		CPed* pLeader = CWorld::Players[ScriptParams[1]].m_pPed;
-		script_assert(pPed);
-		script_assert(pLeader);
-		UpdateCompareFlag(pPed->m_leader == pLeader);
-		return 0;
-	}
+		return IsCharInPlayersGroup();
 	case COMMAND_EXPLODE_CHAR_HEAD:
 		return ExplodeCharHead();
 	case COMMAND_EXPLODE_PLAYER_HEAD:
