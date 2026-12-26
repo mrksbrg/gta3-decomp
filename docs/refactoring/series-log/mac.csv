@@ -147,4 +147,4 @@ mac-145,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessVehicleOn
 mac-146,src/control/Script3Commands700.cpp,cases CRunningScript::ProcessCommands700To799,2026-12-26 13:53,d73761b4c9,6.01,13,2026-12-26 14:03,741daeb3be,6.02 10.0,kept
 mac-147,src/control/Script4Commands900.cpp,cases CRunningScript::ProcessCommands900To999,2026-12-26 14:03,d0019057a9,5.06,8,2026-12-26 14:09,927ed5e993,5.07 10.0,kept
 mac-148,src/control/ScriptCommands100.cpp,cases CRunningScript::ProcessCommands100To199,2026-12-26 14:09,cab9dc992a,6.17,5,2026-12-26 14:12,aec60723c8,6.17 10.0,undone
-mac-149,src/renderer/WaterLevelWaves.cpp,smell Excess Number of Function Arguments,2026-12-26 16:01,a4a6bb68ce,9.68,,,,,open
+mac-149,src/renderer/WaterLevelWaves.cpp,smell Excess Number of Function Arguments,2026-12-26 16:01,a4a6bb68ce,9.68,0,2026-12-26 16:01,e94a36ab56,9.68,undone
