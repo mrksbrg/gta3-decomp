@@ -160,6 +160,18 @@ int8 CRunningScript::CreateObjectForCutscene()
 	return 0;
 }
 
+int8 CRunningScript::SetAnimOfCutsceneObject()
+{
+	CollectParameters(&m_nIp, 1);
+	char name[KEY_LENGTH_IN_SCRIPT];
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
+	m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CCutsceneMgr::SetCutsceneAnim(name, pObject);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -525,16 +537,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	case COMMAND_CREATE_CUTSCENE_OBJECT:
 		return CreateObjectForCutscene();
 	case COMMAND_SET_CUTSCENE_ANIM:
-	{
-		CollectParameters(&m_nIp, 1);
-		char name[KEY_LENGTH_IN_SCRIPT];
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CCutsceneMgr::SetCutsceneAnim(name, pObject);
-		return 0;
-	}
+		return SetAnimOfCutsceneObject();
 	case COMMAND_START_CUTSCENE:
 		CCutsceneMgr::ms_cutsceneLoadStatus = 1;
 		return 0;
