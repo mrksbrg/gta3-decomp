@@ -3038,3 +3038,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,D,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,D,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalSimpleCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSimpleCar.cpp: CollideAndRub is new; CPhysical::ProcessCollisionSectorList_SimpleCar differs
 2026-12-26,,D,CollideAndRub,src/entities/PhysicalSimpleCar.cpp,refused,19.44.35230,d06a7ceb3560,src/entities/PhysicalSimpleCar.cpp:50 is outside functions and no plain declaration: struct CollisionImpulses
+2026-12-26,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs

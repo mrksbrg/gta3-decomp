@@ -255,6 +255,43 @@ void CBulletInfo::StopInBody(CPed *pPed, const CColPoint &point, CVector &vecNew
 	vecNewPos = point.point;
 }
 
+static void
+PlaySoundOfBulletHit(CEntity* pHitEntity)
+{
+	cAudioScriptObject* pAudio;
+	switch (pHitEntity->GetType()) {
+	case ENTITY_TYPE_BUILDING:
+		pAudio = new cAudioScriptObject();
+		pAudio->Posn = pHitEntity->GetPosition();
+		pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_1;
+		pAudio->AudioEntity = AEHANDLE_NONE;
+		DMAudio.CreateOneShotScriptObject(pAudio);
+		break;
+	case ENTITY_TYPE_OBJECT:
+		pAudio = new cAudioScriptObject();
+		pAudio->Posn = pHitEntity->GetPosition();
+		pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_2;
+		pAudio->AudioEntity = AEHANDLE_NONE;
+		DMAudio.CreateOneShotScriptObject(pAudio);
+		break;
+	case ENTITY_TYPE_DUMMY:
+		pAudio = new cAudioScriptObject();
+		pAudio->Posn = pHitEntity->GetPosition();
+		pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_3;
+		pAudio->AudioEntity = AEHANDLE_NONE;
+		DMAudio.CreateOneShotScriptObject(pAudio);
+		break;
+	case ENTITY_TYPE_PED:
+		DMAudio.PlayOneShot(((CPed*)pHitEntity)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
+		((CPed*)pHitEntity)->Say(SOUND_PED_BULLET_HIT);
+		break;
+	case ENTITY_TYPE_VEHICLE:
+		DMAudio.PlayOneShot(((CVehicle*)pHitEntity)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+		break;
+	default: break;
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -320,38 +357,7 @@ void CBulletInfo::Update(void)
 #endif
 			}
 			if (IsHeardOnHit(pBullet->m_eWeaponType, bAddSound)) {
-				cAudioScriptObject* pAudio;
-				switch (pHitEntity->GetType()) {
-				case ENTITY_TYPE_BUILDING:
-					pAudio = new cAudioScriptObject();
-					pAudio->Posn = pHitEntity->GetPosition();
-					pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_1;
-					pAudio->AudioEntity = AEHANDLE_NONE;
-					DMAudio.CreateOneShotScriptObject(pAudio);
-					break;
-				case ENTITY_TYPE_OBJECT:
-					pAudio = new cAudioScriptObject();
-					pAudio->Posn = pHitEntity->GetPosition();
-					pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_2;
-					pAudio->AudioEntity = AEHANDLE_NONE;
-					DMAudio.CreateOneShotScriptObject(pAudio);
-					break;
-				case ENTITY_TYPE_DUMMY:
-					pAudio = new cAudioScriptObject();
-					pAudio->Posn = pHitEntity->GetPosition();
-					pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_3;
-					pAudio->AudioEntity = AEHANDLE_NONE;
-					DMAudio.CreateOneShotScriptObject(pAudio);
-					break;
-				case ENTITY_TYPE_PED:
-					DMAudio.PlayOneShot(((CPed*)pHitEntity)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-					((CPed*)pHitEntity)->Say(SOUND_PED_BULLET_HIT);
-					break;
-				case ENTITY_TYPE_VEHICLE:
-					DMAudio.PlayOneShot(((CVehicle*)pHitEntity)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
-					break;
-				default: break;
-				}
+				PlaySoundOfBulletHit(pHitEntity);
 			}
 			CGlass::WasGlassHitByBullet(pHitEntity, point.point);
 			CWeapon::BlowUpExplosiveThings(pHitEntity);
