@@ -69,6 +69,26 @@ CanAimRocket(int16 mode)
 		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
 }
 
+static void
+HandleBlockedProjectile(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector &source)
+{
+	if ( weapon->m_eWeaponType != WEAPONTYPE_GRENADE )
+		CProjectileInfo::RemoveNotAdd(shooter, weapon->m_eWeaponType, *fireSource);
+	else
+	{
+		if ( shooter->IsPed() )
+		{
+			source    = shooter->GetPosition() - shooter->GetForward();
+			source.z -= 0.4f;
+
+			if ( !CWorld::TestSphereAgainstWorld(source, 0.5f, nil, false, false, true, false, false, false) )
+				CProjectileInfo::AddProjectile(shooter, weapon->m_eWeaponType, source, 0.0f);
+			else
+				CProjectileInfo::RemoveNotAdd(shooter, weapon->m_eWeaponType, *fireSource);
+		}
+	}
+}
+
 bool
 CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 {
@@ -118,21 +138,7 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 		return true;
 	}
 
-	if ( m_eWeaponType != WEAPONTYPE_GRENADE )
-		CProjectileInfo::RemoveNotAdd(shooter, m_eWeaponType, *fireSource);
-	else
-	{
-		if ( shooter->IsPed() )
-		{
-			source    = shooter->GetPosition() - shooter->GetForward();
-			source.z -= 0.4f;
-
-			if ( !CWorld::TestSphereAgainstWorld(source, 0.5f, nil, false, false, true, false, false, false) )
-				CProjectileInfo::AddProjectile(shooter, m_eWeaponType, source, 0.0f);
-			else
-				CProjectileInfo::RemoveNotAdd(shooter, m_eWeaponType, *fireSource);
-		}
-	}
+	HandleBlockedProjectile(this, shooter, fireSource, source);
 
 	return true;
 }
