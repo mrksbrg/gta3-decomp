@@ -336,6 +336,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 16:53 NOT IDENTICAL `eb006601be6adc328a470863175cdccf51ed2b31` refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionNonSkinned: not the same code in src/animation/FrameUpdate.cpp: FrameUpdateCallBackWithVelocityExtractionNonSkinned differs; FrameUpdateCallBackWithVelocityExtractionNonSkinned is new
 - 2026-12-26 16:53 IDENTICAL `84979a36f225aac41999b34bc4e71e1b84b5a514` refactor(SampleManagerStart): simplify cSampleManager::Initialise
 - 2026-12-26 16:22 NOT IDENTICAL `6e81f2f228dbb238a67d89752b2672d152596304` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateRectangle
 - 2026-12-26 16:22 NOT IDENTICAL `14c58bc66a7f55f7ff2478dd95ed9ffa91644105` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateBox
