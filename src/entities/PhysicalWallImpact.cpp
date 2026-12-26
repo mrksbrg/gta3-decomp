@@ -43,6 +43,14 @@ GetBounceOffFixed(CPhysical *body)
 		return -(body->m_fElasticity + 1.0f);
 }
 
+static bool
+IsPushedHarderByWall(CPhysical *physical, CEntity *B)
+{
+	return physical->IsVehicle() &&
+	       (!physical->bHasHitWall ||
+	        IsSlowAtFixedEntity(physical, B));
+}
+
 bool
 CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
@@ -68,9 +76,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 
 			// ApplyMoveForce
 			vImpulse = colpoint.normal*impulse;
-			if(IsVehicle() &&
-			   (!bHasHitWall ||
-			    IsSlowAtFixedEntity(this, B)))
+			if(IsPushedHarderByWall(this, B))
 				moveSpeed += vImpulse * 1.2f * (1.0f/m_fMass);
 			else
 				moveSpeed += vImpulse * (1.0f/m_fMass);
