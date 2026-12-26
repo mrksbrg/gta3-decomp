@@ -500,6 +500,22 @@ StandsUpFromDucking(CPed *ped)
 	return false;
 }
 
+static bool
+FindsBetterPlace(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool killPlayerInNoPoliceZone)
+{
+	if (!ped->m_pedInObjective->m_pCurrentPhysSurface)
+		ped->bStopAndShoot = false;
+
+	if (ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
+
+		if (DucksOnTheSpot(ped))
+			return true;
+		ChooseDistanceBehindObstacle(ped, maxDistToKeep);
+		AimOrFollowTarget(ped, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
+	}
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -597,16 +613,8 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 			ShootWhenLineIsClear(this, wepInfo, distWithTargetSc, maxDistToKeep);
 		}
 	} else {
-		if (!m_pedInObjective->m_pCurrentPhysSurface)
-			bStopAndShoot = false;
-
-		if (m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
-
-			if (DucksOnTheSpot(this))
-				return true;
-			ChooseDistanceBehindObstacle(this, maxDistToKeep);
-			AimOrFollowTarget(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
-		}
+		if (FindsBetterPlace(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone))
+			return true;
 	}
 
 	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
