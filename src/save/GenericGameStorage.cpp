@@ -146,6 +146,17 @@ WriteCheckSum(int file)
 	return true;
 }
 
+#ifdef COMPATIBLE_SAVES
+static void
+SaveZoom(uint8 *&buf)
+{
+	float f = TheCamera.CarZoomIndicator;
+	WriteDataToBufferPointer(buf, f);
+	f = TheCamera.PedZoomIndicator;
+	WriteDataToBufferPointer(buf, f);
+}
+#endif
+
 bool
 GenericSave(int file)
 {
@@ -205,10 +216,7 @@ GenericSave(int file)
 #ifdef COMPATIBLE_SAVES
 	// converted to float for compatibility with original format
 	// TODO: maybe remove this? not really gonna break anything vital
-	float f = TheCamera.CarZoomIndicator;
-	WriteDataToBufferPointer(buf, f);
-	f = TheCamera.PedZoomIndicator;
-	WriteDataToBufferPointer(buf, f);
+	SaveZoom(buf);
 #else
 	WriteDataToBufferPointer(buf, TheCamera.CarZoomIndicator);
 	WriteDataToBufferPointer(buf, TheCamera.PedZoomIndicator);
