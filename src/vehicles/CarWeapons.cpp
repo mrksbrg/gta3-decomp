@@ -219,10 +219,19 @@ ShootFromWindow(CAutomobile *car, CWeapon *weapon, bool lookingLeft)
 	}
 }
 
+static void
+HoldGunOut(CAutomobile *car, AnimationId animId)
+{
+	CAnimBlendAssociation *anim = RpAnimBlendClumpGetAssociation(car->pDriver->GetClump(), animId);
+	if(anim == nil || anim->blendDelta < 0.0f)
+		CAnimManager::AddAnimation(car->pDriver->GetClump(), ASSOCGRP_STD, animId);
+	else
+		anim->SetRun();
+}
+
 void
 CAutomobile::DoDriveByShootings(void)
 {
-	CAnimBlendAssociation *anim;
 	CWeapon *weapon = pDriver->GetWeapon();
 	if(weapon->m_eWeaponType != WEAPONTYPE_UZI)
 		return;
@@ -246,18 +255,10 @@ CAutomobile::DoDriveByShootings(void)
 	if(lookingLeft || lookingRight){
 		if(lookingLeft){
 			StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
-			anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-			if(anim == nil || anim->blendDelta < 0.0f)
-				CAnimManager::AddAnimation(pDriver->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVEBY_LEFT);
-			else
-				anim->SetRun();
+			HoldGunOut(this, ANIM_STD_CAR_DRIVEBY_LEFT);
 		}else if(pDriver->m_pMyVehicle->pPassengers[0] == nil || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON){
 			StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_LEFT);
-			anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-			if(anim == nil || anim->blendDelta < 0.0f)
-				CAnimManager::AddAnimation(pDriver->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVEBY_RIGHT);
-			else
-				anim->SetRun();
+			HoldGunOut(this, ANIM_STD_CAR_DRIVEBY_RIGHT);
 		}
 
 		ShootFromWindow(this, weapon, lookingLeft);
