@@ -243,16 +243,53 @@ def checked(cc, old, new, rel, function, fs, gs):
     return bool(helpers)
 
 
+def home_of(body, name, code):
+    """The block that declares the variable without a value. None if there is not just one, or if the function names a variable of this name
+    anywhere else than in blocks that begin with a declaration of their own, `int mi = ...;`, such as other cases of a long switch. `code`: the function without comments."""
+    word = re.compile(r"\b%s\b" % re.escape(name))
+    said = lambda n: sum(len(word.findall(p.text)) for p in n.walk())  # noqa: E731
+    plain = lambda n: " ".join(n.text.split())  # noqa: E731
+    homes = [n for n in body.walk() if n.kind == "block" and any(p.kind == "simple" and name in variables(plain(p)) for p in n.parts)]
+    if len(homes) != 1:
+        return None
+
+    def elsewhere(n):
+        """How often it is named outside such blocks"""
+        if n is homes[0]:
+            return 0
+        if n.kind == "block":
+            first = next((p for p in n.parts if said(p)), None)
+            if first is not None and first.kind == "simple" and re.match(r"(?!return\b|delete\b|goto\b|throw\b)(?:(?:const|unsigned|signed|struct)\s+)*[A-Za-z_][\w:]*(?:\s*[*&]+\s*|\s+)%s\s*=(?!=)" % re.escape(name), plain(first)):
+                return 0
+        return len(word.findall(n.text)) + sum(map(elsewhere, n.parts))
+    return None if elsewhere(body) or said(body) != len(word.findall(code)) else homes[0]
+
+
+def only_others(function, name):
+    """Does the function name only variables of this name that have a value from the start?"""
+    import replayed
+    code = cppscan.blank(function.text)
+    try:
+        body = replayed.Parser(function.text, 0).body()
+    except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+        return False
+    return home_of(replayed.Node("block", 0, 0, [body, replayed.Node("block", 0, 0, [replayed.Node("simple", 0, 0, text="int %s;" % name)])]),
+                   name, code + " " + name) is not None
+
+
 def skeleton(fs, function, name, top, tail=None, seen=(), block=False):
     """All that decides whether the variable is set where `function` (of the file's functions `fs`) reads it: its lines, the
     heads and labels around them, and what can leave the function or the block in between. For a function that is not
     `top`, the place where its only caller calls it is a part of it, up to `top`. None if it cannot be told.
     `block`: only of the block that declares the variable, such as one case of a long switch. Nothing around it can
-    set the variable or read it, but it may be what the reason on the list speaks of: so the list has to say it."""
+    set the variable or read it, but it may be what the reason on the list speaks of: so the list has to say it. The block may
+    be in a new function without parameters, with the whole of its declaration, and other blocks may have a variable of this name of their own."""
     import replayed
     mine = [f for f in fs if f.name == function]
-    if block and function != top or len(mine) != 1 or function in seen or len(seen) > 4:
+    if len(mine) != 1 or function in seen or len(seen) > 4:
         return None
+    if block and function != top and _parameters(mine[0]):
+        return None  # a name in the block may be another thing there
     lines = mine[0].text.split("\n")
     if any(re.match(r"\s*#", l) for l in lines) and re.search(r"\b%s\b" % re.escape(name), "\n".join(
             l for a, b in replayed.Parser(mine[0].text, 0).off for l in lines[a:b + 1])):
@@ -293,15 +330,18 @@ def skeleton(fs, function, name, top, tail=None, seen=(), block=False):
     try:
         body = replayed.Parser(mine[0].text, 0).body()
         if block:
-            homes = [n for n in body.walk() if n.kind == "block" and any(p.kind == "simple" and name in variables(text(p)) for p in n.parts)]
-            if len(homes) != 1 or sum(len(word.findall(n.text)) for n in homes[0].walk()) != len(word.findall(cppscan.blank(mine[0].text))):
-                return None  # another variable of this name
-            body = homes[0]
+            body = home_of(body, name, cppscan.blank(mine[0].text))
+            if body is None:
+                return None
         here = renamed(walk([body]), {})
     except (replayed.Unreadable, ValueError, StopIteration, IndexError):
         return None
     if tail and (len(found) != 1 or word.search(cppscan.blank(mine[0].text))):
         return None
+    if block:  # also of a new function that got the block: how the block is left after the last line with the variable says nothing about it
+        while here and here[-1][0] == "simple" and not word.search(here[-1][1]):
+            here = here[:-1]
+        return here
     if function == top:
         return here
     short = function.split("::")[-1]
@@ -378,7 +418,7 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
             if still_decided(fs, gs, function, v, fresh) is None or re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
                 return False
             continue
-        now = [g for g in now if inside(g)]
+        now = [g for g in now if inside(g) and not only_others(g, v)]
         if len(now) != 1 or before not in has:
             return False
         text = cppscan.blank(now[0].text)
@@ -439,6 +479,9 @@ def read_before(text, name, takers, own=()):
         tree = replayed.Parser(text, 1).body()
     except (replayed.Unreadable, ValueError, StopIteration, IndexError):
         return False
+    calls = re.compile(r"\b(?:%s)\s*\(" % "|".join(map(re.escape, takers)) if takers else r"(?!)")
+    if len(calls.findall(text[text.find("{"):])) != sum(len(calls.findall(n.text)) for n in tree.walk()):
+        return False  # a call under an #if
     hands = re.compile("|".join([r"\b%s\s*\([^;]*\b%s\b" % (re.escape(t), re.escape(name)) for t in takers] + [r"^return\s*\(?\s*%s\b" % re.escape(name)]))
 
     def go(node, read):
