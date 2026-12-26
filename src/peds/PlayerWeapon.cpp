@@ -449,6 +449,20 @@ PointArmWithCamera(CPlayerPed *ped, float limitedCam)
 }
 #endif
 
+#ifdef FREE_CAM
+static void
+EndTurnAndPointing(CPlayerPed *ped, CPad *padUsed, int8 &changedHeadingRate, int8 &pointedGun)
+{
+	if (changedHeadingRate == 1) {
+		changedHeadingRate = 0;
+		ped->RestoreHeadingRate();
+	}
+	if (pointedGun == 1) {
+		KeepOrStopPointingArm(ped, padUsed, pointedGun);
+	}
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -489,13 +503,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			}
 		}
 	}
-	if (changedHeadingRate == 1) {
-		changedHeadingRate = 0;
-		RestoreHeadingRate();
-	}
-	if (pointedGun == 1) {
-		KeepOrStopPointingArm(this, padUsed, pointedGun);
-	}
+	EndTurnAndPointing(this, padUsed, changedHeadingRate, pointedGun);
 #endif
 
 	if (IsAiming(this, padUsed)) {
