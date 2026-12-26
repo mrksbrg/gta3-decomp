@@ -519,4 +519,4 @@ lap2-517,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::Updat
 lap2-518,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 02:31,35547adc9a,7.74,3,2026-12-26 02:34,1c3cf2a008,8.04,kept
 lap2-519,src/peds/PedSetObjective.cpp,smell smell the test for the three area objectives stands three times,2026-12-26 02:34,1a56a2b164,8.2,1,2026-12-26 02:35,c884ff0ff6,8.33,kept
 lap2-520,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage is long and has a large switch,2026-12-26 02:35,f1ed064ee1,8.18,1,2026-12-26 02:36,fe3e9b63c7,8.68,kept
-lap2-521,src/peds/PedFormation.cpp,smell smell the two warp functions hold the same code,2026-12-26 02:36,42d9704255,8.87,,,,,open
+lap2-521,src/peds/PedFormation.cpp,smell smell the two warp functions hold the same code,2026-12-26 02:36,42d9704255,8.87,1,2026-12-26 02:37,19877f5367,9.44,kept
