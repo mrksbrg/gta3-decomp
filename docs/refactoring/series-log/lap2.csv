@@ -534,4 +534,4 @@ lap2-532,src/peds/PlayerAnim.cpp,smell smell the choice of a strafing animation 
 lap2-533,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed has complex conditions,2026-12-26 05:22,a2c3361f28,7.1,1,2026-12-26 05:23,9097fc97ef,7.32,kept
 lap2-534,src/peds/PedLeaveCarObjective.cpp,smell smell CPed::LeaveCarWhenAllowed has complex conditions,2026-12-26 05:23,bf5ba46f1d,8.54,1,2026-12-26 05:23,cc38ae0e36,8.81,kept
 lap2-535,src/peds/PedCarObjective.cpp,smell smell GiveUpCarOutOfReach has several nested blocks,2026-12-26 05:24,d86939c0e5,8.41,1,2026-12-26 05:24,39f8660cf6,8.54,kept
-lap2-536,src/peds/PlayerMove.cpp,smell smell StandIdle has several nested blocks,2026-12-26 05:28,5e17f849ff,9.09,,,,,open
+lap2-536,src/peds/PlayerMove.cpp,smell smell StandIdle has several nested blocks,2026-12-26 05:28,5e17f849ff,9.09,1,2026-12-26 05:28,21124a7537,9.24,kept
