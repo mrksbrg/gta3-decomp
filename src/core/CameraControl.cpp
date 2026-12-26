@@ -477,6 +477,12 @@ MayFixCameraForSyphon(CCamera *cam, int16 ReqMode)
 	       (cam->m_uiTransitionState == 0 || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON);
 }
 
+static bool
+MaySwitchModeAtOnce(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
+{
+	return (cam->m_uiTransitionState == 0 || switchByJumpCut) && ReqMode != cam->Cams[cam->ActiveCam].Mode;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1121,7 +1127,7 @@ CCamera::CamControl(void)
 			ReqMode = CCam::MODE_EDITOR;
 #endif
 
-		if((m_uiTransitionState == 0 || switchByJumpCut) && ReqMode != Cams[ActiveCam].Mode){
+		if(MaySwitchModeAtOnce(this, ReqMode, switchByJumpCut)){
 			SwitchToMode(this, ReqMode, switchByJumpCut);
 		}else if(m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode){
 			bool startTransition = true;
