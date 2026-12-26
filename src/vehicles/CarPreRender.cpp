@@ -229,6 +229,15 @@ LeavesMark(int i, bool rearSkidding)
 	return i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding;
 }
 
+static void
+MoveTailLightsBehind(CAutomobile *car, const CVector &lightL, const CVector &lightR, float angle)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::UpdateCoronaCoors((uintptr)car + 14, lightL, 50.0f, angle);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::UpdateCoronaCoors((uintptr)car + 15, lightR, 50.0f, angle);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -747,10 +756,7 @@ CAutomobile::PreRender(void)
 		}else{
 			// In front of car
 			// missing LODDistMultiplier probably a BUG
-			if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-				CCoronas::UpdateCoronaCoors((uintptr)this + 14, lightL, 50.0f, angle);
-			if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-				CCoronas::UpdateCoronaCoors((uintptr)this + 15, lightR, 50.0f, angle);
+			MoveTailLightsBehind(this, lightL, lightR, angle);
 		}
 
 		// bright lights
