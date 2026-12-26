@@ -456,6 +456,7 @@ public:
 	int8 HasCharSpottedChar();
 	int8 IsIcecreamJingleOn();
 	int8 StartCharFire();
+	int8 StartCarFire();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();

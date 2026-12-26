@@ -391,6 +391,16 @@ int8 CRunningScript::StartCharFire()
 	return 0;
 }
 
+int8 CRunningScript::StartCarFire()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	ScriptParams[0] = gFireManager.StartScriptFire(pVehicle->GetPosition(), pVehicle, 0.8f, 1);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -424,14 +434,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_START_CAR_FIRE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		ScriptParams[0] = gFireManager.StartScriptFire(pVehicle->GetPosition(), pVehicle, 0.8f, 1);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return StartCarFire();
 	case COMMAND_START_CHAR_FIRE:
 		return StartCharFire();
 	case COMMAND_GET_RANDOM_CAR_OF_TYPE_IN_AREA:
