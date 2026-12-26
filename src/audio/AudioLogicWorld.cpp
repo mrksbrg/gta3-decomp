@@ -309,6 +309,12 @@ cAudioManager::QueueFrontEndSample(uint32 i, bool8 stereo, bool8 frontendBank, u
 	PlaySecondChannelIfStereo(this, stereo, iSound);
 }
 
+static bool8
+MustMissionSoundWait(bool8 processedPickup, bool8 processedMission, uint32 frame, uint32 &nextFrame)
+{
+	return !processedPickup && processedMission && !StartWaitIfOver(frame, nextFrame);
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -457,7 +463,7 @@ cAudioManager::ProcessFrontEnd()
 
 		if (processedPickup && !StartWaitIfOver(m_FrameCounter, cPickupNextFrame))
 			continue;
-		if (!processedPickup && processedMission && !StartWaitIfOver(m_FrameCounter, cPartMisComNextFrame))
+		if (MustMissionSoundWait(processedPickup, processedMission, m_FrameCounter, cPartMisComNextFrame))
 			continue;
 
 		QueueFrontEndSample(i, stereo, frontendBank, iSound);
