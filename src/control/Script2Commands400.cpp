@@ -147,6 +147,15 @@ int8 CRunningScript::GetMaximumNumberOfPassengers()
 	return 0;
 }
 
+int8 CRunningScript::IsCarStopped()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	UpdateCompareFlag(CTheScripts::IsVehicleStopped(pVehicle));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -393,13 +402,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CAR_STOPPED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		UpdateCompareFlag(CTheScripts::IsVehicleStopped(pVehicle));
-		return 0;
-	}
+		return IsCarStopped();
 	case COMMAND_MARK_CHAR_AS_NO_LONGER_NEEDED:
 	{
 		CollectParameters(&m_nIp, 1);
