@@ -414,11 +414,24 @@ IsSparedFromCollision(CAutomobile *car)
 	return false;
 }
 
+static void
+DamageBodywork(CAutomobile *car, uint16 damagedPiece, float impulse)
+{
+	bool doubleMoney = false;
+
+	if(IsUprightOrMoving(car)){
+		DamageHitPiece(car, damagedPiece, impulse, doubleMoney);
+
+		if(IsDamagedByPlayersCar(car, impulse)){
+			RewardPlayerForDamage(car, doubleMoney, impulse);
+		}
+	}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
 	float damageMultiplier = 0.2f;
-	bool doubleMoney = false;
 
 	if(impulse == 0.0f){
 		impulse = m_fDamageImpulse;
@@ -445,13 +458,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		int oldLightStatus[4];
 		StoreLightStatus(this, oldLightStatus);
 
-		if(IsUprightOrMoving(this)){
-			DamageHitPiece(this, damagedPiece, impulse, doubleMoney);
-
-			if(IsDamagedByPlayersCar(this, impulse)){
-				RewardPlayerForDamage(this, doubleMoney, impulse);
-			}
-		}
+		DamageBodywork(this, damagedPiece, impulse);
 
 		LoseHealthInCollision(this, impulse, damageMultiplier);
 
