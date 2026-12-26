@@ -288,35 +288,9 @@ QuitUnlessDriving(CPed *ped)
 		ped->QuitEnteringCar();
 }
 
-void
-CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
+static void
+OpenDoorAndEnter(CPed *ped, CVehicle *veh, const eDoors &door, CPed *pedInSeat)
 {
-	CPed* ped = (CPed*)arg;
-
-	CVehicle* veh = ped->m_pMyVehicle;
-
-	StopAnim(animAssoc);
-
-	if (!ped->IsNotInWreckedVehicle())
-		return;
-
-	if (!ped->EnteringCar()) {
-		QuitUnlessDriving(ped);
-
-
-		return;
-	}
-
-	eDoors door;
-	CPed *pedInSeat = nil;
-	switch (ped->m_vehDoor) {
-		case CAR_DOOR_RF: door = DOOR_FRONT_RIGHT; pedInSeat = veh->pPassengers[0]; break;
-		case CAR_DOOR_RR: door = DOOR_REAR_RIGHT; pedInSeat = veh->pPassengers[2]; break;
-		case CAR_DOOR_LF: door = DOOR_FRONT_LEFT; pedInSeat = veh->pDriver; break;
-		case CAR_DOOR_LR: door = DOOR_REAR_LEFT; pedInSeat = veh->pPassengers[1]; break;
-		default: assert(0);
-	}
-
 	if (CanNoLongerEnterCar(ped, pedInSeat)) {
 		ped->QuitEnteringCar();
 		return;
@@ -355,11 +329,43 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 			ChooseGetInAnimOnLeftSide(animToPlay, isVan, isBus, isLow);
 		}
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
+		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
 	} else {
 		DragOutOrSitDown(ped, veh, isLow, vehUpsideDown);
 	}
 
 	MakeDriverLookAtPed(ped, veh);
 	return;
+}
+
+void
+CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
+{
+	CPed* ped = (CPed*)arg;
+
+	CVehicle* veh = ped->m_pMyVehicle;
+
+	StopAnim(animAssoc);
+
+	if (!ped->IsNotInWreckedVehicle())
+		return;
+
+	if (!ped->EnteringCar()) {
+		QuitUnlessDriving(ped);
+
+
+		return;
+	}
+
+	eDoors door;
+	CPed *pedInSeat = nil;
+	switch (ped->m_vehDoor) {
+		case CAR_DOOR_RF: door = DOOR_FRONT_RIGHT; pedInSeat = veh->pPassengers[0]; break;
+		case CAR_DOOR_RR: door = DOOR_REAR_RIGHT; pedInSeat = veh->pPassengers[2]; break;
+		case CAR_DOOR_LF: door = DOOR_FRONT_LEFT; pedInSeat = veh->pDriver; break;
+		case CAR_DOOR_LR: door = DOOR_REAR_LEFT; pedInSeat = veh->pPassengers[1]; break;
+		default: assert(0);
+	}
+
+	OpenDoorAndEnter(ped, veh, door, pedInSeat);
 }
