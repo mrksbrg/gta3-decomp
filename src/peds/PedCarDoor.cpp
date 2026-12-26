@@ -83,6 +83,26 @@ MustUseLeftDoorInstead(CPed *ped, CVehicle *veh, CVector *enterOffset)
 		|| CanUseLeftFrontInstead(veh, enterOffset);
 }
 
+// Where a ped has to stand to open the front doors
+struct FrontDoors
+{
+	CVector lfPos;
+	CVector rfPos;
+	CVector *enterOffset;
+};
+
+static void
+TakeLeftFrontDoor(CPed *ped, CVehicle *veh, const FrontDoors &doors, CVector &posToOpen)
+{
+	if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, doors.enterOffset)) {
+		ped->m_vehDoor = CAR_DOOR_LF;
+		posToOpen = doors.lfPos;
+	} else if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, doors.enterOffset)) {
+		ped->m_vehDoor = CAR_DOOR_RF;
+		posToOpen = doors.rfPos;
+	}
+}
+
 void
 CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 {
@@ -98,13 +118,7 @@ CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 	// Left front door is closer
 	if ((lfPos - GetPosition()).MagnitudeSqr2D() < (rfPos - GetPosition()).MagnitudeSqr2D()) {
 
-		if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)) {
-			m_vehDoor = CAR_DOOR_LF;
-			posToOpen = lfPos;
-		} else if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, enterOffset)) {
-			m_vehDoor = CAR_DOOR_RF;
-			posToOpen = rfPos;
-		}
+		TakeLeftFrontDoor(this, veh, { lfPos, rfPos, enterOffset }, posToOpen);
 	} else {
 
 		if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, enterOffset)) {
