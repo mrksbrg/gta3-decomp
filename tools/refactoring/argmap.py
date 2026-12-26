@@ -203,6 +203,20 @@ def without_include(f, was, now, asked, headers):
     return "\n".join(lines[:new[0]] + lines[new[0] + 1:])
 
 
+def without_struct_include(f, was, now, step, headers):
+    """The new text without the #include that a caller in another file needs to make the struct, for replayed.py. `step`: {file: (old, new)},
+    `headers`: a function that gives {header: text}. A step within one file needs none, and what without_include() refuses stays."""
+    lines = was.split("\n")
+    if not f.endswith(".cpp") or not any(h.endswith(".h") for h in step) or not any(re.match(r'#include "', l) and l not in lines for l in now.split("\n")):
+        return now
+    taken = lambda side: {n for t in step.values() for n in re.findall(r"\bconst\s+(\w+)\s*&", t[side] or "")}  # noqa: E731
+    declared = {n for h, t in step.items() if h.endswith(".h") for n in re.findall(r"\bconst\s+(\w+)\s*&", t[1] or "") if len(re.findall(r"\b%s\s*&" % n, t[1])) > len(re.findall(r"\b%s\s*&" % n, t[0] or ""))}
+    try:
+        return without_include(f, was, now, taken(1) & declared, headers())
+    except Refused:
+        return now
+
+
 def struct_of(kind, known):
     m = re.fullmatch(r"(?:const )?(\w+)(?: &)?", kind)
     if not m or m.group(1) not in known:
@@ -289,6 +303,26 @@ def is_call_of(t, i, c):
     return True if not c.owner else None
 
 
+def in_full(v, c, around, known):
+    """An argument of a call of another class's function: a struct that is handed on as a whole, with its fields written out"""
+    s = next((s for _, n, s in around.new if [n] == v and s), "")
+    if not s or not any(re.search(r"\b%s\b" % s, p) for p in c.foreign.values()):
+        return v
+    return ["{"] + [x for n, (_, name) in enumerate(known[s][0]) for x in ([","] if n else []) + [v[0], ".", name]] + ["}"]
+
+
+def foreign_in_full(t, c, known, by):
+    out, i = [], 0
+    while i < len(t):
+        out.append(t[i])
+        if t[i] in by and t[i + 1:i + 2] == ["("] and is_foreign(t, i, by[t[i]]):
+            end = closing(t, i + 1)
+            out += ["("] + [x for n, v in enumerate(pieces(t[i + 2:end])) for x in ([","] if n else []) + in_full(v, by[t[i]], c, known)] + [")"]
+            i = end
+        i += 1
+    return out
+
+
 def unpacked(text, functions, known, maps, notes):
     """The words of the new text as the old one would write them. `maps`: {function: {leaf: number of the old parameter}}"""
     w = words(text)
@@ -330,18 +364,12 @@ def unpacked(text, functions, known, maps, notes):
                     continue
             if around and c and is_foreign(t, i, c):  # that function may take the struct as a whole, where the old text made one
                 end = closing(t, i + 1)
-                out += [t[i], "("] + [x for n, v in enumerate(pieces(t[i + 2:end])) for x in ([","] if n else []) + in_full(v, c, around)] + [")"]
+                out += [t[i], "("] + [x for n, v in enumerate(pieces(t[i + 2:end])) for x in ([","] if n else []) + in_full(v, c, around, known)] + [")"]
                 i = end + 1
                 continue
             out.append(t[i])
             i += 1
         return out
-
-    def in_full(v, c, around):
-        s = next((s for _, n, s in around.new if [n] == v and s), "")
-        if not s or not any(re.search(r"\b%s\b" % s, p) for p in c.foreign.values()):
-            return v
-        return ["{"] + [x for n, (_, name) in enumerate(known[s][0]) for x in ([","] if n else []) + [v[0], ".", name]] + ["}"]
 
     def turn_words(v, around):
         if any(x in by for x in v):
@@ -411,7 +439,7 @@ def body(text, name):
 
 def map_of(c, old, new, known, by):
     """{leaf of the new parameters: number of the old parameter}, as the function's body uses them"""
-    was, now = body(old, c.name), flat(body(new, c.name), c, known, by)
+    was, now = body(old, c.name), flat(foreign_in_full(body(new, c.name), c, known, by), c, known, by)
     names, out = {n: k for k, (_, n) in enumerate(c.old)}, {}
     calls = any(x in by for x in was)
     if len(was) == len(now):
@@ -528,15 +556,17 @@ def optional(c, texts):
     return most
 
 
+HEAD_LINE = re.compile(r"(\S+\.h):\d+ is outside functions and no plain declaration: (.*)$")
 UNSET = re.compile(r"(\S+) (\S+): ((?:`\w+`(?:, )?)+) may be read before it is set, so it needs identical code$")
 
 
 def without_unset(problems, old, new):
     """(the problems that stay, what a person has to read) of a step that compare() allows. That a function may read an unset variable stays
-    a problem, unless only the arguments of calls of changed functions differ in it, and the variable is not among them."""
+    a problem, unless only the arguments of calls of changed functions differ in it, and the variable is not among them, or only its
+    address: then nothing reads it at the call. A declaration with a default value in a header is none: compare() has read it."""
     stay, read = [], []
     heads_of = [{f: heads(t) for f, t in texts.items()} for texts in (old, new)]
-    shorts = {n.split("::")[-1] for f in new for n in heads_of[1][f] if heads_of[0][f].get(n, 0) != heads_of[1][f][n]}
+    shorts = {n.split("::")[-1] for f in new for n in heads_of[1][f] if heads_of[0][f].get(n, 0) != heads_of[1][f][n]}  # of the definitions
 
     def rest(text, name):
         """(the function's words without those arguments, the words of the arguments)"""
@@ -550,11 +580,16 @@ def without_unset(problems, old, new):
                 i = end
             i += 1
         return out, given
+    def by_value(names, given):
+        return any(x in names and not (given[i - 1] == "&" and given[i - 2] in ("(", ",", "{") and given[i + 1] in (")", ",", "}")) for i, x in enumerate(given))
     for p in problems:
+        m = HEAD_LINE.match(p)
+        if m and m.group(1) in new and any(re.search(r"\b%s\s*\(" % s, m.group(2)) for s in shorts):
+            continue
         m = UNSET.match(p)
         if m and m.group(1) in new and m.group(2).split("::")[-1] not in shorts:
             (a, x), (b, y) = rest(old[m.group(1)], m.group(2)), rest(new[m.group(1)], m.group(2))
-            if a and a == b and x and not set(re.findall(r"\w+", m.group(3))) & set(re.findall(r"\w+", " ".join(x + y))):
+            if a and a == b and x and not any(by_value(set(re.findall(r"\w+", m.group(3))), z) for z in (x, y)):
                 read.append("%s %s: %s may be read before it is set, and the step does not touch it: does every path that reads it set it?" % m.group(1, 2, 3))
                 continue
         stay.append(p)

@@ -13,6 +13,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-26 21:14 PASSED: campaign/lap2-26 at 08d0240c1e4d0154be1f00eedc2539dcb8762c38, merged with master 5be1eec13bd1951a5d4fff002677b87b8c1abe58, 180 of 180, the merged src/ is tree f9eb4565c34a1a12ef39dded4f0a67d55010bd2b
 - 2026-12-26 19:36 READY: One pull request may hold everything up to these two commits; the two steps marked NOT PROVEN in mac-results.md are part of it
 - 2026-12-26 19:29 PASSED: campaign/mac-05 at d4260dfec8 and campaign/lap2-25 at ad5f3fc364, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 41ffde2cf2d74f2a2bf9d1f37b5b8716337a8ee3
 - 2026-12-26 18:46 READY: campaign/lap2-24 at daf10e3d5830 has passed all checks and 177 of 177 runs together with campaign/mac-05 at efb6f1fbf. No pull request yet: one after the next round is to hold everything.
@@ -326,3 +327,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..28d07072bf2c524e46914381e2ab81bbe6ab5353` | 201 commits | all 177 runs, merged with 4359fdbc10 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..daf10e3d5830b884500231a0398763bb03e07aa2` | 237 commits | all 177 runs, merged with efb6f1fbff | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..ad5f3fc364a1ae569d1e3e75e845de7c07faf698` | 292 commits | all 177 runs, merged with d4260dfec8 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..08d0240c1e4d0154be1f00eedc2539dcb8762c38` | 532 commits | all 180 runs, merged with master only | passed |
