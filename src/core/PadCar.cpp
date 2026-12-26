@@ -317,31 +317,29 @@ int16 CPad::GetHandBrake(void)
 	return 0;
 }
 
-int16 CPad::GetBrake(void)
+static int16
+PressPedal(int16 mode, int16 button, int16 stick)
 {
-	if ( ArePlayerControlsDisabled() )
-		return 0;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 2:
 		{
-			return NewState.Square;
+			return button;
 
 			break;
 		}
 
 		case 1:
 		{
-			return NewState.Square;
+			return button;
 
 			break;
 		}
 
 		case 3:
 		{
-			int16 axis = 2 * NewState.RightStickY;
+			int16 axis = stick;
 
 			if ( axis < 0 )
 				return 0;
@@ -353,6 +351,14 @@ int16 CPad::GetBrake(void)
 	}
 
 	return 0;
+}
+
+int16 CPad::GetBrake(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return 0;
+
+	return PressPedal(CURMODE, NewState.Square, 2 * NewState.RightStickY);
 }
 
 static bool
@@ -401,37 +407,7 @@ int16 CPad::GetAccelerate(void)
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 2:
-		{
-			return NewState.Cross;
-
-			break;
-		}
-
-		case 1:
-		{
-			return NewState.Cross;
-
-			break;
-		}
-
-		case 3:
-		{
-			int16 axis = -2 * NewState.RightStickY;
-
-			if ( axis < 0 )
-				return 0;
-			else
-				return axis;
-
-			break;
-		}
-	}
-
-	return 0;
+	return PressPedal(CURMODE, NewState.Cross, -2 * NewState.RightStickY);
 }
 
 bool CPad::ChangeStationJustDown(void)
