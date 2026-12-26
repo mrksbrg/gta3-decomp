@@ -183,6 +183,17 @@ int8 CRunningScript::ChangeCarColour()
 	return 0;
 }
 
+int8 CRunningScript::ArmCarWithBomb()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
+	((CAutomobile*)pVehicle)->m_bombType = ScriptParams[1];
+	((CAutomobile*)pVehicle)->m_pBombRigger = FindPlayerPed();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -533,15 +544,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		UpdateCompareFlag(CWorld::Players[ScriptParams[0]].IsPlayerInRemoteMode());
 		return 0;
 	case COMMAND_ARM_CAR_WITH_BOMB:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
-		((CAutomobile*)pVehicle)->m_bombType = ScriptParams[1];
-		((CAutomobile*)pVehicle)->m_pBombRigger = FindPlayerPed();
-		return 0;
-	}
+		return ArmCarWithBomb();
 	case COMMAND_SET_CHAR_PERSONALITY:
 	{
 		CollectParameters(&m_nIp, 2);
