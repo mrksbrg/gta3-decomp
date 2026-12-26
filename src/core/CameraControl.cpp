@@ -669,6 +669,14 @@ IsTargetNearBombShop(CCamera *cam)
 	       cam->pTargetEntity->GetPosition().y < -305.0f && cam->pTargetEntity->GetPosition().y > -390.0f;
 }
 
+static bool
+IsBigVehicleInTunnel(CCamera *cam)
+{
+	return CCullZones::Cam1stPersonForPlayer() &&
+	       cam->pTargetEntity->GetColModel()->boundingBox.GetSize().z >= 3.026f &&
+	       cam->pToGarageWeAreInForHackAvoidFirstPerson == nil;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -836,9 +844,7 @@ CCamera::CamControl(void)
 
 				// Check if we have to go into first person
 				if(((CVehicle*)pTargetEntity)->IsCar() && !m_bPlayerIsInGarage){
-					if(CCullZones::Cam1stPersonForPlayer() && 
-					   pTargetEntity->GetColModel()->boundingBox.GetSize().z >= 3.026f &&
-					   pToGarageWeAreInForHackAvoidFirstPerson == nil){
+					if(IsBigVehicleInTunnel(this)){
 						ReqMode = CCam::MODE_1STPERSON;
 						m_bInATunnelAndABigVehicle = true;
 					}
