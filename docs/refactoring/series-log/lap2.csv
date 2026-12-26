@@ -576,4 +576,4 @@ lap2-574,src/control/PathLinks.cpp,smell smell CPathFind::PreparePathDataForType
 lap2-575,src/renderer/HudDraw.cpp,smell smell CHud::Draw is a large method,2026-12-26 08:51,f981d21816,6.62,1,2026-12-26 08:51,7f03d029e1,6.63,kept
 lap2-576,src/entities/PhysicalSectors.cpp,smell smell CPhysical::RemoveAndAdd is a complex method,2026-12-26 08:58,ebe5dbd3c9,8.5,1,2026-12-26 09:00,f253028154,8.79,kept
 lap2-577,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is a large method,2026-12-26 09:04,77248ae4fe,7.47,0,2026-12-26 09:06,dcfabe687f,7.47,undone
-lap2-578,src/peds/PedFight.cpp,smell smell CPed::Fight is a complex method,2026-12-26 09:06,91289a66f8,7.62,,,,,open
+lap2-578,src/peds/PedFight.cpp,smell smell CPed::Fight is a complex method,2026-12-26 09:06,91289a66f8,7.62,3,2026-12-26 09:07,3f2c9ec2f1,8.11,kept
