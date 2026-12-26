@@ -1,0 +1,72 @@
+# E: Body parts, toy cars and things that collide already pass through each other
+# E: Some things pass through each other
+--- a/src/entities/PhysicalShift.cpp
++++ b/src/entities/PhysicalShift.cpp
+@@ -245,6 +245,38 @@
+ 	return ped->IsPed() && IsBodyPart(part->GetModelIndex());
+ }
+ 
++static void
++PassOtherThings(CPhysical *A, CPhysical *B, bool &skipShift)
++{
++	if(IsBodyPartOnPed(A, B))
++		skipShift = true;
++	else if(IsPedOnBodyPart(A, B))
++		skipShift = true;
++	else if(CollidesAlready(A, B))
++		skipShift = true;
++	else if(IsRcBanditInvolved(A, B))
++		skipShift = true;
++}
++
++static void
++DecideWhetherToSkip(CPhysical *A, CPhysical *B, bool &skipShift)
++{
++	if(B->IsBuilding())
++		skipShift = false;
++	else if(IsFallenStreetLightOn(A, B))
++		skipShift = true;
++	else if(IsUnderFallenStreetLight(A, B))
++		skipShift = true;
++	else if(A->IsObject() && B->IsVehicle()){
++		CObject *Aobj = (CObject*)A;
++		PassesThroughVehicle(Aobj, A, B, skipShift);
++	}else if(B->IsObject() && A->IsVehicle()){
++		CObject *Bobj = (CObject*)B;
++		PassesThroughObject(Bobj, A, B, skipShift);
++	}else
++		PassOtherThings(A, B, skipShift);
++}
++
+ bool
+ CPhysical::ProcessShiftSectorList(CPtrList *lists)
+ {
+@@ -285,26 +317,8 @@
+ 
+ 			// This could perhaps be done a bit nicer
+ 
+-			if(B->IsBuilding())
+-				skipShift = false;
+-			else if(IsFallenStreetLightOn(A, B))
+-				skipShift = true;
+-			else if(IsUnderFallenStreetLight(A, B))
+-				skipShift = true;
+-			else if(A->IsObject() && B->IsVehicle()){
+-				CObject *Aobj = (CObject*)A;
+-				PassesThroughVehicle(Aobj, A, B, skipShift);
+-			}else if(B->IsObject() && A->IsVehicle()){
+-				CObject *Bobj = (CObject*)B;
+-				PassesThroughObject(Bobj, A, B, skipShift);
+-			}else if(IsBodyPartOnPed(A, B))
+-				skipShift = true;
+-			else if(IsPedOnBodyPart(A, B))
+-				skipShift = true;
+-			else if(CollidesAlready(A, B))
+-				skipShift = true;
+-			else if(IsRcBanditInvolved(A, B))
+-				skipShift = true;
++			DecideWhetherToSkip(A, B, skipShift);
++
+ 
+ 			if(skipShift)
+ 				continue;

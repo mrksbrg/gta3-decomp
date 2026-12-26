@@ -74,6 +74,15 @@ IsSomebodyInTheWay(CPed *ped, CVehicle *veh)
 	return ped->m_vehDoor == CAR_DOOR_LF && veh->pDriver || IsPassengerAtDoor(ped, veh);
 }
 
+static bool
+MustUseLeftDoorInstead(CPed *ped, CVehicle *veh, CVector *enterOffset)
+{
+	CPed *rfPassenger = veh->pPassengers[0];
+	return IsPassengerToBeLeftAlone(ped, veh, rfPassenger)
+			&& veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)
+		|| CanUseLeftFrontInstead(veh, enterOffset);
+}
+
 void
 CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 {
@@ -99,11 +108,7 @@ CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 	} else {
 
 		if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, enterOffset)) {
-
-			CPed *rfPassenger = veh->pPassengers[0];
-			if (IsPassengerToBeLeftAlone(this, veh, rfPassenger)
-					&& veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)
-				|| CanUseLeftFrontInstead(veh, enterOffset)) {
+			if (MustUseLeftDoorInstead(this, veh, enterOffset)) {
 
 				m_vehDoor = CAR_DOOR_LF;
 				posToOpen = lfPos;

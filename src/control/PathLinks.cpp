@@ -608,6 +608,22 @@ FinishCarPaths(CPathFind *paths, uint8 type)
 	}
 }
 
+static void
+LinkAddedNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, int oldNumPathNodes)
+{
+	int i;
+
+	for(i = oldNumPathNodes; i < paths->m_numPathNodes; i++){
+		// Init link
+		InitLinks(paths, i);
+
+		// See if node connects to external nodes
+		LinkToExternalNodes(paths, type, tempnodes, i);
+
+		LinkToInternalNodes(paths, type, objectpathinfo, oldNumPathNodes, i);
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -672,15 +688,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	}
 
 	// Loop through previously added internal nodes and link them
-	for(i = oldNumPathNodes; i < m_numPathNodes; i++){
-		// Init link
-		InitLinks(this, i);
-
-		// See if node connects to external nodes
-		LinkToExternalNodes(this, type, tempnodes, i);
-
-		LinkToInternalNodes(this, type, objectpathinfo, oldNumPathNodes, i);
-	}
+	LinkAddedNodes(this, type, tempnodes, objectpathinfo, oldNumPathNodes);
 
 	FinishCarPaths(this, type);
 

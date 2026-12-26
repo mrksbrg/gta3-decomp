@@ -1029,6 +1029,345 @@ DrawSightForWeapon(CRect &rect, float x, float y, int32 WeaponType)
 }
 #endif
 
+static void
+EndVehicleNameInTime(void)
+{
+	if (CHud::m_VehicleNameTimer > 10000) {
+		CHud::m_VehicleFadeTimer = 1000;
+		CHud::m_VehicleState = 3;
+	}
+}
+
+static void
+DrawCounter(wchar *sTimer)
+{
+	if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed) {
+		StepFlash(CounterOnLastFrame, CounterFlashTimer);
+
+		if (FRAMECOUNTER & 4 || !CounterFlashTimer) {
+			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_nType == COUNTER_DISPLAY_NUMBER) {
+				PrintCounterNumber(sTimer);
+			} else {
+				int counter = atoi(CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterBuffer);
+#ifdef FIX_BUGS
+				counter = Min(counter, 100);
+#endif
+				DrawCounterBar(counter);
+			}
+
+			PrintCounterText();
+		}
+	}
+}
+
+static void
+PrintVehicleName(float fVehicleAlpha)
+{
+	CHud::m_VehicleNameTimer += CTimer::GetTimeStepInMilliseconds();
+	CFont::SetJustifyOff();
+	CFont::SetPropOn();
+	CFont::SetBackgroundOff();
+
+	if (FrontEndMenuManager.m_PrefsLanguage != CMenuManager::LANGUAGE_ITALIAN && FrontEndMenuManager.m_PrefsLanguage != CMenuManager::LANGUAGE_SPANISH)
+		CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X(1.2f * 0.85f), SCREEN_SCALE_Y(1.2f));
+
+	PrintNameAtBottom(CHud::m_pVehicleNameToPrint, VEHICLE_Y, CRGBA(VEHICLE_COLOR.r, VEHICLE_COLOR.g, VEHICLE_COLOR.b, fVehicleAlpha));
+}
+
+static void
+DrawVehicleName(void)
+{
+	if (CHud::m_pVehicleName) {
+		float fVehicleAlpha = 0.0f;
+
+		StartNewVehicleName();
+
+		if (CHud::m_VehicleState) {
+			switch (CHud::m_VehicleState) {
+			case 1:
+				EndVehicleNameInTime();
+				fVehicleAlpha = 255.0f;
+				break;
+			case 2:
+				FadeNameIn(CHud::m_VehicleState, CHud::m_VehicleFadeTimer);
+				fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
+				break;
+			case 3:
+				FadeNameOut(CHud::m_VehicleState, CHud::m_VehicleFadeTimer);
+				fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
+				break;
+			case 4:
+				FadeOldVehicleNameOut(fVehicleAlpha);
+				break;
+			default:
+				break;
+			}
+
+#ifndef HUD_ENHANCEMENTS
+			if (!CHud::m_Message[0])
+#else
+			if (!CHud::m_Message[0] && !CHud::m_BigMessage[2][0]) // Hide vehicle name if wasted/busted text is displaying
+#endif
+			{
+				PrintVehicleName(fVehicleAlpha);
+			}
+		}
+	}
+	else {
+		ForgetVehicleName();
+	}
+}
+
+static void
+PrintZoneName(float fZoneAlpha)
+{
+	CHud::m_ZoneNameTimer += CTimer::GetTimeStepInMilliseconds();
+	SetStyleOfZoneName();
+
+	PrintNameAtBottom(CHud::m_ZoneToPrint, ZONE_Y, CRGBA(ZONE_COLOR.r, ZONE_COLOR.g, ZONE_COLOR.b, fZoneAlpha));
+}
+
+static void
+DrawZoneName(void)
+{
+	if (CHud::m_pZoneName) {
+		float fZoneAlpha = 255.0f;
+
+		StartNewZoneName();
+
+		if (CHud::m_ZoneState) {
+			FadeZoneName(fZoneAlpha);
+
+#ifndef HUD_ENHANCEMENTS
+			if (!CHud::m_Message[0])
+#else
+			if (!CHud::m_Message[0] && !CHud::m_BigMessage[2][0]) // Hide zone name if wasted/busted text is displaying
+#endif
+			{
+				PrintZoneName(fZoneAlpha);
+			}
+		}
+	}
+}
+
+static void
+PrintMissionResult(void)
+{
+	CFont::SetColor(CRGBA(0, 0, 0, BigMessageAlpha[0]));
+
+#if defined(PS2_HUD) && !defined(FIX_BUGS) // yeah, that's right. ps2 uses y=ScaleX(a)
+	CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X_FIX(2.0f), (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(120.0f) + SCREEN_SCALE_Y_FIX(2.0f), CHud::m_BigMessage[0]);
+#else
+	CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X_FIX(2.0f), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y_OFFSET) + SCREEN_SCALE_Y_FIX(2.0f), CHud::m_BigMessage[0]);
+#endif
+	CFont::SetColor(CRGBA(BIGMESSAGE_COLOR.r, BIGMESSAGE_COLOR.g, BIGMESSAGE_COLOR.b, BigMessageAlpha[0]));
+#if defined(PS2_HUD) && !defined(FIX_BUGS) // same
+	CFont::PrintString(SCREEN_WIDTH / 2, (SCREEN_WIDTH  / 2) - SCREEN_SCALE_X(120.0f), CHud::m_BigMessage[0]);
+#else
+	CFont::PrintString(SCREEN_WIDTH / 2, (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(18.0f), CHud::m_BigMessage[0]);
+#endif
+}
+
+static void
+DrawMissionResult(void)
+{
+	if (CHud::m_BigMessage[0][0]) {
+		if (BigMessageInUse[0] != 0.0f) {
+			SetFontOfMissionResult();
+
+			// Appearently sliding text in here was abandoned very early, since this text is centered now.
+#ifdef FIX_BUGS
+			if (BigMessageX[0] >= SCALE_AND_CENTER_X(DEFAULT_SCREEN_WIDTH-20))
+#else
+			if (BigMessageX[0] >= SCREEN_WIDTH-20)
+#endif
+			{
+				BigMessageInUse[0] += CTimer::GetTimeStep();
+
+				FadeOutBigMessage();
+			}
+			else {
+				SlideBigMessageIn();
+			}
+			PrintMissionResult();
+		}
+		else {
+			StartMissionResult();
+		}
+	}
+	else {
+		BigMessageInUse[0] = 0.0f;
+	}
+}
+
+static void
+DrawArmour(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
+{
+	if (IsItemShown(ITEM_ARMOUR)) {
+		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+		if (FindPlayerPed()->m_fArmour > 1.0f) {
+			AsciiToUnicode("[", sPrintIcon);
+#ifdef FIX_BUGS
+			sprintf(sTemp, "%03d", int32(FindPlayerPed()->m_fArmour + 0.5f));
+#else
+			sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fArmour);
+#endif
+			AsciiToUnicode(sTemp, sPrint);
+
+			PrintArmour(sPrint, sPrintIcon);
+		}
+	}
+}
+
+static void
+PrintHealthOfPlayer(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
+{
+	if (IsHealthShown()) {
+
+		AsciiToUnicode("{", sPrintIcon);
+#ifdef FIX_BUGS
+		sprintf(sTemp, "%03d", int32(FindPlayerPed()->m_fHealth + 0.5f));
+#else
+		sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fHealth);
+#endif
+		AsciiToUnicode(sTemp, sPrint);
+		PrintHealth(sPrint, sPrintIcon);
+	}
+}
+
+static void
+DrawRadar(void)
+{
+	if (IsRadarVisible()) {
+		CRadar::DrawMap();
+		CRect rect(0.0f, 0.0f, SCREEN_SCALE_X(RADAR_WIDTH), SCREEN_SCALE_Y(RADAR_HEIGHT));
+		rect.Translate(SCREEN_SCALE_X_FIX(RADAR_LEFT), SCREEN_SCALE_FROM_BOTTOM(RADAR_BOTTOM + RADAR_HEIGHT));
+
+#ifdef PS2_HUD
+#ifdef FIX_BUGS
+		rect.Grow(SCREEN_SCALE_X(2.0f), SCREEN_SCALE_X(4.0f), SCREEN_SCALE_Y(2.0f), SCREEN_SCALE_Y(4.0f));
+#else
+		rect.Grow(2.0f, 4.0f);
+#endif
+#else
+#ifdef FIX_BUGS
+		rect.Grow(SCREEN_SCALE_X(4.0f), SCREEN_SCALE_X(4.0f), SCREEN_SCALE_Y(4.0f), SCREEN_SCALE_Y(4.0f));
+#else
+		rect.Grow(4.0f);
+#endif
+#endif
+		CHud::Sprites[HUD_RADARDISC].Draw(rect, RADARDISC_COLOR);
+		CRadar::DrawBlips();
+	}
+}
+
+static void
+PrintSubtitles(void)
+{
+#ifdef XBOX_SUBTITLES
+	float radarBulge = SCREEN_SCALE_X(45.0f) + SCREEN_SCALE_X(16.0f);
+	float rectWidth = SCREEN_WIDTH - SCREEN_SCALE_X(45.0f) - SCREEN_SCALE_X(16.0f) - radarBulge;
+	CFont::SetCentreSize(rectWidth);
+	CFont::SetColor(CRGBA(180, 180, 180, 255));
+
+	CFont::PrintOutlinedString(rectWidth / 2.0f + radarBulge, SCREEN_SCALE_Y(4.0f) + SCREEN_SCALE_FROM_BOTTOM(48.0f) - SCREEN_SCALE_Y(1), CHud::m_Message,
+		2.0f, true, CRGBA(0, 0, 0, 255));
+#else
+	float radarBulge = SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(8.0f);
+	float rectWidth = SCREEN_SCALE_FROM_RIGHT(50.0f) - SCREEN_SCALE_X(8.0f) - radarBulge;
+			
+	CFont::SetCentreSize(rectWidth);
+
+	const int16 shadow = 1;
+	CFont::SetDropShadowPosition(shadow);
+	CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+	CFont::SetColor(CRGBA(235, 235, 235, 255));
+
+	// I'm not sure shadow substaction was intentional here, might be a leftover if CFont::PrintString was used for a shadow draw call
+	CFont::PrintString(rectWidth / 2.0f + radarBulge - SCREEN_SCALE_X_FIX(shadow), SCREEN_SCALE_Y_PC(4.0f) + SCREEN_SCALE_FROM_BOTTOM(SUBS_Y) - SCREEN_SCALE_Y_FIX(shadow), CHud::m_Message);
+	CFont::SetDropShadowPosition(0);
+#endif // #ifdef XBOX_SUBTITLES
+}
+
+static void
+DrawSubtitles(void)
+{
+	if (CHud::m_Message[0] && !CHud::m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
+		SetStyleOfSubtitles();
+
+		PrintSubtitles();
+	}
+}
+
+static void
+DrawScriptText(int i)
+{
+	if (IsTextBeforeFade(i)) {
+		CFont::SetScale(SCREEN_SCALE_X_PC(CTheScripts::IntroTextLines[i].m_fScaleX), SCREEN_SCALE_Y_PC(CTheScripts::IntroTextLines[i].m_fScaleY) 
+#if !defined(PS2_HUD) || defined(FIX_BUGS)
+			* 0.5f
+#endif
+		);
+
+		CFont::SetColor(CTheScripts::IntroTextLines[i].m_sColor);
+
+		SetStyleOfIntroText(CTheScripts::IntroTextLines[i]);
+				
+#if defined(PS2_HUD) && !defined(FIX_BUGS)
+		CFont::PrintString(CTheScripts::IntroTextLines[i].m_fAtX, CTheScripts::IntroTextLines[i].m_fAtY, CTheScripts::IntroTextLines[i].m_Text);
+#else
+		CFont::PrintString(SCALE_AND_CENTER_X(DEFAULT_SCREEN_WIDTH - CTheScripts::IntroTextLines[i].m_fAtX), SCREEN_SCALE_Y(DEFAULT_SCREEN_HEIGHT - CTheScripts::IntroTextLines[i].m_fAtY), CTheScripts::IntroTextLines[i].m_Text);
+#endif
+	}
+}
+
+static void
+DrawScriptTexts(void)
+{
+	for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroTextLines); i++) {
+		DrawScriptText(i);
+	}
+}
+
+static void
+DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
+{
+	if (Mode == CCam::MODE_M16_1STPERSON
+#ifdef GTA_PC
+		|| Mode == CCam::MODE_M16_1STPERSON_RUNABOUT
+		|| Mode == CCam::MODE_HELICANNON_1STPERSON
+#endif
+		)
+	{
+		DrawM16Sight(rect);
+	}
+#ifdef GTA_PC
+	else if (Mode == CCam::MODE_1STPERSON_RUNABOUT) {
+		rect.left = (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(32.0f * 0.7f);
+		rect.top = (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(32.0f * 0.7f);
+		rect.right = (SCREEN_WIDTH / 2) + SCREEN_SCALE_X(32.0f * 0.7f);
+		rect.bottom = (SCREEN_HEIGHT / 2) + SCREEN_SCALE_Y(32.0f * 0.7f);
+
+		CHud::Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+			0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+	}
+#endif
+	else if (Mode == CCam::MODE_ROCKETLAUNCHER
+#ifdef GTA_PC
+		|| Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT
+#endif
+		)
+	{
+		BlendRocketSight();
+		CSprite::RenderOneXLUSprite(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f), (100.0f * fMultBright), (200.0f * fMultBright), (100.0f * fMultBright), 255, 1.0f, 255);
+	}
+	else {
+		DrawSniperSight(rect);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1089,38 +1428,7 @@ void CHud::Draw()
 			else
 #endif
 			{
-				if (Mode == CCam::MODE_M16_1STPERSON
-#ifdef GTA_PC
-					|| Mode == CCam::MODE_M16_1STPERSON_RUNABOUT
-					|| Mode == CCam::MODE_HELICANNON_1STPERSON
-#endif
-					)
-				{
-					DrawM16Sight(rect);
-				}
-#ifdef GTA_PC
-				else if (Mode == CCam::MODE_1STPERSON_RUNABOUT) {
-					rect.left = (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(32.0f * 0.7f);
-					rect.top = (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(32.0f * 0.7f);
-					rect.right = (SCREEN_WIDTH / 2) + SCREEN_SCALE_X(32.0f * 0.7f);
-					rect.bottom = (SCREEN_HEIGHT / 2) + SCREEN_SCALE_Y(32.0f * 0.7f);
-
-					Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
-				}
-#endif
-				else if (Mode == CCam::MODE_ROCKETLAUNCHER
-#ifdef GTA_PC
-					|| Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT
-#endif
-					)
-				{
-					BlendRocketSight();
-					CSprite::RenderOneXLUSprite(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f), (100.0f * fMultBright), (200.0f * fMultBright), (100.0f * fMultBright), 255, 1.0f, 255);
-				}
-				else {
-					DrawSniperSight(rect);
-				}
+				DrawSightOfCamera(rect, Mode, fMultBright);
 			}
 			RestoreAfterCrossHair();
 		}
@@ -1158,36 +1466,13 @@ void CHud::Draw()
 
 		if (IsItemShown(ITEM_HEALTH)
 			|| IsLowHealthBlinking()) {
-			if (IsHealthShown()) {
-
-				AsciiToUnicode("{", sPrintIcon);
-#ifdef FIX_BUGS
-				sprintf(sTemp, "%03d", int32(FindPlayerPed()->m_fHealth + 0.5f));
-#else
-				sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fHealth);
-#endif
-				AsciiToUnicode(sTemp, sPrint);
-				PrintHealth(sPrint, sPrintIcon);
-			}
+			PrintHealthOfPlayer(sTemp, sPrint, sPrintIcon);
 		}
 
 		/*
 			DrawArmour
 		*/
-		if (IsItemShown(ITEM_ARMOUR)) {
-			CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-			if (FindPlayerPed()->m_fArmour > 1.0f) {
-				AsciiToUnicode("[", sPrintIcon);
-#ifdef FIX_BUGS
-				sprintf(sTemp, "%03d", int32(FindPlayerPed()->m_fArmour + 0.5f));
-#else
-				sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fArmour);
-#endif
-				AsciiToUnicode(sTemp, sPrint);
-
-				PrintArmour(sPrint, sPrintIcon);
-			}
-		}
+		DrawArmour(sTemp, sPrint, sPrintIcon);
 
 		/*
 			DrawWantedLevel
@@ -1197,83 +1482,12 @@ void CHud::Draw()
 		/*
 			DrawZoneName
 		*/
-		if (m_pZoneName) {
-			float fZoneAlpha = 255.0f;
-
-			StartNewZoneName();
-
-			if (m_ZoneState) {
-				FadeZoneName(fZoneAlpha);
-
-#ifndef HUD_ENHANCEMENTS
-				if (!m_Message[0])
-#else
-				if (!m_Message[0] && !m_BigMessage[2][0]) // Hide zone name if wasted/busted text is displaying
-#endif
-				{
-					m_ZoneNameTimer += CTimer::GetTimeStepInMilliseconds();
-					SetStyleOfZoneName();
-
-					PrintNameAtBottom(m_ZoneToPrint, ZONE_Y, CRGBA(ZONE_COLOR.r, ZONE_COLOR.g, ZONE_COLOR.b, fZoneAlpha));
-				}
-			}
-		}
+		DrawZoneName();
 
 		/*
 			DrawVehicleName
 		*/
-		if (m_pVehicleName) {
-			float fVehicleAlpha = 0.0f;
-
-			StartNewVehicleName();
-
-			if (m_VehicleState) {
-				switch (m_VehicleState) {
-				case 1:
-					if (m_VehicleNameTimer > 10000) {
-						m_VehicleFadeTimer = 1000;
-						m_VehicleState = 3;
-					}
-					fVehicleAlpha = 255.0f;
-					break;
-				case 2:
-					FadeNameIn(m_VehicleState, m_VehicleFadeTimer);
-					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
-					break;
-				case 3:
-					FadeNameOut(m_VehicleState, m_VehicleFadeTimer);
-					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
-					break;
-				case 4:
-					FadeOldVehicleNameOut(fVehicleAlpha);
-					break;
-				default:
-					break;
-				}
-
-#ifndef HUD_ENHANCEMENTS
-				if (!m_Message[0])
-#else
-				if (!m_Message[0] && !m_BigMessage[2][0]) // Hide vehicle name if wasted/busted text is displaying
-#endif
-				{
-					m_VehicleNameTimer += CTimer::GetTimeStepInMilliseconds();
-					CFont::SetJustifyOff();
-					CFont::SetPropOn();
-					CFont::SetBackgroundOff();
-
-					if (FrontEndMenuManager.m_PrefsLanguage != CMenuManager::LANGUAGE_ITALIAN && FrontEndMenuManager.m_PrefsLanguage != CMenuManager::LANGUAGE_SPANISH)
-						CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
-					else
-						CFont::SetScale(SCREEN_SCALE_X(1.2f * 0.85f), SCREEN_SCALE_Y(1.2f));
-
-					PrintNameAtBottom(m_pVehicleNameToPrint, VEHICLE_Y, CRGBA(VEHICLE_COLOR.r, VEHICLE_COLOR.g, VEHICLE_COLOR.b, fVehicleAlpha));
-				}
-			}
-		}
-		else {
-			ForgetVehicleName();
-		}
+		DrawVehicleName();
 
 		/*
 			DrawClock
@@ -1291,23 +1505,7 @@ void CHud::Draw()
 			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
 				DrawTimer(sTimer);
 			}
-			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed) {
-				StepFlash(CounterOnLastFrame, CounterFlashTimer);
-
-				if (FRAMECOUNTER & 4 || !CounterFlashTimer) {
-					if (CUserDisplay::OnscnTimer.m_sEntries[0].m_nType == COUNTER_DISPLAY_NUMBER) {
-						PrintCounterNumber(sTimer);
-					} else {
-						int counter = atoi(CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterBuffer);
-#ifdef FIX_BUGS
-						counter = Min(counter, 100);
-#endif
-						DrawCounterBar(counter);
-					}
-
-					PrintCounterText();
-				}
-			}
+			DrawCounter(sTimer);
 		}
 
 		/////////////////////////////////
@@ -1322,27 +1520,7 @@ void CHud::Draw()
 		/*
 			DrawRadar
 		*/
-		if (IsRadarVisible()) {
-			CRadar::DrawMap();
-			CRect rect(0.0f, 0.0f, SCREEN_SCALE_X(RADAR_WIDTH), SCREEN_SCALE_Y(RADAR_HEIGHT));
-			rect.Translate(SCREEN_SCALE_X_FIX(RADAR_LEFT), SCREEN_SCALE_FROM_BOTTOM(RADAR_BOTTOM + RADAR_HEIGHT));
-
-#ifdef PS2_HUD
-	#ifdef FIX_BUGS
-			rect.Grow(SCREEN_SCALE_X(2.0f), SCREEN_SCALE_X(4.0f), SCREEN_SCALE_Y(2.0f), SCREEN_SCALE_Y(4.0f));
-	#else
-			rect.Grow(2.0f, 4.0f);
-	#endif
-#else
-	#ifdef FIX_BUGS
-			rect.Grow(SCREEN_SCALE_X(4.0f), SCREEN_SCALE_X(4.0f), SCREEN_SCALE_Y(4.0f), SCREEN_SCALE_Y(4.0f));
-	#else
-			rect.Grow(4.0f);
-	#endif
-#endif
-			Sprites[HUD_RADARDISC].Draw(rect, RADARDISC_COLOR);
-			CRadar::DrawBlips();
-		}
+		DrawRadar();
 	}
 
 	/*
@@ -1356,101 +1534,19 @@ void CHud::Draw()
 		DrawScriptText
 	*/
 	if (!CTimer::GetIsUserPaused()) {
-		for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroTextLines); i++) {
-			if (IsTextBeforeFade(i)) {
-				CFont::SetScale(SCREEN_SCALE_X_PC(CTheScripts::IntroTextLines[i].m_fScaleX), SCREEN_SCALE_Y_PC(CTheScripts::IntroTextLines[i].m_fScaleY) 
-#if !defined(PS2_HUD) || defined(FIX_BUGS)
-					* 0.5f
-#endif
-				);
-
-				CFont::SetColor(CTheScripts::IntroTextLines[i].m_sColor);
-
-				SetStyleOfIntroText(CTheScripts::IntroTextLines[i]);
-				
-#if defined(PS2_HUD) && !defined(FIX_BUGS)
-				CFont::PrintString(CTheScripts::IntroTextLines[i].m_fAtX, CTheScripts::IntroTextLines[i].m_fAtY, CTheScripts::IntroTextLines[i].m_Text);
-#else
-				CFont::PrintString(SCALE_AND_CENTER_X(DEFAULT_SCREEN_WIDTH - CTheScripts::IntroTextLines[i].m_fAtX), SCREEN_SCALE_Y(DEFAULT_SCREEN_HEIGHT - CTheScripts::IntroTextLines[i].m_fAtY), CTheScripts::IntroTextLines[i].m_Text);
-#endif
-			}
-		}
+		DrawScriptTexts();
 		DrawRectanglesOfScript();
 
 		/*
 			DrawSubtitles
 		*/
-		if (m_Message[0] && !m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
-			SetStyleOfSubtitles();
-
-#ifdef XBOX_SUBTITLES
-			float radarBulge = SCREEN_SCALE_X(45.0f) + SCREEN_SCALE_X(16.0f);
-			float rectWidth = SCREEN_WIDTH - SCREEN_SCALE_X(45.0f) - SCREEN_SCALE_X(16.0f) - radarBulge;
-			CFont::SetCentreSize(rectWidth);
-			CFont::SetColor(CRGBA(180, 180, 180, 255));
-
-			CFont::PrintOutlinedString(rectWidth / 2.0f + radarBulge, SCREEN_SCALE_Y(4.0f) + SCREEN_SCALE_FROM_BOTTOM(48.0f) - SCREEN_SCALE_Y(1), m_Message,
-				2.0f, true, CRGBA(0, 0, 0, 255));
-#else
-			float radarBulge = SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(8.0f);
-			float rectWidth = SCREEN_SCALE_FROM_RIGHT(50.0f) - SCREEN_SCALE_X(8.0f) - radarBulge;
-			
-			CFont::SetCentreSize(rectWidth);
-
-			const int16 shadow = 1;
-			CFont::SetDropShadowPosition(shadow);
-			CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-			CFont::SetColor(CRGBA(235, 235, 235, 255));
-
-			// I'm not sure shadow substaction was intentional here, might be a leftover if CFont::PrintString was used for a shadow draw call
-			CFont::PrintString(rectWidth / 2.0f + radarBulge - SCREEN_SCALE_X_FIX(shadow), SCREEN_SCALE_Y_PC(4.0f) + SCREEN_SCALE_FROM_BOTTOM(SUBS_Y) - SCREEN_SCALE_Y_FIX(shadow), m_Message);
-			CFont::SetDropShadowPosition(0);
-#endif // #ifdef XBOX_SUBTITLES
-		}
+		DrawSubtitles();
 
 		/*
 			DrawBigMessage
 		*/
 		// MissionCompleteFailedText
-		if (m_BigMessage[0][0]) {
-			if (BigMessageInUse[0] != 0.0f) {
-				SetFontOfMissionResult();
-
-				// Appearently sliding text in here was abandoned very early, since this text is centered now.
-#ifdef FIX_BUGS
-				if (BigMessageX[0] >= SCALE_AND_CENTER_X(DEFAULT_SCREEN_WIDTH-20))
-#else
-				if (BigMessageX[0] >= SCREEN_WIDTH-20)
-#endif
-				{
-					BigMessageInUse[0] += CTimer::GetTimeStep();
-
-					FadeOutBigMessage();
-				}
-				else {
-					SlideBigMessageIn();
-				}
-				CFont::SetColor(CRGBA(0, 0, 0, BigMessageAlpha[0]));
-
-#if defined(PS2_HUD) && !defined(FIX_BUGS) // yeah, that's right. ps2 uses y=ScaleX(a)
-				CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X_FIX(2.0f), (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(120.0f) + SCREEN_SCALE_Y_FIX(2.0f), m_BigMessage[0]);
-#else
-				CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X_FIX(2.0f), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y_OFFSET) + SCREEN_SCALE_Y_FIX(2.0f), m_BigMessage[0]);
-#endif
-				CFont::SetColor(CRGBA(BIGMESSAGE_COLOR.r, BIGMESSAGE_COLOR.g, BIGMESSAGE_COLOR.b, BigMessageAlpha[0]));
-#if defined(PS2_HUD) && !defined(FIX_BUGS) // same
-				CFont::PrintString(SCREEN_WIDTH / 2, (SCREEN_WIDTH  / 2) - SCREEN_SCALE_X(120.0f), m_BigMessage[0]);
-#else
-				CFont::PrintString(SCREEN_WIDTH / 2, (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(18.0f), m_BigMessage[0]);
-#endif
-			}
-			else {
-				StartMissionResult();
-			}
-		}
-		else {
-			BigMessageInUse[0] = 0.0f;
-		}
+		DrawMissionResult();
 
 		// WastedBustedText
 		DrawWastedBusted();

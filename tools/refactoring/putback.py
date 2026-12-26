@@ -29,6 +29,7 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import machine  # noqa: E402
 
 EVIDENCE = "Put-back: "  # the line of a commit of Recipe C or E that rests on this
 OPTIONS = ("", " /Ob1", " /O1 /Ob1", " /Od /Ob1")
@@ -80,6 +81,9 @@ class Changed:
 
     def options(self, rel, played=False):
         return self.cc.options(rel, played) + self.more
+
+    def run(self, args, cwd):
+        self.cc.run(args, cwd, 0x4000 if machine.WINDOWS else 0)  # below normal: up to 128 settings, and somebody may be playing
 
 
 def text_of(commit, f):

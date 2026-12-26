@@ -53,25 +53,43 @@ IsWalkingSideways(CPlayerPed *player)
 }
 
 static void
+ChooseStrafeLeftGroup(CPlayerPed *player, AssocGroupId &groupToSet)
+{
+	if (HoldsRocketLauncher(player))
+		groupToSet = ASSOCGRP_ROCKETLEFT;
+	else
+		groupToSet = ASSOCGRP_PLAYERLEFT;
+}
+
+static void
+ChooseStrafeRightGroup(CPlayerPed *player, AssocGroupId &groupToSet)
+{
+	if (HoldsRocketLauncher(player))
+		groupToSet = ASSOCGRP_ROCKETRIGHT;
+	else
+		groupToSet = ASSOCGRP_PLAYERRIGHT;
+}
+
+static void
+ChooseStrafeBackGroup(CPlayerPed *player, AssocGroupId &groupToSet)
+{
+	if (HoldsRocketLauncher(player))
+		groupToSet = ASSOCGRP_ROCKETBACK;
+	else
+		groupToSet = ASSOCGRP_PLAYERBACK;
+}
+
+static void
 ChooseStrafeAnimGroup(CPlayerPed *player, AssocGroupId &groupToSet)
 {
 	if (player->m_fWalkAngle >= -DEGTORAD(130.0f) && player->m_fWalkAngle <= DEGTORAD(130.0f)) {
 		if (player->m_fWalkAngle > 0.0f) {
-			if (HoldsRocketLauncher(player))
-				groupToSet = ASSOCGRP_ROCKETLEFT;
-			else
-				groupToSet = ASSOCGRP_PLAYERLEFT;
+			ChooseStrafeLeftGroup(player, groupToSet);
 		} else {
-			if (HoldsRocketLauncher(player))
-				groupToSet = ASSOCGRP_ROCKETRIGHT;
-			else
-				groupToSet = ASSOCGRP_PLAYERRIGHT;
+			ChooseStrafeRightGroup(player, groupToSet);
 		}
 	} else {
-		if (HoldsRocketLauncher(player))
-			groupToSet = ASSOCGRP_ROCKETBACK;
-		else
-			groupToSet = ASSOCGRP_PLAYERBACK;
+		ChooseStrafeBackGroup(player, groupToSet);
 	}
 }
 #endif

@@ -305,20 +305,35 @@ FollowRoute(CPed *ped)
 }
 
 static void
+StopSoliciting(CPed *ped)
+{
+	if (!ped->bInVehicle) {
+		ped->SetObjective(OBJECTIVE_NONE);
+		ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+		ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
+		if (ped->IsPedInControl())
+			ped->m_pMyVehicle = nil;
+	}
+}
+
+static void
 SeekOrLeaveSolicitedCar(CPed *ped)
 {
 	if (ped->m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
-		if (!ped->bInVehicle) {
-			ped->SetObjective(OBJECTIVE_NONE);
-			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
-			ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
-			if (ped->IsPedInControl())
-				ped->m_pMyVehicle = nil;
-		}
+		StopSoliciting(ped);
 	} else {
 		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_SOLICIT)
 			ped->SetSeekCar(ped->m_carInObjective, 0);
 	}
+}
+
+static void
+GiveUpVehicle(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->RestorePreviousState();
+	if (ped->IsPedInControl())
+		ped->m_pMyVehicle = nil;
 }
 
 static void
@@ -327,10 +342,7 @@ SolicitVehicle(CPed *ped)
 	if (ped->m_carInObjective) {
 		SeekOrLeaveSolicitedCar(ped);
 	} else {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 	}
 }
 
@@ -549,10 +561,7 @@ static bool
 GivesUpRide(CPed *ped)
 {
 	if (!ped->bInVehicle && ped->m_carInObjective->m_nNumPassengers >= ped->m_carInObjective->m_nNumMaxPassengers) {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 
 		return true;
 	}
@@ -637,11 +646,43 @@ GoToIceCreamVan(CPed *ped)
 		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_BUY_ICECREAM)
 			ped->SetSeekCar(ped->m_carInObjective, 0);
 	} else {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 	}
+}
+
+static void
+WalkInFormation(CPed *ped, const CVector &carOrOurPos, CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		CVector posToGo = ped->GetFormationPosition();
+		distWithTarget = posToGo - carOrOurPos;
+		WalkAlongside(ped, posToGo, distWithTarget);
+	} else {
+		ped->SetObjective(OBJECTIVE_NONE);
+	}
+}
+
+static void
+GoToCharIfAny(CPed *ped, const CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		GoToChar(ped, distWithTarget);
+	} else {
+		ped->SetObjective(OBJECTIVE_NONE);
+	}
+}
+
+static bool
+HuntsByCarIfAnyTarget(CPed *ped, const CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		if (HuntsByCar(ped, distWithTarget))
+			return true;
+	} else {
+		ped->ClearLookFlag();
+		ped->bObjectiveCompleted = true;
+	}
+	return false;
 }
 
 void
@@ -700,13 +741,8 @@ CPed::ProcessObjective(void)
 			break;
 		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
 		{
-			if (m_pedInObjective) {
-				if (HuntsByCar(this, distWithTarget))
-					break;
-			} else {
-				ClearLookFlag();
-				bObjectiveCompleted = true;
-			}
+			if (HuntsByCarIfAnyTarget(this, distWithTarget))
+				break;
 		}
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
 			if (!KillOnFoot(distWithTarget))
@@ -720,22 +756,12 @@ CPed::ProcessObjective(void)
 		}
 		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
 		{
-			if (m_pedInObjective) {
-				GoToChar(this, distWithTarget);
-			} else {
-				SetObjective(OBJECTIVE_NONE);
-			}
+			GoToCharIfAny(this, distWithTarget);
 			break;
 		}
 		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
 		{
-			if (m_pedInObjective) {
-				CVector posToGo = GetFormationPosition();
-				distWithTarget = posToGo - carOrOurPos;
-				WalkAlongside(this, posToGo, distWithTarget);
-			} else {
-				SetObjective(OBJECTIVE_NONE);
-			}
+			WalkInFormation(this, carOrOurPos, distWithTarget);
 			break;
 		}
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:

@@ -300,6 +300,107 @@ SlowDownInWater(CBoat *boat, bool onLand)
 		boat->ApplyWaterResistance();
 }
 
+static void
+FindSmokeOfModel(CBoat *boat, CVector &smokePos, CVector &smokeDir)
+{
+	switch(boat->GetModelIndex()){
+	case MI_SPEEDER:
+		smokePos = CVector(0.4f, -2.4f, 0.8f);
+		smokeDir += 0.05f*boat->GetRight();
+		smokeDir.z += 0.2f*boat->m_vecMoveSpeed.z;
+		break;
+	case MI_REEFER:
+		smokePos = CVector(2.0f, -1.0f, 0.5f);
+		smokeDir += 0.07f*boat->GetRight();
+		break;
+	case MI_PREDATOR:
+	default:
+		smokePos = CVector(-1.5f, -0.5f, 1.2f);
+		smokeDir += -0.08f*boat->GetRight();
+		break;
+	}
+}
+
+static void
+HurtBoatOfPlayer(CBoat *boat, float collisionDamage)
+{
+	if(boat->bTakeLessDamage)
+		boat->m_fHealth -= (collisionDamage-25.0f)/6.0f;
+	else
+		boat->m_fHealth -= (collisionDamage-25.0f)/2.0f;
+}
+
+static void
+HurtOtherBoat(CBoat *boat, float collisionDamage)
+{
+	if(collisionDamage > 60.0f && boat->pDriver)
+		boat->pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
+	if(boat->bTakeLessDamage)
+		boat->m_fHealth -= (collisionDamage-25.0f)/12.0f;
+	else
+		boat->m_fHealth -= (collisionDamage-25.0f)/4.0f;
+}
+
+static void
+Burn(CBoat *boat, const CVector &smokePos)
+{
+	ShowFlames(smokePos);
+
+	boat->m_fDamage += CTimer::GetTimeStepInMilliseconds();
+	if(boat->m_fDamage > 5000.0f)
+		boat->BlowUpCar(boat->m_pSetOnFireEntity);
+}
+
+static void
+HoldAtAnchor(CBoat *boat)
+{
+	boat->m_vecMoveSpeed.x = 0.0f;
+	boat->m_vecMoveSpeed.y = 0.0f;
+
+	if(boat->m_fOrientation == INVALID_ORIENTATION){
+		boat->m_fOrientation = boat->GetForward().Heading();
+	}else{
+		// is boat some inlined CPlaceable method?
+		CVector pos = boat->GetPosition();
+		boat->GetMatrix().RotateZ(boat->m_fOrientation - boat->GetForward().Heading());
+		boat->GetMatrix().SetTranslateOnly(pos);
+	}
+}
+
+static void
+TakeCollisionDamage(CBoat *boat, float collisionDamage)
+{
+	float prevHealth = boat->m_fHealth;
+	if(boat == FindPlayerVehicle()){
+		HurtBoatOfPlayer(boat, collisionDamage);
+	}else{
+		HurtOtherBoat(boat, collisionDamage);
+	}
+
+	if(boat->m_fHealth <= 0.0f && prevHealth > 0.0f){
+		boat->m_fHealth = 1.0f;
+		boat->m_pSetOnFireEntity = boat->m_pDamageEntity;
+	}
+}
+
+static void
+ShowDamage(CBoat *boat)
+{
+	float speedSq = boat->m_vecMoveSpeed.MagnitudeSqr();
+	CVector smokeDir = 0.8f*boat->m_vecMoveSpeed;
+	CVector smokePos;
+	FindSmokeOfModel(boat, smokePos, smokeDir);
+
+	smokePos = boat->GetMatrix() * smokePos;
+
+	// On fire
+	if(boat->m_fHealth < 150.0f){
+		Burn(boat, smokePos);
+	}
+
+	ShowSmoke(boat, speedSq, smokePos, smokeDir);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -356,61 +457,12 @@ CBoat::ProcessControl(void)
 #else
 	if(collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f){
 #endif
-		float prevHealth = m_fHealth;
-		if(this == FindPlayerVehicle()){
-			if(bTakeLessDamage)
-				m_fHealth -= (collisionDamage-25.0f)/6.0f;
-			else
-				m_fHealth -= (collisionDamage-25.0f)/2.0f;
-		}else{
-			if(collisionDamage > 60.0f && pDriver)
-				pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
-			if(bTakeLessDamage)
-				m_fHealth -= (collisionDamage-25.0f)/12.0f;
-			else
-				m_fHealth -= (collisionDamage-25.0f)/4.0f;
-		}
-
-		if(m_fHealth <= 0.0f && prevHealth > 0.0f){
-			m_fHealth = 1.0f;
-			m_pSetOnFireEntity = m_pDamageEntity;
-		}
+		TakeCollisionDamage(this, collisionDamage);
 	}
 
 	// Damage particles
 	if(ShowsDamage(this)){
-		float speedSq = m_vecMoveSpeed.MagnitudeSqr();
-		CVector smokeDir = 0.8f*m_vecMoveSpeed;
-		CVector smokePos;
-		switch(GetModelIndex()){
-		case MI_SPEEDER:
-			smokePos = CVector(0.4f, -2.4f, 0.8f);
-			smokeDir += 0.05f*GetRight();
-			smokeDir.z += 0.2f*m_vecMoveSpeed.z;
-			break;
-		case MI_REEFER:
-			smokePos = CVector(2.0f, -1.0f, 0.5f);
-			smokeDir += 0.07f*GetRight();
-			break;
-		case MI_PREDATOR:
-		default:
-			smokePos = CVector(-1.5f, -0.5f, 1.2f);
-			smokeDir += -0.08f*GetRight();
-			break;
-		}
-
-		smokePos = GetMatrix() * smokePos;
-
-		// On fire
-		if(m_fHealth < 150.0f){
-			ShowFlames(smokePos);
-
-			m_fDamage += CTimer::GetTimeStepInMilliseconds();
-			if(m_fDamage > 5000.0f)
-				BlowUpCar(m_pSetOnFireEntity);
-		}
-
-		ShowSmoke(this, speedSq, smokePos, smokeDir);
+		ShowDamage(this);
 	}
 
 	CPhysical::ProcessControl();
@@ -598,17 +650,7 @@ CBoat::ProcessControl(void)
 	}
 
 	if(m_bIsAnchored){
-		m_vecMoveSpeed.x = 0.0f;
-		m_vecMoveSpeed.y = 0.0f;
-
-		if(m_fOrientation == INVALID_ORIENTATION){
-			m_fOrientation = GetForward().Heading();
-		}else{
-			// is this some inlined CPlaceable method?
-			CVector pos = GetPosition();
-			GetMatrix().RotateZ(m_fOrientation - GetForward().Heading());
-			GetMatrix().SetTranslateOnly(pos);
-		}
+		HoldAtAnchor(this);
 	}
 
 	ProcessDelayedExplosion();

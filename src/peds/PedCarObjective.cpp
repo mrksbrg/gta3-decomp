@@ -122,6 +122,15 @@ FindNearestTrain(CPed *ped)
 }
 
 static void
+ForgetCar(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->RestorePreviousState();
+	if (ped->IsPedInControl())
+		ped->m_pMyVehicle = nil;
+}
+
+static void
 GiveUpFarCar(CPed *ped)
 {
 	if (IsEmptyCarOffScreen(ped))
@@ -132,10 +141,7 @@ GiveUpFarCar(CPed *ped)
 		|| ped->IsPlayer() && !CPad::GetPad(0)->ArePlayerControlsDisabled()
 #endif
 		) {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		ForgetCar(ped);
 	} else {
 		ped->SetIdle();
 		ped->SetMoveState(PEDMOVE_STILL);
@@ -231,21 +237,48 @@ AttacksOnFoot(CPed *ped, const CVector &distWithTarget)
 }
 
 static void
+GiveUpCarTooFarAway(CPed *ped, CVector &distWithTarget)
+{
+	distWithTarget = ped->m_carInObjective->GetPosition() - ped->GetPosition();
+	if (!ped->bInVehicle) {
+		if (ped->nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
+			GiveUpFarCar(ped);
+		}
+	}
+}
+
+static void
 GiveUpCarOutOfReach(CPed *ped, CVector &distWithTarget)
 {
 	if (ped->m_carInObjective && ped->m_carInObjective->m_fHealth > 0.0f) {
-		distWithTarget = ped->m_carInObjective->GetPosition() - ped->GetPosition();
-		if (!ped->bInVehicle) {
-			if (ped->nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
-				GiveUpFarCar(ped);
-			}
-		}
+		GiveUpCarTooFarAway(ped, distWithTarget);
 	} else if (!ped->bInVehicle) {
+		ForgetCar(ped);
+	}
+}
+
+static bool
+GivesUpCarOnItsRoof(CPed *ped)
+{
+	if (ped->m_carInObjective->IsUpsideDown() && ped->m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
 		ped->RestorePreviousObjective();
 		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		return true;
 	}
+	return false;
+}
+
+static bool
+GoToCarToDrive(CPed *ped, CVector &distWithTarget)
+{
+	if (AttacksOnFoot(ped, distWithTarget))
+		return false;
+	if (GivesUpCarOnItsRoof(ped))
+		return false;
+	SeekCarOrBoat(ped);
+
+	GiveUpCarOutOfReach(ped, distWithTarget);
+	return true;
 }
 
 bool
@@ -253,23 +286,16 @@ CPed::EnterCarAsDriver(CVector &distWithTarget)
 {
 	if (!m_carInObjective || bInVehicle) {
 		FinishEnteringCar(this);
-	} else {
-		if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds()) {
-			SetMoveState(PEDMOVE_STILL);
-			return true;
-		}
-		if (IsPedInControl()) {
-			if (AttacksOnFoot(this, distWithTarget))
-				return false;
-			if (m_carInObjective->IsUpsideDown() && m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
-				RestorePreviousObjective();
-				RestorePreviousState();
-				return false;
-			}
-			SeekCarOrBoat(this);
+		return true;
+	}
 
-			GiveUpCarOutOfReach(this, distWithTarget);
-		}
+	if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds()) {
+		SetMoveState(PEDMOVE_STILL);
+		return true;
+	}
+	if (IsPedInControl()) {
+		if (!GoToCarToDrive(this, distWithTarget))
+			return false;
 	}
 
 	return true;

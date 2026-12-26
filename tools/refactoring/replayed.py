@@ -1404,7 +1404,12 @@ def proofs():
     if not os.path.exists(PROVEN):
         return ()
     with open(PROVEN, encoding="utf-8", newline="") as f:
-        return tuple((r["step"], plain(cppscan.blank(r["line"], True)).strip("{}")) for r in csv.DictReader(f) if len(r["step"]) == 40 and (r["proof"] or "").strip())
+        return tuple((r["step"], weak_key(r["line"])) for r in csv.DictReader(f) if len(r["step"]) == 40 and (r["proof"] or "").strip())
+
+
+def weak_key(line):
+    """A line as the list knows it: also without the object whose address is the number of a lamp, `(uintptr)this + 1`."""
+    return plain(re.sub(r"\(\s*uintptr\s*\)\s*\w+", "(uintptr)self", cppscan.blank(line, True))).strip("{}")
 
 
 def spaced(text):
@@ -1439,8 +1444,8 @@ def look_alikes(file, commit, function, line, which):
     f = [f for f in splits.functions(source) if f.name == function]
     if len(f) != 1:
         return frozenset()
-    rows, key = source.split("\n"), plain(cppscan.blank(line, True)).strip("{}")
-    alike = [n for n in range(f[0].start, f[0].end + 1) if plain(cppscan.blank(rows[n - 1], True).strip()).strip("{}") == key]
+    rows, key = source.split("\n"), weak_key(line)
+    alike = [n for n in range(f[0].start, f[0].end + 1) if weak_key(rows[n - 1].strip()) == key]
     same = [n for n in alike if spaced(rows[n - 1]) == spaced(line)]
     listed = spot(source, same[which - 1]) if 0 < which <= len(same) else None
     return frozenset(x for x in (spot(source, n) for n in alike) if x and x != listed) if listed else frozenset()
@@ -1453,13 +1458,13 @@ def on_the_list(f, function, text, tip=None, at=None):
     where the list says which one it is (`which`) and the line `at` = (source, number) is certainly another one, with
     the words and all conditions around it as in the listed version, does it not count."""
     code = cppscan.blank(text.lstrip(OFF), True).strip()
-    line = plain(code).strip("{}")
+    line = weak_key(code)
     if not line or (tip, line) in proofs():
         return ""
     m = re.match(r"\}?\s*(?:else\s+)?if\s*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))(?=.*\w)|\}?\s*else\b(?!\s*if\b)", code)
-    lines = {line, plain(code[m.end():].strip()).strip("{}")} if m else {line}  # a condition and its statement on one line
+    lines = {line, weak_key(code[m.end():].strip())} if m else {line}  # a condition and its statement on one line
     for r, first, had in weak_lines():
-        if plain(cppscan.blank(r["line"], True)).strip("{}") in lines and (function == r["function"] or function not in had) and family(f, tip) == first:
+        if weak_key(r["line"]) in lines and (function == r["function"] or function not in had) and family(f, tip) == first:
             if at and r.get("which") and (f, function) == (r["file"], r["function"]) and spot(*at) in look_alikes(r["file"], r["commit"], r["function"], r["line"], int(r["which"])):
                 continue
             return ON_THE_LIST % r["reason"]

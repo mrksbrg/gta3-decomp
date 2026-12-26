@@ -1,0 +1,104 @@
+# E: Where the smoke of a hit rises
+# E: What a bullet does to a building, a vehicle or an object
+--- a/src/weapons/WeaponImpact.cpp
++++ b/src/weapons/WeaponImpact.cpp
+@@ -334,6 +334,59 @@
+ 	CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+ }
+ 
++static CVector
++FindSmokePosition(const CColPoint *point, const CVector *source, const CVector2D &ahead)
++{
++#ifndef FIX_BUGS
++	CVector dist = point->point - (*source);
++	CVector offset = dist - Max(0.2f * dist.Magnitude(), 2.0f) * CVector(ahead.x, ahead.y, 0.0f);
++	CVector smokePos = *source + offset;
++#else
++	CVector smokePos = point->point;
++#endif // !FIX_BUGS
++	return smokePos;
++}
++
++// Who shot from where in which direction, and what the bullet hit
++struct BulletHit
++{
++	CEntity *shooter;
++	CVector *source;
++	CColPoint *point;
++	CVector2D ahead;
++};
++
++static void
++HitOtherThanPed(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &hit)
++{
++	switch ( victim->GetType() )
++	{
++		case ENTITY_TYPE_BUILDING:
++		{
++			AddSparks(hit.point, 16);
++
++			CVector smokePos = FindSmokePosition(hit.point, hit.source, hit.ahead);
++
++			RaiseSmokeNear(smokePos);
++
++			break;
++		}
++		case ENTITY_TYPE_VEHICLE:
++		{
++			HitVehicle(weapon, hit.shooter, victim, hit.source, hit.point, hit.ahead, info);
++
++			break;
++		}
++		case ENTITY_TYPE_OBJECT:
++		{
++			HitObject(victim, hit.point);
++
++			break;
++		}
++		default: break;
++	}
++}
++
+ void
+ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
+ 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
+@@ -406,38 +459,7 @@
+ 		}
+ 		else
+ 		{
+-			switch ( victim->GetType() )
+-			{
+-				case ENTITY_TYPE_BUILDING:
+-				{
+-					AddSparks(point, 16);
+-
+-#ifndef FIX_BUGS
+-				    CVector dist = point->point - (*source);
+-				    CVector offset = dist - Max(0.2f * dist.Magnitude(), 2.0f) * CVector(ahead.x, ahead.y, 0.0f);
+-				    CVector smokePos = *source + offset;
+-#else
+-				    CVector smokePos = point->point;
+-#endif // !FIX_BUGS
+-
+-					RaiseSmokeNear(smokePos);
+-
+-					break;
+-				}
+-				case ENTITY_TYPE_VEHICLE:
+-				{
+-				HitVehicle(this, shooter, victim, source, point, ahead, info);
+-
+-					break;
+-				}
+-				case ENTITY_TYPE_OBJECT:
+-				{
+-					HitObject(victim, point);
+-
+-					break;
+-				}
+-				default: break;
+-			}
++			HitOtherThanPed(this, victim, info, { shooter, source, point, ahead });
+ 		}
+ 
+ 		PlayHitSound(victim, point);

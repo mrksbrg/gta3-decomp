@@ -230,6 +230,31 @@ AddBloodParticles(CPed* pPed, const CColPoint& point)
 	}
 }
 
+void CBulletInfo::HitVehicleWithBullet(CEntity *pHitEntity, const CColPoint &point, CVector &vecNewPos)
+{
+	CVehicle* pVehicle = (CVehicle*)pHitEntity;
+	pVehicle->InflictDamage(m_pSource, m_eWeaponType, m_nDamage);
+	AddVehicleHitEffects(m_eWeaponType, m_pSource, pVehicle, point);
+#ifdef FIX_BUGS
+	m_bInUse = false;
+#ifdef SQUEEZE_PERFORMANCE
+	bulletInfoInUse--;
+#endif
+	vecNewPos = point.point;
+#endif
+}
+
+void CBulletInfo::StopInBody(CPed *pPed, const CColPoint &point, CVector &vecNewPos)
+{
+	AddBloodParticles(pPed, point);
+	PlayDeadPedHitAnim(pPed);
+	m_bInUse = false;
+#ifdef SQUEEZE_PERFORMANCE
+	bulletInfoInUse--;
+#endif
+	vecNewPos = point.point;
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -277,26 +302,11 @@ void CBulletInfo::Update(void)
 					}
 				}
 				if (CGame::nastyGame) {
-					AddBloodParticles(pPed, point);
-					PlayDeadPedHitAnim(pPed);
-					pBullet->m_bInUse = false;
-#ifdef SQUEEZE_PERFORMANCE
-					bulletInfoInUse--;
-#endif
-					vecNewPos = point.point;
+					pBullet->StopInBody(pPed, point, vecNewPos);
 				}
 			}
 			else if (pHitEntity->IsVehicle()) {
-				CVehicle* pVehicle = (CVehicle*)pHitEntity;
-				pVehicle->InflictDamage(pBullet->m_pSource, pBullet->m_eWeaponType, pBullet->m_nDamage);
-				AddVehicleHitEffects(pBullet->m_eWeaponType, pBullet->m_pSource, pVehicle, point);
-#ifdef FIX_BUGS
-				pBullet->m_bInUse = false;
-#ifdef SQUEEZE_PERFORMANCE
-				bulletInfoInUse--;
-#endif
-				vecNewPos = point.point;
-#endif
+				pBullet->HitVehicleWithBullet(pHitEntity, point, vecNewPos);
 			}
 			else {
 				AddSparks(point);

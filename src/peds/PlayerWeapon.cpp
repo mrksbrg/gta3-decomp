@@ -387,6 +387,17 @@ KeepAimingWithArm(CPlayerPed *player, CPad *padUsed)
 		player->m_bFreeAimActive = true;
 	}
 }
+
+static void
+KeepOrStopPointingArm(CPlayerPed *player, CPad *padUsed, int8 &pointedGun)
+{
+	if (player->m_nPedState == PED_ATTACK) {
+		KeepAimingWithArm(player, padUsed);
+	} else {
+		pointedGun = 0;
+		player->ClearPointGunAt();
+	}
+}
 #endif
 
 void
@@ -439,12 +450,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		RestoreHeadingRate();
 	}
 	if (pointedGun == 1) {
-		if (m_nPedState == PED_ATTACK) {
-			KeepAimingWithArm(this, padUsed);
-		} else {
-			pointedGun = 0;
-			ClearPointGunAt();
-		}
+		KeepOrStopPointingArm(this, padUsed, pointedGun);
 	}
 #endif
 

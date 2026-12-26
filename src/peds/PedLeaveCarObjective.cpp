@@ -33,22 +33,40 @@ LeaveVehicle(CPed *ped)
 		ped->SetExitCar(ped->m_pMyVehicle, 0);
 }
 
+static bool
+IsNotLeavingYet(CPed *ped)
+{
+	return ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN;
+}
+
+static bool
+MayGetOutAtThisSpeed(CPed *ped)
+{
+	return ped->m_nPedType != PEDTYPE_COP
+#ifdef VC_PED_PORTS
+		|| ped->m_pMyVehicle->IsBoat()
+#endif
+		|| ped->m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f);
+}
+
+static bool
+IsInVehicleToLeave(CPed *ped)
+{
+	return ped->InVehicle()
+#ifdef VC_PED_PORTS
+		&& (FindPlayerPed() != ped || !CPad::GetPad(0)->GetAccelerate()
+			|| ped->bBusJacked)
+#endif
+		;
+}
+
 void
 CPed::LeaveCarWhenAllowed(void)
 {
 	if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
-		if (InVehicle()
-#ifdef VC_PED_PORTS
-			&& (FindPlayerPed() != this || !CPad::GetPad(0)->GetAccelerate()
-				|| bBusJacked)
-#endif
-			) {
-			if (m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR && m_nPedState != PED_EXIT_TRAIN
-				&& (m_nPedType != PEDTYPE_COP
-#ifdef VC_PED_PORTS
-					|| m_pMyVehicle->IsBoat()
-#endif
-					|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f))) {
+		if (IsInVehicleToLeave(this)) {
+			if (IsNotLeavingYet(this)
+				&& MayGetOutAtThisSpeed(this)) {
 				LeaveVehicle(this);
 			}
 		} else {

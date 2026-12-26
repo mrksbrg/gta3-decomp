@@ -313,6 +313,69 @@ PushShotPed(CPed *victimPed, CVector2D &posOffset, int32 localDir)
 		victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
 }
 
+static CVector
+FindSmokePosition(const CColPoint &point, const CVector *fireSource, const CVector2D &shootRot)
+{
+#ifndef FIX_BUGS
+	CVector dist = point.point - (*fireSource);
+	CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
+	CVector smokePos = *fireSource + offset;
+#else
+	CVector smokePos = point.point;
+#endif
+	return smokePos;
+}
+
+static void
+HitBuildingOrObject(CEntity *victim, CColPoint &point, const CVector *fireSource, const CVector2D &shootRot)
+{
+	AddSparks(point);
+
+	CVector smokePos = FindSmokePosition(point, fireSource, shootRot);
+
+	MoveSmokeABit(smokePos);
+
+	CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+
+	if ( victim->IsObject() )
+	{
+		PushObjectWithShot(victim, point);
+	}
+}
+
+// Who fired from where, and what the shot hit
+struct ShotgunHit
+{
+	CEntity *shooter;
+	CVector *fireSource;
+	CEntity *victim;
+	CColPoint *point;
+};
+
+static void
+HurtPedWithShotgun(CWeapon *weapon, CPed *victimPed, CWeaponInfo *info, const ShotgunHit &hit)
+{
+	bool cantStandup = true;
+
+	CVector pos = victimPed->GetPosition();
+
+	CVector2D posOffset((*hit.fireSource).x-pos.x, (*hit.fireSource).y-pos.y);
+	int32 localDir = victimPed->GetLocalDirection(posOffset);
+
+	victimPed->ReactToAttack(FindPlayerPed());
+
+	PushShotPed(victimPed, posOffset, localDir);
+
+	victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+
+	ReportShotAtPed(victimPed, hit.victim, hit.shooter);
+
+	if ( CGame::nastyGame )
+	{
+		SplatterBlood(victimPed, hit.victim, *hit.point, weapon->m_eWeaponType);
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -379,25 +442,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 			CPed *victimPed = (CPed *)victim;
 			if ( IsHitByShotgun(shooter, victimPed, point, victim) )
 			{
-				bool cantStandup = true;
-
-				CVector pos = victimPed->GetPosition();
-
-				CVector2D posOffset((*fireSource).x-pos.x, (*fireSource).y-pos.y);
-				int32 localDir = victimPed->GetLocalDirection(posOffset);
-
-				victimPed->ReactToAttack(FindPlayerPed());
-
-				PushShotPed(victimPed, posOffset, localDir);
-
-				victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
-
-				ReportShotAtPed(victimPed, victim, shooter);
-
-				if ( CGame::nastyGame )
-				{
-					SplatterBlood(victimPed, victim, point, m_eWeaponType);
-				}
+				HurtPedWithShotgun(this, victimPed, info, { shooter, fireSource, victim, &point });
 			}
 		}
 		else
@@ -410,13 +455,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 					AddSparks(point);
 
-#ifndef FIX_BUGS
-					CVector dist = point.point - (*fireSource);
-					CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
-					CVector smokePos = *fireSource + offset;
-#else
-				    CVector smokePos = point.point;
-#endif
+					CVector smokePos = FindSmokePosition(point, fireSource, shootRot);
 
 					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
 
@@ -426,24 +465,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				case ENTITY_TYPE_BUILDING:
 				case ENTITY_TYPE_OBJECT:
 				{
-					AddSparks(point);
-
-#ifndef FIX_BUGS
-					CVector dist = point.point - (*fireSource);
-					CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
-				    CVector smokePos = *fireSource + offset;
-#else
-				    CVector smokePos = point.point;
-#endif
-
-					MoveSmokeABit(smokePos);
-
-					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
-
-					if ( victim->IsObject() )
-					{
-						PushObjectWithShot(victim, point);
-					}
+					HitBuildingOrObject(victim, point, fireSource, shootRot);
 
 					break;
 				}

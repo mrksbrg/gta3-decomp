@@ -1,0 +1,35 @@
+# E: The ped got in at the other side and slides over to its own seat
+--- a/src/peds/PedCloseCarDoor.cpp
++++ b/src/peds/PedCloseCarDoor.cpp
+@@ -93,6 +93,17 @@
+ 	return ped->m_vehDoor == CAR_DOOR_RF && IsDriverSeatTaken(veh);
+ }
+ 
++static void
++MoveOverToOtherSeat(CPed *ped, bool isLow)
++{
++	if (isLow)
++		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_LO_RHS);
++	else
++		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_RHS);
++
++	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedSetInCarCB, ped);
++}
++
+ void
+ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
+ {
+@@ -130,12 +141,7 @@
+ 		} else {
+ 			StopAnim(animAssoc);
+ 
+-			if (isLow)
+-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_LO_RHS);
+-			else
+-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_RHS);
+-
+-			ped->m_pVehicleAnim->SetFinishCallback(PedSetInCarCB, ped);
++			MoveOverToOtherSeat(ped, isLow);
+ 		}
+ 	} else {
+ #ifdef VC_PED_PORTS

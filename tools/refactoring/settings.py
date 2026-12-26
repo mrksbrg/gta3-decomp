@@ -21,6 +21,10 @@ For every changed .cpp file:
     this build sees may have moved past a block that it does not see.
   - A switch that another line sets back (`#undef` further down in config.h) is refused, since that
     combination was never tried.
+  - Where the code differs, the compiler may only have filled a new helper in differently. If the normal build has the
+    very same code, it is enough that logic.py finds the text that this combination compiles the same at every place
+    with the helpers filled in, and that each of them gets plain variables of just the types that it takes, and
+    returns one of just its own type: the normal build may never read what only the hidden lines use. The commit names such a combination. Not for putback.py.
   - Code that no combination compiles (`#if 0`) has to stay in the same order.
   - GTA_VERSION is set to one version for each way the conditions in these functions can turn out,
     the one closest to the version of the normal build.
@@ -34,6 +38,7 @@ guard.py is not affected: it still wants every constant and directive under the 
 import collections
 import concurrent.futures
 import difflib
+import functools
 import itertools
 import os
 import re
@@ -47,6 +52,7 @@ import machine  # noqa: E402
 import wrapped  # noqa: E402
 
 MOST = 32  # combinations of one file
+MOST_PUT_BACK = 128  # the same for putback.py, which has to show each of them
 VERSION = "GTA_VERSION"
 VERSIONS = re.compile(r"(?m)^#[ \t]*define[ \t]+(GTA3_\w+)[ \t]+(\d+)")
 CONDITION = re.compile(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)")
@@ -170,7 +176,7 @@ def marked(switch, found):
     return bool(re.search(rb"(?m)^[ \t]*%s%s[ \t\r]*$" % (MARK.encode(), switch.encode()), found))
 
 
-def combinations(conditions, config, on, fewer=False):
+def combinations(conditions, config, on, fewer=False, most=MOST):
     """[{switch: True or False, GTA_VERSION: name}] of every setting but the normal one. `fewer`: if
     there are too many, only those with one difference."""
     switches = sorted(set().union(*[names(c)[0] for c in conditions]))
@@ -184,11 +190,11 @@ def combinations(conditions, config, on, fewer=False):
     size = 1
     for c in choices:
         size *= len(c)
-    if size - 1 > MOST and fewer and sum(map(len, choices)) - len(choices) <= MOST:
+    if size - 1 > most and fewer and sum(map(len, choices)) - len(choices) <= most:
         normal = {k: v for (k, v), *_ in choices}
         return [dict(normal, **{k: v}) for c in choices for k, v in c[1:]]
-    if size - 1 > MOST:
-        raise Unknown("%d combinations of %s: more than %d" % (size - 1, ", ".join(switches), MOST))
+    if size - 1 > most:
+        raise Unknown("%d combinations of %s: more than %d" % (size - 1, ", ".join(switches), most))
     return [dict(c) for c in itertools.islice(itertools.product(*choices), 1, None)]
 
 
@@ -230,9 +236,119 @@ def copy_of(root, name, rel, config):
     return there
 
 
-def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=()):
+def compiled_here(text, seen):
+    """A file's text as one setting compiles it: of the lines in functions only those in `seen`, on the same places."""
+    rows = text.split("\n")
+    plain = cppscan.blank(text, True).split("\n")
+    for f in cppscan.functions(text):
+        for n in range(f.start, f.end + 1):
+            if n not in seen and plain[n - 1].strip():
+                rows[n - 1] = ""
+    return "\n".join(rows)
+
+
+TYPE = r"((?:(?:const|unsigned|signed|struct|class|enum)[ \t\n]+)*[A-Za-z_][\w:]*(?:\s*<[^<>;{}]*>)?)(\s[\s*&]*|[*&][\s*&]*)"
+
+
+def parameters(text):
+    """[(type without const and &, name, is it a reference?)] of a function's text; the type is None if it cannot be read."""
+    code = cppscan.blank(text)
+    head = code[code.index("(") + 1:code[:code.index("{")].rindex(")")].strip()
+    out = []
+    for p in head.split(",") if head not in ("", "void") else []:
+        m = re.match(r"\s*%s(\w+)\s*(?:=.*)?$" % TYPE, p, re.S)
+        out.append((kind_of(m), m.group(3), "&" in m.group(2)) if m else (None, "", False))
+    return out
+
+
+def kind_of(m):
+    return " ".join(w for w in (m.group(1) + " " + m.group(2).replace("*", " * ").replace("&", " ")).split() if w != "const")
+
+
+def type_of(text, name):
+    """The type with which a function's text declares this variable or parameter, or None if it is not clear."""
+    code = re.sub(r"(?m)^[ \t]*#.*$", "", cppscan.blank(text))
+    found = {kind for kind, x, _ in parameters(code) if x == name}
+    for m in re.finditer(r"(?:[;{}]|\bfor\s*\()\s*(?=%s([^;{}]*))" % TYPE, code):
+        if m.group(1).split()[0] in ("return", "delete", "new", "else", "case", "goto", "typedef", "static", "extern", "using"):
+            if re.search(r"\b%s\b" % re.escape(name), m.group(3)) and m.group(1).split()[0] in ("static", "extern", "typedef", "using"):
+                return None
+            continue
+        depth, names, start = 0, [], 0
+        for k, c in enumerate(m.group(3) + ","):  # `CVector a, *b = f(x, y), c`
+            depth += (c in "([") - (c in ")]")
+            if c == "," and not depth:
+                names.append(m.group(3)[start:k])
+                start = k + 1
+        for k, x in enumerate(names):
+            one = re.match(r"\s*([*&\s]*)(\w+)\s*(\[|=(?!=)|\(|$)", x)
+            if one and one.group(2) == name:
+                stars = m.group(2) if not k else one.group(1)
+                found.add(None if one.group(3) == "[" else " ".join(w for w in (m.group(1) + " " + stars.replace("*", " * ").replace("&", " ")).split() if w != "const"))
+    return found.pop() if len(found) == 1 else None
+
+
+def head_of(text):
+    code = cppscan.blank(text)
+    return " ".join(code[:code.index("{")].split())
+
+
+def converted(h, short):
+    """What a new function returns that is not certainly of its own type already, or None."""
+    code = cppscan.blank(h.text)
+    m = re.match(r"\s*(?:(?:static|inline)\s+)*%s(?:\w+::)*%s\s*\(" % (TYPE, re.escape(short)), code)
+    kind = kind_of(m) if m and "&" not in m.group(2) else None
+    for x in re.findall(r"\breturn\b([^;]*);", code):
+        x = x.strip()
+        flat = x
+        while re.search(r"\([^()]*\)", flat):
+            flat = re.sub(r"\([^()]*\)", " ", flat)
+        truth = kind == "bool" and "_cast" not in x and (
+            x in ("true", "false") or re.search(r"[<>]|==|!=|&&|\|\|", flat) and not re.search(r"<<|>>|\?|\^|,|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|(?<![=!<>])=(?!=)", flat.replace("->", ".")))
+        if x and not truth and not (kind and re.match(r"[A-Za-z_]\w*$", x) and type_of(h.text, x) == kind):
+            return x
+    return None
+
+
+def plain_arguments(before, after):
+    """Why the calls of the new functions of a file, and of those with other parameters, do more than to hand
+    over variables as they are, or ""."""
+    had, fs = {head_of(f.text) for f in cppscan.functions(before)}, cppscan.functions(after)
+    for h in (f for f in fs if head_of(f.text) not in had):
+        short, code = h.name.split("::")[-1], cppscan.blank(h.text)
+        kinds, odd = parameters(code), converted(h, short)
+        if odd is not None:
+            return "%s returns `%s`, and that is not certainly of its type" % (short, odd)
+        for g in fs:
+            body = cppscan.blank(g.text)
+            for m in re.finditer(r"\b%s\s*\(([^()]*)(.)" % re.escape(short), body[body.index("{"):]) if g is not h else ():
+                given = [x.strip() for x in m.group(1).split(",")] if m.group(1).strip() else []
+                if m.group(2) != ")" or len(given) != len(kinds):
+                    return "%s gets something else than plain variables in %s" % (short, g.name)
+                for x, (kind, name, reference) in zip(given, kinds):
+                    if x == "this" and not reference and "::" in g.name and kind == g.name.split("::")[-2] + " *":
+                        continue
+                    if not re.match(r"[A-Za-z_]\w*$", x) or not kind or type_of(g.text, x) != kind:
+                        return "%s takes %s as `%s`, and that is not certainly the type of `%s` in %s" % (short, name, kind or "?", x, g.name)
+    return ""
+
+
+def same_text(rel, texts, seen, tip=None):
+    """Why the text that one setting compiles is not certainly the same with the new helpers filled in, or ""."""
+    import logic
+    there = tuple(compiled_here(t, s) for t, s in zip(texts, seen))
+    try:
+        why = plain_arguments(*there)
+    except (ValueError, IndexError):
+        why = "the parameters of a new function cannot be read"
+    odd = [] if why else logic.compared([rel], "HEAD", tip, {rel: there})
+    return why or "; ".join(odd[:2])
+
+
+def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=(), by_text=None):
     """One setting: ({lines seen before}, {lines seen after}). `normal`: those of the normal build.
-    `helpers`: lines of new functions (wrapped.py). Where one of them is compiled, the code need not be the same."""
+    `helpers`: lines of new functions (wrapped.py). Where one of them is compiled, the code need not be the same.
+    `by_text`: (lines of both texts) -> same_text(), if other code may still pass with it."""
     config = [identical.read(r, "src/core/config.h") for r in roots]
     says = label(setting, on)
     made, seen, objects = [], [], []
@@ -255,7 +371,9 @@ def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=()):
             return seen
         diff = identical.differences(*objects)
         if diff:
-            raise identical.Refused("not the same code in %s with %s: %s" % (rel, says, "; ".join(diff[:4])))
+            why = by_text(seen, says) if by_text else ""
+            if why or not by_text:
+                raise identical.Refused("not the same code in %s with %s: %s%s" % (rel, says, "; ".join(diff[:4]), "; nor by its text: " + why if why else ""))
         for f in identical.new_functions(*texts):
             if any(n in seen[1] and n not in normal[1] for n in range(f.start, f.end + 1)):
                 try:
@@ -268,14 +386,22 @@ def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=()):
             shutil.rmtree(d, ignore_errors=True)
 
 
-def check(cc, old, new, rel, texts, normal, moved=False, how=compare):
+def check(cc, old, new, rel, texts, normal, moved=False, how=compare, same_code=False, tip=None):
     """(why it is refused, or "", what was compared) for one file. `old`, `new`: folders with src/,
     `texts`: the file before and after, `normal`: the lines of both that the normal build sees,
     `moved`: these lines did not change, they are only in another function; see NOT_COMPARED.
     With cc.strict (putback.py) nothing is left for a person to read: every combination has to compile before and
-    after, and some setting has to compile each line that is new or in a new function."""
-    dropped, strict = [], getattr(cc, "strict", False)
+    after, and some setting has to compile each line that is new or in a new function. `same_code`: the normal build
+    has the very same code before and after, so that a setting with other code may pass with same_text(). `tip`: the commit."""
+    dropped, strict, read = [], getattr(cc, "strict", False), []
     moved = moved and not strict
+    if same_code and not strict:
+        def by_text(seen, says):
+            why = same_text(rel, texts, seen, tip)
+            if not why:
+                read.append(says)
+            return why
+        how = functools.partial(how, by_text=by_text)
 
     def one(k):
         try:
@@ -294,7 +420,7 @@ def check(cc, old, new, rel, texts, normal, moved=False, how=compare):
             raise identical.Refused("config.h changed as well")
         switches = set().union(*[names(c)[0] for c in conditions])
         on = switched_on(cc, old, rel, texts[0], switches)
-        settings = combinations(conditions, config, on, moved)
+        settings = combinations(conditions, config, on, moved, MOST_PUT_BACK if strict else MOST)
         for s in settings if not moved else ():
             configured(config, s, on)  # refuse before anything is compiled
         seen = [set(normal[0]), set(normal[1])]
@@ -312,7 +438,9 @@ def check(cc, old, new, rel, texts, normal, moved=False, how=compare):
                 if n in asked and t.strip():
                     raise identical.Refused("line %d is compiled with none of these settings, so nothing is known of it: %s" % (n, t.strip()))
         used = collections.Counter(s for x in settings for s in x)
-        result = "the same with %d other settings of %s" % (len(settings) - len(dropped), ", ".join(sorted(used)))
+        result = "the same with %d other settings of %s" % (len(settings) - len(dropped) - len(read), ", ".join(sorted(used)))
+        if read:
+            result += "; %s: other code with %s, but the same text with the new functions filled in" % (rel, "; ".join(sorted(read)[:8]) + (" and %d more" % (len(read) - 8) if len(read) > 8 else ""))
         if dropped:
             differ = {k: {(s, v) for s, v in settings[k].items() if (v is not None if s == VERSION else v != (s in on))} for k in dropped}
             dropped = [k for k in dropped if not any(differ[o] < differ[k] for o in dropped)]  # X off says it for X off, Y on

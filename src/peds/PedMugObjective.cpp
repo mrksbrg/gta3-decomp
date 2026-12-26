@@ -119,6 +119,22 @@ ThreatenOrRobVictim(CPed *ped, const CVector &distWithTarget)
 	}
 }
 
+static void
+ApproachVictim(CPed *ped, const CVector &distWithTarget)
+{
+	float distWithTargetScSqr = distWithTarget.MagnitudeSqr();
+	if (distWithTargetScSqr <= sq(10.0f)) {
+		if (distWithTargetScSqr <= sq(1.4f)) {
+			ThreatenOrRobVictim(ped, distWithTarget);
+		} else {
+			WalkToVictim(ped);
+		}
+	} else {
+		ped->ClearObjective();
+		ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	}
+}
+
 bool
 CPed::MugVictim(const CVector &distWithTarget)
 {
@@ -141,17 +157,7 @@ CPed::MugVictim(const CVector &distWithTarget)
 			SetFindPathAndFlee(m_pedInObjective, 15000, true);
 			return false;
 		}
-		float distWithTargetScSqr = distWithTarget.MagnitudeSqr();
-		if (distWithTargetScSqr <= sq(10.0f)) {
-			if (distWithTargetScSqr <= sq(1.4f)) {
-				ThreatenOrRobVictim(this, distWithTarget);
-			} else {
-				WalkToVictim(this);
-			}
-		} else {
-			ClearObjective();
-			SetWanderPath(CGeneral::GetRandomNumber() & 7);
-		}
+		ApproachVictim(this, distWithTarget);
 	} else {
 #ifdef VC_PED_PORTS
 		m_objective = OBJECTIVE_NONE;

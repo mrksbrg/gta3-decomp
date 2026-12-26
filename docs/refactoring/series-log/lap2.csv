@@ -527,3 +527,69 @@ lap2-525,src/entities/PhysicalSimpleCar.cpp,smell smell the friction of two bump
 lap2-526,src/weapons/WeaponSpread.cpp,smell smell the shot at a ped is long and nested,2026-12-26 03:19,e249f313a3,8.39,1,2026-12-26 03:19,7bc5a9ec36,8.41,kept
 lap2-527,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is long,2026-12-26 03:19,aafacb9193,8.04,1,2026-12-26 03:20,45db6352fe,8.08,kept
 lap2-528,src/renderer/HudDraw.cpp,smell smell CHud::Draw has complex conditions and is long,2026-12-26 03:23,b5a984158c,6.34,2,2026-12-26 03:24,55f151ea9a,6.62,kept
+lap2-529,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is very long and complex,2026-12-26 04:10,db0869befe,5.78,2,2026-12-26 04:17,b064d8dcc5,5.78,undone
+lap2-530,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is very long and complex,2026-12-26 04:52,f5dd49e01b,5.78,3,2026-12-26 04:55,7bf499fa55,5.87,kept
+lap2-531,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is very long and complex,2026-12-26 05:16,99e7351d00,5.87,3,2026-12-26 05:21,4b7b2869f9,5.95,kept
+lap2-532,src/peds/PlayerAnim.cpp,smell smell the choice of a strafing animation is repeated,2026-12-26 05:22,49a54893a3,9.84,0,2026-12-26 05:22,9f27bb547c,9.84,undone
+lap2-533,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed has complex conditions,2026-12-26 05:22,a2c3361f28,7.1,1,2026-12-26 05:23,9097fc97ef,7.32,kept
+lap2-534,src/peds/PedLeaveCarObjective.cpp,smell smell CPed::LeaveCarWhenAllowed has complex conditions,2026-12-26 05:23,bf5ba46f1d,8.54,1,2026-12-26 05:23,cc38ae0e36,8.81,kept
+lap2-535,src/peds/PedCarObjective.cpp,smell smell GiveUpCarOutOfReach has several nested blocks,2026-12-26 05:24,d86939c0e5,8.41,1,2026-12-26 05:24,39f8660cf6,8.54,kept
+lap2-536,src/peds/PlayerMove.cpp,smell smell StandIdle has several nested blocks,2026-12-26 05:28,5e17f849ff,9.09,1,2026-12-26 05:28,21124a7537,9.24,kept
+lap2-537,src/peds/PedGetInCar.cpp,smell smell CPed::PedAnimGetInCB has several nested blocks,2026-12-26 05:28,620f79d1bb,9.53,2,2026-12-26 05:30,7f527ab85d,10.0,kept
+lap2-538,src/peds/PedMugObjective.cpp,smell smell CPed::MugVictim has several nested blocks,2026-12-26 05:31,cc2d074667,9.53,1,2026-12-26 05:31,51e50d799a,10.0,kept
+lap2-539,src/weapons/WeaponProjectile.cpp,smell smell CWeapon::FireProjectile has several nested blocks,2026-12-26 05:32,7fd67a1deb,9.24,1,2026-12-26 05:32,4820a802a0,9.53,kept
+lap2-540,src/weapons/WeaponProjectile.cpp,smell smell CWeapon::FireProjectile has several nested blocks in its two branches,2026-12-26 05:32,3a2a0aeddf,9.53,2,2026-12-26 05:33,f93c263441,9.68,kept
+lap2-541,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage has several nested blocks,2026-12-26 05:35,b512098d67,8.68,2,2026-12-26 05:38,4a62bbe2d7,8.96,kept
+lap2-542,src/peds/PedAttack.cpp,smell smell RepeatAttackAnim has two nested blocks,2026-12-26 05:38,d01daad3e2,8.94,1,2026-12-26 05:39,8677f5035d,9.08,kept
+lap2-543,src/entities/PhysicalWallImpact.cpp,smell smell CPhysical::ApplyCollisionAlt has a complex condition,2026-12-26 05:40,d281a9092b,9.24,1,2026-12-26 05:41,c989e2cab1,9.53,kept
+lap2-544,src/objects/ParticleObjectAdd.cpp,smell smell CParticleObject::AddObject repeats the same three values in most cases,2026-12-26 05:42,39db85cc7d,8.51,1,2026-12-26 05:42,cc7670b4af,8.6,kept
+lap2-545,src/peds/PedObjective.cpp,smell smell CPed::ProcessObjective and two helpers have nested blocks,2026-12-26 05:46,c85613623c,7.18,5,2026-12-26 05:48,28aa574ed7,7.47,kept
+lap2-546,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon has several nested blocks,2026-12-26 05:50,14ee1efbbb,8.44,1,2026-12-26 05:50,ba248f58c3,8.46,kept
+lap2-547,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 05:54,ed0864d640,7.83,1,2026-12-26 05:54,a8130f8baf,7.86,kept
+lap2-548,src/peds/PedStartAttack.cpp,smell smell CPed::SetAttack is a complex method,2026-12-26 05:56,432c64b012,9.68,1,2026-12-26 05:57,e0aed98a3b,10.0,kept
+lap2-549,src/peds/PedPointGun.cpp,smell smell CPed::CheckForPointBlankPeds is a complex method,2026-12-26 05:58,f567ea7e63,9.68,2,2026-12-26 05:59,80142a3f02,10.0,kept
+lap2-550,src/peds/PedStartExitCar.cpp,smell smell CPed::SetExitCar has several nested blocks,2026-12-26 06:00,c5df556b40,9.29,1,2026-12-26 06:01,416021557e,9.4,kept
+lap2-551,src/peds/PedCloseCarDoor.cpp,smell smell CPed::PedAnimDoorCloseCB has several nested blocks,2026-12-26 06:01,60c4cf08a5,9.48,0,2026-12-26 06:01,7dce101110,9.48,undone
+lap2-552,src/peds/PedAI.cpp,smell smell SelectClosestNodeForSeek is a complex method,2026-12-26 06:02,158aab94ad,9.24,1,2026-12-26 06:02,4b6aeab7bc,9.53,kept
+lap2-553,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-26 06:03,db4064d4e6,9.02,1,2026-12-26 06:03,965b04dba4,9.28,kept
+lap2-554,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoTankDoomAiming is deeply nested,2026-12-26 06:06,cc5e06df29,9.09,5,2026-12-26 06:07,c4410e40b1,9.38,kept
+lap2-555,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 06:07,65a71e455b,9.38,2,2026-12-26 06:08,8745dc06ed,9.38,undone
+lap2-556,src/weapons/WeaponMelee.cpp,smell smell CWeapon::FireMelee is deeply nested,2026-12-26 06:09,32cd08d85f,8.58,2,2026-12-26 06:10,39205ebd0e,9.08,kept
+lap2-557,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow is a complex method,2026-12-26 06:11,cff2e04c00,8.81,2,2026-12-26 06:12,238f4767bc,9.09,kept
+lap2-558,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage has several nested blocks,2026-12-26 06:13,79dedf9715,8.96,2,2026-12-26 06:14,c58bcc29a7,9.1,kept
+lap2-559,src/peds/PedCarObjective.cpp,smell smell the functions of the file are complex on average,2026-12-26 06:17,1137a650df,8.54,3,2026-12-26 06:21,2ec3722a46,9.09,kept
+lap2-560,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is a large method,2026-12-26 06:21,c48cd0b4a6,8.08,0,2026-12-26 06:22,5e61d1eb43,8.08,undone
+lap2-561,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a complex method,2026-12-26 06:22,6e492d9a71,8.18,2,2026-12-26 06:23,2681941612,8.19,kept
+lap2-562,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has deep nesting,2026-12-26 06:23,a9019af6d4,8.08,2,2026-12-26 06:24,5651f558bc,8.25,kept
+lap2-563,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has deep nesting,2026-12-26 06:24,8e1900d5e2,8.25,1,2026-12-26 06:25,9e05377a5a,8.83,kept
+lap2-564,src/control/PathDisplay.cpp,smell smell CPathFind::DisplayPathData is a large method,2026-12-26 06:26,9282cfd712,9.4,3,2026-12-26 06:28,a51f6c0559,10.0,kept
+lap2-565,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 06:28,129a897a50,7.86,1,2026-12-26 06:29,031d1d0650,7.94,kept
+lap2-566,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 07:50,237ae6059b,9.38,3,2026-12-26 07:52,2b3f0702ce,10.0,kept
+lap2-567,src/peds/PedCarDoor.cpp,smell smell CPed::GetNearestDoor is a complex method,2026-12-26 07:58,0fdc628ae3,9.24,1,2026-12-26 07:59,5c9a883f8d,9.53,kept
+lap2-568,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a complex method,2026-12-26 07:59,4305c0e029,8.19,1,2026-12-26 08:00,d759586d89,9.09,kept
+lap2-569,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a large method,2026-12-26 08:01,f37e45e3d1,7.48,2,2026-12-26 08:02,f963e2b160,7.5,kept
+lap2-570,src/vehicles/Boat.cpp,smell smell CBoat::ProcessControl is a complex method,2026-12-26 08:04,2cbc2582f1,7.42,7,2026-12-26 08:08,3ed2560477,7.99,kept
+lap2-571,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 08:17,c0ec8c03f4,8.44,1,2026-12-26 08:17,a83026daf6,8.54,kept
+lap2-572,src/weapons/WeaponSpread.cpp,smell smell CWeapon::FireShotgun is a large method,2026-12-26 08:18,03bc1f3188,8.41,3,2026-12-26 08:20,fcaff06872,9.11,kept
+lap2-573,src/entities/PhysicalImpact.cpp,smell smell CPhysical::ApplyCollision is a large method,2026-12-26 08:23,3c0bfb366e,6.83,3,2026-12-26 08:25,cf7757ce1b,6.93,kept
+lap2-574,src/control/PathLinks.cpp,smell smell CPathFind::PreparePathDataForType is a large method,2026-12-26 08:50,e793a15534,7.86,1,2026-12-26 08:50,e7d0f88ea6,8.05,kept
+lap2-575,src/renderer/HudDraw.cpp,smell smell CHud::Draw is a large method,2026-12-26 08:51,f981d21816,6.62,1,2026-12-26 08:51,7f03d029e1,6.63,kept
+lap2-576,src/entities/PhysicalSectors.cpp,smell smell CPhysical::RemoveAndAdd is a complex method,2026-12-26 08:58,ebe5dbd3c9,8.5,1,2026-12-26 09:00,f253028154,8.79,kept
+lap2-577,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is a large method,2026-12-26 09:04,77248ae4fe,7.47,0,2026-12-26 09:06,dcfabe687f,7.47,undone
+lap2-578,src/peds/PedFight.cpp,smell smell CPed::Fight is a complex method,2026-12-26 09:06,91289a66f8,7.62,3,2026-12-26 09:07,3f2c9ec2f1,8.11,kept
+lap2-579,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is a large method,2026-12-26 09:16,7c06fd707a,8.59,2,2026-12-26 09:18,e7e876cb01,8.66,kept
+lap2-580,src/peds/PedDamage.cpp,smell smell the animation of a hit on the floor is chosen twice,2026-12-26 09:19,65c7ae3790,5.95,0,2026-12-26 09:19,16367620c6,5.95,undone
+lap2-581,src/entities/PhysicalSectorList.cpp,smell smell CPhysical::ProcessCollisionSectorList is a large method,2026-12-26 09:21,f0b3f7087a,7.77,1,2026-12-26 09:22,0011b6ceb2,7.92,kept
+lap2-582,src/peds/PedAttack.cpp,smell smell CPed::Attack is a large method,2026-12-26 09:26,4d81068ac2,9.08,2,2026-12-26 09:27,66d67251e6,9.53,kept
+lap2-583,src/entities/PhysicalImpact.cpp,smell smell CPhysical::ApplyCollision is deeply nested,2026-12-26 09:27,30eb5baf10,6.93,1,2026-12-26 09:28,b7778d5705,7.16,kept
+lap2-584,src/entities/PhysicalImpact.cpp,smell smell CPhysical::ApplyCollision is a large method,2026-12-26 09:29,c5bfb24124,7.16,0,2026-12-26 09:29,15afa7100a,7.16,undone
+lap2-585,src/objects/ParticleObjectUpdate.cpp,smell smell EmitParticles is a large method,2026-12-26 09:32,70381d28ca,8.83,3,2026-12-26 09:32,24e3a2eb78,9.21,kept
+lap2-586,src/peds/PedLeaveCarObjective.cpp,smell smell CPed::LeaveCarWhenAllowed is a complex method,2026-12-26 09:44,872888edbd,8.81,2,2026-12-26 09:45,9c73f56af1,10.0,kept
+lap2-587,src/peds/PedCarObjective.cpp,smell smell CPed::EnterCarAsDriver has a bumpy road,2026-12-26 09:48,7984da0b8a,9.09,1,2026-12-26 09:50,835674b64a,9.24,kept
+lap2-588,src/peds/PedHitByCar.cpp,smell smell AngerGangOfVictim has a complex conditional,2026-12-26 09:50,a42c4ad035,9.09,1,2026-12-26 09:50,eed4fbae2c,9.84,kept
+lap2-589,src/peds/PedSetObjective.cpp,smell smell CPed::SetObjective is a complex method,2026-12-26 09:51,104545c2f9,8.33,1,2026-12-26 09:51,ae6bfd450a,8.33,undone
+lap2-590,src/renderer/Fluff.cpp,smell smell CMovingThings::Update has a bumpy road,2026-12-26 09:58,7325ae9fca,9.68,4,2026-12-26 09:58,c739312bd7,10.0,kept
+lap2-591,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup has a bumpy road,2026-12-26 09:59,9e17f91869,9.84,0,2026-12-26 09:59,9c37c8ab7a,9.84,undone
+lap2-592,src/control/PathSearch.cpp,smell smell CPathFind::FindNodeClosestToCoors is a complex method,2026-12-26 09:59,990d50bb9e,8.91,1,2026-12-26 09:59,d3a9423560,9.01,kept
+lap2-593,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup has a bumpy road,2026-12-26 10:02,fe9f6a6070,9.84,3,2026-12-26 10:02,f81cce34dd,10.0,kept
+lap2-594,src/renderer/HudDraw.cpp,smell smell CHud::Draw is a large method,2026-12-26 10:22,fe51200683,6.63,15,2026-12-26 10:37,81b92fe0bd,7.6,kept
