@@ -300,6 +300,13 @@ void CGarages::SetAllDoorsBackToOriginalHeight()
 	}
 }
 
+static bool
+IsCrusherPart(uint32 id)
+{
+	return id == MI_CRUSHERBODY ||
+		id == MI_CRUSHERLID;
+}
+
 bool
 CGarages::IsModelIndexADoor(uint32 id)
 {
@@ -334,6 +341,5 @@ CGarages::IsModelIndexADoor(uint32 id)
 		id == MI_GARAGEDOOR30 ||
 		id == MI_GARAGEDOOR31 ||
 		id == MI_GARAGEDOOR32 ||
-		id == MI_CRUSHERBODY ||
-		id == MI_CRUSHERLID;
+		IsCrusherPart(id);
 }
