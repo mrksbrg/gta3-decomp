@@ -6503,6 +6503,21 @@ RamInto(int32 turn, CPlayerPed *player)
 	return pushed;
 }
 
+// The function may take all that belongs to the shot in one struct: then this file stays as it is.
+template<class Gun> static auto
+HitBy(Gun &gun, CEntity *shooter, CEntity *victim, CVector *source, CVector *target, CColPoint *point, CVector2D ahead, int)
+	-> decltype(gun.DoBulletImpact(shooter, victim, source, target, point, ahead))
+{
+	return gun.DoBulletImpact(shooter, victim, source, target, point, ahead);
+}
+
+template<class Gun> static auto
+HitBy(Gun &gun, CEntity *shooter, CEntity *victim, CVector *source, CVector *target, CColPoint *point, CVector2D ahead, long)
+	-> decltype(gun.DoBulletImpact(victim, { shooter, source, target, point, ahead }))
+{
+	return gun.DoBulletImpact(victim, { shooter, source, target, point, ahead });
+}
+
 static bool
 ShootWithHeavyGun(int32 turn, CPlayerPed *player)
 {
@@ -6526,7 +6541,7 @@ ShootWithHeavyGun(int32 turn, CPlayerPed *player)
 	bool lies = turn % 8 == 7;
 	if(lies)
 		ped->SetFall(5000, ANIM_STD_HIGHIMPACT_FRONT, true);
-	gun.DoBulletImpact(player, ped, &source, &there, &point, ahead);
+	HitBy(gun, player, ped, &source, &there, &point, ahead, 0);
 	gRamHash.F(ped->m_fHealth);
 	gRamHash.I32(ped->m_nPedState);
 	gRamHash.I32(ped->bIsStanding);
