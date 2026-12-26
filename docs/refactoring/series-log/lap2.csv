@@ -640,4 +640,4 @@ lap2-638,src/peds/PlayerMove.cpp,smell smell Excess Number of Function Arguments
 lap2-639,src/objects/ParticleObjectAdd.cpp,smell smell the settings of steam and of fire stand in several cases,2026-12-26 17:48,69a626c977,8.6,2,2026-12-26 17:48,0f1eed9766,8.78,kept
 lap2-640,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a complex method,2026-12-26 17:49,a7f6a4ff5f,8.75,0,2026-12-26 17:49,ff2adf9fbb,8.75,undone
 lap2-641,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon is a complex method,2026-12-26 17:50,e3d6415b0a,8.85,1,2026-12-26 17:51,7e74068054,8.95,kept
-lap2-642,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a complex method,2026-12-26 17:54,06f6cd7d55,8.75,,,,,open
+lap2-642,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a complex method,2026-12-26 17:54,06f6cd7d55,8.75,3,2026-12-26 17:57,4ba685cc77,10.0,kept
