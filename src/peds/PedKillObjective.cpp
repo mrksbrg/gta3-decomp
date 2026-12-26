@@ -581,6 +581,36 @@ AttackCarOfTarget(CPed *ped, CVehicle *vehOfTarget, const CarAttack &attack)
 	}
 }
 
+// What decides how a ped attacks somebody on foot: the weapon, the distances and the zone
+struct FootAttack
+{
+	CWeaponInfo *wepInfo;
+	float wepRange;
+	float distWithTargetSc;
+	float maxDistToKeep;
+	bool killPlayerInNoPoliceZone;
+};
+
+static bool
+AttackOrFindBetterPlace(CPed *ped, const FootAttack &attack)
+{
+	if (CanAttackTarget(ped, attack.wepRange, attack.distWithTargetSc)) {
+		if (ped->bIsDucking) {
+			if (StandsUpFromDucking(ped))
+				return true;
+		} else if (attack.wepRange <= 5.0f) {
+			HitTarget(ped);
+
+		} else {
+			ShootWhenLineIsClear(ped, attack.wepInfo, attack.distWithTargetSc, attack.maxDistToKeep);
+		}
+	} else {
+		if (FindsBetterPlace(ped, attack.distWithTargetSc, attack.maxDistToKeep, attack.killPlayerInNoPoliceZone))
+			return true;
+	}
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -648,20 +678,9 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 			return true;
 		}
 	}
-	if (CanAttackTarget(this, wepRange, distWithTargetSc)) {
-		if (bIsDucking) {
-			if (StandsUpFromDucking(this))
-				return true;
-		} else if (wepRange <= 5.0f) {
-			HitTarget(this);
+	if (AttackOrFindBetterPlace(this, { wepInfo, wepRange, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone }))
+		return true;
 
-		} else {
-			ShootWhenLineIsClear(this, wepInfo, distWithTargetSc, maxDistToKeep);
-		}
-	} else {
-		if (FindsBetterPlace(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone))
-			return true;
-	}
 
 	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
 
