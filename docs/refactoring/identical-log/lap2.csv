@@ -3198,3 +3198,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,P,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingLoad.cpp: CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is new
 2026-12-26,,P,CStreaming::ProcessLoadingChannel,src/core/StreamingLoad.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingLoad.cpp: CStreaming::ProcessLoadingChannel differs
 2026-12-26,,E,CPathFind::NewGenerateCarCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,src/control/PathNodes.cpp:147 is outside functions and no plain declaration: struct LinkedNodes
+2026-12-26,,D,GeneratesPlaceOnLink,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::NewGenerateCarCreationCoors differs

@@ -152,6 +152,14 @@ struct LinkedNodes
 	float d2;
 };
 
+static void
+StorePlace(const CreationPlace &place, const LinkedNodes &link, const CVector &pos)
+{
+	*place.pNode1 = link.node1;
+	*place.pNode2 = link.node2;
+	*place.pPosition = pos;
+}
+
 static bool
 GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView &view, const CreationPlace &place)
 {
@@ -162,16 +170,12 @@ GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView 
 	float dot = GetDotWithDirection(CVector2D(pos.x - view.x, pos.y - view.y), CVector2D(view.dirX, view.dirY));
 	if(view.forward){
 		if(dot > view.angleLimit){
-			*place.pNode1 = link.node1;
-			*place.pNode2 = link.node2;
-			*place.pPosition = pos;
+			StorePlace(place, link, pos);
 			return true;
 		}
 	}else{
 		if(dot <= view.angleLimit){
-			*place.pNode1 = link.node1;
-			*place.pNode2 = link.node2;
-			*place.pPosition = pos;
+			StorePlace(place, link, pos);
 			return true;
 		}
 	}
