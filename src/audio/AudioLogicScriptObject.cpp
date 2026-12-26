@@ -195,6 +195,26 @@ SetGateClunkSample(cAudioManager *self, uint8 sound)
 }
 
 void
+cAudioManager::PlayScriptObjectOneShot(uint8 Vol, float distSquared, uint8 &iSound)
+{
+	if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
+		return;
+
+	m_sQueueSample.m_fDistance = Sqrt(distSquared);
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = iSound++;
+	m_sQueueSample.m_nLoopCount = 1;
+	m_sQueueSample.m_bStatic = TRUE;
+	SET_EMITTING_VOLUME(Vol);
+	RESET_LOOP_OFFSETS
+	m_sQueueSample.m_bReverb = TRUE;
+	AddSampleToRequestedQueue();
+}
+
+void
 cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
 	CPlayerPed *playerPed;
@@ -355,21 +375,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 	}
 
 	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-	if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
-		return;
-
-	m_sQueueSample.m_fDistance = Sqrt(distSquared);
-	m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-	if (!(m_sQueueSample.m_nVolume > 0))
-		return;
-
-	m_sQueueSample.m_nCounter = iSound++;
-	m_sQueueSample.m_nLoopCount = 1;
-	m_sQueueSample.m_bStatic = TRUE;
-	SET_EMITTING_VOLUME(Vol);
-	RESET_LOOP_OFFSETS
-	m_sQueueSample.m_bReverb = TRUE;
-	AddSampleToRequestedQueue();
+	PlayScriptObjectOneShot(Vol, distSquared, iSound);
 }
 
 void
