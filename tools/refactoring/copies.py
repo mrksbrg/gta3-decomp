@@ -270,7 +270,9 @@ def lost(before, after):
                 if declarations(was, name) > declarations(text, name):
                     continue  # the declaration has moved along
                 if name in own_names(g) or is_local(text, name):
-                    gone = not re.search(r"\breturn\b[^;]*$", text[begin:m.start()]) and any(old_value_read(p, name) for p in paths_after(text, m, end))
+                    paths = paths_after(text, m, end)
+                    gone = not re.search(r"\breturn\b[^;]*$", text[begin:m.start()]) and any(old_value_read(p, name) for p in paths) \
+                        and (any(old_value_read(p, name, "object" if is_object(text, name) else "any") for p in paths) or not own_is_set_first(h, name))
                 else:  # a global variable or a member
                     gone = not re.search(DECLARED % re.escape(name) + r"|[;{}]\s*\w+\s[^;()]*,\s*[*]*%s\s*[;,=]" % re.escape(name), was)
                 if gone:
@@ -294,9 +296,81 @@ def paths_after(text, m, end):
 OUT = r"\b(?:ProcessLineOfSight|ProcessVerticalLine|CalcScreenCoors|RwV3dAdd|RwV3dSub|RwV3dScale)\s*\([^;]*$"
 
 
-def old_value_read(path, name):
+@functools.lru_cache(maxsize=None)
+def bodies():
+    """{last name: [function]} of all functions in src/"""
+    out = collections.defaultdict(list)
+    for path in glob.glob(os.path.join(machine.REPO, "src", "**", "*.*"), recursive=True):
+        if path.endswith((".cpp", ".h")):
+            with open(path, encoding="utf-8", errors="replace") as f:
+                for g in cppscan.functions(f.read().replace("\r\n", "\n")):
+                    out[g.name.split("::")[-1]].append(g)
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def sets_at_once(short, place, count, an_object=False):
+    """Does every function of this name that can be called with `count` arguments take a reference at this place, and give it a value before all else, `trans = CVector(0.0f, 0.0f, 0.0f);`,
+    whatever happens after that? `an_object`: the argument is an object of a class, which no pointer can take. A base class may have more of them than src/ shows, so a name that only a header declares does not count."""
+    import replayed
+    found = []
+    for g in bodies().get(short, []):
+        try:
+            ps = reach.parameters(g)
+            if len(ps) >= count and not (an_object and re.match(r"[^&]*\*\s*\w*$", ps[place])):
+                found.append(g)
+        except (ValueError, IndexError):
+            return False
+    for g in found:
+        try:
+            p = reach.parameters(g)[place]
+            name = re.search(r"&\s*(\w+)$", p.strip())
+            if not name or re.match(r"\s*const\b", p) or re.search(r"(?m)^[ \t]*#", g.text):
+                return False
+            for n in replayed.Parser(g.text, 1).body().parts:
+                m = re.match(r"%s\s*=(?!=)([^;]*);?$" % name.group(1), " ".join(n.text.split())) if n.kind == "simple" else None
+                if m and not use(name.group(1)).search(m.group(1)):
+                    break
+                if n.kind not in ("simple",) or n.leaves() or use(name.group(1)).search(n.text):
+                    return False
+            else:
+                return False
+        except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+            return False
+    return bool(found)
+
+
+def given_to_be_set(before, after, name, an_object=False):
+    """Is the variable between these texts the argument of a call that sets it at once, and no other argument of it?"""
+    depth, k, place = 0, len(before) - 1, 0
+    while k >= 0 and (depth or before[k] not in "([{"):
+        depth += (before[k] in ")]}") - (before[k] in "([{")
+        place += before[k] == "," and not depth
+        k -= 1
+    m = re.search(r"(\w+)\s*$", before[:max(k, 0)])
+    if not m or before[k] != "(" or not re.search(r"[(,]\s*$", before) or not re.match(r"\s*[,)]", after) or re.search(r"&&|\|\||\?", before):
+        return False
+    rest = after[:closing("(" + after, 0) - 2]
+    more = [p for p in reach.pieces("(" + rest + ")", 1)[1:]]
+    return not use(name).search(rest) and sets_at_once(m.group(1), place, place + 1 + len(more), an_object)
+
+
+def is_object(text, name):
+    """Is the variable declared as a CVector or another class, not as a pointer or an array?"""
+    return declarations(text, name) == 1 and bool(re.search(r"[;{}]\s*C[A-Z]\w+\s+(?:\w+(?:\([^()]*\))?\s*,\s*)*%s\s*[;,(]" % re.escape(name), text))
+
+
+def own_is_set_first(function, name):
+    """Does the function set its own variable, which it declares without a value, before it reads it?"""
+    body = cppscan.blank(function.text)
+    body = body[body.find("{") + 1:body.rindex("}")]
+    m = re.search(r"(?:^|[;{}])\s*[\w:<>]+(?:\s*\*+\s*|\s+)%s\s*(?=;)" % re.escape(name), body)
+    return bool(m) and declarations("{" + body, name) == 1 and not old_value_read(body[m.end():], name, "object" if is_object("{" + body, name) else "any")
+
+
+def old_value_read(path, name, setters=False):
     """Like reads(), but follows the statements: a `for` that sets it first, or both ways of an `if`,
-    make the old value unreadable."""
+    make the old value unreadable. `setters`, "any" or "object" (is_object()): a call that gives the variable a value before all else does, too."""
     import replayed
     if not reads(path, name):
         return False
@@ -331,6 +405,8 @@ def old_value_read(path, name):
             elif re.match(r"\s*[;,\[(]", after) and re.match(r"(?!return\b|else\b)[\w:<>]+(\s+|\s*[*&]+\s*)([^()=]*,\s*[*]*)?$", before):
                 return "set"  # another variable of this name
             elif re.search(OUT, before) and re.match(r"\s*[,)]", after) and re.search(r"[(,]\s*&?\s*$", before):
+                return "set"
+            elif setters and given_to_be_set(before, after, name, setters == "object"):
                 return "set"
             elif not re.match(r"\s*\.\s*\w+\s*=(?!=)", after):
                 return "read"

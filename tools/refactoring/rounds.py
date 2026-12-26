@@ -46,7 +46,12 @@ def say(text):
 
 
 def git(tree, *args, check=True):
-    p = subprocess.run(["git"] + list(args), cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+    for wait in (1, 3, 9, 0):
+        p = subprocess.run(["git"] + list(args), cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+        # the watcher and a round share their refs: when both fetch at once, one of them is refused
+        if not (args[0] == "fetch" and p.returncode and "cannot lock ref" in p.stdout):
+            break
+        time.sleep(wait)
     if check and p.returncode:
         raise RuntimeError("git %s: %s" % (args[0], p.stdout.strip()[-300:]))
     return p.stdout.strip() if check else p
@@ -160,11 +165,17 @@ def results_so_far(tree, mutation_repo):
     if not lists:
         return
     follow(tree)
+    stopped = []
     for cmd in (["mutation", "night.py", "--collect", "--of", running] + lists, ["refactoring", "ready.py"]):
-        if subprocess.run([sys.executable, os.path.join(tree, "tools", *cmd[:2])] + cmd[2:], cwd=tree, stdout=subprocess.DEVNULL).returncode:
+        p = subprocess.run([sys.executable, os.path.join(tree, "tools", *cmd[:2])] + cmd[2:], cwd=tree,
+                           stdout=subprocess.PIPE, universal_newlines=True)
+        if p.returncode:
             say("the results could not be collected (%s)" % cmd[1])
             return
-    if publish(tree, "Mutation results so far"):
+        stopped += [l for l in p.stdout.split("\n") if "STOPPED LANE" in l]
+    for l in stopped:
+        say("mutation run, " + l)
+    if publish(tree, "Mutation results so far" + (" (%d stopped lanes)" % len(stopped) if stopped else "")):
         say("mutation results published")
 
 

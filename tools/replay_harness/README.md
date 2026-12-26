@@ -176,9 +176,10 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     that breaks, another car or another pedestrian, softly or hard, standing still or moving, stuck, heavy, too heavy to
     move, or after it has hit a wall; in between a heavy gun or a shotgun hits a pedestrian, and a car runs one over from any side
     (use it with 3000 frames). The world column also holds the speeds, the forces and the state of both. 47 of 54 planted faults
-    showed. These did not, so no step may rest on them: that a hydrant that has been hit already doesn't spray again, the
+    showed. These did not, so no step may rest on them: the
     part of `CanComeToRest` about bikes, that a pedestrian no longer stands when a heavy shot throws him, the upper limit of
-    how fast the pad shakes in `ShakePadOfDriver`, and what `IsHardHit` and `IsCarriedByVehicle` ask about the player;
+    how fast the pad shakes in `ShakePadOfDriver`, and what `IsHardHit` and `IsCarriedByVehicle` ask about the player
+    (that a hydrant that has been hit already doesn't spray again shows in `words`);
     `beside`: every 240 frames a car with a passenger in front stands near the player, and a pedestrian who is closer to the
     right door gets in as the driver, round the car to the left door if the passenger has a reason to stay. Before that he is
     asked for the nearest door from both sides of the car, for all kinds of taken seats and doors and with other cars close by
@@ -208,6 +209,13 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     with 3000 frames). The world column also holds the speeds of the player's movements, the time scale and the movement of
     the pedestrian. 16 of 17 planted faults showed. This one did not, so no step may rest on it: `!anim2Playing` in
     `DiesOnGround`;
+    `opcodes`: the driver writes commands into the unused end of the script space and runs them one by one, as a script would:
+    nearly all commands that the missions of the other runs never reach, each round in other surroundings. The answers, the
+    variables and how far the script has moved go into the world column;
+    `voices`: each frame asks for what one kind of ped, or a special character, says to an event; the player and a ped nearby
+    make the same sounds in turn. `places`: the sounds that scripts give to places, ten at a time, near and far, and every
+    sound that a script plays once. Of 3,876 faults planted in lines that only these two runs reach, 942 did not show; these
+    lines are in `docs/refactoring/weak-lines.csv`, so no step may rest on them;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
@@ -217,6 +225,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
     folder, never in the game's, and plays it; the player stands still (use it with 3000 frames and `armed`, which
     loads the weapons);
+    `phone`: every 420 frames another phone of the map rings as scripts let it, once, again and again or without a
+    message, and the player picks it up; once the player sits in a car beside it;
+    `firemen`: every 600 frames a fire truck with two men stands near two fires (once near one), and they get out;
+    some fires get another one beside them, and some are out before the men are there;
+    `fate=passenger`: as `fate`, always in a car that somebody else drives;
     `credits`: the credits of the end of the game run faster over the screen, every other time with the spaces of the
     Italian version and the bars of a cutscene (use it with 3000 frames).
     The settings file is never written and saves go to the run's own folder
@@ -236,6 +249,13 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
   draws them differently from run to run. `gate.py` compares it and
   refuses a build that wrote none. `draws_baseline.py` installs the baseline's files and marks what varies in the original. With `-harness-detail` the detail log has one `T2` or `T3` line per draw. Models
   (atomics) are not covered.
+- `-harness-state`: also writes `<trace>.state.csv`, the third file: what no column of the trace
+  holds. It has one hash per frame for each of 35 kinds of things, so that a difference names its
+  kind. See "The third file" below. `gate.py` asks for it and compares it if the computer has the
+  original's (`state_baseline_dir`); a round refuses to start without them. The mutation tests
+  never ask for it, so that all their scores are measured alike.
+  `-harness-state=FROM:TO` also writes every field by its name for these frames to
+  `<trace>.fields.txt`: play both builds with it around the first different frame and compare.
 - The computer's own mouse stays out of a run, also when a game window comes to the foreground and
   somebody clicks (since 2026-12-24; `TEST_REAL_MOUSE` in `harness.cpp` builds a game that
   pretends this). `icons` puts radar icons on cars, people and objects; `probe` asks about every key.
@@ -255,6 +275,65 @@ while rendering, after the frame's line is written, so `draw2d` on line N is fra
 drawing. The trace ends with `# end frames=N`; re3's exit code at shutdown is unreliable
 (sometimes 1 after a finished run), so `compare.py` checks the marker instead. Hashes cover values only, never pointers; entities are
 identified by pool slot.
+
+## The third file
+
+`<trace>.state.csv` was added on 2026-12-26, after the split 30a11fb501 had passed every round although
+it swapped two random numbers: they place the blood under a wounded pedestrian, which was only in the
+file of drawings, and the run that has such a pedestrian draws hardly anything in 3D. A run gets about
+13% slower with it and the file has about 1 MB.
+
+| Columns | What they hold |
+| --- | --- |
+| `shadows`, `skidmarks`, `particles`, `rubbish`, `glass`, `coronas` | all in use, also when nothing is drawn |
+| `lights` | point lights, bright lights, shining texts, streaks behind cars, antennas |
+| `markers` | 3D markers, water cannons, money messages |
+| `pickups`, `projectiles`, `shots`, `fires`, `explosions`, `effects` | all in use; `shots` are bullets in flight and the flame-thrower's, `effects` the lasting particle objects |
+| `garages`, `cranes`, `cargens`, `phones` | all, with the cars stored in the safe houses |
+| `roads` | roadblocks, the lift bridge, which path nodes are switched off |
+| `darkel`, `stats` | rampages, statistics |
+| `zones` | the player's zone, densities of cars, peds and gangs, the gangs' cars and weapons |
+| `population` | counters of peds and cars, when the last police car, fire engine and ambulance came |
+| `peds`, `vehicles`, `objects` | flags, timers, weapons, targets, routes, damage, doors, passengers |
+| `police` | crimes reported, how many cops may come and do, roadblocks asked for |
+| `buildings` | of every building, road and dummy: its model, whether it is visible, solid, damaged |
+| `weather`, `colours` | rain, fog, lightning, stored weather; the colours and shadows of the time of day |
+| `player` | the player's counters, wasted or busted, restart points |
+| `messages`, `camera`, `blips`, `events` | texts that wait, the camera's stored modes and fades, radar blips, events and accidents |
+
+Only entries in use count. A pointer counts as the pool and the slot that it points to, and is never
+followed, because it may point to something that is gone. The numbers that the game makes from addresses
+(of lights, shadows, marks, crimes) are treated in the same way. A text counts by its letters.
+
+Left out, by name:
+
+- never set by the game, found with `-harness-fill=205`: `CPed::m_level`, `m_fBuoyancy`,
+  `m_ped_flagI40`, `m_crimeToReportOnPhone`, `CVehicle::m_level` (planes set it, always to
+  the same), `m_nMissionValue`, and of vehicles that
+  are no cars `bIsVan`, `bIsBus`, `bIsBig`, `bLowVehicle`;
+- unused in the source, some never set: `CPed::m_pPathNodesStates`, `m_stateUnused`, `m_timerUnused`,
+  `m_wanderRangeBounds`; `CPlayerPed::field_1367`, `field_1413`; `CCopPed::field_1350`, `field_1364`,
+  `m_fAbseilPos`; `CEmergencyPed::field_1360`; `CPhysical::m_phys_unused1`, `m_phys_unused2`,
+  `m_phy_flagA10`, `m_phy_flagA20`; `CEntity::m_flagE2`; `CVehicle::field_1D0`;
+  `CAutomobile::m_auto_unused1`, `m_auto_unused2`, `m_auto_unk1`, `stuff4`; `CBoat::m_boat_unused1` to
+  `m_boat_unused4`; `CTrainDoor::field_14`; `CObject::m_obj_unused1`; `CGarage::field_2`, `field_96`,
+  `m_sStoredCar`; `CFire::field_20`; `CPlayerInfo::field_248`, `field_268`, `field_272`;
+  `CDamageManager::field_18`; `CMessages::PreviousMissionTitle`;
+- pointers to things of the engine, or to lists: `m_rwObject`, `m_pFirstReference`, `m_treadable`,
+  `m_entryInfoList`, `m_movingListNode`, `m_pFrames`, `m_aCarNodes`, `m_aBoatNodes`, `m_aHeliNodes`,
+  `m_aTrainNodes`, `pHandling`, `m_pAtomic`, `m_pMaterial`, `m_pPolyBunch`, `m_ppRaster`; of
+  `m_pWeaponModel` and `m_pVehicleAnim` only whether there is one;
+- padding between fields, and `CEntity::m_scanCode`, which only says which search saw a thing last;
+- the trails of bullets (`CBulletTraces`), whose end the game does not always set;
+- what repeats something else: `CParticle::m_vecScreenPosition` (where the last drawing put it),
+  `CAutomobile::m_aWheelColPoints` (where the springs, which are held, touch the ground), the text of
+  `CMoneyMessage` and the messages of `CPickups`, `CHud`, `CPager` and `COnscreenTimer` (the 2D draws),
+  `CPlayerInfo::m_ColModel`, and what the trace holds already.
+
+Fields that the game sets only later or only for some things are held (for example `CPed::m_eventType`
+and `CVehicle::m_vecDestinationCoors`): new memory is always 0 in a run, so they are the same in every run
+of the same code. A step that starts to set such a field earlier shows here although the game plays the
+same.
 
 ## The verify gate (one command per refactoring)
 
@@ -420,3 +499,42 @@ mission scripts (`Script*.cpp` 17-35%), `Garages.cpp` 26%, `save/`.
 - **Uninitialised reads elsewhere.** Each one found so far was a real bug that showed up as
   a run-to-run difference. More may exist on paths the suite has not reached yet; when a
   self-check fails, use `-harness-detail` and `CHarness::ReportStack` to find the writer.
+
+## Lines that no step may rest on
+
+`docs/refactoring/weak-lines.csv` has all of them, and `replayed.py` reads it: a changed line of the list counts as not
+executed. It is found by its text, in that function, in a helper made later, and in a file split off later. When
+another run notices a fault in the line, write that run into `shown_by`. If a step has to move such a line with much
+else, prove the line alone: on the step's parent, a small helper around it that `putback.py` finds equal. Then add the
+step, the line and the proof to `docs/refactoring/weak-proofs.csv`. The sections below keep the reasons.
+
+## Lines of PedObjective.cpp that no step may rest on
+
+Taken out one by one and played with 165 runs; one run executes them, and the record stays the
+same: `bScriptObjectiveCompleted = true;` (line 1075 of `campaign/lap2-tools` on 2026-12-25),
+`bIsDucking = false;` (1161), `SetShootTimer(time - 500);` (1226) and
+`m_carInObjective->bIsBeingCarJacked = false;` (1346). `SetAttackTimer(time);` (1225) shows in s108.
+
+## Lines of Garages.cpp that no step may rest on
+
+The run `deliver` (s114) executes them, but the record stays the same when they are taken out. 12 of 70 planted
+faults did not show. Line numbers of master c0b269c925:
+
+- `GARAGE_RESPRAY`: the sound without money (194) and the one for a refused car (200); drawing a new colour again when it
+  is the old one (264 to 266); the text `GA_16` (299).
+- `GARAGE_COLLECTCARS_*`: the test `m_fFireBlowUpTimer == 0.0f` (604, 607); the test for a wrecked car (609); that an opened
+  garage sets `m_pTarget`, with `RegisterReference`, to the player's car (590, 591).
+- `GARAGE_CRUSHER`: `bAffectedByGravity = false` (728); `SetMoveSpeed(0.0f, 0.0f, 0.0f)` (729); `UpdateCrusherShake`, both the one
+  with random numbers (752) and the one at rest (755).
+- `GARAGE_MISSION_KEEPCAR*`: `m_bClosingWithoutTargetCar = true` (783).
+
+`CGarages::SetTargetCarForMissonGarage` also keeps a pointer that is not registered (see suspected-bugs.md): no step may
+move, add or drop a read of `m_pTarget`.
+
+What `deliver` proves of the drafts in `campaign/mac-try-200`: 46b0836de (`GARAGE_MISSION`), every line. 63d5c692b (car to come
+out of) and d3db39dad (bomb shops) are the same machine code with the function put back. The other four contain
+lines of this list. Of 7f0e26f6f (crusher) and e7db09073 (keep car) runs execute all but `default: break;`; 80e6dfb5e
+(collect cars) and 987a14dc0 (paint shop) also have a branch that is not built, and in the paint shop no run puts `pos`
+at a random place (608 to 610 of that commit).
+
+In `wounds` (s113) no step may rest on the count of shots in the head.

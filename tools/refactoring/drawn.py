@@ -14,7 +14,8 @@ the compiler put the expression into. A step passes if
 
   - each expression of a changed function stands token by token as before, as many times as before, in
     the same function or moved into another one of the file, and no random call is new or gone,
-  - its calls have the same order as before at every place,
+  - its calls have the same order as before at every place. If equal expressions of one function have several orders and
+    some of them move into new functions, the place where such a function is called says which one it is,
   - runs execute it, if the step moves it into another function.
 
 An expression that an #if switches off in the played build has no order there: it has to stay as it is, in
@@ -101,10 +102,14 @@ def tagged(text, root, rel):
             a += len(s) - len(s.lstrip())
             line = lambda at: f.start - 1 + f.text.count("\n", 0, skip + at)  # noqa: E731
             e = Expression(f.name, numbers[line(a)], numbers[line(b - 1)], re.sub(r"\s+", " ", f.text[skip + a:skip + b]).strip())
-            for m in call.finditer(body, a, b):
+            calls = list(call.finditer(body, a, b))
+            around = lambda m: all(m.start() <= n.start() < randoms.closing(body, m.end()) for n in calls)  # noqa: E731
+            if order.free(s, direct) > 1:  # a function around all of them runs after them: `AddParticle(rand(), rand())`
+                calls = [m for m in calls if m.group(1) not in local or not around(m)]
+            for m in calls:
                 if m.group(1) not in NAMES or m.group(1) in local:
                     e.why = "%s() draws random numbers in it" % m.group(1)
-            for m in () if e.why else call.finditer(body, a, b):
+            for m in () if e.why else calls:
                 count += 1
                 e.calls += (count,)
                 end = skip + m.end(1)
@@ -192,8 +197,9 @@ def off(source, own, found):
     return sorted(out)
 
 
-def look(cc, root, rel):
-    """([Expression] of a file, with the order of its calls at each place in the optimised code, off())"""
+def look(cc, root, rel, strict=True):
+    """([Expression] of a file, with the order of its calls at each place in the optimised code, off()). If the names
+    change the code: Unmatched, or without `strict` no order for the expressions that stand in such a function."""
     text = identical.preprocess(cc, root, rel, played=True).decode("latin-1").replace("\r", "")
     new, found = tagged(text, root, rel)
     lines, numbers = own_lines(text, root, rel)
@@ -204,9 +210,13 @@ def look(cc, root, rel):
     read = lambda b: order.instructions(cc, b)  # noqa: E731
     plain, named = [identical.compile_text(cc, rel, identical.neutral(t.encode("latin-1")), read, played=True) for t in (text, new)]
     without = lambda code: {(TAG.sub("", k), tuple(TAG.sub("", l) for l in v)) for k, v in code.items()}  # noqa: E731
-    if without(named) != {(k, tuple(v)) for k, v in plain.items()}:
+    same = without(named) & {(k, tuple(v)) for k, v in plain.items()}
+    if strict and not len(same) == len(plain) == len(without(named)):
         raise Unmatched("the code is another with a name for each call")
     places(named, found)
+    for e in found:
+        if not set(e.places) <= {k for k, _ in same}:
+            e.places = {}
     return found, silent
 
 
@@ -222,9 +232,45 @@ def executed_by(rel, base):
     return run
 
 
-def compare(old, new, names, runs):
+def called(text):
+    """{function: [(the function that calls it, line)]} of a file; None for a place that is no plain call in a function."""
+    code, out = cppscan.blank(text), {}
+    fs = cppscan.functions(text)
+    for f in fs:
+        short = f.name.split("::")[-1]
+        out[f.name] = found = []
+        for m in re.finditer(r"\b%s\b" % re.escape(short), code):
+            line = code.count("\n", 0, m.start()) + 1
+            by = [g for g in fs if g.start <= line <= g.end]
+            if len(by) == 1 and by[0] is f and line < f.start + f.text[:f.text.find("{")].count("\n") + 1:
+                continue  # its own head
+            found.append((by[0].name, line) if len(by) == 1 and re.match(r"\s*\(", code[m.end():]) else None)
+    return out
+
+
+def by_place(old, new, calls):
+    """[(before, after)] of equal expressions of one function of which some moved into new functions: each of those stands
+    where its function is called, so the places tell which one it is. None if that is not certain."""
+    names = {e.function for e in old}
+    if len(names) != 1 or len(old) != len(new):
+        return None
+    f, there = names.pop(), []
+    for e in new:
+        if e.function == f:
+            there.append(((e.first,), e))
+            continue
+        at = calls.get(e.function, [])
+        if len(at) != 1 or not at[0] or at[0][0] != f:
+            return None
+        there.append(((at[0][1], e.first), e))
+    if len({k for k, _ in there}) != len(there) or len({k[0] for k, _ in there}) != len({(k[0], e.function) for k, e in there}):
+        return None  # two on one line
+    return list(zip(sorted(old, key=lambda e: e.first), [e for _, e in sorted(there, key=lambda x: x[0])]))
+
+
+def compare(old, new, names, runs, calls=None):
     """[what is wrong] between the expressions of a file before and after. `names`: the functions that
-    change; `runs`: line of the old text -> is it executed?"""
+    change; `runs`: line of the old text -> is it executed? `calls`: called() of the new text."""
     out = ["%s, line %d: %s" % (e.function, e.first, e.why) for e in old + new if e.why and e.function in names]
     old, new = [e for e in old if not e.why], [e for e in new if not e.why]
     by = collections.defaultdict(lambda: ([], []))
@@ -252,6 +298,8 @@ def compare(old, new, names, runs):
         pairs = [(x, y) for f in here if here[f] == there[f] for x, y in zip(*([e for e in es if e.function == f] for es in (a, b)))]
         if len(rest[0]) == len(rest[1]) == 1:
             pairs.append((rest[0][0], rest[1][0]))
+        elif rest[0] and len({e.function for e in a}) == 1 and by_place(a, b, calls or {}):
+            pairs = by_place(a, b, calls)
         elif rest[0]:
             out.append("%s: `%s` stands several times, with several orders" % (rest[0][0].function, text[:80]))
         for x, y in pairs:
@@ -292,7 +340,7 @@ def problems(files, base="HEAD", tip=None):
             continue
         if [x for x in silent if x[0] in names] != [x for x in still if x[0] in names]:
             out.append("%s: an expression that an #if switches off in the played build changes or moves" % f)
-        out += ["%s %s" % (f, p) for p in compare(old, new, names, executed_by(f, base))]
+        out += ["%s %s" % (f, p) for p in compare(old, new, names, executed_by(f, base), called(after))]
     return out
 
 

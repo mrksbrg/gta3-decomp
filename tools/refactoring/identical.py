@@ -18,7 +18,8 @@ and line numbers inside asserts and traces are left out of it.
 The comparison cannot see code that is not compiled, so a change is refused too when
 
   - it touches a line that an #if switches off in this build, or a preprocessor line, unless the
-    code is the same under every other setting of those switches too (settings.py),
+    code is the same under every other setting of those switches too, or at least the text that
+    such a setting compiles, with the new helpers filled in (settings.py),
   - a changed function leaves no trace in the object file: a trap instruction put into it
     changes nothing. That also finds a helper that is only called from dead code,
   - it changes something outside functions that is not a plain declaration.
@@ -39,6 +40,7 @@ import csv
 import ctypes
 import datetime
 import difflib
+import glob
 import hashlib
 import io
 import itertools
@@ -124,9 +126,9 @@ class Compiler:
         self.usual = usual.pop() if len(usual) == 1 else None
         self.hash = hashlib.sha256("\n".join(sorted(same)).encode()).hexdigest()[:12]
 
-    def run(self, args, cwd):
+    def run(self, args, cwd, priority=0):
         p = subprocess.run('"%s" /nologo %s' % (self.exe, args), cwd=cwd, env=self.env, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT)
+                           stderr=subprocess.STDOUT, creationflags=priority)
         if p.returncode:
             raise RuntimeError("the compiler failed: " + p.stdout.decode("mbcs", "replace")[-600:])
 
@@ -508,10 +510,10 @@ def library_lambdas(found):
     return {new(n): p._replace(value=with_names(p.value, new)) for n, p in found.items()}
 
 
-def split_differences(old, parts, names=(), constants=()):
+def split_differences(old, parts, names=(), constants=(), tables=()):
     """['CPed::Wait differs' ...]: what of the object `old` is not once and unchanged in
     `parts` ({file: pieces}). `names`: functions of the original text. `constants`: names of those
-    that may be in several files, see splits.may_be_copied()."""
+    that may be in several files, see splits.may_be_copied(). `tables`: those of header_tables()."""
     out = []
     old, parts = library_lambdas(old), {f: library_lambdas(p) for f, p in parts.items()}
     say = lambda name, what: out.append("%s %s" % (readable(("", name)), what))  # noqa: E731
@@ -532,7 +534,7 @@ def split_differences(old, parts, names=(), constants=()):
         for f, p in sorted(copies.items()):
             if p.value != a.value or p.what != a.what:
                 say(name, "differs in " + f)
-        if len(copies) > 1 and not a.anywhere and not (a.what == "constant" or a.what == "code" and all(p.static for p in copies.values())) \
+        if len(copies) > 1 and name not in tables and not a.anywhere and not (a.what == "constant" or a.what == "code" and all(p.static for p in copies.values())) \
                 and not (object_of(name, constants) and a.static and all(p.static for p in copies.values())):
             say(name, "is there %d times: %s" % (len(copies), ", ".join(sorted(copies))))
     return out
@@ -603,11 +605,33 @@ def unseen(text, lines):
             if l.strip() and n not in lines]
 
 
+DECLARATION = re.compile(r"\s*[\w:<>*&,\s~()\[\].]+;\s*$")
+
+
+def one_line_each(lines, inside=()):
+    """[(line, text)] of these lines, with a declaration whose brackets go over several lines as one: Train.h,
+    ReadAndInterpretTrackFile. `inside`: the lines to leave out. What is no plain declaration stays in its lines."""
+    out, n = [], 1
+    while n <= len(lines):
+        last, whole = n, lines[n - 1]
+        while n not in inside and re.match(r"\s*[\w~]", whole) and whole.count("(") > whole.count(")") and last < min(n + 12, len(lines)) and last + 1 not in inside:
+            last += 1
+            whole += " " + lines[last - 1]
+        if last > n and whole.count("(") == whole.count(")") and DECLARATION.match(whole) and whole.count(";") == 1:
+            out.append((n, whole))
+            n = last + 1
+            continue
+        if n not in inside:
+            out.append((n, lines[n - 1]))
+        n += 1
+    return out
+
+
 def outside(text):
     """[(line, text)] of the code outside functions that is no plain declaration."""
     inside = {n for f in cppscan.functions(text) for n in range(f.start, f.end + 1)}
-    return [(n, re.sub(r"\s+", " ", l).strip()) for n, l in enumerate(cppscan.blank(text, True).split("\n"), 1)
-            if l.strip() and n not in inside and not re.match(r"\s*[\w:<>*&,\s~()\[\].]+;\s*$", l)]
+    return [(n, re.sub(r"\s+", " ", l).strip()) for n, l in one_line_each(cppscan.blank(text, True).split("\n"), inside)
+            if l.strip() and not DECLARATION.match(l)]
 
 
 def moved_unseen(before, after, lines):
@@ -619,6 +643,19 @@ def moved_unseen(before, after, lines):
         return [(n, "%s in %s" % (t, next((f.name for f in fs if f.start <= n <= f.end), "no function"))) for n, t in unseen(text, seen)]
     odd = first_change(owned(before, lines[0]), owned(after, lines[1]))
     return odd and (odd[0], odd[1].rsplit(" in ", 1)[0])
+
+
+def beside_switch(before, after):
+    """The first (line, text) of an #if inside a function that changed, or None. The code that is switched
+    on may have moved past it (A(); #ifdef X B(); #endif <-> #ifdef X B(); #endif A();): with X off that is
+    the same code, and the lines behind the #if have not changed."""
+    for old, new in ((before, after), (after, before)):
+        rows = cppscan.blank(new, True).split("\n")
+        for f in new_functions(old, new):
+            for n in range(f.start, f.end + 1):
+                if re.match(r"\s*#\s*(if|elif|else|endif)", rows[n - 1]):
+                    return n, re.sub(r"\s+", " ", rows[n - 1]).strip()
+    return None
 
 
 def first_change(before, after):
@@ -651,31 +688,83 @@ def with_trap(text, function):
 # ---------------------------------------------------------------------------
 # the check
 
+def unpack(into, *what):
+    """Writes a folder of a commit, whole or not at all, also if two sessions do it at once."""
+    data = subprocess.run(["git", "archive", "--format=tar"] + list(what), cwd=machine.REPO, check=True, stdout=subprocess.PIPE).stdout
+    new = "%s.tmp%s" % (into, worker())
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        t.extractall(new)
+    put(new, into)
+
+
+def put(new, into):
+    for attempt in range(40):
+        try:
+            os.replace(new, into)
+            return
+        except OSError:
+            if os.path.isdir(into):  # another session on this folder was faster
+                remove(new)
+                return
+            if attempt == 39:
+                remove(new)
+                raise
+            time.sleep(0.25)  # Windows, or a virus scanner, still holds a file that was just written
+
+
+def remove(folder):
+    """Deletes a source folder, and of a joined one only the joints: rmtree() would go through them."""
+    if not re.match(JOINED, os.path.basename(folder)):
+        shutil.rmtree(folder, ignore_errors=True)
+        return
+    gone = folder if ".tmp" in os.path.basename(folder) else "%s.tmp%s" % (folder, worker())
+    try:
+        if gone != folder:
+            os.rename(folder, gone)  # at once: half of a folder would be taken for a whole one
+        for d in glob.glob(os.path.join(gone, "src", "*")):
+            (os.remove if os.path.isfile(d) else os.rmdir)(d)  # rmdir() removes a joint and fails on a folder with files
+        os.rmdir(os.path.join(gone, "src"))
+    except OSError:  # still open somewhere, or another session does the same
+        return
+    shutil.rmtree(gone, ignore_errors=True)  # no joints are left in it, only what the compiler was started in
+
+
+JOINED = "joined_[0-9a-f]{16}"
+KEPT = "(?:%s|(?:src|part)_[0-9a-f]{16})$" % JOINED
+
+
 def snapshot(commit):
-    """The src/ of a commit as a folder."""
-    tree = guard.git("rev-parse", commit + ":src")
-    if not tree:
+    """The src/ of a commit as a folder. A commit changes files in one or two of its folders, and writing
+    all 880 files took more than a minute beside other work on a hard disk. So each folder of src/ is
+    kept once for each content (its git tree), and a commit's src/ holds joints to them."""
+    listed = guard.git("ls-tree", commit + ":src")
+    if not listed:
         raise RuntimeError("no such commit: " + commit)
-    root = os.path.join(WORK, "src_" + tree.strip()[:16])
+    tree = guard.git("rev-parse", commit + ":src").strip()
+    if not machine.WINDOWS:
+        root = os.path.join(WORK, "src_" + tree[:16])
+        if not os.path.isdir(root):
+            unpack(root, commit, "src")
+            prune(40, 3600)  # also for a script that calls check() a thousand times
+        os.utime(root)
+        return root
+    root = os.path.join(WORK, "joined_" + tree[:16])
+    entries = [re.match(r"\d+ (\w+) (\w+)\t(.*)", l).groups() for l in listed.splitlines()]
+    parts = [(os.path.join(WORK, "part_" + key[:16]), name) for kind, key, name in entries if kind == "tree"]
+    for part, name in parts:
+        if not os.path.isdir(part):
+            unpack(part, "%s:src/%s" % (commit, name))
+        os.utime(part)
     if not os.path.isdir(root):
-        data = subprocess.run(["git", "archive", "--format=tar", commit, "src"], cwd=machine.REPO, check=True,
-                              stdout=subprocess.PIPE).stdout
+        import _winapi
         new = "%s.tmp%s" % (root, worker())
-        with tarfile.open(fileobj=io.BytesIO(data)) as t:
-            t.extractall(new)
-        for attempt in range(40):
-            try:
-                os.replace(new, root)
-                break
-            except OSError:
-                if os.path.isdir(root):  # another session on this folder was faster
-                    shutil.rmtree(new, ignore_errors=True)
-                    break
-                if attempt == 39:
-                    shutil.rmtree(new, ignore_errors=True)
-                    raise
-                time.sleep(0.25)  # Windows, or a virus scanner, still holds a file that was just written
-        prune(40, 3600)  # also for a script that calls check() a thousand times
+        os.makedirs(os.path.join(new, "src"))
+        for part, name in parts:
+            _winapi.CreateJunction(os.path.abspath(part), os.path.join(os.path.abspath(new), "src", name))
+        for name in (name for kind, _, name in entries if kind == "blob"):
+            write(os.path.join(new, "src", name), guard.git("show", "%s:src/%s" % (commit, name)))
+        put(new, root)
+        prune(40, 3600)
     os.utime(root)
     return root
 
@@ -687,14 +776,19 @@ def age(folder):
         return 0
 
 
-def prune(keep=6, unused=0):
-    """Deletes this tool's oldest source folders, those that nothing has asked for in so many seconds."""
+def prune(keep=6, unused=3600):
+    """Deletes this tool's oldest source folders, those that nothing has asked for in so many seconds, and
+    then what no folder is joined to."""
     if os.path.isdir(WORK):
-        dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(r"src_[0-9a-f]{16}$", d)]
+        dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(KEPT, d) and not d.startswith("part_")]
         for d in sorted(dirs, key=age, reverse=True)[keep:]:
-            if time.time() - age(d) < unused:
+            if max(0, time.time() - age(d)) < unused:  # a new folder can look newer than Python's clock
                 continue
-            shutil.rmtree(d, ignore_errors=True)
+            remove(d)
+        for d in (os.path.join(WORK, d) for d in os.listdir(WORK) if re.match("part_[0-9a-f]{16}$", d)):
+            # its date is that of the last snapshot() that asked for it, of the newest folder joined to it
+            if time.time() - age(d) > max(unused, 24 * 3600):
+                remove(d)
 
 
 def read(root, rel):
@@ -844,6 +938,61 @@ def wrongly_opened(before, parts, opened):
     return "%s lost `static`, and the split's header does not declare it" % ", ".join(lost[:5]) if lost else None
 
 
+def only_read(text, name):
+    """Does this text use the table `name` only as `Call(name[i], ...)`, never with a cast or an address? The type of
+    the parameter then decides whether it can be written, and the compiler knows that. The index may have brackets
+    of its own, `name[table[1] % 3]`, but it sets nothing."""
+    code = cppscan.blank(text)
+    for m in re.finditer(r"\b%s\b" % re.escape(name), code):
+        index = re.match(r"\s*\[((?:[^][]|\[[^][]*\])*)\]\s*[,)]", code[m.end():])
+        if not index or re.search(r"\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=", index.group(1)):
+            return False
+        if not re.search(r"(?:\b(?!return\b|if\b|while\b|sizeof\b|switch\b)[A-Za-z_]\w*\s*\(|,)\s*$", code[:m.start()]):
+            return False
+    return True
+
+
+def header_tables(before, parts, units, texts, changed=()):
+    """The keys of tables like `static char names[][25] = {...};` in a header. Every file that includes it has a copy
+    already, so one more changes nothing, if nobody writes to them: with `const` in front of the table each part has
+    to compile to the same code. `units`: {file: (its preprocessed text, a function that compiles one)}, `texts`:
+    {file: its own text}, `changed`: the texts of the headers that the step changes."""
+    out = []
+    for key, p in before.items():
+        having = [f for f in parts if key in parts[f]]
+        name = readable(("", key))
+        if len(having) < 2 or p.what != "data" or not p.static or not re.match(r"\w+$", name):
+            continue
+        head = re.compile((r"\bstatic\s+(?=(?:%s)\s+%s\s*\[)" % (_plain(), re.escape(name))).encode())
+        if any(re.search(r"\b%s\b" % re.escape(name), t) for t in changed) or not all(only_read(texts[f], name) for f in having):
+            continue
+        same = True
+        for f in having:
+            text, compiled = units[f]
+            if len(head.findall(text)) != 1:
+                same = False
+                break
+            try:
+                fixed = compiled(head.sub(b"static const ", text))
+            except (Refused, RuntimeError):  # it does not compile: somebody may write to the table
+                same = False
+                break
+            other = [k for k in fixed if readable(("", k)) == name]
+            strip = lambda v, k: repr(v).replace(k, "the table")  # noqa: E731
+            code = lambda o, k: {n: strip(q.value, k) for n, q in o.items() if q.what == "code"}  # noqa: E731
+            if len(other) != 1 or code(fixed, other[0]) != code(parts[f], key):
+                same = False
+                break
+        if same:
+            out.append(key)
+    return out
+
+
+def _plain():
+    import splits
+    return splits.PLAIN
+
+
 def check_split(cc, old, new, files, texts, base, tip):
     """The check of a split (Recipe S): one .cpp file against itself and the new ones.
     Compiled without optimisation: only then does the code of a function depend on nothing but
@@ -893,7 +1042,10 @@ def check_split(cc, old, new, files, texts, base, tip):
     why = wrongly_opened(before, parts, opened)
     if why:
         raise Refused(why)
-    diff = split_differences(before, parts, splits.names(texts[original][0]), fixed)
+    units = {f: (neutral(preprocess(cc, new, f)), lambda t, f=f: compile_text(cc, f, t, pieces, " /Od")) for f in together} \
+        if any(p.static and p.what == "data" and sum(n in q for q in parts.values()) > 1 for n, p in before.items()) else {}
+    tables = header_tables(before, parts, units, {f: texts[f][1] for f in together}, [t or "" for f in headers + shared for t in texts[f]]) if units else []
+    diff = split_differences(before, parts, splits.names(texts[original][0]), fixed, tables)
     if diff:
         raise Refused("not the same code after the split of %s: %s%s" % (
             original, "; ".join(diff[:6]), " and %d more" % (len(diff) - 6) if len(diff) > 6 else ""))
@@ -904,6 +1056,8 @@ def check_split(cc, old, new, files, texts, base, tip):
         note += "; %d variables that were static are shared: %s" % (len(opened), ", ".join(opened))
     if fixed:
         note += "; %d of them are constants that more than one file has: %s" % (len(fixed), ", ".join(fixed))
+    if tables:
+        note += "; both have their own copy of %s from a header, which nobody writes to" % ", ".join(sorted(readable(("", t)) for t in tables))
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
     if copied:  # pure_move() allows it for a helper that keeps no data
         note += "; %s%d: %s" % (COPIED, len(copied), ", ".join(sorted(copied)))
@@ -963,7 +1117,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
             for text in raw[side].values():
                 for name, lines in visible(text, root).items():
                     seen[side][name] |= lines
-        moved = {}  # the same lines in the same order, but in another function
+        moved = {}  # the same lines in the same order, but in another function, or in one that changed around them
         dark = {}  # what this build cannot see, and other settings of the switches have to
         for f, (a, b) in texts.items():
             odd = first_change(unseen(a, seen[0][f.upper()]), unseen(b, seen[1][f.upper()]))
@@ -976,6 +1130,10 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
                 odd = moved_unseen(a, b, (seen[0][f.upper()], seen[1][f.upper()]))
                 if odd:
                     moved[f] = "%s:%d is behind an #if and in another function now: %s" % ((f,) + odd)
+                else:
+                    odd = beside_switch(a, b)
+                    if odd:
+                        moved[f] = "%s:%d is in a function that changed, and the code of this build may have moved past it: %s" % ((f,) + odd)
         flat = [{f: neutral(t) for f, t in raw[side].items()} for side in (0, 1)]
         todo = [f for f in units if flat[0][f] != flat[1][f]]
         jobs = [(f, pool.submit(compile_text, cc, f, flat[0][f]), pool.submit(compile_text, cc, f, flat[1][f])) for f in todo]
@@ -987,6 +1145,8 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
                 raise Refused("not the same code in %s: %s" % (f, "; ".join(diff[:4]) + (" and %d more" % (len(diff) - 4) if len(diff) > 4 else "")))
         def elsewhere(f, fn):
             """Is all that changed in this function switched off here? Then settings.py leaves the trace."""
+            if f in moved and f in units and f not in todo:
+                return True  # this build gets the very same text
             return f in dark and f in units and (f not in todo or not any(fn.start <= n <= fn.end for n in seen[1][f.upper()]))
         probes = [(f, fn) for f, pair in texts.items() for fn in new_functions(*pair) if not elsewhere(f, fn)]
         list(pool.map(lambda p: probe(cc, new, p[0], texts[p[0]][1], p[1], objects), probes))
@@ -996,7 +1156,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
         import wrapped
         for f, why in list(dark.items()) + list(moved.items()):
             lines = seen[0][f.upper()], seen[1][f.upper()]
-            reason, found = settings.check(cc, old, new, f, texts[f], lines, f in moved or wrapped.only_these(texts[f], lines))
+            reason, found = settings.check(cc, old, new, f, texts[f], lines, f in moved or wrapped.only_these(texts[f], lines), same_code=not headers, tip=tip)
             if reason:
                 raise Refused("%s. Other settings do not prove it either: %s" % (why, reason))
             more += "; %s: %s" % (f, found)
@@ -1070,7 +1230,7 @@ def check_commits(cc, commits):
         except (Refused, dead.Refused) as e:
             return files, str(e)
         finally:
-            prune(4 * AT_ONCE)
+            prune(4 * AT_ONCE, 3600)  # comparing a split takes longer than many other steps
     bad = []
     with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
         found = pool.map(one, commits)

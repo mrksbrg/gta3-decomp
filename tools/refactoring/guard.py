@@ -116,6 +116,9 @@ def reverted(*spec):
 def signature(text):
     c = collections.Counter()
     for ctx, kind, tok in cppscan.tokens_by_condition(text):
+        if kind == "directive" and re.match(r"#(ifdef|ifndef|if|else)\b", tok) and ctx and cppscan.plainly(ctx[-1]) != ctx[-1]:
+            tok = "#" + cppscan.plainly(ctx[-1])  # an #else counts as the #ifndef that it is
+        ctx = tuple(map(cppscan.plainly, ctx))
         if kind == "num":
             c[(ctx, "number", cppscan.number(tok))] += 1
         elif kind in ("str", "chr"):

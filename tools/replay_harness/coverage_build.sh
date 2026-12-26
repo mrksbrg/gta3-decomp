@@ -24,7 +24,8 @@ cat > build/obj-coverage/rt/shim.cmd <<EOF
 EOF
 cmd //c "$(cygpath -w build/obj-coverage/rt/shim.cmd)"
 
-"$MSB" build/re3.sln -m -nologo -v:m \
+# clang-cl compiles one file after the other here; MultiToolTask starts several of it
+"$MSB" build/re3.sln -m -nologo -v:m -p:UseMultiToolTask=true -p:EnforceProcessCountAcrossBuilds=true -p:MultiProcMaxCount=8 \
   -p:Configuration=Release -p:Platform=win-amd64-librw_d3d9-oal \
   -p:PlatformToolset=v143 -p:WindowsTargetPlatformVersion=10.0 \
   -p:CLToolExe=clang-cl.exe "-p:CLToolPath=$LW" \

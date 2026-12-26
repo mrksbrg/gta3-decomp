@@ -180,8 +180,16 @@ freeroam,attack
 # Blows on every piece of parked cars, light and hard ones.
 freeroam,dents
 # leave out: s109_seed2 s109_seed3
-# s113, once s110 to s112 stand before it: peds hurt by every kind of weapon at every part of the body, and objects
-# that break.
+# Phones of the map that ring with and without messages; the player picks them up.
+freeroam,phone
+# leave out: s110_seed2 s110_seed3
+# Firemen who get out of their truck and go to fires.
+freeroam,firemen
+# leave out: s111_seed2 s111_seed3
+# Death, arrest and a failed mission while somebody else drives the car of the player.
+freeroam,fate=passenger
+# leave out: s112_seed2 s112_seed3
+# s113: peds hurt by every kind of weapon at every part of the body, and objects that break.
 freeroam,wounds
 # leave out: s113_seed2 s113_seed3
 # s114: the player brings cars to every kind of garage, and the crusher shuts.
@@ -211,3 +219,9 @@ freeroam,alight
 # s122: the adrenaline pill until it ends, walking, running and sprinting, and the bat on somebody who lies on the ground.
 freeroam,pill
 # leave out: s122_seed2 s122_seed3
+# s123: nearly all commands for scripts that the missions of the other runs never reach, in changing surroundings.
+freeroam,opcodes
+# leave out: s123_seed2 s123_seed3
+# s124: what every kind of ped says to every event, and the sounds that scripts give to places.
+freeroam,voices,places
+# leave out: s124_seed2 s124_seed3

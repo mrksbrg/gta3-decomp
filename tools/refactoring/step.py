@@ -22,6 +22,10 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   3. score    the file's Code Health went up (score.py); with --series, only recorded
   4. mutants  where mutants were tested on the changed lines, some were killed (tested.py)
   5. build    it compiles, with no warning that was not there before
+              and, on a Windows computer, each changed file still compiles where it did with each #if
+              switch that stands in it turned over (everyswitch.py)
+              and, unless the compiled code is the same, no two calls of one expression whose order may matter
+              run in another order than before, in any function of the changed files (callorder.py)
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
 
 A function that is not in ready-functions.csv has no test that is known to protect it, and
@@ -56,11 +60,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import copied  # noqa: E402
 import copies  # noqa: E402
+import cases  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import callcheck  # noqa: E402
+import callorder  # noqa: E402
 import dead  # noqa: E402
 import drawn  # noqa: E402
+import everyswitch  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
@@ -68,13 +75,16 @@ import members  # noqa: E402
 import order  # noqa: E402
 import outputs  # noqa: E402
 import reach  # noqa: E402
+import phrases  # noqa: E402
 import ready  # noqa: E402
+import putback  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
 import settings  # noqa: E402
 import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import unproven  # noqa: E402
 import wrapped  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
 
@@ -116,8 +126,12 @@ def check_scope(recipe, function, files):
     if recipe == "A" and own_of.get(home(function, files)) == machine.LANE:
         # callers must change with the function, in whose file ever they are
         foreign = [f for f in foreign if not only_calls(f)]
+    why = []
+    if recipe in ("C", "E"):  # a class may be another lane's, and get the one line that declares a helper
+        said = {f: members.foreign(f, files, function, guard.git("show", tested.SOURCE + ":" + f) or "") for f in foreign if f.endswith(".h")}
+        foreign, why = [f for f in foreign if said.get(f, "no header")], [w for w in said.values() if w]
     if foreign:
-        return "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
+        return "; ".join(why + [""]) + "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
     if recipe in MANY_FUNCTIONS:
         return None
     touched = set()
@@ -163,6 +177,7 @@ def main():
     p.add_argument("--accept-unprotected", action="store_true")
     p.add_argument("--identical", action="store_true", help="also compare the compiled code of a ready function")
     p.add_argument("--series", help="the open series this step belongs to; the score is judged when it closes")
+    p.add_argument("--read-by-eye", default="", help="one line: why old and new do the same, where no tool can follow the step (unproven.py)")
     p.add_argument("--note", default="", help="one sentence for the commit body")
     a = p.parse_args()
     t0 = time.time()
@@ -171,6 +186,8 @@ def main():
         print("%-7s %s  [%.0fs]" % (check, text, time.time() - t0))
         sys.stdout.flush()
 
+    may_be_unproven = unproven.SWITCH and a.recipe in unproven.RECIPES
+    loose = False  # nothing proves this step, and it is made all the same: unproven.py
     sensitive = ""  # why the step has to be replayed before anything else
     files = guard.changed_files()
     if not files:
@@ -181,7 +198,7 @@ def main():
         print("other files are staged, commit or unstage them first: " + ", ".join(staged))
         return 2
 
-    problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files)
+    problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files, recipe=a.recipe)
     say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
     if problem:
         return 1
@@ -195,6 +212,17 @@ def main():
         return 1
     if inside:
         say("member", "ok, %s::%s is declared in %s, which changes nothing in other files" % (inside[0].cls, inside[0].name, os.path.basename(inside[0].header)))
+    if a.recipe == "C":
+        try:
+            say("case", "ok, " + cases.check(files))
+        except cases.Refused as e:
+            say("case", "FAIL: %s" % e)
+            return 1
+    if a.recipe == phrases.RECIPE:
+        problems = phrases.check(phrases.texts(files)) if may_be_unproven else ["this recipe needs the owner's word first (unproven.py)"]
+        say("table", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, the rows say what the cases said, word for word")
+        if problems:
+            return 1
     if a.recipe == "S":
         problem, moved = splits.check_split(files)
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
@@ -221,8 +249,8 @@ def main():
     elif a.recipe in REPLAYED:
         found = reach.lines(files)
         out, bad = [l for l in found if not l.runs], reach.limits(files)
-        say("reach", "FAIL" if out or bad else "ok, runs execute all %d changed lines: a sensitive step" % len(found))
-        if out or bad:
+        say("reach", "no run is known to execute %d of %d changed lines" % (len(out), len(found)) if out and not bad and may_be_unproven else "FAIL" if out or bad else "ok, runs execute all %d changed lines: a sensitive step" % len(found))
+        if bad or out and not may_be_unproven:
             print("\n".join(["  %s:%d %s: %s" % (l.file, l.line, l.function, l.why) for l in out[:10]] + ["  " + b for b in bad[:10]]))
             return 1
         sensitive = "recipe " + a.recipe
@@ -240,6 +268,14 @@ def main():
     if a.recipe != "S":  # Recipe E, 5: a test that notices faults does not see where the jump went
         jumps = [(f, replayed.fewer_gotos(*guard.before_after(f))) for f in files]
         unready += [(f, a.function, "`%s` became something else" % j) for f, j in jumps if j]
+    if a.recipe == "C":
+        unready, low = unready + [(files[0], a.function, "a whole case moves")], []
+    if a.recipe in REPLAYED and may_be_unproven and any(not l.runs for l in found) and not unready:
+        unready, low = [(files[0], a.function, "no run is known to execute all its lines")], []
+    if low and not unready and may_be_unproven:
+        unready, low = [(low[0][0], a.function, "the replay notices only %.1f%% of the tested faults in this file" % (100 * low[0][1]))], []
+    if a.recipe == phrases.RECIPE:
+        unready, low = [(files[0], a.function, "a table instead of a switch")], []
     if block:
         unready, low = [(files[0], a.function, "no run can execute what never was compiled")], []
     if a.recipe == "A":  # a caller may do with a test of its changed calls
@@ -253,12 +289,13 @@ def main():
         nonlocal lines_ok, unread, found
         if lines_ok is None and replayed.SWITCH and a.recipe != "S" and not block:
             unread, gone, new = replayed.check(files)
+            unread = gate.unplayed_splits(files) + unread
             lines_ok = not unread and bool(gone + new)
             if lines_ok:
                 found = gone + new
         return bool(lines_ok)
 
-    if unready and a.recipe in REPLAYED and not by_lines():
+    if unready and a.recipe in REPLAYED and not by_lines() and not may_be_unproven:
         say("tests", "FAIL: " + "; ".join("%s: %s" % u[1:] for u in unready[:5]))
         print("\n".join("  " + u for u in unread[:10]))
         return 1
@@ -270,7 +307,7 @@ def main():
             % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
         return 1
 
-    if a.recipe not in ("S", shared.RECIPE, dead.RECIPE):
+    if a.recipe not in ("S", shared.RECIPE, dead.RECIPE, phrases.RECIPE):
         many = ["%s: %s" % (f, p) for f in files for p in outputs.problems(*guard.before_after(f), recipe=a.recipe)]
         if many:
             say("outputs", "FAIL: " + "; ".join(many[:5]))
@@ -292,7 +329,7 @@ def main():
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
         sensitive = "random numbers"
 
-    ok, lines = (True, []) if block else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or bool(together))
+    ok, lines = (True, []) if block or a.recipe == phrases.RECIPE else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or bool(together))
     say("guard", "ok" if ok else "FAIL")
     if not ok:
         print("\n".join(l for l in lines if "removed" in l or "FAIL" in l))
@@ -320,7 +357,7 @@ def main():
     say("mutants", "%s, %d of %d killed on the changed lines" % (verdict, killed, killed + survived))
     if verdict == "FAIL" and not unready and not together:
         print("\n".join("  %s:%d" % r[:2] for r in rows))
-        unready = [] if a.recipe in REPLAYED and not by_lines() else unprotected_lines(a.recipe, a.function, files)
+        unready = [] if a.recipe in REPLAYED and not by_lines() and not may_be_unproven else unprotected_lines(a.recipe, a.function, files)
         print("no fault was noticed here" + (", so this needs identical code, or runs that execute every line" if unready
                                              else ": leave this code alone"))
         if not unready:
@@ -339,10 +376,27 @@ def main():
         print("\n".join(fresh[:10]))
         return 1
 
-    evidence, proven = shared.EVIDENCE + together if together else "", False
+    if machine.WINDOWS and not block:
+        try:
+            odd, count, left = everyswitch.of_step(files)
+        except (identical.Refused, RuntimeError) as e:
+            say("switches", "FAIL: %s" % e)
+            return 1
+        broken = [o for o in odd if o[2]]
+        say("switches", "FAIL: it compiled before with these settings and does not now" if broken else "ok, each switch in the changed file turned over: %d settings%s" % (
+            count, (" compile where they did" if count else "") + ("; NOT turned over, config.h does not decide them: " + ", ".join(left) if left else "")))
+        for flag, f, _, errors in broken[:8]:
+            print("  %s with %s, line %d: %s" % ((os.path.basename(f), everyswitch.describe(flag)) + errors[0]))
+        if broken:
+            return 1
+        for flag, f, _, errors in odd[:4]:
+            print("  READ IT YOURSELF: %s did not compile with %s before either, but line %d has another error now: %s" % (
+                (os.path.basename(f), everyswitch.describe(flag)) + errors[0]))
+
+    evidence, proven, back, same_code = shared.EVIDENCE + together if together else "", False, "", False
     needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
     if unready and a.recipe in REPLAYED:
-        pass  # these recipes change the compiled code
+        loose = may_be_unproven and not by_lines()  # these recipes change the compiled code
     elif unready and not machine.WINDOWS and by_lines() and not random:  # drawn.py needs the compiler
         pass  # a replay can show it, no other computer has to compare the compiled code
     elif random and unready and not machine.WINDOWS:
@@ -369,17 +423,33 @@ def main():
         if reason != "not compared" and (needed or not reason):
             log = identical.log(cc, "", a.recipe, a.function, files, reason)
         say("same", ("NOT PROVEN IDENTICAL: " if needed else "not the same code, so the replay decides: ") + reason if reason else "identical code, " + detail)
-        if reason and untested:
+        if reason and untested and may_be_unproven:
+            loose = True
+        elif reason and untested:
             print("nothing else protects this split: keep the functions together, or test the file first")
             return 1
-        if reason and unready and (not by_lines() or other_order()):
+        if reason and unready and a.recipe in ("C", "E", "P") and not by_lines() and not other_order():
+            against = putback.problems(files, recipe=a.recipe) if a.recipe != "C" else []
+            try:
+                back = "" if against else putback.check(cc, "HEAD", putback.of_working_tree(files))
+            except identical.Refused as e:
+                print("the compiler does not show it with the function put back either: %s" % e)
+            if against:
+                print("\n".join(["the function is not put back, because of:"] + ["  " + p for p in against[:10]]))
+        if reason and unready and not back and may_be_unproven and (a.recipe == phrases.RECIPE or not by_lines() and not other_order()):
+            loose = True
+        elif reason and unready and not back and (not by_lines() or other_order()):
             if replayed.SWITCH and not block:
                 print("\n".join(["not executed, or not known to be:"] + ["  " + u for u in unread[:10]]) if unread else
                       "\n".join(["the order of random-number calls in one expression is not shown to stay the same:"] + ["  " + u for u in other_order()[:10]]))
             print("no test protects this function: revert, or try the step another way")
             return 1
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S", files)
-        proven = not reason and a.recipe != "S"
+        if back:
+            evidence, sensitive, unready = putback.EVIDENCE + back, "recipe C" if a.recipe == "C" else "put back", []
+            say("putback", "ok, " + back)
+        same_code = not reason
+        proven = same_code and a.recipe != "S"
         if evidence and identical.COPIED in detail:
             evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
         if evidence and settings.NOT_COMPARED in detail:
@@ -402,6 +472,35 @@ def main():
             print("\n".join("  " + copies.say(*g) for g in gone) + "\n  pass a reference (int &n), or return the new value")
             return 1
 
+    if may_be_unproven and not machine.WINDOWS and (untested or unready and not by_lines()):
+        loose = True  # the compiled code may be the same, but only a Windows computer sees that
+    read = []
+    if not same_code and not block and machine.WINDOWS:
+        swapped, read = callorder.problems(files)
+        say("calls", "FAIL: the played build calls them in another order than before" if swapped else
+            "ok, no order of two calls in one expression is seen to change" + ("; %d to read" % len(read) if read else ""))
+        print("".join("  %s\n" % x for x in swapped or ["READ IT YOURSELF: " + r for r in read[:10]]), end="")
+        if swapped:
+            print("C++ leaves this order to the compiler: revert, or try the step another way")
+            return 1
+
+    if loose:
+        no, why, unclear = unproven.judge(files, recipe=a.recipe)
+        if no:
+            say("proof", "FAIL: no kind of evidence, and it may not go without one either")
+            print("\n".join("  " + x for x in no[:10]))
+            return 1
+        unclear += read
+        if unclear and not a.read_by_eye.strip():
+            say("proof", "FAIL: " + unproven.ASKS)
+            print("\n".join("  " + x for x in unclear[:10]))
+            return 1
+        more = unproven.trailers(why, unclear, a.read_by_eye)
+        evidence, sensitive, unready = evidence + "\n" + more if evidence else more, "not proven", []
+        if unread:
+            print("  replayed lines would be better evidence. In their way: " + "\n    ".join(x[:300] for x in unread[:3]))
+        say("proof", "NOT PROVEN: %s%s" % (why, ", read by eye" if unclear else ""))
+
     if unready and not evidence:  # it rests on the runs that execute every line
         if other_order():
             print("the order of random-number calls in one expression is not shown to stay the same:\n  " + "\n  ".join(other_order()[:10]))
@@ -419,7 +518,7 @@ def main():
 
     if unready or proven:
         replay, v = "with the batch, identical code", "IDENTICAL"
-    elif not machine.REPLAYS_HERE or a.defer_replay and not sensitive:
+    elif loose or not machine.REPLAYS_HERE or a.defer_replay and not sensitive:  # nothing proves it: all runs, in a round
         sensitive = sensitive or ("few faults noticed" if verdict == "SENSITIVE" else "")
         replay, v = "pending" + (", sensitive (%s)" % sensitive if sensitive else ""), "PENDING"
         if sensitive:

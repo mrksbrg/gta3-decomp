@@ -55,10 +55,12 @@ def play(exe, run, scenario, trace, more=(), profile=None):
             user = "harness_userfiles/gate_slot%d" % k
             shutil.rmtree(os.path.join(machine.GAME_DIR, user), ignore_errors=True)
             os.makedirs(os.path.join(machine.GAME_DIR, user), exist_ok=True)
+            gate.gamefiles.check(machine.GAME_DIR)
             subprocess.run([os.path.join(machine.GAME_DIR, name), "-harness", "-harness-seed=%d" % seed,
                             "-harness-frames=%d" % gate.FRAMES, "-harness-trace=" + trace,
                             "-harness-userfiles=" + user, "-harness-scenario=" + scenario] + list(more),
                            cwd=machine.GAME_DIR, env=env, timeout=600, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            gate.gamefiles.check(machine.GAME_DIR)
         if os.path.exists(trace):
             return gate.outcome(trace)
     return "no trace"

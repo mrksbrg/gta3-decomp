@@ -35,17 +35,28 @@ follow from the lines around them, run by run:
     and the caller is the old function with one call in its place
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
+  - the jump of a new guard clause is also executed in a run where the old condition went the other way at
+    least once, if the logic is the same and the condition stands once in the function (ways.py)
   - a helper is executed when its call is, and the other way around
   - where the logic of old and new is the same (logic.py), a run that executed an old statement
     executes the new one that stands at its place, also inside a helper and under another text:
     `Walk(x, y1, y2)` for five loops. If it can stand at several places, only what they share counts,
     and each of the old statements that it replaces has to be executed by some run
+  - `return true;` or another jump alone behind `if(Helper(x))`: executed by the runs that execute a
+    `return true;` of the helper, if it is static and called at no other place
+  - a whole case that became a member function (Recipe C, compared word by word by cases.py): a line is
+    executed by the runs that executed the line it was. So is a jump that is alone on its line, `return true;` for
+    `break;` or `return false;` for `return;`, if the one it stands for was alone on its line, too
   - a `case` label, alone on its line and only once in the function, is reached as before, if the same
     `switch` holds it, that is reached, and the statement in front of the label leaves the switch in
     both versions, so that nothing falls through into it
 
-Two kinds of lines cannot be executed themselves:
+A line of docs/refactoring/weak-lines.csv counts as not executed: a run executes it, but noticed no planted fault in it.
 
+Three kinds of lines cannot be executed themselves:
+
+  - an `#ifdef` or `#endif` that has moved: the code lines on both sides of it have to be executed by the same run.
+    In every step each statement has to stand under the same #ifs as before, or be called under them
   - an `else` without a condition: the code lines before and after it have to be executed instead,
     so that runs take both ways
   - a declaration without a value that the compiler makes no code for (unset.py), if the function
@@ -59,6 +70,7 @@ Nothing else counts. `SWITCH` turns this kind of evidence off for all machines.
 """
 
 import collections
+import csv
 import difflib
 import functools
 import hashlib
@@ -72,11 +84,13 @@ import copies  # noqa: E402
 import cppscan  # noqa: E402
 import enums  # noqa: E402
 import guard  # noqa: E402
+import randoms  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 import unset  # noqa: E402
+import ways  # noqa: E402
 import wrapped  # noqa: E402
 
 SWITCH = True
@@ -88,8 +102,9 @@ FEW = 0.25  # of the planted faults noticed: such a function gets a closer look
 
 Line = collections.namedtuple("Line", "file line function runs why text")
 # exact: no other run executes the line; every: runs that evaluate all of it, also behind || and &&
-Known = collections.namedtuple("Known", "runs exact every")
-Known.__new__.__defaults__ = (frozenset(),)
+# ways: which way the single conditions that begin on the line went (ways.py)
+Known = collections.namedtuple("Known", "runs exact every ways")
+Known.__new__.__defaults__ = (frozenset(), ())
 NOTHING = Known(frozenset(), False)
 
 
@@ -683,17 +698,20 @@ def one_call(line, gone):
 JUMP = re.compile(r"\b(?:break|continue|goto)\b|\breturn\b\s*(?:\(?\s*(?:true|false|TRUE|FALSE|nil|NULL|nullptr|[-\d.]+f?)\s*\)?\s*)?;")
 
 
-def same_place(rel, before, after, state, why=None):
+def same_place(rel, before, after, state, why=None, unread=None, beside=None):
     """{line of `after`: runs that execute all of it}, from the old statements that stand at the same
     place in the logic (logic.executed). Nothing for a function whose logic is not certainly the same; the
-    reasons go into the list `why`."""
+    reasons go into the list `why`, and the file into `unread` if it could not be compared. `beside`: {file:
+    (before, after)} of the other files of the step, whose new structs the arguments may be packed into."""
     import logic
     found, rows = {}, cppscan.blank(after).split("\n")
     try:
-        reasons = logic.check([rel], texts_of={rel: (before, after)}, runs_of=lambda l: state.get(l, NOTHING).every, lines=found)
+        reasons = logic.check([rel], texts_of={rel: (before, after)}, runs_of=lambda l: state.get(l, NOTHING).every, lines=found, beside=beside)
         if why is not None:
             why.extend(reasons)
     except (ValueError, IndexError, KeyError, RecursionError):
+        if unread is not None:
+            unread.append(rel)
         return {}
     out = {l: frozenset().union(*r) for l, r in found.items() if not isinstance(l, tuple) and
            (not JUMP.search(rows[l - 1]) or re.fullmatch(r"\s*return\b[^;]*;\s*", rows[l - 1]))}
@@ -893,6 +911,22 @@ def moved_blocks(fs, changed, seen, state):
     return out
 
 
+def without_starts(rel, before, after, fs, changed):
+    """(fs, changed) without the declarations whose constant start value a helper took along, if starts.py allows
+    that; None if there are none. All other lines stay where they are."""
+    import logic
+    import starts
+    values = functools.lru_cache(None)(lambda name, k: logic.takes_a_value(name, k, None))
+    less = starts.without(before, after, values, rel, functools.lru_cache(None)(lambda name: starts.bodies(name, None)))
+    if less == (before, after):
+        return None
+    sides = []
+    for text, new, functions in zip((before, after), less, (fs, changed)):
+        rows = [("" if a != b and FREE.fullmatch(b.strip()) else b) for a, b in zip(text.split("\n"), new.split("\n"))]
+        sides.append([f._replace(text="\n".join(rows[f.start - 1:f.start - 1 + f.text.count("\n") + 1])) for f in functions])
+    return sides
+
+
 def signature(function):
     """The types of the parameters, or None if they cannot be read."""
     try:
@@ -931,9 +965,9 @@ UNCERTAIN = "it is not certain that a run executes it"
 UNCLEAR = "another function in this file has the same name and parameters, so its lines cannot be followed"
 
 
-def carry(rel, before, after, state, source=None):
+def carry(rel, before, after, state, source=None, beside=None):
     """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known},
-    `source`: the file of `before`, if `rel` was split off from it."""
+    `source`: the file of `before`, if `rel` was split off from it; `beside`: see same_place()."""
     source = source or rel
     fs, gs = splits.functions(before), splits.functions(after)
     count = collections.Counter(f.name for f in fs) | collections.Counter(g.name for g in gs)
@@ -980,7 +1014,13 @@ def carry(rel, before, after, state, source=None):
             trees[g.name] = Parser(compiled_text(seen[id(g)].text, rel), g.start).body()
         except (Unreadable, ValueError, StopIteration, IndexError) as e:
             problems[g.name] = "its statements cannot be read (%s)" % e
-    moved = {n: k for n, k in moved_blocks(fs, changed, seen, state).items() if k.runs}
+    moved = moved_blocks(fs, changed, seen, state)
+    if any(g.name not in old for g in changed):
+        bare = without_starts(rel, before, after, fs, changed)
+        if bare:
+            members = {id(g): g if g.name in old else g._replace(text=as_member(g, [x.text for x in bare[1]])) for g in bare[1]}
+            moved = {**moved_blocks(bare[0], bare[1], members, state), **moved}
+    moved = {n: k for n, k in moved.items() if k.runs}
     known.update(moved)
     heads = {}
     for g in changed:
@@ -1022,16 +1062,91 @@ def carry(rel, before, after, state, source=None):
         known.update(reached)
         settle(trees, known, calls)
     first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, {})
-    if source == rel and any(not l.runs and l.why != UNCLEAR for l in first[1]):
-        why = []
-        more = same_place(rel, before, after, state, why)
+    # the conditions of which it is known which way they went, for the functions that were there before
+    answers = {}
+    for _ in range(3):  # a helper may pass on the answer of another one
+        answers_now = answered(after, trees, {**out, **first[0]})
+        if all(runs <= first[0].get(l, NOTHING).runs for l, runs in answers_now.items()):
+            break
+        answers = {l: answers.get(l, frozenset()) | answers_now.get(l, frozenset()) for l in set(answers) | set(answers_now)}
+        settle(trees, known, calls, answers)
+        first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, answers)
+    went = {g.name: ways.once(old[g.name], g, state) for g in changed if g.name in old and count[g.name] == 1} if source == rel else {}
+    missing = source == rel and any(not l.runs and l.why != UNCLEAR for l in first[1])
+    if missing or any(went.values()):
+        why, unread = [], []
+        more = same_place(rel, before, after, state, why, unread, beside)
+        if why or unread:
+            went = {}
+    if missing:
+        for name, conditions_ in went.items():
+            for l, runs in ways.jumps(trees[name], conditions_).items() if conditions_ and name in trees else ():
+                more[l] = more.get(l, frozenset()) | runs
+        for l, runs in [*whole_case(before, after, changed, old, state).items(), *answers.items()]:
+            more[l] = more.get(l, frozenset()) | runs
         if more:
             settle(trees, known, calls, more)
             first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more)
         if why:  # what stands in the way, not only that something does
             first = first[0], [l._replace(why="%s; logic.py: %s" % (UNCERTAIN, why[0].split(" ", 1)[-1])) if l.why == UNCERTAIN else l for l in first[1]]
     out.update(first[0])
+    for g in changed:
+        for l, w in ways.carried(g, went[g.name]).items() if went.get(g.name) else ():
+            if l in out:
+                out[l] = out[l]._replace(ways=w)
     return out, first[1]
+
+
+def answered(after, trees, known):
+    """{line: runs} for the only line, a jump, behind `if(Helper(x))` or `if(!Helper(x))`: a run that executed a `return true;`
+    (or `return false;`) of the helper went that way. Only for a static function that this one place calls, so the text of
+    the jump may stand as often as it likes. `known`: {line of `after`: Known}."""
+    text, out = cppscan.blank(after), {}
+    rows, there = text.split("\n"), collections.defaultdict(list)
+    for f in splits.functions(after):
+        there[f.name.split("::")[-1]].append(f)
+    for n in [n for tree in trees.values() for n in tree.walk()]:
+        m = re.match(r"if\s*\(\s*(!?)\s*(\w+)\s*\(", n.text) if n.kind == "if" else None
+        if not m or len(there[m.group(2)]) != 1 or not re.fullmatch(r"\s*\)\s*", n.text[randoms.closing(n.text, m.end()):]):
+            continue
+        helper, body = there[m.group(2)][0], n.parts[0].parts if n.parts[0].kind == "block" else n.parts[:1]
+        head = cppscan.blank(helper.text).split("{")[0]
+        if "::" in helper.name or not re.match(r"\s*(?:inline\s+)?static\s+(?:inline\s+)?bool\b", head) or len(re.findall(r"\b%s\b" % m.group(2), text)) != 2:
+            continue
+        if len(body) != 1 or body[0].kind != "simple" or not body[0].first == body[0].last > n.last or not JUMP_ALONE.fullmatch(rows[body[0].first - 1]):
+            continue
+        says = re.compile(r"[{}\s]*return\s+%s\s*;[{}\s]*" % ("false" if m.group(1) else "true"))
+        runs = frozenset().union(*[known.get(l, NOTHING).runs for l in range(helper.start, helper.end + 1) if says.fullmatch(rows[l - 1])])
+        if runs:
+            out[body[0].first] = runs
+    return out
+
+
+JUMP_ALONE = re.compile(r"[{}\s]*(?:break|return(?:\s+(?:true|false))?)\s*;[{}\s]*")
+
+
+def whole_case(before, after, changed, old, state):
+    """{line: runs} for the lines of a whole case that became a member function (Recipe C). cases.py has compared every
+    word of it and says which line stands for which. A line with the same text is executed by the same runs; of a
+    condition only those count that evaluated all of it. And the `return true;` of a run is the `break;` that it
+    took before, if both are alone on their lines: of `if(a) break;` the map does not know whether the jump was taken."""
+    import cases
+    out, was, now = {}, before.split("\n"), after.split("\n")
+    for g in changed:
+        if g.name in old or "::" not in g.name:
+            continue
+        try:
+            pairs = cases.lines_from(before, after, g.name)
+        except (cases.Refused, IndexError, ValueError):
+            continue
+        for n, theirs in pairs.items():
+            line, k = cppscan.blank(now[n - 1]).strip(), min(theirs)
+            other, known = cppscan.blank(was[k - 1]).strip(), state.get(k, NOTHING)
+            if len(theirs) == 1 and (line.split() == other.split() or JUMP_ALONE.fullmatch(line) and JUMP_ALONE.fullmatch(other)):
+                runs = frozenset(known.every if SHORT.search(line) or PARTLY.search(line) else known.runs)
+                if runs:
+                    out[n] = runs
+    return out
 
 
 def follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more):
@@ -1096,18 +1211,31 @@ def show(commit, rel):
 
 # The coverage builds are made with clang, and in these runs the first one plays otherwise than the
 # build that is tested. What only they execute may never run there.
-OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s64_seed1 s64_seed2".split())
+OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s64_seed1 s64_seed2 s91_seed1 s102_seed1".split())
+
+# In these it plays the same game, but draws other 2D things: clang rounds a coordinate otherwise. They
+# count for the game's logic, not for what draws.
+DRAWN = frozenset(["s113_seed1"])
+LOGIC = re.compile(r"src/(?:control|peds|vehicles|entities|objects|weapons|collision|animation|audio|modelinfo)/")
+DRAWS = re.compile(r"render|draw|print|display|sprite|shadow|corona|visib|onscreen", re.I)
 
 
-def without(files, runs):
-    """The files of a coverage map without some runs."""
-    return {f: {k: dict(e, runs={r: m for r, m in e["runs"].items() if r not in runs}) for k, e in fs.items()} for f, fs in files.items()}
+def may_draw(path, name):
+    return not LOGIC.match(path) or bool(DRAWS.search(path[path.rfind("/"):]) or DRAWS.search(name))
+
+
+def without(files, runs, drawn=()):
+    """The files of a coverage map without some runs, and without those in `drawn` for what may draw."""
+    def left(f, k, e):
+        gone = set(runs) | set(drawn) if may_draw(f, k) else runs
+        return dict(e, runs={r: m for r, m in e["runs"].items() if r not in gone})
+    return {f: {k: left(f, k, e) for k, e in fs.items()} for f, fs in files.items()}
 
 
 @functools.lru_cache(None)
 def coverage():
     import covmap
-    return without(covmap.load()["files"], OTHERWISE), reach.load()
+    return without(covmap.load()["files"], OTHERWISE, DRAWN), reach.load()
 
 
 @functools.lru_cache(None)
@@ -1119,7 +1247,18 @@ def newer():
     cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
     if cov["commit"] != regions["commit"]:
         raise SystemExit("%s and %s belong to different commits" % NEWER)
-    return cov["commit"], without(cov["files"], set(cov["otherwise"])), regions["files"]
+    return cov["commit"], without(cov["files"], set(cov["otherwise"]), cov.get("drawn", ())), regions["files"]
+
+
+@functools.lru_cache(None)
+def newer_otherwise():
+    """The runs that the build of the newer map plays or draws otherwise than the build that is tested. Of
+    conditions both are left out: they are few, and this is the careful side."""
+    import gzip
+    if not os.path.exists(NEWER[0]):
+        return frozenset()
+    cov = json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))
+    return frozenset(cov["otherwise"]) | frozenset(cov.get("drawn", ()))
 
 
 @functools.lru_cache(None)
@@ -1138,12 +1277,20 @@ def measured(rel, start):
     cov, regions = coverage() if start == tested.SOURCE else newer()[1:]
     here = {n: n for n in range(1, len(rows) + 1)}
     found = reach.look(rel, source, "\n".join(rows), source, cov.get(rel, {}), regions.get(rel, {}), here)
-    return {l.line: Known(frozenset(l.runs), l.why != "not in this build", l.every) for l in found}
+    went = {} if start == tested.SOURCE else ways.measured(source, ways.load(start).get(rel, {}), newer_otherwise())
+    return {l.line: Known(frozenset(l.runs), l.why != "not in this build", l.every, went.get(l.line, ())) for l in found}
 
 
 @functools.lru_cache(None)
 def history(rel, start, tip):
     return tuple((guard.git("log", "--reverse", "--topo-order", "--format=%H", "%s..%s" % (start, tip), "--", rel) or "").split())
+
+
+@functools.lru_cache(None)
+def beside_of(rel, commit):
+    """{file: (before, after)} of the other files of a step"""
+    files = (guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src") or "").split()
+    return {f: (show(commit + "^", f), show(commit, f)) for f in files if f != rel and f.endswith((".cpp", ".h"))} if len(files) < 20 else {}
 
 
 @functools.lru_cache(None)
@@ -1172,7 +1319,7 @@ def state(rel, tip):
         after = show(c, rel)
         if after != text:
             # a revert brings back the text, and with it what was known of it
-            now = was[after] if after in was else carry(rel, text, after, now)[0]
+            now = was[after] if after in was else carry(rel, text, after, now, None, beside_of(rel, c))[0]
             text = after
             was[text] = now
     if text != show(tip, rel):
@@ -1185,28 +1332,109 @@ def directives(text):
 
 
 # A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
-FIELD = re.compile(r"(?:const\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
-                   r"(?:\s+\w+|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
+FIELD = re.compile(r"(?:[cC]onst\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
+                   r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
 
-def without_plain_structs(before, after, elsewhere):
+def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
     """The text after a step without the new structs that only store: they make no code. `elsewhere`:
-    is this name used in another file? Two structs of one name in a program get mixed up."""
+    is this name used in another file? Two structs of one name in a program get mixed up. `enum`: is
+    this the name of an enum? Such a field is a number too."""
     text = cppscan.blank(after)
     for m in reversed(list(STRUCT.finditer(text))):
         fields = [" ".join(x.split()) for x in m.group(2).split(";")]
-        if fields.pop() or not fields or not all(FIELD.fullmatch(x) for x in fields):
+        number = lambda x: re.fullmatch(r"(?:const\s+)?\w+\s+\w+", x) and enum(x.split()[-2])  # noqa: E731
+        if fields.pop() or not fields or not all(FIELD.fullmatch(x) or number(x) for x in fields):
             continue
         if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
         after = after[:m.start()] + "\n" * after[m.start():m.end()].count("\n") + after[m.end():]
+    # with one constructor that only stores: its code is that of its calls, which logic.py reads with packed.py
+    import packed
+    text = cppscan.blank(after)
+    for m in reversed(list(re.finditer(r"(?m)^struct\s+(\w+)\s*\{", text))):
+        end = re.match(r"\s*;[ \t]*\n?", text[packed.fields.closing(text, m.end() - 1) + 1:])
+        it = packed.struct(after, m)
+        if not end or not it or it[1] is None or not all(FIELD.fullmatch("%s %s" % f) for f in it[0]) or re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
+            continue
+        stop = packed.fields.closing(text, m.end() - 1) + 1 + end.end()
+        after = after[:m.start()] + "\n" * after[m.start():stop].count("\n") + after[stop:]
     return after
 
 
-def used_elsewhere(name, f, tip):
+def used_elsewhere(name, f, tip, base=None):
+    """Is this new struct used in another file in a way that is more than handing over arguments (only_hands_over())?"""
     names = guard.git("grep", "-l", "-w", "-e", name, *([tip] if tip else []) + ["--", "src"]) or ""
-    return any(n.split(":", 1)[-1] != f for n in names.split())
+    files = [n.split(":", 1)[-1] for n in names.split()]
+    if all(n == f for n in files):
+        return False
+    if not base or re.search(r"\b%s\b" % re.escape(name), library_words()) or guard.git("grep", "-l", "-w", "-e", name, base, "--", "src"):
+        return True  # a name that is there already, of whatever kind: some file could take the one for the other
+    return not only_hands_over(name, {n: show(tip, n) if tip else clean(splits.text_of(n, None)) for n in sorted(set(files) | {f})})
+
+
+@functools.lru_cache(None)
+def library_words():
+    """All words of the libraries' headers"""
+    import machine
+    words = set()
+    for at, _, names in os.walk(os.path.join(machine.REPO, "vendor")):
+        for n in names:
+            if n.lower().endswith((".h", ".hpp", ".inl", ".inc")):
+                with open(os.path.join(at, n), encoding="utf-8", errors="replace") as fh:
+                    words.update(re.findall(r"[A-Za-z_]\w*", fh.read()))
+    return " ".join(sorted(words))
+
+
+def only_hands_over(name, texts):
+    """Is this struct defined once in {file: text}, and is it otherwise only the parameter of a function that reads single fields
+    of it or hands it on, and what a call writes there and then?"""
+    import packed
+    word, defined = re.compile(r"\b%s\b" % re.escape(name)), 0
+    for text in texts.values():
+        seen = cppscan.blank(text or "")
+        if any(word.search(l) for l in re.findall(r"(?m)^[ \t]*#(?:.*\\\n)*.*$", seen)):
+            return False
+        own = [(s, s + len(g.text)) for g in splits.functions(seen) for s in [seen.find(g.text)]]
+        for m in word.finditer(seen):
+            left, right = seen[:m.start()].rstrip(), seen[m.end():].lstrip()
+            inside = [(s, e) for s, e in own if s <= m.start() < e]
+            if re.search(r"\bstruct$", left):
+                if right[:1] == "{":
+                    defined += 1
+                elif right[:1] != ";":
+                    return False
+                continue
+            if any(d.start() < m.start() < packed.fields.closing(seen, d.end() - 1) for d in re.finditer(r"\bstruct\s+%s\s*\{" % re.escape(name), seen)):
+                continue  # its constructor: without_plain_structs() has looked at it
+            if re.match(r"[({]", right) and re.search(r"[(,]$", left) and inside and "{" in seen[inside[0][0]:m.start()]:
+                if re.search(r"\b(?:sizeof|decltype|alignof|offsetof)\s*\($", left):
+                    return False
+                continue  # what a call writes
+            p = re.match(r"(?:&\s*)?(\w+)?\s*[,)]", right)
+            if not p or not re.search(r"[(,]\s*(?:const)?$", left) or p.group(0).startswith("&") and not left.endswith("const") or re.search(r"\bsizeof\s*\($", left):
+                return False
+            if not inside or "{" in seen[inside[0][0]:m.start()]:
+                if inside:
+                    return False  # a cast, or a function's type
+                continue  # a prototype
+            if p.group(1):
+                body = seen[seen.index("{", m.start()):inside[0][1]]
+                for u in re.finditer(r"(?<![\w.>])%s\b" % re.escape(p.group(1)), body):
+                    before, after = body[:u.start()].rstrip(), body[u.end():].lstrip()
+                    if after[:1] == "." and not re.search(r"(?:^|[^&])&$", before):
+                        continue
+                    call = re.search(r"\b(\w+)\s*\((?:[^;{}()]|\([^;{}()]*\))*$", before)
+                    if not re.search(r"[(,]$", before) or after[:1] not in (",", ")") or not call or call.group(1) in ("sizeof", "memcpy", "memcmp", "memset", "memmove", "if", "while", "switch", "for"):
+                        return False
+    return defined == 1
+
+
+@functools.lru_cache(None)
+def is_enum(name, base):
+    """Does the code before the step declare this enum?"""
+    return bool(guard.git("grep", "-l", "-E", "-e", r"^\s*enum\s+%s\b" % name, base, "--", "src"))
 
 
 def outside(before, after):
@@ -1216,7 +1444,7 @@ def outside(before, after):
 
     def data(text):
         inside = {n for f in cppscan.functions(text) for n in range(f.start, f.end + 1)}
-        lines = [(n, " ".join(l.split())) for n, l in enumerate(cppscan.blank(text).split("\n"), 1) if n not in inside]
+        lines = [(n, " ".join(l.split())) for n, l in identical.one_line_each(cppscan.blank(text).split("\n"), inside)]
         return [(n, l) for n, l in lines if l.endswith(";") and "(" not in l and not re.match(r"extern\b|using\b|(class|struct|enum|union) \w+;", l)]
     return identical.first_change(identical.outside(before), identical.outside(after)) or identical.first_change(data(before), data(after))
 
@@ -1228,6 +1456,157 @@ def both_ways(lines, runs, n):
     """Are the code lines around an `else` executed? `lines`: {line: text} of the function."""
     before, after = [k for k in lines if k < n], [k for k in lines if k > n]
     return bool(before and after and runs(max(before)) and runs(min(after)))
+
+
+def under(text, old=None):
+    """{statement or condition, one line without white space: how often it stands under which #ifs}. `old`: the text
+    before the step. A function that it does not have is also under the #ifs that all of its calls are under."""
+    out, stack, rows = collections.defaultdict(collections.Counter), [], []
+    for n, l in enumerate(cppscan.blank(text, True).split("\n"), 1):
+        m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", l)
+        if not m:
+            t = re.sub(r"\s+", "", l).lstrip("}{")
+            if "(" in t or "=" in t:
+                rows.append((n, t, frozenset(cppscan.branch(s) for s in stack)))
+            continue
+        kind, what = m.group(1), re.sub(r"\s*([^\w\s])\s*", r"\1", " ".join(m.group(2).split()))
+        if kind in ("elif", "else", "endif") and stack:
+            if kind == "endif":
+                stack.pop()
+            else:
+                stack[-1] = stack[-1] + [("%s %s" % (kind, what)).strip()]
+        elif kind in ("if", "ifdef", "ifndef"):
+            stack.append(["%s %s" % (kind, what)])
+    had, more = {f.name for f in splits.functions(old)} if old is not None else None, {}
+    for f in splits.functions(text) if had is not None else ():
+        if f.name not in had:
+            call = re.compile(r"\b%s\(" % re.escape(f.name.split("::")[-1]))
+            calls = [s for n, t, s in rows if not f.start <= n <= f.end and call.search(t)]
+            more.update({n: frozenset.intersection(*calls) for n in range(f.start, f.end + 1) if calls})
+    for n, t, s in rows:
+        out[t][s | more.get(n, frozenset())] += 1
+    return out
+
+
+def other_ifs(before, after):
+    """A statement that stands under other #ifs than before the step, or "". This build may not tell, others would."""
+    a, b = under(before), under(after, before)
+    for t in a:
+        if t in b and a[t] != b[t] and sum(a[t].values()) == sum(b[t].values()):  # otherwise it was rewritten, too
+            return t
+    return ""
+
+
+def around(text, runs, n):
+    """The runs that execute the code lines on both sides of an `#ifdef` or `#endif` in line `n` that has moved: nothing can execute
+    the line itself. A branch that is switched off has none."""
+    lines = next((code_lines(f) for f in splits.functions(text) if f.start <= n <= f.end), {})
+    before, after = [k for k in lines if k < n], [k for k in lines if k > n]
+    return frozenset(runs(max(before))) & frozenset(runs(min(after))) if before and after else frozenset()
+
+
+WEAK = os.path.join(guard.REPO, "docs", "refactoring", "weak-lines.csv")
+PROVEN = os.path.join(guard.REPO, "docs", "refactoring", "weak-proofs.csv")  # step,line,proof: what else shows that this step keeps this line
+ON_THE_LIST = "a run executes it but did not notice a planted fault in it (weak-lines.csv: %s)"
+
+
+@functools.lru_cache(None)
+def weak_lines():
+    """[(row, the file that its file was first split off from, the functions that all files from there had at the row's
+    commit)] of the lines that runs execute without noticing a fault in them. A row whose fault another run did notice
+    (`shown_by`) no longer counts."""
+    if not os.path.exists(WEAK):
+        return ()
+    with open(WEAK, encoding="utf-8", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if not r["shown_by"]]
+    had = {}
+    for r in rows:
+        first = family(r["file"], r["commit"])
+        if (r["commit"], first) not in had:
+            files = [first] + [f for f in splits.load(r["commit"]) if family(f, r["commit"]) == first]
+            had[r["commit"], first] = frozenset(f.name for g in files for f in splits.functions(show(r["commit"], g) or ""))
+    return tuple((r, family(r["file"], r["commit"]), had[r["commit"], family(r["file"], r["commit"])]) for r in rows)
+
+
+@functools.lru_cache(None)
+def proofs():
+    if not os.path.exists(PROVEN):
+        return ()
+    with open(PROVEN, encoding="utf-8", newline="") as f:
+        return tuple((r["step"], weak_key(r["line"])) for r in csv.DictReader(f) if len(r["step"]) == 40 and (r["proof"] or "").strip())
+
+
+def weak_key(line):
+    """A line as the list knows it: also without the object whose address is the number of a lamp, `(uintptr)this + 1`."""
+    return plain(re.sub(r"\(\s*uintptr\s*\)\s*\w+", "(uintptr)self", cppscan.blank(line, True))).strip("{}")
+
+
+def spaced(text):
+    return " ".join(cppscan.blank(text, True).split())
+
+
+def spot(source, n):
+    """(function, words of line n, the conditions around it from the outside in, each with the side it is on), or None"""
+    f = next((f for f in splits.functions(source) if f.start <= n <= f.end), None)
+    try:
+        node, around_it = Parser(f.text, f.start).body() if f else None, []
+    except (Unreadable, ValueError, IndexError):
+        return None
+    while node and node.parts:
+        k = next((k for k, x in enumerate(node.parts) if min(y.first for y in x.walk()) <= n <= max(y.last for y in x.walk())), None)
+        if k is None:
+            break
+        if node.kind != "block":
+            around_it.append((node.kind, " ".join(node.text.split()), k))
+        elif any(x.kind == "label" and x.text in ("case", "default") for x in node.parts):
+            return None  # the case is not in the conditions
+        node = node.parts[k]
+    if not node or node.kind != "simple" or not node.first == n == node.last:
+        return None
+    return f.name, spaced(source.split("\n")[n - 1]), tuple(around_it)
+
+
+@functools.lru_cache(None)
+def look_alikes(file, commit, function, line, which):
+    """The places in the listed function whose lines look like the listed one, the `which`-th with these words, but are not it."""
+    source = clean(show(commit, file) or "")
+    f = [f for f in splits.functions(source) if f.name == function]
+    if len(f) != 1:
+        return frozenset()
+    rows, key = source.split("\n"), weak_key(line)
+    alike = [n for n in range(f[0].start, f[0].end + 1) if weak_key(rows[n - 1].strip()) == key]
+    same = [n for n in alike if spaced(rows[n - 1]) == spaced(line)]
+    listed = spot(source, same[which - 1]) if 0 < which <= len(same) else None
+    return frozenset(x for x in (spot(source, n) for n in alike) if x and x != listed) if listed else frozenset()
+
+
+def on_the_list(f, function, text, tip=None, at=None):
+    """Why this line has no evidence although a run executes it, or "". It is found by its text, in the function of the
+    list or in one that is newer than the list: a helper that got the line, also in a file that was split off. The
+    same text elsewhere in the function counts, too: which of them it was cannot be told once lines have moved. Only
+    where the list says which one it is (`which`) and the line `at` = (source, number) is certainly another one, with
+    the words and all conditions around it as in the listed version, does it not count."""
+    code = cppscan.blank(text.lstrip(OFF), True).strip()
+    line = weak_key(code)
+    if not line or (tip, line) in proofs():
+        return ""
+    m = re.match(r"\}?\s*(?:else\s+)?if\s*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))(?=.*\w)|\}?\s*else\b(?!\s*if\b)", code)
+    lines = {line, weak_key(code[m.end():].strip())} if m else {line}  # a condition and its statement on one line
+    for r, first, had in weak_lines():
+        if weak_key(r["line"]) in lines and (function == r["function"] or function not in had) and family(f, tip) == first:
+            if at and r.get("which") and (f, function) == (r["file"], r["function"]) and spot(*at) in look_alikes(r["file"], r["commit"], r["function"], r["line"], int(r["which"])):
+                continue
+            return ON_THE_LIST % r["reason"]
+    return ""
+
+
+@functools.lru_cache(None)
+def family(f, tip):
+    """The file that `f` was first split off from."""
+    try:
+        return splits.root(f, tip)
+    except (splits.Unmatched, OSError):
+        return f
 
 
 def declared(text, name):
@@ -1291,9 +1670,22 @@ def cannot_run(f, before, after, now, then, gone, new, roots):
     return out
 
 
-def reads_unset(f, before, after, roots, every=True):
+def only_seemed_unset(cc, old, new, f, before, after, tip, whole):
+    """Did the compiler warn of this function before the step, and no longer after it, only because it sees more now? If
+    the function says the same at every place (the caller has to ask logic.py that) and the new one certainly sets
+    each variable before it reads it, then so did the old one. The warning proves this only if nobody else gets at the
+    variable: with its address or a reference to it handed over, the compiler no longer warns, set or not."""
+    import logic
+    name = before.name
+    if name in unset.KNOWN or name in unset.functions(cc, new, f):
+        return False
+    return all(not logic.newly_handled(before, after, v, f, tip, whole) for v in unset.warned(cc, old, f).get(name, [None]) if v) and bool(unset.warned(cc, old, f).get(name))
+
+
+def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: False, put_back=False):
     """[why] for the changed functions that may read a variable before it is set and do not keep
-    their compiled code."""
+    their compiled code. `same`: does logic.py find both versions of the step the same? `put_back`: the
+    code has to be the same with the new function put back, so variables that a person has checked are fine."""
     fs, gs = splits.functions(before), splits.functions(after)
     kept = {(x.name, x.text) for x in fs} & {(x.name, x.text) for x in gs}
     changed = {x.name for x in fs + gs if (x.name, x.text) not in kept}
@@ -1304,6 +1696,16 @@ def reads_unset(f, before, after, roots, every=True):
     odd = dict(unset.functions(cc, new, f))
     odd.update(unset.functions(cc, old, f))
     odd = {k: v for k, v in odd.items() if k in changed and (every or k in unset.KNOWN)}
+    if not odd:
+        return []
+    alone = lambda k, gs: [x for x in gs if x.name == k] if sum(x.name == k for x in gs) == 1 else []  # noqa: E731
+    fine = {k for k in odd if alone(k, fs) and alone(k, gs) and only_seemed_unset(cc, old, new, f, alone(k, fs)[0], alone(k, gs)[0], tip, (before, after))}
+    if fine and same():
+        odd = {k: v for k, v in odd.items() if k not in fine}
+    if put_back:
+        odd = {k: v for k, v in odd.items() if not unset.checked(cc, old, new, f, k, fs, gs)}
+    elif odd:
+        odd = {k: v for k, v in odd.items() if not unset.checked_lines(cc, old, new, f, k, fs, gs)}
     if not odd:
         return []
     a, b = (unset.code_of(cc, root, f) for root in (old, new))
@@ -1332,18 +1734,27 @@ def fewer_gotos(before, after):
     return sorted(left or old)[0] if len(new) < len(old) else ""
 
 
-def check(files, base="HEAD", tip=None, every_unset=True):
+def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
-    `every_unset`: refuse also functions that read an unset variable only according to a warning."""
+    `every_unset`: refuse also functions that read an unset variable only according to a warning.
+    `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?
+    `put_back`: will the code be shown to be the same with the new function put back? Not for unproven.py, which leaves out the same questions."""
     import identical
     import members
     problems, gone, new = [], [], []
     base = guard.git("rev-parse", base).strip()
+    whole = [f for f in files if f.endswith((".cpp", ".h"))]
+    every_text = functools.lru_cache(None)(lambda: {f: (show(base, f), clean(splits.text_of(f, tip))) for f in whole} if 1 < len(whole) < 20 else {})
     try:
         files = members.without(files, base, tip)
     except members.Refused as e:
         problems.append(str(e))
     roots = folders(base, tip)
+
+    @functools.lru_cache(None)
+    def same():
+        import logic
+        return not logic.check(files, base, tip)
     for f in files:
         before, after = show(base, f), clean(splits.text_of(f, tip))
         if not before or not after:
@@ -1359,7 +1770,7 @@ def check(files, base="HEAD", tip=None, every_unset=True):
             plain, why = after, str(e)
         if why:
             problems.append("%s, a helper inside an #if: %s" % (f, why))
-        seen = without_plain_structs(before, plain, lambda name, f=f: used_elsewhere(name, f, tip))
+        seen = without_plain_structs(before, plain, lambda name, f=f: used_elsewhere(name, f, tip, base), lambda name: is_enum(name, base))
         try:
             if f.endswith(".cpp") and enums.found(seen) and roots():
                 seen = enums.hoisted(before, seen, enums.reader(roots()[0], roots()[1], f))
@@ -1374,25 +1785,33 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         more = directives(plain) - directives(before)
         if more:
             problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
+        odd = other_ifs(before, after)
+        if odd:
+            problems.append("%s: a line stands under other #ifs than before: %s" % (f, odd[:70]))
         now = state(f, base)
         here = []
         for n, x, text in reach.changed_in_functions(before, after):
             r = now.get(n, NOTHING).runs
+            if not r and re.match(r"\s*#\s*(?:if|ifdef|ifndef|endif)\b", text):
+                r = around(before, lambda k, now=now: now.get(k, NOTHING).runs, n)
             here.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
-        then, added = carry(f, before, after, now)
+        then, added = carry(f, before, after, now, None, {g: t for g, t in every_text().items() if g != f})
         fine = cannot_run(f, before, after, now, then, here, added, roots)
-        gone += [l for l in here if l not in fine]
-        new += [l for l in added if l not in fine]
-        if fine and len(fine) == len(here) + len(added):
+        for lines, out, source in ((here, gone, before), (added, new, after)):
+            for l in lines:
+                why = on_the_list(f, l.function, l.text, tip, (source, l.line)) if executed and l.runs else ""
+                if l not in fine:
+                    out.append(l._replace(runs=frozenset(), why=why) if why else l)
+        if executed and fine and len(fine) == len(here) + len(added):
             problems.append("%s: nothing changed that a run can execute, so it needs identical code" % f)
-        if all(l.runs for l in gone + new):  # it takes a few seconds to compile
+        if not executed or all(l.runs for l in gone + new):  # it takes a few seconds to compile
             if unset.has_rule(tip) and roots():
                 problems += unset.handed_over(*(roots() + (f,)))
-            problems += reads_unset(f, before, after, roots, every_unset)
+            problems += reads_unset(f, before, after, roots, every_unset, tip, same, put_back=not executed if put_back is None else put_back)
     for l in gone + new:
-        if not l.runs:
+        if executed and not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))
-    if not problems and gone + new:  # executed is not enough: it also has to say the same
+    if executed and not problems and gone + new:  # executed is not enough: it also has to say the same
         import logic
         if not logic.was_read(tip):
             problems += ["the logic is not certainly the same: " + d for d in logic.check(files, base, tip)]
