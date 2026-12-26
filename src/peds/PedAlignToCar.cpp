@@ -126,6 +126,15 @@ FindEnterDoor(CPed *ped, eDoors &enterDoor, bool &itsVan)
 	}
 }
 
+static void
+QuitUnlessDriving(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if (ped->m_nPedState != PED_DRIVING)
+#endif
+		ped->QuitEnteringCar();
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -138,10 +147,8 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 		return;
 
 	if (!ped->EnteringCar()) {
-#ifdef VC_PED_PORTS
-		if (ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
+		QuitUnlessDriving(ped);
+
 
 		return;
 	}
