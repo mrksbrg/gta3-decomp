@@ -243,6 +243,12 @@ FindEnterDoor(CPed *ped, eDoors &enterDoor, bool &isVan)
 	}
 }
 
+static bool
+IsKilledWhileEntering(CPed *ped)
+{
+	return !ped->IsNotInWreckedVehicle() || ped->DyingOrDead();
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -251,7 +257,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 	CVehicle *veh = ped->m_pMyVehicle;
 	StopAnim(animAssoc);
 
-	if (!ped->IsNotInWreckedVehicle() || ped->DyingOrDead())
+	if (IsKilledWhileEntering(ped))
 		return;
 
 	if (!ped->EnteringCar()) {
