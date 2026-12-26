@@ -61,6 +61,16 @@ IsLeaderOfShooter(CEntity *shooter, CEntity *victim)
 }
 
 static void
+ThrowGunshell(CWeapon *weapon, CEntity *shooter, CVector *fireSource, const CVector2D &ahead)
+{
+	CVector gunshellPos = *fireSource;
+	gunshellPos -= CVector(0.2f*ahead.x, 0.2f*ahead.y, 0.0f);
+	CVector dir = CrossProduct(CVector(ahead.x, ahead.y, 0.0f), CVector(0.0f, 0.0f, 5.0f));
+	dir.Normalise2D();
+	weapon->AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.015f);
+}
+
+static void
 ShowUziShot(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector2D &ahead, const CVector &vel, bool shooterMoving)
 {
 	CPointLights::AddLight(CPointLights::LIGHT_POINT,
@@ -90,11 +100,7 @@ ShowUziShot(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector2D &a
 	float rnd = CGeneral::GetRandomNumberInRange(0.05f, 0.25f);
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*rnd, ahead.y*rnd, 0.0f));
 
-	CVector gunshellPos = *fireSource;
-	gunshellPos -= CVector(0.2f*ahead.x, 0.2f*ahead.y, 0.0f);
-	CVector dir = CrossProduct(CVector(ahead.x, ahead.y, 0.0f), CVector(0.0f, 0.0f, 5.0f));
-	dir.Normalise2D();
-	weapon->AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.015f);
+	ThrowGunshell(weapon, shooter, fireSource, ahead);
 }
 
 static void
@@ -120,11 +126,7 @@ ShowColtShot(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector2D &
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*0.15f, ahead.y*0.15f, 0.0f), nil, 0.015f);
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*0.20f, ahead.y*0.20f, 0.0f), nil, 0.025f);
 
-	CVector gunshellPos = *fireSource;
-	gunshellPos -= CVector(0.2f*ahead.x, 0.2f*ahead.y, 0.0f);
-	CVector dir = CrossProduct(CVector(ahead.x, ahead.y, 0.0f), CVector(0.0f, 0.0f, 5.0f));
-	dir.Normalise2D();
-	weapon->AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.015f);
+	ThrowGunshell(weapon, shooter, fireSource, ahead);
 }
 
 static void
