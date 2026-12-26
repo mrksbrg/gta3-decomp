@@ -378,20 +378,26 @@ IsRearWheel(uint8 wheel)
 	return wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT;
 }
 
-static float
-FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
+struct cWheelDrive
 {
-	switch (transmission->nDriveType) {
+	cTransmission *transmission;
+	float velocityChange;
+};
+
+static float
+FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, const cWheelDrive &drive)
+{
+	switch (drive.transmission->nDriveType) {
 	case '4':
-		return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+		return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, drive.transmission, drive.velocityChange);
 	case 'F':
 		if (IsFrontWheel(wheel))
-			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
-		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, drive.transmission, drive.velocityChange);
+		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, drive.transmission, drive.velocityChange);
 	case 'R':
 		if (IsRearWheel(wheel))
-			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
-		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, drive.transmission, drive.velocityChange);
+		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, drive.transmission, drive.velocityChange);
 	default:
 		return 0.0f;
 	}
@@ -408,7 +414,7 @@ FindSkidValue(cAudioManager *audio, cVehicleParams &params, CAutomobile *automob
 		if (IsWheelSilent(automobile, i))
 			continue;
 		transmission = params.m_pTransmission;
-		newSkidVal = FindWheelSkidValue(audio, i, automobile, transmission, params.m_fVelocityChange);
+		newSkidVal = FindWheelSkidValue(audio, i, automobile, { transmission, params.m_fVelocityChange });
 		skidVal = Max(skidVal, newSkidVal);
 	}
 
