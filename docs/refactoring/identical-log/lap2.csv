@@ -3076,3 +3076,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
 2026-12-26,,E,FindNextNode,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: CPedPath::CalcPedRoute differs; FindNextNode is gone; FindNodeInOtherRow is new
 2026-12-26,,E,FindNodeInOtherRow,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: CPedPath::CalcPedRoute differs; FindDiagonalNode is new; FindNextNode is new; FindNodeInOtherRow is gone
+2026-12-26,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs; ShowLights is new
