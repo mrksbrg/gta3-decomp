@@ -274,3 +274,16 @@ Tried or read on the branch campaign/lap2-25, with the rule for steps that nothi
 | `src/entities/PhysicalForces.cpp` | a helper for the friction of a thing on a person would look like the other two (8.81 to 8.28) |
 | `src/weapons/ExplosionAdd.cpp` | the search for a free slot needs a static member function |
 | `src/peds/PlayerTarget.cpp`, `src/peds/PedHitByCar.cpp`, `src/entities/PhysicalWallImpact.cpp`, `src/entities/PhysicalCollision.cpp` | the helpers tried give no better score |
+| `src/vehicles/CarInput.cpp` | the steering of a drunk player stands in the `#else` of an `#if 0`, so a helper would need an `#if` of its own |
+| `src/objects/ObjectDamage.cpp` | putting the splinters into helpers changes the order of the random numbers in the played build |
+| `src/weapons/BulletSniper.cpp` | the numbers handed over in `LocateSniperBulletCommand` may themselves be unset (`Z`, `dZ`) |
+| `src/weapons/WeaponInstantHit.cpp` | the shot of the AK-47 in a helper would look like the one of the Colt (8.80 to 8.31) |
+| `src/control/PathPedRoute.cpp`, `src/peds/PedSetEntityObjective.cpp`, `src/renderer/HudDraw.cpp`, `src/entities/PhysicalImpact.cpp` | the helpers tried lower the score or gain almost nothing |
+| `src/control/PathSearch.cpp` | results of a function would need a struct, which the playbook forbids |
+| `src/vehicles/CarPreRender.cpp` | the wheels and the siren: each alone changes the order of the random numbers of the rain |
+| `src/vehicles/CarPreRender.cpp` | the exhaust smoke uses the function's own `i` and `n`: a helper would need five arguments, two of them only counters |
+| `src/vehicles/CarGen.cpp` | `pCar` may be unset for a motorbike, so parking a car and a boat needs identical code |
+| `src/control/PathPrepare.cpp` | the numbers of the file loader would have to become smaller types inside braces, which doesn't compile |
+| `src/peds/PedInvestigate.cpp`, `src/renderer/GlassPane.cpp` | the driver of the runs calls the function with the many arguments |
+| `src/weapons/WeaponSpread.cpp`, `src/peds/PedAlignToCar.cpp`, `src/entities/PhysicalSectorList.cpp` | the script that compares the words can't follow the step |
+| `src/audio/DMAudio.cpp`, `src/control/PathNodes.cpp` | drafts are ready and wait for a tool: a new `#include` for the struct, and addresses of variables that are set only by the call |
