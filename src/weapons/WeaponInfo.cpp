@@ -72,6 +72,26 @@ ReadLine(char *line, size_t &bp, size_t buflen)
 	line[linelen] = '\0';
 }
 
+// What a line of weapon.dat says about the movements of a weapon
+struct WeaponMovements
+{
+	AnimationId animId;
+	float animLoopStart;
+	float animLoopEnd;
+	float delayBetweenAnimAndFire;
+	float delayBetweenAnim2AndFire;
+};
+
+static void
+StoreMovements(int weaponType, const WeaponMovements &movements)
+{
+	aWeaponInfo[weaponType].m_AnimToPlay = movements.animId;
+	aWeaponInfo[weaponType].m_fAnimLoopStart = movements.animLoopStart / 30.0f;
+	aWeaponInfo[weaponType].m_fAnimLoopEnd = movements.animLoopEnd / 30.0f;
+	aWeaponInfo[weaponType].m_fAnimFrameFire = movements.delayBetweenAnimAndFire / 30.0f;
+	aWeaponInfo[weaponType].m_fAnim2FrameFire = movements.delayBetweenAnim2AndFire / 30.0f;
+}
+
 void
 CWeaponInfo::LoadWeaponData(void)
 {
@@ -164,11 +184,7 @@ CWeaponInfo::LoadWeaponData(void)
 		aWeaponInfo[weaponType].m_fLifespan = lifeSpan;
 		aWeaponInfo[weaponType].m_fSpread = spread;
 		aWeaponInfo[weaponType].m_vecFireOffset = vecFireOffset;
-		aWeaponInfo[weaponType].m_AnimToPlay = animId;
-		aWeaponInfo[weaponType].m_fAnimLoopStart = animLoopStart / 30.0f;
-		aWeaponInfo[weaponType].m_fAnimLoopEnd = animLoopEnd / 30.0f;
-		aWeaponInfo[weaponType].m_fAnimFrameFire = delayBetweenAnimAndFire / 30.0f;
-		aWeaponInfo[weaponType].m_fAnim2FrameFire = delayBetweenAnim2AndFire / 30.0f;
+		StoreMovements(weaponType, { animId, animLoopStart, animLoopEnd, delayBetweenAnimAndFire, delayBetweenAnim2AndFire });
 		aWeaponInfo[weaponType].m_nModelId = modelId;
 		aWeaponInfo[weaponType].m_Flags = flags;
 	}
