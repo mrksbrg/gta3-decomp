@@ -554,6 +554,8 @@ static bool gRamming;
 static Hasher gRamHash;
 static bool gBeside;
 static Hasher gBesideHash;
+static bool gPill;
+static Hasher gPillHash;
 static bool gAlight;
 static Hasher gAlightHash;
 static bool gDrift;
@@ -616,6 +618,8 @@ HashWorld(void)
 		hs.U64(gRamHash.h);
 	if(gBeside)
 		hs.U64(gBesideHash.h);
+	if(gPill)
+		hs.U64(gPillHash.h);
 	if(gAlight)
 		hs.U64(gAlightHash.h);
 	if(gDrift)
@@ -1239,6 +1243,9 @@ HoldAmbulance(CControllerState &pad, CMouseControllerState &mouse)
 enum { ROLL_CYCLE = 120, ROLL_WAIT = 40, STRIKE_CYCLE = 100 };
 static bool gRollDoor, gStrikes;
 
+// see UpdatePill
+enum { PILL_WALK, PILL_RUN, PILL_SPRINT, PILL_BAT, PILL_PARTS, PILL_CYCLE = 200 };
+
 static void
 HoldForDoorOrStrike(CControllerState &pad, CMouseControllerState &mouse)
 {
@@ -1249,6 +1256,22 @@ HoldForDoorOrStrike(CControllerState &pad, CMouseControllerState &mouse)
 	mouse.Clear();
 	if(gStrikes)
 		pad.Circle = gFrame % 20 < 3 ? 255 : 0;
+}
+
+static void
+HoldForPill(CControllerState &pad, CMouseControllerState &mouse)
+{
+	int32 frame = ViewFrame(), part = frame / PILL_CYCLE % PILL_PARTS;
+	if(!gPill || frame < 0)
+		return;
+	pad.Clear();
+	mouse.Clear();
+	if(part == PILL_BAT)
+		return;
+	pad.LeftStickX = frame / PILL_CYCLE % 3 * 30 - 30;
+	pad.LeftStickY = part == PILL_WALK ? -40 : -128;
+	if(part == PILL_SPRINT)
+		pad.Cross = 255;
 }
 
 static void
@@ -1378,6 +1401,7 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 	HoldLookBehind(pad, mouse);
 	HoldAmbulance(pad, mouse);
 	HoldForDoorOrStrike(pad, mouse);
+	HoldForPill(pad, mouse);
 }
 
 // ---------------------------------------------------------------------------
@@ -6935,6 +6959,83 @@ UpdateAlight(void)
 		GetOutNext(gErrandCar, turn);
 }
 
+// "pill": every 200 frames the player takes an adrenaline pill and walks, runs or sprints with it until it ends, and
+// 50 frames after. In every fourth part the player hits a ped with the bat instead, who lies on the ground and dies.
+static CAnimBlendAssociation*
+FindMoveAnim(CPlayerPed *player, AnimationId anim)
+{
+	return RpAnimBlendClumpGetAssociation(player->GetClump(), anim);
+}
+
+static void
+HashPill(CPlayerPed *player)
+{
+	static const AnimationId anims[] = { ANIM_STD_STARTWALK, ANIM_STD_WALK, ANIM_STD_RUN, ANIM_STD_RUNFAST };
+	for(int32 i = 0; i < ARRAY_SIZE(anims); i++){
+		CAnimBlendAssociation *assoc = FindMoveAnim(player, anims[i]);
+		gPillHash.F(assoc ? assoc->speed : -1.0f);
+	}
+	gPillHash.F(CTimer::GetTimeScale());
+	gPillHash.I32(player->m_bAdrenalineActive);
+	if(gFloorPeds[0]){
+		gPillHash.F(gFloorPeds[0]->GetMoveSpeed().x);
+		gPillHash.F(gFloorPeds[0]->GetMoveSpeed().y);
+		gPillHash.F(gFloorPeds[0]->GetMoveSpeed().z);
+		gPillHash.I32(gFloorPeds[0]->m_nPedState);
+		gPillHash.I32(gFloorPeds[0]->bIsStanding);
+	}
+}
+
+static void
+HitPedOnGround(CPlayerPed *player, int32 frame)
+{
+	enum { LIES_AT = 2, ATTACK_AT = 60, ATTACK_EVERY = 35 };
+	if(frame == LIES_AT){
+		CPed *ped = PlaceFloorPed(0, PEDTYPE_CIVMALE, MI_MALE01, 0.0f);
+		if(ped == nil)
+			return;
+		ped->SetFall(20000, ANIM_STD_KO_FRONT, true);
+		ped->m_fHealth = 2.0f;
+	}
+	if(frame < ATTACK_AT || (frame - ATTACK_AT) % ATTACK_EVERY != 0 || gFloorPeds[0] == nil || gFloorPeds[0]->DyingOrDead())
+		return;
+	int32 attack = (frame - ATTACK_AT) / ATTACK_EVERY;
+	gFloorPeds[0]->SetPosition(PlaceAround(player, 0.5f + 0.25f*attack, 0.0f));
+	player->m_fRotationCur = player->m_fRotationDest = player->GetForward().Heading();
+	player->m_attackTimer = 0;
+	ScenarioWeapon("bat");
+	player->SetAttack(gFloorPeds[0]);
+	if(gTrace)
+		fprintf(gTrace, "# pill, attack %d at frame %d: player %d, ped %d, health %.1f, near %d\n", attack, gFrame, player->m_nPedState, gFloorPeds[0]->m_nPedState,
+			gFloorPeds[0]->m_fHealth, player->m_numNearPeds);
+}
+
+static void
+UpdatePill(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = ViewFrame();
+	if(frame < 0 || player == nil || player->bInVehicle)
+		return;
+	int32 part = frame / PILL_CYCLE % PILL_PARTS;
+	frame %= PILL_CYCLE;
+	if(frame == 0){
+		if(gFloorPeds[0])
+			CPopulation::RemovePed(gFloorPeds[0]);
+		player->m_fHealth = 100.0f;
+		if(part != PILL_BAT){
+			player->m_bAdrenalineActive = true; // as CPickup::Update does
+			player->m_nAdrenalineTime = CTimer::GetTimeInMilliseconds() + 800;
+		}
+	}
+	if(part == PILL_BAT)
+		HitPedOnGround(player, frame);
+	HashPill(player);
+	if(gTrace && frame % 50 == 30)
+		fprintf(gTrace, "# pill at frame %d: part %d, active %d, scale %.2f, move %d, ped %d\n", gFrame, part, player->m_bAdrenalineActive,
+			CTimer::GetTimeScale(), player->m_nMoveState, gFloorPeds[0] ? gFloorPeds[0]->m_nPedState : -1);
+}
+
 static void
 NoteSave(const char *what, int32 result, int32 slot)
 {
@@ -7346,6 +7447,11 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "alight") == 0){
 		gAlight = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "pill") == 0){
+		gPill = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
@@ -8161,6 +8267,8 @@ CHarness::EndFrame(void)
 			UpdateRams();
 		if(gBeside)
 			UpdateBeside();
+		if(gPill)
+			UpdatePill();
 		if(gAlight)
 			UpdateAlight();
 		if(gDrift)

@@ -203,6 +203,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     the pedestrian and the car. 35 of 38 planted faults showed. These did not, so no step may rest on them: that
     `CPed::SetExitCar` gives a pedestrian who flees the last movement `PEDMOVE_RUN` and the movement `PEDMOVE_SPRINT`, and
     that a car whose driver gets out becomes `STATUS_ABANDONED` (it is that already);
+    `pill`: every 200 frames the player takes an adrenaline pill and walks, runs or sprints with it until it ends, and a
+    while after; in every fourth part the player hits a pedestrian who lies on the ground with the bat until it dies (use it
+    with 3000 frames). The world column also holds the speeds of the player's movements, the time scale and the movement of
+    the pedestrian. 16 of 17 planted faults showed. This one did not, so no step may rest on it: `!anim2Playing` in
+    `DiesOnGround`;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of

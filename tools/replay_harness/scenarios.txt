@@ -208,3 +208,6 @@ freeroam,armed,car=taxi,words
 # s121: people get out of coaches, vans and cars through every door, with another car beside it or not.
 freeroam,alight
 # leave out: s121_seed2 s121_seed3
+# s122: the adrenaline pill until it ends, walking, running and sprinting, and the bat on somebody who lies on the ground.
+freeroam,pill
+# leave out: s122_seed2 s122_seed3
