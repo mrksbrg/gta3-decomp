@@ -306,6 +306,22 @@ int8 CRunningScript::IsSniperBulletInArea()
 	return 0;
 }
 
+int8 CRunningScript::ActivateMilitaryCrane()
+{
+	CollectParameters(&m_nIp, 10);
+	float infX = *(float*)&ScriptParams[2];
+	float infY = *(float*)&ScriptParams[3];
+	float supX = *(float*)&ScriptParams[4];
+	float supY = *(float*)&ScriptParams[5];
+	SwapBoundsIfReversed(infX, supX, 4, 2);
+	SwapBoundsIfReversed(infY, supY, 5, 3);
+	CCranes::ActivateCrane(infX, supX, infY, supY,
+		*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
+		DEGTORAD(*(float*)&ScriptParams[9]), false, true,
+		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -723,20 +739,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_ACTIVATE_MILITARY_CRANE:
-	{
-		CollectParameters(&m_nIp, 10);
-		float infX = *(float*)&ScriptParams[2];
-		float infY = *(float*)&ScriptParams[3];
-		float supX = *(float*)&ScriptParams[4];
-		float supY = *(float*)&ScriptParams[5];
-		SwapBoundsIfReversed(infX, supX, 4, 2);
-		SwapBoundsIfReversed(infY, supY, 5, 3);
-		CCranes::ActivateCrane(infX, supX, infY, supY,
-			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
-			DEGTORAD(*(float*)&ScriptParams[9]), false, true,
-			*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
-		return 0;
-	}
+		return ActivateMilitaryCrane();
 	case COMMAND_WARP_PLAYER_INTO_CAR:
 		return WarpPlayerIntoCar();
 	case COMMAND_WARP_CHAR_INTO_CAR:

@@ -466,6 +466,7 @@ public:
 	int8 IsExplosionInArea();
 	int8 IsExplosionInZone();
 	int8 IsSniperBulletInArea();
+	int8 ActivateMilitaryCrane();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();
