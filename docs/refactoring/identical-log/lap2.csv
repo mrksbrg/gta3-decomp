@@ -2850,3 +2850,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,G,CWeapon::DoTankDoomAiming,src/weapons/WeaponAiming.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CWeapon::DoDoomAiming,src/weapons/WeaponAiming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponAiming.cpp: CWeapon::DoDoomAiming differs
 2026-12-26,,G,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,G,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponMelee.cpp: CWeapon::FireMelee differs
