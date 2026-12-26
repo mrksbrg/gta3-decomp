@@ -551,6 +551,8 @@ static bool gLamps;
 static Hasher gLampHash;
 static bool gRamming;
 static Hasher gRamHash;
+static bool gBeside;
+static Hasher gBesideHash;
 static bool gWatching; // from the first watched ped on
 static Hasher gAnimHash;
 static bool gRunOver, gBullets, gShots, gBrawl;
@@ -605,6 +607,8 @@ HashWorld(void)
 		hs.U64(gLampHash.h);
 	if(gRamming)
 		hs.U64(gRamHash.h);
+	if(gBeside)
+		hs.U64(gBesideHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
 	if(gZones)
@@ -6250,6 +6254,229 @@ UpdateRams(void)
 		fprintf(gTrace, "# ram %d %d at frame %d: %s\n", turn % NUM_KINDS, no, gFrame, ok ? "ok" : "no");
 }
 
+// "beside": every 240 frames a car with a passenger in front stands near the player, and a ped at its right side gets in
+// as the driver: the passenger has a reason to stay, or none, or the left side is blocked. Before that the ped is asked
+// for the nearest door, from every side of the car, with each choice of taken seats, of doors at which somebody already
+// gets in, and of sides at which another car stands. The other passengers are peds from around, and only during the call.
+enum { STAYS_FOR_NOTHING, STAYS_FOR_LEADER, STAYS_FOR_SCRIPT, STAYS_FOR_MISSION, NUM_STAYS };
+static CVehicle *gBesideWalls[2];
+
+static void
+RemoveBesideWalls(void)
+{
+	for(int32 i = 0; i < 2; i++){
+		if(gBesideWalls[i] == nil)
+			continue;
+		CVehicle *wall = gBesideWalls[i];
+		gBesideWalls[i] = nil;
+		CWorld::Remove(wall);
+		delete wall;
+	}
+}
+
+// Another car at the left (0) or the right (1) side; the gap is that between the two.
+static void
+PutWallBeside(CVehicle *car, int32 side, float gap)
+{
+	if(gBesideWalls[side] == nil){
+		gBesideWalls[side] = new CAutomobile(MI_KURUMA, MISSION_VEHICLE);
+		gBesideWalls[side]->SetPosition(car->GetPosition());
+		gBesideWalls[side]->SetStatus(STATUS_ABANDONED);
+		gBesideWalls[side]->RegisterReference((CEntity**)&gBesideWalls[side]);
+		CWorld::Add(gBesideWalls[side]);
+	}
+	float dist = 2.0f*car->GetColModel()->boundingBox.max.x + gap;
+	gBesideWalls[side]->GetMatrix() = car->GetMatrix();
+	gBesideWalls[side]->Teleport(car->GetPosition() + car->GetRight()*(side ? dist : -dist));
+}
+
+static int32
+FindPassengersForDoors(CPed *asker, CPed **peds, int32 num)
+{
+	int32 n = 0;
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize() && n < num; i++){
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		if(ped && ped != asker && !ped->IsPlayer())
+			peds[n++] = ped;
+	}
+	return n;
+}
+
+static void
+SetReasonToStay(int32 reason, CPed *ped, CVehicle *car, CPed *passenger)
+{
+	passenger->m_leader = reason == STAYS_FOR_LEADER ? ped : nil;
+	passenger->bDontDragMeOutCar = reason == STAYS_FOR_SCRIPT;
+	car->VehicleCreatedBy = reason == STAYS_FOR_MISSION ? MISSION_VEHICLE : RANDOM_VEHICLE;
+}
+
+static void
+HashDoor(CPed *ped, const CVector &pos)
+{
+	gBesideHash.U32(ped->m_vehDoor);
+	gBesideHash.F(pos.x);
+	gBesideHash.F(pos.y);
+	gBesideHash.F(pos.z);
+}
+
+static void
+AskForNearestDoor(CPed *ped, CVehicle *car, CPed *passenger, int32 *chosen)
+{
+	static const uint32 doors[] = { 0, CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR };
+	for(int32 way = 0; way < 2*2*2*NUM_STAYS*(int32)ARRAY_SIZE(doors); way++){
+		bool asDriver = way & 1;
+		car->m_nGettingInFlags = way & 2 ? CAR_DOOR_FLAG_RF : 0;
+		SetReasonToStay(way / 8 % NUM_STAYS, ped, car, passenger);
+		memset(car->pPassengers, 0, sizeof(car->pPassengers));
+		if(way & 4)
+			car->pPassengers[0] = car->pPassengers[1] = car->pPassengers[2] = passenger;
+		car->pDriver = way & 4 ? passenger : nil;
+		ped->m_objective = asDriver ? OBJECTIVE_ENTER_CAR_AS_DRIVER : OBJECTIVE_ENTER_CAR_AS_PASSENGER;
+		ped->m_vehDoor = doors[way / (8*NUM_STAYS)];
+		CVector pos(0.0f, 0.0f, 0.0f); // stays unset without room
+		ped->GetNearestDoor(car, pos);
+		HashDoor(ped, pos);
+		chosen[ped->m_vehDoor == CAR_DOOR_LF ? 0 : ped->m_vehDoor == CAR_DOOR_RF ? 1 : 2]++;
+	}
+}
+
+static void
+AskForPassengerDoor(CPed *ped, CVehicle *car, CPed **peds, int32 *chosen)
+{
+	enum { NUM_SEATS = 3 };
+	static const int8 doorFlags[NUM_SEATS] = { CAR_DOOR_FLAG_RF, CAR_DOOR_FLAG_LR, CAR_DOOR_FLAG_RR };
+	uint32 doors[NUM_SEATS];
+	for(int32 i = 0; i < NUM_SEATS; i++)
+		doors[i] = peds[i]->m_vehDoor;
+	for(int32 way = 0; way < 1 << 2*NUM_SEATS; way++){
+		memset(car->pPassengers, 0, sizeof(car->pPassengers));
+		car->m_nGettingInFlags = 0;
+		for(int32 i = 0; i < NUM_SEATS; i++){
+			peds[i]->m_vehDoor = 0;
+			if(way & 1 << i)
+				car->pPassengers[i] = peds[i];
+			if(way & 8 << i)
+				car->m_nGettingInFlags |= doorFlags[i];
+		}
+		ped->m_vehDoor = 0;
+		CVector pos(0.0f, 0.0f, 0.0f);
+		bool found = ped->GetNearestPassengerDoor(car, pos);
+		gBesideHash.I32(found);
+		gBesideHash.U32(ped->m_vehDoor);
+		if(found) // else it is unset
+			HashDoor(ped, pos);
+		for(int32 i = 0; i < NUM_SEATS; i++)
+			gBesideHash.U32(peds[i]->m_vehDoor);
+		chosen[found ? 3 : 4]++;
+	}
+	for(int32 i = 0; i < NUM_SEATS; i++)
+		peds[i]->m_vehDoor = doors[i];
+}
+
+static void
+AskForDoors(CPed *ped, CVehicle *car, int32 round)
+{
+	enum { NUM_SEATS = 3 };
+	static const float gaps[] = { 0.4f, 0.9f, 1.5f, 2.2f };
+	CPed *peds[NUM_SEATS];
+	if(FindPassengersForDoors(ped, peds, NUM_SEATS) < NUM_SEATS)
+		return;
+	CPed *savedSeats[ARRAY_SIZE(car->pPassengers)];
+	memcpy(savedSeats, car->pPassengers, sizeof(savedSeats));
+	CPed *driver = car->pDriver, *leader = peds[0]->m_leader;
+	uint8 num = car->m_nNumPassengers, createdBy = car->VehicleCreatedBy;
+	int8 flags = car->m_nGettingInFlags;
+	uint32 door = ped->m_vehDoor, stays = peds[0]->bDontDragMeOutCar;
+	eObjective objective = ped->m_objective;
+	CVector place = ped->GetPosition();
+	int32 chosen[5] = { 0, 0, 0, 0, 0 };
+
+	for(int32 where = 0; where < 8; where++){
+		RemoveBesideWalls();
+		for(int32 side = 0; side < 2; side++)
+			if(where >> 1 & 1 << side)
+				PutWallBeside(car, side, gaps[(round + side) % ARRAY_SIZE(gaps)]);
+		// not in the world meanwhile: only the place counts
+		ped->SetPosition(car->GetPosition() + car->GetRight()*(where & 1 ? 3.0f : -3.0f) + car->GetForward()*(round & 1 ? 2.0f : -2.0f));
+		AskForNearestDoor(ped, car, peds[0], chosen);
+		AskForPassengerDoor(ped, car, peds, chosen);
+	}
+	RemoveBesideWalls();
+
+	ped->SetPosition(place);
+	ped->m_objective = objective;
+	ped->m_vehDoor = door;
+	peds[0]->bDontDragMeOutCar = stays;
+	peds[0]->m_leader = leader;
+	memcpy(car->pPassengers, savedSeats, sizeof(savedSeats));
+	car->pDriver = driver;
+	car->m_nNumPassengers = num;
+	car->m_nGettingInFlags = flags;
+	car->VehicleCreatedBy = createdBy;
+	if(gTrace)
+		fprintf(gTrace, "# doors in frame %d: left %d, right %d, none %d, for passengers %d, none %d\n", gFrame, chosen[0], chosen[1],
+			chosen[2], chosen[3], chosen[4]);
+}
+
+static bool
+GetInBeside(CPlayerPed *player, int32 round)
+{
+	static const int32 models[] = { MI_KURUMA, MI_IDAHO, MI_TAXI, MI_BUS, MI_COACH };
+	RemoveBesideWalls();
+	RemoveFollowPeds();
+	RemoveErrandCar();
+	CVehicle *car = FindRoomForCar(player, models[round % ARRAY_SIZE(models)]);
+	if(car == nil)
+		return false;
+	// right of the middle, so that the right door is closer, and in front, so that the way round the car is short
+	float front = car->GetColModel()->boundingBox.max.y + 1.0f;
+	CPed *ped = AddStandingPed(car->GetPosition() + car->GetForward()*front + car->GetRight()*0.4f);
+	if(ped == nil)
+		return false;
+	WatchPed(ped);
+	ped->CharCreatedBy = MISSION_CHAR;
+	for(int32 i = 0; i < 2; i++) // so that there are enough to ask with
+		AddStandingPed(car->GetPosition() + car->GetForward()*(6.0f + i));
+	AddPassengers(car, car->GetPosition() + car->GetRight()*5.0f, 1);
+	car->SetStatus(STATUS_ABANDONED); // else the game crashes when a car without a driver is robbed from the right
+	AskForDoors(ped, car, round);
+	CPed *passenger = car->pPassengers[0];
+	if(passenger == nil)
+		return false;
+	SetReasonToStay(round % NUM_STAYS, ped, car, passenger);
+	if(passenger->m_leader)
+		passenger->SetLeader(ped);
+	if(round % 7 == 6)
+		PutWallBeside(car, 0, 0.4f);
+	ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+	ped->bIsRunning = true;
+	return true;
+}
+
+static void
+UpdateBeside(void)
+{
+	enum { BESIDE_FRAMES = 240 };
+	int32 frame = ViewFrame();
+	CPlayerPed *player = FindPlayerPed();
+	if(frame < 0 || player == nil || player->bInVehicle)
+		return;
+	if(gWatchedPed){
+		gBesideHash.U32(gWatchedPed->m_vehDoor);
+		gBesideHash.I32(gWatchedPed->m_nPedState);
+		gBesideHash.I32(gWatchedPed->bInVehicle);
+	}
+	if(frame % BESIDE_FRAMES == BESIDE_FRAMES - 1 && gTrace && gErrandCar)
+		fprintf(gTrace, "# beside at frame %d: door %d, state %d, at %.1f m, driver %d, passenger %d\n", gFrame, gWatchedPed ? (int)gWatchedPed->m_vehDoor : -1,
+			gWatchedPed ? gWatchedPed->m_nPedState : -1, gWatchedPed ? (gWatchedPed->GetPosition() - gErrandCar->GetPosition()).Magnitude() : 0.0f,
+			gWatchedPed && gErrandCar->pDriver == gWatchedPed, gErrandCar->pPassengers[0] ? gErrandCar->pPassengers[0]->m_objective : -1);
+	if(frame % BESIDE_FRAMES != 0)
+		return;
+	bool ok = GetInBeside(player, frame / BESIDE_FRAMES);
+	if(gTrace)
+		fprintf(gTrace, "# beside %d at frame %d: %s\n", frame / BESIDE_FRAMES, gFrame, ok ? "ok" : "no");
+}
+
 static void
 NoteSave(const char *what, int32 result, int32 slot)
 {
@@ -6641,6 +6868,11 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "ram") == 0){
 		gRamming = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "beside") == 0){
+		gBeside = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
@@ -7454,6 +7686,8 @@ CHarness::EndFrame(void)
 			UpdateLamps();
 		if(gRamming)
 			UpdateRams();
+		if(gBeside)
+			UpdateBeside();
 		if(gErrand)
 			UpdateErrand();
 		if(gEffects)

@@ -179,6 +179,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     showed. These did not, so no step may rest on them: that a hydrant that has been hit already doesn't spray again, the
     part of `CanComeToRest` about bikes, that a pedestrian no longer stands when a heavy shot throws him, the upper limit of
     how fast the pad shakes in `ShakePadOfDriver`, and what `IsHardHit` and `IsCarriedByVehicle` ask about the player;
+    `beside`: every 240 frames a car with a passenger in front stands near the player, and a pedestrian who is closer to the
+    right door gets in as the driver, round the car to the left door if the passenger has a reason to stay. Before that he is
+    asked for the nearest door from both sides of the car, for all kinds of taken seats and doors and with other cars close by
+    (use it with 3000 frames). The world column also holds the doors that were chosen. 43 of 44 planted faults
+    showed. This one did not, so no step may rest on it: that `CAutomobile::IsRoomForPedToLeaveCar` looks for a wall between
+    the seat and the door;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of

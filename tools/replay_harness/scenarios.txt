@@ -196,3 +196,6 @@ freeroam,lamps
 # s117: cars, pedestrians and boxes run into things, softly and hard; heavy shots; people are run over.
 freeroam,ram
 # leave out: s117_seed2 s117_seed3
+# s118: a pedestrian gets in as the driver beside a passenger who stays; the nearest door for every choice of seats.
+freeroam,beside
+# leave out: s118_seed2 s118_seed3
