@@ -1420,6 +1420,15 @@ DrawTimerAndCounter(wchar *sTimer)
 	}
 }
 
+static void
+DrawHealth(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
+{
+	if (IsItemShown(ITEM_HEALTH)
+		|| IsLowHealthBlinking()) {
+		PrintHealthOfPlayer(sTemp, sPrint, sPrintIcon);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1507,10 +1516,8 @@ void CHud::Draw()
 		*/
 		SetStyleOfHealth();
 
-		if (IsItemShown(ITEM_HEALTH)
-			|| IsLowHealthBlinking()) {
-			PrintHealthOfPlayer(sTemp, sPrint, sPrintIcon);
-		}
+		DrawHealth(sTemp, sPrint, sPrintIcon);
+
 
 		/*
 			DrawArmour
