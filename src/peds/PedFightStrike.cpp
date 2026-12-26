@@ -156,6 +156,16 @@ StrengthenHit(CPed *ped, int &damageMult)
 	}
 }
 
+static void
+SpillBlood(const CVector &bloodPos, CVector &attackDistance)
+{
+	// Just for blood particle. We will restore it below.
+	attackDistance /= (10.0f * attackDistance.Magnitude());
+	for(int i=0; i<4; i++) {
+		CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, attackDistance, nil, 0.0f, 0, 0, 0, 0);
+	}
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -259,11 +269,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			&& nearPed->m_nPedState == PED_DIE
 			&& nearPed->GetIsOnScreen()) {
 
-			// Just for blood particle. We will restore it below.
-			attackDistance /= (10.0f * attackDistance.Magnitude());
-			for(int i=0; i<4; i++) {
-				CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, attackDistance, nil, 0.0f, 0, 0, 0, 0);
-			}
+			SpillBlood(bloodPos, attackDistance);
 		}
 		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
 		if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {
