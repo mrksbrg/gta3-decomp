@@ -166,6 +166,61 @@ int8 CRunningScript::SlideObject(CMatrix &tmp_matrix)
 	return 0;
 }
 
+int8 CRunningScript::RotateObject(CMatrix &tmp_matrix)
+{
+	CollectParameters(&m_nIp, 4);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	float heading = LimitAngleOnCircle(
+		RADTODEG(Atan2(-pObject->GetForward().x, pObject->GetForward().y)));
+	float headingTarget = *(float*)&ScriptParams[1];
+#ifdef FIX_BUGS
+	float rotateBy = *(float*)&ScriptParams[2] * CTimer::GetTimeStepFix();
+#else
+	float rotateBy = *(float*)&ScriptParams[2];
+#endif
+	if (headingTarget == heading) { // using direct comparasion here is fine
+		UpdateCompareFlag(true);
+		return 0;
+	}
+	float angleClockwise = LimitAngleOnCircle(headingTarget - heading);
+	float angleCounterclockwise = LimitAngleOnCircle(heading - headingTarget);
+	float newHeading;
+	if (angleClockwise < angleCounterclockwise)
+		newHeading = rotateBy < angleClockwise ? heading + rotateBy : headingTarget;
+	else
+		newHeading = rotateBy < angleCounterclockwise ? heading - rotateBy : headingTarget;
+	bool obstacleInPath = false;
+	if (ScriptParams[3]) {
+		CVector pos = pObject->GetPosition();
+		tmp_matrix.SetRotateZ(DEGTORAD(newHeading));
+		tmp_matrix.GetPosition() += pos;
+		CColModel* pColModel = pObject->GetColModel();
+		CVector cp1 = tmp_matrix * pColModel->boundingBox.min;
+		CVector cp2 = tmp_matrix * CVector(pColModel->boundingBox.max.x, pColModel->boundingBox.min.y, pColModel->boundingBox.min.z);
+		CVector cp3 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.max.y, pColModel->boundingBox.min.z);
+		CVector cp4 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.min.y, pColModel->boundingBox.max.z);
+		int16 collisions;
+		CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox, tmp_matrix, pos,
+			Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))),
+			Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
+			Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))),
+			Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
+			&collisions, 2, nil, false, true, true, false, false);
+		if (collisions > 0)
+			obstacleInPath = true;
+	}
+	if (obstacleInPath) {
+		UpdateCompareFlag(true);
+		return 0;
+	}
+	pObject->SetHeading(DEGTORAD(newHeading));
+	pObject->GetMatrix().UpdateRW();
+	pObject->UpdateRwFrame();
+	UpdateCompareFlag(newHeading == headingTarget); // using direct comparasion here is fine
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -456,59 +511,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		CStats::SuburbanPassed = true;
 		return 0;
 	case COMMAND_ROTATE_OBJECT:
-	{
-		CollectParameters(&m_nIp, 4);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		float heading = LimitAngleOnCircle(
-			RADTODEG(Atan2(-pObject->GetForward().x, pObject->GetForward().y)));
-		float headingTarget = *(float*)&ScriptParams[1];
-#ifdef FIX_BUGS
-		float rotateBy = *(float*)&ScriptParams[2] * CTimer::GetTimeStepFix();
-#else
-		float rotateBy = *(float*)&ScriptParams[2];
-#endif
-		if (headingTarget == heading) { // using direct comparasion here is fine
-			UpdateCompareFlag(true);
-			return 0;
-		}
-		float angleClockwise = LimitAngleOnCircle(headingTarget - heading);
-		float angleCounterclockwise = LimitAngleOnCircle(heading - headingTarget);
-		float newHeading;
-		if (angleClockwise < angleCounterclockwise)
-			newHeading = rotateBy < angleClockwise ? heading + rotateBy : headingTarget;
-		else
-			newHeading = rotateBy < angleCounterclockwise ? heading - rotateBy : headingTarget;
-		bool obstacleInPath = false;
-		if (ScriptParams[3]) {
-			CVector pos = pObject->GetPosition();
-			tmp_matrix.SetRotateZ(DEGTORAD(newHeading));
-			tmp_matrix.GetPosition() += pos;
-			CColModel* pColModel = pObject->GetColModel();
-			CVector cp1 = tmp_matrix * pColModel->boundingBox.min;
-			CVector cp2 = tmp_matrix * CVector(pColModel->boundingBox.max.x, pColModel->boundingBox.min.y, pColModel->boundingBox.min.z);
-			CVector cp3 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.max.y, pColModel->boundingBox.min.z);
-			CVector cp4 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.min.y, pColModel->boundingBox.max.z);
-			int16 collisions;
-			CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox, tmp_matrix, pos,
-				Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))),
-				Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
-				Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))),
-				Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
-				&collisions, 2, nil, false, true, true, false, false);
-			if (collisions > 0)
-				obstacleInPath = true;
-		}
-		if (obstacleInPath) {
-			UpdateCompareFlag(true);
-			return 0;
-		}
-		pObject->SetHeading(DEGTORAD(newHeading));
-		pObject->GetMatrix().UpdateRW();
-		pObject->UpdateRwFrame();
-		UpdateCompareFlag(newHeading == headingTarget); // using direct comparasion here is fine
-		return 0;
-	}
+		return RotateObject(tmp_matrix);
 	case COMMAND_SLIDE_OBJECT:
 		return SlideObject(tmp_matrix);
 	case COMMAND_REMOVE_CHAR_ELEGANTLY:
