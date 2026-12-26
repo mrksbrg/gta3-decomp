@@ -70,6 +70,16 @@ BumpWithoutFriction(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCo
 	}
 }
 
+static void
+KeepOldContact(CPhysical *physical, const CVector &savedMoveFriction, const CVector &savedTurnFriction)
+{
+	if(!physical->bHasContacted){
+		physical->bHasContacted = true;
+		physical->m_vecMoveFriction = savedMoveFriction;
+		physical->m_vecTurnFriction = savedTurnFriction;
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 {
@@ -141,11 +151,7 @@ collision:
 			}
 		}
 
-		if(!A->bHasContacted){
-			A->bHasContacted = true;
-			A->m_vecMoveFriction = savedMoveFriction;
-			A->m_vecTurnFriction = savedTurnFriction;
-		}
+		KeepOldContact(A, savedMoveFriction, savedTurnFriction);
 	}else if(B->bHasContacted){
 		CVector savedMoveFriction = B->m_vecMoveFriction;
 		CVector savedTurnFriction = B->m_vecTurnFriction;
@@ -174,11 +180,7 @@ collision:
 			}
 		}
 
-		if(!B->bHasContacted){
-			B->bHasContacted = true;
-			B->m_vecMoveFriction = savedMoveFriction;
-			B->m_vecTurnFriction = savedTurnFriction;
-		}
+		KeepOldContact(B, savedMoveFriction, savedTurnFriction);
 	}else{
 		for(i = 0; i < numCollisions; i++){
 			if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
