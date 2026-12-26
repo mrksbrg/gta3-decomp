@@ -36,6 +36,11 @@ python tools/refactoring/series.py close
 - One file, at most 20 steps, one open series per lane. While it is open, change that file
   only through it. A step may also add the one line that declares its new member function (Recipe E,
   point 2) to a header with another name. A step that raises the score by itself needs no series.
+- A Recipe A step of a series may also change the declaration in a header and the calls in other files, and nothing else there
+  (`argmap.py` compares them word for word). Its struct may come from an earlier step. A header may name it with `struct X;`,
+  and a .cpp file may add the `#include` of the header that defines it: as its last one, under no `#if`, if that header includes
+  nothing itself and brings no name that the file already uses. `close` asks that none of these files is
+  lower than at the opening, and an undone series is taken back in all of them.
 - `close` keeps the series if the file's score is higher than at the opening. Otherwise it
   reverts every step. Both outcomes are results: never delete a failed attempt.
 - An open series is never merged into `campaign/win-01`. An undone one may be, with its
@@ -454,7 +459,7 @@ result; or, where no run executes a line, the same machine code when the compile
 
 ## Recipe T - Table for a Switch
 
-**Not in force:** it needs the relaxed rule (*Not proven*), which only the owner turns on. Until then `step.py` refuses it.
+It needs the relaxed rule (*Not proven*).
 
 **Use when:** *Code Duplication* or *Complex Method* in a function of `src/audio/AudioLogicPedTalk*.cpp` that is one
 `switch (sound)`, whose cases do nothing but choose a phrase: `GetPhrase(sfx, lastSfx, SFX_X, 3)` or `sfx = SFX_X`.
@@ -739,25 +744,37 @@ python tools/refactoring/replayed.py                       # only this check: wh
   names the options and the switches (`Put-back:`). Recipe C has this too, and Recipe P under conditions of its own (see there).
 - **Not covered:** code that `#if` switches off (but see the point above), splits.
 
-### Not proven (switched off)
+### Not proven (switched on)
 
-Prepared on 2026-12-26 and **not in force**: `SWITCH` in `tools/refactoring/unproven.py` is off, and only the owner turns it on.
-While it is off, `step.py` works as before and a round refuses every step that says `Not-proven:`.
+**In force** since the owner turned it on: `SWITCH` in `tools/refactoring/unproven.py`. Take the tools from campaign/win-01 first: with
+the switch off, `step.py` works as before. If it is ever turned off again, a round refuses every step that says `Not-proven:`.
 
-With the switch on, a step of Recipe E, P, G, D, C, M, A or S may also be made where no test, no run and no compiler shows that it is
+With the switch on, a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is
 right: a line that no run executes, a line of `weak-lines.csv`, other machine code. `step.py` tries all other evidence first.
 
 - **What stays:** the build, all replays before the merge, the other settings of the `#if`s, the score, one recipe on one function
   per commit, `guard.py`, `logic.py`, unset variables, the order of calls and of random numbers.
 - **Where `logic.py` cannot follow** or the order of two calls is not to be seen, a person or an agent reads old and new and gives the
   reason in one line: `--read-by-eye "..."`. Without it the step is refused. A `goto` that became something else always needs it.
+- **Such a step also has to keep its words** (`samewords.py`): with every new helper written out at its calls, the names, constants,
+  numbers, texts, operators, loops and jumps have to be the old ones, in the old order, and a parameter has the type of what it is given.
+  What was swapped, added or lost is named, and the step is refused: a swapped constant compiles, and no game shows it. A
+  condition may be turned round if all of it is and a jump follows. If the check can't write a helper out, make the step smaller.
 - **Recipe A** has a check of its own, as a swapped argument compiles and no run shows it: `argmap.py` writes every call, old and new,
   in the order of the old parameters, also between the `#if`s of other platforms, and the whole text has to be the old one again. The
   body of the function says which field is which parameter. Refused: a call that is left the old way in any file, a struct that is not made in the
-  call, a default value, an argument that changes something, calls in arguments that change places or use the same thing. Parameters of
+  call, an argument that changes something, calls in arguments that change places or use the same thing. Parameters of
   one type beside each other (`float x, float y`) are read by eye. `only-arguments.csv` lists the files where nothing else is left.
+  - A declaration may leave the names out. A name that it shares with the definition has to stand at the same place.
+  - A default value stays as it is, on the last parameters and outside the struct. Every call leaves out what it left out before.
+  - A class with a function of the same name is left alone where the call goes to a global object (`AudioManager.ReportCollision`).
+  - A variable that may be unset in a caller is no obstacle if the step changes only the arguments of the call there and the variable is
+    not one of them. Then read whether every path that reads it sets it, and say so with `--read-by-eye`.
 - **Never:** files that the played build leaves empty, never-compiled code, Recipe H.
 - The commit says `Not-proven: 2 of 9 lines executed by no known run`. It waits for a round with all runs.
+- A lane without the compiler may have promised `identical code, pending` where it is not. If such a step passes every check here with
+  nothing to read by eye, the round keeps it, writes `NOT PROVEN` at the top of the lane's results and notes it in
+  `not-proven-found.csv`. Otherwise it is refused as before.
 - `not-proven.csv` lists these steps by file and function, `not-proven-play.md` says what to play by hand, the riskiest first
   (the places are in `play-places.csv`). After a crash: `python tools/refactoring/unproven.py --in FUNCTION`, then `git revert COMMIT`.
 - Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
@@ -949,3 +966,7 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 16:35 | win | Recipe T (a table instead of a switch that only chooses a phrase), **not in force** before the relaxed rule is (`phrases.py`). | Proposed by lane mac (`proposals/mac-01-phrase-table.md`). Tried on 59 functions with 380 rows in seven files: the same results for every sound, model and random number, and a wrong sound, sample or number shows in each row. |
 | 2026-12-26 16:40 | win | Recipe A: *Replayed lines* sees structs that another file of the step declares, and the line of a call that writes a struct (`replayed.py`, `logic.py`). | Asked for by lane lap2 (`Train.h`, `PathLinks.cpp`). The new line counts as executed only if the old line at its place was, and the function is the old one word for word with the arguments written out. Tried on `KeepOneWayRoad`: accepted; two values swapped: refused. |
 | 2026-12-26 16:40 | win | A declaration over several lines outside functions is read as one (`identical.py`, `replayed.py`). | Asked for by lane lap2 (`Train.h`, `PathFind.h`). A default value, a body and a new field are still refused. |
+| 2026-12-26 18:05 | win | A series may hold Recipe A steps that change a header and the calls in other files (`series.py`); `struct X;` in a header and the one `#include` that such a step needs (`argmap.py`). | Asked for by lane lap2 (`TrainTrackFile.cpp`, `PathLinks.cpp`, `DMAudio.h`). Refused in the tests: a call left the old way, swapped arguments, another statement, a header that brings a macro, a function or an enumerator of a name in use. |
+| 2026-12-26 18:05 | win | A setting that `config.h` refuses with an `#error` (such as `GTA_PS2` with the sound of the PC) is compared by its text (`settings.py`). A loop may declare its variable in its head when the helper does (`samewords.py`). | Two steps of lane mac were refused although the text of that setting was the same. If the text differs there, the step is still refused. |
+| 2026-12-26 19:36 | win | Recipe A: declarations without names, default values that stay, another class with a function of that name, and callers with a variable that may be unset (`argmap.py`). A round keeps a step whose lane could not know that its code is not identical, if it passes as one that nothing proves (`not-proven-found.csv`). | Asked for by lane lap2. Faults planted for each are refused in the tests. The first two steps kept so are 5c61ebb6c and 020812fb6. |
+| 2026-12-26 19:50 | win | Three more runs, 180 in all: s122 (adrenaline pill, bat), s123 (script commands), s124 (voices and sounds of places). `unproven.py --replayed` takes steps off the not-proven list that newer runs prove. | The original plays each twice the same, and the joined code of round 31 plays the same as the original. Planted faults: 3,876 played, 2,934 noticed; the lines of the other 942 are in `weak-lines.csv`. 274b2bd89 and 38eeb0932 count as replayed now. |

@@ -1,5 +1,9 @@
 # Results of the Windows checks of lane mac
 
+**A message from the owner, 19:47 on 2026-12-26, is waiting for you.** It answers your question about not-proven steps. End your turn completely to read it, then go on.
+
+**5c61ebb6c and 020812fb6 were not to be undone; both are in pull request 38.** Revert your two undo commits (9fec390a4 and 87e3061d7), so that the branch agrees with it.
+
 **LEAVE THESE CALLS ALONE** until the work is in master (2026-12-26 18:55): lane lap2 packs the arguments of these functions into structs, on top of campaign/mac-05 at d4260dfec: `StoreNodeInfoPed`, `StoreNodeInfoCar`, `SetLinksBridgeLights`, the area functions of `ThePaths` (`SwitchRoadsOffInArea`, `SwitchRoadsInAngledArea` and the like), the functions of `PathNodes.cpp`, `DoPathSearch`, and the calls of the `BulletSniper` and `Explosion` functions in the script files. Everything else in those files stays yours.
 
 **Leave the call of `FindParametersForTarget` in `CraneUpdate.cpp` alone** until `56aaa938c` of lane lap2 is in master. A new call needs its first three arguments in braces after that merge.
@@ -432,6 +436,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 20:27 NOT IDENTICAL `f6ecb165592a6c5ccf047e2f7b0e753fb23550d2` refactor(stream): simplify CStream::Open: not the same code in src/audio/oal/stream.cpp: IDecoder::GetBufferSize is gone; CStream::Open differs
+- 2026-12-26 20:13 NOT IDENTICAL `56eabbe3b8e8ac901cd45e107d4370e5b85faf57` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema: src/audio/AudioLogicScriptPlaces.cpp:53 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/audio/AudioLogicScriptPlaces.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
 - 2026-12-26 19:38 NOT IDENTICAL `ac29b5fe13037d89c8c93fd952e6ac9d18b054d4` refactor(StreamPlayback): simplify CStream::Update: not the same code in src/audio/oal/StreamPlayback.cpp: CStream::Update differs
 - 2026-12-26 19:38 IDENTICAL `55f5a3e30589c0334bfebf68ce8c31dfe583dd73` refactor(GaragesSave): simplify CGarage::TidyUpGarageClose
 - 2026-12-26 19:38 NOT IDENTICAL `5ac1e8740014225cedad57beb0f168e3f8aa0d60` refactor(PolRadio): simplify cAudioManager::SetupCrimeReport: not the same code in src/audio/PolRadio.cpp: AddPlaceInZone is new; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is gone

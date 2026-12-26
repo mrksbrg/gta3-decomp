@@ -43,7 +43,8 @@ class Repository(unittest.TestCase):
             remove(path)
         self.addCleanup(shutil.rmtree, self.repo, onerror=writable)
         for p in (mock.patch.object(guard, "REPO", self.repo), mock.patch.object(unproven, "LIST", os.path.join(self.repo, "list.csv")),
-                  mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md"))):
+                  mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md")), mock.patch.object(unproven, "FOUND", os.path.join(self.repo, "found.csv")),
+                  mock.patch.object(unproven, "REPLAYED", os.path.join(self.repo, "replayed.csv"))):
             p.start()
             self.addCleanup(p.stop)
         self.git("init", "-q")
@@ -76,6 +77,36 @@ class TheList(Repository):
     def test_other_evidence_is_not_on_it(self):
         self.commit(NEW, "a step\n\nRecipe: E\nEvidence: replayed lines, 3 changed\nNot proven: x\n")
         self.assertEqual([], unproven.collect(["HEAD"]))
+
+    def test_a_step_whose_lane_could_not_know(self):
+        """It promised the same machine code, and a round found another one."""
+        pending = "a step\n\nRecipe: E\nEvidence: identical code, pending\nLane: mac\n"
+        c = self.commit(NEW, pending)
+        self.assertEqual([], unproven.collect(["HEAD"]))
+        fine = ([], "1 of 3 lines executed by no known run", [])
+        for switch, judged in ((False, fine), (True, (["an unset variable"], "", [])), (True, ([], "why", ["logic.py cannot follow it"]))):
+            with mock.patch.object(unproven, "SWITCH", switch), mock.patch.object(unproven, "judge", lambda *a: judged):
+                self.assertEqual("", unproven.found(c))
+        self.assertEqual({}, unproven.of_rounds())
+        with mock.patch.object(unproven, "judge", lambda *a: fine):
+            self.assertEqual([fine[1]] * 2, [unproven.found(c), unproven.found(c)])
+        (row,) = unproven.collect(["HEAD"])
+        self.assertEqual((c, "mac", fine[1], "1"), tuple(row[k] for k in ("commit", "lane", "why", "without_a_run")))
+        self.assertEqual([], unproven.collect(["HEAD^"]))
+        self.git("revert", "--no-edit", c)
+        self.assertEqual([], unproven.collect(["HEAD"]))
+        for more in ("Evidence: identical code\n", "Evidence: replayed lines, 3 changed\n"):  # its lane had the compiler
+            other = self.commit(NEW, "a step\n\nRecipe: E\n" + more)
+            with mock.patch.object(unproven, "judge", lambda *a: fine):
+                self.assertEqual("", unproven.found(other), more)
+            self.git("revert", "--no-edit", other)
+
+    def test_newer_runs_prove_it(self):
+        c = self.commit(NEW, message())
+        for problems, left in ((["no run is known to execute it"], 1), ([], 0)):
+            with mock.patch.object(replayed, "check", lambda *a: (problems, [], [])):
+                self.assertEqual([] if left else [c], unproven.replay_again(unproven.collect(["HEAD"])))
+            self.assertEqual(left, len(unproven.collect(["HEAD"])))
 
     def test_a_later_step_in_the_way(self):
         self.commit(NEW, message())
@@ -156,7 +187,7 @@ class Judge(unittest.TestCase):
 
 class TheSwitch(unittest.TestCase):
     def test_as_the_owner_left_it(self):
-        self.assertFalse(unproven.SWITCH)  # only the owner changes it, and this line with it
+        self.assertTrue(unproven.SWITCH)  # only the owner changes it, and this line with it
 
 
 class Places(unittest.TestCase):
