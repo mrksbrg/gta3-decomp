@@ -157,3 +157,4 @@ mac-155,src/audio/AudioLogicPedTalkWorker.cpp,smell Code Duplication: switches t
 mac-156,src/audio/AudioLogicPedTalkDistrict.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:00,6f632c9d7a,8.54,4,2026-12-26 21:02,d883b970d2,9.68,kept
 mac-157,src/audio/AudioLogicPedTalkGang.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:02,e6acc24a24,7.81,1,2026-12-26 21:02,976d85023d,7.81,undone
 mac-158,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:03,e3d601b594,9.38,2,2026-12-26 21:04,8c03df2d08,9.09,undone
+mac-159,src/text/Text.cpp,smell Code Duplication,2026-12-27 00:32,68cffece3b,8.79,,,,,open
