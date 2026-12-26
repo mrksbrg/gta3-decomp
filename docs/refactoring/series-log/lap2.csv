@@ -526,4 +526,4 @@ lap2-524,src/peds/PedDamage.cpp,smell smell CPed::InflictDamage has complex cond
 lap2-525,src/entities/PhysicalSimpleCar.cpp,smell smell the friction of two bumping cars stands three times,2026-12-26 03:18,7111634771,8.48,0,2026-12-26 03:18,a8f12a0bac,8.48,undone
 lap2-526,src/weapons/WeaponSpread.cpp,smell smell the shot at a ped is long and nested,2026-12-26 03:19,e249f313a3,8.39,1,2026-12-26 03:19,7bc5a9ec36,8.41,kept
 lap2-527,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is long,2026-12-26 03:19,aafacb9193,8.04,1,2026-12-26 03:20,45db6352fe,8.08,kept
-lap2-528,src/renderer/HudDraw.cpp,smell smell CHud::Draw has complex conditions and is long,2026-12-26 03:23,b5a984158c,6.34,,,,,open
+lap2-528,src/renderer/HudDraw.cpp,smell smell CHud::Draw has complex conditions and is long,2026-12-26 03:23,b5a984158c,6.34,2,2026-12-26 03:24,55f151ea9a,6.62,kept
