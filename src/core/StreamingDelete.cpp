@@ -248,6 +248,22 @@ DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
 	return false;
 }
 
+static bool
+DeleteNotInFrustumRowByRow(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(y = block.ymin; y <= block.ymax; y++){
+		for(x = block.xmin; x != block.xmax; x += block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
+				return true;
+		}
+	}
+	return false;
+}
+
 static void
 DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 {
@@ -290,13 +306,9 @@ DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 		xmin = Min(ix + 2, NUMSECTORS_X - 1);
 		inc = -1;
 	}
-	for(y = ymin; y <= ymax; y++){
-		for(x = xmin; x != xmax; x += inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
-				return;
-		}
-	}
+	if(DeleteNotInFrustumRowByRow({ xmin, xmax, ymin, ymax, inc }, mem))
+		return;
+
 
 	if(CStreaming::RemoveReferencedTxds(mem))
 		return;
