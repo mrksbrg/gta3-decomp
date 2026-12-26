@@ -356,20 +356,14 @@ int8 cSampleManager::SetCurrent3DProvider(uint8 nProvider)
 		return curprovider;
 }
 
-static bool8
-_ResolveLink(char const *path, char *out)
-{
 #ifdef _WIN32
-	size_t len = strlen(path);
-	if (len < 4 || strcmp(&path[len - 4], ".lnk") != 0)
-		return FALSE;
-		
+static bool8
+FindTargetOfLink(char const *path, char *out)
+{
 	IShellLink* psl;
 	WIN32_FIND_DATA fd;
 	char filepath[MAX_PATH];
-	
-	CoInitialize(NULL);
-									   
+
 	if (SUCCEEDED( CoCreateInstance(CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, IID_IShellLink, (LPVOID*)&psl ) ))
 	{
 		IPersistFile *ppf;
@@ -406,6 +400,23 @@ _ResolveLink(char const *path, char *out)
 		}
 		psl->Release();
 	}
+
+	return FALSE;
+}
+#endif
+
+static bool8
+_ResolveLink(char const *path, char *out)
+{
+#ifdef _WIN32
+	size_t len = strlen(path);
+	if (len < 4 || strcmp(&path[len - 4], ".lnk") != 0)
+		return FALSE;
+		
+	CoInitialize(NULL);
+									   
+	if (FindTargetOfLink(path, out))
+		return TRUE;
 	
 	return FALSE;
 #else
