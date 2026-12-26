@@ -1,9 +1,25 @@
 # Results of the checks of lane lap2
 
+**RELAXED RULE, IN FORCE** since campaign/win-01 7012b2087 (2026-12-26): a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is right. PLAYBOOK, *Not proven*.
+
+- **How:** take `tools/`, `docs/refactoring/` and the driver from campaign/win-01 at that commit or newer, as files. Use `step.py` as before. It tries all other evidence first; if there is none it writes a line `Not-proven: ...` into the commit. Where it asks for it, read old and new beside each other and give the reason with `--read-by-eye "..."`.
+- **What stays:** the build, all replays before the merge, the other settings of the `#if`s, one recipe on one function per commit, a better score, `guard.py`, `logic.py`, the order of calls and random numbers. A variable that may be read before it is set still needs identical code.
+- **Never covered:** files that the played build leaves empty, never-compiled code, Recipe H.
+- Prefer proof where it is easy; proven steps first in every file. Begin with `only-arguments.csv` and the paused lists.
+- **The words are checked now**, `samewords.py`, since campaign/win-01 929e60f4a: take the tools again. Where `logic.py` cannot follow a step, the names, constants, numbers, texts, operators, loops and jumps have to be the old ones in the old order, with the new helpers written out at their calls. What was swapped is named, and the step is refused. Run `python tools/refactoring/samewords.py COMMIT` on not-proven steps that you made before it.
+- Nothing notices a fault in such a step, so read each diff twice.
+
 **Moved to lane lap1 on 2026-12-24:** `src/vehicles/HandlingMgr.cpp`. Push or drop uncommitted work in it first, and change nothing in it afterwards.
 
 ## Rounds, newest first
 
+- 2026-12-26 19:36 READY: One pull request may hold everything up to these two commits; the two steps marked NOT PROVEN in mac-results.md are part of it
+- 2026-12-26 19:29 PASSED: campaign/mac-05 at d4260dfec8 and campaign/lap2-25 at ad5f3fc364, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 41ffde2cf2d74f2a2bf9d1f37b5b8716337a8ee3
+- 2026-12-26 18:46 READY: campaign/lap2-24 at daf10e3d5830 has passed all checks and 177 of 177 runs together with campaign/mac-05 at efb6f1fbf. No pull request yet: one after the next round is to hold everything.
+- 2026-12-26 18:46 TOOLS, take them from campaign/win-01 (0c0be398d): 1. a series may hold Recipe A steps that change the declaration in a header and the calls in other files (`TrainTrackFile.cpp`, `PathLinks.cpp`); each is proven by itself, `close` judges and undoes them together. 2. A header may name a struct with `struct CollisionNoise;`, and a .cpp file may add the one `#include` that defines it (`DMAudio.h`); PLAYBOOK, "Series".
+- 2026-12-26 18:44 PASSED: campaign/mac-05 at efb6f1fbff and campaign/lap2-24 at daf10e3d58, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 425b9554b01d529fdb0ee33c95a663821dda357e
+- 2026-12-26 17:08 TOOLS, your first three wishes are in: `same_place` over all files of a step, heads over two lines, the line of the call of a new helper. An `#include` in a header is being looked at next, then `reach.py` after a series that changed every line.
+- 2026-12-26 17:08 Next round: campaign/lap2-24 at daf10e3d5830. Recipe A in a series (header and calls in other files) comes after it.
 - 2026-12-26 16:31 READY for a pull request: campaign/lap2-23 at 28d07072bf2c. All steps pass the text and code checks, 177 of 177 runs together with campaign/mac-05 at 4359fdbc10 and master 5be1eec13b, and with every other setting of the `#if`s 88 compilations, none broken.
 - 2026-12-26 16:28 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-23 at 28d07072bf, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 3139215c08ac88304f09a0199da2a70826913d8d
 - 2026-12-26 16:03 RUN AND TOOLS, take them from campaign/win-01: `alight` is s121, recorded twice with the original game, and the coverage maps have it (`PedStartExitCar.cpp` 35 more places, `PedLineUp.cpp` 3, `PedInCar.cpp` 2, `PedProcess.cpp` 1, `CarDoorAnim.cpp` 1 place and 2 more ways through its conditions). Its three faults that did not show are in `weak-lines.csv`. A text in quotes may be a packed value of a `const char *` field; tried on the two calls of `ReadAndInterpretTrackFile`. `reach.py` tells the two `MarkTarget` apart. `replayed.py` accepts a new struct in a header that callers in other files fill in, if its name is new everywhere and it is used only in these calls and as a parameter; tried on a struct in `Train.h`, not yet on `CollisionNoise`.
@@ -308,3 +324,5 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..2ef3252887faf88035ef66d109d490bee660b595` | 131 commits | all 176 runs, merged with 263a14f041 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..2ef3252887faf88035ef66d109d490bee660b595` | 131 commits | all 176 runs, merged with 4359fdbc10 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..28d07072bf2c524e46914381e2ab81bbe6ab5353` | 201 commits | all 177 runs, merged with 4359fdbc10 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..daf10e3d5830b884500231a0398763bb03e07aa2` | 237 commits | all 177 runs, merged with efb6f1fbff | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..ad5f3fc364a1ae569d1e3e75e845de7c07faf698` | 292 commits | all 177 runs, merged with d4260dfec8 | passed |

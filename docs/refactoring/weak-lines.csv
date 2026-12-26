@@ -55,3 +55,946 @@ src/renderer/HudDraw.cpp,FadeOutBigMessage,BigMessageInUse[0] = 120.0f;,s120,,c0
 src/peds/PedStartExitCar.cpp,AbandonCarAsDriver,veh->SetStatus(STATUS_ABANDONED);,s121,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,a car whose driver gets out is abandoned; in the runs it is that already,
 src/peds/PedStartExitCar.cpp,ChooseMovementAfterExit,ped->m_nPrevMoveState = PEDMOVE_RUN;,s121,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,the last movement of a pedestrian who flees out of a car,
 src/peds/PedStartExitCar.cpp,ChooseMovementAfterExit,ped->SetMoveState(PEDMOVE_SPRINT);,s121,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,the movement of a pedestrian who flees out of a car,
+src/audio/AudioLogic.cpp,cAudioManager::SetMissionAudioLocation,if (m_bIsInitialised) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::SetMissionAudioLocation,m_bIsMissionAudio2D = FALSE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::SetMissionAudioLocation,"m_vecMissionAudioPosition = CVector(x, y, z);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cPedComments::Process,AudioManager.m_sQueueSample.m_bReflections = FALSE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/DMAudio.cpp,cDMAudio::SetMissionAudioLocation,"AudioManager.SetMissionAudioLocation(x, y, z);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/MusicManager.cpp,cMusicManager::ServiceFrontEndMode,} else if (bHasStarted) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/CarCtrl.cpp,CCarCtrl::SteerAICarWithPhysics,if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/CarCtrl.cpp,CCarCtrl::SteerAICarWithPhysics,pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Garages.cpp,CGarage::Update,if (m_bDeactivated && m_eGarageState == GS_FULLYCLOSED),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Garages.cpp,CGarages::ActivateGarage,aGarages[garage].m_eGarageState = GS_OPENING;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Garages.cpp,CGarages::HasCarBeenCrushed,return CrushedCarId == handle;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Garages.cpp,CGarages::HasImportExportGarageCollectedThisCar,return CarTypesCollected[GetCarsCollectedIndexForGarageType(aGarages[garage].m_eGarageType)] & (BIT(car));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Garages.cpp,CGarages::HasThisCarBeenCollected,return aGarages[garage].m_bCollectedCarsState & BIT(id);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Garages.cpp,CGarages::IsGarageOpen,return aGarages[garage].IsOpen();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Garages.cpp,CGarages::IsThisCarWithinGarageArea,"return aGarages[garage].IsEntityEntirelyInside3D(pCar, 0.0f);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/OnscreenTimer.cpp,COnscreenTimer::AddCounter,m_sEntries[i].m_aCounterText[0] = '\0';,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacement,dir.Normalise();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacement,dir.z = 0.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacement,return 0.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,"float angle = DotProduct2D(dir, targetDir);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,float bestDot = towards ? -2.0f : 2.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,int bestNode = ConnectedNode(m_pathNodes[nodeId].firstLink);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,return 0.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,targetDir.Normalise();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,dir.Normalise();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,dir.z = 0.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,dir.Normalise();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/PathFind.cpp,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,dir.z = 0.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/PathFind.cpp,CPathFind::SwitchRoadsInAngledArea,if(type != 0){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Pickups.cpp,CPacManPickups::GenerateOnePMPickUp,aPMPickUps[0].m_eType = PACMAN_RACE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GenerateOnePMPickUp,aPMPickUps[0].m_vecPosn = pos;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GenerateOnePMPickUp,bPMActive = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,CWorld::Add(obj);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,aPMPickUps[i].m_vecPosn = newPos;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,bPMActive = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,if (obj != nil) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,newPos.z = 0.7f + colPoint.point.z;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,newPos.z = 1000.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,obj->GetMatrix().UpdateRW();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,obj->ObjectCreatedBy = MISSION_OBJECT;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,"obj->SetOrientation(0.0f, 0.0f, -HALFPI);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,obj->SetPosition(aPMPickUps[i].m_vecPosn);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,obj->UpdateRwFrame();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,obj->bAffectedByGravity = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,obj->bExplosionProof = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,obj->bIsPickup = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,obj->bUsesCollision = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUps,uint16 nRand = CGeneral::GetRandomNumber();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,CWorld::Add(obj);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,aPMPickUps[i].m_pObject = nil;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,assert(pPos != nil);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,bPMActive = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,if (obj != nil) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,int i = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,obj->GetMatrix().UpdateRW();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,obj->ObjectCreatedBy = MISSION_OBJECT;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,"obj->SetOrientation(0.0f, 0.0f, -HALFPI);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,obj->SetPosition(aPMPickUps[i].m_vecPosn);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,obj->UpdateRwFrame();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,obj->bAffectedByGravity = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,obj->bExplosionProof = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,obj->bIsPickup = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::GeneratePMPickUpsForRace,obj->bUsesCollision = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::QueryPowerPillsCarriedByPlayer,return FindPlayerVehicle()->m_nPacManPickupsCarried;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Pickups.cpp,CPacManPickups::QueryPowerPillsEatenInRace,return PillsEatenInRace;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Pickups.cpp,CPacManPickups::ResetPowerPillsEatenInRace,PillsEatenInRace = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::StartPacManRace,PillsEatenInRace = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::StartPacManRecord,CollectGameState = 20;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::StartPacManRecord,LastPickUpCoors = FindPlayerCoors();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::Update,LastPickUpCoors = FindPlayerCoors();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPacManPickups::Update,"if (Distance(FindPlayerCoors(), LastPickUpCoors) > 30.0f) {",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Pickups.cpp,CPickups::GenerateNewOne,aPickUps[slot].m_eType = PICKUP_MINE_INACTIVE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPickups::RemovePickUp,aPickUps[index].m_bRemoved = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Pickups.cpp,CPickups::RemovePickUp,aPickUps[index].m_pObject = nil;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Script.cpp,CRunningScript::CollectNextParameterWithoutIncreasingPC,return m_anLocalVariables[CTheScripts::Read2BytesFromScript(pIp)];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,"CTheScripts::ClearSpaceForMissionEntity(pos, ped->m_pMyVehicle);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,if (ped->m_pMyVehicle->IsBoat()),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,UpdateCompareFlag(*(float*)&ScriptParams[0] >= *(float*)ptr);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,UpdateCompareFlag(*(float*)ptr1 >= *(float*)ptr2);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,UpdateCompareFlag(*ptr1 >= *ptr2);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,ped->m_pMyVehicle->Teleport(pos);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,UpdateCompareFlag(*(float*)&ScriptParams[0] > *(float*)ptr);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,UpdateCompareFlag(*(float*)ptr1 > *(float*)ptr2);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands0To99,UpdateCompareFlag(ScriptParams[0] >= *ptr);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::ClearSpaceForMissionEntity(pos, boat);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,CTheScripts::DbgFlag = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,CWorld::Add(boat);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,UpdateCompareFlag(false);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,boat->AutoPilot.m_nCarMission = MISSION_NONE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,boat->AutoPilot.m_nCruiseSpeed = boat->AutoPilot.m_fMaxTrafficSpeed = 20.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,boat->SetPosition(pos);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,boat->SetStatus(STATUS_ABANDONED);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,boat->bIsLocked = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,car->AutoPilot.m_nCarMission = (uint8)ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,car->AutoPilot.m_nCarMission = MISSION_CRUISE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,car->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,car->SetIsStatic(false);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,if (car->IsBoat()) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,if (ped->m_nPedType == PEDTYPE_COP && ped->m_pMyVehicle->IsLawEnforcementVehicle()),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,if (ped->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,int8 path = ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"path = CGeneral::GetRandomNumberInRange(0, 8);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->SetFollowPath(pos);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->SetWanderPath(path);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->m_pMyVehicle->ChangeLawEnforcerState(0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->m_pMyVehicle->RemoveDriver();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->m_pMyVehicle->RemovePassenger(ped);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->m_pMyVehicle->SetStatus(STATUS_ABANDONED);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,pos.z += boat->GetDistanceFromCentreOfMassToBaseOfModel();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::DrawDebugSquare(x1, y1, x2, y2);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, x1, y1, x2, y2, MAP_Z_LOW_LIMIT);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,float x1 = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,float y1 = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,float y2 = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,ped->ClearAll();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::ClearSpaceForMissionEntity(pos, ped);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::ClearSpaceForMissionEntity(pos, vehicle);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::DrawDebugSquare(x1, y1, x2, y2);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,car->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"car->AutoPilot.m_nCruiseSpeed = Max(6, car->AutoPilot.m_nCruiseSpeed);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,car->bEngineOn = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,float z1 = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,if (m_bIsMissionScript),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"CTheScripts::ClearSpaceForMissionEntity(pos, car);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,car->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,car->bEngineOn = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,vehicle = ped->m_pMyVehicle;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,if (pos.z <= MAP_Z_LOW_LIMIT),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,4
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,4
+src/control/Script.cpp,CRunningScript::ProcessCommands100To199,vehicle = ped->m_pMyVehicle;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,4
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,AudioManager.PlayerJustLeftCar();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,"CTheScripts::ClearSpaceForMissionEntity(pos, pObj);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,"CTheScripts::ClearSpaceForMissionEntity(pos, pPlayer->m_pPed);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,"CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_OBJECT);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,CVehicle* pCurrent = nil;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,CWorld::Players[ScriptParams[0]].m_pPed->SetWantedLevelNoDrop(ScriptParams[1]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,if (pPlayer->m_pPed->m_pMyVehicle->bIsBus),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,pObj->GetMatrix().UpdateRW();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,pObj->UpdateRwFrame();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,pPlayer->m_pPed->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pPlayer->m_pPed->GetWeapon()->m_eWeaponType)->m_nModelId);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,pPlayer->m_pPed->bRenderPedInCar = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,pPlayer->m_pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,pPlayer->m_pPed->m_pVehicleAnim->blendDelta = -1000.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,int handle = CPools::GetVehiclePool()->GetIndex(pCurrent);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script.cpp,CRunningScript::ProcessCommands200To299,if (m_bIsMissionScript),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,CVehicle* pv = CPools::GetVehiclePool()->GetAt(id);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,if (!pv),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,if (index >= MAX_STUCK_CAR_CHECKS),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,index++;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,int index = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,m_sCars[index].m_bStuck = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,m_sCars[index].m_fRadius = radius;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,m_sCars[index].m_nLastCheck = CTimer::GetTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,m_sCars[index].m_nStuckTime = time;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,m_sCars[index].m_nVehicleIndex = id;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CStuckCarCheck::AddCarToCheck,m_sCars[index].m_vecPos = pv->GetPosition();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CStuckCarCheck::HasCarBeenStuckForAWhile,if (m_sCars[i].m_nVehicleIndex == id),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CStuckCarCheck::HasCarBeenStuckForAWhile,return m_sCars[i].m_bStuck;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Script.cpp,CStuckCarCheck::RemoveCarFromCheck,if (m_sCars[i].m_nVehicleIndex == id){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CStuckCarCheck::RemoveCarFromCheck,m_sCars[i].Reset();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CUpsideDownCarCheck::AddCarToCheck,if (index >= MAX_UPSIDEDOWN_CAR_CHECKS),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CUpsideDownCarCheck::AddCarToCheck,index++;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CUpsideDownCarCheck::AddCarToCheck,m_sCars[index].m_nUpsideDownTimer = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CUpsideDownCarCheck::AddCarToCheck,m_sCars[index].m_nVehicleIndex = id;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CUpsideDownCarCheck::AddCarToCheck,uint16 index = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script.cpp,CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile,if (m_sCars[i].m_nVehicleIndex == id),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile,return m_sCars[i].m_nUpsideDownTimer > UPSIDEDOWN_TIMER_THRESHOLD;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Script.cpp,CUpsideDownCarCheck::RemoveCarFromCheck,if (m_sCars[i].m_nVehicleIndex == id){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script.cpp,CUpsideDownCarCheck::RemoveCarFromCheck,m_sCars[i].m_nUpsideDownTimer = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script.cpp,CUpsideDownCarCheck::RemoveCarFromCheck,m_sCars[i].m_nVehicleIndex = -1;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"CPad::GetPad(ScriptParams[0])->StartShake(ScriptParams[1], ScriptParams[2]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"CTheScripts::DrawDebugSquare(x1, y1, x2, y2);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,CTimer::SetTimeScale(*(float*)&ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"CUserDisplay::OnscnTimer.AddCounter(counter, ScriptParams[0], nil);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"DMAudio.PlayFrontEndSound(SOUND_EVIDENCE_PICKUP, 0);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"DMAudio.PlayFrontEndSound(SOUND_UNLOAD_GOLD, 0);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"TheCamera.TakeControl(nil, ScriptParams[1], ScriptParams[2], CAMCONTROL_SCRIPT);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"TheCamera.TakeControl(pVehicle, ScriptParams[1], ScriptParams[2], CAMCONTROL_SCRIPT);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"UpdateCompareFlag(CTheZones::PointLiesWithinZone(&pos, CTheZones::GetZone(zone)));",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,pCarGen->SetUsesRemaining(ScriptParams[1]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,pVehicle->m_nDoorLock = (eCarLock)ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,}else if (ScriptParams[1] <= 100){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,UpdateCompareFlag(pEntityToTest->GetHasCollidedWith(pObject));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,if (pos.z <= MAP_Z_LOW_LIMIT),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,int zone = CTheZones::FindZoneByLabelAndReturnIndex(label);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"CRadar::ChangeBlipScale(handle, 3);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"CRadar::ChangeBlipScale(handle, 3);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,4
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,4
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,"CTheScripts::ReadTextLabelFromScript(&m_nIp, label);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,4
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,7
+src/control/Script2.cpp,CRunningScript::ProcessCommands300To399,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,8
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,CCarCtrl::CarDensityMultiplier = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"CCranes::DeActivateCrane(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,CTheScripts::CleanUpThisObject(pObject);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"CTheScripts::ClearSpaceForMissionEntity(pos, pObject);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,CTheScripts::UpsideDownCars.AddCarToCheck(ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,CTheScripts::UpsideDownCars.RemoveCarFromCheck(ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,CWeather::ForceWeather(ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,ScriptParams[0] = pPed->m_pWanted->GetWantedLevel();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, false);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float infX = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float infY = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float supX = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float supY = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (infY > supY){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (infZ > supZ){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,infX = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,infY = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed = new CEmergencyPed(ScriptParams[2]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(pPed->m_weapons[pPed->m_currentWeapon].m_eWeaponType)->m_nModelId);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->SetCurrentWeapon(i);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"pPed->SetObjective(OBJECTIVE_DESTROY_CAR, pVehicle);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->m_nSelectedWepSlot = i;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->m_pMyVehicle->RegisterReference((CEntity**)&pPed->m_pMyVehicle);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pVehicle->SetStatus(STATUS_PHYSICS);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,supX = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float infX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float infY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float infZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float supZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (infX > supX) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (infX > supX){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (infY > supY) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (pPed->bInVehicle),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,infZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->SetPedState(PED_DRIVING);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pos = pVehicle->GetPosition();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,supX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,supY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,supZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,10
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,11
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,12
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,13
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,14
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,15
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,18
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,19
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CAR);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,heading -= TWOPI;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (infX > supX){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, pTarget);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, pTarget);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,"pPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pTarget);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->SetPedState(PED_DRIVING);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pos = pVehicle->GetPosition();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,20
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,21
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float supX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,float supY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (infX > supX) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (m_bIsMissionScript),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,infX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,infY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,if (infY > supY) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,4
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,4
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,5
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,6
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,7
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,8
+src/control/Script2.cpp,CRunningScript::ProcessCommands400To499,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,9
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,"CPowerPoints::GenerateNewOne(f1, f2, f3, f4, f5, f6, *(uint8*)&ScriptParams[6]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,"CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_NONE);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,f1 = f4;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,f2 = f5;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,f3 = f6;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,f4 = temp;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,f5 = temp;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,f6 = temp;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,float f2 = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,float f3 = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,float f4 = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,float f5 = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,float f6 = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,if (f1 > f4) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,if (f2 > f5) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,if (f3 > f6) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,temp = f1;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,temp = f2;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,temp = f3;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,"CollectParameters(&m_nIp, 7);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands500To599,"CollectParameters(&m_nIp, 1);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,29
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,CWorld::Players[CWorld::PlayerInFocus].m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,UpdateCompareFlag(mi == MI_TAXI || mi == MI_CABBIE || mi == MI_BORGNINE);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,if (ScriptParams[1] != 0),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,int mi = pVehicle->GetModelIndex();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,m_bSkipWakeTime = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,m_nWakeTime = CTimer::GetTimeInMilliseconds() + ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,pVehicle->bBulletProof = (ScriptParams[1] != 0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,pVehicle->bCollisionProof = (ScriptParams[4] != 0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,pVehicle->bExplosionProof = (ScriptParams[3] != 0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,pVehicle->bFireProof = (ScriptParams[2] != 0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,pVehicle->bMeleeProof = (ScriptParams[5] != 0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,"CRadar::SetBlipSprite(id, ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,"CRadar::SetBlipSprite(id, ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,pPed->bRespondsToThreats = (ScriptParams[1] != 0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,"CRadar::SetBlipSprite(id, ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,"float radius = Max(pos.x - infX, pos.y - infY);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,4
+src/control/Script3.cpp,CRunningScript::ProcessCommands600To699,if (infX > supX) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,4
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"CMessages::AddMessageWithNumber(text, ScriptParams[6], ScriptParams[7], ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3], ScriptParams[4], ScriptParams[5]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CPacManPickups::GenerateOnePMPickUp(pos);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CPacManPickups::ResetPowerPillsCarriedByPlayer();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CPacManPickups::ResetPowerPillsEatenInRace();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CPacManPickups::StartPacManRecord();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CPickups::GetActualPickupIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &pos.z, false);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,ScriptParams[0] = CPacManPickups::QueryPowerPillsCarriedByPlayer();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,ScriptParams[0] = CPacManPickups::QueryPowerPillsEatenInRace();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,UpdateCompareFlag(ScriptParams[1] == pPed->GetModelIndex());,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,UpdateCompareFlag(pPed && pPed->m_lastWepDam == ScriptParams[1]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,UpdateCompareFlag(pVehicle && pVehicle->bIsInWater);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,UpdateCompareFlag(pVehicle->m_currentColour2 == ScriptParams[1]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float x2 = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float y1 = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float y2 = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (!pVehicle),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pos, false))",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,infX = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,int nZone = CTheZones::FindZoneByLabelAndReturnIndex(zone);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pBoat->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pBoat->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pBoat->AutoPilot.m_nCarMission = MISSION_NONE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pBoat->AutoPilot.m_nCruiseSpeed = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pBoat->AutoPilot.m_nCruiseSpeed = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pBoat->bEngineOn = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pPed->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ACCURATE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"pVehicle->AutoPilot.m_nCruiseSpeed = Max(6, pVehicle->AutoPilot.m_nCruiseSpeed);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pVehicle->SetStatus(STATUS_PHYSICS);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pVehicle->bEngineOn = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,supX = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CPed* pPed = CPools::GetPedPool()->GetSlot(i);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"CTheScripts::DrawDebugSquare(x1, y1, x2, y2);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float infY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float infZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float supX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float supZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (!ThisIsAValidRandomPed(pPed->m_nPedType)),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (!pPed->IsPedInControl()),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed)),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (infX > supX) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (infY > supY) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (infZ > supZ) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->bFadeOut),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->bIsLeader || pPed->m_leader),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->bRemoveFromWorld),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pos.z - PED_FIND_Z_OFFSET > pPed->GetPosition().z),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,infX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,infY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,infZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,int i = CPools::GetPedPool()->GetSize();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pBoat->SetStatus(STATUS_PHYSICS);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,supX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,supY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,supZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,10
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,13
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,13
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CPed* pPed = CPools::GetPedPool()->GetSlot(i);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"CTheScripts::DrawDebugSquare(x1, y1, x2, y2);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,UpdateCompareFlag(ScriptParams[1] == pPed->m_weapons[pPed->m_currentWeapon].m_eWeaponType);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float infX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float infY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float infZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float supX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float supY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,float supZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (!ThisIsAValidRandomPed(pPed->m_nPedType)),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (!pPed->IsPedInControl()),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (infX > supX) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (infY > supY) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (infZ > supZ) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->CharCreatedBy != RANDOM_CHAR),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->bFadeOut),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->bIsLeader || pPed->m_leader),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pPed->bRemoveFromWorld),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,infX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,infY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,infZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,int i = CPools::GetPedPool()->GetSize();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,pBoat->SetStatus(STATUS_PHYSICS);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,supX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,supY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (!pPed),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,3
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (infX > supX) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,3
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pos.z <= MAP_Z_LOW_LIMIT),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,4
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,4
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pos.z <= MAP_Z_LOW_LIMIT),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,5
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,5
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,6
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,if (pos.z <= MAP_Z_LOW_LIMIT),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,7
+src/control/Script3.cpp,CRunningScript::ProcessCommands700To799,CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,9
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CHeli::MakeCatalinaHeliFlyAway();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CMessages::ClearThisBigPrint(text);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CPopulation::m_AllRandomPedsThisType = ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"CRadar::ChangeBlipScale(handle, 3);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"CRadar::SetBlipSprite(handle, ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"CTheScripts::ClearSpaceForMissionEntity(pos, car);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CTheScripts::GetActualScriptSphereIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].m_nTextureId = -1;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"CTheScripts::StuckCars.AddCarToCheck(ScriptParams[0], *(float*)&ScriptParams[1], ScriptParams[2]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CTheScripts::StuckCars.RemoveCarFromCheck(ScriptParams[0]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"CUserDisplay::OnscnTimer.AddClock(var, onscreen_str);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"CUserDisplay::OnscnTimer.AddCounter(var, ScriptParams[0], onscreen_str);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CUserDisplay::OnscnTimer.m_bDisabled = ScriptParams[0] != 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[2]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"CWorld::ClearCarsFromArea(infX, infY, infZ, supX, supY, supZ);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, radius, true, &total, 16, apEntities);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"DMAudio.SetMissionAudioLocation(pos.x, pos.y, pos.z);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,UpdateCompareFlag(CGarages::IsGarageClosed(ScriptParams[0]));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,UpdateCompareFlag(CGarages::IsGarageOpen(ScriptParams[0]));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,UpdateCompareFlag(CHeli::HasCatalinaBeenShotDown());,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,UpdateCompareFlag(CTheScripts::StuckCars.HasCarBeenStuckForAWhile(ScriptParams[0]));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,UpdateCompareFlag(gPhoneInfo.IsMessageBeingDisplayed(ScriptParams[0]));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,car->AutoPilot.m_nCarMission = MISSION_NONE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,car->AutoPilot.m_nCurrentLane = car->AutoPilot.m_nNextLane = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,car->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,car->AutoPilot.m_nTempAction = TEMPACT_NONE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,car->bIsLocked = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float infX = *(float*)&ScriptParams[0] - *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float infX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float infY = *(float*)&ScriptParams[1] - *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float infY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float infZ = *(float*)&ScriptParams[2] - *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float infZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float supX = *(float*)&ScriptParams[0] + *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float supX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float supY = *(float*)&ScriptParams[1] + *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float supY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float supZ = *(float*)&ScriptParams[2] + *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float supZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float x1 = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float x2 = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float y1 = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float y2 = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float z1 = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float z2 = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], text1, text2, text3, text4, text5, nil);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"gPhoneInfo.SetPhoneMessage_Repeatedly(ScriptParams[0], text1, text2, text3, text4, text5, nil);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,index = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,infX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,infZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,int mi1 = ScriptParams[4] >= 0 ? ScriptParams[4] : CTheScripts::UsedObjectArray[-ScriptParams[4]].index;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,int mi2 = ScriptParams[5] >= 0 ? ScriptParams[5] : CTheScripts::UsedObjectArray[-ScriptParams[5]].index;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,pObject->SetMoveSpeed(pObject->GetMoveSpeed() + METERS_PER_SECOND_TO_GAME_SPEED * *(CVector*)&ScriptParams[1]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,supX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,supY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,supZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,tmp = CParticleObject::pFarListHead;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,if (pos.z <= MAP_Z_LOW_LIMIT),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"strncpy(onscreen_str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,uint16 var = CTheScripts::Read2BytesFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text1 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text2 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text3 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text4 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text5 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CParticleObject* next = tmp->m_pNext;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,float radius = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,if (infX > supX) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,if (infY > supY) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,if (infZ > supZ) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"strncpy(onscreen_str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,tmp->RemoveObject();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text1 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text2 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text3 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,wchar* text4 = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,4
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,if (pos.z <= MAP_Z_LOW_LIMIT),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,5
+src/control/Script4.cpp,CRunningScript::ProcessCommands900To999,"pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,5
+src/control/Script4.cpp,CTheScripts::AddScriptSphere,ScriptSphereArray[i].m_Id = id;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CTheScripts::AddScriptSphere,ScriptSphereArray[i].m_bInUse = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CTheScripts::AddScriptSphere,ScriptSphereArray[i].m_fRadius = radius;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CTheScripts::AddScriptSphere,ScriptSphereArray[i].m_vecCenter = pos;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script4.cpp,CTheScripts::AddScriptSphere,int16 i = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script4.cpp,CTheScripts::GetActualScriptSphereIndex,return array_idx;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/control/Script4.cpp,CTheScripts::RemoveScriptSphere,ScriptSphereArray[index].m_Id = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::CarInAreaCheckCommand,b3D = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::CarInAreaCheckCommand,decided = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::CarInAreaCheckCommand,result = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script5.cpp,CRunningScript::LocateCarCommand,result = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script5.cpp,CRunningScript::LocateCharCharCommand,"CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dX, b3D ? Z : MAP_Z_LOW_LIMIT);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::LocateCharObjectCommand,dZ = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::LocateCharObjectCommand,if (b3D) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script5.cpp,CRunningScript::LocatePlayerCarCommand,b3D = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::LocatePlayerCarCommand,result = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::LocateSniperBulletCommand,dX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::LocateSniperBulletCommand,dZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CRunningScript::PlayerInAngledAreaCheckCommand,result = pPlayerInfo->m_pPed->bInVehicle;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CTheScripts::HighlightImportantAngledArea,X = (x3 + x4) / 2;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script5.cpp,CTheScripts::HighlightImportantAngledArea,"infX = Min(infX, X);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script5.cpp,CTheScripts::HighlightImportantAngledArea,"infY = Min(infY, Y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script5.cpp,CTheScripts::HighlightImportantAngledArea,"infX = Min(infX, X);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script5.cpp,CTheScripts::HighlightImportantAngledArea,"supX = Max(supX, X);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script5.cpp,CTheScripts::HighlightImportantAngledArea,"supX = Max(supX, X);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script5.cpp,CTheScripts::HighlightImportantAngledArea,"supY = Max(supY, Y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,CCarCtrl::bCarsGeneratedAroundCamera = (ScriptParams[0] != 0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,CCredits::Stop();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,"CGangs::SetGangPedModelOverride(ScriptParams[0], ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,"CPedType::RemoveThreat(ScriptParams[0], ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,CRestart::OverrideHospitalLevel = ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,CRestart::OverridePoliceStationLevel = ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,CRestart::bFadeInAfterNextArrest = !!ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,CRestart::bFadeInAfterNextDeath = !!ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,CSpecialParticleStuff::StartBoatFoamAnimation();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,"CWorld::ClearPedsFromArea(infX, infY, infZ, supX, supY, supZ);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,"CWorld::ExtinguishAllCarFiresInArea(FindPlayerCoors(), 4000.0f);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,CWorld::Players[CWorld::PlayerInFocus].BlowUpRCBuggy();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,DMAudio.ClearMissionAudio();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,UpdateCompareFlag(CCredits::AreCreditsDone());,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,UpdateCompareFlag(CGame::frenchGame);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,"UpdateCompareFlag(CPedType::IsThreat(ScriptParams[0], ScriptParams[1]));",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,UpdateCompareFlag(ScriptParams[1] < pVehicle->m_nNumMaxPassengers && pVehicle->pPassengers[ScriptParams[1]] == nil);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,UpdateCompareFlag(false);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,"gFireManager.SetScriptFireAudio(ScriptParams[0], !!ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pPed->Say(SOUND_AMMUNATION_WELCOME_3);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pPed->bNoCriticalHits = (ScriptParams[0] == 0);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pPed->m_nZoneLevel = LEVEL_GENERIC;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pPed->m_pNextPathNode = nil;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pPlayerInfo->m_nNextSexMoneyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pPlayerInfo->m_pHooker = (CCivilianPed*)pHooker;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pVehicle->ExtinguishCarFire();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pVehicle->bCanBeDamaged = ScriptParams[1] != 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pVehicle->bGunSwitchedOff = !ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pVehicle->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pVehicle->GetPosition());,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pVehicle->m_nZoneLevel = LEVEL_GENERIC;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,ScriptParams[0] = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float infY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float infZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float supX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float supY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float supZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float infX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float infY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float infZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float supX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float supY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,float supZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,if (ScriptParams[1]),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,if (infX > supX) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,if (infY > supY) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,if (infZ > supZ) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,infX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,infY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,infZ = *(float*)&ScriptParams[5];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,supX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,supY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1000To1099,supZ = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CEntity* pClosestEntity = nil;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CGame::currLevel = (eLevelName)ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_CAMERA);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CPed::nEnterCarRangeMultiplier = (float)ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CPed::nEnterCarRangeMultiplier = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,"CPhysical::PlacePhysicalRelativeToOtherPhysical(pTarget, pObject, offset);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CRunningScript* pNext = pScript->next;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CRunningScript* pScript = CTheScripts::pActiveScripts;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CTheScripts::FailCurrentMission = 2;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CTimer::Stop();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CWorld::Remove(pObject);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,"TheCamera.SetParametersForScriptInterpolation(*(float*)&ScriptParams[0], 50.0f - *(float*)&ScriptParams[0], ScriptParams[1]);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,UpdateCompareFlag(pPed->bInVehicle && pPed->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,UpdateCompareFlag(pPed->bInVehicle&& pPed->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,can = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float x1 = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float x2 = *(float*)&ScriptParams[2];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float y1 = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float y2 = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,int pedtype = ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pObject->GetMatrix().UpdateRW();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pObject->ObjectCreatedBy = MISSION_OBJECT;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pObject->UpdateRwFrame();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pVehicle->AutoPilot.m_bStayInFastLane = !ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pVehicle->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pVehicle->GetPosition());,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pVehicle->pDriver->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,"pVehicle->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, pVehicle);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pVehicle->pPassengers[i]->bScriptObjectiveCompleted = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CEntity* pTarget = pPed->m_pPointGunAt;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CPed* pPed = CPools::GetPedPool()->GetSlot(i);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtX = *(float*)&ScriptParams[0];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtY = *(float*)&ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float destX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float destY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float dist = (apEntities[i]->GetPosition() - pos).Magnitude();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float min_dist = 2.0f * range;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed)),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->CharCreatedBy != RANDOM_CHAR),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->bFadeOut),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->bIsLeader || pPed->m_leader),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->bRemoveFromWorld),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->m_nPedType != PEDTYPE_COP),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pos.z - PED_FIND_Z_OFFSET > pPed->GetPosition().z),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,int i = CPools::GetPedPool()->GetSize();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,min_dist = dist;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,1
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CEntity* pTarget = pPed->m_pPointGunAt;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CPed* pPed = CPools::GetPedPool()->GetSlot(i);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,"CTheScripts::ReadTextLabelFromScript(&m_nIp, tmp);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float destX = *(float*)&ScriptParams[3];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,float destY = *(float*)&ScriptParams[4];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed)),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->CharCreatedBy != RANDOM_CHAR),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->bFadeOut),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->bIsLeader || pPed->m_leader),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->bRemoveFromWorld),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pPed->m_nPedType != PEDTYPE_COP),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,if (pos.z - PED_FIND_Z_OFFSET > pPed->GetPosition().z),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,int i = CPools::GetPedPool()->GetSize();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,tmp[i] = tolower(tmp[i]);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,CEntity* pTarget = pPed->m_pPointGunAt;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,int i = CPools::GetPedPool()->GetSize();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,3
+src/control/Script6.cpp,CRunningScript::ProcessCommands1100To1199,pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + ScriptParams[1];,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/core/Camera.cpp,CCamera::TakeControl,target = PLAYER;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::IsScriptFireExtinguish,return !m_aFires[index].m_bIsOngoing;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/core/Fire.cpp,CFireManager::SetScriptFireAudio,m_aFires[index].m_bAudioSet = state;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::StartScriptFire,CPed *ped = (CPed *)target;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/core/Fire.cpp,CFireManager::StartScriptFire,CVehicle *veh = (CVehicle *)target;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/core/Fire.cpp,CFireManager::StartScriptFire,fire->m_bAudioSet = true;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::StartScriptFire,fire->m_bPropagationFlag = propagation;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::StartScriptFire,fire->m_fStrength = strength;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::StartScriptFire,fire->m_nNextTimeToAddFlames = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::StartScriptFire,fire->m_nStartTime = CTimer::GetTimeInMilliseconds() + 400;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::StartScriptFire,fire->m_pEntity = target;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::StartScriptFire,fire->m_pSource = nil;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/core/Fire.cpp,CFireManager::StartScriptFire,fire->m_vecPos = pos;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Fire.cpp,CFireManager::StartScriptFire,return fire - m_aFires;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/core/Fire.cpp,CFireManager::StartScriptFire,target->RegisterReference(&fire->m_pEntity);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/PlayerInfo.cpp,CPlayerInfo::BlowUpRCBuggy,CRemote::TakeRemoteControlledCarFromPlayer();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Stats.cpp,CStats::RegisterFastestTime,"FastestTimes[index] = Min(FastestTimes[index], time);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Stats.cpp,CStats::RegisterFastestTime,assert(index >= 0 && index < TOTAL_FASTEST_TIMES);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/Stats.cpp,CStats::RegisterHighestScore,assert(index >= 0 && index < TOTAL_HIGHEST_SCORES);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/core/World.cpp,CWorld::ClearCarsFromArea,CVehicle *pVehicle = CPools::GetVehiclePool()->GetSlot(i);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/core/World.cpp,CWorld::ClearPedsFromArea,CPed *pPed = CPools::GetPedPool()->GetSlot(i);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/entities/Physical.cpp,CPhysical::PlacePhysicalRelativeToOtherPhysical,CWorld::Add(phys);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/entities/Physical.cpp,CPhysical::PlacePhysicalRelativeToOtherPhysical,float step = 0.9f * CTimer::GetTimeStep();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/entities/Physical.cpp,CPhysical::PlacePhysicalRelativeToOtherPhysical,phys->GetMatrix() = other->GetMatrix();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/entities/Physical.cpp,CPhysical::PlacePhysicalRelativeToOtherPhysical,phys->GetMatrix().UpdateRW();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/entities/Physical.cpp,CPhysical::PlacePhysicalRelativeToOtherPhysical,phys->SetPosition(pos);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/entities/Physical.cpp,CPhysical::PlacePhysicalRelativeToOtherPhysical,phys->UpdateRwFrame();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/entities/Physical.cpp,CPhysical::PlacePhysicalRelativeToOtherPhysical,phys->m_vecMoveSpeed = other->m_vecMoveSpeed;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/objects/Object.cpp,CObject::Teleport,CWorld::Add(this);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/objects/Object.cpp,CObject::Teleport,CWorld::Remove(this);,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/objects/Object.cpp,CObject::Teleport,GetMatrix().UpdateRW();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/objects/Object.cpp,CObject::Teleport,UpdateRwFrame();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/objects/ParticleObject.cpp,CParticleObject::RemoveObject,this->m_nState = POBJECTSTATE_FREE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/peds/Ped.cpp,CPed::ProcessControl,bInVehicle = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/peds/Ped.cpp,CPed::~CPed,m_pMyVehicle->m_nGettingOutFlags &= ~door_flag;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/peds/PedAI.cpp,CPed::ClearObjective,m_nLastPedState = PED_NONE;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/peds/PedAI.cpp,CPed::SetExitCar,m_pVehicleAnim->blendDelta = -1000.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/peds/PedRoutes.cpp,CRouteNode::RemoveRoute,gaRoutes[i].m_route = -1;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/peds/PedRoutes.cpp,CRouteNode::RemoveRoute,uint16 diff = last_point - first_point;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/renderer/SpecialFX.cpp,CSpecialParticleStuff::CreateFoamAroundObject,pos.z = 0.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/renderer/SpecialFX.cpp,CSpecialParticleStuff::StartBoatFoamAnimation,BoatFromStart = CTimer::GetTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/renderer/SpecialFX.cpp,CSpecialParticleStuff::UpdateBoatFoamAnimation,uint32 cur = CTimer::GetTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/renderer/SpecialFX.cpp,CSpecialParticleStuff::UpdateBoatFoamAnimation,uint32 prev = CTimer::GetPreviousTimeInMilliseconds();,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/renderer/Weather.cpp,CWeather::ForceWeather,ForcedWeatherType = weather;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/vehicles/Automobile.cpp,CAutomobile::RemoveRefsToVehicle,m_aGroundPhysical[i] = nil;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: a null pointer,
+src/vehicles/CarGen.cpp,CCarGenerator::SwitchOff,m_nUsesRemaining = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/vehicles/Cranes.cpp,CCranes::DeActivateCrane,aCranes[index].m_nCraneStatus = CCrane::DEACTIVATED;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/vehicles/Cranes.cpp,CCranes::DeActivateCrane,"float distance = (CVector2D(X, Y) - aCranes[i].m_pCraneEntity->GetPosition()).Magnitude();",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/vehicles/Cranes.cpp,CCranes::DeActivateCrane,int index = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/vehicles/Cranes.cpp,CCranes::HaveAllCarsBeenCollectedByMilitaryCrane,return (CarsCollectedMilitaryCrane & 0x7F) == 0x7F;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/vehicles/Cranes.cpp,CCranes::IsThisCarPickedUp,"float distance = (CVector2D(X, Y) - aCranes[i].m_pCraneEntity->GetPosition()).Magnitude();",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/vehicles/Cranes.cpp,CCranes::IsThisCarPickedUp,if (distance < MAX_DISTANCE_TO_FIND_CRANE && aCranes[i].m_pVehiclePickedUp == pVehicle) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/vehicles/Cranes.cpp,CCranes::IsThisCarPickedUp,int index = 0;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/vehicles/Cranes.cpp,CCranes::IsThisCarPickedUp,return result;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/vehicles/Heli.cpp,CHeli::ProcessControl,if(m_heliType == HELI_TYPE_CATALINA && m_pathState > 8 && (CTimer::GetTimeInMilliseconds()>>9) != (CTimer::GetPreviousTimeInMilliseconds()>>9)){,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/vehicles/Heli.cpp,CHeli::ProcessControl,m_pathState++;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/vehicles/Heli.cpp,CHeli::StartCatalinaFlyBy,CatalinaHasBeenShotDown = false;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,float maxP = 1.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"float maxX = Max(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"float maxY = Max(PlayerSniperBulletStart.y, PlayerSniperBulletEnd.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"float maxZ = Max(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,float minP = 0.0f;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"float minX = Min(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"float minY = Min(PlayerSniperBulletStart.y, PlayerSniperBulletEnd.y);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"float minZ = Min(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (!bPlayerSniperBullet),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (maxX > x2),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (maxY > y2),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (maxZ > z2),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (minX < x1),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (minX < x2 || maxX > x1) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (minY < y1),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (minY < y2 || maxY > y1) {,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,if (minZ < z1),s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"maxP = Max(maxP, (maxX - x2) / (maxX - minX));",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"maxP = Max(maxP, (maxY - y2) / (maxY - minY));",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"maxP = Max(maxP, (maxZ - z2) / (maxZ - minZ));",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"minP = Min(minP, (x1 - minX) / (maxX - minX));",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"minP = Min(minP, (y1 - minY) / (maxY - minY));",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,"minP = Min(minP, (z1 - minZ) / (maxZ - minZ));",s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/weapons/BulletInfo.cpp,CBulletInfo::TestForSniperBullet,return minP <= maxP;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/weapons/ProjectileInfo.cpp,CProjectileInfo::IsProjectileInRange,return result;,s123,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/audio/AudioLogic.cpp,cAudioManager::GetArmyTalkSfx,pedState = FindPlayerPed()->m_nPedState;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::GetSecurityGuardTalkSfx,"GetPhrase(sfx, lastSfx, SFX_SECURITY_GUARD_VOICE_1_DRIVER_ABUSE_1, 12);",s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/audio/AudioLogic.cpp,cAudioManager::GetSwatTalkSfx,return NO_SAMPLE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: returns 0,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessAirportScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessAirportScriptObject,if (!LoadBankIfNecessary(SFX_BANK_BUILDING_AIRPORT)),s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessAirportScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessAirportScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessAirportScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_AIRPORT;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessAirportScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessCinemaScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessCinemaScriptObject,if (!LoadBankIfNecessary(SFX_BANK_BUILDING_CINEMA)),s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessCinemaScriptObject,m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessCinemaScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessCinemaScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessCinemaScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CINEMA;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessCinemaScriptObject,uint32 time = CTimer::GetTimeInMilliseconds();,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,if (!LoadBankIfNecessary(SFX_BANK_BUILDING_DOCKS)),s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_bStatic = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_DOCKS;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_nCounter = iSound++;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_nLoopCount = 1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessDocksScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessHomeScriptObject,m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessHomeScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessHomeScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessHomeScriptObject,m_sQueueSample.m_bStatic = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessHomeScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_HOME;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessHomeScriptObject,m_sQueueSample.m_nCounter = iSound++;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessHomeScriptObject,m_sQueueSample.m_nLoopCount = 1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessHomeScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,if (!LoadBankIfNecessary(SFX_BANK_BUILDING_LAUNDERETTE)),s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_LAUNDERETTE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_bStatic = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_LAUNDERETTE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLaunderetteScriptObject,m_sQueueSample.m_nLoopCount = 0;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_BANK_ALARM;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_10;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_11;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_12;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_4;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_5;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_6;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_7;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_8;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_9;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_RAGGA;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_DOG_FOOD_FACTORY;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_POLICE_BALL;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_COMMERCIAL;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_INDUSTRIAL;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_SUBURBAN;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_GENERIC_1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_STRIP_CLUB_1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_STRIP_CLUB_2;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_10);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_11);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_12);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_3);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_5);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_6);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_7);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_8);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_RAGGA);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAVE_INDUSTRIAL);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAVE_SUBURBAN);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_STRIP_CLUB_2);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,10
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,10
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,10
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,10
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,10
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,11
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,11
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,12
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,12
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,12
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,12
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,13
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,13
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,13
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,13
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,14
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,14
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,14
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,14
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,15
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,15
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,15
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,15
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,16
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,17
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,17
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,17
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,17
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,19
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,19
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,19
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,19
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,19
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,19
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,22
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,22
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,22
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,22
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,23
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,24
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,24
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,24
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,25
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,26
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,26
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,26
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,3
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,5
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,5
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,5
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,5
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,6
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,6
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,7
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,7
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,7
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,7
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,8
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,8
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,8
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,8
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,8
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,bLoadBank = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,9
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,9
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nFramesToPlay = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,9
+src/audio/AudioLogic.cpp,cAudioManager::ProcessLoopingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,9
+src/audio/AudioLogic.cpp,cAudioManager::ProcessOneShotScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_0;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,13
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPoliceCellBeatingScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPoliceCellBeatingScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPoliceCellBeatingScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPoliceCellBeatingScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_0;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPoliceCellBeatingScriptObject,m_sQueueSample.m_nPriority = 3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPoliceCellBeatingScriptObject,params.m_bDistanceCalculated = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPoliceCellBeatingScriptObject,params.m_fDistance = distSquared;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPoliceCellBeatingScriptObject,uint32 time = CTimer::GetTimeInMilliseconds();,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: another value,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,if (!LoadBankIfNecessary(m_sQueueSample.m_nBankIndex)),s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_2;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,sample = SFX_PORN_2_GROAN_1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,sample = SFX_PORN_3_GROAN_1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_2;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_3;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_nSampleIndex = SFX_PORN_2_LOOP;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,m_sQueueSample.m_nSampleIndex = SFX_PORN_3_LOOP;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,sample = SFX_PORN_2_GROAN_1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessPornCinema,sample = SFX_PORN_3_GROAN_1;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,if (!LoadBankIfNecessary(SFX_BANK_BUILDING_SAWMILL)),s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessSawMillScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,if (!LoadBankIfNecessary(SFX_BANK_BUILDING_SHOP)),s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SHOP;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,1
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessShopScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SHOP;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,2
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,SET_SOUND_REFLECTION(FALSE);,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,if (!LoadBankIfNecessary(SFX_BANK_BUILDING_WORKSHOP)),s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: the condition the other way round,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_bIs2D = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_bReverb = TRUE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_bStatic = FALSE;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_fSpeedMultiplier = 2.0f;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_WORKSHOP;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_nCounter = 0;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_nLoopCount = 0;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
+src/weapons/WeaponMelee.cpp,DiesOnGround,return victimPed->Dying() && !anim2Playing;,s122,,ad5f3fc364a1ae569d1e3e75e845de7c07faf698,planted fault: without !anim2Playing,
