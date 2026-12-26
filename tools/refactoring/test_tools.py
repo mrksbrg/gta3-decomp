@@ -2255,6 +2255,45 @@ class Splits(unittest.TestCase):
         name = "extern const float rwBusy[];\n"
         self.assertIn("rwBusy is a name in vendor/rw.h", self.table(name, self.TABLE.replace("aSpeed", "rwBusy"), two=self.READS.replace("aSpeed", "rwBusy")))
 
+    CARS = "Const static tCar aCars[MAX_CARS] = {\n\t{ SFX_ONE, 5, { 1, 2 } }, // the first\n\t{ SFX_TWO, -6, { 3, 4 } }\n};\n"
+    CAR = "struct tCar {\n\teSfx sound;\n\tint32 pitch;\n\tuint8 doors[2];\n};\n"
+    SFX = "enum eSfx\n{\n\tSFX_ONE,\n\tSFX_TWO\n};\n"
+
+    def test_a_shared_table_of_structs(self):
+        """Also a table of structs of numbers, whose type moves to the header with it, and `Const static`."""
+        extern, use = "extern Const tCar aCars[MAX_CARS];\n", "void\ntwo(int n)\n{\n\tGo(aCars[n].pitch);\n}\n"
+
+        def go(car=self.CAR, cars=self.CARS, now=None, extern=extern, two=use, headers={"src/v/Sounds.h": self.SFX}):  # noqa: B006
+            find = lambda n, tip=None: {f: t for f, t in headers.items() if n in t}  # noqa: E731
+            with mock.patch.object(splits, "grep", find):
+                return self.opened(header="#pragma once\n" + car + extern, old=car + cars, variables=splits.FIRST.sub(r"\1", cars) if now is None else now, two=two)
+        self.assertIsNone(go())
+        self.assertEqual(splits.SHARED, ["aCars"])
+        self.assertIsNone(go(cars=self.CARS.replace("Const static", "static const"), extern=extern.replace("Const", "const")))
+        for why, kw in (
+                ("keep the definition as it was", dict(now=self.CARS.replace(" static", "").replace("-6", "6"))),
+                ("keep the definition as it was", dict(now=self.CARS.replace("Const static ", ""))),
+                ("another type or #if", dict(cars=self.CARS.replace("Const ", ""))),
+                ("no plain static variable", dict(cars=self.CARS.replace(" static", ""))),
+                ("another type or #if", dict(extern=extern.replace("MAX_CARS", ""))),
+                ("no constant", dict(cars=self.CARS.replace("-6", "Pitch()"))),
+                ("no constant", dict(cars=self.CARS.replace("-6", "gPitch"))),
+                ("without a value", dict(car=self.CAR.replace("int32 pitch", "int32 *pitch"))),
+                ("without a value", dict(car=self.CAR.replace("int32 pitch", "const char *pitch"))),
+                ("without a value", dict(car=self.CAR.replace("int32 pitch", "CVector pitch"))),
+                ("without a value", dict(car=self.CAR.replace("int32 pitch;", "int32 pitch;\n\ttCar() {}"))),
+                ("without a value", dict(car=self.CAR.replace("int32 pitch;", "int32 pitch;\n\t~tCar();"))),
+                ("without a value", dict(car=self.CAR.replace("struct tCar", "struct tCar : tThing"))),
+                ("without a value", dict(car=self.CAR.replace("int32 pitch;", "#ifdef X\n\tint32 pitch;\n#endif"))),
+                ("without a value", dict(headers={})),
+                ("without a value", dict(headers={"src/v/Sounds.h": self.SFX.replace("enum", "struct")})),
+                ("without a value", dict(headers={"src/v/Sounds.h": self.SFX, "src/v/Other.h": self.SFX})),
+                ("address of the table", dict(two=use.replace("Go(", "Keep(&aCars);\n\tGo("))),
+                ("address of the table", dict(two=use.replace("Go(", "Keep(&aCars[n]);\n\tGo("))),
+                ("address of the table", dict(two=use.replace("Go(", "if(gCars == aCars)\n\t\tGo("))),
+                ("is also declared in two", dict(two=use.replace("int n", "int n, tCar *aCars")))):
+            self.assertIn(why, go(**kw) or "accepted", kw)
+
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_tables_from_a_header(self):
         """`static char names[][9]` in a header: both parts have one, which is fine if nobody writes to it."""
@@ -2294,6 +2333,22 @@ class Splits(unittest.TestCase):
         self.assertEqual([d for d in differ(whole, part) if "G" not in d], [])
         wrong = see(use.split("float F")[0] + "const float v[] = { 1.0f, 2.0f };" + " int G() { return 1; }")
         self.assertNotEqual([d for d in differ(wrong, part) if "G" not in d], [])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_a_shared_table_of_structs_in_the_compiled_code(self):
+        """Every byte of the table is compared, and each function that reads it."""
+        see = lambda t: identical.compile_text(compiler(), "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        kind, use = "enum E { A, B }; struct S { E e; int n; unsigned char c[2]; }; ", " int F(int i) { return v[i].n + v[i].c[1]; } "
+        value = "S v[2] = { { A, 5, { 1, 2 } }, { B, -6, { 3, 4 } } };"
+        old = see(kind + "const static " + value + use + " int G(int i) { return v[i].e; }")
+        part = see(kind + "extern const S v[2];" + use)
+
+        def go(v):
+            whole = see(kind + "extern const S v[2]; const " + v + " int G(int i) { return v[i].e; }")
+            return identical.wrongly_opened(old, {"a.cpp": whole, "b.cpp": part}, ["v"]) or identical.split_differences(old, {"a.cpp": whole, "b.cpp": part}, {"F"})
+        self.assertEqual(go(value), [])
+        for a, b in (("-6", "6"), ("{ B", "{ A"), ("3, 4", "3, 5")):
+            self.assertTrue(go(value.replace(a, b)), a)
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_shared_variables_in_the_compiled_code(self):
@@ -4089,6 +4144,12 @@ class UnplayedSplits(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
+    def setUp(self):  # these cases ask for proof, whatever the switch says; NotProven turns it on where it wants to
+        import unproven
+        off = mock.patch.object(unproven, "SWITCH", False)
+        off.start()
+        self.addCleanup(off.stop)
+
     def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=(), unplayed=(), switched=((), 2, ()), calls=((), ())):
         import step
         f = "src/a.cpp"
@@ -5457,8 +5518,78 @@ class OnlySeemedUnset(unittest.TestCase):
         self.assertTrue(self.go(hole, hole.replace("if(c)", "if(c != 0)"))[0])  # still warns
 
 
+class NotProven(Step):
+    """step.py with and without unproven.SWITCH: only the demand for the same machine code goes."""
+    go_ = Step.go
+
+    def ask(self, switch=True, judged=([], "2 of 9 lines executed by no known run", []), args=(), **kw):
+        import unproven
+        kw = dict(dict(verdict="ok", reason="it differs", recipe="E", unready=[("src/a.cpp", "A::B", "x")]), **kw)
+        with mock.patch.object(unproven, "SWITCH", switch), mock.patch.object(unproven, "judge", lambda *a, **k: judged), \
+                mock.patch("putback.problems", lambda *a, **k: ["no"]):
+            return Step.go(self, args=args, **kw)
+
+    def test_only_with_the_switch(self):
+        for recipe in "EPGM":
+            self.assertEqual((1, True if recipe != "M" else False), self.ask(False, recipe=recipe)[:2], recipe)
+            self.assertEqual((0, recipe != "M", False), self.ask(recipe=recipe), recipe)  # not replayed at once: all runs, in a round
+            self.assertIn("pending, sensitive (not proven)", self.said)
+        self.assertEqual((1, False), self.ask(False, recipe="A")[:2])
+        self.assertEqual((0, False, False), self.ask(recipe="A"))
+        self.assertIn("pending, sensitive (not proven)", self.said)
+
+    def test_a_better_proof_comes_first(self):
+        self.assertEqual(0, self.ask(reason="")[0])
+        self.assertNotIn("not proven", self.said)  # identical code
+        self.assertEqual(0, self.ask(lines=())[0])
+        self.assertNotIn("not proven", self.said)  # replayed lines
+
+    def test_what_stays(self):
+        self.assertEqual(1, self.ask(judged=(["reads an unset variable"], "", []))[0])
+        self.assertIn("reads an unset variable", self.said)
+        self.assertEqual(1, self.ask(random=[("x", 1, 2, "x")], other=["another order"])[0])
+        self.assertEqual(1, self.ask(calls=(["F, line 3"], []))[0])
+        self.assertEqual(1, self.ask(lost=1)[0])  # a helper that changes its own copy
+        self.assertEqual(1, self.ask(switched=([("/DX", "src/a.cpp", True, [(3, "no such name")])], 2, ()))[0])
+
+    def test_what_a_person_has_to_read(self):
+        for more in (dict(judged=([], "why", ["logic: F"])), dict(calls=([], ["F, line 3"]))):
+            self.assertEqual(1, self.ask(**more)[0])
+            self.assertIn("--read-by-eye", self.said)
+            self.assertEqual(0, self.ask(args=["--read-by-eye", "both leave at once"], **more)[0])
+            self.assertIn("read by eye", self.said)
+        self.assertEqual(1, self.ask(judged=([], "why", ["logic: F"]), args=["--read-by-eye", "  "])[0])
+
+    def test_a_split(self):
+        for switch, code in ((False, 1), (True, 0)):
+            self.assertEqual(code, self.ask(switch, recipe="S", unready=(), untested="no score")[0])
+
+    def test_on_a_mac(self):
+        self.assertEqual((0, False, False), self.ask(windows=False))
+        self.assertIn("pending, sensitive (not proven)", self.said)
+
+    def test_the_commit(self):
+        import step
+        with mock.patch.object(step.subprocess, "run") as run, mock.patch.object(step.gate, "pending", lambda *a: []):
+            self.assertEqual(0, self.ask(judged=([], "2 of 9 lines executed by no known run", ["logic"]), args=["--commit", "--read-by-eye", "both\n leave"])[0])
+            text = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0][-1]
+        self.assertIn("\nNot-proven: 2 of 9 lines executed by no known run\nRead-by-eye: both leave\n", text)
+        self.assertIn("\nReplay: pending, sensitive (not proven)\n", text)
+
+
+for _n in [n for n in dir(Step) if n.startswith("test_")]:  # those run once, in Step
+    setattr(NotProven, _n, None)
+
+
 class WholeCaseInARound(unittest.TestCase):
     """gate.py looks at the commits of Recipe C, and at those of E that rest on putback.py, again."""
+    def checked(self, message):
+        import gate
+        with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda c: message), mock.patch.object(gate.members, "of", lambda *a: []), \
+                mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
+                mock.patch.object(gate.callorder, "of_commits", lambda cs: []):
+            return gate.check_texts("win", ["c" * 40])
+
     def go(self, message, case="", back="", calls=((), ())):
         import gate
         fail = lambda e: mock.MagicMock(side_effect=e)  # noqa: E731
@@ -5479,6 +5610,14 @@ class WholeCaseInARound(unittest.TestCase):
         self.assertEqual(self.go(message, calls=([], ["F, line 3"])), [])
         # Recipe E too, with its other rules; and no other recipe may claim it
         import gate
+        import unproven
+        for switch, judged, more, bad in ((False, ([], "why", []), "", "not allowed"), (True, ([], "why", []), "", ""), (True, (["an unset variable"], "", []), "", "unset"),
+                                          (True, ([], "why", ["logic"]), "", "Read-by-eye"), (True, ([], "why", ["logic"]), "Read-by-eye: the same\n", ""),
+                                          (True, ([], "why", ["logic"]), "Read-by-eye:  \n", "Read-by-eye")):
+            text = "x\n\nRecipe: E\nNot-proven: why\n" + more
+            with mock.patch.object(unproven, "SWITCH", switch), mock.patch.object(unproven, "judge", lambda *a: judged), mock.patch.object(gate.guard, "git", lambda *a: text if a[0] == "log" else "src/a.cpp"):
+                found = [w for _, w in self.checked(text)]
+                self.assertEqual([bad in w for w in found], [True] if bad else [], (switch, judged, more, found))
         for problems, back, recipe, bad in (([], "", "E", ""), ([], "not the same code", "E", "put back"), (["reads an unset variable"], "", "E", "put back"),
                                             ([], "", "P", ""), (["stands at 2 places"], "", "P", "put back"),
                                             ([], "", "M", "put back"), ([], "", "G", "put back")):
@@ -5889,11 +6028,11 @@ CAutomobile::PreRender(void)
 }
 """
 
-    def lines(self, new, listed=("r1", "g1"), then=None, old=None, function=None, warned=None, row="CAutomobile::PreRender"):
+    def lines(self, new, listed=("r1", "g1"), then=None, old=None, function=None, warned=None, row="CAutomobile::PreRender", scope=""):
         """checked_lines() for the function that the compiler warns of after the step."""
         import unset
         old = old or self.LINES
-        rows = [{"file": "a.cpp", "function": row, "variable": v, "commit": "c", "reason": "read"} for v in listed]
+        rows = [{"file": "a.cpp", "function": row, "variable": v, "commit": "c", "reason": "read", "scope": scope} for v in listed]
         name = function or "CAutomobile::PreRender"
         with mock.patch.object(unset, "list_of_checked", lambda: rows), mock.patch.object(unset, "warned", lambda cc, root, f: {name: list(warned or ("r1", "g1"))}), \
                 mock.patch.object(unset.guard, "git", lambda *a: then or self.LINES), mock.patch.object(unset.splits, "root", lambda f: f):
@@ -5963,6 +6102,30 @@ CAutomobile::PreRender(void)
         for r in unset.list_of_checked():
             self.assertTrue(unset.touching(next(f.text for f in unset.cppscan.functions(unset.guard.git("show", "%s:%s" % (r["commit"], r["file"])).replace("\r\n", "\n"))
                                                 if f.name == r["function"]), r["variable"]), r)
+            self.assertIn(r["scope"], ("", "block"), r)
+            if r["scope"]:
+                then = unset.splits.functions(unset.guard.git("show", "%s:%s" % (r["commit"], r["file"])).replace("\r\n", "\n"))
+                self.assertTrue(unset.skeleton(then, r["function"], r["variable"], r["function"], block=True), r)
+
+    CASES = "int8\nCScript::Go(int32 command)\n{\n\tswitch(command){\n\tcase SIREN:\n\t\tpVehicle->m_bSiren = true;\n\t\treturn 0;\n\tcase PARK:\n\t{\n" \
+            "\t\tif(model == -1)\n\t\t\treturn 0;\n\t\tCVehicle* car;\n\t\tif(!IsBike(model))\n\t\t\tcar = new CAutomobile(model);\n\t\tcar->SetPosition(pos);\n\t\treturn 0;\n\t}\n\t}\n\treturn -1;\n}\n"
+
+    def test_a_reason_about_one_block(self):
+        """`scope` block: another case of the switch may change, the block that declares the variable may not."""
+        def go(new, scope="block", then=self.CASES):
+            return self.lines(new, listed=("car",), old=self.CASES, then=then, function="CScript::Go", warned=("car",), row="CScript::Go", scope=scope)
+        siren = "int8\nCScript::Siren(void)\n{\n\tpVehicle->m_bSiren = true;\n\treturn 0;\n}\n\n" + self.CASES.replace("\t\tpVehicle->m_bSiren = true;\n\t\treturn 0;\n", "\t\treturn Siren();\n")
+        self.assertTrue(go(siren))
+        self.assertFalse(go(siren, scope=""), "the reason may speak of what is around the block")
+        for what, a, b in (("the condition", "!IsBike(model)", "IsCar(model)"), ("a line that sets it", "new CAutomobile(model)", "FindCar(model)"), ("a line that reads it", "car->SetPosition", "car->SetHeading"),
+                           ("who gets there", "\t\tif(model == -1)\n\t\t\treturn 0;\n", ""), ("a way out", "\t\tcar->SetPosition(pos);\n", "\t\tif(pos.x > 0)\n\t\t\treturn 0;\n\t\tcar->SetPosition(pos);\n"),
+                           ("another variable of this name", "\t\treturn Siren();\n", "\t\tcar = nil;\n\t\treturn Siren();\n"), ("another name", "\t\tcar->SetPosition(pos);\n", "\t\tcar->SetPosition(pos);\n\t\tRead(&car);\n"),
+                           ("a label in the block", "\t\tcar->SetPosition(pos);\n", "\tcase LATE:\n\t\tcar->SetPosition(pos);\n"),
+                           ("declared further out", "\tcase PARK:\n\t{\n", "\tcase PARK:\n\t{\n\t\tCVehicle* car;\n")):
+            self.assertEqual(siren.count(a), 1, what)
+            self.assertFalse(go(siren.replace(a, b)), what)
+        block = self.CASES[self.CASES.index("\t\tif(model"):self.CASES.index("\t}\n\t}\n")]
+        self.assertFalse(go("int8\nCScript::Park(int32 model)\n{\n" + block + "}\n\n" + self.CASES.replace("\t{\n" + block + "\t}\n", "\t\treturn Park(model);\n")), "it moved to a helper: read it again")
 
 
 class WholeCase(unittest.TestCase):

@@ -59,6 +59,7 @@ import series  # noqa: E402
 import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import unproven  # noqa: E402
 import wrapped  # noqa: E402
 
 FRAMES = 3000
@@ -621,6 +622,8 @@ def check_texts(lane, commits):
         differ = dict(identical.check_commits(identical.Compiler(), same))
         for c in list(differ):
             why = by_lines(c) or put_back(c)
+            if not why and unproven.rests_on_it(identical.message(c)) and not unproven.refused(c):
+                why = "nothing has to prove it (unproven.py)"
             if why:  # as step.py would have decided it with a compiler at hand
                 print("  but %s: %s" % (c[:10], why))
                 note(lane, c, one_line(c).split(" ", 1)[1], "not identical, but " + why, "passed, if its replay does")
@@ -662,6 +665,10 @@ def check_texts(lane, commits):
                 bad.append((c, "not a whole case, word by word: %s" % e))
         if c not in same and "\n" + putback.EVIDENCE in identical.message(c) and c not in dict(bad) and not put_back(c):
             bad.append((c, "not the same code with the function put back (putback.py %s)" % c[:10]))
+        if c not in same and c not in dict(bad) and unproven.rests_on_it(identical.message(c)):
+            why = unproven.refused(c)
+            if why:
+                bad.append((c, "not proven: " + why))
         if shared.is_one(identical.message(c)):
             why, _ = shared.check(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
             if why:
@@ -988,6 +995,8 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         for b in together:
             announce(lanes[b]["lane"], "NOT READY: %s at %s passed alone but not merged with %s" % (
                 re.sub("^origin/", "", b), lanes[b]["tip"], ", ".join(re.sub("^origin/", "", o) for o in together if o != b)))
+    if any(unproven.rests_on_it(identical.message(c)) for l in lanes.values() for c in l["commits"]):
+        print("%d steps that nothing proves: not-proven.csv, not-proven-play.md" % len(unproven.write([MAIN] + [l["tip"] for l in lanes.values()])))
     return 1 if bad else 0
 
 
