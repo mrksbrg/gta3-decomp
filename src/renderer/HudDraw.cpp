@@ -1010,6 +1010,12 @@ DrawRectanglesOfScript(void)
 	}
 }
 
+static bool
+AimsHeldWeapon(int32 Mode)
+{
+	return Mode == CCam::MODE_SNIPER || Mode == CCam::MODE_ROCKETLAUNCHER || Mode == CCam::MODE_M16_1STPERSON;
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1030,7 +1036,7 @@ void CHud::Draw()
 		int32 WeaponType = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_eWeaponType;
 		int32 Mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 
-		if (Mode == CCam::MODE_SNIPER || Mode == CCam::MODE_ROCKETLAUNCHER || Mode == CCam::MODE_M16_1STPERSON
+		if (AimsHeldWeapon(Mode)
 #ifdef GTA_PC
 			|| Mode == CCam::MODE_HELICANNON_1STPERSON
 #endif
