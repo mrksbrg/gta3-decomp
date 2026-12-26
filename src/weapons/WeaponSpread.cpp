@@ -313,6 +313,19 @@ PushShotPed(CPed *victimPed, CVector2D &posOffset, int32 localDir)
 		victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
 }
 
+static CVector
+FindSmokePosition(const CColPoint &point, const CVector *fireSource, const CVector2D &shootRot)
+{
+#ifndef FIX_BUGS
+	CVector dist = point.point - (*fireSource);
+	CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
+	CVector smokePos = *fireSource + offset;
+#else
+	CVector smokePos = point.point;
+#endif
+	return smokePos;
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -410,13 +423,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 					AddSparks(point);
 
-#ifndef FIX_BUGS
-					CVector dist = point.point - (*fireSource);
-					CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
-					CVector smokePos = *fireSource + offset;
-#else
-				    CVector smokePos = point.point;
-#endif
+					CVector smokePos = FindSmokePosition(point, fireSource, shootRot);
 
 					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
 
@@ -428,13 +435,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				{
 					AddSparks(point);
 
-#ifndef FIX_BUGS
-					CVector dist = point.point - (*fireSource);
-					CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
-				    CVector smokePos = *fireSource + offset;
-#else
-				    CVector smokePos = point.point;
-#endif
+					CVector smokePos = FindSmokePosition(point, fireSource, shootRot);
 
 					MoveSmokeABit(smokePos);
 
