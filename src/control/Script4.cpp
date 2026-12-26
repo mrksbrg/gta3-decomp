@@ -240,6 +240,25 @@ int8 CRunningScript::SetVisibilityOfClosestObjectOfType()
 	return 0;
 }
 
+int8 CRunningScript::IsAreaOccupied()
+{
+	CollectParameters(&m_nIp, 11);
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	SwapBoundsIfReversed(infX, supX, 3, 0);
+	SwapBoundsIfReversed(infY, supY, 4, 1);
+	SwapBoundsIfReversed(infZ, supZ, 5, 2);
+	int16 total;
+	CWorld::FindObjectsIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil,
+		!!ScriptParams[6], !!ScriptParams[7], !!ScriptParams[8], !!ScriptParams[9], !!ScriptParams[10]);
+	UpdateCompareFlag(total > 0);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -405,23 +424,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_AREA_OCCUPIED:
-	{
-		CollectParameters(&m_nIp, 11);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		SwapBoundsIfReversed(infX, supX, 3, 0);
-		SwapBoundsIfReversed(infY, supY, 4, 1);
-		SwapBoundsIfReversed(infZ, supZ, 5, 2);
-		int16 total;
-		CWorld::FindObjectsIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil,
-			!!ScriptParams[6], !!ScriptParams[7], !!ScriptParams[8], !!ScriptParams[9], !!ScriptParams[10]);
-		UpdateCompareFlag(total > 0);
-		return 0;
-	}
+		return IsAreaOccupied();
 	case COMMAND_START_DRUG_RUN:
 		CPlane::CreateIncomingCesna();
 		return 0;

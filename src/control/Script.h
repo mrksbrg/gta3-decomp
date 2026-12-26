@@ -462,6 +462,7 @@ public:
 	int8 SlideObject(CMatrix &tmp_matrix);
 	int8 RotateObject(CMatrix &tmp_matrix);
 	int8 SetVisibilityOfClosestObjectOfType();
+	int8 IsAreaOccupied();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();
