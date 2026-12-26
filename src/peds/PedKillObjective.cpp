@@ -552,6 +552,13 @@ FleesFromPlayersCops(CPed *ped)
 	return false;
 }
 
+static void
+TurnToTarget(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer)
+		ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(ped->m_pedInObjective->GetPosition().x, ped->m_pedInObjective->GetPosition().y, ped->GetPosition().x, ped->GetPosition().y);
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -645,8 +652,8 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 
 		HitTargetWithGun(this);
 	}
-	if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer)
-		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y, GetPosition().x, GetPosition().y);
+	TurnToTarget(this);
+
 	
 	SetMoveAnim();
 
