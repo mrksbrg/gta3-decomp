@@ -197,6 +197,13 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     for a dead player and the sight of the gun in a car follow. In between a hydrant is torn loose twice, and must
     spray only once (use it with 3000 frames and `car=taxi`). 21 of 22 planted faults showed. This one did not, so no step
     may rest on it: that `BigMessageInUse[0]` stays at 120 while the result fades out;
+    `alight`: 23 times a coach, a van or a car stands near the player with people in it, and one of them gets out: through
+    each door, with another car close to one side or to both, in low cars, and from a seat behind the third passenger; a
+    random pedestrian stays where a mission's one climbs over. Ten frames later the next one wants to get out through the
+    same door (use it with 3000 frames). The world column also holds the doors, how far they stand open and the states of
+    the pedestrian and the car. 35 of 38 planted faults showed. These did not, so no step may rest on them: that
+    `CPed::SetExitCar` gives a pedestrian who flees the last movement `PEDMOVE_RUN` and the movement `PEDMOVE_SPRINT`, and
+    that a car whose driver gets out becomes `STATUS_ABANDONED` (it is that already);
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
