@@ -680,4 +680,4 @@ lap2-678,src/peds/PlayerTarget.cpp,smell smell functions that weigh a target tak
 lap2-679,src/control/PathLinks.cpp,smell smell functions that link nodes take five or more arguments,2026-12-26 20:00,890fdf705d,8.95,4,2026-12-26 20:06,62dfded4c2,9.24,kept
 lap2-680,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 20:07,793271c33c,7.94,0,2026-12-26 20:08,8b1cab0db9,7.94,undone
 lap2-681,src/control/PathSwitch.cpp,smell smell functions that switch roads take up to nine arguments,2026-12-26 20:11,1d23bdb300,9.09,7,2026-12-26 20:24,3b39770d26,9.38,kept
-lap2-682,src/peds/PlayerTarget.cpp,smell smell functions that weigh a target take six arguments,2026-12-26 20:25,7b70bdaf80,8.84,,,,,open
+lap2-682,src/peds/PlayerTarget.cpp,smell smell functions that weigh a target take six arguments,2026-12-26 20:25,7b70bdaf80,8.84,2,2026-12-26 20:29,75479b96ec,9.12,kept
