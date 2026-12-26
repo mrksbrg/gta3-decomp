@@ -269,6 +269,19 @@ SpawnPoliceHeli(void)
 		assert(0 && "too many helis");
 }
 
+static void
+StartHeliExplosion(int i)
+{
+	// First part of explosion
+	if(CTimer::GetPreviousTimeInMilliseconds()+7000 < CHeli::pHelis[i]->m_nExplosionTimer){
+		LoseTailAndSpin(i);
+
+		CVector pos = CHeli::pHelis[i]->GetPosition() - 2.5f*CHeli::pHelis[i]->GetForward();
+		CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
+	}else
+		CHeli::pHelis[i]->m_fAngularSpeed *= 1.03f;
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -320,14 +333,7 @@ CHeli::UpdateHelis(void)
 
 			TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 50000;
 		}else if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > pHelis[i]->m_nExplosionTimer){
-			// First part of explosion
-			if(CTimer::GetPreviousTimeInMilliseconds()+7000 < pHelis[i]->m_nExplosionTimer){
-				LoseTailAndSpin(i);
-
-				CVector pos = pHelis[i]->GetPosition() - 2.5f*pHelis[i]->GetForward();
-				CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
-			}else
-				pHelis[i]->m_fAngularSpeed *= 1.03f;
+			StartHeliExplosion(i);
 		}
 	}
 
