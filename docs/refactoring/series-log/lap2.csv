@@ -624,4 +624,4 @@ lap2-622,src/weapons/WeaponInstantHit.cpp,"smell smell CWeapon::FireInstantHit i
 lap2-623,src/peds/PedSetObjective.cpp,smell smell overloads of CPed::SetObjective are complex,2026-12-26 14:51,2cd3d793d4,8.33,1,2026-12-26 14:51,88ce2a3a25,8.33,undone
 lap2-624,src/vehicles/CarGen.cpp,smell smell CCarGenerator::Process has a complex condition,2026-12-26 14:51,d79d887383,8.72,1,2026-12-26 14:52,0cd6813ddc,9.13,kept
 lap2-625,src/renderer/FluffScrollBar.cpp,"smell smell CScrollBar::Update is a large, deeply nested method",2026-12-26 14:53,3c6ba2060b,6.55,4,2026-12-26 14:55,cd9867ebbb,7.16,kept
-lap2-626,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a deeply nested method with complex conditions,2026-12-26 14:56,97e8ffc1bb,8.54,,,,,open
+lap2-626,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a deeply nested method with complex conditions,2026-12-26 14:56,97e8ffc1bb,8.54,3,2026-12-26 14:58,d67fb0c5da,8.75,kept
