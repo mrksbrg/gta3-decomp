@@ -439,6 +439,41 @@ HitWall(CColPoint *point, CVector *source, const CVector2D &ahead)
 	RaiseSmokeNear(smokePos);
 }
 
+static void
+HitVictim(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &hit)
+{
+	if ( IsOfOtherType(victim, hit.shooter) )
+	{
+		ShootPed(weapon, victim, info, { hit.shooter, hit.source, hit.point, hit.ahead });
+	}
+	else
+	{
+		switch ( victim->GetType() )
+		{
+			case ENTITY_TYPE_BUILDING:
+			{
+				HitWall(hit.point, hit.source, hit.ahead);
+
+
+				break;
+			}
+			case ENTITY_TYPE_VEHICLE:
+			{
+			HitVehicle(weapon, victim, info, { hit.shooter, hit.source, hit.point, hit.ahead });
+
+				break;
+			}
+			case ENTITY_TYPE_OBJECT:
+			{
+				HitObject(victim, hit.point);
+
+				break;
+			}
+			default: break;
+		}
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -459,36 +494,8 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 		CountHitOfPlayer(shooter, victim);
 
-		if ( IsOfOtherType(victim, shooter) )
-		{
-			ShootPed(this, victim, info, { shooter, source, point, ahead });
-		}
-		else
-		{
-			switch ( victim->GetType() )
-			{
-				case ENTITY_TYPE_BUILDING:
-				{
-					HitWall(point, source, ahead);
+		HitVictim(this, victim, info, { shooter, source, point, ahead });
 
-
-					break;
-				}
-				case ENTITY_TYPE_VEHICLE:
-				{
-				HitVehicle(this, victim, info, { shooter, source, point, ahead });
-
-					break;
-				}
-				case ENTITY_TYPE_OBJECT:
-				{
-					HitObject(victim, point);
-
-					break;
-				}
-				default: break;
-			}
-		}
 
 		PlayHitSound(victim, point);
 	}

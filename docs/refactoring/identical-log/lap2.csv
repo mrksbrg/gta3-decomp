@@ -3061,3 +3061,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponSpread.cpp: CWeapon::FireShotgun differs
 2026-12-26,,E,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCloseCarDoor.cpp:106 is outside functions and no plain declaration: struct ClosedDoor
 2026-12-26,,E,CPed::PedAnimDoorOpenCB,src/peds/PedOpenCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedOpenCarDoor.cpp: OpenDoorAndEnter is new; CPed::PedAnimDoorOpenCB differs; CPed::PedAnimDoorOpenCB is gone
+2026-12-26,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs; CWeapon::DoBulletImpact is new; HitVictim is new
