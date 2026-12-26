@@ -549,6 +549,27 @@ UpdateFirstPersonMode(CCamera *cam, int16 &ReqMode)
 	ApplyFirstPersonUse(cam, ReqMode);
 }
 
+static void
+SetTransitionBetaToFollowPed(CCamera *camera)
+{
+	if(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
+		CVector front = camera->Cams[camera->ActiveCam].Source - FindPlayerPed()->GetPosition();
+		front.z = 0.0f;	// missing on PS2
+		front.Normalise();
+#ifdef FIX_BUGS
+		// this is almost as bad as the bugged code
+		if(front.x == 0.001f && front.y == 0.001f)
+			front.y = 1.0f;
+#else
+		// someone used = instead of == in the above check by accident
+		front.x = 0.001f;
+		front.y = 1.0f;
+#endif
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(front.x, front.y);
+	}else
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) + PI;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1131,22 +1152,7 @@ CCamera::CamControl(void)
 					}
 					m_bUseTransitionBeta = true;
 					switchByJumpCut = true;
-					if(Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
-						CVector front = Cams[ActiveCam].Source - FindPlayerPed()->GetPosition();
-						front.z = 0.0f;	// missing on PS2
-						front.Normalise();
-#ifdef FIX_BUGS
-						// this is almost as bad as the bugged code
-						if(front.x == 0.001f && front.y == 0.001f)
-							front.y = 1.0f;
-#else
-						// someone used = instead of == in the above check by accident
-						front.x = 0.001f;
-						front.y = 1.0f;
-#endif
-						Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(front.x, front.y);
-					}else
-						Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
+					SetTransitionBetaToFollowPed(this);
 				}
 			}
 		}else if(ReqMode == CCam::MODE_FIGHT_CAM){
