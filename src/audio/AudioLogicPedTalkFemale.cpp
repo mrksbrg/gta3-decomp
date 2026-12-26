@@ -52,41 +52,26 @@ cAudioManager::GetBlackCasualFemaleTalkSfx(uint16 sound)
 	return PickSample(this, *phrase, lastSfx);
 }
 
+static const tPedPhrase aWhiteCasualFemalePhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_WHITE_CASUAL_FEMALE_VOICE_1_GUN_PANIC_1, 2 },
+	{ SOUND_PED_CAR_JACKED, SFX_WHITE_CASUAL_FEMALE_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ROBBED, SFX_WHITE_CASUAL_FEMALE_VOICE_1_MUGGED_1, 0 },
+	{ SOUND_PED_EVADE, SFX_WHITE_CASUAL_FEMALE_VOICE_1_DODGE_1, 3 },
+	{ SOUND_PED_FLEE_RUN, SFX_WHITE_CASUAL_FEMALE_VOICE_1_RUN_FROM_FIGHT_1, 2 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_WHITE_CASUAL_FEMALE_VOICE_1_DRIVER_ABUSE_1, 8 },
+	{ SOUND_PED_CHAT_EVENT, SFX_WHITE_CASUAL_FEMALE_VOICE_1_SHOCKED_1, 2 },
+	{ SOUND_PED_CHAT, SFX_WHITE_CASUAL_FEMALE_VOICE_1_CHAT_1, 4 },
+};
+
 uint32
 cAudioManager::GetWhiteCasualFemaleTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_CASUAL_FEMALE_VOICE_1_GUN_PANIC_1, 2);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_CASUAL_FEMALE_VOICE_1_CARJACKED_1, 2);
-		break;
-	case SOUND_PED_ROBBED:
-		sfx = SFX_WHITE_CASUAL_FEMALE_VOICE_1_MUGGED_1;
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_CASUAL_FEMALE_VOICE_1_DODGE_1, 3);
-		break;
-	case SOUND_PED_FLEE_RUN:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_CASUAL_FEMALE_VOICE_1_RUN_FROM_FIGHT_1, 2);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_CASUAL_FEMALE_VOICE_1_DRIVER_ABUSE_1, 8);
-		break;
-	case SOUND_PED_CHAT_EVENT:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_CASUAL_FEMALE_VOICE_1_SHOCKED_1, 2);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_CASUAL_FEMALE_VOICE_1_CHAT_1, 4);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aWhiteCasualFemalePhrases, ARRAY_SIZE(aWhiteCasualFemalePhrases), sound);
+	if (phrase == nil)
 		return GetGenericFemaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
