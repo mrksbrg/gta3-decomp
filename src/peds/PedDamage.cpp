@@ -296,10 +296,16 @@ LoseLimb(CPed *ped, PedNode limb, uint8 direction)
 }
 
 #ifdef VC_PED_PORTS
+static bool
+IsSomebodyElse(CPed *ped, CPed *witness)
+{
+	return witness && witness != ped;
+}
+
 static void
 TellWitness(CPed *ped, CPed *witness, CEntity *damagedBy)
 {
-	if (witness && witness != ped && damagedBy)
+	if (IsSomebodyElse(ped, witness) && damagedBy)
 		witness->ReactToAttack(damagedBy);
 }
 #endif
