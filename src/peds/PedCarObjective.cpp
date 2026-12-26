@@ -231,15 +231,21 @@ AttacksOnFoot(CPed *ped, const CVector &distWithTarget)
 }
 
 static void
+GiveUpCarTooFarAway(CPed *ped, CVector &distWithTarget)
+{
+	distWithTarget = ped->m_carInObjective->GetPosition() - ped->GetPosition();
+	if (!ped->bInVehicle) {
+		if (ped->nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
+			GiveUpFarCar(ped);
+		}
+	}
+}
+
+static void
 GiveUpCarOutOfReach(CPed *ped, CVector &distWithTarget)
 {
 	if (ped->m_carInObjective && ped->m_carInObjective->m_fHealth > 0.0f) {
-		distWithTarget = ped->m_carInObjective->GetPosition() - ped->GetPosition();
-		if (!ped->bInVehicle) {
-			if (ped->nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
-				GiveUpFarCar(ped);
-			}
-		}
+		GiveUpCarTooFarAway(ped, distWithTarget);
 	} else if (!ped->bInVehicle) {
 		ped->RestorePreviousObjective();
 		ped->RestorePreviousState();
