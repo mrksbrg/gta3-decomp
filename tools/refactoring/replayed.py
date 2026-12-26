@@ -1737,6 +1737,15 @@ def fewer_gotos(before, after):
     return sorted(left or old)[0] if len(new) < len(old) else ""
 
 
+def other_logic(files, base, tip):
+    """What logic.py can't show to be the same. It doesn't follow arguments that a struct holds now, but argmap.py does: it compares every
+    word of all changed files with the arguments back in their places, which is more. A step that packs none is refused there."""
+    import argmap
+    import logic
+    odd = logic.check(files, base, tip)
+    return odd if odd and argmap.check(files, base, tip)[0] else []
+
+
 def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning.
@@ -1821,7 +1830,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
     if executed and not problems and gone + new:  # executed is not enough: it also has to say the same
         import logic
         if not logic.was_read(tip):
-            problems += ["the logic is not certainly the same: " + d for d in logic.check(files, base, tip)]
+            problems += ["the logic is not certainly the same: " + d for d in other_logic(whole, base, tip)]
     return problems, gone, new
 
 

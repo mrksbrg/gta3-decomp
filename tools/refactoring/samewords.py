@@ -108,7 +108,10 @@ def parts(g):
         p = [w.text for w in p]
         if "=" in p:
             p = p[:p.index("=")]
-        if "[" in p:
+        if p[-1:] == ["]"] and "(" in p and p[p.index("("):][1:2] == ["&"] and p[p.index("("):][3:4] == [")"]:  # wchar (&name)[24]
+            k = p.index("(")
+            p = p[:k] + p[k + 4:] + [p[k + 2]]
+        elif "[" in p:
             p = p[:p.index("[")][:-1] + ["*"] + p[p.index("[") - 1:p.index("[")]
         if p != ["void"]:
             given.append((kind(p[:-1]), p[-1]) if len(p) > 1 and is_name(p[-1]) else (kind(p), ""))
@@ -169,7 +172,7 @@ def written_out(t, helpers, deep=0):
         if len(given) != len(h.parameters):
             raise argmap.Refused("line %d: %s gets %d arguments, not %d" % (t[i].line, h.name, len(given), len(h.parameters)))
         by = {n: a for (_, n), a in zip(h.parameters, given) if n}
-        shadowed = {n for _, n in locals_of(h.body)} & {w.text for a in given for w in a}
+        shadowed = own_names(h.body) & {w.text for a in given for w in a}
         if shadowed - set(by):
             raise argmap.Refused("line %d: %s has a variable of its own that is called %s, too" % (t[i].line, h.name, ", ".join(sorted(shadowed))))
         body = []
@@ -254,6 +257,20 @@ def declaration(t):
 
 def locals_of(t):
     return [(k, n) for a, b in statements(t) for k, n, _ in declaration(t[a:b]) or []]
+
+
+def own_names(t):
+    """The names of all variables declared here, also of those that start with a worked out value or in the head of a loop"""
+    out = {n for _, n in locals_of(t)}
+    for i, w in enumerate(t):
+        if i and t[i - 1].text in (";", "{", "}", ":") or i > 1 and t[i - 1].text == "(" and t[i - 2].text == "for":
+            x = i
+            while x < len(t) and (is_name(t[x].text) or t[x].text in ("*", "&", "::")):
+                x += 1
+            if x > i + 1 and x < len(t) and t[x].text in ("=", "[", ";", "(", ",") and is_name(t[x - 1].text) and is_name(t[x - 2].text) | (t[x - 2].text in ("*", "&")) \
+                    and w.text not in JUMPS | LOOPS | {"if", "else", "delete", "new", "throw"} and (t[x].text != "(" or is_name(t[x - 2].text)):
+                out.add(t[x - 1].text)
+    return out
 
 
 def without_declarations(t):
@@ -494,8 +511,71 @@ def wrong_types(name, body, parameters, helpers):
     return out
 
 
+def calls_in(t, name):
+    return sum(w.text == name and t[i + 1:i + 2] != [] and t[i + 1].text == "(" and not (i and t[i - 1].text in (".", "->", "::")) for i, w in enumerate(t))
+
+
+def used_more(was, now, deep):
+    """{name: Helper} of the static functions that stayed as they were and are called at more places than before. With `deep` also
+    what those call: the old text may have all of it written out."""
+    count = collections.Counter(g.name for _, g in was), collections.Counter(g.name for _, g in now)
+    before, stayed = {(f, g.name): g.text for f, g in was}, {}
+    for f, g in now:
+        if g.text.lstrip().startswith("static") and "::" not in g.name and count[0][g.name] == count[1][g.name] == 1 and before.get((f, g.name)) == g.text:
+            try:
+                stayed[g.name] = Helper(g.name, *parts(g), static=True)
+            except (argmap.Refused, ValueError, IndexError):
+                pass
+    a, b = ([words_of(g) for _, g in x] for x in (was, now))
+    out = {n for n in stayed if sum(calls_in(t, n) for t in b) > sum(calls_in(t, n) for t in a)}
+    todo = list(out) if deep else []
+    while todo:
+        body = stayed[todo.pop()].body
+        for n in set(stayed) - out:
+            if calls_in(body, n):
+                out.add(n)
+                todo.append(n)
+    return {n: stayed[n] for n in out}
+
+
+def other_meaning(name, body, parameters, helpers):
+    """Names that mean a variable of this function here, and something else inside a helper that is written out here"""
+    mine, out, seen, todo = {n for _, n in parameters} | own_names(body), [], set(), [body]
+    while todo:
+        t = todo.pop()
+        for h in (helpers[w.text] for i, w in enumerate(t[:-1]) if w.text in helpers and t[i + 1].text == "(" and w.text not in seen):
+            seen.add(h.name.split("::")[-1])
+            own = {n for _, n in h.parameters} | own_names(h.body)
+            free = {w.text for i, w in enumerate(h.body) if i and is_name(w.text) and h.body[i - 1].text not in (".", "->", "::")} - own
+            if free & mine:
+                out.append("%s: %s is a variable here, and another thing in %s" % (name, ", ".join(sorted(free & mine)), h.name))
+            todo.append(h.body)
+    return out
+
+
 def compare(texts):
-    """`texts`: {file: (before, after)} -> [what is not the same]"""
+    """`texts`: {file: (before, after)} -> [what is not the same]. A block may also become a call of a function that is there already:
+    then that function is written out in the old and the new text."""
+    was, now = [], []
+    for f in texts:
+        for side, out in enumerate((was, now)):
+            out += [(f, g) for g in splits.functions((texts[f][side] or "").replace("\r\n", "\n"))]
+    first = compared(texts, {})
+    if first:
+        tried = []
+        for deep in (False, True):
+            more = used_more(was, now, deep)
+            if more and more not in tried:
+                tried.append(more)
+                if not compared(texts, more):
+                    return []
+        if tried:
+            return compared(texts, tried[0])
+    return first
+
+
+def compared(texts, there):
+    """`there`: functions of both texts that are written out in both"""
     was, now = [], []
     for f in texts:
         for side, out in enumerate((was, now)):
@@ -505,7 +585,7 @@ def compare(texts):
     for _, g in was:
         old[g.name].append(g)
     try:
-        helpers = {}
+        helpers = dict(there)
         for f, g in now:
             if g.name not in old:
                 short = g.name.split("::")[-1]
@@ -523,13 +603,13 @@ def compare(texts):
                 out.append("%s is there %d times, not %d" % (n, len(new[n]), len(gs)))
             else:
                 for g, h in zip(gs, new[n]):
-                    if g.text == h.text and not any(re.search(r"\b%s\s*\(" % re.escape(x), h.text) for x in helpers):
+                    if n in there or g.text == h.text and not any(re.search(r"\b%s\s*\(" % re.escape(x), h.text) for x in helpers):
                         continue
                     (p, a), (q, b) = parts(g), parts(h)
                     if p != q:
                         out.append("%s has other parameters" % n)
-                    out += wrong_types(n, b, q, helpers)
-                    out += differences(n, a, written_out(b, helpers))
+                    out += wrong_types(n, b, q, helpers) + other_meaning(n, b, q, helpers)
+                    out += differences(n, written_out(a, there) if there else a, written_out(b, helpers))
         for h in helpers.values():
             out += wrong_types(h.name, h.body, h.parameters, helpers)
     except argmap.Refused as e:
