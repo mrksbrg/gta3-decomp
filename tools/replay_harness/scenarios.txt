@@ -207,3 +207,6 @@ freeroam,ram
 # s118: a pedestrian gets in as the driver beside a passenger who stays; the nearest door for every choice of seats.
 freeroam,beside
 # leave out: s118_seed2 s118_seed3
+# s119: boats at anchor, on fire, smoking, falling, hit, wrecked, far away and on dry land.
+freeroam,boat=ghost,drift
+# leave out: s119_seed2 s119_seed3

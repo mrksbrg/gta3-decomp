@@ -50,3 +50,5 @@ src/peds/PedHitByCar.cpp,ShakePadOfDriver,shakeFreq = 250.0f;,s117,,c0b269c925bf
 src/peds/PedHitByCar.cpp,IsHardHit,return impulse > 6.0f && (!ped->IsPlayer() || impulse > 10.0f);,s117,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,how hard the player must be hit to fall,
 src/peds/PedHitByCar.cpp,IsCarriedByVehicle,return ped->m_pCurSurface->IsVehicle() && (((CVehicle*)ped->m_pCurSurface)->m_vehType == VEHICLE_TYPE_BOAT || ped->IsPlayer());,s117,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,the player is carried by the vehicle he stands on,
 src/vehicles/CarDoors.cpp,CAutomobile::IsRoomForPedToLeaveCar,"if(!CWorld::GetIsLineOfSightClear(seatPos, pedPos, true, false, false, true, false, false))",s118,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,a wall between the seat and the door leaves no room to get out,
+src/vehicles/Boat.cpp,CBoat::ProcessControl,bIsInWater = false;,s119,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,the boat is no longer in the water; CPhysical::ProcessControl has cleared it already,
+src/vehicles/Boat.cpp,CBoat::ProcessControl,float splash1Size = speed;,s119,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,how large the first splash is before its limits,
