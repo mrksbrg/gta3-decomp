@@ -659,3 +659,4 @@ lap2-657,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six a
 lap2-658,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is large and has bumps,2026-12-26 19:11,175d5db94c,9.13,0,2026-12-26 19:13,02e918cde7,9.13,undone
 lap2-659,src/weapons/Explosion.cpp,smell smell CExplosion::TestForExplosionInArea takes seven arguments,2026-12-26 19:14,e51d3a93c5,9.31,0,2026-12-26 19:15,6cda69c5ef,9.31,undone
 lap2-660,src/weapons/BulletSniper.cpp,smell smell CBulletInfo::TestForSniperBullet takes six arguments,2026-12-26 19:16,472b1f6569,9.16,0,2026-12-26 19:17,9ee3696a06,9.16,undone
+lap2-661,src/weapons/ProjectileInfo.cpp,smell smell CProjectileInfo::IsProjectileInRange takes seven arguments,2026-12-26 19:17,ccd1447e7a,8.81,,,,,open
