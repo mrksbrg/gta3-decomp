@@ -621,3 +621,4 @@ lap2-619,src/control/PathLinks.cpp,smell smell SpreadNumberOfLanes is a complex 
 lap2-620,src/audio/sampman_miles.cpp,"smell smell _FindMP3s is a large, deeply nested method",2026-12-26 14:45,40ded6a8e6,4.74,1,2026-12-26 14:45,30c8a50119,4.87,kept
 lap2-621,src/vehicles/CarGen.cpp,"smell smell CCarGenerator::DoInternalProcessing is a large, complex method",2026-12-26 14:46,76e1be2a17,8.72,0,2026-12-26 14:47,8babadf3e7,8.72,undone
 lap2-622,src/weapons/WeaponInstantHit.cpp,"smell smell CWeapon::FireInstantHit is a large, complex method",2026-12-26 14:48,bfbc8d3c65,8.05,1,2026-12-26 14:50,85e269db2a,8.05,undone
+lap2-623,src/peds/PedSetObjective.cpp,smell smell overloads of CPed::SetObjective are complex,2026-12-26 14:51,2cd3d793d4,8.33,,,,,open
