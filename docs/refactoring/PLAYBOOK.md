@@ -751,6 +751,10 @@ right: a line that no run executes, a line of `weak-lines.csv`, other machine co
   per commit, `guard.py`, `logic.py`, unset variables, the order of calls and of random numbers.
 - **Where `logic.py` cannot follow** or the order of two calls is not to be seen, a person or an agent reads old and new and gives the
   reason in one line: `--read-by-eye "..."`. Without it the step is refused. A `goto` that became something else always needs it.
+- **Such a step also has to keep its words** (`samewords.py`): with every new helper written out at its calls, the names, constants,
+  numbers, texts, operators, loops and jumps have to be the old ones, in the old order, and a parameter has the type of what it is given.
+  What was swapped, added or lost is named, and the step is refused: a swapped constant compiles, and no game shows it. A
+  condition may be turned round if all of it is and a jump follows. If the check can't write a helper out, make the step smaller.
 - **Recipe A** has a check of its own, as a swapped argument compiles and no run shows it: `argmap.py` writes every call, old and new,
   in the order of the old parameters, also between the `#if`s of other platforms, and the whole text has to be the old one again. The
   body of the function says which field is which parameter. Refused: a call that is left the old way in any file, a struct that is not made in the
