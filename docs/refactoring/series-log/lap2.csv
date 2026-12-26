@@ -551,3 +551,4 @@ lap2-549,src/peds/PedPointGun.cpp,smell smell CPed::CheckForPointBlankPeds is a 
 lap2-550,src/peds/PedStartExitCar.cpp,smell smell CPed::SetExitCar has several nested blocks,2026-12-26 06:00,c5df556b40,9.29,1,2026-12-26 06:01,416021557e,9.4,kept
 lap2-551,src/peds/PedCloseCarDoor.cpp,smell smell CPed::PedAnimDoorCloseCB has several nested blocks,2026-12-26 06:01,60c4cf08a5,9.48,0,2026-12-26 06:01,7dce101110,9.48,undone
 lap2-552,src/peds/PedAI.cpp,smell smell SelectClosestNodeForSeek is a complex method,2026-12-26 06:02,158aab94ad,9.24,1,2026-12-26 06:02,4b6aeab7bc,9.53,kept
+lap2-553,src/peds/PlayerProcess.cpp,smell smell CPlayerPed::ProcessControl is a complex method,2026-12-26 06:03,db4064d4e6,9.02,,,,,open
