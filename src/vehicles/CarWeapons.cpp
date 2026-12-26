@@ -229,17 +229,9 @@ HoldGunOut(CAutomobile *car, AnimationId animId)
 		anim->SetRun();
 }
 
-void
-CAutomobile::DoDriveByShootings(void)
+static void
+FindSideLookedAt(bool &lookingLeft, bool &lookingRight)
 {
-	CWeapon *weapon = pDriver->GetWeapon();
-	if(weapon->m_eWeaponType != WEAPONTYPE_UZI)
-		return;
-
-	weapon->Update(pDriver->m_audioEntityId);
-
-	bool lookingLeft = false;
-	bool lookingRight = false;
 	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN){
 		if(CPad::GetPad(0)->GetLookLeft())
 			lookingLeft = true;
@@ -251,6 +243,21 @@ CAutomobile::DoDriveByShootings(void)
 		if(TheCamera.Cams[TheCamera.ActiveCam].LookingRight)
 			lookingRight = true;
 	}
+}
+
+void
+CAutomobile::DoDriveByShootings(void)
+{
+	CWeapon *weapon = pDriver->GetWeapon();
+	if(weapon->m_eWeaponType != WEAPONTYPE_UZI)
+		return;
+
+	weapon->Update(pDriver->m_audioEntityId);
+
+	bool lookingLeft = false;
+	bool lookingRight = false;
+	FindSideLookedAt(lookingLeft, lookingRight);
+
 
 	if(lookingLeft || lookingRight){
 		if(lookingLeft){
