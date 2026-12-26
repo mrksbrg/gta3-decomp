@@ -232,6 +232,18 @@ int8 CRunningScript::CharLookAtCharAlways()
 	return 0;
 }
 
+int8 CRunningScript::LoadSpecialCharacter()
+{
+	CollectParameters(&m_nIp, 1);
+	char name[16];
+	strncpy(name, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
+	for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
+		name[i] = tolower(name[i]);
+	CStreaming::RequestSpecialChar(ScriptParams[0] - 1, name, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
+	m_nIp += KEY_LENGTH_IN_SCRIPT;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -680,16 +692,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_LOAD_SPECIAL_CHARACTER:
-	{
-		CollectParameters(&m_nIp, 1);
-		char name[16];
-		strncpy(name, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-			name[i] = tolower(name[i]);
-		CStreaming::RequestSpecialChar(ScriptParams[0] - 1, name, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		return 0;
-	}
+		return LoadSpecialCharacter();
 	case COMMAND_HAS_SPECIAL_CHARACTER_LOADED:
 	{
 		CollectParameters(&m_nIp, 1);
