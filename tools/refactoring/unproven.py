@@ -15,6 +15,8 @@ It replaces only the demand for the same machine code. What stays: the build, ev
 merge), the other settings of the #ifs, the score, one recipe on one function in a commit, logic.py, guard.py,
 unset variables, the order of calls and random numbers, the values that a helper gives back.
 
+Recipe T (a switch that only chooses a phrase becomes a table) exists only under this rule, and has a check of its own: phrases.py.
+
 Never with this evidence: a file that the played build leaves empty (no replay and nobody who plays would see it),
 never-compiled code (Recipe N), and Recipe H. Recipe A only if argmap.py finds every argument in its old place, at every call,
 also between the #ifs of other platforms; parameters of one type that stand beside each other are read by eye as well.
@@ -39,7 +41,7 @@ import guard  # noqa: E402
 SWITCH = False
 EVIDENCE = "Not-proven: "
 READ = "Read-by-eye: "
-RECIPES = set("EPGDCMSA")
+RECIPES = set("EPGDCMSAT")  # T exists only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
 COLUMNS = "risk,commit,date,lane,recipe,file,functions,lines,without_a_run,why,read_by_eye,undo".split(",")
@@ -52,6 +54,8 @@ def judge(files, base="HEAD", tip=None, recipe="E"):
     """-> ([why the step is refused all the same], "why nothing proves it", [what a person has to read])"""
     import drawn
     import identical
+    import machine
+    import phrases
     import replayed
     import splits
     if recipe not in RECIPES:
@@ -59,6 +63,16 @@ def judge(files, base="HEAD", tip=None, recipe="E"):
     away = [f for f in files if identical.other_home(f, tip)]
     if away:
         return ["%s is empty in the played build: no game shows a mistake there" % f for f in away], "", []
+    if recipe == phrases.RECIPE:  # a check of its own, which needs no run: old and new called with everything they can get
+        both = phrases.texts(files, base, tip)
+        problems = phrases.check(both)
+        if problems or not machine.WINDOWS:
+            return problems, "" if problems else "a table instead of a switch, the texts are the same row for row", []
+        try:
+            problems, said = phrases.played(both, identical.snapshot(tip) if tip else guard.REPO)
+        except RuntimeError as e:
+            return [str(e)], "", []
+        return problems, "" if problems else "a table instead of a switch: " + said, []
     if recipe == "S":  # splits.py has compared every line
         return [], "a split with other machine code", []
     problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False)
