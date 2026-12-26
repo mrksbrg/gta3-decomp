@@ -677,3 +677,4 @@ lap2-675,src/weapons/Explosion.cpp,smell smell CExplosion::TestForExplosionInAre
 lap2-676,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 19:50,0f3d505101,9.68,0,2026-12-26 19:52,d11a95e5f8,9.68,undone
 lap2-677,src/control/PathSwitch.cpp,smell smell functions that switch roads take up to nine arguments,2026-12-26 19:53,459c1bc642,9.09,0,2026-12-26 19:58,b1045cc30f,9.09,undone
 lap2-678,src/peds/PlayerTarget.cpp,smell smell functions that weigh a target take six arguments,2026-12-26 19:58,f7d97ecc64,8.84,0,2026-12-26 20:00,8735bb4ac9,8.84,undone
+lap2-679,src/control/PathLinks.cpp,smell smell functions that link nodes take five or more arguments,2026-12-26 20:00,890fdf705d,8.95,,,,,open
