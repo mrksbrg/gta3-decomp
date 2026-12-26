@@ -330,6 +330,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 15:53 NOT IDENTICAL `84f99600d66e4501cb7f8d86c0733452badc9fb8` refactor(stream): simplify CStream::Open: not the same code in src/audio/oal/stream.cpp: IDecoder::GetBufferSize is gone; CStream::Open differs
 - 2026-12-26 15:53 IDENTICAL `b49bdd434020de44403c4beb5b7a38c4f486cc8a` refactor(StreamPlayback): simplify CStream::Update
 - 2026-12-26 15:22 IDENTICAL `df166a3c3f06e53c12a573af8b4f837b6fe9b615` refactor(screendroplets): simplify RenderIndexedPrimitive_UV2
 - 2026-12-26 15:18 IDENTICAL `eaba3e88ca2c97ea340f808929a627e8bd48efc9` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessLoopingScriptObject
