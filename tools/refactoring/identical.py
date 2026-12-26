@@ -125,9 +125,9 @@ class Compiler:
         self.usual = usual.pop() if len(usual) == 1 else None
         self.hash = hashlib.sha256("\n".join(sorted(same)).encode()).hexdigest()[:12]
 
-    def run(self, args, cwd):
+    def run(self, args, cwd, priority=0):
         p = subprocess.run('"%s" /nologo %s' % (self.exe, args), cwd=cwd, env=self.env, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT)
+                           stderr=subprocess.STDOUT, creationflags=priority)
         if p.returncode:
             raise RuntimeError("the compiler failed: " + p.stdout.decode("mbcs", "replace")[-600:])
 

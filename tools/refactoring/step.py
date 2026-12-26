@@ -22,6 +22,8 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   3. score    the file's Code Health went up (score.py); with --series, only recorded
   4. mutants  where mutants were tested on the changed lines, some were killed (tested.py)
   5. build    it compiles, with no warning that was not there before
+              and, on a Windows computer, each changed file still compiles where it did with each #if
+              switch that stands in it turned over (everyswitch.py)
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
 
 A function that is not in ready-functions.csv has no test that is known to protect it, and
@@ -62,6 +64,7 @@ import gate  # noqa: E402
 import callcheck  # noqa: E402
 import dead  # noqa: E402
 import drawn  # noqa: E402
+import everyswitch  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
@@ -353,6 +356,23 @@ def main():
     if fresh:
         print("\n".join(fresh[:10]))
         return 1
+
+    if machine.WINDOWS and not block:
+        try:
+            odd, count, left = everyswitch.of_step(files)
+        except (identical.Refused, RuntimeError) as e:
+            say("switches", "FAIL: %s" % e)
+            return 1
+        broken = [o for o in odd if o[2]]
+        say("switches", "FAIL: it compiled before with these settings and does not now" if broken else "ok, each switch in the changed file turned over: %d settings%s" % (
+            count, (" compile where they did" if count else "") + ("; NOT turned over, config.h does not decide them: " + ", ".join(left) if left else "")))
+        for flag, f, _, errors in broken[:8]:
+            print("  %s with %s, line %d: %s" % ((os.path.basename(f), everyswitch.describe(flag)) + errors[0]))
+        if broken:
+            return 1
+        for flag, f, _, errors in odd[:4]:
+            print("  READ IT YOURSELF: %s did not compile with %s before either, but line %d has another error now: %s" % (
+                (os.path.basename(f), everyswitch.describe(flag)) + errors[0]))
 
     evidence, proven, back = shared.EVIDENCE + together if together else "", False, ""
     needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
