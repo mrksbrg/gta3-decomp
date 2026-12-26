@@ -1450,6 +1450,17 @@ SetWaterFallSound(cAudioManager *audio, float &maxDist)
 	maxDist = SQR(VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
 }
 
+static void
+SetPedCollisionSound(cAudioManager *audio, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = (audio->m_anRandomTable[2] % 4) + SFX_FIGHT_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 50;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex) >> 1;
+	SetPriorityAndRange(audio, 1, 0.0f, VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
+	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1646,12 +1657,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			if (Vol == 0)
 				continue;
 
-			m_sQueueSample.m_nSampleIndex = (m_anRandomTable[2] % 4) + SFX_FIGHT_1;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 50;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) >> 1;
-			SetPriorityAndRange(this, 1, 0.0f, VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
+			SetPedCollisionSound(this, maxDist);
 			break;
 		case SOUND_PED_HELI_PLAYER_FOUND:
 			SetupPedCommentsAboutVehicle(this, params, SOUND_PED_HELI_PLAYER_FOUND);
