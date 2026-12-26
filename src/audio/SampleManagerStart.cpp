@@ -965,19 +965,9 @@ FindStreamLengths(void)
 #endif
 }
 
-bool8
-cSampleManager::Initialise(void)
+void
+cSampleManager::SetStartValues(void)
 {
-	if ( _bSampmanInitialised )
-		return TRUE;
-
-	EFXInit();
-
-	for(int i = 0; i < MAX_STREAMS; i++)
-		aStream[i] = new CStream(ALStreamSources[i], ALStreamBuffers[i]);
-
-	CStream::Initialise();
-
 	{
 		ResetSamples(m_aSamples);
 		
@@ -995,6 +985,22 @@ cSampleManager::Initialise(void)
 		for ( int32 i = 0; i < NUM_CHANNELS; i++ )
 			nChannelVolume[i] = 0;
 	}
+}
+
+bool8
+cSampleManager::Initialise(void)
+{
+	if ( _bSampmanInitialised )
+		return TRUE;
+
+	EFXInit();
+
+	for(int i = 0; i < MAX_STREAMS; i++)
+		aStream[i] = new CStream(ALStreamSources[i], ALStreamBuffers[i]);
+
+	CStream::Initialise();
+
+	SetStartValues();
 
 	add_providers();
 
