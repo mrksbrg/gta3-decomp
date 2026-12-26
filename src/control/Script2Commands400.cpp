@@ -137,6 +137,16 @@ int8 CRunningScript::GetNumberOfPassengers()
 	return 0;
 }
 
+int8 CRunningScript::GetMaximumNumberOfPassengers()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	ScriptParams[0] = pVehicle->m_nNumMaxPassengers;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -764,14 +774,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_GET_NUMBER_OF_PASSENGERS:
 		return GetNumberOfPassengers();
 	case COMMAND_GET_MAXIMUM_NUMBER_OF_PASSENGERS:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		ScriptParams[0] = pVehicle->m_nNumMaxPassengers;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetMaximumNumberOfPassengers();
 	case COMMAND_SET_CAR_DENSITY_MULTIPLIER:
 	{
 		CollectParameters(&m_nIp, 1);
