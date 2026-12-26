@@ -152,6 +152,13 @@ struct StreamedArea
 	float ymax;
 };
 
+static bool
+IsInStreamedArea(const StreamedArea &area, const CVector2D &pos)
+{
+	return area.xmin < pos.x && pos.x < area.xmax &&
+	       area.ymin < pos.y && pos.y < area.ymax;
+}
+
 static void
 RequestIfNear(CEntity *e, CTimeModelInfo *mi, const StreamedArea &area)
 {
@@ -161,8 +168,7 @@ RequestIfNear(CEntity *e, CTimeModelInfo *mi, const StreamedArea &area)
 	lodDistSq = sq(mi->GetLargestLodDistance());
 	lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
 	pos = CVector2D(e->GetPosition());
-	if(area.xmin < pos.x && pos.x < area.xmax &&
-	   area.ymin < pos.y && pos.y < area.ymax &&
+	if(IsInStreamedArea(area, pos) &&
 	   (CVector2D(area.x, area.y) - pos).MagnitudeSqr() < lodDistSq)
 		RequestIfNotHidden(e);
 }
