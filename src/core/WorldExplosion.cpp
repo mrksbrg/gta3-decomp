@@ -43,13 +43,13 @@ IsIntactCar(CVehicle *veh)
 }
 
 void
-CWorld::SetCarsOnFire(float x, float y, float z, float radius, CEntity *reason)
+CWorld::SetCarsOnFire(const FireRange &range, CEntity *reason)
 {
 	int poolSize = CPools::GetVehiclePool()->GetSize();
 	for(int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
 		if(IsIntactCar(veh) && CanCarBurn(veh)) {
-			if(Abs(veh->GetPosition().z - z) < 5.0f && IsCarInRange(radius, veh, x, y))
+			if(Abs(veh->GetPosition().z - range.z) < 5.0f && IsCarInRange(range.radius, veh, range.x, range.y))
 				gFireManager.StartFire(veh, reason, 0.8f, true);
 		}
 	}

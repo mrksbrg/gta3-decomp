@@ -147,7 +147,7 @@ static void
 SetSurroundingsOnFire(const CVector &position, CEntity *const &creator)
 {
 	CWorld::SetPedsOnFire(position.x, position.y, position.z, 6.0f, creator);
-	CWorld::SetCarsOnFire(position.x, position.y, position.z, 6.0f, creator);
+	CWorld::SetCarsOnFire({ position.x, position.y, position.z, 6.0f }, creator);
 }
 
 static void

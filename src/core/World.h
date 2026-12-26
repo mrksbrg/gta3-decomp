@@ -50,6 +50,15 @@ public:
 
 VALIDATE_SIZE(CSector, 0x28);
 
+// The things near a point that catch fire
+struct FireRange
+{
+	float x;
+	float y;
+	float z;
+	float radius;
+};
+
 class CWorld
 {
 	static CPtrList ms_bigBuildingsList[NUM_LEVELS];
@@ -136,7 +145,7 @@ public:
 	static void StopAllLawEnforcersInTheirTracks();
 	static void SetAllCarsCanBeDamaged(bool);
 	static void ExtinguishAllCarFiresInArea(CVector, float);
-	static void SetCarsOnFire(float x, float y, float z, float radius, CEntity* reason);
+	static void SetCarsOnFire(const FireRange &range, CEntity* reason);
 	static void SetPedsOnFire(float x, float y, float z, float radius, CEntity* reason);
 
 	static void Initialise();
