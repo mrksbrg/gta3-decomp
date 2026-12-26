@@ -256,6 +256,20 @@ FindGroundNear(const CVector &pos, float &groundZ)
 	return true;
 }
 
+static bool
+PickNeighbour(CPathFind *paths, int32 node1, int &node2)
+{
+	if(paths->m_pathNodes[node1].numLinks == 0)
+		return false;
+	int link = PickLink(paths->m_pathNodes[node1]);
+	if(paths->ConnectionCrossesRoad(link))
+		return false;
+	node2 = paths->ConnectedNode(link);
+	if(IsEitherDisabled(paths, node1, node2))
+		return false;
+	return true;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -268,13 +282,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 	for(i = 0; i < 400; i++){
 		node1 = PickPedNode(this);
 		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), x, y) < sq(maxDist+30.0f)){
-			if(m_pathNodes[node1].numLinks == 0)
-				continue;
-			int link = PickLink(m_pathNodes[node1]);
-			if(ConnectionCrossesRoad(link))
-				continue;
-			node2 = ConnectedNode(link);
-			if(IsEitherDisabled(this, node1, node2))
+			if(!PickNeighbour(this, node1, node2))
 				continue;
 
 			CVector pos = PickPositionBetween(this, node1, node2, pPositionBetweenNodes);

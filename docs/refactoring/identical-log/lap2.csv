@@ -2867,3 +2867,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPathFind::DisplayPathData,src/control/PathDisplay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathDisplay.cpp: CPathFind::DisplayPathData differs
 2026-12-26,,E,CPathFind::DisplayPathData,src/control/PathDisplay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathDisplay.cpp: DisplayCarPathLinks is new; CPathFind::DisplayPathData differs; CPathFind::DisplayPathData is gone; __real@42480000 is new
 2026-12-26,,E,CPathFind::DisplayPathData,src/control/PathDisplay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathDisplay.cpp: CPathFind::DisplayPathData differs; CPathFind::DisplayPathData is new; DisplayPedPaths is new
+2026-12-26,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::GeneratePedCreationCoors differs
