@@ -225,3 +225,6 @@ freeroam,opcodes
 # s124: what every kind of ped says to every event, and the sounds that scripts give to places.
 freeroam,voices,places
 # leave out: s124_seed2 s124_seed3
+# s125: boxes around and beside road nodes, explosions and grenades; the lift bridge; lock-on; friction; an order given twice.
+freeroam,armed,boxes
+# leave out: s125_seed2 s125_seed3

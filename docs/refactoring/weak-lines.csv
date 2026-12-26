@@ -998,3 +998,7 @@ src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSamp
 src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_nCounter = 0;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
 src/audio/AudioLogic.cpp,cAudioManager::ProcessWorkShopScriptObject,m_sQueueSample.m_nLoopCount = 0;,s124,,1aebfd4417a1239cfac6befe9e4f3f46cf5a22c7,planted fault: left out,
 src/weapons/WeaponMelee.cpp,DiesOnGround,return victimPed->Dying() && !anim2Playing;,s122,,ad5f3fc364a1ae569d1e3e75e845de7c07faf698,planted fault: without !anim2Playing,
+src/peds/PlayerTarget.cpp,CPlayerPed::EvaluateNeighbouringTarget,if (distVec.Magnitude2D() <= distLimit) {,s125,,e5cc5e67b9b10ed70e4b5c293d33d879d10097dd,planted fault: another range; DoesTargetHaveToBeBroken in the next line asks for the same range,
+src/peds/PlayerTarget.cpp,CPlayerPed::EvaluateTarget,if (dist <= distLimit) {,s125,,e5cc5e67b9b10ed70e4b5c293d33d879d10097dd,planted fault: another range; DoesTargetHaveToBeBroken in the next line asks for the same range,
+src/peds/PlayerTarget.cpp,CPlayerPed::EvaluateNeighbouringTarget,if (distVec.Magnitude2D() <= search.distLimit) {,s125,,75479b96ec6e813d6b62a8db5d00fe454772cd9a,planted fault: another range; DoesTargetHaveToBeBroken in the next line asks for the same range,
+src/peds/PlayerTarget.cpp,CPlayerPed::EvaluateTarget,if (dist <= search.distLimit) {,s125,,75479b96ec6e813d6b62a8db5d00fe454772cd9a,planted fault: another range; DoesTargetHaveToBeBroken in the next line asks for the same range,
