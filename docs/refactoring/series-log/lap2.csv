@@ -596,3 +596,4 @@ lap2-594,src/renderer/HudDraw.cpp,smell smell CHud::Draw is a large method,2026-
 lap2-595,src/peds/PedCarObjective.cpp,smell smell complex conditions,2026-12-26 13:56,8aca7100b9,9.24,2,2026-12-26 14:00,b208ddfe39,10.0,kept
 lap2-596,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed and its helpers have complex conditions,2026-12-26 14:01,8b76bab0d7,7.32,3,2026-12-26 14:03,fa35872a90,8.15,kept
 lap2-597,src/peds/PlayerMove.cpp,smell smell a complex condition,2026-12-26 14:04,72866ad976,9.24,1,2026-12-26 14:05,0e727ea07d,9.53,kept
+lap2-598,src/peds/PedFightStrike.cpp,"smell smell CPed::FightStrike is a large, complex method",2026-12-26 14:05,5d045b3d4a,7.47,,,,,open
