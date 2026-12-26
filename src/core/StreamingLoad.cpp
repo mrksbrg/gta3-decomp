@@ -223,6 +223,19 @@ MustBigModelWait(int32 ch, uint32 size)
 	return false;
 }
 
+static bool
+MustFileWait(int haveBigFile, int havePed, int streamId, uint32 size)
+{
+	if(streamId < STREAM_OFFSET_TXD){
+		if (MustModelWait(haveBigFile, havePed, streamId))
+			return true;
+	}else{
+		if(IsSecondBigFile(haveBigFile, size))
+			return true;
+	}
+	return false;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -272,13 +285,8 @@ CStreaming::RequestModelStream(int32 ch)
 			break;
 
 		// Can't load certain combinations of files together
-		if(streamId < STREAM_OFFSET_TXD){
-			if (MustModelWait(haveBigFile, havePed, streamId))
-				break;
-		}else{
-			if(IsSecondBigFile(haveBigFile, size))
-				break;
-		}
+		if(MustFileWait(haveBigFile, havePed, streamId, size))
+			break;
 
 		// Now add the file
 		ms_channel[ch].streamIds[i] = streamId;
