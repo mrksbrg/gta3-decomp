@@ -700,13 +700,19 @@ FindOwnPosition(CPed *ped, CVector &carOrOurPos)
 	return true;
 }
 
+static void
+ClearObjectiveInTime(CPed *ped)
+{
+	if (CanClearObjective(ped)) {
+		ped->ClearObjective();
+		ped->bClearObjective = false;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
-	if (CanClearObjective(this)) {
-		ClearObjective();
-		bClearObjective = false;
-	}
+	ClearObjectiveInTime(this);
 	UpdateFromLeader();
 
 	CVector carOrOurPos;
