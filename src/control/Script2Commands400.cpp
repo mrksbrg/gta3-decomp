@@ -156,6 +156,15 @@ int8 CRunningScript::IsCarStopped()
 	return 0;
 }
 
+int8 CRunningScript::MarkCharAsNoLongerNeeded()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	CTheScripts::CleanUpThisPed(pPed);
+	DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -404,13 +413,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_IS_CAR_STOPPED:
 		return IsCarStopped();
 	case COMMAND_MARK_CHAR_AS_NO_LONGER_NEEDED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		CTheScripts::CleanUpThisPed(pPed);
-		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
-		return 0;
-	}
+		return MarkCharAsNoLongerNeeded();
 	case COMMAND_MARK_CAR_AS_NO_LONGER_NEEDED:
 	{
 		CollectParameters(&m_nIp, 1);
