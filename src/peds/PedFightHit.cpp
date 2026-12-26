@@ -270,6 +270,24 @@ FlinchWhileRunning(CPed *ped, AnimationId hitAnim)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+ChooseFrontalAnim(uint8 hitLevel, bool &fall, AnimationId &hitAnim)
+{
+	if (hitLevel == HITLEVEL_LOW) {
+		hitAnim = ANIM_STD_KO_SHOT_STOMACH;
+	} else if (CGeneral::GetRandomNumber() & 1) {
+		fall = false;
+		hitAnim = ANIM_STD_HIT_WALK;
+	} else if (CGeneral::GetRandomNumber() & 1) {
+		fall = false;
+		hitAnim = ANIM_STD_HIT_HEAD;
+	} else {
+		hitAnim = ANIM_STD_KO_SHOT_FACE;
+	}
+}
+#endif
+
 static void
 HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 {
@@ -307,17 +325,7 @@ HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 				hitAnim = ANIM_STD_HIGHIMPACT_RIGHT;
 				break;
 			default:
-				if (hitLevel == HITLEVEL_LOW) {
-					hitAnim = ANIM_STD_KO_SHOT_STOMACH;
-				} else if (CGeneral::GetRandomNumber() & 1) {
-					fall = false;
-					hitAnim = ANIM_STD_HIT_WALK;
-				} else if (CGeneral::GetRandomNumber() & 1) {
-					fall = false;
-					hitAnim = ANIM_STD_HIT_HEAD;
-				} else {
-					hitAnim = ANIM_STD_KO_SHOT_FACE;
-				}
+				ChooseFrontalAnim(hitLevel, fall, hitAnim);
 				break;
 		}
 		if (fall) {
