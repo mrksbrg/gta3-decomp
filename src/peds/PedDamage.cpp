@@ -417,6 +417,17 @@ IsKilledByPlayer(CEntity *damagedBy)
 }
 #endif
 
+static bool
+AnnoysPlayer(CPed *ped, CPlayerPed *player)
+{
+	if (player == ped) {
+		if (!player->m_bCanBeDamaged)
+			return false;
+
+		player->AnnoyPlayerPed(false);
+	}	return true;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -428,12 +439,9 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	bool willLinger = false;
 	int random;
 
-	if (player == this) {
-		if (!player->m_bCanBeDamaged)
-			return false;
+	if (!AnnoysPlayer(this, player))
+		return false;
 
-		player->AnnoyPlayerPed(false);
-	}
 
 	if (DyingOrDead())
 		return false;
