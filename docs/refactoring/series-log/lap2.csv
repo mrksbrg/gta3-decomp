@@ -674,3 +674,4 @@ lap2-672,src/entities/PhysicalSectorList.cpp,smell smell CPhysical::ProcessColli
 lap2-673,src/weapons/WeaponInstantHit.cpp,smell smell CWeapon::FireInstantHit is a complex method of 218 lines,2026-12-26 19:40,350b44eab6,8.05,0,2026-12-26 19:43,6bd9d3aa6d,8.05,undone
 lap2-674,src/entities/PhysicalCollision.cpp,smell smell DivideStepOfObject has bumps and takes five arguments,2026-12-26 19:45,357dc4ad09,9.53,2,2026-12-26 19:47,b0f9dc0663,10.0,kept
 lap2-675,src/weapons/Explosion.cpp,smell smell CExplosion::TestForExplosionInArea takes seven arguments,2026-12-26 19:49,9adfac9ec0,9.31,1,2026-12-26 19:50,f9c21b3a48,9.6,kept
+lap2-676,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 19:50,0f3d505101,9.68,,,,,open
