@@ -26,12 +26,20 @@ IsSkipIntroKeyJustDown(void)
 }
 #endif
 
+#ifdef GTA_PC_CONTROLS
+static bool
+IsIntroAskingForSkipButton(void)
+{
+	return CGame::playingIntro && ScriptParams[0] == 0 && ScriptParams[1] == 12;
+}
+#endif
+
 int8 CRunningScript::IsButtonPressed()
 {
 	CollectParameters(&m_nIp, 2);
 	bool value = GetPadState(ScriptParams[0], ScriptParams[1]) != 0;
 #ifdef GTA_PC_CONTROLS
-	if (CGame::playingIntro && ScriptParams[0] == 0 && ScriptParams[1] == 12) {
+	if (IsIntroAskingForSkipButton()) {
 		if (IsSkipIntroKeyJustDown())
 			value = true;
 	}
