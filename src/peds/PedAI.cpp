@@ -57,6 +57,12 @@ IsNewNode(CPathNode *testNode, CPathNode *closeNode, CPathNode *closeNode2)
 	return testNode && testNode != closeNode && testNode != closeNode2;
 }
 
+static CPathNode*
+GetSecondNodeOnWay(CPathNode *closeNode2, CPathNode *testNode)
+{
+	return closeNode2 ? closeNode2 : testNode;
+}
+
 // Some helper function which doesn't exist in og game.
 inline void
 SelectClosestNodeForSeek(CPed *ped, CPathNode *node, CVector2D closeDist, CVector2D farDist, CPathNode *closeNode, CPathNode *closeNode2, int runCount = 3)
@@ -77,13 +83,13 @@ SelectClosestNodeForSeek(CPed *ped, CPathNode *node, CVector2D closeDist, CVecto
 				ped->m_pNextPathNode = closeNode;
 				closeDist = posDiff;
 			} else {
-				ped->m_pNextPathNode = (closeNode2 ? closeNode2 : testNode);
+				ped->m_pNextPathNode = GetSecondNodeOnWay(closeNode2, testNode);
 				farDist = posDiff;
 			}
 		}
 
 		if (--runCount > 0)
-			SelectClosestNodeForSeek(ped, testNode, closeDist, farDist, closeNode, (closeNode2 ? closeNode2 : testNode), runCount);
+			SelectClosestNodeForSeek(ped, testNode, closeDist, farDist, closeNode, GetSecondNodeOnWay(closeNode2, testNode), runCount);
 	}
 }
 
