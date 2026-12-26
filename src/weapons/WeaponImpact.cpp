@@ -317,6 +317,13 @@ ShootPedOnGround(CPed *victimPed, CEntity *victim, CColPoint *point)
 	}
 }
 
+static void
+KnockOverWhenShot(CPed *victimPed, const CVector2D &posOffset, int32 localDir)
+{
+	victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 5.0f);
+	victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -362,8 +369,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 							posOffset.Normalise();
 							victimPed->bIsStanding = false;
 
-							victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 5.0f);
-							victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+							KnockOverWhenShot(victimPed, posOffset, localDir);
 
 							victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
 						}
