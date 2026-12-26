@@ -159,6 +159,15 @@ AddRubberSmoke(CAutomobile *car, int i)
 		CVector(0.0f, 0.0f, 0.0f));
 }
 
+static void
+RegisterBrightTailLights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CBrightLights::RegisterOne(lightL, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_REAR);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_REAR);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -692,10 +701,7 @@ CAutomobile::PreRender(void)
 		}
 
 		// bright lights
-		if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-			CBrightLights::RegisterOne(lightL, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_REAR);
-		if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-			CBrightLights::RegisterOne(lightR, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_REAR);
+		RegisterBrightTailLights(this, lightL, lightR);
 
 		// Light shadows
 		if(!alarmOff){
@@ -779,10 +785,7 @@ CAutomobile::PreRender(void)
 							lightR, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
 							CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CBrightLights::RegisterOne(lightL, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_REAR);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CBrightLights::RegisterOne(lightR, GetUp(), GetRight(), GetForward(), pHandling->RearLights + BRIGHTLIGHT_REAR);
+					RegisterBrightTailLights(this, lightL, lightR);
 				}
 			}else{
 				MoveTailLights(this, lightL, lightR);
