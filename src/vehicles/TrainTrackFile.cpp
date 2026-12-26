@@ -67,15 +67,22 @@ ReadNodesOfTrack(CTrainNode **nodes, int16 *numNodes, int &bp)
 	}
 }
 
+// How many stations a line has, and how far from the start of the track each of them is
+struct StationsOfLine
+{
+	int32 number;
+	float *dists;
+};
+
 static void
-PlanStops(int32 numStations, float *stationDists, const float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines)
+PlanStops(const StationsOfLine &stations, const float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines)
 {
 	int i;
 
 	float position = 0.0f;
 	float time = 0.0f;
 	int j = 0;
-	for(i = 0; i < numStations; i++){
+	for(i = 0; i < stations.number; i++){
 		// Start at full speed
 		interpLines[j].type = 1;
 		interpLines[j].time = time;
@@ -84,7 +91,7 @@ PlanStops(int32 numStations, float *stationDists, const float *totalLength, floa
 		interpLines[j].acceleration = 0.0f;
 		j++;
 		// distance to next keyframe
-		float dist = (stationDists[i]-40.0f) - position;
+		float dist = (stations.dists[i]-40.0f) - position;
 		time += dist/15.0f;
 		position += dist;
 
@@ -173,5 +180,5 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 
 	// Create animation for stopping at stations
 	// TODO: figure out magic numbers?
-	PlanStops(numStations, stationDists, totalLength, totalDuration, interpLines);
+	PlanStops({ numStations, stationDists }, totalLength, totalDuration, interpLines);
 }
