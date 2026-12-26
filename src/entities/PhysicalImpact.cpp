@@ -234,6 +234,17 @@ PushBackLightly(CPhysical *A, CColPoint &colpoint, const CVector &pointposA, con
 	}
 }
 
+static void
+NoteDamage(CPhysical *B, CObject *Bobj)
+{
+	int16 model = B->GetModelIndex();
+	if(model == MI_FIRE_HYDRANT && !Bobj->bHasBeenDamaged){
+		CParticleObject::AddObject(POBJECT_FIRE_HYDRANT, B->GetPosition() - CVector(0.0f, 0.0f, 0.5f), true);
+		Bobj->bHasBeenDamaged = true;
+	}else if(B->IsObject() && !IsExplosiveThingModel(model))
+		Bobj->bHasBeenDamaged = true;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -296,12 +307,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 
 					if(IsTornLoose(A, B, Bobj, impulseA)){
 						BreakOrLoosen(A, B, colpoint, impulseA);
-						int16 model = B->GetModelIndex();
-						if(model == MI_FIRE_HYDRANT && !Bobj->bHasBeenDamaged){
-							CParticleObject::AddObject(POBJECT_FIRE_HYDRANT, B->GetPosition() - CVector(0.0f, 0.0f, 0.5f), true);
-							Bobj->bHasBeenDamaged = true;
-						}else if(B->IsObject() && !IsExplosiveThingModel(model))
-							Bobj->bHasBeenDamaged = true;
+						NoteDamage(B, Bobj);
 					}else{
 						TouchGlass(B, impulseA);
 						PushOffObject(A, colpoint, pointposA, impulseA);
