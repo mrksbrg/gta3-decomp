@@ -512,6 +512,16 @@ HasFixedCameraNewTarget(CCamera *cam, int16 ReqMode)
 	return ReqMode == CCam::MODE_FIXED && cam->pTargetEntity != cam->Cams[cam->ActiveCam].CamTargetEntity && cam->m_bPlayerIsInGarage;
 }
 
+static bool
+IsWeaponUsedInFirstPerson(CCamera *cam)
+{
+	return cam->PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
+	       cam->PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
+	       cam->PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
+	       cam->PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       cam->Cams[cam->ActiveCam].GetWeaponFirstPersonOn();
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -911,11 +921,7 @@ CCamera::CamControl(void)
 			if(m_PlayerMode.Mode != CCam::MODE_NONE)
 				ReqMode = m_PlayerMode.Mode;
 			if(PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
-				if(PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
-				   PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
-				   PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
-				   PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON ||
-				   Cams[ActiveCam].GetWeaponFirstPersonOn()){
+				if(IsWeaponUsedInFirstPerson(this)){
 					// First person weapon mode
 					if(PLAYER->GetPedState() == PED_SEEK_CAR){
 						if(ReqMode == CCam::MODE_TOP_DOWN_PED || Cams[ActiveCam].GetWeaponFirstPersonOn())
