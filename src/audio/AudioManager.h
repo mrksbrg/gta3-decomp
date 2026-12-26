@@ -488,6 +488,7 @@ public:
 	void ProcessLoopingScriptObject(uint8 sound);
 	void RequestLoopingScriptObject(uint8 Vol, float maxDistSquared, bool8 bLoadBank);
 	void ProcessPornCinema(uint8 sound);
+	void ProcessPornCinemaMoan(eSfxSample sample);
 	void ProcessWorkShopScriptObject(uint8 sound);
 	void ProcessSawMillScriptObject(uint8 sound);
 	void ProcessSawMillLoop();
