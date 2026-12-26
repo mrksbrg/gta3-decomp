@@ -118,6 +118,21 @@ int8 CRunningScript::SwitchPedRoadsOff()
 	return 0;
 }
 
+int8 CRunningScript::SetTargetCarForMissionGarage()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pTarget;
+	if (ScriptParams[1] >= 0) {
+		pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
+		script_assert(pTarget);
+	}
+	else {
+		pTarget = nil;
+	}
+	CGarages::SetTargetCarForMissonGarage(ScriptParams[0], pTarget);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -282,19 +297,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_SET_GARAGE_WITH_CAR_MODEL:
 		return SetGarageWithCarModel();
 	case COMMAND_SET_TARGET_CAR_FOR_MISSION_GARAGE:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pTarget;
-		if (ScriptParams[1] >= 0) {
-			pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-			script_assert(pTarget);
-		}
-		else {
-			pTarget = nil;
-		}
-		CGarages::SetTargetCarForMissonGarage(ScriptParams[0], pTarget);
-		return 0;
-	}
+		return SetTargetCarForMissionGarage();
 	case COMMAND_IS_CAR_IN_MISSION_GARAGE:
 		CollectParameters(&m_nIp, 1);
 		UpdateCompareFlag(CGarages::HasCarBeenDroppedOffYet(ScriptParams[0]));
