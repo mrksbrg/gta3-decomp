@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-26 02:20 PASSED: campaign/lap2-21 at ea44444d7ba3980205365ccdcd5a759081cca0b7, merged with master c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9, 170 of 170, the merged src/ is tree 1ee242226f7db6e91707557ab4ede53c26c5df9b
 - 2026-12-26 00:45 NEW RUNS, take the files from campaign/win-01: 170 runs now. s110 `phone` rings the phones of the map and the player answers, s111 `firemen` has men get out of a fire truck and go to fires, s112 `fate=passenger` is death, arrest and a failed mission in a car that somebody else drives. They execute 82 more places of `Phones.cpp`, 30 of `EmergencyPed.cpp`, 5 of `CarAI.cpp` and 3 of `GameLogic.cpp`; both maps know them. All 19 planted faults were noticed, so no line of theirs is in `weak-lines.csv`.
 - 2026-12-26 00:30 PASSED: campaign/mac-05 at f0a5c69678 and campaign/lap1-11 at ec6499cea3 and campaign/lap2-21 at 1e2cc70148, merged together with master c0b269c925, 167 of 167, the merged src/ is tree dbff6a2d5b01faa92ee95b73b88226f9a209e594. Each branch with that master, not played alone: mac-05 is tree 1742d5e91d2b323123943afb6ea744fe9d7af973, lap1-11 is 1ff1ae0ff5de4d1cc50fc91ae1079a160a3a7329, lap2-21 is d072d6aa4f2a3e85a179e6b215db9e225231b698
 - 2026-12-25 23:55 PROOF for 5202e5c97 (KillOnFoot) repeated: on its parent a small helper around `bScriptObjectiveCompleted = true;`, the first `bIsDucking = false;` and `SetShootTimer(time - 500);`, each alone, is the same machine code when it is put back, with VC_PED_PORTS on and off; a planted fault in each is refused. The same for the line in 75027b046, fafbe95a4 and bf71231f5. 9e90da697 (HitTargetWithGun) and d979fcd6c are the same machine code as a whole. How to do it for the next one: `tools/replay_harness/README.md`, "Lines that no step may rest on".
@@ -276,3 +277,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b9b9db8d85cefd8202f0be59fe5dd8eedaf52ed9` | 25 commits | all 165 runs, merged with 3d16d0dbf6, 3a3d694838 | passed |
 | `68a50292d6e03f797f237b21ba19201526f5c8fa` | refactor(sampman_miles): split src/audio/sampman_milesMP3.h, src/audio/sampman_milesStreams.cpp off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..1e2cc70148c65b70ff8d7b2cabe09cbc8ac349d2` | 217 commits | all 167 runs, merged with f0a5c69678, ec6499cea3 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..ea44444d7ba3980205365ccdcd5a759081cca0b7` | 463 commits | all 170 runs, merged with master only | passed |
