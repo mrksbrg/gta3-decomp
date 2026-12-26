@@ -652,3 +652,4 @@ lap2-650,src/control/PathPedRoute.cpp,smell smell FindNextNode is a complex meth
 lap2-651,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is a large method,2026-12-26 18:28,54d867367e,5.95,11,2026-12-26 18:41,faa7a46c93,6.29,kept
 lap2-652,src/vehicles/TrainTrackFile.cpp,smell smell PlanStops and CTrain::ReadAndInterpretTrackFile take many arguments,2026-12-26 18:52,75b08d6bc1,9.68,2,2026-12-26 18:56,94c5d20d05,10.0,kept
 lap2-653,src/control/PathLinks.cpp,smell smell functions of the links take many arguments,2026-12-26 18:56,2ebff0f871,8.95,2,2026-12-26 18:58,4cae39927b,8.95,undone
+lap2-654,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is a large method,2026-12-26 18:59,c3668a235d,8.19,,,,,open
