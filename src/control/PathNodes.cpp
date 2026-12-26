@@ -244,6 +244,18 @@ PickPositionBetween(CPathFind *paths, int32 node1, int32 node2, float *pPosition
 	return pos;
 }
 
+static bool
+FindGroundNear(const CVector &pos, float &groundZ)
+{
+	bool found;
+	groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z+2.0f, &found);
+	if(!found)
+		return false;
+	if(Abs(groundZ - pos.z) > 3.0f)
+		return false;
+	return true;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -285,11 +297,8 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 			*pNode2 = node2;
 			*pPosition = pos;
 
-			bool found;
-			float groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z+2.0f, &found);
-			if(!found)
-				return false;
-			if(Abs(groundZ - pos.z) > 3.0f)
+			float groundZ;
+			if(!FindGroundNear(pos, groundZ))
 				return false;
 			pPosition->z = groundZ;
 			return true;
