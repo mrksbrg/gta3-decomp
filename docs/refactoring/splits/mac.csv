@@ -63,3 +63,7 @@ src/control/Script2Commands400Cases.cpp,src/control/Script2Commands400.cpp,ae01b
 src/control/ScriptCommands200Cases.cpp,src/control/ScriptCommands200.cpp,5b4ba6b55f
 src/control/Script3Commands700Cases.cpp,src/control/Script3Commands700.cpp,a68a39a3b9
 src/control/Script4Commands900Cases.cpp,src/control/Script4Commands900.cpp,8925a55bf4
+src/audio/AudioLogicVehicleEngine.cpp,src/audio/AudioLogicVehicle.cpp,d71b7587c6
+src/audio/AudioLogicVehicleOneShots.cpp,src/audio/AudioLogicVehicle.cpp,d71b7587c6
+src/audio/AudioLogicVehicleSettings.h,src/audio/AudioLogicVehicle.cpp,d71b7587c6
+src/audio/AudioLogicVehicleSignals.cpp,src/audio/AudioLogicVehicle.cpp,d71b7587c6
