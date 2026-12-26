@@ -124,6 +124,15 @@ int8 CRunningScript::SwitchPedRoadsOffAngled()
 	return 0;
 }
 
+int8 CRunningScript::SetCharCantBeDraggedOut()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	pPed->bDontDragMeOutCar = ScriptParams[1] != 0;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -367,13 +376,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_CANT_BE_DRAGGED_OUT:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->bDontDragMeOutCar = ScriptParams[1] != 0;
-		return 0;
-	}
+		return SetCharCantBeDraggedOut();
 	case COMMAND_TURN_CAR_TO_FACE_COORD:
 	{
 		CollectParameters(&m_nIp, 3);
