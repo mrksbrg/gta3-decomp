@@ -656,3 +656,4 @@ lap2-654,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicContro
 lap2-655,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:01,4cbc3176a3,8.54,3,2026-12-26 19:04,436a4cd8bd,8.74,kept
 lap2-656,src/peds/PedSetObjective.cpp,smell smell CPed::SetObjective has bumps,2026-12-26 19:07,f7f289d980,8.33,4,2026-12-26 19:08,466b46644d,8.43,kept
 lap2-657,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 19:11,f42abbb9bb,9.68,0,2026-12-26 19:11,9136eac56d,9.68,undone
+lap2-658,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is large and has bumps,2026-12-26 19:11,175d5db94c,9.13,,,,,open
