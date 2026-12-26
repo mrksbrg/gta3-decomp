@@ -22,6 +22,7 @@ public:
 	static void Shutdown(void);
 	static bool AddBullet(CEntity* pSource, eWeaponType type, CVector vecPosition, CVector vecSpeed);
 	static void Update(void);
+	void HitBody(CEntity *pHitEntity, struct CColPoint &point, CVector &vecNewPos, bool &bAddSound);
 	void HitPedWithBullet(class CPed *pPed, struct CColPoint &point, CVector &vecNewPos, bool &bAddSound);
 	void StopInBody(class CPed *pPed, const struct CColPoint &point, CVector &vecNewPos);
 	void HitVehicleWithBullet(CEntity *pHitEntity, const struct CColPoint &point, CVector &vecNewPos);

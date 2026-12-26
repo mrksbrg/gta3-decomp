@@ -310,6 +310,18 @@ CBulletInfo::HitPedWithBullet(CPed *pPed, CColPoint &point, CVector &vecNewPos, 
 	}
 }
 
+void
+CBulletInfo::HitBody(CEntity *pHitEntity, CColPoint &point, CVector &vecNewPos, bool &bAddSound)
+{
+	CPed* pPed = (CPed*)pHitEntity;
+	if (CanHurt(pPed, m_pSource)) {
+		HitPedWithBullet(pPed, point, vecNewPos, bAddSound);
+	}
+	if (CGame::nastyGame) {
+		StopInBody(pPed, point, vecNewPos);
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -340,13 +352,7 @@ void CBulletInfo::Update(void)
 			if (IsHitByPlayer(pBullet->m_pSource, pHitEntity))
 				CStats::InstantHitsHitByPlayer++;
 			if (pHitEntity->IsPed()) {
-				CPed* pPed = (CPed*)pHitEntity;
-				if (CanHurt(pPed, pBullet->m_pSource)) {
-					pBullet->HitPedWithBullet(pPed, point, vecNewPos, bAddSound);
-				}
-				if (CGame::nastyGame) {
-					pBullet->StopInBody(pPed, point, vecNewPos);
-				}
+				pBullet->HitBody(pHitEntity, point, vecNewPos, bAddSound);
 			}
 			else if (pHitEntity->IsVehicle()) {
 				pBullet->HitVehicleWithBullet(pHitEntity, point, vecNewPos);
