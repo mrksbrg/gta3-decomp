@@ -512,6 +512,26 @@ HasFixedCameraNewTarget(CCamera *cam, int16 ReqMode)
 	return ReqMode == CCam::MODE_FIXED && cam->pTargetEntity != cam->Cams[cam->ActiveCam].CamTargetEntity && cam->m_bPlayerIsInGarage;
 }
 
+static void
+UpdatePedZoom(CCamera *cam, float CloseInPedHeightTarget)
+{
+	// Zoom value
+	SetPedZoom(cam);
+
+	// Smooth zoom value - ugly code
+	if(cam->m_bUseScriptZoomValuePed){
+		SmoothPedZoomTowards(cam, cam->m_fPedZoomValueScript);
+	}else if(cam->m_bFailedCullZoneTestPreviously){
+		static float PedZoomedInVal = 0.5f;
+		CloseInPedHeightTarget = 0.7f;
+		SmoothPedZoomTowards(cam, PedZoomedInVal);
+	}else{
+		SmoothPedZoom(cam);
+	}
+
+	WellBufferMe(CloseInPedHeightTarget, &cam->Cams[cam->ActiveCam].m_fCloseInPedHeightOffset, &cam->Cams[cam->ActiveCam].m_fCloseInPedHeightOffsetSpeed, 0.1f, 0.025f, false);
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -775,21 +795,7 @@ CCamera::CamControl(void)
 
 			ApplyFirstPersonUse(this, ReqMode);
 
-			// Zoom value
-			SetPedZoom(this);
-
-			// Smooth zoom value - ugly code
-			if(m_bUseScriptZoomValuePed){
-				SmoothPedZoomTowards(this, m_fPedZoomValueScript);
-			}else if(m_bFailedCullZoneTestPreviously){
-				static float PedZoomedInVal = 0.5f;
-				CloseInPedHeightTarget = 0.7f;
-				SmoothPedZoomTowards(this, PedZoomedInVal);
-			}else{
-				SmoothPedZoom(this);
-			}
-
-			WellBufferMe(CloseInPedHeightTarget, &Cams[ActiveCam].m_fCloseInPedHeightOffset, &Cams[ActiveCam].m_fCloseInPedHeightOffsetSpeed, 0.1f, 0.025f, false);
+			UpdatePedZoom(this, CloseInPedHeightTarget);
 
 			// Check if entering fight cam
 			if(!m_bFirstPersonBeingUsed){
