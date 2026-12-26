@@ -63,17 +63,26 @@ inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors
 	}
 }
 
-inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float mid, float end)
+// when an animation opens a door, turns it back and is done with it
+struct DoorSwing
 {
-	if(IsBetween(time, start, mid)){
+	float time;
+	float start;
+	float mid;
+	float end;
+};
+
+inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eDoors door, const DoorSwing &when)
+{
+	if(IsBetween(when.time, when.start, when.mid)){
 		// open
-		float ratio = GetMovedPart(time, start, mid);
+		float ratio = GetMovedPart(when.time, when.start, when.mid);
 		OpenDoorFurther(car, component, door, ratio);
-	}else if(IsBetween(time, mid, end)){
+	}else if(IsBetween(when.time, when.mid, when.end)){
 		// close
-		float ratio = 1.0f - GetMovedPart(time, mid, end);
+		float ratio = 1.0f - GetMovedPart(when.time, when.mid, when.end);
 		CloseDoorFurther(car, component, door, ratio);
-	}else if(time > end){
+	}else if(when.time > when.end){
 		CloseDoorFully(car, component, door);
 	}
 }
@@ -114,7 +123,7 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 		break;
 	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS:
 	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS:
-		ProcessDoorOpenCloseAnimation(this, component, door, time, 0.1f, 0.6f, 0.95f);
+		ProcessDoorOpenCloseAnimation(this, component, door, {time, 0.1f, 0.6f, 0.95f});
 		break;
 	case ANIM_STD_GETOUT_LHS:
 	case ANIM_STD_GETOUT_LO_LHS:
