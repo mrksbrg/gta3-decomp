@@ -581,6 +581,17 @@ ScanForCrimesIfPolice(CAutomobile *car)
 		car->ScanForCrimes();
 }
 
+static void
+SetCentreOfMass(CAutomobile *car, bool strongGrip1)
+{
+	if(strongGrip1 || car->bCheat3)
+		car->m_vecCentreOfMass.z = 0.3f*car->m_aSuspensionSpringLength[0] + -1.0f*car->m_fHeightAboveRoad;
+	else if(car->pHandling->Flags & HANDLING_NONPLAYER_STABILISER && car->GetStatus() == STATUS_PHYSICS)
+		car->m_vecCentreOfMass.z = car->pHandling->CentreOfMass.z - 0.2f*car->pHandling->Dimension.z;
+	else
+		car->m_vecCentreOfMass.z = car->pHandling->CentreOfMass.z;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -667,12 +678,7 @@ CAutomobile::ProcessControl(void)
 	AutoPilot.m_bSlowedDownBecauseOfPeds = false;
 
 	// Set Center of Mass to make car more stable
-	if(strongGrip1 || bCheat3)
-		m_vecCentreOfMass.z = 0.3f*m_aSuspensionSpringLength[0] + -1.0f*m_fHeightAboveRoad;
-	else if(pHandling->Flags & HANDLING_NONPLAYER_STABILISER && GetStatus() == STATUS_PHYSICS)
-		m_vecCentreOfMass.z = pHandling->CentreOfMass.z - 0.2f*pHandling->Dimension.z;
-	else
-		m_vecCentreOfMass.z = pHandling->CentreOfMass.z;
+	SetCentreOfMass(this, strongGrip1);
 
 	// Process depending on status
 
