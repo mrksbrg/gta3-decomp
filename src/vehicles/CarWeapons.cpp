@@ -269,6 +269,20 @@ AimOutOfWindow(CAutomobile *car, bool lookingLeft)
 	}
 }
 
+static void
+MoveDoorsAfterDriveBy(CAutomobile *car, bool lookingLeft, bool lookingRight)
+{
+	// TODO: what is this?
+	if(!lookingLeft && car->m_weaponDoorTimerLeft > 0.0f){
+		car->m_weaponDoorTimerLeft = Max(car->m_weaponDoorTimerLeft - CTimer::GetTimeStep()*0.1f, 0.0f);
+		car->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_NUM, car->m_weaponDoorTimerLeft);
+	}
+	if(!lookingRight && car->m_weaponDoorTimerRight > 0.0f){
+		car->m_weaponDoorTimerRight = Max(car->m_weaponDoorTimerRight - CTimer::GetTimeStep()*0.1f, 0.0f);
+		car->ProcessOpenDoor(CAR_DOOR_RF, ANIM_STD_NUM, car->m_weaponDoorTimerRight);
+	}
+}
+
 void
 CAutomobile::DoDriveByShootings(void)
 {
@@ -294,13 +308,5 @@ CAutomobile::DoDriveByShootings(void)
 		StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
 	}
 
-	// TODO: what is this?
-	if(!lookingLeft && m_weaponDoorTimerLeft > 0.0f){
-		m_weaponDoorTimerLeft = Max(m_weaponDoorTimerLeft - CTimer::GetTimeStep()*0.1f, 0.0f);
-		ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_NUM, m_weaponDoorTimerLeft);
-	}
-	if(!lookingRight && m_weaponDoorTimerRight > 0.0f){
-		m_weaponDoorTimerRight = Max(m_weaponDoorTimerRight - CTimer::GetTimeStep()*0.1f, 0.0f);
-		ProcessOpenDoor(CAR_DOOR_RF, ANIM_STD_NUM, m_weaponDoorTimerRight);
-	}
+	MoveDoorsAfterDriveBy(this, lookingLeft, lookingRight);
 }
