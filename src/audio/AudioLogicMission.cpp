@@ -213,6 +213,14 @@ FindMissionAudioVolumeAndPan(cAudioManager *audio, uint8 &Vol, uint8 &pan)
 	}
 }
 
+#ifndef GTA_PS2
+static bool
+HasMissionAudioEnded(cAudioManager *audio)
+{
+	return !SampleManager.IsStreamPlaying(1) && !audio->m_bIsPaused && !audio->m_bWasPaused;
+}
+#endif
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -348,7 +356,7 @@ cAudioManager::ProcessMissionAudio()
 #ifdef GTA_PS2
 					if (!SampleManager.GetChannelUsedFlag(CHANNEL_MISSION_AUDIO) && !m_bIsPaused && !m_bWasPaused) {
 #else
-					if (!SampleManager.IsStreamPlaying(1) && !m_bIsPaused && !m_bWasPaused) {
+					if (HasMissionAudioEnded(this)) {
 #endif
 						m_nMissionAudioPlayStatus = PLAY_STATUS_FINISHED;
 						m_nMissionAudioSampleIndex = NO_SAMPLE;
