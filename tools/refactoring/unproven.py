@@ -4,6 +4,7 @@
     python tools/refactoring/unproven.py                 # writes not-proven.csv and not-proven-play.md
     python tools/refactoring/unproven.py BRANCH...       # the same for these branches and the main branch
     python tools/refactoring/unproven.py --in FUNCTION   # after a crash: the steps in this function or file, riskiest first
+    python tools/refactoring/unproven.py --replayed      # after new runs have passed with the lanes' code: takes the steps off the list that they prove
 
 Otherwise a step needs one of these: a test that notices faults, runs that execute every line, or the same machine
 code. With SWITCH = True a step that has none of them may be made as well. The commit says so, and why:
@@ -49,6 +50,7 @@ RECIPES = set("EPGDCMSAT")  # T exists only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
 FOUND = os.path.join(DOCS, "not-proven-found.csv")  # commit,why: steps of which only a round could tell that nothing proves them
+REPLAYED = os.path.join(DOCS, "not-proven-replayed.csv")  # commit,date: steps that newer runs execute line by line, as replayed.py asks
 COLUMNS = "risk,commit,date,lane,recipe,file,functions,lines,without_a_run,why,read_by_eye,undo".split(",")
 MAIN = "origin/master"
 ASKS = "logic.py cannot follow this step, or the order of two calls is not to be seen. Read old and new beside each other, then " \
@@ -153,6 +155,26 @@ def of_rounds():
         return {r["commit"]: r["why"] for r in csv.DictReader(f)}
 
 
+def now_replayed():
+    if not os.path.exists(REPLAYED):
+        return set()
+    with open(REPLAYED, encoding="utf-8", newline="") as f:
+        return {r["commit"] for r in csv.DictReader(f)}
+
+
+def replay_again(rows):
+    """Notes which of these steps rest on replayed lines by now, with every question that such a step has to answer"""
+    import datetime
+    import replayed
+    done = [r["commit"] for r in rows if not replayed.check(guard.git("diff", "--name-only", "--no-renames", r["commit"] + "^", r["commit"], "--", "src").split(),
+                                                            r["commit"] + "^", r["commit"])[0]]
+    if done:
+        new = not os.path.exists(REPLAYED)
+        with open(REPLAYED, "a", encoding="utf-8", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows(([["commit", "date"]] if new else []) + [[c, datetime.date.today()] for c in done])
+    return done
+
+
 def found(commit):
     """May a step that promised the same machine code, and does not have it, stay as one that nothing proves? Then why, otherwise "".
     Only if its lane could not know: with the compiler at hand step.py has decided it."""
@@ -219,7 +241,7 @@ def collect(tips):
         first = guard.git("merge-base", "--octopus", *found).strip() if found else ""
         gone = guard.reverted(first + ".." + tip) if found else set()
         for c in found:
-            if c not in gone and c not in out:
+            if c not in gone and c not in out and c not in now_replayed():
                 out[c] = row_of(c, tip)
     return sorted(out.values(), key=lambda r: (-int(r["risk"]), r["file"], r["commit"]))
 
@@ -290,8 +312,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("branches", nargs="*")
     p.add_argument("--in", dest="where", help="a function or a file: only show the steps there")
+    p.add_argument("--replayed", action="store_true", help="take the steps off the list that newer runs prove; only after a round with these runs has passed")
     a = p.parse_args()
     tips = a.branches + [MAIN] if a.branches else newest()
+    if a.replayed:
+        print("replayed by now: %s" % (" ".join(c[:10] for c in replay_again(collect(tips))) or "none"))
     if a.where:
         rows = [r for r in collect(tips) if a.where in r["file"] or any(a.where in x for x in r["functions"].split())]
         for r in rows:
