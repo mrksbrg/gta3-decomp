@@ -407,6 +407,7 @@ public:
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();
+	int8 SwitchPedRoadsOffAngled();
 	int8 ProcessCommands1000To1099(int32);
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
