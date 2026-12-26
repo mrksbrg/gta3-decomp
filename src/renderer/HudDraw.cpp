@@ -1202,6 +1202,25 @@ DrawMissionResult(void)
 	}
 }
 
+static void
+DrawArmour(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
+{
+	if (IsItemShown(ITEM_ARMOUR)) {
+		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+		if (FindPlayerPed()->m_fArmour > 1.0f) {
+			AsciiToUnicode("[", sPrintIcon);
+#ifdef FIX_BUGS
+			sprintf(sTemp, "%03d", int32(FindPlayerPed()->m_fArmour + 0.5f));
+#else
+			sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fArmour);
+#endif
+			AsciiToUnicode(sTemp, sPrint);
+
+			PrintArmour(sPrint, sPrintIcon);
+		}
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1347,20 +1366,7 @@ void CHud::Draw()
 		/*
 			DrawArmour
 		*/
-		if (IsItemShown(ITEM_ARMOUR)) {
-			CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-			if (FindPlayerPed()->m_fArmour > 1.0f) {
-				AsciiToUnicode("[", sPrintIcon);
-#ifdef FIX_BUGS
-				sprintf(sTemp, "%03d", int32(FindPlayerPed()->m_fArmour + 0.5f));
-#else
-				sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fArmour);
-#endif
-				AsciiToUnicode(sTemp, sPrint);
-
-				PrintArmour(sPrint, sPrintIcon);
-			}
-		}
+		DrawArmour(sTemp, sPrint, sPrintIcon);
 
 		/*
 			DrawWantedLevel
