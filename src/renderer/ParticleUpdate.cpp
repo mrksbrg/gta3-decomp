@@ -316,6 +316,49 @@ SlowParticleDown(CParticle *particle, tParticleSystemData *psystem, const Fricti
 			
 }
 
+static bool
+EndsOnGround(CParticle *particle, tParticleSystemData *psystem, bool &bRemoveParticle)
+{
+	if ( particle->m_vecPosition.z < particle->m_fZGround )
+	{
+		switch ( psystem->m_Type )
+		{
+			case PARTICLE_RAINDROP:
+			case PARTICLE_RAINDROP_SMALL:
+				{
+					bRemoveParticle = true;
+									
+					SplashRaindrop(particle);
+									
+					return true;
+				}
+				break;
+
+			case PARTICLE_WHEEL_WATER:
+				{
+					bRemoveParticle = true;
+									
+					SplashWheelWater(particle);
+					return true;
+				}
+				break;
+
+			case PARTICLE_BLOOD:
+			case PARTICLE_BLOOD_SMALL:
+				{
+					bRemoveParticle = true;
+									
+					AddBloodPoolShadow(particle);
+					return true;
+				}
+				break;
+			default: break;
+		}
+	}
+
+	return false;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -385,42 +428,8 @@ void CParticle::Update()
 
 				if ( psystem->Flags & ZCHECK_FIRST )
 				{
-					if ( particle->m_vecPosition.z < particle->m_fZGround )
-					{
-						switch ( psystem->m_Type )
-						{
-							case PARTICLE_RAINDROP:
-							case PARTICLE_RAINDROP_SMALL:
-								{
-									bRemoveParticle = true;
-									
-									SplashRaindrop(particle);
-									
-									continue;
-								}
-								break;
-
-							case PARTICLE_WHEEL_WATER:
-								{
-									bRemoveParticle = true;
-									
-									SplashWheelWater(particle);
-									continue;
-								}
-								break;
-
-							case PARTICLE_BLOOD:
-							case PARTICLE_BLOOD_SMALL:
-								{
-									bRemoveParticle = true;
-									
-									AddBloodPoolShadow(particle);
-									continue;
-								}
-								break;
-							default: break;
-						}
-					}
+					if ( EndsOnGround(particle, psystem, bRemoveParticle) )
+						continue;
 				}
 				else if ( psystem->Flags & ZCHECK_STEP )
 				{
