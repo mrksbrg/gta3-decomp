@@ -1170,6 +1170,38 @@ PrintMissionResult(void)
 #endif
 }
 
+static void
+DrawMissionResult(void)
+{
+	if (CHud::m_BigMessage[0][0]) {
+		if (BigMessageInUse[0] != 0.0f) {
+			SetFontOfMissionResult();
+
+			// Appearently sliding text in here was abandoned very early, since this text is centered now.
+#ifdef FIX_BUGS
+			if (BigMessageX[0] >= SCALE_AND_CENTER_X(DEFAULT_SCREEN_WIDTH-20))
+#else
+			if (BigMessageX[0] >= SCREEN_WIDTH-20)
+#endif
+			{
+				BigMessageInUse[0] += CTimer::GetTimeStep();
+
+				FadeOutBigMessage();
+			}
+			else {
+				SlideBigMessageIn();
+			}
+			PrintMissionResult();
+		}
+		else {
+			StartMissionResult();
+		}
+	}
+	else {
+		BigMessageInUse[0] = 0.0f;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1466,33 +1498,7 @@ void CHud::Draw()
 			DrawBigMessage
 		*/
 		// MissionCompleteFailedText
-		if (m_BigMessage[0][0]) {
-			if (BigMessageInUse[0] != 0.0f) {
-				SetFontOfMissionResult();
-
-				// Appearently sliding text in here was abandoned very early, since this text is centered now.
-#ifdef FIX_BUGS
-				if (BigMessageX[0] >= SCALE_AND_CENTER_X(DEFAULT_SCREEN_WIDTH-20))
-#else
-				if (BigMessageX[0] >= SCREEN_WIDTH-20)
-#endif
-				{
-					BigMessageInUse[0] += CTimer::GetTimeStep();
-
-					FadeOutBigMessage();
-				}
-				else {
-					SlideBigMessageIn();
-				}
-				PrintMissionResult();
-			}
-			else {
-				StartMissionResult();
-			}
-		}
-		else {
-			BigMessageInUse[0] = 0.0f;
-		}
+		DrawMissionResult();
 
 		// WastedBustedText
 		DrawWastedBusted();
