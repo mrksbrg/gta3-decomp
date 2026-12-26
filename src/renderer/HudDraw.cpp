@@ -1291,10 +1291,16 @@ PrintSubtitles(void)
 #endif // #ifdef XBOX_SUBTITLES
 }
 
+static bool
+AreSubtitlesShown(void)
+{
+	return CHud::m_Message[0] && !CHud::m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn);
+}
+
 static void
 DrawSubtitles(void)
 {
-	if (CHud::m_Message[0] && !CHud::m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
+	if (AreSubtitlesShown()) {
 		SetStyleOfSubtitles();
 
 		PrintSubtitles();
