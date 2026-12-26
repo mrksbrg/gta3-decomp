@@ -381,6 +381,16 @@ int8 CRunningScript::IsIcecreamJingleOn()
 	return 0;
 }
 
+int8 CRunningScript::StartCharFire()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	ScriptParams[0] = gFireManager.StartScriptFire(pPed->GetPosition(), pPed, 0.8f, 1);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -423,14 +433,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_START_CHAR_FIRE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		ScriptParams[0] = gFireManager.StartScriptFire(pPed->GetPosition(), pPed, 0.8f, 1);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return StartCharFire();
 	case COMMAND_GET_RANDOM_CAR_OF_TYPE_IN_AREA:
 		return GetRandomCarOfTypeInArea();
 	case COMMAND_GET_RANDOM_CAR_OF_TYPE_IN_ZONE:
