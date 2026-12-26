@@ -222,6 +222,14 @@ SetSampleOfFall(cAudioManager *audio, CPed *ped, int16 sound)
 		audio->m_sQueueSample.m_nSampleIndex = SFX_BODY_LAND_AND_FALL;
 }
 
+static void
+TakeNextCounter(cAudioManager *audio, uint8 &iSound)
+{
+	audio->m_sQueueSample.m_nCounter = iSound++;
+	if (iSound > 60)
+		iSound = 21;
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -722,9 +730,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
 			m_sQueueSample.m_nCounter++;
 		else {
-			m_sQueueSample.m_nCounter = iSound++;
-			if (iSound > 60)
-				iSound = 21;
+			TakeNextCounter(this, iSound);
 		}
 		AddSampleToRequestedQueue();
 	}
