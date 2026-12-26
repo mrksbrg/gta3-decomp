@@ -313,6 +313,17 @@ int8 CRunningScript::DressChar()
 	return 0;
 }
 
+int8 CRunningScript::SetCarRamCar()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	CVehicle* pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
+	script_assert(pTarget);
+	CCarAI::TellCarToRamOtherCar(pVehicle, pTarget);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -433,15 +444,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CAR_RAM_CAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		CVehicle* pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-		script_assert(pTarget);
-		CCarAI::TellCarToRamOtherCar(pVehicle, pTarget);
-		return 0;
-	}
+		return SetCarRamCar();
 	case COMMAND_SET_CAR_BLOCK_CAR:
 	{
 		CollectParameters(&m_nIp, 2);

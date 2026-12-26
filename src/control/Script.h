@@ -449,6 +449,7 @@ public:
 	int8 RemoveCharElegantly();
 	int8 GetRandomCarOfTypeInArea();
 	int8 DressChar();
+	int8 SetCarRamCar();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();
