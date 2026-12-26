@@ -550,6 +550,43 @@ GiveWayOrGoAround(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heIs
 	}
 }
 
+// Two peds that bump into each other: who belongs to a mission, and who looks at the other one
+struct PedMeeting
+{
+	bool weAreMissionChar;
+	bool heIsMissionChar;
+	bool weDontLookToHim;
+	bool heLooksToUs;
+};
+
+static void
+BumpWhileWalking(CPed *ped, CPed *collideWith, const CVector &posDiff, const PedMeeting &meeting)
+{
+	if (IsSlowEnoughToGiveWay(ped)
+		&& LetsOtherPass(ped, collideWith, meeting.heIsMissionChar, meeting.weAreMissionChar)) {
+
+		if (IsToldToGoToPed(ped)) {
+
+			GiveWayOrGoAround(ped, collideWith, meeting.weAreMissionChar, meeting.heIsMissionChar);
+		} else {
+#ifdef VC_PED_PORTS
+			if (HasReachedItsPedOrRival(ped, collideWith) && CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer) {
+#else
+			if (HasReachedItsPed(ped, collideWith) && CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer) {
+#endif
+				MakeRoomIfSeen(ped, collideWith, meeting.heLooksToUs);
+			} else if (meeting.weDontLookToHim && ped->IsPedInControl()) {
+
+				TurnAwayOrPunch(ped, collideWith, posDiff, meeting.heIsMissionChar);
+			}
+		}
+	} else if (KeepsStanding(ped, collideWith, meeting.heIsMissionChar)) {
+		PushStrongPed(ped, collideWith, posDiff, meeting.heLooksToUs);
+	} else {
+		KnockDownWeakPed(ped, collideWith, posDiff, meeting.heLooksToUs);
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -567,29 +604,7 @@ CPed::CollideWithPed(CPed *collideWith)
 
 	if (IsWalkingSomewhere(this)) {
 
-		if (IsSlowEnoughToGiveWay(this)
-			&& LetsOtherPass(this, collideWith, heIsMissionChar, weAreMissionChar)) {
-
-			if (IsToldToGoToPed(this)) {
-
-				GiveWayOrGoAround(this, collideWith, weAreMissionChar, heIsMissionChar);
-			} else {
-#ifdef VC_PED_PORTS
-				if (HasReachedItsPedOrRival(this, collideWith) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
-#else
-				if (HasReachedItsPed(this, collideWith) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
-#endif
-					MakeRoomIfSeen(this, collideWith, heLooksToUs);
-				} else if (weDontLookToHim && IsPedInControl()) {
-
-					TurnAwayOrPunch(this, collideWith, posDiff, heIsMissionChar);
-				}
-			}
-		} else if (KeepsStanding(this, collideWith, heIsMissionChar)) {
-			PushStrongPed(this, collideWith, posDiff, heLooksToUs);
-		} else {
-			KnockDownWeakPed(this, collideWith, posDiff, heLooksToUs);
-		}
+		BumpWhileWalking(this, collideWith, posDiff, { weAreMissionChar, heIsMissionChar, weDontLookToHim, heLooksToUs });
 	} else {
 		if (!IsPedInControl())
 			return;
