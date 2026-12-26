@@ -2870,3 +2870,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::GeneratePedCreationCoors differs
 2026-12-26,,G,CWeapon::DoDoomAiming,src/weapons/WeaponAiming.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,G,CWeapon::DoDoomAiming,src/weapons/WeaponAiming.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CWeapon::DoDoomAiming,src/weapons/WeaponAiming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponAiming.cpp: CWeapon::DoDoomAiming differs

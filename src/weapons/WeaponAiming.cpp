@@ -66,6 +66,18 @@ KeepIfClosest(float dist, int32 i, float &closestEntityDist, int16 &closestEntit
 	}
 }
 
+static bool
+MayPedAimAt(CPed *shooterPed, CEntity *victim)
+{
+	if ( !SeesOther(shooterPed, victim) )
+		return false;
+
+	if ( IsTrainHeliOrPlane(victim) )
+		return false;
+
+	return true;
+}
+
 void
 CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 {
@@ -93,10 +105,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 		CEntity *victim = entities[i];
 		ASSERT(victim!=nil);
 
-		if ( !SeesOther(shooterPed, victim) )
-			continue;
-
-		if ( IsTrainHeliOrPlane(victim) )
+		if ( !MayPedAimAt(shooterPed, victim) )
 			continue;
 
 		float distToVictim   = (shooterPed->GetPosition()-victim->GetPosition()).Magnitude2D();
