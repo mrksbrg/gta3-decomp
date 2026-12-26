@@ -1,5 +1,9 @@
 # Results of the Windows checks of lane mac
 
+**A message from the owner, 19:47 on 2026-12-26, is waiting for you.** It answers your question about not-proven steps. End your turn completely to read it, then go on.
+
+**5c61ebb6c and 020812fb6 were not to be undone; both are in pull request 38.** Revert your two undo commits (9fec390a4 and 87e3061d7), so that the branch agrees with it.
+
 **LEAVE THESE CALLS ALONE** until the work is in master (2026-12-26 18:55): lane lap2 packs the arguments of these functions into structs, on top of campaign/mac-05 at d4260dfec: `StoreNodeInfoPed`, `StoreNodeInfoCar`, `SetLinksBridgeLights`, the area functions of `ThePaths` (`SwitchRoadsOffInArea`, `SwitchRoadsInAngledArea` and the like), the functions of `PathNodes.cpp`, `DoPathSearch`, and the calls of the `BulletSniper` and `Explosion` functions in the script files. Everything else in those files stays yours.
 
 **Leave the call of `FindParametersForTarget` in `CraneUpdate.cpp` alone** until `56aaa938c` of lane lap2 is in master. A new call needs its first three arguments in braces after that merge.
