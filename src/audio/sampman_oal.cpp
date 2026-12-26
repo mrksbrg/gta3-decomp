@@ -612,6 +612,12 @@ IsMp3PlayerJustStarted(uint32 i)
 	return !_bIsMp3Active && i == 0;
 }
 
+static bool
+HasNoSongAtPosition(uint32 &position, tMP3Entry *&e)
+{
+	return !_GetMP3PosFromStreamPos(&position, &e) && !e;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -641,7 +647,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 				tMP3Entry *e = _pMP3List;
 
 				// Try to continue from previous song, if already started
-				if(!_GetMP3PosFromStreamPos(&position, &e) && !e) {
+				if(HasNoSongAtPosition(position, e)) {
 					nFile = 0;
 					CStream *stream = aStream[nStream];
 #ifdef PS2_AUDIO_PATHS
