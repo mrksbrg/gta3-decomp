@@ -194,3 +194,18 @@ than Recipe E, point 4, allows. The behaviour is unchanged, so nothing was undon
 | --- | --- | --- |
 | 26052e6b7 in `src/peds/PedDamage.cpp` | `IsNotDownYet` (`dieAnim`, `dieDelta`, `dieSpeed`) | fewer outputs, and a name that says that it chooses how the ped dies |
 | eb2e70154 in `src/renderer/HeliRender.cpp` | `ChooseDustColour` (`r`, `g`, `b`) | fewer outputs, for example one colour |
+
+## Wishes collected on 2026-12-26, for the morning
+
+- A new run, s117 `freeroam,ram`: branch campaign/lap2-tools at 279f768d. The same trace and drawing twice, 47 of 54 planted
+  faults noticed; the seven others are in `tools/replay_harness/README.md` and no step may rest on them. It reaches 38 statements
+  of `PhysicalImpact.cpp`, `WeaponImpact.cpp` and `PedHitByCar.cpp` that no other run reaches.
+- `putback.py` prints the reason of its second, weaker try. The strict one, which decides, had another reason for four pieces of
+  `CHud::Draw`: the code differs with `XBOX_SUBTITLES` on or `GTA_PC` off.
+- `logic.py` doesn't follow `{ intensity, size, angle }` into the helper's `glow.intensity` when the caller changed `intensity` before
+  the call (`CAutomobile::PreRender`, the lamps of a shining headlight). It does for values that are set once.
+- `src/peds/PedAlignToCar.cpp`: the step f52038050 was undone, because `itsLow` exists only with `FIX_BUGS`.
+  A version that passes the car instead reads the car later than before, and no run proves it.
+- `src/vehicles/CarPreRender.cpp`: larger blocks (the siren, the lights of the player's car, the switching of the lights, the lamps
+  seen from the front and from behind) are ready up to 6.29. What stops them is the order of the random numbers of the rain splashes, which
+  changes with every new helper, and four lamps with a drawing distance of 0.
