@@ -321,6 +321,15 @@ FindSmokeOfModel(CBoat *boat, CVector &smokePos, CVector &smokeDir)
 	}
 }
 
+static void
+HurtBoatOfPlayer(CBoat *boat, float collisionDamage)
+{
+	if(boat->bTakeLessDamage)
+		boat->m_fHealth -= (collisionDamage-25.0f)/6.0f;
+	else
+		boat->m_fHealth -= (collisionDamage-25.0f)/2.0f;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -379,10 +388,7 @@ CBoat::ProcessControl(void)
 #endif
 		float prevHealth = m_fHealth;
 		if(this == FindPlayerVehicle()){
-			if(bTakeLessDamage)
-				m_fHealth -= (collisionDamage-25.0f)/6.0f;
-			else
-				m_fHealth -= (collisionDamage-25.0f)/2.0f;
+			HurtBoatOfPlayer(this, collisionDamage);
 		}else{
 			if(collisionDamage > 60.0f && pDriver)
 				pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
