@@ -693,4 +693,4 @@ lap2-691,src/vehicles/HeliUpdate.cpp,"smell smell one function sends, explodes a
 lap2-692,src/core/StreamingSectors.cpp,smell smell the condition for what is streamed is long and stands twice,2026-12-26 21:26,04d1beec67,9.09,3,2026-12-26 21:28,ed0d0f625f,9.68,kept
 lap2-693,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 21:28,9c0cf2a5df,4.66,0,2026-12-26 21:32,20497f46e7,4.66,undone
 lap2-694,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 21:33,e3aa1692af,4.66,0,2026-12-26 21:35,68d8c53438,4.66,undone
-lap2-695,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 21:35,92cfa476b1,4.66,,,,,open
+lap2-695,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 21:35,92cfa476b1,4.66,0,2026-12-26 21:37,e3fd333939,4.66,undone
