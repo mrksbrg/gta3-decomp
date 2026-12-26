@@ -230,13 +230,19 @@ HoldGunOut(CAutomobile *car, AnimationId animId)
 }
 
 static void
+FindSideLookedAtWithPad(bool &lookingLeft, bool &lookingRight)
+{
+	if(CPad::GetPad(0)->GetLookLeft())
+		lookingLeft = true;
+	if(CPad::GetPad(0)->GetLookRight())
+		lookingRight = true;
+}
+
+static void
 FindSideLookedAt(bool &lookingLeft, bool &lookingRight)
 {
 	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN){
-		if(CPad::GetPad(0)->GetLookLeft())
-			lookingLeft = true;
-		if(CPad::GetPad(0)->GetLookRight())
-			lookingRight = true;
+		FindSideLookedAtWithPad(lookingLeft, lookingRight);
 	}else{
 		if(TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
 			lookingLeft = true;
