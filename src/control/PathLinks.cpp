@@ -631,6 +631,46 @@ LinkAddedNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, CPathInfoForO
 	}
 }
 
+// The outer end of a road: its node in the table, the object it belongs to, the nearest free end and the place
+struct RoadEnd
+{
+	CPathInfoForObject *objectpathinfo;
+	int start;
+	int j;
+	int object;
+	int nearestId;
+	CVector pos;
+};
+
+static void
+AddRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEnd &end)
+{
+	int next;
+
+	if(end.nearestId < 0){
+		// None found, add this one to temp list
+		tempnodes[TempListLength].pos = end.pos;
+		next = FindLinkedNode(end.objectpathinfo, end.start, end.j);
+		// link to connecting internal node
+		tempnodes[TempListLength].link1 = paths->m_mapObjects[end.object]->m_nodeIndices[type][next];
+		if(type == PATH_CAR){
+			SetLanes(tempnodes, end.objectpathinfo, end.start, end.j);
+		}
+		tempnodes[TempListLength++].linkState = 1;
+	}else{
+		// Found nearest, connect it to our neighbour
+		next = FindLinkedNode(end.objectpathinfo, end.start, end.j);
+		tempnodes[end.nearestId].link2 = paths->m_mapObjects[end.object]->m_nodeIndices[type][next];
+		tempnodes[end.nearestId].linkState = 2;
+
+		// collapse this node with nearest we found
+		MergeWithNearestNode(paths, tempnodes, end.nearestId, end.pos);
+		// do something when number of lanes doesn't agree
+		if(type == PATH_CAR)
+			KeepOneWayRoad(tempnodes, end.nearestId, end.objectpathinfo, end.start, end.j);
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -638,7 +678,6 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	int i, j;
 	int start;
 	int nearestId;
-	int next;
 	int oldNumPathNodes, oldNumLinks;
 	static CVector CoorsXFormed;
 
@@ -669,28 +708,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 			// find closest unconnected node
 			nearestId = FindNearestFreeNode(tempnodes, CoorsXFormed, maxdist);
 
-			if(nearestId < 0){
-				// None found, add this one to temp list
-				tempnodes[TempListLength].pos = CoorsXFormed;
-				next = FindLinkedNode(objectpathinfo, start, j);
-				// link to connecting internal node
-				tempnodes[TempListLength].link1 = m_mapObjects[i]->m_nodeIndices[type][next];
-				if(type == PATH_CAR){
-					SetLanes(tempnodes, objectpathinfo, start, j);
-				}
-				tempnodes[TempListLength++].linkState = 1;
-			}else{
-				// Found nearest, connect it to our neighbour
-				next = FindLinkedNode(objectpathinfo, start, j);
-				tempnodes[nearestId].link2 = m_mapObjects[i]->m_nodeIndices[type][next];
-				tempnodes[nearestId].linkState = 2;
-
-				// collapse this node with nearest we found
-				MergeWithNearestNode(this, tempnodes, nearestId, CoorsXFormed);
-				// do something when number of lanes doesn't agree
-				if(type == PATH_CAR)
-					KeepOneWayRoad(tempnodes, nearestId, objectpathinfo, start, j);
-			}
+			AddRoadEnd(this, type, tempnodes, { objectpathinfo, start, j, i, nearestId, CoorsXFormed });
 		}
 	}
 
