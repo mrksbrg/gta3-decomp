@@ -461,6 +461,30 @@ SplashToAllSidesOfPed(CParticleObject *object)
 }
 #endif
 
+#ifndef PC_PARTICLE
+static void
+SplashAroundPed(CParticleObject *pobj)
+{
+	CVector pos;
+	CVector vel;
+		
+	SplashToAllSidesOfPed(pobj);
+					
+	
+	for ( int32 i = 0; i < 4; i++ )	
+	{
+		pos = pobj->GetPosition();
+		
+		pos.x += CGeneral::GetRandomNumberInRange(-1.5f, 1.5f);
+		pos.y += CGeneral::GetRandomNumberInRange(-1.5f, 1.5f);
+		pos.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+
+		vel = pobj->m_vecTarget;
+		CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, pobj->m_Color);
+	}
+}
+#endif
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( HasLeftCloseRange(this) )
@@ -613,23 +637,7 @@ void CParticleObject::UpdateClose(void)
 							CGeneral::GetRandomNumberInRange(0.4f, 1.0f), this->m_Color);
 					}
 #else
-					CVector pos;
-					CVector vel;
-						
-					SplashToAllSidesOfPed(this);
-									
-					
-					for ( int32 i = 0; i < 4; i++ )	
-					{
-						pos = this->GetPosition();
-						
-						pos.x += CGeneral::GetRandomNumberInRange(-1.5f, 1.5f);
-						pos.y += CGeneral::GetRandomNumberInRange(-1.5f, 1.5f);
-						pos.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-
-						vel = this->m_vecTarget;
-						CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, this->m_Color);
-					}
+					SplashAroundPed(this);
 #endif
 					break;
 				}
