@@ -665,4 +665,4 @@ lap2-663,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicContro
 lap2-664,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:23,2bcc08b850,8.74,1,2026-12-26 19:24,93e8cad118,8.81,kept
 lap2-665,src/weapons/WeaponShotAt.cpp,smell smell CWeapon::MakePedsJumpAtShot has a complex condition,2026-12-26 19:26,7ea6ffd5b7,9.68,2,2026-12-26 19:27,c448e876b2,10.0,kept
 lap2-666,src/weapons/WeaponInfo.cpp,smell smell CWeaponInfo::LoadWeaponData is a large method,2026-12-26 19:28,c98060510e,9.51,2,2026-12-26 19:29,fb37e92f27,9.58,kept
-lap2-667,src/weapons/ExplosionUpdate.cpp,smell smell CExplosion::Update has bumps,2026-12-26 19:30,489bf52470,9.43,,,,,open
+lap2-667,src/weapons/ExplosionUpdate.cpp,smell smell CExplosion::Update has bumps,2026-12-26 19:30,489bf52470,9.43,2,2026-12-26 19:30,8234a42a38,9.58,kept
