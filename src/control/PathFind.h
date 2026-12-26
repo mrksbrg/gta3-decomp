@@ -45,9 +45,18 @@ struct CPedPathNode
 
 VALIDATE_SIZE(CPedPathNode, 0x10);
 
+// The route that a ped wants: where it starts and ends, how obstacles count, and the most points it may have
+struct PedRoute
+{
+	int8 pathType;
+	CVector position;
+	CVector destination;
+	int16 maxPoints;
+};
+
 class CPedPath {
 public:
-	static bool CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints);
+	static bool CalcPedRoute(const PedRoute &route, CVector *pointPoses, int16 *pointsFound);
 	static void AddNodeToPathList(CPedPathNode *pNodeToAdd, int16 id, CPedPathNode *pNodeList);
 	static void RemoveNodeFromList(CPedPathNode *pNode);
 	static void AddNodeToList(CPedPathNode *pNode, int16 index, CPedPathNode *pList);
