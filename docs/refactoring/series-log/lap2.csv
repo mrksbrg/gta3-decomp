@@ -672,4 +672,4 @@ lap2-670,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is a complex 
 lap2-671,src/weapons/ProjectileInfo.cpp,smell smell CProjectileInfo::IsProjectileInRange has seven arguments,2026-12-26 19:37,7264aa4050,8.81,1,2026-12-26 19:39,0f1a5e13cb,9.09,kept
 lap2-672,src/entities/PhysicalSectorList.cpp,smell smell CPhysical::ProcessCollisionSectorList is a complex method with nine bumps,2026-12-26 19:39,5e13caf998,7.92,0,2026-12-26 19:40,8fc02271b8,7.92,undone
 lap2-673,src/weapons/WeaponInstantHit.cpp,smell smell CWeapon::FireInstantHit is a complex method of 218 lines,2026-12-26 19:40,350b44eab6,8.05,0,2026-12-26 19:43,6bd9d3aa6d,8.05,undone
-lap2-674,src/entities/PhysicalCollision.cpp,smell smell DivideStepOfObject has bumps and takes five arguments,2026-12-26 19:45,357dc4ad09,9.53,,,,,open
+lap2-674,src/entities/PhysicalCollision.cpp,smell smell DivideStepOfObject has bumps and takes five arguments,2026-12-26 19:45,357dc4ad09,9.53,2,2026-12-26 19:47,b0f9dc0663,10.0,kept
