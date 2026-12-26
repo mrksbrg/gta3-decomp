@@ -282,6 +282,21 @@ ShowBrakeAndReversingLights(CAutomobile *car, CVehicleModelInfo *mi)
 	}
 }
 
+static void
+ShowWhiteHeadLights(CAutomobile *car, const CVector &lightL, const CVector &lightR, float angle)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 6, 160, 160, 140, 255,
+			lightL, 1.2f, 45.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 7, 160, 160, 140, 255,
+			lightR, 1.2f, 45.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -671,16 +686,7 @@ CAutomobile::PreRender(void)
 							CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
 				}else{
-					if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 6, 160, 160, 140, 255,
-							lightL, 1.2f, 45.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
-					if(Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 7, 160, 160, 140, 255,
-							lightR, 1.2f, 45.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_HEADLIGHT, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
+					ShowWhiteHeadLights(this, lightL, lightR, angle);
 				}
 			}
 
