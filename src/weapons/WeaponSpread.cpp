@@ -343,6 +343,39 @@ HitBuildingOrObject(CEntity *victim, CColPoint &point, const CVector *fireSource
 	}
 }
 
+// Who fired from where, and what the shot hit
+struct ShotgunHit
+{
+	CEntity *shooter;
+	CVector *fireSource;
+	CEntity *victim;
+	CColPoint *point;
+};
+
+static void
+HurtPedWithShotgun(CWeapon *weapon, CPed *victimPed, CWeaponInfo *info, const ShotgunHit &hit)
+{
+	bool cantStandup = true;
+
+	CVector pos = victimPed->GetPosition();
+
+	CVector2D posOffset((*hit.fireSource).x-pos.x, (*hit.fireSource).y-pos.y);
+	int32 localDir = victimPed->GetLocalDirection(posOffset);
+
+	victimPed->ReactToAttack(FindPlayerPed());
+
+	PushShotPed(victimPed, posOffset, localDir);
+
+	victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+
+	ReportShotAtPed(victimPed, hit.victim, hit.shooter);
+
+	if ( CGame::nastyGame )
+	{
+		SplatterBlood(victimPed, hit.victim, *hit.point, weapon->m_eWeaponType);
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -409,25 +442,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 			CPed *victimPed = (CPed *)victim;
 			if ( IsHitByShotgun(shooter, victimPed, point, victim) )
 			{
-				bool cantStandup = true;
-
-				CVector pos = victimPed->GetPosition();
-
-				CVector2D posOffset((*fireSource).x-pos.x, (*fireSource).y-pos.y);
-				int32 localDir = victimPed->GetLocalDirection(posOffset);
-
-				victimPed->ReactToAttack(FindPlayerPed());
-
-				PushShotPed(victimPed, posOffset, localDir);
-
-				victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
-
-				ReportShotAtPed(victimPed, victim, shooter);
-
-				if ( CGame::nastyGame )
-				{
-					SplatterBlood(victimPed, victim, point, m_eWeaponType);
-				}
+				HurtPedWithShotgun(this, victimPed, info, { shooter, fireSource, victim, &point });
 			}
 		}
 		else
