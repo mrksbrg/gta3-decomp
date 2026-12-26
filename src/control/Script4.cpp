@@ -360,6 +360,17 @@ int8 CRunningScript::MakeScriptObjectTargettable()
 	return 0;
 }
 
+int8 CRunningScript::CreateFloatingPackage()
+{
+	CollectParameters(&m_nIp, 3);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
+	ScriptParams[0] = CPickups::GenerateNewOne(pos, MI_FLOATPACKAGE1, PICKUP_FLOATINGPACKAGE, 0);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -674,15 +685,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_CREATE_FLOATING_PACKAGE:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
-		ScriptParams[0] = CPickups::GenerateNewOne(pos, MI_FLOATPACKAGE1, PICKUP_FLOATINGPACKAGE, 0);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreateFloatingPackage();
 	case COMMAND_PLACE_OBJECT_RELATIVE_TO_CAR:
 		return PlaceObjectRelativeToCar();
 	case COMMAND_MAKE_OBJECT_TARGETTABLE:
