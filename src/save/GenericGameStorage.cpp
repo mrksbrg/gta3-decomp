@@ -307,6 +307,19 @@ LoadZoom(uint8 *&buf)
 }
 #endif
 
+static void
+LoadCameraPositionAndClock(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CGame::currLevel);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().x);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().y);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
+	ReadDataFromBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
+	ReadDataFromBufferPointer(buf, CClock::ms_nLastClockTick);
+	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockHours);
+	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
+}
+
 bool
 GenericLoad()
 {
@@ -333,14 +346,7 @@ GenericLoad()
 #ifdef MISSION_REPLAY // a hack to keep compatibility but get new data from save
 	qs = saveSize >> 24;
 #endif
-	ReadDataFromBufferPointer(buf, CGame::currLevel);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().x);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().y);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
-	ReadDataFromBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
-	ReadDataFromBufferPointer(buf, CClock::ms_nLastClockTick);
-	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockHours);
-	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
+	LoadCameraPositionAndClock(buf);
 	currPad = CPad::GetPad(0);
 	ReadDataFromBufferPointer(buf, currPad->Mode);
 	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
