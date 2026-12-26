@@ -651,16 +651,14 @@ AttackWithNextMove(CPed *ped)
 	StartChosenMove(ped, nextFightMove);
 }
 
-void
-CPed::Fight(void)
+static bool
+FindCurrentMove(CPed *ped, CAnimBlendAssociation *&currentAssoc)
 {
-	CAnimBlendAssociation *currentAssoc;
-
-	switch (m_curFightMove) {
+	switch (ped->m_curFightMove) {
 		case FIGHTMOVE_NULL:
-			return;
+			return false;
 		case FIGHTMOVE_IDLE2NORM:
-			LeaveFight(this);
+			LeaveFight(ped);
 
 			// FIX: Uninitialized
 			currentAssoc = nil;
@@ -669,9 +667,19 @@ CPed::Fight(void)
 			currentAssoc = nil;
 			break;
 		default:
-			currentAssoc = RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId);
+			currentAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), tFightMoves[ped->m_curFightMove].animId);
 			break;
-	}
+	}	return true;
+}
+
+void
+CPed::Fight(void)
+{
+	CAnimBlendAssociation *currentAssoc;
+
+	if (!FindCurrentMove(this, currentAssoc))
+		return;
+
 
 	if (IsPlayerNotAttacking(this)) {
 		StopFightOfPlayer(this, currentAssoc);
