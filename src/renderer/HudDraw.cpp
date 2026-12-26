@@ -1029,6 +1029,15 @@ DrawSightForWeapon(CRect &rect, float x, float y, int32 WeaponType)
 }
 #endif
 
+static void
+EndVehicleNameInTime(void)
+{
+	if (CHud::m_VehicleNameTimer > 10000) {
+		CHud::m_VehicleFadeTimer = 1000;
+		CHud::m_VehicleState = 3;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1230,10 +1239,7 @@ void CHud::Draw()
 			if (m_VehicleState) {
 				switch (m_VehicleState) {
 				case 1:
-					if (m_VehicleNameTimer > 10000) {
-						m_VehicleFadeTimer = 1000;
-						m_VehicleState = 3;
-					}
+					EndVehicleNameInTime();
 					fVehicleAlpha = 255.0f;
 					break;
 				case 2:
