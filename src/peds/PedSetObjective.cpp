@@ -75,6 +75,33 @@ PrepareForObjective(CPed *ped, eObjective newObj)
 	}
 }
 
+static void
+DropObjective(CPed *ped)
+{
+	if ((IsGettingInOrOutOfCar(ped)
+#ifdef VC_PED_PORTS
+		|| ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE)
+		&& !ped->IsPlayer()
+#else
+		)
+#endif
+		&& !ped->IsPedInControl()) {
+
+		ped->bStartWanderPathOnFoot = true;
+		return;
+	}
+	// Unused code from assembly...
+	/*
+	else if(ped->m_objective == OBJECTIVE_FLEE_CAR) {
+
+	} else {
+
+	}
+	*/
+	ped->m_objective = OBJECTIVE_NONE;
+	ped->m_prevObjective = OBJECTIVE_NONE;
+}
+
 void
 CPed::SetObjective(eObjective newObj)
 {
@@ -82,28 +109,7 @@ CPed::SetObjective(eObjective newObj)
 		return;
 
 	if (newObj == OBJECTIVE_NONE) {
-		if ((IsGettingInOrOutOfCar(this)
-#ifdef VC_PED_PORTS
-			|| m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE)
-			&& !IsPlayer()
-#else
-			)
-#endif
-			&& !IsPedInControl()) {
-
-			bStartWanderPathOnFoot = true;
-			return;
-		}
-		// Unused code from assembly...
-		/*
-		else if(m_objective == OBJECTIVE_FLEE_CAR) {
-
-		} else {
-
-		}
-		*/
-		m_objective = OBJECTIVE_NONE;
-		m_prevObjective = OBJECTIVE_NONE;
+		DropObjective(this);
 	} else if (m_prevObjective != newObj || m_prevObjective == OBJECTIVE_NONE) {
 		SetObjectiveTimer(0);
 
