@@ -18,7 +18,8 @@ and line numbers inside asserts and traces are left out of it.
 The comparison cannot see code that is not compiled, so a change is refused too when
 
   - it touches a line that an #if switches off in this build, or a preprocessor line, unless the
-    code is the same under every other setting of those switches too (settings.py),
+    code is the same under every other setting of those switches too, or at least the text that
+    such a setting compiles, with the new helpers filled in (settings.py),
   - a changed function leaves no trace in the object file: a trap instruction put into it
     changes nothing. That also finds a helper that is only called from dead code,
   - it changes something outside functions that is not a plain declaration.
@@ -1133,7 +1134,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
         import wrapped
         for f, why in list(dark.items()) + list(moved.items()):
             lines = seen[0][f.upper()], seen[1][f.upper()]
-            reason, found = settings.check(cc, old, new, f, texts[f], lines, f in moved or wrapped.only_these(texts[f], lines))
+            reason, found = settings.check(cc, old, new, f, texts[f], lines, f in moved or wrapped.only_these(texts[f], lines), same_code=not headers, tip=tip)
             if reason:
                 raise Refused("%s. Other settings do not prove it either: %s" % (why, reason))
             more += "; %s: %s" % (f, found)

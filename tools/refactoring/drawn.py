@@ -14,7 +14,8 @@ the compiler put the expression into. A step passes if
 
   - each expression of a changed function stands token by token as before, as many times as before, in
     the same function or moved into another one of the file, and no random call is new or gone,
-  - its calls have the same order as before at every place,
+  - its calls have the same order as before at every place. If equal expressions of one function have several orders and
+    some of them move into new functions, the place where such a function is called says which one it is,
   - runs execute it, if the step moves it into another function.
 
 An expression that an #if switches off in the played build has no order there: it has to stay as it is, in
@@ -222,9 +223,45 @@ def executed_by(rel, base):
     return run
 
 
-def compare(old, new, names, runs):
+def called(text):
+    """{function: [(the function that calls it, line)]} of a file; None for a place that is no plain call in a function."""
+    code, out = cppscan.blank(text), {}
+    fs = cppscan.functions(text)
+    for f in fs:
+        short = f.name.split("::")[-1]
+        out[f.name] = found = []
+        for m in re.finditer(r"\b%s\b" % re.escape(short), code):
+            line = code.count("\n", 0, m.start()) + 1
+            by = [g for g in fs if g.start <= line <= g.end]
+            if len(by) == 1 and by[0] is f and line < f.start + f.text[:f.text.find("{")].count("\n") + 1:
+                continue  # its own head
+            found.append((by[0].name, line) if len(by) == 1 and re.match(r"\s*\(", code[m.end():]) else None)
+    return out
+
+
+def by_place(old, new, calls):
+    """[(before, after)] of equal expressions of one function of which some moved into new functions: each of those stands
+    where its function is called, so the places tell which one it is. None if that is not certain."""
+    names = {e.function for e in old}
+    if len(names) != 1 or len(old) != len(new):
+        return None
+    f, there = names.pop(), []
+    for e in new:
+        if e.function == f:
+            there.append(((e.first,), e))
+            continue
+        at = calls.get(e.function, [])
+        if len(at) != 1 or not at[0] or at[0][0] != f:
+            return None
+        there.append(((at[0][1], e.first), e))
+    if len({k for k, _ in there}) != len(there) or len({k[0] for k, _ in there}) != len({(k[0], e.function) for k, e in there}):
+        return None  # two on one line
+    return list(zip(sorted(old, key=lambda e: e.first), [e for _, e in sorted(there, key=lambda x: x[0])]))
+
+
+def compare(old, new, names, runs, calls=None):
     """[what is wrong] between the expressions of a file before and after. `names`: the functions that
-    change; `runs`: line of the old text -> is it executed?"""
+    change; `runs`: line of the old text -> is it executed? `calls`: called() of the new text."""
     out = ["%s, line %d: %s" % (e.function, e.first, e.why) for e in old + new if e.why and e.function in names]
     old, new = [e for e in old if not e.why], [e for e in new if not e.why]
     by = collections.defaultdict(lambda: ([], []))
@@ -252,6 +289,8 @@ def compare(old, new, names, runs):
         pairs = [(x, y) for f in here if here[f] == there[f] for x, y in zip(*([e for e in es if e.function == f] for es in (a, b)))]
         if len(rest[0]) == len(rest[1]) == 1:
             pairs.append((rest[0][0], rest[1][0]))
+        elif rest[0] and len({e.function for e in a}) == 1 and by_place(a, b, calls or {}):
+            pairs = by_place(a, b, calls)
         elif rest[0]:
             out.append("%s: `%s` stands several times, with several orders" % (rest[0][0].function, text[:80]))
         for x, y in pairs:
@@ -292,7 +331,7 @@ def problems(files, base="HEAD", tip=None):
             continue
         if [x for x in silent if x[0] in names] != [x for x in still if x[0] in names]:
             out.append("%s: an expression that an #if switches off in the played build changes or moves" % f)
-        out += ["%s %s" % (f, p) for p in compare(old, new, names, executed_by(f, base))]
+        out += ["%s %s" % (f, p) for p in compare(old, new, names, executed_by(f, base), called(after))]
     return out
 
 
