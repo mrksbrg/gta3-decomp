@@ -558,4 +558,4 @@ lap2-556,src/weapons/WeaponMelee.cpp,smell smell CWeapon::FireMelee is deeply ne
 lap2-557,src/renderer/GlassPane.cpp,smell smell CGlass::GeneratePanesForWindow is a complex method,2026-12-26 06:11,cff2e04c00,8.81,2,2026-12-26 06:12,238f4767bc,9.09,kept
 lap2-558,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage has several nested blocks,2026-12-26 06:13,79dedf9715,8.96,2,2026-12-26 06:14,c58bcc29a7,9.1,kept
 lap2-559,src/peds/PedCarObjective.cpp,smell smell the functions of the file are complex on average,2026-12-26 06:17,1137a650df,8.54,3,2026-12-26 06:21,2ec3722a46,9.09,kept
-lap2-560,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is a large method,2026-12-26 06:21,c48cd0b4a6,8.08,,,,,open
+lap2-560,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose is a large method,2026-12-26 06:21,c48cd0b4a6,8.08,0,2026-12-26 06:22,5e61d1eb43,8.08,undone
