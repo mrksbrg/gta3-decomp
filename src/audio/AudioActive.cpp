@@ -132,6 +132,13 @@ PlaceChannel(cAudioManager *manager, uint8 j, tSound &sample, CVector &position)
 }
 #endif
 
+static void
+SetLoopCountAndReverb(uint8 j, const tSound &active)
+{
+	SampleManager.SetChannelLoopCount(j, active.m_nLoopCount);
+	SampleManager.SetChannelReverbFlag(j, active.m_bReverb);
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -291,8 +298,7 @@ cAudioManager::ProcessActiveQueues()
 #ifndef GTA_PS2
 							SampleManager.SetChannelLoopPoints(j, m_asActiveSamples[j].m_nLoopStart, m_asActiveSamples[j].m_nLoopEnd);
 #endif
-							SampleManager.SetChannelLoopCount(j, m_asActiveSamples[j].m_nLoopCount);
-							SampleManager.SetChannelReverbFlag(j, m_asActiveSamples[j].m_bReverb);
+							SetLoopCountAndReverb(j, m_asActiveSamples[j]);
 #ifdef EXTERNAL_3D_SOUND
 							if (m_asActiveSamples[j].m_bIs2D) {
 								SetXFromPan(m_asActiveSamples[j], x);
