@@ -267,6 +267,16 @@ PickOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nextLink)
 		PickFirstOpenNode(pVehicle, prevNode, curNode, nextLink);
 }
 
+static void
+SwitchToRealPhysicsToTurnAround(CVehicle* pVehicle, int32 prevNode)
+{
+	if (prevNode == pVehicle->AutoPilot.m_nNextRouteNode){
+		/* We can no longer shift vehicle without physics if we have to turn it around. */
+		pVehicle->SetStatus(STATUS_PHYSICS);
+		CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+	}
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -302,11 +312,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 		PickOpenNode(pVehicle, prevNode, curNode, nextLink);
 	pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
 	pNextLink = GetConnectedCarLink(pCurPathNode, nextLink);
-	if (prevNode == pVehicle->AutoPilot.m_nNextRouteNode){
-		/* We can no longer shift vehicle without physics if we have to turn it around. */
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		SwitchVehicleToRealPhysics(pVehicle);
-	}
+	SwitchToRealPhysicsToTurnAround(pVehicle, prevNode);
 	AdvanceToNextLink(pVehicle);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink];
 	int8 lanesOnNextNode = SetNextDirectionAndCountLanes(pVehicle, pNextLink, curNode);
@@ -437,6 +443,29 @@ FindAngleChangeToNode(CPathNode* pCurNode, int node, float currentAngle)
 	return ABS(angle);
 }
 
+static int
+FindNodeWithLowestAngleChange(CPathNode* pCurNode, int prevNode, float currentAngle, int& nextLink)
+{
+	int newNextNode;
+
+	nextLink = 0;
+	float lowestAngleChange = 10.0f;
+	int numLinks = pCurNode->numLinks;
+	newNextNode = 0;
+	for (int i = 0; i < numLinks; i++){
+		int conNode = ThePaths.ConnectedNode(i + pCurNode->firstLink);
+		if (conNode == prevNode && i > 1)
+			continue;
+		float angle = FindAngleChangeToNode(pCurNode, conNode, currentAngle);
+		if (angle < lowestAngleChange){
+			lowestAngleChange = angle;
+			newNextNode = conNode;
+			nextLink = i;
+		}
+	}
+	return newNextNode;
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -475,21 +504,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	int nextLink;
 	if (numNodes != 1 || pTargetNode == pCurNode){
 		float currentAngle = CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y);
-		nextLink = 0;
-		float lowestAngleChange = 10.0f;
-		int numLinks = pCurNode->numLinks;
-		newNextNode = 0;
-		for (int i = 0; i < numLinks; i++){
-			int conNode = ThePaths.ConnectedNode(i + pCurNode->firstLink);
-			if (conNode == prevNode && i > 1)
-				continue;
-			float angle = FindAngleChangeToNode(pCurNode, conNode, currentAngle);
-			if (angle < lowestAngleChange){
-				lowestAngleChange = angle;
-				newNextNode = conNode;
-				nextLink = i;
-			}
-		}
+		newNextNode = FindNodeWithLowestAngleChange(pCurNode, prevNode, currentAngle, nextLink);
 	}else{
 		newNextNode = pTargetNode - ThePaths.m_pathNodes;
 		nextLink = FindLinkBetweenNodes(pCurNode, newNextNode);
@@ -526,10 +541,9 @@ FindLinkToNode(CPathNode *pCurNode, CVehicle *pVehicle)
 	return nextLink;
 }
 
-bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
+static bool
+FailsToFindRoute(CVehicle* pVehicle, int curNode)
 {
-	int curNode = pVehicle->AutoPilot.m_nNextRouteNode;
-	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNode];
 	if (pVehicle->AutoPilot.m_nPathFindNodesCount == 0){
 		ThePaths.DoPathSearch(0, pVehicle->GetPosition(), curNode,
 			pVehicle->AutoPilot.m_vecDestinationCoors, pVehicle->AutoPilot.m_aPathFindNodesInfo,
@@ -538,6 +552,15 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 		if (pVehicle->AutoPilot.m_nPathFindNodesCount < 1)
 			return true;
 	}
+	return false;
+}
+
+bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
+{
+	int curNode = pVehicle->AutoPilot.m_nNextRouteNode;
+	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNode];
+	if (FailsToFindRoute(pVehicle, curNode))
+		return true;
 	CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
 	CCarPathLink* pCurLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
 	AdvanceRouteNode(pVehicle);

@@ -146,6 +146,17 @@ WriteCheckSum(int file)
 	return true;
 }
 
+#ifdef COMPATIBLE_SAVES
+static void
+SaveZoom(uint8 *&buf)
+{
+	float f = TheCamera.CarZoomIndicator;
+	WriteDataToBufferPointer(buf, f);
+	f = TheCamera.PedZoomIndicator;
+	WriteDataToBufferPointer(buf, f);
+}
+#endif
+
 bool
 GenericSave(int file)
 {
@@ -205,10 +216,7 @@ GenericSave(int file)
 #ifdef COMPATIBLE_SAVES
 	// converted to float for compatibility with original format
 	// TODO: maybe remove this? not really gonna break anything vital
-	float f = TheCamera.CarZoomIndicator;
-	WriteDataToBufferPointer(buf, f);
-	f = TheCamera.PedZoomIndicator;
-	WriteDataToBufferPointer(buf, f);
+	SaveZoom(buf);
 #else
 	WriteDataToBufferPointer(buf, TheCamera.CarZoomIndicator);
 	WriteDataToBufferPointer(buf, TheCamera.PedZoomIndicator);
@@ -287,6 +295,31 @@ LoadTimeStepAndWeather(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
 }
 
+#ifdef COMPATIBLE_SAVES
+static void
+LoadZoom(uint8 *&buf)
+{
+	float f;
+	ReadDataFromBufferPointer(buf, f);
+	TheCamera.CarZoomIndicator = f;
+	ReadDataFromBufferPointer(buf, f);
+	TheCamera.PedZoomIndicator = f;
+}
+#endif
+
+static void
+LoadCameraPositionAndClock(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CGame::currLevel);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().x);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().y);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
+	ReadDataFromBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
+	ReadDataFromBufferPointer(buf, CClock::ms_nLastClockTick);
+	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockHours);
+	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
+}
+
 bool
 GenericLoad()
 {
@@ -313,14 +346,7 @@ GenericLoad()
 #ifdef MISSION_REPLAY // a hack to keep compatibility but get new data from save
 	qs = saveSize >> 24;
 #endif
-	ReadDataFromBufferPointer(buf, CGame::currLevel);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().x);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().y);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
-	ReadDataFromBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
-	ReadDataFromBufferPointer(buf, CClock::ms_nLastClockTick);
-	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockHours);
-	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
+	LoadCameraPositionAndClock(buf);
 	currPad = CPad::GetPad(0);
 	ReadDataFromBufferPointer(buf, currPad->Mode);
 	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
@@ -332,11 +358,7 @@ GenericLoad()
 #ifdef COMPATIBLE_SAVES
 	// converted to float for compatibility with original format
 	// TODO: maybe remove this? not really gonna break anything vital
-	float f;
-	ReadDataFromBufferPointer(buf, f);
-	TheCamera.CarZoomIndicator = f;
-	ReadDataFromBufferPointer(buf, f);
-	TheCamera.PedZoomIndicator = f;
+	LoadZoom(buf);
 #else
 	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
 	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);

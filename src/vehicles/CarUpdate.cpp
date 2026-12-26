@@ -118,12 +118,19 @@ IsRollingFreely(CAutomobile *car, bool skipPhysics, float brake)
 	       (car->m_fGasPedal == 0.0f && brake == 0.0f || car->GetStatus() == STATUS_WRECKED);
 }
 
-static bool
-IsAlmostStatic(CAutomobile *car, float moveSpeedLimit, float turnSpeedLimit, float distanceLimit, bool makeStatic)
+struct CStaticLimits
 {
-	return car->m_vecMoveSpeedAvg.MagnitudeSqr() <= sq(moveSpeedLimit*CTimer::GetTimeStep()) &&
-	       car->m_vecTurnSpeedAvg.MagnitudeSqr() <= sq(turnSpeedLimit*CTimer::GetTimeStep()) &&
-	       car->m_fDistanceTravelled < distanceLimit ||
+	float moveSpeedLimit;
+	float turnSpeedLimit;
+	float distanceLimit;
+};
+
+static bool
+IsAlmostStatic(CAutomobile *car, const CStaticLimits &limits, bool makeStatic)
+{
+	return car->m_vecMoveSpeedAvg.MagnitudeSqr() <= sq(limits.moveSpeedLimit*CTimer::GetTimeStep()) &&
+	       car->m_vecTurnSpeedAvg.MagnitudeSqr() <= sq(limits.turnSpeedLimit*CTimer::GetTimeStep()) &&
+	       car->m_fDistanceTravelled < limits.distanceLimit ||
 	       makeStatic;
 }
 
@@ -464,7 +471,7 @@ StopIfStaticForLong(CAutomobile *car, bool &skipPhysics)
 		car->m_vecMoveSpeedAvg = (car->m_vecMoveSpeedAvg + car->m_vecMoveSpeed)/2.0f;
 		car->m_vecTurnSpeedAvg = (car->m_vecTurnSpeedAvg + car->m_vecTurnSpeed)/2.0f;
 
-		if(IsAlmostStatic(car, moveSpeedLimit, turnSpeedLimit, distanceLimit, makeStatic)){
+		if(IsAlmostStatic(car, { moveSpeedLimit, turnSpeedLimit, distanceLimit }, makeStatic)){
 			StopAfterStaticFrames(car, makeStatic, skipPhysics);
 		}else
 			car->m_nStaticFrames = 0;
@@ -517,13 +524,19 @@ UpdateWheelTimer(CAutomobile *car, int i)
 	}
 }
 
+struct CSpringContacts
+{
+	CVector *springDirections;
+	CVector *contactPoints;
+};
+
 static void
-FindSpringDirection(CAutomobile *car, CColModel *colModel, int i, CVector *springDirections, CVector *contactPoints)
+FindSpringDirection(CAutomobile *car, CColModel *colModel, int i, const CSpringContacts &springs)
 {
 	if(car->m_aSuspensionSpringRatio[i] < 1.0f){
-		contactPoints[i] = car->m_aWheelColPoints[i].point - car->GetPosition();
-		springDirections[i] = Multiply3x3(car->GetMatrix(), colModel->lines[i].p1 - colModel->lines[i].p0);
-		springDirections[i].Normalise();
+		springs.contactPoints[i] = car->m_aWheelColPoints[i].point - car->GetPosition();
+		springs.springDirections[i] = Multiply3x3(car->GetMatrix(), colModel->lines[i].p1 - colModel->lines[i].p0);
+		springs.springDirections[i].Normalise();
 	}
 }
 
@@ -542,6 +555,41 @@ FindFrontWheelThrust(CAutomobile *car, float acceleration)
 	if(mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier))
 		return acceleration;
 	return 0.0f;
+}
+
+static void
+SpinWheelInAir(CAutomobile *car, int wheel, bool isDriven, float acceleration)
+{
+	if(isDriven){
+		AccelerateWheelInAir(car, wheel, acceleration);
+	}else{
+		car->m_aWheelSpeed[wheel] *= 0.95f;
+	}
+	car->m_aWheelRotation[wheel] += car->m_aWheelSpeed[wheel];
+}
+
+static void
+ScanForCrimesIfPolice(CAutomobile *car)
+{
+	switch(car->GetModelIndex())
+	case MI_FBICAR:
+	case MI_POLICE:
+	case MI_ENFORCER:
+	case MI_SECURICA:
+	case MI_RHINO:
+	case MI_BARRACKS:
+		car->ScanForCrimes();
+}
+
+static void
+SetCentreOfMass(CAutomobile *car, bool strongGrip1)
+{
+	if(strongGrip1 || car->bCheat3)
+		car->m_vecCentreOfMass.z = 0.3f*car->m_aSuspensionSpringLength[0] + -1.0f*car->m_fHeightAboveRoad;
+	else if(car->pHandling->Flags & HANDLING_NONPLAYER_STABILISER && car->GetStatus() == STATUS_PHYSICS)
+		car->m_vecCentreOfMass.z = car->pHandling->CentreOfMass.z - 0.2f*car->pHandling->Dimension.z;
+	else
+		car->m_vecCentreOfMass.z = car->pHandling->CentreOfMass.z;
 }
 
 void
@@ -581,14 +629,7 @@ CAutomobile::ProcessControl(void)
 
 	// Scan if this car sees the player committing any crimes
 	if(CanSeeCrimesOfPlayer(this)){
-		switch(GetModelIndex())
-		case MI_FBICAR:
-		case MI_POLICE:
-		case MI_ENFORCER:
-		case MI_SECURICA:
-		case MI_RHINO:
-		case MI_BARRACKS:
-			ScanForCrimes();
+		ScanForCrimesIfPolice(this);
 	}
 
 	// Process driver
@@ -637,12 +678,7 @@ CAutomobile::ProcessControl(void)
 	AutoPilot.m_bSlowedDownBecauseOfPeds = false;
 
 	// Set Center of Mass to make car more stable
-	if(strongGrip1 || bCheat3)
-		m_vecCentreOfMass.z = 0.3f*m_aSuspensionSpringLength[0] + -1.0f*m_fHeightAboveRoad;
-	else if(pHandling->Flags & HANDLING_NONPLAYER_STABILISER && GetStatus() == STATUS_PHYSICS)
-		m_vecCentreOfMass.z = pHandling->CentreOfMass.z - 0.2f*pHandling->Dimension.z;
-	else
-		m_vecCentreOfMass.z = pHandling->CentreOfMass.z;
+	SetCentreOfMass(this, strongGrip1);
 
 	// Process depending on status
 
@@ -801,7 +837,7 @@ CAutomobile::ProcessControl(void)
 			}
 
 			// get points and directions if spring is compressed
-			FindSpringDirection(this, colModel, i, springDirections, contactPoints);
+			FindSpringDirection(this, colModel, i, { springDirections, contactPoints });
 		}
 
 		// Make springs push up vehicle
@@ -953,20 +989,10 @@ CAutomobile::ProcessControl(void)
 		// Process front wheels off ground
 
 		if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
-			if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				AccelerateWheelInAir(this, CARWHEEL_FRONT_LEFT, acceleration);
-			}else{
-				m_aWheelSpeed[CARWHEEL_FRONT_LEFT] *= 0.95f;
-			}
-			m_aWheelRotation[CARWHEEL_FRONT_LEFT] += m_aWheelSpeed[CARWHEEL_FRONT_LEFT];
+			SpinWheelInAir(this, CARWHEEL_FRONT_LEFT, mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 		}
 		if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
-			if(mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				AccelerateWheelInAir(this, CARWHEEL_FRONT_RIGHT, acceleration);
-			}else{
-				m_aWheelSpeed[CARWHEEL_FRONT_RIGHT] *= 0.95f;
-			}
-			m_aWheelRotation[CARWHEEL_FRONT_RIGHT] += m_aWheelSpeed[CARWHEEL_FRONT_RIGHT];
+			SpinWheelInAir(this, CARWHEEL_FRONT_RIGHT, mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 		}
 
 		// Process rear wheels
@@ -1050,20 +1076,10 @@ CAutomobile::ProcessControl(void)
 		// Process rear wheels off ground
 
 		if(m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
-			if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				AccelerateWheelInAir(this, CARWHEEL_REAR_LEFT, acceleration);
-			}else{
-				m_aWheelSpeed[CARWHEEL_REAR_LEFT] *= 0.95f;
-			}
-			m_aWheelRotation[CARWHEEL_REAR_LEFT] += m_aWheelSpeed[CARWHEEL_REAR_LEFT];
+			SpinWheelInAir(this, CARWHEEL_REAR_LEFT, mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 		}
 		if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
-			if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f){
-				AccelerateWheelInAir(this, CARWHEEL_REAR_RIGHT, acceleration);
-			}else{
-				m_aWheelSpeed[CARWHEEL_REAR_RIGHT] *= 0.95f;
-			}
-			m_aWheelRotation[CARWHEEL_REAR_RIGHT] += m_aWheelSpeed[CARWHEEL_REAR_RIGHT];
+			SpinWheelInAir(this, CARWHEEL_REAR_RIGHT, mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 		}
 
 		UpdateWheelPositions(this, colModel);

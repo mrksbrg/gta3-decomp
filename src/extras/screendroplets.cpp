@@ -701,6 +701,35 @@ closeim2d_uv2(void)
 	im2dindbuf_uv2 = nil;
 }
 
+static rw::uint32
+CountPrimitives(RwPrimitiveType primType, RwInt32 numIndices)
+{
+	using namespace rw;
+
+	rw::uint32 primCount = 0;
+	switch(primType){
+	case PRIMTYPELINELIST:
+		primCount = numIndices/2;
+		break;
+	case PRIMTYPEPOLYLINE:
+		primCount = numIndices-1;
+		break;
+	case PRIMTYPETRILIST:
+		primCount = numIndices/3;
+		break;
+	case PRIMTYPETRISTRIP:
+		primCount = numIndices-2;
+		break;
+	case PRIMTYPETRIFAN:
+		primCount = numIndices-2;
+		break;
+	case PRIMTYPEPOINTLIST:
+		primCount = numIndices;
+		break;
+	}
+	return primCount;
+}
+
 void
 RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, RwInt32 numVertices, RwImVertexIndex *indices, RwInt32 numIndices)
 {
@@ -733,27 +762,7 @@ RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, Rw
 
 	d3d::flushCache();
 
-	rw::uint32 primCount = 0;
-	switch(primType){
-	case PRIMTYPELINELIST:
-		primCount = numIndices/2;
-		break;
-	case PRIMTYPEPOLYLINE:
-		primCount = numIndices-1;
-		break;
-	case PRIMTYPETRILIST:
-		primCount = numIndices/3;
-		break;
-	case PRIMTYPETRISTRIP:
-		primCount = numIndices-2;
-		break;
-	case PRIMTYPETRIFAN:
-		primCount = numIndices-2;
-		break;
-	case PRIMTYPEPOINTLIST:
-		primCount = numIndices;
-		break;
-	}
+	rw::uint32 primCount = CountPrimitives(primType, numIndices);
 	d3ddevice->DrawIndexedPrimitive((D3DPRIMITIVETYPE)primTypeMap[primType], 0,
 	                                0, numVertices,
 	                                0, primCount);

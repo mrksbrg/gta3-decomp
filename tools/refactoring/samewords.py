@@ -259,6 +259,12 @@ def locals_of(t):
 def without_declarations(t):
     """(the rest, {(type, name)}, how often each (type, name, value) is there)"""
     out, last, plain, set_ = [], 0, set(), collections.Counter()
+    heads, t = [i for i, w in enumerate(t) if w.text == "for" and t[i + 1:i + 2] and t[i + 1].text == "("], list(t)
+    for i in reversed(heads):  # `for (int i = 0;` declares i there
+        k = next((k for k in range(i + 2, len(t)) if t[k].text in ("=", ";", ",", ")")), i)
+        if t[k].text == "=" and k > i + 3 and all(is_name(w.text) or w.text in ("*", "::") for w in t[i + 2:k]) and is_name(t[k - 1].text):
+            plain.add((kind([w.text for w in t[i + 2:k - 1]]), t[k - 1].text))
+            t = t[:i + 2] + t[k - 1:]
     for a, b in statements(t):
         d = declaration(t[a:b])
         if d is None or any(w.text == "static" for w in t[a:b]):

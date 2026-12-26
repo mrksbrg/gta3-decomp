@@ -98,6 +98,72 @@ FindFlagOfFrame(cAudioManager *manager, uint8 j, bool8 &flag)
 }
 #endif
 
+#ifdef AUDIO_REFLECTIONS
+static void
+DelayReflection(tSound &sample)
+{
+	sample.m_nReflectionDelay--;
+	sample.m_nFramesToPlay = 1;
+}
+#endif
+
+static void
+MarkAsPlayed(tSound &sample, tSound &active)
+{
+	sample.m_bIsBeingPlayed = TRUE;
+	active.m_bIsBeingPlayed = TRUE;
+	sample.m_nVolumeChange = -1;
+}
+
+static void
+MarkAsNotPlayed(tSound &sample, tSound &active)
+{
+	sample.m_bIsBeingPlayed = FALSE;
+	active.m_bIsBeingPlayed = FALSE;
+}
+
+#ifdef EXTERNAL_3D_SOUND
+static void
+PlaceChannel(cAudioManager *manager, uint8 j, tSound &sample, CVector &position)
+{
+	manager->TranslateEntity(&sample.m_vecPos, &position);
+	SampleManager.SetChannel3DPosition(j, position.x, position.y, position.z);
+	SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
+}
+#endif
+
+static void
+SetLoopCountAndReverb(uint8 j, const tSound &active)
+{
+	SampleManager.SetChannelLoopCount(j, active.m_nLoopCount);
+	SampleManager.SetChannelReverbFlag(j, active.m_bReverb);
+}
+
+#ifdef EXTERNAL_3D_SOUND
+static void
+SetStartPosition(tSound &sample, uint8 j, const CVector &position)
+{
+	float x;
+	float usedX;
+	float usedY;
+	float usedZ;
+
+	if (sample.m_bIs2D) {
+		SetXFromPan(sample, x);
+		usedX = x;
+		usedY = 0.0f;
+		usedZ = 0.0f;
+		sample.m_MaxDistance = 100000.0f;
+	} else {
+		usedX = position.x;
+		usedY = position.y;
+		usedZ = position.z;
+	}
+	SampleManager.SetChannel3DPosition(j, usedX, usedY, usedZ);
+	SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -107,13 +173,6 @@ cAudioManager::ProcessActiveQueues()
 
 	uint32 samplesPerFrame;
 	uint32 samplesToPlay;
-
-#ifdef EXTERNAL_3D_SOUND
-	float x;
-	float usedX;
-	float usedY;
-	float usedZ;
-#endif
 
 	uint8 vol;
 	uint8 emittingVol;
@@ -153,9 +212,7 @@ cAudioManager::ProcessActiveQueues()
 						continue;
 					}
 				}
-				sample.m_bIsBeingPlayed = TRUE;
-				m_asActiveSamples[j].m_bIsBeingPlayed = TRUE;
-				sample.m_nVolumeChange = -1;
+				MarkAsPlayed(sample, m_asActiveSamples[j]);
 				if (!sample.m_bStatic) {
 					if (sample.m_bIs2D) {
 						emittingVol = m_bDoubleVolume ? 2 * Min(63, sample.WORKING_VOLUME_FIELD) : sample.WORKING_VOLUME_FIELD;
@@ -191,9 +248,7 @@ cAudioManager::ProcessActiveQueues()
 							SampleManager.SetChannelEmittingVolume(j, m_bDoubleVolume ? 2 * Min(63, vol) : vol);
 							m_asActiveSamples[j].m_nEmittingVolume = vol;
 						}
-						TranslateEntity(&sample.m_vecPos, &position);
-						SampleManager.SetChannel3DPosition(j, position.x, position.y, position.z);
-						SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
+						PlaceChannel(this, j, sample, position);
 #else
 						if (sample.m_nVolume != m_asActiveSamples[j].m_nVolume) {
 							vol = Clamp2((int8)sample.m_nVolume, (int8)m_asActiveSamples[j].m_nVolume, 10);
@@ -210,8 +265,7 @@ cAudioManager::ProcessActiveQueues()
 					SampleManager.SetChannelReverbFlag(j, sample.m_bReverb);
 					break;
 				}
-				sample.m_bIsBeingPlayed = FALSE;
-				m_asActiveSamples[j].m_bIsBeingPlayed = FALSE;
+				MarkAsNotPlayed(sample, m_asActiveSamples[j]);
 			}
 		}
 	}
@@ -221,8 +275,7 @@ cAudioManager::ProcessActiveQueues()
 		if (IsSampleToStart(this, sample)) {
 #ifdef AUDIO_REFLECTIONS
 			if (IsReflectionToDelay(sample)) { // check if reflection
-				sample.m_nReflectionDelay--;
-				sample.m_nFramesToPlay = 1;
+				DelayReflection(sample);
 			} else
 #endif
 			{
@@ -263,22 +316,9 @@ cAudioManager::ProcessActiveQueues()
 #ifndef GTA_PS2
 							SampleManager.SetChannelLoopPoints(j, m_asActiveSamples[j].m_nLoopStart, m_asActiveSamples[j].m_nLoopEnd);
 #endif
-							SampleManager.SetChannelLoopCount(j, m_asActiveSamples[j].m_nLoopCount);
-							SampleManager.SetChannelReverbFlag(j, m_asActiveSamples[j].m_bReverb);
+							SetLoopCountAndReverb(j, m_asActiveSamples[j]);
 #ifdef EXTERNAL_3D_SOUND
-							if (m_asActiveSamples[j].m_bIs2D) {
-								SetXFromPan(m_asActiveSamples[j], x);
-								usedX = x;
-								usedY = 0.0f;
-								usedZ = 0.0f;
-								m_asActiveSamples[j].m_MaxDistance = 100000.0f;
-							} else {
-								usedX = position.x;
-								usedY = position.y;
-								usedZ = position.z;
-							}
-							SampleManager.SetChannel3DPosition(j, usedX, usedY, usedZ);
-							SampleManager.SetChannel3DDistances(j, m_asActiveSamples[j].m_MaxDistance, 0.25f * m_asActiveSamples[j].m_MaxDistance);
+							SetStartPosition(m_asActiveSamples[j], j, position);
 #endif
 							SampleManager.StartChannel(j);
 						}

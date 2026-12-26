@@ -18,6 +18,10 @@ The one exception to "one file" is a helper that a split has copied (`--helper`)
 the files that have a copy, and the header that declares it once it is shared (Recipe H). It is kept if no
 file is lower than at the opening and at least one is higher.
 
+A Recipe A step of a series may also change the declaration in a header and the calls in other files, and nothing else
+there: argmap.py has to find every argument in its old place, in all files of the step. close then asks that none of
+these files is lower than at the opening, and takes the steps back in all of them if the series is undone.
+
 A series for whole cases of a switch (`--cases CPed::ProcessObjective`, Recipe C) holds only Recipe C steps of that
 function and, as its last step, one split (Recipe S), which moves out exactly the functions that those steps have
 made and the static helpers that only they call. It is kept if the old file is higher than at the opening and the new
@@ -227,6 +231,31 @@ def not_reverted(row, commits):
     return [c for c in commits if c not in gone]
 
 
+def packs_only(files, base="HEAD", tip=None):
+    """Why these files change by more than packed arguments, their declaration and their calls, or None"""
+    import argmap
+    problems, _ = argmap.check(files, base, tip)
+    return "; ".join(problems[:3]) or None
+
+
+def elsewhere(row, commits):
+    """The files beyond the series' own that its Recipe A steps have changed"""
+    out = set()
+    for c in commits:
+        if recipe_of(c) == "A":
+            out |= set(beyond(row, (guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src") or "").split(), c + "^", c))
+    return sorted(out)
+
+
+def only_by(row, file, commits):
+    """Did nothing but these commits, and what took them back, change the file since the opening?"""
+    for c in (guard.git("log", "--format=%H", row["start"] + "..HEAD", "--", file) or "").split():
+        back = re.search(r"This reverts commit ([0-9a-f]{40})", guard.git("log", "-1", "--format=%B", c) or "")
+        if c not in commits and not (back and back.group(1) in commits):
+            return False
+    return True
+
+
 def problem(series, function, files, rows=None, count=None, recipe=None):
     """Why step.py must refuse this step, or None. series is the --series option."""
     row = open_series(rows)
@@ -239,7 +268,9 @@ def problem(series, function, files, rows=None, count=None, recipe=None):
     if cases_of(row) is None:
         more = beyond(row, files)
         if more:
-            return "series %s is for %s only, not %s" % (series, row["file"], ", ".join(sorted(more)))
+            why = packs_only(files) if recipe == "A" and set(files) & set(files_of(row)) else ""
+            if why is not None:
+                return "series %s is for %s only, not %s%s" % (series, row["file"], ", ".join(sorted(more)), why and ". Recipe A may change the calls there, and nothing else: " + why)
     if (len(steps(row)) if count is None else count) >= MAX_STEPS:
         return "series %s has %d steps, the most allowed: close it" % (series, MAX_STEPS)
     if cases_of(row) is not None:
@@ -281,9 +312,9 @@ def do_open(file, goal, score):
     return row
 
 
-def do_close(score, undo=False):
+def do_close(score, undo=False, others=()):
     """score is the file's Code Health now, or a list of all files'. For Recipe C: of the old and the new file.
-    Returns the closed row."""
+    `others`: [(at the opening, now)] of the files beyond it that Recipe A steps have changed. Returns the closed row."""
     rows = load()
     row = open_series(rows)
     if row is None:
@@ -299,11 +330,12 @@ def do_close(score, undo=False):
         (start,), (old, new) = scores_of(row["start_score"]), scores_of(in_words(score))
         kept = old > start and new >= start
     else:
-        kept = better(scores_of(row["start_score"]), scores_of(in_words(score)))
+        kept = better(scores_of(row["start_score"]), scores_of(in_words(score))) and all(b >= a for a, b in others if None not in (a, b))
     if cases_of(row) is not None:
         mine += [n for c in done for n in (guard.git("diff", "--name-only", "--diff-filter=A", c + "^", c, "--", "src") or "").split()]
     end = guard.git("rev-parse", "HEAD").strip()[:10]
-    lines = [] if kept else declared(row, done)
+    lines = [] if kept else declared(row, [c for c in done if recipe_of(c) != "A"])
+    mine += [] if kept else [f for f in elsewhere(row, done) if only_by(row, f, done)]
     if not kept:
         for c in not_reverted(row, done):  # one may have been reverted already, after a replay
             r = subprocess.run(["git", "revert", "--no-edit", c], cwd=machine.REPO, stdout=subprocess.PIPE,
@@ -333,6 +365,22 @@ def score_of(file):
         return score
     finally:
         s.close()
+
+
+def scores_elsewhere(row):
+    """[(at the opening, now)] of the files that elsewhere() names"""
+    files = elsewhere(row, not_reverted(row, steps(row)))
+    if not files:
+        return []
+    from score import Scorer
+    s = Scorer()
+    try:
+        out = [s.before_after(f, row["start"]) for f in files]
+    finally:
+        s.close()
+    for f, (a, b) in zip(files, out):
+        print("%s: %s -> %s" % (f, a, b))
+    return out
 
 
 def not_all_copies(helper, files, families=None, text=None):
@@ -401,7 +449,7 @@ def main():
     many = files_of(row)
     if cases_of(row) is not None and split_step(row):
         many = many + new_file(split_step(row))
-    row = do_close([score_of(f) for f in many] if len(many) > 1 else score_of(many[0]), a.undo)
+    row = do_close([score_of(f) for f in many] if len(many) > 1 else score_of(many[0]), a.undo, [] if a.undo or cases_of(row) is not None else scores_elsewhere(row))
     print("%(id)s %(result)s: %(steps)s steps, %(start_score)s -> %(end_score)s" % row)
     import gate
     waiting = set(gate.pending("HEAD")) & set(steps(row))

@@ -85,6 +85,14 @@ CanMissionGoOn(CPlayerInfo* pPlayer)
 	return !IsRestarting(pPlayer) && !CTheScripts::UpsideDownCars.AreAnyCarsUpsideDown();
 }
 
+static void
+AddMessageOfMissionContact(int16 &messageId, bool &found)
+{
+	for (int16 contact = 0; !found && contact < MAX_NUM_CONTACTS; contact++) {
+		AddMessageOfContact(contact, messageId, found);
+	}
+}
+
 void CRunningScript::DoDeatharrestCheck()
 {
 	if (!m_bDeatharrestEnabled)
@@ -108,9 +116,7 @@ void CRunningScript::DoDeatharrestCheck()
 	ChooseFirstMessage(pPlayer, messageId);
 	messageId += CGeneral::GetRandomNumberInRange(0, 5);
 	bool found = false;
-	for (int16 contact = 0; !found && contact < MAX_NUM_CONTACTS; contact++) {
-		AddMessageOfContact(contact, messageId, found);
-	}
+	AddMessageOfMissionContact(messageId, found);
 	if (!found)
 		messageId = 8001;
 	char tmp[16];
@@ -176,13 +182,26 @@ SaveSizesOfScripts(uint8 *&buf, uint32 runningScripts)
 	WriteSaveBuf(buf, runningScripts);
 }
 
+static void
+CountRunningScripts(uint32 &runningScripts)
+{
+	for (CRunningScript* pScript = CTheScripts::pActiveScripts; pScript; pScript = pScript->GetNext())
+		runningScripts++;
+}
+
+static void
+SaveRunningScripts(uint8 *&buf)
+{
+	for (CRunningScript* pScript = CTheScripts::pActiveScripts; pScript; pScript = pScript->GetNext())
+		pScript->Save(buf);
+}
+
 void CTheScripts::SaveAllScripts(uint8* buf, uint32* size)
 {
 INITSAVEBUF
 	uint32 varSpace = GetSizeOfVariableSpace();
 	uint32 runningScripts = 0;
-	for (CRunningScript* pScript = pActiveScripts; pScript; pScript = pScript->GetNext())
-		runningScripts++;
+	CountRunningScripts(runningScripts);
 	*size = CRunningScript::nSaveStructSize * runningScripts + varSpace + SCRIPT_DATA_SIZE + SAVE_HEADER_SIZE + 3 * sizeof(uint32);
 	WriteSaveHeader(buf, 'S', 'C', 'R', '\0', *size - SAVE_HEADER_SIZE);
 	SaveVariableSpace(buf, varSpace);
@@ -248,8 +267,7 @@ INITSAVEBUF
 		WriteSaveBuf(buf, handle);
 	}
 	SaveSizesOfScripts(buf, runningScripts);
-	for (CRunningScript* pScript = pActiveScripts; pScript; pScript = pScript->GetNext())
-		pScript->Save(buf);
+	SaveRunningScripts(buf);
 VALIDATESAVEBUF(*size)
 }
 
@@ -353,71 +371,135 @@ VALIDATESAVEBUF(size)
 
 #undef SCRIPT_DATA_SIZE
 
+#ifdef COMPATIBLE_SAVES
+static void
+SaveScriptName(CRunningScript *script, uint8 *&buf)
+{
+	ZeroSaveBuf(buf, 8);
+	for (int i = 0; i < 8; i++)
+		WriteSaveBuf(buf, script->m_abScriptName[i]);
+}
+#endif
+
+#ifdef COMPATIBLE_SAVES
+static void
+SaveScriptStack(CRunningScript *script, uint8 *&buf)
+{
+	for (int i = 0; i < MAX_STACK_DEPTH; i++)
+		WriteSaveBuf(buf, script->m_anStack[i]);
+	WriteSaveBuf(buf, script->m_nStackPointer);
+	ZeroSaveBuf(buf, 2);
+}
+#endif
+
+#ifdef COMPATIBLE_SAVES
+static void
+SaveScriptVariables(CRunningScript *script, uint8 *&buf)
+{
+	for (int i = 0; i < NUM_LOCAL_VARS + NUM_TIMERS; i++)
+		WriteSaveBuf(buf, script->m_anLocalVariables[i]);
+}
+#endif
+
+#ifdef COMPATIBLE_SAVES
+static void
+SaveScriptFlags(CRunningScript *script, uint8 *&buf)
+{
+	WriteSaveBuf(buf, script->m_bNotFlag);
+	WriteSaveBuf(buf, script->m_bDeatharrestEnabled);
+	WriteSaveBuf(buf, script->m_bDeatharrestExecuted);
+	WriteSaveBuf(buf, script->m_bMissionFlag);
+	ZeroSaveBuf(buf, 2);
+}
+#endif
+
 void CRunningScript::Save(uint8*& buf)
 {
 #ifdef COMPATIBLE_SAVES
-	ZeroSaveBuf(buf, 8);
-	for (int i = 0; i < 8; i++)
-		WriteSaveBuf(buf, m_abScriptName[i]);
+	SaveScriptName(this, buf);
 	WriteSaveBuf(buf, m_nIp);
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(MAX_STACK_DEPTH == 6, "Compatibility loss: MAX_STACK_DEPTH != 6");
 #endif
-	for (int i = 0; i < MAX_STACK_DEPTH; i++)
-		WriteSaveBuf(buf, m_anStack[i]);
-	WriteSaveBuf(buf, m_nStackPointer);
-	ZeroSaveBuf(buf, 2);
+	SaveScriptStack(this, buf);
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(NUM_LOCAL_VARS + NUM_TIMERS == 18, "Compatibility loss: NUM_LOCAL_VARS + NUM_TIMERS != 18");
 #endif
-	for (int i = 0; i < NUM_LOCAL_VARS + NUM_TIMERS; i++)
-		WriteSaveBuf(buf, m_anLocalVariables[i]);
+	SaveScriptVariables(this, buf);
 	WriteSaveBuf(buf, m_bCondResult);
 	WriteSaveBuf(buf, m_bIsMissionScript);
 	WriteSaveBuf(buf, m_bSkipWakeTime);
 	ZeroSaveBuf(buf, 1);
 	WriteSaveBuf(buf, m_nWakeTime);
 	WriteSaveBuf(buf, m_nAndOrState);
-	WriteSaveBuf(buf, m_bNotFlag);
-	WriteSaveBuf(buf, m_bDeatharrestEnabled);
-	WriteSaveBuf(buf, m_bDeatharrestExecuted);
-	WriteSaveBuf(buf, m_bMissionFlag);
-	ZeroSaveBuf(buf, 2);
+	SaveScriptFlags(this, buf);
 #else
 	WriteSaveBuf(buf, *this);
 #endif
 }
 
+#ifdef COMPATIBLE_SAVES
+static void
+LoadScriptName(CRunningScript *script, uint8 *&buf)
+{
+	SkipSaveBuf(buf, 8);
+	for (int i = 0; i < 8; i++)
+		ReadSaveBuf(&script->m_abScriptName[i], buf);
+}
+#endif
+
+#ifdef COMPATIBLE_SAVES
+static void
+LoadScriptStack(CRunningScript *script, uint8 *&buf)
+{
+	for (int i = 0; i < MAX_STACK_DEPTH; i++)
+		ReadSaveBuf(&script->m_anStack[i], buf);
+	ReadSaveBuf(&script->m_nStackPointer, buf);
+	SkipSaveBuf(buf, 2);
+}
+#endif
+
+#ifdef COMPATIBLE_SAVES
+static void
+LoadScriptVariables(CRunningScript *script, uint8 *&buf)
+{
+	for (int i = 0; i < NUM_LOCAL_VARS + NUM_TIMERS; i++)
+		ReadSaveBuf(&script->m_anLocalVariables[i], buf);
+}
+#endif
+
+#ifdef COMPATIBLE_SAVES
+static void
+LoadScriptFlags(CRunningScript *script, uint8 *&buf)
+{
+	ReadSaveBuf(&script->m_bNotFlag, buf);
+	ReadSaveBuf(&script->m_bDeatharrestEnabled, buf);
+	ReadSaveBuf(&script->m_bDeatharrestExecuted, buf);
+	ReadSaveBuf(&script->m_bMissionFlag, buf);
+	SkipSaveBuf(buf, 2);
+}
+#endif
+
 void CRunningScript::Load(uint8*& buf)
 {
 #ifdef COMPATIBLE_SAVES
-	SkipSaveBuf(buf, 8);
-	for (int i = 0; i < 8; i++)
-		ReadSaveBuf(&m_abScriptName[i], buf);
+	LoadScriptName(this, buf);
 	ReadSaveBuf(&m_nIp, buf);
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(MAX_STACK_DEPTH == 6, "Compatibility loss: MAX_STACK_DEPTH != 6");
 #endif
-	for (int i = 0; i < MAX_STACK_DEPTH; i++)
-		ReadSaveBuf(&m_anStack[i], buf);
-	ReadSaveBuf(&m_nStackPointer, buf);
-	SkipSaveBuf(buf, 2);
+	LoadScriptStack(this, buf);
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(NUM_LOCAL_VARS + NUM_TIMERS == 18, "Compatibility loss: NUM_LOCAL_VARS + NUM_TIMERS != 18");
 #endif
-	for (int i = 0; i < NUM_LOCAL_VARS + NUM_TIMERS; i++)
-		ReadSaveBuf(&m_anLocalVariables[i], buf);
+	LoadScriptVariables(this, buf);
 	ReadSaveBuf(&m_bCondResult, buf);
 	ReadSaveBuf(&m_bIsMissionScript, buf);
 	ReadSaveBuf(&m_bSkipWakeTime, buf);
 	SkipSaveBuf(buf, 1);
 	ReadSaveBuf(&m_nWakeTime, buf);
 	ReadSaveBuf(&m_nAndOrState, buf);
-	ReadSaveBuf(&m_bNotFlag, buf);
-	ReadSaveBuf(&m_bDeatharrestEnabled, buf);
-	ReadSaveBuf(&m_bDeatharrestExecuted, buf);
-	ReadSaveBuf(&m_bMissionFlag, buf);
-	SkipSaveBuf(buf, 2);
+	LoadScriptFlags(this, buf);
 #else
 	CRunningScript* n = next;
 	CRunningScript* p = prev;

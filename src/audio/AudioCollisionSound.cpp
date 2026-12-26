@@ -87,6 +87,47 @@ ChooseSurfaces(const cAudioCollision &col, int32 i, uint16 &s1, uint16 &s2)
 	}
 }
 
+static void
+PickCollisionSampleVariant(cAudioManager *manager)
+{
+	switch(manager->m_sQueueSample.m_nSampleIndex) {
+	case SFX_COL_TARMAC_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[3] % 5;
+		break;
+	case SFX_COL_CAR_PANEL_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[0] % 6;
+		break;
+	case SFX_COL_LAMP_POST_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[1] % 2;
+		break;
+	case SFX_COL_METAL_CHAIN_FENCE_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[3] % 4;
+		break;
+	case SFX_COL_PED_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[4] % 5;
+		break;
+	case SFX_COL_WOOD_CRATES_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[4] % 4;
+		break;
+	case SFX_COL_WOOD_BENCH_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[1] % 4;
+		break;
+	case SFX_COL_VEG_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[2] % 5;
+		break;
+	case SFX_COL_NEWS_VENDOR_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[2] % 3;
+		break;
+	case SFX_COL_CAR_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[1] % 5;
+		break;
+	case SFX_COL_CARDBOARD_1:
+		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[3] % 2;
+		break;
+	default: break;
+	}
+}
+
 void
 cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 {
@@ -114,42 +155,7 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 			continue;
 
 		m_sQueueSample.m_nSampleIndex = gOneShotCol[s1];
-		switch(m_sQueueSample.m_nSampleIndex) {
-		case SFX_COL_TARMAC_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 5;
-			break;
-		case SFX_COL_CAR_PANEL_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[0] % 6;
-			break;
-		case SFX_COL_LAMP_POST_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 2;
-			break;
-		case SFX_COL_METAL_CHAIN_FENCE_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 4;
-			break;
-		case SFX_COL_PED_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[4] % 5;
-			break;
-		case SFX_COL_WOOD_CRATES_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[4] % 4;
-			break;
-		case SFX_COL_WOOD_BENCH_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 4;
-			break;
-		case SFX_COL_VEG_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[2] % 5;
-			break;
-		case SFX_COL_NEWS_VENDOR_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[2] % 3;
-			break;
-		case SFX_COL_CAR_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 5;
-			break;
-		case SFX_COL_CARDBOARD_1:
-			m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 2;
-			break;
-		default: break;
-		}
+		PickCollisionSampleVariant(this);
 		SetCollisionFrequency(m_sQueueSample, s1);
 		m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 16);
 		m_sQueueSample.m_nCounter = counter++;

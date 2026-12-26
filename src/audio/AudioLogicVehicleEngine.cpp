@@ -1,0 +1,764 @@
+#include "common.h"
+
+#include "AudioManager.h"
+#include "audio_enums.h"
+#include "Automobile.h"
+#include "DMAudio.h"
+#include "MusicManager.h"
+#include "Pad.h"
+#include "PlayerPed.h"
+#include "Replay.h"
+#include "Transmission.h"
+#include "Vehicle.h"
+#include "sampman.h"
+#include "AudioLogicVehicleShared.h"
+#include "AudioLogicVehicleSettings.h"
+
+#ifndef GTA_PS2
+#define CHANNEL_PLAYER_VEHICLE_ENGINE m_nActiveSamples
+#endif
+
+bool8 bPlayerJustEnteredCar;
+
+static float
+FindFourWheelDriveTraction(CAutomobile *automobile)
+{
+	float traction = 0.0f;
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
+			traction += 0.05f;
+	}
+	return traction;
+}
+
+static float
+FindFrontWheelDriveTraction(CAutomobile *automobile)
+{
+	float traction = 0.0f;
+
+	if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
+		traction += 0.1f;
+	if (automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] == WHEEL_STATE_SPINNING)
+		traction += 0.1f;
+
+	return traction;
+}
+
+static float
+FindSpinningWheelTraction(CAutomobile *automobile, cTransmission *transmission)
+{
+	float traction = 0.0f;
+
+	switch (transmission->nDriveType) {
+	case '4':
+		traction = FindFourWheelDriveTraction(automobile);
+		break;
+	case 'F':
+		traction = FindFrontWheelDriveTraction(automobile);
+		break;
+	case 'R':
+		if (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SPINNING)
+			traction += 0.1f;
+		if (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SPINNING)
+			traction += 0.1f;
+		break;
+	default:
+		break;
+	}
+
+	return traction;
+}
+
+static float
+FindTraction(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission)
+{
+	float traction = 0.0f;
+
+	if (automobile->bIsHandbrakeOn) {
+		if (params.m_fVelocityChange == 0.0f)
+			traction = 0.9f;
+	} else if (params.m_pVehicle->GetStatus() == STATUS_SIMPLE) {
+		traction = 0.0f;
+	} else {
+		traction = FindSpinningWheelTraction(automobile, transmission);
+	}
+
+	return traction;
+}
+
+static bool
+IsPullingAway(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission, float traction)
+{
+	return traction == 0.0f && automobile->GetStatus() != STATUS_SIMPLE &&
+	       params.m_fVelocityChange < transmission->Gears[1].fShiftUpVelocity;
+}
+
+static float
+FindEngineModificator(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission, uint8 currentGear, float traction)
+{
+	float relativeGearChange;
+	float modificator;
+
+	if (transmission->fMaxVelocity > 0.0f) {
+		if (currentGear > 0) {
+			relativeGearChange =
+				Min(1.0f, (params.m_fVelocityChange - transmission->Gears[currentGear].fShiftDownVelocity) / transmission->fMaxVelocity * 2.5f);
+			if (IsPullingAway(params, automobile, transmission, traction)) {
+				traction = 0.7f;
+			}
+			modificator = traction * automobile->m_fGasPedalAudio * 0.95f + (1.0f - traction) * relativeGearChange;
+		} else
+			modificator =
+				Min(1.0f, 1.0f - Abs((params.m_fVelocityChange - transmission->Gears[0].fShiftDownVelocity) / transmission->fMaxReverseVelocity));
+	}
+	else
+		modificator = 0.0f;
+
+	return modificator;
+}
+
+static void
+SetSimpleEngineSample(float modificator, cAudioManager *audio, cVehicleParams &params, uint32 &freq)
+{
+	if (modificator < 0.02f) {
+		audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
+		freq = modificator * 10000 + 22050;
+		audio->m_sQueueSample.m_nCounter = 52;
+	} else {
+		audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
+		audio->m_sQueueSample.m_nCounter = 2;
+	}
+}
+
+static uint32
+SetVehicleEngineSample(cAudioManager *audio, cVehicleParams &params, CAutomobile *automobile, float modificator, uint32 freq)
+{
+	if (automobile->GetStatus() == STATUS_SIMPLE) {
+		SetSimpleEngineSample(modificator, audio, params, freq);
+	} else {
+		if (automobile->m_fGasPedal < 0.05f) {
+			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
+			freq = modificator * 10000 + 22050;
+			audio->m_sQueueSample.m_nCounter = 52;
+		} else {
+			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
+			audio->m_sQueueSample.m_nCounter = 2;
+		}
+	}
+
+	return freq;
+}
+
+static float
+UpdateGasPedalAudioInAir(CAutomobile *automobile)
+{
+	if (automobile->m_nDriveWheelsOnGround > 0)
+		automobile->m_fGasPedalAudio *= 0.4f;
+
+	return automobile->m_fGasPedalAudio;
+}
+
+static uint8
+FindVehicleEngineVolume(float modificator)
+{
+	uint8 Vol;
+
+	if (modificator < 0.75f)
+		Vol = modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME;
+	else
+		Vol = VEHICLE_ENGINE_FULL_VOLUME;
+
+	return Vol;
+}
+
+static uint8
+FindOtherVehicleEngineVolume(cVehicleParams &params, CAutomobile *automobile, float &modificator, uint32 &freq)
+{
+	cTransmission *transmission;
+	uint8 currentGear;
+	uint8 Vol;
+	float traction = 0.0f;
+
+	transmission = params.m_pTransmission;
+	if (transmission != nil) {
+		currentGear = params.m_pVehicle->m_nCurrentGear;
+		if (automobile->m_nWheelsOnGround > 0) {
+			traction = FindTraction(params, automobile, transmission);
+			modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
+		} else {
+			modificator = UpdateGasPedalAudioInAir(automobile);
+		}
+		if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
+			freq = 13000 * modificator + 14000;
+		else
+			freq = 1200 * currentGear + 18000 * modificator + 14000;
+		Vol = FindVehicleEngineVolume(modificator);
+	} else {
+		modificator = 0.0f;
+		Vol = VEHICLE_ENGINE_BASE_VOLUME;
+	}
+
+	return Vol;
+}
+
+static bool8
+IsTruckEngineSample(uint32 sampleIndex)
+{
+	return sampleIndex == SFX_CAR_IDLE_6 || sampleIndex == SFX_CAR_REV_6;
+}
+
+static bool8
+IsWreckOfPlayer(CVehicle *veh)
+{
+	return FindPlayerVehicle() == veh && veh->GetStatus() == STATUS_WRECKED;
+}
+
+bool8
+cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
+{
+	CAutomobile *automobile;
+#ifdef FIX_BUGS
+	uint32 freq = 0; // uninitialized variable
+#else
+	uint32 freq;
+#endif
+	uint8 Vol;
+	float modificator;
+
+	if (!(params.m_fDistance < SQR(VEHICLE_ENGINE_MAX_DIST)))
+		return FALSE;
+
+	if (IsWreckOfPlayer(params.m_pVehicle)) {
+		SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
+		return TRUE;
+	}
+	if (!params.m_pVehicle->bEngineOn)
+		return TRUE;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	automobile = (CAutomobile *)params.m_pVehicle;
+	if (params.m_nIndex == DODO)
+		ProcessCesna(params);
+	else if (FindPlayerVehicle() == automobile)
+		ProcessPlayersVehicleEngine(params, automobile);
+	else {
+		Vol = FindOtherVehicleEngineVolume(params, automobile, modificator, freq);
+		m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
+		if (m_sQueueSample.m_nVolume > 0) {
+			freq = SetVehicleEngineSample(this, params, automobile, modificator, freq);
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_nFrequency = freq + 100 * m_sQueueSample.m_nEntityIndex % 1000;
+			if (IsTruckEngineSample(m_sQueueSample.m_nSampleIndex))
+				m_sQueueSample.m_nFrequency >>= 1;
+			m_sQueueSample.m_nLoopCount = 0;
+			SET_EMITTING_VOLUME(Vol);
+			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+			m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+			m_sQueueSample.m_MaxDistance = VEHICLE_ENGINE_MAX_DIST;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 8;
+			m_sQueueSample.m_bReverb = TRUE;
+			SET_SOUND_REFLECTION(FALSE);
+			AddSampleToRequestedQueue();
+		}
+	}
+	return TRUE;
+}
+
+void
+cAudioManager::UpdateGasPedalAudio(CAutomobile *automobile)
+{
+	float gasPedal = Abs(automobile->m_fGasPedal);
+	float gasPedalAudio = automobile->m_fGasPedalAudio;
+
+	if (gasPedalAudio < gasPedal)
+		automobile->m_fGasPedalAudio = Min(gasPedalAudio + 0.09f, gasPedal);
+	else
+		automobile->m_fGasPedalAudio = Max(gasPedalAudio - 0.07f, gasPedal);
+}
+
+void
+cAudioManager::PlayerJustGotInCar()
+{
+	if (m_bIsInitialised)
+		bPlayerJustEnteredCar = TRUE;
+}
+
+void
+cAudioManager::PlayerJustLeftCar(void)
+{
+	// UNUSED: This is a perfectly empty function.
+}
+
+void
+cAudioManager::AddPlayerCarSample(uint8 Vol, uint32 freq, uint32 sample, uint8 bank, uint8 counter, bool8 bLooping)
+{
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nCounter = counter;
+		m_sQueueSample.m_nSampleIndex = sample;
+#ifdef GTA_PS2
+		m_sQueueSample.m_nBankIndex = bank;
+#else
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+#endif // GTA_PS2
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 0;
+		m_sQueueSample.m_nFrequency = freq;
+		if (bLooping) {
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_nFramesToPlay = 8;
+		} else
+			m_sQueueSample.m_nLoopCount = 1;
+		SET_EMITTING_VOLUME(Vol);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+		m_sQueueSample.m_MaxDistance = VEHICLE_ENGINE_MAX_DIST;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
+}
+
+static void
+PlayPlayersCesna(cAudioManager *audio)
+{
+	static uint8 nAccel = 0;
+
+	if (Pads[0].GetAccelerate() > 0) {
+		if (nAccel < 60)
+			nAccel++;
+	} else
+		if (nAccel > 0)
+			nAccel--;
+	audio->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * (60 - nAccel) / 60 + 20, 8500 * nAccel / 60 + 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
+	audio->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * nAccel / 60 + 20, 8500 * nAccel / 60 + 17000, SFX_CESNA_REV, SFX_BANK_0, 2, TRUE);
+}
+
+void
+cAudioManager::ProcessCesna(cVehicleParams& params)
+{
+#ifdef THIS_IS_STUPID
+	((CAutomobile *)params.m_pVehicle)->Damage.GetEngineStatus();
+#endif
+
+	if (FindPlayerVehicle() == params.m_pVehicle) {
+		if (params.m_nIndex == DODO) {
+			PlayPlayersCesna(this);
+		}
+		return;
+	}
+	if (params.m_nIndex == DODO) {
+		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
+		return;
+	}
+	if (!(params.m_fDistance < SQR(CESNA_IDLE_MAX_DIST)))
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_IDLE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nCounter = 52;
+		m_sQueueSample.m_nSampleIndex = SFX_CESNA_IDLE;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 0;
+		m_sQueueSample.m_nFrequency = 12500;
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_nFramesToPlay = 8;
+		SET_EMITTING_VOLUME(CESNA_VOLUME);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 8.0f;
+		m_sQueueSample.m_MaxDistance = CESNA_IDLE_MAX_DIST;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
+	if (!(params.m_fDistance < SQR(CESNA_REV_MAX_DIST)))
+		return;
+
+	m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_REV_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = 2;
+	m_sQueueSample.m_nSampleIndex = SFX_CESNA_REV;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 0;
+	m_sQueueSample.m_nFrequency = 25000;
+	m_sQueueSample.m_nLoopCount = 0;
+	m_sQueueSample.m_nFramesToPlay = 4;
+	SET_EMITTING_VOLUME(CESNA_VOLUME);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 8.0f;
+	m_sQueueSample.m_MaxDistance = CESNA_REV_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+}
+
+static bool
+IsOnlyRevving(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint8 currentGear, bool8 lostTraction)
+{
+	return accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+	       currentGear < 2 && params.m_fVelocityChange - automobile->m_fVelocityChangeForAudio < 0.01f;
+}
+
+static bool
+HasNoGrip(CAutomobile *automobile, bool8 lostTraction)
+{
+	return automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction;
+}
+
+static bool
+HasLostFrontAndRearGrip(CAutomobile *automobile)
+{
+	return (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] != WHEEL_STATE_NORMAL) &&
+	       (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL);
+}
+
+static uint8
+CountSlippingWheels(CAutomobile *automobile)
+{
+	uint8 wheelInUseCounter = 0;
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (automobile->m_aWheelState[i] != WHEEL_STATE_NORMAL)
+			wheelInUseCounter++;
+	}
+	return wheelInUseCounter;
+}
+
+static bool
+HasLostRearGrip(CAutomobile *automobile)
+{
+	return (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL) || (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL);
+}
+
+static bool8
+HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
+{
+	bool8 lostTraction = FALSE;
+
+	switch (transmission->nDriveType)
+	{
+	case '4':
+		if (CountSlippingWheels(automobile) > 2)
+			lostTraction = TRUE;
+		break;
+	case 'F':
+		if (HasLostFrontAndRearGrip(automobile))
+			lostTraction = TRUE;
+		break;
+	case 'R':
+		if (HasLostRearGrip(automobile))
+			lostTraction = TRUE;
+		break;
+	default:
+		break;
+	}
+
+	return lostTraction;
+}
+
+static bool
+HasJustLostGrip(CAutomobile *automobile, bool8 lostTraction, bool8 bLostTractionLastFrame, bool8 bHandbrakeOnLastFrame)
+{
+	return automobile->m_nWheelsOnGround == 0 && automobile->m_nDriveWheelsOnGround > 0 ||
+	       (automobile->bIsHandbrakeOn && !bHandbrakeOnLastFrame || lostTraction && !bLostTractionLastFrame) && automobile->m_nWheelsOnGround > 0;
+}
+
+static bool
+IsLosingLoad(cVehicleParams &params, CAutomobile *automobile, bool8 lostTraction)
+{
+	return automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+	       params.m_fVelocityChange < 0.01f && automobile->m_fGasPedalAudio > 0.2f;
+}
+
+static bool
+MustStopCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint8 currentGear, bool8 lostTraction)
+{
+	return accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+		currentGear < params.m_pTransmission->nNumberOfGears - 1;
+}
+
+static int
+FindSlopeFreqModifier(cVehicleParams &params, bool8 slowingDown)
+{
+	float time;
+	int freqModifier;
+
+	if (params.m_fVelocityChange != 0.0f) {
+		time = params.m_pVehicle->m_vecMoveSpeed.z / params.m_fVelocityChange;
+		if (time > 0.0f)
+			freqModifier = -(Min(0.2f, time) * 3000 * 5);
+		else
+			freqModifier = -(Max(-0.2f, time) * 3000 * 5);
+		if (slowingDown)
+			freqModifier = -freqModifier;
+	} else
+		freqModifier = 0;
+
+	return freqModifier;
+}
+
+static void
+UpdateCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint32 &nCruising)
+{
+	if (accelerateState < 220 || params.m_fVelocityChange + 0.001f < automobile->m_fVelocityChangeForAudio) {
+		if (nCruising > 3)
+			nCruising--;
+	} else
+		if (nCruising < 800)
+			nCruising++;
+}
+
+static float
+FindSlowingGasPedalAudio(cVehicleParams &params, CAutomobile *automobile, bool8 lostTraction)
+{
+	float gasPedalAudio;
+
+	if (HasNoGrip(automobile, lostTraction))
+		gasPedalAudio = automobile->m_fGasPedalAudio;
+	else
+		gasPedalAudio = Min(1.0f, params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity);
+
+	gasPedalAudio = Max(0.0f, gasPedalAudio);
+
+	return gasPedalAudio;
+}
+
+static int32
+LowerFreqForTruck(int32 freq, uint8 engineSoundType)
+{
+	if (engineSoundType == SFX_BANK_TRUCK)
+		freq >>= 1;
+	return freq;
+}
+
+static int
+FindRevvingFreqWithoutGrip(CAutomobile *automobile, bool8 justLostGrip, uint8 &vol)
+{
+	if (justLostGrip)
+		automobile->m_fGasPedalAudio *= 0.6f;
+	vol = (25 * automobile->m_fGasPedalAudio) + 60;
+	return (15000 * automobile->m_fGasPedalAudio) + 14000;
+}
+
+static void
+PlayFingerOffAccel(cAudioManager *audio, float gasPedalAudio, uint32 soundOffset, uint8 engineSoundType)
+{
+	int32 freq;
+
+	if (gasPedalAudio > 0.05f) {
+		freq = (5000 * (gasPedalAudio - 0.05f) / 0.95f) + 19000;
+		freq = LowerFreqForTruck(freq, engineSoundType);
+		audio->AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
+		                   FALSE);
+	}
+}
+
+static int16
+FindAccelerateState(CAutomobile *automobile)
+{
+#ifdef FIX_BUGS // fix acceleration sound on exiting the vehicle
+	if (CReplay::IsPlayingBack() || FindPlayerPed()->GetPedState() == PED_EXIT_CAR)
+#else
+	if (CReplay::IsPlayingBack())
+#endif
+		return 255 * Clamp(automobile->m_fGasPedal, 0.0f, 1.0f);
+	return Pads[0].GetAccelerate();
+}
+
+static void
+StopEngineSampleIfPlaying(cAudioManager *audio, bool8 channelUsed, bool8 &bAccelSampleStopped)
+{
+	if (channelUsed) {
+		SampleManager.StopChannel(audio->CHANNEL_PLAYER_VEHICLE_ENGINE);
+		bAccelSampleStopped = TRUE;
+	}
+}
+
+static void
+LowerGasPedalAudio(cVehicleParams& params, CAutomobile *automobile, bool8 lostTraction, float &gasPedalAudio)
+{
+	if (IsLosingLoad(params, automobile, lostTraction)) {
+		automobile->m_fGasPedalAudio *= 0.6f;
+		gasPedalAudio = automobile->m_fGasPedalAudio;
+	}
+}
+
+void
+cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
+{
+	static int32 GearFreqAdj[] = {6000, 6000, 3400, 1200, 0, -1000};
+
+	cTransmission *transmission;
+	float relativeVelocityChange;
+	float accelerationMultipler;
+	int baseFreq;
+	uint8 vol;
+	int32 freq;
+
+	int freqModifier;
+	uint32 soundOffset;
+	uint8 engineSoundType;
+	int16 accelerateState;
+	bool8 channelUsed;
+	uint8 currentGear;
+	float gasPedalAudio;
+	CVector pos;
+	bool8 justLostGrip;
+	bool8 slowingDown;
+
+	static int16 LastAccel = 0;
+	static int16 LastBrake = 0;
+	static uint8 CurrentPretendGear = 1;
+	static bool8 bLostTractionLastFrame = FALSE;
+	static bool8 bHandbrakeOnLastFrame = FALSE;
+	static uint32 nCruising = 0;
+	static bool8 bAccelSampleStopped = TRUE;
+
+	bool8 lostTraction = FALSE;
+	bool8 processedAccelSampleStopped = FALSE;
+	if (bPlayerJustEnteredCar) {
+		bAccelSampleStopped = TRUE;
+		bPlayerJustEnteredCar = FALSE;
+		nCruising = 0;
+		LastAccel = 0;
+		bLostTractionLastFrame = FALSE;
+		LastBrake = 0;
+		bHandbrakeOnLastFrame = FALSE;
+		CurrentPretendGear = 1;
+	}
+	accelerateState = FindAccelerateState(automobile);
+
+	slowingDown = params.m_fVelocityChange < -0.001f;
+	channelUsed = SampleManager.GetChannelUsedFlag(CHANNEL_PLAYER_VEHICLE_ENGINE);
+	transmission = params.m_pTransmission;
+	relativeVelocityChange = 2.0f * params.m_fVelocityChange / transmission->fMaxVelocity;
+
+	accelerationMultipler = Clamp(relativeVelocityChange, 0.0f, 1.0f);
+	gasPedalAudio = accelerationMultipler;
+	currentGear = params.m_pVehicle->m_nCurrentGear;
+
+	lostTraction = HasLostTraction(automobile, transmission);
+
+	freqModifier = FindSlopeFreqModifier(params, slowingDown);
+
+	engineSoundType = aVehicleSettings[params.m_nIndex].m_nBank;
+	soundOffset = 3 * (engineSoundType - CAR_SFX_BANKS_OFFSET);
+	if (accelerateState > 0) {
+		if (nCruising > 0) {
+PlayCruising:
+			bAccelSampleStopped = TRUE;
+			if (MustStopCruising(params, automobile, accelerateState, currentGear, lostTraction)) {
+				nCruising = 0;
+			} else {
+				UpdateCruising(params, automobile, accelerateState, nCruising);
+				freq = 27 * nCruising + freqModifier + 22050;
+				freq = LowerFreqForTruck(freq, engineSoundType);
+				AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, freq, (soundOffset + SFX_CAR_AFTER_ACCEL_1), engineSoundType, 64, TRUE);
+			}
+		} else {
+			if (IsOnlyRevving(params, automobile, accelerateState, currentGear, lostTraction)) { // here could be used abs
+				justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
+				if (HasNoGrip(automobile, lostTraction)) {
+					freqModifier = 0;
+					baseFreq = FindRevvingFreqWithoutGrip(automobile, justLostGrip, vol);
+				} else {
+					baseFreq = (8000 * accelerationMultipler) + 16000;
+					vol = (25 * accelerationMultipler) + 60;
+					automobile->m_fGasPedalAudio = accelerationMultipler;
+				}
+				freq = freqModifier + baseFreq;
+				freq = LowerFreqForTruck(freq, engineSoundType);
+				StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
+				AddPlayerCarSample(vol, freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_REV_1), SFX_BANK_0, 2, TRUE);
+			} else {
+				TranslateEntity(&m_sQueueSample.m_vecPos, &pos);
+#ifndef EXTERNAL_3D_SOUND
+				m_sQueueSample.m_nPan = ComputePan(m_sQueueSample.m_fDistance, &pos);
+#endif
+				if (bAccelSampleStopped) {
+					if (CurrentPretendGear != 1 || currentGear != 2)
+						CurrentPretendGear = Max(1, currentGear - 1);
+					processedAccelSampleStopped = TRUE;
+					bAccelSampleStopped = FALSE;
+				}
+
+				if (!channelUsed) {
+					if (!processedAccelSampleStopped) {
+						if (CurrentPretendGear < params.m_pTransmission->nNumberOfGears - 1)
+							CurrentPretendGear++;
+						else {
+							nCruising = 1;
+							goto PlayCruising;
+						}
+					}
+
+#ifdef GTA_PS2
+					SampleManager.InitialiseChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset + SFX_CAR_ACCEL_1, SFX_BANK_0);
+#else
+					if (!SampleManager.InitialiseChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset + SFX_CAR_ACCEL_1, SFX_BANK_0))
+						return;
+#endif
+					SampleManager.SetChannelLoopCount(CHANNEL_PLAYER_VEHICLE_ENGINE, 1);
+#ifndef GTA_PS2
+					SampleManager.SetChannelLoopPoints(CHANNEL_PLAYER_VEHICLE_ENGINE, 0, -1);
+#endif
+				}
+
+#ifdef EXTERNAL_3D_SOUND
+				SampleManager.SetChannelEmittingVolume(CHANNEL_PLAYER_VEHICLE_ENGINE, PLAYER_VEHICLE_ENGINE_VOLUME);
+				SampleManager.SetChannel3DPosition(CHANNEL_PLAYER_VEHICLE_ENGINE, pos.x, pos.y, pos.z);
+				SampleManager.SetChannel3DDistances(CHANNEL_PLAYER_VEHICLE_ENGINE, VEHICLE_ENGINE_MAX_DIST, VEHICLE_ENGINE_MAX_DIST / 4.0f);
+#else
+				
+				SampleManager.SetChannelVolume(CHANNEL_PLAYER_VEHICLE_ENGINE, ComputeVolume(PLAYER_VEHICLE_ENGINE_VOLUME, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance));
+				SampleManager.SetChannelPan(CHANNEL_PLAYER_VEHICLE_ENGINE, m_sQueueSample.m_nPan);
+#endif
+				freq = GearFreqAdj[CurrentPretendGear] + freqModifier + 22050;
+				freq = LowerFreqForTruck(freq, engineSoundType);
+#ifdef USE_TIME_SCALE_FOR_AUDIO
+				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq * CTimer::GetTimeScale());
+#else
+				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq);
+#endif
+				if (!channelUsed) {
+#if GTA_VERSION >= GTA3_PC_10
+					SampleManager.SetChannelReverbFlag(CHANNEL_PLAYER_VEHICLE_ENGINE, m_bDynamicAcousticModelingStatus != FALSE);
+#else
+					SampleManager.SetChannelReverbFlag(CHANNEL_PLAYER_VEHICLE_ENGINE, TRUE);
+#endif
+					SampleManager.StartChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
+				}
+			}
+		}
+	} else {
+		if (slowingDown) {
+			StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
+			gasPedalAudio = FindSlowingGasPedalAudio(params, automobile, lostTraction);
+			automobile->m_fGasPedalAudio = gasPedalAudio;
+		} else if (LastAccel > 0) {
+			StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
+			nCruising = 0;
+			LowerGasPedalAudio(params, automobile, lostTraction, gasPedalAudio);
+			PlayFingerOffAccel(this, gasPedalAudio, soundOffset, engineSoundType);
+		}
+		freq = (10000 * gasPedalAudio) + 22050;
+		freq = LowerFreqForTruck(freq, engineSoundType);
+		AddPlayerCarSample(110 - (40 * gasPedalAudio), freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52, TRUE);
+
+		CurrentPretendGear = Max(1, currentGear);
+	}
+	LastAccel = accelerateState;
+
+	bHandbrakeOnLastFrame = !!automobile->bIsHandbrakeOn;
+	bLostTractionLastFrame = lostTraction;
+}

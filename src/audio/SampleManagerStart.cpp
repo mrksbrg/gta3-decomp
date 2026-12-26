@@ -924,63 +924,9 @@ ResetSamples(tSample *samples)
 	}
 }
 
-bool8
-cSampleManager::Initialise(void)
+static void
+FindStreamLengths(void)
 {
-	if ( _bSampmanInitialised )
-		return TRUE;
-
-	EFXInit();
-
-	for(int i = 0; i < MAX_STREAMS; i++)
-		aStream[i] = new CStream(ALStreamSources[i], ALStreamBuffers[i]);
-
-	CStream::Initialise();
-
-	{
-		ResetSamples(m_aSamples);
-		
-		m_nEffectsVolume     = MAX_VOLUME;
-		m_nMusicVolume       = MAX_VOLUME;
-		m_nEffectsFadeVolume = MAX_VOLUME;
-		m_nMusicFadeVolume   = MAX_VOLUME;
-	
-		m_nMonoMode = 0;
-	}
-	
-	ResetProvidersAndSamples();
-	
-	{
-		for ( int32 i = 0; i < NUM_CHANNELS; i++ )
-			nChannelVolume[i] = 0;
-	}
-
-	add_providers();
-
-	{
-		int index = 0;
-		_maxSamples = Min(MAXCHANNELS, providers[index].sources);
-		
-		OpenDeviceAndContext(index);
-	
-		const char* ext=(const char*)alGetString(AL_EXTENSIONS);
-		ASSERT(strstr(ext,"AL_SOFT_loop_points")!=NULL);
-		if ( strstr(ext,"AL_SOFT_loop_points")==NULL )
-		{
-			Terminate();
-			return FALSE;
-		}
-		
-		SetUpSources(index);
-		
-		SetUpReverb();
-	}
-	
-	{	
-		for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
-			nStreamLength[i] = 0;
-	}
-
 #ifdef AUDIO_CACHE
 	FILE *cacheFile = fcaseopen("audio\\sound.cache", "rb");
 	if (cacheFile) {
@@ -1017,6 +963,72 @@ cSampleManager::Initialise(void)
 		}
 	}
 #endif
+}
+
+void
+cSampleManager::SetStartValues(void)
+{
+	{
+		ResetSamples(m_aSamples);
+		
+		m_nEffectsVolume     = MAX_VOLUME;
+		m_nMusicVolume       = MAX_VOLUME;
+		m_nEffectsFadeVolume = MAX_VOLUME;
+		m_nMusicFadeVolume   = MAX_VOLUME;
+	
+		m_nMonoMode = 0;
+	}
+	
+	ResetProvidersAndSamples();
+	
+	{
+		for ( int32 i = 0; i < NUM_CHANNELS; i++ )
+			nChannelVolume[i] = 0;
+	}
+}
+
+bool8
+cSampleManager::Initialise(void)
+{
+	if ( _bSampmanInitialised )
+		return TRUE;
+
+	EFXInit();
+
+	for(int i = 0; i < MAX_STREAMS; i++)
+		aStream[i] = new CStream(ALStreamSources[i], ALStreamBuffers[i]);
+
+	CStream::Initialise();
+
+	SetStartValues();
+
+	add_providers();
+
+	{
+		int index = 0;
+		_maxSamples = Min(MAXCHANNELS, providers[index].sources);
+		
+		OpenDeviceAndContext(index);
+	
+		const char* ext=(const char*)alGetString(AL_EXTENSIONS);
+		ASSERT(strstr(ext,"AL_SOFT_loop_points")!=NULL);
+		if ( strstr(ext,"AL_SOFT_loop_points")==NULL )
+		{
+			Terminate();
+			return FALSE;
+		}
+		
+		SetUpSources(index);
+		
+		SetUpReverb();
+	}
+	
+	{	
+		for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
+			nStreamLength[i] = 0;
+	}
+
+	FindStreamLengths();
 
 	{
 		if ( !InitialiseSampleBanks() )

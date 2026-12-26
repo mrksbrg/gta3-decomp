@@ -681,6 +681,18 @@ class Settings(unittest.TestCase):
         refused("compared by its value: LEVEL", value % 1, value % 2)
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_a_setting_that_config_h_refuses(self):
+        """PS2 has never compiled here. It says nothing against a step that leaves its text alone, and all against one that does not."""
+        old = "void G(int a)\n{\n#ifdef PS2\n\tC(a);\n#else\n\tA(a);\n\tB(a);\n#endif\n\tC(7);\n}\n"
+        helper = "#ifndef PS2\nstatic void Both(int a)\n{\n\tA(a);\n\tB(a);\n}\n#endif\n\n"
+        new = helper + old.replace("\tA(a);\n\tB(a);\n", "\tBoth(a);\n")
+        self.assertEqual(self.go(old, new)[1:], ("", "the same with 1 other settings of PS2"))
+        for bad in (new.replace("\tC(a);", "\tC(a + 1);"), new.replace("\tC(a);\n", ""), new.replace("\tC(a);", "\tA(3);\n\tC(a);")):
+            self.assertTrue(self.go(old, bad)[1], bad)
+        # without the #error it still has to be the text of that setting that is compared
+        self.assertIn("does not compile with PS2 on before", self.go(old, new.replace("\tC(a);", "\tC((a));"))[1])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_block_moved_right_above(self):
         """The lines behind the #if stay in the same order, but they are in another function."""
         def moved(block, parameters, arguments, **more):
@@ -1113,6 +1125,55 @@ class Series(unittest.TestCase):
             for folder, _, names in os.walk(d):  # git's objects are read-only, and then Windows deletes none
                 for n in names:
                     os.chmod(os.path.join(folder, n), 0o600)
+
+
+class SeriesWithPackedArguments(unittest.TestCase):
+    """A Recipe A step of a series may change the declaration and the calls in other files, and nothing else there."""
+    HEAD = "struct CPlace { float x; float y; };\n\nclass CLinks\n{\npublic:\n\tvoid Link(int32 a, float x, float y, int32 b);\n};\n"
+    OWN = "void\nCLinks::Link(int32 a, float x, float y, int32 b)\n{\n\tKeep(a, x);\n\tKeep(b, y);\n}\n"
+    USER = "void\nCLinks::All(void)\n{\n\tfloat u, v;\n\tLink(1, u, v, 2);\n}\n"
+
+    def packed(self):
+        kinds = (self.HEAD, self.OWN, self.USER)
+        return [t.replace("float x, float y, int32 b", "const CPlace &place, int32 b").replace("(a, x)", "(a, place.x)").replace("(b, y)", "(b, place.y)").replace("u, v, 2", "{ u, v }, 2") for t in kinds]
+
+    def test_kept_and_undone(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, onerror=lambda f, path, e: (os.chmod(path, 0o600), f(path)))
+        git = lambda *a: subprocess.run(["git"] + list(a), cwd=d, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode()  # noqa: E731
+        put = lambda f, t: (os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True), identical.write(os.path.join(d, f), t))  # noqa: E731
+        for a in (["init", "-q"], ["config", "user.name", "t"], ["config", "user.email", "t@t"], ["config", "core.autocrlf", "false"]):
+            git(*a)
+        head, own, user = files = ["src/control/PathFind.h", "src/control/PathLinks.cpp", "src/control/PathUser.cpp"]
+        for f, t in zip(files, (self.HEAD, self.OWN, self.USER)):
+            put(f, t)
+        git("add", ".")
+        git("commit", "-q", "-m", "start")
+        with mock.patch.object(machine, "REPO", d), mock.patch.object(guard, "REPO", d), mock.patch.object(machine, "LANE", "win"):
+            for score, others, undo, result in ((9.0, [(8.0, 8.0)], False, "kept"), (9.0, [(8.0, 7.9)], False, "undone"), (8.0, [], False, "undone"), (9.0, [], True, "undone")):
+                sid = series.do_open(own, "smell many arguments", 8.0)["id"]
+                before = {f: open(os.path.join(d, f)).read() for f in files}
+                for f, t in zip(files, self.packed()):
+                    put(f, t)
+                self.assertIsNone(series.problem(sid, "CLinks::Link", files, recipe="A"))
+                self.assertIn("only", series.problem(sid, "CLinks::Link", files, recipe="E"))
+                self.assertIn("nothing else", series.problem(sid, "CLinks::Link", [head, own], recipe="A"), "a call is left the old way")
+                for bad in (self.packed()[2].replace("{ u, v }", "{ v, u }"), self.packed()[2].replace("float u, v;", "float u, v;\n\tStop();")):
+                    put(user, bad)
+                    self.assertIn("nothing else", series.problem(sid, "CLinks::Link", files, recipe="A"))
+                put(user, self.packed()[2])
+                self.assertIn("only", series.problem(sid, "CLinks::Link", [head, user], recipe="A"))
+                git("add", ".")
+                git("commit", "-q", "-m", "step\n\nRecipe: A\nSeries: " + sid)
+                self.assertEqual([head, user], series.elsewhere(series.open_series(), series.steps(series.open_series())))
+                if undo:  # another step beside the series
+                    put("src/control/PathUser.cpp", self.packed()[2] + "\nint32 more;\n")
+                    git("commit", "-q", "-a", "-m", "beside it")
+                    before[user] += "\nint32 more;\n"
+                self.assertEqual(result, series.do_close(score, undo, others)["result"])
+                self.assertEqual({f: open(os.path.join(d, f)).read() for f in files} == before, result == "undone")
+                if result == "kept":
+                    git("revert", "--no-edit", "HEAD^")
 
 
 class SeriesOfCases(unittest.TestCase):

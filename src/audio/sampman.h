@@ -172,6 +172,7 @@ public:
 	void ReacquireDigitalHandle(void);
 	
 	bool8 Initialise(void);
+	void SetStartValues(void);
 	void  Terminate (void);
 		
 	bool8 CheckForAnAudioFileOnCD(void);
