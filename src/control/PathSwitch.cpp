@@ -14,13 +14,13 @@ IsBetween(float x, float min, float max)
 }
 
 void
-CPathFind::SetLinksBridgeLights(float x1, float x2, float y1, float y2, bool enable)
+CPathFind::SetLinksBridgeLights(const BridgeArea &area, bool enable)
 {
 	int i;
 	for(i = 0; i < m_numCarPathLinks; i++){
 		CVector2D pos = m_carPathLinks[i].GetPosition();
-		if(IsBetween(pos.x, x1, x2) &&
-		   IsBetween(pos.y, y1, y2))
+		if(IsBetween(pos.x, area.x1, area.x2) &&
+		   IsBetween(pos.y, area.y1, area.y2))
 			m_carPathLinks[i].bBridgeLights = enable;
 	}
 }

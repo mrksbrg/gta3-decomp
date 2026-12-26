@@ -182,6 +182,15 @@ struct PlaceInObject
 	int id;
 };
 
+// The piece of the map whose roads get the lights of a bridge
+struct BridgeArea
+{
+	float x1;
+	float x2;
+	float y1;
+	float y2;
+};
+
 class CPathFind
 {
 public:
@@ -223,7 +232,7 @@ public:
 	void AddNodeToList(CPathNode *node, int32 listId);
 	void RemoveNodeFromList(CPathNode *node);
 	void RemoveBadStartNode(CVector pos, CPathNode **nodes, int16 *n);
-	void SetLinksBridgeLights(float, float, float, float, bool);
+	void SetLinksBridgeLights(const BridgeArea &area, bool enable);
 	void SwitchOffNodeAndNeighbours(int32 nodeId, bool disable);
 	void SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable);
 	void SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable);
