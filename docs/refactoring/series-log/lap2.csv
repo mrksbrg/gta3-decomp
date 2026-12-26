@@ -566,4 +566,4 @@ lap2-564,src/control/PathDisplay.cpp,smell smell CPathFind::DisplayPathData is a
 lap2-565,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 06:28,129a897a50,7.86,1,2026-12-26 06:29,031d1d0650,7.94,kept
 lap2-566,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 07:50,237ae6059b,9.38,3,2026-12-26 07:52,2b3f0702ce,10.0,kept
 lap2-567,src/peds/PedCarDoor.cpp,smell smell CPed::GetNearestDoor is a complex method,2026-12-26 07:58,0fdc628ae3,9.24,1,2026-12-26 07:59,5c9a883f8d,9.53,kept
-lap2-568,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a complex method,2026-12-26 07:59,4305c0e029,8.19,,,,,open
+lap2-568,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a complex method,2026-12-26 07:59,4305c0e029,8.19,1,2026-12-26 08:00,d759586d89,9.09,kept
