@@ -367,6 +367,22 @@ HoldAtAnchor(CBoat *boat)
 	}
 }
 
+static void
+TakeCollisionDamage(CBoat *boat, float collisionDamage)
+{
+	float prevHealth = boat->m_fHealth;
+	if(boat == FindPlayerVehicle()){
+		HurtBoatOfPlayer(boat, collisionDamage);
+	}else{
+		HurtOtherBoat(boat, collisionDamage);
+	}
+
+	if(boat->m_fHealth <= 0.0f && prevHealth > 0.0f){
+		boat->m_fHealth = 1.0f;
+		boat->m_pSetOnFireEntity = boat->m_pDamageEntity;
+	}
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -423,17 +439,7 @@ CBoat::ProcessControl(void)
 #else
 	if(collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f){
 #endif
-		float prevHealth = m_fHealth;
-		if(this == FindPlayerVehicle()){
-			HurtBoatOfPlayer(this, collisionDamage);
-		}else{
-			HurtOtherBoat(this, collisionDamage);
-		}
-
-		if(m_fHealth <= 0.0f && prevHealth > 0.0f){
-			m_fHealth = 1.0f;
-			m_pSetOnFireEntity = m_pDamageEntity;
-		}
+		TakeCollisionDamage(this, collisionDamage);
 	}
 
 	// Damage particles
