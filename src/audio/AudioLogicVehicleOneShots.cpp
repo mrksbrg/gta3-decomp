@@ -298,6 +298,14 @@ SetLightBreakSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
 	Vol = audio->m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
 }
 
+static float
+FindSplashVolume(cAudioManager *audio, uint16 i, float eventVol)
+{
+	if (eventVol > 1200)
+		audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[i] = 1200;
+	return (audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[i] - 300) / (1200 - 300);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -417,9 +425,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
 			if (eventVol <= 300)
 				continue;
-			if (eventVol > 1200)
-				m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] = 1200;
-			eventRelVol = (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] - 300) / (1200 - 300);
+			eventRelVol = FindSplashVolume(this, i, eventVol);
 			SetCarSplashSample(this, eventRelVol, WaveIndex);
 			Vol = (VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol);
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
