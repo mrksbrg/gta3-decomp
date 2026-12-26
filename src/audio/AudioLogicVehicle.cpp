@@ -1489,6 +1489,14 @@ SetPlaneLandingSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
 	Vol = audio->m_anRandomTable[4] % 25 + VEHICLE_ONE_SHOT_PLANE_ON_GROUND_VOLUME;
 }
 
+static void
+SetLightBreakSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	SetBrokenLightSample(audio);
+	maxDist = SQR(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
+	Vol = audio->m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1572,9 +1580,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			maxDist = SQR(VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
 			break;
 		case SOUND_CAR_LIGHT_BREAK:
-			SetBrokenLightSample(this);
-			maxDist = SQR(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
-			Vol = m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
+			SetLightBreakSound(this, Vol, maxDist);
 			break;
 		case SOUND_PLANE_ON_GROUND: 
 			SetPlaneLandingSound(this, Vol, maxDist);
