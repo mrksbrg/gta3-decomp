@@ -3088,3 +3088,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,D,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:277 is outside functions and no plain declaration: struct SpecialWheel
 2026-12-26,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPhysical::ApplyFriction,src/entities/PhysicalForces.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalForces.cpp: CPhysical::ApplyFriction differs; ApplyFrictionOfPedOnObject is new
+2026-12-26,,E,CPhysical::ApplyFriction,src/entities/PhysicalForces.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalForces.cpp: CPhysical::ApplyFriction differs; ApplyFrictionBetweenObjects is new
