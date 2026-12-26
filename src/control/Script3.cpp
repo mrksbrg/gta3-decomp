@@ -266,6 +266,21 @@ int8 CRunningScript::CheckCharTouchingObjectOnFoot()
 	return 0;
 }
 
+int8 CRunningScript::SetPoliceIgnorePlayer()
+{
+	CollectParameters(&m_nIp, 2);
+	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	if (ScriptParams[1]) {
+		pPed->m_pWanted->m_bIgnoredByCops = true;
+		CWorld::StopAllLawEnforcersInTheirTracks();
+	}
+	else {
+		pPed->m_pWanted->m_bIgnoredByCops = false;
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -290,19 +305,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CRestart::CancelOverrideRestart();
 		return 0;
 	case COMMAND_SET_POLICE_IGNORE_PLAYER:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		if (ScriptParams[1]) {
-			pPed->m_pWanted->m_bIgnoredByCops = true;
-			CWorld::StopAllLawEnforcersInTheirTracks();
-		}
-		else {
-			pPed->m_pWanted->m_bIgnoredByCops = false;
-		}
-		return 0;
-	}
+		return SetPoliceIgnorePlayer();
 	case COMMAND_ADD_PAGER_MESSAGE_WITH_NUMBER:
 	{
 		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
