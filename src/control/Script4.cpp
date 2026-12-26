@@ -368,6 +368,19 @@ int8 CRunningScript::HasCharSpottedChar()
 	return 0;
 }
 
+int8 CRunningScript::IsIcecreamJingleOn()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	// Adding this check to correspond to command name.
+	// All original game scripts always assume that the vehicle is actually Mr. Whoopee,
+	// but maybe there are mods that use it as "is alarm activated"?
+	script_assert(pVehicle->GetModelIndex() == MI_MRWHOOP);
+	UpdateCompareFlag(pVehicle->m_bSirenOrAlarm);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -1159,17 +1172,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_ICECREAM_JINGLE_ON:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		// Adding this check to correspond to command name.
-		// All original game scripts always assume that the vehicle is actually Mr. Whoopee,
-		// but maybe there are mods that use it as "is alarm activated"?
-		script_assert(pVehicle->GetModelIndex() == MI_MRWHOOP);
-		UpdateCompareFlag(pVehicle->m_bSirenOrAlarm);
-		return 0;
-	}
+		return IsIcecreamJingleOn();
 	default:
 		script_assert(0);
 	}

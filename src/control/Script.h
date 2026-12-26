@@ -454,6 +454,7 @@ public:
 	int8 SetCarBigWheels();
 	int8 IsCharInPlayersGroup();
 	int8 HasCharSpottedChar();
+	int8 IsIcecreamJingleOn();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();
