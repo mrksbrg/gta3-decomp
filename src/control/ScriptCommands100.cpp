@@ -86,15 +86,6 @@ int8 CRunningScript::SetCarDrivingStyle()
 	return 0;
 }
 
-int8 CRunningScript::PrintNow()
-{
-	wchar* key = TheText.Get((char*)&CTheScripts::ScriptSpace[m_nIp]);
-	m_nIp += KEY_LENGTH_IN_SCRIPT;
-	CollectParameters(&m_nIp, 2);
-	CMessages::AddMessageJumpQ(key, ScriptParams[0], ScriptParams[1]);
-	return 0;
-}
-
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -866,7 +857,13 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_PRINT_NOW:
-		return PrintNow();
+	{
+		wchar* key = TheText.Get((char*)&CTheScripts::ScriptSpace[m_nIp]);
+		m_nIp += KEY_LENGTH_IN_SCRIPT;
+		CollectParameters(&m_nIp, 2);
+		CMessages::AddMessageJumpQ(key, ScriptParams[0], ScriptParams[1]);
+		return 0;
+	}
 	case COMMAND_PRINT_SOON:
 	{
 		wchar* key = TheText.Get((char*)&CTheScripts::ScriptSpace[m_nIp]);
