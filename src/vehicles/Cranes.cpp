@@ -230,8 +230,8 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	pCrane->m_nCraneState = CCrane::IDLE;
 	float Z;
 	Z = FindPickupHeight(bIsCrusher, bIsMilitary, (fInfX + fSupX) / 2, (fInfY + fSupY) / 2);
-	pCrane->FindParametersForTarget((fInfX + fSupX) / 2, (fInfY + fSupY) / 2, Z, &pCrane->m_fPickupAngle, &pCrane->m_fPickupDistance, &pCrane->m_fPickupHeight);
-	pCrane->FindParametersForTarget(fDropOffX, fDropOffY, fDropOffZ, &pCrane->m_fDropoffAngle, &pCrane->m_fDropoffDistance, &pCrane->m_fDropoffHeight);
+	pCrane->FindParametersForTarget({ (fInfX + fSupX) / 2, (fInfY + fSupY) / 2, Z }, &pCrane->m_fPickupAngle, &pCrane->m_fPickupDistance, &pCrane->m_fPickupHeight);
+	pCrane->FindParametersForTarget({ fDropOffX, fDropOffY, fDropOffZ }, &pCrane->m_fDropoffAngle, &pCrane->m_fDropoffDistance, &pCrane->m_fDropoffHeight);
 }
 
 static void
