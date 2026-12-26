@@ -51,41 +51,26 @@ cAudioManager::GetMafiaTalkSfx(uint16 sound)
 	return (SFX_MAFIA_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_MAFIA_MALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 3) + sfx;
 }
 
+static const tPedPhrase aTriadPhrases[] = {
+	{ SOUND_PED_HANDS_UP, SFX_TRIAD_MALE_VOICE_1_GUN_COOL_1, 3 },
+	{ SOUND_PED_CAR_JACKING, SFX_TRIAD_MALE_VOICE_1_CARJACKING_1, 2 },
+	{ SOUND_PED_CAR_JACKED, SFX_TRIAD_MALE_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_TRIAD_MALE_VOICE_1_FIGHT_1, 5 },
+	{ SOUND_PED_EVADE, SFX_TRIAD_MALE_VOICE_1_DODGE_1, 4 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_TRIAD_MALE_VOICE_1_DRIVER_ABUSE_1, 7 },
+	{ SOUND_PED_CHAT_SEXY, SFX_TRIAD_MALE_VOICE_1_EYING_1, 3 },
+	{ SOUND_PED_CHAT, SFX_TRIAD_MALE_VOICE_1_CHAT_1, 8 },
+};
+
 uint32
 cAudioManager::GetTriadTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_UP:
-		GetPhrase(sfx, lastSfx, SFX_TRIAD_MALE_VOICE_1_GUN_COOL_1, 3);
-		break;
-	case SOUND_PED_CAR_JACKING:
-		GetPhrase(sfx, lastSfx, SFX_TRIAD_MALE_VOICE_1_CARJACKING_1, 2);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_TRIAD_MALE_VOICE_1_CARJACKED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_TRIAD_MALE_VOICE_1_FIGHT_1, 5);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_TRIAD_MALE_VOICE_1_DODGE_1, 4);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_TRIAD_MALE_VOICE_1_DRIVER_ABUSE_1, 7);
-		break;
-	case SOUND_PED_CHAT_SEXY:
-		GetPhrase(sfx, lastSfx, SFX_TRIAD_MALE_VOICE_1_EYING_1, 3);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_TRIAD_MALE_VOICE_1_CHAT_1, 8);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aTriadPhrases, ARRAY_SIZE(aTriadPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
