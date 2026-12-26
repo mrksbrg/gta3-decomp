@@ -438,6 +438,19 @@ TearApart(CPed *ped, float healthImpact, uint8 direction, bool &willLinger)
 	}
 }
 
+#ifdef VC_PED_PORTS
+static void
+RegisterKillInCar(CPed *ped, CEntity *damagedBy, eWeaponType method, bool headShot)
+{
+	if (IsKilledByPlayer(damagedBy)) {
+		CDarkel::RegisterKillByPlayer(ped, method, headShot);
+		ped->m_threatEntity = FindPlayerPed();
+	} else {
+		CDarkel::RegisterKillNotByPlayer(ped, method);
+	}
+}
+#endif
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -621,12 +634,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				LeaveCarOrDieInside(this, dieAnim, dieDelta, dieSpeed);
 				TellPeopleInCar(this, damagedBy);
 
-				if (IsKilledByPlayer(damagedBy)) {
-					CDarkel::RegisterKillByPlayer(this, method, headShot);
-					m_threatEntity = FindPlayerPed();
-				} else {
-					CDarkel::RegisterKillNotByPlayer(this, method);
-				}
+				RegisterKillInCar(this, damagedBy, method, headShot);
 			}
 #endif
 			m_fHealth = 1.0f;
