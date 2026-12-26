@@ -315,6 +315,16 @@ IsTowerGarageDoor(uint32 id)
 		id == MI_GARAGEDOOR27;
 }
 
+static bool
+IsCompoundDoor(uint32 id)
+{
+	return id == MI_GARAGEDOOR14 ||
+		id == MI_GARAGEDOOR15 ||
+		id == MI_GARAGEDOOR16 ||
+		id == MI_GARAGEDOOR17 ||
+		id == MI_GARAGEDOOR18;
+}
+
 bool
 CGarages::IsModelIndexADoor(uint32 id)
 {
@@ -330,11 +340,7 @@ CGarages::IsModelIndexADoor(uint32 id)
 		id == MI_GARAGEDOOR11 ||
 		id == MI_GARAGEDOOR12 ||
 		id == MI_GARAGEDOOR13 ||
-		id == MI_GARAGEDOOR14 ||
-		id == MI_GARAGEDOOR15 ||
-		id == MI_GARAGEDOOR16 ||
-		id == MI_GARAGEDOOR17 ||
-		id == MI_GARAGEDOOR18 ||
+		IsCompoundDoor(id) ||
 		id == MI_GARAGEDOOR19 ||
 		id == MI_GARAGEDOOR20 ||
 		id == MI_GARAGEDOOR21 ||
