@@ -211,6 +211,16 @@ PlaceFluffyCloud(int i, const CVector &campos, const CCloudRotation &rotation, R
 }
 
 static void
+RenderLowCloudsOfWeather(const RwV3d &campos)
+{
+	float lowcloudintensity = 1.0f - Max(CWeather::Foggyness, CWeather::CloudCoverage);
+	int r = CTimeCycle::GetLowCloudsRed() * lowcloudintensity;
+	int g = CTimeCycle::GetLowCloudsGreen() * lowcloudintensity;
+	int b = CTimeCycle::GetLowCloudsBlue() * lowcloudintensity;
+	RenderLowClouds(campos, r, g, b);
+}
+
+static void
 RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
 {
 	int i;
@@ -220,12 +230,7 @@ RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
 	float szy;
 	RenderStars(starintens, campos);
 
-	// Low clouds
-	float lowcloudintensity = 1.0f - Max(CWeather::Foggyness, CWeather::CloudCoverage);
-	int r = CTimeCycle::GetLowCloudsRed() * lowcloudintensity;
-	int g = CTimeCycle::GetLowCloudsGreen() * lowcloudintensity;
-	int b = CTimeCycle::GetLowCloudsBlue() * lowcloudintensity;
-	RenderLowClouds(campos, r, g, b);
+	RenderLowCloudsOfWeather(campos);
 
 	// Fluffy clouds
 	float rot_sin = Sin(CClouds::CloudRotation);
