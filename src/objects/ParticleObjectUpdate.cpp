@@ -485,6 +485,16 @@ SplashAroundPed(CParticleObject *pobj)
 }
 #endif
 
+static void
+EmitAtSameVelocity(CParticleObject *object)
+{
+	for ( int32 i = 0; i < object->m_nNumEffectCycles; i++ )
+	{
+		CParticle::AddParticle(object->m_ParticleType, object->GetPosition(), object->m_vecTarget, NULL,
+			object->m_fSize, object->m_Color);
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( HasLeftCloseRange(this) )
@@ -772,11 +782,7 @@ void CParticleObject::UpdateClose(void)
 				default:
 				{
 					if (this->m_fRandVal == 0.0f) {
-						for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-						{
-							CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), this->m_vecTarget, NULL,
-								this->m_fSize, this->m_Color);
-						}
+						EmitAtSameVelocity(this);
 						break;
 					}
 
