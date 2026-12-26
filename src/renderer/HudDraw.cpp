@@ -1291,6 +1291,16 @@ PrintSubtitles(void)
 #endif // #ifdef XBOX_SUBTITLES
 }
 
+static void
+DrawSubtitles(void)
+{
+	if (CHud::m_Message[0] && !CHud::m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
+		SetStyleOfSubtitles();
+
+		PrintSubtitles();
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1512,11 +1522,7 @@ void CHud::Draw()
 		/*
 			DrawSubtitles
 		*/
-		if (m_Message[0] && !m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
-			SetStyleOfSubtitles();
-
-			PrintSubtitles();
-		}
+		DrawSubtitles();
 
 		/*
 			DrawBigMessage
