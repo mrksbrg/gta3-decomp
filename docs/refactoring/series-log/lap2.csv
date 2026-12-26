@@ -548,4 +548,4 @@ lap2-546,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon h
 lap2-547,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 05:54,ed0864d640,7.83,1,2026-12-26 05:54,a8130f8baf,7.86,kept
 lap2-548,src/peds/PedStartAttack.cpp,smell smell CPed::SetAttack is a complex method,2026-12-26 05:56,432c64b012,9.68,1,2026-12-26 05:57,e0aed98a3b,10.0,kept
 lap2-549,src/peds/PedPointGun.cpp,smell smell CPed::CheckForPointBlankPeds is a complex method,2026-12-26 05:58,f567ea7e63,9.68,2,2026-12-26 05:59,80142a3f02,10.0,kept
-lap2-550,src/peds/PedStartExitCar.cpp,smell smell CPed::SetExitCar has several nested blocks,2026-12-26 06:00,c5df556b40,9.29,,,,,open
+lap2-550,src/peds/PedStartExitCar.cpp,smell smell CPed::SetExitCar has several nested blocks,2026-12-26 06:00,c5df556b40,9.29,1,2026-12-26 06:01,416021557e,9.4,kept
