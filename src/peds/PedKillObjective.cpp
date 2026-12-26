@@ -447,22 +447,30 @@ ShootWhenLineIsClear(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc, fl
 }
 
 static bool
+DucksOrStaysDucked(CPed *ped)
+{
+	if (!ped->bIsDucking) {
+		CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
+		DuckDown(ped, duckAnim);
+		return true;
+	} else {
+		CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
+		if (!duckAnim || duckAnim->blendDelta < 0.0f) {
+			ped->bIsDucking = false;
+		} else {
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool
 DucksOnTheSpot(CPed *ped)
 {
 	// This is weird...
 	if (ped->bNotAllowedToDuck && ped->bKindaStayInSamePlace) {
-		if (!ped->bIsDucking) {
-			CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
-			DuckDown(ped, duckAnim);
+		if (DucksOrStaysDucked(ped))
 			return true;
-		} else {
-			CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
-			if (!duckAnim || duckAnim->blendDelta < 0.0f) {
-				ped->bIsDucking = false;
-			} else {
-				return true;
-			}
-		}
 	}
 	return false;
 }
