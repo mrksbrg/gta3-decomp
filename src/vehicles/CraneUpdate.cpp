@@ -291,6 +291,22 @@ LookForCarToPickUp(CCrane *crane)
 	}
 }
 
+static void
+ReachForCarOrGiveUp(CCrane *crane)
+{
+	if (crane->m_pVehiclePickedUp){
+		if (HasLostCar(crane)) {
+			crane->m_pVehiclePickedUp = nil;
+			crane->m_nCraneState = CCrane::IDLE;
+		}
+		else {
+			ReachForVehicle(crane);
+		}
+	}
+	else
+		crane->m_nCraneState = CCrane::IDLE;
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -303,17 +319,7 @@ void CCrane::Update(void)
 			}
 			break;
 		case GOING_TOWARDS_TARGET:
-			if (m_pVehiclePickedUp){
-				if (HasLostCar(this)) {
-					m_pVehiclePickedUp = nil;
-					m_nCraneState = IDLE;
-				}
-				else {
-					ReachForVehicle(this);
-				}
-			}
-			else
-				m_nCraneState = IDLE;
+			ReachForCarOrGiveUp(this);
 			break;
 		case LIFTING_TARGET:
 			RotateCarriedCarProperly();
