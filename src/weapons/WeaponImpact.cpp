@@ -246,17 +246,26 @@ RaiseSmokeFromVehicle(CVector *source, CColPoint *point, const CVector2D &ahead)
 		CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
 }
 
-static void
-HitVehicle(CWeapon *weapon, CEntity *shooter, CEntity *victim, CVector *source, CColPoint *point, CVector2D ahead, CWeaponInfo *info)
+// Who shot from where in which direction, and what the bullet hit
+struct BulletHit
 {
-		((CVehicle *)victim)->InflictDamage(shooter, weapon->m_eWeaponType, info->m_nDamage);
+	CEntity *shooter;
+	CVector *source;
+	CColPoint *point;
+	CVector2D ahead;
+};
 
-		AddSparks(point, 16);
+static void
+HitVehicle(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &hit)
+{
+		((CVehicle *)victim)->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage);
 
-	RaiseSmokeFromVehicle(source, point, ahead);
+		AddSparks(hit.point, 16);
+
+	RaiseSmokeFromVehicle(hit.source, hit.point, hit.ahead);
 
 
-		LeaveCoverSpot(shooter, victim);
+		LeaveCoverSpot(hit.shooter, victim);
 }
 
 static void
@@ -433,7 +442,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				}
 				case ENTITY_TYPE_VEHICLE:
 				{
-				HitVehicle(this, shooter, victim, source, point, ahead, info);
+				HitVehicle(this, victim, info, { shooter, source, point, ahead });
 
 					break;
 				}
