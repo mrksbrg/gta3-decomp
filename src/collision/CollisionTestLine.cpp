@@ -306,6 +306,35 @@ IsSurfaceIgnored(bool ignoreSeeThrough, const uint8 &surface)
 	return ignoreSeeThrough && IsSeeThrough(surface);
 }
 
+#ifndef VU_COLLISION
+static bool
+DoesLineHitModel(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
+{
+	int i;
+
+	for(i = 0; i < model.numSpheres; i++){
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
+		if(CCollision::TestLineSphere(newline, model.spheres[i]))
+			return true;
+	}
+
+	for(i = 0; i < model.numBoxes; i++){
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
+		if(CCollision::TestLineBox(newline, model.boxes[i]))
+			return true;
+	}
+
+	CCollision::CalculateTrianglePlanes(&model);
+	for(i = 0; i < model.numTriangles; i++){
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
+		if(CCollision::TestLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i]))
+			return true;
+	}
+
+	return false;
+}
+#endif
+
 bool
 CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColModel &model, bool ignoreSeeThrough)
 {
@@ -376,7 +405,6 @@ CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColMod
 	return false;
 #else
 	static CMatrix matTransform;
-	int i;
 
 	// transform line to model space
 	Invert(matrix, matTransform);
@@ -386,25 +414,6 @@ CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColMod
 	if(!TestLineBox(newline, model.boundingBox))
 		return false;
 
-	for(i = 0; i < model.numSpheres; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
-		if(TestLineSphere(newline, model.spheres[i]))
-			return true;
-	}
-
-	for(i = 0; i < model.numBoxes; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
-		if(TestLineBox(newline, model.boxes[i]))
-			return true;
-	}
-
-	CalculateTrianglePlanes(&model);
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-		if(TestLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i]))
-			return true;
-	}
-
-	return false;
+	return DoesLineHitModel(newline, model, ignoreSeeThrough);
 #endif
 }
