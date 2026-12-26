@@ -78,38 +78,25 @@ cAudioManager::GetBusinessMaleYoungTalkSfx(uint16 sound, uint32 model)
 	return sfx;
 }
 
+static const tPedPhrase aCasualMaleOldPhrases[] = {
+	{ SOUND_PED_CAR_JACKED, SFX_CASUAL_MALE_OLD_VOICE_1_CARJACKED_1, 3 },
+	{ SOUND_PED_ROBBED, SFX_CASUAL_MALE_OLD_VOICE_1_MUGGED_1, 4 },
+	{ SOUND_PED_ATTACK, SFX_CASUAL_MALE_OLD_VOICE_1_FIGHT_1, 4 },
+	{ SOUND_PED_EVADE, SFX_CASUAL_MALE_OLD_VOICE_1_DODGE_1, 4 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_CASUAL_MALE_OLD_VOICE_1_DRIVER_ABUSE_1, 7 },
+	{ SOUND_PED_CHAT_SEXY, SFX_CASUAL_MALE_OLD_VOICE_1_EYING_1, 5 },
+	{ SOUND_PED_CHAT, SFX_CASUAL_MALE_OLD_VOICE_1_CHAT_1, 7 },
+};
+
 uint32
 cAudioManager::GetCasualMaleOldTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_CASUAL_MALE_OLD_VOICE_1_CARJACKED_1, 3);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_CASUAL_MALE_OLD_VOICE_1_MUGGED_1, 4);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_CASUAL_MALE_OLD_VOICE_1_FIGHT_1, 4);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_CASUAL_MALE_OLD_VOICE_1_DODGE_1, 4);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_CASUAL_MALE_OLD_VOICE_1_DRIVER_ABUSE_1, 7);
-		break;
-	case SOUND_PED_CHAT_SEXY:
-		GetPhrase(sfx, lastSfx, SFX_CASUAL_MALE_OLD_VOICE_1_EYING_1, 5);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_CASUAL_MALE_OLD_VOICE_1_CHAT_1, 7);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aCasualMaleOldPhrases, ARRAY_SIZE(aCasualMaleOldPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
