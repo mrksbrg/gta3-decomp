@@ -514,29 +514,37 @@ WrapBehindStation(float &postDist)
 #endif
 }
 
+static bool
+AnnounceTrain(int i, int j)
+{
+	if (!bTrainArrivalAnnounced[i]) {
+		float preDist = StationDist[i] - 100.0f;
+		WrapAtStartOfTrack(preDist);
+		if (IsEngineBetween(j, preDist, StationDist[i])) {
+			bTrainArrivalAnnounced[i] = true;
+			PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
+			return true;
+		}
+		return false;
+	}
+
+	float postDist = StationDist[i] + 10.0f;
+	WrapBehindStation(postDist);
+	if (IsEngineBetween(j, StationDist[i], postDist)) {
+		bTrainArrivalAnnounced[i] = false;
+		PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
+		return true;
+	}
+	return false;
+}
+
 void
 ProcessTrainAnnouncements(void)
 {
 	for (int i = 0; i < ARRAY_SIZE(StationDist); i++) {
 		for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
-			if (!bTrainArrivalAnnounced[i]) {
-				float preDist = StationDist[i] - 100.0f;
-				WrapAtStartOfTrack(preDist);
-				if (IsEngineBetween(j, preDist, StationDist[i])) {
-					bTrainArrivalAnnounced[i] = true;
-					PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
-					break;
-				}
-				continue;
-			}
-
-			float postDist = StationDist[i] + 10.0f;
-			WrapBehindStation(postDist);
-			if (IsEngineBetween(j, StationDist[i], postDist)) {
-				bTrainArrivalAnnounced[i] = false;
-				PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
+			if (AnnounceTrain(i, j))
 				break;
-			}
 		}
 	}
 }
