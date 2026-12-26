@@ -432,6 +432,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 20:27 NOT IDENTICAL `f6ecb165592a6c5ccf047e2f7b0e753fb23550d2` refactor(stream): simplify CStream::Open: not the same code in src/audio/oal/stream.cpp: IDecoder::GetBufferSize is gone; CStream::Open differs
 - 2026-12-26 20:13 NOT IDENTICAL `56eabbe3b8e8ac901cd45e107d4370e5b85faf57` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema: src/audio/AudioLogicScriptPlaces.cpp:53 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/audio/AudioLogicScriptPlaces.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
 - 2026-12-26 19:38 NOT IDENTICAL `ac29b5fe13037d89c8c93fd952e6ac9d18b054d4` refactor(StreamPlayback): simplify CStream::Update: not the same code in src/audio/oal/StreamPlayback.cpp: CStream::Update differs
 - 2026-12-26 19:38 IDENTICAL `55f5a3e30589c0334bfebf68ce8c31dfe583dd73` refactor(GaragesSave): simplify CGarage::TidyUpGarageClose
