@@ -188,6 +188,12 @@ IsNotMomentOfFiring(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime
 	return weaponAnimTime <= delayBetweenAnimAndFire || weaponAnimTime - weaponAnimAssoc->timeStep > delayBetweenAnimAndFire || !weaponAnimAssoc->IsRunning();
 }
 
+static bool
+HasRunOutOfAmmo(CPed *ped, CWeaponInfo *ourWeapon)
+{
+	return !ped->GetWeapon()->m_nAmmoTotal && ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE && FindPlayerPed() != ped;
+}
+
 static void
 FireAndDropEmptyWeapon(CPed *ped, CWeaponInfo *ourWeapon, CVector &firePos)
 {
@@ -196,7 +202,7 @@ FireAndDropEmptyWeapon(CPed *ped, CWeaponInfo *ourWeapon, CVector &firePos)
 	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_MOLOTOV || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_GRENADE) {
 		ped->RemoveWeaponModel(ourWeapon->m_nModelId);
 	}
-	if (!ped->GetWeapon()->m_nAmmoTotal && ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE && FindPlayerPed() != ped) {
+	if (HasRunOutOfAmmo(ped, ourWeapon)) {
 		ped->SelectGunIfArmed();
 	}
 }
