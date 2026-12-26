@@ -454,7 +454,7 @@ result; or, where no run executes a line, the same machine code when the compile
 
 ## Recipe T - Table for a Switch
 
-**Not in force:** it needs the relaxed rule (*Not proven*), which only the owner turns on. Until then `step.py` refuses it.
+It needs the relaxed rule (*Not proven*).
 
 **Use when:** *Code Duplication* or *Complex Method* in a function of `src/audio/AudioLogicPedTalk*.cpp` that is one
 `switch (sound)`, whose cases do nothing but choose a phrase: `GetPhrase(sfx, lastSfx, SFX_X, 3)` or `sfx = SFX_X`.
@@ -739,12 +739,12 @@ python tools/refactoring/replayed.py                       # only this check: wh
   names the options and the switches (`Put-back:`). Recipe C has this too, and Recipe P under conditions of its own (see there).
 - **Not covered:** code that `#if` switches off (but see the point above), splits.
 
-### Not proven (switched off)
+### Not proven (switched on)
 
-Prepared on 2026-12-26 and **not in force**: `SWITCH` in `tools/refactoring/unproven.py` is off, and only the owner turns it on.
-While it is off, `step.py` works as before and a round refuses every step that says `Not-proven:`.
+**In force** since the owner turned it on: `SWITCH` in `tools/refactoring/unproven.py`. Take the tools from campaign/win-01 first: with
+the switch off, `step.py` works as before. If it is ever turned off again, a round refuses every step that says `Not-proven:`.
 
-With the switch on, a step of Recipe E, P, G, D, C, M, A or S may also be made where no test, no run and no compiler shows that it is
+With the switch on, a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is
 right: a line that no run executes, a line of `weak-lines.csv`, other machine code. `step.py` tries all other evidence first.
 
 - **What stays:** the build, all replays before the merge, the other settings of the `#if`s, the score, one recipe on one function

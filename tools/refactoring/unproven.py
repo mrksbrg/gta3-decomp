@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""Steps that nothing proves: the evidence "Not-proven". SWITCHED OFF.
+"""Steps that nothing proves: the evidence "Not-proven". Switched on by the owner.
 
     python tools/refactoring/unproven.py                 # writes not-proven.csv and not-proven-play.md
     python tools/refactoring/unproven.py BRANCH...       # the same for these branches and the main branch
     python tools/refactoring/unproven.py --in FUNCTION   # after a crash: the steps in this function or file, riskiest first
 
-Until now a step needs one of these: a test that notices faults, runs that execute every line, or the same machine
+Otherwise a step needs one of these: a test that notices faults, runs that execute every line, or the same machine
 code. With SWITCH = True a step that has none of them may be made as well. The commit says so, and why:
 
     Not-proven: 2 of 9 lines executed by no known run
@@ -21,7 +21,7 @@ Never with this evidence: a file that the played build leaves empty (no replay a
 never-compiled code (Recipe N), and Recipe H. Recipe A only if argmap.py finds every argument in its old place, at every call,
 also between the #ifs of other platforms; parameters of one type that stand beside each other are read by eye as well.
 
-Only the owner turns the switch on. It counts where the steps are checked: a round refuses every such step while it is
+Only the owner turns the switch on or off. It counts where the steps are checked: a round refuses every such step while it is
 off on the shared branch, whatever the lane had.
 """
 
@@ -38,7 +38,7 @@ sys.path.insert(0, HERE)
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 
-SWITCH = False
+SWITCH = True
 EVIDENCE = "Not-proven: "
 READ = "Read-by-eye: "
 RECIPES = set("EPGDCMSAT")  # T exists only under this rule

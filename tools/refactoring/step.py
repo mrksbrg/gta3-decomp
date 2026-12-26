@@ -497,6 +497,8 @@ def main():
             return 1
         more = unproven.trailers(why, unclear, a.read_by_eye)
         evidence, sensitive, unready = evidence + "\n" + more if evidence else more, "not proven", []
+        if unread:
+            print("  replayed lines would be better evidence. In their way: " + "\n    ".join(x[:300] for x in unread[:3]))
         say("proof", "NOT PROVEN: %s%s" % (why, ", read by eye" if unclear else ""))
 
     if unready and not evidence:  # it rests on the runs that execute every line
