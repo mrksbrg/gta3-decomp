@@ -371,12 +371,20 @@ VALIDATESAVEBUF(size)
 
 #undef SCRIPT_DATA_SIZE
 
+#ifdef COMPATIBLE_SAVES
+static void
+SaveScriptName(CRunningScript *script, uint8 *&buf)
+{
+	ZeroSaveBuf(buf, 8);
+	for (int i = 0; i < 8; i++)
+		WriteSaveBuf(buf, script->m_abScriptName[i]);
+}
+#endif
+
 void CRunningScript::Save(uint8*& buf)
 {
 #ifdef COMPATIBLE_SAVES
-	ZeroSaveBuf(buf, 8);
-	for (int i = 0; i < 8; i++)
-		WriteSaveBuf(buf, m_abScriptName[i]);
+	SaveScriptName(this, buf);
 	WriteSaveBuf(buf, m_nIp);
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(MAX_STACK_DEPTH == 6, "Compatibility loss: MAX_STACK_DEPTH != 6");
