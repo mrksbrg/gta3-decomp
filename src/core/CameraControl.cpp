@@ -662,6 +662,13 @@ WantsNextCarZoom(CCamera *cam)
 	       !cam->m_WideScreenOn;
 }
 
+static bool
+IsTargetNearBombShop(CCamera *cam)
+{
+	return cam->pTargetEntity->GetPosition().x < 83.0f && cam->pTargetEntity->GetPosition().x > 18.0f &&
+	       cam->pTargetEntity->GetPosition().y < -305.0f && cam->pTargetEntity->GetPosition().y > -390.0f;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -925,8 +932,7 @@ CCamera::CamControl(void)
 				stairs = true;
 			// Some hack for Mr Whoopee in a bomb shop
 			if(Cams[ActiveCam].Using3rdPersonMouseCam() && CCollision::ms_collisionInMemory == LEVEL_COMMERCIAL){
-				if(pTargetEntity->GetPosition().x < 83.0f && pTargetEntity->GetPosition().x > 18.0f &&
-				   pTargetEntity->GetPosition().y < -305.0f && pTargetEntity->GetPosition().y > -390.0f)
+				if(IsTargetNearBombShop(this))
 					disableGarageCam = true;
 			}
 			if(IsInGarageCamZone(this, disableGarageCam, stairs)){
