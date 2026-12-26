@@ -1427,6 +1427,18 @@ SetCarSplashSample(cAudioManager *audio, float eventRelVol, uint8 &WaveIndex)
 	SetPriorityAndRange(audio, 3, 2.0f, VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
 }
 
+static void
+SetBoatSlowdownSound(cAudioManager *audio, uint16 i, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_THUMB_OFF;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 47;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(600) + SampleManager.GetSampleBaseFrequency(SFX_POLICE_BOAT_THUMB_OFF);
+	SetPriorityAndRange(audio, 2, 0.0f, VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
+	Vol = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[i];
+	maxDist = SQR(VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1571,13 +1583,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
 			break;
 		case SOUND_BOAT_SLOWDOWN:
-			m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_THUMB_OFF;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 47;
-			m_sQueueSample.m_nFrequency = RandomDisplacement(600) + SampleManager.GetSampleBaseFrequency(SFX_POLICE_BOAT_THUMB_OFF);
-			SetPriorityAndRange(this, 2, 0.0f, VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
-			Vol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
-			maxDist = SQR(VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
+			SetBoatSlowdownSound(this, i, Vol, maxDist);
 			break;
 		case SOUND_CAR_JUMP:
 		{
