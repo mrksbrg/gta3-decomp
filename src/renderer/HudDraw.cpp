@@ -1390,6 +1390,12 @@ AimsInFirstPerson(int32 Mode)
 		;
 }
 
+static bool
+IsPagerShown(void)
+{
+	return CHud::m_PagerMessage[0] || PagerOn == 2;
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1531,7 +1537,7 @@ void CHud::Draw()
 			DrawPager
 		*/
 		StepPagerState();
-		if (m_PagerMessage[0] || PagerOn == 2) {
+		if (IsPagerShown()) {
 			DrawPager();
 		}
 
