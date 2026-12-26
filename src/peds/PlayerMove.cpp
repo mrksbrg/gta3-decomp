@@ -137,11 +137,17 @@ IsNoLongerSprinting(CAnimBlendAssociation *curSprintAssoc)
 	return !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f;
 }
 
+static bool
+IsTooTiredToSprint(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc)
+{
+	return player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || IsNoLongerSprinting(curSprintAssoc));
+}
+
 static void
 StopSprintWhenTired(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc, CAnimBlendAssociation *curWalkStartAssoc)
 {
 	if (player->m_nMoveState == PEDMOVE_SPRINT) {
-		if (player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || IsNoLongerSprinting(curSprintAssoc)))
+		if (IsTooTiredToSprint(player, curSprintAssoc))
 			player->m_nMoveState = PEDMOVE_STILL;
 
 		if (curWalkStartAssoc)
