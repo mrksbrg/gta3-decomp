@@ -53,6 +53,12 @@ KeepPlayerSafeForNow()
 		CTheScripts::DelayMakingPlayerUnsafeThisTime--;
 }
 
+static bool
+IsPlayerKeptSafe(void)
+{
+	return CGame::playingIntro || CTheScripts::DelayMakingPlayerUnsafeThisTime;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -183,7 +189,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 2);
 		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
 		if (ScriptParams[1]){
-			if (CGame::playingIntro || CTheScripts::DelayMakingPlayerUnsafeThisTime){
+			if (IsPlayerKeptSafe()){
 				KeepPlayerSafeForNow();
 			}else{
 				pPlayer->MakePlayerSafe(false);
