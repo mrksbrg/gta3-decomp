@@ -98,6 +98,15 @@ FindFlagOfFrame(cAudioManager *manager, uint8 j, bool8 &flag)
 }
 #endif
 
+#ifdef AUDIO_REFLECTIONS
+static void
+DelayReflection(tSound &sample)
+{
+	sample.m_nReflectionDelay--;
+	sample.m_nFramesToPlay = 1;
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -221,8 +230,7 @@ cAudioManager::ProcessActiveQueues()
 		if (IsSampleToStart(this, sample)) {
 #ifdef AUDIO_REFLECTIONS
 			if (IsReflectionToDelay(sample)) { // check if reflection
-				sample.m_nReflectionDelay--;
-				sample.m_nFramesToPlay = 1;
+				DelayReflection(sample);
 			} else
 #endif
 			{
