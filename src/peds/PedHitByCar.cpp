@@ -332,6 +332,13 @@ CannotBeHitByCar(CPed *ped)
 	return false;
 }
 
+static void
+RememberCarThatHit(CPed *ped, CVehicle *car)
+{
+	if (!ped->m_pCollidingEntity || car->GetStatus() == STATUS_PLAYER)
+		ped->m_pCollidingEntity = car;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -342,8 +349,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 	eWeaponType killMethod;
 
 	if (IsAlreadyFalling(this)) {
-		if (!this->m_pCollidingEntity || car->GetStatus() == STATUS_PLAYER)
-			this->m_pCollidingEntity = car;
+		RememberCarThatHit(this, car);
 		return;
 	}
 
