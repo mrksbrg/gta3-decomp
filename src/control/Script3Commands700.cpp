@@ -48,6 +48,17 @@ ReadLowerCaseName(CRunningScript *self, char *name)
 		name[i] = tolower(name[i]);
 }
 
+int8 CRunningScript::GetClosestCharNode()
+{
+	CollectParameters(&m_nIp, 3);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	PutOnGroundIfNoHeight(pos);
+	CPathNode* pNode = &ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, 1, 999999.9f)];
+	*(CVector*)&ScriptParams[0] = pNode->GetPosition();
+	StoreParameters(&m_nIp, 3);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -71,15 +82,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CLOSEST_CHAR_NODE:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		CPathNode* pNode = &ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, 1, 999999.9f)];
-		*(CVector*)&ScriptParams[0] = pNode->GetPosition();
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetClosestCharNode();
 	case COMMAND_GET_CLOSEST_CAR_NODE:
 	{
 		CollectParameters(&m_nIp, 3);
