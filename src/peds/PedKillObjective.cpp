@@ -532,6 +532,16 @@ CannotStartToKill(CPed *ped)
 	return false;
 }
 
+static bool
+WaitsAfterLeavingCar(CPed *ped)
+{
+	if (ped->m_leaveCarTimer > CTimer::GetTimeInMilliseconds() && !ped->bKindaStayInSamePlace) {
+		ped->SetMoveState(PEDMOVE_STILL);
+		return true;
+	}
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -557,10 +567,8 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 			bCrouchWhenShooting = false;
 		}
 	}
-	if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds() && !bKindaStayInSamePlace) {
-		SetMoveState(PEDMOVE_STILL);
+	if (WaitsAfterLeavingCar(this))
 		return true;
-	}
 	if (LeavesPlayerAlone(this))
 		return true;
 	CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
