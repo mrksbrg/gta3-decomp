@@ -168,6 +168,21 @@ MakeSpaceIfBlocked(CVehicle *veh, bool canEnter)
 		veh->ShufflePassengersToMakeSpace();
 }
 
+static bool
+GetsInBusInFront(CPed *ped, CVehicle *veh, CVector &posToOpen)
+{
+	switch (veh->GetModelIndex()) {
+		case MI_BUS:
+			ped->m_vehDoor = CAR_DOOR_RF;
+			posToOpen = CPed::GetPositionToOpenCarDoor(veh, CAR_DOOR_RF);
+			return true;
+		case MI_RHINO:
+		default:
+			break;
+	}
+	return false;
+}
+
 bool
 CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 {
@@ -176,15 +191,9 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 
 	CVehicleModelInfo *vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(veh->GetModelIndex());
 
-	switch (veh->GetModelIndex()) {
-		case MI_BUS:
-			m_vehDoor = CAR_DOOR_RF;
-			posToOpen = GetPositionToOpenCarDoor(veh, CAR_DOOR_RF);
-			return true;
-		case MI_RHINO:
-		default:
-			break;
-	}
+	if (GetsInBusInFront(this, veh, posToOpen))
+		return true;
+
 
 	CVector2D rfPosDist(999.0f, 999.0f);
 	CVector2D lrPosDist(999.0f, 999.0f);
