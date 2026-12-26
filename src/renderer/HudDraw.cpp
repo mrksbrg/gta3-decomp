@@ -1237,6 +1237,32 @@ PrintHealthOfPlayer(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
 	}
 }
 
+static void
+DrawRadar(void)
+{
+	if (IsRadarVisible()) {
+		CRadar::DrawMap();
+		CRect rect(0.0f, 0.0f, SCREEN_SCALE_X(RADAR_WIDTH), SCREEN_SCALE_Y(RADAR_HEIGHT));
+		rect.Translate(SCREEN_SCALE_X_FIX(RADAR_LEFT), SCREEN_SCALE_FROM_BOTTOM(RADAR_BOTTOM + RADAR_HEIGHT));
+
+#ifdef PS2_HUD
+#ifdef FIX_BUGS
+		rect.Grow(SCREEN_SCALE_X(2.0f), SCREEN_SCALE_X(4.0f), SCREEN_SCALE_Y(2.0f), SCREEN_SCALE_Y(4.0f));
+#else
+		rect.Grow(2.0f, 4.0f);
+#endif
+#else
+#ifdef FIX_BUGS
+		rect.Grow(SCREEN_SCALE_X(4.0f), SCREEN_SCALE_X(4.0f), SCREEN_SCALE_Y(4.0f), SCREEN_SCALE_Y(4.0f));
+#else
+		rect.Grow(4.0f);
+#endif
+#endif
+		CHud::Sprites[HUD_RADARDISC].Draw(rect, RADARDISC_COLOR);
+		CRadar::DrawBlips();
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1420,27 +1446,7 @@ void CHud::Draw()
 		/*
 			DrawRadar
 		*/
-		if (IsRadarVisible()) {
-			CRadar::DrawMap();
-			CRect rect(0.0f, 0.0f, SCREEN_SCALE_X(RADAR_WIDTH), SCREEN_SCALE_Y(RADAR_HEIGHT));
-			rect.Translate(SCREEN_SCALE_X_FIX(RADAR_LEFT), SCREEN_SCALE_FROM_BOTTOM(RADAR_BOTTOM + RADAR_HEIGHT));
-
-#ifdef PS2_HUD
-	#ifdef FIX_BUGS
-			rect.Grow(SCREEN_SCALE_X(2.0f), SCREEN_SCALE_X(4.0f), SCREEN_SCALE_Y(2.0f), SCREEN_SCALE_Y(4.0f));
-	#else
-			rect.Grow(2.0f, 4.0f);
-	#endif
-#else
-	#ifdef FIX_BUGS
-			rect.Grow(SCREEN_SCALE_X(4.0f), SCREEN_SCALE_X(4.0f), SCREEN_SCALE_Y(4.0f), SCREEN_SCALE_Y(4.0f));
-	#else
-			rect.Grow(4.0f);
-	#endif
-#endif
-			Sprites[HUD_RADARDISC].Draw(rect, RADARDISC_COLOR);
-			CRadar::DrawBlips();
-		}
+		DrawRadar();
 	}
 
 	/*

@@ -2925,3 +2925,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CHud::Draw,src/renderer/HudDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudDraw.cpp: CHud::Draw differs; CHud::Draw is new; DrawMissionResult is new
 2026-12-26,,E,CHud::Draw,src/renderer/HudDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudDraw.cpp: CHud::Draw differs
 2026-12-26,,E,CHud::Draw,src/renderer/HudDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudDraw.cpp: CHud::Draw differs
+2026-12-26,,E,CHud::Draw,src/renderer/HudDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudDraw.cpp: CHud::Draw differs
