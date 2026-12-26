@@ -200,6 +200,13 @@ IsSphereBesideGarage(CGarage *self, CVector &pos, float radius)
 		pos.y + radius < self->m_fY1 || pos.y - radius > self->m_fY2;
 }
 
+static bool
+IsSphereOutsideGarage(CGarage *garage, CVector &pos, float radius)
+{
+	return IsSphereBesideGarage(garage, pos, radius) ||
+		pos.z + radius < garage->m_fZ1 || pos.z - radius > garage->m_fZ2;
+}
+
 void CGarage::TidyUpGarageClose()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -219,8 +226,7 @@ void CGarage::TidyUpGarageClose()
 			for (int i = 0; i < pColModel->numSpheres; i++) {
 				CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
 				float radius = pColModel->spheres[i].radius;
-				if (IsSphereBesideGarage(this, pos, radius) ||
-					pos.z + radius < m_fZ1 || pos.z - radius > m_fZ2) {
+				if (IsSphereOutsideGarage(this, pos, radius)) {
 					bRemove = true;
 				}
 			}
