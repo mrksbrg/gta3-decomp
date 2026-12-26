@@ -1221,6 +1221,22 @@ DrawArmour(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
 	}
 }
 
+static void
+PrintHealthOfPlayer(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
+{
+	if (IsHealthShown()) {
+
+		AsciiToUnicode("{", sPrintIcon);
+#ifdef FIX_BUGS
+		sprintf(sTemp, "%03d", int32(FindPlayerPed()->m_fHealth + 0.5f));
+#else
+		sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fHealth);
+#endif
+		AsciiToUnicode(sTemp, sPrint);
+		PrintHealth(sPrint, sPrintIcon);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1350,17 +1366,7 @@ void CHud::Draw()
 
 		if (IsItemShown(ITEM_HEALTH)
 			|| IsLowHealthBlinking()) {
-			if (IsHealthShown()) {
-
-				AsciiToUnicode("{", sPrintIcon);
-#ifdef FIX_BUGS
-				sprintf(sTemp, "%03d", int32(FindPlayerPed()->m_fHealth + 0.5f));
-#else
-				sprintf(sTemp, "%03d", (int32)FindPlayerPed()->m_fHealth);
-#endif
-				AsciiToUnicode(sTemp, sPrint);
-				PrintHealth(sPrint, sPrintIcon);
-			}
+			PrintHealthOfPlayer(sTemp, sPrint, sPrintIcon);
 		}
 
 		/*
