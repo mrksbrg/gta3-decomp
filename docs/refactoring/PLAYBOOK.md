@@ -763,10 +763,18 @@ right: a line that no run executes, a line of `weak-lines.csv`, other machine co
 - **Recipe A** has a check of its own, as a swapped argument compiles and no run shows it: `argmap.py` writes every call, old and new,
   in the order of the old parameters, also between the `#if`s of other platforms, and the whole text has to be the old one again. The
   body of the function says which field is which parameter. Refused: a call that is left the old way in any file, a struct that is not made in the
-  call, a default value, an argument that changes something, calls in arguments that change places or use the same thing. Parameters of
+  call, an argument that changes something, calls in arguments that change places or use the same thing. Parameters of
   one type beside each other (`float x, float y`) are read by eye. `only-arguments.csv` lists the files where nothing else is left.
+  - A declaration may leave the names out. A name that it shares with the definition has to stand at the same place.
+  - A default value stays as it is, on the last parameters and outside the struct. Every call leaves out what it left out before.
+  - A class with a function of the same name is left alone where the call goes to a global object (`AudioManager.ReportCollision`).
+  - A variable that may be unset in a caller is no obstacle if the step changes only the arguments of the call there and the variable is
+    not one of them. Then read whether every path that reads it sets it, and say so with `--read-by-eye`.
 - **Never:** files that the played build leaves empty, never-compiled code, Recipe H.
 - The commit says `Not-proven: 2 of 9 lines executed by no known run`. It waits for a round with all runs.
+- A lane without the compiler may have promised `identical code, pending` where it is not. If such a step passes every check here with
+  nothing to read by eye, the round keeps it, writes `NOT PROVEN` at the top of the lane's results and notes it in
+  `not-proven-found.csv`. Otherwise it is refused as before.
 - `not-proven.csv` lists these steps by file and function, `not-proven-play.md` says what to play by hand, the riskiest first
   (the places are in `play-places.csv`). After a crash: `python tools/refactoring/unproven.py --in FUNCTION`, then `git revert COMMIT`.
 - Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
@@ -960,3 +968,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 16:40 | win | A declaration over several lines outside functions is read as one (`identical.py`, `replayed.py`). | Asked for by lane lap2 (`Train.h`, `PathFind.h`). A default value, a body and a new field are still refused. |
 | 2026-12-26 18:05 | win | A series may hold Recipe A steps that change a header and the calls in other files (`series.py`); `struct X;` in a header and the one `#include` that such a step needs (`argmap.py`). | Asked for by lane lap2 (`TrainTrackFile.cpp`, `PathLinks.cpp`, `DMAudio.h`). Refused in the tests: a call left the old way, swapped arguments, another statement, a header that brings a macro, a function or an enumerator of a name in use. |
 | 2026-12-26 18:05 | win | A setting that `config.h` refuses with an `#error` (such as `GTA_PS2` with the sound of the PC) is compared by its text (`settings.py`). A loop may declare its variable in its head when the helper does (`samewords.py`). | Two steps of lane mac were refused although the text of that setting was the same. If the text differs there, the step is still refused. |
+| 2026-12-26 19:36 | win | Recipe A: declarations without names, default values that stay, another class with a function of that name, and callers with a variable that may be unset (`argmap.py`). A round keeps a step whose lane could not know that its code is not identical, if it passes as one that nothing proves (`not-proven-found.csv`). | Asked for by lane lap2. Faults planted for each are refused in the tests. The first two steps kept so are 5c61ebb6c and 020812fb6. |
+| 2026-12-26 19:50 | win | Three more runs, 180 in all: s122 (adrenaline pill, bat), s123 (script commands), s124 (voices and sounds of places). `unproven.py --replayed` takes steps off the not-proven list that newer runs prove. | The original plays each twice the same, and the joined code of round 31 plays the same as the original. Planted faults: 3,876 played, 2,934 noticed; the lines of the other 942 are in `weak-lines.csv`. 274b2bd89 and 38eeb0932 count as replayed now. |

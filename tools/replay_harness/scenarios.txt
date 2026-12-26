@@ -216,3 +216,12 @@ freeroam,armed,car=taxi,words
 # s121: people get out of coaches, vans and cars through every door, with another car beside it or not.
 freeroam,alight
 # leave out: s121_seed2 s121_seed3
+# s122: the adrenaline pill until it ends, walking, running and sprinting, and the bat on somebody who lies on the ground.
+freeroam,pill
+# leave out: s122_seed2 s122_seed3
+# s123: nearly all commands for scripts that the missions of the other runs never reach, in changing surroundings.
+freeroam,opcodes
+# leave out: s123_seed2 s123_seed3
+# s124: what every kind of ped says to every event, and the sounds that scripts give to places.
+freeroam,voices,places
+# leave out: s124_seed2 s124_seed3

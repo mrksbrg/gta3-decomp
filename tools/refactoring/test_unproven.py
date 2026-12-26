@@ -43,7 +43,8 @@ class Repository(unittest.TestCase):
             remove(path)
         self.addCleanup(shutil.rmtree, self.repo, onerror=writable)
         for p in (mock.patch.object(guard, "REPO", self.repo), mock.patch.object(unproven, "LIST", os.path.join(self.repo, "list.csv")),
-                  mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md")), mock.patch.object(unproven, "FOUND", os.path.join(self.repo, "found.csv"))):
+                  mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md")), mock.patch.object(unproven, "FOUND", os.path.join(self.repo, "found.csv")),
+                  mock.patch.object(unproven, "REPLAYED", os.path.join(self.repo, "replayed.csv"))):
             p.start()
             self.addCleanup(p.stop)
         self.git("init", "-q")
@@ -99,6 +100,13 @@ class TheList(Repository):
             with mock.patch.object(unproven, "judge", lambda *a: fine):
                 self.assertEqual("", unproven.found(other), more)
             self.git("revert", "--no-edit", other)
+
+    def test_newer_runs_prove_it(self):
+        c = self.commit(NEW, message())
+        for problems, left in ((["no run is known to execute it"], 1), ([], 0)):
+            with mock.patch.object(replayed, "check", lambda *a: (problems, [], [])):
+                self.assertEqual([] if left else [c], unproven.replay_again(unproven.collect(["HEAD"])))
+            self.assertEqual(left, len(unproven.collect(["HEAD"])))
 
     def test_a_later_step_in_the_way(self):
         self.commit(NEW, message())
