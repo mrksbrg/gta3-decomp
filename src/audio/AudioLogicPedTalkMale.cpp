@@ -52,40 +52,26 @@ cAudioManager::GetBusinessMaleOldTalkSfx(uint16 sound)
 	return PickSample(this, *phrase, lastSfx);
 }
 
+static const tPedPhrase aBusinessMaleYoungPhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_BUSINESS_MALE_YOUNG_VOICE_1_GUN_PANIC_1, 3 },
+	{ SOUND_PED_CAR_JACKED, SFX_BUSINESS_MALE_YOUNG_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ROBBED, SFX_BUSINESS_MALE_YOUNG_VOICE_1_MUGGED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_BUSINESS_MALE_YOUNG_VOICE_1_FIGHT_1, 4 },
+	{ SOUND_PED_EVADE, SFX_BUSINESS_MALE_YOUNG_VOICE_1_DODGE_1, 4 },
+	{ SOUND_PED_FLEE_RUN, SFX_BUSINESS_MALE_YOUNG_VOICE_1_RUN_FROM_FIGHT_1, 5 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_BUSINESS_MALE_YOUNG_VOICE_1_DRIVER_ABUSE_1, 6 },
+	{ SOUND_PED_CHAT, SFX_BUSINESS_MALE_YOUNG_VOICE_1_CHAT_1, 6 },
+};
+
 uint32
 cAudioManager::GetBusinessMaleYoungTalkSfx(uint16 sound, uint32 model)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_YOUNG_VOICE_1_GUN_PANIC_1, 3);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_YOUNG_VOICE_1_CARJACKED_1, 2);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_YOUNG_VOICE_1_MUGGED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_YOUNG_VOICE_1_FIGHT_1, 4);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_YOUNG_VOICE_1_DODGE_1, 4);
-		break;
-	case SOUND_PED_FLEE_RUN:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_YOUNG_VOICE_1_RUN_FROM_FIGHT_1, 5);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_YOUNG_VOICE_1_DRIVER_ABUSE_1, 6);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_YOUNG_VOICE_1_CHAT_1, 6);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aBusinessMaleYoungPhrases, ARRAY_SIZE(aBusinessMaleYoungPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
+	uint32 sfx = PickSample(this, *phrase, lastSfx);
 
 	if (model == MI_B_MAN3)
 		sfx += (SFX_BUSINESS_MALE_YOUNG_VOICE_2_DRIVER_ABUSE_1 - SFX_BUSINESS_MALE_YOUNG_VOICE_1_DRIVER_ABUSE_1);
