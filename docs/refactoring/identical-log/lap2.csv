@@ -2782,3 +2782,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs; ShowBrakeAndReversingLights is new
 2026-12-26,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:253 is outside functions and no plain declaration: struct SuspensionLengths {
 2026-12-26,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarHydraulics.cpp: CAutomobile::HydraulicControl differs; CAutomobile::HydraulicControl is new; SetExtendedHeight is new
+2026-12-26,,P,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerControl.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerControl.cpp: CPlayerPed::ProcessWeaponSwitch differs
