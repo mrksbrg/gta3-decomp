@@ -500,6 +500,12 @@ IsPlayerTooFarToSyphon(const CVector &playerDist, int16 ReqMode)
 }
 #endif
 
+static bool
+HasFixedCameraNewTarget(CCamera *cam, int16 ReqMode)
+{
+	return ReqMode == CCam::MODE_FIXED && cam->pTargetEntity != cam->Cams[cam->ActiveCam].CamTargetEntity && cam->m_bPlayerIsInGarage;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1176,7 +1182,7 @@ CCamera::CamControl(void)
 				pTargetEntity->RegisterReference(&pTargetEntity);
 				Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
 			}
-		}else if(ReqMode == CCam::MODE_FIXED && pTargetEntity != Cams[ActiveCam].CamTargetEntity && m_bPlayerIsInGarage){
+		}else if(HasFixedCameraNewTarget(this, ReqMode)){
 #ifdef PS2_CAM_TRANSITION
 			StartTransitionWhenNotFinishedInter(ReqMode);
 #else
