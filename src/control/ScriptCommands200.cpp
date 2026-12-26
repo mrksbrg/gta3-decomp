@@ -81,29 +81,7 @@ StoreVehiclePlayerIsIn(int handle, CVehicle *pCurrent)
 		}
 	}
 
-	CTheScripts::StoreVehicleIndex = handle;
-	switch (pCurrent->VehicleCreatedBy) {
-	case RANDOM_VEHICLE:
-		pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
-		CCarCtrl::NumMissionCars++;
-		CCarCtrl::NumRandomCars--;
-		CTheScripts::StoreVehicleWasRandom = true;
-		CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
-		break;
-	case PARKED_VEHICLE:
-		pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
-		CCarCtrl::NumMissionCars++;
-		CCarCtrl::NumParkedCars--;
-		CTheScripts::StoreVehicleWasRandom = true;
-		CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
-		break;
-	case MISSION_VEHICLE:
-	case PERMANENT_VEHICLE:
-		CTheScripts::StoreVehicleWasRandom = false;
-		break;
-	default:
-		break;
-	}
+	StoreMissionVehicle(handle, pCurrent);
 }
 
 int8 CRunningScript::ProcessCommands200To299(int32 command)
