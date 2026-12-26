@@ -1060,6 +1060,22 @@ DrawCounter(wchar *sTimer)
 	}
 }
 
+static void
+PrintVehicleName(float fVehicleAlpha)
+{
+	CHud::m_VehicleNameTimer += CTimer::GetTimeStepInMilliseconds();
+	CFont::SetJustifyOff();
+	CFont::SetPropOn();
+	CFont::SetBackgroundOff();
+
+	if (FrontEndMenuManager.m_PrefsLanguage != CMenuManager::LANGUAGE_ITALIAN && FrontEndMenuManager.m_PrefsLanguage != CMenuManager::LANGUAGE_SPANISH)
+		CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X(1.2f * 0.85f), SCREEN_SCALE_Y(1.2f));
+
+	PrintNameAtBottom(CHud::m_pVehicleNameToPrint, VEHICLE_Y, CRGBA(VEHICLE_COLOR.r, VEHICLE_COLOR.g, VEHICLE_COLOR.b, fVehicleAlpha));
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1285,17 +1301,7 @@ void CHud::Draw()
 				if (!m_Message[0] && !m_BigMessage[2][0]) // Hide vehicle name if wasted/busted text is displaying
 #endif
 				{
-					m_VehicleNameTimer += CTimer::GetTimeStepInMilliseconds();
-					CFont::SetJustifyOff();
-					CFont::SetPropOn();
-					CFont::SetBackgroundOff();
-
-					if (FrontEndMenuManager.m_PrefsLanguage != CMenuManager::LANGUAGE_ITALIAN && FrontEndMenuManager.m_PrefsLanguage != CMenuManager::LANGUAGE_SPANISH)
-						CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
-					else
-						CFont::SetScale(SCREEN_SCALE_X(1.2f * 0.85f), SCREEN_SCALE_Y(1.2f));
-
-					PrintNameAtBottom(m_pVehicleNameToPrint, VEHICLE_Y, CRGBA(VEHICLE_COLOR.r, VEHICLE_COLOR.g, VEHICLE_COLOR.b, fVehicleAlpha));
+					PrintVehicleName(fVehicleAlpha);
 				}
 			}
 		}
