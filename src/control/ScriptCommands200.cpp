@@ -91,6 +91,19 @@ int8 CRunningScript::IsButtonPressed()
 	return 0;
 }
 
+int8 CRunningScript::IsPlayerInZone()
+{
+	CollectParameters(&m_nIp, 1);
+	CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
+	char label[12];
+	CTheScripts::ReadTextLabelFromScript(&m_nIp, label);
+	int zoneToCheck = FindZoneAndSkipLabel(this, label); /* why only if zone != -1? */
+	CVector pos = pPlayer->GetPos();
+	CZone* pZone = CTheZones::GetZone(zoneToCheck);
+	UpdateCompareFlag(CTheZones::PointLiesWithinZone(&pos, pZone));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -468,17 +481,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_IS_PLAYER_IN_GANGZONE:
 	*/
 	case COMMAND_IS_PLAYER_IN_ZONE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
-		char label[12];
-		CTheScripts::ReadTextLabelFromScript(&m_nIp, label);
-		int zoneToCheck = FindZoneAndSkipLabel(this, label); /* why only if zone != -1? */
-		CVector pos = pPlayer->GetPos();
-		CZone* pZone = CTheZones::GetZone(zoneToCheck);
-		UpdateCompareFlag(CTheZones::PointLiesWithinZone(&pos, pZone));
-		return 0;
-	}
+		return IsPlayerInZone();
 	case COMMAND_IS_PLAYER_PRESSING_HORN:
 		CollectParameters(&m_nIp, 1);
 		UpdateCompareFlag(CWorld::Players[ScriptParams[0]].m_pPed->GetPedState() == PED_DRIVING &&
