@@ -59,6 +59,7 @@ public:
 
 	void Init(CVector, uint8, float, float, float, uint8, uint8, uint8, float);
 	void Update();
+	void LoadNextMessage();
 	void Render();
 };
 

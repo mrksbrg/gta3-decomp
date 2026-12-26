@@ -459,6 +459,38 @@ PickBusinessMessage(const char *previousMessage, const char *&message)
 	}
 }
 
+void CScrollBar::LoadNextMessage()
+{
+	const char* previousMessage = m_pMessage;
+	switch (m_Type)
+	{
+	case SCROLL_BUSINESS:
+		PickBusinessMessage(previousMessage, m_pMessage);
+		break;
+	case SCROLL_TRAFFIC:
+		PickTrafficMessage(previousMessage, m_pMessage);
+		break;
+	case SCROLL_ENTERTAINMENT:
+		PickEntertainmentMessage(previousMessage, m_pMessage);
+		break;
+	case SCROLL_AIRPORT_DOORS:
+		PickAirportDoorsMessage(previousMessage, m_pMessage);
+		break;
+	case SCROLL_AIRPORT_FRONT:
+		PickAirportFrontMessage(previousMessage, m_pMessage);
+		break;
+	case SCROLL_STORE:
+		PickStoreMessage(previousMessage, m_pMessage);
+		break;
+	case SCROLL_USED_CARS:
+		PickUsedCarsMessage(previousMessage, m_pMessage);
+		break;
+	}
+
+	m_MessageLength = (uint32)strlen(m_pMessage);
+	m_MessageCurrentChar = 0;
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -477,34 +509,7 @@ void CScrollBar::Update()
 	// if message is fully printed, load up the next one
 	if (m_Counter == 0 && ++m_MessageCurrentChar >= m_MessageLength)
 	{
-		const char* previousMessage = m_pMessage;
-		switch (m_Type)
-		{
-		case SCROLL_BUSINESS:
-			PickBusinessMessage(previousMessage, m_pMessage);
-			break;
-		case SCROLL_TRAFFIC:
-			PickTrafficMessage(previousMessage, m_pMessage);
-			break;
-		case SCROLL_ENTERTAINMENT:
-			PickEntertainmentMessage(previousMessage, m_pMessage);
-			break;
-		case SCROLL_AIRPORT_DOORS:
-			PickAirportDoorsMessage(previousMessage, m_pMessage);
-			break;
-		case SCROLL_AIRPORT_FRONT:
-			PickAirportFrontMessage(previousMessage, m_pMessage);
-			break;
-		case SCROLL_STORE:
-			PickStoreMessage(previousMessage, m_pMessage);
-			break;
-		case SCROLL_USED_CARS:
-			PickUsedCarsMessage(previousMessage, m_pMessage);
-			break;
-		}
-
-		m_MessageLength = (uint32)strlen(m_pMessage);
-		m_MessageCurrentChar = 0;
+		LoadNextMessage();
 	}
 
 	// Scroll
