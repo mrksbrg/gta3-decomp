@@ -1324,7 +1324,7 @@ def directives(text):
 
 
 # A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
-FIELD = re.compile(r"(?:const\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
+FIELD = re.compile(r"(?:[cC]onst\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
                    r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
@@ -1355,9 +1355,72 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
     return after
 
 
-def used_elsewhere(name, f, tip):
+def used_elsewhere(name, f, tip, base=None):
+    """Is this new struct used in another file in a way that is more than handing over arguments (only_hands_over())?"""
     names = guard.git("grep", "-l", "-w", "-e", name, *([tip] if tip else []) + ["--", "src"]) or ""
-    return any(n.split(":", 1)[-1] != f for n in names.split())
+    files = [n.split(":", 1)[-1] for n in names.split()]
+    if all(n == f for n in files):
+        return False
+    if not base or re.search(r"\b%s\b" % re.escape(name), library_words()) or guard.git("grep", "-l", "-w", "-e", name, base, "--", "src"):
+        return True  # a name that is there already, of whatever kind: some file could take the one for the other
+    return not only_hands_over(name, {n: show(tip, n) if tip else clean(splits.text_of(n, None)) for n in sorted(set(files) | {f})})
+
+
+@functools.lru_cache(None)
+def library_words():
+    """All words of the libraries' headers"""
+    import machine
+    words = set()
+    for at, _, names in os.walk(os.path.join(machine.REPO, "vendor")):
+        for n in names:
+            if n.lower().endswith((".h", ".hpp", ".inl", ".inc")):
+                with open(os.path.join(at, n), encoding="utf-8", errors="replace") as fh:
+                    words.update(re.findall(r"[A-Za-z_]\w*", fh.read()))
+    return " ".join(sorted(words))
+
+
+def only_hands_over(name, texts):
+    """Is this struct defined once in {file: text}, and is it otherwise only the parameter of a function that reads single fields
+    of it or hands it on, and what a call writes there and then?"""
+    import packed
+    word, defined = re.compile(r"\b%s\b" % re.escape(name)), 0
+    for text in texts.values():
+        seen = cppscan.blank(text or "")
+        if any(word.search(l) for l in re.findall(r"(?m)^[ \t]*#(?:.*\\\n)*.*$", seen)):
+            return False
+        own = [(s, s + len(g.text)) for g in splits.functions(seen) for s in [seen.find(g.text)]]
+        for m in word.finditer(seen):
+            left, right = seen[:m.start()].rstrip(), seen[m.end():].lstrip()
+            inside = [(s, e) for s, e in own if s <= m.start() < e]
+            if re.search(r"\bstruct$", left):
+                if right[:1] == "{":
+                    defined += 1
+                elif right[:1] != ";":
+                    return False
+                continue
+            if any(d.start() < m.start() < packed.fields.closing(seen, d.end() - 1) for d in re.finditer(r"\bstruct\s+%s\s*\{" % re.escape(name), seen)):
+                continue  # its constructor: without_plain_structs() has looked at it
+            if re.match(r"[({]", right) and re.search(r"[(,]$", left) and inside and "{" in seen[inside[0][0]:m.start()]:
+                if re.search(r"\b(?:sizeof|decltype|alignof|offsetof)\s*\($", left):
+                    return False
+                continue  # what a call writes
+            p = re.match(r"(?:&\s*)?(\w+)?\s*[,)]", right)
+            if not p or not re.search(r"[(,]\s*(?:const)?$", left) or p.group(0).startswith("&") and not left.endswith("const") or re.search(r"\bsizeof\s*\($", left):
+                return False
+            if not inside or "{" in seen[inside[0][0]:m.start()]:
+                if inside:
+                    return False  # a cast, or a function's type
+                continue  # a prototype
+            if p.group(1):
+                body = seen[seen.index("{", m.start()):inside[0][1]]
+                for u in re.finditer(r"(?<![\w.>])%s\b" % re.escape(p.group(1)), body):
+                    before, after = body[:u.start()].rstrip(), body[u.end():].lstrip()
+                    if after[:1] == "." and not re.search(r"(?:^|[^&])&$", before):
+                        continue
+                    call = re.search(r"\b(\w+)\s*\((?:[^;{}()]|\([^;{}()]*\))*$", before)
+                    if not re.search(r"[(,]$", before) or after[:1] not in (",", ")") or not call or call.group(1) in ("sizeof", "memcpy", "memcmp", "memset", "memmove", "if", "while", "switch", "for"):
+                        return False
+    return defined == 1
 
 
 @functools.lru_cache(None)
@@ -1697,7 +1760,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
             plain, why = after, str(e)
         if why:
             problems.append("%s, a helper inside an #if: %s" % (f, why))
-        seen = without_plain_structs(before, plain, lambda name, f=f: used_elsewhere(name, f, tip), lambda name: is_enum(name, base))
+        seen = without_plain_structs(before, plain, lambda name, f=f: used_elsewhere(name, f, tip, base), lambda name: is_enum(name, base))
         try:
             if f.endswith(".cpp") and enums.found(seen) and roots():
                 seen = enums.hoisted(before, seen, enums.reader(roots()[0], roots()[1], f))

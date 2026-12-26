@@ -48,6 +48,22 @@ def only_value(text):
     return calls <= CALCULATE and not re.search(r"[\])>]\s*\(", re.sub(r"\(\s*(?:%s)\s*\)\s*\(" % "|".join(sorted(CALCULATE)), "((", text))
 
 
+TEXT_KIND = re.compile(r"(?:const|Const) char ?\*")
+QUOTED = re.compile(r'\s*"(?:\\.|[^"\\\n])*"\s*')
+
+
+def plain_text(value, kind):
+    """Is this value a text in quotes, for a field through which nothing can be written?"""
+    return bool(QUOTED.fullmatch(value) and TEXT_KIND.fullmatch(spaced(kind)))
+
+
+def handled_oddly(body, name):
+    """Does this body (without strings) compare the address of the text that this field or parameter points to, or cast it?
+    Two equal texts in quotes may have one address or two."""
+    x = r"(?<!\w)%s\b(?!\s*(?:\[|->|\())" % re.escape(name)
+    return bool(re.search(r"(?:[=!]=|[<>]=?)\s*(?:\w+\s*\.\s*)?%s|%s\s*(?:[=!]=|[<>]=?)|(?:\)|\bconst_cast\s*<[^>]*>\s*\()\s*(?:\w+\s*\.\s*)?%s" % (x, x, x), body))
+
+
 PLAIN = r"(?:const\s+)?(?:%s)" % splits.PLAIN
 
 
@@ -67,6 +83,11 @@ def untouchable(values, seen, at, others):
     return True
 
 
+def spaced(kind):
+    """`Node **` as parameters() writes it: `Node * *`"""
+    return re.sub(r"\s*([*&])\s*", r" \1", " ".join(kind.split())).strip()
+
+
 def struct(text, m):
     """([(type, name)], [the constructor's order]) of the struct that starts at the match m, or None."""
     seen = cppscan.blank(text)
@@ -83,12 +104,13 @@ def struct(text, m):
     own = fields.fields_of(re.sub(r"\bpublic\s*:", "", body))
     if not own or "(" in body or "=" in body or body.split(";")[-1].strip():
         return None
+    own = [(spaced(t), n) for t, n in own]
     if makers:
         takes = [re.fullmatch(r"\s*(.*?[\w*\s])\b(%s)\s*" % NAME, p, re.S) for p in makers[0].group(1).split(",")]
         puts = dict(re.findall(r"(%s)\s*\(\s*(%s)\s*\)" % (NAME, NAME), makers[0].group(2)))  # {field: parameter}
         if not all(takes) or len(puts) != len(own) or len(makers[0].group(2).split(",")) != len(own):
             return None
-        takes = [(" ".join(t.group(1).split()), t.group(2)) for t in takes]
+        takes = [(spaced(t.group(1)), t.group(2)) for t in takes]
         order = [next((i for i, (t, n) in enumerate(own) if puts.get(n) == p and t == kind), None) for kind, p in takes]
         if sorted(x for x in order if x is not None) != list(range(len(own))):
             return None
@@ -155,18 +177,18 @@ def packed_type(kind, kinds):
     return m.group(1) if m and m.group(1) in kinds and (kind.startswith("const ") or not kind.endswith("&")) else None
 
 
-def written(text, a, b, name, kinds):
-    """The values of the fields that a call writes at text[a:b], in the order of the fields, or None."""
+def written(text, a, b, name, kinds, full=None):
+    """The values of the fields that a call writes at text[a:b], in the order of the fields, or None. `full`: with the strings."""
     own, order = kinds[name]
     m = re.fullmatch(r"\s*(?:(%s)\s*([({])|\{)(.*)[)}]\s*" % re.escape(name), text[a:b], re.S)
     if not m or (order is None) == (m.group(2) == "("):
         return None
-    given = [text[i:j] for i, j in fields.arguments(text, a + m.start(3), a + m.end(3))]
+    given = [text[i:j] if text[i:j].strip() else (full or text)[i:j] for i, j in fields.arguments(text, a + m.start(3), a + m.end(3))]
     if len(given) != len(own) or fields.closing(text, a + m.start(3) - 1) != a + m.end(3):
         return None
     if order is not None:
         given = [given[order.index(i)] for i in range(len(own))]
-    return given if all(only_value(g) for g in given) else None
+    return given if all(only_value(g) or plain_text(g, kind) for g, (kind, _) in zip(given, own)) else None
 
 
 @functools.lru_cache(None)
@@ -228,8 +250,9 @@ def function(texts, name, kinds, find=lambda n: {}):
     if stands is None:
         return None
     home, body = now[0]
+    texts_given = set()  # fields that get a text in quotes
     for f, (_, text) in texts.items():
-        seen, changes, done = cppscan.blank(text or ""), [], []
+        seen, full, changes, done = cppscan.blank(text or ""), cppscan.blank(text or "", True), [], []
         for start, end, definition in heads(seen, short):
             if owner(seen, re.search(r"%s\s*\($" % re.escape(short), seen[:start]).start(), True, classes, find) != mine:
                 done.append((start, end))
@@ -268,12 +291,13 @@ def function(texts, name, kinds, find=lambda n: {}):
             values, plain, others = [None] * len(old), [], []
             for (a, b), (kind, _), to in zip(args, new, stands):
                 t = packed_type(kind, kinds)
-                got = written(seen, a, b, t, kinds) if t else [seen[a:b]]
+                got = written(seen, a, b, t, kinds, full) if t else [seen[a:b] if seen[a:b].strip() else full[a:b]]
                 if got is None:
                     return None
                 if t:
-                    plain += got
-                elif not only_value(got[0]):
+                    plain += [g for g in got if not QUOTED.fullmatch(g)]
+                    texts_given |= {n for g, (_, n) in zip(got, kinds[t][0]) if QUOTED.fullmatch(g)}
+                elif not only_value(got[0]) and not plain_text(got[0], kind):
                     others.append(got[0])
                 for k, v in zip(to, got):
                     values[k] = " ".join(v.split())
@@ -307,6 +331,9 @@ def function(texts, name, kinds, find=lambda n: {}):
         for start, end, x in reversed(flat):
             text = fields.in_place(text, start, end, x)
         out[f] = text
+    inner = cppscan.blank(body.text)
+    if any(handled_oddly(inner[inner.index("{"):], n) for n in texts_given):
+        return None
     return out
 
 

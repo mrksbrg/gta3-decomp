@@ -52,3 +52,6 @@ src/vehicles/CarDoors.cpp,CAutomobile::IsRoomForPedToLeaveCar,"if(!CWorld::GetIs
 src/vehicles/Boat.cpp,CBoat::ProcessControl,bIsInWater = false;,s119,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,the boat is no longer in the water; CPhysical::ProcessControl has cleared it already,
 src/vehicles/Boat.cpp,CBoat::ProcessControl,float splash1Size = speed;,s119,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,how large the first splash is before its limits,
 src/renderer/HudDraw.cpp,FadeOutBigMessage,BigMessageInUse[0] = 120.0f;,s120,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,the counter of a result on the screen stays at its limit while the text fades out,
+src/peds/PedStartExitCar.cpp,AbandonCarAsDriver,veh->SetStatus(STATUS_ABANDONED);,s121,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,a car whose driver gets out is abandoned; in the runs it is that already,
+src/peds/PedStartExitCar.cpp,ChooseMovementAfterExit,ped->m_nPrevMoveState = PEDMOVE_RUN;,s121,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,the last movement of a pedestrian who flees out of a car,
+src/peds/PedStartExitCar.cpp,ChooseMovementAfterExit,ped->SetMoveState(PEDMOVE_SPRINT);,s121,,c0b269c925bfa2fd5ec6da3e9cc58f638b1b82f9,the movement of a pedestrian who flees out of a car,

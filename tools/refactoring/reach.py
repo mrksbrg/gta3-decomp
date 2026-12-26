@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import packed  # noqa: E402
 import randoms  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
@@ -261,14 +262,27 @@ def limits(files, base="HEAD", texts=None):
             for m in re.finditer(r"(?m)^[ \t]*(?:static |virtual |inline )*[\w:]+[ \t*&]+%s\(" % re.escape(name.split("::")[-1]), t):
                 ps = [p for p in pieces(t, m.end()) if p != "void"]
                 fits[name] |= set(range(sum("=" not in p for p in ps), len(ps) + 1))
+    others = collections.defaultdict(list)  # {short name: [(class, number of arguments, file)]} of functions with the same last name
+    for f in texts:
+        for x in splits.functions(everything[f] or ""):
+            if x.name not in names and x.name.split("::")[-1] in {n.split("::")[-1] for n in names}:
+                others[x.name.split("::")[-1]].append((x.name.rpartition("::")[0], len(parameters(x)), f))
     for f, text in everything.items():
         t = cppscan.blank(text.replace("\r\n", "\n"))
         for name in names:
             short = name.split("::")[-1]
+            cls = name.rpartition("::")[0]
+            classes = {cls} | {c for c, _, _ in others[short]}
             rx = r"(?<![\w:])(?:%s)\s*\(" % ("|".join({re.escape(name), re.escape(short)} if f in texts else {re.escape(name)}))
             for m in re.finditer(rx, t):
                 args, line = pieces(t, m.end()), t.count("\n", 0, m.start()) + 1
-                if len([a for a in args if a != "void"]) not in fits[name]:
+                count = len([a for a in args if a != "void"])
+                if count not in fits[name] and others[short]:
+                    whose = packed.owner(t, m.end() - len(re.search(r"%s\s*\($" % re.escape(short), t[:m.end()]).group()), False, classes, splits.grep)
+                    # a static function of this file, or of another class; if it is not said, the number of arguments tells
+                    if whose is not None and whose != cls or whose is None and any(n == count and (c or g == f) for c, n, g in others[short]):
+                        continue
+                if count not in fits[name]:
                     bad.append("%s:%d: %s is still called with %d arguments" % (f, line, name, len(args)))
                 if re.match(r"\s*(const\s*)?\{", t[randoms.closing(t, m.end()):]):
                     continue  # its own definition, where "=" is a default

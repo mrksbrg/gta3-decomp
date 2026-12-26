@@ -828,9 +828,15 @@ class Graph:
             if values[0] != ("{" if order is None else "(") or end_of(values, 0) != len(values) - 1 or order is not None and g[0] != t[0]:
                 continue
             values = split(values[1:-1], ",")
-            if len(values) != len(own) or not all(v and packed.only_value(" ".join(x.split("#")[0] if local(x) else x for x in v)) for v in values):
+            if len(values) == len(own) and order is not None:
+                values = [values[order.index(i)] for i in range(len(own))]
+            said = [" ".join(x.split("#")[0] if local(x) else x for x in v) for v in values]
+            quoted = [packed.plain_text(v, c) for v, (c, _) in zip(said, own)]
+            if len(values) != len(own) or not all(q or v and packed.only_value(v) for v, q in zip(said, quoted)):
                 raise Unreadable("%s is not given plain values for each field of %s" % (h.name, t[0]))
-            values = values if order is None else [values[order.index(i)] for i in range(len(own))]
+            inside = " ".join(x.split("#")[0] if local(x) else x for x in flat(h.body) if x[:1] != '"')
+            if any(q and packed.handled_oddly(inside, n) for q, (_, n) in zip(quoted, own)):
+                raise Unreadable("%s compares or casts a text of %s" % (h.name, t[0]))
             names_ = collections.OrderedDict((n, "%s_%s#%d" % (p.split("#")[0], n, next(self.number))) for _, n in own)
             kinds = [" ".join(SAME.get(x, x) for x in TOKEN.findall(c) if x not in ("const", "struct", "class", "enum")) for c, _ in own]
             types = {x: v for x, v in h.types.items() if x != p}
