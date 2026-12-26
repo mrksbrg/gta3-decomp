@@ -345,6 +345,7 @@ public:
 	int8 IsNumberGreaterThanFloatVar();
 	int8 IsFloatVarGreaterThanFloatVar();
 	int8 IsNumberGreaterOrEqualToIntVar();
+	int8 IsIntVarEqualToNumber();
 	int8 ProcessCommands100To199(int32);
 	int8 ProcessCommands200To299(int32);
 	int8 ProcessCommands300To399(int32);
