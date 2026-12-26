@@ -625,4 +625,4 @@ lap2-623,src/peds/PedSetObjective.cpp,smell smell overloads of CPed::SetObjectiv
 lap2-624,src/vehicles/CarGen.cpp,smell smell CCarGenerator::Process has a complex condition,2026-12-26 14:51,d79d887383,8.72,1,2026-12-26 14:52,0cd6813ddc,9.13,kept
 lap2-625,src/renderer/FluffScrollBar.cpp,"smell smell CScrollBar::Update is a large, deeply nested method",2026-12-26 14:53,3c6ba2060b,6.55,4,2026-12-26 14:55,cd9867ebbb,7.16,kept
 lap2-626,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed is a deeply nested method with complex conditions,2026-12-26 14:56,97e8ffc1bb,8.54,3,2026-12-26 14:58,d67fb0c5da,8.75,kept
-lap2-627,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is a large method with many decisions,2026-12-26 15:00,a3db9f11b3,7.14,,,,,open
+lap2-627,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is a large method with many decisions,2026-12-26 15:00,a3db9f11b3,7.14,4,2026-12-26 15:03,79526382dd,7.24,kept
