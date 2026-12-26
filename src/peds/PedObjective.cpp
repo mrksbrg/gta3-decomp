@@ -672,6 +672,19 @@ GoToCharIfAny(CPed *ped, const CVector &distWithTarget)
 	}
 }
 
+static bool
+HuntsByCarIfAnyTarget(CPed *ped, const CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		if (HuntsByCar(ped, distWithTarget))
+			return true;
+	} else {
+		ped->ClearLookFlag();
+		ped->bObjectiveCompleted = true;
+	}
+	return false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -728,13 +741,8 @@ CPed::ProcessObjective(void)
 			break;
 		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
 		{
-			if (m_pedInObjective) {
-				if (HuntsByCar(this, distWithTarget))
-					break;
-			} else {
-				ClearLookFlag();
-				bObjectiveCompleted = true;
-			}
+			if (HuntsByCarIfAnyTarget(this, distWithTarget))
+				break;
 		}
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
 			if (!KillOnFoot(distWithTarget))
