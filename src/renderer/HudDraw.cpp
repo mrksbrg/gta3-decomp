@@ -1337,15 +1337,21 @@ DrawScriptTexts(void)
 	}
 }
 
-static void
-DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
+static bool
+AimsMachineGun(int32 Mode)
 {
-	if (Mode == CCam::MODE_M16_1STPERSON
+	return Mode == CCam::MODE_M16_1STPERSON
 #ifdef GTA_PC
 		|| Mode == CCam::MODE_M16_1STPERSON_RUNABOUT
 		|| Mode == CCam::MODE_HELICANNON_1STPERSON
 #endif
-		)
+		;
+}
+
+static void
+DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
+{
+	if (AimsMachineGun(Mode))
 	{
 		DrawM16Sight(rect);
 	}
