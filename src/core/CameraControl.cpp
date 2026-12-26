@@ -806,6 +806,30 @@ CheckDisabledGarageCam(CCamera *cam, bool &disableGarageCam)
 	}
 }
 
+static void
+StartTransitionIfAllowed(CCamera *cam, int16 ReqMode)
+{
+	bool startTransition = true;
+
+	if(ReqMode == CCam::MODE_FIGHT_CAM || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FIGHT_CAM)
+		startTransition = false;
+	if(ReqMode == CCam::MODE_FOLLOWPED && cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FIGHT_CAM)
+		startTransition = false;
+
+#ifndef PS2_CAM_TRANSITION
+	// done in Process on PS2
+	WaitIfPlayerIsTooFar(cam, ReqMode);
+#endif
+	if(cam->m_bWaitForInterpolToFinish)
+		startTransition = false;
+
+	if(startTransition){
+		cam->StartTransitionWhenNotFinishedInter(ReqMode);
+		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1346,25 +1370,7 @@ CCamera::CamControl(void)
 		if(MaySwitchModeAtOnce(this, ReqMode, switchByJumpCut)){
 			SwitchToMode(this, ReqMode, switchByJumpCut);
 		}else if(m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode){
-			bool startTransition = true;
-
-			if(ReqMode == CCam::MODE_FIGHT_CAM || Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM)
-				startTransition = false;
-			if(ReqMode == CCam::MODE_FOLLOWPED && Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM)
-				startTransition = false;
-
-#ifndef PS2_CAM_TRANSITION
-			// done in Process on PS2
-			WaitIfPlayerIsTooFar(this, ReqMode);
-#endif
-			if(m_bWaitForInterpolToFinish)
-				startTransition = false;
-
-			if(startTransition){
-				StartTransitionWhenNotFinishedInter(ReqMode);
-				pTargetEntity->RegisterReference(&pTargetEntity);
-				Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-			}
+			StartTransitionIfAllowed(this, ReqMode);
 		}else if(HasFixedCameraNewTarget(this, ReqMode)){
 #ifdef PS2_CAM_TRANSITION
 			StartTransitionWhenNotFinishedInter(ReqMode);
