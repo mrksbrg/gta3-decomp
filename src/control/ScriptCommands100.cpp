@@ -77,15 +77,6 @@ int8 CRunningScript::GetCarCoordinates()
 	return 0;
 }
 
-int8 CRunningScript::SetCarDrivingStyle()
-{
-	CollectParameters(&m_nIp, 2);
-	CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(car);
-	car->AutoPilot.m_nDrivingStyle = (uint8)ScriptParams[1];
-	return 0;
-}
-
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -781,7 +772,13 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CAR_DRIVING_STYLE:
-		return SetCarDrivingStyle();
+	{
+		CollectParameters(&m_nIp, 2);
+		CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+		script_assert(car);
+		car->AutoPilot.m_nDrivingStyle = (uint8)ScriptParams[1];
+		return 0;
+	}
 	case COMMAND_SET_CAR_MISSION:
 	{
 		CollectParameters(&m_nIp, 2);
