@@ -82,11 +82,10 @@ CWorld::SetPedsOnFire(const FireRange &range, CEntity *reason)
 }
 
 void
-CWorld::TriggerExplosion(const CVector &position, float fRadius, float fPower, CEntity *pCreator,
-                         bool bProcessVehicleBombTimer)
+CWorld::TriggerExplosion(const CVector &position, const Blast &blast)
 {
-	CVector2D vecStartPos(position.x - fRadius, position.y - fRadius);
-	CVector2D vecEndPos(position.x + fRadius, position.y + fRadius);
+	CVector2D vecStartPos(position.x - blast.fRadius, position.y - blast.fRadius);
+	CVector2D vecEndPos(position.x + blast.fRadius, position.y + blast.fRadius);
 	const int32 nStartX = Max(GetSectorIndexX(vecStartPos.x), 0);
 	const int32 nStartY = Max(GetSectorIndexY(vecStartPos.y), 0);
 	const int32 nEndX = Min(GetSectorIndexX(vecEndPos.x), NUMSECTORS_X - 1);
@@ -95,11 +94,11 @@ CWorld::TriggerExplosion(const CVector &position, float fRadius, float fPower, C
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
 			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], position,
-			                           { fRadius, fPower, pCreator, bProcessVehicleBombTimer });
+			                           { blast.fRadius, blast.fPower, blast.pCreator, blast.bProcessVehicleBombTimer });
 			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_PEDS], position,
-			                           { fRadius, fPower, pCreator, bProcessVehicleBombTimer });
+			                           { blast.fRadius, blast.fPower, blast.pCreator, blast.bProcessVehicleBombTimer });
 			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], position,
-			                           { fRadius, fPower, pCreator, bProcessVehicleBombTimer });
+			                           { blast.fRadius, blast.fPower, blast.pCreator, blast.bProcessVehicleBombTimer });
 		}
 	}
 }

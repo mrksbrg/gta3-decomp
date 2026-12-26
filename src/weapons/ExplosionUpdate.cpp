@@ -75,7 +75,7 @@ CExplosion::HurtSurroundings()
 {
 	m_nParticlesExpireTime = 0;
 	if (m_fPower != 0.0f)
-		CWorld::TriggerExplosion(m_vecPosition, m_fRadius, m_fPower, m_pCreatorEntity, (m_ExplosionType == EXPLOSION_ROCKET || m_ExplosionType == EXPLOSION_CAR_QUICK || m_ExplosionType == EXPLOSION_MINE || m_ExplosionType == EXPLOSION_BARREL || m_ExplosionType == EXPLOSION_TANK_GRENADE || m_ExplosionType == EXPLOSION_HELI_BOMB));
+		CWorld::TriggerExplosion(m_vecPosition, { m_fRadius, m_fPower, m_pCreatorEntity, (m_ExplosionType == EXPLOSION_ROCKET || m_ExplosionType == EXPLOSION_CAR_QUICK || m_ExplosionType == EXPLOSION_MINE || m_ExplosionType == EXPLOSION_BARREL || m_ExplosionType == EXPLOSION_TANK_GRENADE || m_ExplosionType == EXPLOSION_HELI_BOMB) });
 }
 
 static void

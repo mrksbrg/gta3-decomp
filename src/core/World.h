@@ -165,7 +165,7 @@ public:
 	static void RepositionOneObject(CEntity* pEntity);
 	static void RemoveStaticObjects();
 	static void Process();
-	static void TriggerExplosion(const CVector& position, float fRadius, float fPower, CEntity* pCreator, bool bProcessVehicleBombTimer);
+	static void TriggerExplosion(const CVector& position, const Blast &blast);
 	static void TriggerExplosionSectorList(CPtrList& list, const CVector& position, const Blast &blast);
 	static void UseDetonator(CEntity *pEntity);
 };
