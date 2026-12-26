@@ -70,6 +70,13 @@ IsSmokeOrDustParticle(tParticleType type)
 		|| type == PARTICLE_EXHAUST_FUMES
 		|| type == PARTICLE_CARCOLLISION_DUST;
 }
+
+static bool
+MustSkipSmokeOrDust(tParticleType type)
+{
+	return IsSmokeOrDustParticle(type)
+		&& nParticleCreationInterval & CTimer::GetFrameCounter();
+}
 #endif
 
 static bool
@@ -287,8 +294,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		return NULL;
 
 #ifdef PC_PARTICLE
-	if ( IsSmokeOrDustParticle(type)
-		&& nParticleCreationInterval & CTimer::GetFrameCounter() )
+	if ( MustSkipSmokeOrDust(type) )
 	{
 		return nil;
 	}
