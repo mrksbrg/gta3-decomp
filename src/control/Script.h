@@ -402,6 +402,7 @@ public:
 	int8 CharLookAtCharAlways();
 	int8 LoadSpecialCharacter();
 	int8 CheckPlayerTouchingObjectOnFoot();
+	int8 CheckCharTouchingObjectOnFoot();
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();

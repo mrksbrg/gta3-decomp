@@ -255,6 +255,17 @@ int8 CRunningScript::CheckPlayerTouchingObjectOnFoot()
 	return 0;
 }
 
+int8 CRunningScript::CheckCharTouchingObjectOnFoot()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
+	bool isTouching = IsCharTouchingObjectOnFoot(pPed, pObject);
+	UpdateCompareFlag(isTouching);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -685,15 +696,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_IS_PLAYER_TOUCHING_OBJECT_ON_FOOT:
 		return CheckPlayerTouchingObjectOnFoot();
 	case COMMAND_IS_CHAR_TOUCHING_OBJECT_ON_FOOT:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
-		bool isTouching = IsCharTouchingObjectOnFoot(pPed, pObject);
-		UpdateCompareFlag(isTouching);
-		return 0;
-	}
+		return CheckCharTouchingObjectOnFoot();
 	case COMMAND_LOAD_SPECIAL_CHARACTER:
 		return LoadSpecialCharacter();
 	case COMMAND_HAS_SPECIAL_CHARACTER_LOADED:
