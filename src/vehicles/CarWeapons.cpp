@@ -239,15 +239,21 @@ FindSideLookedAtWithPad(bool &lookingLeft, bool &lookingRight)
 }
 
 static void
+FindSideCameraLooksAt(bool &lookingLeft, bool &lookingRight)
+{
+	if(TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
+		lookingLeft = true;
+	if(TheCamera.Cams[TheCamera.ActiveCam].LookingRight)
+		lookingRight = true;
+}
+
+static void
 FindSideLookedAt(bool &lookingLeft, bool &lookingRight)
 {
 	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN){
 		FindSideLookedAtWithPad(lookingLeft, lookingRight);
 	}else{
-		if(TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
-			lookingLeft = true;
-		if(TheCamera.Cams[TheCamera.ActiveCam].LookingRight)
-			lookingRight = true;
+		FindSideCameraLooksAt(lookingLeft, lookingRight);
 	}
 }
 
