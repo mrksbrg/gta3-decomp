@@ -298,6 +298,15 @@ SetLightBreakSound(cAudioManager *audio, uint8 &Vol, float &maxDist)
 	Vol = audio->m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
 }
 
+static void
+AdjustJumpForToyCar(cAudioManager *audio, cVehicleParams &params, uint8 &Vol)
+{
+	if (params.m_nIndex == RCBANDIT) {
+		audio->m_sQueueSample.m_nFrequency <<= 1;
+		Vol >>= 1;
+	}
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -437,10 +446,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nCounter = TakeCounterAndAdvance(iWheelIndex, 82, 85);
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_TYRE_BUMP);
 			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
-			if (params.m_nIndex == RCBANDIT) {
-				m_sQueueSample.m_nFrequency <<= 1;
-				Vol >>= 1;
-			}
+			AdjustJumpForToyCar(this, params, Vol);
 			SetPriorityAndRange(this, 6, 2.0f, VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
 			break;
 		}
