@@ -662,6 +662,16 @@ WalkInFormation(CPed *ped, const CVector &carOrOurPos, CVector &distWithTarget)
 	}
 }
 
+static void
+GoToCharIfAny(CPed *ped, const CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		GoToChar(ped, distWithTarget);
+	} else {
+		ped->SetObjective(OBJECTIVE_NONE);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -738,11 +748,7 @@ CPed::ProcessObjective(void)
 		}
 		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
 		{
-			if (m_pedInObjective) {
-				GoToChar(this, distWithTarget);
-			} else {
-				SetObjective(OBJECTIVE_NONE);
-			}
+			GoToCharIfAny(this, distWithTarget);
 			break;
 		}
 		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
