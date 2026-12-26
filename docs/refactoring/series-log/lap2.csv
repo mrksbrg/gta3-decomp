@@ -567,4 +567,4 @@ lap2-565,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoo
 lap2-566,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 07:50,237ae6059b,9.38,3,2026-12-26 07:52,2b3f0702ce,10.0,kept
 lap2-567,src/peds/PedCarDoor.cpp,smell smell CPed::GetNearestDoor is a complex method,2026-12-26 07:58,0fdc628ae3,9.24,1,2026-12-26 07:59,5c9a883f8d,9.53,kept
 lap2-568,src/peds/PedHitByCar.cpp,smell smell CPed::KillPedWithCar is a complex method,2026-12-26 07:59,4305c0e029,8.19,1,2026-12-26 08:00,d759586d89,9.09,kept
-lap2-569,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a large method,2026-12-26 08:01,f37e45e3d1,7.48,,,,,open
+lap2-569,src/weapons/WeaponImpact.cpp,smell smell CWeapon::DoBulletImpact is a large method,2026-12-26 08:01,f37e45e3d1,7.48,2,2026-12-26 08:02,f963e2b160,7.5,kept
