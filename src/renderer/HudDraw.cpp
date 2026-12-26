@@ -1396,6 +1396,19 @@ IsPagerShown(void)
 	return CHud::m_PagerMessage[0] || PagerOn == 2;
 }
 
+#ifdef GTA_PC
+static void
+DrawSightOfMouse(CRect &rect, int32 WeaponType)
+{
+	float f3rdX = SCREEN_WIDTH * TheCamera.m_f3rdPersonCHairMultX;
+	float f3rdY = SCREEN_HEIGHT * TheCamera.m_f3rdPersonCHairMultY;
+#ifdef ASPECT_RATIO_SCALE
+	f3rdY -= SCREEN_SCALE_Y(2.0f);
+#endif
+	DrawSightForWeapon(rect, f3rdX, f3rdY, WeaponType);
+}
+#endif
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1442,12 +1455,7 @@ void CHud::Draw()
 			CRect rect;
 #ifdef GTA_PC
 			if (DrawCrossHairPC && TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam()) {
-				float f3rdX = SCREEN_WIDTH * TheCamera.m_f3rdPersonCHairMultX;
-				float f3rdY = SCREEN_HEIGHT * TheCamera.m_f3rdPersonCHairMultY;
-#ifdef ASPECT_RATIO_SCALE
-				f3rdY -= SCREEN_SCALE_Y(2.0f);
-#endif
-				DrawSightForWeapon(rect, f3rdX, f3rdY, WeaponType);
+				DrawSightOfMouse(rect, WeaponType);
 			}
 			else
 #endif
