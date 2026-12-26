@@ -71,6 +71,18 @@ enum
 };
 
 
+struct CMarkerLook
+{
+	float size;
+	uint8 r;
+	uint8 g;
+	uint8 b;
+	uint8 a;
+	uint16 pulsePeriod;
+	float pulseFraction;
+	int16 rotateRate;
+};
+
 class C3dMarker
 {
 public:
@@ -90,7 +102,7 @@ public:
 	float m_fBrightness;
 	float m_fCameraRange;
 
-	bool AddMarker(uint32 identifier, uint16 type, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate);
+	bool AddMarker(uint32 identifier, uint16 type, const CMarkerLook &look);
 	void DeleteMarkerObject();
 	void Render();
 };
