@@ -187,6 +187,22 @@ ShowReversingLights(CAutomobile *car, const CVector &lightL, const CVector &ligh
 		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_FRONT);
 }
 
+static void
+ShowBrakeLights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 14, 120, 0, 0, 255,
+			lightL, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 15, 120, 0, 0, 255,
+			lightR, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	RegisterBrightTailLights(car, lightL, lightR);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -781,17 +797,7 @@ CAutomobile::PreRender(void)
 					ShowReversingLights(this, lightL, lightR);
 				}else{
 					// braking
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 14, 120, 0, 0, 255,
-							lightL, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-					if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 15, 120, 0, 0, 255,
-							lightR, 1.2f, 50.0f*TheCamera.LODDistMultiplier,
-							CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-					RegisterBrightTailLights(this, lightL, lightR);
+					ShowBrakeLights(this, lightL, lightR);
 				}
 			}else{
 				MoveTailLights(this, lightL, lightR);
