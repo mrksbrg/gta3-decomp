@@ -339,6 +339,7 @@ public:
 	int8 MultIntVarByVal();
 	int8 MultFloatVarByVal();
 	int8 DivIntVarByVal();
+	int8 DivFloatVarByVal();
 	int8 ProcessCommands100To199(int32);
 	int8 ProcessCommands200To299(int32);
 	int8 ProcessCommands300To399(int32);
