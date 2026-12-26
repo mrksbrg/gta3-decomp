@@ -355,25 +355,23 @@ int16 CPad::GetBrake(void)
 	return 0;
 }
 
-bool CPad::GetExitVehicle(void)
+static bool
+IsExitButton(int16 mode, bool triangle, bool leftShoulder)
 {
-	if ( ArePlayerControlsDisabled() )
-		return false;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 1:
 		case 3:
 		{
-			return !!NewState.Triangle;
+			return triangle;
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!NewState.LeftShoulder1;
+			return leftShoulder;
 
 			break;
 		}
@@ -382,31 +380,20 @@ bool CPad::GetExitVehicle(void)
 	return false;
 }
 
+bool CPad::GetExitVehicle(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return false;
+
+	return IsExitButton(CURMODE, !!NewState.Triangle, !!NewState.LeftShoulder1);
+}
+
 bool CPad::ExitVehicleJustDown(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return IsJustDown(NewState.Triangle, OldState.Triangle);
-
-			break;
-		}
-
-		case 2:
-		{
-			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
-
-			break;
-		}
-	}
-
-	return false;
+	return IsExitButton(CURMODE, IsJustDown(NewState.Triangle, OldState.Triangle), IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1));
 }
 
 int16 CPad::GetAccelerate(void)
