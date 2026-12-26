@@ -684,3 +684,4 @@ lap2-682,src/peds/PlayerTarget.cpp,smell smell functions that weigh a target tak
 lap2-683,src/control/PathLinks.cpp,smell smell functions that link nodes take five or more arguments,2026-12-26 20:29,e24d48fa56,9.24,0,2026-12-26 20:29,44a0c78bef,9.24,undone
 lap2-684,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 20:30,e3ff9b2b51,7.94,0,2026-12-26 20:31,08494f817c,7.94,undone
 lap2-685,src/core/CamLook.cpp,smell smell looking to the left and to the right is the same code twice,2026-12-26 21:01,79870722ab,9.38,1,2026-12-26 21:02,996f7135af,9.38,undone
+lap2-686,src/core/StreamingSectors.cpp,smell smell the place and the bounds of what is streamed are six arguments,2026-12-26 21:03,1bd198144f,9.09,,,,,open
