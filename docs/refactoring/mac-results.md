@@ -1,5 +1,7 @@
 # Results of the Windows checks of lane mac
 
+**LEAVE THESE CALLS ALONE** until the work is in master (2026-12-26 18:55): lane lap2 packs the arguments of these functions into structs, on top of campaign/mac-05 at d4260dfec: `StoreNodeInfoPed`, `StoreNodeInfoCar`, `SetLinksBridgeLights`, the area functions of `ThePaths` (`SwitchRoadsOffInArea`, `SwitchRoadsInAngledArea` and the like), the functions of `PathNodes.cpp`, `DoPathSearch`, and the calls of the `BulletSniper` and `Explosion` functions in the script files. Everything else in those files stays yours.
+
 **Leave the call of `FindParametersForTarget` in `CraneUpdate.cpp` alone** until `56aaa938c` of lane lap2 is in master. A new call needs its first three arguments in braces after that merge.
 
 **RELAXED RULE, IN FORCE** since campaign/win-01 7012b2087 (2026-12-26): a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is right. PLAYBOOK, *Not proven*.
