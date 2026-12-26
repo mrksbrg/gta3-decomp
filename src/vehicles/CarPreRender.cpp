@@ -580,6 +580,21 @@ RollOnWheel(CAutomobile *car, int i, float fwdSpeed, int drawParticles)
 		LeaveSkidmark(car, i);
 }
 
+static void
+FindDirectionOfSmoke(CAutomobile *car, float fwdSpeed, CVector &dir)
+{
+	if(fwdSpeed < 10.0f){
+		CVector steerFwd(-Sin(car->m_fSteerAngle), Cos(car->m_fSteerAngle), 0.0f);
+		steerFwd = Multiply3x3(car->GetMatrix(), steerFwd);
+		float r = CGeneral::GetRandomNumberInRange(-0.06f, -0.03f);
+		dir.x = steerFwd.x * r;
+		dir.y = steerFwd.y * r;
+	}else{
+		dir.x = car->m_vecMoveSpeed.x;
+		dir.y = car->m_vecMoveSpeed.y;
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -726,16 +741,8 @@ CAutomobile::PreRender(void)
 
 		if(exhaustPos != CVector(0.0f, 0.0f, 0.0f)){
 			dir.z = 0.0f;
-			if(fwdSpeed < 10.0f){
-				CVector steerFwd(-Sin(m_fSteerAngle), Cos(m_fSteerAngle), 0.0f);
-				steerFwd = Multiply3x3(GetMatrix(), steerFwd);
-				float r = CGeneral::GetRandomNumberInRange(-0.06f, -0.03f);
-				dir.x = steerFwd.x * r;
-				dir.y = steerFwd.y * r;
-			}else{
-				dir.x = m_vecMoveSpeed.x;
-				dir.y = m_vecMoveSpeed.y;
-			}
+			FindDirectionOfSmoke(this, fwdSpeed, dir);
+
 
 			bool dblExhaust = false;
 			pos1 = GetMatrix() * exhaustPos;
