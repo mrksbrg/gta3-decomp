@@ -480,6 +480,16 @@ IsHardToKnockDown(CPed *ped, bool isMissionChar)
 	return ped->m_pedStats->m_defendWeakness <= 1.5f || isMissionChar;
 }
 
+static bool
+KeepsStanding(CPed *ped, CPed *collideWith, bool heIsMissionChar)
+{
+	return IsHardToKnockDown(collideWith, heIsMissionChar)
+#ifdef VC_PED_PORTS
+		|| ped->m_pedStats->m_defendWeakness <= collideWith->m_pedStats->m_defendWeakness
+#endif
+		;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -534,11 +544,7 @@ CPed::CollideWithPed(CPed *collideWith)
 					TurnAwayOrPunch(this, collideWith, posDiff, heIsMissionChar);
 				}
 			}
-		} else if (IsHardToKnockDown(collideWith, heIsMissionChar)
-#ifdef VC_PED_PORTS
-		|| m_pedStats->m_defendWeakness <= collideWith->m_pedStats->m_defendWeakness
-#endif
-		) {
+		} else if (KeepsStanding(this, collideWith, heIsMissionChar)) {
 			PushStrongPed(this, collideWith, posDiff, heLooksToUs);
 		} else {
 			KnockDownWeakPed(this, collideWith, posDiff, heLooksToUs);
