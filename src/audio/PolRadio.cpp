@@ -324,14 +324,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 {
 	int16 audioZone;
 	CZone *zone;
-	float rangeX;
-	float rangeY;
-	float halfX;
-	float halfY;
-	float quarterX;
-	float quarterY;
 	uint32 sample;
-	bool8 processed = FALSE;
 	CVector vec = CVector(x, y, z);
 
 	if (!m_bIsInitialised) return;
@@ -357,27 +350,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 			m_sPoliceRadioQueue.Add(SFX_NORTH);
 			m_sPoliceRadioQueue.Add(SFX_EAST);
 		} else {
-			rangeX = zone->maxx - zone->minx;
-			rangeY = zone->maxy - zone->miny;
-			halfX = 0.5f * rangeX + zone->minx;
-			halfY = 0.5f * rangeY + zone->miny;
-			quarterX = 0.25f * rangeX;
-			quarterY = 0.25f * rangeY;
-
-			if (vec.y > halfY + quarterY) {
-				m_sPoliceRadioQueue.Add(SFX_NORTH);
-				processed = TRUE;
-			} else if (vec.y < halfY - quarterY) {
-				m_sPoliceRadioQueue.Add(SFX_SOUTH);
-				processed = TRUE;
-			}
-
-			if (vec.x > halfX + quarterX)
-				m_sPoliceRadioQueue.Add(SFX_EAST);
-			else if (vec.x < halfX - quarterX)
-				m_sPoliceRadioQueue.Add(SFX_WEST);
-			else if (!processed)
-				m_sPoliceRadioQueue.Add(SFX_CENTRAL);
+			AddPlaceInZone(this, zone, vec);
 		}
 		m_sPoliceRadioQueue.Add(sample);
 		m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
