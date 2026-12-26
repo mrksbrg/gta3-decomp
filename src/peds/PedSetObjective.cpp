@@ -135,6 +135,21 @@ IsAlreadyGoingTo(CPed *ped, const CVector &dest, float safeDist)
 	return ped->m_nextRoutePointPos == dest && ped->m_distanceToCountSeekDone == safeDist;
 }
 
+static bool
+HasSameDestinationAndDistance(CPed *ped, eObjective newObj, const CVector &dest, float safeDist)
+{
+	if (ped->m_objective == newObj) {
+		if (LeadsToArea(newObj)) {
+			if (IsAlreadyGoingTo(ped, dest, safeDist))
+				return true;
+		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
+			if (ped->m_vecSeekPosEx == dest && ped->m_distanceToCountSeekDoneEx == safeDist)
+				return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 {
@@ -145,15 +160,8 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 		return;
 
 	SetObjectiveTimer(0);
-	if (m_objective == newObj) {
-		if (LeadsToArea(newObj)) {
-			if (IsAlreadyGoingTo(this, dest, safeDist))
-				return;
-		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
-			if (m_vecSeekPosEx == dest && m_distanceToCountSeekDoneEx == safeDist)
-				return;
-		}
-	}
+	if (HasSameDestinationAndDistance(this, newObj, dest, safeDist))
+		return;
 
 #ifdef VC_PED_PORTS
 	ClearPointGunAt();
