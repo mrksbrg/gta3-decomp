@@ -431,11 +431,17 @@ IsSentByMission(const CPed *ped, const bool &isMissionChar)
 	return isMissionChar && (ped->m_nPedState == PED_SEEK_POS || ped->m_nPedState == PED_SEEK_ENTITY);
 }
 
+static bool
+WalksByItself(CPed *collideWith)
+{
+	return collideWith->m_nMoveState != PEDMOVE_STILL
+		&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled());
+}
+
 static void
 PassOnMission(CPed *ped, CPed *collideWith, int &waitTime)
 {
-	if (collideWith->m_nMoveState != PEDMOVE_STILL
-		&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled())) {
+	if (WalksByItself(collideWith)) {
 		float seekPosDist = (ped->GetPosition() - ped->m_vecSeekPos).MagnitudeSqr2D();
 		LetNearestCrossFirst(ped, collideWith, seekPosDist, waitTime);
 	} else if (collideWith->m_nMoveState == PEDMOVE_STILL) {
@@ -443,16 +449,22 @@ PassOnMission(CPed *ped, CPed *collideWith, int &waitTime)
 	}
 }
 
+static bool
+TurnsAwayPeacefully(CPed *ped, CPed *collideWith)
+{
+	return collideWith->m_pedStats->m_fear <= 100 - ped->m_pedStats->m_temper
+#ifdef VC_PED_PORTS
+		|| collideWith->IsPlayer() || CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer
+#endif						
+		;
+}
+
 static void
 TurnAwayOrPunch(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heIsMissionChar)
 {
 	if (ped->m_pedStats != collideWith->m_pedStats) {
 
-		if (collideWith->m_pedStats->m_fear <= 100 - ped->m_pedStats->m_temper
-#ifdef VC_PED_PORTS
-			|| collideWith->IsPlayer() || CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer
-#endif						
-			) {
+		if (TurnsAwayPeacefully(ped, collideWith)) {
 
 			TurnAwayFromPed(ped, collideWith, posDiff);
 		} else {
@@ -468,13 +480,125 @@ TurnAwayOrPunch(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heIsM
 	}
 }
 
+static bool
+IsHardToKnockDown(CPed *ped, bool isMissionChar)
+{
+	return ped->m_pedStats->m_defendWeakness <= 1.5f || isMissionChar;
+}
+
+static bool
+KeepsStanding(CPed *ped, CPed *collideWith, bool heIsMissionChar)
+{
+	return IsHardToKnockDown(collideWith, heIsMissionChar)
+#ifdef VC_PED_PORTS
+		|| ped->m_pedStats->m_defendWeakness <= collideWith->m_pedStats->m_defendWeakness
+#endif
+		;
+}
+
+static bool
+LetsOtherPass(CPed *ped, CPed *collideWith, bool heIsMissionChar, bool weAreMissionChar)
+{
+	return CanLetOtherPass(ped, heIsMissionChar, weAreMissionChar)
+#ifdef VC_PED_PORTS
+		|| ped->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && ped->m_pedInObjective == collideWith
+		|| collideWith->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && collideWith->m_pedInObjective == ped
+#endif			
+		;
+}
+
+#ifndef VC_PED_PORTS
+static bool
+HasReachedItsPed(CPed *ped, CPed *collideWith)
+{
+	return ped->m_pedInObjective && collideWith == ped->m_pedInObjective;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+HasReachedItsPedOrRival(CPed *ped, CPed *collideWith)
+{
+	return ped->m_pedInObjective && (collideWith == ped->m_pedInObjective || collideWith->m_pedInObjective == ped->m_pedInObjective);
+}
+#endif
+
+static void
+PassOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar, int &waitTime)
+{
+	if (IsSentByMission(ped, weAreMissionChar)) {
+		PassOnMission(ped, collideWith, waitTime);
+	} else {
+		WalkAroundOrStepAside(ped, collideWith, weAreMissionChar);
+	}
+}
+
+static void
+GiveWayOrGoAround(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heIsMissionChar)
+{
+	int waitTime = 0;
+
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer) {
+
+		if (GivesWayTo(collideWith, weAreMissionChar, heIsMissionChar)) {
+
+			PassOrStepAside(ped, collideWith, weAreMissionChar, waitTime);
+		} else {
+			GoAroundOrAttack(ped, collideWith, weAreMissionChar);
+			ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(250, 450);
+		}
+	}
+}
+
+// Two peds that bump into each other: who belongs to a mission, and who looks at the other one
+struct PedMeeting
+{
+	bool weAreMissionChar;
+	bool heIsMissionChar;
+	bool weDontLookToHim;
+	bool heLooksToUs;
+};
+
+static void
+MakeRoomOrTurnAway(CPed *ped, CPed *collideWith, const CVector &posDiff, const PedMeeting &meeting)
+{
+#ifdef VC_PED_PORTS
+	if (HasReachedItsPedOrRival(ped, collideWith) && CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer) {
+#else
+	if (HasReachedItsPed(ped, collideWith) && CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer) {
+#endif
+		MakeRoomIfSeen(ped, collideWith, meeting.heLooksToUs);
+	} else if (meeting.weDontLookToHim && ped->IsPedInControl()) {
+
+		TurnAwayOrPunch(ped, collideWith, posDiff, meeting.heIsMissionChar);
+	}
+}
+
+static void
+BumpWhileWalking(CPed *ped, CPed *collideWith, const CVector &posDiff, const PedMeeting &meeting)
+{
+	if (IsSlowEnoughToGiveWay(ped)
+		&& LetsOtherPass(ped, collideWith, meeting.heIsMissionChar, meeting.weAreMissionChar)) {
+
+		if (IsToldToGoToPed(ped)) {
+
+			GiveWayOrGoAround(ped, collideWith, meeting.weAreMissionChar, meeting.heIsMissionChar);
+		} else {
+			MakeRoomOrTurnAway(ped, collideWith, posDiff, meeting);
+		}
+	} else if (KeepsStanding(ped, collideWith, meeting.heIsMissionChar)) {
+		PushStrongPed(ped, collideWith, posDiff, meeting.heLooksToUs);
+	} else {
+		KnockDownWeakPed(ped, collideWith, posDiff, meeting.heLooksToUs);
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
 	bool weAreMissionChar = CharCreatedBy == MISSION_CHAR;
 	bool heIsMissionChar = collideWith->CharCreatedBy == MISSION_CHAR;
 	CVector posDiff = collideWith->GetPosition() - GetPosition();
-	int waitTime = 0;
 
 	if (!weAreMissionChar && IsPlayerOnPhone(collideWith)) {
 		FleeFromPlayer(this, collideWith);
@@ -486,51 +610,7 @@ CPed::CollideWithPed(CPed *collideWith)
 
 	if (IsWalkingSomewhere(this)) {
 
-		if (IsSlowEnoughToGiveWay(this)
-			&& (CanLetOtherPass(this, heIsMissionChar, weAreMissionChar)
-#ifdef VC_PED_PORTS
-				|| m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && m_pedInObjective == collideWith
-				|| collideWith->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && collideWith->m_pedInObjective == this
-#endif			
-				)) {
-
-			if (IsToldToGoToPed(this)) {
-
-				if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
-
-					if (GivesWayTo(collideWith, weAreMissionChar, heIsMissionChar)) {
-
-						if (IsSentByMission(this, weAreMissionChar)) {
-							PassOnMission(this, collideWith, waitTime);
-						} else {
-							WalkAroundOrStepAside(this, collideWith, weAreMissionChar);
-						}
-					} else {
-						GoAroundOrAttack(this, collideWith, weAreMissionChar);
-						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(250, 450);
-					}
-				}
-			} else {
-#ifdef VC_PED_PORTS
-				if (m_pedInObjective && (collideWith == m_pedInObjective || collideWith->m_pedInObjective == m_pedInObjective) && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
-#else
-				if (m_pedInObjective && collideWith == m_pedInObjective && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
-#endif
-					MakeRoomIfSeen(this, collideWith, heLooksToUs);
-				} else if (weDontLookToHim && IsPedInControl()) {
-
-					TurnAwayOrPunch(this, collideWith, posDiff, heIsMissionChar);
-				}
-			}
-		} else if (collideWith->m_pedStats->m_defendWeakness <= 1.5f || heIsMissionChar
-#ifdef VC_PED_PORTS
-		|| m_pedStats->m_defendWeakness <= collideWith->m_pedStats->m_defendWeakness
-#endif
-		) {
-			PushStrongPed(this, collideWith, posDiff, heLooksToUs);
-		} else {
-			KnockDownWeakPed(this, collideWith, posDiff, heLooksToUs);
-		}
+		BumpWhileWalking(this, collideWith, posDiff, { weAreMissionChar, heIsMissionChar, weDontLookToHim, heLooksToUs });
 	} else {
 		if (!IsPedInControl())
 			return;

@@ -297,6 +297,22 @@ LeaveOnePane(uint32 &ysteps, uint32 &xsteps)
 	if ( xsteps > 1 ) xsteps = 1;
 }
 
+static float
+GetAtLeastOneStep(float len)
+{
+	float steps = len + 0.75f;
+	if ( steps < 1.0f ) steps = 1.0f;
+	return steps;
+}
+
+static uint32
+GetAtMostThreePanes(float steps)
+{
+	uint32 panes = (uint32)steps;
+	if ( panes > 3 ) panes = 3;
+	return panes;
+}
+
 void
 CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
 								float moveSpeed, bool cracked, bool explosion)
@@ -304,17 +320,13 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 	float upLen    = up.Magnitude();
 	float rightLen = right.Magnitude();
 
-	float upSteps = upLen + 0.75f;
-	if ( upSteps < 1.0f ) upSteps = 1.0f;
+	float upSteps = GetAtLeastOneStep(upLen);
 
-	float rightSteps = rightLen + 0.75f;
-	if ( rightSteps < 1.0f ) rightSteps = 1.0f;
+	float rightSteps = GetAtLeastOneStep(rightLen);
 
-	uint32 ysteps = (uint32)upSteps;
-	if ( ysteps > 3 ) ysteps = 3;
+	uint32 ysteps = GetAtMostThreePanes(upSteps);
 
-	uint32 xsteps = (uint32)rightSteps;
-	if ( xsteps > 3 ) xsteps = 3;
+	uint32 xsteps = GetAtMostThreePanes(rightSteps);
 
 	if ( explosion )
 		LeaveOnePane(ysteps, xsteps);

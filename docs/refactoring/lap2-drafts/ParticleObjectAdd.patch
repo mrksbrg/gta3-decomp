@@ -1,0 +1,118 @@
+# D: Steam rises from the ground, a wall or a fire at the same rate
+# D: A small and a big fire differ in how often they flare up
+--- a/src/objects/ParticleObjectAdd.cpp
++++ b/src/objects/ParticleObjectAdd.cpp
+@@ -55,6 +55,33 @@
+ 	pobj->m_nCreationChance  = creationChance;
+ }
+ 
++static void
++MakeSteam(CParticleObject *pobj)
++{
++	pobj->m_ParticleType     = PARTICLE_STEAM_NY;
++	pobj->m_nNumEffectCycles = 1;
++#ifdef PC_PARTICLE
++	pobj->m_nSkipFrames      = 3;
++#else
++	pobj->m_nSkipFrames      = 1;
++#endif
++	pobj->m_nCreationChance  = 8;
++}
++
++static void
++MakeFire(CParticleObject *pobj, int8 creationChance)
++{
++	pobj->m_ParticleType     = PARTICLE_FLAME;
++	pobj->m_nNumEffectCycles = 1;
++#ifdef PC_PARTICLE
++	pobj->m_nSkipFrames      = 2;
++#else
++	pobj->m_nSkipFrames      = 1;
++#endif
++	pobj->m_nCreationChance  = creationChance;
++	pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
++}
++
+ CParticleObject *
+ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
+ {
+@@ -95,14 +122,7 @@
+ 		{
+ 			case POBJECT_PAVEMENT_STEAM:
+ 			{
+-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
+-				pobj->m_nNumEffectCycles = 1;
+-#ifdef PC_PARTICLE
+-				pobj->m_nSkipFrames      = 3;
+-#else
+-				pobj->m_nSkipFrames      = 1;
+-#endif
+-				pobj->m_nCreationChance  = 8;
++				MakeSteam(pobj);
+ 				break;
+ 			}
+ 			
+@@ -115,14 +135,7 @@
+ 			
+ 			case POBJECT_WALL_STEAM:
+ 			{
+-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
+-				pobj->m_nNumEffectCycles = 1;
+-#ifdef PC_PARTICLE
+-				pobj->m_nSkipFrames      = 3;
+-#else
+-				pobj->m_nSkipFrames      = 1;
+-#endif
+-				pobj->m_nCreationChance  = 8;
++				MakeSteam(pobj);
+ 				break;
+ 			}
+ 			
+@@ -135,14 +148,7 @@
+ 			
+ 			case POBJECT_DARK_SMOKE:
+ 			{
+-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
+-				pobj->m_nNumEffectCycles = 1;
+-#ifdef PC_PARTICLE
+-				pobj->m_nSkipFrames      = 3;
+-#else
+-				pobj->m_nSkipFrames      = 1;
+-#endif
+-				pobj->m_nCreationChance  = 8;
++				MakeSteam(pobj);
+ 				pobj->m_Color            = CRGBA(16, 16, 16, 255);
+ 				break;
+ 			}
+@@ -189,29 +195,13 @@
+ 			
+ 			case POBJECT_SMALL_FIRE:
+ 			{
+-				pobj->m_ParticleType     = PARTICLE_FLAME;
+-				pobj->m_nNumEffectCycles = 1;
+-#ifdef PC_PARTICLE
+-				pobj->m_nSkipFrames      = 2;
+-#else
+-				pobj->m_nSkipFrames      = 1;
+-#endif
+-				pobj->m_nCreationChance  = 2;
+-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
++				MakeFire(pobj, 2);
+ 				break;
+ 			}
+ 			
+ 			case POBJECT_BIG_FIRE:
+ 			{
+-				pobj->m_ParticleType     = PARTICLE_FLAME;
+-				pobj->m_nNumEffectCycles = 1;
+-#ifdef PC_PARTICLE
+-				pobj->m_nSkipFrames      = 2;
+-#else
+-				pobj->m_nSkipFrames      = 1;
+-#endif
+-				pobj->m_nCreationChance  = 4;
+-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
++				MakeFire(pobj, 4);
+ 				break;
+ 			}
+ 			

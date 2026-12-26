@@ -95,23 +95,42 @@ UpdateScrollBarsAndTowerClocks()
 	}
 }
 
-void CMovingThings::Update()
+#ifndef SQUEEZE_PERFORMANCE
+static void
+UpdateFarThings(void)
 {
 	int16 i;
-#ifndef SQUEEZE_PERFORMANCE
 	const int TIME_SPAN = 64; // frames to process all aMovingThings
 
 	int block = CTimer::GetFrameCounter() % TIME_SPAN;
 
 	for (i = (block * NUMMOVINGTHINGS) / TIME_SPAN; i < ((block + 1) * NUMMOVINGTHINGS) / TIME_SPAN; i++) {
-		if (aMovingThings[i].m_nHidden == 1)
-			aMovingThings[i].Update();
+		if (CMovingThings::aMovingThings[i].m_nHidden == 1)
+			CMovingThings::aMovingThings[i].Update();
 	}
+}
+#endif
+
+#ifndef SQUEEZE_PERFORMANCE
+static void
+UpdateThings(void)
+{
+	int16 i;
+
+	UpdateFarThings();
 
 	for (i = 0; i < CMovingThings::Num; i++) {
-		if (aMovingThings[i].m_nHidden == 0)
-			aMovingThings[i].Update();
+		if (CMovingThings::aMovingThings[i].m_nHidden == 0)
+			CMovingThings::aMovingThings[i].Update();
 	}
+}
+#endif
+
+void CMovingThings::Update()
+{
+	int16 i;
+#ifndef SQUEEZE_PERFORMANCE
+	UpdateThings();
 #endif
 
 	UpdateScrollBarsAndTowerClocks();
@@ -122,20 +141,36 @@ void CMovingThings::Update()
 	}
 }
 
-void CMovingThings::Render()
+static void
+RenderScrollBars(void)
 {
 	int i;
-	PUSH_RENDERGROUP("CMovingThings::Render");
+
 	for (i = 0; i < ARRAY_SIZE(aScrollBars); ++i)
 	{
 		if (aScrollBars[i].IsVisible())
 			aScrollBars[i].Render();
 	}
+}
+
+static void
+RenderScrollBarsAndTowerClocks(void)
+{
+	int i;
+
+	RenderScrollBars();
 	for (i = 0; i < ARRAY_SIZE(aTowerClocks); ++i)
 	{
 		if (aTowerClocks[i].IsVisible())
 			aTowerClocks[i].Render();
 	}
+}
+
+void CMovingThings::Render()
+{
+	int i;
+	PUSH_RENDERGROUP("CMovingThings::Render");
+	RenderScrollBarsAndTowerClocks();
 	for (i = 0; i < ARRAY_SIZE(aDigitalClocks); ++i)
 	{
 		if (aDigitalClocks[i].IsVisible())

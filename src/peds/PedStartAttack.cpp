@@ -328,6 +328,28 @@ AttackVictim(CPed *ped, CPed *victimPed, CWeaponInfo *curWeapon, CAnimBlendAssoc
 	}
 }
 
+static bool
+AimsAtVictim(CPed *ped, CEntity *victim, CWeaponInfo *curWeapon)
+{
+	if (curWeapon->IsFlagSet(WEAPONFLAG_CANAIM)) {
+		if (IsFacingWall(ped))
+			return false;
+
+		LookAtVictim(ped, victim);
+
+		AimAtLookTarget(ped);
+	}
+#ifdef FIX_BUGS
+	// fix aiming for flamethrower while using PC controls
+	else if (AimsFlamethrowerWithMouse(ped))
+	{
+		ped->SetAimFlag(ped->m_fRotationCur);
+		((CPlayerPed*)ped)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+	}
+#endif
+	return true;
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -350,22 +372,9 @@ CPed::SetAttack(CEntity *victim)
 
 	SeekVictim(this, victim);
 
-	if (curWeapon->IsFlagSet(WEAPONFLAG_CANAIM)) {
-		if (IsFacingWall(this))
-			return;
+	if (!AimsAtVictim(this, victim, curWeapon))
+		return;
 
-		LookAtVictim(this, victim);
-
-		AimAtLookTarget(this);
-	}
-#ifdef FIX_BUGS
-	// fix aiming for flamethrower while using PC controls
-	else if (AimsFlamethrowerWithMouse(this))
-	{
-		SetAimFlag(m_fRotationCur);
-		((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
-	}
-#endif
 	if (m_nPedState == PED_ATTACK) {
 		bIsAttacking = true;
 		return;

@@ -158,6 +158,17 @@ LimitImpulses(float &impulseA, float &impulseB, const float &impulseLimit)
 	if(impulseB > impulseLimit) impulseB = impulseLimit;
 }
 
+static void
+SetFrictionDirection(CVector &frictionDir, const CVector &vOtherSpeed, float fOtherSpeed)
+{
+#ifdef FIX_BUGS // division by 0
+	frictionDir = vOtherSpeed;
+	frictionDir.Normalise();
+#else
+	frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
+#endif
+}
+
 bool
 CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 {
@@ -180,12 +191,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 		fOtherSpeedA = vOtherSpeedA.Magnitude();
 		fOtherSpeedB = vOtherSpeedB.Magnitude();
 
-#ifdef FIX_BUGS // division by 0
-		frictionDir = vOtherSpeedA;
-		frictionDir.Normalise();
-#else
-		frictionDir = vOtherSpeedA * (1.0f/fOtherSpeedA);
-#endif
+		SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
 
 		speedSum = (B->m_fMass*fOtherSpeedB + A->m_fMass*fOtherSpeedA)/(B->m_fMass + A->m_fMass);
 		if(fOtherSpeedA > speedSum){
@@ -216,12 +222,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 		fOtherSpeedA = vOtherSpeedA.Magnitude();
 		fOtherSpeedB = vOtherSpeedB.Magnitude();
 
-#ifdef FIX_BUGS // division by 0
-		frictionDir = vOtherSpeedA;
-		frictionDir.Normalise();
-#else
-		frictionDir = vOtherSpeedA * (1.0f/fOtherSpeedA);
-#endif
+		SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
 		float massB = B->GetMass(pointposB, frictionDir);
 		speedSum = (massB*fOtherSpeedB + A->m_fMass*fOtherSpeedA)/(massB + A->m_fMass);
 		if(fOtherSpeedA > speedSum){
@@ -248,12 +249,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 		fOtherSpeedA = vOtherSpeedA.Magnitude();
 		fOtherSpeedB = vOtherSpeedB.Magnitude();
 
-#ifdef FIX_BUGS // division by 0
-		frictionDir = vOtherSpeedA;
-		frictionDir.Normalise();
-#else
-		frictionDir = vOtherSpeedA * (1.0f/fOtherSpeedA);
-#endif
+		SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
 		float massA = A->GetMass(pointposA, frictionDir);
 		speedSum = (B->m_fMass*fOtherSpeedB + massA*fOtherSpeedA)/(B->m_fMass + massA);
 		if(fOtherSpeedA > speedSum){
@@ -280,12 +276,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 		fOtherSpeedA = vOtherSpeedA.Magnitude();
 		fOtherSpeedB = vOtherSpeedB.Magnitude();
 
-#ifdef FIX_BUGS // division by 0
-		frictionDir = vOtherSpeedA;
-		frictionDir.Normalise();
-#else
-		frictionDir = vOtherSpeedA * (1.0f/fOtherSpeedA);
-#endif
+		SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
 		float massA = A->GetMass(pointposA, frictionDir);
 		float massB = B->GetMass(pointposB, frictionDir);
 		speedSum = (massB*fOtherSpeedB + massA*fOtherSpeedA)/(massB + massA);

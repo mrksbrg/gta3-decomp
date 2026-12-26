@@ -447,22 +447,30 @@ ShootWhenLineIsClear(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc, fl
 }
 
 static bool
+DucksOrStaysDucked(CPed *ped)
+{
+	if (!ped->bIsDucking) {
+		CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
+		DuckDown(ped, duckAnim);
+		return true;
+	} else {
+		CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
+		if (!duckAnim || duckAnim->blendDelta < 0.0f) {
+			ped->bIsDucking = false;
+		} else {
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool
 DucksOnTheSpot(CPed *ped)
 {
 	// This is weird...
 	if (ped->bNotAllowedToDuck && ped->bKindaStayInSamePlace) {
-		if (!ped->bIsDucking) {
-			CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
-			DuckDown(ped, duckAnim);
+		if (DucksOrStaysDucked(ped))
 			return true;
-		} else {
-			CAnimBlendAssociation* duckAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_DUCK_DOWN);
-			if (!duckAnim || duckAnim->blendDelta < 0.0f) {
-				ped->bIsDucking = false;
-			} else {
-				return true;
-			}
-		}
 	}
 	return false;
 }
@@ -500,59 +508,204 @@ StandsUpFromDucking(CPed *ped)
 	return false;
 }
 
+static bool
+FindsBetterPlace(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool killPlayerInNoPoliceZone)
+{
+	if (!ped->m_pedInObjective->m_pCurrentPhysSurface)
+		ped->bStopAndShoot = false;
+
+	if (ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
+
+		if (DucksOnTheSpot(ped))
+			return true;
+		ChooseDistanceBehindObstacle(ped, maxDistToKeep);
+		AimOrFollowTarget(ped, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
+	}
+	return false;
+}
+
+static bool
+CannotStartToKill(CPed *ped)
+{
+	if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && ped->InVehicle()) {
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+		return true;
+	}
+	if (!ped->m_pedInObjective || ped->m_pedInObjective->DyingOrDead()) {
+		ped->ClearLookFlag();
+		ped->bObjectiveCompleted = true;
+		ped->SetMoveAnim();
+		return true;
+	}
+	return false;
+}
+
+static bool
+WaitsAfterLeavingCar(CPed *ped)
+{
+	if (ped->m_leaveCarTimer > CTimer::GetTimeInMilliseconds() && !ped->bKindaStayInSamePlace) {
+		ped->SetMoveState(PEDMOVE_STILL);
+		return true;
+	}
+	return false;
+}
+
+static bool
+FleesFromPlayersCops(CPed *ped)
+{
+	if (ShouldFleeFromPlayersCops(ped)) {
+		ped->SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
+		return true;
+	}
+	return false;
+}
+
+static void
+TurnToTarget(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer)
+		ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(ped->m_pedInObjective->GetPosition().x, ped->m_pedInObjective->GetPosition().y, ped->GetPosition().x, ped->GetPosition().y);
+}
+
+// What decides how a ped attacks somebody in a car: the weapon, the distance and the zone
+struct CarAttack
+{
+	CWeaponInfo *wepInfo;
+	float wepRange;
+	float distWithTargetSc;
+	bool killPlayerInNoPoliceZone;
+};
+
+static void
+AttackCarOfTarget(CPed *ped, CVehicle *vehOfTarget, const CarAttack &attack)
+{
+	if (CanShootAtCar(ped, attack.wepInfo, attack.wepRange, attack.distWithTargetSc)) {
+
+		ShootAtCarOfTarget(ped, vehOfTarget, attack.wepInfo, attack.distWithTargetSc);
+	} else if (CanWalkToCar(ped, attack.killPlayerInNoPoliceZone)) {
+		if (vehOfTarget) {
+			RunToCarOfTarget(ped, vehOfTarget);
+		}
+	}
+}
+
+// What decides how a ped attacks somebody on foot: the weapon, the distances and the zone
+struct FootAttack
+{
+	CWeaponInfo *wepInfo;
+	float wepRange;
+	float distWithTargetSc;
+	float maxDistToKeep;
+	bool killPlayerInNoPoliceZone;
+};
+
+static bool
+AttackOrFindBetterPlace(CPed *ped, const FootAttack &attack)
+{
+	if (CanAttackTarget(ped, attack.wepRange, attack.distWithTargetSc)) {
+		if (ped->bIsDucking) {
+			if (StandsUpFromDucking(ped))
+				return true;
+		} else if (attack.wepRange <= 5.0f) {
+			HitTarget(ped);
+
+		} else {
+			ShootWhenLineIsClear(ped, attack.wepInfo, attack.distWithTargetSc, attack.maxDistToKeep);
+		}
+	} else {
+		if (FindsBetterPlace(ped, attack.distWithTargetSc, attack.maxDistToKeep, attack.killPlayerInNoPoliceZone))
+			return true;
+	}
+	return false;
+}
+
+static bool
+IsDoneWithTarget(CPed *ped)
+{
+	if (ped->m_pedInObjective->m_fHealth <= 0.0f) {
+		ped->bObjectiveCompleted = true;
+		ped->bScriptObjectiveCompleted = true;
+		ped->SetMoveAnim();
+		return true;
+	}
+	return false;
+}
+
+// How far the weapon reaches, and how far away the target is
+struct TargetDistances
+{
+	float wepRange;
+	float distWithTargetSc;
+};
+
+static bool
+GetsCloserToTarget(CPed *ped, bool killPlayerInNoPoliceZone, const TargetDistances &distances, float maxDistToKeep)
+{
+	if (CanFollowTarget(ped, killPlayerInNoPoliceZone)) {
+		if (ShouldGetCloserToTarget(ped, distances.wepRange, distances.distWithTargetSc)) {
+
+			CloseInOnTarget(ped, distances.wepRange, distances.distWithTargetSc, maxDistToKeep);
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool
+TakesCoverFromTarget(CPed *ped, bool killPlayerInNoPoliceZone)
+{
+	if (!ped->bNotAllowedToDuck || killPlayerInNoPoliceZone) {
+		if (IsCopInGunfight(ped))
+			ped->bNotAllowedToDuck = true;
+	} else {
+		if (!ped->m_pedInObjective->bInVehicle) {
+			if (ped->m_pedInObjective->GetWeapon()->IsTypeMelee() || ped->GetWeapon()->IsTypeMelee()) {
+				ped->bNotAllowedToDuck = false;
+				ped->bCrouchWhenShooting = false;
+			} else if (ped->DuckAndCover()) {
+				return true;
+			}
+		} else {
+			ped->bNotAllowedToDuck = false;
+			ped->bCrouchWhenShooting = false;
+		}
+	}
+	return false;
+}
+
+static void
+AttackCarUnlessTaken(CPed *ped, CVehicle *vehOfTarget, const CarAttack &attack)
+{
+	if (ped->m_nPedState != PED_CARJACK) {
+		if (ped->m_pedInObjective->m_nPedState != PED_ARRESTED) {
+			AttackCarOfTarget(ped, vehOfTarget, { attack.wepInfo, attack.wepRange, attack.distWithTargetSc, attack.killPlayerInNoPoliceZone });
+		}
+	}
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
 	bool killPlayerInNoPoliceZone = false;
-	if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT && InVehicle()) {
-		SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
+	if (CannotStartToKill(this))
 		return true;
-	}
-	if (!m_pedInObjective || m_pedInObjective->DyingOrDead()) {
-		ClearLookFlag();
-		bObjectiveCompleted = true;
-		SetMoveAnim();
-		return true;
-	}
 	if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
 		killPlayerInNoPoliceZone = true;
 
-	if (!bNotAllowedToDuck || killPlayerInNoPoliceZone) {
-		if (IsCopInGunfight(this))
-			bNotAllowedToDuck = true;
-	} else {
-		if (!m_pedInObjective->bInVehicle) {
-			if (m_pedInObjective->GetWeapon()->IsTypeMelee() || GetWeapon()->IsTypeMelee()) {
-				bNotAllowedToDuck = false;
-				bCrouchWhenShooting = false;
-			} else if (DuckAndCover()) {
-				return true;
-			}
-		} else {
-			bNotAllowedToDuck = false;
-			bCrouchWhenShooting = false;
-		}
-	}
-	if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds() && !bKindaStayInSamePlace) {
-		SetMoveState(PEDMOVE_STILL);
+	if (TakesCoverFromTarget(this, killPlayerInNoPoliceZone))
 		return true;
-	}
+	if (WaitsAfterLeavingCar(this))
+		return true;
 	if (LeavesPlayerAlone(this))
 		return true;
 	CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	float wepRange = wepInfo->m_fRange;
 	float maxDistToKeep;
 	maxDistToKeep = GetDistanceToKeep(this, wepRange);
-	if (ShouldFleeFromPlayersCops(this)) {
-		SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
+	if (FleesFromPlayersCops(this))
 		return true;
-	}
-	if (m_pedInObjective->m_fHealth <= 0.0f) {
-		bObjectiveCompleted = true;
-		bScriptObjectiveCompleted = true;
-		SetMoveAnim();
+	if (IsDoneWithTarget(this))
 		return true;
-	}
 	float distWithTargetSc = distWithTarget.Magnitude();
 	if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
 		CVehicle *vehOfTarget = m_pedInObjective->m_pMyVehicle;
@@ -561,60 +714,25 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 			return false;
 		}
 		SetLookFlag(vehOfTarget, false);
-		if (m_nPedState != PED_CARJACK) {
-			if (m_pedInObjective->m_nPedState != PED_ARRESTED) {
-				if (CanShootAtCar(this, wepInfo, wepRange, distWithTargetSc)) {
-
-					ShootAtCarOfTarget(this, vehOfTarget, wepInfo, distWithTargetSc);
-				} else if (CanWalkToCar(this, killPlayerInNoPoliceZone)) {
-					if (vehOfTarget) {
-						RunToCarOfTarget(this, vehOfTarget);
-					}
-				}
-			}
-		}
+		AttackCarUnlessTaken(this, vehOfTarget, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
 		SetMoveAnim();
 		return true;
 	}
 	LookAtTarget(this);
 	if (ArrestsPlayer(this, distWithTargetSc))
 		return false;
-	if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
-		if (ShouldGetCloserToTarget(this, wepRange, distWithTargetSc)) {
+	if (GetsCloserToTarget(this, killPlayerInNoPoliceZone, { wepRange, distWithTargetSc }, maxDistToKeep))
+		return true;
+	if (AttackOrFindBetterPlace(this, { wepInfo, wepRange, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone }))
+		return true;
 
-			CloseInOnTarget(this, wepRange, distWithTargetSc, maxDistToKeep);
-			return true;
-		}
-	}
-	if (CanAttackTarget(this, wepRange, distWithTargetSc)) {
-		if (bIsDucking) {
-			if (StandsUpFromDucking(this))
-				return true;
-		} else if (wepRange <= 5.0f) {
-			HitTarget(this);
-
-		} else {
-			ShootWhenLineIsClear(this, wepInfo, distWithTargetSc, maxDistToKeep);
-		}
-	} else {
-		if (!m_pedInObjective->m_pCurrentPhysSurface)
-			bStopAndShoot = false;
-
-		if (m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
-
-			if (DucksOnTheSpot(this))
-				return true;
-			ChooseDistanceBehindObstacle(this, maxDistToKeep);
-			AimOrFollowTarget(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
-		}
-	}
 
 	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
 
 		HitTargetWithGun(this);
 	}
-	if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer)
-		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y, GetPosition().x, GetPosition().y);
+	TurnToTarget(this);
+
 	
 	SetMoveAnim();
 

@@ -47,6 +47,41 @@ SetLifeTime(uint32 lifeTime, uint8 remove, CParticleObject *pobj)
 		pobj->m_nRemoveTimer = 0;
 }
 
+static void
+SetEffectRate(CParticleObject *pobj, uint8 numEffectCycles, uint8 skipFrames, int8 creationChance)
+{
+	pobj->m_nNumEffectCycles = numEffectCycles;
+	pobj->m_nSkipFrames      = skipFrames;
+	pobj->m_nCreationChance  = creationChance;
+}
+
+static void
+MakeSteam(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_STEAM_NY;
+	pobj->m_nNumEffectCycles = 1;
+#ifdef PC_PARTICLE
+	pobj->m_nSkipFrames      = 3;
+#else
+	pobj->m_nSkipFrames      = 1;
+#endif
+	pobj->m_nCreationChance  = 8;
+}
+
+static void
+MakeFire(CParticleObject *pobj, int8 creationChance)
+{
+	pobj->m_ParticleType     = PARTICLE_FLAME;
+	pobj->m_nNumEffectCycles = 1;
+#ifdef PC_PARTICLE
+	pobj->m_nSkipFrames      = 2;
+#else
+	pobj->m_nSkipFrames      = 1;
+#endif
+	pobj->m_nCreationChance  = creationChance;
+	pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+}
+
 CParticleObject *
 CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
 {
@@ -87,58 +122,33 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 		{
 			case POBJECT_PAVEMENT_STEAM:
 			{
-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 3;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 8;
+				MakeSteam(pobj);
 				break;
 			}
 			
 			case POBJECT_PAVEMENT_STEAM_SLOWMOTION:
 			{
 				pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 8;
+				SetEffectRate(pobj, 1, 1, 8);
 				break;
 			}
 			
 			case POBJECT_WALL_STEAM:
 			{
-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 3;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 8;
+				MakeSteam(pobj);
 				break;
 			}
 			
 			case POBJECT_WALL_STEAM_SLOWMOTION:
 			{
 				pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 8;
+				SetEffectRate(pobj, 1, 1, 8);
 				break;
 			}
 			
 			case POBJECT_DARK_SMOKE:
 			{
-				pobj->m_ParticleType     = PARTICLE_STEAM_NY;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 3;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 8;
+				MakeSteam(pobj);
 				pobj->m_Color            = CRGBA(16, 16, 16, 255);
 				break;
 			}
@@ -146,9 +156,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			case POBJECT_FIRE_HYDRANT:
 			{
 				pobj->m_ParticleType     = PARTICLE_WATER_HYDRANT;
-				pobj->m_nNumEffectCycles = 4;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 0;
+				SetEffectRate(pobj, 4, 1, 0);
 				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.3f);
 				pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds() + 5000;
 				CAudioHydrant::Add(pobj);
@@ -187,38 +195,20 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			
 			case POBJECT_SMALL_FIRE:
 			{
-				pobj->m_ParticleType     = PARTICLE_FLAME;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 2;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 2;
-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+				MakeFire(pobj, 2);
 				break;
 			}
 			
 			case POBJECT_BIG_FIRE:
 			{
-				pobj->m_ParticleType     = PARTICLE_FLAME;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 2;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 4;
-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+				MakeFire(pobj, 4);
 				break;
 			}
 			
 			case POBJECT_DRY_ICE:
 			{
 				pobj->m_ParticleType     = PARTICLE_SMOKE;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 0;
+				SetEffectRate(pobj, 1, 1, 0);
 				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
 				break;
 			}
@@ -226,9 +216,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			case POBJECT_DRY_ICE_SLOWMOTION:
 			{
 				pobj->m_ParticleType     = PARTICLE_SMOKE_SLOWMOTION;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 0;
+				SetEffectRate(pobj, 1, 1, 0);
 				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
 				break;
 			}
@@ -250,9 +238,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			case POBJECT_SMOKE_TRAIL:
 			{
 				pobj->m_ParticleType     = PARTICLE_FIREBALL_SMOKE;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 2;
+				SetEffectRate(pobj, 1, 1, 2);
 				pobj->m_fRandVal         = 0.02f;
 				break;
 			}
@@ -260,9 +246,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			case POBJECT_FIREBALL_AND_SMOKE:
 			{
 				pobj->m_ParticleType     = PARTICLE_FLAME;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 2;
+				SetEffectRate(pobj, 1, 1, 2);
 				pobj->m_fRandVal         = 0.1f;
 				break;
 			}
@@ -270,9 +254,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			case POBJECT_ROCKET_TRAIL:
 			{
 				pobj->m_ParticleType     = PARTICLE_FLAME;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 2;
-				pobj->m_nCreationChance  = 8;
+				SetEffectRate(pobj, 1, 2, 8);
 				pobj->m_fRandVal         = 0.1f;
 				break;
 			}
@@ -280,9 +262,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			case POBJECT_EXPLOSION_ONCE:
 			{
 				pobj->m_ParticleType     = PARTICLE_EXPLOSION_LARGE;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 0;
+				SetEffectRate(pobj, 1, 1, 0);
 				pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
 				break;
 			}
@@ -291,9 +271,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 			case POBJECT_CATALINAS_SHOTGUNFLASH:
 			{
 				pobj->m_ParticleType     = PARTICLE_GUNFLASH_NOANIM;
-				pobj->m_nNumEffectCycles = 1;
-				pobj->m_nSkipFrames      = 1;
-				pobj->m_nCreationChance  = 0;
+				SetEffectRate(pobj, 1, 1, 0);
 				pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
 				pobj->m_vecTarget.Normalise();
 				break;

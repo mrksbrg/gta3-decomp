@@ -546,7 +546,7 @@ public:
 	void AgeCrimes(); // inlined on PS2
 		
 	// collision stuff
-	void ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower, float intensity2);
+	void ReportCollision(CEntity *entity1, CEntity *entity2, const CollisionNoise &noise);
 	void ServiceCollisions();
 	void SetUpOneShotCollisionSound(const cAudioCollision &col);
 	void SetUpLoopingCollisionSound(const cAudioCollision &col, uint8 counter);

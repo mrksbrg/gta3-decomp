@@ -62,6 +62,14 @@ KeepClosestNode(CPathFind *paths, int i, const CVector &coors, float &closestDis
 	}
 }
 
+static bool
+IsNodeIgnored(const CPathNode &node, bool ignoreDisabled, bool ignoreBetweenLevels)
+{
+	if(ignoreDisabled && node.bDisabled) return true;
+	if(ignoreBetweenLevels && node.bBetweenLevels) return true;
+	return false;
+}
+
 int32
 CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled, bool ignoreBetweenLevels)
 {
@@ -82,8 +90,7 @@ CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bo
 	}
 
 	for(i = firstNode; i < lastNode; i++){
-		if(ignoreDisabled && m_pathNodes[i].bDisabled) continue;
-		if(ignoreBetweenLevels && m_pathNodes[i].bBetweenLevels) continue;
+		if(IsNodeIgnored(m_pathNodes[i], ignoreDisabled, ignoreBetweenLevels)) continue;
 		switch(m_pathNodes[i].unkBits){
 		case 1:
 		case 2:

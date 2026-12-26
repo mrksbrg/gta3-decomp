@@ -69,6 +69,41 @@ CanAimRocket(int16 mode)
 		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
 }
 
+static void
+HandleBlockedProjectile(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector &source)
+{
+	if ( weapon->m_eWeaponType != WEAPONTYPE_GRENADE )
+		CProjectileInfo::RemoveNotAdd(shooter, weapon->m_eWeaponType, *fireSource);
+	else
+	{
+		if ( shooter->IsPed() )
+		{
+			source    = shooter->GetPosition() - shooter->GetForward();
+			source.z -= 0.4f;
+
+			if ( !CWorld::TestSphereAgainstWorld(source, 0.5f, nil, false, false, true, false, false, false) )
+				CProjectileInfo::AddProjectile(shooter, weapon->m_eWeaponType, source, 0.0f);
+			else
+				CProjectileInfo::RemoveNotAdd(shooter, weapon->m_eWeaponType, *fireSource);
+		}
+	}
+}
+
+static void
+StartInFrontOfShooter(CEntity *shooter, CVector *fireSource)
+{
+	float dot = DotProduct(*fireSource-shooter->GetPosition(), shooter->GetForward());
+	if ( dot < 0.3f )
+		*fireSource += (0.3f-dot) * shooter->GetForward();
+}
+
+static void
+ReachFurtherWhenAbove(CEntity *shooter, CVector &target)
+{
+	if ( target.z - shooter->GetPosition().z > 0.0f )
+		target += 0.6f*shooter->GetForward();
+}
+
 bool
 CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 {
@@ -98,15 +133,11 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 	}
 	else
 	{
-		float dot = DotProduct(*fireSource-shooter->GetPosition(), shooter->GetForward());
-
-		if ( dot < 0.3f )
-			*fireSource += (0.3f-dot) * shooter->GetForward();
+		StartInFrontOfShooter(shooter, fireSource);
 
 		target = *fireSource;
 
-		if ( target.z - shooter->GetPosition().z > 0.0f )
-			target += 0.6f*shooter->GetForward();
+		ReachFurtherWhenAbove(shooter, target);
 
 		source = *fireSource - shooter->GetPosition();
 
@@ -118,21 +149,7 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 		return true;
 	}
 
-	if ( m_eWeaponType != WEAPONTYPE_GRENADE )
-		CProjectileInfo::RemoveNotAdd(shooter, m_eWeaponType, *fireSource);
-	else
-	{
-		if ( shooter->IsPed() )
-		{
-			source    = shooter->GetPosition() - shooter->GetForward();
-			source.z -= 0.4f;
-
-			if ( !CWorld::TestSphereAgainstWorld(source, 0.5f, nil, false, false, true, false, false, false) )
-				CProjectileInfo::AddProjectile(shooter, m_eWeaponType, source, 0.0f);
-			else
-				CProjectileInfo::RemoveNotAdd(shooter, m_eWeaponType, *fireSource);
-		}
-	}
+	HandleBlockedProjectile(this, shooter, fireSource, source);
 
 	return true;
 }

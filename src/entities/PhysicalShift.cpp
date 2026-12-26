@@ -245,6 +245,92 @@ IsPedOnBodyPart(CPhysical *ped, CPhysical *part)
 	return ped->IsPed() && IsBodyPart(part->GetModelIndex());
 }
 
+static void
+PassOtherThings(CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(IsBodyPartOnPed(A, B))
+		skipShift = true;
+	else if(IsPedOnBodyPart(A, B))
+		skipShift = true;
+	else if(CollidesAlready(A, B))
+		skipShift = true;
+	else if(IsRcBanditInvolved(A, B))
+		skipShift = true;
+}
+
+static void
+DecideWhetherToSkip(CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(B->IsBuilding())
+		skipShift = false;
+	else if(IsFallenStreetLightOn(A, B))
+		skipShift = true;
+	else if(IsUnderFallenStreetLight(A, B))
+		skipShift = true;
+	else if(A->IsObject() && B->IsVehicle()){
+		CObject *Aobj = (CObject*)A;
+		PassesThroughVehicle(Aobj, A, B, skipShift);
+	}else if(B->IsObject() && A->IsVehicle()){
+		CObject *Bobj = (CObject*)B;
+		PassesThroughObject(Bobj, A, B, skipShift);
+	}else
+		PassOtherThings(A, B, skipShift);
+}
+
+// Two things that stand inside each other, and the point where they do so most
+struct CollidingPair
+{
+	CPhysical *A;
+	CPhysical *B;
+	int mostColliding;
+};
+
+static void
+ShiftApart(const CollidingPair &pair, CColPoint *colpoints, CVector &shift, CEntity *&boat)
+{
+	if(pair.A->IsVehicle() && pair.B->IsVehicle()){
+		PushVehicleDown(pair.A, pair.B, colpoints[pair.mostColliding], shift);
+	}else if(IsPedOnBoat(pair.A, pair.B)){
+		PushPedOffBoat(colpoints[pair.mostColliding], shift);
+		boat = pair.B;
+	}else if(IsPedOnBoat(pair.B, pair.A)){
+		CVector dir = colpoints[pair.mostColliding].GetNormal() * -1.0f;
+		float f = Min(Abs(dir.z), 0.9f);
+		dir.z = 0.0f;
+		dir.Normalise();
+		pair.B->GetMatrix().Translate(dir * colpoints[pair.mostColliding].GetDepth() / (1.0f - f));
+		// BUG? how can that ever happen? A is a Ped
+		CollideBoatWithPed(pair.B, pair.A, colpoints);
+	}else{
+		PushOffDeepest(colpoints[pair.mostColliding], shift);
+	}
+}
+
+static bool
+IsNotShifted(CPhysical *A, CPhysical *B, CVUVECTOR &center, float radius)
+{
+	CObject *Bobj;
+	bool canshift;
+	bool skipShift;
+
+	Bobj = (CObject*)B;
+	skipShift = false;
+
+	canshift = CanAlwaysShift(A, B, Bobj);
+
+	if(CannotShift(A, B, canshift) ||
+	   !B->GetIsTouching(center, radius))
+		return true;
+
+	// This could perhaps be done a bit nicer
+
+	DecideWhetherToSkip(A, B, skipShift);
+
+	if(skipShift)
+		return true;
+	return false;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -252,8 +338,6 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 	CPtrList *list;
 	CPtrNode *node;
 	CPhysical *A, *B;
-	CObject *Bobj;
-	bool canshift;
 	CVUVECTOR center;
 	float radius;
 
@@ -264,8 +348,6 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 	bool doShift = false;
 	CEntity *boat = nil;
 
-	bool skipShift;
-
 	A = this;
 
 	A->GetBoundCentre(center);
@@ -274,40 +356,9 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 		list = &lists[i];
 		for(node = list->first; node; node = node->next){
 			B = (CPhysical*)node->item;
-			Bobj = (CObject*)B;
-			skipShift = false;
-
-			canshift = CanAlwaysShift(A, B, Bobj);
-
-			if(CannotShift(A, B, canshift) ||
-			   !B->GetIsTouching(center, radius))
+			if(IsNotShifted(A, B, center, radius))
 				continue;
 
-			// This could perhaps be done a bit nicer
-
-			if(B->IsBuilding())
-				skipShift = false;
-			else if(IsFallenStreetLightOn(A, B))
-				skipShift = true;
-			else if(IsUnderFallenStreetLight(A, B))
-				skipShift = true;
-			else if(A->IsObject() && B->IsVehicle()){
-				CObject *Aobj = (CObject*)A;
-				PassesThroughVehicle(Aobj, A, B, skipShift);
-			}else if(B->IsObject() && A->IsVehicle()){
-				CObject *Bobj = (CObject*)B;
-				PassesThroughObject(Bobj, A, B, skipShift);
-			}else if(IsBodyPartOnPed(A, B))
-				skipShift = true;
-			else if(IsPedOnBodyPart(A, B))
-				skipShift = true;
-			else if(CollidesAlready(A, B))
-				skipShift = true;
-			else if(IsRcBanditInvolved(A, B))
-				skipShift = true;
-
-			if(skipShift)
-				continue;
 
 			B->m_scanCode = CWorld::GetCurrentScanCode();
 			numCollisions = A->ProcessEntityCollision(B, colpoints);
@@ -318,22 +369,8 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			ShiftOutOfAll(shift, colpoints, numCollisions);
 
-			if(A->IsVehicle() && B->IsVehicle()){
-				PushVehicleDown(A, B, colpoints[mostColliding], shift);
-			}else if(IsPedOnBoat(A, B)){
-				PushPedOffBoat(colpoints[mostColliding], shift);
-				boat = B;
-			}else if(IsPedOnBoat(B, A)){
-				CVector dir = colpoints[mostColliding].GetNormal() * -1.0f;
-				float f = Min(Abs(dir.z), 0.9f);
-				dir.z = 0.0f;
-				dir.Normalise();
-				B->GetMatrix().Translate(dir * colpoints[mostColliding].GetDepth() / (1.0f - f));
-				// BUG? how can that ever happen? A is a Ped
-				CollideBoatWithPed(B, A, colpoints);
-			}else{
-				PushOffDeepest(colpoints[mostColliding], shift);
-			}
+			ShiftApart({ A, B, mostColliding }, colpoints, shift, boat);
+
 
 			doShift = true;
 		}

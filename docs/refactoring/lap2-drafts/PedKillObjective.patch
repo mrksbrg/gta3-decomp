@@ -1,0 +1,93 @@
+# E: The ped ducks behind something where it may
+# E: A ped that can't attack yet ducks, or looks for a better place
+--- a/src/peds/PedKillObjective.cpp
++++ b/src/peds/PedKillObjective.cpp
+@@ -500,6 +500,44 @@
+ 	return false;
+ }
+ 
++static bool
++TakesCover(CPed *ped, bool killPlayerInNoPoliceZone)
++{
++	if (!ped->bNotAllowedToDuck || killPlayerInNoPoliceZone) {
++		if (IsCopInGunfight(ped))
++			ped->bNotAllowedToDuck = true;
++	} else {
++		if (!ped->m_pedInObjective->bInVehicle) {
++			if (ped->m_pedInObjective->GetWeapon()->IsTypeMelee() || ped->GetWeapon()->IsTypeMelee()) {
++				ped->bNotAllowedToDuck = false;
++				ped->bCrouchWhenShooting = false;
++			} else if (ped->DuckAndCover()) {
++				return true;
++			}
++		} else {
++			ped->bNotAllowedToDuck = false;
++			ped->bCrouchWhenShooting = false;
++		}
++	}
++	return false;
++}
++
++static bool
++FindsBetterPlace(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool killPlayerInNoPoliceZone)
++{
++	if (!ped->m_pedInObjective->m_pCurrentPhysSurface)
++		ped->bStopAndShoot = false;
++
++	if (ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
++
++		if (DucksOnTheSpot(ped))
++			return true;
++		ChooseDistanceBehindObstacle(ped, maxDistToKeep);
++		AimOrFollowTarget(ped, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
++	}
++	return false;
++}
++
+ bool
+ CPed::KillOnFoot(const CVector &distWithTarget)
+ {
+@@ -517,22 +555,8 @@
+ 	if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
+ 		killPlayerInNoPoliceZone = true;
+ 
+-	if (!bNotAllowedToDuck || killPlayerInNoPoliceZone) {
+-		if (IsCopInGunfight(this))
+-			bNotAllowedToDuck = true;
+-	} else {
+-		if (!m_pedInObjective->bInVehicle) {
+-			if (m_pedInObjective->GetWeapon()->IsTypeMelee() || GetWeapon()->IsTypeMelee()) {
+-				bNotAllowedToDuck = false;
+-				bCrouchWhenShooting = false;
+-			} else if (DuckAndCover()) {
+-				return true;
+-			}
+-		} else {
+-			bNotAllowedToDuck = false;
+-			bCrouchWhenShooting = false;
+-		}
+-	}
++	if (TakesCover(this, killPlayerInNoPoliceZone))
++		return true;
+ 	if (m_leaveCarTimer > CTimer::GetTimeInMilliseconds() && !bKindaStayInSamePlace) {
+ 		SetMoveState(PEDMOVE_STILL);
+ 		return true;
+@@ -597,16 +621,8 @@
+ 			ShootWhenLineIsClear(this, wepInfo, distWithTargetSc, maxDistToKeep);
+ 		}
+ 	} else {
+-		if (!m_pedInObjective->m_pCurrentPhysSurface)
+-			bStopAndShoot = false;
+-
+-		if (m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
+-
+-			if (DucksOnTheSpot(this))
+-				return true;
+-			ChooseDistanceBehindObstacle(this, maxDistToKeep);
+-			AimOrFollowTarget(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
+-		}
++		if (FindsBetterPlace(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone))
++			return true;
+ 	}
+ 
+ 	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {

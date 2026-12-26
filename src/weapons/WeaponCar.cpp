@@ -228,6 +228,71 @@ ShakePadOfPlayer(CAutomobile *shooter)
 		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y, FindPlayerVehicle()->GetPosition().z);
 }
 
+// Where a shot from a car starts, and which part of the ped it hits
+struct ShotFromCar
+{
+	CVector source;
+	uint8 pieceB;
+};
+
+static void
+HitPedFromCar(CAutomobile *shooter, CEntity *victim, CWeaponInfo *info, const ShotFromCar &shot)
+{
+	CPed *victimPed = (CPed*)victim;
+
+	if ( CanBeHurt(victimPed, victim, shooter) )
+	{
+		CVector pos = victimPed->GetPosition();
+
+		CVector2D posOffset(shot.source.x-pos.x, shot.source.y-pos.y);
+		int32 localDir = victimPed->GetLocalDirection(posOffset);
+
+		victimPed->ReactToAttack(FindPlayerPed());
+		FlinchFromShot(victimPed, localDir);
+
+		victimPed->InflictDamage(shooter, WEAPONTYPE_UZI_DRIVEBY, 3*info->m_nDamage, (ePedPieceTypes)shot.pieceB, localDir);
+
+		BleedFromShot(victimPed, pos);
+
+		ReportShotPed(victimPed);
+	}
+}
+
+static void
+PlaySoundOfHit(CEntity *victim, const CColPoint &point)
+{
+	switch ( victim->GetType() )
+	{
+		case ENTITY_TYPE_BUILDING:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
+			break;
+		}
+		case ENTITY_TYPE_VEHICLE:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+			break;
+		}
+		case ENTITY_TYPE_PED:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
+			((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
+			break;
+		}
+		case ENTITY_TYPE_OBJECT:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
+			break;
+		}
+		case ENTITY_TYPE_DUMMY:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
+			break;
+		}
+		default: break;
+	}
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -276,60 +341,14 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 
 		if ( victim->IsPed() )
 		{
-			CPed *victimPed = (CPed*)victim;
-
-			if ( CanBeHurt(victimPed, victim, shooter) )
-			{
-				CVector pos = victimPed->GetPosition();
-
-				CVector2D posOffset(source.x-pos.x, source.y-pos.y);
-				int32 localDir = victimPed->GetLocalDirection(posOffset);
-
-				victimPed->ReactToAttack(FindPlayerPed());
-				FlinchFromShot(victimPed, localDir);
-
-				victimPed->InflictDamage(shooter, WEAPONTYPE_UZI_DRIVEBY, 3*info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
-
-				BleedFromShot(victimPed, pos);
-
-				ReportShotPed(victimPed);
-			}
+			HitPedFromCar(shooter, victim, info, { source, point.pieceB });
 		}
 		else if ( victim->IsVehicle() )
 			((CVehicle *)victim)->InflictDamage(FindPlayerPed(), WEAPONTYPE_UZI_DRIVEBY, info->m_nDamage);
 		else
 			CGlass::WasGlassHitByBullet(victim, point.point);
 
-		switch ( victim->GetType() )
-		{
-			case ENTITY_TYPE_BUILDING:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
-				break;
-			}
-			case ENTITY_TYPE_VEHICLE:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
-				break;
-			}
-			case ENTITY_TYPE_PED:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-				((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
-				break;
-			}
-			case ENTITY_TYPE_OBJECT:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
-				break;
-			}
-			case ENTITY_TYPE_DUMMY:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
-				break;
-			}
-			default: break;
-		}
+		PlaySoundOfHit(victim, point);
 	}
 	else
 	{

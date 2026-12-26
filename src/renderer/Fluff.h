@@ -59,7 +59,9 @@ public:
 
 	void Init(CVector, uint8, float, float, float, uint8, uint8, uint8, float);
 	void Update();
+	void LoadNextMessage();
 	void Render();
+	void RenderColumn(int i, uint8 r, uint8 g, uint8 b);
 };
 
 class CTowerClock

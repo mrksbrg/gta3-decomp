@@ -256,6 +256,79 @@ HitFallenPed(CPed *ped, uint8 hitLevel)
 	}
 }
 
+#ifdef VC_PED_PORTS
+static void
+FlinchWhileRunning(CPed *ped, AnimationId hitAnim)
+{
+	CAnimBlendAssociation *hitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), hitAnim);
+	if (!hitAssoc || hitAssoc->blendDelta < 0.0f)
+		hitAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, hitAnim, 8.0f);
+
+	hitAssoc->SetCurrentTime(0.0f);
+	hitAssoc->SetRun();
+	hitAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+ChooseFrontalAnim(uint8 hitLevel, bool &fall, AnimationId &hitAnim)
+{
+	if (hitLevel == HITLEVEL_LOW) {
+		hitAnim = ANIM_STD_KO_SHOT_STOMACH;
+	} else if (CGeneral::GetRandomNumber() & 1) {
+		fall = false;
+		hitAnim = ANIM_STD_HIT_WALK;
+	} else if (CGeneral::GetRandomNumber() & 1) {
+		fall = false;
+		hitAnim = ANIM_STD_HIT_HEAD;
+	} else {
+		hitAnim = ANIM_STD_KO_SHOT_FACE;
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+ChooseAnimOfRunningPed(uint8 direction, uint8 hitLevel, bool &fall, AnimationId &hitAnim)
+{
+	switch (direction) {
+		case 1:
+			hitAnim = ANIM_STD_HIGHIMPACT_LEFT;
+			break;
+		case 2:
+			if (CGeneral::GetRandomNumber() & 1) {
+				fall = false;
+				hitAnim = ANIM_STD_HIT_BACK;
+			} else	{
+				hitAnim = ANIM_STD_HIGHIMPACT_BACK;
+			}
+			break;
+		case 3:
+			hitAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+			break;
+		default:
+			ChooseFrontalAnim(hitLevel, fall, hitAnim);
+			break;
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+FallOrFlinchWhileRunning(CPed *ped, uint8 direction, uint8 hitLevel)
+{
+	bool fall = true;
+	AnimationId hitAnim;
+	ChooseAnimOfRunningPed(direction, hitLevel, fall, hitAnim);
+	if (fall) {
+		ped->SetFall(500, hitAnim, false);
+	} else {
+		FlinchWhileRunning(ped, hitAnim);
+	}
+}
+#endif
+
 static void
 HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 {
@@ -275,48 +348,7 @@ HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 #ifndef VC_PED_PORTS
 		FallWhileRunning(ped, direction);
 #else
-		bool fall = true;
-		AnimationId hitAnim;
-		switch (direction) {
-			case 1:
-				hitAnim = ANIM_STD_HIGHIMPACT_LEFT;
-				break;
-			case 2:
-				if (CGeneral::GetRandomNumber() & 1) {
-					fall = false;
-					hitAnim = ANIM_STD_HIT_BACK;
-				} else	{
-					hitAnim = ANIM_STD_HIGHIMPACT_BACK;
-				}
-				break;
-			case 3:
-				hitAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-				break;
-			default:
-				if (hitLevel == HITLEVEL_LOW) {
-					hitAnim = ANIM_STD_KO_SHOT_STOMACH;
-				} else if (CGeneral::GetRandomNumber() & 1) {
-					fall = false;
-					hitAnim = ANIM_STD_HIT_WALK;
-				} else if (CGeneral::GetRandomNumber() & 1) {
-					fall = false;
-					hitAnim = ANIM_STD_HIT_HEAD;
-				} else {
-					hitAnim = ANIM_STD_KO_SHOT_FACE;
-				}
-				break;
-		}
-		if (fall) {
-			ped->SetFall(500, hitAnim, false);
-		} else {
-			CAnimBlendAssociation *hitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), hitAnim);
-			if (!hitAssoc || hitAssoc->blendDelta < 0.0f)
-				hitAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, hitAnim, 8.0f);
-
-			hitAssoc->SetCurrentTime(0.0f);
-			hitAssoc->SetRun();
-			hitAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-		}
+		FallOrFlinchWhileRunning(ped, direction, hitLevel);
 #endif
 	}
 	ped->Say(SOUND_PED_DEFEND);

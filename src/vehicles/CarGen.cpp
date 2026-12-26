@@ -169,11 +169,17 @@ IsTimeForNewCar(uint32 timer)
 	return CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter || CTimer::GetTimeInMilliseconds() >= timer;
 }
 
+static bool
+MayParkNewCar(int32 vehicleHandle, uint32 timer, uint16 usesRemaining)
+{
+	return vehicleHandle == -1 && 
+		IsTimeForNewCar(timer) &&
+		usesRemaining != 0;
+}
+
 void CCarGenerator::Process()
 {
-	if (m_nVehicleHandle == -1 && 
-		IsTimeForNewCar(m_nTimer) &&
-		m_nUsesRemaining != 0 && CheckIfWithinRangeOfAnyPlayer())
+	if (MayParkNewCar(m_nVehicleHandle, m_nTimer, m_nUsesRemaining) && CheckIfWithinRangeOfAnyPlayer())
 		DoInternalProcessing();
 	if (m_nVehicleHandle == -1)
 		return;

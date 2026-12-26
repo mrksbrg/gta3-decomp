@@ -538,6 +538,85 @@ StaysForEnteringPed(CPed *ped, bool someoneEntersFromOurExitDoor)
 	return false;
 }
 
+static bool
+MovesToOtherDoor(CPed *ped, CVehicle *veh, uint32 &optedDoorNode)
+{
+	bool trySideSeat = false;
+	CPed *pedOnSideSeat = nil;
+	switch (optedDoorNode) {
+		case CAR_DOOR_RF:
+			if (IsDriverSeatTaken(veh)) {
+				pedOnSideSeat = veh->pDriver;
+				trySideSeat = true;
+			} else
+				optedDoorNode = CAR_DOOR_LF;
+
+			break;
+		case CAR_DOOR_RR:
+			if (IsRearLeftSeatTaken(veh)) {
+				pedOnSideSeat = veh->pPassengers[1];
+				trySideSeat = true;
+			} else
+				optedDoorNode = CAR_DOOR_LR;
+
+			break;
+		case CAR_DOOR_LF:
+			if (IsFrontPassengerSeatTaken(veh)) {
+				pedOnSideSeat = veh->pPassengers[0];
+				trySideSeat = true;
+			} else
+				optedDoorNode = CAR_DOOR_RF;
+
+			break;
+		case CAR_DOOR_LR:
+			if (IsRearRightSeatTaken(veh)) {
+				pedOnSideSeat = (CPed*)veh->pPassengers[2];
+				trySideSeat = true;
+			} else
+				optedDoorNode = CAR_DOOR_RR;
+
+			break;
+		default:
+			break;
+	}
+	if (trySideSeat) {
+		if (CannotUseSideSeat(ped, pedOnSideSeat))
+			return false;
+
+		optedDoorNode = GetDoorOnOtherSide(optedDoorNode);
+	}
+	return true;
+}
+
+static bool
+GetsOutWithoutRoom(CPed *ped, CVehicle *veh, uint32 optedDoorNode, bool &teleportNeeded)
+{
+	if (!veh->IsRoomForPedToLeaveCar(optedDoorNode, nil)) {
+		if (IsRandomPed(ped))
+			return false;
+
+		teleportNeeded = true;
+	}
+	return true;
+}
+
+static bool
+FindsRoomToLeaveCar(CPed *ped, CVehicle *veh, uint32 &optedDoorNode, bool &teleportNeeded)
+{
+	bool thereIsRoom = veh->IsRoomForPedToLeaveCar(optedDoorNode, nil);
+	if (veh->IsOnItsSide()) {
+		teleportNeeded = true;
+	} else if (!thereIsRoom) {
+		if (!MovesToOtherDoor(ped, veh, optedDoorNode))
+			return false;
+		// ...
+		// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
+		if (!GetsOutWithoutRoom(ped, veh, optedDoorNode, teleportNeeded))
+			return false;
+	}
+	return true;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -564,63 +643,8 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 
 	// Again, unused...
 	// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
-	bool thereIsRoom = veh->IsRoomForPedToLeaveCar(optedDoorNode, nil);
-	if (veh->IsOnItsSide()) {
-		teleportNeeded = true;
-	} else if (!thereIsRoom) {
-		bool trySideSeat = false;
-		CPed *pedOnSideSeat = nil;
-		switch (optedDoorNode) {
-			case CAR_DOOR_RF:
-				if (IsDriverSeatTaken(veh)) {
-					pedOnSideSeat = veh->pDriver;
-					trySideSeat = true;
-				} else
-					optedDoorNode = CAR_DOOR_LF;
-
-				break;
-			case CAR_DOOR_RR:
-				if (IsRearLeftSeatTaken(veh)) {
-					pedOnSideSeat = veh->pPassengers[1];
-					trySideSeat = true;
-				} else
-					optedDoorNode = CAR_DOOR_LR;
-
-				break;
-			case CAR_DOOR_LF:
-				if (IsFrontPassengerSeatTaken(veh)) {
-					pedOnSideSeat = veh->pPassengers[0];
-					trySideSeat = true;
-				} else
-					optedDoorNode = CAR_DOOR_RF;
-
-				break;
-			case CAR_DOOR_LR:
-				if (IsRearRightSeatTaken(veh)) {
-					pedOnSideSeat = (CPed*)veh->pPassengers[2];
-					trySideSeat = true;
-				} else
-					optedDoorNode = CAR_DOOR_RR;
-
-				break;
-			default:
-				break;
-		}
-		if (trySideSeat) {
-			if (CannotUseSideSeat(this, pedOnSideSeat))
-				return;
-
-			optedDoorNode = GetDoorOnOtherSide(optedDoorNode);
-		}
-		// ...
-		// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
-		if (!veh->IsRoomForPedToLeaveCar(optedDoorNode, nil)) {
-			if (IsRandomPed(this))
-				return;
-
-			teleportNeeded = true;
-		}
-	}
+	if (!FindsRoomToLeaveCar(this, veh, optedDoorNode, teleportNeeded))
+		return;
 	ChooseMovementAfterExit(this);
 
 	ReplaceWeaponWhenExitingVehicle();

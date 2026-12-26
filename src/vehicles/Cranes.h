@@ -9,6 +9,14 @@ class CEntity;
 class CObject;
 class CBuilding;
 
+// A place the hook has to reach
+struct HookTarget
+{
+	float X;
+	float Y;
+	float Z;
+};
+
 class CCrane
 {
 public:
@@ -63,7 +71,7 @@ public:
 	bool DoesCranePickUpThisCarType(uint32 mi);
 	bool GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier = 1.0f);
 	bool GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier = 1.0f);
-	void FindParametersForTarget(float X, float Y, float Z, float* pAngle, float* pDistance, float* pHeight);
+	void FindParametersForTarget(const HookTarget &target, float* pAngle, float* pDistance, float* pHeight);
 	void CalcHookCoordinates(float* pX, float* pY, float* pZ);
 	void SetHookMatrix(void);
 

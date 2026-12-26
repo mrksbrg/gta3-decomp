@@ -435,6 +435,23 @@ CollideOnce(CPhysical *A, CPhysical *B, CColPoint *colpoints)
 	return A->ProcessEntityCollision(B, colpoints);
 }
 
+static void
+DecideHowToPass(CPhysical *A, CPhysical *B, bool &skipCollision, bool &altcollision)
+{
+	if(B->IsBuilding())
+		skipCollision = false;
+	else if(IsFallenStreetLightHit(A, B)){
+		PassThroughLight(A, (CObject*)A, B, skipCollision);
+	}else if(IsPassingFallenStreetLight(A, B)){
+		PassThroughLight(A, (CObject*)B, A, skipCollision);
+	}else if(A->IsObject() && B->IsVehicle()){
+		SkipVehicleAtObject(A, B, (CObject*)A, skipCollision);
+	}else if(B->IsObject() && A->IsVehicle()){
+		SkipObjectAtVehicle(A, B, (CObject*)B, skipCollision);
+	}else
+		PassThroughPed(A, B, skipCollision, altcollision);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -480,18 +497,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			skipCollision = false;
 			altcollision = false;
 
-			if(B->IsBuilding())
-				skipCollision = false;
-			else if(IsFallenStreetLightHit(A, B)){
-				PassThroughLight(A, Aobj, B, skipCollision);
-			}else if(IsPassingFallenStreetLight(A, B)){
-				PassThroughLight(A, Bobj, A, skipCollision);
-			}else if(A->IsObject() && B->IsVehicle()){
-				SkipVehicleAtObject(A, B, Aobj, skipCollision);
-			}else if(B->IsObject() && A->IsVehicle()){
-				SkipObjectAtVehicle(A, B, Bobj, skipCollision);
-			}else
-				PassThroughPed(A, B, skipCollision, altcollision);
+			DecideHowToPass(A, B, skipCollision, altcollision);
+
 
 
 			if(!A->bUsesCollision || skipCollision){

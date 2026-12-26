@@ -74,6 +74,35 @@ IsSomebodyInTheWay(CPed *ped, CVehicle *veh)
 	return ped->m_vehDoor == CAR_DOOR_LF && veh->pDriver || IsPassengerAtDoor(ped, veh);
 }
 
+static bool
+MustUseLeftDoorInstead(CPed *ped, CVehicle *veh, CVector *enterOffset)
+{
+	CPed *rfPassenger = veh->pPassengers[0];
+	return IsPassengerToBeLeftAlone(ped, veh, rfPassenger)
+			&& veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)
+		|| CanUseLeftFrontInstead(veh, enterOffset);
+}
+
+// Where a ped has to stand to open the front doors
+struct FrontDoors
+{
+	CVector lfPos;
+	CVector rfPos;
+	CVector *enterOffset;
+};
+
+static void
+TakeLeftFrontDoor(CPed *ped, CVehicle *veh, const FrontDoors &doors, CVector &posToOpen)
+{
+	if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, doors.enterOffset)) {
+		ped->m_vehDoor = CAR_DOOR_LF;
+		posToOpen = doors.lfPos;
+	} else if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, doors.enterOffset)) {
+		ped->m_vehDoor = CAR_DOOR_RF;
+		posToOpen = doors.rfPos;
+	}
+}
+
 void
 CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 {
@@ -89,21 +118,11 @@ CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 	// Left front door is closer
 	if ((lfPos - GetPosition()).MagnitudeSqr2D() < (rfPos - GetPosition()).MagnitudeSqr2D()) {
 
-		if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)) {
-			m_vehDoor = CAR_DOOR_LF;
-			posToOpen = lfPos;
-		} else if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, enterOffset)) {
-			m_vehDoor = CAR_DOOR_RF;
-			posToOpen = rfPos;
-		}
+		TakeLeftFrontDoor(this, veh, { lfPos, rfPos, enterOffset }, posToOpen);
 	} else {
 
 		if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, enterOffset)) {
-
-			CPed *rfPassenger = veh->pPassengers[0];
-			if (IsPassengerToBeLeftAlone(this, veh, rfPassenger)
-					&& veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)
-				|| CanUseLeftFrontInstead(veh, enterOffset)) {
+			if (MustUseLeftDoorInstead(this, veh, enterOffset)) {
 
 				m_vehDoor = CAR_DOOR_LF;
 				posToOpen = lfPos;
@@ -142,6 +161,28 @@ CanEnterRearRightDoor(CVehicle *veh)
 	       && veh->IsRoomForPedToLeaveCar(CAR_DOOR_RR, nil);
 }
 
+static void
+MakeSpaceIfBlocked(CVehicle *veh, bool canEnter)
+{
+	if (!canEnter)
+		veh->ShufflePassengersToMakeSpace();
+}
+
+static bool
+GetsInBusInFront(CPed *ped, CVehicle *veh, CVector &posToOpen)
+{
+	switch (veh->GetModelIndex()) {
+		case MI_BUS:
+			ped->m_vehDoor = CAR_DOOR_RF;
+			posToOpen = CPed::GetPositionToOpenCarDoor(veh, CAR_DOOR_RF);
+			return true;
+		case MI_RHINO:
+		default:
+			break;
+	}
+	return false;
+}
+
 bool
 CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 {
@@ -150,15 +191,9 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 
 	CVehicleModelInfo *vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(veh->GetModelIndex());
 
-	switch (veh->GetModelIndex()) {
-		case MI_BUS:
-			m_vehDoor = CAR_DOOR_RF;
-			posToOpen = GetPositionToOpenCarDoor(veh, CAR_DOOR_RF);
-			return true;
-		case MI_RHINO:
-		default:
-			break;
-	}
+	if (GetsInBusInFront(this, veh, posToOpen))
+		return true;
+
 
 	CVector2D rfPosDist(999.0f, 999.0f);
 	CVector2D lrPosDist(999.0f, 999.0f);
@@ -183,8 +218,7 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 		}
 
 		// When the door we should enter is blocked by some object.
-		if (!canEnter)
-			veh->ShufflePassengersToMakeSpace();
+		MakeSpaceIfBlocked(veh, canEnter);
 	}
 
 	CVector2D nextToCompare = rfPosDist;

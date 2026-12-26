@@ -1,0 +1,148 @@
+# E: The bullet sounds otherwise on each kind of thing it hits
+# E: The bullet hurts a ped, and stops in the body
+--- a/src/weapons/BulletInfo.cpp
++++ b/src/weapons/BulletInfo.cpp
+@@ -255,6 +255,66 @@
+ 	vecNewPos = point.point;
+ }
+ 
++static void
++PlaySoundOfBulletHit(CEntity *pHitEntity)
++{
++	cAudioScriptObject* pAudio;
++	switch (pHitEntity->GetType()) {
++	case ENTITY_TYPE_BUILDING:
++		pAudio = new cAudioScriptObject();
++		pAudio->Posn = pHitEntity->GetPosition();
++		pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_1;
++		pAudio->AudioEntity = AEHANDLE_NONE;
++		DMAudio.CreateOneShotScriptObject(pAudio);
++		break;
++	case ENTITY_TYPE_OBJECT:
++		pAudio = new cAudioScriptObject();
++		pAudio->Posn = pHitEntity->GetPosition();
++		pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_2;
++		pAudio->AudioEntity = AEHANDLE_NONE;
++		DMAudio.CreateOneShotScriptObject(pAudio);
++		break;
++	case ENTITY_TYPE_DUMMY:
++		pAudio = new cAudioScriptObject();
++		pAudio->Posn = pHitEntity->GetPosition();
++		pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_3;
++		pAudio->AudioEntity = AEHANDLE_NONE;
++		DMAudio.CreateOneShotScriptObject(pAudio);
++		break;
++	case ENTITY_TYPE_PED:
++		DMAudio.PlayOneShot(((CPed*)pHitEntity)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
++		((CPed*)pHitEntity)->Say(SOUND_PED_BULLET_HIT);
++		break;
++	case ENTITY_TYPE_VEHICLE:
++		DMAudio.PlayOneShot(((CVehicle*)pHitEntity)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
++		break;
++	default: break;
++	}
++}
++
++void CBulletInfo::HitPedWithBullet(CEntity *pHitEntity, CColPoint &point, CVector &vecNewPos, bool &bAddSound)
++{
++	CPed* pPed = (CPed*)pHitEntity;
++	if (CanHurt(pPed, m_pSource)) {
++		if (pPed->DoesLOSBulletHitPed(point)) {
++			PlayHitByGunAnim(pPed);
++			pPed->InflictDamage(m_pSource, m_eWeaponType, m_nDamage, (ePedPieceTypes)point.pieceB, pPed->GetLocalDirection(pPed->GetPosition() - point.point));
++			CEventList::RegisterEvent(pPed->m_nPedType == PEDTYPE_COP ? EVENT_SHOOT_COP : EVENT_SHOOT_PED, EVENT_ENTITY_PED, pPed, (CPed*)m_pSource, 1000);
++			m_bInUse = false;
++#ifdef SQUEEZE_PERFORMANCE
++			bulletInfoInUse--;
++#endif
++			vecNewPos = point.point;
++		}
++		else {
++			bAddSound = false;
++		}
++	}
++	if (CGame::nastyGame) {
++		StopInBody(pPed, point, vecNewPos);
++	}
++}
++
+ void CBulletInfo::Update(void)
+ {
+ #ifdef SQUEEZE_PERFORMANCE
+@@ -285,25 +345,7 @@
+ 			if (IsHitByPlayer(pBullet->m_pSource, pHitEntity))
+ 				CStats::InstantHitsHitByPlayer++;
+ 			if (pHitEntity->IsPed()) {
+-				CPed* pPed = (CPed*)pHitEntity;
+-				if (CanHurt(pPed, pBullet->m_pSource)) {
+-					if (pPed->DoesLOSBulletHitPed(point)) {
+-						PlayHitByGunAnim(pPed);
+-						pPed->InflictDamage(pBullet->m_pSource, pBullet->m_eWeaponType, pBullet->m_nDamage, (ePedPieceTypes)point.pieceB, pPed->GetLocalDirection(pPed->GetPosition() - point.point));
+-						CEventList::RegisterEvent(pPed->m_nPedType == PEDTYPE_COP ? EVENT_SHOOT_COP : EVENT_SHOOT_PED, EVENT_ENTITY_PED, pPed, (CPed*)pBullet->m_pSource, 1000);
+-						pBullet->m_bInUse = false;
+-#ifdef SQUEEZE_PERFORMANCE
+-						bulletInfoInUse--;
+-#endif
+-						vecNewPos = point.point;
+-					}
+-					else {
+-						bAddSound = false;
+-					}
+-				}
+-				if (CGame::nastyGame) {
+-					pBullet->StopInBody(pPed, point, vecNewPos);
+-				}
++				pBullet->HitPedWithBullet(pHitEntity, point, vecNewPos, bAddSound);
+ 			}
+ 			else if (pHitEntity->IsVehicle()) {
+ 				pBullet->HitVehicleWithBullet(pHitEntity, point, vecNewPos);
+@@ -320,38 +362,7 @@
+ #endif
+ 			}
+ 			if (IsHeardOnHit(pBullet->m_eWeaponType, bAddSound)) {
+-				cAudioScriptObject* pAudio;
+-				switch (pHitEntity->GetType()) {
+-				case ENTITY_TYPE_BUILDING:
+-					pAudio = new cAudioScriptObject();
+-					pAudio->Posn = pHitEntity->GetPosition();
+-					pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_1;
+-					pAudio->AudioEntity = AEHANDLE_NONE;
+-					DMAudio.CreateOneShotScriptObject(pAudio);
+-					break;
+-				case ENTITY_TYPE_OBJECT:
+-					pAudio = new cAudioScriptObject();
+-					pAudio->Posn = pHitEntity->GetPosition();
+-					pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_2;
+-					pAudio->AudioEntity = AEHANDLE_NONE;
+-					DMAudio.CreateOneShotScriptObject(pAudio);
+-					break;
+-				case ENTITY_TYPE_DUMMY:
+-					pAudio = new cAudioScriptObject();
+-					pAudio->Posn = pHitEntity->GetPosition();
+-					pAudio->AudioId = SCRIPT_SOUND_BULLET_HIT_GROUND_3;
+-					pAudio->AudioEntity = AEHANDLE_NONE;
+-					DMAudio.CreateOneShotScriptObject(pAudio);
+-					break;
+-				case ENTITY_TYPE_PED:
+-					DMAudio.PlayOneShot(((CPed*)pHitEntity)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
+-					((CPed*)pHitEntity)->Say(SOUND_PED_BULLET_HIT);
+-					break;
+-				case ENTITY_TYPE_VEHICLE:
+-					DMAudio.PlayOneShot(((CVehicle*)pHitEntity)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+-					break;
+-				default: break;
+-				}
++				PlaySoundOfBulletHit(pHitEntity);
+ 			}
+ 			CGlass::WasGlassHitByBullet(pHitEntity, point.point);
+ 			CWeapon::BlowUpExplosiveThings(pHitEntity);
+--- a/src/weapons/BulletInfo.h
++++ b/src/weapons/BulletInfo.h
+@@ -22,6 +22,7 @@
+ 	static void Shutdown(void);
+ 	static bool AddBullet(CEntity* pSource, eWeaponType type, CVector vecPosition, CVector vecSpeed);
+ 	static void Update(void);
++	void HitPedWithBullet(CEntity *pHitEntity, struct CColPoint &point, CVector &vecNewPos, bool &bAddSound);
+ 	void StopInBody(class CPed *pPed, const struct CColPoint &point, CVector &vecNewPos);
+ 	void HitVehicleWithBullet(CEntity *pHitEntity, const struct CColPoint &point, CVector &vecNewPos);
+ 	static bool TestForSniperBullet(float x1, float x2, float y1, float y2, float z1, float z2);

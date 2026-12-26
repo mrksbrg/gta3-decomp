@@ -188,6 +188,12 @@ IsNotMomentOfFiring(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime
 	return weaponAnimTime <= delayBetweenAnimAndFire || weaponAnimTime - weaponAnimAssoc->timeStep > delayBetweenAnimAndFire || !weaponAnimAssoc->IsRunning();
 }
 
+static bool
+HasRunOutOfAmmo(CPed *ped, CWeaponInfo *ourWeapon)
+{
+	return !ped->GetWeapon()->m_nAmmoTotal && ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE && FindPlayerPed() != ped;
+}
+
 static void
 FireAndDropEmptyWeapon(CPed *ped, CWeaponInfo *ourWeapon, CVector &firePos)
 {
@@ -196,7 +202,7 @@ FireAndDropEmptyWeapon(CPed *ped, CWeaponInfo *ourWeapon, CVector &firePos)
 	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_MOLOTOV || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_GRENADE) {
 		ped->RemoveWeaponModel(ourWeapon->m_nModelId);
 	}
-	if (!ped->GetWeapon()->m_nAmmoTotal && ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE && FindPlayerPed() != ped) {
+	if (HasRunOutOfAmmo(ped, ourWeapon)) {
 		ped->SelectGunIfArmed();
 	}
 }
@@ -419,6 +425,15 @@ StopAttackAfterFiring(CAnimBlendAssociation *weaponAnimAssoc, float delayBetween
 }
 
 static void
+RepeatSecondAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon, int32 weaponAnim)
+{
+	if (weaponAnim == ourWeapon->m_Anim2ToPlay)
+		weaponAnimAssoc->SetCurrentTime(0.1f);
+	else
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
+}
+
+static void
 RepeatAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
 {
 	int32 weaponAnim = weaponAnimAssoc->animId;
@@ -429,11 +444,88 @@ RepeatAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo 
 			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
 		}
 	} else {
-		if (weaponAnim == ourWeapon->m_Anim2ToPlay)
-			weaponAnimAssoc->SetCurrentTime(0.1f);
-		else
-			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
+		RepeatSecondAttackAnim(ped, weaponAnimAssoc, ourWeapon, weaponAnim);
 	}
+}
+
+#ifdef VC_PED_PORTS
+static bool
+BreaksOffAttack(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, bool attackShouldContinue)
+{
+	if (ped->IsPlayer()) {
+		if (CPad::GetPad(0)->GetSprint()) {
+			// animBreakout is a member of WeaponInfo in VC, so it's me that added the below line.
+			float animBreakOut = ((ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) ? 25 / 30.0f : 99 / 30.0f);
+			if (!attackShouldContinue && weaponAnimAssoc->currentTime > animBreakOut) {
+				weaponAnimAssoc->blendDelta = -4.0f;
+				CPed::FinishedAttackCB(nil, ped);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+#endif
+
+static void
+RepeatOrFinishAttack(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
+{
+	float weaponAnimTime;
+	float animLoopEnd;
+
+	animLoopEnd = GetAnimLoopEnd(weaponAnimAssoc, ourWeapon);
+
+	weaponAnimTime = weaponAnimAssoc->currentTime;
+
+	// Anim loop end, either start the loop again or finish the attack
+	if (IsAtEndOfAttackAnim(weaponAnimAssoc, weaponAnimTime, animLoopEnd, ourWeapon)) {
+
+		if (KeepsAttacking(ped, weaponAnimAssoc, weaponAnimTime, animLoopEnd)) {
+
+			RepeatAttackAnim(ped, weaponAnimAssoc, ourWeapon);
+#ifdef VC_PED_PORTS
+		} else if (KeepsAimingAtTarget(ped)) {
+			weaponAnimAssoc->SetCurrentTime(ourWeapon->m_fAnimLoopEnd);
+			weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
+			ped->SetPointGunAt(ped->m_pPointGunAt);
+#endif
+#ifdef FREE_CAM
+		} else if (IsAimingFreely(ped)) {
+			AimFreely((CPlayerPed*)ped);
+#endif
+		} else {
+			FinishShooting(ped, weaponAnimAssoc, ourWeapon);
+		}
+	}
+}
+
+// When a ped fires, and which animation follows
+struct ShotMoment
+{
+	CWeaponInfo *ourWeapon;
+	AnimationId reloadAnim;
+	float weaponAnimTime;
+	float delayBetweenAnimAndFire;
+};
+
+static bool
+FiresAndReloads(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, const ShotMoment &shot, bool &attackShouldContinue)
+{
+	CVector firePos;
+	if (IsNotMomentOfFiring(weaponAnimAssoc, shot.weaponAnimTime, shot.delayBetweenAnimAndFire)) {
+		RestoreAnimSpeed(weaponAnimAssoc);
+
+	} else {
+		GetFirePos(ped, shot.ourWeapon, weaponAnimAssoc, firePos);
+			
+		FireAndDropEmptyWeapon(ped, shot.ourWeapon, firePos);
+
+		if (ReloadsAfterShot(ped, shot.reloadAnim, weaponAnimAssoc))
+			return true;
+
+		attackShouldContinue = false;
+	}
+	return false;
 }
 
 void
@@ -442,13 +534,11 @@ CPed::Attack(void)
 	CAnimBlendAssociation *weaponAnimAssoc;
 	int32 weaponAnim;
 	float weaponAnimTime;
-	float animLoopEnd;
 	CWeaponInfo *ourWeapon;
 	bool attackShouldContinue;
 	AnimationId reloadAnim;
 	CAnimBlendAssociation *reloadAnimAssoc;
 	float delayBetweenAnimAndFire;
-	CVector firePos;
 
 	ourWeapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	weaponAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ourWeapon->m_AnimToPlay);
@@ -479,58 +569,16 @@ CPed::Attack(void)
 
 	RaiseArmWhenAiming(this, weaponAnimAssoc, weaponAnimTime, ourWeapon);
 
-	if (IsNotMomentOfFiring(weaponAnimAssoc, weaponAnimTime, delayBetweenAnimAndFire)) {
-		RestoreAnimSpeed(weaponAnimAssoc);
+	if (FiresAndReloads(this, weaponAnimAssoc, { ourWeapon, reloadAnim, weaponAnimTime, delayBetweenAnimAndFire }, attackShouldContinue))
+		return;
 
-	} else {
-		GetFirePos(this, ourWeapon, weaponAnimAssoc, firePos);
-			
-		FireAndDropEmptyWeapon(this, ourWeapon, firePos);
-
-		if (ReloadsAfterShot(this, reloadAnim, weaponAnimAssoc))
-			return;
-
-		attackShouldContinue = false;
-	}
 
 	EjectShellOfShotgun(this, ourWeapon, weaponAnimAssoc);
 #ifdef VC_PED_PORTS
-	if (IsPlayer()) {
-		if (CPad::GetPad(0)->GetSprint()) {
-			// animBreakout is a member of WeaponInfo in VC, so it's me that added the below line.
-			float animBreakOut = ((GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI || GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) ? 25 / 30.0f : 99 / 30.0f);
-			if (!attackShouldContinue && weaponAnimAssoc->currentTime > animBreakOut) {
-				weaponAnimAssoc->blendDelta = -4.0f;
-				FinishedAttackCB(nil, this);
-				return;
-			}
-		}
-	}
+	if (BreaksOffAttack(this, weaponAnimAssoc, attackShouldContinue))
+		return;
 #endif
-	animLoopEnd = GetAnimLoopEnd(weaponAnimAssoc, ourWeapon);
-
-	weaponAnimTime = weaponAnimAssoc->currentTime;
-
-	// Anim loop end, either start the loop again or finish the attack
-	if (IsAtEndOfAttackAnim(weaponAnimAssoc, weaponAnimTime, animLoopEnd, ourWeapon)) {
-
-		if (KeepsAttacking(this, weaponAnimAssoc, weaponAnimTime, animLoopEnd)) {
-
-			RepeatAttackAnim(this, weaponAnimAssoc, ourWeapon);
-#ifdef VC_PED_PORTS
-		} else if (KeepsAimingAtTarget(this)) {
-			weaponAnimAssoc->SetCurrentTime(ourWeapon->m_fAnimLoopEnd);
-			weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
-			SetPointGunAt(m_pPointGunAt);
-#endif
-#ifdef FREE_CAM
-		} else if (IsAimingFreely(this)) {
-			AimFreely((CPlayerPed*)this);
-#endif
-		} else {
-			FinishShooting(this, weaponAnimAssoc, ourWeapon);
-		}
-	}
+	RepeatOrFinishAttack(this, weaponAnimAssoc, ourWeapon);
 	StopAttackAfterFiring(weaponAnimAssoc, delayBetweenAnimAndFire, attackShouldContinue);
 
 	bIsAttacking = attackShouldContinue;

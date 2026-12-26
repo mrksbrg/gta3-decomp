@@ -305,20 +305,35 @@ FollowRoute(CPed *ped)
 }
 
 static void
+StopSoliciting(CPed *ped)
+{
+	if (!ped->bInVehicle) {
+		ped->SetObjective(OBJECTIVE_NONE);
+		ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+		ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
+		if (ped->IsPedInControl())
+			ped->m_pMyVehicle = nil;
+	}
+}
+
+static void
 SeekOrLeaveSolicitedCar(CPed *ped)
 {
 	if (ped->m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
-		if (!ped->bInVehicle) {
-			ped->SetObjective(OBJECTIVE_NONE);
-			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
-			ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
-			if (ped->IsPedInControl())
-				ped->m_pMyVehicle = nil;
-		}
+		StopSoliciting(ped);
 	} else {
 		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_SOLICIT)
 			ped->SetSeekCar(ped->m_carInObjective, 0);
 	}
+}
+
+static void
+GiveUpVehicle(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->RestorePreviousState();
+	if (ped->IsPedInControl())
+		ped->m_pMyVehicle = nil;
 }
 
 static void
@@ -327,10 +342,7 @@ SolicitVehicle(CPed *ped)
 	if (ped->m_carInObjective) {
 		SeekOrLeaveSolicitedCar(ped);
 	} else {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 	}
 }
 
@@ -549,10 +561,7 @@ static bool
 GivesUpRide(CPed *ped)
 {
 	if (!ped->bInVehicle && ped->m_carInObjective->m_nNumPassengers >= ped->m_carInObjective->m_nNumMaxPassengers) {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 
 		return true;
 	}
@@ -637,20 +646,104 @@ GoToIceCreamVan(CPed *ped)
 		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_BUY_ICECREAM)
 			ped->SetSeekCar(ped->m_carInObjective, 0);
 	} else {
-		ped->RestorePreviousObjective();
-		ped->RestorePreviousState();
-		if (ped->IsPedInControl())
-			ped->m_pMyVehicle = nil;
+		GiveUpVehicle(ped);
 	}
+}
+
+static void
+WalkInFormation(CPed *ped, const CVector &carOrOurPos, CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		CVector posToGo = ped->GetFormationPosition();
+		distWithTarget = posToGo - carOrOurPos;
+		WalkAlongside(ped, posToGo, distWithTarget);
+	} else {
+		ped->SetObjective(OBJECTIVE_NONE);
+	}
+}
+
+static void
+GoToCharIfAny(CPed *ped, const CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		GoToChar(ped, distWithTarget);
+	} else {
+		ped->SetObjective(OBJECTIVE_NONE);
+	}
+}
+
+static bool
+HuntsByCarIfAnyTarget(CPed *ped, const CVector &distWithTarget)
+{
+	if (ped->m_pedInObjective) {
+		if (HuntsByCar(ped, distWithTarget))
+			return true;
+	} else {
+		ped->ClearLookFlag();
+		ped->bObjectiveCompleted = true;
+	}
+	return false;
+}
+
+static bool
+FindOwnPosition(CPed *ped, CVector &carOrOurPos)
+{
+	if (ped->bInVehicle) {
+		if (!ped->m_pMyVehicle) {
+			ped->bInVehicle = false;
+			return false;
+		}
+		carOrOurPos = ped->m_pMyVehicle->GetPosition();
+	} else {
+		carOrOurPos = ped->GetPosition();
+	}
+	return true;
+}
+
+static void
+ClearObjectiveInTime(CPed *ped)
+{
+	if (CanClearObjective(ped)) {
+		ped->ClearObjective();
+		ped->bClearObjective = false;
+	}
+}
+
+#ifdef VC_PED_PORTS
+static bool
+StaysInVehicle(CPed *ped)
+{
+	return ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN;
+}
+
+static void
+DieInCarInTime(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer) {
+		if (ped->InVehicle()) {
+			if (StaysInVehicle(ped)) {
+				DieInCar(ped);
+			}
+		}
+	}
+}
+#endif
+
+static bool
+GivesUpRideOrWaits(CPed *ped)
+{
+	if (ped->m_carInObjective) {
+		if (GivesUpRide(ped))
+			return true;
+		EnterCarAfterWaiting(ped);
+	}
+	return false;
 }
 
 void
 CPed::ProcessObjective(void)
 {
-	if (CanClearObjective(this)) {
-		ClearObjective();
-		bClearObjective = false;
-	}
+	ClearObjectiveInTime(this);
 	UpdateFromLeader();
 
 	CVector carOrOurPos;
@@ -659,15 +752,9 @@ CPed::ProcessObjective(void)
 	if (!CanProcessObjective(this))
 		return;
 
-	if (bInVehicle) {
-		if (!m_pMyVehicle) {
-			bInVehicle = false;
-			return;
-		}
-		carOrOurPos = m_pMyVehicle->GetPosition();
-	} else {
-		carOrOurPos = GetPosition();
-	}
+	if (!FindOwnPosition(this, carOrOurPos))
+		return;
+
 
 	FindDistanceToTarget(this, carOrOurPos, distWithTarget);
 
@@ -700,13 +787,8 @@ CPed::ProcessObjective(void)
 			break;
 		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
 		{
-			if (m_pedInObjective) {
-				if (HuntsByCar(this, distWithTarget))
-					break;
-			} else {
-				ClearLookFlag();
-				bObjectiveCompleted = true;
-			}
+			if (HuntsByCarIfAnyTarget(this, distWithTarget))
+				break;
 		}
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
 			if (!KillOnFoot(distWithTarget))
@@ -720,31 +802,18 @@ CPed::ProcessObjective(void)
 		}
 		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
 		{
-			if (m_pedInObjective) {
-				GoToChar(this, distWithTarget);
-			} else {
-				SetObjective(OBJECTIVE_NONE);
-			}
+			GoToCharIfAny(this, distWithTarget);
 			break;
 		}
 		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
 		{
-			if (m_pedInObjective) {
-				CVector posToGo = GetFormationPosition();
-				distWithTarget = posToGo - carOrOurPos;
-				WalkAlongside(this, posToGo, distWithTarget);
-			} else {
-				SetObjective(OBJECTIVE_NONE);
-			}
+			WalkInFormation(this, carOrOurPos, distWithTarget);
 			break;
 		}
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
 		{
-			if (m_carInObjective) {
-				if (GivesUpRide(this))
-					break;
-				EnterCarAfterWaiting(this);
-			}
+			if (GivesUpRideOrWaits(this))
+				break;
 			// fall through
 		}
 		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
@@ -807,13 +876,7 @@ CPed::ProcessObjective(void)
 #ifdef VC_PED_PORTS
 		case OBJECTIVE_LEAVE_CAR_AND_DIE:
 		{
-			if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
-				if (InVehicle()) {
-					if (m_nPedState != PED_EXIT_CAR && m_nPedState != PED_DRAG_FROM_CAR && m_nPedState != PED_EXIT_TRAIN) {
-						DieInCar(this);
-					}
-				}
-			}
+			DieInCarInTime(this);
 			break;
 		}
 #endif

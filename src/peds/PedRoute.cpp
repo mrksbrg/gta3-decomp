@@ -31,13 +31,18 @@ CPed::SetFollowRoute(int16 currentPoint, int16 routeType)
 	m_nextRoutePointPos = CRouteNode::GetPointPosition(GetNextPointOnRoute());
 }
 
+static bool
+IsRouteComplete(CPed *ped, int16 nextPoint)
+{
+	return nextPoint < 0 || nextPoint > NUMPEDROUTES || ped->m_routeLastPoint != CRouteNode::GetRouteThisPointIsOn(nextPoint);
+}
+
 int
 CPed::GetNextPointOnRoute(void)
 {
 	int16 nextPoint = m_routePointsBeingPassed + m_routePointsPassed + m_routeStartPoint;
 
-	// Route is complete
-	if (nextPoint < 0 || nextPoint > NUMPEDROUTES || m_routeLastPoint != CRouteNode::GetRouteThisPointIsOn(nextPoint)) {
+	if (IsRouteComplete(this, nextPoint)) {
 
 		switch (m_routeType) {
 			case PEDROUTE_STOP_WHEN_DONE:

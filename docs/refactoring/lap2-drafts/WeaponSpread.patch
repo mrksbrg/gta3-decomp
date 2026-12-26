@@ -1,0 +1,71 @@
+# E: Sparks and smoke rise from a car, and a building or an object is hit
+--- a/src/weapons/WeaponSpread.cpp
++++ b/src/weapons/WeaponSpread.cpp
+@@ -376,6 +376,35 @@
+ 	}
+ }
+ 
++static void
++HitOtherWithShotgun(CWeapon *weapon, CWeaponInfo *info, const ShotgunHit &hit, const CVector2D &shootRot)
++{
++	switch ( hit.victim->GetType() )
++	{
++		case ENTITY_TYPE_VEHICLE:
++		{
++			((CVehicle *)hit.victim)->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage);
++
++			AddSparks(*hit.point);
++
++			CVector smokePos = FindSmokePosition(*hit.point, hit.fireSource, shootRot);
++
++			CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
++
++			break;
++		}
++
++		case ENTITY_TYPE_BUILDING:
++		case ENTITY_TYPE_OBJECT:
++		{
++			HitBuildingOrObject(hit.victim, *hit.point, hit.fireSource, shootRot);
++
++			break;
++		}
++		default: break;
++	}
++}
++
+ bool
+ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
+ {
+@@ -447,30 +476,7 @@
+ 		}
+ 		else
+ 		{
+-			switch ( victim->GetType() )
+-			{
+-				case ENTITY_TYPE_VEHICLE:
+-				{
+-					((CVehicle *)victim)->InflictDamage(shooter, m_eWeaponType, info->m_nDamage);
+-
+-					AddSparks(point);
+-
+-					CVector smokePos = FindSmokePosition(point, fireSource, shootRot);
+-
+-					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+-
+-					break;
+-				}
+-
+-				case ENTITY_TYPE_BUILDING:
+-				case ENTITY_TYPE_OBJECT:
+-				{
+-					HitBuildingOrObject(victim, point, fireSource, shootRot);
+-
+-					break;
+-				}
+-				default: break;
+-			}
++			HitOtherWithShotgun(this, info, { shooter, fireSource, victim, &point }, shootRot);
+ 		}
+ 
+ 		PlaySoundOfHit(victim, point);

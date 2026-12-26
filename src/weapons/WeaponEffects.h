@@ -1,6 +1,16 @@
 #ifndef __GTA_WEAPONEFFECTS_H__
 #define __GTA_WEAPONEFFECTS_H__
 
+// The colour and the size of the cross hair
+struct CrossHairLook
+{
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+	uint8 alpha;
+	float size;
+};
+
 class CWeaponEffects
 {
 public:
@@ -19,7 +29,7 @@ public:
 
 	static void Init(void);
 	static void Shutdown(void);
-	static void MarkTarget(CVector pos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float size);
+	static void MarkTarget(CVector pos, const CrossHairLook &look);
 	static void ClearCrossHair(void);
 	static void Render(void);
 };

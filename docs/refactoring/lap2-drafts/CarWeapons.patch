@@ -1,0 +1,260 @@
+# D: The driver starts to hold the gun out, or goes on with it
+# E: The player looks out to a side with the pad or the camera
+# E: The player looks out to a side with the pad
+# E: The camera looks out to a side
+# E: The driver holds the gun out of the window at the side looked at
+# E: The doors go back once the gun is no longer held out
+# E: The player turns the cannon and shoots water with the pad
+# E: The crew shoots water at a fire nearby
+--- a/src/vehicles/CarWeapons.cpp
++++ b/src/vehicles/CarWeapons.cpp
+@@ -35,59 +35,71 @@
+ 		car->m_fCarGunLR -= angleDelta;
+ }
+ 
++static void
++ShootWaterWithPad(CAutomobile *car)
++{
++#ifdef FIX_BUGS
++	if (!CPad::GetPad(0)->GetCarGunFired())
++#else
++	if (!CPad::GetPad(0)->GetWeapon())
++#endif // FIX_BUGS
++		return;
++#ifdef FREE_CAM
++	if (!CCamera::bFreeCam)
++#endif 
++	{
++		car->m_fCarGunLR += CPad::GetPad(0)->GetCarGunLeftRight() * 0.00025f * CTimer::GetTimeStep();
++		car->m_fCarGunUD += CPad::GetPad(0)->GetCarGunUpDown() * 0.0001f * CTimer::GetTimeStep();
++	}
++	car->m_fCarGunUD = Clamp(car->m_fCarGunUD, 0.05f, 0.3f);
++
++
++	CVector cannonPos(0.0f, 1.5f, 1.9f);
++	cannonPos = car->GetMatrix() * cannonPos;
++	CVector cannonDir(
++		Sin(car->m_fCarGunLR) * Cos(car->m_fCarGunUD),
++		Cos(car->m_fCarGunLR) * Cos(car->m_fCarGunUD),
++		Sin(car->m_fCarGunUD));
++	cannonDir = Multiply3x3(car->GetMatrix(), cannonDir);
++	cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
++	CWaterCannons::UpdateOne((uintptr)car, &cannonPos, &cannonDir);
++}
++
++static void
++ShootWaterAtFire(CAutomobile *car)
++{
++	CFire *fire = gFireManager.FindFurthestFire_NeverMindFireMen(car->GetPosition(), 10.0f, 35.0f);
++	if(fire == nil)
++		return;
++
++	// Target cannon onto fire
++	TurnCannonToFire(car, fire);
++
++	// Go up and down a bit
++	float upDown = Sin((float)(CTimer::GetTimeInMilliseconds() & 0xFFF)/0x1000 * TWOPI);
++	car->m_fCarGunUD = 0.2f + 0.2f*upDown;
++
++	// Spray water every once in a while
++	if((CTimer::GetTimeInMilliseconds()>>10) & 3){
++		CVector cannonPos(0.0f, 0.0f, 2.2f);	// different position than player's firetruck!
++		cannonPos = car->GetMatrix() * cannonPos;
++		CVector cannonDir(
++			Sin(car->m_fCarGunLR) * Cos(car->m_fCarGunUD),
++			Cos(car->m_fCarGunLR) * Cos(car->m_fCarGunUD),
++			Sin(car->m_fCarGunUD));
++		cannonDir = Multiply3x3(car->GetMatrix(), cannonDir);
++		cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
++		CWaterCannons::UpdateOne((uintptr)car, &cannonPos, &cannonDir);
++	}
++}
++
+ void
+ CAutomobile::FireTruckControl(void)
+ {
+ 	if(this == FindPlayerVehicle()){
+-#ifdef FIX_BUGS
+-		if (!CPad::GetPad(0)->GetCarGunFired())
+-#else
+-		if (!CPad::GetPad(0)->GetWeapon())
+-#endif // FIX_BUGS
+-			return;
+-#ifdef FREE_CAM
+-		if (!CCamera::bFreeCam)
+-#endif 
+-		{
+-			m_fCarGunLR += CPad::GetPad(0)->GetCarGunLeftRight() * 0.00025f * CTimer::GetTimeStep();
+-			m_fCarGunUD += CPad::GetPad(0)->GetCarGunUpDown() * 0.0001f * CTimer::GetTimeStep();
+-		}
+-		m_fCarGunUD = Clamp(m_fCarGunUD, 0.05f, 0.3f);
+-
+-
+-		CVector cannonPos(0.0f, 1.5f, 1.9f);
+-		cannonPos = GetMatrix() * cannonPos;
+-		CVector cannonDir(
+-			Sin(m_fCarGunLR) * Cos(m_fCarGunUD),
+-			Cos(m_fCarGunLR) * Cos(m_fCarGunUD),
+-			Sin(m_fCarGunUD));
+-		cannonDir = Multiply3x3(GetMatrix(), cannonDir);
+-		cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
+-		CWaterCannons::UpdateOne((uintptr)this, &cannonPos, &cannonDir);
++		ShootWaterWithPad(this);
+ 	}else if(GetStatus() == STATUS_PHYSICS){
+-		CFire *fire = gFireManager.FindFurthestFire_NeverMindFireMen(GetPosition(), 10.0f, 35.0f);
+-		if(fire == nil)
+-			return;
+-
+-		// Target cannon onto fire
+-		TurnCannonToFire(this, fire);
+-
+-		// Go up and down a bit
+-		float upDown = Sin((float)(CTimer::GetTimeInMilliseconds() & 0xFFF)/0x1000 * TWOPI);
+-		m_fCarGunUD = 0.2f + 0.2f*upDown;
+-
+-		// Spray water every once in a while
+-		if((CTimer::GetTimeInMilliseconds()>>10) & 3){
+-			CVector cannonPos(0.0f, 0.0f, 2.2f);	// different position than player's firetruck!
+-			cannonPos = GetMatrix() * cannonPos;
+-			CVector cannonDir(
+-				Sin(m_fCarGunLR) * Cos(m_fCarGunUD),
+-				Cos(m_fCarGunLR) * Cos(m_fCarGunUD),
+-				Sin(m_fCarGunUD));
+-			cannonDir = Multiply3x3(GetMatrix(), cannonDir);
+-			cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
+-			CWaterCannons::UpdateOne((uintptr)this, &cannonPos, &cannonDir);
+-		}
++		ShootWaterAtFire(this);
+ 	}
+ }
+ 
+@@ -219,10 +231,73 @@
+ 	}
+ }
+ 
++static void
++HoldGunOut(CAutomobile *car, AnimationId animId)
++{
++	CAnimBlendAssociation *anim = RpAnimBlendClumpGetAssociation(car->pDriver->GetClump(), animId);
++	if(anim == nil || anim->blendDelta < 0.0f)
++		CAnimManager::AddAnimation(car->pDriver->GetClump(), ASSOCGRP_STD, animId);
++	else
++		anim->SetRun();
++}
++
++static void
++FindSideLookedAtWithPad(bool &lookingLeft, bool &lookingRight)
++{
++	if(CPad::GetPad(0)->GetLookLeft())
++		lookingLeft = true;
++	if(CPad::GetPad(0)->GetLookRight())
++		lookingRight = true;
++}
++
++static void
++FindSideCameraLooksAt(bool &lookingLeft, bool &lookingRight)
++{
++	if(TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
++		lookingLeft = true;
++	if(TheCamera.Cams[TheCamera.ActiveCam].LookingRight)
++		lookingRight = true;
++}
++
++static void
++FindSideLookedAt(bool &lookingLeft, bool &lookingRight)
++{
++	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN){
++		FindSideLookedAtWithPad(lookingLeft, lookingRight);
++	}else{
++		FindSideCameraLooksAt(lookingLeft, lookingRight);
++	}
++}
++
++static void
++AimOutOfWindow(CAutomobile *car, bool lookingLeft)
++{
++	if(lookingLeft){
++		StopAiming(car->pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
++		HoldGunOut(car, ANIM_STD_CAR_DRIVEBY_LEFT);
++	}else if(car->pDriver->m_pMyVehicle->pPassengers[0] == nil || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON){
++		StopAiming(car->pDriver, ANIM_STD_CAR_DRIVEBY_LEFT);
++		HoldGunOut(car, ANIM_STD_CAR_DRIVEBY_RIGHT);
++	}
++}
++
++static void
++MoveDoorsAfterDriveBy(CAutomobile *car, bool lookingLeft, bool lookingRight)
++{
++	// TODO: what is this?
++	if(!lookingLeft && car->m_weaponDoorTimerLeft > 0.0f){
++		car->m_weaponDoorTimerLeft = Max(car->m_weaponDoorTimerLeft - CTimer::GetTimeStep()*0.1f, 0.0f);
++		car->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_NUM, car->m_weaponDoorTimerLeft);
++	}
++	if(!lookingRight && car->m_weaponDoorTimerRight > 0.0f){
++		car->m_weaponDoorTimerRight = Max(car->m_weaponDoorTimerRight - CTimer::GetTimeStep()*0.1f, 0.0f);
++		car->ProcessOpenDoor(CAR_DOOR_RF, ANIM_STD_NUM, car->m_weaponDoorTimerRight);
++	}
++}
++
+ void
+ CAutomobile::DoDriveByShootings(void)
+ {
+-	CAnimBlendAssociation *anim;
+ 	CWeapon *weapon = pDriver->GetWeapon();
+ 	if(weapon->m_eWeaponType != WEAPONTYPE_UZI)
+ 		return;
+@@ -231,34 +306,12 @@
+ 
+ 	bool lookingLeft = false;
+ 	bool lookingRight = false;
+-	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN){
+-		if(CPad::GetPad(0)->GetLookLeft())
+-			lookingLeft = true;
+-		if(CPad::GetPad(0)->GetLookRight())
+-			lookingRight = true;
+-	}else{
+-		if(TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
+-			lookingLeft = true;
+-		if(TheCamera.Cams[TheCamera.ActiveCam].LookingRight)
+-			lookingRight = true;
+-	}
++	FindSideLookedAt(lookingLeft, lookingRight);
++
+ 
+ 	if(lookingLeft || lookingRight){
+-		if(lookingLeft){
+-			StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
+-			anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
+-			if(anim == nil || anim->blendDelta < 0.0f)
+-				CAnimManager::AddAnimation(pDriver->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVEBY_LEFT);
+-			else
+-				anim->SetRun();
+-		}else if(pDriver->m_pMyVehicle->pPassengers[0] == nil || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON){
+-			StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_LEFT);
+-			anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
+-			if(anim == nil || anim->blendDelta < 0.0f)
+-				CAnimManager::AddAnimation(pDriver->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVEBY_RIGHT);
+-			else
+-				anim->SetRun();
+-		}
++		AimOutOfWindow(this, lookingLeft);
++
+ 
+ 		ShootFromWindow(this, weapon, lookingLeft);
+ 	}else{
+@@ -267,13 +320,5 @@
+ 		StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
+ 	}
+ 
+-	// TODO: what is this?
+-	if(!lookingLeft && m_weaponDoorTimerLeft > 0.0f){
+-		m_weaponDoorTimerLeft = Max(m_weaponDoorTimerLeft - CTimer::GetTimeStep()*0.1f, 0.0f);
+-		ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_NUM, m_weaponDoorTimerLeft);
+-	}
+-	if(!lookingRight && m_weaponDoorTimerRight > 0.0f){
+-		m_weaponDoorTimerRight = Max(m_weaponDoorTimerRight - CTimer::GetTimeStep()*0.1f, 0.0f);
+-		ProcessOpenDoor(CAR_DOOR_RF, ANIM_STD_NUM, m_weaponDoorTimerRight);
+-	}
+-}
++	MoveDoorsAfterDriveBy(this, lookingLeft, lookingRight);
++}

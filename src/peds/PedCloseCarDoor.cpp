@@ -93,6 +93,45 @@ CannotMoveOver(CPed *ped, CAutomobile *veh)
 	return ped->m_vehDoor == CAR_DOOR_RF && IsDriverSeatTaken(veh);
 }
 
+static void
+QuitUnlessDriving(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if (ped->m_nPedState != PED_DRIVING)
+#endif
+		ped->QuitEnteringCar();
+}
+
+// The door that a ped has closed, and what kind of car it is on
+struct ClosedDoor
+{
+	eDoors door;
+	bool isLow;
+};
+
+static void
+SitDownOrMoveOver(CPed *ped, CAutomobile *veh, CAnimBlendAssociation *animAssoc, const ClosedDoor &closed)
+{
+	if (CanSitDownAtOnce(ped, veh, closed.door)) {
+		CPed::PedSetInCarCB(nil, ped);
+	} else if (CannotMoveOver(ped, veh)) {
+
+		EndCarJacking(ped, veh);
+
+		SitDownAndLeaveAgain(ped, veh);
+
+	} else {
+		StopAnim(animAssoc);
+
+		if (closed.isLow)
+			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_LO_RHS);
+		else
+			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_RHS);
+
+		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedSetInCarCB, ped);
+	}
+}
+
 void
 CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -119,28 +158,8 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 		CloseSwingingDoor(veh, door);
 
-		if (CanSitDownAtOnce(ped, veh, door)) {
-			PedSetInCarCB(nil, ped);
-		} else if (CannotMoveOver(ped, veh)) {
-
-			EndCarJacking(ped, veh);
-
-			SitDownAndLeaveAgain(ped, veh);
-
-		} else {
-			StopAnim(animAssoc);
-
-			if (isLow)
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_LO_RHS);
-			else
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_RHS);
-
-			ped->m_pVehicleAnim->SetFinishCallback(PedSetInCarCB, ped);
-		}
+		SitDownOrMoveOver(ped, veh, animAssoc, { door, isLow });
 	} else {
-#ifdef VC_PED_PORTS
-		if (ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
+		QuitUnlessDriving(ped);
 	}
 }

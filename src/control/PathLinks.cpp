@@ -102,10 +102,30 @@ HasUnknownLanes(CPathFind *paths, int link)
 }
 
 static void
+SpreadLanesAcrossNode(CPathFind *paths, int i, int &done)
+{
+	int l1, l2;
+
+	l1 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink];
+	l2 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink+1];
+
+	if(HasUnknownLanes(paths, l1) &&
+	   !HasUnknownLanes(paths, l2)){
+		done = 0;
+		CopyNumberOfLanes(paths, l2, l1, i);
+	}else if(!HasUnknownLanes(paths, l1) &&
+	         HasUnknownLanes(paths, l2)){
+		done = 0;
+		CopyNumberOfLanes(paths, l1, l2, i);
+	}else if(HasUnknownLanes(paths, l1) &&
+	         HasUnknownLanes(paths, l2))
+		done = 0;
+}
+
+static void
 SpreadNumberOfLanes(CPathFind *paths)
 {
 	int i, k;
-	int l1, l2;
 	int done;
 
 	done = 0;
@@ -116,20 +136,7 @@ SpreadNumberOfLanes(CPathFind *paths)
 		for(i = 0; i < paths->m_numPathNodes; i++){
 			if(paths->m_pathNodes[i].numLinks != 2)
 				continue;
-			l1 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink];
-			l2 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink+1];
-
-			if(HasUnknownLanes(paths, l1) &&
-			   !HasUnknownLanes(paths, l2)){
-				done = 0;
-				CopyNumberOfLanes(paths, l2, l1, i);
-			}else if(!HasUnknownLanes(paths, l1) &&
-			         HasUnknownLanes(paths, l2)){
-				done = 0;
-				CopyNumberOfLanes(paths, l1, l2, i);
-			}else if(HasUnknownLanes(paths, l1) &&
-			         HasUnknownLanes(paths, l2))
-				done = 0;
+			SpreadLanesAcrossNode(paths, i, done);
 		}
 	}
 }
@@ -449,40 +456,64 @@ MarkCrossing(CPathFind *paths, const CPathInfoForObject &node, int iseg, const C
 		paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
 }
 
+// Two internal nodes, and where the first stands in its segment and in the table
+struct NodePair
+{
+	int i;
+	int j;
+	int iseg;
+	int istart;
+};
+
 static void
-LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, int oldNumPathNodes, int i)
+LinkNodesOfSegment(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, const NodePair &pair)
+{
+	int jseg, jstart;
+
+	jseg = pair.j-pair.i + pair.iseg;
+
+	jstart = 12 * paths->m_mapObjects[paths->m_pathNodes[pair.j].objectIndex]->GetModelIndex();
+	if(objectpathinfo[pair.istart + pair.iseg].next == jseg ||
+	   objectpathinfo[jstart + jseg].next == pair.iseg){
+		// Found a link between i and jConnectionSetCrossesRoad
+		// NB this clears the flags in MIAMI
+		paths->m_connections[paths->m_numConnections] = pair.j;
+		SetLinkLength(paths, pair.i, pair.j);
+
+		if(type == PATH_CAR){
+			ConnectInternalCarNodes(paths, pair.i, pair.j);
+		}else{
+			MarkCrossing(paths, objectpathinfo[pair.istart + pair.iseg], pair.iseg, objectpathinfo[jstart + jseg], jseg);
+		}
+
+		CountLink(paths, pair.i);
+	}
+}
+
+// A new node, and how many nodes there were before the new ones
+struct AddedNode
+{
+	int i;
+	int oldNumPathNodes;
+};
+
+static void
+LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, const AddedNode &node)
 {
 	int j;
-	int iseg, jseg;
-	int istart, jstart;
+	int iseg;
+	int istart;
 
 	// Find i inside path segment
-	iseg = FindIndexInSegment(paths, oldNumPathNodes, i);
+	iseg = FindIndexInSegment(paths, node.oldNumPathNodes, node.i);
 
-	istart = 12 * paths->m_mapObjects[paths->m_pathNodes[i].objectIndex]->GetModelIndex();
+	istart = 12 * paths->m_mapObjects[paths->m_pathNodes[node.i].objectIndex]->GetModelIndex();
 	// Add links to other internal nodes
-	for(j = Max(oldNumPathNodes, i-12); j < Min(paths->m_numPathNodes, i+12); j++){
-		if(!AreInSameObject(paths, i, j) || i == j)
+	for(j = Max(node.oldNumPathNodes, node.i-12); j < Min(paths->m_numPathNodes, node.i+12); j++){
+		if(!AreInSameObject(paths, node.i, j) || node.i == j)
 			continue;
 		// N.B.: in every path segment, the externals have to be at the end
-		jseg = j-i + iseg;
-
-		jstart = 12 * paths->m_mapObjects[paths->m_pathNodes[j].objectIndex]->GetModelIndex();
-		if(objectpathinfo[istart + iseg].next == jseg ||
-		   objectpathinfo[jstart + jseg].next == iseg){
-			// Found a link between i and jConnectionSetCrossesRoad
-			// NB this clears the flags in MIAMI
-			paths->m_connections[paths->m_numConnections] = j;
-			SetLinkLength(paths, i, j);
-
-			if(type == PATH_CAR){
-				ConnectInternalCarNodes(paths, i, j);
-			}else{
-				MarkCrossing(paths, objectpathinfo[istart + iseg], iseg, objectpathinfo[jstart + jseg], jseg);
-			}
-
-			CountLink(paths, i);
-		}
+		LinkNodesOfSegment(paths, type, objectpathinfo, { node.i, j, iseg, istart });
 	}
 }
 
@@ -608,6 +639,69 @@ FinishCarPaths(CPathFind *paths, uint8 type)
 	}
 }
 
+// The nodes at the ends of the roads, and the table of the nodes of every object
+struct LinkTables
+{
+	CTempNode *tempnodes;
+	CPathInfoForObject *objectpathinfo;
+};
+
+static void
+LinkAddedNodes(CPathFind *paths, uint8 type, const LinkTables &tables, int oldNumPathNodes)
+{
+	int i;
+
+	for(i = oldNumPathNodes; i < paths->m_numPathNodes; i++){
+		// Init link
+		InitLinks(paths, i);
+
+		// See if node connects to external nodes
+		LinkToExternalNodes(paths, type, tables.tempnodes, i);
+
+		LinkToInternalNodes(paths, type, tables.objectpathinfo, { i, oldNumPathNodes });
+	}
+}
+
+// The outer end of a road: its node in the table, the object it belongs to, the nearest free end and the place
+struct RoadEnd
+{
+	CPathInfoForObject *objectpathinfo;
+	int start;
+	int j;
+	int object;
+	int nearestId;
+	CVector pos;
+};
+
+static void
+AddRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEnd &end)
+{
+	int next;
+
+	if(end.nearestId < 0){
+		// None found, add this one to temp list
+		tempnodes[TempListLength].pos = end.pos;
+		next = FindLinkedNode(end.objectpathinfo, end.start, end.j);
+		// link to connecting internal node
+		tempnodes[TempListLength].link1 = paths->m_mapObjects[end.object]->m_nodeIndices[type][next];
+		if(type == PATH_CAR){
+			SetLanes(tempnodes, end.objectpathinfo, end.start, end.j);
+		}
+		tempnodes[TempListLength++].linkState = 1;
+	}else{
+		// Found nearest, connect it to our neighbour
+		next = FindLinkedNode(end.objectpathinfo, end.start, end.j);
+		tempnodes[end.nearestId].link2 = paths->m_mapObjects[end.object]->m_nodeIndices[type][next];
+		tempnodes[end.nearestId].linkState = 2;
+
+		// collapse this node with nearest we found
+		MergeWithNearestNode(paths, tempnodes, end.nearestId, end.pos);
+		// do something when number of lanes doesn't agree
+		if(type == PATH_CAR)
+			KeepOneWayRoad(tempnodes, end.nearestId, end.objectpathinfo, end.start, end.j);
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -615,7 +709,6 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	int i, j;
 	int start;
 	int nearestId;
-	int next;
 	int oldNumPathNodes, oldNumLinks;
 	static CVector CoorsXFormed;
 
@@ -646,41 +739,12 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 			// find closest unconnected node
 			nearestId = FindNearestFreeNode(tempnodes, CoorsXFormed, maxdist);
 
-			if(nearestId < 0){
-				// None found, add this one to temp list
-				tempnodes[TempListLength].pos = CoorsXFormed;
-				next = FindLinkedNode(objectpathinfo, start, j);
-				// link to connecting internal node
-				tempnodes[TempListLength].link1 = m_mapObjects[i]->m_nodeIndices[type][next];
-				if(type == PATH_CAR){
-					SetLanes(tempnodes, objectpathinfo, start, j);
-				}
-				tempnodes[TempListLength++].linkState = 1;
-			}else{
-				// Found nearest, connect it to our neighbour
-				next = FindLinkedNode(objectpathinfo, start, j);
-				tempnodes[nearestId].link2 = m_mapObjects[i]->m_nodeIndices[type][next];
-				tempnodes[nearestId].linkState = 2;
-
-				// collapse this node with nearest we found
-				MergeWithNearestNode(this, tempnodes, nearestId, CoorsXFormed);
-				// do something when number of lanes doesn't agree
-				if(type == PATH_CAR)
-					KeepOneWayRoad(tempnodes, nearestId, objectpathinfo, start, j);
-			}
+			AddRoadEnd(this, type, tempnodes, { objectpathinfo, start, j, i, nearestId, CoorsXFormed });
 		}
 	}
 
 	// Loop through previously added internal nodes and link them
-	for(i = oldNumPathNodes; i < m_numPathNodes; i++){
-		// Init link
-		InitLinks(this, i);
-
-		// See if node connects to external nodes
-		LinkToExternalNodes(this, type, tempnodes, i);
-
-		LinkToInternalNodes(this, type, objectpathinfo, oldNumPathNodes, i);
-	}
+	LinkAddedNodes(this, type, { tempnodes, objectpathinfo }, oldNumPathNodes);
 
 	FinishCarPaths(this, type);
 

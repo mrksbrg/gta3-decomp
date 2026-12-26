@@ -386,6 +386,36 @@ ShouldStepAfterAttack(CPed *ped)
 	return ped->m_takeAStepAfterAttack && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F;
 }
 
+static void
+FindTouchingNode(CPed *ped, CVector &touchingNodePos)
+{
+	switch (ped->m_curFightMove) {
+		case FIGHTMOVE_STDPUNCH:
+		case FIGHTMOVE_PUNCHHOOK:
+		case FIGHTMOVE_BODYBLOW:
+			ped->TransformToNode(touchingNodePos, PED_HANDR);
+			break;
+		case FIGHTMOVE_IDLE:
+		case FIGHTMOVE_SHUFFLE_F:
+			break;
+		case FIGHTMOVE_KNEE:
+			ped->TransformToNode(touchingNodePos, PED_LOWERLEGR);
+			break;
+		case FIGHTMOVE_HEADBUTT:
+			ped->TransformToNode(touchingNodePos, PED_HEAD);
+			break;
+		case FIGHTMOVE_PUNCHJAB:
+			ped->TransformToNode(touchingNodePos, PED_HANDL);
+			break;
+		case FIGHTMOVE_KICK:
+		case FIGHTMOVE_LONGKICK:
+		case FIGHTMOVE_ROUNDHOUSE:
+		case FIGHTMOVE_GROUNDKICK:
+			ped->TransformToNode(touchingNodePos, PED_FOOTR);
+			break;
+	}
+}
+
 static bool
 StrikesDuringMove(CPed *ped, float animTime, FightMove &curMove)
 {
@@ -393,31 +423,7 @@ StrikesDuringMove(CPed *ped, float animTime, FightMove &curMove)
 
 		CVector touchingNodePos(0.0f, 0.0f, 0.0f);
 
-		switch (ped->m_curFightMove) {
-			case FIGHTMOVE_STDPUNCH:
-			case FIGHTMOVE_PUNCHHOOK:
-			case FIGHTMOVE_BODYBLOW:
-				ped->TransformToNode(touchingNodePos, PED_HANDR);
-				break;
-			case FIGHTMOVE_IDLE:
-			case FIGHTMOVE_SHUFFLE_F:
-				break;
-			case FIGHTMOVE_KNEE:
-				ped->TransformToNode(touchingNodePos, PED_LOWERLEGR);
-				break;
-			case FIGHTMOVE_HEADBUTT:
-				ped->TransformToNode(touchingNodePos, PED_HEAD);
-				break;
-			case FIGHTMOVE_PUNCHJAB:
-				ped->TransformToNode(touchingNodePos, PED_HANDL);
-				break;
-			case FIGHTMOVE_KICK:
-			case FIGHTMOVE_LONGKICK:
-			case FIGHTMOVE_ROUNDHOUSE:
-			case FIGHTMOVE_GROUNDKICK:
-				ped->TransformToNode(touchingNodePos, PED_FOOTR);
-				break;
-		}
+		FindTouchingNode(ped, touchingNodePos);
 
 		ReachForward(ped, touchingNodePos);
 		ped->FightStrike(touchingNodePos);
@@ -545,6 +551,26 @@ StepAfterAttack(CPed *ped)
 	ForgetAttack(ped);
 }
 
+// Whether, where to and at whom a ped kicks on the ground
+struct GroundKick
+{
+	bool kickGround;
+	float angle;
+	CPed *pedOnGround;
+};
+
+static void
+AttackSeveralPeds(CPed *ped, const GroundKick &kick, bool goForward, int &nextFightMove)
+{
+	if (kick.kickGround && ped->IsPlayer()) {
+		ped->m_fRotationDest = kick.angle;
+		nextFightMove = FIGHTMOVE_GROUNDKICK;
+		KickOnGround(ped, kick.pedOnGround, kick.angle);
+	} else {
+		StepOrPunch(goForward, nextFightMove);
+	}
+}
+
 static void
 AttackWithNextMove(CPed *ped)
 {
@@ -639,28 +665,20 @@ AttackWithNextMove(CPed *ped)
 	}
 
 	if (canAffectMultiplePeople) {
-		if (kickGround && ped->IsPlayer()) {
-			ped->m_fRotationDest = angleForGroundKick;
-			nextFightMove = FIGHTMOVE_GROUNDKICK;
-			KickOnGround(ped, pedOnGround, angleForGroundKick);
-		} else {
-			StepOrPunch(goForward, nextFightMove);
-		}
+		AttackSeveralPeds(ped, { kickGround, angleForGroundKick, pedOnGround }, goForward, nextFightMove);
 	}
 
 	StartChosenMove(ped, nextFightMove);
 }
 
-void
-CPed::Fight(void)
+static bool
+FindCurrentMove(CPed *ped, CAnimBlendAssociation *&currentAssoc)
 {
-	CAnimBlendAssociation *currentAssoc;
-
-	switch (m_curFightMove) {
+	switch (ped->m_curFightMove) {
 		case FIGHTMOVE_NULL:
-			return;
+			return false;
 		case FIGHTMOVE_IDLE2NORM:
-			LeaveFight(this);
+			LeaveFight(ped);
 
 			// FIX: Uninitialized
 			currentAssoc = nil;
@@ -669,9 +687,41 @@ CPed::Fight(void)
 			currentAssoc = nil;
 			break;
 		default:
-			currentAssoc = RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId);
+			currentAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), tFightMoves[ped->m_curFightMove].animId);
 			break;
+	}	return true;
+}
+
+static void
+StepOrWait(CPed *ped)
+{
+	if (ShouldStepAfterAttack(ped)
+#ifndef FIX_BUGS
+		&& CheckForPedsOnGroundToAttack(ped, nil) == 4) {
+#else
+		&& CheckForPedsOnGroundToAttack(ped, nil) == PED_IN_FRONT_OF_ATTACKER) {
+#endif
+		StepAfterAttack(ped);
+
+	} else if (ped->m_takeAStepAfterAttack) {
+		ped->EndFight(ENDFIGHT_FAST);
+
+	} else if (ped->m_curFightMove == FIGHTMOVE_IDLE) {
+		CheckIdleFight(ped);
+
+	} else {
+		WaitForNextMove(ped);
 	}
+}
+
+void
+CPed::Fight(void)
+{
+	CAnimBlendAssociation *currentAssoc;
+
+	if (!FindCurrentMove(this, currentAssoc))
+		return;
+
 
 	if (IsPlayerNotAttacking(this)) {
 		StopFightOfPlayer(this, currentAssoc);
@@ -688,21 +738,7 @@ CPed::Fight(void)
 
 	} else if (m_fightButtonPressure != 0) {
 		AttackWithNextMove(this);
-	} else if (ShouldStepAfterAttack(this)
-#ifndef FIX_BUGS
-		&& CheckForPedsOnGroundToAttack(this, nil) == 4) {
-#else
-		&& CheckForPedsOnGroundToAttack(this, nil) == PED_IN_FRONT_OF_ATTACKER) {
-#endif
-		StepAfterAttack(this);
-
-	} else if (m_takeAStepAfterAttack) {
-		EndFight(ENDFIGHT_FAST);
-
-	} else if (m_curFightMove == FIGHTMOVE_IDLE) {
-		CheckIdleFight(this);
-
 	} else {
-		WaitForNextMove(this);
+		StepOrWait(this);
 	}
 }
