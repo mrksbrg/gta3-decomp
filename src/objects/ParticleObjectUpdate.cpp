@@ -506,6 +506,52 @@ EmitAtRandomVelocity(CParticleObject *object)
 	}
 }
 
+#ifdef PC_PARTICLE
+static void
+SplashHighAtCar(CParticleObject *object, const CVector &pos, const CVector &vel)
+{
+	for ( int32 i = 0; i < 1; i++ )
+	{
+		int32 angle = 180 * (i + 1);
+				
+		float fCos = CParticle::Cos(angle);
+		float fSin = CParticle::Sin(angle);
+				
+		CVector splashpos;
+		CVector splashvel;
+				
+				
+		splashpos = pos + CVector(1.25f*fCos, 1.25f*fSin, 0.0f);
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+				
+		splashpos = pos + CVector(1.25f*fCos, 1.25f*-fSin, 0.0f);						
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+				
+		splashpos = pos + CVector(1.25f*-fCos, 1.25f*fSin, 0.0f);						
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+
+		splashpos = pos + CVector(1.25f*-fCos, 1.25f*-fSin, 0.0f);						
+		splashvel = vel;
+		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fCos;
+		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fSin;
+		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
+	}
+}
+#endif
+
 static void
 EmitCarSplash(CParticleObject *object)
 {
@@ -565,45 +611,7 @@ EmitCarSplash(CParticleObject *object)
 		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
 	}
 			
-	for ( int32 i = 0; i < 1; i++ )
-	{
-		int32 angle = 180 * (i + 1);
-				
-		float fCos = CParticle::Cos(angle);
-		float fSin = CParticle::Sin(angle);
-				
-		CVector splashpos;
-		CVector splashvel;
-				
-				
-		splashpos = pos + CVector(1.25f*fCos, 1.25f*fSin, 0.0f);
-		splashvel = vel;
-		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fCos;
-		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fSin;
-		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
-		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
-				
-		splashpos = pos + CVector(1.25f*fCos, 1.25f*-fSin, 0.0f);						
-		splashvel = vel;
-		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fCos;
-		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fSin;
-		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
-		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
-				
-		splashpos = pos + CVector(1.25f*-fCos, 1.25f*fSin, 0.0f);						
-		splashvel = vel;
-		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fCos;
-		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * fSin;
-		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
-		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
-
-		splashpos = pos + CVector(1.25f*-fCos, 1.25f*-fSin, 0.0f);						
-		splashvel = vel;
-		splashvel.x += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fCos;
-		splashvel.y += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * -fSin;
-		splashvel.z += CGeneral::GetRandomNumberInRange(0.26f, 0.53f);
-		CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashpos, splashvel, NULL, 0.0f, object->m_Color);
-	}
+	SplashHighAtCar(object, pos, vel);
 #else
 	CVector pos;
 	CVector vel;
