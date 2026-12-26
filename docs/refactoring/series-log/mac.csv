@@ -138,3 +138,4 @@ mac-136,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,20
 mac-137,src/control/ScriptCommands0.cpp,cases CRunningScript::ProcessCommands0To99,2026-12-26 11:11,56caacc216,6.61,18,2026-12-26 11:23,c76586fa80,6.99 10.0,kept
 mac-138,src/control/Script2Commands400.cpp,cases CRunningScript::ProcessCommands400To499,2026-12-26 11:30,bd4c2ee0a8,6.21,13,2026-12-26 11:40,8ac1dad3e1,6.48 9.38,kept
 mac-139,src/core/CameraControl.cpp,smell Complex Conditional,2026-12-26 11:43,32bf5cd4f2,2.54,5,2026-12-26 11:48,c856642c50,2.75,kept
+mac-140,src/vehicles/CarUpdate.cpp,smell Excess Number of Function Arguments,2026-12-26 11:48,d6188d8a82,4.6,,,,,open
