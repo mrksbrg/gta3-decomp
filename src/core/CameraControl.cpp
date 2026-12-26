@@ -506,6 +506,16 @@ HasFixedCameraNewTarget(CCamera *cam, int16 ReqMode)
 	return ReqMode == CCam::MODE_FIXED && cam->pTargetEntity != cam->Cams[cam->ActiveCam].CamTargetEntity && cam->m_bPlayerIsInGarage;
 }
 
+static bool
+MayLookInFirstPerson(CCamera *cam)
+{
+	return cam->m_bLookingAtPlayer && cam->pTargetEntity->IsPed() && !cam->m_WideScreenOn && !cam->Cams[0].Using3rdPersonMouseCam()
+#ifdef FREE_CAM
+	       && !CCamera::bFreeCam
+#endif
+	;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -757,11 +767,7 @@ CCamera::CamControl(void)
 			ReqMode = CCam::MODE_FOLLOWPED;
 
 			// Check 1st person mode
-			if(m_bLookingAtPlayer && pTargetEntity->IsPed() && !m_WideScreenOn && !Cams[0].Using3rdPersonMouseCam()
-#ifdef FREE_CAM
-			   && !CCamera::bFreeCam
-#endif
-			   ){
+			if(MayLookInFirstPerson(this)){
 				// See if we want to enter first person mode
 				UpdateFirstPersonUse(this);
 			}else
