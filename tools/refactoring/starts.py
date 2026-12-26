@@ -11,11 +11,17 @@ this holds; without() takes the start value out of both versions of the text the
   * the value is a literal or a CVector of literals, and the variable is neither static nor volatile, nor an array
   * the helper declares it with the same type and value, outside of any condition or loop, before its first use
   * the old function has it nowhere but in the block: it names it as often as the helper, and the new one never does
-  * the block is in the same loops as the old declaration, so each turn starts with the value; no goto in any of them
+  * the block is in the same loops as the old declaration, so each turn starts with the value; no goto in the helper, and
+    in the functions only down to a label of their outermost block, so that nothing runs twice and no branch is entered
   * nobody keeps its address: no `&x`, no reference to it, and of a function that may set it every body in src/ is
     found and does not take its address either
   * the helper is new and named at one place only, in that function. If it stands for equal copies, one in each of some
     functions, all of this has to hold in each of them
+
+The value may also go into several helpers, or one that is called at several places of the function, or stay for some of
+the places that use the variable (several()), if each of the blocks that moved can be the only one that runs: it and
+every other place that names the variable are in different branches of the same if, or in different cases of the same switch
+without a fall-through between them. Each helper has to meet all conditions above by itself.
 """
 import collections
 import os
@@ -96,8 +102,29 @@ def parameters(code):
     return [p.strip() for p in head.split(",")] if head.strip() not in ("", "void") else []
 
 
+def level(code):
+    """The code with all branches of its #ifs one after the other, or "" if a branch opens or closes a bracket for what
+    follows it, or anything else than an #if is in there: then nobody knows where the function ends."""
+    depth, around, out = 0, [], []
+    for l in code.split("\n"):
+        m = re.match(r"[ \t]*#[ \t]*(\w*)", l)
+        if not m:
+            depth += sum(l.count(c) for c in "{(") - sum(l.count(c) for c in "})")
+        elif m.group(1) in ("if", "ifdef", "ifndef"):
+            around.append(depth)
+        elif m.group(1) not in ("else", "elif", "endif") or not around or around[-1] != depth:
+            return ""
+        elif m.group(1) == "endif":
+            around.pop()
+        if around and depth < around[-1]:
+            return ""
+        out.append("" if m else l)
+    return "" if around or depth else "\n".join(out)
+
+
 def bodies(name, tip=None):
-    """The code of all functions of that name in src/, also of those inside a class, or [] if one of them cannot be read."""
+    """The code of all functions of that name in src/, also of those inside a class, or [] if one of them cannot be read.
+    An #if is no hindrance: what any of its branches does counts."""
     import guard
     files = (guard.git("grep", "-l", "-E", r"(^|[^[:alnum:]_])%s[[:space:]]*\(" % name, *([tip] if tip else []), "--", "src") or "").split()
     out = []
@@ -118,9 +145,10 @@ def bodies(name, tip=None):
                 e += 1
                 if not depth:
                     break
-            if depth or "\n#" in code[m.start():e]:
+            whole = level(code[m.start():e])
+            if depth or not whole:
                 return []
-            out.append(code[m.start():e])
+            out.append(whole)
     return out
 
 
@@ -195,7 +223,7 @@ def found(before, after, values, rel="", find=lambda name: []):
 def moved(f, g, h, new, short):
     """The names whose start value goes from the old function `f` into the helper `h` that the new one, `g`, calls."""
     code, now, was = cppscan.blank(h.text), cppscan.blank(g.text), body(cppscan.blank(f.text))
-    if any(re.search(r"\bgoto\b", c) for c in (was, now)):
+    if any(jumps(x) for x in (f, g)):
         return set()
     old, loops, head, out = starts(f), loops_around_call(g, short), code[:code.index("{")].count("\n"), set()
     for x in set(old) & set(new):
@@ -205,6 +233,108 @@ def moved(f, g, h, new, short):
                 named(now, x) == 0 and named(was, x) == named(body(code), x) and named(code, x) == named(body(code), x):
             out.add(x)
     return out
+
+
+def jumps(f):
+    """Is there a goto that may run something again or enter a branch: up, or to a label that is not in the outermost block?"""
+    code = cppscan.blank(f.text)
+    labels = {p.text: p.first for p in tree(f).parts if p.kind == "label"}
+    return any(labels.get(m.group(1), -1) <= code.count("\n", 0, m.start()) for m in re.finditer(r"\bgoto\s+(\w+)", code))
+
+
+def leaves(n):
+    """Does nothing after this statement run, up to the end of the switch around it?"""
+    if n.kind == "block":
+        return bool(n.parts) and leaves(n.parts[-1])
+    return n.kind == "simple" and bool(re.match(r"(break|return|continue)\b", n.text.strip()))
+
+
+def places(f, names):
+    """[(the way there, loops around it, the name)] for each time the code of `f` has one of the `names`; the way is one
+    (which part, is only one of the parts run?) for each node around it. What is under an #if is not found."""
+    out = []
+
+    def walk(n, way, loops, cases):
+        for m in names:
+            out.extend([(way, loops + (n.kind == "loop"), m)] * named(n.text, m))
+        arm = 0
+        for i, p in enumerate(n.parts):
+            if cases and i and p.kind == "label" and leaves(n.parts[i - 1]):
+                arm += 1
+            step = ((i, True),) if n.kind == "if" else ((arm, True), (i, False)) if cases else ((i, False),)
+            walk(p, way + step, loops + (n.kind == "loop"), n.kind == "switch")
+    walk(tree(f), (), 0, False)
+    return out
+
+
+def exclusive(a, b):
+    """Can only one of two places run, in one turn of the loops around both?"""
+    for x, y in zip(a, b):
+        if x != y:
+            return x[1] and y[1]
+    return False
+
+
+def several(fs, gs, values, find=lambda name: []):
+    """[(old function, new function, [helper], name, does the new function still declare it?)], see above."""
+    import replayed
+    had, out = {f.name for f in fs}, []
+    once = lambda xs: {n for n, k in collections.Counter(x.name for x in xs).items() if k == 1}  # noqa: E731
+    everything = [cppscan.blank(g.text) for g in gs]
+    others = collections.defaultdict(list)
+    for g, code in zip(gs, everything):
+        others[g.name.split("::")[-1]].append(code)
+    fresh = {h.name.split("::")[-1]: h for h in gs if h.name not in had and h.name in once(gs) and DECLARED.search(cppscan.blank(h.text))}
+    for g in gs:
+        if g.name not in once(gs) & once(fs):
+            continue
+        now = cppscan.blank(g.text)
+        mine = {n: h for n, h in fresh.items() if re.search(r"\b%s\s*\(" % re.escape(n), body(now))}
+        if not mine:
+            continue
+        f = next(x for x in fs if x.name == g.name)
+        try:
+            if jumps(f) or jumps(g):
+                continue
+            old, still, inside = starts(f), starts(g), {n: starts(h) for n, h in mine.items()}
+            for x in sorted(old):
+                here = {n: h for n, h in mine.items() if x in inside[n]}
+                if all(all_right(h, x, old[x], inside[n], others, values, find) for n, h in here.items()) and here and \
+                        fits(f, g, x, old[x], still.get(x), here, everything):
+                    out.append((f, g, [here[n] for n in sorted(here)], x, named(now, x) > 0))
+        except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+            continue
+    return out
+
+
+def all_right(h, x, old, new, others, values, find):
+    """Does the helper start with the variable, as the old function did, and keep its address nowhere?"""
+    code = cppscan.blank(h.text)
+    head = code[:code.index("{")].count("\n")
+    first = next(i for i, l in enumerate(code.split("\n")) if i > head and re.search(word(x), l))
+    return (old.type, old.value) == (new[x].type, new[x].value) and new[x].loops == 0 and at_top(h, x) and first == new[x].line and \
+        named(code, x) == named(body(code), x) and not re.search(r"\bgoto\b", code) and "&" not in code[:code.index("(")] and \
+        not keeps_address(body(code), x, dict(others), values, find=find)
+
+
+def fits(f, g, x, old, still, here, everything):
+    """Is each call of the helpers `here` in `g` the only place of its branch that has to do with `x`, and are they, with the
+    places that stay, all that the old function had?"""
+    now, was = cppscan.blank(g.text), cppscan.blank(f.text)
+    calls = places(g, sorted(here))
+    if any(sum(len(re.findall(r"\b%s\b" % re.escape(n), c)) for c in everything) != 1 + sum(m == n for _, _, m in calls) for n in here):
+        return False  # named somewhere else, too
+    stay = places(g, [x])
+    if len(stay) != named(now, x) or len(places(f, [x])) != named(was, x) or stay and (not still or (still.type, still.value, still.loops) != (old.type, old.value, old.loops)):
+        return False
+    if stay:
+        stay = stay[1:]  # the declaration, which comes first
+        if now.split("\n")[still.line].strip() != next(l for l in now.split("\n") if re.search(word(x), l)).strip():
+            return False
+    if named(was, x) - 1 != sum(named(body(cppscan.blank(here[n].text)), x) - 1 for _, _, n in calls) + len(stay):
+        return False
+    return all(loops == old.loops for _, loops, _ in calls) and all(
+        exclusive(way, other) for i, (way, _, _) in enumerate(calls) for other, _, _ in calls[:i] + stay)
 
 
 def at_top(h, name):
@@ -217,8 +347,13 @@ def without(before, after, values, rel="", find=lambda name: []):
     if not before or not after:
         return before, after
     a, b = before.split("\n"), after.split("\n")
-    for pairs, h, x in found(before, after, values, rel, find):
-        for lines, fn in [(a, f) for f, _ in pairs] + [(b, h)]:
+    moves = [([f for f, _ in pairs], [h], x) for pairs, h, x in found(before, after, values, rel, find)]
+    done = {(f.name, x) for fs, _, x in moves for f in fs}
+    for f, g, hs, x, stays in several(*(compiled(splits.functions(t), rel) for t in (before, after)), values, find):
+        if (f.name, x) not in done:
+            moves.append(([f], hs + [g] * stays, x))
+    for fs, gs, x in moves:
+        for lines, fn in [(a, f) for f in fs] + [(b, g) for g in gs]:
             s = starts(fn)[x]
             i = fn.start - 1 + s.line
             new = re.sub(r"(%s)\s*(?:=[^;]*|\([^;]*\))\s*;" % word(x), r"\1;", lines[i], 1)

@@ -8,7 +8,7 @@ change what any other file compiles to if
 
   - it is one plain declaration inside the class: not virtual, no default argument, no macro or #if
     in it. So size, layout and the table of virtual functions stay;
-  - it needs the class, or it is a whole case of a big switch (Recipe C, cases.py);
+  - it needs the class (a private or protected member, also a protected one of a base class), or it is a whole case of a big switch (Recipe C, cases.py);
   - the name occurs nowhere else under src/, in any case and under any #if, nor in vendor/. So no
     call can mean another function than before, and it hides or overrides nothing in the class, its
     base classes and the classes derived from it;
@@ -96,13 +96,38 @@ def declared(before, after):
     return out
 
 
-def needs_the_class(body, cls, inside, macros):
-    """Does the helper use a private or protected member, or a macro that names a member?"""
+def named_in(l):
+    """The names that a line of a class declares, and those of the functions it calls there."""
+    return re.findall(r"([A-Za-z_]\w*)\s*(?=[;,\[(=:])", l)
+
+
+def protected_above(text, name, find, tip=None, depth=0):
+    """The names of the protected members of all base classes of the class `name`, which this text defines: a member function
+    may use them, any other function not. Private ones of a base class count for nobody."""
+    code, out = cppscan.blank(text, True), set()
+    head = re.search(r"(?m)^[ \t]*(?:class|struct)[ \t]+%s\b[^;{}]*?:([^;{}]*)\{" % re.escape(name), code)
+    for base in re.findall(r"[\w:]+(?=\s*(?:,|$))", head.group(1).strip()) if head and depth < 9 else []:
+        there = []
+        for f, t in find(base, tip).items():
+            t = t.replace("\r\n", "\n")
+            there += [(t, m) for m in re.finditer(r"(?m)^[ \t]*(class|struct)[ \t]+%s\b[^;{}()]*\{" % re.escape(base), cppscan.blank(t, True)) if f.endswith(".h")]
+        if len(there) != 1:
+            continue  # none, or it is not clear which one it is
+        t, m = there[0]
+        opened = t.count("\n", 0, m.end() - 1) + 1
+        out |= {w for _, l, access in sections(t, (m.group(1), base), opened) if access == "protected" for w in named_in(l)}
+        out |= protected_above(t, base, find, tip, depth + 1)
+    return out
+
+
+def needs_the_class(body, cls, inside, macros, above=()):
+    """Does the helper use a private or protected member, or a macro that names a member? `above`: protected_above()"""
     words = set(re.findall(r"[A-Za-z_]\w*", cppscan.blank(body)))
     names = {True: set(), False: set()}
     for _, l, access in inside:
-        for w in re.findall(r"([A-Za-z_]\w*)\s*(?=[;,\[(=:])", l):
+        for w in named_in(l):
             names[access != "public"].add(w)
+    names[True] |= set(above)
     if words & names[True]:
         return True
     members = names[True] | names[False]
@@ -209,7 +234,7 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
         earlier = added_here(lines, source(h) or "") if source else lambda n: False  # helpers that stand there already
         if access[line] != "private" and not any(all(not lines[k - 1].strip() or earlier(k) for k in range(min(n, line) + 1, max(n, line))) for n, _ in origins):
             raise Refused("%s:%d: declare it next to the function it came from" % (name, line))
-        if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()])):
+        if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()]), protected_above(after, cls[1], find, tip)):
             import cases
             try:  # Recipe C: another file will have to see it
                 if re.search(r"\b(static|const)\s*;|^\s*static\b|\)\s*const\b", lines[line - 1]):
