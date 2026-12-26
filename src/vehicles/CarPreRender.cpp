@@ -223,6 +223,12 @@ BurnRubber(CAutomobile *car, int i, int drawParticles)
 	}
 }
 
+static bool
+LeavesMark(int i, bool rearSkidding)
+{
+	return i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -278,7 +284,7 @@ CAutomobile::PreRender(void)
 					break;
 
 				case WHEEL_STATE_SKIDDING:
-					if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding){
+					if(LeavesMark(i, rearSkidding)){
 						// same as below
 
 						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
