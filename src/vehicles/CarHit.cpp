@@ -401,6 +401,19 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 	}
 }
 
+static bool
+IsSparedFromCollision(CAutomobile *car)
+{
+	if(car->bOnlyDamagedByPlayer){
+		if(IsNotHitByPlayer(car))
+			return true;
+	}
+
+	if(IsUnharmedByCollision(car))
+		return true;
+	return false;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -426,12 +439,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 	if(IsDamagedByImpulse(this, impulse)){
 		ReactToHitByPlayer(this, impulse);
 
-		if(bOnlyDamagedByPlayer){
-			if(IsNotHitByPlayer(this))
-				return;
-		}
-
-		if(IsUnharmedByCollision(this))
+		if(IsSparedFromCollision(this))
 			return;
 
 		int oldLightStatus[4];

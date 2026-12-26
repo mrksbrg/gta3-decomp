@@ -2825,3 +2825,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CWeapon::FireProjectile,src/weapons/WeaponProjectile.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CWeapon::FireProjectile,src/weapons/WeaponProjectile.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CWeapon::FireProjectile,src/weapons/WeaponProjectile.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponProjectile.cpp: CWeapon::FireProjectile differs
+2026-12-26,,E,CAutomobile::VehicleDamage,src/vehicles/CarHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarHit.cpp: CAutomobile::VehicleDamage differs
