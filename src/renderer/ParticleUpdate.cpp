@@ -265,25 +265,11 @@ SplashRaindrop(CParticle *particle)
 {
 	if ( CGeneral::GetRandomNumber() & 1 )
 	{
-		CParticle::AddParticle(PARTICLE_RAIN_SPLASH,
-					CVector
-					(
-						particle->m_vecPosition.x,
-						particle->m_vecPosition.y,
-						0.05f + particle->m_fZGround
-					),
-					CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+		AddRainSplash(particle, PARTICLE_RAIN_SPLASH);
 	}
 	else
 	{
-		CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
-					CVector
-					(
-						particle->m_vecPosition.x,
-						particle->m_vecPosition.y,
-						0.05f + particle->m_fZGround
-					),
-					CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+		AddRainSplash(particle, PARTICLE_RAIN_SPLASHUP);
 	}
 }
 
