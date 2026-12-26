@@ -96,17 +96,17 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 		if ( !SeesOther(shooterPed, victim) )
 			continue;
 
-		if ( IsTrainHeliOrPlane(victim) )
-			continue;
-
-		float distToVictim   = (shooterPed->GetPosition()-victim->GetPosition()).Magnitude2D();
-		float distToVictimZ  = Abs(shooterPed->GetPosition().z-victim->GetPosition().z);
-
-		if ( 1.5f*distToVictimZ < distToVictim )
+		if ( !IsTrainHeliOrPlane(victim) )
 		{
-			float entityDist = Sqrt(SQR(distToVictim) + SQR(distToVictimZ));
+			float distToVictim   = (shooterPed->GetPosition()-victim->GetPosition()).Magnitude2D();
+			float distToVictimZ  = Abs(shooterPed->GetPosition().z-victim->GetPosition().z);
 
-			KeepIfClosest(entityDist, i, closestEntityDist, closestEntity);
+			if ( 1.5f*distToVictimZ < distToVictim )
+			{
+				float entityDist = Sqrt(SQR(distToVictim) + SQR(distToVictimZ));
+
+				KeepIfClosest(entityDist, i, closestEntityDist, closestEntity);
+			}
 		}
 	}
 
