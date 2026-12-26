@@ -295,6 +295,18 @@ LoadTimeStepAndWeather(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
 }
 
+#ifdef COMPATIBLE_SAVES
+static void
+LoadZoom(uint8 *&buf)
+{
+	float f;
+	ReadDataFromBufferPointer(buf, f);
+	TheCamera.CarZoomIndicator = f;
+	ReadDataFromBufferPointer(buf, f);
+	TheCamera.PedZoomIndicator = f;
+}
+#endif
+
 bool
 GenericLoad()
 {
@@ -340,11 +352,7 @@ GenericLoad()
 #ifdef COMPATIBLE_SAVES
 	// converted to float for compatibility with original format
 	// TODO: maybe remove this? not really gonna break anything vital
-	float f;
-	ReadDataFromBufferPointer(buf, f);
-	TheCamera.CarZoomIndicator = f;
-	ReadDataFromBufferPointer(buf, f);
-	TheCamera.PedZoomIndicator = f;
+	LoadZoom(buf);
 #else
 	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
 	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
