@@ -2881,3 +2881,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/WeaponSpread.cpp:347 is outside functions and no plain declaration: struct ShotgunHit
 2026-12-26,,D,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs; TouchGlass is new
 2026-12-26,,E,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
+2026-12-26,,E,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs; IsGlass is gone

@@ -216,6 +216,15 @@ BreakOrLoosen(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
 		B->SetIsStatic(false);
 }
 
+static void
+BreakOrMove(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
+{
+	if(IsGlass(B->GetModelIndex()))
+		CGlass::WindowRespondsToCollision(B, impulseA, A->m_vecMoveSpeed, colpoint.point, false);
+	else if(!B->bInfiniteMass)
+		B->SetIsStatic(false);
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -241,10 +250,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					impulseA = -speedA * A->m_fMass;
 					impulseB = impulseA;
 					if(impulseA > Bobj->m_fUprootLimit){
-						if(IsGlass(B->GetModelIndex()))
-							CGlass::WindowRespondsToCollision(B, impulseA, A->m_vecMoveSpeed, colpoint.point, false);
-						else if(!B->bInfiniteMass)
-							B->SetIsStatic(false);
+						BreakOrMove(A, B, colpoint, impulseA);
 					}else{
 						TouchGlass(B, impulseA);
 						if(!A->bInfiniteMass)
