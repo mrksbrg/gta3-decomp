@@ -568,6 +568,19 @@ SpinWheelInAir(CAutomobile *car, int wheel, bool isDriven, float acceleration)
 	car->m_aWheelRotation[wheel] += car->m_aWheelSpeed[wheel];
 }
 
+static void
+ScanForCrimesIfPolice(CAutomobile *car)
+{
+	switch(car->GetModelIndex())
+	case MI_FBICAR:
+	case MI_POLICE:
+	case MI_ENFORCER:
+	case MI_SECURICA:
+	case MI_RHINO:
+	case MI_BARRACKS:
+		car->ScanForCrimes();
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -605,14 +618,7 @@ CAutomobile::ProcessControl(void)
 
 	// Scan if this car sees the player committing any crimes
 	if(CanSeeCrimesOfPlayer(this)){
-		switch(GetModelIndex())
-		case MI_FBICAR:
-		case MI_POLICE:
-		case MI_ENFORCER:
-		case MI_SECURICA:
-		case MI_RHINO:
-		case MI_BARRACKS:
-			ScanForCrimes();
+		ScanForCrimesIfPolice(this);
 	}
 
 	// Process driver
