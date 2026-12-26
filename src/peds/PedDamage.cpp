@@ -457,6 +457,15 @@ RegisterKillInCar(CPed *ped, CEntity *damagedBy, eWeaponType method, bool headSh
 }
 #endif
 
+static void
+FindAnimOfHitOnFloor(CPed *ped, AnimationId &dieAnim)
+{
+	if (RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_FRONTAL))
+		dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
+	else
+		dieAnim = ANIM_STD_HIT_FLOOR;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -495,10 +504,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					if (IsPedHeadAbovePos(-0.3f)) {
 						dieAnim = ANIM_STD_NUM;
 					} else {
-						if (RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL))
-							dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
-						else
-							dieAnim = ANIM_STD_HIT_FLOOR;
+						FindAnimOfHitOnFloor(this, dieAnim);
 						dieDelta = dieDelta * 2.0f;
 						dieSpeed = 0.5f;
 					}
@@ -514,10 +520,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					if (IsPedHeadAbovePos(-0.3f)) {
 						dieAnim = ANIM_STD_NUM;
 					} else {
-					    if (RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL))
-							dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
-						else
-							dieAnim = ANIM_STD_HIT_FLOOR;
+						FindAnimOfHitOnFloor(this, dieAnim);
 						dieDelta = dieDelta * 2.0f;
 						dieSpeed = 0.5f;
 					}
