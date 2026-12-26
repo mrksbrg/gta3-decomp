@@ -847,6 +847,20 @@ CheckJumpCutToFollowPed(CCamera *cam, bool &switchByJumpCut)
 	}
 }
 
+static void
+ChooseModeOfDeadPlayer(CCamera *cam, int16 &ReqMode)
+{
+	if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
+		ReqMode = CCam::MODE_PED_DEAD_BABY;
+	else{
+		bool foundRoof;
+		CVector pos = FindPlayerPed()->GetPosition();
+		CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z, &foundRoof);
+		if(!foundRoof)
+			ReqMode = CCam::MODE_PED_DEAD_BABY;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1291,15 +1305,7 @@ CCamera::CamControl(void)
 
 	// Process dead player
 	if(PLAYER->GetPedState() == PED_DEAD){
-		if(Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-			ReqMode = CCam::MODE_PED_DEAD_BABY;
-		else{
-			bool foundRoof;
-			CVector pos = FindPlayerPed()->GetPosition();
-			CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z, &foundRoof);
-			if(!foundRoof)
-				ReqMode = CCam::MODE_PED_DEAD_BABY;
-		}
+		ChooseModeOfDeadPlayer(this, ReqMode);
 	}
 
 	// Restore with a jump cut
