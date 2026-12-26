@@ -393,6 +393,7 @@ public:
 	int8 SetCharObjRunToCoord();
 	int8 SetCharObjGotoCoordOnFoot();
 	int8 TurnPlayerToFaceChar();
+	int8 TurnCharToFacePlayer();
 	int8 ProcessCommands600To699(int32);
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();
