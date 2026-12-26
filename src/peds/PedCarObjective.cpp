@@ -254,6 +254,17 @@ GiveUpCarOutOfReach(CPed *ped, CVector &distWithTarget)
 	}
 }
 
+static bool
+GivesUpCarOnItsRoof(CPed *ped)
+{
+	if (ped->m_carInObjective->IsUpsideDown() && ped->m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
+		ped->RestorePreviousObjective();
+		ped->RestorePreviousState();
+		return true;
+	}
+	return false;
+}
+
 bool
 CPed::EnterCarAsDriver(CVector &distWithTarget)
 {
@@ -267,11 +278,8 @@ CPed::EnterCarAsDriver(CVector &distWithTarget)
 		if (IsPedInControl()) {
 			if (AttacksOnFoot(this, distWithTarget))
 				return false;
-			if (m_carInObjective->IsUpsideDown() && m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
-				RestorePreviousObjective();
-				RestorePreviousState();
+			if (GivesUpCarOnItsRoof(this))
 				return false;
-			}
 			SeekCarOrBoat(this);
 
 			GiveUpCarOutOfReach(this, distWithTarget);
