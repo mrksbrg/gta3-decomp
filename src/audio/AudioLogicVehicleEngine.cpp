@@ -593,6 +593,16 @@ LowerGasPedalAudio(cVehicleParams& params, CAutomobile *automobile, bool8 lostTr
 	}
 }
 
+static void
+PlayIdleEngine(cAudioManager *audio, float gasPedalAudio, uint8 engineSoundType)
+{
+	int32 freq;
+
+	freq = (10000 * gasPedalAudio) + 22050;
+	freq = LowerFreqForTruck(freq, engineSoundType);
+	audio->AddPlayerCarSample(110 - (40 * gasPedalAudio), freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52, TRUE);
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -751,9 +761,7 @@ PlayCruising:
 			LowerGasPedalAudio(params, automobile, lostTraction, gasPedalAudio);
 			PlayFingerOffAccel(this, gasPedalAudio, soundOffset, engineSoundType);
 		}
-		freq = (10000 * gasPedalAudio) + 22050;
-		freq = LowerFreqForTruck(freq, engineSoundType);
-		AddPlayerCarSample(110 - (40 * gasPedalAudio), freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52, TRUE);
+		PlayIdleEngine(this, gasPedalAudio, engineSoundType);
 
 		CurrentPretendGear = Max(1, currentGear);
 	}
