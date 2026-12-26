@@ -595,6 +595,13 @@ FindDirectionOfSmoke(CAutomobile *car, float fwdSpeed, CVector &dir)
 	}
 }
 
+static bool
+IsRearWheelSkidding(CAutomobile *car)
+{
+	return car->m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SKIDDING ||
+		car->m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SKIDDING;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -635,8 +642,7 @@ CAutomobile::PreRender(void)
 		int drawParticles = Abs(fwdSpeed) < 90.0f;
 		if(HasActiveStatus(this)){
 			bool rearSkidding = false;
-			if(m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SKIDDING ||
-			   m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SKIDDING)
+			if(IsRearWheelSkidding(this))
 				rearSkidding = true;
 
 			for(i = 0; i < 4; i++){
