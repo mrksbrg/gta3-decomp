@@ -293,6 +293,23 @@ StartRaisedOrLowered(CAutomobile *car, float &normalUpperLimit, float &normalSpr
 	}
 }
 
+// Where the line of a wheel starts, and how long it is
+struct WheelLine
+{
+	float upperLimit;
+	float lineLength;
+};
+
+static void
+MoveWheelLine(CColLine &line, CVector &pos, const WheelLine &moved, float &maxDelta)
+{
+	pos.z += moved.upperLimit;
+	line.p0 = pos;
+	pos.z -= moved.lineLength;
+	KeepLargestMove(line.p1.z, pos.z, maxDelta);
+	line.p1 = pos;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -414,11 +431,7 @@ CAutomobile::HydraulicControl(void)
 
 				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
-				pos.z += upperLimit;
-				specialColModel->lines[i].p0 = pos;
-				pos.z -= lineLength;
-				KeepLargestMove(specialColModel->lines[i].p1.z, pos.z, maxDelta);
-				specialColModel->lines[i].p1 = pos;
+				MoveWheelLine(specialColModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
 				SetSuspensionLength(this, i, springLength, lineLength);
 
 				HoldWheelOnGround(this, specialColModel, i, { wheelPositions[i], oldZ });
@@ -442,11 +455,7 @@ CAutomobile::HydraulicControl(void)
 
 				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
 				mi->GetWheelPosn(i, pos);
-				pos.z += upperLimit;
-				specialColModel->lines[i].p0 = pos;
-				pos.z -= lineLength;
-				KeepLargestMove(specialColModel->lines[i].p1.z, pos.z, maxDelta);
-				specialColModel->lines[i].p1 = pos;
+				MoveWheelLine(specialColModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
 				SetSuspensionLength(this, i, springLength, lineLength);
 
 				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
