@@ -81,12 +81,12 @@ SwitchNodeInArea(CPathFind *paths, int i, const SwitchedArea &area, bool disable
 }
 
 void
-CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
+CPathFind::SwitchRoadsOffInArea(const RoadArea &area, bool disable)
 {
 	int i;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		SwitchNodeInArea(this, i, { x1, x2, y1, y2, z1, z2 }, disable);
+		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
 	}
 }
 

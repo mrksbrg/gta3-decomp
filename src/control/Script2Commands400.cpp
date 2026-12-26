@@ -654,7 +654,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 			infZ = *(float*)&ScriptParams[5];
 			supZ = *(float*)&ScriptParams[2];
 		}
-		ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, false);
+		ThePaths.SwitchRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, false);
 		return 0;
 	}
 	case COMMAND_SWITCH_ROADS_OFF:
