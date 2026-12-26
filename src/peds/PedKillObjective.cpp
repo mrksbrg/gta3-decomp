@@ -559,6 +559,28 @@ TurnToTarget(CPed *ped)
 		ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(ped->m_pedInObjective->GetPosition().x, ped->m_pedInObjective->GetPosition().y, ped->GetPosition().x, ped->GetPosition().y);
 }
 
+// What decides how a ped attacks somebody in a car: the weapon, the distance and the zone
+struct CarAttack
+{
+	CWeaponInfo *wepInfo;
+	float wepRange;
+	float distWithTargetSc;
+	bool killPlayerInNoPoliceZone;
+};
+
+static void
+AttackCarOfTarget(CPed *ped, CVehicle *vehOfTarget, const CarAttack &attack)
+{
+	if (CanShootAtCar(ped, attack.wepInfo, attack.wepRange, attack.distWithTargetSc)) {
+
+		ShootAtCarOfTarget(ped, vehOfTarget, attack.wepInfo, attack.distWithTargetSc);
+	} else if (CanWalkToCar(ped, attack.killPlayerInNoPoliceZone)) {
+		if (vehOfTarget) {
+			RunToCarOfTarget(ped, vehOfTarget);
+		}
+	}
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -610,14 +632,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 		SetLookFlag(vehOfTarget, false);
 		if (m_nPedState != PED_CARJACK) {
 			if (m_pedInObjective->m_nPedState != PED_ARRESTED) {
-				if (CanShootAtCar(this, wepInfo, wepRange, distWithTargetSc)) {
-
-					ShootAtCarOfTarget(this, vehOfTarget, wepInfo, distWithTargetSc);
-				} else if (CanWalkToCar(this, killPlayerInNoPoliceZone)) {
-					if (vehOfTarget) {
-						RunToCarOfTarget(this, vehOfTarget);
-					}
-				}
+				AttackCarOfTarget(this, vehOfTarget, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
 			}
 		}
 		SetMoveAnim();

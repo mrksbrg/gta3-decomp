@@ -3023,3 +3023,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PlayerMove.cpp:456 is outside functions and no plain declaration: struct IdleMoveAnims
 2026-12-26,,E,CPed::GetNearestDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCarDoor.cpp:87 is outside functions and no plain declaration: struct FrontDoors
 2026-12-26,,E,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp,refused,19.44.35230,d06a7ceb3560,src/control/PathLinks.cpp:635 is outside functions and no plain declaration: struct RoadEnd
+2026-12-26,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedKillObjective.cpp:563 is outside functions and no plain declaration: struct CarAttack
