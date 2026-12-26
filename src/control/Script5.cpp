@@ -182,13 +182,19 @@ SaveSizesOfScripts(uint8 *&buf, uint32 runningScripts)
 	WriteSaveBuf(buf, runningScripts);
 }
 
+static void
+CountRunningScripts(uint32 &runningScripts)
+{
+	for (CRunningScript* pScript = CTheScripts::pActiveScripts; pScript; pScript = pScript->GetNext())
+		runningScripts++;
+}
+
 void CTheScripts::SaveAllScripts(uint8* buf, uint32* size)
 {
 INITSAVEBUF
 	uint32 varSpace = GetSizeOfVariableSpace();
 	uint32 runningScripts = 0;
-	for (CRunningScript* pScript = pActiveScripts; pScript; pScript = pScript->GetNext())
-		runningScripts++;
+	CountRunningScripts(runningScripts);
 	*size = CRunningScript::nSaveStructSize * runningScripts + varSpace + SCRIPT_DATA_SIZE + SAVE_HEADER_SIZE + 3 * sizeof(uint32);
 	WriteSaveHeader(buf, 'S', 'C', 'R', '\0', *size - SAVE_HEADER_SIZE);
 	SaveVariableSpace(buf, varSpace);
