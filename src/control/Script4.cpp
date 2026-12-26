@@ -322,6 +322,21 @@ int8 CRunningScript::ActivateMilitaryCrane()
 	return 0;
 }
 
+int8 CRunningScript::DisplayText()
+{
+	CollectParameters(&m_nIp, 2);
+	wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtX = *(float*)&ScriptParams[0];
+	CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtY = *(float*)&ScriptParams[1];
+	uint16 len = CMessages::GetWideStringLength(text);
+	for (uint16 i = 0; i < len; i++)
+		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_Text[i] = text[i];
+	for (uint16 i = len; i < SCRIPT_TEXT_MAX_LENGTH; i++)
+		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_Text[i] = 0;
+	++CTheScripts::NumberOfIntroTextLinesThisFrame;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -502,19 +517,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		gFireManager.ExtinguishPoint(CWorld::Players[ScriptParams[0]].GetPos(), 3.0f);
 		return 0;
 	case COMMAND_DISPLAY_TEXT:
-	{
-		CollectParameters(&m_nIp, 2);
-		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtX = *(float*)&ScriptParams[0];
-		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtY = *(float*)&ScriptParams[1];
-		uint16 len = CMessages::GetWideStringLength(text);
-		for (uint16 i = 0; i < len; i++)
-			CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_Text[i] = text[i];
-		for (uint16 i = len; i < SCRIPT_TEXT_MAX_LENGTH; i++)
-			CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_Text[i] = 0;
-		++CTheScripts::NumberOfIntroTextLinesThisFrame;
-		return 0;
-	}
+		return DisplayText();
 	case COMMAND_SET_TEXT_SCALE:
 	{
 		CollectParameters(&m_nIp, 2);
