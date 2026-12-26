@@ -1429,6 +1429,27 @@ DrawHealth(char *sTemp, wchar *sPrint, wchar *sPrintIcon)
 	}
 }
 
+static void
+DrawMessages(void)
+{
+	DrawScriptTexts();
+	DrawRectanglesOfScript();
+
+	/*
+		DrawSubtitles
+	*/
+	DrawSubtitles();
+
+	/*
+		DrawBigMessage
+	*/
+	// MissionCompleteFailedText
+	DrawMissionResult();
+
+	// WastedBustedText
+	DrawWastedBusted();
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1580,21 +1601,6 @@ void CHud::Draw()
 		DrawScriptText
 	*/
 	if (!CTimer::GetIsUserPaused()) {
-		DrawScriptTexts();
-		DrawRectanglesOfScript();
-
-		/*
-			DrawSubtitles
-		*/
-		DrawSubtitles();
-
-		/*
-			DrawBigMessage
-		*/
-		// MissionCompleteFailedText
-		DrawMissionResult();
-
-		// WastedBustedText
-		DrawWastedBusted();
+		DrawMessages();
 	}
 }
