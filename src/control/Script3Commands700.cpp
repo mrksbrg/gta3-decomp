@@ -142,6 +142,15 @@ int8 CRunningScript::SetCutsceneHeadAnim()
 	return 0;
 }
 
+int8 CRunningScript::SetCharRunning()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	pPed->bIsRunning = (ScriptParams[1] != 0);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -861,13 +870,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_RUNNING:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->bIsRunning = (ScriptParams[1] != 0);
-		return 0;
-	}
+		return SetCharRunning();
 	case COMMAND_REMOVE_ALL_SCRIPT_FIRES:
 		gFireManager.RemoveAllScriptFires();
 		return 0;
