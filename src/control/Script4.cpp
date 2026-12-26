@@ -225,6 +225,18 @@ int8 CRunningScript::WarpPlayerIntoCar()
 	return 0;
 }
 
+int8 CRunningScript::WarpCharIntoCar()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
+	script_assert(pVehicle);
+	pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicle);
+	pPed->WarpPedIntoCar(pVehicle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -956,16 +968,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 	case COMMAND_WARP_PLAYER_INTO_CAR:
 		return WarpPlayerIntoCar();
 	case COMMAND_WARP_CHAR_INTO_CAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-		script_assert(pVehicle);
-		pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicle);
-		pPed->WarpPedIntoCar(pVehicle);
-		return 0;
-	}
+		return WarpCharIntoCar();
 	//case COMMAND_SWITCH_CAR_RADIO:
 	//case COMMAND_SET_AUDIO_STREAM:
 	case COMMAND_PRINT_WITH_2_NUMBERS_BIG:
