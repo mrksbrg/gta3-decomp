@@ -511,4 +511,4 @@ lap2-509,src/peds/PedAlignToCar.cpp,smell smell CPed::PedAnimAlignCB is long and
 lap2-510,src/peds/PlayerAnim.cpp,smell smell ChooseStrafeAnimGroup is bumpy,2026-12-26 00:52,31f00b3114,9.84,0,2026-12-26 00:52,456baa18f4,9.84,undone
 lap2-511,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is very long and nested,2026-12-26 00:56,6d500ed763,5.53,14,2026-12-26 01:11,84c5e49d12,5.7,kept
 lap2-512,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is very long and bumpy,2026-12-26 01:17,96915649fd,5.7,2,2026-12-26 01:21,d8e9f567c1,5.78,kept
-lap2-513,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is very long,2026-12-26 01:27,48e4af7177,8.16,,,,,open
+lap2-513,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is very long,2026-12-26 01:27,48e4af7177,8.16,1,2026-12-26 01:28,7ced2be19f,8.19,kept
