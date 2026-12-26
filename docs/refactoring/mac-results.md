@@ -324,6 +324,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 12:41 IDENTICAL `0123ab7bb12e1467cfc01bfe335620beb3767609` refactor(StreamPlayback): simplify CStream::Update
 - 2026-12-26 12:41 NOT IDENTICAL `a199f5bacb104f5cdf4724953cdfa7ca4133ac15` refactor(WaterCannon): simplify CWaterCannon::PushPeds: not the same code in src/renderer/WaterCannon.cpp: CWaterCannon::PushPeds differs; CWaterCannon::PushPeds is gone; PushPedsInBox is new
 - 2026-12-26 12:31 IDENTICAL `f02c8822856bedc6388e5770d1fdac04f64ff2cc` refactor(GaragesSave): simplify CGarage::TidyUpGarageClose
 - 2026-12-26 12:31 NOT IDENTICAL `033e108619847ef9ee2c6d8280a1f570143315d4` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
