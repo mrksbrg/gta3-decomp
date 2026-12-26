@@ -230,6 +230,20 @@ AddBloodParticles(CPed* pPed, const CColPoint& point)
 	}
 }
 
+void CBulletInfo::HitVehicleWithBullet(CEntity *pHitEntity, const CColPoint &point, CVector &vecNewPos)
+{
+	CVehicle* pVehicle = (CVehicle*)pHitEntity;
+	pVehicle->InflictDamage(m_pSource, m_eWeaponType, m_nDamage);
+	AddVehicleHitEffects(m_eWeaponType, m_pSource, pVehicle, point);
+#ifdef FIX_BUGS
+	m_bInUse = false;
+#ifdef SQUEEZE_PERFORMANCE
+	bulletInfoInUse--;
+#endif
+	vecNewPos = point.point;
+#endif
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -287,16 +301,7 @@ void CBulletInfo::Update(void)
 				}
 			}
 			else if (pHitEntity->IsVehicle()) {
-				CVehicle* pVehicle = (CVehicle*)pHitEntity;
-				pVehicle->InflictDamage(pBullet->m_pSource, pBullet->m_eWeaponType, pBullet->m_nDamage);
-				AddVehicleHitEffects(pBullet->m_eWeaponType, pBullet->m_pSource, pVehicle, point);
-#ifdef FIX_BUGS
-				pBullet->m_bInUse = false;
-#ifdef SQUEEZE_PERFORMANCE
-				bulletInfoInUse--;
-#endif
-				vecNewPos = point.point;
-#endif
+				pBullet->HitVehicleWithBullet(pHitEntity, point, vecNewPos);
 			}
 			else {
 				AddSparks(point);
