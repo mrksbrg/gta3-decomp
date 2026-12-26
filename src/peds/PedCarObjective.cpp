@@ -265,6 +265,19 @@ GivesUpCarOnItsRoof(CPed *ped)
 	return false;
 }
 
+static bool
+GoToCarToDrive(CPed *ped, CVector &distWithTarget)
+{
+	if (AttacksOnFoot(ped, distWithTarget))
+		return false;
+	if (GivesUpCarOnItsRoof(ped))
+		return false;
+	SeekCarOrBoat(ped);
+
+	GiveUpCarOutOfReach(ped, distWithTarget);
+	return true;
+}
+
 bool
 CPed::EnterCarAsDriver(CVector &distWithTarget)
 {
@@ -276,13 +289,8 @@ CPed::EnterCarAsDriver(CVector &distWithTarget)
 			return true;
 		}
 		if (IsPedInControl()) {
-			if (AttacksOnFoot(this, distWithTarget))
+			if (!GoToCarToDrive(this, distWithTarget))
 				return false;
-			if (GivesUpCarOnItsRoof(this))
-				return false;
-			SeekCarOrBoat(this);
-
-			GiveUpCarOutOfReach(this, distWithTarget);
 		}
 	}
 
