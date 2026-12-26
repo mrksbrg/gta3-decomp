@@ -350,6 +350,21 @@ SwitchLightsOnOrOff(CAutomobile *car)
 	}
 }
 
+static void
+ShowTaxiSign(CAutomobile *car)
+{
+	CVector pos = car->GetPosition() + car->GetUp()*0.95f;
+	CCoronas::RegisterCorona((uintptr)car + 21,
+		128, 128, 0, 255,
+		pos, 0.8f, 50.0f,
+		CCoronas::TYPE_NORMAL,
+		CCoronas::FLARE_NONE,
+		CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+	CPointLights::AddLight(CPointLights::LIGHT_POINT,
+		pos, CVector(0.0f, 0.0f, 0.0f), 10.0f,
+		1.0f, 1.0f, 0.5f, CPointLights::FOG_NONE, true);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -648,16 +663,7 @@ CAutomobile::PreRender(void)
 	case MI_CABBIE:
 	case MI_BORGNINE:
 		if(bTaxiLight){
-			CVector pos = GetPosition() + GetUp()*0.95f;
-			CCoronas::RegisterCorona((uintptr)this + 21,
-				128, 128, 0, 255,
-				pos, 0.8f, 50.0f,
-				CCoronas::TYPE_NORMAL,
-				CCoronas::FLARE_NONE,
-				CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-			CPointLights::AddLight(CPointLights::LIGHT_POINT,
-				pos, CVector(0.0f, 0.0f, 0.0f), 10.0f,
-				1.0f, 1.0f, 0.5f, CPointLights::FOG_NONE, true);
+			ShowTaxiSign(this);
 		}
 		break;
 	}
