@@ -200,6 +200,18 @@ CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color
 }
 
 void
+CExplosion::SpreadAndFade(RwRGBA &color)
+{
+	m_fRadius += m_fPropagationRate * CTimer::GetTimeStep();
+	int32 someTime = m_fStopTime - CTimer::GetTimeInMilliseconds();
+	DoEffectsOfType(*this, someTime, color);
+	if (someTime > 0)
+		m_nIteration++;
+	else
+		m_nIteration = 0;
+}
+
+void
 CExplosion::Update()
 {
 	RwRGBA color = colUpdate;
@@ -212,13 +224,7 @@ CExplosion::Update()
 				explosion.HurtSurroundings();
 			}
 		} else {
-			explosion.m_fRadius += explosion.m_fPropagationRate * CTimer::GetTimeStep();
-			int32 someTime = explosion.m_fStopTime - CTimer::GetTimeInMilliseconds();
-			DoEffectsOfType(explosion, someTime, color);
-			if (someTime > 0)
-				explosion.m_nIteration++;
-			else
-				explosion.m_nIteration = 0;
+			explosion.SpreadAndFade(color);
 		}
 	}
 }

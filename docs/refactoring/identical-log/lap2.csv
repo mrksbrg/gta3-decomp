@@ -3106,3 +3106,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::SetCarJack,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,P,CWeapon::MakePedsJumpAtShot,src/weapons/WeaponShotAt.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponShotAt.cpp: CWeapon::MakePedsJumpAtShot differs
 2026-12-26,,E,MovesToOtherDoor,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CExplosion::Update,src/weapons/Explosion.h src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
