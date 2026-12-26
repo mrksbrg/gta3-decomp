@@ -446,6 +446,14 @@ IsChinatownSignModel(int16 id)
 }
 
 inline bool
+IsWashlineModel(int16 id)
+{
+	return id == MI_CHINABANNER10 ||
+		id == MI_CHINABANNER11 ||
+		id == MI_CHINABANNER12;
+}
+
+inline bool
 IsBannerModel(int16 id)
 {
 	return id == MI_CHINABANNER1 ||
@@ -453,9 +461,7 @@ IsBannerModel(int16 id)
 		id == MI_CHINABANNER3 ||
 		id == MI_CHINABANNER4 ||
 		IsChinatownSignModel(id) ||
-		id == MI_CHINABANNER10 ||
-		id == MI_CHINABANNER11 ||
-		id == MI_CHINABANNER12 ||
+		IsWashlineModel(id) ||
 		id == MI_ITALYBANNER1 ||
 		id == MI_CHINALANTERN;
 }
