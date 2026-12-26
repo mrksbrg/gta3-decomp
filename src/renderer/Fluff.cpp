@@ -153,16 +153,24 @@ RenderScrollBars(void)
 	}
 }
 
-void CMovingThings::Render()
+static void
+RenderScrollBarsAndTowerClocks(void)
 {
 	int i;
-	PUSH_RENDERGROUP("CMovingThings::Render");
+
 	RenderScrollBars();
 	for (i = 0; i < ARRAY_SIZE(aTowerClocks); ++i)
 	{
 		if (aTowerClocks[i].IsVisible())
 			aTowerClocks[i].Render();
 	}
+}
+
+void CMovingThings::Render()
+{
+	int i;
+	PUSH_RENDERGROUP("CMovingThings::Render");
+	RenderScrollBarsAndTowerClocks();
 	for (i = 0; i < ARRAY_SIZE(aDigitalClocks); ++i)
 	{
 		if (aDigitalClocks[i].IsVisible())
