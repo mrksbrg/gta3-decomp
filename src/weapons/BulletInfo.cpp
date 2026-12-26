@@ -292,6 +292,24 @@ PlaySoundOfBulletHit(CEntity* pHitEntity)
 	}
 }
 
+void
+CBulletInfo::HitPedWithBullet(CPed *pPed, CColPoint &point, CVector &vecNewPos, bool &bAddSound)
+{
+	if (pPed->DoesLOSBulletHitPed(point)) {
+		PlayHitByGunAnim(pPed);
+		pPed->InflictDamage(m_pSource, m_eWeaponType, m_nDamage, (ePedPieceTypes)point.pieceB, pPed->GetLocalDirection(pPed->GetPosition() - point.point));
+		CEventList::RegisterEvent(pPed->m_nPedType == PEDTYPE_COP ? EVENT_SHOOT_COP : EVENT_SHOOT_PED, EVENT_ENTITY_PED, pPed, (CPed*)m_pSource, 1000);
+		m_bInUse = false;
+#ifdef SQUEEZE_PERFORMANCE
+		bulletInfoInUse--;
+#endif
+		vecNewPos = point.point;
+	}
+	else {
+		bAddSound = false;
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -324,19 +342,7 @@ void CBulletInfo::Update(void)
 			if (pHitEntity->IsPed()) {
 				CPed* pPed = (CPed*)pHitEntity;
 				if (CanHurt(pPed, pBullet->m_pSource)) {
-					if (pPed->DoesLOSBulletHitPed(point)) {
-						PlayHitByGunAnim(pPed);
-						pPed->InflictDamage(pBullet->m_pSource, pBullet->m_eWeaponType, pBullet->m_nDamage, (ePedPieceTypes)point.pieceB, pPed->GetLocalDirection(pPed->GetPosition() - point.point));
-						CEventList::RegisterEvent(pPed->m_nPedType == PEDTYPE_COP ? EVENT_SHOOT_COP : EVENT_SHOOT_PED, EVENT_ENTITY_PED, pPed, (CPed*)pBullet->m_pSource, 1000);
-						pBullet->m_bInUse = false;
-#ifdef SQUEEZE_PERFORMANCE
-						bulletInfoInUse--;
-#endif
-						vecNewPos = point.point;
-					}
-					else {
-						bAddSound = false;
-					}
+					pBullet->HitPedWithBullet(pPed, point, vecNewPos, bAddSound);
 				}
 				if (CGame::nastyGame) {
 					pBullet->StopInBody(pPed, point, vecNewPos);
