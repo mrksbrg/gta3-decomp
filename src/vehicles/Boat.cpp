@@ -330,6 +330,17 @@ HurtBoatOfPlayer(CBoat *boat, float collisionDamage)
 		boat->m_fHealth -= (collisionDamage-25.0f)/2.0f;
 }
 
+static void
+HurtOtherBoat(CBoat *boat, float collisionDamage)
+{
+	if(collisionDamage > 60.0f && boat->pDriver)
+		boat->pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
+	if(boat->bTakeLessDamage)
+		boat->m_fHealth -= (collisionDamage-25.0f)/12.0f;
+	else
+		boat->m_fHealth -= (collisionDamage-25.0f)/4.0f;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -390,12 +401,7 @@ CBoat::ProcessControl(void)
 		if(this == FindPlayerVehicle()){
 			HurtBoatOfPlayer(this, collisionDamage);
 		}else{
-			if(collisionDamage > 60.0f && pDriver)
-				pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
-			if(bTakeLessDamage)
-				m_fHealth -= (collisionDamage-25.0f)/12.0f;
-			else
-				m_fHealth -= (collisionDamage-25.0f)/4.0f;
+			HurtOtherBoat(this, collisionDamage);
 		}
 
 		if(m_fHealth <= 0.0f && prevHealth > 0.0f){
