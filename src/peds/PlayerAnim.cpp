@@ -62,16 +62,22 @@ ChooseStrafeLeftGroup(CPlayerPed *player, AssocGroupId &groupToSet)
 }
 
 static void
+ChooseStrafeRightGroup(CPlayerPed *player, AssocGroupId &groupToSet)
+{
+	if (HoldsRocketLauncher(player))
+		groupToSet = ASSOCGRP_ROCKETRIGHT;
+	else
+		groupToSet = ASSOCGRP_PLAYERRIGHT;
+}
+
+static void
 ChooseStrafeAnimGroup(CPlayerPed *player, AssocGroupId &groupToSet)
 {
 	if (player->m_fWalkAngle >= -DEGTORAD(130.0f) && player->m_fWalkAngle <= DEGTORAD(130.0f)) {
 		if (player->m_fWalkAngle > 0.0f) {
 			ChooseStrafeLeftGroup(player, groupToSet);
 		} else {
-			if (HoldsRocketLauncher(player))
-				groupToSet = ASSOCGRP_ROCKETRIGHT;
-			else
-				groupToSet = ASSOCGRP_PLAYERRIGHT;
+			ChooseStrafeRightGroup(player, groupToSet);
 		}
 	} else {
 		if (HoldsRocketLauncher(player))
