@@ -3135,4 +3135,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CWorld::TriggerExplosionSectorList,src/core/WorldExplosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldExplosion.cpp: ShakeStaticEntityLoose is new; CWorld::TriggerExplosionSectorList differs
 2026-12-26,,P,CPad::UpdatePads,src/core/Pad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,D,CCam::LookLeft,src/core/CamLook.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamLook.cpp: CCam::LookLeft differs; CCam::LookLeft is gone; CCam::LookRight differs; CCam::LookRight is gone and 1 more
-2026-12-26,,E,CCam::LookRight,src/core/CamLook.cpp,identical,19.44.35230,d06a7ceb3560,
