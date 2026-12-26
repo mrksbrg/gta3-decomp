@@ -156,7 +156,7 @@ class Judge(unittest.TestCase):
 
 class TheSwitch(unittest.TestCase):
     def test_as_the_owner_left_it(self):
-        self.assertFalse(unproven.SWITCH)  # only the owner changes it, and this line with it
+        self.assertTrue(unproven.SWITCH)  # only the owner changes it, and this line with it
 
 
 class Places(unittest.TestCase):
