@@ -306,6 +306,31 @@ ShiftApart(const CollidingPair &pair, CColPoint *colpoints, CVector &shift, CEnt
 	}
 }
 
+static bool
+IsNotShifted(CPhysical *A, CPhysical *B, CVUVECTOR &center, float radius)
+{
+	CObject *Bobj;
+	bool canshift;
+	bool skipShift;
+
+	Bobj = (CObject*)B;
+	skipShift = false;
+
+	canshift = CanAlwaysShift(A, B, Bobj);
+
+	if(CannotShift(A, B, canshift) ||
+	   !B->GetIsTouching(center, radius))
+		return true;
+
+	// This could perhaps be done a bit nicer
+
+	DecideWhetherToSkip(A, B, skipShift);
+
+	if(skipShift)
+		return true;
+	return false;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -313,8 +338,6 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 	CPtrList *list;
 	CPtrNode *node;
 	CPhysical *A, *B;
-	CObject *Bobj;
-	bool canshift;
 	CVUVECTOR center;
 	float radius;
 
@@ -325,8 +348,6 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 	bool doShift = false;
 	CEntity *boat = nil;
 
-	bool skipShift;
-
 	A = this;
 
 	A->GetBoundCentre(center);
@@ -335,22 +356,9 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 		list = &lists[i];
 		for(node = list->first; node; node = node->next){
 			B = (CPhysical*)node->item;
-			Bobj = (CObject*)B;
-			skipShift = false;
-
-			canshift = CanAlwaysShift(A, B, Bobj);
-
-			if(CannotShift(A, B, canshift) ||
-			   !B->GetIsTouching(center, radius))
+			if(IsNotShifted(A, B, center, radius))
 				continue;
 
-			// This could perhaps be done a bit nicer
-
-			DecideWhetherToSkip(A, B, skipShift);
-
-
-			if(skipShift)
-				continue;
 
 			B->m_scanCode = CWorld::GetCurrentScanCode();
 			numCollisions = A->ProcessEntityCollision(B, colpoints);
