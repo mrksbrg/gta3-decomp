@@ -53,22 +53,23 @@ IsJustDown(int16 now, int16 before)
 #define CURMODE (Mode)
 #endif
 
-bool CPad::CycleCameraModeUpJustDown(void)
+static bool
+IsCameraModeButton(int16 mode, bool usualButton, bool firstModeButton)
 {
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 2:
 		case 3:
 		{
-			return IsJustDown(NewState.Select, OldState.Select);
+			return usualButton;
 
 			break;
 		}
 
 		case 1:
 		{
-			return IsJustDown(NewState.DPadUp, OldState.DPadUp);
+			return firstModeButton;
 
 			break;
 		}
@@ -77,28 +78,14 @@ bool CPad::CycleCameraModeUpJustDown(void)
 	return false;
 }
 
+bool CPad::CycleCameraModeUpJustDown(void)
+{
+	return IsCameraModeButton(CURMODE, IsJustDown(NewState.Select, OldState.Select), IsJustDown(NewState.DPadUp, OldState.DPadUp));
+}
+
 bool CPad::CycleCameraModeDownJustDown(void)
 {
-	switch (CURMODE)
-	{
-		case 0:
-		case 2:
-		case 3:
-		{
-			return false;
-
-			break;
-		}
-
-		case 1:
-		{
-			return IsJustDown(NewState.DPadDown, OldState.DPadDown);
-
-			break;
-		}
-	}
-
-	return false;
+	return IsCameraModeButton(CURMODE, false, IsJustDown(NewState.DPadDown, OldState.DPadDown));
 }
 
 bool CPad::ForceCameraBehindPlayer(void)
