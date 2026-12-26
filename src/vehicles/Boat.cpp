@@ -383,6 +383,24 @@ TakeCollisionDamage(CBoat *boat, float collisionDamage)
 	}
 }
 
+static void
+ShowDamage(CBoat *boat)
+{
+	float speedSq = boat->m_vecMoveSpeed.MagnitudeSqr();
+	CVector smokeDir = 0.8f*boat->m_vecMoveSpeed;
+	CVector smokePos;
+	FindSmokeOfModel(boat, smokePos, smokeDir);
+
+	smokePos = boat->GetMatrix() * smokePos;
+
+	// On fire
+	if(boat->m_fHealth < 150.0f){
+		Burn(boat, smokePos);
+	}
+
+	ShowSmoke(boat, speedSq, smokePos, smokeDir);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -444,19 +462,7 @@ CBoat::ProcessControl(void)
 
 	// Damage particles
 	if(ShowsDamage(this)){
-		float speedSq = m_vecMoveSpeed.MagnitudeSqr();
-		CVector smokeDir = 0.8f*m_vecMoveSpeed;
-		CVector smokePos;
-		FindSmokeOfModel(this, smokePos, smokeDir);
-
-		smokePos = GetMatrix() * smokePos;
-
-		// On fire
-		if(m_fHealth < 150.0f){
-			Burn(this, smokePos);
-		}
-
-		ShowSmoke(this, speedSq, smokePos, smokeDir);
+		ShowDamage(this);
 	}
 
 	CPhysical::ProcessControl();
