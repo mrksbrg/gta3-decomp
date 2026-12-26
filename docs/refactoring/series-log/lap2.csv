@@ -606,3 +606,4 @@ lap2-604,src/entities/PhysicalShift.cpp,smell smell CPhysical::ProcessShiftSecto
 lap2-605,src/renderer/HudDraw.cpp,"smell smell CHud::Draw is a large, complex method",2026-12-26 14:21,89abf79ef9,7.6,9,2026-12-26 14:25,ab88069019,8.81,kept
 lap2-606,src/renderer/Glass.cpp,smell smell CGlass::WindowRespondsToCollision has five arguments,2026-12-26 14:25,8052b7b0f2,9.68,0,2026-12-26 14:25,cf0f433e5b,9.68,undone
 lap2-607,src/peds/PedObjective.cpp,"smell smell CPed::ProcessObjective is a large, complex method",2026-12-26 14:26,dc0a2b3aca,7.47,2,2026-12-26 14:27,fc0a206402,7.51,kept
+lap2-608,src/peds/PedObjective.cpp,"smell smell CPed::ProcessObjective is a large, complex method",2026-12-26 14:28,f6fb7e3d2f,7.51,,,,,open
