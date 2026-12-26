@@ -2982,3 +2982,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,P,PassOnMission,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
 2026-12-26,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
 2026-12-26,,P,FireAndDropEmptyWeapon,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CPed::PedAnimDoorOpenCB,src/peds/PedOpenCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedOpenCarDoor.cpp: CPed::PedAnimDoorOpenCB differs
+2026-12-26,,E,CPed::PedAnimDoorOpenCB,src/peds/PedOpenCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,

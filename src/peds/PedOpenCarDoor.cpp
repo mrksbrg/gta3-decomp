@@ -279,6 +279,15 @@ LetDoorSwing(CPed *ped, CVehicle *veh, eDoors door)
 }
 #endif
 
+static void
+QuitUnlessDriving(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if (ped->m_nPedState != PED_DRIVING)
+#endif
+		ped->QuitEnteringCar();
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -292,10 +301,8 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		return;
 
 	if (!ped->EnteringCar()) {
-#ifdef VC_PED_PORTS
-		if (ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
+		QuitUnlessDriving(ped);
+
 
 		return;
 	}
