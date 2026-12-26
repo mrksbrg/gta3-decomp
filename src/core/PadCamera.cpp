@@ -134,25 +134,23 @@ bool CPad::ForceCameraBehindPlayer(void)
 	return false;
 }
 
-bool CPad::SniperZoomIn(void)
+static bool
+IsZoomButton(int16 mode, bool usualButton, bool secondModeButton)
 {
-	if ( ArePlayerControlsDisabled() )
-		return false;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 1:
 		case 3:
 		{
-			return !!NewState.Square;
+			return usualButton;
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!NewState.Triangle;
+			return secondModeButton;
 
 			break;
 		}
@@ -161,31 +159,20 @@ bool CPad::SniperZoomIn(void)
 	return false;
 }
 
+bool CPad::SniperZoomIn(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return false;
+
+	return IsZoomButton(CURMODE, !!NewState.Square, !!NewState.Triangle);
+}
+
 bool CPad::SniperZoomOut(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return !!NewState.Cross;
-
-			break;
-		}
-
-		case 2:
-		{
-			return !!NewState.Square;
-
-			break;
-		}
-	}
-
-	return false;
+	return IsZoomButton(CURMODE, !!NewState.Cross, !!NewState.Square);
 }
 
 #undef CURMODE
