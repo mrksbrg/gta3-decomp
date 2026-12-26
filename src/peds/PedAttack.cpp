@@ -499,6 +499,35 @@ RepeatOrFinishAttack(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponI
 	}
 }
 
+// When a ped fires, and which animation follows
+struct ShotMoment
+{
+	CWeaponInfo *ourWeapon;
+	AnimationId reloadAnim;
+	float weaponAnimTime;
+	float delayBetweenAnimAndFire;
+};
+
+static bool
+FiresAndReloads(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, const ShotMoment &shot, bool &attackShouldContinue)
+{
+	CVector firePos;
+	if (IsNotMomentOfFiring(weaponAnimAssoc, shot.weaponAnimTime, shot.delayBetweenAnimAndFire)) {
+		RestoreAnimSpeed(weaponAnimAssoc);
+
+	} else {
+		GetFirePos(ped, shot.ourWeapon, weaponAnimAssoc, firePos);
+			
+		FireAndDropEmptyWeapon(ped, shot.ourWeapon, firePos);
+
+		if (ReloadsAfterShot(ped, shot.reloadAnim, weaponAnimAssoc))
+			return true;
+
+		attackShouldContinue = false;
+	}
+	return false;
+}
+
 void
 CPed::Attack(void)
 {
@@ -510,7 +539,6 @@ CPed::Attack(void)
 	AnimationId reloadAnim;
 	CAnimBlendAssociation *reloadAnimAssoc;
 	float delayBetweenAnimAndFire;
-	CVector firePos;
 
 	ourWeapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	weaponAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ourWeapon->m_AnimToPlay);
@@ -541,19 +569,9 @@ CPed::Attack(void)
 
 	RaiseArmWhenAiming(this, weaponAnimAssoc, weaponAnimTime, ourWeapon);
 
-	if (IsNotMomentOfFiring(weaponAnimAssoc, weaponAnimTime, delayBetweenAnimAndFire)) {
-		RestoreAnimSpeed(weaponAnimAssoc);
+	if (FiresAndReloads(this, weaponAnimAssoc, { ourWeapon, reloadAnim, weaponAnimTime, delayBetweenAnimAndFire }, attackShouldContinue))
+		return;
 
-	} else {
-		GetFirePos(this, ourWeapon, weaponAnimAssoc, firePos);
-			
-		FireAndDropEmptyWeapon(this, ourWeapon, firePos);
-
-		if (ReloadsAfterShot(this, reloadAnim, weaponAnimAssoc))
-			return;
-
-		attackShouldContinue = false;
-	}
 
 	EjectShellOfShotgun(this, ourWeapon, weaponAnimAssoc);
 #ifdef VC_PED_PORTS
