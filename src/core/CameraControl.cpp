@@ -735,6 +735,15 @@ WaitIfPlayerIsTooFar(CCamera *camera, int16 ReqMode)
 }
 #endif
 
+static void
+KeepCarZoomInRange(CCamera *cam)
+{
+	if(!cam->m_bFailedCullZoneTestPreviously){
+		if(cam->CarZoomIndicator < CAM_ZOOM_1STPRS) cam->CarZoomIndicator = CAM_ZOOM_CINEMATIC;
+		else if(cam->CarZoomIndicator > CAM_ZOOM_CINEMATIC) cam->CarZoomIndicator = CAM_ZOOM_1STPRS;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -793,10 +802,7 @@ CCamera::CamControl(void)
 					CarZoomIndicator--;
 				if(WantsNextCarZoom(this))
 					CarZoomIndicator++;
-				if(!m_bFailedCullZoneTestPreviously){
-					if(CarZoomIndicator < CAM_ZOOM_1STPRS) CarZoomIndicator = CAM_ZOOM_CINEMATIC;
-					else if(CarZoomIndicator > CAM_ZOOM_CINEMATIC) CarZoomIndicator = CAM_ZOOM_1STPRS;
-				}
+				KeepCarZoomInRange(this);
 
 				if(m_bFailedCullZoneTestPreviously)
 					if(CarZoomIndicator != CAM_ZOOM_1STPRS && CarZoomIndicator != CAM_ZOOM_TOPDOWN)
