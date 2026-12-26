@@ -113,12 +113,48 @@ DisplayCarPathLinks(CPathFind *paths, const CVector &pos, float maxDist)
 	}
 }
 
+static void
+DisplayPedPaths(CPathFind *paths, const CVector &pos, float maxDist)
+{
+	int i, j, k;
+
+	for(i = paths->m_numCarPathNodes; i < paths->m_numPathNodes; i++){
+		if((paths->m_pathNodes[i].GetPosition() - pos).MagnitudeSqr() > SQR(maxDist))
+			continue;
+
+		CVector n1 = paths->m_pathNodes[i].GetPosition();
+		n1.z += 0.3f;
+
+		// Draw node itself
+		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
+			n1.x, n1.y, n1.z + 1.0f,
+			0xFFFFFFFF, 0xFFFFFFFF);
+
+		for(j = 0; j < paths->m_pathNodes[i].numLinks; j++){
+			k = paths->ConnectedNode(paths->m_pathNodes[i].firstLink + j);
+			CVector n2 = paths->m_pathNodes[k].GetPosition();
+			n2.z += 0.3f;
+			// Draw links to neighbours
+			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
+				n2.x, n2.y, n2.z,
+				0xFFFFFFFF, 0xFFFFFFFF);
+
+			// Draw connection flags
+			CVector mid = (n1+n2)/2.0f;
+			uint32 col = 0xFF;
+			AddConnectionColour(paths, col, i, j);
+			CLines::RenderLineWithClipping(mid.x, mid.y, mid.z,
+				mid.x, mid.y, mid.z + 1.0f,
+				col, col);
+		}
+	}
+}
+
 void
 CPathFind::DisplayPathData(void)
 {
 	// Not the function from mobile but my own!
 
-	int i, j, k;
 	// Draw 50 units around camera
 	CVector pos = TheCamera.GetPosition();
 	const float maxDist = 50.0f;
@@ -133,34 +169,5 @@ CPathFind::DisplayPathData(void)
 
 	// Render ped path nodes
 	if(gbShowPedPaths)
-	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
-		if((m_pathNodes[i].GetPosition() - pos).MagnitudeSqr() > SQR(maxDist))
-			continue;
-
-		CVector n1 = m_pathNodes[i].GetPosition();
-		n1.z += 0.3f;
-
-		// Draw node itself
-		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-			n1.x, n1.y, n1.z + 1.0f,
-			0xFFFFFFFF, 0xFFFFFFFF);
-
-		for(j = 0; j < m_pathNodes[i].numLinks; j++){
-			k = ConnectedNode(m_pathNodes[i].firstLink + j);
-			CVector n2 = m_pathNodes[k].GetPosition();
-			n2.z += 0.3f;
-			// Draw links to neighbours
-			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-				n2.x, n2.y, n2.z,
-				0xFFFFFFFF, 0xFFFFFFFF);
-
-			// Draw connection flags
-			CVector mid = (n1+n2)/2.0f;
-			uint32 col = 0xFF;
-			AddConnectionColour(this, col, i, j);
-			CLines::RenderLineWithClipping(mid.x, mid.y, mid.z,
-				mid.x, mid.y, mid.z + 1.0f,
-				col, col);
-		}
-	}
+		DisplayPedPaths(this, pos, maxDist);
 }
