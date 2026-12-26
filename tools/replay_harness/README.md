@@ -164,6 +164,14 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     person or distance (use it with 3000 frames). The world column also holds the cars, their damage, the pieces of
     glass and the orders. 63 of 64 planted faults showed. This one did not, so no step may rest on it: that the
     other car is noted as touched too when only the first one was touched before the two rub each other;
+    `lamps`: ten kinds of parked cars, among them taxis, police cars, fire engines and trucks with six wheels, stand for the
+    moment of the drawing in front of the camera, 5 frames at a time, and turn round for the last two: from the front, the
+    back or the side, near or far, with the lamps on, off or broken on one side or both, with the alarm or the siren, while
+    they brake, reverse or skid, and as the car of the player (use it with 3000 frames). The world column also holds the
+    point lights and shadows that the lamps cast, and whether the lamps are on. 80 of 85 planted faults showed, 7 of them only in what
+    is drawn. These did not, so no step may rest on them: where the lamp of the left headlight goes when the car is seen
+    from behind, and the four lamps that `CAutomobile::PreRender` registers with a drawing distance of 0, for which
+    `RegisterCorona` always returns at once;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of

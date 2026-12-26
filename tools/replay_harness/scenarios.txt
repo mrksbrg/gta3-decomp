@@ -190,3 +190,6 @@ freeroam,deliver
 # s115: cars bump into each other, small panes break and people get the same order again.
 freeroam,nudge
 # leave out: s115_seed2 s115_seed3
+# s116: parked cars show their lamps, sirens and wheels right in front of the camera.
+freeroam,lamps
+# leave out: s116_seed2 s116_seed3

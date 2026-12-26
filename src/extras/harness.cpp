@@ -52,7 +52,9 @@
 #include "Remote.h"
 #include "Restart.h"
 #include "ModelIndices.h"
+#include "PointLights.h"
 #include "Population.h"
+#include "Shadows.h"
 #include "PedPlacement.h"
 #include "Gangs.h"
 #include "Train.h"
@@ -545,6 +547,8 @@ static bool gDeliver;
 static Hasher gDeliverHash;
 static bool gNudge;
 static Hasher gNudgeHash;
+static bool gLamps;
+static Hasher gLampHash;
 static bool gWatching; // from the first watched ped on
 static Hasher gAnimHash;
 static bool gRunOver, gBullets, gShots, gBrawl;
@@ -595,6 +599,8 @@ HashWorld(void)
 		hs.U64(gDeliverHash.h);
 	if(gNudge)
 		hs.U64(gNudgeHash.h);
+	if(gLamps)
+		hs.U64(gLampHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
 	if(gZones)
@@ -5859,6 +5865,136 @@ UpdateNudges(void)
 		fprintf(gTrace, "# %s %d at frame %d: %s\n", names[turn % NUM_KINDS], turn / NUM_KINDS, gFrame, ok ? "ok" : "no");
 }
 
+// "lamps": for 5 frames each, a parked car shows its lamps and wheels right in front of the camera or far away, for
+// the moment of the drawing only, and turns round for the last two of them, so that its lamps move: from the front,
+// the back or the side, with the lamps on or off, one or both of a pair broken, the alarm or the siren on, while it
+// brakes, reverses or skids, and as the car of the player; taxis, police cars, fire engines, trucks with six wheels,
+// sports cars and a toy car.
+static CAutomobile *gLampCar;
+
+static void
+HashLamps(void)
+{
+	gLampHash.I32(CPointLights::NumLights);
+	for(int32 i = 0; i < CPointLights::NumLights; i++){
+		const CRegisteredPointLight &light = CPointLights::aLights[i];
+		gLampHash.F(light.coors.x);
+		gLampHash.F(light.coors.y);
+		gLampHash.F(light.coors.z);
+		gLampHash.F(light.radius);
+		gLampHash.F(light.red);
+		gLampHash.F(light.green);
+		gLampHash.F(light.blue);
+		gLampHash.I32(light.fogType);
+	}
+	gLampHash.I32(CShadows::ShadowsStoredToBeRendered);
+	for(int32 i = 0; i < CShadows::ShadowsStoredToBeRendered; i++){
+		const CStoredShadow &shadow = CShadows::asShadowsStored[i];
+		gLampHash.F(shadow.m_vecPos.x);
+		gLampHash.F(shadow.m_vecPos.y);
+		gLampHash.F(shadow.m_vecFront.x);
+		gLampHash.F(shadow.m_vecSide.x);
+		gLampHash.I32(shadow.m_nRed);
+		gLampHash.I32(shadow.m_nGreen);
+		gLampHash.I32(shadow.m_nBlue);
+	}
+	gLampHash.I32(gLampCar->bLightsOn);
+}
+
+static void
+SetLampsOf(CAutomobile *car, int32 turn, bool around)
+{
+	static const uint32 lamps[] = { VEHLIGHT_FRONT_LEFT, VEHLIGHT_FRONT_RIGHT, VEHLIGHT_REAR_LEFT, VEHLIGHT_REAR_RIGHT };
+	// all whole, the left ones broken, the right ones broken, all broken
+	for(uint32 i = 0; i < ARRAY_SIZE(lamps); i++)
+		car->Damage.SetLightStatus((eLights)lamps[i], turn % 4 >> (i & 1) & 1 ? LIGHT_STATUS_BROKEN : LIGHT_STATUS_OK);
+	car->bLightsOn = turn / 4 % 3 != 0;
+	car->bTaxiLight = turn % 5 != 0;
+	car->m_bSirenOrAlarm = turn % 7 < 4;
+	car->m_nAlarmState = around && turn % 3 != 1 ? 5000 : 0; // starts when the lamps are there
+	car->m_fGasPedal = (turn / 3 + around) % 3 - 1.0f;
+	car->m_fBrakePedal = (turn / 7 + around) % 2;
+	car->bEngineOn = turn % 2;
+}
+
+static void
+SetWheelsOf(CAutomobile *car, int32 turn)
+{
+	static const tWheelState states[] = { WHEEL_STATE_NORMAL, WHEEL_STATE_SPINNING, WHEEL_STATE_SKIDDING, WHEEL_STATE_FIXED };
+	for(int32 i = 0; i < 4; i++){
+		car->m_aWheelState[i] = states[(turn / 2 + i*(turn / 8)) % ARRAY_SIZE(states)];
+		car->m_aWheelTimer[i] = turn / 5 % 3 ? 4.0f : 0.0f;
+		car->m_aWheelSkidmarkBloody[i] = turn / 3 % 4 == i;
+		car->m_aWheelSkidmarkMuddy[i] = turn / 7 % 4 == i;
+		car->m_aWheelColPoints[i].point = car->GetMatrix() * car->GetColModel()->spheres[i % Max(car->GetColModel()->numSpheres, 1)].center;
+		car->m_aWheelColPoints[i].normal = CVector(0.0f, 0.0f, 1.0f);
+		car->m_aWheelColPoints[i].surfaceB = turn % 9 < 5 ? SURFACE_TARMAC : SURFACE_GRASS;
+	}
+}
+
+static void
+ShowLamps(CAutomobile *car, int32 turn, bool around, CPlayerPed *player)
+{
+	static const float distances[] = { 9.0f, 25.0f, 36.0f, 14.0f, 60.0f, 130.0f };
+	static const float headings[] = { 0.0f, PI, 0.1f, PI + 0.6f, HALFPI };
+	static const eEntityStatus states[] = { STATUS_PHYSICS, STATUS_ABANDONED, STATUS_SIMPLE, STATUS_WRECKED };
+	CMatrix home(car->GetMatrix());
+	uint8 status = car->GetStatus();
+	const CVector &look = TheCamera.GetForward();
+	float heading = Atan2(-look.x, look.y) + headings[turn % ARRAY_SIZE(headings)] + (around ? turn / 4 % 4 == 1 ? 0.2f : PI : 0.0f);
+	car->SetOrientation(0.0f, 0.0f, heading);
+	car->SetPosition(TheCamera.GetPosition() + look*distances[turn / 5 % ARRAY_SIZE(distances)]);
+	car->SetStatus(states[turn / 11 % ARRAY_SIZE(states)]);
+	car->SetMoveSpeed(car->GetForward()*(turn % 6 * 0.12f));
+	SetLampsOf(car, turn, around);
+	SetWheelsOf(car, turn);
+	bool inCar = player->bInVehicle;
+	CVehicle *myCar = player->m_pMyVehicle;
+	if(turn / 6 % 2 && !inCar){
+		player->bInVehicle = true;
+		player->m_pMyVehicle = car;
+	}
+	car->PreRender();
+	HashLamps();
+	player->bInVehicle = inCar;
+	player->m_pMyVehicle = myCar;
+	car->m_nAlarmState = 0;
+	car->m_bSirenOrAlarm = false;
+	car->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	car->SetStatus(status);
+	car->GetMatrix() = home;
+	car->UpdateRwFrame();
+}
+
+static void
+UpdateLamps(void)
+{
+	enum { LAMP_FRAMES = 5, TURNS_PER_CAR = 53 };
+	static const int32 models[] = { MI_KURUMA, MI_TAXI, MI_BARRACKS, MI_POLICE, MI_CHEETAH, MI_FIRETRUCK, MI_AMBULAN, MI_FBICAR, MI_ENFORCER, MI_RCBANDIT };
+	int32 frame = ViewFrame();
+	CPlayerPed *player = FindPlayerPed();
+	if(frame < 0 || player == nil)
+		return;
+	int32 turn = frame / LAMP_FRAMES, phase = frame % LAMP_FRAMES;
+	if(turn % TURNS_PER_CAR == 0 && phase == 0){
+		if(gLampCar){
+			CWorld::Remove(gLampCar);
+			delete gLampCar;
+		}
+		int32 model = models[turn / TURNS_PER_CAR % ARRAY_SIZE(models)];
+		for(int32 i = 0; i < 24 && gLampCar == nil; i++)
+			gLampCar = (CAutomobile*)SpawnParkedCar(model, PlaceAround(player, 9.0f + i/8*4.0f, i*TWOPI/8.0f));
+		if(gTrace)
+			fprintf(gTrace, "# lamps of model %d at frame %d: %s\n", model, gFrame, gLampCar ? gLampCar->m_aCarNodes[CAR_WHEEL_RM] ? "six wheels" : "ok" : "no room");
+		if(gLampCar){
+			gLampCar->RegisterReference((CEntity**)&gLampCar);
+			gLampCar->VehicleCreatedBy = MISSION_VEHICLE; // stays, however far the player is
+		}
+	}
+	if(gLampCar)
+		ShowLamps(gLampCar, turn, phase >= 3, player);
+}
+
 static void
 NoteSave(const char *what, int32 result, int32 slot)
 {
@@ -6245,6 +6381,11 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "dents") == 0 || strcmp(tok, "wounds") == 0){
 		(tok[0] == 'd' ? gDents : gWounds) = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "lamps") == 0){
+		gLamps = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
@@ -7049,6 +7190,8 @@ CHarness::EndFrame(void)
 			UpdateDeliveries();
 		if(gNudge)
 			UpdateNudges();
+		if(gLamps)
+			UpdateLamps();
 		if(gErrand)
 			UpdateErrand();
 		if(gEffects)
