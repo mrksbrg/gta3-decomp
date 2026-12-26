@@ -172,6 +172,18 @@ int8 CRunningScript::TurnCharToFaceChar()
 	return 0;
 }
 
+int8 CRunningScript::StopPlayerLooking()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pSourcePed);
+	pSourcePed->ClearLookFlag();
+	pSourcePed->bKeepTryingToLook = false;
+	if (pSourcePed->GetPedState() == PED_LOOK_HEADING || pSourcePed->GetPedState() == PED_LOOK_ENTITY)
+		pSourcePed->RestorePreviousState();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -595,16 +607,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		return 0;
 	}
 	case COMMAND_STOP_PLAYER_LOOKING:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pSourcePed);
-		pSourcePed->ClearLookFlag();
-		pSourcePed->bKeepTryingToLook = false;
-		if (pSourcePed->GetPedState() == PED_LOOK_HEADING || pSourcePed->GetPedState() == PED_LOOK_ENTITY)
-			pSourcePed->RestorePreviousState();
-		return 0;
-	}
+		return StopPlayerLooking();
 	case COMMAND_SWITCH_HELICOPTER:
 		CollectParameters(&m_nIp, 1);
 		CHeli::ActivateHeli(ScriptParams[0] != 0);
