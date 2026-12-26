@@ -519,6 +519,15 @@ ActByState(CPlayerPed *player, CPad *padUsed)
 	return true;
 }
 
+#ifdef PED_SKIN
+static void
+MoveBonesWhileHidden(CPlayerPed *player)
+{
+	if (!player->bIsVisible && IsClumpSkinned(player->GetClump()))
+		player->UpdateRpHAnim();
+}
+#endif
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -560,7 +569,6 @@ CPlayerPed::ProcessControl(void)
 #endif
 
 #ifdef PED_SKIN
-	if (!bIsVisible && IsClumpSkinned(GetClump()))
-		UpdateRpHAnim();
+	MoveBonesWhileHidden(this);
 #endif
 }
