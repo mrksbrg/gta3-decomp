@@ -47,12 +47,18 @@ IsRunaboutOrHelicannonMode(int16 mode)
 }
 
 static bool
+IsSpecialMomentMode(int16 ReqMode)
+{
+	return ReqMode == CCam::MODE_SYPHON || ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON ||
+	       ReqMode == CCam::MODE_PED_DEAD_BABY || ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO ||
+	       ReqMode == CCam::MODE_FIGHT_CAM || ReqMode == CCam::MODE_PLAYER_FALLEN_WATER;
+}
+
+static bool
 IsObbeCamForbidden(CCamera *cam, int16 ReqMode)
 {
 	return cam->m_bTargetJustBeenOnTrain ||
-	       ReqMode == CCam::MODE_SYPHON || ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON ||
-	       ReqMode == CCam::MODE_PED_DEAD_BABY || ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO ||
-	       ReqMode == CCam::MODE_FIGHT_CAM || ReqMode == CCam::MODE_PLAYER_FALLEN_WATER ||
+	       IsSpecialMomentMode(ReqMode) ||
 	       ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER || ReqMode == CCam::MODE_M16_1STPERSON ||
 	       IsRunaboutOrHelicannonMode(ReqMode) ||
 	       cam->WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT ||
