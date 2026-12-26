@@ -381,6 +381,17 @@ SaveScriptName(CRunningScript *script, uint8 *&buf)
 }
 #endif
 
+#ifdef COMPATIBLE_SAVES
+static void
+SaveScriptStack(CRunningScript *script, uint8 *&buf)
+{
+	for (int i = 0; i < MAX_STACK_DEPTH; i++)
+		WriteSaveBuf(buf, script->m_anStack[i]);
+	WriteSaveBuf(buf, script->m_nStackPointer);
+	ZeroSaveBuf(buf, 2);
+}
+#endif
+
 void CRunningScript::Save(uint8*& buf)
 {
 #ifdef COMPATIBLE_SAVES
@@ -389,10 +400,7 @@ void CRunningScript::Save(uint8*& buf)
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(MAX_STACK_DEPTH == 6, "Compatibility loss: MAX_STACK_DEPTH != 6");
 #endif
-	for (int i = 0; i < MAX_STACK_DEPTH; i++)
-		WriteSaveBuf(buf, m_anStack[i]);
-	WriteSaveBuf(buf, m_nStackPointer);
-	ZeroSaveBuf(buf, 2);
+	SaveScriptStack(this, buf);
 #ifdef CHECK_STRUCT_SIZES
 	static_assert(NUM_LOCAL_VARS + NUM_TIMERS == 18, "Compatibility loss: NUM_LOCAL_VARS + NUM_TIMERS != 18");
 #endif
