@@ -92,6 +92,34 @@ StoreMovements(int weaponType, const WeaponMovements &movements)
 	aWeaponInfo[weaponType].m_fAnim2FrameFire = movements.delayBetweenAnim2AndFire / 30.0f;
 }
 
+// What a line of weapon.dat says about how a weapon shoots
+struct ShootingData
+{
+	float range;
+	int firingRate;
+	int reload;
+	int ammoAmount;
+	int damage;
+	float speed;
+	float radius;
+	float lifeSpan;
+	float spread;
+};
+
+static void
+StoreShooting(int weaponType, const ShootingData &shooting)
+{
+	aWeaponInfo[weaponType].m_fRange = shooting.range;
+	aWeaponInfo[weaponType].m_nFiringRate = shooting.firingRate;
+	aWeaponInfo[weaponType].m_nReload = shooting.reload;
+	aWeaponInfo[weaponType].m_nAmountofAmmunition = shooting.ammoAmount;
+	aWeaponInfo[weaponType].m_nDamage = shooting.damage;
+	aWeaponInfo[weaponType].m_fSpeed = shooting.speed;
+	aWeaponInfo[weaponType].m_fRadius = shooting.radius;
+	aWeaponInfo[weaponType].m_fLifespan = shooting.lifeSpan;
+	aWeaponInfo[weaponType].m_fSpread = shooting.spread;
+}
+
 void
 CWeaponInfo::LoadWeaponData(void)
 {
@@ -174,15 +202,7 @@ CWeaponInfo::LoadWeaponData(void)
 		CVector vecFireOffset(fireOffsetX, fireOffsetY, fireOffsetZ);
 
 		aWeaponInfo[weaponType].m_eWeaponFire = FindWeaponFireType(fireType);
-		aWeaponInfo[weaponType].m_fRange = range;
-		aWeaponInfo[weaponType].m_nFiringRate = firingRate;
-		aWeaponInfo[weaponType].m_nReload = reload;
-		aWeaponInfo[weaponType].m_nAmountofAmmunition = ammoAmount;
-		aWeaponInfo[weaponType].m_nDamage = damage;
-		aWeaponInfo[weaponType].m_fSpeed = speed;
-		aWeaponInfo[weaponType].m_fRadius = radius;
-		aWeaponInfo[weaponType].m_fLifespan = lifeSpan;
-		aWeaponInfo[weaponType].m_fSpread = spread;
+		StoreShooting(weaponType, { range, firingRate, reload, ammoAmount, damage, speed, radius, lifeSpan, spread });
 		aWeaponInfo[weaponType].m_vecFireOffset = vecFireOffset;
 		StoreMovements(weaponType, { animId, animLoopStart, animLoopEnd, delayBetweenAnimAndFire, delayBetweenAnim2AndFire });
 		aWeaponInfo[weaponType].m_nModelId = modelId;
