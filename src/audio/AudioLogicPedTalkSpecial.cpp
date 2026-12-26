@@ -5,6 +5,32 @@
 #include "General.h"
 #include "Ped.h"
 
+struct tPedPhrase
+{
+	uint16 sound;
+	uint32 sample;
+	uint32 numSamples;	// 0: always this sample
+};
+
+static const tPedPhrase*
+FindPhrase(const tPedPhrase *phrases, uint32 numPhrases, uint16 sound)
+{
+	for (uint32 i = 0; i < numPhrases; i++)
+		if (phrases[i].sound == sound)
+			return &phrases[i];
+	return nil;
+}
+
+static uint32
+PickSample(cAudioManager *manager, const tPedPhrase &phrase, uint32 &lastSfx)
+{
+	if (phrase.numSamples == 0)
+		return phrase.sample;
+	uint32 sfx;
+	manager->GetPhrase(sfx, lastSfx, phrase.sample, phrase.numSamples);
+	return sfx;
+}
+
 static uint32
 GetOtherCharacterTalkSfx(cAudioManager *audio, char *modelName, uint16 sound)
 {
@@ -38,29 +64,22 @@ cAudioManager::GetSpecialCharacterTalkSfx(uint32 modelIndex, uint16 sound)
 	return GetOtherCharacterTalkSfx(this, modelName, sound);
 }
 
+static const tPedPhrase aEightBallPhrases[] = {
+	{ SOUND_PED_HANDS_UP, SFX_8BALL_GUN_COOL_1, 2 },
+	{ SOUND_PED_ROBBED, SFX_8BALL_MUGGED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_8BALL_FIGHT_1, 6 },
+	{ SOUND_PED_EVADE, SFX_8BALL_DODGE_1, 7 },
+};
+
 uint32
 cAudioManager::GetEightBallTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_UP:
-		GetPhrase(sfx, lastSfx, SFX_8BALL_GUN_COOL_1, 2);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_8BALL_MUGGED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_8BALL_FIGHT_1, 6);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_8BALL_DODGE_1, 7);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aEightBallPhrases, ARRAY_SIZE(aEightBallPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
