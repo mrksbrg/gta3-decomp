@@ -121,6 +121,14 @@ int8 CRunningScript::LaunchMission()
 	return 0;
 }
 
+int8 CRunningScript::IsPlayerInModel()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	UpdateCompareFlag(pPed->bInVehicle && pPed->m_pMyVehicle->GetModelIndex() == ScriptParams[1]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -267,12 +275,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_PLAYER_IN_MODEL:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		UpdateCompareFlag(pPed->bInVehicle && pPed->m_pMyVehicle->GetModelIndex() == ScriptParams[1]);
-		return 0;
-	}
+		return IsPlayerInModel();
 	case COMMAND_IS_CHAR_IN_ANY_CAR:
 	{
 		CollectParameters(&m_nIp, 1);
