@@ -611,4 +611,4 @@ lap2-609,src/peds/PlayerWeapon.cpp,smell smell CPlayerPed::ProcessPlayerWeapon i
 lap2-610,src/weapons/WeaponImpact.cpp,"smell smell CWeapon::DoBulletImpact is a large, deeply nested method",2026-12-26 14:32,06326f6936,7.5,4,2026-12-26 14:34,901195245c,7.53,kept
 lap2-611,src/peds/PedCollide.cpp,smell smell CPed::CollideWithPed and its helpers have complex conditions,2026-12-26 14:35,129c97fd5d,8.15,1,2026-12-26 14:36,567fb2f487,8.54,kept
 lap2-612,src/vehicles/CarGen.cpp,"smell smell CCarGenerator::DoInternalProcessing is a large, complex method",2026-12-26 14:36,7eb15c7e2d,8.72,0,2026-12-26 14:37,c2e361b5c3,8.72,undone
-lap2-613,src/peds/PedAttack.cpp,smell smell complex conditions,2026-12-26 14:38,d62b075b1c,9.53,,,,,open
+lap2-613,src/peds/PedAttack.cpp,smell smell complex conditions,2026-12-26 14:38,d62b075b1c,9.53,1,2026-12-26 14:38,3c350cd27e,9.84,kept
