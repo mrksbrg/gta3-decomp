@@ -696,7 +696,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		SwapBoundsIfReversed(infY, supY, 5, 2);
 		SwapBoundsIfReversed(infZ, supZ, 6, 3);
 		UpdateCompareFlag(CExplosion::TestForExplosionInArea((eExplosionType)ScriptParams[0],
-			infX, supX, infY, supY, infZ, supZ));
+			{ infX, supX, infY, supY, infZ, supZ }));
 		return 0;
 	}
 	case COMMAND_IS_EXPLOSION_IN_ZONE:
@@ -709,7 +709,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 			m_nIp += KEY_LENGTH_IN_SCRIPT;
 		CZone* pZone = CTheZones::GetZone(zone_id);
 		UpdateCompareFlag(CExplosion::TestForExplosionInArea((eExplosionType)ScriptParams[0],
-			pZone->minx, pZone->maxx, pZone->miny, pZone->maxy, pZone->minz, pZone->maxz));
+			{ pZone->minx, pZone->maxx, pZone->miny, pZone->maxy, pZone->minz, pZone->maxz }));
 		return 0;
 	}
 	case COMMAND_START_DRUG_DROP_OFF:
