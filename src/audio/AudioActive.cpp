@@ -115,6 +115,13 @@ MarkAsPlayed(tSound &sample, tSound &active)
 	sample.m_nVolumeChange = -1;
 }
 
+static void
+MarkAsNotPlayed(tSound &sample, tSound &active)
+{
+	sample.m_bIsBeingPlayed = FALSE;
+	active.m_bIsBeingPlayed = FALSE;
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -225,8 +232,7 @@ cAudioManager::ProcessActiveQueues()
 					SampleManager.SetChannelReverbFlag(j, sample.m_bReverb);
 					break;
 				}
-				sample.m_bIsBeingPlayed = FALSE;
-				m_asActiveSamples[j].m_bIsBeingPlayed = FALSE;
+				MarkAsNotPlayed(sample, m_asActiveSamples[j]);
 			}
 		}
 	}
