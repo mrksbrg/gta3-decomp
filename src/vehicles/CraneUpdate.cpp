@@ -260,17 +260,12 @@ IsInUseNearCamera(CCrane *crane)
 		Abs(TheCamera.GetGameCamPosition().y - crane->m_pCraneEntity->GetPosition().y) < CRANE_MOVEMENT_PROCESSING_RADIUS;
 }
 
-static bool
-MustUpdate(CCrane *crane)
-{
-	return IsInUseNearCamera(crane) || crane->m_nCraneState != CCrane::IDLE;
-}
-
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
 		return;
-	if (MustUpdate(this)) {
+	if (IsInUseNearCamera(this) ||
+		m_nCraneState != IDLE) {
 		switch (m_nCraneState) {
 		case IDLE:
 			if (IsReadyToLookForCar(this)) {
