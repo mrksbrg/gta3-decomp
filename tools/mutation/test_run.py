@@ -2,6 +2,7 @@
 """Tests of run.py's worker without a compiler or a game: python tools/mutation/test_run.py"""
 
 import argparse
+import concurrent.futures
 import glob
 import json
 import os
@@ -46,7 +47,7 @@ class Worker(unittest.TestCase):
         run.msbuild, run.run_game, run.time.sleep = self.saved
         self.tmp.cleanup()
 
-    def work(self, builds, trace):
+    def work(self, builds, trace, lane=None):
         """builds(mutated source?, number of builds so far) -> ok; trace(game number) -> text or None"""
         n = {"b": 0, "g": 0}
 
@@ -62,13 +63,34 @@ class Worker(unittest.TestCase):
                     f.write(text)
             return False, 1.0
         run.msbuild, run.run_game = msbuild, run_game
-        args = argparse.Namespace(game_dir=self.tree, lane=None, hours=0, until=0, only_survivors_of=None, frames=1)
+        args = argparse.Namespace(game_dir=self.tree, lane=lane, hours=0, until=0, only_survivors_of=None, frames=1)
         rc = run.worker(args, self.tree, ["src/a.cpp"], self.plan, {"src/a.cpp": {1: [(1, 1)]}}, {"1": "newgame"},
                         0, 6, self.tree, {(1, 1): 1.0}, self.tree, "")
         p = os.path.join(self.tree, "results.jsonl")
         rows = [json.loads(l) for l in open(p)] if os.path.exists(p) else []
         self.assertNotIn("-", open(self.path).read())  # always restored
         return rc, [r["status"] for r in rows]
+
+    def test_a_lane_that_is_done_helps_the_others(self):
+        """2026-12-26: two of four lanes had nothing left for an hour. Each mutant is tested by one lane only."""
+        plan = [{"id": "src/a.cpp:%d" % n} for n in range(41)]
+        parts = [run.share(plan, k, 4) for k in range(4)]
+        for k, part in enumerate(parts):
+            self.assertEqual(part[:len(plan[k::4])], plan[k::4])
+            self.assertEqual(sorted(m["id"] for m in part), sorted(m["id"] for m in plan))
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            took = list(pool.map(lambda part: [m["id"] for m in part if run.claim(self.tree, m)], parts))
+        self.assertEqual(sorted(sum(took, [])), sorted(m["id"] for m in plan))
+        # the worker leaves out what another one has
+        taken, check = run.claim, run.reproduces
+        try:
+            run.reproduces = lambda *a: True
+            run.claim = lambda out, m: False
+            self.assertEqual((0, []), self.work(lambda mutated, n: True, lambda n: "", lane=0))
+            run.claim = lambda out, m: True
+            self.assertNotEqual([], self.work(lambda mutated, n: True, lambda n: "", lane=0)[1])
+        finally:
+            run.claim, run.reproduces = taken, check
 
     def test_a_nearly_full_drive_stops_the_run_and_loses_nothing(self):
         saved, run.LEAST_SPACE = run.LEAST_SPACE, 10.0 ** 9

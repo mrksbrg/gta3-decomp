@@ -452,6 +452,25 @@ result; or, where no run executes a line, the same machine code when the compile
 
 ---
 
+## Recipe T - Table for a Switch
+
+**Not in force:** it needs the relaxed rule (*Not proven*), which only the owner turns on. Until then `step.py` refuses it.
+
+**Use when:** *Code Duplication* or *Complex Method* in a function of `src/audio/AudioLogicPedTalk*.cpp` that is one
+`switch (sound)`, whose cases do nothing but choose a phrase: `GetPhrase(sfx, lastSfx, SFX_X, 3)` or `sfx = SFX_X`.
+
+**How:** the exact form is at the top of `tools/refactoring/phrases.py`: the struct, `FindPhrase`, `PickSample`, and what is left
+of the function. Names are free. One row per case label, in the order of the switch, constants copied word for word; the third
+number is 0 for `sfx = SFX_X`. The default and the code after the switch stay as they are. One function per commit; the first
+commit of a file brings the struct and the two functions.
+
+**Not when** a case has a condition, returns, falls through into another action or sits in an `#if`.
+
+**The check:** `phrases.py --text FILE` compares the rows on any computer. On Windows a program also calls old and new with every
+sound, model and random number, and shows that it notices each row if its sound, sample or number is wrong.
+
+---
+
 ## Recipe H - Share a Copied Helper
 
 **Use when:** a split (Recipe S, point 4) has copied a `static` function, and the copies have to stay one function.
@@ -925,3 +944,8 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-26 16:00 | win | One more run (177 in all): `alight` (s121). | Made by lane lap2: people get out of coaches, vans and cars through every door. 35 of 38 planted faults showed; the lines of the other three are in `weak-lines.csv`. Recorded twice with the original game, once with delays: the same. |
 | 2026-12-26 16:00 | win | Recipe A: the struct may stand in a header and be filled in by callers in other files (`replayed.py`). | Asked for by lane lap2 (`CollisionNoise`). Its name must be new in `src/` and in the libraries' headers, it is defined once, and it is used only as a `const &` or by-value parameter that is read by field or handed on, and in what a call writes. Planted: 17 other uses, such as `sizeof`, `memcpy`, a variable, a cast, a second definition. |
 | 2026-12-26 16:00 | win | `reach.py`: "is still called with" tells functions with the same last name apart by their class. | Asked for by lane lap2 (`MarkTarget`). |
+| 2026-12-26 16:20 | win | Recipe E: the caller may keep its own variable of the name that a new function declares (`copies.py`), if a call sets it before it is read. | Asked for by lane mac (`vec` in `FrameUpdate.cpp`). The called function takes it by reference and gives it a value before all else, and the new function sets its own first. Planted: 13 other cases, such as set in some cases only, read first, another function of this name. |
+| 2026-12-26 16:20 | win | Recipe A: a packed value may come from a plain getter, `GetForward().x` (`packed.py`). | Asked for by lane mac for `Skidmarks.cpp`; tried on its three calls. Every function of the name in `src/` must take nothing and only return a member. Planted: 13 other cases, and x and y swapped in the real calls. |
+| 2026-12-26 16:35 | win | Recipe T (a table instead of a switch that only chooses a phrase), **not in force** before the relaxed rule is (`phrases.py`). | Proposed by lane mac (`proposals/mac-01-phrase-table.md`). Tried on 59 functions with 380 rows in seven files: the same results for every sound, model and random number, and a wrong sound, sample or number shows in each row. |
+| 2026-12-26 16:40 | win | Recipe A: *Replayed lines* sees structs that another file of the step declares, and the line of a call that writes a struct (`replayed.py`, `logic.py`). | Asked for by lane lap2 (`Train.h`, `PathLinks.cpp`). The new line counts as executed only if the old line at its place was, and the function is the old one word for word with the arguments written out. Tried on `KeepOneWayRoad`: accepted; two values swapped: refused. |
+| 2026-12-26 16:40 | win | A declaration over several lines outside functions is read as one (`identical.py`, `replayed.py`). | Asked for by lane lap2 (`Train.h`, `PathFind.h`). A default value, a body and a new field are still refused. |

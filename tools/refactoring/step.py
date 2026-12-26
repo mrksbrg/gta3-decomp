@@ -75,6 +75,7 @@ import members  # noqa: E402
 import order  # noqa: E402
 import outputs  # noqa: E402
 import reach  # noqa: E402
+import phrases  # noqa: E402
 import ready  # noqa: E402
 import putback  # noqa: E402
 import replayed  # noqa: E402
@@ -217,6 +218,11 @@ def main():
         except cases.Refused as e:
             say("case", "FAIL: %s" % e)
             return 1
+    if a.recipe == phrases.RECIPE:
+        problems = phrases.check(phrases.texts(files)) if may_be_unproven else ["this recipe needs the owner's word first (unproven.py)"]
+        say("table", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, the rows say what the cases said, word for word")
+        if problems:
+            return 1
     if a.recipe == "S":
         problem, moved = splits.check_split(files)
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
@@ -268,6 +274,8 @@ def main():
         unready, low = [(files[0], a.function, "no run is known to execute all its lines")], []
     if low and not unready and may_be_unproven:
         unready, low = [(low[0][0], a.function, "the replay notices only %.1f%% of the tested faults in this file" % (100 * low[0][1]))], []
+    if a.recipe == phrases.RECIPE:
+        unready, low = [(files[0], a.function, "a table instead of a switch")], []
     if block:
         unready, low = [(files[0], a.function, "no run can execute what never was compiled")], []
     if a.recipe == "A":  # a caller may do with a test of its changed calls
@@ -299,7 +307,7 @@ def main():
             % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
         return 1
 
-    if a.recipe not in ("S", shared.RECIPE, dead.RECIPE):
+    if a.recipe not in ("S", shared.RECIPE, dead.RECIPE, phrases.RECIPE):
         many = ["%s: %s" % (f, p) for f in files for p in outputs.problems(*guard.before_after(f), recipe=a.recipe)]
         if many:
             say("outputs", "FAIL: " + "; ".join(many[:5]))
@@ -321,7 +329,7 @@ def main():
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
         sensitive = "random numbers"
 
-    ok, lines = (True, []) if block else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or bool(together))
+    ok, lines = (True, []) if block or a.recipe == phrases.RECIPE else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or bool(together))
     say("guard", "ok" if ok else "FAIL")
     if not ok:
         print("\n".join(l for l in lines if "removed" in l or "FAIL" in l))
@@ -428,7 +436,7 @@ def main():
                 print("the compiler does not show it with the function put back either: %s" % e)
             if against:
                 print("\n".join(["the function is not put back, because of:"] + ["  " + p for p in against[:10]]))
-        if reason and unready and not back and may_be_unproven and not by_lines() and not other_order():
+        if reason and unready and not back and may_be_unproven and (a.recipe == phrases.RECIPE or not by_lines() and not other_order()):
             loose = True
         elif reason and unready and not back and (not by_lines() or other_order()):
             if replayed.SWITCH and not block:

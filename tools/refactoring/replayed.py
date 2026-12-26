@@ -698,14 +698,15 @@ def one_call(line, gone):
 JUMP = re.compile(r"\b(?:break|continue|goto)\b|\breturn\b\s*(?:\(?\s*(?:true|false|TRUE|FALSE|nil|NULL|nullptr|[-\d.]+f?)\s*\)?\s*)?;")
 
 
-def same_place(rel, before, after, state, why=None, unread=None):
+def same_place(rel, before, after, state, why=None, unread=None, beside=None):
     """{line of `after`: runs that execute all of it}, from the old statements that stand at the same
     place in the logic (logic.executed). Nothing for a function whose logic is not certainly the same; the
-    reasons go into the list `why`, and the file into `unread` if it could not be compared."""
+    reasons go into the list `why`, and the file into `unread` if it could not be compared. `beside`: {file:
+    (before, after)} of the other files of the step, whose new structs the arguments may be packed into."""
     import logic
     found, rows = {}, cppscan.blank(after).split("\n")
     try:
-        reasons = logic.check([rel], texts_of={rel: (before, after)}, runs_of=lambda l: state.get(l, NOTHING).every, lines=found)
+        reasons = logic.check([rel], texts_of={rel: (before, after)}, runs_of=lambda l: state.get(l, NOTHING).every, lines=found, beside=beside)
         if why is not None:
             why.extend(reasons)
     except (ValueError, IndexError, KeyError, RecursionError):
@@ -964,9 +965,9 @@ UNCERTAIN = "it is not certain that a run executes it"
 UNCLEAR = "another function in this file has the same name and parameters, so its lines cannot be followed"
 
 
-def carry(rel, before, after, state, source=None):
+def carry(rel, before, after, state, source=None, beside=None):
     """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known},
-    `source`: the file of `before`, if `rel` was split off from it."""
+    `source`: the file of `before`, if `rel` was split off from it; `beside`: see same_place()."""
     source = source or rel
     fs, gs = splits.functions(before), splits.functions(after)
     count = collections.Counter(f.name for f in fs) | collections.Counter(g.name for g in gs)
@@ -1074,7 +1075,7 @@ def carry(rel, before, after, state, source=None):
     missing = source == rel and any(not l.runs and l.why != UNCLEAR for l in first[1])
     if missing or any(went.values()):
         why, unread = [], []
-        more = same_place(rel, before, after, state, why, unread)
+        more = same_place(rel, before, after, state, why, unread, beside)
         if why or unread:
             went = {}
     if missing:
@@ -1286,6 +1287,13 @@ def history(rel, start, tip):
 
 
 @functools.lru_cache(None)
+def beside_of(rel, commit):
+    """{file: (before, after)} of the other files of a step"""
+    files = (guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src") or "").split()
+    return {f: (show(commit + "^", f), show(commit, f)) for f in files if f != rel and f.endswith((".cpp", ".h"))} if len(files) < 20 else {}
+
+
+@functools.lru_cache(None)
 def state(rel, tip):
     """{line of `rel` at `tip`: Known}."""
     row, start = splits.load(tip).get(rel), start_of(tip)
@@ -1311,7 +1319,7 @@ def state(rel, tip):
         after = show(c, rel)
         if after != text:
             # a revert brings back the text, and with it what was known of it
-            now = was[after] if after in was else carry(rel, text, after, now)[0]
+            now = was[after] if after in was else carry(rel, text, after, now, None, beside_of(rel, c))[0]
             text = after
             was[text] = now
     if text != show(tip, rel):
@@ -1436,7 +1444,7 @@ def outside(before, after):
 
     def data(text):
         inside = {n for f in cppscan.functions(text) for n in range(f.start, f.end + 1)}
-        lines = [(n, " ".join(l.split())) for n, l in enumerate(cppscan.blank(text).split("\n"), 1) if n not in inside]
+        lines = [(n, " ".join(l.split())) for n, l in identical.one_line_each(cppscan.blank(text).split("\n"), inside)]
         return [(n, l) for n, l in lines if l.endswith(";") and "(" not in l and not re.match(r"extern\b|using\b|(class|struct|enum|union) \w+;", l)]
     return identical.first_change(identical.outside(before), identical.outside(after)) or identical.first_change(data(before), data(after))
 
@@ -1735,6 +1743,8 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
     import members
     problems, gone, new = [], [], []
     base = guard.git("rev-parse", base).strip()
+    whole = [f for f in files if f.endswith((".cpp", ".h"))]
+    every_text = functools.lru_cache(None)(lambda: {f: (show(base, f), clean(splits.text_of(f, tip))) for f in whole} if 1 < len(whole) < 20 else {})
     try:
         files = members.without(files, base, tip)
     except members.Refused as e:
@@ -1785,7 +1795,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
             if not r and re.match(r"\s*#\s*(?:if|ifdef|ifndef|endif)\b", text):
                 r = around(before, lambda k, now=now: now.get(k, NOTHING).runs, n)
             here.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
-        then, added = carry(f, before, after, now)
+        then, added = carry(f, before, after, now, None, {g: t for g, t in every_text().items() if g != f})
         fine = cannot_run(f, before, after, now, then, here, added, roots)
         for lines, out, source in ((here, gone, before), (added, new, after)):
             for l in lines:

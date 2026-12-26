@@ -17,6 +17,12 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-26 16:12 Two messages from the owner, 13:52 and 13:53, are waiting in your thread. End your turn to read them, then go on.
+- 2026-12-26 16:12 Phrase tables (proposal mac-01): the comparison over every input is good evidence, but these lines are mostly never run, and the owner's strict rule still asks for identical code there. So the recipe belongs under the relaxed rule, which waits for the owner's word. Do not commit it yet; keep the drafts ready.
+- 2026-12-26 16:12 Argument structs may change the declaration in the header and the calls in other files, in one commit, with the tools at c31307fbe or newer. Leave out callers in files that another machine is changing.
+- 2026-12-26 16:12 `FrameUpdate.cpp`, `copies`: being looked at; the answer comes here.
+- 2026-12-26 16:31 READY for a pull request, still: campaign/mac-05 at 4359fdbc10 has now been played with campaign/lap2-23 at 28d07072bf2c, too. Your steps up to 9dda9e10d come with the next round.
+- 2026-12-26 16:28 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-23 at 28d07072bf, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 3139215c08ac88304f09a0199da2a70826913d8d
 - 2026-12-26 15:16 LEAVE ALONE: the two calls of `ReadAndInterpretTrackFile` in `Train.cpp` (lines 416 and 420), until the change from lane lap2 is in master.
 - 2026-12-26 15:38 READY for a pull request: campaign/mac-05 at 4359fdbc10. All steps pass the text and code checks, 176 of 176 runs, and with every other setting of the `#if`s 78 compilations, none broken. The four steps aa805654fe, 2dabd57f7a, c6f4f498ca and 68cfa4fa31 were refused at first, because the Windows compiler warns of `car` in `CRunningScript::ProcessCommands900To999`. It is unset only for a bike, and the game has none, so it is in `checked-variables.csv` now; nothing is to be undone.
 - 2026-12-26 15:35 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-22 at 2ef3252887, merged together with master 5be1eec13b, 176 of 176, the merged src/ is tree 17013d1d1ee5d2120596f5f709442c9e630f64c1
@@ -330,6 +336,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 16:22 NOT IDENTICAL `6e81f2f228dbb238a67d89752b2672d152596304` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateRectangle
+- 2026-12-26 16:22 NOT IDENTICAL `14c58bc66a7f55f7ff2478dd95ed9ffa91644105` refactor(Script5Locate): simplify CRunningScript::LocatePlayerCommand: src/control/Script5Locate.cpp:57 is outside functions and no plain declaration: struct CLocateBox
 - 2026-12-26 16:02 NOT IDENTICAL `0584be773d3a9385aa11cb903e346bb9991da56c` refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999: not the same code in src/control/Script4Commands900.cpp: CRunningScript::ProcessCommands900To999 differs
 - 2026-12-26 15:53 NOT IDENTICAL `84f99600d66e4501cb7f8d86c0733452badc9fb8` refactor(stream): simplify CStream::Open: not the same code in src/audio/oal/stream.cpp: IDecoder::GetBufferSize is gone; CStream::Open differs
 - 2026-12-26 15:53 IDENTICAL `b49bdd434020de44403c4beb5b7a38c4f486cc8a` refactor(StreamPlayback): simplify CStream::Update
@@ -1481,3 +1489,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `741daeb3bedc6ef1cbc976b9d19fc9c52a7d8ca5` | refactor(Script3Commands700): split src/control/Script3Commands700Cases.cpp off | identical code | passed |
 | `927ed5e993ae34ec8532ae96618b2953358d77d1` | refactor(Script4Commands900): split src/control/Script4Commands900Cases.cpp off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..4359fdbc10a103c463c55b977a7eea8c527d4402` | 136 commits | all 176 runs, merged with 2ef3252887 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..4359fdbc10a103c463c55b977a7eea8c527d4402` | 136 commits | all 177 runs, merged with 28d07072bf | passed |

@@ -20,7 +20,8 @@ restores the file from its pending*.json.
 Lanes (--lanes N): the coordinator records the baselines once, then makes N copies of the
 source tree next to the repo (<repo>-mutlane<k>: src, res, vendor, premake; copies, not
 git worktrees, so the files stay byte-identical to the ones the mutants were enumerated
-from), builds each, and starts N worker processes. Worker k takes every N-th mutant and
+from), builds each, and starts N worker processes. Worker k takes every N-th mutant,
+then those of the others that nobody has taken yet (claims/), and
 has its own build, game executable (re3_mutant_lane<k>.exe), user-files folder, results
 file (results_lane<k>.jsonl) and restore file. Before it starts, each worker runs its
 clean build against one baseline and stops if that does not match exactly. Mutants are
@@ -40,6 +41,7 @@ Python 3.7+, standard library only. Needs the coverage build's per-run profiles
 import argparse
 import collections
 import glob
+import hashlib
 import json
 import os
 import random
@@ -595,6 +597,22 @@ def private_folder(tree):
     return os.path.join(machine.TEMP or os.path.dirname(tree), os.path.basename(tree) + "-game")
 
 
+def claim(out, mutant):
+    """Takes a mutant for this lane, or says that another lane of this run has it: the file can be made only once."""
+    folder = os.path.join(out, "claims")
+    os.makedirs(folder, exist_ok=True)
+    try:
+        os.close(os.open(os.path.join(folder, hashlib.sha1(mutant["id"].encode()).hexdigest()), os.O_CREAT | os.O_EXCL))
+        return True
+    except FileExistsError:
+        return False
+
+
+def share(plan, lane, lanes):
+    """The lane's own part of the plan, and then the parts of the others: a lane that is done helps them."""
+    return [m for i, m in enumerate(plan) if i % lanes == lane] + [m for i, m in enumerate(plan) if i % lanes != lane]
+
+
 def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time, tree, tag):
     """Runs the plan in one source tree. tag names its exe, files and folders."""
     pending = os.path.join(out, "pending%s.json" % tag)
@@ -621,7 +639,7 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
     start = time.time()
     held = []  # results of games that wrote no trace: written once a later game runs normally
     todo = [m for m in plan if m["id"] not in done]
-    print("%s%d mutants to run" % ("lane%s: " % tag if tag else "", len(todo)))
+    print("%s%d mutants to run%s" % ("lane%s: " % tag if tag else "", len(todo), ", shared with the other lanes" if args.lane is not None else ""))
     for i, m in enumerate(todo, 1):
         start += wait_while_paused(tag)
         if args.until and time.time() > args.until:
@@ -634,6 +652,8 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
         if full:
             print("STOPPED before %s: %s. Start again when there is room; nothing is lost." % (m["id"], full))
             return 5
+        if args.lane is not None and not claim(out, m):
+            continue
         runs = [r for r in cover[m["file"]].get(m["line"], [])[lo:hi] if r in base_time]
         rec = dict(m)
         rec.update(status=None, by=None, runs=[list(r) for r in runs], seconds=0)
@@ -753,8 +773,7 @@ def main():
 
     if args.lane is not None:  # a worker started by the coordinator
         base_dir, base_time = baselines(args, out, plan, cover, runs_desc, lo, hi, None)
-        mine = [m for i, m in enumerate(plan) if i % args.lanes == args.lane]
-        return worker(args, out, files, mine, cover, runs_desc, lo, hi, base_dir, base_time,
+        return worker(args, out, files, share(plan, args.lane, args.lanes), cover, runs_desc, lo, hi, base_dir, base_time,
                       lane_dir(args.lane), "_lane%d" % args.lane)
 
     # coordinator: an unmutated build of the repo records the baselines
@@ -773,6 +792,8 @@ def main():
         rc = worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time, REPO, "")
     else:
         procs = []
+        if os.path.isdir(os.path.join(out, "claims")):
+            shutil.rmtree(os.path.join(out, "claims"))  # of an earlier start: what it finished is in the results
         for k in range(args.lanes):
             t = time.time()
             lane = prepare_lane(k)
