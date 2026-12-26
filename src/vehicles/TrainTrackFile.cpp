@@ -138,8 +138,7 @@ PlanStops(const StationsOfLine &stations, const float *totalLength, float *total
 }
 
 void
-CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
-		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
+CTrain::ReadAndInterpretTrackFile(const TrainLine &line, CTrainNode **nodes, int16 *numNodes, bool rightRail)
 {
 	bool readingFile = false;
 	int bp;
@@ -148,7 +147,7 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 	if(*nodes == nil){
 		readingFile = true;
 
-		CFileMgr::LoadFile(filename, work_buff, sizeof(work_buff), "r");
+		CFileMgr::LoadFile(line.filename, work_buff, sizeof(work_buff), "r");
 		bp = 0;
 		ReadLineOfTrack(bp);
 		sscanf(gString, "%d", &tmp);
@@ -163,7 +162,7 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 	}
 
 	// Calculate length of segments and track
-	CalculateLengthOfTrack(nodes, numNodes, totalLength);
+	CalculateLengthOfTrack(nodes, numNodes, line.totalLength);
 
 	// Find correct z values
 	if(readingFile){
@@ -180,5 +179,5 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 
 	// Create animation for stopping at stations
 	// TODO: figure out magic numbers?
-	PlanStops({ numStations, stationDists }, totalLength, totalDuration, interpLines);
+	PlanStops({ line.numStations, line.stationDists }, line.totalLength, line.totalDuration, line.interpLines);
 }
