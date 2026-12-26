@@ -290,6 +290,26 @@ PlaySecondChannelIfStereo(cAudioManager *audio, bool8 stereo, uint8 &iSound)
 }
 
 void
+cAudioManager::QueueFrontEndSample(uint32 i, bool8 stereo, bool8 frontendBank, uint8 &iSound)
+{
+	SetFrontEndFrequency(this, i);
+	m_sQueueSample.m_nVolume = FRONTEND_VOLUME;
+	m_sQueueSample.m_nCounter = iSound++;
+	m_sQueueSample.m_nLoopCount = 1;
+	m_sQueueSample.m_bStatic = TRUE;
+	m_sQueueSample.m_nBankIndex = frontendBank ? SFX_BANK_FRONT_END_MENU : SFX_BANK_0;
+	m_sQueueSample.m_nPriority = 0;
+	m_sQueueSample.m_bIs2D = TRUE;
+	SET_EMITTING_VOLUME(m_sQueueSample.m_nVolume);
+	RESET_LOOP_OFFSETS
+	SetFrontEndPan(this, stereo);
+	m_sQueueSample.m_bReverb = FALSE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+	PlaySecondChannelIfStereo(this, stereo, iSound);
+}
+
+void
 cAudioManager::ProcessFrontEnd()
 {
 	bool8 stereo;
@@ -440,21 +460,7 @@ cAudioManager::ProcessFrontEnd()
 		if (!processedPickup && processedMission && !StartWaitIfOver(m_FrameCounter, cPartMisComNextFrame))
 			continue;
 
-		SetFrontEndFrequency(this, i);
-		m_sQueueSample.m_nVolume = FRONTEND_VOLUME;
-		m_sQueueSample.m_nCounter = iSound++;
-		m_sQueueSample.m_nLoopCount = 1;
-		m_sQueueSample.m_bStatic = TRUE;
-		m_sQueueSample.m_nBankIndex = frontendBank ? SFX_BANK_FRONT_END_MENU : SFX_BANK_0;
-		m_sQueueSample.m_nPriority = 0;
-		m_sQueueSample.m_bIs2D = TRUE;
-		SET_EMITTING_VOLUME(m_sQueueSample.m_nVolume);
-		RESET_LOOP_OFFSETS
-		SetFrontEndPan(this, stereo);
-		m_sQueueSample.m_bReverb = FALSE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
-		PlaySecondChannelIfStereo(this, stereo, iSound);
+		QueueFrontEndSample(i, stereo, frontendBank, iSound);
 	}
 }
 
