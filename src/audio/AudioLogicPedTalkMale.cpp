@@ -154,41 +154,26 @@ cAudioManager::GetBlackFatMaleTalkSfx(uint16 sound)
 	return sfx;
 }
 
+static const tPedPhrase aScumMalePhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_SCUM_MALE_VOICE_1_GUN_PANIC_1, 5 },
+	{ SOUND_PED_ROBBED, SFX_SCUM_MALE_VOICE_1_MUGGED_1, 0 },
+	{ SOUND_PED_ATTACK, SFX_SCUM_MALE_VOICE_1_FIGHT_1, 10 },
+	{ SOUND_PED_EVADE, SFX_SCUM_MALE_VOICE_1_DODGE_1, 5 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_SCUM_MALE_VOICE_1_DRIVER_ABUSE_1, 6 },
+	{ SOUND_PED_WAIT_DOUBLEBACK, SFX_SCUM_MALE_VOICE_1_LOST_1, 3 },
+	{ SOUND_PED_CHAT_SEXY, SFX_SCUM_MALE_VOICE_1_EYING_1, 5 },
+	{ SOUND_PED_CHAT, SFX_SCUM_MALE_VOICE_1_CHAT_1, 9 },
+};
+
 uint32
 cAudioManager::GetScumMaleTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_MALE_VOICE_1_GUN_PANIC_1, 5);
-		break;
-	case SOUND_PED_ROBBED:
-		sfx = SFX_SCUM_MALE_VOICE_1_MUGGED_1;
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_MALE_VOICE_1_FIGHT_1, 10);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_MALE_VOICE_1_DODGE_1, 5);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_MALE_VOICE_1_DRIVER_ABUSE_1, 6);
-		break;
-	case SOUND_PED_WAIT_DOUBLEBACK:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_MALE_VOICE_1_LOST_1, 3);
-		break;
-	case SOUND_PED_CHAT_SEXY:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_MALE_VOICE_1_EYING_1, 5);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_MALE_VOICE_1_CHAT_1, 9);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aScumMalePhrases, ARRAY_SIZE(aScumMalePhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
