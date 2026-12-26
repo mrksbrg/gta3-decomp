@@ -297,6 +297,16 @@ ShowWhiteHeadLights(CAutomobile *car, const CVector &lightL, const CVector &ligh
 			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
 }
 
+static void
+SkidWithWheel(CAutomobile *car, int i, int drawParticles)
+{
+	car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles);
+
+	AddRubberSmoke(car, i);
+
+	LeaveSkidmark(car, i);
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -353,22 +363,12 @@ CAutomobile::PreRender(void)
 
 				case WHEEL_STATE_SKIDDING:
 					if(LeavesMark(i, rearSkidding)){
-						// same as below
-
-						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
-
-						AddRubberSmoke(this, i);
-
-						LeaveSkidmark(this, i);
+						SkidWithWheel(this, i, drawParticles);
 					}
 					break;
 
 				case WHEEL_STATE_FIXED:
-					AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
-
-					AddRubberSmoke(this, i);
-
-					LeaveSkidmark(this, i);
+					SkidWithWheel(this, i, drawParticles);
 					break;
 
 				default:
