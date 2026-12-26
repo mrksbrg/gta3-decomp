@@ -221,6 +221,25 @@ int8 CRunningScript::RotateObject(CMatrix &tmp_matrix)
 	return 0;
 }
 
+int8 CRunningScript::SetVisibilityOfClosestObjectOfType()
+{
+	CollectParameters(&m_nIp, 6);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	float range = *(float*)&ScriptParams[3];
+	int mi = ScriptParams[4] < 0 ? CTheScripts::UsedObjectArray[-ScriptParams[4]].index : ScriptParams[4];
+	int16 total;
+	CEntity* apEntities[16];
+	CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, true, false, false, true, true);
+	if (total == 0)
+		CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, range, true, &total, 16, apEntities);
+	if (total == 0)
+		CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, range, true, &total, 16, apEntities);
+	SetClosestEntityVisibility(range, total, apEntities, pos);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -649,23 +668,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 	case COMMAND_WARP_CHAR_FROM_CAR_TO_COORD:
 		return WarpCharFromCarToCoord();
 	case COMMAND_SET_VISIBILITY_OF_CLOSEST_OBJECT_OF_TYPE:
-	{
-		CollectParameters(&m_nIp, 6);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		float range = *(float*)&ScriptParams[3];
-		int mi = ScriptParams[4] < 0 ? CTheScripts::UsedObjectArray[-ScriptParams[4]].index : ScriptParams[4];
-		int16 total;
-		CEntity* apEntities[16];
-		CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, true, false, false, true, true);
-		if (total == 0)
-			CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, range, true, &total, 16, apEntities);
-		if (total == 0)
-			CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, range, true, &total, 16, apEntities);
-		SetClosestEntityVisibility(range, total, apEntities, pos);
-		return 0;
-	}
+		return SetVisibilityOfClosestObjectOfType();
 	case COMMAND_HAS_CHAR_SPOTTED_CHAR:
 		return HasCharSpottedChar();
 	case COMMAND_SET_CHAR_OBJ_HAIL_TAXI:
