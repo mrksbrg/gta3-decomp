@@ -151,6 +151,16 @@ int8 CRunningScript::SetEveryoneIgnorePlayer()
 	return 0;
 }
 
+int8 CRunningScript::LoadSceneAtPosition()
+{
+	CollectParameters(&m_nIp, 3);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	CTimer::Stop();
+	CStreaming::LoadScene(pos);
+	CTimer::Update();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -798,14 +808,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		UpdateCompareFlag(CPools::GetObjectPool()->GetAt(ScriptParams[0]));
 		return 0;
 	case COMMAND_LOAD_SCENE:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		CTimer::Stop();
-		CStreaming::LoadScene(pos);
-		CTimer::Update();
-		return 0;
-	}
+		return LoadSceneAtPosition();
 	case COMMAND_ADD_STUCK_CAR_CHECK:
 	{
 		CollectParameters(&m_nIp, 3);

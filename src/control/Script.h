@@ -411,6 +411,7 @@ public:
 	int8 SetCharCantBeDraggedOut();
 	int8 IsCharMale();
 	int8 SetEveryoneIgnorePlayer();
+	int8 LoadSceneAtPosition();
 	int8 ProcessCommands1000To1099(int32);
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
