@@ -468,6 +468,18 @@ LoadScriptVariables(CRunningScript *script, uint8 *&buf)
 }
 #endif
 
+#ifdef COMPATIBLE_SAVES
+static void
+LoadScriptFlags(CRunningScript *script, uint8 *&buf)
+{
+	ReadSaveBuf(&script->m_bNotFlag, buf);
+	ReadSaveBuf(&script->m_bDeatharrestEnabled, buf);
+	ReadSaveBuf(&script->m_bDeatharrestExecuted, buf);
+	ReadSaveBuf(&script->m_bMissionFlag, buf);
+	SkipSaveBuf(buf, 2);
+}
+#endif
+
 void CRunningScript::Load(uint8*& buf)
 {
 #ifdef COMPATIBLE_SAVES
@@ -487,11 +499,7 @@ void CRunningScript::Load(uint8*& buf)
 	SkipSaveBuf(buf, 1);
 	ReadSaveBuf(&m_nWakeTime, buf);
 	ReadSaveBuf(&m_nAndOrState, buf);
-	ReadSaveBuf(&m_bNotFlag, buf);
-	ReadSaveBuf(&m_bDeatharrestEnabled, buf);
-	ReadSaveBuf(&m_bDeatharrestExecuted, buf);
-	ReadSaveBuf(&m_bMissionFlag, buf);
-	SkipSaveBuf(buf, 2);
+	LoadScriptFlags(this, buf);
 #else
 	CRunningScript* n = next;
 	CRunningScript* p = prev;
