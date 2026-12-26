@@ -14,7 +14,8 @@ function, are still changed places there. unpacked() does this for a function if
   - the function only reads single fields of it (or gets it by value: then it may change them, as it could its
     own arguments);
   - every call writes the struct there and then, `CName(a, b)` or `{ a, b }`. Its values, and the other arguments
-    of the call, change nothing and call nothing but functions that only calculate: then the order in which they
+    of the call, change nothing and call nothing but functions that only calculate, and plain getters, `GetForward().x`,
+    whose whole body returns a member (plain_getter()): then the order in which they
     are worked out, which C++ leaves open, does not matter. One other argument may call anything, as in
     `IsOutside(pPed->GetPosition(), CVector2D(x, y))`, if the packed values are numbers and variables of the calling
     function that nobody else can reach: see untouchable().
@@ -40,12 +41,43 @@ CALCULATE = {"Abs", "Min", "Max", "Sin", "Cos", "Sqrt", "SQR", "Floor", "Pow", "
              "SCREEN_SCALE_FROM_BOTTOM", "SCREEN_STRETCH_FROM_RIGHT", "SCREEN_STRETCH_FROM_BOTTOM", "SCREEN_SCALE_AR"}
 
 
-def only_value(text):
-    """Does working out this argument change nothing, and depend on nothing that another argument could change?"""
+@functools.lru_cache(None)
+def plain_getter(name, above=()):
+    """Do all functions of this name in src/ take no arguments and only return a member, a reference to one, or what such a function returns?"""
+    if name in above:
+        return True  # CPlaceable::GetForward returns m_matrix.GetForward(): all of this name are being looked at already
+    if len(above) > 3 or name in CALCULATE:
+        return False
+    found = without_body = 0
+    for f, text in splits.grep(name).items():
+        seen = cppscan.blank(text or "")
+        for m in re.finditer(r"(?:^|[\w&*>]\s+|[&*]|::)%s\s*\(" % re.escape(name), seen, re.M):
+            if re.search(r"\b(?:return|else|case)\s+$", seen[:m.end() - len(re.search(r"%s\s*\($" % re.escape(name), m.group()).group())]):
+                continue  # a call
+            rest = seen[fields.closing(seen, m.end() - 1) + 1:]
+            inside = seen[m.end():fields.closing(seen, m.end() - 1)].strip()
+            body = re.match(r"\s*(?:const\b)?\s*\{\s*return\s+([^;{}]*);\s*\}", rest)
+            if body and inside in ("", "void"):
+                if not only_value(body.group(1), above + (name,)):
+                    return False
+                found += 1
+            elif re.match(r"\s*(?:const\b)?\s*\{", rest):
+                return False
+            elif f.endswith(".h") and re.match(r"\s*(?:const\b)?\s*(?:=\s*0\s*)?;", rest) and re.search(r"(?:^|[\w&*>]\s+|[&*])$", m.group()[:-len(re.search(r"%s\s*\($" % re.escape(name), m.group()).group())] or "\n"):
+                if inside not in ("", "void"):
+                    return False
+                without_body += 1
+    return found > 0 and found >= without_body
+
+
+def only_value(text, above=()):
+    """Does working out this argument change nothing, and depend on nothing that another argument could change?
+    It may call functions that calculate, and plain getters: `GetForward().x`."""
     if not text.strip() or re.search(r"\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=|[{};\"'?]", text):
         return False
     calls = set(re.findall(r"(%s)\s*\(" % NAME, text))
-    return calls <= CALCULATE and not re.search(r"[\])>]\s*\(", re.sub(r"\(\s*(?:%s)\s*\)\s*\(" % "|".join(sorted(CALCULATE)), "((", text))
+    got = set(re.findall(r"(%s)\s*\(\s*\)" % NAME, text)) - CALCULATE
+    return calls <= CALCULATE | got and all(re.search(r"\b%s\s*\((?!\s*\))" % g, text) is None and plain_getter(g, above) for g in got) and not re.search(r"[\])>]\s*\(", re.sub(r"\(\s*(?:%s)\s*\)\s*\(" % "|".join(sorted(CALCULATE)), "((", text))
 
 
 TEXT_KIND = re.compile(r"(?:const|Const) char ?\*")
