@@ -217,35 +217,24 @@ cAudioManager::GetWhiteFemaleProstituteTalkSfx(uint16 sound)
 	return (SFX_WHITE_PROSTITUTE_VOICE_2_CHAT_1 - SFX_WHITE_PROSTITUTE_VOICE_1_CHAT_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
+static const tPedPhrase aScumFemalePhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_SCUM_FEMALE_VOICE_1_GUN_PANIC_1, 4 },
+	{ SOUND_PED_ROBBED, SFX_SCUM_FEMALE_VOICE_1_MUGGED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_SCUM_FEMALE_VOICE_1_FIGHT_1, 4 },
+	{ SOUND_PED_EVADE, SFX_SCUM_FEMALE_VOICE_1_DODGE_1, 8 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_SCUM_FEMALE_VOICE_1_DRIVER_ABUSE_1, 5 },
+	{ SOUND_PED_CHAT, SFX_SCUM_FEMALE_VOICE_1_CHAT_1, 13 },
+};
+
 uint32
 cAudioManager::GetScumFemaleTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_FEMALE_VOICE_1_GUN_PANIC_1, 4);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_FEMALE_VOICE_1_MUGGED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_FEMALE_VOICE_1_FIGHT_1, 4);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_FEMALE_VOICE_1_DODGE_1, 8);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_FEMALE_VOICE_1_DRIVER_ABUSE_1, 5);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_SCUM_FEMALE_VOICE_1_CHAT_1, 13);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aScumFemalePhrases, ARRAY_SIZE(aScumFemalePhrases), sound);
+	if (phrase == nil)
 		return GetGenericFemaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
