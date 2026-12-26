@@ -216,6 +216,22 @@ AddPlaceInZone(cAudioManager *audio, CZone *zone, const CVector &pos)
 		audio->m_sPoliceRadioQueue.Add(SFX_CENTRAL);
 }
 
+static void
+AnnounceCrimeInZone(cAudioManager *audio, cAMCrime &crime, CZone *zone, uint32 sampleIndex)
+{
+	AnnounceCrime(audio, crime);
+	if (IsSecondOrThirdZoneOfShoresideVale(sampleIndex, zone)) {
+		audio->m_sPoliceRadioQueue.Add(SFX_NORTH);
+		audio->m_sPoliceRadioQueue.Add(SFX_EAST);
+	} else {
+		AddPlaceInZone(audio, zone, crime.position);
+
+		audio->m_sPoliceRadioQueue.Add(sampleIndex);
+		audio->m_sPoliceRadioQueue.Add(audio->m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
+		audio->m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
+	}
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -240,17 +256,7 @@ cAudioManager::SetupCrimeReport()
 		for (int j = 0; j < NUMAUDIOZONES; j++) {
 			if (strcmp(zone->name, ZoneSfx[j].m_aName) == 0) {
 				sampleIndex = ZoneSfx[j].m_nSampleIndex;
-				AnnounceCrime(this, m_aCrimes[i]);
-				if (IsSecondOrThirdZoneOfShoresideVale(sampleIndex, zone)) {
-					m_sPoliceRadioQueue.Add(SFX_NORTH);
-					m_sPoliceRadioQueue.Add(SFX_EAST);
-				} else {
-					AddPlaceInZone(this, zone, m_aCrimes[i].position);
-
-					m_sPoliceRadioQueue.Add(sampleIndex);
-					m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
-					m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
-				}
+				AnnounceCrimeInZone(this, m_aCrimes[i], zone, sampleIndex);
 				break;
 			}
 		}
