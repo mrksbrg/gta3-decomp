@@ -436,17 +436,23 @@ IsTreeModel(int16 id)
 }
 
 inline bool
+IsChinatownSignModel(int16 id)
+{
+	return id == MI_CHINABANNER5 ||
+		id == MI_CHINABANNER6 ||
+		id == MI_CHINABANNER7 ||
+		id == MI_CHINABANNER8 ||
+		id == MI_CHINABANNER9;
+}
+
+inline bool
 IsBannerModel(int16 id)
 {
 	return id == MI_CHINABANNER1 ||
 		id == MI_CHINABANNER2 ||
 		id == MI_CHINABANNER3 ||
 		id == MI_CHINABANNER4 ||
-		id == MI_CHINABANNER5 ||
-		id == MI_CHINABANNER6 ||
-		id == MI_CHINABANNER7 ||
-		id == MI_CHINABANNER8 ||
-		id == MI_CHINABANNER9 ||
+		IsChinatownSignModel(id) ||
 		id == MI_CHINABANNER10 ||
 		id == MI_CHINABANNER11 ||
 		id == MI_CHINABANNER12 ||
