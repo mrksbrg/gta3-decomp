@@ -514,3 +514,4 @@ lap2-512,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is ver
 lap2-513,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is very long,2026-12-26 01:27,48e4af7177,8.16,1,2026-12-26 01:28,7ced2be19f,8.19,kept
 lap2-514,src/peds/PlayerControl.cpp,smell smell the same condition in two places,2026-12-26 01:28,116ab9cef5,8.68,1,2026-12-26 01:29,4c6a512c77,8.73,kept
 lap2-515,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 01:38,de2504c095,7.74,1,2026-12-26 01:40,df66557bc9,7.74,undone
+lap2-516,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has 316 lines,2026-12-26 01:40,2da437a768,7.74,,,,,open
