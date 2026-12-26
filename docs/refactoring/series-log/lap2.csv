@@ -564,4 +564,4 @@ lap2-562,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::Updat
 lap2-563,src/objects/ParticleObjectUpdate.cpp,smell smell CParticleObject::UpdateClose has deep nesting,2026-12-26 06:24,8e1900d5e2,8.25,1,2026-12-26 06:25,9e05377a5a,8.83,kept
 lap2-564,src/control/PathDisplay.cpp,smell smell CPathFind::DisplayPathData is a large method,2026-12-26 06:26,9282cfd712,9.4,3,2026-12-26 06:28,a51f6c0559,10.0,kept
 lap2-565,src/control/PathNodes.cpp,smell smell CPathFind::GeneratePedCreationCoors is a complex method,2026-12-26 06:28,129a897a50,7.86,1,2026-12-26 06:29,031d1d0650,7.94,kept
-lap2-566,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 07:50,237ae6059b,9.38,,,,,open
+lap2-566,src/weapons/WeaponAiming.cpp,smell smell CWeapon::DoDoomAiming is deeply nested,2026-12-26 07:50,237ae6059b,9.38,3,2026-12-26 07:52,2b3f0702ce,10.0,kept
