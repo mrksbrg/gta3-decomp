@@ -1417,6 +1417,16 @@ SetTankTurretSound(cAudioManager *audio, float eventVol, uint8 &Vol, float &maxD
 	maxDist = SQR(VEHICLE_ONE_SHOT_CAR_TANK_TURRET_MAX_DIST);
 }
 
+static void
+SetCarSplashSample(cAudioManager *audio, float eventRelVol, uint8 &WaveIndex)
+{
+	audio->m_sQueueSample.m_nSampleIndex = (audio->m_anRandomTable[0] % 2) + SFX_BOAT_SPLASH_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = TakeCounterAndAdvance(WaveIndex, 41, 46);
+	audio->m_sQueueSample.m_nFrequency = (7000 * eventRelVol) + 6000;
+	SetPriorityAndRange(audio, 3, 2.0f, VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1556,11 +1566,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			if (eventVol > 1200)
 				m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] = 1200;
 			eventRelVol = (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] - 300) / (1200 - 300);
-			m_sQueueSample.m_nSampleIndex = (m_anRandomTable[0] % 2) + SFX_BOAT_SPLASH_1;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = TakeCounterAndAdvance(WaveIndex, 41, 46);
-			m_sQueueSample.m_nFrequency = (7000 * eventRelVol) + 6000;
-			SetPriorityAndRange(this, 3, 2.0f, VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
+			SetCarSplashSample(this, eventRelVol, WaveIndex);
 			Vol = (VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol);
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
 			break;
