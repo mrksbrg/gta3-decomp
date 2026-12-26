@@ -258,6 +258,41 @@ HitPedFromCar(CAutomobile *shooter, CEntity *victim, CWeaponInfo *info, const Sh
 	}
 }
 
+static void
+PlaySoundOfHit(CEntity *victim, const CColPoint &point)
+{
+	switch ( victim->GetType() )
+	{
+		case ENTITY_TYPE_BUILDING:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
+			break;
+		}
+		case ENTITY_TYPE_VEHICLE:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+			break;
+		}
+		case ENTITY_TYPE_PED:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
+			((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
+			break;
+		}
+		case ENTITY_TYPE_OBJECT:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
+			break;
+		}
+		case ENTITY_TYPE_DUMMY:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
+			break;
+		}
+		default: break;
+	}
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -313,36 +348,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 		else
 			CGlass::WasGlassHitByBullet(victim, point.point);
 
-		switch ( victim->GetType() )
-		{
-			case ENTITY_TYPE_BUILDING:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
-				break;
-			}
-			case ENTITY_TYPE_VEHICLE:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
-				break;
-			}
-			case ENTITY_TYPE_PED:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-				((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
-				break;
-			}
-			case ENTITY_TYPE_OBJECT:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
-				break;
-			}
-			case ENTITY_TYPE_DUMMY:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
-				break;
-			}
-			default: break;
-		}
+		PlaySoundOfHit(victim, point);
 	}
 	else
 	{
