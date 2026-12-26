@@ -4,41 +4,52 @@
 #include "DMAudio.h"
 #include "ModelIndices.h"
 
+struct tPedPhrase
+{
+	uint16 sound;
+	uint32 sample;
+	uint32 numSamples;	// 0: always this sample
+};
+
+static const tPedPhrase*
+FindPhrase(const tPedPhrase *phrases, uint32 numPhrases, uint16 sound)
+{
+	for (uint32 i = 0; i < numPhrases; i++)
+		if (phrases[i].sound == sound)
+			return &phrases[i];
+	return nil;
+}
+
+static uint32
+PickSample(cAudioManager *manager, const tPedPhrase &phrase, uint32 &lastSfx)
+{
+	if (phrase.numSamples == 0)
+		return phrase.sample;
+	uint32 sfx;
+	manager->GetPhrase(sfx, lastSfx, phrase.sample, phrase.numSamples);
+	return sfx;
+}
+
+static const tPedPhrase aBusinessMaleOldPhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_BUSINESS_MALE_OLD_VOICE_1_GUN_PANIC_1, 3 },
+	{ SOUND_PED_CAR_JACKED, SFX_BUSINESS_MALE_OLD_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ROBBED, SFX_BUSINESS_MALE_OLD_VOICE_1_MUGGED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_BUSINESS_MALE_OLD_VOICE_1_FIGHT_1, 5 },
+	{ SOUND_PED_EVADE, SFX_BUSINESS_MALE_OLD_VOICE_1_DODGE_1, 4 },
+	{ SOUND_PED_FLEE_RUN, SFX_BUSINESS_MALE_OLD_VOICE_1_MRUN_FROM_FIGHT_1, 5 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_BUSINESS_MALE_OLD_VOICE_1_DRIVER_ABUSE_1, 5 },
+	{ SOUND_PED_CHAT, SFX_BUSINESS_MALE_OLD_VOICE_1_CHAT_1, 5 },
+};
+
 uint32
 cAudioManager::GetBusinessMaleOldTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_OLD_VOICE_1_GUN_PANIC_1, 3);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_OLD_VOICE_1_CARJACKED_1, 2);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_OLD_VOICE_1_MUGGED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_OLD_VOICE_1_FIGHT_1, 5);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_OLD_VOICE_1_DODGE_1, 4);
-		break;
-	case SOUND_PED_FLEE_RUN:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_OLD_VOICE_1_MRUN_FROM_FIGHT_1, 5);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_OLD_VOICE_1_DRIVER_ABUSE_1, 5);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_BUSINESS_MALE_OLD_VOICE_1_CHAT_1, 5);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aBusinessMaleOldPhrases, ARRAY_SIZE(aBusinessMaleOldPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
