@@ -55,11 +55,17 @@ IsSpecialMomentMode(int16 ReqMode)
 }
 
 static bool
+IsWeaponAimingMode(int16 ReqMode)
+{
+	return ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER || ReqMode == CCam::MODE_M16_1STPERSON;
+}
+
+static bool
 IsObbeCamForbidden(CCamera *cam, int16 ReqMode)
 {
 	return cam->m_bTargetJustBeenOnTrain ||
 	       IsSpecialMomentMode(ReqMode) ||
-	       ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER || ReqMode == CCam::MODE_M16_1STPERSON ||
+	       IsWeaponAimingMode(ReqMode) ||
 	       IsRunaboutOrHelicannonMode(ReqMode) ||
 	       cam->WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT ||
 	       cam->m_bJustCameOutOfGarage || cam->m_bPlayerIsInGarage;
