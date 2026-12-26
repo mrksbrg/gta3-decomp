@@ -1076,6 +1076,50 @@ PrintVehicleName(float fVehicleAlpha)
 	PrintNameAtBottom(CHud::m_pVehicleNameToPrint, VEHICLE_Y, CRGBA(VEHICLE_COLOR.r, VEHICLE_COLOR.g, VEHICLE_COLOR.b, fVehicleAlpha));
 }
 
+static void
+DrawVehicleName(void)
+{
+	if (CHud::m_pVehicleName) {
+		float fVehicleAlpha = 0.0f;
+
+		StartNewVehicleName();
+
+		if (CHud::m_VehicleState) {
+			switch (CHud::m_VehicleState) {
+			case 1:
+				EndVehicleNameInTime();
+				fVehicleAlpha = 255.0f;
+				break;
+			case 2:
+				FadeNameIn(CHud::m_VehicleState, CHud::m_VehicleFadeTimer);
+				fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
+				break;
+			case 3:
+				FadeNameOut(CHud::m_VehicleState, CHud::m_VehicleFadeTimer);
+				fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
+				break;
+			case 4:
+				FadeOldVehicleNameOut(fVehicleAlpha);
+				break;
+			default:
+				break;
+			}
+
+#ifndef HUD_ENHANCEMENTS
+			if (!CHud::m_Message[0])
+#else
+			if (!CHud::m_Message[0] && !CHud::m_BigMessage[2][0]) // Hide vehicle name if wasted/busted text is displaying
+#endif
+			{
+				PrintVehicleName(fVehicleAlpha);
+			}
+		}
+	}
+	else {
+		ForgetVehicleName();
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1269,45 +1313,7 @@ void CHud::Draw()
 		/*
 			DrawVehicleName
 		*/
-		if (m_pVehicleName) {
-			float fVehicleAlpha = 0.0f;
-
-			StartNewVehicleName();
-
-			if (m_VehicleState) {
-				switch (m_VehicleState) {
-				case 1:
-					EndVehicleNameInTime();
-					fVehicleAlpha = 255.0f;
-					break;
-				case 2:
-					FadeNameIn(m_VehicleState, m_VehicleFadeTimer);
-					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
-					break;
-				case 3:
-					FadeNameOut(m_VehicleState, m_VehicleFadeTimer);
-					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
-					break;
-				case 4:
-					FadeOldVehicleNameOut(fVehicleAlpha);
-					break;
-				default:
-					break;
-				}
-
-#ifndef HUD_ENHANCEMENTS
-				if (!m_Message[0])
-#else
-				if (!m_Message[0] && !m_BigMessage[2][0]) // Hide vehicle name if wasted/busted text is displaying
-#endif
-				{
-					PrintVehicleName(fVehicleAlpha);
-				}
-			}
-		}
-		else {
-			ForgetVehicleName();
-		}
+		DrawVehicleName();
 
 		/*
 			DrawClock
