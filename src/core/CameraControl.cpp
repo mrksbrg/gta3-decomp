@@ -205,11 +205,17 @@ IsSeenThroughPlayersEyes(CCamera *cam)
 	       cam->Cams[cam->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER);
 }
 
+static bool
+MustHidePlayer(CCamera *cam)
+{
+	return IsSeenThroughPlayersEyes(cam) && cam->pTargetEntity->IsPed() ||
+	       cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FLYBY;
+}
+
 static void
 SetPlayerVisibility(CCamera *cam)
 {
-	if(IsSeenThroughPlayersEyes(cam) && cam->pTargetEntity->IsPed() ||
-	   cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FLYBY)
+	if(MustHidePlayer(cam))
 		FindPlayerPed()->bIsVisible = false;
 	else
 		FindPlayerPed()->bIsVisible = true;
