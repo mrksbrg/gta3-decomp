@@ -305,6 +305,14 @@ GetAtLeastOneStep(float len)
 	return steps;
 }
 
+static uint32
+GetAtMostThreePanes(float steps)
+{
+	uint32 panes = (uint32)steps;
+	if ( panes > 3 ) panes = 3;
+	return panes;
+}
+
 void
 CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
 								float moveSpeed, bool cracked, bool explosion)
@@ -316,11 +324,9 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 
 	float rightSteps = GetAtLeastOneStep(rightLen);
 
-	uint32 ysteps = (uint32)upSteps;
-	if ( ysteps > 3 ) ysteps = 3;
+	uint32 ysteps = GetAtMostThreePanes(upSteps);
 
-	uint32 xsteps = (uint32)rightSteps;
-	if ( xsteps > 3 ) xsteps = 3;
+	uint32 xsteps = GetAtMostThreePanes(rightSteps);
 
 	if ( explosion )
 		LeaveOnePane(ysteps, xsteps);
