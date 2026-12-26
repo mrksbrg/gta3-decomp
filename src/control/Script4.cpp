@@ -349,6 +349,17 @@ int8 CRunningScript::PlaceObjectRelativeToCar()
 	return 0;
 }
 
+int8 CRunningScript::MakeScriptObjectTargettable()
+{
+	CollectParameters(&m_nIp, 1);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	CPlayerPed* pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
+	script_assert(pPlayerPed);
+	pPlayerPed->MakeObjectTargettable(ScriptParams[0]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -675,15 +686,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 	case COMMAND_PLACE_OBJECT_RELATIVE_TO_CAR:
 		return PlaceObjectRelativeToCar();
 	case COMMAND_MAKE_OBJECT_TARGETTABLE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CPlayerPed* pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
-		script_assert(pPlayerPed);
-		pPlayerPed->MakeObjectTargettable(ScriptParams[0]);
-		return 0;
-	}
+		return MakeScriptObjectTargettable();
 	case COMMAND_ADD_ARMOUR_TO_PLAYER:
 	{
 		CollectParameters(&m_nIp, 2);
