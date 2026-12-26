@@ -647,4 +647,4 @@ lap2-645,src/peds/PedCloseCarDoor.cpp,smell smell CPed::PedAnimDoorCloseCB is a 
 lap2-646,src/peds/PedCloseCarDoor.cpp,smell smell CPed::PedAnimDoorCloseCB is a complex method,2026-12-26 18:08,dad48d5cec,9.51,1,2026-12-26 18:09,14a9973a2e,9.68,kept
 lap2-647,src/peds/PedCloseCarDoor.cpp,smell smell CPed::PedAnimDoorCloseCB is a complex method,2026-12-26 18:13,a54924375f,9.68,0,2026-12-26 18:13,27a54957ea,9.68,undone
 lap2-648,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is a large method,2026-12-26 18:14,ffb9bc9a98,5.95,0,2026-12-26 18:19,484a604630,5.95,undone
-lap2-649,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is a complex method,2026-12-26 18:20,4db28f353f,8.63,,,,,open
+lap2-649,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is a complex method,2026-12-26 18:20,4db28f353f,8.63,3,2026-12-26 18:23,ea1183f97c,8.97,kept
