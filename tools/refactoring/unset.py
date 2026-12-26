@@ -83,7 +83,13 @@ def compiled(cc, root, rel, more, want_object):
 
 @functools.lru_cache(None)
 def warned(cc, root, rel):
-    """{function: [variable]} for which the compiler warns that they may be read before they are set."""
+    """{function: [variable]} for which the compiler warns that they may be read before they are set. A header does not always
+    compile alone (ModelIndices.h), and nothing warns of an inline function that nobody calls: there it is every variable
+    that is declared without a value."""
+    if rel.endswith(".h"):
+        found = {f.name: sorted({v for l in cppscan.blank(f.text).split("\n") for part in re.findall(r"[^;{}]*;", l) for v in variables(part.strip())})
+                 for f in cppscan.functions(identical.read(root, rel))}
+        return {k: v for k, v in found.items() if v}
     said, _ = compiled(cc, root, rel, WARNINGS, False)
     fs, out = cppscan.functions(identical.read(root, rel)), collections.defaultdict(set)
     for m in re.finditer(r"(?m)^(.*?)\((\d+)(?:,\d+)?\)\s*: warning C470[013]: [^']*'(\w+)'", said):
@@ -551,7 +557,9 @@ def compiler():
 
 
 def code_of(cc, root, rel):
-    """{function: its compiled code, with everything it refers to}, as the game's build makes it."""
+    """{function: its compiled code, with everything it refers to}, as the game's build makes it. None of a header."""
+    if rel.endswith(".h"):
+        return {}
     text = identical.neutral(identical.preprocess(cc, root, rel))
     out = collections.defaultdict(list)
     for name, piece in identical.compile_text(cc, rel, text, identical.pieces).items():
