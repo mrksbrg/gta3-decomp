@@ -297,6 +297,22 @@ PushBack(CPed *victimPed, const CVector2D &posOffset, bool cantStandup)
 		victimPed->ApplyMoveForce(posOffset.x*-2.0f, posOffset.y*-2.0f, 0.0f);
 }
 
+static void
+PushShotPed(CPed *victimPed, CVector2D &posOffset, int32 localDir)
+{
+	bool cantStandup = true;
+
+	posOffset.Normalise();
+
+	if ( GotUpJustNow(victimPed) )
+		cantStandup = false;
+
+	PushBack(victimPed, posOffset, cantStandup);
+
+	if ( cantStandup )
+		victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -372,15 +388,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 				victimPed->ReactToAttack(FindPlayerPed());
 
-				posOffset.Normalise();
-
-				if ( GotUpJustNow(victimPed) )
-					cantStandup = false;
-
-				PushBack(victimPed, posOffset, cantStandup);
-
-				if ( cantStandup )
-					victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+				PushShotPed(victimPed, posOffset, localDir);
 
 				victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
 
