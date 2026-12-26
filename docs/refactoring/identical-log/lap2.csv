@@ -2898,3 +2898,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::Attack,src/peds/PedAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAttack.cpp: CPed::Attack differs; RepeatOrFinishAttack is new
 2026-12-26,,E,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
+2026-12-26,,E,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
