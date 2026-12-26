@@ -82,29 +82,22 @@ cAudioManager::GetEightBallTalkSfx(uint16 sound)
 	return PickSample(this, *phrase, lastSfx);
 }
 
+static const tPedPhrase aSalvatorePhrases[] = {
+	{ SOUND_PED_HANDS_UP, SFX_SALVATORE_GUN_COOL_1, 4 },
+	{ SOUND_PED_ROBBED, SFX_SALVATORE_MUGGED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_SALVATORE_FIGHT_1, 6 },
+	{ SOUND_PED_EVADE, SFX_SALVATORE_DODGE_1, 3 },
+};
+
 uint32
 cAudioManager::GetSalvatoreTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_UP:
-		GetPhrase(sfx, lastSfx, SFX_SALVATORE_GUN_COOL_1, 4);
-		break;
-	case SOUND_PED_ROBBED:
-		GetPhrase(sfx, lastSfx, SFX_SALVATORE_MUGGED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_SALVATORE_FIGHT_1, 6);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_SALVATORE_DODGE_1, 3);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aSalvatorePhrases, ARRAY_SIZE(aSalvatorePhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
