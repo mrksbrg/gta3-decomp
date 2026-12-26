@@ -193,10 +193,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 		Source.z = -450.0f;
 
 	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
-		if(FindPlayerVehicle())
-			FindPlayerVehicle()->Teleport(Source);
-		else
-			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
+		TeleportPlayerTo(Source);
 	}
 
 	// stay inside sectors
