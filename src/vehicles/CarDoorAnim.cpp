@@ -53,12 +53,20 @@ CloseDoorFully(CAutomobile *car, uint32 component, eDoors door)
 	car->OpenDoor(component, door, 0.0f);
 }
 
-inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
+// when an animation begins to close a door and is done with it
+struct DoorClosing
 {
-	if(IsBetween(time, start, end)){
-		float ratio = 1.0f - GetMovedPart(time, start, end);
+	float time;
+	float start;
+	float end;
+};
+
+inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, const DoorClosing &when)
+{
+	if(IsBetween(when.time, when.start, when.end)){
+		float ratio = 1.0f - GetMovedPart(when.time, when.start, when.end);
 		CloseDoorFurther(car, component, door, ratio);
-	}else if(time > end){
+	}else if(when.time > when.end){
 		CloseDoorFully(car, component, door);
 	}
 }
@@ -110,7 +118,7 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 	case ANIM_STD_CAR_CLOSE_DOOR_LO_LHS:
 	case ANIM_STD_CAR_CLOSE_DOOR_RHS:
 	case ANIM_STD_CAR_CLOSE_DOOR_LO_RHS:
-		ProcessDoorCloseAnimation(this, component, door, time, 0.2f, 0.63f);
+		ProcessDoorCloseAnimation(this, component, door, {time, 0.2f, 0.63f});
 		break;
 	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS:
 	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS:
@@ -124,7 +132,7 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 		break;
 	case ANIM_STD_CAR_CLOSE_LHS:
 	case ANIM_STD_CAR_CLOSE_RHS:
-		ProcessDoorCloseAnimation(this, component, door, time, 0.1f, 0.23f);
+		ProcessDoorCloseAnimation(this, component, door, {time, 0.1f, 0.23f});
 		break;
 	case ANIM_STD_CAR_PULL_OUT_PED_RHS:
 	case ANIM_STD_CAR_PULL_OUT_PED_LO_RHS:
@@ -143,7 +151,7 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 		break;
 	case ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS:
 	case ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS:
-		ProcessDoorCloseAnimation(this, component, door, time, 0.5f, 0.8f);
+		ProcessDoorCloseAnimation(this, component, door, {time, 0.5f, 0.8f});
 		break;
 	case ANIM_STD_VAN_GET_OUT_REAR_LHS:
 	case ANIM_STD_VAN_GET_OUT_REAR_RHS:
