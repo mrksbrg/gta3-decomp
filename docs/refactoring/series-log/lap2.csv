@@ -541,4 +541,4 @@ lap2-539,src/weapons/WeaponProjectile.cpp,smell smell CWeapon::FireProjectile ha
 lap2-540,src/weapons/WeaponProjectile.cpp,smell smell CWeapon::FireProjectile has several nested blocks in its two branches,2026-12-26 05:32,3a2a0aeddf,9.53,2,2026-12-26 05:33,f93c263441,9.68,kept
 lap2-541,src/vehicles/CarHit.cpp,smell smell CAutomobile::VehicleDamage has several nested blocks,2026-12-26 05:35,b512098d67,8.68,2,2026-12-26 05:38,4a62bbe2d7,8.96,kept
 lap2-542,src/peds/PedAttack.cpp,smell smell RepeatAttackAnim has two nested blocks,2026-12-26 05:38,d01daad3e2,8.94,1,2026-12-26 05:39,8677f5035d,9.08,kept
-lap2-543,src/entities/PhysicalWallImpact.cpp,smell smell CPhysical::ApplyCollisionAlt has a complex condition,2026-12-26 05:40,d281a9092b,9.24,,,,,open
+lap2-543,src/entities/PhysicalWallImpact.cpp,smell smell CPhysical::ApplyCollisionAlt has a complex condition,2026-12-26 05:40,d281a9092b,9.24,1,2026-12-26 05:41,c989e2cab1,9.53,kept
