@@ -15,7 +15,10 @@ not show it: SetEnterCar was identical there, and crashed at every boat when bui
 
 `checked` knows the exceptions: variables of which a person has read that every path that reads them
 has set them (docs/refactoring/checked-variables.csv). They count only where the new function has
-nothing to do with them and the code is the same with it put back (putback.py).
+nothing to do with them and the code is the same with it put back (putback.py), or the step rests on
+replayed lines (`checked_lines`). A new function may get such a variable by value if, with the
+function written out at its call, everything that decides whether it is set and every place that
+reads it is what it was (`still_decided`), and the variable was read there before in every case (`handed_over`).
 
 `idle` finds declarations without a value (`float x;`, `CVector pos;`) for which the compiler
 makes no code: not even a constructor that does anything. They cannot be executed, so the check
@@ -99,6 +102,10 @@ def functions(cc, root, rel):
     return out
 
 
+def listed(rel, function, name):
+    return any((r["function"], r["variable"]) == (function, name) and splits.root(r["file"]) == splits.root(rel) for r in list_of_checked())
+
+
 def touching(text, name):
     """The lines of a function that name the variable, without comments and spacing."""
     return [" ".join(l.split()) for l in cppscan.blank(text).split("\n") if re.search(r"\b%s\b" % re.escape(name), l)]
@@ -124,9 +131,89 @@ def was_checked(rel, function, name, texts):
     return False
 
 
+def _parameters(function):
+    import reach
+    return reach.parameters(function)
+
+
+def handed(gs, caller, name, fresh):
+    """The new functions that this function (of the file's functions `gs`) gives the variable, alone, as an argument"""
+    text = cppscan.blank([g for g in gs if g.name == caller][0].text)
+    return [g for g in fresh if g.name != caller and re.search(r"\b%s\s*\((?:[^;]*,)?\s*%s\s*[,)]" % (re.escape(g.name.split("::")[-1]), re.escape(name)), text)]
+
+
+def used_after(text, start, end, name):
+    """Is the variable named after the statement text[start:end], or is that in a loop?"""
+    def loop(t):
+        """Does this text end with the head of a loop?"""
+        t = t.rstrip()
+        if t.endswith(")"):
+            depth = 0
+            for i in range(len(t) - 1, -1, -1):
+                depth += (t[i] == ")") - (t[i] == "(")
+                if not depth:
+                    return bool(re.search(r"\b(for|while)\s*$", t[:i])) or loop(t[:i].rstrip()[:-2] if re.search(r"\bif\s*$", t[:i]) else "")
+        return bool(re.search(r"\bdo$", t))
+    if re.search(r"\b%s\b" % re.escape(name), text[end:]) or loop(text[:start]):
+        return True
+    depth = 0
+    for i in range(start - 1, -1, -1):
+        depth += (text[i] == "}") - (text[i] == "{")
+        if depth < 0:
+            if loop(text[:i]):
+                return True
+            depth = 0
+    return False
+
+
+def written_out(gs, caller, name, fresh):
+    """The file's functions with each new helper that gets the variable back in the place of its call, and without the helper.
+    None if it cannot be told: the call has to be a statement of its own that gives plain names, and the helper one
+    that leaves nowhere but at its end, sets none of its parameters and has no other variable of this name."""
+    for _ in range(len(fresh) + 1):
+        helpers = handed(gs, caller, name, fresh)
+        if not helpers:
+            return gs
+        h, short = helpers[0], helpers[0].name.split("::")[-1]
+        body = cppscan.blank(h.text)
+        head, inner = body[body.index("(") + 1:body.index("{")], body[body.index("{"):body.rindex("}") + 1]
+        params = [p.split("=")[0] for p in head[:head.rindex(")")].split(",")]
+        if head.count("(") or not all(re.search(r"[\w*&]\s*[\s*&]\w+\s*$", p) for p in params) or re.search(r"\breturn\b|\bgoto\b|\bstatic\b|^[ \t]*#", inner, re.M):
+            return None
+        own = [re.findall(r"\w+", p)[-1] for p in params]
+        if any(re.search(r"(?<![\w.>])%s\s*([-+*/|&^]?=(?!=)|<<=|>>=|\+\+|--)|(\+\+|--)\s*%s\b|(?<!&)&\s*%s\b" % (p, p, p), inner) for p in own):
+            return None
+        mine = [g for g in gs if g.name == caller][0]
+        text = cppscan.blank(mine.text)
+        calls = list(re.finditer(r"(?<=[;{}):])(\s*)(?:this\s*->\s*)?%s\s*\(([^();]*)\)\s*;" % re.escape(short), text))
+        if len(calls) != 1 or sum(len(re.findall(r"\b%s\s*\(" % re.escape(short), cppscan.blank(g.text))) for g in gs if g.name != h.name) != 1 or re.search(r"\b%s\s*\(" % re.escape(short), inner):
+            return None
+        given = [a.strip() for a in calls[0].group(2).split(",")]
+        if len(given) != len(own) or not all(re.fullmatch(r"[A-Za-z_]\w*", a) for a in given) or name in re.findall(r"\w+", inner) and (name not in own or given[own.index(name)] != name):
+            return None
+        if name in given and "&" not in params[given.index(name)] and used_after(text, calls[0].start(), calls[0].end(), name):
+            takers = {g.name.split("::")[-1]: g for g in gs}
+            if any(t != "return" for t in by_value(h.text, own[given.index(name)], takers) if t not in takers or "&" in " ".join(_parameters(takers[t]))):
+                return None  # a function that takes it by reference would set the helper's copy now
+        names = dict(zip(own, given))
+        inner = re.sub(r"(?<![\w.])(?<!->)(?<!::)[A-Za-z_]\w*", lambda m: names.get(m.group(), m.group()), inner)
+        text = text[:calls[0].start()] + calls[0].group(1) + inner + text[calls[0].end():]
+        gs = [g._replace(text=text) if g is mine else g for g in gs if g is not h]
+    return None
+
+
+def still_decided(fs, gs, function, name, fresh):
+    """A step hands a variable of the list to a new function: is all that decides whether it is set, and every place that reads it,
+    the same as before the step, with the helper written out? (gs so written out, or None)"""
+    out = written_out(gs, function, name, fresh)
+    was = skeleton(fs, function, name, function)
+    return out if out is not None and was and skeleton(out, function, name, function) == was else None
+
+
 def checked(cc, old, new, rel, function, fs, gs):
     """Is each variable that this function may read before it is set on the list, and has no new function of the step
-    anything to do with it: it does not name it, and the statement that calls it does not either?"""
+    anything to do with it: it does not name it, and the statement that calls it does not either? Or it gets the variable
+    where nothing else changes (still_decided()); whether it may get it there is the question of handed_over()."""
     was, now = ([x for x in xs if x.name == function] for xs in (fs, gs))
     names = set(warned(cc, old, rel).get(function, ())) | set(warned(cc, new, rel).get(function, ()))
     if function in KNOWN or not names or len(was) != 1 or len(now) != 1:
@@ -136,6 +223,11 @@ def checked(cc, old, new, rel, function, fs, gs):
     calls = [s for s in re.split(r"[;{}]", text) if any(re.search(r"\b%s\s*\(" % re.escape(g.name.split("::")[-1]), s) for g in helpers)]
     for v in names:
         word = re.compile(r"\b%s\b" % re.escape(v))
+        if handed(gs, function, v, helpers):
+            put_back = still_decided(fs, gs, function, v, helpers)
+            if put_back is None or not listed(rel, function, v) or re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
+                return False
+            continue
         if any(word.search(cppscan.blank(g.text)) for g in helpers) or any(word.search(s) for s in calls):
             return False
         if re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
@@ -275,6 +367,11 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
             if len(callers) != 1:
                 return False
             before, now = callers[0], [g for g in gs if g.name == callers[0] or g in fresh]
+        if function in had and listed(rel, function, v) and [g.name for g in gs].count(function) == 1 and handed(gs, function, v, fresh):
+            text = cppscan.blank([g for g in gs if g.name == function][0].text)
+            if still_decided(fs, gs, function, v, fresh) is None or re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
+                return False
+            continue
         now = [g for g in now if inside(g)]
         if len(now) != 1 or before not in has:
             return False
@@ -354,6 +451,23 @@ def read_before(text, name, takers, own=()):
     return go(tree, False)
 
 
+def read_at_once(function, place, own=()):
+    """Does the function read the parameter at this place whenever it is called, before anything can leave it?"""
+    import reach
+    import replayed
+    try:
+        name = re.findall(r"\w+", reach.pieces(function.text, function.text.index("(") + 1)[place])[-1]
+        body = replayed.Parser(function.text, 1).body()
+    except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+        return False
+    for n in body.parts:
+        if n.kind != "label" and reads_first(n, name, own):
+            return True
+        if n.kind == "label" or n.leaves():
+            return False
+    return False
+
+
 def always_read(text, name, own=()):
     """Does every run that comes to the variable's declaration also read it later in this function?
     Then a run that did not set it was at fault before."""
@@ -379,6 +493,23 @@ def always_read(text, name, own=()):
     return False
 
 
+def read_there_before(fs, gs, function, name, takers, own=()):
+    """Do these new functions read the variable as soon as they get it, where the code before read it just so (still_decided())?
+    Then to hand it over when it is not set is no other fault than to read it there was."""
+    import reach
+    fresh = [g for g in gs if g.name not in {f.name for f in fs}]
+    mine = [g for g in gs if g.name == function]
+    if len(mine) != 1 or not takers or not {t.name for t in takers} <= {g.name for g in fresh} or still_decided(fs, gs, function, name, fresh) is None:
+        return False
+    text = cppscan.blank(mine[0].text)
+    for t in takers:
+        call = re.search(r"\b%s\s*\(" % re.escape(t.name.split("::")[-1]), text)
+        given = reach.pieces(text, call.end())
+        if given.count(name) != 1 or not read_at_once(t, given.index(name), own):
+            return False
+    return True
+
+
 def handed_over(cc, old, new, rel):
     """[why] for the variables that may be unset where a step begins to hand them to a function by
     value, or to return them, and which the function before did not read in every case."""
@@ -398,6 +529,8 @@ def handed_over(cc, old, new, rel):
             was = sum((by_value(f.text, v, {}) for f in origins), collections.Counter())
             more = by_value(g.text, v, takers) - was
             if more and not (origins and all(always_read(f.text, v, own) for f in origins)) and not read_before(g.text, v, set(more) - {"return"}, own):
+                if g.name in before and "return" not in more and all(t in takers for t in more) and read_there_before(fs, gs, g.name, v, [takers[t] for t in more], own):
+                    continue
                 unsure = warned(cc, new, rel) if unsure is None else unsure
                 if v not in unsure.get(g.name, ()):
                     continue

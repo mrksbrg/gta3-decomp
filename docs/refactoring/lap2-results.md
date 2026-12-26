@@ -4,6 +4,9 @@
 
 ## Rounds, newest first
 
+- 2026-12-26 15:42 TOOLS, take them from campaign/win-01: 1. `logic.py` reads the fields of a struct that the call of a new helper writes there and then, `HitObject(victim, { shooter, source, point, ahead })` (Recipe A, "How the logic is compared"). 2. `packed.py` tells functions with the same last name apart by their class (`MarkTarget`, `ReportCollision`). 3. A variable of `checked-variables.csv` may go to a new helper by value, such as `nearPed` in `CPed::FightStrike` (Recipe I, "Handing over a variable"). 4. The driver stays closed: the one of campaign/win-01 takes the old `DoBulletImpact` as well as `DoBulletImpact(CEntity *victim, const BulletHit &hit)` with the fields `shooter, source, target, point, ahead` in this order. Take that driver into the branch before the step. `target` in `CWeapon::FireInstantHit` is in `suspected-bugs.md`: the original game has it too, and nobody repairs it.
+- 2026-12-26 15:38 READY for a pull request, still: campaign/lap2-22 at 2ef3252887 has now been played with campaign/mac-05 at 4359fdbc10, too.
+- 2026-12-26 15:35 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-22 at 2ef3252887, merged together with master 5be1eec13b, 176 of 176, the merged src/ is tree 17013d1d1ee5d2120596f5f709442c9e630f64c1
 - 2026-12-26 14:02 campaign/lap2-22 at 2ef3252887fa also passes together with campaign/mac-05. Merged with that master alone, not played by itself: mac-05 is src/ tree 48a6112de083ef428744069b8ba4450cb5b8bb46, lap2-22 is 3efbfa1a5ce83b5387a4e293cd8efcdff8fe064e (played on 2026-12-26 11:37).
 - 2026-12-26 14:00 PASSED: campaign/campaign/mac-05 at 263a14f041 and campaign/campaign/lap2-22 at 2ef3252887, merged together with master 5be1eec13b, 176 of 176, the merged src/ is tree 749cf65c7caa68b611953701fc05673b91a3a233
 - 2026-12-26 11:48 campaign/lap2-22 at 2ef3252887fa compiled with every other setting of the `#if`s (`everyswitch.py`, 58 compilations of 42 files): 0 broken, 0 to read.
@@ -300,3 +303,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..016994ad1309be78af965a0e9860b9c81b5acbe2` | 565 commits | all 174 runs, merged with master only | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..2ef3252887faf88035ef66d109d490bee660b595` | 131 commits | all 176 runs, merged with master only | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..2ef3252887faf88035ef66d109d490bee660b595` | 131 commits | all 176 runs, merged with 263a14f041 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..2ef3252887faf88035ef66d109d490bee660b595` | 131 commits | all 176 runs, merged with 4359fdbc10 | passed |

@@ -5654,6 +5654,78 @@ class PackedArguments(unittest.TestCase):
         outer = [t.replace("pPed->GetPosition()", "pPed->Move(x_inf)") for t in (old, two)]
         self.assertNotEqual(go(outer[1], outer[0]), [])
 
+    def test_a_new_helper_gets_a_struct(self):
+        """`HitObject(victim, { shooter, source, point })`: logic.py reads `hit.point` in the helper as `point`."""
+        import logic
+        old = "void\nCWeapon::Impact(CEntity *shooter, CVector *source, CColPoint *point, CVector2D ahead)\n{\n\tCEntity *victim = Find();\n\tif(victim->IsObject()){\n\t\tPush(shooter, point->point);\n" \
+              "\t\tif(source->x > ahead.x)\n\t\t\tSpark(source->x, ahead.y);\n\t\tMark(shooter);\n\t}\n\tDone();\n}\n"
+        kind = "struct Hit\n{\n\tCEntity *shooter;\n\tCVector *source;\n\tCColPoint *point;\n\tCVector2D ahead;\n};\n\n"
+        helper = "static void\nHitObject(const Hit &hit)\n{\n\tPush(hit.shooter, hit.point->point);\n\tif(hit.source->x > hit.ahead.x)\n\t\tSpark(hit.source->x, hit.ahead.y);\n\tMark(hit.shooter);\n}\n\n"
+        call = "\t\tHitObject({ shooter, source, point, ahead });\n"
+        block = old[old.index("\t\tPush"):old.index("\t}\n\tDone")]
+        new = kind + helper + old.replace(block, call)
+        go = lambda t, was=old: logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (was, t)})  # noqa: E731
+        self.assertEqual(go(new), [])
+        self.assertEqual(go(new.replace("(const Hit &hit)", "(Hit hit)")), [])
+        self.assertEqual(go(new.replace("HitObject({", "HitObject(Hit{")), [])
+        maker = kind.replace("ahead;\n", "ahead;\n\tHit(CColPoint *p, CEntity *s, CVector *f, CVector2D a) : shooter(s), source(f), point(p), ahead(a) {}\n") + helper + old.replace(block, call.replace("{ shooter, source, point, ahead }", "Hit(point, shooter, source, ahead)"))
+        self.assertEqual(go(maker), [])
+        # a helper of the helper gets the whole struct
+        two = new.replace(helper, helper[:helper.index("\tif(")].replace("HitObject", "PushIt") .rstrip() + "\n}\n\n" + helper.replace("\tPush(hit.shooter, hit.point->point);\n", "\tPushIt(hit);\n"))
+        self.assertEqual(go(two), [])
+        for why, right, a, b in (("two of one type", new, "{ shooter, source, point, ahead }", "{ victim, source, point, ahead }"), ("another field", new, "Mark(hit.shooter)", "Mark(hit.point)"), ("another part of it", new, "hit.ahead.y", "hit.ahead.x"),
+                                 ("the order of the fields", new, "\tCEntity *shooter;\n\tCVector *source;", "\tCVector *source;\n\tCEntity *shooter;"), ("the constructor", maker, "source(f)", "source(s)"), ("its arguments", maker, "Hit(point, shooter,", "Hit(shooter, point,"),
+                                 ("a value that calls something", new, "{ shooter,", "{ FindShooter(),"), ("a value that sets something", new, "{ shooter,", "{ shooter = victim,"), ("one too few", new, ", ahead }", " }"),
+                                 ("its address", new, "\tMark(hit.shooter);", "\tMark(hit.shooter);\n\tKeep(&hit);"), ("the address of a field", new, "Mark(hit.shooter)", "Mark(&hit.shooter)"), ("a field is set", new.replace("const Hit &hit", "Hit hit"), "\tMark(hit", "\thit.shooter = nil;\n\tMark(hit"),
+                                 ("a function of the struct", new, "\tCVector2D ahead;\n", "\tCVector2D ahead;\n\tvoid Turn();\n"), ("a reference to change it by", new, "const Hit &hit", "Hit &hit")):
+            self.assertEqual(right.count(a), 1, why)
+            self.assertNotEqual(go(right.replace(a, b)), [], why)
+        # what the values point to changes between the call and the use
+        member = lambda t: t.replace("{ shooter, source", "{ m_pOwner, source").replace("Push(shooter", "Push(m_pOwner").replace("Mark(shooter", "Mark(m_pOwner")  # noqa: E731
+        self.assertNotEqual(go(member(new), member(old)), [])
+
+    def test_another_function_of_this_name(self):
+        """cDMAudio::Report calls cAudioManager::Report, and a file has its own Report()."""
+        import packed
+        old = {
+            "a.h": "class cDMAudio\n{\npublic:\n\tvoid Report(CEntity *a, float x, float y);\n\tvoid Stop(void);\n};\nextern cDMAudio DMAudio;\n",
+            "b.h": "class cAudioManager\n{\npublic:\n\tvoid Report(CEntity *a, float x, float y);\n};\nextern cAudioManager AudioManager;\n",
+            "a.cpp": "void\ncDMAudio::Report(CEntity *a, float x, float y)\n{\n\tAudioManager.Report(a, x, y);\n}\n",
+            "b.cpp": "void\ncAudioManager::Report(CEntity *a, float x, float y)\n{\n\tQueue(a, x);\n\tQueue(a, y);\n}\n",
+            "c.cpp": "static void\nReport(CPed *ped)\n{\n\tStop(ped);\n}\n\nvoid\nCPed::Strike(float gx, float gy)\n{\n\tDMAudio.Report(this, gx, gy + 1.0f);\n\tReport(this);\n}\n"}
+        find = lambda n: {f: t for f, t in old.items() if n in t}  # noqa: E731
+
+        def go(change, before=old, look=find):
+            now = {f: change(f, t) for f, t in before.items()}
+            self.assertNotEqual(now, before)
+            return {f: a.replace("struct Hit { float x, y; };\n", "").replace("* a", "*a") for f, (_, a) in packed.unpacked({f: (before[f], now[f]) for f in before}, look).items()} == before
+        def one(f, t):  # noqa: E306
+            """Only that of cDMAudio is packed."""
+            if f == "a.h":
+                return "struct Hit { float x, y; };\n" + t.replace("float x, float y", "const Hit &hit")
+            if f == "a.cpp":
+                return t.replace("float x, float y", "const Hit &hit").replace("a, x, y", "a, hit.x, hit.y")
+            return t.replace("gx, gy + 1.0f", "Hit{ gx, gy + 1.0f }") if f == "c.cpp" else t
+        def both(f, t):  # noqa: E306
+            if f == "a.cpp":
+                return t.replace("float x, float y", "const Hit &hit").replace("a, x, y", "a, { hit.x, hit.y }")
+            return t.replace("float x, float y", "const Hit &hit").replace("(a, x)", "(a, hit.x)").replace("(a, y)", "(a, hit.y)") if f[0] == "b" else one(f, t)
+        self.assertTrue(go(one))
+        self.assertTrue(go(both))
+        # who is called, or which value goes where, has to be what it was
+        for f, a, b in (("a.cpp", "hit.x, hit.y", "hit.y, hit.x"), ("b.cpp", "(a, hit.x)", "(a, hit.y)"), ("c.cpp", "gx, gy + 1.0f", "gy + 1.0f, gx"), ("c.cpp", "DMAudio.Report", "AudioManager.Report")):
+            self.assertFalse(go(lambda g, t: both(g, t).replace(a, b) if g == f else both(g, t)), (a, b))
+        # both have as many arguments, and nothing tells which class the object has
+        self.assertFalse(go(both, look=lambda n: {}))
+        self.assertFalse(go(both, dict(old, **{"c.cpp": old["c.cpp"].replace("DMAudio.Report", "pAudio->Report")})))
+        self.assertFalse(go(both, dict(old, **{"c.cpp": old["c.cpp"].replace("\tDMAudio.", "\tcAudioManager &DMAudio = AudioManager;\n\tDMAudio.")})), "a local variable of this name")
+        # the free function is packed, not the one of the class that is somewhere else
+        mark = "static void\nMark(float x, float y)\n{\n\tCEffects::Mark(x, y, 64);\n}\n\nvoid\nCPed::Aim(void)\n{\n\tMark(gX, gY);\n}\n"
+        new = "struct Hit { float x, y; };\n" + mark.replace("Mark(float x, float y)", "Mark(const Hit &hit)").replace("Mark(x, y, 64)", "Mark(hit.x, hit.y, 64)").replace("Mark(gX, gY)", "Mark({ gX, gY })")
+        read = lambda t: packed.unpacked({"a.cpp": (mark, t)})["a.cpp"][1]  # noqa: E731
+        self.assertEqual(read(new), "struct Hit { float x, y; };\n" + mark)
+        self.assertNotIn(mark, read(new.replace("Mark(hit.x, hit.y, 64)", "Mark(hit.y, hit.x, 64)")))
+
     OLD = """static void Draw(float x, float y, uint8 a);
 
 static void
@@ -6065,6 +6137,70 @@ CAutomobile::PreRender(void)
                           ("a parameter that changes", step(body=lambda t: t.replace("Flash();", "n++;")))):
             self.assertFalse(self.lines(new, old=old, then=old, function="ShowSiren"), what)
 
+    FIGHT = """bool
+CPed::Strike(CVector &node)
+{
+	CPed *nearPed;
+	bool pedFound = false;
+	for(int i = 0; i < m_num; i++){
+		nearPed = m_nearPeds[i];
+		if(IsHit(nearPed)){
+			pedFound = true;
+			break;
+		}
+	}
+	if(pedFound){
+		nearPed->ReactToAttack(this);
+		if(nastyGame && nearPed->m_nPedState == PED_DIE)
+			Bleed(node, nearPed);
+	}
+	return pedFound;
+}
+"""
+
+    def test_a_helper_gets_it(self):
+        """`nearPed` of CPed::FightStrike: read only inside `if(pedFound)`, which is set only after it."""
+        import unset
+        block = self.FIGHT[self.FIGHT.index("\t\tnearPed->React"):self.FIGHT.index("\t}\n\treturn pedFound")]
+        def step(helper=lambda t: t, call="HitIt(this, node, nearPed);", old=self.FIGHT, moved=block, name="nearPed"):  # noqa: E306
+            body = re.sub(r"\bnearPed\b", name, moved.replace("Attack(this)", "Attack(ped)"))
+            return helper("static void\nHitIt(CPed *ped, CVector &node, CPed *%s)\n{\n%s}\n\n" % (name, body)) + old.replace(moved, "\t\t%s\n" % call)
+        def go(new, old=self.FIGHT, listed=("nearPed",)):  # noqa: E306
+            """(by replayed lines, by putback.py, may it be handed over)"""
+            rows = [{"file": "a.cpp", "function": "CPed::Strike", "variable": v, "commit": "c", "reason": "read", "scope": ""} for v in listed]
+            texts = {"old": old, "new": new}
+            with mock.patch.object(unset, "list_of_checked", lambda: rows), mock.patch.object(unset, "warned", lambda cc, root, f: {"CPed::Strike": ["nearPed"]}), \
+                    mock.patch.object(unset.guard, "git", lambda *a: self.FIGHT), mock.patch.object(unset.splits, "root", lambda f: f), \
+                    mock.patch.object(unset.identical, "read", lambda root, f: texts[root]):
+                a = [None, "old", "new", "a.cpp", "CPed::Strike", unset.cppscan.functions(old), unset.cppscan.functions(new)]
+                return unset.checked_lines(*a), unset.checked(*a), not unset.handed_over(mock.Mock(compiles=lambda rel: True), "old", "new", "a.cpp")
+        self.assertEqual(go(step()), (True, True, True))
+        self.assertEqual(go(step(name="victim")), (True, True, True))
+        self.assertEqual(go(step(), listed=()), (False, False, True))
+        # what was read before in some cases only may not be handed over, even if a person has read the function
+        maybe = "\t\tif(nastyGame && nearPed->m_nPedState == PED_DIE)\n\t\t\tBleed(node, nearPed);\n"
+        self.assertEqual(go(step(moved=maybe)), (True, True, True), "read just before the call")
+        late = self.FIGHT.replace("\t\tnearPed->ReactToAttack(this);\n", "")
+        self.assertEqual(go(step(old=late, moved=maybe), old=late), (True, True, False))
+        early = step(old=late, moved=maybe, helper=lambda t: t.replace("{\n", "{\n\tint state = nearPed->m_nPedState;\n").replace("nearPed->m_nPedState ==", "state =="))
+        self.assertEqual(go(early, old=late), (False, False, False), "the helper reads it earlier than the code before")
+        # Load() may take a reference: it would set the helper's copy, and the caller reads its own after that
+        sets = self.FIGHT.replace("\t\tnearPed->React", "\t\tLoad(nearPed);\n\t\tnearPed->React")
+        self.assertEqual(go(step(old=sets, moved="\t\tLoad(nearPed);\n"), old=sets)[:2], (False, False))
+        known = "static void\nLoad(CPed *p)\n{\n\tp->Wake();\n}\n\n" + sets
+        self.assertEqual(go(step(old=known, moved="\t\tLoad(nearPed);\n"), old=known)[:2], (True, True))
+        loop = sets.replace("\tif(pedFound){", "\twhile(pedFound){")
+        moved = loop[loop.index("\t\tLoad"):loop.index("\t}\n\treturn pedFound")]
+        self.assertEqual(go(step(old=loop, moved=moved), old=loop)[:2], (False, False))
+        # the call or the helper is not what was there
+        for why, new in (("outside the condition", step().replace("\tif(pedFound){\n\t\tHitIt(this, node, nearPed);\n\t}\n", "\tHitIt(this, node, nearPed);\n")), ("another condition", step().replace("if(pedFound)", "if(m_num)")),
+                         ("not set in the loop", step().replace("\t\tnearPed = m_nearPeds[i];\n", "\t\tif(i)\n\t\t\tnearPed = m_nearPeds[i];\n")), ("another object", step(call="HitIt(other, node, nearPed);").replace("Attack(ped)", "Attack(nearPed)")),
+                         ("worked out", step(call="HitIt(this, node, nearPed + 1);")), ("the helper sets it", step(lambda t: t.replace("\t\tif(nasty", "\t\tnearPed = nil;\n\t\tif(nasty"))),
+                         ("it leaves the helper", step(lambda t: t.replace("\t\tif(nasty", "\t\tif(ped)\n\t\t\treturn;\n\t\tif(nasty"))), ("called twice", step(call="HitIt(this, node, nearPed);\n\t\tHitIt(this, node, nearPed);")),
+                         ("its address", step().replace("\treturn pedFound", "\tKeep(&nearPed);\n\treturn pedFound"))):
+            self.assertNotEqual(new, step(), why)
+            self.assertEqual(go(new)[:2], (False, False), why)
+
     def test_replayed_lines_faults(self):
         """One fault for each limit."""
         here = lambda a, b: self.LINES.replace(a, b)  # noqa: E731
@@ -6075,7 +6211,7 @@ CAutomobile::PreRender(void)
                           ("who gets there", here("if(!IsSpecial(kind))\n\t\treturn;\n", "")), ("who gets there", here("!IsSpecial(kind)", "!IsSpecial(kind + 1)")),
                           ("a way out", here("\t\tif(lights)\n\t\t\tFlash();", "\t\tif(lights)\n\t\t\treturn;")), ("a new way around it", here("\t\tswitch(kind)", "\t\tif(lights) switch(kind)")),
                           ("another name", here("Corona(r1, g1)", "Corona(r1, g1);\n\t\tRead(&r1)")),
-                          ("handed over", "static void\nShow(uint8 r1, uint8 g1)\n{\n\tCorona(r1, g1);\n}\n\n" + here("Corona(r1, g1)", "Show(r1, g1)")),
+                          ("handed over", "static void\nShow(uint8 r1, uint8 g1)\n{\n\tCorona(g1, r1);\n}\n\n" + here("Corona(r1, g1)", "Show(r1, g1)")),
                           ("written by a helper", "static void\nPick(uint8 &r1, uint8 &g1)\n{\n\tr1 = 0; g1 = 1;\n}\n\n" + here("r1 = 0; g1 = 1;", "Pick(r1, g1);")),
                           ("returned", "static uint8\nPick(void)\n{\n\tuint8 r1 = 0;\n\treturn r1;\n}\n\n" + here("r1 = 0;", "r1 = Pick();"))):
             self.assertFalse(self.lines(new), what)

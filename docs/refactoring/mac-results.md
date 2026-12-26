@@ -17,6 +17,9 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-26 15:16 LEAVE ALONE: the two calls of `ReadAndInterpretTrackFile` in `Train.cpp` (lines 416 and 420), until the change from lane lap2 is in master.
+- 2026-12-26 15:38 READY for a pull request: campaign/mac-05 at 4359fdbc10. All steps pass the text and code checks, 176 of 176 runs, and with every other setting of the `#if`s 78 compilations, none broken. The four steps aa805654fe, 2dabd57f7a, c6f4f498ca and 68cfa4fa31 were refused at first, because the Windows compiler warns of `car` in `CRunningScript::ProcessCommands900To999`. It is unset only for a bike, and the game has none, so it is in `checked-variables.csv` now; nothing is to be undone.
+- 2026-12-26 15:35 PASSED: campaign/mac-05 at 4359fdbc10 and campaign/lap2-22 at 2ef3252887, merged together with master 5be1eec13b, 176 of 176, the merged src/ is tree 17013d1d1ee5d2120596f5f709442c9e630f64c1
 - 2026-12-26 14:55 NEW, take the tools from campaign/win-01: Recipe S shares a table of structs that hold only numbers. `aVehicleSettings` of `AudioLogicVehicle.cpp`: the definition stays where it is and loses `static`; the split's own new header gets `struct tVehicleSampleData` word for word and `extern Const tVehicleSampleData aVehicleSettings[MAX_CARS];`, and includes what these need. So the table is not copied. Tried with `ProcessVehicleSirenOrAlarm` and its two helpers: identical. The four steps on `ProcessCommands900To999` that the round of 14:43 refused because of `car` are fine now; nothing to undo.
 - 2026-12-26 14:02 READY for a pull request: campaign/mac-05 at 263a14f04199. Merged with that master alone, not played by itself: mac-05 is src/ tree 48a6112de083ef428744069b8ba4450cb5b8bb46, lap2-22 is 3efbfa1a5ce83b5387a4e293cd8efcdff8fe064e (played on 2026-12-26 11:37). With every other setting of the `#if`s (`everyswitch.py`, 43 compilations of 14 files): 0 broken, 0 to read. No step has to be undone. The two steps of Recipe A in functions whose tests notice few faults, d6188d8a8 (`RenderOneRainStreak`, 0 of 62) and 26dc4c387 (`IsPedInBox`, 2 of 18), were read line by line and checked with the compiler: the changed function was put into its caller before and after the step, and the code is the same; with swapped or changed arguments it is not. Draft 89894c6d5 (`TestLineOfSight`) is not identical. Put back, it is the same code in the played build, but `VU_COLLISION` does not compile even before the change, so it is no evidence.
 - 2026-12-26 14:00 PASSED: campaign/campaign/mac-05 at 263a14f041 and campaign/campaign/lap2-22 at 2ef3252887, merged together with master 5be1eec13b, 176 of 176, the merged src/ is tree 749cf65c7caa68b611953701fc05673b91a3a233
@@ -327,6 +330,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 15:22 IDENTICAL `df166a3c3f06e53c12a573af8b4f837b6fe9b615` refactor(screendroplets): simplify RenderIndexedPrimitive_UV2
+- 2026-12-26 15:18 IDENTICAL `eaba3e88ca2c97ea340f808929a627e8bd48efc9` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessLoopingScriptObject
 - 2026-12-26 13:48 IDENTICAL `31ab205c64f89d81465b2c84f073208f07232d95` refactor(Garages): simplify CStoredCar::RestoreCar
 - 2026-12-26 13:47 NOT IDENTICAL `69f81da8ed6a0855bd0a79af251583ee2a83d1f7` refactor(CollisionTestLine): simplify CCollision::TestLineOfSight: not the same code in src/collision/CollisionTestLine.cpp: TestLineAgainstParts is new; CCollision::TestLineOfSight differs
 - 2026-12-26 13:35 NOT IDENTICAL `1078dbd16ae5f80a54ee40871aaf89e843584f02` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName: not the same code in src/audio/RadioDisplay.cpp: cMusicManager::DisplayRadioStationName differs; cMusicManager::DisplayRadioStationName is gone; FindStationToShow is new
@@ -1462,3 +1467,14 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `e7efcd7b8842ca67e23f86117847f922a40d8f39` | refactor(AudioLogicVehicle): simplify cAudioManager::ProcessVehicleOneShots | identical code | passed |
 | `839b8bd999bfd1b4fbef1745ba7a06ca5e343bdb` | refactor(ScriptCommands200): split src/control/ScriptCommands200Cases.cpp off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..263a14f0419913e390fd6585a41d58bae85ed0d7` | 57 commits | all 176 runs, merged with 2ef3252887 | passed |
+| `d7898d6d56d64650701c04612ecdcd5c67d267f3` | refactor(CarCtrlPath): simplify CCarCtrl::PickNextNodeToFollowPath | identical code | passed |
+| `269cf87bde0441b54efb8b7d15dd10c91654ea6f` | refactor(GaragesSave): simplify CGarage::TidyUpGarageClose | identical code | passed |
+| `bb1c274a40d05dbe842e477b30596a51c9bd12e5` | refactor(StreamPlayback): simplify CStream::Update | identical code | passed |
+| `52affaea02877d2b2a1bcebfb627d801b3b350bc` | refactor(GaragesSave): simplify CGarage::TidyUpGarageClose | identical code | passed |
+| `3e24ead02c3446da48a557aaaaf8009e8d90850e` | refactor(Script5): simplify CRunningScript::DoDeatharrestCheck | identical code | passed |
+| `4eb4bbc868e9bb9e018987cc1af14010bf6807d3` | refactor(Garages): simplify CStoredCar::RestoreCar | identical code | passed |
+| `f744d88a806026b3cc4532b7ad0595c840a5cd5a` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots | identical code | passed |
+| `d73761b4c914d5717fc862cfefc757187df7507b` | refactor(CameraControl): simplify CCamera::CamControl | identical code | passed |
+| `741daeb3bedc6ef1cbc976b9d19fc9c52a7d8ca5` | refactor(Script3Commands700): split src/control/Script3Commands700Cases.cpp off | identical code | passed |
+| `927ed5e993ae34ec8532ae96618b2953358d77d1` | refactor(Script4Commands900): split src/control/Script4Commands900Cases.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..4359fdbc10a103c463c55b977a7eea8c527d4402` | 136 commits | all 176 runs, merged with 2ef3252887 | passed |
