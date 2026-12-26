@@ -16,6 +16,7 @@
 #include "Automobile.h"
 #include "Physical.h"
 #include "Bike.h"
+#include "AudioCollision.h"
 
 static bool
 IsPlayer(CPhysical *physical, CPed *ped)
@@ -270,7 +271,7 @@ ReportCollisionSound(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impu
 	float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
 	float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
-	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+	DMAudio.ReportCollision(A, B, { colpoint.surfaceA, colpoint.surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff) });
 }
 
 static bool
@@ -387,7 +388,7 @@ ReportSoundOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float imp)
 	float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
 	float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
 
-	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
+	DMAudio.ReportCollision(A, B, { colpoint.surfaceA, colpoint.surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff) });
 }
 
 static void

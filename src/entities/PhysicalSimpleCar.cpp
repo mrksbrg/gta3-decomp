@@ -16,6 +16,7 @@
 #include "Automobile.h"
 #include "Physical.h"
 #include "Bike.h"
+#include "AudioCollision.h"
 
 static bool
 CanCollideWith(CPhysical *A, CPhysical *B, CVUVECTOR &center, float radius)
@@ -65,7 +66,7 @@ RecordDamageOfHit(CPhysical *A, CPhysical *B, CColPoint &point, const CollisionI
 	float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
 	float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
-	DMAudio.ReportCollision(A, B, point.surfaceA, point.surfaceB, impulses.A, Max(turnSpeedDiff, moveSpeedDiff));
+	DMAudio.ReportCollision(A, B, { point.surfaceA, point.surfaceB, impulses.A, Max(turnSpeedDiff, moveSpeedDiff) });
 }
 
 static void
