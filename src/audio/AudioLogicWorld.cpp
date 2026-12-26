@@ -315,6 +315,12 @@ MustMissionSoundWait(bool8 processedPickup, bool8 processedMission, uint32 frame
 	return !processedPickup && processedMission && !StartWaitIfOver(frame, nextFrame);
 }
 
+static bool8
+MustPickupSoundWait(bool8 processedPickup, uint32 frameCounter, uint32 &nextFrame)
+{
+	return processedPickup && !StartWaitIfOver(frameCounter, nextFrame);
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -461,7 +467,7 @@ cAudioManager::ProcessFrontEnd()
 			continue;
 		}
 
-		if (processedPickup && !StartWaitIfOver(m_FrameCounter, cPickupNextFrame))
+		if (MustPickupSoundWait(processedPickup, m_FrameCounter, cPickupNextFrame))
 			continue;
 		if (MustMissionSoundWait(processedPickup, processedMission, m_FrameCounter, cPartMisComNextFrame))
 			continue;
