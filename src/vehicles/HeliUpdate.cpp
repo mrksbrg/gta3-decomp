@@ -288,6 +288,12 @@ IsTimeToBurst(CHeli *heli)
 	return heli && heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds() > heli->m_nExplosionTimer;
 }
 
+static bool
+IsAboutToBurst(CHeli *heli)
+{
+	return heli && heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > heli->m_nExplosionTimer;
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -338,7 +344,7 @@ CHeli::UpdateHelis(void)
 			RewardForDestroyingHeli(pos, i);
 
 			TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 50000;
-		}else if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > pHelis[i]->m_nExplosionTimer){
+		}else if(IsAboutToBurst(pHelis[i])){
 			StartHeliExplosion(i);
 		}
 	}
