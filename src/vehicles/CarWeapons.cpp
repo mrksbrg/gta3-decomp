@@ -35,35 +35,41 @@ TurnCannonToFire(CAutomobile *car, CFire *fire)
 		car->m_fCarGunLR -= angleDelta;
 }
 
+static void
+ShootWaterWithPad(CAutomobile *car)
+{
+#ifdef FIX_BUGS
+	if (!CPad::GetPad(0)->GetCarGunFired())
+#else
+	if (!CPad::GetPad(0)->GetWeapon())
+#endif // FIX_BUGS
+		return;
+#ifdef FREE_CAM
+	if (!CCamera::bFreeCam)
+#endif 
+	{
+		car->m_fCarGunLR += CPad::GetPad(0)->GetCarGunLeftRight() * 0.00025f * CTimer::GetTimeStep();
+		car->m_fCarGunUD += CPad::GetPad(0)->GetCarGunUpDown() * 0.0001f * CTimer::GetTimeStep();
+	}
+	car->m_fCarGunUD = Clamp(car->m_fCarGunUD, 0.05f, 0.3f);
+
+
+	CVector cannonPos(0.0f, 1.5f, 1.9f);
+	cannonPos = car->GetMatrix() * cannonPos;
+	CVector cannonDir(
+		Sin(car->m_fCarGunLR) * Cos(car->m_fCarGunUD),
+		Cos(car->m_fCarGunLR) * Cos(car->m_fCarGunUD),
+		Sin(car->m_fCarGunUD));
+	cannonDir = Multiply3x3(car->GetMatrix(), cannonDir);
+	cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
+	CWaterCannons::UpdateOne((uintptr)car, &cannonPos, &cannonDir);
+}
+
 void
 CAutomobile::FireTruckControl(void)
 {
 	if(this == FindPlayerVehicle()){
-#ifdef FIX_BUGS
-		if (!CPad::GetPad(0)->GetCarGunFired())
-#else
-		if (!CPad::GetPad(0)->GetWeapon())
-#endif // FIX_BUGS
-			return;
-#ifdef FREE_CAM
-		if (!CCamera::bFreeCam)
-#endif 
-		{
-			m_fCarGunLR += CPad::GetPad(0)->GetCarGunLeftRight() * 0.00025f * CTimer::GetTimeStep();
-			m_fCarGunUD += CPad::GetPad(0)->GetCarGunUpDown() * 0.0001f * CTimer::GetTimeStep();
-		}
-		m_fCarGunUD = Clamp(m_fCarGunUD, 0.05f, 0.3f);
-
-
-		CVector cannonPos(0.0f, 1.5f, 1.9f);
-		cannonPos = GetMatrix() * cannonPos;
-		CVector cannonDir(
-			Sin(m_fCarGunLR) * Cos(m_fCarGunUD),
-			Cos(m_fCarGunLR) * Cos(m_fCarGunUD),
-			Sin(m_fCarGunUD));
-		cannonDir = Multiply3x3(GetMatrix(), cannonDir);
-		cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
-		CWaterCannons::UpdateOne((uintptr)this, &cannonPos, &cannonDir);
+		ShootWaterWithPad(this);
 	}else if(GetStatus() == STATUS_PHYSICS){
 		CFire *fire = gFireManager.FindFurthestFire_NeverMindFireMen(GetPosition(), 10.0f, 35.0f);
 		if(fire == nil)
