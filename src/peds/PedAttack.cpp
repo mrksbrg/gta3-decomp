@@ -442,6 +442,25 @@ RepeatAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo 
 	}
 }
 
+#ifdef VC_PED_PORTS
+static bool
+BreaksOffAttack(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, bool attackShouldContinue)
+{
+	if (ped->IsPlayer()) {
+		if (CPad::GetPad(0)->GetSprint()) {
+			// animBreakout is a member of WeaponInfo in VC, so it's me that added the below line.
+			float animBreakOut = ((ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) ? 25 / 30.0f : 99 / 30.0f);
+			if (!attackShouldContinue && weaponAnimAssoc->currentTime > animBreakOut) {
+				weaponAnimAssoc->blendDelta = -4.0f;
+				CPed::FinishedAttackCB(nil, ped);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+#endif
+
 void
 CPed::Attack(void)
 {
@@ -501,17 +520,8 @@ CPed::Attack(void)
 
 	EjectShellOfShotgun(this, ourWeapon, weaponAnimAssoc);
 #ifdef VC_PED_PORTS
-	if (IsPlayer()) {
-		if (CPad::GetPad(0)->GetSprint()) {
-			// animBreakout is a member of WeaponInfo in VC, so it's me that added the below line.
-			float animBreakOut = ((GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI || GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) ? 25 / 30.0f : 99 / 30.0f);
-			if (!attackShouldContinue && weaponAnimAssoc->currentTime > animBreakOut) {
-				weaponAnimAssoc->blendDelta = -4.0f;
-				FinishedAttackCB(nil, this);
-				return;
-			}
-		}
-	}
+	if (BreaksOffAttack(this, weaponAnimAssoc, attackShouldContinue))
+		return;
 #endif
 	animLoopEnd = GetAnimLoopEnd(weaponAnimAssoc, ourWeapon);
 
