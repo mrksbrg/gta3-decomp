@@ -3,6 +3,32 @@
 #include "AudioManager.h"
 #include "DMAudio.h"
 
+struct tPedPhrase
+{
+	uint16 sound;
+	uint32 sample;
+	uint32 numSamples;	// 0: always this sample
+};
+
+static const tPedPhrase*
+FindPhrase(const tPedPhrase *phrases, uint32 numPhrases, uint16 sound)
+{
+	for (uint32 i = 0; i < numPhrases; i++)
+		if (phrases[i].sound == sound)
+			return &phrases[i];
+	return nil;
+}
+
+static uint32
+PickSample(cAudioManager *manager, const tPedPhrase &phrase, uint32 &lastSfx)
+{
+	if (phrase.numSamples == 0)
+		return phrase.sample;
+	uint32 sfx;
+	manager->GetPhrase(sfx, lastSfx, phrase.sample, phrase.numSamples);
+	return sfx;
+}
+
 uint32
 cAudioManager::GetWhiteDockerMaleTalkSfx(uint16 sound)
 {
@@ -230,38 +256,25 @@ cAudioManager::GetHospitalFemaleTalkSfx(uint16 sound)
 	return sfx;
 }
 
+static const tPedPhrase aWhiteConstructionWorkerPhrases[] = {
+	{ SOUND_PED_HANDS_COWER, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_GUN_PANIC_1, 3 },
+	{ SOUND_PED_CAR_JACKED, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_CARJACKED_1, 0 },
+	{ SOUND_PED_ATTACK, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_FIGHT_1, 5 },
+	{ SOUND_PED_EVADE, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_DODGE_1, 5 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_DRIVER_ABUSE_1, 4 },
+	{ SOUND_PED_CHAT_SEXY, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_EYING_1, 3 },
+	{ SOUND_PED_CHAT, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_CHAT_1, 7 },
+};
+
 uint32
 cAudioManager::GetWhiteConstructionWorkerTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_COWER:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_GUN_PANIC_1, 3);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		sfx = SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_CARJACKED_1;
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_FIGHT_1, 5);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_DODGE_1, 5);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_DRIVER_ABUSE_1, 4);
-		break;
-	case SOUND_PED_CHAT_SEXY:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_EYING_1, 3);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_WHITE_MALE_CONSTRUCTION_VOICE_1_CHAT_1, 7);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aWhiteConstructionWorkerPhrases, ARRAY_SIZE(aWhiteConstructionWorkerPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
