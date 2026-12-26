@@ -3094,3 +3094,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-26,,E,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,E,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-26,,P,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-26,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp src/vehicles/CarGen.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
+2026-12-26,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp src/vehicles/CarGen.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
