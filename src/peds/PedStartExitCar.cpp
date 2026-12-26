@@ -589,6 +589,18 @@ MovesToOtherDoor(CPed *ped, CVehicle *veh, uint32 &optedDoorNode)
 }
 
 static bool
+GetsOutWithoutRoom(CPed *ped, CVehicle *veh, uint32 optedDoorNode, bool &teleportNeeded)
+{
+	if (!veh->IsRoomForPedToLeaveCar(optedDoorNode, nil)) {
+		if (IsRandomPed(ped))
+			return false;
+
+		teleportNeeded = true;
+	}
+	return true;
+}
+
+static bool
 FindsRoomToLeaveCar(CPed *ped, CVehicle *veh, uint32 &optedDoorNode, bool &teleportNeeded)
 {
 	bool thereIsRoom = veh->IsRoomForPedToLeaveCar(optedDoorNode, nil);
@@ -599,12 +611,8 @@ FindsRoomToLeaveCar(CPed *ped, CVehicle *veh, uint32 &optedDoorNode, bool &telep
 			return false;
 		// ...
 		// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
-		if (!veh->IsRoomForPedToLeaveCar(optedDoorNode, nil)) {
-			if (IsRandomPed(ped))
-				return false;
-
-			teleportNeeded = true;
-		}
+		if (!GetsOutWithoutRoom(ped, veh, optedDoorNode, teleportNeeded))
+			return false;
 	}
 	return true;
 }
