@@ -196,6 +196,38 @@ AddHiddenTreadablesPlus10m(int zoneId)
 	}
 }
 
+static void
+AddHiddenTreadables(int zoneId)
+{
+	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
+		CBuilding *building = CPools::GetTreadablePool()->GetSlot(i);
+		if (building != nil && CCullZones::aZones[zoneId].CalcDistToCullZoneSquared(building->GetPosition().x, building->GetPosition().y) < SQR(200.0f)) {
+			int start = CCullZones::aZones[zoneId].m_groupIndexCount[0] + CCullZones::aZones[zoneId].m_indexStart;
+			int end = CCullZones::aZones[zoneId].m_groupIndexCount[1] + start;
+
+			bool alreadyAdded = false;
+
+			for (int k = start; k < end; k++) {
+#ifdef FIX_BUGS
+				if (pTempArrayIndices[k] == i)
+#else
+				if (CCullZones::aIndices[k] == i)
+#endif
+					alreadyAdded = true;
+			}
+
+			if (!alreadyAdded) {
+				CBuilding *LODbuilding = GetBigBuilding(CCullZones::aPointersToBigBuildingsForTreadables[i]);
+				if (!CCullZones::aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
+					assert(TempEntityIndicesUsed < NUMTEMPINDICES);
+					pTempArrayIndices[TempEntityIndicesUsed++] = i;
+					CCullZones::aZones[zoneId].m_groupIndexCount[2]++;
+				}
+			}
+		}
+	}
+}
+
 void
 CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 {
@@ -222,33 +254,7 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 
 	AddHiddenTreadablesPlus10m(zoneId);
 
-	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
-		CBuilding *building = CPools::GetTreadablePool()->GetSlot(i);
-		if (building != nil && aZones[zoneId].CalcDistToCullZoneSquared(building->GetPosition().x, building->GetPosition().y) < SQR(200.0f)) {
-			int start = aZones[zoneId].m_groupIndexCount[0] + aZones[zoneId].m_indexStart;
-			int end = aZones[zoneId].m_groupIndexCount[1] + start;
-
-			bool alreadyAdded = false;
-
-			for (int k = start; k < end; k++) {
-#ifdef FIX_BUGS
-				if (pTempArrayIndices[k] == i)
-#else
-				if (aIndices[k] == i)
-#endif
-					alreadyAdded = true;
-			}
-
-			if (!alreadyAdded) {
-				CBuilding *LODbuilding = GetBigBuilding(aPointersToBigBuildingsForTreadables[i]);
-				if (!aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
-					assert(TempEntityIndicesUsed < NUMTEMPINDICES);
-					pTempArrayIndices[TempEntityIndicesUsed++] = i;
-					aZones[zoneId].m_groupIndexCount[2]++;
-				}
-			}
-		}
-	}
+	AddHiddenTreadables(zoneId);
 }
 
 uint16 *pExtraArrayIndices;
