@@ -130,17 +130,23 @@ ForgetCar(CPed *ped)
 		ped->m_pMyVehicle = nil;
 }
 
+static bool
+MayForgetCar(CPed *ped)
+{
+	return ped->CharCreatedBy != MISSION_CHAR || ped->m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS
+#ifdef VC_PED_PORTS
+		|| ped->IsPlayer() && !CPad::GetPad(0)->ArePlayerControlsDisabled()
+#endif
+		;
+}
+
 static void
 GiveUpFarCar(CPed *ped)
 {
 	if (IsEmptyCarOffScreen(ped))
 		ped->WarpPedToNearEntityOffScreen(ped->m_carInObjective);
 
-	if (ped->CharCreatedBy != MISSION_CHAR || ped->m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS
-#ifdef VC_PED_PORTS
-		|| ped->IsPlayer() && !CPad::GetPad(0)->ArePlayerControlsDisabled()
-#endif
-		) {
+	if (MayForgetCar(ped)) {
 		ForgetCar(ped);
 	} else {
 		ped->SetIdle();
