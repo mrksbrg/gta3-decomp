@@ -556,6 +556,8 @@ static bool gBeside;
 static Hasher gBesideHash;
 static bool gDrift;
 static Hasher gDriftHash;
+static Hasher gWordsHash;
+static bool gWords;
 static bool gWatching; // from the first watched ped on
 static Hasher gAnimHash;
 static bool gRunOver, gBullets, gShots, gBrawl;
@@ -614,6 +616,7 @@ HashWorld(void)
 		hs.U64(gBesideHash.h);
 	if(gDrift)
 		hs.U64(gDriftHash.h);
+		hs.U64(gWordsHash.h);
 	if(gCams)
 		hs.U64(gCamsHash.h);
 	if(gZones)
@@ -6677,6 +6680,98 @@ UpdateDrift(void)
 		HashBoat(gDriftBoat);
 }
 
+// A hydrant is torn loose twice: it sprays at the first hit, and not again at the second.
+static bool
+HitHydrantTwice(CPlayerPed *player)
+{
+	static const Smash hydrant = { "fire_hydrant", 0, false };
+	CPhysical *car = player->bInVehicle ? player->m_pMyVehicle : FindRamCar(0, player);
+	if(car == nil || !PlaceObjectToSmash(hydrant, PlaceAround(player, 9.0f, 0.0f)))
+		return false;
+	CObject *object = gSmashed;
+	object->m_fUprootLimit = 0.0f;
+	CVector speed = car->m_vecMoveSpeed, turnSpeed = car->m_vecTurnSpeed;
+	CVector friction = car->m_vecMoveFriction, turnFriction = car->m_vecTurnFriction;
+	for(int32 i = 0; i < 2; i++){
+		CColPoint point;
+		point.point = car->GetPosition();
+		point.normal = CVector(1.0f, 0.0f, 0.0f);
+		point.surfaceA = point.surfaceB = SURFACE_TARMAC;
+		point.pieceA = point.pieceB = 0;
+		point.depth = 0.0f;
+		car->SetMoveSpeed(-0.2f, 0.0f, 0.0f);
+		car->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		float impulseA = -1.0f, impulseB = -1.0f;
+		gWordsHash.I32(car->ApplyCollision(object, point, impulseA, impulseB));
+		gWordsHash.F(impulseA);
+		gWordsHash.I32(object->GetIsStatic());
+		gWordsHash.I32(object->bHasBeenDamaged);
+		int32 sprays = 0;
+		for(CParticleObject *spray = CParticleObject::pCloseListHead; spray; spray = spray->m_pNext)
+			sprays += spray->m_Type == POBJECT_FIRE_HYDRANT;
+		gWordsHash.I32(sprays);
+		if(gTrace)
+			fprintf(gTrace, "# hydrant hit %d at frame %d: %d spray\n", i + 1, gFrame, sprays);
+		if(object->m_movingListNode)
+			object->RemoveFromMovingList();
+		object->SetIsStatic(true);
+		object->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		object->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+	}
+	for(CParticleObject *spray = CParticleObject::pCloseListHead; spray; spray = spray->m_pNext)
+		if(spray->m_Type == POBJECT_FIRE_HYDRANT)
+			spray->m_nRemoveTimer = CTimer::GetTimeInMilliseconds() + 200;
+	car->SetMoveSpeed(speed);
+	car->m_vecTurnSpeed = turnSpeed;
+	car->m_vecMoveFriction = friction;
+	car->m_vecTurnFriction = turnFriction;
+	return true;
+}
+
+// "words": every 375 frames, in turn as in the English, French, German, Spanish and Italian game: the result of a mission
+// that stays until it fades out, a picture of a script, the names of a place and a car while no message is there, the
+// words for a dead player, and the sight of the gun in a car. In between a hydrant is hit twice.
+static void
+UpdateWords(void)
+{
+	enum { WORDS_FRAMES = 375, NUM_LANGUAGES = 5 };
+	static const int32 languages[NUM_LANGUAGES] = { CMenuManager::LANGUAGE_AMERICAN, CMenuManager::LANGUAGE_FRENCH, CMenuManager::LANGUAGE_GERMAN,
+		CMenuManager::LANGUAGE_SPANISH, CMenuManager::LANGUAGE_ITALIAN };
+	static const int32 names[] = { 5, 7, 10, 11, 12 };
+	int32 frame = ViewFrame();
+	CPlayerPed *player = FindPlayerPed();
+	if(frame < 0 || player == nil)
+		return;
+	int32 round = frame / WORDS_FRAMES, step = frame % WORDS_FRAMES, lang = round % NUM_LANGUAGES;
+	// only what the display asks for; the texts stay as they are
+	CGame::frenchGame = lang == 1;
+	CGame::germanGame = lang == 2;
+	FrontEndMenuManager.m_PrefsLanguage = languages[lang];
+	intro_script_rectangle &rect = CTheScripts::IntroRectangles[0];
+	rect.m_bIsUsed = step >= 20 && step < 60;
+	rect.m_bBeforeFade = true;
+	rect.m_nTextureId = round & 1 ? 0 : -1;
+	rect.m_sRect = CRect(50.0f + step, 90.0f, 100.0f + 2*step, 50.0f);
+	rect.m_sColor = CRGBA(200, 100, 50, 200);
+	DebugCamMode = step >= 330 && step < 370 ? CCam::MODE_1STPERSON_RUNABOUT : CCam::MODE_NONE;
+	switch(step){
+	case 0:
+		CMessages::ClearAllMessagesDisplayedByGame();
+		CMessages::AddBigMessage(HudText(7), 7000, 0);
+		break;
+	case 280: CMessages::ClearAllMessagesDisplayedByGame(); break;
+	case 285:
+		CHud::SetZoneName(HudText(names[round % ARRAY_SIZE(names)]));
+		CHud::SetVehicleName(HudText(names[(round + 1) % ARRAY_SIZE(names)]));
+		break;
+	case 150: HitHydrantTwice(player); break;
+	case 320: CMessages::AddBigMessage(HudText(7), 1500, 2); break;
+	default: break;
+	}
+	if(gTrace && (step == 0 || step == 275))
+		fprintf(gTrace, "# words %d %d at frame %d: result %d\n", round, step, gFrame, CHud::m_BigMessage[0][0] != 0);
+}
+
 static void
 NoteSave(const char *what, int32 result, int32 slot)
 {
@@ -7068,6 +7163,11 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "ram") == 0){
 		gRamming = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "words") == 0){
+		gWords = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
@@ -7895,6 +7995,8 @@ CHarness::EndFrame(void)
 			UpdateBeside();
 		if(gDrift)
 			UpdateDrift();
+		if(gWords)
+			UpdateWords();
 		if(gErrand)
 			UpdateErrand();
 		if(gEffects)

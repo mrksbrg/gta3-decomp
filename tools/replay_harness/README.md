@@ -191,6 +191,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     62 of 64 planted faults showed. These two did not, so no step may rest on them: that `CBoat::ProcessControl` clears
     `bIsInWater` when the boat is out of the water (`CPhysical::ProcessControl` has done so before), and the start value
     of `splash1Size`;
+    `words`: every 375 frames, as in the English, French, German, Spanish and Italian game in turn, the result of a mission
+    stays on the screen until it has faded out; a script's rectangle or picture, the names of a place and a car, the words
+    for a dead player and the sight of the gun in a car follow. In between a hydrant is torn loose twice, and must
+    spray only once (use it with 3000 frames and `car=taxi`). 21 of 22 planted faults showed. This one did not, so no step
+    may rest on it: that `BigMessageInUse[0]` stays at 120 while the result fades out;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
