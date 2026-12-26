@@ -163,6 +163,16 @@ struct CTempDetachedNode	// unused
 	uint8 foo[20];
 };
 
+// The nodes at the ends of the roads, the nodes of every object, and how far two ends may be apart to be one
+struct PathTables
+{
+	CTempNode *tempnodes;
+	CPathInfoForObject *objectpathinfo;
+	float maxdist;
+	CTempDetachedNode *detachednodes;
+	int numDetached;
+};
+
 class CPathFind
 {
 public:
@@ -194,8 +204,7 @@ public:
 	bool LoadPathFindData(void);
 	void PreparePathData(void);
 	void CountFloodFillGroups(uint8 type);
-	void PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
-		float maxdist, CTempDetachedNode *detachednodes, int32 numDetached);
+	void PreparePathDataForType(uint8 type, const PathTables &tables);
 
 	bool IsPathObject(int id) { return id < PATHNODESIZE && (InfoForTileCars[id*12].type != 0 || InfoForTilePeds[id*12].type != 0); }
 

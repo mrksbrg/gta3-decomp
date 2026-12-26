@@ -294,9 +294,9 @@ CPathFind::PreparePathData(void)
 		CheckNumberOfLanes();
 
 		m_numPathNodes = 0;
-		PreparePathDataForType(PATH_CAR, tempNodes, InfoForTileCars, 1.0f, DetachedNodesCars, NUMDETACHED_CARS);
+		PreparePathDataForType(PATH_CAR, { tempNodes, InfoForTileCars, 1.0f, DetachedNodesCars, NUMDETACHED_CARS });
 		m_numCarPathNodes = m_numPathNodes;
-		PreparePathDataForType(PATH_PED, tempNodes, InfoForTilePeds, 1.0f, DetachedNodesPeds, NUMDETACHED_PEDS);
+		PreparePathDataForType(PATH_PED, { tempNodes, InfoForTilePeds, 1.0f, DetachedNodesPeds, NUMDETACHED_PEDS });
 		m_numPedPathNodes = m_numPathNodes - m_numCarPathNodes;
 
 		MarkRoadsForBlocks(this);

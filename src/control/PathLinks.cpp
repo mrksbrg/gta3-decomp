@@ -718,8 +718,7 @@ AddRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEnd &en
 }
 
 void
-CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
-	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
+CPathFind::PreparePathDataForType(uint8 type, const PathTables &tables)
 {
 	int i, j;
 	int start;
@@ -739,7 +738,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	ForgetNodesOfObjects(this, type);
 
 	// Calculate internal nodes, store them and connect them to defining object
-	AddInternalNodes(this, type, objectpathinfo, CoorsXFormed);
+	AddInternalNodes(this, type, tables.objectpathinfo, CoorsXFormed);
 
 
 	// Insert external nodes into TempList
@@ -747,19 +746,19 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	for(i = 0; i < m_numMapObjects; i++){
 		start = 12 * m_mapObjects[i]->GetModelIndex();
 		for(j = 0; j < 12; j++){
-			if(objectpathinfo[start + j].type != NodeTypeExtern)
+			if(tables.objectpathinfo[start + j].type != NodeTypeExtern)
 				continue;
-			CalcCoorsOfNode(this, objectpathinfo[start + j], i, &CoorsXFormed);
+			CalcCoorsOfNode(this, tables.objectpathinfo[start + j], i, &CoorsXFormed);
 
 			// find closest unconnected node
-			nearestId = FindNearestFreeNode(tempnodes, CoorsXFormed, maxdist);
+			nearestId = FindNearestFreeNode(tables.tempnodes, CoorsXFormed, tables.maxdist);
 
-			AddRoadEnd(this, type, tempnodes, { objectpathinfo, start, j, i, nearestId, CoorsXFormed });
+			AddRoadEnd(this, type, tables.tempnodes, { tables.objectpathinfo, start, j, i, nearestId, CoorsXFormed });
 		}
 	}
 
 	// Loop through previously added internal nodes and link them
-	LinkAddedNodes(this, type, { tempnodes, objectpathinfo }, oldNumPathNodes);
+	LinkAddedNodes(this, type, { tables.tempnodes, tables.objectpathinfo }, oldNumPathNodes);
 
 	FinishCarPaths(this, type);
 
