@@ -318,7 +318,10 @@ class Parser:
         if head.count("(") != head.count(")"):
             raise Unreadable("no head")
         self.i = i
-        return self.statement()
+        out = self.statement()
+        if self.t[self.i:].strip(" \t\n;"):  # both ways of an #if open a block that is closed after the #endif
+            raise Unreadable("it goes on after its end")
+        return out
 
     def statement(self):
         self.space()
