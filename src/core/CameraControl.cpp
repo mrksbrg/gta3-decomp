@@ -654,6 +654,14 @@ IsAimingInFirstPerson(CCamera *camera)
 	       camera->Cams[camera->ActiveCam].GetWeaponFirstPersonOn();
 }
 
+static bool
+WantsNextCarZoom(CCamera *cam)
+{
+	return CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
+	       (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
+	       !cam->m_WideScreenOn;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -710,9 +718,7 @@ CCamera::CamControl(void)
 				// Change user selected mode
 				if(WantsPreviousCarZoom(this))
 					CarZoomIndicator--;
-				if(CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
-				   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
-				   !m_WideScreenOn)
+				if(WantsNextCarZoom(this))
 					CarZoomIndicator++;
 				if(!m_bFailedCullZoneTestPreviously){
 					if(CarZoomIndicator < CAM_ZOOM_1STPRS) CarZoomIndicator = CAM_ZOOM_CINEMATIC;
