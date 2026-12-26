@@ -160,4 +160,4 @@ mac-158,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication: switches that on
 mac-159,src/text/Text.cpp,smell Code Duplication,2026-12-27 00:32,68cffece3b,8.79,2,2026-12-27 00:32,652ff122f5,9.36,kept
 mac-160,src/audio/AudioLogicAircraft.cpp,smell Bumpy Road Ahead,2026-12-27 00:48,4c054b24ce,9.84,2,2026-12-27 00:49,055b9546d4,10.0,kept
 mac-161,src/control/Script4World.cpp,smell Bumpy Road Ahead,2026-12-27 00:49,feb5bbd312,9.84,1,2026-12-27 00:50,582a155113,9.84,undone
-mac-162,src/audio/PolRadio.cpp,"smell Deep, Nested Complexity",2026-12-27 00:55,8353a0546a,9.38,,,,,open
+mac-162,src/audio/PolRadio.cpp,"smell Deep, Nested Complexity",2026-12-27 00:55,8353a0546a,9.38,2,2026-12-27 00:56,a0bda3a052,10.0,kept
