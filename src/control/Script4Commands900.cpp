@@ -107,6 +107,15 @@ int8 CRunningScript::LoadAllModelsNow()
 	return 0;
 }
 
+int8 CRunningScript::SwitchCarSiren()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	pVehicle->m_bSirenOrAlarm = ScriptParams[1] != 0;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -299,13 +308,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		CUserDisplay::OnscnTimer.m_bDisabled = ScriptParams[0] != 0;
 		return 0;
 	case COMMAND_SWITCH_CAR_SIREN:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		pVehicle->m_bSirenOrAlarm = ScriptParams[1] != 0;
-		return 0;
-	}
+		return SwitchCarSiren();
 	case COMMAND_SWITCH_PED_ROADS_ON_ANGLED:
 	{
 		CollectParameters(&m_nIp, 7);
