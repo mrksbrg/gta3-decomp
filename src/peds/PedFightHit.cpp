@@ -288,6 +288,32 @@ ChooseFrontalAnim(uint8 hitLevel, bool &fall, AnimationId &hitAnim)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+ChooseAnimOfRunningPed(uint8 direction, uint8 hitLevel, bool &fall, AnimationId &hitAnim)
+{
+	switch (direction) {
+		case 1:
+			hitAnim = ANIM_STD_HIGHIMPACT_LEFT;
+			break;
+		case 2:
+			if (CGeneral::GetRandomNumber() & 1) {
+				fall = false;
+				hitAnim = ANIM_STD_HIT_BACK;
+			} else	{
+				hitAnim = ANIM_STD_HIGHIMPACT_BACK;
+			}
+			break;
+		case 3:
+			hitAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+			break;
+		default:
+			ChooseFrontalAnim(hitLevel, fall, hitAnim);
+			break;
+	}
+}
+#endif
+
 static void
 HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 {
@@ -309,25 +335,7 @@ HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 #else
 		bool fall = true;
 		AnimationId hitAnim;
-		switch (direction) {
-			case 1:
-				hitAnim = ANIM_STD_HIGHIMPACT_LEFT;
-				break;
-			case 2:
-				if (CGeneral::GetRandomNumber() & 1) {
-					fall = false;
-					hitAnim = ANIM_STD_HIT_BACK;
-				} else	{
-					hitAnim = ANIM_STD_HIGHIMPACT_BACK;
-				}
-				break;
-			case 3:
-				hitAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-				break;
-			default:
-				ChooseFrontalAnim(hitLevel, fall, hitAnim);
-				break;
-		}
+		ChooseAnimOfRunningPed(direction, hitLevel, fall, hitAnim);
 		if (fall) {
 			ped->SetFall(500, hitAnim, false);
 		} else {
