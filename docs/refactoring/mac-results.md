@@ -425,6 +425,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-26 18:53 IDENTICAL `b5ee893326d1efafbb834e1d5d92bc25422a5d6a` refactor(AudioLogicVehicleOneShots): simplify cAudioManager::ProcessVehicleOneShots
 - 2026-12-26 18:53 IDENTICAL `83e273315e7301f8083856df428653546d129ace` refactor(AudioLogicVehicleOneShots): simplify cAudioManager::ProcessVehicleOneShots
 - 2026-12-26 17:08 NOT IDENTICAL `c5fffaf658515d8b3e4b5f3b7f41979f6a820d0b` refactor(Script): simplify CRunningScript::ProcessCommands0To99: not the same code in src/control/ScriptCommands0.cpp: CRunningScript::ProcessCommands0To99 differs
 - 2026-12-26 17:07 NOT IDENTICAL `9e64e854add855b94a61c570430957ab0e29840f` refactor(SampleManagerStart): simplify _ResolveLink: src/audio/SampleManagerStart.cpp:406 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: config.h does not define _WIN32
