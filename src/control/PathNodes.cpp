@@ -271,7 +271,7 @@ PickNeighbour(CPathFind *paths, int32 node1, int &node2)
 }
 
 bool
-CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
+CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix)
 {
 	int i;
 	int node1, node2;
@@ -281,34 +281,34 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 
 	for(i = 0; i < 400; i++){
 		node1 = PickPedNode(this);
-		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), x, y) < sq(maxDist+30.0f)){
+		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), view.x, view.y) < sq(view.maxDist+30.0f)){
 			if(!PickNeighbour(this, node1, node2))
 				continue;
 
-			CVector pos = PickPositionBetween(this, node1, node2, pPositionBetweenNodes);
-			if(!(Distance2D(pos, x, y) < maxDist+20.0f))
+			CVector pos = PickPositionBetween(this, node1, node2, place.pPositionBetweenNodes);
+			if(!(Distance2D(pos, view.x, view.y) < view.maxDist+20.0f))
 				continue;
 
 			MoveABit(pos);
-			float dist = Distance2D(pos, x, y);
+			float dist = Distance2D(pos, view.x, view.y);
 
 			bool visible;
 			SeesCreationCoors(pos, camMatrix, visible);
 			if(!visible){
-				minDist = minDistOffScreen;
-				maxDist = maxDistOffScreen;
+				view.minDist = view.minDistOffScreen;
+				view.maxDist = view.maxDistOffScreen;
 			}
-			if(!IsBetween(dist, minDist, maxDist))
+			if(!IsBetween(dist, view.minDist, view.maxDist))
 				continue;
 
-			*pNode1 = node1;
-			*pNode2 = node2;
-			*pPosition = pos;
+			*place.pNode1 = node1;
+			*place.pNode2 = node2;
+			*place.pPosition = pos;
 
 			float groundZ;
 			if(!FindGroundNear(pos, groundZ))
 				return false;
-			pPosition->z = groundZ;
+			place.pPosition->z = groundZ;
 			return true;
 		}
 	}

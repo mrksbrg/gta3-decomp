@@ -152,8 +152,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	CVector generatedCoors;
 	int node1, node2;
 	float randomPos;
-	bool foundCoors = !!ThePaths.GeneratePedCreationCoors(playerCentreOfWorld.x, playerCentreOfWorld.y, minDist, maxDist, minDistOffScreen, maxDistOffScreen,
-		&generatedCoors, &node1, &node2, &randomPos, nil);
+	bool foundCoors = !!ThePaths.GeneratePedCreationCoors({ playerCentreOfWorld.x, playerCentreOfWorld.y, minDist, maxDist, minDistOffScreen, maxDistOffScreen },
+		{ &generatedCoors, &node1, &node2, &randomPos }, nil);
 
 	if (!foundCoors)
 		return;

@@ -235,6 +235,17 @@ struct SpawnView
 	bool forward;
 };
 
+// From where and how far away a new ped is looked for
+struct PedSpawnView
+{
+	float x;
+	float y;
+	float minDist;
+	float maxDist;
+	float minDistOffScreen;
+	float maxDistOffScreen;
+};
+
 class CPathFind
 {
 public:
@@ -289,7 +300,7 @@ public:
 	float FindNodeOrientationForCarPlacement(int32 nodeId);
 	float FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, float x, float y, bool towards);
 	bool NewGenerateCarCreationCoors(const SpawnView &view, const CreationPlace &place, bool ignoreDisabled = false);
-	bool GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix);
+	bool GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix);
 	CTreadable *FindRoadObjectClosestToCoors(CVector coors, uint8 type);
 	void FindNextNodeWandering(uint8, CVector, CPathNode**, CPathNode**, uint8, uint8*);
 	void DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *numNodes, int16 maxNumNodes, CVehicle *vehicle, float *dist, float distLimit, int32 forcedTargetNode);
