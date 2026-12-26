@@ -211,13 +211,13 @@ IsStrictlyInsideArea(const CVector &pos, float x1, float x2, float y1, float y2,
 }
 
 void
-CPathFind::MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2)
+CPathFind::MarkRoadsBetweenLevelsInArea(const RoadArea &area)
 {
 	int i;
 
 	for(i = 0; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsStrictlyInsideArea(pos, x1, x2, y1, y2, z1, z2))
+		if(IsStrictlyInsideArea(pos, area.x1, area.x2, area.y1, area.y2, area.z1, area.z2))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }

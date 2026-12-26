@@ -108,7 +108,7 @@ MarkRoadsBetweenLevels(CRunningScript *script)
 		infZ = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[2];
 	}
-	ThePaths.MarkRoadsBetweenLevelsInArea(infX, supX, infY, supY, infZ, supZ);
+	ThePaths.MarkRoadsBetweenLevelsInArea({ infX, supX, infY, supY, infZ, supZ });
 }
 
 static void
