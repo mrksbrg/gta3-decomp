@@ -526,10 +526,9 @@ FindLinkToNode(CPathNode *pCurNode, CVehicle *pVehicle)
 	return nextLink;
 }
 
-bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
+static bool
+FailsToFindRoute(CVehicle* pVehicle, int curNode)
 {
-	int curNode = pVehicle->AutoPilot.m_nNextRouteNode;
-	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNode];
 	if (pVehicle->AutoPilot.m_nPathFindNodesCount == 0){
 		ThePaths.DoPathSearch(0, pVehicle->GetPosition(), curNode,
 			pVehicle->AutoPilot.m_vecDestinationCoors, pVehicle->AutoPilot.m_aPathFindNodesInfo,
@@ -538,6 +537,15 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 		if (pVehicle->AutoPilot.m_nPathFindNodesCount < 1)
 			return true;
 	}
+	return false;
+}
+
+bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
+{
+	int curNode = pVehicle->AutoPilot.m_nNextRouteNode;
+	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNode];
+	if (FailsToFindRoute(pVehicle, curNode))
+		return true;
 	CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
 	CCarPathLink* pCurLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
 	AdvanceRouteNode(pVehicle);
