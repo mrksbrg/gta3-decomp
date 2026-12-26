@@ -29,6 +29,7 @@ import functools
 import itertools
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +39,7 @@ import fields  # noqa: E402
 import packed  # noqa: E402
 import guard  # noqa: E402
 import names  # noqa: E402
+import owned  # noqa: E402
 import reach  # noqa: E402
 import splits  # noqa: E402
 import starts  # noqa: E402
@@ -641,7 +643,8 @@ def newly_handled(before, after, name, rel, tip, whole):
     """Does the function after a step let others at this variable in a way, or more often, than before? True if it cannot be read. `whole`: both texts of the file, where functions may be declared."""
     import replayed
     texts = [cppscan.blank(g.text) for g in (before, after)]
-    safe = harmless({w for t in texts for w in re.findall(r"\b(\w+)\s*\(", t) if w not in KEYWORDS}, tip, [cppscan.blank(t) for t in whole])
+    called = {w for t in texts for w in re.findall(r"\b(\w+)\s*\(", t) if w not in KEYWORDS}
+    safe = in_its_file(called, harmless(called, tip, [cppscan.blank(t) for t in whole]), tip, [(rel, t) for t in whole])
     try:
         old, new = [read(g, replayed.compiled_text(g.text, rel)) for g in (before, after)]
     except (Unreadable, ValueError, StopIteration, IndexError, KeyError):
@@ -1076,8 +1079,20 @@ def harmless(names, tip, texts, seen=frozenset()):
     if not names:
         return Harmless()
     found = guard.git("grep", "-h", "-E", "-A8", "(^|[^[:alnum:]_])(%s)[[:space:]]*\\(|#[[:space:]]*define[[:space:]]+(%s)([^[:alnum:]_]|$)" % (("|".join(sorted(names)),) * 2), *([tip] if tip else []), "--", "src") or ""  # not -w: it wants no letter behind the bracket
+    risky, places, other = judged_by(found.replace("\r", "").split("\n--\n") + texts, names)
+    seen = seen | set(names)
+    if other:
+        fine = harmless({x for xs in other.values() for x in xs} - seen, tip, texts, seen)
+        risky |= {n for n, xs in other.items() if not xs <= fine}
+    out = Harmless(frozenset(names) - risky - set(places))
+    out.places = {n: frozenset(k) for n, k in places.items() if n not in risky}
+    return out
+
+
+def judged_by(texts, names):
+    """(names that may set all they are given, {name: numbers of the parameters it may set}, {name: the names it is a macro for})"""
     risky, places, other = set(), collections.defaultdict(set), collections.defaultdict(set)
-    for text in found.replace("\r", "").split("\n--\n") + texts:
+    for text in texts:
         for m in re.finditer(r"#[ \t]*define[ \t]+(\w+)(?:\(([^()\n]*)\))?((?:[^\n]*\\\n)*[^\n]*)", text):
             called = re.fullmatch(r"\s+(\w+)\s*", re.sub(r"//.*|/\*.*?\*/", "", m.group(3)))
             if m.group(2) is None and called and m.group(1) in names:
@@ -1102,13 +1117,7 @@ def harmless(names, tip, texts, seen=frozenset()):
                             places[m.group(1)].add(k)
                         else:
                             risky.add(m.group(1))
-    seen = seen | set(names)
-    if other:
-        fine = harmless({x for xs in other.values() for x in xs} - seen, tip, texts, seen)
-        risky |= {n for n, xs in other.items() if not xs <= fine}
-    out = Harmless(frozenset(names) - risky - set(places))
-    out.places = {n: frozenset(k) for n, k in places.items() if n not in risky}
-    return out
+    return risky, places, other
 
 
 def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None):
@@ -1331,6 +1340,32 @@ def without_enums(statements, there):
 FREE = frozenset()  # further functions that write nothing, besides those of early.py
 
 
+def in_its_file(names, safe, tip, texts):
+    """`safe`, with the called `names` that mean one static function in every file of the step judged by those functions
+    alone, and not by others of that name elsewhere (owned.py). `texts`: [(file, text)], both versions of each file."""
+    import callorder
+    mine, headers = {}, None
+    for name in names - safe:
+        here = [(f, t) for f, t in texts if t and re.search(r"\b%s\b" % re.escape(name), t)]
+        if not any(re.search(r"(?m)^\s*static\b[^;={}]*\b%s\s*\(" % re.escape(name), t) for _, t in here) or not all(f.endswith(".cpp") for f, _ in here):
+            continue
+        if headers is None:
+            try:
+                headers = owned.header_words(callorder.src_texts(tip))
+            except (AttributeError, OSError, subprocess.CalledProcessError):  # no commit to ask
+                return safe
+        bodies = [owned.body(name, t, headers) for _, t in here]
+        if all(bodies):
+            mine[name] = [cppscan.blank(g.text).split("{")[0] for g in bodies]
+    if not mine:
+        return safe
+    risky, places, _ = judged_by([h for hs in mine.values() for h in hs], set(mine))
+    out = Harmless(safe | (set(mine) - risky - set(places)))
+    out.places = {n: k for n, k in getattr(safe, "places", {}).items() if n not in mine}
+    out.places.update((n, frozenset(k)) for n, k in places.items() if n not in risky)
+    return out
+
+
 def takes_a_value(name, k, tip):
     """Can no function of that name set its argument number k, from 0?"""
     fine = harmless({name}, tip, [])
@@ -1386,7 +1421,9 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     def calls(gs):
         return collections.Counter(w for g in gs.values() for w in re.findall(r"\b(\w+)\s*\(", cppscan.blank(g.text)))
     more, less = calls(b), calls(a)
-    safe = harmless({w for w in set(more) | set(less) if w not in KEYWORDS}, tip, [cppscan.blank(g.text) for g in list(old.values()) + list(new.values())])
+    called = {w for w in set(more) | set(less) if w not in KEYWORDS}
+    safe = harmless(called, tip, [cppscan.blank(g.text) for g in list(old.values()) + list(new.values())])
+    safe = in_its_file(called, safe, tip, [(f, given[f][i]) for f in files for i in (0, 1)])
     pairs, out, cache = [], [], {}
     for k in set(a) & set(b):
         pairs.append((k, k))

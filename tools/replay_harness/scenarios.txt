@@ -210,3 +210,6 @@ freeroam,beside
 # s119: boats at anchor, on fire, smoking, falling, hit, wrecked, far away and on dry land.
 freeroam,boat=ghost,drift
 # leave out: s119_seed2 s119_seed3
+# s120: texts on the screen in five languages until they have faded out, a script's picture, a hydrant hit twice.
+freeroam,armed,car=taxi,words
+# leave out: s120_seed2 s120_seed3

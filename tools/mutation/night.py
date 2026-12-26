@@ -40,8 +40,8 @@ Pausing it for something that needs a quiet computer, such as a round of replays
     python tools/mutation/night.py --pause      # returns when every lane has finished its mutant
     python tools/mutation/night.py --resume
 
-With `--for PID` the pause lasts until --resume or until that process has ended. Without, it ends after an
-hour. In no case does it end while a tool that compares or records games plays one, and a lane also waits
+The pause lasts until --resume or until the program that asked for it has ended: the process PID with `--for PID`,
+otherwise the program from which this was called, behind all shells and scripts. It never ends by the clock. In no case does it end while a tool that compares or records games plays one, and a lane also waits
 when nobody has asked for a pause but such a game is on.
 
 Results: <repo>-mutation/build/mutation/<date>-<list>/results_lane*.jsonl and report.md.
@@ -337,6 +337,32 @@ def refresh(out, prepared):
         shutil.copyfile(os.path.join(prepared, "coverage_map.json"), path)
 
 
+BETWEEN = re.compile(r"(python\w*|py|bash|sh|dash|zsh|cmd|powershell|pwsh|env|timeout|tee|git|mintty|winpty|conhost)(\.exe)?$", re.I)
+NOBODY = re.compile(r"(explorer|services|svchost|wininit|winlogon|system.*)(\.exe)?$", re.I)  # these never end
+
+
+def processes():
+    """{process: (its parent, name)}"""
+    text = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process | "
+                           "ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.Name)\" }"], stdout=subprocess.PIPE, universal_newlines=True, errors="replace")
+    return {int(m.group(1)): (int(m.group(2)), m.group(3).strip()) for m in re.finditer(r"(?m)^(\d+) (\d+) (.+)$", text.stdout)}
+
+
+def who_asks(all_, me):
+    """The program that this command serves, or None: the nearest one above it that is no shell and no script. The shell itself
+    may end with the command, long before the quiet is over."""
+    seen = set()
+    while me in all_ and me not in seen:
+        seen.add(me)
+        above, name = all_[me]
+        if NOBODY.match(name):
+            return None
+        if not BETWEEN.match(name):
+            return me
+        me = above
+    return None
+
+
 def pause(tree, wait=900, owner=""):
     """Asks the running lanes to stop between two mutants and waits until all have. Returns
     whether the computer is quiet. The coordinator itself (baselines, the check at the end)
@@ -390,7 +416,9 @@ def main():
     if a.pause or a.resume:
         if a.resume:
             resume(tree)
-        elif not pause(tree, owner=a.owner):
+        elif not (a.owner or who_asks(processes(), os.getpid())):
+            p.error("nobody is found who needs the quiet: name the process with --for PID")
+        elif not pause(tree, owner=a.owner or who_asks(processes(), os.getpid())):
             print("not quiet: a list is just starting or ending")
             return 1
         print("quiet" if a.pause else "goes on")
