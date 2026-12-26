@@ -158,6 +158,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     one; the text `GA_16`; that a mission's garage refuses a car that is wrecked or about to blow up as the game reads it;
     that a garage which opens with the player inside keeps the car; that a garage remembers to shut without a car;
     and that the crusher stops the car, takes its gravity and shakes the camera;
+    `nudge`: every 8 frames, in turn, one of two parked cars meets the other one or a smashed car, with every mix of
+    what decides the way they bump (which one is alone, was touched, slides faster); a small pane breaks, whole or
+    cracked, by a hit or an explosion; or a pedestrian gets the order it already has, with the same or another place,
+    person or distance (use it with 3000 frames). The world column also holds the cars, their damage, the pieces of
+    glass and the orders. 63 of 64 planted faults showed. This one did not, so no step may rest on it: that the
+    other car is noted as touched too when only the first one was touched before the two rub each other;
     `scrape`, `onlook`, `follow`, `errand`, `attack`, `dents` and `wounds` keep the player from getting in or out of a car by
     himself, and all but `dents` add the animations of one ped (the
     one that moves, looks, follows, attacks or has the order) to the world column. Until 2026-12-25 only the README said so of
@@ -167,6 +173,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `scene`: the scene editor of the debug menu makes a movie with actors and cars, saves and loads it in the run's own
     folder, never in the game's, and plays it; the player stands still (use it with 3000 frames and `armed`, which
     loads the weapons);
+    `phone`: every 420 frames another phone of the map rings as scripts let it, once, again and again or without a
+    message, and the player picks it up; once the player sits in a car beside it;
+    `firemen`: every 600 frames a fire truck with two men stands near two fires (once near one), and they get out;
+    some fires get another one beside them, and some are out before the men are there;
+    `fate=passenger`: as `fate`, always in a car that somebody else drives;
     `credits`: the credits of the end of the game run faster over the screen, every other time with the spaces of the
     Italian version and the bars of a cutscene (use it with 3000 frames).
     The settings file is never written and saves go to the run's own folder

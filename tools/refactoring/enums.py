@@ -53,7 +53,7 @@ def around(text, line):
             stack.pop()
             continue
         stack[-1].append(" ".join((m.group(1) + m.group(2)).split()))
-    return stack
+    return [cppscan.branch(s) for s in stack]
 
 
 def names(m):

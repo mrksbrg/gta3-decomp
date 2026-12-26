@@ -180,14 +180,21 @@ freeroam,attack
 # Blows on every piece of parked cars, light and hard ones.
 freeroam,dents
 # leave out: s109_seed2 s109_seed3
-# s110 to s112 are kept for three runs of another lane: nothing plays under these numbers yet.
-freeroam
-freeroam
-freeroam
-# leave out: s110_seed1 s110_seed2 s110_seed3 s111_seed1 s111_seed2 s111_seed3 s112_seed1 s112_seed2 s112_seed3
+# Phones of the map that ring with and without messages; the player picks them up.
+freeroam,phone
+# leave out: s110_seed2 s110_seed3
+# Firemen who get out of their truck and go to fires.
+freeroam,firemen
+# leave out: s111_seed2 s111_seed3
+# Death, arrest and a failed mission while somebody else drives the car of the player.
+freeroam,fate=passenger
+# leave out: s112_seed2 s112_seed3
 # s113: peds hurt by every kind of weapon at every part of the body, and objects that break.
 freeroam,wounds
 # leave out: s113_seed2 s113_seed3
 # s114: the player brings cars to every kind of garage, and the crusher shuts.
 freeroam,deliver
 # leave out: s114_seed2 s114_seed3
+# s115: cars bump into each other, small panes break and people get the same order again.
+freeroam,nudge
+# leave out: s115_seed2 s115_seed3

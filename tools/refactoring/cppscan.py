@@ -90,6 +90,26 @@ def functions(text):
     return out
 
 
+def plainly(condition):
+    """One switch that is or is not defined, in one way of writing: the #else of `#ifdef X` is `#ifndef X`, and
+    `#if defined(X)` is `#ifdef X`. Any other condition as it is."""
+    elses, rest = 0, condition
+    while rest.startswith("else of "):
+        elses, rest = elses + 1, rest[len("else of "):]
+    m = re.match(r"(ifdef|ifndef|if (?P<no>! ?)?defined)(?P<open> ?\( ?| )(?P<name>[A-Za-z_]\w*)(?P<close> ?\))?$", rest)
+    if not m or (m.group(1) in ("ifdef", "ifndef") or "(" not in m.group("open")) != (m.group("close") is None) \
+            or m.group(1) in ("ifdef", "ifndef") and "(" in m.group("open"):
+        return condition
+    off = (m.group(1) == "ifndef" or bool(m.group("no"))) != bool(elses % 2)
+    return ("ifndef " if off else "ifdef ") + m.group("name")
+
+
+def branch(conditions):
+    """The same for a branch: the directives from its #if to the one that begins it, without the #."""
+    one = plainly("else of " + conditions[0]) if conditions[1:] == ["else"] else plainly(conditions[0])
+    return one if len(conditions) == 1 or conditions[1:] == ["else"] and not one.startswith("else") else " / ".join(conditions)
+
+
 def tokens_by_condition(text):
     """Yields (context, kind, token). context is the tuple of enclosing #if conditions
     (an #else is recorded as 'else of <condition>')."""
