@@ -75,6 +75,13 @@ VALIDATESAVEBUF(*size);
 
 #ifndef COMPATIBLE_SAVES
 static void
+CopyTargettableObjects(CPlayerPed *pPlayerPed, CPlayerPed *pBufferPlayer)
+{
+	for (int i = 0; i < ARRAY_SIZE(pPlayerPed->m_nTargettableObjects); i++)
+		pPlayerPed->m_nTargettableObjects[i] = pBufferPlayer->m_nTargettableObjects[i];
+}
+
+static void
 CopyLoadedPed(CPed *const &pPed, CPlayerPed *pBufferPlayer)
 {
 	pPed->SetPosition(pBufferPlayer->GetPosition());
@@ -145,8 +152,7 @@ INITSAVEBUF
 		CStreaming::LoadAllRequestedModels(false);
 		if (pedtype == PEDTYPE_PLAYER1) {
 			CPlayerPed* pPlayerPed = new(ref) CPlayerPed();
-			for (int i = 0; i < ARRAY_SIZE(pPlayerPed->m_nTargettableObjects); i++)
-				pPlayerPed->m_nTargettableObjects[i] = pBufferPlayer->m_nTargettableObjects[i];
+			CopyTargettableObjects(pPlayerPed, pBufferPlayer);
 			pPlayerPed->m_fMaxStamina = pBufferPlayer->m_fMaxStamina;
 			pPed = pPlayerPed;
 		}
