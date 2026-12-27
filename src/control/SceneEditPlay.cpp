@@ -148,6 +148,16 @@ PlayGetInCar(void)
 		++CSceneEdit::m_nCurrentMovieCommand;
 }
 
+static void
+PlayGetOutOfCar(void)
+{
+	CSceneEdit::m_nActor = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nActorId;
+	if (CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle)
+		CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_LEAVE_CAR);
+	else
+		++CSceneEdit::m_nCurrentMovieCommand;
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -194,11 +204,7 @@ void CSceneEdit::PlayBack(void)
 		PlayGetInCar();
 		break;
 	case MOVIE_GET_OUT_CAR:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		if (pActors[m_nActor]->bInVehicle)
-			pActors[m_nActor]->SetObjective(OBJECTIVE_LEAVE_CAR);
-		else
-			++m_nCurrentMovieCommand;
+		PlayGetOutOfCar();
 		break;
 	case MOVIE_KILL:
 		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
