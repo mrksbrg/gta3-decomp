@@ -133,6 +133,29 @@ TakePlayerOutOfVehicle(CPlayerInfo* pPlayer)
 	}
 }
 
+static void
+SeatMissionDriver(CPed* pPed, CVehicle* pVehicle)
+{
+	pPed->CharCreatedBy = MISSION_CHAR;
+	pPed->bRespondsToThreats = false;
+	pPed->bAllowMedicsToReviveMe = false;
+	pPed->SetPosition(pVehicle->GetPosition());
+	pPed->SetOrientation(0.0f, 0.0f, 0.0f);
+	pPed->SetPedState(PED_DRIVING);
+	CPopulation::ms_nTotalMissionPeds++;
+	script_assert(!pVehicle->pDriver);
+	pVehicle->pDriver = pPed;
+	pVehicle->pDriver->RegisterReference((CEntity**)&pVehicle->pDriver);
+	pPed->m_pMyVehicle = pVehicle;
+	pPed->m_pMyVehicle->RegisterReference((CEntity**)&pPed->m_pMyVehicle);
+	pPed->bInVehicle = true;
+	pVehicle->SetStatus(STATUS_PHYSICS);
+	if (!pVehicle->IsBoat())
+		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	pVehicle->bEngineOn = true;
+	pPed->bUsesCollision = false;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -473,24 +496,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 			pPed = new CEmergencyPed(ScriptParams[2]);
 		else
 			pPed = new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
-		pPed->CharCreatedBy = MISSION_CHAR;
-		pPed->bRespondsToThreats = false;
-		pPed->bAllowMedicsToReviveMe = false;
-		pPed->SetPosition(pVehicle->GetPosition());
-		pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-		pPed->SetPedState(PED_DRIVING);
-		CPopulation::ms_nTotalMissionPeds++;
-		script_assert(!pVehicle->pDriver);
-		pVehicle->pDriver = pPed;
-		pVehicle->pDriver->RegisterReference((CEntity**)&pVehicle->pDriver);
-		pPed->m_pMyVehicle = pVehicle;
-		pPed->m_pMyVehicle->RegisterReference((CEntity**)&pPed->m_pMyVehicle);
-		pPed->bInVehicle = true;
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		if (!pVehicle->IsBoat())
-			pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-		pVehicle->bEngineOn = true;
-		pPed->bUsesCollision = false;
+		SeatMissionDriver(pPed, pVehicle);
 #ifdef FIX_BUGS
 		AnimationId anim = pVehicle->GetDriverAnim();
 #else
