@@ -7,72 +7,7 @@
 #include "Shadows.h"
 #include "World.h"
 #include "main.h"
-
-static void
-CheckIfPlayerInAreaIs3D(int32 command, bool &b3D)
-{
-	switch (command) {
-	case COMMAND_IS_PLAYER_IN_AREA_3D:
-	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_3D:
-		b3D = true;
-		break;
-	default:
-		b3D = false;
-		break;
-	}
-}
-
-static void
-JudgePlayerInAreaCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
-{
-	switch (command) {
-	case COMMAND_IS_PLAYER_IN_AREA_2D:
-	case COMMAND_IS_PLAYER_IN_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_3D:
-		result = true;
-		break;
-	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_3D:
-		result = !pPlayerInfo->m_pPed->bInVehicle;
-		break;
-	case COMMAND_IS_PLAYER_IN_AREA_IN_CAR_2D:
-	case COMMAND_IS_PLAYER_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_3D:
-		result = pPlayerInfo->m_pPed->bInVehicle;
-		break;
-	default:
-		script_assert(false);
-		break;
-	}
-}
-
-static void
-RequirePlayerToStop(int32 command, CPlayerInfo *pPlayerInfo, bool &result, bool &decided)
-{
-	switch (command) {
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_2D:
-		if (!CTheScripts::IsPlayerStopped(pPlayerInfo)) {
-			result = false;
-			decided = true;
-		}
-		break;
-	default:
-		break;
-	}
-}
+#include "Script5AreaChecks.h"
 
 void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 {
@@ -141,72 +76,6 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
 	else
 		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
-}
-
-static void
-CheckIfPlayerInAngledAreaIs3D(int32 command, bool &b3D)
-{
-	switch (command) {
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_3D:
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_IN_CAR_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_3D:
-		b3D = true;
-		break;
-	default:
-		b3D = false;
-		break;
-	}
-}
-
-static void
-JudgePlayerInAngledAreaCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
-{
-	switch (command) {
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_2D:
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_3D:
-		result = true;
-		break;
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_2D:
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D:
-		result = !pPlayerInfo->m_pPed->bInVehicle;
-		break;
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_IN_CAR_2D:
-	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_IN_CAR_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_3D:
-		result = pPlayerInfo->m_pPed->bInVehicle;
-		break;
-	default:
-		script_assert(false);
-		break;
-	}
-}
-
-static void
-RequirePlayerInAngledAreaToStop(int32 command, CPlayerInfo *pPlayerInfo, bool &result, bool &decided)
-{
-	switch (command) {
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_2D:
-		if (!CTheScripts::IsPlayerStopped(pPlayerInfo)) {
-			result = false;
-			decided = true;
-		}
-		break;
-	default:
-		break;
-	}
 }
 
 void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
@@ -286,72 +155,6 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY);
 }
 
-static void
-CheckIfCharInAreaIs3D(int32 command, bool &b3D)
-{
-	switch (command) {
-	case COMMAND_IS_CHAR_IN_AREA_3D:
-	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D:
-		b3D = true;
-		break;
-	default:
-		b3D = false;
-		break;
-	}
-}
-
-static void
-JudgeCharInAreaCommand(int32 command, CPed *pPed, bool &result)
-{
-	switch (command) {
-	case COMMAND_IS_CHAR_IN_AREA_2D:
-	case COMMAND_IS_CHAR_IN_AREA_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_2D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_3D:
-		result = true;
-		break;
-	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
-		result = !pPed->bInVehicle;
-		break;
-	case COMMAND_IS_CHAR_IN_AREA_IN_CAR_2D:
-	case COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D:
-		result = pPed->bInVehicle;
-		break;
-	default:
-		script_assert(false);
-		break;
-	}
-}
-
-static void
-RequireCharToStop(int32 command, CPed *pPed, bool &result, bool &decided)
-{
-	switch (command) {
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_2D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D:
-		if (!CTheScripts::IsPedStopped(pPed)) {
-			result = false;
-			decided = true;
-		}
-		break;
-	default:
-		break;
-	}
-}
-
 void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -420,52 +223,6 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
 	else
 		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
-}
-
-static void
-CheckIfCarInAreaIs3D(int32 command, bool &b3D)
-{
-	switch (command) {
-	case COMMAND_IS_CAR_IN_AREA_3D:
-	case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
-		b3D = true;
-		break;
-	default:
-		b3D = false;
-		break;
-	}
-}
-
-static void
-JudgeCarInAreaCommand(int32 command, bool &result)
-{
-	switch (command) {
-	case COMMAND_IS_CAR_IN_AREA_2D:
-	case COMMAND_IS_CAR_IN_AREA_3D:
-	case COMMAND_IS_CAR_STOPPED_IN_AREA_2D:
-	case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
-		result = true;
-		break;
-	default:
-		script_assert(false);
-		break;
-	}
-}
-
-static void
-RequireCarToStop(int32 command, CVehicle *pVehicle, bool &result, bool &decided)
-{
-	switch (command) {
-	case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
-	case COMMAND_IS_CAR_STOPPED_IN_AREA_2D:
-		if (!CTheScripts::IsVehicleStopped(pVehicle)) {
-			result = false;
-			decided = true;
-		}
-		break;
-	default:
-		break;
-	}
 }
 
 void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)

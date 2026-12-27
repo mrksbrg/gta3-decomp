@@ -112,3 +112,5 @@ src/control/CarCtrlWeaveAngle.cpp,src/control/CarCtrlWeave.cpp,778f8ba0a5
 src/control/CarCtrlSteerMission.cpp,src/control/CarCtrlSteer.cpp,9cb0138fff
 src/core/WantedCrimes.cpp,src/core/Wanted.cpp,eed7cdb72a
 src/core/ControllerSettingsFile.cpp,src/core/ControllerConfig.cpp,57fe6ffc39
+src/control/Script5AreaChecks.cpp,src/control/Script5Area.cpp,3bd0a92f0d
+src/control/Script5AreaChecks.h,src/control/Script5Area.cpp,3bd0a92f0d
