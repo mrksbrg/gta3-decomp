@@ -88,16 +88,22 @@ FindFreeBuildingSwap(int &i, bool &found)
 	}
 }
 
-void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, int32 new_model)
+static void
+FindBuildingSwap(CBuilding *pBuilding, int &i, bool &found)
 {
-	int i = 0;
-	bool found = false;
 	while (i < MAX_NUM_BUILDING_SWAPS && !found) {
-		if (BuildingSwapArray[i].m_pBuilding == pBuilding)
+		if (CTheScripts::BuildingSwapArray[i].m_pBuilding == pBuilding)
 			found = true;
 		else
 			i++;
 	}
+}
+
+void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, int32 new_model)
+{
+	int i = 0;
+	bool found = false;
+	FindBuildingSwap(pBuilding, i, found);
 	if (found) {
 		if (BuildingSwapArray[i].m_nOldModel == new_model) {
 			BuildingSwapArray[i].m_pBuilding = nil;
