@@ -244,6 +244,16 @@ QueueOtherStereoSide(cAudioManager *audio, CWeapon *weapon, int16 event, uint8 &
 	audio->AddSampleToRequestedQueue();
 }
 
+static void
+QueueFirstSide(cAudioManager *audio, bool8 &stereo)
+{
+	if (stereo) {
+		PanStereoSoundIfNear(audio, stereo);
+	}
+	audio->m_sQueueSample.m_bReverb = TRUE;
+	audio->AddSampleToRequestedQueue();
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -730,11 +740,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		if (!(m_sQueueSample.m_nVolume > 0))
 			continue;
 
-		if (stereo) {
-			PanStereoSoundIfNear(this, stereo);
-		}
-		m_sQueueSample.m_bReverb = TRUE;
-		AddSampleToRequestedQueue();
+		QueueFirstSide(this, stereo);
 		if (!stereo)
 			continue;
 
