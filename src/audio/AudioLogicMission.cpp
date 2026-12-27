@@ -347,6 +347,16 @@ UpdateMissionAudio(cAudioManager *audio, uint8 &nCheckPlayingDelay)
 	}
 }
 
+static void
+StartAudioOnItsChannel(cAudioManager *audio)
+{
+	if (audio->MissionScriptAudioUsesPoliceChannel(audio->m_nMissionAudioSampleIndex))
+		audio->SetMissionScriptPoliceAudio(audio->m_nMissionAudioSampleIndex);
+	else {
+		StartMissionAudio(audio);
+	}
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -409,11 +419,7 @@ cAudioManager::ProcessMissionAudio()
 			}
 			switch (m_nMissionAudioPlayStatus) {
 			case PLAY_STATUS_STOPPED:
-				if (MissionScriptAudioUsesPoliceChannel(m_nMissionAudioSampleIndex))
-					SetMissionScriptPoliceAudio(m_nMissionAudioSampleIndex);
-				else {
-					StartMissionAudio(this);
-				}
+				StartAudioOnItsChannel(this);
 				m_nMissionAudioPlayStatus = PLAY_STATUS_PLAYING;
 				nCheckPlayingDelay = 30;
 				break;
