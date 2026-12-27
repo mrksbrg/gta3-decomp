@@ -94,6 +94,43 @@ class InARound(unittest.TestCase):
             self.assertIn("is not in the played build", unproven.judge([FILE], "a", "b")[0][0])
 
 
+class OlderMap(unittest.TestCase):
+    """A step made before its lane had the newest map starts from the map before that one."""
+    def test_start_of(self):
+        maps = {None: ("new", {"a": 1}, {"a": 2}), replayed.BEFORE: ("old", {"b": 1}, {"b": 2})}
+        for inside, start in (({"new", "old"}, "new"), ({"new"}, "new"), ({"old"}, "old"), ((), replayed.tested.SOURCE)):
+            replayed.start_of.cache_clear()
+            self.addCleanup(replayed.start_of.cache_clear)
+            with mock.patch.object(replayed, "newer", lambda paths=None: maps[paths]), mock.patch.object(guard, "git", lambda *a: "" if a[2] in inside else None):
+                self.assertEqual(start, replayed.start_of("tip"))
+                self.assertIn(replayed.map_of(start)[0], (start, "old"))
+
+    def test_the_three_files_belong_together(self):
+        commit, files, regions = replayed.newer(replayed.BEFORE)
+        self.assertTrue(commit and commit != replayed.newer()[0] and files and regions and replayed.ways.load(commit))
+
+
+class TwoHalves(unittest.TestCase):
+    """gate.both_ways: runs execute every line, and the code is the same with the helper put back"""
+    def go(self, lines, back, recipe="P"):
+        import putback
+        asked = []
+
+        def by_lines(c, warned=True):
+            asked.append(warned)
+            return lines
+        with mock.patch.object(identical, "message", lambda c: "x\n\nRecipe: %s\n" % recipe), mock.patch.object(gate, "by_lines", by_lines), mock.patch.object(identical, "Compiler", mock.MagicMock()), \
+                mock.patch.object(putback, "check", mock.MagicMock(side_effect=None if back else identical.Refused("x"), return_value=back)):
+            out = gate.both_ways("c")
+        self.assertNotIn(True, asked)
+        return out
+
+    def test_it(self):
+        self.assertEqual("lines, and put back", self.go("lines", "put back"))
+        for bad in ((None, "put back"), ("lines", None), ("lines", "put back", "M"), ("lines", "put back", "C")):
+            self.assertIsNone(self.go(*bad), bad)
+
+
 class Collective(unittest.TestCase):
     """The old PS2 version has this file, and the Windows compiler can be told to."""
     OLD = "#ifdef GTA_SCRIPT_COLLECTIVE\nint gTotal;\nint Load(int a, int b)\n{\n\tif(a > 1 && b > 2)\n\t\tgTotal += a - b;\n\treturn gTotal;\n}\n#endif\n"

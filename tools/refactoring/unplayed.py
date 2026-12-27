@@ -47,7 +47,7 @@ def measured(tip):
     import replayed
     import tested
     start = replayed.start_of(tip)
-    return start, replayed.coverage()[1] if start == tested.SOURCE else replayed.newer()[2]
+    return start, replayed.coverage()[1] if start == tested.SOURCE else replayed.map_of(start)[2]
 
 
 def missing(rel, names, home, text, regions):
