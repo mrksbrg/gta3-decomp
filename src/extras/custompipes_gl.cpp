@@ -700,6 +700,12 @@ AtomicFullyTransparent(RpAtomic *atomic, int pass, int fadeAlpha)
 	numBlendInsts[pass]++;
 }
 
+static bool
+IsDrawnInFirstPass(rw::gl3::InstanceData *inst, rw::Material *m, BuildingInst *building)
+{
+	return !inst->vertexAlpha && m->color.alpha == 255 && !IsTextureTransparent(m->texture) && building->fadeAlpha == 255;
+}
+
 void
 RenderBlendPass(int pass)
 {
@@ -728,7 +734,7 @@ RenderBlendPass(int pass)
 		InstanceData *inst = building->instHeader->inst;
 		for(rw::uint32 j = 0; j < building->instHeader->numMeshes; j++, inst++){
 			Material *m = inst->material;
-			if(!inst->vertexAlpha && m->color.alpha == 255 && !IsTextureTransparent(m->texture) && building->fadeAlpha == 255)
+			if(IsDrawnInFirstPass(inst, m, building))
 				continue;	// already done this one
 
 			rw::RGBA color = m->color;
