@@ -250,16 +250,22 @@ TurnWithCamOutOfGarage(CCamera *camera)
 }
 
 static void
+TurnIfDoorIsFar(CVehicle *vehicle, int door, float offset, float &betaOffset)
+{
+	if(vehicle->IsUpsideDown()){
+		if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)	// BUG: game checks LF twice
+			betaOffset = offset;
+	}else{
+		if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+			betaOffset = offset;
+	}
+}
+
+static void
 FindBetaOffsetFromBehind(CCamera *camera, int door, float &betaOffset)
 {
 	if(((CPed*)camera->pTargetEntity)->m_carInObjective){
-		if(((CPed*)camera->pTargetEntity)->m_carInObjective->IsUpsideDown()){
-			if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-				betaOffset = -DEGTORAD(95.0f);
-		}else{
-			if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-				betaOffset = -DEGTORAD(95.0f);
-		}
+		TurnIfDoorIsFar(((CPed*)camera->pTargetEntity)->m_carInObjective, door, -DEGTORAD(95.0f), betaOffset);
 	}
 }
 
@@ -328,13 +334,7 @@ FollowPed(CCamera *camera)
 static void
 FindBetaOffsetToEnterFromFront(CCamera *camera, int door, float &betaOffset)
 {
-	if(((CVehicle*)camera->pTargetEntity)->IsUpsideDown()){
-		if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)	// BUG: game checks LF twice
-			betaOffset = -DEGTORAD(57.0f);
-	}else{
-		if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-			betaOffset = -DEGTORAD(57.0f);
-	}
+	TurnIfDoorIsFar((CVehicle*)camera->pTargetEntity, door, -DEGTORAD(57.0f), betaOffset);
 }
 
 static void
