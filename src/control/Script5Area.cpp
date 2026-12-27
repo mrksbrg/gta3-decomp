@@ -386,10 +386,9 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
 }
 
-void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
+static void
+CheckIfCarInAreaIs3D(int32 command, bool &b3D)
 {
-	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_CAR_IN_AREA_3D:
 	case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
@@ -399,6 +398,13 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+}
+
+void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float infX, infY, infZ, supX, supY, supZ;
+	CheckIfCarInAreaIs3D(command, b3D);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);
