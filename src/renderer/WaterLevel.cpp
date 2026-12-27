@@ -360,10 +360,16 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 	return true;
 }
 
+static bool
+IsWestTileConnected(bool (*isConnected)[MAX_SMALL_SECTORS], int32 x, int32 y)
+{
+	return x > 0 && isConnected[x - 1][y];
+}
+
 static void
 ConnectTile(bool (*isConnected)[MAX_SMALL_SECTORS], int32 x, int32 y, bool &keepGoing)
 {
-	if (x > 0 && isConnected[x - 1][y])
+	if (IsWestTileConnected(isConnected, x, y))
 	{
 		isConnected[x][y] = true;
 		keepGoing = true;
