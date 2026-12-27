@@ -356,6 +356,23 @@ StoreCarsOfHideOut(CGarage *garage)
 	}
 }
 
+static bool
+RestoreCarsOfHideOut(CGarage *garage)
+{
+#ifdef FIX_BUGS
+	bool bCreatedAllCars = false;
+#else
+	bool bCreatedAllCars;
+#endif
+	switch (garage->m_eGarageType) {
+	case GARAGE_HIDEOUT_ONE:   bCreatedAllCars = garage->RestoreCarsForThisHideout(CGarages::aCarsInSafeHouse1); break;
+	case GARAGE_HIDEOUT_TWO:   bCreatedAllCars = garage->RestoreCarsForThisHideout(CGarages::aCarsInSafeHouse2); break;
+	case GARAGE_HIDEOUT_THREE: bCreatedAllCars = garage->RestoreCarsForThisHideout(CGarages::aCarsInSafeHouse3); break;
+	default: break;
+	}
+	return bCreatedAllCars;
+}
+
 void CGarage::UpdateHideOutGarage()
 {
 	switch (m_eGarageState) {
@@ -405,17 +422,7 @@ void CGarage::UpdateHideOutGarage()
 				}
 			}
 			else {
-#ifdef FIX_BUGS
-				bool bCreatedAllCars = false;
-#else
-				bool bCreatedAllCars;
-#endif
-				switch (m_eGarageType) {
-				case GARAGE_HIDEOUT_ONE:   bCreatedAllCars = RestoreCarsForThisHideout(CGarages::aCarsInSafeHouse1); break;
-				case GARAGE_HIDEOUT_TWO:   bCreatedAllCars = RestoreCarsForThisHideout(CGarages::aCarsInSafeHouse2); break;
-				case GARAGE_HIDEOUT_THREE: bCreatedAllCars = RestoreCarsForThisHideout(CGarages::aCarsInSafeHouse3); break;
-				default: break;
-				}
+				bool bCreatedAllCars = RestoreCarsOfHideOut(this);
 				if (bCreatedAllCars)
 					m_eGarageState = GS_OPENING;
 			}
