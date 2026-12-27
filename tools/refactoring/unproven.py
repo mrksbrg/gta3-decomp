@@ -56,6 +56,9 @@ READ = "Read-by-eye: "
 RECIPES = set("EPGDCMSAT")  # T exists only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
+ELSEWHERE = {  # files that the Windows build does not hold: what the guide says about them
+    "src/skel/glfw/glfw.cpp": "`glfw.cpp` is not part of the Windows build. It compiles and links on macOS (full build of 4e47a6ee2, Release, "
+                              "macosx-arm64-librw_gl3_glfw-oal), but nobody has played with it: play these on a Mac."}
 FOUND = os.path.join(DOCS, "not-proven-found.csv")  # commit,why: steps of which only a round could tell that nothing proves them
 REPLAYED = os.path.join(DOCS, "not-proven-replayed.csv")  # commit,date: steps that newer runs execute line by line, as replayed.py asks
 COLUMNS = "risk,commit,date,lane,recipe,file,functions,lines,without_a_run,reach,why,read_by_eye,undo".split(",")
@@ -360,6 +363,7 @@ def guide(rows, known, parents=None):
     worst = lambda x: (-max(int(r["risk"]) for _, r in x[1]), -sum(int(r["risk"]) for _, r in x[1]), x[0])  # noqa: E731
     for n, ((name, what), found) in enumerate(sorted(by.items(), key=worst), 1):
         out += ["## %d. %s" % (n, name), "", what, ""]
+        out += [x for f in sorted({f for f, _ in found} & set(ELSEWHERE)) for x in (ELSEWHERE[f], "")]
         for f, r in sorted(found, key=lambda x: -int(x[1]["risk"])):
             out.append("- risk %s: %s in `%s`, %s%s" % (r["risk"], ", ".join("`%s`" % x for x in r["functions"].split()[:4]) or "no function", os.path.basename(f), r["commit"][:10],
                                                         ", compared only by eye" if r["read_by_eye"] else ""))

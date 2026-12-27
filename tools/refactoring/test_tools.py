@@ -2807,7 +2807,8 @@ class MovedWarnings(unittest.TestCase):
 
     def test_the_line_of_a_warning(self):
         said = "  F:\\x\\src\\core\\re3.cpp(12,3): warning C4267: 'x' [F:\\x\\build\\re3.vcxproj]\n"
-        with mock.patch.object(machine, "said_by", lambda cmd, cwd: (0, (said * 2).splitlines())), mock.patch.object(machine.os.path, "exists", lambda p: True):
+        with mock.patch.object(machine, "said_by", lambda cmd, cwd: (0, (said * 2).splitlines())), mock.patch.object(machine.os.path, "exists", lambda p: True), \
+                mock.patch.object(machine, "mixed_harness", lambda tree: ""):
             self.assertEqual(machine.build("x")[2], ["src/core/re3.cpp C4267: 'x'"])
         self.assertEqual(machine.SAID, [("src/core/re3.cpp C4267: 'x'", 12)])
 

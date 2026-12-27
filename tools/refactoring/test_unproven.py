@@ -154,6 +154,11 @@ class TheList(Repository):
         self.assertIn(worse[:10], text)
         self.assertEqual(3, len(open(unproven.LIST, encoding="utf-8").read().strip().split("\n")))
 
+    def test_a_file_that_windows_does_not_build(self):
+        row = dict(dict.fromkeys(unproven.COLUMNS, ""), risk=3, functions="WinMain", commit="1" * 40)
+        texts = [unproven.guide([dict(row, file=f), dict(row, file=f)], unproven.places(), {}) for f in ("src/skel/glfw/glfw.cpp", "src/skel/win/win.cpp")]
+        self.assertEqual([1, 0], [t.count("play these on a Mac") for t in texts])
+
     def test_nothing_at_the_moment(self):
         self.assertEqual([], unproven.write(["HEAD"]))
         self.assertIn("Nothing at the moment", open(unproven.GUIDE, encoding="utf-8").read())
