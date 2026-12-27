@@ -28,15 +28,6 @@ extern float _fEffectsLevel;
 
 #ifdef EXTERNAL_3D_SOUND
 static float
-GetReverbRatioOfHeight(float normz)
-{
-	if ( normz == 0.0f )
-		return 0.3f;
-	else
-		return 0.5f;
-}
-
-static float
 GetReverbRatio(float normx, float normy, float normz)
 {
 	float fRatio;
@@ -45,7 +36,10 @@ GetReverbRatio(float normx, float normy, float normz)
 	{
 		if ( normx == 0.0f )
 		{
-			fRatio = GetReverbRatioOfHeight(normz);
+			if ( normz == 0.0f )
+				fRatio = 0.3f;
+			else
+				fRatio = 0.5f;
 		}
 		else
 		{
@@ -56,7 +50,10 @@ GetReverbRatio(float normx, float normy, float normz)
 	{
 		if ( normx == 0.0f )
 		{
-			fRatio = GetReverbRatioOfHeight(normz);
+			if ( normz == 0.0f )
+				fRatio = 0.3f;
+			else
+				fRatio = 0.5f;
 		}
 		else
 		{
