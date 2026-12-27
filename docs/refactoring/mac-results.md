@@ -1,3 +1,11 @@
+**Leave `Garages.cpp` alone:** lane lap2 makes that series. The other parts of it (`GaragesDoors.cpp` and so on) stay yours. (2026-12-27 05:45)
+
+**The calls of the line and marker functions in `Debug.cpp` and `PathDisplay.cpp` are yours to change,** only the calls; lane lap2 leaves them alone.
+
+**`CameraControl.cpp` and `CarUpdate.cpp` can be split now** (campaign/win-01 7d710869a, playbook, Recipe S, "A big function whose `static` helpers would fill the file"): the helpers move to a new file and lose their `static`, and the split's new header declares them. Tried on your tip e31421327: 42 helpers of `CamControl` with only `IsAimingInFirstPerson` staying, 4.42 to 5.30; 36 of `ProcessControl` with `ShakePad` and `FindTraction` staying, 4.90 to 5.41, the two structs in the header and the two vectors in the original. The compiled code is the same. On a Mac that comparison is left pending for a round.
+
+**The seven drafts of campaign/mac-try-294**, compared with `GTA_SCRIPT_COLLECTIVE`: the same code for 4867b6089, 809c28c35, fa1c81c06, 224c6c7e8, 30968c086 and f1a3d49df. Not for 08bcd3c55 (`IsWithinDistance2D` takes a `CVector2D`): no game can reach it, so it stays out, and the file ends at 4.99.
+
 # Results of the Windows checks of lane mac
 
 **Leave `SwitchRoadsOnInArea` in `Script2Commands400.cpp` alone until pull request 39 is in master.** The joined version is made on the Windows side. (2026-12-27 02:20)
@@ -111,6 +119,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-27 05:42 PASSED: campaign/win-34 at 49aa58a93e and campaign/lap2-28 at 059f8d714d, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f3f016d4ac6669593567b91c5bc9445fdd885ede
 - 2026-12-27 01:55 PASSED: campaign/mac-05 at b3c0a70c89 and campaign/lap2-27 at 02993bcfe3, merged together with master d57cc003b7, 181 of 181, the merged src/ is tree 9f6a6e00ebc5964a6928976655e998b8461a20d3
 - 2026-12-26 19:36 PASSED: campaign/mac-05 at d4260dfec8 and campaign/lap2-25 at ad5f3fc364, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 41ffde2cf2d74f2a2bf9d1f37b5b8716337a8ee3. This replaces the lines of 19:29 and 19:02 below
 - 2026-12-26 19:36 NOT PROVEN: 5c61ebb6c3 refactor(WaterLevel): simplify CWaterLevel::Initialise promised identical code and does not have it. It passes every check of a step that nothing proves, with nothing to read by eye, so it stays, and is on that list now (`not-proven-found.csv`): 7 of 7 lines executed by no known run. Do not undo it
@@ -1723,3 +1732,121 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `c4a3463a64506bad9e7e6fc9eea36a3f0b24e30b` | refactor(sampman_oal): simplify cSampleManager::StartStreamedFile | identical code | passed |
 | `fb6b748a78f5d0269f65435e7d05842f7fa85917` | refactor(Script5): simplify CTheScripts::LoadAllScripts | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b3c0a70c8913d21cebd476085e16ac222191b3ed` | 108 commits | all 181 runs, merged with 02993bcfe3 | passed |
+| `3a1165e88250541fb97377e5c794f88310c0cf14` | refactor(ParticleAdd): simplify CParticle::AddParticle | not identical, but MustSkipSmokeOrDust put back, with /Ob1, not the played build: 0 of 1 files differ after preprocessing, 0 functions probed; src/renderer/ParticleAdd.cpp: the same with 1 other settings of PC_PARTICLE | passed, if its replay does |
+| `99f5b27d7ecd6fadabaf6d9725de06ce5ee9d6d8` | refactor(Text): simplify CText::GetUpperCase | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `cde6c3d1bc81af496e4e7f0113ea9a408fb7dce2` | refactor(Restart): simplify CRestart::FindClosestPoliceRestartPoint | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d2a89fc9175f05798de3cf630ae210cbf54dd4af` | refactor(GaragesSave): simplify CGarage::RestoreCarsForThisHideout | not identical, but RestoreStoredCars put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `5681c66bc77f9005f67ed854c62238496175caf5` | refactor(AudioLogicWorld): simplify cAudioManager::ProcessBridgeOneShots | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `02495ab6e496ebba71dfe7e21f1a407063002e66` | refactor(CranePickUp): simplify CCrane::DoesCranePickUpThisCarType | not identical, but IsWantedByMilitaryCrane put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/vehicles/CranePickUp.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
+| `41275b3bd2587d920e46d91a470f0bee3e17c0e8` | refactor(GenericGameStorage): simplify CheckDataNotCorrupt | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `49a853dd2e7488c8627649b20d4ed95be33f361b` | refactor(CollisionVertical): simplify CCollision::ProcessVerticalLine | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `0dcc842ce4097f601f5d3c11935ba5a64640af30` | refactor(CraneUpdate): simplify CCrane::Update | not identical, but ReachForCarOrGiveUp put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `13597bf2dac45386114bdee207ed0c46c8a1e195` | refactor(ScriptCommands0): simplify CRunningScript::ProcessCommands0To99 | not identical, but PassArgumentToNewScript put back, with /Od /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/ScriptCommands0.cpp: the same with 1 other settings of MISSION_REPLAY | passed, if its replay does |
+| `82d47667d61f04b60d7657c5908fbe06e8b5ebb8` | refactor(TexRead): simplify CreateTxdImageForVideoCard | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `89ffd9c6d86c6b0a55c532e7d68de2100a551020` | refactor(WaterLevel): simplify CWaterLevel::RemoveIsolatedWater | not identical, but ClearConnectedBlocks put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `51c404f644faca46a6410559fbf2f564081895ec` | refactor(AudioLogicVehicle): simplify cAudioManager::ProcessSpecial | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3cdf5438e97cfe4f9d4f89c38c02f2544de53f25` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e236b24202205b009b1d24f9239c7dc3f8badeb2` | refactor(CollisionTestLine): simplify CCollision::TestLineOfSight | not identical, but TestLineAgainstParts put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/collision/CollisionTestLine.cpp: the same with 3 other settings of FIX_BUGS, VU_COLLISION | passed, if its replay does |
+| `9a010ae106073bb8da2c253b57549d6cd40a30fd` | refactor(RendererVisibility): simplify CRenderer::SetupEntityVisibility | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `26d2e0a15824716c5d700d4a7b4f24f7314c1e6d` | refactor(CranePickUp): simplify CCrane::DoesCranePickUpThisCarType | not identical, but IsCarForCrusher put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/vehicles/CranePickUp.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
+| `6d046c53d115061aa4b9c1e5597144c27521b106` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject | not identical, but CanHearScriptObject put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `4ab8f6e6ee8d756ec1ec78094b25a21b9cc752e1` | refactor(SampleBanks): simplify cSampleManager::LoadPedComment | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3e63e4400cf0c1f3b7978275599cad3f70798cce` | refactor(GenericGameStorage): simplify GenericLoad | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d604fd057b14a1899e6f7a113973a90ee57c4314` | refactor(Text): simplify UnicodeToAsciiForSaveLoad | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `652ff122f511feeff9faa1b67d523bff7afdb477` | refactor(Text): simplify UnicodeToAsciiForMemoryCard | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `01d60b9faeffdeaa98861635193ca3bcc765e192` | refactor(ScriptCommands200): simplify StoreVehiclePlayerIsIn | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ae72dcd65e4ca81e8f5ce56486da31cc46635ddd` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `1f96404025fc7f0e0632fafd99909d58fb447f8f` | refactor(CameraControl): simplify CCamera::CamControl | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9d1dba36435d014b23f07e437cea919bbe9ead33` | refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName | not identical, but FindStationToShow put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/audio/RadioDisplay.cpp: the same with 7 other settings of FIX_BUGS, RADIO_OFF_TEXT, RADIO_SCROLL_TO_PREV_STATION | passed, if its replay does |
+| `8789a411a9f9dbd0b6c2067de913f52fb498342f` | refactor(ParticleAdd): simplify CParticle::AddParticle | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8683b64ee8a5a4af9ec490dfc10c4c3f9497e218` | refactor(GenericGameStorage): simplify GenericSave | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `41025116c3ab5ff5d8f06f3445992a65787a4f8f` | refactor(stream): simplify CStream::Open | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d26655137e38689d002fe4e6fd5128ee59ac886e` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `fbbd234d4d81ff90c67ef7997a107352adb933d4` | refactor(CollisionTestLine): simplify CrossesSideOfBox | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `254dacb9cd2976059d46156333bbc1ef40a8484d` | refactor(PolRadio): simplify cAudioManager::PlaySuspectLastSeen | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `cdfa2c989a4e0bc8c585af55f1617058be9ee86f` | refactor(AudioLogicAircraft): simplify cAudioManager::ProcessJumbo | not identical, but ProcessJumboOnApproach put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `055b9546d484613152fd481b91db8485abb2fc97` | refactor(AudioLogicAircraft): simplify cAudioManager::ProcessJumbo | not identical, but ProcessJumboBeforeTakeOff put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `623792df1e00d88ec42027b2cb8c37234246e1d7` | refactor(RendererVisibility): simplify CRenderer::SetupEntityVisibility | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `16e332f9d26c2df7333c294d3daca14ed7375696` | refactor(Script): simplify CTheScripts::Process | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d0ce4f32f591bbcdd5a862e8b4abc5209f4f8e7a` | refactor(PolRadio): simplify cAudioManager::SetupCrimeReport | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d0d1c49f8dff1ce0f36971b3635c9b87a8d2f579` | refactor(sampman_oal): simplify cSampleManager::StartStreamedFile | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `17b034f9e16b6a5ff9f20aac6fb834d2ed778b5e` | refactor(GenericGameStorage): simplify GenericSave | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `cfff5b5574a5ffa2545e7abcd9c51c4582342589` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8c58cf509419ba6eaf31f767cdd68d8b38fe013c` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5a1a2b2fc2e74011a266e9e664a37cbd4743c584` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8dc4d05aaa293656b612f61f9aef2871f64f0249` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5d865b45fdcb6bacf4edb80936630a88fc490a0b` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f9b2797302fcfde12a75199f308742681b2b9f0d` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d3792988f3a7f04204163c7605e0a7b14fdc7661` | refactor(Text): simplify CText::GetUpperCase | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f402f495cb198f6fd339d0bf8f6a3c8a2bcbbc77` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `efb9a1d8c503439044493b8b06fd7289711e9db4` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5629e409ef6e3610c3dd0537c849c735abba64fa` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3fc341c2646ce4c54e667bcbdfc0c14520bd43c9` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `424fca69fea4c7cf50f5f4e05f197fb9ddc423f0` | refactor(AudioLogicVehicleEngine): simplify cAudioManager::ProcessPlayersVehicleEngine | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ba9348a20c0e10b1890a1719f984470dabb3390d` | refactor(AudioLogicVehicleEngine): simplify cAudioManager::ProcessPlayersVehicleEngine | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `0d8b8f590ef029f1517fb8a81291338c18b77fe3` | refactor(AudioLogicVehicleEngine): simplify cAudioManager::ProcessPlayersVehicleEngine | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e1058eb56e09ef9985536082804285a2afa623b6` | refactor(MBlur): simplify CMBlur::CreateImmediateModeData | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `1794b840311af00e469b8e3c5d3e993dd4faa533` | refactor(AudioLogicPedTalkDistrict): simplify cAudioManager::GetBlackProjectMaleTalkSfx | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `96ad3781820b97af6c3140ced93f036ec1097d22` | refactor(AudioLogicPedTalkSpecial): simplify cAudioManager::GetBomberTalkSfx | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `86e283dd395253dc0f68cfe5919b7e67872877bb` | refactor(AudioLogicPedTalkGang): simplify cAudioManager::GetHoodTalkSfx | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a363c79628637d1bb35c12f193829469c187f438` | refactor(AudioLogicPedTalkGang): simplify cAudioManager::GetBlackCriminalTalkSfx | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ca1602b61fda546c06ce5b7e704d3877010c1b52` | refactor(RendererEntity): simplify IsBuildingSwitchedOff | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8498849a32cfe8eb0e44d44b4e640fb8e92c93f3` | refactor(RendererEntity): simplify IsObjectOrVehicleSwitchedOff | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e16d13c0d63def089d9a2156380ca964662f9132` | refactor(CameraControl): simplify UpdateFirstPersonMode | not identical, but IsFirstPersonAllowed put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/core/CameraControl.cpp: the same with 1 other settings of FREE_CAM | passed, if its replay does |
+| `bb2a6b75646b00607ca8014c71a1dba629c1dab7` | refactor(CameraControl): simplify CCamera::CamControl | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d777e254fc19da7d1e4af8ea1ce9fb0e9f843b28` | refactor(CraneUpdate): simplify CCrane::Update | not identical, but LookForCarWhenReady put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `470346717d45457b655528faef912862c1477958` | refactor(CraneUpdate): simplify CCrane::Update | not identical, but ProcessState put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `ab63c721df273c27c4008b84fc57b8bc02d54a86` | refactor(RendererVisibility): simplify CRenderer::SetupEntityVisibility | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ce76c1e02bf6a387e7d947cb6cabf43d3527bc19` | refactor(RendererVisibility): simplify SetupMissingEntity | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `6968e8887df57006cdf5b1a075263f95b1d93186` | refactor(ParticleAdd): simplify CParticle::AddParticle | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `fba6650ab1a6abc927330cab65432c155b17bfd7` | refactor(FrameUpdate): simplify FrameUpdateCallBackWithVelocityExtractionSkinned | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a34a5b1312db180ebc32d885d072602807b853ed` | refactor(TexRead): simplify CreateTxdImageForVideoCard | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `03d682cb9b43368c97ade6c65fa78c4d6663b8a4` | refactor(TexRead): simplify CreateTxdImageForVideoCard | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `6f936e3edd2d1b264d9aa21bdb5d7dfd94c1b46e` | refactor(Script5Collective): simplify CTheScripts::AddPedsInAreaToCollective | identical code | passed |
+| `4e20c1ea2506d104ca51372712f7a6f19caf4413` | refactor(sampman_oal): simplify cSampleManager::StartStreamedFile | identical code | passed |
+| `74fe809f32e60fcad72be060ac9d81204d5e8d72` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `df9bd7b564925eecfb9d299b964db1a76b7a758c` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `4eeda8fe2868a9fa24f27f85c97151554ffaceb3` | refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessShopScriptObject | identical code | passed |
+| `c50ab62ea83210ba4417ec34154c0ef0f6be6a69` | refactor(Script5Collective): simplify CTheScripts::AddPedsInAreaToCollective | identical code | passed |
+| `1998a4f24ac896ef688116dc8859a6e5a13cfc08` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `2f43ae431a53c7fcac036998eb6bcabe3654d0d2` | refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699 | identical code | passed |
+| `2801244ff7df067a98f523a99e7f4f621ba63a79` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `72d7eae848195bd5ae53d5c4c4b70f4ce6025594` | refactor(Script5Collective): simplify CRunningScript::LocateCollectivePlayerCommand | identical code | passed |
+| `a8b190bd1d749e1c62d020b639817d8680875937` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCarCommand | identical code | passed |
+| `97bc5d8a4a7e1218778f211f6284023fa0df6f50` | refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699 | identical code | passed |
+| `3255dd6ba8361b00111ac41940cd36fe256de0c6` | refactor(AudioActive): simplify cAudioManager::ProcessActiveQueues | identical code | passed |
+| `4c054b24ce40b9379bf09a1112018002e3f4fbeb` | refactor(RadioStation): simplify cMusicManager::GetRadioInCar | identical code | passed |
+| `a0bda3a052615634949e19c0ac083b7f37e72ff0` | refactor(PolRadio): simplify cAudioManager::ReportCrime | identical code | passed |
+| `70848665c5a6c025dfd4f86268df07f5deacdb05` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `d4cf4da84667facd590815998c17aaba94ac124c` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `53a5898d0522901ebd6b5e7c97644068407e3394` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `c05feee1b41dcd2a74119cb3bc4055a46aba580f` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `333bd6b075499ad249a1c442a9d332f3707168c6` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `649e7bbee5e466dd176de240f94a550ef8379f9c` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `398503a73d91c77d602dd9869a60d5d3b0df58da` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `8cede13131081dac6b815da3d613db22726809e5` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `514fa447294d7021209637faad347e7620c19c4d` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `33a178fdd8e9a88aab63ae7229eec9b4102d10f1` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `d267e562867f4d3a7b39f74a128ce715c56eaf89` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `01f6f5d93da3950edc97381cc49e0308ee0ce790` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `376ce111b6810254530365121556f3f5608693f0` | refactor(SampleManagerStart): simplify _FindMP3s | identical code | passed |
+| `d5d53787dca0e1af3bda1867485c46634eb11376` | refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName | identical code | passed |
+| `cc8b66d41f09ffaff342f83a18d4d25d18b80e16` | refactor(CraneUpdate): simplify CCrane::Update | identical code | passed |
+| `d7fb2665c2ec5780a792c10fdda912fb785db62c` | refactor(CraneUpdate): simplify CCrane::Update | identical code | passed |
+| `688ae1eda8475ffb74b6800d39c7b2ed1443c582` | refactor(CraneUpdate): simplify CCrane::Update | identical code | passed |
+| `40e8988bdf0b0cce2beca486db8339418bdb5076` | refactor(ParticleRender): simplify RenderParticleSystem | identical code | passed |
+| `8b19325ce161369d55b4b579023b30fd95862308` | refactor(Script): simplify UpdateMissionRetry | identical code | passed |
+| `af2994aeae1cf41bdfd63e4bfa916afccd99d317` | refactor(GenericGameStorage): simplify WritePadding | identical code | passed |
+| `de26463320c32f3ef6472311c74fe3c21e943917` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand | identical code | passed |
+| `87222e70865bf39daf2aa6b0dbb1907cfd763626` | refactor(Script3Commands700): simplify IsRandomPedFree | identical code | passed |
+| `7b828e09af4009a21e4a2aa325c5e0c6fdc22905` | refactor(WaterLevel): simplify ConnectNeighbours | identical code | passed |
+| `befc4b861b4f0d15a92d87b0b313d09948024fcc` | refactor(Script5Collective): simplify CRunningScript::CollectiveInAreaCheckCommand | identical code | passed |
+| `c08fa3590e7e73ce80a36887bedd9bd406a24223` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `9e8271b271f4b7706a41c2252d8fd6906cf25437` | refactor(Script5Locate): simplify CRunningScript::LocatePlayerCharCommand | not identical, but without the function's name in the text of an assert, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/Script5Locate.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
+| `a76a2f3bf44639e926c9a985dd733b77864f5ca5` | refactor(Script5Locate): simplify CRunningScript::LocatePlayerCarCommand | not identical, but without the function's name in the text of an assert, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `80653f1776d87fb5166c4dc432f757fc2e56fcb1` | refactor(Script5Locate): simplify CRunningScript::LocateCharCharCommand | not identical, but without the function's name in the text of an assert, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/Script5Locate.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
+| `1c1fd68c76debdafc5840015757c0cca6f20fabe` | refactor(Script5Locate): simplify CRunningScript::LocateCharCarCommand | not identical, but without the function's name in the text of an assert, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `9c1b30fa8c604ecf2ef791b5a9aff3cff435128e` | refactor(Script5Locate): simplify CRunningScript::LocateCharObjectCommand | not identical, but without the function's name in the text of an assert, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `37f6e455d59b27772ae0d0e9dfb782154a314830` | refactor(CarCtrlPath): simplify PickRandomOpenNode | not identical, but runs execute all its 5 changed or added lines, and HasPickedOtherNode put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `9ab2c855b1ae8f7c3582c473c286220037216d1c` | refactor(WaterLevel): simplify CWaterLevel::RenderWater | not identical, but runs execute all its 11 changed or added lines, and CWaterLevel::IsWaterInHugeSector put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/renderer/WaterLevelRender.cpp: the same with 1 other settings of MASTER | passed, if its replay does |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..49aa58a93e7f596b6a2d1e87562bf8b47b639ff1` | 388 commits | all 183 runs, merged with 059f8d714d | passed |
