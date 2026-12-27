@@ -658,6 +658,27 @@ bool LoadINISettings()
 	return true;
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+SaveCustomFrontendOptions(void)
+{
+	for (int i = 0; i < MENUPAGES; i++) {
+		for (int j = 0; j < NUM_MENUROWS; j++) {
+			CMenuScreenCustom::CMenuEntry &option = aScreens[i].m_aEntries[j];
+			if (option.m_Action == MENUACTION_NOTHING)
+				break;
+				
+			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
+				continue;
+			if (option.m_Action == MENUACTION_CFO_SLIDER)
+				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(float*)option.m_CFO->value);
+			else
+				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(int8*)option.m_CFO->value);
+		}
+	}
+}
+#endif
+
 void SaveINISettings()
 {
 #ifdef REPLAY_HARNESS
@@ -728,20 +749,7 @@ void SaveINISettings()
 	StoreIni("General", "NoMovies", gbNoMovies);
 #endif
 #ifdef CUSTOM_FRONTEND_OPTIONS
-	for (int i = 0; i < MENUPAGES; i++) {
-		for (int j = 0; j < NUM_MENUROWS; j++) {
-			CMenuScreenCustom::CMenuEntry &option = aScreens[i].m_aEntries[j];
-			if (option.m_Action == MENUACTION_NOTHING)
-				break;
-				
-			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
-				continue;
-			if (option.m_Action == MENUACTION_CFO_SLIDER)
-				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(float*)option.m_CFO->value);
-			else
-				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(int8*)option.m_CFO->value);
-		}
-	}
+	SaveCustomFrontendOptions();
 #endif
 
 	ini.write(cfg);
