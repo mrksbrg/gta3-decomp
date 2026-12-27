@@ -197,6 +197,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-27 18:19 PASSED: origin/campaign/mac-05 at 71c33399e2b1ef25fb82cbd9f25801eb68a40095, together with campaign/win-39, as 6fb1cbfa200c7e8c52d3a87495b1a06de1eaf4d7, merged with master 2d9d6bfb9d5cb2520ee9a7173964857e3496afe8, 183 of 183, the merged src/ is tree 21d90deb3f3bfe0deed883408d644e361fdc8d8b
 - 2026-12-27 17:50 PASSED, round 39: campaign/mac-05 at 5e71cbd133dc4f5f8f6ecf48b3e6478a9941b0d9, without c3afe5501 and its split 7852bd8f5, joined with round 38 as 37a9ae2c4396eea7e50f2c7d37eb0b2ec3423752, merged with master f7680f34d2f0655d5795e31dbdcc26ce12e447cf, 183 of 183, the merged src/ is tree 1d7db264c034b145d5c9ee4971b91dbfb17fd460
 - 2026-12-27 17:12 FAILED: undo c3afe5501eeef1035c2cc9e7ad44978da0d63db6, src/core/ControllerMenuButtons.cpp:189 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: config.h does not define RW_D3D9
 - 2026-12-27 16:26 PASSED: campaign/mac-05 at 5985a0b9f with the refused steps undone as on 085cee8d8, joined with the tree of round 37 as campaign/win-38 at 2c2282bf4759ceb382e92320c4ff93c489108f8e, merged with master f7680f34d2f0655d5795e31dbdcc26ce12e447cf, 183 of 183, the merged src/ is tree 6e03b0882dd9094da1b35de2c15a6a1580b8994c
@@ -2380,3 +2381,14 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `22924410e311180dbbefe665acfce6c5d6feeff3` | refactor(PedType): split src/peds/PedTypeFlags.cpp off | identical code | passed |
 | `5e71cbd133dc4f5f8f6ecf48b3e6478a9941b0d9` | refactor(Matrix): split src/math/MatrixRotate.cpp, src/math/MatrixSetRotation.cpp off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..37a9ae2c4396eea7e50f2c7d37eb0b2ec3423752` | 828 commits | all 183 runs, merged with master only | passed |
+| `f751a472b7f2db157191fb4a4dc6d04fa0bfd908` | refactor(ParticleObjectAdd): simplify CParticleObject::AddObject | not identical, but SetEffectOfType put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/objects/ParticleObjectAdd.cpp: the same with 3 other settings of PC_PARTICLE, SCREEN_DROPLETS | passed, if its replay does |
+| `b5fdcef06e0a36aa49f59a12069e1cb54d4cec2f` | refactor(FluffMessages): simplify PickBusinessMessage | not identical, but PickRandomBusinessMessage put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `dd47428c90fa6b06f4185fa16792e7299e8e7824` | refactor(FluffMessages): simplify PickTrafficMessage | not identical, but PickRandomTrafficMessage put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `fb520cb4de74642bb54a86b6bb941af7f62c6b01` | refactor(FluffMessages): simplify PickEntertainmentMessage | not identical, but PickRandomEntertainmentMessage put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `584ef78aba5fa00fa8f8b77b6445cd1e39260d73` | refactor(FluffMessages): simplify PickStoreMessage | not identical, but PickRandomStoreMessage put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `15ecedef838ad8af0639522acf3e95cdd058813b` | refactor(FluffMessages): simplify PickUsedCarsMessage | not identical, but PickRandomUsedCarsMessage put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `30d97b88732998cba1b2a5dbefb8c0f3b35bdde0` | refactor(CamDebug): simplify CCam::Process_Editor | identical code | passed |
+| `aba6a76f3f324b7a08c68f22099e4e96ac5b4558` | refactor(CamDebug): simplify CCam::Process_Editor | identical code | passed |
+| `3610b56920277df399967bf88f0dd531806c250f` | refactor(AnimViewer): simplify CAnimViewer::Update | identical code | passed |
+| `b837638ffa721c033807f67dacc2ae9f105faba6` | refactor(CamDebug): simplify CCam::Process_Editor | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..6fb1cbfa200c7e8c52d3a87495b1a06de1eaf4d7` | 339 commits | all 183 runs, merged with master only | passed |
