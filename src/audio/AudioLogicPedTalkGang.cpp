@@ -190,42 +190,26 @@ cAudioManager::GetColumbianTalkSfx(uint16 sound)
 	return (SFX_COLUMBIAN_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_COLUMBIAN_MALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
+static const tPedPhrase aHoodPhrases[] = {
+	{ SOUND_PED_HANDS_UP, SFX_HOOD_MALE_VOICE_1_GUN_COOL_1, 5 },
+	{ SOUND_PED_CAR_JACKING, SFX_HOOD_MALE_VOICE_1_CARJACKING_1, 2 },
+	{ SOUND_PED_CAR_JACKED, SFX_HOOD_MALE_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_HOOD_MALE_VOICE_1_FIGHT_1, 6 },
+	{ SOUND_PED_EVADE, SFX_HOOD_MALE_VOICE_1_DODGE_1, 5 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_HOOD_MALE_VOICE_1_DRIVER_ABUSE_1, 7 },
+	{ SOUND_PED_CHAT_SEXY, SFX_HOOD_MALE_VOICE_1_EYING_1, 2 },
+	{ SOUND_PED_CHAT, SFX_HOOD_MALE_VOICE_1_CHAT_1, 6 },
+};
+
 uint32
 cAudioManager::GetHoodTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_UP:
-		GetPhrase(sfx, lastSfx, SFX_HOOD_MALE_VOICE_1_GUN_COOL_1, 5);
-		break;
-	case SOUND_PED_CAR_JACKING:
-		GetPhrase(sfx, lastSfx, SFX_HOOD_MALE_VOICE_1_CARJACKING_1, 2);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_HOOD_MALE_VOICE_1_CARJACKED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_HOOD_MALE_VOICE_1_FIGHT_1, 6);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_HOOD_MALE_VOICE_1_DODGE_1, 5);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_HOOD_MALE_VOICE_1_DRIVER_ABUSE_1, 7);
-		break;
-	case SOUND_PED_CHAT_SEXY:
-		GetPhrase(sfx, lastSfx, SFX_HOOD_MALE_VOICE_1_EYING_1, 2);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_HOOD_MALE_VOICE_1_CHAT_1, 6);
-		break;
-
-	default:
+	const tPedPhrase *phrase = FindPhrase(aHoodPhrases, ARRAY_SIZE(aHoodPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-		break;
-	}
+	uint32 sfx = PickSample(this, *phrase, lastSfx);
 	return (SFX_HOOD_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_HOOD_MALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
