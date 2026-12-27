@@ -773,3 +773,4 @@ lap2-771,src/audio/sampman_milesMP3List.cpp,smell FindMP3s repeats how a file ge
 lap2-772,src/core/CameraFollow.cpp,smell the two sides of a car have no names,2026-12-27 07:59,d8e8498fb3,8.95,2,2026-12-27 08:01,b2ebb642bd,9.53,kept
 lap2-773,src/core/PadEdit.cpp,smell every key repeats the same lines,2026-12-27 08:01,875f2fb224,8.28,10,2026-12-27 08:11,a1de98b43d,9.38,kept
 lap2-774,src/renderer/CoronaRender.cpp,smell Excess Number of Function Arguments,2026-12-27 08:27,0f67115724,8.81,2,2026-12-27 08:29,d3b0d66ec5,9.38,kept
+lap2-775,src/audio/sampman_milesReverb.cpp,smell Bumpy Road Ahead,2026-12-27 09:06,b2474e24a9,9.84,,,,,open
