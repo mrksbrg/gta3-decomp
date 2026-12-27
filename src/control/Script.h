@@ -354,6 +354,7 @@ public:
 	int8 GotoIfFalse();
 	int8 Gosub();
 	int8 SetLvarFloat();
+	int8 AddValToIntLvar();
 	int8 ProcessCommands100To199(int32);
 	int8 SetCarCoordinates();
 	int8 CreateChar();
