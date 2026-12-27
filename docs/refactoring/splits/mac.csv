@@ -316,3 +316,4 @@ src/control/Script3SpriteBlips.cpp,src/control/Script3Commands600Long.cpp,8cf937
 src/control/Script4PhoneMessages.cpp,src/control/Script4Commands900Long.cpp,8e28d026c1
 src/core/PadMouseUpdate.cpp,src/core/PadMouse.cpp,b99c194e8c
 src/control/SceneEditChooseCommand.cpp,src/control/SceneEditHelpers.cpp,9ec98ba2ce
+src/core/GameTidyModels.cpp,src/core/GameTidy.cpp,1536314c1f

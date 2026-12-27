@@ -96,19 +96,7 @@
 
 extern int32 gNumMemMoved;
 
-bool
-MoveMem(void **ptr)
-{
-	if(*ptr){
-		gNumMemMoved++;
-		void *newPtr = gMainHeap.MoveMemory(*ptr);
-		if(*ptr != newPtr){
-			*ptr = newPtr;
-			return true;
-		}
-	}
-	return false;
-}
+bool TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone);
 
 // Some convenience structs
 struct SkyDataPrefix
@@ -189,127 +177,6 @@ MoveTextureMemoryCB(RwTexture *texture, void *pData)
 	// nothing to do here really, everything should be in videomemory
 #endif
 	return texture;
-}
-
-bool
-MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
-{
-	RpGeometry *geo = RpAtomicGetGeometry(atomic);
-
-#if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
-	if(MoveMem((void**)&geo->triangles) && onlyOne)
-		return true;
-	if(MoveMem((void**)&geo->matList.materials) && onlyOne)
-		return true;
-	if(MoveMem((void**)&geo->preLitLum) && onlyOne)
-		return true;
-	if(MoveMem((void**)&geo->texCoords[0]) && onlyOne)
-		return true;
-	if(MoveMem((void**)&geo->texCoords[1]) && onlyOne)
-		return true;
-
-	// verts and normals of morph target are allocated together
-	int vertDiff;
-	if(geo->morphTarget->normals)
-		vertDiff = geo->morphTarget->normals - geo->morphTarget->verts;
-	if(MoveMem((void**)&geo->morphTarget->verts)){
-		if(geo->morphTarget->normals)
-			geo->morphTarget->normals = geo->morphTarget->verts + vertDiff;
-		if(onlyOne)
-			return true;
-	}
-
-	RpMeshHeader *oldmesh = geo->mesh;
-	if(MoveMem((void**)&geo->mesh)){
-		// index pointers are allocated together with meshes,
-		// have to relocate those too
-		RpMesh *mesh = (RpMesh*)(geo->mesh+1);
-		uintptr reloc = (uintptr)geo->mesh - (uintptr)oldmesh;
-		for(int i = 0; i < geo->mesh->numMeshes; i++)
-			mesh[i].indices = (RxVertexIndex*)((uintptr)mesh[i].indices + reloc);
-		if(onlyOne)
-			return true;
-	}
-#else
-	// we could do something in librw here
-#endif
-	return false;
-}
-
-bool
-MoveColModelMemory(CColModel &colModel, bool onlyOne)
-{
-#if GTA_VERSION >= GTA3_PS2_160
-	// hm...should probably only do this if ownsCollisionVolumes
-	// but it doesn't exist on PS2...
-	if(!colModel.ownsCollisionVolumes)
-		return false;
-#endif
-
-	if(MoveMem((void**)&colModel.spheres) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.lines) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.boxes) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.vertices) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.triangles) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.trianglePlanes) && onlyOne)
-		return true;
-	return false;
-}
-
-RpAtomic*
-MoveAtomicMemoryCB(RpAtomic *atomic, void *pData)
-{
-	bool *pRet = (bool*)pData;
-	if(pRet == nil)
-		MoveAtomicMemory(atomic, false);
-	else if(MoveAtomicMemory(atomic, true)){
-		*pRet = true;
-		return nil;
-	}
-	return atomic;
-}
-
-static bool
-MoveRwObjectMemory(CBaseModelInfo *modelInfo, bool onlyone)
-{
-	RwObject *rwobj = modelInfo->GetRwObject();
-	if(rwobj){
-		if(RwObjectGetType(rwobj) == rpATOMIC)
-			if(MoveAtomicMemory((RpAtomic*)rwobj, onlyone))
-				return true;
-		if(RwObjectGetType(rwobj) == rpCLUMP){
-			bool ret = false;
-			if(onlyone)
-				RpClumpForAllAtomics((RpClump*)rwobj, MoveAtomicMemoryCB, &ret);
-			else
-				RpClumpForAllAtomics((RpClump*)rwobj, MoveAtomicMemoryCB, nil);
-			if(ret)
-				return true;
-		}
-	}
-	return false;
-}
-
-bool
-TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
-{
-	if(modelInfo->GetColModel() && modelInfo->DoesOwnColModel())
-		if(MoveColModelMemory(*modelInfo->GetColModel(), onlyone))
-			return true;
-
-	if(MoveRwObjectMemory(modelInfo, onlyone))
-		return true;
-
-	if(modelInfo->GetModelType() == MITYPE_PED && ((CPedModelInfo*)modelInfo)->m_hitColModel)
-		if(MoveColModelMemory(*((CPedModelInfo*)modelInfo)->m_hitColModel, onlyone))
-			return true;
-
-	return false;
 }
 #endif
 
