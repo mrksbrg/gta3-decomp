@@ -4491,10 +4491,11 @@ class Step(unittest.TestCase):
         refused = step.identical.Refused
         kw = dict(recipe="C", verdict="ok", here=False)
 
-        def go(case="ok", back="F put back, with /Ob1", **more):
+        def go(case="ok", back="F put back, with /Ob1", others="no not the same code", **more):
             answer = lambda what: mock.MagicMock(side_effect=refused(what[3:]) if what.startswith("no ") else None, return_value=what)  # noqa: E731
             with mock.patch.object(step.cases, "check", mock.MagicMock(side_effect=step.cases.Refused("other words") if not case else None, return_value=case)), \
-                    mock.patch.object(step.putback, "of_working_tree", lambda f: "copy"), mock.patch.object(step.putback, "check", answer(back)) as asked:
+                    mock.patch.object(step.putback, "of_working_tree", lambda f: "copy"), mock.patch.object(step.putback, "without_names", answer(others)), \
+                    mock.patch.object(step.putback, "on_both_sides", answer(others)), mock.patch.object(step.putback, "check", answer(back)) as asked:
                 return self.go(**dict(kw, **more))[0], asked.called
         self.assertEqual(go(case=""), (1, False))
         self.assertEqual(go(), (0, False))  # identical code
@@ -4516,6 +4517,10 @@ class Step(unittest.TestCase):
             self.assertEqual(go(recipe="P"), (0, True))
             for recipe in "GMAD":
                 self.assertEqual(go(recipe=recipe), (1, False), recipe)
+            # the two last questions: an assert's text, and the helpers put back on both sides
+            for recipe, code in (("D", 0), ("E", 0), ("G", 1), ("M", 1), ("A", 1)):
+                self.assertEqual(go(recipe=recipe, back="no not the same code", others="all put back")[0], code, recipe)
+            self.assertEqual(go(recipe="D", others="all put back", random=[("x", 1, 2, "x")], other=["another order"])[0], 1)
         with mock.patch.object(step.putback, "problems", lambda f, recipe: ["reads an unset variable"]):
             self.assertEqual(go(), (1, False))
         with mock.patch.object(step.putback, "problems", lambda f, recipe: ["stands at 2 places"] if recipe == "P" else []):
@@ -5862,6 +5867,7 @@ class WholeCaseInARound(unittest.TestCase):
                 mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
                 mock.patch.object(gate.drawn, "problems", lambda *a: []), mock.patch.object(gate.callorder, "of_commit", lambda c: calls), \
+                mock.patch.multiple(gate, without_names=lambda c: None, on_both_sides=lambda c: None), \
                 mock.patch.object(gate.cases, "check", fail(gate.cases.Refused(case)) if case else lambda *a: "ok"), \
                 mock.patch.object(gate.putback, "check", fail(gate.identical.Refused(back)) if back else lambda *a: "ok"):
             return [w for _, w in gate.check_texts("win", ["c" * 40])]

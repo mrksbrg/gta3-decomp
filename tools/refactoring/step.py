@@ -447,7 +447,7 @@ def main():
                 try:
                     back = back or look(cc, "HEAD", tip, a.recipe)
                 except identical.Refused as e:
-                    print("%s: %s" % (look.__name__, str(e)[:300]))
+                    print("nor in another way: %s" % str(e)[:300])
         if reason and unready and not back and may_be_unproven and (a.recipe == phrases.RECIPE or not by_lines() and not other_order()):
             loose = True
         elif reason and unready and not back and (not by_lines() or other_order()):

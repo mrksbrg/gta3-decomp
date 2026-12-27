@@ -414,8 +414,8 @@ def pieces(b):
 
     def target(i, n):
         s = symbols[i]
-        if n in parent and s.section == owner(n):  # unwind data: a static function by its name, another one by a label at its start
-            return "the function itself", s.value
+        if n in parent and s.section == owner(n) and sections[n - 1][0] in (".pdata", ".xdata"):  # unwind data: a static function by its name, another one by a label at its start
+            return plain(leader[s.section].name), s.value
         if s.section > 0 and (s.name.startswith("$") or s.name == sections[s.section - 1][0]):
             if s.section in choice:
                 return keys[s.section], s.value
