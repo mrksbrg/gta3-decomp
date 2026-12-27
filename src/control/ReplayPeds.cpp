@@ -191,22 +191,6 @@ void CReplay::ProcessPedUpdate(CPed *ped, float interpolation, CAddressInReplayB
 	buffer->m_nOffset += sizeof(tPedUpdatePacket);
 }
 
-static void
-RetrieveSecondAnim(CPed *ped, CStoredAnimationState *state)
-{
-	float time = state->secTime * 4.0f / 255.0f;
-	float speed = state->secSpeed * 3.0f / 255.0f;
-	float blend = state->blendAmount * 2.0f / 255.0f;
-	CAnimBlendAssociation* anim2 = CAnimManager::BlendAnimation(
-		(RpClump*)ped->m_rwObject,
-		(state->secAnimId > 3) ? ASSOCGRP_STD : ped->m_animGroup,
-		(AnimationId)state->secAnimId, 100.0f);
-	anim2->SetCurrentTime(time);
-	anim2->speed = speed;
-	anim2->SetBlend(blend, 1.0f);
-	anim2->callbackType = CAnimBlendAssociation::CB_NONE;
-}
-
 void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
 {
 	CAnimBlendAssociation* anim1 = CAnimManager::BlendAnimation(
@@ -218,7 +202,17 @@ void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
 	anim1->SetBlend(1.0f, 1.0f);
 	anim1->callbackType = CAnimBlendAssociation::CB_NONE;
 	if (state->blendAmount && state->secAnimId){
-		RetrieveSecondAnim(ped, state);
+		float time = state->secTime * 4.0f / 255.0f;
+		float speed = state->secSpeed * 3.0f / 255.0f;
+		float blend = state->blendAmount * 2.0f / 255.0f;
+		CAnimBlendAssociation* anim2 = CAnimManager::BlendAnimation(
+			(RpClump*)ped->m_rwObject,
+			(state->secAnimId > 3) ? ASSOCGRP_STD : ped->m_animGroup,
+			(AnimationId)state->secAnimId, 100.0f);
+		anim2->SetCurrentTime(time);
+		anim2->speed = speed;
+		anim2->SetBlend(blend, 1.0f);
+		anim2->callbackType = CAnimBlendAssociation::CB_NONE;
 	}
 	RpAnimBlendClumpRemoveAssociations((RpClump*)ped->m_rwObject, 0x10);
 	if (state->partAnimId){
