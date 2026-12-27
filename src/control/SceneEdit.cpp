@@ -753,6 +753,19 @@ PlaceGotoPosition(void)
 	}
 }
 
+static void
+PlaceMovedVehicle(void)
+{
+	CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]->SetPosition(CSceneEdit::m_vecCurrentPosition);
+	if (CPad::GetPad(1)->GetTriangleJustDown()) {
+		CSceneEdit::m_bCommandActive = false;
+#ifndef FIX_BUGS // again, why? works wrong
+		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
+#endif
+		CSceneEdit::m_nVehicle = -1;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -811,14 +824,7 @@ void CSceneEdit::ProcessCommand(void)
 		SelectVehicle();
 		if (m_bCommandActive)
 			break;
-		pVehicles[m_nVehicle]->SetPosition(m_vecCurrentPosition);
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_bCommandActive = false;
-#ifndef FIX_BUGS // again, why? works wrong
-			pVehicles[m_nVehicle] = nil;
-#endif
-			m_nVehicle = -1;
-		}
+		PlaceMovedVehicle();
 		break;
 	case MOVIE_SELECT_VEHICLE:
 		SelectVehicle();
