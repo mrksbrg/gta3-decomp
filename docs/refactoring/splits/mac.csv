@@ -292,3 +292,4 @@ src/control/Script5CollectiveObjective.cpp,src/control/Script5CollectiveMembers.
 src/control/Script5DebugDraw.cpp,src/control/Script5Debug.cpp,80319e012f
 src/audio/AudioLogicVehicleSirens.cpp,src/audio/AudioLogicVehicleSignals.cpp,5b2c7e9738
 src/audio/AudioLogicPedCommentSetup.cpp,src/audio/AudioLogicPedComments.cpp,e228338ccf
+src/audio/AudioLogicBridge.cpp,src/audio/AudioLogicWorld.cpp,e09fbce366
