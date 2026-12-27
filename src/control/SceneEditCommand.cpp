@@ -75,6 +75,15 @@ ChooseWhoGoesWhere(void)
 	}
 }
 
+static void
+SelectAndMoveVehicle(void)
+{
+	CSceneEdit::SelectVehicle();
+	if (CSceneEdit::m_bCommandActive)
+		return;
+	PlaceMovedVehicle();
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -102,10 +111,7 @@ void CSceneEdit::ProcessCommand(void)
 		AddVehicleToMovie();
 		break;
 	case MOVIE_MOVE_VEHICLE:
-		SelectVehicle();
-		if (m_bCommandActive)
-			break;
-		PlaceMovedVehicle();
+		SelectAndMoveVehicle();
 		break;
 	case MOVIE_SELECT_VEHICLE:
 		SelectVehicle();
