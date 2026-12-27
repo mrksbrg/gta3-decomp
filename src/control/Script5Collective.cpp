@@ -539,13 +539,7 @@ int CTheScripts::AddPedsInVehicleToCollective(int index)
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(index);
 	script_assert(pVehicle);
 	CPed* pDriver = pVehicle->pDriver;
-	if (CanJoinCollective(pDriver)) {
-		int index = FindFreeSlotInCollectiveArray();
-		if (index > -1) {
-			CollectiveArray[index].colIndex = colIndex;
-			CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pDriver);
-		}
-	}
+	AddPassengerToCollective(pDriver, colIndex);
 	for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
 		CPed* pPassenger = pVehicle->pPassengers[i];
 		AddPassengerToCollective(pPassenger, colIndex);
