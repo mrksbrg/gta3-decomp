@@ -447,6 +447,21 @@ InitWorldAndParticles(void)
 #endif
 }
 
+static void
+InitPlayerEffectsAndSceneEdit(void)
+{
+#if GTA_VERSION <= GTA3_PS2_160
+		for (int i = 0; i < NUMPLAYERS; i++)
+			CWorld::Players[i].Clear();
+	//	CWorld::Players[0].LoadPlayerSkin();	// TODO: use a define for this
+#endif
+		CWorld::PlayerInFocus = 0;
+		InitEffects();
+#ifdef GTA_SCENE_EDIT
+		CSceneEdit::Initialise();
+#endif
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -520,16 +535,7 @@ bool CGame::Initialise(const char* datFile)
 
 	InitPedsAndEvents();
 	InitRadarWeaponsAndPopulation();
-#if GTA_VERSION <= GTA3_PS2_160
-	for (int i = 0; i < NUMPLAYERS; i++)
-		CWorld::Players[i].Clear();
-//	CWorld::Players[0].LoadPlayerSkin();	// TODO: use a define for this
-#endif
-	CWorld::PlayerInFocus = 0;
-	InitEffects();
-#ifdef GTA_SCENE_EDIT
-	CSceneEdit::Initialise();
-#endif
+	InitPlayerEffectsAndSceneEdit();
 
 	InitScripts();
 
