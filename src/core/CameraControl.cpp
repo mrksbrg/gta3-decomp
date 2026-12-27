@@ -218,6 +218,15 @@ ChooseModeOfPedByPlace(CCamera *cam, int16 &ReqMode)
 		ReqMode = CCam::MODE_TOP_DOWN_PED;
 }
 
+static void
+ChooseModeOfPlayer(CCamera *cam, int16 &ReqMode)
+{
+	if(!CPad::GetPad(0)->GetTarget() && cam->PlayerWeaponMode.Mode != CCam::MODE_HELICANNON_1STPERSON)
+		cam->ClearPlayerWeaponMode();
+	if(cam->m_PlayerMode.Mode != CCam::MODE_NONE)
+		ReqMode = cam->m_PlayerMode.Mode;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -506,10 +515,7 @@ CCamera::CamControl(void)
 			ChooseModeOfPedByPlace(this, ReqMode);
 
 			// Weapon mode
-			if(!CPad::GetPad(0)->GetTarget() && PlayerWeaponMode.Mode != CCam::MODE_HELICANNON_1STPERSON)
-				ClearPlayerWeaponMode();
-			if(m_PlayerMode.Mode != CCam::MODE_NONE)
-				ReqMode = m_PlayerMode.Mode;
+			ChooseModeOfPlayer(this, ReqMode);
 			if(PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
 				if(IsAimingInFirstPerson(this)){
 					// First person weapon mode
