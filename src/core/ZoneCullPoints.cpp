@@ -260,11 +260,20 @@ IsNewPointReached(CCullZone *zone, const GridPoint &at, const CVector &from, con
 	       !zone->TestLine(from, to);
 }
 
-static void
-MarkIfReached(CCullZone *zone, bool inside, int x, int y, int z, const CVector &from, const CVector &to)
+// A point of the grid next to another one, if it is still in the grid
+struct NextGridPoint
 {
-	if(inside && IsNewPointReached(zone, { x, y, z }, from, to))
-		MEM(x, y, z) |= FLAG_FREE;
+	bool inside;
+	int x;
+	int y;
+	int z;
+};
+
+static void
+MarkIfReached(CCullZone *zone, const NextGridPoint &next, const CVector &from, const CVector &to)
+{
+	if(next.inside && IsNewPointReached(zone, { next.x, next.y, next.z }, from, to))
+		MEM(next.x, next.y, next.z) |= FLAG_FREE;
 }
 
 static void
@@ -274,14 +283,14 @@ MarkNeighbours(CCullZone *zone, int x, int y, int z)
 	float pY = y*StepY + zone->miny;
 	float pZ = z*StepZ + zone->minz;
 
-	MarkIfReached(zone, x > 0, x-1, y, z, CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ));
-	MarkIfReached(zone, x < ElementsX-1, x+1, y, z, CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ));
+	MarkIfReached(zone, { x > 0, x-1, y, z }, CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ));
+	MarkIfReached(zone, { x < ElementsX-1, x+1, y, z }, CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ));
 
-	MarkIfReached(zone, y > 0, x, y-1, z, CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ));
-	MarkIfReached(zone, y < ElementsY-1, x, y+1, z, CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ));
+	MarkIfReached(zone, { y > 0, x, y-1, z }, CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ));
+	MarkIfReached(zone, { y < ElementsY-1, x, y+1, z }, CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ));
 
-	MarkIfReached(zone, z > 0, x, y, z-1, CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ));
-	MarkIfReached(zone, z < ElementsZ-1, x, y, z+1, CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ));
+	MarkIfReached(zone, { z > 0, x, y, z-1 }, CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ));
+	MarkIfReached(zone, { z < ElementsZ-1, x, y, z+1 }, CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ));
 }
 
 static void
