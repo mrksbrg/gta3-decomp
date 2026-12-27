@@ -166,15 +166,21 @@ int8 CRunningScript::LoadCollision()
 	return 0;
 }
 
+static void
+KeepInCurrentLevel(CPhysical *pEntity)
+{
+	if (ScriptParams[1])
+		pEntity->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pEntity->GetPosition());
+	else
+		pEntity->m_nZoneLevel = LEVEL_GENERIC;
+}
+
 int8 CRunningScript::SetCarStaysInCurrentLevel()
 {
 	CollectParameters(&m_nIp, 2);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);
-	if (ScriptParams[1])
-		pVehicle->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pVehicle->GetPosition());
-	else
-		pVehicle->m_nZoneLevel = LEVEL_GENERIC;
+	KeepInCurrentLevel(pVehicle);
 	return 0;
 }
 
@@ -183,10 +189,7 @@ int8 CRunningScript::SetCharStaysInCurrentLevel()
 	CollectParameters(&m_nIp, 2);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	if (ScriptParams[1])
-		pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());
-	else
-		pPed->m_nZoneLevel = LEVEL_GENERIC;
+	KeepInCurrentLevel(pPed);
 	return 0;
 }
 
