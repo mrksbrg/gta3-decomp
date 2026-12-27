@@ -25,13 +25,9 @@ IsBlockedByOther(const CVector &start, const CVector &end, CEntity *testEntity)
 	   testEntity != entity;
 }
 
-bool
-CCullZone::DoThoroughLineTest(CVector start, CVector end, CEntity *testEntity)
+static void
+FindSidesOfLine(const CVector &start, const CVector &end, CVector &side, CVector &up)
 {
-	if(IsBlockedByOther(start, end, testEntity))
-		return false;
-
-	CVector side;
 #ifdef FIX_BUGS
 	if(start.x != end.x || start.y != end.y)
 #else
@@ -40,12 +36,23 @@ CCullZone::DoThoroughLineTest(CVector start, CVector end, CEntity *testEntity)
 		side = CVector(0.0f, 0.0f, 1.0f);
 	else
 		side = CVector(1.0f, 0.0f, 0.0f);
-	CVector up = CrossProduct(side, end - start);
+	up = CrossProduct(side, end - start);
 	side = CrossProduct(up, end - start);
 	side.Normalise();
 	up.Normalise();
 	side *= 0.1f;
 	up *= 0.1f;
+}
+
+bool
+CCullZone::DoThoroughLineTest(CVector start, CVector end, CEntity *testEntity)
+{
+	if(IsBlockedByOther(start, end, testEntity))
+		return false;
+
+	CVector side;
+	CVector up;
+	FindSidesOfLine(start, end, side, up);
 
 	if(IsBlockedByOther(start+side, end+side, testEntity))
 		return false;
