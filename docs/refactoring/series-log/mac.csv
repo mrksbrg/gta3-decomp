@@ -197,4 +197,4 @@ mac-195,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadio
 mac-196,src/control/SceneEditPlay.cpp,cases CSceneEdit::PlayBack,2026-12-27 07:28,d70a8dbd0b,7.92,0,2026-12-27 07:28,c141ec958f,7.92,undone
 mac-197,src/control/SceneEdit.cpp,cases CSceneEdit::ProcessCommand,2026-12-27 07:28,ffceac0fcb,7.52,0,2026-12-27 07:28,e820a5d85d,7.52,undone
 mac-198,src/core/PlayerInfo.cpp,function CPlayerInfo::EvaluateCarPosition,2026-12-27 07:29,4df0257d1d,9.38,1,2026-12-27 07:30,420fe74d79,9.38,undone
-mac-199,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-27 07:37,d56f7e27dd,7.92,,,,,open
+mac-199,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-27 07:37,d56f7e27dd,7.92,3,2026-12-27 07:38,00393b8a49,7.98,kept
