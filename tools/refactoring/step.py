@@ -242,10 +242,10 @@ def main():
             say("dead", "FAIL: %s" % e)
             return 1
         say("dead", "ok, only never-compiled lines of %s, approved %s" % (block.function, block.approved))
-    left = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
-    not_same = everybranch.check(files, recipe=a.recipe)[0] if left and may_be_unproven else left
+    not_built = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
+    not_same = everybranch.check(files, recipe=a.recipe)[0] if not_built and may_be_unproven else not_built
     if not_same:
-        say("played", "FAIL: %s %s. Prove it with a compiler that has this code; then the commit says \"%s\" (unplayed.py). Or make a step that everybranch.py finds the same in every branch" % (", ".join(left[:3]), unplayed.SAID, unplayed.TRAILER))
+        say("played", "FAIL: %s %s. Prove it with a compiler that has this code; then the commit says \"%s\" (unplayed.py). Or make a step that everybranch.py finds the same in every branch" % (", ".join(not_built[:3]), unplayed.SAID, unplayed.TRAILER))
         print("\n".join("  " + x for x in not_same[:6]))
         return 1
 
@@ -505,7 +505,7 @@ def main():
             print("C++ leaves this order to the compiler: revert, or try the step another way")
             return 1
 
-    if left:  # this compiler sees nothing of it, so equal machine code says nothing
+    if not_built:  # this compiler sees nothing of it, so equal machine code says nothing
         loose, evidence, same_code, proven = True, "", False, False
     if loose:
         away = leftout.of(files) if identical.PENDING in evidence else []
