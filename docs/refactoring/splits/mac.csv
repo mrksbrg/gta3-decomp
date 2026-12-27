@@ -258,3 +258,4 @@ src/renderer/ParticleInitialise.cpp,src/renderer/Particle.cpp,5d7ab70942
 src/core/ControllerJoyButtons.cpp,src/core/ControllerConfig.cpp,2949e2f5f2
 src/control/Script5CollectiveLocate.cpp,src/control/Script5Collective.cpp,96dc3b9b53
 src/control/Script5CollectiveMembers.cpp,src/control/Script5Collective.cpp,96dc3b9b53
+src/skel/casepath.cpp,src/skel/crossplatform.cpp,80d76c9717
