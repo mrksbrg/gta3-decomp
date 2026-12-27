@@ -179,6 +179,15 @@ DefendAgainstHit(CPed *ped, CPed *nearPed, int direction, int damageMult)
 	nearPed->StartFightDefend(direction, tFightMoves[ped->m_curFightMove].hitLevel, unk2);
 }
 
+static void
+EndHit(CPed *ped, CPed *nearPed, int damageMult, CVector &attackDistance)
+{
+	if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {
+		PushHitPed(ped, damageMult, attackDistance, nearPed);
+	}
+	CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, ped, 2000);
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -278,10 +287,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			SpillBlood(bloodPos, attackDistance);
 		}
 		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
-		if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {
-			PushHitPed(this, damageMult, attackDistance, nearPed);
-		}
-		CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, this, 2000);
+		EndHit(this, nearPed, damageMult, attackDistance);
 	}
 
 	if (m_fightState == FIGHTSTATE_NO_MOVE)

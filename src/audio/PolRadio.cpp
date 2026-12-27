@@ -216,6 +216,22 @@ AddPlaceInZone(cAudioManager *audio, CZone *zone, const CVector &pos)
 		audio->m_sPoliceRadioQueue.Add(SFX_CENTRAL);
 }
 
+static void
+AnnounceCrimeInZone(cAudioManager *audio, cAMCrime &crime, CZone *zone, uint32 sampleIndex)
+{
+	AnnounceCrime(audio, crime);
+	if (IsSecondOrThirdZoneOfShoresideVale(sampleIndex, zone)) {
+		audio->m_sPoliceRadioQueue.Add(SFX_NORTH);
+		audio->m_sPoliceRadioQueue.Add(SFX_EAST);
+	} else {
+		AddPlaceInZone(audio, zone, crime.position);
+
+		audio->m_sPoliceRadioQueue.Add(sampleIndex);
+		audio->m_sPoliceRadioQueue.Add(audio->m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
+		audio->m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
+	}
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -240,17 +256,7 @@ cAudioManager::SetupCrimeReport()
 		for (int j = 0; j < NUMAUDIOZONES; j++) {
 			if (strcmp(zone->name, ZoneSfx[j].m_aName) == 0) {
 				sampleIndex = ZoneSfx[j].m_nSampleIndex;
-				AnnounceCrime(this, m_aCrimes[i]);
-				if (IsSecondOrThirdZoneOfShoresideVale(sampleIndex, zone)) {
-					m_sPoliceRadioQueue.Add(SFX_NORTH);
-					m_sPoliceRadioQueue.Add(SFX_EAST);
-				} else {
-					AddPlaceInZone(this, zone, m_aCrimes[i].position);
-
-					m_sPoliceRadioQueue.Add(sampleIndex);
-					m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
-					m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
-				}
+				AnnounceCrimeInZone(this, m_aCrimes[i], zone, sampleIndex);
 				break;
 			}
 		}
@@ -273,22 +279,30 @@ IsTimeToReportCrime(cAudioManager *manager, eCrimeType type)
 		(type > CRIME_NONE || type < NUM_CRIME_TYPES) && manager->m_FrameCounter >= gMinTimeToNextReport[type];
 }
 
+static bool
+ReportKnownCrimeAgain(cAudioManager *audio, eCrimeType type, const CVector &pos, int32 &lastCrime)
+{
+	for (int32 i = 0; i < ARRAY_SIZE(audio->m_aCrimes); i++) {
+		if (audio->m_aCrimes[i].type != CRIME_NONE) {
+			if (audio->m_aCrimes[i].type == type) {
+				audio->m_aCrimes[i].position = pos;
+				audio->m_aCrimes[i].timer = 0;
+				return true;
+			}
+		} else {
+			lastCrime = i;
+		}
+	}
+	return false;
+}
+
 void
 cAudioManager::ReportCrime(eCrimeType type, const CVector &pos)
 {
 	int32 lastCrime = ARRAY_SIZE(m_aCrimes);
 	if (IsTimeToReportCrime(this, type)) {
-		for (int32 i = 0; i < ARRAY_SIZE(m_aCrimes); i++) {
-			if (m_aCrimes[i].type != CRIME_NONE) {
-				if (m_aCrimes[i].type == type) {
-					m_aCrimes[i].position = pos;
-					m_aCrimes[i].timer = 0;
-					return;
-				}
-			} else {
-				lastCrime = i;
-			}
-		}
+		if (ReportKnownCrimeAgain(this, type, pos, lastCrime))
+			return;
 
 		if (lastCrime < ARRAY_SIZE(m_aCrimes)) {
 			m_aCrimes[lastCrime].type = type;
@@ -313,19 +327,18 @@ IsPoliceRadioBusy(cAudioManager *audio)
 	return MusicManager.m_nMusicMode == MUSICMODE_CUTSCENE || POLICE_RADIO_QUEUE_MAX_SAMPLES - audio->m_sPoliceRadioQueue.m_nSamplesInQueue <= 9;
 }
 
+static bool
+IsZoneUnknown(int16 audioZone)
+{
+	return audioZone < 0 || audioZone >= NUMAUDIOZONES;
+}
+
 void
 cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 {
 	int16 audioZone;
 	CZone *zone;
-	float rangeX;
-	float rangeY;
-	float halfX;
-	float halfY;
-	float quarterX;
-	float quarterY;
 	uint32 sample;
-	bool8 processed = FALSE;
 	CVector vec = CVector(x, y, z);
 
 	if (!m_bIsInitialised) return;
@@ -334,7 +347,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 		return;
 
 	audioZone = CTheZones::FindAudioZone(&vec);
-	if (audioZone < 0 || audioZone >= NUMAUDIOZONES)
+	if (IsZoneUnknown(audioZone))
 		return;
 
 	zone = CTheZones::GetAudioZone(audioZone);
@@ -351,27 +364,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 			m_sPoliceRadioQueue.Add(SFX_NORTH);
 			m_sPoliceRadioQueue.Add(SFX_EAST);
 		} else {
-			rangeX = zone->maxx - zone->minx;
-			rangeY = zone->maxy - zone->miny;
-			halfX = 0.5f * rangeX + zone->minx;
-			halfY = 0.5f * rangeY + zone->miny;
-			quarterX = 0.25f * rangeX;
-			quarterY = 0.25f * rangeY;
-
-			if (vec.y > halfY + quarterY) {
-				m_sPoliceRadioQueue.Add(SFX_NORTH);
-				processed = TRUE;
-			} else if (vec.y < halfY - quarterY) {
-				m_sPoliceRadioQueue.Add(SFX_SOUTH);
-				processed = TRUE;
-			}
-
-			if (vec.x > halfX + quarterX)
-				m_sPoliceRadioQueue.Add(SFX_EAST);
-			else if (vec.x < halfX - quarterX)
-				m_sPoliceRadioQueue.Add(SFX_WEST);
-			else if (!processed)
-				m_sPoliceRadioQueue.Add(SFX_CENTRAL);
+			AddPlaceInZone(this, zone, vec);
 		}
 		m_sPoliceRadioQueue.Add(sample);
 		m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);

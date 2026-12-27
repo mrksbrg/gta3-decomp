@@ -142,11 +142,9 @@ StorePedComment(uint32 nComment)
 		nCurrentPedSlot = 0;
 }
 
-bool8
-cSampleManager::LoadPedComment(uint32 nComment)
+static bool8
+MayPedsTalk(void)
 {
-	ASSERT( nComment < TOTAL_AUDIO_SAMPLES );
-	
 	if ( CTimer::GetIsCodePaused() )
 		return FALSE;
 	
@@ -171,6 +169,17 @@ cSampleManager::LoadPedComment(uint32 nComment)
 			}
 		}
 	}
+
+	return TRUE;
+}
+
+bool8
+cSampleManager::LoadPedComment(uint32 nComment)
+{
+	ASSERT( nComment < TOTAL_AUDIO_SAMPLES );
+	
+	if ( !MayPedsTalk() )
+		return FALSE;
 
 #ifdef OPUS_SFX
 	int samplesRead = 0;

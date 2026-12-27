@@ -37,13 +37,146 @@
 #include "MemoryMgr.h"
 #include "MemoryHeap.h"
 
+static void
+DeleteFarAwayRwObjectsInSector(int x, int y)
+{
+	CSector *sect;
+
+	sect = CWorld::GetSector(x, y);
+	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
+	CStreaming::DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], CStreaming::ms_oldSectorX, CStreaming::ms_oldSectorY);
+	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
+	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
+}
+
+static void
+DeleteFarAwayRwObjectsInColumn(int x, int r)
+{
+	int y, i;
+
+	for(i = -r; i <= r; i++){
+		y = CStreaming::ms_oldSectorY + i;
+		if(y < 0)
+			continue;
+		if(y >= NUMSECTORS_Y)
+			break;
+
+		DeleteFarAwayRwObjectsInSector(x, y);
+	}
+}
+
+static void
+DeleteFarAwayRwObjectsInRow(int y, int r)
+{
+	int x, i;
+
+	for(i = -r; i <= r; i++){
+		x = CStreaming::ms_oldSectorX + i;
+		if(x < 0)
+			continue;
+		if(x >= NUMSECTORS_X)
+			break;
+
+		DeleteFarAwayRwObjectsInSector(x, y);
+	}
+}
+
+static void
+DeleteRwObjectsLeftInTheEast()
+{
+	int r, x;
+
+	for(r = 2; r <= 10; r++){
+		x = CStreaming::ms_oldSectorX + r;
+		if(x < 0)
+			continue;
+		if(x >= NUMSECTORS_X)
+			break;
+
+		DeleteFarAwayRwObjectsInColumn(x, r);
+	}
+}
+
+static void
+DeleteRwObjectsLeftInTheNorth()
+{
+	int r, y;
+
+	for(r = 2; r <= 10; r++){
+		y = CStreaming::ms_oldSectorY + r;
+		if(y < 0)
+			continue;
+		if(y >= NUMSECTORS_Y)
+			break;
+
+		DeleteFarAwayRwObjectsInRow(y, r);
+	}
+}
+
+static void
+DeleteRwObjectsLeftInTheWest()
+{
+	int r, x;
+
+	for(r = 2; r <= 10; r++){
+		x = CStreaming::ms_oldSectorX - r;
+		if(x < 0)
+			break;
+		if(x >= NUMSECTORS_X)
+			continue;
+
+		DeleteFarAwayRwObjectsInColumn(x, r);
+	}
+}
+
+static void
+DeleteRwObjectsLeftInTheSouth()
+{
+	int r, y;
+
+	for(r = 2; r <= 10; r++){
+		y = CStreaming::ms_oldSectorY - r;
+		if(y < 0)
+			break;
+		if(y >= NUMSECTORS_Y)
+			continue;
+
+		DeleteFarAwayRwObjectsInRow(y, r);
+	}
+}
+
+static void
+MoveOldSectorEastOrWest(int posx)
+{
+	while(posx != CStreaming::ms_oldSectorX){
+		if(posx < CStreaming::ms_oldSectorX){
+			DeleteRwObjectsLeftInTheEast();
+			CStreaming::ms_oldSectorX--;
+		}else{
+			DeleteRwObjectsLeftInTheWest();
+			CStreaming::ms_oldSectorX++;
+		}
+	}
+}
+
+static void
+MoveOldSectorNorthOrSouth(int posy)
+{
+	while(posy != CStreaming::ms_oldSectorY){
+		if(posy < CStreaming::ms_oldSectorY){
+			DeleteRwObjectsLeftInTheNorth();
+			CStreaming::ms_oldSectorY--;
+		}else{
+			DeleteRwObjectsLeftInTheSouth();
+			CStreaming::ms_oldSectorY++;
+		}
+	}
+}
+
 void
 CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 {
 	int posx, posy;
-	int x, y;
-	int r, i;
-	CSector *sect;
 
 	posx = CWorld::GetSectorIndexX(pos.x);
 	posy = CWorld::GetSectorIndexY(pos.y);
@@ -61,105 +194,9 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 	//          X X
 	//            X
 
-	while(posx != ms_oldSectorX){
-		if(posx < ms_oldSectorX){
-			for(r = 2; r <= 10; r++){
-				x = ms_oldSectorX + r;
-				if(x < 0)
-					continue;
-				if(x >= NUMSECTORS_X)
-					break;
+	MoveOldSectorEastOrWest(posx);
 
-				for(i = -r; i <= r; i++){
-					y = ms_oldSectorY + i;
-					if(y < 0)
-						continue;
-					if(y >= NUMSECTORS_Y)
-						break;
-
-					sect = CWorld::GetSector(x, y);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-					DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], ms_oldSectorX, ms_oldSectorY);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
-				}
-			}
-			ms_oldSectorX--;
-		}else{
-			for(r = 2; r <= 10; r++){
-				x = ms_oldSectorX - r;
-				if(x < 0)
-					break;
-				if(x >= NUMSECTORS_X)
-					continue;
-
-				for(i = -r; i <= r; i++){
-					y = ms_oldSectorY + i;
-					if(y < 0)
-						continue;
-					if(y >= NUMSECTORS_Y)
-						break;
-
-					sect = CWorld::GetSector(x, y);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-					DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], ms_oldSectorX, ms_oldSectorY);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
-				}
-			}
-			ms_oldSectorX++;
-		}
-	}
-
-	while(posy != ms_oldSectorY){
-		if(posy < ms_oldSectorY){
-			for(r = 2; r <= 10; r++){
-				y = ms_oldSectorY + r;
-				if(y < 0)
-					continue;
-				if(y >= NUMSECTORS_Y)
-					break;
-
-				for(i = -r; i <= r; i++){
-					x = ms_oldSectorX + i;
-					if(x < 0)
-						continue;
-					if(x >= NUMSECTORS_X)
-						break;
-
-					sect = CWorld::GetSector(x, y);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-					DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], ms_oldSectorX, ms_oldSectorY);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
-				}
-			}
-			ms_oldSectorY--;
-		}else{
-			for(r = 2; r <= 10; r++){
-				y = ms_oldSectorY - r;
-				if(y < 0)
-					break;
-				if(y >= NUMSECTORS_Y)
-					continue;
-
-				for(i = -r; i <= r; i++){
-					x = ms_oldSectorX + i;
-					if(x < 0)
-						continue;
-					if(x >= NUMSECTORS_X)
-						break;
-
-					sect = CWorld::GetSector(x, y);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-					DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], ms_oldSectorX, ms_oldSectorY);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
-				}
-			}
-			ms_oldSectorY++;
-		}
-	}
+	MoveOldSectorNorthOrSouth(posy);
 }
 
 static void
@@ -265,12 +302,25 @@ DeleteNotInFrustumRowByRow(const SectorBlock &block, size_t mem)
 }
 
 static void
-DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
+DeleteFromFarthestColumn(const SectorBlock &block, size_t mem)
 {
 	int x, y;
+	CSector *sect;
+
+	for(y = block.ymin; y <= block.ymax; y++){
+		for(x = block.xmax; x != block.xmin; x -= block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+				return;
+		}
+	}
+}
+
+static void
+DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
+{
 	int xmin, xmax, ymin, ymax;
 	int inc;
-	CSector *sect;
 
 	// looking west/east
 
@@ -314,8 +364,49 @@ DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 		return;
 
 	// As last resort, delete objects from the last step more aggressively
-	for(y = ymin; y <= ymax; y++){
-		for(x = xmax; x != xmin; x -= inc){
+	DeleteFromFarthestColumn({ xmin, xmax, ymin, ymax, inc }, mem);
+}
+
+static bool
+DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(x = block.xmin; x <= block.xmax; x++){
+		for(y = block.ymin; y != block.ymax; y += block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+				return true;
+		}
+	}
+	return false;
+}
+
+static bool
+DeleteNotInFrustumColumnByColumn(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(x = block.xmin; x <= block.xmax; x++){
+		for(y = block.ymin; y != block.ymax; y += block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
+				return true;
+		}
+	}
+	return false;
+}
+
+static void
+DeleteFromFarthestRow(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(x = block.xmin; x <= block.xmax; x++){
+		for(y = block.ymax; y != block.ymin; y -= block.inc){
 			sect = CWorld::GetSector(x, y);
 			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
 				return;
@@ -323,14 +414,59 @@ DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 	}
 }
 
+static void
+DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
+{
+	int xmin, xmax, ymin, ymax;
+	int inc;
+
+	// looking north/south
+
+	xmin = Max(ix - 10, 0);
+	xmax = Min(ix + 10, NUMSECTORS_X - 1);
+	assert(xmin <= xmax);
+
+	// Delete a block of sectors that we know is behind the camera
+	if(TheCamera.GetForward().y > 0.0f){
+		// looking north
+		ymax = Max(iy - 2, 0);
+		ymin = Max(iy - 10, 0);
+		inc = 1;
+	}else{
+		// looking south
+		ymax = Min(iy + 2, NUMSECTORS_Y - 1);
+		ymin = Min(iy + 10, NUMSECTORS_Y - 1);
+		inc = -1;
+	}
+	if(DeleteBehindCameraColumnByColumn({ xmin, xmax, ymin, ymax, inc }, mem))
+		return;
+
+	// Now a block that intersects with the camera's frustum
+	if(TheCamera.GetForward().y > 0.0f){
+		// looking north
+		ymax = Max(iy + 10, 0);
+		ymin = Max(iy - 2, 0);
+		inc = 1;
+	}else{
+		// looking south
+		ymax = Min(iy - 10, NUMSECTORS_Y - 1);
+		ymin = Min(iy + 2, NUMSECTORS_Y - 1);
+		inc = -1;
+	}
+	if(DeleteNotInFrustumColumnByColumn({ xmin, xmax, ymin, ymax, inc }, mem))
+		return;
+
+	if(CStreaming::RemoveReferencedTxds(mem))
+		return;
+
+	// As last resort, delete objects from the last step more aggressively
+	DeleteFromFarthestRow({ xmin, xmax, ymin, ymax, inc }, mem);
+}
+
 void
 CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 {
 	int ix, iy;
-	int x, y;
-	int xmin, xmax, ymin, ymax;
-	int inc;
-	CSector *sect;
 
 	if(ms_memoryUsed < mem)
 		return;
@@ -341,63 +477,7 @@ CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 	if(Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y)){
 		DeleteRwObjectsWestOrEast(ix, iy, mem);
 	}else{
-		// looking north/south
-
-		xmin = Max(ix - 10, 0);
-		xmax = Min(ix + 10, NUMSECTORS_X - 1);
-		assert(xmin <= xmax);
-
-		// Delete a block of sectors that we know is behind the camera
-		if(TheCamera.GetForward().y > 0.0f){
-			// looking north
-			ymax = Max(iy - 2, 0);
-			ymin = Max(iy - 10, 0);
-			inc = 1;
-		}else{
-			// looking south
-			ymax = Min(iy + 2, NUMSECTORS_Y - 1);
-			ymin = Min(iy + 10, NUMSECTORS_Y - 1);
-			inc = -1;
-		}
-		for(x = xmin; x <= xmax; x++){
-			for(y = ymin; y != ymax; y += inc){
-				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-					return;
-			}
-		}
-
-		// Now a block that intersects with the camera's frustum
-		if(TheCamera.GetForward().y > 0.0f){
-			// looking north
-			ymax = Max(iy + 10, 0);
-			ymin = Max(iy - 2, 0);
-			inc = 1;
-		}else{
-			// looking south
-			ymax = Min(iy - 10, NUMSECTORS_Y - 1);
-			ymin = Min(iy + 2, NUMSECTORS_Y - 1);
-			inc = -1;
-		}
-		for(x = xmin; x <= xmax; x++){
-			for(y = ymin; y != ymax; y += inc){
-				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
-					return;
-			}
-		}
-
-		if(RemoveReferencedTxds(mem))
-			return;
-
-		// As last resort, delete objects from the last step more aggressively
-		for(x = xmin; x <= xmax; x++){
-			for(y = ymax; y != ymin; y -= inc){
-				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-					return;
-			}
-		}
+		DeleteRwObjectsNorthOrSouth(ix, iy, mem);
 	}
 }
 

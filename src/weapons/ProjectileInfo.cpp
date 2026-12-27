@@ -207,6 +207,12 @@ IsBetween(float value, float min, float max)
 	return value >= min && value <= max;
 }
 
+static bool
+IsInsideArea(const CVector &pos, const ProjectileArea &area)
+{
+	return IsBetween(pos.x, area.x1, area.x2) && IsBetween(pos.y, area.y1, area.y2) && IsBetween(pos.z, area.z1, area.z2);
+}
+
 bool
 CProjectileInfo::IsProjectileInRange(const ProjectileArea &area, bool remove)
 {
@@ -219,7 +225,7 @@ CProjectileInfo::IsProjectileInRange(const ProjectileArea &area, bool remove)
 			continue;
 
 		const CVector &pos = ms_apProjectile[i]->GetPosition();
-		if (!(IsBetween(pos.x, area.x1, area.x2) && IsBetween(pos.y, area.y1, area.y2) && IsBetween(pos.z, area.z1, area.z2)))
+		if (!(IsInsideArea(pos, area)))
 			continue;
 
 		result = true;

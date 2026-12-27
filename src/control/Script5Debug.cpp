@@ -114,12 +114,12 @@ void CTheScripts::RenderTheScriptDebugLines()
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)1);
 	for (int i = 0; i < NumScriptDebugLines; i++) {
 		CLines::RenderLineWithClipping(
-			aStoredLines[i].vecInf.x,
+			{ aStoredLines[i].vecInf.x,
 			aStoredLines[i].vecInf.y,
-			aStoredLines[i].vecInf.z,
-			aStoredLines[i].vecSup.x,
+			aStoredLines[i].vecInf.z },
+			{ aStoredLines[i].vecSup.x,
 			aStoredLines[i].vecSup.y,
-			aStoredLines[i].vecSup.z,
+			aStoredLines[i].vecSup.z },
 			aStoredLines[i].color1,
 			aStoredLines[i].color2);
 	}

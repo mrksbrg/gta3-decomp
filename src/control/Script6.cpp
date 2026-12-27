@@ -819,6 +819,21 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static CEntity*
+FindClosestEntity(CEntity **apEntities, int16 total, const CVector &pos, float range)
+{
+	CEntity* pClosestEntity = nil;
+	float min_dist = 2.0f * range;
+	for (int i = 0; i < total; i++) {
+		float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
+		if (dist < min_dist) {
+			min_dist = dist;
+			pClosestEntity = apEntities[i];
+		}
+	}
+	return pClosestEntity;
+}
+
 int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 {
 	char tmp[48];
@@ -1012,27 +1027,11 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 		int16 total;
 		CEntity* apEntities[16];
 		CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, false, false, false, true, true);
-		CEntity* pClosestEntity = nil;
-		float min_dist = 2.0f * range;
-		for (int i = 0; i < total; i++) {
-			float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
-			if (dist < min_dist) {
-				min_dist = dist;
-				pClosestEntity = apEntities[i];
-			}
-		}
+		CEntity* pClosestEntity = FindClosestEntity(apEntities, total, pos, range);
 		if (pClosestEntity && pClosestEntity->IsDummy()) {
 			CPopulation::ConvertToRealObject((CDummyObject*)pClosestEntity);
 			CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, false, false, false, true, true);
-			pClosestEntity = nil;
-			float min_dist = 2.0f * range;
-			for (int i = 0; i < total; i++) {
-				float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
-				if (dist < min_dist) {
-					min_dist = dist;
-					pClosestEntity = apEntities[i];
-				}
-			}
+			pClosestEntity = FindClosestEntity(apEntities, total, pos, range);
 			if (pClosestEntity->IsDummy())
 				pClosestEntity = nil;
 		}
@@ -1098,8 +1097,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 	{
 		CollectParameters(&m_nIp, 5);
 		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+		PutOnGroundIfNoHeight(pos);
 		float destX = *(float*)&ScriptParams[3];
 		float destY = *(float*)&ScriptParams[4];
 		int32 nid = ThePaths.FindNodeClosestToCoors(pos, 0, 999999.9f, true, true);
@@ -1175,8 +1173,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 			pPed->CharCreatedBy = MISSION_CHAR;
 			pPed->bRespondsToThreats = false;
 			++CPopulation::ms_nTotalMissionPeds;
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR);
+			CleanUpAfterMission(this, ped_handle, CLEANUP_CHAR);
 		}
 		ScriptParams[0] = ped_handle;
 		StoreParameters(&m_nIp, 1);
@@ -1203,11 +1200,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 				continue;
 			if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
 				continue;
-			if (pPed->bRemoveFromWorld)
-				continue;
-			if (pPed->bFadeOut)
-				continue;
-			if (pPed->bIsLeader || pPed->m_leader)
+			if (IsPedLeavingOrInGroup(pPed))
 				continue;
 			if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
 				continue;
@@ -1218,8 +1211,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 			pPed->CharCreatedBy = MISSION_CHAR;
 			pPed->bRespondsToThreats = false;
 			++CPopulation::ms_nTotalMissionPeds;
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR);
+			CleanUpAfterMission(this, ped_handle, CLEANUP_CHAR);
 		}
 		ScriptParams[0] = ped_handle;
 		StoreParameters(&m_nIp, 1);

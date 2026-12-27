@@ -141,21 +141,19 @@ cAudioManager::GetCatalinaTalkSfx(uint16 sound)
 	return GetGenericFemaleTalkSfx(sound);
 }
 
+static const tPedPhrase aBomberPhrases[] = {
+	{ SOUND_PED_BOMBER, SFX_BOMBERMAN_1, 7 },
+};
+
 uint32
 cAudioManager::GetBomberTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound)
-	{
-	case SOUND_PED_BOMBER:
-		GetPhrase(sfx, lastSfx, SFX_BOMBERMAN_1, 7);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aBomberPhrases, ARRAY_SIZE(aBomberPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32

@@ -120,7 +120,7 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 	if (CTheScripts::DbgFlag) {
 		if (b3D)
 			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
@@ -144,6 +144,28 @@ Is3DLocatePlayerCharCommand(int32 command)
 		break;
 	}
 	return b3D;
+}
+
+static void
+DecidePlayerCharByVehicle(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_PLAYER_ANY_MEANS_CHAR_2D:
+	case COMMAND_LOCATE_PLAYER_ANY_MEANS_CHAR_3D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_PLAYER_ON_FOOT_CHAR_2D:
+	case COMMAND_LOCATE_PLAYER_ON_FOOT_CHAR_3D:
+		result = !pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_PLAYER_IN_CAR_CHAR_2D:
+	case COMMAND_LOCATE_PLAYER_IN_CAR_CHAR_3D:
+		result = pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
 }
 
 void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
@@ -191,30 +213,14 @@ void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 			Y + dY >= pos.y;
 	}
 	if (in_area) {
-		switch (command) {
-		case COMMAND_LOCATE_PLAYER_ANY_MEANS_CHAR_2D:
-		case COMMAND_LOCATE_PLAYER_ANY_MEANS_CHAR_3D:
-			result = true;
-			break;
-		case COMMAND_LOCATE_PLAYER_ON_FOOT_CHAR_2D:
-		case COMMAND_LOCATE_PLAYER_ON_FOOT_CHAR_3D:
-			result = !pPlayerInfo->m_pPed->bInVehicle;
-			break;
-		case COMMAND_LOCATE_PLAYER_IN_CAR_CHAR_2D:
-		case COMMAND_LOCATE_PLAYER_IN_CAR_CHAR_3D:
-			result = pPlayerInfo->m_pPed->bInVehicle;
-			break;
-		default:
-			script_assert(false);
-			break;
-		}
+		DecidePlayerCharByVehicle(command, pPlayerInfo, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
 #ifdef FIX_BUGS
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 #else
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dX, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dX }, b3D ? Z : MAP_Z_LOW_LIMIT);
 #endif
 	if (!CTheScripts::DbgFlag)
 		return;
@@ -239,6 +245,28 @@ Is3DLocatePlayerCarCommand(int32 command)
 		break;
 	}
 	return b3D;
+}
+
+static void
+DecidePlayerCarByVehicle(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_PLAYER_ANY_MEANS_CAR_2D:
+	case COMMAND_LOCATE_PLAYER_ANY_MEANS_CAR_3D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_PLAYER_ON_FOOT_CAR_2D:
+	case COMMAND_LOCATE_PLAYER_ON_FOOT_CAR_3D:
+		result = !pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_PLAYER_IN_CAR_CAR_2D:
+	case COMMAND_LOCATE_PLAYER_IN_CAR_CAR_3D:
+		result = pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
 }
 
 void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
@@ -280,27 +308,11 @@ void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 			Y + dY >= pos.y;
 	}
 	if (in_area) {
-		switch (command) {
-		case COMMAND_LOCATE_PLAYER_ANY_MEANS_CAR_2D:
-		case COMMAND_LOCATE_PLAYER_ANY_MEANS_CAR_3D:
-			result = true;
-			break;
-		case COMMAND_LOCATE_PLAYER_ON_FOOT_CAR_2D:
-		case COMMAND_LOCATE_PLAYER_ON_FOOT_CAR_3D:
-			result = !pPlayerInfo->m_pPed->bInVehicle;
-			break;
-		case COMMAND_LOCATE_PLAYER_IN_CAR_CAR_2D:
-		case COMMAND_LOCATE_PLAYER_IN_CAR_CAR_3D:
-			result = pPlayerInfo->m_pPed->bInVehicle;
-			break;
-		default:
-			script_assert(false);
-			break;
-		}
+		DecidePlayerCarByVehicle(command, pPlayerInfo, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -425,7 +437,7 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 	if (CTheScripts::DbgFlag) {
 		if (b3D)
 			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
@@ -449,6 +461,28 @@ Is3DLocateCharCharCommand(int32 command)
 		break;
 	}
 	return b3D;
+}
+
+static void
+DecideCharCharByVehicle(int32 command, CPed *pPed, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_2D:
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_2D:
+	case COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_CHAR_IN_CAR_CHAR_2D:
+	case COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
 }
 
 void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
@@ -498,30 +532,14 @@ void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 			Y + dY >= pos.y;
 	}
 	if (in_area) {
-		switch (command) {
-		case COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_2D:
-		case COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D:
-			result = true;
-			break;
-		case COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_2D:
-		case COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D:
-			result = !pPed->bInVehicle;
-			break;
-		case COMMAND_LOCATE_CHAR_IN_CAR_CHAR_2D:
-		case COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D:
-			result = pPed->bInVehicle;
-			break;
-		default:
-			script_assert(false);
-			break;
-		}
+		DecideCharCharByVehicle(command, pPed, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
 #ifdef FIX_BUGS
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 #else
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dX, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dX }, b3D ? Z : MAP_Z_LOW_LIMIT);
 #endif
 	if (!CTheScripts::DbgFlag)
 		return;
@@ -546,6 +564,28 @@ Is3DLocateCharCarCommand(int32 command)
 		break;
 	}
 	return b3D;
+}
+
+static void
+DecideCharCarByVehicle(int32 command, CPed *pPed, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_2D:
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_3D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_CHAR_ON_FOOT_CAR_2D:
+	case COMMAND_LOCATE_CHAR_ON_FOOT_CAR_3D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_CHAR_IN_CAR_CAR_2D:
+	case COMMAND_LOCATE_CHAR_IN_CAR_CAR_3D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
 }
 
 void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
@@ -588,27 +628,11 @@ void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 			Y + dY >= pos.y;
 	}
 	if (in_area) {
-		switch (command) {
-		case COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_2D:
-		case COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_3D:
-			result = true;
-			break;
-		case COMMAND_LOCATE_CHAR_ON_FOOT_CAR_2D:
-		case COMMAND_LOCATE_CHAR_ON_FOOT_CAR_3D:
-			result = !pPed->bInVehicle;
-			break;
-		case COMMAND_LOCATE_CHAR_IN_CAR_CAR_2D:
-		case COMMAND_LOCATE_CHAR_IN_CAR_CAR_3D:
-			result = pPed->bInVehicle;
-			break;
-		default:
-			script_assert(false);
-			break;
-		}
+		DecideCharCarByVehicle(command, pPed, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -633,6 +657,28 @@ Is3DLocateCharObjectCommand(int32 command)
 		break;
 	}
 	return b3D;
+}
+
+static void
+DecideCharObjectByVehicle(int32 command, CPed *pPed, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_2D:
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_2D:
+	case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_2D:
+	case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_3D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
 }
 
 void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
@@ -675,27 +721,11 @@ void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 			Y + dY >= pos.y;
 	}
 	if (in_area) {
-		switch (command) {
-		case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_2D:
-		case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D:
-			result = true;
-			break;
-		case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_2D:
-		case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D:
-			result = !pPed->bInVehicle;
-			break;
-		case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_2D:
-		case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_3D:
-			result = pPed->bInVehicle;
-			break;
-		default:
-			script_assert(false);
-			break;
-		}
+		DecideCharObjectByVehicle(command, pPed, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -782,7 +812,7 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 	if (CTheScripts::DbgFlag) {
 		if (b3D)
 			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
@@ -830,7 +860,7 @@ void CRunningScript::LocateSniperBulletCommand(int32 command, uint32* pIp)
 	result = CBulletInfo::TestForSniperBullet(X - dX, X + dX, Y - dY, Y + dY, b3D ? Z - dZ : -1000.0f, b3D ? Z + dZ : 1000.0f);
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, X - dX, Y - dY, X + dX, Y + dY, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
 	if (CTheScripts::DbgFlag) {
 		if (b3D)
 			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);

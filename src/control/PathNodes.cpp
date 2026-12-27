@@ -143,8 +143,47 @@ IsClosedForCars(const CPathNode &node, bool ignoreDisabled)
 	return node.bDisabled && !ignoreDisabled;
 }
 
+// Two linked nodes, and how far each lies outside the circle on which cars appear
+struct LinkedNodes
+{
+	int node1;
+	int node2;
+	float d1;
+	float d2;
+};
+
+static void
+StorePlace(const CreationPlace &place, const LinkedNodes &link, const CVector &pos)
+{
+	*place.pNode1 = link.node1;
+	*place.pNode2 = link.node2;
+	*place.pPosition = pos;
+}
+
+static bool
+GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView &view, const CreationPlace &place)
+{
+	// nodes are on different sides of spawn distance
+	float f2 = GetCrossingBetween(link.d1, link.d2);
+	*place.pPositionBetweenNodes = f2;
+	CVector pos = GetPositionBetween(paths, link.node1, link.node2, f2);
+	float dot = GetDotWithDirection(CVector2D(pos.x - view.x, pos.y - view.y), CVector2D(view.dirX, view.dirY));
+	if(view.forward){
+		if(dot > view.angleLimit){
+			StorePlace(place, link, pos);
+			return true;
+		}
+	}else{
+		if(dot <= view.angleLimit){
+			StorePlace(place, link, pos);
+			return true;
+		}
+	}
+	return false;
+}
+
 bool
-CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
+CPathFind::NewGenerateCarCreationCoors(const SpawnView &view, const CreationPlace &place, bool ignoreDisabled)
 {
 	int i, j;
 	int node1, node2;
@@ -157,38 +196,20 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 		node1 = PickCarNode(this);
 		if(IsClosedForCars(m_pathNodes[node1], ignoreDisabled))
 			continue;
-		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), x, y);
-		if(!(dist1 < spawnDist + 60.0f))
+		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), view.x, view.y);
+		if(!(dist1 < view.spawnDist + 60.0f))
 			continue;
 
-		d1 = dist1 - spawnDist;
+		d1 = dist1 - view.spawnDist;
 		for(j = 0; j < m_pathNodes[node1].numLinks; j++){
 			node2 = ConnectedNode(m_pathNodes[node1].firstLink + j);
 			if(IsClosedForCars(m_pathNodes[node2], ignoreDisabled))
 				continue;
-			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
-			d2 = dist2 - spawnDist;
+			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), view.x, view.y);
+			d2 = dist2 - view.spawnDist;
 			if(AreOnDifferentSides(d1, d2)){
-				// nodes are on different sides of spawn distance
-				float f2 = GetCrossingBetween(d1, d2);
-				*pPositionBetweenNodes = f2;
-				CVector pos = GetPositionBetween(this, node1, node2, f2);
-				float dot = GetDotWithDirection(CVector2D(pos.x - x, pos.y - y), CVector2D(dirX, dirY));
-				if(forward){
-					if(dot > angleLimit){
-						*pNode1 = node1;
-						*pNode2 = node2;
-						*pPosition = pos;
-						return true;
-					}
-				}else{
-					if(dot <= angleLimit){
-						*pNode1 = node1;
-						*pNode2 = node2;
-						*pPosition = pos;
-						return true;
-					}
-				}
+				if(GeneratesPlaceOnLink(this, { node1, node2, d1, d2 }, view, place))
+					return true;
 			}
 		}
 	}
@@ -271,7 +292,7 @@ PickNeighbour(CPathFind *paths, int32 node1, int &node2)
 }
 
 bool
-CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
+CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix)
 {
 	int i;
 	int node1, node2;
@@ -281,34 +302,34 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 
 	for(i = 0; i < 400; i++){
 		node1 = PickPedNode(this);
-		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), x, y) < sq(maxDist+30.0f)){
+		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), view.x, view.y) < sq(view.maxDist+30.0f)){
 			if(!PickNeighbour(this, node1, node2))
 				continue;
 
-			CVector pos = PickPositionBetween(this, node1, node2, pPositionBetweenNodes);
-			if(!(Distance2D(pos, x, y) < maxDist+20.0f))
+			CVector pos = PickPositionBetween(this, node1, node2, place.pPositionBetweenNodes);
+			if(!(Distance2D(pos, view.x, view.y) < view.maxDist+20.0f))
 				continue;
 
 			MoveABit(pos);
-			float dist = Distance2D(pos, x, y);
+			float dist = Distance2D(pos, view.x, view.y);
 
 			bool visible;
 			SeesCreationCoors(pos, camMatrix, visible);
 			if(!visible){
-				minDist = minDistOffScreen;
-				maxDist = maxDistOffScreen;
+				view.minDist = view.minDistOffScreen;
+				view.maxDist = view.maxDistOffScreen;
 			}
-			if(!IsBetween(dist, minDist, maxDist))
+			if(!IsBetween(dist, view.minDist, view.maxDist))
 				continue;
 
-			*pNode1 = node1;
-			*pNode2 = node2;
-			*pPosition = pos;
+			*place.pNode1 = node1;
+			*place.pNode2 = node2;
+			*place.pPosition = pos;
 
 			float groundZ;
 			if(!FindGroundNear(pos, groundZ))
 				return false;
-			pPosition->z = groundZ;
+			place.pPosition->z = groundZ;
 			return true;
 		}
 	}

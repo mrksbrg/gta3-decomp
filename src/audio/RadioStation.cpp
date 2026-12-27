@@ -39,15 +39,9 @@ IsPlayerOutsideCar()
 	return IsLeavingCar(State);
 }
 
-bool8
-cMusicManager::PlayerInCar()
+static bool8
+HasPlayerVehicleRadio()
 {
-	if(IsPlayerOutsideCar())
-		return FALSE;
-
-	if (!FindPlayerVehicle())
-		return TRUE;
-
 	if (FindPlayerVehicle()->GetStatus() == STATUS_WRECKED)
 		return FALSE;
 
@@ -64,10 +58,30 @@ cMusicManager::PlayerInCar()
 	}
 }
 
+bool8
+cMusicManager::PlayerInCar()
+{
+	if(IsPlayerOutsideCar())
+		return FALSE;
+
+	if (!FindPlayerVehicle())
+		return TRUE;
+
+	return HasPlayerVehicleRadio();
+}
+
 static bool
 IsRadioSilent(cMusicManager *music)
 {
 	return music->m_nRadioInCar == NO_TRACK || (CReplay::IsPlayingBack() && !AudioManager.m_bIsPaused);
+}
+
+static uint8
+GetStationOfPoliceCar(cMusicManager *music)
+{
+	if (IsRadioSilent(music))
+		return POLICE_RADIO;
+	return music->m_nRadioInCar;
 }
 
 uint8
@@ -77,11 +91,9 @@ cMusicManager::GetRadioInCar(void)
 	if (PlayerInCar()) {
 		CVehicle *veh = FindPlayerVehicle();
 		if (veh != nil){
-			if (UsesPoliceRadio(veh)) {
-				if (IsRadioSilent(this))
-					return POLICE_RADIO;
-				return m_nRadioInCar;
-			} else return veh->m_nRadioStation;
+			if (UsesPoliceRadio(veh))
+				return GetStationOfPoliceCar(this);
+			else return veh->m_nRadioStation;
 		}
 	}
 

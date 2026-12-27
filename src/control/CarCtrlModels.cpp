@@ -18,24 +18,9 @@ IsModelMissing(int32 model)
 }
 
 static void
-ChooseModelByShares(CZoneInfo* pZone, int* pClass, int32& model)
+ChooseGangModelByShares(CZoneInfo* pZone, int rnd, int* pClass, int32& model)
 {
-	int rnd = CGeneral::GetRandomNumberInRange(0, 1000);
-	if (rnd < pZone->carThreshold[0])
-		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::POOR));
-	else if (rnd < pZone->carThreshold[1])
-		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::RICH));
-	else if (rnd < pZone->carThreshold[2])
-		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::EXEC));
-	else if (rnd < pZone->carThreshold[3])
-		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::WORKER));
-	else if (rnd < pZone->carThreshold[4])
-		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::SPECIAL));
-	else if (rnd < pZone->carThreshold[5])
-		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::BIG));
-	else if (rnd < pZone->copThreshold)
-		*pClass = CCarCtrl::COPS, model = CCarCtrl::ChoosePoliceCarModel();
-	else if (rnd < pZone->gangThreshold[0])
+	if (rnd < pZone->gangThreshold[0])
 		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::MAFIA) - CCarCtrl::MAFIA);
 	else if (rnd < pZone->gangThreshold[1])
 		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::TRIAD) - CCarCtrl::MAFIA);
@@ -55,6 +40,28 @@ ChooseModelByShares(CZoneInfo* pZone, int* pClass, int32& model)
 		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::GANG9) - CCarCtrl::MAFIA);
 	else
 		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::TAXI));
+}
+
+static void
+ChooseModelByShares(CZoneInfo* pZone, int* pClass, int32& model)
+{
+	int rnd = CGeneral::GetRandomNumberInRange(0, 1000);
+	if (rnd < pZone->carThreshold[0])
+		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::POOR));
+	else if (rnd < pZone->carThreshold[1])
+		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::RICH));
+	else if (rnd < pZone->carThreshold[2])
+		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::EXEC));
+	else if (rnd < pZone->carThreshold[3])
+		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::WORKER));
+	else if (rnd < pZone->carThreshold[4])
+		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::SPECIAL));
+	else if (rnd < pZone->carThreshold[5])
+		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::BIG));
+	else if (rnd < pZone->copThreshold)
+		*pClass = CCarCtrl::COPS, model = CCarCtrl::ChoosePoliceCarModel();
+	else
+		ChooseGangModelByShares(pZone, rnd, pClass, model);
 }
 
 int32

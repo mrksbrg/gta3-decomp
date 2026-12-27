@@ -91,11 +91,19 @@ InsertString(wchar *str2, int32 str2_size, wchar *tempstr, uint16 &i)
 	}
 }
 
+#ifdef MORE_LANGUAGES
+static bool
+IsJapaneseStringToken(wchar *_str1)
+{
+	return CFont::IsJapanese() && *_str1 == (0x8000 | '~') && *(_str1 + 1) == (0x8000 | 'a') && *(_str1 + 2) == (0x8000 | '~');
+}
+#endif
+
 static bool
 IsStringToken(wchar *_str1)
 {
 #ifdef MORE_LANGUAGES
-	return (CFont::IsJapanese() && *_str1 == (0x8000 | '~') && *(_str1 + 1) == (0x8000 | 'a') && *(_str1 + 2) == (0x8000 | '~'))
+	return IsJapaneseStringToken(_str1)
 		|| (*_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~');
 #else
 	return *_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~';

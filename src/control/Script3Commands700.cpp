@@ -27,19 +27,6 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
-static bool
-IsPedActive(CPed *pPed)
-{
-	return pPed->IsPedInControl() && !pPed->bRemoveFromWorld && !pPed->bFadeOut;
-}
-
-static bool
-IsPedAtOtherHeight(CPed *pPed, const CVector &pos)
-{
-	return pos.z - PED_FIND_Z_OFFSET > pPed->GetPosition().z ||
-		pos.z + PED_FIND_Z_OFFSET < pPed->GetPosition().z;
-}
-
 static void
 CheckForProjectileInArea(CRunningScript *script)
 {
@@ -77,6 +64,54 @@ CheckCarDamagedByWeapon(CRunningScript *script)
 	script->UpdateCompareFlag(pVehicle && pVehicle->m_nLastWeaponDamage == ScriptParams[1]);
 }
 
+static void
+PutPickupAboveGroundIfNoHeight(CVector &pos)
+{
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
+}
+
+static void
+CheckShootingInArea(CRunningScript *script, CPed *pPed)
+{
+	float x1 = *(float*)&ScriptParams[1];
+	float y1 = *(float*)&ScriptParams[2];
+	float x2 = *(float*)&ScriptParams[3];
+	float y2 = *(float*)&ScriptParams[4];
+	script->UpdateCompareFlag(pPed->bIsShooting && pPed->IsWithinArea(x1, y1, x2, y2));
+	if (ScriptParams[5])
+		CTheScripts::HighlightImportantArea((uintptr)script + script->m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
+	if (CTheScripts::DbgFlag)
+		CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
+}
+
+static bool
+IsEntityOnScreen(CEntity *pEntity)
+{
+	return TheCamera.IsSphereVisible(pEntity->GetBoundCentre(), pEntity->GetBoundRadius());
+}
+
+static void
+CheckCharDamagedByWeapon(CRunningScript *script)
+{
+	script->CollectParameters(&script->m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (!pPed)
+		printf("HAS_CHAR_BEEN_DAMAGED_BY_WEAPON - Character doesn't exist\n");
+	script->UpdateCompareFlag(pPed && pPed->m_lastWepDam == ScriptParams[1]);
+}
+
+static void
+RegisterMissionPassed(CRunningScript *script)
+{
+	char name[KEY_LENGTH_IN_SCRIPT];
+	strncpy(name, (const char*)&CTheScripts::ScriptSpace[script->m_nIp], KEY_LENGTH_IN_SCRIPT);
+	script->m_nIp += KEY_LENGTH_IN_SCRIPT;
+	strncpy(CStats::LastMissionPassedName, name, KEY_LENGTH_IN_SCRIPT);
+	++CStats::MissionsPassed;
+	CStats::CheckPointReachedSuccessfully();
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -93,42 +128,13 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		FindPlayerPed()->m_pWanted->m_bArmyRequired = (ScriptParams[0] != 0);
 		return 0;
 	case COMMAND_IS_CAR_IN_WATER:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(pVehicle && pVehicle->bIsInWater);
-		return 0;
-	}
+		return IsCarInWater();
 	case COMMAND_GET_CLOSEST_CHAR_NODE:
 		return GetClosestCharNode();
 	case COMMAND_GET_CLOSEST_CAR_NODE:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		CPathNode* pNode = &ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, 0, 999999.9f)];
-		*(CVector*)&ScriptParams[0] = pNode->GetPosition();
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetClosestCarNode();
 	case COMMAND_CAR_GOTO_COORDINATES_ACCURATE:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		pos.z += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-		if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pos, false))
-			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
-		else
-			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ACCURATE;
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		pVehicle->bEngineOn = true;
-		pVehicle->AutoPilot.m_nCruiseSpeed = Max(6, pVehicle->AutoPilot.m_nCruiseSpeed);
-		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-		return 0;
-	}
+		return CarGotoCoordinatesAccurate();
 	case COMMAND_START_PACMAN_RACE:
 		CollectParameters(&m_nIp, 1);
 		CPacManPickups::StartPacManRace(ScriptParams[0]);
@@ -163,7 +169,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
-		UpdateCompareFlag(TheCamera.IsSphereVisible(pVehicle->GetBoundCentre(), pVehicle->GetBoundRadius()));
+		UpdateCompareFlag(IsEntityOnScreen(pVehicle));
 		return 0;
 	}
 	case COMMAND_IS_CHAR_ON_SCREEN:
@@ -171,7 +177,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		UpdateCompareFlag(TheCamera.IsSphereVisible(pPed->GetBoundCentre(), pPed->GetBoundRadius()));
+		UpdateCompareFlag(IsEntityOnScreen(pPed));
 		return 0;
 	}
 	case COMMAND_IS_OBJECT_ON_SCREEN:
@@ -179,7 +185,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 		script_assert(pObject);
-		UpdateCompareFlag(TheCamera.IsSphereVisible(pObject->GetBoundCentre(), pObject->GetBoundRadius()));
+		UpdateCompareFlag(IsEntityOnScreen(pObject));
 		return 0;
 	}
 	case COMMAND_GOSUB_FILE:
@@ -212,50 +218,15 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_BOAT_GOTO_COORDS:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
-		CBoat* pBoat = (CBoat*)pVehicle;
-		CVector pos = *(CVector*)&ScriptParams[1];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &pos.z, false);
-		pBoat->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
-		pBoat->AutoPilot.m_vecDestinationCoors = pos;
-		pBoat->SetStatus(STATUS_PHYSICS);
-		pBoat->bEngineOn = true;
-		pBoat->AutoPilot.m_nCruiseSpeed = Max(6, pBoat->AutoPilot.m_nCruiseSpeed);
-		pBoat->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-		return 0;
-	}
+		return BoatGotoCoords();
 	case COMMAND_BOAT_STOP:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
-		CBoat* pBoat = (CBoat*)pVehicle;
-		pBoat->AutoPilot.m_nCarMission = MISSION_NONE;
-		pBoat->SetStatus(STATUS_PHYSICS);
-		pBoat->bEngineOn = false;
-		pBoat->AutoPilot.m_nCruiseSpeed = 0;
-		return 0;
-	}
+		return BoatStop();
 	case COMMAND_IS_PLAYER_SHOOTING_IN_AREA:
 	{
 		CollectParameters(&m_nIp, 6);
 		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
 		script_assert(pPed);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
-		UpdateCompareFlag(pPed->bIsShooting && pPed->IsWithinArea(x1, y1, x2, y2));
-		if (ScriptParams[5])
-			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, x1, y1, x2, y2, MAP_Z_LOW_LIMIT);
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
+		CheckShootingInArea(this, pPed);
 		return 0;
 	}
 	case COMMAND_IS_CHAR_SHOOTING_IN_AREA:
@@ -263,15 +234,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CollectParameters(&m_nIp, 6);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
-		UpdateCompareFlag(pPed->bIsShooting && pPed->IsWithinArea(x1, y1, x2, y2));
-		if (ScriptParams[5])
-			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, x1, y1, x2, y2, MAP_Z_LOW_LIMIT);
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
+		CheckShootingInArea(this, pPed);
 		return 0;
 	}
 	case COMMAND_IS_CURRENT_PLAYER_WEAPON:
@@ -302,102 +265,11 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_BOAT_CRUISE_SPEED:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
-		CBoat* pBoat = (CBoat*)pVehicle;
-		pBoat->AutoPilot.m_nCruiseSpeed = *(float*)&ScriptParams[1];
-		return 0;
-	}
+		return SetBoatCruiseSpeed();
 	case COMMAND_GET_RANDOM_CHAR_IN_AREA:
-	{
-		CollectParameters(&m_nIp, 4);
-		int ped_handle = -1;
-		CVector pos = FindPlayerCoors();
-		float x1 = *(float*)&ScriptParams[0];
-		float y1 = *(float*)&ScriptParams[1];
-		float x2 = *(float*)&ScriptParams[2];
-		float y2 = *(float*)&ScriptParams[3];
-		int i = CPools::GetPedPool()->GetSize();
-		while (--i && ped_handle == -1){
-			CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-			if (!pPed)
-				continue;
-			if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-				continue;
-			if (pPed->CharCreatedBy != RANDOM_CHAR)
-				continue;
-			if (!IsPedActive(pPed))
-				continue;
-			if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN)
-				continue;
-			if (!ThisIsAValidRandomPed(pPed->m_nPedType))
-				continue;
-			if (pPed->bIsLeader || pPed->m_leader)
-				continue;
-			if (!pPed->IsWithinArea(x1, y1, x2, y2))
-				continue;
-			if (IsPedAtOtherHeight(pPed, pos))
-				continue;
-			ped_handle = CPools::GetPedPool()->GetIndex(pPed);
-			CTheScripts::LastRandomPedId = ped_handle;
-			pPed->CharCreatedBy = MISSION_CHAR;
-			pPed->bRespondsToThreats = false;
-			++CPopulation::ms_nTotalMissionPeds;
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR);
-		}
-		ScriptParams[0] = ped_handle;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetRandomCharInArea();
 	case COMMAND_GET_RANDOM_CHAR_IN_ZONE:
-	{
-		char zone[KEY_LENGTH_IN_SCRIPT];
-		strncpy(zone, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		int nZone = CTheZones::FindZoneByLabelAndReturnIndex(zone);
-		if (nZone != -1)
-			m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CZone* pZone = CTheZones::GetZone(nZone);
-		int ped_handle = -1;
-		CVector pos = FindPlayerCoors();
-		int i = CPools::GetPedPool()->GetSize();
-		while (--i && ped_handle == -1) {
-			CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-			if (!pPed)
-				continue;
-			if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-				continue;
-			if (pPed->CharCreatedBy != RANDOM_CHAR)
-				continue;
-			if (!IsPedActive(pPed))
-				continue;
-			if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN)
-				continue;
-			if (!ThisIsAValidRandomPed(pPed->m_nPedType))
-				continue;
-			if (pPed->bIsLeader || pPed->m_leader)
-				continue;
-			if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
-				continue;
-			if (pos.z - PED_FIND_Z_OFFSET > pPed->GetPosition().z)
-				continue;
-			if (pos.z + PED_FIND_Z_OFFSET < pPed->GetPosition().z)
-				continue;
-			ped_handle = CPools::GetPedPool()->GetIndex(pPed);
-			CTheScripts::LastRandomPedId = ped_handle;
-			pPed->CharCreatedBy = MISSION_CHAR;
-			pPed->bRespondsToThreats = false;
-			++CPopulation::ms_nTotalMissionPeds;
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR);
-		}
-		ScriptParams[0] = ped_handle;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetRandomCharInZone();
 	case COMMAND_IS_PLAYER_IN_TAXI:
 		return IsPlayerInTaxi();
 	case COMMAND_IS_PLAYER_SHOOTING:
@@ -417,16 +289,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_CREATE_MONEY_PICKUP:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
-		CPickups::GetActualPickupIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		ScriptParams[0] = CPickups::GenerateNewOne(pos, MI_MONEY, PICKUP_MONEY, ScriptParams[3]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreateMoneyPickup();
 	case COMMAND_SET_CHAR_ACCURACY:
 	{
 		CollectParameters(&m_nIp, 2);
@@ -463,8 +326,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	{
 		CollectParameters(&m_nIp, 3);
 		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
+		PutPickupAboveGroundIfNoHeight(pos);
 		CPickups::GenerateNewOne(pos, MI_COLLECTABLE1, PICKUP_COLLECTABLE1, 0);
 		return 0;
 	}
@@ -507,8 +369,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	{
 		CollectParameters(&m_nIp, 3);
 		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
+		PutPickupAboveGroundIfNoHeight(pos);
 		CPickups::GenerateNewOne(pos, MI_CARMINE, PICKUP_MINE_INACTIVE, 0);
 		return 0;
 	}
@@ -516,8 +377,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	{
 		CollectParameters(&m_nIp, 3);
 		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y) + PICKUP_PLACEMENT_OFFSET;
+		PutPickupAboveGroundIfNoHeight(pos);
 		CPickups::GenerateNewOne(pos, MI_NAUTICALMINE, PICKUP_MINE_INACTIVE, 0);
 		return 0;
 	}
@@ -568,26 +428,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CGarages::ChangeGarageType(ScriptParams[0], ScriptParams[1], 0);
 		return 0;
 	case COMMAND_ACTIVATE_CRUSHER_CRANE:
-	{
-		CollectParameters(&m_nIp, 10);
-		float infX = *(float*)&ScriptParams[2];
-		float infY = *(float*)&ScriptParams[3];
-		float supX = *(float*)&ScriptParams[4];
-		float supY = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[4];
-			supX = *(float*)&ScriptParams[2];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[5];
-			supY = *(float*)&ScriptParams[3];
-		}
-		CCranes::ActivateCrane(infX, supX, infY, supY,
-			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
-			DEGTORAD(*(float*)&ScriptParams[9]), true, false,
-			*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
-		return 0;
-	}
+		return ActivateCrusherCrane();
 	case COMMAND_PRINT_WITH_2_NUMBERS:
 	{
 		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
@@ -694,16 +535,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_OBJ_FOLLOW_CHAR_IN_FORMATION:
-	{
-		CollectParameters(&m_nIp, 3);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, pTargetPed);
-		pPed->SetFormation((eFormation)ScriptParams[2]);
-		return 0;
-	}
+		return SetCharObjFollowCharInFormation();
 	case COMMAND_PLAYER_MADE_PROGRESS:
 		CollectParameters(&m_nIp, 1);
 		CStats::ProgressMade += ScriptParams[0];
@@ -751,12 +583,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	case COMMAND_REGISTER_MISSION_PASSED:
 	{
-		char name[KEY_LENGTH_IN_SCRIPT];
-		strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		strncpy(CStats::LastMissionPassedName, name, KEY_LENGTH_IN_SCRIPT);
-		++CStats::MissionsPassed;
-		CStats::CheckPointReachedSuccessfully();
+		RegisterMissionPassed(this);
 		return 0;
 	}
 	case COMMAND_SET_CHAR_RUNNING:
@@ -782,11 +609,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	}
 	case COMMAND_HAS_CHAR_BEEN_DAMAGED_BY_WEAPON:
 	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		if (!pPed)
-			printf("HAS_CHAR_BEEN_DAMAGED_BY_WEAPON - Character doesn't exist\n");
-		UpdateCompareFlag(pPed && pPed->m_lastWepDam == ScriptParams[1]);
+		CheckCharDamagedByWeapon(this);
 		return 0;
 	}
 	case COMMAND_HAS_CAR_BEEN_DAMAGED_BY_WEAPON:
@@ -795,15 +618,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CHAR_IN_CHARS_GROUP:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		CPed* pLeader = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		script_assert(pPed);
-		script_assert(pLeader);
-		UpdateCompareFlag(pPed->m_leader == pLeader);
-		return 0;
-	}
+		return IsCharInCharsGroup();
 	default:
 		script_assert(0);
 	}

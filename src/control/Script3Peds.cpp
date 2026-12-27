@@ -10,10 +10,10 @@
 #include "Wanted.h"
 
 static bool
-IsPlayerTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
+IsTouchingObjectOnFoot(CPed *pPed, CObject *pObject, bool inVehicle)
 {
 	bool isTouching = false;
-	if (pPed->bInVehicle)
+	if (inVehicle)
 		isTouching = false;
 	else if (pPed->GetHasCollidedWith(pObject))
 		isTouching = true;
@@ -21,14 +21,15 @@ IsPlayerTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
 }
 
 static bool
+IsPlayerTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
+{
+	return IsTouchingObjectOnFoot(pPed, pObject, pPed->bInVehicle);
+}
+
+static bool
 IsCharTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
 {
-	bool isTouching = false;
-	if (pPed->InVehicle())
-		isTouching = false;
-	else if (pPed->GetHasCollidedWith(pObject))
-		isTouching = true;
-	return isTouching;
+	return IsTouchingObjectOnFoot(pPed, pObject, pPed->InVehicle());
 }
 
 static void
@@ -62,9 +63,9 @@ int8 CRunningScript::SetCharHealth()
 	return 0;
 }
 
-int8 CRunningScript::SetCharObjRunToCoord()
+static void
+SendPedToPointOfScript(eObjective objective)
 {
-	CollectParameters(&m_nIp, 3);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	CVector pos;
@@ -72,22 +73,31 @@ int8 CRunningScript::SetCharObjRunToCoord()
 	pos.y = *(float*)&ScriptParams[2];
 	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_RUN_TO_AREA, pos);
+	pPed->SetObjective(objective, pos);
+}
+
+int8 CRunningScript::SetCharObjRunToCoord()
+{
+	CollectParameters(&m_nIp, 3);
+	SendPedToPointOfScript(OBJECTIVE_RUN_TO_AREA);
 	return 0;
 }
 
 int8 CRunningScript::SetCharObjGotoCoordOnFoot()
 {
 	CollectParameters(&m_nIp, 3);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVector target;
-	target.x = *(float*)&ScriptParams[1];
-	target.y = *(float*)&ScriptParams[2];
-	target.z = CWorld::FindGroundZForCoord(target.x, target.y);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, target);
+	SendPedToPointOfScript(OBJECTIVE_GOTO_AREA_ON_FOOT);
 	return 0;
+}
+
+static void
+TurnPedToFace(CPed* pSourcePed, CPed* pTargetPed)
+{
+	CVehicle* pVehicle = pSourcePed->bInVehicle ? pSourcePed->m_pMyVehicle : nil;
+	CVector2D sourcePos = pSourcePed->bInVehicle ? pVehicle->GetPosition() : pSourcePed->GetPosition();
+	CVector2D targetPos = pTargetPed->bInVehicle ? pTargetPed->m_pMyVehicle->GetPosition() : pTargetPed->GetPosition();
+	float angle = CGeneral::GetATanOfXY(sourcePos.x - targetPos.x, sourcePos.y - targetPos.y) + HALFPI;
+	TurnPedIfOnFoot(pSourcePed, pVehicle, angle);
 }
 
 int8 CRunningScript::TurnPlayerToFaceChar()
@@ -95,11 +105,7 @@ int8 CRunningScript::TurnPlayerToFaceChar()
 	CollectParameters(&m_nIp, 2);
 	CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
 	CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	CVehicle* pVehicle = pSourcePed->bInVehicle ? pSourcePed->m_pMyVehicle : nil;
-	CVector2D sourcePos = pSourcePed->bInVehicle ? pVehicle->GetPosition() : pSourcePed->GetPosition();
-	CVector2D targetPos = pTargetPed->bInVehicle ? pTargetPed->m_pMyVehicle->GetPosition() : pTargetPed->GetPosition();
-	float angle = CGeneral::GetATanOfXY(sourcePos.x - targetPos.x, sourcePos.y - targetPos.y) + HALFPI;
-	TurnPedIfOnFoot(pSourcePed, pVehicle, angle);
+	TurnPedToFace(pSourcePed, pTargetPed);
 	return 0;
 }
 
@@ -108,11 +114,7 @@ int8 CRunningScript::TurnCharToFacePlayer()
 	CollectParameters(&m_nIp, 2);
 	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	CPed* pTargetPed = CWorld::Players[ScriptParams[1]].m_pPed;
-	CVehicle* pVehicle = pSourcePed->bInVehicle ? pSourcePed->m_pMyVehicle : nil;
-	CVector2D sourcePos = pSourcePed->bInVehicle ? pVehicle->GetPosition() : pSourcePed->GetPosition();
-	CVector2D targetPos = pTargetPed->bInVehicle ? pTargetPed->m_pMyVehicle->GetPosition() : pTargetPed->GetPosition();
-	float angle = CGeneral::GetATanOfXY(sourcePos.x - targetPos.x, sourcePos.y - targetPos.y) + HALFPI;
-	TurnPedIfOnFoot(pSourcePed, pVehicle, angle);
+	TurnPedToFace(pSourcePed, pTargetPed);
 	return 0;
 }
 
@@ -121,23 +123,25 @@ int8 CRunningScript::TurnCharToFaceChar()
 	CollectParameters(&m_nIp, 2);
 	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	CVehicle* pVehicle = pSourcePed->bInVehicle ? pSourcePed->m_pMyVehicle : nil;
-	CVector2D sourcePos = pSourcePed->bInVehicle ? pVehicle->GetPosition() : pSourcePed->GetPosition();
-	CVector2D targetPos = pTargetPed->bInVehicle ? pTargetPed->m_pMyVehicle->GetPosition() : pTargetPed->GetPosition();
-	float angle = CGeneral::GetATanOfXY(sourcePos.x - targetPos.x, sourcePos.y - targetPos.y) + HALFPI;
-	TurnPedIfOnFoot(pSourcePed, pVehicle, angle);
+	TurnPedToFace(pSourcePed, pTargetPed);
 	return 0;
+}
+
+static void
+StopLooking(CPed* pSourcePed)
+{
+	script_assert(pSourcePed);
+	pSourcePed->ClearLookFlag();
+	pSourcePed->bKeepTryingToLook = false;
+	if (pSourcePed->GetPedState() == PED_LOOK_HEADING || pSourcePed->GetPedState() == PED_LOOK_ENTITY)
+		pSourcePed->RestorePreviousState();
 }
 
 int8 CRunningScript::StopPlayerLooking()
 {
 	CollectParameters(&m_nIp, 1);
 	CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pSourcePed);
-	pSourcePed->ClearLookFlag();
-	pSourcePed->bKeepTryingToLook = false;
-	if (pSourcePed->GetPedState() == PED_LOOK_HEADING || pSourcePed->GetPedState() == PED_LOOK_ENTITY)
-		pSourcePed->RestorePreviousState();
+	StopLooking(pSourcePed);
 	return 0;
 }
 
@@ -145,12 +149,16 @@ int8 CRunningScript::StopCharLooking()
 {
 	CollectParameters(&m_nIp, 1);
 	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pSourcePed);
-	pSourcePed->ClearLookFlag();
-	pSourcePed->bKeepTryingToLook = false;
-	if (pSourcePed->GetPedState() == PED_LOOK_HEADING || pSourcePed->GetPedState() == PED_LOOK_ENTITY)
-		pSourcePed->RestorePreviousState();
+	StopLooking(pSourcePed);
 	return 0;
+}
+
+static void
+LookAtPedAlways(CPed* pSourcePed, CPed* pTargetPed)
+{
+	script_assert(pTargetPed);
+	pSourcePed->SetLookFlag(pTargetPed, true);
+	pSourcePed->SetLookTimer(60000);
 }
 
 int8 CRunningScript::PlayerLookAtCharAlways()
@@ -159,9 +167,7 @@ int8 CRunningScript::PlayerLookAtCharAlways()
 	CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
 	script_assert(pSourcePed);
 	CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	script_assert(pTargetPed);
-	pSourcePed->SetLookFlag(pTargetPed, true);
-	pSourcePed->SetLookTimer(60000);
+	LookAtPedAlways(pSourcePed, pTargetPed);
 	return 0;
 }
 
@@ -171,9 +177,7 @@ int8 CRunningScript::CharLookAtPlayerAlways()
 	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pSourcePed);
 	CPed* pTargetPed = CWorld::Players[ScriptParams[1]].m_pPed;
-	script_assert(pTargetPed);
-	pSourcePed->SetLookFlag(pTargetPed, true);
-	pSourcePed->SetLookTimer(60000);
+	LookAtPedAlways(pSourcePed, pTargetPed);
 	return 0;
 }
 
@@ -183,9 +187,7 @@ int8 CRunningScript::CharLookAtCharAlways()
 	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pSourcePed);
 	CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	script_assert(pTargetPed);
-	pSourcePed->SetLookFlag(pTargetPed, true);
-	pSourcePed->SetLookTimer(60000);
+	LookAtPedAlways(pSourcePed, pTargetPed);
 	return 0;
 }
 

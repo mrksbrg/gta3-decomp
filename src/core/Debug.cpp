@@ -164,7 +164,7 @@ CDebug::DrawLines(void)
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
 	for(i = 0; i < ms_nLines; i++){
 		Line *l = &ms_aLines[i];
-		CLines::RenderLineWithClipping(l->p1.x, l->p1.y, l->p1.z, l->p2.x, l->p2.y, l->p2.z, l->c1, l->c2);
+		CLines::RenderLineWithClipping({ l->p1.x, l->p1.y, l->p1.z }, { l->p2.x, l->p2.y, l->p2.z }, l->c1, l->c2);
 	}
 	ms_nLines = 0;
 }

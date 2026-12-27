@@ -70,6 +70,13 @@ IsSmokeOrDustParticle(tParticleType type)
 		|| type == PARTICLE_EXHAUST_FUMES
 		|| type == PARTICLE_CARCOLLISION_DUST;
 }
+
+static bool
+MustSkipSmokeOrDust(tParticleType type)
+{
+	return IsSmokeOrDustParticle(type)
+		&& nParticleCreationInterval & CTimer::GetFrameCounter();
+}
 #endif
 
 static bool
@@ -281,14 +288,105 @@ CanReuseLastGround(bool bValidGroundFound, const CVector &vecPos, CVector &LastT
 	return bValidGroundFound && IsAtLastTestCoors(vecPos, LastTestCoors);
 }
 
+static void
+AddParticleErrors(tParticleSystemData *psystem, CParticle *pParticle)
+{
+	if ( psystem->m_fPositionRandomError != 0.0f )
+	{
+		AddParticlePositionError(pParticle, psystem);
+	}
+	
+	if ( psystem->m_fVelocityRandomError != 0.0f )
+	{
+		AddParticleVelocityError(pParticle, psystem);
+	}
+	
+	if ( psystem->m_fExpansionRateError != 0.0f )
+		pParticle->m_fExpansionRate += psystem->m_fExpansionRateError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE] + psystem->m_fExpansionRateError;
+	
+	if ( psystem->m_nRotationRateError != 0 )
+		pParticle->m_nRotationStep += CGeneral::GetRandomNumberInRange(-psystem->m_nRotationRateError, psystem->m_nRotationRateError);
+
+	if ( psystem->m_nLifeSpanErrorShape != 0 )
+	{
+		AddParticleLifeSpanError(pParticle, psystem);
+	}
+}
+
+static bool
+FindGroundForBump(CParticle *pParticle, tParticleSystemData *psystem, const CVector &vecPos)
+{
+	static float Z_Ground = 0.0f;
+	
+	if ( psystem->Flags & ZCHECK_BUMP_FIRST )
+	{
+		bool bZFound = false;
+
+		Z_Ground = CWorld::FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, (bool *)&bZFound);
+
+		if ( bZFound == false )
+			return false;
+
+		pParticle->m_fZGround = Z_Ground;
+	}
+	
+	pParticle->m_fZGround = Z_Ground;
+	return true;
+}
+
+static bool
+FindGroundOfParticle(CParticle *pParticle, tParticleSystemData *psystem, CVector const &vecPos)
+{
+	if ( psystem->Flags & ZCHECK_FIRST )
+	{
+		static bool bValidGroundFound = false;
+		static CVector LastTestCoors;
+		static float LastTestGroundZ;
+		
+		if ( CanReuseLastGround(bValidGroundFound, vecPos, LastTestCoors) )
+		{
+			pParticle->m_fZGround = LastTestGroundZ;
+		}
+		else
+		{
+			bValidGroundFound = false;
+			
+			CColPoint point;
+			CEntity *entity;
+			
+			if ( !CWorld::ProcessVerticalLine(
+						pParticle->m_vecPosition + CVector(0.0f, 0.0f, 0.5f),
+						-100.0f, point, entity, true, true, false, false, true, false, nil) )
+			{
+				return false;
+			}
+			
+			if ( point.point.z >= pParticle->m_vecPosition.z )
+				return false;
+			
+			pParticle->m_fZGround = point.point.z;
+			bValidGroundFound = true;
+			LastTestCoors = vecPos;
+			LastTestGroundZ = point.point.z;
+		}
+	}
+	
+	if ( psystem->Flags & ZCHECK_BUMP )
+	{
+		if ( !FindGroundForBump(pParticle, psystem, vecPos) )
+			return false;
+	}
+	
+	return true;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
 		return NULL;
 
 #ifdef PC_PARTICLE
-	if ( IsSmokeOrDustParticle(type)
-		&& nParticleCreationInterval & CTimer::GetFrameCounter() )
+	if ( MustSkipSmokeOrDust(type) )
 	{
 		return nil;
 	}
@@ -320,79 +418,10 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	pParticle->m_vecScreenPosition.x = 0.0f; // bug ?
 	
-	if ( psystem->m_fPositionRandomError != 0.0f )
-	{
-		AddParticlePositionError(pParticle, psystem);
-	}
+	AddParticleErrors(psystem, pParticle);
 	
-	if ( psystem->m_fVelocityRandomError != 0.0f )
-	{
-		AddParticleVelocityError(pParticle, psystem);
-	}
-	
-	if ( psystem->m_fExpansionRateError != 0.0f )
-		pParticle->m_fExpansionRate += psystem->m_fExpansionRateError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE] + psystem->m_fExpansionRateError;
-	
-	if ( psystem->m_nRotationRateError != 0 )
-		pParticle->m_nRotationStep += CGeneral::GetRandomNumberInRange(-psystem->m_nRotationRateError, psystem->m_nRotationRateError);
-
-	if ( psystem->m_nLifeSpanErrorShape != 0 )
-	{
-		AddParticleLifeSpanError(pParticle, psystem);
-	}
-	
-	if ( psystem->Flags & ZCHECK_FIRST )
-	{
-		static bool bValidGroundFound = false;
-		static CVector LastTestCoors;
-		static float LastTestGroundZ;
-		
-		if ( CanReuseLastGround(bValidGroundFound, vecPos, LastTestCoors) )
-		{
-			pParticle->m_fZGround = LastTestGroundZ;
-		}
-		else
-		{
-			bValidGroundFound = false;
-			
-			CColPoint point;
-			CEntity *entity;
-			
-			if ( !CWorld::ProcessVerticalLine(
-						pParticle->m_vecPosition + CVector(0.0f, 0.0f, 0.5f),
-						-100.0f, point, entity, true, true, false, false, true, false, nil) )
-			{
-				return nil;
-			}
-			
-			if ( point.point.z >= pParticle->m_vecPosition.z )
-				return nil;
-			
-			pParticle->m_fZGround = point.point.z;
-			bValidGroundFound = true;
-			LastTestCoors = vecPos;
-			LastTestGroundZ = point.point.z;
-		}
-	}
-	
-	if ( psystem->Flags & ZCHECK_BUMP )
-	{
-		static float Z_Ground = 0.0f;
-		
-		if ( psystem->Flags & ZCHECK_BUMP_FIRST )
-		{
-			bool bZFound = false;
-
-			Z_Ground = CWorld::FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, (bool *)&bZFound);
-
-			if ( bZFound == false )
-				return nil;
-
-			pParticle->m_fZGround = Z_Ground;
-		}
-		
-		pParticle->m_fZGround = Z_Ground;
-	}
+	if ( !FindGroundOfParticle(pParticle, psystem, vecPos) )
+		return nil;
 	
 	FinishParticle(type, pParticle, psystem, fSize);
 	

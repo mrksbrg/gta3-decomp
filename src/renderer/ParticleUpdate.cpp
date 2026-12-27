@@ -409,6 +409,33 @@ BecomesSteam(tParticleSystemData *psystem, const CVector &moveStep, bool &bRemov
 	return false;
 }
 
+static bool
+FadesAway(CParticle *particle, tParticleSystemData *psystem, bool &bRemoveParticle)
+{
+	if ( psystem->m_nFadeAlphaAmount != 0 )
+	{
+		if ( particle->m_nFadeAlphaTimer >= psystem->m_nFadeAlphaTime )
+		{
+			particle->m_nFadeAlphaTimer = 0;
+					
+			particle->m_nAlpha = Clamp(particle->m_nAlpha - psystem->m_nFadeAlphaAmount,
+												0, 255);
+#ifdef PC_PARTICLE
+			if ( particle->m_nAlpha == 0 )
+			{
+				bRemoveParticle = true;
+				return true;
+			}
+#endif
+		}
+		else
+			++particle->m_nFadeAlphaTimer;
+	}
+			
+
+	return false;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -547,26 +574,8 @@ void CParticle::Update()
 
 			FadeParticleToBlack(particle, psystem);
 
-			if ( psystem->m_nFadeAlphaAmount != 0 )
-			{
-				if ( particle->m_nFadeAlphaTimer >= psystem->m_nFadeAlphaTime )
-				{
-					particle->m_nFadeAlphaTimer = 0;
-					
-					particle->m_nAlpha = Clamp(particle->m_nAlpha - psystem->m_nFadeAlphaAmount,
-														0, 255);
-#ifdef PC_PARTICLE
-					if ( particle->m_nAlpha == 0 )
-					{
-						bRemoveParticle = true;
-						continue;
-					}
-#endif
-				}
-				else
-					++particle->m_nFadeAlphaTimer;
-			}
-			
+			if ( FadesAway(particle, psystem, bRemoveParticle) )
+				continue;
 			AnimateParticle(particle, psystem);
 			
 			MoveAroundCentre(particle, moveStep);

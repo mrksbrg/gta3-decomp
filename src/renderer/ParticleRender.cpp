@@ -41,7 +41,7 @@ FindTrailRotation(CVector2D const &vecDist, float fDist)
 }
 
 static void
-RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, const CVector2D &size)
 {
 	float fRotation;
 	float fTrailLength;
@@ -67,15 +67,15 @@ RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVe
 		
 		float fSpeed = particle->m_vecVelocity.Magnitude();
 		
-		float fNewTrailLength = fSpeed * CTimer::GetTimeStep() * w * 2.0f;
+		float fNewTrailLength = fSpeed * CTimer::GetTimeStep() * size.x * 2.0f;
 		
 		if ( fDist > fNewTrailLength )
 			fTrailLength = fNewTrailLength;
 	}
 	
 	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-			particle->m_fSize * w,
-			particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
+			particle->m_fSize * size.x,
+			particle->m_fSize * size.y + fTrailLength * psystem->m_fTrailLengthMultiplier,
 			particle->m_Color.red,
 			particle->m_Color.green,
 			particle->m_Color.blue,
@@ -88,7 +88,7 @@ RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVe
 }
 
 static void
-RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, const CVector2D &size)
 {
 	CVector vecPrevPos = particle->m_vecPosition - particle->m_vecVelocity;
 	float fRotation;
@@ -115,8 +115,8 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 	}
 	
 	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-			particle->m_fSize * w,
-			particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
+			particle->m_fSize * size.x,
+			particle->m_fSize * size.y + fTrailLength * psystem->m_fTrailLengthMultiplier,
 			particle->m_Color.red,
 			particle->m_Color.green,
 			particle->m_Color.blue,
@@ -127,13 +127,13 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 }
 
 static void
-RenderParticleVerticalTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+RenderParticleVerticalTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, const CVector2D &size)
 {
 	float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
 
 	CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-			particle->m_fSize * w,
-			(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h,
+			particle->m_fSize * size.x,
+			(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * size.y,
 			particle->m_Color.red,
 			particle->m_Color.green,
 			particle->m_Color.blue,
@@ -142,68 +142,74 @@ RenderParticleVerticalTrail(CParticle *particle, tParticleSystemData *psystem, C
 			particle->m_nAlpha);
 }
 
-static void
-RenderParticle(int32 i, CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+struct CParticleInSystem
 {
-	if ( particle->m_nRotation != 0 )
+	CParticle *particle;
+	tParticleSystemData *psystem;
+};
+
+static void
+RenderParticle(int32 i, const CParticleInSystem &drawn, CVector const &coors, const CVector2D &size)
+{
+	if ( drawn.particle->m_nRotation != 0 )
 	{					
 		CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-				particle->m_fSize * w, particle->m_fSize * h,
-				particle->m_Color.red,
-				particle->m_Color.green,
-				particle->m_Color.blue,
-				particle->m_nColorIntensity,
+				drawn.particle->m_fSize * size.x, drawn.particle->m_fSize * size.y,
+				drawn.particle->m_Color.red,
+				drawn.particle->m_Color.green,
+				drawn.particle->m_Color.blue,
+				drawn.particle->m_nColorIntensity,
 				1.0f / coors.z,
-				float(particle->m_nRotation), // DEGTORAD((float)particle->m_nRotation) ps2
-				particle->m_nAlpha);
+				float(drawn.particle->m_nRotation), // DEGTORAD((float)drawn.particle->m_nRotation) ps2
+				drawn.particle->m_nAlpha);
 	}
-	else if ( psystem->Flags & SCREEN_TRAIL )
+	else if ( drawn.psystem->Flags & SCREEN_TRAIL )
 	{
-		RenderParticleScreenTrail(particle, psystem, coors, w, h);
+		RenderParticleScreenTrail(drawn.particle, drawn.psystem, coors, CVector2D(size.x, size.y));
 	}
-	else if ( psystem->Flags & SPEED_TRAIL )
+	else if ( drawn.psystem->Flags & SPEED_TRAIL )
 	{
-		RenderParticleSpeedTrail(particle, psystem, coors, w, h);
+		RenderParticleSpeedTrail(drawn.particle, drawn.psystem, coors, CVector2D(size.x, size.y));
 	}
-	else if ( psystem->Flags & VERT_TRAIL )
+	else if ( drawn.psystem->Flags & VERT_TRAIL )
 	{
-		RenderParticleVerticalTrail(particle, psystem, coors, w, h);
+		RenderParticleVerticalTrail(drawn.particle, drawn.psystem, coors, CVector2D(size.x, size.y));
 	}
 	else if ( i == PARTICLE_RAINDROP_SMALL )
 	{
 		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-				particle->m_fSize * w * 0.05f,
-				particle->m_fSize * h,
-				particle->m_Color.red,
-				particle->m_Color.green,
-				particle->m_Color.blue,
-				particle->m_nColorIntensity,
+				drawn.particle->m_fSize * size.x * 0.05f,
+				drawn.particle->m_fSize * size.y,
+				drawn.particle->m_Color.red,
+				drawn.particle->m_Color.green,
+				drawn.particle->m_Color.blue,
+				drawn.particle->m_nColorIntensity,
 				1.0f / coors.z,
-				particle->m_nAlpha);
+				drawn.particle->m_nAlpha);
 	}
 	else if ( i == PARTICLE_BOAT_WAKE )
 	{
 		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-				particle->m_fSize * w,
-				psystem->m_fDefaultInitialRadius * h,
-				particle->m_Color.red,
-				particle->m_Color.green,
-				particle->m_Color.blue,
-				particle->m_nColorIntensity,
+				drawn.particle->m_fSize * size.x,
+				drawn.psystem->m_fDefaultInitialRadius * size.y,
+				drawn.particle->m_Color.red,
+				drawn.particle->m_Color.green,
+				drawn.particle->m_Color.blue,
+				drawn.particle->m_nColorIntensity,
 				1.0f / coors.z,
-				particle->m_nAlpha);
+				drawn.particle->m_nAlpha);
 	}
 	else
 	{							
 		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-				particle->m_fSize * w,
-				particle->m_fSize * h,
-				particle->m_Color.red,
-				particle->m_Color.green,
-				particle->m_Color.blue,
-				particle->m_nColorIntensity,
+				drawn.particle->m_fSize * size.x,
+				drawn.particle->m_fSize * size.y,
+				drawn.particle->m_Color.red,
+				drawn.particle->m_Color.green,
+				drawn.particle->m_Color.blue,
+				drawn.particle->m_nColorIntensity,
 				1.0f / coors.z,
-				particle->m_nAlpha);
+				drawn.particle->m_nAlpha);
 	}
 }
 
@@ -341,14 +347,29 @@ SwitchToCurrentFrame(RwRaster **frames, CParticle *particle, RwRaster *&prevFram
 	}
 }
 
-static void
-ShowCurrentFrame(bool canDraw, tParticleSystemData *psystem, RwRaster **frames, CParticle *particle, RwRaster *&prevFrame)
+struct CParticleFrames
 {
-	if ( IsDrawnAnimated(canDraw, psystem) && frames != nil )
+	tParticleSystemData *psystem;
+	RwRaster **frames;
+};
+
+static void
+ShowCurrentFrame(bool canDraw, const CParticleFrames &shown, CParticle *particle, RwRaster *&prevFrame)
+{
+	if ( IsDrawnAnimated(canDraw, shown.psystem) && shown.frames != nil )
 	{
-		SwitchToCurrentFrame(frames, particle, prevFrame);
+		SwitchToCurrentFrame(shown.frames, particle, prevFrame);
 	}
 }
+
+#ifdef PC_PARTICLE
+static bool
+IsParticleSmallEnough(bool particleBanned, float w, float h)
+{
+	return (!particleBanned || SCREEN_WIDTH * fParticleScaleLimit >= w)
+		&& SCREEN_HEIGHT * fParticleScaleLimit >= h;
+}
+#endif
 
 static void
 RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
@@ -382,7 +403,7 @@ RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
 		if ( particle->m_nAlpha == 0 )
 			canDraw = false;
 #endif
-		ShowCurrentFrame(canDraw, psystem, frames, particle, prevFrame);
+		ShowCurrentFrame(canDraw, { psystem, frames }, particle, prevFrame);
 		
 		canDraw = DrawIfTop2D(psystem, particle, canDraw);
 		
@@ -395,11 +416,10 @@ RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
 			if ( CSprite::CalcScreenCoors(particle->m_vecPosition, &coors, &w, &h, true) )
 			{
 #ifdef PC_PARTICLE
-				if ( (!particleBanned || SCREEN_WIDTH * fParticleScaleLimit >= w)
-										&& SCREEN_HEIGHT * fParticleScaleLimit >= h )
+				if ( IsParticleSmallEnough(particleBanned, w, h) )
 #endif
 				{
-					RenderParticle(i, particle, psystem, coors, w, h);
+					RenderParticle(i, { particle, psystem }, coors, CVector2D(w, h));
 				}
 			}
 		}

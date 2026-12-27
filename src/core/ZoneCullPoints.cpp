@@ -138,21 +138,29 @@ AddHardcodedPoints(CCullZone *zone)
 		}
 }
 
+// A point in the grid that is laid over a zone
+struct GridPoint
+{
+	int x;
+	int y;
+	int z;
+};
+
 static void
-NoteSmallest(int value, int &smallest, int point, int x, int y, int z)
+NoteSmallest(int value, int &smallest, int point, const GridPoint &at)
 {
 	if(value < smallest){
 		smallest = value;
-		SetTestPoint(point, x, y, z);
+		SetTestPoint(point, at.x, at.y, at.z);
 	}
 }
 
 static void
-NoteLargest(int value, int &largest, int point, int x, int y, int z)
+NoteLargest(int value, int &largest, int point, const GridPoint &at)
 {
 	if(value > largest){
 		largest = value;
-		SetTestPoint(point, x, y, z);
+		SetTestPoint(point, at.x, at.y, at.z);
 	}
 }
 
@@ -168,10 +176,10 @@ FindBoundPointsAtX(int x, bool &done)
 		for(int z = 0; z < ElementsZ; z++){
 			if(!(MEM(x, y, z) & FLAG_FREE))
 				continue;
-			NoteSmallest(y + z, minA, NumTestPoints, x, y, z);
-			NoteLargest(y + z, maxA, NumTestPoints+1, x, y, z);
-			NoteSmallest(y - z, minB, NumTestPoints+2, x, y, z);
-			NoteLargest(y - z, maxB, NumTestPoints+3, x, y, z);
+			NoteSmallest(y + z, minA, NumTestPoints, { x, y, z });
+			NoteLargest(y + z, maxA, NumTestPoints+1, { x, y, z });
+			NoteSmallest(y - z, minB, NumTestPoints+2, { x, y, z });
+			NoteLargest(y - z, maxB, NumTestPoints+3, { x, y, z });
 			done = true;
 		}
 }
@@ -188,10 +196,10 @@ FindBoundPointsAtY(int y, bool &done)
 		for(int z = 0; z < ElementsZ; z++){
 			if(!(MEM(x, y, z) & FLAG_FREE))
 				continue;
-			NoteSmallest(x + z, minA, NumTestPoints, x, y, z);
-			NoteLargest(x + z, maxA, NumTestPoints+1, x, y, z);
-			NoteSmallest(x - z, minB, NumTestPoints+2, x, y, z);
-			NoteLargest(x - z, maxB, NumTestPoints+3, x, y, z);
+			NoteSmallest(x + z, minA, NumTestPoints, { x, y, z });
+			NoteLargest(x + z, maxA, NumTestPoints+1, { x, y, z });
+			NoteSmallest(x - z, minB, NumTestPoints+2, { x, y, z });
+			NoteLargest(x - z, maxB, NumTestPoints+3, { x, y, z });
 			done = true;
 		}
 }
@@ -207,10 +215,10 @@ FindBoundPointsAtZ(int z, bool &done)
 	for(int x = 0; x < ElementsX; x++)
 		for(int y = 0; y < ElementsY; y++)
 			if(MEM(x, y, z) & FLAG_FREE){
-				NoteSmallest(x + y, minA, NumTestPoints, x, y, z);
-				NoteLargest(x + y, maxA, NumTestPoints+1, x, y, z);
-				NoteSmallest(x - y, minB, NumTestPoints+2, x, y, z);
-				NoteLargest(x - y, maxB, NumTestPoints+3, x, y, z);
+				NoteSmallest(x + y, minA, NumTestPoints, { x, y, z });
+				NoteLargest(x + y, maxA, NumTestPoints+1, { x, y, z });
+				NoteSmallest(x - y, minB, NumTestPoints+2, { x, y, z });
+				NoteLargest(x - y, maxB, NumTestPoints+3, { x, y, z });
 				done = true;
 			}
 }
@@ -246,17 +254,26 @@ RemoveDuplicatePoints(void)
 }
 
 static bool
-IsNewPointReached(CCullZone *zone, int x, int y, int z, const CVector &from, const CVector &to)
+IsNewPointReached(CCullZone *zone, const GridPoint &at, const CVector &from, const CVector &to)
 {
-	return !(MEM(x, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	return !(MEM(at.x, at.y, at.z) & (FLAG_FREE | FLAG_PROCESSED)) &&
 	       !zone->TestLine(from, to);
 }
 
-static void
-MarkIfReached(CCullZone *zone, bool inside, int x, int y, int z, const CVector &from, const CVector &to)
+// A point of the grid next to another one, if it is still in the grid
+struct NextGridPoint
 {
-	if(inside && IsNewPointReached(zone, x, y, z, from, to))
-		MEM(x, y, z) |= FLAG_FREE;
+	bool inside;
+	int x;
+	int y;
+	int z;
+};
+
+static void
+MarkIfReached(CCullZone *zone, const NextGridPoint &next, const CVector &from, const CVector &to)
+{
+	if(next.inside && IsNewPointReached(zone, { next.x, next.y, next.z }, from, to))
+		MEM(next.x, next.y, next.z) |= FLAG_FREE;
 }
 
 static void
@@ -266,14 +283,14 @@ MarkNeighbours(CCullZone *zone, int x, int y, int z)
 	float pY = y*StepY + zone->miny;
 	float pZ = z*StepZ + zone->minz;
 
-	MarkIfReached(zone, x > 0, x-1, y, z, CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ));
-	MarkIfReached(zone, x < ElementsX-1, x+1, y, z, CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ));
+	MarkIfReached(zone, { x > 0, x-1, y, z }, CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ));
+	MarkIfReached(zone, { x < ElementsX-1, x+1, y, z }, CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ));
 
-	MarkIfReached(zone, y > 0, x, y-1, z, CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ));
-	MarkIfReached(zone, y < ElementsY-1, x, y+1, z, CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ));
+	MarkIfReached(zone, { y > 0, x, y-1, z }, CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ));
+	MarkIfReached(zone, { y < ElementsY-1, x, y+1, z }, CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ));
 
-	MarkIfReached(zone, z > 0, x, y, z-1, CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ));
-	MarkIfReached(zone, z < ElementsZ-1, x, y, z+1, CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ));
+	MarkIfReached(zone, { z > 0, x, y, z-1 }, CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ));
+	MarkIfReached(zone, { z < ElementsZ-1, x, y, z+1 }, CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ));
 }
 
 static void

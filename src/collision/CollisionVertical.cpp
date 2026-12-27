@@ -22,6 +22,27 @@
 #include "Collision.h"
 #include "Frontend.h"
 
+static bool
+IsSurfaceIgnored(bool ignoreSeeThrough, const uint8 &surface)
+{
+	return ignoreSeeThrough && IsSeeThrough(surface);
+}
+
+#ifndef VU_COLLISION
+static void
+MoveHitToWorld(const CMatrix &matrix, CColPoint &point, const CStoredCollPoly &TempStoredPoly, CStoredCollPoly *poly)
+{
+	point.point = matrix * point.point;
+	point.normal = Multiply3x3(matrix, point.normal);
+	if(TempStoredPoly.valid && poly){
+		*poly = TempStoredPoly;
+		poly->verts[0] = matrix * poly->verts[0];
+		poly->verts[1] = matrix * poly->verts[1];
+		poly->verts[2] = matrix * poly->verts[2];
+	}
+}
+#endif
+
 bool
 CCollision::ProcessVerticalLine(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -160,31 +181,24 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 
 	float coldist = mindist;
 	for(i = 0; i < model.numSpheres; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
 		ProcessLineSphere(newline, model.spheres[i], point, coldist);
 	}
 
 	for(i = 0; i < model.numBoxes; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.boxes[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
 		ProcessLineBox(newline, model.boxes[i], point, coldist);
 	}
 
 	CalculateTrianglePlanes(&model);
 	TempStoredPoly.valid = false;
 	for(i = 0; i < model.numTriangles; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.triangles[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
 		ProcessVerticalLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i], point, coldist, &TempStoredPoly);
 	}
 
 	if(coldist < mindist){
-		point.point = matrix * point.point;
-		point.normal = Multiply3x3(matrix, point.normal);
-		if(TempStoredPoly.valid && poly){
-			*poly = TempStoredPoly;
-			poly->verts[0] = matrix * poly->verts[0];
-			poly->verts[1] = matrix * poly->verts[1];
-			poly->verts[2] = matrix * poly->verts[2];
-		}
+		MoveHitToWorld(matrix, point, TempStoredPoly, poly);
 		mindist = coldist;
 		return true;
 	}

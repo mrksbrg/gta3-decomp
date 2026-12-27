@@ -206,341 +206,387 @@ IsPositionUpdateDue(CPlane *plane)
 	return plane->GetModelIndex() == MI_AIRTRAIN || !plane->m_isFarAway || ((CTimer::GetFrameCounter() + plane->m_randomSeed) & 7) == 0;
 }
 
-void
-CPlane::ProcessControl(void)
+// Finds the part of the path that a position lies on
+static void
+AdvancePathNode(const CFlightPath &path, float pathPosition, int &curPathNode, int &nextPathNode)
+{
+	float pos1, pos2;
+	pos1 = path.pathNodes[curPathNode].t;
+	pos2 = FindNextPathNode(path, curPathNode, nextPathNode);
+	while(pathPosition < pos1 || pathPosition > pos2){
+		curPathNode = (curPathNode+1) % path.numPathNodes;
+		pos1 = path.pathNodes[curPathNode].t;
+		pos2 = FindNextPathNode(path, curPathNode, nextPathNode);
+	}
+}
+
+// Finds the part of the path that the tail of the plane is on
+static void
+AdvancePlane(CPlane *plane, const CFlightPath &path, float pathPosition, int &nextPathNode)
+{
+	float pos1, pos2;
+	pos1 = path.pathNodes[plane->m_nCurPathNode].t;
+	pos2 = FindNextPathNode(path, plane->m_nCurPathNode, nextPathNode);
+	while(pathPosition < pos1 || pathPosition > pos2){
+		plane->m_nCurPathNode = (plane->m_nCurPathNode+1) % path.numPathNodes;
+		pos1 = path.pathNodes[plane->m_nCurPathNode].t;
+		pos2 = FindNextPathNode(path, plane->m_nCurPathNode, nextPathNode);
+	}
+}
+
+static CVector
+FindPositionOnPath(const CFlightPath &path, int curPathNode, int nextPathNode, float pathPosition)
+{
+	float dist = path.pathNodes[nextPathNode].t - path.pathNodes[curPathNode].t;
+	if(dist < 0.0f)
+		dist += path.totalLengthOfFlightPath;
+	return InterpolateNodes(path.pathNodes[curPathNode], path.pathNodes[nextPathNode], pathPosition, dist);
+}
+
+static void
+SetPitchNear(float &pitch, float dist, float before, float after)
+{
+	if(dist <= 0.0f && dist > before){
+		// shortly before the point
+		pitch = 1.0f - dist/before;
+	}else if(dist >= 0.0f && dist < after){
+		// shortly after the point
+		pitch = 1.0f - dist/after;
+	}
+}
+
+static float
+FindPitch(float pathPosition)
+{
+	float pitch = 0.0f;
+	float distSinceTakeOff = pathPosition - TakeOffPoint;
+	SetPitchNear(pitch, distSinceTakeOff, -70.0f, 100.0f);
+
+	float distSinceLanding = pathPosition - LandingPoint;
+	SetPitchNear(pitch, distSinceLanding, -200.0f, 70.0f);
+	return pitch;
+}
+
+static bool
+IsExplosionFrame(int frm, int lastFrame)
+{
+	return frm >= 40 && frm <= lastFrame && frm & 1;
+}
+
+static float
+FindPathPositionAhead(float pathPosition, float ahead, float totalLength)
+{
+	float pathPositionAhead = pathPosition + ahead;
+	if(pathPositionAhead > totalLength)
+		pathPositionAhead -= totalLength;
+	return pathPositionAhead;
+}
+
+static void
+MoveAirtrain(CPlane *plane)
+{
+	CFlightPath path = { pPathNodes, NumPathNodes, TotalLengthOfFlightPath };
+	float pathPositionRear = PlanePathPosition[plane->m_nPlaneId] - 30.0f;
+	if(pathPositionRear < 0.0f)
+		pathPositionRear += TotalLengthOfFlightPath;
+	float pathPosition = pathPositionRear + 30.0f;
+
+	float pitch = FindPitch(pathPosition);
+
+
+	// Advance current node to appropriate position
+	int nextTrackNode;
+	AdvancePlane(plane, path, pathPositionRear, nextTrackNode);
+	bool bothOnGround = pPathNodes[plane->m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
+	if(PlanePathPosition[plane->m_nPlaneId] >= LandingPoint && OldPlanePathPosition[plane->m_nPlaneId] < LandingPoint)
+		DMAudio.PlayOneShot(plane->m_audioEntityId, SOUND_PLANE_ON_GROUND, 0.0f);
+	CVector posRear = FindPositionOnPath(path, plane->m_nCurPathNode, nextTrackNode, pathPositionRear);
+
+	// Same for the front
+	float pathPositionFront = FindPathPositionAhead(pathPositionRear, 60.0f, TotalLengthOfFlightPath);
+	int curPathNodeFront = plane->m_nCurPathNode;
+	int nextPathNodeFront;
+	AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
+	CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
+
+	// And for another point 60 units in front of the plane, used to calculate roll
+	float pathPositionFront2 = FindPathPositionAhead(pathPositionFront, 60.0f, TotalLengthOfFlightPath);
+	int curPathNodeFront2 = plane->m_nCurPathNode;
+	int nextPathNodeFront2;
+	AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
+	CVector posFront2 = FindPositionOnPath(path, curPathNodeFront2, nextPathNodeFront2, pathPositionFront2);
+
+	// Now set matrix
+	plane->GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
+	plane->GetMatrix().GetPosition().z += 4.3f;
+	CVector fwd = posFront - posRear;
+	fwd.Normalise();
+	if(pitch != 0.0f){
+		fwd.z += 0.4f*pitch;
+		fwd.Normalise();
+	}
+	CVector fwd2 = posFront2 - posRear;
+	fwd2.Normalise();
+	CVector roll = CrossProduct(fwd, fwd2);
+	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+	if(!bothOnGround)
+		right.z += 3.0f*roll.z;
+	SetPlaneAxes(plane->GetMatrix(), right, fwd);
+
+	// Set speed
+	plane->m_vecMoveSpeed = fwd*PlanePathSpeed[plane->m_nPlaneId]/60.0f;
+	plane->m_fSpeed = PlanePathSpeed[plane->m_nPlaneId]/60.0f;
+	plane->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+	plane->m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
+}
+
+static void
+RemoveLandedDrugRunCesna(CPlane *plane)
+{
+	if(CesnaMissionStatus == CESNA_STATUS_LANDED){
+		pDrugRunCesna = nil;
+		plane->FlagToDestroyWhenNextProcessed();
+	}
+}
+
+static void
+MoveCesna(CPlane *plane)
+{
+	float planePathPosition;
+	float totalLengthOfFlightPath;
+	CPlaneNode *pathNodes;
+	float planePathSpeed;
+	int numPathNodes;
+
+	if(plane->m_bIsDrugRunCesna){
+		planePathPosition = PlanePath3Position;
+		totalLengthOfFlightPath = TotalLengthOfFlightPath3;
+		pathNodes = pPath3Nodes;
+		planePathSpeed = PlanePath3Speed;
+		numPathNodes = NumPath3Nodes;
+		RemoveLandedDrugRunCesna(plane);
+	}else if(plane->m_bIsDropOffCesna){
+		planePathPosition = PlanePath4Position;
+		totalLengthOfFlightPath = TotalLengthOfFlightPath4;
+		pathNodes = pPath4Nodes;
+		planePathSpeed = PlanePath4Speed;
+		numPathNodes = NumPath4Nodes;
+		if(DropOffCesnaMissionStatus == CESNA_STATUS_LANDED){
+			pDropOffCesna = nil;
+			plane->FlagToDestroyWhenNextProcessed();
+		}
+	}else{
+		planePathPosition = PlanePath2Position[plane->m_nPlaneId];
+		totalLengthOfFlightPath = TotalLengthOfFlightPath2;
+		pathNodes = pPath2Nodes;
+		planePathSpeed = PlanePath2Speed[plane->m_nPlaneId];
+		numPathNodes = NumPath2Nodes;
+	}
+
+	// Advance current node to appropriate position
+	CFlightPath path = { pathNodes, numPathNodes, totalLengthOfFlightPath };
+	float pathPositionRear = planePathPosition - 10.0f;
+	if(pathPositionRear < 0.0f)
+		pathPositionRear += totalLengthOfFlightPath;
+	int nextTrackNode;
+	AdvancePlane(plane, path, pathPositionRear, nextTrackNode);
+	CVector posRear = FindPositionOnPath(path, plane->m_nCurPathNode, nextTrackNode, pathPositionRear);
+
+	// Same for the front
+	float pathPositionFront = FindPathPositionAhead(pathPositionRear, 20.0f, totalLengthOfFlightPath);
+	int curPathNodeFront = plane->m_nCurPathNode;
+	int nextPathNodeFront;
+	AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
+	CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
+
+	// And for another point 30 units in front of the plane, used to calculate roll
+	float pathPositionFront2 = FindPathPositionAhead(pathPositionFront, 30.0f, totalLengthOfFlightPath);
+	int curPathNodeFront2 = plane->m_nCurPathNode;
+	int nextPathNodeFront2;
+	AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
+	CVector posFront2 = FindPositionOnPath(path, curPathNodeFront2, nextPathNodeFront2, pathPositionFront2);
+
+	// Now set matrix
+	plane->GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
+	plane->GetMatrix().GetPosition().z += 1.0f;
+	CVector fwd = posFront - posRear;
+	fwd.Normalise();
+	CVector fwd2 = posFront2 - posRear;
+	fwd2.Normalise();
+	CVector roll = CrossProduct(fwd, fwd2);
+	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+	right.z += 3.0f*roll.z;
+	SetPlaneAxes(plane->GetMatrix(), right, fwd);
+
+	// Set speed
+	plane->m_vecMoveSpeed = fwd*planePathSpeed/60.0f;
+	plane->m_fSpeed = planePathSpeed/60.0f;
+	plane->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+	plane->m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
+}
+
+static void
+FindAirtrainBlast(CPlane *plane, int frm, CVector &pos)
+{
+	if(frm & 1){
+		pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+		pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+		pos.y = frm - 40;
+		pos = plane->GetMatrix() * pos;
+	}else{
+		pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+		pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+		pos.y = 40 - frm;
+		pos = plane->GetMatrix() * pos;
+	}
+}
+
+static void
+ExplodeAirtrain(CPlane *plane)
 {
 	int i;
 	CVector pos;
 
+	int frm = CTimer::GetFrameCounter() - plane->m_nFrameWhenHit;
+	if(frm == 20){
+		static int nFrameGen;
+		CRGBA colors[8];
+
+		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
+
+		colors[0] = CRGBA(0, 0, 0, 255);
+		colors[1] = CRGBA(224, 230, 238, 255);
+		colors[2] = CRGBA(224, 230, 238, 255);
+		colors[3] = CRGBA(0, 0, 0, 255);
+		colors[4] = CRGBA(224, 230, 238, 255);
+		colors[5] = CRGBA(0, 0, 0, 255);
+		colors[6] = CRGBA(0, 0, 0, 255);
+		colors[7] = CRGBA(224, 230, 238, 255);
+
+		CVector dir;
+		for(i = 0; i < 40; i++){
+			dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+			dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+			dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
+			int rotSpeed = CGeneral::GetRandomNumberInRange(10, 30);
+			if(CGeneral::GetRandomNumber() & 1)
+				rotSpeed = -rotSpeed;
+			int f = ++nFrameGen & 3;
+			CParticle::AddParticle(PARTICLE_HELI_DEBRIS, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), dir,
+				nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
+				colors[nFrameGen&7], rotSpeed, 0, f, 0);
+		}
+	}
+	if(IsExplosionFrame(frm, 80)){
+		FindAirtrainBlast(plane, frm, pos);
+		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
+	}
+	if(frm == 60)
+		plane->bRenderScorched = true;
+	if(frm == 82){
+		TheCamera.SetFadeColour(255, 255, 255);
+		TheCamera.Fade(0.0f, FADE_OUT);
+		TheCamera.ProcessFade();
+		TheCamera.Fade(1.0f, FADE_IN);
+		plane->FlagToDestroyWhenNextProcessed();
+	}
+}
+
+static void
+ThrowCesnaDebris(CPlane *plane)
+{
+	int i;
+	static int nFrameGen;
+	CRGBA colors[8];
+
+	CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
+
+	colors[0] = CRGBA(0, 0, 0, 255);
+	colors[1] = CRGBA(224, 230, 238, 255);
+	colors[2] = CRGBA(224, 230, 238, 255);
+	colors[3] = CRGBA(0, 0, 0, 255);
+	colors[4] = CRGBA(252, 66, 66, 255);
+	colors[5] = CRGBA(0, 0, 0, 255);
+	colors[6] = CRGBA(0, 0, 0, 255);
+	colors[7] = CRGBA(252, 66, 66, 255);
+
+	CVector dir;
+	for(i = 0; i < 40; i++){
+		dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+		dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+		dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
+		int rotSpeed = CGeneral::GetRandomNumberInRange(30.0f, 20.0f);
+		if(CGeneral::GetRandomNumber() & 1)
+			rotSpeed = -rotSpeed;
+		int f = ++nFrameGen & 3;
+		CParticle::AddParticle(PARTICLE_HELI_DEBRIS, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), dir,
+			nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
+			colors[nFrameGen&7], rotSpeed, 0, f, 0);
+	}
+}
+
+static void
+ExplodeCesna(CPlane *plane)
+{
+	CVector pos;
+
+	int frm = CTimer::GetFrameCounter() - plane->m_nFrameWhenHit;
+	if(frm == 20){
+		ThrowCesnaDebris(plane);
+	}
+	if(IsExplosionFrame(frm, 60)){
+		if(frm & 1){
+			pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+			pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+			pos.y = (frm - 40)*0.3f;
+			pos = plane->GetMatrix() * pos;
+		}else{
+			pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+			pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+			pos.y = (40 - frm)*0.3f;
+			pos = plane->GetMatrix() * pos;
+		}
+		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
+	}
+	if(frm == 30)
+		plane->bRenderScorched = true;
+	if(frm == 62){
+		TheCamera.SetFadeColour(200, 200, 200);
+		TheCamera.Fade(0.0f, FADE_OUT);
+		TheCamera.ProcessFade();
+		TheCamera.Fade(1.0f, FADE_IN);
+		DestroyCesna(plane);
+	}
+}
+
+static void
+MoveAlongPath(CPlane *plane)
+{
+	if(plane->GetModelIndex() == MI_AIRTRAIN){
+		MoveAirtrain(plane);
+	}else{
+		MoveCesna(plane);
+	}
+}
+
+void
+CPlane::ProcessControl(void)
+{
 	// Explosion
 	if(m_bHasBeenHit){
 		// BUG: since this is all based on frames, you can skip the explosion processing when you go into the menu
 		if(GetModelIndex() == MI_AIRTRAIN){
-			int frm = CTimer::GetFrameCounter() - m_nFrameWhenHit;
-			if(frm == 20){
-				static int nFrameGen;
-				CRGBA colors[8];
-
-				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
-
-				colors[0] = CRGBA(0, 0, 0, 255);
-				colors[1] = CRGBA(224, 230, 238, 255);
-				colors[2] = CRGBA(224, 230, 238, 255);
-				colors[3] = CRGBA(0, 0, 0, 255);
-				colors[4] = CRGBA(224, 230, 238, 255);
-				colors[5] = CRGBA(0, 0, 0, 255);
-				colors[6] = CRGBA(0, 0, 0, 255);
-				colors[7] = CRGBA(224, 230, 238, 255);
-
-				CVector dir;
-				for(i = 0; i < 40; i++){
-					dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
-					dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
-					dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
-					int rotSpeed = CGeneral::GetRandomNumberInRange(10, 30);
-					if(CGeneral::GetRandomNumber() & 1)
-						rotSpeed = -rotSpeed;
-					int f = ++nFrameGen & 3;
-					CParticle::AddParticle(PARTICLE_HELI_DEBRIS, GetMatrix() * CVector(0.0f, 0.0f, 0.0f), dir,
-						nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
-						colors[nFrameGen&7], rotSpeed, 0, f, 0);
-				}
-			}
-			if(frm >= 40 && frm <= 80 && frm & 1){
-				if(frm & 1){
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-					pos.y = frm - 40;
-					pos = GetMatrix() * pos;
-				}else{
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-					pos.y = 40 - frm;
-					pos = GetMatrix() * pos;
-				}
-				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
-			}
-			if(frm == 60)
-				bRenderScorched = true;
-			if(frm == 82){
-				TheCamera.SetFadeColour(255, 255, 255);
-				TheCamera.Fade(0.0f, FADE_OUT);
-				TheCamera.ProcessFade();
-				TheCamera.Fade(1.0f, FADE_IN);
-				FlagToDestroyWhenNextProcessed();
-			}
+			ExplodeAirtrain(this);
 		}else{
-			int frm = CTimer::GetFrameCounter() - m_nFrameWhenHit;
-			if(frm == 20){
-				static int nFrameGen;
-				CRGBA colors[8];
-
-				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
-
-				colors[0] = CRGBA(0, 0, 0, 255);
-				colors[1] = CRGBA(224, 230, 238, 255);
-				colors[2] = CRGBA(224, 230, 238, 255);
-				colors[3] = CRGBA(0, 0, 0, 255);
-				colors[4] = CRGBA(252, 66, 66, 255);
-				colors[5] = CRGBA(0, 0, 0, 255);
-				colors[6] = CRGBA(0, 0, 0, 255);
-				colors[7] = CRGBA(252, 66, 66, 255);
-
-				CVector dir;
-				for(i = 0; i < 40; i++){
-					dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
-					dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
-					dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
-					int rotSpeed = CGeneral::GetRandomNumberInRange(30.0f, 20.0f);
-					if(CGeneral::GetRandomNumber() & 1)
-						rotSpeed = -rotSpeed;
-					int f = ++nFrameGen & 3;
-					CParticle::AddParticle(PARTICLE_HELI_DEBRIS, GetMatrix() * CVector(0.0f, 0.0f, 0.0f), dir,
-						nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
-						colors[nFrameGen&7], rotSpeed, 0, f, 0);
-				}
-			}
-			if(frm >= 40 && frm <= 60 && frm & 1){
-				if(frm & 1){
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.y = (frm - 40)*0.3f;
-					pos = GetMatrix() * pos;
-				}else{
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.y = (40 - frm)*0.3f;
-					pos = GetMatrix() * pos;
-				}
-				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
-			}
-			if(frm == 30)
-				bRenderScorched = true;
-			if(frm == 62){
-				TheCamera.SetFadeColour(200, 200, 200);
-				TheCamera.Fade(0.0f, FADE_OUT);
-				TheCamera.ProcessFade();
-				TheCamera.Fade(1.0f, FADE_IN);
-				DestroyCesna(this);
-			}
+			ExplodeCesna(this);
 		}
 	}
 
 	// Update plane position and speed
 	if(IsPositionUpdateDue(this)){
-		if(GetModelIndex() == MI_AIRTRAIN){
-			CFlightPath path = { pPathNodes, NumPathNodes, TotalLengthOfFlightPath };
-			float pathPositionRear = PlanePathPosition[m_nPlaneId] - 30.0f;
-			if(pathPositionRear < 0.0f)
-				pathPositionRear += TotalLengthOfFlightPath;
-			float pathPosition = pathPositionRear + 30.0f;
-
-			float pitch = 0.0f;
-			float distSinceTakeOff = pathPosition - TakeOffPoint;
-			if(distSinceTakeOff <= 0.0f && distSinceTakeOff > -70.0f){
-				// shortly before take off
-				pitch = 1.0f - distSinceTakeOff/-70.0f;
-			}else if(distSinceTakeOff >= 0.0f && distSinceTakeOff < 100.0f){
-				// shortly after take off
-				pitch = 1.0f - distSinceTakeOff/100.0f;
-			}
-
-			float distSinceLanding = pathPosition - LandingPoint;
-			if(distSinceLanding <= 0.0f && distSinceLanding > -200.0f){
-				// shortly before landing
-				pitch = 1.0f - distSinceLanding/-200.0f;
-			}else if(distSinceLanding >= 0.0f && distSinceLanding < 70.0f){
-				// shortly after landing
-				pitch = 1.0f - distSinceLanding/70.0f;
-			}
-
-
-			// Advance current node to appropriate position
-			float pos1, pos2;
-			int nextTrackNode;
-			pos1 = pPathNodes[m_nCurPathNode].t;
-			pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
-			while(pathPositionRear < pos1 || pathPositionRear > pos2){
-				m_nCurPathNode = (m_nCurPathNode+1) % NumPathNodes;
-				pos1 = pPathNodes[m_nCurPathNode].t;
-				pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
-			}
-			bool bothOnGround = pPathNodes[m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
-			if(PlanePathPosition[m_nPlaneId] >= LandingPoint && OldPlanePathPosition[m_nPlaneId] < LandingPoint)
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_PLANE_ON_GROUND, 0.0f);
-			float dist = pPathNodes[nextTrackNode].t - pPathNodes[m_nCurPathNode].t;
-			if(dist < 0.0f)
-				dist += TotalLengthOfFlightPath;
-			CVector posRear = InterpolateNodes(pPathNodes[m_nCurPathNode], pPathNodes[nextTrackNode], pathPositionRear, dist);
-
-			// Same for the front
-			float pathPositionFront = pathPositionRear + 60.0f;
-			if(pathPositionFront > TotalLengthOfFlightPath)
-				pathPositionFront -= TotalLengthOfFlightPath;
-			int curPathNodeFront = m_nCurPathNode;
-			int nextPathNodeFront;
-			pos1 = pPathNodes[curPathNodeFront].t;
-			pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
-			while(pathPositionFront < pos1 || pathPositionFront > pos2){
-				curPathNodeFront = (curPathNodeFront+1) % NumPathNodes;
-				pos1 = pPathNodes[curPathNodeFront].t;
-				pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
-			}
-			dist = pPathNodes[nextPathNodeFront].t - pPathNodes[curPathNodeFront].t;
-			if(dist < 0.0f)
-				dist += TotalLengthOfFlightPath;
-			CVector posFront = InterpolateNodes(pPathNodes[curPathNodeFront], pPathNodes[nextPathNodeFront], pathPositionFront, dist);
-
-			// And for another point 60 units in front of the plane, used to calculate roll
-			float pathPositionFront2 = pathPositionFront + 60.0f;
-			if(pathPositionFront2 > TotalLengthOfFlightPath)
-				pathPositionFront2 -= TotalLengthOfFlightPath;
-			int curPathNodeFront2 = m_nCurPathNode;
-			int nextPathNodeFront2;
-			pos1 = pPathNodes[curPathNodeFront2].t;
-			pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
-			while(pathPositionFront2 < pos1 || pathPositionFront2 > pos2){
-				curPathNodeFront2 = (curPathNodeFront2+1) % NumPathNodes;
-				pos1 = pPathNodes[curPathNodeFront2].t;
-				pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
-			}
-			dist = pPathNodes[nextPathNodeFront2].t - pPathNodes[curPathNodeFront2].t;
-			if(dist < 0.0f)
-				dist += TotalLengthOfFlightPath;
-			CVector posFront2 = InterpolateNodes(pPathNodes[curPathNodeFront2], pPathNodes[nextPathNodeFront2], pathPositionFront2, dist);
-
-			// Now set matrix
-			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
-			GetMatrix().GetPosition().z += 4.3f;
-			CVector fwd = posFront - posRear;
-			fwd.Normalise();
-			if(pitch != 0.0f){
-				fwd.z += 0.4f*pitch;
-				fwd.Normalise();
-			}
-			CVector fwd2 = posFront2 - posRear;
-			fwd2.Normalise();
-			CVector roll = CrossProduct(fwd, fwd2);
-			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-			if(!bothOnGround)
-				right.z += 3.0f*roll.z;
-			SetPlaneAxes(GetMatrix(), right, fwd);
-
-			// Set speed
-			m_vecMoveSpeed = fwd*PlanePathSpeed[m_nPlaneId]/60.0f;
-			m_fSpeed = PlanePathSpeed[m_nPlaneId]/60.0f;
-			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-
-			m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
-		}else{
-			float planePathPosition;
-			float totalLengthOfFlightPath;
-			CPlaneNode *pathNodes;
-			float planePathSpeed;
-			int numPathNodes;
-
-			if(m_bIsDrugRunCesna){
-				planePathPosition = PlanePath3Position;
-				totalLengthOfFlightPath = TotalLengthOfFlightPath3;
-				pathNodes = pPath3Nodes;
-				planePathSpeed = PlanePath3Speed;
-				numPathNodes = NumPath3Nodes;
-				if(CesnaMissionStatus == CESNA_STATUS_LANDED){
-					pDrugRunCesna = nil;
-					FlagToDestroyWhenNextProcessed();
-				}
-			}else if(m_bIsDropOffCesna){
-				planePathPosition = PlanePath4Position;
-				totalLengthOfFlightPath = TotalLengthOfFlightPath4;
-				pathNodes = pPath4Nodes;
-				planePathSpeed = PlanePath4Speed;
-				numPathNodes = NumPath4Nodes;
-				if(DropOffCesnaMissionStatus == CESNA_STATUS_LANDED){
-					pDropOffCesna = nil;
-					FlagToDestroyWhenNextProcessed();
-				}
-			}else{
-				planePathPosition = PlanePath2Position[m_nPlaneId];
-				totalLengthOfFlightPath = TotalLengthOfFlightPath2;
-				pathNodes = pPath2Nodes;
-				planePathSpeed = PlanePath2Speed[m_nPlaneId];
-				numPathNodes = NumPath2Nodes;
-			}
-
-			// Advance current node to appropriate position
-			CFlightPath path = { pathNodes, numPathNodes, totalLengthOfFlightPath };
-			float pathPositionRear = planePathPosition - 10.0f;
-			if(pathPositionRear < 0.0f)
-				pathPositionRear += totalLengthOfFlightPath;
-			float pos1, pos2;
-			int nextTrackNode;
-			pos1 = pathNodes[m_nCurPathNode].t;
-			pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
-			while(pathPositionRear < pos1 || pathPositionRear > pos2){
-				m_nCurPathNode = (m_nCurPathNode+1) % numPathNodes;
-				pos1 = pathNodes[m_nCurPathNode].t;
-				pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
-			}
-			float dist = pathNodes[nextTrackNode].t - pathNodes[m_nCurPathNode].t;
-			if(dist < 0.0f)
-				dist += totalLengthOfFlightPath;
-			CVector posRear = InterpolateNodes(pathNodes[m_nCurPathNode], pathNodes[nextTrackNode], pathPositionRear, dist);
-
-			// Same for the front
-			float pathPositionFront = pathPositionRear + 20.0f;
-			if(pathPositionFront > totalLengthOfFlightPath)
-				pathPositionFront -= totalLengthOfFlightPath;
-			int curPathNodeFront = m_nCurPathNode;
-			int nextPathNodeFront;
-			pos1 = pathNodes[curPathNodeFront].t;
-			pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
-			while(pathPositionFront < pos1 || pathPositionFront > pos2){
-				curPathNodeFront = (curPathNodeFront+1) % numPathNodes;
-				pos1 = pathNodes[curPathNodeFront].t;
-				pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
-			}
-			dist = pathNodes[nextPathNodeFront].t - pathNodes[curPathNodeFront].t;
-			if(dist < 0.0f)
-				dist += totalLengthOfFlightPath;
-			CVector posFront = InterpolateNodes(pathNodes[curPathNodeFront], pathNodes[nextPathNodeFront], pathPositionFront, dist);
-
-			// And for another point 30 units in front of the plane, used to calculate roll
-			float pathPositionFront2 = pathPositionFront + 30.0f;
-			if(pathPositionFront2 > totalLengthOfFlightPath)
-				pathPositionFront2 -= totalLengthOfFlightPath;
-			int curPathNodeFront2 = m_nCurPathNode;
-			int nextPathNodeFront2;
-			pos1 = pathNodes[curPathNodeFront2].t;
-			pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
-			while(pathPositionFront2 < pos1 || pathPositionFront2 > pos2){
-				curPathNodeFront2 = (curPathNodeFront2+1) % numPathNodes;
-				pos1 = pathNodes[curPathNodeFront2].t;
-				pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
-			}
-			dist = pathNodes[nextPathNodeFront2].t - pathNodes[curPathNodeFront2].t;
-			if(dist < 0.0f)
-				dist += totalLengthOfFlightPath;
-			CVector posFront2 = InterpolateNodes(pathNodes[curPathNodeFront2], pathNodes[nextPathNodeFront2], pathPositionFront2, dist);
-
-			// Now set matrix
-			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
-			GetMatrix().GetPosition().z += 1.0f;
-			CVector fwd = posFront - posRear;
-			fwd.Normalise();
-			CVector fwd2 = posFront2 - posRear;
-			fwd2.Normalise();
-			CVector roll = CrossProduct(fwd, fwd2);
-			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-			right.z += 3.0f*roll.z;
-			SetPlaneAxes(GetMatrix(), right, fwd);
-
-			// Set speed
-			m_vecMoveSpeed = fwd*planePathSpeed/60.0f;
-			m_fSpeed = planePathSpeed/60.0f;
-			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-
-			m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
-		}
+		MoveAlongPath(this);
 	}
 
 	bIsInSafePosition = true;

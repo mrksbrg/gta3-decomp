@@ -135,6 +135,45 @@ class SameWords(unittest.TestCase):
         self.assertTrue(ask(new.replace("return TWO; else return THREE", "return THREE; else return TWO"), old))
         self.assertTrue(ask(new.replace("n = Pick(a);", "Get(Pick(a));"), old))  # several returns inside an expression
 
+    THERE = ("static bool\nCanJoin(CPed *ped)\n{\n\treturn ped && !ped->IsPlayer() && ped->m_nType != TYPE_COP;\n}\n\n"
+             "static void\nAdd(CPed *ped, int which)\n{\n\tif (CanJoin(ped)) {\n\t\tint slot = FindFree();\n\t\tif (slot > -1) {\n\t\t\tList[slot].which = which;\n\t\t\tList[slot].ped = ped;\n\t\t}\n\t}\n}\n\n")
+    CALLER = "void\nAddAll(CCar *car, int number)\n{\n\tCPed *driver = car->pDriver;\n%s\tFinish(number);\n}\n"
+    BLOCK = "\tif (%s) {\n\t\tint slot = FindFree();\n\t\tif (slot > -1) {\n\t\t\tList[slot].which = number;\n\t\t\tList[slot].ped = driver;\n\t\t}\n\t}\n"
+    ALL = "driver && !driver->IsPlayer() && driver->m_nType != TYPE_COP"
+
+    def test_a_function_that_is_there_already(self):
+        """2026-12-26: a block became a call of a helper from an earlier step, and the check named every word of it as gone."""
+        new = self.THERE + self.CALLER % "\tAdd(driver, number);\n"
+        for old in (self.THERE + self.CALLER % (self.BLOCK % c) for c in (self.ALL, "CanJoin(driver)")):
+            self.assertEqual([], ask(new, old))
+            for a, b in (("TYPE_COP", "TYPE_GANG"), ("slot > -1", "slot > 0"), (".which = number", ".which = driver"), ("driver;\n\t\t}", "car;\n\t\t}"), ("(slot >", "(number >"),
+                         ("\tFinish", "\tStart")):
+                was = old.replace(self.THERE, "")
+                if a in was:
+                    self.assertTrue(ask(new, self.THERE + was.replace(a, b)), a)
+            self.assertTrue(ask(new.replace("Add(driver, number)", "Add(car->pOther, number)"), old))
+            self.assertTrue(ask(new.replace("\tAdd(driver, number);\n", ""), old))
+            self.assertTrue(ask(new.replace("slot > -1", "slot > 0"), old))  # the helper itself may not change in the same step
+        self.assertEqual([], ask(self.THERE + self.CALLER % (self.BLOCK % "CanJoin(driver)"), self.THERE + self.CALLER % (self.BLOCK % self.ALL)))
+        self.assertTrue(ask(self.THERE.replace("static void", "void") + self.CALLER % "\tAdd(driver, number);\n", self.THERE.replace("static void", "void") + self.CALLER % (self.BLOCK % self.ALL)))
+
+    def test_a_name_with_another_meaning(self):
+        there, caller = "static void\nCount(int n)\n{\n\ttotal += n;\n}\n\n", "void\nF(int a)\n{\n%s%s\tG();\n}\n"
+        self.assertEqual([], ask(there + caller % ("", "\tCount(a);\n"), there + caller % ("", "\ttotal += a;\n")))
+        self.assertIn("another thing in Count", " ".join(ask(there + caller % ("\tint total;\n", "\tCount(a);\n"), there + caller % ("\tint total;\n", "\ttotal += a;\n"))))
+
+    def test_a_variable_of_the_helper_with_the_name_of_an_argument(self):
+        old = "void\nF(int slot)\n{\n\tint n = Find();\n\tList[n] = slot;\n}\n"
+        new = "static void\nPut(int which)\n{\n\tint %s = Find();\n\tList[%s] = which;\n}\n\nvoid\nF(int slot)\n{\n\tPut(slot);\n}\n"
+        self.assertEqual([], ask(new % ("n", "n"), old))
+        self.assertTrue(ask(new % ("slot", "slot"), "void\nF(int slot)\n{\n\tint slot = Find();\n\tList[slot] = slot;\n}\n"))
+
+    def test_an_array_as_parameter(self):
+        old = "void\nF(void)\n{\n\twchar name[24];\n\tname[0] = 0;\n\tG(name);\n}\n"
+        new = "static void\nMake(wchar (&name)[24])\n{\n\tname[0] = 0;\n}\n\nvoid\nF(void)\n{\n\twchar name[24];\n\tMake(name);\n\tG(name);\n}\n"
+        self.assertEqual([], ask(new, old))
+        self.assertTrue(ask(new.replace("name[0] = 0", "name[1] = 0"), old))
+
     def test_outside_functions(self):
         old = "static int limit = 5;\n\n" + OLD
         self.assertEqual([], ask("static int limit = 5;\nstatic void AddSide(CZone *zone, float x, float y);\n\n" + EXTRACTED, old))

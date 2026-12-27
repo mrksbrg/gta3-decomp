@@ -179,6 +179,53 @@ MakeSaveName(wchar *lastMissionPassed, wchar (&saveName)[24])
 	saveName[ARRAY_SIZE(saveName)-1] = '\0';
 }
 
+static bool
+WritePadding(int file, uint32 totalSize)
+{
+	uint32 size;
+	for (int i = 0; i < 4; i++) {
+		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
+		if (size > sizeof(work_buff))
+			size = sizeof(work_buff);
+		if (size <= 4)
+			continue;
+		if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, size))
+			return false;
+		totalSize += size;
+	}
+	return true;
+}
+
+static bool
+SaveRestOfGame(int file, uint32 &totalSize)
+{
+	uint8 *buf, *presize, *postsize;
+	uint32 size;
+	uint32 reserved;
+
+	WriteSaveDataBlock(CPools::SavePedPool);
+	WriteSaveDataBlock(CGarages::Save);
+	WriteSaveDataBlock(CPools::SaveVehiclePool);
+	WriteSaveDataBlock(CPools::SaveObjectPool);
+	WriteSaveDataBlock(ThePaths.Save);
+	WriteSaveDataBlock(CCranes::Save);
+	WriteSaveDataBlock(CPickups::Save);
+	WriteSaveDataBlock(gPhoneInfo.Save);
+	WriteSaveDataBlock(CRestart::SaveAllRestartPoints);
+	WriteSaveDataBlock(CRadar::SaveAllRadarBlips);
+	WriteSaveDataBlock(CTheZones::SaveAllZones);
+	WriteSaveDataBlock(CGangs::SaveAllGangData);
+	WriteSaveDataBlock(CTheCarGenerators::SaveAllCarGenerators);
+	WriteSaveDataBlock(CParticleObject::SaveParticle);
+	WriteSaveDataBlock(cAudioScriptObject::SaveAllAudioScriptObjects);
+	WriteSaveDataBlock(CWorld::Players[CWorld::PlayerInFocus].SavePlayerInfo);
+	WriteSaveDataBlock(CStats::SaveStats);
+	WriteSaveDataBlock(CStreaming::MemoryCardSave);
+	WriteSaveDataBlock(CPedType::Save);
+
+	return true;
+}
+
 bool
 GenericSave(int file)
 {
@@ -242,25 +289,8 @@ GenericSave(int file)
 	totalSize = buf - work_buff;
 
 	// Save the rest
-	WriteSaveDataBlock(CPools::SavePedPool);
-	WriteSaveDataBlock(CGarages::Save);
-	WriteSaveDataBlock(CPools::SaveVehiclePool);
-	WriteSaveDataBlock(CPools::SaveObjectPool);
-	WriteSaveDataBlock(ThePaths.Save);
-	WriteSaveDataBlock(CCranes::Save);
-	WriteSaveDataBlock(CPickups::Save);
-	WriteSaveDataBlock(gPhoneInfo.Save);
-	WriteSaveDataBlock(CRestart::SaveAllRestartPoints);
-	WriteSaveDataBlock(CRadar::SaveAllRadarBlips);
-	WriteSaveDataBlock(CTheZones::SaveAllZones);
-	WriteSaveDataBlock(CGangs::SaveAllGangData);
-	WriteSaveDataBlock(CTheCarGenerators::SaveAllCarGenerators);
-	WriteSaveDataBlock(CParticleObject::SaveParticle);
-	WriteSaveDataBlock(cAudioScriptObject::SaveAllAudioScriptObjects);
-	WriteSaveDataBlock(CWorld::Players[CWorld::PlayerInFocus].SavePlayerInfo);
-	WriteSaveDataBlock(CStats::SaveStats);
-	WriteSaveDataBlock(CStreaming::MemoryCardSave);
-	WriteSaveDataBlock(CPedType::Save);
+	if (!SaveRestOfGame(file, totalSize))
+		return false;
 
 	// sure just write garbage data repeatedly ...
 #ifndef THIS_IS_STUPID
@@ -268,16 +298,8 @@ GenericSave(int file)
 #endif
 
 	// Write padding
-	for (int i = 0; i < 4; i++) {
-		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
-		if (size > sizeof(work_buff))
-			size = sizeof(work_buff);
-		if (size > 4) {
-			if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, size))
-				return false;
-			totalSize += size;
-		}
-	}
+	if (!WritePadding(file, totalSize))
+		return false;
 	
 	// Write checksum and close
 	return WriteCheckSum(file);
@@ -327,56 +349,10 @@ LoadCameraPositionAndClock(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
 }
 
-bool
-GenericLoad()
+static bool
+LoadRestOfGame(int32 file, uint32 size)
 {
 	uint8 *buf;
-	int32 file;
-	uint32 size;
-#ifdef MISSION_REPLAY
-	int8 qs;
-#endif
-
-	int32 saveSize;
-	CPad *currPad;
-
-	// Load SimpleVars and Scripts
-	CheckSum = 0;
-	CDate dummy; // unused
-	CPad::ResetCheats();
-	if (!ReadInSizeofSaveFileBuffer(file, size))
-		return false;
-	size = align4bytes(size);
-	ReadDataFromFile(file, work_buff, size);
-	buf = (work_buff + 0x40);
-	ReadDataFromBufferPointer(buf, saveSize);
-#ifdef MISSION_REPLAY // a hack to keep compatibility but get new data from save
-	qs = saveSize >> 24;
-#endif
-	LoadCameraPositionAndClock(buf);
-	currPad = CPad::GetPad(0);
-	ReadDataFromBufferPointer(buf, currPad->Mode);
-	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeScale);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
-	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
-	LoadTimeStepAndWeather(buf);
-#ifdef COMPATIBLE_SAVES
-	// converted to float for compatibility with original format
-	// TODO: maybe remove this? not really gonna break anything vital
-	LoadZoom(buf);
-#else
-	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
-	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
-#endif
-	assert(buf - work_buff == SIZE_OF_SIMPLEVARS);
-#ifdef MISSION_REPLAY
-	WaitForSave = 0;
-	if (FrontEndMenuManager.m_nCurrSaveSlot == PAUSE_SAVE_SLOT && qs == 3)
-		WaitForMissionActivate = CTimer::GetTimeInMilliseconds() + 2000;
-#endif
-	ReadDataFromBlock("Loading Scripts \n", CTheScripts::LoadAllScripts);
 
 	// Load the rest
 	LoadSaveDataBlock();
@@ -431,6 +407,60 @@ GenericLoad()
 	DoGameSpecificStuffAfterSucessLoad();
 	debug("Game successfully loaded \n");
 	return true;
+}
+
+bool
+GenericLoad()
+{
+	uint8 *buf;
+	int32 file;
+	uint32 size;
+#ifdef MISSION_REPLAY
+	int8 qs;
+#endif
+
+	int32 saveSize;
+	CPad *currPad;
+
+	// Load SimpleVars and Scripts
+	CheckSum = 0;
+	CDate dummy; // unused
+	CPad::ResetCheats();
+	if (!ReadInSizeofSaveFileBuffer(file, size))
+		return false;
+	size = align4bytes(size);
+	ReadDataFromFile(file, work_buff, size);
+	buf = (work_buff + 0x40);
+	ReadDataFromBufferPointer(buf, saveSize);
+#ifdef MISSION_REPLAY // a hack to keep compatibility but get new data from save
+	qs = saveSize >> 24;
+#endif
+	LoadCameraPositionAndClock(buf);
+	currPad = CPad::GetPad(0);
+	ReadDataFromBufferPointer(buf, currPad->Mode);
+	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeScale);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
+	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
+	LoadTimeStepAndWeather(buf);
+#ifdef COMPATIBLE_SAVES
+	// converted to float for compatibility with original format
+	// TODO: maybe remove this? not really gonna break anything vital
+	LoadZoom(buf);
+#else
+	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
+	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
+#endif
+	assert(buf - work_buff == SIZE_OF_SIMPLEVARS);
+#ifdef MISSION_REPLAY
+	WaitForSave = 0;
+	if (FrontEndMenuManager.m_nCurrSaveSlot == PAUSE_SAVE_SLOT && qs == 3)
+		WaitForMissionActivate = CTimer::GetTimeInMilliseconds() + 2000;
+#endif
+	ReadDataFromBlock("Loading Scripts \n", CTheScripts::LoadAllScripts);
+
+	return LoadRestOfGame(file, size);
 }
 
 bool
@@ -563,6 +593,31 @@ ReadLevelFromFirstBlock(int32 blocknum, eLevelName &level)
 		memcpy(&level, work_buff+4, sizeof(level));
 }
 
+static bool
+IsMoreToCheck(uint32 bytes_processed, int32 blocknum)
+{
+	return SIZE_OF_ONE_GAME_IN_BYTES - sizeof(uint32) > bytes_processed && blocknum < 40;
+}
+
+static bool
+CompareCheckSumAndCloseFile(int file, eLevelName level)
+{
+	int32 _checkSum;
+	if (ReadDataFromFile(file, (uint8*)&_checkSum, sizeof(_checkSum))) {
+		if (CloseFile(file)) {
+			if (CheckSum == _checkSum) {
+				m_LevelToLoad = level;
+				return true;
+			}
+			return false;
+		}
+		return false;
+	}
+
+	CloseFile(file);
+	return false;
+}
+
 bool
 CheckDataNotCorrupt(int32 slot, char *name)
 {
@@ -581,7 +636,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 	if (file == 0)
 		return false;
 	strcpy(name, filename);
-	while (SIZE_OF_ONE_GAME_IN_BYTES - sizeof(uint32) > bytes_processed && blocknum < 40) {
+	while (IsMoreToCheck(bytes_processed, blocknum)) {
 		int32 blocksize;
 		if (!ReadDataFromFile(file, (uint8*)&blocksize, sizeof(blocksize))) {
 			CloseFile(file);
@@ -599,20 +654,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 		ReadLevelFromFirstBlock(blocknum, level);
 		blocknum++;
 	}
-	int32 _checkSum;
-	if (ReadDataFromFile(file, (uint8*)&_checkSum, sizeof(_checkSum))) {
-		if (CloseFile(file)) {
-			if (CheckSum == _checkSum) {
-				m_LevelToLoad = level;
-				return true;
-			}
-			return false;
-		}
-		return false;
-	}
-
-	CloseFile(file);
-	return false;
+	return CompareCheckSumAndCloseFile(file, level);
 }
 
 static void

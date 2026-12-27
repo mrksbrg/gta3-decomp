@@ -67,3 +67,13 @@ src/audio/AudioLogicVehicleEngine.cpp,src/audio/AudioLogicVehicle.cpp,d71b7587c6
 src/audio/AudioLogicVehicleOneShots.cpp,src/audio/AudioLogicVehicle.cpp,d71b7587c6
 src/audio/AudioLogicVehicleSettings.h,src/audio/AudioLogicVehicle.cpp,d71b7587c6
 src/audio/AudioLogicVehicleSignals.cpp,src/audio/AudioLogicVehicle.cpp,d71b7587c6
+src/control/ScriptCommands100Long.cpp,src/control/ScriptCommands100.cpp,f1e2d16334
+src/control/ScriptCommands0Long.cpp,src/control/ScriptCommands0.cpp,d5d0054a0b
+src/control/Script3Commands600Long.cpp,src/control/Script3Commands600.cpp,d5624bb7c5
+src/control/Script2Long.cpp,src/control/Script2.cpp,2d91e6f052
+src/vehicles/CarUpdateCheat.cpp,src/vehicles/CarUpdate.cpp,db23a7025f
+src/control/Script4Commands900Long.cpp,src/control/Script4Commands900.cpp,30bbafbe1d
+src/core/CameraControlHelpers.cpp,src/core/CameraControl.cpp,0fa237b920
+src/core/CameraControlHelpers.h,src/core/CameraControl.cpp,0fa237b920
+src/control/ScriptCommands200Long.cpp,src/control/ScriptCommands200.cpp,0f7d120b62
+src/control/Script3Commands700Long.cpp,src/control/Script3Commands700.cpp,a2d7dfffa5

@@ -73,33 +73,38 @@ CrossesZPlaneInBox(const CColLine &line, const CColBox &box)
 }
 
 static bool
+CrossesBoxYZ(const CColLine &line, const CColBox &box, float t)
+{
+	float y, z;
+	// y of intersection
+	y = line.p0.y + (line.p1.y - line.p0.y)*t;
+	if(IsBetween(y, box.min.y, box.max.y)){
+		// z of intersection
+		z = line.p0.z + (line.p1.z - line.p0.z)*t;
+		if(IsBetween(z, box.min.z, box.max.z))
+			return true;
+	}
+	return false;
+}
+
+static bool
 CrossesSideOfBox(const CColLine &line, const CColBox &box)
 {
-	float t, x, y, z;
+	float t, x, z;
 
 	// check if points are on opposite sides of min x plane
 	if((box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f){
 		// parameter along line where we intersect
 		t = (box.min.x - line.p0.x) / (line.p1.x - line.p0.x);
-		// y of intersection
-		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(IsBetween(y, box.min.y, box.max.y)){
-			// z of intersection
-			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				return true;
-		}
+		if(CrossesBoxYZ(line, box, t))
+			return true;
 	}
 
 	// same test with max x plane
 	if((line.p1.x - box.max.x) * (line.p0.x - box.max.x) < 0.0f){
 		t = (line.p0.x - box.max.x) / (line.p0.x - line.p1.x);
-		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(IsBetween(y, box.min.y, box.max.y)){
-			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				return true;
-		}
+		if(CrossesBoxYZ(line, box, t))
+			return true;
 	}
 
 	// min y plne
@@ -315,6 +320,35 @@ IsSurfaceIgnored(bool ignoreSeeThrough, const uint8 &surface)
 	return ignoreSeeThrough && IsSeeThrough(surface);
 }
 
+#ifndef VU_COLLISION
+static bool
+TestLineAgainstParts(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
+{
+	int i;
+
+	for(i = 0; i < model.numSpheres; i++){
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
+		if(CCollision::TestLineSphere(newline, model.spheres[i]))
+			return true;
+	}
+
+	for(i = 0; i < model.numBoxes; i++){
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
+		if(CCollision::TestLineBox(newline, model.boxes[i]))
+			return true;
+	}
+
+	CCollision::CalculateTrianglePlanes(&model);
+	for(i = 0; i < model.numTriangles; i++){
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
+		if(CCollision::TestLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i]))
+			return true;
+	}
+
+	return false;
+}
+#endif
+
 bool
 CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColModel &model, bool ignoreSeeThrough)
 {
@@ -385,7 +419,6 @@ CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColMod
 	return false;
 #else
 	static CMatrix matTransform;
-	int i;
 
 	// transform line to model space
 	Invert(matrix, matTransform);
@@ -395,25 +428,6 @@ CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColMod
 	if(!TestLineBox(newline, model.boundingBox))
 		return false;
 
-	for(i = 0; i < model.numSpheres; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
-		if(TestLineSphere(newline, model.spheres[i]))
-			return true;
-	}
-
-	for(i = 0; i < model.numBoxes; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
-		if(TestLineBox(newline, model.boxes[i]))
-			return true;
-	}
-
-	CalculateTrianglePlanes(&model);
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-		if(TestLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i]))
-			return true;
-	}
-
-	return false;
+	return TestLineAgainstParts(newline, model, ignoreSeeThrough);
 #endif
 }

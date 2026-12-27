@@ -194,6 +194,20 @@ SetGateClunkSample(cAudioManager *self, uint8 sound)
 		self->m_sQueueSample.m_nFrequency = 9000;
 }
 
+static bool
+CanHearScriptObject(cAudioManager *audio, uint8 Vol)
+{
+	float distSquared = audio->GetDistanceSquared(audio->m_sQueueSample.m_vecPos);
+	if (!(distSquared < SQR(audio->m_sQueueSample.m_MaxDistance)))
+		return false;
+
+	audio->m_sQueueSample.m_fDistance = Sqrt(distSquared);
+	audio->m_sQueueSample.m_nVolume = audio->ComputeVolume(Vol, audio->m_sQueueSample.m_MaxDistance, audio->m_sQueueSample.m_fDistance);
+	if (!(audio->m_sQueueSample.m_nVolume > 0))
+		return false;
+	return true;
+}
+
 void
 cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
@@ -354,13 +368,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		return;
 	}
 
-	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-	if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
-		return;
-
-	m_sQueueSample.m_fDistance = Sqrt(distSquared);
-	m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-	if (!(m_sQueueSample.m_nVolume > 0))
+	if (!CanHearScriptObject(this, Vol))
 		return;
 
 	m_sQueueSample.m_nCounter = iSound++;

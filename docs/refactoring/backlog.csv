@@ -182,7 +182,7 @@ G144,src/animation/AnimBlendSequence.cpp,lap1,3,9.53,200,0.31
 G145,src/core/Clock.cpp,lap1,3,9.53,117,0.52
 G146,src/weapons/WeaponEffects.cpp,lap2,3,9.68,104,0.49
 G147,src/core/Frontend.cpp,lap1,4,1.03,6806,0.21
-G148,src/control/Garages.cpp,mac,4,1.10,2548,0.26
+G148,src/control/Garages.cpp,lap2,4,1.10,2548,0.26
 G149,src/control/Script5.cpp,mac,4,1.71,2606,0.18
 G150,src/core/ZoneCull.cpp,lap2,4,1.75,1589,0.20
 G151,src/control/Script4.cpp,lap2,4,2.43,2178,0.19

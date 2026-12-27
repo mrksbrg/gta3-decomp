@@ -119,29 +119,40 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 	}
 }
 
+static bool IsWantedByMilitaryCrane(uint32 mi)
+{
+	return mi == MI_FIRETRUCK ||
+		mi == MI_AMBULAN ||
+		mi == MI_ENFORCER ||
+		mi == MI_FBICAR ||
+		mi == MI_RHINO ||
+		mi == MI_BARRACKS ||
+		mi == MI_POLICE;
+}
+
+static bool
+IsCarForCrusher(uint32 mi)
+{
+	return mi != MI_FIRETRUCK &&
+		mi != MI_TRASH &&
+#ifdef FIX_BUGS
+		mi != MI_COACH &&
+#else
+		mi != MI_BLISTA &&
+#endif
+		mi != MI_SECURICA &&
+		mi != MI_BUS &&
+		mi != MI_DODO &&
+		mi != MI_RHINO;
+}
+
 bool CCrane::DoesCranePickUpThisCarType(uint32 mi)
 {
 	if (m_bIsCrusher) {
-		return mi != MI_FIRETRUCK &&
-			mi != MI_TRASH &&
-#ifdef FIX_BUGS
-			mi != MI_COACH &&
-#else
-			mi != MI_BLISTA &&
-#endif
-			mi != MI_SECURICA &&
-			mi != MI_BUS &&
-			mi != MI_DODO &&
-			mi != MI_RHINO;
+		return IsCarForCrusher(mi);
 	}
 	if (m_bIsMilitaryCrane) {
-		return mi == MI_FIRETRUCK ||
-			mi == MI_AMBULAN ||
-			mi == MI_ENFORCER ||
-			mi == MI_FBICAR ||
-			mi == MI_RHINO ||
-			mi == MI_BARRACKS ||
-			mi == MI_POLICE;
+		return IsWantedByMilitaryCrane(mi);
 	}
 	return true;
 }

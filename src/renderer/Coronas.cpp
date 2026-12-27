@@ -144,6 +144,23 @@ CCoronas::FindCorona(uint32 id)
 	return i;
 }
 
+static void
+ClearCorona(CRegisteredCorona *corona)
+{
+	corona->fadeAlpha = 0;
+	corona->offScreen = true;
+	corona->firstUpdate = true;
+	corona->renderReflection = false;
+	corona->lastLOScheck = 0;
+	corona->sightClear = false;
+	corona->hasValue[0] = false;
+	corona->hasValue[1] = false;
+	corona->hasValue[2] = false;
+	corona->hasValue[3] = false;
+	corona->hasValue[4] = false;
+	corona->hasValue[5] = false;
+}
+
 void
 CCoronas::RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 alpha,
 	const CVector &coors, float size, float drawDist, RwTexture *tex,
@@ -164,18 +181,7 @@ CCoronas::RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 al
 		if(i == NUMCORONAS)
 			return;		// no space
 
-		aCoronas[i].fadeAlpha = 0;
-		aCoronas[i].offScreen = true;
-		aCoronas[i].firstUpdate = true;
-		aCoronas[i].renderReflection = false;
-		aCoronas[i].lastLOScheck = 0;
-		aCoronas[i].sightClear = false;
-		aCoronas[i].hasValue[0] = false;
-		aCoronas[i].hasValue[1] = false;
-		aCoronas[i].hasValue[2] = false;
-		aCoronas[i].hasValue[3] = false;
-		aCoronas[i].hasValue[4] = false;
-		aCoronas[i].hasValue[5] = false;
+		ClearCorona(&aCoronas[i]);
 
 	}else{
 		// use existing one
@@ -402,6 +408,12 @@ RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, float sprite
 	}
 }
 
+static bool
+IsCoronaInRange(CRegisteredCorona *corona, const CVector &spriteCoors)
+{
+	return corona->fadeAlpha && spriteCoors.z < corona->drawDist;
+}
+
 static void
 RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 {
@@ -428,7 +440,7 @@ RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 	}
 
 
-	if(!(corona->fadeAlpha && spriteCoors.z < corona->drawDist))
+	if(!(IsCoronaInRange(corona, spriteCoors)))
 		return;
 
 	float recipz = 1.0f/spriteCoors.z;
@@ -655,6 +667,20 @@ IsCoronaBlocked(CRegisteredCorona *corona)
 	    !CWorld::GetIsLineOfSightClear(corona->coors, TheCamera.GetPosition(), true, false, false, false, false, false));
 }
 
+static void
+FadeVisibleCorona(CRegisteredCorona *corona)
+{
+	if(corona->alpha > corona->fadeAlpha){
+		// fade in
+		corona->fadeAlpha = Min(corona->fadeAlpha + 15.0f*CTimer::GetTimeStep(), corona->alpha);
+		if(CCoronas::bChangeBrightnessImmediately)
+			corona->fadeAlpha = corona->alpha;
+	}else if(corona->alpha < corona->fadeAlpha){
+		// too visible, decrease corona->alpha but not below corona->alpha
+		corona->fadeAlpha = Max(corona->fadeAlpha - 15.0f*CTimer::GetTimeStep(), corona->alpha);
+	}
+}
+
 void
 CRegisteredCorona::Update(void)
 {
@@ -669,15 +695,7 @@ CRegisteredCorona::Update(void)
 		fadeAlpha = Max(fadeAlpha - 15.0f*CTimer::GetTimeStep(), 0.0f);
 	}else{
 		// Visible
-		if(alpha > fadeAlpha){
-			// fade in
-			fadeAlpha = Min(fadeAlpha + 15.0f*CTimer::GetTimeStep(), alpha);
-			if(CCoronas::bChangeBrightnessImmediately)
-				fadeAlpha = alpha;
-		}else if(alpha < fadeAlpha){
-			// too visible, decrease alpha but not below alpha
-			fadeAlpha = Max(fadeAlpha - 15.0f*CTimer::GetTimeStep(), alpha);
-		}
+		FadeVisibleCorona(this);
 
 		// darken scene when the sun is visible
 		if(id == CCoronas::SUN_CORONA)
@@ -762,6 +780,74 @@ AddLightPoint(C2dEffect *effect, const CVector &pos, bool lightOn)
 	}
 }
 
+static void
+FlashLight(uint32 flashTimer, uint32 period, bool &lightOn)
+{
+	if((CTimer::GetTimeInMilliseconds() + flashTimer) & period)
+		lightOn = true;
+}
+
+static void
+FlickerAtRandom(uint16 seed, bool &lightOn, bool &lightFlickering)
+{
+	if(seed > 16)
+		lightOn = true;
+	else{
+		UpdateFlicker(seed*8, lightOn, lightFlickering);
+	}
+}
+
+// One light of an entity: is it on at the moment, or between on and off?
+struct LightState
+{
+	CEntity *entity;
+	int i;
+	bool lightOn;
+	bool lightFlickering;
+};
+
+static void
+RegisterLightCorona(C2dEffect *effect, const CVector &pos, const LightState &state)
+{
+	if(state.lightOn)
+		CCoronas::RegisterCorona((uintptr)state.entity + state.i,
+			effect->col.r, effect->col.g, effect->col.b, 255,
+			pos, effect->light.size, effect->light.dist,
+			effect->light.corona, effect->light.flareType, effect->light.roadReflection,
+			effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
+	else if(state.lightFlickering)
+		CCoronas::RegisterCorona((uintptr)state.entity + state.i,
+			0, 0, 0, 255,
+			pos, effect->light.size, effect->light.dist,
+			effect->light.corona, effect->light.flareType, effect->light.roadReflection,
+			effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
+}
+
+static void
+StoreLightShadow(C2dEffect *effect, CVector &pos, const LightState &state)
+{
+	if(effect->light.shadowSize != 0.0f){
+		if(state.lightOn){
+			CShadows::StoreStaticShadow((uintptr)state.entity + state.i, SHADOWTYPE_ADDITIVE,
+				effect->light.shadow, &pos,
+				effect->light.shadowSize, 0.0f,
+				0.0f, -effect->light.shadowSize,
+				128,
+				effect->col.r*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
+				effect->col.g*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
+				effect->col.b*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
+				15.0f, 1.0f, 40.0f, false, 0.0f);
+		}else if(state.lightFlickering){
+			CShadows::StoreStaticShadow((uintptr)state.entity + state.i, SHADOWTYPE_ADDITIVE,
+				effect->light.shadow, &pos,
+				effect->light.shadowSize, 0.0f,
+				0.0f, -effect->light.shadowSize,
+				0, 0.0f, 0.0f, 0.0f,
+				15.0f, 1.0f, 40.0f, false, 0.0f);
+		}
+	}
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -806,46 +892,32 @@ CEntity::ProcessLightsForEntity(void)
 			}
 			break;
 		case LIGHT_FLASH1:
-			if((CTimer::GetTimeInMilliseconds() + flashTimer1) & 0x200)
-				lightOn = true;
+			FlashLight(flashTimer1, 0x200, lightOn);
 			break;
 		case LIGHT_FLASH1_NIGHT:
 			if(IsNight())
-				if((CTimer::GetTimeInMilliseconds() + flashTimer1) & 0x200)
-					lightOn = true;
+				FlashLight(flashTimer1, 0x200, lightOn);
 			break;
 		case LIGHT_FLASH2:
-			if((CTimer::GetTimeInMilliseconds() + flashTimer2) & 0x400)
-				lightOn = true;
+			FlashLight(flashTimer2, 0x400, lightOn);
 			break;
 		case LIGHT_FLASH2_NIGHT:
 			if(IsNight())
-				if((CTimer::GetTimeInMilliseconds() + flashTimer2) & 0x400)
-					lightOn = true;
+				FlashLight(flashTimer2, 0x400, lightOn);
 			break;
 		case LIGHT_FLASH3:
-			if((CTimer::GetTimeInMilliseconds() + flashTimer3) & 0x800)
-				lightOn = true;
+			FlashLight(flashTimer3, 0x800, lightOn);
 			break;
 		case LIGHT_FLASH3_NIGHT:
 			if(IsNight())
-				if((CTimer::GetTimeInMilliseconds() + flashTimer3) & 0x800)
-					lightOn = true;
+				FlashLight(flashTimer3, 0x800, lightOn);
 			break;
 		case LIGHT_RANDOM_FLICKER:
-			if(m_randomSeed > 16)
-				lightOn = true;
-			else{
-				UpdateFlicker(m_randomSeed*8, lightOn, lightFlickering);
-			}
+			FlickerAtRandom(m_randomSeed, lightOn, lightFlickering);
 			break;
 		case LIGHT_RANDOM_FLICKER_NIGHT:
 			if(IsNight()){
-				if(m_randomSeed > 16)
-					lightOn = true;
-				else{
-					UpdateFlicker(m_randomSeed*8, lightOn, lightFlickering);
-				}
+				FlickerAtRandom(m_randomSeed, lightOn, lightFlickering);
 			}
 			break;
 		case LIGHT_BRIDGE_FLASH1:
@@ -859,42 +931,13 @@ CEntity::ProcessLightsForEntity(void)
 		}
 
 		// Corona
-		if(lightOn)
-			CCoronas::RegisterCorona((uintptr)this + i,
-				effect->col.r, effect->col.g, effect->col.b, 255,
-				pos, effect->light.size, effect->light.dist,
-				effect->light.corona, effect->light.flareType, effect->light.roadReflection,
-				effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
-		else if(lightFlickering)
-			CCoronas::RegisterCorona((uintptr)this + i,
-				0, 0, 0, 255,
-				pos, effect->light.size, effect->light.dist,
-				effect->light.corona, effect->light.flareType, effect->light.roadReflection,
-				effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
+		RegisterLightCorona(effect, pos, { this, i, lightOn, lightFlickering });
 
 		// Pointlight
 		AddLightPoint(effect, pos, lightOn);
 
 		// Light shadow
-		if(effect->light.shadowSize != 0.0f){
-			if(lightOn){
-				CShadows::StoreStaticShadow((uintptr)this + i, SHADOWTYPE_ADDITIVE,
-					effect->light.shadow, &pos,
-					effect->light.shadowSize, 0.0f,
-					0.0f, -effect->light.shadowSize,
-					128,
-					effect->col.r*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
-					effect->col.g*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
-					effect->col.b*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
-					15.0f, 1.0f, 40.0f, false, 0.0f);
-			}else if(lightFlickering){
-				CShadows::StoreStaticShadow((uintptr)this + i, SHADOWTYPE_ADDITIVE,
-					effect->light.shadow, &pos,
-					effect->light.shadowSize, 0.0f,
-					0.0f, -effect->light.shadowSize,
-					0, 0.0f, 0.0f, 0.0f,
-					15.0f, 1.0f, 40.0f, false, 0.0f);
-			}
-		}
+		StoreLightShadow(effect, pos, { this, i, lightOn, lightFlickering });
+
 	}
 }

@@ -378,7 +378,7 @@ StopForOpenBridge(CVehicle *pVehicle, float &speedStyleMultiplier)
 }
 
 static float
-FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
+FindSpeedMultiplierInTraffic(CVehicle *pVehicle)
 {
 	float speedStyleMultiplier;
 	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
@@ -394,6 +394,14 @@ FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 		speedStyleMultiplier = 1.0f;
 		break;
 	}
+	return speedStyleMultiplier;
+}
+
+static float
+FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
+{
+	float speedStyleMultiplier;
+	speedStyleMultiplier = FindSpeedMultiplierInTraffic(pVehicle);
 	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
 	case DRIVINGSTYLE_STOP_FOR_CARS:
 	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:

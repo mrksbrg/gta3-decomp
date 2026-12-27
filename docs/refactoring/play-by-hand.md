@@ -19,6 +19,11 @@ and take it back. The full list with commits is in [`not-proven-play.md`](not-pr
 | 9 | Get wanted and fight armed police from behind a car, also with the bat and out of a car. | They never duck, never get up again, or stand there without shooting. |
 | 10 | Drive fast into traffic, into two cars at once and along a wall. | Cars do not bounce, dent or sound, or never slide to a stop. |
 | 11 | Park a car across the pavement and watch people come. Watch somebody in a mission walk a route to its end. | They walk into the car for good, or do not stop or turn at the end of the route. |
+| 12 | Aim at people and at things you can target. Change the target to the left and to the right, with several of them around you, near and far. | The player locks on to the wrong one, to somebody out of range or behind you, or not at all. |
+| 13 | Play a mission with an explosion in it, and one in which a road is closed or somebody guards a place. Let people walk into loose things. | The mission does not notice the explosion, traffic drives where the road is closed, the guard leaves, or things slide on for ever. |
+
+A test game plays what is in rows 12 and 13 since 26 December, just as the original does. They come last for that reason, not because their risk is
+the lowest in the full list.
 
 One step cannot be seen by playing: `IsWaterPointBlocked` in `WaterLevel.cpp` only works when the game's file `data/waterpro.dat` is missing and
 the game has to work out the water by itself.

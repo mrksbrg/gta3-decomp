@@ -317,21 +317,30 @@ private:
 	static void TriggerPlaybackLastCoupleOfSeconds(uint32, uint8, float, float, float, uint32);
 	static bool FastForwardToTime(uint32);
 	static void StoreCarUpdate(CVehicle *vehicle, int id);
+	static void StoreCarParts(tVehicleUpdatePacket *vp, CAutomobile *car);
 	static void ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer);
+	static void ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car);
 	static void PlayBackCamera(tGeneralPacket *pg, float interpolation, float split);
 	static void PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer);
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
+	static void CreateRecordedVehicle(tVehicleUpdatePacket *vp);
+	static void PlayBackVehicle(tVehicleUpdatePacket *vp, float interpolation, CAddressInReplayBuffer *buffer, int &vehicle_min_index);
+	static void PlayBackPed(tPedUpdatePacket *pu, float interpolation, CAddressInReplayBuffer *buffer, int &ped_min_index);
 	static void ProcessReplayCamera(void);
 	static void StoreStuffInMem(void);
 	static void RestoreWorld(void);
 	static void RestoreStuffFromMem(void);
+	static void RestorePedAnimations(void);
+	static void RestoreTimeAndWeather(void);
 	static void EmptyPedsAndVehiclePools(void);
 	static void EmptyAllPools(void);
 	static void MarkEverythingAsNew(void);
 	static void SaveReplayToHD(void);
+	static int FindOldestBuffer(void);
 	static void PlayReplayFromHD(void); // out of class in III PC and later because of SecuROM
 	static void FindFirstFocusCoordinate(CVector *coord);
 	static void ProcessLookAroundCam(void);
+	static void ActivateLookAroundCam(float x_moved, float y_moved);
 	static size_t FindSizeOfPacket(uint8);
 #endif
 };

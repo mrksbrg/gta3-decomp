@@ -70,6 +70,10 @@ def judge(files, base="HEAD", tip=None, recipe="E"):
     away = [f for f in files if identical.other_home(f, tip)]
     if away:
         return ["%s is empty in the played build: no game shows a mistake there" % f for f in away], "", []
+    import unplayed
+    away = unplayed.of(files, base, tip)
+    if away:
+        return ["%s %s" % (f, unplayed.SAID) for f in away], "", []
     if recipe == phrases.RECIPE:  # a check of its own, which needs no run: old and new called with everything they can get
         both = phrases.texts(files, base, tip)
         problems = phrases.check(both)

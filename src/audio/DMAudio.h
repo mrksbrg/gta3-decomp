@@ -10,6 +10,7 @@
 
 class cAudioScriptObject;
 class CEntity;
+struct CollisionNoise;
 
 class cDMAudio
 {
@@ -63,7 +64,7 @@ public:
 	
 	void PlaySuspectLastSeen(float x, float y, float z);
 	
-	void ReportCollision(CEntity *entityA, CEntity *entityB, uint8 surfaceTypeA, uint8 surfaceTypeB, float collisionPower, float velocity);
+	void ReportCollision(CEntity *entityA, CEntity *entityB, const CollisionNoise &noise);
 	
 	void PlayFrontEndSound(uint16 frontend, uint32 volume);
 	void PlayRadioAnnouncement(uint8 announcement);

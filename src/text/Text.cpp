@@ -148,31 +148,38 @@ wchar FrenchUpperCaseTable[128] = {
 	253, 254, 255
 };
 
+static bool
+IsLowerCase(wchar c)
+{
+	return c >= 'a' && c <= 'z';
+}
+
+static wchar
+FindUpperCase(wchar c, const wchar *table)
+{
+	if (IsLowerCase(c))
+		return c - 32;
+
+	if (c >= 128 && c <= 255)
+		return table[c-128];
+	return c;
+}
+
 wchar
 CText::GetUpperCase(wchar c)
 {
 	switch (encoding)
 	{
 	case 'e':
-		if (c >= 'a' && c <= 'z')
+		if (IsLowerCase(c))
 			return c - 32;
 		break;
 	case 'f':
-		if (c >= 'a' && c <= 'z')
-			return c - 32;
-
-		if (c >= 128 && c <= 255)
-			return FrenchUpperCaseTable[c-128];
-		break;
+		return FindUpperCase(c, FrenchUpperCaseTable);
 	case 'g':
 	case 'i':
 	case 's':
-		if (c >= 'a' && c <= 'z')
-			return c - 32;
-
-		if (c >= 128 && c <= 255)
-			return UpperCaseTable[c-128];
-		break;
+		return FindUpperCase(c, UpperCaseTable);
 	default:
 		break;
 	}
@@ -313,10 +320,9 @@ UnicodeToAscii(wchar *src)
 	return aStr;
 }
 
-char*
-UnicodeToAsciiForSaveLoad(wchar *src)
+static char*
+CopyAsOneByteText(char *aStr, wchar *src)
 {
-	static char aStr[256];
 	int len;
 	for(len = 0; *src != '\0' && len < 256; len++, src++)
 		if(*src < 256)
@@ -328,17 +334,17 @@ UnicodeToAsciiForSaveLoad(wchar *src)
 }
 
 char*
+UnicodeToAsciiForSaveLoad(wchar *src)
+{
+	static char aStr[256];
+	return CopyAsOneByteText(aStr, src);
+}
+
+char*
 UnicodeToAsciiForMemoryCard(wchar *src)
 {
 	static char aStr[256];
-	int len;
-	for(len = 0; *src != '\0' && len < 256; len++, src++)
-		if(*src < 256)
-			aStr[len] = *src;
-		else
-			aStr[len] = '#';
-	aStr[len] = '\0';
-	return aStr;
+	return CopyAsOneByteText(aStr, src);
 }
 
 void

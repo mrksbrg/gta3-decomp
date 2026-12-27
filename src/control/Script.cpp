@@ -496,26 +496,21 @@ UpdateMissionWait()
 }
 #endif
 
-void CTheScripts::Process()
-{
-	if (CReplay::IsPlayingBack())
-		return;
-	CommandsExecuted = 0;
-	ScriptsUpdated = 0;
-	float timeStep = CTimer::GetTimeStepInMilliseconds();
-	UpsideDownCars.UpdateTimers();
-	StuckCars.Process();
-	DrawScriptSpheres();
-	CountDownFailedMission();
-	CountDownToMakePlayerUnsafe();
-	ResetTextCommands();
-
 #ifdef MISSION_REPLAY
+static void
+StartDelayBeforeRetry(uint32 &TimeToWaitTill)
+{
+	AllowMissionReplay = MISSION_RETRY_STAGE_WAIT_FOR_DELAY;
+	TimeToWaitTill = CTimer::GetTimeInMilliseconds() + (AddExtraDeathDelay() > 1000 ? 4000 : 2500);
+}
+
+static bool
+UpdateMissionRetry()
+{
 	static uint32 TimeToWaitTill;
 	switch (AllowMissionReplay) {
 	case MISSION_RETRY_STAGE_START_PROCESSING:
-		AllowMissionReplay = MISSION_RETRY_STAGE_WAIT_FOR_DELAY;
-		TimeToWaitTill = CTimer::GetTimeInMilliseconds() + (AddExtraDeathDelay() > 1000 ? 4000 : 2500);
+		StartDelayBeforeRetry(TimeToWaitTill);
 		break;
 	case MISSION_RETRY_STAGE_WAIT_FOR_DELAY:
 		if (TimeToWaitTill < CTimer::GetTimeInMilliseconds())
@@ -532,10 +527,31 @@ void CTheScripts::Process()
 	case MISSION_RETRY_STAGE_WAIT_FOR_TIMER_AFTER_RESTART:
 		if (TimeToWaitTill < CTimer::GetTimeInMilliseconds()) {
 			AllowMissionReplay = MISSION_RETRY_STAGE_NORMAL;
-			return;
+			return true;
 		}
 		break;
 	}
+	return false;
+}
+#endif
+
+void CTheScripts::Process()
+{
+	if (CReplay::IsPlayingBack())
+		return;
+	CommandsExecuted = 0;
+	ScriptsUpdated = 0;
+	float timeStep = CTimer::GetTimeStepInMilliseconds();
+	UpsideDownCars.UpdateTimers();
+	StuckCars.Process();
+	DrawScriptSpheres();
+	CountDownFailedMission();
+	CountDownToMakePlayerUnsafe();
+	ResetTextCommands();
+
+#ifdef MISSION_REPLAY
+	if(UpdateMissionRetry())
+		return;
 	if(UpdateMissionWait())
 		return;
 #endif

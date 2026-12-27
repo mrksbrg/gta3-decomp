@@ -70,14 +70,15 @@ PENDING = TRAILER + ", pending"
 # Files that the played build compiles to nothing. They, and every file split off them, are compared with
 # these definitions instead: {file: (taken away, added, folders with headers)}. No replay runs their code, so
 # identical optimised code is the only evidence, and in the played build they have to stay empty.
-OTHER = {"src/audio/sampman_miles.cpp": (("AUDIO_OAL",), ("AUDIO_MSS",), ("vendor/milessdk/include",))}
+OTHER = {"src/audio/sampman_miles.cpp": (("AUDIO_OAL",), ("AUDIO_MSS",), ("vendor/milessdk/include",)),
+         "src/control/Script5Collective.cpp": ((), ("GTA_SCRIPT_COLLECTIVE",), ())}
+MADE = "??_"  # what the compiler makes itself for a header of the file, such as the loop that builds an array of objects
 
 
 def other_home(rel, tip=None, rows=None):
     """The file of OTHER that `rel` is or was split off from, or None."""
     import splits
-    top = rel if rel in OTHER else splits.root(rel, tip, rows)
-    return top if top in OTHER else None
+    return rel if rel in OTHER else splits.nearest(rel, OTHER, tip, rows)
 
 
 class Refused(Exception):
@@ -411,8 +412,10 @@ def pieces(b):
             raise Refused("a place in %s has no name" % sections[n - 1][0])
         return found[-1], value - found[-1].value
 
-    def target(i):
+    def target(i, n):
         s = symbols[i]
+        if n in parent and s.section == owner(n) and sections[n - 1][0] in (".pdata", ".xdata"):  # unwind data: a static function by its name, another one by a label at its start
+            return plain(leader[s.section].name), s.value
         if s.section > 0 and (s.name.startswith("$") or s.name == sections[s.section - 1][0]):
             if s.section in choice:
                 return keys[s.section], s.value
@@ -424,7 +427,7 @@ def pieces(b):
     for n, (name, flags, data, relocations) in enumerate(sections, 1):
         if name.startswith((".debug", ".drectve")) or name == ".chks64":
             continue
-        moved = tuple((a, t, target(i)) for a, i, t in relocations)
+        moved = tuple((a, t, target(i, n)) for a, i, t in relocations)
         if n in choice:
             top = owner(n)
             s = leader[top]
@@ -908,7 +911,7 @@ COPIED = "small helpers in several files, the same code and no data of their own
 
 def settings_of(homes):
     """In words, the options of these files of OTHER."""
-    return ", ".join(sorted({"%s instead of %s" % (" ".join(OTHER[h][1]), " ".join(OTHER[h][0])) for h in homes if h}))
+    return ", ".join(sorted({" ".join(OTHER[h][1]) + (" instead of %s" % " ".join(OTHER[h][0]) if OTHER[h][0] else "") for h in homes if h}))
 
 
 def with_other_options(cc, old, new, files):
@@ -922,19 +925,20 @@ def with_other_options(cc, old, new, files):
             except RuntimeError as e:
                 raise Refused("%s does not compile with %s before the step: %s" % (f, settings_of([cc.home(f)]), str(e)[-300:]))
         left = compile_text(cc, f, neutral(preprocess(cc, new, f, played=True)), pieces, played=True)
+        left = {n for n in left if not n.startswith(MADE)}
         if left:
             raise Refused("%s is no longer empty in the played build, where nothing compares it: %s"
                           % (f, ", ".join(readable(("", n)) for n in sorted(left)[:4])))
     return "; %s compiled with %s" % (", ".join(mine), settings_of(map(cc.home, mine))) if mine else ""
 
 
-def wrongly_opened(before, parts, opened):
-    """What speaks against the variables that lost `static` in a split, `opened` are those its header declares, or None."""
+def wrongly_opened(before, parts, opened, called=()):
+    """What speaks against the variables and functions that lost `static` in a split, or None. `opened`, `called`: those that its header declares."""
     built = sorted({object_of(n, opened) for p in parts.values() for n in p if START in n} - {None})
     if built:
         return "%s is set up by code before main: it cannot lose `static`" % ", ".join(built)
-    lost = sorted({readable(("", n)) for n, p in before.items() if p.static and p.what != "code"
-                   for q in parts.values() if n in q and not q[n].static} - set(opened))
+    gone = lambda code: {n for n, p in before.items() if p.static and (p.what == "code") == code for q in parts.values() if n in q and not q[n].static}  # noqa: E731
+    lost = sorted({readable(("", n)) for n in gone(False)} - set(opened)) + sorted({covmap.short_name(n) or n for n in gone(True) if not LAMBDA.search(n)} - set(called))
     return "%s lost `static`, and the split's header does not declare it" % ", ".join(lost[:5]) if lost else None
 
 
@@ -1013,7 +1017,7 @@ def check_split(cc, old, new, files, texts, base, tip):
     problem = splits.split_problem(original, texts[original][0], texts[original][1], {f: texts[f][1] for f in added + shared}, tip)
     if problem:
         raise Refused(problem)
-    opened = list(splits.SHARED)  # variables that were static
+    opened, called = list(splits.SHARED), list(splits.CALLED)  # variables and functions that were static
     headers = [f for f in files if f not in together + shared]
     rest = check(cc, headers, base, tip, skip=together) if headers else ""
     with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
@@ -1039,7 +1043,7 @@ def check_split(cc, old, new, files, texts, base, tip):
             problems = ["%s is used before main by other files" % n for n in sorted({readable(("", n.split("\0")[-1])) for n in early_use(whole_graph(cc, pool, new, units, together), moved, own)})]
     if problems:
         raise Refused("the split would change when globals are set up: " + "; ".join(problems[:4]))
-    why = wrongly_opened(before, parts, opened)
+    why = wrongly_opened(before, parts, opened, called)
     if why:
         raise Refused(why)
     units = {f: (neutral(preprocess(cc, new, f)), lambda t, f=f: compile_text(cc, f, t, pieces, " /Od")) for f in together} \
@@ -1054,6 +1058,8 @@ def check_split(cc, old, new, files, texts, base, tip):
     note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
     if opened:
         note += "; %d variables that were static are shared: %s" % (len(opened), ", ".join(opened))
+    if called:
+        note += "; %d functions that were static are called from another file: %s" % (len(called), ", ".join(called))
     if fixed:
         note += "; %d of them are constants that more than one file has: %s" % (len(fixed), ", ".join(fixed))
     if tables:

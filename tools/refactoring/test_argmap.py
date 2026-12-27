@@ -94,6 +94,16 @@ class Arguments(unittest.TestCase):
         self.refused(made.replace("w(w), h(h)", "w(h), h(w)"))
         self.refused(made.replace("float w, float h) :", "float h, float w) :"))
 
+    def test_replayed_lines_ask_here_too(self):
+        """2026-12-27: five steps whose lines runs execute stayed "not proven", because logic.py doesn't follow a struct."""
+        import logic
+        from unittest import mock
+        swapped = NEW.replace("{ 1.0f, 2.0f, m_w, m_h }", "{ 2.0f, 1.0f, m_w, m_h }")
+        for new, fine in ((NEW, True), (swapped, False), (NEW.replace("Vertex(box.x, box.y, a)", "Vertex(box.y, box.x, a)"), False),
+                          (OLD.replace("Vertex(x, y, a)", "Vertex(y, x, a)"), False)):
+            with mock.patch.object(logic, "check", lambda *a: ["Quad: other arguments"]), mock.patch.object(argmap, "check", lambda *a, new=new: self.go(new)):
+                self.assertEqual([] if fine else ["Quad: other arguments"], replayed.other_logic(["src/a.cpp"], "HEAD", None))
+
     def test_a_struct_made_elsewhere(self):
         self.refused(NEW.replace("Quad({ 1.0f, 2.0f, m_w, m_h }", "Quad(box"), "made in the call")
 
