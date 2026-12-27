@@ -166,3 +166,4 @@ src/renderer/Sprite2dVertices.cpp,src/renderer/Sprite2d.cpp,cd6cbed4c9
 src/audio/AudioLogicScriptBuildings.cpp,src/audio/AudioLogicScriptShops.cpp,14eb8fa70c
 src/control/Script5LocateCar.cpp,src/control/Script5Locate.cpp,0fd02d650e
 src/control/Script5LocateChar.cpp,src/control/Script5Locate.cpp,0fd02d650e
+src/audio/AudioLogicPedCommentSfx.cpp,src/audio/AudioLogicPedComments.cpp,4dca8f1e3b
