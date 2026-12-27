@@ -191,3 +191,4 @@ mac-189,src/vehicles/CarUpdate.cpp,cases CAutomobile::ProcessControl,2026-12-27 
 mac-190,src/control/Script4Commands900.cpp,cases CRunningScript::ProcessCommands900To999,2026-12-27 04:41,f02af39e49,5.13,19,2026-12-27 05:13,4230af39e3,7.44 6.6,kept
 mac-191,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1100To1199,2026-12-27 05:14,9e5718a100,4.26,0,2026-12-27 05:14,2df743baed,4.26,undone
 mac-192,src/control/ScriptCommands200.cpp,cases CRunningScript::ProcessCommands200To299,2026-12-27 05:14,516f0f8dbf,6.87,13,2026-12-27 05:32,1d2e89d12e,8.07 9.6,kept
+mac-193,src/control/Script3Commands700.cpp,cases CRunningScript::ProcessCommands700To799,2026-12-27 05:32,feff13719c,6.43,,,,,open
