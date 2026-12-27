@@ -51,9 +51,11 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 import members  # noqa: E402
+import trial  # noqa: E402
 
 FOLDER = "docs/refactoring/series-log"
 FIELDS = ["id", "file", "goal", "opened", "start", "start_score", "steps", "closed", "end", "end_score", "result"]
+TARGET = "target"  # one more column, only in a list with a long series: the score that it has to reach (trial.py)
 MAX_STEPS = 20
 
 
@@ -77,13 +79,18 @@ def save(rows):
     p = os.path.join(machine.REPO, log_path())
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, FIELDS, lineterminator="\n")
+        w = csv.DictWriter(f, FIELDS + [TARGET] * any(r.get(TARGET) for r in rows), restval="", extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
 
 def open_series(rows=None):
     return next((r for r in (load() if rows is None else rows) if r["result"] == "open"), None)
+
+
+def most(row, closed=None):
+    """How many steps the series may have: more than usual only with a goal score, as long as the trial is open"""
+    return trial.LONG if row.get(TARGET) and not (trial.closed() if closed is None else closed) else MAX_STEPS
 
 
 def open_at(commit):
@@ -289,15 +296,15 @@ def problem(series, function, files, rows=None, count=None, recipe=None):
     if ends and split_step(row):
         return "series %s has had its split: close it" % row["id"]
     if ends and recipe == "S":
-        return "series %s has %d steps, the most allowed: close it" % (series, MAX_STEPS) if len(steps(row)) >= MAX_STEPS else split_problem(row, files)
+        return "series %s has %d steps, the most allowed: close it" % (series, most(row)) if len(steps(row)) >= most(row) else split_problem(row, files)
     if cases_of(row) is None:
         more = beyond(row, files)
         if more:
             why = packs_only(files) if recipe == "A" and set(files) & set(files_of(row)) else ""
             if why is not None:
                 return "series %s is for %s only, not %s%s" % (series, row["file"], ", ".join(sorted(more)), why and ". Recipe A may change the calls there, and nothing else: " + why)
-    if (len(steps(row)) if count is None else count) >= MAX_STEPS:
-        return "series %s has %d steps, the most allowed: close it" % (series, MAX_STEPS)
+    if (len(steps(row)) if count is None else count) >= most(row):
+        return "series %s has %d steps, the most allowed: close it" % (series, most(row))
     if cases_of(row) is not None:
         return cases_problem(row, function, files, recipe)
     kind, _, name = row["goal"].partition(" ")
@@ -323,7 +330,7 @@ def in_words(score):
     return " ".join(repr(x) for x in score) if isinstance(score, list) else repr(score)
 
 
-def do_open(file, goal, score):
+def do_open(file, goal, score, target=None):
     """`file`: one, or several with a space between them, and then a list of scores."""
     rows = load()
     if open_series(rows):
@@ -332,8 +339,10 @@ def do_open(file, goal, score):
     row = dict.fromkeys(FIELDS, "")
     row.update(id="%s-%03d" % (machine.LANE, max(numbers + [0]) + 1), file=file, goal=goal, opened=now(),
                start=guard.git("rev-parse", "HEAD").strip()[:10], start_score=in_words(score), result="open")
+    if target:
+        row[TARGET] = repr(target)
     save(rows + [row])
-    commit("Open series %s: %s, %s" % (row["id"], ", ".join(os.path.basename(f) for f in file.split()), goal), log_path())
+    commit("Open series %s: %s, %s" % (row["id"], ", ".join(os.path.basename(f) for f in file.split()), goal + (", to reach %s" % target if target else "")), log_path())
     return row
 
 
@@ -357,6 +366,9 @@ def do_close(score, undo=False, others=()):
         kept = old > start and new >= start and all(b >= a for a, b in others if None not in (a, b))
     else:
         kept = better(scores_of(row["start_score"]), scores_of(in_words(score))) and all(b >= a for a, b in others if None not in (a, b))
+    if kept and row.get(TARGET) and scores_of(in_words(score))[0] < float(row[TARGET]):
+        kept = False
+        print("%s misses its goal score %s, so all its steps are undone" % (row["id"], row[TARGET]))
     if apart:
         mine += [n for c in done for n in (guard.git("diff", "--name-only", "--diff-filter=A", c + "^", c, "--", "src") or "").split()]
     end = guard.git("rev-parse", "HEAD").strip()[:10]
@@ -436,6 +448,7 @@ def main():
     g.add_argument("--helper", help="a static function that a split has copied, in all files that have it")
     g.add_argument("--cases", metavar="FUNCTION", help="the function whose cases move out by Recipe C, and then into a new file")
     g.add_argument("--smell", help="one named smell in the file, such as one duplicated block")
+    o.add_argument("--target", type=float, help="the score that the file has to reach: then up to %d steps are allowed, while the trial is open (trial.py)" % trial.LONG)
     c = sub.add_parser("close")
     c.add_argument("--undo", action="store_true", help="revert its steps, whatever the score")
     sub.add_parser("list")
@@ -447,6 +460,8 @@ def main():
     if (guard.git("status", "--porcelain", "--untracked-files=no") or "").strip():
         raise SystemExit("commit or revert your changes first")
     if a.cmd == "open":
+        if a.target and (a.helper or trial.closed()):
+            raise SystemExit("no goal score with --helper" if a.helper else trial.closed())
         many = sorted({f.replace("\\", "/") for f in a.file})
         for f in many:
             if not os.path.exists(os.path.join(machine.REPO, f)):
@@ -466,7 +481,7 @@ def main():
                 text = f.read().decode("utf-8", "replace").replace("\r\n", "\n")
             if (a.function or a.cases) not in {f.name for f in cppscan.functions(text)}:
                 raise SystemExit("no function %s in %s" % (a.function or a.cases, file))
-        row = do_open(file, "function " + a.function if a.function else "cases " + a.cases if a.cases else "smell " + a.smell, score_of(file))
+        row = do_open(file, "function " + a.function if a.function else "cases " + a.cases if a.cases else "smell " + a.smell, score_of(file), a.target)
         print("opened %(id)s for %(file)s, %(goal)s, at %(start_score)s" % row)
         return 0
     row = open_series()

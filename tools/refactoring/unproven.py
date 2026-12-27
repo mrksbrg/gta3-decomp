@@ -47,6 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cppscan  # noqa: E402
 import guard  # noqa: E402
+import trial  # noqa: E402
 
 SWITCH = True
 EVIDENCE = "Not-proven: "
@@ -135,6 +136,9 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     import logic
     import samewords
     unclear = jumps + logic.check(files, base, tip)
+    if trial.allows(trial.RETURN, tip):
+        odd = trial.returns_problem(files, base, tip)  # logic.py in every #if branch; nobody's reading replaces it
+        return ([odd] if odd else []), "" if odd else why, []
     words = samewords.check(files, base, tip) if unclear or samewords.has_settings(files, base, tip) else []
     if unclear and words:  # a swapped constant is easily read over, and no game shows it
         return ["not the same words: " + w for w in words], "", []
