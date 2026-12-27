@@ -316,6 +316,16 @@ LiftCar(CCrane *crane)
 	LetGoOfDrivenVehicle(crane);
 }
 
+static void
+LiftCarStraightUp(CCrane *crane)
+{
+	crane->RotateCarriedCarProperly();
+	if (crane->GoTowardsHeightTarget(crane->GetHeightToPickupHeight(), CRANE_SLOWDOWN_MULTIPLIER))
+		crane->m_nCraneState = CCrane::LIFTING_TARGET;
+	TimerForCamInterpolation = CTimer::GetTimeInMilliseconds();
+	LetGoOfDrivenVehicle(crane);
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -334,11 +344,7 @@ void CCrane::Update(void)
 			LiftCar(this);
 			break;
 		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
-			RotateCarriedCarProperly();
-			if (GoTowardsHeightTarget(GetHeightToPickupHeight(), CRANE_SLOWDOWN_MULTIPLIER))
-				m_nCraneState = LIFTING_TARGET;
-			TimerForCamInterpolation = CTimer::GetTimeInMilliseconds();
-			LetGoOfDrivenVehicle(this);
+			LiftCarStraightUp(this);
 			break;
 		case ROTATING_TARGET:
 		{
