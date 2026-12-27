@@ -195,6 +195,15 @@ GetGPUcaps(GPUcaps *caps)
 #endif
 }
 
+static void
+ReadGPUcaps(int32 file, GPUcaps *caps)
+{
+	CFileMgr::Read(file, (char*)&caps->version, 4);
+	CFileMgr::Read(file, (char*)&caps->platform, 4);
+	CFileMgr::Read(file, (char*)&caps->subplatform, 4);
+	CFileMgr::Read(file, (char*)&caps->dxtSupport, 4);
+}
+
 void
 ReadVideoCardCapsFile(GPUcaps *caps)
 {
@@ -202,10 +211,7 @@ ReadVideoCardCapsFile(GPUcaps *caps)
 
 	int32 file = CFileMgr::OpenFile("DATA\\CAPS.DAT", "rb");
 	if (file != 0) {
-		CFileMgr::Read(file, (char*)&caps->version, 4);
-		CFileMgr::Read(file, (char*)&caps->platform, 4);
-		CFileMgr::Read(file, (char*)&caps->subplatform, 4);
-		CFileMgr::Read(file, (char*)&caps->dxtSupport, 4);
+		ReadGPUcaps(file, caps);
 		CFileMgr::CloseFile(file);
 	}
 }
