@@ -143,6 +143,64 @@ FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 	cam->m_bGarageFixedCamPositionSet = true;
 }
 
+static void
+FixCameraInGarageInCar(CCamera *cam)
+{
+	CVector targetPos;
+	CVector garageCenter, garageDoorPos1, garageDoorPos2;
+	CVector garageCenterToDoor, garageCamPos;
+	int whichDoor;
+	float ground;
+	bool foundGround;
+
+	// This is all very strange....
+	// targetPos = cam->pTargetEntity->GetPosition();	// unused
+	if(cam->pToGarageWeAreIn->m_pDoor1){
+		whichDoor = 1;
+		garageDoorPos1.x = cam->pToGarageWeAreIn->m_fDoor1X;
+		garageDoorPos1.y = cam->pToGarageWeAreIn->m_fDoor1Y;
+		garageDoorPos1.z = 0.0f;
+		// targetPos.z = 0.0f;	// unused
+		// (targetPos - doorPos1).Magnitude();	// unused
+	}else if(cam->pToGarageWeAreIn->m_pDoor2){
+		whichDoor = 2;
+#ifdef FIX_BUGS
+		garageDoorPos2.x = cam->pToGarageWeAreIn->m_fDoor2X;
+		garageDoorPos2.y = cam->pToGarageWeAreIn->m_fDoor2Y;
+		garageDoorPos2.z = 0.0f;
+#endif
+	}else{
+		whichDoor = 1;
+		garageDoorPos1.x = cam->pTargetEntity->GetPosition().x;
+		garageDoorPos1.y = cam->pTargetEntity->GetPosition().y;
+#ifdef FIX_BUGS
+		garageDoorPos1.z = 0.0f;
+#else
+		garageDoorPos2.z = 0.0f;
+#endif
+	}
+	garageCenter.x = (cam->pToGarageWeAreIn->m_fX1 + cam->pToGarageWeAreIn->m_fX2)/2.0f;
+	garageCenter.y = (cam->pToGarageWeAreIn->m_fY1 + cam->pToGarageWeAreIn->m_fY2)/2.0f;
+	garageCenter.z = 0.0f;
+	if(whichDoor == 1)
+		garageCenterToDoor = garageDoorPos1 - garageCenter;
+	else
+		garageCenterToDoor = garageDoorPos2 - garageCenter;
+	targetPos = cam->pTargetEntity->GetPosition();
+	ground = CWorld::FindGroundZFor3DCoord(targetPos.x, targetPos.y, targetPos.z, &foundGround);
+	if(!foundGround)
+		ground = targetPos.z - 0.2f;
+	garageCenterToDoor.z = 0.0f;
+	garageCenterToDoor.Normalise();
+	if(whichDoor == 1)
+		garageCamPos = garageDoorPos1 + 13.0f*garageCenterToDoor;
+	else
+		garageCamPos = garageDoorPos2 + 13.0f*garageCenterToDoor;
+	garageCamPos.z = ground + 3.1f;
+	cam->SetCamPositionForFixedMode(garageCamPos, CVector(0.0f, 0.0f, 0.0f));
+	cam->m_bGarageFixedCamPositionSet = true;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -152,10 +210,6 @@ CCamera::CamControl(void)
 	bool switchByJumpCut = false;
 	bool stairs = false;
 	bool boatTarget = false;
-	CVector targetPos;
-	CVector garageCenter, garageDoorPos1, garageDoorPos2;
-	CVector garageCenterToDoor, garageCamPos;
-	int whichDoor;
 
 	ResetFlagsOfFrame(this);
 
@@ -201,55 +255,7 @@ CCamera::CamControl(void)
 					if(CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition())){
 						if(IsGarageCamPositionNeeded(this)){
 							if(pToGarageWeAreIn){
-								float ground;
-								bool foundGround;
-
-								// This is all very strange....
-								// targetPos = pTargetEntity->GetPosition();	// unused
-								if(pToGarageWeAreIn->m_pDoor1){
-									whichDoor = 1;
-									garageDoorPos1.x = pToGarageWeAreIn->m_fDoor1X;
-									garageDoorPos1.y = pToGarageWeAreIn->m_fDoor1Y;
-									garageDoorPos1.z = 0.0f;
-									// targetPos.z = 0.0f;	// unused
-									// (targetPos - doorPos1).Magnitude();	// unused
-								}else if(pToGarageWeAreIn->m_pDoor2){
-									whichDoor = 2;
-#ifdef FIX_BUGS
-									garageDoorPos2.x = pToGarageWeAreIn->m_fDoor2X;
-									garageDoorPos2.y = pToGarageWeAreIn->m_fDoor2Y;
-									garageDoorPos2.z = 0.0f;
-#endif
-								}else{
-									whichDoor = 1;
-									garageDoorPos1.x = pTargetEntity->GetPosition().x;
-									garageDoorPos1.y = pTargetEntity->GetPosition().y;
-#ifdef FIX_BUGS
-									garageDoorPos1.z = 0.0f;
-#else
-									garageDoorPos2.z = 0.0f;
-#endif
-								}
-								garageCenter.x = (pToGarageWeAreIn->m_fX1 + pToGarageWeAreIn->m_fX2)/2.0f;
-								garageCenter.y = (pToGarageWeAreIn->m_fY1 + pToGarageWeAreIn->m_fY2)/2.0f;
-								garageCenter.z = 0.0f;
-								if(whichDoor == 1)
-									garageCenterToDoor = garageDoorPos1 - garageCenter;
-								else
-									garageCenterToDoor = garageDoorPos2 - garageCenter;
-								targetPos = pTargetEntity->GetPosition();
-								ground = CWorld::FindGroundZFor3DCoord(targetPos.x, targetPos.y, targetPos.z, &foundGround);
-								if(!foundGround)
-									ground = targetPos.z - 0.2f;
-								garageCenterToDoor.z = 0.0f;
-								garageCenterToDoor.Normalise();
-								if(whichDoor == 1)
-									garageCamPos = garageDoorPos1 + 13.0f*garageCenterToDoor;
-								else
-									garageCamPos = garageDoorPos2 + 13.0f*garageCenterToDoor;
-								garageCamPos.z = ground + 3.1f;
-								SetCamPositionForFixedMode(garageCamPos, CVector(0.0f, 0.0f, 0.0f));
-								m_bGarageFixedCamPositionSet = true;
+								FixCameraInGarageInCar(this);
 							}
 						}
 
