@@ -90,10 +90,7 @@ static void
 EditCharAndFunctionKeys(int32 *pRsKeys)
 {
 	for ( int32 i = 0; i < 255; i++ )
-	{
-		if ( CPad::GetPad(0)->GetCharJustDown(i) )
-			*pRsKeys = i;
-	}
+		TakeKeyIfDown(CPad::GetPad(0)->GetCharJustDown(i), i, pRsKeys);
 
 	EditFunctionKeys(pRsKeys);
 }
