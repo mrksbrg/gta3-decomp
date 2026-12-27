@@ -360,6 +360,21 @@ SetShadowPoints(CVector *Points, CEntity *pEntity, CVector *pPosn, float fFrontX
 	Points[3].y = (fLengthForward - fFrontForward)  - fSideForward;
 }
 
+#ifndef MASTER
+static void
+PrintShadowEntity(CEntity *pEntity, CColModel *pCol)
+{
+	if ( gbPrintShite )
+		printf("MI:%d Triangles:%d Coors:%f %f BBoxXY:%f %f\n",
+			pEntity->GetModelIndex(),
+			pCol->numTriangles,
+			pEntity->GetPosition().x,
+			pEntity->GetPosition().y,
+			pCol->boundingBox.GetSize().x,
+			pCol->boundingBox.GetSize().y);
+}
+#endif
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -377,14 +392,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 	ASSERT(pCol != NULL);
 
 #ifndef MASTER
-	if ( gbPrintShite )
-		printf("MI:%d Triangles:%d Coors:%f %f BBoxXY:%f %f\n",
-			pEntity->GetModelIndex(),
-			pCol->numTriangles,
-			pEntity->GetPosition().x,
-			pEntity->GetPosition().y,
-			pCol->boundingBox.GetSize().x,
-			pCol->boundingBox.GetSize().y);
+	PrintShadowEntity(pEntity, pCol);
 #endif
 	
 	CCollision::CalculateTrianglePlanes(pCol);
