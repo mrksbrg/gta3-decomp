@@ -138,6 +138,12 @@ void CGarage::UpdateMissionGarage()
 	}
 }
 
+static bool
+IsPlayerParkedInKeptCar(CGarage *garage)
+{
+	return garage->m_pTarget && garage->m_pTarget == FindPlayerVehicle() && garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyCarBlockingDoor();
+}
+
 static void
 CloseRoundKeptCar(CGarage *garage)
 {
@@ -146,7 +152,7 @@ CloseRoundKeptCar(CGarage *garage)
 		garage->m_eGarageState = GS_CLOSING;
 		garage->m_bClosingWithoutTargetCar = true;
 	}
-	else if (garage->m_pTarget && garage->m_pTarget == FindPlayerVehicle() && garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyCarBlockingDoor()) {
+	else if (IsPlayerParkedInKeptCar(garage)) {
 		HoldPlayer();
 		garage->m_eGarageState = GS_CLOSING;
 		garage->m_bClosingWithoutTargetCar = false;
