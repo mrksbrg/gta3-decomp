@@ -333,3 +333,5 @@ src/renderer/WaterLevelTiles.cpp,src/renderer/WaterLevelLoad.cpp,323bd36064
 src/renderer/WaterLevelTiles.h,src/renderer/WaterLevelLoad.cpp,323bd36064
 src/vehicles/CarUpdateShake.cpp,src/vehicles/CarUpdate.cpp,79ec4d7709
 src/vehicles/CarUpdateShake.h,src/vehicles/CarUpdate.cpp,79ec4d7709
+src/vehicles/CarUpdateFire.cpp,src/vehicles/CarUpdate.cpp,05ce58b878
+src/vehicles/CarUpdateFire.h,src/vehicles/CarUpdate.cpp,05ce58b878
