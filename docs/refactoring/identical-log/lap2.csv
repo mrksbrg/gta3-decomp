@@ -3588,3 +3588,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,cSampleManager::UpdateEffectsVolume,src/audio/sampman_miles.cpp src/audio/sampman_milesVolume.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,cSampleManager::GetCDAudioDriveLetter,src/audio/sampman_miles.cpp src/audio/sampman_milesDisc.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,CPhoneInfo::Load,src/control/Phones.cpp src/control/PhonesSave.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CPhoneInfo::Update,src/control/PhoneCalls.cpp src/control/Phones.cpp,identical,19.44.35230,d06a7ceb3560,
