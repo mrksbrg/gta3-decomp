@@ -164,6 +164,37 @@ CDarkel::DrawFrenzy()
 	DrawKillsNeeded();
 }
 
+void
+CDarkel::DrawFrenzyPassed()
+{
+	if (CDarkel::bStandardSoundAndMessages) {
+		uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
+		if (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart < 5000) {
+			CFont::SetBackgroundOff();
+#ifdef FIX_BUGS
+			CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 20));
+#else
+			CFont::SetCentreSize(SCREEN_WIDTH - 20);
+#endif
+			CFont::SetCentreOn();
+#ifdef FIX_BUGS
+			CFont::SetScale(SCREEN_SCALE_X(1.5f), SCREEN_SCALE_Y(1.5f));
+#else
+			CFont::SetScale(1.5f, 1.5f);
+#endif
+			CFont::SetJustifyOff();
+			CFont::SetColor(CRGBA(128, 255, 128, CalcFade(timePassedSinceStart, 0, 5000)));
+			CFont::SetFontStyle(FONT_BANK);
+#ifdef FIX_BUGS
+			int y = SCREEN_HEIGHT / 2 + SCREEN_SCALE_Y(25.0f - timePassedSinceStart * 0.01f);
+#else
+			int y = (SCREEN_HEIGHT / 2 + 25) - (timePassedSinceStart * 0.01f);
+#endif
+			CFont::PrintString(SCREEN_WIDTH / 2, y, TheText.Get("KF_3"));
+		}
+	}
+}
+
 // Screen positions taken from VC
 void
 CDarkel::DrawMessages()
@@ -180,32 +211,7 @@ CDarkel::DrawMessages()
 		}
 		case KILLFRENZY_PASSED:
 		{
-			if (CDarkel::bStandardSoundAndMessages) {
-				uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
-				if (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart < 5000) {
-					CFont::SetBackgroundOff();
-#ifdef FIX_BUGS
-					CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 20));
-#else
-					CFont::SetCentreSize(SCREEN_WIDTH - 20);
-#endif
-					CFont::SetCentreOn();
-#ifdef FIX_BUGS
-					CFont::SetScale(SCREEN_SCALE_X(1.5f), SCREEN_SCALE_Y(1.5f));
-#else
-					CFont::SetScale(1.5f, 1.5f);
-#endif
-					CFont::SetJustifyOff();
-					CFont::SetColor(CRGBA(128, 255, 128, CalcFade(timePassedSinceStart, 0, 5000)));
-					CFont::SetFontStyle(FONT_BANK);
-#ifdef FIX_BUGS
-					int y = SCREEN_HEIGHT / 2 + SCREEN_SCALE_Y(25.0f - timePassedSinceStart * 0.01f);
-#else
-					int y = (SCREEN_HEIGHT / 2 + 25) - (timePassedSinceStart * 0.01f);
-#endif
-					CFont::PrintString(SCREEN_WIDTH / 2, y, TheText.Get("KF_3"));
-				}
-			}
+			DrawFrenzyPassed();
 			break;
 		}
 		default:
