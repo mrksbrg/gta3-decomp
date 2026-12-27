@@ -390,6 +390,14 @@ int8 CRunningScript::IsPointObscuredByAMissionEntity()
 	return 0;
 }
 
+int8 CRunningScript::RemoveTextureDictionary()
+{
+	for (int i = 0; i < ARRAY_SIZE(CTheScripts::ScriptSprites); i++)
+		CTheScripts::ScriptSprites[i].Delete();
+	CTxdStore::RemoveTxd(CTxdStore::FindTxdSlot("script"));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -512,12 +520,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_REMOVE_TEXTURE_DICTIONARY:
-	{
-		for (int i = 0; i < ARRAY_SIZE(CTheScripts::ScriptSprites); i++)
-			CTheScripts::ScriptSprites[i].Delete();
-		CTxdStore::RemoveTxd(CTxdStore::FindTxdSlot("script"));
-		return 0;
-	}
+		return RemoveTextureDictionary();
 	case COMMAND_SET_OBJECT_DYNAMIC:
 		return SetObjectDynamic();
 	case COMMAND_SET_CHAR_ANIM_SPEED:
