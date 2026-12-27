@@ -2002,6 +2002,37 @@ RequestFrontend(void)
 }
 #endif
 
+#ifndef PS2_MENU
+static void
+ProcessFrontend(void)
+{
+	if(!WindowIconified)
+		RsEventHandler(rsFRONTENDIDLE, nil);
+
+#ifdef PS2_MENU
+	if ( !FrontEndMenuManager.m_bMenuActive || TheMemoryCard.m_bWantToLoad )
+#else
+	if ( !FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bWantToLoad )
+#endif
+	{
+		gGameState = GS_INIT_PLAYING_GAME;
+		TRACE("gGameState = GS_INIT_PLAYING_GAME;");
+	}
+
+#ifdef PS2_MENU
+	if (TheMemoryCard.m_bWantToLoad )
+#else
+	if ( FrontEndMenuManager.m_bWantToLoad )
+#endif
+	{
+		InitialiseGame();
+		FrontEndMenuManager.m_bGameNotLoaded = false;
+		gGameState = GS_PLAYING_GAME;
+		TRACE("gGameState = GS_PLAYING_GAME;");
+	}
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2301,30 +2332,7 @@ main(int argc, char *argv[])
 					
 					case GS_FRONTEND:
 					{
-						if(!WindowIconified)
-							RsEventHandler(rsFRONTENDIDLE, nil);
-
-#ifdef PS2_MENU
-						if ( !FrontEndMenuManager.m_bMenuActive || TheMemoryCard.m_bWantToLoad )
-#else
-						if ( !FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bWantToLoad )
-#endif
-						{
-							gGameState = GS_INIT_PLAYING_GAME;
-							TRACE("gGameState = GS_INIT_PLAYING_GAME;");
-						}
-
-#ifdef PS2_MENU
-						if (TheMemoryCard.m_bWantToLoad )
-#else
-						if ( FrontEndMenuManager.m_bWantToLoad )
-#endif
-						{
-							InitialiseGame();
-							FrontEndMenuManager.m_bGameNotLoaded = false;
-							gGameState = GS_PLAYING_GAME;
-							TRACE("gGameState = GS_PLAYING_GAME;");
-						}
+						ProcessFrontend();
 						break;
 					}
 #endif
