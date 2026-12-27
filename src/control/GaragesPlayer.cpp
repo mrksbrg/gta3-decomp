@@ -457,12 +457,18 @@ IsNearEnoughToOpen(float distance)
 		distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_IN_CAR) && FindPlayerVehicle();
 }
 
+static bool
+IsNoRoomForPlayersCar(CGarage *garage)
+{
+	return FindPlayerVehicle() && CGarages::CountCarsInHideoutGarage(garage->m_eGarageType) >= CGarages::FindMaxNumStoredCarsForGarage(garage->m_eGarageType);
+}
+
 static void
 OpenHideOutForPlayer(CGarage *garage)
 {
 	float distance = garage->CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
 	if (IsNearEnoughToOpen(distance)) {
-		if (FindPlayerVehicle() && CGarages::CountCarsInHideoutGarage(garage->m_eGarageType) >= CGarages::FindMaxNumStoredCarsForGarage(garage->m_eGarageType)) {
+		if (IsNoRoomForPlayersCar(garage)) {
 			SayThatGarageIsFull(garage);
 		}
 		else {
