@@ -174,15 +174,21 @@ SetArrowSize(float dist, C3dMarker *pMarker, float size)
 	}
 }
 
+struct CMarkerExtent
+{
+	float dist;
+	float size;
+};
+
 static void
-SetMarkerSizeAndAlpha(C3dMarker *pMarker, uint16 type, float dist, float size, uint8 a)
+SetMarkerSizeAndAlpha(C3dMarker *pMarker, uint16 type, const CMarkerExtent &extent, uint8 a)
 {
 	if (type == MARKERTYPE_ARROW) {
-		SetArrowSize(dist, pMarker, size);
+		SetArrowSize(extent.dist, pMarker, extent.size);
 	} else if (type == MARKERTYPE_CYLINDER) {
-		if (dist < size + 12.0f) {
-			if (dist > size + 1.0f)
-				pMarker->m_Color.alpha = (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f) * (float)a;
+		if (extent.dist < extent.size + 12.0f) {
+			if (extent.dist > extent.size + 1.0f)
+				pMarker->m_Color.alpha = (1.0f - (extent.size + 12.0f - extent.dist) * 0.7f / 11.0f) * (float)a;
 			else
 				pMarker->m_Color.alpha = (float)a * 0.3f;
 		} else {
@@ -308,7 +314,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 
 	pMarker->m_fCameraRange = dist;
 	if (IsMarkerOf(pMarker, identifier, type)) {
-		SetMarkerSizeAndAlpha(pMarker, type, dist, size, a);
+		SetMarkerSizeAndAlpha(pMarker, type, { dist, size }, a);
 		AnimateMarker(pMarker, pulseFraction, type, pos, a);
 		pMarker->m_bIsUsed = true;
 		return pMarker;
@@ -327,7 +333,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 		pMarker->m_Matrix.GetPosition() = pos;
 	}
 	pMarker->m_Matrix.UpdateRW();
-	SetMarkerSizeAndAlpha(pMarker, type, dist, size, a);
+	SetMarkerSizeAndAlpha(pMarker, type, { dist, size }, a);
 	pMarker->m_bIsUsed = true;
 	return pMarker;
 }
