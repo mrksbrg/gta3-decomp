@@ -3768,3 +3768,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI is gone; CCopPed::CopAI differs; WatchRoadblock is new
 2026-12-27,,P,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,

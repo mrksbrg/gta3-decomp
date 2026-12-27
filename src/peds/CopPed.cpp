@@ -835,6 +835,13 @@ IsPlayerStillFree(CPlayerPed *player)
 	return player->m_nPedState != PED_ARRESTED && !player->DyingOrDead();
 }
 
+static bool
+CanPullPlayerFromCar(CCopPed *cop, CPlayerPed *player)
+{
+	return cop->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT &&
+		player && player->EnteringCar() && cop->m_fDistanceToTarget < 1.3f;
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -904,8 +911,7 @@ CCopPed::ProcessControl(void)
 
 	// They may have used goto to jump here in case of PED_ATTACK.
 	if (m_nPedState == PED_IDLE || m_nPedState == PED_ATTACK) {
-		if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT &&
-			player && player->EnteringCar() && m_fDistanceToTarget < 1.3f) {
+		if (CanPullPlayerFromCar(this, player)) {
 			SetArrestPlayer(player);
 		}
 	} else {
