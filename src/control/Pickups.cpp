@@ -1280,6 +1280,15 @@ CPacManPickups::Init()
 	bPMActive = false;
 }
 
+static void
+UnloadVehicleOfPlayer()
+{
+	FindPlayerVehicle()->m_nPacManPickupsCarried = 0;
+	FindPlayerVehicle()->m_fMass /= FindPlayerVehicle()->m_fForceMultiplier;
+	FindPlayerVehicle()->m_fTurnMass /= FindPlayerVehicle()->m_fForceMultiplier;
+	FindPlayerVehicle()->m_fForceMultiplier = 1.0f;
+}
+
 void
 CPacManPickups::Update()
 {
@@ -1289,10 +1298,7 @@ CPacManPickups::Update()
 		case 1:
 			if (dist < 10.0f) {
 				ThingsToCollect -= FindPlayerVehicle()->m_nPacManPickupsCarried;
-				FindPlayerVehicle()->m_nPacManPickupsCarried = 0;
-				FindPlayerVehicle()->m_fMass /= FindPlayerVehicle()->m_fForceMultiplier;
-				FindPlayerVehicle()->m_fTurnMass /= FindPlayerVehicle()->m_fForceMultiplier;
-				FindPlayerVehicle()->m_fForceMultiplier = 1.0f;
+				UnloadVehicleOfPlayer();
 			}
 			if (ThingsToCollect <= 0) {
 				CollectGameState = 2;
@@ -1634,10 +1640,7 @@ void
 CPacManPickups::ResetPowerPillsCarriedByPlayer()
 {
 	if (FindPlayerVehicle() != nil) {
-		FindPlayerVehicle()->m_nPacManPickupsCarried = 0;
-		FindPlayerVehicle()->m_fMass /= FindPlayerVehicle()->m_fForceMultiplier;
-		FindPlayerVehicle()->m_fTurnMass /= FindPlayerVehicle()->m_fForceMultiplier;
-		FindPlayerVehicle()->m_fForceMultiplier = 1.0f;
+		UnloadVehicleOfPlayer();
 	}
 }
 

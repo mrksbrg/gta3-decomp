@@ -3787,3 +3787,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CPickups::Update,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,D,CPickups::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CollectIfTaken is new; CPickups::Update differs; CPickups::Update is new
 2026-12-28,,D,CPickup::BuyInShop,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,CPacManPickups::Update,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPacManPickups::ResetPowerPillsCarriedByPlayer differs; CPacManPickups::ResetPowerPillsCarriedByPlayer is gone; UnloadVehicleOfPlayer is new; CPacManPickups::Update differs
