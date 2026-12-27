@@ -216,3 +216,4 @@ mac-214,src/control/Script4World.cpp,smell Bumpy Road Ahead,2026-12-27 11:05,2d1
 mac-215,src/control/Curves.cpp,smell Primitive Obsession,2026-12-27 11:06,be7f500e43,9.68,1,2026-12-27 11:08,52d039bf3a,9.68,undone
 mac-216,src/control/Script2Commands400.cpp,cases CRunningScript::ProcessCommands400To499,2026-12-27 11:08,ab3c1c48f5,6.81,19,2026-12-27 11:29,60e512981f,7.28 7.96,kept
 mac-217,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 11:29,c73da31864,5.48,17,2026-12-27 11:55,ed1fced95c,6.39 8.54,kept
+mac-218,src/objects/ObjectDamage.cpp,function CObject::ObjectDamage,2026-12-27 12:04,d1a83cab8b,8.91,,,,,open
