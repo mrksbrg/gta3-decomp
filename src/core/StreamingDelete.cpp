@@ -348,6 +348,22 @@ DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 	}
 }
 
+static bool
+DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(x = block.xmin; x <= block.xmax; x++){
+		for(y = block.ymin; y != block.ymax; y += block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+				return true;
+		}
+	}
+	return false;
+}
+
 static void
 DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
 {
@@ -374,13 +390,8 @@ DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
 		ymin = Min(iy + 10, NUMSECTORS_Y - 1);
 		inc = -1;
 	}
-	for(x = xmin; x <= xmax; x++){
-		for(y = ymin; y != ymax; y += inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
+	if(DeleteBehindCameraColumnByColumn({ xmin, xmax, ymin, ymax, inc }, mem))
+		return;
 
 	// Now a block that intersects with the camera's frustum
 	if(TheCamera.GetForward().y > 0.0f){
