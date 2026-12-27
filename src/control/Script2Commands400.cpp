@@ -325,6 +325,18 @@ int8 CRunningScript::SetCharObjGuardSpot()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjGuardArea()
+{
+	CollectParameters(&m_nIp, 5);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVector pos;
+	float radius = FindCentreOfArea(pos);
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(OBJECTIVE_GUARD_SPOT, pos, radius);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -358,16 +370,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SET_CHAR_OBJ_GUARD_SPOT:
 		return SetCharObjGuardSpot();
 	case COMMAND_SET_CHAR_OBJ_GUARD_AREA:
-	{
-		CollectParameters(&m_nIp, 5);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVector pos;
-		float radius = FindCentreOfArea(pos);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_GUARD_SPOT, pos, radius);
-		return 0;
-	}
+		return SetCharObjGuardArea();
 	case COMMAND_SET_CHAR_OBJ_WAIT_IN_CAR:
 	{
 		CollectParameters(&m_nIp, 1);
