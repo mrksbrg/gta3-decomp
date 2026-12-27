@@ -204,6 +204,12 @@ StartMissionAudio(uint32 &PoliceChannelFreq)
 #endif
 }
 
+static bool
+IsMissionAudioWaiting(bool8 bChannelOpen)
+{
+	return g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && !bChannelOpen;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -238,7 +244,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 #endif
 		return;
 	}
-	if (g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && !bChannelOpen) {
+	if (IsMissionAudioWaiting(bChannelOpen)) {
 		if (g_nMissionAudioPlayingStatus != PLAY_STATUS_STOPPED) {
 			if (IsMissionAudioStarting(bMissionAudioPhysicalPlayingStatus) &&
 #ifdef GTA_PS2
