@@ -425,11 +425,17 @@ cAudioManager::ProcessCesna(cVehicleParams& params)
 	AddSampleToRequestedQueue();
 }
 
-static bool
-IsOnlyRevving(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint8 currentGear, bool8 lostTraction)
+struct CDrivingState
 {
-	return accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
-	       currentGear < 2 && params.m_fVelocityChange - automobile->m_fVelocityChangeForAudio < 0.01f;
+	int16 accelerateState;
+	uint8 currentGear;
+};
+
+static bool
+IsOnlyRevving(cVehicleParams &params, CAutomobile *automobile, const CDrivingState &driving, bool8 lostTraction)
+{
+	return driving.accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+	       driving.currentGear < 2 && params.m_fVelocityChange - automobile->m_fVelocityChangeForAudio < 0.01f;
 }
 
 static bool
@@ -751,7 +757,7 @@ PlayCruising:
 				AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, CPlayerCarSound(freq, (soundOffset + SFX_CAR_AFTER_ACCEL_1), engineSoundType, 64), TRUE);
 			}
 		} else {
-			if (IsOnlyRevving(params, automobile, accelerateState, currentGear, lostTraction)) { // here could be used abs
+			if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
 				justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
 				if (HasNoGrip(automobile, lostTraction)) {
 					freqModifier = 0;
