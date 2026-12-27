@@ -165,6 +165,14 @@ SetDefaultVehicleFireWeapon(CControllerConfigManager *self)
 }
 #endif
 
+#ifdef BIND_VEHICLE_FIREWEAPON
+static bool
+IsSkippedAction(bool skipVehicleFireWeapon, int32 action)
+{
+	return skipVehicleFireWeapon && action == VEHICLE_FIREWEAPON;
+}
+#endif
+
 void CControllerConfigManager::LoadSettings(int32 file)
 {
 	bool bValid = true;
@@ -206,7 +214,7 @@ void CControllerConfigManager::LoadSettings(int32 file)
 			{
 #ifdef BIND_VEHICLE_FIREWEAPON
 				// Skip file read
-				if (skipVehicleFireWeapon && j == VEHICLE_FIREWEAPON)
+				if (IsSkippedAction(skipVehicleFireWeapon, j))
 					continue;
 #endif
 				CFileMgr::Read(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(tControllerConfigBind));
