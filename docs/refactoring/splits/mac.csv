@@ -208,3 +208,4 @@ src/core/FileLoaderReloadPaths.cpp,src/core/FileLoaderReloadTypes.cpp,959d2a03ee
 src/control/Script2CharFleeObjectives.cpp,src/control/Script2Commands400Long.cpp,e2b6de1afc
 src/control/Script2CharKillObjectives.cpp,src/control/Script2Commands400Long.cpp,e2b6de1afc
 src/control/Script2CharObjectives.cpp,src/control/Script2Commands400Long.cpp,e2b6de1afc
+src/core/SurfaceTableWet.cpp,src/core/SurfaceTable.cpp,b81bc1eb87
