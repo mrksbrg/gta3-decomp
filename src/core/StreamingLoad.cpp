@@ -223,22 +223,28 @@ ContinueRetry(int32 ch)
 	}
 }
 
-void
-CStreaming::RetryLoadFile(int32 ch)
+static void
+ReportDiscError(int32 ch)
 {
 	Const char *key;
 
+	switch(CStreaming::ms_channel[ch].status){
+	case STREAM_ERROR_NOCD: key = "NOCD"; break;
+	case STREAM_ERROR_OPENCD: key = "OPENCD"; break;
+	case STREAM_ERROR_WRONGCD: key = "WRONGCD"; break;
+	default: key = "CDERROR"; break;
+	}
+	CHud::SetMessage(TheText.Get(key));
+	CTimer::SetCodePause(true);
+}
+
+void
+CStreaming::RetryLoadFile(int32 ch)
+{
 	CPad::StopPadsShaking();
 
 	if(ms_channel[ch].numTries >= 3){
-		switch(ms_channel[ch].status){
-		case STREAM_ERROR_NOCD: key = "NOCD"; break;
-		case STREAM_ERROR_OPENCD: key = "OPENCD"; break;
-		case STREAM_ERROR_WRONGCD: key = "WRONGCD"; break;
-		default: key = "CDERROR"; break;
-		}
-		CHud::SetMessage(TheText.Get(key));
-		CTimer::SetCodePause(true);
+		ReportDiscError(ch);
 	}
 
 	ContinueRetry(ch);
