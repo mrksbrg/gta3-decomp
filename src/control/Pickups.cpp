@@ -609,6 +609,23 @@ FindFreeSlot(uint8 type, int32 &slot)
 	return bFreeFound;
 }
 
+static bool
+HasNoSlotToReuse(const CPickup *aPickUps, int32 &slot)
+{
+	for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
+		if (aPickUps[slot].m_eType == PICKUP_MONEY) break;
+	}
+
+	if (slot >= NUMGENERALPICKUPS) {
+		for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
+			if (aPickUps[slot].m_eType == PICKUP_ONCE_TIMEOUT) break;
+		}
+
+		if (slot >= NUMGENERALPICKUPS) return true;
+	}
+	return false;
+}
+
 int32
 CPickups::GenerateNewOne(CVector pos, uint32 modelIndex, uint8 type, uint32 quantity)
 {
@@ -618,17 +635,7 @@ CPickups::GenerateNewOne(CVector pos, uint32 modelIndex, uint8 type, uint32 quan
 	bFreeFound = FindFreeSlot(type, slot);
 
 	if (!bFreeFound) {
-		for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
-			if (aPickUps[slot].m_eType == PICKUP_MONEY) break;
-		}
-
-		if (slot >= NUMGENERALPICKUPS) {
-			for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
-				if (aPickUps[slot].m_eType == PICKUP_ONCE_TIMEOUT) break;
-			}
-
-			if (slot >= NUMGENERALPICKUPS) return -1;
-		}
+		if (HasNoSlotToReuse(aPickUps, slot)) return -1;
 	}
 
 	if (slot >= NUMPICKUPS) return -1;
