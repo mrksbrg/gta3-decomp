@@ -79,6 +79,19 @@ ReturnCamToPlayer(CCamera *camera, CTrain *target)
 		camera->SetWideScreenOff();
 }
 
+static void
+ShowTrainFromNode(CCamera *camera, CTrain *target)
+{
+	camera->SetCamPositionForFixedMode(camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecCamPosition, CVector(0.0f, 0.0f, 0.0f));
+	if(camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.x == 999.0f &&
+	   camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.y == 999.0f &&
+	   camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.z == 999.0f)
+		camera->TakeControl(target, CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_SCRIPT);
+	else
+		camera->TakeControlNoEntity(camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt, JUMP_CUT, CAMCONTROL_SCRIPT);
+	RwCameraSetNearClipPlane(Scene.camera, camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_fNearClip);
+}
+
 void
 CCamera::Process_Train_Camera_Control(void)
 {
@@ -108,14 +121,7 @@ CCamera::Process_Train_Camera_Control(void)
 		if(DotProduct(((CTrain*)pTargetEntity)->GetMoveSpeed(), pTargetEntity->GetForward()) < 0.001f){
 			ReturnCamToPlayer(this, target);
 		}else{
-			SetCamPositionForFixedMode(m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecCamPosition, CVector(0.0f, 0.0f, 0.0f));
-			if(m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt.x == 999.0f &&
-			   m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt.y == 999.0f &&
-			   m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt.z == 999.0f)
-				TakeControl(target, CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_SCRIPT);
-			else
-				TakeControlNoEntity(m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt, JUMP_CUT, CAMCONTROL_SCRIPT);
-			RwCameraSetNearClipPlane(Scene.camera, m_arrTrainCamNode[m_iCurrentTrainCamNode].m_fNearClip);
+			ShowTrainFromNode(this, target);
 		}
 	}else{
 		if(DotProduct(((CTrain*)pTargetEntity)->GetMoveSpeed(), pTargetEntity->GetForward()) < 0.001f){
