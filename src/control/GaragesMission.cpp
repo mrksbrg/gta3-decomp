@@ -74,12 +74,18 @@ CloseWithTargetCar(CGarage *garage)
 }
 
 static void
+CloseWithoutTargetCar(CGarage *garage)
+{
+	garage->m_eGarageState = GS_CLOSING;
+	garage->m_bClosingWithoutTargetCar = true;
+}
+
+static void
 CloseMissionGarage(CGarage *garage)
 {
 	if (IsPlayerFarFromMissionGarage(garage)) {
 		if ((CTimer::GetFrameCounter() & 0x1F) == 0 && !garage->IsAnyOtherCarTouchingGarage(nil)) {
-			garage->m_eGarageState = GS_CLOSING;
-			garage->m_bClosingWithoutTargetCar = true;
+			CloseWithoutTargetCar(garage);
 		}
 	}
 	else if (IsMissionCarDelivered(garage)) {
@@ -155,8 +161,7 @@ CloseRoundKeptCar(CGarage *garage)
 {
 	if (IsPlayerFarFromMissionGarage(garage) &&
 		!garage->IsAnyOtherCarTouchingGarage(nil)) {
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = true;
+		CloseWithoutTargetCar(garage);
 	}
 	else if (IsPlayerParkedInKeptCar(garage)) {
 		CloseWithTargetCar(garage);
@@ -245,8 +250,7 @@ CloseBehindMissionCar(CGarage *garage)
 {
 	if (IsPlayerFarFromMissionGarage(garage)) {
 		if (IsMissionCarGone(garage)) {
-			garage->m_eGarageState = GS_CLOSING;
-			garage->m_bClosingWithoutTargetCar = true;
+			CloseWithoutTargetCar(garage);
 		}
 	}
 }
