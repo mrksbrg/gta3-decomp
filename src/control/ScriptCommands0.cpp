@@ -253,6 +253,14 @@ int8 CRunningScript::IsIntLvarGreaterThanIntVar()
 	return 0;
 }
 
+int8 CRunningScript::IsIntVarGreaterThanIntLvar()
+{
+	int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+	int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+	UpdateCompareFlag(*ptr1 > *ptr2);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -349,12 +357,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_IS_INT_LVAR_GREATER_THAN_INT_VAR:
 		return IsIntLvarGreaterThanIntVar();
 	case COMMAND_IS_INT_VAR_GREATER_THAN_INT_LVAR:
-	{
-		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*ptr1 > *ptr2);
-		return 0;
-	}
+		return IsIntVarGreaterThanIntLvar();
 	case COMMAND_IS_INT_LVAR_GREATER_THAN_INT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);

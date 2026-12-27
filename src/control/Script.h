@@ -364,6 +364,7 @@ public:
 	int8 DivIntLvarByVal();
 	int8 DivFloatLvarByVal();
 	int8 IsIntLvarGreaterThanIntVar();
+	int8 IsIntVarGreaterThanIntLvar();
 	int8 ProcessCommands100To199(int32);
 	int8 SetCarCoordinates();
 	int8 CreateChar();
