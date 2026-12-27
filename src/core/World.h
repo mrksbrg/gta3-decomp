@@ -84,15 +84,6 @@ struct CFoundEntities
 	CEntity **entities;
 };
 
-struct CMissionEntitySearch
-{
-	int16 *count;
-	int16 max;
-	CEntity **entities;
-	bool isVehicleList;
-	bool isPedList;
-};
-
 class CWorld
 {
 	static CPtrList ms_bigBuildingsList[NUM_LEVELS];
@@ -157,7 +148,7 @@ public:
 	static void FindObjectsIntersectingAngledCollisionBox(const CColBox &, const CMatrix &, const CVector &, float, float, float, float, int16*, int16, CEntity **, bool, bool, bool, bool, bool);
 	static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CColBox& boundingBox, const CMatrix& matrix, const CVector& position, int16* nEntitiesFound, int16 maxEntitiesToFind, CEntity** aEntities);
 	static void FindMissionEntitiesIntersectingCube(const CVector& vecStartPos, const CVector& vecEndPos, int16* nIntersecting, int16 maxEntitiesToFind, CEntity** aEntities, bool bVehicles, bool bPeds, bool bObjects);
-	static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& vecStartPos, const CVector& vecEndPos, const CMissionEntitySearch &search);
+	static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& vecStartPos, const CVector& vecEndPos, int16* nIntersecting, int16 maxEntitiesToFind, CEntity** aEntities, bool bIsVehicleList, bool bIsPedList);
 
 	static void ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, float z2);
 	static void ClearPedsFromArea(float x1, float y1, float z1, float x2, float y2, float z2);
