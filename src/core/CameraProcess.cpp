@@ -350,6 +350,20 @@ FindStopMovingInter(CCamera *camera, float fractionInter)
 }
 #endif
 
+#ifndef PS2_CAM_TRANSITION
+static float
+FindCatchUpInter(CCamera *camera, float fractionInter)
+{
+	float inter;
+	if(camera->m_fFractionInterToStopCatchUp == 0.0f)
+		inter = 0.0f;
+	else
+		inter = (fractionInter - camera->m_fFractionInterToStopMoving)/camera->m_fFractionInterToStopCatchUp;
+	inter = 0.5f - 0.5*Cos(inter*PI);	// smooth it
+	return inter;
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -578,12 +592,7 @@ CCamera::Process(void)
 			MakeAxesUpright(this, CamFront, CamUp);
 			FOV = m_fFOVWhenInterPol;
 		}else if(fractionInter > m_fFractionInterToStopMoving && fractionInter <= 1.0f){
-			float inter;
-			if(m_fFractionInterToStopCatchUp == 0.0f)
-				inter = 0.0f;
-			else
-				inter = (fractionInter - m_fFractionInterToStopMoving)/m_fFractionInterToStopCatchUp;
-			inter = 0.5f - 0.5*Cos(inter*PI);	// smooth it
+			float inter = FindCatchUpInter(this, fractionInter);
 
 			CamSource = m_vecSourceWhenInterPol + inter*(Cams[ActiveCam].Source - m_vecSourceWhenInterPol);
 			FOV = m_fFOVWhenInterPol + inter*(Cams[ActiveCam].FOV - m_fFOVWhenInterPol);
