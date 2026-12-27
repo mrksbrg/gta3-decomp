@@ -6616,6 +6616,16 @@ CPed::Strike(CVector &node)
                            ("the other one is named before", "\t\tCVehicle *car = Find(id);\n", "\t\tcar = nil;\n\t\tCVehicle *car = Find(id);\n"), ("no declaration", "CVehicle *car = Find(id)", "car = Find(id)")):
             self.assertEqual(new.count(a), 1, what)
             self.assertFalse(go(new.replace(a, b)), what)
+        # an #if in another case that has a variable of its own says nothing about this one; anywhere else it does
+        port = "#ifdef FIX_BUGS\n\t\tcar->Fix();\n#endif\n"
+
+        def both(where, port=port):
+            return go(new.replace(where, port + where), old=old.replace(where, port + where))
+        self.assertTrue(both("\t\tcar->Paint();\n"))
+        self.assertFalse(both("\t\tcar->SetPosition(pos);\n"), "in the block itself")
+        self.assertFalse(both("\t\tpVehicle->m_bSiren = true;\n"), "in a case that declares none")
+        self.assertFalse(both("\t\tCVehicle *car = Find(id);\n"), "before the declaration")
+        self.assertTrue(both("\t\tpVehicle->m_bSiren = true;\n", port.replace("car->", "")), "it does not name it")
 
 
 class WholeCase(unittest.TestCase):

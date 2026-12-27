@@ -247,7 +247,9 @@ def home_of(body, name, code):
     """The block that declares the variable without a value. None if there is not just one, or if the function names a variable of this name
     anywhere else than in blocks that begin with a declaration of their own, `int mi = ...;`, such as other cases of a long switch. `code`: the function without comments."""
     word = re.compile(r"\b%s\b" % re.escape(name))
-    said = lambda n: sum(len(word.findall(p.text)) for p in n.walk())  # noqa: E731
+    rows = code.split("\n")
+    own = lambda n: len(word.findall("\n".join(rows[n.first:n.last + 1]) if n.kind == "off" else n.text))  # noqa: E731  # lines under an #if count where they stand
+    said = lambda n: sum(map(own, n.walk()))  # noqa: E731
     plain = lambda n: " ".join(n.text.split())  # noqa: E731
     homes = [n for n in body.walk() if n.kind == "block" and any(p.kind == "simple" and name in variables(plain(p)) for p in n.parts)]
     if len(homes) != 1:
@@ -261,7 +263,7 @@ def home_of(body, name, code):
             first = next((p for p in n.parts if said(p)), None)
             if first is not None and first.kind == "simple" and re.match(r"(?!return\b|delete\b|goto\b|throw\b)(?:(?:const|unsigned|signed|struct)\s+)*[A-Za-z_][\w:]*(?:\s*[*&]+\s*|\s+)%s\s*=(?!=)" % re.escape(name), plain(first)):
                 return 0
-        return len(word.findall(n.text)) + sum(map(elsewhere, n.parts))
+        return own(n) + sum(map(elsewhere, n.parts))
     return None if elsewhere(body) or said(body) != len(word.findall(code)) else homes[0]
 
 
@@ -291,7 +293,7 @@ def skeleton(fs, function, name, top, tail=None, seen=(), block=False):
     if block and function != top and _parameters(mine[0]):
         return None  # a name in the block may be another thing there
     lines = mine[0].text.split("\n")
-    if any(re.match(r"\s*#", l) for l in lines) and re.search(r"\b%s\b" % re.escape(name), "\n".join(
+    if not block and any(re.match(r"\s*#", l) for l in lines) and re.search(r"\b%s\b" % re.escape(name), "\n".join(
             l for a, b in replayed.Parser(mine[0].text, 0).off for l in lines[a:b + 1])):
         return None  # under an #if inside the function
     word = re.compile(r"\b%s\b" % re.escape(name))
@@ -331,7 +333,7 @@ def skeleton(fs, function, name, top, tail=None, seen=(), block=False):
         body = replayed.Parser(mine[0].text, 0).body()
         if block:
             body = home_of(body, name, cppscan.blank(mine[0].text))
-            if body is None:
+            if body is None or any(n.kind == "off" and re.search(r"\b%s\b" % re.escape(name), "\n".join(lines[n.first:n.last + 1])) for n in body.walk()):
                 return None
         here = renamed(walk([body]), {})
     except (replayed.Unreadable, ValueError, StopIteration, IndexError):
