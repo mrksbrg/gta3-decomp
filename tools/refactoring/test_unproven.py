@@ -222,6 +222,21 @@ class TheSwitch(unittest.TestCase):
         self.assertTrue(unproven.SWITCH)  # only the owner changes it, and this line with it
 
 
+class InParts(unittest.TestCase):
+    def test_a_long_list_of_commits_is_asked_in_parts_and_none_is_left_out(self):
+        asked = []
+
+        def git(*args):
+            asked.append(args[2:])
+            return str(min(map(int, args[2:]))) + "\n"
+        commits = [str(n) for n in range(1000, 100, -1)]
+        with mock.patch.object(guard, "git", git):
+            self.assertEqual(unproven.common(commits), "101")
+            self.assertEqual({c for a in asked for c in a}, set(commits))
+            self.assertLess(max(map(len, asked)), 402)
+            self.assertEqual(unproven.common([]), "")
+
+
 class Places(unittest.TestCase):
     def test_every_file_has_a_place(self):
         rows = unproven.places()
