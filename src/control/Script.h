@@ -486,6 +486,7 @@ public:
 	int8 RemoveParticleEffectsInArea();
 	int8 SetObjectDynamic();
 	int8 AddMovingParticleEffect();
+	int8 TurnCarToFaceCoord();
 	int8 ProcessCommands1000To1099(int32);
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);

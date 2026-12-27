@@ -315,6 +315,19 @@ int8 CRunningScript::AddMovingParticleEffect()
 	return 0;
 }
 
+int8 CRunningScript::TurnCarToFaceCoord()
+{
+	CollectParameters(&m_nIp, 3);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	const CVector& pos = pVehicle->GetPosition();
+	float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]) + HALFPI;
+	if (heading > TWOPI)
+		heading -= TWOPI;
+	pVehicle->SetHeading(heading);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -525,17 +538,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	case COMMAND_SET_CHAR_CANT_BE_DRAGGED_OUT:
 		return SetCharCantBeDraggedOut();
 	case COMMAND_TURN_CAR_TO_FACE_COORD:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		const CVector& pos = pVehicle->GetPosition();
-		float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]) + HALFPI;
-		if (heading > TWOPI)
-			heading -= TWOPI;
-		pVehicle->SetHeading(heading);
-		return 0;
-	}
+		return TurnCarToFaceCoord();
 	case COMMAND_IS_CRANE_LIFTING_CAR:
 	{
 		CollectParameters(&m_nIp, 3);
