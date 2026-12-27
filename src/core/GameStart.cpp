@@ -338,6 +338,21 @@ StartScripts(void)
 	}
 }
 
+static void
+PositionObjectsAndResolveVisibilities(void)
+{
+	LoadingScreen("Loading the Game", "Position dynamic objects", nil);
+	CWorld::RepositionCertainDynamicObjects();
+#if GTA_VERSION <= GTA3_PS2_160
+	CCullZones::ResolveVisibilities();
+#endif
+
+	LoadingScreen("Loading the Game", "Initialise vehicle paths", nil);
+#if GTA_VERSION > GTA3_PS2_160
+	CCullZones::ResolveVisibilities();
+#endif
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -477,16 +492,7 @@ bool CGame::Initialise(const char* datFile)
 #endif
 	InitGameObjects();
 
-	LoadingScreen("Loading the Game", "Position dynamic objects", nil);
-	CWorld::RepositionCertainDynamicObjects();
-#if GTA_VERSION <= GTA3_PS2_160
-	CCullZones::ResolveVisibilities();
-#endif
-
-	LoadingScreen("Loading the Game", "Initialise vehicle paths", nil);
-#if GTA_VERSION > GTA3_PS2_160
-	CCullZones::ResolveVisibilities();
-#endif
+	PositionObjectsAndResolveVisibilities();
 	InitTrainsPlanesAndReplays();
 
 	StartScripts();
