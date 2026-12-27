@@ -9,6 +9,15 @@
 #include "main.h"
 #include "Script5AreaChecks.h"
 
+static void
+FailIfPedMoves(CPed *pPed, bool &result, bool &decided)
+{
+	if (!CTheScripts::IsPedStopped(pPed)) {
+		result = false;
+		decided = true;
+	}
+}
+
 void
 RequireCharToStop(int32 command, CPed *pPed, bool &result, bool &decided)
 {
@@ -19,10 +28,7 @@ RequireCharToStop(int32 command, CPed *pPed, bool &result, bool &decided)
 	case COMMAND_IS_CHAR_STOPPED_IN_AREA_2D:
 	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D:
 	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D:
-		if (!CTheScripts::IsPedStopped(pPed)) {
-			result = false;
-			decided = true;
-		}
+		FailIfPedMoves(pPed, result, decided);
 		break;
 	default:
 		break;

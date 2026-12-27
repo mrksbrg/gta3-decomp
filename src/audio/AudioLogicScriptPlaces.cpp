@@ -25,6 +25,23 @@ SetLoopingPlaceSample(cAudioManager *audio)
 }
 
 void
+cAudioManager::QueuePornCinemaLoop()
+{
+	m_sQueueSample.m_nVolume = ComputeVolume(PORN_CINEMA_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+		SetLoopingPlaceSample(this);
+		m_sQueueSample.m_nPriority = 3;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		SET_EMITTING_VOLUME(PORN_CINEMA_VOLUME);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
+}
+
+void
 cAudioManager::ProcessPornCinema(uint8 sound)
 {
 	eSfxSample sample;
@@ -95,18 +112,7 @@ cAudioManager::ProcessPornCinema(uint8 sound)
 #endif
 	m_sQueueSample.m_fDistance = Sqrt(distSquared);
 	if (sound != SCRIPT_SOUND_MISTY_SEX_S && sound != SCRIPT_SOUND_MISTY_SEX_L) {
-		m_sQueueSample.m_nVolume = ComputeVolume(PORN_CINEMA_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-			SetLoopingPlaceSample(this);
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-			SET_EMITTING_VOLUME(PORN_CINEMA_VOLUME);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
+		QueuePornCinemaLoop();
 	}
 
 	time = CTimer::GetTimeInMilliseconds();

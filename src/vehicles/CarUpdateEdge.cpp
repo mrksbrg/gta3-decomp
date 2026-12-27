@@ -25,16 +25,24 @@
 #include "CarUpdateHelpers.h"
 #include "CarUpdateParts.h"
 
+static void
+TurnBackFromHighX(CAutomobile *car)
+{
+	float heading;
+
+	if(car->m_vecMoveSpeed.x > 0.0f)
+		car->m_vecMoveSpeed.x *= -1.0f;
+	heading = car->GetForward().Heading();
+	if(heading > 0.0f)	// going west
+		car->SetHeading(-heading);
+}
+
 void
 TurnAroundAtEdgeX(CAutomobile *car)
 {
 	float heading;
 	if(car->GetPosition().x > 1900.0f){
-		if(car->m_vecMoveSpeed.x > 0.0f)
-			car->m_vecMoveSpeed.x *= -1.0f;
-		heading = car->GetForward().Heading();
-		if(heading > 0.0f)	// going west
-			car->SetHeading(-heading);
+		TurnBackFromHighX(car);
 	}else if(car->GetPosition().x < -1900.0f){
 		if(car->m_vecMoveSpeed.x < 0.0f)
 			car->m_vecMoveSpeed.x *= -1.0f;

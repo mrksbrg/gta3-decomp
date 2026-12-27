@@ -91,6 +91,12 @@ CanEntityBlockLine(bool deadPeds, CEntity *e, bool ignoreSomeObjects)
 		!(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
 }
 
+static bool
+MustCheckDeadPeds(const CPtrList &list)
+{
+	return list.first && CWorld::bIncludeDeadPeds && ((CEntity *)list.first->item)->IsPed();
+}
+
 bool
 CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist,
                                      CEntity *&entity, bool ignoreSeeThrough, bool ignoreSomeObjects)
@@ -101,7 +107,7 @@ CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColP
 	CEntity *e;
 	CColModel *colmodel;
 
-	if(list.first && bIncludeDeadPeds && ((CEntity *)list.first->item)->IsPed()) deadPeds = true;
+	if(MustCheckDeadPeds(list)) deadPeds = true;
 
 	for(node = list.first; node; node = node->next) {
 		e = (CEntity *)node->item;

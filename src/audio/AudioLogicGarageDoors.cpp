@@ -51,41 +51,42 @@ SetCrushedCarSample(cAudioManager *audio, uint8 &iSound)
 void
 cAudioManager::QueueMovingGarageSound(uint32 i, uint8 &iSound)
 {
-	if (m_sQueueSample.m_nVolume > 0) {
-		if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
-			if (CGarages::aGarages[i].m_eGarageState == GS_AFTERDROPOFF) {
-				if (m_FrameCounter & 1) {
-					SetCrushedCarSample(this, iSound);
-				} else
-					return; // premature exit to go straight to the for loop
-			} else {
-				m_sQueueSample.m_nSampleIndex = SFX_FISHING_BOAT_IDLE;
-				m_sQueueSample.m_nFrequency = 6543;
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
 
-				m_sQueueSample.m_nCounter = i;
-				m_sQueueSample.m_nLoopCount = 0;
-				m_sQueueSample.m_nFramesToPlay = 3;
-				m_sQueueSample.m_bStatic = FALSE;
-			}
+	if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
+		if (CGarages::aGarages[i].m_eGarageState == GS_AFTERDROPOFF) {
+			if (m_FrameCounter & 1) {
+				SetCrushedCarSample(this, iSound);
+			} else
+				return; // premature exit to go straight to the for loop
 		} else {
-			m_sQueueSample.m_nSampleIndex = SFX_GARAGE_DOOR_LOOP;
-			m_sQueueSample.m_nFrequency = 13961;
+			m_sQueueSample.m_nSampleIndex = SFX_FISHING_BOAT_IDLE;
+			m_sQueueSample.m_nFrequency = 6543;
 
 			m_sQueueSample.m_nCounter = i;
 			m_sQueueSample.m_nLoopCount = 0;
 			m_sQueueSample.m_nFramesToPlay = 3;
 			m_sQueueSample.m_bStatic = FALSE;
 		}
+	} else {
+		m_sQueueSample.m_nSampleIndex = SFX_GARAGE_DOOR_LOOP;
+		m_sQueueSample.m_nFrequency = 13961;
 
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_bIs2D = FALSE;
-		m_sQueueSample.m_nPriority = 3;
-		SET_EMITTING_VOLUME(GARAGES_VOLUME);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		m_sQueueSample.m_MaxDistance = GARAGES_MAX_DIST;
-		m_sQueueSample.m_bReverb = TRUE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
+		m_sQueueSample.m_nCounter = i;
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_nFramesToPlay = 3;
+		m_sQueueSample.m_bStatic = FALSE;
 	}
+
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 3;
+	SET_EMITTING_VOLUME(GARAGES_VOLUME);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	m_sQueueSample.m_MaxDistance = GARAGES_MAX_DIST;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 }

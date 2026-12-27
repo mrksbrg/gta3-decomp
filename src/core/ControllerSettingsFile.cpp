@@ -108,28 +108,28 @@ void CControllerConfigManager::LoadSettings(int32 file)
 		}
 	}
 
-	if (bValid)
+	if (!bValid)
+		return;
+
+	ControlsManager.MakeControllerActionsBlank();
+
+#ifdef BIND_VEHICLE_FIREWEAPON
+	// Set the default settings of VEHICLE_FIREWEAPON
+	if (skipVehicleFireWeapon) {
+		SetDefaultVehicleFireWeapon(this);
+	}
+#endif
+
+	for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
 	{
-		ControlsManager.MakeControllerActionsBlank();
-
-#ifdef BIND_VEHICLE_FIREWEAPON
-		// Set the default settings of VEHICLE_FIREWEAPON
-		if (skipVehicleFireWeapon) {
-			SetDefaultVehicleFireWeapon(this);
-		}
-#endif
-
-		for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
+		for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
 		{
-			for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
-			{
 #ifdef BIND_VEHICLE_FIREWEAPON
-				// Skip file read
-				if (IsSkippedAction(skipVehicleFireWeapon, j))
-					continue;
+			// Skip file read
+			if (IsSkippedAction(skipVehicleFireWeapon, j))
+				continue;
 #endif
-				CFileMgr::Read(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(tControllerConfigBind));
-			}
+			CFileMgr::Read(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(tControllerConfigBind));
 		}
 	}
 }
