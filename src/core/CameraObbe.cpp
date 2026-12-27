@@ -111,10 +111,27 @@ IsOutOfReach(const CVector &fwd, float maxDist)
 	return false;
 }
 
+static bool
+IsWheelCamOver(CCamera *camera, uint32 t)
+{
+	CVehicle *veh;
+
+	veh = FindPlayerVehicle();
+	if(veh){
+		if(HasNoWheelCam(veh))
+			return true;
+		if(!CWorld::GetIsLineOfSightClear(camera->pTargetEntity->GetPosition(), camera->Cams[camera->ActiveCam].Source, true, false, false, false, false, false, false))
+			return true;
+	}
+	if(CTimer::GetTimeInMilliseconds() > t+5000)
+		return true;
+	camera->SetNearClipScript(0.6f);
+	return false;
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
-	CVehicle *veh;
 	uint32 t = time;	// no annoying compiler warnings
 	CVector fwd;
 
@@ -122,17 +139,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		return true;
 	switch(obbeMode){
 	case OBBE_WHEEL:
-		veh = FindPlayerVehicle();
-		if(veh){
-			if(HasNoWheelCam(veh))
-				return true;
-			if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false, false, false, false, false))
-				return true;
-		}
-		if(CTimer::GetTimeInMilliseconds() > t+5000)
-			return true;
-		SetNearClipScript(0.6f);
-		return false;
+		return IsWheelCamOver(this, t);
 	case OBBE_1:
 		if(IsPlayerInBoat())
 			return true;
