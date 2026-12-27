@@ -779,4 +779,4 @@ lap2-777,src/core/StreamingLoad.cpp,smell Overall Code Complexity,2026-12-27 09:
 lap2-778,src/core/Cam.cpp,smell Overall Code Complexity,2026-12-27 09:19,4b12fb162c,9.09,2,2026-12-27 09:20,cd3b9d2fa3,9.38,kept
 lap2-779,src/peds/PedKillTactics.cpp,smell Primitive Obsession,2026-12-27 09:20,03459979d6,9.68,4,2026-12-27 09:24,4df9f8c1b2,9.68,undone
 lap2-780,src/control/ReplayRecord.cpp,smell Overall Code Complexity,2026-12-27 09:24,62a1f73363,8.9,3,2026-12-27 09:27,f453f71082,9.48,kept
-lap2-781,src/control/ReplayPeds.cpp,smell Overall Code Complexity,2026-12-27 09:28,1c59c08899,9.38,,,,,open
+lap2-781,src/control/ReplayPeds.cpp,smell Overall Code Complexity,2026-12-27 09:28,1c59c08899,9.38,4,2026-12-27 09:29,aceb9745ca,9.38,undone
