@@ -81,21 +81,28 @@ SectorRadius(float fSize)
 	return Sqrt(Pow(fSize, 2) + Pow(fSize, 2));
 }
 
+struct CSmallSectorPosition
+{
+	float fSmallX;
+	float fSmallY;
+	float fZ;
+};
+
 static void
-RenderSmallSector(const CVector2D &camPos, float fSmallX, float fSmallY, float fZ, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
+RenderSmallSector(const CVector2D &camPos, const CSmallSectorPosition &position, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
 {
 	CVector2D vecSmallSectorCentre
 	(
-		fSmallX + SMALL_SECTOR_SIZE/2,
-		fSmallY + SMALL_SECTOR_SIZE/2
+		position.fSmallX + SMALL_SECTOR_SIZE/2,
+		position.fSmallY + SMALL_SECTOR_SIZE/2
 	);
 
 	float fSmallSectorDistToCamSqr = (camPos - vecSmallSectorCentre).MagnitudeSqr();
 
 	if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
-		CWaterLevel::RenderOneWavySector({ fSmallX, fSmallY, fZ }, color);
+		CWaterLevel::RenderOneWavySector({ position.fSmallX, position.fSmallY, position.fZ }, color);
 	else
-		CWaterLevel::RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
+		CWaterLevel::RenderOneFlatSmallWaterPoly(position.fSmallX, position.fSmallY, position.fZ, color);
 }
 
 static bool
@@ -278,7 +285,7 @@ CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float
 		float fSmallY = fLargeY;
 		
 		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+0][2*y+0] ];
-		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+		RenderSmallSector(camPos, { fSmallX, fSmallY, fZ }, fWavySectorMaxRenderDistSqr, color);
 	}
 	
 	// SE
@@ -288,7 +295,7 @@ CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float
 		float fSmallY = fLargeY;
 		
 		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+1][2*y+0] ];
-		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+		RenderSmallSector(camPos, { fSmallX, fSmallY, fZ }, fWavySectorMaxRenderDistSqr, color);
 	}
 	
 	// WN
@@ -298,7 +305,7 @@ CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float
 		float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
 		
 		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+0][2*y+1] ];
-		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+		RenderSmallSector(camPos, { fSmallX, fSmallY, fZ }, fWavySectorMaxRenderDistSqr, color);
 	}
 	
 	//NE
@@ -308,7 +315,7 @@ CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float
 		float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
 		
 		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+1][2*y+1] ];
-		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+		RenderSmallSector(camPos, { fSmallX, fSmallY, fZ }, fWavySectorMaxRenderDistSqr, color);
 	}
 }
 
