@@ -255,6 +255,29 @@ TurnAroundAtEdgeX(CAutomobile *car)
 	}
 }
 
+static void
+TurnAroundAtEdgeY(CAutomobile *car)
+{
+	float heading;
+	if(car->GetPosition().y > 1900.0f){
+		if(car->m_vecMoveSpeed.y > 0.0f)
+			car->m_vecMoveSpeed.y *= -1.0f;
+		heading = car->GetForward().Heading();
+		if(heading < HALFPI && heading > 0.0f)
+			car->SetHeading(PI-heading);
+		else if(heading > -HALFPI && heading < 0.0f)
+			car->SetHeading(-PI-heading);
+	}else if(car->GetPosition().y < -1900.0f){
+		if(car->m_vecMoveSpeed.y < 0.0f)
+			car->m_vecMoveSpeed.y *= -1.0f;
+		heading = car->GetForward().Heading();
+		if(heading > HALFPI)
+			car->SetHeading(PI-heading);
+		else if(heading < -HALFPI)
+			car->SetHeading(-PI-heading);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -745,25 +768,8 @@ CAutomobile::ProcessControl(void)
 	// Turn around at the edge of the world
 	// TODO: make the numbers defines
 
-	float heading;
 	TurnAroundAtEdgeX(this);
-	if(GetPosition().y > 1900.0f){
-		if(m_vecMoveSpeed.y > 0.0f)
-			m_vecMoveSpeed.y *= -1.0f;
-		heading = GetForward().Heading();
-		if(heading < HALFPI && heading > 0.0f)
-			SetHeading(PI-heading);
-		else if(heading > -HALFPI && heading < 0.0f)
-			SetHeading(-PI-heading);
-	}else if(GetPosition().y < -1900.0f){
-		if(m_vecMoveSpeed.y < 0.0f)
-			m_vecMoveSpeed.y *= -1.0f;
-		heading = GetForward().Heading();
-		if(heading > HALFPI)
-			SetHeading(PI-heading);
-		else if(heading < -HALFPI)
-			SetHeading(-PI-heading);
-	}
+	TurnAroundAtEdgeY(this);
 
 	if(bInfiniteMass){
 		m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
