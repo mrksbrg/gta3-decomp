@@ -111,6 +111,33 @@ StopFinishedTransition(CCamera *cam)
 }
 #endif
 
+static void
+ChooseModeByVehicleType(CCamera *cam, int16 &ReqMode)
+{
+	switch(((CVehicle*)cam->pTargetEntity)->m_vehType){
+	case VEHICLE_TYPE_CAR:
+	case VEHICLE_TYPE_BIKE:
+		if(CGarages::IsPointInAGarageCameraZone(cam->pTargetEntity->GetPosition())){
+			if(IsGarageCamPositionNeeded(cam)){
+				if(cam->pToGarageWeAreIn){
+					FixCameraInGarageInCar(cam);
+				}
+			}
+
+			ChooseModeInVehicleInGarage(cam, ReqMode);
+		}else{
+			LeaveGarage(cam);
+			cam->m_bGarageFixedCamPositionSet = false;
+			ReqMode = CCam::MODE_CAM_ON_A_STRING;
+		}
+		break;
+	case VEHICLE_TYPE_BOAT:
+		ReqMode = CCam::MODE_BEHINDBOAT;
+		break;
+	default: break;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -154,28 +181,7 @@ CCamera::CamControl(void)
 
 				KeepCarCamOnString(this, ReqMode);
 
-				switch(((CVehicle*)pTargetEntity)->m_vehType){
-				case VEHICLE_TYPE_CAR:
-				case VEHICLE_TYPE_BIKE:
-					if(CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition())){
-						if(IsGarageCamPositionNeeded(this)){
-							if(pToGarageWeAreIn){
-								FixCameraInGarageInCar(this);
-							}
-						}
-
-						ChooseModeInVehicleInGarage(this, ReqMode);
-					}else{
-						LeaveGarage(this);
-						m_bGarageFixedCamPositionSet = false;
-						ReqMode = CCam::MODE_CAM_ON_A_STRING;
-					}
-					break;
-				case VEHICLE_TYPE_BOAT:
-					ReqMode = CCam::MODE_BEHINDBOAT;
-					break;
-				default: break;
-				}
+				ChooseModeByVehicleType(this, ReqMode);
 
 				// Car zoom value
 				ChooseCarZoomValue(this, ReqMode);
