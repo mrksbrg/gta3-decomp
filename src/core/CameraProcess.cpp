@@ -81,6 +81,20 @@ IsInTippedCar(int mode)
 	return mode == CCam::MODE_1STPERSON && FindPlayerVehicle() && FindPlayerVehicle()->GetUp().z < 0.2f;
 }
 
+static void
+UpdateTargets(CCamera *camera)
+{
+	// Update target entity
+	if(MustUpdateTarget(camera))
+		camera->UpdateTargetEntity();
+	if(camera->pTargetEntity == nil)
+		camera->pTargetEntity = FindPlayerPed();
+	if(camera->Cams[camera->ActiveCam].CamTargetEntity == nil)
+		camera->Cams[camera->ActiveCam].CamTargetEntity = camera->pTargetEntity;
+	if(camera->Cams[(camera->ActiveCam+1)%2].CamTargetEntity == nil)
+		camera->Cams[(camera->ActiveCam+1)%2].CamTargetEntity = camera->pTargetEntity;
+}
+
 void
 CCamera::Process(void)
 {
@@ -97,15 +111,7 @@ CCamera::Process(void)
 	m_bJust_Switched = false;
 	m_RealPreviousCameraPosition = GetPosition();
 
-	// Update target entity
-	if(MustUpdateTarget(this))
-		UpdateTargetEntity();
-	if(pTargetEntity == nil)
-		pTargetEntity = FindPlayerPed();
-	if(Cams[ActiveCam].CamTargetEntity == nil)
-		Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-	if(Cams[(ActiveCam+1)%2].CamTargetEntity == nil)
-		Cams[(ActiveCam+1)%2].CamTargetEntity = pTargetEntity;
+	UpdateTargets(this);
 
 	CamControl();
 	if(m_bFading)
