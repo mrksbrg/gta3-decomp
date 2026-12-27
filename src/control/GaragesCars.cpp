@@ -44,6 +44,12 @@ RaiseDoor(CGarage *garage)
 	garage->UpdateDoorsHeight();
 }
 
+static void
+LowerDoor(CGarage *garage)
+{
+	garage->m_fDoorPos = Max(0.0f, garage->m_fDoorPos - (garage->m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+}
+
 void CGarage::UpdateMissionGarage()
 {
 	switch (m_eGarageState) {
@@ -64,7 +70,7 @@ void CGarage::UpdateMissionGarage()
 		}
 		break;
 	case GS_CLOSING:
-		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+		LowerDoor(this);
 		if (m_fDoorPos == 0.0f) {
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
 			if (m_bClosingWithoutTargetCar)
@@ -127,7 +133,7 @@ void CGarage::UpdateGarageForOneModel()
 		}
 		break;
 	case GS_CLOSING:
-		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+		LowerDoor(this);
 		if (m_fDoorPos == 0.0f) {
 			m_eGarageState = GS_FULLYCLOSED;
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
@@ -218,7 +224,7 @@ void CGarage::UpdateGarageForCarList()
 		}
 		break;
 	case GS_CLOSING:
-		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+		LowerDoor(this);
 		if (m_fDoorPos == 0.0f) {
 			m_eGarageState = GS_FULLYCLOSED;
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
@@ -285,7 +291,7 @@ void CGarage::UpdateGarageThatKeepsCar()
 		}
 		break;
 	case GS_CLOSING:
-		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+		LowerDoor(this);
 		if (m_fDoorPos == 0.0f) {
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
 			if (m_bClosingWithoutTargetCar)
@@ -338,7 +344,7 @@ void CGarage::UpdateGarageForMissionCar()
 		}
 		break;
 	case GS_CLOSING:
-		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+		LowerDoor(this);
 		if (m_fDoorPos == 0.0f) {
 			m_eGarageState = GS_FULLYCLOSED;
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
