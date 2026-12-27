@@ -9,6 +9,16 @@
 #include "main.h"
 #include "Script5AreaChecks.h"
 
+static void
+SwapIfReversed(float &inf, float &sup)
+{
+	if (inf > sup) {
+		float tmp = inf;
+		inf = sup;
+		sup = tmp;
+	}
+}
+
 void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -37,16 +47,8 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 		supY = *(float*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
-	if (infX > supX) {
-		float tmp = infX;
-		infX = supX;
-		supX = tmp;
-	}
-	if (infY > supY) {
-		float tmp = infY;
-		infY = supY;
-		supY = tmp;
-	}
+	SwapIfReversed(infX, supX);
+	SwapIfReversed(infY, supY);
 	if (!decided) {
 		result = false;
 		bool in_area;
