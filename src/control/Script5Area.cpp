@@ -262,10 +262,9 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY);
 }
 
-void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
+static void
+CheckIfCharInAreaIs3D(int32 command, bool &b3D)
 {
-	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_CHAR_IN_AREA_3D:
 	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D:
@@ -279,6 +278,13 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+}
+
+void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float infX, infY, infZ, supX, supY, supZ;
+	CheckIfCharInAreaIs3D(command, b3D);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
