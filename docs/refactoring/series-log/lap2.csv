@@ -731,4 +731,4 @@ lap2-729,src/core/Pad.cpp,smell CPad::StartShake_Distance takes five arguments,2
 lap2-730,src/core/CameraProcess.cpp,smell CCamera::Process does everything about the camera in one function of over 300 lines,2026-12-27 03:16,5fc31728fb,5.56,11,2026-12-27 03:28,8503c9634e,5.74,kept
 lap2-731,src/core/CameraObbe.cpp,smell two switches over the views of the cinematic camera hold the same tests again and again,2026-12-27 03:29,fb419932db,7.42,4,2026-12-27 03:35,21ad4ab75e,7.64,kept
 lap2-732,src/core/ZoneCullPoints.cpp,smell four functions about grid points take six or seven arguments,2026-12-27 03:35,a1f76b1797,8.03,4,2026-12-27 03:39,09c3210c57,8.28,kept
-lap2-733,src/vehicles/Heli.cpp,smell CHeli::ProcessControl and FindTarget are long and hold many decisions each,2026-12-27 03:40,d5a046e995,7.96,,,,,open
+lap2-733,src/vehicles/Heli.cpp,smell CHeli::ProcessControl and FindTarget are long and hold many decisions each,2026-12-27 03:40,d5a046e995,7.96,10,2026-12-27 03:45,666e3257ec,9.6,kept
