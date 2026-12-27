@@ -10,6 +10,17 @@ extern int32 hGarages;
 #define DEFAULT_DOOR_OPEN_SPEED (0.035f)
 #define DEFAULT_DOOR_CLOSE_SPEED (0.04f)
 
+static void
+MoveDoorUp(CGarage *garage)
+{
+	garage->m_fDoorPos = Min(garage->m_fDoorHeight, garage->m_fDoorPos + (garage->m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+	if (garage->m_fDoorPos == garage->m_fDoorHeight) {
+		garage->m_eGarageState = GS_OPENED;
+		DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
+	}
+	garage->UpdateDoorsHeight();
+}
+
 void CGarage::UpdateGarageToLeave()
 {
 	switch (m_eGarageState) {
@@ -29,12 +40,7 @@ void CGarage::UpdateGarageToLeave()
 	case GS_FULLYCLOSED:
 		break;
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		MoveDoorUp(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
 	//case GS_CLOSEDCONTAINSCAR:
@@ -48,12 +54,7 @@ void CGarage::UpdateGarageOpenedByScript()
 {
 	switch (m_eGarageState) {
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		MoveDoorUp(this);
 		break;
 	//case GS_OPENED:
 	//case GS_CLOSING:
@@ -78,12 +79,7 @@ void CGarage::UpdateGarageMovedByScript()
 		UpdateDoorsHeight();
 		break;
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		MoveDoorUp(this);
 		break;
 	//case GS_OPENED:
 	//case GS_FULLYCLOSED:

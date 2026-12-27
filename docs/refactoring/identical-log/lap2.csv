@@ -3505,3 +3505,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CGarage::UpdateHideOutGarage,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CGarage::Update,src/control/Garages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,NoteThatPlayerIsInside,src/control/Garages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CGarage::UpdateGarageToLeave,src/control/GaragesScript.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GaragesScript.cpp: MoveDoorUp is new; CGarage::UpdateGarageMovedByScript differs; CGarage::UpdateGarageOpenedByScript is gone; CGarage::UpdateGarageToLeave differs and 1 more
