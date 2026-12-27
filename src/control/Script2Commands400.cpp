@@ -77,6 +77,39 @@ TurnPedToCoord(CPed *pPed)
 	TurnPedIfOnFoot(pPed, pVehicle, heading);
 }
 
+static void
+ChooseKindOfServicePed(void)
+{
+	switch (ScriptParams[2]) {
+	case MI_COP:
+		if (ScriptParams[1] == PEDTYPE_COP)
+			ScriptParams[2] = COP_STREET;
+		break;
+	case MI_SWAT:
+		if (ScriptParams[1] == PEDTYPE_COP)
+			ScriptParams[2] = COP_SWAT;
+		break;
+	case MI_FBI:
+		if (ScriptParams[1] == PEDTYPE_COP)
+			ScriptParams[2] = COP_FBI;
+		break;
+	case MI_ARMY:
+		if (ScriptParams[1] == PEDTYPE_COP)
+			ScriptParams[2] = COP_ARMY;
+		break;
+	case MI_MEDIC:
+		if (ScriptParams[1] == PEDTYPE_EMERGENCY)
+			ScriptParams[2] = PEDTYPE_EMERGENCY;
+		break;
+	case MI_FIREMAN:
+		if (ScriptParams[1] == PEDTYPE_FIREMAN)
+			ScriptParams[2] = PEDTYPE_FIREMAN;
+		break;
+	default:
+		break;
+	}
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -336,34 +369,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 4);
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
-		switch (ScriptParams[2]) {
-		case MI_COP:
-			if (ScriptParams[1] == PEDTYPE_COP)
-				ScriptParams[2] = COP_STREET;
-			break;
-		case MI_SWAT:
-			if (ScriptParams[1] == PEDTYPE_COP)
-				ScriptParams[2] = COP_SWAT;
-			break;
-		case MI_FBI:
-			if (ScriptParams[1] == PEDTYPE_COP)
-				ScriptParams[2] = COP_FBI;
-			break;
-		case MI_ARMY:
-			if (ScriptParams[1] == PEDTYPE_COP)
-				ScriptParams[2] = COP_ARMY;
-			break;
-		case MI_MEDIC:
-			if (ScriptParams[1] == PEDTYPE_EMERGENCY)
-				ScriptParams[2] = PEDTYPE_EMERGENCY;
-			break;
-		case MI_FIREMAN:
-			if (ScriptParams[1] == PEDTYPE_FIREMAN)
-				ScriptParams[2] = PEDTYPE_FIREMAN;
-			break;
-		default:
-			break;
-		}
+		ChooseKindOfServicePed();
 		CPed* pPed;
 		if (ScriptParams[1] == PEDTYPE_COP)
 			pPed = new CCopPed((eCopType)ScriptParams[2]);
