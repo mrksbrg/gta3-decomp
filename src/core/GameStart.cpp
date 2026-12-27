@@ -309,6 +309,21 @@ InitZonesAndMessages(void)
 	CRestart::Initialise();
 }
 
+#if GTA_VERSION > GTA3_PS2_160
+static void
+LoadLevels(const char *datFile)
+{
+	// probably moved before LoadLevel for multiplayer maps?
+	CPickups::Init();
+	CTheCarGenerators::Init();
+
+	CdStreamAddImage("MODELS\\GTA3.IMG");
+
+	CFileLoader::LoadLevel("DATA\\DEFAULT.DAT");
+	CFileLoader::LoadLevel(datFile);
+}
+#endif
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -390,14 +405,7 @@ bool CGame::Initialise(const char* datFile)
 	CModelInfo::Initialise();
 
 #if GTA_VERSION > GTA3_PS2_160
-	// probably moved before LoadLevel for multiplayer maps?
-	CPickups::Init();
-	CTheCarGenerators::Init();
-
-	CdStreamAddImage("MODELS\\GTA3.IMG");
-
-	CFileLoader::LoadLevel("DATA\\DEFAULT.DAT");
-	CFileLoader::LoadLevel(datFile);
+	LoadLevels(datFile);
 #else
 	CPedStats::Initialise();	// InitialiseOnceAfterRW
 
