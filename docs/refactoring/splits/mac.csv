@@ -122,3 +122,5 @@ src/core/SurfaceTableRead.cpp,src/core/SurfaceTable.cpp,ddcdb8c3a2
 src/core/SurfaceTableRead.h,src/core/SurfaceTable.cpp,ddcdb8c3a2
 src/renderer/CreditsRockstar.cpp,src/renderer/Credits.cpp,069edf7f79
 src/renderer/CreditsRockstar.h,src/renderer/Credits.cpp,069edf7f79
+src/audio/PedCommentQueue.cpp,src/audio/AudioLogicPedComments.cpp,06ff9e2feb
+src/audio/PedCommentQueue.h,src/audio/AudioLogicPedComments.cpp,06ff9e2feb

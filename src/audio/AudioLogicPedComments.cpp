@@ -9,6 +9,7 @@
 #include "Ped.h"
 #include "World.h"
 #include "sampman.h"
+#include "PedCommentQueue.h"
 
 extern uint32 gNextCryTime;
 
@@ -318,37 +319,6 @@ static bool
 IsAmmunationSample(uint32 sampleIndex)
 {
 	return sampleIndex >= SFX_AMMU_D && sampleIndex <= SFX_AMMU_F;
-}
-
-static void
-SwitchCommentQueue(cPedComments *comments, uint8 &queue)
-{
-	if (comments->m_nActiveQueue == 0) {
-		queue = 0;
-		comments->m_nActiveQueue = 1;
-	} else {
-		queue = 1;
-		comments->m_nActiveQueue = 0;
-	}
-}
-
-static void
-KeepWaitingComments(cPedComments *comments, uint8 queue)
-{
-	for (uint8 i = 0; i < comments->m_nPedCommentCount[queue]; i++) {
-		if (comments->m_aPedCommentQueue[queue][comments->m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout > 0) {
-			comments->m_aPedCommentQueue[queue][comments->m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout--;
-			comments->Add(&comments->m_aPedCommentQueue[queue][comments->m_aPedCommentOrderList[queue][i]]);
-		}
-	}
-}
-
-static void
-ClearCommentQueue(cPedComments *comments, uint8 queue)
-{
-	for (uint8 i = 0; i < NUM_PED_COMMENTS_SLOTS; i++)
-		comments->m_aPedCommentOrderList[queue][i] = NUM_PED_COMMENTS_SLOTS;
-	comments->m_nPedCommentCount[queue] = 0;
 }
 
 void
