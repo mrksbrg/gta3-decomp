@@ -173,8 +173,6 @@ src/control/Script2CharAsPassenger.cpp,src/control/Script2Commands400Long.cpp,f8
 src/core/CamCarObscured.cpp,src/core/CamCar.cpp,a5c230d703
 src/control/GaragesDoorFind.cpp,src/control/GaragesDoors.cpp,678a2ec9f9
 src/renderer/CreditsPedestrians.cpp,src/renderer/CreditsRockstar.cpp,7ed1217f06
-src/weapons/WeaponShotHelpers.cpp,src/weapons/WeaponInstantHit.cpp,5c93a9396a
-src/weapons/WeaponShotHelpers.h,src/weapons/WeaponInstantHit.cpp,5c93a9396a
 src/vehicles/CarUpdateParts.cpp,src/vehicles/CarUpdate.cpp,b19e23a6d5
 src/vehicles/CarUpdateParts.h,src/vehicles/CarUpdate.cpp,b19e23a6d5
 src/renderer/WaterLevelVisibility.cpp,src/renderer/WaterLevel.cpp,4ab03e8ab0
