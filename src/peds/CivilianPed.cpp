@@ -491,6 +491,18 @@ IsPlayerDriving(CCivilianPed *civilian)
 		&& civilian->m_pMyVehicle->pDriver && civilian->m_pMyVehicle->pDriver->IsPlayer() && civilian->m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING;
 }
 
+static void
+RideWithPlayer(CCivilianPed *civilian)
+{
+	if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime) {
+		if (IsPlayerDriving(civilian)) {
+			RideInParkedCar(civilian);
+		} else {
+			LeaveUnsuitedCar(civilian);
+		}
+	}
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -551,13 +563,7 @@ CCivilianPed::ProcessControl(void)
 			if (CWorld::Players[CWorld::PlayerInFocus].m_pHooker != this)
 				break;
 
-			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime) {
-				if (IsPlayerDriving(this)) {
-					RideInParkedCar(this);
-				} else {
-					LeaveUnsuitedCar(this);
-				}
-			}
+			RideWithPlayer(this);
 
 			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime) {
 				PayHooker();

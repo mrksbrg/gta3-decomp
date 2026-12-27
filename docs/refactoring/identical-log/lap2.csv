@@ -3802,3 +3802,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,ArriveAtSeekPosition,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CivilianPed.cpp: CCivilianPed::ProcessControl differs
 2026-12-28,,E,ArriveAtSeekPosition,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,StandWithNearPeds,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
