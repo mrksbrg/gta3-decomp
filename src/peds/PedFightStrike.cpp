@@ -24,12 +24,6 @@
 
 extern FightMove tFightMoves[NUM_FIGHTMOVES];
 
-static bool
-IsLyingOnGround(CPed *hitTo)
-{
-	return hitTo->m_nPedState == PED_DEAD || hitTo->UseGroundColModel();
-}
-
 void
 CPed::PlayHitSound(CPed *hitTo)
 {
@@ -76,7 +70,7 @@ CPed::PlayHitSound(CPed *hitTo)
 		soundId = hitSoundsByFightMoves[m_curFightMove - FIGHTMOVE_STDPUNCH][hitTo->m_curFightMove - FIGHTMOVE_HITFRONT];
 
 	} else {
-		if (IsLyingOnGround(hitTo)) {	
+		if (hitTo->m_nPedState == PED_DEAD || hitTo->UseGroundColModel()) {	
 			soundId = hitSoundsByFightMoves[m_curFightMove - FIGHTMOVE_STDPUNCH][FIGHTMOVE_HITONFLOOR - FIGHTMOVE_HITFRONT];
 		} else {
 			soundId = hitSoundsByFightMoves[m_curFightMove - FIGHTMOVE_STDPUNCH][FIGHTMOVE_HITFRONT - FIGHTMOVE_HITFRONT];
