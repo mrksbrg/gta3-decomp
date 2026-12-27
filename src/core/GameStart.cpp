@@ -392,6 +392,14 @@ StartScripts(void)
 	}
 }
 
+static void
+LoadStartTextures(void)
+{
+	PUSH_MEMID(MEMID_TEXTURES);
+	LoadGenericAndParticleTextures();
+	POP_MEMID();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -416,9 +424,7 @@ bool CGame::Initialise(const char* datFile)
 
 	currLevel = LEVEL_INDUSTRIAL;
 
-	PUSH_MEMID(MEMID_TEXTURES);
-	LoadGenericAndParticleTextures();
-	POP_MEMID();
+	LoadStartTextures();
 
 #ifdef GTA_PS2
 	CDma::SyncChannel(0, true);
