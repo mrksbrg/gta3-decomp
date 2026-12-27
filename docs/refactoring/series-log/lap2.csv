@@ -796,3 +796,4 @@ lap2-794,src/control/ReplayPeds.cpp,smell Overall Code Complexity,2026-12-27 10:
 lap2-795,src/core/PadEdit.cpp,smell Code Duplication,2026-12-27 10:15,c66f36f37d,9.38,2,2026-12-27 10:16,7948705cea,10.0,kept
 lap2-796,src/control/ReplayStart.cpp,smell the camera of a replay and its place are handed on as four arguments,2026-12-27 10:46,74a2b7d2d2,8.93,0,2026-12-27 10:48,c5e7812a2a,8.93,undone
 lap2-797,src/core/StreamingSectors.cpp,smell the point and the bounds of the streamed area are six arguments,2026-12-27 10:48,9cbf0d6e47,9.68,0,2026-12-27 10:48,e1ec639b86,9.68,undone
+lap2-798,src/control/ReplayStart.cpp,smell the camera of a replay and its place are handed on as four arguments,2026-12-27 10:49,04ead2cbc2,8.93,,,,,open
