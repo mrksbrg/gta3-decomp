@@ -126,39 +126,6 @@ AimAtWantedModel(CGarage *garage)
 	}
 }
 
-static void
-TakeModel(CGarage *garage)
-{
-	if (garage->m_pTarget) {
-		DestroyVehicleAndDriverAndPassengers(garage->m_pTarget);
-		garage->m_pTarget = nil;
-		ReleasePlayer();
-		int16 reward;
-		switch (garage->m_nTargetModelIndex) {
-		case MI_POLICE:
-			reward = REWARD_FOR_FIRST_POLICE_CAR * (MAX_POLICE_CARS_TO_COLLECT - CGarages::PoliceCarsCollected++) / MAX_POLICE_CARS_TO_COLLECT;
-			break;
-		case MI_SECURICA:
-			reward = REWARD_FOR_FIRST_BANK_VAN * (MAX_BANK_VANS_TO_COLLECT - CGarages::BankVansCollected++) / MAX_BANK_VANS_TO_COLLECT;
-			break;
-#ifdef FIX_BUGS // not possible though
-		default:
-			reward = 0;
-			break;
-#endif
-		}
-		if (reward > 0) {
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += reward;
-			CGarages::TriggerMessage("GA_10", reward, 4000, -1); // Nice one. Here's your $~1~
-			DMAudio.PlayFrontEndSound(SOUND_GARAGE_VEHICLE_ACCEPTED, 1);
-		}
-		else {
-			CGarages::TriggerMessage("GA_11", -1, 4000, -1); // We got these wheels already. It's worthless to us!
-			DMAudio.PlayFrontEndSound(SOUND_GARAGE_VEHICLE_DECLINED, 1);
-		}
-	}
-}
-
 void CGarage::UpdateGarageForOneModel()
 {
 	switch (m_eGarageState) {
@@ -183,7 +150,34 @@ void CGarage::UpdateGarageForOneModel()
 		if (m_fDoorPos == 0.0f) {
 			m_eGarageState = GS_FULLYCLOSED;
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-			TakeModel(this);
+			if (m_pTarget) {
+				DestroyVehicleAndDriverAndPassengers(m_pTarget);
+				m_pTarget = nil;
+				ReleasePlayer();
+				int16 reward;
+				switch (m_nTargetModelIndex) {
+				case MI_POLICE:
+					reward = REWARD_FOR_FIRST_POLICE_CAR * (MAX_POLICE_CARS_TO_COLLECT - CGarages::PoliceCarsCollected++) / MAX_POLICE_CARS_TO_COLLECT;
+					break;
+				case MI_SECURICA:
+					reward = REWARD_FOR_FIRST_BANK_VAN * (MAX_BANK_VANS_TO_COLLECT - CGarages::BankVansCollected++) / MAX_BANK_VANS_TO_COLLECT;
+					break;
+#ifdef FIX_BUGS // not possible though
+				default:
+					reward = 0;
+					break;
+#endif
+				}
+				if (reward > 0) {
+					CWorld::Players[CWorld::PlayerInFocus].m_nMoney += reward;
+					CGarages::TriggerMessage("GA_10", reward, 4000, -1); // Nice one. Here's your $~1~
+					DMAudio.PlayFrontEndSound(SOUND_GARAGE_VEHICLE_ACCEPTED, 1);
+				}
+				else {
+					CGarages::TriggerMessage("GA_11", -1, 4000, -1); // We got these wheels already. It's worthless to us!
+					DMAudio.PlayFrontEndSound(SOUND_GARAGE_VEHICLE_DECLINED, 1);
+				}
+			}
 		}
 		UpdateDoorsHeight();
 		break;
