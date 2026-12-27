@@ -129,6 +129,31 @@ void CControllerConfigManager::SaveSettings(int32 file)
 	}
 }
 
+#ifdef BIND_VEHICLE_FIREWEAPON
+static void
+CheckForOldSettingsFile(int32 file, bool &skipVehicleFireWeapon)
+{
+	// HACK!
+	// All of this is hacky as fuck.
+	// We are checking the file size to read the .set file correctly.
+	// But because .set file is opened in text mode we have to read
+	// the WHOLE file to get the size we should be working with.
+	// Joy, ain't it?
+	char tempBuf[0x1000];
+	size_t fileSize = 0, blockSize;
+	do
+	{
+		blockSize = CFileMgr::Read(file, tempBuf, sizeof(tempBuf));
+		fileSize += blockSize;
+	} while (blockSize == sizeof(tempBuf));
+
+	CFileMgr::Seek(file, 0, 0);
+
+	if (fileSize == 0x671)
+		skipVehicleFireWeapon = true;
+}
+#endif
+
 void CControllerConfigManager::LoadSettings(int32 file)
 {
 	bool bValid = true;
@@ -148,24 +173,7 @@ void CControllerConfigManager::LoadSettings(int32 file)
 			CFileMgr::Seek(file, 0, 0);
 			
 #ifdef BIND_VEHICLE_FIREWEAPON
-			// HACK!
-			// All of this is hacky as fuck.
-			// We are checking the file size to read the .set file correctly.
-			// But because .set file is opened in text mode we have to read
-			// the WHOLE file to get the size we should be working with.
-			// Joy, ain't it?
-			char tempBuf[0x1000];
-			size_t fileSize = 0, blockSize;
-			do
-			{
-				blockSize = CFileMgr::Read(file, tempBuf, sizeof(tempBuf));
-				fileSize += blockSize;
-			} while (blockSize == sizeof(tempBuf));
-
-			CFileMgr::Seek(file, 0, 0);
-
-			if (fileSize == 0x671)
-				skipVehicleFireWeapon = true;
+			CheckForOldSettingsFile(file, skipVehicleFireWeapon);
 #endif
 		}
 	}
