@@ -43,6 +43,20 @@ ChangeSpeedOfEditor(float &Speed)
 #endif
 
 #ifdef GTA_SCENE_EDIT
+static void
+BringPlayerToEditorCam(CCam *cam)
+{
+	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
+		if(FindPlayerVehicle())
+			FindPlayerVehicle()->Teleport(cam->Source);
+		else
+			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(cam->Source);
+			
+	}
+}
+#endif
+
+#ifdef GTA_SCENE_EDIT
 void
 CCam::Process_Editor(const CVector&, float, float, float)
 {
@@ -74,13 +88,7 @@ CCam::Process_Editor(const CVector&, float, float, float)
 	if(Source.z < -450.0f)
 		Source.z = -450.0f;
 
-	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
-		if(FindPlayerVehicle())
-			FindPlayerVehicle()->Teleport(Source);
-		else
-			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
-			
-	}
+	BringPlayerToEditorCam(this);
 
 	// stay inside sectors
 	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
