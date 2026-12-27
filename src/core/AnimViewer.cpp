@@ -357,6 +357,33 @@ SwitchModelOrUpdateWorld(int &modelId, int nextModelId)
 	UpdateWorld();
 }
 
+static void
+CreateTarget(CBaseModelInfo *modelInfo, int modelId)
+{
+	if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
+
+		CVehicleModelInfo* veh = (CVehicleModelInfo*)modelInfo;
+		if (veh->m_vehicleType == VEHICLE_TYPE_CAR) {
+			CAnimViewer::pTarget = new CAutomobile(modelId, RANDOM_VEHICLE);
+		} else if (veh->m_vehicleType == VEHICLE_TYPE_BOAT) {
+			CAnimViewer::pTarget = new CBoat(modelId, RANDOM_VEHICLE);
+		} else {
+			CAnimViewer::pTarget = new CObject(modelId, true);
+			SetDefaultColModel(modelInfo);
+		}
+		CAnimViewer::pTarget->SetStatus(STATUS_ABANDONED);
+	} else if (modelInfo->GetModelType() == MITYPE_PED) {
+		CAnimViewer::pTarget = new CPed(PEDTYPE_CIVMALE);
+		CAnimViewer::pTarget->SetModelIndex(modelId);
+	} else {
+		CAnimViewer::pTarget = new CObject(modelId, true);
+		PrepareObject(modelInfo);
+	}
+	CAnimViewer::pTarget->SetPosition(0.0f, 0.0f, 0.0f);
+	CWorld::Add(CAnimViewer::pTarget);
+	TheCamera.TakeControl(CAnimViewer::pTarget, CCam::MODE_MODELVIEW, JUMP_CUT, CAMCONTROL_SCRIPT);
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -389,29 +416,7 @@ CAnimViewer::Update(void)
 	if (CStreaming::HasModelLoaded(modelId)) {
 
 		if (!pTarget) {
-
-			if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
-
-				CVehicleModelInfo* veh = (CVehicleModelInfo*)modelInfo;
-				if (veh->m_vehicleType == VEHICLE_TYPE_CAR) {
-					pTarget = new CAutomobile(modelId, RANDOM_VEHICLE);
-				} else if (veh->m_vehicleType == VEHICLE_TYPE_BOAT) {
-					pTarget = new CBoat(modelId, RANDOM_VEHICLE);
-				} else {
-					pTarget = new CObject(modelId, true);
-					SetDefaultColModel(modelInfo);
-				}
-				pTarget->SetStatus(STATUS_ABANDONED);
-			} else if (modelInfo->GetModelType() == MITYPE_PED) {
-				pTarget = new CPed(PEDTYPE_CIVMALE);
-				pTarget->SetModelIndex(modelId);
-			} else {
-				pTarget = new CObject(modelId, true);
-				PrepareObject(modelInfo);
-			}
-			pTarget->SetPosition(0.0f, 0.0f, 0.0f);
-			CWorld::Add(pTarget);
-			TheCamera.TakeControl(pTarget, CCam::MODE_MODELVIEW, JUMP_CUT, CAMCONTROL_SCRIPT);
+			CreateTarget(modelInfo, modelId);
 		}
 		StopTarget();
 #ifdef FIX_BUGS
