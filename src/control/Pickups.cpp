@@ -1329,6 +1329,26 @@ CPacManPickups::Update()
 	}
 }
 
+static CObject *
+CreateBullion(const CVector &pos)
+{
+	CObject *obj = new CObject(MI_BULLION, true);
+	if (obj != nil) {
+		obj->ObjectCreatedBy = MISSION_OBJECT;
+		obj->SetPosition(pos);
+		obj->SetOrientation(0.0f, 0.0f, -HALFPI);
+		obj->GetMatrix().UpdateRW();
+		obj->UpdateRwFrame();
+
+		obj->bAffectedByGravity = false;
+		obj->bExplosionProof = true;
+		obj->bUsesCollision = false;
+		obj->bIsPickup = false;
+		CWorld::Add(obj);
+	}
+	return obj;
+}
+
 void
 CPacManPickups::GeneratePMPickUps(CVector pos, float scrambleMult, int16 count, uint8 type)
 {
@@ -1350,20 +1370,7 @@ CPacManPickups::GeneratePMPickUps(CVector pos, float scrambleMult, int16 count, 
 				newPos.z = 0.7f + colPoint.point.z;
 				aPMPickUps[i].m_eType = type;
 				aPMPickUps[i].m_vecPosn = newPos;
-				CObject *obj = new CObject(MI_BULLION, true);
-				if (obj != nil) {
-					obj->ObjectCreatedBy = MISSION_OBJECT;
-					obj->SetPosition(aPMPickUps[i].m_vecPosn);
-					obj->SetOrientation(0.0f, 0.0f, -HALFPI);
-					obj->GetMatrix().UpdateRW();
-					obj->UpdateRwFrame();
-
-					obj->bAffectedByGravity = false;
-					obj->bExplosionProof = true;
-					obj->bUsesCollision = false;
-					obj->bIsPickup = false;
-					CWorld::Add(obj);
-				}
+				CObject *obj = CreateBullion(aPMPickUps[i].m_vecPosn);
 				aPMPickUps[i].m_pObject = obj;
 				bPickupCreated = true;
 			}
