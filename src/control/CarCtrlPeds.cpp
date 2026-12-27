@@ -195,7 +195,7 @@ FindSideLength(CVehicle* pVehicle)
 	return sideLength;
 }
 
-void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, const CScannedArea &area, const CSpeedToLower &speed)
+void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
 	float frontSafe = frontOffset + SAFE_DISTANCE_TO_PED;
@@ -205,7 +205,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, c
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector vecPedPos = pPed->GetPosition();
-		if (IsOutsideArea(vecPedPos, area.x_inf, area.y_inf, area.x_sup, area.y_sup) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
+		if (IsOutsideArea(vecPedPos, x_inf, y_inf, x_sup, y_sup) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
 			continue;
 		CVector vecToPed = vecPedPos - pVehicle->GetPosition();
 		float dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
@@ -226,6 +226,6 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, c
 			MakePedReactToCar(pPed, pVehicle, { dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond }, { sideLength, sidewaysDistance, frontSafe });
 		}
 		/* Ped stuff done. Now vehicle stuff. */
-		BrakeForPedAhead(pVehicle, distanceUntilHit, speed.pSpeed, speed.curSpeed);
+		BrakeForPedAhead(pVehicle, distanceUntilHit, pSpeed, curSpeed);
 	}
 }

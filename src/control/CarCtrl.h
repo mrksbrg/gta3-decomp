@@ -22,22 +22,6 @@ enum{
 #define FIX_PATHFIND_BUG
 #endif
 
-struct CScannedArea
-{
-	float x_inf;
-	float y_inf;
-	float x_sup;
-	float y_sup;
-};
-
-struct CSpeedToLower
-{
-	float* pSpeed;
-	float curSpeed;
-
-	CSpeedToLower(float* pSpeed_, float curSpeed_) : pSpeed(pSpeed_), curSpeed(curSpeed_) {}
-};
-
 class CCarCtrl
 {
 public:
@@ -88,7 +72,7 @@ public:
 	static void DragCarToPoint(CVehicle*, CVector*);
 	static float FindMaximumSpeedForThisCarInTraffic(CVehicle*);
 	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
-	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, const CScannedArea&, const CSpeedToLower&);
+	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
 	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
 	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);
 	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
