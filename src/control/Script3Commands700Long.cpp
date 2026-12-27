@@ -108,6 +108,27 @@ SendCarToExactPlace(CVehicle *pVehicle, CVector pos)
 	pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 }
 
+static int
+FindRandomPedInZone(CRunningScript *script, CZone* pZone)
+{
+	int ped_handle = -1;
+	CVector pos = FindPlayerCoors();
+	int i = CPools::GetPedPool()->GetSize();
+	while (--i && ped_handle == -1) {
+		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
+		if (!pPed)
+			continue;
+		if (!IsRandomPedFree(script, pPed))
+			continue;
+		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
+			continue;
+		if (IsPedAtOtherHeight(pPed, pos))
+			continue;
+		ped_handle = TakePedForMission(script, pPed);
+	}
+	return ped_handle;
+}
+
 int8 CRunningScript::GetRandomCharInZone()
 {
 	char zone[KEY_LENGTH_IN_SCRIPT];
@@ -116,21 +137,7 @@ int8 CRunningScript::GetRandomCharInZone()
 	if (nZone != -1)
 		m_nIp += KEY_LENGTH_IN_SCRIPT;
 	CZone* pZone = CTheZones::GetZone(nZone);
-	int ped_handle = -1;
-	CVector pos = FindPlayerCoors();
-	int i = CPools::GetPedPool()->GetSize();
-	while (--i && ped_handle == -1) {
-		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (!IsRandomPedFree(this, pPed))
-			continue;
-		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
-			continue;
-		if (IsPedAtOtherHeight(pPed, pos))
-			continue;
-		ped_handle = TakePedForMission(this, pPed);
-	}
+	int ped_handle = FindRandomPedInZone(this, pZone);
 	ScriptParams[0] = ped_handle;
 	StoreParameters(&m_nIp, 1);
 	return 0;
