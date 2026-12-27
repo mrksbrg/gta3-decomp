@@ -150,3 +150,4 @@ src/core/CamDebugView.cpp,src/core/CamDebug.cpp,27586672dc
 src/core/ControllerKeyJustDown.cpp,src/core/ControllerKeys.cpp,3789420a00
 src/core/WantedReport.cpp,src/core/WantedCrimes.cpp,32e7032aed
 src/audio/AudioLogicGarageDoors.cpp,src/audio/AudioLogicGarages.cpp,0c4c528685
+src/collision/CollisionTestLineTriangle.cpp,src/collision/CollisionTestLine.cpp,8c5a02af3b
