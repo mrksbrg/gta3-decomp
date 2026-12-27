@@ -740,4 +740,4 @@ lap2-738,src/control/Script3Places.cpp,smell commands for places repeat the same
 lap2-739,src/control/Script3Peds.cpp,smell commands for the player and for other peds repeat the same lines,2026-12-27 04:10,48edec66eb,8.03,4,2026-12-27 04:15,87bfa19b27,9.38,kept
 lap2-740,src/control/Script4Objects.cpp,"smell CRunningScript::SlideObject repeats the same decision for x, y and z",2026-12-27 04:15,efe278074a,8.74,1,2026-12-27 04:17,0424de80e4,8.79,kept
 lap2-741,src/weapons/ExplosionAdd.cpp,smell CExplosion::AddExplosion sets up every kind of explosion itself,2026-12-27 04:17,3c69d158a7,9.05,1,2026-12-27 04:21,438387b0cb,9.05,undone
-lap2-742,src/core/StreamingDelete.cpp,smell CStreaming::DeleteRwObjectsBehindCamera and DeleteFarAwayRwObjects hold deep loops over sectors,2026-12-27 04:21,0ed4358a66,6.82,,,,,open
+lap2-742,src/core/StreamingDelete.cpp,smell CStreaming::DeleteRwObjectsBehindCamera and DeleteFarAwayRwObjects hold deep loops over sectors,2026-12-27 04:21,0ed4358a66,6.82,9,2026-12-27 04:26,8e119634ac,7.55,kept
