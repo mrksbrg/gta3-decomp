@@ -478,32 +478,6 @@ AddMissionMenu(void)
 }
 #endif
 
-static void
-AddDebugMenu(void)
-{
-#ifdef DRAW_GAME_VERSION_TEXT
-	DebugMenuAddVarBool8("Debug", "Version Text", &gbDrawVersionText, nil);
-#endif
-	DebugMenuAddVarBool8("Debug", "Show DebugStuffInRelease", &gbDebugStuffInRelease, nil);
-#ifdef TIMEBARS
-	DebugMenuAddVarBool8("Debug", "Show Timebars", &gbShowTimebars, nil);
-#endif
-#ifndef FINAL
-	DebugMenuAddVarBool8("Debug", "Use debug render groups", &bDebugRenderGroups, nil);
-	DebugMenuAddVarBool8("Debug", "Print Memory Usage", &gbPrintMemoryUsage, nil);
-#ifdef USE_CUSTOM_ALLOCATOR
-	DebugMenuAddCmd("Debug", "Parse Heap", ParseHeap);
-#endif
-#endif
-	DebugMenuAddVarBool8("Debug", "Show cullzone debug stuff", &gbShowCullZoneDebugStuff, nil);
-	DebugMenuAddVarBool8("Debug", "Disable zone cull", &gbDisableZoneCull, nil);
-
-	DebugMenuAddVarBool8("Debug", "pad 1 -> pad 2", &CPad::m_bMapPadOneToPadTwo, nil);
-#ifdef GTA_SCENE_EDIT
-	DebugMenuAddVarBool8("Debug", "Edit on", &CSceneEdit::m_bEditOn, nil);
-#endif
-}
-
 void
 DebugMenuPopulate(void)
 {
@@ -539,7 +513,27 @@ DebugMenuPopulate(void)
 		AddDebugRenderMenu();
 
 		
-		AddDebugMenu();
+#ifdef DRAW_GAME_VERSION_TEXT
+		DebugMenuAddVarBool8("Debug", "Version Text", &gbDrawVersionText, nil);
+#endif
+		DebugMenuAddVarBool8("Debug", "Show DebugStuffInRelease", &gbDebugStuffInRelease, nil);
+#ifdef TIMEBARS
+		DebugMenuAddVarBool8("Debug", "Show Timebars", &gbShowTimebars, nil);
+#endif
+#ifndef FINAL
+		DebugMenuAddVarBool8("Debug", "Use debug render groups", &bDebugRenderGroups, nil);
+		DebugMenuAddVarBool8("Debug", "Print Memory Usage", &gbPrintMemoryUsage, nil);
+#ifdef USE_CUSTOM_ALLOCATOR
+		DebugMenuAddCmd("Debug", "Parse Heap", ParseHeap);
+#endif
+#endif
+		DebugMenuAddVarBool8("Debug", "Show cullzone debug stuff", &gbShowCullZoneDebugStuff, nil);
+		DebugMenuAddVarBool8("Debug", "Disable zone cull", &gbDisableZoneCull, nil);
+
+		DebugMenuAddVarBool8("Debug", "pad 1 -> pad 2", &CPad::m_bMapPadOneToPadTwo, nil);
+#ifdef GTA_SCENE_EDIT
+		DebugMenuAddVarBool8("Debug", "Edit on", &CSceneEdit::m_bEditOn, nil);
+#endif
 		//DebugMenuAddCmd("Debug", "Start Credits", CCredits::Start);
 		//DebugMenuAddCmd("Debug", "Stop Credits", CCredits::Stop);
 
