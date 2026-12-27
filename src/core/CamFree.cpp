@@ -919,6 +919,19 @@ FindAlphaOffsetOfZoom(CVehicle *car, bool isHeli, uint8 alphaArrPos, float &zoom
 	}
 }
 
+static void
+RaiseCarCamInPlaces(CCam *cam, uint8 camSetArrPos)
+{
+	if (camSetArrPos == 5 && cam->Source.z < 1.0f) // RC Bandit and Baron
+		cam->Source.z = 1.0f;
+
+	// Obviously some specific place in LC
+	if (cam->Source.x > 11.0f && cam->Source.x < 91.0f) {
+		if (cam->Source.y > -680.0f && cam->Source.y < -600.0f && cam->Source.z < 24.4f)
+			cam->Source.z = 24.4f;
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1210,14 +1223,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// ------- LCS specific part starts
 
-	if (camSetArrPos == 5 && Source.z < 1.0f) // RC Bandit and Baron
-		Source.z = 1.0f;
-
-	// Obviously some specific place in LC
-	if (Source.x > 11.0f && Source.x < 91.0f) {
-		if (Source.y > -680.0f && Source.y < -600.0f && Source.z < 24.4f)
-			Source.z = 24.4f;
-	}
+	RaiseCarCamInPlaces(this, camSetArrPos);
 
 	SetFrontAndTurret(this, CameraTarget, TargetCoors, car);
 }
