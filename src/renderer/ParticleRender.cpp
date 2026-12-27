@@ -88,7 +88,7 @@ RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVe
 }
 
 static void
-RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, const CVector2D &size)
 {
 	CVector vecPrevPos = particle->m_vecPosition - particle->m_vecVelocity;
 	float fRotation;
@@ -115,8 +115,8 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 	}
 	
 	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-			particle->m_fSize * w,
-			particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
+			particle->m_fSize * size.x,
+			particle->m_fSize * size.y + fTrailLength * psystem->m_fTrailLengthMultiplier,
 			particle->m_Color.red,
 			particle->m_Color.green,
 			particle->m_Color.blue,
@@ -163,7 +163,7 @@ RenderParticle(int32 i, CParticle *particle, tParticleSystemData *psystem, CVect
 	}
 	else if ( psystem->Flags & SPEED_TRAIL )
 	{
-		RenderParticleSpeedTrail(particle, psystem, coors, w, h);
+		RenderParticleSpeedTrail(particle, psystem, coors, CVector2D(w, h));
 	}
 	else if ( psystem->Flags & VERT_TRAIL )
 	{
