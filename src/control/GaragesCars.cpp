@@ -415,24 +415,6 @@ CloseRoundKeptCar(CGarage *garage)
 	}
 }
 
-static void
-FinishKeepingCar(CGarage *garage)
-{
-	DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-	if (garage->m_bClosingWithoutTargetCar)
-		garage->m_eGarageState = GS_FULLYCLOSED;
-	else {
-		if (garage->m_pTarget) {
-			garage->m_eGarageState = GS_CLOSEDCONTAINSCAR;
-			garage->m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_PROCESS_KEEPCAR_GARAGE;
-			garage->m_pTarget = nil;
-		}
-		else
-			garage->m_eGarageState = GS_FULLYCLOSED;
-		ReleasePlayer();
-	}
-}
-
 void CGarage::UpdateGarageThatKeepsCar()
 {
 	switch (m_eGarageState) {
@@ -442,7 +424,19 @@ void CGarage::UpdateGarageThatKeepsCar()
 	case GS_CLOSING:
 		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
 		if (m_fDoorPos == 0.0f) {
-			FinishKeepingCar(this);
+			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
+			if (m_bClosingWithoutTargetCar)
+				m_eGarageState = GS_FULLYCLOSED;
+			else {
+				if (m_pTarget) {
+					m_eGarageState = GS_CLOSEDCONTAINSCAR;
+					m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_PROCESS_KEEPCAR_GARAGE;
+					m_pTarget = nil;
+				}
+				else
+					m_eGarageState = GS_FULLYCLOSED;
+				ReleasePlayer();
+			}
 		}
 		UpdateDoorsHeight();
 		break;
