@@ -174,6 +174,54 @@ int8 CRunningScript::CreateChar()
 	return 0;
 }
 
+int8 CRunningScript::SetCharCoordinates(int32 command)
+{
+	CollectParameters(&m_nIp, 4);
+	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(ped);
+	CVehicle* vehicle;
+	vehicle = FindVehicleOfPed(ped);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	/* The following block was once again written
+	 * by someone not familiar with virtual functions.
+	 * It doesn't require any ifs at all.
+	 * To keep as close to original as possible, I'll keep it.
+	 * Maybe there was more commented out/debug
+	 * stuff, but I doubt it.
+	 */
+	if (!vehicle) {
+		pos.z += ped->GetDistanceFromCentreOfMassToBaseOfModel();
+		ped->Teleport(pos);
+		CTheScripts::ClearSpaceForMissionEntity(pos, ped);
+	}
+	else if (vehicle->IsBoat()) {
+		pos.z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+		vehicle->Teleport(pos);
+		CTheScripts::ClearSpaceForMissionEntity(pos, vehicle);
+	}
+	else {
+		pos.z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+		vehicle->Teleport(pos);
+		CTheScripts::ClearSpaceForMissionEntity(pos, vehicle);
+	}
+	/* Short version of this command.
+	 *
+	 * CollectParameters(&m_nIp, 4);
+	 * CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	 * script_assert(ped);
+	 * CEntity* entityToMove = ped->bInVehicle ? ped->m_pMyVehicle : ped;
+	 * CVector pos = *(CVector*)&ScriptParams[1];
+	 * if (pos.z <= MAP_Z_LOW_LIMIT)
+	 *	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	 * pos.z += entityToMove->GetDistanceFromCentreOfMassToBaseOfModel();
+	 * entityToMove->Teleport(pos);
+	 * CTheScripts::ClearSpaceForMissionEntity(pos, entityToMove);
+	 *
+	 */
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -546,52 +594,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 4);
-		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(ped);
-		CVehicle* vehicle;
-		vehicle = FindVehicleOfPed(ped);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		/* The following block was once again written
-		 * by someone not familiar with virtual functions.
-		 * It doesn't require any ifs at all.
-		 * To keep as close to original as possible, I'll keep it.
-		 * Maybe there was more commented out/debug
-		 * stuff, but I doubt it.
-		 */
-		if (!vehicle) {
-			pos.z += ped->GetDistanceFromCentreOfMassToBaseOfModel();
-			ped->Teleport(pos);
-			CTheScripts::ClearSpaceForMissionEntity(pos, ped);
-		}
-		else if (vehicle->IsBoat()) {
-			pos.z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-			vehicle->Teleport(pos);
-			CTheScripts::ClearSpaceForMissionEntity(pos, vehicle);
-		}
-		else {
-			pos.z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-			vehicle->Teleport(pos);
-			CTheScripts::ClearSpaceForMissionEntity(pos, vehicle);
-		}
-		/* Short version of this command.
-		 *
-		 * CollectParameters(&m_nIp, 4);
-		 * CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		 * script_assert(ped);
-		 * CEntity* entityToMove = ped->bInVehicle ? ped->m_pMyVehicle : ped;
-		 * CVector pos = *(CVector*)&ScriptParams[1];
-		 * if (pos.z <= MAP_Z_LOW_LIMIT)
-		 *	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		 * pos.z += entityToMove->GetDistanceFromCentreOfMassToBaseOfModel();
-		 * entityToMove->Teleport(pos);
-		 * CTheScripts::ClearSpaceForMissionEntity(pos, entityToMove);
-		 *
-		 */
-		return 0;
-	}
+		return SetCharCoordinates(command);
 	case COMMAND_IS_CHAR_STILL_ALIVE:
 	{
 		CollectParameters(&m_nIp, 1);
