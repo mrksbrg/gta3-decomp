@@ -554,6 +554,18 @@ TakePlaceOfFarthestCop(CCopPed *cop, CCopPed *copFarthestToTarget, float copFart
 	}
 }
 
+static void
+FindFarthestCop(CWanted *wanted, int numCops, CCopPed *&copFarthestToTarget, float &copFarthestToTargetDist)
+{
+	for (int i = 0; i < numCops; i++) {
+		CCopPed *cop = wanted->m_pCops[i];
+		if (cop && cop->m_fDistanceToTarget > copFarthestToTargetDist) {
+			copFarthestToTargetDist = cop->m_fDistanceToTarget;
+			copFarthestToTarget = wanted->m_pCops[i];
+		}
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -583,13 +595,7 @@ CCopPed::CopAI(void)
 				int oldCopNum = wanted->m_CurrentCops;
 				int maxCops = wanted->m_MaxCops;
 				
-				for (int i = 0; i < Max(maxCops, oldCopNum); i++) {
-					CCopPed *cop = wanted->m_pCops[i];
-					if (cop && cop->m_fDistanceToTarget > copFarthestToTargetDist) {
-						copFarthestToTargetDist = cop->m_fDistanceToTarget;
-						copFarthestToTarget = wanted->m_pCops[i];
-					}
-				}
+				FindFarthestCop(wanted, Max(maxCops, oldCopNum), copFarthestToTarget, copFarthestToTargetDist);
 
 				if (m_bIsInPursuit) {
 					SendFarthestCopAway(this, copFarthestToTarget, copFarthestToTargetDist, oldCopNum > maxCops);
