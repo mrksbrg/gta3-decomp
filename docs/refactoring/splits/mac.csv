@@ -287,3 +287,4 @@ src/core/PadReadPS2.h,src/core/PadRead.cpp,635e35d204
 src/control/Script5CollectiveLocateCar.cpp,src/control/Script5CollectiveLocate.cpp,6c015c4dcb
 src/control/Script5CollectiveLocateChar.cpp,src/control/Script5CollectiveLocate.cpp,6c015c4dcb
 src/control/Script5CollectiveLocatePlayer.cpp,src/control/Script5CollectiveLocate.cpp,6c015c4dcb
+src/skel/realpath.cpp,src/skel/casepath.cpp,7e02e9ca68
