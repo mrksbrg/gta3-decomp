@@ -325,3 +325,5 @@ src/text/MessageInsertKeys.cpp,src/text/MessageInsert.cpp,642bc72c16
 src/vehicles/CraneMilitaryCars.cpp,src/vehicles/CraneMilitary.cpp,49d7fbf424
 src/vehicles/CarUpdatePhysics.cpp,src/vehicles/CarUpdate.cpp,79c163d808
 src/vehicles/CarUpdatePhysics.h,src/vehicles/CarUpdate.cpp,79c163d808
+src/vehicles/CarUpdateFlying.cpp,src/vehicles/CarUpdatePhysics.cpp,ad8224ebb0
+src/vehicles/CarUpdateFlying.h,src/vehicles/CarUpdatePhysics.cpp,ad8224ebb0

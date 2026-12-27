@@ -25,9 +25,7 @@
 #include "CarUpdateHelpers.h"
 #include "CarUpdateParts.h"
 #include "CarUpdatePhysics.h"
-
-// defined in Automobile.cpp
-extern bool bAllCarCheat;
+#include "CarUpdateFlying.h"
 
 #pragma optimize("", off) // that's what R* did
 
@@ -96,33 +94,6 @@ FindContactSpeeds(CAutomobile *car, CVector *contactPoints, CVector *contactSpee
 			// this shouldn't be reset because we still need it below
 			car->m_aGroundPhysical[i] = nil;
 #endif
-		}
-	}
-}
-
-static void
-ControlFlying(CAutomobile *car)
-{
-	if(car->GetStatus() != STATUS_PLAYER && car->GetStatus() != STATUS_PLAYER_REMOTE && car->GetStatus() != STATUS_PHYSICS){
-		if(car->GetModelIndex() == MI_MIAMI_RCRAIDER || car->GetModelIndex() == MI_MIAMI_SPARROW)
-			car->m_aWheelSpeed[0] = Max(car->m_aWheelSpeed[0]-0.0005f, 0.0f);
-	}else if(IsFlyingDodo(car)){
-#ifdef ALT_DODO_CHEAT
-		if (car->bAltDodoCheat)
-			car->FlyingControl(FLIGHT_MODEL_SEAPLANE);
-		else
-#endif
-			car->FlyingControl(FLIGHT_MODEL_DODO);
-	}else if(car->GetModelIndex() == MI_MIAMI_RCBARON){
-		car->FlyingControl(FLIGHT_MODEL_RCPLANE);
-	}else if(IsControlledAsHelicopter(car)){
-#ifdef ALLCARSHELI_CHEAT
-		if (bAllCarCheat)
-			car->FlyingControl(FLIGHT_MODEL_HELI);
-		else
-#endif
-		{
-			SpinRotorAndFly(car);
 		}
 	}
 }
