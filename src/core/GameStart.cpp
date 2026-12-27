@@ -325,20 +325,6 @@ LoadLevels(const char *datFile)
 #endif
 
 static void
-StartScripts(void)
-{
-	LoadingScreen("Loading the Game", "Start script", nil);
-#ifdef PS2_MENU
-	if ( !TheMemoryCard.m_bWantToLoad )
-#endif
-	{
-		CTheScripts::StartTestScript();
-		CTheScripts::Process();
-		TheCamera.Process();
-	}
-}
-
-static void
 InitPedsAndEvents(void)
 {
 	CPed::Initialise();
@@ -523,7 +509,15 @@ bool CGame::Initialise(const char* datFile)
 #endif
 	InitTrainsPlanesAndReplays();
 
-	StartScripts();
+	LoadingScreen("Loading the Game", "Start script", nil);
+#ifdef PS2_MENU
+	if ( !TheMemoryCard.m_bWantToLoad )
+#endif
+	{
+		CTheScripts::StartTestScript();
+		CTheScripts::Process();
+		TheCamera.Process();
+	}
 
 	InitScene();
 	return true;
