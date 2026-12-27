@@ -181,3 +181,5 @@ src/renderer/WaterLevelVisibility.cpp,src/renderer/WaterLevel.cpp,4ab03e8ab0
 src/control/GaragesTouch.cpp,src/control/GaragesTest.cpp,08398011f4
 src/control/TrafficLightsStop.cpp,src/control/TrafficLights.cpp,21bd7d95be
 src/core/WorldFindColliding.cpp,src/core/WorldFind.cpp,78093fcd6c
+src/control/Script5AngledAreaChecks.cpp,src/control/Script5AreaChecks.cpp,20d8cb3d86
+src/control/Script5AreaCharChecks.cpp,src/control/Script5AreaChecks.cpp,20d8cb3d86
