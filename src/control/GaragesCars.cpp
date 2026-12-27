@@ -218,6 +218,23 @@ AimAtCarForCraig(CGarage *garage)
 	}
 }
 
+static void
+AnswerPlayerWithCar(CGarage *garage)
+{
+	if (garage->DoesCraigNeedThisCar(FindPlayerVehicle()->GetModelIndex())) {
+		if (FindPlayerVehicle()->VehicleCreatedBy == MISSION_VEHICLE)
+			CGarages::TriggerMessage("GA_1A", -1, 5000, -1); // Come back when you're not so busy...
+		else
+			garage->m_eGarageState = GS_OPENING;
+	}
+	else {
+		if (garage->HasCraigCollectedThisCar(FindPlayerVehicle()->GetModelIndex()))
+			CGarages::TriggerMessage("GA_20", -1, 5000, -1); // We got more of these than we can shift. Sorry man, no deal.
+		else if (FindPlayerSpeed().Magnitude() < MAX_SPEED_TO_SHOW_COLLECTED_MESSAGE)
+			CGarages::TriggerMessage("GA_19", -1, 5000, -1); // We're not interested in that model.
+	}
+}
+
 void CGarage::UpdateGarageForCarList()
 {
 	switch (m_eGarageState) {
@@ -267,18 +284,7 @@ void CGarage::UpdateGarageForCarList()
 				FindPlayerVehicle()->GetPosition().x,
 				FindPlayerVehicle()->GetPosition().y
 				) < SQR(DISTANCE_TO_ACTIVATE_GARAGE)) {
-			if (DoesCraigNeedThisCar(FindPlayerVehicle()->GetModelIndex())) {
-				if (FindPlayerVehicle()->VehicleCreatedBy == MISSION_VEHICLE)
-					CGarages::TriggerMessage("GA_1A", -1, 5000, -1); // Come back when you're not so busy...
-				else
-					m_eGarageState = GS_OPENING;
-			}
-			else {
-				if (HasCraigCollectedThisCar(FindPlayerVehicle()->GetModelIndex()))
-					CGarages::TriggerMessage("GA_20", -1, 5000, -1); // We got more of these than we can shift. Sorry man, no deal.
-				else if (FindPlayerSpeed().Magnitude() < MAX_SPEED_TO_SHOW_COLLECTED_MESSAGE)
-					CGarages::TriggerMessage("GA_19", -1, 5000, -1); // We're not interested in that model.
-			}
+			AnswerPlayerWithCar(this);
 		}
 		m_pTarget = nil;
 		break;
