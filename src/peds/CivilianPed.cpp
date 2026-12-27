@@ -219,6 +219,12 @@ ReactToDeadPed(CCivilianPed *civilian)
 	}
 }
 
+static bool
+DaresToFight(CCivilianPed *civilian, CPed *threatPed)
+{
+	return civilian->m_pedStats->m_fear <= 100 - threatPed->m_pedStats->m_temper && threatPed->m_nPedType != PEDTYPE_COP;
+}
+
 static void
 ReactToOtherThreat(CCivilianPed *civilian)
 {
@@ -228,7 +234,7 @@ ReactToOtherThreat(CCivilianPed *civilian)
 #endif
 	if (civilian->m_threatEntity && civilian->m_threatEntity->IsPed()) {
 		CPed *threatPed = (CPed*)civilian->m_threatEntity;
-		if (civilian->m_pedStats->m_fear <= 100 - threatPed->m_pedStats->m_temper && threatPed->m_nPedType != PEDTYPE_COP) {
+		if (DaresToFight(civilian, threatPed)) {
 			if (threatPed->GetWeapon(civilian->m_currentWeapon).IsTypeMelee() || !civilian->GetWeapon()->IsTypeMelee()) {
 				if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0) {
 					if (civilian->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || civilian->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
