@@ -104,6 +104,26 @@ FindBetaOfDirection(const CVector &dir)
 		return CGeneral::GetATanOfXY(dir.x, dir.y);
 }
 
+static void
+StopFinishedTransition(CCamera *camera)
+{
+	if(camera->m_uiTransitionState != 0){
+#ifdef PS2_CAM_TRANSITION
+		if(!camera->m_bWaitForInterpolToFinish){
+			camera->Cams[(camera->ActiveCam+1)%2].Process();
+			camera->Cams[(camera->ActiveCam+1)%2].ProcessSpecialHeightRoutines();
+		}
+#else
+		// done in CamControl on PS2 it seems
+		if(CTimer::GetTimeInMilliseconds() > camera->m_uiTransitionDuration+camera->m_uiTimeTransitionStart){
+			camera->m_uiTransitionState = 0;
+			camera->m_vecDoingSpecialInterPolation = false;
+			camera->m_bWaitForInterpolToFinish = false;
+		}
+#endif
+	}
+}
+
 void
 CCamera::Process(void)
 {
@@ -153,21 +173,7 @@ CCamera::Process(void)
 
 
 	// Stop transition when it's done
-	if(m_uiTransitionState != 0){
-#ifdef PS2_CAM_TRANSITION
-		if(!m_bWaitForInterpolToFinish){
-			Cams[(ActiveCam+1)%2].Process();
-			Cams[(ActiveCam+1)%2].ProcessSpecialHeightRoutines();
-		}
-#else
-		// done in CamControl on PS2 it seems
-		if(CTimer::GetTimeInMilliseconds() > m_uiTransitionDuration+m_uiTimeTransitionStart){
-			m_uiTransitionState = 0;
-			m_vecDoingSpecialInterPolation = false;
-			m_bWaitForInterpolToFinish = false;
-		}
-#endif
-	}
+	StopFinishedTransition(this);
 
 	if(m_bUseNearClipScript)
 		RwCameraSetNearClipPlane(Scene.camera, m_fNearClipScript);
