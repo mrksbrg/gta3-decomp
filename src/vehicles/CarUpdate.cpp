@@ -130,6 +130,24 @@ SetSpringOfDamagedWheel(CAutomobile *car, int i, float fwdSpeed)
 	}
 }
 
+static void
+ActivateBombOfPlayer(CAutomobile *car)
+{
+	if(CPad::GetPad(0)->CarGunJustDown()){
+		if(car->m_bombType == CARBOMB_TIMED){
+			car->m_bombType = CARBOMB_TIMEDACTIVE;
+			car->m_nBombTimer = 7000;
+			car->m_pBlowUpEntity = FindPlayerPed();
+			CGarages::TriggerMessage("GA_12", -1, 3000, -1);
+			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_BOMB_TIMED_ACTIVATED, 1.0f);
+		}else if(car->m_bombType == CARBOMB_ONIGNITION){
+			car->m_bombType = CARBOMB_ONIGNITIONACTIVE;
+			CGarages::TriggerMessage("GA_12", -1, 3000, -1);
+			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_BOMB_ONIGNITION_ACTIVATED, 1.0f);
+		}
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -350,19 +368,7 @@ CAutomobile::ProcessControl(void)
 			traction *= 4.0f;
 
 		if(FindPlayerVehicle() && FindPlayerVehicle() == this){
-			if(CPad::GetPad(0)->CarGunJustDown()){
-				if(m_bombType == CARBOMB_TIMED){
-					m_bombType = CARBOMB_TIMEDACTIVE;
-					m_nBombTimer = 7000;
-					m_pBlowUpEntity = FindPlayerPed();
-					CGarages::TriggerMessage("GA_12", -1, 3000, -1);
-					DMAudio.PlayOneShot(m_audioEntityId, SOUND_BOMB_TIMED_ACTIVATED, 1.0f);
-				}else if(m_bombType == CARBOMB_ONIGNITION){
-					m_bombType = CARBOMB_ONIGNITIONACTIVE;
-					CGarages::TriggerMessage("GA_12", -1, 3000, -1);
-					DMAudio.PlayOneShot(m_audioEntityId, SOUND_BOMB_ONIGNITION_ACTIVATED, 1.0f);
-				}
-			}
+			ActivateBombOfPlayer(this);
 		}else if(strongGrip1 || CVehicle::bCheat3){
 			traction *= 1.2f;
 			acceleration *= 1.4f;
