@@ -206,6 +206,20 @@ IsPositionUpdateDue(CPlane *plane)
 	return plane->GetModelIndex() == MI_AIRTRAIN || !plane->m_isFarAway || ((CTimer::GetFrameCounter() + plane->m_randomSeed) & 7) == 0;
 }
 
+// Finds the part of the path that a position lies on
+static void
+AdvancePathNode(const CFlightPath &path, float pathPosition, int &curPathNode, int &nextPathNode)
+{
+	float pos1, pos2;
+	pos1 = path.pathNodes[curPathNode].t;
+	pos2 = FindNextPathNode(path, curPathNode, nextPathNode);
+	while(pathPosition < pos1 || pathPosition > pos2){
+		curPathNode = (curPathNode+1) % path.numPathNodes;
+		pos1 = path.pathNodes[curPathNode].t;
+		pos2 = FindNextPathNode(path, curPathNode, nextPathNode);
+	}
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -379,13 +393,7 @@ CPlane::ProcessControl(void)
 				pathPositionFront -= TotalLengthOfFlightPath;
 			int curPathNodeFront = m_nCurPathNode;
 			int nextPathNodeFront;
-			pos1 = pPathNodes[curPathNodeFront].t;
-			pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
-			while(pathPositionFront < pos1 || pathPositionFront > pos2){
-				curPathNodeFront = (curPathNodeFront+1) % NumPathNodes;
-				pos1 = pPathNodes[curPathNodeFront].t;
-				pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
-			}
+			AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
 			dist = pPathNodes[nextPathNodeFront].t - pPathNodes[curPathNodeFront].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
@@ -397,13 +405,7 @@ CPlane::ProcessControl(void)
 				pathPositionFront2 -= TotalLengthOfFlightPath;
 			int curPathNodeFront2 = m_nCurPathNode;
 			int nextPathNodeFront2;
-			pos1 = pPathNodes[curPathNodeFront2].t;
-			pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
-			while(pathPositionFront2 < pos1 || pathPositionFront2 > pos2){
-				curPathNodeFront2 = (curPathNodeFront2+1) % NumPathNodes;
-				pos1 = pPathNodes[curPathNodeFront2].t;
-				pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
-			}
+			AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
 			dist = pPathNodes[nextPathNodeFront2].t - pPathNodes[curPathNodeFront2].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
@@ -492,13 +494,7 @@ CPlane::ProcessControl(void)
 				pathPositionFront -= totalLengthOfFlightPath;
 			int curPathNodeFront = m_nCurPathNode;
 			int nextPathNodeFront;
-			pos1 = pathNodes[curPathNodeFront].t;
-			pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
-			while(pathPositionFront < pos1 || pathPositionFront > pos2){
-				curPathNodeFront = (curPathNodeFront+1) % numPathNodes;
-				pos1 = pathNodes[curPathNodeFront].t;
-				pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
-			}
+			AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
 			dist = pathNodes[nextPathNodeFront].t - pathNodes[curPathNodeFront].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
@@ -510,13 +506,7 @@ CPlane::ProcessControl(void)
 				pathPositionFront2 -= totalLengthOfFlightPath;
 			int curPathNodeFront2 = m_nCurPathNode;
 			int nextPathNodeFront2;
-			pos1 = pathNodes[curPathNodeFront2].t;
-			pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
-			while(pathPositionFront2 < pos1 || pathPositionFront2 > pos2){
-				curPathNodeFront2 = (curPathNodeFront2+1) % numPathNodes;
-				pos1 = pathNodes[curPathNodeFront2].t;
-				pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
-			}
+			AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
 			dist = pathNodes[nextPathNodeFront2].t - pathNodes[curPathNodeFront2].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
