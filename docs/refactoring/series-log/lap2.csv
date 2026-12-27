@@ -718,4 +718,4 @@ lap2-716,src/core/CameraProcess.cpp,"smell smell one function finds the target, 
 lap2-717,src/core/CameraObbe.cpp,smell smell eighteen cameras repeat the same questions,2026-12-27 01:39,adc276c3aa,6.05,11,2026-12-27 01:53,931ec6b643,7.42,kept
 lap2-718,src/core/Cam.cpp,"smell smell one function measures the target, picks the camera and looks around",2026-12-27 01:53,c87e5ce616,6.27,6,2026-12-27 01:57,0e2bdddea9,7.55,kept
 lap2-719,src/control/Replay.cpp,"smell smell one function plays back every kind of packet, another restores the whole world",2026-12-27 01:57,406258d192,4.6,14,2026-12-27 02:13,a61f6275b7,5.23,kept
-lap2-720,src/control/Phones.cpp,"smell smell one function hangs up, rings and answers every phone",2026-12-27 02:15,8d51fbbbb8,7.58,,,,,open
+lap2-720,src/control/Phones.cpp,"smell smell one function hangs up, rings and answers every phone",2026-12-27 02:15,8d51fbbbb8,7.58,6,2026-12-27 02:20,25c2871058,8.37,kept
