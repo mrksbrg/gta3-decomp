@@ -555,105 +555,45 @@ void CParticle::Initialise()
 	debug("CParticle ready");
 }
 
+static void
+DestroyTextures(RwTexture **textures, int32 numTextures)
+{
+	for ( int32 i = 0; i < numTextures; i++ )
+	{
+		RwTextureDestroy(textures[i]);
+#if GTA_VERSION >= GTA3_PC_11
+		textures[i] = nil;
+#endif
+	}
+}
+
 void CParticle::Shutdown()
 {
 	debug("Shutting down CParticle...");
 
-	for ( int32 i = 0; i < MAX_SMOKE_FILES; i++ )
-	{
-		RwTextureDestroy(gpSmokeTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpSmokeTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpSmokeTex, MAX_SMOKE_FILES);
 
-	for ( int32 i = 0; i < MAX_SMOKE2_FILES; i++ )
-	{
-		RwTextureDestroy(gpSmoke2Tex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpSmoke2Tex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpSmoke2Tex, MAX_SMOKE2_FILES);
 	 
-	for ( int32 i = 0; i < MAX_RUBBER_FILES; i++ )
-	{
-		RwTextureDestroy(gpRubberTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpRubberTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpRubberTex, MAX_RUBBER_FILES);
 	
-	for ( int32 i = 0; i < MAX_RAINSPLASH_FILES; i++ )
-	{
-		RwTextureDestroy(gpRainSplashTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpRainSplashTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpRainSplashTex, MAX_RAINSPLASH_FILES);
 	
-	for ( int32 i = 0; i < MAX_WATERSPRAY_FILES; i++ )
-	{
-		RwTextureDestroy(gpWatersprayTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpWatersprayTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpWatersprayTex, MAX_WATERSPRAY_FILES);
 	
-	for ( int32 i = 0; i < MAX_EXPLOSIONMEDIUM_FILES; i++ )
-	{
-		RwTextureDestroy(gpExplosionMediumTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpExplosionMediumTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpExplosionMediumTex, MAX_EXPLOSIONMEDIUM_FILES);
 	
-	for ( int32 i = 0; i < MAX_GUNFLASH_FILES; i++ )
-	{
-		RwTextureDestroy(gpGunFlashTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpGunFlashTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpGunFlashTex, MAX_GUNFLASH_FILES);
 	
-	for ( int32 i = 0; i < MAX_RAINDROP_FILES; i++ )
-	{
-		RwTextureDestroy(gpRainDropTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpRainDropTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpRainDropTex, MAX_RAINDROP_FILES);
 	
-	for ( int32 i = 0; i < MAX_RAINSPLASHUP_FILES; i++ )
-	{
-		RwTextureDestroy(gpRainSplashupTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpRainSplashupTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpRainSplashupTex, MAX_RAINSPLASHUP_FILES);
 	
-	for ( int32 i = 0; i < MAX_BIRDFRONT_FILES; i++ )
-	{
-		RwTextureDestroy(gpBirdfrontTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpBirdfrontTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpBirdfrontTex, MAX_BIRDFRONT_FILES);
 	
-	for ( int32 i = 0; i < MAX_CARDEBRIS_FILES; i++ )
-	{
-		RwTextureDestroy(gpCarDebrisTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpCarDebrisTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpCarDebrisTex, MAX_CARDEBRIS_FILES);
 	
-	for ( int32 i = 0; i < MAX_CARSPLASH_FILES; i++ )
-	{
-		RwTextureDestroy(gpCarSplashTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpCarSplashTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpCarSplashTex, MAX_CARSPLASH_FILES);
 	
 	RwTextureDestroy(gpFlame1Tex);
 #if GTA_VERSION >= GTA3_PC_11
