@@ -361,6 +361,17 @@ int8 CRunningScript::SetCharObjGotoAreaOnFoot()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjKillCharOnFoot()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pTarget);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -541,15 +552,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_CREATE_CHAR_AS_PASSENGER:
 		return CreateCharAsPassenger();
 	case COMMAND_SET_CHAR_OBJ_KILL_CHAR_ON_FOOT:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pTarget);
-		return 0;
-	}
+		return SetCharObjKillCharOnFoot();
 	case COMMAND_SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT:
 	{
 		CollectParameters(&m_nIp, 2);
