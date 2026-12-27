@@ -230,6 +230,16 @@ WaitUntilPlayerIsGone(CGarage *garage)
 		garage->m_eGarageState = GS_OPENED;
 }
 
+static void
+ClosePaintShop(CGarage *garage)
+{
+	LowerShopDoor(garage);
+	if (garage->m_fDoorPos == 0.0f) {
+		StartRespray(garage);
+	}
+	garage->UpdateDoorsHeight();
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -240,11 +250,7 @@ void CGarage::UpdatePaintShop()
 		KeepChaseAway(this);
 		break;
 	case GS_CLOSING:
-		LowerShopDoor(this);
-		if (m_fDoorPos == 0.0f) {
-			StartRespray(this);
-		}
-		UpdateDoorsHeight();
+		ClosePaintShop(this);
 		KeepCarFromBurning();
 		CallOffChaseAround(this);
 		break;
