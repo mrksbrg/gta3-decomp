@@ -202,6 +202,24 @@ int8 CRunningScript::SetCarTraction()
 	return 0;
 }
 
+int8 CRunningScript::SetPlayerHooker()
+{
+	CollectParameters(&m_nIp, 2);
+	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
+	if (ScriptParams[1] < 0) {
+		pPlayerInfo->m_pHooker = nil;
+		pPlayerInfo->m_nNextSexFrequencyUpdateTime = 0;
+		pPlayerInfo->m_nNextSexMoneyUpdateTime = 0;
+	} else {
+		CPed* pHooker = CPools::GetPedPool()->GetAt(ScriptParams[1]);
+		script_assert(pHooker);
+		pPlayerInfo->m_pHooker = (CCivilianPed*)pHooker;
+		pPlayerInfo->m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + 1000;
+		pPlayerInfo->m_nNextSexMoneyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -683,22 +701,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		StartOrEndIntro();
 		return 0;
 	case COMMAND_SET_PLAYER_HOOKER:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
-		if (ScriptParams[1] < 0) {
-			pPlayerInfo->m_pHooker = nil;
-			pPlayerInfo->m_nNextSexFrequencyUpdateTime = 0;
-			pPlayerInfo->m_nNextSexMoneyUpdateTime = 0;
-		} else {
-			CPed* pHooker = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-			script_assert(pHooker);
-			pPlayerInfo->m_pHooker = (CCivilianPed*)pHooker;
-			pPlayerInfo->m_nNextSexFrequencyUpdateTime = CTimer::GetTimeInMilliseconds() + 1000;
-			pPlayerInfo->m_nNextSexMoneyUpdateTime = CTimer::GetTimeInMilliseconds() + 3000;
-		}
-		return 0;
-	}
+		return SetPlayerHooker();
 	case COMMAND_PLAY_END_OF_GAME_TUNE:
 		DMAudio.PlayPreloadedCutSceneMusic();
 		return 0;

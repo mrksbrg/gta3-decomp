@@ -527,6 +527,7 @@ public:
 	int8 ClearAreaOfChars();
 	int8 LoadAndLaunchMissionInternal();
 	int8 SetCarTraction();
+	int8 SetPlayerHooker();
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
 #endif
