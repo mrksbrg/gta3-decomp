@@ -126,6 +126,27 @@ CreateMovieVehicle(void)
 	}
 }
 
+static void
+DriveMovieActorToPosition(void)
+{
+	if (!IsGoingToCoords(CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle)) {
+		if ((CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->GetPosition() - CSceneEdit::m_vecGotoPosition).Magnitude() < 5.0f) {
+			if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle, CSceneEdit::m_vecGotoPosition, false))
+				CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
+			else
+				CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS;
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->SetStatus(STATUS_PHYSICS);
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->bEngineOn = true;
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = Max(16, CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nCruiseSpeed);
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+			if (CSceneEdit::m_nCurrentCommand != CSceneEdit::MOVIE_GOTO_WAIT)
+				++CSceneEdit::m_nCurrentMovieCommand;
+		}
+		else
+			++CSceneEdit::m_nCurrentMovieCommand;
+	}
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -191,22 +212,7 @@ void CSceneEdit::PlayBack(void)
 		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
 		m_vecGotoPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
 		if (pActors[m_nActor]->bInVehicle) {
-			if (!IsGoingToCoords(pActors[m_nActor]->m_pMyVehicle)) {
-				if ((pActors[m_nActor]->m_pMyVehicle->GetPosition() - m_vecGotoPosition).Magnitude() < 5.0f) {
-					if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pActors[m_nActor]->m_pMyVehicle, m_vecGotoPosition, false))
-						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
-					else
-						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS;
-					pActors[m_nActor]->m_pMyVehicle->SetStatus(STATUS_PHYSICS);
-					pActors[m_nActor]->m_pMyVehicle->bEngineOn = true;
-					pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = Max(16, pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCruiseSpeed);
-					pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-					if (m_nCurrentCommand != MOVIE_GOTO_WAIT)
-						++m_nCurrentMovieCommand;
-				}
-				else
-					++m_nCurrentMovieCommand;
-			}
+			DriveMovieActorToPosition();
 		}
 		else {
 			if (pActors[m_nActor]->m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT) {
