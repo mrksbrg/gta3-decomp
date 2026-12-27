@@ -213,36 +213,24 @@ cAudioManager::GetHoodTalkSfx(uint16 sound)
 	return (SFX_HOOD_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_HOOD_MALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
+static const tPedPhrase aBlackCriminalPhrases[] = {
+	{ SOUND_PED_HANDS_UP, SFX_BLACK_CRIMINAL_VOICE_1_GUN_COOL_1, 4 },
+	{ SOUND_PED_CAR_JACKING, SFX_BLACK_CRIMINAL_VOICE_1_CARJACKING_1, 0 },
+	{ SOUND_PED_MUGGING, SFX_BLACK_CRIMINAL_VOICE_1_MUGGING_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_BLACK_CRIMINAL_VOICE_1_FIGHT_1, 5 },
+	{ SOUND_PED_EVADE, SFX_BLACK_CRIMINAL_VOICE_1_DODGE_1, 6 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_BLACK_CRIMINAL_VOICE_1_DRIVER_ABUSE_1, 5 },
+};
+
 uint32
 cAudioManager::GetBlackCriminalTalkSfx(uint16 sound)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_HANDS_UP:
-		GetPhrase(sfx, lastSfx, SFX_BLACK_CRIMINAL_VOICE_1_GUN_COOL_1, 4);
-		break;
-	case SOUND_PED_CAR_JACKING:
-		sfx = SFX_BLACK_CRIMINAL_VOICE_1_CARJACKING_1;
-		break;
-	case SOUND_PED_MUGGING:
-		GetPhrase(sfx, lastSfx, SFX_BLACK_CRIMINAL_VOICE_1_MUGGING_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_BLACK_CRIMINAL_VOICE_1_FIGHT_1, 5);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_BLACK_CRIMINAL_VOICE_1_DODGE_1, 6);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_BLACK_CRIMINAL_VOICE_1_DRIVER_ABUSE_1, 5);
-		break;
-	default:
+	const tPedPhrase *phrase = FindPhrase(aBlackCriminalPhrases, ARRAY_SIZE(aBlackCriminalPhrases), sound);
+	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-		break;
-	}
-	return sfx;
+	return PickSample(this, *phrase, lastSfx);
 }
 
 uint32
