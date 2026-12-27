@@ -639,12 +639,18 @@ ExplodeNearWall(CHeli *heli, bool force)
 	}
 }
 
+static bool
+IsReadyToShootSinceNow(CHeli *heli, int shootTimeout)
+{
+	return CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
+		CTimer::GetPreviousTimeInMilliseconds() <= heli->m_nShootTimer + shootTimeout;
+}
+
 static void
 CheckLineOfSight(CHeli *heli, int shootTimeout)
 {
 	// Check if line of sight is clear
-	if (CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
-		CTimer::GetPreviousTimeInMilliseconds() <= heli->m_nShootTimer + shootTimeout) {
+	if (IsReadyToShootSinceNow(heli, shootTimeout)) {
 		if (CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false)) {
 			if (heli->m_heliStatus == HELI_STATUS_HOVER2)
 				heli->m_heliStatus = HELI_STATUS_HOVER;
