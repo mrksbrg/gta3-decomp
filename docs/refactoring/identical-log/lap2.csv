@@ -3616,3 +3616,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,EditFunctionKeys,src/core/PadEdit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,D,EditCharAndFunctionKeys,src/core/PadEdit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/ReplayRecord.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CReplay::TriggerPlayback,src/control/Replay.cpp src/control/ReplayStart.cpp,identical,19.44.35230,d06a7ceb3560,
