@@ -155,6 +155,19 @@ StopBoat(CBoat *pBoat)
 	pBoat->AutoPilot.m_nCruiseSpeed = 0;
 }
 
+static void
+SendCarToExactPlace(CVehicle *pVehicle, CVector pos)
+{
+	if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pos, false))
+		pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
+	else
+		pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ACCURATE;
+	pVehicle->SetStatus(STATUS_PHYSICS);
+	pVehicle->bEngineOn = true;
+	pVehicle->AutoPilot.m_nCruiseSpeed = Max(6, pVehicle->AutoPilot.m_nCruiseSpeed);
+	pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -197,14 +210,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CVector pos = *(CVector*)&ScriptParams[1];
 		PutOnGroundIfNoHeight(pos);
 		pos.z += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-		if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pos, false))
-			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
-		else
-			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ACCURATE;
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		pVehicle->bEngineOn = true;
-		pVehicle->AutoPilot.m_nCruiseSpeed = Max(6, pVehicle->AutoPilot.m_nCruiseSpeed);
-		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+		SendCarToExactPlace(pVehicle, pos);
 		return 0;
 	}
 	case COMMAND_START_PACMAN_RACE:
