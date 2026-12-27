@@ -111,6 +111,19 @@ ImproveGripByCheatOrChase(CAutomobile *car, const CarSituation &situation, float
 	}
 }
 
+static void
+BrakeByHandbrake(CAutomobile *car, float &brake)
+{
+#ifdef FIX_BUGS
+	// Not sure if this is needed, but brake usually has timestep as a factor
+	if(car->bIsHandbrakeOn)
+		brake = 20000.0f * CTimer::GetTimeStepFix();
+#else
+	if(car->bIsHandbrakeOn)
+		brake = 20000.0f;
+#endif
+}
+
 void
 MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 {
@@ -252,14 +265,7 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 		CVector wheelFwd = car->GetForward();
 		CVector wheelRight = car->GetRight();
 
-#ifdef FIX_BUGS
-		// Not sure if this is needed, but brake usually has timestep as a factor
-		if(car->bIsHandbrakeOn)
-			brake = 20000.0f * CTimer::GetTimeStepFix();
-#else
-		if(car->bIsHandbrakeOn)
-			brake = 20000.0f;
-#endif
+		BrakeByHandbrake(car, brake);
 
 		if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f){
 			fThrust = FindRearWheelThrust(car, acceleration);
