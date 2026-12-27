@@ -754,4 +754,4 @@ lap2-752,src/control/Garages.cpp,smell CGarage::Update holds the whole test whet
 lap2-753,src/control/GaragesScript.cpp,smell the doors of three kinds of garages repeat the same lines,2026-12-27 05:43,4209b91c84,9.66,2,2026-12-27 05:45,c646cfc579,10.0,kept
 lap2-754,src/control/GaragesCars.cpp,smell five kinds of garages repeat the same blocks and long tests,2026-12-27 05:50,e3b5f2fb10,5.19,18,2026-12-27 06:01,1031034f8f,6.7,kept
 lap2-755,src/control/GaragesCars.cpp,smell the tests of the car garages are long and stand twice,2026-12-27 06:02,f4c51518fc,6.7,5,2026-12-27 06:05,64d12b49b9,7.0,kept
-lap2-756,src/control/GaragesCars.cpp,smell the garages for cars hold nested tests,2026-12-27 06:06,86d2c9764a,8.1,,,,,open
+lap2-756,src/control/GaragesCars.cpp,smell the garages for cars hold nested tests,2026-12-27 06:06,86d2c9764a,8.1,4,2026-12-27 06:07,ab65601160,9.68,kept
