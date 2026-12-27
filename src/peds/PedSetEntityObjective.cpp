@@ -37,6 +37,16 @@ ReplaceObjective(CPed *ped, eObjective newObj)
 	}
 }
 
+static bool
+LeavesCarOnFoot(CPed *ped, eObjective newObj)
+{
+	return (newObj == OBJECTIVE_LEAVE_CAR
+		#ifdef VC_PED_PORTS
+		|| newObj == OBJECTIVE_LEAVE_CAR_AND_DIE
+		#endif
+		) && !ped->bInVehicle;
+}
+
 void
 CPed::SetObjective(eObjective newObj, void *entity)
 {
@@ -89,11 +99,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 				break;
 		}
 	} else {
-		if ((newObj == OBJECTIVE_LEAVE_CAR
-#ifdef VC_PED_PORTS
-			|| newObj == OBJECTIVE_LEAVE_CAR_AND_DIE
-#endif
-			) && !bInVehicle)
+		if (LeavesCarOnFoot(this, newObj))
 			return;
 	}
 
