@@ -263,3 +263,4 @@ src/audio/AudioQueueReleasing.cpp,src/audio/AudioQueue.cpp,452b18669e
 src/core/ControllerTextCommandKeys.cpp,src/core/ControllerText.cpp,c587737d46
 src/core/ControllerReleaseButton.cpp,src/core/ControllerMenuButtons.cpp,7c08a0c8af
 src/core/ControllerReleaseButton.h,src/core/ControllerMenuButtons.cpp,7c08a0c8af
+src/control/TrafficLightsActual.cpp,src/control/TrafficLights.cpp,cfd7f09178
