@@ -253,6 +253,13 @@ IsNothingToRead(int streamId)
 	return streamId == -1 || CStreaming::ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_INQUEUE;
 }
 
+static bool
+IsTxdStillWanted(int streamId)
+{
+	return CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_KEEP_IN_MEMORY ||
+		CStreaming::IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD);
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -271,8 +278,7 @@ CStreaming::RequestModelStream(int32 ch)
 
 	// remove Txds that aren't requested anymore
 	while(streamId >= STREAM_OFFSET_TXD){
-		if(ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_KEEP_IN_MEMORY ||
-		   IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD))
+		if(IsTxdStillWanted(streamId))
 			break;
 		RemoveModel(streamId);
 		// so try next file

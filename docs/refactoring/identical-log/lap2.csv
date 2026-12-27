@@ -3448,3 +3448,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CStreaming::ProcessLoadingChannel,src/core/StreamingLoad.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingLoad.cpp: FinishLoadingFile is new; CStreaming::ProcessLoadingChannel differs; CStreaming::ProcessLoadingChannel is gone
 2026-12-27,,E,CStreaming::ProcessLoadingChannel,src/core/StreamingLoad.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingLoad.cpp: FinishLoadingFile is gone; FinishLoadingFiles is new; CStreaming::ProcessLoadingChannel differs; CStreaming::ProcessLoadingChannel is gone
 2026-12-27,,P,CStreaming::ProcessLoadingChannel,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
