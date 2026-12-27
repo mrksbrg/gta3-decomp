@@ -145,6 +145,20 @@ DeleteRwObjectsLeftInTheSouth()
 	}
 }
 
+static void
+MoveOldSectorEastOrWest(int posx)
+{
+	while(posx != CStreaming::ms_oldSectorX){
+		if(posx < CStreaming::ms_oldSectorX){
+			DeleteRwObjectsLeftInTheEast();
+			CStreaming::ms_oldSectorX--;
+		}else{
+			DeleteRwObjectsLeftInTheWest();
+			CStreaming::ms_oldSectorX++;
+		}
+	}
+}
+
 void
 CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 {
@@ -166,15 +180,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 	//          X X
 	//            X
 
-	while(posx != ms_oldSectorX){
-		if(posx < ms_oldSectorX){
-			DeleteRwObjectsLeftInTheEast();
-			ms_oldSectorX--;
-		}else{
-			DeleteRwObjectsLeftInTheWest();
-			ms_oldSectorX++;
-		}
-	}
+	MoveOldSectorEastOrWest(posx);
 
 	while(posy != ms_oldSectorY){
 		if(posy < ms_oldSectorY){
