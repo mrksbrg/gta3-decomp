@@ -236,6 +236,25 @@ ShakeBySurface(CAutomobile *car, int i, float &surfShake)
 	}
 }
 
+static void
+TurnAroundAtEdgeX(CAutomobile *car)
+{
+	float heading;
+	if(car->GetPosition().x > 1900.0f){
+		if(car->m_vecMoveSpeed.x > 0.0f)
+			car->m_vecMoveSpeed.x *= -1.0f;
+		heading = car->GetForward().Heading();
+		if(heading > 0.0f)	// going west
+			car->SetHeading(-heading);
+	}else if(car->GetPosition().x < -1900.0f){
+		if(car->m_vecMoveSpeed.x < 0.0f)
+			car->m_vecMoveSpeed.x *= -1.0f;
+		heading = car->GetForward().Heading();
+		if(heading < 0.0f)	// going east
+			car->SetHeading(-heading);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -727,19 +746,7 @@ CAutomobile::ProcessControl(void)
 	// TODO: make the numbers defines
 
 	float heading;
-	if(GetPosition().x > 1900.0f){
-		if(m_vecMoveSpeed.x > 0.0f)
-			m_vecMoveSpeed.x *= -1.0f;
-		heading = GetForward().Heading();
-		if(heading > 0.0f)	// going west
-			SetHeading(-heading);
-	}else if(GetPosition().x < -1900.0f){
-		if(m_vecMoveSpeed.x < 0.0f)
-			m_vecMoveSpeed.x *= -1.0f;
-		heading = GetForward().Heading();
-		if(heading < 0.0f)	// going east
-			SetHeading(-heading);
-	}
+	TurnAroundAtEdgeX(this);
 	if(GetPosition().y > 1900.0f){
 		if(m_vecMoveSpeed.y > 0.0f)
 			m_vecMoveSpeed.y *= -1.0f;
