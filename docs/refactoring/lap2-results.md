@@ -9,8 +9,7 @@
 
 - **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
 - **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
-- **Round 42** takes campaign/mac-05 at b3a1aefbd.
-- **Your next batch** has to hold campaign/win-41 at 158ecf1f4.
+- **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
 
 **Four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 158ecf1f4.
 
@@ -46,6 +45,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
 - 2026-12-27 14:57 PASSED: campaign/mac-05 at d1a83cab8 and campaign/lap2-32 at bd530a88f, merged together with master f7680f34d without b5209ba9c (together c8d2048c5), 183 of 183, the merged src/ is tree a7c6e603997665f4159e5180d338785231dc25b0
 - 2026-12-27 06:54 PASSED: campaign/mac-05 at d6ffff3dfd and campaign/lap2-29 at b621456e6b, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f952b6cb82a2440388bcae7a1868664d4f05153d
 - 2026-12-27 05:42 PASSED: campaign/win-34 at 49aa58a93e and campaign/lap2-28 at 059f8d714d, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f3f016d4ac6669593567b91c5bc9445fdd885ede
@@ -368,3 +368,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..02993bcfe36dff2d48d4afa3a9acd7ef85b3a83f` | 132 commits | all 181 runs, merged with b3c0a70c89 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..059f8d714d598061deabc550e9daf7093651ab4b` | 387 commits | all 183 runs, merged with 49aa58a93e | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b621456e6be276d5f85f30d6674f0b36754b5ca8` | 503 commits | all 183 runs, merged with d6ffff3dfd; s81_seed1 differed once: state otherwise at frame 1 (shadows); again 0 of 20, base 0 of 20 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..5c6ee59f0e529ebf0eb0ec0a865470b94cd5a600` | 106 commits | all 183 runs, merged with 0204cccc2d | passed |
