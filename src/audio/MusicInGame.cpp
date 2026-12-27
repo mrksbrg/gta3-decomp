@@ -276,6 +276,26 @@ ChangeStationOnRequest()
 #endif
 }
 
+static void
+CountDownRetuning(cMusicManager *manager)
+{
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+	if (gRetuneCounter != 0) {
+		if (gRetuneCounter > 1) gRetuneCounter--;
+		else if (gRetuneCounter == 1) gRetuneCounter = -1;
+		else if (gRetuneCounter == -1) {
+			manager->m_bSetNextStation = TRUE;
+			gRetuneCounter = 0;
+		}
+	}
+#else
+	if (gNumRetunePresses) {
+		if (gRetuneCounter != 0) gRetuneCounter--;
+		else manager->m_bSetNextStation = TRUE;
+	}
+#endif
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -327,21 +347,7 @@ cMusicManager::ServiceGameMode()
 		}
 #endif
 		// Because when you switch radio back and forth, gNumRetunePresses will be 0 but gRetuneCounter won't.
-#ifdef RADIO_SCROLL_TO_PREV_STATION
-		if (gRetuneCounter != 0) {
-			if (gRetuneCounter > 1) gRetuneCounter--;
-			else if (gRetuneCounter == 1) gRetuneCounter = -1;
-			else if (gRetuneCounter == -1) {
-				m_bSetNextStation = TRUE;
-				gRetuneCounter = 0;
-			}
-		}
-#else
-		if (gNumRetunePresses) {
-			if (gRetuneCounter != 0) gRetuneCounter--;
-			else m_bSetNextStation = TRUE;
-		}
-#endif
+		CountDownRetuning(this);
 		CrackleWhileRetuning();
 		SetNextStation(this, bRadioOff);
 		if (m_nNextTrack < RADIO_OFF) {
