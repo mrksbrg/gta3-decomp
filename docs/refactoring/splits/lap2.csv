@@ -200,3 +200,5 @@ src/entities/PhysicalPush.cpp,src/entities/PhysicalImpact.cpp,176720aba1
 src/entities/PhysicalPush.h,src/entities/PhysicalImpact.cpp,176720aba1
 src/renderer/ParticleMotion.cpp,src/renderer/ParticleUpdate.cpp,cb8937aa67
 src/renderer/ParticleMotion.h,src/renderer/ParticleUpdate.cpp,cb8937aa67
+src/vehicles/CarSuspension.cpp,src/vehicles/CarHydraulics.cpp,38ab849309
+src/vehicles/CarSuspension.h,src/vehicles/CarHydraulics.cpp,38ab849309
