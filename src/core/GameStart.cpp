@@ -339,6 +339,16 @@ PrepareLoading(const char *datFile)
 }
 #endif
 
+static void
+InitMoversAndStats(void)
+{
+	CHeli::InitHelis();
+	CCranes::InitCranes();
+	CMovingThings::Init();
+	CDarkel::Init();
+	CStats::Init();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -461,11 +471,7 @@ bool CGame::Initialise(const char* datFile)
 #if GTA_VERSION <= GTA3_PS2_160
 	CTheCarGenerators::Init();
 #endif
-	CHeli::InitHelis();
-	CCranes::InitCranes();
-	CMovingThings::Init();
-	CDarkel::Init();
-	CStats::Init();
+	InitMoversAndStats();
 #if GTA_VERSION <= GTA3_PS2_160
 	CPickups::Init();
 #endif
