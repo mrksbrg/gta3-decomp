@@ -221,3 +221,4 @@ mac-219,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-
 mac-220,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-27 12:07,db6c72347e,6.72,2,2026-12-27 12:09,4a9f105006,6.49,undone
 mac-221,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-12-27 12:10,ea4dc458b8,8.05,3,2026-12-27 12:12,3068bee0f4,7.87,undone
 mac-222,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-27 12:12,4c42b1d8a6,7.12,2,2026-12-27 12:14,449de885b9,7.21,kept
+mac-223,src/core/CameraTrain.cpp,function CCamera::Process_Train_Camera_Control,2026-12-27 12:38,2a523c0bb7,9.24,,,,,open
