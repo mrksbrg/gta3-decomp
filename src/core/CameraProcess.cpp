@@ -245,6 +245,17 @@ KeepTrackOfSpeed(CCamera *camera)
 	camera->m_PreviousCameraPosition = camera->GetPosition();
 }
 
+static void
+ProcessFades(CCamera *camera)
+{
+	if(camera->m_bFading)
+		camera->ProcessFade();
+	if(camera->m_bMusicFading)
+		camera->ProcessMusicFade();
+	if(camera->m_WideScreenOn)
+		camera->ProcessWideScreenOn();
+}
+
 void
 CCamera::Process(void)
 {
@@ -264,12 +275,7 @@ CCamera::Process(void)
 	UpdateTargets(this);
 
 	CamControl();
-	if(m_bFading)
-		ProcessFade();
-	if(m_bMusicFading)
-		ProcessMusicFade();
-	if(m_WideScreenOn)
-		ProcessWideScreenOn();
+	ProcessFades(this);
 
 #ifdef IMPROVED_CAMERA
 	if(CPad::GetPad(1)->GetCircleJustDown() || CTRLJUSTDOWN('B')){
