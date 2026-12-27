@@ -294,6 +294,19 @@ int8 CRunningScript::AddBlipForObject()
 	return 0;
 }
 
+int8 CRunningScript::AddBlipForContactPoint()
+{
+	CollectParameters(&m_nIp, 3);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	PutOnGroundIfNoHeight(pos);
+	// Useless call
+	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
+	int handle = CRadar::SetCoordBlip(BLIP_CONTACT_POINT, pos, 2, BLIP_DISPLAY_BOTH);
+	ReturnBlipOfNormalSize(handle);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -667,17 +680,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_ADD_BLIP_FOR_OBJECT:
 		return AddBlipForObject();
 	case COMMAND_ADD_BLIP_FOR_CONTACT_POINT:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		// Useless call
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int handle = CRadar::SetCoordBlip(BLIP_CONTACT_POINT, pos, 2, BLIP_DISPLAY_BOTH);
-		ReturnBlipOfNormalSize(handle);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddBlipForContactPoint();
 	case COMMAND_ADD_BLIP_FOR_COORD:
 		return AddBlipForCoord();
 	case COMMAND_CHANGE_BLIP_DISPLAY:
