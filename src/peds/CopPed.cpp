@@ -502,6 +502,24 @@ IsNearStoppedPlayer(CCopPed *cop)
 		&& (!FindPlayerVehicle() || FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() < sq(1.f/200.f));
 }
 
+static void
+WatchRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
+{
+	if (cop->m_nPedState != PED_ATTACK && cop->m_nPedState != PED_FIGHT && !cop->m_bZoneDisabled) {
+		CVector targetDist = playerOrHisVeh->GetPosition() - cop->GetPosition();
+		if (cop->m_fDistanceToTarget > 30.0f) {
+			LeaveRoadblockForTarget(cop, playerOrHisVeh, targetDist);
+		} else if (IsNearStoppedPlayer(cop)) {
+			cop->m_bIsDisabledCop = false;
+			cop->bKindaStayInSamePlace = false;
+			cop->bNotAllowedToDuck = false;
+			cop->bDuckAndCover = false;
+		} else {
+			GuardRoadblock(cop, playerOrHisVeh);
+		}
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -582,19 +600,7 @@ CCopPed::CopAI(void)
 		SetCurrentWeapon(WEAPONTYPE_COLT45);
 		if (!bIsDucking) {
 			if (m_attackTimer >= CTimer::GetTimeInMilliseconds()) {
-				if (m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT && !m_bZoneDisabled) {
-					CVector targetDist = playerOrHisVeh->GetPosition() - GetPosition();
-					if (m_fDistanceToTarget > 30.0f) {
-						LeaveRoadblockForTarget(this, playerOrHisVeh, targetDist);
-					} else if (IsNearStoppedPlayer(this)) {
-						m_bIsDisabledCop = false;
-						bKindaStayInSamePlace = false;
-						bNotAllowedToDuck = false;
-						bDuckAndCover = false;
-					} else {
-						GuardRoadblock(this, playerOrHisVeh);
-					}
-				}
+				WatchRoadblock(this, playerOrHisVeh);
 			} else {
 				if (m_fDistanceToTarget < weaponRange) {
 					ShootFromRoadblock(this, playerOrHisVeh);
