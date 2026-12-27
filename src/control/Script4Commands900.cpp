@@ -398,6 +398,14 @@ int8 CRunningScript::RemoveTextureDictionary()
 	return 0;
 }
 
+int8 CRunningScript::GrabCatalinaHeli()
+{
+	CHeli* pHeli = CHeli::FindPointerToCatalinasHeli();
+	ScriptParams[0] = pHeli ? CPools::GetVehiclePool()->GetIndex(pHeli) : -1;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -697,12 +705,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_GRAB_CATALINA_HELI:
-	{
-		CHeli* pHeli = CHeli::FindPointerToCatalinasHeli();
-		ScriptParams[0] = pHeli ? CPools::GetVehiclePool()->GetIndex(pHeli) : -1;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GrabCatalinaHeli();
 	case COMMAND_CLEAR_AREA_OF_CARS:
 	{
 		CollectParameters(&m_nIp, 6);
