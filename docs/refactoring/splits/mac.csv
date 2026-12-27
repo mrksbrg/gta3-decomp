@@ -198,3 +198,4 @@ src/control/Script5LocateCarOnly.cpp,src/control/Script5LocateCar.cpp,e848eb1794
 src/renderer/CreditsCast.cpp,src/renderer/CreditsRockstar.cpp,8ce4715540
 src/vehicles/CarUpdateHorn.cpp,src/vehicles/CarUpdateParts.cpp,40475f8396
 src/vehicles/CarUpdateWheels.cpp,src/vehicles/CarUpdateParts.cpp,40475f8396
+src/control/Script2CarDeadInArea.cpp,src/control/Script2Long.cpp,c77884d007
