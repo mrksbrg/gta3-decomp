@@ -148,6 +148,17 @@ ActivateBombOfPlayer(CAutomobile *car)
 	}
 }
 
+static void
+ImproveGrip(bool strongGrip2, float &traction, float &acceleration)
+{
+	traction *= 1.2f;
+	acceleration *= 1.4f;
+	if(strongGrip2 || CVehicle::bCheat3){
+		traction *= 1.3f;
+		acceleration *= 1.4f;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -370,12 +381,7 @@ CAutomobile::ProcessControl(void)
 		if(FindPlayerVehicle() && FindPlayerVehicle() == this){
 			ActivateBombOfPlayer(this);
 		}else if(strongGrip1 || CVehicle::bCheat3){
-			traction *= 1.2f;
-			acceleration *= 1.4f;
-			if(strongGrip2 || CVehicle::bCheat3){
-				traction *= 1.3f;
-				acceleration *= 1.4f;
-			}
+			ImproveGrip(strongGrip2, traction, acceleration);
 		}
 
 		static float fThrust;
