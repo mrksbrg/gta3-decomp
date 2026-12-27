@@ -32,10 +32,16 @@ extern bool bAllCarCheat;
 
 #pragma optimize("", off) // that's what R* did
 
+static bool
+IsNotDriven(CAutomobile *car)
+{
+	return car->GetStatus() != STATUS_PLAYER && car->GetStatus() != STATUS_PLAYER_REMOTE && car->GetStatus() != STATUS_PHYSICS;
+}
+
 void
 ControlFlying(CAutomobile *car)
 {
-	if(car->GetStatus() != STATUS_PLAYER && car->GetStatus() != STATUS_PLAYER_REMOTE && car->GetStatus() != STATUS_PHYSICS){
+	if(IsNotDriven(car)){
 		if(car->GetModelIndex() == MI_MIAMI_RCRAIDER || car->GetModelIndex() == MI_MIAMI_SPARROW)
 			car->m_aWheelSpeed[0] = Max(car->m_aWheelSpeed[0]-0.0005f, 0.0f);
 	}else if(IsFlyingDodo(car)){
