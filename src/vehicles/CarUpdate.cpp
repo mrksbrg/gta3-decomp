@@ -64,6 +64,17 @@ FindTraction(CAutomobile *car)
 	return traction;
 }
 
+static void
+SpinFrontWheelsInAir(CAutomobile *car, float acceleration)
+{
+	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
+		SpinWheelInAir(car, CARWHEEL_FRONT_LEFT, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+	if(car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
+		SpinWheelInAir(car, CARWHEEL_FRONT_RIGHT, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -359,12 +370,7 @@ CAutomobile::ProcessControl(void)
 
 		// Process front wheels off ground
 
-		if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
-			SpinWheelInAir(this, CARWHEEL_FRONT_LEFT, mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-		}
-		if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
-			SpinWheelInAir(this, CARWHEEL_FRONT_RIGHT, mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-		}
+		SpinFrontWheelsInAir(this, acceleration);
 
 		// Process rear wheels
 
