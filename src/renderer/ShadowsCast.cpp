@@ -87,25 +87,15 @@ IsAnyBelow(float a, float b, float c, float max)
 	return a < max || b < max || c < max;
 }
 
-struct ShadowBox
-{
-	float MinX;
-	float MaxX;
-	float MinY;
-	float MaxY;
-	float MinZ;
-	float MaxZ;
-};
-
 static bool
-IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVector &PointC, const ShadowBox &box)
+IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVector &PointC, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
 {
-	return IsAnyAbove(PointA.x, PointB.x, PointC.x, box.MinX)
-	       && IsAnyBelow(PointA.x, PointB.x, PointC.x, box.MaxX)
-	       && IsAnyAbove(PointA.y, PointB.y, PointC.y, box.MinY)
-	       && IsAnyBelow(PointA.y, PointB.y, PointC.y, box.MaxY)
-	       && IsAnyBelow(PointA.z, PointB.z, PointC.z, box.MaxZ)
-	       && IsAnyAbove(PointA.z, PointB.z, PointC.z, box.MinZ);
+	return IsAnyAbove(PointA.x, PointB.x, PointC.x, MinX)
+	       && IsAnyBelow(PointA.x, PointB.x, PointC.x, MaxX)
+	       && IsAnyAbove(PointA.y, PointB.y, PointC.y, MinY)
+	       && IsAnyBelow(PointA.y, PointB.y, PointC.y, MaxY)
+	       && IsAnyBelow(PointA.z, PointB.z, PointC.z, MaxZ)
+	       && IsAnyAbove(PointA.z, PointB.z, PointC.z, MinZ);
 }
 
 static bool
@@ -434,7 +424,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		pCol->GetTrianglePoint(PointB, pColTri[i].b);
 		pCol->GetTrianglePoint(PointC, pColTri[i].c);
 
-		if ( !IsTriangleInShadowBox(PointA, PointB, PointC, { MinX, MaxX, MinY, MaxY, MinZ, MaxZ }) )
+		if ( !IsTriangleInShadowBox(PointA, PointB, PointC, MinX, MaxX, MinY, MaxY, MinZ, MaxZ) )
 			continue;
 
 		SetShadowCorners(List, Points);
