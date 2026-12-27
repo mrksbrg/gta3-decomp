@@ -254,3 +254,4 @@ src/core/FileLoaderCollisionFile.cpp,src/core/FileLoader.cpp,adde01735a
 src/peds/PedTypeFlags.cpp,src/peds/PedType.cpp,5efb246380
 src/math/MatrixRotate.cpp,src/math/Matrix.cpp,3b39187cbe
 src/math/MatrixSetRotation.cpp,src/math/Matrix.cpp,3b39187cbe
+src/renderer/ParticleInitialise.cpp,src/renderer/Particle.cpp,5d7ab70942
