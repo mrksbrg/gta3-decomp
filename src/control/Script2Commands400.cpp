@@ -416,6 +416,17 @@ int8 CRunningScript::SetCharObjFleeCharOnFootTillSafe()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjFleePlayerOnFootTillSafe()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, pTarget);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -606,15 +617,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SET_CHAR_OBJ_FLEE_CHAR_ON_FOOT_TILL_SAFE:
 		return SetCharObjFleeCharOnFootTillSafe();
 	case COMMAND_SET_CHAR_OBJ_FLEE_PLAYER_ON_FOOT_TILL_SAFE:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, pTarget);
-		return 0;
-	}
+		return SetCharObjFleePlayerOnFootTillSafe();
 	case COMMAND_SET_CHAR_OBJ_FLEE_CHAR_ON_FOOT_ALWAYS:
 	{
 		CollectParameters(&m_nIp, 2);
