@@ -98,11 +98,9 @@ RefuseModelForCarPark(int &model, int index)
 	}
 }
 
-int8 CRunningScript::CreateRandomCarForCarPark()
+static int
+ChooseModelForCarPark()
 {
-	CollectParameters(&m_nIp, 4);
-	if (CCarCtrl::NumRandomCars >= 30)
-		return 0;
 	int attempts;
 	int model = -1;
 	int index = CGeneral::GetRandomNumberInRange(0, 50);
@@ -124,6 +122,15 @@ int8 CRunningScript::CreateRandomCarForCarPark()
 		if (++index >= 50)
 			index = 0;
 	}
+	return model;
+}
+
+int8 CRunningScript::CreateRandomCarForCarPark()
+{
+	CollectParameters(&m_nIp, 4);
+	if (CCarCtrl::NumRandomCars >= 30)
+		return 0;
+	int model = ChooseModelForCarPark();
 	if (model == -1)
 		return 0;
 	CVehicle* car;
