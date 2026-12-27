@@ -3650,3 +3650,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCam::PrintMode,src/core/Cam.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CCam::DoAverageOnVector,src/core/Cam.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,RunToCarOfTarget,src/peds/PedKillTactics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,ShootAtCarOfTarget,src/peds/PedKillTactics.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -182,8 +182,8 @@ GetDistanceToKeep(CPed *ped, float &wepRange)
 	return maxDistToKeep;
 }
 
-static void
-ShootAtCarOfTarget(CPed *ped, CVehicle *vehOfTarget, CWeaponInfo *wepInfo, float distWithTargetSc)
+static CEntity *
+FindEntityBeforeCar(CPed *ped, CVehicle *vehOfTarget, CWeaponInfo *wepInfo)
 {
 	// I hope so
 	CVector ourHead = ped->GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
@@ -197,6 +197,13 @@ ShootAtCarOfTarget(CPed *ped, CVehicle *vehOfTarget, CWeaponInfo *wepInfo, float
 	CWorld::bIncludeDeadPeds = true;
 	CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
 	CWorld::bIncludeDeadPeds = false;
+	return foundEnt;
+}
+
+static void
+ShootAtCarOfTarget(CPed *ped, CVehicle *vehOfTarget, CWeaponInfo *wepInfo, float distWithTargetSc)
+{
+	CEntity *foundEnt = FindEntityBeforeCar(ped, vehOfTarget, wepInfo);
 	if (foundEnt == vehOfTarget) {
 		ped->SetAttack(vehOfTarget);
 		ped->SetWeaponLockOnTarget(vehOfTarget);
