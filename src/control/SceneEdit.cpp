@@ -766,6 +766,18 @@ PlaceMovedVehicle(void)
 	}
 }
 
+static void
+CancelFleeOnCircle(void)
+{
+	if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::pActors[CSceneEdit::m_nActor2] = nil;
+		CSceneEdit::m_nActor2 = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -859,13 +871,7 @@ void CSceneEdit::ProcessCommand(void)
 		break;
 	case MOVIE_FLEE:
 		ChooseWhoFlees();
-		if (CPad::GetPad(1)->GetCircleJustDown()) {
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-			pActors[m_nActor2] = nil;
-			m_nActor2 = -1;
-			m_bCommandActive = false;
-		}
+		CancelFleeOnCircle();
 		break;
 	case MOVIE_WAIT:
 		ProcessWaitCommand();
