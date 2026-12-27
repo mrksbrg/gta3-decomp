@@ -304,6 +304,55 @@ FollowPed(CCamera *camera)
 	}
 }
 
+static void
+FollowVehicle(CCamera *camera, bool &switchFromFixed)
+{
+	float betaOffset, targetBeta, camBeta, deltaBeta;
+	int door;
+
+	// Get into vehicle
+	betaOffset = DEGTORAD(57.0f);
+#ifdef PS2_CAM_TRANSITION
+	camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
+#endif
+	if(!camera->m_bLookingAtPlayer || camera->m_bJustCameOutOfGarage)
+		return;
+	camera->m_bUseTransitionBeta = true;
+	targetBeta = CGeneral::GetATanOfXY(camera->pTargetEntity->GetForward().x, camera->pTargetEntity->GetForward().y);
+#ifdef PS2_CAM_TRANSITION
+	camBeta = CGeneral::GetATanOfXY(camera->Cams[(camera->ActiveCam+1)%2].Front.x, camera->Cams[(camera->ActiveCam+1)%2].Front.y);
+#else
+	camBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y);
+#endif
+	deltaBeta = FindAngleBetween(targetBeta, camBeta);
+#ifndef PS2_CAM_TRANSITION
+	switchFromFixed = camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIXED;
+	if(switchFromFixed){
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y);
+		return;
+	}
+#endif
+
+	door = FindPlayerPed()->m_vehDoor;
+	if(deltaBeta > HALFPI){
+		if(((CVehicle*)camera->pTargetEntity)->IsUpsideDown()){
+			if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)	// BUG: game checks LF twice
+				betaOffset = -DEGTORAD(57.0f);
+		}else{
+			if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+				betaOffset = -DEGTORAD(57.0f);
+		}
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
+	}else{
+		if(((CVehicle*)camera->pTargetEntity)->IsUpsideDown()){
+			betaOffset = FindBetaOffsetToEnterDoorUpsideDown(door, betaOffset);
+		}else{
+			betaOffset = FindBetaOffsetToEnterDoor(door, betaOffset);
+		}
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
+	}
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -312,8 +361,6 @@ CCamera::StartTransition(int16 newMode)
 	bool switchFromFight = false;
 	bool switchFromFixed = false;
 	bool switch1stPersonToVehicle = false;
-	float betaOffset, targetBeta, camBeta, deltaBeta;
-	int door;
 
 #ifndef PS2_CAM_TRANSITION
 	m_bItsOkToLookJustAtThePlayer = false;
@@ -400,47 +447,7 @@ CCamera::StartTransition(int16 newMode)
 		break;
 
 	case CCam::MODE_CAM_ON_A_STRING:
-		// Get into vehicle
-		betaOffset = DEGTORAD(57.0f);
-#ifdef PS2_CAM_TRANSITION
-		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
-#endif
-		if(!m_bLookingAtPlayer || m_bJustCameOutOfGarage)
-			break;
-		m_bUseTransitionBeta = true;
-		targetBeta = CGeneral::GetATanOfXY(pTargetEntity->GetForward().x, pTargetEntity->GetForward().y);
-#ifdef PS2_CAM_TRANSITION
-		camBeta = CGeneral::GetATanOfXY(Cams[(ActiveCam+1)%2].Front.x, Cams[(ActiveCam+1)%2].Front.y);
-#else
-		camBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
-#endif
-		deltaBeta = FindAngleBetween(targetBeta, camBeta);
-#ifndef PS2_CAM_TRANSITION
-		switchFromFixed = Cams[ActiveCam].Mode == CCam::MODE_FIXED;
-		if(switchFromFixed){
-			Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
-			break;
-		}
-#endif
-
-		door = FindPlayerPed()->m_vehDoor;
-		if(deltaBeta > HALFPI){
-			if(((CVehicle*)pTargetEntity)->IsUpsideDown()){
-				if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)	// BUG: game checks LF twice
-					betaOffset = -DEGTORAD(57.0f);
-			}else{
-				if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-					betaOffset = -DEGTORAD(57.0f);
-			}
-			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
-		}else{
-			if(((CVehicle*)pTargetEntity)->IsUpsideDown()){
-				betaOffset = FindBetaOffsetToEnterDoorUpsideDown(door, betaOffset);
-			}else{
-				betaOffset = FindBetaOffsetToEnterDoor(door, betaOffset);
-			}
-			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
-		}
+		FollowVehicle(this, switchFromFixed);
 		break;
 
 	case CCam::MODE_PED_DEAD_BABY:
