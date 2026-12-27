@@ -280,6 +280,19 @@ void CGarage::UpdateGarageForCarList()
 	}
 }
 
+static void
+HoldCarInCrusher(CGarage *garage)
+{
+	if (garage->m_fDoorPos < TWOPI / 5) {
+		garage->m_pTarget->bUsesCollision = false;
+		garage->m_pTarget->bAffectedByGravity = false;
+		garage->m_pTarget->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	}
+	else {
+		garage->m_pTarget->SetMoveSpeed(garage->m_pTarget->GetMoveSpeed() * Pow(0.8f, CTimer::GetTimeStep()));
+	}
+}
+
 void CGarage::UpdateCarCrusher()
 {
 	switch (m_eGarageState) {
@@ -302,14 +315,7 @@ void CGarage::UpdateCarCrusher()
 	case GS_CLOSING:
 		if (m_pTarget) {
 			m_fDoorPos = Max(0.0f, m_fDoorPos - CRUSHER_CRANE_SPEED * CTimer::GetTimeStep());
-			if (m_fDoorPos < TWOPI / 5) {
-				m_pTarget->bUsesCollision = false;
-				m_pTarget->bAffectedByGravity = false;
-				m_pTarget->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-			}
-			else {
-				m_pTarget->SetMoveSpeed(m_pTarget->GetMoveSpeed() * Pow(0.8f, CTimer::GetTimeStep()));
-			}
+			HoldCarInCrusher(this);
 			if (m_fDoorPos == 0.0f) {
 				CGarages::CrushedCarId = CPools::GetVehiclePool()->GetIndex(m_pTarget);
 				float reward = Min(CRUSHER_MAX_REWARD, CRUSHER_MIN_REWARD + m_pTarget->pHandling->nMonetaryValue * m_pTarget->m_fHealth * CRUSHER_REWARD_COEFFICIENT);
