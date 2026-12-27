@@ -177,11 +177,15 @@ struct Hasher
 
 int32 EntityRef(CEntity *e);
 extern FILE *gDetail;
+extern Hasher gZoneHash;
+extern Hasher gCubeHash;
 extern Hasher gDriftHash;
 extern Hasher gButtonHash;
 extern const char *gOpNow;
 extern int32 gOpNowCommand;
 int32 ViewFrame(void);
+void UpdateZones(void);
+void UpdateCubes(void);
 void UpdateDrift(void);
 #ifdef _WIN32
 LONG WINAPI HarnessCrashFilter(EXCEPTION_POINTERS *info);
