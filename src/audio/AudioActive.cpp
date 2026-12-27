@@ -232,6 +232,16 @@ MarkAsStarted(tSound &sample, tSound &activeSample)
 	sample.m_nVolumeChange = -1;
 }
 
+static void
+StartChannelOfSample(tSound &activeSample, uint8 j, const CVector &position)
+{
+	SetLoopCountAndReverb(j, activeSample);
+#ifdef EXTERNAL_3D_SOUND
+	SetStartPosition(activeSample, j, position);
+#endif
+	SampleManager.StartChannel(j);
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -361,11 +371,7 @@ cAudioManager::ProcessActiveQueues()
 #ifndef GTA_PS2
 							SampleManager.SetChannelLoopPoints(j, m_asActiveSamples[j].m_nLoopStart, m_asActiveSamples[j].m_nLoopEnd);
 #endif
-							SetLoopCountAndReverb(j, m_asActiveSamples[j]);
-#ifdef EXTERNAL_3D_SOUND
-							SetStartPosition(m_asActiveSamples[j], j, position);
-#endif
-							SampleManager.StartChannel(j);
+							StartChannelOfSample(m_asActiveSamples[j], j, position);
 						}
 						MarkAsStarted(sample, m_asActiveSamples[j]);
 						break;
