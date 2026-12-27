@@ -364,6 +364,22 @@ DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
 	return false;
 }
 
+static bool
+DeleteNotInFrustumColumnByColumn(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(x = block.xmin; x <= block.xmax; x++){
+		for(y = block.ymin; y != block.ymax; y += block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
+				return true;
+		}
+	}
+	return false;
+}
+
 static void
 DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
 {
@@ -405,13 +421,8 @@ DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
 		ymin = Min(iy + 2, NUMSECTORS_Y - 1);
 		inc = -1;
 	}
-	for(x = xmin; x <= xmax; x++){
-		for(y = ymin; y != ymax; y += inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
-				return;
-		}
-	}
+	if(DeleteNotInFrustumColumnByColumn({ xmin, xmax, ymin, ymax, inc }, mem))
+		return;
 
 	if(CStreaming::RemoveReferencedTxds(mem))
 		return;
