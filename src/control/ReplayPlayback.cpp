@@ -46,20 +46,24 @@ static void ApplyPanelDamageToCar(uint32 panels, CAutomobile* vehicle, bool flyi
 	}
 }
 
+static void TurnSoundsOn(void)
+{
+	DMAudio.SetEffectsFadeVol(127);
+	DMAudio.SetMusicFadeVol(127);
+}
+
 void CReplay::PlaybackThisFrame(void)
 {
 	static int FrameSloMo = 0;
 	CAddressInReplayBuffer buf = Playback;
 	if (PlayBackThisFrameInterpolation(&buf, 1.0f, nil)){
-		DMAudio.SetEffectsFadeVol(127);
-		DMAudio.SetMusicFadeVol(127);
+		TurnSoundsOn();
 		return;
 	}
 	if (FrameSloMo){
 		CAddressInReplayBuffer buf_sm = buf;
 		if (PlayBackThisFrameInterpolation(&buf_sm, FrameSloMo * 1.0f / SlowMotion, nil)){
-			DMAudio.SetEffectsFadeVol(127);
-			DMAudio.SetMusicFadeVol(127);
+			TurnSoundsOn();
 			return;
 		}
 	}
