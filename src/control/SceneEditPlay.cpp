@@ -92,6 +92,23 @@ IsGoingToCoords(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_nCarMission == MISSION_GOTOCOORDS_STRAIGHT;
 }
 
+static void
+CreateMovieActor(void)
+{
+	CPed* pPed = new CCivilianPed(PEDTYPE_SPECIAL, CSceneEdit::m_nPedmodelId);
+	pPed->CharCreatedBy = MISSION_CHAR;
+	CWorld::Add(pPed);
+	pPed->SetPosition(CSceneEdit::m_vecCurrentPosition);
+	pPed->SetOrientation(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < CSceneEdit::NUM_ACTORS_IN_MOVIE; i++) {
+		if (CSceneEdit::pActors[i] == nil) {
+			CSceneEdit::m_nActor = i;
+			CSceneEdit::pActors[i] = pPed;
+			break;
+		}
+	}
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -123,18 +140,7 @@ void CSceneEdit::PlayBack(void)
 #endif
 			break;
 		}
-		CPed* pPed = new CCivilianPed(PEDTYPE_SPECIAL, m_nPedmodelId);
-		pPed->CharCreatedBy = MISSION_CHAR;
-		CWorld::Add(pPed);
-		pPed->SetPosition(m_vecCurrentPosition);
-		pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-		for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-			if (pActors[i] == nil) {
-				m_nActor = i;
-				pActors[i] = pPed;
-				break;
-			}
-		}
+		CreateMovieActor();
 		m_nNumActors++;
 		m_nCurrentMovieCommand++;
 		break;
