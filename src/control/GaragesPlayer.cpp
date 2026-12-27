@@ -110,6 +110,16 @@ TakeCarForRespray(CGarage *garage)
 	}
 }
 
+static void
+CallOffChaseAround(CGarage *garage)
+{
+	CWorld::CallOffChaseForArea(
+		garage->m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
+		garage->m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
+		garage->m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
+		garage->m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -119,11 +129,7 @@ void CGarage::UpdatePaintShop()
 		}
 		if (FindPlayerVehicle()) {
 			if (CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
-				CWorld::CallOffChaseForArea(
-					m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
-					m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
-					m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
-					m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
+				CallOffChaseAround(this);
 		}
 		break;
 	case GS_CLOSING:
@@ -141,11 +147,7 @@ void CGarage::UpdatePaintShop()
 		if (FindPlayerVehicle())
 #endif
 			((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
-		CWorld::CallOffChaseForArea(
-			m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
-			m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
-			m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
-			m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
+		CallOffChaseAround(this);
 		break;
 	case GS_FULLYCLOSED:
 		if (CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction) {
@@ -191,11 +193,7 @@ void CGarage::UpdatePaintShop()
 			}
 			m_bResprayHappened = true;
 		}
-		CWorld::CallOffChaseForArea(
-			m_fX1 - DISTANCE_TO_CALL_OFF_CHASE,
-			m_fY1 - DISTANCE_TO_CALL_OFF_CHASE,
-			m_fX2 + DISTANCE_TO_CALL_OFF_CHASE,
-			m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
+		CallOffChaseAround(this);
 		break;
 	case GS_OPENING:
 		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
