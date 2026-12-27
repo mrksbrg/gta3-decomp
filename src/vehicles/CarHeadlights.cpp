@@ -42,6 +42,13 @@ ShowWhiteHeadLights(CAutomobile *car, const CVector &lightL, const CVector &ligh
 			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, angle);
 }
 
+static bool
+HasHeadLight(CAutomobile *car)
+{
+	return car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
+	   car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK;
+}
+
 void
 CastLightsOnRoad(CAutomobile *car, const CVector &headLightPos, const CVector &tailLightPos)
 {
@@ -51,8 +58,7 @@ CastLightsOnRoad(CAutomobile *car, const CVector &headLightPos, const CVector &t
 	float f = headLightPos.y + 6.0f;
 	pos += CVector(f*fwd.x, f*fwd.y, 2.0f);
 
-	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
-	   car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+	if(HasHeadLight(car))
 		CShadows::StoreCarLightShadow(car, (uintptr)car + 22, gpShadowHeadLightsTex, &pos,
 			7.0f*fwd.x, 7.0f*fwd.y, 7.0f*fwd.y, -7.0f*fwd.x, 45, 45, 45, 7.0f);
 
@@ -73,8 +79,7 @@ LightsWayOfPlayer(CAutomobile *car, bool alarmOff)
 void
 LightWayOfPlayer(CAutomobile *car)
 {
-	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
-	   car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+	if(HasHeadLight(car))
 		CPointLights::AddLight(CPointLights::LIGHT_DIRECTIONAL, car->GetPosition(), car->GetForward(),
 			20.0f, 1.0f, 1.0f, 1.0f,
 			FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.45f) ? CPointLights::FOG_NORMAL : CPointLights::FOG_NONE,
