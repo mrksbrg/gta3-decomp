@@ -405,6 +405,23 @@ NoteSwitchFrom1stPerson(CCamera *camera, int16 newMode, bool &switch1stPersonToV
 			switch1stPersonToVehicle = true;
 }
 
+#ifndef PS2_CAM_TRANSITION
+static void
+NoteSwitchFromFollowCam(CCamera *camera, int16 newMode, bool &switchPedToCar)
+{
+	camera->m_bItsOkToLookJustAtThePlayer = false;
+	camera->m_fFractionInterToStopMoving = 0.25f;
+	camera->m_fFractionInterToStopCatchUp = 0.75f;
+
+	if(IsFollowOrSyphonCamActive(camera)){
+		if(IsFollowPedMode(newMode))
+			camera->m_bItsOkToLookJustAtThePlayer = true;
+		if(newMode == CCam::MODE_CAM_ON_A_STRING)
+			switchPedToCar = true;
+	}
+}
+#endif
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -415,16 +432,7 @@ CCamera::StartTransition(int16 newMode)
 	bool switch1stPersonToVehicle = false;
 
 #ifndef PS2_CAM_TRANSITION
-	m_bItsOkToLookJustAtThePlayer = false;
-	m_fFractionInterToStopMoving = 0.25f;
-	m_fFractionInterToStopCatchUp = 0.75f;
-
-	if(IsFollowOrSyphonCamActive(this)){
-		if(IsFollowPedMode(newMode))
-			m_bItsOkToLookJustAtThePlayer = true;
-		if(newMode == CCam::MODE_CAM_ON_A_STRING)
-			switchPedToCar = true;
-	}
+	NoteSwitchFromFollowCam(this, newMode, switchPedToCar);
 #endif
 
 	if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT && newMode == CCam::MODE_SYPHON)
