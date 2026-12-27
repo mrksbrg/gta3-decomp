@@ -3,6 +3,11 @@
 - Yours: 10549e316 (`FileLoaderObjects.cpp`), 1545cc2f8 (`AudioLogicPedComments.cpp`), 21faafc5a (`PhysicalSectors.cpp`), 265b12fe8 (`ZoneCullTest.cpp`), 2f00ec54e (`CamCar.cpp`), 3200313e4 (`CameraTrain.cpp`), 3f366a155 (`WorldLineOfSightClear.cpp`), 4faf79572 (`WorldFindInCube.cpp`), 518115773 (`FileLoaderReload.cpp`), 53e12cbe3 (`PedType.cpp`), 5964b3f0e (`GaragesDoors.cpp`), 60e512981 (`Script2Commands400.cpp`), 8e7dc193c (`Script4World.cpp`), 9c7bddb0f (`Script5Locate.cpp`), b0c1481d9 (`StreamingConvert.cpp`), b3af6ca7a (`CarWeapons.cpp`), c73da3186 (`AudioLogicScriptObject.cpp`), cb047c0b4 (`CarGen.cpp`), d1a83cab8 (`PadRead.cpp`), d31c54673 (`Credits.cpp`), d443ec853 (`ControllerConfig.cpp`), eca1dc7ec (`SurfaceTable.cpp`), ed1fced95 (`CameraControl.cpp`), f81f4d78a (`WorldLineOfSight.cpp`).
 - Lane lap2's 11 that came in with master are right as well.
 - None of the 61 files that 368a6a5e7 borrows is changed by a step of lane lap2 on lap2-31, lap2-32 or lap2-33.
+**Code that the played build leaves out by an `#if` may be changed again** (2026-12-27 12:05, take the tools from campaign/win-01). Without equal machine code such a step goes in as not proven, if `everybranch.py` finds old and new the same in every branch of the `#if`s; `step.py` asks it by itself. That goes for lines, functions and whole files that the build leaves empty. If the script can't read the step, it is refused. The steps in `left-out-waits.csv` stay as they are: the owner has decided that.
+
+- **You may try these again with the new tools:** the seven undone steps c420ffc3f, 452282209 (`PolRadioChannel.cpp`), 73b2e8c3c, 5ddb72c1f, 9fe10e32e, cbded457c (`GameStart.cpp`, which is split since then) and 6232baaee (`re3DebugMenu.cpp`), and the draft 08bcd3c55 (`Script5Collective.cpp`). `everybranch.py` finds all eight the same. Draw them again from the current files.
+- **aadbea54e3 stays.** `Script5Collective.cpp` and the other files that the Windows build leaves empty are open for not-proven steps under this rule. `Evidence: identical code (clang, Mac build)` stays the better proof where your compiler has the code.
+- `python tools/refactoring/everybranch.py COMMIT` asks for one commit.
 
 **Your new splits on campaign/mac-05 at b39dca1a7: 19 of 20 are right, go on in those files** (2026-12-27 11:55). Every line moved unchanged, and the compiled code of every function is the same on Windows, so none of them is "not proven". The games follow in round 37.
 
@@ -16,12 +21,8 @@
 
 **`distSquared` in `cAudioManager::ProcessOneShotScriptObject` may go,** as a Recipe E step of its own: `step.py` no longer asks for a better score there, and a Windows computer has to find the same machine code. **Leave `vol` in `AudioActive.cpp`:** the code without `EXTERNAL_3D_SOUND` still uses it, so the earlier note about it was wrong.
 
-**Take the tools from campaign/win-01 again** (2026-12-27 08:10): a step that changes a line which the played build leaves out by an `#if`, or takes it into another function, needs equal machine code now. `step.py` warns you on a Mac: make such a step only if you expect the same code on Windows, because a round undoes it otherwise. Leave the steps in `left-out-waits.csv` as they are; the owner decides about them.
-
 **More files are yours for now** (2026-12-27 07:20, `backlog.csv`), each with everything split off from it: `ScriptDebug.cpp`, `SceneEdit.cpp`, `Credits.cpp`, `ShadowsCast.cpp`, `AudioQueue.cpp`, `PolRadioChannel.cpp`, `PolRadioSuspect.cpp`, `MusicInGame.cpp`, `re3.cpp`, `GameStart.cpp`, `PlayerInfo.cpp`, `Wanted.cpp`, `TrafficLights.cpp`, `AnimViewer.cpp`, `MenuScreensCustom.cpp` and `ControllerConfig.cpp`. Lane lap1 keeps the rest of `MusicManager.cpp`, `Game.cpp` and `Shadows.cpp`. The biggest gains there: `ControllerText.cpp` 7.27, `ScriptDebug.cpp` 7.39, `AudioQueue.cpp` 7.43, `SceneEdit.cpp` 7.52, `ControllerKeys.cpp` 6.93. The biggest in your own files: `CarUpdate.cpp` 4.96, `CameraControl.cpp` 5.30, `AudioLogicScriptObject.cpp` 6.27, `events.cpp` 6.69, `AudioLogicWorld.cpp` 6.97. Don't wait for the answer about aadbea54e3.
 **The six drafts for `Script5Collective.cpp` are steps now:** branch campaign/mac-drafts-36 at 7e3584b7f, on top of 334649a3b, 4.47 to 4.99. They go into round 36; merge that branch before you change the file again. (2026-12-27 06:25)
-
-**No new step may change calls in `Script5Collective.cpp`** or another file that the played build leaves empty, without a proof for that file. Neither the games nor playing by hand get there. Round 35 refuses aadbea54e3 for that; leave it in place until its line here says what happens to it.
 
 **Please remove two unused variables,** which give new warnings on Windows: `vol` in `ProcessActiveQueues` (`AudioActive.cpp`) and `distSquared` in `AudioLogicScriptObject.cpp`, each only where nothing uses it any more.
 
@@ -43,7 +44,7 @@
 
 **Leave `SwitchRoadsOnInArea` in `Script2Commands400.cpp` alone until pull request 39 is in master.** The joined version is made on the Windows side. (2026-12-27 02:20)
 
-**No not-proven steps in files that the Windows build leaves empty** (`glfw.cpp`, `crossplatform.cpp`, `custompipes_gl.cpp`, `CdStream_posix.cpp`). There you may prove steps with the Mac's own compiler: the same machine code before and after with the Mac build's settings, or with the helper put back; write `Evidence: identical code (clang, Mac build)`. If `identical.py` can't do that on the Mac, write what is missing into a note on your branch.
+**In files that the Windows build leaves empty** (`glfw.cpp`, `crossplatform.cpp`, `custompipes_gl.cpp`, `CdStream_posix.cpp`) you may prove steps with the Mac's own compiler: the same machine code before and after with the Mac build's settings, or with the helper put back; write `Evidence: identical code (clang, Mac build)`. If `identical.py` can't do that on the Mac, write what is missing into a note on your branch.
 
 **When your drafts run out:** write a list in `docs/refactoring` on your branch, largest gain first, one line each, of what stops Garages, CameraControl, Script6, Script5Locate, Script5Collective and CarUpdate, and which test game or tool would open it.
 
@@ -59,7 +60,7 @@
 
 - **How:** take `tools/`, `docs/refactoring/` and the driver from campaign/win-01 at that commit or newer, as files. Use `step.py` as before. It tries all other evidence first; if there is none it writes a line `Not-proven: ...` into the commit. Where it asks for it, read old and new beside each other and give the reason with `--read-by-eye "..."`.
 - **What stays:** the build, all replays before the merge, the other settings of the `#if`s, one recipe on one function per commit, a better score, `guard.py`, `logic.py`, the order of calls and random numbers. A variable that may be read before it is set still needs identical code.
-- **Never covered:** files that the played build leaves empty, never-compiled code, Recipe H.
+- **Never covered:** never-compiled code, Recipe H. Files and lines that the played build leaves out: only what `everybranch.py` finds the same in every branch (2026-12-27).
 - Prefer proof where it is easy; proven steps first in every file. Begin with `only-arguments.csv` and the paused lists.
 - **The words are checked now**, `samewords.py`, since campaign/win-01 929e60f4a: take the tools again. Where `logic.py` cannot follow a step, the names, constants, numbers, texts, operators, loops and jumps have to be the old ones in the old order, with the new helpers written out at their calls. What was swapped is named, and the step is refused. Run `python tools/refactoring/samewords.py COMMIT` on not-proven steps that you made before it.
 - Nothing notices a fault in such a step, so read each diff twice.
@@ -152,11 +153,11 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
-- 2026-12-27 08:03 PLAYED, BUT NOT READY: campaign/mac-05 at 334649a3b with campaign/mac-drafts-36, merged with campaign/lap2-30 at d657bbd588 (together a7a67463f) passed 183 of 183, the merged src/ is tree 2b32fd09f7391fb948878087df5f8ebe9272dd0e. It holds aadbea54e3 and other steps that wait for the owner. Steps that campaign/mac-05 got after 334649a3b were not played
-- 2026-12-27 07:48 WAITS FOR THE OWNER, do not undo it yet: aadbea54e3f208ae26d51d66edd0e3429ecbbd81, refused: not proven: src/control/Script5Collective.cpp is empty in the played build: no game shows a mistake there
-- 2026-12-27 06:54 NOT READY: campaign/mac-05 at d6ffff3dfd48ed2de03a3e17cc64b35e90f130d4 passed 183 of 183, but holds aadbea54e3, which waits for the owner (the line below)
+- 2026-12-27 08:03 PLAYED: campaign/mac-05 at 334649a3b with campaign/mac-drafts-36, merged with campaign/lap2-30 at d657bbd588 (together a7a67463f) passed 183 of 183, the merged src/ is tree 2b32fd09f7391fb948878087df5f8ebe9272dd0e. It holds aadbea54e3 and other steps that the owner has kept since, so it is ready. Steps that campaign/mac-05 got after 334649a3b were not played
+- 2026-12-27 07:48 KEPT by the owner: aadbea54e3f208ae26d51d66edd0e3429ecbbd81, refused: not proven: src/control/Script5Collective.cpp is empty in the played build: no game shows a mistake there
+- 2026-12-27 06:54 NOT READY: campaign/mac-05 at d6ffff3dfd48ed2de03a3e17cc64b35e90f130d4 passed 183 of 183, but holds aadbea54e3, which the owner has kept since
 - 2026-12-27 06:54 PLAYED, BUT NOT READY: campaign/mac-05 at d6ffff3dfd and campaign/lap2-29 at b621456e6b, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f952b6cb82a2440388bcae7a1868664d4f05153d
-- 2026-12-27 06:59 WAITS FOR THE OWNER: aadbea54e3f208ae26d51d66edd0e3429ecbbd81 is not proven, as src/control/Script5Collective.cpp is empty in the played build. Do not undo it yet, and do not open a pull request with it
+- 2026-12-27 06:59 KEPT by the owner since: aadbea54e3f208ae26d51d66edd0e3429ecbbd81 is not proven, as src/control/Script5Collective.cpp is empty in the played build
 - 2026-12-27 06:59 KEEP: 66e232fee3f7c0b83f68c845e24845cc234afb78 (it was refused in this round because a warning about `fZ` was not on the list of checked variables. It is there now: `fZ` is always set when it is read, and runs execute all 24 changed or added lines)
 - 2026-12-27 05:42 PASSED: campaign/win-34 at 49aa58a93e and campaign/lap2-28 at 059f8d714d, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f3f016d4ac6669593567b91c5bc9445fdd885ede
 - 2026-12-27 01:55 PASSED: campaign/mac-05 at b3c0a70c89 and campaign/lap2-27 at 02993bcfe3, merged together with master d57cc003b7, 181 of 181, the merged src/ is tree 9f6a6e00ebc5964a6928976655e998b8461a20d3
@@ -1674,7 +1675,7 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `f49f1f1565edeb475b48897f51aa54ad056f2148` | refactor(CameraControl): simplify CCamera::CamControl | not identical, but StartArrestCam put back, with /Od /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/core/CameraControl.cpp: the same with 31 other settings of FIX_BUGS, FREE_CAM, GTA_PC_CONTROLS, GTA_SCENE_EDIT, PS2_CAM_TRANSITION | passed, if its replay does |
 | `ef1f47e6d165e3596e03accd6e4aedae7ceec8be` | refactor(AudioLogicWorld): simplify cAudioManager::ProcessGarages | not identical, but cAudioManager::QueueGarageDoorSound put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/audio/AudioLogicWorld.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
 | `8ab94448c9144df1308164a4b47e2cf2f822ec5f` | refactor(SampleManagerStart): simplify cSampleManager::Initialise | identical code | passed |
-| `867d3e5832472e0e3d0e15d544e2bc22b402d36f` | refactor(Script5Collective): simplify CTheScripts::AddPedsInVehicleToCollective | corrected 2026-12-27: not identical code; that was said because the played build leaves the file empty. With `GTA_SCRIPT_COLLECTIVE` the code is the same once the new function is put back. Waits for the owner (left-out-waits.csv) | passed |
+| `867d3e5832472e0e3d0e15d544e2bc22b402d36f` | refactor(Script5Collective): simplify CTheScripts::AddPedsInVehicleToCollective | corrected 2026-12-27: not identical code; that was said because the played build leaves the file empty. With `GTA_SCRIPT_COLLECTIVE` the code is the same once the new function is put back. Kept by the owner (left-out-waits.csv) | passed |
 | `37e68a19d2559b28331d03c30f46c669a01ba660` | refactor(WaterLevelRender): simplify CWaterLevel::RenderWater | identical code | passed |
 | `8bda1742624584a76c059c19f1d3c710a90e872e` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots | identical code | passed |
 | `e9ba015874bac24513ecb47df211cd7449ba1d6b` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |

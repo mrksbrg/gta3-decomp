@@ -18,17 +18,17 @@ unset variables, the order of calls and random numbers, the values that a helper
 
 Recipe T (a switch that only chooses a phrase becomes a table) exists only under this rule, and has a check of its own: phrases.py.
 
-Never with this evidence: a file that the played build leaves empty (no replay and nobody who plays would see it),
-never-compiled code (Recipe N), and Recipe H. Recipe A only if argmap.py finds every argument in its old place, at every call,
+Never with this evidence: never-compiled code (Recipe N), and Recipe H. Recipe A only if argmap.py finds every argument in its old place, at every call,
 also between the #ifs of other platforms; parameters of one type that stand beside each other are read by eye as well.
 
 A lane without the compiler commits "Evidence: identical code, pending", and may be wrong about that. If a round finds other
 machine code, and the step passes everything above with nothing to read by eye, it stays as well: found() notes it in
 not-proven-found.csv, and it is on the list like the others.
 
-Code that the played build leaves out by an #if needs equal machine code (leftout.py). The steps that were accepted before that
-rule are in left-out-waits.csv until the owner has decided. In the list their `reach` says "not reachable by playing", or
-"partly" if they also change played lines that no run executes. The guide names them at its end, as nobody can play them.
+Code that the played build leaves out by an #if (leftout.py, unplayed.py), also a whole file: no replay and nobody who plays would see
+a mistake. Equal machine code is the best proof. Without it, the step may stay if everybranch.py finds it the same in every branch, and
+is refused if not. In the list its `reach` says "not reachable by playing", or "partly" if it also changes played lines that no run
+executes. The guide names these steps at its end, as nobody can play them. left-out-waits.csv has those from before this rule.
 
 Only the owner turns the switch on or off. It counts where the steps are checked: a round refuses every such step while it is
 off on the shared branch, whatever the lane had.
@@ -65,6 +65,7 @@ ASKS = "logic.py cannot follow this step, or the order of two calls is not to be
 def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     """-> ([why the step is refused all the same], "why nothing proves it", [what a person has to read]). `later`: another
     computer compares the compiled code, also of the lines that an #if leaves out, so they are no reason here."""
+    import everybranch
     import drawn
     import identical
     import machine
@@ -73,31 +74,34 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     import splits
     if recipe not in RECIPES:
         return ["Recipe %s may not rest on this" % recipe], "", []
-    away = [f for f in files if identical.other_home(f, tip)]
-    if away:
-        return ["%s is empty in the played build: no game shows a mistake there" % f for f in away], "", []
-    import unplayed
-    away = unplayed.of(files, base, tip)
-    if away:
-        return ["%s %s" % (f, unplayed.SAID) for f in away], "", []
     import leftout
+    import unplayed
     import unused
-    away = unused.of(files, base, tip) + ([] if later else leftout.of(files, base, tip))
+    away = unused.of(files, base, tip)
     if away:
         return away, "", []
+    empty, kept = [f for f in files if identical.other_home(f, tip)], leftout.is_kept(tip)
+    unseen = ["%s is empty in the played build: no game shows a mistake there" % f for f in empty] + ["%s %s" % (f, unplayed.SAID) for f in unplayed.of(files, base, tip)]
+    unseen, said = [] if kept else unseen, ""
+    lines = leftout.of(files, base, tip)
+    if unseen or lines:
+        no, how = everybranch.check(files, base, tip, recipe)
+        if no and (unseen or not later):
+            return unseen + lines + no, "", []
+        said = "" if no else "; %s (%s)" % (everybranch.SAYS, how)
     if recipe == phrases.RECIPE:  # a check of its own, which needs no run: old and new called with everything they can get
         both = phrases.texts(files, base, tip)
         problems = phrases.check(both)
         if problems or not machine.WINDOWS:
-            return problems, "" if problems else "a table instead of a switch, the texts are the same row for row", []
+            return problems, "" if problems else "a table instead of a switch, the texts are the same row for row" + said, []
         try:
-            problems, said = phrases.played(both, identical.snapshot(tip) if tip else guard.REPO)
+            problems, ran = phrases.played(both, identical.snapshot(tip) if tip else guard.REPO)
         except RuntimeError as e:
             return [str(e)], "", []
-        return problems, "" if problems else "a table instead of a switch: " + said, []
+        return problems, "" if problems else "a table instead of a switch: " + ran + said, []
     if recipe == "S":  # splits.py has compared every line
         return [], "a split with other machine code", []
-    problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False)
+    problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False, away=bool(empty))
     jumps = []
     for f in files:
         jump = replayed.fewer_gotos(replayed.show(base, f) or "", replayed.clean(splits.text_of(f, tip)))
@@ -115,7 +119,7 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
         jumps += twins
     if problems:
         return problems, "", []
-    _, gone, new = replayed.check(files, base, tip)
+    _, gone, new = replayed.check(files, base, tip, away=bool(empty))
     lines = gone + new
     weak = [l for l in lines if not l.runs and l.why.startswith(replayed.ON_THE_LIST.split("%")[0])]
     bare = [l for l in lines if not l.runs and l not in weak]
@@ -124,7 +128,7 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
         why.append("%d of %d lines executed by no known run" % (len(bare), len(lines)))
     if weak:
         why.append("%d of %d lines in weak-lines.csv" % (len(weak), len(lines)))
-    why = "; ".join(why) or "other machine code"
+    why = ("; ".join(why) or "other machine code") + said
     if recipe == "A":  # argmap.py has compared every word, which is more than logic.py asks
         return [], why, jumps
     import logic
@@ -235,12 +239,13 @@ def risk(row):
     return min(int(row["without_a_run"]), 20) + (15 if row["read_by_eye"] else 0) + (5 if "weak-lines" in row["why"] else 0) + {"A": 10, "M": 10, "C": 3, "D": 3}.get(row["recipe"], 0)
 
 
-def reach_of(commit, files, bare):
+def reach_of(commit, files, bare, why=""):
     """Can somebody who plays get to what a step changed? `bare`: the number of its lines without a run"""
+    import everybranch
     import leftout
     import replayed
     import splits
-    if commit not in leftout.waiting():
+    if commit not in leftout.waiting() and everybranch.SAYS not in why:
         return ""
     out = sum(len(leftout.between(f, replayed.show(commit + "^", f), replayed.show(commit, f), leftout.of_file(f, splits.root(f, commit)))) for f in files if f.endswith((".cpp", ".h")))
     return NOBODY if bare <= out else "partly " + NOBODY
@@ -253,7 +258,7 @@ def row_of(commit, tip):
     bare = re.search(r"(\d+) of (\d+) lines executed by no", why)
     lines = re.search(r"\d+ of (\d+) lines", why)
     row = dict(commit=commit, date=text.split("\n")[0], lane=field("Lane: ", text), recipe=field("Recipe: ", text), file=" ".join(units),
-               functions=" ".join(functions_of(commit, files)), lines=lines.group(1) if lines else "", without_a_run=bare.group(1) if bare else "0", reach=reach_of(commit, files, int(bare.group(1)) if bare else 0),
+               functions=" ".join(functions_of(commit, files)), lines=lines.group(1) if lines else "", without_a_run=bare.group(1) if bare else "0", reach=reach_of(commit, files, int(bare.group(1)) if bare else 0, why),
                why=why, read_by_eye=field(READ, text), undo=undoing(commit, tip))
     return dict(row, risk=str(risk(row)))
 
@@ -305,12 +310,15 @@ def guide(rows, known):
         out.append("")
     if not rows:
         out += ["Nothing at the moment.", ""]
+    import everybranch
     import leftout
-    if leftout.waiting():
+    more = [r for r in rows if everybranch.SAYS in r["why"] and r["commit"] not in leftout.waiting()]
+    if leftout.waiting() or more:
         out += ["## Not reachable by playing", "",
                 "These steps change lines that the played build leaves out by an `#if`. Nothing you do in the game gets there, so there is nothing to try.",
-                "Those that are also named above change played lines, too. `left-out-waits.csv` says how they were compared.", ""]
-        out += ["- `%s`, %s: %s" % ("`, `".join(w["file"].split()), c[:10], w["compared"]) for c, w in leftout.waiting().items()] + [""]
+                "Those that are also named above change played lines, too. `left-out-waits.csv` says how the older ones were compared.", ""]
+        out += ["- `%s`, %s: %s" % ("`, `".join(w["file"].split()), c[:10], w["compared"]) for c, w in leftout.waiting().items()]
+        out += ["- `%s`, %s: %s" % ("`, `".join(r["file"].split()), r["commit"][:10], r["why"].split("; ")[-1]) for r in more] + [""]
     return "\n".join(out)
 
 

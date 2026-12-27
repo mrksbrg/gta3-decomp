@@ -139,7 +139,7 @@ class Judge(unittest.TestCase):
         import unplayed
         kinds = []
 
-        def check(files, base, tip, executed=True, put_back=None):
+        def check(files, base, tip, executed=True, put_back=None, away=False):
             kinds.append((executed, put_back))
             return (["not executed"] if executed else list(problems)), list(lines), []
         real = logic.check
@@ -183,8 +183,29 @@ class Judge(unittest.TestCase):
         for recipe in ("H", "N"):
             self.assertTrue(self.ask(recipe=recipe)[0], recipe)
         import identical
-        with mock.patch.object(identical, "other_home", lambda f, t: "x"):
+        import everybranch
+        with mock.patch.object(identical, "other_home", lambda f, t: "x"), mock.patch.object(everybranch, "check", lambda *a: (["other words"], "")):
             self.assertIn("empty in the played build", self.ask()[0][0])
+            self.assertIn("other words", self.ask()[0])
+
+    def test_what_the_played_build_leaves_out(self):
+        """An empty file, a function without code and a line behind an #if: only what is the same in every branch"""
+        import everybranch
+        import identical
+        import leftout
+        import unplayed
+        places = ((identical, "other_home", lambda f, t: "x"), (unplayed, "of", lambda *a: [FILE + ": Go"]), (leftout, "of", lambda *a: ["left out"]))
+        for where, name, says in places:
+            for later in (False, True):
+                with mock.patch.object(where, name, says), mock.patch.object(everybranch, "check", lambda *a: (["other words"], "")):
+                    if where is not unplayed:  # ask() puts its own answer there
+                        self.assertEqual(where is leftout and later, not self.ask(later=later)[0], name)
+                with mock.patch.object(where, name, says), mock.patch.object(everybranch, "check", lambda *a: ([], "samewords.py")):
+                    no, why, _ = self.ask(later=later)
+                    self.assertEqual([], no)
+                    if where is not unplayed:
+                        self.assertTrue(why.endswith(everybranch.SAYS + " (samewords.py)"), why)
+                    self.assertEqual(["unset"], self.ask(problems=["unset"], later=later)[0])  # every other check stays
 
 
 class TheSwitch(unittest.TestCase):

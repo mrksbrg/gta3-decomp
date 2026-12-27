@@ -843,15 +843,16 @@ class Settings(unittest.TestCase):
         self.assertIn("outside the changed functions", moved[1])  # First() is compiled with OTHER on now
 
     def test_too_many(self):
-        conditions = ["defined(S%d)" % i for i in range(6)]
+        conditions = ["defined(S%d)" % i for i in range(7)]
         with self.assertRaises(settings.identical.Refused):
-            settings.combinations(conditions, self.CONFIG, set())
+            settings.combinations(conditions, self.CONFIG, set())  # 127
         self.assertEqual(len(settings.combinations(conditions[:2], self.CONFIG, {"S0"})), 3)
         one = settings.combinations(conditions, self.CONFIG, {"S0"}, True)
-        self.assertEqual((len(one), one[0]["S0"], one[1]), (6, False, {"S0": True, "S1": True, "S2": False, "S3": False, "S4": False, "S5": False}))
-        self.assertEqual(63, len(settings.combinations(conditions, self.CONFIG, set(), most=settings.MOST_PUT_BACK)))
+        self.assertEqual((len(one), one[0]["S0"], one[1]), (7, False, {"S0": True, "S1": True, "S2": False, "S3": False, "S4": False, "S5": False, "S6": False}))
+        self.assertEqual(63, len(settings.combinations(conditions[:6], self.CONFIG, set())))
+        self.assertEqual(127, len(settings.combinations(conditions, self.CONFIG, set(), most=settings.MOST_PUT_BACK)))
         with self.assertRaises(settings.identical.Refused):
-            settings.combinations(conditions + ["defined(T0) && defined(T1)"], self.CONFIG, set(), most=settings.MOST_PUT_BACK)
+            settings.combinations(conditions + ["defined(T0)"], self.CONFIG, set(), most=settings.MOST_PUT_BACK)
         self.assertEqual(settings.names("defined(A) || !defined B && GTA_VERSION < GTA3_PC_11"), ({"A", "B"}, {"GTA_VERSION", "GTA3_PC_11"}))
 
 

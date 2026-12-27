@@ -51,7 +51,7 @@ import identical  # noqa: E402
 import machine  # noqa: E402
 import wrapped  # noqa: E402
 
-MOST = 32  # combinations of one file
+MOST = 64  # combinations of one file; 32 refused a helper inside an #if of a function with 6 switches
 MOST_PUT_BACK = 128  # the same for putback.py, which has to show each of them
 VERSION = "GTA_VERSION"
 VERSIONS = re.compile(r"(?m)^#[ \t]*define[ \t]+(GTA3_\w+)[ \t]+(\d+)")
