@@ -300,6 +300,17 @@ PickNeighbour(CPathFind *paths, int32 node1, int &node2)
 	return true;
 }
 
+static void
+ChooseSpawnDistances(const CVector &pos, CMatrix *camMatrix, PedSpawnView &view)
+{
+	bool visible;
+	SeesCreationCoors(pos, camMatrix, visible);
+	if(!visible){
+		view.minDist = view.minDistOffScreen;
+		view.maxDist = view.maxDistOffScreen;
+	}
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix)
 {
@@ -322,12 +333,7 @@ CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &plac
 			MoveABit(pos);
 			float dist = Distance2D(pos, view.x, view.y);
 
-			bool visible;
-			SeesCreationCoors(pos, camMatrix, visible);
-			if(!visible){
-				view.minDist = view.minDistOffScreen;
-				view.maxDist = view.maxDistOffScreen;
-			}
+			ChooseSpawnDistances(pos, camMatrix, view);
 			if(!IsBetween(dist, view.minDist, view.maxDist))
 				continue;
 
