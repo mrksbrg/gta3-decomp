@@ -183,6 +183,18 @@ struct Smash
 { const char *name; int32 effect; bool again; };
 extern const Smash aSmashes[12];
 
+// "opcodes": use it with "freeroam". The driver writes commands for scripts into the unused end of the script space and
+// runs them one by one, as a script of the game would: nearly all commands that the missions of the other runs never
+// reach. Every round uses other surroundings: the player and a ped on foot or in cars, places near or far, with a height
+// or with the ground to look for, corners the other way round. The answers, the variables and how far the script has
+// moved go into the hash. The letters of the arguments:
+//   P p q v w o  the player, two peds, two cars and an object of this round    L0 G0  a local or global variable, >  a result
+//   @1 @2 @3 @f  places, @xy @fxy without height, @A @b @a @a3 @far  areas     m  whether to show a marker
+//   'M 'KEY      a model or a text's name     S  a script that ends at once    .  the end of a list
+//   +c +p +h /3  only while the player or the ped is in a car, or Catalina's helicopter flies; only every third round
+//   !3           only in the first three rounds
+enum { OP_CALLS = 8, OP_LOCALS = NUM_LOCAL_VARS, OP_GLOBALS = 4, OP_STUB = SIZE_SCRIPT_SPACE - 1024, OP_CODE = OP_STUB + 16 };
+
 extern char gTracePath[260];
 extern bool gWantState;
 extern int32 gFieldsFrom;
@@ -198,6 +210,7 @@ extern Hasher gCubeHash;
 extern bool gFatePassenger;
 void HashSeats(Hasher &hs);
 extern Hasher gDeliverHash;
+extern Hasher gBoxHash;
 extern Hasher gDriftHash;
 extern Hasher gOpHash;
 extern Hasher gButtonHash;
@@ -208,6 +221,7 @@ extern Hasher gCamsHash;
 void HashScene(Hasher &hs);
 int32 ViewFrame(void);
 bool ScenarioCar(const char *name);
+bool ScenarioWeapon(const char *name);
 CPed* SpawnPed(ePedType type, int32 model, CVector pos);
 CVector PlaceAround(CPed *ped, float dist, float angle);
 extern bool gTrain;
@@ -233,6 +247,7 @@ extern bool gPlanes;
 void UpdatePlaneTime(void);
 extern bool gHelis;
 void UpdateHelis(void);
+extern CPed *gFloorPeds[4];
 void UpdateCredits(void);
 void UpdateScene(void);
 void UpdateCams(void);
@@ -260,10 +275,16 @@ extern int32 gOpRound;
 extern int32 gOpSkipped;
 extern int32 gOpWrong;
 CPed *OpPed(int32 i);
+extern uint32 gOpEnd;
+void OpBytes(const void *data, int32 size);
+void OpInt(int32 value, int32 way);
+void OpFloat(float value);
 bool OpBit(int32 bit);
 bool IsOpWanted(const char *tok);
 void RunOpcode(int32 command, const char *args, int32 way);
+int32 MakeOpThing(int32 command, const char *args);
 void StartOpRound(CPlayerPed *player, int32 round);
+void UpdateBoxes(void);
 void FillWorld(int32 round);
 void NextSave(void);
 #ifdef _WIN32
