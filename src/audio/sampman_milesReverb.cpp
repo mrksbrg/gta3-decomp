@@ -37,20 +37,22 @@ GetReverbRatioOfHeight(float normz)
 }
 
 static float
+GetReverbRatioOfTunnel(float normx, float normz)
+{
+	if ( normx == 0.0f )
+		return GetReverbRatioOfHeight(normz);
+	else
+		return 0.3f;
+}
+
+static float
 GetReverbRatio(float normx, float normy, float normz)
 {
 	float fRatio;
 	
 	if ( normy == 0.0f )
 	{
-		if ( normx == 0.0f )
-		{
-			fRatio = GetReverbRatioOfHeight(normz);
-		}
-		else
-		{
-			fRatio = 0.3f;
-		}
+		fRatio = GetReverbRatioOfTunnel(normx, normz);
 	}
 	else
 	{
