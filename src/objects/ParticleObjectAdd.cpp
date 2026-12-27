@@ -82,6 +82,170 @@ MakeFire(CParticleObject *pobj, int8 creationChance)
 	pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
 }
 
+static void
+SetEffectOfType(CParticleObject *pobj, uint16 type)
+{
+	switch ( type )
+	{
+		case POBJECT_PAVEMENT_STEAM:
+		{
+			MakeSteam(pobj);
+			break;
+		}
+		
+		case POBJECT_PAVEMENT_STEAM_SLOWMOTION:
+		{
+			pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
+			SetEffectRate(pobj, 1, 1, 8);
+			break;
+		}
+		
+		case POBJECT_WALL_STEAM:
+		{
+			MakeSteam(pobj);
+			break;
+		}
+		
+		case POBJECT_WALL_STEAM_SLOWMOTION:
+		{
+			pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
+			SetEffectRate(pobj, 1, 1, 8);
+			break;
+		}
+		
+		case POBJECT_DARK_SMOKE:
+		{
+			MakeSteam(pobj);
+			pobj->m_Color            = CRGBA(16, 16, 16, 255);
+			break;
+		}
+		
+		case POBJECT_FIRE_HYDRANT:
+		{
+			pobj->m_ParticleType     = PARTICLE_WATER_HYDRANT;
+			SetEffectRate(pobj, 4, 1, 0);
+			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.3f);
+			pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds() + 5000;
+			CAudioHydrant::Add(pobj);
+			break;
+		}
+		
+		case POBJECT_CAR_WATER_SPLASH:
+		case POBJECT_PED_WATER_SPLASH:
+		{
+			pobj->m_ParticleType     = PARTICLE_CAR_SPLASH;
+			pobj->m_nNumEffectCycles = 0;
+#ifdef PC_PARTICLE
+			pobj->m_nSkipFrames      = 1;
+#else
+			pobj->m_nSkipFrames      = 3;
+#endif
+			pobj->m_nCreationChance  = 0;
+#ifdef SCREEN_DROPLETS
+			ScreenDroplets::RegisterSplash(pobj);
+#endif
+			break;
+		}
+		
+		case POBJECT_SPLASHES_AROUND:
+		{
+			pobj->m_ParticleType     = PARTICLE_SPLASH;
+#ifdef PC_PARTICLE
+			pobj->m_nNumEffectCycles = 15;
+#else
+			pobj->m_nNumEffectCycles = 30;
+#endif
+			pobj->m_nSkipFrames      = 2;
+			pobj->m_nCreationChance  = 0;
+			break;
+		}
+		
+		case POBJECT_SMALL_FIRE:
+		{
+			MakeFire(pobj, 2);
+			break;
+		}
+		
+		case POBJECT_BIG_FIRE:
+		{
+			MakeFire(pobj, 4);
+			break;
+		}
+		
+		case POBJECT_DRY_ICE:
+		{
+			pobj->m_ParticleType     = PARTICLE_SMOKE;
+			SetEffectRate(pobj, 1, 1, 0);
+			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+			break;
+		}
+		
+		case POBJECT_DRY_ICE_SLOWMOTION:
+		{
+			pobj->m_ParticleType     = PARTICLE_SMOKE_SLOWMOTION;
+			SetEffectRate(pobj, 1, 1, 0);
+			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+			break;
+		}
+		
+		case POBJECT_FIRE_TRAIL:
+		{
+			pobj->m_ParticleType     = PARTICLE_EXPLOSION_MEDIUM;
+			pobj->m_nNumEffectCycles = 1;
+#ifdef PC_PARTICLE
+			pobj->m_nSkipFrames      = 3;
+#else
+			pobj->m_nSkipFrames      = 1;
+#endif
+			pobj->m_nCreationChance  = 2;
+			pobj->m_fRandVal         = 0.01f;
+			break;
+		}
+		
+		case POBJECT_SMOKE_TRAIL:
+		{
+			pobj->m_ParticleType     = PARTICLE_FIREBALL_SMOKE;
+			SetEffectRate(pobj, 1, 1, 2);
+			pobj->m_fRandVal         = 0.02f;
+			break;
+		}
+		
+		case POBJECT_FIREBALL_AND_SMOKE:
+		{
+			pobj->m_ParticleType     = PARTICLE_FLAME;
+			SetEffectRate(pobj, 1, 1, 2);
+			pobj->m_fRandVal         = 0.1f;
+			break;
+		}
+		
+		case POBJECT_ROCKET_TRAIL:
+		{
+			pobj->m_ParticleType     = PARTICLE_FLAME;
+			SetEffectRate(pobj, 1, 2, 8);
+			pobj->m_fRandVal         = 0.1f;
+			break;
+		}
+		
+		case POBJECT_EXPLOSION_ONCE:
+		{
+			pobj->m_ParticleType     = PARTICLE_EXPLOSION_LARGE;
+			SetEffectRate(pobj, 1, 1, 0);
+			pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
+			break;
+		}
+		
+		case POBJECT_CATALINAS_GUNFLASH:
+		case POBJECT_CATALINAS_SHOTGUNFLASH:
+		{
+			pobj->m_ParticleType     = PARTICLE_GUNFLASH_NOANIM;
+			SetEffectRate(pobj, 1, 1, 0);
+			pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
+			pobj->m_vecTarget.Normalise();
+			break;
+		}
+	}
+}
+
 CParticleObject *
 CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
 {
@@ -118,165 +282,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 	
 	if ( type <= POBJECT_CATALINAS_SHOTGUNFLASH )
 	{
-		switch ( type )
-		{
-			case POBJECT_PAVEMENT_STEAM:
-			{
-				MakeSteam(pobj);
-				break;
-			}
-			
-			case POBJECT_PAVEMENT_STEAM_SLOWMOTION:
-			{
-				pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
-				SetEffectRate(pobj, 1, 1, 8);
-				break;
-			}
-			
-			case POBJECT_WALL_STEAM:
-			{
-				MakeSteam(pobj);
-				break;
-			}
-			
-			case POBJECT_WALL_STEAM_SLOWMOTION:
-			{
-				pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
-				SetEffectRate(pobj, 1, 1, 8);
-				break;
-			}
-			
-			case POBJECT_DARK_SMOKE:
-			{
-				MakeSteam(pobj);
-				pobj->m_Color            = CRGBA(16, 16, 16, 255);
-				break;
-			}
-			
-			case POBJECT_FIRE_HYDRANT:
-			{
-				pobj->m_ParticleType     = PARTICLE_WATER_HYDRANT;
-				SetEffectRate(pobj, 4, 1, 0);
-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.3f);
-				pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds() + 5000;
-				CAudioHydrant::Add(pobj);
-				break;
-			}
-			
-			case POBJECT_CAR_WATER_SPLASH:
-			case POBJECT_PED_WATER_SPLASH:
-			{
-				pobj->m_ParticleType     = PARTICLE_CAR_SPLASH;
-				pobj->m_nNumEffectCycles = 0;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 1;
-#else
-				pobj->m_nSkipFrames      = 3;
-#endif
-				pobj->m_nCreationChance  = 0;
-#ifdef SCREEN_DROPLETS
-				ScreenDroplets::RegisterSplash(pobj);
-#endif
-				break;
-			}
-			
-			case POBJECT_SPLASHES_AROUND:
-			{
-				pobj->m_ParticleType     = PARTICLE_SPLASH;
-#ifdef PC_PARTICLE
-				pobj->m_nNumEffectCycles = 15;
-#else
-				pobj->m_nNumEffectCycles = 30;
-#endif
-				pobj->m_nSkipFrames      = 2;
-				pobj->m_nCreationChance  = 0;
-				break;
-			}
-			
-			case POBJECT_SMALL_FIRE:
-			{
-				MakeFire(pobj, 2);
-				break;
-			}
-			
-			case POBJECT_BIG_FIRE:
-			{
-				MakeFire(pobj, 4);
-				break;
-			}
-			
-			case POBJECT_DRY_ICE:
-			{
-				pobj->m_ParticleType     = PARTICLE_SMOKE;
-				SetEffectRate(pobj, 1, 1, 0);
-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
-				break;
-			}
-			
-			case POBJECT_DRY_ICE_SLOWMOTION:
-			{
-				pobj->m_ParticleType     = PARTICLE_SMOKE_SLOWMOTION;
-				SetEffectRate(pobj, 1, 1, 0);
-				pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
-				break;
-			}
-			
-			case POBJECT_FIRE_TRAIL:
-			{
-				pobj->m_ParticleType     = PARTICLE_EXPLOSION_MEDIUM;
-				pobj->m_nNumEffectCycles = 1;
-#ifdef PC_PARTICLE
-				pobj->m_nSkipFrames      = 3;
-#else
-				pobj->m_nSkipFrames      = 1;
-#endif
-				pobj->m_nCreationChance  = 2;
-				pobj->m_fRandVal         = 0.01f;
-				break;
-			}
-			
-			case POBJECT_SMOKE_TRAIL:
-			{
-				pobj->m_ParticleType     = PARTICLE_FIREBALL_SMOKE;
-				SetEffectRate(pobj, 1, 1, 2);
-				pobj->m_fRandVal         = 0.02f;
-				break;
-			}
-			
-			case POBJECT_FIREBALL_AND_SMOKE:
-			{
-				pobj->m_ParticleType     = PARTICLE_FLAME;
-				SetEffectRate(pobj, 1, 1, 2);
-				pobj->m_fRandVal         = 0.1f;
-				break;
-			}
-			
-			case POBJECT_ROCKET_TRAIL:
-			{
-				pobj->m_ParticleType     = PARTICLE_FLAME;
-				SetEffectRate(pobj, 1, 2, 8);
-				pobj->m_fRandVal         = 0.1f;
-				break;
-			}
-			
-			case POBJECT_EXPLOSION_ONCE:
-			{
-				pobj->m_ParticleType     = PARTICLE_EXPLOSION_LARGE;
-				SetEffectRate(pobj, 1, 1, 0);
-				pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
-				break;
-			}
-			
-			case POBJECT_CATALINAS_GUNFLASH:
-			case POBJECT_CATALINAS_SHOTGUNFLASH:
-			{
-				pobj->m_ParticleType     = PARTICLE_GUNFLASH_NOANIM;
-				SetEffectRate(pobj, 1, 1, 0);
-				pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
-				pobj->m_vecTarget.Normalise();
-				break;
-			}
-		}
+		SetEffectOfType(pobj, type);
 	}
 	
 	return pobj;
