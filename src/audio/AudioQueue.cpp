@@ -149,6 +149,25 @@ LowerReleasingPriority(cAudioManager *manager, tSound &sample)
 
 #ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
 static void
+ChangeVolumeWithDistance(tSound &sample, float oldDistance)
+{
+	// calculate new volume with changed distance
+	float volumeDiff = sq((sample.m_MaxDistance - sample.m_fDistance) / (sample.m_MaxDistance - oldDistance));
+	if (volumeDiff > 0.0f) {
+		uint8 newVolume = volumeDiff * sample.m_nVolume;
+		if (sample.m_nVolumeChange > 0)
+			sample.m_nVolumeChange = volumeDiff * sample.m_nVolumeChange;
+#if defined(FIX_BUGS) && defined(EXTERNAL_3D_SOUND)
+		if (sample.m_nEmittingVolumeChange > 0)
+			sample.m_nEmittingVolumeChange = volumeDiff * sample.m_nEmittingVolumeChange;
+#endif
+		sample.m_nVolume = Min(MAX_VOLUME, newVolume);
+	}
+}
+#endif
+
+#ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
+static void
 FollowEntityWhileReleasing(cAudioManager *manager, tSound &sample)
 {
 	if (sample.m_nCounter <= 255 && !sample.m_bIs2D) { // check if not reflection and is a 3D sound
@@ -168,18 +187,7 @@ FollowEntityWhileReleasing(cAudioManager *manager, tSound &sample)
 #endif
 				sample.m_nVolume = manager->ComputeVolume(vol, sample.m_MaxDistance, sample.m_fDistance);
 			} else {
-				// calculate new volume with changed distance
-				float volumeDiff = sq((sample.m_MaxDistance - sample.m_fDistance) / (sample.m_MaxDistance - oldDistance));
-				if (volumeDiff > 0.0f) {
-					uint8 newVolume = volumeDiff * sample.m_nVolume;
-					if (sample.m_nVolumeChange > 0)
-						sample.m_nVolumeChange = volumeDiff * sample.m_nVolumeChange;
-#if defined(FIX_BUGS) && defined(EXTERNAL_3D_SOUND)
-					if (sample.m_nEmittingVolumeChange > 0)
-						sample.m_nEmittingVolumeChange = volumeDiff * sample.m_nEmittingVolumeChange;
-#endif
-					sample.m_nVolume = Min(MAX_VOLUME, newVolume);
-				}
+				ChangeVolumeWithDistance(sample, oldDistance);
 			}
 			if (sample.m_nVolume == 0)
 				sample.m_nFramesToPlay = 0;
