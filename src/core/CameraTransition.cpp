@@ -315,6 +315,15 @@ PassTransitionToCam(CCamera *camera, int16 newMode)
 }
 #endif
 
+#ifndef PS2_CAM_TRANSITION
+static void
+NoteSwitchFromFixedCam(CCamera *camera, bool &switchFromFixed)
+{
+	if(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIXED)
+		switchFromFixed = true;
+}
+#endif
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -333,8 +342,7 @@ CCamera::StartTransition(int16 newMode)
 	if(IsFightOver(this, newMode))
 		switchFromFight = true;
 #ifndef PS2_CAM_TRANSITION
-	if(Cams[ActiveCam].Mode == CCam::MODE_FIXED)
-		switchFromFixed = true;
+	NoteSwitchFromFixedCam(this, switchFromFixed);
 #endif
 
 	TurnPedWithCamera(this);
