@@ -3750,3 +3750,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,MakeWay,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CCarAI::AddPoliceCarOccupants,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,D,CDarkel::ResetOnPlayerDeath,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::ResetOnPlayerDeath is gone; CDarkel::Update differs; CDarkel::Update is gone; CDarkel::ResetOnPlayerDeath differs
+2026-12-27,,D,CDarkel::ResetOnPlayerDeath,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,

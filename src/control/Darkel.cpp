@@ -320,16 +320,22 @@ CDarkel::ReturnInterruptedWeapon()
 }
 
 void
-CDarkel::ResetOnPlayerDeath()
+CDarkel::FailFrenzy()
 {
-	if (Status != KILLFRENZY_ONGOING)
-		return;
-
 	CPopulation::m_AllRandomPedsThisType = -1;
 	Status = KILLFRENZY_FAILED;
 	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
 	ReturnInterruptedWeapon();
+}
+
+void
+CDarkel::ResetOnPlayerDeath()
+{
+	if (Status != KILLFRENZY_ONGOING)
+		return;
+
+	FailFrenzy();
 }
 
 void
@@ -410,11 +416,7 @@ CDarkel::Update()
 		TickClock(FrameTime / 1000, PreviousTime);
 
 	} else {
-		CPopulation::m_AllRandomPedsThisType = -1;
-		Status = KILLFRENZY_FAILED;
-		TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-
-		ReturnInterruptedWeapon();
+		FailFrenzy();
 
 		if (bStandardSoundAndMessages)
 			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_FAILED, 0);
