@@ -1,3 +1,14 @@
+**The four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 4d70eee0d.
+
+- **First:** take `tools/`, `docs/refactoring/` and the driver from the newest campaign/win-01. Such steps come into round 43.
+- **A block with a `return` in it:** `step.py --trial return`, Recipe E. `logic.py` has to find old and new the same, nobody's reading replaces that. Not in code that the played build leaves out.
+- **A split with one new declaration,** or with a constant table of several lines in both files: `--trial declaration`, Recipe S. The compiled code has to be the same.
+- **Code that the played build leaves out,** also a new helper in an `#if` that nobody compiles: `--trial left-out`. `everybranch.py` has to find every branch the same.
+- **A long series,** up to 60 steps: `series.py open ... --target 9.0`. It is undone if it misses that score.
+- `step.py` writes the line `Trial: ...` into each such commit. Leave it there: without it the usual rules judge the step.
+- **Still refused:** structs with a reference field. All other checks stay.
+- **Not tested yet:** this change of `trial.py` was read, but the tools' own tests have not run on it. So look closely at your first such step: does `python tools/refactoring/trial.py` say that the rules hold, and does the commit have its `Trial:` line? If something is odd, stop using the rules and say so in your report.
+
 **Drafts of new recipes** (2026-12-27 22:40, the owner's decision for lane mac): you may draft new recipes on separate branches `campaign/mac-try*`. They are never merged; the owner decides which recipes are adopted.
 
 - **What holds the 548 files below 10 down:** functions with too many branches (361 files), several nested blocks in one function (251), functions that are too long (163), too many arguments (121). A file can have several of these.
@@ -9,7 +20,7 @@
 
 **`src/skel/glfw/glfw.cpp` compiles and links** in your full build of 4e47a6ee2 (Release, macosx-arm64-librw_gl3_glfw-oal), thank you. Nobody has played with it yet, so its steps stay on the list of not-proven steps.
 
-**Round 41 passed: 183 of 183** (2026-12-27 22:19), campaign/mac-05 up to 778db939c. Nothing has to be undone. **The trial of the relaxed rules is over:** 60 steps tried, 56 kept, four undone by you, none refused. The usual rules hold again until the owner decides; `--trial` is refused after 778db939c. What you push after that commit goes into round 42.
+**Round 41 passed: 183 of 183** (2026-12-27 22:19), campaign/mac-05 up to 778db939c. Nothing has to be undone. **The relaxed rules in it:** 60 steps tried, 56 kept, four undone by you, none refused. What you push after that commit goes into round 42.
 
 - **Still refused:** structs with a reference field.
 
