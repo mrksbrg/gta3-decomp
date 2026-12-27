@@ -47,8 +47,20 @@ class Repository(unittest.TestCase):
                   mock.patch.object(unproven, "REPLAYED", os.path.join(self.repo, "replayed.csv")), mock.patch.object(unproven, "DOCS", self.repo)):
             p.start()
             self.addCleanup(p.stop)
+        self.scores((FILE, 10, 9))
+        self.addCleanup(self.forget)
         self.git("init", "-q")
         self.commit(OLD, "start")
+
+    def forget(self):
+        for f in (unproven.weak_files, unproven.is_weak, unproven.parents):
+            f.cache_clear()
+
+    def scores(self, *rows):
+        """file-scores.md: file, planted faults that ran, those noticed"""
+        with open(os.path.join(self.repo, "file-scores.md"), "w") as f:
+            f.write("| file | ran | noticed |\n|---|---|---|\n" + "".join("| %s | %d | %d | |\n" % r for r in rows))
+        self.forget()
 
     def git(self, *args):
         return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@b.c", "-c", "core.autocrlf=false"] + list(args), cwd=self.repo, check=True,
@@ -121,6 +133,15 @@ class TheList(Repository):
         self.commit(NEW, message())
         self.commit(NEW.replace("ped->m_c = 2", "ped->m_c = 3"), "a later step\n\nRecipe: E\n")
         self.assertIn("later steps are in the way in " + FILE, unproven.collect(["HEAD"])[0]["undo"])
+
+    def test_files_that_the_games_see_badly_come_first(self):
+        weak = "src/render/Shadows.cpp"
+        self.commit(OLD, "another file", weak)
+        c = self.commit(NEW, message(), weak)
+        self.commit(NEW, message("M", "3 of 3 lines executed by no known run", "Read-by-eye: x\n"))
+        self.assertNotEqual(c, unproven.collect(["HEAD"])[0]["commit"])
+        self.scores((FILE, 10, 5), (weak, 10, 4))
+        self.assertEqual(c, unproven.collect(["HEAD"])[0]["commit"])
 
     def test_the_riskiest_first(self):
         self.commit(NEW, message())
