@@ -825,7 +825,7 @@ CPlayerInfo::AwardMoneyForExplosion(CVehicle *wreckedCar)
 	// This line is a leftover from PS2, I don't know what it was meant to be.
 	// CVector sth(TheCamera.GetPosition() * 4.0f);
 
-	CMoneyMessages::RegisterOne(wreckedCar->GetPosition() + CVector(0.0f, 0.0f, 2.0f), gString, 0, 255, 0, 2.0f, 0.5f);
+	CMoneyMessages::RegisterOne(wreckedCar->GetPosition() + CVector(0.0f, 0.0f, 2.0f), gString, { 0, 255, 0, 2.0f, 0.5f });
 #endif
 	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += award;
 

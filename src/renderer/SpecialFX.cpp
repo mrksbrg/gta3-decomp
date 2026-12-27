@@ -449,7 +449,7 @@ CMoneyMessages::Render()
 }
 
 void
-CMoneyMessages::RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8 bGreen, uint8 bBlue, float fSize, float fOpacity)
+CMoneyMessages::RegisterOne(CVector vecPos, const char *pText, const CMoneyMessageLook &look)
 {
 	uint32 i;
 #ifdef FIX_BUGS
@@ -464,11 +464,11 @@ CMoneyMessages::RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8
 
 		aMoneyMessages[i].m_nTimeRegistered = CTimer::GetTimeInMilliseconds();
 		aMoneyMessages[i].m_vecPosition = vecPos;
-		aMoneyMessages[i].m_Colour.red = bRed;
-		aMoneyMessages[i].m_Colour.green = bGreen;
-		aMoneyMessages[i].m_Colour.blue = bBlue;
-		aMoneyMessages[i].m_fSize = fSize;
-		aMoneyMessages[i].m_fOpacity = fOpacity;
+		aMoneyMessages[i].m_Colour.red = look.red;
+		aMoneyMessages[i].m_Colour.green = look.green;
+		aMoneyMessages[i].m_Colour.blue = look.blue;
+		aMoneyMessages[i].m_fSize = look.size;
+		aMoneyMessages[i].m_fOpacity = look.opacity;
 	}
 }
 

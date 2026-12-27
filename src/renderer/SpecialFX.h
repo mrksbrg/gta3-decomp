@@ -233,13 +233,22 @@ public:
 	void Render();
 };
 
+struct CMoneyMessageLook
+{
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+	float size;
+	float opacity;
+};
+
 class CMoneyMessages
 {
 	static CMoneyMessage aMoneyMessages[NUMMONEYMESSAGES];
 public:
 	static void Init();
 	static void Render();
-	static void	RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8 bGreen, uint8 bBlue, float fSize, float fOpacity);
+	static void	RegisterOne(CVector vecPos, const char *pText, const CMoneyMessageLook &look);
 };
 
 class CSpecialParticleStuff
