@@ -249,6 +249,19 @@ PutCamAboveGround(CVector &camPos, float height)
 	}
 }
 
+static void
+FindCamPosAheadOfWalker(CVector &camPos, float ahead, float up)
+{
+	CVector playerSpeed;
+
+	camPos = FindPlayerCoors();
+	playerSpeed = FindPlayerSpeed();
+	playerSpeed.z = 0.0f;
+	playerSpeed.Normalise();
+	camPos += ahead*playerSpeed;
+	camPos += CVector(2.0f, 1.0f, up);
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -394,12 +407,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		return false;
 
 	case OBBE_9:
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 15.0f*playerSpeed;
-		camPos += CVector(2.0f, 1.0f, 0.0f);
+		FindCamPosAheadOfWalker(camPos, 15.0f, 0.0f);
 
 		PutCamAboveGround(camPos, 0.5f);
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
@@ -408,12 +416,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_10:
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 5.0f*playerSpeed;
-		camPos += CVector(2.0f, 1.0f, 0.5f);
+		FindCamPosAheadOfWalker(camPos, 5.0f, 0.5f);
 
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
@@ -421,12 +424,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_11:
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 20.0f*playerSpeed;
-		camPos += CVector(2.0f, 1.0f, 20.0f);
+		FindCamPosAheadOfWalker(camPos, 20.0f, 20.0f);
 
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
@@ -434,12 +432,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_12:
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 5.0f*playerSpeed;
-		camPos += CVector(2.0f, 1.0f, 10.5f);
+		FindCamPosAheadOfWalker(camPos, 5.0f, 10.5f);
 
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
