@@ -68,6 +68,26 @@ SprayPaint(CGarage *garage, uint8 colour1)
 	}
 }
 
+static bool
+ChangeColourOfPlayersCar(CGarage *garage)
+{
+	uint8 colour1, colour2;
+	uint16 attempt;
+	FindPlayerVehicle()->GetModelInfo()->ChooseVehicleColour(colour1, colour2);
+	for (attempt = 0; attempt < 10; attempt++) {
+		if (colour1 != FindPlayerVehicle()->m_currentColour1 || colour2 != FindPlayerVehicle()->m_currentColour2)
+			break;
+		FindPlayerVehicle()->GetModelInfo()->ChooseVehicleColour(colour1, colour2);
+	}
+	bool bChangedColour = (attempt < 10);
+	FindPlayerVehicle()->m_currentColour1 = colour1;
+	FindPlayerVehicle()->m_currentColour2 = colour2;
+	if (bChangedColour) {
+		SprayPaint(garage, colour1);
+	}
+	return bChangedColour;
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -148,20 +168,7 @@ void CGarage::UpdatePaintShop()
 				}
 				bChangedColour = false;
 				if (!((CAutomobile*)(FindPlayerVehicle()))->bFixedColour) {
-					uint8 colour1, colour2;
-					uint16 attempt;
-					FindPlayerVehicle()->GetModelInfo()->ChooseVehicleColour(colour1, colour2);
-					for (attempt = 0; attempt < 10; attempt++) {
-						if (colour1 != FindPlayerVehicle()->m_currentColour1 || colour2 != FindPlayerVehicle()->m_currentColour2)
-							break;
-						FindPlayerVehicle()->GetModelInfo()->ChooseVehicleColour(colour1, colour2);
-					}
-					bChangedColour = (attempt < 10);
-					FindPlayerVehicle()->m_currentColour1 = colour1;
-					FindPlayerVehicle()->m_currentColour2 = colour2;
-					if (bChangedColour) {
-						SprayPaint(this, colour1);
-					}
+					bChangedColour = ChangeColourOfPlayersCar(this);
 				}
 				CenterCarInGarage(FindPlayerVehicle());
 			}
