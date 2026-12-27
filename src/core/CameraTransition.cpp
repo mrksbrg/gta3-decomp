@@ -338,6 +338,16 @@ FindBetaOffsetToEnterFromFront(CCamera *camera, int door, float &betaOffset)
 }
 
 static void
+FindBetaOffsetToEnterFromBehind(CCamera *camera, int door, float &betaOffset)
+{
+	if(((CVehicle*)camera->pTargetEntity)->IsUpsideDown()){
+		betaOffset = FindBetaOffsetToEnterDoorUpsideDown(door, betaOffset);
+	}else{
+		betaOffset = FindBetaOffsetToEnterDoor(door, betaOffset);
+	}
+}
+
+static void
 FollowVehicle(CCamera *camera, bool &switchFromFixed)
 {
 	float betaOffset, targetBeta, camBeta, deltaBeta;
@@ -371,11 +381,7 @@ FollowVehicle(CCamera *camera, bool &switchFromFixed)
 		FindBetaOffsetToEnterFromFront(camera, door, betaOffset);
 		camera->Cams[camera->ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
 	}else{
-		if(((CVehicle*)camera->pTargetEntity)->IsUpsideDown()){
-			betaOffset = FindBetaOffsetToEnterDoorUpsideDown(door, betaOffset);
-		}else{
-			betaOffset = FindBetaOffsetToEnterDoor(door, betaOffset);
-		}
+		FindBetaOffsetToEnterFromBehind(camera, door, betaOffset);
 		camera->Cams[camera->ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
 	}
 }
