@@ -428,6 +428,12 @@ IsSyphonTurningAround(CCamera *camera, int16 newMode)
 	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT && newMode == CCam::MODE_SYPHON;
 }
 
+static bool
+IsFightOver(CCamera *camera, int16 newMode)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM && newMode == CCam::MODE_FOLLOWPED;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -443,7 +449,7 @@ CCamera::StartTransition(int16 newMode)
 
 	if(IsSyphonTurningAround(this, newMode))
 		switchSyphonMode = true;
-	if(Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM && newMode == CCam::MODE_FOLLOWPED)
+	if(IsFightOver(this, newMode))
 		switchFromFight = true;
 #ifndef PS2_CAM_TRANSITION
 	if(Cams[ActiveCam].Mode == CCam::MODE_FIXED)
