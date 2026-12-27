@@ -3531,3 +3531,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,CGarage::UpdateGarageForCarList,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,CGarage::UpdateMissionGarage,src/control/GaragesCars.cpp src/control/GaragesMission.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,AnswerPlayerWithCar,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CloseOnUndamagedTarget,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,

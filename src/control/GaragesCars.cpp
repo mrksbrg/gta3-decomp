@@ -210,18 +210,24 @@ IsCarForListDelivered(CGarage *garage)
 		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget) && garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f);
 }
 
+static bool
+IsTargetSafe(CGarage *garage)
+{
+#ifdef FIX_BUGS
+	return !garage->m_pTarget->IsCar() ||
+		((CAutomobile*)(garage->m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
+		((CAutomobile*)(garage->m_pTarget))->m_fFireBlowUpTimer == 0.0f;
+#else
+	return ((CAutomobile*)(garage->m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
+		((CAutomobile*)(garage->m_pTarget))->m_fFireBlowUpTimer == 0.0f;
+#endif
+}
+
 static void
 CloseOnUndamagedTarget(CGarage *garage)
 {
 	if (IsCarForListDelivered(garage)) {
-#ifdef FIX_BUGS
-		if (!garage->m_pTarget->IsCar() ||
-			((CAutomobile*)(garage->m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
-			((CAutomobile*)(garage->m_pTarget))->m_fFireBlowUpTimer == 0.0f) {
-#else
-		if (((CAutomobile*)(garage->m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
-			((CAutomobile*)(garage->m_pTarget))->m_fFireBlowUpTimer == 0.0f) {
-#endif
+		if (IsTargetSafe(garage)) {
 			if (garage->m_pTarget->GetStatus() != STATUS_WRECKED) {
 				HoldPlayer();
 				garage->m_eGarageState = GS_CLOSING;
