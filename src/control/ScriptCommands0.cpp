@@ -147,6 +147,15 @@ int8 CRunningScript::GotoIfTrue()
 	return 0;
 }
 
+int8 CRunningScript::GotoIfFalse()
+{
+	CollectParameters(&m_nIp, 1);
+	if (!m_bCondResult)
+		SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
+	/* Check COMMAND_GOTO note. */
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -532,11 +541,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_GOTO_IF_TRUE:
 		return GotoIfTrue();
 	case COMMAND_GOTO_IF_FALSE:
-		CollectParameters(&m_nIp, 1);
-		if (!m_bCondResult)
-			SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
-		/* Check COMMAND_GOTO note. */
-		return 0;
+		return GotoIfFalse();
 	case COMMAND_TERMINATE_THIS_SCRIPT:
 		if (m_bMissionFlag)
 			CTheScripts::bAlreadyRunningAMissionScript = false;
