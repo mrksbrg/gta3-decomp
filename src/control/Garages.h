@@ -136,6 +136,7 @@ public:
 	bool IsUsed() { return m_eGarageType != GARAGE_NONE; }
 	void Update();
 	void UpdateMissionGarage();
+	void UpdateGarageForOneModel();
 	float GetGarageCenterX() { return (m_fX1 + m_fX2) / 2; }
 	float GetGarageCenterY() { return (m_fY1 + m_fY2) / 2; }
 	bool IsFar()
