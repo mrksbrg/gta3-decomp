@@ -97,6 +97,21 @@ int8 CRunningScript::GetRandomCarOfTypeInZone()
 	return 0;
 }
 
+int8 CRunningScript::SetZoneGroup()
+{
+	char zone[KEY_LENGTH_IN_SCRIPT];
+	CTheScripts::ReadTextLabelFromScript(&m_nIp, zone);
+	m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CollectParameters(&m_nIp, 2);
+	int zone_id = CTheZones::FindZoneByLabelAndReturnIndex(zone);
+	if (zone_id < 0) {
+		printf("Couldn't find zone - %s\n", zone);
+		return 0;
+	}
+	CTheZones::SetPedGroup(zone_id, ScriptParams[0], ScriptParams[1]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -116,19 +131,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_ZONE_GROUP:
-	{
-		char zone[KEY_LENGTH_IN_SCRIPT];
-		CTheScripts::ReadTextLabelFromScript(&m_nIp, zone);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CollectParameters(&m_nIp, 2);
-		int zone_id = CTheZones::FindZoneByLabelAndReturnIndex(zone);
-		if (zone_id < 0) {
-			printf("Couldn't find zone - %s\n", zone);
-			return 0;
-		}
-		CTheZones::SetPedGroup(zone_id, ScriptParams[0], ScriptParams[1]);
-		return 0;
-	}
+		return SetZoneGroup();
 	case COMMAND_START_CAR_FIRE:
 		return StartCarFire();
 	case COMMAND_START_CHAR_FIRE:
