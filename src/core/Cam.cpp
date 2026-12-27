@@ -129,6 +129,16 @@ LookOutOfCar(CCam *cam)
 	}
 }
 
+static void
+LookBehindOnFoot(CCam *cam)
+{
+	if(CPad::GetPad(0)->GetLookBehindForPed()){
+		cam->LookBehind();
+		TurnTo(cam, LOOKING_BEHIND);
+	}else
+		cam->DirectionWasLooking = LOOKING_FORWARD;
+}
+
 void
 CCam::Process(void)
 {
@@ -338,11 +348,7 @@ CCam::Process(void)
 			LookOutOfCar(this);
 		}
 		if(Mode == MODE_FOLLOWPED && CamTargetEntity->IsPed()){
-			if(CPad::GetPad(0)->GetLookBehindForPed()){
-				LookBehind();
-				TurnTo(this, LOOKING_BEHIND);
-			}else
-				DirectionWasLooking = LOOKING_FORWARD;
+			LookBehindOnFoot(this);
 		}
 	}
 
