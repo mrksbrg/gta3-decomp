@@ -247,6 +247,17 @@ IsPlayerInCarAtDoor(CGarage *garage)
 		) < SQR(DISTANCE_TO_ACTIVATE_GARAGE);
 }
 
+static void
+TakeCarForCraig(CGarage *garage)
+{
+	if (garage->m_pTarget) {
+		garage->MarkThisCarAsCollectedForCraig(garage->m_pTarget->GetModelIndex());
+		DestroyVehicleAndDriverAndPassengers(garage->m_pTarget);
+		garage->m_pTarget = nil;
+		ReleasePlayer();
+	}
+}
+
 void CGarage::UpdateGarageForCarList()
 {
 	switch (m_eGarageState) {
@@ -264,12 +275,7 @@ void CGarage::UpdateGarageForCarList()
 		if (m_fDoorPos == 0.0f) {
 			m_eGarageState = GS_FULLYCLOSED;
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-			if (m_pTarget) {
-				MarkThisCarAsCollectedForCraig(m_pTarget->GetModelIndex());
-				DestroyVehicleAndDriverAndPassengers(m_pTarget);
-				m_pTarget = nil;
-				ReleasePlayer();
-			}
+			TakeCarForCraig(this);
 		}
 		UpdateDoorsHeight();
 		break;
