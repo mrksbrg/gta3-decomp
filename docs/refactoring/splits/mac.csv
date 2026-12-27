@@ -290,3 +290,4 @@ src/control/Script5CollectiveLocatePlayer.cpp,src/control/Script5CollectiveLocat
 src/skel/realpath.cpp,src/skel/casepath.cpp,7e02e9ca68
 src/control/Script5CollectiveObjective.cpp,src/control/Script5CollectiveMembers.cpp,7a184ed188
 src/control/Script5DebugDraw.cpp,src/control/Script5Debug.cpp,80319e012f
+src/audio/AudioLogicVehicleSirens.cpp,src/audio/AudioLogicVehicleSignals.cpp,5b2c7e9738

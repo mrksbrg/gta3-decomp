@@ -81,36 +81,6 @@ cAudioManager::ProcessVehicleHorn(cVehicleParams& params)
 	return TRUE;
 }
 
-bool8
-cAudioManager::UsesSiren(uint32 model)
-{
-	switch (model) {
-	case FIRETRUK:
-	case AMBULAN:
-	case FBICAR:
-	case POLICE:
-	case ENFORCER:
-	case PREDATOR:
-		return TRUE;
-	default:
-		return FALSE;
-	}
-}
-
-bool8
-cAudioManager::UsesSirenSwitching(uint32 model)
-{
-	switch (model) {
-	case AMBULAN:
-	case POLICE:
-	case ENFORCER:
-	case PREDATOR:
-		return TRUE;
-	default:
-		return FALSE;
-	}
-}
-
 static void
 SetFastSirenSample(cAudioManager *audio, cVehicleParams &params)
 {
