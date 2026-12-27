@@ -143,3 +143,4 @@ src/core/CameraTrainNodes.cpp,src/core/CameraTrain.cpp,5964b3f0ed
 src/entities/PhysicalSectorsAdd.cpp,src/entities/PhysicalSectors.cpp,3200313e46
 src/vehicles/CarTankControl.cpp,src/vehicles/CarWeapons.cpp,21faafc5aa
 src/vehicles/CarGenProcess.cpp,src/vehicles/CarGen.cpp,b3af6ca7a1
+src/core/StreamingConvertObject.cpp,src/core/StreamingConvert.cpp,cb047c0b44
