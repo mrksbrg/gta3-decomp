@@ -175,6 +175,12 @@ FlashLightAtNight(uint32 flashTimer, uint32 period, bool &lightOn)
 		FlashLight(flashTimer, period, lightOn);
 }
 
+static bool
+IsNightOrWet(void)
+{
+	return IsNight() || CWeather::WetRoads > 0.5f;
+}
+
 static void
 FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
 {
@@ -190,7 +196,7 @@ FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
 		UpdateFlicker(source.entity->m_randomSeed, lightOn, lightFlickering);
 		break;
 	case LIGHT_FLICKER_NIGHT:
-		if(IsNight() || CWeather::WetRoads > 0.5f){
+		if(IsNightOrWet()){
 			UpdateFlicker(source.entity->m_randomSeed, lightOn, lightFlickering);
 		}
 		break;
