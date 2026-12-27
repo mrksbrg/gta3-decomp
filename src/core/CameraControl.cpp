@@ -58,6 +58,19 @@ SmoothCarZoom(CCamera *cam, float zoomValue)
 	}
 }
 
+#ifdef FREE_CAM
+static void
+SetFreeCamZoomValue(CCamera *cam)
+{
+	if (cam->CarZoomIndicator == CAM_ZOOM_1)
+		cam->CarZoomValue = ((CVehicle*)cam->pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_1 : FREE_CAR_ZOOM_VALUE_1;
+	else if (cam->CarZoomIndicator == CAM_ZOOM_2)
+		cam->CarZoomValue = ((CVehicle*)cam->pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_2 : FREE_CAR_ZOOM_VALUE_2;
+	else if (cam->CarZoomIndicator == CAM_ZOOM_3)
+		cam->CarZoomValue = ((CVehicle*)cam->pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_3 : FREE_CAR_ZOOM_VALUE_3;
+}
+#endif
+
 void
 CCamera::CamControl(void)
 {
@@ -200,12 +213,7 @@ CCamera::CamControl(void)
 				}
 #ifdef FREE_CAM
 				else if (bFreeCam) {
-					if (CarZoomIndicator == CAM_ZOOM_1)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_1 : FREE_CAR_ZOOM_VALUE_1;
-					else if (CarZoomIndicator == CAM_ZOOM_2)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_2 : FREE_CAR_ZOOM_VALUE_2;
-					else if (CarZoomIndicator == CAM_ZOOM_3)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_3 : FREE_CAR_ZOOM_VALUE_3;
+					SetFreeCamZoomValue(this);
 				}
 #endif
 				else if(CarZoomIndicator == CAM_ZOOM_1)
