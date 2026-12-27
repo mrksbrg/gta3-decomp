@@ -76,3 +76,4 @@ src/control/Script4Commands900Long.cpp,src/control/Script4Commands900.cpp,30bbaf
 src/core/CameraControlHelpers.cpp,src/core/CameraControl.cpp,0fa237b920
 src/core/CameraControlHelpers.h,src/core/CameraControl.cpp,0fa237b920
 src/control/ScriptCommands200Long.cpp,src/control/ScriptCommands200.cpp,0f7d120b62
+src/control/Script3Commands700Long.cpp,src/control/Script3Commands700.cpp,a2d7dfffa5
