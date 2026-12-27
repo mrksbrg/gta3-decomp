@@ -115,6 +115,21 @@ BlendClump(CAutomobile *car)
 	CVisibilityPlugins::SetClumpAlpha((RpClump*)car->m_rwObject, clumpAlpha);
 }
 
+static void
+SetSpringOfDamagedWheel(CAutomobile *car, int i, float fwdSpeed)
+{
+	if(car->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING)
+		car->m_aSuspensionSpringRatio[i] = 1.0f;
+	else if(car->Damage.GetWheelStatus(i) == WHEEL_STATUS_BURST){
+		// wheel more bumpy the faster we are
+		if(CGeneral::GetRandomNumberInRange(0, (uint16)(40*fwdSpeed) + 98) < 100){
+			car->m_aSuspensionSpringRatio[i] += 0.3f*(car->m_aSuspensionLineLength[i]-car->m_aSuspensionSpringLength[i])/car->m_aSuspensionSpringLength[i];
+			if(car->m_aSuspensionSpringRatio[i] > 1.0f)
+				car->m_aSuspensionSpringRatio[i] = 1.0f;
+		}
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -273,16 +288,7 @@ CAutomobile::ProcessControl(void)
 
 		for(i = 0; i < 4; i++){
 			// Set spring under certain circumstances
-			if(Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING)
-				m_aSuspensionSpringRatio[i] = 1.0f;
-			else if(Damage.GetWheelStatus(i) == WHEEL_STATUS_BURST){
-				// wheel more bumpy the faster we are
-				if(CGeneral::GetRandomNumberInRange(0, (uint16)(40*fwdSpeed) + 98) < 100){
-					m_aSuspensionSpringRatio[i] += 0.3f*(m_aSuspensionLineLength[i]-m_aSuspensionSpringLength[i])/m_aSuspensionSpringLength[i];
-					if(m_aSuspensionSpringRatio[i] > 1.0f)
-						m_aSuspensionSpringRatio[i] = 1.0f;
-				}
-			}
+			SetSpringOfDamagedWheel(this, i, fwdSpeed);
 
 			// get points and directions if spring is compressed
 			FindSpringDirection(this, colModel, i, { springDirections, contactPoints });
