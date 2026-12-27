@@ -241,4 +241,4 @@ mac-239,src/core/WorldFindInCubeSectors.cpp,smell Excess Number of Function Argu
 mac-240,src/core/WorldArea.cpp,smell Excess Number of Function Arguments,2026-12-27 15:50,c69d8a62d4,9.38,3,2026-12-27 15:58,c76caab76f,10.0,kept
 mac-241,src/renderer/ShadowsCast.cpp,smell Excess Number of Function Arguments,2026-12-27 15:58,8aa09df757,8.51,8,2026-12-27 16:04,a4b6fda178,9.35,kept
 mac-242,src/core/CamPed.cpp,smell Excess Number of Function Arguments,2026-12-27 16:05,b6286a9f81,8.61,0,2026-12-27 16:05,cb48b2129e,8.61,undone
-mac-243,src/renderer/SpecialFX.cpp,smell Excess Number of Function Arguments,2026-12-27 16:06,a4b8d09705,9.33,,,,,open
+mac-243,src/renderer/SpecialFX.cpp,smell Excess Number of Function Arguments,2026-12-27 16:06,a4b8d09705,9.33,0,2026-12-27 16:07,1ceb4dfb27,9.33,undone
