@@ -192,6 +192,15 @@ int8 CRunningScript::SetCharOnlyDamagedByPlayer()
 	return 0;
 }
 
+int8 CRunningScript::SetCarOnlyDamagedByPlayer()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	pVehicle->bOnlyDamagedByPlayer = (ScriptParams[1] != 0);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -607,13 +616,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	case COMMAND_SET_CHAR_ONLY_DAMAGED_BY_PLAYER:
 		return SetCharOnlyDamagedByPlayer();
 	case COMMAND_SET_CAR_ONLY_DAMAGED_BY_PLAYER:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		pVehicle->bOnlyDamagedByPlayer = (ScriptParams[1] != 0);
-		return 0;
-	}
+		return SetCarOnlyDamagedByPlayer();
 	case COMMAND_SET_CHAR_PROOFS:
 	{
 		CollectParameters(&m_nIp, 6);
