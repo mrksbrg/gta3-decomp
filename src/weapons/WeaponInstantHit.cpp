@@ -281,6 +281,14 @@ ShowShotOfM16(CWeapon *weapon, CEntity *shooter, CVector *fireSource, const CVec
 	weapon->AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.02f);
 }
 
+static void
+MissTargetALittle(CVector &target, int32 inaccuracy)
+{
+	target.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f) * inaccuracy;
+	target.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f) * inaccuracy;
+	target.z += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * inaccuracy;
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -327,9 +335,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 			if ( inaccuracy != 0 )
 			{
-				target.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f) * inaccuracy;
-				target.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f) * inaccuracy;
-				target.z += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * inaccuracy;
+				MissTargetALittle(target, inaccuracy);
 			}
 
 			CWorld::bIncludeDeadPeds = true;
