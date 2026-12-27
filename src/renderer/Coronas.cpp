@@ -342,6 +342,12 @@ FadeVisibleCorona(CRegisteredCorona *corona)
 	}
 }
 
+static void
+FadeOutCorona(CRegisteredCorona *corona)
+{
+	corona->fadeAlpha = Max(corona->fadeAlpha - 15.0f*CTimer::GetTimeStep(), 0.0f);
+}
+
 void
 CRegisteredCorona::Update(void)
 {
@@ -350,10 +356,10 @@ CRegisteredCorona::Update(void)
 
 	if(IsCoronaBlocked(this)){
 		// Corona is blocked, fade out
-		fadeAlpha = Max(fadeAlpha - 15.0f*CTimer::GetTimeStep(), 0.0f);
+		FadeOutCorona(this);
 	}else if(offScreen){
 		// Same when off screen
-		fadeAlpha = Max(fadeAlpha - 15.0f*CTimer::GetTimeStep(), 0.0f);
+		FadeOutCorona(this);
 	}else{
 		// Visible
 		FadeVisibleCorona(this);
