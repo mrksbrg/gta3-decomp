@@ -787,4 +787,4 @@ lap2-785,src/vehicles/CarHeadlights.cpp,smell Overall Code Complexity,2026-12-27
 lap2-786,src/core/StreamingLoad.cpp,smell Overall Code Complexity,2026-12-27 09:39,b3bb48f45d,8.81,2,2026-12-27 09:40,7d4892539c,9.38,kept
 lap2-787,src/peds/PedKillTactics.cpp,smell Primitive Obsession,2026-12-27 09:40,266764ae0d,9.68,5,2026-12-27 09:42,a4fab9b8b2,10.0,kept
 lap2-788,src/peds/PedSetObjective.cpp,smell Overall Code Complexity,2026-12-27 09:43,bb080ddef0,8.43,6,2026-12-27 09:45,5410a053b1,8.97,kept
-lap2-789,src/control/ReplayPlayback.cpp,smell Overall Code Complexity,2026-12-27 09:46,f97d1ceb05,8.45,,,,,open
+lap2-789,src/control/ReplayPlayback.cpp,smell Overall Code Complexity,2026-12-27 09:46,f97d1ceb05,8.45,9,2026-12-27 09:56,03f8f0d959,9.05,kept
