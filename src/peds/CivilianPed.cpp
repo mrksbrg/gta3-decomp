@@ -424,7 +424,7 @@ RideInParkedCar(CCivilianPed *civilian)
 		foundCol, foundEnt, true, false, false, false, false, false, nil);
 
 	if (civilian->m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < sq(0.01f)
-		&& foundCol.surfaceB != SURFACE_DEFAULT && foundCol.surfaceB != SURFACE_TARMAC && foundCol.surfaceB != SURFACE_PAVEMENT) {
+		&& !IsOneOf(foundCol.surfaceB, SURFACE_DEFAULT, SURFACE_TARMAC, SURFACE_PAVEMENT)) {
 
 		if (civilian->m_pMyVehicle->CarHasRoof()) {
 			civilian->m_pMyVehicle->ApplyTurnForce(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(-0.8f, -1.2f) * civilian->m_fMass,

@@ -176,7 +176,7 @@ ReleaseTexture(IDirect3DTexture8 *texture)
 		}
 	}
 	if (numTexturePools < 12 && bUsePaletteIndex && levels != 0 && SURFACE_DESC.Width == SURFACE_DESC.Height &&
-	    (SURFACE_DESC.Width == 64 || SURFACE_DESC.Width == 128 || SURFACE_DESC.Width == 256)) {
+	    (IsOneOf(SURFACE_DESC.Width, 64, 128, 256))) {
 		aTexturePools[numTexturePools].Create(SURFACE_DESC.Format, SURFACE_DESC.Width, 1, 16);
 		aTexturePools[numTexturePools].AddTexture(texture);
 		numTexturePools++;

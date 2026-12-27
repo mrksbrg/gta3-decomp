@@ -515,8 +515,7 @@ CPed::IsPedShootable(void)
 bool
 CPed::CanPedReturnToState(void)
 {
-	return m_nPedState <= PED_STATES_NO_AI && m_nPedState != PED_AIM_GUN && m_nPedState != PED_ATTACK &&
-		m_nPedState != PED_FIGHT && m_nPedState != PED_STEP_AWAY && m_nPedState != PED_SNIPER_MODE && m_nPedState != PED_LOOK_ENTITY;
+	return m_nPedState <= PED_STATES_NO_AI && !IsOneOf(m_nPedState, PED_AIM_GUN, PED_ATTACK, PED_FIGHT, PED_STEP_AWAY, PED_SNIPER_MODE, PED_LOOK_ENTITY);
 }
 
 bool
@@ -532,8 +531,7 @@ CPed::CanStrafeOrMouseControl(void)
 	if (CCamera::bFreeCam)
 		return false;
 #endif
-	return m_nPedState == PED_NONE || m_nPedState == PED_IDLE || m_nPedState == PED_FLEE_POS || m_nPedState == PED_FLEE_ENTITY ||
-		m_nPedState == PED_ATTACK || m_nPedState == PED_FIGHT || m_nPedState == PED_AIM_GUN || m_nPedState == PED_JUMP;
+	return IsOneOf(m_nPedState, PED_NONE, PED_IDLE, PED_FLEE_POS, PED_FLEE_ENTITY, PED_ATTACK, PED_FIGHT, PED_AIM_GUN, PED_JUMP);
 }
 
 bool
@@ -555,7 +553,7 @@ CPed::CanBeDeleted(void)
 static bool
 CanBecomeIdle(CPed *ped)
 {
-	return ped->m_nPedState != PED_IDLE && ped->m_nPedState != PED_MUG && ped->m_nPedState != PED_FLEE_ENTITY;
+	return !IsOneOf(ped->m_nPedState, PED_IDLE, PED_MUG, PED_FLEE_ENTITY);
 }
 
 void
@@ -586,7 +584,7 @@ HasBigGun(CPed *ped)
 static bool
 IsHoldingGun(eWeaponType weapon)
 {
-	return weapon != WEAPONTYPE_UNARMED && weapon != WEAPONTYPE_MOLOTOV && weapon != WEAPONTYPE_GRENADE;
+	return !IsOneOf(weapon, WEAPONTYPE_UNARMED, WEAPONTYPE_MOLOTOV, WEAPONTYPE_GRENADE);
 }
 
 static bool
@@ -778,8 +776,7 @@ CPed::Teleport(CVector pos)
 bool
 CPed::IsPlayer(void) const
 {
-	return m_nPedType == PEDTYPE_PLAYER1 || m_nPedType == PEDTYPE_PLAYER2 ||
-		m_nPedType == PEDTYPE_PLAYER3 || m_nPedType == PEDTYPE_PLAYER4;
+	return IsOneOf(m_nPedType, PEDTYPE_PLAYER1, PEDTYPE_PLAYER2, PEDTYPE_PLAYER3, PEDTYPE_PLAYER4);
 }
 
 bool

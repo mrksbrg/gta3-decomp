@@ -92,14 +92,14 @@ IsHeardAtCameraSpeed(uint16 audio)
 {
 	if (TheCamera.m_CameraAverageSpeed > 1.65f) {
 #ifdef VC_PED_PORTS
-		if (audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND)
+		if (!IsOneOf(audio, SOUND_PED_DAMAGE, SOUND_PED_HIT, SOUND_PED_LAND))
 #endif
 			return false;
 
 	} else if (TheCamera.m_CameraAverageSpeed > 1.25f) {
 		if (audio != SOUND_PED_DEATH &&
 #ifdef VC_PED_PORTS
-			audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND &&
+			!IsOneOf(audio, SOUND_PED_DAMAGE, SOUND_PED_HIT, SOUND_PED_LAND) &&
 #endif
 			audio != SOUND_PED_TAXI_WAIT && audio != SOUND_PED_EVADE)
 			return false;

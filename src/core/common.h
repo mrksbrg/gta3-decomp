@@ -401,4 +401,6 @@ template<int s, int t> struct check_size {
 #define CONCAT_(x,y) x##y
 #define CONCAT(x,y) CONCAT_(x,y)
 
+#include "OneOf.h"
+
 #endif // __GTA_COMMON_H__

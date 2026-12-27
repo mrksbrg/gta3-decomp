@@ -494,10 +494,7 @@ ChangeSpeakers(CMenuManager *menu, int changeValueBy)
 static bool
 HasPlainOptionSound(int option)
 {
-	return option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
-	       && option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
-	       && option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
-	       && option != MENUACTION_MOUSESENS && option != MENUACTION_SCREENRES
+	return !IsOneOf(option, MENUACTION_CHANGEMENU, MENUACTION_BRIGHTNESS, MENUACTION_DRAWDIST, MENUACTION_MUSICVOLUME, MENUACTION_SFXVOLUME, MENUACTION_CHECKSAVE, MENUACTION_UNK24, MENUACTION_MOUSESENS, MENUACTION_SCREENRES)
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	       && option != MENUACTION_CFO_SLIDER
 #endif
@@ -645,7 +642,7 @@ CMenuManager::ProcessButtonPresses(void)
 	bool assumeIncrease = false;
 
 #ifdef USE_DEBUG_SCRIPT_LOADER
-	if (m_nCurrScreen == MENUPAGE_START_MENU || m_nCurrScreen == MENUPAGE_NEW_GAME || m_nCurrScreen == MENUPAGE_NEW_GAME_RELOAD) {
+	if (IsOneOf(m_nCurrScreen, MENUPAGE_START_MENU, MENUPAGE_NEW_GAME, MENUPAGE_NEW_GAME_RELOAD)) {
 		if (CPad::GetPad(0)->GetChar('R')) {
 			CTheScripts::ScriptToLoad = 1;
 			DoSettingsBeforeStartingAGame();

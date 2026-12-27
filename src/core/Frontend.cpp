@@ -1249,9 +1249,7 @@ CMenuManager::Draw()
 static bool
 IsProgressScreen(int screen)
 {
-	return screen == MENUPAGE_LOADING_IN_PROGRESS ||
-	       screen == MENUPAGE_SAVING_IN_PROGRESS ||
-	       screen == MENUPAGE_DELETING;
+	return IsOneOf(screen, MENUPAGE_LOADING_IN_PROGRESS, MENUPAGE_SAVING_IN_PROGRESS, MENUPAGE_DELETING);
 }
 
 int

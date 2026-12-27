@@ -104,10 +104,7 @@ CCamera::Process(void)
 		bool transitionPedMode = false;
 		bool setWait = false;
 		if(Cams[ActiveCam].CamTargetEntity == Cams[(ActiveCam+1)%2].CamTargetEntity){
-			if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+			if(IsOneOf(Cams[ActiveCam].Mode, CCam::MODE_SYPHON, CCam::MODE_SYPHON_CRIM_IN_FRONT, CCam::MODE_FOLLOWPED, CCam::MODE_SPECIAL_FIXED_FOR_SYPHON))
 				lookingAtPlayerNow = true;
 			if(Cams[(ActiveCam+1)%2].Mode == CCam::MODE_SYPHON ||
 			   Cams[(ActiveCam+1)%2].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||

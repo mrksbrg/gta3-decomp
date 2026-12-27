@@ -36,11 +36,7 @@
 static bool
 IsSeenInFirstPerson(int16 camMode)
 {
-	return camMode == CCam::MODE_SNIPER
-		|| camMode == CCam::MODE_ROCKETLAUNCHER
-		|| camMode == CCam::MODE_M16_1STPERSON
-		|| camMode == CCam::MODE_1STPERSON
-		|| camMode == CCam::MODE_HELICANNON_1STPERSON;
+	return IsOneOf(camMode, CCam::MODE_SNIPER, CCam::MODE_ROCKETLAUNCHER, CCam::MODE_M16_1STPERSON, CCam::MODE_1STPERSON, CCam::MODE_HELICANNON_1STPERSON);
 }
 
 void
@@ -153,7 +149,7 @@ CPed::ProcessControl(void)
 		}
 
 		if (!IsPedInControl() || m_nWaitState != WAITSTATE_FALSE || 0.01f * CTimer::GetTimeStep() <= m_fDistanceTravelled
-			|| (m_nStoredMoveState != PEDMOVE_WALK && m_nStoredMoveState != PEDMOVE_RUN && m_nStoredMoveState != PEDMOVE_SPRINT))
+			|| (!IsOneOf(m_nStoredMoveState, PEDMOVE_WALK, PEDMOVE_RUN, PEDMOVE_SPRINT)))
 			m_panicCounter = 0;
 		else if (m_panicCounter < 50)
 			++m_panicCounter;
@@ -404,9 +400,7 @@ CPed::ProcessControl(void)
 					if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
 						if (IsPedInControl()
 							&& (!IsPlayer()
-								|| m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT
-								|| m_objective == OBJECTIVE_RUN_TO_AREA
-								|| m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER)) {
+								|| IsOneOf(m_objective, OBJECTIVE_GOTO_AREA_ON_FOOT, OBJECTIVE_RUN_TO_AREA, OBJECTIVE_ENTER_CAR_AS_DRIVER))) {
 
 							if (collidingVeh != m_pCurrentPhysSurface || IsPlayer()) {
 								if (!bVehEnterDoorIsBlocked) {
@@ -446,10 +440,7 @@ CPed::ProcessControl(void)
 								SetLookTimer(1300);
 
 								eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-								if (weaponType == WEAPONTYPE_UNARMED
-									|| weaponType == WEAPONTYPE_BASEBALLBAT
-									|| weaponType == WEAPONTYPE_COLT45
-									|| weaponType == WEAPONTYPE_UZI) {
+								if (IsOneOf(weaponType, WEAPONTYPE_UNARMED, WEAPONTYPE_BASEBALLBAT, WEAPONTYPE_COLT45, WEAPONTYPE_UZI)) {
 									bShakeFist = true;
 								}
 							} else {
@@ -566,9 +557,7 @@ CPed::ProcessControl(void)
 					if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
 						if (!IsPedInControl()
 							|| IsPlayer()
-							&& m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT
-							&& m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
-							&& m_objective != OBJECTIVE_RUN_TO_AREA) {
+							&& !IsOneOf(m_objective, OBJECTIVE_GOTO_AREA_ON_FOOT, OBJECTIVE_ENTER_CAR_AS_DRIVER, OBJECTIVE_RUN_TO_AREA)) {
 
 							if (IsPlayer() && !bIsInTheAir) {
 
@@ -583,10 +572,7 @@ CPed::ProcessControl(void)
 									SetLookTimer(1300);
 
 									eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-									if (weaponType == WEAPONTYPE_UNARMED
-										|| weaponType == WEAPONTYPE_BASEBALLBAT
-										|| weaponType == WEAPONTYPE_COLT45
-										|| weaponType == WEAPONTYPE_UZI) {
+									if (IsOneOf(weaponType, WEAPONTYPE_UNARMED, WEAPONTYPE_BASEBALLBAT, WEAPONTYPE_COLT45, WEAPONTYPE_UZI)) {
 										bShakeFist = true;
 									}
 								} else {
@@ -707,10 +693,7 @@ CPed::ProcessControl(void)
 										player->SetLookFlag(this, true);
 										player->SetLookTimer(1300);
 										eWeaponType weapon = player->GetWeapon()->m_eWeaponType;
-										if (weapon == WEAPONTYPE_UNARMED
-											|| weapon == WEAPONTYPE_BASEBALLBAT
-											|| weapon == WEAPONTYPE_COLT45
-											|| weapon == WEAPONTYPE_UZI) {
+										if (IsOneOf(weapon, WEAPONTYPE_UNARMED, WEAPONTYPE_BASEBALLBAT, WEAPONTYPE_COLT45, WEAPONTYPE_UZI)) {
 											player->bShakeFist = true;
 										}
 									}
@@ -1053,8 +1036,7 @@ CPed::ProcessControl(void)
 						int16 padWalkX = pad->GetPedWalkLeftRight();
 						int16 padWalkY = pad->GetPedWalkUpDown();
 						if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
-							if (vehAnim == ANIM_STD_CAR_OPEN_DOOR_LHS || vehAnim == ANIM_STD_CAR_OPEN_DOOR_RHS || vehAnim == ANIM_STD_COACH_OPEN_LHS || vehAnim == ANIM_STD_COACH_OPEN_RHS ||
-								vehAnim == ANIM_STD_VAN_OPEN_DOOR_REAR_LHS || vehAnim == ANIM_STD_VAN_OPEN_DOOR_REAR_RHS) {
+							if (IsOneOf(vehAnim, ANIM_STD_CAR_OPEN_DOOR_LHS, ANIM_STD_CAR_OPEN_DOOR_RHS, ANIM_STD_COACH_OPEN_LHS, ANIM_STD_COACH_OPEN_RHS, ANIM_STD_VAN_OPEN_DOOR_REAR_LHS, ANIM_STD_VAN_OPEN_DOOR_REAR_RHS)) {
 
 								if (!m_pMyVehicle->pDriver) {
 									cancelJack = false;
@@ -1063,7 +1045,7 @@ CPed::ProcessControl(void)
 									cancelJack = true;
 							} else if (vehAnim == ANIM_STD_QUICKJACK && m_pVehicleAnim->GetTimeLeft() > 0.75f) {
 								cancelJack = true;
-							} else if (vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_RHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_RHS) {
+							} else if (IsOneOf(vehAnim, ANIM_STD_CAR_PULL_OUT_PED_LHS, ANIM_STD_CAR_PULL_OUT_PED_LO_LHS, ANIM_STD_CAR_PULL_OUT_PED_LO_RHS, ANIM_STD_CAR_PULL_OUT_PED_RHS)) {
 								bCancelEnteringCar = true;
 								cancelJack = false;
 							}
@@ -1073,7 +1055,7 @@ CPed::ProcessControl(void)
 							QuitEnteringCar();
 							RestorePreviousObjective();
 						}
-						if (cancelJack && (vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_RHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_RHS)) {
+						if (cancelJack && (IsOneOf(vehAnim, ANIM_STD_CAR_PULL_OUT_PED_LHS, ANIM_STD_CAR_PULL_OUT_PED_LO_LHS, ANIM_STD_CAR_PULL_OUT_PED_LO_RHS, ANIM_STD_CAR_PULL_OUT_PED_RHS))) {
 							cancelJack = false;
 							bCancelEnteringCar = true;
 						}

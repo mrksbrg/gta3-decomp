@@ -374,24 +374,13 @@ void TestModelIndices(void);
 inline bool
 IsGlass(int16 id)
 {
-	return id == MI_GLASS1 ||
-		id == MI_GLASS2 ||
-		id == MI_GLASS3 ||
-		id == MI_GLASS4 ||
-		id == MI_GLASS5 ||
-		id == MI_GLASS6 ||
-		id == MI_GLASS7 ||
-		id == MI_GLASS8;
+	return IsOneOf(id, MI_GLASS1, MI_GLASS2, MI_GLASS3, MI_GLASS4, MI_GLASS5, MI_GLASS6, MI_GLASS7, MI_GLASS8);
 }
 
 inline bool
 IsStreetLight(int16 id)
 {
-	return id == MI_TRAFFICLIGHTS ||
-		id == MI_SINGLESTREETLIGHTS1 ||
-		id == MI_SINGLESTREETLIGHTS2 ||
-		id == MI_SINGLESTREETLIGHTS3 ||
-		id == MI_DOUBLESTREETLIGHTS;
+	return IsOneOf(id, MI_TRAFFICLIGHTS, MI_SINGLESTREETLIGHTS1, MI_SINGLESTREETLIGHTS2, MI_SINGLESTREETLIGHTS3, MI_DOUBLESTREETLIGHTS);
 }
 
 inline bool
@@ -404,10 +393,7 @@ IsBodyPart(int16 id)
 inline bool
 IsBoatModel(int16 id)
 {
-	return id == MI_PREDATOR ||
-		id == MI_REEFER ||
-		id == MI_SPEEDER ||
-		id == MI_GHOST;
+	return IsOneOf(id, MI_PREDATOR, MI_REEFER, MI_SPEEDER, MI_GHOST);
 }
 
 inline bool
@@ -419,47 +405,25 @@ IsPedModel(int16 id)
 inline bool
 IsTreeModel(int16 id)
 {
-	return id == MI_TREE1 ||
-		id == MI_TREE2 ||
-		id == MI_TREE3 ||
-		id == MI_TREE4 ||
-		id == MI_TREE5 ||
-		id == MI_TREE6 ||
-		id == MI_TREE7 ||
-		id == MI_TREE8 ||
-		id == MI_TREE9 ||
-		id == MI_TREE10 ||
-		id == MI_TREE11 ||
-		id == MI_TREE12 ||
-		id == MI_TREE13 ||
-		id == MI_TREE14;
+	return IsOneOf(id, MI_TREE1, MI_TREE2, MI_TREE3, MI_TREE4, MI_TREE5, MI_TREE6, MI_TREE7, MI_TREE8, MI_TREE9, MI_TREE10, MI_TREE11, MI_TREE12, MI_TREE13, MI_TREE14);
 }
 
 inline bool
 IsChinatownSignModel(int16 id)
 {
-	return id == MI_CHINABANNER5 ||
-		id == MI_CHINABANNER6 ||
-		id == MI_CHINABANNER7 ||
-		id == MI_CHINABANNER8 ||
-		id == MI_CHINABANNER9;
+	return IsOneOf(id, MI_CHINABANNER5, MI_CHINABANNER6, MI_CHINABANNER7, MI_CHINABANNER8, MI_CHINABANNER9);
 }
 
 inline bool
 IsWashlineModel(int16 id)
 {
-	return id == MI_CHINABANNER10 ||
-		id == MI_CHINABANNER11 ||
-		id == MI_CHINABANNER12;
+	return IsOneOf(id, MI_CHINABANNER10, MI_CHINABANNER11, MI_CHINABANNER12);
 }
 
 inline bool
 IsBannerModel(int16 id)
 {
-	return id == MI_CHINABANNER1 ||
-		id == MI_CHINABANNER2 ||
-		id == MI_CHINABANNER3 ||
-		id == MI_CHINABANNER4 ||
+	return IsOneOf(id, MI_CHINABANNER1, MI_CHINABANNER2, MI_CHINABANNER3, MI_CHINABANNER4) ||
 		IsChinatownSignModel(id) ||
 		IsWashlineModel(id) ||
 		id == MI_ITALYBANNER1 ||
@@ -468,43 +432,19 @@ IsBannerModel(int16 id)
 inline bool
 IsPickupModel(int16 id)
 {
-	return id == MI_GRENADE ||
-		id == MI_AK47 ||
-		id == MI_BASEBALL_BAT ||
-		id == MI_COLT ||
-		id == MI_MOLOTOV ||
-		id == MI_ROCKETLAUNCHER ||
-		id == MI_SHOTGUN ||
-		id == MI_SNIPER ||
-		id == MI_UZI ||
-		id == MI_M16 ||
-		id == MI_FLAMETHROWER ||
-		id == MI_PICKUP_ADRENALINE ||
-		id == MI_PICKUP_BODYARMOUR ||
-		id == MI_PICKUP_INFO ||
-		id == MI_PICKUP_HEALTH ||
-		id == MI_PICKUP_BONUS ||
-		id == MI_PICKUP_BRIBE ||
-		id == MI_PICKUP_KILLFRENZY ||
-		id == MI_PICKUP_CAMERA;
+	return IsOneOf(id, MI_GRENADE, MI_AK47, MI_BASEBALL_BAT, MI_COLT, MI_MOLOTOV, MI_ROCKETLAUNCHER, MI_SHOTGUN, MI_SNIPER, MI_UZI, MI_M16, MI_FLAMETHROWER, MI_PICKUP_ADRENALINE, MI_PICKUP_BODYARMOUR, MI_PICKUP_INFO, MI_PICKUP_HEALTH, MI_PICKUP_BONUS, MI_PICKUP_BRIBE, MI_PICKUP_KILLFRENZY, MI_PICKUP_CAMERA);
 }
 
 inline bool
 IsPolicePedModel(int16 id)
 {
-	return id == MI_COP ||
-		id == MI_SWAT ||
-		id == MI_FBI ||
-		id == MI_ARMY;
+	return IsOneOf(id, MI_COP, MI_SWAT, MI_FBI, MI_ARMY);
 }
 
 inline bool
 IsPoliceVehicleModel(int16 id)
 {
-	return id == MI_CHOPPER ||
-		id == MI_PREDATOR ||
-		id == MI_POLICE ||
-		id == MI_ENFORCER;
+	return IsOneOf(id, MI_CHOPPER, MI_PREDATOR, MI_POLICE, MI_ENFORCER);
 }
 
 inline bool

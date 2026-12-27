@@ -84,7 +84,7 @@ void
 ShakeBySurface(CAutomobile *car, int i, float &surfShake)
 {
 	uint8 surf = car->m_aWheelColPoints[i].surfaceB;
-	if(surf == SURFACE_GRAVEL || surf == SURFACE_WATER || surf == SURFACE_HEDGE){
+	if(IsOneOf(surf, SURFACE_GRAVEL, SURFACE_WATER, SURFACE_HEDGE)){
 		ShakeAtLeast(surfShake, 0.2f, 0.3f);
 	}else if(surf == SURFACE_MUD_DRY || surf == SURFACE_SAND){
 		ShakeAtLeast(surfShake, 0.1f, 0.2f);
