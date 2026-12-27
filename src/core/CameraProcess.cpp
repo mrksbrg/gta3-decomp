@@ -34,6 +34,17 @@
 #include "Camera.h"
 #include "CameraProcessSteps.h"
 
+#ifndef PS2_CAM_TRANSITION
+static void
+TakeUpOfTransition(CCamera *camera, CVector &up)
+{
+	if(camera->m_bLookingAtPlayer)
+		up = CVector(0.0f, 0.0f, 1.0f);
+	else
+		up = camera->m_vecUpWhenInterPol;
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -246,10 +257,7 @@ CCamera::Process(void)
 			StoreValuesDuringInterPol(CamSource, m_vecTargetWhenInterPol, m_vecUpWhenInterPol, m_fFOVWhenInterPol);
 			Target = m_vecTargetWhenInterPol;
 			CamFront.Normalise();
-			if(m_bLookingAtPlayer)
-				CamUp = CVector(0.0f, 0.0f, 1.0f);
-			else
-				CamUp = m_vecUpWhenInterPol;
+			TakeUpOfTransition(this, CamUp);
 			CamUp.Normalise();
 
 			MakeAxesUpright(this, CamFront, CamUp);
