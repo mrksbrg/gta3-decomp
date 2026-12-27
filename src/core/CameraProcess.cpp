@@ -336,6 +336,20 @@ FindFractionOfTransition(CCamera *camera)
 }
 #endif
 
+#ifndef PS2_CAM_TRANSITION
+static float
+FindStopMovingInter(CCamera *camera, float fractionInter)
+{
+	float inter;
+	if(camera->m_fFractionInterToStopMoving == 0.0f)
+		inter = 0.0f;
+	else
+		inter = (camera->m_fFractionInterToStopMoving - fractionInter)/camera->m_fFractionInterToStopMoving;
+	inter = 0.5f - 0.5*Cos(inter*PI);	// smooth it
+	return inter;
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -540,12 +554,7 @@ CCamera::Process(void)
 		float fractionInter = FindFractionOfTransition(this);
 
 		if(fractionInter <= m_fFractionInterToStopMoving){
-			float inter;
-			if(m_fFractionInterToStopMoving == 0.0f)
-				inter = 0.0f;
-			else
-				inter = (m_fFractionInterToStopMoving - fractionInter)/m_fFractionInterToStopMoving;
-			inter = 0.5f - 0.5*Cos(inter*PI);	// smooth it
+			float inter = FindStopMovingInter(this, fractionInter);
 
 			m_vecSourceWhenInterPol = m_cvecStartingSourceForInterPol + inter*m_cvecSourceSpeedAtStartInter;
 			m_vecTargetWhenInterPol = m_cvecStartingTargetForInterPol + inter*m_cvecTargetSpeedAtStartInter;
