@@ -494,6 +494,18 @@ DropBombsNearPlayer(CHeli *heli)
 }
 
 static void
+FlyToNextPathPoint(CHeli *heli, const CVector &target, int numPoints, int firstDamPoint)
+{
+	if((target - heli->GetPosition()).Magnitude() < 9.0f){
+		PathPoint++;
+		if(PathPoint >= numPoints){
+			heli->m_pathState = 9;
+			PathPoint = firstDamPoint;
+		}
+	}
+}
+
+static void
 FindTargetOfCatalina(CHeli *heli, CVector &target)
 {
 	switch(heli->m_pathState){
@@ -542,26 +554,14 @@ FindTargetOfCatalina(CHeli *heli, CVector &target)
 		target.x = ShortPathX[PathPoint];
 		target.y = ShortPathY[PathPoint];
 		target.z = ShortPathZ[PathPoint];
-		if((target - heli->GetPosition()).Magnitude() < 9.0f){
-			PathPoint++;
-			if(PathPoint >= 3){
-				heli->m_pathState = 9;
-				PathPoint = 1;
-			}
-		}
+		FlyToNextPathPoint(heli, target, 3, 1);
 		break;
 	// how do we get here?
 	case 11:
 		target.x = LongPathX[PathPoint];
 		target.y = LongPathY[PathPoint];
 		target.z = LongPathZ[PathPoint];
-		if((target - heli->GetPosition()).Magnitude() < 9.0f){
-			PathPoint++;
-			if(PathPoint >= 7){
-				heli->m_pathState = 9;
-				PathPoint = 0;
-			}
-		}
+		FlyToNextPathPoint(heli, target, 7, 0);
 		break;
 
 
