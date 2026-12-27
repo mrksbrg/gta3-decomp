@@ -104,6 +104,18 @@ cAudioManager::AddDetailsToRequestedOrderList(uint8 sample)
 	m_aRequestedOrderList[m_nActiveQueue][i] = sample;
 }
 
+#ifndef FIX_BUGS
+static void
+StartFadingOutByFrames(tSound &sample)
+{
+	if (sample.m_nVolumeChange == -1) {
+		sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
+		if (sample.m_nVolumeChange <= 0)
+			sample.m_nVolumeChange = 1;
+	}
+}
+#endif
+
 void
 cAudioManager::AddReleasingSounds()
 {
@@ -159,11 +171,7 @@ cAudioManager::AddReleasingSounds()
 			if (sample.m_nFramesToPlay == 0)
 				continue;
 			if (sample.m_nLoopCount == 0) {
-				if (sample.m_nVolumeChange == -1) {
-					sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
-					if (sample.m_nVolumeChange <= 0)
-						sample.m_nVolumeChange = 1;
-				}
+				StartFadingOutByFrames(sample);
 				if (sample.m_nVolume <= sample.m_nVolumeChange) {
 					sample.m_nFramesToPlay = 0;
 					continue;
