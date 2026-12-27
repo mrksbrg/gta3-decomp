@@ -433,12 +433,18 @@ void CGarage::UpdateGarageThatKeepsCar()
 	}
 }
 
+static bool
+IsMissionCarGone(CGarage *garage)
+{
+	return garage->m_pTarget && garage->IsEntityEntirelyOutside(garage->m_pTarget, 0.0f) && !garage->IsAnyOtherCarTouchingGarage(nil);
+}
+
 void CGarage::UpdateGarageForMissionCar()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
 		if (IsPlayerFarFromMissionGarage(this)) {
-			if (m_pTarget && IsEntityEntirelyOutside(m_pTarget, 0.0f) && !IsAnyOtherCarTouchingGarage(nil)) {
+			if (IsMissionCarGone(this)) {
 				m_eGarageState = GS_CLOSING;
 				m_bClosingWithoutTargetCar = true;
 			}
