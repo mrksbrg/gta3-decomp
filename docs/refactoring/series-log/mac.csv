@@ -184,4 +184,4 @@ mac-182,src/renderer/Lines.cpp,smell Excess Number of Function Arguments,2026-12
 mac-183,src/renderer/WaterLevelWaves.cpp,smell Excess Number of Function Arguments,2026-12-27 04:13,1dd37247b2,9.68,2,2026-12-27 04:14,290c6dd04f,10.0,kept
 mac-184,src/renderer/ShadowsEntity.cpp,smell Excess Number of Function Arguments,2026-12-27 04:15,c9167a72fc,9.38,3,2026-12-27 04:17,ad51cee9f1,9.38,undone
 mac-185,src/renderer/WaterLevelRender.cpp,smell Excess Number of Function Arguments,2026-12-27 04:17,13bfee9d84,8.02,3,2026-12-27 04:20,66e232fee3,8.27,kept
-mac-186,src/renderer/SpecialFXMarkers.cpp,smell Excess Number of Function Arguments,2026-12-27 04:20,3e2c9d698b,9.68,,,,,open
+mac-186,src/renderer/SpecialFXMarkers.cpp,smell Excess Number of Function Arguments,2026-12-27 04:20,3e2c9d698b,9.68,5,2026-12-27 04:24,d16f0000dc,10.0,kept
