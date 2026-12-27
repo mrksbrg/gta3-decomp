@@ -172,3 +172,5 @@ src/renderer/HudDrawShared.h,src/renderer/HudDraw.cpp,549e6ab8b1
 src/renderer/HudTexts.cpp,src/renderer/HudDraw.cpp,549e6ab8b1
 src/vehicles/CarLights.cpp,src/vehicles/CarPreRender.cpp,20203b5cd2
 src/vehicles/CarLights.h,src/vehicles/CarPreRender.cpp,20203b5cd2
+src/core/CameraFollow.cpp,src/core/CameraTransition.cpp,93af0b9643
+src/core/CameraFollow.h,src/core/CameraTransition.cpp,93af0b9643
