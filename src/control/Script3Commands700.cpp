@@ -318,6 +318,17 @@ int8 CRunningScript::SetCharObjFollowCharInFormation()
 	return 0;
 }
 
+int8 CRunningScript::GetClosestCarNode()
+{
+	CollectParameters(&m_nIp, 3);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	PutOnGroundIfNoHeight(pos);
+	CPathNode* pNode = &ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, 0, 999999.9f)];
+	*(CVector*)&ScriptParams[0] = pNode->GetPosition();
+	StoreParameters(&m_nIp, 3);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -338,15 +349,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	case COMMAND_GET_CLOSEST_CHAR_NODE:
 		return GetClosestCharNode();
 	case COMMAND_GET_CLOSEST_CAR_NODE:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutOnGroundIfNoHeight(pos);
-		CPathNode* pNode = &ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, 0, 999999.9f)];
-		*(CVector*)&ScriptParams[0] = pNode->GetPosition();
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetClosestCarNode();
 	case COMMAND_CAR_GOTO_COORDINATES_ACCURATE:
 		return CarGotoCoordinatesAccurate();
 	case COMMAND_START_PACMAN_RACE:
