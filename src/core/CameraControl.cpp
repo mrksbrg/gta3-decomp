@@ -155,18 +155,6 @@ TurnOnObbeCam(CCamera *cam)
 	}
 }
 
-static void
-ResetFlagsOfFrame(CCamera *cam)
-{
-	cam->m_bObbeCinematicPedCamOn = false;
-	cam->m_bObbeCinematicCarCamOn = false;
-	cam->m_bUseTransitionBeta = false;
-	cam->m_bUseSpecialFovTrain = false;
-	cam->m_bJustCameOutOfGarage = false;
-	cam->m_bTargetJustCameOffTrain = false;
-	cam->m_bInATunnelAndABigVehicle = false;
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -181,7 +169,13 @@ CCamera::CamControl(void)
 	CVector garageCenterToDoor, garageCamPos;
 	int whichDoor;
 
-	ResetFlagsOfFrame(this);
+	m_bObbeCinematicPedCamOn = false;
+	m_bObbeCinematicCarCamOn = false;
+	m_bUseTransitionBeta = false;
+	m_bUseSpecialFovTrain = false;
+	m_bJustCameOutOfGarage = false;
+	m_bTargetJustCameOffTrain = false;
+	m_bInATunnelAndABigVehicle = false;
 
 	if(Cams[ActiveCam].CamTargetEntity == nil && pTargetEntity == nil)
 		pTargetEntity = PLAYER;
