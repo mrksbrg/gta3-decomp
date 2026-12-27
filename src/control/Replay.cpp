@@ -1343,6 +1343,24 @@ RestoreVehicles(void)
 	}
 }
 
+static void
+RestorePeds(void)
+{
+	int i = CPools::GetPedPool()->GetSize();
+	while (--i >= 0) {
+		CPed* ped = CPools::GetPedPool()->GetSlot(i);
+		if (!ped)
+			continue;
+		int mi = ped->GetModelIndex();
+		ReloadModel(ped, mi);
+		ped->m_pVehicleAnim = nil;
+		AddToAudio(ped);
+		CPopulation::UpdatePedCount((ePedType)ped->m_nPedType, false);
+		if (ped->m_wepModelID >= 0)
+			ped->AddWeaponModel(ped->m_wepModelID);
+	}
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1376,19 +1394,7 @@ void CReplay::RestoreStuffFromMem(void)
 #endif
 	FindPlayerPed()->m_pWanted = new CWanted(PlayerWanted);
 	CWorld::Players[0] = PlayerInfo;
-	int i = CPools::GetPedPool()->GetSize();
-	while (--i >= 0) {
-		CPed* ped = CPools::GetPedPool()->GetSlot(i);
-		if (!ped)
-			continue;
-		int mi = ped->GetModelIndex();
-		ReloadModel(ped, mi);
-		ped->m_pVehicleAnim = nil;
-		AddToAudio(ped);
-		CPopulation::UpdatePedCount((ePedType)ped->m_nPedType, false);
-		if (ped->m_wepModelID >= 0)
-			ped->AddWeaponModel(ped->m_wepModelID);
-	}
+	RestorePeds();
 	RestoreVehicles();
 	PrintElementsInPtrList();
 	RestoreObjects();
