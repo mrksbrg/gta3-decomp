@@ -554,6 +554,16 @@ ExplodeCesna(CPlane *plane)
 	}
 }
 
+static void
+MoveAlongPath(CPlane *plane)
+{
+	if(plane->GetModelIndex() == MI_AIRTRAIN){
+		MoveAirtrain(plane);
+	}else{
+		MoveCesna(plane);
+	}
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -569,11 +579,7 @@ CPlane::ProcessControl(void)
 
 	// Update plane position and speed
 	if(IsPositionUpdateDue(this)){
-		if(GetModelIndex() == MI_AIRTRAIN){
-			MoveAirtrain(this);
-		}else{
-			MoveCesna(this);
-		}
+		MoveAlongPath(this);
 	}
 
 	bIsInSafePosition = true;
