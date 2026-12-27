@@ -98,6 +98,18 @@ int8 CRunningScript::SetCharObjGotoAreaAnyMeans()
 	return 0;
 }
 
+int8 CRunningScript::SwitchTaxiTimer()
+{
+	CollectParameters(&m_nIp, 1);
+	if (ScriptParams[0] != 0){
+		CWorld::Players[CWorld::PlayerInFocus].m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
+		CWorld::Players[CWorld::PlayerInFocus].m_bUnusedTaxiThing = true;
+	}else{
+		CWorld::Players[CWorld::PlayerInFocus].m_bUnusedTaxiThing = false;
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -453,16 +465,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		CGarages::ActivateGarage(ScriptParams[0]);
 		return 0;
 	case COMMAND_SWITCH_TAXI_TIMER:
-	{
-		CollectParameters(&m_nIp, 1);
-		if (ScriptParams[0] != 0){
-			CWorld::Players[CWorld::PlayerInFocus].m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
-			CWorld::Players[CWorld::PlayerInFocus].m_bUnusedTaxiThing = true;
-		}else{
-			CWorld::Players[CWorld::PlayerInFocus].m_bUnusedTaxiThing = false;
-		}
-		return 0;
-	}
+		return SwitchTaxiTimer();
 	case COMMAND_CREATE_OBJECT_NO_OFFSET:
 		return CreateObjectNoOffset();
 	case COMMAND_IS_BOAT:
