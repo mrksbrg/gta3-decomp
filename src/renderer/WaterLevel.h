@@ -74,6 +74,12 @@ struct CSectorPosition
 	float fZ;
 };
 
+struct CSectorNumber
+{
+	int32 x;
+	int32 y;
+};
+
 class CWaterLevel
 {
 	static int32       ms_nNoOfWaterLevels;
@@ -86,7 +92,7 @@ class CWaterLevel
 	static RpGeometry *apGeomArray[MAX_BOAT_WAKES];
 	static int16       nGeomUsed;
 
-	static void    RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color);
+	static void RenderSmallSectors(const CSectorNumber &sector, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color);
 	static void CalculateWavesOfFrame(RwRGBA const &color, float fAngle);
 	static bool    IsWaterInHugeSector(int32 x, int32 y);
 
