@@ -713,3 +713,4 @@ lap2-711,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2
 lap2-712,src/vehicles/Plane.cpp,"smell smell one function explodes, flies and draws every kind of plane",2026-12-27 01:00,44705cdfa4,6.58,8,2026-12-27 01:06,566e0b5127,7.14,kept
 lap2-713,src/core/CamHeight.cpp,"smell smell one function lifts the camera over people, cars and the road",2026-12-27 01:07,b7aab888c5,6.72,3,2026-12-27 01:09,c352a61eff,6.4,undone
 lap2-714,src/core/CameraTransition.cpp,smell smell one function prepares every change from one camera to the next,2026-12-27 01:09,ac710bcb07,6.61,6,2026-12-27 01:16,d0bc8256ce,6.85,kept
+lap2-715,src/vehicles/Heli.cpp,"smell smell one function finds the way, flies, shoots and drops bombs",2026-12-27 01:16,f16b848b60,6.63,,,,,open
