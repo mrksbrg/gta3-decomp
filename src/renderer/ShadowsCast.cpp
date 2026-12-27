@@ -9,13 +9,21 @@
 
 extern RwImVertexIndex ShadowIndexList[24];
 
-static bool
-IsShadowOverBound(float fStartX, float fStartY, float fEndX, float fEndY, const CRect &Bound)
+struct ShadowReach
 {
-	return fStartX < Bound.right
-	       && fEndX > Bound.left
-	       && fStartY < Bound.bottom
-	       && fEndY > Bound.top;
+	float fStartX;
+	float fStartY;
+	float fEndX;
+	float fEndY;
+};
+
+static bool
+IsShadowOverBound(const ShadowReach &reach, const CRect &Bound)
+{
+	return reach.fStartX < Bound.right
+	       && reach.fEndX > Bound.left
+	       && reach.fStartY < Bound.bottom
+	       && reach.fEndY > Bound.top;
 }
 
 static bool
@@ -61,7 +69,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 		Bound = pEntity->GetBoundRect();
 
-		if ( !IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
+		if ( !IsShadowOverBound({ fStartX, fStartY, fEndX, fEndY }, Bound) )
 			continue;
 
 		if ( IsShadowAtHeightOf(pEntity, pPosn, fZDistance) )
