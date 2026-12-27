@@ -140,6 +140,13 @@ HangUpPhone(CPlayerPed *player, CPlayerInfo *playerInfo)
 	}
 }
 
+static void
+ShowPhoneIfNear(CPhone &phone)
+{
+	if (CVector2D(TheCamera.GetPosition() - phone.m_vecPos).MagnitudeSqr() < sq(60.0f))
+		phone.m_visibleToCam = true;
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -189,8 +196,7 @@ CPhoneInfo::Update(void)
 			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() > sq(100.0f))
 				m_aPhones[phoneId].m_visibleToCam = false;
 		} else if (!((CTimer::GetFrameCounter() + m_aPhones[phoneId].m_pEntity->m_randomSeed) % 16)) {
-			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() < sq(60.0f))
-				m_aPhones[phoneId].m_visibleToCam = true;
+			ShowPhoneIfNear(m_aPhones[phoneId]);
 		}
 	}
 }
