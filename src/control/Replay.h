@@ -324,6 +324,7 @@ private:
 	static void PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer);
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
 	static void CreateRecordedVehicle(tVehicleUpdatePacket *vp);
+	static void PlayBackVehicle(tVehicleUpdatePacket *vp, float interpolation, CAddressInReplayBuffer *buffer, int &vehicle_min_index);
 	static void PlayBackPed(tPedUpdatePacket *pu, float interpolation, CAddressInReplayBuffer *buffer, int &ped_min_index);
 	static void ProcessReplayCamera(void);
 	static void StoreStuffInMem(void);

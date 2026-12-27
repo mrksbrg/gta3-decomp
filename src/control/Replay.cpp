@@ -926,6 +926,19 @@ CReplay::CreateRecordedVehicle(tVehicleUpdatePacket *vp)
 	}
 }
 
+void
+CReplay::PlayBackVehicle(tVehicleUpdatePacket *vp, float interpolation, CAddressInReplayBuffer *buffer, int &vehicle_min_index)
+{
+	for (int i = vehicle_min_index; i < vp->index; i++)
+		RemoveVehicleInSlot(i);
+	vehicle_min_index = vp->index + 1;
+	CVehicle* v = CPools::GetVehiclePool()->GetSlot(vp->index);
+	if (!v) {
+		CreateRecordedVehicle(vp);
+	}
+	ProcessCarUpdate(CPools::GetVehiclePool()->GetSlot(vp->index), interpolation, buffer);
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -966,14 +979,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_VEHICLE:
 		{
 			tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&ptr[offset];
-			for (int i = vehicle_min_index; i < vp->index; i++)
-				RemoveVehicleInSlot(i);
-			vehicle_min_index = vp->index + 1;
-			CVehicle* v = CPools::GetVehiclePool()->GetSlot(vp->index);
-			if (!v) {
-				CreateRecordedVehicle(vp);
-			}
-			ProcessCarUpdate(CPools::GetVehiclePool()->GetSlot(vp->index), interpolation, buffer);
+			PlayBackVehicle(vp, interpolation, buffer, vehicle_min_index);
 			buffer->m_nOffset += sizeof(tVehicleUpdatePacket);
 			break;
 		}
