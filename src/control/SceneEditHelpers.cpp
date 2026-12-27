@@ -380,6 +380,15 @@ StopAtTarget(void)
 	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_NONE);
 }
 
+static void
+DeleteChosenVehicle(void)
+{
+	if (CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]) {
+		CWorld::Remove(CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
+		delete CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
+	}
+}
+
 void
 PlaceNewVehicle(void)
 {
@@ -412,10 +421,7 @@ PlaceNewVehicle(void)
 	}
 	else {
 		CSceneEdit::m_nVehiclemodelId = mi;
-		if (CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]) {
-			CWorld::Remove(CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
-			delete CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
-		}
+		DeleteChosenVehicle();
 		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
 		CSceneEdit::m_nVehicle = -1;
 	}
