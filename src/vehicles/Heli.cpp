@@ -602,6 +602,15 @@ FindTargetSpeed(CHeli *heli, float fTargetDist, CVector2D &vTargetDist)
 	return vTargetDist * speed;
 }
 
+static void
+ChangeTargetOffset(CHeli *heli)
+{
+	if(heli->m_heliStatus == HELI_STATUS_HOVER2)
+		heli->m_fTargetOffset += 5.0f;
+	else
+		heli->m_fTargetOffset -= 5.0f;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -645,20 +654,14 @@ CHeli::ProcessControl(void)
 				MoveRight(this, vTargetDist, targetSpeed);
 			}else{
 				m_bTestRight = false;
-				if(m_heliStatus == HELI_STATUS_HOVER2)
-					m_fTargetOffset += 5.0f;
-				else
-					m_fTargetOffset -= 5.0f;
+				ChangeTargetOffset(this);
 			}
 		}else{
 			if(force || CWorld::TestSphereAgainstWorld(GetPosition() - 4.0f*GetRight(), 2.0f, this, true, false, false, false, false, false) == nil){
 				MoveLeft(this, vTargetDist, targetSpeed);
 			}else{
 				m_bTestRight = true;
-				if(m_heliStatus == HELI_STATUS_HOVER2)
-					m_fTargetOffset += 5.0f;
-				else
-					m_fTargetOffset -= 5.0f;
+				ChangeTargetOffset(this);
 			}
 		}
 
