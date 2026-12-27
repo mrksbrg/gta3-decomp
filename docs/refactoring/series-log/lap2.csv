@@ -804,3 +804,4 @@ lap2-802,src/control/Pickups.cpp,smell one function handles all kinds of pickups
 lap2-803,src/control/Pickups.cpp,smell one function handles all kinds of pickups,2026-12-28 00:15,5c6ee59f0e,3.43,16,2026-12-28 00:30,a0ff628a93,4.3,kept,4.2
 lap2-804,src/audio/MusicManager.cpp,smell both ways to read the clock replace zeros in the same function,2026-12-28 00:30,123be581c6,9.4,1,2026-12-28 00:30,46fd16affb,9.68,undone,9.9
 lap2-805,src/peds/CivilianPed.cpp,smell a few functions decide everything that a civilian does,2026-12-28 00:34,1b053dd9db,5.58,13,2026-12-28 00:38,d891cc330a,6.64,kept,6.2
+lap2-806,src/core/main.cpp,"smell the frame, the fade and the debug text are long functions",2026-12-28 00:39,4ee9a81a26,7.49,,,,,open,8.1
