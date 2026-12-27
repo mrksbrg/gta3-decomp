@@ -378,6 +378,19 @@ ReportMissingTxdImage(uint8 *buf, CDirectory *pDir)
 		DealWithTxdWriteError(0, TXDSTORESIZE, "CVT_CRT");
 }
 
+static bool
+WriteTxdDirectory(CDirectory *pDir, int32 slot)
+{
+	if (!pDir->WriteDirFile("models\\txd.dir")) {
+		DealWithTxdWriteError(slot, TXDSTORESIZE, "CVT_ERR");
+		delete pDir;
+		return false;
+	}
+
+	delete pDir;
+	return true;
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -474,13 +487,8 @@ CreateTxdImageForVideoCard()
 	rw::gl3::needToReadBackTextures = false;
 #endif
 
-	if (!pDir->WriteDirFile("models\\txd.dir")) {
-		DealWithTxdWriteError(i, TXDSTORESIZE, "CVT_ERR");
-		delete pDir;
+	if (!WriteTxdDirectory(pDir, i))
 		return false;
-	}
-
-	delete pDir;
 
 	WriteVideoCardCapsFile();
 	return true;
