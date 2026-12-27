@@ -174,6 +174,15 @@ int8 CRunningScript::SetPlayerHeedThreats()
 	return 0;
 }
 
+int8 CRunningScript::AddParticleEffect()
+{
+	CollectParameters(&m_nIp, 5);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	CParticleObject::AddObject(ScriptParams[0], pos, ScriptParams[4] != 0);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -565,13 +574,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	case COMMAND_MESSAGE_WAIT:
 		return MessageWait();
 	case COMMAND_ADD_PARTICLE_EFFECT:
-	{
-		CollectParameters(&m_nIp, 5);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		CParticleObject::AddObject(ScriptParams[0], pos, ScriptParams[4] != 0);
-		return 0;
-	}
+		return AddParticleEffect();
 	case COMMAND_SWITCH_WIDESCREEN:
 		CollectParameters(&m_nIp, 1);
 		SwitchWideScreen();

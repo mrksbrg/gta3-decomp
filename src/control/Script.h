@@ -435,6 +435,7 @@ public:
 	int8 AddSpriteBlipForObject();
 	int8 SetCanResprayCar();
 	int8 SetPlayerHeedThreats();
+	int8 AddParticleEffect();
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();
 	int8 GosubFile();
