@@ -5,12 +5,12 @@ executes. Noticed: the replay differed. The replays here did not compare picture
 change a drawing count as not noticed. Nor did they compare the third file beside a trace
 (`<trace>.state.csv`, since 2026-12-26), which only the rounds do: so all scores are measured alike.
 
-96 files, 16770 faults tested, 9893 noticed (58%), 33 files under 50%.
+96 files, 20644 faults tested, 11650 noticed (56%), 33 files under 50%.
 
 | File | Tested | Noticed | Share |
 | --- | ---: | ---: | ---: |
 | src/control/Bridge.cpp | 24 | 0 | 0% |
-| src/renderer/Shadows.cpp | 150 | 8 | 5% |
+| src/renderer/Shadows.cpp | 704 | 50 | 7% |
 | src/renderer/SpecialFX.cpp | 150 | 13 | 8% |
 | src/rw/VisibilityPlugins.cpp | 100 | 11 | 11% |
 | src/renderer/Skidmarks.cpp | 131 | 15 | 11% |
@@ -20,43 +20,43 @@ change a drawing count as not noticed. Nor did they compare the third file besid
 | src/objects/CutsceneHead.cpp | 10 | 2 | 20% |
 | src/rw/RwHelper.cpp | 33 | 8 | 24% |
 | src/renderer/WaterCannon.cpp | 115 | 28 | 24% |
-| src/renderer/WaterLevel.cpp | 150 | 38 | 25% |
 | src/core/Timer.cpp | 31 | 8 | 25% |
 | src/extras/postfx.cpp | 117 | 31 | 26% |
+| src/renderer/WaterLevel.cpp | 578 | 154 | 26% |
 | src/audio/oal/stream.cpp | 96 | 26 | 27% |
 | src/modelinfo/ModelInfo.cpp | 96 | 27 | 28% |
 | src/audio/sampman_oal.cpp | 137 | 43 | 31% |
 | src/audio/MusicManager.cpp | 150 | 51 | 34% |
-| src/extras/screendroplets.cpp | 150 | 52 | 34% |
 | src/fakerw/fake.cpp | 123 | 43 | 34% |
+| src/extras/screendroplets.cpp | 193 | 68 | 35% |
+| src/core/Streaming.cpp | 664 | 239 | 35% |
 | src/entities/Entity.cpp | 100 | 36 | 36% |
-| src/core/Streaming.cpp | 297 | 107 | 36% |
 | src/core/References.cpp | 19 | 7 | 36% |
+| src/renderer/Weather.cpp | 177 | 68 | 38% |
 | src/core/Game.cpp | 150 | 58 | 38% |
-| src/renderer/Weather.cpp | 150 | 59 | 39% |
 | src/rw/NodeName.cpp | 5 | 2 | 40% |
 | src/renderer/Rubbish.cpp | 150 | 62 | 41% |
 | src/modelinfo/SimpleModelInfo.cpp | 31 | 13 | 41% |
 | src/modelinfo/ClumpModelInfo.cpp | 18 | 8 | 44% |
 | src/vehicles/Floater.cpp | 56 | 25 | 44% |
 | src/core/User.cpp | 17 | 8 | 47% |
-| src/core/Camera.cpp | 150 | 71 | 47% |
+| src/core/Camera.cpp | 664 | 317 | 47% |
 | src/core/Frontend.cpp | 330 | 158 | 47% |
 | src/modelinfo/PedModelInfo.cpp | 20 | 10 | 50% |
 | src/modelinfo/TimeModelInfo.cpp | 4 | 2 | 50% |
-| src/modelinfo/VehicleModelInfo.cpp | 150 | 76 | 50% |
+| src/math/Matrix.cpp | 245 | 124 | 50% |
+| src/modelinfo/VehicleModelInfo.cpp | 158 | 80 | 50% |
 | src/core/Wanted.cpp | 102 | 52 | 50% |
 | src/core/CdStream_win.cpp | 45 | 23 | 51% |
-| src/math/Matrix.cpp | 150 | 77 | 51% |
 | src/vehicles/Boat.cpp | 99 | 51 | 51% |
+| src/core/Zones.cpp | 237 | 123 | 51% |
 | src/animation/CutsceneMgr.cpp | 77 | 40 | 51% |
 | src/collision/Collision.cpp | 150 | 79 | 52% |
-| src/core/Zones.cpp | 150 | 79 | 52% |
 | src/collision/ColTriangle.cpp | 13 | 7 | 53% |
 | src/vehicles/Train.cpp | 102 | 55 | 53% |
-| src/peds/PedFight.cpp | 150 | 82 | 54% |
 | src/renderer/PointLights.cpp | 140 | 77 | 55% |
 | src/core/EventList.cpp | 65 | 36 | 55% |
+| src/peds/PedFight.cpp | 692 | 384 | 55% |
 | src/audio/AudioManager.cpp | 150 | 84 | 56% |
 | src/renderer/Renderer.cpp | 150 | 84 | 56% |
 | src/control/TrafficLights.cpp | 171 | 96 | 56% |
@@ -66,7 +66,7 @@ change a drawing count as not noticed. Nor did they compare the third file besid
 | src/control/GameLogic.cpp | 108 | 62 | 57% |
 | src/core/Radar.cpp | 150 | 88 | 58% |
 | src/core/PlayerInfo.cpp | 114 | 67 | 58% |
-| src/control/PathFind.cpp | 150 | 91 | 60% |
+| src/control/PathFind.cpp | 742 | 448 | 60% |
 | src/peds/PlayerPed.cpp | 328 | 200 | 60% |
 | src/vehicles/Automobile.cpp | 1398 | 879 | 62% |
 | src/peds/PedType.cpp | 128 | 81 | 63% |
@@ -79,12 +79,13 @@ change a drawing count as not noticed. Nor did they compare the third file besid
 | src/control/CarCtrl.cpp | 1066 | 732 | 68% |
 | src/vehicles/DamageManager.cpp | 49 | 34 | 69% |
 | src/core/Cam.cpp | 1334 | 932 | 69% |
-| src/entities/Physical.cpp | 150 | 107 | 71% |
 | src/skel/skeleton.cpp | 7 | 5 | 71% |
+| src/entities/Physical.cpp | 690 | 502 | 72% |
 | src/audio/AudioLogic.cpp | 967 | 709 | 73% |
 | src/renderer/Timecycle.cpp | 49 | 36 | 73% |
 | src/weapons/WeaponInfo.cpp | 34 | 25 | 73% |
 | src/animation/AnimManager.cpp | 87 | 64 | 73% |
+| src/renderer/Sprite2d.cpp | 227 | 168 | 74% |
 | src/vehicles/Transmission.cpp | 63 | 47 | 74% |
 | src/collision/TempColModels.cpp | 16 | 12 | 75% |
 | src/rw/ClumpRead.cpp | 24 | 18 | 75% |
@@ -93,7 +94,6 @@ change a drawing count as not noticed. Nor did they compare the third file besid
 | src/animation/AnimBlendNode.cpp | 44 | 34 | 77% |
 | src/core/FileLoader.cpp | 149 | 117 | 78% |
 | src/core/FileMgr.cpp | 29 | 23 | 79% |
-| src/renderer/Sprite2d.cpp | 150 | 121 | 80% |
 | src/renderer/ParticleMgr.cpp | 16 | 13 | 81% |
 | src/vehicles/HandlingMgr.cpp | 48 | 39 | 81% |
 | src/animation/AnimBlendAssocGroup.cpp | 24 | 20 | 83% |
