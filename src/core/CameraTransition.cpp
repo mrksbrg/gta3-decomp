@@ -392,6 +392,19 @@ IsVehicleMode(int16 newMode)
 	return newMode == CCam::MODE_CAM_ON_A_STRING || newMode == CCam::MODE_BEHINDBOAT;
 }
 
+static void
+NoteSwitchFrom1stPerson(CCamera *camera, int16 newMode, bool &switch1stPersonToVehicle)
+{
+	switch(camera->Cams[camera->ActiveCam].Mode)
+	case CCam::MODE_SNIPER_RUNABOUT:
+	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
+	case CCam::MODE_1STPERSON_RUNABOUT:
+	case CCam::MODE_M16_1STPERSON_RUNABOUT:
+	case CCam::MODE_FIGHT_CAM_RUNABOUT:
+		if(IsVehicleMode(newMode))
+			switch1stPersonToVehicle = true;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -434,14 +447,7 @@ CCamera::StartTransition(int16 newMode)
 	SetFixedModeOfCam(this, newMode);
 
 	// PS2 also copies values to ActiveCam here
-	switch(Cams[ActiveCam].Mode)
-	case CCam::MODE_SNIPER_RUNABOUT:
-	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
-	case CCam::MODE_1STPERSON_RUNABOUT:
-	case CCam::MODE_M16_1STPERSON_RUNABOUT:
-	case CCam::MODE_FIGHT_CAM_RUNABOUT:
-		if(IsVehicleMode(newMode))
-			switch1stPersonToVehicle = true;
+	NoteSwitchFrom1stPerson(this, newMode, switch1stPersonToVehicle);
 
 	switch(newMode){
 	case CCam::MODE_BEHINDCAR:
