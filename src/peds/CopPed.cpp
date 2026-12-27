@@ -520,6 +520,18 @@ WatchRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
 	}
 }
 
+static void
+ChooseWeaponForChase(CCopPed *cop, int wantedLevel)
+{
+	if (wantedLevel > 1 && cop->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED)
+		cop->SetCurrentWeapon(WEAPONTYPE_COLT45);
+	else if (wantedLevel == 1 && cop->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !FindPlayerPed()->m_pCurrentPhysSurface) {
+		// i.e. if player is on top of car, cop will still use colt45.
+		cop->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+	}
+
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -582,13 +594,7 @@ CCopPed::CopAI(void)
 			if (!m_bIsInPursuit)
 				return;
 
-			if (wantedLevel > 1 && GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED)
-				SetCurrentWeapon(WEAPONTYPE_COLT45);
-			else if (wantedLevel == 1 && GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !FindPlayerPed()->m_pCurrentPhysSurface) {
-				// i.e. if player is on top of car, cop will still use colt45.
-				SetCurrentWeapon(WEAPONTYPE_UNARMED);
-			}
-
+			ChooseWeaponForChase(this, wantedLevel);
 			if (FindPlayerVehicle()) {
 				LetFastPlayerGo(this, wanted);
 			}
