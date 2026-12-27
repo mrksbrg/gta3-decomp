@@ -195,3 +195,4 @@ src/control/Script5LocateCharNearCar.cpp,src/control/Script5LocateChar.cpp,0f4bb
 src/control/Script5LocateCharNearChar.cpp,src/control/Script5LocateChar.cpp,0f4bb5f05a
 src/control/Script5LocateCharNearObject.cpp,src/control/Script5LocateChar.cpp,0f4bb5f05a
 src/control/Script5LocateCarOnly.cpp,src/control/Script5LocateCar.cpp,e848eb1794
+src/renderer/CreditsCast.cpp,src/renderer/CreditsRockstar.cpp,8ce4715540
