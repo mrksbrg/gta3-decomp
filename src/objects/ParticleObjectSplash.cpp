@@ -88,22 +88,6 @@ SplashAroundCar(CParticleObject *object)
 
 #ifndef PC_PARTICLE
 static void
-SplashAtSideOfPed(CParticleObject *object, const CVector &offset, float outwardsX, float outwardsY)
-{
-	CVector pos;
-	CVector vel;
-
-	pos = object->GetPosition();
-	pos += offset;
-
-	vel = object->m_vecTarget;
-	vel.x += outwardsX * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-	vel.y += outwardsY * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-	vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-	CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, object->m_Color);
-}
-
-static void
 SplashToAllSidesOfPed(CParticleObject *object)
 {
 	CVector pos;
@@ -120,9 +104,33 @@ SplashToAllSidesOfPed(CParticleObject *object)
 		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 		CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, object->m_Color);
 	
-		SplashAtSideOfPed(object, CVector(0.75f, 0.5f * float(i), 0.0f), 1.5f, float(i));
-		SplashAtSideOfPed(object, CVector(0.5f * float(i), -0.75, 0.0f), float(i), -1.5f);
-		SplashAtSideOfPed(object, CVector(0.5f * float(i), 0.75, 0.0f), float(i), 1.5f);
+		pos = object->GetPosition();
+		pos += CVector(0.75f, 0.5f * float(i), 0.0f);
+	
+		vel = object->m_vecTarget;
+		vel.x += 1.5f     * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, object->m_Color);
+	
+		pos = object->GetPosition();
+		pos += CVector(0.5f * float(i), -0.75, 0.0f);
+	
+		vel = object->m_vecTarget;
+		vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.y += -1.5f    * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);					
+		CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, object->m_Color);
+	
+		
+		pos = object->GetPosition();
+		pos += CVector(0.5f * float(i), 0.75, 0.0f);
+		
+		vel = object->m_vecTarget;
+		vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.y += 1.5f     * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+		vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, object->m_Color);
 	}
 }
 #endif
