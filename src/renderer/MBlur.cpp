@@ -163,6 +163,40 @@ SetVertexDepth(RwIm2DVertex *vertex, RwCamera *cam)
 	RwIm2DVertexSetRecipCameraZ(vertex, 1.0f/RwCameraGetNearClipPlane(cam));
 }
 
+#ifndef GTA_PS2
+static void
+SetVertices(RwCamera *cam, float zero, float xmax, float ymax)
+{
+	RwIm2DVertexSetScreenX(&Vertex[0], zero);
+	RwIm2DVertexSetScreenY(&Vertex[0], zero);
+	SetVertexDepth(&Vertex[0], cam);
+	RwIm2DVertexSetU(&Vertex[0], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetV(&Vertex[0], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetIntRGBA(&Vertex[0], 255, 255, 255, 255);
+
+	RwIm2DVertexSetScreenX(&Vertex[1], zero);
+	RwIm2DVertexSetScreenY(&Vertex[1], ymax);
+	SetVertexDepth(&Vertex[1], cam);
+	RwIm2DVertexSetU(&Vertex[1], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetV(&Vertex[1], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetIntRGBA(&Vertex[1], 255, 255, 255, 255);
+
+	RwIm2DVertexSetScreenX(&Vertex[2], xmax);
+	RwIm2DVertexSetScreenY(&Vertex[2], ymax);
+	SetVertexDepth(&Vertex[2], cam);
+	RwIm2DVertexSetU(&Vertex[2], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetV(&Vertex[2], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetIntRGBA(&Vertex[2], 255, 255, 255, 255);
+
+	RwIm2DVertexSetScreenX(&Vertex[3], xmax);
+	RwIm2DVertexSetScreenY(&Vertex[3], zero);
+	SetVertexDepth(&Vertex[3], cam);
+	RwIm2DVertexSetU(&Vertex[3], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetV(&Vertex[3], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetIntRGBA(&Vertex[3], 255, 255, 255, 255);
+}
+#endif
+
 void
 CMBlur::CreateImmediateModeData(RwCamera *cam, RwRect *rect)
 {
@@ -223,33 +257,7 @@ CMBlur::CreateImmediateModeData(RwCamera *cam, RwRect *rect)
 		ymax = rect->h - HALFPX;
 	}
 
-	RwIm2DVertexSetScreenX(&Vertex[0], zero);
-	RwIm2DVertexSetScreenY(&Vertex[0], zero);
-	SetVertexDepth(&Vertex[0], cam);
-	RwIm2DVertexSetU(&Vertex[0], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetV(&Vertex[0], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetIntRGBA(&Vertex[0], 255, 255, 255, 255);
-
-	RwIm2DVertexSetScreenX(&Vertex[1], zero);
-	RwIm2DVertexSetScreenY(&Vertex[1], ymax);
-	SetVertexDepth(&Vertex[1], cam);
-	RwIm2DVertexSetU(&Vertex[1], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetV(&Vertex[1], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetIntRGBA(&Vertex[1], 255, 255, 255, 255);
-
-	RwIm2DVertexSetScreenX(&Vertex[2], xmax);
-	RwIm2DVertexSetScreenY(&Vertex[2], ymax);
-	SetVertexDepth(&Vertex[2], cam);
-	RwIm2DVertexSetU(&Vertex[2], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetV(&Vertex[2], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetIntRGBA(&Vertex[2], 255, 255, 255, 255);
-
-	RwIm2DVertexSetScreenX(&Vertex[3], xmax);
-	RwIm2DVertexSetScreenY(&Vertex[3], zero);
-	SetVertexDepth(&Vertex[3], cam);
-	RwIm2DVertexSetU(&Vertex[3], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetV(&Vertex[3], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetIntRGBA(&Vertex[3], 255, 255, 255, 255);
+	SetVertices(cam, zero, xmax, ymax);
 #endif
 }
 
