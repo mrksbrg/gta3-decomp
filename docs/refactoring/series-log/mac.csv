@@ -264,4 +264,4 @@ mac-262,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12
 mac-263,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:01,9528832555,8.21,3,2026-12-28 00:04,1b41779cd9,8.41,kept
 mac-264,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:07,06df5ac0c7,8.41,0,2026-12-28 00:07,85bd96cce7,8.41,undone
 mac-265,src/control/CarCtrlSpawn.cpp,function CCarCtrl::GenerateOneRandomCar,2026-12-28 00:07,869e65ce18,8.6,2,2026-12-28 00:09,5aa62b627a,8.86 9.47,kept
-mac-266,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:10,b57e957ffb,8.21,,,,,open
+mac-266,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:10,b57e957ffb,8.21,4,2026-12-28 00:13,4659813297,10.0 8.95,kept
