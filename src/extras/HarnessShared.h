@@ -220,6 +220,14 @@ enum { VIEW_LOOKS = 16, VIEW_LOOK_FRAMES = 30, VIEW_SCRIPTS = 8, VIEW_SCRIPT_FRA
 // then put beside every patient and at the hospital in turn.
 enum { AMBULANCE_WAIT = 150, AMBULANCE_DRIVE = 40 };
 
+// "rolldoor": 40 frames of every 120 the driver's door stands open while nobody touches the controls,
+// so the driver pulls it shut. "adrenaline": the player with bare hands and adrenaline hits a ped.
+// With "brawl" the player only watches.
+enum { ROLL_CYCLE = 120, ROLL_WAIT = 40, STRIKE_CYCLE = 100 };
+
+// see UpdatePill
+enum { PILL_WALK, PILL_RUN, PILL_SPRINT, PILL_BAT, PILL_PARTS, PILL_CYCLE = 200 };
+
 // "smash": every 40 frames a car hits an object that breaks in one of the ways that the game knows,
 // also those that no object in the game's data has.
 struct Smash
@@ -239,6 +247,7 @@ extern const Smash aSmashes[12];
 enum { OP_CALLS = 8, OP_LOCALS = NUM_LOCAL_VARS, OP_GLOBALS = 4, OP_STUB = SIZE_SCRIPT_SPACE - 1024, OP_CODE = OP_STUB + 16 };
 
 extern char gTracePath[260];
+extern bool gIdle;
 extern bool gWantState;
 extern int32 gFieldsFrom;
 extern int32 gFieldsTo;
@@ -251,6 +260,7 @@ extern FILE *gDetail;
 extern Hasher gZoneHash;
 extern Hasher gCubeHash;
 extern Hasher gSeatHash;
+extern bool gScene;
 void HashPhones(Hasher &hs);
 void HashFiremen(Hasher &hs);
 extern bool gFatePassenger;
@@ -260,6 +270,7 @@ extern CPed *gWatchedPed;
 extern Hasher gDeliverHash;
 extern Hasher gLampHash;
 extern Hasher gBesideHash;
+extern bool gPill;
 extern Hasher gBoxHash;
 extern Hasher gAlightHash;
 extern Hasher gDriftHash;
@@ -268,14 +279,36 @@ extern Hasher gButtonHash;
 extern Hasher gVoiceHash;
 extern const char *gOpNow;
 extern int32 gOpNowCommand;
+extern bool gRunOver;
+extern bool gBullets;
+extern bool gShots;
+extern bool gBrawl;
 void WatchPed(CPed *ped);
 extern Hasher gCamsHash;
 void HashScene(Hasher &hs);
+extern int32 aActionWeights[NUM_ACTIONS];
+extern bool gMenuMode;
+extern bool gTour;
+extern CKeyboardState gKeys;
+extern CKeyboardState gKeysBefore;
+extern bool gUseKeys;
+extern bool gMenuRare;
+extern bool gMenuKeys;
+extern bool gKeyWalk;
+extern bool gProbe;
+extern uint64 gAnswers;
+void ProbeKeys(void);
+extern bool gCheats;
+void TypeCheats(void);
+extern bool gViews;
 int32 ViewFrame(void);
 extern bool gAmbulance;
 extern bool gAskForCall;
 extern bool gOnCall;
 extern int32 gCallAge;
+extern bool gRollDoor;
+extern bool gStrikes;
+void GenFrame(CControllerState &pad, CMouseControllerState &mouse);
 bool ScenarioTeleport(CVector target);
 bool ScenarioCar(const char *name);
 bool FindDeepWater(const CVector &origin, CVector &spot);
