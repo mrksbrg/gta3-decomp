@@ -52,14 +52,20 @@ CCullZone::TestLine(CVector vec1, CVector vec2)
 	return CWorld::ProcessLineOfSight(CVector(vec1.x, vec1.y, vec1.z - 0.05f), CVector(vec2.x, vec2.y, vec2.z - 0.05f), colPoint, entity, true, false, false, false, false, true, false);
 }
 
-bool
-CCullZone::DoThoroughLineTest(CVector start, CVector end, CEntity *testEntity)
+static bool
+IsBlockedByOther(const CVector &start, const CVector &end, CEntity *testEntity)
 {
 	CColPoint colPoint;
 	CEntity *entity;
 
-	if(CWorld::ProcessLineOfSight(start, end, colPoint, entity, true, false, false, false, false, true, false) &&
-	   testEntity != entity)
+	return CWorld::ProcessLineOfSight(start, end, colPoint, entity, true, false, false, false, false, true, false) &&
+	   testEntity != entity;
+}
+
+bool
+CCullZone::DoThoroughLineTest(CVector start, CVector end, CEntity *testEntity)
+{
+	if(IsBlockedByOther(start, end, testEntity))
 		return false;
 
 	CVector side;
@@ -78,17 +84,13 @@ CCullZone::DoThoroughLineTest(CVector start, CVector end, CEntity *testEntity)
 	side *= 0.1f;
 	up *= 0.1f;
 
-	if(CWorld::ProcessLineOfSight(start+side, end+side, colPoint, entity, true, false, false, false, false, true, false) &&
-	   testEntity != entity)
+	if(IsBlockedByOther(start+side, end+side, testEntity))
 		return false;
-	if(CWorld::ProcessLineOfSight(start-side, end-side, colPoint, entity, true, false, false, false, false, true, false) &&
-	   testEntity != entity)
+	if(IsBlockedByOther(start-side, end-side, testEntity))
 		return false;
-	if(CWorld::ProcessLineOfSight(start+up, end+up, colPoint, entity, true, false, false, false, false, true, false) &&
-	   testEntity != entity)
+	if(IsBlockedByOther(start+up, end+up, testEntity))
 		return false;
-	if(CWorld::ProcessLineOfSight(start-up, end-up, colPoint, entity, true, false, false, false, false, true, false) &&
-	   testEntity != entity)
+	if(IsBlockedByOther(start-up, end-up, testEntity))
 		return false;
 	return true;
 }

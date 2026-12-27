@@ -457,6 +457,306 @@ IsCloseEnoughToHover(CHeli *heli, float fTargetDist, float targetHeight)
 	       fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false);
 }
 
+static bool
+IsCirclingDam(CHeli *heli)
+{
+	return heli->m_pathState == 9 || heli->m_pathState == 11 || heli->m_pathState == 10;
+}
+
+static void
+SlowDownAroundDam(CHeli *heli)
+{
+	if(heli->m_heliType == HELI_TYPE_CATALINA)
+		if(IsCirclingDam(heli)){
+			float f = Pow(0.997f, CTimer::GetTimeStep());
+			heli->m_vecMoveSpeed.x *= f;
+			heli->m_vecMoveSpeed.y *= f;
+		}
+}
+
+static bool
+IsTimeForNextBomb(CHeli *heli)
+{
+	return heli->m_heliType == HELI_TYPE_CATALINA && heli->m_pathState > 8 && (CTimer::GetTimeInMilliseconds()>>9) != (CTimer::GetPreviousTimeInMilliseconds()>>9);
+}
+
+static void
+DropBombsNearPlayer(CHeli *heli)
+{
+	if(IsTimeForNextBomb(heli)){
+		CVector bombPos = heli->GetPosition() - 60.0f*heli->m_vecMoveSpeed;
+		if(sq(FindPlayerCoors().x-bombPos.x) + sq(FindPlayerCoors().y-bombPos.y) < sq(35.0f)){
+			bool found;
+			float groundZ = CWorld::FindGroundZFor3DCoord(bombPos.x, bombPos.y, bombPos.z, &found);
+			DropBomb(heli, groundZ, bombPos);
+		}
+	}
+}
+
+static void
+FlyToNextPathPoint(CHeli *heli, const CVector &target, int numPoints, int firstDamPoint)
+{
+	if((target - heli->GetPosition()).Magnitude() < 9.0f){
+		PathPoint++;
+		if(PathPoint >= numPoints){
+			heli->m_pathState = 9;
+			PathPoint = firstDamPoint;
+		}
+	}
+}
+
+static void
+LandNearMansion(CHeli *heli, CVector &target)
+{
+	target.x = CatalinaTargetX[heli->m_pathState];
+	target.y = CatalinaTargetY[heli->m_pathState];
+	target.z = CatalinaTargetZ[heli->m_pathState];
+	if(heli->GetPosition().z > 31.55f)
+		return;
+	heli->m_pathState = 7;
+	heli->GetMatrix().GetPosition().z = 31.55f;
+	heli->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+}
+
+static void
+TakeOff(CHeli *heli, CVector &target)
+{
+	target.x = heli->GetPosition().x;
+	target.y = heli->GetPosition().y;
+	target.z = 74.0f;
+	if(heli->GetPosition().z < 40.0f)
+		return;
+	PathPoint = 2;
+	heli->m_pathState = 9;
+}
+
+static void
+FindTargetOfCatalina(CHeli *heli, CVector &target)
+{
+	switch(heli->m_pathState){
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+		TargetPathNode(heli, target);
+		break;
+	case 6:
+		LandNearMansion(heli, target);
+		break;
+	case 7:
+		heli->GetMatrix().GetPosition().z = 31.55f;
+		target = heli->GetPosition();
+		break;
+
+
+	// Take off
+	case 8:
+		TakeOff(heli, target);
+		break;
+	// Circle around dam
+	case 9:
+		target.x = DamPathX[PathPoint];
+		target.y = DamPathY[PathPoint];
+		target.z = DamPathZ[PathPoint];
+		FlyToNextDamPoint(heli, target);
+		break;
+	case 10:
+		target.x = ShortPathX[PathPoint];
+		target.y = ShortPathY[PathPoint];
+		target.z = ShortPathZ[PathPoint];
+		FlyToNextPathPoint(heli, target, 3, 1);
+		break;
+	// how do we get here?
+	case 11:
+		target.x = LongPathX[PathPoint];
+		target.y = LongPathY[PathPoint];
+		target.z = LongPathZ[PathPoint];
+		FlyToNextPathPoint(heli, target, 7, 0);
+		break;
+
+
+	// Fly away
+	case 12:
+		target.x = heli->GetPosition().x;
+		target.y = heli->GetPosition().y;
+		target.z = 200.0f;
+		break;
+	}
+}
+
+static void
+FindTarget(CHeli *heli, CVector2D &vTargetDist)
+{
+	CVector target(0.0f, 0.0f, 0.0f);
+	if(heli->m_heliType == HELI_TYPE_CATALINA && heli->m_heliStatus != HELI_STATUS_SHOT_DOWN){
+		FindTargetOfCatalina(heli, target);
+
+		vTargetDist = target - heli->GetPosition();
+		heli->m_fTargetZ = target.z;
+		if(heli->m_pathState == 6){
+			heli->GetMatrix().GetPosition().x = heli->GetMatrix().GetPosition().x*0.99f + target.x*0.01f;
+			heli->GetMatrix().GetPosition().y = heli->GetMatrix().GetPosition().y*0.99f + target.y*0.01f;
+		}
+	}else{
+		TargetPlayerOrFlyAway(heli, vTargetDist);
+
+		StayAboveGround(heli);
+	}
+}
+
+static CVector2D
+FindTargetSpeed(CHeli *heli, float fTargetDist, CVector2D &vTargetDist)
+{
+	// Find xy speed
+	float speed;
+	ChooseSpeed(heli, fTargetDist, speed);
+
+	if(fTargetDist != 0.0f)
+		vTargetDist /= fTargetDist;
+	else
+		vTargetDist.x = 1.0f;
+	return vTargetDist * speed;
+}
+
+static void
+ChangeTargetOffset(CHeli *heli)
+{
+	if(heli->m_heliStatus == HELI_STATUS_HOVER2)
+		heli->m_fTargetOffset += 5.0f;
+	else
+		heli->m_fTargetOffset -= 5.0f;
+}
+
+static void
+ExplodeNearWall(CHeli *heli, bool force)
+{
+	if(heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && force){
+		if(CWorld::TestSphereAgainstWorld(heli->GetPosition() + 1.5f*heli->GetForward(), 2.0f, heli, true, false, false, false, false, false) ||
+		   CWorld::TestSphereAgainstWorld(heli->GetPosition() - 1.5f*heli->GetForward(), 2.0f, heli, true, false, false, false, false, false))
+			heli->m_nExplosionTimer = CTimer::GetPreviousTimeInMilliseconds();
+	}
+}
+
+static bool
+IsReadyToShootSinceNow(CHeli *heli, int shootTimeout)
+{
+	return CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
+		CTimer::GetPreviousTimeInMilliseconds() <= heli->m_nShootTimer + shootTimeout;
+}
+
+static void
+WaitUntilPlayerIsSeen(CHeli *heli)
+{
+	heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
+	if (heli->m_heliStatus == HELI_STATUS_HOVER)
+		heli->m_heliStatus = HELI_STATUS_HOVER2;
+}
+
+static void
+CheckLineOfSight(CHeli *heli, int shootTimeout)
+{
+	// Check if line of sight is clear
+	if (IsReadyToShootSinceNow(heli, shootTimeout)) {
+		if (CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false)) {
+			if (heli->m_heliStatus == HELI_STATUS_HOVER2)
+				heli->m_heliStatus = HELI_STATUS_HOVER;
+		}
+		else {
+			WaitUntilPlayerIsSeen(heli);
+		}
+	}
+}
+
+static void
+ShootWhenInSight(CHeli *heli)
+{
+	// Shoot
+	int shootTimeout;
+	FindShootTimeout(heli, shootTimeout);
+
+	if (FindPlayerPed()->m_pWanted->IsIgnored())
+		heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
+	else {
+		CheckLineOfSight(heli, shootTimeout);
+
+		// Shoot!
+		if (CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
+			CTimer::GetTimeInMilliseconds() > heli->m_nLastShotTime + 200) {
+			ShootAtPlayer(heli);
+		}
+	}
+}
+
+static void
+HoverOrChase(CHeli *heli, float fTargetDist)
+{
+	switch(heli->m_heliStatus){
+	case HELI_STATUS_HOVER:
+	case HELI_STATUS_HOVER2:{
+		float targetHeight;
+		if(heli->m_heliType == HELI_TYPE_CATALINA)
+			targetHeight = 8.0f;
+		else
+			targetHeight = 40.0f - heli->m_nHeliId*10.0f;
+		if(fTargetDist > targetHeight)
+			heli->m_heliStatus = HELI_STATUS_CHASE_PLAYER;
+		}
+#ifdef FIX_BUGS
+		break;
+#endif
+	case HELI_STATUS_CHASE_PLAYER:{
+		float targetHeight;
+		ChooseChaseDistance(heli, targetHeight);
+		if(IsCloseEnoughToHover(heli, fTargetDist, targetHeight))
+			heli->m_heliStatus = HELI_STATUS_HOVER;
+		}
+	}
+}
+
+static void
+MoveRightUntilWall(CHeli *heli, bool force, CVector2D &vTargetDist, CVector2D &targetSpeed)
+{
+	if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() + 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
+		MoveRight(heli, vTargetDist, targetSpeed);
+	}else{
+		heli->m_bTestRight = false;
+		ChangeTargetOffset(heli);
+	}
+}
+
+static void
+MoveAroundWalls(CHeli *heli, bool force, CVector2D &vTargetDist, CVector2D &targetSpeed)
+{
+	if(heli->m_bTestRight){
+		MoveRightUntilWall(heli, force, vTargetDist, targetSpeed);
+	}else{
+		if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() - 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
+			MoveLeft(heli, vTargetDist, targetSpeed);
+		}else{
+			heli->m_bTestRight = true;
+			ChangeTargetOffset(heli);
+		}
+	}
+}
+
+static void
+SearchAndShoot(CHeli *heli)
+{
+	if(HasSearchLightOff(heli))
+		heli->m_fSearchLightIntensity = 0.0f;
+	else {
+		SearchForPlayer(heli);
+#ifdef FIX_BUGS
+		if (!CReplay::IsPlayingBack())
+#endif
+		{
+			ShootWhenInSight(heli);
+		}
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -464,174 +764,28 @@ CHeli::ProcessControl(void)
 		return;
 
 	// Find target
-	CVector target(0.0f, 0.0f, 0.0f);
 	CVector2D vTargetDist;
-	if(m_heliType == HELI_TYPE_CATALINA && m_heliStatus != HELI_STATUS_SHOT_DOWN){
-		switch(m_pathState){
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-		case 4:
-		case 5:
-			TargetPathNode(this, target);
-			break;
-		case 6:
-			target.x = CatalinaTargetX[m_pathState];
-			target.y = CatalinaTargetY[m_pathState];
-			target.z = CatalinaTargetZ[m_pathState];
-			if(GetPosition().z > 31.55f)
-				break;
-			m_pathState = 7;
-			GetMatrix().GetPosition().z = 31.55f;
-			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			break;
-		case 7:
-			GetMatrix().GetPosition().z = 31.55f;
-			target = GetPosition();
-			break;
-
-
-		// Take off
-		case 8:
-			target.x = GetPosition().x;
-			target.y = GetPosition().y;
-			target.z = 74.0f;
-			if(GetPosition().z < 40.0f)
-				break;
-			PathPoint = 2;
-			m_pathState = 9;
-			break;
-		// Circle around dam
-		case 9:
-			target.x = DamPathX[PathPoint];
-			target.y = DamPathY[PathPoint];
-			target.z = DamPathZ[PathPoint];
-			FlyToNextDamPoint(this, target);
-			break;
-		case 10:
-			target.x = ShortPathX[PathPoint];
-			target.y = ShortPathY[PathPoint];
-			target.z = ShortPathZ[PathPoint];
-			if((target - GetPosition()).Magnitude() < 9.0f){
-				PathPoint++;
-				if(PathPoint >= 3){
-					m_pathState = 9;
-					PathPoint = 1;
-				}
-			}
-			break;
-		// how do we get here?
-		case 11:
-			target.x = LongPathX[PathPoint];
-			target.y = LongPathY[PathPoint];
-			target.z = LongPathZ[PathPoint];
-			if((target - GetPosition()).Magnitude() < 9.0f){
-				PathPoint++;
-				if(PathPoint >= 7){
-					m_pathState = 9;
-					PathPoint = 0;
-				}
-			}
-			break;
-
-
-		// Fly away
-		case 12:
-			target.x = GetPosition().x;
-			target.y = GetPosition().y;
-			target.z = 200.0f;
-			break;
-		}
-
-		vTargetDist = target - GetPosition();
-		m_fTargetZ = target.z;
-		if(m_pathState == 6){
-			GetMatrix().GetPosition().x = GetMatrix().GetPosition().x*0.99f + target.x*0.01f;
-			GetMatrix().GetPosition().y = GetMatrix().GetPosition().y*0.99f + target.y*0.01f;
-		}
-	}else{
-		TargetPlayerOrFlyAway(this, vTargetDist);
-
-		StayAboveGround(this);
-	}
+	FindTarget(this, vTargetDist);
 
 	float fTargetDist = vTargetDist.Magnitude();
 
-	switch(m_heliStatus){
-	case HELI_STATUS_HOVER:
-	case HELI_STATUS_HOVER2:{
-		float targetHeight;
-		if(m_heliType == HELI_TYPE_CATALINA)
-			targetHeight = 8.0f;
-		else
-			targetHeight = 40.0f - m_nHeliId*10.0f;
-		if(fTargetDist > targetHeight)
-			m_heliStatus = HELI_STATUS_CHASE_PLAYER;
-		}
-#ifdef FIX_BUGS
-		break;
-#endif
-	case HELI_STATUS_CHASE_PLAYER:{
-		float targetHeight;
-		ChooseChaseDistance(this, targetHeight);
-		if(IsCloseEnoughToHover(this, fTargetDist, targetHeight))
-			m_heliStatus = HELI_STATUS_HOVER;
-		}
-	}
+	HoverOrChase(this, fTargetDist);
 
-	// Find xy speed
-	float speed;
-	ChooseSpeed(this, fTargetDist, speed);
-
-	if(fTargetDist != 0.0f)
-		vTargetDist /= fTargetDist;
-	else
-		vTargetDist.x = 1.0f;
-	CVector2D targetSpeed = vTargetDist * speed;
+	CVector2D targetSpeed = FindTargetSpeed(this, fTargetDist, vTargetDist);
 
 	if(m_heliStatus == HELI_STATUS_HOVER2 || m_heliStatus == HELI_STATUS_SHOT_DOWN){
 		bool force = !!((CTimer::GetFrameCounter() + m_randomSeed) & 8);
-		if(m_bTestRight){
-			if(force || CWorld::TestSphereAgainstWorld(GetPosition() + 4.0f*GetRight(), 2.0f, this, true, false, false, false, false, false) == nil){
-				MoveRight(this, vTargetDist, targetSpeed);
-			}else{
-				m_bTestRight = false;
-				if(m_heliStatus == HELI_STATUS_HOVER2)
-					m_fTargetOffset += 5.0f;
-				else
-					m_fTargetOffset -= 5.0f;
-			}
-		}else{
-			if(force || CWorld::TestSphereAgainstWorld(GetPosition() - 4.0f*GetRight(), 2.0f, this, true, false, false, false, false, false) == nil){
-				MoveLeft(this, vTargetDist, targetSpeed);
-			}else{
-				m_bTestRight = true;
-				if(m_heliStatus == HELI_STATUS_HOVER2)
-					m_fTargetOffset += 5.0f;
-				else
-					m_fTargetOffset -= 5.0f;
-			}
-		}
+		MoveAroundWalls(this, force, vTargetDist, targetSpeed);
 
 		if(m_fTargetOffset > 30.0f)
 			m_fTargetOffset = 30.0f;
 
-		if(m_heliStatus == HELI_STATUS_SHOT_DOWN && force){
-			if(CWorld::TestSphereAgainstWorld(GetPosition() + 1.5f*GetForward(), 2.0f, this, true, false, false, false, false, false) ||
-			   CWorld::TestSphereAgainstWorld(GetPosition() - 1.5f*GetForward(), 2.0f, this, true, false, false, false, false, false))
-				m_nExplosionTimer = CTimer::GetPreviousTimeInMilliseconds();
-		}
+		ExplodeNearWall(this, force);
 	}else
 		if(m_fTargetOffset >= 2.0f)
 			m_fTargetOffset -= 2.0f;
 
-	if(m_heliType == HELI_TYPE_CATALINA)
-		if(m_pathState == 9 || m_pathState == 11 || m_pathState == 10){
-			float f = Pow(0.997f, CTimer::GetTimeStep());
-			m_vecMoveSpeed.x *= f;
-			m_vecMoveSpeed.y *= f;
-		}
+	SlowDownAroundDam(this);
 
 	MoveTowardsSpeed(this, targetSpeed);
 
@@ -645,53 +799,10 @@ CHeli::ProcessControl(void)
 	SetHeliMatrix(this);
 
 	// Search light and shooting
-	if(HasSearchLightOff(this))
-		m_fSearchLightIntensity = 0.0f;
-	else {
-		SearchForPlayer(this);
-#ifdef FIX_BUGS
-		if (!CReplay::IsPlayingBack())
-#endif
-		{
-			// Shoot
-			int shootTimeout;
-			FindShootTimeout(this, shootTimeout);
-
-			if (FindPlayerPed()->m_pWanted->IsIgnored())
-				m_nShootTimer = CTimer::GetTimeInMilliseconds();
-			else {
-				// Check if line of sight is clear
-				if (CTimer::GetTimeInMilliseconds() > m_nShootTimer + shootTimeout &&
-					CTimer::GetPreviousTimeInMilliseconds() <= m_nShootTimer + shootTimeout) {
-					if (CWorld::GetIsLineOfSightClear(GetPosition(), FindPlayerCoors(), true, false, false, false, false, false)) {
-						if (m_heliStatus == HELI_STATUS_HOVER2)
-							m_heliStatus = HELI_STATUS_HOVER;
-					}
-					else {
-						m_nShootTimer = CTimer::GetTimeInMilliseconds();
-						if (m_heliStatus == HELI_STATUS_HOVER)
-							m_heliStatus = HELI_STATUS_HOVER2;
-					}
-				}
-
-				// Shoot!
-				if (CTimer::GetTimeInMilliseconds() > m_nShootTimer + shootTimeout &&
-					CTimer::GetTimeInMilliseconds() > m_nLastShotTime + 200) {
-					ShootAtPlayer(this);
-				}
-			}
-		}
-	}
+	SearchAndShoot(this);
 
 	// Drop Catalina's bombs
-	if(m_heliType == HELI_TYPE_CATALINA && m_pathState > 8 && (CTimer::GetTimeInMilliseconds()>>9) != (CTimer::GetPreviousTimeInMilliseconds()>>9)){
-		CVector bombPos = GetPosition() - 60.0f*m_vecMoveSpeed;
-		if(sq(FindPlayerCoors().x-bombPos.x) + sq(FindPlayerCoors().y-bombPos.y) < sq(35.0f)){
-			bool found;
-			float groundZ = CWorld::FindGroundZFor3DCoord(bombPos.x, bombPos.y, bombPos.z, &found);
-			DropBomb(this, groundZ, bombPos);
-		}
-	}
+	DropBombsNearPlayer(this);
 
 	RemoveAndAdd();
 	bIsInSafePosition = true;

@@ -703,3 +703,57 @@ lap2-701,src/control/Phones.cpp,"smell smell one function hangs up, rings and an
 lap2-702,src/renderer/Coronas.cpp,"smell smell one function switches, registers and draws every kind of light",2026-12-26 22:33,5c7ddcab31,6.27,2,2026-12-26 22:35,d0d0f7a9d4,6.3,kept
 lap2-703,src/core/StreamingDelete.cpp,smell smell the same loops over sectors stand four and six times,2026-12-26 22:36,18d750448c,6.16,3,2026-12-26 22:40,b4465c16c9,6.49,kept
 lap2-704,src/core/StreamingLoad.cpp,"smell smell two functions choose, check and read the next files in one go",2026-12-26 22:40,7416bd1958,7.22,7,2026-12-26 22:44,82ff95be22,8.04,kept
+lap2-705,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 22:56,170668fb16,9.68,0,2026-12-26 22:58,13eff392d8,9.68,undone
+lap2-706,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 22:59,25b2d14991,7.94,4,2026-12-26 23:05,e4d7bd5376,8.63,kept
+lap2-707,src/core/ZoneCullIndices.cpp,"smell smell one test finds buildings, big buildings and roads for a zone",2026-12-26 23:06,4866374c4b,7.9,3,2026-12-26 23:08,9a10c50de1,8.28,kept
+lap2-708,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 23:12,51e89a0b3d,9.68,1,2026-12-26 23:15,68e3d6b6df,10.0,kept
+lap2-709,src/control/Script3.cpp,cases CRunningScript::ProcessCommands500To599,2026-12-26 23:15,8d2a46de5f,7.25,19,2026-12-26 23:48,a9cb30fa71,7.55 9.09,kept
+lap2-710,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 23:48,ce74e4c37d,4.66,19,2026-12-27 00:22,6e7c73be62,6.41 7.79,kept
+lap2-711,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-27 00:22,6b00723deb,6.41,19,2026-12-27 01:00,fecabc2d38,7.11 8.74,kept
+lap2-712,src/vehicles/Plane.cpp,"smell smell one function explodes, flies and draws every kind of plane",2026-12-27 01:00,44705cdfa4,6.58,8,2026-12-27 01:06,566e0b5127,7.14,kept
+lap2-713,src/core/CamHeight.cpp,"smell smell one function lifts the camera over people, cars and the road",2026-12-27 01:07,b7aab888c5,6.72,3,2026-12-27 01:09,c352a61eff,6.4,undone
+lap2-714,src/core/CameraTransition.cpp,smell smell one function prepares every change from one camera to the next,2026-12-27 01:09,ac710bcb07,6.61,6,2026-12-27 01:16,d0bc8256ce,6.85,kept
+lap2-715,src/vehicles/Heli.cpp,"smell smell one function finds the way, flies, shoots and drops bombs",2026-12-27 01:16,f16b848b60,6.63,6,2026-12-27 01:25,1441e2d5ec,7.42,kept
+lap2-716,src/core/CameraProcess.cpp,"smell smell one function finds the target, moves, shakes and measures the camera",2026-12-27 01:28,448a199461,5.1,9,2026-12-27 01:39,3ab1ea6eec,5.56,kept
+lap2-717,src/core/CameraObbe.cpp,smell smell eighteen cameras repeat the same questions,2026-12-27 01:39,adc276c3aa,6.05,11,2026-12-27 01:53,931ec6b643,7.42,kept
+lap2-718,src/core/Cam.cpp,"smell smell one function measures the target, picks the camera and looks around",2026-12-27 01:53,c87e5ce616,6.27,6,2026-12-27 01:57,0e2bdddea9,7.55,kept
+lap2-719,src/control/Replay.cpp,"smell smell one function plays back every kind of packet, another restores the whole world",2026-12-27 01:57,406258d192,4.6,14,2026-12-27 02:13,a61f6275b7,5.23,kept
+lap2-720,src/control/Phones.cpp,"smell smell one function hangs up, rings and answers every phone",2026-12-27 02:15,8d51fbbbb8,7.58,6,2026-12-27 02:20,25c2871058,8.37,kept
+lap2-721,src/control/Script4.cpp,smell one function runs every script command from 800 to 899,2026-12-27 02:20,daf727ec85,7.11,2,2026-12-27 02:24,4d19126a9e,7.22,kept
+lap2-722,src/vehicles/Heli.cpp,"smell one function steers the helicopter, keeps it off walls and shoots",2026-12-27 02:25,778bee1e12,7.42,4,2026-12-27 02:28,4702b91809,7.96,kept
+lap2-723,src/control/Replay.cpp,smell one function plays back every kind of packet and creates every kind of vehicle,2026-12-27 02:39,059f8d714d,5.43,4,2026-12-27 02:45,8b4b0b524d,6.42,kept
+lap2-724,src/core/StreamingConvert.cpp,"smell smell models and textures are read, checked and entered in one function",2026-12-27 02:51,63388ea706,8.63,3,2026-12-27 02:54,1da9e1a3f0,9.22,kept
+lap2-725,src/renderer/Particle.cpp,smell smell twenty-six pictures are read and destroyed one by one,2026-12-27 02:55,788117be81,7.51,4,2026-12-27 02:57,9f3696a7b2,7.73,kept
+lap2-726,src/core/StreamingDelete.cpp,smell smell the same loops over sectors stand four and six times,2026-12-27 02:59,18d6cb8b15,6.49,5,2026-12-27 03:03,154eebbd48,6.82,kept
+lap2-727,src/renderer/Coronas.cpp,"smell smell one function switches, draws and places every light",2026-12-27 03:03,3a765e59d9,6.3,7,2026-12-27 03:08,38c61e0627,7.64,kept
+lap2-728,src/weapons/Explosion.cpp,"smell one function tests every explosion against type, map and height",2026-12-27 03:09,46a682253c,9.6,3,2026-12-27 03:11,ce3b344055,10.0,kept
+lap2-729,src/core/Pad.cpp,smell CPad::StartShake_Distance takes five arguments,2026-12-27 03:12,2e75e6677a,9.68,0,2026-12-27 03:12,1ee1abfaaf,9.68,undone
+lap2-730,src/core/CameraProcess.cpp,smell CCamera::Process does everything about the camera in one function of over 300 lines,2026-12-27 03:16,5fc31728fb,5.56,11,2026-12-27 03:28,8503c9634e,5.74,kept
+lap2-731,src/core/CameraObbe.cpp,smell two switches over the views of the cinematic camera hold the same tests again and again,2026-12-27 03:29,fb419932db,7.42,4,2026-12-27 03:35,21ad4ab75e,7.64,kept
+lap2-732,src/core/ZoneCullPoints.cpp,smell four functions about grid points take six or seven arguments,2026-12-27 03:35,a1f76b1797,8.03,4,2026-12-27 03:39,09c3210c57,8.28,kept
+lap2-733,src/vehicles/Heli.cpp,smell CHeli::ProcessControl and FindTarget are long and hold many decisions each,2026-12-27 03:40,d5a046e995,7.96,10,2026-12-27 03:45,666e3257ec,9.6,kept
+lap2-734,src/vehicles/Plane.cpp,"smell CPlane::ProcessControl explodes, moves and draws two kinds of planes in one function",2026-12-27 03:46,f49aeb29da,7.14,7,2026-12-27 03:52,8636f77a60,9.68,kept
+lap2-735,src/core/CameraTransition.cpp,smell CCamera::StartTransition and the two functions it uses for peds and cars are long and deep,2026-12-27 03:53,0989125630,6.85,10,2026-12-27 03:57,374a85da84,8.12,kept
+lap2-736,src/peds/PedFightStrike.cpp,"smell CPed::FightStrike finds the ped, hits it and shows it in one function",2026-12-27 03:58,edcd0687b6,7.88,1,2026-12-27 04:00,dbb0167208,7.89,kept
+lap2-737,src/control/Script4PedsAndCars.cpp,smell commands for peds and cars repeat how they find a car and hold deep decisions,2026-12-27 04:01,eb585a263e,7.79,4,2026-12-27 04:05,1f5f091b75,9.68,kept
+lap2-738,src/control/Script3Places.cpp,smell commands for places repeat the same lines,2026-12-27 04:05,8e672beeb1,9.09,3,2026-12-27 04:10,b330057dbb,10.0,kept
+lap2-739,src/control/Script3Peds.cpp,smell commands for the player and for other peds repeat the same lines,2026-12-27 04:10,48edec66eb,8.03,4,2026-12-27 04:15,87bfa19b27,9.38,kept
+lap2-740,src/control/Script4Objects.cpp,"smell CRunningScript::SlideObject repeats the same decision for x, y and z",2026-12-27 04:15,efe278074a,8.74,1,2026-12-27 04:17,0424de80e4,8.79,kept
+lap2-741,src/weapons/ExplosionAdd.cpp,smell CExplosion::AddExplosion sets up every kind of explosion itself,2026-12-27 04:17,3c69d158a7,9.05,1,2026-12-27 04:21,438387b0cb,9.05,undone
+lap2-742,src/core/StreamingDelete.cpp,smell CStreaming::DeleteRwObjectsBehindCamera and DeleteFarAwayRwObjects hold deep loops over sectors,2026-12-27 04:21,0ed4358a66,6.82,9,2026-12-27 04:26,8e119634ac,7.55,kept
+lap2-743,src/core/StreamingLoad.cpp,smell loading functions hold deep decisions,2026-12-27 04:26,46c2624a96,8.04,4,2026-12-27 04:29,2a02439aa9,8.58,kept
+lap2-744,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 04:54,3cf9185383,2.97,0,2026-12-27 04:56,4948f0be80,2.97,undone
+lap2-745,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 04:57,e8d683448e,2.97,7,2026-12-27 05:08,9d54cb71a3,4.47 4.88,kept
+lap2-746,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 05:08,f5540535c8,4.47,4,2026-12-27 05:14,56f3f2a625,6.81 5.74,kept
+lap2-747,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 05:14,3d08276c18,6.81,4,2026-12-27 05:16,eec2f79447,7.57 9.66,kept
+lap2-748,src/control/GaragesPlayer.cpp,"smell paint shop, bomb shop and hide-out hold deep blocks in one switch each",2026-12-27 05:17,f7819f4c2f,5.74,18,2026-12-27 05:28,05e2eeadf1,7.05,kept
+lap2-749,src/control/GaragesPlayer.cpp,"smell the conditions and doors of paint shop, bomb shop and hide-out have no names",2026-12-27 05:28,83f4f47718,7.05,10,2026-12-27 05:33,0eadf83075,8.29,kept
+lap2-750,src/control/GaragesCars.cpp,smell five kinds of garages repeat how a door moves and the player waits,2026-12-27 05:33,91972ab4fb,4.88,12,2026-12-27 05:39,5e5d47362b,4.7,undone
+lap2-751,src/control/GaragesCars.cpp,smell the conditions of the garages for cars have no names,2026-12-27 05:40,34f3bc7fe9,4.88,3,2026-12-27 05:42,0441ee5174,4.12,undone
+lap2-752,src/control/Garages.cpp,smell CGarage::Update holds the whole test whether the player is inside,2026-12-27 05:42,4a1bc9ea18,7.57,2,2026-12-27 05:43,e41928e30f,8.21,kept
+lap2-753,src/control/GaragesScript.cpp,smell the doors of three kinds of garages repeat the same lines,2026-12-27 05:43,4209b91c84,9.66,2,2026-12-27 05:45,c646cfc579,10.0,kept
+lap2-754,src/control/GaragesCars.cpp,smell five kinds of garages repeat the same blocks and long tests,2026-12-27 05:50,e3b5f2fb10,5.19,18,2026-12-27 06:01,1031034f8f,6.7,kept
+lap2-755,src/control/GaragesCars.cpp,smell the tests of the car garages are long and stand twice,2026-12-27 06:02,f4c51518fc,6.7,5,2026-12-27 06:05,64d12b49b9,7.0,kept
+lap2-756,src/control/GaragesCars.cpp,smell the garages for cars hold nested tests,2026-12-27 06:06,86d2c9764a,8.1,4,2026-12-27 06:07,ab65601160,9.68,kept
+lap2-757,src/control/GaragesMission.cpp,smell the garages of missions hold nested tests,2026-12-27 06:08,158b7044e7,7.6,2,2026-12-27 06:08,0beb8a184c,8.15,kept
+lap2-758,src/control/GaragesPlayer.cpp,smell the two shops still hold small blocks and tests in their switch,2026-12-27 06:09,9d8e74be11,8.42,4,2026-12-27 06:10,a922c0646f,9.47,kept

@@ -253,6 +253,13 @@ IsNothingToRead(int streamId)
 	return streamId == -1 || CStreaming::ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_INQUEUE;
 }
 
+static bool
+IsTxdStillWanted(int streamId)
+{
+	return CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_KEEP_IN_MEMORY ||
+		CStreaming::IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD);
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -271,8 +278,7 @@ CStreaming::RequestModelStream(int32 ch)
 
 	// remove Txds that aren't requested anymore
 	while(streamId >= STREAM_OFFSET_TXD){
-		if(ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_KEEP_IN_MEMORY ||
-		   IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD))
+		if(IsTxdStillWanted(streamId))
 			break;
 		RemoveModel(streamId);
 		// so try next file
@@ -392,12 +398,50 @@ IsVehicleTooMany(int id)
 		CStreaming::ms_numVehiclesLoaded >= desiredNumVehiclesLoaded;
 }
 
+static void
+FinishLoadingFile(int32 ch, int i, int id)
+{
+	int cdsize;
+
+	cdsize = CStreaming::ms_aInfoForModel[id].GetCdSize();
+	if(IsVehicleTooMany(id) &&
+	   !CStreaming::RemoveLoadedVehicle() &&
+	   IsVehicleDroppable(id)){
+		DropVehicle(id);
+	}else{
+		CStreaming::MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
+		CStreaming::ConvertBufferToObject(&CStreaming::ms_pStreamingBuffer[ch][CStreaming::ms_channel[ch].offsets[i]*CDSTREAM_SECTOR_SIZE],
+			id);
+		ReleaseSlotOrQueueSecondPart(ch, i, id);
+	}
+}
+
+static void
+FinishLoadingFiles(int32 ch)
+{
+	int i, id;
+
+	CStreaming::ms_channel[ch].state = CHANNELSTATE_IDLE;
+	for(i = 0; i < 4; i++){
+		id = CStreaming::ms_channel[ch].streamIds[i];
+		if(id == -1)
+			continue;
+
+		FinishLoadingFile(ch, i, id);
+	}
+}
+
+static bool
+IsBigModelLoaded(int32 ch)
+{
+	return CStreaming::ms_bLoadingBigModel && CStreaming::ms_channel[ch].state != CHANNELSTATE_STARTED;
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
 {
 	int status;
-	int i, id, cdsize;
 
 	status = CdStreamGetStatus(ch);
 	if(status != STREAM_NONE){
@@ -412,27 +456,10 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			ms_channel[ch].streamIds[0]);
 		ms_channel[ch].streamIds[0] = -1;
 	}else{
-		ms_channel[ch].state = CHANNELSTATE_IDLE;
-		for(i = 0; i < 4; i++){
-			id = ms_channel[ch].streamIds[i];
-			if(id == -1)
-				continue;
-
-			cdsize = ms_aInfoForModel[id].GetCdSize();
-			if(IsVehicleTooMany(id) &&
-			   !RemoveLoadedVehicle() &&
-			   IsVehicleDroppable(id)){
-				DropVehicle(id);
-			}else{
-				MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
-				ConvertBufferToObject(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[i]*CDSTREAM_SECTOR_SIZE],
-					id);
-				ReleaseSlotOrQueueSecondPart(ch, i, id);
-			}
-		}
+		FinishLoadingFiles(ch);
 	}
 
-	if(ms_bLoadingBigModel && ms_channel[ch].state != CHANNELSTATE_STARTED){
+	if(IsBigModelLoaded(ch)){
 		ms_bLoadingBigModel = false;
 		// reset channel 1 after loading a big model
 		ResetBigModelChannel();

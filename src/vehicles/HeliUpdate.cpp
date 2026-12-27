@@ -300,6 +300,18 @@ IsAboutToBurst(CHeli *heli)
 	return heli && heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > heli->m_nExplosionTimer;
 }
 
+static void
+SpawnRequiredHelis(int numHelisRequired)
+{
+	if(CStreaming::HasModelLoaded(MI_CHOPPER) && CTimer::GetTimeInMilliseconds() > CHeli::TestForNewRandomHelisTimer){
+		// Spawn a police heli
+		CHeli::TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
+		if(CHeli::NumRandomHelis < numHelisRequired){
+			SpawnPoliceHeli();
+		}
+	}
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -311,13 +323,7 @@ CHeli::UpdateHelis(void)
 		CReplay::IsPlayingBack() ? 0 :
 #endif
 		FindPlayerPed()->m_pWanted->NumOfHelisRequired();
-	if(CStreaming::HasModelLoaded(MI_CHOPPER) && CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer){
-		// Spawn a police heli
-		TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
-		if(NumRandomHelis < numHelisRequired){
-			SpawnPoliceHeli();
-		}
-	}
+	SpawnRequiredHelis(numHelisRequired);
 
 	// Handle script heli
 	UpdateHeliOfMission(ScriptHeliOn, { HELI_SCRIPT, MI_CHOPPER, 0, false, HELI_TYPE_SCRIPT });

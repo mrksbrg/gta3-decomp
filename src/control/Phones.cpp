@@ -114,6 +114,64 @@ CanPickUpPhone(bool notInCar, CPlayerPed *player)
 	return notInCar && !CPhoneInfo::bPickingUpPhone && player->IsPedInControl();
 }
 
+static void
+LetPhoneRingAgain(CPhone &phone)
+{
+	if (CTimer::GetTimeInMilliseconds() - phone.m_repeatedMessagePickupStart > 60000)
+		phone.m_nState = PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
+}
+
+static void
+HangUpPhone(CPlayerPed *player, CPlayerInfo *playerInfo)
+{
+	playerInfo->MakePlayerSafe(false);
+	TheCamera.SetWideScreenOff();
+	CPhoneInfo::pPhoneDisplayingMessages = nil;
+	CPhoneInfo::bDisplayingPhoneMessage = false;
+	CAnimBlendAssociation *talkAssoc = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK);
+	if (talkAssoc && talkAssoc->blendAmount > 0.5f) {
+		CAnimBlendAssociation *endAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_OUT, 8.0f);
+		endAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
+		endAssoc->SetFinishCallback(PhonePutDownCB, player);
+	} else {
+		CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_PHONE);
+		if (player->m_nPedState == PED_MAKE_CALL)
+			player->SetPedState(PED_IDLE);
+	}
+}
+
+static void
+ShowPhoneIfNear(CPhone &phone)
+{
+	if (CVector2D(TheCamera.GetPosition() - phone.m_vecPos).MagnitudeSqr() < sq(60.0f))
+		phone.m_visibleToCam = true;
+}
+
+static void
+HidePhoneIfFar(CPhone &phone)
+{
+	if (CVector2D(TheCamera.GetPosition() - phone.m_vecPos).MagnitudeSqr() > sq(100.0f))
+		phone.m_visibleToCam = false;
+}
+
+static void
+FindPlayerPlace(CPlayerPed *player, bool &notInCar, CVector &playerPos)
+{
+	if (FindPlayerVehicle()) {
+		notInCar = false;
+		playerPos = FindPlayerVehicle()->GetPosition();
+	} else {
+		notInCar = true;
+		playerPos = player->GetPosition();
+	}
+}
+
+static bool
+IsPhoneMessageOver(void)
+{
+	return CPhoneInfo::bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > CPhoneInfo::PhoneEnableControlsTimer;
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -123,31 +181,12 @@ CPhoneInfo::Update(void)
 #endif
 	CPlayerPed *player = FindPlayerPed();
 	CPlayerInfo *playerInfo = &CWorld::Players[CWorld::PlayerInFocus];
-	if (bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > PhoneEnableControlsTimer) {
-		playerInfo->MakePlayerSafe(false);
-		TheCamera.SetWideScreenOff();
-		pPhoneDisplayingMessages = nil;
-		bDisplayingPhoneMessage = false;
-		CAnimBlendAssociation *talkAssoc = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK);
-		if (talkAssoc && talkAssoc->blendAmount > 0.5f) {
-			CAnimBlendAssociation *endAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_OUT, 8.0f);
-			endAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
-			endAssoc->SetFinishCallback(PhonePutDownCB, player);
-		} else {
-			CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_PHONE);
-			if (player->m_nPedState == PED_MAKE_CALL)
-				player->SetPedState(PED_IDLE);
-		}
+	if (IsPhoneMessageOver()) {
+		HangUpPhone(player, playerInfo);
 	}
 	bool notInCar;
 	CVector playerPos;
-	if (FindPlayerVehicle()) {
-		notInCar = false;
-		playerPos = FindPlayerVehicle()->GetPosition();
-	} else {
-		notInCar = true;
-		playerPos = player->GetPosition();
-	}
+	FindPlayerPlace(player, notInCar, playerPos);
 	bool phoneRings = false;
 	bool scratchTheCabinet;
 	for(int phoneId = 0; phoneId < m_nScriptPhonesMax; phoneId++) {
@@ -163,8 +202,7 @@ CPhoneInfo::Update(void)
 					}
 					break;
 				case PHONE_STATE_REPEATED_MESSAGE_STARTED:
-					if (CTimer::GetTimeInMilliseconds() - m_aPhones[phoneId].m_repeatedMessagePickupStart > 60000)
-						m_aPhones[phoneId].m_nState = PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
+					LetPhoneRingAgain(m_aPhones[phoneId]);
 					break;
 				case PHONE_STATE_9:
 					scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
@@ -174,11 +212,9 @@ CPhoneInfo::Update(void)
 				default:
 					break;
 			}
-			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() > sq(100.0f))
-				m_aPhones[phoneId].m_visibleToCam = false;
+			HidePhoneIfFar(m_aPhones[phoneId]);
 		} else if (!((CTimer::GetFrameCounter() + m_aPhones[phoneId].m_pEntity->m_randomSeed) % 16)) {
-			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() < sq(60.0f))
-				m_aPhones[phoneId].m_visibleToCam = true;
+			ShowPhoneIfNear(m_aPhones[phoneId]);
 		}
 	}
 }
@@ -253,6 +289,18 @@ LoadPhone(CPhone &phone, uint8 *&buf)
 }
 #endif
 
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static void
+TakeOverPhone(CPhone &phone, const CPhone &phoneToLoad)
+{
+	phone = phoneToLoad;
+	// It's saved as building pool index in save file, convert it to true entity
+	if (phone.m_pEntity) {
+		phone.m_pEntity = CPools::GetBuildingPool()->GetSlot((uintptr)phone.m_pEntity - 1);
+	}
+}
+#endif
+
 void
 CPhoneInfo::Load(uint8 *buf, uint32 size)
 {
@@ -288,11 +336,7 @@ INITSAVEBUF
 			}
 			SwapPhone(phoneToLoad.m_vecPos.x, phoneToLoad.m_vecPos.y, i);
 
-			m_aPhones[i] = phoneToLoad;
-			// It's saved as building pool index in save file, convert it to true entity
-			if (m_aPhones[i].m_pEntity) {
-				m_aPhones[i].m_pEntity = CPools::GetBuildingPool()->GetSlot((uintptr)m_aPhones[i].m_pEntity - 1);
-			}
+			TakeOverPhone(m_aPhones[i], phoneToLoad);
 		} else 
 			ignoreOtherPhones = true;
 	}

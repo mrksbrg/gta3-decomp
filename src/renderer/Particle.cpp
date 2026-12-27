@@ -315,6 +315,160 @@ LoadParticleTextureSequences(void)
 	LoadTextures(gpRainDropTex, gpRainDropRaster, RaindropFiles);
 }
 
+static void
+LoadTexture(RwTexture *&texture, RwRaster *&raster, const char *name)
+{
+	texture = RwTextureRead(name, nil);
+	raster = RwTextureGetRaster(texture);
+}
+
+static void
+ChooseRaster(tParticleSystemData *entry, int32 type)
+{
+	switch ( type )
+	{
+		case PARTICLE_BLOOD:
+			entry->m_ppRaster = &gpBloodRaster;
+			break;
+
+		case PARTICLE_BLOOD_SMALL:
+		case PARTICLE_BLOOD_SPURT:
+			entry->m_ppRaster = &gpBloodSmallRaster;
+			break;
+
+		case PARTICLE_DEBRIS2:
+			entry->m_ppRaster = &gpGungeRaster;
+			break;
+
+		case PARTICLE_GUNFLASH:
+		case PARTICLE_GUNFLASH_NOANIM:
+			entry->m_ppRaster = gpGunFlashRaster;
+			break;
+
+		case PARTICLE_GUNSMOKE:
+		case PARTICLE_SPLASH:
+			entry->m_ppRaster = nil;
+			break;
+
+		case PARTICLE_FLAME:
+		case PARTICLE_CARFLAME:
+			entry->m_ppRaster = &gpFlame1Raster;
+			break;
+
+		case PARTICLE_FIREBALL:
+			entry->m_ppRaster = &gpFlame5Raster;
+			break;
+
+		case PARTICLE_RAIN_SPLASH:
+		case PARTICLE_RAIN_SPLASH_BIGGROW:
+			entry->m_ppRaster = gpRainSplashRaster;
+			break;
+
+		case PARTICLE_RAIN_SPLASHUP:
+			entry->m_ppRaster = gpRainSplashupRaster;
+			break;
+
+		case PARTICLE_WATERSPRAY:
+			entry->m_ppRaster = gpWatersprayRaster;
+			break;
+
+		case PARTICLE_SHARD:
+		case PARTICLE_RAINDROP:
+		case PARTICLE_RAINDROP_2D:
+			entry->m_ppRaster = gpRainDropRaster;
+			break;
+
+		case PARTICLE_EXPLOSION_MEDIUM:
+		case PARTICLE_EXPLOSION_LARGE:
+		case PARTICLE_EXPLOSION_MFAST:
+		case PARTICLE_EXPLOSION_LFAST:
+			entry->m_ppRaster = gpExplosionMediumRaster;
+			break;
+
+		case PARTICLE_BOAT_WAKE:
+			entry->m_ppRaster = &gpWakeOldRaster;
+			break;
+
+		case PARTICLE_CAR_SPLASH:
+		case PARTICLE_WATER_HYDRANT:
+		case PARTICLE_PED_SPLASH:
+			entry->m_ppRaster = gpCarSplashRaster;
+			break;
+
+		case PARTICLE_SPARK:
+		case PARTICLE_SPARK_SMALL:
+		case PARTICLE_RAINDROP_SMALL:
+		case PARTICLE_HELI_ATTACK:
+			entry->m_ppRaster = &gpRainDropSmallRaster;
+			break;
+
+		case PARTICLE_DEBRIS:
+		case PARTICLE_TREE_LEAVES:
+			entry->m_ppRaster = &gpLeafRaster;
+			break;
+
+		case PARTICLE_CAR_DEBRIS:
+		case PARTICLE_HELI_DEBRIS:
+			entry->m_ppRaster = gpCarDebrisRaster;
+			break;
+
+		case PARTICLE_WHEEL_DIRT:
+		case PARTICLE_STEAM2:
+		case PARTICLE_STEAM_NY:
+		case PARTICLE_STEAM_NY_SLOWMOTION:
+		case PARTICLE_ENGINE_STEAM:
+		case PARTICLE_BOAT_THRUSTJET:
+		case PARTICLE_PEDFOOT_DUST:
+		case PARTICLE_EXHAUST_FUMES:
+			entry->m_ppRaster = gpSmoke2Raster;
+			break;
+
+		case PARTICLE_GUNSMOKE2:
+		case PARTICLE_RUBBER_SMOKE:
+			entry->m_ppRaster = gpRubberRaster;
+			break;
+
+		case PARTICLE_CARCOLLISION_DUST:
+		case PARTICLE_BURNINGRUBBER_SMOKE:
+			entry->m_ppRaster = &gpCollisionSmokeRaster;
+			break;
+
+		case PARTICLE_WHEEL_WATER:
+		case PARTICLE_WATER:
+		case PARTICLE_SMOKE:
+		case PARTICLE_SMOKE_SLOWMOTION:
+		case PARTICLE_GARAGEPAINT_SPRAY:
+		case PARTICLE_STEAM:
+		case PARTICLE_BOAT_SPLASH:
+		case PARTICLE_WATER_CANNON:
+		case PARTICLE_EXTINGUISH_STEAM:
+		case PARTICLE_HELI_DUST:
+		case PARTICLE_PAINT_SMOKE:
+		case PARTICLE_BULLETHIT_SMOKE:
+			entry->m_ppRaster = gpSmokeRaster;
+			break;
+
+		case PARTICLE_GUNSHELL_FIRST:
+		case PARTICLE_GUNSHELL:
+		case PARTICLE_GUNSHELL_BUMP1:
+		case PARTICLE_GUNSHELL_BUMP2:
+			entry->m_ppRaster = &gpGunShellRaster;
+			break;
+
+		case PARTICLE_ENGINE_SMOKE:
+		case PARTICLE_ENGINE_SMOKE2:
+		case PARTICLE_CARFLAME_SMOKE:
+		case PARTICLE_FIREBALL_SMOKE:
+		case PARTICLE_TEST:
+			entry->m_ppRaster = &gpCloudRaster4;
+			break;
+
+		case PARTICLE_BIRD_FRONT:
+			entry->m_ppRaster = gpBirdfrontRaster;
+			break;
+	}
+}
+
 void CParticle::Initialise()
 {
 	ReloadConfig();
@@ -366,41 +520,29 @@ void CParticle::Initialise()
 	gpFlame5Raster = RwTextureGetRaster(gpFlame1Tex);	// copy-paste bug ?
 #endif
 
-	gpRainDropSmallTex = RwTextureRead("rainsmall", nil);
-	gpRainDropSmallRaster = RwTextureGetRaster(gpRainDropSmallTex);
+	LoadTexture(gpRainDropSmallTex, gpRainDropSmallRaster, "rainsmall");
 
-	gpBloodTex = RwTextureRead("blood", nil);
-	gpBloodRaster = RwTextureGetRaster(gpBloodTex);
+	LoadTexture(gpBloodTex, gpBloodRaster, "blood");
 
-	gpLeafTex = RwTextureRead("gameleaf01_64", nil);
-	gpLeafRaster = RwTextureGetRaster(gpLeafTex);
+	LoadTexture(gpLeafTex, gpLeafRaster, "gameleaf01_64");
 
-	gpCloudTex1 = RwTextureRead("cloud3", nil);
-	gpCloudRaster1 = RwTextureGetRaster(gpCloudTex1);
+	LoadTexture(gpCloudTex1, gpCloudRaster1, "cloud3");
 
-	gpCloudTex4 = RwTextureRead("cloudmasked", nil);
-	gpCloudRaster4 = RwTextureGetRaster(gpCloudTex4);
+	LoadTexture(gpCloudTex4, gpCloudRaster4, "cloudmasked");
 
-	gpBloodSmallTex = RwTextureRead("bloodsplat2", nil);
-	gpBloodSmallRaster = RwTextureGetRaster(gpBloodSmallTex);
+	LoadTexture(gpBloodSmallTex, gpBloodSmallRaster, "bloodsplat2");
 
-	gpGungeTex = RwTextureRead("gunge", nil);
-	gpGungeRaster = RwTextureGetRaster(gpGungeTex);
+	LoadTexture(gpGungeTex, gpGungeRaster, "gunge");
 
-	gpCollisionSmokeTex = RwTextureRead("collisionsmoke", nil);
-	gpCollisionSmokeRaster = RwTextureGetRaster(gpCollisionSmokeTex);
+	LoadTexture(gpCollisionSmokeTex, gpCollisionSmokeRaster, "collisionsmoke");
 
-	gpBulletHitTex = RwTextureRead("bullethitsmoke", nil);
-	gpBulletHitRaster = RwTextureGetRaster(gpBulletHitTex);
+	LoadTexture(gpBulletHitTex, gpBulletHitRaster, "bullethitsmoke");
 
-	gpGunShellTex = RwTextureRead("gunshell", nil);
-	gpGunShellRaster = RwTextureGetRaster(gpGunShellTex);
+	LoadTexture(gpGunShellTex, gpGunShellRaster, "gunshell");
 
-	gpWakeOldTex = RwTextureRead("wake_old", nil);
-	gpWakeOldRaster = RwTextureGetRaster(gpWakeOldTex);
+	LoadTexture(gpWakeOldTex, gpWakeOldRaster, "wake_old");
 
-	gpPointlightTex = RwTextureRead("pointlight", nil);
-	gpPointlightRaster = RwTextureGetRaster(gpPointlightTex);
+	LoadTexture(gpPointlightTex, gpPointlightRaster, "pointlight");
 	
 	CTxdStore::PopCurrentTxd();
 	
@@ -408,322 +550,88 @@ void CParticle::Initialise()
 	{
 		tParticleSystemData *entry = &mod_ParticleSystemManager.m_aParticles[i];
 		
-		switch ( i )
-		{
-			case PARTICLE_BLOOD:
-				entry->m_ppRaster = &gpBloodRaster;
-				break;
-
-			case PARTICLE_BLOOD_SMALL:
-			case PARTICLE_BLOOD_SPURT:
-				entry->m_ppRaster = &gpBloodSmallRaster;
-				break;
-
-			case PARTICLE_DEBRIS2:
-				entry->m_ppRaster = &gpGungeRaster;
-				break;
-
-			case PARTICLE_GUNFLASH:
-			case PARTICLE_GUNFLASH_NOANIM:
-				entry->m_ppRaster = gpGunFlashRaster;
-				break;
-
-			case PARTICLE_GUNSMOKE:
-			case PARTICLE_SPLASH:
-				entry->m_ppRaster = nil;
-				break;
-
-			case PARTICLE_FLAME:
-			case PARTICLE_CARFLAME:
-				entry->m_ppRaster = &gpFlame1Raster;
-				break;
-
-			case PARTICLE_FIREBALL:
-				entry->m_ppRaster = &gpFlame5Raster;
-				break;
-
-			case PARTICLE_RAIN_SPLASH:
-			case PARTICLE_RAIN_SPLASH_BIGGROW:
-				entry->m_ppRaster = gpRainSplashRaster;
-				break;
-
-			case PARTICLE_RAIN_SPLASHUP:
-				entry->m_ppRaster = gpRainSplashupRaster;
-				break;
-
-			case PARTICLE_WATERSPRAY:
-				entry->m_ppRaster = gpWatersprayRaster;
-				break;
-
-			case PARTICLE_SHARD:
-			case PARTICLE_RAINDROP:
-			case PARTICLE_RAINDROP_2D:
-				entry->m_ppRaster = gpRainDropRaster;
-				break;
-
-			case PARTICLE_EXPLOSION_MEDIUM:
-			case PARTICLE_EXPLOSION_LARGE:
-			case PARTICLE_EXPLOSION_MFAST:
-			case PARTICLE_EXPLOSION_LFAST:
-				entry->m_ppRaster = gpExplosionMediumRaster;
-				break;
-
-			case PARTICLE_BOAT_WAKE:
-				entry->m_ppRaster = &gpWakeOldRaster;
-				break;
-
-			case PARTICLE_CAR_SPLASH:
-			case PARTICLE_WATER_HYDRANT:
-			case PARTICLE_PED_SPLASH:
-				entry->m_ppRaster = gpCarSplashRaster;
-				break;
-
-			case PARTICLE_SPARK:
-			case PARTICLE_SPARK_SMALL:
-			case PARTICLE_RAINDROP_SMALL:
-			case PARTICLE_HELI_ATTACK:
-				entry->m_ppRaster = &gpRainDropSmallRaster;
-				break;
-
-			case PARTICLE_DEBRIS:
-			case PARTICLE_TREE_LEAVES:
-				entry->m_ppRaster = &gpLeafRaster;
-				break;
-
-			case PARTICLE_CAR_DEBRIS:
-			case PARTICLE_HELI_DEBRIS:
-				entry->m_ppRaster = gpCarDebrisRaster;
-				break;
-
-			case PARTICLE_WHEEL_DIRT:
-			case PARTICLE_STEAM2:
-			case PARTICLE_STEAM_NY:
-			case PARTICLE_STEAM_NY_SLOWMOTION:
-			case PARTICLE_ENGINE_STEAM:
-			case PARTICLE_BOAT_THRUSTJET:
-			case PARTICLE_PEDFOOT_DUST:
-			case PARTICLE_EXHAUST_FUMES:
-				entry->m_ppRaster = gpSmoke2Raster;
-				break;
-
-			case PARTICLE_GUNSMOKE2:
-			case PARTICLE_RUBBER_SMOKE:
-				entry->m_ppRaster = gpRubberRaster;
-				break;
-
-			case PARTICLE_CARCOLLISION_DUST:
-			case PARTICLE_BURNINGRUBBER_SMOKE:
-				entry->m_ppRaster = &gpCollisionSmokeRaster;
-				break;
-
-			case PARTICLE_WHEEL_WATER:
-			case PARTICLE_WATER:
-			case PARTICLE_SMOKE:
-			case PARTICLE_SMOKE_SLOWMOTION:
-			case PARTICLE_GARAGEPAINT_SPRAY:
-			case PARTICLE_STEAM:
-			case PARTICLE_BOAT_SPLASH:
-			case PARTICLE_WATER_CANNON:
-			case PARTICLE_EXTINGUISH_STEAM:
-			case PARTICLE_HELI_DUST:
-			case PARTICLE_PAINT_SMOKE:
-			case PARTICLE_BULLETHIT_SMOKE:
-				entry->m_ppRaster = gpSmokeRaster;
-				break;
-
-			case PARTICLE_GUNSHELL_FIRST:
-			case PARTICLE_GUNSHELL:
-			case PARTICLE_GUNSHELL_BUMP1:
-			case PARTICLE_GUNSHELL_BUMP2:
-				entry->m_ppRaster = &gpGunShellRaster;
-				break;
-
-			case PARTICLE_ENGINE_SMOKE:
-			case PARTICLE_ENGINE_SMOKE2:
-			case PARTICLE_CARFLAME_SMOKE:
-			case PARTICLE_FIREBALL_SMOKE:
-			case PARTICLE_TEST:
-				entry->m_ppRaster = &gpCloudRaster4;
-				break;
-
-			case PARTICLE_BIRD_FRONT:
-				entry->m_ppRaster = gpBirdfrontRaster;
-				break;
-		}
+		ChooseRaster(entry, i);
 	}
 
 	debug("CParticle ready");
+}
+
+static void
+DestroyTextures(RwTexture **textures, int32 numTextures)
+{
+	for ( int32 i = 0; i < numTextures; i++ )
+	{
+		RwTextureDestroy(textures[i]);
+#if GTA_VERSION >= GTA3_PC_11
+		textures[i] = nil;
+#endif
+	}
+}
+
+static void
+DestroyTexture(RwTexture *&texture)
+{
+	RwTextureDestroy(texture);
+#if GTA_VERSION >= GTA3_PC_11
+	texture = nil;
+#endif
 }
 
 void CParticle::Shutdown()
 {
 	debug("Shutting down CParticle...");
 
-	for ( int32 i = 0; i < MAX_SMOKE_FILES; i++ )
-	{
-		RwTextureDestroy(gpSmokeTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpSmokeTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpSmokeTex, MAX_SMOKE_FILES);
 
-	for ( int32 i = 0; i < MAX_SMOKE2_FILES; i++ )
-	{
-		RwTextureDestroy(gpSmoke2Tex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpSmoke2Tex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpSmoke2Tex, MAX_SMOKE2_FILES);
 	 
-	for ( int32 i = 0; i < MAX_RUBBER_FILES; i++ )
-	{
-		RwTextureDestroy(gpRubberTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpRubberTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpRubberTex, MAX_RUBBER_FILES);
 	
-	for ( int32 i = 0; i < MAX_RAINSPLASH_FILES; i++ )
-	{
-		RwTextureDestroy(gpRainSplashTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpRainSplashTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpRainSplashTex, MAX_RAINSPLASH_FILES);
 	
-	for ( int32 i = 0; i < MAX_WATERSPRAY_FILES; i++ )
-	{
-		RwTextureDestroy(gpWatersprayTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpWatersprayTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpWatersprayTex, MAX_WATERSPRAY_FILES);
 	
-	for ( int32 i = 0; i < MAX_EXPLOSIONMEDIUM_FILES; i++ )
-	{
-		RwTextureDestroy(gpExplosionMediumTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpExplosionMediumTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpExplosionMediumTex, MAX_EXPLOSIONMEDIUM_FILES);
 	
-	for ( int32 i = 0; i < MAX_GUNFLASH_FILES; i++ )
-	{
-		RwTextureDestroy(gpGunFlashTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpGunFlashTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpGunFlashTex, MAX_GUNFLASH_FILES);
 	
-	for ( int32 i = 0; i < MAX_RAINDROP_FILES; i++ )
-	{
-		RwTextureDestroy(gpRainDropTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpRainDropTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpRainDropTex, MAX_RAINDROP_FILES);
 	
-	for ( int32 i = 0; i < MAX_RAINSPLASHUP_FILES; i++ )
-	{
-		RwTextureDestroy(gpRainSplashupTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpRainSplashupTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpRainSplashupTex, MAX_RAINSPLASHUP_FILES);
 	
-	for ( int32 i = 0; i < MAX_BIRDFRONT_FILES; i++ )
-	{
-		RwTextureDestroy(gpBirdfrontTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpBirdfrontTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpBirdfrontTex, MAX_BIRDFRONT_FILES);
 	
-	for ( int32 i = 0; i < MAX_CARDEBRIS_FILES; i++ )
-	{
-		RwTextureDestroy(gpCarDebrisTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpCarDebrisTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpCarDebrisTex, MAX_CARDEBRIS_FILES);
 	
-	for ( int32 i = 0; i < MAX_CARSPLASH_FILES; i++ )
-	{
-		RwTextureDestroy(gpCarSplashTex[i]);
-#if GTA_VERSION >= GTA3_PC_11
-		gpCarSplashTex[i] = nil;
-#endif
-	}
+	DestroyTextures(gpCarSplashTex, MAX_CARSPLASH_FILES);
 	
-	RwTextureDestroy(gpFlame1Tex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpFlame1Tex = nil;
-#endif
+	DestroyTexture(gpFlame1Tex);
 
-	RwTextureDestroy(gpFlame5Tex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpFlame5Tex = nil;
-#endif
+	DestroyTexture(gpFlame5Tex);
 	
-	RwTextureDestroy(gpRainDropSmallTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpRainDropSmallTex = nil;
-#endif
+	DestroyTexture(gpRainDropSmallTex);
 	
-	RwTextureDestroy(gpBloodTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpBloodTex = nil;
-#endif
+	DestroyTexture(gpBloodTex);
 	
-	RwTextureDestroy(gpLeafTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpLeafTex = nil;
-#endif
+	DestroyTexture(gpLeafTex);
 	
-	RwTextureDestroy(gpCloudTex1);
-#if GTA_VERSION >= GTA3_PC_11
-	gpCloudTex1 = nil;
-#endif
+	DestroyTexture(gpCloudTex1);
 	
-	RwTextureDestroy(gpCloudTex4);
-#if GTA_VERSION >= GTA3_PC_11
-	gpCloudTex4 = nil;
-#endif
+	DestroyTexture(gpCloudTex4);
 	
-	RwTextureDestroy(gpBloodSmallTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpBloodSmallTex = nil;
-#endif
+	DestroyTexture(gpBloodSmallTex);
 	
-	RwTextureDestroy(gpGungeTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpGungeTex = nil;
-#endif
+	DestroyTexture(gpGungeTex);
 	
-	RwTextureDestroy(gpCollisionSmokeTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpCollisionSmokeTex = nil;
-#endif
+	DestroyTexture(gpCollisionSmokeTex);
 	
-	RwTextureDestroy(gpBulletHitTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpBulletHitTex = nil;
-#endif
+	DestroyTexture(gpBulletHitTex);
 	
-	RwTextureDestroy(gpGunShellTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpGunShellTex = nil;
-#endif
+	DestroyTexture(gpGunShellTex);
 	
-	RwTextureDestroy(gpWakeOldTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpWakeOldTex = nil;
-#endif
+	DestroyTexture(gpWakeOldTex);
 	
-	RwTextureDestroy(gpPointlightTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpPointlightTex = nil;
-#endif
+	DestroyTexture(gpPointlightTex);
 
 	int32 slot;
 
