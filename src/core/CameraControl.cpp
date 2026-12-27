@@ -92,22 +92,6 @@ ChooseFirstPersonWeaponMode(CCamera *cam, int16 &ReqMode)
 		ReqMode = cam->PlayerWeaponMode.Mode;
 }
 
-static void
-CheckJumpCutToMode(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
-{
-	if(IsTopDownOrFirstPersonMode(ReqMode)){
-		switchByJumpCut = true;
-	}
-	// Going from top down to vehicle
-	else if(ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT){
-		if(IsTopDownOrFirstPersonMode(cam->Cams[cam->ActiveCam].Mode))
-			switchByJumpCut = true;
-	}else if(ReqMode == CCam::MODE_FIXED){
-		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOPDOWN)
-			switchByJumpCut = true;
-	}
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -545,7 +529,17 @@ CCamera::CamControl(void)
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
 		// Going into top down modes normally needs a jump cut (but see below)
-		CheckJumpCutToMode(this, ReqMode, switchByJumpCut);
+		if(IsTopDownOrFirstPersonMode(ReqMode)){
+			switchByJumpCut = true;
+		}
+		// Going from top down to vehicle
+		else if(ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT){
+			if(IsTopDownOrFirstPersonMode(Cams[ActiveCam].Mode))
+				switchByJumpCut = true;
+		}else if(ReqMode == CCam::MODE_FIXED){
+			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN)
+				switchByJumpCut = true;
+		}
 
 		// Top down modes can interpolate between each other
 		if(ReqMode == CCam::MODE_TOPDOWN){
