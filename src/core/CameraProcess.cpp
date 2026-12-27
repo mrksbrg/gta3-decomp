@@ -272,6 +272,15 @@ SwitchWorldViewer(CCamera *camera)
 	}
 }
 
+static void
+ProcessDebugCamera(CCamera *camera)
+{
+	if(!gbModelViewer)
+		camera->Cams[camera->ActiveCam].PrintMode();
+	if(camera->WorldViewerBeingUsed)
+		camera->Cams[2].Process();
+}
+
 void
 CCamera::Process(void)
 {
@@ -318,10 +327,7 @@ CCamera::Process(void)
 		m_bJust_Switched = true;
 
 	// Debug stuff
-	if(!gbModelViewer)
-		Cams[ActiveCam].PrintMode();
-	if(WorldViewerBeingUsed)
-		Cams[2].Process();
+	ProcessDebugCamera(this);
 
 	if(Cams[ActiveCam].DirectionWasLooking != LOOKING_FORWARD && pTargetEntity->IsVehicle())
 		lookLRBVehicle = true;
