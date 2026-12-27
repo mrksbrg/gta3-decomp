@@ -172,6 +172,44 @@ struct Hasher
 	void Mat(const CMatrix &m) { Vec(m.GetRight()); Vec(m.GetForward()); Vec(m.GetUp()); Vec(m.GetPosition()); }
 };
 
+// ---------------------------------------------------------------------------
+// Input generator: open loop (never reads game state), seeded, xorshift64*.
+// ---------------------------------------------------------------------------
+
+enum eAction
+{
+	ACT_IDLE,
+	ACT_MOVE,
+	ACT_SPRINT,
+	ACT_CAMERA,
+	ACT_ENTER_EXIT,
+	ACT_FIRE,
+	ACT_JUMP_BRAKE,
+	ACT_TARGET,
+	ACT_REVERSE,
+	ACT_WEAPON,
+	ACT_CAMERA_MODE,	// Select: cycle camera views (on foot and in vehicles)
+	ACT_LOOK,		// shoulder 2 buttons (look left/right/behind in a car), L3 (behind on foot)
+	// Only with the "input=" scenario words. They stay at the end of the list with weight 0,
+	// so that every other scenario draws the same sequence as before.
+	ACT_LOOK_BEHIND,	// R3 held: look behind on foot
+	ACT_AIM,		// aim held while the mouse moves, with the zoom buttons and single shots
+	ACT_STICK,		// right stick far out while standing
+	ACT_DRIVEBY,		// in a car: look left or right and fire, a second each, while driving
+	NUM_ACTIONS
+};
+
+struct GenState
+{
+	uint64 s;
+	int32 action;
+	int32 remaining;
+	int32 age;
+	int16 stickX, stickY;
+	float mouseX, mouseY;
+};
+extern GenState gGen;
+
 // "views": looks behind from eight directions, with the camera behind and in front of the player, and
 // then gives the camera to a script and back, as POINT_CAMERA_AT_... and RESTORE_CAMERA do.
 enum { VIEW_LOOKS = 16, VIEW_LOOK_FRAMES = 30, VIEW_SCRIPTS = 8, VIEW_SCRIPT_FRAMES = 60,
@@ -223,8 +261,18 @@ void HashScene(Hasher &hs);
 int32 ViewFrame(void);
 bool ScenarioCar(const char *name);
 bool ScenarioWeapon(const char *name);
+extern bool gRemote;
+extern int32 gRemoteBack;
+extern int32 gRemoteSince;
+bool GiveRemoteCar(void);
+void UpdateRemote(void);
 CPed* SpawnPed(ePedType type, int32 model, CVector pos);
 CVector PlaceAround(CPed *ped, float dist, float angle);
+extern bool gPeds;
+void AddPedsInFront(void);
+extern bool gFollowers;
+extern bool gGang;
+void UpdateGroup(void);
 extern bool gTrain;
 void UpdateTrain(void);
 extern const eObjective aCrimeActs[2];
@@ -240,6 +288,12 @@ void NextHud(void);
 extern bool gIcons;
 void NextIcons(void);
 void NextAct(void);
+extern bool gHold;
+extern int32 gHoldSlot;
+void HoldWeapon(void);
+extern int32 gPadMode;
+extern float gWallSide;
+void StandBesideWall(void);
 extern bool gChase;
 void UpdateChase(void);
 extern bool gFate;
