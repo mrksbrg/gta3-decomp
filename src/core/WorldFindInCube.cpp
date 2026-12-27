@@ -38,44 +38,24 @@ CWorld::FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &v
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
 			if(bBuildings) {
-				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_BUILDINGS],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
-				FindObjectsIntersectingCubeSectorList(
-				    pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], vecStartPos, vecEndPos,
-				    nIntersecting, maxEntitiesToFind, aEntities);
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_BUILDINGS], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
 			}
 			if(bVehicles) {
-				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
-				FindObjectsIntersectingCubeSectorList(
-				    pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], vecStartPos, vecEndPos,
-				    nIntersecting, maxEntitiesToFind, aEntities);
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
 			}
 			if(bPeds) {
-				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_PEDS],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
-				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_PEDS], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
 			}
 			if(bObjects) {
-				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
-				FindObjectsIntersectingCubeSectorList(
-				    pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], vecStartPos, vecEndPos, nIntersecting,
-				    maxEntitiesToFind, aEntities);
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
 			}
 			if(bDummies) {
-				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_DUMMIES],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
-				FindObjectsIntersectingCubeSectorList(
-				    pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], vecStartPos, vecEndPos, nIntersecting,
-				    maxEntitiesToFind, aEntities);
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_DUMMIES], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
+				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], vecStartPos, vecEndPos, { nIntersecting, maxEntitiesToFind, aEntities });
 			}
 		}
 	}
