@@ -6008,6 +6008,18 @@ class WholeCaseInARound(unittest.TestCase):
                 mock.patch.object(gate.putback, "check", fail(gate.identical.Refused(back)) if back else lambda *a: "ok"):
             return [w for _, w in gate.check_texts("win", ["c" * 40])]
 
+    def test_a_split_that_is_the_same_without_optimisation(self):
+        """The played build once drew two random numbers of a function that stayed behind in another order."""
+        import gate
+        for recipe, seen in (("S", True), ("A", False)):
+            known = [{}] + [{"c" * 40: "passed"}] * 9
+            with mock.patch.object(gate, "known", lambda lane: known.pop(0)), mock.patch.object(gate.identical, "check_commits", lambda *a: []), \
+                    mock.patch.object(gate, "note", lambda *a: None), mock.patch.object(gate.identical, "message", lambda c: "x\n\nRecipe: %s\nEvidence: identical code, pending\n" % recipe), \
+                    mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
+                    mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
+                    mock.patch.object(gate.splits, "recheck", lambda c: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: [(c, (["F, line 3"], [])) for c in cs]):
+                self.assertEqual(seen, any("in another order" in w for _, w in gate.check_texts("win", ["c" * 40])), recipe)
+
     def test_it(self):
         message = "x\n\nRecipe: C\nPut-back: F put back\n"
         self.assertEqual(self.go(message), [])

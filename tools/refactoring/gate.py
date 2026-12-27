@@ -696,7 +696,8 @@ def check_texts(lane, commits):
             except (dead.Refused, splits.Unmatched) as e:
                 bad.append((c, "it deletes more than approved never-compiled code: %s" % e))
     now = known(lane)
-    for c, (swapped, read) in callorder.of_commits([c for c in commits if c not in dict(bad) and now.get(c) != "passed"]):
+    # a split has the same code without optimisation only, so the played build may still order its calls otherwise
+    for c, (swapped, read) in callorder.of_commits([c for c in commits if c not in dict(bad) and (now.get(c) != "passed" or "\nRecipe: S\n" in identical.message(c))]):
         if swapped:
             bad.append((c, "the played build makes two calls in another order (callorder.py %s): %s" % (c[:10], "; ".join(swapped[:3]))))
         elif read:
