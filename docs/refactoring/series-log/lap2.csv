@@ -760,3 +760,4 @@ lap2-758,src/control/GaragesPlayer.cpp,smell the two shops still hold small bloc
 lap2-759,src/control/GaragesPlayer.cpp,smell the two shops still hold blocks in their switch,2026-12-27 06:28,7d6ff2f889,9.47,3,2026-12-27 06:31,c09e6b0a7d,10.0,kept
 lap2-760,src/control/GaragesMission.cpp,smell the garages of missions repeat blocks and hold nested tests,2026-12-27 06:31,33099b9ea7,8.15,5,2026-12-27 06:33,be226a63d6,10.0,kept
 lap2-761,src/control/GaragesCrusher.cpp,smell the crusher holds all its work in one switch,2026-12-27 06:34,0de5d8f1f4,9.24,3,2026-12-27 06:34,561cfeca36,9.38,kept
+lap2-762,src/control/GaragesCrusher.cpp,smell the crusher ends with a long test and what follows from it,2026-12-27 06:35,6fbb5c7623,9.38,,,,,open
