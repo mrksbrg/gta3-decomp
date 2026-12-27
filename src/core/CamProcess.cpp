@@ -65,6 +65,27 @@ LookBehindOnFoot(CCam *cam)
 		cam->DirectionWasLooking = LOOKING_FORWARD;
 }
 
+static float
+FindSpeedOfVehicle(CEntity *entity)
+{
+	CVector Fwd(0.0f, 0.0f, 0.0f);
+	Fwd.x = entity->GetForward().x;
+	Fwd.y = entity->GetForward().y;
+	Fwd.Normalise();
+	float FwdLength = Fwd.Magnitude2D();
+	if(FwdLength != 0.0f){
+		Fwd.x /= FwdLength;
+		Fwd.y /= FwdLength;
+	}
+
+	float FwdSpeedX = ((CVehicle*)entity)->GetMoveSpeed().x * Fwd.x;
+	float FwdSpeedY = ((CVehicle*)entity)->GetMoveSpeed().y * Fwd.y;
+	if(FwdSpeedX + FwdSpeedY > 0.0f)
+		return Min(Sqrt(SQR(FwdSpeedX) + SQR(FwdSpeedY))/0.9f, 1.0f);
+	else
+		return -Min(Sqrt(SQR(FwdSpeedX) + SQR(FwdSpeedY))/1.8f, 0.5f);
+}
+
 void
 CCam::Process(void)
 {
@@ -87,22 +108,7 @@ CCam::Process(void)
 
 		TargetOrientation = FindOrientation(CamTargetEntity);
 
-		CVector Fwd(0.0f, 0.0f, 0.0f);
-		Fwd.x = CamTargetEntity->GetForward().x;
-		Fwd.y = CamTargetEntity->GetForward().y;
-		Fwd.Normalise();
-		float FwdLength = Fwd.Magnitude2D();
-		if(FwdLength != 0.0f){
-			Fwd.x /= FwdLength;
-			Fwd.y /= FwdLength;
-		}
-
-		float FwdSpeedX = ((CVehicle*)CamTargetEntity)->GetMoveSpeed().x * Fwd.x;
-		float FwdSpeedY = ((CVehicle*)CamTargetEntity)->GetMoveSpeed().y * Fwd.y;
-		if(FwdSpeedX + FwdSpeedY > 0.0f)
-			TargetSpeedVar = Min(Sqrt(SQR(FwdSpeedX) + SQR(FwdSpeedY))/0.9f, 1.0f);
-		else
-			TargetSpeedVar = -Min(Sqrt(SQR(FwdSpeedX) + SQR(FwdSpeedY))/1.8f, 0.5f);
+		TargetSpeedVar = FindSpeedOfVehicle(CamTargetEntity);
 		SpeedVar = 0.895f*SpeedVar + 0.105*TargetSpeedVar;
 	}else{
 		CameraTarget = CamTargetEntity->GetPosition();
