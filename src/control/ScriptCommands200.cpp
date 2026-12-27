@@ -195,6 +195,24 @@ DeleteMissionObject(CObject* pObj)
 	}
 }
 
+int8 CRunningScript::Andor()
+{
+	CollectParameters(&m_nIp, 1);
+	m_nAndOrState = ScriptParams[0];
+	if (m_nAndOrState == ANDOR_NONE){
+		m_bCondResult = false; // pointless
+	}else if (m_nAndOrState >= ANDS_1 && m_nAndOrState <= ANDS_8){
+		m_bCondResult = true;
+		m_nAndOrState++;
+	}else if (m_nAndOrState >= ORS_1 && m_nAndOrState <= ORS_8){
+		m_bCondResult = false;
+		m_nAndOrState++;
+	}else{
+		script_assert(0 && "COMMAND_ANDOR: invalid ANDOR state");
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -215,20 +233,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_ENDWHILE:
 	*/
 	case COMMAND_ANDOR:
-		CollectParameters(&m_nIp, 1);
-		m_nAndOrState = ScriptParams[0];
-		if (m_nAndOrState == ANDOR_NONE){
-			m_bCondResult = false; // pointless
-		}else if (m_nAndOrState >= ANDS_1 && m_nAndOrState <= ANDS_8){
-			m_bCondResult = true;
-			m_nAndOrState++;
-		}else if (m_nAndOrState >= ORS_1 && m_nAndOrState <= ORS_8){
-			m_bCondResult = false;
-			m_nAndOrState++;
-		}else{
-			script_assert(0 && "COMMAND_ANDOR: invalid ANDOR state");
-		}
-		return 0;
+		return Andor();
 	case COMMAND_LAUNCH_MISSION:
 		return LaunchMission();
 	case COMMAND_MISSION_HAS_FINISHED:
