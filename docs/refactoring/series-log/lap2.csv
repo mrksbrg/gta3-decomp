@@ -751,3 +751,4 @@ lap2-749,src/control/GaragesPlayer.cpp,"smell the conditions and doors of paint 
 lap2-750,src/control/GaragesCars.cpp,smell five kinds of garages repeat how a door moves and the player waits,2026-12-27 05:33,91972ab4fb,4.88,12,2026-12-27 05:39,5e5d47362b,4.7,undone
 lap2-751,src/control/GaragesCars.cpp,smell the conditions of the garages for cars have no names,2026-12-27 05:40,34f3bc7fe9,4.88,3,2026-12-27 05:42,0441ee5174,4.12,undone
 lap2-752,src/control/Garages.cpp,smell CGarage::Update holds the whole test whether the player is inside,2026-12-27 05:42,4a1bc9ea18,7.57,2,2026-12-27 05:43,e41928e30f,8.21,kept
+lap2-753,src/control/GaragesScript.cpp,smell the doors of three kinds of garages repeat the same lines,2026-12-27 05:43,4209b91c84,9.66,,,,,open
