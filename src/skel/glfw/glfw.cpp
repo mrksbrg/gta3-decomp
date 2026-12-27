@@ -983,11 +983,9 @@ bool IsThisJoystickBlacklisted(int i)
 #endif
 }
 
-void _InputInitialiseJoys()
+static void
+LoadGamepadMappings(void)
 {
-	PSGLOBAL(joy1id) = -1;
-	PSGLOBAL(joy2id) = -1;
-
 	// Load our gamepad mappings.
 #define SDL_GAMEPAD_DB_PATH "gamecontrollerdb.txt"
 	FILE *f = fopen(SDL_GAMEPAD_DB_PATH, "rb");
@@ -1011,6 +1009,14 @@ void _InputInitialiseJoys()
 		printf("You don't seem to have copied " SDL_GAMEPAD_DB_PATH " file from re3/gamefiles to GTA3 directory. Some gamepads may not be recognized.\n");
 
 #undef SDL_GAMEPAD_DB_PATH
+}
+
+void _InputInitialiseJoys()
+{
+	PSGLOBAL(joy1id) = -1;
+	PSGLOBAL(joy2id) = -1;
+
+	LoadGamepadMappings();
 
 	// But always overwrite it with the one in SDL_GAMECONTROLLERCONFIG.
 	char const* EnvControlConfig = getenv("SDL_GAMECONTROLLERCONFIG");
