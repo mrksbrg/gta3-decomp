@@ -117,6 +117,12 @@ IsPoliceWheelCamOver(CCamera *camera, uint32 t)
 	return false;
 }
 
+static bool
+IsCopCarCamOver(uint32 t)
+{
+	return CTimer::GetTimeInMilliseconds() > t+2000 && !FindPlayerVehicle()->GetIsOnScreen();
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -152,7 +158,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	case OBBE_ONSTRING:
 		return CTimer::GetTimeInMilliseconds() > t+3000;
 	case OBBE_COPCAR:
-		return CTimer::GetTimeInMilliseconds() > t+2000 && !FindPlayerVehicle()->GetIsOnScreen();
+		return IsCopCarCamOver(t);
 	case OBBE_COPCAR_WHEEL:
 		return IsPoliceWheelCamOver(this, t);
 
