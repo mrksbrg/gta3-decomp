@@ -255,3 +255,4 @@ src/peds/PedTypeFlags.cpp,src/peds/PedType.cpp,5efb246380
 src/math/MatrixRotate.cpp,src/math/Matrix.cpp,3b39187cbe
 src/math/MatrixSetRotation.cpp,src/math/Matrix.cpp,3b39187cbe
 src/renderer/ParticleInitialise.cpp,src/renderer/Particle.cpp,5d7ab70942
+src/core/ControllerJoyButtons.cpp,src/core/ControllerConfig.cpp,2949e2f5f2
