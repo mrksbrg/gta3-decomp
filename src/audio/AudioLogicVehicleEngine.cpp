@@ -136,15 +136,21 @@ SetSimpleEngineSample(float modificator, cAudioManager *audio, cVehicleParams &p
 	}
 }
 
-static uint32
-SetVehicleEngineSample(cAudioManager *audio, cVehicleParams &params, CAutomobile *automobile, float modificator, uint32 freq)
+struct CLoadedCar
 {
-	if (automobile->GetStatus() == STATUS_SIMPLE) {
-		SetSimpleEngineSample(modificator, audio, params, freq);
+	CAutomobile *automobile;
+	float modificator;
+};
+
+static uint32
+SetVehicleEngineSample(cAudioManager *audio, cVehicleParams &params, const CLoadedCar &car, uint32 freq)
+{
+	if (car.automobile->GetStatus() == STATUS_SIMPLE) {
+		SetSimpleEngineSample(car.modificator, audio, params, freq);
 	} else {
-		if (automobile->m_fGasPedal < 0.05f) {
+		if (car.automobile->m_fGasPedal < 0.05f) {
 			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-			freq = modificator * 10000 + 22050;
+			freq = car.modificator * 10000 + 22050;
 			audio->m_sQueueSample.m_nCounter = 52;
 		} else {
 			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
@@ -251,7 +257,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 		Vol = FindOtherVehicleEngineVolume(params, automobile, modificator, freq);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
-			freq = SetVehicleEngineSample(this, params, automobile, modificator, freq);
+			freq = SetVehicleEngineSample(this, params, { automobile, modificator }, freq);
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_bIs2D = FALSE;
 			m_sQueueSample.m_nPriority = 3;
