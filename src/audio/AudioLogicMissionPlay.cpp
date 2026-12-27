@@ -89,6 +89,18 @@ StartAudioOnItsChannel(cAudioManager *audio)
 	}
 }
 
+static void
+ClearAndStopMissionAudio(cAudioManager *manager)
+{
+	manager->ClearMissionAudio();
+#ifdef GTA_PS2
+	SampleManager.StopChannel(CHANNEL_POLICE_RADIO); // why?
+	SampleManager.StopChannel(CHANNEL_MISSION_AUDIO);
+#else
+	SampleManager.StopStreamedFile(1);
+#endif
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -134,13 +146,7 @@ cAudioManager::ProcessMissionAudio()
 				break;
 			if (g_bMissionAudioLoadFailed) {
 				if (m_bTimerJustReset) {
-					ClearMissionAudio();
-#ifdef GTA_PS2
-					SampleManager.StopChannel(CHANNEL_POLICE_RADIO); // why?
-					SampleManager.StopChannel(CHANNEL_MISSION_AUDIO);
-#else
-					SampleManager.StopStreamedFile(1);
-#endif
+					ClearAndStopMissionAudio(this);
 					nFramesForPretendPlaying = 0;
 					nCheckPlayingDelay = 0;
 					nFramesUntilFailedLoad = 0;
@@ -157,13 +163,7 @@ cAudioManager::ProcessMissionAudio()
 				break;
 			case PLAY_STATUS_PLAYING:
 				if (m_bTimerJustReset) {
-					ClearMissionAudio();
-#ifdef GTA_PS2
-					SampleManager.StopChannel(CHANNEL_POLICE_RADIO); // why?
-					SampleManager.StopChannel(CHANNEL_MISSION_AUDIO);
-#else
-					SampleManager.StopStreamedFile(1);
-#endif
+					ClearAndStopMissionAudio(this);
 					return;
 				}
 				UpdateMissionAudio(this, nCheckPlayingDelay);
