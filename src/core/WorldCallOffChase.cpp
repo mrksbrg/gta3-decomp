@@ -50,10 +50,8 @@ CWorld::CallOffChaseForArea(float x1, float y1, float x2, float y2)
 	for(int32 y = nStartY; y <= nEndY; y++) {
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
-			CallOffChaseForAreaSectorListVehicles(pSector->m_lists[ENTITYLIST_VEHICLES], x1, y1, x2,
-			                                              y2, fStartX, fStartY, fEndX, fEndY);
-			CallOffChaseForAreaSectorListVehicles(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], x1,
-			                                              y1, x2, y2, fStartX, fStartY, fEndX, fEndY);
+			CallOffChaseForAreaSectorListVehicles(pSector->m_lists[ENTITYLIST_VEHICLES], { x1, y1, x2, y2 }, { fStartX, fStartY, fEndX, fEndY });
+			CallOffChaseForAreaSectorListVehicles(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], { x1, y1, x2, y2 }, { fStartX, fStartY, fEndX, fEndY });
 			CallOffChaseForAreaSectorListPeds(pSector->m_lists[ENTITYLIST_PEDS], { x1, y1, x2, y2 });
 			CallOffChaseForAreaSectorListPeds(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], { x1, y1, x2, y2 });
 		}
@@ -111,8 +109,7 @@ CallOffChaseOfVehicle(CVehicle *pVehicle, float x1, float y1, float x2, float y2
 }
 
 void
-CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1, float x2, float y2, float fStartX,
-                                              float fStartY, float fEndX, float fEndY)
+CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, const CChaseArea &area, const CChaseArea &searchArea)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CVehicle *pVehicle = (CVehicle *)pNode->item;
@@ -120,9 +117,9 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 			pVehicle->m_scanCode = GetCurrentScanCode();
 			const CVector &vehiclePos = pVehicle->GetPosition();
 			uint8 carMission = pVehicle->AutoPilot.m_nCarMission;
-			if(pVehicle != FindPlayerVehicle() && IsInArea(vehiclePos, fStartX, fStartY, fEndX, fEndY) &&
+			if(pVehicle != FindPlayerVehicle() && IsInArea(vehiclePos, searchArea.x1, searchArea.y1, searchArea.x2, searchArea.y2) &&
 			   IsPoliceCarInChase(carMission, pVehicle)) {
-				CallOffChaseOfVehicle(pVehicle, x1, y1, x2, y2);
+				CallOffChaseOfVehicle(pVehicle, area.x1, area.y1, area.x2, area.y2);
 			}
 		}
 	}
