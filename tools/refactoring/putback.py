@@ -31,7 +31,7 @@ import identical  # noqa: E402
 import machine  # noqa: E402
 import machine  # noqa: E402
 
-EVIDENCE = "Put-back: "  # the line of a commit of Recipe C, E or P that rests on this
+EVIDENCE = "Put-back: "  # the line of a commit of Recipe C, D, E or P that rests on this
 OPTIONS = ("", " /Ob1", " /O1 /Ob1", " /Od /Ob1")
 
 
@@ -160,6 +160,35 @@ def without_names(cc, base, tip, recipe=""):
     return said + check(cc, *pair)
 
 
+def every_static(text):
+    """The text with __forceinline at each of its static functions, as far as their heads are understood"""
+    for name in {f.name for f in cppscan.functions(text) if "::" not in f.name and f.text.startswith("static")}:
+        text = re.sub(r"(?m)^(static )(?=(?!\w*inline\b)[A-Za-z_][\w:<> *&]*\s%s\()" % re.escape(name), r"\1__forceinline ", text)
+    return text
+
+
+def on_both_sides(cc, base, tip, recipe):
+    """A sentence, or identical.Refused: the same code with all static helpers of the file put back into their callers,
+    before the step and after it. For a step that gives work to a helper which was there already, or takes some from it:
+    check() puts back only new functions. It asks the same questions as that."""
+    files = guard.git("diff", "--name-only", "--no-renames", base, tip, "--", "src").split()
+    if recipe not in tuple("CDE") or len(files) != 1 or not files[0].endswith(".cpp"):
+        raise identical.Refused("not a step of Recipe C, D or E in one .cpp file")
+    against = problems(files, base, tip, recipe, away=True) if recipe != "C" else []  # identical.check() compiles such a file with its switch
+    if against:
+        raise identical.Refused(against[0])
+    pair, why = [commit_with(c, {files[0]: every_static(text_of(c, files[0]))}) for c in (base, tip)], []
+    for more in OPTIONS:
+        said = "with%s" % (more or " no other options")
+        try:
+            return "all static helpers put back on both sides, %s, not the played build: %s" % (said, identical.check(Changed(cc, more, True), files, *pair))
+        except identical.Refused as e:
+            if "not the same code" not in str(e):
+                raise
+            why.append("%s: %s" % (said, e))
+    raise identical.Refused(" | ".join(why))
+
+
 def of_working_tree(files):
     """A commit like HEAD with these files as they are now."""
     import splits
@@ -171,12 +200,12 @@ def is_enough(message):
     return re.search(r"(?m)^Recipe: [CEP]$", message) is not None
 
 
-def problems(files, base="HEAD", tip=None, recipe="E"):
+def problems(files, base="HEAD", tip=None, recipe="E", away=False):
     """What the evidence "replayed lines" asks of a step of Recipe E or P besides runs that execute its lines. For Recipe P
     also that the condition moved word for word from its only place (predicate.py)."""
     import predicate
     import replayed
-    return (predicate.problems(files, base, tip) if recipe == "P" else []) + replayed.check(files, base, tip, executed=False)[0]
+    return (predicate.problems(files, base, tip) if recipe == "P" else []) + replayed.check(files, base, tip, executed=False, away=away)[0]
 
 
 def recipe_of(message):

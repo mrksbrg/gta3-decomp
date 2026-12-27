@@ -1757,10 +1757,11 @@ def other_logic(files, base, tip):
     return odd if odd and argmap.check(files, base, tip)[0] else []
 
 
-def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None):
+def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None, away=False):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning.
     `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?
+    `away`: ask the same questions of a file that is empty in the played build, for a caller that compiles it with its own switch.
     `put_back`: will the code be shown to be the same with the new function put back? Not for unproven.py, which leaves out the same questions."""
     import argmap
     import callorder
@@ -1786,7 +1787,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
         if not before or not after:
             problems.append("%s is new or gone" % f)
             continue
-        if identical.other_home(f, tip):
+        if identical.other_home(f, tip) and not away:
             problems.append("%s is empty in the played build: only identical code counts" % f)
             continue
         try:
