@@ -747,3 +747,4 @@ lap2-745,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 04:57,e8d68344
 lap2-746,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 05:08,f5540535c8,4.47,4,2026-12-27 05:14,56f3f2a625,6.81 5.74,kept
 lap2-747,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 05:14,3d08276c18,6.81,4,2026-12-27 05:16,eec2f79447,7.57 9.66,kept
 lap2-748,src/control/GaragesPlayer.cpp,"smell paint shop, bomb shop and hide-out hold deep blocks in one switch each",2026-12-27 05:17,f7819f4c2f,5.74,18,2026-12-27 05:28,05e2eeadf1,7.05,kept
+lap2-749,src/control/GaragesPlayer.cpp,"smell the conditions and doors of paint shop, bomb shop and hide-out have no names",2026-12-27 05:28,83f4f47718,7.05,,,,,open
