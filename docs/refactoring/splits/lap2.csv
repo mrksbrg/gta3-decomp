@@ -204,3 +204,5 @@ src/vehicles/CarSuspension.cpp,src/vehicles/CarHydraulics.cpp,38ab849309
 src/vehicles/CarSuspension.h,src/vehicles/CarHydraulics.cpp,38ab849309
 src/core/CameraProcessSteps.cpp,src/core/CameraProcess.cpp,c89bb09169
 src/core/CameraProcessSteps.h,src/core/CameraProcess.cpp,c89bb09169
+src/peds/PedInjury.cpp,src/peds/PedDamage.cpp,6b7e712ed0
+src/peds/PedInjury.h,src/peds/PedDamage.cpp,6b7e712ed0
