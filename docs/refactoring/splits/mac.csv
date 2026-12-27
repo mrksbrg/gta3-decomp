@@ -156,3 +156,5 @@ src/audio/AudioLogicExplosions.cpp,src/audio/AudioLogicWorld.cpp,350104d22a
 src/core/RadarMapClip.cpp,src/core/RadarMap.cpp,84244e4b47
 src/core/CamHeightHelpers.cpp,src/core/CamHeight.cpp,7fcc12f3f8
 src/core/CamHeightHelpers.h,src/core/CamHeight.cpp,7fcc12f3f8
+src/peds/PedObjectiveHelpers.cpp,src/peds/PedObjective.cpp,05b58b7405
+src/peds/PedObjectiveHelpers.h,src/peds/PedObjective.cpp,05b58b7405
