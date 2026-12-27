@@ -481,35 +481,6 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThir
 		state.Triangle = 255;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eControllerType type)
-{
-	bool process = true;
-
-	if ((type == KEYBOARD || type == OPTIONAL_EXTRA) && button == rsNULL)
-		process = false;
-	if (type == JOYSTICK && button == 0)
-		process = false;
-	if (type == MOUSE && button == 0)
-		process = false;
-	CControllerState *state = FindStateOfPad(type);
-
-	if (process)
-	{
-		CPad *pad = CPad::GetPad(PAD1);
-		
-		if (pad != NULL)
-		{
-			if (FrontEndMenuManager.GetIsMenuActive())
-				AffectControllerStateOn_ButtonUp_All_Player_States(button, type, *state);
-
-#ifdef REGISTER_START_BUTTON
-			if (button == 12)
-				state->Start = 0;
-#endif
-		}
-	}
-}
-
 void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_States(int32 button, eControllerType type, CControllerState &state)
 {
 	if (button == GetControllerKeyAssociatedWithAction(NETWORK_TALK, type))
