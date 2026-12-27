@@ -158,16 +158,21 @@ static void RemovePedInSlot(int i)
 	delete p;
 }
 
-void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float split)
+static void PassMatrixToRwCamera(void)
 {
-	TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
-	TheCamera.GetMatrix().GetPosition() *= split;
-	TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
 	RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
 	pm->pos = TheCamera.GetPosition();
 	pm->at = TheCamera.GetForward();
 	pm->up = TheCamera.GetUp();
 	pm->right = TheCamera.GetRight();
+}
+
+void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float split)
+{
+	TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
+	TheCamera.GetMatrix().GetPosition() *= split;
+	TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
+	PassMatrixToRwCamera();
 	CameraFocusX = split * CameraFocusX + interpolation * pg->player_pos.x;
 	CameraFocusY = split * CameraFocusY + interpolation * pg->player_pos.y;
 	CameraFocusZ = split * CameraFocusZ + interpolation * pg->player_pos.z;
@@ -375,11 +380,7 @@ void CReplay::ProcessReplayCamera(void)
 		TheCamera.GetForward() = CVector(0.0f, 0.0f, -1.0f);
 		TheCamera.GetUp() = CVector(0.0f, 1.0f, 0.0f);
 		TheCamera.GetRight() = CVector(1.0f, 0.0f, 0.0f);
-		RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-		pm->pos = TheCamera.GetPosition();
-		pm->at = TheCamera.GetForward();
-		pm->up = TheCamera.GetUp();
-		pm->right = TheCamera.GetRight();
+		PassMatrixToRwCamera();
 		break;
 	}
 	case REPLAYCAMMODE_FIXED:
@@ -477,11 +478,7 @@ void CReplay::ProcessLookAroundCam(void)
 	TheCamera.GetUp() = up;
 	TheCamera.GetRight() = right;
 	TheCamera.SetPosition(camera_pt);
-	RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-	pm->pos = TheCamera.GetPosition();
-	pm->at = TheCamera.GetForward();
-	pm->up = TheCamera.GetUp();
-	pm->right = TheCamera.GetRight();
+	PassMatrixToRwCamera();
 	TheCamera.CalculateDerivedValues();
 	RwMatrixUpdate(RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)));
 	RwFrameUpdateObjects(RwCameraGetFrame(TheCamera.m_pRwCamera));
