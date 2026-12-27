@@ -774,3 +774,4 @@ lap2-772,src/core/CameraFollow.cpp,smell the two sides of a car have no names,20
 lap2-773,src/core/PadEdit.cpp,smell every key repeats the same lines,2026-12-27 08:01,875f2fb224,8.28,10,2026-12-27 08:11,a1de98b43d,9.38,kept
 lap2-774,src/renderer/CoronaRender.cpp,smell Excess Number of Function Arguments,2026-12-27 08:27,0f67115724,8.81,2,2026-12-27 08:29,d3b0d66ec5,9.38,kept
 lap2-775,src/audio/sampman_milesReverb.cpp,smell Bumpy Road Ahead,2026-12-27 09:06,b2474e24a9,9.84,2,2026-12-27 09:08,1eb7d2a594,9.53,undone
+lap2-776,src/audio/sampman_milesVolume.cpp,"smell Deep, Nested Complexity",2026-12-27 09:14,b31ac56883,8.95,,,,,open
