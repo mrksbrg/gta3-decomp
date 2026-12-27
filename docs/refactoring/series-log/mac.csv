@@ -253,4 +253,4 @@ mac-251,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:09,c23232fd
 mac-252,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:13,36f395b31d,2.47,0,2026-12-27 19:17,9b66a229ae,2.47,undone
 mac-253,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:31,3c3933e14e,2.48,13,2026-12-27 19:49,c5d7e6ae88,2.95,kept
 mac-254,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:49,ce483b345f,2.95,2,2026-12-27 19:52,bb125bed13,2.85,undone
-mac-255,src/skel/glfw/glfw.cpp,function InitialiseLanguage,2026-12-27 19:59,41499baccc,2.95,,,,,open
+mac-255,src/skel/glfw/glfw.cpp,function InitialiseLanguage,2026-12-27 19:59,41499baccc,2.95,1,2026-12-27 20:00,68cc3c6a19,2.98,kept
