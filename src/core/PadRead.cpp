@@ -151,6 +151,25 @@ ReadDualShock(CControllerState &NewState, const unsigned char *rdata, unsigned s
 }
 #endif
 
+#ifdef GTA_PS2
+static void
+ChoosePhaseByController(CPad *controller, int16 id)
+{
+	switch(id)
+	{
+	case 4: // Digital controller
+		controller->Phase = 40; // Try for analog(dualshock)
+		break;
+	case 7: // Dualshock2 controller
+		controller->Phase = 50;
+		break;
+	default:
+		controller->Phase = 99;
+		break;
+	}
+}
+#endif
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -181,18 +200,7 @@ void CPad::Update(int16 pad)
 		ext_id = scePadInfoMode(pad, 0, InfoModeCurExID, 0);
 		if (ext_id>0) id = ext_id;
 
-		switch(id)
-		{
-		case 4: // Digital controller
-			Phase = 40; // Try for analog(dualshock)
-			break;
-		case 7: // Dualshock2 controller
-			Phase = 50;
-			break;
-		default:
-			Phase = 99;
-			break;
-		}
+		ChoosePhaseByController(this, id);
 		break;
 
 		// Analog Controller (old dualshock)
