@@ -47,6 +47,19 @@ TeleportPlayerTo(const CVector &Source)
 }
 
 static void
+UpdatePanSpeedX(float &PanSpeedX)
+{
+	if(KEYDOWN(rsRIGHT) || KEYDOWN('D'))
+		PanSpeedX += 0.1f;
+	else if(KEYDOWN(rsLEFT) || KEYDOWN('A'))
+		PanSpeedX -= 0.1f;
+	else
+		PanSpeedX = 0.0f;
+	if(PanSpeedX > 70.0f) PanSpeedX = 70.0f;
+	if(PanSpeedX < -70.0f) PanSpeedX = -70.0f;
+}
+
+static void
 UpdateSpeed(float &Speed)
 {
 	if(CPad::GetPad(1)->GetSquare() || KEYDOWN('W'))
@@ -86,14 +99,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	UpdateSpeed(Speed);
 
 
-	if(KEYDOWN(rsRIGHT) || KEYDOWN('D'))
-		PanSpeedX += 0.1f;
-	else if(KEYDOWN(rsLEFT) || KEYDOWN('A'))
-		PanSpeedX -= 0.1f;
-	else
-		PanSpeedX = 0.0f;
-	if(PanSpeedX > 70.0f) PanSpeedX = 70.0f;
-	if(PanSpeedX < -70.0f) PanSpeedX = -70.0f;
+	UpdatePanSpeedX(PanSpeedX);
 
 
 	if(KEYDOWN(rsUP))
