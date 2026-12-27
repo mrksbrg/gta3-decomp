@@ -181,3 +181,4 @@ mac-179,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,20
 mac-180,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-27 04:09,389a882d42,9.02,0,2026-12-27 04:09,8fa54bbd1a,9.02,undone
 mac-181,src/renderer/SpecialFXMarkers.cpp,smell Excess Number of Function Arguments,2026-12-27 04:09,9a44455115,9.68,2,2026-12-27 04:10,19a3292428,9.68,undone
 mac-182,src/renderer/Lines.cpp,smell Excess Number of Function Arguments,2026-12-27 04:12,e314213275,9.68,1,2026-12-27 04:13,ae74888928,10.0,kept
+mac-183,src/renderer/WaterLevelWaves.cpp,smell Excess Number of Function Arguments,2026-12-27 04:13,1dd37247b2,9.68,,,,,open
