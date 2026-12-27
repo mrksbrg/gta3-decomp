@@ -56,6 +56,27 @@ InitialiseTracks(cMusicManager *manager, int pos)
 	}
 }
 
+#ifndef GTA_PS2
+static void
+ReplaceZeros(tm *pTm)
+{
+	if (pTm->tm_sec == 0)
+		pTm->tm_sec = AudioManager.m_anRandomTable[0];
+	if (pTm->tm_min == 0)
+		pTm->tm_min = AudioManager.m_anRandomTable[1];
+	if (pTm->tm_hour == 0)
+		pTm->tm_hour = AudioManager.m_anRandomTable[2];
+	if (pTm->tm_mday == 0)
+		pTm->tm_mday = AudioManager.m_anRandomTable[3];
+	if (pTm->tm_mon == 0)
+		pTm->tm_mon = AudioManager.m_anRandomTable[4];
+	if (pTm->tm_year == 0)
+		pTm->tm_year = AudioManager.m_anRandomTable[3];
+	if (pTm->tm_wday == 0)
+		pTm->tm_wday = AudioManager.m_anRandomTable[2];
+}
+#endif
+
 static int
 ChoosePositionFromClock()
 {
@@ -87,20 +108,7 @@ ChoosePositionFromClock()
 		pos = AudioManager.m_anRandomTable[0];
 	} else {
 		tm *pTm = localtime(&timevalue);
-		if (pTm->tm_sec == 0)
-			pTm->tm_sec = AudioManager.m_anRandomTable[0];
-		if (pTm->tm_min == 0)
-			pTm->tm_min = AudioManager.m_anRandomTable[1];
-		if (pTm->tm_hour == 0)
-			pTm->tm_hour = AudioManager.m_anRandomTable[2];
-		if (pTm->tm_mday == 0)
-			pTm->tm_mday = AudioManager.m_anRandomTable[3];
-		if (pTm->tm_mon == 0)
-			pTm->tm_mon = AudioManager.m_anRandomTable[4];
-		if (pTm->tm_year == 0)
-			pTm->tm_year = AudioManager.m_anRandomTable[3];
-		if (pTm->tm_wday == 0)
-			pTm->tm_wday = AudioManager.m_anRandomTable[2];
+		ReplaceZeros(pTm);
 		pos = pTm->tm_yday
 			* pTm->tm_wday
 			* pTm->tm_year
