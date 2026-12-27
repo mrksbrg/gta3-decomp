@@ -240,19 +240,13 @@ TakeGunForSpeedingPlayer(CPed *ped)
 }
 
 static void
-FaceTarget(CPed *ped)
-{
-	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-		ped->m_pedInObjective->GetPosition().x, ped->m_pedInObjective->GetPosition().y,
-		ped->GetPosition().x, ped->GetPosition().y);
-}
-
-static void
 HitTarget(CPed *ped)
 {
 	ped->SetMoveState(PEDMOVE_STILL);
 	ped->SetAttack(ped->m_pedInObjective);
-	FaceTarget(ped);
+	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		ped->m_pedInObjective->GetPosition().x, ped->m_pedInObjective->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
 	ped->SetShootTimer(CGeneral::GetRandomNumberInRange(0.0f, 500.0f));
 	ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(0.0f, 1500.0f));
 	ped->bObstacleShowedUpDuringKillObjective = false;
@@ -582,7 +576,7 @@ void
 TurnToTarget(CPed *ped)
 {
 	if (CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer)
-		FaceTarget(ped);
+		ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(ped->m_pedInObjective->GetPosition().x, ped->m_pedInObjective->GetPosition().y, ped->GetPosition().x, ped->GetPosition().y);
 }
 
 static void
