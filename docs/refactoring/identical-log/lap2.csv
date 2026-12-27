@@ -3702,3 +3702,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CReplay::RetrieveDetailedPedAnimation,src/control/ReplayPeds.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayPeds.cpp: CReplay::RetrieveDetailedPedAnimation differs
 2026-12-27,,E,CReplay::StorePedAnimation,src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CReplay::ProcessPedUpdate,src/control/Replay.h src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::RetrievePedAnimation,src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
