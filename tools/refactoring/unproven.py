@@ -282,20 +282,26 @@ def places():
         return list(csv.DictReader(f))
 
 
-def place(file, functions, rows):
-    """The first row that fits the file and, if it names functions, one of these"""
-    for r in rows:
-        if re.fullmatch(r["files"], file[len("src/"):]) and (not r["functions"] or any(re.search(r["functions"], n) for n in functions.split())):
-            return r
+def place(file, functions, rows, parents=None):
+    """The first row that fits the file and, if it names functions, one of these. A split-off file without a row has that of the
+    file it comes from. `parents`: the result of splits.load()"""
+    import splits
+    parents, seen = splits.load() if parents is None else parents, set()
+    while file not in seen:
+        for r in rows:
+            if re.fullmatch(r["files"], file[len("src/"):]) and (not r["functions"] or any(re.search(r["functions"], n) for n in functions.split())):
+                return r
+        seen.add(file)
+        file = parents[file]["original"] if file in parents else file
     return None
 
 
-def guide(rows, known):
+def guide(rows, known, parents=None):
     """The text for the one who plays: what to do in the game, the riskiest first"""
     by = collections.defaultdict(list)
     for r in rows:
         for f in r["file"].split() if r["reach"] != NOBODY else ():
-            p = place(f, r["functions"], known)
+            p = place(f, r["functions"], known, parents)
             by[(p["place"], p["do"]) if p else ("Not on the list of places", "Look at the file's name, and add it to play-places.csv.")].append((f, r))
     out = ["# What to play by hand", "",
            "Written by `tools/refactoring/unproven.py` from `not-proven.csv`: %d steps that neither a test nor the compiler shows to be right." % len(rows),
@@ -331,8 +337,11 @@ def as_csv(rows):
 
 
 def write(tips):
-    rows = collect(tips)
-    for path, text in ((LIST, as_csv(rows)), (GUIDE, guide(rows, places()))):
+    import splits
+    rows, parents = collect(tips), {}
+    for t in tips:
+        parents.update(splits.load(t))
+    for path, text in ((LIST, as_csv(rows)), (GUIDE, guide(rows, places(), parents))):
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
     return rows
