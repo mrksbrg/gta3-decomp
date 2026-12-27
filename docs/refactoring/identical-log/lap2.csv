@@ -3395,3 +3395,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,WatchChaseBehindPoliceCar,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: IsBehindPlayerSameWay is gone; IsFollowingPlayerClosely is new; CCamera::TryToStartNewCamMode differs; CCamera::TryToStartNewCamMode is gone and 1 more
 2026-12-27,,E,FindTarget,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: FindTarget differs; FindTargetOfCatalina is new; __real@42940000 is gone; __real@43480000 is gone
 2026-12-27,,E,FindTargetOfCatalina,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,FindTargetOfCatalina,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,

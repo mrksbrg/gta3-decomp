@@ -519,6 +519,18 @@ LandNearMansion(CHeli *heli, CVector &target)
 }
 
 static void
+TakeOff(CHeli *heli, CVector &target)
+{
+	target.x = heli->GetPosition().x;
+	target.y = heli->GetPosition().y;
+	target.z = 74.0f;
+	if(heli->GetPosition().z < 40.0f)
+		return;
+	PathPoint = 2;
+	heli->m_pathState = 9;
+}
+
+static void
 FindTargetOfCatalina(CHeli *heli, CVector &target)
 {
 	switch(heli->m_pathState){
@@ -541,13 +553,7 @@ FindTargetOfCatalina(CHeli *heli, CVector &target)
 
 	// Take off
 	case 8:
-		target.x = heli->GetPosition().x;
-		target.y = heli->GetPosition().y;
-		target.z = 74.0f;
-		if(heli->GetPosition().z < 40.0f)
-			break;
-		PathPoint = 2;
-		heli->m_pathState = 9;
+		TakeOff(heli, target);
 		break;
 	// Circle around dam
 	case 9:
