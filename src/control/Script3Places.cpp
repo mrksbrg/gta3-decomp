@@ -149,12 +149,19 @@ int8 CRunningScript::ChangeCarColour()
 	return 0;
 }
 
-int8 CRunningScript::ArmCarWithBomb()
+static CVehicle*
+GetCarOfScript(void)
 {
-	CollectParameters(&m_nIp, 2);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);
 	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
+	return pVehicle;
+}
+
+int8 CRunningScript::ArmCarWithBomb()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = GetCarOfScript();
 	((CAutomobile*)pVehicle)->m_bombType = ScriptParams[1];
 	((CAutomobile*)pVehicle)->m_pBombRigger = FindPlayerPed();
 	return 0;
@@ -183,9 +190,7 @@ int8 CRunningScript::IsCarArmedWithAnyBomb()
 int8 CRunningScript::SetTaxiLights()
 {
 	CollectParameters(&m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
-	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
+	CVehicle* pVehicle = GetCarOfScript();
 	((CAutomobile*)pVehicle)->SetTaxiLight(ScriptParams[1] != 0);
 	return 0;
 }
