@@ -556,6 +556,8 @@ def main():
             extra += [log] if log else []
         if a.recipe == "S" and splits.SHARED:
             a.note = (a.note + "\n\n" if a.note else "") + "Variables that were static and are shared now: " + ", ".join(splits.SHARED)
+        if a.recipe == "S" and splits.CALLED:
+            a.note = (a.note + "\n\n" if a.note else "") + "Functions that were static and are called from another file now: " + ", ".join(splits.CALLED)
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
                 "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,

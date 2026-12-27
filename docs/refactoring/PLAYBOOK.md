@@ -272,7 +272,20 @@ to one small header beside the original, such as `RendererShared.h`. Rules, all 
 
 A `static` function that is not `inline` is copied, as in point 4, not moved to the header.
 
-Do not split if a `static` function would have to lose its `static`.
+Do not split if a `static` function would have to lose its `static`, but for this case:
+
+**A big function whose `static` helpers would fill the file** (since 2026-12-27, checked by `step.py`). Where every further helper
+lowers the score, the helpers may move to a new file and the big function stays (`CamControl`, `ProcessControl` of the cars).
+A moved helper that is still called from another file of the split loses its `static`, and nothing else changes:
+
+- The split's one new header declares it, and nothing but this header: the same type, the same `#if`, no default argument. Every
+  file that has it or calls it includes the header.
+- Its name stands nowhere else in `src/` or `vendor/`, not even as a member, a local name or in a call. A helper whose
+  name does stays with the big function, with the helpers that it calls itself.
+- A helper that only its new file calls keeps its `static`.
+- The original may have only one function of that name, no forward declaration of it, and it is not `inline`.
+- The compiled code of all functions is compared, as for every split with a header. A `#pragma optimize` goes along into the new file.
+- The commit message lists the functions. A full replay, as for each split.
 
 **A `static` variable that both files need** (approved 2026-12-24, checked by `step.py`). It may lose its `static` and be declared `extern` in the
 split's one new header. All of this has to hold:
@@ -980,3 +993,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-27 02:30 | win | Two more runs, 183 in all: s126 (`commands`: script commands 500 to 599 and 800 to 899) and s127 (`buttons`: what the pad answers in all four modes). A new coverage map, of the code of round 33: merge campaign/lap2-pr-27 at f68be84d before you use it. | 140 of 141 planted faults show. The other one is in weak-lines.csv: the radius of `COMMAND_SET_CHAR_OBJ_RUN_TO_AREA`, which the game never uses. The old map came from older code, so it could not tell for some lines whether a run executes them. |
 | 2026-12-27 02:45 | win | A step in code that the played build leaves out (all of `glfw.cpp`, `custompipes_gl.cpp`, `CdStream_posix.cpp`, most of `crossplatform.cpp`; `python tools/refactoring/unplayed.py` lists every function) is refused by `step.py` and by a round, unless its commit says `Evidence: identical code (clang, Mac build)`. `Script5Collective.cpp` is now compared with `GTA_SCRIPT_COLLECTIVE` on. | "Identical code" said nothing there: the Windows compiler made nothing of the old text and nothing of the new one. Ten steps in `Script5Collective.cpp` had gone in that way; compiled with the switch, all ten are right. |
 | 2026-12-27 03:20 | win | Three gaps in the checks of a round. (1) A step that does not contain the commit of the newest coverage map is followed from the map before it (`cov*-before.json.gz`), as in its own lane. (2) A helper that takes an `assert` along: the code is also compared without the function's name, which the assert prints (`putback.without_names`). (3) A variable that only a warning calls unset: runs that execute every line and the same code with the helper put back are enough together. | Thirteen steps of lane mac were refused, and all of them were right. |
+| 2026-12-27 04:30 | win | Recipe S: the `static` helpers of one big function may move to a new file and lose their `static`, if the split's header declares them and their names stand nowhere else. The comparison of compiled code knows that unwind data names a `static` function in another way. | `CameraControl.cpp` and `CarUpdate.cpp` are one function with 40 to 80 helpers, and each further helper lowered their score. Drafted: 4.42 to 5.30 and 4.90 to 5.41. |

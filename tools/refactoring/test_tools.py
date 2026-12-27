@@ -2228,7 +2228,8 @@ class Splits(unittest.TestCase):
         find = lambda word, tip=None: {f: t for f, t in world.items() if word.lower() in t.lower()}  # noqa: E731
         real, taken = splits.elsewhere, splits.name_is_taken
         with mock.patch.object(splits, "elsewhere", lambda p, t, family, tip: real(p, t, family, tip, find, list(world) + list(files))), \
-                mock.patch.object(splits, "name_is_taken", lambda names, family, tip: taken(names, family, tip, find, lambda names: {"rwBusy": "vendor/rw.h"})):
+                mock.patch.object(splits, "name_is_taken", lambda names, family, tip: taken(names, family, tip, find, lambda names: {"rwBusy": "vendor/rw.h"})), \
+                mock.patch.object(splits, "used_elsewhere", lambda names, family, tip, real=splits.used_elsewhere: real(names, family, tip, find, lambda names: {"rwGo": "vendor/rw.h"})):
             return splits.split_problem("src/v/Car.cpp", old, texts["src/v/Car.cpp"], {f: t for f, t in world.items() if f in ("src/v/CarTwo.cpp", "src/v/CarShared.h")})
 
     def refused(self, why, *args, **more):
@@ -2476,6 +2477,67 @@ class Splits(unittest.TestCase):
             why = self.opened(header=head, old="static int rate = %s;\n" % value, variables="int rate = %s;\n" % value, two="void\ntwo(void)\n{\n\trate++;\n}\n")
             self.assertEqual(why is None or "no constant" not in why, fine, (value, why))
         self.assertIn("rwBusy is a name in vendor/rw.h", self.opened(header="#pragma once\nextern int rwBusy;\n", old="static int rwBusy;\n", variables="int rwBusy;\n"))
+
+    HELPERS = "static bool\nIsNear(tCar *car, float far)\n{\n\treturn car->x < far;\n}\n#ifdef X\nstatic void\nHonk(void)\n{\n\tn++;\n}\n#endif\n"
+    CALLS = "void\nBig(tCar *car)\n{\n\tif(IsNear(car, 2.0f))\n\t\tHonk();\n}\n"
+    CALLED = "#pragma once\nbool IsNear(tCar *car, float far);\n#ifdef X\nvoid Honk(void);\n#endif\n"
+
+    def called(self, header=None, helpers=None, big=None, old=None, **more):
+        """A split that moves the static helpers of one big function to CarTwo.cpp."""
+        use = self.HEAD + '#include "CarShared.h"\n'
+        return self.shared(self.CALLED if header is None else header, self.HEAD + "int n;\n" + (old or self.HELPERS) + self.CALLS, use + "int n;\n" + (big or self.CALLS),
+                           use + "extern int n;\n" + (helpers or self.HELPERS.replace("static ", "")), **more)
+
+    def test_functions_that_lose_static(self):
+        """Recipe S: the big function stays, its helpers move, and the header declares them."""
+        self.assertIsNone(self.called())
+        self.assertEqual((splits.CALLED, splits.SHARED), (["Honk", "IsNear"], []))
+        moved, one = self.HELPERS.replace("static ", ""), "bool IsNear(tCar *car, float far);\n"
+        for why, kw in (
+                ("unchanged but for `static`", dict(helpers=moved.replace("< far", "<= far"))),
+                ("unchanged but for `static`", dict(helpers=self.HELPERS)),
+                ("unchanged but for `static`", dict(helpers=moved.replace("#ifdef X\n", "").replace("#endif\n", ""))),
+                ("unchanged but for `static`", dict(big=moved + self.CALLS)),  # there twice
+                ("other #if conditions", dict(header=self.CALLED.replace("#ifdef X\n", "").replace("#endif\n", ""))),
+                ("another type than in the original", dict(header=self.CALLED.replace("float far", "int far"))),
+                ("another type than in the original", dict(header=self.CALLED.replace("bool IsNear", "int IsNear"))),
+                ("may hold types", dict(header=self.CALLED.replace("float far", "float far = 1.0f"))),
+                ("there twice", dict(header=self.CALLED + one)),
+                ("not the one static function", dict(header=self.CALLED + "void Big(tCar *car);\n")),
+                ("not the one static function", dict(header=self.CALLED + "void Other(void);\n")),
+                ("not the one static function", dict(old=self.HELPERS + "static bool\nIsNear(int x)\n{\n\treturn x;\n}\n")),
+                ("not moved unchanged", dict(header=self.CALLED.replace(one, ""))),  # lost `static`, and is not declared
+                ("declared a second time", dict(old="static bool IsNear(tCar *car, float far);\n" + self.HELPERS)),
+                ("keeps its `static`", dict(header=self.CALLED + "bool Alone(void);\n", old=self.HELPERS + "static bool\nAlone(void)\n{\n\treturn 1;\n}\n", helpers=moved + "bool\nAlone(void)\n{\n\treturn 1;\n}\n")),
+                # the name stands anywhere else, be it static there, a member or a call
+                ("needs one of its own", dict(others={"src/v/Bus.cpp": "static bool\nIsNear(int a)\n{\n\treturn a;\n}\n"})),
+                ("needs one of its own", dict(others={"src/v/Bus.h": "class CBus\n{\n\tvoid Honk(int);\n};\n"})),
+                ("needs one of its own", dict(others={"src/v/Bus.cpp": "void\ngo(void)\n{\n\tHonk();\n}\n"}))):
+            with self.subTest(why, **kw):
+                self.assertIn(why, self.called(**kw) or "accepted")
+        both = self.HEAD + '#include "CarShared.h"\n'
+        self.refused("does not include it", self.CALLED, self.HEAD + "int n;\n" + self.HELPERS + self.CALLS, both + "int n;\n" + self.CALLS, self.HEAD + "extern int n;\n" + moved)
+        self.assertIn("rwGo is a name in vendor/rw.h", self.called(header="#pragma once\nvoid rwGo(void);\n", old="static void\nrwGo(void)\n{\n}\n", helpers="void\nrwGo(void)\n{\n}\n", big="void\nBig(tCar *car)\n{\n\trwGo();\n}\n"))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_functions_that_lose_static_in_the_compiled_code(self):
+        see = lambda t: identical.compile_text(compiler(), "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        old = see("int n; static int Go(int a) { return a + n; } int Big() { return Go(2); }")
+        big, go = see("extern int n; int Go(int a); int Big() { return Go(2); }"), "int n; int Go(int a) { return a + n; }"
+        parts = {"a.cpp": big, "b.cpp": see(go)}
+        self.assertIsNone(identical.wrongly_opened(old, parts, [], ["Go"]))
+        self.assertIn("Go lost `static`", identical.wrongly_opened(old, parts, []))
+        self.assertEqual(identical.split_differences(old, parts, {"Go", "Big"}), [])
+        # with a frame of its own it has unwind data, which names a static function in another way
+        frame = "struct S { int a[9]; }; S Get(int); %s"
+        framed = see(frame % "static int Go(int a) { S s = Get(a); return s.a[2]; } int Big() { return Go(2); }")
+        ends = [see(frame % t) for t in ("int Go(int a); int Big() { return Go(2); }", "int Go(int a) { S s = Get(a); return s.a[2]; }", "int Go(int a) { S s = Get(a); return s.a[3]; }")]
+        self.assertTrue(any(".pdata" in repr(p.value) for n, p in framed.items() if "Go" in n))
+        self.assertEqual(identical.split_differences(framed, {"a.cpp": ends[0], "b.cpp": ends[1]}, {"Go", "Big"}), [])
+        self.assertTrue(identical.split_differences(framed, {"a.cpp": ends[0], "b.cpp": ends[2]}, {"Go", "Big"}))
+        for a, b in (("a + n", "a - n"), ("return a", "n = 0; return a")):
+            self.assertTrue(identical.split_differences(old, {"a.cpp": big, "b.cpp": see(go.replace(a, b))}, {"Go", "Big"}))
+        self.assertTrue(identical.split_differences(old, {"a.cpp": see("int Go(int a); int Big() { return Go(3); }"), "b.cpp": see(go)}, {"Go", "Big"}))
 
     def test_at_most_ten_shared_variables(self):
         for n, fine in ((10, True), (11, False)):
