@@ -163,6 +163,15 @@ GuardSpotFrom(CPed *ped, const CVector &dest, float safeDist)
 	ped->m_distanceToCountSeekDoneEx = safeDist;
 }
 
+static void
+SeekPoint(CPed *ped, const CVector &dest)
+{
+	ped->m_pNextPathNode = nil;
+	ped->m_nextRoutePointPos = dest;
+	ped->m_vecSeekPos = ped->m_nextRoutePointPos;
+	ped->bUsePedNodeSeek = true;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 {
@@ -185,10 +194,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	if (newObj == OBJECTIVE_GUARD_SPOT) {
 		GuardSpotFrom(this, dest, safeDist);
 	} else if (LeadsToArea(newObj)) {
-		m_pNextPathNode = nil;
-		m_nextRoutePointPos = dest;
-		m_vecSeekPos = m_nextRoutePointPos;
-		bUsePedNodeSeek = true;
+		SeekPoint(this, dest);
 	}
 }
 
