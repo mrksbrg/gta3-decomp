@@ -408,6 +408,12 @@ RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, float sprite
 	}
 }
 
+static bool
+IsCoronaInRange(CRegisteredCorona *corona, const CVector &spriteCoors)
+{
+	return corona->fadeAlpha && spriteCoors.z < corona->drawDist;
+}
+
 static void
 RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 {
@@ -434,7 +440,7 @@ RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 	}
 
 
-	if(!(corona->fadeAlpha && spriteCoors.z < corona->drawDist))
+	if(!(IsCoronaInRange(corona, spriteCoors)))
 		return;
 
 	float recipz = 1.0f/spriteCoors.z;
