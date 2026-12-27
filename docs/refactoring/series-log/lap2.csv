@@ -792,3 +792,4 @@ lap2-790,src/core/StreamingDeleteByView.cpp,smell Overall Code Complexity,2026-1
 lap2-791,src/peds/PedFightStrike.cpp,smell Overall Code Complexity,2026-12-27 09:57,e2d4a6f26c,7.89,4,2026-12-27 10:02,f01fa47f5d,7.65,undone
 lap2-792,src/renderer/ParticleUpdate.cpp,"smell Deep, Nested Complexity",2026-12-27 10:02,d058d82c36,7.64,2,2026-12-27 10:04,e7fa7423d2,7.9,kept
 lap2-793,src/control/PathNodes.cpp,smell Primitive Obsession,2026-12-27 10:05,6bbadeec79,8.63,6,2026-12-27 10:08,f932eae2d4,8.96,kept
+lap2-794,src/control/ReplayPeds.cpp,smell Overall Code Complexity,2026-12-27 10:09,c753614962,9.38,,,,,open
