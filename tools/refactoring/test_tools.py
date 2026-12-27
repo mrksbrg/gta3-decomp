@@ -6,6 +6,7 @@ that opens a window, and nothing outside a temporary folder is written.
 """
 
 import collections
+import glob
 import json
 import os
 import re
@@ -1403,6 +1404,15 @@ class BacklogSplits(unittest.TestCase):
             rows = backlog.with_splits([t] + own)
         self.assertEqual([(r["task"], r["owner"], r["loc"]) for r in rows],
                          [("G005", "lap2", str(4000 - loc)), ("G005a", "mac", str(loc))])
+
+    def test_more_split_files_than_letters(self):
+        t = {"task": "G005", "file": "a.cpp", "owner": "lap2", "phase": "2", "baseline": "1.00", "loc": "4000", "line_coverage": "0.7"}
+        real = sorted(os.path.relpath(f, machine.REPO).replace("\\", "/") for f in glob.glob(os.path.join(machine.REPO, "src", "core", "*.cpp")))[:30]
+        with mock.patch.object(splits, "load", lambda tip=None: {f: {"original": "a.cpp"} for f in real}):
+            rows = backlog.with_splits([t])
+            again = backlog.with_splits([t, dict(t, task="G005ab", file=real[27], owner="mac")])
+        self.assertEqual(["G005", "G005a", "G005z", "G005aa", "G005ad"], [rows[k]["task"] for k in (0, 1, 26, 27, 30)])
+        self.assertEqual({r["file"]: r["owner"] for r in again}[real[27]], "mac")
 
 
 class Plan(unittest.TestCase):
