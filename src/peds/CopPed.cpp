@@ -829,6 +829,12 @@ FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
 	}
 }
 
+static bool
+IsPlayerStillFree(CPlayerPed *player)
+{
+	return player->m_nPedState != PED_ARRESTED && !player->DyingOrDead();
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -868,7 +874,7 @@ CCopPed::ProcessControl(void)
 			SetIdle();
 	}
 	if (m_bIsInPursuit) {
-		if (player->m_nPedState != PED_ARRESTED && !player->DyingOrDead()) {
+		if (IsPlayerStillFree(player)) {
 			SayPursuit(this);
 		}
 	}
