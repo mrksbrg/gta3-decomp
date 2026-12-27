@@ -30,12 +30,6 @@ IsLyingOnGround(CPed *hitTo)
 	return hitTo->m_nPedState == PED_DEAD || hitTo->UseGroundColModel();
 }
 
-static bool
-IsReactingToHit(CPed *hitTo)
-{
-	return hitTo->m_curFightMove > FIGHTMOVE_GROUNDKICK && hitTo->m_curFightMove < FIGHTMOVE_IDLE2NORM;
-}
-
 void
 CPed::PlayHitSound(CPed *hitTo)
 {
@@ -78,7 +72,7 @@ CPed::PlayHitSound(CPed *hitTo)
 	uint16 soundId;
 
 	// And this is why second dimension is between 13 and 22.
-	if (IsReactingToHit(hitTo)) {
+	if (hitTo->m_curFightMove > FIGHTMOVE_GROUNDKICK && hitTo->m_curFightMove < FIGHTMOVE_IDLE2NORM) {
 		soundId = hitSoundsByFightMoves[m_curFightMove - FIGHTMOVE_STDPUNCH][hitTo->m_curFightMove - FIGHTMOVE_HITFRONT];
 
 	} else {
