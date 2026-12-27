@@ -159,26 +159,6 @@ struct CPedShadowValues
 	float *pfDisplacementY;
 };
 
-struct CShadowToCast
-{
-	float fStartX;
-	float fStartY;
-	float fEndX;
-	float fEndY;
-	CVector *pPosn;
-	float fFrontX;
-	float fFrontY;
-	float fSideX;
-	float fSideY;
-	int16 nIntensity;
-	uint8 nRed;
-	uint8 nGreen;
-	uint8 nBlue;
-	float fZDistance;
-	float fScale;
-	CPolyBunch **ppPolyBunch;
-};
-
 class CShadows
 {
 public:
@@ -205,7 +185,8 @@ public:
 	static void RenderStoredShadows          (void);
 	static void RenderStaticShadows          (void);
 	static void GeneratePolysForStaticShadow (int16 nStaticShadowID);
-	static void CastShadowSectorList         (CPtrList &PtrList, const CShadowToCast &shadow);
+	static void CastShadowSectorList         (CPtrList &PtrList, float fStartX, float fStartY, float fEndX, float fEndY,
+																							     CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance,               float fScale, CPolyBunch **ppPolyBunch);
 	static void CastShadowEntity             (CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY,
 																							     CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance,               float fScale, CPolyBunch **ppPolyBunch);
 	static void UpdateStaticShadows          (void);
