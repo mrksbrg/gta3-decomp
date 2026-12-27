@@ -720,4 +720,4 @@ lap2-718,src/core/Cam.cpp,"smell smell one function measures the target, picks t
 lap2-719,src/control/Replay.cpp,"smell smell one function plays back every kind of packet, another restores the whole world",2026-12-27 01:57,406258d192,4.6,14,2026-12-27 02:13,a61f6275b7,5.23,kept
 lap2-720,src/control/Phones.cpp,"smell smell one function hangs up, rings and answers every phone",2026-12-27 02:15,8d51fbbbb8,7.58,6,2026-12-27 02:20,25c2871058,8.37,kept
 lap2-721,src/control/Script4.cpp,smell one function runs every script command from 800 to 899,2026-12-27 02:20,daf727ec85,7.11,2,2026-12-27 02:24,4d19126a9e,7.22,kept
-lap2-722,src/vehicles/Heli.cpp,"smell one function steers the helicopter, keeps it off walls and shoots",2026-12-27 02:25,778bee1e12,7.42,,,,,open
+lap2-722,src/vehicles/Heli.cpp,"smell one function steers the helicopter, keeps it off walls and shoots",2026-12-27 02:25,778bee1e12,7.42,4,2026-12-27 02:28,4702b91809,7.96,kept
