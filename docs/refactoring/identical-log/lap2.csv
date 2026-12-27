@@ -3743,3 +3743,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
 2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: LetFasterPlayerCatchUp is new; CCarAI::UpdateCarAI differs; CCarAI::UpdateCarAI is gone
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
