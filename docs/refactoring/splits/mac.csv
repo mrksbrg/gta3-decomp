@@ -306,3 +306,4 @@ src/control/Script5AreaPlayerStop.cpp,src/control/Script5AreaChecks.cpp,7fed4964
 src/control/Script5LocateJudgeChar.cpp,src/control/Script5LocateJudge.cpp,934a871be2
 src/control/ScriptPlayerInArea3D.cpp,src/control/ScriptCommands0Long.cpp,4a0419e9a8
 src/control/ScriptCreateChar.cpp,src/control/ScriptCommands100Long.cpp,e5c905852f
+src/core/CamHeightRoad.cpp,src/core/CamHeightHelpers.cpp,61d0f23c29

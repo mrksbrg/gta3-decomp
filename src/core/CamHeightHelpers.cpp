@@ -34,21 +34,6 @@ ShouldCheckRoadHeight(CCam *cam, bool Inside, bool OnRoad, bool PreviouslyFailed
 		cam->m_fCloseInPedHeightOffset < 0.0001f && !Inside;
 }
 
-bool
-IsOnRoadSurface(CEntity *target)
-{
-	bool OnRoad = false;
-	switch(((CPhysical*)target)->m_nSurfaceTouched)
-	case SURFACE_GRASS:
-	case SURFACE_GRAVEL:
-	case SURFACE_MUD_DRY:
-	case SURFACE_THICK_METAL_PLATE:
-	case SURFACE_RUBBER:
-	case SURFACE_STEEP_CLIFF:
-		OnRoad = true;
-	return OnRoad;
-}
-
 void
 RaiseCamForZoom(CCam *cam)
 {
