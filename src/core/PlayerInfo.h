@@ -17,6 +17,20 @@ class CVehicle;
 class CPlayerPed;
 class CCivilianPed;
 
+struct CCarSearchArea
+{
+	float unk1;
+	float unk2;
+	float unk3;
+	float unk4;
+};
+
+struct CClosestCar
+{
+	float *lastCloseness;
+	CVehicle **closestCarOutput;
+};
+
 class CPlayerInfo
 {
 public:
@@ -76,7 +90,7 @@ public:
 	void EvaluateCarPosition(CEntity*, CPed*, float, float*, CVehicle**);
 	void LoadPlayerInfo(uint8 *buf, uint32 size);
 	void SavePlayerInfo(uint8 *buf, uint32* size);
-	void FindClosestCarSectorList(CPtrList&, CPed*, float, float, float, float, float*, CVehicle**);
+	void FindClosestCarSectorList(CPtrList&, CPed*, const CCarSearchArea&, const CClosestCar&);
 
 #ifdef GTA_PC
 	void LoadPlayerSkin();

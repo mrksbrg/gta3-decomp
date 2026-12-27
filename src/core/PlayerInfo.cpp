@@ -216,9 +216,9 @@ FindClosestCar(CPlayerInfo *info, float &lastCloseness, CVehicle *&carBelow)
 		for (int curX = minXSector; curX <= maxXSector; curX++) {
 			CSector *sector = CWorld::GetSector(curX, curY);
 			info->FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES], info->m_pPed,
-				minX, minY, maxX, maxY, &lastCloseness, &carBelow);
+				{ minX, minY, maxX, maxY }, { &lastCloseness, &carBelow });
 			info->FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], info->m_pPed,
-				minX, minY, maxX, maxY, &lastCloseness, &carBelow);
+				{ minX, minY, maxX, maxY }, { &lastCloseness, &carBelow });
 		}
 	}
 }
@@ -545,7 +545,7 @@ IsUnusableCar(CVehicle *car)
 }
 
 void
-CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, float unk2, float unk3, float unk4, float* lastCloseness, CVehicle** closestCarOutput)
+CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, const CCarSearchArea &area, const CClosestCar &closest)
 {
 	for (CPtrNode* node = carList.first; node; node = node->next) {
 		CVehicle *car = (CVehicle*)node->item;
@@ -563,7 +563,7 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 			continue;
 		float dist = (ped->GetPosition() - carCentre).Magnitude2D();
 		if (IsCarInReach(car, dist)) {
-			EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
+			EvaluateCarPosition(car, ped, dist, closest.lastCloseness, closest.closestCarOutput);
 		}
 	}
 }
