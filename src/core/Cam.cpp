@@ -99,6 +99,12 @@ TurnTo(CCam *cam, int32 direction)
 	cam->DirectionWasLooking = direction;
 }
 
+static bool
+IsVehicleMode(int32 Mode)
+{
+	return Mode == CCam::MODE_CAM_ON_A_STRING || Mode == CCam::MODE_1STPERSON || Mode == CCam::MODE_BEHINDBOAT;
+}
+
 void
 CCam::Process(void)
 {
@@ -303,7 +309,7 @@ CCam::Process(void)
 	LookingRight = false;
 	SourceBeforeLookBehind = Source;
 	if(&TheCamera.Cams[TheCamera.ActiveCam] == this){
-		if((Mode == MODE_CAM_ON_A_STRING || Mode == MODE_1STPERSON || Mode == MODE_BEHINDBOAT) &&
+		if(IsVehicleMode(Mode) &&
 		   CamTargetEntity->IsVehicle()){
 			if(CPad::GetPad(0)->GetLookBehindForCar()){
 				LookBehind();
