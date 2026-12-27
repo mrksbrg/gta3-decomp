@@ -86,16 +86,22 @@ int8 CRunningScript::SwapNearestBuildingModel()
 	return 0;
 }
 
+static void
+MakeObjectDynamic(CObject *pObject)
+{
+	if (pObject->bIsStatic) {
+		pObject->SetIsStatic(false);
+		pObject->AddToMovingList();
+	}
+}
+
 int8 CRunningScript::SetObjectDynamic()
 {
 	CollectParameters(&m_nIp, 2);
 	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 	script_assert(pObject);
 	if (ScriptParams[1]) {
-		if (pObject->bIsStatic) {
-			pObject->SetIsStatic(false);
-			pObject->AddToMovingList();
-		}
+		MakeObjectDynamic(pObject);
 	}
 	else {
 		if (!pObject->bIsStatic) {
