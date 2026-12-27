@@ -272,6 +272,30 @@ WatchPlayerIfInSight(CCamera *camera, const CVector &camPos)
 	return true;
 }
 
+static bool
+WatchChaseBehindPoliceCar(CCamera *camera)
+{
+	CVehicle *veh;
+	int i;
+
+	i = CPools::GetVehiclePool()->GetSize();
+	while(--i >= 0){
+		veh = CPools::GetVehiclePool()->GetSlot(i);
+		if(veh && IsOtherPoliceCar(veh)){
+			float dx = veh->GetPosition().x - FindPlayerCoors().x;
+			float dy = veh->GetPosition().y - FindPlayerCoors().y;
+			float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
+			if(dist < 30.0f){
+				if(IsBehindPlayerSameWay(veh, dx, dy)){
+					camera->TakeControl(veh, CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -360,22 +384,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 			return false;
 		if(IsPlayerInBoat())
 			return false;
-		i = CPools::GetVehiclePool()->GetSize();
-		while(--i >= 0){
-			veh = CPools::GetVehiclePool()->GetSlot(i);
-			if(veh && IsOtherPoliceCar(veh)){
-				float dx = veh->GetPosition().x - FindPlayerCoors().x;
-				float dy = veh->GetPosition().y - FindPlayerCoors().y;
-				float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
-				if(dist < 30.0f){
-					if(IsBehindPlayerSameWay(veh, dx, dy)){
-						TakeControl(veh, CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
-						return true;
-					}
-				}
-			}
-		}
-		return false;
+		return WatchChaseBehindPoliceCar(this);
 	case OBBE_COPCAR_WHEEL:
 #ifdef FIX_BUGS
 		if (CReplay::IsPlayingBack())
