@@ -361,6 +361,17 @@ int8 CRunningScript::StoreCarPlayerIsInNoSave()
 	return 0;
 }
 
+int8 CRunningScript::PrintHelp()
+{
+	if (IsHelpTextSkippedWithMouse(m_nIp)) {
+		m_nIp += KEY_LENGTH_IN_SCRIPT;
+		return 0;
+	}
+	wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	CHud::SetHelpMessage(text, false);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -912,15 +923,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_bRightJustify = ScriptParams[0] != 0;
 		return 0;
 	case COMMAND_PRINT_HELP:
-	{
-		if (IsHelpTextSkippedWithMouse(m_nIp)) {
-			m_nIp += KEY_LENGTH_IN_SCRIPT;
-			return 0;
-		}
-		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		CHud::SetHelpMessage(text, false);
-		return 0;
-	}
+		return PrintHelp();
 	case COMMAND_CLEAR_HELP:
 		CHud::SetHelpMessage(nil, false);
 		return 0;
