@@ -894,6 +894,38 @@ RemoveRemainingEntities(int vehicle_min_index, int ped_min_index)
 		RemovePedInSlot(i);
 }
 
+void
+CReplay::CreateRecordedVehicle(tVehicleUpdatePacket *vp)
+{
+	CVehicle* new_v;
+	int mi = vp->mi;
+	if (CStreaming::ms_aInfoForModel[mi].m_loadState != 1) {
+		CStreaming::RequestModel(mi, 0);
+	}
+	else {
+		if (mi == MI_DEADDODO || mi == MI_AIRTRAIN) {
+			new_v = new(vp->index << 8) CPlane(mi, 2);
+		}
+		else if (mi == MI_TRAIN) {
+			new_v = new(vp->index << 8) CTrain(mi, 2);
+		}
+		else if (mi == MI_CHOPPER || mi == MI_ESCAPE) {
+			new_v = new(vp->index << 8) CHeli(mi, 2);
+		}
+		else if (CModelInfo::IsBoatModel(mi)){
+			new_v = new(vp->index << 8) CBoat(mi, 2);
+		}
+		else{
+			new_v = new(vp->index << 8) CAutomobile(mi, 2);
+		}
+		new_v->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+		vp->matrix.DecompressIntoFullMatrix(new_v->GetMatrix());
+		new_v->m_currentColour1 = vp->primary_color;
+		new_v->m_currentColour2 = vp->secondary_color;
+		CWorld::Add(new_v);
+	}
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -938,34 +970,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 				RemoveVehicleInSlot(i);
 			vehicle_min_index = vp->index + 1;
 			CVehicle* v = CPools::GetVehiclePool()->GetSlot(vp->index);
-			CVehicle* new_v;
 			if (!v) {
-				int mi = vp->mi;
-				if (CStreaming::ms_aInfoForModel[mi].m_loadState != 1) {
-					CStreaming::RequestModel(mi, 0);
-				}
-				else {
-					if (mi == MI_DEADDODO || mi == MI_AIRTRAIN) {
-						new_v = new(vp->index << 8) CPlane(mi, 2);
-					}
-					else if (mi == MI_TRAIN) {
-						new_v = new(vp->index << 8) CTrain(mi, 2);
-					}
-					else if (mi == MI_CHOPPER || mi == MI_ESCAPE) {
-						new_v = new(vp->index << 8) CHeli(mi, 2);
-					}
-					else if (CModelInfo::IsBoatModel(mi)){
-						new_v = new(vp->index << 8) CBoat(mi, 2);
-					}
-					else{
-						new_v = new(vp->index << 8) CAutomobile(mi, 2);
-					}
-					new_v->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
-					vp->matrix.DecompressIntoFullMatrix(new_v->GetMatrix());
-					new_v->m_currentColour1 = vp->primary_color;
-					new_v->m_currentColour2 = vp->secondary_color;
-					CWorld::Add(new_v);
-				}
+				CreateRecordedVehicle(vp);
 			}
 			ProcessCarUpdate(CPools::GetVehiclePool()->GetSlot(vp->index), interpolation, buffer);
 			buffer->m_nOffset += sizeof(tVehicleUpdatePacket);
