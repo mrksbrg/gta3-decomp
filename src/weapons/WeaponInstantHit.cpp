@@ -309,6 +309,19 @@ AimStraightAhead(CEntity *shooter, CVector *fireSource, CWeaponInfo *info, CVect
 	target.y += rotOffset.y * info->m_fRange;
 }
 
+static void
+MakeSparksOnHeli(eWeaponType weaponType, CVector *source, CVector *target)
+{
+	int32 rotSpeed = FindSpeedOfSparks(weaponType);
+
+	CVector bulletPos;
+	if ( CHeli::TestBulletCollision(source, target, &bulletPos, 4) )
+	{
+		for ( int32 i = 0; i < 16; i++ )
+			CParticle::AddParticle(PARTICLE_SPARK, bulletPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, rotSpeed);
+	}
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -410,14 +423,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		ProcessLineOfSight(src, trgt,point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		CWorld::bIncludeDeadPeds = false;
 
-		int32 rotSpeed = FindSpeedOfSparks(m_eWeaponType);
-
-		CVector bulletPos;
-		if ( CHeli::TestBulletCollision(&src, &trgt, &bulletPos, 4) )
-		{
-			for ( int32 i = 0; i < 16; i++ )
-				CParticle::AddParticle(PARTICLE_SPARK, bulletPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, rotSpeed);
-		}
+		MakeSparksOnHeli(m_eWeaponType, &src, &trgt);
 	}
 	else
 	{
@@ -428,14 +434,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 		ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 
-		int32 rotSpeed = FindSpeedOfSparks(m_eWeaponType);
-
-		CVector bulletPos;
-		if ( CHeli::TestBulletCollision(fireSource, &target, &bulletPos, 4) )
-		{
-			for ( int32 i = 0; i < 16; i++ )
-				CParticle::AddParticle(PARTICLE_SPARK, bulletPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, rotSpeed);
-		}
+		MakeSparksOnHeli(m_eWeaponType, fireSource, &target);
 	}
 
 	if ( IsLeaderOfShooter(shooter, victim) )
