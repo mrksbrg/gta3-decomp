@@ -351,6 +351,7 @@ public:
 	int8 SetCarCoordinates();
 	int8 CreateChar();
 	int8 SetCharCoordinates(int32 command);
+	int8 CreateCar();
 	int8 ProcessCommands200To299(int32);
 	int8 IsButtonPressed();
 	int8 IsPlayerInZone();

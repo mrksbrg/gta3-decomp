@@ -222,6 +222,54 @@ int8 CRunningScript::SetCharCoordinates(int32 command)
 	return 0;
 }
 
+int8 CRunningScript::CreateCar()
+{
+	CollectParameters(&m_nIp, 4);
+	int32 handle;
+	if (CModelInfo::IsBoatModel(ScriptParams[0])) {
+		CBoat* boat = new CBoat(ScriptParams[0], MISSION_VEHICLE);
+		CVector pos = *(CVector*)&ScriptParams[1];
+		PutOnGroundIfNoHeight(pos);
+		pos.z += boat->GetDistanceFromCentreOfMassToBaseOfModel();
+		boat->SetPosition(pos);
+		CTheScripts::ClearSpaceForMissionEntity(pos, boat);
+		boat->SetStatus(STATUS_ABANDONED);
+		boat->bIsLocked = true;
+		boat->AutoPilot.m_nCarMission = MISSION_NONE;
+		boat->AutoPilot.m_nTempAction = TEMPACT_NONE; /* Animation ID? */
+		boat->AutoPilot.m_nCruiseSpeed = boat->AutoPilot.m_fMaxTrafficSpeed = 20.0f;
+		CWorld::Add(boat);
+		handle = CPools::GetVehiclePool()->GetIndex(boat);
+	}
+	else {
+		CVehicle* car;
+		if (!CModelInfo::IsBikeModel(ScriptParams[0]))
+			car = new CAutomobile(ScriptParams[0], MISSION_VEHICLE);
+		CVector pos = *(CVector*)&ScriptParams[1];
+		PutOnGroundIfNoHeight(pos);
+		pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
+		car->SetPosition(pos);
+		CTheScripts::ClearSpaceForMissionEntity(pos, car);
+		car->SetStatus(STATUS_ABANDONED);
+		car->bIsLocked = true;
+		CCarCtrl::JoinCarWithRoadSystem(car);
+		car->AutoPilot.m_nCarMission = MISSION_NONE;
+		car->AutoPilot.m_nTempAction = TEMPACT_NONE; /* Animation ID? */
+		car->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+		car->AutoPilot.m_nCruiseSpeed = car->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
+		car->AutoPilot.m_nCurrentLane = car->AutoPilot.m_nNextLane = 0;
+		car->bEngineOn = false;
+		car->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pos);
+		car->bHasBeenOwnedByPlayer = true;
+		CWorld::Add(car);
+		handle = CPools::GetVehiclePool()->GetIndex(car);
+	}
+	ScriptParams[0] = handle;
+	StoreParameters(&m_nIp, 1);
+	CleanUpAfterMission(this, handle, CLEANUP_CAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -647,52 +695,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_CREATE_CAR:
-	{
-		CollectParameters(&m_nIp, 4);
-		int32 handle;
-		if (CModelInfo::IsBoatModel(ScriptParams[0])) {
-			CBoat* boat = new CBoat(ScriptParams[0], MISSION_VEHICLE);
-			CVector pos = *(CVector*)&ScriptParams[1];
-			PutOnGroundIfNoHeight(pos);
-			pos.z += boat->GetDistanceFromCentreOfMassToBaseOfModel();
-			boat->SetPosition(pos);
-			CTheScripts::ClearSpaceForMissionEntity(pos, boat);
-			boat->SetStatus(STATUS_ABANDONED);
-			boat->bIsLocked = true;
-			boat->AutoPilot.m_nCarMission = MISSION_NONE;
-			boat->AutoPilot.m_nTempAction = TEMPACT_NONE; /* Animation ID? */
-			boat->AutoPilot.m_nCruiseSpeed = boat->AutoPilot.m_fMaxTrafficSpeed = 20.0f;
-			CWorld::Add(boat);
-			handle = CPools::GetVehiclePool()->GetIndex(boat);
-		}
-		else {
-			CVehicle* car;
-			if (!CModelInfo::IsBikeModel(ScriptParams[0]))
-				car = new CAutomobile(ScriptParams[0], MISSION_VEHICLE);
-			CVector pos = *(CVector*)&ScriptParams[1];
-			PutOnGroundIfNoHeight(pos);
-			pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
-			car->SetPosition(pos);
-			CTheScripts::ClearSpaceForMissionEntity(pos, car);
-			car->SetStatus(STATUS_ABANDONED);
-			car->bIsLocked = true;
-			CCarCtrl::JoinCarWithRoadSystem(car);
-			car->AutoPilot.m_nCarMission = MISSION_NONE;
-			car->AutoPilot.m_nTempAction = TEMPACT_NONE; /* Animation ID? */
-			car->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-			car->AutoPilot.m_nCruiseSpeed = car->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
-			car->AutoPilot.m_nCurrentLane = car->AutoPilot.m_nNextLane = 0;
-			car->bEngineOn = false;
-			car->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pos);
-			car->bHasBeenOwnedByPlayer = true;
-			CWorld::Add(car);
-			handle = CPools::GetVehiclePool()->GetIndex(car);
-		}
-		ScriptParams[0] = handle;
-		StoreParameters(&m_nIp, 1);
-		CleanUpAfterMission(this, handle, CLEANUP_CAR);
-		return 0;
-	}
+		return CreateCar();
 	case COMMAND_DELETE_CAR:
 	{
 		CollectParameters(&m_nIp, 1);
