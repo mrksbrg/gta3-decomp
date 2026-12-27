@@ -392,12 +392,30 @@ IsVehicleTooMany(int id)
 		CStreaming::ms_numVehiclesLoaded >= desiredNumVehiclesLoaded;
 }
 
+static void
+FinishLoadingFile(int32 ch, int i, int id)
+{
+	int cdsize;
+
+	cdsize = CStreaming::ms_aInfoForModel[id].GetCdSize();
+	if(IsVehicleTooMany(id) &&
+	   !CStreaming::RemoveLoadedVehicle() &&
+	   IsVehicleDroppable(id)){
+		DropVehicle(id);
+	}else{
+		CStreaming::MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
+		CStreaming::ConvertBufferToObject(&CStreaming::ms_pStreamingBuffer[ch][CStreaming::ms_channel[ch].offsets[i]*CDSTREAM_SECTOR_SIZE],
+			id);
+		ReleaseSlotOrQueueSecondPart(ch, i, id);
+	}
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
 {
 	int status;
-	int i, id, cdsize;
+	int i, id;
 
 	status = CdStreamGetStatus(ch);
 	if(status != STREAM_NONE){
@@ -418,17 +436,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			if(id == -1)
 				continue;
 
-			cdsize = ms_aInfoForModel[id].GetCdSize();
-			if(IsVehicleTooMany(id) &&
-			   !RemoveLoadedVehicle() &&
-			   IsVehicleDroppable(id)){
-				DropVehicle(id);
-			}else{
-				MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
-				ConvertBufferToObject(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[i]*CDSTREAM_SECTOR_SIZE],
-					id);
-				ReleaseSlotOrQueueSecondPart(ch, i, id);
-			}
+			FinishLoadingFile(ch, i, id);
 		}
 	}
 
