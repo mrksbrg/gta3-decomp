@@ -299,6 +299,15 @@ FinishLoadOfTxd(RwStream *stream, int32 streamId)
 	return success;
 }
 
+static void
+ReportSlowFinish(int32 streamId, uint32 timeDiff)
+{
+	if(streamId < STREAM_OFFSET_TXD)
+		debug("finish model %s took %d ms\n", CModelInfo::GetModelInfo(streamId)->GetModelName(), timeDiff);
+	else
+		debug("finish txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
+}
+
 bool
 CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 {
@@ -359,10 +368,7 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 	timeDiff = endTime - startTime;
 	if(timeDiff > 5){
-		if(streamId < STREAM_OFFSET_TXD)
-			debug("finish model %s took %d ms\n", CModelInfo::GetModelInfo(streamId)->GetModelName(), timeDiff);
-		else
-			debug("finish txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
+		ReportSlowFinish(streamId, timeDiff);
 	}
 
 	return true;
