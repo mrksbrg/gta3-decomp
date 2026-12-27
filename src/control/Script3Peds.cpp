@@ -10,10 +10,10 @@
 #include "Wanted.h"
 
 static bool
-IsPlayerTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
+IsTouchingObjectOnFoot(CPed *pPed, CObject *pObject, bool inVehicle)
 {
 	bool isTouching = false;
-	if (pPed->bInVehicle)
+	if (inVehicle)
 		isTouching = false;
 	else if (pPed->GetHasCollidedWith(pObject))
 		isTouching = true;
@@ -21,14 +21,15 @@ IsPlayerTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
 }
 
 static bool
+IsPlayerTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
+{
+	return IsTouchingObjectOnFoot(pPed, pObject, pPed->bInVehicle);
+}
+
+static bool
 IsCharTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
 {
-	bool isTouching = false;
-	if (pPed->InVehicle())
-		isTouching = false;
-	else if (pPed->GetHasCollidedWith(pObject))
-		isTouching = true;
-	return isTouching;
+	return IsTouchingObjectOnFoot(pPed, pObject, pPed->InVehicle());
 }
 
 static void
