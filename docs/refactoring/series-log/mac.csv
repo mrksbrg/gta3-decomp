@@ -248,3 +248,4 @@ mac-246,src/audio/AudioLogicMissionPlay.cpp,function cAudioManager::ProcessMissi
 mac-247,src/core/CamPed.cpp,smell Excess Number of Function Arguments,2026-12-27 16:42,c3ed8074ef,8.61,2,2026-12-27 16:44,ee551fe5de,8.88,kept
 mac-248,src/renderer/SpecialFX.cpp,smell Excess Number of Function Arguments,2026-12-27 16:44,15e911b69f,9.33,3,2026-12-27 16:47,141fe5fa38,9.63,kept
 mac-249,src/core/ControllerMenuButtons.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp,2026-12-27 18:55,62ee5247b5,9.13,2,2026-12-27 18:56,909c1e0d13,9.63 9.63,kept
+mac-250,src/core/PadRead.cpp,function CPad::Update,2026-12-27 19:03,111749c5ba,7.02,,,,,open
