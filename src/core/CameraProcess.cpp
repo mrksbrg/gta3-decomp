@@ -297,6 +297,34 @@ TurnCamBack(CCamera *camera)
 	}
 }
 
+#ifndef PS2_CAM_TRANSITION
+static void
+LookJustAtPlayer(CCamera *camera, CVector &CamSource, float inter, float PlayerMinDist)
+{
+	if(camera->m_bItsOkToLookJustAtThePlayer){
+		camera->m_vecTargetWhenInterPol.x = FindPlayerPed()->GetPosition().x;
+		camera->m_vecTargetWhenInterPol.y = FindPlayerPed()->GetPosition().y;
+		camera->m_fBetaWhenInterPol = camera->m_fStartingBetaForInterPol + inter*camera->m_fBetaSpeedAtStartInter;
+
+		float dist = (CamSource - camera->m_vecTargetWhenInterPol).Magnitude2D();
+		if(dist < PlayerMinDist){
+			if(dist > 0.0f){
+				CamSource.x = camera->m_vecTargetWhenInterPol.x + PlayerMinDist*Cos(camera->m_fBetaWhenInterPol);
+				CamSource.y = camera->m_vecTargetWhenInterPol.y + PlayerMinDist*Sin(camera->m_fBetaWhenInterPol);
+			}else{
+				// can only be 0.0 now...
+				float beta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y);
+				CamSource.x = camera->m_vecTargetWhenInterPol.x + PlayerMinDist*Cos(beta);
+				CamSource.y = camera->m_vecTargetWhenInterPol.y + PlayerMinDist*Sin(beta);
+			}
+		}else{
+			CamSource.x = camera->m_vecTargetWhenInterPol.x + dist*Cos(camera->m_fBetaWhenInterPol);
+			CamSource.y = camera->m_vecTargetWhenInterPol.y + dist*Sin(camera->m_fBetaWhenInterPol);
+		}
+	}
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -518,27 +546,7 @@ CCamera::Process(void)
 
 			CamSource = m_vecSourceWhenInterPol;
 
-			if(m_bItsOkToLookJustAtThePlayer){
-				m_vecTargetWhenInterPol.x = FindPlayerPed()->GetPosition().x;
-				m_vecTargetWhenInterPol.y = FindPlayerPed()->GetPosition().y;
-				m_fBetaWhenInterPol = m_fStartingBetaForInterPol + inter*m_fBetaSpeedAtStartInter;
-
-				float dist = (CamSource - m_vecTargetWhenInterPol).Magnitude2D();
-				if(dist < PlayerMinDist){
-					if(dist > 0.0f){
-						CamSource.x = m_vecTargetWhenInterPol.x + PlayerMinDist*Cos(m_fBetaWhenInterPol);
-						CamSource.y = m_vecTargetWhenInterPol.y + PlayerMinDist*Sin(m_fBetaWhenInterPol);
-					}else{
-						// can only be 0.0 now...
-						float beta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
-						CamSource.x = m_vecTargetWhenInterPol.x + PlayerMinDist*Cos(beta);
-						CamSource.y = m_vecTargetWhenInterPol.y + PlayerMinDist*Sin(beta);
-					}
-				}else{
-					CamSource.x = m_vecTargetWhenInterPol.x + dist*Cos(m_fBetaWhenInterPol);
-					CamSource.y = m_vecTargetWhenInterPol.y + dist*Sin(m_fBetaWhenInterPol);
-				}
-			}
+			LookJustAtPlayer(this, CamSource, inter, PlayerMinDist);
 
 			CamFront = m_vecTargetWhenInterPol - CamSource;
 			StoreValuesDuringInterPol(CamSource, m_vecTargetWhenInterPol, m_vecUpWhenInterPol, m_fFOVWhenInterPol);
