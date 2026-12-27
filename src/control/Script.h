@@ -396,6 +396,7 @@ public:
 	int8 IsCarDead();
 	int8 Andor();
 	int8 WarpPlayerFromCarToCoord();
+	int8 StoreCarCharIsIn();
 	int8 ProcessCommands300To399(int32);
 	int8 SetObjectHeading();
 	int8 AddBlipForCar();

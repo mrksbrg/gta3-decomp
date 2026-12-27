@@ -242,6 +242,25 @@ int8 CRunningScript::WarpPlayerFromCarToCoord()
 	return 0;
 }
 
+int8 CRunningScript::StoreCarCharIsIn()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(ped);
+	CVehicle* pCurrent = nil;
+	if (ped->bInVehicle) {
+		pCurrent = ped->m_pMyVehicle;
+	}
+	script_assert(pCurrent); // GetIndex(0) doesn't look good
+	int handle = CPools::GetVehiclePool()->GetIndex(pCurrent);
+	if (handle != CTheScripts::StoreVehicleIndex && m_bIsMissionScript){
+		StoreVehicle(handle, pCurrent);
+	}
+	ScriptParams[0] = CTheScripts::StoreVehicleIndex;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -275,23 +294,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		return 0;
 	}
 	case COMMAND_STORE_CAR_CHAR_IS_IN:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(ped);
-		CVehicle* pCurrent = nil;
-		if (ped->bInVehicle) {
-			pCurrent = ped->m_pMyVehicle;
-		}
-		script_assert(pCurrent); // GetIndex(0) doesn't look good
-		int handle = CPools::GetVehiclePool()->GetIndex(pCurrent);
-		if (handle != CTheScripts::StoreVehicleIndex && m_bIsMissionScript){
-			StoreVehicle(handle, pCurrent);
-		}
-		ScriptParams[0] = CTheScripts::StoreVehicleIndex;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return StoreCarCharIsIn();
 	case COMMAND_STORE_CAR_PLAYER_IS_IN:
 	{
 		CollectParameters(&m_nIp, 1);
