@@ -155,6 +155,34 @@ CheckIfPlayerInAngledAreaIs3D(int32 command, bool &b3D)
 	}
 }
 
+static void
+JudgePlayerInAngledAreaCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
+{
+	switch (command) {
+	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_2D:
+	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_3D:
+	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_2D:
+	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_3D:
+		result = true;
+		break;
+	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_2D:
+	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_3D:
+	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D:
+	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D:
+		result = !pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_IN_CAR_2D:
+	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_IN_CAR_3D:
+	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_2D:
+	case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_3D:
+		result = pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -229,29 +257,7 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 		}
 
 		if (in_area) {
-			switch (command) {
-			case COMMAND_IS_PLAYER_IN_ANGLED_AREA_2D:
-			case COMMAND_IS_PLAYER_IN_ANGLED_AREA_3D:
-			case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_2D:
-			case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_3D:
-				result = true;
-				break;
-			case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_2D:
-			case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_3D:
-			case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D:
-			case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D:
-				result = !pPlayerInfo->m_pPed->bInVehicle;
-				break;
-			case COMMAND_IS_PLAYER_IN_ANGLED_AREA_IN_CAR_2D:
-			case COMMAND_IS_PLAYER_IN_ANGLED_AREA_IN_CAR_3D:
-			case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_2D:
-			case COMMAND_IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_3D:
-				result = pPlayerInfo->m_pPed->bInVehicle;
-				break;
-			default:
-				script_assert(false);
-				break;
-			}
+			JudgePlayerInAngledAreaCommand(command, pPlayerInfo, result);
 		}
 	}
 	UpdateCompareFlag(result);
