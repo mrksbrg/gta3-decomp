@@ -340,6 +340,17 @@ int8 CRunningScript::BoatStop()
 	return 0;
 }
 
+int8 CRunningScript::SetBoatCruiseSpeed()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
+	CBoat* pBoat = (CBoat*)pVehicle;
+	pBoat->AutoPilot.m_nCruiseSpeed = *(float*)&ScriptParams[1];
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -493,15 +504,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_BOAT_CRUISE_SPEED:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
-		CBoat* pBoat = (CBoat*)pVehicle;
-		pBoat->AutoPilot.m_nCruiseSpeed = *(float*)&ScriptParams[1];
-		return 0;
-	}
+		return SetBoatCruiseSpeed();
 	case COMMAND_GET_RANDOM_CHAR_IN_AREA:
 		return GetRandomCharInArea();
 	case COMMAND_GET_RANDOM_CHAR_IN_ZONE:

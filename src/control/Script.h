@@ -493,6 +493,7 @@ public:
 	int8 SetCharObjFollowCharInFormation();
 	int8 GetClosestCarNode();
 	int8 BoatStop();
+	int8 SetBoatCruiseSpeed();
 	int8 ProcessCommands800To899(int32);
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
