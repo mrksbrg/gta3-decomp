@@ -235,6 +235,28 @@ AnswerPlayerWithCar(CGarage *garage)
 	}
 }
 
+static void
+CloseOnUndamagedTarget(CGarage *garage)
+{
+	if (garage->m_pTarget && !FindPlayerVehicle() && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) &&
+		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget) && garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f)) {
+#ifdef FIX_BUGS
+		if (!garage->m_pTarget->IsCar() ||
+			((CAutomobile*)(garage->m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
+			((CAutomobile*)(garage->m_pTarget))->m_fFireBlowUpTimer == 0.0f) {
+#else
+		if (((CAutomobile*)(garage->m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
+			((CAutomobile*)(garage->m_pTarget))->m_fFireBlowUpTimer == 0.0f) {
+#endif
+			if (garage->m_pTarget->GetStatus() != STATUS_WRECKED) {
+				HoldPlayer();
+				garage->m_eGarageState = GS_CLOSING;
+				TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+			}
+		}
+	}
+}
+
 void CGarage::UpdateGarageForCarList()
 {
 	switch (m_eGarageState) {
@@ -246,23 +268,7 @@ void CGarage::UpdateGarageForCarList()
 			m_pTarget = nil;
 			break;
 		}
-		if (m_pTarget && !FindPlayerVehicle() && IsEntityEntirelyInside3D(m_pTarget, 0.0f) &&
-			!IsAnyOtherCarTouchingGarage(m_pTarget) && IsEntityEntirelyOutside(FindPlayerPed(), 2.0f)) {
-#ifdef FIX_BUGS
-			if (!m_pTarget->IsCar() ||
-				((CAutomobile*)(m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
-				((CAutomobile*)(m_pTarget))->m_fFireBlowUpTimer == 0.0f) {
-#else
-			if (((CAutomobile*)(m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
-				((CAutomobile*)(m_pTarget))->m_fFireBlowUpTimer == 0.0f) {
-#endif
-				if (m_pTarget->GetStatus() != STATUS_WRECKED) {
-					HoldPlayer();
-					m_eGarageState = GS_CLOSING;
-					TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
-				}
-			}
-		}
+		CloseOnUndamagedTarget(this);
 		break;
 	case GS_CLOSING:
 		LowerDoor(this);
