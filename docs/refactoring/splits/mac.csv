@@ -128,3 +128,5 @@ src/control/BuildingSwap.cpp,src/control/Script4World.cpp,4fe589d715
 src/control/BuildingSwap.h,src/control/Script4World.cpp,4fe589d715
 src/control/Script2Commands400Long.cpp,src/control/Script2Commands400.cpp,c89051b280
 src/audio/AudioLogicScriptOneShot.cpp,src/audio/AudioLogicScriptObject.cpp,8a04c95eb4
+src/core/CameraControlModes.cpp,src/core/CameraControl.cpp,3e51b35380
+src/core/CameraControlModes.h,src/core/CameraControl.cpp,3e51b35380
