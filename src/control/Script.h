@@ -411,6 +411,7 @@ public:
 	int8 ClearOnscreenTimer();
 	int8 AddHospitalRestart();
 	int8 AddPoliceRestart();
+	int8 AddOneOffSound();
 	int8 ProcessCommands400To499(int32);
 	int8 SwitchRoadsOff();
 	int8 SetCharObjLeaveCar();

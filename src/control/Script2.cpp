@@ -68,6 +68,45 @@ TurnPedToHeading(CPed *pPed)
 	pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
 }
 
+int8 CRunningScript::AddOneOffSound()
+{
+	CollectParameters(&m_nIp, 4);
+	switch (ScriptParams[3]) {
+	case SCRIPT_SOUND_EVIDENCE_PICKUP:
+		DMAudio.PlayFrontEndSound(SOUND_EVIDENCE_PICKUP, 0);
+		return 0;
+	case SCRIPT_SOUND_UNLOAD_GOLD:
+		DMAudio.PlayFrontEndSound(SOUND_UNLOAD_GOLD, 0);
+		return 0;
+	case SCRIPT_SOUND_PART_MISSION_COMPLETE:
+		DMAudio.PlayFrontEndSound(SOUND_PART_MISSION_COMPLETE, 0);
+		return 0;
+	case SCRIPT_SOUND_RACE_START_3:
+		DMAudio.PlayFrontEndSound(SOUND_RACE_START_3, 0);
+		return 0;
+	case SCRIPT_SOUND_RACE_START_2:
+		DMAudio.PlayFrontEndSound(SOUND_RACE_START_2, 0);
+		return 0;
+	case SCRIPT_SOUND_RACE_START_1:
+		DMAudio.PlayFrontEndSound(SOUND_RACE_START_1, 0);
+		return 0;
+	case SCRIPT_SOUND_RACE_START_GO:
+		DMAudio.PlayFrontEndSound(SOUND_RACE_START_GO, 0);
+		return 0;
+	default:
+		break;
+	}
+#ifdef FIX_BUGS
+	/* BUG: if audio is not initialized, this object will not be freed. */
+	if (!DMAudio.IsAudioInitialised())
+		return 0;
+#endif
+	cAudioScriptObject* obj = CreateAudioScriptObject();
+	obj->AudioEntity = AEHANDLE_NONE;
+	DMAudio.CreateOneShotScriptObject(obj);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -597,43 +636,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CRadar::ChangeBlipDisplay(ScriptParams[0], (eBlipDisplay)ScriptParams[1]);
 		return 0;
 	case COMMAND_ADD_ONE_OFF_SOUND:
-	{
-		CollectParameters(&m_nIp, 4);
-		switch (ScriptParams[3]) {
-		case SCRIPT_SOUND_EVIDENCE_PICKUP:
-			DMAudio.PlayFrontEndSound(SOUND_EVIDENCE_PICKUP, 0);
-			return 0;
-		case SCRIPT_SOUND_UNLOAD_GOLD:
-			DMAudio.PlayFrontEndSound(SOUND_UNLOAD_GOLD, 0);
-			return 0;
-		case SCRIPT_SOUND_PART_MISSION_COMPLETE:
-			DMAudio.PlayFrontEndSound(SOUND_PART_MISSION_COMPLETE, 0);
-			return 0;
-		case SCRIPT_SOUND_RACE_START_3:
-			DMAudio.PlayFrontEndSound(SOUND_RACE_START_3, 0);
-			return 0;
-		case SCRIPT_SOUND_RACE_START_2:
-			DMAudio.PlayFrontEndSound(SOUND_RACE_START_2, 0);
-			return 0;
-		case SCRIPT_SOUND_RACE_START_1:
-			DMAudio.PlayFrontEndSound(SOUND_RACE_START_1, 0);
-			return 0;
-		case SCRIPT_SOUND_RACE_START_GO:
-			DMAudio.PlayFrontEndSound(SOUND_RACE_START_GO, 0);
-			return 0;
-		default:
-			break;
-		}
-#ifdef FIX_BUGS
-		/* BUG: if audio is not initialized, this object will not be freed. */
-		if (!DMAudio.IsAudioInitialised())
-			return 0;
-#endif
-		cAudioScriptObject* obj = CreateAudioScriptObject();
-		obj->AudioEntity = AEHANDLE_NONE;
-		DMAudio.CreateOneShotScriptObject(obj);
-		return 0;
-	}
+		return AddOneOffSound();
 	case COMMAND_ADD_CONTINUOUS_SOUND:
 		return AddContinuousSound();
 	case COMMAND_REMOVE_SOUND:
