@@ -272,10 +272,7 @@ FollowPed(CCamera *camera)
 	camBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y);
 #endif
 	targetBeta = FindBetaOfCarOfPed((CPed*)camera->pTargetEntity, camBeta);
-	deltaBeta = targetBeta - camBeta;
-	while(deltaBeta >= PI) deltaBeta -= 2*PI;
-	while(deltaBeta < -PI) deltaBeta += 2*PI;
-	deltaBeta = Abs(deltaBeta);
+	deltaBeta = FindAngleBetween(targetBeta, camBeta);
 
 	door = FindPlayerPed()->m_vehDoor;
 	if(deltaBeta > HALFPI){
