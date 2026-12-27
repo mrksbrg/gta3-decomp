@@ -3620,3 +3620,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,RenderCorona,src/renderer/CoronaRender.cpp src/renderer/CoronaRender.h src/renderer/Coronas.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,cSampleManager::StartChannel,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,cSampleManager::SetChannelPan,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesLoudness.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,cSampleManager::UpdateReverb,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesReverb.cpp,identical,19.44.35230,d06a7ceb3560,
