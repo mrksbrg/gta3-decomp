@@ -190,22 +190,6 @@ SmoothZoomOfCar(CCamera *cam, float &CloseInCarHeightTarget)
 	}
 }
 
-static void
-ChooseModeByCarZoom(CCamera *cam, int16 &ReqMode)
-{
-	if(cam->CarZoomIndicator == CAM_ZOOM_TOPDOWN && !cam->m_bPlayerIsInGarage){
-		cam->CarZoomValue = 1.0f;
-		ReqMode = CCam::MODE_TOPDOWN;
-	}
-
-	// Check if we have to go into first person
-	if(((CVehicle*)cam->pTargetEntity)->IsCar() && !cam->m_bPlayerIsInGarage){
-		GoIntoFirstPersonInTunnel(cam, ReqMode);
-	}
-	if(IsTopDownBlocked(ReqMode))
-		ReqMode = CCam::MODE_1STPERSON;
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -348,7 +332,17 @@ CCamera::CamControl(void)
 				else if(CarZoomIndicator == CAM_ZOOM_3)
 					CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_3;
 
-				ChooseModeByCarZoom(this, ReqMode);
+				if(CarZoomIndicator == CAM_ZOOM_TOPDOWN && !m_bPlayerIsInGarage){
+					CarZoomValue = 1.0f;
+					ReqMode = CCam::MODE_TOPDOWN;
+				}
+
+				// Check if we have to go into first person
+				if(((CVehicle*)pTargetEntity)->IsCar() && !m_bPlayerIsInGarage){
+					GoIntoFirstPersonInTunnel(this, ReqMode);
+				}
+				if(IsTopDownBlocked(ReqMode))
+					ReqMode = CCam::MODE_1STPERSON;
 
 				// Smooth zoom value - ugly code
 				SmoothZoomOfCar(this, CloseInCarHeightTarget);
