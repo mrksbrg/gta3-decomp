@@ -85,6 +85,21 @@ void CGarages::Update(void)
 }
 
 static void
+NoteIceCreamVan(CGarage *garage, CVehicle *pVehicle)
+{
+	if (pVehicle->GetModelIndex() == MI_MRWHOOP) {
+		if (pVehicle->IsWithinArea(
+			garage->m_fX1 - DISTANCE_FOR_MRWHOOP_HACK,
+			garage->m_fY1 + DISTANCE_FOR_MRWHOOP_HACK,
+			garage->m_fX2 - DISTANCE_FOR_MRWHOOP_HACK,
+			garage->m_fY2 + DISTANCE_FOR_MRWHOOP_HACK)) {
+			TheCamera.pToGarageWeAreIn = garage;
+			CGarages::bCamShouldBeOutisde = true;
+		}
+	}
+}
+
+static void
 NoteThatPlayerIsInside(CGarage *garage)
 {
 	if (FindPlayerPed() && !garage->m_bCameraFollowsPlayer) {
@@ -96,16 +111,7 @@ NoteThatPlayerIsInside(CGarage *garage)
 		if (pVehicle) {
 			if (!garage->IsEntityEntirelyOutside(pVehicle, 0.0f))
 				TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = garage;
-			if (pVehicle->GetModelIndex() == MI_MRWHOOP) {
-				if (pVehicle->IsWithinArea(
-					garage->m_fX1 - DISTANCE_FOR_MRWHOOP_HACK,
-					garage->m_fY1 + DISTANCE_FOR_MRWHOOP_HACK,
-					garage->m_fX2 - DISTANCE_FOR_MRWHOOP_HACK,
-					garage->m_fY2 + DISTANCE_FOR_MRWHOOP_HACK)) {
-					TheCamera.pToGarageWeAreIn = garage;
-					CGarages::bCamShouldBeOutisde = true;
-				}
-			}
+			NoteIceCreamVan(garage, pVehicle);
 		}
 	}
 }

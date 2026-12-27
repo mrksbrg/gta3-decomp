@@ -3504,3 +3504,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CGarage::UpdatePaintShop,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CGarage::UpdateHideOutGarage,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CGarage::Update,src/control/Garages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,NoteThatPlayerIsInside,src/control/Garages.cpp,identical,19.44.35230,d06a7ceb3560,
