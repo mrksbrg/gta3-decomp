@@ -452,15 +452,9 @@ JudgeCarInAreaCommand(int32 command, bool &result)
 	}
 }
 
-void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
+static void
+RequireCarToStop(int32 command, CVehicle *pVehicle, bool &result, bool &decided)
 {
-	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
-	CheckIfCarInAreaIs3D(command, b3D);
-	CollectParameters(pIp, b3D ? 8 : 6);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
-	CVector pos = pVehicle->GetPosition();
 	switch (command) {
 	case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
 	case COMMAND_IS_CAR_STOPPED_IN_AREA_2D:
@@ -472,6 +466,18 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
+}
+
+void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float infX, infY, infZ, supX, supY, supZ;
+	CheckIfCarInAreaIs3D(command, b3D);
+	CollectParameters(pIp, b3D ? 8 : 6);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	CVector pos = pVehicle->GetPosition();
+	RequireCarToStop(command, pVehicle, result, decided);
 	infX = *(float*)&ScriptParams[1];
 	infY = *(float*)&ScriptParams[2];
 	if (b3D) {
