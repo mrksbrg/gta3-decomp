@@ -208,21 +208,29 @@ FinishCarPaths(CPathFind *paths, uint8 type)
 	}
 }
 
+static void
+KeepFreeRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEnd &end)
+{
+	int next;
+
+	// None found, add this one to temp list
+	tempnodes[TempListLength].pos = end.pos;
+	next = FindLinkedNode(end.objectpathinfo, end.start, end.j);
+	// link to connecting internal node
+	tempnodes[TempListLength].link1 = paths->m_mapObjects[end.object]->m_nodeIndices[type][next];
+	if(type == PATH_CAR){
+		SetLanes(tempnodes, end.objectpathinfo, end.start, end.j);
+	}
+	tempnodes[TempListLength++].linkState = 1;
+}
+
 void
 AddRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEnd &end)
 {
 	int next;
 
 	if(end.nearestId < 0){
-		// None found, add this one to temp list
-		tempnodes[TempListLength].pos = end.pos;
-		next = FindLinkedNode(end.objectpathinfo, end.start, end.j);
-		// link to connecting internal node
-		tempnodes[TempListLength].link1 = paths->m_mapObjects[end.object]->m_nodeIndices[type][next];
-		if(type == PATH_CAR){
-			SetLanes(tempnodes, end.objectpathinfo, end.start, end.j);
-		}
-		tempnodes[TempListLength++].linkState = 1;
+		KeepFreeRoadEnd(paths, type, tempnodes, end);
 	}else{
 		// Found nearest, connect it to our neighbour
 		next = FindLinkedNode(end.objectpathinfo, end.start, end.j);
