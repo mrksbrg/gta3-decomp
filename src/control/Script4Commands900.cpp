@@ -328,6 +328,17 @@ int8 CRunningScript::TurnCarToFaceCoord()
 	return 0;
 }
 
+int8 CRunningScript::SetCharAnimSpeed()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CAnimBlendAssociation* pAssoc = RpAnimBlendClumpGetFirstAssociation(pPed->GetClump());
+	if (pAssoc)
+		pAssoc->speed = *(float*)&ScriptParams[1];
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -474,15 +485,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	case COMMAND_SET_OBJECT_DYNAMIC:
 		return SetObjectDynamic();
 	case COMMAND_SET_CHAR_ANIM_SPEED:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CAnimBlendAssociation* pAssoc = RpAnimBlendClumpGetFirstAssociation(pPed->GetClump());
-		if (pAssoc)
-			pAssoc->speed = *(float*)&ScriptParams[1];
-		return 0;
-	}
+		return SetCharAnimSpeed();
 	case COMMAND_PLAY_MISSION_PASSED_TUNE:
 	{
 		CollectParameters(&m_nIp, 1);
