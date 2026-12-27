@@ -138,6 +138,19 @@ ChooseModeByVehicleType(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static void
+ChooseModeForWeapon(CCamera *cam, int16 &ReqMode, bool stairs, bool &PlaceForFixedWhenSniperFound)
+{
+	if(cam->PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
+		if(IsAimingInFirstPerson(cam)){
+			// First person weapon mode
+			ChooseFirstPersonWeaponMode(cam, ReqMode);
+		}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
+			ChooseModeWhenAimingAtTarget(cam, ReqMode, PlaceForFixedWhenSniperFound);
+		}
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -226,14 +239,7 @@ CCamera::CamControl(void)
 
 			// Weapon mode
 			ChooseModeOfPlayer(this, ReqMode);
-			if(PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
-				if(IsAimingInFirstPerson(this)){
-					// First person weapon mode
-					ChooseFirstPersonWeaponMode(this, ReqMode);
-				}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
-					ChooseModeWhenAimingAtTarget(this, ReqMode, PlaceForFixedWhenSniperFound);
-				}
-			}
+			ChooseModeForWeapon(this, ReqMode, stairs, PlaceForFixedWhenSniperFound);
 		}
 	}
 
