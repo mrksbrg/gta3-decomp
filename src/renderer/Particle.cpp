@@ -567,6 +567,15 @@ DestroyTextures(RwTexture **textures, int32 numTextures)
 	}
 }
 
+static void
+DestroyTexture(RwTexture *&texture)
+{
+	RwTextureDestroy(texture);
+#if GTA_VERSION >= GTA3_PC_11
+	texture = nil;
+#endif
+}
+
 void CParticle::Shutdown()
 {
 	debug("Shutting down CParticle...");
@@ -595,75 +604,33 @@ void CParticle::Shutdown()
 	
 	DestroyTextures(gpCarSplashTex, MAX_CARSPLASH_FILES);
 	
-	RwTextureDestroy(gpFlame1Tex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpFlame1Tex = nil;
-#endif
+	DestroyTexture(gpFlame1Tex);
 
-	RwTextureDestroy(gpFlame5Tex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpFlame5Tex = nil;
-#endif
+	DestroyTexture(gpFlame5Tex);
 	
-	RwTextureDestroy(gpRainDropSmallTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpRainDropSmallTex = nil;
-#endif
+	DestroyTexture(gpRainDropSmallTex);
 	
-	RwTextureDestroy(gpBloodTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpBloodTex = nil;
-#endif
+	DestroyTexture(gpBloodTex);
 	
-	RwTextureDestroy(gpLeafTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpLeafTex = nil;
-#endif
+	DestroyTexture(gpLeafTex);
 	
-	RwTextureDestroy(gpCloudTex1);
-#if GTA_VERSION >= GTA3_PC_11
-	gpCloudTex1 = nil;
-#endif
+	DestroyTexture(gpCloudTex1);
 	
-	RwTextureDestroy(gpCloudTex4);
-#if GTA_VERSION >= GTA3_PC_11
-	gpCloudTex4 = nil;
-#endif
+	DestroyTexture(gpCloudTex4);
 	
-	RwTextureDestroy(gpBloodSmallTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpBloodSmallTex = nil;
-#endif
+	DestroyTexture(gpBloodSmallTex);
 	
-	RwTextureDestroy(gpGungeTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpGungeTex = nil;
-#endif
+	DestroyTexture(gpGungeTex);
 	
-	RwTextureDestroy(gpCollisionSmokeTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpCollisionSmokeTex = nil;
-#endif
+	DestroyTexture(gpCollisionSmokeTex);
 	
-	RwTextureDestroy(gpBulletHitTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpBulletHitTex = nil;
-#endif
+	DestroyTexture(gpBulletHitTex);
 	
-	RwTextureDestroy(gpGunShellTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpGunShellTex = nil;
-#endif
+	DestroyTexture(gpGunShellTex);
 	
-	RwTextureDestroy(gpWakeOldTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpWakeOldTex = nil;
-#endif
+	DestroyTexture(gpWakeOldTex);
 	
-	RwTextureDestroy(gpPointlightTex);
-#if GTA_VERSION >= GTA3_PC_11
-	gpPointlightTex = nil;
-#endif
+	DestroyTexture(gpPointlightTex);
 
 	int32 slot;
 
