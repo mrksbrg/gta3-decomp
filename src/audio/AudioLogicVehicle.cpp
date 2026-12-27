@@ -112,6 +112,19 @@ IsOnFootOutsideCar(CPlayerPed *playerPed)
 	return !playerPed->EnteringCar() && !playerPed->bInVehicle;
 }
 
+#ifdef GTA_PS2
+static void
+LoadBankOfPlayersVehicle(CPlayerPed *playerPed)
+{
+	int8 isBankLoaded = SampleManager.IsSampleBankLoaded(aVehicleSettings[playerPed->m_pMyVehicle->GetModelIndex() - MI_FIRST_VEHICLE].m_nBank);
+	if (isBankLoaded != -1 && isBankLoaded == LOADING_STATUS_NOT_LOADED) { // again, useless -1 check
+		if (playerPed->m_pMyVehicle->GetType() == ENTITY_TYPE_VEHICLE // no shit, what else could it be?
+			&& playerPed->m_pMyVehicle->IsCar())
+			SampleManager.LoadSampleBank(aVehicleSettings[playerPed->m_pMyVehicle->GetModelIndex() - MI_FIRST_VEHICLE].m_nBank);
+	}
+}
+#endif
+
 static void
 UpdatePlayersVehicleSound(cAudioManager *self, CPlayerPed *playerPed)
 {
@@ -120,12 +133,7 @@ UpdatePlayersVehicleSound(cAudioManager *self, CPlayerPed *playerPed)
 			SampleManager.StopChannel(self->CHANNEL_PLAYER_VEHICLE_ENGINE);
 #ifdef GTA_PS2
 		else {
-			int8 isBankLoaded = SampleManager.IsSampleBankLoaded(aVehicleSettings[playerPed->m_pMyVehicle->GetModelIndex() - MI_FIRST_VEHICLE].m_nBank);
-			if (isBankLoaded != -1 && isBankLoaded == LOADING_STATUS_NOT_LOADED) { // again, useless -1 check
-				if (playerPed->m_pMyVehicle->GetType() == ENTITY_TYPE_VEHICLE // no shit, what else could it be?
-					&& playerPed->m_pMyVehicle->IsCar())
-					SampleManager.LoadSampleBank(aVehicleSettings[playerPed->m_pMyVehicle->GetModelIndex() - MI_FIRST_VEHICLE].m_nBank);
-			}
+			LoadBankOfPlayersVehicle(playerPed);
 		}
 #endif
 	}

@@ -31,6 +31,7 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import logic  # noqa: E402
 import splits  # noqa: E402
+import wrapped  # noqa: E402
 
 JUMPS = {"return", "break", "continue", "goto"}
 LOOPS = {"for", "while", "do", "switch", "case", "default"}
@@ -625,6 +626,12 @@ def outside(texts):
     names = {g.name.split("::")[-1] for f in texts for g in splits.functions(texts[f][1] or "")} - {g.name.split("::")[-1] for f in texts for g in splits.functions(texts[f][0] or "")}
     for f, both in texts.items():
         rest = []
+        if f.endswith(".cpp") and all(both):  # an #if of its own with nothing but new functions in it
+            both = tuple(t.replace("\r\n", "\n") for t in both)
+            try:
+                both = both[0], wrapped.without(*both)
+            except wrapped.Refused:
+                pass
         for t in both:
             t = (t or "").replace("\r\n", "\n")
             lines = t.split("\n")

@@ -1,8 +1,10 @@
 # The safeguards: what each one stops, and which could be relaxed
 
-Status: a proposal, 2026-12-27. **No rule changes until the owner has decided.** Numbers marked (m) are measured, (j) are judged by reading.
+Status: a proposal, 2026-12-27. Numbers marked (m) are measured, (j) are judged by reading.
 They come from the commits, the results files and the fault tests, which are at 95% of their list; the shares will move a little.
 "Points" are Code Health points of single files, added up. The base is the tree of round 39.
+
+**Decided on 27 December 2026:** A to D are allowed for one round, 41, and for lane mac only (`trial.py`). E stays as it is. What came of it will stand here.
 
 ## Where the campaign stands
 

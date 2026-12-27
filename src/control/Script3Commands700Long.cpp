@@ -143,33 +143,6 @@ int8 CRunningScript::GetRandomCharInZone()
 	return 0;
 }
 
-int8 CRunningScript::GetRandomCharInArea()
-{
-	CollectParameters(&m_nIp, 4);
-	int ped_handle = -1;
-	CVector pos = FindPlayerCoors();
-	float x1 = *(float*)&ScriptParams[0];
-	float y1 = *(float*)&ScriptParams[1];
-	float x2 = *(float*)&ScriptParams[2];
-	float y2 = *(float*)&ScriptParams[3];
-	int i = CPools::GetPedPool()->GetSize();
-	while (--i && ped_handle == -1){
-		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (!IsRandomPedFree(this, pPed))
-			continue;
-		if (!pPed->IsWithinArea(x1, y1, x2, y2))
-			continue;
-		if (IsPedAtOtherHeight(pPed, pos))
-			continue;
-		ped_handle = TakePedForMission(this, pPed);
-	}
-	ScriptParams[0] = ped_handle;
-	StoreParameters(&m_nIp, 1);
-	return 0;
-}
-
 int8 CRunningScript::ActivateCrusherCrane()
 {
 	CollectParameters(&m_nIp, 10);

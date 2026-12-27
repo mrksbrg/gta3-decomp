@@ -316,61 +316,6 @@ const char *NintendoSwitchButtons[][MAX_CONTROLLERACTIONS] =
 #undef CONTROLLER_BUTTONS
 #undef VFB
 
-void CControllerConfigManager::GetWideStringOfCommandKeys(uint16 action, wchar *text, uint16 leight)
-{
-#ifdef DETECT_PAD_INPUT_SWITCH
-	if (CPad::GetPad(0)->IsAffectedByController) {
-		wchar wstr[16];
-
-		const char* (*Buttons)[MAX_CONTROLLERACTIONS];
-
-#ifdef BUTTON_ICONS
-	#ifdef GAMEPAD_MENU
-		switch (FrontEndMenuManager.m_PrefsControllerType)
-		{
-		case CMenuManager::CONTROLLER_DUALSHOCK2:
-		case CMenuManager::CONTROLLER_DUALSHOCK3:
-		case CMenuManager::CONTROLLER_DUALSHOCK4:
-			Buttons = CFont::ButtonsSlot != -1 ? PlayStationButtons : PlayStationButtons_noIcons;
-			break;
-		case CMenuManager::CONTROLLER_NINTENDO_SWITCH:
-			Buttons = CFont::ButtonsSlot != -1 ? NintendoSwitchButtons : NintendoSwitchButtons_noIcons;
-			break;
-		default:
-	#endif
-			Buttons = CFont::ButtonsSlot != -1 ? XboxButtons : XboxButtons_noIcons;
-	#ifdef GAMEPAD_MENU
-			break;
-		}
-	#endif
-#else
-		switch (FrontEndMenuManager.m_PrefsControllerType)
-		{
-		case CMenuManager::CONTROLLER_DUALSHOCK2:
-		case CMenuManager::CONTROLLER_DUALSHOCK3:
-		case CMenuManager::CONTROLLER_DUALSHOCK4:
-			Buttons = PlayStationButtons_noIcons;
-			break;
-		case CMenuManager::CONTROLLER_NINTENDO_SWITCH:
-			Buttons = NintendoSwitchButtons_noIcons;
-			break;
-		default:
-			Buttons = XboxButtons_noIcons;
-			break;
-		}
-#endif
-
-		assert(Buttons[CPad::GetPad(0)->Mode][action] != nil); // we cannot use these
-		AsciiToUnicode(Buttons[CPad::GetPad(0)->Mode][action], wstr);
-
-		CMessages::WideStringCopy(text, wstr, leight);
-		return;
-	}
-#endif
-
-	AppendKeysOfAction(this, action, text, leight);
-}
-
 bool CControllerConfigManager::GetIsActionAButtonCombo(e_ControllerAction action)
 {
 	switch (action)

@@ -56,26 +56,6 @@ JudgePlayerInAreaCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 }
 
 void
-RequirePlayerToStop(int32 command, CPlayerInfo *pPlayerInfo, bool &result, bool &decided)
-{
-	switch (command) {
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_2D:
-		if (!CTheScripts::IsPlayerStopped(pPlayerInfo)) {
-			result = false;
-			decided = true;
-		}
-		break;
-	default:
-		break;
-	}
-}
-
-void
 CheckIfCarInAreaIs3D(int32 command, bool &b3D)
 {
 	switch (command) {

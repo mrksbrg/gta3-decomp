@@ -35,6 +35,7 @@ import guard  # noqa: E402
 import machine  # noqa: E402
 import settings  # noqa: E402
 import splits  # noqa: E402
+import trial  # noqa: E402
 import wrapped  # noqa: E402
 
 LIST = "docs/refactoring/from-windows.csv"
@@ -126,7 +127,10 @@ def refused(files, base="HEAD", tip=None, recipe="E", known=None):
         if before and after:
             soft += unset_ones(f, before, after, known)
             no, look = handed_on(f, before, after, known)
-            hard += (helpers(f, before, after, known) if f.endswith(".cpp") else []) + no
+            away = helpers(f, before, after, known) if f.endswith(".cpp") else []
+            if away and trial.allows(trial.LEFT_OUT, tip) and not trial.same_everywhere(files, base, tip, recipe):
+                away = []
+            hard += away + no
             read += look
     return soft, hard, read
 

@@ -247,3 +247,10 @@ mac-245,src/weapons/WeaponSpread.cpp,smell Excess Number of Function Arguments,2
 mac-246,src/audio/AudioLogicMissionPlay.cpp,function cAudioManager::ProcessMissionAudio,2026-12-27 16:35,7107faffcf,8.8,3,2026-12-27 16:37,23d4d41b95,8.93,kept
 mac-247,src/core/CamPed.cpp,smell Excess Number of Function Arguments,2026-12-27 16:42,c3ed8074ef,8.61,2,2026-12-27 16:44,ee551fe5de,8.88,kept
 mac-248,src/renderer/SpecialFX.cpp,smell Excess Number of Function Arguments,2026-12-27 16:44,15e911b69f,9.33,3,2026-12-27 16:47,141fe5fa38,9.63,kept
+mac-249,src/core/ControllerMenuButtons.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp,2026-12-27 18:55,62ee5247b5,9.13,2,2026-12-27 18:56,909c1e0d13,9.63 9.63,kept
+mac-250,src/core/PadRead.cpp,function CPad::Update,2026-12-27 19:03,111749c5ba,7.02,6,2026-12-27 19:06,a9fb709441,7.14,kept
+mac-251,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:09,c23232fddb,2.44,2,2026-12-27 19:11,385dc5e1f5,2.41,undone
+mac-252,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:13,36f395b31d,2.47,0,2026-12-27 19:17,9b66a229ae,2.47,undone
+mac-253,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:31,3c3933e14e,2.48,13,2026-12-27 19:49,c5d7e6ae88,2.95,kept
+mac-254,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:49,ce483b345f,2.95,2,2026-12-27 19:52,bb125bed13,2.85,undone
+mac-255,src/skel/glfw/glfw.cpp,function InitialiseLanguage,2026-12-27 19:59,41499baccc,2.95,1,2026-12-27 20:00,68cc3c6a19,2.98,kept
