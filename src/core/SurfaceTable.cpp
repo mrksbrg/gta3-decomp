@@ -24,6 +24,18 @@ ReadLimit(float &adhesiveLimit, char *&line)
 		sscanf(line, "%f", &adhesiveLimit);
 }
 
+static void
+SkipToNextSurface(char *&line)
+{
+	while(*line == ' ' || *line == '\t' || *line == '\n' || *line == '\r' || *line == ';'){
+		if(*line == ';'){
+			while(*line != '\n' && *line != '\r')
+				line++;
+		}else
+			line++;
+	}
+}
+
 void
 CSurfaceTable::Initialise(Const char *filename)
 {
@@ -38,13 +50,7 @@ CSurfaceTable::Initialise(Const char *filename)
 	line = (char*)work_buff;
 	for(lineno = 0; lineno < NUMADHESIVEGROUPS; lineno++){
 		// skip white space and comments
-		while(*line == ' ' || *line == '\t' || *line == '\n' || *line == '\r' || *line == ';'){
-			if(*line == ';'){
-				while(*line != '\n' && *line != '\r')
-					line++;
-			}else
-				line++;
-		}
+		SkipToNextSurface(line);
 
 		sscanf(line, "%s", surfname);
 		// skip what we just read
