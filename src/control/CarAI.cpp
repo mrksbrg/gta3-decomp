@@ -374,6 +374,20 @@ RamCarNearby(CVehicle *pVehicle)
 	}
 }
 
+static void
+BlockCarFromFarAway(CVehicle *pVehicle)
+{
+	if (pVehicle->AutoPilot.m_pTargetCar){
+		if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() < CCarAI::FindSwitchDistanceClose(pVehicle) ||
+		  pVehicle->AutoPilot.m_bIgnorePathfinding){
+			pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKCAR_CLOSE;
+			TurnOnSiren(pVehicle);
+		}
+	}else{
+		pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -431,15 +445,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			RamCarNearby(pVehicle);
 			break;
 		case MISSION_BLOCKCAR_FARAWAY:
-			if (pVehicle->AutoPilot.m_pTargetCar){
-				if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() < FindSwitchDistanceClose(pVehicle) ||
-				  pVehicle->AutoPilot.m_bIgnorePathfinding){
-					pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKCAR_CLOSE;
-					TurnOnSiren(pVehicle);
-				}
-			}else{
-				pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-			}
+			BlockCarFromFarAway(pVehicle);
 			break;
 		case MISSION_BLOCKCAR_CLOSE:
 			if (pVehicle->AutoPilot.m_pTargetCar){
