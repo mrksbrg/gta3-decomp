@@ -727,3 +727,4 @@ lap2-725,src/renderer/Particle.cpp,smell smell twenty-six pictures are read and 
 lap2-726,src/core/StreamingDelete.cpp,smell smell the same loops over sectors stand four and six times,2026-12-27 02:59,18d6cb8b15,6.49,5,2026-12-27 03:03,154eebbd48,6.82,kept
 lap2-727,src/renderer/Coronas.cpp,"smell smell one function switches, draws and places every light",2026-12-27 03:03,3a765e59d9,6.3,7,2026-12-27 03:08,38c61e0627,7.64,kept
 lap2-728,src/weapons/Explosion.cpp,"smell one function tests every explosion against type, map and height",2026-12-27 03:09,46a682253c,9.6,3,2026-12-27 03:11,ce3b344055,10.0,kept
+lap2-729,src/core/Pad.cpp,smell CPad::StartShake_Distance takes five arguments,2026-12-27 03:12,2e75e6677a,9.68,,,,,open
