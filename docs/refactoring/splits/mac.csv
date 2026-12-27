@@ -319,3 +319,4 @@ src/control/SceneEditChooseCommand.cpp,src/control/SceneEditHelpers.cpp,9ec98ba2
 src/core/GameTidyModels.cpp,src/core/GameTidy.cpp,1536314c1f
 src/control/ScriptInArea.cpp,src/control/ScriptCommands100Long.cpp,7efab868f8
 src/control/ScriptCoordinates.cpp,src/control/ScriptCommands100Long.cpp,9cb41ae4db
+src/control/Script2Heading.cpp,src/control/Script2Long.cpp,b537c28f3c
