@@ -225,3 +225,4 @@ mac-223,src/core/CameraTrain.cpp,function CCamera::Process_Train_Camera_Control,
 mac-224,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-12-27 12:40,6d6f04d8b6,8.05,5,2026-12-27 12:44,de1c4c0276,7.89,undone
 mac-225,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-12-27 12:45,4a032bc503,8.05,7,2026-12-27 12:51,34fb964925,8.86 10.0,kept
 mac-226,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-27 12:53,22a3dd9be6,5.33,15,2026-12-27 12:59,940c040380,6.46 7.53,kept
+mac-227,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 13:08,378df66248,8.19,,,,,open
