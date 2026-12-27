@@ -119,6 +119,18 @@ int8 CRunningScript::MessageWait()
 	return 1;
 }
 
+int8 CRunningScript::AddSpriteBlipForCar()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
+	int id = CRadar::SetEntityBlip(BLIP_CAR, ScriptParams[0], 0, BLIP_DISPLAY_BOTH);
+	ReturnSpriteBlip(id, ScriptParams[1]);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -535,16 +547,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		SwitchWideScreen();
 		return 0;
 	case COMMAND_ADD_SPRITE_BLIP_FOR_CAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int id = CRadar::SetEntityBlip(BLIP_CAR, ScriptParams[0], 0, BLIP_DISPLAY_BOTH);
-		ReturnSpriteBlip(id, ScriptParams[1]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddSpriteBlipForCar();
 	case COMMAND_ADD_SPRITE_BLIP_FOR_CHAR:
 	{
 		CollectParameters(&m_nIp, 2);
