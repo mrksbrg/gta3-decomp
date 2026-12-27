@@ -49,6 +49,30 @@ ShakePad(CAutomobile *car, float suspShake, float surfShake)
 	}
 }
 
+static void
+BurnIfBadlyDamaged(CAutomobile *car, const CVector &damagePos)
+{
+	if(car->m_fHealth < 250.0f && car->GetStatus() != STATUS_WRECKED){
+		// Car is on fire
+
+		CParticle::AddParticle(PARTICLE_CARFLAME, damagePos,
+			CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.01125f, 0.09f)),
+			nil, 0.9f);
+
+		CVector coors = damagePos;
+		coors.x += CGeneral::GetRandomNumberInRange(-0.5625f, 0.5625f),
+		coors.y += CGeneral::GetRandomNumberInRange(-0.5625f, 0.5625f),
+		coors.z += CGeneral::GetRandomNumberInRange(0.5625f, 2.25f);
+		CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, coors, CVector(0.0f, 0.0f, 0.0f));
+
+		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, CVector(0.0f, 0.0f, 0.0f), nil, 0.5f);
+
+		// Blow up car after 5 seconds
+		BurnUntilExplosion(car);
+	}else
+		car->m_fFireBlowUpTimer = 0.0f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -209,25 +233,7 @@ CAutomobile::ProcessControl(void)
 	damagePos = GetMatrix()*damagePos;
 	damagePos.z += 0.15f;
 
-	if(m_fHealth < 250.0f && GetStatus() != STATUS_WRECKED){
-		// Car is on fire
-
-		CParticle::AddParticle(PARTICLE_CARFLAME, damagePos,
-			CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.01125f, 0.09f)),
-			nil, 0.9f);
-
-		CVector coors = damagePos;
-		coors.x += CGeneral::GetRandomNumberInRange(-0.5625f, 0.5625f),
-		coors.y += CGeneral::GetRandomNumberInRange(-0.5625f, 0.5625f),
-		coors.z += CGeneral::GetRandomNumberInRange(0.5625f, 2.25f);
-		CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, coors, CVector(0.0f, 0.0f, 0.0f));
-
-		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, CVector(0.0f, 0.0f, 0.0f), nil, 0.5f);
-
-		// Blow up car after 5 seconds
-		BurnUntilExplosion(this);
-	}else
-		m_fFireBlowUpTimer = 0.0f;
+	BurnIfBadlyDamaged(this, damagePos);
 
 	// Decrease car health if engine is damaged badly
 	if(engineStatus > ENGINE_STATUS_ON_FIRE && m_fHealth > 250.0f)
