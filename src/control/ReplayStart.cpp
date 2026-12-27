@@ -51,12 +51,18 @@ void CReplay::FinishPlayback(void)
 	DMAudio.SetMusicFadeVol(127);
 }
 
-int CReplay::FindOldestBuffer(void)
+int CReplay::FindBufferBeingRecorded(void)
 {
 	int current;
 	for (current = 0; current < NUM_REPLAYBUFFERS; current++)
 		if (BufferStatus[current] == REPLAYBUFFER_RECORD)
 			break;
+	return current;
+}
+
+int CReplay::FindOldestBuffer(void)
+{
+	int current = FindBufferBeingRecorded();
 	int first;
 	for (first = (current + 1) % NUM_REPLAYBUFFERS; ; first = (first + 1) % NUM_REPLAYBUFFERS)
 		if (BufferStatus[first] == REPLAYBUFFER_RECORD || BufferStatus[first] == REPLAYBUFFER_PLAYBACK)

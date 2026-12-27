@@ -337,6 +337,7 @@ private:
 	static void MarkEverythingAsNew(void);
 	static void SaveReplayToHD(void);
 	static int FindOldestBuffer(void);
+	static int FindBufferBeingRecorded(void);
 	static void PlayReplayFromHD(void); // out of class in III PC and later because of SecuROM
 	static void FindFirstFocusCoordinate(CVector *coord);
 	static void ProcessLookAroundCam(void);
