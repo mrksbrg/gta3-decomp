@@ -622,6 +622,24 @@ ExplodeNearWall(CHeli *heli, bool force)
 }
 
 static void
+CheckLineOfSight(CHeli *heli, int shootTimeout)
+{
+	// Check if line of sight is clear
+	if (CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
+		CTimer::GetPreviousTimeInMilliseconds() <= heli->m_nShootTimer + shootTimeout) {
+		if (CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false)) {
+			if (heli->m_heliStatus == HELI_STATUS_HOVER2)
+				heli->m_heliStatus = HELI_STATUS_HOVER;
+		}
+		else {
+			heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
+			if (heli->m_heliStatus == HELI_STATUS_HOVER)
+				heli->m_heliStatus = HELI_STATUS_HOVER2;
+		}
+	}
+}
+
+static void
 ShootWhenInSight(CHeli *heli)
 {
 	// Shoot
@@ -631,19 +649,7 @@ ShootWhenInSight(CHeli *heli)
 	if (FindPlayerPed()->m_pWanted->IsIgnored())
 		heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
 	else {
-		// Check if line of sight is clear
-		if (CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
-			CTimer::GetPreviousTimeInMilliseconds() <= heli->m_nShootTimer + shootTimeout) {
-			if (CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false)) {
-				if (heli->m_heliStatus == HELI_STATUS_HOVER2)
-					heli->m_heliStatus = HELI_STATUS_HOVER;
-			}
-			else {
-				heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
-				if (heli->m_heliStatus == HELI_STATUS_HOVER)
-					heli->m_heliStatus = HELI_STATUS_HOVER2;
-			}
-		}
+		CheckLineOfSight(heli, shootTimeout);
 
 		// Shoot!
 		if (CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
