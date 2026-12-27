@@ -309,44 +309,35 @@ PassTransitionToCam(CCamera *camera, int16 newMode)
 }
 #endif
 
-struct TransitionSwitches
-{
-	bool switchSyphonMode;
-	bool switchPedToCar;
-	bool switchFromFight;
-	bool switchFromFixed;
-	bool switch1stPersonToVehicle;
-};
-
 static void
-SetDurationOfTransition(CCamera *camera, int16 newMode, const TransitionSwitches &switches)
+SetDurationOfTransition(CCamera *camera, int16 newMode, bool switchSyphonMode, bool switchPedToCar, bool switchFromFight, bool switchFromFixed, bool switch1stPersonToVehicle)
 {
 #ifndef PS2_CAM_TRANSITION
 	camera->Cams[camera->ActiveCam].Init();
 	camera->Cams[camera->ActiveCam].Mode = newMode;
 
 	camera->m_uiTransitionDuration = 1350;
-	if(switches.switchSyphonMode)
+	if(switchSyphonMode)
 		camera->m_uiTransitionDuration = 1800;
-	else if(switches.switchFromFight)
+	else if(switchFromFight)
 		camera->m_uiTransitionDuration = 750;
-	else if(switches.switchPedToCar){
+	else if(switchPedToCar){
 		camera->m_fFractionInterToStopMoving = 0.2f;
 		camera->m_fFractionInterToStopCatchUp = 0.8f;
 		camera->m_uiTransitionDuration = 950;
-	}else if(switches.switchFromFixed){
+	}else if(switchFromFixed){
 		camera->m_fFractionInterToStopMoving = 0.05f;
 		camera->m_fFractionInterToStopCatchUp = 0.95f;
-	}else if(switches.switch1stPersonToVehicle){
+	}else if(switch1stPersonToVehicle){
 		camera->m_fFractionInterToStopMoving = 0.0f;
 		camera->m_fFractionInterToStopCatchUp = 1.0f;
 		camera->m_uiTransitionDuration = 1;
 	}else
 		camera->m_uiTransitionDuration = 1350;	// already set above
 #else
-	if(switches.switchSyphonMode)
+	if(switchSyphonMode)
 		camera->m_uiTransitionDuration = 1800;
-	else if(switches.switchFromFight)
+	else if(switchFromFight)
 		camera->m_uiTransitionDuration = 750;
 	else
 		camera->m_uiTransitionDuration = 1350;
@@ -390,7 +381,7 @@ CCamera::StartTransition(int16 newMode)
 
 	PrepareCamForMode(this, newMode, switchFromFixed);
 
-	SetDurationOfTransition(this, newMode, { switchSyphonMode, switchPedToCar, switchFromFight, switchFromFixed, switch1stPersonToVehicle });
+	SetDurationOfTransition(this, newMode, switchSyphonMode, switchPedToCar, switchFromFight, switchFromFixed, switch1stPersonToVehicle);
 	m_uiTransitionState = 1;
 	m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
 	m_uiTransitionJUSTStarted = 1;
