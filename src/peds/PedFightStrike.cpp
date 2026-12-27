@@ -99,9 +99,14 @@ CPed::PlayHitSound(CPed *hitTo)
 		DMAudio.PlayOneShot(m_audioEntityId, soundId, 0.0f);
 }
 
-static float
-FindMoveMult(CPed *ped, int damageMult, CPed *nearPed)
+static void
+PushHitPed(CPed *ped, int damageMult, CVector &attackDistance, CPed *nearPed)
 {
+	attackDistance = nearPed->GetPosition() - ped->GetPosition();
+	attackDistance.Normalise();
+	attackDistance.z = 1.0f;
+	nearPed->bIsStanding = false;
+
 	float moveMult;
 	if (ped->m_curFightMove == FIGHTMOVE_GROUNDKICK) {
 		moveMult = Min(damageMult * 0.6f, 4.0f);
@@ -112,18 +117,7 @@ FindMoveMult(CPed *ped, int damageMult, CPed *nearPed)
 			moveMult = Min(damageMult * 2.0f, 14.0f);
 		}
 	}
-	return moveMult;
-}
 
-static void
-PushHitPed(CPed *ped, int damageMult, CVector &attackDistance, CPed *nearPed)
-{
-	attackDistance = nearPed->GetPosition() - ped->GetPosition();
-	attackDistance.Normalise();
-	attackDistance.z = 1.0f;
-	nearPed->bIsStanding = false;
-
-	float moveMult = FindMoveMult(ped, damageMult, nearPed);
 	nearPed->ApplyMoveForce(moveMult * 0.6f * attackDistance);
 }
 
