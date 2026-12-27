@@ -311,6 +311,16 @@ CloseOnUndamagedTarget(CGarage *garage)
 	}
 }
 
+static bool
+IsPlayerInCarAtDoor(CGarage *garage)
+{
+	return FindPlayerVehicle() &&
+	garage->CalcSmallestDistToGarageDoorSquared(
+		FindPlayerVehicle()->GetPosition().x,
+		FindPlayerVehicle()->GetPosition().y
+		) < SQR(DISTANCE_TO_ACTIVATE_GARAGE);
+}
+
 void CGarage::UpdateGarageForCarList()
 {
 	switch (m_eGarageState) {
@@ -338,11 +348,7 @@ void CGarage::UpdateGarageForCarList()
 		UpdateDoorsHeight();
 		break;
 	case GS_FULLYCLOSED:
-		if (FindPlayerVehicle() &&
-			CalcSmallestDistToGarageDoorSquared(
-				FindPlayerVehicle()->GetPosition().x,
-				FindPlayerVehicle()->GetPosition().y
-				) < SQR(DISTANCE_TO_ACTIVATE_GARAGE)) {
+		if (IsPlayerInCarAtDoor(this)) {
 			AnswerPlayerWithCar(this);
 		}
 		m_pTarget = nil;
