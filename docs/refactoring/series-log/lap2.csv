@@ -709,4 +709,4 @@ lap2-707,src/core/ZoneCullIndices.cpp,"smell smell one test finds buildings, big
 lap2-708,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 23:12,51e89a0b3d,9.68,1,2026-12-26 23:15,68e3d6b6df,10.0,kept
 lap2-709,src/control/Script3.cpp,cases CRunningScript::ProcessCommands500To599,2026-12-26 23:15,8d2a46de5f,7.25,19,2026-12-26 23:48,a9cb30fa71,7.55 9.09,kept
 lap2-710,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 23:48,ce74e4c37d,4.66,19,2026-12-27 00:22,6e7c73be62,6.41 7.79,kept
-lap2-711,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-27 00:22,6b00723deb,6.41,,,,,open
+lap2-711,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-27 00:22,6b00723deb,6.41,19,2026-12-27 01:00,fecabc2d38,7.11 8.74,kept
