@@ -3455,3 +3455,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CRunningScript::SetCharObjRunToCoord,src/control/Script3Peds.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script3Peds.cpp: SendPedToPointOfScript is new; CRunningScript::SetCharObjGotoCoordOnFoot differs; CRunningScript::SetCharObjRunToCoord differs; ??_C@_0BH@GHACHGCJ@SendPedToPointOfScript@ is new and 2 more
 2026-12-27,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: IsNoChaseToWatch is new; CCamera::TryToStartNewCamMode differs
 2026-12-27,,E,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::TryToStartNewCamMode differs
+2026-12-27,,E,CRunningScript::GetRandomCarOfTypeInZone,src/control/Script4.cpp,identical,19.44.35230,d06a7ceb3560,

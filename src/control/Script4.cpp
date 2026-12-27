@@ -66,6 +66,20 @@ TurnIntoMissionCar(CVehicle* pVehicle)
 	--CCarCtrl::NumRandomCars;
 }
 
+static bool
+IsCarToTakeInZone(CVehicle* pVehicle, CZone* pZone)
+{
+	if (!pVehicle)
+		return false;
+	if (ScriptParams[0] != pVehicle->GetModelIndex() && ScriptParams[0] >= 0)
+		return false;
+	if (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE)
+		return false;
+	if (!CTheZones::PointLiesWithinZone(&pVehicle->GetPosition(), pZone))
+		return false;
+	return true;
+}
+
 int8 CRunningScript::GetRandomCarOfTypeInZone()
 {
 	char zone[KEY_LENGTH_IN_SCRIPT];
@@ -79,13 +93,7 @@ int8 CRunningScript::GetRandomCarOfTypeInZone()
 	uint32 i = CPools::GetVehiclePool()->GetSize();
 	while (i--) {
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle)
-			continue;
-		if (ScriptParams[0] != pVehicle->GetModelIndex() && ScriptParams[0] >= 0)
-			continue;
-		if (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE)
-			continue;
-		if (!CTheZones::PointLiesWithinZone(&pVehicle->GetPosition(), pZone))
+		if (!IsCarToTakeInZone(pVehicle, pZone))
 			continue;
 		handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
 		TurnIntoMissionCar(pVehicle);
