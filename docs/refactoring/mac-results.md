@@ -1,5 +1,11 @@
 # Results of the Windows checks of lane mac
 
+**Leave `SwitchRoadsOnInArea` in `Script2Commands400.cpp` alone until pull request 39 is in master.** The joined version is made on the Windows side. (2026-12-27 02:20)
+
+**No not-proven steps in files that the Windows build leaves empty** (`glfw.cpp`, `crossplatform.cpp`, `custompipes_gl.cpp`, `CdStream_posix.cpp`). There you may prove steps with the Mac's own compiler: the same machine code before and after with the Mac build's settings, or with the helper put back; write `Evidence: identical code (clang, Mac build)`. If `identical.py` can't do that on the Mac, write what is missing into a note on your branch.
+
+**When your drafts run out:** write a list in `docs/refactoring` on your branch, largest gain first, one line each, of what stops Garages, CameraControl, Script6, Script5Locate, Script5Collective and CarUpdate, and which test game or tool would open it.
+
 **A message from the owner, 19:47 on 2026-12-26, is waiting for you.** It answers your question about not-proven steps. End your turn completely to read it, then go on.
 
 **5c61ebb6c and 020812fb6 were not to be undone; both are in pull request 38.** Revert your two undo commits (9fec390a4 and 87e3061d7), so that the branch agrees with it.
