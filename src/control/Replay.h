@@ -304,6 +304,9 @@ public:
 private:
 	static void StorePeds(void);
 	static void StoreGameState(void);
+	static void StoreClockPacket(void);
+	static void StoreWeatherPacket(void);
+	static void StoreTimerPacket(void);
 	static void StoreBulletTraces(void);
 	static void StoreVehicles(void);
 	static void RecordThisFrame(void);
@@ -311,6 +314,7 @@ private:
 	static void StorePedAnimation(CPed *ped, CStoredAnimationState *state);
 	static void StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state);
 	static void ProcessPedUpdate(CPed *ped, float interpolation, CAddressInReplayBuffer *buffer);
+	static void PutPedInRecordedVehicle(CPed *ped, tPedUpdatePacket *pp);
 	static void RetrievePedAnimation(CPed *ped, CStoredAnimationState *state);
 	static void RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state);
 	static void PlaybackThisFrame(void);
@@ -321,6 +325,13 @@ private:
 	static void ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer);
 	static void ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car);
 	static void PlayBackCamera(tGeneralPacket *pg, float interpolation, float split);
+	static void PlayBackTimer(tTimerPacket *pt, CAddressInReplayBuffer *buffer, uint32 *pTimer);
+	static void PlayBackWeather(tWeatherPacket *pw, CAddressInReplayBuffer *buffer);
+	static void PlayBackBulletTrace(tBulletTracePacket *pb, CAddressInReplayBuffer *buffer);
+	static void TurnWheelsOrGun(CVehicle *vehicle, tVehicleUpdatePacket *vp);
+	static void MoveTowardsRecordedPlace(CVehicle *vehicle, tVehicleUpdatePacket *vp, float interpolation);
+	static CVehicle* NewVehicleOfModel(tVehicleUpdatePacket *vp, int mi);
+	static void CreateRecordedPed(tPedHeaderPacket *ph);
 	static void PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer);
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
 	static void CreateRecordedVehicle(tVehicleUpdatePacket *vp);
@@ -336,9 +347,14 @@ private:
 	static void EmptyAllPools(void);
 	static void MarkEverythingAsNew(void);
 	static void SaveReplayToHD(void);
+	static void WriteBuffers(int fw);
 	static int FindOldestBuffer(void);
+	static bool HasReplayData(int first);
+	static int FindBufferBeingRecorded(void);
 	static void PlayReplayFromHD(void); // out of class in III PC and later because of SecuROM
+	static void ReadBuffers(int fr);
 	static void FindFirstFocusCoordinate(CVector *coord);
+	static bool FindFocusInBuffer(int slot, CVector *coord);
 	static void ProcessLookAroundCam(void);
 	static void ActivateLookAroundCam(float x_moved, float y_moved);
 	static size_t FindSizeOfPacket(uint8);

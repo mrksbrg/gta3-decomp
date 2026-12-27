@@ -1,0 +1,39 @@
+#pragma once
+
+struct SuspensionLengths {
+	float upperLimit;
+	float springLength;
+	float lineLength;
+};
+
+// How far the stick moves each wheel between the normal and the raised height
+struct StickRange
+{
+	CColModel *colModel;
+	CVehicleModelInfo *mi;
+	float *suspChange;
+	float normalUpperLimit;
+	float normalSpringLength;
+	float extendedUpperLimit;
+	float extendedSpringLength;
+	float wheelRadius;
+};
+
+void CreakWhenMoved(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio);
+float GetWheelHeight(CAutomobile *car, CColModel *colModel, int wheel);
+void GrowForLowWheels(CColModel *colModel, float minz);
+void KeepSpringRatios(CAutomobile *car);
+void KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, int wheel, float height);
+void LowerSuspensionLimits(float &upperLimit, float &lowerLimit);
+void LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta);
+void PlaceWheelLine(CColLine &line, CVector &pos, float upperLimit, float lineLength);
+void RaiseWithStick(CAutomobile *car, const StickRange &range, float &maxDelta);
+void ReactToBumps(CAutomobile *car, bool &setPrevRatio);
+void ReadSuspensionStick(float *suspChange);
+void RiseFurther(CAutomobile *car);
+void SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, const SuspensionLengths &lengths);
+void SetSuspensionLength(CAutomobile *car, int wheel, float springLength, float lineLength);
+void StartRaisedOrLowered(CAutomobile *car, float &normalUpperLimit, float &normalSpringLength, float normalLowerLimit);
+void SwitchHeight(CAutomobile *car);
+void TakeNormalColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normalColModel, CColModel *specialColModel);
+void TakeSpecialColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normalColModel);

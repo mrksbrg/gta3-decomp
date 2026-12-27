@@ -46,20 +46,24 @@ static void ApplyPanelDamageToCar(uint32 panels, CAutomobile* vehicle, bool flyi
 	}
 }
 
+static void TurnSoundsOn(void)
+{
+	DMAudio.SetEffectsFadeVol(127);
+	DMAudio.SetMusicFadeVol(127);
+}
+
 void CReplay::PlaybackThisFrame(void)
 {
 	static int FrameSloMo = 0;
 	CAddressInReplayBuffer buf = Playback;
 	if (PlayBackThisFrameInterpolation(&buf, 1.0f, nil)){
-		DMAudio.SetEffectsFadeVol(127);
-		DMAudio.SetMusicFadeVol(127);
+		TurnSoundsOn();
 		return;
 	}
 	if (FrameSloMo){
 		CAddressInReplayBuffer buf_sm = buf;
 		if (PlayBackThisFrameInterpolation(&buf_sm, FrameSloMo * 1.0f / SlowMotion, nil)){
-			DMAudio.SetEffectsFadeVol(127);
-			DMAudio.SetMusicFadeVol(127);
+			TurnSoundsOn();
 			return;
 		}
 	}
@@ -101,6 +105,27 @@ CReplay::ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car)
 	RemoveMissingDoor(car, vp->door_status & 0x20, CAR_DOOR_RR, DOOR_REAR_RIGHT);
 }
 
+void
+CReplay::MoveTowardsRecordedPlace(CVehicle *vehicle, tVehicleUpdatePacket *vp, float interpolation)
+{
+	CMatrix vehicle_matrix;
+	vp->matrix.DecompressIntoFullMatrix(vehicle_matrix);
+	vehicle->GetMatrix() = vehicle->GetMatrix() * CMatrix(1.0f - interpolation);
+	vehicle->GetMatrix().GetPosition() *= (1.0f - interpolation);
+	vehicle->GetMatrix() += CMatrix(interpolation) * vehicle_matrix;
+}
+
+void
+CReplay::TurnWheelsOrGun(CVehicle *vehicle, tVehicleUpdatePacket *vp)
+{
+	if (vehicle->GetModelIndex() == MI_RHINO) {
+		((CAutomobile*)vehicle)->m_fCarGunLR = vp->car_gun * PI / 128.0f;
+		vehicle->m_fSteerAngle = 0.0f;
+	}else{
+		vehicle->m_fSteerAngle = vp->wheel_state / 50.0f;
+	}
+}
+
 void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer)
 {
 	tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
@@ -108,23 +133,14 @@ void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressI
 		printf("Replay:Car wasn't there");
 		return;
 	}
-	CMatrix vehicle_matrix;
-	vp->matrix.DecompressIntoFullMatrix(vehicle_matrix);
-	vehicle->GetMatrix() = vehicle->GetMatrix() * CMatrix(1.0f - interpolation);
-	vehicle->GetMatrix().GetPosition() *= (1.0f - interpolation);
-	vehicle->GetMatrix() += CMatrix(interpolation) * vehicle_matrix;
+	MoveTowardsRecordedPlace(vehicle, vp, interpolation);
 	vehicle->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 	vehicle->m_fHealth = 4 * vp->health;
 	vehicle->m_fGasPedal = vp->acceleration / 100.0f;
 	if (vehicle->IsCar())
 		ApplyPanelDamageToCar(vp->panels, (CAutomobile*)vehicle, true);
 	vehicle->m_vecMoveSpeed = CVector(vp->velocityX / 8000.0f, vp->velocityY / 8000.0f, vp->velocityZ / 8000.0f);
-	if (vehicle->GetModelIndex() == MI_RHINO) {
-		((CAutomobile*)vehicle)->m_fCarGunLR = vp->car_gun * PI / 128.0f;
-		vehicle->m_fSteerAngle = 0.0f;
-	}else{
-		vehicle->m_fSteerAngle = vp->wheel_state / 50.0f;
-	}
+	TurnWheelsOrGun(vehicle, vp);
 	if (vehicle->IsCar()) {
 		CAutomobile* car = (CAutomobile*)vehicle;
 		ProcessCarParts(vp, car);
@@ -158,20 +174,34 @@ static void RemovePedInSlot(int i)
 	delete p;
 }
 
-void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float split)
+static void PassMatrixToRwCamera(void)
 {
-	TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
-	TheCamera.GetMatrix().GetPosition() *= split;
-	TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
 	RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
 	pm->pos = TheCamera.GetPosition();
 	pm->at = TheCamera.GetForward();
 	pm->up = TheCamera.GetUp();
 	pm->right = TheCamera.GetRight();
+}
+
+void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float split)
+{
+	TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
+	TheCamera.GetMatrix().GetPosition() *= split;
+	TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
+	PassMatrixToRwCamera();
 	CameraFocusX = split * CameraFocusX + interpolation * pg->player_pos.x;
 	CameraFocusY = split * CameraFocusY + interpolation * pg->player_pos.y;
 	CameraFocusZ = split * CameraFocusZ + interpolation * pg->player_pos.z;
 	bPlayerInRCBuggy = pg->in_rcvehicle;
+}
+
+void
+CReplay::CreateRecordedPed(tPedHeaderPacket *ph)
+{
+	CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
+	new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+	new_p->GetMatrix().SetUnity();
+	CWorld::Add(new_p);
 }
 
 void CReplay::PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer)
@@ -182,10 +212,7 @@ void CReplay::PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffe
 			CStreaming::RequestModel(ph->mi, 0);
 		}
 		else {
-			CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
-			new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
-			new_p->GetMatrix().SetUnity();
-			CWorld::Add(new_p);
+			CreateRecordedPed(ph);
 		}
 	}
 	buffer->m_nOffset += sizeof(tPedHeaderPacket);
@@ -209,6 +236,27 @@ RemoveRemainingEntities(int vehicle_min_index, int ped_min_index)
 		RemovePedInSlot(i);
 }
 
+CVehicle* CReplay::NewVehicleOfModel(tVehicleUpdatePacket *vp, int mi)
+{
+	CVehicle* new_v;
+	if (mi == MI_DEADDODO || mi == MI_AIRTRAIN) {
+		new_v = new(vp->index << 8) CPlane(mi, 2);
+	}
+	else if (mi == MI_TRAIN) {
+		new_v = new(vp->index << 8) CTrain(mi, 2);
+	}
+	else if (mi == MI_CHOPPER || mi == MI_ESCAPE) {
+		new_v = new(vp->index << 8) CHeli(mi, 2);
+	}
+	else if (CModelInfo::IsBoatModel(mi)){
+		new_v = new(vp->index << 8) CBoat(mi, 2);
+	}
+	else{
+		new_v = new(vp->index << 8) CAutomobile(mi, 2);
+	}
+	return new_v;
+}
+
 void
 CReplay::CreateRecordedVehicle(tVehicleUpdatePacket *vp)
 {
@@ -218,21 +266,7 @@ CReplay::CreateRecordedVehicle(tVehicleUpdatePacket *vp)
 		CStreaming::RequestModel(mi, 0);
 	}
 	else {
-		if (mi == MI_DEADDODO || mi == MI_AIRTRAIN) {
-			new_v = new(vp->index << 8) CPlane(mi, 2);
-		}
-		else if (mi == MI_TRAIN) {
-			new_v = new(vp->index << 8) CTrain(mi, 2);
-		}
-		else if (mi == MI_CHOPPER || mi == MI_ESCAPE) {
-			new_v = new(vp->index << 8) CHeli(mi, 2);
-		}
-		else if (CModelInfo::IsBoatModel(mi)){
-			new_v = new(vp->index << 8) CBoat(mi, 2);
-		}
-		else{
-			new_v = new(vp->index << 8) CAutomobile(mi, 2);
-		}
+		new_v = NewVehicleOfModel(vp, mi);
 		new_v->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
 		vp->matrix.DecompressIntoFullMatrix(new_v->GetMatrix());
 		new_v->m_currentColour1 = vp->primary_color;
@@ -252,6 +286,35 @@ CReplay::PlayBackVehicle(tVehicleUpdatePacket *vp, float interpolation, CAddress
 		CreateRecordedVehicle(vp);
 	}
 	ProcessCarUpdate(CPools::GetVehiclePool()->GetSlot(vp->index), interpolation, buffer);
+}
+
+void
+CReplay::PlayBackBulletTrace(tBulletTracePacket *pb, CAddressInReplayBuffer *buffer)
+{
+	CBulletTraces::aTraces[pb->index].m_bInUse = true;
+	CBulletTraces::aTraces[pb->index].m_framesInUse = pb->frames;
+	CBulletTraces::aTraces[pb->index].m_lifeTime = pb->lifetime;
+	CBulletTraces::aTraces[pb->index].m_vecCurrentPos = pb->inf;
+	CBulletTraces::aTraces[pb->index].m_vecTargetPos = pb->sup;
+	buffer->m_nOffset += sizeof(tBulletTracePacket);
+}
+
+void
+CReplay::PlayBackWeather(tWeatherPacket *pw, CAddressInReplayBuffer *buffer)
+{
+	CWeather::OldWeatherType = pw->old_weather;
+	CWeather::NewWeatherType = pw->new_weather;
+	CWeather::InterpolationValue = pw->interpolation;
+	buffer->m_nOffset += sizeof(tWeatherPacket);
+}
+
+void
+CReplay::PlayBackTimer(tTimerPacket *pt, CAddressInReplayBuffer *buffer, uint32 *pTimer)
+{
+	if (pTimer)
+		*pTimer = pt->timer;
+	CTimer::SetTimeInMilliseconds(pt->timer);
+	buffer->m_nOffset += sizeof(tTimerPacket);
 }
 
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
@@ -324,10 +387,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_WEATHER:
 		{
 			tWeatherPacket* pw = (tWeatherPacket*)&ptr[offset];
-			CWeather::OldWeatherType = pw->old_weather;
-			CWeather::NewWeatherType = pw->new_weather;
-			CWeather::InterpolationValue = pw->interpolation;
-			buffer->m_nOffset += sizeof(tWeatherPacket);
+			PlayBackWeather(pw, buffer);
 			break;
 		}
 		case REPLAYPACKET_ENDOFFRAME:
@@ -340,21 +400,13 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_TIMER:
 		{
 			tTimerPacket* pt = (tTimerPacket*)&ptr[offset];
-			if (pTimer)
-				*pTimer = pt->timer;
-			CTimer::SetTimeInMilliseconds(pt->timer);
-			buffer->m_nOffset += sizeof(tTimerPacket);
+			PlayBackTimer(pt, buffer, pTimer);
 			break;
 		}
 		case REPLAYPACKET_BULLET_TRACES:
 		{
 			tBulletTracePacket* pb = (tBulletTracePacket*)&ptr[offset];
-			CBulletTraces::aTraces[pb->index].m_bInUse = true;
-			CBulletTraces::aTraces[pb->index].m_framesInUse = pb->frames;
-			CBulletTraces::aTraces[pb->index].m_lifeTime = pb->lifetime;
-			CBulletTraces::aTraces[pb->index].m_vecCurrentPos = pb->inf;
-			CBulletTraces::aTraces[pb->index].m_vecTargetPos = pb->sup;
-			buffer->m_nOffset += sizeof(tBulletTracePacket);
+			PlayBackBulletTrace(pb, buffer);
 		}
 		default:
 			break;
@@ -375,11 +427,7 @@ void CReplay::ProcessReplayCamera(void)
 		TheCamera.GetForward() = CVector(0.0f, 0.0f, -1.0f);
 		TheCamera.GetUp() = CVector(0.0f, 1.0f, 0.0f);
 		TheCamera.GetRight() = CVector(1.0f, 0.0f, 0.0f);
-		RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-		pm->pos = TheCamera.GetPosition();
-		pm->at = TheCamera.GetForward();
-		pm->up = TheCamera.GetUp();
-		pm->right = TheCamera.GetRight();
+		PassMatrixToRwCamera();
 		break;
 	}
 	case REPLAYCAMMODE_FIXED:
@@ -477,11 +525,7 @@ void CReplay::ProcessLookAroundCam(void)
 	TheCamera.GetUp() = up;
 	TheCamera.GetRight() = right;
 	TheCamera.SetPosition(camera_pt);
-	RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-	pm->pos = TheCamera.GetPosition();
-	pm->at = TheCamera.GetForward();
-	pm->up = TheCamera.GetUp();
-	pm->right = TheCamera.GetRight();
+	PassMatrixToRwCamera();
 	TheCamera.CalculateDerivedValues();
 	RwMatrixUpdate(RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)));
 	RwFrameUpdateObjects(RwCameraGetFrame(TheCamera.m_pRwCamera));

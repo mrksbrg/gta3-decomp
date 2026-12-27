@@ -757,3 +757,40 @@ lap2-755,src/control/GaragesCars.cpp,smell the tests of the car garages are long
 lap2-756,src/control/GaragesCars.cpp,smell the garages for cars hold nested tests,2026-12-27 06:06,86d2c9764a,8.1,4,2026-12-27 06:07,ab65601160,9.68,kept
 lap2-757,src/control/GaragesMission.cpp,smell the garages of missions hold nested tests,2026-12-27 06:08,158b7044e7,7.6,2,2026-12-27 06:08,0beb8a184c,8.15,kept
 lap2-758,src/control/GaragesPlayer.cpp,smell the two shops still hold small blocks and tests in their switch,2026-12-27 06:09,9d8e74be11,8.42,4,2026-12-27 06:10,a922c0646f,9.47,kept
+lap2-759,src/control/GaragesPlayer.cpp,smell the two shops still hold blocks in their switch,2026-12-27 06:28,7d6ff2f889,9.47,3,2026-12-27 06:31,c09e6b0a7d,10.0,kept
+lap2-760,src/control/GaragesMission.cpp,smell the garages of missions repeat blocks and hold nested tests,2026-12-27 06:31,33099b9ea7,8.15,5,2026-12-27 06:33,be226a63d6,10.0,kept
+lap2-761,src/control/GaragesCrusher.cpp,smell the crusher holds all its work in one switch,2026-12-27 06:34,0de5d8f1f4,9.24,3,2026-12-27 06:34,561cfeca36,9.38,kept
+lap2-762,src/control/GaragesCrusher.cpp,smell the crusher ends with a long test and what follows from it,2026-12-27 06:35,6fbb5c7623,9.38,2,2026-12-27 06:35,8b3c6a5bf7,9.68,kept
+lap2-763,src/core/CameraTransition.cpp,smell how long a transition takes stands among its other parts,2026-12-27 06:46,e1b6fbf3af,8.64,1,2026-12-27 06:49,26eea4111d,9.2,kept
+lap2-764,src/renderer/EntityLights.cpp,smell one loop finds the state of a light and shows it,2026-12-27 06:49,6f520b1adc,8.25,0,2026-12-27 06:50,771d9a75ae,8.25,undone
+lap2-765,src/renderer/EntityLights.cpp,smell one loop finds the state of a light and shows it,2026-12-27 06:57,b0181e1048,8.25,2,2026-12-27 06:59,658f1292f8,8.47,kept
+lap2-766,src/core/PoolsSaveVehicles.cpp,smell the same conditions decide in several places which vehicles are saved,2026-12-27 07:02,04a9896ddb,7.41,3,2026-12-27 07:04,e9c8699b75,7.8,kept
+lap2-767,src/core/ZoneCullIndices.cpp,smell three functions add hidden buildings to a zone in the same way,2026-12-27 07:06,08462116b8,8.28,2,2026-12-27 07:07,39d54f2e5e,9.38,kept
+lap2-768,src/control/PathRoadEnds.cpp,smell AddRoadEnd holds two ways to treat the end of a road,2026-12-27 07:52,e1dee5f38b,9.53,1,2026-12-27 07:52,568605cfb8,9.68,kept
+lap2-769,src/objects/ParticleObjectSplash.cpp,smell the splashes at the sides of cars and peds repeat the same lines,2026-12-27 07:53,198a215ec2,8.97,2,2026-12-27 07:55,7ad639d1b5,8.97,undone
+lap2-770,src/peds/PedInjury.cpp,smell RegisterDeath takes five arguments,2026-12-27 07:56,162bd53d23,9.68,1,2026-12-27 07:57,cae5f65224,10.0,kept
+lap2-771,src/audio/sampman_milesMP3List.cpp,smell FindMP3s repeats how a file gets into the list,2026-12-27 07:58,1791a8cfd3,7.24,2,2026-12-27 07:58,61277757b8,7.69,kept
+lap2-772,src/core/CameraFollow.cpp,smell the two sides of a car have no names,2026-12-27 07:59,d8e8498fb3,8.95,2,2026-12-27 08:01,b2ebb642bd,9.53,kept
+lap2-773,src/core/PadEdit.cpp,smell every key repeats the same lines,2026-12-27 08:01,875f2fb224,8.28,10,2026-12-27 08:11,a1de98b43d,9.38,kept
+lap2-774,src/renderer/CoronaRender.cpp,smell Excess Number of Function Arguments,2026-12-27 08:27,0f67115724,8.81,2,2026-12-27 08:29,d3b0d66ec5,9.38,kept
+lap2-775,src/audio/sampman_milesReverb.cpp,smell Bumpy Road Ahead,2026-12-27 09:06,b2474e24a9,9.84,2,2026-12-27 09:08,1eb7d2a594,9.53,undone
+lap2-776,src/audio/sampman_milesVolume.cpp,"smell Deep, Nested Complexity",2026-12-27 09:14,b31ac56883,8.95,3,2026-12-27 09:15,8a02cb396f,9.07,kept
+lap2-777,src/core/StreamingLoad.cpp,smell Overall Code Complexity,2026-12-27 09:17,dd280047f6,8.81,1,2026-12-27 09:19,c2ac4ea8dd,8.81,undone
+lap2-778,src/core/Cam.cpp,smell Overall Code Complexity,2026-12-27 09:19,4b12fb162c,9.09,2,2026-12-27 09:20,cd3b9d2fa3,9.38,kept
+lap2-779,src/peds/PedKillTactics.cpp,smell Primitive Obsession,2026-12-27 09:20,03459979d6,9.68,4,2026-12-27 09:24,4df9f8c1b2,9.68,undone
+lap2-780,src/control/ReplayRecord.cpp,smell Overall Code Complexity,2026-12-27 09:24,62a1f73363,8.9,3,2026-12-27 09:27,f453f71082,9.48,kept
+lap2-781,src/control/ReplayPeds.cpp,smell Overall Code Complexity,2026-12-27 09:28,1c59c08899,9.38,4,2026-12-27 09:29,aceb9745ca,9.38,undone
+lap2-782,src/control/ReplayStart.cpp,smell Overall Code Complexity,2026-12-27 09:30,6ccf987396,8.65,4,2026-12-27 09:33,6778ff2c7b,8.93,kept
+lap2-783,src/core/CameraObbeTime.cpp,smell Overall Code Complexity,2026-12-27 09:34,1e7dc716fe,8.84,2,2026-12-27 09:34,ef923db5a1,9.44,kept
+lap2-784,src/vehicles/CarLights.cpp,smell Overall Code Complexity,2026-12-27 09:35,e86c4f8edc,8.95,2,2026-12-27 09:36,c0cbedddee,9.53,kept
+lap2-785,src/vehicles/CarHeadlights.cpp,smell Overall Code Complexity,2026-12-27 09:37,e1ed82f5dd,8.88,4,2026-12-27 09:39,5527c2e0b2,9.48,kept
+lap2-786,src/core/StreamingLoad.cpp,smell Overall Code Complexity,2026-12-27 09:39,b3bb48f45d,8.81,2,2026-12-27 09:40,7d4892539c,9.38,kept
+lap2-787,src/peds/PedKillTactics.cpp,smell Primitive Obsession,2026-12-27 09:40,266764ae0d,9.68,5,2026-12-27 09:42,a4fab9b8b2,10.0,kept
+lap2-788,src/peds/PedSetObjective.cpp,smell Overall Code Complexity,2026-12-27 09:43,bb080ddef0,8.43,6,2026-12-27 09:45,5410a053b1,8.97,kept
+lap2-789,src/control/ReplayPlayback.cpp,smell Overall Code Complexity,2026-12-27 09:46,f97d1ceb05,8.45,9,2026-12-27 09:56,03f8f0d959,9.05,kept
+lap2-790,src/core/StreamingDeleteByView.cpp,smell Overall Code Complexity,2026-12-27 09:56,89b5ebd491,8.03,2,2026-12-27 09:57,34b271c9ee,8.54,kept
+lap2-791,src/peds/PedFightStrike.cpp,smell Overall Code Complexity,2026-12-27 09:57,e2d4a6f26c,7.89,4,2026-12-27 10:02,f01fa47f5d,7.65,undone
+lap2-792,src/renderer/ParticleUpdate.cpp,"smell Deep, Nested Complexity",2026-12-27 10:02,d058d82c36,7.64,2,2026-12-27 10:04,e7fa7423d2,7.9,kept
+lap2-793,src/control/PathNodes.cpp,smell Primitive Obsession,2026-12-27 10:05,6bbadeec79,8.63,6,2026-12-27 10:08,f932eae2d4,8.96,kept
+lap2-794,src/control/ReplayPeds.cpp,smell Overall Code Complexity,2026-12-27 10:09,c753614962,9.38,4,2026-12-27 10:12,e8b1354fd1,10.0,kept
+lap2-795,src/core/PadEdit.cpp,smell Code Duplication,2026-12-27 10:15,c66f36f37d,9.38,2,2026-12-27 10:16,7948705cea,10.0,kept
