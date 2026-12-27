@@ -417,6 +417,7 @@ public:
 	int8 DrawShadow();
 	int8 SwitchCarGenerator();
 	int8 IsCharInZone();
+	int8 SetCharHeading();
 	int8 ProcessCommands400To499(int32);
 	int8 SwitchRoadsOff();
 	int8 SetCharObjLeaveCar();

@@ -199,6 +199,19 @@ int8 CRunningScript::IsCharInZone()
 	return 0;
 }
 
+int8 CRunningScript::SetCharHeading()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	if (pPed->bInVehicle) {
+		// Is script_assertion required?
+		return 0;
+	}
+	TurnPedToHeading(pPed);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -515,17 +528,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_HEADING:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		if (pPed->bInVehicle) {
-			// Is script_assertion required?
-			return 0;
-		}
-		TurnPedToHeading(pPed);
-		return 0;
-	}
+		return SetCharHeading();
 	case COMMAND_GET_CAR_HEADING:
 		return GetCarHeading();
 	case COMMAND_SET_CAR_HEADING:
