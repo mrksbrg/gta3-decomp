@@ -88,6 +88,12 @@ MeasureTrack(S32 *total_ms)
 }
 
 static void
+ReportValidMP3(FILE *f)
+{
+	if ( f ) fprintf(f, " - OK\n");
+}
+
+static void
 ReportInvalidMP3(char *filepath, FILE *f)
 {
 	strcat(filepath, " - NOT A VALID MP3");
@@ -307,7 +313,7 @@ _FindMP3s(void)
 		
 		KeepLinkOfFirstMP3(bShortcut, filepath);
 		
-		if ( f ) fprintf(f, " - OK\n");
+		ReportValidMP3(f);
 		
 		bInitFirstEntry = FALSE;
 	}
@@ -356,7 +362,7 @@ _FindMP3s(void)
 					
 					pList = _pMP3List;
 					
-					if ( f ) fprintf(f, " - OK\n");
+					ReportValidMP3(f);
 					
 					bInitFirstEntry = FALSE;
 				}
@@ -404,7 +410,7 @@ _FindMP3s(void)
 					
 					OutputDebugString(fd.cFileName);
 					
-					if ( f ) fprintf(f, " - OK\n");
+					ReportValidMP3(f);
 				}
 				else
 				{
