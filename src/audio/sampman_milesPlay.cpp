@@ -54,6 +54,13 @@ IsSamplePlaying3D(uint32 nChannel)
 	else
 		return FALSE;
 }
+
+static void
+StartSample3D(uint32 nChannel)
+{
+	if ( opened_samples[nChannel] )
+		AIL_start_3D_sample(opened_samples[nChannel]);
+}
 #endif
 
 void
@@ -154,8 +161,7 @@ cSampleManager::StartChannel(uint32 nChannel)
 	}
 	else
 	{
-		if ( opened_samples[nChannel] )
-			AIL_start_3D_sample(opened_samples[nChannel]);
+		StartSample3D(nChannel);
 	}
 #endif
 }
