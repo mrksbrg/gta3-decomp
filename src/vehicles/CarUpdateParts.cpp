@@ -129,6 +129,19 @@ FindRearWheelThrust(CAutomobile *car, float acceleration)
 	return 0.0f;
 }
 
+static void
+ProcessHornWithSiren(CAutomobile *car)
+{
+	if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory]){
+		SetHornTimer(car);
+	}else if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
+	         !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+1) % CPad::HORNHISTORY_SIZE]){
+		car->m_nCarHornTimer = 0;
+		car->m_bSirenOrAlarm = !car->m_bSirenOrAlarm;
+	}else
+		car->m_nCarHornTimer = 0;
+}
+
 void
 ProcessHorn(CAutomobile *car)
 {
@@ -142,14 +155,7 @@ ProcessHorn(CAutomobile *car)
 				printf("m_bSirenOrAlarm toggled to %d\n", car->m_bSirenOrAlarm);
 			}
 		}else if(car->UsesSiren(car->GetModelIndex())){
-			if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory]){
-				SetHornTimer(car);
-			}else if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
-			         !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+1) % CPad::HORNHISTORY_SIZE]){
-				car->m_nCarHornTimer = 0;
-				car->m_bSirenOrAlarm = !car->m_bSirenOrAlarm;
-			}else
-				car->m_nCarHornTimer = 0;
+			ProcessHornWithSiren(car);
 		}else if(car->GetModelIndex() != MI_YARDIE && !CVehicle::bCheat3){
 			if(Pads[0].GetHorn())
 				car->m_nCarHornTimer = 1;
