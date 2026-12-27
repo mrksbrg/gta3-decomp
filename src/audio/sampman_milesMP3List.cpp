@@ -129,6 +129,12 @@ FinishReport(FILE *f)
 }
 
 static void
+ReportShortcut(const char *filepath, FILE *f)
+{
+	if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
+}
+
+static void
 FollowShortcut(char *filepath, FILE *f)
 {
 	if ( _ResolveLink(filepath, filepath) )
@@ -136,7 +142,7 @@ FollowShortcut(char *filepath, FILE *f)
 		OutputDebugString("Resolving Link");
 		OutputDebugString(filepath);
 
-		if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
+		ReportShortcut(filepath, f);
 	}
 	else
 	{
