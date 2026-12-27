@@ -96,3 +96,4 @@ src/audio/AudioLogicFrontEnd.cpp,src/audio/AudioLogicWorld.cpp,57d3a6ffa0
 src/audio/AudioLogicGarages.cpp,src/audio/AudioLogicWorld.cpp,57d3a6ffa0
 src/audio/AudioLogicWorldShared.h,src/audio/AudioLogicWorld.cpp,57d3a6ffa0
 src/renderer/WaterLevelLoad.cpp,src/renderer/WaterLevel.cpp,4ee5aac1e6
+src/collision/CollisionTestLineBox.cpp,src/collision/CollisionTestLine.cpp,1cd1eff887
