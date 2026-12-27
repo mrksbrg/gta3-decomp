@@ -8,10 +8,9 @@
 #include "World.h"
 #include "main.h"
 
-void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
+static void
+CheckIfPlayerInAreaIs3D(int32 command, bool &b3D)
 {
-	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_PLAYER_IN_AREA_3D:
 	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_3D:
@@ -25,6 +24,13 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+}
+
+void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float infX, infY, infZ, supX, supY, supZ;
+	CheckIfPlayerInAreaIs3D(command, b3D);
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
 	switch (command) {
