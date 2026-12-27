@@ -457,6 +457,17 @@ IsCloseEnoughToHover(CHeli *heli, float fTargetDist, float targetHeight)
 	       fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false);
 }
 
+static void
+SlowDownAroundDam(CHeli *heli)
+{
+	if(heli->m_heliType == HELI_TYPE_CATALINA)
+		if(heli->m_pathState == 9 || heli->m_pathState == 11 || heli->m_pathState == 10){
+			float f = Pow(0.997f, CTimer::GetTimeStep());
+			heli->m_vecMoveSpeed.x *= f;
+			heli->m_vecMoveSpeed.y *= f;
+		}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -626,12 +637,7 @@ CHeli::ProcessControl(void)
 		if(m_fTargetOffset >= 2.0f)
 			m_fTargetOffset -= 2.0f;
 
-	if(m_heliType == HELI_TYPE_CATALINA)
-		if(m_pathState == 9 || m_pathState == 11 || m_pathState == 10){
-			float f = Pow(0.997f, CTimer::GetTimeStep());
-			m_vecMoveSpeed.x *= f;
-			m_vecMoveSpeed.y *= f;
-		}
+	SlowDownAroundDam(this);
 
 	MoveTowardsSpeed(this, targetSpeed);
 

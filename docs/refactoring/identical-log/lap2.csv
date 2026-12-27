@@ -3270,3 +3270,9 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: CCamera::StartTransition differs
 2026-12-27,,P,IsFirstPersonMode,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: FindTargetOfCatalina is new; CHeli::ProcessControl differs; __real@42940000 is gone; __real@43480000 is gone
+2026-12-27,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-27,,D,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-27,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: KeepAwayFromWalls is new; CHeli::ProcessControl differs; CHeli::ProcessControl is new
+2026-12-27,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-27,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
