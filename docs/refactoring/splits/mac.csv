@@ -68,3 +68,4 @@ src/audio/AudioLogicVehicleOneShots.cpp,src/audio/AudioLogicVehicle.cpp,d71b7587
 src/audio/AudioLogicVehicleSettings.h,src/audio/AudioLogicVehicle.cpp,d71b7587c6
 src/audio/AudioLogicVehicleSignals.cpp,src/audio/AudioLogicVehicle.cpp,d71b7587c6
 src/control/ScriptCommands100Long.cpp,src/control/ScriptCommands100.cpp,f1e2d16334
+src/control/ScriptCommands0Long.cpp,src/control/ScriptCommands0.cpp,d5d0054a0b
