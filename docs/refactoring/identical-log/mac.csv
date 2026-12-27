@@ -3,3 +3,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CTheScripts::AddPedsInAreaToCollective,src/control/Script5Collective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/Script5Collective.cpp: AddPassengerToCollective is new; CTheScripts::AddPedsInAreaToCollective differs
 2026-12-27,,D,CRunningScript::LocateCollectivePlayerCommand,src/control/Script5Collective.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-27,,D,CRunningScript::LocateCollectiveCarCommand,src/control/Script5Collective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-27,,E,CRunningScript::LocateCollectiveCommand,src/control/Script5Collective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/Script5Collective.cpp: ??_C@_0BI@IEHFLDND@DecideByVehicleOfMember@ is new; ??_C@_0CI@KDHBMOCH@CRunningScript?3?3LocateCollectiv@ is gone; CRunningScript::LocateCollectiveCommand differs

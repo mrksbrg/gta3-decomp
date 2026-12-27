@@ -52,6 +52,28 @@ DecideByStoppedPed(CPed* pPed, bool& result, bool& decided)
 	}
 }
 
+static void
+DecideByVehicleOfMember(CPed* pPed, int32 command, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_COLL_ON_FOOT_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_COLL_IN_CAR_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -103,23 +125,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 			}
 			result = false;
 			if (in_area) {
-				switch (command) {
-				case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
-				case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
-					result = true;
-					break;
-				case COMMAND_LOCATE_COLL_ON_FOOT_2D:
-				case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
-					result = !pPed->bInVehicle;
-					break;
-				case COMMAND_LOCATE_COLL_IN_CAR_2D:
-				case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-					result = pPed->bInVehicle;
-					break;
-				default:
-					script_assert(false);
-					break;
-				}
+				DecideByVehicleOfMember(pPed, command, result);
 			}
 		}
 	}
