@@ -48,13 +48,6 @@ HoldPlayer(void)
 	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
 }
 
-static void
-ReleasePlayer(void)
-{
-	CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
-	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
-}
-
 void CGarage::UpdateMissionGarage()
 {
 	switch (m_eGarageState) {
@@ -88,7 +81,8 @@ void CGarage::UpdateMissionGarage()
 				else {
 					m_eGarageState = GS_FULLYCLOSED;
 				}
-				ReleasePlayer();
+				CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
+				FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
 			}
 		}
 		UpdateDoorsHeight();
@@ -147,7 +141,8 @@ void CGarage::UpdateGarageForOneModel()
 			if (m_pTarget) {
 				DestroyVehicleAndDriverAndPassengers(m_pTarget);
 				m_pTarget = nil;
-				ReleasePlayer();
+				CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
+				FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
 				int16 reward;
 				switch (m_nTargetModelIndex) {
 				case MI_POLICE:
@@ -242,7 +237,8 @@ void CGarage::UpdateGarageForCarList()
 				MarkThisCarAsCollectedForCraig(m_pTarget->GetModelIndex());
 				DestroyVehicleAndDriverAndPassengers(m_pTarget);
 				m_pTarget = nil;
-				ReleasePlayer();
+				CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
+				FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
 			}
 		}
 		UpdateDoorsHeight();
@@ -390,7 +386,8 @@ void CGarage::UpdateGarageThatKeepsCar()
 				}
 				else
 					m_eGarageState = GS_FULLYCLOSED;
-				ReleasePlayer();
+				CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
+				FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
 			}
 		}
 		UpdateDoorsHeight();
