@@ -167,6 +167,36 @@ FindRearWheelThrust(CAutomobile *car, float acceleration)
 	return 0.0f;
 }
 
+static void
+ProcessHorn(CAutomobile *car)
+{
+	if(car->GetStatus() != STATUS_PLAYER){
+		car->ReduceHornCounter();
+	}else{
+		if(car->GetModelIndex() == MI_MRWHOOP){
+			if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory] &&
+			   !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE]){
+				car->m_bSirenOrAlarm = !car->m_bSirenOrAlarm;
+				printf("m_bSirenOrAlarm toggled to %d\n", car->m_bSirenOrAlarm);
+			}
+		}else if(car->UsesSiren(car->GetModelIndex())){
+			if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory]){
+				SetHornTimer(car);
+			}else if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
+			         !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+1) % CPad::HORNHISTORY_SIZE]){
+				car->m_nCarHornTimer = 0;
+				car->m_bSirenOrAlarm = !car->m_bSirenOrAlarm;
+			}else
+				car->m_nCarHornTimer = 0;
+		}else if(car->GetModelIndex() != MI_YARDIE && !CVehicle::bCheat3){
+			if(Pads[0].GetHorn())
+				car->m_nCarHornTimer = 1;
+			else
+				car->m_nCarHornTimer = 0;
+		}
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -556,31 +586,7 @@ CAutomobile::ProcessControl(void)
 
 		// Process horn
 
-		if(GetStatus() != STATUS_PLAYER){
-			ReduceHornCounter();
-		}else{
-			if(GetModelIndex() == MI_MRWHOOP){
-				if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory] &&
-				   !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE]){
-					m_bSirenOrAlarm = !m_bSirenOrAlarm;
-					printf("m_bSirenOrAlarm toggled to %d\n", m_bSirenOrAlarm);
-				}
-			}else if(UsesSiren(GetModelIndex())){
-				if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory]){
-					SetHornTimer(this);
-				}else if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
-				         !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+1) % CPad::HORNHISTORY_SIZE]){
-					m_nCarHornTimer = 0;
-					m_bSirenOrAlarm = !m_bSirenOrAlarm;
-				}else
-					m_nCarHornTimer = 0;
-			}else if(GetModelIndex() != MI_YARDIE && !CVehicle::bCheat3){
-				if(Pads[0].GetHorn())
-					m_nCarHornTimer = 1;
-				else
-					m_nCarHornTimer = 0;
-			}
-		}
+		ProcessHorn(this);
 
 		// Flying
 
