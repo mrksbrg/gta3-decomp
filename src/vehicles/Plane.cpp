@@ -337,6 +337,15 @@ MoveAirtrain(CPlane *plane)
 }
 
 static void
+RemoveLandedDrugRunCesna(CPlane *plane)
+{
+	if(CesnaMissionStatus == CESNA_STATUS_LANDED){
+		pDrugRunCesna = nil;
+		plane->FlagToDestroyWhenNextProcessed();
+	}
+}
+
+static void
 MoveCesna(CPlane *plane)
 {
 	float planePathPosition;
@@ -351,10 +360,7 @@ MoveCesna(CPlane *plane)
 		pathNodes = pPath3Nodes;
 		planePathSpeed = PlanePath3Speed;
 		numPathNodes = NumPath3Nodes;
-		if(CesnaMissionStatus == CESNA_STATUS_LANDED){
-			pDrugRunCesna = nil;
-			plane->FlagToDestroyWhenNextProcessed();
-		}
+		RemoveLandedDrugRunCesna(plane);
 	}else if(plane->m_bIsDropOffCesna){
 		planePathPosition = PlanePath4Position;
 		totalLengthOfFlightPath = TotalLengthOfFlightPath4;
