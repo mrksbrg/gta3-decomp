@@ -396,7 +396,6 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 13: `CStream::Open`, `CopyFilename` in `stream.cpp`, 41025116c3
 - risk 9: `cAudioManager::ProcessJumbo`, `ProcessJumboBeforeTakeOff` in `AudioLogicAircraft.cpp`, 055b9546d4
 - risk 9: `cMusicManager::GetRadioInCar`, `GetStationOfPoliceCar` in `RadioStation.cpp`, 4c054b24ce
-- risk 8: `cAudioManager::ProcessMissionAudio`, `PauseOrResumeMissionAudio` in `AudioLogicMission.cpp`, 3cdf5438e9
 - risk 8: `cAudioManager::ProcessMissionAudio`, `UpdatePlayingMissionAudio` in `AudioLogicMission.cpp`, 5629e409ef
 - risk 8: `cAudioManager::ProcessShopScriptObject`, `cAudioManager::ProcessShopTill` in `AudioLogicScriptPlaces.cpp`, 4eeda8fe28
 - risk 8: `_FindMP3s`, `ResolveFirstLink` in `SampleManagerStart.cpp`, 376ce111b6
@@ -587,7 +586,6 @@ Knock over lamp posts, bins, boxes, hydrants and fences, push cars, throw grenad
 - risk 27: `PreRenderBuilding`, `StoreLampPostShadow`, `CShadows::StoreShadowForPole` in `Entity.cpp`, 54dab20eac, compared only by eye
 - risk 25: `cDMAudio::ReportCollision`, `ReportCollisionSound`, `ReportSoundOnFixed`, `RecordDamageOfHit` in `PhysicalSectorList.cpp`, 68e3d6b6df, compared only by eye
 - risk 25: `cDMAudio::ReportCollision`, `ReportCollisionSound`, `ReportSoundOnFixed`, `RecordDamageOfHit` in `PhysicalSimpleCar.cpp`, 68e3d6b6df, compared only by eye
-- risk 17: `CPhysical::ApplyFriction`, `ApplyFrictionBetweenPeds` in `PhysicalForces.cpp`, 93e8cad118, compared only by eye
 - risk 16: `CPhysical::ApplyFriction`, `ApplyFrictionBetweenObjects` in `PhysicalForces.cpp`, 436a4cd8bd, compared only by eye
 - risk 16: `CPhysical::ApplyFriction`, `ApplyFrictionOfPedOnObject` in `PhysicalForces.cpp`, 8751b8d429, compared only by eye
 - risk 13: `CPhysical::ProcessShiftSectorList`, `ShiftApart` in `PhysicalShift.cpp`, 83fd48a0da
@@ -658,7 +656,6 @@ Save in each of the eight places, load each, load a broken file, and delete one.
 - risk 16: `WritePadding` in `GenericGameStorage.cpp`, af2994aeae, compared only by eye
 - risk 10: `GenericSave`, `MakeSaveName` in `GenericGameStorage.cpp`, 43e9957534
 - risk 6: `CheckDataNotCorrupt`, `CompareCheckSumAndCloseFile` in `GenericGameStorage.cpp`, 41275b3bd2
-- risk 4: `GenericLoad`, `LoadRestOfGame` in `GenericGameStorage.cpp`, 3e63e4400c
 
 ## 27. Getting in and out of cars
 
@@ -685,3 +682,45 @@ Start a fight in gang territory, let a mugger rob somebody and you, do a mission
 Collect weapons, health, armour, bribes and hidden packages. Start a rampage and finish one. Die and get arrested, also in a mission. Answer phones that ring. Use the toy car missions.
 
 - risk 8: `CRestart::FindClosestPoliceRestartPoint`, `FindClosestPoliceStation` in `Restart.cpp`, cde6c3d1bc
+
+## Not reachable by playing
+
+These steps change lines that the played build leaves out by an `#if`. Nothing you do in the game gets there, so there is nothing to try.
+Those that are also named above change played lines, too. `left-out-waits.csv` says how they were compared.
+
+- `AudioLogicMission.cpp`, 3cdf5438e9: the same words in every #if branch, the same logic with the #if the other way
+- `AudioLogicMission.cpp`, 3fc341c264: the same logic with the #if the other way
+- `AudioLogicMission.cpp`, 5629e409ef: the same words in every #if branch, the same logic with the #if the other way
+- `AudioLogicMission.cpp`, efb9a1d8c5: the same words in every #if branch, the same logic with the #if the other way
+- `AudioLogicMission.cpp`, f402f495cb: the same words in every #if branch, the same logic with the #if the other way
+- `AudioLogicVehicle.cpp`, 51c404f644: the same words in every #if branch, the same logic with the #if the other way
+- `AudioLogicVehicleEngine.cpp`, 0d8b8f590e: the same words in every #if branch, the same logic with the #if the other way
+- `AudioLogicVehicleEngine.cpp`, 424fca69fe: the same logic with the #if the other way
+- `AudioLogicVehicleEngine.cpp`, 67f7d6fa0e: the same logic with the #if the other way, every argument in its place in every branch (argmap.py)
+- `AudioLogicVehicleEngine.cpp`, ba9348a20c: the same words in every #if branch, the same logic with the #if the other way
+- `CollisionDraw.cpp`, `PathDisplay.cpp`, `Script5Debug.cpp`, `Debug.cpp`, `Lines.cpp`, ae74888928: every argument in its place in every branch (argmap.py)
+- `Garages.cpp`, a00d3982f0: the same words in every #if branch, the same logic with the #if the other way
+- `Garages.cpp`, f4dd21c46b: the same words in every #if branch, the same logic with the #if the other way
+- `GaragesPlayer.cpp`, e9b22cd136: the same words in every #if branch, the same logic with the #if the other way
+- `GenericGameStorage.cpp`, 3e63e4400c: the same words in every #if branch, the same logic with the #if the other way
+- `GenericGameStorage.cpp`, 43e9957534: the same words in every #if branch, the same logic with the #if the other way
+- `MBlur.cpp`, e1058eb56e: the same words in every #if branch, the same logic with the #if the other way
+- `PedCollide.cpp`, c69e86ee4e: the same logic with the #if the other way
+- `PhysicalForces.cpp`, 93e8cad118: the same logic with the #if the other way
+- `Renderer.cpp`, cb400bf0b3: the same words in every #if branch
+- `Script2.cpp`, `Script3Commands700.cpp`, `Script5Area.cpp`, `Script5Collective.cpp`, `Script5Locate.cpp`, `ScriptCommands0.cpp`, `ScriptCommands100.cpp`, aadbea54e3: every argument in its place in every branch (argmap.py); the same code only with the struct unpacked again, and not in LocateCarCommand and ProcessCommands0To99
+- `Script4.cpp`, 162ff4bba2: the same words in every #if branch, the same logic with the #if the other way
+- `Script4.cpp`, c0f781e967: the same words in every #if branch, the same logic with the #if the other way
+- `ScriptCommands100.cpp`, 3e2eff008f: the same words in every #if branch, the same logic with the #if the other way
+- `ScriptCommands100.cpp`, 7ec68162a6: the same words in every #if branch, the same logic with the #if the other way
+- `ScriptCommands200.cpp`, a1e965829d: the same words in every #if branch, the same logic with the #if the other way
+- `stream.cpp`, 41025116c3: the same words in every #if branch
+- `AudioActive.cpp`, 2f1498d15b: the same code with the #if the other way
+- `CameraControl.cpp`, dc5d5d4824: the same code with the #if the other way and the new function put back
+- `CameraProcess.cpp`, e812645a70: the same code with the #if the other way and the new function put back
+- `CameraProcess.cpp`, f9b9541b8d: the same code with the #if the other way
+- `ParticleUpdate.cpp`, 18d6cb8b15: the same code with the #if the other way
+- `Replay.cpp`, 2e3549e3da: the same code with the #if the other way and the new function put back
+- `Script5Collective.cpp`, 867d3e5832: the same code with the #if the other way and the new function put back (GTA_SCRIPT_COLLECTIVE)
+- `ScriptCommands100.cpp`, f1e2d16334: the same code with the #if the other way and the new function put back
+- `World.cpp`, 63266937a0: the same code with the #if the other way and the new function put back
