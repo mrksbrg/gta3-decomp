@@ -80,6 +80,18 @@ GoIntoFirstPersonInTunnel(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static void
+ChooseFirstPersonWeaponMode(CCamera *cam, int16 &ReqMode)
+{
+	if(PLAYER->GetPedState() == PED_SEEK_CAR){
+		if(ReqMode == CCam::MODE_TOP_DOWN_PED || cam->Cams[cam->ActiveCam].GetWeaponFirstPersonOn())
+			ReqMode = cam->PlayerWeaponMode.Mode;
+		else
+			ReqMode = CCam::MODE_FOLLOWPED;
+	}else
+		ReqMode = cam->PlayerWeaponMode.Mode;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -408,13 +420,7 @@ CCamera::CamControl(void)
 			if(PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
 				if(IsAimingInFirstPerson(this)){
 					// First person weapon mode
-					if(PLAYER->GetPedState() == PED_SEEK_CAR){
-						if(ReqMode == CCam::MODE_TOP_DOWN_PED || Cams[ActiveCam].GetWeaponFirstPersonOn())
-							ReqMode = PlayerWeaponMode.Mode;
-						else
-							ReqMode = CCam::MODE_FOLLOWPED;
-					}else
-						ReqMode = PlayerWeaponMode.Mode;
+					ChooseFirstPersonWeaponMode(this, ReqMode);
 				}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
 					// Syphon mode
 					float playerTargetDist;
