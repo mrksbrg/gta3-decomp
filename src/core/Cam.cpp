@@ -82,6 +82,15 @@ CCam::Init(void)
 	m_fRoadOffSet = 0.0f;
 }
 
+static float
+FindOrientation(CEntity *entity)
+{
+	if(entity->GetForward().x == 0.0f && entity->GetForward().y == 0.0f)
+		return 0.0f;
+	else
+		return CGeneral::GetATanOfXY(entity->GetForward().x, entity->GetForward().y);
+}
+
 void
 CCam::Process(void)
 {
@@ -102,10 +111,7 @@ CCam::Process(void)
 	}else if(CamTargetEntity->IsVehicle()){
 		CameraTarget = CamTargetEntity->GetPosition();
 
-		if(CamTargetEntity->GetForward().x == 0.0f && CamTargetEntity->GetForward().y == 0.0f)
-			TargetOrientation = 0.0f;
-		else
-			TargetOrientation = CGeneral::GetATanOfXY(CamTargetEntity->GetForward().x, CamTargetEntity->GetForward().y);
+		TargetOrientation = FindOrientation(CamTargetEntity);
 
 		CVector Fwd(0.0f, 0.0f, 0.0f);
 		Fwd.x = CamTargetEntity->GetForward().x;
@@ -127,10 +133,7 @@ CCam::Process(void)
 	}else{
 		CameraTarget = CamTargetEntity->GetPosition();
 
-		if(CamTargetEntity->GetForward().x == 0.0f && CamTargetEntity->GetForward().y == 0.0f)
-			TargetOrientation = 0.0f;
-		else
-			TargetOrientation = CGeneral::GetATanOfXY(CamTargetEntity->GetForward().x, CamTargetEntity->GetForward().y);
+		TargetOrientation = FindOrientation(CamTargetEntity);
 		TargetSpeedVar = 0.0f;
 		SpeedVar = 0.0f;
 	}
