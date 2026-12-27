@@ -124,3 +124,5 @@ src/renderer/CreditsRockstar.cpp,src/renderer/Credits.cpp,069edf7f79
 src/renderer/CreditsRockstar.h,src/renderer/Credits.cpp,069edf7f79
 src/audio/PedCommentQueue.cpp,src/audio/AudioLogicPedComments.cpp,06ff9e2feb
 src/audio/PedCommentQueue.h,src/audio/AudioLogicPedComments.cpp,06ff9e2feb
+src/control/BuildingSwap.cpp,src/control/Script4World.cpp,4fe589d715
+src/control/BuildingSwap.h,src/control/Script4World.cpp,4fe589d715
