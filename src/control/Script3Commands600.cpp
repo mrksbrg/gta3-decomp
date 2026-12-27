@@ -49,6 +49,12 @@ SwitchWideScreen(void)
 		TheCamera.SetWideScreenOff();
 }
 
+static bool
+IsTaxiModel(int mi)
+{
+	return mi == MI_TAXI || mi == MI_CABBIE || mi == MI_BORGNINE;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -371,7 +377,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
 		int mi = pVehicle->GetModelIndex();
-		UpdateCompareFlag(mi == MI_TAXI || mi == MI_CABBIE || mi == MI_BORGNINE);
+		UpdateCompareFlag(IsTaxiModel(mi));
 		return 0;
 	}
 	case COMMAND_UNLOAD_SPECIAL_CHARACTER:
