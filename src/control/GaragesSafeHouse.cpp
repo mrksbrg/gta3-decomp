@@ -114,6 +114,14 @@ IsNoRoomForPlayersCar(CGarage *garage)
 }
 
 static void
+OpenWhenCarsAreBack(CGarage *garage)
+{
+	bool bCreatedAllCars = RestoreCarsOfHideOut(garage);
+	if (bCreatedAllCars)
+		garage->m_eGarageState = GS_OPENING;
+}
+
+static void
 OpenHideOutForPlayer(CGarage *garage)
 {
 	float distance = garage->CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
@@ -122,9 +130,7 @@ OpenHideOutForPlayer(CGarage *garage)
 			SayThatGarageIsFull(garage);
 		}
 		else {
-			bool bCreatedAllCars = RestoreCarsOfHideOut(garage);
-			if (bCreatedAllCars)
-				garage->m_eGarageState = GS_OPENING;
+			OpenWhenCarsAreBack(garage);
 		}
 	}
 }
