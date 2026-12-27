@@ -358,6 +358,7 @@ public:
 	int8 AddValToFloatLvar();
 	int8 SubValFromIntVar();
 	int8 SubValFromIntLvar();
+	int8 SubValFromFloatLvar();
 	int8 ProcessCommands100To199(int32);
 	int8 SetCarCoordinates();
 	int8 CreateChar();
