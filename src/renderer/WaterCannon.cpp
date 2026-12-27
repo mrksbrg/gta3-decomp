@@ -260,6 +260,20 @@ PushPedByJet(CWaterCannon *cannon, CPed *ped)
 	}
 }
 
+static void
+PushPedsInBox(CWaterCannon *cannon, const CJetBox &box)
+{
+	for ( int32 i = CPools::GetPedPool()->GetSize() - 1; i >= 0; i--)
+	{
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		if (!ped)
+			continue;
+		if (!IsPedInBox(ped, box))
+			continue;
+		PushPedByJet(cannon, ped);
+	}
+}
+
 void CWaterCannon::PushPeds(void)
 {
 	float minx = 10000.0f;
@@ -283,15 +297,7 @@ void CWaterCannon::PushPeds(void)
 		maxz = Max(maxz, m_avecPos[i].z);
 	}
 	
-	for ( int32 i = CPools::GetPedPool()->GetSize() - 1; i >= 0; i--)
-	{
-		CPed *ped = CPools::GetPedPool()->GetSlot(i);
-		if (!ped)
-			continue;
-		if (!IsPedInBox(ped, { minx, maxx, miny, maxy, minz, maxz }))
-			continue;
-		PushPedByJet(this, ped);
-	}	
+	PushPedsInBox(this, { minx, maxx, miny, maxy, minz, maxz });
 }
 
 void CWaterCannons::Init(void)

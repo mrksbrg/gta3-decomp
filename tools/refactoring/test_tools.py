@@ -3867,6 +3867,24 @@ C::Order(void)
         back = "static int\nk(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n\treturn d;\n}\n"
         self.assertEqual(len(go(old, "int g(int);\n" + back + "int f(int a)\n{\n\tint d = k(a);\n\treturn a > 1 && g(d);\n}\n")), 1)
 
+    def test_handed_over_with_both_ways_of_an_if(self):
+        """ConvertBufferToObject, 24 December: both ways of an #if open a block that is closed once, so the reader took it that the function
+        ended there, and did not see the call after it."""
+        import replayed
+        import unset
+        old = "int\nf(int a)\n{\n\tint d;\n\tif(a > 1){\n\t\td = a;\n#ifdef FIX_BUGS\n\t\tif(g(d)){\n#else\n\t\tif(d){\n#endif\n\t\t\treturn 1;\n\t\t}\n\t\tg(d);\n\t\tif(d > 5)\n\t\t\tone();\n\t}\n\ttwo();\n" \
+              "\tif(a > 1)\n\t\tg(d);\n\telse\n\t\ttwo();\n\treturn 0;\n}\n"
+        new = "static void\nh(int a, int d)\n{\n\tif(a > 1)\n\t\tg(d);\n\telse\n\t\ttwo();\n}\n" + old.replace("\tif(a > 1)\n\t\tg(d);\n\telse\n\t\ttwo();\n", "\th(a, d);\n")
+        self.assertRaises(replayed.Unreadable, replayed.Parser(old, 1).body)
+
+        def go(before, after):
+            with mock.patch.object(unset, "warned", lambda cc, root, rel: {"f": ["d"]}), mock.patch.object(unset.identical, "read", lambda root, rel: {"old": before, "new": after}[root]):
+                return unset.handed_over(mock.Mock(compiles=lambda rel: True), "old", "new", "a.cpp")
+        self.assertEqual(1, len(go(old, new)))
+        # a call that only one way has
+        plain = "int\nf(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n#ifdef PORTS\n\ttwo();\n#endif\n\treturn 0;\n}\n"
+        self.assertEqual(1, len(go(plain, "static void\nh(int d)\n{\n\tif(g_a)\n\t\tg(d);\n}\n" + plain.replace("\ttwo();", "\th(d);"))))
+
     def test_guards_in_one_line(self):
         """No run executes all of `if(b) return 2;`: that says nothing about the guard before it."""
         old = "int\nf(int a)\n{\n\tone(a);\n\tif(a) return 1;\n\tif(b) return 2;\n\tfour(a);\n\treturn 3;\n}\n"
@@ -6511,6 +6529,25 @@ CPed::Strike(CVector &node)
             self.assertFalse(go(siren.replace(a, b)), what)
         block = self.CASES[self.CASES.index("\t\tif(model"):self.CASES.index("\t}\n\t}\n")]
         self.assertFalse(go("int8\nCScript::Park(int32 model)\n{\n" + block + "}\n\n" + self.CASES.replace("\t{\n" + block + "\t}\n", "\t\treturn Park(model);\n")), "it moved to a helper: read it again")
+
+    def test_one_block_that_moves(self):
+        """A case that moves whole to a function without parameters; other cases may have a variable of this name with a value."""
+        old = self.CASES.replace("\tcase PARK:", "\tcase PAINT:\n\t{\n\t\tCVehicle *car = Find(id);\n\t\tcar->Paint();\n\t\treturn 0;\n\t}\n\tcase PARK:")
+        block = old[old.index("\t\tif(model"):old.index("\t}\n\t}\n")]
+        new = "void\nCScript::Park(void)\n{\n" + block.replace("(pos);\n\t\treturn 0;", "(pos);") + "}\n\n" + old.replace("\t{\n" + block + "\t}\n", "\t\tPark();\n\t\treturn 0;\n")
+
+        def go(new, function="CScript::Park", old=old):
+            return self.lines(new, listed=("car",), old=old, then=old, function=function, warned=("car",), row="CScript::Go", scope="block")
+        self.assertTrue(go(new))
+        self.assertTrue(go(new, "CScript::Go"))
+        self.assertTrue(go(old.replace("pVehicle->m_bSiren = true;", "Siren();"), "CScript::Go"))
+        self.assertFalse(go(new.replace("Park(void)", "Park(int32 model)").replace("Park();", "Park(model);")))
+        for what, a, b in (("the condition", "!IsBike(model)", "IsCar(model)"), ("a line that sets it", "new CAutomobile(model)", "FindCar(model)"), ("a line that reads it", "car->SetPosition", "car->SetHeading"),
+                           ("who gets there", "\t\tif(model == -1)\n\t\t\treturn 0;\n", ""), ("a way out", "\t\tcar->SetPosition(pos);\n", "\t\tif(pos.x > 0)\n\t\t\treturn;\n\t\tcar->SetPosition(pos);\n"),
+                           ("another name", "\t\tcar->SetPosition(pos);\n", "\t\tcar->SetPosition(pos);\n\t\tRead(&car);\n"), ("the other one has no value", "*car = Find(id);\n", "*car;\n"),
+                           ("the other one is named before", "\t\tCVehicle *car = Find(id);\n", "\t\tcar = nil;\n\t\tCVehicle *car = Find(id);\n"), ("no declaration", "CVehicle *car = Find(id)", "car = Find(id)")):
+            self.assertEqual(new.count(a), 1, what)
+            self.assertFalse(go(new.replace(a, b)), what)
 
 
 class WholeCase(unittest.TestCase):

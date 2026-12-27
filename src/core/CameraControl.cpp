@@ -604,6 +604,12 @@ IsPlayerHittingWithBat(CCamera *cam)
 	       FindPlayerPed()->GetPedState() == PED_ATTACK && !cam->m_bUseMouse3rdPerson;
 }
 
+static bool
+IsScriptInterruptingTransition(CCamera *cam)
+{
+	return cam->m_uiTransitionState != 0 && cam->m_bStartInterScript && cam->m_iTypeOfSwitch == INTERPOLATION;
+}
+
 static void
 StartTransitionOfScript(CCamera *cam, int16 &ReqMode)
 {
@@ -612,7 +618,7 @@ StartTransitionOfScript(CCamera *cam, int16 &ReqMode)
 		cam->StartTransition(ReqMode);
 		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
 		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
-	}else if(cam->m_uiTransitionState != 0 && cam->m_bStartInterScript && cam->m_iTypeOfSwitch == INTERPOLATION){
+	}else if(IsScriptInterruptingTransition(cam)){
 		ReqMode = cam->m_iModeToGoTo;
 		cam->StartTransitionWhenNotFinishedInter(ReqMode);
 		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
@@ -641,6 +647,217 @@ StartArrestCam(CCamera *camera, int16 &ReqMode)
 		}
 		if(!valid)
 			ReqMode = camera->Cams[camera->ActiveCam].Mode;
+	}
+}
+
+static bool
+IsAimingInFirstPerson(CCamera *camera)
+{
+	return camera->PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
+	       camera->PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
+	       camera->PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
+	       camera->PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       camera->Cams[camera->ActiveCam].GetWeaponFirstPersonOn();
+}
+
+static bool
+WantsNextCarZoom(CCamera *cam)
+{
+	return CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
+	       (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
+	       !cam->m_WideScreenOn;
+}
+
+static bool
+IsTargetNearBombShop(CCamera *cam)
+{
+	return cam->pTargetEntity->GetPosition().x < 83.0f && cam->pTargetEntity->GetPosition().x > 18.0f &&
+	       cam->pTargetEntity->GetPosition().y < -305.0f && cam->pTargetEntity->GetPosition().y > -390.0f;
+}
+
+static bool
+IsBigVehicleInTunnel(CCamera *cam)
+{
+	return CCullZones::Cam1stPersonForPlayer() &&
+	       cam->pTargetEntity->GetColModel()->boundingBox.GetSize().z >= 3.026f &&
+	       cam->pToGarageWeAreInForHackAvoidFirstPerson == nil;
+}
+
+static bool
+IsTargetInFrontOfPlayer(float angleDiff, float playerTargetDist, const CVector &playerToTarget)
+{
+	return Abs(angleDiff) < HALFPI && playerTargetDist < 3.5f && playerToTarget.z > -1.0f;
+}
+
+static bool
+NeedsJumpCutForIceCreamVan(CCamera *cam, int16 ReqMode)
+{
+	return cam->pTargetEntity->IsVehicle() && cam->pTargetEntity->GetModelIndex() == MI_MRWHOOP &&
+	       ReqMode != cam->Cams[cam->ActiveCam].Mode;
+}
+
+static void
+SetTransitionBetaToFollowPed(CCamera *camera)
+{
+	if(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
+		CVector front = camera->Cams[camera->ActiveCam].Source - FindPlayerPed()->GetPosition();
+		front.z = 0.0f;	// missing on PS2
+		front.Normalise();
+#ifdef FIX_BUGS
+		// this is almost as bad as the bugged code
+		if(front.x == 0.001f && front.y == 0.001f)
+			front.y = 1.0f;
+#else
+		// someone used = instead of == in the above check by accident
+		front.x = 0.001f;
+		front.y = 1.0f;
+#endif
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(front.x, front.y);
+	}else
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) + PI;
+}
+
+#ifndef PS2_CAM_TRANSITION
+static void
+WaitIfPlayerIsTooFar(CCamera *camera, int16 ReqMode)
+{
+	if(IsMovingToPlayer(camera)){
+		CVector playerDist;
+		playerDist.x = FindPlayerPed()->GetPosition().x - camera->GetPosition().x;
+		playerDist.y = FindPlayerPed()->GetPosition().y - camera->GetPosition().y;
+		playerDist.z = FindPlayerPed()->GetPosition().z - camera->GetPosition().z;
+		// if player is too far away, keep interpolating and don't transition
+		if(camera->pTargetEntity && camera->pTargetEntity->IsPed()){
+			if(IsPlayerTooFarToSyphon(playerDist, ReqMode))
+				camera->m_bWaitForInterpolToFinish = true;
+		}
+	}
+}
+#endif
+
+static void
+KeepCarZoomInRange(CCamera *cam)
+{
+	if(!cam->m_bFailedCullZoneTestPreviously){
+		if(cam->CarZoomIndicator < CAM_ZOOM_1STPRS) cam->CarZoomIndicator = CAM_ZOOM_CINEMATIC;
+		else if(cam->CarZoomIndicator > CAM_ZOOM_CINEMATIC) cam->CarZoomIndicator = CAM_ZOOM_1STPRS;
+	}
+}
+
+static void
+KeepPedZoomInRange(CCamera *cam)
+{
+	if(cam->PedZoomIndicator < CAM_ZOOM_1) cam->PedZoomIndicator = CAM_ZOOM_TOPDOWN;
+	else if(cam->PedZoomIndicator > CAM_ZOOM_TOPDOWN) cam->PedZoomIndicator = CAM_ZOOM_1;
+}
+
+static void
+CheckFightCam(CCamera *cam, int16 &ReqMode)
+{
+	if(!cam->m_bFirstPersonBeingUsed){
+		if(FindPlayerPed()->GetPedState() == PED_FIGHT && !cam->m_bUseMouse3rdPerson)
+			ReqMode = CCam::MODE_FIGHT_CAM;
+		if(IsPlayerHittingWithBat(cam))
+			ReqMode = CCam::MODE_FIGHT_CAM;
+	}
+}
+
+static float
+FindAngleDiff(float camAngle, float targetAngle)
+{
+	float angleDiff = camAngle - targetAngle;
+	while(angleDiff >= PI) angleDiff -= 2*PI;
+	while(angleDiff < -PI) angleDiff += 2*PI;
+	return angleDiff;
+}
+
+static void
+ProcessObbeCam(CCamera *cam, bool &canUseObbeCam, bool &switchByJumpCut)
+{
+	if(cam->m_bObbeCinematicPedCamOn && canUseObbeCam)
+		cam->ProcessObbeCinemaCameraPed();
+	else if(cam->m_bObbeCinematicCarCamOn && canUseObbeCam)
+		cam->ProcessObbeCinemaCameraCar();
+	else{
+		if(cam->m_bPlayerIsInGarage && cam->m_bObbeCinematicCarCamOn)
+			switchByJumpCut = true;
+		canUseObbeCam = false;
+		cam->DontProcessObbeCinemaCamera();
+	}
+}
+
+static void
+CheckJumpCutInBombShop(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
+{
+	if(cam->m_bPlayerIsInGarage && cam->pToGarageWeAreIn){
+		if(IsBombShop(cam->pToGarageWeAreIn)){
+			if(NeedsJumpCutForIceCreamVan(cam, ReqMode))
+				switchByJumpCut = true;
+		}
+	}
+}
+
+static void
+CheckDisabledGarageCam(CCamera *cam, bool &disableGarageCam)
+{
+	if(cam->Cams[cam->ActiveCam].Using3rdPersonMouseCam() && CCollision::ms_collisionInMemory == LEVEL_COMMERCIAL){
+		if(IsTargetNearBombShop(cam))
+			disableGarageCam = true;
+	}
+}
+
+static void
+StartTransitionIfAllowed(CCamera *cam, int16 ReqMode)
+{
+	bool startTransition = true;
+
+	if(ReqMode == CCam::MODE_FIGHT_CAM || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FIGHT_CAM)
+		startTransition = false;
+	if(ReqMode == CCam::MODE_FOLLOWPED && cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FIGHT_CAM)
+		startTransition = false;
+
+#ifndef PS2_CAM_TRANSITION
+	// done in Process on PS2
+	WaitIfPlayerIsTooFar(cam, ReqMode);
+#endif
+	if(cam->m_bWaitForInterpolToFinish)
+		startTransition = false;
+
+	if(startTransition){
+		cam->StartTransitionWhenNotFinishedInter(ReqMode);
+		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	}
+}
+
+static void
+CheckJumpCutToFollowPed(CCamera *cam, bool &switchByJumpCut)
+{
+	if(NeedsJumpCutToFollowPed(cam->Cams[cam->ActiveCam].Mode)){
+		if(!cam->m_bJustCameOutOfGarage){
+			if(IsAnyFirstPersonMode(cam->Cams[cam->ActiveCam].Mode)){
+				float angle = CGeneral::GetATanOfXY(cam->Cams[cam->ActiveCam].Front.x, cam->Cams[cam->ActiveCam].Front.y) - HALFPI;
+				((CPed*)cam->pTargetEntity)->m_fRotationCur = angle;
+				((CPed*)cam->pTargetEntity)->m_fRotationDest = angle;
+			}
+			cam->m_bUseTransitionBeta = true;
+			switchByJumpCut = true;
+			SetTransitionBetaToFollowPed(cam);
+		}
+	}
+}
+
+static void
+ChooseModeOfDeadPlayer(CCamera *cam, int16 &ReqMode)
+{
+	if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
+		ReqMode = CCam::MODE_PED_DEAD_BABY;
+	else{
+		bool foundRoof;
+		CVector pos = FindPlayerPed()->GetPosition();
+		CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z, &foundRoof);
+		if(!foundRoof)
+			ReqMode = CCam::MODE_PED_DEAD_BABY;
 	}
 }
 
@@ -700,14 +917,9 @@ CCamera::CamControl(void)
 				// Change user selected mode
 				if(WantsPreviousCarZoom(this))
 					CarZoomIndicator--;
-				if(CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
-				   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
-				   !m_WideScreenOn)
+				if(WantsNextCarZoom(this))
 					CarZoomIndicator++;
-				if(!m_bFailedCullZoneTestPreviously){
-					if(CarZoomIndicator < CAM_ZOOM_1STPRS) CarZoomIndicator = CAM_ZOOM_CINEMATIC;
-					else if(CarZoomIndicator > CAM_ZOOM_CINEMATIC) CarZoomIndicator = CAM_ZOOM_1STPRS;
-				}
+				KeepCarZoomInRange(this);
 
 				if(m_bFailedCullZoneTestPreviously)
 					if(CarZoomIndicator != CAM_ZOOM_1STPRS && CarZoomIndicator != CAM_ZOOM_TOPDOWN)
@@ -813,9 +1025,7 @@ CCamera::CamControl(void)
 
 				// Check if we have to go into first person
 				if(((CVehicle*)pTargetEntity)->IsCar() && !m_bPlayerIsInGarage){
-					if(CCullZones::Cam1stPersonForPlayer() && 
-					   pTargetEntity->GetColModel()->boundingBox.GetSize().z >= 3.026f &&
-					   pToGarageWeAreInForHackAvoidFirstPerson == nil){
+					if(IsBigVehicleInTunnel(this)){
 						ReqMode = CCam::MODE_1STPERSON;
 						m_bInATunnelAndABigVehicle = true;
 					}
@@ -887,8 +1097,7 @@ CCamera::CamControl(void)
 					PedZoomIndicator++;
 			}
 			// disabled obbe's cam here
-			if(PedZoomIndicator < CAM_ZOOM_1) PedZoomIndicator = CAM_ZOOM_TOPDOWN;
-			else if(PedZoomIndicator > CAM_ZOOM_TOPDOWN) PedZoomIndicator = CAM_ZOOM_1;
+			KeepPedZoomInRange(this);
 
 			ReqMode = CCam::MODE_FOLLOWPED;
 
@@ -897,22 +1106,13 @@ CCamera::CamControl(void)
 			UpdatePedZoom(this, CloseInPedHeightTarget);
 
 			// Check if entering fight cam
-			if(!m_bFirstPersonBeingUsed){
-				if(FindPlayerPed()->GetPedState() == PED_FIGHT && !m_bUseMouse3rdPerson)
-					ReqMode = CCam::MODE_FIGHT_CAM;
-				if(IsPlayerHittingWithBat(this))
-					ReqMode = CCam::MODE_FIGHT_CAM;
-			}
+			CheckFightCam(this, ReqMode);
 
 			// Garage cam
 			if(CCullZones::CamStairsForPlayer() && CCullZones::FindZoneWithStairsAttributeForPlayer())
 				stairs = true;
 			// Some hack for Mr Whoopee in a bomb shop
-			if(Cams[ActiveCam].Using3rdPersonMouseCam() && CCollision::ms_collisionInMemory == LEVEL_COMMERCIAL){
-				if(pTargetEntity->GetPosition().x < 83.0f && pTargetEntity->GetPosition().x > 18.0f &&
-				   pTargetEntity->GetPosition().y < -305.0f && pTargetEntity->GetPosition().y > -390.0f)
-					disableGarageCam = true;
-			}
+			CheckDisabledGarageCam(this, disableGarageCam);
 			if(IsInGarageCamZone(this, disableGarageCam, stairs)){
 				if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer){
 					if(pToGarageWeAreIn || stairs){
@@ -1015,11 +1215,7 @@ CCamera::CamControl(void)
 			if(m_PlayerMode.Mode != CCam::MODE_NONE)
 				ReqMode = m_PlayerMode.Mode;
 			if(PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
-				if(PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
-				   PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
-				   PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
-				   PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON ||
-				   Cams[ActiveCam].GetWeaponFirstPersonOn()){
+				if(IsAimingInFirstPerson(this)){
 					// First person weapon mode
 					if(PLAYER->GetPedState() == PED_SEEK_CAR){
 						if(ReqMode == CCam::MODE_TOP_DOWN_PED || Cams[ActiveCam].GetWeaponFirstPersonOn())
@@ -1055,10 +1251,8 @@ CCamera::CamControl(void)
 
 						// Check whether to start aiming in crim-in-front mode
 						if(Cams[ActiveCam].Mode != CCam::MODE_SYPHON){
-							float angleDiff = camAngle - targetAngle;
-							while(angleDiff >= PI) angleDiff -= 2*PI;
-							while(angleDiff < -PI) angleDiff += 2*PI;
-							if(Abs(angleDiff) < HALFPI && playerTargetDist < 3.5f && playerToTarget.z > -1.0f)
+							float angleDiff = FindAngleDiff(camAngle, targetAngle);
+							if(IsTargetInFrontOfPlayer(angleDiff, playerTargetDist, playerToTarget))
 								ReqMode = CCam::MODE_SYPHON_CRIM_IN_FRONT;
 						}
 
@@ -1111,15 +1305,7 @@ CCamera::CamControl(void)
 
 	// Process dead player
 	if(PLAYER->GetPedState() == PED_DEAD){
-		if(Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-			ReqMode = CCam::MODE_PED_DEAD_BABY;
-		else{
-			bool foundRoof;
-			CVector pos = FindPlayerPed()->GetPosition();
-			CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z, &foundRoof);
-			if(!foundRoof)
-				ReqMode = CCam::MODE_PED_DEAD_BABY;
-		}
+		ChooseModeOfDeadPlayer(this, ReqMode);
 	}
 
 	// Restore with a jump cut
@@ -1142,16 +1328,7 @@ CCamera::CamControl(void)
 	if(IsObbeCamForbidden(this, ReqMode))
 		canUseObbeCam = false;
 
-	if(m_bObbeCinematicPedCamOn && canUseObbeCam)
-		ProcessObbeCinemaCameraPed();
-	else if(m_bObbeCinematicCarCamOn && canUseObbeCam)
-		ProcessObbeCinemaCameraCar();
-	else{
-		if(m_bPlayerIsInGarage && m_bObbeCinematicCarCamOn)
-			switchByJumpCut = true;
-		canUseObbeCam = false;
-		DontProcessObbeCinemaCamera();
-	}
+	ProcessObbeCam(this, canUseObbeCam, switchByJumpCut);
 
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
@@ -1188,33 +1365,7 @@ CCamera::CamControl(void)
 					switchByJumpCut = true;
 			}
 		}else if(ReqMode == CCam::MODE_FOLLOWPED){
-			if(NeedsJumpCutToFollowPed(Cams[ActiveCam].Mode)){
-				if(!m_bJustCameOutOfGarage){
-					if(IsAnyFirstPersonMode(Cams[ActiveCam].Mode)){
-						float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
-						((CPed*)pTargetEntity)->m_fRotationCur = angle;
-						((CPed*)pTargetEntity)->m_fRotationDest = angle;
-					}
-					m_bUseTransitionBeta = true;
-					switchByJumpCut = true;
-					if(Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
-						CVector front = Cams[ActiveCam].Source - FindPlayerPed()->GetPosition();
-						front.z = 0.0f;	// missing on PS2
-						front.Normalise();
-#ifdef FIX_BUGS
-						// this is almost as bad as the bugged code
-						if(front.x == 0.001f && front.y == 0.001f)
-							front.y = 1.0f;
-#else
-						// someone used = instead of == in the above check by accident
-						front.x = 0.001f;
-						front.y = 1.0f;
-#endif
-						Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(front.x, front.y);
-					}else
-						Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
-				}
-			}
+			CheckJumpCutToFollowPed(this, switchByJumpCut);
 		}else if(ReqMode == CCam::MODE_FIGHT_CAM){
 			if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON)
 				switchByJumpCut = true;
@@ -1222,13 +1373,7 @@ CCamera::CamControl(void)
 
 		if(ReqMode != Cams[ActiveCam].Mode && Cams[ActiveCam].CamTargetEntity == nil)
 			switchByJumpCut = true;
-		if(m_bPlayerIsInGarage && pToGarageWeAreIn){
-			if(IsBombShop(pToGarageWeAreIn)){
-				if(pTargetEntity->IsVehicle() && pTargetEntity->GetModelIndex() == MI_MRWHOOP &&
-				   ReqMode != Cams[ActiveCam].Mode)
-					switchByJumpCut = true;
-			}
-		}
+		CheckJumpCutInBombShop(this, ReqMode, switchByJumpCut);
 #ifdef GTA_SCENE_EDIT
 		if(CSceneEdit::m_bEditOn)
 			ReqMode = CCam::MODE_EDITOR;
@@ -1237,35 +1382,7 @@ CCamera::CamControl(void)
 		if(MaySwitchModeAtOnce(this, ReqMode, switchByJumpCut)){
 			SwitchToMode(this, ReqMode, switchByJumpCut);
 		}else if(m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode){
-			bool startTransition = true;
-
-			if(ReqMode == CCam::MODE_FIGHT_CAM || Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM)
-				startTransition = false;
-			if(ReqMode == CCam::MODE_FOLLOWPED && Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM)
-				startTransition = false;
-
-#ifndef PS2_CAM_TRANSITION
-			// done in Process on PS2
-			if(IsMovingToPlayer(this)){
-				CVector playerDist;
-				playerDist.x = FindPlayerPed()->GetPosition().x - GetPosition().x;
-				playerDist.y = FindPlayerPed()->GetPosition().y - GetPosition().y;
-				playerDist.z = FindPlayerPed()->GetPosition().z - GetPosition().z;
-				// if player is too far away, keep interpolating and don't transition
-				if(pTargetEntity && pTargetEntity->IsPed()){
-					if(IsPlayerTooFarToSyphon(playerDist, ReqMode))
-						m_bWaitForInterpolToFinish = true;
-				}
-			}
-#endif
-			if(m_bWaitForInterpolToFinish)
-				startTransition = false;
-
-			if(startTransition){
-				StartTransitionWhenNotFinishedInter(ReqMode);
-				pTargetEntity->RegisterReference(&pTargetEntity);
-				Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-			}
+			StartTransitionIfAllowed(this, ReqMode);
 		}else if(HasFixedCameraNewTarget(this, ReqMode)){
 #ifdef PS2_CAM_TRANSITION
 			StartTransitionWhenNotFinishedInter(ReqMode);

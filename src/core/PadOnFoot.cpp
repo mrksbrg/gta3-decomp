@@ -59,18 +59,16 @@ FindLargerInput(int16 axis, int16 dpad)
 	return Abs(axis) > Abs(dpad) ? axis : dpad;
 }
 
-int16 CPad::GetPedWalkLeftRight(void)
+static int16
+WalkWith(int16 mode, int16 stick, int16 pad)
 {
-	if ( ArePlayerControlsDisabled() )
-		return 0;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 2:
 		{
-			int16 axis = NewState.LeftStickX;
-			int16 dpad = (NewState.DPadRight - NewState.DPadLeft) / 2;
+			int16 axis = stick;
+			int16 dpad = pad;
 
 			return FindLargerInput(axis, dpad);
 
@@ -80,13 +78,21 @@ int16 CPad::GetPedWalkLeftRight(void)
 		case 1:
 		case 3:
 		{
-			return NewState.LeftStickX;
+			return stick;
 
 			break;
 		}
 	}
 
 	return 0;
+}
+
+int16 CPad::GetPedWalkLeftRight(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return 0;
+
+	return WalkWith(CURMODE, NewState.LeftStickX, (NewState.DPadRight - NewState.DPadLeft) / 2);
 }
 
 int16 CPad::GetPedWalkUpDown(void)
@@ -94,56 +100,12 @@ int16 CPad::GetPedWalkUpDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 2:
-		{
-			int16 axis = NewState.LeftStickY;
-			int16 dpad = (NewState.DPadDown - NewState.DPadUp) / 2;
-
-			return FindLargerInput(axis, dpad);
-
-			break;
-		}
-
-		case 1:
-		case 3:
-		{
-			return NewState.LeftStickY;
-
-			break;
-		}
-	}
-
-	return 0;
+	return WalkWith(CURMODE, NewState.LeftStickY, (NewState.DPadDown - NewState.DPadUp) / 2);
 }
 
 int16 CPad::GetAnalogueUpDown(void)
 {
-	switch (CURMODE)
-	{
-		case 0:
-		case 2:
-		{
-			int16 axis = NewState.LeftStickY;
-			int16 dpad = (NewState.DPadDown - NewState.DPadUp) / 2;
-
-			return FindLargerInput(axis, dpad);
-
-			break;
-		}
-
-		case 1:
-		case 3:
-		{
-			return NewState.LeftStickY;
-
-			break;
-		}
-	}
-
-	return 0;
+	return WalkWith(CURMODE, NewState.LeftStickY, (NewState.DPadDown - NewState.DPadUp) / 2);
 }
 
 bool CPad::GetLookBehindForPed(void)

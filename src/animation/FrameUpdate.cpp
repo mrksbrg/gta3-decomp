@@ -214,6 +214,17 @@ ExtractVelocity2d(AnimBlendFrameData *frame, RwMatrix *mat, const CVector &pos, 
 	}
 }
 
+static void
+AddCurrentTranslation2d(CAnimBlendNode *node, float totalBlendAmount, float &curx, float &cury)
+{
+	CVector vec;
+
+	if(IsTranslated(node)){
+		node->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
+		AddXYTranslation(node, vec, curx, cury);
+	}
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -231,10 +242,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
-		if(IsTranslated(*node)){
-			(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-			AddXYTranslation(*node, vec, curx, cury);
-		}
+		AddCurrentTranslation2d(*node, totalBlendAmount, curx, cury);
 
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){

@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import argmap  # noqa: E402
 import callorder  # noqa: E402
+import replayed  # noqa: E402
 
 OLD = """#include "a.h"
 
@@ -122,6 +123,26 @@ class Arguments(unittest.TestCase):
         self.refused({**new, "src/a.h": "struct CMore;\n" + new["src/a.h"]}, "old text", old=MEMBER_OLD, others=there)
         self.refused({**new, "src/b.cpp": new["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}, old=MEMBER_OLD, others=there)
 
+    def test_the_include_that_a_caller_needs(self):
+        """replayed.py takes it for no change of the file, where compare() does."""
+        place = "#pragma once\n\nstruct CPlace\n{\n\tfloat x, y;\n\tuint8 a;\n};\n".replace("#pragma once\n\n", "#ifndef P\n#define P\n\n") + "#endif\n"
+        old = '#include "common.h"\n#include "a.h"\n\nvoid\nF(void)\n{\n\tCLine::Draw(g_x, g_y, 1);\n}\n'
+        new = old.replace('"a.h"\n', '"a.h"\n#include "place.h"\n').replace("g_x, g_y, 1", "{ g_x, g_y, 1 }")
+        head = "class CLine\n{\n\tstatic void Draw(float x, float y, uint8 a);\n};\n"
+        step = {"src/a.h": (head, "struct CPlace;\n\n" + head.replace("float x, float y, uint8 a", "const CPlace &place")), "src/b.cpp": (old, new)}
+
+        def left(text=new, header=place, step=step, f="src/b.cpp"):
+            out = argmap.without_struct_include(f, old, text, step, lambda: {"src/place.h": header, "src/other.h": "struct COther\n{\n\tint a;\n};\n"})
+            return bool(replayed.outside(old, out)) or bool(replayed.directives(out) - replayed.directives(old))
+        self.assertTrue(replayed.outside(old, new))
+        self.assertFalse(left())
+        for more in (dict(header=place.replace("#define P\n", "#define P\n#define g_x g_y\n")), dict(header=place.replace("#define P\n", '#define P\n#include "b.h"\n')), dict(header=place.replace("CPlace", "CPlaces")),
+                     dict(step={"src/b.cpp": (old, new)}), dict(step={**step, "src/a.h": (head, head)}), dict(step={**step, "src/a.h": (step["src/a.h"][1],) * 2}), dict(text=new.replace("place.h", "other.h")),
+                     dict(text=new.replace('"a.h"\n#include "place.h"', '"place.h"\n#include "a.h"').replace('"common.h"\n#include "place.h"\n#include "a.h"', '"common.h"\n#include "place.h"\n#include "a.h"')),
+                     dict(text=new.replace('#include "place.h"', '#ifdef PS2\n#include "place.h"\n#endif')), dict(text=new.replace('#include "place.h"', '#include "place.h"\n#define g_x 2')),
+                     dict(text=new.replace('#include "place.h"', '#include "place.h"\nstatic int32 x = F();'))):
+            self.assertTrue(left(**more), more)
+
     def test_what_the_arguments_call(self):
         two = lambda t: t.replace("1.0f, 2.0f, m_w", "Left(), Right(), m_w")  # noqa: E731
         quiet = "int Left(void)\n{\n\treturn m_a;\n}\nint Right(void)\n{\n\treturn m_a;\n}\n"
@@ -159,11 +180,108 @@ class Arguments(unittest.TestCase):
         self.refused(new.replace("Inner(box, 1)", "Inner({ box.x, box.y, box.h, box.w }, 1)"), old=old)
         self.assertEqual([], self.go(new.replace("Inner(box, 1)", "Inner({ box.x, box.y, box.w, box.h }, 1)"), old)[0])
 
+    def test_a_declaration_without_names(self):
+        old = dict(MEMBER_OLD, **{"src/a.h": MEMBER_OLD["src/a.h"].replace("float x, float y, uint8 a, uint8 b", "float, float, uint8, uint8")})
+        new = dict(MEMBER_NEW, **{"src/a.h": MEMBER_NEW["src/a.h"].replace("&pos, uint8 a, uint8 b", "&, uint8, uint8")})
+        for o, n in ((old, new), (old, MEMBER_NEW), (MEMBER_OLD, new)):
+            self.assertEqual([], self.go(n, o)[0])
+        for was, now in (("&, uint8, uint8", "&, uint8, float"), ("&, uint8, uint8", "&, uint8"), ("&, uint8, uint8", "&, uint8 b, uint8 a")):
+            self.refused(dict(new, **{"src/a.h": new["src/a.h"].replace(was, now)}), old=old)
+        self.refused(dict(new, **{"src/b.cpp": new["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}), old=old)
+        self.refused(MEMBER_NEW, "another place", old=dict(old, **{"src/a.h": MEMBER_OLD["src/a.h"].replace("float x, float y", "float y, float x")}))
+        # one type under two names, in the header and in the definition
+        ints = lambda t, f: t.replace("uint8 a, uint8 b", "int32 a, uint8 b" if f == "src/a.h" else "int a, uint8 b")  # noqa: E731
+        old, new = [{f: ints(t, f) for f, t in x.items()} for x in (MEMBER_OLD, MEMBER_NEW)]
+        self.assertEqual([], self.go(new, old)[0])
+        self.refused(dict(new, **{"src/a.h": new["src/a.h"].replace("int32 a", "uint32 a")}), old=old)
+
+    def test_a_default_value(self):
+        head = lambda t: {**t, "src/a.h": t["src/a.h"].replace("uint8 b)", "uint8 b = 3)")}  # noqa: E731
+        old, new = head(MEMBER_OLD), head(MEMBER_NEW)
+        old["src/b.cpp"] += "\nvoid\nG(void)\n{\n\tCLine::Draw(g_z, g_w, 7);\n}\n"
+        new["src/b.cpp"] += "\nvoid\nG(void)\n{\n\tCLine::Draw(CVector2D(g_z, g_w), 7);\n}\n"
+        self.assertEqual([], self.go(new, old)[0])
+        for f, was, now in (("src/a.h", "b = 3", "b = 4"), ("src/a.h", "b = 3", "b"), ("src/a.h", "a, uint8 b = 3", "a = 3, uint8 b = 3"), ("src/a.h", "&pos, uint8 a, uint8 b = 3", "&pos = CVector2D(0, 0), uint8 a = 1, uint8 b = 3"),
+                            ("src/b.cpp", "g_w), 7", "g_w), 7, 3"), ("src/b.cpp", "g_y), 1, 2", "g_y), 1"), ("src/b.cpp", "g_w), 7", "g_w)"), ("src/b.cpp", "g_z, g_w", "g_w, g_z")):
+            self.assertIn(was, new[f])
+            self.refused({**new, f: new[f].replace(was, now)}, old=old)
+        # a call with fewer arguments that the step left behind
+        self.refused(new, "still calls", old=old, others={"src/c.cpp": "void\nH(void)\n{\n\tCLine::Draw(1, 2, 3);\n}\n"})
+        # the one with the default value changed places with its neighbour, everywhere
+        turned = {f: t.replace("uint8 a, uint8 b", "uint8 b, uint8 a") for f, t in new.items()}
+        self.refused(turned, old=old)
+        # it went into the struct
+        old = {"src/a.h": "class CLine\n{\n\tstatic void Draw(uint8 a, float x, float y = 1.0f);\n};\n", "src/a.cpp": "void\nCLine::Draw(uint8 a, float x, float y)\n{\n\tGo(x, y, a);\n}\n"}
+        new = {"src/a.h": old["src/a.h"].replace("float x, float y = 1.0f", "const CVector2D &p = CVector2D(1.0f, 1.0f)"), "src/a.cpp": old["src/a.cpp"].replace("float x, float y", "const CVector2D &p").replace("x, y", "p.x, p.y")}
+        self.refused(new, "default value", old=old)
+
+    def test_another_class_with_a_function_of_that_name(self):
+        place = "struct CPlace\n{\n\tfloat x, y;\n\tuint8 a, b;\n};\n"
+        others = {"src/man.h": place + "class CMan\n{\npublic:\n\tvoid Draw(int n, const CPlace &p);\n};\nextern CMan Man;\n", "src/man.cpp": "CMan Man;\n\nvoid\nCMan::Draw(int n, const CPlace &p)\n{\n\tGo(p.x);\n}\n"}
+        old = {**MEMBER_OLD, "src/a.cpp": MEMBER_OLD["src/a.cpp"].replace("Go(x, y, a, b);", "Man.Draw(1, { x, y, a, b });")}
+        new = {f: t.replace("float x, float y, uint8 a, uint8 b", "const CPlace &p").replace("{ x, y, a, b }", "{ p.x, p.y, p.a, p.b }").replace("g_x, g_y, 1, 2", "{ g_x, g_y, 1, 2 }") for f, t in old.items()}
+        whole = {**new, "src/a.cpp": new["src/a.cpp"].replace("{ p.x, p.y, p.a, p.b }", "p")}
+        self.assertIn("Man.Draw(1, p)", whole["src/a.cpp"])
+        for n in new, whole:
+            self.assertEqual([], self.go(n, old, others)[0])
+            self.refused({**n, "src/b.cpp": n["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}, old=old, others=others)
+            self.refused({**n, "src/a.cpp": n["src/a.cpp"].replace("Draw(1,", "Draw(2,")}, old=old, others=others)
+        self.refused({**new, "src/a.cpp": new["src/a.cpp"].replace("p.x, p.y", "p.y, p.x")}, old=old, others=others)
+        # the fields have other names than the parameters: the call says which is which
+        named = {**others, "src/man.h": others["src/man.h"].replace("float x, y;", "float left, top;"), "src/man.cpp": others["src/man.cpp"].replace("p.x", "p.left")}
+        self.assertEqual([], self.go(whole, old, named)[0])
+        self.refused({**whole, "src/b.cpp": whole["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}, old=old, others=named)
+        self.refused(whole, old=old, others={**named, "src/man.h": named["src/man.h"].replace("left, top", "top, left").replace("uint8 a, b", "uint8 b; float a")})
+        # the object is of the same class, of an unknown one, of two, or a local variable
+        for f, was, now in (("src/man.h", "extern CMan", "extern CLine"), ("src/man.h", "extern CMan Man;", ""), ("src/man.h", "extern CMan Man;", "extern CMan Man;\nextern CLine Man;"), ("src/man.cpp", "CMan::Draw", "CMan::Drew")):
+            self.assertIn(was, others[f])
+            self.refused(whole, old=old, others={**others, f: others[f].replace(was, now)})
+        local = lambda t: {**t, "src/a.cpp": t["src/a.cpp"].replace("{\n\tMan", "{\n\tCLine Man;\n\tMan")}  # noqa: E731
+        self.refused(local(whole), old=local(old), others=others)
+
+    def test_a_variable_that_may_be_unset(self):
+        old = "static void\nQuad(float x, float y, int n)\n{\n\tGo(x, y, n);\n}\n\nvoid\nF(void)\n{\n\tint mi, k;\n\tif(m_a)\n\t\tmi = 1;\n\tQuad(g_x, g_y, k);\n\tGo(mi);\n}\n"
+        new = old.replace("float x, float y", "const CVector2D &p").replace("Go(x, y", "Go(p.x, p.y").replace("g_x, g_y", "CVector2D(g_x, g_y)")
+        self.assertEqual([], self.go(new, old)[0])
+        said = lambda names, f="F": "src/a.cpp %s: %s may be read before it is set, so it needs identical code" % (f, names)  # noqa: E731
+
+        def stays(problem, n=new, o=old):
+            stay, read = argmap.without_unset([problem, "another"], {"src/a.cpp": o}, {"src/a.cpp": n})
+            self.assertEqual(problem != stay[0], bool(read))
+            self.assertEqual("another", stay[-1])
+            return problem == stay[0]
+        self.assertFalse(stays(said("`mi`")))
+        for problem in (said("`k`"), said("`mi`, `k`"), said("`mi`", "Quad"), "src/a.cpp F: it is known to read a variable that is not always set, so it needs identical code", "src/a.cpp F hands `mi` over"):
+            self.assertTrue(stays(problem), problem)
+        self.assertTrue(stays(said("`mi`"), new.replace("mi = 1", "mi = 2")))
+        self.assertTrue(stays(said("`mi`"), new.replace("Go(mi)", "Go(mi, 0)")))
+        self.assertTrue(stays(said("`mi`"), new.replace("g_y), k", "g_y), mi"), old.replace("g_y, k", "g_y, mi")))
+
+    def test_the_address_of_a_variable_that_may_be_unset(self):
+        old = "static bool\nPick(float x, float y, int *n)\n{\n\treturn Go(x, y, n);\n}\n\nvoid\nF(void)\n{\n\tint mi;\n\tif(Pick(g_x, g_y, &mi))\n\t\tGo(mi);\n}\n"
+        new = old.replace("float x, float y", "const CVector2D &p").replace("Go(x, y", "Go(p.x, p.y").replace("g_x, g_y", "CVector2D(g_x, g_y)")
+        self.assertEqual([], self.go(new, old)[0])
+        said = "src/a.cpp F: `mi` may be read before it is set, so it needs identical code"
+        stays = lambda n, o: argmap.without_unset([said], {"src/a.cpp": o}, {"src/a.cpp": n})[0]  # noqa: E731
+        self.assertEqual([], stays(new, old))
+        self.assertEqual(1, len(argmap.without_unset([said], {"src/a.cpp": old}, {"src/a.cpp": new})[1]))
+        for arg in ("mi", "*&mi", "&mi + 1", "g_a & mi", "Get(mi)", "&g_a[mi]"):
+            self.assertEqual([said], stays(new.replace("&mi", arg), old.replace("&mi", arg)), arg)
+        self.assertEqual([said], stays(new.replace("Go(mi)", "Go(mi + 1)"), old))
+
+    def test_a_default_value_in_a_header(self):
+        head = lambda t: {**t, "src/a.h": t["src/a.h"].replace("uint8 b)", "uint8 b = 3)")}  # noqa: E731
+        old, new = head(MEMBER_OLD), head(MEMBER_NEW)
+        line = "src/a.h:4 is outside functions and no plain declaration: static void Draw(const CVector2D &pos, uint8 a, uint8 b = 3);"
+        self.assertEqual(([], []), argmap.without_unset([line], old, new))
+        for other in (line.replace("Draw", "Other"), line.replace("a.h", "b.h"), line.replace("a.h", "a.cpp")):
+            self.assertEqual([other], argmap.without_unset([other], old, new)[0])
+
     def test_what_it_cannot_follow(self):
         self.refused(OLD, "no function")
         self.refused(NEW + "void (*p)(void) = Quad;\n", "without a call", old=OLD + "void (*p)(void) = Quad;\n")
         self.refused(NEW + "#define Q Quad(1)\n", "macro", old=OLD + "#define Q Quad(1)\n")
-        self.refused(NEW.replace("bool on)", "bool on = true)"), "no function", old=OLD.replace("bool on)", "bool on = true)"))
+        self.refused(NEW.replace("bool on)", "bool on = true)"), "", old=OLD.replace("bool on)", "bool on = true)"))
 
 
 if __name__ == "__main__":

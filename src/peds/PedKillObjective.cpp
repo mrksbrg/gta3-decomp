@@ -600,18 +600,26 @@ struct FootAttack
 };
 
 static bool
+StandsUpToAttack(CPed *ped, const FootAttack &attack)
+{
+	if (ped->bIsDucking) {
+		if (StandsUpFromDucking(ped))
+			return true;
+	} else if (attack.wepRange <= 5.0f) {
+		HitTarget(ped);
+
+	} else {
+		ShootWhenLineIsClear(ped, attack.wepInfo, attack.distWithTargetSc, attack.maxDistToKeep);
+	}
+	return false;
+}
+
+static bool
 AttackOrFindBetterPlace(CPed *ped, const FootAttack &attack)
 {
 	if (CanAttackTarget(ped, attack.wepRange, attack.distWithTargetSc)) {
-		if (ped->bIsDucking) {
-			if (StandsUpFromDucking(ped))
-				return true;
-		} else if (attack.wepRange <= 5.0f) {
-			HitTarget(ped);
-
-		} else {
-			ShootWhenLineIsClear(ped, attack.wepInfo, attack.distWithTargetSc, attack.maxDistToKeep);
-		}
+		if (StandsUpToAttack(ped, { attack.wepInfo, attack.wepRange, attack.distWithTargetSc, attack.maxDistToKeep, attack.killPlayerInNoPoliceZone }))
+			return true;
 	} else {
 		if (FindsBetterPlace(ped, attack.distWithTargetSc, attack.maxDistToKeep, attack.killPlayerInNoPoliceZone))
 			return true;

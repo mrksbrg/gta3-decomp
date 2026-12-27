@@ -142,6 +142,12 @@ IsCesna(CPlane *plane)
 		;
 }
 
+static bool
+IsCesnaHitByRocket(CPlane *plane, CVector *rocketPos)
+{
+	return plane && IsCesna(plane) && DoesRocketHitPlane(rocketPos, plane);
+}
+
 bool
 CPlane::TestRocketCollision(CVector *rocketPos)
 {
@@ -150,7 +156,7 @@ CPlane::TestRocketCollision(CVector *rocketPos)
 	i = CPools::GetVehiclePool()->GetSize();
 	while(--i >= 0){
 		CPlane *plane = (CPlane*)CPools::GetVehiclePool()->GetSlot(i);
-		if(plane && IsCesna(plane) && DoesRocketHitPlane(rocketPos, plane)){
+		if(IsCesnaHitByRocket(plane, rocketPos)){
 			plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
 			plane->m_bHasBeenHit = true;
 			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_DESTROYED_CESSNA,

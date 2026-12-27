@@ -164,6 +164,14 @@ SetStartPosition(tSound &sample, uint8 j, const CVector &position)
 }
 #endif
 
+#if GTA_VERSION >= GTA3_PC_10
+static bool
+HasChannelFinished(bool8 flag, uint8 j)
+{
+	return flag && !SampleManager.GetChannelUsedFlag(j);
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -200,7 +208,7 @@ cAudioManager::ProcessActiveQueues()
 				if (sample.m_nLoopCount > 0) {
 #if GTA_VERSION >= GTA3_PC_10
 					FindFlagOfFrame(this, j, flag);
-					if (flag && !SampleManager.GetChannelUsedFlag(j)) {
+					if (HasChannelFinished(flag, j)) {
 #else
 					if (m_asActiveSamples[j].unk != 0)
 						m_asActiveSamples[j].unk--;

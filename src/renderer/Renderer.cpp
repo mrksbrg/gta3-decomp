@@ -139,6 +139,17 @@ PreRenderAlphaEntities(void)
 		((CEntity*)node->item.entity)->PreRender();
 }
 
+static void
+PreRenderInvisibleEntities(CEntity **entities, int32 numEntities)
+{
+	for (int i = 0; i < numEntities; i++) {
+#ifdef SQUEEZE_PERFORMANCE
+		if (entities[i]->IsVehicle() && ((CVehicle*)entities[i])->IsHeli())
+#endif
+		entities[i]->PreRender();
+	}
+}
+
 void
 CRenderer::PreRender(void)
 {
@@ -158,12 +169,7 @@ CRenderer::PreRender(void)
 	}
 #endif
 
-	for (i = 0; i < ms_nNoOfInVisibleEntities; i++) {
-#ifdef SQUEEZE_PERFORMANCE
-		if (ms_aInVisibleEntityPtrs[i]->IsVehicle() && ((CVehicle*)ms_aInVisibleEntityPtrs[i])->IsHeli())
-#endif
-		ms_aInVisibleEntityPtrs[i]->PreRender();
-	}
+	PreRenderInvisibleEntities(ms_aInVisibleEntityPtrs, ms_nNoOfInVisibleEntities);
 
 	PreRenderAlphaEntities();
 

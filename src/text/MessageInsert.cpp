@@ -133,11 +133,19 @@ CMessages::InsertStringInString(wchar *str1, wchar *str2)
 }
 
 #ifdef GTA_PC_CONTROLS
+#ifdef MORE_LANGUAGES
+static bool
+IsJapaneseKeyToken(wchar *str, int32 i)
+{
+	return CFont::IsJapanese() && str[i] == (0x8000 | '~') && str[i + 1] == (0x8000 | 'k') && str[i + 2] == (0x8000 | '~');
+}
+#endif
+
 static bool
 IsKeyToken(wchar *str, int32 i)
 {
 #ifdef MORE_LANGUAGES
-	return (CFont::IsJapanese() && str[i] == (0x8000 | '~') && str[i + 1] == (0x8000 | 'k') && str[i + 2] == (0x8000 | '~')) ||
+	return IsJapaneseKeyToken(str, i) ||
 		(!CFont::IsJapanese() && IsLetterInTildes(str, i, 'k'));
 #else
 	return str[i] == '~' && str[i + 1] == 'k' && str[i + 2] == '~';

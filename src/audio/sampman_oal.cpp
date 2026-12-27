@@ -606,6 +606,12 @@ MoveToNextMP3()
 	_CurMP3Pos = 0;
 }
 
+static bool
+IsMp3PlayerJustStarted(uint32 i)
+{
+	return !_bIsMp3Active && i == 0;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -628,7 +634,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 		do
 		{
 			// Switched to MP3 player just now
-			if ( !_bIsMp3Active && i == 0 )
+			if ( IsMp3PlayerJustStarted(i) )
 			{
 				if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
 					position = 0;

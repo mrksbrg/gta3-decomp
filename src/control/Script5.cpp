@@ -196,6 +196,41 @@ SaveRunningScripts(uint8 *&buf)
 		pScript->Save(buf);
 }
 
+static void
+SaveInvisibilitySettings(uint8 *&buf)
+{
+	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
+		CEntity* pEntity = CTheScripts::InvisibilitySettingArray[i];
+		uint32 type, handle;
+		if (!pEntity) {
+			type = 0;
+			handle = 0;
+		} else {
+			switch (pEntity->GetType()) {
+			case ENTITY_TYPE_BUILDING:
+				if (((CBuilding*)pEntity)->GetIsATreadable()) {
+					type = 1;
+					handle = CPools::GetTreadablePool()->GetJustIndex_NoFreeAssert((CTreadable*)pEntity) + 1;
+				} else {
+					type = 2;
+					handle = CPools::GetBuildingPool()->GetJustIndex_NoFreeAssert((CBuilding*)pEntity) + 1;
+				}
+				break;
+			case ENTITY_TYPE_OBJECT:
+				type = 3;
+				handle = CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)pEntity) + 1;
+				break;
+			case ENTITY_TYPE_DUMMY:
+				type = 4;
+				handle = CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)pEntity) + 1;
+			default: break;
+			}
+		}
+		WriteSaveBuf(buf, type);
+		WriteSaveBuf(buf, handle);
+	}
+}
+
 void CTheScripts::SaveAllScripts(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -236,36 +271,7 @@ INITSAVEBUF
 		WriteSaveBuf(buf, BuildingSwapArray[i].m_nNewModel);
 		WriteSaveBuf(buf, BuildingSwapArray[i].m_nOldModel);
 	}
-	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
-		CEntity* pEntity = InvisibilitySettingArray[i];
-		uint32 type, handle;
-		if (!pEntity) {
-			type = 0;
-			handle = 0;
-		} else {
-			switch (pEntity->GetType()) {
-			case ENTITY_TYPE_BUILDING:
-				if (((CBuilding*)pEntity)->GetIsATreadable()) {
-					type = 1;
-					handle = CPools::GetTreadablePool()->GetJustIndex_NoFreeAssert((CTreadable*)pEntity) + 1;
-				} else {
-					type = 2;
-					handle = CPools::GetBuildingPool()->GetJustIndex_NoFreeAssert((CBuilding*)pEntity) + 1;
-				}
-				break;
-			case ENTITY_TYPE_OBJECT:
-				type = 3;
-				handle = CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)pEntity) + 1;
-				break;
-			case ENTITY_TYPE_DUMMY:
-				type = 4;
-				handle = CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)pEntity) + 1;
-			default: break;
-			}
-		}
-		WriteSaveBuf(buf, type);
-		WriteSaveBuf(buf, handle);
-	}
+	SaveInvisibilitySettings(buf);
 	SaveSizesOfScripts(buf, runningScripts);
 	SaveRunningScripts(buf);
 VALIDATESAVEBUF(*size)
@@ -285,6 +291,62 @@ LoadRunningScripts(uint8 *&buf)
 	ReadSaveBuf(&runningScripts, buf);
 	for (uint32 i = 0; i < runningScripts; i++)
 		CTheScripts::StartNewScript(0)->Load(buf);
+}
+
+static void
+FindInvisibleEntity(uint32 i, uint32 type, uint32 handle)
+{
+	switch (type) {
+	case 0:
+		CTheScripts::InvisibilitySettingArray[i] = nil;
+		break;
+	case 1:
+		CTheScripts::InvisibilitySettingArray[i] = CPools::GetTreadablePool()->GetSlot(handle - 1);
+		break;
+	case 2:
+		CTheScripts::InvisibilitySettingArray[i] = CPools::GetBuildingPool()->GetSlot(handle - 1);
+		break;
+	case 3:
+		CTheScripts::InvisibilitySettingArray[i] = CPools::GetObjectPool()->GetSlot(handle - 1);
+		break;
+	case 4:
+		CTheScripts::InvisibilitySettingArray[i] = CPools::GetDummyPool()->GetSlot(handle - 1);
+		break;
+	default:
+		script_assert(false);
+	}
+}
+
+static void
+FindSwappedBuilding(uint32 i, uint32 type, uint32 handle)
+{
+	switch (type) {
+	case 0:
+		CTheScripts::BuildingSwapArray[i].m_pBuilding = nil;
+		break;
+	case 1:
+		CTheScripts::BuildingSwapArray[i].m_pBuilding = CPools::GetTreadablePool()->GetSlot(handle - 1);
+		break;
+	case 2:
+		CTheScripts::BuildingSwapArray[i].m_pBuilding = CPools::GetBuildingPool()->GetSlot(handle - 1);
+		break;
+	default:
+		script_assert(false);
+	}
+}
+
+static void
+LoadInvisibilitySettings(uint8 *&buf)
+{
+	uint32 type, handle;
+
+	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
+		ReadSaveBuf(&type, buf);
+		ReadSaveBuf(&handle, buf);
+		FindInvisibleEntity(i, type, handle);
+		if (CTheScripts::InvisibilitySettingArray[i])
+			CTheScripts::InvisibilitySettingArray[i]->bIsVisible = false;
+	}
 }
 
 void CTheScripts::LoadAllScripts(uint8* buf, uint32 size)
@@ -310,49 +372,13 @@ INITSAVEBUF
 	for (uint32 i = 0; i < MAX_NUM_BUILDING_SWAPS; i++) {
 		ReadSaveBuf(&type, buf);
 		ReadSaveBuf(&handle, buf);
-		switch (type) {
-		case 0:
-			BuildingSwapArray[i].m_pBuilding = nil;
-			break;
-		case 1:
-			BuildingSwapArray[i].m_pBuilding = CPools::GetTreadablePool()->GetSlot(handle - 1);
-			break;
-		case 2:
-			BuildingSwapArray[i].m_pBuilding = CPools::GetBuildingPool()->GetSlot(handle - 1);
-			break;
-		default:
-			script_assert(false);
-		}
+		FindSwappedBuilding(i, type, handle);
 		ReadSaveBuf(&BuildingSwapArray[i].m_nNewModel, buf);
 		ReadSaveBuf(&BuildingSwapArray[i].m_nOldModel, buf);
 		if (BuildingSwapArray[i].m_pBuilding)
 			BuildingSwapArray[i].m_pBuilding->ReplaceWithNewModel(BuildingSwapArray[i].m_nNewModel);
 	}
-	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
-		ReadSaveBuf(&type, buf);
-		ReadSaveBuf(&handle, buf);
-		switch (type) {
-		case 0:
-			InvisibilitySettingArray[i] = nil;
-			break;
-		case 1:
-			InvisibilitySettingArray[i] = CPools::GetTreadablePool()->GetSlot(handle - 1);
-			break;
-		case 2:
-			InvisibilitySettingArray[i] = CPools::GetBuildingPool()->GetSlot(handle - 1);
-			break;
-		case 3:
-			InvisibilitySettingArray[i] = CPools::GetObjectPool()->GetSlot(handle - 1);
-			break;
-		case 4:
-			InvisibilitySettingArray[i] = CPools::GetDummyPool()->GetSlot(handle - 1);
-			break;
-		default:
-			script_assert(false);
-		}
-		if (InvisibilitySettingArray[i])
-			InvisibilitySettingArray[i]->bIsVisible = false;
-	}
+	LoadInvisibilitySettings(buf);
 	bool tmpBool;
 	ReadSaveBuf(&tmpBool, buf);
 	script_assert(tmpBool == bUsingAMultiScriptFile);

@@ -157,6 +157,28 @@ SaveZoom(uint8 *&buf)
 }
 #endif
 
+static void
+MakeSaveName(wchar *lastMissionPassed, wchar (&saveName)[24])
+{
+	wchar suffix[6];
+
+	AsciiToUnicode("...'", suffix);
+#ifdef FIX_BUGS
+	// fix buffer overflow
+	int len = UnicodeStrlen(lastMissionPassed);
+	if (len > ARRAY_SIZE(saveName)-1)
+		len = ARRAY_SIZE(saveName)-1;
+	memcpy(saveName, lastMissionPassed, sizeof(wchar) * len);
+#else
+	TextCopy(saveName, lastMissionPassed);
+	int len = UnicodeStrlen(saveName);
+#endif
+	saveName[len] = '\0';
+	if (len > ARRAY_SIZE(saveName)-2)
+		TextCopy(&saveName[ARRAY_SIZE(saveName)-ARRAY_SIZE(suffix)], suffix);
+	saveName[ARRAY_SIZE(saveName)-1] = '\0';
+}
+
 bool
 GenericSave(int file)
 {
@@ -167,7 +189,6 @@ GenericSave(int file)
 	uint32 totalSize;
 	
 	wchar *lastMissionPassed;
-	wchar suffix[6];
 	wchar saveName[24];
 	SYSTEMTIME saveTime;
 	CPad *currPad;
@@ -179,21 +200,7 @@ GenericSave(int file)
 	// Save simple vars
 	lastMissionPassed = TheText.Get(CStats::LastMissionPassedName);
 	if (lastMissionPassed[0] != '\0') {
-		AsciiToUnicode("...'", suffix);
-#ifdef FIX_BUGS
-		// fix buffer overflow
-		int len = UnicodeStrlen(lastMissionPassed);
-		if (len > ARRAY_SIZE(saveName)-1)
-			len = ARRAY_SIZE(saveName)-1;
-		memcpy(saveName, lastMissionPassed, sizeof(wchar) * len);
-#else
-		TextCopy(saveName, lastMissionPassed);
-		int len = UnicodeStrlen(saveName);
-#endif
-		saveName[len] = '\0';
-		if (len > ARRAY_SIZE(saveName)-2)
-			TextCopy(&saveName[ARRAY_SIZE(saveName)-ARRAY_SIZE(suffix)], suffix);
-		saveName[ARRAY_SIZE(saveName)-1] = '\0';
+		MakeSaveName(lastMissionPassed, saveName);
 	}
 	WriteDataToBufferPointer(buf, saveName);
 	GetLocalTime(&saveTime);

@@ -740,6 +740,12 @@ CVehicleModelInfo::ChooseComponent(void)
 	return comp;
 }
 
+static bool
+HasValidFirstRule(uint32 compRules)
+{
+	return COMPRULE_RULE(compRules) && IsValidCompRule(COMPRULE_RULE(compRules));
+}
+
 int32
 CVehicleModelInfo::ChooseSecondComponent(void)
 {
@@ -751,7 +757,7 @@ CVehicleModelInfo::ChooseSecondComponent(void)
 	if(ms_compsToUse[1] == -2){
 		if(COMPRULE2_RULE(m_compRules) && IsValidCompRule(COMPRULE2_RULE(m_compRules)))
 			comp = ::ChooseComponent(COMPRULE2_RULE(m_compRules), COMPRULE2_COMPS(m_compRules));
-		else if(COMPRULE_RULE(m_compRules) && IsValidCompRule(COMPRULE_RULE(m_compRules)) &&
+		else if(HasValidFirstRule(m_compRules) &&
 		        CGeneral::GetRandomNumberInRange(0, 3) < 2){
 
 			n = GetListOfComponentsNotUsedByRules(m_compRules, m_numComps, comps);

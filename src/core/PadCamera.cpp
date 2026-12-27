@@ -53,22 +53,23 @@ IsJustDown(int16 now, int16 before)
 #define CURMODE (Mode)
 #endif
 
-bool CPad::CycleCameraModeUpJustDown(void)
+static bool
+IsCameraModeButton(int16 mode, bool usualButton, bool firstModeButton)
 {
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 2:
 		case 3:
 		{
-			return IsJustDown(NewState.Select, OldState.Select);
+			return usualButton;
 
 			break;
 		}
 
 		case 1:
 		{
-			return IsJustDown(NewState.DPadUp, OldState.DPadUp);
+			return firstModeButton;
 
 			break;
 		}
@@ -77,28 +78,14 @@ bool CPad::CycleCameraModeUpJustDown(void)
 	return false;
 }
 
+bool CPad::CycleCameraModeUpJustDown(void)
+{
+	return IsCameraModeButton(CURMODE, IsJustDown(NewState.Select, OldState.Select), IsJustDown(NewState.DPadUp, OldState.DPadUp));
+}
+
 bool CPad::CycleCameraModeDownJustDown(void)
 {
-	switch (CURMODE)
-	{
-		case 0:
-		case 2:
-		case 3:
-		{
-			return false;
-
-			break;
-		}
-
-		case 1:
-		{
-			return IsJustDown(NewState.DPadDown, OldState.DPadDown);
-
-			break;
-		}
-	}
-
-	return false;
+	return IsCameraModeButton(CURMODE, false, IsJustDown(NewState.DPadDown, OldState.DPadDown));
 }
 
 bool CPad::ForceCameraBehindPlayer(void)
@@ -134,25 +121,23 @@ bool CPad::ForceCameraBehindPlayer(void)
 	return false;
 }
 
-bool CPad::SniperZoomIn(void)
+static bool
+IsZoomButton(int16 mode, bool usualButton, bool secondModeButton)
 {
-	if ( ArePlayerControlsDisabled() )
-		return false;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 1:
 		case 3:
 		{
-			return !!NewState.Square;
+			return usualButton;
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!NewState.Triangle;
+			return secondModeButton;
 
 			break;
 		}
@@ -161,31 +146,20 @@ bool CPad::SniperZoomIn(void)
 	return false;
 }
 
+bool CPad::SniperZoomIn(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return false;
+
+	return IsZoomButton(CURMODE, !!NewState.Square, !!NewState.Triangle);
+}
+
 bool CPad::SniperZoomOut(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return !!NewState.Cross;
-
-			break;
-		}
-
-		case 2:
-		{
-			return !!NewState.Square;
-
-			break;
-		}
-	}
-
-	return false;
+	return IsZoomButton(CURMODE, !!NewState.Cross, !!NewState.Square);
 }
 
 #undef CURMODE

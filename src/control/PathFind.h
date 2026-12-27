@@ -163,6 +163,57 @@ struct CTempDetachedNode	// unused
 	uint8 foo[20];
 };
 
+// The nodes at the ends of the roads, the nodes of every object, and how far two ends may be apart to be one
+struct PathTables
+{
+	CTempNode *tempnodes;
+	CPathInfoForObject *objectpathinfo;
+	float maxdist;
+	CTempDetachedNode *detachednodes;
+	int numDetached;
+};
+
+// The place of a node within its object, in sixteenths of a metre, and the number of the object
+struct PlaceInObject
+{
+	int16 x;
+	int16 y;
+	int16 z;
+	int id;
+};
+
+// The piece of the map whose roads get the lights of a bridge
+struct BridgeArea
+{
+	float x1;
+	float x2;
+	float y1;
+	float y2;
+};
+
+// The box in the world whose roads change
+struct RoadArea
+{
+	float x1;
+	float x2;
+	float y1;
+	float y2;
+	float z1;
+	float z2;
+};
+
+// A slanting box in the world: one side goes from the first point to the second, the other is length long
+struct AngledArea
+{
+	float x1;
+	float y1;
+	float z1;
+	float x2;
+	float y2;
+	float z2;
+	float length;
+};
+
 class CPathFind
 {
 public:
@@ -190,12 +241,11 @@ public:
 	void RegisterMapObject(CTreadable *mapObject);
 	void StoreNodeInfoPed(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, bool crossing);
 	void StoreNodeInfoCar(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, int8 numLeft, int8 numRight);
-	void CalcNodeCoors(int16 x, int16 y, int16 z, int32 id, CVector *out);
+	void CalcNodeCoors(const PlaceInObject &place, CVector *out);
 	bool LoadPathFindData(void);
 	void PreparePathData(void);
 	void CountFloodFillGroups(uint8 type);
-	void PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
-		float maxdist, CTempDetachedNode *detachednodes, int32 numDetached);
+	void PreparePathDataForType(uint8 type, const PathTables &tables);
 
 	bool IsPathObject(int id) { return id < PATHNODESIZE && (InfoForTileCars[id*12].type != 0 || InfoForTilePeds[id*12].type != 0); }
 
@@ -205,14 +255,14 @@ public:
 	void AddNodeToList(CPathNode *node, int32 listId);
 	void RemoveNodeFromList(CPathNode *node);
 	void RemoveBadStartNode(CVector pos, CPathNode **nodes, int16 *n);
-	void SetLinksBridgeLights(float, float, float, float, bool);
+	void SetLinksBridgeLights(const BridgeArea &area, bool enable);
 	void SwitchOffNodeAndNeighbours(int32 nodeId, bool disable);
-	void SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable);
-	void SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable);
-	void SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 enable);
+	void SwitchRoadsOffInArea(const RoadArea &area, bool disable);
+	void SwitchPedRoadsOffInArea(const RoadArea &area, bool disable);
+	void SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 enable);
 	void MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId);
-	void MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2);
-	void PedMarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2);
+	void MarkRoadsBetweenLevelsInArea(const RoadArea &area);
+	void PedMarkRoadsBetweenLevelsInArea(const RoadArea &area);
 	int32 FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled = false, bool ignoreBetweenLevels = false);
 	int32 FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, float dirX, float dirY);
 	float FindNodeOrientationForCarPlacement(int32 nodeId);

@@ -149,7 +149,7 @@ static void
 SetFireToNearCars(CShotInfo &shot, int slot)
 {
 	if (!((CTimer::GetFrameCounter() + slot) & 3))
-		CWorld::SetCarsOnFire(shot.m_startPos.x, shot.m_startPos.y, shot.m_startPos.z, 4.0f, shot.m_sourceEntity);
+		CWorld::SetCarsOnFire({ shot.m_startPos.x, shot.m_startPos.y, shot.m_startPos.z, 4.0f }, shot.m_sourceEntity);
 }
 
 void

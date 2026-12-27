@@ -225,12 +225,19 @@ GetWheelHeight(CAutomobile *car, CColModel *colModel, int wheel)
 	return colModel->lines[wheel].p0.z - car->m_aSuspensionSpringRatio[wheel]*car->m_aSuspensionLineLength[wheel];
 }
 
+// Where a wheel was before its line moved
+struct WheelBefore
+{
+	float height;
+	float oldZ;
+};
+
 static void
-HoldWheelOnGround(CAutomobile *car, CColModel *colModel, int wheel, float height, float oldZ)
+HoldWheelOnGround(CAutomobile *car, CColModel *colModel, int wheel, const WheelBefore &before)
 {
 	if(car->m_aSuspensionSpringRatio[wheel] < 1.0f){
-		KeepWheelAtHeight(car, colModel, wheel, height);
-		car->m_aWheelPosition[wheel] -= (oldZ - colModel->lines[wheel].p1.z)*0.3f;
+		KeepWheelAtHeight(car, colModel, wheel, before.height);
+		car->m_aWheelPosition[wheel] -= (before.oldZ - colModel->lines[wheel].p1.z)*0.3f;
 	}
 }
 
@@ -273,6 +280,98 @@ SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, co
 	}
 }
 
+static void
+StartRaisedOrLowered(CAutomobile *car, float &normalUpperLimit, float &normalSpringLength, float normalLowerLimit)
+{
+	if(car->m_fVelocityChangeForAudio > 0.1f)
+		car->m_hydraulicState = 20;
+	else{
+		car->m_hydraulicState = 0;
+		normalUpperLimit += HYDRAULIC_UPPER_EXT;
+		normalSpringLength = normalUpperLimit - (normalLowerLimit+HYDRAULIC_LOWER_EXT);
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
+	}
+}
+
+// Where the line of a wheel starts, and how long it is
+struct WheelLine
+{
+	float upperLimit;
+	float lineLength;
+};
+
+static void
+MoveWheelLine(CColLine &line, CVector &pos, const WheelLine &moved, float &maxDelta)
+{
+	pos.z += moved.upperLimit;
+	line.p0 = pos;
+	pos.z -= moved.lineLength;
+	KeepLargestMove(line.p1.z, pos.z, maxDelta);
+	line.p1 = pos;
+}
+
+// How far the stick moves each wheel between the normal and the raised height
+struct StickRange
+{
+	CColModel *colModel;
+	CVehicleModelInfo *mi;
+	float *suspChange;
+	float normalUpperLimit;
+	float normalSpringLength;
+	float extendedUpperLimit;
+	float extendedSpringLength;
+	float wheelRadius;
+};
+
+static void
+RaiseWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
+{
+	int i;
+	float wheelPositions[4];
+
+	// Set suspension
+	CVector pos;
+	for(i = 0; i < 4; i++){
+		LimitSuspensionChange(range.suspChange, i);
+
+		float oldZ = range.colModel->lines[i].p1.z;
+		float upperLimit = range.suspChange[i]*(range.extendedUpperLimit-range.normalUpperLimit) + range.normalUpperLimit;
+		float springLength = range.suspChange[i]*(range.extendedSpringLength-range.normalSpringLength) + range.normalSpringLength;
+		float lineLength = springLength + range.wheelRadius;
+
+		wheelPositions[i] = GetWheelHeight(car, range.colModel, i);
+		range.mi->GetWheelPosn(i, pos);
+		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
+		SetSuspensionLength(car, i, springLength, lineLength);
+
+		HoldWheelOnGround(car, range.colModel, i, { wheelPositions[i], oldZ });
+	}
+}
+
+static void
+LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
+{
+	int i;
+	float wheelPositions[4];
+
+	// Set suspension
+	CVector pos;
+	for(i = 0; i < 4; i++){
+		LimitSuspensionChange(range.suspChange, i);
+
+		float upperLimit = range.suspChange[i]*(range.normalUpperLimit-range.extendedUpperLimit) + range.extendedUpperLimit;
+		float springLength = range.suspChange[i]*(range.normalSpringLength-range.extendedSpringLength) + range.extendedSpringLength;
+		float lineLength = springLength + range.wheelRadius;
+
+		wheelPositions[i] = GetWheelHeight(car, range.colModel, i);
+		range.mi->GetWheelPosn(i, pos);
+		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
+		SetSuspensionLength(car, i, springLength, lineLength);
+
+		KeepWheelAtHeight(car, range.colModel, i, wheelPositions[i]);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -308,14 +407,8 @@ CAutomobile::HydraulicControl(void)
 		TakeSpecialColModel(this, playerInfo, normalColModel);
 		specialColModel = &playerInfo->m_ColModel;
 
-		if(m_fVelocityChangeForAudio > 0.1f)
-			m_hydraulicState = 20;
-		else{
-			m_hydraulicState = 0;
-			normalUpperLimit += HYDRAULIC_UPPER_EXT;
-			normalSpringLength = normalUpperLimit - (normalLowerLimit+HYDRAULIC_LOWER_EXT);
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
-		}
+		StartRaisedOrLowered(this, normalUpperLimit, normalSpringLength, normalLowerLimit);
+
 
 		// Setup suspension
 		float normalLineLength = normalSpringLength + wheelRadius;
@@ -388,27 +481,7 @@ CAutomobile::HydraulicControl(void)
 				normalSpringLength = normalUpperLimit - normalLowerLimit;
 			}
 
-			// Set suspension
-			CVector pos;
-			for(i = 0; i < 4; i++){
-				LimitSuspensionChange(suspChange, i);
-
-				float oldZ = specialColModel->lines[i].p1.z;
-				float upperLimit = suspChange[i]*(extendedUpperLimit-normalUpperLimit) + normalUpperLimit;
-				float springLength = suspChange[i]*(extendedSpringLength-normalSpringLength) + normalSpringLength;
-				float lineLength = springLength + wheelRadius;
-
-				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
-				mi->GetWheelPosn(i, pos);
-				pos.z += upperLimit;
-				specialColModel->lines[i].p0 = pos;
-				pos.z -= lineLength;
-				KeepLargestMove(specialColModel->lines[i].p1.z, pos.z, maxDelta);
-				specialColModel->lines[i].p1 = pos;
-				SetSuspensionLength(this, i, springLength, lineLength);
-
-				HoldWheelOnGround(this, specialColModel, i, wheelPositions[i], oldZ);
-			}
+			RaiseWithStick(this, { specialColModel, mi, suspChange, normalUpperLimit, normalSpringLength, extendedUpperLimit, extendedSpringLength, wheelRadius }, maxDelta);
 		}else{
 			RiseFurther(this);
 
@@ -417,26 +490,7 @@ CAutomobile::HydraulicControl(void)
 				normalSpringLength = normalUpperLimit - normalLowerLimit;
 			}
 
-			// Set suspension
-			CVector pos;
-			for(i = 0; i < 4; i++){
-				LimitSuspensionChange(suspChange, i);
-
-				float upperLimit = suspChange[i]*(normalUpperLimit-extendedUpperLimit) + extendedUpperLimit;
-				float springLength = suspChange[i]*(normalSpringLength-extendedSpringLength) + extendedSpringLength;
-				float lineLength = springLength + wheelRadius;
-
-				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
-				mi->GetWheelPosn(i, pos);
-				pos.z += upperLimit;
-				specialColModel->lines[i].p0 = pos;
-				pos.z -= lineLength;
-				KeepLargestMove(specialColModel->lines[i].p1.z, pos.z, maxDelta);
-				specialColModel->lines[i].p1 = pos;
-				SetSuspensionLength(this, i, springLength, lineLength);
-
-				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
-			}
+			LowerWithStick(this, { specialColModel, mi, suspChange, normalUpperLimit, normalSpringLength, extendedUpperLimit, extendedSpringLength, wheelRadius }, maxDelta);
 		}
 
 		float limitDiff = extendedLowerLimit - normalLowerLimit;

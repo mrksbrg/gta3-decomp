@@ -18,6 +18,17 @@ enum eExplosionType
 	EXPLOSION_HELI_BOMB
 };
 
+// The box in the world in which an explosion is looked for
+struct ExplosionArea
+{
+	float x1;
+	float x2;
+	float y1;
+	float y2;
+	float z1;
+	float z2;
+};
+
 class CExplosion
 {
 	eExplosionType m_ExplosionType;
@@ -43,9 +54,11 @@ public:
 	static CVector *GetExplosionPosition(uint8 id);
 	static bool AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime);
 	static void Update();
+	void SpreadAndFade(RwRGBA &color);
+	void HurtAfterDelay();
 	static void DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color);
 	void HurtSurroundings();
-	static bool TestForExplosionInArea(eExplosionType type, float x1, float x2, float y1, float y2, float z1, float z2);
+	static bool TestForExplosionInArea(eExplosionType type, const ExplosionArea &area);
 	static void RemoveAllExplosionsInArea(CVector pos, float radius);
 };
 

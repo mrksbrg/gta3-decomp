@@ -318,7 +318,10 @@ class Parser:
         if head.count("(") != head.count(")"):
             raise Unreadable("no head")
         self.i = i
-        return self.statement()
+        out = self.statement()
+        if self.t[self.i:].strip(" \t\n;"):  # both ways of an #if open a block that is closed after the #endif
+            raise Unreadable("it goes on after its end")
+        return out
 
     def statement(self):
         self.space()
@@ -1739,6 +1742,8 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
     `every_unset`: refuse also functions that read an unset variable only according to a warning.
     `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?
     `put_back`: will the code be shown to be the same with the new function put back? Not for unproven.py, which leaves out the same questions."""
+    import argmap
+    import callorder
     import identical
     import members
     problems, gone, new = [], [], []
@@ -1750,6 +1755,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
     except members.Refused as e:
         problems.append(str(e))
     roots = folders(base, tip)
+    headers = functools.lru_cache(None)(lambda: {f: t.replace("\r\n", "\n") for f, t in callorder.src_texts(tip).items() if f.endswith(".h")})
 
     @functools.lru_cache(None)
     def same():
@@ -1779,6 +1785,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
         jump = fewer_gotos(before, after)
         if jump:
             problems.append("%s: `%s` became something else, so it needs identical code" % (f, " ".join(jump.split())))
+        seen, plain = (argmap.without_struct_include(f, before, t, every_text(), headers) for t in (seen, plain))
         odd = outside(before, seen)
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))

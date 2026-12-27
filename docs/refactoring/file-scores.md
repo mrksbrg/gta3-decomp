@@ -5,7 +5,7 @@ executes. Noticed: the replay differed. The replays here did not compare picture
 change a drawing count as not noticed. Nor did they compare the third file beside a trace
 (`<trace>.state.csv`, since 2026-12-26), which only the rounds do: so all scores are measured alike.
 
-96 files, 15491 faults tested, 9233 noticed (59%), 34 files under 50%.
+96 files, 16770 faults tested, 9893 noticed (58%), 33 files under 50%.
 
 | File | Tested | Noticed | Share |
 | --- | ---: | ---: | ---: |
@@ -18,26 +18,25 @@ change a drawing count as not noticed. Nor did they compare the third file besid
 | src/rw/Lights.cpp | 42 | 6 | 14% |
 | src/core/Accident.cpp | 20 | 4 | 20% |
 | src/objects/CutsceneHead.cpp | 10 | 2 | 20% |
-| src/extras/postfx.cpp | 59 | 14 | 23% |
 | src/rw/RwHelper.cpp | 33 | 8 | 24% |
 | src/renderer/WaterCannon.cpp | 115 | 28 | 24% |
 | src/renderer/WaterLevel.cpp | 150 | 38 | 25% |
 | src/core/Timer.cpp | 31 | 8 | 25% |
-| src/audio/oal/stream.cpp | 88 | 23 | 26% |
+| src/extras/postfx.cpp | 117 | 31 | 26% |
+| src/audio/oal/stream.cpp | 96 | 26 | 27% |
 | src/modelinfo/ModelInfo.cpp | 96 | 27 | 28% |
-| src/audio/MusicManager.cpp | 96 | 28 | 29% |
-| src/audio/sampman_oal.cpp | 100 | 34 | 34% |
+| src/audio/sampman_oal.cpp | 137 | 43 | 31% |
+| src/audio/MusicManager.cpp | 150 | 51 | 34% |
 | src/extras/screendroplets.cpp | 150 | 52 | 34% |
 | src/fakerw/fake.cpp | 123 | 43 | 34% |
-| src/entities/Entity.cpp | 76 | 27 | 35% |
-| src/core/Streaming.cpp | 150 | 55 | 36% |
+| src/entities/Entity.cpp | 100 | 36 | 36% |
+| src/core/Streaming.cpp | 297 | 107 | 36% |
 | src/core/References.cpp | 19 | 7 | 36% |
+| src/core/Game.cpp | 150 | 58 | 38% |
 | src/renderer/Weather.cpp | 150 | 59 | 39% |
 | src/rw/NodeName.cpp | 5 | 2 | 40% |
 | src/renderer/Rubbish.cpp | 150 | 62 | 41% |
 | src/modelinfo/SimpleModelInfo.cpp | 31 | 13 | 41% |
-| src/core/Wanted.cpp | 51 | 22 | 43% |
-| src/core/Game.cpp | 75 | 33 | 44% |
 | src/modelinfo/ClumpModelInfo.cpp | 18 | 8 | 44% |
 | src/vehicles/Floater.cpp | 56 | 25 | 44% |
 | src/core/User.cpp | 17 | 8 | 47% |
@@ -46,28 +45,29 @@ change a drawing count as not noticed. Nor did they compare the third file besid
 | src/modelinfo/PedModelInfo.cpp | 20 | 10 | 50% |
 | src/modelinfo/TimeModelInfo.cpp | 4 | 2 | 50% |
 | src/modelinfo/VehicleModelInfo.cpp | 150 | 76 | 50% |
+| src/core/Wanted.cpp | 102 | 52 | 50% |
 | src/core/CdStream_win.cpp | 45 | 23 | 51% |
 | src/math/Matrix.cpp | 150 | 77 | 51% |
 | src/vehicles/Boat.cpp | 99 | 51 | 51% |
 | src/animation/CutsceneMgr.cpp | 77 | 40 | 51% |
+| src/collision/Collision.cpp | 150 | 79 | 52% |
 | src/core/Zones.cpp | 150 | 79 | 52% |
-| src/renderer/PointLights.cpp | 70 | 37 | 52% |
 | src/collision/ColTriangle.cpp | 13 | 7 | 53% |
 | src/vehicles/Train.cpp | 102 | 55 | 53% |
-| src/audio/AudioManager.cpp | 99 | 54 | 54% |
 | src/peds/PedFight.cpp | 150 | 82 | 54% |
+| src/renderer/PointLights.cpp | 140 | 77 | 55% |
 | src/core/EventList.cpp | 65 | 36 | 55% |
-| src/collision/Collision.cpp | 75 | 42 | 56% |
+| src/audio/AudioManager.cpp | 150 | 84 | 56% |
 | src/renderer/Renderer.cpp | 150 | 84 | 56% |
 | src/control/TrafficLights.cpp | 171 | 96 | 56% |
+| src/core/World.cpp | 512 | 290 | 56% |
 | src/audio/DMAudio.cpp | 30 | 17 | 56% |
 | src/rw/TxdStore.cpp | 14 | 8 | 57% |
 | src/control/GameLogic.cpp | 108 | 62 | 57% |
-| src/core/Radar.cpp | 75 | 45 | 60% |
+| src/core/Radar.cpp | 150 | 88 | 58% |
+| src/core/PlayerInfo.cpp | 114 | 67 | 58% |
 | src/control/PathFind.cpp | 150 | 91 | 60% |
 | src/peds/PlayerPed.cpp | 328 | 200 | 60% |
-| src/core/PlayerInfo.cpp | 57 | 35 | 61% |
-| src/core/World.cpp | 150 | 93 | 62% |
 | src/vehicles/Automobile.cpp | 1398 | 879 | 62% |
 | src/peds/PedType.cpp | 128 | 81 | 63% |
 | src/peds/PedAI.cpp | 726 | 462 | 63% |
@@ -91,17 +91,17 @@ change a drawing count as not noticed. Nor did they compare the third file besid
 | src/animation/AnimBlendAssociation.cpp | 50 | 38 | 76% |
 | src/renderer/Particle.cpp | 150 | 115 | 76% |
 | src/animation/AnimBlendNode.cpp | 44 | 34 | 77% |
+| src/core/FileLoader.cpp | 149 | 117 | 78% |
 | src/core/FileMgr.cpp | 29 | 23 | 79% |
 | src/renderer/Sprite2d.cpp | 150 | 121 | 80% |
 | src/renderer/ParticleMgr.cpp | 16 | 13 | 81% |
 | src/vehicles/HandlingMgr.cpp | 48 | 39 | 81% |
 | src/animation/AnimBlendAssocGroup.cpp | 24 | 20 | 83% |
-| src/core/FileLoader.cpp | 74 | 62 | 83% |
 | src/objects/ObjectData.cpp | 25 | 21 | 84% |
 | src/renderer/Sprite.cpp | 589 | 496 | 84% |
 | src/renderer/Draw.cpp | 7 | 6 | 85% |
 | src/peds/PedChat.cpp | 35 | 31 | 88% |
-| src/renderer/Clouds.cpp | 90 | 80 | 88% |
 | src/audio/AudioCollision.cpp | 93 | 83 | 89% |
+| src/renderer/Clouds.cpp | 150 | 138 | 92% |
 | src/core/SurfaceTable.cpp | 35 | 33 | 94% |
 | src/control/Curves.cpp | 47 | 46 | 97% |

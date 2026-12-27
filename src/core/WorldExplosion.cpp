@@ -43,13 +43,13 @@ IsIntactCar(CVehicle *veh)
 }
 
 void
-CWorld::SetCarsOnFire(float x, float y, float z, float radius, CEntity *reason)
+CWorld::SetCarsOnFire(const FireRange &range, CEntity *reason)
 {
 	int poolSize = CPools::GetVehiclePool()->GetSize();
 	for(int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
 		if(IsIntactCar(veh) && CanCarBurn(veh)) {
-			if(Abs(veh->GetPosition().z - z) < 5.0f && IsCarInRange(radius, veh, x, y))
+			if(Abs(veh->GetPosition().z - range.z) < 5.0f && IsCarInRange(range.radius, veh, range.x, range.y))
 				gFireManager.StartFire(veh, reason, 0.8f, true);
 		}
 	}
@@ -69,24 +69,23 @@ IsPedInRange(CPed *pPed, float radius, float x, float y)
 }
 
 void
-CWorld::SetPedsOnFire(float x, float y, float z, float radius, CEntity *reason)
+CWorld::SetPedsOnFire(const FireRange &range, CEntity *reason)
 {
 	int32 poolSize = CPools::GetPedPool()->GetSize();
 	for(int32 i = poolSize - 1; i >= 0; i--) {
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
 		if(CanPedCatchFire(pPed)) {
-			if(Abs(pPed->GetPosition().z - z) < 5.0f && IsPedInRange(pPed, radius, x, y))
+			if(Abs(pPed->GetPosition().z - range.z) < 5.0f && IsPedInRange(pPed, range.radius, range.x, range.y))
 				gFireManager.StartFire(pPed, reason, 0.8f, true);
 		}
 	}
 }
 
 void
-CWorld::TriggerExplosion(const CVector &position, float fRadius, float fPower, CEntity *pCreator,
-                         bool bProcessVehicleBombTimer)
+CWorld::TriggerExplosion(const CVector &position, const Blast &blast)
 {
-	CVector2D vecStartPos(position.x - fRadius, position.y - fRadius);
-	CVector2D vecEndPos(position.x + fRadius, position.y + fRadius);
+	CVector2D vecStartPos(position.x - blast.fRadius, position.y - blast.fRadius);
+	CVector2D vecEndPos(position.x + blast.fRadius, position.y + blast.fRadius);
 	const int32 nStartX = Max(GetSectorIndexX(vecStartPos.x), 0);
 	const int32 nStartY = Max(GetSectorIndexY(vecStartPos.y), 0);
 	const int32 nEndX = Min(GetSectorIndexX(vecEndPos.x), NUMSECTORS_X - 1);
@@ -94,12 +93,12 @@ CWorld::TriggerExplosion(const CVector &position, float fRadius, float fPower, C
 	for(int32 y = nStartY; y <= nEndY; y++) {
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
-			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], position, fRadius,
-			                                   fPower, pCreator, bProcessVehicleBombTimer);
-			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_PEDS], position, fRadius, fPower,
-			                                   pCreator, bProcessVehicleBombTimer);
-			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], position, fRadius,
-			                                   fPower, pCreator, bProcessVehicleBombTimer);
+			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], position,
+			                           { blast.fRadius, blast.fPower, blast.pCreator, blast.bProcessVehicleBombTimer });
+			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_PEDS], position,
+			                           { blast.fRadius, blast.fPower, blast.pCreator, blast.bProcessVehicleBombTimer });
+			TriggerExplosionSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], position,
+			                           { blast.fRadius, blast.fPower, blast.pCreator, blast.bProcessVehicleBombTimer });
 		}
 	}
 }
@@ -231,52 +230,65 @@ CanExplosionHit(CPhysical *pEntity, CPed *pPed)
 	return !pEntity->bExplosionProof && (IsNotInVehicle(pEntity, pPed));
 }
 
+static void
+HurtByBlast(CPhysical *pEntity, const CVector &vecForceDir, float fDamageMultiplier, const Blast &blast)
+{
+	CPed *pPed = (CPed *)pEntity;
+	CObject *pObject = (CObject *)pEntity;
+	CVehicle *pVehicle = (CVehicle *)pEntity;
+	switch(pEntity->GetType()) {
+	case ENTITY_TYPE_VEHICLE:
+		SwitchToPhysics(pEntity, pVehicle);
+		pVehicle->InflictDamage(blast.pCreator, WEAPONTYPE_EXPLOSION,
+		                        1100.0f * fDamageMultiplier);
+		ShortenBombTimer(blast.bProcessVehicleBombTimer, pVehicle);
+		break;
+	case ENTITY_TYPE_PED:
+		AffectPedByExplosion(pPed, blast.pCreator, vecForceDir, fDamageMultiplier);
+		break;
+	case ENTITY_TYPE_OBJECT:
+		pObject->ObjectDamage(300.0f * fDamageMultiplier);
+		break;
+	default: break;
+	}
+}
+
+static void
+ShakeStaticEntityLoose(CPhysical *pEntity, const CVector &position, float fMagnitude, const Blast &blast)
+{
+	CObject *pObject = (CObject *)pEntity;
+	if(pEntity->GetIsStatic()) {
+		if(pEntity->IsObject()) {
+			UprootObjectByExplosion(blast.fPower, pEntity, pObject, position);
+			DamageStaticObject(fMagnitude, blast.fRadius, pEntity, pObject);
+		} else {
+			pEntity->SetIsStatic(false);
+			pEntity->AddToMovingList();
+		}
+	}
+}
+
 void
-CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
-                                   CEntity *pCreator, bool bProcessVehicleBombTimer)
+CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, const Blast &blast)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CPhysical *pEntity = (CPhysical *)pNode->item;
 		CVector vecDistance = pEntity->GetPosition() - position;
 		float fMagnitude = vecDistance.Magnitude();
-		if(!(fRadius > fMagnitude))
+		if(!(blast.fRadius > fMagnitude))
 			continue;
 		CWeapon::BlowUpExplosiveThings(pEntity);
 		CPed *pPed = (CPed *)pEntity;
-		CObject *pObject = (CObject *)pEntity;
-		CVehicle *pVehicle = (CVehicle *)pEntity;
 		if(!CanExplosionHit(pEntity, pPed))
 			continue;
-		if(pEntity->GetIsStatic()) {
-			if(pEntity->IsObject()) {
-				UprootObjectByExplosion(fPower, pEntity, pObject, position);
-				DamageStaticObject(fMagnitude, fRadius, pEntity, pObject);
-			} else {
-				pEntity->SetIsStatic(false);
-				pEntity->AddToMovingList();
-			}
-		}
+		ShakeStaticEntityLoose(pEntity, position, fMagnitude, blast);
 		if(!pEntity->GetIsStatic()) {
-			float fDamageMultiplier = Min((fRadius - fMagnitude) * 2.0f / fRadius, 1.0f);
+			float fDamageMultiplier = Min((blast.fRadius - fMagnitude) * 2.0f / blast.fRadius, 1.0f);
 			CVector vecForceDir =
-			    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
+			    vecDistance * (blast.fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
 			                   Max(fMagnitude, 0.01f));
 			PushEntityByExplosion(pEntity, position, vecForceDir);
-			switch(pEntity->GetType()) {
-			case ENTITY_TYPE_VEHICLE:
-				SwitchToPhysics(pEntity, pVehicle);
-				pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
-				                        1100.0f * fDamageMultiplier);
-				ShortenBombTimer(bProcessVehicleBombTimer, pVehicle);
-				break;
-			case ENTITY_TYPE_PED:
-				AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
-				break;
-			case ENTITY_TYPE_OBJECT:
-				pObject->ObjectDamage(300.0f * fDamageMultiplier);
-				break;
-			default: break;
-			}
+			HurtByBlast(pEntity, vecForceDir, fDamageMultiplier, blast);
 		}
 	}
 }

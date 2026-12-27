@@ -37,10 +37,10 @@ CPlayerPed::DoesTargetHaveToBeBroken(CVector target, CWeapon *weaponUsed)
 }
 
 void
-CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, CEntity **targetPtr, float *lastCloseness, float distLimit, float angleOffset, bool lookToLeft)
+CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, const TargetSearch &search, bool lookToLeft)
 {
 	CVector distVec = candidate->GetPosition() - GetPosition();
-	if (distVec.Magnitude2D() <= distLimit) {
+	if (distVec.Magnitude2D() <= search.distLimit) {
 		if (!DoesTargetHaveToBeBroken(candidate->GetPosition(), GetWeapon())) {
 #ifdef VC_PED_PORTS
 			float angleBetweenUs = CGeneral::GetATanOfXY(candidate->GetPosition().x - TheCamera.GetPosition().x,
@@ -48,7 +48,7 @@ CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, CEntity **targetPtr, 
 #else
 			float angleBetweenUs = CGeneral::GetATanOfXY(distVec.x, distVec.y);
 #endif
-			angleBetweenUs = CGeneral::LimitAngle(angleBetweenUs - angleOffset);
+			angleBetweenUs = CGeneral::LimitAngle(angleBetweenUs - search.angleOffset);
 			float closeness;
 			if (lookToLeft) {
 				closeness = angleBetweenUs > 0.0f ? -Abs(angleBetweenUs) : -100000.0f;
@@ -56,32 +56,32 @@ CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, CEntity **targetPtr, 
 				closeness = angleBetweenUs > 0.0f ? -100000.0f : -Abs(angleBetweenUs);
 			}
 
-			if (closeness > *lastCloseness) {
-				*targetPtr = candidate;
-				*lastCloseness = closeness;
+			if (closeness > *search.lastCloseness) {
+				*search.targetPtr = candidate;
+				*search.lastCloseness = closeness;
 			}
 		}
 	}
 }
 
 void
-CPlayerPed::EvaluateTarget(CEntity *candidate, CEntity **targetPtr, float *lastCloseness, float distLimit, float angleOffset, bool priority)
+CPlayerPed::EvaluateTarget(CEntity *candidate, const TargetSearch &search, bool priority)
 {
 	CVector distVec = candidate->GetPosition() - GetPosition();
 	float dist = distVec.Magnitude2D();
-	if (dist <= distLimit) {
+	if (dist <= search.distLimit) {
 		if (!DoesTargetHaveToBeBroken(candidate->GetPosition(), GetWeapon())) {
 			float angleBetweenUs = CGeneral::GetATanOfXY(distVec.x, distVec.y);
-			angleBetweenUs = CGeneral::LimitAngle(angleBetweenUs - angleOffset);
+			angleBetweenUs = CGeneral::LimitAngle(angleBetweenUs - search.angleOffset);
 
 			float closeness = -dist - 5.0f * Abs(angleBetweenUs);
 			if (priority) {
 				closeness += 5.0f;
 			}
 
-			if (closeness > *lastCloseness) {
-				*targetPtr = candidate;
-				*lastCloseness = closeness;
+			if (closeness > *search.lastCloseness) {
+				*search.targetPtr = candidate;
+				*search.lastCloseness = closeness;
 			}
 		}
 	}
@@ -116,15 +116,15 @@ CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
 		if (pedToCheck != FindPlayerPed() && pedToCheck != previousTarget) {
 			if (CanBeTarget(this, pedToCheck)) {
 
-				EvaluateNeighbouringTarget(pedToCheck, &nextTarget, &lastCloseness,
-					weaponRange, referenceBeta, lookToLeft);
+				EvaluateNeighbouringTarget(pedToCheck, { &nextTarget, &lastCloseness,
+					weaponRange, referenceBeta }, lookToLeft);
 			}
 		}
 	}
 	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
 		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
 		if (obj)
-			EvaluateNeighbouringTarget(obj, &nextTarget, &lastCloseness, weaponRange, referenceBeta, lookToLeft);
+			EvaluateNeighbouringTarget(obj, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, lookToLeft);
 	}
 	if (!nextTarget)
 		return false;
@@ -164,15 +164,15 @@ CPlayerPed::FindWeaponLockOnTarget(void)
 		if (pedToCheck != FindPlayerPed()) {
 			if (CanBeTarget(this, pedToCheck)) {
 
-				EvaluateTarget(pedToCheck, &nextTarget, &lastCloseness,
-					weaponRange, referenceBeta, IsThisPedAttackingPlayer(pedToCheck));
+				EvaluateTarget(pedToCheck, { &nextTarget, &lastCloseness,
+					weaponRange, referenceBeta }, IsThisPedAttackingPlayer(pedToCheck));
 			}
 		}
 	}
 	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
 		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
 		if (obj)
-			EvaluateTarget(obj, &nextTarget, &lastCloseness, weaponRange, referenceBeta, false);
+			EvaluateTarget(obj, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, false);
 	}
 	if (!nextTarget)
 		return false;

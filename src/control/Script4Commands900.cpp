@@ -87,6 +87,16 @@ ClearAreaOfCars(void)
 	CWorld::ClearCarsFromArea(infX, infY, infZ, supX, supY, supZ);
 }
 
+static bool
+IsHelpTextSkippedWithMouse(uint32 ip)
+{
+	return CCamera::m_bUseMouse3rdPerson && (
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "HELP15") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_2A") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_3A") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_4A") == 0);
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -283,21 +293,21 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	case COMMAND_SWITCH_PED_ROADS_ON_ANGLED:
 	{
 		CollectParameters(&m_nIp, 7);
-		ThePaths.SwitchRoadsInAngledArea(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
-			*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6], 0, 1);
+		ThePaths.SwitchRoadsInAngledArea({ *(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
+			*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6] }, 0, 1);
 		return 0;
 	}
 	case COMMAND_SWITCH_PED_ROADS_OFF_ANGLED:
 		return SwitchPedRoadsOffAngled();
 	case COMMAND_SWITCH_ROADS_ON_ANGLED:
 		CollectParameters(&m_nIp, 7);
-		ThePaths.SwitchRoadsInAngledArea(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
-			*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6], 1, 1);
+		ThePaths.SwitchRoadsInAngledArea({ *(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
+			*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6] }, 1, 1);
 		return 0;
 	case COMMAND_SWITCH_ROADS_OFF_ANGLED:
 		CollectParameters(&m_nIp, 7);
-		ThePaths.SwitchRoadsInAngledArea(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
-			*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6], 1, 0);
+		ThePaths.SwitchRoadsInAngledArea({ *(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
+			*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6] }, 1, 0);
 		return 0;
 	case COMMAND_SET_CAR_WATERTIGHT:
 	{
@@ -876,11 +886,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	case COMMAND_PRINT_HELP:
 	{
-		if (CCamera::m_bUseMouse3rdPerson && (
-			strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "HELP15") == 0 ||
-			strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "GUN_2A") == 0 ||
-			strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "GUN_3A") == 0 ||
-			strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "GUN_4A") == 0)) {
+		if (IsHelpTextSkippedWithMouse(m_nIp)) {
 			m_nIp += KEY_LENGTH_IN_SCRIPT;
 			return 0;
 		}

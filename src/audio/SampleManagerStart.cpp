@@ -987,6 +987,12 @@ cSampleManager::SetStartValues(void)
 	}
 }
 
+static bool
+HasDefaultProvider(uint8 numProviders)
+{
+	return defaultProvider >= 0 && defaultProvider < numProviders;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1059,7 +1065,7 @@ cSampleManager::Initialise(void)
 	{
 		_bSampmanInitialised = TRUE;
 		
-		if ( defaultProvider >= 0 && defaultProvider < m_nNumberOfProviders )
+		if ( HasDefaultProvider(m_nNumberOfProviders) )
 		{
 			set_new_provider(defaultProvider);
 		}

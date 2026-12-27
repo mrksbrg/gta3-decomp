@@ -75,7 +75,7 @@ CExplosion::HurtSurroundings()
 {
 	m_nParticlesExpireTime = 0;
 	if (m_fPower != 0.0f)
-		CWorld::TriggerExplosion(m_vecPosition, m_fRadius, m_fPower, m_pCreatorEntity, (m_ExplosionType == EXPLOSION_ROCKET || m_ExplosionType == EXPLOSION_CAR_QUICK || m_ExplosionType == EXPLOSION_MINE || m_ExplosionType == EXPLOSION_BARREL || m_ExplosionType == EXPLOSION_TANK_GRENADE || m_ExplosionType == EXPLOSION_HELI_BOMB));
+		CWorld::TriggerExplosion(m_vecPosition, { m_fRadius, m_fPower, m_pCreatorEntity, (m_ExplosionType == EXPLOSION_ROCKET || m_ExplosionType == EXPLOSION_CAR_QUICK || m_ExplosionType == EXPLOSION_MINE || m_ExplosionType == EXPLOSION_BARREL || m_ExplosionType == EXPLOSION_TANK_GRENADE || m_ExplosionType == EXPLOSION_HELI_BOMB) });
 }
 
 static void
@@ -146,8 +146,8 @@ BurnCar(CEntity *const &victim, const bool &isBoat, float &startTime, RwRGBA &co
 static void
 SetSurroundingsOnFire(const CVector &position, CEntity *const &creator)
 {
-	CWorld::SetPedsOnFire(position.x, position.y, position.z, 6.0f, creator);
-	CWorld::SetCarsOnFire(position.x, position.y, position.z, 6.0f, creator);
+	CWorld::SetPedsOnFire({ position.x, position.y, position.z, 6.0f }, creator);
+	CWorld::SetCarsOnFire({ position.x, position.y, position.z, 6.0f }, creator);
 }
 
 static void
@@ -200,6 +200,26 @@ CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color
 }
 
 void
+CExplosion::SpreadAndFade(RwRGBA &color)
+{
+	m_fRadius += m_fPropagationRate * CTimer::GetTimeStep();
+	int32 someTime = m_fStopTime - CTimer::GetTimeInMilliseconds();
+	DoEffectsOfType(*this, someTime, color);
+	if (someTime > 0)
+		m_nIteration++;
+	else
+		m_nIteration = 0;
+}
+
+void
+CExplosion::HurtAfterDelay()
+{
+	if (CTimer::GetTimeInMilliseconds() > m_nParticlesExpireTime) {
+		HurtSurroundings();
+	}
+}
+
+void
 CExplosion::Update()
 {
 	RwRGBA color = colUpdate;
@@ -208,17 +228,9 @@ CExplosion::Update()
 		if (explosion.m_nIteration == 0) continue;
 
 		if (explosion.m_nParticlesExpireTime != 0) {
-			if (CTimer::GetTimeInMilliseconds() > explosion.m_nParticlesExpireTime) {
-				explosion.HurtSurroundings();
-			}
+			explosion.HurtAfterDelay();
 		} else {
-			explosion.m_fRadius += explosion.m_fPropagationRate * CTimer::GetTimeStep();
-			int32 someTime = explosion.m_fStopTime - CTimer::GetTimeInMilliseconds();
-			DoEffectsOfType(explosion, someTime, color);
-			if (someTime > 0)
-				explosion.m_nIteration++;
-			else
-				explosion.m_nIteration = 0;
+			explosion.SpreadAndFade(color);
 		}
 	}
 }

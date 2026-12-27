@@ -230,6 +230,22 @@ RemoveIfAnySphereIsOutside(CGarage *garage, CVehicle *pVehicle, CColModel *pColM
 	}
 }
 
+static void
+RemoveCarOutsideGarage(CGarage *garage, CVehicle *pVehicle)
+{
+	bool bRemove = false;
+	if (garage->m_eGarageState != GS_FULLYCLOSED) {
+		CColModel* pColModel = pVehicle->GetColModel();
+		RemoveIfAnySphereIsOutside(garage, pVehicle, pColModel, bRemove);
+	}
+	else
+		bRemove = true;
+	if (bRemove) {
+		// no MISSION_VEHICLE check???
+		RemoveVehicle(pVehicle);
+	}
+}
+
 void CGarage::TidyUpGarageClose()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -243,17 +259,7 @@ void CGarage::TidyUpGarageClose()
 			continue;
 		if (IsNotWreckInGarage(this, pVehicle))
 			continue;
-		bool bRemove = false;
-		if (m_eGarageState != GS_FULLYCLOSED) {
-			CColModel* pColModel = pVehicle->GetColModel();
-			RemoveIfAnySphereIsOutside(this, pVehicle, pColModel, bRemove);
-		}
-		else
-			bRemove = true;
-		if (bRemove) {
-			// no MISSION_VEHICLE check???
-			RemoveVehicle(pVehicle);
-		}
+		RemoveCarOutsideGarage(this, pVehicle);
 	}
 }
 

@@ -14,13 +14,13 @@ IsBetween(float x, float min, float max)
 }
 
 void
-CPathFind::SetLinksBridgeLights(float x1, float x2, float y1, float y2, bool enable)
+CPathFind::SetLinksBridgeLights(const BridgeArea &area, bool enable)
 {
 	int i;
 	for(i = 0; i < m_numCarPathLinks; i++){
 		CVector2D pos = m_carPathLinks[i].GetPosition();
-		if(IsBetween(pos.x, x1, x2) &&
-		   IsBetween(pos.y, y1, y2))
+		if(IsBetween(pos.x, area.x1, area.x2) &&
+		   IsBetween(pos.y, area.y1, area.y2))
 			m_carPathLinks[i].bBridgeLights = enable;
 	}
 }
@@ -81,22 +81,22 @@ SwitchNodeInArea(CPathFind *paths, int i, const SwitchedArea &area, bool disable
 }
 
 void
-CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
+CPathFind::SwitchRoadsOffInArea(const RoadArea &area, bool disable)
 {
 	int i;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		SwitchNodeInArea(this, i, { x1, x2, y1, y2, z1, z2 }, disable);
+		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
 	}
 }
 
 void
-CPathFind::SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
+CPathFind::SwitchPedRoadsOffInArea(const RoadArea &area, bool disable)
 {
 	int i;
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
-		SwitchNodeInArea(this, i, { x1, x2, y1, y2, z1, z2 }, disable);
+		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
 	}
 }
 
@@ -150,38 +150,38 @@ SwitchNodeIfNeeded(CPathFind *paths, int i, bool disable)
 }
 
 void
-CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
+CPathFind::SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 mode)
 {
 	int i;
 	int firstNode, lastNode;
 
 	FindNodesOfType(this, type, firstNode, lastNode);
 
-	SortHeights(z1, z2);
+	SortHeights(area.z1, area.z2);
 
 	// angle of vector from p2 to p1
-	float angle = CGeneral::GetRadianAngleBetweenPoints(x1, y1, x2, y2) + HALFPI;
+	float angle = CGeneral::GetRadianAngleBetweenPoints(area.x1, area.y1, area.x2, area.y2) + HALFPI;
 	LimitAngleToFullTurn(angle);
 	// vector from p1 to p2
-	CVector2D v12(x2 - x1, y2 - y1);
+	CVector2D v12(area.x2 - area.x1, area.y2 - area.y1);
 	float len12 = v12.Magnitude();
 	v12 /= len12;
 
 	// vector from p2 to new point p3
-	CVector2D v23(Sin(angle)*length, -(Cos(angle)*length));
+	CVector2D v23(Sin(angle)*area.length, -(Cos(angle)*area.length));
 	v23 /= v23.Magnitude();	// obivously just 'length' but whatever
 
 	bool disable = mode == SWITCH_OFF;
 	for(i = firstNode; i < lastNode; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsAboveOrBelow(pos, z1, z2))
+		if(IsAboveOrBelow(pos, area.z1, area.z2))
 			continue;
-		CVector2D d(pos.x - x1, pos.y - y1);
+		CVector2D d(pos.x - area.x1, pos.y - area.y1);
 		float dot = DotProduct2D(d, v12);
 		if(IsOutside(dot, len12))
 			continue;
 		dot = DotProduct2D(d, v23);
-		if(IsOutside(dot, length))
+		if(IsOutside(dot, area.length))
 			continue;
 		SwitchNodeIfNeeded(this, i, disable);
 	}
@@ -203,33 +203,33 @@ CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId)
 }
 
 static bool
-IsStrictlyInsideArea(const CVector &pos, float x1, float x2, float y1, float y2, float z1, float z2)
+IsStrictlyInsideArea(const CVector &pos, const RoadArea &area)
 {
-	return IsBetween(pos.x, x1, x2) &&
-		   IsBetween(pos.y, y1, y2) &&
-		   IsBetween(pos.z, z1, z2);
+	return IsBetween(pos.x, area.x1, area.x2) &&
+		   IsBetween(pos.y, area.y1, area.y2) &&
+		   IsBetween(pos.z, area.z1, area.z2);
 }
 
 void
-CPathFind::MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2)
+CPathFind::MarkRoadsBetweenLevelsInArea(const RoadArea &area)
 {
 	int i;
 
 	for(i = 0; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsStrictlyInsideArea(pos, x1, x2, y1, y2, z1, z2))
+		if(IsStrictlyInsideArea(pos, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }
 
 void
-CPathFind::PedMarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2)
+CPathFind::PedMarkRoadsBetweenLevelsInArea(const RoadArea &area)
 {
 	int i;
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsStrictlyInsideArea(pos, x1, x2, y1, y2, z1, z2))
+		if(IsStrictlyInsideArea(pos, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }
