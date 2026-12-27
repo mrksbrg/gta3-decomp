@@ -1629,6 +1629,19 @@ bool CReplay::ShouldStandardCameraBeProcessed(void)
 	return FindPlayerVehicle() != nil;
 }
 
+static void
+KeepCameraBeforeWall(const CVector &focus, CVector &camera_pt)
+{
+	CColPoint cp;
+	CEntity* pe = nil;
+	if (CWorld::ProcessLineOfSight(focus, camera_pt, cp, pe, true, false, false, false, false, true, true)){
+		camera_pt = cp.point;
+		CVector direction = focus - cp.point;
+		direction.Normalise();
+		camera_pt += direction / 4.0f;
+	}
+}
+
 void CReplay::ProcessLookAroundCam(void)
 {
 	if (!bAllowLookAroundCam)
@@ -1657,14 +1670,7 @@ void CReplay::ProcessLookAroundCam(void)
 	);
 	CVector focus = CVector(CameraFocusX, CameraFocusY, CameraFocusZ);
 	camera_pt += focus;
-	CColPoint cp;
-	CEntity* pe = nil;
-	if (CWorld::ProcessLineOfSight(focus, camera_pt, cp, pe, true, false, false, false, false, true, true)){
-		camera_pt = cp.point;
-		CVector direction = focus - cp.point;
-		direction.Normalise();
-		camera_pt += direction / 4.0f;
-	}
+	KeepCameraBeforeWall(focus, camera_pt);
 	CVector forward = focus - camera_pt;
 	forward.Normalise();
 	CVector right = CrossProduct(CVector(0.0f, 0.0f, 1.0f), forward);
