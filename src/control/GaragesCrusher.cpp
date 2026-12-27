@@ -57,6 +57,18 @@ MoveCrusherUp(CGarage *garage)
 	}
 }
 
+static void
+ShakeCrusher(CGarage *garage)
+{
+	if (CTimer::GetTimeInMilliseconds() <= garage->m_nTimeToStartAction) {
+		garage->UpdateCrusherShake((myrand() & 0xFF - 128) * 0.0002f, (myrand() & 0xFF - 128) * 0.0002f);
+	}
+	else {
+		garage->UpdateCrusherShake(0.0f, 0.0f);
+		garage->m_eGarageState = GS_OPENING;
+	}
+}
+
 void CGarage::UpdateCarCrusher()
 {
 	switch (m_eGarageState) {
@@ -81,13 +93,7 @@ void CGarage::UpdateCarCrusher()
 		UpdateCrusherAngle();
 		break;
 	case GS_AFTERDROPOFF:
-		if (CTimer::GetTimeInMilliseconds() <= m_nTimeToStartAction) {
-			UpdateCrusherShake((myrand() & 0xFF - 128) * 0.0002f, (myrand() & 0xFF - 128) * 0.0002f);
-		}
-		else {
-			UpdateCrusherShake(0.0f, 0.0f);
-			m_eGarageState = GS_OPENING;
-		}
+		ShakeCrusher(this);
 		break;
 	case GS_OPENING:
 		MoveCrusherUp(this);
