@@ -309,20 +309,6 @@ void CGarage::UpdateGarageForCarList()
 	}
 }
 
-static void
-CrushCar(CGarage *garage)
-{
-	CGarages::CrushedCarId = CPools::GetVehiclePool()->GetIndex(garage->m_pTarget);
-	float reward = Min(CRUSHER_MAX_REWARD, CRUSHER_MIN_REWARD + garage->m_pTarget->pHandling->nMonetaryValue * garage->m_pTarget->m_fHealth * CRUSHER_REWARD_COEFFICIENT);
-	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += reward;
-	DestroyVehicleAndDriverAndPassengers(garage->m_pTarget);
-	++CStats::CarsCrushed;
-	garage->m_pTarget = nil;
-	garage->m_eGarageState = GS_AFTERDROPOFF;
-	garage->m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_CRUSH_CAR;
-	DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-}
-
 void CGarage::UpdateCarCrusher()
 {
 	switch (m_eGarageState) {
@@ -354,7 +340,15 @@ void CGarage::UpdateCarCrusher()
 				m_pTarget->SetMoveSpeed(m_pTarget->GetMoveSpeed() * Pow(0.8f, CTimer::GetTimeStep()));
 			}
 			if (m_fDoorPos == 0.0f) {
-				CrushCar(this);
+				CGarages::CrushedCarId = CPools::GetVehiclePool()->GetIndex(m_pTarget);
+				float reward = Min(CRUSHER_MAX_REWARD, CRUSHER_MIN_REWARD + m_pTarget->pHandling->nMonetaryValue * m_pTarget->m_fHealth * CRUSHER_REWARD_COEFFICIENT);
+				CWorld::Players[CWorld::PlayerInFocus].m_nMoney += reward;
+				DestroyVehicleAndDriverAndPassengers(m_pTarget);
+				++CStats::CarsCrushed;
+				m_pTarget = nil;
+				m_eGarageState = GS_AFTERDROPOFF;
+				m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_CRUSH_CAR;
+				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
 			}
 		}
 		else
