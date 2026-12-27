@@ -372,6 +372,24 @@ int8 CRunningScript::PrintHelp()
 	return 0;
 }
 
+int8 CRunningScript::IsPointObscuredByAMissionEntity()
+{
+	CollectParameters(&m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0] - *(float*)&ScriptParams[3];
+	float supX = *(float*)&ScriptParams[0] + *(float*)&ScriptParams[3];
+	float infY = *(float*)&ScriptParams[1] - *(float*)&ScriptParams[4];
+	float supY = *(float*)&ScriptParams[1] + *(float*)&ScriptParams[4];
+	float infZ = *(float*)&ScriptParams[2] - *(float*)&ScriptParams[5];
+	float supZ = *(float*)&ScriptParams[2] + *(float*)&ScriptParams[5];
+	SwapIfReversed(infX, supX);
+	SwapIfReversed(infY, supY);
+	SwapIfReversed(infZ, supZ);
+	int16 total;
+	CWorld::FindMissionEntitiesIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil, true, true, true);
+	UpdateCompareFlag(total > 0);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -433,22 +451,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_POINT_OBSCURED_BY_A_MISSION_ENTITY:
-	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0] - *(float*)&ScriptParams[3];
-		float supX = *(float*)&ScriptParams[0] + *(float*)&ScriptParams[3];
-		float infY = *(float*)&ScriptParams[1] - *(float*)&ScriptParams[4];
-		float supY = *(float*)&ScriptParams[1] + *(float*)&ScriptParams[4];
-		float infZ = *(float*)&ScriptParams[2] - *(float*)&ScriptParams[5];
-		float supZ = *(float*)&ScriptParams[2] + *(float*)&ScriptParams[5];
-		SwapIfReversed(infX, supX);
-		SwapIfReversed(infY, supY);
-		SwapIfReversed(infZ, supZ);
-		int16 total;
-		CWorld::FindMissionEntitiesIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil, true, true, true);
-		UpdateCompareFlag(total > 0);
-		return 0;
-	}
+		return IsPointObscuredByAMissionEntity();
 	case COMMAND_LOAD_ALL_MODELS_NOW:
 		return LoadAllModelsNow();
 	case COMMAND_ADD_TO_OBJECT_VELOCITY:
