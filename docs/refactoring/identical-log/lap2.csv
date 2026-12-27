@@ -3602,3 +3602,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,PushBody,src/entities/PhysicalImpact.cpp src/entities/PhysicalPush.cpp src/entities/PhysicalPush.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,SlowParticleDown,src/renderer/ParticleMotion.cpp src/renderer/ParticleMotion.h src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,SwitchHeight,src/vehicles/CarHydraulics.cpp src/vehicles/CarSuspension.cpp src/vehicles/CarSuspension.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,MoveRwCamera,src/core/CameraProcess.cpp src/core/CameraProcessSteps.cpp src/core/CameraProcessSteps.h,identical,19.44.35230,d06a7ceb3560,
