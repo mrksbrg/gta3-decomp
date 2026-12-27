@@ -126,20 +126,6 @@ class CPtrList;
 class CAutomobile;
 class CPed;
 
-struct CShadowAxes
-{
-	float fFrontX;
-	float fFrontY;
-	float fSideX;
-	float fSideY;
-};
-
-struct CShadowDisplacement
-{
-	float fDisplacementX;
-	float fDisplacementY;
-};
-
 class CShadows
 {
 public:
@@ -159,7 +145,7 @@ public:
 	static void StoreShadowForCar            (CAutomobile *pCar);
 	static void StoreCarLightShadow          (CAutomobile *pCar, int32 nID, RwTexture *pTexture, CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY,                   uint8 nRed, uint8 nGreen, uint8 nBlue, float fMaxViewAngle);
 	static void StoreShadowForPed            (CPed        *pPed,     float fDisplacementX, float fDisplacementY, float fFrontX, float fFrontY, float fSideX, float fSideY);
-	static void StoreShadowForPedObject(CEntity *pPedObject, const CShadowDisplacement &displacement, const CShadowAxes &axes);
+	static void StoreShadowForPedObject      (CEntity *pPedObject,   float fDisplacementX, float fDisplacementY, float fFrontX, float fFrontY, float fSideX, float fSideY);
 	static void StoreShadowForTree           (CEntity *pTree);
 	static void StoreShadowForPole           (CEntity *pPole, float fOffsetX, float fOffsetY, float fOffsetZ, float fPoleHeight, float fPoleWidth, uint32 nID);
 	static void SetRenderModeForShadowType   (uint8 ShadowType);
