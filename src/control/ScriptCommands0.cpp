@@ -229,6 +229,14 @@ int8 CRunningScript::MultFloatLvarByVal()
 	return 0;
 }
 
+int8 CRunningScript::DivIntLvarByVal()
+{
+	int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+	CollectParameters(&m_nIp, 1);
+	*ptr /= ScriptParams[0];
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -297,12 +305,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_DIV_FLOAT_VAR_BY_VAL:
 		return DivFloatVarByVal();
 	case COMMAND_DIV_INT_LVAR_BY_VAL:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr /= ScriptParams[0];
-		return 0;
-	}
+		return DivIntLvarByVal();
 	case COMMAND_DIV_FLOAT_LVAR_BY_VAL:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
