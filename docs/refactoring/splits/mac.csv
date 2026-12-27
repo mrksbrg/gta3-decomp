@@ -82,3 +82,5 @@ src/control/SceneEditHelpers.h,src/control/SceneEdit.cpp,65ed70a16c
 src/control/SceneEditPlayHelpers.cpp,src/control/SceneEditPlay.cpp,ce5bd7dc83
 src/control/SceneEditPlayHelpers.h,src/control/SceneEditPlay.cpp,ce5bd7dc83
 src/control/Script6Long.cpp,src/control/Script6.cpp,5f13e2fa34
+src/save/GenericGameStorageHelpers.cpp,src/save/GenericGameStorage.cpp,c5f9eb28ce
+src/save/GenericGameStorageHelpers.h,src/save/GenericGameStorage.cpp,c5f9eb28ce
