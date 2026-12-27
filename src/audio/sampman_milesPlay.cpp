@@ -38,6 +38,13 @@ SetSampleLoop3D(uint32 nChannel, uint32 nLoopStart, int32 nLoopEnd)
 	if ( opened_samples[nChannel] )
 		AIL_set_3D_sample_loop_block(opened_samples[nChannel], nLoopStart, nLoopEnd);
 }
+
+static void
+SetSampleLoopCount3D(uint32 nChannel, uint32 nLoopCount)
+{
+	if ( opened_samples[nChannel] )
+		AIL_set_3D_sample_loop_count(opened_samples[nChannel], nLoopCount);
+}
 #endif
 
 void
@@ -95,8 +102,7 @@ cSampleManager::SetChannelLoopCount(uint32 nChannel, uint32 nLoopCount)
 	}
 	else
 	{
-		if ( opened_samples[nChannel] )
-			AIL_set_3D_sample_loop_count(opened_samples[nChannel], nLoopCount);
+		SetSampleLoopCount3D(nChannel, nLoopCount);
 	}
 #endif
 }
