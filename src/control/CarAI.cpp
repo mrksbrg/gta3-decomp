@@ -160,6 +160,19 @@ IsChaseOver(CVehicle *pVehicle)
 		(FindPlayerPed()->m_pWanted->GetWantedLevel() == 0 || FindPlayerPed()->m_pWanted->m_bIgnoredByCops || CCullZones::NoPolice());
 }
 
+static void
+CountTimeBlocked(CVehicle *pVehicle)
+{
+	if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
+#ifdef FIX_BUGS
+		pVehicle->m_nTimeBlocked += CTimer::GetTimeStepInMilliseconds();
+#else
+		pVehicle->m_nTimeBlocked += 1000.0f / 60.0f * CTimer::GetTimeStep();
+#endif
+	else
+		pVehicle->m_nTimeBlocked = 0;
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -195,14 +208,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 				if (FindPlayerVehicle()) {
 					BackOffFromPlayer(pVehicle);
 				}
-				if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
-#ifdef FIX_BUGS
-					pVehicle->m_nTimeBlocked += CTimer::GetTimeStepInMilliseconds();
-#else
-					pVehicle->m_nTimeBlocked += 1000.0f / 60.0f * CTimer::GetTimeStep();
-#endif
-				else
-					pVehicle->m_nTimeBlocked = 0;
+				CountTimeBlocked(pVehicle);
 				if (!FindPlayerVehicle() || FindPlayerVehicle()->IsUpsideDown() ||
 					FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f && pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING) {
 					if (pVehicle->bIsLawEnforcer &&
@@ -241,14 +247,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 		case MISSION_BLOCKPLAYER_CLOSE:
 			if (FindSwitchDistanceFar(pVehicle) >= (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() ||
 				pVehicle->AutoPilot.m_bIgnorePathfinding) {
-				if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
-#ifdef FIX_BUGS
-					pVehicle->m_nTimeBlocked += CTimer::GetTimeStepInMilliseconds();
-#else
-					pVehicle->m_nTimeBlocked += 1000.0f / 60.0f * CTimer::GetTimeStep();
-#endif
-				else
-					pVehicle->m_nTimeBlocked = 0;
+				CountTimeBlocked(pVehicle);
 				if (!FindPlayerVehicle() || FindPlayerVehicle()->IsUpsideDown() ||
 					FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f && pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING) {
 					if (pVehicle->bIsLawEnforcer &&
