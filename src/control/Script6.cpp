@@ -268,6 +268,26 @@ int8 CRunningScript::GetAmmoInCharWeapon()
 	return 0;
 }
 
+int8 CRunningScript::LoadCollision()
+{
+	CollectParameters(&m_nIp, 1);
+	CTimer::Stop();
+	CGame::currLevel = (eLevelName)ScriptParams[0];
+	ISLAND_LOADING_IS(LOW)
+	{
+		CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
+		CStreaming::RemoveUnusedBuildings(CGame::currLevel);
+	}
+	CCollision::SortOutCollisionAfterLoad();
+	ISLAND_LOADING_ISNT(HIGH)
+	{
+		CStreaming::RequestIslands(CGame::currLevel);
+		CStreaming::LoadAllRequestedModels(true);
+	}
+	CTimer::Update();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -362,24 +382,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 	}
 	//case COMMAND_MAKE_PLAYER_UNSAFE:
 	case COMMAND_LOAD_COLLISION:
-	{
-		CollectParameters(&m_nIp, 1);
-		CTimer::Stop();
-		CGame::currLevel = (eLevelName)ScriptParams[0];
-		ISLAND_LOADING_IS(LOW)
-		{
-			CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
-			CStreaming::RemoveUnusedBuildings(CGame::currLevel);
-		}
-		CCollision::SortOutCollisionAfterLoad();
-		ISLAND_LOADING_ISNT(HIGH)
-		{
-			CStreaming::RequestIslands(CGame::currLevel);
-			CStreaming::LoadAllRequestedModels(true);
-		}
-		CTimer::Update();
-		return 0;
-	}
+		return LoadCollision();
 	case COMMAND_GET_BODY_CAST_HEALTH:
 		ScriptParams[0] = CObject::nBodyCastHealth;
 		StoreParameters(&m_nIp, 1);
