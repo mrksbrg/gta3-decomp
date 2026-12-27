@@ -219,6 +219,53 @@ ReactToDeadPed(CCivilianPed *civilian)
 	}
 }
 
+static void
+ReactToOtherThreat(CCivilianPed *civilian)
+{
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	bool youShouldRunEventually = false;
+	bool dontGoToPhone = false;
+#endif
+	if (civilian->m_threatEntity && civilian->m_threatEntity->IsPed()) {
+		CPed *threatPed = (CPed*)civilian->m_threatEntity;
+		if (civilian->m_pedStats->m_fear <= 100 - threatPed->m_pedStats->m_temper && threatPed->m_nPedType != PEDTYPE_COP) {
+			if (threatPed->GetWeapon(civilian->m_currentWeapon).IsTypeMelee() || !civilian->GetWeapon()->IsTypeMelee()) {
+				if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0) {
+					if (civilian->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || civilian->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+						dontGoToPhone = true;
+#endif
+						civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000);
+					}
+				} else {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+					dontGoToPhone = true;
+#endif
+					civilian->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, civilian->m_threatEntity);
+				}
+			}
+		} else {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+			youShouldRunEventually = true;
+#else
+			civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000, true);
+#endif
+		}
+	}
+
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	if (!dontGoToPhone) {
+		int32 eventId = civilian->CheckForPlayerCrimes(nil);
+		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness;
+
+		if ((!eligibleToReport || !civilian->RunToReportCrime(crime)) && youShouldRunEventually) {
+			civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000, true);
+		}
+	}
+#endif
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
@@ -238,48 +285,7 @@ CCivilianPed::CivilianAI(void)
 	} else if (closestThreatFlag == PED_FLAG_EXPLOSION) {
 		ReactToExplosion(this);
 	} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		bool youShouldRunEventually = false;
-		bool dontGoToPhone = false;
-#endif
-		if (m_threatEntity && m_threatEntity->IsPed()) {
-			CPed *threatPed = (CPed*)m_threatEntity;
-			if (m_pedStats->m_fear <= 100 - threatPed->m_pedStats->m_temper && threatPed->m_nPedType != PEDTYPE_COP) {
-				if (threatPed->GetWeapon(m_currentWeapon).IsTypeMelee() || !GetWeapon()->IsTypeMelee()) {
-					if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0) {
-						if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-							dontGoToPhone = true;
-#endif
-							SetFindPathAndFlee(m_threatEntity, 10000);
-						}
-					} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-						dontGoToPhone = true;
-#endif
-						SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-					}
-				}
-			} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-				youShouldRunEventually = true;
-#else
-				SetFindPathAndFlee(m_threatEntity, 10000, true);
-#endif
-			}
-		}
-
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		if (!dontGoToPhone) {
-			int32 eventId = CheckForPlayerCrimes(nil);
-			eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-			bool eligibleToReport = crime != CRIME_NONE && m_pedStats->m_fear <= m_pedStats->m_lawfulness;
-
-			if ((!eligibleToReport || !RunToReportCrime(crime)) && youShouldRunEventually) {
-				SetFindPathAndFlee(m_threatEntity, 10000, true);
-			}
-		}
-#endif
+		ReactToOtherThreat(this);
 	}
 }
 
