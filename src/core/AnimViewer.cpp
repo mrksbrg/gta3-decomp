@@ -413,6 +413,12 @@ SetUpAnimGroup(CBaseModelInfo *modelInfo, int animId, AssocGroupId &animGroup, b
 	}
 }
 
+static void
+ChooseLaterAnim(int &animId)
+{
+	animId = (animId == (ANIM_STD_NUM - 1) ? 0 : animId + 1);
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -471,7 +477,7 @@ CAnimViewer::Update(void)
 				ShowMessage(gString);
 
 			} else if (pad->GetDPadDownJustDown()) {
-				animId = (animId == (ANIM_STD_NUM - 1) ? 0 : animId + 1);
+				ChooseLaterAnim(animId);
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
 
 				sprintf(gString, "Current anim: %d", animId);
