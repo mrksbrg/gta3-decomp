@@ -82,6 +82,23 @@ IsPlayerInBoat(void)
 	return FindPlayerVehicle() && FindPlayerVehicle()->IsBoat();
 }
 
+static bool
+HasLostPlayer(CCamera *camera, float maxDist)
+{
+	CVector fwd;
+
+	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camera->m_vecFixedModeSource, true, false, false, false, false, false, false))
+		return true;
+
+	fwd = FindPlayerCoors() - camera->m_vecFixedModeSource;
+	fwd.z = 0.0f;
+
+	// too far and driving away from cam
+	if(IsDrivingAway(fwd, maxDist))
+		return true;
+	return false;
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -135,31 +152,13 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 			return true;
 		return false;
 	case OBBE_3:
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
-			return true;
-
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
-
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 28.0f))
-			return true;
-		return false;
+		return HasLostPlayer(this, 28.0f);
 	case OBBE_1STPERSON:
 		return CTimer::GetTimeInMilliseconds() > t+3000;
 	case OBBE_5:
 		if(IsPlayerInBoat())
 			return true;
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
-			return true;
-
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
-
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 28.0f))
-			return true;
-		return false;
+		return HasLostPlayer(this, 28.0f);
 	case OBBE_ONSTRING:
 		return CTimer::GetTimeInMilliseconds() > t+3000;
 	case OBBE_COPCAR:
@@ -176,49 +175,13 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 
 	// Ped modes
 	case OBBE_9:
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
-			return true;
-
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
-
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 20.0f))
-			return true;
-		return false;
+		return HasLostPlayer(this, 20.0f);
 	case OBBE_10:
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
-			return true;
-
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
-
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 8.0f))
-			return true;
-		return false;
+		return HasLostPlayer(this, 8.0f);
 	case OBBE_11:
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
-			return true;
-
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
-
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 25.0f))
-			return true;
-		return false;
+		return HasLostPlayer(this, 25.0f);
 	case OBBE_12:
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
-			return true;
-
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
-
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 8.0f))
-			return true;
-		return false;
+		return HasLostPlayer(this, 8.0f);
 	case OBBE_13:
 		return CTimer::GetTimeInMilliseconds() > t+5000;
 	default:
