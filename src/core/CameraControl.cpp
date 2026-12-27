@@ -106,6 +106,24 @@ ChooseModeWhenAimingAtTarget(CCamera *cam, int16 &ReqMode, bool &PlaceForFixedWh
 	}
 }
 
+static void
+ChooseModeOfArrestedPlayer(CCamera *cam, int16 &ReqMode)
+{
+	// Process arrested player
+	static int ThePickedArrestMode;
+	static int LastPedState;
+	bool startArrestCam = false;
+
+	CheckArrestOfPlayer(cam, LastPedState, startArrestCam);
+	LastPedState = PLAYER->GetPedState();
+	if(startArrestCam){
+		StartArrestCam(cam, ReqMode);
+	}
+	ThePickedArrestMode = ReqMode;
+	if(PLAYER->GetPedState() == PED_ARRESTED)
+		ReqMode = ThePickedArrestMode;	// this is rather useless...
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -264,19 +282,7 @@ CCamera::CamControl(void)
 		ReqMode = DebugCamMode;
 
 
-	// Process arrested player
-	static int ThePickedArrestMode;
-	static int LastPedState;
-	bool startArrestCam = false;
-
-	CheckArrestOfPlayer(this, LastPedState, startArrestCam);
-	LastPedState = PLAYER->GetPedState();
-	if(startArrestCam){
-		StartArrestCam(this, ReqMode);
-	}
-	ThePickedArrestMode = ReqMode;
-	if(PLAYER->GetPedState() == PED_ARRESTED)
-		ReqMode = ThePickedArrestMode;	// this is rather useless...
+	ChooseModeOfArrestedPlayer(this, ReqMode);
 
 	// Process dead player
 	if(PLAYER->GetPedState() == PED_DEAD){
