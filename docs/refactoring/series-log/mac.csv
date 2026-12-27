@@ -237,4 +237,4 @@ mac-235,src/entities/PhysicalSectorList.cpp,function CPhysical::ProcessCollision
 mac-236,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments,2026-12-27 15:29,da7f57b881,8.81,3,2026-12-27 15:34,48e86801a3,8.81,undone
 mac-237,src/renderer/ShadowsCast.cpp,smell Excess Number of Function Arguments,2026-12-27 15:34,08f0d6dd4b,8.51,5,2026-12-27 15:39,456294900f,8.51,undone
 mac-238,src/core/WorldFindInRangeSectors.cpp,smell Excess Number of Function Arguments,2026-12-27 15:40,a2f0b4f50d,9.09,2,2026-12-27 15:46,feb260751e,9.38,kept
-mac-239,src/core/WorldFindInCubeSectors.cpp,smell Excess Number of Function Arguments,2026-12-27 15:46,117045c9c7,9.38,,,,,open
+mac-239,src/core/WorldFindInCubeSectors.cpp,smell Excess Number of Function Arguments,2026-12-27 15:46,117045c9c7,9.38,2,2026-12-27 15:50,98edff4784,9.38,undone
