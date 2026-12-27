@@ -3459,3 +3459,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs
 2026-12-27,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; ShowM16Shot is new
 2026-12-27,,E,CPhoneInfo::Load,src/control/Phones.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,C,CGarage::Update,src/control/Garages.cpp src/control/Garages.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Garages.cpp: CGarage::Update differs
+2026-12-27,,C,CGarage::Update,src/control/Garages.cpp src/control/Garages.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Garages.cpp: CGarage::Update differs
