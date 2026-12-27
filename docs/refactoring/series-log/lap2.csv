@@ -784,4 +784,4 @@ lap2-782,src/control/ReplayStart.cpp,smell Overall Code Complexity,2026-12-27 09
 lap2-783,src/core/CameraObbeTime.cpp,smell Overall Code Complexity,2026-12-27 09:34,1e7dc716fe,8.84,2,2026-12-27 09:34,ef923db5a1,9.44,kept
 lap2-784,src/vehicles/CarLights.cpp,smell Overall Code Complexity,2026-12-27 09:35,e86c4f8edc,8.95,2,2026-12-27 09:36,c0cbedddee,9.53,kept
 lap2-785,src/vehicles/CarHeadlights.cpp,smell Overall Code Complexity,2026-12-27 09:37,e1ed82f5dd,8.88,4,2026-12-27 09:39,5527c2e0b2,9.48,kept
-lap2-786,src/core/StreamingLoad.cpp,smell Overall Code Complexity,2026-12-27 09:39,b3bb48f45d,8.81,,,,,open
+lap2-786,src/core/StreamingLoad.cpp,smell Overall Code Complexity,2026-12-27 09:39,b3bb48f45d,8.81,2,2026-12-27 09:40,7d4892539c,9.38,kept
