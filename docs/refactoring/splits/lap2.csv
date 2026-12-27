@@ -208,3 +208,5 @@ src/peds/PedInjury.cpp,src/peds/PedDamage.cpp,6b7e712ed0
 src/peds/PedInjury.h,src/peds/PedDamage.cpp,6b7e712ed0
 src/vehicles/CarBodywork.cpp,src/vehicles/CarHit.cpp,bacad05017
 src/vehicles/CarBodywork.h,src/vehicles/CarHit.cpp,bacad05017
+src/objects/ParticleObjectSplash.cpp,src/objects/ParticleObjectUpdate.cpp,5f142b4352
+src/objects/ParticleObjectSplash.h,src/objects/ParticleObjectUpdate.cpp,5f142b4352

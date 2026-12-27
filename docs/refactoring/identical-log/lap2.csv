@@ -3605,3 +3605,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,MoveRwCamera,src/core/CameraProcess.cpp src/core/CameraProcessSteps.cpp src/core/CameraProcessSteps.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,DieOnFoot,src/peds/PedDamage.cpp src/peds/PedInjury.cpp src/peds/PedInjury.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,DamageBodywork,src/vehicles/CarBodywork.cpp src/vehicles/CarBodywork.h src/vehicles/CarHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,EmitCarSplash,src/objects/ParticleObjectSplash.cpp src/objects/ParticleObjectSplash.h src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
