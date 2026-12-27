@@ -248,6 +248,32 @@ int8 CRunningScript::SwapNearestBuildingModel()
 	return 0;
 }
 
+int8 CRunningScript::RemoveParticleEffectsInArea()
+{
+	CollectParameters(&m_nIp, 6);
+	float x1 = *(float*)&ScriptParams[0];
+	float y1 = *(float*)&ScriptParams[1];
+	float z1 = *(float*)&ScriptParams[2];
+	float x2 = *(float*)&ScriptParams[3];
+	float y2 = *(float*)&ScriptParams[4];
+	float z2 = *(float*)&ScriptParams[5];
+	CParticleObject* tmp = CParticleObject::pCloseListHead;
+	while (tmp) {
+		CParticleObject* next = tmp->m_pNext;
+		if (tmp->IsWithinArea(x1, y1, z1, x2, y2, z2))
+			tmp->RemoveObject();
+		tmp = next;
+	}
+	tmp = CParticleObject::pFarListHead;
+	while (tmp) {
+		CParticleObject* next = tmp->m_pNext;
+		if (tmp->IsWithinArea(x1, y1, z1, x2, y2, z2))
+			tmp->RemoveObject();
+		tmp = next;
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -580,30 +606,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		CRubbish::SetVisibility(ScriptParams[0] != 0);;
 		return 0;
 	case COMMAND_REMOVE_PARTICLE_EFFECTS_IN_AREA:
-	{
-		CollectParameters(&m_nIp, 6);
-		float x1 = *(float*)&ScriptParams[0];
-		float y1 = *(float*)&ScriptParams[1];
-		float z1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
-		float z2 = *(float*)&ScriptParams[5];
-		CParticleObject* tmp = CParticleObject::pCloseListHead;
-		while (tmp) {
-			CParticleObject* next = tmp->m_pNext;
-			if (tmp->IsWithinArea(x1, y1, z1, x2, y2, z2))
-				tmp->RemoveObject();
-			tmp = next;
-		}
-		tmp = CParticleObject::pFarListHead;
-		while (tmp) {
-			CParticleObject* next = tmp->m_pNext;
-			if (tmp->IsWithinArea(x1, y1, z1, x2, y2, z2))
-				tmp->RemoveObject();
-			tmp = next;
-		}
-		return 0;
-	}
+		return RemoveParticleEffectsInArea();
 	case COMMAND_SWITCH_STREAMING:
 		CollectParameters(&m_nIp, 1);
 		CStreaming::ms_disableStreaming = ScriptParams[0] == 0;
