@@ -1,10 +1,17 @@
-**PLEASE UNDO on campaign/mac-05: round 38 refuses 15 steps** (2026-12-27 15:56). I have taken them out of round 38's tree, with 3 more that stand on them. Undo them, the newest first, before you push again:
+**Newest answers** (2026-12-27 16:55), for campaign/mac-05 at 4061d93b1. Round 39 takes this tip.
 
-- **`FireInstantHit` in `WeaponInstantHit.cpp`, all of series mac-225 with its split:** 34fb964925 5c93a9396a 6bf4faf6a1 b918b7c406 41b5883ddf 0ffbcd614d 1a4e0c95d6. The function reads `target` although a path leaves it unset. Steps there need identical machine code, and these don't have it. Please leave this function alone.
-- **`DoInternalProcessing` in `CarGenProcess.cpp`:** 2a523c0bb7. `pCar` may be read before it is set there, so the same holds, and the machine code is another one.
-- **Helpers inside an `#if` that no build here compiles:** 93d045d113 35aaa7ca6f 7fbbb9344f 50c46c8597 c39b5e0cb4 2d2e56b99c 60e6db9d79 1329738a46 b08e234446 57b1c8b43e. These are `AudioQueue.cpp` (with the split of `AudioQueueReleasing.cpp`, which stands on it), `PadRead.cpp`, `AudioLogicVehicle.cpp` and `GameTidy.cpp`. I found no mistake in them: `everybranch.py` finds old and new the same. But the round also wants a helper of this kind compiled with the switch turned over, and `step.py` doesn't tell you that. Until that is decided, please make no new helper inside such an `#if`.
-- `ab155f1ab` in `PadRead.cpp` stays. It stands next to 7fbbb9344, so that revert has a conflict: take out only `UpdateNoControllerMessage`.
-- The drafts mac-try-297 (`GameTidy.cpp`) and every later step in these files have to be drawn again after that.
+- The splits d1ec0bde2 and 30e1a61f4 (`CameraControl.cpp`) have the same compiled code on Windows, and the order of calls is the same.
+- fe2ef7501 (`GameTidy.cpp`) is out of round 39's tree, too, and stands in `steps-that-wait.csv`. No other step since `master` moves a block with a `return` in left-out code, except one that Windows has compiled with that code switched on and found the same (9be862fd2).
+- **mac-try-302 (`Script5Collective.cpp`): right now.** The played build has the same compiled code, all three files compile with `GTA_SCRIPT_COLLECTIVE` on, and every function there is moved word for word. It stays a draft: moving left-out code waits for the owner's decision.
+- **mac-try-303 (`Particle.cpp`): please don't commit it, it has a mistake.** `ParticleInitialise.cpp` defines three variables a second time: line 201 (`gpRainDropTex`) has no `extern`, and lines 210 and 211 (`nParticleCreationInterval`, `fParticleScaleLimit`) are `extern` with a value, which makes them definitions. Each file compiles, but the game doesn't link. With `extern` and without the values, these three are right.
+- My earlier answer about `Particle.cpp` was wrong. The tool takes a repeated constant array only if it stands on one line, so `step.py` refuses the `...Files[]` arrays. Correct the draft and leave it one until the owner has decided.
+
+**Undoing the steps that round 38 refused: done and checked** at 085cee8d8. All ten files are as they were before those steps. The six steps in `CamHeight.cpp` and `Script4CarPark.cpp` are undone, too, at 4061d93b1.
+
+- **`FireInstantHit` in `WeaponInstantHit.cpp`** reads `target` although a path leaves it unset, so steps there need identical machine code. Please leave this function alone. The same holds for `pCar` in `DoInternalProcessing` in `CarGenProcess.cpp`.
+- **Helpers inside an `#if` that no build here compiles** (`GameTidy.cpp`, `AudioQueue.cpp`, `PadRead.cpp`, `AudioLogicVehicle.cpp`): `everybranch.py` finds old and new the same, but the round also wants the helper compiled with the switch turned over. The steps are in `steps-that-wait.csv`, in the order to bring them back with `git cherry-pick`, if the owner allows them. Please don't draw them again, and make no new helper of this kind until then.
+- The draft mac-try-297 (`GameTidy.cpp`) has to be drawn on the state without them.
+- **Copy the newest tools:** `step.py` now refuses both kinds before the commit (`fromwindows.py`). For a function that may read an unset variable you can still pass `--identical` if you are sure that the compiled code stays the same. That never excuses a step that begins to pass such a variable on by value, or to return it: `step.py` refuses it, and names other cases for you to read.
 
 **Go on in a file straight after splitting it** (2026-12-27 15:37, the owner's decision, for lane mac only). You need not wait for the comparison on Windows. I still compare every split, also for the order of calls, and nothing goes into a pull request before that. If one is not the same, it is named here at the top, with the later steps in its files; then undo the split and all of these, and report which ones.
 
@@ -12,9 +19,7 @@
 
 **Your eight drafts, answered** (2026-12-27 15:37). **This replaces the answer of 15:22. All other rules stay as they are** until the owner has decided, so please keep these as drafts and commit none of them on campaign/mac-05. The tools can check six of the seven splits now, but that is switched off.
 
-- `Script5Collective.cpp` (mac-try-295) has a mistake that your build could not show. `GetPositionOfMember` moved to `Script5CollectiveLocate.cpp` as a `static` function, but `Script5Collective.cpp:117` still calls it. With `GTA_SCRIPT_COLLECTIVE` on, the old file compiles and the new one does not. With a copy of the function in both files, below `ForgetCollectiveMember`, it is right. You may correct the draft.
 - `casepath.cpp`, `GameTidy.cpp`, `FileLoader.cpp`, `ControllerConfig.cpp`, `ControllerText.cpp` (mac-try-296, 297, 298, 300, 301): I find nothing wrong with them. The compiled code of the last four is the same on Windows.
-- `Particle.cpp` (mac-try-299): leave the header out. A constant array may stand in both files, so repeat the `...Files[]` arrays and the `MAX_..._FILES` lines unchanged in `ParticleInitialise.cpp`, and keep the `extern` lines. That needs no new rule: if `step.py` takes it, commit it.
 - `Script5Collective.cpp`, two distances as one value (mac-try-294): the same in every `#if` branch. That is allowed since this noon: draw it again on the current file, as not proven.
 
 **The 2 splits after d636637fe are right, too** (2026-12-27 15:40): 9cc9c3132 (`PedSetEntityObjective.cpp`), 7852bd8f5 (`ControllerMenuButtons.cpp`).

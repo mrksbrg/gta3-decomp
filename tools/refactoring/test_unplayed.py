@@ -87,7 +87,7 @@ class InARound(unittest.TestCase):
                 mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(identical, "check_commits", lambda cc, cs: [(x, "differs") for x in cs if differ]), \
                 mock.patch.object(gate, "other_proofs", lambda cs: {x: None for x in cs}), mock.patch.object(unproven, "found", lambda x: ""), \
                 mock.patch.object(unproven, "refused", lambda x: judged), mock.patch.object(unplayed, "of_commit", lambda x: left), mock.patch.object(gate.splits, "recheck", lambda x: ""), \
-                mock.patch.object(gate.splits, "new_header", lambda x: False), mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate, "one_line", lambda x: "c a step"), mock.patch.object(gate, "note", lambda *a: noted.append(a[3])):
+                mock.patch.object(gate.splits, "new_header", lambda x: False), mock.patch.object(gate.unset, "of_commit", lambda c: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate, "one_line", lambda x: "c a step"), mock.patch.object(gate, "note", lambda *a: noted.append(a[3])):
             return [w for _, w in gate.check_texts("mac", [c])], noted
 
     def test_it(self):

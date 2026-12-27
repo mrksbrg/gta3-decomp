@@ -6063,7 +6063,7 @@ class WholeCaseInARound(unittest.TestCase):
         import gate
         with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda c: message), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
-                mock.patch.object(gate.callorder, "of_commits", lambda cs: []):
+                mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate.unset, "of_commit", lambda x: ""):
             return gate.check_texts("win", ["c" * 40])
 
     def go(self, message, case="", back="", calls=((), ())):
@@ -6073,10 +6073,21 @@ class WholeCaseInARound(unittest.TestCase):
                 mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
                 mock.patch.object(gate.drawn, "problems", lambda *a: []), mock.patch.object(gate.callorder, "of_commit", lambda c: calls), \
-                mock.patch.multiple(gate, without_names=lambda c: None, on_both_sides=lambda c: None), \
+                mock.patch.multiple(gate, without_names=lambda c: None, on_both_sides=lambda c: None), mock.patch.object(gate.unset, "of_commit", lambda x: ""), \
                 mock.patch.object(gate.cases, "check", fail(gate.cases.Refused(case)) if case else lambda *a: "ok"), \
                 mock.patch.object(gate.putback, "check", fail(gate.identical.Refused(back)) if back else lambda *a: "ok"):
             return [w for _, w in gate.check_texts("win", ["c" * 40])]
+
+    def test_an_unset_variable_that_is_passed_on_is_refused_with_identical_code_too(self):
+        import gate
+        c = "c" * 40
+        with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda x: "x\n\nRecipe: E\nEvidence: identical code, pending\n"), \
+                mock.patch.object(gate.identical, "check_commits", lambda cc, cs: []), mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), \
+                mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
+                mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), mock.patch.object(gate, "note", lambda *a: None), mock.patch.object(gate, "one_line", lambda x: "c x"), \
+                mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate.unset, "of_commit", lambda x: "`door` may be unset"):
+            self.assertEqual([w for _, w in gate.check_texts("win", [c])],
+                             ["it passes on a variable that may be unset, which identical code does not excuse: `door` may be unset"])
 
     def test_every_split_is_compared(self):
         """also one whose lane did not say that its comparison is pending"""
@@ -6097,7 +6108,7 @@ class WholeCaseInARound(unittest.TestCase):
                 mock.patch.object(gate.guard, "git", git), mock.patch.object(gate.members, "of", lambda *a: []), mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), \
                 mock.patch.object(gate, "other_proofs", lambda cs: {x: None for x in cs}), mock.patch.object(gate, "each_alone", lambda f, cs: {}), \
                 mock.patch.object(gate, "by_lines", lambda x: "fine"), mock.patch.object(gate.unproven, "found", lambda x: ""), \
-                mock.patch.object(gate.splits, "recheck", lambda x: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: []):
+                mock.patch.object(gate.splits, "recheck", lambda x: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate.unset, "of_commit", lambda x: ""):
             bad = dict(gate.check_texts("mac", [a, b, c, d]))
         self.assertEqual([a], asked)
         self.assertEqual([a], list(bad))
@@ -6114,7 +6125,7 @@ class WholeCaseInARound(unittest.TestCase):
                     mock.patch.object(gate, "note", lambda *a: None), mock.patch.object(gate.identical, "message", lambda c: "x\n\nRecipe: %s\nEvidence: identical code, pending\n" % recipe), \
                     mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
                     mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
-                    mock.patch.object(gate.splits, "recheck", lambda c: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: [(c, (["F, line 3"], [])) for c in cs]):
+                    mock.patch.object(gate.splits, "recheck", lambda c: ""), mock.patch.object(gate.unset, "of_commit", lambda x: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: [(c, (["F, line 3"], [])) for c in cs]):
                 self.assertEqual(seen, any("in another order" in w for _, w in gate.check_texts("win", ["c" * 40])), recipe)
 
     def test_it(self):
@@ -6804,12 +6815,12 @@ CPed::Strike(CVector &node)
             for name in ("ShowSiren", "CAutomobile::PreRender"):
                 self.assertFalse(self.lines(new, function=name), what)
         import unset
-        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender"}):
+        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender": "r1"}):
             self.assertFalse(self.lines(here("Smoke", "Fog")))
 
     def test_never_for_those_known_to_be_unset(self):
         import unset
-        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender"}):
+        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender": "r1"}):
             self.assertFalse(self.go(self.step()))
 
     def test_a_member_function_in_another_file(self):

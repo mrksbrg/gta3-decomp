@@ -69,6 +69,7 @@ import dead  # noqa: E402
 import everybranch  # noqa: E402
 import drawn  # noqa: E402
 import everyswitch  # noqa: E402
+import fromwindows  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import leftout  # noqa: E402
@@ -408,6 +409,18 @@ def main():
         for flag, f, _, errors in odd[:4]:
             print("  READ IT YOURSELF: %s did not compile with %s before either, but line %d has another error now: %s" % (
                 (os.path.basename(f), everyswitch.describe(flag)) + errors[0]))
+
+    if not machine.WINDOWS and not block:
+        only_same, never, look = fromwindows.refused(files, recipe=a.recipe)
+        print("".join("  READ IT YOURSELF: %s\n" % x for x in look[:5]), end="")
+        if never or only_same and not a.identical:
+            say("windows", "FAIL: a round on Windows would refuse this step (fromwindows.py)")
+            print("\n".join("  " + x for x in (never + only_same)[:8]))
+            if not never:
+                print("  only if you are sure that the compiled code stays the same: --identical. If it doesn't, the round undoes the step")
+            return 1
+        if only_same:
+            say("windows", "WARNING: this step rests on identical code alone, a round undoes it otherwise: %s" % "; ".join(only_same[:3]))
 
     evidence, proven, back, same_code = shared.EVIDENCE + together if together else "", False, "", False
     needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
