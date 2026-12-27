@@ -246,6 +246,16 @@ CanDeleteObject(CEntity *e)
 		e->m_rwObject && CStreaming::ms_aInfoForModel[e->GetModelIndex()].m_next;
 }
 
+static bool
+FreesEnoughMemory(CEntity *e, size_t mem)
+{
+	e->DeleteRwObject();
+	if(CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() != 0)
+		return false;
+	CStreaming::RemoveModel(e->GetModelIndex());
+	return CStreaming::ms_memoryUsed < mem;
+}
+
 bool
 CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
 {
@@ -256,11 +266,7 @@ CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
 		e = (CEntity*)node->item;
 		if(!CanDeleteObject(e))
 			continue;
-		e->DeleteRwObject();
-		if(CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() != 0)
-			continue;
-		RemoveModel(e->GetModelIndex());
-		if(ms_memoryUsed < mem)
+		if(FreesEnoughMemory(e, mem))
 			return true;
 	}
 	return false;
@@ -283,11 +289,7 @@ CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, size_t mem)
 		e = (CEntity*)node->item;
 		if(!CanDeleteHiddenObject(e))
 			continue;
-		e->DeleteRwObject();
-		if(CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() != 0)
-			continue;
-		RemoveModel(e->GetModelIndex());
-		if(ms_memoryUsed < mem)
+		if(FreesEnoughMemory(e, mem))
 			return true;
 	}
 	return false;
