@@ -99,19 +99,6 @@ StartTransitionToNewTarget(CCamera *cam, int16 ReqMode)
 	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
 }
 
-#ifdef PS2_CAM_TRANSITION
-static void
-StopFinishedTransition(CCamera *cam)
-{
-	if(cam->m_uiTransitionState != 0)
-		if(CTimer::GetTimeInMilliseconds() > cam->m_uiTransitionDuration+cam->m_uiTimeTransitionStart){
-			cam->m_uiTransitionState = 0;
-			cam->m_vecDoingSpecialInterPolation = false;
-			cam->m_bWaitForInterpolToFinish = false;
-		}
-}
-#endif
-
 static void
 ChooseModeForWeapon(CCamera *cam, int16 &ReqMode, bool stairs, bool &PlaceForFixedWhenSniperFound)
 {
@@ -186,7 +173,12 @@ CCamera::CamControl(void)
 
 #ifdef PS2_CAM_TRANSITION
 	// Stop transition when it's done
-	StopFinishedTransition(this);
+	if(m_uiTransitionState != 0)
+		if(CTimer::GetTimeInMilliseconds() > m_uiTransitionDuration+m_uiTimeTransitionStart){
+			m_uiTransitionState = 0;
+			m_vecDoingSpecialInterPolation = false;
+			m_bWaitForInterpolToFinish = false;
+		}
 #endif
 
 	UpdateCullZoneCheck(this);
