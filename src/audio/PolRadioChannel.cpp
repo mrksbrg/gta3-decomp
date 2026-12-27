@@ -210,6 +210,12 @@ IsMissionAudioWaiting(bool8 bChannelOpen)
 	return g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && !bChannelOpen;
 }
 
+static bool
+IsReadyForNextMessage(cAudioManager *manager)
+{
+	return IsPoliceRadioSilent() && manager->m_sPoliceRadioQueue.m_nSamplesInQueue != 0;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -274,7 +280,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 		}
 	}
 	if (bChannelOpen) DoPoliceRadioCrackle();
-	if (IsPoliceRadioSilent() && m_sPoliceRadioQueue.m_nSamplesInQueue != 0) {
+	if (IsReadyForNextMessage(this)) {
 		sample = m_sPoliceRadioQueue.Remove();
 		if (wantedLevel == 0) {
 			CloseChannelAfterNoise(sample, bChannelOpen, processed);
