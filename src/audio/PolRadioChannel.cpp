@@ -176,6 +176,15 @@ PlayPoliceMessage(cAudioManager *manager, uint32 sample, bool8 &bChannelOpen, ui
 	SampleManager.StartChannel(CHANNEL_POLICE_RADIO);
 }
 
+static void
+FinishMissionAudio(uint8 &bMissionAudioPhysicalPlayingStatus, int &cWait)
+{
+	bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_FINISHED;
+	g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
+	g_nMissionAudioSfx = TOTAL_AUDIO_SAMPLES;
+	cWait = 30;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -236,10 +245,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 #endif
 					DoPoliceRadioCrackle();
 				} else {
-					bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_FINISHED;
-					g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
-					g_nMissionAudioSfx = TOTAL_AUDIO_SAMPLES;
-					cWait = 30;
+					FinishMissionAudio(bMissionAudioPhysicalPlayingStatus, cWait);
 				}
 				return;
 			}
