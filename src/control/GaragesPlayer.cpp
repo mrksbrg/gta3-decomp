@@ -268,31 +268,37 @@ ExplainBomb(CGarage *garage)
 	}
 }
 
+static void
+TakeCarForBomb(CGarage *garage)
+{
+	if (garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyOtherCarTouchingGarage(FindPlayerVehicle())) {
+#ifdef FIX_BUGS // FindPlayerVehicle() can never be NULL here because IsStaticPlayerCarEntirelyInside() is true, and there is no IsCar() check
+		if (FindPlayerVehicle()->IsCar() && ((CAutomobile*)FindPlayerVehicle())->m_bombType) {
+#else
+		if (!FindPlayerVehicle() || ((CAutomobile*)FindPlayerVehicle())->m_bombType) {
+#endif
+			CGarages::TriggerMessage("GA_5", -1, 4000, -1); //"Your car is already fitted with a bomb"
+			garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
+			DMAudio.PlayFrontEndSound(SOUND_GARAGE_BOMB_ALREADY_SET, 1);
+			return;
+		}
+		if (!CGarages::BombsAreFree && CWorld::Players[CWorld::PlayerInFocus].m_nMoney < BOMB_PRICE) {
+			CGarages::TriggerMessage("GA_4", -1, 4000, -1); // "Car bombs are $1000 each" - weird that the price is hardcoded in message
+			garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
+			DMAudio.PlayFrontEndSound(SOUND_GARAGE_NO_MONEY, 1);
+			return;
+		}
+		garage->m_eGarageState = GS_CLOSING;
+		CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
+		FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
+	}
+}
+
 void CGarage::UpdateBombShop()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
-		if (IsStaticPlayerCarEntirelyInside() && !IsAnyOtherCarTouchingGarage(FindPlayerVehicle())) {
-#ifdef FIX_BUGS // FindPlayerVehicle() can never be NULL here because IsStaticPlayerCarEntirelyInside() is true, and there is no IsCar() check
-			if (FindPlayerVehicle()->IsCar() && ((CAutomobile*)FindPlayerVehicle())->m_bombType) {
-#else
-			if (!FindPlayerVehicle() || ((CAutomobile*)FindPlayerVehicle())->m_bombType) {
-#endif
-				CGarages::TriggerMessage("GA_5", -1, 4000, -1); //"Your car is already fitted with a bomb"
-				m_eGarageState = GS_OPENEDCONTAINSCAR;
-				DMAudio.PlayFrontEndSound(SOUND_GARAGE_BOMB_ALREADY_SET, 1);
-				break;
-			}
-			if (!CGarages::BombsAreFree && CWorld::Players[CWorld::PlayerInFocus].m_nMoney < BOMB_PRICE) {
-				CGarages::TriggerMessage("GA_4", -1, 4000, -1); // "Car bombs are $1000 each" - weird that the price is hardcoded in message
-				m_eGarageState = GS_OPENEDCONTAINSCAR;
-				DMAudio.PlayFrontEndSound(SOUND_GARAGE_NO_MONEY, 1);
-				break;
-			}
-			m_eGarageState = GS_CLOSING;
-			CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
-			FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
-			}
+		TakeCarForBomb(this);
 		break;
 	case GS_CLOSING:
 		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
