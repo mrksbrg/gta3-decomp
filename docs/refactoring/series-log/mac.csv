@@ -190,3 +190,4 @@ mac-188,src/renderer/ShadowsEntity.cpp,smell Excess Number of Function Arguments
 mac-189,src/vehicles/CarUpdate.cpp,cases CAutomobile::ProcessControl,2026-12-27 04:33,756496bf91,4.9,2,2026-12-27 04:36,a975b36af8,4.96 9.53,kept
 mac-190,src/control/Script4Commands900.cpp,cases CRunningScript::ProcessCommands900To999,2026-12-27 04:41,f02af39e49,5.13,19,2026-12-27 05:13,4230af39e3,7.44 6.6,kept
 mac-191,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1100To1199,2026-12-27 05:14,9e5718a100,4.26,0,2026-12-27 05:14,2df743baed,4.26,undone
+mac-192,src/control/ScriptCommands200.cpp,cases CRunningScript::ProcessCommands200To299,2026-12-27 05:14,516f0f8dbf,6.87,,,,,open
