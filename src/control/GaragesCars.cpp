@@ -33,6 +33,17 @@ extern int32 hGarages;
 // Collect cars stuff
 #define MAX_SPEED_TO_SHOW_COLLECTED_MESSAGE (0.03f)
 
+static void
+RaiseDoor(CGarage *garage)
+{
+	garage->m_fDoorPos = Min(garage->m_fDoorHeight, garage->m_fDoorPos + (garage->m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+	if (garage->m_fDoorPos == garage->m_fDoorHeight) {
+		garage->m_eGarageState = GS_OPENED;
+		DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
+	}
+	garage->UpdateDoorsHeight();
+}
+
 void CGarage::UpdateMissionGarage()
 {
 	switch (m_eGarageState) {
@@ -82,12 +93,7 @@ void CGarage::UpdateMissionGarage()
 		}
 		break;
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		RaiseDoor(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
 	//case GS_CLOSEDCONTAINSCAR:
@@ -168,12 +174,7 @@ void CGarage::UpdateGarageForOneModel()
 			m_pTarget = FindPlayerVehicle();
 			m_pTarget->RegisterReference((CEntity**)&m_pTarget);
 		}
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		RaiseDoor(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
 	//case GS_CLOSEDCONTAINSCAR:
@@ -257,12 +258,7 @@ void CGarage::UpdateGarageForCarList()
 			m_pTarget = FindPlayerVehicle();
 			m_pTarget->RegisterReference((CEntity**)&m_pTarget);
 		}
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		RaiseDoor(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
 	//case GS_CLOSEDCONTAINSCAR:
@@ -317,12 +313,7 @@ void CGarage::UpdateGarageThatKeepsCar()
 			m_eGarageState = GS_OPENING;
 		break;
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		RaiseDoor(this);
 		break;
 	case GS_CLOSEDCONTAINSCAR:
 		if (m_eGarageType == GARAGE_MISSION_KEEPCAR && CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction)
@@ -363,12 +354,7 @@ void CGarage::UpdateGarageForMissionCar()
 			m_eGarageState = GS_OPENING;
 		break;
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		RaiseDoor(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
 	//case GS_CLOSEDCONTAINSCAR:
