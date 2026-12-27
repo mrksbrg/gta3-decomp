@@ -253,3 +253,4 @@ src/control/GaragesDistance.cpp,src/control/GaragesTest.cpp,72295eff65
 src/control/PathSearchNodes.cpp,src/control/PathSearch.cpp,73b614c5b2
 src/core/ControllerSettingOrder.cpp,src/core/ControllerConfig.cpp,ca41ba9653
 src/core/FileLoaderCollisionFile.cpp,src/core/FileLoader.cpp,adde01735a
+src/peds/PedTypeFlags.cpp,src/peds/PedType.cpp,5efb246380
