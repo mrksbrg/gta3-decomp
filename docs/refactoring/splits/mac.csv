@@ -171,3 +171,4 @@ src/core/ZoneCullEntityVisibility.cpp,src/core/ZoneCullVisibility.cpp,ec6838fb04
 src/core/FileLoaderObjectModels.cpp,src/core/FileLoaderObjects.cpp,6da1964add
 src/control/Script2CharAsPassenger.cpp,src/control/Script2Commands400Long.cpp,f8d7f3ecbb
 src/core/CamCarObscured.cpp,src/core/CamCar.cpp,a5c230d703
+src/control/GaragesDoorFind.cpp,src/control/GaragesDoors.cpp,678a2ec9f9
