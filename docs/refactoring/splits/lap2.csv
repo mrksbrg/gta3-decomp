@@ -184,3 +184,4 @@ src/core/CamProcess.cpp,src/core/Cam.cpp,5b18e27ae5
 src/core/StreamingRequest.cpp,src/core/StreamingLoad.cpp,73bf28992f
 src/audio/sampman_milesMP3List.cpp,src/audio/sampman_miles.cpp,f6c291f6de
 src/audio/sampman_milesMP3List.h,src/audio/sampman_miles.cpp,f6c291f6de
+src/audio/sampman_milesVolume.cpp,src/audio/sampman_miles.cpp,be4f95904d

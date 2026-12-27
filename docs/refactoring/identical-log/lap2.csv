@@ -3585,3 +3585,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,G,MustFileWait,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs
 2026-12-27,,P,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,StartMP3Player,src/audio/sampman_miles.cpp src/audio/sampman_milesMP3List.cpp src/audio/sampman_milesMP3List.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,cSampleManager::UpdateEffectsVolume,src/audio/sampman_miles.cpp src/audio/sampman_milesVolume.cpp,identical,19.44.35230,d06a7ceb3560,

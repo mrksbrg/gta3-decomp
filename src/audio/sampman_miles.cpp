@@ -1044,75 +1044,11 @@ cSampleManager::GetCDAudioDriveLetter(void)
 #endif
 }
 
-void
-cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuffers ?
-{
-	if ( _bSampmanInitialised )
-	{
-		for ( int32 i = 0; i < MAXCHANNELS+MAX2DCHANNELS; i++ )
-		{
-#ifdef EXTERNAL_3D_SOUND
-			if ( i < MAXCHANNELS )
-			{
-				if ( opened_samples[i] && GetChannelUsedFlag(i) )
-				{
-					if ( nChannelVolume[i] )
-					{
-						AIL_set_3D_sample_volume(opened_samples[i],
-								m_nEffectsFadeVolume * nChannelVolume[i] * m_nEffectsVolume >> 14);
-					}
-				}
-			}
-			else
-#endif
-			{
-				if ( opened_2dsamples[i - MAXCHANNELS] )
-				{
-					if ( GetChannelUsedFlag(i - MAXCHANNELS) )
-					{
-						if ( nChannelVolume[i - MAXCHANNELS] )
-						{
-							AIL_set_sample_volume(opened_2dsamples[i - MAXCHANNELS],
-									m_nEffectsFadeVolume * nChannelVolume[i - MAXCHANNELS] * m_nEffectsVolume >> 14);
-						}
-					}
-				}
-			}
-		}
-	}
-}
 
-void
-cSampleManager::SetEffectsMasterVolume(uint8 nVolume)
-{
-	m_nEffectsVolume = nVolume;
-	UpdateEffectsVolume();
-}
 
-void
-cSampleManager::SetMusicMasterVolume(uint8 nVolume)
-{
-	m_nMusicVolume = nVolume;
-}
 
-void
-cSampleManager::SetEffectsFadeVolume(uint8 nVolume)
-{
-	m_nEffectsFadeVolume = nVolume;
-	UpdateEffectsVolume();
-}
 
-void
-cSampleManager::SetMusicFadeVolume(uint8 nVolume)
-{
-	m_nMusicFadeVolume = nVolume;
-}
 
-void
-cSampleManager::SetMonoMode(bool8 nMode)
-{
-	m_nMonoMode = nMode;
-}
 
 
 
