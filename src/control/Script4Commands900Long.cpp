@@ -86,32 +86,6 @@ int8 CRunningScript::SwapNearestBuildingModel()
 	return 0;
 }
 
-int8 CRunningScript::RemoveParticleEffectsInArea()
-{
-	CollectParameters(&m_nIp, 6);
-	float x1 = *(float*)&ScriptParams[0];
-	float y1 = *(float*)&ScriptParams[1];
-	float z1 = *(float*)&ScriptParams[2];
-	float x2 = *(float*)&ScriptParams[3];
-	float y2 = *(float*)&ScriptParams[4];
-	float z2 = *(float*)&ScriptParams[5];
-	CParticleObject* tmp = CParticleObject::pCloseListHead;
-	while (tmp) {
-		CParticleObject* next = tmp->m_pNext;
-		if (tmp->IsWithinArea(x1, y1, z1, x2, y2, z2))
-			tmp->RemoveObject();
-		tmp = next;
-	}
-	tmp = CParticleObject::pFarListHead;
-	while (tmp) {
-		CParticleObject* next = tmp->m_pNext;
-		if (tmp->IsWithinArea(x1, y1, z1, x2, y2, z2))
-			tmp->RemoveObject();
-		tmp = next;
-	}
-	return 0;
-}
-
 int8 CRunningScript::SetObjectDynamic()
 {
 	CollectParameters(&m_nIp, 2);
@@ -129,27 +103,6 @@ int8 CRunningScript::SetObjectDynamic()
 			pObject->RemoveFromMovingList();
 		}
 	}
-	return 0;
-}
-
-int8 CRunningScript::AddMovingParticleEffect()
-{
-	CollectParameters(&m_nIp, 12);
-	CVector pos = *(CVector*)&ScriptParams[1];
-	PutOnGroundIfNoHeight(pos);
-	float size = Max(0.0f, *(float*)&ScriptParams[7]);
-	eParticleObjectType type = (eParticleObjectType)ScriptParams[0];
-	RwRGBA color;
-	if (type == POBJECT_SMOKE_TRAIL){
-		color.alpha = -1;
-		color.red = ScriptParams[8];
-		color.green = ScriptParams[9];
-		color.blue = ScriptParams[10];
-	}else{
-		color.alpha = color.red = color.blue = color.green = 0;
-	}
-	CVector target = *(CVector*)&ScriptParams[4];
-	CParticleObject::AddObject(type, pos, target, size, ScriptParams[11], color, 1);
 	return 0;
 }
 
@@ -174,28 +127,6 @@ int8 CRunningScript::SetCharAnimSpeed()
 	CAnimBlendAssociation* pAssoc = RpAnimBlendClumpGetFirstAssociation(pPed->GetClump());
 	if (pAssoc)
 		pAssoc->speed = *(float*)&ScriptParams[1];
-	return 0;
-}
-
-int8 CRunningScript::StoreCarCharIsInNoSave()
-{
-	CollectParameters(&m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVehicle* pVehicle = pPed->bInVehicle ? pPed->m_pMyVehicle : nil;
-	ScriptParams[0] = CPools::GetVehiclePool()->GetIndex(pVehicle);
-	StoreParameters(&m_nIp, 1);
-	return 0;
-}
-
-int8 CRunningScript::StoreCarPlayerIsInNoSave()
-{
-	CollectParameters(&m_nIp, 1);
-	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
-	CVehicle* pVehicle = pPed->bInVehicle ? pPed->m_pMyVehicle : nil;
-	ScriptParams[0] = CPools::GetVehiclePool()->GetIndex(pVehicle);
-	StoreParameters(&m_nIp, 1);
 	return 0;
 }
 
