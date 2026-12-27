@@ -334,6 +334,52 @@ FindGroundForBump(CParticle *pParticle, tParticleSystemData *psystem, const CVec
 	return true;
 }
 
+static bool
+FindGroundOfParticle(CParticle *pParticle, tParticleSystemData *psystem, CVector const &vecPos)
+{
+	if ( psystem->Flags & ZCHECK_FIRST )
+	{
+		static bool bValidGroundFound = false;
+		static CVector LastTestCoors;
+		static float LastTestGroundZ;
+		
+		if ( CanReuseLastGround(bValidGroundFound, vecPos, LastTestCoors) )
+		{
+			pParticle->m_fZGround = LastTestGroundZ;
+		}
+		else
+		{
+			bValidGroundFound = false;
+			
+			CColPoint point;
+			CEntity *entity;
+			
+			if ( !CWorld::ProcessVerticalLine(
+						pParticle->m_vecPosition + CVector(0.0f, 0.0f, 0.5f),
+						-100.0f, point, entity, true, true, false, false, true, false, nil) )
+			{
+				return false;
+			}
+			
+			if ( point.point.z >= pParticle->m_vecPosition.z )
+				return false;
+			
+			pParticle->m_fZGround = point.point.z;
+			bValidGroundFound = true;
+			LastTestCoors = vecPos;
+			LastTestGroundZ = point.point.z;
+		}
+	}
+	
+	if ( psystem->Flags & ZCHECK_BUMP )
+	{
+		if ( !FindGroundForBump(pParticle, psystem, vecPos) )
+			return false;
+	}
+	
+	return true;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -374,45 +420,8 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	AddParticleErrors(psystem, pParticle);
 	
-	if ( psystem->Flags & ZCHECK_FIRST )
-	{
-		static bool bValidGroundFound = false;
-		static CVector LastTestCoors;
-		static float LastTestGroundZ;
-		
-		if ( CanReuseLastGround(bValidGroundFound, vecPos, LastTestCoors) )
-		{
-			pParticle->m_fZGround = LastTestGroundZ;
-		}
-		else
-		{
-			bValidGroundFound = false;
-			
-			CColPoint point;
-			CEntity *entity;
-			
-			if ( !CWorld::ProcessVerticalLine(
-						pParticle->m_vecPosition + CVector(0.0f, 0.0f, 0.5f),
-						-100.0f, point, entity, true, true, false, false, true, false, nil) )
-			{
-				return nil;
-			}
-			
-			if ( point.point.z >= pParticle->m_vecPosition.z )
-				return nil;
-			
-			pParticle->m_fZGround = point.point.z;
-			bValidGroundFound = true;
-			LastTestCoors = vecPos;
-			LastTestGroundZ = point.point.z;
-		}
-	}
-	
-	if ( psystem->Flags & ZCHECK_BUMP )
-	{
-		if ( !FindGroundForBump(pParticle, psystem, vecPos) )
-			return nil;
-	}
+	if ( !FindGroundOfParticle(pParticle, psystem, vecPos) )
+		return nil;
 	
 	FinishParticle(type, pParticle, psystem, fSize);
 	
