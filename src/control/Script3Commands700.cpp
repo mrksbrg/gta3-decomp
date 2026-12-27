@@ -351,6 +351,17 @@ int8 CRunningScript::SetBoatCruiseSpeed()
 	return 0;
 }
 
+int8 CRunningScript::CreateMoneyPickup()
+{
+	CollectParameters(&m_nIp, 4);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	PutPickupAboveGroundIfNoHeight(pos);
+	CPickups::GetActualPickupIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
+	ScriptParams[0] = CPickups::GenerateNewOne(pos, MI_MONEY, PICKUP_MONEY, ScriptParams[3]);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -528,15 +539,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_CREATE_MONEY_PICKUP:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		PutPickupAboveGroundIfNoHeight(pos);
-		CPickups::GetActualPickupIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		ScriptParams[0] = CPickups::GenerateNewOne(pos, MI_MONEY, PICKUP_MONEY, ScriptParams[3]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return CreateMoneyPickup();
 	case COMMAND_SET_CHAR_ACCURACY:
 	{
 		CollectParameters(&m_nIp, 2);
