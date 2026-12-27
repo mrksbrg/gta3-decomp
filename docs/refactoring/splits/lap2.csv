@@ -219,3 +219,4 @@ src/control/ReplayStart.cpp,src/control/Replay.cpp,84252eafd4
 src/renderer/CoronaRender.cpp,src/renderer/Coronas.cpp,f6db30c513
 src/renderer/CoronaRender.h,src/renderer/Coronas.cpp,f6db30c513
 src/audio/sampman_milesPlay.cpp,src/audio/sampman_milesChannels.cpp,b25316525e
+src/audio/sampman_milesLoudness.cpp,src/audio/sampman_milesChannels.cpp,38f55fb673
