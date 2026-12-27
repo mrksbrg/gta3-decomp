@@ -218,6 +218,16 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `opcodes`: the driver writes commands into the unused end of the script space and runs them one by one, as a script would:
     nearly all commands that the missions of the other runs never reach, each round in other surroundings. The answers, the
     variables and how far the script has moved go into the world column;
+    `commands`: as `opcodes`, but the commands 500 to 599 and 800 to 899: health, looking and stopping, turning, running and
+    walking to a place, touching an object, special characters and dresses, getting people out of cars, cars and their
+    bombs, lights and fires, objects that slide and turn, garages, phones, texts, pickups and frenzies (use it with 3000
+    frames). After each command one hash for each kind of thing that it may change goes into the world column too. All but
+    one of 83 planted faults showed. This one did not, so no step may rest on it: the radius that
+    `COMMAND_SET_CHAR_OBJ_RUN_TO_AREA` hands over, which the game never uses for that order;
+    `buttons`: each frame sets the pad in 40 ways, in turn in each of the four modes of the controller and sometimes as if
+    the keyboard was used, and hashes what each question about the pad answers: every button held, just pressed and let go,
+    alone and with others, and the sticks on both sides, weaker and stronger than the cross. The pad is put back
+    afterwards. All of 58 planted faults showed;
     `voices`: each frame asks for what one kind of ped, or a special character, says to an event; the player and a ped nearby
     make the same sounds in turn. `places`: the sounds that scripts give to places, ten at a time, near and far, and every
     sound that a script plays once. Of 3,876 faults planted in lines that only these two runs reach, 942 did not show; these

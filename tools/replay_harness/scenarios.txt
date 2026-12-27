@@ -228,3 +228,9 @@ freeroam,voices,places
 # s125: boxes around and beside road nodes, explosions and grenades; the lift bridge; lock-on; friction; an order given twice.
 freeroam,armed,boxes
 # leave out: s125_seed2 s125_seed3
+# s126: commands for the health, eyes, orders and looks of people, for cars, garages, phones, texts, objects and frenzies.
+freeroam,commands
+# leave out: s126_seed2 s126_seed3
+# s127: what every question about the pad answers, in all four modes of the controller.
+freeroam,buttons
+# leave out: s127_seed2 s127_seed3

@@ -140,6 +140,9 @@ def main():
                     raise SystemExit("%s: other conditions in %s of %s" % (run, name, path))
                 if mask != "0":
                     e[1][run] = mask
+    if json.load(gzip.open(replayed.NEWER[0], "rt", encoding="utf-8"))["commit"] != commit:  # branches without this commit go on with the map there was
+        for old, kept in zip((ways.FILE,) + replayed.NEWER, (ways.BEFORE,) + replayed.BEFORE):
+            os.replace(old, kept)
     for path, data in ((ways.FILE, {"commit": commit, "files": went}),
                        (replayed.NEWER[0], {"commit": commit, "patched": a.patched, "otherwise": odd, "drawn": drawn, "runs": runs, "files": files}), (replayed.NEWER[1], {"commit": commit, "files": regions})):
         with open(path, "wb") as fh:

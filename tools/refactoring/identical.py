@@ -70,14 +70,15 @@ PENDING = TRAILER + ", pending"
 # Files that the played build compiles to nothing. They, and every file split off them, are compared with
 # these definitions instead: {file: (taken away, added, folders with headers)}. No replay runs their code, so
 # identical optimised code is the only evidence, and in the played build they have to stay empty.
-OTHER = {"src/audio/sampman_miles.cpp": (("AUDIO_OAL",), ("AUDIO_MSS",), ("vendor/milessdk/include",))}
+OTHER = {"src/audio/sampman_miles.cpp": (("AUDIO_OAL",), ("AUDIO_MSS",), ("vendor/milessdk/include",)),
+         "src/control/Script5Collective.cpp": ((), ("GTA_SCRIPT_COLLECTIVE",), ())}
+MADE = "??_"  # what the compiler makes itself for a header of the file, such as the loop that builds an array of objects
 
 
 def other_home(rel, tip=None, rows=None):
     """The file of OTHER that `rel` is or was split off from, or None."""
     import splits
-    top = rel if rel in OTHER else splits.root(rel, tip, rows)
-    return top if top in OTHER else None
+    return rel if rel in OTHER else splits.nearest(rel, OTHER, tip, rows)
 
 
 class Refused(Exception):
@@ -908,7 +909,7 @@ COPIED = "small helpers in several files, the same code and no data of their own
 
 def settings_of(homes):
     """In words, the options of these files of OTHER."""
-    return ", ".join(sorted({"%s instead of %s" % (" ".join(OTHER[h][1]), " ".join(OTHER[h][0])) for h in homes if h}))
+    return ", ".join(sorted({" ".join(OTHER[h][1]) + (" instead of %s" % " ".join(OTHER[h][0]) if OTHER[h][0] else "") for h in homes if h}))
 
 
 def with_other_options(cc, old, new, files):
@@ -922,6 +923,7 @@ def with_other_options(cc, old, new, files):
             except RuntimeError as e:
                 raise Refused("%s does not compile with %s before the step: %s" % (f, settings_of([cc.home(f)]), str(e)[-300:]))
         left = compile_text(cc, f, neutral(preprocess(cc, new, f, played=True)), pieces, played=True)
+        left = {n for n in left if not n.startswith(MADE)}
         if left:
             raise Refused("%s is no longer empty in the played build, where nothing compares it: %s"
                           % (f, ", ".join(readable(("", n)) for n in sorted(left)[:4])))
