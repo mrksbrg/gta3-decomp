@@ -220,6 +220,19 @@ CheckShortcutOrLength(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE 
 }
 
 static void
+MakeSearchPath(char *path)
+{
+	OutputDebugString("Finding MP3s...");
+	strcpy(path, _mp3DirectoryPath);
+	strcat(path, "\\MP3\\");
+	
+	strcpy(_mp3DirectoryPath, path);
+	OutputDebugString(_mp3DirectoryPath);
+	
+	strcat(path, "*");
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -238,14 +251,7 @@ _FindMP3s(void)
 		return;
 	}
 	
-	OutputDebugString("Finding MP3s...");
-	strcpy(path, _mp3DirectoryPath);
-	strcat(path, "\\MP3\\");
-	
-	strcpy(_mp3DirectoryPath, path);
-	OutputDebugString(_mp3DirectoryPath);
-	
-	strcat(path, "*");
+	MakeSearchPath(path);
 	
 	hFind = FindFirstFile(path, &fd);
 	
