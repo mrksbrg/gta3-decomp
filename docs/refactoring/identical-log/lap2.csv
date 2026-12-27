@@ -3758,3 +3758,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CDarkel::DrawMessages,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::DrawMessages differs; CDarkel::DrawMessages is new
 2026-12-27,,E,CDarkel::Update,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,P,IsFrenzyWeapon,src/control/Darkel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::RegisterKillByPlayer differs
+2026-12-27,,E,CDarkel::RegisterKillByPlayer,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,

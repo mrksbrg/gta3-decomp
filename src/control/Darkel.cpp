@@ -287,6 +287,18 @@ IsFrenzyWeapon(eWeaponType weapon, int32 frenzyWeapon)
 }
 
 void
+CDarkel::CountFrenzyKill(CPed *victim, bool headshot)
+{
+	int32 model = victim->GetModelIndex();
+	if (ModelToKill == FRENZY_ANY_PED || IsModelToKill(model)) {
+		if (!bNeedHeadShot || headshot) {
+			KillsNeeded--;
+			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_KILL, 0);
+		}
+	}
+}
+
+void
 CDarkel::RegisterKillByPlayer(CPed *victim, eWeaponType weapon, bool headshot)
 {
 #ifdef FIX_BUGS
@@ -294,13 +306,7 @@ CDarkel::RegisterKillByPlayer(CPed *victim, eWeaponType weapon, bool headshot)
 		return;
 #endif
 	if (FrenzyOnGoing() && IsFrenzyWeapon(weapon, WeaponType)) {
-		int32 model = victim->GetModelIndex();
-		if (ModelToKill == FRENZY_ANY_PED || IsModelToKill(model)) {
-			if (!bNeedHeadShot || headshot) {
-				KillsNeeded--;
-				DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_KILL, 0);
-			}
-		}
+		CountFrenzyKill(victim, headshot);
 	}
 	CStats::PeopleKilledByPlayer++;
 	RegisteredKills[victim->GetModelIndex()]++;
