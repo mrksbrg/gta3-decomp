@@ -469,6 +469,7 @@ public:
 	int8 SetCharObjKillPlayerAnyMeans();
 	int8 SetCharObjFleeCharOnFootTillSafe();
 	int8 SetCharObjFleePlayerOnFootTillSafe();
+	int8 SetCharObjFleeCharOnFootAlways();
 	int8 ProcessCommands500To599(int32);
 	int8 SetCharHealth();
 	int8 SetCharObjRunToCoord();
