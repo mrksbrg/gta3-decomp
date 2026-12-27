@@ -108,18 +108,6 @@ CheckJumpCutToMode(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 	}
 }
 
-static void
-InterpolateBetweenTopDownModes(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
-{
-	if(ReqMode == CCam::MODE_TOPDOWN){
-		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-			switchByJumpCut = false;
-	}else if(ReqMode == CCam::MODE_TOP_DOWN_PED){
-		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOPDOWN || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-			switchByJumpCut = false;
-	}
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -560,7 +548,13 @@ CCamera::CamControl(void)
 		CheckJumpCutToMode(this, ReqMode, switchByJumpCut);
 
 		// Top down modes can interpolate between each other
-		InterpolateBetweenTopDownModes(this, ReqMode, switchByJumpCut);
+		if(ReqMode == CCam::MODE_TOPDOWN){
+			if(Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED || Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
+				switchByJumpCut = false;
+		}else if(ReqMode == CCam::MODE_TOP_DOWN_PED){
+			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN || Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
+				switchByJumpCut = false;
+		}
 
 		if(IsFirstPersonOrArrestMode(ReqMode)){
 			// Going into any 1st person mode is a jump cut
