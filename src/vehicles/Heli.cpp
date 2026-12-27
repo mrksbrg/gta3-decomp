@@ -621,6 +621,38 @@ ExplodeNearWall(CHeli *heli, bool force)
 	}
 }
 
+static void
+ShootWhenInSight(CHeli *heli)
+{
+	// Shoot
+	int shootTimeout;
+	FindShootTimeout(heli, shootTimeout);
+
+	if (FindPlayerPed()->m_pWanted->IsIgnored())
+		heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
+	else {
+		// Check if line of sight is clear
+		if (CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
+			CTimer::GetPreviousTimeInMilliseconds() <= heli->m_nShootTimer + shootTimeout) {
+			if (CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false)) {
+				if (heli->m_heliStatus == HELI_STATUS_HOVER2)
+					heli->m_heliStatus = HELI_STATUS_HOVER;
+			}
+			else {
+				heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
+				if (heli->m_heliStatus == HELI_STATUS_HOVER)
+					heli->m_heliStatus = HELI_STATUS_HOVER2;
+			}
+		}
+
+		// Shoot!
+		if (CTimer::GetTimeInMilliseconds() > heli->m_nShootTimer + shootTimeout &&
+			CTimer::GetTimeInMilliseconds() > heli->m_nLastShotTime + 200) {
+			ShootAtPlayer(heli);
+		}
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -705,33 +737,7 @@ CHeli::ProcessControl(void)
 		if (!CReplay::IsPlayingBack())
 #endif
 		{
-			// Shoot
-			int shootTimeout;
-			FindShootTimeout(this, shootTimeout);
-
-			if (FindPlayerPed()->m_pWanted->IsIgnored())
-				m_nShootTimer = CTimer::GetTimeInMilliseconds();
-			else {
-				// Check if line of sight is clear
-				if (CTimer::GetTimeInMilliseconds() > m_nShootTimer + shootTimeout &&
-					CTimer::GetPreviousTimeInMilliseconds() <= m_nShootTimer + shootTimeout) {
-					if (CWorld::GetIsLineOfSightClear(GetPosition(), FindPlayerCoors(), true, false, false, false, false, false)) {
-						if (m_heliStatus == HELI_STATUS_HOVER2)
-							m_heliStatus = HELI_STATUS_HOVER;
-					}
-					else {
-						m_nShootTimer = CTimer::GetTimeInMilliseconds();
-						if (m_heliStatus == HELI_STATUS_HOVER)
-							m_heliStatus = HELI_STATUS_HOVER2;
-					}
-				}
-
-				// Shoot!
-				if (CTimer::GetTimeInMilliseconds() > m_nShootTimer + shootTimeout &&
-					CTimer::GetTimeInMilliseconds() > m_nLastShotTime + 200) {
-					ShootAtPlayer(this);
-				}
-			}
+			ShootWhenInSight(this);
 		}
 	}
 
