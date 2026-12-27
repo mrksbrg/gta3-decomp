@@ -398,6 +398,21 @@ AnimateTargetPedCol(void)
 	CMessages::AddMessage(gUString, 100, 0);
 }
 
+static void
+SetUpAnimGroup(CBaseModelInfo *modelInfo, int animId, AssocGroupId &animGroup, bool &reloadIFP)
+{
+	if (modelInfo->GetModelType() == MITYPE_PED) {
+		int animGroup = ((CPedModelInfo*)modelInfo)->m_animGroup;
+
+		if (animId > ANIM_STD_IDLE)
+			animGroup = ASSOCGRP_STD;
+
+		ReloadAnimations(reloadIFP);
+	} else {
+		animGroup = ASSOCGRP_STD;
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -409,16 +424,7 @@ CAnimViewer::Update(void)
 	int nextModelId = modelId;
 	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(modelId);
 
-	if (modelInfo->GetModelType() == MITYPE_PED) {
-		int animGroup = ((CPedModelInfo*)modelInfo)->m_animGroup;
-
-		if (animId > ANIM_STD_IDLE)
-			animGroup = ASSOCGRP_STD;
-
-		ReloadAnimations(reloadIFP);
-	} else {
-		animGroup = ASSOCGRP_STD;
-	}
+	SetUpAnimGroup(modelInfo, animId, animGroup, reloadIFP);
 	CPad::UpdatePads();
 	CPad* pad = CPad::GetPad(0);
 #ifdef DEBUGMENU
