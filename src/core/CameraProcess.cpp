@@ -158,6 +158,22 @@ MoveInFrontOfWall(CCamera *camera, CVector &CamSource)
 		}
 }
 
+static void
+ProcessShake(CCamera *camera)
+{
+	// Process Shake
+	float shakeStrength = camera->m_fCamShakeForce - 0.28f*(CTimer::GetTimeInMilliseconds()-camera->m_uiCamShakeStart)/1000.0f;
+	shakeStrength = Clamp(shakeStrength, 0.0f, 2.0f);
+	int shakeRand = CGeneral::GetRandomNumber();
+	float shakeOffset = shakeStrength*0.1f;
+	camera->GetMatrix().GetPosition().x += shakeOffset * ((shakeRand & 0xF) - 7);
+	camera->GetMatrix().GetPosition().y += shakeOffset * (((shakeRand & 0xF0) >> 4) - 7);
+	camera->GetMatrix().GetPosition().z += shakeOffset * (((shakeRand & 0xF00) >> 8) - 7);
+
+	if(shakeOffset > 0.0f && camera->m_BlurType != MOTION_BLUR_SNIPER)
+		camera->SetMotionBlurAlpha(Min((int)(shakeStrength*255.0f) + 25, 150));
+}
+
 void
 CCamera::Process(void)
 {
@@ -510,17 +526,7 @@ CCamera::Process(void)
 	GetMatrix().GetUp() = CamUp;
 	GetMatrix().GetPosition() = CamSource;
 
-	// Process Shake
-	float shakeStrength = m_fCamShakeForce - 0.28f*(CTimer::GetTimeInMilliseconds()-m_uiCamShakeStart)/1000.0f;
-	shakeStrength = Clamp(shakeStrength, 0.0f, 2.0f);
-	int shakeRand = CGeneral::GetRandomNumber();
-	float shakeOffset = shakeStrength*0.1f;
-	GetMatrix().GetPosition().x += shakeOffset * ((shakeRand & 0xF) - 7);
-	GetMatrix().GetPosition().y += shakeOffset * (((shakeRand & 0xF0) >> 4) - 7);
-	GetMatrix().GetPosition().z += shakeOffset * (((shakeRand & 0xF00) >> 8) - 7);
-
-	if(shakeOffset > 0.0f && m_BlurType != MOTION_BLUR_SNIPER)
-		SetMotionBlurAlpha(Min((int)(shakeStrength*255.0f) + 25, 150));
+	ProcessShake(this);
 	if(IsInTippedCar(Cams[ActiveCam].Mode))
 		SetMotionBlur(230, 230, 230, 215, MOTION_BLUR_LIGHT_SCENE);
 
