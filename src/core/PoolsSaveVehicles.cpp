@@ -133,6 +133,14 @@ IsVehicleEmpty(CVehicle *pVehicle, bool bHasPassenger)
 	return !pVehicle->pDriver && !bHasPassenger;
 }
 
+#ifdef MISSION_REPLAY
+static bool
+IsKeptInSave(CVehicle *pVehicle, bool bForceSaving)
+{
+	return pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving;
+}
+#endif
+
 static void
 CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 {
@@ -148,9 +156,9 @@ CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 #else
 		if (!pVehicle->pDriver && !bHasPassenger) {
 #endif
-			if (pVehicle->IsCar() && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving))
+			if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
 				++nNumCars;
-			if (pVehicle->IsBoat() && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving))
+			if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
 				++nNumBoats;
 #else
 		if (!pVehicle->pDriver && !bHasPassenger) {
