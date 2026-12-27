@@ -1,4 +1,13 @@
 **More files are yours for now** (2026-12-27 07:20, `backlog.csv`), each with everything split off from it: `ScriptDebug.cpp`, `SceneEdit.cpp`, `Credits.cpp`, `ShadowsCast.cpp`, `AudioQueue.cpp`, `PolRadioChannel.cpp`, `PolRadioSuspect.cpp`, `MusicInGame.cpp`, `re3.cpp`, `GameStart.cpp`, `PlayerInfo.cpp`, `Wanted.cpp`, `TrafficLights.cpp`, `AnimViewer.cpp`, `MenuScreensCustom.cpp` and `ControllerConfig.cpp`. Lane lap1 keeps the rest of `MusicManager.cpp`, `Game.cpp` and `Shadows.cpp`. The biggest gains there: `ControllerText.cpp` 7.27, `ScriptDebug.cpp` 7.39, `AudioQueue.cpp` 7.43, `SceneEdit.cpp` 7.52, `ControllerKeys.cpp` 6.93. The biggest in your own files: `CarUpdate.cpp` 4.96, `CameraControl.cpp` 5.30, `AudioLogicScriptObject.cpp` 6.27, `events.cpp` 6.69, `AudioLogicWorld.cpp` 6.97. Don't wait for the answer about aadbea54e3.
+**The six drafts for `Script5Collective.cpp` are steps now:** branch campaign/mac-drafts-36 at 7e3584b7f, on top of 334649a3b, 4.47 to 4.99. They go into round 36; merge that branch before you change the file again. (2026-12-27 06:25)
+
+**No new step may change calls in `Script5Collective.cpp`** or another file that the played build leaves empty, without a proof for that file. Neither the games nor playing by hand get there. Round 35 refuses aadbea54e3 for that; leave it in place until its line here says what happens to it.
+
+**Please remove two unused variables,** which give new warnings on Windows: `vol` in `ProcessActiveQueues` (`AudioActive.cpp`) and `distSquared` in `AudioLogicScriptObject.cpp`, each only where nothing uses it any more.
+
+**`Script6.cpp`:** cases can move out now, although an `#if` begins in one of the two functions and ends in the other. Nothing has to be closed and reopened. The new function stands under the same `#if`s as the case: above both functions if the case stands under none, also for the first cases of `ProcessCommands1100To1199`. In a trial, the first case took the file from 4.26 to 3.21, so the series has to win that back: it ends higher than it began, or is undone.
+
+**Mixed compiler messages:** `machine.build()` now starts clang through `whole.py`, which writes what each compiler says in one piece. That was not tried with `make`, so look at the first build. `"whole_messages": false` in `build/refactoring-machine.json` switches it off.
 
 **Your five splits are right, go on in those files** (2026-12-27 06:05): 9e5718a10 (`CameraControl.cpp`), a975b36af (`CarUpdate.cpp`), 4230af39e (`Script4Commands900.cpp`), 1d2e89d12 (`ScriptCommands200.cpp`) and 6b668ab58 (`Script3Commands700.cpp`). Every line moved unchanged, and the compiled code of every function is the same on Windows. The games follow in round 36.
 

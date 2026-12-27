@@ -108,8 +108,15 @@ def functions(cc, root, rel):
     return out
 
 
+def about(row, rel):
+    """Can this row of the list be about a function in the file `rel`? A member function is the same one in whatever file it stands,
+    also in one that another lane has split off and this copy does not know yet. What decides is the text, which is compared with
+    what was read. Another function may have a namesake, so its row counts for the file and the splits of it."""
+    return "::" in row["function"] or splits.root(row["file"]) == splits.root(rel)
+
+
 def listed(rel, function, name):
-    return any((r["function"], r["variable"]) == (function, name) and splits.root(r["file"]) == splits.root(rel) for r in list_of_checked())
+    return any((r["function"], r["variable"]) == (function, name) and about(r, rel) for r in list_of_checked())
 
 
 def touching(text, name):
@@ -129,7 +136,7 @@ def list_of_checked():
 def was_checked(rel, function, name, texts):
     """Is the variable on the list, and are the lines that name it still those that were read, in each of `texts`?"""
     for r in list_of_checked():
-        if (r["function"], r["variable"]) != (function, name) or splits.root(r["file"]) != splits.root(rel):
+        if (r["function"], r["variable"]) != (function, name) or not about(r, rel):
             continue
         then = [f.text for f in cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n")) if f.name == function]
         if len(then) == 1 and touching(then[0], name) and all(touching(t, name) == touching(then[0], name) for t in texts):
@@ -383,7 +390,7 @@ def as_it_was_read(rel, function, name, versions):
     variable), still the one that was read? The list's column `scope` says `block` if the reason needs no more than the
     block that declares the variable."""
     for r in list_of_checked():
-        if r["variable"] != name or splits.root(r["file"]) != splits.root(rel):
+        if r["variable"] != name or not about(r, rel):
             continue
         then = cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n"))
         block = r.get("scope") == "block"
@@ -397,7 +404,8 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
     """The same question as checked() for a step that rests on replayed lines, where the machine code may differ. Each variable
     has to be in one function only, before and after the step: the old one, or a new one that got the whole block with
     its declaration. All that decides whether it is set has to be as it was read."""
-    if function in KNOWN or not any(splits.root(r["file"]) == splits.root(rel) for r in list_of_checked()):
+    here = "\n".join(cppscan.blank(f.text) for f in list(fs) + list(gs) if f.name == function)
+    if function in KNOWN or not any(about(r, rel) and re.search(r"\b%s\b" % re.escape(r["variable"]), here) for r in list_of_checked()):
         return False
     names = set(warned(cc, old, rel).get(function, ())) | set(warned(cc, new, rel).get(function, ()))
     if not names:

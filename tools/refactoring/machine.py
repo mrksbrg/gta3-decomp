@@ -161,15 +161,31 @@ def build(tree=REPO, configuration="Release", platform=WIN_PLATFORM, regenerate=
         cwd = os.path.join(tree, "build")
         if regenerate or not os.path.exists(os.path.join(cwd, "Makefile")):
             subprocess.run([premake, "--with-librw", "gmake2"], cwd=tree, check=True, stdout=subprocess.DEVNULL)
-        cmd = ["make", "-j%d" % JOBS, "config=" + MAC_CONFIG] + (["-B"] if rebuild else [])
-    p = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
-                       errors="replace")
-    lines = p.stdout.splitlines()
+        cmd = ["make", "-j%d" % JOBS, "config=" + MAC_CONFIG] + in_one_piece() + (["-B"] if rebuild else [])
+    returncode, lines = said_by(cmd, cwd)
     errors = [l.strip() for l in lines if re.search(r"\berror\b[ :]", l)]
-    if p.returncode and not errors:
+    if returncode and not errors:
         errors = lines[-10:]
     SAID[:] = sorted({(warning_key(l), int(re.search(r"\.(?:cpp|c|h)[:(](\d+)", l).group(1))) for l in lines if warning_key(l)})
-    return p.returncode == 0, errors, sorted({w for w, _ in SAID})
+    return returncode == 0, errors, sorted({w for w, _ in SAID})
+
+
+def in_one_piece():
+    """For make: the compilers, each started through whole.py. "whole_messages": false in the settings leaves them alone."""
+    if not setting("whole_messages", True):
+        return []
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "whole.py")
+    return ['%s="%s" "%s" %s' % (k, sys.executable, here, setting(k.lower(), v)) for k, v in (("CC", "clang"), ("CXX", "clang++"))]
+
+
+def said_by(cmd, cwd):
+    """(return code, [line]) of a program that starts others. They append to a file, so that none writes over another."""
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "said.txt")
+        with open(path, "ab") as f:
+            code = subprocess.run(cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT).returncode
+        with open(path, encoding=None if WINDOWS else "utf-8", errors="replace") as f:
+            return code, f.read().splitlines()
 
 
 def warning_key(line):

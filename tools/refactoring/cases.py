@@ -17,6 +17,8 @@ in the script files, it becomes `case A: return DoA(x);`. Then this has to hold:
     is a `return`, and the function has the type of the old one;
   - with an #if in it, each branch is read by itself, since two of them may open the same bracket. All of them have
     to agree on where the case ends and on what each word becomes;
+  - if an #if begins in the old function and ends behind it, or the other way round (Script6.cpp), the new function stands under the
+    same #ifs as the case, since with another setting the two functions around that #if are one;
   - at most four parameters, which have the names of the variables they get;
   - nothing else in the old function changed.
 
@@ -70,24 +72,32 @@ BRANCH = re.compile(r"# ?(ifdef|ifndef|if|elif|else|endif)\b")
 MOST_VERSIONS = 64
 
 
-def branches(t):
-    """{the place of an #if, an #elif or #else, or an #endif: (number of the #if, number of the branch that ends here or None)}"""
+def branches(t, part=False):
+    """{the place of an #if, an #elif or #else, or an #endif: (number of the #if, number of the branch that ends here or None)}
+    `part`: an #if may begin in front of these words, or end behind them. It is not among them then."""
     out, stack, count = {}, [], 0
     for i, w in enumerate(t):
         m = BRANCH.match(w)
         if not m:
             continue
         if m.group(1).startswith("if"):
-            stack.append([count, 0])
+            stack.append([count, 0, i])
             out[i], count = (count, None), count + 1
+        elif not stack and part and m.group(1) == "endif":
+            continue
         elif not stack:
             raise Refused("an #%s without its #if" % m.group(1))
         else:
-            out[i] = tuple(stack[-1])
+            out[i] = tuple(stack[-1][:2])
             stack[-1][1] += 1
             if m.group(1) == "endif":
                 stack.pop()
-    if stack:
+    if part:
+        for no, ended, _ in stack:
+            if ended:  # what stands behind its #else ends the function, and so does what stands in front of it
+                raise Refused("an #if with an #else that ends behind the function")
+        out = {i: x for i, x in out.items() if x[0] not in {no for no, _, _ in stack}}
+    elif stack:
         raise Refused("an #if without its #endif")
     return out
 
@@ -120,9 +130,9 @@ def sizes(t, at):
     return {no: k + (no not in other) for no, k in n.items()}
 
 
-def alike(t):
+def alike(t, part=False):
     """Versions in which every #if is read at its first branch, every one at its second, and so on."""
-    at = branches(t)
+    at = branches(t, part)
     n = sizes(t, at)
     return [version(t, at, lambda no: min(k, n[no] - 1)) for k in range(max(n.values(), default=1))]
 
@@ -395,7 +405,7 @@ def compare(old, new, helper, name, pairs=None):
         stop += 2
     if a[:start] != b[:start]:
         raise Refused("something else changed in front of the call")
-    places = {whole_case(v, start, a) for v in alike(a)}
+    places = {whole_case(v, start, a) for v in alike(a, part=True)}
     if len(places) != 1:
         raise Refused("the branches of an #if disagree about where the case ends")
     first, inside, last = places.pop()
@@ -444,6 +454,17 @@ def lines_from(before, after, full):
     return found
 
 
+def lopsided(text):
+    """Does an #if begin in front of this function, or end behind it? With another setting the text around it then belongs to it, too."""
+    depth = 0
+    for w in words(text):
+        m = BRANCH.match(w)
+        depth += (m.group(1).startswith("if") - (m.group(1) == "endif")) if m else 0
+        if depth < 0:
+            return True
+    return depth > 0
+
+
 def look(before, after, full, pairs=None):
     """The labels of the case that the new member function `full` stands for. `before`, `after`: the .cpp file."""
     old = {}
@@ -457,6 +478,12 @@ def look(before, after, full, pairs=None):
         raise Refused("%s has to be new and called by one function that was there before" % full)
     if users[0].name.split("::")[:-1] != full.split("::")[:-1]:
         raise Refused("%s is not of the class of %s" % (full, users[0].name))
+    if lopsided(users[0].text):
+        import enums
+        text = after.replace("\r\n", "\n")
+        call = users[0].start + lines_of(users[0].text)[words(users[0].text).index(name)]
+        if enums.around(text, helper[0].start) != enums.around(text, call):
+            raise Refused("an #if begins or ends within %s, so %s has to stand under the same #ifs as the case" % (users[0].name, full))
     here = {}
     said = compare(old[users[0].name].text, users[0].text, helper[0].text, name, here)
     if pairs is not None:
