@@ -3288,3 +3288,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCamera::Process,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/CameraProcess.cpp:111 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_CAM_TRANSITION. Other settings do not prove it either: src/core/CameraProcess.cpp does not compile with GTA_VERSION GTA3_PS2_160 before the change, so that setting proves nothing"
 2026-12-27,,E,CCamera::Process,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: CCamera::Process differs; __real@c0c90fdb is new
 2026-12-27,,D,CCamera::Process,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: MakeAxesUpright is new; CCamera::Process differs
+2026-12-27,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,

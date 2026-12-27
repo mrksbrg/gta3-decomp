@@ -144,6 +144,20 @@ MakeAxesUpright(CCamera *camera, CVector &CamFront, CVector &CamUp)
 	}
 }
 
+static void
+MoveInFrontOfWall(CCamera *camera, CVector &CamSource)
+{
+	if(camera->m_uiTransitionState != 0)
+		if(IsFreeToLookAtPlayer(camera)){
+			CEntity *entity = nil;
+			CColPoint colPoint;
+			if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), CamSource, colPoint, entity, true, false, false, true, false, true, true)){
+				CamSource = colPoint.point;
+				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+			}
+		}
+}
+
 void
 CCamera::Process(void)
 {
@@ -489,15 +503,7 @@ CCamera::Process(void)
 		WasPreviouslyInterSyhonFollowPed = false;	// only used on PS2
 	}
 
-	if(m_uiTransitionState != 0)
-		if(IsFreeToLookAtPlayer(this)){
-			CEntity *entity = nil;
-			CColPoint colPoint;
-			if(CWorld::ProcessLineOfSight(pTargetEntity->GetPosition(), CamSource, colPoint, entity, true, false, false, true, false, true, true)){
-				CamSource = colPoint.point;
-				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
-			}
-		}
+	MoveInFrontOfWall(this, CamSource);
 
 	GetMatrix().GetRight() = CrossProduct(CamUp, CamFront);	// actually Left
 	GetMatrix().GetForward() = CamFront;
