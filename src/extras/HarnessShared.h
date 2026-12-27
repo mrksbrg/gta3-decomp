@@ -149,6 +149,9 @@ using namespace harness; // for CHarness; everything else stands in the namespac
 namespace harness {
 
 extern char gTracePath[260];
+extern bool gWantState;
+extern int32 gFieldsFrom;
+extern int32 gFieldsTo;
 extern FILE *gTrace;
 extern int32 gFrame;
 // ---------------------------------------------------------------------------
@@ -180,6 +183,7 @@ extern FILE *gDetail;
 extern Hasher gZoneHash;
 extern Hasher gCubeHash;
 extern Hasher gDriftHash;
+extern Hasher gOpHash;
 extern Hasher gButtonHash;
 extern const char *gOpNow;
 extern int32 gOpNowCommand;
@@ -197,7 +201,12 @@ void HookMessageBox(void);
 extern FILE *gDraws;
 void OpenDraws(void);
 void WriteDraws(void);
+extern FILE *gState;
+extern FILE *gFields;
+void HashCommandEffects(void);
 void UpdateButtons(void);
+void OpenState(void);
+void WriteState(void);
 } // namespace harness
 
 #endif
