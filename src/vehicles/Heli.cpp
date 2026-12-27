@@ -703,6 +703,26 @@ HoverOrChase(CHeli *heli, float fTargetDist)
 	}
 }
 
+static void
+MoveAroundWalls(CHeli *heli, bool force, CVector2D &vTargetDist, CVector2D &targetSpeed)
+{
+	if(heli->m_bTestRight){
+		if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() + 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
+			MoveRight(heli, vTargetDist, targetSpeed);
+		}else{
+			heli->m_bTestRight = false;
+			ChangeTargetOffset(heli);
+		}
+	}else{
+		if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() - 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
+			MoveLeft(heli, vTargetDist, targetSpeed);
+		}else{
+			heli->m_bTestRight = true;
+			ChangeTargetOffset(heli);
+		}
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -721,21 +741,7 @@ CHeli::ProcessControl(void)
 
 	if(m_heliStatus == HELI_STATUS_HOVER2 || m_heliStatus == HELI_STATUS_SHOT_DOWN){
 		bool force = !!((CTimer::GetFrameCounter() + m_randomSeed) & 8);
-		if(m_bTestRight){
-			if(force || CWorld::TestSphereAgainstWorld(GetPosition() + 4.0f*GetRight(), 2.0f, this, true, false, false, false, false, false) == nil){
-				MoveRight(this, vTargetDist, targetSpeed);
-			}else{
-				m_bTestRight = false;
-				ChangeTargetOffset(this);
-			}
-		}else{
-			if(force || CWorld::TestSphereAgainstWorld(GetPosition() - 4.0f*GetRight(), 2.0f, this, true, false, false, false, false, false) == nil){
-				MoveLeft(this, vTargetDist, targetSpeed);
-			}else{
-				m_bTestRight = true;
-				ChangeTargetOffset(this);
-			}
-		}
+		MoveAroundWalls(this, force, vTargetDist, targetSpeed);
 
 		if(m_fTargetOffset > 30.0f)
 			m_fTargetOffset = 30.0f;
