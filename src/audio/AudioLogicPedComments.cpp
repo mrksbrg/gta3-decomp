@@ -332,6 +332,17 @@ SwitchCommentQueue(cPedComments *comments, uint8 &queue)
 	}
 }
 
+static void
+KeepWaitingComments(cPedComments *comments, uint8 queue)
+{
+	for (uint8 i = 0; i < comments->m_nPedCommentCount[queue]; i++) {
+		if (comments->m_aPedCommentQueue[queue][comments->m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout > 0) {
+			comments->m_aPedCommentQueue[queue][comments->m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout--;
+			comments->Add(&comments->m_aPedCommentQueue[queue][comments->m_aPedCommentOrderList[queue][i]]);
+		}
+	}
+}
+
 void
 cPedComments::Process()
 {
@@ -455,12 +466,7 @@ cPedComments::Process()
 
 	// Switch queue
 	SwitchCommentQueue(this, queue);
-	for (uint8 i = 0; i < m_nPedCommentCount[queue]; i++) {
-		if (m_aPedCommentQueue[queue][m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout > 0) {
-			m_aPedCommentQueue[queue][m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout--;
-			Add(&m_aPedCommentQueue[queue][m_aPedCommentOrderList[queue][i]]);
-		}
-	}
+	KeepWaitingComments(this, queue);
 
 	// clear queue
 	for (uint8 i = 0; i < NUM_PED_COMMENTS_SLOTS; i++)
