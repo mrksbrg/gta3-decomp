@@ -3437,3 +3437,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CRunningScript::SlideObject,src/control/Script4Objects.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CExplosion::AddExplosion,src/weapons/Explosion.h src/weapons/ExplosionAdd.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionAdd.cpp: CExplosion::AddExplosion differs; CExplosion::AddExplosion is new
 2026-12-27,,E,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp,identical,19.44.35230,d06a7ceb3560,
