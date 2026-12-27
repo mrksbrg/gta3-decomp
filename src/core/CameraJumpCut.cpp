@@ -51,6 +51,15 @@ CheckJumpCutToMode(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 	}
 }
 
+static void
+CheckJumpCutToGarage(CCamera *cam, bool stairs, bool &switchByJumpCut)
+{
+	if(NeedsJumpCutToGarage(cam->Cams[cam->ActiveCam].Mode, stairs)){
+		if(cam->pTargetEntity && cam->pTargetEntity->IsVehicle())
+			switchByJumpCut = true;
+	}
+}
+
 void
 CheckJumpCutToTarget(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJumpCut)
 {
@@ -60,10 +69,7 @@ CheckJumpCutToTarget(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJum
 			switchByJumpCut = true;
 	}else if(ReqMode == CCam::MODE_FIXED && cam->m_bPlayerIsInGarage){
 		// Going from 1st peron mode into garage
-		if(NeedsJumpCutToGarage(cam->Cams[cam->ActiveCam].Mode, stairs)){
-			if(cam->pTargetEntity && cam->pTargetEntity->IsVehicle())
-				switchByJumpCut = true;
-		}
+		CheckJumpCutToGarage(cam, stairs, switchByJumpCut);
 	}else if(ReqMode == CCam::MODE_FOLLOWPED){
 		CheckJumpCutToFollowPed(cam, switchByJumpCut);
 	}else if(ReqMode == CCam::MODE_FIGHT_CAM){
