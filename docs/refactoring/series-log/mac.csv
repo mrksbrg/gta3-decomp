@@ -243,4 +243,4 @@ mac-241,src/renderer/ShadowsCast.cpp,smell Excess Number of Function Arguments,2
 mac-242,src/core/CamPed.cpp,smell Excess Number of Function Arguments,2026-12-27 16:05,b6286a9f81,8.61,0,2026-12-27 16:05,cb48b2129e,8.61,undone
 mac-243,src/renderer/SpecialFX.cpp,smell Excess Number of Function Arguments,2026-12-27 16:06,a4b8d09705,9.33,0,2026-12-27 16:07,1ceb4dfb27,9.33,undone
 mac-244,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 16:09,085cee8d87,7.54,10,2026-12-27 16:27,d1ec0bde2f,8.83 9.38,kept
-mac-245,src/weapons/WeaponSpread.cpp,smell Excess Number of Function Arguments,2026-12-27 16:31,80fa93ebd6,9.53,,,,,open
+mac-245,src/weapons/WeaponSpread.cpp,smell Excess Number of Function Arguments,2026-12-27 16:31,80fa93ebd6,9.53,0,2026-12-27 16:31,2dcaad8367,9.53,undone
