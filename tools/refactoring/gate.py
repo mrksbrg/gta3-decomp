@@ -620,11 +620,10 @@ def check_texts(lane, commits):
     same = [c for c in commits if identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
+        proofs = other_proofs(list(differ))
         for c in list(differ):
-            why = by_lines(c) or put_back(c)
-            if not why and unproven.rests_on_it(identical.message(c)) and not unproven.refused(c):
-                why = "nothing has to prove it (unproven.py)"
-            elif not why and unproven.found(c):
+            why = proofs[c]
+            if not why and unproven.found(c):
                 why = "nothing has to prove it (not-proven-found.csv)"
                 announce(lane, "NOT PROVEN: %s promised identical code and does not have it. It passes every check of a step that nothing proves, so it stays, "
                          "and is on that list now: %s" % (one_line(c), unproven.of_rounds().get(c, "")))  # never without saying so
@@ -689,6 +688,20 @@ def check_texts(lane, commits):
         elif read:
             print("  %s: %d expressions to read, the order of their calls is not to be seen (callorder.py)" % (c[:10], len(read)))
     return bad
+
+
+def other_proof(commit):
+    """Why a step may stay whose compiled code is another one, or None"""
+    return by_lines(commit) or put_back(commit) or (
+        "nothing has to prove it (unproven.py)" if unproven.rests_on_it(identical.message(commit)) and not unproven.refused(commit) else None)
+
+
+def other_proofs(commits):
+    """{commit: why}. Each takes a quarter of a minute and none needs another one, so a long list is asked in several processes."""
+    if len(commits) < 4:
+        return {c: other_proof(c) for c in commits}
+    with concurrent.futures.ProcessPoolExecutor(min(6, len(commits))) as pool:
+        return dict(zip(commits, pool.map(other_proof, commits)))
 
 
 def by_lines(commit):
