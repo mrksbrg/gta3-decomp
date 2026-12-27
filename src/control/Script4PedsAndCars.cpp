@@ -208,6 +208,18 @@ int8 CRunningScript::RemoveCharElegantly()
 	return 0;
 }
 
+static bool
+IsNotTheCarWanted(CVehicle* pVehicle)
+{
+	if (!pVehicle)
+		return true;
+	if (ScriptParams[4] != pVehicle->GetModelIndex() && ScriptParams[4] >= 0)
+		return true;
+	if (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE)
+		return true;
+	return false;
+}
+
 int8 CRunningScript::GetRandomCarOfTypeInArea()
 {
 	CollectParameters(&m_nIp, 5);
@@ -219,11 +231,7 @@ int8 CRunningScript::GetRandomCarOfTypeInArea()
 	float supY = *(float*)&ScriptParams[3];
 	while (i--) {
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle)
-			continue;
-		if (ScriptParams[4] != pVehicle->GetModelIndex() && ScriptParams[4] >= 0)
-			continue;
-		if (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE)
+		if (IsNotTheCarWanted(pVehicle))
 			continue;
 		if (!pVehicle->IsWithinArea(infX, infY, supX, supY))
 			continue;
