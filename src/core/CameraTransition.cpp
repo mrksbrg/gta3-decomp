@@ -217,6 +217,93 @@ IsCarInObjectiveUpright(CPed *ped)
 	       ped->m_carInObjective->GetForward().y == 0.0f;
 }
 
+static void
+FollowPed(CCamera *camera)
+{
+	float betaOffset, targetBeta, camBeta, deltaBeta;
+	int door;
+	bool vehicleVertical;
+
+	// Getting out of vehicle normally
+	betaOffset = DEGTORAD(55.0f);
+#ifdef PS2_CAM_TRANSITION
+	camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
+#endif
+	if(camera->m_bJustCameOutOfGarage){
+		camera->m_bUseTransitionBeta = true;
+/*
+		// weird logic...
+		if(CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
+			camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) + PI;
+		else if(camera->Cams[camera->ActiveCam].Front.x != 0.0f && camera->Cams[camera->ActiveCam].Front.y != 0.0f)	// && is wrong here
+			camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) + PI;
+		else
+			camera->Cams[camera->ActiveCam].m_fTransitionBeta = 0.0f;
+*/
+		// this is better:
+		if(camera->Cams[camera->ActiveCam].Front.x != 0.0f || camera->Cams[camera->ActiveCam].Front.y != 0.0f)
+#ifdef PS2_CAM_TRANSITION
+			camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(camera->Cams[(camera->ActiveCam+1)%2].Front.x, camera->Cams[(camera->ActiveCam+1)%2].Front.y) + PI;
+#else
+			camera->Cams[camera->ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) + PI;
+#endif
+		else
+			camera->Cams[camera->ActiveCam].m_fTransitionBeta = 0.0f;
+	}
+	if(camera->m_bTargetJustCameOffTrain)
+		camera->m_bCamDirectlyInFront = true;
+#ifdef PS2_CAM_TRANSITION
+	if(camera->Cams[(camera->ActiveCam+1)%2].Mode != CCam::MODE_CAM_ON_A_STRING)
+#else
+	if(camera->Cams[camera->ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
+#endif
+		return;
+	camera->m_bUseTransitionBeta = true;
+	vehicleVertical = false;
+	if(IsCarInObjectiveUpright((CPed*)camera->pTargetEntity))
+		vehicleVertical = true;
+	if(vehicleVertical){
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = 0.0f;
+		return;
+	}
+#ifdef PS2_CAM_TRANSITION
+	camBeta = CGeneral::GetATanOfXY(camera->Cams[(camera->ActiveCam+1)%2].Front.x, camera->Cams[(camera->ActiveCam+1)%2].Front.y);
+#else
+	camBeta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y);
+#endif
+	targetBeta = FindBetaOfCarOfPed((CPed*)camera->pTargetEntity, camBeta);
+	deltaBeta = targetBeta - camBeta;
+	while(deltaBeta >= PI) deltaBeta -= 2*PI;
+	while(deltaBeta < -PI) deltaBeta += 2*PI;
+	deltaBeta = Abs(deltaBeta);
+
+	door = FindPlayerPed()->m_vehDoor;
+	if(deltaBeta > HALFPI){
+		if(((CPed*)camera->pTargetEntity)->m_carInObjective){
+			if(((CPed*)camera->pTargetEntity)->m_carInObjective->IsUpsideDown()){
+				if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+					betaOffset = -DEGTORAD(95.0f);
+			}else{
+				if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+					betaOffset = -DEGTORAD(95.0f);
+			}
+		}
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
+	}else{
+		if(((CPed*)camera->pTargetEntity)->m_carInObjective){
+			if(((CPed*)camera->pTargetEntity)->m_carInObjective->IsUpsideDown()){
+				if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+					betaOffset = -DEGTORAD(55.0f);
+				else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+					betaOffset = DEGTORAD(95.0f);
+			}else{
+				betaOffset = FindBetaOffsetOfDoor(door, betaOffset);
+			}
+		}
+		camera->Cams[camera->ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
+	}
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -227,7 +314,6 @@ CCamera::StartTransition(int16 newMode)
 	bool switch1stPersonToVehicle = false;
 	float betaOffset, targetBeta, camBeta, deltaBeta;
 	int door;
-	bool vehicleVertical;
 
 #ifndef PS2_CAM_TRANSITION
 	m_bItsOkToLookJustAtThePlayer = false;
@@ -289,84 +375,7 @@ CCamera::StartTransition(int16 newMode)
 		break;
 
 	case CCam::MODE_FOLLOWPED:
-		// Getting out of vehicle normally
-		betaOffset = DEGTORAD(55.0f);
-#ifdef PS2_CAM_TRANSITION
-		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
-#endif
-		if(m_bJustCameOutOfGarage){
-			m_bUseTransitionBeta = true;
-/*
-			// weird logic...
-			if(CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
-				Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
-			else if(Cams[ActiveCam].Front.x != 0.0f && Cams[ActiveCam].Front.y != 0.0f)	// && is wrong here
-				Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
-			else
-				Cams[ActiveCam].m_fTransitionBeta = 0.0f;
-*/
-			// this is better:
-			if(Cams[ActiveCam].Front.x != 0.0f || Cams[ActiveCam].Front.y != 0.0f)
-#ifdef PS2_CAM_TRANSITION
-				Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[(ActiveCam+1)%2].Front.x, Cams[(ActiveCam+1)%2].Front.y) + PI;
-#else
-				Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
-#endif
-			else
-				Cams[ActiveCam].m_fTransitionBeta = 0.0f;
-		}
-		if(m_bTargetJustCameOffTrain)
-			m_bCamDirectlyInFront = true;
-#ifdef PS2_CAM_TRANSITION
-		if(Cams[(ActiveCam+1)%2].Mode != CCam::MODE_CAM_ON_A_STRING)
-#else
-		if(Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
-#endif
-			break;
-		m_bUseTransitionBeta = true;
-		vehicleVertical = false;
-		if(IsCarInObjectiveUpright((CPed*)pTargetEntity))
-			vehicleVertical = true;
-		if(vehicleVertical){
-			Cams[ActiveCam].m_fTransitionBeta = 0.0f;
-			break;
-		}
-#ifdef PS2_CAM_TRANSITION
-		camBeta = CGeneral::GetATanOfXY(Cams[(ActiveCam+1)%2].Front.x, Cams[(ActiveCam+1)%2].Front.y);
-#else
-		camBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
-#endif
-		targetBeta = FindBetaOfCarOfPed((CPed*)pTargetEntity, camBeta);
-		deltaBeta = targetBeta - camBeta;
-		while(deltaBeta >= PI) deltaBeta -= 2*PI;
-		while(deltaBeta < -PI) deltaBeta += 2*PI;
-		deltaBeta = Abs(deltaBeta);
-
-		door = FindPlayerPed()->m_vehDoor;
-		if(deltaBeta > HALFPI){
-			if(((CPed*)pTargetEntity)->m_carInObjective){
-				if(((CPed*)pTargetEntity)->m_carInObjective->IsUpsideDown()){
-					if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-						betaOffset = -DEGTORAD(95.0f);
-				}else{
-					if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-						betaOffset = -DEGTORAD(95.0f);
-				}
-			}
-			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
-		}else{
-			if(((CPed*)pTargetEntity)->m_carInObjective){
-				if(((CPed*)pTargetEntity)->m_carInObjective->IsUpsideDown()){
-					if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-						betaOffset = -DEGTORAD(55.0f);
-					else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-						betaOffset = DEGTORAD(95.0f);
-				}else{
-					betaOffset = FindBetaOffsetOfDoor(door, betaOffset);
-				}
-			}
-			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
-		}
+		FollowPed(this);
 		break;
 
 	case CCam::MODE_SNIPER:
