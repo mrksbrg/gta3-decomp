@@ -631,6 +631,17 @@ PrepareAccelChannel(uint32 channel, uint32 soundOffset)
 	return true;
 }
 
+static void
+StartAccelChannel(cAudioManager *manager, uint32 channel)
+{
+#if GTA_VERSION >= GTA3_PC_10
+	SampleManager.SetChannelReverbFlag(channel, manager->m_bDynamicAcousticModelingStatus != FALSE);
+#else
+	SampleManager.SetChannelReverbFlag(channel, TRUE);
+#endif
+	SampleManager.StartChannel(channel);
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -759,12 +770,7 @@ PlayCruising:
 				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq);
 #endif
 				if (!channelUsed) {
-#if GTA_VERSION >= GTA3_PC_10
-					SampleManager.SetChannelReverbFlag(CHANNEL_PLAYER_VEHICLE_ENGINE, m_bDynamicAcousticModelingStatus != FALSE);
-#else
-					SampleManager.SetChannelReverbFlag(CHANNEL_PLAYER_VEHICLE_ENGINE, TRUE);
-#endif
-					SampleManager.StartChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
+					StartAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE);
 				}
 			}
 		}
