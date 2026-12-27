@@ -517,6 +517,18 @@ struct CAreaCorners
 	float y2;
 };
 
+struct CAngledAreaCorners
+{
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+	float x3;
+	float y3;
+	float x4;
+	float y4;
+};
+
 class CTheScripts
 {
 public:
@@ -633,7 +645,7 @@ public:
 	static void ReadMultiScriptFileOffsetsFromScript();
 	static void DrawScriptSpheres();
 	static void HighlightImportantArea(uint32, const CAreaCorners&, float);
-	static void HighlightImportantAngledArea(uint32, float, float, float, float, float, float, float, float, float);
+	static void HighlightImportantAngledArea(uint32, const CAngledAreaCorners&, float);
 	static void DrawDebugSquare(float, float, float, float);
 	static void DrawDebugAngledSquare(float, float, float, float, float, float, float, float);
 	static void DrawDebugCube(float, float, float, float, float, float);
