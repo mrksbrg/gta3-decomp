@@ -251,11 +251,18 @@ public:
 	static void	RegisterOne(CVector vecPos, const char *pText, const CMoneyMessageLook &look);
 };
 
+struct CInnerBox
+{
+	float fw;
+	float rg;
+	float up;
+};
+
 class CSpecialParticleStuff
 {
 	static uint32 BoatFromStart;
 public:
-	static void CreateFoamAroundObject(CMatrix*, float, float, float, int32);
+	static void CreateFoamAroundObject(CMatrix* pMatrix, const CInnerBox &inner, int32 particles);
 	static void StartBoatFoamAnimation();
 	static void UpdateBoatFoamAnimation(CMatrix*);
 };
