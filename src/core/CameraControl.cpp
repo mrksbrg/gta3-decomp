@@ -49,6 +49,24 @@ IsAimingInFirstPerson(CCamera *camera)
 	       camera->Cams[camera->ActiveCam].GetWeaponFirstPersonOn();
 }
 
+static void
+ControlGarageCamOnFoot(CCamera *cam, int16 &ReqMode, bool stairs, bool &disableGarageCam)
+{
+	CheckDisabledGarageCam(cam, disableGarageCam);
+	if(IsInGarageCamZone(cam, disableGarageCam, stairs)){
+		if(!cam->m_bGarageFixedCamPositionSet && cam->m_bLookingAtPlayer){
+			if(cam->pToGarageWeAreIn || stairs){
+				FixCameraInGarageOnFoot(cam, stairs);
+			}
+		}
+
+		ChooseModeOnFootInGarage(cam, ReqMode, stairs);
+	}else{
+		LeaveGarage(cam);
+		cam->m_bGarageFixedCamPositionSet = false;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -156,19 +174,7 @@ CCamera::CamControl(void)
 			if(CCullZones::CamStairsForPlayer() && CCullZones::FindZoneWithStairsAttributeForPlayer())
 				stairs = true;
 			// Some hack for Mr Whoopee in a bomb shop
-			CheckDisabledGarageCam(this, disableGarageCam);
-			if(IsInGarageCamZone(this, disableGarageCam, stairs)){
-				if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer){
-					if(pToGarageWeAreIn || stairs){
-						FixCameraInGarageOnFoot(this, stairs);
-					}
-				}
-
-				ChooseModeOnFootInGarage(this, ReqMode, stairs);
-			}else{
-				LeaveGarage(this);
-				m_bGarageFixedCamPositionSet = false;
-			}
+			ControlGarageCamOnFoot(this, ReqMode, stairs, disableGarageCam);
 
 			// Fallen into water
 			ChooseModeOfPedByPlace(this, ReqMode);
