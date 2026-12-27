@@ -51,14 +51,20 @@ CPathFind::FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, floa
 	return closestNode;
 }
 
+static void
+FlattenDirection(CVector &dir)
+{
+	dir.z = 0.0f;
+	dir.Normalise();
+}
+
 float
 CPathFind::FindNodeOrientationForCarPlacement(int32 nodeId)
 {
 	if(m_pathNodes[nodeId].numLinks == 0)
 		return 0.0f;
 	CVector dir = m_pathNodes[ConnectedNode(m_pathNodes[nodeId].firstLink)].GetPosition() - m_pathNodes[nodeId].GetPosition();
-	dir.z = 0.0f;
-	dir.Normalise();
+	FlattenDirection(dir);
 	return RADTODEG(dir.Heading());
 }
 
@@ -83,8 +89,7 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 
 	for(i = 0; i < m_pathNodes[nodeId].numLinks; i++){
 		dir = m_pathNodes[ConnectedNode(m_pathNodes[nodeId].firstLink + i)].GetPosition() - m_pathNodes[nodeId].GetPosition();
-		dir.z = 0.0f;
-		dir.Normalise();
+		FlattenDirection(dir);
 		float angle = DotProduct2D(dir, targetDir);
 		if(towards){
 			if(angle > bestDot){
@@ -100,8 +105,7 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 	}
 
 	dir = m_pathNodes[bestNode].GetPosition() - m_pathNodes[nodeId].GetPosition();
-	dir.z = 0.0f;
-	dir.Normalise();
+	FlattenDirection(dir);
 	return RADTODEG(dir.Heading());
 }
 
