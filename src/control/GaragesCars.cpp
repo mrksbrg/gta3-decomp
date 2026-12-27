@@ -171,24 +171,30 @@ TakeModel(CGarage *garage)
 	}
 }
 
+static void
+CloseGarageForModel(CGarage *garage)
+{
+	if (!FindPlayerVehicle()) {
+		if (garage->m_pTarget && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) && !garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget)) {
+			if (garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f)) {
+				HoldPlayer();
+				garage->m_eGarageState = GS_CLOSING;
+			}
+		}
+		else if (Abs(FindPlayerCoors().x - garage->GetGarageCenterX()) > DISTANCE_TO_CLOSE_COLLECTSPECIFICCARS_GARAGE ||
+			Abs(FindPlayerCoors().y - garage->GetGarageCenterY()) > DISTANCE_TO_CLOSE_COLLECTSPECIFICCARS_GARAGE) {
+			garage->m_eGarageState = GS_CLOSING;
+			garage->m_pTarget = nil;
+		}
+	}
+}
+
 void CGarage::UpdateGarageForOneModel()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
 		AimAtWantedModel(this);
-		if (!FindPlayerVehicle()) {
-			if (m_pTarget && IsEntityEntirelyInside3D(m_pTarget, 0.0f) && !IsAnyOtherCarTouchingGarage(m_pTarget)) {
-				if (IsEntityEntirelyOutside(FindPlayerPed(), 2.0f)) {
-					HoldPlayer();
-					m_eGarageState = GS_CLOSING;
-				}
-			}
-			else if (Abs(FindPlayerCoors().x - GetGarageCenterX()) > DISTANCE_TO_CLOSE_COLLECTSPECIFICCARS_GARAGE ||
-				Abs(FindPlayerCoors().y - GetGarageCenterY()) > DISTANCE_TO_CLOSE_COLLECTSPECIFICCARS_GARAGE) {
-				m_eGarageState = GS_CLOSING;
-				m_pTarget = nil;
-			}
-		}
+		CloseGarageForModel(this);
 		break;
 	case GS_CLOSING:
 		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
