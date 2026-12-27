@@ -218,8 +218,14 @@ AddBirdsInGoodWeather(bool wavesCalculatedThisFrame)
 	}
 }
 
+struct CHugeSectorSides
+{
+	bool bUseCamStartX;
+	bool bUseCamEndX;
+};
+
 static void
-RenderHugeSectorsAtSides(bool bUseCamStartX, bool bUseCamEndX, const CVector2D &camPos, float fHugeSectorMaxRenderDistSqr, const RwRGBA &color)
+RenderHugeSectorsAtSides(const CHugeSectorSides &sides, const CVector2D &camPos, float fHugeSectorMaxRenderDistSqr, const RwRGBA &color)
 {
 	for ( int32 y = 5; y < 21; y++ )
 	{
@@ -229,7 +235,7 @@ RenderHugeSectorsAtSides(bool bUseCamStartX, bool bUseCamEndX, const CVector2D &
 			float fX2 = WATER_SIGN_X(float(x) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
 			float fY = WATER_SIGN_Y(float(y) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
 			
-			if ( !bUseCamStartX )
+			if ( !sides.bUseCamStartX )
 			{
 				CVector2D vecExtraHugeSectorCentre
 				(
@@ -240,7 +246,7 @@ RenderHugeSectorsAtSides(bool bUseCamStartX, bool bUseCamEndX, const CVector2D &
 				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
 			}
 			
-			if ( !bUseCamEndX )
+			if ( !sides.bUseCamEndX )
 			{
 				CVector2D vecExtraHugeSectorCentre
 				(
@@ -530,7 +536,7 @@ CWaterLevel::RenderWater()
 
 	RenderHugeSectorsAtStartY(bUseCamStartY, camPos, fHugeSectorMaxRenderDistSqr, color);
 	
-	RenderHugeSectorsAtSides(bUseCamStartX, bUseCamEndX, camPos, fHugeSectorMaxRenderDistSqr, color);
+	RenderHugeSectorsAtSides({ bUseCamStartX, bUseCamEndX }, camPos, fHugeSectorMaxRenderDistSqr, color);
 
 	RenderAndEmptyRenderBuffer();
 	
