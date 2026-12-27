@@ -151,15 +151,21 @@ int8 CRunningScript::StopCharLooking()
 	return 0;
 }
 
+static void
+LookAtPedAlways(CPed* pSourcePed, CPed* pTargetPed)
+{
+	script_assert(pTargetPed);
+	pSourcePed->SetLookFlag(pTargetPed, true);
+	pSourcePed->SetLookTimer(60000);
+}
+
 int8 CRunningScript::PlayerLookAtCharAlways()
 {
 	CollectParameters(&m_nIp, 2);
 	CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
 	script_assert(pSourcePed);
 	CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	script_assert(pTargetPed);
-	pSourcePed->SetLookFlag(pTargetPed, true);
-	pSourcePed->SetLookTimer(60000);
+	LookAtPedAlways(pSourcePed, pTargetPed);
 	return 0;
 }
 
@@ -169,9 +175,7 @@ int8 CRunningScript::CharLookAtPlayerAlways()
 	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pSourcePed);
 	CPed* pTargetPed = CWorld::Players[ScriptParams[1]].m_pPed;
-	script_assert(pTargetPed);
-	pSourcePed->SetLookFlag(pTargetPed, true);
-	pSourcePed->SetLookTimer(60000);
+	LookAtPedAlways(pSourcePed, pTargetPed);
 	return 0;
 }
 
@@ -181,9 +185,7 @@ int8 CRunningScript::CharLookAtCharAlways()
 	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pSourcePed);
 	CPed* pTargetPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	script_assert(pTargetPed);
-	pSourcePed->SetLookFlag(pTargetPed, true);
-	pSourcePed->SetLookTimer(60000);
+	LookAtPedAlways(pSourcePed, pTargetPed);
 	return 0;
 }
 
