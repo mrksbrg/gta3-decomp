@@ -103,12 +103,20 @@ IsAtHeightOfArea(const CVector &pos, const ExplosionArea &area)
 }
 
 bool
+CExplosion::IsOverOrOfOtherType(const CExplosion &explosion, eExplosionType type)
+{
+	if (explosion.m_nIteration == 0)
+		return true;
+	if (type != explosion.m_ExplosionType)
+		return true;
+	return false;
+}
+
+bool
 CExplosion::TestForExplosionInArea(eExplosionType type, const ExplosionArea &area)
 {
 	for (int i = 0; i < ARRAY_SIZE(gaExplosion); i++) {
-		if (gaExplosion[i].m_nIteration == 0)
-			continue;
-		if (type != gaExplosion[i].m_ExplosionType)
+		if (IsOverOrOfOtherType(gaExplosion[i], type))
 			continue;
 		if (IsOutsideOfMapArea(gaExplosion[i].m_vecPosition, area))
 			continue;
