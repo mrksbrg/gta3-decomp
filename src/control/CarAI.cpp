@@ -612,6 +612,13 @@ float CCarAI::GetCarToGoToCoors(CVehicle* pVehicle, CVector* pTarget)
 	return (pVehicle->GetPosition() - *pTarget).Magnitude2D();
 }
 
+static void
+SetupThreePassengers(CVehicle *pVehicle)
+{
+	for (int i = 0; i < 3; i++)
+		pVehicle->SetupPassenger(i);
+}
+
 void CCarAI::AddPoliceCarOccupants(CVehicle* pVehicle)
 {
 	if (pVehicle->bOccupantsHaveBeenGenerated)
@@ -621,8 +628,7 @@ void CCarAI::AddPoliceCarOccupants(CVehicle* pVehicle)
 	case MI_FBICAR:
 	case MI_ENFORCER:
 		pVehicle->SetUpDriver();
-		for (int i = 0; i < 3; i++)
-			pVehicle->SetupPassenger(i);
+		SetupThreePassengers(pVehicle);
 		return;
 	case MI_POLICE:
 	case MI_RHINO:
