@@ -202,3 +202,5 @@ src/control/Script2CarDeadInArea.cpp,src/control/Script2Long.cpp,c77884d007
 src/core/WorldFindInRangeSectors.cpp,src/core/WorldFind.cpp,d5ff44a063
 src/audio/AudioLogicPedCommentPlay.cpp,src/audio/AudioLogicPedComments.cpp,e79f8c00ba
 src/audio/PedCommentDistances.h,src/audio/AudioLogicPedComments.cpp,e79f8c00ba
+src/control/Script5LocatePlayerNearCar.cpp,src/control/Script5Locate.cpp,cbbd43849a
+src/control/Script5LocatePlayerNearChar.cpp,src/control/Script5Locate.cpp,cbbd43849a
