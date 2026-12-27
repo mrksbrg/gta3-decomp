@@ -295,20 +295,6 @@ IsMovingOnBothAxes(const CVector &vel)
 	return Abs(vel.x) > 0.0f && Abs(vel.y) > 0.0f;
 }
 
-static void
-AimStraightAhead(CEntity *shooter, CVector *fireSource, CWeaponInfo *info, CVector &target)
-{
-	float shooterHeading = RADTODEG(shooter->GetForward().Heading());
-	float shooterAngle   = DEGTORAD(shooterHeading);
-
-	CVector2D rotOffset(-Sin(shooterAngle), Cos(shooterAngle));
-	rotOffset.Normalise();
-
-	target   = *fireSource;
-	target.x += rotOffset.x * info->m_fRange;
-	target.y += rotOffset.y * info->m_fRange;
-}
-
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -421,7 +407,15 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 	}
 	else
 	{
-		AimStraightAhead(shooter, fireSource, info, target);
+		float shooterHeading = RADTODEG(shooter->GetForward().Heading());
+		float shooterAngle   = DEGTORAD(shooterHeading);
+
+		CVector2D rotOffset(-Sin(shooterAngle), Cos(shooterAngle));
+		rotOffset.Normalise();
+
+		target   = *fireSource;
+		target.x += rotOffset.x * info->m_fRange;
+		target.y += rotOffset.y * info->m_fRange;
 
 		if ( shooter->IsPed() )
 			DoDoomAiming(shooter, fireSource, &target);
