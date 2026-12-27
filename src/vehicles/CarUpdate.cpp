@@ -220,6 +220,22 @@ MoveFireForwardInFirstPerson(CAutomobile *car, CVector &damagePos)
 		}
 }
 
+static void
+ShakeBySurface(CAutomobile *car, int i, float &surfShake)
+{
+	uint8 surf = car->m_aWheelColPoints[i].surfaceB;
+	if(surf == SURFACE_GRAVEL || surf == SURFACE_WATER || surf == SURFACE_HEDGE){
+		if(surfShake < 0.2f)
+			surfShake = 0.3f;
+	}else if(surf == SURFACE_MUD_DRY || surf == SURFACE_SAND){
+		if(surfShake < 0.1f)
+			surfShake = 0.2f;
+	}else if(surf == SURFACE_GRASS){
+		if(surfShake < 0.05f)
+			surfShake = 0.1f;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -691,17 +707,7 @@ CAutomobile::ProcessControl(void)
 	for(i = 0; i < 4; i++){
 		ShakeBySuspension(this, i, suspShake);
 
-		uint8 surf = m_aWheelColPoints[i].surfaceB;
-		if(surf == SURFACE_GRAVEL || surf == SURFACE_WATER || surf == SURFACE_HEDGE){
-			if(surfShake < 0.2f)
-				surfShake = 0.3f;
-		}else if(surf == SURFACE_MUD_DRY || surf == SURFACE_SAND){
-			if(surfShake < 0.1f)
-				surfShake = 0.2f;
-		}else if(surf == SURFACE_GRASS){
-			if(surfShake < 0.05f)
-				surfShake = 0.1f;
-		}
+		ShakeBySurface(this, i, surfShake);
 
 		m_aSuspensionSpringRatioPrev[i] = m_aSuspensionSpringRatio[i];
 		m_aSuspensionSpringRatio[i] = 1.0f;
