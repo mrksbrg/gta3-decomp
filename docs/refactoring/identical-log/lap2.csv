@@ -3596,3 +3596,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,_FindMP3s,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,G,CPhoneInfo::Update,src/control/PhoneCalls.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PhoneCalls.cpp: CPhoneInfo::Update differs
 2026-12-27,,S,FindBoundPointsAtX,src/core/ZoneCullBounds.cpp src/core/ZoneCullBounds.h src/core/ZoneCullPoints.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,AddRoadEnd,src/control/PathLinks.cpp src/control/PathRoadEnds.cpp src/control/PathRoadEnds.h,identical,19.44.35230,d06a7ceb3560,

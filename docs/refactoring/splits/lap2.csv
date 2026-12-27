@@ -190,3 +190,5 @@ src/control/PhonesSave.cpp,src/control/Phones.cpp,15d92f4773
 src/control/PhoneCalls.cpp,src/control/Phones.cpp,3bc556d8fa
 src/core/ZoneCullBounds.cpp,src/core/ZoneCullPoints.cpp,2589affb9b
 src/core/ZoneCullBounds.h,src/core/ZoneCullPoints.cpp,2589affb9b
+src/control/PathRoadEnds.cpp,src/control/PathLinks.cpp,aaed59d669
+src/control/PathRoadEnds.h,src/control/PathLinks.cpp,aaed59d669
