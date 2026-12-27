@@ -345,6 +345,17 @@ void CGarage::UpdateBombShop()
 		}
 }
 
+static void
+StoreCarsOfHideOut(CGarage *garage)
+{
+	switch (garage->m_eGarageType) {
+	case GARAGE_HIDEOUT_ONE:   garage->StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse1, MAX_STORED_CARS_IN_INDUSTRIAL); break;
+	case GARAGE_HIDEOUT_TWO:   garage->StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse2, MAX_STORED_CARS_IN_COMMERCIAL); break;
+	case GARAGE_HIDEOUT_THREE: garage->StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse3, MAX_STORED_CARS_IN_SUBURBAN);   break;
+	default: break;
+	}
+}
+
 void CGarage::UpdateHideOutGarage()
 {
 	switch (m_eGarageState) {
@@ -375,12 +386,7 @@ void CGarage::UpdateHideOutGarage()
 		else if (m_fDoorPos == 0.0f) {
 			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
 			m_eGarageState = GS_FULLYCLOSED;
-			switch (m_eGarageType) {
-			case GARAGE_HIDEOUT_ONE:   StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse1, MAX_STORED_CARS_IN_INDUSTRIAL); break;
-			case GARAGE_HIDEOUT_TWO:   StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse2, MAX_STORED_CARS_IN_COMMERCIAL); break;
-			case GARAGE_HIDEOUT_THREE: StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse3, MAX_STORED_CARS_IN_SUBURBAN);   break;
-			default: break;
-			}
+			StoreCarsOfHideOut(this);
 		}
 		UpdateDoorsHeight();
 		break;
