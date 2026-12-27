@@ -159,6 +159,14 @@ ImproveGrip(bool strongGrip2, float &traction, float &acceleration)
 	}
 }
 
+static float
+FindRearWheelThrust(CAutomobile *car, float acceleration)
+{
+	if(mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier))
+		return acceleration;
+	return 0.0f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -477,10 +485,7 @@ CAutomobile::ProcessControl(void)
 #endif
 
 			if(m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f){
-				if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier))
-					fThrust = acceleration;
-				else
-					fThrust = 0.0f;
+				fThrust = FindRearWheelThrust(this, acceleration);
 
 				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_LEFT, traction);
 				WheelState[CARWHEEL_REAR_LEFT] = m_aWheelState[CARWHEEL_REAR_LEFT];
@@ -508,10 +513,7 @@ CAutomobile::ProcessControl(void)
 			}
 
 			if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
-				if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier))
-					fThrust = acceleration;
-				else
-					fThrust = 0.0f;
+				fThrust = FindRearWheelThrust(this, acceleration);
 
 				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_RIGHT, traction);
 				WheelState[CARWHEEL_REAR_RIGHT] = m_aWheelState[CARWHEEL_REAR_RIGHT];
