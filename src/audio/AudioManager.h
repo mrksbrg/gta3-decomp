@@ -207,6 +207,8 @@ enum {
 enum PLAY_STATUS { PLAY_STATUS_STOPPED = 0, PLAY_STATUS_PLAYING, PLAY_STATUS_FINISHED };
 enum LOADING_STATUS { LOADING_STATUS_NOT_LOADED = 0, LOADING_STATUS_LOADED, LOADING_STATUS_LOADING };
 
+struct CPlayerCarSound;
+
 class cAudioManager
 {
 public:
@@ -352,7 +354,7 @@ public:
 	void UpdateGasPedalAudio(CAutomobile *automobile); // inlined on PS2
 	void PlayerJustGotInCar();
 	void PlayerJustLeftCar();
-	void AddPlayerCarSample(uint8 emittingVolume, uint32 freq, uint32 sample, uint8 bank, uint8 counter, bool8 notLooping);
+	void AddPlayerCarSample(uint8 emittingVolume, const CPlayerCarSound &sound, bool8 notLooping);
 	void ProcessCesna(cVehicleParams &params);
 	void ProcessPlayersVehicleEngine(cVehicleParams &params, CAutomobile *automobile);
 	bool8 ProcessVehicleSkidding(cVehicleParams &params);

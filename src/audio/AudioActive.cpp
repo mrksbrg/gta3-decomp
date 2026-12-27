@@ -195,13 +195,39 @@ CountFramesToPlay(cAudioManager *manager, tSound &sample)
 	return true;
 }
 
+static void
+ApplyDopplerEffect(cAudioManager *manager, tSound &sample, uint8 j)
+{
+	float position2;
+	float position1;
+
+	position2 = sample.m_fDistance;
+	position1 = manager->m_asActiveSamples[j].m_fDistance;
+	manager->m_asActiveSamples[j].m_fDistance = sample.m_fDistance;
+	sample.m_nFrequency = manager->ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
+}
+
+static void
+FindPositionOfNewSample(cAudioManager *manager, uint8 j, CVector &position)
+{
+	if (!manager->m_asActiveSamples[j].m_bIs2D) {
+		manager->TranslateEntity(&manager->m_asActiveSamples[j].m_vecPos, &position);
+#ifndef EXTERNAL_3D_SOUND
+		manager->m_asActiveSamples[j].m_nPan = manager->ComputePan(manager->m_asActiveSamples[j].m_MaxDistance, &position);
+#endif
+	}
+}
+
+static bool
+HasNoFramesToPlay(cAudioManager *manager, tSound &sample)
+{
+	return sample.m_nLoopCount > 0 && !CountFramesToPlay(manager, sample);
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
 	bool8 flag;
-	float position2;
-	float position1;
-
 	uint8 vol;
 	uint8 emittingVol;
 	CVector position;
@@ -256,10 +282,7 @@ cAudioManager::ProcessActiveQueues()
 						SampleManager.SetChannelVolume(j, emittingVol);
 #endif
 					} else {
-						position2 = sample.m_fDistance;
-						position1 = m_asActiveSamples[j].m_fDistance;
-						m_asActiveSamples[j].m_fDistance = sample.m_fDistance;
-						sample.m_nFrequency = ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
+						ApplyDopplerEffect(this, sample, j);
 						if (sample.m_nFrequency != m_asActiveSamples[j].m_nFrequency) {
 							uint32 freq = Clamp2((int32)sample.m_nFrequency, (int32)m_asActiveSamples[j].m_nFrequency, 6000);
 							m_asActiveSamples[j].m_nFrequency = freq;
@@ -305,15 +328,10 @@ cAudioManager::ProcessActiveQueues()
 			{
 				for (uint8 j = 0; j < m_nActiveSamples; j++) {
 					if (!m_asActiveSamples[j].m_bIsBeingPlayed) {
-						if (sample.m_nLoopCount > 0 && !CountFramesToPlay(this, sample))
+						if (HasNoFramesToPlay(this, sample))
 							continue;
 						memcpy(&m_asActiveSamples[j], &sample, sizeof(tSound));
-						if (!m_asActiveSamples[j].m_bIs2D) {
-							TranslateEntity(&m_asActiveSamples[j].m_vecPos, &position);
-#ifndef EXTERNAL_3D_SOUND
-							m_asActiveSamples[j].m_nPan = ComputePan(m_asActiveSamples[j].m_MaxDistance, &position);
-#endif
-						}
+						FindPositionOfNewSample(this, j, position);
 						emittingVol = m_bDoubleVolume ? 2 * Min(63, m_asActiveSamples[j].WORKING_VOLUME_FIELD) : m_asActiveSamples[j].WORKING_VOLUME_FIELD;
 #ifdef GTA_PS2
 						{

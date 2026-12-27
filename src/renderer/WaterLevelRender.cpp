@@ -81,21 +81,28 @@ SectorRadius(float fSize)
 	return Sqrt(Pow(fSize, 2) + Pow(fSize, 2));
 }
 
+struct CSmallSectorPosition
+{
+	float fSmallX;
+	float fSmallY;
+	float fZ;
+};
+
 static void
-RenderSmallSector(const CVector2D &camPos, float fSmallX, float fSmallY, float fZ, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
+RenderSmallSector(const CVector2D &camPos, const CSmallSectorPosition &position, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
 {
 	CVector2D vecSmallSectorCentre
 	(
-		fSmallX + SMALL_SECTOR_SIZE/2,
-		fSmallY + SMALL_SECTOR_SIZE/2
+		position.fSmallX + SMALL_SECTOR_SIZE/2,
+		position.fSmallY + SMALL_SECTOR_SIZE/2
 	);
 
 	float fSmallSectorDistToCamSqr = (camPos - vecSmallSectorCentre).MagnitudeSqr();
 
 	if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
-		CWaterLevel::RenderOneWavySector(fSmallX, fSmallY, fZ, color);
+		CWaterLevel::RenderOneWavySector({ position.fSmallX, position.fSmallY, position.fZ }, color);
 	else
-		CWaterLevel::RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
+		CWaterLevel::RenderOneFlatSmallWaterPoly(position.fSmallX, position.fSmallY, position.fZ, color);
 }
 
 static bool
@@ -211,8 +218,14 @@ AddBirdsInGoodWeather(bool wavesCalculatedThisFrame)
 	}
 }
 
+struct CHugeSectorSides
+{
+	bool bUseCamStartX;
+	bool bUseCamEndX;
+};
+
 static void
-RenderHugeSectorsAtSides(bool bUseCamStartX, bool bUseCamEndX, const CVector2D &camPos, float fHugeSectorMaxRenderDistSqr, const RwRGBA &color)
+RenderHugeSectorsAtSides(const CHugeSectorSides &sides, const CVector2D &camPos, float fHugeSectorMaxRenderDistSqr, const RwRGBA &color)
 {
 	for ( int32 y = 5; y < 21; y++ )
 	{
@@ -222,7 +235,7 @@ RenderHugeSectorsAtSides(bool bUseCamStartX, bool bUseCamEndX, const CVector2D &
 			float fX2 = WATER_SIGN_X(float(x) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
 			float fY = WATER_SIGN_Y(float(y) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
 			
-			if ( !bUseCamStartX )
+			if ( !sides.bUseCamStartX )
 			{
 				CVector2D vecExtraHugeSectorCentre
 				(
@@ -233,7 +246,7 @@ RenderHugeSectorsAtSides(bool bUseCamStartX, bool bUseCamEndX, const CVector2D &
 				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
 			}
 			
-			if ( !bUseCamEndX )
+			if ( !sides.bUseCamEndX )
 			{
 				CVector2D vecExtraHugeSectorCentre
 				(
@@ -265,50 +278,50 @@ SetWaterRenderStates(void)
 }
 
 void
-CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
+CWaterLevel::RenderSmallSectors(const CSectorNumber &sector, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
 {
-	float fLargeX = WATER_FROM_LARGE_SECTOR_X(x);
-	float fLargeY = WATER_FROM_LARGE_SECTOR_Y(y);
+	float fLargeX = WATER_FROM_LARGE_SECTOR_X(sector.x);
+	float fLargeY = WATER_FROM_LARGE_SECTOR_Y(sector.y);
 	float fZ;
 	
 	// WS
-	if ( aWaterFineBlockList[2*x+0][2*y+0] >= 0 )
+	if ( aWaterFineBlockList[2*sector.x+0][2*sector.y+0] >= 0 )
 	{
 		float fSmallX = fLargeX;
 		float fSmallY = fLargeY;
 		
-		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+0][2*y+0] ];
-		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*sector.x+0][2*sector.y+0] ];
+		RenderSmallSector(camPos, { fSmallX, fSmallY, fZ }, fWavySectorMaxRenderDistSqr, color);
 	}
 	
 	// SE
-	if ( aWaterFineBlockList[2*x+1][2*y+0] >= 0 )
+	if ( aWaterFineBlockList[2*sector.x+1][2*sector.y+0] >= 0 )
 	{
 		float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
 		float fSmallY = fLargeY;
 		
-		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+1][2*y+0] ];
-		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*sector.x+1][2*sector.y+0] ];
+		RenderSmallSector(camPos, { fSmallX, fSmallY, fZ }, fWavySectorMaxRenderDistSqr, color);
 	}
 	
 	// WN
-	if ( aWaterFineBlockList[2*x+0][2*y+1] >= 0 )
+	if ( aWaterFineBlockList[2*sector.x+0][2*sector.y+1] >= 0 )
 	{
 		float fSmallX = fLargeX;
 		float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
 		
-		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+0][2*y+1] ];
-		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*sector.x+0][2*sector.y+1] ];
+		RenderSmallSector(camPos, { fSmallX, fSmallY, fZ }, fWavySectorMaxRenderDistSqr, color);
 	}
 	
 	//NE
-	if ( aWaterFineBlockList[2*x+1][2*y+1] >= 0 )
+	if ( aWaterFineBlockList[2*sector.x+1][2*sector.y+1] >= 0 )
 	{
 		float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
 		float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
 		
-		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+1][2*y+1] ];
-		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*sector.x+1][2*sector.y+1] ];
+		RenderSmallSector(camPos, { fSmallX, fSmallY, fZ }, fWavySectorMaxRenderDistSqr, color);
 	}
 }
 
@@ -484,7 +497,7 @@ CWaterLevel::RenderWater()
 
 						if ( fLargeSectorDistToCamSqr < SQR(176.0f) )
 						{						
-							RenderSmallSectors(x2, y2, camPos, fWavySectorMaxRenderDistSqr, color);
+							RenderSmallSectors({ x2, y2 }, camPos, fWavySectorMaxRenderDistSqr, color);
 						}
 						else
 						{
@@ -523,7 +536,7 @@ CWaterLevel::RenderWater()
 
 	RenderHugeSectorsAtStartY(bUseCamStartY, camPos, fHugeSectorMaxRenderDistSqr, color);
 	
-	RenderHugeSectorsAtSides(bUseCamStartX, bUseCamEndX, camPos, fHugeSectorMaxRenderDistSqr, color);
+	RenderHugeSectorsAtSides({ bUseCamStartX, bUseCamEndX }, camPos, fHugeSectorMaxRenderDistSqr, color);
 
 	RenderAndEmptyRenderBuffer();
 	

@@ -116,6 +116,7 @@ public:
 	// from CEntity
 	void SetModelIndex(uint32 id);
 	void ProcessControl(void);
+	void JumpWhenHornSounds(void);
 	void Teleport(CVector v);
 	void PreRender(void);
 	void Render(void);

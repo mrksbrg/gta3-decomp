@@ -116,7 +116,7 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, infX, infY, supX, supY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -238,8 +238,8 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantAngledArea((uintptr)this + m_nIp, infX, infY, supX, supY,
-			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantAngledArea((uintptr)this + m_nIp, { infX, infY, supX, supY,
+			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -359,7 +359,7 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, infX, infY, supX, supY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -457,7 +457,7 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, infX, infY, supX, supY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -466,23 +466,23 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
 }
 
-void CTheScripts::HighlightImportantArea(uint32 id, float x1, float y1, float x2, float y2, float z)
+void CTheScripts::HighlightImportantArea(uint32 id, const CAreaCorners &corners, float z)
 {
 	float infX, infY, supX, supY;
-	if (x1 < x2) {
-		infX = x1;
-		supX = x2;
+	if (corners.x1 < corners.x2) {
+		infX = corners.x1;
+		supX = corners.x2;
 	} else {
-		infX = x2;
-		supX = x1;
+		infX = corners.x2;
+		supX = corners.x1;
 	}
-	if (y1 < y2) {
-		infY = y1;
-		supY = y2;
+	if (corners.y1 < corners.y2) {
+		infY = corners.y1;
+		supY = corners.y2;
 	}
 	else {
-		infY = y2;
-		supY = y1;
+		infY = corners.y2;
+		supY = corners.y1;
 	}
 	CVector center;
 	center.x = (infX + supX) / 2;
@@ -491,27 +491,27 @@ void CTheScripts::HighlightImportantArea(uint32 id, float x1, float y1, float x2
 	CShadows::RenderIndicatorShadow(id, 2, gpGoalTex, &center, supX - center.x, 0.0f, 0.0f, center.y - supY, 0);
 }
 
-void CTheScripts::HighlightImportantAngledArea(uint32 id, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, float z)
+void CTheScripts::HighlightImportantAngledArea(uint32 id, const CAngledAreaCorners &corners, float z)
 {
 	float infX, infY, supX, supY, X, Y;
-	X = (x1 + x2) / 2;
-	Y = (y1 + y2) / 2;
+	X = (corners.x1 + corners.x2) / 2;
+	Y = (corners.y1 + corners.y2) / 2;
 	supX = infX = X;
 	supY = infY = Y;
-	X = (x2 + x3) / 2;
-	Y = (y2 + y3) / 2;
+	X = (corners.x2 + corners.x3) / 2;
+	Y = (corners.y2 + corners.y3) / 2;
 	infX = Min(infX, X);
 	supX = Max(supX, X);
 	infY = Min(infY, Y);
 	supY = Max(supY, Y);
-	X = (x3 + x4) / 2;
-	Y = (y3 + y4) / 2;
+	X = (corners.x3 + corners.x4) / 2;
+	Y = (corners.y3 + corners.y4) / 2;
 	infX = Min(infX, X);
 	supX = Max(supX, X);
 	infY = Min(infY, Y);
 	supY = Max(supY, Y);
-	X = (x4 + x1) / 2;
-	Y = (y4 + y1) / 2;
+	X = (corners.x4 + corners.x1) / 2;
+	Y = (corners.y4 + corners.y1) / 2;
 	infX = Min(infX, X);
 	supX = Max(supX, X);
 	infY = Min(infY, Y);
