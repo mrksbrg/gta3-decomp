@@ -76,6 +76,29 @@ LoadPathLine(const char *line, int &pathIndex, char *pathTypeStr)
 	}
 }
 
+static void
+LoadSceneLine(const char *line, int section, int &pathIndex, char *pathTypeStr)
+{
+	switch(section){
+	case INST:
+		CFileLoader::LoadObjectInstance(line);
+		break;
+	case ZONE:
+		CFileLoader::LoadZone(line);
+		break;
+	case CULL:
+		CFileLoader::LoadCullZone(line);
+		break;
+	case PICK:
+		// unused
+		CFileLoader::LoadPickup(line);
+		break;
+	case PATH:
+		// unfinished in the game
+		LoadPathLine(line, pathIndex, pathTypeStr);
+		break;
+	}}
+
 void
 CFileLoader::LoadScene(const char *filename)
 {
@@ -98,25 +121,9 @@ CFileLoader::LoadScene(const char *filename)
 			FindSection(line, section);
 		}else if(isLine3(line, 'e','n','d')){
 			section = NONE;
-		}else switch(section){
-		case INST:
-			LoadObjectInstance(line);
-			break;
-		case ZONE:
-			LoadZone(line);
-			break;
-		case CULL:
-			LoadCullZone(line);
-			break;
-		case PICK:
-			// unused
-			LoadPickup(line);
-			break;
-		case PATH:
-			// unfinished in the game
-			LoadPathLine(line, pathIndex, pathTypeStr);
-			break;
-		}
+		}else
+			LoadSceneLine(line, section, pathIndex, pathTypeStr);
+
 	}
 	CFileMgr::CloseFile(fd);
 
