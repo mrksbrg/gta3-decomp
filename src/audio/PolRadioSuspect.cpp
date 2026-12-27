@@ -166,6 +166,25 @@ Const uint32 gCarColourTable[][3] = {
 	{SFX_POLICE_RADIO_DARK, TOTAL_AUDIO_SAMPLES, TOTAL_AUDIO_SAMPLES}
 };
 
+static void
+ReportCarColour(cAudioManager *manager, uint32 color_pre_modifier, uint32 main_color, uint32 color_post_modifier)
+{
+#ifdef FIX_BUGS
+	if (main_color == SFX_POLICE_RADIO_ORANGE && color_pre_modifier == TOTAL_AUDIO_SAMPLES)
+#else
+	if (main_color == SFX_POLICE_RADIO_ORANGE)
+#endif
+		manager->m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_IN_AN);
+	else
+		manager->m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_IN_A);
+	if (color_pre_modifier != TOTAL_AUDIO_SAMPLES)
+		manager->m_sPoliceRadioQueue.Add(color_pre_modifier);
+	if (main_color != TOTAL_AUDIO_SAMPLES)
+		manager->m_sPoliceRadioQueue.Add(main_color);
+	if (color_post_modifier != TOTAL_AUDIO_SAMPLES)
+		manager->m_sPoliceRadioQueue.Add(color_post_modifier);
+}
+
 void
 cAudioManager::SetupSuspectLastSeenReport()
 {
@@ -300,20 +319,7 @@ cAudioManager::SetupSuspectLastSeenReport()
 		m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_SUSPECT);
 		if (m_anRandomTable[3] % 2) 
 			m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_LAST_SEEN);
-#ifdef FIX_BUGS
-		if (main_color == SFX_POLICE_RADIO_ORANGE && color_pre_modifier == TOTAL_AUDIO_SAMPLES)
-#else
-		if (main_color == SFX_POLICE_RADIO_ORANGE)
-#endif
-			m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_IN_AN);
-		else
-			m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_IN_A);
-		if (color_pre_modifier != TOTAL_AUDIO_SAMPLES)
-			m_sPoliceRadioQueue.Add(color_pre_modifier);
-		if (main_color != TOTAL_AUDIO_SAMPLES)
-			m_sPoliceRadioQueue.Add(main_color);
-		if (color_post_modifier != TOTAL_AUDIO_SAMPLES)
-			m_sPoliceRadioQueue.Add(color_post_modifier);
+		ReportCarColour(this, color_pre_modifier, main_color, color_post_modifier);
 		m_sPoliceRadioQueue.Add(sample);
 		m_sPoliceRadioQueue.Add(m_anRandomTable[0] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
 		m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
