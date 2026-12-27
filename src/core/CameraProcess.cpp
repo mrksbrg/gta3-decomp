@@ -228,6 +228,23 @@ SetLodDistance(CCamera *camera)
 #endif
 }
 
+static void
+KeepTrackOfSpeed(CCamera *camera)
+{
+	if(camera->m_bJustInitalised || camera->m_bJust_Switched){
+		camera->m_PreviousCameraPosition = camera->GetPosition();
+		camera->m_bJustInitalised = false;
+	}
+	camera->m_CameraSpeedSoFar += (camera->GetPosition() - camera->m_PreviousCameraPosition).Magnitude();
+	camera->m_iNumFramesSoFar++;
+	if(camera->m_iNumFramesSoFar == camera->m_iWorkOutSpeedThisNumFrames){
+		camera->m_CameraAverageSpeed = camera->m_CameraSpeedSoFar / camera->m_iWorkOutSpeedThisNumFrames;
+		camera->m_CameraSpeedSoFar = 0.0f;
+		camera->m_iNumFramesSoFar = 0;
+	}
+	camera->m_PreviousCameraPosition = camera->GetPosition();
+}
+
 void
 CCamera::Process(void)
 {
@@ -602,18 +619,7 @@ CCamera::Process(void)
 	SetLodDistance(this);
 
 	// Keep track of speed
-	if(m_bJustInitalised || m_bJust_Switched){
-		m_PreviousCameraPosition = GetPosition();
-		m_bJustInitalised = false;
-	}
-	m_CameraSpeedSoFar += (GetPosition() - m_PreviousCameraPosition).Magnitude();
-	m_iNumFramesSoFar++;
-	if(m_iNumFramesSoFar == m_iWorkOutSpeedThisNumFrames){
-		m_CameraAverageSpeed = m_CameraSpeedSoFar / m_iWorkOutSpeedThisNumFrames;
-		m_CameraSpeedSoFar = 0.0f;
-		m_iNumFramesSoFar = 0;
-	}
-	m_PreviousCameraPosition = GetPosition();
+	KeepTrackOfSpeed(this);
 
 	// PS2 normalizes a CVector2D GetForward() here. is it used anywhere?
 
