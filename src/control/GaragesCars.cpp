@@ -363,6 +363,16 @@ FinishKeepingCar(CGarage *garage)
 	}
 }
 
+static bool
+IsTargetBroughtBack(CGarage *garage, float distance)
+{
+	return FindPlayerVehicle() == garage->m_pTarget && garage->m_pTarget &&
+	garage->CalcDistToGarageRectangleSquared(
+		FindPlayerVehicle()->GetPosition().x,
+		FindPlayerVehicle()->GetPosition().y
+		) < SQR(distance);
+}
+
 void CGarage::UpdateGarageThatKeepsCar()
 {
 	switch (m_eGarageState) {
@@ -377,11 +387,7 @@ void CGarage::UpdateGarageThatKeepsCar()
 		UpdateDoorsHeight();
 		break;
 	case GS_FULLYCLOSED:
-		if (FindPlayerVehicle() == m_pTarget && m_pTarget &&
-			CalcDistToGarageRectangleSquared(
-				FindPlayerVehicle()->GetPosition().x,
-				FindPlayerVehicle()->GetPosition().y
-				) < SQR(DISTANCE_TO_ACTIVATE_KEEPCAR_GARAGE))
+		if (IsTargetBroughtBack(this, DISTANCE_TO_ACTIVATE_KEEPCAR_GARAGE))
 			m_eGarageState = GS_OPENING;
 		break;
 	case GS_OPENING:
@@ -418,11 +424,7 @@ void CGarage::UpdateGarageForMissionCar()
 		UpdateDoorsHeight();
 		break;
 	case GS_FULLYCLOSED:
-		if (FindPlayerVehicle() == m_pTarget && m_pTarget &&
-			CalcDistToGarageRectangleSquared(
-				FindPlayerVehicle()->GetPosition().x,
-				FindPlayerVehicle()->GetPosition().y
-				) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
+		if (IsTargetBroughtBack(this, DISTANCE_TO_ACTIVATE_GARAGE))
 			m_eGarageState = GS_OPENING;
 		break;
 	case GS_OPENING:
