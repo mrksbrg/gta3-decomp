@@ -3362,3 +3362,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingDelete.cpp: CStreaming::DeleteFarAwayRwObjects differs; DeleteFarAwayRwObjectsInSector is new
 2026-12-27,,D,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingDelete.cpp: CStreaming::DeleteFarAwayRwObjects differs; DeleteFarAwayRwObjectsInColumn is new
 2026-12-27,,D,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingDelete.cpp: CStreaming::DeleteFarAwayRwObjects differs; DeleteFarAwayRwObjectsInRow is new; DeleteFarAwayRwObjectsInSector is gone
+2026-12-27,,E,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp,identical,19.44.35230,d06a7ceb3560,
