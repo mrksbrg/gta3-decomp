@@ -61,7 +61,7 @@ IsSurfaceIgnored(bool ignoreSeeThrough, const uint8 &surface)
 
 #ifndef VU_COLLISION
 static bool
-TestLineAgainstParts(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
+TestLineAgainstSpheres(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
 {
 	int i;
 
@@ -70,6 +70,17 @@ TestLineAgainstParts(const CColLine &newline, CColModel &model, bool ignoreSeeTh
 		if(CCollision::TestLineSphere(newline, model.spheres[i]))
 			return true;
 	}
+
+	return false;
+}
+
+static bool
+TestLineAgainstParts(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
+{
+	int i;
+
+	if(TestLineAgainstSpheres(newline, model, ignoreSeeThrough))
+		return true;
 
 	for(i = 0; i < model.numBoxes; i++){
 		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;

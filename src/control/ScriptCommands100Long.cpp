@@ -65,173 +65,6 @@ FindVehicleOfPed(CPed *ped)
 	return vehicle;
 }
 
-static void
-ChooseModelOfSpecialPed(void)
-{
-	switch (ScriptParams[1]) {
-	case MI_COP:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_STREET;
-		break;
-	case MI_SWAT:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_SWAT;
-		break;
-	case MI_FBI:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_FBI;
-		break;
-	case MI_ARMY:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_ARMY;
-		break;
-	case MI_MEDIC:
-		if (ScriptParams[0] == PEDTYPE_EMERGENCY)
-			ScriptParams[1] = PEDTYPE_EMERGENCY;
-		break;
-	case MI_FIREMAN:
-		if (ScriptParams[0] == PEDTYPE_FIREMAN)
-			ScriptParams[1] = PEDTYPE_FIREMAN;
-		break;
-	default:
-		break;
-	}
-}
-
-static void
-JoinRoadsForMission(CVehicle *car)
-{
-	switch (car->AutoPilot.m_nCarMission) {
-	case MISSION_CRUISE:
-		CCarCtrl::JoinCarWithRoadSystem(car);
-		break;
-	case MISSION_RAMPLAYER_FARAWAY:
-	case MISSION_RAMPLAYER_CLOSE:
-	case MISSION_BLOCKPLAYER_FARAWAY:
-	case MISSION_BLOCKPLAYER_CLOSE:
-	case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, FindPlayerCoors(), false);
-		break;
-	case MISSION_GOTOCOORDS:
-	case MISSION_GOTOCOORDS_STRAIGHT:
-		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
-		break;
-	case MISSION_GOTOCOORDS_ACCURATE:
-	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
-		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
-		break;
-	case MISSION_RAMCAR_FARAWAY:
-	case MISSION_RAMCAR_CLOSE:
-	case MISSION_BLOCKCAR_FARAWAY:
-	case MISSION_BLOCKCAR_CLOSE:
-	case MISSION_BLOCKCAR_HANDBRAKESTOP:
-		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
-		break;
-	default:
-		break;
-	}
-}
-
-int8 CRunningScript::SetCarCoordinates()
-{
-	CollectParameters(&m_nIp, 4);
-	CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(car);
-	CVector pos = *(CVector*)&ScriptParams[1];
-	PutOnGroundIfNoHeight(pos);
-	pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
-	car->SetIsStatic(false);
-	/* Again weird usage of virtual functions. */
-	if (car->IsBoat()) {
-		car->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, car);
-	}
-	else {
-		car->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, car);
-		/* May the following be inlined CCarCtrl function? */
-		JoinRoadsForMission(car);
-	}
-	return 0;
-}
-
-int8 CRunningScript::CreateChar()
-{
-	CollectParameters(&m_nIp, 5);
-	ChooseModelOfSpecialPed();
-	CPed* ped;
-	if (ScriptParams[0] == PEDTYPE_COP)
-		ped = new CCopPed((eCopType)ScriptParams[1]);
-	else if (ScriptParams[0] == PEDTYPE_EMERGENCY || ScriptParams[0] == PEDTYPE_FIREMAN)
-		ped = new CEmergencyPed(ScriptParams[1]);
-	else
-		ped = new CCivilianPed((ePedType)ScriptParams[0], ScriptParams[1]);
-	ped->CharCreatedBy = MISSION_CHAR;
-	ped->bRespondsToThreats = false;
-	ped->bAllowMedicsToReviveMe = false;
-	CVector pos = *(CVector*)&ScriptParams[2];
-	PutOnGroundIfNoHeight(pos);
-	pos.z += 1.0f;
-	ped->SetPosition(pos);
-	ped->SetOrientation(0.0f, 0.0f, 0.0f);
-	CTheScripts::ClearSpaceForMissionEntity(pos, ped);
-	CWorld::Add(ped);
-	ped->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pos);
-	CPopulation::ms_nTotalMissionPeds++;
-	ScriptParams[0] = CPools::GetPedPool()->GetIndex(ped);
-	StoreParameters(&m_nIp, 1);
-	CleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
-	return 0;
-}
-
-int8 CRunningScript::SetCharCoordinates(int32 command)
-{
-	CollectParameters(&m_nIp, 4);
-	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(ped);
-	CVehicle* vehicle;
-	vehicle = FindVehicleOfPed(ped);
-	CVector pos = *(CVector*)&ScriptParams[1];
-	PutOnGroundIfNoHeight(pos);
-	/* The following block was once again written
-	 * by someone not familiar with virtual functions.
-	 * It doesn't require any ifs at all.
-	 * To keep as close to original as possible, I'll keep it.
-	 * Maybe there was more commented out/debug
-	 * stuff, but I doubt it.
-	 */
-	if (!vehicle) {
-		pos.z += ped->GetDistanceFromCentreOfMassToBaseOfModel();
-		ped->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, ped);
-	}
-	else if (vehicle->IsBoat()) {
-		pos.z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-		vehicle->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, vehicle);
-	}
-	else {
-		pos.z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-		vehicle->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, vehicle);
-	}
-	/* Short version of this command.
-	 *
-	 * CollectParameters(&m_nIp, 4);
-	 * CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	 * script_assert(ped);
-	 * CEntity* entityToMove = ped->bInVehicle ? ped->m_pMyVehicle : ped;
-	 * CVector pos = *(CVector*)&ScriptParams[1];
-	 * if (pos.z <= MAP_Z_LOW_LIMIT)
-	 *	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	 * pos.z += entityToMove->GetDistanceFromCentreOfMassToBaseOfModel();
-	 * entityToMove->Teleport(pos);
-	 * CTheScripts::ClearSpaceForMissionEntity(pos, entityToMove);
-	 *
-	 */
-	return 0;
-}
-
 int8 CRunningScript::CreateCar()
 {
 	CollectParameters(&m_nIp, 4);
@@ -280,30 +113,6 @@ int8 CRunningScript::CreateCar()
 	return 0;
 }
 
-int8 CRunningScript::IsCharInArea3D()
-{
-	CollectParameters(&m_nIp, 8);
-	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(ped);
-	CVehicle* vehicle;
-	vehicle = FindVehicleOfPed(ped);
-	float x1 = *(float*)&ScriptParams[1];
-	float y1 = *(float*)&ScriptParams[2];
-	float z1 = *(float*)&ScriptParams[3];
-	float x2 = *(float*)&ScriptParams[4];
-	float y2 = *(float*)&ScriptParams[5];
-	float z2 = *(float*)&ScriptParams[6];
-	if (vehicle)
-		UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
-	else
-		UpdateCompareFlag(ped->IsWithinArea(x1, y1, z1, x2, y2, z2));
-	if (ScriptParams[7])
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, (z1 + z2) / 2);
-	if (CTheScripts::DbgFlag)
-		CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);
-	return 0;
-}
-
 int8 CRunningScript::SetCarCruiseSpeed()
 {
 	CollectParameters(&m_nIp, 2);
@@ -317,47 +126,6 @@ int8 CRunningScript::SetCarCruiseSpeed()
 #else
 	car->AutoPilot.m_nCruiseSpeed = Min(*(float*)&ScriptParams[1], 60.0f * car->pHandling->Transmission.fMaxCruiseVelocity);
 #endif
-	return 0;
-}
-
-int8 CRunningScript::IsCharInArea2D()
-{
-	CollectParameters(&m_nIp, 6);
-	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(ped);
-	CVehicle* vehicle;
-	vehicle = FindVehicleOfPed(ped);
-	float x1 = *(float*)&ScriptParams[1];
-	float y1 = *(float*)&ScriptParams[2];
-	float x2 = *(float*)&ScriptParams[3];
-	float y2 = *(float*)&ScriptParams[4];
-	if (vehicle)
-		UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, x2, y2));
-	else
-		UpdateCompareFlag(ped->IsWithinArea(x1, y1, x2, y2));
-	if (ScriptParams[5])
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
-	if (CTheScripts::DbgFlag)
-		CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
-	return 0;
-}
-
-int8 CRunningScript::IsCarInArea3D()
-{
-	CollectParameters(&m_nIp, 8);
-	CVehicle* vehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(vehicle);
-	float x1 = *(float*)&ScriptParams[1];
-	float y1 = *(float*)&ScriptParams[2];
-	float z1 = *(float*)&ScriptParams[3];
-	float x2 = *(float*)&ScriptParams[4];
-	float y2 = *(float*)&ScriptParams[5];
-	float z2 = *(float*)&ScriptParams[6];
-	UpdateCompareFlag(vehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
-	if (ScriptParams[7])
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, (z1 + z2) / 2);
-	if (CTheScripts::DbgFlag)
-		CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);
 	return 0;
 }
 
@@ -376,23 +144,6 @@ int8 CRunningScript::CharWanderDir()
 		path = CGeneral::GetRandomNumberInRange(0, 7);
 #endif
 	ped->SetWanderPath(path);
-	return 0;
-}
-
-int8 CRunningScript::IsCarInArea2D()
-{
-	CollectParameters(&m_nIp, 6);
-	CVehicle* vehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(vehicle);
-	float x1 = *(float*)&ScriptParams[1];
-	float y1 = *(float*)&ScriptParams[2];
-	float x2 = *(float*)&ScriptParams[3];
-	float y2 = *(float*)&ScriptParams[4];
-	UpdateCompareFlag(vehicle->IsWithinArea(x1, y1, x2, y2));
-	if (ScriptParams[5])
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
-	if (CTheScripts::DbgFlag)
-		CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
 	return 0;
 }
 

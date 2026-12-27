@@ -98,6 +98,16 @@ ShowTrainFromNode(CCamera *camera, CTrain *target)
 	RwCameraSetNearClipPlane(Scene.camera, camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_fNearClip);
 }
 
+static void
+ShowTrainUntilItStops(CCamera *camera, CTrain *target)
+{
+	if(DotProduct(((CTrain*)camera->pTargetEntity)->GetMoveSpeed(), camera->pTargetEntity->GetForward()) < 0.001f){
+		ReturnCamToPlayer(camera, target);
+	}else{
+		ShowTrainFromNode(camera, target);
+	}
+}
+
 void
 CCamera::Process_Train_Camera_Control(void)
 {
@@ -124,11 +134,7 @@ CCamera::Process_Train_Camera_Control(void)
 
 	if(found){
 		SetWideScreenOn();
-		if(DotProduct(((CTrain*)pTargetEntity)->GetMoveSpeed(), pTargetEntity->GetForward()) < 0.001f){
-			ReturnCamToPlayer(this, target);
-		}else{
-			ShowTrainFromNode(this, target);
-		}
+		ShowTrainUntilItStops(this, target);
 	}else{
 		if(DotProduct(((CTrain*)pTargetEntity)->GetMoveSpeed(), pTargetEntity->GetForward()) < 0.001f){
 			ReturnCamToPlayer(this, target);

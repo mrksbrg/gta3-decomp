@@ -216,65 +216,6 @@ CCullZone::DoStuffLeavingZone_OneTreadableBoth(uint16 i)
 	}
 }
 
-void
-CCullZone::DoStuffEnteringZone(void)
-{
-	int i;
-
-	for(i = 0; i < m_numBuildings; i++)
-		DoStuffEnteringZone_OneBuilding(CCullZones::aIndices[m_indexStart + i]);
-	for(; i < m_numBuildings + m_numTreadablesPlus10m; i++)
-		DoStuffEnteringZone_OneTreadablePlus10m(CCullZones::aIndices[m_indexStart + i]);
-	for(; i < m_numBuildings + m_numTreadablesPlus10m + m_numTreadables; i++)
-		DoStuffEnteringZone_OneTreadable(CCullZones::aIndices[m_indexStart + i]);
-}
-
-void
-CCullZone::DoStuffEnteringZone_OneBuilding(uint16 i)
-{
-	int j;
-
-	if(i < NUMUNCOMPRESSED){
-		CPools::GetBuildingPool()->GetSlot(i)->bZoneCulled = true;
-		SetBigBuildingCulled(CCullZones::aPointersToBigBuildingsForBuildings[i], true);
-	}else{
-		i -= NUMUNCOMPRESSED;
-		for(j = 0; j < 3; j++)
-			DoStuffEnteringZone_OneBuilding(CCullZones::aIndices[i+j]);
-	}
-}
-
-void
-CCullZone::DoStuffEnteringZone_OneTreadablePlus10m(uint16 i)
-{
-	int j;
-
-	if(i < NUMUNCOMPRESSED){
-		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = true;
-		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled2 = true;
-		SetBigBuildingCulled(CCullZones::aPointersToBigBuildingsForTreadables[i], true);
-	}else{
-		i -= NUMUNCOMPRESSED;
-		for(j = 0; j < 3; j++)
-			DoStuffEnteringZone_OneTreadablePlus10m(CCullZones::aIndices[i+j]);
-	}
-}
-
-void
-CCullZone::DoStuffEnteringZone_OneTreadable(uint16 i)
-{
-	int j;
-
-	if(i < NUMUNCOMPRESSED){
-		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = true;
-		SetBigBuildingCulled(CCullZones::aPointersToBigBuildingsForTreadables[i], true);
-	}else{
-		i -= NUMUNCOMPRESSED;
-		for(j = 0; j < 3; j++)
-			DoStuffEnteringZone_OneTreadable(CCullZones::aIndices[i+j]);
-	}
-}
-
 #define MEM(x, y, z) pMem[((x)*ElementsY + (y))*ElementsZ + (z)]
 #define FLAG_FREE 1
 #define FLAG_PROCESSED 2

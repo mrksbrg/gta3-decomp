@@ -612,6 +612,13 @@ IsTextureTransparent(RwTexture *tex)
 	return PLUGINOFFSET(rw::gl3::Gl3Raster, tex->raster, rw::gl3::nativeRasterOffset)->hasAlpha;
 }
 
+static bool
+NeedsBlending(rw::gl3::InstanceData *inst, rw::Material *m)
+{
+	return inst->vertexAlpha || m->color.alpha != 255 ||
+		   IsTextureTransparent(m->texture);
+}
+
 // Render all opaque meshes and put atomics that needs blending
 // into the deferred list.
 void
@@ -648,8 +655,7 @@ AtomicFirstPass(RpAtomic *atomic, int pass)
 	for(rw::uint32 i = 0; i < building->instHeader->numMeshes; i++, inst++){
 		Material *m = inst->material;
 
-		if(inst->vertexAlpha || m->color.alpha != 255 ||
-		   IsTextureTransparent(m->texture)){
+		if(NeedsBlending(inst, m)){
 			defer = true;
 			continue;
 		}
@@ -694,6 +700,12 @@ AtomicFullyTransparent(RpAtomic *atomic, int pass, int fadeAlpha)
 	numBlendInsts[pass]++;
 }
 
+static bool
+IsDrawnInFirstPass(rw::gl3::InstanceData *inst, rw::Material *m, BuildingInst *building)
+{
+	return !inst->vertexAlpha && m->color.alpha == 255 && !IsTextureTransparent(m->texture) && building->fadeAlpha == 255;
+}
+
 void
 RenderBlendPass(int pass)
 {
@@ -722,7 +734,7 @@ RenderBlendPass(int pass)
 		InstanceData *inst = building->instHeader->inst;
 		for(rw::uint32 j = 0; j < building->instHeader->numMeshes; j++, inst++){
 			Material *m = inst->material;
-			if(!inst->vertexAlpha && m->color.alpha == 255 && !IsTextureTransparent(m->texture) && building->fadeAlpha == 255)
+			if(IsDrawnInFirstPass(inst, m, building))
 				continue;	// already done this one
 
 			rw::RGBA color = m->color;

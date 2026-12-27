@@ -28,6 +28,51 @@
 #include "CamDebugHelpers.h"
 
 #ifdef GTA_SCENE_EDIT
+static void
+ChangeSpeedOfEditor(float &Speed)
+{
+	if(CPad::GetPad(1)->GetSquare() || CPad::GetPad(1)->GetLeftMouse())
+		Speed += 0.1f;
+	else if(CPad::GetPad(1)->GetCross() || CPad::GetPad(1)->GetRightMouse())
+		Speed -= 0.1f;
+	else
+		Speed = 0.0f;
+	if(Speed > 70.0f) Speed = 70.0f;
+	if(Speed < -70.0f) Speed = -70.0f;
+}
+#endif
+
+#ifdef GTA_SCENE_EDIT
+static void
+BringPlayerToEditorCam(CCam *cam)
+{
+	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
+		if(FindPlayerVehicle())
+			FindPlayerVehicle()->Teleport(cam->Source);
+		else
+			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(cam->Source);
+			
+	}
+}
+#endif
+
+#ifdef GTA_SCENE_EDIT
+static void
+KeepEditorInsideSectors(CCam *cam)
+{
+	// stay inside sectors
+	while(CWorld::GetSectorX(cam->Source.x) > NUMSECTORS_X-5.0f)
+		cam->Source.x -= 1.0f;
+	while(CWorld::GetSectorX(cam->Source.x) < 5.0f)
+		cam->Source.x += 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) > NUMSECTORS_X-5.0f)
+		cam->Source.y -= 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) < 5.0f)
+		cam->Source.y += 1.0f;
+}
+#endif
+
+#ifdef GTA_SCENE_EDIT
 void
 CCam::Process_Editor(const CVector&, float, float, float)
 {
@@ -50,14 +95,7 @@ CCam::Process_Editor(const CVector&, float, float, float)
 	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
 	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
 
-	if(CPad::GetPad(1)->GetSquare() || CPad::GetPad(1)->GetLeftMouse())
-		Speed += 0.1f;
-	else if(CPad::GetPad(1)->GetCross() || CPad::GetPad(1)->GetRightMouse())
-		Speed -= 0.1f;
-	else
-		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
+	ChangeSpeedOfEditor(Speed);
 
 	Front = TargetCoors - Source;
 	Front.Normalise();
@@ -66,23 +104,9 @@ CCam::Process_Editor(const CVector&, float, float, float)
 	if(Source.z < -450.0f)
 		Source.z = -450.0f;
 
-	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
-		if(FindPlayerVehicle())
-			FindPlayerVehicle()->Teleport(Source);
-		else
-			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
-			
-	}
+	BringPlayerToEditorCam(this);
 
-	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
+	KeepEditorInsideSectors(this);
 	GetVectorsReadyForRW();
 
 	if(CPad::GetPad(1)->GetLeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)

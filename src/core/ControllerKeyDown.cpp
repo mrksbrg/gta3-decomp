@@ -18,14 +18,9 @@
 #include "GenericGameStorage.h"
 
 #ifdef GTA_PC_CONTROLS
-bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes keycode)
+static bool
+IsFunctionKeyDown(RsKeyCodes keycode)
 {
-	if (keycode < 255)
-	{
-		if (CPad::GetPad(PAD1)->GetChar(keycode))
-			return true;
-	}
-
 	for (int32 i = 0; i < 12; i++)
 	{
 		if (i + rsF1 == keycode)
@@ -34,6 +29,20 @@ bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes keycode)
 				return true;
 		}
 	}
+
+	return false;
+}
+
+bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes keycode)
+{
+	if (keycode < 255)
+	{
+		if (CPad::GetPad(PAD1)->GetChar(keycode))
+			return true;
+	}
+
+	if (IsFunctionKeyDown(keycode))
+		return true;
 
 	switch (keycode)
 	{

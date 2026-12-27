@@ -428,6 +428,17 @@ HasNoArrestingCop(CCam *cam)
 	return !cam->CamTargetEntity->IsPed() || ((CPlayerPed*)TheCamera.pTargetEntity)->m_pArrestingCop == nil;
 }
 
+static bool
+HasNoGroundOrRoof(const CVector &Source, bool &found, float &Ground)
+{
+	if(!found){
+		Ground = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, Source.z, &found);
+		if(!found)
+			return true;
+	}
+	return false;
+}
+
 bool
 CCam::ProcessArrestCamOne(void)
 {
@@ -449,11 +460,8 @@ CCam::ProcessArrestCamOne(void)
 	Source = PlayerCoors + 9.5f*CVector(Cos(Beta), Sin(Beta), 0.0f);
 	Source.z += 6.0f;
 	Ground = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, Source.z, &found);
-	if(!found){
-		Ground = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, Source.z, &found);
-		if(!found)
-			return false;
-	}
+	if(HasNoGroundOrRoof(Source, found, Ground))
+		return false;
 	Source.z = Ground + 0.25f;
 	if(!CWorld::GetIsLineOfSightClear(Source, CopCoors, true, true, false, true, false, true, true)){
 		Beta += DEGTORAD(115.0f);

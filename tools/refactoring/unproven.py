@@ -47,6 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cppscan  # noqa: E402
 import guard  # noqa: E402
+import trial  # noqa: E402
 
 SWITCH = True
 EVIDENCE = "Not-proven: "
@@ -135,6 +136,9 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     import logic
     import samewords
     unclear = jumps + logic.check(files, base, tip)
+    if trial.allows(trial.RETURN, tip):
+        odd = trial.returns_problem(files, base, tip)  # logic.py in every #if branch; nobody's reading replaces it
+        return ([odd] if odd else []), "" if odd else why, []
     words = samewords.check(files, base, tip) if unclear or samewords.has_settings(files, base, tip) else []
     if unclear and words:  # a swapped constant is easily read over, and no game shows it
         return ["not the same words: " + w for w in words], "", []
@@ -276,6 +280,14 @@ def proven_since():
     return out
 
 
+def common(commits, most=400):
+    """The newest commit that all of `commits` rest on, "" for none. Asked in parts: Windows takes no command line above 32,767 characters."""
+    first = ""
+    for i in range(0, len(commits), most):
+        first = guard.git("merge-base", "--octopus", *([first] if first else []) + commits[i:i + most]).strip()
+    return first
+
+
 def collect(tips):
     """The rows of all steps with this evidence that are in one of `tips` and were not taken back there, riskiest first"""
     since = proven_since()
@@ -283,7 +295,7 @@ def collect(tips):
     for tip in tips:
         found = (guard.git("log", "--no-merges", "--format=%H", "--grep=^" + EVIDENCE, tip, "--", "src") or "").split()
         found += [c for c in of_rounds() if c not in found and guard.git("merge-base", "--is-ancestor", c, tip) is not None]
-        first = guard.git("merge-base", "--octopus", *found).strip() if found else ""
+        first = common(found)
         gone = guard.reverted(first + ".." + tip) if found else set()
         for c in found:
             if c not in gone and c not in out and c not in since and c not in now_replayed():
