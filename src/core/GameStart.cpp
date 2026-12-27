@@ -296,6 +296,19 @@ InitWaterAndView(void)
 	CDraw::ms_fLODDistance = 500.0f;
 }
 
+static void
+InitZonesAndMessages(void)
+{
+	CTheZones::Init();
+	CUserDisplay::Init();
+	CMessages::Init();
+#if GTA_VERSION > GTA3_PS2_160
+	CMessages::ClearAllMessagesDisplayedByGame();
+#endif
+	CRecordDataForGame::Init();
+	CRestart::Initialise();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -346,14 +359,7 @@ bool CGame::Initialise(const char* datFile)
 #ifdef PS2_MENU	// TODO: is this the right define?
 	TheText.Load();
 #endif
-	CTheZones::Init();
-	CUserDisplay::Init();
-	CMessages::Init();
-#if GTA_VERSION > GTA3_PS2_160
-	CMessages::ClearAllMessagesDisplayedByGame();
-#endif
-	CRecordDataForGame::Init();
-	CRestart::Initialise();
+	InitZonesAndMessages();
 
 	PUSH_MEMID(MEMID_WORLD);
 	CWorld::Initialise();
