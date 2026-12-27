@@ -24,9 +24,9 @@ SwapBoundsIfReversed(float &inf, float &sup, int32 infParam, int32 supParam)
 	}
 }
 
-int8 CRunningScript::SetGarageWithCarModel()
+static void
+AddGarageInScriptArea(int32 carModel)
 {
-	CollectParameters(&m_nIp, 8);
 	float infX = *(float*)&ScriptParams[0];
 	float infY = *(float*)&ScriptParams[1];
 	float infZ = *(float*)&ScriptParams[2];
@@ -36,7 +36,13 @@ int8 CRunningScript::SetGarageWithCarModel()
 	SwapBoundsIfReversed(infX, supX, 3, 0);
 	SwapBoundsIfReversed(infY, supY, 4, 1);
 	SwapBoundsIfReversed(infZ, supZ, 5, 2);
-	ScriptParams[0] = CGarages::AddOne(CVector(infX, infY, infZ), CVector(supX, supY, supZ), ScriptParams[6], ScriptParams[7]);
+	ScriptParams[0] = CGarages::AddOne(CVector(infX, infY, infZ), CVector(supX, supY, supZ), ScriptParams[6], carModel);
+}
+
+int8 CRunningScript::SetGarageWithCarModel()
+{
+	CollectParameters(&m_nIp, 8);
+	AddGarageInScriptArea(ScriptParams[7]);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -44,16 +50,7 @@ int8 CRunningScript::SetGarageWithCarModel()
 int8 CRunningScript::SetGarage()
 {
 	CollectParameters(&m_nIp, 7);
-	float infX = *(float*)&ScriptParams[0];
-	float infY = *(float*)&ScriptParams[1];
-	float infZ = *(float*)&ScriptParams[2];
-	float supX = *(float*)&ScriptParams[3];
-	float supY = *(float*)&ScriptParams[4];
-	float supZ = *(float*)&ScriptParams[5];
-	SwapBoundsIfReversed(infX, supX, 3, 0);
-	SwapBoundsIfReversed(infY, supY, 4, 1);
-	SwapBoundsIfReversed(infZ, supZ, 5, 2);
-	ScriptParams[0] = CGarages::AddOne(CVector(infX, infY, infZ), CVector(supX, supY, supZ), ScriptParams[6], 0);
+	AddGarageInScriptArea(0);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
