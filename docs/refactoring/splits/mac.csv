@@ -298,3 +298,4 @@ src/control/CarCtrlChooseModel.cpp,src/control/CarCtrlModels.cpp,19ce3d5b0d
 src/control/GaragesTouchOthers.cpp,src/control/GaragesTouch.cpp,c2c940c7c0
 src/control/SceneEditSelectVehicle.cpp,src/control/SceneEditSelect.cpp,9c7604a829
 src/control/Script2BlipContactPoint.cpp,src/control/Script2Blips.cpp,c75aa13fe9
+src/control/Script2Sound.cpp,src/control/Script2Long.cpp,500d3fc8a4
