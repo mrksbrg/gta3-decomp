@@ -1538,6 +1538,23 @@ CPacManPickups::GenerateOnePMPickUp(CVector pos)
 	aPMPickUps[0].m_vecPosn = pos;
 }
 
+static void
+DrawPickup(CPacManPickup &pickup)
+{
+	RwV3d pos;
+	float w, h;
+
+	if (CSprite::CalcScreenCoors(pickup.m_vecPosn, &pos, &w, &h, true) && pos.z < 100.0f) {
+		if (pickup.m_pObject != nil) {
+			pickup.m_pObject->GetMatrix().SetRotateZOnly((CTimer::GetTimeInMilliseconds() % 1024) * TWOPI / 1024.0f);
+			pickup.m_pObject->GetMatrix().UpdateRW();
+			pickup.m_pObject->UpdateRwFrame();
+		}
+		float fsin = Sin((CTimer::GetTimeInMilliseconds() % 1024) * 6.28f / 1024.0f); // yes, it is 6.28f when it was TWOPI just now...
+		CSprite::RenderOneXLUSprite(pos.x, pos.y, pos.z, 0.8f * w * fsin, 0.8f * h, 100, 50, 5, 255, 1.0f / pos.z, 255);
+	}
+}
+
 void
 CPacManPickups::Render()
 {
@@ -1551,23 +1568,12 @@ CPacManPickups::Render()
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[6]));
 
-	RwV3d pos;
-	float w, h;
-
 	for (int i = 0; i < NUMPACMANPICKUPS; i++) {
 		switch (aPMPickUps[i].m_eType)
 		{
 		case PACMAN_SCRAMBLE:
 		case PACMAN_RACE:
-			if (CSprite::CalcScreenCoors(aPMPickUps[i].m_vecPosn, &pos, &w, &h, true) && pos.z < 100.0f) {
-				if (aPMPickUps[i].m_pObject != nil) {
-					aPMPickUps[i].m_pObject->GetMatrix().SetRotateZOnly((CTimer::GetTimeInMilliseconds() % 1024) * TWOPI / 1024.0f);
-					aPMPickUps[i].m_pObject->GetMatrix().UpdateRW();
-					aPMPickUps[i].m_pObject->UpdateRwFrame();
-				}
-				float fsin = Sin((CTimer::GetTimeInMilliseconds() % 1024) * 6.28f / 1024.0f); // yes, it is 6.28f when it was TWOPI just now...
-				CSprite::RenderOneXLUSprite(pos.x, pos.y, pos.z, 0.8f * w * fsin, 0.8f * h, 100, 50, 5, 255, 1.0f / pos.z, 255);
-			}
+			DrawPickup(aPMPickUps[i]);
 			break;
 		default:
 			break;
