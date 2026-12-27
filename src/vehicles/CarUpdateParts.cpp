@@ -105,56 +105,6 @@ MoveFireForwardInFirstPerson(CAutomobile *car, CVector &damagePos)
 }
 
 void
-TurnAroundAtEdgeX(CAutomobile *car)
-{
-	float heading;
-	if(car->GetPosition().x > 1900.0f){
-		if(car->m_vecMoveSpeed.x > 0.0f)
-			car->m_vecMoveSpeed.x *= -1.0f;
-		heading = car->GetForward().Heading();
-		if(heading > 0.0f)	// going west
-			car->SetHeading(-heading);
-	}else if(car->GetPosition().x < -1900.0f){
-		if(car->m_vecMoveSpeed.x < 0.0f)
-			car->m_vecMoveSpeed.x *= -1.0f;
-		heading = car->GetForward().Heading();
-		if(heading < 0.0f)	// going east
-			car->SetHeading(-heading);
-	}
-}
-
-static void
-TurnBackFromHighY(CAutomobile *car)
-{
-	float heading;
-
-	if(car->m_vecMoveSpeed.y > 0.0f)
-		car->m_vecMoveSpeed.y *= -1.0f;
-	heading = car->GetForward().Heading();
-	if(heading < HALFPI && heading > 0.0f)
-		car->SetHeading(PI-heading);
-	else if(heading > -HALFPI && heading < 0.0f)
-		car->SetHeading(-PI-heading);
-}
-
-void
-TurnAroundAtEdgeY(CAutomobile *car)
-{
-	float heading;
-	if(car->GetPosition().y > 1900.0f){
-		TurnBackFromHighY(car);
-	}else if(car->GetPosition().y < -1900.0f){
-		if(car->m_vecMoveSpeed.y < 0.0f)
-			car->m_vecMoveSpeed.y *= -1.0f;
-		heading = car->GetForward().Heading();
-		if(heading > HALFPI)
-			car->SetHeading(PI-heading);
-		else if(heading < -HALFPI)
-			car->SetHeading(-PI-heading);
-	}
-}
-
-void
 StopIfFixedOrStationary(CAutomobile *car, bool skipPhysics, float brake)
 {
 	if(car->bInfiniteMass){
