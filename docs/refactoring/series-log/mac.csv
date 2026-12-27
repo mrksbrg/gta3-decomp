@@ -226,3 +226,4 @@ mac-224,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-1
 mac-225,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-12-27 12:45,4a032bc503,8.05,7,2026-12-27 12:51,34fb964925,8.86 10.0,kept
 mac-226,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-27 12:53,22a3dd9be6,5.33,15,2026-12-27 12:59,940c040380,6.46 7.53,kept
 mac-227,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 13:08,378df66248,8.19,3,2026-12-27 13:10,02494fa529,8.33,kept
+mac-228,src/control/Script5Collective.cpp,smell the commands for collectives repeat each other,2026-12-27 13:32,ab155f1abd,4.99,,,,,open
