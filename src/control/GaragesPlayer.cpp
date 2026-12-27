@@ -143,6 +143,15 @@ RepairPlayersCar(void)
 	}
 }
 
+static void
+SayThatRepaintIsFree(void)
+{
+	if (CGeneral::GetRandomTrueFalse())
+		CGarages::TriggerMessage("GA_15", -1, 4000, -1); // Hope you like the new color.
+	else
+		CGarages::TriggerMessage("GA_16", -1, 4000, -1); // Respray is complementary.
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -203,10 +212,7 @@ void CGarage::UpdatePaintShop()
 				CGarages::TriggerMessage("GA_2", -1, 4000, -1); // New engine and paint job. The cops won't recognize you!
 			}
 			else if (bChangedColour) {
-				if (CGeneral::GetRandomTrueFalse())
-					CGarages::TriggerMessage("GA_15", -1, 4000, -1); // Hope you like the new color.
-				else
-					CGarages::TriggerMessage("GA_16", -1, 4000, -1); // Respray is complementary.
+				SayThatRepaintIsFree();
 			}
 			m_bResprayHappened = true;
 		}
