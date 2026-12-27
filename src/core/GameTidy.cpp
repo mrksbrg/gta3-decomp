@@ -368,6 +368,23 @@ FlushDrawing(void)
 }
 #endif
 
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+TidyUpTextures(void)
+{
+	int fontSlot = CTxdStore::FindTxdSlot("fonts");
+
+	for(int i = 0; i < TXDSTORESIZE; i++){
+		if(i == fontSlot ||
+		   CTxdStore::GetSlot(i) == nil)
+			continue;
+		RwTexDictionary *txd = CTxdStore::GetSlot(i)->texDict;
+		if(txd)
+			RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, nil);
+	}
+}
+#endif
+
 void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -377,16 +394,7 @@ void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 		if(flushDraw){
 			FlushDrawing();
 		}
-		int fontSlot = CTxdStore::FindTxdSlot("fonts");
-
-		for(int i = 0; i < TXDSTORESIZE; i++){
-			if(i == fontSlot ||
-			   CTxdStore::GetSlot(i) == nil)
-				continue;
-			RwTexDictionary *txd = CTxdStore::GetSlot(i)->texDict;
-			if(txd)
-				RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, nil);
-		}
+		TidyUpTextures();
 	}
 
 	// animations
