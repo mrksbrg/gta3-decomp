@@ -182,6 +182,12 @@ IsTxdStillWanted(int streamId)
 		CStreaming::IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD);
 }
 
+static bool
+MustUrgentFilesGoFirst(int streamId)
+{
+	return CStreaming::ms_numPriorityRequests != 0 && !CStreaming::ms_aInfoForModel[streamId].IsPriority();
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -226,7 +232,7 @@ CStreaming::RequestModelStream(int32 ch)
 
 		// also stop at non-priority files
 		ms_aInfoForModel[streamId].GetCdPosnAndSize(unused, size);
-		if(ms_numPriorityRequests != 0 && !ms_aInfoForModel[streamId].IsPriority())
+		if(MustUrgentFilesGoFirst(streamId))
 			break;
 
 		// Can't load certain combinations of files together
