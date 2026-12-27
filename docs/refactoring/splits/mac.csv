@@ -240,3 +240,5 @@ src/peds/PlayerProcessStates.cpp,src/peds/PlayerProcess.cpp,6df83710c4
 src/peds/PlayerProcessStates.h,src/peds/PlayerProcess.cpp,6df83710c4
 src/core/ControllerTextKeys.cpp,src/core/ControllerText.cpp,3822bddff2
 src/core/ControllerTextKeys.h,src/core/ControllerText.cpp,3822bddff2
+src/peds/PedObjectiveTarget.cpp,src/peds/PedSetEntityObjective.cpp,080ed2777a
+src/peds/PedObjectiveTarget.h,src/peds/PedSetEntityObjective.cpp,080ed2777a
