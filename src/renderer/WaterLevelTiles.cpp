@@ -49,6 +49,27 @@ MarkTilesOfWaterRects(int8 (*aWaterFineBlockList)[MAX_SMALL_SECTORS], const CRec
 #endif
 
 #ifndef MASTER
+static void
+FindOpenWaterPoint(float worldX, float worldY, float waterZ, int32 &i)
+{
+	for (i = 0; i <= 8; i++)
+	{
+		for (int32 j = 0; j <= 8; j++)
+		{
+			CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), waterZ);
+
+			if (IsWaterPointBlocked(worldPos))
+				continue;
+
+			// at least one point in the tile wasn't blocked, so don't remove water
+			i = 1000;
+			break;
+		}
+	}
+}
+#endif
+
+#ifndef MASTER
 void
 RemoveTilesUnderLand(int8 (*aWaterFineBlockList)[MAX_SMALL_SECTORS], const float *ms_aWaterZs)
 {
@@ -63,20 +84,7 @@ RemoveTilesUnderLand(int8 (*aWaterFineBlockList)[MAX_SMALL_SECTORS], const float
 			float worldY = WATER_START_Y + y * SMALL_SECTOR_SIZE;
 
 			int32 i;
-			for (i = 0; i <= 8; i++)
-			{
-				for (int32 j = 0; j <= 8; j++)
-				{
-					CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
-
-					if (IsWaterPointBlocked(worldPos))
-						continue;
-
-					// at least one point in the tile wasn't blocked, so don't remove water
-					i = 1000;
-					break;
-				}
-			}
+			FindOpenWaterPoint(worldX, worldY, ms_aWaterZs[aWaterFineBlockList[x][y]], i);
 
 			if (i < 1000)
 				aWaterFineBlockList[x][y] = NO_WATER;
