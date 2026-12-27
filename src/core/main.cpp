@@ -1015,27 +1015,6 @@ SetFarClipAndFog(void)
 	RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
 }
 
-static void
-RenderGame()
-{
-	tbStartTimer(0, "RenderScene");
-	RenderScene();
-	tbEndTimer("RenderScene");
-
-#ifdef EXTENDED_PIPELINES
-	CustomPipes::EnvMapRender();
-#endif
-
-	RenderDebugShit();
-	RenderEffects();
-
-	RenderScreenEffects();
-
-	tbStartTimer(0, "Render2dStuff");
-	Render2dStuff();
-	tbEndTimer("Render2dStuff");
-}
-
 void
 Idle(void *arg)
 {
@@ -1152,7 +1131,22 @@ Idle(void *arg)
 		RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
 #endif
 
-		RenderGame();
+		tbStartTimer(0, "RenderScene");
+		RenderScene();
+		tbEndTimer("RenderScene");
+
+#ifdef EXTENDED_PIPELINES
+		CustomPipes::EnvMapRender();
+#endif
+
+		RenderDebugShit();
+		RenderEffects();
+
+		RenderScreenEffects();
+
+		tbStartTimer(0, "Render2dStuff");
+		Render2dStuff();
+		tbEndTimer("Render2dStuff");
 	}else{
 #ifdef ASPECT_RATIO_SCALE
 		CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, SCREEN_ASPECT_RATIO);
