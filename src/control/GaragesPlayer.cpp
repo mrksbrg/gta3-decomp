@@ -360,6 +360,14 @@ FinishBomb(CGarage *garage)
 	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
 }
 
+static void
+StartFittingBomb(CGarage *garage)
+{
+	garage->m_eGarageState = GS_FULLYCLOSED;
+	garage->m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_SETUP_BOMB;
+	DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
+}
+
 void CGarage::UpdateBombShop()
 {
 	switch (m_eGarageState) {
@@ -369,9 +377,7 @@ void CGarage::UpdateBombShop()
 	case GS_CLOSING:
 		LowerShopDoor(this);
 		if (m_fDoorPos == 0.0f) {
-			m_eGarageState = GS_FULLYCLOSED;
-			m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_SETUP_BOMB;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
+			StartFittingBomb(this);
 		}
 		UpdateDoorsHeight();
 		break;
