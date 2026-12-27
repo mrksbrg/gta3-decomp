@@ -156,6 +156,24 @@ SeatMissionDriver(CPed* pPed, CVehicle* pVehicle)
 	pPed->bUsesCollision = false;
 }
 
+static CObject*
+CreateMissionObject(void)
+{
+	int mi = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
+	CObject* pObj = new CObject(mi, false);
+	pObj->ObjectCreatedBy = MISSION_OBJECT;
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	pos.z += pObj->GetDistanceFromCentreOfMassToBaseOfModel();
+	pObj->SetPosition(pos);
+	pObj->SetOrientation(0.0f, 0.0f, 0.0f);
+	pObj->GetMatrix().UpdateRW();
+	pObj->UpdateRwFrame();
+	CTheScripts::ClearSpaceForMissionEntity(pos, pObj);
+	CWorld::Add(pObj);
+	return pObj;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -325,18 +343,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_CREATE_OBJECT:
 	{
 		CollectParameters(&m_nIp, 4);
-		int mi = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
-		CObject* pObj = new CObject(mi, false);
-		pObj->ObjectCreatedBy = MISSION_OBJECT;
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		pos.z += pObj->GetDistanceFromCentreOfMassToBaseOfModel();
-		pObj->SetPosition(pos);
-		pObj->SetOrientation(0.0f, 0.0f, 0.0f);
-		pObj->GetMatrix().UpdateRW();
-		pObj->UpdateRwFrame();
-		CTheScripts::ClearSpaceForMissionEntity(pos, pObj);
-		CWorld::Add(pObj);
+		CObject* pObj = CreateMissionObject();
 		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pObj);
 		StoreParameters(&m_nIp, 1);
 		CleanUpAfterMission(this, ScriptParams[0], CLEANUP_OBJECT);
