@@ -763,3 +763,4 @@ lap2-761,src/control/GaragesCrusher.cpp,smell the crusher holds all its work in 
 lap2-762,src/control/GaragesCrusher.cpp,smell the crusher ends with a long test and what follows from it,2026-12-27 06:35,6fbb5c7623,9.38,2,2026-12-27 06:35,8b3c6a5bf7,9.68,kept
 lap2-763,src/core/CameraTransition.cpp,smell how long a transition takes stands among its other parts,2026-12-27 06:46,e1b6fbf3af,8.64,1,2026-12-27 06:49,26eea4111d,9.2,kept
 lap2-764,src/renderer/EntityLights.cpp,smell one loop finds the state of a light and shows it,2026-12-27 06:49,6f520b1adc,8.25,0,2026-12-27 06:50,771d9a75ae,8.25,undone
+lap2-765,src/renderer/EntityLights.cpp,smell one loop finds the state of a light and shows it,2026-12-27 06:57,b0181e1048,8.25,,,,,open
