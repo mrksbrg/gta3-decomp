@@ -288,6 +288,15 @@ UpdateDistanceToWater(CCamera *camera)
 		camera->DistanceToWater = CWaterLevel::CalcDistanceToWater(camera->GetPosition().x, camera->GetPosition().y);
 }
 
+static void
+TurnCamBack(CCamera *camera)
+{
+	if(camera->Cams[camera->ActiveCam].DirectionWasLooking != LOOKING_FORWARD && camera->Cams[camera->ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED){
+		camera->Cams[camera->ActiveCam].Source = camera->Cams[camera->ActiveCam].SourceBeforeLookBehind;
+		camera->Orientation += PI;
+	}
+}
+
 void
 CCamera::Process(void)
 {
@@ -647,10 +656,7 @@ CCamera::Process(void)
 
 	// PS2 normalizes a CVector2D GetForward() here. is it used anywhere?
 
-	if(Cams[ActiveCam].DirectionWasLooking != LOOKING_FORWARD && Cams[ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED){
-		Cams[ActiveCam].Source = Cams[ActiveCam].SourceBeforeLookBehind;
-		Orientation += PI;
-	}
+	TurnCamBack(this);
 
 	TurnOtherCamBack(this);
 
