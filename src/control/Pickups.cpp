@@ -589,35 +589,27 @@ CPickups::RemovePickUp(int32 pickupIndex)
 	aPickUps[index].m_bRemoved = true;
 }
 
-static bool
-FindFreeSlot(uint8 type, int32 &slot)
-{
-	bool bFreeFound = false;
-	if (type == PICKUP_FLOATINGPACKAGE || type == PICKUP_NAUTICAL_MINE_INACTIVE) {
-		for (slot = NUMPICKUPS-1; slot >= 0; slot--) {
-			if (CPickups::aPickUps[slot].m_eType == PICKUP_NONE) {
-				bFreeFound = true;
-				break;
-			}
-		}
-	} else {
-		for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
-			if (CPickups::aPickUps[slot].m_eType == PICKUP_NONE) {
-				bFreeFound = true;
-				break;
-			}
-		}
-	}
-	return bFreeFound;
-}
-
 int32
 CPickups::GenerateNewOne(CVector pos, uint32 modelIndex, uint8 type, uint32 quantity)
 {
 	bool bFreeFound = false;
 	int32 slot = 0;
 
-	bFreeFound = FindFreeSlot(type, slot);
+	if (type == PICKUP_FLOATINGPACKAGE || type == PICKUP_NAUTICAL_MINE_INACTIVE) {
+		for (slot = NUMPICKUPS-1; slot >= 0; slot--) {
+			if (aPickUps[slot].m_eType == PICKUP_NONE) {
+				bFreeFound = true;
+				break;
+			}
+		}
+	} else {
+		for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
+			if (aPickUps[slot].m_eType == PICKUP_NONE) {
+				bFreeFound = true;
+				break;
+			}
+		}
+	}
 
 	if (!bFreeFound) {
 		for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
