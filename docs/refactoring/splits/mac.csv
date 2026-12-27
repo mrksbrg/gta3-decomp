@@ -102,3 +102,4 @@ src/audio/AudioCollisionOneShot.cpp,src/audio/AudioCollisionSound.cpp,3295f91734
 src/audio/AudioLogicScriptShops.cpp,src/audio/AudioLogicScriptPlaces.cpp,3f9e260581
 src/control/Script5Save.cpp,src/control/Script5.cpp,2b9325b697
 src/core/ControllerKeyDown.cpp,src/core/ControllerKeys.cpp,d3c69b4497
+src/core/ControllerTextKeyboard.cpp,src/core/ControllerText.cpp,6a491989cb
