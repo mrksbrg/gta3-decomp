@@ -679,6 +679,18 @@ SaveCustomFrontendOptions(void)
 }
 #endif
 
+static void
+SaveScreenSettings(void)
+{
+	StoreIni("Display", "Brightness", FrontEndMenuManager.m_PrefsBrightness);
+	StoreIni("Display", "DrawDistance", FrontEndMenuManager.m_PrefsLOD);
+	StoreIni("Display", "Subtitles", FrontEndMenuManager.m_PrefsShowSubtitles);
+	StoreIni("Graphics", "AspectRatio", FrontEndMenuManager.m_PrefsUseWideScreen);
+	StoreIni("Graphics", "VSync", FrontEndMenuManager.m_PrefsVsyncDisp);
+	StoreIni("Graphics", "FrameLimiter", FrontEndMenuManager.m_PrefsFrameLimiter);
+	StoreIni("Graphics", "Trails", CMBlur::BlurOn);
+}
+
 void SaveINISettings()
 {
 #ifdef REPLAY_HARNESS
@@ -708,13 +720,7 @@ void SaveINISettings()
 	StoreIni("Audio", "Provider", FrontEndMenuManager.m_nPrefsAudio3DProviderIndex);
 #endif
 	StoreIni("Audio", "DynamicAcoustics", FrontEndMenuManager.m_PrefsDMA);
-	StoreIni("Display", "Brightness", FrontEndMenuManager.m_PrefsBrightness);
-	StoreIni("Display", "DrawDistance", FrontEndMenuManager.m_PrefsLOD);
-	StoreIni("Display", "Subtitles", FrontEndMenuManager.m_PrefsShowSubtitles);
-	StoreIni("Graphics", "AspectRatio", FrontEndMenuManager.m_PrefsUseWideScreen);
-	StoreIni("Graphics", "VSync", FrontEndMenuManager.m_PrefsVsyncDisp);
-	StoreIni("Graphics", "FrameLimiter", FrontEndMenuManager.m_PrefsFrameLimiter);
-	StoreIni("Graphics", "Trails", CMBlur::BlurOn);
+	SaveScreenSettings();
 	StoreIni("General", "SkinFile", FrontEndMenuManager.m_PrefsSkinFile, 256);
 	StoreIni("Controller", "Method", FrontEndMenuManager.m_ControlMethod);
 	StoreIni("General", "Language", FrontEndMenuManager.m_PrefsLanguage);
