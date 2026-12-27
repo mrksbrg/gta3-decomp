@@ -194,3 +194,4 @@ mac-192,src/control/ScriptCommands200.cpp,cases CRunningScript::ProcessCommands2
 mac-193,src/control/Script3Commands700.cpp,cases CRunningScript::ProcessCommands700To799,2026-12-27 05:32,feff13719c,6.43,13,2026-12-27 05:57,6b668ab586,6.78 9.36,kept
 mac-194,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1000To1099,2026-12-27 05:57,3f2e3028f5,4.26,0,2026-12-27 05:58,18d399cfa5,4.26,undone
 mac-195,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 07:21,65ded953ee,7.66,4,2026-12-27 07:23,452282209a,8.24,kept
+mac-196,src/control/SceneEditPlay.cpp,cases CSceneEdit::PlayBack,2026-12-27 07:28,d70a8dbd0b,7.92,,,,,open
