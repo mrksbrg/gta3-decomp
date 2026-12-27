@@ -267,3 +267,4 @@ src/control/TrafficLightsActual.cpp,src/control/TrafficLights.cpp,cfd7f09178
 src/peds/PedForceStoredObjective.cpp,src/peds/PedRestoreObjective.cpp,48068cd55e
 src/peds/PlayerNextTarget.cpp,src/peds/PlayerTarget.cpp,d76b001110
 src/text/MessageInsertNumber.cpp,src/text/MessageInsert.cpp,af30a7f385
+src/control/Script5PadState.cpp,src/control/Script5.cpp,0882aad693
