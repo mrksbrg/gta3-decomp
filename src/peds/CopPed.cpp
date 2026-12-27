@@ -495,6 +495,13 @@ GuardRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
 	}
 }
 
+static bool
+IsNearStoppedPlayer(CCopPed *cop)
+{
+	return cop->m_fDistanceToTarget < 5.0f
+		&& (!FindPlayerVehicle() || FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() < sq(1.f/200.f));
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -579,8 +586,7 @@ CCopPed::CopAI(void)
 					CVector targetDist = playerOrHisVeh->GetPosition() - GetPosition();
 					if (m_fDistanceToTarget > 30.0f) {
 						LeaveRoadblockForTarget(this, playerOrHisVeh, targetDist);
-					} else if (m_fDistanceToTarget < 5.0f
-							&& (!FindPlayerVehicle() || FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() < sq(1.f/200.f))) {
+					} else if (IsNearStoppedPlayer(this)) {
 						m_bIsDisabledCop = false;
 						bKindaStayInSamePlace = false;
 						bNotAllowedToDuck = false;
