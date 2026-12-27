@@ -1980,6 +1980,28 @@ InitialiseGameOnce(void)
 #endif
 }
 
+#ifndef PS2_MENU
+static void
+RequestFrontend(void)
+{
+	LoadingScreen(nil, nil, "loadsc0");
+
+	FrontEndMenuManager.m_bGameNotLoaded = true;
+
+	CMenuManager::m_bStartUpFrontEndRequested = true;
+
+	if ( defaultFullscreenRes )
+	{
+		defaultFullscreenRes = FALSE;
+		FrontEndMenuManager.m_nPrefsVideoMode = GcurSelVM;
+		FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
+	}
+
+	gGameState = GS_FRONTEND;
+	TRACE("gGameState = GS_FRONTEND;");
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2273,21 +2295,7 @@ main(int argc, char *argv[])
 #ifndef PS2_MENU
 					case GS_INIT_FRONTEND:
 					{
-						LoadingScreen(nil, nil, "loadsc0");
-						
-						FrontEndMenuManager.m_bGameNotLoaded = true;
-						
-						CMenuManager::m_bStartUpFrontEndRequested = true;
-						
-						if ( defaultFullscreenRes )
-						{
-							defaultFullscreenRes = FALSE;
-							FrontEndMenuManager.m_nPrefsVideoMode = GcurSelVM;
-							FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
-						}
-						
-						gGameState = GS_FRONTEND;
-						TRACE("gGameState = GS_FRONTEND;");
+						RequestFrontend();
 						break;
 					}
 					
