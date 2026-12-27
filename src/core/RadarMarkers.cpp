@@ -62,7 +62,7 @@ PlaceContactPointMarker(int i)
 {
 	if (!CTheScripts::IsPlayerOnAMission()) {
 		if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY)
-			C3dMarkers::PlaceMarkerSet(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_CYLINDER, CRadar::ms_RadarTrace[i].m_vecPos, 2.0f, 0, 128, 255, 128, 2048, 0.2f, 0);
+			C3dMarkers::PlaceMarkerSet(CMarkerName(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_CYLINDER), CRadar::ms_RadarTrace[i].m_vecPos, 2.0f, { 0, 128, 255, 128, 2048, 0.2f, 0 });
 	}
 }
 

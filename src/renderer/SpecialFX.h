@@ -120,7 +120,7 @@ public:
 	static void Init();
 	static void Shutdown();
 	static C3dMarker *PlaceMarker(const CMarkerName &name, CVector &pos, float size, const CMarkerLook &look);
-	static void PlaceMarkerSet(uint32 id, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate);
+	static void PlaceMarkerSet(const CMarkerName &name, CVector &pos, float size, const CMarkerLook &look);
 	static void Render();
 	static void Update();
 

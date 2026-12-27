@@ -345,11 +345,11 @@ C3dMarkers::PlaceMarker(const CMarkerName &name, CVector &pos, float size, const
 }
 
 void
-C3dMarkers::PlaceMarkerSet(uint32 id, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
+C3dMarkers::PlaceMarkerSet(const CMarkerName &name, CVector &pos, float size, const CMarkerLook &look)
 {
-	PlaceMarker(CMarkerName(id, type), pos, size, { r, g, b, a, pulsePeriod, pulseFraction, 1 });
-	PlaceMarker(CMarkerName(id, type), pos, size * 0.93f, { r, g, b, a, pulsePeriod, pulseFraction, 2 });
-	PlaceMarker(CMarkerName(id, type), pos, size * 0.86f, { r, g, b, a, pulsePeriod, pulseFraction, -1 });
+	PlaceMarker(CMarkerName(name.identifier, name.type), pos, size, { look.r, look.g, look.b, look.a, look.pulsePeriod, look.pulseFraction, 1 });
+	PlaceMarker(CMarkerName(name.identifier, name.type), pos, size * 0.93f, { look.r, look.g, look.b, look.a, look.pulsePeriod, look.pulseFraction, 2 });
+	PlaceMarker(CMarkerName(name.identifier, name.type), pos, size * 0.86f, { look.r, look.g, look.b, look.a, look.pulsePeriod, look.pulseFraction, -1 });
 }
 
 void
