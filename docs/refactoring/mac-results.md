@@ -1,9 +1,6 @@
 **Go on in a file straight after splitting it** (2026-12-27 15:37, the owner's decision, for lane mac only). You need not wait for the comparison on Windows. I still compare every split, also for the order of calls, and nothing goes into a pull request before that. If one is not the same, it is named here at the top, with the later steps in its files; then undo the split and all of these, and report which ones.
 
-**REQUEST: what did `step.py` refuse on your side?** (2026-12-27 15:40, replaces the request of 15:38) **Take `refusals.py` from campaign/win-01 again before you run it:** the first version kept the text of the reasons, and no text of a session log may go into this public repository. Then run `python3 tools/refactoring/refusals.py FOLDER --out docs/refactoring/refusals-mac.csv`, with the folder that holds this project's session logs, and commit only that file on campaign/mac-05.
-
-- The script reads only sessions that ran in this repository or its worktrees. The table may hold nothing but days, names of checks, fixed kinds of reasons, files under `src/` and seconds. Look through it before you push: no text of a log, no other path, no name.
-- In the same commit, please write below this paragraph which refusals were real mistakes in the step, and which files under 10 you stopped working on, each with the check that stopped it. Name only commits, files under `src/` and checks.
+**The request for a table of refused steps is withdrawn.** Please push no table and no totals made from session logs, to any branch.
 
 **Your eight drafts, answered** (2026-12-27 15:37). **This replaces the answer of 15:22. All other rules stay as they are** until the owner has decided, so please keep these as drafts and commit none of them on campaign/mac-05. The tools can check six of the seven splits now, but that is switched off.
 

@@ -1,9 +1,10 @@
 """What step.py refused and how long each of its checks took, from this computer's own session logs.
 
-    python tools/refactoring/refusals.py FOLDER [--since 2026-12-26] [--out docs/refactoring/refusals-<lane>.csv]
+    python tools/refactoring/refusals.py FOLDER [--since 2026-12-26] [--out FILE]
 
 FOLDER holds the .jsonl files of the sessions, such as ~/.claude/projects/<this project>. A session log can hold private things and the
-repository is public, so no text of a log is ever written or printed:
+repository is public. So nothing made from a log goes to GitHub, not even these totals, and FILE may not be in a repository. No text of a
+log is written or printed either:
   * only sessions that ran in this repository or one of its worktrees are read, and in them only the output of step.py
   * the table holds the day, a name of a check from step.py, one of the KINDS below, names of files that git tracks under src/, and seconds
 """
@@ -128,12 +129,25 @@ def read(folder, since):
     return sorted(rows, key=lambda r: r["day"]), times
 
 
+def in_a_repository(path):
+    at = os.path.dirname(os.path.abspath(path))
+    while True:
+        if os.path.exists(os.path.join(at, ".git")):
+            return True
+        if os.path.dirname(at) == at:
+            return False
+        at = os.path.dirname(at)
+
+
 def main(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("folder")
     p.add_argument("--since", default="2026-12-26")
     p.add_argument("--out")
     a = p.parse_args(argv)
+    if a.out and in_a_repository(a.out):
+        print("nothing made from session logs goes into a repository: choose a file outside of every one")
+        return 1
     rows, times = read(a.folder, a.since)
     if a.out:
         with open(a.out, "w", encoding="utf-8", newline="") as f:

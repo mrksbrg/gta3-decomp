@@ -55,6 +55,14 @@ class Refusals(unittest.TestCase):
             self.assertNotIn(word, text + out.getvalue())
         self.assertIn("score does not rise", text)
 
+    def test_no_table_in_a_repository(self):
+        os.makedirs(os.path.join(self.dir, "repo", ".git"))
+        os.makedirs(os.path.join(self.dir, "repo", "docs"))
+        for place, code in (("repo/docs/a.csv", 1), ("repo/a.csv", 1), ("a.csv", 0)):
+            with mock.patch.object(sys, "stdout", io.StringIO()):
+                self.assertEqual(code, refusals.main([self.dir, "--out", os.path.join(self.dir, place)]), place)
+            self.assertEqual(not code, os.path.exists(os.path.join(self.dir, place)))
+
     def test_kinds_are_fixed(self):
         self.assertEqual("other", refusals.kind("FAIL: Somebody's own words"))
         self.assertEqual("other machine code", refusals.kind("FAIL: not the same code in x"))
