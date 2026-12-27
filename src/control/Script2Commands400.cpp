@@ -141,6 +141,15 @@ LetPlayerStandStill(CPlayerInfo *pPlayer)
 	CAnimManager::BlendAnimation((RpClump*)pPlayer->m_pPed->m_rwObject, pPlayer->m_pPed->m_animGroup, ANIM_STD_IDLE, 1000.0f);
 }
 
+static void
+SelectWeaponOfPlayer(CPlayerPed *pPed)
+{
+	for (int i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++){
+		if (pPed->m_weapons[i].m_eWeaponType == ScriptParams[1])
+			pPed->m_nSelectedWepSlot = i;
+	}
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -295,10 +304,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	{
 		CollectParameters(&m_nIp, 2);
 		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		for (int i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++){
-			if (pPed->m_weapons[i].m_eWeaponType == ScriptParams[1])
-				pPed->m_nSelectedWepSlot = i;
-		}
+		SelectWeaponOfPlayer(pPed);
 		return 0;
 	}
 	case COMMAND_SET_CURRENT_CHAR_WEAPON:
