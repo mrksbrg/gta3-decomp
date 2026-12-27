@@ -146,6 +146,15 @@ SendBoatTo(CBoat *pBoat, const CVector &pos)
 	pBoat->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 }
 
+static void
+StopBoat(CBoat *pBoat)
+{
+	pBoat->AutoPilot.m_nCarMission = MISSION_NONE;
+	pBoat->SetStatus(STATUS_PHYSICS);
+	pBoat->bEngineOn = false;
+	pBoat->AutoPilot.m_nCruiseSpeed = 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -300,10 +309,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		script_assert(pVehicle);
 		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
 		CBoat* pBoat = (CBoat*)pVehicle;
-		pBoat->AutoPilot.m_nCarMission = MISSION_NONE;
-		pBoat->SetStatus(STATUS_PHYSICS);
-		pBoat->bEngineOn = false;
-		pBoat->AutoPilot.m_nCruiseSpeed = 0;
+		StopBoat(pBoat);
 		return 0;
 	}
 	case COMMAND_IS_PLAYER_SHOOTING_IN_AREA:
