@@ -487,6 +487,7 @@ public:
 	int8 GetRandomCharInZone();
 	int8 GetRandomCharInArea();
 	int8 ActivateCrusherCrane();
+	int8 BoatGotoCoords();
 	int8 ProcessCommands800To899(int32);
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();

@@ -272,6 +272,20 @@ int8 CRunningScript::ActivateCrusherCrane()
 	return 0;
 }
 
+int8 CRunningScript::BoatGotoCoords()
+{
+	CollectParameters(&m_nIp, 4);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
+	CBoat* pBoat = (CBoat*)pVehicle;
+	CVector pos = *(CVector*)&ScriptParams[1];
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &pos.z, false);
+	SendBoatTo(pBoat, pos);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -400,18 +414,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_BOAT_GOTO_COORDS:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
-		CBoat* pBoat = (CBoat*)pVehicle;
-		CVector pos = *(CVector*)&ScriptParams[1];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &pos.z, false);
-		SendBoatTo(pBoat, pos);
-		return 0;
-	}
+		return BoatGotoCoords();
 	case COMMAND_BOAT_STOP:
 	{
 		CollectParameters(&m_nIp, 1);
