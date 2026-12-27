@@ -218,6 +218,12 @@ FindPositionOfNewSample(cAudioManager *manager, uint8 j, CVector &position)
 	}
 }
 
+static bool
+HasNoFramesToPlay(cAudioManager *manager, tSound &sample)
+{
+	return sample.m_nLoopCount > 0 && !CountFramesToPlay(manager, sample);
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -322,7 +328,7 @@ cAudioManager::ProcessActiveQueues()
 			{
 				for (uint8 j = 0; j < m_nActiveSamples; j++) {
 					if (!m_asActiveSamples[j].m_bIsBeingPlayed) {
-						if (sample.m_nLoopCount > 0 && !CountFramesToPlay(this, sample))
+						if (HasNoFramesToPlay(this, sample))
 							continue;
 						memcpy(&m_asActiveSamples[j], &sample, sizeof(tSound));
 						FindPositionOfNewSample(this, j, position);
