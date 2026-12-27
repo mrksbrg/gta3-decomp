@@ -3367,3 +3367,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: CEntity::ProcessLightsForEntity differs
 2026-12-27,,E,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,src/renderer/Coronas.cpp:783 is outside functions and no plain declaration: struct LightState
 2026-12-27,,E,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CRegisteredCorona::Update,src/renderer/Coronas.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -661,6 +661,20 @@ IsCoronaBlocked(CRegisteredCorona *corona)
 	    !CWorld::GetIsLineOfSightClear(corona->coors, TheCamera.GetPosition(), true, false, false, false, false, false));
 }
 
+static void
+FadeVisibleCorona(CRegisteredCorona *corona)
+{
+	if(corona->alpha > corona->fadeAlpha){
+		// fade in
+		corona->fadeAlpha = Min(corona->fadeAlpha + 15.0f*CTimer::GetTimeStep(), corona->alpha);
+		if(CCoronas::bChangeBrightnessImmediately)
+			corona->fadeAlpha = corona->alpha;
+	}else if(corona->alpha < corona->fadeAlpha){
+		// too visible, decrease corona->alpha but not below corona->alpha
+		corona->fadeAlpha = Max(corona->fadeAlpha - 15.0f*CTimer::GetTimeStep(), corona->alpha);
+	}
+}
+
 void
 CRegisteredCorona::Update(void)
 {
@@ -675,15 +689,7 @@ CRegisteredCorona::Update(void)
 		fadeAlpha = Max(fadeAlpha - 15.0f*CTimer::GetTimeStep(), 0.0f);
 	}else{
 		// Visible
-		if(alpha > fadeAlpha){
-			// fade in
-			fadeAlpha = Min(fadeAlpha + 15.0f*CTimer::GetTimeStep(), alpha);
-			if(CCoronas::bChangeBrightnessImmediately)
-				fadeAlpha = alpha;
-		}else if(alpha < fadeAlpha){
-			// too visible, decrease alpha but not below alpha
-			fadeAlpha = Max(fadeAlpha - 15.0f*CTimer::GetTimeStep(), alpha);
-		}
+		FadeVisibleCorona(this);
 
 		// darken scene when the sun is visible
 		if(id == CCoronas::SUN_CORONA)
