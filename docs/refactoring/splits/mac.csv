@@ -276,3 +276,4 @@ src/vehicles/CraneMilitary.cpp,src/vehicles/CranePickUp.cpp,f67aa5d382
 src/core/PadReconcile.cpp,src/core/PadRead.cpp,6db91b8fb3
 src/control/ScriptParameters.cpp,src/control/Script.cpp,8c16bdcc31
 src/core/CamCarWeeCar.cpp,src/core/CamCar.cpp,8e1378f2a7
+src/animation/AnimManagerLoad.cpp,src/animation/AnimManager.cpp,7f2d4c6e97
