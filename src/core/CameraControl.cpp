@@ -264,6 +264,26 @@ KeepCarCamOnString(CCamera *cam, int16 &ReqMode)
 			ReqMode = CCam::MODE_CAM_ON_A_STRING;
 }
 
+static void
+ChooseCarZoomValue(CCamera *cam, int16 &ReqMode)
+{
+	if(cam->CarZoomIndicator == CAM_ZOOM_1STPRS && !cam->m_bPlayerIsInGarage){
+		cam->CarZoomValue = 0.0f;
+		ReqMode = CCam::MODE_1STPERSON;
+	}
+#ifdef FREE_CAM
+	else if (cam->bFreeCam) {
+		SetFreeCamZoomValue(cam);
+	}
+#endif
+	else if(cam->CarZoomIndicator == CAM_ZOOM_1)
+		cam->CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_1;
+	else if(cam->CarZoomIndicator == CAM_ZOOM_2)
+		cam->CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_2;
+	else if(cam->CarZoomIndicator == CAM_ZOOM_3)
+		cam->CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_3;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -388,21 +408,7 @@ CCamera::CamControl(void)
 				}
 
 				// Car zoom value
-				if(CarZoomIndicator == CAM_ZOOM_1STPRS && !m_bPlayerIsInGarage){
-					CarZoomValue = 0.0f;
-					ReqMode = CCam::MODE_1STPERSON;
-				}
-#ifdef FREE_CAM
-				else if (bFreeCam) {
-					SetFreeCamZoomValue(this);
-				}
-#endif
-				else if(CarZoomIndicator == CAM_ZOOM_1)
-					CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_1;
-				else if(CarZoomIndicator == CAM_ZOOM_2)
-					CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_2;
-				else if(CarZoomIndicator == CAM_ZOOM_3)
-					CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_3;
+				ChooseCarZoomValue(this, ReqMode);
 
 				ChooseModeByCarZoom(this, ReqMode);
 
