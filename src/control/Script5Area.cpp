@@ -131,10 +131,9 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
 }
 
-void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
+static void
+CheckIfPlayerInAngledAreaIs3D(int32 command, bool &b3D)
 {
-	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ, side2length;
 	switch (command) {
 	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_3D:
 	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_3D:
@@ -148,6 +147,13 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+}
+
+void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float infX, infY, infZ, supX, supY, supZ, side2length;
+	CheckIfPlayerInAngledAreaIs3D(command, b3D);
 	CollectParameters(pIp, b3D ? 9 : 7);
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
 	switch (command) {
