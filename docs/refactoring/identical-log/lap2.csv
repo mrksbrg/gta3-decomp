@@ -3577,3 +3577,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CPools::SavePedPool,src/core/PoolsSavePeds.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSavePeds.cpp: CPools::SavePedPool differs; CPools::SavePedPool is new
 2026-12-27,,E,CPools::SavePedPool,src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,D,AddHiddenTreadables,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: AddHiddenTreadables is gone; AddIndexToGroup is new; CCullZones::DoVisibilityTestCullZone differs; CCullZones::DoVisibilityTestCullZone is gone and 4 more
+2026-12-27,,E,AddHiddenTreadables,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,

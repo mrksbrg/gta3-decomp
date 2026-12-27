@@ -216,6 +216,15 @@ LookForIndex(int start, int end, int i, bool &alreadyAdded)
 }
 
 static void
+AddTreadableIfHidden(int zoneId, int i, CBuilding *building)
+{
+	CBuilding *LODbuilding = GetBigBuilding(CCullZones::aPointersToBigBuildingsForTreadables[i]);
+	if (!CCullZones::aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
+		AddIndexToGroup(zoneId, i, 2);
+	}
+}
+
+static void
 AddHiddenTreadables(int zoneId)
 {
 	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
@@ -229,10 +238,7 @@ AddHiddenTreadables(int zoneId)
 			LookForIndex(start, end, i, alreadyAdded);
 
 			if (!alreadyAdded) {
-				CBuilding *LODbuilding = GetBigBuilding(CCullZones::aPointersToBigBuildingsForTreadables[i]);
-				if (!CCullZones::aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
-					AddIndexToGroup(zoneId, i, 2);
-				}
+				AddTreadableIfHidden(zoneId, i, building);
 			}
 		}
 	}
