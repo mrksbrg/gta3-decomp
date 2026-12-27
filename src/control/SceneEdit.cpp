@@ -276,6 +276,132 @@ void CSceneEdit::Draw(void)
 	DrawCommandNames(str, wstr);
 }
 
+void CSceneEdit::ProcessCommand(void)
+{
+	if (!m_bCommandActive) {
+		ClearForNewCommand();
+		ChooseCommand();
+		return;
+	}
+	switch (m_nCurrentCommand) {
+	case MOVIE_DO_NOTHING:
+		m_bCommandActive = false;
+		break;
+	case MOVIE_NEW_ACTOR:
+		if (m_nActor == -1) {
+			if (m_nNumActors == NUM_ACTORS_IN_MOVIE)
+				break;
+			if (!CStreaming::HasModelLoaded(m_nPedmodelId)) {
+				CStreaming::RequestModel(m_nPedmodelId, 0);
+#ifdef FIX_BUGS
+				CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
+#endif
+				break;
+			}
+			PutNewActorInWorld();
+		}
+		else {
+			PlaceNewActor();
+		}
+		break;
+	case MOVIE_MOVE_ACTOR:
+		ProcessMoveActorCommand();
+		break;
+	case MOVIE_SELECT_ACTOR:
+		SelectActor();
+		break;
+	case MOVIE_DELETE_ACTOR:
+		ProcessDeleteActorCommand();
+		break;
+	case MOVIE_NEW_VEHICLE:
+		if (m_nVehicle == -1) {
+			if (m_nNumVehicles == NUM_VEHICLES_IN_MOVIE)
+				break;
+			if (!CStreaming::HasModelLoaded(m_nVehiclemodelId)) {
+				CStreaming::RequestModel(m_nVehiclemodelId, 0);
+#ifdef FIX_BUGS
+				CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
+#endif
+				break;
+			}
+			PutNewVehicleInWorld();
+		}
+		else {
+			PlaceNewVehicle();
+		}
+		break;
+	case MOVIE_MOVE_VEHICLE:
+		SelectVehicle();
+		if (m_bCommandActive)
+			break;
+		PlaceMovedVehicle();
+		break;
+	case MOVIE_SELECT_VEHICLE:
+		SelectVehicle();
+		break;
+	case MOVIE_DELETE_VEHICLE:
+		ProcessDeleteVehicleCommand();
+		break;
+	case MOVIE_GIVE_WEAPON:
+		ProcessGiveWeaponCommand();
+		break;
+	case MOVIE_GOTO:
+	case MOVIE_GOTO_WAIT:
+		if (!m_bActorSelected) {
+			m_bDrawGotoArrow = true;
+			SelectActor();
+			if (m_nActor == -1)
+				m_bCommandActive = true;
+		}
+		else {
+			PlaceGotoPosition();
+		}
+		break;
+	case MOVIE_GET_IN_CAR:
+		ProcessGetInCommand();
+		break;
+	case MOVIE_GET_OUT_CAR:
+		SelectActor();
+		ProcessGetOutCommand();
+		break;
+	case MOVIE_KILL:
+		ProcessKillCommand();
+		break;
+	case MOVIE_FLEE:
+		ChooseWhoFlees();
+		CancelFleeOnCircle();
+		break;
+	case MOVIE_WAIT:
+		ProcessWaitCommand();
+		break;
+	case MOVIE_POSITION_CAMERA:
+		ProcessPositionCameraCommand();
+		break;
+	case MOVIE_SET_CAMERA_TARGET:
+		ProcessCameraTargetCommand();
+		break;
+	case MOVIE_SELECT_CAMERA_MODE:
+		m_bCommandActive = false;
+		break;
+	case MOVIE_SAVE_MOVIE:
+		SaveMovie();
+		break;
+	case MOVIE_LOAD_MOVIE:
+		LoadMovie();
+		break;
+	case MOVIE_PLAY_MOVIE:
+		InitPlayback();
+		LoadMovie();
+		m_bRecording = false;
+		break;
+	case MOVIE_END:
+		m_bRecording = false;
+		break;
+	default:
+		assert(0);
+	}
+}
+
 void CSceneEdit::ClearForNewCommand(void)
 {
 	m_nActor = -1;
