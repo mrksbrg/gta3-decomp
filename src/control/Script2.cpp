@@ -249,6 +249,17 @@ int8 CRunningScript::IsCharTouchingObject()
 	return 0;
 }
 
+int8 CRunningScript::GetCharHeading()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
+	*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -546,15 +557,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_SET_PLAYER_HEADING:
 		return SetPlayerHeading();
 	case COMMAND_GET_CHAR_HEADING:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
-		*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetCharHeading();
 	case COMMAND_SET_CHAR_HEADING:
 		return SetCharHeading();
 	case COMMAND_GET_CAR_HEADING:
