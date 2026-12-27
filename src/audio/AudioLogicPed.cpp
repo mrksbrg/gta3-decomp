@@ -230,6 +230,20 @@ TakeNextCounter(cAudioManager *audio, uint8 &iSound)
 		iSound = 21;
 }
 
+static void
+QueueOtherStereoSide(cAudioManager *audio, CWeapon *weapon, int16 event, uint8 &iSound)
+{
+	audio->m_sQueueSample.m_nPan = 127;
+	audio->m_sQueueSample.m_nSampleIndex++;
+	if (event == SOUND_WEAPON_SHOT_FIRED &&
+	    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+		audio->m_sQueueSample.m_nCounter++;
+	else {
+		TakeNextCounter(audio, iSound);
+	}
+	audio->AddSampleToRequestedQueue();
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -724,14 +738,6 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		if (!stereo)
 			continue;
 
-		m_sQueueSample.m_nPan = 127;
-		m_sQueueSample.m_nSampleIndex++;
-		if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] == SOUND_WEAPON_SHOT_FIRED &&
-		    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-			m_sQueueSample.m_nCounter++;
-		else {
-			TakeNextCounter(this, iSound);
-		}
-		AddSampleToRequestedQueue();
+		QueueOtherStereoSide(this, weapon, m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i], iSound);
 	}
 }
