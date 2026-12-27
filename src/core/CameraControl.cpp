@@ -36,6 +36,8 @@
 #include "CameraControlModes.h"
 #include "CameraControlGarage.h"
 #include "CameraControlOnFoot.h"
+#include "CameraControlInVehicle.h"
+#include "CameraControlTransition.h"
 
 #define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
 
@@ -49,15 +51,96 @@ IsAimingInFirstPerson(CCamera *camera)
 	       camera->Cams[camera->ActiveCam].GetWeaponFirstPersonOn();
 }
 
+static void
+ControlGarageCamOnFoot(CCamera *cam, int16 &ReqMode, bool stairs, bool &disableGarageCam)
+{
+	CheckDisabledGarageCam(cam, disableGarageCam);
+	if(IsInGarageCamZone(cam, disableGarageCam, stairs)){
+		if(!cam->m_bGarageFixedCamPositionSet && cam->m_bLookingAtPlayer){
+			if(cam->pToGarageWeAreIn || stairs){
+				FixCameraInGarageOnFoot(cam, stairs);
+			}
+		}
+
+		ChooseModeOnFootInGarage(cam, ReqMode, stairs);
+	}else{
+		LeaveGarage(cam);
+		cam->m_bGarageFixedCamPositionSet = false;
+	}
+}
+
+static void
+ChooseModeForWeapon(CCamera *cam, int16 &ReqMode, bool stairs, bool &PlaceForFixedWhenSniperFound)
+{
+	if(cam->PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
+		if(IsAimingInFirstPerson(cam)){
+			// First person weapon mode
+			ChooseFirstPersonWeaponMode(cam, ReqMode);
+		}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
+			ChooseModeWhenAimingAtTarget(cam, ReqMode, PlaceForFixedWhenSniperFound);
+		}
+	}
+}
+
+static void
+ControlOnFoot(CCamera *cam, int16 &ReqMode, bool &stairs, bool &PlaceForFixedWhenSniperFound)
+{
+	float CloseInPedHeightTarget = 0.0f;
+	bool disableGarageCam = false;
+
+	// Change user selected mode
+	ChangePedZoom(cam);
+	// disabled obbe's cam here
+	KeepPedZoomInRange(cam);
+
+	ReqMode = CCam::MODE_FOLLOWPED;
+
+	UpdateFirstPersonMode(cam, ReqMode);
+
+	UpdatePedZoom(cam, CloseInPedHeightTarget);
+
+	// Check if entering fight cam
+	CheckFightCam(cam, ReqMode);
+
+	// Garage cam
+	if(CCullZones::CamStairsForPlayer() && CCullZones::FindZoneWithStairsAttributeForPlayer())
+		stairs = true;
+	// Some hack for Mr Whoopee in a bomb shop
+	ControlGarageCamOnFoot(cam, ReqMode, stairs, disableGarageCam);
+
+	// Fallen into water
+	ChooseModeOfPedByPlace(cam, ReqMode);
+
+	// Weapon mode
+	ChooseModeOfPlayer(cam, ReqMode);
+	ChooseModeForWeapon(cam, ReqMode, stairs, PlaceForFixedWhenSniperFound);
+}
+
+static void
+ControlByTarget(CCamera *cam, int16 &ReqMode, bool &stairs, bool &PlaceForFixedWhenSniperFound)
+{
+	// Vehicle target
+	if(cam->pTargetEntity->IsVehicle()){
+		if(((CVehicle*)cam->pTargetEntity)->IsTrain()){
+			ControlOnTrain(cam);
+		}else{
+			ControlOnRoadOrWater(cam, ReqMode);
+		}
+	}
+
+	// Ped target
+	else if(cam->pTargetEntity->IsPed()){
+		ControlOnFoot(cam, ReqMode, stairs, PlaceForFixedWhenSniperFound);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
 	static bool PlaceForFixedWhenSniperFound = false;
 	static int16 ReqMode;
-	bool disableGarageCam = false;
 	bool switchByJumpCut = false;
 	bool stairs = false;
-	bool boatTarget = false;
 
 	ResetFlagsOfFrame(this);
 
@@ -79,111 +162,9 @@ CCamera::CamControl(void)
 	ShowPlayer(this);
 
 	if(!CTimer::GetIsPaused()){
-		float CloseInCarHeightTarget = 0.0f;
-		float CloseInPedHeightTarget = 0.0f;
-
 		RestoreAfterTrain(this);
 
-		// Vehicle target
-		if(pTargetEntity->IsVehicle()){
-			if(((CVehicle*)pTargetEntity)->IsTrain()){
-				ControlOnTrain(this);
-			}else{
-				if(((CVehicle*)pTargetEntity)->IsBoat())
-					boatTarget = true;
-
-				// Change user selected mode
-				ChangeCarZoom(this);
-
-				KeepCarCamOnString(this, ReqMode);
-
-				switch(((CVehicle*)pTargetEntity)->m_vehType){
-				case VEHICLE_TYPE_CAR:
-				case VEHICLE_TYPE_BIKE:
-					if(CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition())){
-						if(IsGarageCamPositionNeeded(this)){
-							if(pToGarageWeAreIn){
-								FixCameraInGarageInCar(this);
-							}
-						}
-
-						ChooseModeInVehicleInGarage(this, ReqMode);
-					}else{
-						LeaveGarage(this);
-						m_bGarageFixedCamPositionSet = false;
-						ReqMode = CCam::MODE_CAM_ON_A_STRING;
-					}
-					break;
-				case VEHICLE_TYPE_BOAT:
-					ReqMode = CCam::MODE_BEHINDBOAT;
-					break;
-				default: break;
-				}
-
-				// Car zoom value
-				ChooseCarZoomValue(this, ReqMode);
-
-				ChooseModeByCarZoom(this, ReqMode);
-
-				// Smooth zoom value - ugly code
-				SmoothZoomOfCar(this, CloseInCarHeightTarget);
-
-				WellBufferMe(CloseInCarHeightTarget, &Cams[ActiveCam].m_fCloseInCarHeightOffset, &Cams[ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
-
-				// Fallen into water
-				if(HasVehicleFallenIntoWater(this, boatTarget))
-					ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
-			}
-		}
-
-		// Ped target
-		else if(pTargetEntity->IsPed()){
-			// Change user selected mode
-			ChangePedZoom(this);
-			// disabled obbe's cam here
-			KeepPedZoomInRange(this);
-
-			ReqMode = CCam::MODE_FOLLOWPED;
-
-			UpdateFirstPersonMode(this, ReqMode);
-
-			UpdatePedZoom(this, CloseInPedHeightTarget);
-
-			// Check if entering fight cam
-			CheckFightCam(this, ReqMode);
-
-			// Garage cam
-			if(CCullZones::CamStairsForPlayer() && CCullZones::FindZoneWithStairsAttributeForPlayer())
-				stairs = true;
-			// Some hack for Mr Whoopee in a bomb shop
-			CheckDisabledGarageCam(this, disableGarageCam);
-			if(IsInGarageCamZone(this, disableGarageCam, stairs)){
-				if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer){
-					if(pToGarageWeAreIn || stairs){
-						FixCameraInGarageOnFoot(this, stairs);
-					}
-				}
-
-				ChooseModeOnFootInGarage(this, ReqMode, stairs);
-			}else{
-				LeaveGarage(this);
-				m_bGarageFixedCamPositionSet = false;
-			}
-
-			// Fallen into water
-			ChooseModeOfPedByPlace(this, ReqMode);
-
-			// Weapon mode
-			ChooseModeOfPlayer(this, ReqMode);
-			if(PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
-				if(IsAimingInFirstPerson(this)){
-					// First person weapon mode
-					ChooseFirstPersonWeaponMode(this, ReqMode);
-				}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
-					ChooseModeWhenAimingAtTarget(this, ReqMode, PlaceForFixedWhenSniperFound);
-				}
-			}
-		}
+		ControlByTarget(this, ReqMode, stairs, PlaceForFixedWhenSniperFound);
 	}
 
 	m_bIdleOn = false;
@@ -215,38 +196,13 @@ CCamera::CamControl(void)
 
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
-		// Going into top down modes normally needs a jump cut (but see below)
-		CheckJumpCutToMode(this, ReqMode, switchByJumpCut);
-
-		// Top down modes can interpolate between each other
-		InterpolateBetweenTopDownModes(this, ReqMode, switchByJumpCut);
-
-		CheckJumpCutToTarget(this, ReqMode, stairs, switchByJumpCut);
-
-		if(ReqMode != Cams[ActiveCam].Mode && Cams[ActiveCam].CamTargetEntity == nil)
-			switchByJumpCut = true;
-		CheckJumpCutInBombShop(this, ReqMode, switchByJumpCut);
+		CheckJumpCuts(this, ReqMode, stairs, switchByJumpCut);
 #ifdef GTA_SCENE_EDIT
 		if(CSceneEdit::m_bEditOn)
 			ReqMode = CCam::MODE_EDITOR;
 #endif
 
-		if(MaySwitchModeAtOnce(this, ReqMode, switchByJumpCut)){
-			SwitchToMode(this, ReqMode, switchByJumpCut);
-		}else if(m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode){
-			StartTransitionIfAllowed(this, ReqMode);
-		}else if(HasFixedCameraNewTarget(this, ReqMode)){
-#ifdef PS2_CAM_TRANSITION
-			StartTransitionWhenNotFinishedInter(ReqMode);
-#else
-			if(m_uiTransitionState != 0)
-				StartTransitionWhenNotFinishedInter(ReqMode);
-			else
-				StartTransition(ReqMode);
-#endif
-			pTargetEntity->RegisterReference(&pTargetEntity);
-			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-		}
+		StartTransitionOrJumpCut(this, ReqMode, switchByJumpCut);
 	}else{
 		// not following player
 		StartTransitionOfScript(this, ReqMode);

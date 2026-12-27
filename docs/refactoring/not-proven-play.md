@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 448 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 482 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -98,6 +98,8 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 15: `CRunningScript::ProcessCommands100To199`, `CRunningScript::CharWanderDir` in `ScriptCommands100.cpp`, 3e2eff008f
 - risk 14: `CRunningScript::ProcessCommands100To199`, `CRunningScript::SetCharCoordinates` in `ScriptCommands100.cpp`, ad9cdd1402
 - risk 13: `CTheScripts::AddToBuildingSwapArray`, `ChangeBuildingSwap` in `Script4World.cpp`, 4fe589d715
+- risk 13: `CRunningScript::CharInAreaCheckCommand`, `SwapIfReversed` in `Script5AreaChar.cpp`, 4ab03e8ab0
+- risk 13: `CRunningScript::PlayerInAreaCheckCommand`, `SwapIfReversed` in `Script5AreaPlayer.cpp`, b579777f93
 - risk 13: `CRunningScript::ProcessCommands100To199`, `CRunningScript::SetCarCruiseSpeed` in `ScriptCommands100.cpp`, 7ec68162a6
 - risk 12: `CRunningScript::ProcessCommands600To699`, `CRunningScript::SwitchTaxiTimer` in `Script3Commands600.cpp`, 3a7724e707
 - risk 12: `CRunningScript::ProcessCommands900To999`, `CRunningScript::SwapNearestBuildingModel` in `Script4Commands900.cpp`, 70cce63b73
@@ -243,14 +245,23 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 45: `DrawTriangles`, `DrawLeftSideOfBox`, `DrawOtherEdgesOfBox`, `DrawLine` in `Debug.cpp`, ae74888928, compared only by eye
 - risk 28: `CCullZone::DoThoroughLineTest`, `IsBlockedByOther` in `ZoneCullTest.cpp`, e4104d8d81, compared only by eye
 - risk 23: `ChooseGangsOfZone`, `AddGangIf` in `StreamingTraffic.cpp`, 5ad911311f
+- risk 22: `CCullZone::DoThoroughLineTest`, `FindSidesOfLine` in `ZoneCullVisibility.cpp`, 56b92f92db, compared only by eye
 - risk 20: `CAnimViewer::Update`, `CreateTarget` in `AnimViewer.cpp`, ed44ab8a1a
 - risk 20: `SaveINISettings`, `SaveCustomFrontendOptions` in `re3.cpp`, c2fe2f489d
 - risk 17: `SaveINISettings`, `SaveScreenSettings` in `re3.cpp`, d70a8dbd0b
+- risk 16: `CGame::Initialise`, `InitWorldAndParticles` in `GameStart.cpp`, 570c5ce0c5
 - risk 15: `CStreaming::LoadCdDirectory`, `AddTxdToCdChain` in `Streaming.cpp`, a7aa2f834d, compared only by eye
+- risk 12: `CGame::Initialise`, `InitPickupsCloudsAndEffects` in `GameStart.cpp`, 092fc3f786
 - risk 11: `CPlayerInfo::FindClosestCarSectorList`, `CPlayerInfo::EvaluateCarPosition` in `PlayerInfo.cpp`, dfe3b2348b
 - risk 9: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInRow` in `StreamingDelete.cpp`, 4835e9311b
+- risk 8: `CGame::Initialise`, `InitClockAndCarGenerators` in `GameStart.cpp`, 3eabe96c01
 - risk 7: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInColumn` in `StreamingDelete.cpp`, 01dcc3dab3
+- risk 6: `CGame::Initialise`, `InitPlayerEffectsAndSceneEdit` in `GameStart.cpp`, dd92d20072
 - risk 5: `LoadINISettings`, `LoadCustomFrontendOptions` in `re3.cpp`, 1bf840e734
+- risk 5: `DebugMenuPopulate`, `AddDebugMenu` in `re3DebugMenu.cpp`, 378df66248
+- risk 4: `CGame::Initialise`, `InitWaterAndView` in `GameStart.cpp`, 9f82e80904
+- risk 4: `CGame::Initialise`, `PositionObjectsAndResolveVisibilities` in `GameStart.cpp`, d9c1b7b5b6
+- risk 4: `CGame::Initialise`, `StartScripts` in `GameStart.cpp`, e47dd4712b
 - risk 4: `CCullZones::DoVisibilityTestCullZone`, `AddHiddenTreadables` in `ZoneCullIndices.cpp`, c279c6bf0f
 - risk 2: `CStreaming::DeleteRwObjectsBehindCamera`, `DeleteRwObjectsNorthOrSouth` in `StreamingDelete.cpp`, eb121b0360
 - risk 2: `CStreaming::DeleteRwObjectsBehindCamera`, `DeleteRwObjectsWestOrEast` in `StreamingDelete.cpp`, ff17199397
@@ -350,13 +361,16 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 21: `cAudioManager::SetupCrimeReport`, `AddPlaceInZone` in `PolRadio.cpp`, 6417f1a59b, compared only by eye
 - risk 20: `cAudioManager::ProcessMissionAudio`, `UpdatePoliceMissionAudio` in `AudioLogicMission.cpp`, efb9a1d8c5
 - risk 20: `cAudioManager::ProcessMissionAudio`, `StartMissionAudio` in `AudioLogicMission.cpp`, f402f495cb
+- risk 20: `cAudioManager::ServicePoliceRadioChannel`, `StartMissionAudio` in `PolRadioChannel.cpp`, e12f5fae09
 - risk 18: `MustStopCruising`, `cAudioManager::ProcessPlayersVehicleEngine` in `AudioLogicVehicleEngine.cpp`, f6b52c424c
 - risk 17: `CStream::Update`, `RestartTrack` in `StreamPlayback.cpp`, d3d0ecd5cd
+- risk 16: `cAudioManager::ServicePoliceRadioChannel`, `CrackleUntilMissionAudioEnds` in `PolRadioChannel.cpp`, 02494fa529
 - risk 16: `CStream::Update`, `ReadBufferCounts` in `StreamPlayback.cpp`, a9c7e80475, compared only by eye
 - risk 15: `cAudioManager::ProcessSawMillLoop`, `cAudioManager::ProcessShopLoop`, `cAudioManager::ProcessPlaceLoop` in `AudioLogicScriptPlaces.cpp`, b3c0a70c89
 - risk 15: `CStream::Open`, `IsFileOpen` in `stream.cpp`, 48cce6a0d1, compared only by eye
 - risk 14: `cAudioManager::ProcessSpecial`, `UpdatePlayersVehicleSound` in `AudioLogicVehicle.cpp`, 51c404f644
 - risk 14: `cAudioManager::ProcessBridge`, `PlayBridgeSounds` in `AudioLogicWorld.cpp`, 32de2b4efc
+- risk 13: `cAudioManager::ServicePoliceRadioChannel`, `PausePoliceRadio` in `PolRadioChannel.cpp`, f41b8d80c5
 - risk 13: `CStream::Open`, `CopyFilename` in `stream.cpp`, 41025116c3
 - risk 8: `cAudioManager::ProcessMissionAudio`, `UpdatePlayingMissionAudio` in `AudioLogicMission.cpp`, 5629e409ef
 - risk 8: `cMusicManager::ServiceGameMode`, `CountDownRetuning` in `MusicInGame.cpp`, b2df932dab
@@ -427,8 +441,14 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 29: `CPad::SniperZoomIn`, `CPad::SniperZoomOut`, `IsZoomButton` in `PadCamera.cpp`, 8f0342213d
 - risk 28: `CCamera::TryToStartNewCamMode`, `IsNoChaseToWatch` in `CameraObbe.cpp`, 25ef0a6c20, compared only by eye
 - risk 23: `CCamera::IsItTimeForNewcam`, `HasLostPlayer` in `CameraObbe.cpp`, 0be084c454
+- risk 20: `CCam::Process_Debug`, `UpdatePanSpeedY` in `CamDebugView.cpp`, 02465b044d
+- risk 20: `CCam::Process_Debug`, `UpdatePanSpeedX` in `CamDebugView.cpp`, c060bf73e6
+- risk 20: `CCamera::CamControl`, `FixCameraInGarageInCar` in `CameraControl.cpp`, 27f211520f
+- risk 20: `CCamera::CamControl`, `FixCameraInGarageOnFoot` in `CameraControl.cpp`, 51f50ec6b7
 - risk 18: `CCamera::TryToStartNewCamMode`, `WatchPlayerPassing` in `CameraObbe.cpp`, af5680f9f5
 - risk 17: `CCam::Process`, `FindSpeedOfVehicle` in `CamProcess.cpp`, fce474ef4c, compared only by eye
+- risk 16: `CCam::Process_FollowCar_SA`, `KeepCarCamInFrontOfWalls` in `CamFree.cpp`, 5985a0b9fd
+- risk 12: `CCam::Process_FollowCar_SA`, `FindAlphaOffsetOfZoom` in `CamFree.cpp`, faf9ee86ce
 - risk 12: `CCamera::IsItTimeForNewcam`, `IsOutOfReach` in `CameraObbe.cpp`, b0b9598414
 - risk 11: `CCamera::TryToStartNewCamMode`, `PutCamAboveGround` in `CameraObbe.cpp`, 76991a8898
 - risk 10: `CCamera::CamControl`, `SmoothCarZoom` in `CameraControl.cpp`, bdbc3f56a7
@@ -437,6 +457,7 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 9: `CCamera::Process`, `SetLodDistance` in `CameraProcess.cpp`, f9b9541b8d
 - risk 8: `CCamera::Process`, `LookJustAtPlayer` in `CameraProcess.cpp`, c60fba11eb
 - risk 8: `CCamera::Process`, `StopFinishedTransition` in `CameraProcess.cpp`, e812645a70
+- risk 8: `CCamera::Process_Train_Camera_Control`, `ReturnCamToPlayer` in `CameraTrain.cpp`, 69d7a935d4
 - risk 7: `FindBetaOffsetOfDoor`, `FindBetaOffsetToEnterDoor`, `FindBetaOffsetToEnterDoorUpsideDown`, `TurnIfDoorIsFar` in `CameraFollow.cpp`, b2ebb642bd
 - risk 7: `CCamera::IsItTimeForNewcam`, `IsFixedViewBlocked` in `CameraObbe.cpp`, 559d35317c
 - risk 6: `CCamera::CamControl` in `CameraControl.cpp`, 1f96404025
@@ -671,3 +692,30 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `Script6.cpp`, fe633c2573: the same code with the #if the other way and the new function put back
 - `ScriptCommands100.cpp`, f1e2d16334: the same code with the #if the other way and the new function put back
 - `World.cpp`, 63266937a0: the same code with the #if the other way and the new function put back
+- `src/control/Script5Collective.cpp`, d74f0f1de0: the same in every #if branch, also in those that the played build leaves out (argmap.py)
+- `src/control/ScriptDebug.cpp`, c56f5f8e96: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, 4ad6da364f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/ZoneCullVisibility.cpp`, 56b92f92db: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/audio/PolRadioChannel.cpp`, e12f5fae09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, 0bdbba4ea1: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, 7327509a94: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, e8396f0b2d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptDebug.cpp`, 62835c417a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptDebug.cpp`, 91d82d116a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptDebug.cpp`, ac0369dbac: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraControl.cpp`, 27f211520f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraControl.cpp`, 51f50ec6b7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameTidy.cpp`, fe2ef7501f: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/control/ScriptDebug.cpp`, 019c4feb8a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/PolRadioChannel.cpp`, 02494fa529: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, 570c5ce0c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/PolRadioChannel.cpp`, f41b8d80c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, 092fc3f786: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/PadRead.cpp`, ab155f1abd: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, d77b6e9e41: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, 3eabe96c01: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, dd92d20072: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/re3DebugMenu.cpp`, 378df66248: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, 9f82e80904: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, d9c1b7b5b6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, e47dd4712b: the same in every #if branch, also in those that the played build leaves out (samewords.py)

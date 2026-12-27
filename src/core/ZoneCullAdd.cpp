@@ -16,11 +16,7 @@
 #include "Renderer.h"
 
 void
-CCullZones::AddCullZone(CVector const &position,
-                        float minx, float maxx,
-                        float miny, float maxy,
-                        float minz, float maxz,
-                        uint16 flag, int16 wantedLevel)
+CCullZones::AddCullZone(CVector const &position, const CZoneBox &box, uint16 flag, int16 wantedLevel)
 {
 	CCullZone *cull;
 	CAttributeZone *attrib;
@@ -36,15 +32,15 @@ CCullZones::AddCullZone(CVector const &position,
 			v = CVector(1061.7f, -613.0f, 19.0f);
 		if((v-CVector(1029.48f, -495.757f, 21.98f)).Magnitude() < 1.0f)
 			v = CVector(1061.4f, -506.0f, 18.5f);
-		cull->position.x = Clamp(v.x, minx, maxx);
-		cull->position.y = Clamp(v.y, miny, maxy);
-		cull->position.z = Clamp(v.z, minz, maxz);
-		cull->minx = minx;
-		cull->maxx = maxx;
-		cull->miny = miny;
-		cull->maxy = maxy;
-		cull->minz = minz;
-		cull->maxz = maxz;
+		cull->position.x = Clamp(v.x, box.minx, box.maxx);
+		cull->position.y = Clamp(v.y, box.miny, box.maxy);
+		cull->position.z = Clamp(v.z, box.minz, box.maxz);
+		cull->minx = box.minx;
+		cull->maxx = box.maxx;
+		cull->miny = box.miny;
+		cull->maxy = box.maxy;
+		cull->minz = box.minz;
+		cull->maxz = box.maxz;
 		cull->m_groupIndexCount[0] = 0;
 		cull->m_groupIndexCount[1] = 0;
 		cull->m_groupIndexCount[2] = 0;
@@ -52,12 +48,12 @@ CCullZones::AddCullZone(CVector const &position,
 	}
 	if(flag & ~ATTRZONE_NOTCULLZONE){
 		attrib = &aAttributeZones[NumAttributeZones++];
-		attrib->minx = minx;
-		attrib->maxx = maxx;
-		attrib->miny = miny;
-		attrib->maxy = maxy;
-		attrib->minz = minz;
-		attrib->maxz = maxz;
+		attrib->minx = box.minx;
+		attrib->maxx = box.maxx;
+		attrib->miny = box.miny;
+		attrib->maxy = box.maxy;
+		attrib->minz = box.minz;
+		attrib->maxz = box.maxz;
 		attrib->attributes = flag;
 		attrib->wantedLevel = wantedLevel;
 	}

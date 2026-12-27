@@ -185,6 +185,22 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-27 16:26 PASSED: campaign/mac-05 at 5985a0b9f with the refused steps undone as on 085cee8d8, joined with the tree of round 37 as campaign/win-38 at 2c2282bf4759ceb382e92320c4ff93c489108f8e, merged with master f7680f34d2f0655d5795e31dbdcc26ce12e447cf, 183 of 183, the merged src/ is tree 6e03b0882dd9094da1b35de2c15a6a1580b8994c
+- 2026-12-27 15:49 FAILED: undo 5c93a9396aa78f54c8d8e583a1bb73a042927a1b, not proven: src/weapons/WeaponInstantHit.cpp CWeapon::FireInstantHit: it is known to read a variable that is not always set, so it needs identical code
+- 2026-12-27 15:49 FAILED: undo b918b7c406726d8ab414f44cd41be56787565119, it is not certain that runs execute all its lines (replayed.py b918b7c406), and not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs
+- 2026-12-27 15:49 FAILED: undo 41b5883ddfc48ee937b7bf9bdf6494da318aeadc, it is not certain that runs execute all its lines (replayed.py 41b5883ddf), and not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; CGeneral::GetRandomNumberInRange is gone; __real@3ecccccd is new and 2 more
+- 2026-12-27 15:49 FAILED: undo 0ffbcd614d1c76e033b6a852b5539be7e5b31a3f, it is not certain that runs execute all its lines (replayed.py 0ffbcd614d), and not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; ShowShotOfM16 is new
+- 2026-12-27 15:49 FAILED: undo 1a4e0c95d6be958302d2db9b2bad797439089156, it is not certain that runs execute all its lines (replayed.py 1a4e0c95d6), and not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; ShowShotOfAK47 is new
+- 2026-12-27 15:49 FAILED: undo 7fbbb9344f20a033add14ae6ce9f2433fe7a8fb6, src/core/PadRead.cpp:112 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/core/PadRead.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
+- 2026-12-27 15:49 FAILED: undo 35aaa7ca6f198afe362ab5670fc540e7812a629f, src/audio/AudioQueue.cpp:107 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef FIX_BUGS. Other settings do not prove it either: src/audio/AudioQueue.cpp does not compile with EXTERNAL_3D_SOUND off, FIX_BUGS off before the change, so that setting proves nothing
+- 2026-12-27 15:49 FAILED: undo 50c46c8597796fcff3a44a48b4749fe2742cc0e8, src/audio/AudioLogicVehicle.cpp:122 is a preprocessor line or switched off in this build, so the comparison cannot see the change: else {. Other settings do not prove it either: src/audio/AudioLogicVehicle.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
+- 2026-12-27 15:49 FAILED: undo 2a523c0bb7f6b923fb336333f46f1b69c931eb2a, not the same code in src/vehicles/CarGenProcess.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
+- 2026-12-27 15:49 FAILED: undo c39b5e0cb41433444801706da38686081fb38cb5, src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing
+- 2026-12-27 15:49 FAILED: undo 2d2e56b99cf163c1166bd51b664d6b09d4ba3192, src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing
+- 2026-12-27 15:49 FAILED: undo 60e6db9d79a64e57bbf01ceda83ff908320a3d61, src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing
+- 2026-12-27 15:49 FAILED: undo 1329738a46cd1bb430be7f0597fb67cf5b03bcdb, src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing
+- 2026-12-27 15:49 FAILED: undo b08e2344462b597410dd9f0b1b40f3dac1e93d16, src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing
+- 2026-12-27 15:49 FAILED: undo 57b1c8b43e3c9ebed45daa8401fde2b40d435b09, src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing
 - 2026-12-27 14:57 PASSED: campaign/mac-05 at d1a83cab8 and campaign/lap2-32 at bd530a88f, merged together with master f7680f34d without b5209ba9c (together c8d2048c5), 183 of 183, the merged src/ is tree a7c6e603997665f4159e5180d338785231dc25b0
 - 2026-12-27 14:15 REFUSED, a step of lane lap2: b5209ba9c76c6fe9a57d37104dede5a14dfe55e4 (`CarSkid.cpp`). The moved text is right, but in the smaller `CarPreRender.cpp` the compiler draws the random numbers of the rain splashes in another order. It is reverted in the joined tree of round 37, so nothing is to be done on lane mac
 - 2026-12-27 08:03 PLAYED: campaign/mac-05 at 334649a3b with campaign/mac-drafts-36, merged with campaign/lap2-30 at d657bbd588 (together a7a67463f) passed 183 of 183, the merged src/ is tree 2b32fd09f7391fb948878087df5f8ebe9272dd0e. It holds aadbea54e3 and other steps that the owner has kept since, so it is ready. Steps that campaign/mac-05 got after 334649a3b were not played
@@ -2183,3 +2199,114 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `b0c1481d917b32b0b6b8512312407497af5a0227` | refactor(StreamingConvert): split src/core/StreamingConvertObject.cpp off | identical code | passed |
 | `d1a83cab8b3af04cb13e0423c51d92ee091da31c` | refactor(PadRead): split src/core/PadMouse.cpp off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..c8d2048c51893c4a6aa5965788a59588bbafd470` | 481 commits | all 183 runs, merged with master only | passed |
+| `faf9ee86ce961c4ef8147cccdd32572dce885f30` | refactor(CamFree): simplify CCam::Process_FollowCar_SA | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `69d7a935d4bf461da8d3f326ed82b229e34fa5f0` | refactor(CameraTrain): simplify CCamera::Process_Train_Camera_Control | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9f82e80904ce165c616beecb2ebdbb24ec61dde9` | refactor(GameStart): simplify CGame::Initialise | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d9c1b7b5b6be3651a13dde4234380a981bc55dcc` | refactor(GameStart): simplify CGame::Initialise | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e47dd4712b07d47a18056e5d5b4a09d62cc52813` | refactor(GameStart): simplify CGame::Initialise | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `092fc3f786b904297597b589b5f54c3932b2e4f8` | refactor(GameStart): simplify CGame::Initialise | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `570c5ce0c5acabe99fddf1de20c9cf3ded7bf70c` | refactor(GameStart): simplify CGame::Initialise | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `dd92d2007288dbd357ce75193f41d07de89b5235` | refactor(GameStart): simplify CGame::Initialise | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3eabe96c0116972c787694c4f032b8548a7d19e6` | refactor(GameStart): simplify CGame::Initialise | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `378df66248da60d31a629ee8fe83d5338216177d` | refactor(re3DebugMenu): simplify DebugMenuPopulate | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e12f5fae0991487385423c5060a9295d55c2d8e3` | refactor(PolRadioChannel): simplify cAudioManager::ServicePoliceRadioChannel | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f41b8d80c5c0282f63972f87b3a1802129011d87` | refactor(PolRadioChannel): simplify cAudioManager::ServicePoliceRadioChannel | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `02494fa5295ca4332aa15265786cec85113e92ef` | refactor(PolRadioChannel): simplify cAudioManager::ServicePoliceRadioChannel | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `fe1bb38c9b06c4fe8a6c3dd8b2643ebd7d852ade` | refactor(TrafficLightsScan): simplify CTrafficLights::ScanForLightsOnMap | not identical, but SetLightTypeOfLinks put back, with /Od /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `c060bf73e644bb575be9ed0479d3390e0f61bbed` | refactor(CamDebugView): simplify CCam::Process_Debug | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `02465b044d33d6efb0da3c50fa0dd676f87b7b21` | refactor(CamDebugView): simplify CCam::Process_Debug | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ab155f1abdccdf2d19598c7bbf72e68736760ffd` | refactor(PadRead): simplify CPad::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d77b6e9e4112e1d39ed82e6453376a2c355d7c64` | refactor(Script5Collective): simplify CTheScripts::AddPedsInVehicleToCollective | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `4ad6da364f8ade6e98921da47c9943950a91389a` | refactor(Script5Collective): simplify CTheScripts::AddPedsInAreaToCollective | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e8396f0b2d4ca6c1b692609d214ed7233648f72f` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCharCommand | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `0bdbba4ea177fde90c6aa64acbf0131112092e22` | refactor(Script5Collective): simplify CRunningScript::LocateCollectivePlayerCommand | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `7327509a94c41f59fb3aa3cf3c8940406a06ca89` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCarCommand | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `56b92f92dba652e7c6fe0eac5c846231e4fb4f7c` | refactor(ZoneCullVisibility): simplify CCullZone::DoThoroughLineTest | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `51f50ec6b750c5fbfcb2bdadbcb3036eb27fd4fb` | refactor(CameraControl): simplify CCamera::CamControl | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `27f211520f9a53737c044b55ab8988598a1960f6` | refactor(CameraControl): simplify CCamera::CamControl | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5985a0b9fdcfe59f3e6382cd640560e2a73b15a5` | refactor(CamFree): simplify CCam::Process_FollowCar_SA | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `449de885b961a5a198cb8d2a000c7f9ccf5a491b` | refactor(CamFree): simplify CCam::Process_FollowCar_SA | identical code | passed |
+| `27586672dcd2b880434d94e1664369f3345b8d9e` | refactor(Script5Area): split src/control/Script5AreaChar.cpp off | identical code | passed |
+| `32e7032aed1c06cd85999ecbc2f7e3e10631bcc4` | refactor(ControllerKeys): split src/core/ControllerKeyJustDown.cpp off | identical code | passed |
+| `05b58b74059b27bd66d050344dcd9f2bf688644b` | refactor(CamHeight): split src/core/CamHeightHelpers.cpp, src/core/CamHeightHelpers.h off | identical code | passed |
+| `57922aae694adf488d0c5d8b0886f917a2e89195` | refactor(PedObjective): split src/peds/PedObjectiveHelpers.cpp, src/peds/PedObjectiveHelpers.h off | identical code | passed |
+| `f00e7984b3ee451eb33e1c666746043e390e3863` | refactor(CamFree): split src/core/CamFreeHelpers.cpp, src/core/CamFreeHelpers.h off | identical code | passed |
+| `89f4354094ea44bf0a1e1cd9d20c6ccd57be325c` | refactor(Script4Commands900Long): split src/control/Script4CarPark.cpp off | identical code | passed |
+| `2dc518b089b77504e57aa640f1d50e6593eafdc7` | refactor(CamCar): simplify CCam::WorkOutCamHeightWeeCar | identical code | passed |
+| `4dca8f1e3b3467249d171f99855f5e5732f7c121` | refactor(Script5Locate): split src/control/Script5LocateCar.cpp, src/control/Script5LocateChar.cpp off | identical code | passed |
+| `6da1964adde1b41d211b09352802cd1578fa45c7` | refactor(ZoneCullVisibility): split src/core/ZoneCullEntityVisibility.cpp off | identical code | passed |
+| `a5c230d703b3e6f21f67bc7f653ba5510b5c5b54` | refactor(Script2Commands400Long): split src/control/Script2CharAsPassenger.cpp off | identical code | passed |
+| `7ed1217f067851b3c4ad321f377defa87cd8ef05` | refactor(GaragesDoors): split src/control/GaragesDoorFind.cpp off | identical code | passed |
+| `88dc3857f5cf55eaa90c7f2b1f1ffb403f9c36c8` | refactor(CreditsRockstar): split src/renderer/CreditsPedestrians.cpp off | identical code | passed |
+| `1d0ecbf3b5e255695b23874510c6780171c3aa51` | refactor(WorldArea): simplify CWorld::CallOffChaseForAreaSectorListVehicles | identical code | passed |
+| `4a032bc50383c1674444fd997fdeefc55706faab` | refactor(WorldArea): simplify CWorld::ClearCarsFromArea | identical code | passed |
+| `34fb96492593a9c19c02b94bbbd1eb24d9968ce3` | refactor(WeaponInstantHit): split src/weapons/WeaponShotHelpers.cpp, src/weapons/WeaponShotHelpers.h off | identical code | passed |
+| `940c040380685e1ca41c3e98bf230c20a7327f2c` | refactor(CarUpdate): split src/vehicles/CarUpdateParts.cpp, src/vehicles/CarUpdateParts.h off | identical code | passed |
+| `ccd83007ecad8940fbfce0f47522713eb74fd4c9` | refactor(MusicInGameHelpers): simplify ChangeStationOnRequest | identical code | passed |
+| `f0c4a36b6274bf93b05248a096814ba8438473a4` | refactor(AudioQueueHelpers): simplify FollowEntityWhileReleasing | identical code | passed |
+| `40676c3a26fcc03799304366084903bcf71344e4` | refactor(Script3Commands700Long): simplify CRunningScript::GetRandomCharInZone | identical code | passed |
+| `08398011f4409a477c2aa4369774586827087292` | refactor(WaterLevel): split src/renderer/WaterLevelVisibility.cpp off | identical code | passed |
+| `21bd7d95be6aad659ef78a838e242f797fc594ae` | refactor(GaragesTest): split src/control/GaragesTouch.cpp off | identical code | passed |
+| `e71e5c1888ce26ca6356b8d908bd0c7212f5f8c0` | refactor(Script5AreaChecks): split src/control/Script5AngledAreaChecks.cpp, src/control/Script5AreaCharChecks.cpp off | identical code | passed |
+| `13075ebaeec9c964fe9c69859e3df482c27a293c` | refactor(CameraControlModes): split src/core/CameraJumpCut.cpp off | identical code | passed |
+| `ca082b8e4ac3c9ed218f7abc563ece4709a88436` | refactor(Script2Long): split src/control/Script2Blips.cpp off | identical code | passed |
+| `f79b28148004af10729c52998148f1addc1cca65` | refactor(FluffClocks): split src/renderer/FluffDigitalClock.cpp off | identical code | passed |
+| `21975e1911d7409c1dd407482295f304eaa85352` | refactor(Script5Area): split src/control/Script5AngledArea.cpp, src/control/Script5AreaPlayer.cpp off | identical code | passed |
+| `bdaf67cb017373bffeb5213a68a1a3534b2a60eb` | refactor(SceneEdit): split src/control/SceneEditCommand.cpp off | identical code | passed |
+| `76762285414c9f83fd28b7a6e562e8768ca72144` | refactor(GenericGameStorage): split src/save/GenericSave.cpp off | identical code | passed |
+| `97ab0b430ba7f99637868fee5fbc500ae2633d50` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand | identical code | passed |
+| `51529e2c3fccf917bfb005d2b93ce1a592a27b65` | refactor(Script5Collective): simplify CRunningScript::LocateCollectiveCommand | identical code | passed |
+| `0f4bb5f05a4a96db641e87bce727ad28347397ce` | refactor(StreamPlayback): split src/audio/oal/StreamUpdate.cpp off | identical code | passed |
+| `e848eb1794612f8a20ee14fb574e5300ef652d4b` | refactor(Script5LocateChar): split src/control/Script5LocateCharNearCar.cpp, src/control/Script5LocateCharNearChar.cpp, src/control/Script5LocateCharNearObject.cpp off | identical code | passed |
+| `8ce471554083aa2a957d4010b7f09bd86b8ec1de` | refactor(Script5LocateCar): split src/control/Script5LocateCarOnly.cpp off | identical code | passed |
+| `4fb1156109589b61c9d5d55014639ec14441953d` | refactor(CreditsRockstar): split src/renderer/CreditsCast.cpp off | identical code | passed |
+| `6fe29426e348c57ff99745af9707231a517aa687` | refactor(CarUpdateParts): simplify ProcessHorn | identical code | passed |
+| `40475f83962d616a6e59799a3ff443ae4b27d022` | refactor(CarUpdateParts): simplify ProcessHorn | identical code | passed |
+| `98303c4c24aa810af8090d082a181821fd8dfaca` | refactor(Script2Long): split src/control/Script2CarDeadInArea.cpp off | identical code | passed |
+| `831b87f02479df75fd4865033b927a38baf3afd6` | refactor(AudioLogicPedComments): split src/audio/AudioLogicPedCommentPlay.cpp, src/audio/PedCommentDistances.h off | identical code | passed |
+| `207f43897447c5cc2ec688865ff2d0b0955da182` | refactor(GaragesDoorFind): simplify SetDoorIfNear | identical code | passed |
+| `d73f012b996e0195a10ece8ab632743fb7a2faa9` | refactor(CameraJumpCut): simplify CheckJumpCutToTarget | identical code | passed |
+| `cbbd43849a59fedb99fe52f342d7f2dc71be56c9` | refactor(Script5AngledArea): simplify CRunningScript::PlayerInAngledAreaCheckCommand | identical code | passed |
+| `959d2a03ee7d844687ba37ef949d5da80a9260b7` | refactor(Script5Locate): split src/control/Script5LocatePlayerNearCar.cpp, src/control/Script5LocatePlayerNearChar.cpp off | identical code | passed |
+| `b81bc1eb870853f684cbf64b0028e87fa6c7cebe` | refactor(Script2Commands400Long): split src/control/Script2CharFleeObjectives.cpp, src/control/Script2CharKillObjectives.cpp, src/control/Script2CharObjectives.cpp off | identical code | passed |
+| `b64738b96fe511f7e6e5bf18f1339f2b9975dbd0` | refactor(Script4Commands900Long): split src/control/Script4ParticleEffects.cpp, src/control/Script4StoreCar.cpp off | identical code | passed |
+| `0ec6533f4767d157d6192feb029439e14326fae7` | refactor(ZoneCull): split src/core/ZoneCullAdd.cpp, src/core/ZoneCullSubway.cpp off | identical code | passed |
+| `69292aadc5c70464ed7c87f209659ad8aecbcc66` | refactor(StreamingConvert): simplify CStreaming::FinishLoadingLargeFile | identical code | passed |
+| `a85b7ac8c59a397275f719e88ceff6b3fa72c9fb` | refactor(CameraControl): split src/core/CameraControlGarage.cpp, src/core/CameraControlGarage.h off | identical code | passed |
+| `57b1c8b43e3c9ebed45daa8401fde2b40d435b09` | refactor(GameTidy): simplify CGame::TidyUpMemory | text and compiled code | refused: src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing |
+| `b08e2344462b597410dd9f0b1b40f3dac1e93d16` | refactor(GameTidy): simplify CGame::TidyUpMemory | text and compiled code | refused: src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing |
+| `1329738a46cd1bb430be7f0597fb67cf5b03bcdb` | refactor(GameTidy): simplify CGame::TidyUpMemory | text and compiled code | refused: src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing |
+| `60e6db9d79a64e57bbf01ceda83ff908320a3d61` | refactor(GameTidy): simplify CGame::TidyUpMemory | text and compiled code | refused: src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing |
+| `2d2e56b99cf163c1166bd51b664d6b09d4ba3192` | refactor(GameTidy): simplify CGame::ProcessTidyUpMemory | text and compiled code | refused: src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing |
+| `c39b5e0cb41433444801706da38686081fb38cb5` | refactor(GameTidy): simplify CGame::ProcessTidyUpMemory | text and compiled code | refused: src/core/GameTidy.cpp, a helper inside an #if: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing |
+| `2a523c0bb7f6b923fb336333f46f1b69c931eb2a` | refactor(CarGen): simplify CCarGenerator::DoInternalProcessing | text and compiled code | refused: not the same code in src/vehicles/CarGenProcess.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new |
+| `50c46c8597796fcff3a44a48b4749fe2742cc0e8` | refactor(AudioLogicVehicle): simplify UpdatePlayersVehicleSound | text and compiled code | refused: src/audio/AudioLogicVehicle.cpp:122 is a preprocessor line or switched off in this build, so the comparison cannot see the change: else {. Other settings do not prove it either: src/audio/AudioLogicVehicle.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing |
+| `35aaa7ca6f198afe362ab5670fc540e7812a629f` | refactor(AudioQueue): simplify cAudioManager::AddReleasingSounds | text and compiled code | refused: src/audio/AudioQueue.cpp:107 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef FIX_BUGS. Other settings do not prove it either: src/audio/AudioQueue.cpp does not compile with EXTERNAL_3D_SOUND off, FIX_BUGS off before the change, so that setting proves nothing |
+| `7fbbb9344f20a033add14ae6ce9f2433fe7a8fb6` | refactor(PadRead): simplify CPad::Update | text and compiled code | refused: src/core/PadRead.cpp:112 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/core/PadRead.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing |
+| `1a4e0c95d6be958302d2db9b2bad797439089156` | refactor(WeaponInstantHit): simplify CWeapon::FireInstantHit | text and compiled code | refused: it is not certain that runs execute all its lines (replayed.py 1a4e0c95d6), and not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; ShowShotOfAK47 is new |
+| `0ffbcd614d1c76e033b6a852b5539be7e5b31a3f` | refactor(WeaponInstantHit): simplify CWeapon::FireInstantHit | text and compiled code | refused: it is not certain that runs execute all its lines (replayed.py 0ffbcd614d), and not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; ShowShotOfM16 is new |
+| `41b5883ddfc48ee937b7bf9bdf6494da318aeadc` | refactor(WeaponInstantHit): simplify CWeapon::FireInstantHit | text and compiled code | refused: it is not certain that runs execute all its lines (replayed.py 41b5883ddf), and not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; CGeneral::GetRandomNumberInRange is gone; __real@3ecccccd is new and 2 more |
+| `b918b7c406726d8ab414f44cd41be56787565119` | refactor(WeaponInstantHit): simplify CWeapon::FireInstantHit | text and compiled code | refused: it is not certain that runs execute all its lines (replayed.py b918b7c406), and not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs |
+| `5c93a9396aa78f54c8d8e583a1bb73a042927a1b` | refactor(WeaponInstantHit): simplify CWeapon::FireInstantHit | text and compiled code | refused: not proven: src/weapons/WeaponInstantHit.cpp CWeapon::FireInstantHit: it is known to read a variable that is not always set, so it needs identical code |
+| `3789420a00e91823d2f5bba1a6f99c078fad01a7` | refactor(CamDebug): split src/core/CamDebugView.cpp off | identical code | passed |
+| `0c4c5286854b2d5980234514cf0dff32ab1ce55d` | refactor(WantedCrimes): split src/core/WantedReport.cpp off | identical code | passed |
+| `8c5a02af3b20be167e8fae75a4f52b77957f636a` | refactor(AudioLogicGarages): split src/audio/AudioLogicGarageDoors.cpp off | identical code | passed |
+| `d04bd8e4f87efaab1e4c7058a35cc1fd6fe3f1c0` | refactor(CollisionTestLine): split src/collision/CollisionTestLineTriangle.cpp off | identical code | passed |
+| `350104d22ae7070afe09c7c2e531d20dbb52769e` | refactor(CarCtrlSteer): split src/control/CarCtrlSteerPhysics.cpp off | identical code | passed |
+| `84244e4b47e661c1885f15d136cd74c6d1744715` | refactor(AudioLogicWorld): split src/audio/AudioLogicExplosions.cpp off | identical code | passed |
+| `7fcc12f3f8284ddda18edd9487dee657d76139cb` | refactor(RadarMap): split src/core/RadarMapClip.cpp off | identical code | passed |
+| `9e66d1c32ea9412b57953adcacc67608a8bb6e3c` | refactor(CollisionTestLineBox): split src/collision/CollisionTestVerticalLineBox.cpp off | identical code | passed |
+| `1b673ecc3d96bf94765a4e7c64799b80f6c9de10` | refactor(Sprite2d): split src/renderer/Sprite2dVertices.cpp off | identical code | passed |
+| `14ef2b272438cacd6202169316c4b1f6b75e183d` | refactor(AudioLogicScriptShops): split src/audio/AudioLogicScriptBuildings.cpp off | identical code | passed |
+| `ec6838fb04cca4456ec8b1c1e1794f9ab76e7a73` | refactor(AudioLogicPedComments): split src/audio/AudioLogicPedCommentSfx.cpp off | identical code | passed |
+| `f8d7f3ecbb0e8ecc23c410f1bafd9cb46b8f33d8` | refactor(FileLoaderObjects): split src/core/FileLoaderObjectModels.cpp off | identical code | passed |
+| `678a2ec9f91299526a445a03ca31dc2a87f1a678` | refactor(CamCar): split src/core/CamCarObscured.cpp off | identical code | passed |
+| `78093fcd6c5fa7e8fa2cb871f266963803529588` | refactor(TrafficLights): split src/control/TrafficLightsStop.cpp off | identical code | passed |
+| `20d8cb3d867ec7e0db01e9270f25e7165d854678` | refactor(WorldFind): split src/core/WorldFindColliding.cpp off | identical code | passed |
+| `8993e6a0dec0e58543c742f51d10f242f258ad8f` | refactor(CarUpdateParts): split src/vehicles/CarUpdateHorn.cpp, src/vehicles/CarUpdateWheels.cpp off | identical code | passed |
+| `e79f8c00ba58669e8abb7b649e660a4b2464d9ea` | refactor(WorldFind): split src/core/WorldFindInRangeSectors.cpp off | identical code | passed |
+| `e2b6de1afcd5df9d2108b94e949741b86667ff4d` | refactor(FileLoaderReloadTypes): split src/core/FileLoaderReloadPaths.cpp off | identical code | passed |
+| `d20001125af491a20b52ac65c18f6eb50663bb57` | refactor(SurfaceTable): split src/core/SurfaceTableWet.cpp off | identical code | passed |
+| `9eb11b68825b8fd97a216dd3d6ff448dc2644f14` | refactor(WorldArea): split src/core/WorldCallOffChase.cpp off | identical code | passed |
+| `9fe0f25f812065be3ba0cc81fdc93ca410b701c7` | refactor(PlayerControl): split src/peds/PlayerWeaponSwitch.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..2c2282bf4759ceb382e92320c4ff93c489108f8e` | 665 commits | all 183 runs, merged with master only | passed |

@@ -50,6 +50,15 @@ struct CTopDownAdjuster
 	float Speed;
 };
 
+struct CClearViewChecks
+{
+	bool buildings;
+	bool vehicles;
+	bool peds;
+	bool objects;
+	bool dummies;
+};
+
 class CCam
 {
 public:
@@ -202,7 +211,7 @@ public:
 	void ProcessSpecialHeightRoutines(void);
 	void GetVectorsReadyForRW(void);
 	CVector DoAverageOnVector(const CVector &vec);
-	float GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaOffset, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies);
+	float GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaOffset, const CClearViewChecks &checks);
 	void WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation);
 	void WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight);
 	bool RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation);

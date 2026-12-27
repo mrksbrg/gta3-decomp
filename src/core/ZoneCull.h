@@ -81,6 +81,16 @@ struct CAttributeZone
 	int16 wantedLevel;
 };
 
+struct CZoneBox
+{
+	float minx;
+	float maxx;
+	float miny;
+	float maxy;
+	float minz;
+	float maxz;
+};
+
 class CCullZones
 {
 public:
@@ -108,11 +118,7 @@ public:
 	static int32 FindAttributesForCoors(CVector coors, int32 *wantedLevel);
 	static CAttributeZone *FindZoneWithStairsAttributeForPlayer(void);
 	static void MarkSubwayAsInvisible(bool visible);
-	static void AddCullZone(CVector const &position,
-		float minx, float maxx,
-		float miny, float maxy,
-		float minz, float maxz,
-		uint16 flag, int16 wantedLevel);
+	static void AddCullZone(CVector const &position, const CZoneBox &box, uint16 flag, int16 wantedLevel);
 	static bool CamCloseInForPlayer(void) { return (CurrentFlags_Player & ATTRZONE_CAMCLOSEIN) != 0; }
 	static bool CamStairsForPlayer(void) { return (CurrentFlags_Player & ATTRZONE_STAIRS) != 0; }
 	static bool Cam1stPersonForPlayer(void) { return (CurrentFlags_Player & ATTRZONE_1STPERSON) != 0; }

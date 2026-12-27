@@ -18,7 +18,7 @@ extern float fTweakFOV;
 // i.e. BetaOffset is a safe zone so that Beta + Angle is really clear.
 // If BetaOffset == 0, try both directions.
 float
-CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaOffset, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies)
+CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaOffset, const CClearViewChecks &checks)
 {
 	CColPoint point;
 	CEntity *ent = nil;
@@ -31,16 +31,16 @@ CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaO
 		if(BetaOffset <= 0.0f){
 			ToSource = CVector(Cos(Beta + BetaOffset + a), Sin(Beta + BetaOffset + a), 0.0f)*Dist;
 			if(!CWorld::ProcessLineOfSight(Target, Target + ToSource,
-						point, ent, checkBuildings, checkVehicles, checkPeds,
-						checkObjects, checkDummies, true, true))
+						point, ent, checks.buildings, checks.vehicles, checks.peds,
+						checks.objects, checks.dummies, true, true))
 				return a;
 		}
 		if(!(BetaOffset >= 0.0f))
 			continue;
 		ToSource = CVector(Cos(Beta + BetaOffset - a), Sin(Beta + BetaOffset - a), 0.0f)*Dist;
 		if(!CWorld::ProcessLineOfSight(Target, Target + ToSource,
-					point, ent, checkBuildings, checkVehicles, checkPeds,
-					checkObjects, checkDummies, true, true))
+					point, ent, checks.buildings, checks.vehicles, checks.peds,
+					checks.objects, checks.dummies, true, true))
 			return -a;
 	}
 	return 0.0f;
@@ -251,8 +251,14 @@ RaisePedCam(CCam *cam, float TargetHeight, float TargetZOffSet)
 		WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.025f, false);
 }
 
+struct CPedCamTurn
+{
+	float AngleToGoTo;
+	bool Shooting;
+};
+
 static void
-FindRotationSpeed(CCam *cam, float AngleToGoTo, bool Shooting, float &Acceleration, float &MaxSpeed)
+FindRotationSpeed(CCam *cam, const CPedCamTurn &turn, float &Acceleration, float &MaxSpeed)
 {
 	static float AccelerationMult = 0.35f;
 	static float MaxSpeedMult = 0.85f;
@@ -261,7 +267,7 @@ FindRotationSpeed(CCam *cam, float AngleToGoTo, bool Shooting, float &Accelerati
 	float BaseAcceleration = 0.025f;
 	float BaseMaxSpeed = 0.09f;
 	if(cam->m_fCloseInPedHeightOffset > 0.00001f){
-		if(AngleToGoTo == 0.0f){
+		if(turn.AngleToGoTo == 0.0f){
 			BaseAcceleration = 0.022f;
 			BaseMaxSpeed = 0.04f;
 		}else{
@@ -269,10 +275,10 @@ FindRotationSpeed(CCam *cam, float AngleToGoTo, bool Shooting, float &Accelerati
 			BaseMaxSpeed = DefaultMaxStep;
 		}
 	}
-	if(AngleToGoTo == 0.0f){
+	if(turn.AngleToGoTo == 0.0f){
 		Acceleration = BaseAcceleration;
 		MaxSpeed = BaseMaxSpeed;
-	}else if(CPad::GetPad(0)->ForceCameraBehindPlayer() && !Shooting){
+	}else if(CPad::GetPad(0)->ForceCameraBehindPlayer() && !turn.Shooting){
 		Acceleration = 0.051f;
 		MaxSpeed = 0.18f;
 	}else if(cam->m_fCloseInPedHeightOffset > 0.00001f){
@@ -645,12 +651,12 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		GoingBehind = true;
 		float OriginalBeta = TurnBetaBehindPlayer(this, TargetCoors, TargetOrientation);
 
-		AngleToGoTo = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, true, false, false, true, false);
+		AngleToGoTo = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, { true, false, false, true, false });
 		if(AngleToGoTo != 0.0f){
 			TurnFurther(AngleToGoTo, AngleToGoToSpeed);
 		}else{
-			float LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetGoingBehind, true, false, false, true, false);
-			float LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetGoingBehind, true, false, false, true, false);
+			float LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetGoingBehind, { true, false, false, true, false });
+			float LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetGoingBehind, { true, false, false, true, false });
 			TurnToClearSide(AngleToGoTo, LateralLeft, LateralRight);
 		}
 
@@ -670,13 +676,13 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 		TargetCoors.z -= 0.1f;
 
-		Center = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, true, false, false, true, false);
+		Center = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, { true, false, false, true, false });
 		if(MustCheckForBuildings(this, PreviouslyObscured, Center)){
 			if(Center != 0.0f){
 				AngleToGoTo = Center;
 			}else{
-				LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetAvoidBuildings, true, false, false, true, false);
-				LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetAvoidBuildings, true, false, false, true, false);
+				LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetAvoidBuildings, { true, false, false, true, false });
+				LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetAvoidBuildings, { true, false, false, true, false });
 				AngleToGoTo = TurnFromBuildingAtSide(this, AngleToGoTo, LateralLeft, LateralRight);
 			}
 			if(IsAnyDirectionBlocked(LateralLeft, LateralRight, Center))
@@ -716,7 +722,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	// Figure out speed values for Beta rotation
 
 	float Acceleration, MaxSpeed;
-	FindRotationSpeed(this, AngleToGoTo, Shooting, Acceleration, MaxSpeed);
+	FindRotationSpeed(this, { AngleToGoTo, Shooting }, Acceleration, MaxSpeed);
 
 
 	StopRotatingWhenMoving(this, Obscured, Shooting);
