@@ -282,3 +282,5 @@ src/core/ZoneCullEntering.cpp,src/core/ZoneCull.cpp,333b913879
 src/rw/MemoryMgrCustom.cpp,src/rw/MemoryMgr.cpp,07d0111f03
 src/modelinfo/ClumpModelFrames.cpp,src/modelinfo/ClumpModelInfo.cpp,abede41fde
 src/core/FileLoaderLevel.cpp,src/core/FileLoader.cpp,5c5fa09f4c
+src/core/PadReadPS2.cpp,src/core/PadRead.cpp,635e35d204
+src/core/PadReadPS2.h,src/core/PadRead.cpp,635e35d204
