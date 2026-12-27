@@ -512,6 +512,13 @@ PrintPedestrianCast(uint32 &lineoffset, float scrolloffset)
 	CCredits::PrintCreditText(1.4f, 1.4f, TheText.Get("CRED241"), lineoffset, scrolloffset);
 }
 
+static void
+PrintGapBetweenSections(uint32 &lineoffset)
+{
+	CCredits::PrintCreditSpace(2.0f, lineoffset);
+	CCredits::PrintCreditSpace(2.0f, lineoffset);
+}
+
 void
 CCredits::Render(void)
 {
@@ -538,27 +545,20 @@ CCredits::Render(void)
 
 	PrintCreditSpace(2.0f, lineoffset);
 	PrintDevelopmentCredits(lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
+	PrintGapBetweenSections(lineoffset);
 	PrintSoundCredits(lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
+	PrintGapBetweenSections(lineoffset);
 	PrintTestingCredits(lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
+	PrintGapBetweenSections(lineoffset);
+	PrintGapBetweenSections(lineoffset);
 	PrintRockstarProducers(lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
+	PrintGapBetweenSections(lineoffset);
 	PrintProductionTeam(lineoffset, scrolloffset);
 	PrintCreditSpace(2.0f, lineoffset);
 	PrintMarketingAndCoordination(lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
+	PrintGapBetweenSections(lineoffset);
 	PrintAnalystsAndTestTeam(lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
+	PrintGapBetweenSections(lineoffset);
 	PrintEditorialCredits(lineoffset, scrolloffset);
 	PrintCreditSpace(2.0f, lineoffset);
 	PrintCutSceneCredits(lineoffset, scrolloffset);
@@ -574,8 +574,7 @@ CCredits::Render(void)
 	PrintRadioCredits(lineoffset, scrolloffset);
 	PrintCreditSpace(2.0f, lineoffset);
 	PrintSpecialThanks(lineoffset, scrolloffset);
-	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditSpace(2.0f, lineoffset);
+	PrintGapBetweenSections(lineoffset);
 
 
 	CFont::DrawFonts();
