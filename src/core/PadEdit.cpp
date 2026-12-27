@@ -183,17 +183,10 @@ EditAltAndWinKeys(int32 *pRsKeys)
 static void
 EditModifierKeys(int32 *pRsKeys)
 {
-	if ( CPad::GetPad(0)->GetBackspaceJustDown() )
-		*pRsKeys = rsBACKSP;
-
-	if ( CPad::GetPad(0)->GetTabJustDown() )
-		*pRsKeys = rsTAB;
-
-	if ( CPad::GetPad(0)->GetCapsLockJustDown() )
-		*pRsKeys = rsCAPSLK;
-
-	if ( CPad::GetPad(0)->GetReturnJustDown() )
-		*pRsKeys = rsENTER;
+	TakeKeyIfDown(CPad::GetPad(0)->GetBackspaceJustDown(), rsBACKSP, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetTabJustDown(), rsTAB, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetCapsLockJustDown(), rsCAPSLK, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetReturnJustDown(), rsENTER, pRsKeys);
 
 	EditShiftAndCtrlKeys(pRsKeys);
 
