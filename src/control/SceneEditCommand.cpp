@@ -21,6 +21,26 @@
 #include "World.h"
 #include "SceneEditHelpers.h"
 
+static void
+AddActorToMovie(void)
+{
+	if (CSceneEdit::m_nActor == -1) {
+		if (CSceneEdit::m_nNumActors == CSceneEdit::NUM_ACTORS_IN_MOVIE)
+			return;
+		if (!CStreaming::HasModelLoaded(CSceneEdit::m_nPedmodelId)) {
+			CStreaming::RequestModel(CSceneEdit::m_nPedmodelId, 0);
+#ifdef FIX_BUGS
+			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
+#endif
+			return;
+		}
+		PutNewActorInWorld();
+	}
+	else {
+		PlaceNewActor();
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -33,21 +53,7 @@ void CSceneEdit::ProcessCommand(void)
 		m_bCommandActive = false;
 		break;
 	case MOVIE_NEW_ACTOR:
-		if (m_nActor == -1) {
-			if (m_nNumActors == NUM_ACTORS_IN_MOVIE)
-				break;
-			if (!CStreaming::HasModelLoaded(m_nPedmodelId)) {
-				CStreaming::RequestModel(m_nPedmodelId, 0);
-#ifdef FIX_BUGS
-				CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-				break;
-			}
-			PutNewActorInWorld();
-		}
-		else {
-			PlaceNewActor();
-		}
+		AddActorToMovie();
 		break;
 	case MOVIE_MOVE_ACTOR:
 		ProcessMoveActorCommand();
