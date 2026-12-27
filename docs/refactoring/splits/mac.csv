@@ -317,3 +317,4 @@ src/control/Script4PhoneMessages.cpp,src/control/Script4Commands900Long.cpp,8e28
 src/core/PadMouseUpdate.cpp,src/core/PadMouse.cpp,b99c194e8c
 src/control/SceneEditChooseCommand.cpp,src/control/SceneEditHelpers.cpp,9ec98ba2ce
 src/core/GameTidyModels.cpp,src/core/GameTidy.cpp,1536314c1f
+src/control/ScriptInArea.cpp,src/control/ScriptCommands100Long.cpp,7efab868f8
