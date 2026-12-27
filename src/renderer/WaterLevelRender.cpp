@@ -93,7 +93,7 @@ RenderSmallSector(const CVector2D &camPos, float fSmallX, float fSmallY, float f
 	float fSmallSectorDistToCamSqr = (camPos - vecSmallSectorCentre).MagnitudeSqr();
 
 	if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
-		CWaterLevel::RenderOneWavySector(fSmallX, fSmallY, fZ, color);
+		CWaterLevel::RenderOneWavySector({ fSmallX, fSmallY, fZ }, color);
 	else
 		CWaterLevel::RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
 }
