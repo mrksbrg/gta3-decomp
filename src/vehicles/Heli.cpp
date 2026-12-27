@@ -611,6 +611,16 @@ ChangeTargetOffset(CHeli *heli)
 		heli->m_fTargetOffset -= 5.0f;
 }
 
+static void
+ExplodeNearWall(CHeli *heli, bool force)
+{
+	if(heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && force){
+		if(CWorld::TestSphereAgainstWorld(heli->GetPosition() + 1.5f*heli->GetForward(), 2.0f, heli, true, false, false, false, false, false) ||
+		   CWorld::TestSphereAgainstWorld(heli->GetPosition() - 1.5f*heli->GetForward(), 2.0f, heli, true, false, false, false, false, false))
+			heli->m_nExplosionTimer = CTimer::GetPreviousTimeInMilliseconds();
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -668,11 +678,7 @@ CHeli::ProcessControl(void)
 		if(m_fTargetOffset > 30.0f)
 			m_fTargetOffset = 30.0f;
 
-		if(m_heliStatus == HELI_STATUS_SHOT_DOWN && force){
-			if(CWorld::TestSphereAgainstWorld(GetPosition() + 1.5f*GetForward(), 2.0f, this, true, false, false, false, false, false) ||
-			   CWorld::TestSphereAgainstWorld(GetPosition() - 1.5f*GetForward(), 2.0f, this, true, false, false, false, false, false))
-				m_nExplosionTimer = CTimer::GetPreviousTimeInMilliseconds();
-		}
+		ExplodeNearWall(this, force);
 	}else
 		if(m_fTargetOffset >= 2.0f)
 			m_fTargetOffset -= 2.0f;
