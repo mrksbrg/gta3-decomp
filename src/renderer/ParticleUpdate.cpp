@@ -29,6 +29,25 @@ BounceGunshellAgain(CParticle *particle, const CRGBA &color)
 	PlayOneShotScriptObject(SCRIPT_SOUND_GUNSHELL_DROP_SOFT, particle->m_vecPosition);
 }
 
+static bool
+FallsToGround(CParticle *particle, CVector &moveStep)
+{
+	CColPoint point;
+	CEntity *entity;
+
+	if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, point, entity,
+									true, false, false, false, true, false, nil) )
+	{
+		if ( moveStep.z <= point.point.z )
+		{
+			moveStep.z = point.point.z;
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -137,18 +156,10 @@ void CParticle::Update()
 				{
 					if ( psystem->Flags & ZCHECK_STEP )
 					{
-						CColPoint point;
-						CEntity *entity;
-			
-						if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, point, entity,
-														true, false, false, false, true, false, nil) )
+						if ( FallsToGround(particle, moveStep) )
 						{
-							if ( moveStep.z <= point.point.z )
-							{
-								moveStep.z = point.point.z;
-								if ( BecomesSteam(psystem, moveStep, bRemoveParticle) )
-									continue;
-							}
+							if ( BecomesSteam(psystem, moveStep, bRemoveParticle) )
+								continue;
 						}
 					}
 				}
