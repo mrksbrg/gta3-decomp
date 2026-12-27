@@ -251,6 +251,18 @@ RamPlayerNearby(CVehicle *pVehicle)
 		CCarAI::MellowOutChaseSpeed(pVehicle);
 }
 
+static void
+BlockPlayerFromFarAway(CVehicle *pVehicle)
+{
+	if (CanDriveStraightAtPlayer(pVehicle)) {
+		pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKPLAYER_CLOSE;
+		TurnOnSiren(pVehicle);
+	}
+	if (IsChaseOver(pVehicle)) {
+		GiveUpChase(pVehicle);
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -277,13 +289,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			RamPlayerNearby(pVehicle);
 			break;
 		case MISSION_BLOCKPLAYER_FARAWAY:
-			if (CanDriveStraightAtPlayer(pVehicle)) {
-				pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKPLAYER_CLOSE;
-				TurnOnSiren(pVehicle);
-			}
-			if (IsChaseOver(pVehicle)) {
-				GiveUpChase(pVehicle);
-			}
+			BlockPlayerFromFarAway(pVehicle);
 			break;
 		case MISSION_BLOCKPLAYER_CLOSE:
 			if (IsStillNearPlayer(pVehicle)) {
