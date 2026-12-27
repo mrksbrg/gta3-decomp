@@ -133,3 +133,4 @@ src/core/ControllerSettingsFile.cpp,src/core/ControllerConfig.cpp,19dfcc4cc8
 src/core/ZoneCullVisibility.cpp,src/core/ZoneCullTest.cpp,368a6a5e75
 src/core/WorldLineOfSightClearSectors.cpp,src/core/WorldLineOfSightClear.cpp,265b12fe8a
 src/core/WorldLineOfSightSectors.cpp,src/core/WorldLineOfSight.cpp,3f366a1556
+src/core/FileLoaderObjectTypes.cpp,src/core/FileLoaderObjects.cpp,f81f4d78a6
