@@ -62,6 +62,12 @@ IsOutOfReach(const CVector &fwd, float maxDist)
 }
 
 static bool
+IsTargetHidden(CCamera *camera)
+{
+	return !CWorld::GetIsLineOfSightClear(camera->pTargetEntity->GetPosition(), camera->Cams[camera->ActiveCam].Source, true, false, false, false, false, false, false);
+}
+
+static bool
 IsWheelCamOver(CCamera *camera, uint32 t)
 {
 	CVehicle *veh;
@@ -70,7 +76,7 @@ IsWheelCamOver(CCamera *camera, uint32 t)
 	if(veh){
 		if(HasNoWheelCam(veh))
 			return true;
-		if(!CWorld::GetIsLineOfSightClear(camera->pTargetEntity->GetPosition(), camera->Cams[camera->ActiveCam].Source, true, false, false, false, false, false, false))
+		if(IsTargetHidden(camera))
 			return true;
 	}
 	if(CTimer::GetTimeInMilliseconds() > t+5000)
@@ -94,7 +100,7 @@ IsPoliceWheelCamOver(CCamera *camera, uint32 t)
 {
 	if(IsPlayerInBoat())
 		return true;
-	if(!CWorld::GetIsLineOfSightClear(camera->pTargetEntity->GetPosition(), camera->Cams[camera->ActiveCam].Source, true, false, false, false, false, false, false))
+	if(IsTargetHidden(camera))
 		return true;
 	if(CTimer::GetTimeInMilliseconds() > t+1000)
 		return true;
