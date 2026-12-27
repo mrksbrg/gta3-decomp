@@ -139,6 +139,19 @@ IsFixedViewBlocked(CCamera *camera)
 	return false;
 }
 
+static bool
+IsPoliceWheelCamOver(CCamera *camera, uint32 t)
+{
+	if(IsPlayerInBoat())
+		return true;
+	if(!CWorld::GetIsLineOfSightClear(camera->pTargetEntity->GetPosition(), camera->Cams[camera->ActiveCam].Source, true, false, false, false, false, false, false))
+		return true;
+	if(CTimer::GetTimeInMilliseconds() > t+1000)
+		return true;
+	camera->SetNearClipScript(0.6f);
+	return false;
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -177,14 +190,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	case OBBE_COPCAR:
 		return CTimer::GetTimeInMilliseconds() > t+2000 && !FindPlayerVehicle()->GetIsOnScreen();
 	case OBBE_COPCAR_WHEEL:
-		if(IsPlayerInBoat())
-			return true;
-		if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false, false, false, false, false))
-			return true;
-		if(CTimer::GetTimeInMilliseconds() > t+1000)
-			return true;
-		SetNearClipScript(0.6f);
-		return false;
+		return IsPoliceWheelCamOver(this, t);
 
 	// Ped modes
 	case OBBE_9:
