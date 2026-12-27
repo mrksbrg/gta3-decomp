@@ -191,3 +191,6 @@ src/control/Script5AreaPlayer.cpp,src/control/Script5Area.cpp,f79b281480
 src/control/SceneEditCommand.cpp,src/control/SceneEdit.cpp,21975e1911
 src/save/GenericSave.cpp,src/save/GenericGameStorage.cpp,bdaf67cb01
 src/audio/oal/StreamUpdate.cpp,src/audio/oal/StreamPlayback.cpp,910cf7d09c
+src/control/Script5LocateCharNearCar.cpp,src/control/Script5LocateChar.cpp,0f4bb5f05a
+src/control/Script5LocateCharNearChar.cpp,src/control/Script5LocateChar.cpp,0f4bb5f05a
+src/control/Script5LocateCharNearObject.cpp,src/control/Script5LocateChar.cpp,0f4bb5f05a
