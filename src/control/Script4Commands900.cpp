@@ -274,6 +274,26 @@ int8 CRunningScript::RemoveParticleEffectsInArea()
 	return 0;
 }
 
+int8 CRunningScript::SetObjectDynamic()
+{
+	CollectParameters(&m_nIp, 2);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	if (ScriptParams[1]) {
+		if (pObject->bIsStatic) {
+			pObject->SetIsStatic(false);
+			pObject->AddToMovingList();
+		}
+	}
+	else {
+		if (!pObject->bIsStatic) {
+			pObject->SetIsStatic(true);
+			pObject->RemoveFromMovingList();
+		}
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -418,24 +438,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_OBJECT_DYNAMIC:
-	{
-		CollectParameters(&m_nIp, 2);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		if (ScriptParams[1]) {
-			if (pObject->bIsStatic) {
-				pObject->SetIsStatic(false);
-				pObject->AddToMovingList();
-			}
-		}
-		else {
-			if (!pObject->bIsStatic) {
-				pObject->SetIsStatic(true);
-				pObject->RemoveFromMovingList();
-			}
-		}
-		return 0;
-	}
+		return SetObjectDynamic();
 	case COMMAND_SET_CHAR_ANIM_SPEED:
 	{
 		CollectParameters(&m_nIp, 2);
