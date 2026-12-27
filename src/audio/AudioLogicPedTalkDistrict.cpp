@@ -30,23 +30,26 @@ PickSample(cAudioManager *manager, const tPedPhrase &phrase, uint32 &lastSfx)
 	return sfx;
 }
 
+static const tPedPhrase aBlackProjectMalePhrases[] = {
+	{ SOUND_PED_HANDS_UP, SFX_BLACK_PROJECT_MALE_VOICE_1_GUN_COOL_1, 3 },
+	{ SOUND_PED_CAR_JACKED, SFX_BLACK_PROJECT_MALE_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ROBBED, SFX_BLACK_PROJECT_MALE_VOICE_1_MUGGED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_BLACK_PROJECT_MALE_VOICE_1_FIGHT_1, 6 },
+	{ SOUND_PED_EVADE, SFX_BLACK_PROJECT_MALE_VOICE_1_DODGE_1, 5 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_BLACK_PROJECT_MALE_VOICE_1_DRIVER_ABUSE_1, 7 },
+	{ SOUND_PED_CHAT_SEXY, SFX_BLACK_PROJECT_MALE_VOICE_1_EYING_1, 3 },
+	{ SOUND_PED_CHAT, SFX_BLACK_PROJECT_MALE_VOICE_1_CHAT_1, 6 },
+};
+
 uint32
 cAudioManager::GetBlackProjectMaleTalkSfx(uint16 sound, uint32 model)
 {
-	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch(sound) {
-	case SOUND_PED_HANDS_UP: GetPhrase(sfx, lastSfx, SFX_BLACK_PROJECT_MALE_VOICE_1_GUN_COOL_1, 3); break;
-	case SOUND_PED_CAR_JACKED: GetPhrase(sfx, lastSfx, SFX_BLACK_PROJECT_MALE_VOICE_1_CARJACKED_1, 2); break;
-	case SOUND_PED_ROBBED: GetPhrase(sfx, lastSfx, SFX_BLACK_PROJECT_MALE_VOICE_1_MUGGED_1, 2); break;
-	case SOUND_PED_ATTACK: GetPhrase(sfx, lastSfx, SFX_BLACK_PROJECT_MALE_VOICE_1_FIGHT_1, 6); break;
-	case SOUND_PED_EVADE: GetPhrase(sfx, lastSfx, SFX_BLACK_PROJECT_MALE_VOICE_1_DODGE_1, 5); break;
-	case SOUND_PED_ANNOYED_DRIVER: GetPhrase(sfx, lastSfx, SFX_BLACK_PROJECT_MALE_VOICE_1_DRIVER_ABUSE_1, 7); break;
-	case SOUND_PED_CHAT_SEXY: GetPhrase(sfx, lastSfx, SFX_BLACK_PROJECT_MALE_VOICE_1_EYING_1, 3); break;
-	case SOUND_PED_CHAT: GetPhrase(sfx, lastSfx, SFX_BLACK_PROJECT_MALE_VOICE_1_CHAT_1, 6); break;
-	default: return GetGenericMaleTalkSfx(sound);
-	}
+	const tPedPhrase *phrase = FindPhrase(aBlackProjectMalePhrases, ARRAY_SIZE(aBlackProjectMalePhrases), sound);
+	if (phrase == nil)
+		return GetGenericMaleTalkSfx(sound);
+	uint32 sfx = PickSample(this, *phrase, lastSfx);
 
 	if (model == MI_P_MAN2)
 		sfx += (SFX_BLACK_PROJECT_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_BLACK_PROJECT_MALE_VOICE_1_DRIVER_ABUSE_1);
