@@ -4814,7 +4814,7 @@ class Lanes(unittest.TestCase):
                 self.git("worktree", "add", "-q", "--detach", where, commit)
             subprocess.run(["git", "checkout", "-q", "--detach", "--force", commit], cwd=where, check=True)
         machine.REPO, gate.LOG = self.dir, os.path.join(self.dir, "docs", "refactoring", "replay-log", "win.csv")
-        with mock.patch.multiple(gate, need_replay=lambda: None, without_state=lambda runs: kw.get("without", []), run_all=run_all, by_lines=lambda c, warned=True: kw.get("lines"), without_names=lambda c: None, prepare_worktree=prepare), \
+        with mock.patch.multiple(gate, need_replay=lambda: None, without_state=lambda runs: kw.get("without", []), run_all=run_all, by_lines=lambda c, warned=True: kw.get("lines"), without_names=lambda c: None, on_both_sides=lambda c: None, prepare_worktree=prepare), \
                 mock.patch.object(gate.covmap, "load", lambda: {"runs": {"s1_seed1": "x", "s2_seed1": "x"}}), \
                 mock.patch.object(gate.guard, "git", self.quiet), \
                 mock.patch.multiple(gate.callorder, of_commits=lambda cs: [], against_original=lambda tip: (orders(tip), [])), \

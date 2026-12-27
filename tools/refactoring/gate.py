@@ -681,7 +681,7 @@ def check_texts(lane, commits):
                 cases.check(files, c + "^", c)
             except cases.Refused as e:
                 bad.append((c, "not a whole case, word by word: %s" % e))
-        if c not in same and "\n" + putback.EVIDENCE in identical.message(c) and c not in dict(bad) and not put_back(c):
+        if c not in same and "\n" + putback.EVIDENCE in identical.message(c) and c not in dict(bad) and not (put_back(c) or without_names(c) or on_both_sides(c)):
             bad.append((c, "not the same code with the function put back (putback.py %s)" % c[:10]))
         if c not in same and c not in dict(bad) and unproven.rests_on_it(identical.message(c)):
             why = unproven.refused(c)
@@ -708,7 +708,7 @@ def check_texts(lane, commits):
 def other_proof(commit):
     """Why a step may stay whose compiled code is another one, or None"""
     return by_lines(commit) or put_back(commit) or (
-        "nothing has to prove it (unproven.py)" if unproven.rests_on_it(identical.message(commit)) and not unproven.refused(commit) else None) or both_ways(commit) or without_names(commit)
+        "nothing has to prove it (unproven.py)" if unproven.rests_on_it(identical.message(commit)) and not unproven.refused(commit) else None) or both_ways(commit) or without_names(commit) or on_both_sides(commit)
 
 
 def other_proofs(commits):
@@ -765,6 +765,15 @@ def without_names(commit):
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
     try:
         return None if drawn.problems(files, commit + "^", commit) else putback.without_names(identical.Compiler(), commit + "^", commit, putback.recipe_of(identical.message(commit)))
+    except identical.Refused:
+        return None
+
+
+def on_both_sides(commit):
+    """The compiled code is the same with all static helpers of the file put back, before the step and after it. Or None."""
+    files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+    try:
+        return None if drawn.problems(files, commit + "^", commit) else putback.on_both_sides(identical.Compiler(), commit + "^", commit, putback.recipe_of(identical.message(commit)))
     except identical.Refused:
         return None
 

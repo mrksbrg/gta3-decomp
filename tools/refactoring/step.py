@@ -441,6 +441,13 @@ def main():
                 print("the compiler does not show it with the function put back either: %s" % e)
             if against:
                 print("\n".join(["the function is not put back, because of:"] + ["  " + p for p in against[:10]]))
+        if reason and unready and not back and a.recipe in ("C", "D", "E") and not by_lines() and not other_order():
+            tip = putback.of_working_tree(files)
+            for look in (putback.without_names, putback.on_both_sides):
+                try:
+                    back = back or look(cc, "HEAD", tip, a.recipe)
+                except identical.Refused as e:
+                    print("%s: %s" % (look.__name__, str(e)[:300]))
         if reason and unready and not back and may_be_unproven and (a.recipe == phrases.RECIPE or not by_lines() and not other_order()):
             loose = True
         elif reason and unready and not back and (not by_lines() or other_order()):
