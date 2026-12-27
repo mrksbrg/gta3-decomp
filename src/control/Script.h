@@ -360,6 +360,7 @@ public:
 	int8 IsCarInArea2D();
 	int8 IsCarStillAlive();
 	int8 PrintBig();
+	int8 CarGotoCoordinates();
 	int8 ProcessCommands200To299(int32);
 	int8 IsButtonPressed();
 	int8 IsPlayerInZone();

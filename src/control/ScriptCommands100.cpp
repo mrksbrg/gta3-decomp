@@ -407,6 +407,25 @@ int8 CRunningScript::PrintBig()
 	return 0;
 }
 
+int8 CRunningScript::CarGotoCoordinates()
+{
+	CollectParameters(&m_nIp, 4);
+	CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(car);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
+	if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, pos, false))
+		car->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
+	else
+		car->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS;
+	car->SetStatus(STATUS_PHYSICS);
+	car->bEngineOn = true;
+	car->AutoPilot.m_nCruiseSpeed = Max(6, car->AutoPilot.m_nCruiseSpeed);
+	car->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -791,23 +810,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_CAR_GOTO_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(car);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
-		if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, pos, false))
-			car->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
-		else
-			car->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS;
-		car->SetStatus(STATUS_PHYSICS);
-		car->bEngineOn = true;
-		car->AutoPilot.m_nCruiseSpeed = Max(6, car->AutoPilot.m_nCruiseSpeed);
-		car->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-		return 0;
-	}
+		return CarGotoCoordinates();
 	case COMMAND_CAR_WANDER_RANDOMLY:
 	{
 		CollectParameters(&m_nIp, 1);
