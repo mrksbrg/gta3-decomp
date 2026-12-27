@@ -66,6 +66,20 @@ PrintStartMessage(wchar *message)
 		CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, message);
 }
 
+void
+CDarkel::DrawStartMessage(uint32 timePassedSinceStart, uint32 start, uint32 end)
+{
+#ifdef FIX_BUGS
+	CFont::SetScale(SCREEN_SCALE_X(1.3f), SCREEN_SCALE_Y(1.3f));
+#else
+	CFont::SetScale(1.3f, 1.3f);
+#endif
+	CFont::SetJustifyOff();
+	CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, start, end)));
+	CFont::SetFontStyle(FONT_BANK);
+	PrintStartMessage(pStartMessage);
+}
+
 // Screen positions taken from VC
 void
 CDarkel::DrawMessages()
@@ -89,27 +103,11 @@ CDarkel::DrawMessages()
 			uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
 			if (CDarkel::bStandardSoundAndMessages) {
 				if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
-#ifdef FIX_BUGS
-					CFont::SetScale(SCREEN_SCALE_X(1.3f), SCREEN_SCALE_Y(1.3f));
-#else
-					CFont::SetScale(1.3f, 1.3f);
-#endif
-					CFont::SetJustifyOff();
-					CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, 3000, 11000)));
-					CFont::SetFontStyle(FONT_BANK);
-					PrintStartMessage(pStartMessage);
+					DrawStartMessage(timePassedSinceStart, 3000, 11000);
 				}
 			} else {
 				if (timePassedSinceStart < 8000) {
-#ifdef FIX_BUGS
-					CFont::SetScale(SCREEN_SCALE_X(1.3f), SCREEN_SCALE_Y(1.3f));
-#else
-					CFont::SetScale(1.3f, 1.3f);
-#endif
-					CFont::SetJustifyOff();
-					CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, 0, 8000)));
-					CFont::SetFontStyle(FONT_BANK);
-					PrintStartMessage(pStartMessage);
+					DrawStartMessage(timePassedSinceStart, 0, 8000);
 				}
 			}
 #ifdef FIX_BUGS

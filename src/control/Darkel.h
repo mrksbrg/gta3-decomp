@@ -38,6 +38,7 @@ private:
 	static void ReturnInterruptedWeapon();
 	static void FailFrenzy();
 	static bool IsModelToKill(int32 model);
+	static void DrawStartMessage(uint32 timePassedSinceStart, uint32 start, uint32 end);
 
 public:
 	static uint8 CalcFade(uint32 time, uint32 min, uint32 max);
