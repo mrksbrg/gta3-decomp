@@ -243,27 +243,27 @@ FindPositionOnPath(const CFlightPath &path, int curPathNode, int nextPathNode, f
 	return InterpolateNodes(path.pathNodes[curPathNode], path.pathNodes[nextPathNode], pathPosition, dist);
 }
 
+static void
+SetPitchNear(float &pitch, float dist, float before, float after)
+{
+	if(dist <= 0.0f && dist > before){
+		// shortly before the point
+		pitch = 1.0f - dist/before;
+	}else if(dist >= 0.0f && dist < after){
+		// shortly after the point
+		pitch = 1.0f - dist/after;
+	}
+}
+
 static float
 FindPitch(float pathPosition)
 {
 	float pitch = 0.0f;
 	float distSinceTakeOff = pathPosition - TakeOffPoint;
-	if(distSinceTakeOff <= 0.0f && distSinceTakeOff > -70.0f){
-		// shortly before take off
-		pitch = 1.0f - distSinceTakeOff/-70.0f;
-	}else if(distSinceTakeOff >= 0.0f && distSinceTakeOff < 100.0f){
-		// shortly after take off
-		pitch = 1.0f - distSinceTakeOff/100.0f;
-	}
+	SetPitchNear(pitch, distSinceTakeOff, -70.0f, 100.0f);
 
 	float distSinceLanding = pathPosition - LandingPoint;
-	if(distSinceLanding <= 0.0f && distSinceLanding > -200.0f){
-		// shortly before landing
-		pitch = 1.0f - distSinceLanding/-200.0f;
-	}else if(distSinceLanding >= 0.0f && distSinceLanding < 70.0f){
-		// shortly after landing
-		pitch = 1.0f - distSinceLanding/70.0f;
-	}
+	SetPitchNear(pitch, distSinceLanding, -200.0f, 70.0f);
 	return pitch;
 }
 
