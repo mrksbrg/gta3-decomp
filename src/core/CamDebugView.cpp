@@ -60,6 +60,19 @@ UpdatePanSpeedX(float &PanSpeedX)
 }
 
 static void
+UpdatePanSpeedY(float &PanSpeedY)
+{
+	if(KEYDOWN(rsUP))
+		PanSpeedY += 0.1f;
+	else if(KEYDOWN(rsDOWN))
+		PanSpeedY -= 0.1f;
+	else
+		PanSpeedY = 0.0f;
+	if(PanSpeedY > 70.0f) PanSpeedY = 70.0f;
+	if(PanSpeedY < -70.0f) PanSpeedY = -70.0f;
+}
+
+static void
 UpdateSpeed(float &Speed)
 {
 	if(CPad::GetPad(1)->GetSquare() || KEYDOWN('W'))
@@ -102,14 +115,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	UpdatePanSpeedX(PanSpeedX);
 
 
-	if(KEYDOWN(rsUP))
-		PanSpeedY += 0.1f;
-	else if(KEYDOWN(rsDOWN))
-		PanSpeedY -= 0.1f;
-	else
-		PanSpeedY = 0.0f;
-	if(PanSpeedY > 70.0f) PanSpeedY = 70.0f;
-	if(PanSpeedY < -70.0f) PanSpeedY = -70.0f;
+	UpdatePanSpeedY(PanSpeedY);
 
 
 	Front = TargetCoors - Source;
