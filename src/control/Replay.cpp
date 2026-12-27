@@ -1416,6 +1416,23 @@ CReplay::RestorePedAnimations(void)
 	pPedAnims = nil;
 }
 
+void
+CReplay::RestoreTimeAndWeather(void)
+{
+	CTimer::SetTimeInMilliseconds(Time1);
+	CTimer::SetTimeInMillisecondsNonClipped(Time2);
+	CTimer::SetPreviousTimeInMilliseconds(Time3);
+	CTimer::SetTimeInMillisecondsPauseMode(Time4);
+	CTimer::SetTimeScale(TimeScale);
+	CTimer::SetFrameCounter(Frame);
+	CTimer::SetTimeStep(TimeStep);
+	CTimer::SetTimeStepNonClipped(TimeStepNonClipped);
+	CClock::SetGameClock(ClockHours, ClockMinutes);
+	CWeather::OldWeatherType = OldWeatherType;
+	CWeather::NewWeatherType = NewWeatherType;
+	CWeather::InterpolationValue = WeatherInterpolationValue;
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1454,18 +1471,7 @@ void CReplay::RestoreStuffFromMem(void)
 	PrintElementsInPtrList();
 	RestoreObjects();
 	RestoreDummies();
-	CTimer::SetTimeInMilliseconds(Time1);
-	CTimer::SetTimeInMillisecondsNonClipped(Time2);
-	CTimer::SetPreviousTimeInMilliseconds(Time3);
-	CTimer::SetTimeInMillisecondsPauseMode(Time4);
-	CTimer::SetTimeScale(TimeScale);
-	CTimer::SetFrameCounter(Frame);
-	CTimer::SetTimeStep(TimeStep);
-	CTimer::SetTimeStepNonClipped(TimeStepNonClipped);
-	CClock::SetGameClock(ClockHours, ClockMinutes);
-	CWeather::OldWeatherType = OldWeatherType;
-	CWeather::NewWeatherType = NewWeatherType;
-	CWeather::InterpolationValue = WeatherInterpolationValue;
+	RestoreTimeAndWeather();
 	RestorePedAnimations();
 #ifdef FIX_BUGS
 	memcpy(CGarages::aGarages, pGarages, sizeof(CGarages::aGarages));
