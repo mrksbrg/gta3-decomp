@@ -155,6 +155,16 @@ int8 CRunningScript::AddSpriteBlipForObject()
 	return 0;
 }
 
+int8 CRunningScript::SetCanResprayCar()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
+	((CAutomobile*)pVehicle)->bFixedColour = (ScriptParams[1] == 0);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -476,14 +486,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	case COMMAND_SET_CAN_RESPRAY_CAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
-		((CAutomobile*)pVehicle)->bFixedColour = (ScriptParams[1] == 0);
-		return 0;
-	}
+		return SetCanResprayCar();
 	case COMMAND_IS_TAXI:
 	{
 		CollectParameters(&m_nIp, 1);
