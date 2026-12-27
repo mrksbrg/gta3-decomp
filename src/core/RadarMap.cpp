@@ -172,6 +172,22 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 	return edge;
 }
 
+static void
+FindLastCrossedEdge(const CVector2D *rect, int i, int &laste)
+{
+	CVector2D tmp;
+	int j, e;
+
+	for (j = 3; j >= i; j--) {
+		// game uses an if here for j == 0
+		e = LineRadarBoxCollision(tmp, rect[j], rect[(j + 4 - 1) % 4]);
+		if (e != -1) {
+			laste = e;
+			break;
+		}
+	}
+}
+
 int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 {
 	CVector2D corners[4] = {
@@ -181,7 +197,7 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 		CVector2D( -1.0f, -1.0f ),	// top left
 	};
 	CVector2D tmp;
-	int i, j, n;
+	int i, n;
 	int laste, e, e1, e2;;
 	bool inside[4];
 
@@ -212,14 +228,7 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 
 					// find the last intersection if we haven't seen it yet
 					if (laste == -1)
-						for (j = 3; j >= i; j--) {
-							// game uses an if here for j == 0
-							e = LineRadarBoxCollision(tmp, rect[j], rect[(j + 4 - 1) % 4]);
-							if (e != -1) {
-								laste = e;
-								break;
-							}
-						}
+						FindLastCrossedEdge(rect, i, laste);
 					assert(laste != -1);
 
 					// insert corners that were skipped
