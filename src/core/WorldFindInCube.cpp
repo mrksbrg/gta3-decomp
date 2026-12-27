@@ -23,13 +23,6 @@
 #include "WaterLevel.h"
 #include "World.h"
 
-static void
-AddFoundEntity(CEntity **entities, int16 *count, CEntity *entity)
-{
-	if(entities) entities[*count] = entity;
-	++*count;
-}
-
 void
 CWorld::FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, int16 *nIntersecting,
                                     int16 maxEntitiesToFind, CEntity **aEntities, bool bBuildings, bool bVehicles,
@@ -83,31 +76,6 @@ CWorld::FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &v
 				FindObjectsIntersectingCubeSectorList(
 				    pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], vecStartPos, vecEndPos, nIntersecting,
 				    maxEntitiesToFind, aEntities);
-			}
-		}
-	}
-}
-
-static bool
-IsInCube(const CVector &entityPos, float fRadius, const CVector &vecStartPos, const CVector &vecEndPos)
-{
-	return fRadius + entityPos.x >= vecStartPos.x && entityPos.x - fRadius <= vecEndPos.x &&
-	       fRadius + entityPos.y >= vecStartPos.y && entityPos.y - fRadius <= vecEndPos.y &&
-	       fRadius + entityPos.z >= vecStartPos.z && entityPos.z - fRadius <= vecEndPos.z;
-}
-
-void
-CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vecStartPos, const CVector &vecEndPos,
-                                              int16 *nIntersecting, int16 maxEntitiesToFind, CEntity **aEntities)
-{
-	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
-		CEntity *pEntity = (CEntity *)pNode->item;
-		if(pEntity->m_scanCode != GetCurrentScanCode()) {
-			pEntity->m_scanCode = GetCurrentScanCode();
-			float fRadius = pEntity->GetBoundRadius();
-			const CVector &entityPos = pEntity->GetPosition();
-			if(IsInCube(entityPos, fRadius, vecStartPos, vecEndPos) && *nIntersecting < maxEntitiesToFind) {
-				AddFoundEntity(aEntities, nIntersecting, pEntity);
 			}
 		}
 	}
@@ -174,27 +142,6 @@ CWorld::FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, co
 }
 
 void
-CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList &list, const CColBox &boundingBox,
-                                                            const CMatrix &matrix, const CVector &position,
-                                                            int16 *nEntitiesFound, int16 maxEntitiesToFind,
-                                                            CEntity **aEntities)
-{
-	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
-		CEntity *pEntity = (CEntity *)pNode->item;
-		if(pEntity->m_scanCode != GetCurrentScanCode()) {
-			pEntity->m_scanCode = GetCurrentScanCode();
-			CColSphere sphere;
-			CVector vecDistance = pEntity->GetPosition() - position;
-			sphere.radius = pEntity->GetBoundRadius();
-			sphere.center = Multiply3x3(vecDistance, matrix);
-			if(CCollision::TestSphereBox(sphere, boundingBox) && *nEntitiesFound < maxEntitiesToFind) {
-				AddFoundEntity(aEntities, nEntitiesFound, pEntity);
-			}
-		}
-	}
-}
-
-void
 CWorld::FindMissionEntitiesIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, int16 *nIntersecting,
                                             int16 maxEntitiesToFind, CEntity **aEntities, bool bVehicles, bool bPeds,
                                             bool bObjects)
@@ -236,28 +183,3 @@ CWorld::FindMissionEntitiesIntersectingCube(const CVector &vecStartPos, const CV
 	}
 }
 
-void
-CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVector &vecStartPos,
-                                                      const CVector &vecEndPos, int16 *nIntersecting,
-                                                      int16 maxEntitiesToFind, CEntity **aEntities, bool bIsVehicleList,
-                                                      bool bIsPedList)
-{
-	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
-		CEntity *pEntity = (CEntity *)pNode->item;
-		if(pEntity->m_scanCode != GetCurrentScanCode()) {
-			pEntity->m_scanCode = GetCurrentScanCode();
-			bool bIsMissionEntity = false;
-			if(bIsVehicleList)
-				bIsMissionEntity = ((CVehicle *)pEntity)->VehicleCreatedBy == MISSION_VEHICLE;
-			else if(bIsPedList)
-				bIsMissionEntity = ((CPed *)pEntity)->CharCreatedBy == MISSION_CHAR;
-			else
-				bIsMissionEntity = ((CObject *)pEntity)->ObjectCreatedBy == MISSION_OBJECT;
-			float fRadius = pEntity->GetBoundRadius();
-			const CVector &entityPos = pEntity->GetPosition();
-			if(bIsMissionEntity && IsInCube(entityPos, fRadius, vecStartPos, vecEndPos) && *nIntersecting < maxEntitiesToFind) {
-				AddFoundEntity(aEntities, nIntersecting, pEntity);
-			}
-		}
-	}
-}
