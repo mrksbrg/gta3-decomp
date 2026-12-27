@@ -37,11 +37,11 @@ FindSmallerAngle(float DeltaBetaLeft, float DeltaBetaRight)
 static float
 FindFightCamBetaFix(CCam *cam, const CVector &CameraTarget, float Dist)
 {
-	float BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.25f, 0.0f, true, false, false, true, false);
+	float BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.25f, 0.0f, { true, false, false, true, false });
 	if(BetaFix == 0.0f){
-		BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.5f, DEGTORAD(24.0f), true, false, false, true, false);
+		BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.5f, DEGTORAD(24.0f), { true, false, false, true, false });
 		if(BetaFix == 0.0f)
-			BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.5f, -DEGTORAD(24.0f), true, false, false, true, false);
+			BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.5f, -DEGTORAD(24.0f), { true, false, false, true, false });
 	}
 	return BetaFix;
 }
