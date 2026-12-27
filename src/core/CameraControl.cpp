@@ -256,14 +256,6 @@ CheckArrestOfPlayer(CCamera *cam, int LastPedState, bool &startArrestCam)
 		startArrestCam = false;
 }
 
-static void
-KeepCarCamOnString(CCamera *cam, int16 &ReqMode)
-{
-	if(cam->m_bFailedCullZoneTestPreviously)
-		if(cam->CarZoomIndicator != CAM_ZOOM_1STPRS && cam->CarZoomIndicator != CAM_ZOOM_TOPDOWN)
-			ReqMode = CCam::MODE_CAM_ON_A_STRING;
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -314,7 +306,9 @@ CCamera::CamControl(void)
 				// Change user selected mode
 				ChangeCarZoom(this);
 
-				KeepCarCamOnString(this, ReqMode);
+				if(m_bFailedCullZoneTestPreviously)
+					if(CarZoomIndicator != CAM_ZOOM_1STPRS && CarZoomIndicator != CAM_ZOOM_TOPDOWN)
+						ReqMode = CCam::MODE_CAM_ON_A_STRING;
 
 				switch(((CVehicle*)pTargetEntity)->m_vehType){
 				case VEHICLE_TYPE_CAR:
