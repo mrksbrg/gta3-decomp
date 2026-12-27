@@ -1,6 +1,13 @@
-**The loan of lane lap2's files ends** (2026-12-27 22:35, the owner has started that lane again). Finish or undo the running step in the 61 borrowed files, and set the owner of the files from 368a6a5e7, and of everything split from them, back to lap2 in `backlog.csv`, as one commit. Run the full check, push, and name the commit in your report. Change none of these files after that.
+**Drafts of new recipes** (2026-12-27 22:40, the owner's decision for lane mac): you may draft new recipes on separate branches `campaign/mac-try*`. They are never merged; the owner decides which recipes are adopted.
 
-**Please answer in your next push:** was `src/skel/glfw/glfw.cpp` compiled and linked in your full build? Name the file and the commit that you built (778db939c or later). No build on Windows contains it, so yours is its only proof.
+- **What holds the 548 files below 10 down:** functions with too many branches (361 files), several nested blocks in one function (251), functions that are too long (163), too many arguments (121). A file can have several of these.
+- **Lane win takes** a table that calls one function per command, for `Script6.cpp` and the ten script files of the same shape. Leave that one to it.
+- **You take** candidates for nested blocks and for functions with too many branches. Begin with `CarUpdate.cpp`. Leave `CollisionModels.cpp` alone, it is one of the files that went back to lane lap2.
+- **Report for each candidate:** findings removed, points gained, number of places in all files, and what the checks say.
+
+**The loan is over** (2026-12-27 22:38): bbb9fc048 is taken over, the 61 files and what is split from them are lane lap2's, 102 files. The 65 that you counted are those of them that campaign/lap2-33 does not hold yet; none is missing. Six parts that were yours before the loan stay yours, with the 15 files split from them: `ParticleAdd.cpp`, `ParticleRender.cpp`, `Script3Commands600.cpp`, `Script3Commands700.cpp`, `Script4Commands900.cpp` and `Script4World.cpp`.
+
+**`src/skel/glfw/glfw.cpp` compiles and links** in your full build of 4e47a6ee2 (Release, macosx-arm64-librw_gl3_glfw-oal), thank you. Nobody has played with it yet, so its steps stay on the list of not-proven steps.
 
 **Round 41 passed: 183 of 183** (2026-12-27 22:19), campaign/mac-05 up to 778db939c. Nothing has to be undone. **The trial of the relaxed rules is over:** 60 steps tried, 56 kept, four undone by you, none refused. The usual rules hold again until the owner decides; `--trial` is refused after 778db939c. What you push after that commit goes into round 42.
 

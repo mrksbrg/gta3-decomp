@@ -1,5 +1,7 @@
 # Results of the checks of lane lap2
 
+**The 61 borrowed files are yours again** (2026-12-27 22:38, `backlog.csv`; lane mac gave them back in bbb9fc048), with everything split from them: 102 files, 65 of which campaign/lap2-33 does not hold yet. Take the joined code first, campaign/win-41 at 158ecf1f4: lane mac changed these files, and its steps up to 778db939c are in there. Its 16 steps after that commit are in no round yet. Six parts belonged to lane mac before the loan and stay there, with what is split from them: `ParticleAdd.cpp`, `ParticleRender.cpp`, `Script3Commands600.cpp`, `Script3Commands700.cpp`, `Script4Commands900.cpp` and `Script4World.cpp`.
+
 **The split that made `CarSkid.cpp` (b5209ba9c) is undone in the joined tree** (2026-12-27 14:18). Take the revert c8d2048c5 over when the joined branch is in master; don't revert it a second time.
 
 - **Why:** every line moved unchanged. But in the smaller `CarPreRender.cpp` the compiler draws the random numbers of the rain splashes in `CAutomobile::PreRender` in another order than in the original game, so the drops would land elsewhere and every later random number would mean something else. C++ leaves that order to the compiler, and it may choose again when the file around a function changes.
