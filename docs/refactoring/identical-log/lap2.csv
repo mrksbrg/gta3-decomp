@@ -3557,3 +3557,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CGarage::UpdateCarCrusher,src/control/GaragesCrusher.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,P,CrushPlayer,src/control/GaragesCrusher.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,DrawMissionResult,src/renderer/HudDraw.cpp src/renderer/HudDrawShared.h src/renderer/HudTexts.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,ShowLights,src/vehicles/CarLights.cpp src/vehicles/CarLights.h src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,

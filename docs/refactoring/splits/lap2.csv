@@ -170,3 +170,5 @@ src/control/GaragesMission.cpp,src/control/GaragesCars.cpp,11c65c53d2
 src/control/GaragesSafeHouse.cpp,src/control/GaragesPlayer.cpp,0acd162626
 src/renderer/HudDrawShared.h,src/renderer/HudDraw.cpp,549e6ab8b1
 src/renderer/HudTexts.cpp,src/renderer/HudDraw.cpp,549e6ab8b1
+src/vehicles/CarLights.cpp,src/vehicles/CarPreRender.cpp,20203b5cd2
+src/vehicles/CarLights.h,src/vehicles/CarPreRender.cpp,20203b5cd2
