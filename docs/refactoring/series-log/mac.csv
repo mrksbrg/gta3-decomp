@@ -255,4 +255,4 @@ mac-253,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:31,3c3933e14e,2.48
 mac-254,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:49,ce483b345f,2.95,2,2026-12-27 19:52,bb125bed13,2.85,undone
 mac-255,src/skel/glfw/glfw.cpp,function InitialiseLanguage,2026-12-27 19:59,41499baccc,2.95,1,2026-12-27 20:00,68cc3c6a19,2.98,kept
 mac-256,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-27 22:42,3ce3ee11e8,6.59,2,2026-12-27 22:43,45a9a0d570,8.09 8.14,kept
-mac-257,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-27 22:45,25fe87d182,8.18,,,,,open
+mac-257,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-27 22:45,25fe87d182,8.18,1,2026-12-27 22:47,172fd666c6,7.21,undone
