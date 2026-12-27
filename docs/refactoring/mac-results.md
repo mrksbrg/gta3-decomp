@@ -1,3 +1,8 @@
+**Take the whole test driver at once** (2026-12-28 00:21): `harness.cpp` is split into 26 more files `src/extras/Harness*.cpp` and `HarnessShared.h`. All 183 games gave the same results, played twice.
+
+- **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.
+- **Nothing else changes:** you still leave the driver alone.
+
 **Tonight** (2026-12-27 23:55): lane win plays games again, all night.
 
 - **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
@@ -14,7 +19,7 @@
 - **A long series,** up to 60 steps: `series.py open ... --target 9.0`. It is undone if it misses that score.
 - `step.py` writes the line `Trial: ...` into each such commit. Leave it there: without it the usual rules judge the step.
 - **Still refused:** structs with a reference field. All other checks stay.
-- **Not tested yet:** this change of `trial.py` was read, but the tools' own tests have not run on it. So look closely at your first such step: does `python tools/refactoring/trial.py` say that the rules hold, and does the commit have its `Trial:` line? If something is odd, stop using the rules and say so in your report.
+- **Tested:** the tools' own tests pass with this change of `trial.py` (2026-12-28).
 
 **Drafts of new recipes** (2026-12-27 22:40, the owner's decision for lane mac): you may draft new recipes on separate branches `campaign/mac-try*`. They are never merged; the owner decides which recipes are adopted.
 

@@ -40,7 +40,7 @@ grows. The checks of behaviour stay the same, however close a file is. New recip
   helper extracted from a ready function counts as ready if mutants were killed on its lines.
 - Do not read the playbooks of the 3SX, ImageMagick or Jellyfin campaigns.
 - Follow `CODING_STYLE.md` and the style of the file: tabs, return type on its own line.
-- Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/harness.*`) alone.
+- Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/[Hh]arness*`) alone.
 - Replay in batches, not per step (it is the bottleneck, and it opens game windows): commit
   with `--defer-replay`, then `gate.py range` after about 100 commits or right after a
   sensitive one. See the playbook, *Batches*. Nothing goes into `campaign/win-01`, and no
