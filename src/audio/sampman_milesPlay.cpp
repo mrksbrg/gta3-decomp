@@ -24,6 +24,13 @@ IsPoliceRadioChannel(uint32 nChannel)
 {
 	return nChannel == CHANNEL_POLICE_RADIO;
 }
+
+static void
+SetSampleFrequency3D(uint32 nChannel, uint32 nFreq)
+{
+	if ( opened_samples[nChannel] )
+		AIL_set_3D_sample_playback_rate(opened_samples[nChannel], nFreq);
+}
 #endif
 
 void
@@ -41,8 +48,7 @@ cSampleManager::SetChannelFrequency(uint32 nChannel, uint32 nFreq)
 	}
 	else
 	{
-		if ( opened_samples[nChannel] )
-			AIL_set_3D_sample_playback_rate(opened_samples[nChannel], nFreq);
+		SetSampleFrequency3D(nChannel, nFreq);
 	}
 #endif
 }
