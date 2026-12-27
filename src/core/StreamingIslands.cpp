@@ -66,6 +66,18 @@ IsBigBuilding(CBuilding *b)
 	return b && b->bIsBIGBuilding;
 }
 
+static bool
+IsBigBuildingWanted(CBuilding *b, eLevelName level)
+{
+	return IsBigBuilding(b)
+#ifdef NO_ISLAND_LOADING
+	       && IsBigBuildingNeeded(b, level)
+#else
+	       && b->m_level == level
+#endif
+	;
+}
+
 void
 CStreaming::RequestBigBuildings(eLevelName level)
 {
@@ -75,13 +87,7 @@ CStreaming::RequestBigBuildings(eLevelName level)
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		b = CPools::GetBuildingPool()->GetSlot(i);
-		if(IsBigBuilding(b)
-#ifdef NO_ISLAND_LOADING
-		    && IsBigBuildingNeeded(b, level)
-#else
-		    && b->m_level == level
-#endif
-		)
+		if(IsBigBuildingWanted(b, level))
 			RequestModel(b->GetModelIndex(), BIGBUILDINGFLAGS);
 	}
 	RequestIslands(level);

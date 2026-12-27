@@ -329,6 +329,46 @@ DeleteEntitiesOfSector(int sectorIndex)
 	}
 }
 
+static void
+FlushListsOfSector(int i)
+{
+	CSector *pSector = CWorld::GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
+#ifdef FIX_BUGS
+	pSector->m_lists[ENTITYLIST_BUILDINGS].Flush();
+	pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].Flush();
+	pSector->m_lists[ENTITYLIST_DUMMIES].Flush();
+	pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP].Flush();
+#endif
+	if(pSector->m_lists[ENTITYLIST_BUILDINGS].first) {
+		sprintf(gString, "Building list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
+		pSector->m_lists[ENTITYLIST_BUILDINGS].Flush();
+	}
+	if(pSector->m_lists[ENTITYLIST_DUMMIES].first) {
+		sprintf(gString, "Dummy list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
+		pSector->m_lists[ENTITYLIST_DUMMIES].Flush();
+	}
+	if(pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].first) {
+		sprintf(gString, "Building overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
+		pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].Flush();
+	}
+	if(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP].first) {
+		sprintf(gString, "Vehicle overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
+		pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP].Flush();
+	}
+	if(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP].first) {
+		sprintf(gString, "Ped overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
+		pSector->m_lists[ENTITYLIST_PEDS_OVERLAP].Flush();
+	}
+	if(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP].first) {
+		sprintf(gString, "Object overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
+		pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP].Flush();
+	}
+	if(pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP].first) {
+		sprintf(gString, "Dummy overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
+		pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP].Flush();
+	}
+}
+
 void
 CWorld::ShutDown(void)
 {
@@ -351,41 +391,7 @@ CWorld::ShutDown(void)
 		ms_bigBuildingsList[i].Flush();
 	}
 	for(int i = 0; i < NUMSECTORS_X * NUMSECTORS_Y; i++) {
-		CSector *pSector = GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
-#ifdef FIX_BUGS
-		pSector->m_lists[ENTITYLIST_BUILDINGS].Flush();
-		pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].Flush();
-		pSector->m_lists[ENTITYLIST_DUMMIES].Flush();
-		pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP].Flush();
-#endif
-		if(pSector->m_lists[ENTITYLIST_BUILDINGS].first) {
-			sprintf(gString, "Building list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
-			pSector->m_lists[ENTITYLIST_BUILDINGS].Flush();
-		}
-		if(pSector->m_lists[ENTITYLIST_DUMMIES].first) {
-			sprintf(gString, "Dummy list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
-			pSector->m_lists[ENTITYLIST_DUMMIES].Flush();
-		}
-		if(pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].first) {
-			sprintf(gString, "Building overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
-			pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].Flush();
-		}
-		if(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP].first) {
-			sprintf(gString, "Vehicle overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
-			pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP].Flush();
-		}
-		if(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP].first) {
-			sprintf(gString, "Ped overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
-			pSector->m_lists[ENTITYLIST_PEDS_OVERLAP].Flush();
-		}
-		if(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP].first) {
-			sprintf(gString, "Object overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
-			pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP].Flush();
-		}
-		if(pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP].first) {
-			sprintf(gString, "Dummy overlap list %d,%d not empty\n", i % NUMSECTORS_X, i / NUMSECTORS_Y);
-			pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP].Flush();
-		}
+		FlushListsOfSector(i);
 	}
 	ms_listMovingEntityPtrs.Flush();
 #if GTA_VERSION <= GTA3_PS2_160

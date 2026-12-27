@@ -413,12 +413,12 @@ CTrain::InitTrains(void)
 
 	// El train
 	if(pTrackNodes == nil)
-		ReadAndInterpretTrackFile("data\\paths\\tracks.dat", &pTrackNodes, &NumTrackNodes, 3, StationDist,
-			&TotalLengthOfTrack, &TotalDurationOfTrack, aLineBits, false);
+		ReadAndInterpretTrackFile({ "data\\paths\\tracks.dat", 3, StationDist,
+			&TotalLengthOfTrack, &TotalDurationOfTrack, aLineBits }, &pTrackNodes, &NumTrackNodes, false);
 	// Subway
 	if(pTrackNodes_S == nil)
-		ReadAndInterpretTrackFile("data\\paths\\tracks2.dat", &pTrackNodes_S, &NumTrackNodes_S, 4, StationDist_S,
-			&TotalLengthOfTrack_S, &TotalDurationOfTrack_S, aLineBits_S, true);
+		ReadAndInterpretTrackFile({ "data\\paths\\tracks2.dat", 4, StationDist_S,
+			&TotalLengthOfTrack_S, &TotalDurationOfTrack_S, aLineBits_S }, &pTrackNodes_S, &NumTrackNodes_S, true);
 
 	int trainId;
 	CStreaming::LoadAllRequestedModels(false);

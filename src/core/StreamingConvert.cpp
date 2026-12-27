@@ -151,11 +151,11 @@ RequestAgain(int32 streamId, RwStream *stream, RwMemory &mem)
 }
 
 static void
-AddToLoadedList(CBaseModelInfo *mi, int32 streamId)
+AddToLoadedList(int32 streamId)
 {
 	if(streamId < STREAM_OFFSET_TXD){
 		// Model
-		AddModelToLoadedList(mi, streamId);
+		AddModelToLoadedList(CModelInfo::GetModelInfo(streamId), streamId);
 	}else{
 		// Txd
 		if((CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
@@ -261,7 +261,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 		return false;
 	}
 
-	AddToLoadedList(mi, streamId);
+	AddToLoadedList(streamId);
 
 	// Mark objects as loaded
 	if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){

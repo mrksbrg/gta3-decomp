@@ -283,7 +283,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 			infZ = *(float*)&ScriptParams[5];
 			supZ = *(float*)&ScriptParams[2];
 		}
-		UpdateCompareFlag(CProjectileInfo::IsProjectileInRange(infX, supX, infY, supY, infZ, supZ, true));
+		UpdateCompareFlag(CProjectileInfo::IsProjectileInRange({ infX, supX, infY, supY, infZ, supZ }, true));
 		if (CTheScripts::DbgFlag)
 			CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
 		return 0;

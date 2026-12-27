@@ -127,6 +127,19 @@ UpdateParticleZRadius(CParticle *particle, tParticleSystemData *psystem)
 }
 
 static void
+AddRainSplash(CParticle *particle, tParticleType type)
+{
+	CParticle::AddParticle(type,
+		CVector
+		(
+			particle->m_vecPosition.x,
+			particle->m_vecPosition.y,
+			0.05f + particle->m_fZGround
+		),
+		CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+}
+
+static void
 SplashWheelWater(CParticle *particle)
 {
 	int32 randVal = CGeneral::GetRandomNumber();
@@ -135,25 +148,11 @@ SplashWheelWater(CParticle *particle)
 	{
 		if ( (randVal % 5) == 0 )
 		{
-			CParticle::AddParticle(PARTICLE_RAIN_SPLASH,
-						CVector
-						(
-							particle->m_vecPosition.x,
-							particle->m_vecPosition.y,
-							0.05f + particle->m_fZGround
-						),
-						CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+			AddRainSplash(particle, PARTICLE_RAIN_SPLASH);
 		}
 		else
 		{
-			CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
-						CVector
-						(
-							particle->m_vecPosition.x,
-							particle->m_vecPosition.y,
-							0.05f + particle->m_fZGround
-						),
-						CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+			AddRainSplash(particle, PARTICLE_RAIN_SPLASHUP);
 		}
 
 	}
@@ -266,26 +265,148 @@ SplashRaindrop(CParticle *particle)
 {
 	if ( CGeneral::GetRandomNumber() & 1 )
 	{
-		CParticle::AddParticle(PARTICLE_RAIN_SPLASH,
-					CVector
-					(
-						particle->m_vecPosition.x,
-						particle->m_vecPosition.y,
-						0.05f + particle->m_fZGround
-					),
-					CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+		AddRainSplash(particle, PARTICLE_RAIN_SPLASH);
 	}
 	else
 	{
-		CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
-					CVector
-					(
-						particle->m_vecPosition.x,
-						particle->m_vecPosition.y,
-						0.05f + particle->m_fZGround
-					),
-					CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+		AddRainSplash(particle, PARTICLE_RAIN_SPLASHUP);
 	}
+}
+
+// What is left of a speed after this time step, for each friction that a kind of particles can have
+struct FrictionOverTime
+{
+	float fFricDeccel50;
+	float fFricDeccel80;
+	float fFricDeccel90;
+	float fFricDeccel95;
+	float fFricDeccel96;
+	float fFricDeccel99;
+};
+
+static void
+SlowParticleDown(CParticle *particle, tParticleSystemData *psystem, const FrictionOverTime &friction)
+{
+	switch ( psystem->m_nFrictionDecceleration )
+	{
+		case 50:
+			particle->m_vecVelocity *= friction.fFricDeccel50;
+			break;
+		
+		case 80:
+			particle->m_vecVelocity *= friction.fFricDeccel80;
+			break;
+		
+		case 90:
+			particle->m_vecVelocity *= friction.fFricDeccel90;
+			break;
+		
+		case 95:
+			particle->m_vecVelocity *= friction.fFricDeccel95;
+			break;
+		
+		case 96:
+			particle->m_vecVelocity *= friction.fFricDeccel96;
+			break;
+		
+		case 99:
+			particle->m_vecVelocity *= friction.fFricDeccel99;
+			break;				
+	}
+			
+}
+
+static bool
+EndsOnGround(CParticle *particle, tParticleSystemData *psystem, bool &bRemoveParticle)
+{
+	if ( particle->m_vecPosition.z < particle->m_fZGround )
+	{
+		switch ( psystem->m_Type )
+		{
+			case PARTICLE_RAINDROP:
+			case PARTICLE_RAINDROP_SMALL:
+				{
+					bRemoveParticle = true;
+									
+					SplashRaindrop(particle);
+									
+					return true;
+				}
+				break;
+
+			case PARTICLE_WHEEL_WATER:
+				{
+					bRemoveParticle = true;
+									
+					SplashWheelWater(particle);
+					return true;
+				}
+				break;
+
+			case PARTICLE_BLOOD:
+			case PARTICLE_BLOOD_SMALL:
+				{
+					bRemoveParticle = true;
+									
+					AddBloodPoolShadow(particle);
+					return true;
+				}
+				break;
+			default: break;
+		}
+	}
+
+	return false;
+}
+
+static bool
+IsParticleGone(CParticle *particle, tParticleSystemData *psystem, bool &bRemoveParticle)
+{
+	if (  CTimer::GetTimeInMilliseconds() > particle->m_nTimeWhenWillBeDestroyed || particle->m_nAlpha == 0 )
+	{
+		bRemoveParticle = true;
+		return true;
+	}
+
+	if ( particle->m_nTimeWhenColorWillBeChanged != 0 )
+	{
+		FadeParticleColor(particle, psystem);
+	}
+			
+	if ( psystem->Flags & CLIPOUT2D )
+	{
+		if ( IsParticleOffScreen(particle) )
+		{
+			bRemoveParticle = true;
+			return true;
+		}
+	}
+			
+	float size = particle->m_fSize + particle->m_fExpansionRate;
+			
+	if ( size < 0.0f )
+	{
+		bRemoveParticle = true;
+		return true;
+	}
+			
+	particle->m_fSize = size;
+			
+
+	return false;
+}
+
+static bool
+BecomesSteam(tParticleSystemData *psystem, const CVector &moveStep, bool &bRemoveParticle)
+{
+	if ( psystem->m_Type == PARTICLE_HELI_ATTACK )
+	{
+		bRemoveParticle = true;
+		CParticle::AddParticle(PARTICLE_STEAM, moveStep, CVector(0.0f, 0.0f, 0.05f), nil, 0.2f, 0, 0, 0, 0);
+		return true;
+	}
+
+	return false;
 }
 
 void CParticle::Update()
@@ -320,105 +441,17 @@ void CParticle::Update()
 
 			CVector moveStep = particle->m_vecPosition + ( particle->m_vecVelocity * CTimer::GetTimeStep() );
 			
-			if (  CTimer::GetTimeInMilliseconds() > particle->m_nTimeWhenWillBeDestroyed || particle->m_nAlpha == 0 )
-			{
-				bRemoveParticle = true;
+			if ( IsParticleGone(particle, psystem, bRemoveParticle) )
 				continue;
-			}
-
-			if ( particle->m_nTimeWhenColorWillBeChanged != 0 )
-			{
-				FadeParticleColor(particle, psystem);
-			}
-			
-			if ( psystem->Flags & CLIPOUT2D )
-			{
-				if ( IsParticleOffScreen(particle) )
-				{
-					bRemoveParticle = true;
-					continue;
-				}
-			}
-			
-			float size = particle->m_fSize + particle->m_fExpansionRate;
-			
-			if ( size < 0.0f )
-			{
-				bRemoveParticle = true;
-				continue;
-			}
-			
-			particle->m_fSize = size;
-			
-			switch ( psystem->m_nFrictionDecceleration )
-			{
-				case 50:
-					particle->m_vecVelocity *= fFricDeccel50;
-					break;
-		
-				case 80:
-					particle->m_vecVelocity *= fFricDeccel80;
-					break;
-		
-				case 90:
-					particle->m_vecVelocity *= fFricDeccel90;
-					break;
-		
-				case 95:
-					particle->m_vecVelocity *= fFricDeccel95;
-					break;
-		
-				case 96:
-					particle->m_vecVelocity *= fFricDeccel96;
-					break;
-		
-				case 99:
-					particle->m_vecVelocity *= fFricDeccel99;
-					break;				
-			}
-			
+			SlowParticleDown(particle, psystem, { fFricDeccel50, fFricDeccel80, fFricDeccel90, fFricDeccel95, fFricDeccel96, fFricDeccel99 });
 			if ( psystem->m_fGravitationalAcceleration > 0.0f )
 			{
 				PullParticleDown(particle, psystem);
 
 				if ( psystem->Flags & ZCHECK_FIRST )
 				{
-					if ( particle->m_vecPosition.z < particle->m_fZGround )
-					{
-						switch ( psystem->m_Type )
-						{
-							case PARTICLE_RAINDROP:
-							case PARTICLE_RAINDROP_SMALL:
-								{
-									bRemoveParticle = true;
-									
-									SplashRaindrop(particle);
-									
-									continue;
-								}
-								break;
-
-							case PARTICLE_WHEEL_WATER:
-								{
-									bRemoveParticle = true;
-									
-									SplashWheelWater(particle);
-									continue;
-								}
-								break;
-
-							case PARTICLE_BLOOD:
-							case PARTICLE_BLOOD_SMALL:
-								{
-									bRemoveParticle = true;
-									
-									AddBloodPoolShadow(particle);
-									continue;
-								}
-								break;
-							default: break;
-						}
-					}
+					if ( EndsOnGround(particle, psystem, bRemoveParticle) )
+						continue;
 				}
 				else if ( psystem->Flags & ZCHECK_STEP )
 				{
@@ -504,12 +537,8 @@ void CParticle::Update()
 							if ( moveStep.z <= point.point.z )
 							{
 								moveStep.z = point.point.z;
-								if ( psystem->m_Type == PARTICLE_HELI_ATTACK )
-								{
-									bRemoveParticle = true;
-									AddParticle(PARTICLE_STEAM, moveStep, CVector(0.0f, 0.0f, 0.05f), nil, 0.2f, 0, 0, 0, 0);
+								if ( BecomesSteam(psystem, moveStep, bRemoveParticle) )
 									continue;
-								}
 							}
 						}
 					}

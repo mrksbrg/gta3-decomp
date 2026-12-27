@@ -41,6 +41,17 @@ struct CTrainInterpolationLine
 	float acceleration;
 };
 
+// A railway line without its nodes: the file they stand in, its stations, its length and its timetable
+struct TrainLine
+{
+	Const char *filename;
+	int32 numStations;
+	float *stationDists;
+	float *totalLength;
+	float *totalDuration;
+	CTrainInterpolationLine *interpLines;
+};
+
 class CTrain : public CVehicle
 {
 public:
@@ -79,8 +90,7 @@ public:
 
 	static void InitTrains(void);
 	static void Shutdown(void);
-	static void ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
-		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail);
+	static void ReadAndInterpretTrackFile(const TrainLine &line, CTrainNode **nodes, int16 *numNodes, bool rightRail);
 	static void UpdateTrains(void);
 };
 

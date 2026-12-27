@@ -50,6 +50,24 @@ public:
 
 VALIDATE_SIZE(CSector, 0x28);
 
+// The things near a point that catch fire
+struct FireRange
+{
+	float x;
+	float y;
+	float z;
+	float radius;
+};
+
+// How far a blast reaches, how strong it is and who caused it
+struct Blast
+{
+	float fRadius;
+	float fPower;
+	CEntity *pCreator;
+	bool bProcessVehicleBombTimer;
+};
+
 class CWorld
 {
 	static CPtrList ms_bigBuildingsList[NUM_LEVELS];
@@ -136,8 +154,8 @@ public:
 	static void StopAllLawEnforcersInTheirTracks();
 	static void SetAllCarsCanBeDamaged(bool);
 	static void ExtinguishAllCarFiresInArea(CVector, float);
-	static void SetCarsOnFire(float x, float y, float z, float radius, CEntity* reason);
-	static void SetPedsOnFire(float x, float y, float z, float radius, CEntity* reason);
+	static void SetCarsOnFire(const FireRange &range, CEntity* reason);
+	static void SetPedsOnFire(const FireRange &range, CEntity* reason);
 
 	static void Initialise();
 	static void AddParticles();
@@ -147,8 +165,8 @@ public:
 	static void RepositionOneObject(CEntity* pEntity);
 	static void RemoveStaticObjects();
 	static void Process();
-	static void TriggerExplosion(const CVector& position, float fRadius, float fPower, CEntity* pCreator, bool bProcessVehicleBombTimer);
-	static void TriggerExplosionSectorList(CPtrList& list, const CVector& position, float fRadius, float fPower, CEntity* pCreator, bool bProcessVehicleBombTimer);
+	static void TriggerExplosion(const CVector& position, const Blast &blast);
+	static void TriggerExplosionSectorList(CPtrList& list, const CVector& position, const Blast &blast);
 	static void UseDetonator(CEntity *pEntity);
 };
 

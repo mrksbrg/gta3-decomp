@@ -8,13 +8,13 @@
 #include "PathFind.h"
 
 void
-CPathFind::CalcNodeCoors(int16 x, int16 y, int16 z, int id, CVector *out)
+CPathFind::CalcNodeCoors(const PlaceInObject &place, CVector *out)
 {
 	CVector pos;
-	pos.x = x / 16.0f;
-	pos.y = y / 16.0f;
-	pos.z = z / 16.0f;
-	*out = m_mapObjects[id]->GetMatrix() * pos;
+	pos.x = place.x / 16.0f;
+	pos.y = place.y / 16.0f;
+	pos.z = place.z / 16.0f;
+	*out = m_mapObjects[place.id]->GetMatrix() * pos;
 }
 
 int32 TempListLength;
@@ -364,7 +364,7 @@ MergeWithNearestNode(CPathFind *paths, CTempNode *tempnodes, int nearestId, cons
 static void
 CalcCoorsOfNode(CPathFind *paths, const CPathInfoForObject &node, int id, CVector *out)
 {
-	paths->CalcNodeCoors(node.x, node.y, node.z, id, out);
+	paths->CalcNodeCoors({ node.x, node.y, node.z, id }, out);
 }
 
 static void
@@ -445,12 +445,19 @@ CrossesRoadTo(const CPathInfoForObject &node, int other)
 	return node.next == other && node.crossing;
 }
 
+// Where two linked nodes stand in their segment
+struct LinkedPlaces
+{
+	int iseg;
+	int jseg;
+};
+
 static void
-MarkCrossing(CPathFind *paths, const CPathInfoForObject &node, int iseg, const CPathInfoForObject &other, int jseg)
+MarkCrossing(CPathFind *paths, const CPathInfoForObject &node, const CPathInfoForObject &other, const LinkedPlaces &places)
 {
 	// Crosses road
-	if(CrossesRoadTo(node, jseg) ||
-	   CrossesRoadTo(other, iseg))
+	if(CrossesRoadTo(node, places.jseg) ||
+	   CrossesRoadTo(other, places.iseg))
 		paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = true;
 	else
 		paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
@@ -483,7 +490,7 @@ LinkNodesOfSegment(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathi
 		if(type == PATH_CAR){
 			ConnectInternalCarNodes(paths, pair.i, pair.j);
 		}else{
-			MarkCrossing(paths, objectpathinfo[pair.istart + pair.iseg], pair.iseg, objectpathinfo[jstart + jseg], jseg);
+			MarkCrossing(paths, objectpathinfo[pair.istart + pair.iseg], objectpathinfo[jstart + jseg], { pair.iseg, jseg });
 		}
 
 		CountLink(paths, pair.i);
@@ -567,14 +574,22 @@ IsOneWayRoad(CPathInfoForObject *objectpathinfo, int start, int j)
 	return objectpathinfo[start + j].numLeftLanes == 0 || objectpathinfo[start + j].numRightLanes == 0;
 }
 
+// Where a node stands in the table of the roads
+struct NodeInTable
+{
+	CPathInfoForObject *objectpathinfo;
+	int start;
+	int j;
+};
+
 static void
-KeepOneWayRoad(CTempNode *tempnodes, int nearestId, CPathInfoForObject *objectpathinfo, int start, int j)
+KeepOneWayRoad(CTempNode *tempnodes, int nearestId, const NodeInTable &node)
 {
 	if(HasLanesInBothDirections(tempnodes[nearestId]) &&
-	   IsOneWayRoad(objectpathinfo, start, j)){
+	   IsOneWayRoad(node.objectpathinfo, node.start, node.j)){
 		// why switch left and right here?
-		tempnodes[nearestId].numLeftLanes = objectpathinfo[start + j].numRightLanes;
-		tempnodes[nearestId].numRightLanes = objectpathinfo[start + j].numLeftLanes;
+		tempnodes[nearestId].numLeftLanes = node.objectpathinfo[node.start + node.j].numRightLanes;
+		tempnodes[nearestId].numRightLanes = node.objectpathinfo[node.start + node.j].numLeftLanes;
 	}
 }
 
@@ -698,13 +713,12 @@ AddRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEnd &en
 		MergeWithNearestNode(paths, tempnodes, end.nearestId, end.pos);
 		// do something when number of lanes doesn't agree
 		if(type == PATH_CAR)
-			KeepOneWayRoad(tempnodes, end.nearestId, end.objectpathinfo, end.start, end.j);
+			KeepOneWayRoad(tempnodes, end.nearestId, { end.objectpathinfo, end.start, end.j });
 	}
 }
 
 void
-CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
-	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
+CPathFind::PreparePathDataForType(uint8 type, const PathTables &tables)
 {
 	int i, j;
 	int start;
@@ -724,7 +738,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	ForgetNodesOfObjects(this, type);
 
 	// Calculate internal nodes, store them and connect them to defining object
-	AddInternalNodes(this, type, objectpathinfo, CoorsXFormed);
+	AddInternalNodes(this, type, tables.objectpathinfo, CoorsXFormed);
 
 
 	// Insert external nodes into TempList
@@ -732,19 +746,19 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	for(i = 0; i < m_numMapObjects; i++){
 		start = 12 * m_mapObjects[i]->GetModelIndex();
 		for(j = 0; j < 12; j++){
-			if(objectpathinfo[start + j].type != NodeTypeExtern)
+			if(tables.objectpathinfo[start + j].type != NodeTypeExtern)
 				continue;
-			CalcCoorsOfNode(this, objectpathinfo[start + j], i, &CoorsXFormed);
+			CalcCoorsOfNode(this, tables.objectpathinfo[start + j], i, &CoorsXFormed);
 
 			// find closest unconnected node
-			nearestId = FindNearestFreeNode(tempnodes, CoorsXFormed, maxdist);
+			nearestId = FindNearestFreeNode(tables.tempnodes, CoorsXFormed, tables.maxdist);
 
-			AddRoadEnd(this, type, tempnodes, { objectpathinfo, start, j, i, nearestId, CoorsXFormed });
+			AddRoadEnd(this, type, tables.tempnodes, { tables.objectpathinfo, start, j, i, nearestId, CoorsXFormed });
 		}
 	}
 
 	// Loop through previously added internal nodes and link them
-	LinkAddedNodes(this, type, { tempnodes, objectpathinfo }, oldNumPathNodes);
+	LinkAddedNodes(this, type, { tables.tempnodes, tables.objectpathinfo }, oldNumPathNodes);
 
 	FinishCarPaths(this, type);
 

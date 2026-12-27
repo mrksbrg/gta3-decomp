@@ -413,6 +413,16 @@ void CPad::AffectFromXinput(uint32 pad)
 }
 #endif
 
+#ifdef GTA_PC_CONTROLS
+#ifdef DETECT_PAD_INPUT_SWITCH
+static bool
+IsKeyboardOrMouseUsedAgain()
+{
+	return CPad::IsAffectedByController && (CPad::GetPad(0)->PCTempKeyState.CheckForInput() || CPad::GetPad(0)->PCTempMouseState.CheckForInput());
+}
+#endif
+#endif
+
 void CPad::UpdatePads(void)
 {
 #ifndef GTA_PC_CONTROLS
@@ -451,7 +461,7 @@ void CPad::UpdatePads(void)
 
 #ifdef DETECT_PAD_INPUT_SWITCH
 	}
-	if (IsAffectedByController && (GetPad(0)->PCTempKeyState.CheckForInput() || GetPad(0)->PCTempMouseState.CheckForInput()))
+	if (IsKeyboardOrMouseUsedAgain())
 		IsAffectedByController = false;
 #endif
 

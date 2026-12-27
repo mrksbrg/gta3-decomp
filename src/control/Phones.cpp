@@ -51,6 +51,69 @@ isPhoneAvailable(int m_phoneId)
 }
 #endif
 
+static void
+RingPhone(CPhone &phone, bool scratchTheCabinet, bool phoneRings)
+{
+	if (scratchTheCabinet) {
+		phone.m_pEntity->GetUp().z = (CGeneral::GetRandomNumber() % 1024) / 16000.0f + 1.0f;
+		if (!phoneRings)
+		    PlayOneShotScriptObject(SCRIPT_SOUND_PAYPHONE_RINGING, phone.m_pEntity->GetPosition());
+	} else {
+		phone.m_pEntity->GetUp().z = 1.0f;
+	}
+	phone.m_pEntity->GetMatrix().UpdateRW();
+	phone.m_pEntity->UpdateRwFrame();
+}
+
+static void
+TimePhone(bool &scratchTheCabinet, bool &phoneRings)
+{
+	if (CPhoneInfo::bPickingUpPhone) {
+		scratchTheCabinet = false;
+		phoneRings = false;
+	} else {
+		scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
+		phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
+	}
+}
+
+static void
+PickUpPhone(CPlayerPed *player, CPlayerInfo *playerInfo, const CVector &playerPos, CPhone &phone)
+{
+	CVector2D distToPhoneObj = playerPos - phone.m_pEntity->GetPosition();
+	float angleToFace = CGeneral::GetATanOfXY(distToPhoneObj.x, distToPhoneObj.y) + HALFPI;
+	if (angleToFace > TWOPI)
+		angleToFace = angleToFace - TWOPI;
+	player->m_fRotationCur = angleToFace;
+	player->m_fRotationDest = angleToFace;
+	player->SetHeading(angleToFace);
+	player->SetPedState(PED_MAKE_CALL);
+	CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_PHONE);
+	TheCamera.SetWideScreenOn();
+	playerInfo->MakePlayerSafe(true);
+	CAnimBlendAssociation *phonePickAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_IN, 4.0f);
+	phonePickAssoc->SetFinishCallback(PhonePickUpCB, &phone);
+	CPhoneInfo::bPickingUpPhone = true;
+	CPhoneInfo::pCallBackPed = player;
+}
+
+static void
+PickUpPhoneInFront(CPlayerPed *player, CPlayerInfo *playerInfo, const CVector &playerPos, CPhone &phone)
+{
+	CVector2D distToPhone = playerPos - phone.m_vecPos;
+	if (!(Abs(distToPhone.x) < 1.0f && Abs(distToPhone.y) < 1.0f))
+		return;
+	if (DotProduct2D(distToPhone, phone.m_pEntity->GetForward()) / distToPhone.Magnitude() < -0.85f) {
+		PickUpPhone(player, playerInfo, playerPos, phone);
+	}
+}
+
+static bool
+CanPickUpPhone(bool notInCar, CPlayerPed *player)
+{
+	return notInCar && !CPhoneInfo::bPickingUpPhone && player->IsPedInControl();
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -93,43 +156,10 @@ CPhoneInfo::Update(void)
 				case PHONE_STATE_ONETIME_MESSAGE_SET:
 				case PHONE_STATE_REPEATED_MESSAGE_SET:
 				case PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE:
-					if (bPickingUpPhone) {
-						scratchTheCabinet = false;
-						phoneRings = false;
-					} else {
-						scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
-						phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
-					}
-					if (scratchTheCabinet) {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = (CGeneral::GetRandomNumber() % 1024) / 16000.0f + 1.0f;
-						if (!phoneRings)
-						    PlayOneShotScriptObject(SCRIPT_SOUND_PAYPHONE_RINGING, m_aPhones[phoneId].m_pEntity->GetPosition());
-					} else {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = 1.0f;
-					}
-					m_aPhones[phoneId].m_pEntity->GetMatrix().UpdateRW();
-					m_aPhones[phoneId].m_pEntity->UpdateRwFrame();
-					if (notInCar && !bPickingUpPhone && player->IsPedInControl()) {
-						CVector2D distToPhone = playerPos - m_aPhones[phoneId].m_vecPos;
-						if (!(Abs(distToPhone.x) < 1.0f && Abs(distToPhone.y) < 1.0f))
-							break;
-						if (DotProduct2D(distToPhone, m_aPhones[phoneId].m_pEntity->GetForward()) / distToPhone.Magnitude() < -0.85f) {
-							CVector2D distToPhoneObj = playerPos - m_aPhones[phoneId].m_pEntity->GetPosition();
-							float angleToFace = CGeneral::GetATanOfXY(distToPhoneObj.x, distToPhoneObj.y) + HALFPI;
-							if (angleToFace > TWOPI)
-								angleToFace = angleToFace - TWOPI;
-							player->m_fRotationCur = angleToFace;
-							player->m_fRotationDest = angleToFace;
-							player->SetHeading(angleToFace);
-							player->SetPedState(PED_MAKE_CALL);
-							CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_PHONE);
-							TheCamera.SetWideScreenOn();
-							playerInfo->MakePlayerSafe(true);
-							CAnimBlendAssociation *phonePickAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_IN, 4.0f);
-							phonePickAssoc->SetFinishCallback(PhonePickUpCB, &m_aPhones[phoneId]);
-							bPickingUpPhone = true;
-							pCallBackPed = player;
-						}
+					TimePhone(scratchTheCabinet, phoneRings);
+					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
+					if (CanPickUpPhone(notInCar, player)) {
+						PickUpPhoneInFront(player, playerInfo, playerPos, m_aPhones[phoneId]);
 					}
 					break;
 				case PHONE_STATE_REPEATED_MESSAGE_STARTED:
@@ -139,15 +169,7 @@ CPhoneInfo::Update(void)
 				case PHONE_STATE_9:
 					scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
 					phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
-					if (scratchTheCabinet) {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = (CGeneral::GetRandomNumber() % 1024) / 16000.0f + 1.0f;
-						if (!phoneRings)
-						    PlayOneShotScriptObject(SCRIPT_SOUND_PAYPHONE_RINGING, m_aPhones[phoneId].m_pEntity->GetPosition());
-					} else {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = 1.0f;
-					}
-					m_aPhones[phoneId].m_pEntity->GetMatrix().UpdateRW();
-					m_aPhones[phoneId].m_pEntity->UpdateRwFrame();
+					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
 					break;
 				default:
 					break;
