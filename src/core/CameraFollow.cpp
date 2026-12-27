@@ -5,6 +5,12 @@
 #include "Camera.h"
 #include "CameraFollow.h"
 
+static bool
+IsRightDoor(int door)
+{
+	return door == CAR_DOOR_RF || door == CAR_DOOR_RR;
+}
+
 /*
  * On PS2 the transition happens between Cams[0] and Cams[1].
  * On PC the whole system has been changed.
@@ -14,7 +20,7 @@ FindBetaOffsetOfDoor(int door, float betaOffset)
 {
 	if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
 		betaOffset = -DEGTORAD(55.0f);
-	else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+	else if(IsRightDoor(door))
 		betaOffset = DEGTORAD(95.0f);
 	return betaOffset;
 }
@@ -24,7 +30,7 @@ FindBetaOffsetToEnterDoor(int door, float betaOffset)
 {
 	if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
 		betaOffset = -DEGTORAD(57.0f);
-	else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+	else if(IsRightDoor(door))
 		betaOffset = DEGTORAD(57.0f);
 	return betaOffset;
 }
@@ -50,7 +56,7 @@ FindAngleBetween(float targetBeta, float camBeta)
 static float
 FindBetaOffsetToEnterDoorUpsideDown(int door, float betaOffset)
 {
-	if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+	if(IsRightDoor(door))
 		betaOffset = -DEGTORAD(57.0f);
 	else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
 		betaOffset = DEGTORAD(57.0f);
@@ -98,7 +104,7 @@ TurnIfDoorIsFar(CVehicle *vehicle, int door, float offset, float &betaOffset)
 		if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)	// BUG: game checks LF twice
 			betaOffset = offset;
 	}else{
-		if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+		if(IsRightDoor(door))
 			betaOffset = offset;
 	}
 }
@@ -116,7 +122,7 @@ FindBetaOffsetFromFront(CCamera *camera, int door, float &betaOffset)
 {
 	if(((CPed*)camera->pTargetEntity)->m_carInObjective){
 		if(((CPed*)camera->pTargetEntity)->m_carInObjective->IsUpsideDown()){
-			if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+			if(IsRightDoor(door))
 				betaOffset = -DEGTORAD(55.0f);
 			else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
 				betaOffset = DEGTORAD(95.0f);
