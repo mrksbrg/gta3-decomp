@@ -3627,3 +3627,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,cSampleManager::SetChannelLoopCount,src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,cSampleManager::GetChannelUsedFlag,src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,cSampleManager::StartChannel,src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,TakesCoverFromTarget,src/peds/PedKillTactics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedKillTactics.cpp: TakesCoverFromTarget differs

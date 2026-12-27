@@ -626,24 +626,31 @@ GetsCloserToTarget(CPed *ped, bool killPlayerInNoPoliceZone, const TargetDistanc
 	return false;
 }
 
+static bool
+HidesFromGunOfTarget(CPed *ped)
+{
+	if (!ped->m_pedInObjective->bInVehicle) {
+		if (ped->m_pedInObjective->GetWeapon()->IsTypeMelee() || ped->GetWeapon()->IsTypeMelee()) {
+			ped->bNotAllowedToDuck = false;
+			ped->bCrouchWhenShooting = false;
+		} else if (ped->DuckAndCover()) {
+			return true;
+		}
+	} else {
+		ped->bNotAllowedToDuck = false;
+		ped->bCrouchWhenShooting = false;
+	}
+	return false;
+}
+
 bool
 TakesCoverFromTarget(CPed *ped, bool killPlayerInNoPoliceZone)
 {
 	if (!ped->bNotAllowedToDuck || killPlayerInNoPoliceZone) {
 		if (IsCopInGunfight(ped))
 			ped->bNotAllowedToDuck = true;
-	} else {
-		if (!ped->m_pedInObjective->bInVehicle) {
-			if (ped->m_pedInObjective->GetWeapon()->IsTypeMelee() || ped->GetWeapon()->IsTypeMelee()) {
-				ped->bNotAllowedToDuck = false;
-				ped->bCrouchWhenShooting = false;
-			} else if (ped->DuckAndCover()) {
-				return true;
-			}
-		} else {
-			ped->bNotAllowedToDuck = false;
-			ped->bCrouchWhenShooting = false;
-		}
+	} else if (HidesFromGunOfTarget(ped)) {
+		return true;
 	}
 	return false;
 }
