@@ -169,6 +169,13 @@ IsBridgeFlash1On(void)
 }
 
 static void
+FlashLightAtNight(uint32 flashTimer, uint32 period, bool &lightOn)
+{
+	if(IsNight())
+		FlashLight(flashTimer, period, lightOn);
+}
+
+static void
 FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
 {
 	switch(source.effect->light.lightType){
@@ -191,22 +198,19 @@ FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
 		FlashLight(source.flashTimer1, 0x200, lightOn);
 		break;
 	case LIGHT_FLASH1_NIGHT:
-		if(IsNight())
-			FlashLight(source.flashTimer1, 0x200, lightOn);
+		FlashLightAtNight(source.flashTimer1, 0x200, lightOn);
 		break;
 	case LIGHT_FLASH2:
 		FlashLight(source.flashTimer2, 0x400, lightOn);
 		break;
 	case LIGHT_FLASH2_NIGHT:
-		if(IsNight())
-			FlashLight(source.flashTimer2, 0x400, lightOn);
+		FlashLightAtNight(source.flashTimer2, 0x400, lightOn);
 		break;
 	case LIGHT_FLASH3:
 		FlashLight(source.flashTimer3, 0x800, lightOn);
 		break;
 	case LIGHT_FLASH3_NIGHT:
-		if(IsNight())
-			FlashLight(source.flashTimer3, 0x800, lightOn);
+		FlashLightAtNight(source.flashTimer3, 0x800, lightOn);
 		break;
 	case LIGHT_RANDOM_FLICKER:
 		FlickerAtRandom(source.entity->m_randomSeed, lightOn, lightFlickering);
