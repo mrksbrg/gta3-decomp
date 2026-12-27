@@ -58,14 +58,20 @@ FlattenDirection(CVector &dir)
 	dir.Normalise();
 }
 
+static float
+FindFlatHeading(CVector &dir)
+{
+	FlattenDirection(dir);
+	return RADTODEG(dir.Heading());
+}
+
 float
 CPathFind::FindNodeOrientationForCarPlacement(int32 nodeId)
 {
 	if(m_pathNodes[nodeId].numLinks == 0)
 		return 0.0f;
 	CVector dir = m_pathNodes[ConnectedNode(m_pathNodes[nodeId].firstLink)].GetPosition() - m_pathNodes[nodeId].GetPosition();
-	FlattenDirection(dir);
-	return RADTODEG(dir.Heading());
+	return FindFlatHeading(dir);
 }
 
 float
@@ -105,8 +111,7 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 	}
 
 	dir = m_pathNodes[bestNode].GetPosition() - m_pathNodes[nodeId].GetPosition();
-	FlattenDirection(dir);
-	return RADTODEG(dir.Heading());
+	return FindFlatHeading(dir);
 }
 
 static CVector
