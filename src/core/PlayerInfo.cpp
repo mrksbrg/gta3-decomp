@@ -563,14 +563,14 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 			continue;
 		float dist = (ped->GetPosition() - carCentre).Magnitude2D();
 		if (IsCarInReach(car, dist)) {
-			EvaluateCarPosition(car, ped, dist, { lastCloseness, closestCarOutput });
+			EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
 		}
 	}
 }
 
 // lastCloseness is passed to other calls of this function
 void
-CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, float carBoundCentrePedDist, const CClosestCar &closest)
+CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, float carBoundCentrePedDist, float *lastCloseness, CVehicle **closestCarOutput)
 {
 	// This dist used for determining the angle to face
 	CVector2D dist(carToTest->GetPosition() - player->GetPosition());
@@ -586,9 +586,9 @@ CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, float carBoun
 	// This dist used for evaluating cars' distances, weird...
 	// Accounts inverted needed turn (or needed turn in long way) and car dist.
 	float closeness = (1.0f - Abs(neededTurn) / TWOPI) * (10.0f - carBoundCentrePedDist);
-	if (closeness > *closest.lastCloseness) {
-		*closest.lastCloseness = closeness;
-		*closest.closestCarOutput = (CVehicle*)carToTest;
+	if (closeness > *lastCloseness) {
+		*lastCloseness = closeness;
+		*closestCarOutput = (CVehicle*)carToTest;
 	}
 }
 
