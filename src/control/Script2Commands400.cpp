@@ -349,6 +349,18 @@ int8 CRunningScript::SetObjectCoordinates()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjGotoAreaOnFoot()
+{
+	CollectParameters(&m_nIp, 5);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVector pos;
+	float radius = FindCentreOfArea(pos);
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos, radius);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -658,16 +670,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CHAR_OBJ_GOTO_AREA_ON_FOOT:
-	{
-		CollectParameters(&m_nIp, 5);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVector pos;
-		float radius = FindCentreOfArea(pos);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos, radius);
-		return 0;
-	}
+		return SetCharObjGotoAreaOnFoot();
 	/* Not implemented.
 	case COMMAND_SET_CHAR_OBJ_GOTO_AREA_IN_CAR:
 	case COMMAND_SET_CHAR_OBJ_FOLLOW_CAR_ON_FOOT_WITH_OFFSET:
