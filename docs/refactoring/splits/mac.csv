@@ -294,3 +294,4 @@ src/audio/AudioLogicVehicleSirens.cpp,src/audio/AudioLogicVehicleSignals.cpp,5b2
 src/audio/AudioLogicPedCommentSetup.cpp,src/audio/AudioLogicPedComments.cpp,e228338ccf
 src/audio/AudioLogicBridge.cpp,src/audio/AudioLogicWorld.cpp,e09fbce366
 src/audio/AudioQueueFading.cpp,src/audio/AudioQueueHelpers.cpp,7a5deac1f9
+src/control/CarCtrlChooseModel.cpp,src/control/CarCtrlModels.cpp,19ce3d5b0d
