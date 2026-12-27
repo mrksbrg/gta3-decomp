@@ -84,6 +84,32 @@ void CGarages::Update(void)
 		aGarages[GarageToBeTidied].TidyUpGarage();
 }
 
+static void
+NoteThatPlayerIsInside(CGarage *garage)
+{
+	if (FindPlayerPed() && !garage->m_bCameraFollowsPlayer) {
+		CVehicle* pVehicle = FindPlayerVehicle();
+		if (garage->IsEntityEntirelyInside3D(FindPlayerPed(), 0.25f)) {
+			TheCamera.pToGarageWeAreIn = garage;
+			CGarages::bCamShouldBeOutisde = true;
+		}
+		if (pVehicle) {
+			if (!garage->IsEntityEntirelyOutside(pVehicle, 0.0f))
+				TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = garage;
+			if (pVehicle->GetModelIndex() == MI_MRWHOOP) {
+				if (pVehicle->IsWithinArea(
+					garage->m_fX1 - DISTANCE_FOR_MRWHOOP_HACK,
+					garage->m_fY1 + DISTANCE_FOR_MRWHOOP_HACK,
+					garage->m_fX2 - DISTANCE_FOR_MRWHOOP_HACK,
+					garage->m_fY2 + DISTANCE_FOR_MRWHOOP_HACK)) {
+					TheCamera.pToGarageWeAreIn = garage;
+					CGarages::bCamShouldBeOutisde = true;
+				}
+			}
+		}
+	}
+}
+
 void CGarage::Update()
 {
 	if (m_eGarageType != GARAGE_CRUSHER) {
@@ -94,27 +120,7 @@ void CGarage::Update()
 		case GS_OPENING:
 		case GS_OPENEDCONTAINSCAR:
 		case GS_CLOSEDCONTAINSCAR:
-			if (FindPlayerPed() && !m_bCameraFollowsPlayer) {
-				CVehicle* pVehicle = FindPlayerVehicle();
-				if (IsEntityEntirelyInside3D(FindPlayerPed(), 0.25f)) {
-					TheCamera.pToGarageWeAreIn = this;
-					CGarages::bCamShouldBeOutisde = true;
-				}
-				if (pVehicle) {
-					if (!IsEntityEntirelyOutside(pVehicle, 0.0f))
-						TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = this;
-					if (pVehicle->GetModelIndex() == MI_MRWHOOP) {
-						if (pVehicle->IsWithinArea(
-							m_fX1 - DISTANCE_FOR_MRWHOOP_HACK,
-							m_fY1 + DISTANCE_FOR_MRWHOOP_HACK,
-							m_fX2 - DISTANCE_FOR_MRWHOOP_HACK,
-							m_fY2 + DISTANCE_FOR_MRWHOOP_HACK)) {
-							TheCamera.pToGarageWeAreIn = this;
-							CGarages::bCamShouldBeOutisde = true;
-						}
-					}
-				}
-			}
+			NoteThatPlayerIsInside(this);
 			break;
 		default:
 			break;
