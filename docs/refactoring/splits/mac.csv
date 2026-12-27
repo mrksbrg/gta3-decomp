@@ -103,3 +103,4 @@ src/audio/AudioLogicScriptShops.cpp,src/audio/AudioLogicScriptPlaces.cpp,3f9e260
 src/control/Script5Save.cpp,src/control/Script5.cpp,2b9325b697
 src/core/ControllerKeyDown.cpp,src/core/ControllerKeys.cpp,d3c69b4497
 src/core/ControllerTextKeyboard.cpp,src/core/ControllerText.cpp,6a491989cb
+src/audio/AudioLogicMissionPlay.cpp,src/audio/AudioLogicMission.cpp,57deb91c31
