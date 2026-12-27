@@ -124,6 +124,26 @@ StopFinishedTransition(CCamera *camera)
 	}
 }
 
+static void
+MakeAxesUpright(CCamera *camera, CVector &CamFront, CVector &CamUp)
+{
+	CVector CamRight;
+
+	if(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_TOPDOWN || camera->Cams[camera->ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
+		CamFront.Normalise();
+		CamRight = CVector(-1.0f, 0.0f, 0.0f);
+		CamUp = CrossProduct(CamFront, CamRight);
+		CamUp.Normalise();
+	}else{
+		CamFront.Normalise();
+		CamUp.Normalise();
+		CamRight = CrossProduct(CamFront, CamUp);
+		CamRight.Normalise();
+		CamUp = CrossProduct(CamRight, CamFront);
+		CamUp.Normalise();
+	}
+}
+
 void
 CCamera::Process(void)
 {
@@ -395,19 +415,7 @@ CCamera::Process(void)
 				CamUp = m_vecUpWhenInterPol;
 			CamUp.Normalise();
 
-			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN || Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
-				CamFront.Normalise();
-				CamRight = CVector(-1.0f, 0.0f, 0.0f);
-				CamUp = CrossProduct(CamFront, CamRight);
-				CamUp.Normalise();
-			}else{
-				CamFront.Normalise();
-				CamUp.Normalise();
-				CamRight = CrossProduct(CamFront, CamUp);
-				CamRight.Normalise();
-				CamUp = CrossProduct(CamRight, CamFront);
-				CamUp.Normalise();
-			}
+			MakeAxesUpright(this, CamFront, CamUp);
 			FOV = m_fFOVWhenInterPol;
 		}else if(fractionInter > m_fFractionInterToStopMoving && fractionInter <= 1.0f){
 			float inter;
@@ -452,19 +460,7 @@ CCamera::Process(void)
 			if(m_bLookingAtPlayer)
 				CamUp = CVector(0.0f, 0.0f, 1.0f);
 
-			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN || Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
-				CamFront.Normalise();
-				CamRight = CVector(-1.0f, 0.0f, 0.0f);
-				CamUp = CrossProduct(CamFront, CamRight);
-				CamUp.Normalise();
-			}else{
-				CamFront.Normalise();
-				CamUp.Normalise();
-				CamRight = CrossProduct(CamFront, CamUp);
-				CamRight.Normalise();
-				CamUp = CrossProduct(CamRight, CamFront);
-				CamUp.Normalise();
-			}
+			MakeAxesUpright(this, CamFront, CamUp);
 #ifndef FIX_BUGS
 			// BUG: FOV was already interpolated but m_fFOVWhenInterPol was not
 			FOV = m_fFOVWhenInterPol;
