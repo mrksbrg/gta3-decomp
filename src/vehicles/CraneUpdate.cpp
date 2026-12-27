@@ -334,6 +334,14 @@ LookForCarWhenReady(CCrane *crane)
 	}
 }
 
+static void
+DropCar(CCrane *crane)
+{
+	if (crane->GoTowardsTarget(crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->GetHeightToDropoffHeight(), CRANE_SLOWDOWN_MULTIPLIER)) {
+		FinishDropoff(crane);
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -358,9 +366,7 @@ void CCrane::Update(void)
 			break;
 		}
 		case DROPPING_TARGET:
-			if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, GetHeightToDropoffHeight(), CRANE_SLOWDOWN_MULTIPLIER)) {
-				FinishDropoff(this);
-			}
+			DropCar(this);
 			break;
 		default:
 			break;
