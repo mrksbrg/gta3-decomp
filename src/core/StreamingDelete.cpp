@@ -37,13 +37,24 @@
 #include "MemoryMgr.h"
 #include "MemoryHeap.h"
 
+static void
+DeleteFarAwayRwObjectsInSector(int x, int y)
+{
+	CSector *sect;
+
+	sect = CWorld::GetSector(x, y);
+	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
+	CStreaming::DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], CStreaming::ms_oldSectorX, CStreaming::ms_oldSectorY);
+	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
+	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
+}
+
 void
 CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 {
 	int posx, posy;
 	int x, y;
 	int r, i;
-	CSector *sect;
 
 	posx = CWorld::GetSectorIndexX(pos.x);
 	posy = CWorld::GetSectorIndexY(pos.y);
@@ -77,11 +88,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 					if(y >= NUMSECTORS_Y)
 						break;
 
-					sect = CWorld::GetSector(x, y);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-					DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], ms_oldSectorX, ms_oldSectorY);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
+					DeleteFarAwayRwObjectsInSector(x, y);
 				}
 			}
 			ms_oldSectorX--;
@@ -100,11 +107,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 					if(y >= NUMSECTORS_Y)
 						break;
 
-					sect = CWorld::GetSector(x, y);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-					DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], ms_oldSectorX, ms_oldSectorY);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
+					DeleteFarAwayRwObjectsInSector(x, y);
 				}
 			}
 			ms_oldSectorX++;
@@ -127,11 +130,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 					if(x >= NUMSECTORS_X)
 						break;
 
-					sect = CWorld::GetSector(x, y);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-					DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], ms_oldSectorX, ms_oldSectorY);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
+					DeleteFarAwayRwObjectsInSector(x, y);
 				}
 			}
 			ms_oldSectorY--;
@@ -150,11 +149,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 					if(x >= NUMSECTORS_X)
 						break;
 
-					sect = CWorld::GetSector(x, y);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-					DeleteRwObjectsInOverlapSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], ms_oldSectorX, ms_oldSectorY);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-					DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
+					DeleteFarAwayRwObjectsInSector(x, y);
 				}
 			}
 			ms_oldSectorY++;
