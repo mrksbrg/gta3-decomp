@@ -327,3 +327,5 @@ src/vehicles/CarUpdatePhysics.cpp,src/vehicles/CarUpdate.cpp,79c163d808
 src/vehicles/CarUpdatePhysics.h,src/vehicles/CarUpdate.cpp,79c163d808
 src/vehicles/CarUpdateFlying.cpp,src/vehicles/CarUpdatePhysics.cpp,ad8224ebb0
 src/vehicles/CarUpdateFlying.h,src/vehicles/CarUpdatePhysics.cpp,ad8224ebb0
+src/control/CarCtrlSpawnClasses.cpp,src/control/CarCtrlSpawn.cpp,6f24c8a2c7
+src/control/CarCtrlSpawnClasses.h,src/control/CarCtrlSpawn.cpp,6f24c8a2c7
