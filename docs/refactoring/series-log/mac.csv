@@ -170,3 +170,4 @@ mac-168,src/renderer/ParticleRender.cpp,smell Excess Number of Function Argument
 mac-169,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 02:23,7282560521,2.97,0,2026-12-27 02:24,1c36e25d9d,2.97,undone
 mac-170,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-27 02:24,d71d87d5fa,9.02,3,2026-12-27 02:26,c2da172ad4,9.02,undone
 mac-171,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments,2026-12-27 02:26,16e77f220c,9.38,0,2026-12-27 02:26,cdaba5ac1c,9.38,undone
+mac-172,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-27 02:26,a4f5785830,8.81,,,,,open
