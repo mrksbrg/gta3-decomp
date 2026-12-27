@@ -9,6 +9,15 @@
 #include "main.h"
 #include "Script5AreaChecks.h"
 
+static void
+FailIfPlayerMoves(CPlayerInfo *pPlayerInfo, bool &result, bool &decided)
+{
+	if (!CTheScripts::IsPlayerStopped(pPlayerInfo)) {
+		result = false;
+		decided = true;
+	}
+}
+
 void
 RequirePlayerToStop(int32 command, CPlayerInfo *pPlayerInfo, bool &result, bool &decided)
 {
@@ -19,10 +28,7 @@ RequirePlayerToStop(int32 command, CPlayerInfo *pPlayerInfo, bool &result, bool 
 	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_2D:
 	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_2D:
 	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_2D:
-		if (!CTheScripts::IsPlayerStopped(pPlayerInfo)) {
-			result = false;
-			decided = true;
-		}
+		FailIfPlayerMoves(pPlayerInfo, result, decided);
 		break;
 	default:
 		break;
