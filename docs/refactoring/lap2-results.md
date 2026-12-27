@@ -1,6 +1,6 @@
 # Results of the checks of lane lap2
 
-**The split that made `CarSkid.cpp` (b5209ba9c) is undone in the joined tree** (2026-12-27 14:45). Take the revert c8d2048c5 over when the joined branch is in master; don't revert it a second time.
+**The split that made `CarSkid.cpp` (b5209ba9c) is undone in the joined tree** (2026-12-27 14:18). Take the revert c8d2048c5 over when the joined branch is in master; don't revert it a second time.
 
 - **Why:** every line moved unchanged. But in the smaller `CarPreRender.cpp` the compiler draws the random numbers of the rain splashes in `CAutomobile::PreRender` in another order than in the original game, so the drops would land elsewhere and every later random number would mean something else. C++ leaves that order to the compiler, and it may choose again when the file around a function changes.
 - **To split it again:** take the newest tools from campaign/win-01 first. `step.py` now asks `callorder.py` for each split, too, and refuses such a one at once. Then cut elsewhere: leave the rain splashes and the static functions that `PreRender` calls together in one file, or move only some of the skid functions, and let `step.py` decide. Don't change the expression with the random numbers.
