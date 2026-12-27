@@ -279,6 +279,29 @@ int8 CRunningScript::StoreCarPlayerIsIn()
 	return 0;
 }
 
+int8 CRunningScript::CreateCharInsideCar()
+{
+	CollectParameters(&m_nIp, 3);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	ChooseKindOfServicePed();
+	CPed* pPed = CreatePedOfType();
+	SeatMissionDriver(pPed, pVehicle);
+#ifdef FIX_BUGS
+	AnimationId anim = pVehicle->GetDriverAnim();
+#else
+	AnimationId anim = pVehicle->bLowVehicle ? ANIM_STD_CAR_SIT_LO : ANIM_STD_CAR_SIT;
+#endif
+	pPed->m_pVehicleAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, anim, 100.0f);
+	pPed->StopNonPartialAnims();
+	pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());
+	CWorld::Add(pPed);
+	ScriptParams[0] = CPools::GetPedPool()->GetIndex(pPed);
+	StoreParameters(&m_nIp, 1);
+	CleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -548,27 +571,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_SET_CHAR_MAX_DRIVESPEED:
 	*/
 	case COMMAND_CREATE_CHAR_INSIDE_CAR:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		ChooseKindOfServicePed();
-		CPed* pPed = CreatePedOfType();
-		SeatMissionDriver(pPed, pVehicle);
-#ifdef FIX_BUGS
-		AnimationId anim = pVehicle->GetDriverAnim();
-#else
-		AnimationId anim = pVehicle->bLowVehicle ? ANIM_STD_CAR_SIT_LO : ANIM_STD_CAR_SIT;
-#endif
-		pPed->m_pVehicleAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, anim, 100.0f);
-		pPed->StopNonPartialAnims();
-		pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());
-		CWorld::Add(pPed);
-		ScriptParams[0] = CPools::GetPedPool()->GetIndex(pPed);
-		StoreParameters(&m_nIp, 1);
-		CleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
-		return 0;
-	}
+		return CreateCharInsideCar();
 	case COMMAND_WARP_PLAYER_FROM_CAR_TO_COORD:
 		return WarpPlayerFromCarToCoord();
 	/* Not implemented.
