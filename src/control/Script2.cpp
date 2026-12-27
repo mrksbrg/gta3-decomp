@@ -331,6 +331,18 @@ int8 CRunningScript::AddBlipForCharOld()
 	return 0;
 }
 
+int8 CRunningScript::AddBlipForObjectOld()
+{
+	CollectParameters(&m_nIp, 3);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	// Useless call.
+	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
+	ScriptParams[0] = CRadar::SetEntityBlip(BLIP_OBJECT, ScriptParams[0], ScriptParams[1], (eBlipDisplay)ScriptParams[2]);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -537,16 +549,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_ADD_BLIP_FOR_CHAR_OLD:
 		return AddBlipForCharOld();
 	case COMMAND_ADD_BLIP_FOR_OBJECT_OLD:
-	{
-		CollectParameters(&m_nIp, 3);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		// Useless call.
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		ScriptParams[0] = CRadar::SetEntityBlip(BLIP_OBJECT, ScriptParams[0], ScriptParams[1], (eBlipDisplay)ScriptParams[2]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddBlipForObjectOld();
 	case COMMAND_REMOVE_BLIP:
 		CollectParameters(&m_nIp, 1);
 		CRadar::ClearBlip(ScriptParams[0]);
