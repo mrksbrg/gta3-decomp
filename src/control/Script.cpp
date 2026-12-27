@@ -497,14 +497,20 @@ UpdateMissionWait()
 #endif
 
 #ifdef MISSION_REPLAY
+static void
+StartDelayBeforeRetry(uint32 &TimeToWaitTill)
+{
+	AllowMissionReplay = MISSION_RETRY_STAGE_WAIT_FOR_DELAY;
+	TimeToWaitTill = CTimer::GetTimeInMilliseconds() + (AddExtraDeathDelay() > 1000 ? 4000 : 2500);
+}
+
 static bool
 UpdateMissionRetry()
 {
 	static uint32 TimeToWaitTill;
 	switch (AllowMissionReplay) {
 	case MISSION_RETRY_STAGE_START_PROCESSING:
-		AllowMissionReplay = MISSION_RETRY_STAGE_WAIT_FOR_DELAY;
-		TimeToWaitTill = CTimer::GetTimeInMilliseconds() + (AddExtraDeathDelay() > 1000 ? 4000 : 2500);
+		StartDelayBeforeRetry(TimeToWaitTill);
 		break;
 	case MISSION_RETRY_STAGE_WAIT_FOR_DELAY:
 		if (TimeToWaitTill < CTimer::GetTimeInMilliseconds())
