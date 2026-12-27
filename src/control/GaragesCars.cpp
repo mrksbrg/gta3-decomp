@@ -400,20 +400,26 @@ void CGarage::UpdateCarCrusher()
 		FindPlayerPed()->InflictDamage(nil, WEAPONTYPE_RAMMEDBYCAR, 300.0f, PEDPIECE_TORSO, 0);
 }
 
+static void
+CloseRoundKeptCar(CGarage *garage)
+{
+	if (((CVector2D)FindPlayerCoors() - CVector2D(garage->GetGarageCenterX(), garage->GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE) &&
+		!garage->IsAnyOtherCarTouchingGarage(nil)) {
+		garage->m_eGarageState = GS_CLOSING;
+		garage->m_bClosingWithoutTargetCar = true;
+	}
+	else if (garage->m_pTarget && garage->m_pTarget == FindPlayerVehicle() && garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyCarBlockingDoor()) {
+		HoldPlayer();
+		garage->m_eGarageState = GS_CLOSING;
+		garage->m_bClosingWithoutTargetCar = false;
+	}
+}
+
 void CGarage::UpdateGarageThatKeepsCar()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
-		if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE) &&
-			!IsAnyOtherCarTouchingGarage(nil)) {
-			m_eGarageState = GS_CLOSING;
-			m_bClosingWithoutTargetCar = true;
-		}
-		else if (m_pTarget && m_pTarget == FindPlayerVehicle() && IsStaticPlayerCarEntirelyInside() && !IsAnyCarBlockingDoor()) {
-			HoldPlayer();
-			m_eGarageState = GS_CLOSING;
-			m_bClosingWithoutTargetCar = false;
-		}
+		CloseRoundKeptCar(this);
 		break;
 	case GS_CLOSING:
 		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
