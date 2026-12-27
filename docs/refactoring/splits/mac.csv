@@ -164,3 +164,4 @@ src/audio/AudioQueueAdd.cpp,src/audio/AudioQueue.cpp,f00e7984b3
 src/collision/CollisionTestVerticalLineBox.cpp,src/collision/CollisionTestLineBox.cpp,eab2f0f876
 src/control/Script4CarPark.cpp,src/control/Script4Commands900Long.cpp,9e66d1c32e
 src/control/SceneEditCommand.cpp,src/control/SceneEdit.cpp,89f4354094
+src/renderer/Sprite2dVertices.cpp,src/renderer/Sprite2d.cpp,cd6cbed4c9
