@@ -306,9 +306,41 @@ ProcessFadeAfterLoading(void)
 	TheCamera.ProcessMusicFade();
 }
 
-static void
-DrawFade()
+void
+DoFade(void)
 {
+	if(CTimer::GetIsPaused())
+		return;
+
+#ifdef PS2_MENU
+	if(TheMemoryCard.JustLoadedDontFadeInYet){
+		TheMemoryCard.JustLoadedDontFadeInYet = false;
+		TheMemoryCard.TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
+	}
+#else
+	if(JustLoadedDontFadeInYet){
+		JustLoadedDontFadeInYet = false;
+		TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
+	}
+#endif
+
+#ifdef PS2_MENU
+	if(TheMemoryCard.StillToFadeOut){
+		if(CTimer::GetTimeInMilliseconds() - TheMemoryCard.TimeStartedCountingForFade > TheMemoryCard.TimeToStayFadedBeforeFadeOut){
+			TheMemoryCard.StillToFadeOut = false;
+#else
+	if(StillToFadeOut){
+		if(CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut){
+			StillToFadeOut = false;
+#endif
+			ProcessFadeAfterLoading();
+		}else{
+			TheCamera.SetFadeColour(0, 0, 0);
+			TheCamera.Fade(0.0f, FADE_OUT);
+			TheCamera.ProcessFade();
+		}
+	}
+
 	if(CDraw::FadeValue != 0 || CMenuManager::m_PrefsBrightness < 256){
 		CSprite2d *splash = LoadSplash(nil);
 
@@ -348,44 +380,6 @@ DrawFade()
 
 		DrawFadingSplash(splash, fadeColor);
 	}
-}
-
-void
-DoFade(void)
-{
-	if(CTimer::GetIsPaused())
-		return;
-
-#ifdef PS2_MENU
-	if(TheMemoryCard.JustLoadedDontFadeInYet){
-		TheMemoryCard.JustLoadedDontFadeInYet = false;
-		TheMemoryCard.TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
-	}
-#else
-	if(JustLoadedDontFadeInYet){
-		JustLoadedDontFadeInYet = false;
-		TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
-	}
-#endif
-
-#ifdef PS2_MENU
-	if(TheMemoryCard.StillToFadeOut){
-		if(CTimer::GetTimeInMilliseconds() - TheMemoryCard.TimeStartedCountingForFade > TheMemoryCard.TimeToStayFadedBeforeFadeOut){
-			TheMemoryCard.StillToFadeOut = false;
-#else
-	if(StillToFadeOut){
-		if(CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut){
-			StillToFadeOut = false;
-#endif
-			ProcessFadeAfterLoading();
-		}else{
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(0.0f, FADE_OUT);
-			TheCamera.ProcessFade();
-		}
-	}
-
-	DrawFade();
 }
 
 bool
