@@ -85,6 +85,27 @@ LeaveUpsideDownCar(CAutomobile *car, int i)
 			car->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, car);
 }
 
+static void
+ProcessCarFire(CAutomobile *car)
+{
+	uint8 engineStatus = car->Damage.GetEngineStatus();
+	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
+
+	MoveToEngine(car, damagePos);
+
+	// move fire forward if in first person
+	MoveFireForwardInFirstPerson(car, damagePos);
+
+	damagePos = car->GetMatrix()*damagePos;
+	damagePos.z += 0.15f;
+
+	BurnIfBadlyDamaged(car, damagePos);
+
+	// Decrease car health if engine is damaged badly
+	if(engineStatus > ENGINE_STATUS_ON_FIRE && car->m_fHealth > 250.0f)
+		car->m_fHealth -= 2.0f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -217,22 +238,7 @@ CAutomobile::ProcessControl(void)
 	// Process car on fire
 	// A similar calculation of damagePos is done elsewhere for smoke
 
-	uint8 engineStatus = Damage.GetEngineStatus();
-	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
-
-	MoveToEngine(this, damagePos);
-
-	// move fire forward if in first person
-	MoveFireForwardInFirstPerson(this, damagePos);
-
-	damagePos = GetMatrix()*damagePos;
-	damagePos.z += 0.15f;
-
-	BurnIfBadlyDamaged(this, damagePos);
-
-	// Decrease car health if engine is damaged badly
-	if(engineStatus > ENGINE_STATUS_ON_FIRE && m_fHealth > 250.0f)
-		m_fHealth -= 2.0f;
+	ProcessCarFire(this);
 
 	ProcessDelayedExplosion();
 
