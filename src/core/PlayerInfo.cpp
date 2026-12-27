@@ -544,6 +544,18 @@ IsUnusableCar(CVehicle *car)
 	return !car->bUsesCollision || !car->IsVehicle();
 }
 
+static void
+EvaluateCarNearPed(CPlayerInfo *info, CVehicle *car, CPed *ped, const CClosestCar &closest)
+{
+	CVector carCentre = car->GetBoundCentre();
+	if(!(Abs(ped->GetPosition().z - carCentre.z) < 2.0f))
+		return;
+	float dist = (ped->GetPosition() - carCentre).Magnitude2D();
+	if (IsCarInReach(car, dist)) {
+		info->EvaluateCarPosition(car, ped, dist, { closest.lastCloseness, closest.closestCarOutput });
+	}
+}
+
 void
 CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, const CCarSearchArea &area, const CClosestCar &closest)
 {
@@ -558,13 +570,7 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, const CCarSe
 		if (!CanCarBeEntered(car))
 			continue;
 
-		CVector carCentre = car->GetBoundCentre();
-		if(!(Abs(ped->GetPosition().z - carCentre.z) < 2.0f))
-			continue;
-		float dist = (ped->GetPosition() - carCentre).Magnitude2D();
-		if (IsCarInReach(car, dist)) {
-			EvaluateCarPosition(car, ped, dist, { closest.lastCloseness, closest.closestCarOutput });
-		}
+		EvaluateCarNearPed(this, car, ped, closest);
 	}
 }
 
