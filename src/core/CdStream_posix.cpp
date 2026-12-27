@@ -458,6 +458,25 @@ RemoveFirstInQueue(Queue *queue)
 	queue->head = (queue->head + 1) % queue->size;
 }
 
+static void
+ReadSectors(CdReadInfo *pChannel)
+{
+	if ( pChannel->nStatus == STREAM_NONE )
+	{
+		ASSERT(pChannel->hFile >= 0);
+		ASSERT(pChannel->pBuffer != nil );
+
+		lseek(pChannel->hFile, (size_t)pChannel->nSectorOffset * (size_t)CDSTREAM_SECTOR_SIZE, SEEK_SET);
+		if (read(pChannel->hFile, pChannel->pBuffer, pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE) == -1) {
+			// pChannel->nSectorsToRead == 0 at this point means we wanted to flush channel
+			// STREAM_WAITING is a little hack to make CStreaming not process this data
+			pChannel->nStatus = pChannel->nSectorsToRead == 0 ? STREAM_WAITING : STREAM_ERROR;
+		} else {
+			pChannel->nStatus = STREAM_NONE;
+		}
+	}
+}
+
 void *CdStreamThread(void *param)
 {
 	debug("Created cdstream thread\n");
@@ -499,20 +518,7 @@ void *CdStreamThread(void *param)
 			int ret = setpriority(PRIO_PROCESS, tid, getpriority(PRIO_PROCESS, getpid()) + 1);
 		}
 #endif
-		if ( pChannel->nStatus == STREAM_NONE )
-		{
-			ASSERT(pChannel->hFile >= 0);
-			ASSERT(pChannel->pBuffer != nil );
-
-			lseek(pChannel->hFile, (size_t)pChannel->nSectorOffset * (size_t)CDSTREAM_SECTOR_SIZE, SEEK_SET);
-			if (read(pChannel->hFile, pChannel->pBuffer, pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE) == -1) {
-				// pChannel->nSectorsToRead == 0 at this point means we wanted to flush channel
-				// STREAM_WAITING is a little hack to make CStreaming not process this data
-				pChannel->nStatus = pChannel->nSectorsToRead == 0 ? STREAM_WAITING : STREAM_ERROR;
-			} else {
-				pChannel->nStatus = STREAM_NONE;
-			}
-		}
+		ReadSectors(pChannel);
 
 #ifndef ONE_THREAD_PER_CHANNEL
 		RemoveFirstInQueue(&gChannelRequestQ);
