@@ -373,6 +373,18 @@ RestoreCarsOfHideOut(CGarage *garage)
 	return bCreatedAllCars;
 }
 
+static void
+SayThatGarageIsFull(CGarage *garage)
+{
+	if (garage->m_pDoor1) {
+		if (((CVector2D)FindPlayerVehicle()->GetPosition() - (CVector2D)garage->m_pDoor1->GetPosition()).MagnitudeSqr() < SQR(DISTANCE_TO_SHOW_HIDEOUT_MESSAGE) &&
+			CTimer::GetTimeInMilliseconds() - CGarages::LastTimeHelpMessage > TIME_BETWEEN_HIDEOUT_MESSAGES) {
+			CHud::SetHelpMessage(TheText.Get("GA_21"), false); // You cannot store any more cars in this garage.
+			CGarages::LastTimeHelpMessage = CTimer::GetTimeInMilliseconds();
+		}
+	}
+}
+
 void CGarage::UpdateHideOutGarage()
 {
 	switch (m_eGarageState) {
@@ -413,13 +425,7 @@ void CGarage::UpdateHideOutGarage()
 		if (distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_ON_FOOT) ||
 			distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_IN_CAR) && FindPlayerVehicle()) {
 			if (FindPlayerVehicle() && CGarages::CountCarsInHideoutGarage(m_eGarageType) >= CGarages::FindMaxNumStoredCarsForGarage(m_eGarageType)) {
-				if (m_pDoor1) {
-					if (((CVector2D)FindPlayerVehicle()->GetPosition() - (CVector2D)m_pDoor1->GetPosition()).MagnitudeSqr() < SQR(DISTANCE_TO_SHOW_HIDEOUT_MESSAGE) &&
-						CTimer::GetTimeInMilliseconds() - CGarages::LastTimeHelpMessage > TIME_BETWEEN_HIDEOUT_MESSAGES) {
-						CHud::SetHelpMessage(TheText.Get("GA_21"), false); // You cannot store any more cars in this garage.
-						CGarages::LastTimeHelpMessage = CTimer::GetTimeInMilliseconds();
-					}
-				}
+				SayThatGarageIsFull(this);
 			}
 			else {
 				bool bCreatedAllCars = RestoreCarsOfHideOut(this);
