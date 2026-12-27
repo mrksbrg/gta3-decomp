@@ -3303,3 +3303,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::TryToStartNewCamMode differs; WatchChaseFromPoliceWheel is new
 2026-12-27,,D,CCamera::IsItTimeForNewcam,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::IsItTimeForNewcam differs
 2026-12-27,,E,CCamera::IsItTimeForNewcam,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::IsItTimeForNewcam differs
+2026-12-27,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::TryToStartNewCamMode differs

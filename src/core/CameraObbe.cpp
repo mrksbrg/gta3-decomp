@@ -207,19 +207,6 @@ FindCamPosAheadOfPlayer(CVector &camPos, CVector &playerSpeed, float ahead, floa
 	camPos += aside*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
 }
 
-static void
-PlaceCamAboveGround(CVector &camPos, bool &foundGround, float &ground)
-{
-	ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
-	if(foundGround)
-		camPos.z = ground + 1.5f;
-	else{
-		ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
-		if(foundGround)
-			camPos.z = ground + 1.5f;
-	}
-}
-
 static bool
 IsOtherPoliceCar(CVehicle *veh)
 {
@@ -337,8 +324,6 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 {
 	CVehicle *veh;
 	CVector target, camPos, playerSpeed, fwd;
-	float ground;
-	bool foundGround;
 
 	if(obbeMode < 0)
 		return true;
@@ -358,7 +343,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(IsPlayerInBoat())
 			return false;
 
-		PlaceCamAboveGround(camPos, foundGround, ground);
+		PutCamAboveGround(camPos, 1.5f);
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
