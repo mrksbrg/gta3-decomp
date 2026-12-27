@@ -12,15 +12,6 @@
 #include "Zones.h"
 
 static void
-SwapBoundsIfReversed(float &inf, float &sup, int32 infParam, int32 supParam)
-{
-	if (inf > sup) {
-		inf = *(float*)&ScriptParams[infParam];
-		sup = *(float*)&ScriptParams[supParam];
-	}
-}
-
-static void
 KeepPlayerSafeForNow()
 {
 	CTheScripts::CountdownToMakePlayerUnsafe = 50;
@@ -57,21 +48,6 @@ PutOnGroundIfNoHeight(CVector &pos)
 {
 	if (pos.z <= MAP_Z_LOW_LIMIT)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-}
-
-static float
-FindCentreOfArea(CVector &pos)
-{
-	float infX = *(float*)&ScriptParams[1];
-	float infY = *(float*)&ScriptParams[2];
-	float supX = *(float*)&ScriptParams[3];
-	float supY = *(float*)&ScriptParams[4];
-	SwapBoundsIfReversed(infX, supX, 3, 1);
-	SwapBoundsIfReversed(infY, supY, 4, 2);
-	pos.x = (infX + supX) / 2;
-	pos.y = (infY + supY) / 2;
-	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	return Max(pos.x - infX, pos.y - infY);
 }
 
 static void
@@ -131,30 +107,6 @@ int8 CRunningScript::MarkObjectAsNoLongerNeeded()
 	return 0;
 }
 
-int8 CRunningScript::SetCharObjGuardSpot()
-{
-	CollectParameters(&m_nIp, 4);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVector pos = *(CVector*)&ScriptParams[1];
-	PutOnGroundIfNoHeight(pos);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_GUARD_SPOT, pos);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjGuardArea()
-{
-	CollectParameters(&m_nIp, 5);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVector pos;
-	float radius = FindCentreOfArea(pos);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_GUARD_SPOT, pos, radius);
-	return 0;
-}
-
 int8 CRunningScript::SetObjectCoordinates()
 {
 	CollectParameters(&m_nIp, 4);
@@ -167,113 +119,3 @@ int8 CRunningScript::SetObjectCoordinates()
 	return 0;
 }
 
-int8 CRunningScript::SetCharObjGotoAreaOnFoot()
-{
-	CollectParameters(&m_nIp, 5);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVector pos;
-	float radius = FindCentreOfArea(pos);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos, radius);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjKillCharOnFoot()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pTarget);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjKillPlayerOnFoot()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pTarget);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjKillCharAnyMeans()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, pTarget);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjKillPlayerAnyMeans()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, pTarget);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjFleeCharOnFootTillSafe()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, pTarget);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjFleePlayerOnFootTillSafe()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, pTarget);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjFleeCharOnFootAlways()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, pTarget);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjFleePlayerOnFootAlways()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, pTarget);
-	return 0;
-}
-
-int8 CRunningScript::SetCharObjGotoCharOnFoot()
-{
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, pTarget);
-	return 0;
-}

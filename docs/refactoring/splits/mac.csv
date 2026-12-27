@@ -205,3 +205,6 @@ src/audio/PedCommentDistances.h,src/audio/AudioLogicPedComments.cpp,e79f8c00ba
 src/control/Script5LocatePlayerNearCar.cpp,src/control/Script5Locate.cpp,cbbd43849a
 src/control/Script5LocatePlayerNearChar.cpp,src/control/Script5Locate.cpp,cbbd43849a
 src/core/FileLoaderReloadPaths.cpp,src/core/FileLoaderReloadTypes.cpp,959d2a03ee
+src/control/Script2CharFleeObjectives.cpp,src/control/Script2Commands400Long.cpp,e2b6de1afc
+src/control/Script2CharKillObjectives.cpp,src/control/Script2Commands400Long.cpp,e2b6de1afc
+src/control/Script2CharObjectives.cpp,src/control/Script2Commands400Long.cpp,e2b6de1afc
