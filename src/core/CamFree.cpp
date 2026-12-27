@@ -95,6 +95,36 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 
 // CCam::FixSourceAboveWaterLevel
 // LCS cam hehe
+static void
+KeepCarCamInFrontOfWalls(CCam *cam, const CVector &TargetCoors, float newDistance, float dontCollideWithCars)
+{
+	// Clip Source and fix near clip
+	CColPoint colPoint;
+	CEntity* entity;
+	CWorld::pIgnoreEntity = cam->CamTargetEntity;
+	if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) && !IS_TRAFFIC_LIGHT(entity)){
+		float PedColDist = (TargetCoors - colPoint.point).Magnitude();
+		float ColCamDist = newDistance - PedColDist;
+		if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
+			// Ped in the way but not clipping through
+			if(CWorld::ProcessLineOfSight(colPoint.point, cam->Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) || IS_TRAFFIC_LIGHT(entity)){
+				PedColDist = (TargetCoors - colPoint.point).Magnitude();
+				cam->Source = colPoint.point;
+				if(PedColDist < DEFAULT_NEAR + 0.3f)
+					RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+			}else{
+				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
+			}
+		}else{
+			cam->Source = colPoint.point;
+			if(PedColDist < DEFAULT_NEAR + 0.3f)
+				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+		}
+	}
+
+	CWorld::pIgnoreEntity = nil;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -349,31 +379,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
 		dontCollideWithCars = (timestepFactor * dontCollideWithCars) + ((1.0f - timestepFactor) * car->m_vecMoveSpeed.Magnitude());
 
-		// Clip Source and fix near clip
-		CColPoint colPoint;
-		CEntity* entity;
-		CWorld::pIgnoreEntity = CamTargetEntity;
-		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) && !IS_TRAFFIC_LIGHT(entity)){
-			float PedColDist = (TargetCoors - colPoint.point).Magnitude();
-			float ColCamDist = newDistance - PedColDist;
-			if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
-				// Ped in the way but not clipping through
-				if(CWorld::ProcessLineOfSight(colPoint.point, Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) || IS_TRAFFIC_LIGHT(entity)){
-					PedColDist = (TargetCoors - colPoint.point).Magnitude();
-					Source = colPoint.point;
-					if(PedColDist < DEFAULT_NEAR + 0.3f)
-						RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
-				}else{
-					RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
-				}
-			}else{
-				Source = colPoint.point;
-				if(PedColDist < DEFAULT_NEAR + 0.3f)
-					RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
-			}
-		}
-
-		CWorld::pIgnoreEntity = nil;
+		KeepCarCamInFrontOfWalls(this, TargetCoors, newDistance, dontCollideWithCars);
 
 		// If we're seeing blue hell due to camera intersects some surface, fix it.
 		// SA and LCS have this unrolled.
