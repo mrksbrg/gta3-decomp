@@ -324,6 +324,20 @@ LoadLevels(const char *datFile)
 }
 #endif
 
+static void
+StartScripts(void)
+{
+	LoadingScreen("Loading the Game", "Start script", nil);
+#ifdef PS2_MENU
+	if ( !TheMemoryCard.m_bWantToLoad )
+#endif
+	{
+		CTheScripts::StartTestScript();
+		CTheScripts::Process();
+		TheCamera.Process();
+	}
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -475,15 +489,7 @@ bool CGame::Initialise(const char* datFile)
 #endif
 	InitTrainsPlanesAndReplays();
 
-	LoadingScreen("Loading the Game", "Start script", nil);
-#ifdef PS2_MENU
-	if ( !TheMemoryCard.m_bWantToLoad )
-#endif
-	{
-		CTheScripts::StartTestScript();
-		CTheScripts::Process();
-		TheCamera.Process();
-	}
+	StartScripts();
 
 	InitScene();
 	return true;
