@@ -270,13 +270,19 @@ CDarkel::RegisterCarBlownUpByPlayer(CVehicle *vehicle)
 }
 
 static bool
+IsOtherWayToHitWithCar(eWeaponType weapon, int32 frenzyWeapon)
+{
+	return weapon == WEAPONTYPE_RAMMEDBYCAR && frenzyWeapon == WEAPONTYPE_RUNOVERBYCAR
+		|| weapon == WEAPONTYPE_RUNOVERBYCAR && frenzyWeapon == WEAPONTYPE_RAMMEDBYCAR;
+}
+
+static bool
 IsFrenzyWeapon(eWeaponType weapon, int32 frenzyWeapon)
 {
 	return weapon == frenzyWeapon
 		|| weapon == WEAPONTYPE_EXPLOSION
 		|| weapon == WEAPONTYPE_UZI_DRIVEBY && frenzyWeapon == WEAPONTYPE_UZI
-		|| weapon == WEAPONTYPE_RAMMEDBYCAR && frenzyWeapon == WEAPONTYPE_RUNOVERBYCAR
-		|| weapon == WEAPONTYPE_RUNOVERBYCAR && frenzyWeapon == WEAPONTYPE_RAMMEDBYCAR
+		|| IsOtherWayToHitWithCar(weapon, frenzyWeapon)
 		|| weapon == WEAPONTYPE_FLAMETHROWER && frenzyWeapon == WEAPONTYPE_MOLOTOV;
 }
 
