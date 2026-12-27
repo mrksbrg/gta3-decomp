@@ -201,3 +201,4 @@ mac-199,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-27 0
 mac-200,src/core/PlayerInfo.cpp,smell Excess Number of Function Arguments,2026-12-27 07:40,a86e2ae7f1,9.38,2,2026-12-27 07:42,dfe3b2348b,9.68,kept
 mac-201,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1100To1199,2026-12-27 07:42,66cbea80ff,4.26,0,2026-12-27 07:42,56e2e4ea37,4.26,undone
 mac-202,src/audio/AudioQueue.cpp,smell Bumpy Road Ahead,2026-12-27 07:44,7fd9438f7f,7.43,3,2026-12-27 07:46,071bf1b417,7.3,undone
+mac-203,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1000To1099,2026-12-27 07:51,832c45d5a2,4.26,,,,,open
