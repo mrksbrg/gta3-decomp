@@ -150,6 +150,15 @@ SelectWeaponOfPlayer(CPlayerPed *pPed)
 	}
 }
 
+static void
+SelectWeaponOfPed(CPed *pPed)
+{
+	for (int i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++) {
+		if (pPed->m_weapons[i].m_eWeaponType == ScriptParams[1])
+			pPed->SetCurrentWeapon(i);
+	}
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -311,10 +320,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	{
 		CollectParameters(&m_nIp, 2);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		for (int i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++) {
-			if (pPed->m_weapons[i].m_eWeaponType == ScriptParams[1])
-				pPed->SetCurrentWeapon(i);
-		}
+		SelectWeaponOfPed(pPed);
 		return 0;
 	}
 	/* Not implemented */
