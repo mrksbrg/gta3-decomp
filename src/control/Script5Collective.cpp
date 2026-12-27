@@ -418,9 +418,10 @@ DecideByVehicle(CPed* pPed, int32 command, bool& result)
 	}
 }
 
-static bool
-Is3DCollectiveInAreaCommand(int32 command)
+void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
+	bool b3D, result, debug, decided = false;
+	float infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_COLL_IN_AREA_2D:
 	case COMMAND_IS_COLL_IN_AREA_ON_FOOT_2D:
@@ -428,17 +429,12 @@ Is3DCollectiveInAreaCommand(int32 command)
 	case COMMAND_IS_COLL_STOPPED_IN_AREA_2D:
 	case COMMAND_IS_COLL_STOPPED_IN_AREA_ON_FOOT_2D:
 	case COMMAND_IS_COLL_STOPPED_IN_AREA_IN_CAR_2D:
-		return false;
+		b3D = false;
+		break;
 	default:
-		return true;
-	}}
-
-void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
-{
-	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
-	b3D = Is3DCollectiveInAreaCommand(command);
-
+		b3D = true;
+		break;
+	}
 	CollectParameters(pIp, b3D ? 8 : 6);
 	infX = *(float*)&ScriptParams[1];
 	infY = *(float*)&ScriptParams[2];
