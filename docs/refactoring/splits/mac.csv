@@ -169,3 +169,4 @@ src/control/Script5LocateChar.cpp,src/control/Script5Locate.cpp,0fd02d650e
 src/audio/AudioLogicPedCommentSfx.cpp,src/audio/AudioLogicPedComments.cpp,4dca8f1e3b
 src/core/ZoneCullEntityVisibility.cpp,src/core/ZoneCullVisibility.cpp,ec6838fb04
 src/core/FileLoaderObjectModels.cpp,src/core/FileLoaderObjects.cpp,6da1964add
+src/control/Script2CharAsPassenger.cpp,src/control/Script2Commands400Long.cpp,f8d7f3ecbb
