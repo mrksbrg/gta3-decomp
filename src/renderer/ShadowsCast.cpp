@@ -19,6 +19,12 @@ IsShadowOverBound(float fStartX, float fStartY, float fEndX, float fEndY, const 
 }
 
 static bool
+IsBuildingWithCollision(CEntity *pEntity)
+{
+	return pEntity->bUsesCollision && pEntity->IsBuilding();
+}
+
+static bool
 IsShadowAtHeightOf(CEntity *pEntity, CVector *pPosn, float fZDistance)
 {
 	return pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
@@ -48,7 +54,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 		if ( nScanCode == CWorld::GetCurrentScanCode() )
 			continue;
 
-		if ( !(pEntity->bUsesCollision && pEntity->IsBuilding()) )
+		if ( !IsBuildingWithCollision(pEntity) )
 			continue;
 
 		pEntity->m_scanCode = CWorld::GetCurrentScanCode();
