@@ -93,23 +93,29 @@ IsPullingAway(cVehicleParams &params, CAutomobile *automobile, cTransmission *tr
 	       params.m_fVelocityChange < transmission->Gears[1].fShiftUpVelocity;
 }
 
+struct CDrivenCar
+{
+	CAutomobile *automobile;
+	cTransmission *transmission;
+};
+
 static float
-FindEngineModificator(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission, uint8 currentGear, float traction)
+FindEngineModificator(cVehicleParams &params, const CDrivenCar &car, uint8 currentGear, float traction)
 {
 	float relativeGearChange;
 	float modificator;
 
-	if (transmission->fMaxVelocity > 0.0f) {
+	if (car.transmission->fMaxVelocity > 0.0f) {
 		if (currentGear > 0) {
 			relativeGearChange =
-				Min(1.0f, (params.m_fVelocityChange - transmission->Gears[currentGear].fShiftDownVelocity) / transmission->fMaxVelocity * 2.5f);
-			if (IsPullingAway(params, automobile, transmission, traction)) {
+				Min(1.0f, (params.m_fVelocityChange - car.transmission->Gears[currentGear].fShiftDownVelocity) / car.transmission->fMaxVelocity * 2.5f);
+			if (IsPullingAway(params, car.automobile, car.transmission, traction)) {
 				traction = 0.7f;
 			}
-			modificator = traction * automobile->m_fGasPedalAudio * 0.95f + (1.0f - traction) * relativeGearChange;
+			modificator = traction * car.automobile->m_fGasPedalAudio * 0.95f + (1.0f - traction) * relativeGearChange;
 		} else
 			modificator =
-				Min(1.0f, 1.0f - Abs((params.m_fVelocityChange - transmission->Gears[0].fShiftDownVelocity) / transmission->fMaxReverseVelocity));
+				Min(1.0f, 1.0f - Abs((params.m_fVelocityChange - car.transmission->Gears[0].fShiftDownVelocity) / car.transmission->fMaxReverseVelocity));
 	}
 	else
 		modificator = 0.0f;
@@ -184,7 +190,7 @@ FindOtherVehicleEngineVolume(cVehicleParams &params, CAutomobile *automobile, fl
 		currentGear = params.m_pVehicle->m_nCurrentGear;
 		if (automobile->m_nWheelsOnGround > 0) {
 			traction = FindTraction(params, automobile, transmission);
-			modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
+			modificator = FindEngineModificator(params, { automobile, transmission }, currentGear, traction);
 		} else {
 			modificator = UpdateGasPedalAudioInAir(automobile);
 		}
