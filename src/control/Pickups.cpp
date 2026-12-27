@@ -821,25 +821,6 @@ GetPickupColour(CEntity *entity)
 	return colorId;
 }
 
-static void
-SpinPickup(CEntity *entity, int16 colorId)
-{
-	float angle = (float)(CTimer::GetTimeInMilliseconds() & 0x7FF) * DEGTORAD(360.0f / 0x800);
-	float c = Cos(angle) * aWeaponScale[colorId];
-	float s = Sin(angle) * aWeaponScale[colorId];
-
-	// we know from SA they were setting each field manually like this
-	entity->GetMatrix().rx = c;
-	entity->GetMatrix().ry = s;
-	entity->GetMatrix().rz = 0.0f;
-	entity->GetMatrix().fx = -s;
-	entity->GetMatrix().fy = c;
-	entity->GetMatrix().fz = 0.0f;
-	entity->GetMatrix().ux = 0.0f;
-	entity->GetMatrix().uy = 0.0f;
-	entity->GetMatrix().uz = aWeaponScale[colorId];
-}
-
 void
 CPickups::DoPickUpEffects(CEntity *entity)
 {
@@ -895,7 +876,20 @@ CPickups::DoPickUpEffects(CEntity *entity)
 			}
 		}
 
-		SpinPickup(entity, colorId);
+		float angle = (float)(CTimer::GetTimeInMilliseconds() & 0x7FF) * DEGTORAD(360.0f / 0x800);
+		float c = Cos(angle) * aWeaponScale[colorId];
+		float s = Sin(angle) * aWeaponScale[colorId];
+
+		// we know from SA they were setting each field manually like this
+		entity->GetMatrix().rx = c;
+		entity->GetMatrix().ry = s;
+		entity->GetMatrix().rz = 0.0f;
+		entity->GetMatrix().fx = -s;
+		entity->GetMatrix().fy = c;
+		entity->GetMatrix().fz = 0.0f;
+		entity->GetMatrix().ux = 0.0f;
+		entity->GetMatrix().uy = 0.0f;
+		entity->GetMatrix().uz = aWeaponScale[colorId];
 	}
 }
 
