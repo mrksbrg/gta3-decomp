@@ -72,3 +72,4 @@ src/control/ScriptCommands0Long.cpp,src/control/ScriptCommands0.cpp,d5d0054a0b
 src/control/Script3Commands600Long.cpp,src/control/Script3Commands600.cpp,d5624bb7c5
 src/control/Script2Long.cpp,src/control/Script2.cpp,2d91e6f052
 src/vehicles/CarUpdateCheat.cpp,src/vehicles/CarUpdate.cpp,db23a7025f
+src/control/Script4Commands900Long.cpp,src/control/Script4Commands900.cpp,30bbafbe1d
