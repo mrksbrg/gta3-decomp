@@ -14,6 +14,7 @@ import argparse
 import collections
 import csv
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,7 +84,7 @@ def with_splits(tasks):
     extra = collections.defaultdict(list)
     for t in own_row:
         if os.path.exists(os.path.join(machine.REPO, t["file"])):
-            extra[next(f for f in of if of[f]["task"] == t["task"][:-1])].append(t)
+            extra[next(f for f in of if of[f]["task"] == re.sub("[a-z]+$", "", t["task"]))].append(t)
         of[t["file"]] = t
     rows = splits.load()
     for new in rows:
@@ -92,12 +93,13 @@ def with_splits(tasks):
             continue
         with open(path, "rb") as f:
             loc = sum(1 for _ in f)
-        name = next(n for n in (t["task"] + chr(97 + k) for k in range(26)) if n not in used)
+        letters = [chr(97 + k) for k in range(26)]
+        name = next(n for n in (t["task"] + k for k in letters + [a + b for a in letters for b in letters]) if n not in used)
         used.add(name)
         extra[t["file"]].append(dict(t, task=name, file=new, loc=str(loc), owner=of[splits.nearest(new, of)]["owner"]))
     for t in tasks:
         moved = sum(int(e["loc"]) for e in extra[t["file"]])
-        out += [dict(t, loc=str(max(1, int(t["loc"]) - moved)))] + sorted(extra[t["file"]], key=lambda e: e["task"])
+        out += [dict(t, loc=str(max(1, int(t["loc"]) - moved)))] + sorted(extra[t["file"]], key=lambda e: (len(e["task"]), e["task"]))
     return out
 
 

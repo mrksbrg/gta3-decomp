@@ -33,6 +33,7 @@
 #include "MemoryCard.h"
 #include "Camera.h"
 #include "CameraControlHelpers.h"
+#include "CameraControlModes.h"
 
 #define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
 
@@ -44,6 +45,18 @@ IsAimingInFirstPerson(CCamera *camera)
 	       camera->PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
 	       camera->PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON ||
 	       camera->Cams[camera->ActiveCam].GetWeaponFirstPersonOn();
+}
+
+static void
+ChooseFirstPersonWeaponMode(CCamera *cam, int16 &ReqMode)
+{
+	if(PLAYER->GetPedState() == PED_SEEK_CAR){
+		if(ReqMode == CCam::MODE_TOP_DOWN_PED || cam->Cams[cam->ActiveCam].GetWeaponFirstPersonOn())
+			ReqMode = cam->PlayerWeaponMode.Mode;
+		else
+			ReqMode = CCam::MODE_FOLLOWPED;
+	}else
+		ReqMode = cam->PlayerWeaponMode.Mode;
 }
 
 void
@@ -60,13 +73,7 @@ CCamera::CamControl(void)
 	CVector garageCenterToDoor, garageCamPos;
 	int whichDoor;
 
-	m_bObbeCinematicPedCamOn = false;
-	m_bObbeCinematicCarCamOn = false;
-	m_bUseTransitionBeta = false;
-	m_bUseSpecialFovTrain = false;
-	m_bJustCameOutOfGarage = false;
-	m_bTargetJustCameOffTrain = false;
-	m_bInATunnelAndABigVehicle = false;
+	ResetFlagsOfFrame(this);
 
 	if(Cams[ActiveCam].CamTargetEntity == nil && pTargetEntity == nil)
 		pTargetEntity = PLAYER;
@@ -100,15 +107,9 @@ CCamera::CamControl(void)
 					boatTarget = true;
 
 				// Change user selected mode
-				if(WantsPreviousCarZoom(this))
-					CarZoomIndicator--;
-				if(WantsNextCarZoom(this))
-					CarZoomIndicator++;
-				KeepCarZoomInRange(this);
+				ChangeCarZoom(this);
 
-				if(m_bFailedCullZoneTestPreviously)
-					if(CarZoomIndicator != CAM_ZOOM_1STPRS && CarZoomIndicator != CAM_ZOOM_TOPDOWN)
-						ReqMode = CCam::MODE_CAM_ON_A_STRING;
+				KeepCarCamOnString(this, ReqMode);
 
 				switch(((CVehicle*)pTargetEntity)->m_vehType){
 				case VEHICLE_TYPE_CAR:
@@ -182,69 +183,12 @@ CCamera::CamControl(void)
 				}
 
 				// Car zoom value
-				if(CarZoomIndicator == CAM_ZOOM_1STPRS && !m_bPlayerIsInGarage){
-					CarZoomValue = 0.0f;
-					ReqMode = CCam::MODE_1STPERSON;
-				}
-#ifdef FREE_CAM
-				else if (bFreeCam) {
-					if (CarZoomIndicator == CAM_ZOOM_1)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_1 : FREE_CAR_ZOOM_VALUE_1;
-					else if (CarZoomIndicator == CAM_ZOOM_2)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_2 : FREE_CAR_ZOOM_VALUE_2;
-					else if (CarZoomIndicator == CAM_ZOOM_3)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_3 : FREE_CAR_ZOOM_VALUE_3;
-				}
-#endif
-				else if(CarZoomIndicator == CAM_ZOOM_1)
-					CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_1;
-				else if(CarZoomIndicator == CAM_ZOOM_2)
-					CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_2;
-				else if(CarZoomIndicator == CAM_ZOOM_3)
-					CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_3;
+				ChooseCarZoomValue(this, ReqMode);
 
-				if(CarZoomIndicator == CAM_ZOOM_TOPDOWN && !m_bPlayerIsInGarage){
-					CarZoomValue = 1.0f;
-					ReqMode = CCam::MODE_TOPDOWN;
-				}
-
-				// Check if we have to go into first person
-				if(((CVehicle*)pTargetEntity)->IsCar() && !m_bPlayerIsInGarage){
-					if(IsBigVehicleInTunnel(this)){
-						ReqMode = CCam::MODE_1STPERSON;
-						m_bInATunnelAndABigVehicle = true;
-					}
-				}
-				if(IsTopDownBlocked(ReqMode))
-					ReqMode = CCam::MODE_1STPERSON;
+				ChooseModeByCarZoom(this, ReqMode);
 
 				// Smooth zoom value - ugly code
-				if(m_bUseScriptZoomValueCar){
-					if(CarZoomValueSmooth < m_fCarZoomValueScript){
-						CarZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Min(CarZoomValueSmooth, m_fCarZoomValueScript);
-					}else{
-						CarZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Max(CarZoomValueSmooth, m_fCarZoomValueScript);
-					}
-				}else if(m_bFailedCullZoneTestPreviously){
-					CloseInCarHeightTarget = 0.65f;
-					if(CarZoomValueSmooth < -0.65f){
-						CarZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Min(CarZoomValueSmooth, -0.65f);
-					}else{
-						CarZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Max(CarZoomValueSmooth, -0.65f);
-					}
-				}else{
-					if(CarZoomValueSmooth < CarZoomValue){
-						CarZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Min(CarZoomValueSmooth, CarZoomValue);
-					}else{
-						CarZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-						CarZoomValueSmooth = Max(CarZoomValueSmooth, CarZoomValue);
-					}
-				}
+				SmoothZoomOfCar(this, CloseInCarHeightTarget);
 
 				WellBufferMe(CloseInCarHeightTarget, &Cams[ActiveCam].m_fCloseInCarHeightOffset, &Cams[ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
 
@@ -260,10 +204,7 @@ CCamera::CamControl(void)
 			if(WantsNextPedZoom(this)){
 #ifdef GTA_PC_CONTROLS
 				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					if(PedZoomIndicator == CAM_ZOOM_TOPDOWN)
-						PedZoomIndicator = CAM_ZOOM_1;
-					else
-						PedZoomIndicator = CAM_ZOOM_TOPDOWN;
+					ToggleTopDownZoomOfPed(this);
 				}else
 #endif
 					PedZoomIndicator--;
@@ -271,10 +212,7 @@ CCamera::CamControl(void)
 			if(WantsNextCarZoom(this) && !m_bFailedCullZoneTestPreviously){
 #ifdef GTA_PC_CONTROLS
 				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					if(PedZoomIndicator == CAM_ZOOM_TOPDOWN)
-						PedZoomIndicator = CAM_ZOOM_1;
-					else
-						PedZoomIndicator = CAM_ZOOM_TOPDOWN;
+					ToggleTopDownZoomOfPed(this);
 				}else
 #endif
 					PedZoomIndicator++;
@@ -384,29 +322,14 @@ CCamera::CamControl(void)
 			}
 
 			// Fallen into water
-			if(Cams[ActiveCam].IsTargetInWater(Cams[ActiveCam].Source) &&
-			   Cams[ActiveCam].CamTargetEntity->IsPed())
-				ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
-
-			// Set top down
-			if(IsTopDownPedModeWanted(this))
-				ReqMode = CCam::MODE_TOP_DOWN_PED;
+			ChooseModeOfPedByPlace(this, ReqMode);
 
 			// Weapon mode
-			if(!CPad::GetPad(0)->GetTarget() && PlayerWeaponMode.Mode != CCam::MODE_HELICANNON_1STPERSON)
-				ClearPlayerWeaponMode();
-			if(m_PlayerMode.Mode != CCam::MODE_NONE)
-				ReqMode = m_PlayerMode.Mode;
+			ChooseModeOfPlayer(this, ReqMode);
 			if(PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
 				if(IsAimingInFirstPerson(this)){
 					// First person weapon mode
-					if(PLAYER->GetPedState() == PED_SEEK_CAR){
-						if(ReqMode == CCam::MODE_TOP_DOWN_PED || Cams[ActiveCam].GetWeaponFirstPersonOn())
-							ReqMode = PlayerWeaponMode.Mode;
-						else
-							ReqMode = CCam::MODE_FOLLOWPED;
-					}else
-						ReqMode = PlayerWeaponMode.Mode;
+					ChooseFirstPersonWeaponMode(this, ReqMode);
 				}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
 					// Syphon mode
 					float playerTargetDist;
@@ -442,17 +365,10 @@ CCamera::CamControl(void)
 						// Check whether to go to special fixed mode
 						float fixedModeDist = 0.0f;
 						if(MayFixCameraOnDeadTarget(this, ReqMode, playerTargetDist < pedDist, targetDead)){
-							if(ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT)
-								fixedModeDist = 5.0f;
-							else
-								fixedModeDist = 3.0f;
-							ReqMode = CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+							FixCameraForSyphon(ReqMode, fixedModeDist);
 						}
 						if(ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
-							if(!PlaceForFixedWhenSniperFound){
-								PlaceFixedCamForSniper(this, fixedModeDist, camAngle);
-								PlaceForFixedWhenSniperFound = true;
-							}
+							PlaceFixedCamOnce(this, fixedModeDist, camAngle, PlaceForFixedWhenSniperFound);
 						}else
 							PlaceForFixedWhenSniperFound = false;
 					}
@@ -472,11 +388,7 @@ CCamera::CamControl(void)
 	static int LastPedState;
 	bool startArrestCam = false;
 
-	if(LastPedState != PED_ARRESTED && PLAYER->GetPedState() == PED_ARRESTED){
-		if(CarZoomIndicator != CAM_ZOOM_1STPRS && pTargetEntity->IsVehicle())
-			startArrestCam = true;
-	}else
-		startArrestCam = false;
+	CheckArrestOfPlayer(this, LastPedState, startArrestCam);
 	LastPedState = PLAYER->GetPedState();
 	if(startArrestCam){
 		StartArrestCam(this, ReqMode);
@@ -498,15 +410,7 @@ CCamera::CamControl(void)
 
 	// Turn on Obbe's cam
 	bool canUseObbeCam = true;
-	if(pTargetEntity){
-		if(pTargetEntity->IsVehicle()){
-			if(CarZoomIndicator == CAM_ZOOM_CINEMATIC)
-				m_bObbeCinematicCarCamOn = true;
-		}else{
-			if(PedZoomIndicator == CAM_ZOOM_CINEMATIC)
-				m_bObbeCinematicPedCamOn = true;
-		}
-	}
+	TurnOnObbeCam(this);
 	if(IsObbeCamForbidden(this, ReqMode))
 		canUseObbeCam = false;
 
@@ -515,43 +419,12 @@ CCamera::CamControl(void)
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
 		// Going into top down modes normally needs a jump cut (but see below)
-		if(IsTopDownOrFirstPersonMode(ReqMode)){
-			switchByJumpCut = true;
-		}
-		// Going from top down to vehicle
-		else if(ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT){
-			if(IsTopDownOrFirstPersonMode(Cams[ActiveCam].Mode))
-				switchByJumpCut = true;
-		}else if(ReqMode == CCam::MODE_FIXED){
-			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN)
-				switchByJumpCut = true;
-		}
+		CheckJumpCutToMode(this, ReqMode, switchByJumpCut);
 
 		// Top down modes can interpolate between each other
-		if(ReqMode == CCam::MODE_TOPDOWN){
-			if(Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED || Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-				switchByJumpCut = false;
-		}else if(ReqMode == CCam::MODE_TOP_DOWN_PED){
-			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN || Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-				switchByJumpCut = false;
-		}
+		InterpolateBetweenTopDownModes(this, ReqMode, switchByJumpCut);
 
-		if(IsFirstPersonOrArrestMode(ReqMode)){
-			// Going into any 1st person mode is a jump cut
-			if(pTargetEntity->IsPed())
-				switchByJumpCut = true;
-		}else if(ReqMode == CCam::MODE_FIXED && m_bPlayerIsInGarage){
-			// Going from 1st peron mode into garage
-			if(NeedsJumpCutToGarage(Cams[ActiveCam].Mode, stairs)){
-				if(pTargetEntity && pTargetEntity->IsVehicle())
-					switchByJumpCut = true;
-			}
-		}else if(ReqMode == CCam::MODE_FOLLOWPED){
-			CheckJumpCutToFollowPed(this, switchByJumpCut);
-		}else if(ReqMode == CCam::MODE_FIGHT_CAM){
-			if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON)
-				switchByJumpCut = true;
-		}
+		CheckJumpCutToTarget(this, ReqMode, stairs, switchByJumpCut);
 
 		if(ReqMode != Cams[ActiveCam].Mode && Cams[ActiveCam].CamTargetEntity == nil)
 			switchByJumpCut = true;

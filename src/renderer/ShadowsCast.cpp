@@ -18,6 +18,19 @@ IsShadowOverBound(float fStartX, float fStartY, float fEndX, float fEndY, const 
 	       && fEndY > Bound.top;
 }
 
+static bool
+IsBuildingWithCollision(CEntity *pEntity)
+{
+	return pEntity->bUsesCollision && pEntity->IsBuilding();
+}
+
+static bool
+IsShadowAtHeightOf(CEntity *pEntity, CVector *pPosn, float fZDistance)
+{
+	return pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
+	       && pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z;
+}
+
 void
 CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 								float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -41,7 +54,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 		if ( nScanCode == CWorld::GetCurrentScanCode() )
 			continue;
 
-		if ( !(pEntity->bUsesCollision && pEntity->IsBuilding()) )
+		if ( !IsBuildingWithCollision(pEntity) )
 			continue;
 
 		pEntity->m_scanCode = CWorld::GetCurrentScanCode();
@@ -51,8 +64,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 		if ( !IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
 			continue;
 
-		if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
-			&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
+		if ( IsShadowAtHeightOf(pEntity, pPosn, fZDistance) )
 		{
 			CastShadowEntity(pEntity,
 				fStartX, fStartY,
@@ -348,6 +360,21 @@ SetShadowPoints(CVector *Points, CEntity *pEntity, CVector *pPosn, float fFrontX
 	Points[3].y = (fLengthForward - fFrontForward)  - fSideForward;
 }
 
+#ifndef MASTER
+static void
+PrintShadowEntity(CEntity *pEntity, CColModel *pCol)
+{
+	if ( gbPrintShite )
+		printf("MI:%d Triangles:%d Coors:%f %f BBoxXY:%f %f\n",
+			pEntity->GetModelIndex(),
+			pCol->numTriangles,
+			pEntity->GetPosition().x,
+			pEntity->GetPosition().y,
+			pCol->boundingBox.GetSize().x,
+			pCol->boundingBox.GetSize().y);
+}
+#endif
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -365,14 +392,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 	ASSERT(pCol != NULL);
 
 #ifndef MASTER
-	if ( gbPrintShite )
-		printf("MI:%d Triangles:%d Coors:%f %f BBoxXY:%f %f\n",
-			pEntity->GetModelIndex(),
-			pCol->numTriangles,
-			pEntity->GetPosition().x,
-			pEntity->GetPosition().y,
-			pCol->boundingBox.GetSize().x,
-			pCol->boundingBox.GetSize().y);
+	PrintShadowEntity(pEntity, pCol);
 #endif
 	
 	CCollision::CalculateTrianglePlanes(pCol);

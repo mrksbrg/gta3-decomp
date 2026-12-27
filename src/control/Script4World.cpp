@@ -4,6 +4,7 @@
 #include "CarCtrl.h"
 #include "Cranes.h"
 #include "SpecialFX.h"
+#include "BuildingSwap.h"
 
 int32 CTheScripts::GetNewUniqueScriptSphereIndex(int32 index)
 {
@@ -92,20 +93,9 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, 
 {
 	int i = 0;
 	bool found = false;
-	while (i < MAX_NUM_BUILDING_SWAPS && !found) {
-		if (BuildingSwapArray[i].m_pBuilding == pBuilding)
-			found = true;
-		else
-			i++;
-	}
+	FindBuildingSwap(pBuilding, i, found);
 	if (found) {
-		if (BuildingSwapArray[i].m_nOldModel == new_model) {
-			BuildingSwapArray[i].m_pBuilding = nil;
-			BuildingSwapArray[i].m_nOldModel = BuildingSwapArray[i].m_nNewModel = -1;
-		}
-		else {
-			BuildingSwapArray[i].m_nNewModel = new_model;
-		}
+		ChangeBuildingSwap(BuildingSwapArray[i], new_model);
 	}
 	else {
 		FindFreeBuildingSwap(i, found);

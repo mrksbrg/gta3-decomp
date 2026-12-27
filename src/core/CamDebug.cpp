@@ -25,6 +25,7 @@
 #include "Debug.h"
 #include "Camera.h"
 #include "DMAudio.h"
+#include "CamDebugHelpers.h"
 
 #ifdef IMPROVED_CAMERA
 
@@ -242,16 +243,7 @@ CCam::Process_Editor(const CVector&, float, float, float)
 	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
 	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
 
-	if(CamTargetEntity && CSceneEdit::m_bCameraFollowActor){
-		TargetCoors = CamTargetEntity->GetPosition();
-	}else if(CSceneEdit::m_bRecording){
-		TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
-		TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
-		TargetCoors.z = Source.z + Sin(Alpha) * 7.0f;
-	}else
-		TargetCoors = CSceneEdit::m_vecCamHeading + Source;
-	CSceneEdit::m_vecCurrentPosition = TargetCoors;
-	CSceneEdit::m_vecCamHeading = TargetCoors - Source;
+	ChooseTargetOfEditor(this, TargetCoors);
 
 	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
 	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);

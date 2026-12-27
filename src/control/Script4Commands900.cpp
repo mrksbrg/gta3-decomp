@@ -62,6 +62,23 @@ ClearAreaOfCars(void)
 	CWorld::ClearCarsFromArea(infX, infY, infZ, supX, supY, supZ);
 }
 
+static void
+LoadScriptTextures(const char *str)
+{
+	int slot = CTxdStore::FindTxdSlot("script");
+	if (slot == -1)
+		slot = CTxdStore::AddTxdSlot("script");
+	CTxdStore::LoadTxd(slot, str);
+	CTxdStore::AddRef(slot);
+}
+
+static void
+MakeLowerCase(char *str)
+{
+	for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
+		str[i] = tolower(str[i]);
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -113,8 +130,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	{
 		CollectParameters(&m_nIp, 1);
 		strncpy(str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-			str[i] = tolower(str[i]);
+		MakeLowerCase(str);
 		m_nIp += KEY_LENGTH_IN_SCRIPT;
 		int slot = CTxdStore::FindTxdSlot("script");
 		CTxdStore::PushCurrentTxd();
@@ -129,11 +145,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		strncpy(str + sizeof("models\\"), (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
 		strcat(str, ".txd");
 		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		int slot = CTxdStore::FindTxdSlot("script");
-		if (slot == -1)
-			slot = CTxdStore::AddTxdSlot("script");
-		CTxdStore::LoadTxd(slot, str);
-		CTxdStore::AddRef(slot);
+		LoadScriptTextures(str);
 		return 0;
 	}
 	case COMMAND_REMOVE_TEXTURE_DICTIONARY:
@@ -228,8 +240,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	case COMMAND_SCRIPT_NAME:
 	{
 		strncpy(str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-			str[i] = tolower(str[i]);
+		MakeLowerCase(str);
 		m_nIp += KEY_LENGTH_IN_SCRIPT;
 		strncpy(m_abScriptName, str, KEY_LENGTH_IN_SCRIPT);
 		return 0;
@@ -421,8 +432,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	case COMMAND_LOAD_MISSION_AUDIO:
 		strncpy(str, (char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-			str[i] = tolower(str[i]);
+		MakeLowerCase(str);
 		m_nIp += KEY_LENGTH_IN_SCRIPT;
 		DMAudio.PreloadMissionAudio(str);
 		return 0;

@@ -513,6 +513,7 @@ public:
 	void PlayProjectileSound(uint8 i, uint8 Vol);
 	void ProcessGarages();
 	void QueueGarageDoorSound(uint32 i, uint8 j, uint8 &iSound);
+	void QueueMovingGarageSound(uint32 i, uint8 &iSound);
 	void ProcessFireHydrant();
 
 	// bridge

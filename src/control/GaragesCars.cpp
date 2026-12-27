@@ -264,6 +264,18 @@ TakeCarForCraig(CGarage *garage)
 	}
 }
 
+static void
+CloseAndTakeCar(CGarage *garage)
+{
+	LowerDoor(garage);
+	if (garage->m_fDoorPos == 0.0f) {
+		garage->m_eGarageState = GS_FULLYCLOSED;
+		DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
+		TakeCarForCraig(garage);
+	}
+	garage->UpdateDoorsHeight();
+}
+
 void CGarage::UpdateGarageForCarList()
 {
 	switch (m_eGarageState) {
@@ -277,13 +289,7 @@ void CGarage::UpdateGarageForCarList()
 		CloseOnUndamagedTarget(this);
 		break;
 	case GS_CLOSING:
-		LowerDoor(this);
-		if (m_fDoorPos == 0.0f) {
-			m_eGarageState = GS_FULLYCLOSED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-			TakeCarForCraig(this);
-		}
-		UpdateDoorsHeight();
+		CloseAndTakeCar(this);
 		break;
 	case GS_FULLYCLOSED:
 		if (IsPlayerInCarAtDoor(this)) {

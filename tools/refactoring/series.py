@@ -27,6 +27,10 @@ function and, as its last step, one split (Recipe S), which moves out exactly th
 made and the static helpers that only they call. It is kept if the old file is higher than at the opening and the new
 file is not below the old one's score at the opening. Without the split it cannot be closed: `close --undo` takes it back.
 
+A series for a function or a smell may end in a split, too: `step.py --series ID --recipe S --function F --commit` as its last
+step, into one new .cpp file. The split moves helpers that the series has made, and static functions that these use. Then
+the series is kept if the old file is higher than at the opening, and the new file is not below that score. It may do without.
+
 close compares the file's score with the one at the opening. Higher: the series is kept.
 Otherwise every step is reverted, newest first, one revert commit each. Both are logged in
 docs/refactoring/series-log/<lane>.csv, by a commit that opens and one that closes.
@@ -114,12 +118,20 @@ def at(commit, file):
 
 
 def split_moves(row, base="HEAD", tip=None):
-    """Why this split does not move out exactly what the series has made, or None."""
+    """Why this split does not move out exactly what the series has made, or None. A series for a function or a smell
+    may leave some of it where it is, and the old file may go on using what has moved: splits.py checks the header."""
     file = files_of(row)[0]
     old, now = at(base, file), at(tip, file)
     started, before = ({f.name: f for f in cppscan.functions(t)} for t in (at(row["start"], file), old))
     made = set(before) - set(started)
     moved = set(before) - {f.name for f in cppscan.functions(now)}
+    if cases_of(row) is None:
+        if not made & moved:
+            return "the split moves no function that the series has made"
+        for n in sorted(moved - made):
+            if not before[n].text.startswith("static") or not any(re.search(r"\b%s\b" % re.escape(n), cppscan.blank(before[m].text)) for m in moved - {n}):
+                return "the split also moves %s, which no step of the series has made and none of the moved functions uses" % n
+        return None
     if made - moved:
         return "the split leaves %s in %s" % (", ".join(sorted(made - moved)), file)
     if not made:
@@ -153,12 +165,14 @@ def new_file(commit):
 
 
 def unfinished(row):
-    """Why a series for Recipe C cannot be closed yet, or None. Its commits are looked at again."""
+    """Why a series with a split cannot be closed yet, or None. Its commits are looked at again."""
     done = not_reverted(row, steps(row))
     kinds = [recipe_of(c) for c in done]
+    if cases_of(row) is None and (kinds.count("S") != 1 or kinds[0] != "S"):
+        return "%s may have one split (Recipe S), as its last step" % row["id"]
     if kinds.count("S") != 1 or kinds[0] != "S":
         return "%s needs exactly one split (Recipe S), as its last step" % row["id"]
-    if set(kinds[1:]) - {"C"}:
+    if cases_of(row) is not None and set(kinds[1:]) - {"C"}:
         return "%s holds a step that is not of Recipe C" % row["id"]
     if len(new_file(done[0])) != 1:
         return "the split of %s has to make one new .cpp file" % row["id"]
@@ -176,6 +190,12 @@ def cases_problem(row, function, files, recipe):
         if more:
             return "series %s is for %s only, not %s" % (row["id"], file, ", ".join(sorted(more)))
         return None if function == name else "series %s is for the cases of %s, not %s" % (row["id"], name, function)
+    return split_problem(row, files)
+
+
+def split_problem(row, files):
+    """Why a split may not be the last step of this series, or None"""
+    file = files_of(row)[0]
     new = [f for f in files if guard.git("cat-file", "-e", "HEAD:" + f) is None]
     if file not in files or len([f for f in new if f.endswith((".cpp", ".c"))]) != 1:
         return "the split of series %s takes %s apart into itself and one new .cpp file" % (row["id"], file)
@@ -265,6 +285,11 @@ def problem(series, function, files, rows=None, count=None, recipe=None):
         return None
     if row is None or row["id"] != series:
         return "series %s is not open%s" % (series, " (%s is)" % row["id"] if row else "")
+    ends = cases_of(row) is None and recipe is not None and not row["goal"].startswith("helper ")
+    if ends and split_step(row):
+        return "series %s has had its split: close it" % row["id"]
+    if ends and recipe == "S":
+        return "series %s has %d steps, the most allowed: close it" % (series, MAX_STEPS) if len(steps(row)) >= MAX_STEPS else split_problem(row, files)
     if cases_of(row) is None:
         more = beyond(row, files)
         if more:
@@ -321,17 +346,18 @@ def do_close(score, undo=False, others=()):
         raise SystemExit("no open series")
     done = steps(row)
     mine = files_of(row) + sorted(headers(row))
+    apart = cases_of(row) is not None or split_step(row) is not None  # into the old file and a new one
     if undo:
         kept = False
-    elif cases_of(row) is not None:
+    elif apart:
         why = unfinished(row)
         if why:
             raise SystemExit(why)
         (start,), (old, new) = scores_of(row["start_score"]), scores_of(in_words(score))
-        kept = old > start and new >= start
+        kept = old > start and new >= start and all(b >= a for a, b in others if None not in (a, b))
     else:
         kept = better(scores_of(row["start_score"]), scores_of(in_words(score))) and all(b >= a for a, b in others if None not in (a, b))
-    if cases_of(row) is not None:
+    if apart:
         mine += [n for c in done for n in (guard.git("diff", "--name-only", "--diff-filter=A", c + "^", c, "--", "src") or "").split()]
     end = guard.git("rev-parse", "HEAD").strip()[:10]
     lines = [] if kept else declared(row, [c for c in done if recipe_of(c) != "A"])
@@ -447,7 +473,7 @@ def main():
     if row is None:
         raise SystemExit("no open series")
     many = files_of(row)
-    if cases_of(row) is not None and split_step(row):
+    if split_step(row):
         many = many + new_file(split_step(row))
     row = do_close([score_of(f) for f in many] if len(many) > 1 else score_of(many[0]), a.undo, [] if a.undo or cases_of(row) is not None else scores_elsewhere(row))
     print("%(id)s %(result)s: %(steps)s steps, %(start_score)s -> %(end_score)s" % row)

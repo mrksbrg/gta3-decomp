@@ -5,6 +5,7 @@
 #include "Weather.h"
 #include "Collision.h"
 #include "SurfaceTable.h"
+#include "SurfaceTableRead.h"
 
 float CSurfaceTable::ms_aAdhesiveLimitTable[NUMADHESIVEGROUPS][NUMADHESIVEGROUPS];
 
@@ -38,13 +39,7 @@ CSurfaceTable::Initialise(Const char *filename)
 	line = (char*)work_buff;
 	for(lineno = 0; lineno < NUMADHESIVEGROUPS; lineno++){
 		// skip white space and comments
-		while(*line == ' ' || *line == '\t' || *line == '\n' || *line == '\r' || *line == ';'){
-			if(*line == ';'){
-				while(*line != '\n' && *line != '\r')
-					line++;
-			}else
-				line++;
-		}
+		SkipToNextSurface(line);
 
 		sscanf(line, "%s", surfname);
 		// skip what we just read
@@ -55,8 +50,7 @@ CSurfaceTable::Initialise(Const char *filename)
 			// skip white space
 			ReadLimit(adhesiveLimit, line);
 			// skip what we just read
-			while(!(*line == ' ' || *line == '\t' || *line == ',' || *line == '\n'))
-				line++;
+			SkipField(line);
 
 			ms_aAdhesiveLimitTable[lineno][fieldno] = adhesiveLimit;
 			ms_aAdhesiveLimitTable[fieldno][lineno] = adhesiveLimit;

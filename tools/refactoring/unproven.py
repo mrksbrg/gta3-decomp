@@ -26,6 +26,10 @@ A lane without the compiler commits "Evidence: identical code, pending", and may
 machine code, and the step passes everything above with nothing to read by eye, it stays as well: found() notes it in
 not-proven-found.csv, and it is on the list like the others.
 
+Code that the played build leaves out by an #if needs equal machine code (leftout.py). The steps that were accepted before that
+rule are in left-out-waits.csv until the owner has decided. In the list their `reach` says "not reachable by playing", or
+"partly" if they also change played lines that no run executes. The guide names them at its end, as nobody can play them.
+
 Only the owner turns the switch on or off. It counts where the steps are checked: a round refuses every such step while it is
 off on the shared branch, whatever the lane had.
 """
@@ -51,14 +55,16 @@ DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
 FOUND = os.path.join(DOCS, "not-proven-found.csv")  # commit,why: steps of which only a round could tell that nothing proves them
 REPLAYED = os.path.join(DOCS, "not-proven-replayed.csv")  # commit,date: steps that newer runs execute line by line, as replayed.py asks
-COLUMNS = "risk,commit,date,lane,recipe,file,functions,lines,without_a_run,why,read_by_eye,undo".split(",")
+COLUMNS = "risk,commit,date,lane,recipe,file,functions,lines,without_a_run,reach,why,read_by_eye,undo".split(",")
 MAIN = "origin/master"
+NOBODY = "not reachable by playing"
 ASKS = "logic.py cannot follow this step, or the order of two calls is not to be seen. Read old and new beside each other, then " \
        "give the reasoning in one line: --read-by-eye \"...\""
 
 
-def judge(files, base="HEAD", tip=None, recipe="E"):
-    """-> ([why the step is refused all the same], "why nothing proves it", [what a person has to read])"""
+def judge(files, base="HEAD", tip=None, recipe="E", later=False):
+    """-> ([why the step is refused all the same], "why nothing proves it", [what a person has to read]). `later`: another
+    computer compares the compiled code, also of the lines that an #if leaves out, so they are no reason here."""
     import drawn
     import identical
     import machine
@@ -74,6 +80,11 @@ def judge(files, base="HEAD", tip=None, recipe="E"):
     away = unplayed.of(files, base, tip)
     if away:
         return ["%s %s" % (f, unplayed.SAID) for f in away], "", []
+    import leftout
+    import unused
+    away = unused.of(files, base, tip) + ([] if later else leftout.of(files, base, tip))
+    if away:
+        return away, "", []
     if recipe == phrases.RECIPE:  # a check of its own, which needs no run: old and new called with everything they can get
         both = phrases.texts(files, base, tip)
         problems = phrases.check(both)
@@ -224,6 +235,17 @@ def risk(row):
     return min(int(row["without_a_run"]), 20) + (15 if row["read_by_eye"] else 0) + (5 if "weak-lines" in row["why"] else 0) + {"A": 10, "M": 10, "C": 3, "D": 3}.get(row["recipe"], 0)
 
 
+def reach_of(commit, files, bare):
+    """Can somebody who plays get to what a step changed? `bare`: the number of its lines without a run"""
+    import leftout
+    import replayed
+    import splits
+    if commit not in leftout.waiting():
+        return ""
+    out = sum(len(leftout.between(f, replayed.show(commit + "^", f), replayed.show(commit, f), leftout.of_file(f, splits.root(f, commit)))) for f in files if f.endswith((".cpp", ".h")))
+    return NOBODY if bare <= out else "partly " + NOBODY
+
+
 def row_of(commit, tip):
     text = guard.git("log", "-1", "--format=%cs%n%B", commit)
     files = guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src").split()
@@ -231,7 +253,7 @@ def row_of(commit, tip):
     bare = re.search(r"(\d+) of (\d+) lines executed by no", why)
     lines = re.search(r"\d+ of (\d+) lines", why)
     row = dict(commit=commit, date=text.split("\n")[0], lane=field("Lane: ", text), recipe=field("Recipe: ", text), file=" ".join(units),
-               functions=" ".join(functions_of(commit, files)), lines=lines.group(1) if lines else "", without_a_run=bare.group(1) if bare else "0",
+               functions=" ".join(functions_of(commit, files)), lines=lines.group(1) if lines else "", without_a_run=bare.group(1) if bare else "0", reach=reach_of(commit, files, int(bare.group(1)) if bare else 0),
                why=why, read_by_eye=field(READ, text), undo=undoing(commit, tip))
     return dict(row, risk=str(risk(row)))
 
@@ -267,7 +289,7 @@ def guide(rows, known):
     """The text for the one who plays: what to do in the game, the riskiest first"""
     by = collections.defaultdict(list)
     for r in rows:
-        for f in r["file"].split():
+        for f in r["file"].split() if r["reach"] != NOBODY else ():
             p = place(f, r["functions"], known)
             by[(p["place"], p["do"]) if p else ("Not on the list of places", "Look at the file's name, and add it to play-places.csv.")].append((f, r))
     out = ["# What to play by hand", "",
@@ -283,6 +305,12 @@ def guide(rows, known):
         out.append("")
     if not rows:
         out += ["Nothing at the moment.", ""]
+    import leftout
+    if leftout.waiting():
+        out += ["## Not reachable by playing", "",
+                "These steps change lines that the played build leaves out by an `#if`. Nothing you do in the game gets there, so there is nothing to try.",
+                "Those that are also named above change played lines, too. `left-out-waits.csv` says how they were compared.", ""]
+        out += ["- `%s`, %s: %s" % ("`, `".join(w["file"].split()), c[:10], w["compared"]) for c, w in leftout.waiting().items()] + [""]
     return "\n".join(out)
 
 

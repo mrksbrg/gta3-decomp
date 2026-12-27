@@ -1,3 +1,30 @@
+**Your new splits on campaign/mac-05 at b39dca1a7: 19 of 20 are right, go on in those files** (2026-12-27 11:55). Every line moved unchanged, and the compiled code of every function is the same on Windows, so none of them is "not proven". The games follow in round 37.
+
+- With helpers of a series: 567c2417e (`Script5Area.cpp`) and bbff370d6 (`CamDebug.cpp`).
+- By theme: 4ee5aac1e (`AudioLogicWorld.cpp`), 1cd1eff88 (`WaterLevel.cpp`), 177164382 (`CollisionTestLine.cpp`), 3295f9173 (`CollisionLine.cpp`), 3f9e26058 (`AudioCollisionSound.cpp`), 2b9325b69 (`AudioLogicScriptPlaces.cpp`), e720057ef (`Script5.cpp`), 6a491989c (`ControllerKeys.cpp`), 57deb91c3 (`ControllerText.cpp`), 29ea1fc16 (`AudioLogicMission.cpp`), 4b3826fe1 (`TrafficLights.cpp`), 06885e641 (`ControllerConfigConflicts.cpp`), 057c94fe2 (`ControllerButtons.cpp`), 778f8ba0a (`GameStart.cpp`), 9cb0138ff (`CarCtrlWeave.cpp`), eed7cdb72 (`CarCtrlSteer.cpp`) and b39dca1a7 (`Wanted.cpp`).
+- **Not right yet: 09dd61e24 (`ControllerConfig.cpp`).** The line `CControllerConfigManager ControlsManager;` moved to `ControllerSettingsFile.cpp`, but its constructor stayed. The variable is set up before `main`, and in another file than its constructor the order is no longer certain. Please undo this split and make it again with that line left in `ControllerConfig.cpp`, where it was. Tried here: then all 21 functions and 4 variables are the same. If you have not changed either file since, do it before anything else there.
+
+**The seven steps are undone,** with a56439d06 and 79c0bf939 of series mac-195; round 37 takes campaign/mac-05 at ec7870681. d471e2892, b2df932da and fe633c257 stay. `vol` in `AudioActive.cpp` stays, because other settings use it. (2026-12-27 08:55)
+
+**A series may end in a split of its helpers now** (2026-12-27 08:45, take the tools from campaign/win-01 again). For `CameraControl.cpp`: `series.py open --file src/core/CameraControl.cpp --function CCamera::CamControl`, one step for each helper, then `step.py --series <id> --recipe S --function CCamera::CamControl --commit` into one new .cpp file as the last step, then `series.py close`. It is kept if `CameraControl.cpp` is higher than at the opening and the new file is not below that score.
+
+**`distSquared` in `cAudioManager::ProcessOneShotScriptObject` may go,** as a Recipe E step of its own: `step.py` no longer asks for a better score there, and a Windows computer has to find the same machine code. **Leave `vol` in `AudioActive.cpp`:** the code without `EXTERNAL_3D_SOUND` still uses it, so the earlier note about it was wrong.
+
+**Take the tools from campaign/win-01 again** (2026-12-27 08:10): a step that changes a line which the played build leaves out by an `#if`, or takes it into another function, needs equal machine code now. `step.py` warns you on a Mac: make such a step only if you expect the same code on Windows, because a round undoes it otherwise. Leave the steps in `left-out-waits.csv` as they are; the owner decides about them.
+
+**More files are yours for now** (2026-12-27 07:20, `backlog.csv`), each with everything split off from it: `ScriptDebug.cpp`, `SceneEdit.cpp`, `Credits.cpp`, `ShadowsCast.cpp`, `AudioQueue.cpp`, `PolRadioChannel.cpp`, `PolRadioSuspect.cpp`, `MusicInGame.cpp`, `re3.cpp`, `GameStart.cpp`, `PlayerInfo.cpp`, `Wanted.cpp`, `TrafficLights.cpp`, `AnimViewer.cpp`, `MenuScreensCustom.cpp` and `ControllerConfig.cpp`. Lane lap1 keeps the rest of `MusicManager.cpp`, `Game.cpp` and `Shadows.cpp`. The biggest gains there: `ControllerText.cpp` 7.27, `ScriptDebug.cpp` 7.39, `AudioQueue.cpp` 7.43, `SceneEdit.cpp` 7.52, `ControllerKeys.cpp` 6.93. The biggest in your own files: `CarUpdate.cpp` 4.96, `CameraControl.cpp` 5.30, `AudioLogicScriptObject.cpp` 6.27, `events.cpp` 6.69, `AudioLogicWorld.cpp` 6.97. Don't wait for the answer about aadbea54e3.
+**The six drafts for `Script5Collective.cpp` are steps now:** branch campaign/mac-drafts-36 at 7e3584b7f, on top of 334649a3b, 4.47 to 4.99. They go into round 36; merge that branch before you change the file again. (2026-12-27 06:25)
+
+**No new step may change calls in `Script5Collective.cpp`** or another file that the played build leaves empty, without a proof for that file. Neither the games nor playing by hand get there. Round 35 refuses aadbea54e3 for that; leave it in place until its line here says what happens to it.
+
+**Please remove two unused variables,** which give new warnings on Windows: `vol` in `ProcessActiveQueues` (`AudioActive.cpp`) and `distSquared` in `AudioLogicScriptObject.cpp`, each only where nothing uses it any more.
+
+**`Script6.cpp`:** cases can move out now, although an `#if` begins in one of the two functions and ends in the other. Nothing has to be closed and reopened. The new function stands under the same `#if`s as the case: above both functions if the case stands under none, also for the first cases of `ProcessCommands1100To1199`. In a trial, the first case took the file from 4.26 to 3.21, so the series has to win that back: it ends higher than it began, or is undone.
+
+**Mixed compiler messages:** `machine.build()` now starts clang through `whole.py`, which writes what each compiler says in one piece. That was not tried with `make`, so look at the first build. `"whole_messages": false` in `build/refactoring-machine.json` switches it off.
+
+**Your five splits are right, go on in those files** (2026-12-27 06:05): 9e5718a10 (`CameraControl.cpp`), a975b36af (`CarUpdate.cpp`), 4230af39e (`Script4Commands900.cpp`), 1d2e89d12 (`ScriptCommands200.cpp`) and 6b668ab58 (`Script3Commands700.cpp`). Every line moved unchanged, and the compiled code of every function is the same on Windows. The games follow in round 36.
+
 **Leave `Garages.cpp` alone:** lane lap2 makes that series. The other parts of it (`GaragesDoors.cpp` and so on) stay yours. (2026-12-27 05:45)
 
 **The calls of the line and marker functions in `Debug.cpp` and `PathDisplay.cpp` are yours to change,** only the calls; lane lap2 leaves them alone.
@@ -119,6 +146,12 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-27 08:03 PLAYED, BUT NOT READY: campaign/mac-05 at 334649a3b with campaign/mac-drafts-36, merged with campaign/lap2-30 at d657bbd588 (together a7a67463f) passed 183 of 183, the merged src/ is tree 2b32fd09f7391fb948878087df5f8ebe9272dd0e. It holds aadbea54e3 and other steps that wait for the owner. Steps that campaign/mac-05 got after 334649a3b were not played
+- 2026-12-27 07:48 WAITS FOR THE OWNER, do not undo it yet: aadbea54e3f208ae26d51d66edd0e3429ecbbd81, refused: not proven: src/control/Script5Collective.cpp is empty in the played build: no game shows a mistake there
+- 2026-12-27 06:54 NOT READY: campaign/mac-05 at d6ffff3dfd48ed2de03a3e17cc64b35e90f130d4 passed 183 of 183, but holds aadbea54e3, which waits for the owner (the line below)
+- 2026-12-27 06:54 PLAYED, BUT NOT READY: campaign/mac-05 at d6ffff3dfd and campaign/lap2-29 at b621456e6b, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f952b6cb82a2440388bcae7a1868664d4f05153d
+- 2026-12-27 06:59 WAITS FOR THE OWNER: aadbea54e3f208ae26d51d66edd0e3429ecbbd81 is not proven, as src/control/Script5Collective.cpp is empty in the played build. Do not undo it yet, and do not open a pull request with it
+- 2026-12-27 06:59 KEEP: 66e232fee3f7c0b83f68c845e24845cc234afb78 (it was refused in this round because a warning about `fZ` was not on the list of checked variables. It is there now: `fZ` is always set when it is read, and runs execute all 24 changed or added lines)
 - 2026-12-27 05:42 PASSED: campaign/win-34 at 49aa58a93e and campaign/lap2-28 at 059f8d714d, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f3f016d4ac6669593567b91c5bc9445fdd885ede
 - 2026-12-27 01:55 PASSED: campaign/mac-05 at b3c0a70c89 and campaign/lap2-27 at 02993bcfe3, merged together with master d57cc003b7, 181 of 181, the merged src/ is tree 9f6a6e00ebc5964a6928976655e998b8461a20d3
 - 2026-12-26 19:36 PASSED: campaign/mac-05 at d4260dfec8 and campaign/lap2-25 at ad5f3fc364, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 41ffde2cf2d74f2a2bf9d1f37b5b8716337a8ee3. This replaces the lines of 19:29 and 19:02 below
@@ -1635,7 +1668,7 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `f49f1f1565edeb475b48897f51aa54ad056f2148` | refactor(CameraControl): simplify CCamera::CamControl | not identical, but StartArrestCam put back, with /Od /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/core/CameraControl.cpp: the same with 31 other settings of FIX_BUGS, FREE_CAM, GTA_PC_CONTROLS, GTA_SCENE_EDIT, PS2_CAM_TRANSITION | passed, if its replay does |
 | `ef1f47e6d165e3596e03accd6e4aedae7ceec8be` | refactor(AudioLogicWorld): simplify cAudioManager::ProcessGarages | not identical, but cAudioManager::QueueGarageDoorSound put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/audio/AudioLogicWorld.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
 | `8ab94448c9144df1308164a4b47e2cf2f822ec5f` | refactor(SampleManagerStart): simplify cSampleManager::Initialise | identical code | passed |
-| `867d3e5832472e0e3d0e15d544e2bc22b402d36f` | refactor(Script5Collective): simplify CTheScripts::AddPedsInVehicleToCollective | identical code | passed |
+| `867d3e5832472e0e3d0e15d544e2bc22b402d36f` | refactor(Script5Collective): simplify CTheScripts::AddPedsInVehicleToCollective | corrected 2026-12-27: not identical code; that was said because the played build leaves the file empty. With `GTA_SCRIPT_COLLECTIVE` the code is the same once the new function is put back. Waits for the owner (left-out-waits.csv) | passed |
 | `37e68a19d2559b28331d03c30f46c669a01ba660` | refactor(WaterLevelRender): simplify CWaterLevel::RenderWater | identical code | passed |
 | `8bda1742624584a76c059c19f1d3c710a90e872e` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots | identical code | passed |
 | `e9ba015874bac24513ecb47df211cd7449ba1d6b` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
@@ -1850,3 +1883,115 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `37f6e455d59b27772ae0d0e9dfb782154a314830` | refactor(CarCtrlPath): simplify PickRandomOpenNode | not identical, but runs execute all its 5 changed or added lines, and HasPickedOtherNode put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
 | `9ab2c855b1ae8f7c3582c473c286220037216d1c` | refactor(WaterLevel): simplify CWaterLevel::RenderWater | not identical, but runs execute all its 11 changed or added lines, and CWaterLevel::IsWaterInHugeSector put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/renderer/WaterLevelRender.cpp: the same with 1 other settings of MASTER | passed, if its replay does |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..49aa58a93e7f596b6a2d1e87562bf8b47b639ff1` | 388 commits | all 183 runs, merged with 059f8d714d | passed |
+| `18b403d09856faeaa38a72bb24b6127e5ecd2bd4` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e0d4ba6653a7c63d6392ba7c182f3a02004eec53` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `001228e76dfdf152823e63d20e599c9a1e7ea4e8` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a840279c6cd04f773d83ef768984a06a6ee08c8c` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e440adff8b0a759244413bb1563bf49a88666e2d` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | not identical, but CreatePedOfType put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/ScriptCommands200.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
+| `558fa7ef9f59aef7cbe0cecaf8bdf778e1efc544` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `0b5633d5dd429948f2bdaf1498be7489896d9cc0` | refactor(MBlur): simplify CMBlur::CreateImmediateModeData | not identical, but SetVertices put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/renderer/MBlur.cpp: the same with 1 other settings of GTA_PS2 | passed, if its replay does |
+| `2f1498d15b78a36e472cc902bce568f8110a52b9` | refactor(AudioActive): simplify cAudioManager::ProcessActiveQueues | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `490820cdb4e2f955158396949b087e127d389af4` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `acfb126be346dabeb63ab9a4909c672b49f0b3dc` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ad9cdd1402e94cf78e5f1b4588789cbaba06bf23` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `00cb9e38a48f707acbbfc115eecdbcdfa5d80858` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a6412c912e76b95324e88f917d01accdbec53180` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `7ec68162a6c0a73656d69bf961b1c6dc38676689` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `c6e9905cb1b24d9bc3d0353f8399bbd0dce36561` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e9325d1fc34a180e3d4d95a1a44ffe74244cd6c5` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3e2eff008f80fab3ea10e0338f593d3a7b692120` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `4d516c33216575ab31eb5c15472268b430cac0f3` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `af65072240a4a44128b095ee1bca32311f84f609` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `7cbc2f38f650e5b04c2067043407aed46ff4b6f7` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e2789b3205802a68d14a65831e41a9e18c1523b0` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f1e2d163340a2b80d66bfdf1f6857471bbb3c56f` | refactor(Script): simplify CRunningScript::ProcessCommands100To199 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `47038cdc25b0f6de8a886a64e4a506782ac06124` | refactor(Script): simplify CRunningScript::ProcessCommands0To99 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d14fe0a632a96c672e9a3f34ea89e4bdb04e1a6d` | refactor(Script): simplify CRunningScript::ProcessCommands0To99 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d3e522d7ef7c664e29c0b189c315a64391ff5141` | refactor(Script): simplify CRunningScript::ProcessCommands0To99 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `6075fd00566b14ff20cff04b14c86487225eb8a2` | refactor(Script): simplify CRunningScript::ProcessCommands0To99 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `bb813a6be4b847226f83ed3700befe94a3d03389` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `27e64bc42d3979aeb8595ad4ba2d9eab13bf984e` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3a7724e70728a3393916f5340685b4a030374283` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `fa00d3c8ae786454ac3f8efc484417a6f1f0b860` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9ae1f2fa5a9ad5cabb0fa3ae71659820c9d02649` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `cb3a6c128bf210caeefc0cb744a8920c74842389` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `391a15a74c25c04e1ce698eb9ce4d9b770b6d693` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5ce028da5bc65841c55cda23cb3525ff23c39426` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9bb8a926ec3c81b410d1335132994eac0be7a825` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `80897cb82a971f39c19ee8fe8268ef320c77a56b` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ca8c1e79df0767e3ade3889cab666b5414903761` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `687ac619f8c083a61b361d203623bf96f25c4fc5` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `23070e44a721fe42af63b6f32f9ac7bd638e51fd` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d5624bb7c53acac5ce3d0347ee079592c46b9846` | refactor(Script): simplify CRunningScript::ProcessCommands600To699 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `6717922c9236236c77ac70339bb4b56379092518` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `66d62ca58e988248bbd017e623d9a4d18b5e1d9e` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `799dc1bdd484631081a88fbfff5bd643fe6720c2` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3a31278114d14d9a7a0b548daea4efd707ac02a1` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `bf9c0bd682593fffcb43c7ae770302317275b6c9` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8aa8ea964f5d9a5c702072c1e4755d12f27450e0` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `07f0d208682c23983c4c22036a1461e08db82a55` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `af1f75dcfc87cecf8acaa7fd22642c43ae602112` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d737d18377f960f2c250792b45a2accb8f822eba` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ba6b923a07f191fd8e3de3d118e3ba1d2f028635` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `908b06b9b2e424f0e888638593033d7834ff5309` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `66ae64fefef51bea9a7a64aa779cfa0da761464f` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `c95eb1b9c30bdd0e7a8b123d6b2a2b8f3c4f7c0c` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `2d91e6f0525832c9fd0d8d3eaf422070d8f5424b` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `db23a7025fb4ec8060d5373aa454b2a871c9a003` | refactor(Automobile): simplify CAutomobile::ProcessControl | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `bf02351d5861040ba1283265c45e7c8d82fa98a1` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `35eaf13a19d93484b56285230fa81d0d9b66f0c6` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `50ffbd4c78ec3d88b72db10664a9d4a91b96ca5d` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `e4d09ea1e3ffffd7ff57a96c9a65efe811c14d92` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots | identical code | passed |
+| `fc44582215570460c8a0401e6be0693895e7377a` | refactor(AudioLogicPed): simplify cAudioManager::ProcessPedOneShots | identical code | passed |
+| `a2d8b92caf80eb2d8d8e662bc33c56228349c02c` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | identical code | passed |
+| `9168ffb34329b935d3ef8cb334f25b5975ae460c` | refactor(AudioLogicMission): simplify cAudioManager::ProcessMissionAudio | identical code | passed |
+| `df8c38869bc8846bcb7b50331048faee3f0a05c7` | refactor(ScriptCommands100): split src/control/ScriptCommands100Long.cpp off | identical code | passed |
+| `d553f1039eff18f0728fd5b6f96b55913f91fdb2` | refactor(ScriptCommands0): split src/control/ScriptCommands0Long.cpp off | identical code | passed |
+| `e1ead5573747439ecd7121716f6ce0693c60796f` | refactor(Script3Commands600): split src/control/Script3Commands600Long.cpp off | identical code | passed |
+| `27f409995b0646374e1c3031871255fc8eb6c77b` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | identical code | passed |
+| `1c6b496328ff5cfe748edd46befdce3fb98f80ce` | refactor(Script): simplify CRunningScript::ProcessCommands300To399 | identical code | passed |
+| `685bf5e9180b418f0d49170068ceac6a9a36eb19` | refactor(Script2): split src/control/Script2Long.cpp off | identical code | passed |
+| `389a882d4282b0c65a82c10404b07175cd8b5016` | refactor(MessageInsert): simplify IsStringToken | identical code | passed |
+| `66e232fee3f7c0b83f68c845e24845cc234afb78` | refactor(WaterLevel): simplify CWaterLevel::RenderSmallSectors | text and compiled code | passed: runs execute all its 24 changed or added lines |
+| `aadbea54e3f208ae26d51d66edd0e3429ecbbd81` | refactor(Script): simplify CTheScripts::HighlightImportantArea | text and compiled code | refused: not proven: src/control/Script5Collective.cpp is empty in the played build: no game shows a mistake there |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..d6ffff3dfd48ed2de03a3e17cc64b35e90f130d4` | 690 commits | all 183 runs, merged with b621456e6b; s81_seed1 differed once: state otherwise at frame 1 (shadows); again 0 of 20, base 0 of 20 | passed |
+| `94950eaf2d207865315014a9c971f9f9d0ea6e3e` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `70cce63b732c5e4ca7e67c8e3ddd07ec29f82f44` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a3f97abfaac62210abd3be9bf54cce0678ad14f0` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d56ff1877a024b4c6af0469b666080f471b09f3d` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ede06f0ce2d3dc862f5e3e215c5eedec6296ebdf` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9c47eebf4a95491ebd086ea758cc8615800c24da` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `902dd6b3a851c150e9ebda96e33925ef4d3debe7` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `2663a7b2b13b79ba78f3bcb586b35f99e5025445` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e02d4418fdfaa2dcb80c15fcc2c01fb990fe4ceb` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `39719015cbe44c7f0bbc32987593c22e523e625c` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `457b0e3f1556882accbaac6fe3724c4b32db707e` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `50960f933e34fb0c3a0d6dc52d01abe699a393ca` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f3fafda4a4751ba4bd5506def6fd8051872646b0` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5f6f6f8327c11516e21ae71445ee2ad616e26854` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a1e965829d5831fd43b6e9dacdd32d01d1f23652` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8282ec771b29ec83dcd0339456571a3803c877d6` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `6bebbf54a74a30bf8594e807dd9e7d06d9032a86` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3de561a4bba9b8b64de24b315f58a4c2022d9e9f` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a362eeb344da8e240da90fb83da40a44d0bd57c9` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d894805935d7242b4d34ed1476f063dd4f06a6b0` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `4a9b25a185c90e10bdbce7b449c32dd2055e141c` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `0561c7a0b9deefe3832a723c2220d85b7b9d4f31` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `c41558f1dcb1561cba0558a864aedb85bcdedf88` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a2d7dfffa56370add4867c927e92610492147540` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `7fd7fd4c4837d3eaafc1b44511d43fdd37cecadd` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `2272b59aeea08ecda25cca73536da4319bc30f82` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `d70d9dacd7233060924c8a9fbfde0d3b7d408830` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `189cad0424952a7546277ac420c2385ff262cb69` | refactor(Script): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `4230af39e36de0b084b89f487e36e34132206cf7` | refactor(Script4Commands900): split src/control/Script4Commands900Long.cpp off | identical code | passed |
+| `9e5718a10060bde2296ab4f359f03cf5916d4d61` | refactor(CameraControl): split src/core/CameraControlHelpers.cpp, src/core/CameraControlHelpers.h off | identical code | passed |
+| `73b196b973a08e265fd15404e264693a8e4e3c30` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `8f7f66f4046de2aa9f08cce4d96500dd4091f313` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `c0c8dddcbf97980d928e918c362053bedbb59f21` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `0f7d120b6207f7bd30cd1f021ac39ae53d53a287` | refactor(Script): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `1d2e89d12e87d88e7b7d81f1785a857472e760d5` | refactor(ScriptCommands200): split src/control/ScriptCommands200Long.cpp off | identical code | passed |
+| `37a85be0050605f845a97d08c6a08b9604c7af25` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `dbfa7e2f2e3822f5fc59de101eff15b3c294b695` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `131bf8a4cf00bb5bea52a3c995b44e23057f6906` | refactor(Script): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `6b668ab58669441600e68e8fae975bd2e613d811` | refactor(Script3Commands700): split src/control/Script3Commands700Long.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..a7a67463fa7cb40e338ec93510064ad0b3e96700` | 979 commits | all 183 runs, merged with master only | passed |

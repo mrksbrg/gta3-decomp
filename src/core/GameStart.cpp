@@ -233,6 +233,122 @@ InitAnimationsAndCars(void)
 	POP_MEMID();
 }
 
+#if GTA_VERSION > GTA3_PS2_160
+static void
+InitPlayers(void)
+{
+	for (int i = 0; i < NUMPLAYERS; i++)
+		CWorld::Players[i].Clear();
+	CWorld::Players[0].LoadPlayerSkin();
+	TestModelIndices();
+}
+#endif
+
+static void
+InitScene(void)
+{
+	LoadingScreen("Loading the Game", "Load scene", nil);
+	CModelInfo::RemoveColModelsFromOtherLevels(CGame::currLevel);
+	CCollision::ms_collisionInMemory = CGame::currLevel;
+	for (int i = 0; i < MAX_PADS; i++)
+		CPad::GetPad(i)->Clear(true);
+}
+
+static void
+InitZonesAndMessages(void)
+{
+	CTheZones::Init();
+	CUserDisplay::Init();
+	CMessages::Init();
+#if GTA_VERSION > GTA3_PS2_160
+	CMessages::ClearAllMessagesDisplayedByGame();
+#endif
+	CRecordDataForGame::Init();
+	CRestart::Initialise();
+}
+
+#if GTA_VERSION > GTA3_PS2_160
+static void
+LoadLevels(const char *datFile)
+{
+	// probably moved before LoadLevel for multiplayer maps?
+	CPickups::Init();
+	CTheCarGenerators::Init();
+
+	CdStreamAddImage("MODELS\\GTA3.IMG");
+
+	CFileLoader::LoadLevel("DATA\\DEFAULT.DAT");
+	CFileLoader::LoadLevel(datFile);
+}
+#endif
+
+static void
+InitPedsAndEvents(void)
+{
+	CPed::Initialise();
+	CRouteNode::Initialise();
+	CEventList::Initialise();
+#ifdef SCREEN_DROPLETS
+	ScreenDroplets::Initialise();
+#endif
+}
+
+static void
+LoadGenericAndParticleTextures(void)
+{
+	InitGenericTextures();
+
+#ifdef EXTENDED_PIPELINES
+	// for generic fallback
+	CustomPipes::SetTxdFindCallback();
+#endif
+
+	LoadParticleTextures();
+	LoadingScreen("Loading the Game", "Setup game variables", nil);
+}
+
+#ifndef GTA_PS2
+static void
+LoadGameIni(void)
+{
+#ifdef PED_CAR_DENSITY_SLIDERS
+	// Load density values from gta3.ini only if our re3.ini have them 1.f
+	if (CIniFile::PedNumberMultiplier == 1.f && CIniFile::CarNumberMultiplier == 1.f)
+#endif
+		CIniFile::LoadIniFile();
+}
+#endif
+
+static void
+SetUpPathsAndPlayers(void)
+{
+	LoadingScreen("Loading the Game", "Setup paths", GetRandomSplashScreen());
+	ThePaths.PreparePathData();
+#if GTA_VERSION > GTA3_PS2_160
+	InitPlayers();
+#endif
+}
+
+#if GTA_VERSION > GTA3_PS2_160
+static void
+PrepareLoading(const char *datFile)
+{
+	ResetLoadingScreenBar();
+	strcpy(CGame::aDatFile, datFile);
+	CPools::Initialise();	// done in CWorld on PS2
+}
+#endif
+
+static void
+InitMoversAndStats(void)
+{
+	CHeli::InitHelis();
+	CCranes::InitCranes();
+	CMovingThings::Init();
+	CDarkel::Init();
+	CStats::Init();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -248,31 +364,17 @@ bool CGame::Initialise(const char* datFile)
 #endif
 
 #if GTA_VERSION > GTA3_PS2_160
-	ResetLoadingScreenBar();
-	strcpy(aDatFile, datFile);
-	CPools::Initialise();	// done in CWorld on PS2
+	PrepareLoading(datFile);
 #endif
 
 #ifndef GTA_PS2
-#ifdef PED_CAR_DENSITY_SLIDERS
-	// Load density values from gta3.ini only if our re3.ini have them 1.f
-	if (CIniFile::PedNumberMultiplier == 1.f && CIniFile::CarNumberMultiplier == 1.f)
-#endif
-		CIniFile::LoadIniFile();
+	LoadGameIni();
 #endif
 
 	currLevel = LEVEL_INDUSTRIAL;
 
 	PUSH_MEMID(MEMID_TEXTURES);
-	InitGenericTextures();
-
-#ifdef EXTENDED_PIPELINES
-	// for generic fallback
-	CustomPipes::SetTxdFindCallback();
-#endif
-
-	LoadParticleTextures();
-	LoadingScreen("Loading the Game", "Setup game variables", nil);
+	LoadGenericAndParticleTextures();
 	POP_MEMID();
 
 #ifdef GTA_PS2
@@ -283,14 +385,7 @@ bool CGame::Initialise(const char* datFile)
 #ifdef PS2_MENU	// TODO: is this the right define?
 	TheText.Load();
 #endif
-	CTheZones::Init();
-	CUserDisplay::Init();
-	CMessages::Init();
-#if GTA_VERSION > GTA3_PS2_160
-	CMessages::ClearAllMessagesDisplayedByGame();
-#endif
-	CRecordDataForGame::Init();
-	CRestart::Initialise();
+	InitZonesAndMessages();
 
 	PUSH_MEMID(MEMID_WORLD);
 	CWorld::Initialise();
@@ -321,14 +416,7 @@ bool CGame::Initialise(const char* datFile)
 	CModelInfo::Initialise();
 
 #if GTA_VERSION > GTA3_PS2_160
-	// probably moved before LoadLevel for multiplayer maps?
-	CPickups::Init();
-	CTheCarGenerators::Init();
-
-	CdStreamAddImage("MODELS\\GTA3.IMG");
-
-	CFileLoader::LoadLevel("DATA\\DEFAULT.DAT");
-	CFileLoader::LoadLevel(datFile);
+	LoadLevels(datFile);
 #else
 	CPedStats::Initialise();	// InitialiseOnceAfterRW
 
@@ -341,14 +429,7 @@ bool CGame::Initialise(const char* datFile)
 #if GTA_VERSION <= GTA3_PS2_160
 	TestModelIndices();
 #endif
-	LoadingScreen("Loading the Game", "Setup paths", GetRandomSplashScreen());
-	ThePaths.PreparePathData();
-#if GTA_VERSION > GTA3_PS2_160
-	for (int i = 0; i < NUMPLAYERS; i++)
-		CWorld::Players[i].Clear();
-	CWorld::Players[0].LoadPlayerSkin();
-	TestModelIndices();
-#endif
+	SetUpPathsAndPlayers();
 
 	LoadingScreen("Loading the Game", "Setup water", nil);
 	CWaterLevel::Initialise("DATA\\WATER.DAT");
@@ -367,12 +448,7 @@ bool CGame::Initialise(const char* datFile)
 
 	LoadAnimations();
 
-	CPed::Initialise();
-	CRouteNode::Initialise();
-	CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-	ScreenDroplets::Initialise();
-#endif
+	InitPedsAndEvents();
 	InitRadarWeaponsAndPopulation();
 #if GTA_VERSION <= GTA3_PS2_160
 	for (int i = 0; i < NUMPLAYERS; i++)
@@ -395,11 +471,7 @@ bool CGame::Initialise(const char* datFile)
 #if GTA_VERSION <= GTA3_PS2_160
 	CTheCarGenerators::Init();
 #endif
-	CHeli::InitHelis();
-	CCranes::InitCranes();
-	CMovingThings::Init();
-	CDarkel::Init();
-	CStats::Init();
+	InitMoversAndStats();
 #if GTA_VERSION <= GTA3_PS2_160
 	CPickups::Init();
 #endif
@@ -441,11 +513,7 @@ bool CGame::Initialise(const char* datFile)
 		TheCamera.Process();
 	}
 
-	LoadingScreen("Loading the Game", "Load scene", nil);
-	CModelInfo::RemoveColModelsFromOtherLevels(currLevel);
-	CCollision::ms_collisionInMemory = currLevel;
-	for (int i = 0; i < MAX_PADS; i++)
-		CPad::GetPad(i)->Clear(true);
+	InitScene();
 	return true;
 }
 
@@ -504,309 +572,3 @@ bool CGame::ShutDown(void)
 	return true;
 }
 
-static void
-ClearPlayers()
-{
-	for (int i = 0; i < NUMPLAYERS; i++)
-		CWorld::Players[i].Clear();
-}
-
-static void
-InitScriptObjects()
-{
-	CTimer::Initialise();
-	CClock::Initialise(1000);
-	CTheCarGenerators::Init();
-	CHeli::InitHelis();
-	CMovingThings::Init();
-	CDarkel::Init();
-	CStats::Init();
-	CPickups::Init();
-	CPacManPickups::Init();
-	CGarages::Init();
-}
-
-static void
-StartScript()
-{
-	CCranes::InitCranes();
-	CTheScripts::StartTestScript();
-	CTheScripts::Process();
-	TheCamera.Process();
-	CTrain::InitTrains();
-	CPlane::InitPlanes();
-}
-
-void CGame::ReInitGameObjectVariables(void)
-{
-	CGameLogic::InitAtStartOfGame();
-#ifdef PS2_MENU
-	if ( !TheMemoryCard.m_bWantToLoad )
-#endif
-	{
-		TheCamera.Init();
-		TheCamera.SetRwCamera(Scene.camera);
-	}
-	CDebug::DebugInitTextBuffer();
-	CWeather::Init();
-	CUserDisplay::Init();
-	CMessages::Init();
-	CRestart::Initialise();
-	CWorld::bDoingCarCollisions = false;
-	CHud::ReInitialise();
-	CRadar::Initialise();
-#if GTA_VERSION <= GTA3_PS2_160
-	gStartX = -180.0f;
-	gStartY = 180.0f;
-	gStartZ = 14.0f;
-#endif
-	CCarCtrl::ReInit();
-	CTimeCycle::Initialise();
-	CDraw::SetFOV(120.0f);
-	CDraw::ms_fLODDistance = 500.0f;
-	CStreaming::RequestBigBuildings(LEVEL_GENERIC);
-	CStreaming::LoadAllRequestedModels(false);
-	CPed::Initialise();
-	CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-	ScreenDroplets::Initialise();
-#endif
-	CWeapon::InitialiseWeapons();
-	CPopulation::Initialise();
-	
-	ClearPlayers();
-	
-	CWorld::PlayerInFocus = 0;
-#if GTA_VERSION <= GTA3_PS2_160
-	CWeaponEffects::Init();
-	CSkidmarks::Init();
-#endif
-	CAntennas::Init();
-	CGlass::Init();
-	gPhoneInfo.Initialise();
-
-	PUSH_MEMID(MEMID_SCRIPT);
-	CTheScripts::Init();
-	CGangs::Initialise();
-	POP_MEMID();
-
-	InitScriptObjects();
-#if GTA_VERSION <= GTA3_PS2_160
-	CClouds::Init();
-	CRemote::Init();
-#endif
-	CSpecialFX::Init();
-	CWaterCannons::Init();
-	CParticle::ReloadConfig();
-	CCullZones::ResolveVisibilities();
-
-#ifdef PS2_MENU
-	if ( !TheMemoryCard.m_bWantToLoad )
-#else
-	if ( !FrontEndMenuManager.m_bWantToLoad )
-#endif
-	{
-		StartScript();
-	}
-	
-	for (int32 i = 0; i < MAX_PADS; i++)
-		CPad::GetPad(i)->Clear(true);
-}
-
-void CGame::ReloadIPLs(void)
-{
-	CTimer::Stop();
-	CWorld::RemoveStaticObjects();
-	ThePaths.Init();
-	CCullZones::Init();
-	CFileLoader::ReloadPaths("GTA3.IDE");
-	CFileLoader::LoadScene("INDUST.IPL");
-	CFileLoader::LoadScene("COMMER.IPL");
-	CFileLoader::LoadScene("SUBURBAN.IPL");
-	CFileLoader::LoadScene("CULL.IPL");
-	ThePaths.PreparePathData();
-	CTrafficLights::ScanForLightsOnMap();
-	CRoadBlocks::Init();
-	CCranes::InitCranes();
-	CGarages::Init();
-	CWorld::RepositionCertainDynamicObjects();
-	CCullZones::ResolveVisibilities();
-	CRenderer::SortBIGBuildings();
-	CTimer::Update();
-}
-
-void CGame::ShutDownForRestart(void)
-{
-	CReplay::FinishPlayback();
-	CReplay::EmptyReplayBuffer();
-	DMAudio.DestroyAllGameCreatedEntities();
-	
-	for (int i = 0; i < NUMPLAYERS; i++)
-		CWorld::Players[i].Clear();
-
-	CGarages::SetAllDoorsBackToOriginalHeight();
-	CTheScripts::UndoBuildingSwaps();
-	CTheScripts::UndoEntityInvisibilitySettings();
-	CWorld::ClearForRestart();
-	CTimer::Shutdown();
-	CStreaming::FlushRequestList();
-	CStreaming::DeleteAllRwObjects();
-	CStreaming::RemoveAllUnusedModels();
-	CStreaming::ms_disableStreaming = false;
-	CRadar::RemoveRadarSections();
-	FrontEndMenuManager.UnloadTextures();
-	CParticleObject::RemoveAllParticleObjects();
-#if GTA_VERSION >= GTA3_PS2_160
-	CPedType::Shutdown();
-	CSpecialFX::Shutdown();
-#endif
-	TidyUpMemory(true, false);
-}
-
-void CGame::InitialiseWhenRestarting(void)
-{
-	CRect rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-	CRGBA color(255, 255, 255, 255);
-	
-	CTimer::Initialise();
-	CSprite2d::SetRecipNearClip();
-
-#ifdef PS2_MENU
-	if ( TheMemoryCard.b_FoundRecentSavedGameWantToLoad == true || TheMemoryCard.m_bWantToLoad == false )
-	{
-		if ( TheMemoryCard.m_bWantToLoad == true )
-			MessageScreen("MCLOAD");  // Loading Data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
-		else
-			MessageScreen("RESTART"); // Starting new game
-	}
-#endif
-	
-#ifdef PS2_MENU
-	TheMemoryCard.b_FoundRecentSavedGameWantToLoad = false;
-#else
-	b_FoundRecentSavedGameWantToLoad = false;
-#endif
-	
-	TheCamera.Init();
-	
-#ifdef PS2_MENU
-	if ( TheMemoryCard.m_bWantToLoad == true )
-	{
-		TheMemoryCard.RestoreForStartLoad();
-		CStreaming::LoadScene(TheCamera.GetPosition());
-	}
-#else
-	if ( FrontEndMenuManager.m_bWantToLoad == true )
-	{
-		RestoreForStartLoad();
-		CStreaming::LoadScene(TheCamera.GetPosition());
-	}
-#endif
-	
-	ReInitGameObjectVariables();
-	
-#ifdef PS2_MENU
-	if ( TheMemoryCard.m_bWantToLoad == true )
-	{
-		if ( TheMemoryCard.LoadSavedGame() == CMemoryCard::RES_SUCCESS )
-		{
-			for ( int32 i = 0; i < 35; i++ )
-			{
-				MessageScreen("FESZ_LS"); // Load Successful.
-			}
-			
-			DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
-			CTrain::InitTrains();
-			CPlane::InitPlanes();
-		}
-		else
-		{
-			for ( int32 i = 0; i < 50; i++ )
-			{				
-				DoRWStuffStartOfFrame(50, 50, 50, 0, 0, 0, 255);
-				
-				CSprite2d::InitPerFrame();
-				CFont::InitPerFrame();
-				DefinedState();
-				
-				CSprite2d *splash = LoadSplash(NULL);
-				splash->Draw(rect, color, color, color, color);		
-#ifdef FIX_BUGS
-				splash->DrawRect(CRect(SCREEN_SCALE_X(20.0f), SCREEN_SCALE_Y(110.0f), SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_Y(300.0f)), CRGBA(50, 50, 50, 192));
-#else
-				splash->DrawRect(CRect(20.0f, 110.0f, SCREEN_WIDTH-20.0f, 300.0f), CRGBA(50, 50, 50, 192));
-#endif
-
-				CFont::SetBackgroundOff();
-#ifdef ASPECT_RATIO_SCALE
-				CFont::SetWrapx(SCREEN_SCALE_FROM_RIGHT(160.0f)); // because SCREEN_SCALE_FROM_RIGHT(x) != SCREEN_SCALE_X(640-x)
-#else
-				CFont::SetWrapx(SCREEN_SCALE_X(480.0f));
-#endif
-				CFont::SetScale(SCREEN_SCALE_X(1.0f), SCREEN_SCALE_Y(1.0f));
-				CFont::SetCentreOn();
-				CFont::SetCentreSize(SCREEN_SCALE_X(480.0f));
-				CFont::SetJustifyOff();
-				CFont::SetColor(CRGBA(255, 255, 255, 255));
-				CFont::SetBackGroundOnlyTextOff();
-				CFont::SetDropColor(CRGBA(32, 32, 32, 255));
-				CFont::SetDropShadowPosition(3);
-				CFont::SetPropOn();
-#ifdef FIX_BUGS
-				CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(130.0f), TheText.Get("MC_LDFL")); // Load Failed!
-				CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(170.0f), TheText.Get("FES_NOC")); // No Memory Card (PS2) in MEMORY CARD slot 1.
-				CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(240.0f), TheText.Get("MC_NWRE")); // Now Restarting Game.
-#else
-				CFont::PrintString(SCREEN_WIDTH/2, 130.0f, TheText.Get("MC_LDFL")); // Load Failed!
-				CFont::PrintString(SCREEN_WIDTH/2, 170.0f, TheText.Get("FES_NOC")); // No Memory Card (PS2) in MEMORY CARD slot 1.
-				CFont::PrintString(SCREEN_WIDTH/2, 240.0f, TheText.Get("MC_NWRE")); // Now Restarting Game.
-#endif
-				CFont::DrawFonts();
-				
-				DoRWStuffEndOfFrame();
-			}
-			
-			ShutDownForRestart();
-			CTimer::Stop();
-			CTimer::Initialise();
-			TheMemoryCard.m_bWantToLoad = false;
-			ReInitGameObjectVariables();
-			currLevel = LEVEL_INDUSTRIAL;
-			CCollision::SortOutCollisionAfterLoad();
-			
-			FrontEndMenuManager.SetSoundLevelsForMusicMenu();
-			FrontEndMenuManager.InitialiseMenuContentsAfterLoadingGame();
-		}
-	}
-#else
-	if ( FrontEndMenuManager.m_bWantToLoad == true )
-	{
-		if ( GenericLoad() == true )
-		{
-			DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
-			CTrain::InitTrains();
-			CPlane::InitPlanes();
-		}
-		else
-		{
-			for ( int32 i = 0; i < 50; i++ )
-			{
-				HandleExit();
-				FrontEndMenuManager.MessageScreen("FED_LFL"); // Loading save game has failed. The game will restart now. 
-			}
-			
-			ShutDownForRestart();
-			CTimer::Stop();
-			CTimer::Initialise();
-			FrontEndMenuManager.m_bWantToLoad = false;
-			ReInitGameObjectVariables();
-			currLevel = LEVEL_INDUSTRIAL;
-			CCollision::SortOutCollisionAfterLoad();
-		}
-	}
-#endif
-	
-	CTimer::Update();
-	
-	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-}

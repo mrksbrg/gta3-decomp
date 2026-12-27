@@ -6,6 +6,7 @@ that opens a window, and nothing outside a temporary folder is written.
 """
 
 import collections
+import glob
 import json
 import os
 import re
@@ -1293,6 +1294,63 @@ class SeriesOfCases(unittest.TestCase):
             series.do_close([9.0, 9.0])
 
 
+class SeriesThatEndsInASplit(SeriesOfCases):
+    """A series for a function: its helpers move to a new file at the end, or stay."""
+    def setUp(self):
+        super().setUp()
+        series.do_close(0, undo=True)
+        self.sid = series.do_open(self.FILE, "function CPed::Order", 5.48)["id"]
+        self.start = open(os.path.join(self.dir, self.FILE)).read()
+
+    def case(self):
+        self.put(self.FILE, self.first)
+        self.assertIsNone(self.ask("E"))
+        self.commit("E")
+
+    def test_kept(self):
+        self.case()
+        self.split()
+        self.assertIn("has had its split", self.ask("E", [self.FILE]))
+        row = series.do_close([5.88, 9.1])
+        self.assertEqual((row["result"], row["steps"], row["end_score"]), ("kept", "2", "5.88 9.1"))
+
+    def test_undone_with_its_split(self):
+        for score in ([5.48, 9.1], [5.3, 9.1], [5.88, 5.4]):
+            self.case()
+            self.split()
+            self.assertEqual(series.do_close(score)["result"], "undone", score)
+            self.assertEqual(open(os.path.join(self.dir, self.FILE)).read(), self.start)
+            self.assertFalse(os.path.exists(os.path.join(self.dir, self.NEW)))
+            self.sid = series.do_open(self.FILE, "function CPed::Order", 5.48)["id"]
+
+    def test_without_the_split(self):
+        self.case()
+        self.assertEqual(series.do_close(5.5)["result"], "kept")
+
+    def test_the_split_moves_other_functions(self):
+        self.put(self.FILE, self.after)
+        self.put(self.NEW, self.out)
+        self.assertIn("moves no function that the series has made", self.ask("S"))
+        self.put(self.FILE, self.start)
+        os.remove(os.path.join(self.dir, self.NEW))
+        self.case()
+        self.put(self.NEW, self.out)
+        self.put(self.FILE, self.after.replace(self.F % ("Stay", "Two();"), ""))
+        self.assertIn("moves CPed::Stay", self.ask("S"))
+        self.put(self.FILE, self.after.replace(self.S % "Two", ""))
+        self.assertIn("moves Two", self.ask("S"))
+        self.put(self.FILE, self.after)
+        self.assertIn("one new .cpp", self.ask("S", [self.FILE, self.NEW, "src/peds/Third.cpp"]))
+
+    def test_steps_that_do_not_belong(self):
+        self.case()
+        self.split()
+        self.put(self.FILE, self.after + "// x\n")
+        self.commit("E")
+        with self.assertRaisesRegex(SystemExit, "as its last step"):
+            series.do_close([9.0, 9.0])
+
+
 class SeriesWithMember(unittest.TestCase):
     """A class is declared in a header with another name than the file of the series."""
 
@@ -1403,6 +1461,15 @@ class BacklogSplits(unittest.TestCase):
             rows = backlog.with_splits([t] + own)
         self.assertEqual([(r["task"], r["owner"], r["loc"]) for r in rows],
                          [("G005", "lap2", str(4000 - loc)), ("G005a", "mac", str(loc))])
+
+    def test_more_split_files_than_letters(self):
+        t = {"task": "G005", "file": "a.cpp", "owner": "lap2", "phase": "2", "baseline": "1.00", "loc": "4000", "line_coverage": "0.7"}
+        real = sorted(os.path.relpath(f, machine.REPO).replace("\\", "/") for f in glob.glob(os.path.join(machine.REPO, "src", "core", "*.cpp")))[:30]
+        with mock.patch.object(splits, "load", lambda tip=None: {f: {"original": "a.cpp"} for f in real}):
+            rows = backlog.with_splits([t])
+            again = backlog.with_splits([t, dict(t, task="G005ab", file=real[27], owner="mac")])
+        self.assertEqual(["G005", "G005a", "G005z", "G005aa", "G005ad"], [rows[k]["task"] for k in (0, 1, 26, 27, 30)])
+        self.assertEqual({r["file"]: r["owner"] for r in again}[real[27]], "mac")
 
 
 class Plan(unittest.TestCase):
@@ -2739,8 +2806,7 @@ class MovedWarnings(unittest.TestCase):
 
     def test_the_line_of_a_warning(self):
         said = "  F:\\x\\src\\core\\re3.cpp(12,3): warning C4267: 'x' [F:\\x\\build\\re3.vcxproj]\n"
-        done = mock.MagicMock(returncode=0, stdout=said * 2)
-        with mock.patch.object(machine.subprocess, "run", return_value=done), mock.patch.object(machine.os.path, "exists", lambda p: True):
+        with mock.patch.object(machine, "said_by", lambda cmd, cwd: (0, (said * 2).splitlines())), mock.patch.object(machine.os.path, "exists", lambda p: True):
             self.assertEqual(machine.build("x")[2], ["src/core/re3.cpp C4267: 'x'"])
         self.assertEqual(machine.SAID, [("src/core/re3.cpp C4267: 'x'", 12)])
 
@@ -5734,6 +5800,62 @@ class NeverTogether(unittest.TestCase):
             self.assertIn("tEntry is declared in", self.go(**kw) or "", why)
 
 
+class CasesBesideAnIfOfTwoFunctions(unittest.TestCase):
+    """Recipe C where an #if begins in one function and ends in the next one, as in Script6.cpp"""
+    OLD = "int8 CScript::Go(int32 command)\n{\n\tswitch(command){\n\tcase RED:\n\t\tpCar->Paint(1);\n\t\treturn 0;\n\tcase BLUE:\n\t\tpCar->Paint(2);\n\t\treturn 0;\n" \
+          "#if VERSION > 2\n\tcase LATE:\n\t\tpCar->Paint(5);\n\t\treturn 0;\n\tdefault: Stop();\n\t}\n\treturn -1;\n}\n\n" \
+          "int8 CScript::GoOn(int32 command)\n{\n\tswitch(command){\n#endif\n\tcase GREEN:\n\t\tpCar->Paint(3);\n\t\treturn 0;\n\tdefault: Stop();\n\t}\n\treturn -1;\n}\n"
+
+    def go(self, colour, before, number, old=None):
+        import cases
+        old, name = old or self.OLD, "Paint" + colour.title()
+        lines = "\t\tpCar->Paint(%d);\n\t\treturn 0;\n" % number
+        new = old.replace("\tcase %s:\n%s" % (colour, lines), "\tcase %s:\n\t\treturn %s();\n" % (colour, name))
+        self.assertNotEqual(old, new)
+        helper = "int8 CScript::%s(void)\n{\n%s}\n\n" % (name, lines.replace("\t\t", "\t"))
+        return cases.look(old, new.replace(before, helper + before, 1), "CScript::" + name)
+
+    def test_it(self):
+        first, second = "int8 CScript::Go(int32", "int8 CScript::GoOn("
+        self.assertEqual(self.go("BLUE", first, 2), "case BLUE :")
+        self.assertEqual(self.go("GREEN", first, 3), "#endif case GREEN :", "above both: with VERSION 1 they are one function")
+        self.assertEqual(self.go("LATE", second, 5), "case LATE :")
+
+    def test_the_new_function_stands_under_the_same_ifs(self):
+        import cases
+        for colour, before, number in (("GREEN", "int8 CScript::GoOn(", 3), ("BLUE", "int8 CScript::GoOn(", 2), ("LATE", "int8 CScript::Go(int32", 5)):
+            with self.assertRaisesRegex(cases.Refused, "under the same #ifs"):
+                self.go(colour, before, number)
+
+    def test_never_with_an_else(self):
+        import cases
+        old = self.OLD.replace("#if VERSION > 2\n\tcase LATE", "#if VERSION < 1\n\tcase SOON: return 0;\n#else\n\tcase LATE")
+        with self.assertRaisesRegex(cases.Refused, "with an #else"):
+            self.go("BLUE", "int8 CScript::Go(int32", 2, old)
+
+
+class WholeMessages(unittest.TestCase):
+    """What several compilers say at the same time is not mixed (whole.py)."""
+    SLOW = "import sys, time\nfor w in ['src/%s.cpp:1:', ' warning:', ' unused', '\\n'] * 40:\n    sys.stderr.write(w.replace('%s', sys.argv[1])); sys.stderr.flush(); time.sleep(0.001)\nsys.exit(int(sys.argv[2]))\n"
+    MAKE = "import subprocess, sys\nps = [subprocess.Popen(sys.argv[1:] + [str(i), '0']) for i in range(6)]\nsys.exit(max(p.wait() for p in ps))\n"
+
+    def test_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            slow, make = os.path.join(d, "slow.py"), os.path.join(d, "make.py")
+            for path, text in ((slow, self.SLOW), (make, self.MAKE)):
+                with open(path, "w") as f:
+                    f.write(text)
+            whole = os.path.join(os.path.dirname(os.path.abspath(machine.__file__)), "whole.py")
+            code, lines = machine.said_by([sys.executable, make, sys.executable, whole, sys.executable, slow], d)
+            self.assertEqual((code, len(lines)), (0, 240))
+            self.assertEqual(set(lines), {"src/%d.cpp:1: warning: unused" % i for i in range(6)})
+            self.assertEqual(machine.said_by([sys.executable, whole, sys.executable, slow, "7", "3"], d)[0], 3)
+
+    def test_make_starts_the_compilers_through_it(self):
+        for v in machine.in_one_piece():
+            self.assertRegex(v, r'^(CC|CXX)=".*" ".*whole\.py" clang(\+\+)?$')
+
+
 class UnsetInAHeader(unittest.TestCase):
     """2026-12-26: ModelIndices.h does not compile without common.h, and that stopped a round."""
     def test_it(self):
@@ -6579,6 +6701,14 @@ CPed::Strike(CVector &node)
         import unset
         with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender"}):
             self.assertFalse(self.go(self.step()))
+
+    def test_a_member_function_in_another_file(self):
+        """Another lane has split the file, and this copy does not know that yet."""
+        import unset
+        row = lambda name: {"file": "src/a.cpp", "function": name}  # noqa: E731
+        self.assertTrue(unset.about(row("CScript::Go"), "src/aLong.cpp"))
+        self.assertTrue(unset.about(row("Go"), "src/a.cpp"))
+        self.assertFalse(unset.about(row("Go"), "src/b.cpp"), "a namesake")
 
     def test_the_list(self):
         """Each entry still stands: a person read the lines that this version has."""

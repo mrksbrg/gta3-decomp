@@ -59,6 +59,14 @@ IsGettingInOrOutOfCar(CPed *ped)
 }
 
 static void
+StandStillForTaxi(CPed *ped)
+{
+	ped->m_nWaitTimer = 0;
+	ped->SetIdle();
+	ped->SetMoveState(PEDMOVE_STILL);
+}
+
+static void
 PrepareForObjective(CPed *ped, eObjective newObj)
 {
 	switch (newObj) {
@@ -66,9 +74,7 @@ PrepareForObjective(CPed *ped, eObjective newObj)
 			ped->m_prevObjective = OBJECTIVE_NONE;
 			break;
 		case OBJECTIVE_HAIL_TAXI:
-			ped->m_nWaitTimer = 0;
-			ped->SetIdle();
-			ped->SetMoveState(PEDMOVE_STILL);
+			StandStillForTaxi(ped);
 			break;
 		default:
 			break;
@@ -102,6 +108,12 @@ DropObjective(CPed *ped)
 	ped->m_prevObjective = OBJECTIVE_NONE;
 }
 
+static bool
+IsNewObjective(CPed *ped, eObjective newObj)
+{
+	return ped->m_prevObjective != newObj || ped->m_prevObjective == OBJECTIVE_NONE;
+}
+
 void
 CPed::SetObjective(eObjective newObj)
 {
@@ -110,7 +122,7 @@ CPed::SetObjective(eObjective newObj)
 
 	if (newObj == OBJECTIVE_NONE) {
 		DropObjective(this);
-	} else if (m_prevObjective != newObj || m_prevObjective == OBJECTIVE_NONE) {
+	} else if (IsNewObjective(this, newObj)) {
 		SetObjectiveTimer(0);
 
 		if (m_objective == newObj)
@@ -142,6 +154,12 @@ IsAlreadyGoingTo(CPed *ped, const CVector &dest, float safeDist)
 }
 
 static bool
+IsAlreadyGuarding(CPed *ped, const CVector &dest, float safeDist)
+{
+	return ped->m_vecSeekPosEx == dest && ped->m_distanceToCountSeekDoneEx == safeDist;
+}
+
+static bool
 GoesThereAtThatDistance(CPed *ped, eObjective newObj, const CVector &dest, float safeDist)
 {
 	if (ped->m_objective == newObj) {
@@ -149,11 +167,27 @@ GoesThereAtThatDistance(CPed *ped, eObjective newObj, const CVector &dest, float
 			if (IsAlreadyGoingTo(ped, dest, safeDist))
 				return true;
 		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
-			if (ped->m_vecSeekPosEx == dest && ped->m_distanceToCountSeekDoneEx == safeDist)
+			if (IsAlreadyGuarding(ped, dest, safeDist))
 				return true;
 		}
 	}
 	return false;
+}
+
+static void
+GuardSpotFrom(CPed *ped, const CVector &dest, float safeDist)
+{
+	ped->m_vecSeekPosEx = dest;
+	ped->m_distanceToCountSeekDoneEx = safeDist;
+}
+
+static void
+SeekPoint(CPed *ped, const CVector &dest)
+{
+	ped->m_pNextPathNode = nil;
+	ped->m_nextRoutePointPos = dest;
+	ped->m_vecSeekPos = ped->m_nextRoutePointPos;
+	ped->bUsePedNodeSeek = true;
 }
 
 void
@@ -176,13 +210,9 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	ReplaceSimpleObjective(this, newObj);
 	
 	if (newObj == OBJECTIVE_GUARD_SPOT) {
-		m_vecSeekPosEx = dest;
-		m_distanceToCountSeekDoneEx = safeDist;
+		GuardSpotFrom(this, dest, safeDist);
 	} else if (LeadsToArea(newObj)) {
-		m_pNextPathNode = nil;
-		m_nextRoutePointPos = dest;
-		m_vecSeekPos = m_nextRoutePointPos;
-		bUsePedNodeSeek = true;
+		SeekPoint(this, dest);
 	}
 }
 
@@ -239,6 +269,12 @@ StartObjectiveNowOrLater(CPed *ped, eObjective newObj)
 	} else {
 		ChangeObjective(ped, newObj);
 	}
+}
+
+static bool
+IsAtNextRoutePoint(CPed *ped)
+{
+	return sq(ped->m_distanceToCountSeekDone) > (ped->m_nextRoutePointPos - ped->GetPosition()).MagnitudeSqr2D();
 }
 
 static void
@@ -316,13 +352,13 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 		case OBJECTIVE_GOTO_AREA_ON_FOOT:
 			bIsRunning = false;
 			SeekArea(this, dest);
-			if (sq(m_distanceToCountSeekDone) > (m_nextRoutePointPos - GetPosition()).MagnitudeSqr2D())
+			if (IsAtNextRoutePoint(this))
 				return;
 			break;
 		case OBJECTIVE_RUN_TO_AREA:
 			bIsRunning = true;
 			SeekArea(this, dest);
-			if (sq(m_distanceToCountSeekDone) > (m_nextRoutePointPos - GetPosition()).MagnitudeSqr2D())
+			if (IsAtNextRoutePoint(this))
 				return;
 			break;
 		default: break;

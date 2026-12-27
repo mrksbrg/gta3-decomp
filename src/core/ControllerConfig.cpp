@@ -87,6 +87,14 @@ int MapIdToButtonId(int mapId) {
 }
 #endif
 
+#ifdef __DINPUT_INCLUDED__
+static bool
+IsJoyButtonJustDown(CControllerConfigManager *self, int32 i)
+{
+	return self->m_NewState.rgbButtons[i] & 0x80 && !(self->m_OldState.rgbButtons[i] & 0x80);
+}
+#endif
+
 int32 CControllerConfigManager::GetJoyButtonJustDown()
 {
 #ifdef __DINPUT_INCLUDED__
@@ -96,7 +104,7 @@ int32 CControllerConfigManager::GetJoyButtonJustDown()
 	for (int32 i = 0; i < JOY_BUTTONS; i++)
 #endif
 	{
-		if (m_NewState.rgbButtons[i] & 0x80 && !(m_OldState.rgbButtons[i] & 0x80))
+		if (IsJoyButtonJustDown(this, i))
 			return i + 1;
 	}
 #elif defined RW_GL3
@@ -113,90 +121,6 @@ int32 CControllerConfigManager::GetJoyButtonJustDown()
 	}
 #endif
 	return 0;
-}
-
-void CControllerConfigManager::SaveSettings(int32 file)
-{
-	if (file)
-	{
-		for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
-		{
-			for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
-			{
-				CFileMgr::Write(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(tControllerConfigBind));
-			}
-		}
-	}
-}
-
-void CControllerConfigManager::LoadSettings(int32 file)
-{
-	bool bValid = true;
-
-#ifdef BIND_VEHICLE_FIREWEAPON
-	bool skipVehicleFireWeapon = false;
-#endif
-
-	if (file)
-	{
-		char buff[29];
-		CFileMgr::Read(file, buff, sizeof(buff));
-
-		if (!strncmp(buff, TopLineEmptyFile, sizeof(TopLineEmptyFile)-1))
-			bValid = false;
-		else {
-			CFileMgr::Seek(file, 0, 0);
-			
-#ifdef BIND_VEHICLE_FIREWEAPON
-			// HACK!
-			// All of this is hacky as fuck.
-			// We are checking the file size to read the .set file correctly.
-			// But because .set file is opened in text mode we have to read
-			// the WHOLE file to get the size we should be working with.
-			// Joy, ain't it?
-			char tempBuf[0x1000];
-			size_t fileSize = 0, blockSize;
-			do
-			{
-				blockSize = CFileMgr::Read(file, tempBuf, sizeof(tempBuf));
-				fileSize += blockSize;
-			} while (blockSize == sizeof(tempBuf));
-
-			CFileMgr::Seek(file, 0, 0);
-
-			if (fileSize == 0x671)
-				skipVehicleFireWeapon = true;
-#endif
-		}
-	}
-
-	if (bValid)
-	{
-		ControlsManager.MakeControllerActionsBlank();
-
-#ifdef BIND_VEHICLE_FIREWEAPON
-		// Set the default settings of VEHICLE_FIREWEAPON
-		if (skipVehicleFireWeapon) {
-			SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsPADINS, KEYBOARD);
-			SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsLCTRL, OPTIONAL_EXTRA);
-			if (m_bMouseAssociated)
-				SetMouseButtonAssociatedWithAction(VEHICLE_FIREWEAPON, 1);
-		}
-#endif
-
-		for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
-		{
-			for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
-			{
-#ifdef BIND_VEHICLE_FIREWEAPON
-				// Skip file read
-				if (skipVehicleFireWeapon && j == VEHICLE_FIREWEAPON)
-					continue;
-#endif
-				CFileMgr::Read(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(tControllerConfigBind));
-			}
-		}
-	}
 }
 
 #ifdef LOAD_INI_SETTINGS

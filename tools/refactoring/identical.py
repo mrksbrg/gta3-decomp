@@ -204,6 +204,7 @@ def preprocess(cc, root, rel, source=None, played=False):
     with open(out, "rb") as f:
         text = f.read()
     os.remove(out)
+    text = re.sub(rb"(?m)^[ \t]+(?=#line \d)", b"", text)  # so it is written for an #include that is moved in
     return without_root(text, root)
 
 

@@ -66,18 +66,30 @@ IsMissionCarDelivered(CGarage *garage)
 }
 
 static void
+CloseWithTargetCar(CGarage *garage)
+{
+	HoldPlayer();
+	garage->m_eGarageState = GS_CLOSING;
+	garage->m_bClosingWithoutTargetCar = false;
+}
+
+static void
+CloseWithoutTargetCar(CGarage *garage)
+{
+	garage->m_eGarageState = GS_CLOSING;
+	garage->m_bClosingWithoutTargetCar = true;
+}
+
+static void
 CloseMissionGarage(CGarage *garage)
 {
 	if (IsPlayerFarFromMissionGarage(garage)) {
 		if ((CTimer::GetFrameCounter() & 0x1F) == 0 && !garage->IsAnyOtherCarTouchingGarage(nil)) {
-			garage->m_eGarageState = GS_CLOSING;
-			garage->m_bClosingWithoutTargetCar = true;
+			CloseWithoutTargetCar(garage);
 		}
 	}
 	else if (IsMissionCarDelivered(garage)) {
-		HoldPlayer();
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = false;
+		CloseWithTargetCar(garage);
 	}
 }
 
@@ -138,18 +150,21 @@ void CGarage::UpdateMissionGarage()
 	}
 }
 
+static bool
+IsPlayerParkedInKeptCar(CGarage *garage)
+{
+	return garage->m_pTarget && garage->m_pTarget == FindPlayerVehicle() && garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyCarBlockingDoor();
+}
+
 static void
 CloseRoundKeptCar(CGarage *garage)
 {
 	if (IsPlayerFarFromMissionGarage(garage) &&
 		!garage->IsAnyOtherCarTouchingGarage(nil)) {
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = true;
+		CloseWithoutTargetCar(garage);
 	}
-	else if (garage->m_pTarget && garage->m_pTarget == FindPlayerVehicle() && garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyCarBlockingDoor()) {
-		HoldPlayer();
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = false;
+	else if (IsPlayerParkedInKeptCar(garage)) {
+		CloseWithTargetCar(garage);
 	}
 }
 
@@ -181,6 +196,23 @@ IsTargetBroughtBack(CGarage *garage, float distance)
 		) < SQR(distance);
 }
 
+static void
+CloseKeepingGarage(CGarage *garage)
+{
+	LowerDoor(garage);
+	if (garage->m_fDoorPos == 0.0f) {
+		FinishKeepingCar(garage);
+	}
+	garage->UpdateDoorsHeight();
+}
+
+static void
+OpenAgainInTime(CGarage *garage)
+{
+	if (garage->m_eGarageType == GARAGE_MISSION_KEEPCAR && CTimer::GetTimeInMilliseconds() > garage->m_nTimeToStartAction)
+		garage->m_eGarageState = GS_OPENING;
+}
+
 void CGarage::UpdateGarageThatKeepsCar()
 {
 	switch (m_eGarageState) {
@@ -188,11 +220,7 @@ void CGarage::UpdateGarageThatKeepsCar()
 		CloseRoundKeptCar(this);
 		break;
 	case GS_CLOSING:
-		LowerDoor(this);
-		if (m_fDoorPos == 0.0f) {
-			FinishKeepingCar(this);
-		}
-		UpdateDoorsHeight();
+		CloseKeepingGarage(this);
 		break;
 	case GS_FULLYCLOSED:
 		if (IsTargetBroughtBack(this, DISTANCE_TO_ACTIVATE_KEEPCAR_GARAGE))
@@ -202,8 +230,7 @@ void CGarage::UpdateGarageThatKeepsCar()
 		RaiseDoor(this);
 		break;
 	case GS_CLOSEDCONTAINSCAR:
-		if (m_eGarageType == GARAGE_MISSION_KEEPCAR && CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction)
-			m_eGarageState = GS_OPENING;
+		OpenAgainInTime(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
 	//case GS_AFTERDROPOFF:
@@ -223,8 +250,7 @@ CloseBehindMissionCar(CGarage *garage)
 {
 	if (IsPlayerFarFromMissionGarage(garage)) {
 		if (IsMissionCarGone(garage)) {
-			garage->m_eGarageState = GS_CLOSING;
-			garage->m_bClosingWithoutTargetCar = true;
+			CloseWithoutTargetCar(garage);
 		}
 	}
 }

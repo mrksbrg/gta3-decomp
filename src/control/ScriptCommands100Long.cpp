@@ -65,60 +65,9 @@ FindVehicleOfPed(CPed *ped)
 	return vehicle;
 }
 
-int8 CRunningScript::SetCarCoordinates()
+static void
+ChooseModelOfSpecialPed(void)
 {
-	CollectParameters(&m_nIp, 4);
-	CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(car);
-	CVector pos = *(CVector*)&ScriptParams[1];
-	PutOnGroundIfNoHeight(pos);
-	pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
-	car->SetIsStatic(false);
-	/* Again weird usage of virtual functions. */
-	if (car->IsBoat()) {
-		car->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, car);
-	}
-	else {
-		car->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, car);
-		/* May the following be inlined CCarCtrl function? */
-		switch (car->AutoPilot.m_nCarMission) {
-		case MISSION_CRUISE:
-			CCarCtrl::JoinCarWithRoadSystem(car);
-			break;
-		case MISSION_RAMPLAYER_FARAWAY:
-		case MISSION_RAMPLAYER_CLOSE:
-		case MISSION_BLOCKPLAYER_FARAWAY:
-		case MISSION_BLOCKPLAYER_CLOSE:
-		case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, FindPlayerCoors(), false);
-			break;
-		case MISSION_GOTOCOORDS:
-		case MISSION_GOTOCOORDS_STRAIGHT:
-			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
-			break;
-		case MISSION_GOTOCOORDS_ACCURATE:
-		case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
-			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
-			break;
-		case MISSION_RAMCAR_FARAWAY:
-		case MISSION_RAMCAR_CLOSE:
-		case MISSION_BLOCKCAR_FARAWAY:
-		case MISSION_BLOCKCAR_CLOSE:
-		case MISSION_BLOCKCAR_HANDBRAKESTOP:
-			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
-			break;
-		default:
-			break;
-		}
-	}
-	return 0;
-}
-
-int8 CRunningScript::CreateChar()
-{
-	CollectParameters(&m_nIp, 5);
 	switch (ScriptParams[1]) {
 	case MI_COP:
 		if (ScriptParams[0] == PEDTYPE_COP)
@@ -147,6 +96,69 @@ int8 CRunningScript::CreateChar()
 	default:
 		break;
 	}
+}
+
+static void
+JoinRoadsForMission(CVehicle *car)
+{
+	switch (car->AutoPilot.m_nCarMission) {
+	case MISSION_CRUISE:
+		CCarCtrl::JoinCarWithRoadSystem(car);
+		break;
+	case MISSION_RAMPLAYER_FARAWAY:
+	case MISSION_RAMPLAYER_CLOSE:
+	case MISSION_BLOCKPLAYER_FARAWAY:
+	case MISSION_BLOCKPLAYER_CLOSE:
+	case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, FindPlayerCoors(), false);
+		break;
+	case MISSION_GOTOCOORDS:
+	case MISSION_GOTOCOORDS_STRAIGHT:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
+		break;
+	case MISSION_GOTOCOORDS_ACCURATE:
+	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
+		break;
+	case MISSION_RAMCAR_FARAWAY:
+	case MISSION_RAMCAR_CLOSE:
+	case MISSION_BLOCKCAR_FARAWAY:
+	case MISSION_BLOCKCAR_CLOSE:
+	case MISSION_BLOCKCAR_HANDBRAKESTOP:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
+		break;
+	default:
+		break;
+	}
+}
+
+int8 CRunningScript::SetCarCoordinates()
+{
+	CollectParameters(&m_nIp, 4);
+	CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(car);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
+	car->SetIsStatic(false);
+	/* Again weird usage of virtual functions. */
+	if (car->IsBoat()) {
+		car->Teleport(pos);
+		CTheScripts::ClearSpaceForMissionEntity(pos, car);
+	}
+	else {
+		car->Teleport(pos);
+		CTheScripts::ClearSpaceForMissionEntity(pos, car);
+		/* May the following be inlined CCarCtrl function? */
+		JoinRoadsForMission(car);
+	}
+	return 0;
+}
+
+int8 CRunningScript::CreateChar()
+{
+	CollectParameters(&m_nIp, 5);
+	ChooseModelOfSpecialPed();
 	CPed* ped;
 	if (ScriptParams[0] == PEDTYPE_COP)
 		ped = new CCopPed((eCopType)ScriptParams[1]);

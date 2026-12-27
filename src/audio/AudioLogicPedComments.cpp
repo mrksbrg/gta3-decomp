@@ -9,6 +9,7 @@
 #include "Ped.h"
 #include "World.h"
 #include "sampman.h"
+#include "PedCommentQueue.h"
 
 extern uint32 gNextCryTime;
 
@@ -442,22 +443,9 @@ cPedComments::Process()
 	}
 
 	// Switch queue
-	if (m_nActiveQueue == 0) {
-		queue = 0;
-		m_nActiveQueue = 1;
-	} else {
-		queue = 1;
-		m_nActiveQueue = 0;
-	}
-	for (uint8 i = 0; i < m_nPedCommentCount[queue]; i++) {
-		if (m_aPedCommentQueue[queue][m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout > 0) {
-			m_aPedCommentQueue[queue][m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout--;
-			Add(&m_aPedCommentQueue[queue][m_aPedCommentOrderList[queue][i]]);
-		}
-	}
+	SwitchCommentQueue(this, queue);
+	KeepWaitingComments(this, queue);
 
 	// clear queue
-	for (uint8 i = 0; i < NUM_PED_COMMENTS_SLOTS; i++)
-		m_aPedCommentOrderList[queue][i] = NUM_PED_COMMENTS_SLOTS;
-	m_nPedCommentCount[queue] = 0;
+	ClearCommentQueue(this, queue);
 }

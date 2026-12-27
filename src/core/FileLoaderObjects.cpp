@@ -427,6 +427,8 @@ char *OptimizedNames[] = {
 	"treeshads05",
 	""
 };
+
+
 // not from mobile
 static bool
 MatchModelName(char *name, char **list)
@@ -444,138 +446,6 @@ MatchModelName(char *name, char **list)
 	return false;
 }
 #endif
-
-#define isLine3(l, a, b, c) ((l[0] == a) && (l[1] == b) && (l[2] == c))
-#define isLine4(l, a, b, c, d) ((l[0] == a) && (l[1] == b) && (l[2] == c) && (l[3] == d))
-
-static bool
-IsLineSkipped(const char *line)
-{
-	return *line == '\0' || *line == '#';
-}
-
-static void
-SetupBigBuildings()
-{
-	int id;
-
-	for(id = 0; id < MODELINFOSIZE; id++){
-		CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(id);
-		if(mi && mi->IsSimple())
-			mi->SetupBigBuilding();
-	}
-}
-
-static void
-FindPathType(const char *pathTypeStr, int &pathType)
-{
-	if(strcmp(pathTypeStr, "ped") == 0)
-		pathType = 1;
-	else if(strcmp(pathTypeStr, "car") == 0)
-		pathType = 0;
-}
-
-static void
-LoadPathNode(const char *line, int id, int pathType, int &pathIndex)
-{
-	if(pathType == 1)
-		CFileLoader::LoadPedPathNode(line, id, pathIndex);
-	else if(pathType == 0)
-		CFileLoader::LoadCarPathNode(line, id, pathIndex);
-	pathIndex++;
-	if(pathIndex == 12)
-		pathIndex = -1;
-}
-
-enum {
-	NONE,
-	OBJS,
-	MLO,
-	TOBJ,
-	HIER,
-	CARS,
-	PEDS,
-	PATH,
-	TWODFX
-};
-
-static void
-FindSection(const char *line, int &section)
-{
-	if(isLine4(line, 'o','b','j','s')) section = OBJS;
-	else if(isLine4(line, 't','o','b','j')) section = TOBJ;
-	else if(isLine4(line, 'h','i','e','r')) section = HIER;
-	else if(isLine4(line, 'c','a','r','s')) section = CARS;
-	else if(isLine4(line, 'p','e','d','s')) section = PEDS;
-	else if(isLine4(line, 'p','a','t','h')) section = PATH;
-	else if(isLine4(line, '2','d','f','x')) section = TWODFX;
-}
-
-void
-CFileLoader::LoadObjectTypes(const char *filename)
-{
-	char *line;
-	int fd;
-	int section;
-	int pathIndex;
-	char pathTypeStr[20];
-	int id, pathType;
-	int mlo;
-
-	section = NONE;
-	pathIndex = -1;
-	mlo = 0;
-	debug("Loading object types from %s...\n", filename);
-
-	fd = CFileMgr::OpenFile(filename, "rb");
-	for(line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)){
-		if(IsLineSkipped(line))
-			continue;
-
-		if(section == NONE){
-			FindSection(line, section);
-		}else if(isLine3(line, 'e','n','d')){
-			section = section == MLO ? OBJS : NONE;
-		}else switch(section){
-		case OBJS:
-			if(isLine3(line, 's','t','a'))
-				mlo = LoadMLO(line);
-			else
-				LoadObject(line);
-			break;
-		case MLO:
-			LoadMLOInstance(mlo, line);
-			break;
-		case TOBJ:
-			LoadTimeObject(line);
-			break;
-		case HIER:
-			LoadClumpObject(line);
-			break;
-		case CARS:
-			LoadVehicleObject(line);
-			break;
-		case PEDS:
-			LoadPedObject(line);
-			break;
-		case PATH:
-			if(pathIndex == -1){
-				id = LoadPathHeader(line, pathTypeStr);
-				FindPathType(pathTypeStr, pathType);
-				pathIndex = 0;
-			}else{
-				LoadPathNode(line, id, pathType, pathIndex);
-			}
-			break;
-		case TWODFX:
-			Load2dEffect(line);
-			break;
-		}
-	}
-	CFileMgr::CloseFile(fd);
-
-	SetupBigBuildings();
-}
 
 void
 SetModelInfoFlags(CSimpleModelInfo *mi, uint32 flags)

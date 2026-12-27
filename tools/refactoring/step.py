@@ -70,6 +70,7 @@ import drawn  # noqa: E402
 import everyswitch  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
+import leftout  # noqa: E402
 import machine  # noqa: E402
 import members  # noqa: E402
 import order  # noqa: E402
@@ -86,6 +87,7 @@ import splits  # noqa: E402
 import tested  # noqa: E402
 import unplayed  # noqa: E402
 import unproven  # noqa: E402
+import unused  # noqa: E402
 import wrapped  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
 
@@ -289,6 +291,10 @@ def main():
             say("calls", "ok, %s: every fault in its changed calls was noticed" % u[1])
         unready = [u[:2] + (u[2] + "; " + reasons[u] if reasons.get(u) else u[2],) for u in unready if reasons.get(u, "") is not None]
     lines_ok, unread = None, []  # does "replayed lines" hold? Looked up once, when needed
+    empty = unused.of(files) if a.recipe == "E" else []
+    if empty:  # nothing but the same compiled code counts for it, and the score may stay as it is
+        say("unused", "ok, " + "; ".join(empty))
+        unready, low, may_be_unproven, lines_ok = unready or [(files[0], a.function, "a variable that nothing uses goes")], [], False, False
 
     def by_lines():
         nonlocal lines_ok, unread, found
@@ -350,8 +356,8 @@ def main():
     old = [(b, n) for b, n in scores.values() if b is not None and n is not None]
     up = any(n > b for b, n in old) and not any(n < b for b, n in old)
     say("score", ("UP " if up else "judged with series %s: " % a.series if a.series
-                  else "no change, which is enough here " if block and not any(n < b for b, n in old) else "FAIL (not better: revert, rule 2, or open a series) ") + text)
-    if not up and not a.series and not (block and not any(n < b for b, n in old)):
+                  else "no change, which is enough here " if (block or empty) and not any(n < b for b, n in old) else "FAIL (not better: revert, rule 2, or open a series) ") + text)
+    if not up and not a.series and not ((block or empty) and not any(n < b for b, n in old)):
         return 1
 
     try:
@@ -497,7 +503,11 @@ def main():
             return 1
 
     if loose:
-        no, why, unclear = unproven.judge(files, recipe=a.recipe)
+        away = leftout.of(files) if identical.PENDING in evidence else []
+        if away:
+            say("left out", "WARNING: only if a Windows computer finds the same machine code may this step stay, also with the #ifs the other way. "
+                            "If it doesn't, the round undoes it: %s" % "; ".join(away[:3]))
+        no, why, unclear = unproven.judge(files, recipe=a.recipe, later=bool(away))
         if no:
             say("proof", "FAIL: no kind of evidence, and it may not go without one either")
             print("\n".join("  " + x for x in no[:10]))
