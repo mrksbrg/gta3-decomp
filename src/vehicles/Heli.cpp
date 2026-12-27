@@ -704,15 +704,21 @@ HoverOrChase(CHeli *heli, float fTargetDist)
 }
 
 static void
+MoveRightUntilWall(CHeli *heli, bool force, CVector2D &vTargetDist, CVector2D &targetSpeed)
+{
+	if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() + 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
+		MoveRight(heli, vTargetDist, targetSpeed);
+	}else{
+		heli->m_bTestRight = false;
+		ChangeTargetOffset(heli);
+	}
+}
+
+static void
 MoveAroundWalls(CHeli *heli, bool force, CVector2D &vTargetDist, CVector2D &targetSpeed)
 {
 	if(heli->m_bTestRight){
-		if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() + 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
-			MoveRight(heli, vTargetDist, targetSpeed);
-		}else{
-			heli->m_bTestRight = false;
-			ChangeTargetOffset(heli);
-		}
+		MoveRightUntilWall(heli, force, vTargetDist, targetSpeed);
 	}else{
 		if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() - 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
 			MoveLeft(heli, vTargetDist, targetSpeed);
