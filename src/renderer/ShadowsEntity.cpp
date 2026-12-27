@@ -139,8 +139,7 @@ IsPedOutsideVehicle(CPed *pPed)
 }
 
 void
-CShadows::StoreShadowForPed(CPed *pPed, float fDisplacementX, float fDisplacementY,
-							float fFrontX, float fFrontY, float fSideX, float fSideY)
+CShadows::StoreShadowForPed(CPed *pPed, const CShadowDisplacement &displacement, const CShadowAxes &axes)
 {
 	ASSERT(pPed != NULL);
 
@@ -150,9 +149,9 @@ CShadows::StoreShadowForPed(CPed *pPed, float fDisplacementX, float fDisplacemen
 		{
 			if ( CTimeCycle::GetShadowStrength() != 0 )
 				StoreShadowForPedObject(pPed,
-					{ fDisplacementX, fDisplacementY },
-					{ fFrontX, fFrontY,
-					fSideX, fSideY });
+					{ displacement.fDisplacementX, displacement.fDisplacementY },
+					{ axes.fFrontX, axes.fFrontY,
+					axes.fSideX, axes.fSideY });
 		}
 	}
 }
