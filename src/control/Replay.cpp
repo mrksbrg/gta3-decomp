@@ -1426,19 +1426,11 @@ void CReplay::EmptyPedsAndVehiclePools(void)
 {
 	int i = CPools::GetVehiclePool()->GetSize();
 	while (--i >= 0) {
-		CVehicle* v = CPools::GetVehiclePool()->GetSlot(i);
-		if (!v)
-			continue;
-		CWorld::Remove(v);
-		delete v;
+		RemoveVehicleInSlot(i);
 	}
 	i = CPools::GetPedPool()->GetSize();
 	while (--i >= 0) {
-		CPed* p = CPools::GetPedPool()->GetSlot(i);
-		if (!p)
-			continue;
-		CWorld::Remove(p);
-		delete p;
+		RemovePedInSlot(i);
 	}
 }
 
