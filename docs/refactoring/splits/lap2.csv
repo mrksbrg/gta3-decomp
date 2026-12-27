@@ -210,3 +210,5 @@ src/vehicles/CarBodywork.cpp,src/vehicles/CarHit.cpp,bacad05017
 src/vehicles/CarBodywork.h,src/vehicles/CarHit.cpp,bacad05017
 src/objects/ParticleObjectSplash.cpp,src/objects/ParticleObjectUpdate.cpp,5f142b4352
 src/objects/ParticleObjectSplash.h,src/objects/ParticleObjectUpdate.cpp,5f142b4352
+src/peds/PedKillTactics.cpp,src/peds/PedKillObjective.cpp,ac2e746c2a
+src/peds/PedKillTactics.h,src/peds/PedKillObjective.cpp,ac2e746c2a
