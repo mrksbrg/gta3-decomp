@@ -16,13 +16,8 @@ extern int32 hGarages;
 
 // Distances
 #define DISTANCE_TO_ACTIVATE_GARAGE (8.0f)
-#define DISTANCE_TO_ACTIVATE_KEEPCAR_GARAGE (17.0f)
-#define DISTANCE_TO_CLOSE_MISSION_GARAGE (30.0f)
 #define DISTANCE_TO_CLOSE_COLLECTSPECIFICCARS_GARAGE (25.0f)
 #define DISTANCE_TO_CLOSE_COLLECTCARS_GARAGE (40.0f)
-
-// Time
-#define TIME_TO_PROCESS_KEEPCAR_GARAGE (2000)
 
 // Collect specific cars stuff
 #define REWARD_FOR_FIRST_POLICE_CAR (5000)
@@ -62,87 +57,6 @@ ReleasePlayer(void)
 {
 	CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
 	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
-}
-
-static bool
-IsPlayerFarFromMissionGarage(CGarage *garage)
-{
-	return ((CVector2D)FindPlayerCoors() - CVector2D(garage->GetGarageCenterX(), garage->GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE);
-}
-
-static bool
-IsMissionCarDelivered(CGarage *garage)
-{
-	return !FindPlayerVehicle() && garage->m_pTarget && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) &&
-		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget) && garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f) &&
-		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget);
-}
-
-static void
-CloseMissionGarage(CGarage *garage)
-{
-	if (IsPlayerFarFromMissionGarage(garage)) {
-		if ((CTimer::GetFrameCounter() & 0x1F) == 0 && !garage->IsAnyOtherCarTouchingGarage(nil)) {
-			garage->m_eGarageState = GS_CLOSING;
-			garage->m_bClosingWithoutTargetCar = true;
-		}
-	}
-	else if (IsMissionCarDelivered(garage)) {
-		HoldPlayer();
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = false;
-	}
-}
-
-static void
-FinishMissionGarage(CGarage *garage)
-{
-	DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-	if (garage->m_bClosingWithoutTargetCar)
-		garage->m_eGarageState = GS_FULLYCLOSED;
-	else {
-		if (garage->m_pTarget) {
-			garage->m_eGarageState = GS_CLOSEDCONTAINSCAR;
-			DestroyVehicleAndDriverAndPassengers(garage->m_pTarget);
-			garage->m_pTarget = nil;
-		}
-		else {
-			garage->m_eGarageState = GS_FULLYCLOSED;
-		}
-		ReleasePlayer();
-	}
-}
-
-void CGarage::UpdateMissionGarage()
-{
-	switch (m_eGarageState) {
-	case GS_OPENED:
-		CloseMissionGarage(this);
-		break;
-	case GS_CLOSING:
-		LowerDoor(this);
-		if (m_fDoorPos == 0.0f) {
-			FinishMissionGarage(this);
-		}
-		UpdateDoorsHeight();
-		break;
-	case GS_FULLYCLOSED:
-		if (FindPlayerVehicle() == m_pTarget && m_pTarget) {
-			if (CalcDistToGarageRectangleSquared(
-				FindPlayerVehicle()->GetPosition().x,
-				FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
-				m_eGarageState = GS_OPENING;
-		}
-		break;
-	case GS_OPENING:
-		RaiseDoor(this);
-		break;
-	//case GS_OPENEDCONTAINSCAR:
-	//case GS_CLOSEDCONTAINSCAR:
-	//case GS_AFTERDROPOFF:
-	default:
-		break;
-	}
 }
 
 static bool
@@ -355,120 +269,6 @@ void CGarage::UpdateGarageForCarList()
 		break;
 	case GS_OPENING:
 		AimAtCarForCraig(this);
-		RaiseDoor(this);
-		break;
-	//case GS_OPENEDCONTAINSCAR:
-	//case GS_CLOSEDCONTAINSCAR:
-	//case GS_AFTERDROPOFF:
-	default:
-		break;
-	}
-}
-
-static void
-CloseRoundKeptCar(CGarage *garage)
-{
-	if (IsPlayerFarFromMissionGarage(garage) &&
-		!garage->IsAnyOtherCarTouchingGarage(nil)) {
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = true;
-	}
-	else if (garage->m_pTarget && garage->m_pTarget == FindPlayerVehicle() && garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyCarBlockingDoor()) {
-		HoldPlayer();
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = false;
-	}
-}
-
-static void
-FinishKeepingCar(CGarage *garage)
-{
-	DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-	if (garage->m_bClosingWithoutTargetCar)
-		garage->m_eGarageState = GS_FULLYCLOSED;
-	else {
-		if (garage->m_pTarget) {
-			garage->m_eGarageState = GS_CLOSEDCONTAINSCAR;
-			garage->m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_PROCESS_KEEPCAR_GARAGE;
-			garage->m_pTarget = nil;
-		}
-		else
-			garage->m_eGarageState = GS_FULLYCLOSED;
-		ReleasePlayer();
-	}
-}
-
-static bool
-IsTargetBroughtBack(CGarage *garage, float distance)
-{
-	return FindPlayerVehicle() == garage->m_pTarget && garage->m_pTarget &&
-	garage->CalcDistToGarageRectangleSquared(
-		FindPlayerVehicle()->GetPosition().x,
-		FindPlayerVehicle()->GetPosition().y
-		) < SQR(distance);
-}
-
-void CGarage::UpdateGarageThatKeepsCar()
-{
-	switch (m_eGarageState) {
-	case GS_OPENED:
-		CloseRoundKeptCar(this);
-		break;
-	case GS_CLOSING:
-		LowerDoor(this);
-		if (m_fDoorPos == 0.0f) {
-			FinishKeepingCar(this);
-		}
-		UpdateDoorsHeight();
-		break;
-	case GS_FULLYCLOSED:
-		if (IsTargetBroughtBack(this, DISTANCE_TO_ACTIVATE_KEEPCAR_GARAGE))
-			m_eGarageState = GS_OPENING;
-		break;
-	case GS_OPENING:
-		RaiseDoor(this);
-		break;
-	case GS_CLOSEDCONTAINSCAR:
-		if (m_eGarageType == GARAGE_MISSION_KEEPCAR && CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction)
-			m_eGarageState = GS_OPENING;
-		break;
-	//case GS_OPENEDCONTAINSCAR:
-	//case GS_AFTERDROPOFF:
-	default:
-		break;
-	}
-}
-
-static bool
-IsMissionCarGone(CGarage *garage)
-{
-	return garage->m_pTarget && garage->IsEntityEntirelyOutside(garage->m_pTarget, 0.0f) && !garage->IsAnyOtherCarTouchingGarage(nil);
-}
-
-void CGarage::UpdateGarageForMissionCar()
-{
-	switch (m_eGarageState) {
-	case GS_OPENED:
-		if (IsPlayerFarFromMissionGarage(this)) {
-			if (IsMissionCarGone(this)) {
-				m_eGarageState = GS_CLOSING;
-				m_bClosingWithoutTargetCar = true;
-			}
-		}
-		break;
-	case GS_CLOSING:
-		LowerDoor(this);
-		if (m_fDoorPos == 0.0f) {
-			m_eGarageState = GS_FULLYCLOSED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-		}
-		UpdateDoorsHeight();
-		break;
-	case GS_FULLYCLOSED:
-		if (IsTargetBroughtBack(this, DISTANCE_TO_ACTIVATE_GARAGE))
-			m_eGarageState = GS_OPENING;
-		break;
-	case GS_OPENING:
 		RaiseDoor(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
