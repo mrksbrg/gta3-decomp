@@ -252,6 +252,22 @@ IsInSameVehicle(CPed *suspect, CPed *cop)
 	return suspect->bInVehicle && cop->m_pMyVehicle && suspect->m_pMyVehicle == cop->m_pMyVehicle;
 }
 
+static void
+AimAtSuspect(CCopPed *cop, CPed *suspect)
+{
+	CAnimBlendAssociation *arrestAssoc = RpAnimBlendClumpGetAssociation(cop->GetClump(), ANIM_STD_ARREST);
+	if (!arrestAssoc || arrestAssoc->blendDelta < 0.0f)
+		CAnimManager::BlendAnimation(cop->GetClump(), ASSOCGRP_STD, ANIM_STD_ARREST, 4.0f);
+
+	CVector suspMidPos;
+	suspect->m_pedIK.GetComponentPosition(suspMidPos, PED_MID);
+	cop->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(suspMidPos.x, suspMidPos.y,
+		cop->GetPosition().x, cop->GetPosition().y);
+
+	cop->m_fRotationCur = cop->m_fRotationDest;
+	cop->SetOrientation(0.0f, 0.0f, cop->m_fRotationCur);
+}
+
 void
 CCopPed::ArrestPlayer(void)
 {
@@ -269,17 +285,7 @@ CCopPed::ArrestPlayer(void)
 
 		if (HasSuspectGivenUp(suspect)) {
 
-			CAnimBlendAssociation *arrestAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ARREST);
-			if (!arrestAssoc || arrestAssoc->blendDelta < 0.0f)
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_ARREST, 4.0f);
-
-			CVector suspMidPos;
-			suspect->m_pedIK.GetComponentPosition(suspMidPos, PED_MID);
-			m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(suspMidPos.x, suspMidPos.y,
-				GetPosition().x, GetPosition().y);
-
-			m_fRotationCur = m_fRotationDest;
-			SetOrientation(0.0f, 0.0f, m_fRotationCur);
+			AimAtSuspect(this, suspect);
 		} else {
 			ClearPursuit();
 		}
