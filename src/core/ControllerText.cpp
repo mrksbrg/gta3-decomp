@@ -16,6 +16,7 @@
 #include "ModelIndices.h"
 #include "Camera.h"
 #include "GenericGameStorage.h"
+#include "ControllerTextKeys.h"
 
 #ifdef GTA_PC_CONTROLS
 
@@ -314,64 +315,6 @@ const char *NintendoSwitchButtons[][MAX_CONTROLLERACTIONS] =
 
 #undef CONTROLLER_BUTTONS
 #undef VFB
-
-static void
-AddComma(wchar *&text)
-{
-	uint16 pos1 = CMessages::GetWideStringLength(text);
-	text[pos1 + 0] = ',';
-	text[pos1 + 1] = ' ';
-	text[pos1 + 2] = '\0';
-
-	uint16 pos2 = CMessages::GetWideStringLength(text);
-}
-
-static void
-AddSeparator(uint16 leight, int32 nums, wchar *&text, int32 &sets)
-{
-	if (++sets < nums)
-	{
-		if (sets == nums - 1)
-		{
-			// if last - text += ' or ';
-			uint16 pos1 = CMessages::GetWideStringLength(text);
-			text[pos1] = ' ';
-
-			CMessages::WideStringCopy(&text[pos1 + 1],
-				TheText.Get("FEC_ORR"),	// "or"
-				leight - (pos1 + 1));
-			
-			uint16 pos2 = CMessages::GetWideStringLength(text);
-			text[pos2 + 0] = ' ';
-			text[pos2 + 1] = '\0';
-		}
-		else
-		{
-			// text += ', ';
-			AddComma(text);
-		}
-	}
-}
-
-static void
-AppendKeysOfAction(CControllerConfigManager *self, uint16 action, wchar *text, uint16 leight)
-{
-	int32 nums = self->GetNumOfSettingsForAction((e_ControllerAction)action);
-
-	int32 sets = 0;
-
-	for (int32 i = SETORDER_1; i < MAX_SETORDERS; i++)
-	{
-		wchar *textorder = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)action, (eContSetOrder)i);
-		if (textorder != NULL)
-		{
-			uint16 len = CMessages::GetWideStringLength(text);
-			CMessages::WideStringCopy(&text[len], textorder, leight - len);
-
-			AddSeparator(leight, nums, text, sets);
-		}
-	}
-}
 
 void CControllerConfigManager::GetWideStringOfCommandKeys(uint16 action, wchar *text, uint16 leight)
 {

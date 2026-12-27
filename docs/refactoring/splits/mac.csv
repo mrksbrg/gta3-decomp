@@ -238,3 +238,5 @@ src/audio/AudioLogicPedOneShot.cpp,src/audio/AudioLogicPed.cpp,d3d1e1ef08
 src/audio/AudioLogicPedOneShot.h,src/audio/AudioLogicPed.cpp,d3d1e1ef08
 src/peds/PlayerProcessStates.cpp,src/peds/PlayerProcess.cpp,6df83710c4
 src/peds/PlayerProcessStates.h,src/peds/PlayerProcess.cpp,6df83710c4
+src/core/ControllerTextKeys.cpp,src/core/ControllerText.cpp,3822bddff2
+src/core/ControllerTextKeys.h,src/core/ControllerText.cpp,3822bddff2
