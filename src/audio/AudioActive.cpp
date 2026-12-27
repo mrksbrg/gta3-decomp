@@ -207,6 +207,17 @@ ApplyDopplerEffect(cAudioManager *manager, tSound &sample, uint8 j)
 	sample.m_nFrequency = manager->ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
 }
 
+static void
+FindPositionOfNewSample(cAudioManager *manager, uint8 j, CVector &position)
+{
+	if (!manager->m_asActiveSamples[j].m_bIs2D) {
+		manager->TranslateEntity(&manager->m_asActiveSamples[j].m_vecPos, &position);
+#ifndef EXTERNAL_3D_SOUND
+		manager->m_asActiveSamples[j].m_nPan = manager->ComputePan(manager->m_asActiveSamples[j].m_MaxDistance, &position);
+#endif
+	}
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -314,12 +325,7 @@ cAudioManager::ProcessActiveQueues()
 						if (sample.m_nLoopCount > 0 && !CountFramesToPlay(this, sample))
 							continue;
 						memcpy(&m_asActiveSamples[j], &sample, sizeof(tSound));
-						if (!m_asActiveSamples[j].m_bIs2D) {
-							TranslateEntity(&m_asActiveSamples[j].m_vecPos, &position);
-#ifndef EXTERNAL_3D_SOUND
-							m_asActiveSamples[j].m_nPan = ComputePan(m_asActiveSamples[j].m_MaxDistance, &position);
-#endif
-						}
+						FindPositionOfNewSample(this, j, position);
 						emittingVol = m_bDoubleVolume ? 2 * Min(63, m_asActiveSamples[j].WORKING_VOLUME_FIELD) : m_asActiveSamples[j].WORKING_VOLUME_FIELD;
 #ifdef GTA_PS2
 						{
