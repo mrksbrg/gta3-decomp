@@ -117,14 +117,20 @@ void CGarage::UpdateMissionGarage()
 	}
 }
 
+static void
+AimAtWantedModel(CGarage *garage)
+{
+	if (FindPlayerVehicle() && garage->m_nTargetModelIndex == FindPlayerVehicle()->GetModelIndex()) {
+		garage->m_pTarget = FindPlayerVehicle();
+		garage->m_pTarget->RegisterReference((CEntity**)&garage->m_pTarget);
+	}
+}
+
 void CGarage::UpdateGarageForOneModel()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
-		if (FindPlayerVehicle() && m_nTargetModelIndex == FindPlayerVehicle()->GetModelIndex()) {
-			m_pTarget = FindPlayerVehicle();
-			m_pTarget->RegisterReference((CEntity**)&m_pTarget);
-		}
+		AimAtWantedModel(this);
 		if (!FindPlayerVehicle()) {
 			if (m_pTarget && IsEntityEntirelyInside3D(m_pTarget, 0.0f) && !IsAnyOtherCarTouchingGarage(m_pTarget)) {
 				if (IsEntityEntirelyOutside(FindPlayerPed(), 2.0f)) {
@@ -182,10 +188,7 @@ void CGarage::UpdateGarageForOneModel()
 		}
 		break;
 	case GS_OPENING:
-		if (FindPlayerVehicle() && m_nTargetModelIndex == FindPlayerVehicle()->GetModelIndex()) {
-			m_pTarget = FindPlayerVehicle();
-			m_pTarget->RegisterReference((CEntity**)&m_pTarget);
-		}
+		AimAtWantedModel(this);
 		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
 		if (m_fDoorPos == m_fDoorHeight) {
 			m_eGarageState = GS_OPENED;
