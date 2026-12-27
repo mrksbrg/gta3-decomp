@@ -243,13 +243,19 @@ int8 CRunningScript::DressChar()
 	return 0;
 }
 
+static CVehicle*
+GetVehicleOfParam(int param)
+{
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[param]);
+	script_assert(pVehicle);
+	return pVehicle;
+}
+
 int8 CRunningScript::SetCarRamCar()
 {
 	CollectParameters(&m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
-	CVehicle* pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-	script_assert(pTarget);
+	CVehicle* pVehicle = GetVehicleOfParam(0);
+	CVehicle* pTarget = GetVehicleOfParam(1);
 	CCarAI::TellCarToRamOtherCar(pVehicle, pTarget);
 	return 0;
 }
@@ -257,10 +263,8 @@ int8 CRunningScript::SetCarRamCar()
 int8 CRunningScript::SetCarBlockCar()
 {
 	CollectParameters(&m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
-	CVehicle* pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-	script_assert(pTarget);
+	CVehicle* pVehicle = GetVehicleOfParam(0);
+	CVehicle* pTarget = GetVehicleOfParam(1);
 	CCarAI::TellCarToBlockOtherCar(pVehicle, pTarget);
 	return 0;
 }
