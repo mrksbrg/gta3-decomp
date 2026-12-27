@@ -81,7 +81,8 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     if away:
         return ["%s %s" % (f, unplayed.SAID) for f in away], "", []
     import leftout
-    away = [] if later else leftout.of(files, base, tip)
+    import unused
+    away = unused.of(files, base, tip) + ([] if later else leftout.of(files, base, tip))
     if away:
         return away, "", []
     if recipe == phrases.RECIPE:  # a check of its own, which needs no run: old and new called with everything they can get

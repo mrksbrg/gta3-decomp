@@ -1294,6 +1294,63 @@ class SeriesOfCases(unittest.TestCase):
             series.do_close([9.0, 9.0])
 
 
+class SeriesThatEndsInASplit(SeriesOfCases):
+    """A series for a function: its helpers move to a new file at the end, or stay."""
+    def setUp(self):
+        super().setUp()
+        series.do_close(0, undo=True)
+        self.sid = series.do_open(self.FILE, "function CPed::Order", 5.48)["id"]
+        self.start = open(os.path.join(self.dir, self.FILE)).read()
+
+    def case(self):
+        self.put(self.FILE, self.first)
+        self.assertIsNone(self.ask("E"))
+        self.commit("E")
+
+    def test_kept(self):
+        self.case()
+        self.split()
+        self.assertIn("has had its split", self.ask("E", [self.FILE]))
+        row = series.do_close([5.88, 9.1])
+        self.assertEqual((row["result"], row["steps"], row["end_score"]), ("kept", "2", "5.88 9.1"))
+
+    def test_undone_with_its_split(self):
+        for score in ([5.48, 9.1], [5.3, 9.1], [5.88, 5.4]):
+            self.case()
+            self.split()
+            self.assertEqual(series.do_close(score)["result"], "undone", score)
+            self.assertEqual(open(os.path.join(self.dir, self.FILE)).read(), self.start)
+            self.assertFalse(os.path.exists(os.path.join(self.dir, self.NEW)))
+            self.sid = series.do_open(self.FILE, "function CPed::Order", 5.48)["id"]
+
+    def test_without_the_split(self):
+        self.case()
+        self.assertEqual(series.do_close(5.5)["result"], "kept")
+
+    def test_the_split_moves_other_functions(self):
+        self.put(self.FILE, self.after)
+        self.put(self.NEW, self.out)
+        self.assertIn("moves no function that the series has made", self.ask("S"))
+        self.put(self.FILE, self.start)
+        os.remove(os.path.join(self.dir, self.NEW))
+        self.case()
+        self.put(self.NEW, self.out)
+        self.put(self.FILE, self.after.replace(self.F % ("Stay", "Two();"), ""))
+        self.assertIn("moves CPed::Stay", self.ask("S"))
+        self.put(self.FILE, self.after.replace(self.S % "Two", ""))
+        self.assertIn("moves Two", self.ask("S"))
+        self.put(self.FILE, self.after)
+        self.assertIn("one new .cpp", self.ask("S", [self.FILE, self.NEW, "src/peds/Third.cpp"]))
+
+    def test_steps_that_do_not_belong(self):
+        self.case()
+        self.split()
+        self.put(self.FILE, self.after + "// x\n")
+        self.commit("E")
+        with self.assertRaisesRegex(SystemExit, "as its last step"):
+            series.do_close([9.0, 9.0])
+
+
 class SeriesWithMember(unittest.TestCase):
     """A class is declared in a header with another name than the file of the series."""
 

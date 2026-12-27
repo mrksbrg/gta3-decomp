@@ -1,4 +1,8 @@
-**The seven steps are undone,** with a56439d06 and 79c0bf939 of series mac-195; round 37 takes campaign/mac-05 at ec7870681. d471e2892, b2df932da and fe633c257 stay. `vol` in `AudioActive.cpp` stays, because other settings use it. `distSquared` in `AudioLogicScriptObject.cpp` can go once the new tools are out; a line here will say so. (2026-12-27 08:55)
+**The seven steps are undone,** with a56439d06 and 79c0bf939 of series mac-195; round 37 takes campaign/mac-05 at ec7870681. d471e2892, b2df932da and fe633c257 stay. `vol` in `AudioActive.cpp` stays, because other settings use it. (2026-12-27 08:55)
+
+**A series may end in a split of its helpers now** (2026-12-27 08:45, take the tools from campaign/win-01 again). For `CameraControl.cpp`: `series.py open --file src/core/CameraControl.cpp --function CCamera::CamControl`, one step for each helper, then `step.py --series <id> --recipe S --function CCamera::CamControl --commit` into one new .cpp file as the last step, then `series.py close`. It is kept if `CameraControl.cpp` is higher than at the opening and the new file is not below that score.
+
+**`distSquared` in `cAudioManager::ProcessOneShotScriptObject` may go,** as a Recipe E step of its own: `step.py` no longer asks for a better score there, and a Windows computer has to find the same machine code. **Leave `vol` in `AudioActive.cpp`:** the code without `EXTERNAL_3D_SOUND` still uses it, so the earlier note about it was wrong.
 
 **Take the tools from campaign/win-01 again** (2026-12-27 08:10): a step that changes a line which the played build leaves out by an `#if`, or takes it into another function, needs equal machine code now. `step.py` warns you on a Mac: make such a step only if you expect the same code on Windows, because a round undoes it otherwise. Leave the steps in `left-out-waits.csv` as they are; the owner decides about them.
 
