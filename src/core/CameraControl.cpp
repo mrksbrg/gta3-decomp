@@ -167,16 +167,6 @@ ResetFlagsOfFrame(CCamera *cam)
 	cam->m_bInATunnelAndABigVehicle = false;
 }
 
-static void
-ChangeCarZoom(CCamera *cam)
-{
-	if(WantsPreviousCarZoom(cam))
-		cam->CarZoomIndicator--;
-	if(WantsNextCarZoom(cam))
-		cam->CarZoomIndicator++;
-	KeepCarZoomInRange(cam);
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -225,7 +215,11 @@ CCamera::CamControl(void)
 					boatTarget = true;
 
 				// Change user selected mode
-				ChangeCarZoom(this);
+				if(WantsPreviousCarZoom(this))
+					CarZoomIndicator--;
+				if(WantsNextCarZoom(this))
+					CarZoomIndicator++;
+				KeepCarZoomInRange(this);
 
 				if(m_bFailedCullZoneTestPreviously)
 					if(CarZoomIndicator != CAM_ZOOM_1STPRS && CarZoomIndicator != CAM_ZOOM_TOPDOWN)
