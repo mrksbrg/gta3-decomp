@@ -2205,6 +2205,44 @@ ReturnToForeground(void)
 	}
 }
 
+#ifndef PS2_MENU
+static void
+RestartOrShutDownGame(void)
+{
+	if ( FrontEndMenuManager.m_bWantToLoad )
+	{
+		CGame::ShutDownForRestart();
+		CGame::InitialiseWhenRestarting();
+		DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+		FrontEndMenuManager.m_bWantToLoad = false;
+	}
+	else
+	{
+#ifndef MASTER
+		if ( gbModelViewer )
+			CAnimViewer::Shutdown();
+		else
+#endif
+		if ( gGameState == GS_PLAYING_GAME )
+			CGame::ShutDown();
+		
+		CTimer::Stop();
+		
+		if ( FrontEndMenuManager.m_bFirstTime == true )
+		{
+			gGameState = GS_INIT_FRONTEND;
+			TRACE("gGameState = GS_INIT_FRONTEND;");
+		}
+		else
+		{
+			gGameState = GS_INIT_PLAYING_GAME;
+			TRACE("gGameState = GS_INIT_PLAYING_GAME;");
+		}
+	}
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2466,37 +2504,7 @@ main(int argc, char *argv[])
 		
 		break;
 #else
-		if ( FrontEndMenuManager.m_bWantToLoad )
-		{
-			CGame::ShutDownForRestart();
-			CGame::InitialiseWhenRestarting();
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-			FrontEndMenuManager.m_bWantToLoad = false;
-		}
-		else
-		{
-#ifndef MASTER
-			if ( gbModelViewer )
-				CAnimViewer::Shutdown();
-			else
-#endif
-			if ( gGameState == GS_PLAYING_GAME )
-				CGame::ShutDown();
-			
-			CTimer::Stop();
-			
-			if ( FrontEndMenuManager.m_bFirstTime == true )
-			{
-				gGameState = GS_INIT_FRONTEND;
-				TRACE("gGameState = GS_INIT_FRONTEND;");
-			}
-			else
-			{
-				gGameState = GS_INIT_PLAYING_GAME;
-				TRACE("gGameState = GS_INIT_PLAYING_GAME;");
-			}
-		}
+		RestartOrShutDownGame();
 		
 		FrontEndMenuManager.m_bFirstTime = false;
 		FrontEndMenuManager.m_bWantToRestart = false;
