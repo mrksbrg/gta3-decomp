@@ -260,6 +260,17 @@ int8 CRunningScript::GetCharHeading()
 	return 0;
 }
 
+int8 CRunningScript::IsPlayerTouchingObject()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
+	script_assert(pObject);
+	CPhysical* pEntityToTest = pPed->bInVehicle ? (CPhysical*)pPed->m_pMyVehicle : pPed;
+	UpdateCompareFlag(pEntityToTest->GetHasCollidedWith(pObject));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -577,15 +588,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_SET_OBJECT_HEADING:
 		return SetObjectHeading();
 	case COMMAND_IS_PLAYER_TOUCHING_OBJECT:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
-		script_assert(pObject);
-		CPhysical* pEntityToTest = pPed->bInVehicle ? (CPhysical*)pPed->m_pMyVehicle : pPed;
-		UpdateCompareFlag(pEntityToTest->GetHasCollidedWith(pObject));
-		return 0;
-	}
+		return IsPlayerTouchingObject();
 	case COMMAND_IS_CHAR_TOUCHING_OBJECT:
 		return IsCharTouchingObject();
 	case COMMAND_SET_PLAYER_AMMO:

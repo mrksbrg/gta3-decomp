@@ -422,6 +422,7 @@ public:
 	int8 RemoveSound();
 	int8 IsCharTouchingObject();
 	int8 GetCharHeading();
+	int8 IsPlayerTouchingObject();
 	int8 ProcessCommands400To499(int32);
 	int8 SwitchRoadsOff();
 	int8 SetCharObjLeaveCar();
