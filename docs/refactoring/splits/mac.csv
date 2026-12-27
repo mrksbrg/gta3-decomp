@@ -186,3 +186,5 @@ src/control/Script5AreaCharChecks.cpp,src/control/Script5AreaChecks.cpp,20d8cb3d
 src/core/CameraJumpCut.cpp,src/core/CameraControlModes.cpp,e71e5c1888
 src/control/Script2Blips.cpp,src/control/Script2Long.cpp,13075ebaee
 src/renderer/FluffDigitalClock.cpp,src/renderer/FluffClocks.cpp,ca082b8e4a
+src/control/Script5AngledArea.cpp,src/control/Script5Area.cpp,f79b281480
+src/control/Script5AreaPlayer.cpp,src/control/Script5Area.cpp,f79b281480
