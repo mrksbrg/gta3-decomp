@@ -285,6 +285,23 @@ BlockPlayerNearby(CVehicle *pVehicle)
 		CCarAI::MellowOutChaseSpeed(pVehicle);
 }
 
+static void
+DriveStraightToPlace(CVehicle *pVehicle)
+{
+	float distance = (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D();
+	if ((pVehicle->bIsAmbulanceOnDuty || pVehicle->bIsFireTruckOnDuty) && distance < 20.0f)
+		pVehicle->AutoPilot.m_nCarMission = MISSION_EMERGENCYVEHICLE_STOP;
+	if (distance < 5.0f){
+		pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	}
+	else if (distance > CCarAI::FindSwitchDistanceFarNormalVehicle(pVehicle) && !pVehicle->AutoPilot.m_bIgnorePathfinding && (CTimer::GetFrameCounter() & 7) == 0){
+		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		pVehicle->AutoPilot.m_nCarMission = (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.m_vecDestinationCoors, true)) ?
+			MISSION_GOTOCOORDS_STRAIGHT : MISSION_GOTOCOORDS;
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -322,21 +339,8 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 				pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
 			break;
 		case MISSION_GOTOCOORDS_STRAIGHT:
-		{
-			float distance = (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D();
-			if ((pVehicle->bIsAmbulanceOnDuty || pVehicle->bIsFireTruckOnDuty) && distance < 20.0f)
-				pVehicle->AutoPilot.m_nCarMission = MISSION_EMERGENCYVEHICLE_STOP;
-			if (distance < 5.0f){
-				pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-				pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-			}
-			else if (distance > FindSwitchDistanceFarNormalVehicle(pVehicle) && !pVehicle->AutoPilot.m_bIgnorePathfinding && (CTimer::GetFrameCounter() & 7) == 0){
-				pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-				pVehicle->AutoPilot.m_nCarMission = (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.m_vecDestinationCoors, true)) ?
-					MISSION_GOTOCOORDS_STRAIGHT : MISSION_GOTOCOORDS;
-			}
+			DriveStraightToPlace(pVehicle);
 			break;
-		}
 		case MISSION_EMERGENCYVEHICLE_STOP:
 			if (pVehicle->GetMoveSpeed().Magnitude2D() < 0.01f){
 				if (pVehicle->bIsAmbulanceOnDuty){
