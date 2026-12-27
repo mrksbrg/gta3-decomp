@@ -461,6 +461,37 @@ FindHeightBetweenNodes(CPathNode *pCurNode, CPathNode *pNextNode, float position
 		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
 }
 
+static void
+SetUpCarOfClass(CAutomobile *pVehicle, int carClass, int carModel)
+{
+	switch (carClass) {
+	case CCarCtrl::POOR:
+	case CCarCtrl::RICH:
+	case CCarCtrl::EXEC:
+	case CCarCtrl::WORKER:
+	case CCarCtrl::SPECIAL:
+	case CCarCtrl::BIG:
+	case CCarCtrl::TAXI:
+	case CCarCtrl::MAFIA:
+	case CCarCtrl::TRIAD:
+	case CCarCtrl::DIABLO:
+	case CCarCtrl::YAKUZA:
+	case CCarCtrl::YARDIE:
+	case CCarCtrl::COLOMB:
+	case CCarCtrl::NINES:
+	case CCarCtrl::GANG8:
+	case CCarCtrl::GANG9:
+	{
+		SetUpCruisingCar(pVehicle, carClass);
+		break;
+	}
+	case CCarCtrl::COPS:
+		SetUpPoliceCar(pVehicle, carModel);
+	default:
+		break;
+	}
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -517,32 +548,7 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	CAutomobile* pVehicle = new CAutomobile(carModel, RANDOM_VEHICLE);
 	SetFirstRouteNodes(pVehicle, curNodeId, nextNodeId);
-	switch (carClass) {
-	case POOR:
-	case RICH:
-	case EXEC:
-	case WORKER:
-	case SPECIAL:
-	case BIG:
-	case TAXI:
-	case MAFIA:
-	case TRIAD:
-	case DIABLO:
-	case YAKUZA:
-	case YARDIE:
-	case COLOMB:
-	case NINES:
-	case GANG8:
-	case GANG9:
-	{
-		SetUpCruisingCar(pVehicle, carClass);
-		break;
-	}
-	case COPS:
-		SetUpPoliceCar(pVehicle, carModel);
-	default:
-		break;
-	}
+	SetUpCarOfClass(pVehicle, carClass, carModel);
 	TurnOnIceCreamMusic(pVehicle);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = connectionId;
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
