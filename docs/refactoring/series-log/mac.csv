@@ -173,3 +173,4 @@ mac-171,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments
 mac-172,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-27 02:26,a4f5785830,8.81,0,2026-12-27 02:27,3d82b15123,8.81,undone
 mac-173,src/audio/AudioLogicVehicleEngine.cpp,smell Excess Number of Function Arguments,2026-12-27 02:27,274b5c3da8,7.94,5,2026-12-27 02:31,f6b52c424c,8.19,kept
 mac-174,src/control/Script5Area.cpp,smell Excess Number of Function Arguments,2026-12-27 02:31,b2431e7792,5.6,2,2026-12-27 02:36,9a02a2b020,5.76,kept
+mac-175,src/control/ScriptCommands100.cpp,cases CRunningScript::ProcessCommands100To199,2026-12-27 02:36,6e02e45c38,6.18,,,,,open
