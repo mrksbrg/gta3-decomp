@@ -188,6 +188,20 @@ int8 CRunningScript::LoadAndLaunchMissionInternal()
 	return 0;
 }
 
+int8 CRunningScript::SetCarTraction()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	float fTraction = *(float*)&ScriptParams[1];
+	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR || pVehicle->m_vehType == VEHICLE_TYPE_BIKE);
+	if (pVehicle->m_vehType == VEHICLE_TYPE_CAR)
+		((CAutomobile*)pVehicle)->m_fTraction = fTraction;
+	else
+		// this is certainly not a boat, trane, heli or plane field
+		((CBike*)pVehicle)->m_fTraction = fTraction;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -521,18 +535,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_CAR_TRACTION:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		float fTraction = *(float*)&ScriptParams[1];
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR || pVehicle->m_vehType == VEHICLE_TYPE_BIKE);
-		if (pVehicle->m_vehType == VEHICLE_TYPE_CAR)
-			((CAutomobile*)pVehicle)->m_fTraction = fTraction;
-		else
-			// this is certainly not a boat, trane, heli or plane field
-			((CBike*)pVehicle)->m_fTraction = fTraction;
-		return 0;
-	}
+		return SetCarTraction();
 	case COMMAND_ARE_MEASUREMENTS_IN_METRES:
 #ifdef USE_MEASUREMENTS_IN_METERS
 		UpdateCompareFlag(true);
