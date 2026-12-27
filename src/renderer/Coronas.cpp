@@ -144,6 +144,23 @@ CCoronas::FindCorona(uint32 id)
 	return i;
 }
 
+static void
+ClearCorona(CRegisteredCorona *corona)
+{
+	corona->fadeAlpha = 0;
+	corona->offScreen = true;
+	corona->firstUpdate = true;
+	corona->renderReflection = false;
+	corona->lastLOScheck = 0;
+	corona->sightClear = false;
+	corona->hasValue[0] = false;
+	corona->hasValue[1] = false;
+	corona->hasValue[2] = false;
+	corona->hasValue[3] = false;
+	corona->hasValue[4] = false;
+	corona->hasValue[5] = false;
+}
+
 void
 CCoronas::RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 alpha,
 	const CVector &coors, float size, float drawDist, RwTexture *tex,
@@ -164,18 +181,7 @@ CCoronas::RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 al
 		if(i == NUMCORONAS)
 			return;		// no space
 
-		aCoronas[i].fadeAlpha = 0;
-		aCoronas[i].offScreen = true;
-		aCoronas[i].firstUpdate = true;
-		aCoronas[i].renderReflection = false;
-		aCoronas[i].lastLOScheck = 0;
-		aCoronas[i].sightClear = false;
-		aCoronas[i].hasValue[0] = false;
-		aCoronas[i].hasValue[1] = false;
-		aCoronas[i].hasValue[2] = false;
-		aCoronas[i].hasValue[3] = false;
-		aCoronas[i].hasValue[4] = false;
-		aCoronas[i].hasValue[5] = false;
+		ClearCorona(&aCoronas[i]);
 
 	}else{
 		// use existing one
