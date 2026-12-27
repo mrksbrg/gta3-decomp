@@ -180,6 +180,14 @@ IsPlayerNotDrivingOn(CVehicle *pVehicle)
 		FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f && pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING;
 }
 
+static bool
+CanOfficersGetOut(CVehicle *pVehicle)
+{
+	return pVehicle->bIsLawEnforcer &&
+		(pVehicle->GetModelIndex() != MI_RHINO || pVehicle->m_randomSeed > 10000) &&
+		(FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() < 10.0f;
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -217,9 +225,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 				}
 				CountTimeBlocked(pVehicle);
 				if (IsPlayerNotDrivingOn(pVehicle)) {
-					if (pVehicle->bIsLawEnforcer &&
-						(pVehicle->GetModelIndex() != MI_RHINO || pVehicle->m_randomSeed > 10000) &&
-						(FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() < 10.0f) {
+					if (CanOfficersGetOut(pVehicle)) {
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.m_nCruiseSpeed = 0;
 						pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
@@ -255,9 +261,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 				pVehicle->AutoPilot.m_bIgnorePathfinding) {
 				CountTimeBlocked(pVehicle);
 				if (IsPlayerNotDrivingOn(pVehicle)) {
-					if (pVehicle->bIsLawEnforcer &&
-						(pVehicle->GetModelIndex() != MI_RHINO || pVehicle->m_randomSeed > 10000) &&
-						(FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() < 10.0f) {
+					if (CanOfficersGetOut(pVehicle)) {
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.m_nCruiseSpeed = 0;
 						pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
