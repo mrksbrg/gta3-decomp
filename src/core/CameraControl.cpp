@@ -141,20 +141,6 @@ CheckJumpCutToTarget(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJum
 	}
 }
 
-static void
-TurnOnObbeCam(CCamera *cam)
-{
-	if(cam->pTargetEntity){
-		if(cam->pTargetEntity->IsVehicle()){
-			if(cam->CarZoomIndicator == CAM_ZOOM_CINEMATIC)
-				cam->m_bObbeCinematicCarCamOn = true;
-		}else{
-			if(cam->PedZoomIndicator == CAM_ZOOM_CINEMATIC)
-				cam->m_bObbeCinematicPedCamOn = true;
-		}
-	}
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -575,7 +561,15 @@ CCamera::CamControl(void)
 
 	// Turn on Obbe's cam
 	bool canUseObbeCam = true;
-	TurnOnObbeCam(this);
+	if(pTargetEntity){
+		if(pTargetEntity->IsVehicle()){
+			if(CarZoomIndicator == CAM_ZOOM_CINEMATIC)
+				m_bObbeCinematicCarCamOn = true;
+		}else{
+			if(PedZoomIndicator == CAM_ZOOM_CINEMATIC)
+				m_bObbeCinematicPedCamOn = true;
+		}
+	}
 	if(IsObbeCamForbidden(this, ReqMode))
 		canUseObbeCam = false;
 
