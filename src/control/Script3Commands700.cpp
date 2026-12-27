@@ -223,6 +223,33 @@ int8 CRunningScript::GetRandomCharInZone()
 	return 0;
 }
 
+int8 CRunningScript::GetRandomCharInArea()
+{
+	CollectParameters(&m_nIp, 4);
+	int ped_handle = -1;
+	CVector pos = FindPlayerCoors();
+	float x1 = *(float*)&ScriptParams[0];
+	float y1 = *(float*)&ScriptParams[1];
+	float x2 = *(float*)&ScriptParams[2];
+	float y2 = *(float*)&ScriptParams[3];
+	int i = CPools::GetPedPool()->GetSize();
+	while (--i && ped_handle == -1){
+		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
+		if (!pPed)
+			continue;
+		if (!IsRandomPedFree(this, pPed))
+			continue;
+		if (!pPed->IsWithinArea(x1, y1, x2, y2))
+			continue;
+		if (IsPedAtOtherHeight(pPed, pos))
+			continue;
+		ped_handle = TakePedForMission(this, pPed);
+	}
+	ScriptParams[0] = ped_handle;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -427,31 +454,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_RANDOM_CHAR_IN_AREA:
-	{
-		CollectParameters(&m_nIp, 4);
-		int ped_handle = -1;
-		CVector pos = FindPlayerCoors();
-		float x1 = *(float*)&ScriptParams[0];
-		float y1 = *(float*)&ScriptParams[1];
-		float x2 = *(float*)&ScriptParams[2];
-		float y2 = *(float*)&ScriptParams[3];
-		int i = CPools::GetPedPool()->GetSize();
-		while (--i && ped_handle == -1){
-			CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-			if (!pPed)
-				continue;
-			if (!IsRandomPedFree(this, pPed))
-				continue;
-			if (!pPed->IsWithinArea(x1, y1, x2, y2))
-				continue;
-			if (IsPedAtOtherHeight(pPed, pos))
-				continue;
-			ped_handle = TakePedForMission(this, pPed);
-		}
-		ScriptParams[0] = ped_handle;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetRandomCharInArea();
 	case COMMAND_GET_RANDOM_CHAR_IN_ZONE:
 		return GetRandomCharInZone();
 	case COMMAND_IS_PLAYER_IN_TAXI:
