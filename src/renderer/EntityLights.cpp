@@ -147,6 +147,65 @@ StoreLightShadow(C2dEffect *effect, CVector &pos, const LightState &state)
 	}
 }
 
+static void
+FindLightState(CEntity *entity, C2dEffect *effect, uint32 flashTimer1, uint32 flashTimer2, uint32 flashTimer3, bool &lightOn, bool &lightFlickering)
+{
+	switch(effect->light.lightType){
+	case LIGHT_ON:
+		lightOn = true;
+		break;
+	case LIGHT_ON_NIGHT:
+		if(IsNight())
+			lightOn = true;
+		break;
+	case LIGHT_FLICKER:
+		UpdateFlicker(entity->m_randomSeed, lightOn, lightFlickering);
+		break;
+	case LIGHT_FLICKER_NIGHT:
+		if(IsNight() || CWeather::WetRoads > 0.5f){
+			UpdateFlicker(entity->m_randomSeed, lightOn, lightFlickering);
+		}
+		break;
+	case LIGHT_FLASH1:
+		FlashLight(flashTimer1, 0x200, lightOn);
+		break;
+	case LIGHT_FLASH1_NIGHT:
+		if(IsNight())
+			FlashLight(flashTimer1, 0x200, lightOn);
+		break;
+	case LIGHT_FLASH2:
+		FlashLight(flashTimer2, 0x400, lightOn);
+		break;
+	case LIGHT_FLASH2_NIGHT:
+		if(IsNight())
+			FlashLight(flashTimer2, 0x400, lightOn);
+		break;
+	case LIGHT_FLASH3:
+		FlashLight(flashTimer3, 0x800, lightOn);
+		break;
+	case LIGHT_FLASH3_NIGHT:
+		if(IsNight())
+			FlashLight(flashTimer3, 0x800, lightOn);
+		break;
+	case LIGHT_RANDOM_FLICKER:
+		FlickerAtRandom(entity->m_randomSeed, lightOn, lightFlickering);
+		break;
+	case LIGHT_RANDOM_FLICKER_NIGHT:
+		if(IsNight()){
+			FlickerAtRandom(entity->m_randomSeed, lightOn, lightFlickering);
+		}
+		break;
+	case LIGHT_BRIDGE_FLASH1:
+		if(CBridge::ShouldLightsBeFlashing() && CTimer::GetTimeInMilliseconds() & 0x200)
+			lightOn = true;
+		break;
+	case LIGHT_BRIDGE_FLASH2:
+		if(IsBridgeFlash2On())
+			lightOn = true;
+		break;
+	}
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -174,60 +233,7 @@ CEntity::ProcessLightsForEntity(void)
 
 		lightOn = false;
 		lightFlickering = false;
-		switch(effect->light.lightType){
-		case LIGHT_ON:
-			lightOn = true;
-			break;
-		case LIGHT_ON_NIGHT:
-			if(IsNight())
-				lightOn = true;
-			break;
-		case LIGHT_FLICKER:
-			UpdateFlicker(m_randomSeed, lightOn, lightFlickering);
-			break;
-		case LIGHT_FLICKER_NIGHT:
-			if(IsNight() || CWeather::WetRoads > 0.5f){
-				UpdateFlicker(m_randomSeed, lightOn, lightFlickering);
-			}
-			break;
-		case LIGHT_FLASH1:
-			FlashLight(flashTimer1, 0x200, lightOn);
-			break;
-		case LIGHT_FLASH1_NIGHT:
-			if(IsNight())
-				FlashLight(flashTimer1, 0x200, lightOn);
-			break;
-		case LIGHT_FLASH2:
-			FlashLight(flashTimer2, 0x400, lightOn);
-			break;
-		case LIGHT_FLASH2_NIGHT:
-			if(IsNight())
-				FlashLight(flashTimer2, 0x400, lightOn);
-			break;
-		case LIGHT_FLASH3:
-			FlashLight(flashTimer3, 0x800, lightOn);
-			break;
-		case LIGHT_FLASH3_NIGHT:
-			if(IsNight())
-				FlashLight(flashTimer3, 0x800, lightOn);
-			break;
-		case LIGHT_RANDOM_FLICKER:
-			FlickerAtRandom(m_randomSeed, lightOn, lightFlickering);
-			break;
-		case LIGHT_RANDOM_FLICKER_NIGHT:
-			if(IsNight()){
-				FlickerAtRandom(m_randomSeed, lightOn, lightFlickering);
-			}
-			break;
-		case LIGHT_BRIDGE_FLASH1:
-			if(CBridge::ShouldLightsBeFlashing() && CTimer::GetTimeInMilliseconds() & 0x200)
-				lightOn = true;
-			break;
-		case LIGHT_BRIDGE_FLASH2:
-			if(IsBridgeFlash2On())
-				lightOn = true;
-			break;
-		}
+		FindLightState(this, effect, flashTimer1, flashTimer2, flashTimer3, lightOn, lightFlickering);
 
 		// Corona
 		RegisterLightCorona(effect, pos, { this, i, lightOn, lightFlickering });
