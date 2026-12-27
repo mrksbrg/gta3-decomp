@@ -254,6 +254,20 @@ int8 CRunningScript::GetAmmoInPlayerWeapon()
 	return 0;
 }
 
+int8 CRunningScript::GetAmmoInCharWeapon()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
+	if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
+		ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
+	else
+		ScriptParams[0] = 0;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -525,18 +539,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 	case COMMAND_GET_AMMO_IN_PLAYER_WEAPON:
 		return GetAmmoInPlayerWeapon();
 	case COMMAND_GET_AMMO_IN_CHAR_WEAPON:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
-		if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
-			ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
-		else
-			ScriptParams[0] = 0;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetAmmoInCharWeapon();
 	case COMMAND_REGISTER_KILL_FRENZY_PASSED:
 		CStats::AnotherKillFrenzyPassed();
 		return 0;
