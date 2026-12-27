@@ -316,6 +316,24 @@ TakeCarForBomb(CGarage *garage)
 	}
 }
 
+static void
+FinishBomb(CGarage *garage)
+{
+	switch (garage->m_eGarageType) {
+	case GARAGE_BOMBSHOP1: DMAudio.PlayFrontEndSound(SOUND_GARAGE_BOMB1_SET, 1); break;
+	case GARAGE_BOMBSHOP2: DMAudio.PlayFrontEndSound(SOUND_GARAGE_BOMB2_SET, 1); break;
+	case GARAGE_BOMBSHOP3: DMAudio.PlayFrontEndSound(SOUND_GARAGE_BOMB3_SET, 1); break;
+	default: break;
+	}
+	garage->m_eGarageState = GS_OPENING;
+	if (!CGarages::BombsAreFree)
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - BOMB_PRICE);
+	FitBomb(garage);
+	ExplainBomb(garage);
+	CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
+	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
+}
+
 void CGarage::UpdateBombShop()
 {
 	switch (m_eGarageState) {
@@ -333,19 +351,7 @@ void CGarage::UpdateBombShop()
 		break;
 	case GS_FULLYCLOSED:
 		if (CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction) {
-			switch (m_eGarageType) {
-			case GARAGE_BOMBSHOP1: DMAudio.PlayFrontEndSound(SOUND_GARAGE_BOMB1_SET, 1); break;
-			case GARAGE_BOMBSHOP2: DMAudio.PlayFrontEndSound(SOUND_GARAGE_BOMB2_SET, 1); break;
-			case GARAGE_BOMBSHOP3: DMAudio.PlayFrontEndSound(SOUND_GARAGE_BOMB3_SET, 1); break;
-			default: break;
-			}
-			m_eGarageState = GS_OPENING;
-			if (!CGarages::BombsAreFree)
-				CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - BOMB_PRICE);
-			FitBomb(this);
-			ExplainBomb(this);
-			CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
-			FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
+			FinishBomb(this);
 		}
 		break;
 	case GS_OPENING:
