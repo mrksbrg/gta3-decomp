@@ -55,6 +55,21 @@ RememberHorn(CPad *controller)
 	controller->bHornHistory[controller->iCurrHornHistory] = controller->GetHorn();
 }
 
+#ifdef GTA_PS2
+static void
+UpdateNoControllerMessage(CPad *controller, int16 state)
+{
+	CPad::bOldDisplayNoControllerMessage = CPad::bDisplayNoControllerMessage;
+	if ( state == scePadStateDiscon )
+	{
+		CPad::bDisplayNoControllerMessage = true;
+		controller->Phase = 0;
+	}
+	else
+		CPad::bDisplayNoControllerMessage = false;
+}
+#endif
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -332,14 +347,7 @@ void CPad::Update(int16 pad)
 
 	if ( pad == 0 )
 	{
-		bOldDisplayNoControllerMessage = bDisplayNoControllerMessage;
-		if ( state == scePadStateDiscon )
-		{
-			bDisplayNoControllerMessage = true;
-			Phase = 0;
-		}
-		else
-			bDisplayNoControllerMessage = false;
+		UpdateNoControllerMessage(this, state);
 	}
 
 	RememberHorn(this);
