@@ -99,6 +99,18 @@ HasLostPlayer(CCamera *camera, float maxDist)
 	return false;
 }
 
+static bool
+IsOutOfReach(const CVector &fwd, float maxDist)
+{
+	// too far and driving away from cam
+	if(IsDrivingAway(fwd, maxDist))
+		return true;
+	// too close
+	if(fwd.Magnitude() < 1.6f)
+		return true;
+	return false;
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -130,13 +142,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		fwd = FindPlayerCoors() - m_vecFixedModeSource;
 		fwd.z = 0.0f;
 
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 20.0f))
-			return true;
-		// too close
-		if(fwd.Magnitude() < 1.6f)
-			return true;
-		return false;
+		return IsOutOfReach(fwd, 20.0f);
 	case OBBE_2:
 		if(IsPlayerInBoat())
 			return true;
@@ -144,13 +150,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 			return true;
 
 		SetNearClipNearSource(this, fwd);
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 19.0f))
-			return true;
-		// too close
-		if(fwd.Magnitude() < 1.6f)
-			return true;
-		return false;
+		return IsOutOfReach(fwd, 19.0f);
 	case OBBE_3:
 		return HasLostPlayer(this, 28.0f);
 	case OBBE_1STPERSON:
