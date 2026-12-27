@@ -11,6 +11,29 @@
 #include "World.h"
 #include "Entity.h"
 
+#ifdef AUDIO_REFLECTIONS
+static bool8
+TakeReflectionRequest(cAudioManager *manager)
+{
+	bool8 bReflections;
+	if (manager->m_sQueueSample.m_bIs2D) {
+		manager->m_sQueueSample.m_bReflections = FALSE;
+		manager->m_sQueueSample.m_nReflectionDelay = 0;
+	}
+	if (manager->m_bDynamicAcousticModelingStatus && manager->m_sQueueSample.m_nLoopCount > 0) {
+		bReflections = manager->m_sQueueSample.m_bReflections;
+	} else {
+		bReflections = FALSE;
+		manager->m_sQueueSample.m_nReflectionDelay = 0;
+	}
+	manager->m_sQueueSample.m_bReflections = FALSE;
+
+	if (!manager->m_bDynamicAcousticModelingStatus)
+		manager->m_sQueueSample.m_bReverb = FALSE;
+	return bReflections;
+}
+#endif
+
 void
 cAudioManager::AddSampleToRequestedQueue()
 {
@@ -74,20 +97,7 @@ cAudioManager::AddSampleToRequestedQueue()
 		m_sQueueSample.m_nFinalPriority = finalPriority;
 		m_sQueueSample.m_bIsPlayingFinished = FALSE;
 #ifdef AUDIO_REFLECTIONS
-		if (m_sQueueSample.m_bIs2D) {
-			m_sQueueSample.m_bReflections = FALSE;
-			m_sQueueSample.m_nReflectionDelay = 0;
-		}
-		if (m_bDynamicAcousticModelingStatus && m_sQueueSample.m_nLoopCount > 0) {
-			bReflections = m_sQueueSample.m_bReflections;
-		} else {
-			bReflections = FALSE;
-			m_sQueueSample.m_nReflectionDelay = 0;
-		}
-		m_sQueueSample.m_bReflections = FALSE;
-
-		if (!m_bDynamicAcousticModelingStatus)
-			m_sQueueSample.m_bReverb = FALSE;
+		bReflections = TakeReflectionRequest(this);
 #endif
 
 		m_aRequestedQueue[m_nActiveQueue][sampleIndex] = m_sQueueSample;
