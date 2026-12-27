@@ -429,6 +429,23 @@ CloseHideOutWithoutPlayer(CGarage *garage)
 	}
 }
 
+static void
+OpenHideOutForPlayer(CGarage *garage)
+{
+	float distance = garage->CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
+	if (distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_ON_FOOT) ||
+		distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_IN_CAR) && FindPlayerVehicle()) {
+		if (FindPlayerVehicle() && CGarages::CountCarsInHideoutGarage(garage->m_eGarageType) >= CGarages::FindMaxNumStoredCarsForGarage(garage->m_eGarageType)) {
+			SayThatGarageIsFull(garage);
+		}
+		else {
+			bool bCreatedAllCars = RestoreCarsOfHideOut(garage);
+			if (bCreatedAllCars)
+				garage->m_eGarageState = GS_OPENING;
+		}
+	}
+}
+
 void CGarage::UpdateHideOutGarage()
 {
 	switch (m_eGarageState) {
@@ -450,18 +467,7 @@ void CGarage::UpdateHideOutGarage()
 		break;
 	case GS_FULLYCLOSED:
 	{
-		float distance = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
-		if (distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_ON_FOOT) ||
-			distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_IN_CAR) && FindPlayerVehicle()) {
-			if (FindPlayerVehicle() && CGarages::CountCarsInHideoutGarage(m_eGarageType) >= CGarages::FindMaxNumStoredCarsForGarage(m_eGarageType)) {
-				SayThatGarageIsFull(this);
-			}
-			else {
-				bool bCreatedAllCars = RestoreCarsOfHideOut(this);
-				if (bCreatedAllCars)
-					m_eGarageState = GS_OPENING;
-			}
-		}
+		OpenHideOutForPlayer(this);
 		break;
 	}
 	case GS_OPENING:
