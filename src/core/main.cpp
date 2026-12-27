@@ -1036,6 +1036,26 @@ RenderGame()
 	tbEndTimer("Render2dStuff");
 }
 
+static void
+PrepareFrame()
+{
+	PUSH_MEMID(MEMID_RENDERLIST);
+	tbStartTimer(0, "CnstrRenderList");
+#ifdef NEW_RENDERER
+	if(gbNewRenderer){
+		CWorld::AdvanceCurrentScanCode();	// don't think this is even necessary
+		CRenderer::ClearForFrame();
+	}
+#endif
+	PrepareRenderList();
+
+#ifdef FIX_BUGS
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE); // TODO: temp? this fixes OpenGL render but there should be a better place for this
+	// This has to be done BEFORE RwCameraBeginUpdate
+	SetFarClipAndFog();
+#endif
+}
+
 void
 Idle(void *arg)
 {
@@ -1119,21 +1139,7 @@ Idle(void *arg)
 		CentreMouse();
 #endif
 
-		PUSH_MEMID(MEMID_RENDERLIST);
-		tbStartTimer(0, "CnstrRenderList");
-#ifdef NEW_RENDERER
-		if(gbNewRenderer){
-			CWorld::AdvanceCurrentScanCode();	// don't think this is even necessary
-			CRenderer::ClearForFrame();
-		}
-#endif
-		PrepareRenderList();
-
-#ifdef FIX_BUGS
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE); // TODO: temp? this fixes OpenGL render but there should be a better place for this
-		// This has to be done BEFORE RwCameraBeginUpdate
-		SetFarClipAndFog();
-#endif
+		PrepareFrame();
 
 		if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
 			if(!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
