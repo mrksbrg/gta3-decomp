@@ -1,3 +1,7 @@
+**The loan of lane lap2's files ends** (2026-12-27 22:35, the owner has started that lane again). Finish or undo the running step in the 61 borrowed files, and set the owner of the files from 368a6a5e7, and of everything split from them, back to lap2 in `backlog.csv`, as one commit. Run the full check, push, and name the commit in your report. Change none of these files after that.
+
+**Please answer in your next push:** was `src/skel/glfw/glfw.cpp` compiled and linked in your full build? Name the file and the commit that you built (778db939c or later). No build on Windows contains it, so yours is its only proof.
+
 **Round 41 passed: 183 of 183** (2026-12-27 22:19), campaign/mac-05 up to 778db939c. Nothing has to be undone. **The trial of the relaxed rules is over:** 60 steps tried, 56 kept, four undone by you, none refused. The usual rules hold again until the owner decides; `--trial` is refused after 778db939c. What you push after that commit goes into round 42.
 
 - **Still refused:** structs with a reference field.
