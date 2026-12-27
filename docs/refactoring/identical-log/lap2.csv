@@ -3797,3 +3797,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,P,CFireManager::FindFurthestFire_NeverMindFireMen,src/core/Fire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFireManager::FindFurthestFire_NeverMindFireMen differs
 2026-12-28,,E,CCivilianPed::CivilianAI,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,ReactToOtherThreat,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,ReactToOtherThreat,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
