@@ -3268,3 +3268,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,FollowPed,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: FollowPed differs
 2026-12-27,,E,FollowVehicle,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: FollowVehicle differs
 2026-12-27,,P,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: CCamera::StartTransition differs
+2026-12-27,,P,IsFirstPersonMode,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,

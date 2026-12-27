@@ -88,16 +88,22 @@ TurnPedWithCamera(CCamera *camera)
 }
 
 static bool
+IsRunaboutMode(int16 newMode)
+{
+	return newMode == CCam::MODE_SNIPER_RUNABOUT ||
+		newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+		newMode == CCam::MODE_1STPERSON_RUNABOUT ||
+		newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+		newMode == CCam::MODE_FIGHT_CAM_RUNABOUT;
+}
+
+static bool
 IsFirstPersonMode(int16 newMode)
 {
 	return newMode == CCam::MODE_SNIPER ||
 		newMode == CCam::MODE_ROCKETLAUNCHER ||
 		newMode == CCam::MODE_M16_1STPERSON ||
-		newMode == CCam::MODE_SNIPER_RUNABOUT ||
-		newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-		newMode == CCam::MODE_1STPERSON_RUNABOUT ||
-		newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-		newMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+		IsRunaboutMode(newMode) ||
 		newMode == CCam::MODE_HELICANNON_1STPERSON;
 }
 
