@@ -494,86 +494,92 @@ DropBombsNearPlayer(CHeli *heli)
 }
 
 static void
+FindTargetOfCatalina(CHeli *heli, CVector &target)
+{
+	switch(heli->m_pathState){
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+		TargetPathNode(heli, target);
+		break;
+	case 6:
+		target.x = CatalinaTargetX[heli->m_pathState];
+		target.y = CatalinaTargetY[heli->m_pathState];
+		target.z = CatalinaTargetZ[heli->m_pathState];
+		if(heli->GetPosition().z > 31.55f)
+			break;
+		heli->m_pathState = 7;
+		heli->GetMatrix().GetPosition().z = 31.55f;
+		heli->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+		break;
+	case 7:
+		heli->GetMatrix().GetPosition().z = 31.55f;
+		target = heli->GetPosition();
+		break;
+
+
+	// Take off
+	case 8:
+		target.x = heli->GetPosition().x;
+		target.y = heli->GetPosition().y;
+		target.z = 74.0f;
+		if(heli->GetPosition().z < 40.0f)
+			break;
+		PathPoint = 2;
+		heli->m_pathState = 9;
+		break;
+	// Circle around dam
+	case 9:
+		target.x = DamPathX[PathPoint];
+		target.y = DamPathY[PathPoint];
+		target.z = DamPathZ[PathPoint];
+		FlyToNextDamPoint(heli, target);
+		break;
+	case 10:
+		target.x = ShortPathX[PathPoint];
+		target.y = ShortPathY[PathPoint];
+		target.z = ShortPathZ[PathPoint];
+		if((target - heli->GetPosition()).Magnitude() < 9.0f){
+			PathPoint++;
+			if(PathPoint >= 3){
+				heli->m_pathState = 9;
+				PathPoint = 1;
+			}
+		}
+		break;
+	// how do we get here?
+	case 11:
+		target.x = LongPathX[PathPoint];
+		target.y = LongPathY[PathPoint];
+		target.z = LongPathZ[PathPoint];
+		if((target - heli->GetPosition()).Magnitude() < 9.0f){
+			PathPoint++;
+			if(PathPoint >= 7){
+				heli->m_pathState = 9;
+				PathPoint = 0;
+			}
+		}
+		break;
+
+
+	// Fly away
+	case 12:
+		target.x = heli->GetPosition().x;
+		target.y = heli->GetPosition().y;
+		target.z = 200.0f;
+		break;
+	}
+}
+
+static void
 FindTarget(CHeli *heli, CVector2D &vTargetDist)
 {
 	CVector target(0.0f, 0.0f, 0.0f);
 	if(heli->m_heliType == HELI_TYPE_CATALINA && heli->m_heliStatus != HELI_STATUS_SHOT_DOWN){
-		switch(heli->m_pathState){
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-		case 4:
-		case 5:
-			TargetPathNode(heli, target);
-			break;
-		case 6:
-			target.x = CatalinaTargetX[heli->m_pathState];
-			target.y = CatalinaTargetY[heli->m_pathState];
-			target.z = CatalinaTargetZ[heli->m_pathState];
-			if(heli->GetPosition().z > 31.55f)
-				break;
-			heli->m_pathState = 7;
-			heli->GetMatrix().GetPosition().z = 31.55f;
-			heli->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			break;
-		case 7:
-			heli->GetMatrix().GetPosition().z = 31.55f;
-			target = heli->GetPosition();
-			break;
-
-
-		// Take off
-		case 8:
-			target.x = heli->GetPosition().x;
-			target.y = heli->GetPosition().y;
-			target.z = 74.0f;
-			if(heli->GetPosition().z < 40.0f)
-				break;
-			PathPoint = 2;
-			heli->m_pathState = 9;
-			break;
-		// Circle around dam
-		case 9:
-			target.x = DamPathX[PathPoint];
-			target.y = DamPathY[PathPoint];
-			target.z = DamPathZ[PathPoint];
-			FlyToNextDamPoint(heli, target);
-			break;
-		case 10:
-			target.x = ShortPathX[PathPoint];
-			target.y = ShortPathY[PathPoint];
-			target.z = ShortPathZ[PathPoint];
-			if((target - heli->GetPosition()).Magnitude() < 9.0f){
-				PathPoint++;
-				if(PathPoint >= 3){
-					heli->m_pathState = 9;
-					PathPoint = 1;
-				}
-			}
-			break;
-		// how do we get here?
-		case 11:
-			target.x = LongPathX[PathPoint];
-			target.y = LongPathY[PathPoint];
-			target.z = LongPathZ[PathPoint];
-			if((target - heli->GetPosition()).Magnitude() < 9.0f){
-				PathPoint++;
-				if(PathPoint >= 7){
-					heli->m_pathState = 9;
-					PathPoint = 0;
-				}
-			}
-			break;
-
-
-		// Fly away
-		case 12:
-			target.x = heli->GetPosition().x;
-			target.y = heli->GetPosition().y;
-			target.z = 200.0f;
-			break;
-		}
+		FindTargetOfCatalina(heli, target);
 
 		vTargetDist = target - heli->GetPosition();
 		heli->m_fTargetZ = target.z;
