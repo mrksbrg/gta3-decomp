@@ -265,11 +265,17 @@ AnswerPlayerWithCar(CGarage *garage)
 	}
 }
 
+static bool
+IsCarForListDelivered(CGarage *garage)
+{
+	return garage->m_pTarget && !FindPlayerVehicle() && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) &&
+		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget) && garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f);
+}
+
 static void
 CloseOnUndamagedTarget(CGarage *garage)
 {
-	if (garage->m_pTarget && !FindPlayerVehicle() && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) &&
-		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget) && garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f)) {
+	if (IsCarForListDelivered(garage)) {
 #ifdef FIX_BUGS
 		if (!garage->m_pTarget->IsCar() ||
 			((CAutomobile*)(garage->m_pTarget))->Damage.GetEngineStatus() <= ENGINE_STATUS_ON_FIRE &&
