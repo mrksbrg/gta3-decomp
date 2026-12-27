@@ -3542,3 +3542,174 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CGarage::UpdatePaintShop,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,D,CGarage::UpdatePaintShop,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CGarage::UpdateBombShop,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CGarage::UpdateGarageForCarList,src/control/GaragesCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GaragesCars.cpp: CGarage::UpdateGarageForCarList differs; CGarage::UpdateGarageForCarList is new
+2026-12-27,,E,CGarage::UpdateBombShop,src/control/GaragesPlayer.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GaragesPlayer.cpp: CGarage::UpdateBombShop differs
+2026-12-27,,E,CGarage::UpdatePaintShop,src/control/GaragesPlayer.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GaragesPlayer.cpp: CGarage::UpdatePaintShop differs; LowerShopDoor is gone
+2026-12-27,,E,CGarage::UpdatePaintShop,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CloseRoundKeptCar,src/control/GaragesMission.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CGarage::UpdateGarageThatKeepsCar,src/control/GaragesMission.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GaragesMission.cpp: CGarage::UpdateGarageThatKeepsCar differs
+2026-12-27,,E,CGarage::UpdateGarageThatKeepsCar,src/control/GaragesMission.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CloseMissionGarage,src/control/GaragesMission.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CloseMissionGarage,src/control/GaragesMission.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CGarage::UpdateCarCrusher,src/control/GaragesCrusher.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CGarage::UpdateCarCrusher,src/control/GaragesCrusher.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CGarage::UpdateCarCrusher,src/control/GaragesCrusher.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CGarage::UpdateCarCrusher,src/control/GaragesCrusher.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CrushPlayer,src/control/GaragesCrusher.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,DrawMissionResult,src/renderer/HudDraw.cpp src/renderer/HudDrawShared.h src/renderer/HudTexts.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,ShowLights,src/vehicles/CarLights.cpp src/vehicles/CarLights.h src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,FollowPed,src/core/CameraFollow.cpp src/core/CameraFollow.h src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CCamera::IsItTimeForNewcam,src/core/CameraObbe.cpp src/core/CameraObbeTime.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,src/core/CameraTransition.cpp:312 is outside functions and no plain declaration: struct TransitionSwitches
+2026-12-27,,E,CEntity::ProcessLightsForEntity,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,src/renderer/EntityLights.cpp:150 is outside functions and no plain declaration: struct LightClock
+2026-12-27,,D,IsWheelCamOver,src/core/CameraObbeTime.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbeTime.cpp: CCamera::IsItTimeForNewcam differs; IsTargetHidden is new
+2026-12-27,,G,WatchChaseFromPoliceWheel,src/core/CameraObbe.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: CCamera::StartTransition differs; CCamera::StartTransition is new
+2026-12-27,,E,CEntity::ProcessLightsForEntity,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: AddLightPoint is gone; FindLightState is new; CEntity::ProcessLightsForEntity differs
+2026-12-27,,E,CEntity::ProcessLightsForEntity,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: AddLightPoint is gone; FindLightState is new; CEntity::ProcessLightsForEntity differs
+2026-12-27,,S,CStreaming::DeleteRwObjectsBehindCamera,src/core/StreamingDelete.cpp src/core/StreamingDeleteByView.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CPad::EditCodesForControls,src/core/PadEdit.cpp src/core/PadMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CPools::SaveVehiclePool,src/core/PoolsSave.cpp src/core/PoolsSaveVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CPools::SavePedPool,src/core/PoolsSave.cpp src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CountMissionVehicles,src/core/PoolsSaveVehicles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSaveVehicles.cpp: CPools::SaveVehiclePool differs
+2026-12-27,,D,CountMissionVehicles,src/core/PoolsSaveVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CountMissionVehicles,src/core/PoolsSaveVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CPools::SavePedPool,src/core/PoolsSavePeds.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSavePeds.cpp: CPools::SavePedPool differs; CPools::SavePedPool is new
+2026-12-27,,E,CPools::SavePedPool,src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,AddHiddenTreadables,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: AddHiddenTreadables is gone; AddIndexToGroup is new; CCullZones::DoVisibilityTestCullZone differs; CCullZones::DoVisibilityTestCullZone is gone and 4 more
+2026-12-27,,E,AddHiddenTreadables,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs; CEntity::GetClump is new
+2026-12-27,,P,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
+2026-12-27,,S,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp src/core/StreamingRequest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: CCam::Process differs
+2026-12-27,,G,MustFileWait,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs
+2026-12-27,,P,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,StartMP3Player,src/audio/sampman_miles.cpp src/audio/sampman_milesMP3List.cpp src/audio/sampman_milesMP3List.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,cSampleManager::UpdateEffectsVolume,src/audio/sampman_miles.cpp src/audio/sampman_milesVolume.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,cSampleManager::GetCDAudioDriveLetter,src/audio/sampman_miles.cpp src/audio/sampman_milesDisc.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CPhoneInfo::Load,src/control/Phones.cpp src/control/PhonesSave.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CPhoneInfo::Update,src/control/PhoneCalls.cpp src/control/Phones.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,G,CPhoneInfo::Update,src/control/PhoneCalls.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PhoneCalls.cpp: CPhoneInfo::Update differs
+2026-12-27,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: CCam::Process differs
+2026-12-27,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: LookAround is new; CCam::Process differs; CCam::Process is gone
+2026-12-27,,D,CheckShortcut,src/audio/sampman_milesMP3List.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesMP3List.cpp: FollowShortcut is new; _FindMP3s differs; _ResolveLink is gone
+2026-12-27,,E,_FindMP3s,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,G,CPhoneInfo::Update,src/control/PhoneCalls.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PhoneCalls.cpp: CPhoneInfo::Update differs
+2026-12-27,,S,FindBoundPointsAtX,src/core/ZoneCullBounds.cpp src/core/ZoneCullBounds.h src/core/ZoneCullPoints.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,AddRoadEnd,src/control/PathLinks.cpp src/control/PathRoadEnds.cpp src/control/PathRoadEnds.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,ShineHeadlights,src/vehicles/CarHeadlights.cpp src/vehicles/CarHeadlights.h src/vehicles/CarLights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,PushBody,src/entities/PhysicalImpact.cpp src/entities/PhysicalPush.cpp src/entities/PhysicalPush.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,SlowParticleDown,src/renderer/ParticleMotion.cpp src/renderer/ParticleMotion.h src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,SwitchHeight,src/vehicles/CarHydraulics.cpp src/vehicles/CarSuspension.cpp src/vehicles/CarSuspension.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,MoveRwCamera,src/core/CameraProcess.cpp src/core/CameraProcessSteps.cpp src/core/CameraProcessSteps.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,DieOnFoot,src/peds/PedDamage.cpp src/peds/PedInjury.cpp src/peds/PedInjury.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,DamageBodywork,src/vehicles/CarBodywork.cpp src/vehicles/CarBodywork.h src/vehicles/CarHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,EmitCarSplash,src/objects/ParticleObjectSplash.cpp src/objects/ParticleObjectSplash.h src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,TurnToTarget,src/peds/PedKillObjective.cpp src/peds/PedKillTactics.cpp src/peds/PedKillTactics.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,ContinueMove,src/peds/PedFight.cpp src/peds/PedFightMoves.cpp src/peds/PedFightMoves.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,AddRoadEnd,src/control/PathRoadEnds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,_FindMP3s,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,_FindMP3s,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,FindBetaOffsetOfDoor,src/core/CameraFollow.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,FindBetaOffsetOfDoor,src/core/CameraFollow.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraFollow.cpp: FollowPed differs
+2026-12-27,,D,EditFunctionKeys,src/core/PadEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,EditCharAndFunctionKeys,src/core/PadEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CReplay::RecordThisFrame,src/control/Replay.cpp src/control/ReplayRecord.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CReplay::TriggerPlayback,src/control/Replay.cpp src/control/ReplayStart.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,RenderCorona,src/renderer/CoronaRender.cpp src/renderer/CoronaRender.h src/renderer/Coronas.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,cSampleManager::StartChannel,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,cSampleManager::SetChannelPan,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesLoudness.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,cSampleManager::UpdateReverb,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesReverb.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CStreaming::Init2,src/core/Streaming.cpp src/core/StreamingInit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,cSampleManager::SetChannelFrequency,src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,cSampleManager::SetChannelLoopPoints,src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,cSampleManager::SetChannelLoopCount,src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,cSampleManager::GetChannelUsedFlag,src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,cSampleManager::StartChannel,src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,TakesCoverFromTarget,src/peds/PedKillTactics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedKillTactics.cpp: TakesCoverFromTarget differs
+2026-12-27,,E,CReplay::FindOldestBuffer,src/control/Replay.h src/control/ReplayStart.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::FindFirstFocusCoordinate,src/control/Replay.h src/control/ReplayStart.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayStart.cpp: CReplay::FindFirstFocusCoordinate differs; CReplay::TriggerPlayback differs
+2026-12-27,08462116b8,E,CPools::SavePedPool,src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPools::LoadPedPool,src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,cSampleManager::SetChannelVolume,src/audio/sampman_milesLoudness.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,AddHiddenBuildings,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPhoneInfo::Update,src/control/PhoneCalls.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/PhoneCalls.cpp:151 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/PhoneCalls.cpp with FIX_BUGS off: RingPhone is gone; CPhoneInfo::Update differs; nor by its text: LookForPhoneNowAndThen takes phone as `CPhone`, and that is not certainly the type of `m_aPhones[phoneId]` in CPhoneInfo::Update"
+2026-12-27,,D,SetReverbOfChannel,src/audio/sampman_milesReverb.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,WatchChaseFromPoliceWheel,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::TryToStartNewCamMode differs
+2026-12-27,,P,AddLightPoint,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: AddLightPoint is new; CEntity::ProcessLightsForEntity differs
+2026-12-27,,P,FindLightState,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: FindLightState differs
+2026-12-27,,E,CReplay::StoreDetailedPedAnimation,src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,G,cSampleManager::UpdateEffectsVolume,src/audio/sampman_milesVolume.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,G,cSampleManager::UpdateEffectsVolume,src/audio/sampman_milesVolume.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,G,cSampleManager::UpdateEffectsVolume,src/audio/sampman_milesVolume.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,BumpAndRub,src/entities/PhysicalSimpleCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,RenderCorona,src/renderer/CoronaRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CRegisteredCorona::Update,src/renderer/Coronas.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCam::PrintMode,src/core/Cam.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCam::DoAverageOnVector,src/core/Cam.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,ShootAtTarget,src/peds/PedKillTactics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedKillTactics.cpp: ShootWhenLineIsClear differs
+2026-12-27,,E,CReplay::StoreGameState,src/control/Replay.h src/control/ReplayRecord.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::StoreGameState,src/control/Replay.h src/control/ReplayRecord.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::StoreGameState,src/control/Replay.h src/control/ReplayRecord.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::SaveReplayToHD,src/control/Replay.h src/control/ReplayStart.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::PlayReplayFromHD,src/control/Replay.h src/control/ReplayStart.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::PlayReplayFromHD,src/control/ReplayStart.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CReplay::FindOldestBuffer,src/control/Replay.h src/control/ReplayStart.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayStart.cpp: CReplay::SaveReplayToHD differs; CReplay::TriggerPlayback differs; CReplay::WriteBuffers differs; CReplay::FindOldestBuffer differs
+2026-12-27,,D,CCamera::IsItTimeForNewcam,src/core/CameraObbeTime.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CCamera::IsItTimeForNewcam,src/core/CameraObbeTime.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,ShowLights,src/vehicles/CarLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarLights.cpp: ShowBrakeAndReversingLights differs; ShowLights differs; CVector::CVector is new
+2026-12-27,,P,SwitchLightsOnOrOff,src/vehicles/CarLights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,LightWayOfPlayer,src/vehicles/CarHeadlights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,LightWayOfPlayer,src/vehicles/CarHeadlights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,ShowHeadLightsFromAhead,src/vehicles/CarHeadlights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarHeadlights.cpp: ShowHeadLightsFromAhead differs
+2026-12-27,,E,LightWayOfPlayer,src/vehicles/CarHeadlights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CStreaming::RetryLoadFile,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CStreaming::LoadRequestedModels,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,RunToCarOfTarget,src/peds/PedKillTactics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,ShootAtCarOfTarget,src/peds/PedKillTactics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,WaitForClearShot,src/peds/PedKillTactics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,HitTarget,src/peds/PedKillTactics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedKillTactics.cpp: AttackOrFindBetterPlace differs; FaceTarget is new; CGeneral::GetRadianAngleBetweenPoints is gone; TurnToTarget is gone and 1 more
+2026-12-27,,E,RunToCarOfTarget,src/peds/PedKillTactics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,GoesThereAtThatDistance,src/peds/PedSetObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedSetObjective.cpp: CPed::SetObjective differs
+2026-12-27,,E,PrepareForObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CReplay::ProcessReplayCamera,src/control/ReplayPlayback.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayPlayback.cpp: PassMatrixToRwCamera is new; CReplay::PlayBackCamera differs; CReplay::PlayBackThisFrameInterpolation differs; CReplay::ProcessLookAroundCam differs
+2026-12-27,,D,CReplay::PlaybackThisFrame,src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::PlayBackPedHeader,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::CreateRecordedVehicle,src/control/Replay.h src/control/ReplayPlayback.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayPlayback.cpp: CReplay::CreateRecordedVehicle differs; CReplay::CreateRecordedVehicle is gone; CReplay::PlayBackThisFrameInterpolation differs; CReplay::PlayBackVehicle differs and 1 more
+2026-12-27,,E,CReplay::ProcessCarUpdate,src/control/Replay.h src/control/ReplayPlayback.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayPlayback.cpp: CReplay::ProcessCarUpdate differs
+2026-12-27,,E,CReplay::ProcessCarUpdate,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CStreaming::DeleteRwObjectsBehindCameraInSectorList,src/core/StreamingDeleteByView.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CStreaming::DeleteRwObjectsBehindCamera,src/core/StreamingDeleteByView.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-27,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-27,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CPathFind::FindNodeOrientationForCarPlacementFacingDestination,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::GeneratePedCreationCoors differs
+2026-12-27,,P,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::GeneratePedCreationCoors differs
+2026-12-27,,P,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,FindLightState,src/renderer/EntityLights.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CReplay::RetrieveDetailedPedAnimation,src/control/ReplayPeds.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayPeds.cpp: CReplay::RetrieveDetailedPedAnimation differs
+2026-12-27,,E,CReplay::StorePedAnimation,src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::ProcessPedUpdate,src/control/Replay.h src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::RetrievePedAnimation,src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::RetrievePedAnimation,src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,FollowShortcut,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CheckShortcutOrLength,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,_FindMP3s,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CollectAdjacentFiles is new; CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is gone
+2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,EditPadOperatorKeys,src/core/PadEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,EditNavigationKeys,src/core/PadEdit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CollectAdjacentFiles is new; CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is gone
+2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,

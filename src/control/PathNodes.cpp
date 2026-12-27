@@ -51,15 +51,27 @@ CPathFind::FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, floa
 	return closestNode;
 }
 
+static void
+FlattenDirection(CVector &dir)
+{
+	dir.z = 0.0f;
+	dir.Normalise();
+}
+
+static float
+FindFlatHeading(CVector &dir)
+{
+	FlattenDirection(dir);
+	return RADTODEG(dir.Heading());
+}
+
 float
 CPathFind::FindNodeOrientationForCarPlacement(int32 nodeId)
 {
 	if(m_pathNodes[nodeId].numLinks == 0)
 		return 0.0f;
 	CVector dir = m_pathNodes[ConnectedNode(m_pathNodes[nodeId].firstLink)].GetPosition() - m_pathNodes[nodeId].GetPosition();
-	dir.z = 0.0f;
-	dir.Normalise();
-	return RADTODEG(dir.Heading());
+	return FindFlatHeading(dir);
 }
 
 float
@@ -83,8 +95,7 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 
 	for(i = 0; i < m_pathNodes[nodeId].numLinks; i++){
 		dir = m_pathNodes[ConnectedNode(m_pathNodes[nodeId].firstLink + i)].GetPosition() - m_pathNodes[nodeId].GetPosition();
-		dir.z = 0.0f;
-		dir.Normalise();
+		FlattenDirection(dir);
 		float angle = DotProduct2D(dir, targetDir);
 		if(towards){
 			if(angle > bestDot){
@@ -100,9 +111,7 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 	}
 
 	dir = m_pathNodes[bestNode].GetPosition() - m_pathNodes[nodeId].GetPosition();
-	dir.z = 0.0f;
-	dir.Normalise();
-	return RADTODEG(dir.Heading());
+	return FindFlatHeading(dir);
 }
 
 static CVector
@@ -291,6 +300,39 @@ PickNeighbour(CPathFind *paths, int32 node1, int &node2)
 	return true;
 }
 
+static void
+ChooseSpawnDistances(const CVector &pos, CMatrix *camMatrix, PedSpawnView &view)
+{
+	bool visible;
+	SeesCreationCoors(pos, camMatrix, visible);
+	if(!visible){
+		view.minDist = view.minDistOffScreen;
+		view.maxDist = view.maxDistOffScreen;
+	}
+}
+
+static bool
+IsInSpawnRange(const CVector &pos, const PedSpawnView &view)
+{
+	return Distance2D(pos, view.x, view.y) < view.maxDist+20.0f;
+}
+
+static bool
+IsNodeInSpawnRange(CPathNode &node, const PedSpawnView &view)
+{
+	return DistanceSqr2D(node.GetPosition(), view.x, view.y) < sq(view.maxDist+30.0f);
+}
+
+static bool
+PutPlaceOnGround(const CVector &pos, const CreationPlace &place)
+{
+	float groundZ;
+	if(!FindGroundNear(pos, groundZ))
+		return false;
+	place.pPosition->z = groundZ;
+	return true;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix)
 {
@@ -302,23 +344,18 @@ CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &plac
 
 	for(i = 0; i < 400; i++){
 		node1 = PickPedNode(this);
-		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), view.x, view.y) < sq(view.maxDist+30.0f)){
+		if(IsNodeInSpawnRange(m_pathNodes[node1], view)){
 			if(!PickNeighbour(this, node1, node2))
 				continue;
 
 			CVector pos = PickPositionBetween(this, node1, node2, place.pPositionBetweenNodes);
-			if(!(Distance2D(pos, view.x, view.y) < view.maxDist+20.0f))
+			if(!(IsInSpawnRange(pos, view)))
 				continue;
 
 			MoveABit(pos);
 			float dist = Distance2D(pos, view.x, view.y);
 
-			bool visible;
-			SeesCreationCoors(pos, camMatrix, visible);
-			if(!visible){
-				view.minDist = view.minDistOffScreen;
-				view.maxDist = view.maxDistOffScreen;
-			}
+			ChooseSpawnDistances(pos, camMatrix, view);
 			if(!IsBetween(dist, view.minDist, view.maxDist))
 				continue;
 
@@ -326,11 +363,7 @@ CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &plac
 			*place.pNode2 = node2;
 			*place.pPosition = pos;
 
-			float groundZ;
-			if(!FindGroundNear(pos, groundZ))
-				return false;
-			place.pPosition->z = groundZ;
-			return true;
+			return PutPlaceOnGround(pos, place);
 		}
 	}
 	return false;

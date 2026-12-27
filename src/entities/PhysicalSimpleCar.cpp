@@ -115,6 +115,14 @@ CollideAndRub(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisio
 }
 
 static void
+ForgetContact(CPhysical *physical)
+{
+	physical->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+	physical->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+	physical->bHasContacted = false;
+}
+
+static void
 BumpAndRub(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions)
 {
 	if(A->bHasContacted && B->bHasContacted){
@@ -122,9 +130,7 @@ BumpAndRub(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions)
 	}else if(A->bHasContacted){
 		CVector savedMoveFriction = A->m_vecMoveFriction;
 		CVector savedTurnFriction = A->m_vecTurnFriction;
-		A->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		A->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-		A->bHasContacted = false;
+		ForgetContact(A);
 
 		CollideAndRub(A, B, aColPoints, numCollisions);
 
@@ -132,9 +138,7 @@ BumpAndRub(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions)
 	}else if(B->bHasContacted){
 		CVector savedMoveFriction = B->m_vecMoveFriction;
 		CVector savedTurnFriction = B->m_vecTurnFriction;
-		B->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		B->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-		B->bHasContacted = false;
+		ForgetContact(B);
 
 		CollideAndRub(A, B, aColPoints, numCollisions);
 
