@@ -66,6 +66,14 @@ IsMissionCarDelivered(CGarage *garage)
 }
 
 static void
+CloseWithTargetCar(CGarage *garage)
+{
+	HoldPlayer();
+	garage->m_eGarageState = GS_CLOSING;
+	garage->m_bClosingWithoutTargetCar = false;
+}
+
+static void
 CloseMissionGarage(CGarage *garage)
 {
 	if (IsPlayerFarFromMissionGarage(garage)) {
@@ -75,9 +83,7 @@ CloseMissionGarage(CGarage *garage)
 		}
 	}
 	else if (IsMissionCarDelivered(garage)) {
-		HoldPlayer();
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = false;
+		CloseWithTargetCar(garage);
 	}
 }
 
@@ -153,9 +159,7 @@ CloseRoundKeptCar(CGarage *garage)
 		garage->m_bClosingWithoutTargetCar = true;
 	}
 	else if (IsPlayerParkedInKeptCar(garage)) {
-		HoldPlayer();
-		garage->m_eGarageState = GS_CLOSING;
-		garage->m_bClosingWithoutTargetCar = false;
+		CloseWithTargetCar(garage);
 	}
 }
 
