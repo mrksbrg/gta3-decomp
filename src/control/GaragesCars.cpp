@@ -187,11 +187,17 @@ TakeModel(CGarage *garage)
 	}
 }
 
+static bool
+IsWantedCarAloneInside(CGarage *garage)
+{
+	return garage->m_pTarget && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) && !garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget);
+}
+
 static void
 CloseGarageForModel(CGarage *garage)
 {
 	if (!FindPlayerVehicle()) {
-		if (garage->m_pTarget && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) && !garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget)) {
+		if (IsWantedCarAloneInside(garage)) {
 			if (garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f)) {
 				HoldPlayer();
 				garage->m_eGarageState = GS_CLOSING;
