@@ -220,6 +220,16 @@ int8 CRunningScript::SetPlayerHooker()
 	return 0;
 }
 
+int8 CRunningScript::IsPlayerOnFoot()
+{
+	CollectParameters(&m_nIp, 1);
+	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	UpdateCompareFlag(!pPed->bInVehicle && pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER &&
+		pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -778,14 +788,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_PLAYER_ON_FOOT:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		UpdateCompareFlag(!pPed->bInVehicle && pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER &&
-			pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER);
-		return 0;
-	}
+		return IsPlayerOnFoot();
 	case COMMAND_IS_CHAR_ON_FOOT:
 	{
 		CollectParameters(&m_nIp, 1);
