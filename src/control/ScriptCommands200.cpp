@@ -117,6 +117,22 @@ ChooseKindOfServicePed(void)
 	}
 }
 
+static void
+TakePlayerOutOfVehicle(CPlayerInfo* pPlayer)
+{
+	script_assert(pPlayer->m_pPed->m_pMyVehicle);
+	if (pPlayer->m_pPed->m_pMyVehicle->bIsBus)
+		pPlayer->m_pPed->bRenderPedInCar = true;
+	if (pPlayer->m_pPed->m_pMyVehicle->pDriver == pPlayer->m_pPed){
+		pPlayer->m_pPed->m_pMyVehicle->RemoveDriver();
+		pPlayer->m_pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+		pPlayer->m_pPed->m_pMyVehicle->bEngineOn = false;
+		pPlayer->m_pPed->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+	}else{
+		pPlayer->m_pPed->m_pMyVehicle->RemovePassenger(pPlayer->m_pPed);
+	}
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -496,17 +512,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
 		PutOnGroundIfNoHeight(pos);
 		if (pPlayer->m_pPed->bInVehicle){
-			script_assert(pPlayer->m_pPed->m_pMyVehicle);
-			if (pPlayer->m_pPed->m_pMyVehicle->bIsBus)
-				pPlayer->m_pPed->bRenderPedInCar = true;
-			if (pPlayer->m_pPed->m_pMyVehicle->pDriver == pPlayer->m_pPed){
-				pPlayer->m_pPed->m_pMyVehicle->RemoveDriver();
-				pPlayer->m_pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-				pPlayer->m_pPed->m_pMyVehicle->bEngineOn = false;
-				pPlayer->m_pPed->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-			}else{
-				pPlayer->m_pPed->m_pMyVehicle->RemovePassenger(pPlayer->m_pPed);
-			}
+			TakePlayerOutOfVehicle(pPlayer);
 		}
 		pPlayer->m_pPed->bInVehicle = false;
 		pPlayer->m_pPed->m_pMyVehicle = nil;
