@@ -179,4 +179,4 @@ mac-177,src/control/ScriptCommands0.cpp,cases CRunningScript::ProcessCommands0To
 mac-178,src/control/Script3Commands600.cpp,cases CRunningScript::ProcessCommands600To699,2026-12-27 03:19,1017791553,7.16,16,2026-12-27 03:34,e1ead55737,7.35 9.38,kept
 mac-179,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,2026-12-27 03:36,4b6d1b63a6,7.39,19,2026-12-27 04:07,685bf5e918,8.04 7.78,kept
 mac-180,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-27 04:09,389a882d42,9.02,0,2026-12-27 04:09,8fa54bbd1a,9.02,undone
-mac-181,src/renderer/SpecialFXMarkers.cpp,smell Excess Number of Function Arguments,2026-12-27 04:09,9a44455115,9.68,,,,,open
+mac-181,src/renderer/SpecialFXMarkers.cpp,smell Excess Number of Function Arguments,2026-12-27 04:09,9a44455115,9.68,2,2026-12-27 04:10,19a3292428,9.68,undone
