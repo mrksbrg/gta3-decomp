@@ -318,3 +318,4 @@ src/core/PadMouseUpdate.cpp,src/core/PadMouse.cpp,b99c194e8c
 src/control/SceneEditChooseCommand.cpp,src/control/SceneEditHelpers.cpp,9ec98ba2ce
 src/core/GameTidyModels.cpp,src/core/GameTidy.cpp,1536314c1f
 src/control/ScriptInArea.cpp,src/control/ScriptCommands100Long.cpp,7efab868f8
+src/control/ScriptCoordinates.cpp,src/control/ScriptCommands100Long.cpp,9cb41ae4db
