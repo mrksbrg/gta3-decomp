@@ -452,6 +452,20 @@ int8 CRunningScript::IsCharStillAlive()
 	return 0;
 }
 
+int8 CRunningScript::DeleteChar()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	if (ped) {
+		LeaveVehicle(ped);
+		CWorld::RemoveReferencesToDeletedObject(ped);
+		delete ped;
+		--CPopulation::ms_nTotalMissionPeds;
+	}
+	DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -754,18 +768,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 	case COMMAND_CREATE_CHAR:
 		return CreateChar();
 	case COMMAND_DELETE_CHAR:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		if (ped) {
-			LeaveVehicle(ped);
-			CWorld::RemoveReferencesToDeletedObject(ped);
-			delete ped;
-			--CPopulation::ms_nTotalMissionPeds;
-		}
-		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
-		return 0;
-	}
+		return DeleteChar();
 	case COMMAND_CHAR_WANDER_DIR:
 		return CharWanderDir();
 	/* Not implemented.
