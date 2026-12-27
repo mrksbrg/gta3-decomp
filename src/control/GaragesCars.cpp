@@ -191,6 +191,16 @@ void CGarage::UpdateGarageForOneModel()
 	}
 }
 
+static bool
+IsPlayerInCarAtDoor(CGarage *garage)
+{
+	return FindPlayerVehicle() &&
+	garage->CalcSmallestDistToGarageDoorSquared(
+		FindPlayerVehicle()->GetPosition().x,
+		FindPlayerVehicle()->GetPosition().y
+		) < SQR(DISTANCE_TO_ACTIVATE_GARAGE);
+}
+
 void CGarage::UpdateGarageForCarList()
 {
 	switch (m_eGarageState) {
@@ -240,11 +250,7 @@ void CGarage::UpdateGarageForCarList()
 		UpdateDoorsHeight();
 		break;
 	case GS_FULLYCLOSED:
-		if (FindPlayerVehicle() &&
-			CalcSmallestDistToGarageDoorSquared(
-				FindPlayerVehicle()->GetPosition().x,
-				FindPlayerVehicle()->GetPosition().y
-				) < SQR(DISTANCE_TO_ACTIVATE_GARAGE)) {
+		if (IsPlayerInCarAtDoor(this)) {
 			if (DoesCraigNeedThisCar(FindPlayerVehicle()->GetModelIndex())) {
 				if (FindPlayerVehicle()->VehicleCreatedBy == MISSION_VEHICLE)
 					CGarages::TriggerMessage("GA_1A", -1, 5000, -1); // Come back when you're not so busy...
