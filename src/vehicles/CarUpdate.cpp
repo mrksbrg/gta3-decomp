@@ -94,6 +94,14 @@ UseSpecialControls(CAutomobile *car)
 	}
 }
 
+static void
+LeaveUpsideDownCar(CAutomobile *car, int i)
+{
+	if(car->pPassengers[i])
+		if(ShouldPassengerLeaveUpsideDownCar(car, i))
+			car->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, car);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -132,9 +140,7 @@ CAutomobile::ProcessControl(void)
 	// Process passengers
 	if(HasPassengersUpsideDown(this)){
 		for(i = 0; i < m_nNumMaxPassengers; i++)
-			if(pPassengers[i])
-				if(ShouldPassengerLeaveUpsideDownCar(this, i))
-					pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, this);
+			LeaveUpsideDownCar(this, i);
 	}
 
 	CRubbish::StirUp(this);
