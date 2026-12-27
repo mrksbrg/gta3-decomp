@@ -107,14 +107,9 @@ RenderWithSides(CEntity *e)
 static bool
 IsBuildingSwitchedOff(CEntity *e)
 {
-	if(e->bIsBIGBuilding){
-		if(gbDontRenderBigBuildings)
-			return true;
-	}else{
-		if(gbDontRenderBuildings)
-			return true;
-	}
-	return false;
+	if(e->bIsBIGBuilding)
+		return gbDontRenderBigBuildings;
+	return gbDontRenderBuildings;
 }
 
 static bool
