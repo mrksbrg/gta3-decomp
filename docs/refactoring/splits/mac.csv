@@ -158,3 +158,5 @@ src/core/CamHeightHelpers.cpp,src/core/CamHeight.cpp,7fcc12f3f8
 src/core/CamHeightHelpers.h,src/core/CamHeight.cpp,7fcc12f3f8
 src/peds/PedObjectiveHelpers.cpp,src/peds/PedObjective.cpp,05b58b7405
 src/peds/PedObjectiveHelpers.h,src/peds/PedObjective.cpp,05b58b7405
+src/core/CamFreeHelpers.cpp,src/core/CamFree.cpp,57922aae69
+src/core/CamFreeHelpers.h,src/core/CamFree.cpp,57922aae69
