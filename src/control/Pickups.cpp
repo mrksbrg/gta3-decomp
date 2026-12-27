@@ -340,6 +340,45 @@ IsTouched(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle)
 	return isPickupTouched;
 }
 
+void
+CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result)
+{
+	CPad::GetPad(0)->StartShake(120, 100);
+	switch (m_eType)
+	{
+	case PICKUP_IN_SHOP:
+		BuyInShop(player, playerId, result);
+		break;
+	case PICKUP_ON_STREET:
+	case PICKUP_ON_STREET_SLOW:
+		TakeFromStreet(player, vehicle, playerId, result);
+		break;
+	case PICKUP_ONCE:
+	case PICKUP_ONCE_TIMEOUT:
+		if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
+			GiveFoundWeapon(this, player);
+		}
+		result = true;
+		Remove();
+		break;
+	case PICKUP_COLLECTABLE1:
+		TakeCollectable(playerId, result);
+		break;
+	case PICKUP_MONEY:
+		CWorld::Players[playerId].m_nMoney += m_nQuantity;
+		sprintf(gString, "$%d", m_nQuantity);
+#ifdef MONEY_MESSAGES
+		CMoneyMessages::RegisterOne(m_vecPos + CVector(0.0f, 0.0f, 1.0f), gString, { 0, 255, 0, 0.5f, 0.5f });
+#endif
+		result = true;
+		Remove();
+		DMAudio.PlayFrontEndSound(SOUND_PICKUP_MONEY, 0);
+		break;
+	default:
+		break;
+	}
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -362,40 +401,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 
 		// if we didn't then we've got nothing to do
 		if (isPickupTouched && CanBePickedUp(player)) {
-			CPad::GetPad(0)->StartShake(120, 100);
-			switch (m_eType)
-			{
-			case PICKUP_IN_SHOP:
-				BuyInShop(player, playerId, result);
-				break;
-			case PICKUP_ON_STREET:
-			case PICKUP_ON_STREET_SLOW:
-				TakeFromStreet(player, vehicle, playerId, result);
-				break;
-			case PICKUP_ONCE:
-			case PICKUP_ONCE_TIMEOUT:
-				if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
-					GiveFoundWeapon(this, player);
-				}
-				result = true;
-				Remove();
-				break;
-			case PICKUP_COLLECTABLE1:
-				TakeCollectable(playerId, result);
-				break;
-			case PICKUP_MONEY:
-				CWorld::Players[playerId].m_nMoney += m_nQuantity;
-				sprintf(gString, "$%d", m_nQuantity);
-#ifdef MONEY_MESSAGES
-				CMoneyMessages::RegisterOne(m_vecPos + CVector(0.0f, 0.0f, 1.0f), gString, { 0, 255, 0, 0.5f, 0.5f });
-#endif
-				result = true;
-				Remove();
-				DMAudio.PlayFrontEndSound(SOUND_PICKUP_MONEY, 0);
-				break;
-			default:
-				break;
-			}
+			GiveToPlayer(player, vehicle, playerId, result);
 		}
 	} else {
 		switch (m_eType)
