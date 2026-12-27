@@ -83,10 +83,7 @@ static void
 EditFunctionKeys(int32 *pRsKeys)
 {
 	for ( int32 i = 0; i < 12; i++ )
-	{
-		if ( CPad::GetPad(0)->GetFJustDown(i) )
-			*pRsKeys = i + rsF1;
-	}
+		TakeKeyIfDown(CPad::GetPad(0)->GetFJustDown(i), i + rsF1, pRsKeys);
 }
 
 static void
