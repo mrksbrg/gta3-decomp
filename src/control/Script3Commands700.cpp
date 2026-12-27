@@ -362,6 +362,17 @@ int8 CRunningScript::CreateMoneyPickup()
 	return 0;
 }
 
+int8 CRunningScript::IsCharInCharsGroup()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	CPed* pLeader = CPools::GetPedPool()->GetAt(ScriptParams[1]);
+	script_assert(pPed);
+	script_assert(pLeader);
+	UpdateCompareFlag(pPed->m_leader == pLeader);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -868,15 +879,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CHAR_IN_CHARS_GROUP:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		CPed* pLeader = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-		script_assert(pPed);
-		script_assert(pLeader);
-		UpdateCompareFlag(pPed->m_leader == pLeader);
-		return 0;
-	}
+		return IsCharInCharsGroup();
 	default:
 		script_assert(0);
 	}
