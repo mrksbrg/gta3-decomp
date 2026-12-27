@@ -163,6 +163,17 @@ AddToLoadedList(int32 streamId)
 	}
 }
 
+static void
+MarkAsLoaded(int32 streamId)
+{
+	if(CStreaming::ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
+#ifndef USE_CUSTOM_ALLOCATOR
+		CStreaming::ms_memoryUsed += CStreaming::ms_aInfoForModel[streamId].GetCdSize() * CDSTREAM_SECTOR_SIZE;
+#endif
+	}
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -264,12 +275,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	AddToLoadedList(streamId);
 
 	// Mark objects as loaded
-	if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){
-		ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
-#ifndef USE_CUSTOM_ALLOCATOR
-		ms_memoryUsed += ms_aInfoForModel[streamId].GetCdSize() * CDSTREAM_SECTOR_SIZE;
-#endif
-	}
+	MarkAsLoaded(streamId);
 
 	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 	timeDiff = endTime - startTime;
