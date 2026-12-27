@@ -86,6 +86,23 @@ void CSceneEdit::InitPlayback(void)
 	m_bDrawGotoArrow = false;
 }
 
+static void
+PlayNewActor(void)
+{
+	CSceneEdit::m_nPedmodelId = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nModelIndex;
+	CSceneEdit::m_vecCurrentPosition = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_vecPosition;
+	if (!CStreaming::HasModelLoaded(CSceneEdit::m_nPedmodelId)) {
+		CStreaming::RequestModel(CSceneEdit::m_nPedmodelId, 0);
+#ifdef FIX_BUGS
+		CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
+#endif
+		return;
+	}
+	CreateMovieActor();
+	CSceneEdit::m_nNumActors++;
+	CSceneEdit::m_nCurrentMovieCommand++;
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -108,18 +125,7 @@ void CSceneEdit::PlayBack(void)
 		break;
 	case MOVIE_NEW_ACTOR:
 	{
-		m_nPedmodelId = Movie[m_nCurrentMovieCommand].m_nModelIndex;
-		m_vecCurrentPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		if (!CStreaming::HasModelLoaded(m_nPedmodelId)) {
-			CStreaming::RequestModel(m_nPedmodelId, 0);
-#ifdef FIX_BUGS
-			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-			break;
-		}
-		CreateMovieActor();
-		m_nNumActors++;
-		m_nCurrentMovieCommand++;
+		PlayNewActor();
 		break;
 	}
 	case MOVIE_NEW_VEHICLE:
