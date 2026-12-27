@@ -464,6 +464,7 @@ public:
 	int8 SetObjectCoordinates();
 	int8 SetCharObjGotoAreaOnFoot();
 	int8 SetCharObjKillCharOnFoot();
+	int8 SetCharObjKillPlayerOnFoot();
 	int8 ProcessCommands500To599(int32);
 	int8 SetCharHealth();
 	int8 SetCharObjRunToCoord();
