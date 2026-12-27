@@ -65,6 +65,34 @@ HasFadedOut(tSound &sample)
 	return false;
 }
 
+static void
+AddReleasingSound(cAudioManager *audio, uint8 queue, bool8 *toProcess, uint8 i)
+{
+	tSound &sample = audio->m_aRequestedQueue[queue][audio->m_aRequestedOrderList[queue][i]];
+	if (sample.m_bIsPlayingFinished)
+		return;
+
+	toProcess[i] = FALSE;
+	FindInActiveQueue(audio, sample, toProcess, i);
+	if (toProcess[i])
+		return;
+
+#ifdef AUDIO_REFLECTIONS
+	if (sample.m_nCounter <= 255 || sample.m_nReflectionDelay == 0) // check if not delayed reflection
+#endif
+	{
+#ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
+		FollowEntityWhileReleasing(audio, sample);
+#endif
+		if (HasFadedOut(sample))
+			return;
+		LowerReleasingPriority(audio, sample);
+		sample.m_bStatic = FALSE;
+	}
+	memcpy(&audio->m_sQueueSample, &sample, sizeof(tSound));
+	audio->AddSampleToRequestedQueue();
+}
+
 void
 cAudioManager::AddReleasingSounds()
 {
@@ -78,28 +106,6 @@ cAudioManager::AddReleasingSounds()
 	uint8 queue = m_nActiveQueue == 0 ? 1 : 0;
 
 	for (uint8 i = 0; i < m_nRequestedCount[queue]; i++) {
-		tSound &sample = m_aRequestedQueue[queue][m_aRequestedOrderList[queue][i]];
-		if (sample.m_bIsPlayingFinished)
-			continue;
-
-		toProcess[i] = FALSE;
-		FindInActiveQueue(this, sample, toProcess, i);
-		if (toProcess[i])
-			continue;
-
-#ifdef AUDIO_REFLECTIONS
-		if (sample.m_nCounter <= 255 || sample.m_nReflectionDelay == 0) // check if not delayed reflection
-#endif
-		{
-#ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
-			FollowEntityWhileReleasing(this, sample);
-#endif
-			if (HasFadedOut(sample))
-				continue;
-			LowerReleasingPriority(this, sample);
-			sample.m_bStatic = FALSE;
-		}
-		memcpy(&m_sQueueSample, &sample, sizeof(tSound));
-		AddSampleToRequestedQueue();
+		AddReleasingSound(this, queue, toProcess, i);
 	}
 }
