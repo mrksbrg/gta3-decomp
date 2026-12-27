@@ -174,6 +174,14 @@ SetupFadingEntity(CEntity *ent, CSimpleModelInfo *mi, RpAtomic *a, float dist)
 }
 
 static int32
+RequestModel(float dist, CSimpleModelInfo *mi, bool request)
+{
+	if(IsModelWorthRequesting(dist, mi, request))
+		return VIS_STREAMME;
+	return VIS_INVISIBLE;
+}
+
+static int32
 SetupMissingEntity(CEntity *ent, CSimpleModelInfo *mi, float dist, bool request)
 {
 	// Object is not loaded, figure out what to do
@@ -181,9 +189,7 @@ SetupMissingEntity(CEntity *ent, CSimpleModelInfo *mi, float dist, bool request)
 	if(mi->m_noFade){
 		mi->m_isDamaged = false;
 		// request model
-		if(IsModelWorthRequesting(dist, mi, request))
-			return VIS_STREAMME;
-		return VIS_INVISIBLE;
+		return RequestModel(dist, mi, request);
 	}
 
 	// We might be fading
@@ -192,9 +198,7 @@ SetupMissingEntity(CEntity *ent, CSimpleModelInfo *mi, float dist, bool request)
 	mi->m_isDamaged = false;
 	if(a == nil){
 		// request model
-		if(IsModelWorthRequesting(dist - FADE_DISTANCE, mi, request))
-			return VIS_STREAMME;
-		return VIS_INVISIBLE;
+		return RequestModel(dist - FADE_DISTANCE, mi, request);
 	}
 
 	return SetupFadingEntity(ent, mi, a, dist);
