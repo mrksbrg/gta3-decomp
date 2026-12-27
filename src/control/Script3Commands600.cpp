@@ -209,6 +209,14 @@ int8 CRunningScript::GetNumOfModelsKilledByPlayer()
 	return 0;
 }
 
+int8 CRunningScript::IsCharStopped()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	UpdateCompareFlag(CTheScripts::IsPedStopped(pPed));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -588,12 +596,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CHAR_STOPPED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(CTheScripts::IsPedStopped(pPed));
-		return 0;
-	}
+		return IsCharStopped();
 	case COMMAND_MESSAGE_WAIT:
 		return MessageWait();
 	case COMMAND_ADD_PARTICLE_EFFECT:
