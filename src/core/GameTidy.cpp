@@ -433,21 +433,6 @@ void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 #endif
 }
 
-#ifdef USE_CUSTOM_ALLOCATOR
-static CBaseModelInfo*
-FindNextModelInfo(int32 &modelIndex)
-{
-	CBaseModelInfo *mi;
-	do{
-		mi = CModelInfo::GetModelInfo(modelIndex);
-		modelIndex++;
-		if(modelIndex >= MODELINFOSIZE)
-			modelIndex = 0;
-	}while(mi == nil);
-	return mi;
-}
-#endif
-
 void CGame::ProcessTidyUpMemory(void)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -460,7 +445,13 @@ void CGame::ProcessTidyUpMemory(void)
 
 	// model infos
 	for(int numCleanedUp = 0; numCleanedUp < 10; numCleanedUp++){
-		CBaseModelInfo *mi = FindNextModelInfo(modelIndex);
+		CBaseModelInfo *mi;
+		do{
+			mi = CModelInfo::GetModelInfo(modelIndex);
+			modelIndex++;
+			if(modelIndex >= MODELINFOSIZE)
+				modelIndex = 0;
+		}while(mi == nil);
 
 		if(TidyUpModelInfo(mi, true))
 			return;
