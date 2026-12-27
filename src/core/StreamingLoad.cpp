@@ -250,6 +250,13 @@ CStreaming::RetryLoadFile(int32 ch)
 	ContinueRetry(ch);
 }
 
+static bool
+HasDataToLoad(int32 ch)
+{
+	return CStreaming::ms_channel[ch].state == CHANNELSTATE_READING ||
+	   CStreaming::ms_channel[ch].state == CHANNELSTATE_STARTED;
+}
+
 void
 CStreaming::LoadRequestedModels(void)
 {
@@ -260,8 +267,7 @@ CStreaming::LoadRequestedModels(void)
 		currentChannel = 0;
 
 	// We have data, load
-	if(ms_channel[currentChannel].state == CHANNELSTATE_READING ||
-	   ms_channel[currentChannel].state == CHANNELSTATE_STARTED)
+	if(HasDataToLoad(currentChannel))
 		ProcessLoadingChannel(currentChannel);
 
 	if(ms_channelError == -1){
