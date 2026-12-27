@@ -198,6 +198,13 @@ StopAndLetOfficersOut(CVehicle *pVehicle)
 		pVehicle->m_bSirenOrAlarm = false;
 }
 
+static bool
+CanDriveStraightAtPlayer(CVehicle *pVehicle)
+{
+	return CCarAI::FindSwitchDistanceClose(pVehicle) > (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() ||
+		pVehicle->AutoPilot.m_bIgnorePathfinding;
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -218,8 +225,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 	case STATUS_PHYSICS:
 		switch (pVehicle->AutoPilot.m_nCarMission) {
 		case MISSION_RAMPLAYER_FARAWAY:
-			if (FindSwitchDistanceClose(pVehicle) > (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() ||
-				pVehicle->AutoPilot.m_bIgnorePathfinding) {
+			if (CanDriveStraightAtPlayer(pVehicle)) {
 				pVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_CLOSE;
 				TurnOnSiren(pVehicle);
 			}
@@ -253,8 +259,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 				MellowOutChaseSpeed(pVehicle);
 			break;
 		case MISSION_BLOCKPLAYER_FARAWAY:
-			if (FindSwitchDistanceClose(pVehicle) > (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() ||
-				pVehicle->AutoPilot.m_bIgnorePathfinding) {
+			if (CanDriveStraightAtPlayer(pVehicle)) {
 				pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKPLAYER_CLOSE;
 				TurnOnSiren(pVehicle);
 			}
