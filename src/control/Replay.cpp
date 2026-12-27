@@ -906,6 +906,18 @@ void CReplay::EmptyAllPools(void)
 	}
 }
 
+static void
+MarkPedsAsNew(void)
+{
+	int i = CPools::GetPedPool()->GetSize();
+	while (--i >= 0) {
+		CPed* p = CPools::GetPedPool()->GetSlot(i);
+		if (!p)
+			continue;
+		p->bHasAlreadyBeenRecorded = false;
+	}
+}
+
 void CReplay::MarkEverythingAsNew(void)
 {
 	int i = CPools::GetVehiclePool()->GetSize();
@@ -915,13 +927,7 @@ void CReplay::MarkEverythingAsNew(void)
 			continue;
 		v->bHasAlreadyBeenRecorded = false;
 	}
-	i = CPools::GetPedPool()->GetSize();
-	while (--i >= 0) {
-		CPed* p = CPools::GetPedPool()->GetSlot(i);
-		if (!p)
-			continue;
-		p->bHasAlreadyBeenRecorded = false;
-	}
+	MarkPedsAsNew();
 }
 
 void CReplay::SaveReplayToHD(void)
