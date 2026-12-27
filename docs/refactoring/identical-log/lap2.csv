@@ -3607,3 +3607,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,DamageBodywork,src/vehicles/CarBodywork.cpp src/vehicles/CarBodywork.h src/vehicles/CarHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,EmitCarSplash,src/objects/ParticleObjectSplash.cpp src/objects/ParticleObjectSplash.h src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,TurnToTarget,src/peds/PedKillObjective.cpp src/peds/PedKillTactics.cpp src/peds/PedKillTactics.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,ContinueMove,src/peds/PedFight.cpp src/peds/PedFightMoves.cpp src/peds/PedFightMoves.h,identical,19.44.35230,d06a7ceb3560,

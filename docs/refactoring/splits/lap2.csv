@@ -212,3 +212,5 @@ src/objects/ParticleObjectSplash.cpp,src/objects/ParticleObjectUpdate.cpp,5f142b
 src/objects/ParticleObjectSplash.h,src/objects/ParticleObjectUpdate.cpp,5f142b4352
 src/peds/PedKillTactics.cpp,src/peds/PedKillObjective.cpp,ac2e746c2a
 src/peds/PedKillTactics.h,src/peds/PedKillObjective.cpp,ac2e746c2a
+src/peds/PedFightMoves.cpp,src/peds/PedFight.cpp,79753b50b9
+src/peds/PedFightMoves.h,src/peds/PedFight.cpp,79753b50b9
