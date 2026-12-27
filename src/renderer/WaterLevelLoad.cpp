@@ -82,43 +82,6 @@ ReadWaterLevels(int32 hFile)
 }
 #endif
 
-#ifndef MASTER
-static void
-RemoveTilesUnderLand(int8 (*aWaterFineBlockList)[MAX_SMALL_SECTORS], const float *ms_aWaterZs)
-{
-	for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
-	{
-		float worldX = WATER_START_X + x * SMALL_SECTOR_SIZE;
-
-		for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
-		{
-			if (!(aWaterFineBlockList[x][y] >= 0))
-				continue;
-			float worldY = WATER_START_Y + y * SMALL_SECTOR_SIZE;
-
-			int32 i;
-			for (i = 0; i <= 8; i++)
-			{
-				for (int32 j = 0; j <= 8; j++)
-				{
-					CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
-
-					if (IsWaterPointBlocked(worldPos))
-						continue;
-
-					// at least one point in the tile wasn't blocked, so don't remove water
-					i = 1000;
-					break;
-				}
-			}
-
-			if (i < 1000)
-				aWaterFineBlockList[x][y] = NO_WATER;
-		}
-	}
-}
-#endif
-
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -193,7 +156,36 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 		}
 
 		// remove tiles that are obscured by land
-		RemoveTilesUnderLand(aWaterFineBlockList, ms_aWaterZs);
+		for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
+		{
+			float worldX = WATER_START_X + x * SMALL_SECTOR_SIZE;
+
+			for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
+			{
+				if (!(aWaterFineBlockList[x][y] >= 0))
+					continue;
+				float worldY = WATER_START_Y + y * SMALL_SECTOR_SIZE;
+
+				int32 i;
+				for (i = 0; i <= 8; i++)
+				{
+					for (int32 j = 0; j <= 8; j++)
+					{
+						CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
+
+						if (IsWaterPointBlocked(worldPos))
+							continue;
+
+						// at least one point in the tile wasn't blocked, so don't remove water
+						i = 1000;
+						break;
+					}
+				}
+
+				if (i < 1000)
+					aWaterFineBlockList[x][y] = NO_WATER;
+			}
+		}
 
 		RemoveIsolatedWater();
 
