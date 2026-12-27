@@ -1861,6 +1861,19 @@ windowIconifyCB(GLFWwindow* window, int iconified) {
  *****************************************************************************
  */
 #ifdef _WIN32
+static void
+SetWindowIcon(HINSTANCE instance)
+{
+	HWND wnd = glfwGetWin32Window(PSGLOBAL(window));
+
+	HICON icon = LoadIcon(instance, MAKEINTRESOURCE(IDI_MAIN_ICON));
+
+	SendMessage(wnd, WM_SETICON, ICON_BIG, (LPARAM)icon);
+	SendMessage(wnd, WM_SETICON, ICON_SMALL, (LPARAM)icon);
+}
+#endif
+
+#ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
 	HINSTANCE prevInstance	__RWUNUSED__,
@@ -1963,12 +1976,7 @@ main(int argc, char *argv[])
 	}
 
 #ifdef _WIN32
-	HWND wnd = glfwGetWin32Window(PSGLOBAL(window));
-
-	HICON icon = LoadIcon(instance, MAKEINTRESOURCE(IDI_MAIN_ICON));
-
-	SendMessage(wnd, WM_SETICON, ICON_BIG, (LPARAM)icon);
-	SendMessage(wnd, WM_SETICON, ICON_SMALL, (LPARAM)icon);
+	SetWindowIcon(instance);
 #endif
 
 	psPostRWinit();
