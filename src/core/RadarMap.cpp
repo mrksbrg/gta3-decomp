@@ -188,6 +188,24 @@ FindLastCrossedEdge(const CVector2D *rect, int i, int &laste)
 	}
 }
 
+static void
+SurroundRadar(CVector2D *poly, const CVector2D *corners, const CVector2D *rect, int &n)
+{
+	// If no points, either the rectangle is completely outside or completely surrounds the radar
+	// no idea what's going on here...
+	float m = (rect[0].y - rect[1].y) / (rect[0].x - rect[1].x);
+	if ((m*rect[3].x - rect[3].y) * (m*rect[0].x - rect[0].y) < 0.0f) {
+		m = (rect[0].y - rect[3].y) / (rect[0].x - rect[3].x);
+		if ((m*rect[1].x - rect[1].y) * (m*rect[0].x - rect[0].y) < 0.0f) {
+			poly[0] = corners[0];
+			poly[1] = corners[1];
+			poly[2] = corners[2];
+			poly[3] = corners[3];
+			n = 4;
+		}
+	}
+}
+
 int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 {
 	CVector2D corners[4] = {
@@ -242,19 +260,7 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 		}
 
 	if (n == 0) {
-		// If no points, either the rectangle is completely outside or completely surrounds the radar
-		// no idea what's going on here...
-		float m = (rect[0].y - rect[1].y) / (rect[0].x - rect[1].x);
-		if ((m*rect[3].x - rect[3].y) * (m*rect[0].x - rect[0].y) < 0.0f) {
-			m = (rect[0].y - rect[3].y) / (rect[0].x - rect[3].x);
-			if ((m*rect[1].x - rect[1].y) * (m*rect[0].x - rect[0].y) < 0.0f) {
-				poly[0] = corners[0];
-				poly[1] = corners[1];
-				poly[2] = corners[2];
-				poly[3] = corners[3];
-				n = 4;
-			}
-		}
+		SurroundRadar(poly, corners, rect, n);
 	}
 
 	return n;
