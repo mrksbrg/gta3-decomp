@@ -368,6 +368,16 @@ StartFittingBomb(CGarage *garage)
 	DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
 }
 
+static void
+CloseBombShop(CGarage *garage)
+{
+	LowerShopDoor(garage);
+	if (garage->m_fDoorPos == 0.0f) {
+		StartFittingBomb(garage);
+	}
+	garage->UpdateDoorsHeight();
+}
+
 void CGarage::UpdateBombShop()
 {
 	switch (m_eGarageState) {
@@ -375,11 +385,7 @@ void CGarage::UpdateBombShop()
 		TakeCarForBomb(this);
 		break;
 	case GS_CLOSING:
-		LowerShopDoor(this);
-		if (m_fDoorPos == 0.0f) {
-			StartFittingBomb(this);
-		}
-		UpdateDoorsHeight();
+		CloseBombShop(this);
 		break;
 	case GS_FULLYCLOSED:
 		if (CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction) {
