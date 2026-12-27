@@ -229,3 +229,4 @@ mac-227,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadio
 mac-228,src/control/Script5Collective.cpp,smell the commands for collectives repeat each other,2026-12-27 13:32,ab155f1abd,4.99,8,2026-12-27 13:38,7327509a94,5.19,kept
 mac-229,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 14:13,019c4feb8a,6.39,3,2026-12-27 14:17,a85b7ac8c5,6.93 9.41,kept
 mac-230,src/peds/PedSetEntityObjective.cpp,function CPed::SetObjective,2026-12-27 14:47,d636637fea,8.56,2,2026-12-27 14:48,9cc9c3132b,9.09 9.39,kept
+mac-231,src/core/ControllerMenuButtons.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp,2026-12-27 14:48,557adee3f1,9.13,,,,,open
