@@ -154,6 +154,13 @@ CReplay::ReadBuffers(int fr)
 		BufferStatus[slot++] = REPLAYBUFFER_UNUSED;
 }
 
+static bool
+IsReplayFile(int fr)
+{
+	CFileMgr::Read(fr, gString, 8);
+	return !strncmp(gString, "gta3_7f", sizeof("gta3_7f"));
+}
+
 void CReplay::PlayReplayFromHD(void)
 {
 	CFileMgr::SetDirMyDocuments();
@@ -165,8 +172,7 @@ void CReplay::PlayReplayFromHD(void)
 #endif
 		return;
 	}
-	CFileMgr::Read(fr, gString, 8);
-	if (strncmp(gString, "gta3_7f", sizeof("gta3_7f"))){
+	if (!IsReplayFile(fr)){
 		CFileMgr::CloseFile(fr);
 		printf("Wrong file type for replay");
 		CFileMgr::SetDir("");
