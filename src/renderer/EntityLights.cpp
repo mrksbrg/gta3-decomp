@@ -162,6 +162,12 @@ struct LightSource
 	uint32 flashTimer3;
 };
 
+static bool
+IsBridgeFlash1On(void)
+{
+	return CBridge::ShouldLightsBeFlashing() && CTimer::GetTimeInMilliseconds() & 0x200;
+}
+
 static void
 FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
 {
@@ -211,7 +217,7 @@ FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
 		}
 		break;
 	case LIGHT_BRIDGE_FLASH1:
-		if(CBridge::ShouldLightsBeFlashing() && CTimer::GetTimeInMilliseconds() & 0x200)
+		if(IsBridgeFlash1On())
 			lightOn = true;
 		break;
 	case LIGHT_BRIDGE_FLASH2:

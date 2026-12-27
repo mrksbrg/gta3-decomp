@@ -3638,3 +3638,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,SetReverbOfChannel,src/audio/sampman_milesReverb.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,WatchChaseFromPoliceWheel,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::TryToStartNewCamMode differs
 2026-12-27,,P,AddLightPoint,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: AddLightPoint is new; CEntity::ProcessLightsForEntity differs
+2026-12-27,,P,FindLightState,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: FindLightState differs
