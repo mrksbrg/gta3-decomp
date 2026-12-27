@@ -152,3 +152,4 @@ src/core/WantedReport.cpp,src/core/WantedCrimes.cpp,32e7032aed
 src/audio/AudioLogicGarageDoors.cpp,src/audio/AudioLogicGarages.cpp,0c4c528685
 src/collision/CollisionTestLineTriangle.cpp,src/collision/CollisionTestLine.cpp,8c5a02af3b
 src/control/CarCtrlSteerPhysics.cpp,src/control/CarCtrlSteer.cpp,d04bd8e4f8
+src/audio/AudioLogicExplosions.cpp,src/audio/AudioLogicWorld.cpp,350104d22a
