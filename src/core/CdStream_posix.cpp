@@ -372,6 +372,19 @@ CdStreamGetLastPosn(void)
 	return lastPosnRead;
 }
 
+static void
+WaitForSectors(CdReadInfo *pChannel)
+{
+	if ( pChannel->nSectorsToRead != 0 )
+	{
+		pChannel->bLocked = true;
+		while (pChannel->bLocked && pChannel->nSectorsToRead != 0){
+			sem_wait(pChannel->pDoneSemaphore);
+		}
+		pChannel->bLocked = false;
+	}
+}
+
 // wait for channel to finish reading
 int32
 CdStreamSync(int32 channel)
@@ -401,14 +414,7 @@ CdStreamSync(int32 channel)
 	}
 #endif
 
-	if ( pChannel->nSectorsToRead != 0 )
-	{
-		pChannel->bLocked = true;
-		while (pChannel->bLocked && pChannel->nSectorsToRead != 0){
-			sem_wait(pChannel->pDoneSemaphore);
-		}
-		pChannel->bLocked = false;
-	}
+	WaitForSectors(pChannel);
 
 	pChannel->bReading = false;
 
