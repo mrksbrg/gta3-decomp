@@ -148,31 +148,43 @@ CopyShadowVertex(CVector *List, CVector *Texture, int32 out, int32 in)
 	List[out].y    = List[in].y;
 }
 
+struct ShadowTriangle
+{
+	CColTrianglePlane *pColTriPlanes;
+	int32 i;
+};
+
+struct ShadowPolyPoints
+{
+	int32 numVerts3;
+	CVector *List;
+};
+
 static void
-PlaceShadowPolyOnTriangle(CEntity *pEntity, CColTrianglePlane *pColTriPlanes, int32 i, const CVector &PointA, int32 numVerts3, CVector *List)
+PlaceShadowPolyOnTriangle(CEntity *pEntity, const ShadowTriangle &triangle, const CVector &PointA, const ShadowPolyPoints &points)
 {
 	CVector norm;
 
-	pColTriPlanes[i].GetNormal(norm);
+	triangle.pColTriPlanes[triangle.i].GetNormal(norm);
 
 	float dot = DotProduct(norm, PointA);
 
-	for ( int32 j = 0; j < numVerts3; j++ )
+	for ( int32 j = 0; j < points.numVerts3; j++ )
 	{
 		int32 idx = j + 10;
 
-		List[idx].z = -(DotProduct2D(norm, List[idx]) - dot) / norm.z;
+		points.List[idx].z = -(DotProduct2D(norm, points.List[idx]) - dot) / norm.z;
 	}
 
-	for ( int32 j = 0; j < numVerts3; j++ )
+	for ( int32 j = 0; j < points.numVerts3; j++ )
 	{
 		int32 idx = j + 10;
 
-		CVector p = List[idx];
+		CVector p = points.List[idx];
 		
-		List[idx].x = p.y * pEntity->GetForward().x + p.x * pEntity->GetRight().x + pEntity->GetPosition().x;
-		List[idx].y = p.y * pEntity->GetForward().y + p.x * pEntity->GetRight().y + pEntity->GetPosition().y;
-		List[idx].z = p.z + pEntity->GetPosition().z;
+		points.List[idx].x = p.y * pEntity->GetForward().x + p.x * pEntity->GetRight().x + pEntity->GetPosition().x;
+		points.List[idx].y = p.y * pEntity->GetForward().y + p.x * pEntity->GetRight().y + pEntity->GetPosition().y;
+		points.List[idx].z = p.z + pEntity->GetPosition().z;
 	}
 }
 
@@ -461,7 +473,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		if ( !(numVerts3 >= 3) )
 			continue;
 
-		PlaceShadowPolyOnTriangle(pEntity, pColTriPlanes, i, PointA, numVerts3, List);
+		PlaceShadowPolyOnTriangle(pEntity, { pColTriPlanes, i }, PointA, { numVerts3, List });
 
 		
 		if ( ppPolyBunch != NULL )
