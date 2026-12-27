@@ -104,17 +104,10 @@ EditCharAndFunctionKeys(int32 *pRsKeys)
 static void
 EditArrowKeys(int32 *pRsKeys)
 {
-	if ( CPad::GetPad(0)->GetUpJustDown() )
-		*pRsKeys = rsUP;
-
-	if ( CPad::GetPad(0)->GetDownJustDown() )
-		*pRsKeys = rsDOWN;
-
-	if ( CPad::GetPad(0)->GetLeftJustDown() )
-		*pRsKeys = rsLEFT;
-
-	if ( CPad::GetPad(0)->GetRightJustDown() )
-		*pRsKeys = rsRIGHT;
+	TakeKeyIfDown(CPad::GetPad(0)->GetUpJustDown(), rsUP, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetDownJustDown(), rsDOWN, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetLeftJustDown(), rsLEFT, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetRightJustDown(), rsRIGHT, pRsKeys);
 }
 
 static void
