@@ -233,6 +233,22 @@ IsBehindPlayerSameWay(CVehicle *veh, float dx, float dy)
 		veh->GetForward().x*FindPlayerVehicle()->GetForward().x + veh->GetForward().y*FindPlayerVehicle()->GetForward().y > 0.8f;
 }
 
+static void
+PutCamAboveGround(CVector &camPos, float height)
+{
+	bool foundGround;
+	float ground;
+
+	ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
+	if(foundGround)
+		camPos.z = ground + height;
+	else{
+		ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
+		if(foundGround)
+			camPos.z = ground + height;
+	}
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -280,14 +296,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 			return false;
 		FindCamPosAheadOfPlayer(camPos, playerSpeed, 16.0f, 2.5f);
 
-		ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
-		if(foundGround)
-			camPos.z = ground + 0.5f;
-		else{
-			ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
-			if(foundGround)
-				camPos.z = ground + 0.5f;
-		}
+		PutCamAboveGround(camPos, 0.5f);
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
@@ -316,14 +325,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 	case OBBE_5:
 		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 6.0f);
 
-		ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
-		if(foundGround)
-			camPos.z = ground + 3.5f;
-		else{
-			ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
-			if(foundGround)
-				camPos.z = ground + 3.5f;
-		}
+		PutCamAboveGround(camPos, 3.5f);
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
@@ -399,14 +401,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		camPos += 15.0f*playerSpeed;
 		camPos += CVector(2.0f, 1.0f, 0.0f);
 
-		ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
-		if(foundGround)
-			camPos.z = ground + 0.5f;
-		else{
-			ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
-			if(foundGround)
-				camPos.z = ground + 0.5f;
-		}
+		PutCamAboveGround(camPos, 0.5f);
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
