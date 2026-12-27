@@ -129,6 +129,16 @@ IsWheelCamOver(CCamera *camera, uint32 t)
 	return false;
 }
 
+static bool
+IsFixedViewBlocked(CCamera *camera)
+{
+	if(IsPlayerInBoat())
+		return true;
+	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camera->m_vecFixedModeSource, true, false, false, false, false, false, false))
+		return true;
+	return false;
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -141,9 +151,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	case OBBE_WHEEL:
 		return IsWheelCamOver(this, t);
 	case OBBE_1:
-		if(IsPlayerInBoat())
-			return true;
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
+		if(IsFixedViewBlocked(this))
 			return true;
 
 		fwd = FindPlayerCoors() - m_vecFixedModeSource;
@@ -151,9 +159,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 
 		return IsOutOfReach(fwd, 20.0f);
 	case OBBE_2:
-		if(IsPlayerInBoat())
-			return true;
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
+		if(IsFixedViewBlocked(this))
 			return true;
 
 		SetNearClipNearSource(this, fwd);
