@@ -310,36 +310,6 @@ CPickup::TakeCollectable(int playerId, bool &result)
 	DMAudio.PlayFrontEndSound(SOUND_PICKUP_HIDDEN_PACKAGE, 0);
 }
 
-static bool
-IsTouched(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle)
-{
-	bool isPickupTouched = false;
-	if (pickup->m_pObject->GetModelIndex() == MI_PICKUP_BRIBE) {
-		if (vehicle != nil) {
-			if (vehicle->IsSphereTouchingVehicle(pickup->m_pObject->GetPosition().x, pickup->m_pObject->GetPosition().y, pickup->m_pObject->GetPosition().z, 2.0f))
-				isPickupTouched = true;
-		}
-		else {
-			if (Abs(player->GetPosition().z - pickup->m_pObject->GetPosition().z) < 2.0f) {
-				if ((player->GetPosition().x - pickup->m_pObject->GetPosition().x) * (player->GetPosition().x - pickup->m_pObject->GetPosition().x) +
-					(player->GetPosition().y - pickup->m_pObject->GetPosition().y) * (player->GetPosition().y - pickup->m_pObject->GetPosition().y) < 1.8f)
-					isPickupTouched = true;
-			}
-		}
-	} else if (pickup->m_pObject->GetModelIndex() == MI_PICKUP_CAMERA) {
-		if (vehicle != nil && vehicle->IsSphereTouchingVehicle(pickup->m_pObject->GetPosition().x, pickup->m_pObject->GetPosition().y, pickup->m_pObject->GetPosition().z, 2.0f)) {
-			isPickupTouched = true;
-		}
-	} else if (vehicle == nil) {
-		if (Abs(player->GetPosition().z - pickup->m_pObject->GetPosition().z) < 2.0f) {
-			if ((player->GetPosition().x - pickup->m_pObject->GetPosition().x) * (player->GetPosition().x - pickup->m_pObject->GetPosition().x) +
-				(player->GetPosition().y - pickup->m_pObject->GetPosition().y) * (player->GetPosition().y - pickup->m_pObject->GetPosition().y) < 1.8f)
-				isPickupTouched = true;
-		}
-	}
-	return isPickupTouched;
-}
-
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -358,7 +328,30 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 
 	if (!IsMine()) {
 		// let's check if we touched the pickup
-		bool isPickupTouched = IsTouched(this, player, vehicle);
+		bool isPickupTouched = false;
+		if (m_pObject->GetModelIndex() == MI_PICKUP_BRIBE) {
+			if (vehicle != nil) {
+				if (vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f))
+					isPickupTouched = true;
+			}
+			else {
+				if (Abs(player->GetPosition().z - m_pObject->GetPosition().z) < 2.0f) {
+					if ((player->GetPosition().x - m_pObject->GetPosition().x) * (player->GetPosition().x - m_pObject->GetPosition().x) +
+						(player->GetPosition().y - m_pObject->GetPosition().y) * (player->GetPosition().y - m_pObject->GetPosition().y) < 1.8f)
+						isPickupTouched = true;
+				}
+			}
+		} else if (m_pObject->GetModelIndex() == MI_PICKUP_CAMERA) {
+			if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
+				isPickupTouched = true;
+			}
+		} else if (vehicle == nil) {
+			if (Abs(player->GetPosition().z - m_pObject->GetPosition().z) < 2.0f) {
+				if ((player->GetPosition().x - m_pObject->GetPosition().x) * (player->GetPosition().x - m_pObject->GetPosition().x) +
+					(player->GetPosition().y - m_pObject->GetPosition().y) * (player->GetPosition().y - m_pObject->GetPosition().y) < 1.8f)
+					isPickupTouched = true;
+			}
+		}
 
 		// if we didn't then we've got nothing to do
 		if (isPickupTouched && CanBePickedUp(player)) {
