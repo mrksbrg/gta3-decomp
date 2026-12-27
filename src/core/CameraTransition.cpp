@@ -356,6 +356,12 @@ FollowVehicle(CCamera *camera, bool &switchFromFixed)
 	}
 }
 
+static bool
+IsVehicleMode(int16 newMode)
+{
+	return newMode == CCam::MODE_CAM_ON_A_STRING || newMode == CCam::MODE_BEHINDBOAT;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -404,7 +410,7 @@ CCamera::StartTransition(int16 newMode)
 	case CCam::MODE_1STPERSON_RUNABOUT:
 	case CCam::MODE_M16_1STPERSON_RUNABOUT:
 	case CCam::MODE_FIGHT_CAM_RUNABOUT:
-		if(newMode == CCam::MODE_CAM_ON_A_STRING || newMode == CCam::MODE_BEHINDBOAT)
+		if(IsVehicleMode(newMode))
 			switch1stPersonToVehicle = true;
 
 	switch(newMode){
