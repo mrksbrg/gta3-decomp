@@ -49,15 +49,14 @@ cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuff
 		else
 #endif
 		{
-			if ( opened_2dsamples[i - MAXCHANNELS] )
+			if ( !opened_2dsamples[i - MAXCHANNELS] )
+				continue;
+			if ( GetChannelUsedFlag(i - MAXCHANNELS) )
 			{
-				if ( GetChannelUsedFlag(i - MAXCHANNELS) )
+				if ( nChannelVolume[i - MAXCHANNELS] )
 				{
-					if ( nChannelVolume[i - MAXCHANNELS] )
-					{
-						AIL_set_sample_volume(opened_2dsamples[i - MAXCHANNELS],
-								m_nEffectsFadeVolume * nChannelVolume[i - MAXCHANNELS] * m_nEffectsVolume >> 14);
-					}
+					AIL_set_sample_volume(opened_2dsamples[i - MAXCHANNELS],
+							m_nEffectsFadeVolume * nChannelVolume[i - MAXCHANNELS] * m_nEffectsVolume >> 14);
 				}
 			}
 		}
