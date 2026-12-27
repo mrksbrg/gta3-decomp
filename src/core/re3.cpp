@@ -562,6 +562,38 @@ LoadInputAndSoundSettings(void)
 	ReadIniIfExists("Audio", "Radio", &FrontEndMenuManager.m_PrefsRadioStation);
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+LoadCustomFrontendOptions(void)
+{
+	bool migrate = cfg.get("FrontendOptions").size() != 0;
+	for (int i = 0; i < MENUPAGES; i++) {
+		for (int j = 0; j < NUM_MENUROWS; j++) {
+			CMenuScreenCustom::CMenuEntry &option = aScreens[i].m_aEntries[j];
+			if (option.m_Action == MENUACTION_NOTHING)
+				break;
+				
+			// CFO check
+			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
+				continue;
+
+			// Migrate from old .ini to new .ini
+			// Old values can only be int8, new ones can contain float if it is slider
+			if (migrate && ReadIniIfExists("FrontendOptions", option.m_CFO->save, (int8*)option.m_CFO->value))
+				cfg["FrontendOptions"].remove(option.m_CFO->save);
+			else if (option.m_Action == MENUACTION_CFO_SLIDER)
+				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (float*)option.m_CFO->value);
+			else
+				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (int8*)option.m_CFO->value);
+
+			if (option.m_Action == MENUACTION_CFO_SELECT) {
+				option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value;
+			}
+		}
+	}
+}
+#endif
+
 bool LoadINISettings()
 {
 	if (!ini.read(cfg))
@@ -614,31 +646,7 @@ bool LoadINISettings()
 #endif
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
-	bool migrate = cfg.get("FrontendOptions").size() != 0;
-	for (int i = 0; i < MENUPAGES; i++) {
-		for (int j = 0; j < NUM_MENUROWS; j++) {
-			CMenuScreenCustom::CMenuEntry &option = aScreens[i].m_aEntries[j];
-			if (option.m_Action == MENUACTION_NOTHING)
-				break;
-				
-			// CFO check
-			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
-				continue;
-
-			// Migrate from old .ini to new .ini
-			// Old values can only be int8, new ones can contain float if it is slider
-			if (migrate && ReadIniIfExists("FrontendOptions", option.m_CFO->save, (int8*)option.m_CFO->value))
-				cfg["FrontendOptions"].remove(option.m_CFO->save);
-			else if (option.m_Action == MENUACTION_CFO_SLIDER)
-				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (float*)option.m_CFO->value);
-			else
-				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (int8*)option.m_CFO->value);
-
-			if (option.m_Action == MENUACTION_CFO_SELECT) {
-				option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value;
-			}
-		}
-	}
+	LoadCustomFrontendOptions();
 #endif
 
 	// Fetched in above block, but needs evaluation
