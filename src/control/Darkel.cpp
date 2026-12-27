@@ -129,6 +129,20 @@ CDarkel::DrawKillsNeeded()
 }
 
 void
+CDarkel::DrawStartMessageInTime(uint32 timePassedSinceStart)
+{
+	if (CDarkel::bStandardSoundAndMessages) {
+		if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
+			DrawStartMessage(timePassedSinceStart, 3000, 11000);
+		}
+	} else {
+		if (timePassedSinceStart < 8000) {
+			DrawStartMessage(timePassedSinceStart, 0, 8000);
+		}
+	}
+}
+
+void
 CDarkel::DrawFrenzy()
 {
 	CFont::SetJustifyOff();
@@ -141,15 +155,7 @@ CDarkel::DrawFrenzy()
 	CFont::SetCentreOn();
 	CFont::SetPropOn();
 	uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
-	if (CDarkel::bStandardSoundAndMessages) {
-		if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
-			DrawStartMessage(timePassedSinceStart, 3000, 11000);
-		}
-	} else {
-		if (timePassedSinceStart < 8000) {
-			DrawStartMessage(timePassedSinceStart, 0, 8000);
-		}
-	}
+	DrawStartMessageInTime(timePassedSinceStart);
 #ifdef FIX_BUGS
 	CFont::SetScale(SCREEN_SCALE_X(0.75f), SCREEN_SCALE_Y(1.5f));
 #else
