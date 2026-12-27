@@ -729,6 +729,22 @@ MoveAroundWalls(CHeli *heli, bool force, CVector2D &vTargetDist, CVector2D &targ
 	}
 }
 
+static void
+SearchAndShoot(CHeli *heli)
+{
+	if(HasSearchLightOff(heli))
+		heli->m_fSearchLightIntensity = 0.0f;
+	else {
+		SearchForPlayer(heli);
+#ifdef FIX_BUGS
+		if (!CReplay::IsPlayingBack())
+#endif
+		{
+			ShootWhenInSight(heli);
+		}
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -771,17 +787,7 @@ CHeli::ProcessControl(void)
 	SetHeliMatrix(this);
 
 	// Search light and shooting
-	if(HasSearchLightOff(this))
-		m_fSearchLightIntensity = 0.0f;
-	else {
-		SearchForPlayer(this);
-#ifdef FIX_BUGS
-		if (!CReplay::IsPlayingBack())
-#endif
-		{
-			ShootWhenInSight(this);
-		}
-	}
+	SearchAndShoot(this);
 
 	// Drop Catalina's bombs
 	DropBombsNearPlayer(this);
