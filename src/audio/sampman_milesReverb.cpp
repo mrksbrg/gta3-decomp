@@ -154,17 +154,22 @@ IsPoliceRadioChannel(uint32 nChannel)
 
 #ifdef EXTERNAL_3D_SOUND
 static void
+SetReverbIf3D(uint32 nChannel, bool8 b2d, float fLevel)
+{
+	if ( !b2d )
+		AIL_set_3D_sample_effects_level(opened_samples[nChannel], fLevel);
+}
+
+static void
 SetReverbOfChannel(uint32 nChannel, bool8 nReverbFlag, bool8 b2d)
 {
 	if ( nReverbFlag != FALSE )
 	{
-		if ( !b2d )
-			AIL_set_3D_sample_effects_level(opened_samples[nChannel], _fEffectsLevel);
+		SetReverbIf3D(nChannel, b2d, _fEffectsLevel);
 	}
 	else
 	{
-		if ( !b2d )
-			AIL_set_3D_sample_effects_level(opened_samples[nChannel], 0.0f);
+		SetReverbIf3D(nChannel, b2d, 0.0f);
 	}
 }
 #endif
