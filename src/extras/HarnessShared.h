@@ -366,6 +366,7 @@ bool IsOpWanted(const char *tok);
 void RunOpcode(int32 command, const char *args, int32 way);
 int32 MakeOpThing(int32 command, const char *args);
 void StartOpRound(CPlayerPed *player, int32 round);
+void UpdateOpcodes(void);
 void UpdateVoices(void);
 void UpdateBoxes(void);
 void FillWorld(int32 round);
