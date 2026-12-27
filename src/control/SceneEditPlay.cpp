@@ -168,15 +168,21 @@ PlayKill(void)
 		++CSceneEdit::m_nCurrentMovieCommand;
 }
 
+static void
+RecordAgainIfTriangle(void)
+{
+	if (CPad::GetPad(1)->GetTriangleJustDown()) {
+		CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_DO_NOTHING;
+		CSceneEdit::m_bRecording = true;
+		CSceneEdit::ReInitialise();
+	}
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
 	if (m_nCurrentMovieCommand >= m_nNumMovieCommands) {
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_nCurrentCommand = MOVIE_DO_NOTHING;
-			m_bRecording = true;
-			ReInitialise();
-		}
+		RecordAgainIfTriangle();
 		return;
 	}
 	switch (m_nCurrentCommand) {
