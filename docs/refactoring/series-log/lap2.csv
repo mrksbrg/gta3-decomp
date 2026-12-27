@@ -768,4 +768,4 @@ lap2-766,src/core/PoolsSaveVehicles.cpp,smell the same conditions decide in seve
 lap2-767,src/core/ZoneCullIndices.cpp,smell three functions add hidden buildings to a zone in the same way,2026-12-27 07:06,08462116b8,8.28,2,2026-12-27 07:07,39d54f2e5e,9.38,kept
 lap2-768,src/control/PathRoadEnds.cpp,smell AddRoadEnd holds two ways to treat the end of a road,2026-12-27 07:52,e1dee5f38b,9.53,1,2026-12-27 07:52,568605cfb8,9.68,kept
 lap2-769,src/objects/ParticleObjectSplash.cpp,smell the splashes at the sides of cars and peds repeat the same lines,2026-12-27 07:53,198a215ec2,8.97,2,2026-12-27 07:55,7ad639d1b5,8.97,undone
-lap2-770,src/peds/PedInjury.cpp,smell RegisterDeath takes five arguments,2026-12-27 07:56,162bd53d23,9.68,,,,,open
+lap2-770,src/peds/PedInjury.cpp,smell RegisterDeath takes five arguments,2026-12-27 07:56,162bd53d23,9.68,1,2026-12-27 07:57,cae5f65224,10.0,kept
