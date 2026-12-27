@@ -423,6 +423,30 @@ InitPickupsCloudsAndEffects(void)
 #endif
 }
 
+static void
+InitWorldAndParticles(void)
+{
+	PUSH_MEMID(MEMID_WORLD);
+	CWorld::Initialise();
+	POP_MEMID();
+
+#if GTA_VERSION <= GTA3_PS2_160
+	mod_HandlingManager.Initialise();
+	CSurfaceTable::Initialise("DATA\\SURFACE.DAT");
+	CTempColModels::Initialise();
+#endif
+
+	PUSH_MEMID(MEMID_TEXTURES);
+	CParticle::Initialise();
+	POP_MEMID();
+
+#if GTA_VERSION <= GTA3_PS2_160
+	gStartX = -180.0f;
+	gStartY = 180.0f;
+	gStartZ = 14.0f;
+#endif
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -459,25 +483,7 @@ bool CGame::Initialise(const char* datFile)
 #endif
 	InitZonesAndMessages();
 
-	PUSH_MEMID(MEMID_WORLD);
-	CWorld::Initialise();
-	POP_MEMID();
-
-#if GTA_VERSION <= GTA3_PS2_160
-	mod_HandlingManager.Initialise();
-	CSurfaceTable::Initialise("DATA\\SURFACE.DAT");
-	CTempColModels::Initialise();
-#endif
-
-	PUSH_MEMID(MEMID_TEXTURES);
-	CParticle::Initialise();
-	POP_MEMID();
-
-#if GTA_VERSION <= GTA3_PS2_160
-	gStartX = -180.0f;
-	gStartY = 180.0f;
-	gStartZ = 14.0f;
-#endif
+	InitWorldAndParticles();
 
 	InitAnimationsAndCars();
 
