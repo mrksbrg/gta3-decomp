@@ -147,6 +147,13 @@ ShowPhoneIfNear(CPhone &phone)
 		phone.m_visibleToCam = true;
 }
 
+static void
+HidePhoneIfFar(CPhone &phone)
+{
+	if (CVector2D(TheCamera.GetPosition() - phone.m_vecPos).MagnitudeSqr() > sq(100.0f))
+		phone.m_visibleToCam = false;
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -193,8 +200,7 @@ CPhoneInfo::Update(void)
 				default:
 					break;
 			}
-			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() > sq(100.0f))
-				m_aPhones[phoneId].m_visibleToCam = false;
+			HidePhoneIfFar(m_aPhones[phoneId]);
 		} else if (!((CTimer::GetFrameCounter() + m_aPhones[phoneId].m_pEntity->m_randomSeed) % 16)) {
 			ShowPhoneIfNear(m_aPhones[phoneId]);
 		}
