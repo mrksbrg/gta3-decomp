@@ -148,6 +148,7 @@ using namespace harness; // for CHarness; everything else stands in the namespac
 
 namespace harness {
 
+extern char gTracePath[260];
 extern FILE *gTrace;
 extern int32 gFrame;
 // ---------------------------------------------------------------------------
@@ -175,6 +176,7 @@ struct Hasher
 };
 
 int32 EntityRef(CEntity *e);
+extern FILE *gDetail;
 extern Hasher gDriftHash;
 extern Hasher gButtonHash;
 extern const char *gOpNow;
@@ -185,6 +187,9 @@ void UpdateDrift(void);
 LONG WINAPI HarnessCrashFilter(EXCEPTION_POINTERS *info);
 #endif
 void HookMessageBox(void);
+extern FILE *gDraws;
+void OpenDraws(void);
+void WriteDraws(void);
 void UpdateButtons(void);
 } // namespace harness
 
