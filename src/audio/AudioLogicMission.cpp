@@ -318,6 +318,23 @@ UpdatePlayingMissionAudio(cAudioManager *manager)
 	}
 }
 
+static void
+WaitForMissionAudio(cAudioManager *manager, uint8 &nCheckPlayingDelay)
+{
+	if (manager->m_bIsPaused)
+		return;
+	if (nCheckPlayingDelay-- > 0) {
+#ifdef GTA_PS2
+		if (!SampleManager.GetChannelUsedFlag(CHANNEL_MISSION_AUDIO))
+#else
+		if (!SampleManager.IsStreamPlaying(1))
+#endif
+			return;
+		nCheckPlayingDelay = 0;
+	}
+	manager->m_bIsMissionAudioPlaying = TRUE;
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -404,18 +421,7 @@ cAudioManager::ProcessMissionAudio()
 				} else if (m_bIsMissionAudioPlaying) {
 					UpdatePlayingMissionAudio(this);
 				} else {
-					if (m_bIsPaused)
-						break;
-					if (nCheckPlayingDelay-- > 0) {
-#ifdef GTA_PS2
-						if (!SampleManager.GetChannelUsedFlag(CHANNEL_MISSION_AUDIO))
-#else
-						if (!SampleManager.IsStreamPlaying(1))
-#endif
-							break;
-						nCheckPlayingDelay = 0;
-					}
-					m_bIsMissionAudioPlaying = TRUE;
+					WaitForMissionAudio(this, nCheckPlayingDelay);
 				}
 				break;
 			default:
