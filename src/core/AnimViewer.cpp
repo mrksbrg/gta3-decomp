@@ -419,6 +419,14 @@ ChooseLaterAnim(int &animId)
 	animId = (animId == (ANIM_STD_NUM - 1) ? 0 : animId + 1);
 }
 
+static void
+CreateTargetOnce(CBaseModelInfo *modelInfo, int modelId)
+{
+	if (!CAnimViewer::pTarget) {
+		CreateTarget(modelInfo, modelId);
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -441,9 +449,7 @@ CAnimViewer::Update(void)
 	CStreaming::RequestModel(modelId, 0);
 	if (CStreaming::HasModelLoaded(modelId)) {
 
-		if (!pTarget) {
-			CreateTarget(modelInfo, modelId);
-		}
+		CreateTargetOnce(modelInfo, modelId);
 		StopTarget();
 #ifdef FIX_BUGS
 		// so we don't end up in the water
