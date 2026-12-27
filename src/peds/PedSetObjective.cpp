@@ -142,6 +142,12 @@ IsAlreadyGoingTo(CPed *ped, const CVector &dest, float safeDist)
 }
 
 static bool
+IsAlreadyGuarding(CPed *ped, const CVector &dest, float safeDist)
+{
+	return ped->m_vecSeekPosEx == dest && ped->m_distanceToCountSeekDoneEx == safeDist;
+}
+
+static bool
 GoesThereAtThatDistance(CPed *ped, eObjective newObj, const CVector &dest, float safeDist)
 {
 	if (ped->m_objective == newObj) {
@@ -149,7 +155,7 @@ GoesThereAtThatDistance(CPed *ped, eObjective newObj, const CVector &dest, float
 			if (IsAlreadyGoingTo(ped, dest, safeDist))
 				return true;
 		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
-			if (ped->m_vecSeekPosEx == dest && ped->m_distanceToCountSeekDoneEx == safeDist)
+			if (IsAlreadyGuarding(ped, dest, safeDist))
 				return true;
 		}
 	}
