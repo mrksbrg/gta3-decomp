@@ -169,6 +169,21 @@ int8 CRunningScript::DrawShadow()
 	return 0;
 }
 
+int8 CRunningScript::SwitchCarGenerator()
+{
+	CollectParameters(&m_nIp, 2);
+	CCarGenerator* pCarGen = &CTheCarGenerators::CarGeneratorArray[ScriptParams[0]];
+	if (ScriptParams[1] == 0){
+		pCarGen->SwitchOff();
+	}else if (ScriptParams[1] <= 100){
+		pCarGen->SwitchOn();
+		pCarGen->SetUsesRemaining(ScriptParams[1]);
+	}else{
+		pCarGen->SwitchOn();
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -244,19 +259,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	case COMMAND_SWITCH_CAR_GENERATOR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CCarGenerator* pCarGen = &CTheCarGenerators::CarGeneratorArray[ScriptParams[0]];
-		if (ScriptParams[1] == 0){
-			pCarGen->SwitchOff();
-		}else if (ScriptParams[1] <= 100){
-			pCarGen->SwitchOn();
-			pCarGen->SetUsesRemaining(ScriptParams[1]);
-		}else{
-			pCarGen->SwitchOn();
-		}
-		return 0;
-	}
+		return SwitchCarGenerator();
 	case COMMAND_ADD_PAGER_MESSAGE:
 	{
 		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
