@@ -756,6 +756,15 @@ void CReplay::StoreCarUpdate(CVehicle *vehicle, int id)
 	Record.m_nOffset += sizeof(tVehicleUpdatePacket);
 }
 
+static void
+RemoveMissingDoor(CAutomobile *car, int isMissing, int32 component, eDoors door)
+{
+	if (isMissing && car->Damage.GetDoorStatus(door) != DOOR_STATUS_MISSING) {
+		car->Damage.SetDoorStatus(door, DOOR_STATUS_MISSING);
+		car->SetDoorDamage(component, door, true);
+	}
+}
+
 void
 CReplay::ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car)
 {
@@ -769,30 +778,12 @@ CReplay::ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car)
 		car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
 	if (vp->door_angles[1])
 		car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_SWINGING);
-	if (vp->door_status & 1 && car->Damage.GetDoorStatus(DOOR_BONNET) != DOOR_STATUS_MISSING) {
-		car->Damage.SetDoorStatus(DOOR_BONNET, DOOR_STATUS_MISSING);
-		car->SetDoorDamage(CAR_BONNET, DOOR_BONNET, true);
-	}
-	if (vp->door_status & 2 && car->Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING) {
-		car->Damage.SetDoorStatus(DOOR_BOOT, DOOR_STATUS_MISSING);
-		car->SetDoorDamage(CAR_BOOT, DOOR_BOOT, true);
-	}
-	if (vp->door_status & 4 && car->Damage.GetDoorStatus(DOOR_FRONT_LEFT) != DOOR_STATUS_MISSING) {
-		car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
-		car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT, true);
-	}
-	if (vp->door_status & 8 && car->Damage.GetDoorStatus(DOOR_FRONT_RIGHT) != DOOR_STATUS_MISSING) {
-		car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
-		car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT, true);
-	}
-	if (vp->door_status & 0x10 && car->Damage.GetDoorStatus(DOOR_REAR_LEFT) != DOOR_STATUS_MISSING) {
-		car->Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
-		car->SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT, true);
-	}
-	if (vp->door_status & 0x20 && car->Damage.GetDoorStatus(DOOR_REAR_RIGHT) != DOOR_STATUS_MISSING) {
-		car->Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
-		car->SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT, true);
-	}
+	RemoveMissingDoor(car, vp->door_status & 1, CAR_BONNET, DOOR_BONNET);
+	RemoveMissingDoor(car, vp->door_status & 2, CAR_BOOT, DOOR_BOOT);
+	RemoveMissingDoor(car, vp->door_status & 4, CAR_DOOR_LF, DOOR_FRONT_LEFT);
+	RemoveMissingDoor(car, vp->door_status & 8, CAR_DOOR_RF, DOOR_FRONT_RIGHT);
+	RemoveMissingDoor(car, vp->door_status & 0x10, CAR_DOOR_LR, DOOR_REAR_LEFT);
+	RemoveMissingDoor(car, vp->door_status & 0x20, CAR_DOOR_RR, DOOR_REAR_RIGHT);
 }
 
 void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer)
