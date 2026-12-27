@@ -238,6 +238,13 @@ IsCoronaInRange(CRegisteredCorona *corona, const CVector &spriteCoors)
 	return corona->fadeAlpha && spriteCoors.z < corona->drawDist;
 }
 
+static void
+NoteOffScreen(CRegisteredCorona *corona)
+{
+	corona->offScreen = true;
+	corona->sightClear = false;
+}
+
 void
 RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 {
@@ -249,16 +256,14 @@ RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 	CVector spriteCoors;
 	float spritew, spriteh;
 	if(!CSprite::CalcScreenCoors(corona->coors, &spriteCoors, &spritew, &spriteh, true)){
-		corona->offScreen = true;
-		corona->sightClear = false;
+		NoteOffScreen(corona);
 		return;
 	}
 
 	corona->offScreen = false;
 
 	if(IsOutsideScreen(spriteCoors, screenw, screenh)){
-		corona->offScreen = true;
-		corona->sightClear = false;
+		NoteOffScreen(corona);
 	}else{
 		UpdateSightAndStreak(corona, spriteCoors);
 	}
