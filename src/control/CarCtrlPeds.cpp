@@ -120,34 +120,19 @@ IsPedEvading(CPed* pPed)
 	return pPed->GetPedState() == PED_STEP_AWAY || pPed->GetPedState() == PED_DIVE_AWAY;
 }
 
-struct CCarApproach
-{
-	float dotDirection;
-	float dotVelocity;
-	float distanceUntilHit;
-	float movementTowardsPedPerSecond;
-};
-
-struct CPedClearance
-{
-	float sideLength;
-	float sidewaysDistance;
-	float frontSafe;
-};
-
 static void
-MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, const CCarApproach &approach, const CPedClearance &clearance)
+MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotVelocity, float distanceUntilHit, float movementTowardsPedPerSecond, float sideLength, float sidewaysDistance, float frontSafe)
 {
 	if (IsPedEvading(pPed))
 		return;
-	if (approach.distanceUntilHit < approach.movementTowardsPedPerSecond){
+	if (distanceUntilHit < movementTowardsPedPerSecond){
 		/* Very close. Time to evade. */
-		MakePedEvadeCar(pPed, pVehicle, { approach.dotVelocity, approach.distanceUntilHit }, { clearance.sideLength, clearance.sidewaysDistance });
+		MakePedEvadeCar(pPed, pVehicle, { dotVelocity, distanceUntilHit }, { sideLength, sidewaysDistance });
 	}else if (MayPedFleeFromCar(pPed, pVehicle)){
 		/* Relatively safe but annoying. */
 		MakePedFleeFromCar(pPed, pVehicle);
 	}else{
-		AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, approach.dotDirection, clearance.frontSafe);
+		AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
 	}
 }
 
@@ -223,7 +208,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			/* If car is far enough taking side into account, don't care */
 			continue;
 		if (pPed->IsPed()){ /* ...how can it not be? */
-			MakePedReactToCar(pPed, pVehicle, { dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond }, { sideLength, sidewaysDistance, frontSafe });
+			MakePedReactToCar(pPed, pVehicle, dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond, sideLength, sidewaysDistance, frontSafe);
 		}
 		/* Ped stuff done. Now vehicle stuff. */
 		BrakeForPedAhead(pVehicle, distanceUntilHit, pSpeed, curSpeed);
