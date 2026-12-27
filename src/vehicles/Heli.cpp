@@ -677,6 +677,32 @@ ShootWhenInSight(CHeli *heli)
 	}
 }
 
+static void
+HoverOrChase(CHeli *heli, float fTargetDist)
+{
+	switch(heli->m_heliStatus){
+	case HELI_STATUS_HOVER:
+	case HELI_STATUS_HOVER2:{
+		float targetHeight;
+		if(heli->m_heliType == HELI_TYPE_CATALINA)
+			targetHeight = 8.0f;
+		else
+			targetHeight = 40.0f - heli->m_nHeliId*10.0f;
+		if(fTargetDist > targetHeight)
+			heli->m_heliStatus = HELI_STATUS_CHASE_PLAYER;
+		}
+#ifdef FIX_BUGS
+		break;
+#endif
+	case HELI_STATUS_CHASE_PLAYER:{
+		float targetHeight;
+		ChooseChaseDistance(heli, targetHeight);
+		if(IsCloseEnoughToHover(heli, fTargetDist, targetHeight))
+			heli->m_heliStatus = HELI_STATUS_HOVER;
+		}
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -689,27 +715,7 @@ CHeli::ProcessControl(void)
 
 	float fTargetDist = vTargetDist.Magnitude();
 
-	switch(m_heliStatus){
-	case HELI_STATUS_HOVER:
-	case HELI_STATUS_HOVER2:{
-		float targetHeight;
-		if(m_heliType == HELI_TYPE_CATALINA)
-			targetHeight = 8.0f;
-		else
-			targetHeight = 40.0f - m_nHeliId*10.0f;
-		if(fTargetDist > targetHeight)
-			m_heliStatus = HELI_STATUS_CHASE_PLAYER;
-		}
-#ifdef FIX_BUGS
-		break;
-#endif
-	case HELI_STATUS_CHASE_PLAYER:{
-		float targetHeight;
-		ChooseChaseDistance(this, targetHeight);
-		if(IsCloseEnoughToHover(this, fTargetDist, targetHeight))
-			m_heliStatus = HELI_STATUS_HOVER;
-		}
-	}
+	HoverOrChase(this, fTargetDist);
 
 	CVector2D targetSpeed = FindTargetSpeed(this, fTargetDist, vTargetDist);
 
