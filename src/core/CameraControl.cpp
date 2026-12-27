@@ -67,6 +67,22 @@ ControlGarageCamOnFoot(CCamera *cam, int16 &ReqMode, bool stairs, bool &disableG
 	}
 }
 
+static void
+CheckJumpCuts(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJumpCut)
+{
+	// Going into top down modes normally needs a jump cut (but see below)
+	CheckJumpCutToMode(cam, ReqMode, switchByJumpCut);
+
+	// Top down modes can interpolate between each other
+	InterpolateBetweenTopDownModes(cam, ReqMode, switchByJumpCut);
+
+	CheckJumpCutToTarget(cam, ReqMode, stairs, switchByJumpCut);
+
+	if(ReqMode != cam->Cams[cam->ActiveCam].Mode && cam->Cams[cam->ActiveCam].CamTargetEntity == nil)
+		switchByJumpCut = true;
+	CheckJumpCutInBombShop(cam, ReqMode, switchByJumpCut);
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -221,17 +237,7 @@ CCamera::CamControl(void)
 
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
-		// Going into top down modes normally needs a jump cut (but see below)
-		CheckJumpCutToMode(this, ReqMode, switchByJumpCut);
-
-		// Top down modes can interpolate between each other
-		InterpolateBetweenTopDownModes(this, ReqMode, switchByJumpCut);
-
-		CheckJumpCutToTarget(this, ReqMode, stairs, switchByJumpCut);
-
-		if(ReqMode != Cams[ActiveCam].Mode && Cams[ActiveCam].CamTargetEntity == nil)
-			switchByJumpCut = true;
-		CheckJumpCutInBombShop(this, ReqMode, switchByJumpCut);
+		CheckJumpCuts(this, ReqMode, stairs, switchByJumpCut);
 #ifdef GTA_SCENE_EDIT
 		if(CSceneEdit::m_bEditOn)
 			ReqMode = CCam::MODE_EDITOR;
