@@ -189,6 +189,14 @@ int8 CRunningScript::AddValToFloatLvar()
 	return 0;
 }
 
+int8 CRunningScript::SubValFromIntVar()
+{
+	int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+	CollectParameters(&m_nIp, 1);
+	*ptr -= ScriptParams[0];
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -237,12 +245,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_ADD_VAL_TO_FLOAT_LVAR:
 		return AddValToFloatLvar();
 	case COMMAND_SUB_VAL_FROM_INT_VAR:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr -= ScriptParams[0];
-		return 0;
-	}
+		return SubValFromIntVar();
 	case COMMAND_SUB_VAL_FROM_FLOAT_VAR:
 		return SubValFromFloatVar();
 	case COMMAND_SUB_VAL_FROM_INT_LVAR:
