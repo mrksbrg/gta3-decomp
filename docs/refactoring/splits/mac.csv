@@ -167,3 +167,4 @@ src/audio/AudioLogicScriptBuildings.cpp,src/audio/AudioLogicScriptShops.cpp,14eb
 src/control/Script5LocateCar.cpp,src/control/Script5Locate.cpp,0fd02d650e
 src/control/Script5LocateChar.cpp,src/control/Script5Locate.cpp,0fd02d650e
 src/audio/AudioLogicPedCommentSfx.cpp,src/audio/AudioLogicPedComments.cpp,4dca8f1e3b
+src/core/ZoneCullEntityVisibility.cpp,src/core/ZoneCullVisibility.cpp,ec6838fb04
