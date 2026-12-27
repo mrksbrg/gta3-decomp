@@ -390,6 +390,21 @@ IsGoingToArea(CCivilianPed *civilian)
 }
 
 static void
+GoOnWithObjective(CCivilianPed *civilian)
+{
+	if (civilian->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
+		FollowInFormation(civilian);
+	} else if (civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
+		&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
+		civilian->SetMoveState(civilian->m_pedInObjective->m_nMoveState);
+	} else if (IsGoingToArea(civilian)) {
+		civilian->SetIdle();
+	} else {
+		civilian->RestorePreviousState();
+	}
+}
+
+static void
 ArriveAtSeekPosition(CCivilianPed *civilian)
 {
 	if (IsGoingToArea(civilian) && civilian->m_pNextPathNode) {
@@ -415,16 +430,7 @@ ArriveAtSeekPosition(CCivilianPed *civilian)
 		}
 #endif
 	} else if (civilian->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS && civilian->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-		if (civilian->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
-			FollowInFormation(civilian);
-		} else if (civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
-			&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
-			civilian->SetMoveState(civilian->m_pedInObjective->m_nMoveState);
-		} else if (IsGoingToArea(civilian)) {
-			civilian->SetIdle();
-		} else {
-			civilian->RestorePreviousState();
-		}
+		GoOnWithObjective(civilian);
 	}
 }
 
