@@ -273,6 +273,69 @@ IsExplosionFrame(int frm, int lastFrame)
 	return frm >= 40 && frm <= lastFrame && frm & 1;
 }
 
+static void
+MoveAirtrain(CPlane *plane)
+{
+	CFlightPath path = { pPathNodes, NumPathNodes, TotalLengthOfFlightPath };
+	float pathPositionRear = PlanePathPosition[plane->m_nPlaneId] - 30.0f;
+	if(pathPositionRear < 0.0f)
+		pathPositionRear += TotalLengthOfFlightPath;
+	float pathPosition = pathPositionRear + 30.0f;
+
+	float pitch = FindPitch(pathPosition);
+
+
+	// Advance current node to appropriate position
+	int nextTrackNode;
+	AdvancePlane(plane, path, pathPositionRear, nextTrackNode);
+	bool bothOnGround = pPathNodes[plane->m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
+	if(PlanePathPosition[plane->m_nPlaneId] >= LandingPoint && OldPlanePathPosition[plane->m_nPlaneId] < LandingPoint)
+		DMAudio.PlayOneShot(plane->m_audioEntityId, SOUND_PLANE_ON_GROUND, 0.0f);
+	CVector posRear = FindPositionOnPath(path, plane->m_nCurPathNode, nextTrackNode, pathPositionRear);
+
+	// Same for the front
+	float pathPositionFront = pathPositionRear + 60.0f;
+	if(pathPositionFront > TotalLengthOfFlightPath)
+		pathPositionFront -= TotalLengthOfFlightPath;
+	int curPathNodeFront = plane->m_nCurPathNode;
+	int nextPathNodeFront;
+	AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
+	CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
+
+	// And for another point 60 units in front of the plane, used to calculate roll
+	float pathPositionFront2 = pathPositionFront + 60.0f;
+	if(pathPositionFront2 > TotalLengthOfFlightPath)
+		pathPositionFront2 -= TotalLengthOfFlightPath;
+	int curPathNodeFront2 = plane->m_nCurPathNode;
+	int nextPathNodeFront2;
+	AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
+	CVector posFront2 = FindPositionOnPath(path, curPathNodeFront2, nextPathNodeFront2, pathPositionFront2);
+
+	// Now set matrix
+	plane->GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
+	plane->GetMatrix().GetPosition().z += 4.3f;
+	CVector fwd = posFront - posRear;
+	fwd.Normalise();
+	if(pitch != 0.0f){
+		fwd.z += 0.4f*pitch;
+		fwd.Normalise();
+	}
+	CVector fwd2 = posFront2 - posRear;
+	fwd2.Normalise();
+	CVector roll = CrossProduct(fwd, fwd2);
+	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+	if(!bothOnGround)
+		right.z += 3.0f*roll.z;
+	SetPlaneAxes(plane->GetMatrix(), right, fwd);
+
+	// Set speed
+	plane->m_vecMoveSpeed = fwd*PlanePathSpeed[plane->m_nPlaneId]/60.0f;
+	plane->m_fSpeed = PlanePathSpeed[plane->m_nPlaneId]/60.0f;
+	plane->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+	plane->m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -396,64 +459,7 @@ CPlane::ProcessControl(void)
 	// Update plane position and speed
 	if(IsPositionUpdateDue(this)){
 		if(GetModelIndex() == MI_AIRTRAIN){
-			CFlightPath path = { pPathNodes, NumPathNodes, TotalLengthOfFlightPath };
-			float pathPositionRear = PlanePathPosition[m_nPlaneId] - 30.0f;
-			if(pathPositionRear < 0.0f)
-				pathPositionRear += TotalLengthOfFlightPath;
-			float pathPosition = pathPositionRear + 30.0f;
-
-			float pitch = FindPitch(pathPosition);
-
-
-			// Advance current node to appropriate position
-			int nextTrackNode;
-			AdvancePlane(this, path, pathPositionRear, nextTrackNode);
-			bool bothOnGround = pPathNodes[m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
-			if(PlanePathPosition[m_nPlaneId] >= LandingPoint && OldPlanePathPosition[m_nPlaneId] < LandingPoint)
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_PLANE_ON_GROUND, 0.0f);
-			CVector posRear = FindPositionOnPath(path, m_nCurPathNode, nextTrackNode, pathPositionRear);
-
-			// Same for the front
-			float pathPositionFront = pathPositionRear + 60.0f;
-			if(pathPositionFront > TotalLengthOfFlightPath)
-				pathPositionFront -= TotalLengthOfFlightPath;
-			int curPathNodeFront = m_nCurPathNode;
-			int nextPathNodeFront;
-			AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
-			CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
-
-			// And for another point 60 units in front of the plane, used to calculate roll
-			float pathPositionFront2 = pathPositionFront + 60.0f;
-			if(pathPositionFront2 > TotalLengthOfFlightPath)
-				pathPositionFront2 -= TotalLengthOfFlightPath;
-			int curPathNodeFront2 = m_nCurPathNode;
-			int nextPathNodeFront2;
-			AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
-			CVector posFront2 = FindPositionOnPath(path, curPathNodeFront2, nextPathNodeFront2, pathPositionFront2);
-
-			// Now set matrix
-			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
-			GetMatrix().GetPosition().z += 4.3f;
-			CVector fwd = posFront - posRear;
-			fwd.Normalise();
-			if(pitch != 0.0f){
-				fwd.z += 0.4f*pitch;
-				fwd.Normalise();
-			}
-			CVector fwd2 = posFront2 - posRear;
-			fwd2.Normalise();
-			CVector roll = CrossProduct(fwd, fwd2);
-			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-			if(!bothOnGround)
-				right.z += 3.0f*roll.z;
-			SetPlaneAxes(GetMatrix(), right, fwd);
-
-			// Set speed
-			m_vecMoveSpeed = fwd*PlanePathSpeed[m_nPlaneId]/60.0f;
-			m_fSpeed = PlanePathSpeed[m_nPlaneId]/60.0f;
-			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-
-			m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
+			MoveAirtrain(this);
 		}else{
 			float planePathPosition;
 			float totalLengthOfFlightPath;
