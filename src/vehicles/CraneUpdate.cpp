@@ -307,6 +307,15 @@ ReachForCarOrGiveUp(CCrane *crane)
 		crane->m_nCraneState = CCrane::IDLE;
 }
 
+static void
+LiftCar(CCrane *crane)
+{
+	crane->RotateCarriedCarProperly();
+	if (crane->GoTowardsTarget(crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->GetHeightToDropoff(), CRANE_SLOWDOWN_MULTIPLIER))
+		crane->m_nCraneState = CCrane::ROTATING_TARGET;
+	LetGoOfDrivenVehicle(crane);
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -322,10 +331,7 @@ void CCrane::Update(void)
 			ReachForCarOrGiveUp(this);
 			break;
 		case LIFTING_TARGET:
-			RotateCarriedCarProperly();
-			if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, GetHeightToDropoff(), CRANE_SLOWDOWN_MULTIPLIER))
-				m_nCraneState = ROTATING_TARGET;
-			LetGoOfDrivenVehicle(this);
+			LiftCar(this);
 			break;
 		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
 			RotateCarriedCarProperly();
