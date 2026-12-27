@@ -457,11 +457,17 @@ IsCloseEnoughToHover(CHeli *heli, float fTargetDist, float targetHeight)
 	       fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false);
 }
 
+static bool
+IsCirclingDam(CHeli *heli)
+{
+	return heli->m_pathState == 9 || heli->m_pathState == 11 || heli->m_pathState == 10;
+}
+
 static void
 SlowDownAroundDam(CHeli *heli)
 {
 	if(heli->m_heliType == HELI_TYPE_CATALINA)
-		if(heli->m_pathState == 9 || heli->m_pathState == 11 || heli->m_pathState == 10){
+		if(IsCirclingDam(heli)){
 			float f = Pow(0.997f, CTimer::GetTimeStep());
 			heli->m_vecMoveSpeed.x *= f;
 			heli->m_vecMoveSpeed.y *= f;
