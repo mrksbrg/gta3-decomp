@@ -332,15 +332,9 @@ JudgeCharInAreaCommand(int32 command, CPed *pPed, bool &result)
 	}
 }
 
-void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
+static void
+RequireCharToStop(int32 command, CPed *pPed, bool &result, bool &decided)
 {
-	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
-	CheckIfCharInAreaIs3D(command, b3D);
-	CollectParameters(pIp, b3D ? 8 : 6);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 	switch (command) {
 	case COMMAND_IS_CHAR_STOPPED_IN_AREA_3D:
 	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
@@ -356,6 +350,18 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
+}
+
+void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float infX, infY, infZ, supX, supY, supZ;
+	CheckIfCharInAreaIs3D(command, b3D);
+	CollectParameters(pIp, b3D ? 8 : 6);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+	RequireCharToStop(command, pPed, result, decided);
 	infX = *(float*)&ScriptParams[1];
 	infY = *(float*)&ScriptParams[2];
 	if (b3D) {
