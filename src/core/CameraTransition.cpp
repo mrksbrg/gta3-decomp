@@ -250,6 +250,20 @@ TurnWithCamOutOfGarage(CCamera *camera)
 }
 
 static void
+FindBetaOffsetFromBehind(CCamera *camera, int door, float &betaOffset)
+{
+	if(((CPed*)camera->pTargetEntity)->m_carInObjective){
+		if(((CPed*)camera->pTargetEntity)->m_carInObjective->IsUpsideDown()){
+			if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+				betaOffset = -DEGTORAD(95.0f);
+		}else{
+			if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+				betaOffset = -DEGTORAD(95.0f);
+		}
+	}
+}
+
+static void
 FollowPed(CCamera *camera)
 {
 	float betaOffset, targetBeta, camBeta, deltaBeta;
@@ -288,15 +302,7 @@ FollowPed(CCamera *camera)
 
 	door = FindPlayerPed()->m_vehDoor;
 	if(deltaBeta > HALFPI){
-		if(((CPed*)camera->pTargetEntity)->m_carInObjective){
-			if(((CPed*)camera->pTargetEntity)->m_carInObjective->IsUpsideDown()){
-				if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-					betaOffset = -DEGTORAD(95.0f);
-			}else{
-				if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-					betaOffset = -DEGTORAD(95.0f);
-			}
-		}
+		FindBetaOffsetFromBehind(camera, door, betaOffset);
 		camera->Cams[camera->ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
 	}else{
 		if(((CPed*)camera->pTargetEntity)->m_carInObjective){
