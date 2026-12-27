@@ -284,6 +284,17 @@ ChooseCarZoomValue(CCamera *cam, int16 &ReqMode)
 		cam->CarZoomValue = DEFAULT_CAR_ZOOM_VALUE_3;
 }
 
+#ifdef GTA_PC_CONTROLS
+static void
+ToggleTopDownZoomOfPed(CCamera *cam)
+{
+	if(cam->PedZoomIndicator == CAM_ZOOM_TOPDOWN)
+		cam->PedZoomIndicator = CAM_ZOOM_1;
+	else
+		cam->PedZoomIndicator = CAM_ZOOM_TOPDOWN;
+}
+#endif
+
 void
 CCamera::CamControl(void)
 {
@@ -429,10 +440,7 @@ CCamera::CamControl(void)
 			if(WantsNextPedZoom(this)){
 #ifdef GTA_PC_CONTROLS
 				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					if(PedZoomIndicator == CAM_ZOOM_TOPDOWN)
-						PedZoomIndicator = CAM_ZOOM_1;
-					else
-						PedZoomIndicator = CAM_ZOOM_TOPDOWN;
+					ToggleTopDownZoomOfPed(this);
 				}else
 #endif
 					PedZoomIndicator--;
@@ -440,10 +448,7 @@ CCamera::CamControl(void)
 			if(WantsNextCarZoom(this) && !m_bFailedCullZoneTestPreviously){
 #ifdef GTA_PC_CONTROLS
 				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					if(PedZoomIndicator == CAM_ZOOM_TOPDOWN)
-						PedZoomIndicator = CAM_ZOOM_1;
-					else
-						PedZoomIndicator = CAM_ZOOM_TOPDOWN;
+					ToggleTopDownZoomOfPed(this);
 				}else
 #endif
 					PedZoomIndicator++;
