@@ -154,6 +154,18 @@ HidePhoneIfFar(CPhone &phone)
 		phone.m_visibleToCam = false;
 }
 
+static void
+FindPlayerPlace(CPlayerPed *player, bool &notInCar, CVector &playerPos)
+{
+	if (FindPlayerVehicle()) {
+		notInCar = false;
+		playerPos = FindPlayerVehicle()->GetPosition();
+	} else {
+		notInCar = true;
+		playerPos = player->GetPosition();
+	}
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -168,13 +180,7 @@ CPhoneInfo::Update(void)
 	}
 	bool notInCar;
 	CVector playerPos;
-	if (FindPlayerVehicle()) {
-		notInCar = false;
-		playerPos = FindPlayerVehicle()->GetPosition();
-	} else {
-		notInCar = true;
-		playerPos = player->GetPosition();
-	}
+	FindPlayerPlace(player, notInCar, playerPos);
 	bool phoneRings = false;
 	bool scratchTheCabinet;
 	for(int phoneId = 0; phoneId < m_nScriptPhonesMax; phoneId++) {
