@@ -148,32 +148,38 @@ IsKeptByQuickSave(CVehicle *pVehicle)
 #endif
 
 static void
+CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
+{
+	bool bHasPassenger = HasPassenger(pVehicle);
+#ifdef MISSION_REPLAY
+	bool bForceSaving = IsKeptByQuickSave(pVehicle);
+#ifdef FIX_BUGS
+	if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
+#else
+	if (!pVehicle->pDriver && !bHasPassenger) {
+#endif
+		if (pVehicle->IsCar() && MustBeSaved(pVehicle, bForceSaving))
+			++nNumCars;
+		if (pVehicle->IsBoat() && MustBeSaved(pVehicle, bForceSaving))
+			++nNumBoats;
+#else
+	if (!pVehicle->pDriver && !bHasPassenger) {
+		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+			++nNumCars;
+		if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+			++nNumBoats;
+#endif
+	}
+}
+
+static void
 CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 {
 	for (int i = 0; i < nPoolSize; i++) {
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		bool bHasPassenger = HasPassenger(pVehicle);
-#ifdef MISSION_REPLAY
-		bool bForceSaving = IsKeptByQuickSave(pVehicle);
-#ifdef FIX_BUGS
-		if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
-#else
-		if (!pVehicle->pDriver && !bHasPassenger) {
-#endif
-			if (pVehicle->IsCar() && MustBeSaved(pVehicle, bForceSaving))
-				++nNumCars;
-			if (pVehicle->IsBoat() && MustBeSaved(pVehicle, bForceSaving))
-				++nNumBoats;
-#else
-		if (!pVehicle->pDriver && !bHasPassenger) {
-			if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
-				++nNumCars;
-			if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
-				++nNumBoats;
-#endif
-		}
+		CountMissionVehicle(pVehicle, nNumCars, nNumBoats);
 	}
 }
 
