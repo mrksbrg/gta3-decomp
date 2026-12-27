@@ -341,6 +341,7 @@ private:
 	static void SaveReplayToHD(void);
 	static void WriteBuffers(int fw);
 	static int FindOldestBuffer(void);
+	static bool HasReplayData(int first);
 	static int FindBufferBeingRecorded(void);
 	static void PlayReplayFromHD(void); // out of class in III PC and later because of SecuROM
 	static void ReadBuffers(int fr);

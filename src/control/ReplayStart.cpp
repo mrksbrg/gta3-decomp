@@ -60,12 +60,17 @@ int CReplay::FindBufferBeingRecorded(void)
 	return current;
 }
 
+bool CReplay::HasReplayData(int first)
+{
+	return BufferStatus[first] == REPLAYBUFFER_RECORD || BufferStatus[first] == REPLAYBUFFER_PLAYBACK;
+}
+
 int CReplay::FindOldestBuffer(void)
 {
 	int current = FindBufferBeingRecorded();
 	int first;
 	for (first = (current + 1) % NUM_REPLAYBUFFERS; ; first = (first + 1) % NUM_REPLAYBUFFERS)
-		if (BufferStatus[first] == REPLAYBUFFER_RECORD || BufferStatus[first] == REPLAYBUFFER_PLAYBACK)
+		if (HasReplayData(first))
 			break;
 	return first;
 }
