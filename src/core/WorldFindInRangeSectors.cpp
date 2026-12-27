@@ -55,9 +55,7 @@ CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, cons
 }
 
 void
-CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const CVector &position, float radius,
-                                           bool bCheck2DOnly, int16 *nEntitiesFound, int16 maxEntitiesToFind,
-                                           CEntity **aEntities)
+CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const CVector &position, const CSearchInRange &search)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CEntity *pEntity = (CEntity *)pNode->item;
@@ -65,12 +63,12 @@ CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const
 			pEntity->m_scanCode = GetCurrentScanCode();
 			if (modelId == pEntity->GetModelIndex()) {
 				float fMagnitude = 0.0f;
-				if(bCheck2DOnly)
+				if(search.only2D)
 					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr2D();
 				else
 					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr();
-				if(fMagnitude < radius * radius && *nEntitiesFound < maxEntitiesToFind) {
-					AddFoundEntity(aEntities, nEntitiesFound, pEntity);
+				if(fMagnitude < search.radius * search.radius && *search.count < search.max) {
+					AddFoundEntity(search.entities, search.count, pEntity);
 				}
 			}
 		}
