@@ -141,13 +141,43 @@ RequestIfNotHidden(CEntity *e)
 		CStreaming::RequestModel(e->GetModelIndex(), 0);
 }
 
+// What is streamed: the point from which the distance counts, and the bounds
+struct StreamedArea
+{
+	float x;
+	float y;
+	float xmin;
+	float ymin;
+	float xmax;
+	float ymax;
+};
+
+static bool
+IsInStreamedArea(const StreamedArea &area, const CVector2D &pos)
+{
+	return area.xmin < pos.x && pos.x < area.xmax &&
+	       area.ymin < pos.y && pos.y < area.ymax;
+}
+
+static void
+RequestIfNear(CEntity *e, CTimeModelInfo *mi, const StreamedArea &area)
+{
+	float lodDistSq;
+	CVector2D pos;
+
+	lodDistSq = sq(mi->GetLargestLodDistance());
+	lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
+	pos = CVector2D(e->GetPosition());
+	if(IsInStreamedArea(area, pos) &&
+	   (CVector2D(area.x, area.y) - pos).MagnitudeSqr() < lodDistSq)
+		RequestIfNotHidden(e);
+}
+
 void
 CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax)
 {
 	CPtrNode *node;
 	CEntity *e;
-	float lodDistSq;
-	CVector2D pos;
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
@@ -161,13 +191,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 		CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
 		if (!IsShownAtThisTime(mi))
 			continue;
-		lodDistSq = sq(mi->GetLargestLodDistance());
-		lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
-		pos = CVector2D(e->GetPosition());
-		if(xmin < pos.x && pos.x < xmax &&
-		   ymin < pos.y && pos.y < ymax &&
-		   (CVector2D(x, y) - pos).MagnitudeSqr() < lodDistSq)
-			RequestIfNotHidden(e);
+		RequestIfNear(e, mi, { x, y, xmin, ymin, xmax, ymax });
 	}
 }
 
@@ -193,8 +217,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list)
 			continue;
 
 		e->m_scanCode = CWorld::GetCurrentScanCode();
-		if(!e->bStreamingDontDelete && !e->bIsSubway &&
-		   (IsNotTemporaryObject(e))){
+		if(IsStreamable(e)){
 			RequestVisibleEntity(e);
 		}
 	}

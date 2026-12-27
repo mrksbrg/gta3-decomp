@@ -34,7 +34,7 @@ int8 CRunningScript::SwitchRoadsOff()
 		infZ = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[2];
 	}
-	ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, true);
+	ThePaths.SwitchRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, true);
 	return 0;
 }
 

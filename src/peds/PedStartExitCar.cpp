@@ -539,6 +539,18 @@ StaysForEnteringPed(CPed *ped, bool someoneEntersFromOurExitDoor)
 }
 
 static bool
+StaysBesideSomeone(CPed *ped, bool trySideSeat, CPed *pedOnSideSeat, uint32 &optedDoorNode)
+{
+	if (trySideSeat) {
+		if (CannotUseSideSeat(ped, pedOnSideSeat))
+			return true;
+
+		optedDoorNode = GetDoorOnOtherSide(optedDoorNode);
+	}
+	return false;
+}
+
+static bool
 MovesToOtherDoor(CPed *ped, CVehicle *veh, uint32 &optedDoorNode)
 {
 	bool trySideSeat = false;
@@ -579,12 +591,8 @@ MovesToOtherDoor(CPed *ped, CVehicle *veh, uint32 &optedDoorNode)
 		default:
 			break;
 	}
-	if (trySideSeat) {
-		if (CannotUseSideSeat(ped, pedOnSideSeat))
-			return false;
-
-		optedDoorNode = GetDoorOnOtherSide(optedDoorNode);
-	}
+	if (StaysBesideSomeone(ped, trySideSeat, pedOnSideSeat, optedDoorNode))
+		return false;
 	return true;
 }
 

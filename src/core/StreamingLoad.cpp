@@ -111,6 +111,29 @@ WrapAround(int &streamIdNext, int streamIdFirst, int32 lastPosn)
 	}
 }
 
+static bool
+RequestMissingTxd(int streamId)
+{
+	if(streamId < STREAM_OFFSET_TXD){
+		int txdId = CModelInfo::GetModelInfo(streamId)->GetTxdSlot();
+		if(TxdNotLoaded(txdId)){
+			CStreaming::ReRequestTxd(txdId);
+			return true;
+		}
+	}
+	return false;
+}
+
+static void
+NoteFirstFile(int streamId, uint32 posn, int &streamIdFirst, uint32 &posnFirst)
+{
+	if(posn < posnFirst){
+		// find first requested file in image
+		streamIdFirst = streamId;
+		posnFirst = posn;
+	}
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
@@ -134,20 +157,11 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 			continue;
 
 		// request Txd if necessary
-		if(streamId < STREAM_OFFSET_TXD){
-			int txdId = CModelInfo::GetModelInfo(streamId)->GetTxdSlot();
-			if(TxdNotLoaded(txdId)){
-				ReRequestTxd(txdId);
-				continue;
-			}
-		}
+		if(RequestMissingTxd(streamId))
+			continue;
 
 		if(ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
-			if(posn < posnFirst){
-				// find first requested file in image
-				streamIdFirst = streamId;
-				posnFirst = posn;
-			}
+			NoteFirstFile(streamId, posn, streamIdFirst, posnFirst);
 			if(IsNextOnDisc(lastPosn, posn, posnNext)){
 				// find first requested file after last read position
 				streamIdNext = streamId;
@@ -197,6 +211,48 @@ IsSecondBigFile(int haveBigFile, uint32 size)
 	return haveBigFile && size > 200;
 }
 
+static bool
+MustBigModelWait(int32 ch, uint32 size)
+{
+	if(size > (uint32)CStreaming::ms_streamingBufferSize){
+		// Can only load big models on channel 0, and 1 has to be idle
+		if(ch == 1 || CStreaming::ms_channel[1].state != CHANNELSTATE_IDLE)
+			return true;
+		CStreaming::ms_bLoadingBigModel = true;
+	}
+	return false;
+}
+
+static bool
+MustFileWait(int haveBigFile, int havePed, int streamId, uint32 size)
+{
+	if(streamId < STREAM_OFFSET_TXD){
+		if (MustModelWait(haveBigFile, havePed, streamId))
+			return true;
+	}else{
+		if(IsSecondBigFile(haveBigFile, size))
+			return true;
+	}
+	return false;
+}
+
+static void
+NoteKindOfFile(int streamId, uint32 size, int &haveBigFile, int &havePed)
+{
+	if(streamId < STREAM_OFFSET_TXD){
+		NoteKindOfModel(streamId, haveBigFile, havePed);
+	}else{
+		if(size > 200)
+			haveBigFile = 1;
+	}
+}
+
+static bool
+IsNothingToRead(int streamId)
+{
+	return streamId == -1 || CStreaming::ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_INQUEUE;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -228,12 +284,8 @@ CStreaming::RequestModelStream(int32 ch)
 		return;
 
 	ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size);
-	if(size > (uint32)ms_streamingBufferSize){
-		// Can only load big models on channel 0, and 1 has to be idle
-		if(ch == 1 || ms_channel[1].state != CHANNELSTATE_IDLE)
-			return;
-		ms_bLoadingBigModel = true;
-	}
+	if(MustBigModelWait(ch, size))
+		return;
 
 	// Load up to 4 adjacent files
 	haveBigFile = 0;
@@ -241,7 +293,7 @@ CStreaming::RequestModelStream(int32 ch)
 	totalSize = 0;
 	for(i = 0; i < 4; i++){
 		// no more files we can read
-		if(streamId == -1 || ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_INQUEUE)
+		if(IsNothingToRead(streamId))
 			break;
 
 		// also stop at non-priority files
@@ -250,13 +302,8 @@ CStreaming::RequestModelStream(int32 ch)
 			break;
 
 		// Can't load certain combinations of files together
-		if(streamId < STREAM_OFFSET_TXD){
-			if (MustModelWait(haveBigFile, havePed, streamId))
-				break;
-		}else{
-			if(IsSecondBigFile(haveBigFile, size))
-				break;
-		}
+		if(MustFileWait(haveBigFile, havePed, streamId, size))
+			break;
 
 		// Now add the file
 		ms_channel[ch].streamIds[i] = streamId;
@@ -268,12 +315,7 @@ CStreaming::RequestModelStream(int32 ch)
 			totalSize -= size;
 			break;
 		}
-		if(streamId < STREAM_OFFSET_TXD){
-			NoteKindOfModel(streamId, haveBigFile, havePed);
-		}else{
-			if(size > 200)
-				haveBigFile = 1;
-		}
+		NoteKindOfFile(streamId, size, haveBigFile, havePed);
 		ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
 		ms_aInfoForModel[streamId].RemoveFromList();
 		DecrementRef(streamId);
@@ -343,6 +385,13 @@ IsVehicleDroppable(int32 id)
 	return (CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 || CStreaming::GetAvailableVehicleSlot() == -1;
 }
 
+static bool
+IsVehicleTooMany(int id)
+{
+	return id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
+		CStreaming::ms_numVehiclesLoaded >= desiredNumVehiclesLoaded;
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
@@ -370,8 +419,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 				continue;
 
 			cdsize = ms_aInfoForModel[id].GetCdSize();
-			if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
-			   ms_numVehiclesLoaded >= desiredNumVehiclesLoaded &&
+			if(IsVehicleTooMany(id) &&
 			   !RemoveLoadedVehicle() &&
 			   IsVehicleDroppable(id)){
 				DropVehicle(id);

@@ -193,7 +193,7 @@ SwitchRoadsOnInArea(void)
 	SwapBoundsIfReversed(infX, supX, 3, 0);
 	SwapBoundsIfReversed(infY, supY, 4, 1);
 	SwapBoundsIfReversed(infZ, supZ, 5, 2);
-	ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, false);
+	ThePaths.SwitchRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, false);
 }
 
 static void

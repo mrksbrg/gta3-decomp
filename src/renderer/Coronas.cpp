@@ -720,6 +720,48 @@ UpdateFlicker(uint32 seed, bool &lightOn, bool &lightFlickering)
 		lightOn = true;
 }
 
+static bool
+IsNight(void)
+{
+	return CClock::GetHours() > 18 || CClock::GetHours() < 7;
+}
+
+static void
+AddLightPoint(C2dEffect *effect, const CVector &pos, bool lightOn)
+{
+	if(effect->light.flags & LIGHTFLAG_FOG_ALWAYS){
+		CPointLights::AddLight(CPointLights::LIGHT_FOGONLY_ALWAYS,
+			pos, CVector(0.0f, 0.0f, 0.0f),
+			effect->light.range,
+			effect->col.r/255.0f, effect->col.g/255.0f, effect->col.b/255.0f,
+			CPointLights::FOG_ALWAYS, true);
+	}else if(effect->light.flags & LIGHTFLAG_FOG_NORMAL && lightOn && effect->light.range == 0.0f){
+		CPointLights::AddLight(CPointLights::LIGHT_FOGONLY,
+			pos, CVector(0.0f, 0.0f, 0.0f),
+			effect->light.range,
+			effect->col.r/255.0f, effect->col.g/255.0f, effect->col.b/255.0f,
+			CPointLights::FOG_NORMAL, true);
+	}else if(lightOn && effect->light.range != 0.0f){
+		if(IsBlack(effect)){
+			CPointLights::AddLight(CPointLights::LIGHT_POINT,
+				pos, CVector(0.0f, 0.0f, 0.0f),
+				effect->light.range,
+				0.0f, 0.0f, 0.0f,
+				CPointLights::FOG_NONE, true);
+		}else{
+			CPointLights::AddLight(CPointLights::LIGHT_POINT,
+				pos, CVector(0.0f, 0.0f, 0.0f),
+				effect->light.range,
+				effect->col.r*CTimeCycle::GetSpriteBrightness()/255.0f,
+				effect->col.g*CTimeCycle::GetSpriteBrightness()/255.0f,
+				effect->col.b*CTimeCycle::GetSpriteBrightness()/255.0f,
+				// half-useless because LIGHTFLAG_FOG_ALWAYS can't be on
+				(effect->light.flags & LIGHTFLAG_FOG) >> 1,
+				true);
+		}
+	}
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -752,14 +794,14 @@ CEntity::ProcessLightsForEntity(void)
 			lightOn = true;
 			break;
 		case LIGHT_ON_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7)
+			if(IsNight())
 				lightOn = true;
 			break;
 		case LIGHT_FLICKER:
 			UpdateFlicker(m_randomSeed, lightOn, lightFlickering);
 			break;
 		case LIGHT_FLICKER_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7 || CWeather::WetRoads > 0.5f){
+			if(IsNight() || CWeather::WetRoads > 0.5f){
 				UpdateFlicker(m_randomSeed, lightOn, lightFlickering);
 			}
 			break;
@@ -768,7 +810,7 @@ CEntity::ProcessLightsForEntity(void)
 				lightOn = true;
 			break;
 		case LIGHT_FLASH1_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7)
+			if(IsNight())
 				if((CTimer::GetTimeInMilliseconds() + flashTimer1) & 0x200)
 					lightOn = true;
 			break;
@@ -777,7 +819,7 @@ CEntity::ProcessLightsForEntity(void)
 				lightOn = true;
 			break;
 		case LIGHT_FLASH2_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7)
+			if(IsNight())
 				if((CTimer::GetTimeInMilliseconds() + flashTimer2) & 0x400)
 					lightOn = true;
 			break;
@@ -786,7 +828,7 @@ CEntity::ProcessLightsForEntity(void)
 				lightOn = true;
 			break;
 		case LIGHT_FLASH3_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7)
+			if(IsNight())
 				if((CTimer::GetTimeInMilliseconds() + flashTimer3) & 0x800)
 					lightOn = true;
 			break;
@@ -798,7 +840,7 @@ CEntity::ProcessLightsForEntity(void)
 			}
 			break;
 		case LIGHT_RANDOM_FLICKER_NIGHT:
-			if(CClock::GetHours() > 18 || CClock::GetHours() < 7){
+			if(IsNight()){
 				if(m_randomSeed > 16)
 					lightOn = true;
 				else{
@@ -831,37 +873,7 @@ CEntity::ProcessLightsForEntity(void)
 				effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
 
 		// Pointlight
-		if(effect->light.flags & LIGHTFLAG_FOG_ALWAYS){
-			CPointLights::AddLight(CPointLights::LIGHT_FOGONLY_ALWAYS,
-				pos, CVector(0.0f, 0.0f, 0.0f),
-				effect->light.range,
-				effect->col.r/255.0f, effect->col.g/255.0f, effect->col.b/255.0f,
-				CPointLights::FOG_ALWAYS, true);
-		}else if(effect->light.flags & LIGHTFLAG_FOG_NORMAL && lightOn && effect->light.range == 0.0f){
-			CPointLights::AddLight(CPointLights::LIGHT_FOGONLY,
-				pos, CVector(0.0f, 0.0f, 0.0f),
-				effect->light.range,
-				effect->col.r/255.0f, effect->col.g/255.0f, effect->col.b/255.0f,
-				CPointLights::FOG_NORMAL, true);
-		}else if(lightOn && effect->light.range != 0.0f){
-			if(IsBlack(effect)){
-				CPointLights::AddLight(CPointLights::LIGHT_POINT,
-					pos, CVector(0.0f, 0.0f, 0.0f),
-					effect->light.range,
-					0.0f, 0.0f, 0.0f,
-					CPointLights::FOG_NONE, true);
-			}else{
-				CPointLights::AddLight(CPointLights::LIGHT_POINT,
-					pos, CVector(0.0f, 0.0f, 0.0f),
-					effect->light.range,
-					effect->col.r*CTimeCycle::GetSpriteBrightness()/255.0f,
-					effect->col.g*CTimeCycle::GetSpriteBrightness()/255.0f,
-					effect->col.b*CTimeCycle::GetSpriteBrightness()/255.0f,
-					// half-useless because LIGHTFLAG_FOG_ALWAYS can't be on
-					(effect->light.flags & LIGHTFLAG_FOG) >> 1,
-					true);
-			}
-		}
+		AddLightPoint(effect, pos, lightOn);
 
 		// Light shadow
 		if(effect->light.shadowSize != 0.0f){

@@ -53,18 +53,16 @@ IsJustDown(int16 now, int16 before)
 #define CURMODE (Mode)
 #endif
 
-int16 CPad::GetSteeringLeftRight(void)
+static int16
+SteerWith(int16 mode, int16 stick, int16 pad)
 {
-	if ( ArePlayerControlsDisabled() )
-		return 0;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 2:
 		{
-			int16 axis = NewState.LeftStickX;
-			int16 dpad = (NewState.DPadRight - NewState.DPadLeft) / 2;
+			int16 axis = stick;
+			int16 dpad = pad;
 
 			if ( Abs(axis) > Abs(dpad) )
 				return axis;
@@ -77,7 +75,7 @@ int16 CPad::GetSteeringLeftRight(void)
 		case 1:
 		case 3:
 		{
-			return NewState.LeftStickX;
+			return stick;
 
 			break;
 		}
@@ -86,31 +84,39 @@ int16 CPad::GetSteeringLeftRight(void)
 	return 0;
 }
 
+int16 CPad::GetSteeringLeftRight(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return 0;
+
+	return SteerWith(CURMODE, NewState.LeftStickX, (NewState.DPadRight - NewState.DPadLeft) / 2);
+}
+
 int16 CPad::GetSteeringUpDown(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
+	return SteerWith(CURMODE, NewState.LeftStickY, (NewState.DPadUp - NewState.DPadDown) / 2);
+}
+
+static int16
+TurnGunWith(int16 mode, int16 stick, int16 dpad)
+{
+	switch (mode)
 	{
 		case 0:
+		case 1:
 		case 2:
 		{
-			int16 axis = NewState.LeftStickY;
-			int16 dpad = (NewState.DPadUp - NewState.DPadDown) / 2;
-
-			if ( Abs(axis) > Abs(dpad) )
-				return axis;
-			else
-				return dpad;
+			return stick;
 
 			break;
 		}
 
-		case 1:
 		case 3:
 		{
-			return NewState.LeftStickY;
+			return dpad;
 
 			break;
 		}
@@ -124,26 +130,7 @@ int16 CPad::GetCarGunUpDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return NewState.RightStickY;
-
-			break;
-		}
-
-		case 3:
-		{
-			return (NewState.DPadUp - NewState.DPadDown) / 2;
-
-			break;
-		}
-	}
-
-	return 0;
+	return TurnGunWith(CURMODE, NewState.RightStickY, (NewState.DPadUp - NewState.DPadDown) / 2);
 }
 
 int16 CPad::GetCarGunLeftRight(void)
@@ -151,26 +138,7 @@ int16 CPad::GetCarGunLeftRight(void)
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return NewState.RightStickX;
-
-			break;
-		}
-
-		case 3:
-		{
-			return (NewState.DPadRight - NewState.DPadLeft) / 2;
-
-			break;
-		}
-	}
-
-	return 0;
+	return TurnGunWith(CURMODE, NewState.RightStickX, (NewState.DPadRight - NewState.DPadLeft) / 2);
 }
 
 bool CPad::GetLookLeft(void)
@@ -275,25 +243,23 @@ bool CPad::HornJustDown(void)
 	return false;
 }
 
-bool CPad::GetCarGunFired(void)
+static bool
+IsGunButton(int16 mode, bool circle, bool rightShoulder)
 {
-	if ( ArePlayerControlsDisabled() )
-		return false;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 1:
 		case 2:
 		{
-			return !!NewState.Circle;
+			return circle;
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!NewState.RightShoulder1;
+			return rightShoulder;
 
 			break;
 		}
@@ -302,31 +268,20 @@ bool CPad::GetCarGunFired(void)
 	return false;
 }
 
+bool CPad::GetCarGunFired(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return false;
+
+	return IsGunButton(CURMODE, !!NewState.Circle, !!NewState.RightShoulder1);
+}
+
 bool CPad::CarGunJustDown(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return IsJustDown(NewState.Circle, OldState.Circle);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
-
-			break;
-		}
-	}
-
-	return false;
+	return IsGunButton(CURMODE, IsJustDown(NewState.Circle, OldState.Circle), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1));
 }
 
 int16 CPad::GetHandBrake(void)
@@ -362,31 +317,29 @@ int16 CPad::GetHandBrake(void)
 	return 0;
 }
 
-int16 CPad::GetBrake(void)
+static int16
+PressPedal(int16 mode, int16 button, int16 stick)
 {
-	if ( ArePlayerControlsDisabled() )
-		return 0;
-
-	switch (CURMODE)
+	switch (mode)
 	{
 		case 0:
 		case 2:
 		{
-			return NewState.Square;
+			return button;
 
 			break;
 		}
 
 		case 1:
 		{
-			return NewState.Square;
+			return button;
 
 			break;
 		}
 
 		case 3:
 		{
-			int16 axis = 2 * NewState.RightStickY;
+			int16 axis = stick;
 
 			if ( axis < 0 )
 				return 0;
@@ -398,6 +351,39 @@ int16 CPad::GetBrake(void)
 	}
 
 	return 0;
+}
+
+int16 CPad::GetBrake(void)
+{
+	if ( ArePlayerControlsDisabled() )
+		return 0;
+
+	return PressPedal(CURMODE, NewState.Square, 2 * NewState.RightStickY);
+}
+
+static bool
+IsExitButton(int16 mode, bool triangle, bool leftShoulder)
+{
+	switch (mode)
+	{
+		case 0:
+		case 1:
+		case 3:
+		{
+			return triangle;
+
+			break;
+		}
+
+		case 2:
+		{
+			return leftShoulder;
+
+			break;
+		}
+	}
+
+	return false;
 }
 
 bool CPad::GetExitVehicle(void)
@@ -405,26 +391,7 @@ bool CPad::GetExitVehicle(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return !!NewState.Triangle;
-
-			break;
-		}
-
-		case 2:
-		{
-			return !!NewState.LeftShoulder1;
-
-			break;
-		}
-	}
-
-	return false;
+	return IsExitButton(CURMODE, !!NewState.Triangle, !!NewState.LeftShoulder1);
 }
 
 bool CPad::ExitVehicleJustDown(void)
@@ -432,26 +399,7 @@ bool CPad::ExitVehicleJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return IsJustDown(NewState.Triangle, OldState.Triangle);
-
-			break;
-		}
-
-		case 2:
-		{
-			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
-
-			break;
-		}
-	}
-
-	return false;
+	return IsExitButton(CURMODE, IsJustDown(NewState.Triangle, OldState.Triangle), IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1));
 }
 
 int16 CPad::GetAccelerate(void)
@@ -459,37 +407,7 @@ int16 CPad::GetAccelerate(void)
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 2:
-		{
-			return NewState.Cross;
-
-			break;
-		}
-
-		case 1:
-		{
-			return NewState.Cross;
-
-			break;
-		}
-
-		case 3:
-		{
-			int16 axis = -2 * NewState.RightStickY;
-
-			if ( axis < 0 )
-				return 0;
-			else
-				return axis;
-
-			break;
-		}
-	}
-
-	return 0;
+	return PressPedal(CURMODE, NewState.Cross, -2 * NewState.RightStickY);
 }
 
 bool CPad::ChangeStationJustDown(void)

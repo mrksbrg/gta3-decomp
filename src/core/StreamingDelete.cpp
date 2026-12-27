@@ -225,6 +225,104 @@ DeleteRwObjectsNotInFrustumInSector(CSector *sect, size_t mem)
 	       CStreaming::DeleteRwObjectsNotInFrustumInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem);
 }
 
+// The sectors from xmin to xmax and from ymin to ymax; inc is the step in the direction of the view
+struct SectorBlock
+{
+	int xmin, xmax, ymin, ymax;
+	int inc;
+};
+
+static bool
+DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(y = block.ymin; y <= block.ymax; y++){
+		for(x = block.xmin; x != block.xmax; x += block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+				return true;
+		}
+	}
+	return false;
+}
+
+static bool
+DeleteNotInFrustumRowByRow(const SectorBlock &block, size_t mem)
+{
+	int x, y;
+	CSector *sect;
+
+	for(y = block.ymin; y <= block.ymax; y++){
+		for(x = block.xmin; x != block.xmax; x += block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
+				return true;
+		}
+	}
+	return false;
+}
+
+static void
+DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
+{
+	int x, y;
+	int xmin, xmax, ymin, ymax;
+	int inc;
+	CSector *sect;
+
+	// looking west/east
+
+	ymin = Max(iy - 10, 0);
+	ymax = Min(iy + 10, NUMSECTORS_Y - 1);
+	assert(ymin <= ymax);
+
+	// Delete a block of sectors that we know is behind the camera
+	if(TheCamera.GetForward().x > 0.0f){
+		// looking east
+		xmax = Max(ix - 2, 0);
+		xmin = Max(ix - 10, 0);
+		inc = 1;
+	}else{
+		// looking west
+		xmax = Min(ix + 2, NUMSECTORS_X - 1);
+		xmin = Min(ix + 10, NUMSECTORS_X - 1);
+		inc = -1;
+	}
+	if(DeleteBehindCameraRowByRow({ xmin, xmax, ymin, ymax, inc }, mem))
+		return;
+
+
+	// Now a block that intersects with the camera's frustum
+	if(TheCamera.GetForward().x > 0.0f){
+		// looking east
+		xmax = Max(ix + 10, 0);
+		xmin = Max(ix - 2, 0);
+		inc = 1;
+	}else{
+		// looking west
+		xmax = Min(ix - 10, NUMSECTORS_X - 1);
+		xmin = Min(ix + 2, NUMSECTORS_X - 1);
+		inc = -1;
+	}
+	if(DeleteNotInFrustumRowByRow({ xmin, xmax, ymin, ymax, inc }, mem))
+		return;
+
+
+	if(CStreaming::RemoveReferencedTxds(mem))
+		return;
+
+	// As last resort, delete objects from the last step more aggressively
+	for(y = ymin; y <= ymax; y++){
+		for(x = xmax; x != xmin; x -= inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+				return;
+		}
+	}
+}
+
 void
 CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 {
@@ -241,63 +339,7 @@ CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 	iy = CWorld::GetSectorIndexY(TheCamera.GetPosition().y);
 
 	if(Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y)){
-		// looking west/east
-
-		ymin = Max(iy - 10, 0);
-		ymax = Min(iy + 10, NUMSECTORS_Y - 1);
-		assert(ymin <= ymax);
-
-		// Delete a block of sectors that we know is behind the camera
-		if(TheCamera.GetForward().x > 0.0f){
-			// looking east
-			xmax = Max(ix - 2, 0);
-			xmin = Max(ix - 10, 0);
-			inc = 1;
-		}else{
-			// looking west
-			xmax = Min(ix + 2, NUMSECTORS_X - 1);
-			xmin = Min(ix + 10, NUMSECTORS_X - 1);
-			inc = -1;
-		}
-		for(y = ymin; y <= ymax; y++){
-			for(x = xmin; x != xmax; x += inc){
-				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-					return;
-			}
-		}
-
-		// Now a block that intersects with the camera's frustum
-		if(TheCamera.GetForward().x > 0.0f){
-			// looking east
-			xmax = Max(ix + 10, 0);
-			xmin = Max(ix - 2, 0);
-			inc = 1;
-		}else{
-			// looking west
-			xmax = Min(ix - 10, NUMSECTORS_X - 1);
-			xmin = Min(ix + 2, NUMSECTORS_X - 1);
-			inc = -1;
-		}
-		for(y = ymin; y <= ymax; y++){
-			for(x = xmin; x != xmax; x += inc){
-				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
-					return;
-			}
-		}
-
-		if(RemoveReferencedTxds(mem))
-			return;
-
-		// As last resort, delete objects from the last step more aggressively
-		for(y = ymin; y <= ymax; y++){
-			for(x = xmax; x != xmin; x -= inc){
-				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-					return;
-			}
-		}
+		DeleteRwObjectsWestOrEast(ix, iy, mem);
 	}else{
 		// looking north/south
 

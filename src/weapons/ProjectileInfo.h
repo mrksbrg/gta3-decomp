@@ -7,6 +7,17 @@ class CEntity;
 class CObject;
 class CProjectile;
 
+// The box in the world in which a projectile is looked for
+struct ProjectileArea
+{
+	float x1;
+	float x2;
+	float y1;
+	float y2;
+	float z1;
+	float z2;
+};
+
 class CProjectileInfo
 {
 public:
@@ -28,7 +39,7 @@ public:
 	static bool RemoveIfThisIsAProjectile(CObject *pObject);
 	static void RemoveAllProjectiles();
 	static void Update();
-	static bool IsProjectileInRange(float x1, float x2, float y1, float y2, float z1, float z2, bool remove);
+	static bool IsProjectileInRange(const ProjectileArea &area, bool remove);
 };
 
 extern CProjectileInfo gaProjectileInfo[NUM_PROJECTILES];

@@ -200,6 +200,24 @@ AllowSomeRoadBlocks(CPathFind *paths, int i, float maxX, float maxY)
 	}
 }
 
+// How many lanes a road has, and how far its ends are from the middle
+struct RoadSize
+{
+	int numLanes;
+	float maxX;
+	float maxY;
+};
+
+static void
+ChooseRoadBlocks(CPathFind *paths, int i, const RoadSize &road)
+{
+	if(road.numLanes < 4){
+		AllowSomeRoadBlocks(paths, i, road.maxX, road.maxY);
+	}else{
+		AllowRoadBlock(paths, i, road.maxX, road.maxY);
+	}
+}
+
 static void
 MarkRoadsForBlocks(CPathFind *paths)
 {
@@ -227,11 +245,7 @@ MarkRoadsForBlocks(CPathFind *paths)
 		}
 
 		if(numIntern == 1 && numExtern == 2){
-			if(numLanes < 4){
-				AllowSomeRoadBlocks(paths, i, maxX, maxY);
-			}else{
-				AllowRoadBlock(paths, i, maxX, maxY);
-			}
+			ChooseRoadBlocks(paths, i, { numLanes, maxX, maxY });
 		}
 	}
 }
@@ -280,9 +294,9 @@ CPathFind::PreparePathData(void)
 		CheckNumberOfLanes();
 
 		m_numPathNodes = 0;
-		PreparePathDataForType(PATH_CAR, tempNodes, InfoForTileCars, 1.0f, DetachedNodesCars, NUMDETACHED_CARS);
+		PreparePathDataForType(PATH_CAR, { tempNodes, InfoForTileCars, 1.0f, DetachedNodesCars, NUMDETACHED_CARS });
 		m_numCarPathNodes = m_numPathNodes;
-		PreparePathDataForType(PATH_PED, tempNodes, InfoForTilePeds, 1.0f, DetachedNodesPeds, NUMDETACHED_PEDS);
+		PreparePathDataForType(PATH_PED, { tempNodes, InfoForTilePeds, 1.0f, DetachedNodesPeds, NUMDETACHED_PEDS });
 		m_numPedPathNodes = m_numPathNodes - m_numCarPathNodes;
 
 		MarkRoadsForBlocks(this);

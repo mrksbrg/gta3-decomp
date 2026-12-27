@@ -86,20 +86,20 @@ CExplosion::GetExplosionPosition(uint8 id)
 }
 
 bool
-CExplosion::TestForExplosionInArea(eExplosionType type, float x1, float x2, float y1, float y2, float z1, float z2)
+CExplosion::TestForExplosionInArea(eExplosionType type, const ExplosionArea &area)
 {
 	for (int i = 0; i < ARRAY_SIZE(gaExplosion); i++) {
 		if (gaExplosion[i].m_nIteration == 0)
 			continue;
 		if (type != gaExplosion[i].m_ExplosionType)
 			continue;
-		if (!(gaExplosion[i].m_vecPosition.x >= x1 && gaExplosion[i].m_vecPosition.x <= x2))
+		if (!(gaExplosion[i].m_vecPosition.x >= area.x1 && gaExplosion[i].m_vecPosition.x <= area.x2))
 			continue;
 
-		if (!(gaExplosion[i].m_vecPosition.y >= y1 && gaExplosion[i].m_vecPosition.y <= y2))
+		if (!(gaExplosion[i].m_vecPosition.y >= area.y1 && gaExplosion[i].m_vecPosition.y <= area.y2))
 			continue;
 
-		if (gaExplosion[i].m_vecPosition.z >= z1 && gaExplosion[i].m_vecPosition.z <= z2)
+		if (gaExplosion[i].m_vecPosition.z >= area.z1 && gaExplosion[i].m_vecPosition.z <= area.z2)
 			return true;
 	}
 	return false;

@@ -41,8 +41,8 @@ int8 CRunningScript::SwitchCarSiren()
 int8 CRunningScript::SwitchPedRoadsOffAngled()
 {
 	CollectParameters(&m_nIp, 7);
-	ThePaths.SwitchRoadsInAngledArea(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
-		*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6], 0, 0);
+	ThePaths.SwitchRoadsInAngledArea({ *(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
+		*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5], *(float*)&ScriptParams[6] }, 0, 0);
 	return 0;
 }
 

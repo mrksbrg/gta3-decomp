@@ -333,28 +333,34 @@ AreGangsLoaded(uint16 gangCarsToLoad, uint16 gangsToLoad)
 }
 
 static void
+AddGangIf(bool isWanted, int i, uint16 &gangs)
+{
+	if(isWanted) gangs |= 1<<i;
+}
+
+static void
 ChooseGangsOfZone(const CZoneInfo &info, uint16 &gangsToLoad, uint16 &gangCarsToLoad)
 {
 	gangsToLoad = 0;
 	gangCarsToLoad = 0;
-	if(info.gangDensity[0] != 0) gangsToLoad |= 1<<0;
-	if(info.gangDensity[1] != 0) gangsToLoad |= 1<<1;
-	if(info.gangDensity[2] != 0) gangsToLoad |= 1<<2;
-	if(info.gangDensity[3] != 0) gangsToLoad |= 1<<3;
-	if(info.gangDensity[4] != 0) gangsToLoad |= 1<<4;
-	if(info.gangDensity[5] != 0) gangsToLoad |= 1<<5;
-	if(info.gangDensity[6] != 0) gangsToLoad |= 1<<6;
-	if(info.gangDensity[7] != 0) gangsToLoad |= 1<<7;
-	if(info.gangDensity[8] != 0) gangsToLoad |= 1<<8;
-	if(info.gangThreshold[0] != info.copDensity) gangCarsToLoad |= 1<<0;
-	if(info.gangThreshold[1] != info.gangThreshold[0]) gangCarsToLoad |= 1<<1;
-	if(info.gangThreshold[2] != info.gangThreshold[1]) gangCarsToLoad |= 1<<2;
-	if(info.gangThreshold[3] != info.gangThreshold[2]) gangCarsToLoad |= 1<<3;
-	if(info.gangThreshold[4] != info.gangThreshold[3]) gangCarsToLoad |= 1<<4;
-	if(info.gangThreshold[5] != info.gangThreshold[4]) gangCarsToLoad |= 1<<5;
-	if(info.gangThreshold[6] != info.gangThreshold[5]) gangCarsToLoad |= 1<<6;
-	if(info.gangThreshold[7] != info.gangThreshold[6]) gangCarsToLoad |= 1<<7;
-	if(info.gangThreshold[8] != info.gangThreshold[7]) gangCarsToLoad |= 1<<8;
+	AddGangIf(info.gangDensity[0] != 0, 0, gangsToLoad);
+	AddGangIf(info.gangDensity[1] != 0, 1, gangsToLoad);
+	AddGangIf(info.gangDensity[2] != 0, 2, gangsToLoad);
+	AddGangIf(info.gangDensity[3] != 0, 3, gangsToLoad);
+	AddGangIf(info.gangDensity[4] != 0, 4, gangsToLoad);
+	AddGangIf(info.gangDensity[5] != 0, 5, gangsToLoad);
+	AddGangIf(info.gangDensity[6] != 0, 6, gangsToLoad);
+	AddGangIf(info.gangDensity[7] != 0, 7, gangsToLoad);
+	AddGangIf(info.gangDensity[8] != 0, 8, gangsToLoad);
+	AddGangIf(info.gangThreshold[0] != info.copDensity, 0, gangCarsToLoad);
+	AddGangIf(info.gangThreshold[1] != info.gangThreshold[0], 1, gangCarsToLoad);
+	AddGangIf(info.gangThreshold[2] != info.gangThreshold[1], 2, gangCarsToLoad);
+	AddGangIf(info.gangThreshold[3] != info.gangThreshold[2], 3, gangCarsToLoad);
+	AddGangIf(info.gangThreshold[4] != info.gangThreshold[3], 4, gangCarsToLoad);
+	AddGangIf(info.gangThreshold[5] != info.gangThreshold[4], 5, gangCarsToLoad);
+	AddGangIf(info.gangThreshold[6] != info.gangThreshold[5], 6, gangCarsToLoad);
+	AddGangIf(info.gangThreshold[7] != info.gangThreshold[6], 7, gangCarsToLoad);
+	AddGangIf(info.gangThreshold[8] != info.gangThreshold[7], 8, gangCarsToLoad);
 }
 
 void

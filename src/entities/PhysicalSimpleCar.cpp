@@ -113,6 +113,36 @@ CollideAndRub(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisio
 	}
 }
 
+static void
+BumpAndRub(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions)
+{
+	if(A->bHasContacted && B->bHasContacted){
+		BumpWithoutFriction(A, B, aColPoints, numCollisions);
+	}else if(A->bHasContacted){
+		CVector savedMoveFriction = A->m_vecMoveFriction;
+		CVector savedTurnFriction = A->m_vecTurnFriction;
+		A->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+		A->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+		A->bHasContacted = false;
+
+		CollideAndRub(A, B, aColPoints, numCollisions);
+
+		KeepOldContact(A, savedMoveFriction, savedTurnFriction);
+	}else if(B->bHasContacted){
+		CVector savedMoveFriction = B->m_vecMoveFriction;
+		CVector savedTurnFriction = B->m_vecTurnFriction;
+		B->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+		B->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+		B->bHasContacted = false;
+
+		CollideAndRub(A, B, aColPoints, numCollisions);
+
+		KeepOldContact(B, savedMoveFriction, savedTurnFriction);
+	}else{
+		CollideAndRub(A, B, aColPoints, numCollisions);
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 {
@@ -151,31 +181,8 @@ CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 
 collision:
 
-	if(A->bHasContacted && B->bHasContacted){
-		BumpWithoutFriction(A, B, aColPoints, numCollisions);
-	}else if(A->bHasContacted){
-		CVector savedMoveFriction = A->m_vecMoveFriction;
-		CVector savedTurnFriction = A->m_vecTurnFriction;
-		A->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		A->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-		A->bHasContacted = false;
+	BumpAndRub(A, B, aColPoints, numCollisions);
 
-		CollideAndRub(A, B, aColPoints, numCollisions);
-
-		KeepOldContact(A, savedMoveFriction, savedTurnFriction);
-	}else if(B->bHasContacted){
-		CVector savedMoveFriction = B->m_vecMoveFriction;
-		CVector savedTurnFriction = B->m_vecTurnFriction;
-		B->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		B->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-		B->bHasContacted = false;
-
-		CollideAndRub(A, B, aColPoints, numCollisions);
-
-		KeepOldContact(B, savedMoveFriction, savedTurnFriction);
-	}else{
-		CollideAndRub(A, B, aColPoints, numCollisions);
-	}
 
 	SwitchToRealPhysics(B);
 

@@ -212,18 +212,34 @@ DeleteHeliThatFlewAway(int i)
 	}
 }
 
+// A helicopter that a mission can switch on: its place in the list, its model and how that is loaded, and its type
+struct MissionHeli
+{
+	int i;
+	int model;
+	int32 flags;
+	bool catalina;
+	int type;
+};
+
 static void
-UpdateHeliOfMission(bool isOn, int i, int model, int32 flags, bool catalina, int type)
+LoadAndAddHeli(const MissionHeli &heli)
+{
+	if(CStreaming::HasModelLoaded(heli.model) && CHeli::pHelis[heli.i] == nil){
+		CHeli::pHelis[heli.i] = CHeli::GenerateHeli(heli.catalina);
+		CHeli::pHelis[heli.i]->m_heliType = heli.type;
+	}else
+		CStreaming::RequestModel(heli.model, heli.flags);
+}
+
+static void
+UpdateHeliOfMission(bool isOn, const MissionHeli &heli)
 {
 	if(isOn){
-		if(CStreaming::HasModelLoaded(model) && CHeli::pHelis[i] == nil){
-			CHeli::pHelis[i] = CHeli::GenerateHeli(catalina);
-			CHeli::pHelis[i]->m_heliType = type;
-		}else
-			CStreaming::RequestModel(model, flags);
+		LoadAndAddHeli(heli);
 	}else{
-		if(CHeli::pHelis[i])
-			CHeli::pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+		if(CHeli::pHelis[heli.i])
+			CHeli::pHelis[heli.i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
 	}
 }
 
@@ -245,6 +261,45 @@ AddHeliDebris(const CVector &pos, CRGBA *colors, int &nFrameGen)
 	}
 }
 
+static void
+SpawnPoliceHeli(void)
+{
+	CHeli::NumRandomHelis++;
+	CHeli *heli = CHeli::GenerateHeli(false);
+	heli->m_heliType = HELI_TYPE_RANDOM;
+	if(CHeli::pHelis[HELI_RANDOM0] == nil)
+		CHeli::pHelis[HELI_RANDOM0] = heli;
+	else if(CHeli::pHelis[HELI_RANDOM1] == nil)
+		CHeli::pHelis[HELI_RANDOM1] = heli;
+	else
+		assert(0 && "too many helis");
+}
+
+static void
+StartHeliExplosion(int i)
+{
+	// First part of explosion
+	if(CTimer::GetPreviousTimeInMilliseconds()+7000 < CHeli::pHelis[i]->m_nExplosionTimer){
+		LoseTailAndSpin(i);
+
+		CVector pos = CHeli::pHelis[i]->GetPosition() - 2.5f*CHeli::pHelis[i]->GetForward();
+		CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
+	}else
+		CHeli::pHelis[i]->m_fAngularSpeed *= 1.03f;
+}
+
+static bool
+IsTimeToBurst(CHeli *heli)
+{
+	return heli && heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds() > heli->m_nExplosionTimer;
+}
+
+static bool
+IsAboutToBurst(CHeli *heli)
+{
+	return heli && heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > heli->m_nExplosionTimer;
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -260,23 +315,15 @@ CHeli::UpdateHelis(void)
 		// Spawn a police heli
 		TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
 		if(NumRandomHelis < numHelisRequired){
-			NumRandomHelis++;
-			CHeli *heli = GenerateHeli(false);
-			heli->m_heliType = HELI_TYPE_RANDOM;
-			if(pHelis[HELI_RANDOM0] == nil)
-				pHelis[HELI_RANDOM0] = heli;
-			else if(pHelis[HELI_RANDOM1] == nil)
-				pHelis[HELI_RANDOM1] = heli;
-			else
-				assert(0 && "too many helis");
+			SpawnPoliceHeli();
 		}
 	}
 
 	// Handle script heli
-	UpdateHeliOfMission(ScriptHeliOn, HELI_SCRIPT, MI_CHOPPER, 0, false, HELI_TYPE_SCRIPT);
+	UpdateHeliOfMission(ScriptHeliOn, { HELI_SCRIPT, MI_CHOPPER, 0, false, HELI_TYPE_SCRIPT });
 
 	// Handle Catalina's heli
-	UpdateHeliOfMission(CatalinaHeliOn, HELI_CATALINA, MI_ESCAPE, STREAMFLAGS_DONT_REMOVE, true, HELI_TYPE_CATALINA);
+	UpdateHeliOfMission(CatalinaHeliOn, { HELI_CATALINA, MI_ESCAPE, STREAMFLAGS_DONT_REMOVE, true, HELI_TYPE_CATALINA });
 
 	// Delete helis that we no longer need
 	for(i = 0; i < NUM_HELIS; i++)
@@ -284,7 +331,7 @@ CHeli::UpdateHelis(void)
 
 	// Handle explosions
 	for(i = 0; i < NUM_HELIS; i++){
-		if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds() > pHelis[i]->m_nExplosionTimer){
+		if(IsTimeToBurst(pHelis[i])){
 			// Second part of explosion
 			static int nFrameGen;
 			CRGBA colors[8];
@@ -303,15 +350,8 @@ CHeli::UpdateHelis(void)
 			RewardForDestroyingHeli(pos, i);
 
 			TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 50000;
-		}else if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > pHelis[i]->m_nExplosionTimer){
-			// First part of explosion
-			if(CTimer::GetPreviousTimeInMilliseconds()+7000 < pHelis[i]->m_nExplosionTimer){
-				LoseTailAndSpin(i);
-
-				CVector pos = pHelis[i]->GetPosition() - 2.5f*pHelis[i]->GetForward();
-				CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
-			}else
-				pHelis[i]->m_fAngularSpeed *= 1.03f;
+		}else if(IsAboutToBurst(pHelis[i])){
+			StartHeliExplosion(i);
 		}
 	}
 

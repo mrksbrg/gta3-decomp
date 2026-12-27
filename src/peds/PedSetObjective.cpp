@@ -75,6 +75,33 @@ PrepareForObjective(CPed *ped, eObjective newObj)
 	}
 }
 
+static void
+DropObjective(CPed *ped)
+{
+	if ((IsGettingInOrOutOfCar(ped)
+#ifdef VC_PED_PORTS
+		|| ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE)
+		&& !ped->IsPlayer()
+#else
+		)
+#endif
+		&& !ped->IsPedInControl()) {
+
+		ped->bStartWanderPathOnFoot = true;
+		return;
+	}
+	// Unused code from assembly...
+	/*
+	else if(ped->m_objective == OBJECTIVE_FLEE_CAR) {
+
+	} else {
+
+	}
+	*/
+	ped->m_objective = OBJECTIVE_NONE;
+	ped->m_prevObjective = OBJECTIVE_NONE;
+}
+
 void
 CPed::SetObjective(eObjective newObj)
 {
@@ -82,28 +109,7 @@ CPed::SetObjective(eObjective newObj)
 		return;
 
 	if (newObj == OBJECTIVE_NONE) {
-		if ((IsGettingInOrOutOfCar(this)
-#ifdef VC_PED_PORTS
-			|| m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE)
-			&& !IsPlayer()
-#else
-			)
-#endif
-			&& !IsPedInControl()) {
-
-			bStartWanderPathOnFoot = true;
-			return;
-		}
-		// Unused code from assembly...
-		/*
-		else if(m_objective == OBJECTIVE_FLEE_CAR) {
-
-		} else {
-
-		}
-		*/
-		m_objective = OBJECTIVE_NONE;
-		m_prevObjective = OBJECTIVE_NONE;
+		DropObjective(this);
 	} else if (m_prevObjective != newObj || m_prevObjective == OBJECTIVE_NONE) {
 		SetObjectiveTimer(0);
 
@@ -135,6 +141,21 @@ IsAlreadyGoingTo(CPed *ped, const CVector &dest, float safeDist)
 	return ped->m_nextRoutePointPos == dest && ped->m_distanceToCountSeekDone == safeDist;
 }
 
+static bool
+GoesThereAtThatDistance(CPed *ped, eObjective newObj, const CVector &dest, float safeDist)
+{
+	if (ped->m_objective == newObj) {
+		if (LeadsToArea(newObj)) {
+			if (IsAlreadyGoingTo(ped, dest, safeDist))
+				return true;
+		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
+			if (ped->m_vecSeekPosEx == dest && ped->m_distanceToCountSeekDoneEx == safeDist)
+				return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 {
@@ -145,15 +166,8 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 		return;
 
 	SetObjectiveTimer(0);
-	if (m_objective == newObj) {
-		if (LeadsToArea(newObj)) {
-			if (IsAlreadyGoingTo(this, dest, safeDist))
-				return;
-		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
-			if (m_vecSeekPosEx == dest && m_distanceToCountSeekDoneEx == safeDist)
-				return;
-		}
-	}
+	if (GoesThereAtThatDistance(this, newObj, dest, safeDist))
+		return;
 
 #ifdef VC_PED_PORTS
 	ClearPointGunAt();
@@ -183,6 +197,12 @@ StartRouteObjective(CPed *ped, eObjective newObj, int16 routePoint, int16 routeT
 	}
 }
 
+static bool
+FollowsRouteAlready(CPed *ped, eObjective newObj, int16 routePoint, int16 routeType)
+{
+	return ped->m_objective == newObj && newObj == OBJECTIVE_FOLLOW_ROUTE && ped->m_routeLastPoint == routePoint && ped->m_routeType == routeType;
+}
+
 // Only used in 01E1: SET_CHAR_OBJ_FOLLOW_ROUTE opcode
 // IDA fails very badly in here, puts a fake loop and ignores SetFollowRoute call...
 void
@@ -196,7 +216,7 @@ CPed::SetObjective(eObjective newObj, int16 routePoint, int16 routeType)
 
 	SetObjectiveTimer(0);
 
-	if (m_objective == newObj && newObj == OBJECTIVE_FOLLOW_ROUTE && m_routeLastPoint == routePoint && m_routeType == routeType)
+	if (FollowsRouteAlready(this, newObj, routePoint, routeType))
 		return;
 
 	StartRouteObjective(this, newObj, routePoint, routeType);
@@ -239,6 +259,21 @@ GuardSpot(CPed *ped, const CVector &dest)
 	ped->SetMoveState(PEDMOVE_STILL);
 }
 
+static bool
+GoesThereAlready(CPed *ped, eObjective newObj, const CVector &dest)
+{
+	if (ped->m_objective == newObj) {
+		if (LeadsToArea(newObj)) {
+			if (ped->m_nextRoutePointPos == dest)
+				return true;
+		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
+			if (ped->m_vecSeekPosEx == dest)
+				return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest)
 {
@@ -249,15 +284,8 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 		return;
 
 	SetObjectiveTimer(0);
-	if (m_objective == newObj) {
-		if (LeadsToArea(newObj)) {
-			if (m_nextRoutePointPos == dest)
-				return;
-		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
-			if (m_vecSeekPosEx == dest)
-				return;
-		}
-	}
+	if (GoesThereAlready(this, newObj, dest))
+		return;
 
 #ifdef VC_PED_PORTS
 	ClearPointGunAt();

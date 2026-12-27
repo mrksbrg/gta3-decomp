@@ -108,7 +108,7 @@ MarkRoadsBetweenLevels(CRunningScript *script)
 		infZ = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[2];
 	}
-	ThePaths.MarkRoadsBetweenLevelsInArea(infX, supX, infY, supY, infZ, supZ);
+	ThePaths.MarkRoadsBetweenLevelsInArea({ infX, supX, infY, supY, infZ, supZ });
 }
 
 static void
@@ -133,7 +133,7 @@ MarkPedRoadsBetweenLevels(CRunningScript *script)
 		infZ = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[2];
 	}
-	ThePaths.PedMarkRoadsBetweenLevelsInArea(infX, supX, infY, supY, infZ, supZ);
+	ThePaths.PedMarkRoadsBetweenLevelsInArea({ infX, supX, infY, supY, infZ, supZ });
 }
 
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)

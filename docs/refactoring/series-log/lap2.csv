@@ -650,3 +650,56 @@ lap2-648,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is a l
 lap2-649,src/peds/PedKillObjective.cpp,smell smell CPed::KillOnFoot is a complex method,2026-12-26 18:20,4db28f353f,8.63,3,2026-12-26 18:23,ea1183f97c,8.97,kept
 lap2-650,src/control/PathPedRoute.cpp,smell smell FindNextNode is a complex method,2026-12-26 18:26,a42c06d213,9.52,2,2026-12-26 18:28,e15bf57fa9,9.68,kept
 lap2-651,src/vehicles/CarPreRender.cpp,smell smell CAutomobile::PreRender is a large method,2026-12-26 18:28,54d867367e,5.95,11,2026-12-26 18:41,faa7a46c93,6.29,kept
+lap2-652,src/vehicles/TrainTrackFile.cpp,smell smell PlanStops and CTrain::ReadAndInterpretTrackFile take many arguments,2026-12-26 18:52,75b08d6bc1,9.68,2,2026-12-26 18:56,94c5d20d05,10.0,kept
+lap2-653,src/control/PathLinks.cpp,smell smell functions of the links take many arguments,2026-12-26 18:56,2ebff0f871,8.95,2,2026-12-26 18:58,4cae39927b,8.95,undone
+lap2-654,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is a large method,2026-12-26 18:59,c3668a235d,8.19,2,2026-12-26 19:01,f29866770d,8.48,kept
+lap2-655,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:01,4cbc3176a3,8.54,3,2026-12-26 19:04,436a4cd8bd,8.74,kept
+lap2-656,src/peds/PedSetObjective.cpp,smell smell CPed::SetObjective has bumps,2026-12-26 19:07,f7f289d980,8.33,4,2026-12-26 19:08,466b46644d,8.43,kept
+lap2-657,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 19:11,f42abbb9bb,9.68,0,2026-12-26 19:11,9136eac56d,9.68,undone
+lap2-658,src/vehicles/CarGen.cpp,smell smell CCarGenerator::DoInternalProcessing is large and has bumps,2026-12-26 19:11,175d5db94c,9.13,0,2026-12-26 19:13,02e918cde7,9.13,undone
+lap2-659,src/weapons/Explosion.cpp,smell smell CExplosion::TestForExplosionInArea takes seven arguments,2026-12-26 19:14,e51d3a93c5,9.31,0,2026-12-26 19:15,6cda69c5ef,9.31,undone
+lap2-660,src/weapons/BulletSniper.cpp,smell smell CBulletInfo::TestForSniperBullet takes six arguments,2026-12-26 19:16,472b1f6569,9.16,0,2026-12-26 19:17,9ee3696a06,9.16,undone
+lap2-661,src/weapons/ProjectileInfo.cpp,smell smell CProjectileInfo::IsProjectileInRange takes seven arguments,2026-12-26 19:17,ccd1447e7a,8.81,0,2026-12-26 19:18,9459d98495,8.81,undone
+lap2-662,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 19:18,dcb9d5fbff,7.94,0,2026-12-26 19:19,cf23cd89f2,7.94,undone
+lap2-663,src/vehicles/CarHydraulics.cpp,smell smell CAutomobile::HydraulicControl is a large method,2026-12-26 19:20,125a0bef1a,8.48,3,2026-12-26 19:23,70c86bafde,8.63,kept
+lap2-664,src/entities/PhysicalForces.cpp,smell smell CPhysical::ApplyFriction is a large method,2026-12-26 19:23,2bcc08b850,8.74,1,2026-12-26 19:24,93e8cad118,8.81,kept
+lap2-665,src/weapons/WeaponShotAt.cpp,smell smell CWeapon::MakePedsJumpAtShot has a complex condition,2026-12-26 19:26,7ea6ffd5b7,9.68,2,2026-12-26 19:27,c448e876b2,10.0,kept
+lap2-666,src/weapons/WeaponInfo.cpp,smell smell CWeaponInfo::LoadWeaponData is a large method,2026-12-26 19:28,c98060510e,9.51,2,2026-12-26 19:29,fb37e92f27,9.58,kept
+lap2-667,src/weapons/ExplosionUpdate.cpp,smell smell CExplosion::Update has bumps,2026-12-26 19:30,489bf52470,9.43,2,2026-12-26 19:30,8234a42a38,9.58,kept
+lap2-668,src/entities/PhysicalSimpleCar.cpp,smell smell CPhysical::ProcessCollisionSectorList_SimpleCar is a complex method,2026-12-26 19:31,6d34b65c84,9.09,1,2026-12-26 19:32,863ae44f6e,9.38,kept
+lap2-669,src/weapons/BulletInfo.cpp,smell smell CBulletInfo::Update is a complex method with bumps,2026-12-26 19:32,00782fdd71,8.87,2,2026-12-26 19:35,df60cbb299,9.53,kept
+lap2-670,src/peds/PedFightStrike.cpp,smell smell CPed::FightStrike is a complex method with bumps,2026-12-26 19:35,459d6c3a4e,7.86,1,2026-12-26 19:37,3171a513d4,7.88,kept
+lap2-671,src/weapons/ProjectileInfo.cpp,smell smell CProjectileInfo::IsProjectileInRange has seven arguments,2026-12-26 19:37,7264aa4050,8.81,1,2026-12-26 19:39,0f1a5e13cb,9.09,kept
+lap2-672,src/entities/PhysicalSectorList.cpp,smell smell CPhysical::ProcessCollisionSectorList is a complex method with nine bumps,2026-12-26 19:39,5e13caf998,7.92,0,2026-12-26 19:40,8fc02271b8,7.92,undone
+lap2-673,src/weapons/WeaponInstantHit.cpp,smell smell CWeapon::FireInstantHit is a complex method of 218 lines,2026-12-26 19:40,350b44eab6,8.05,0,2026-12-26 19:43,6bd9d3aa6d,8.05,undone
+lap2-674,src/entities/PhysicalCollision.cpp,smell smell DivideStepOfObject has bumps and takes five arguments,2026-12-26 19:45,357dc4ad09,9.53,2,2026-12-26 19:47,b0f9dc0663,10.0,kept
+lap2-675,src/weapons/Explosion.cpp,smell smell CExplosion::TestForExplosionInArea takes seven arguments,2026-12-26 19:49,9adfac9ec0,9.31,1,2026-12-26 19:50,f9c21b3a48,9.6,kept
+lap2-676,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six arguments,2026-12-26 19:50,0f3d505101,9.68,0,2026-12-26 19:52,d11a95e5f8,9.68,undone
+lap2-677,src/control/PathSwitch.cpp,smell smell functions that switch roads take up to nine arguments,2026-12-26 19:53,459c1bc642,9.09,0,2026-12-26 19:58,b1045cc30f,9.09,undone
+lap2-678,src/peds/PlayerTarget.cpp,smell smell functions that weigh a target take six arguments,2026-12-26 19:58,f7d97ecc64,8.84,0,2026-12-26 20:00,8735bb4ac9,8.84,undone
+lap2-679,src/control/PathLinks.cpp,smell smell functions that link nodes take five or more arguments,2026-12-26 20:00,890fdf705d,8.95,4,2026-12-26 20:06,62dfded4c2,9.24,kept
+lap2-680,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 20:07,793271c33c,7.94,0,2026-12-26 20:08,8b1cab0db9,7.94,undone
+lap2-681,src/control/PathSwitch.cpp,smell smell functions that switch roads take up to nine arguments,2026-12-26 20:11,1d23bdb300,9.09,7,2026-12-26 20:24,3b39770d26,9.38,kept
+lap2-682,src/peds/PlayerTarget.cpp,smell smell functions that weigh a target take six arguments,2026-12-26 20:25,7b70bdaf80,8.84,2,2026-12-26 20:29,75479b96ec,9.12,kept
+lap2-683,src/control/PathLinks.cpp,smell smell functions that link nodes take five or more arguments,2026-12-26 20:29,e24d48fa56,9.24,0,2026-12-26 20:29,44a0c78bef,9.24,undone
+lap2-684,src/control/PathNodes.cpp,smell smell functions that find a place take up to twelve arguments,2026-12-26 20:30,e3ff9b2b51,7.94,0,2026-12-26 20:31,08494f817c,7.94,undone
+lap2-685,src/core/CamLook.cpp,smell smell looking to the left and to the right is the same code twice,2026-12-26 21:01,79870722ab,9.38,1,2026-12-26 21:02,996f7135af,9.38,undone
+lap2-686,src/core/StreamingSectors.cpp,smell smell the place and the bounds of what is streamed are six arguments,2026-12-26 21:03,1bd198144f,9.09,1,2026-12-26 21:03,ae51043cc1,8.81,undone
+lap2-687,src/vehicles/PlaneCesna.cpp,smell smell the two small planes are made by the same code twice,2026-12-26 21:04,44a6e80ba4,9.38,0,2026-12-26 21:05,226345a308,9.38,undone
+lap2-688,src/core/WorldExplosion.cpp,smell smell what is known of an explosion or a fire is handed on as five or six arguments,2026-12-26 21:05,9a6233c86b,8.9,6,2026-12-26 21:18,bbb193b737,10.0,kept
+lap2-689,src/core/CamLook.cpp,smell smell looking to the left and to the right is the same code twice,2026-12-26 21:18,cb0716e5b6,9.38,2,2026-12-26 21:20,66359dc52a,9.38,undone
+lap2-690,src/renderer/ParticleRender.cpp,smell smell what is drawn of a particle is handed on as five or six arguments,2026-12-26 21:20,1bb7c206f4,9.24,0,2026-12-26 21:20,8f15325f91,9.24,undone
+lap2-691,src/vehicles/HeliUpdate.cpp,"smell smell one function sends, explodes and removes all helicopters",2026-12-26 21:21,0047b6e671,7.78,6,2026-12-26 21:26,b8d3e82fd3,9.53,kept
+lap2-692,src/core/StreamingSectors.cpp,smell smell the condition for what is streamed is long and stands twice,2026-12-26 21:26,04d1beec67,9.09,3,2026-12-26 21:28,ed0d0f625f,9.68,kept
+lap2-693,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 21:28,9c0cf2a5df,4.66,0,2026-12-26 21:32,20497f46e7,4.66,undone
+lap2-694,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 21:33,e3aa1692af,4.66,0,2026-12-26 21:35,68d8c53438,4.66,undone
+lap2-695,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 21:35,92cfa476b1,4.66,0,2026-12-26 21:37,e3fd333939,4.66,undone
+lap2-696,src/control/Script3.cpp,cases CRunningScript::ProcessCommands500To599,2026-12-26 21:38,3b4af8fe28,6.51,19,2026-12-26 22:09,eeb8c28425,7.25 8.03,kept
+lap2-697,src/control/Script3.cpp,cases CRunningScript::ProcessCommands500To599,2026-12-26 22:10,ba6f670036,7.25,0,2026-12-26 22:10,da635b60dc,7.25,undone
+lap2-698,src/renderer/ParticleUpdate.cpp,"smell smell one loop ends, slows, bounces, fades and turns every particle",2026-12-26 22:11,b9bbfc672a,6.36,6,2026-12-26 22:18,82d665a619,7.15,kept
+lap2-699,src/core/PadCar.cpp,smell smell pairs of functions choose the button by the mode in the same way,2026-12-26 22:18,76489c0a54,7.78,5,2026-12-26 22:23,ebf8061ad2,9.38,kept
+lap2-700,src/core/PadCamera.cpp,smell smell pairs of functions choose the button by the mode in the same way,2026-12-26 22:25,ec43b467c2,8.54,2,2026-12-26 22:27,6b3c1efddc,9.38,kept
+lap2-701,src/control/Phones.cpp,"smell smell one function hangs up, rings and answers every phone",2026-12-26 22:27,efb6edf943,6.6,5,2026-12-26 22:32,bcd39c85fc,7.58,kept
+lap2-702,src/renderer/Coronas.cpp,"smell smell one function switches, registers and draws every kind of light",2026-12-26 22:33,5c7ddcab31,6.27,2,2026-12-26 22:35,d0d0f7a9d4,6.3,kept
+lap2-703,src/core/StreamingDelete.cpp,smell smell the same loops over sectors stand four and six times,2026-12-26 22:36,18d750448c,6.16,3,2026-12-26 22:40,b4465c16c9,6.49,kept
+lap2-704,src/core/StreamingLoad.cpp,"smell smell two functions choose, check and read the next files in one go",2026-12-26 22:40,7416bd1958,7.22,7,2026-12-26 22:44,82ff95be22,8.04,kept

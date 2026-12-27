@@ -36,15 +36,21 @@
 const float SOUND_DIST = 20.0f;
 
 static bool
+IsRunaboutView(int16 mode)
+{
+	return mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT;
+}
+
+static bool
 IsFirstPersonView(int16 mode)
 {
 	return mode == CCam::MODE_1STPERSON ||
 	       mode == CCam::MODE_SNIPER ||
-	       mode == CCam::MODE_SNIPER_RUNABOUT ||
-	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       IsRunaboutView(mode) ||
 	       mode == CCam::MODE_HELICANNON_1STPERSON ||
 	       mode == CCam::MODE_M16_1STPERSON ||
 	       mode == CCam::MODE_ROCKETLAUNCHER;
