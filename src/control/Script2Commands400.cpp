@@ -181,6 +181,21 @@ FindCentreOfArea(CVector &pos)
 	return Max(pos.x - infX, pos.y - infY);
 }
 
+static void
+SwitchRoadsOnInArea(void)
+{
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	SwapBoundsIfReversed(infX, supX, 3, 0);
+	SwapBoundsIfReversed(infY, supY, 4, 1);
+	SwapBoundsIfReversed(infZ, supZ, 5, 2);
+	ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, false);
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -663,16 +678,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SWITCH_ROADS_ON:
 	{
 		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		SwapBoundsIfReversed(infX, supX, 3, 0);
-		SwapBoundsIfReversed(infY, supY, 4, 1);
-		SwapBoundsIfReversed(infZ, supZ, 5, 2);
-		ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, false);
+		SwitchRoadsOnInArea();
 		return 0;
 	}
 	case COMMAND_SWITCH_ROADS_OFF:
