@@ -195,11 +195,17 @@ LowerShopDoor(CGarage *garage)
 	garage->m_fDoorPos = Max(0.0f, garage->m_fDoorPos - (garage->m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
 }
 
+static bool
+IsOnlyPlayersCarInside(CGarage *garage)
+{
+	return garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyOtherCarTouchingGarage(FindPlayerVehicle());
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
-		if (IsStaticPlayerCarEntirelyInside() && !IsAnyOtherCarTouchingGarage(FindPlayerVehicle())) {
+		if (IsOnlyPlayersCarInside(this)) {
 			TakeCarForRespray(this);
 		}
 		if (FindPlayerVehicle()) {
@@ -296,7 +302,7 @@ ExplainBomb(CGarage *garage)
 static void
 TakeCarForBomb(CGarage *garage)
 {
-	if (garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyOtherCarTouchingGarage(FindPlayerVehicle())) {
+	if (IsOnlyPlayersCarInside(garage)) {
 #ifdef FIX_BUGS // FindPlayerVehicle() can never be NULL here because IsStaticPlayerCarEntirelyInside() is true, and there is no IsCar() check
 		if (FindPlayerVehicle()->IsCar() && ((CAutomobile*)FindPlayerVehicle())->m_bombType) {
 #else
