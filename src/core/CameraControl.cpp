@@ -177,6 +177,19 @@ ChangeCarZoom(CCamera *cam)
 	KeepCarZoomInRange(cam);
 }
 
+static void
+SmoothZoomOfCar(CCamera *cam, float &CloseInCarHeightTarget)
+{
+	if(cam->m_bUseScriptZoomValueCar){
+		SmoothCarZoom(cam, cam->m_fCarZoomValueScript);
+	}else if(cam->m_bFailedCullZoneTestPreviously){
+		CloseInCarHeightTarget = 0.65f;
+		SmoothCarZoom(cam, -0.65f);
+	}else{
+		SmoothCarZoom(cam, cam->CarZoomValue);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -332,14 +345,7 @@ CCamera::CamControl(void)
 					ReqMode = CCam::MODE_1STPERSON;
 
 				// Smooth zoom value - ugly code
-				if(m_bUseScriptZoomValueCar){
-					SmoothCarZoom(this, m_fCarZoomValueScript);
-				}else if(m_bFailedCullZoneTestPreviously){
-					CloseInCarHeightTarget = 0.65f;
-					SmoothCarZoom(this, -0.65f);
-				}else{
-					SmoothCarZoom(this, CarZoomValue);
-				}
+				SmoothZoomOfCar(this, CloseInCarHeightTarget);
 
 				WellBufferMe(CloseInCarHeightTarget, &Cams[ActiveCam].m_fCloseInCarHeightOffset, &Cams[ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
 
