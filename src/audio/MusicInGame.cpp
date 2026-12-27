@@ -313,6 +313,21 @@ SetRadioVolume(int8 &nFramesSinceCutsceneEnded)
 	}
 }
 
+#ifdef GTA_PC
+static void
+SwitchToMP3Player(cMusicManager *manager)
+{
+	manager->m_nPlayingTrack = manager->m_nNextTrack;
+	manager->m_nNextTrack = STREAMED_SOUND_RADIO_MP3_PLAYER;
+	if (FindPlayerVehicle() != nil)
+		FindPlayerVehicle()->m_nRadioStation = STREAMED_SOUND_RADIO_MP3_PLAYER;
+	AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
+	gRetuneCounter = 0;
+	gNumRetunePresses = 0;
+	manager->m_bSetNextStation = FALSE;
+}
+#endif
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -352,14 +367,7 @@ cMusicManager::ServiceGameMode()
 #ifdef GTA_PC
 		if (IsSwitchingToMP3Player(this))
 		{
-			m_nPlayingTrack = m_nNextTrack;
-			m_nNextTrack = STREAMED_SOUND_RADIO_MP3_PLAYER;
-			if (FindPlayerVehicle() != nil)
-				FindPlayerVehicle()->m_nRadioStation = STREAMED_SOUND_RADIO_MP3_PLAYER;
-			AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
-			gRetuneCounter = 0;
-			gNumRetunePresses = 0;
-			m_bSetNextStation = FALSE;
+			SwitchToMP3Player(this);
 		}
 #endif
 		// Because when you switch radio back and forth, gNumRetunePresses will be 0 but gRetuneCounter won't.
