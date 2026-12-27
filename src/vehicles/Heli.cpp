@@ -493,66 +493,61 @@ DropBombsNearPlayer(CHeli *heli)
 	}
 }
 
-void
-CHeli::ProcessControl(void)
+static void
+FindTarget(CHeli *heli, CVector2D &vTargetDist)
 {
-	if(gbModelViewer)
-		return;
-
-	// Find target
 	CVector target(0.0f, 0.0f, 0.0f);
-	CVector2D vTargetDist;
-	if(m_heliType == HELI_TYPE_CATALINA && m_heliStatus != HELI_STATUS_SHOT_DOWN){
-		switch(m_pathState){
+	if(heli->m_heliType == HELI_TYPE_CATALINA && heli->m_heliStatus != HELI_STATUS_SHOT_DOWN){
+		switch(heli->m_pathState){
 		case 0:
 		case 1:
 		case 2:
 		case 3:
 		case 4:
 		case 5:
-			TargetPathNode(this, target);
+			TargetPathNode(heli, target);
 			break;
 		case 6:
-			target.x = CatalinaTargetX[m_pathState];
-			target.y = CatalinaTargetY[m_pathState];
-			target.z = CatalinaTargetZ[m_pathState];
-			if(GetPosition().z > 31.55f)
+			target.x = CatalinaTargetX[heli->m_pathState];
+			target.y = CatalinaTargetY[heli->m_pathState];
+			target.z = CatalinaTargetZ[heli->m_pathState];
+			if(heli->GetPosition().z > 31.55f)
 				break;
-			m_pathState = 7;
-			GetMatrix().GetPosition().z = 31.55f;
-			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+			heli->m_pathState = 7;
+			heli->GetMatrix().GetPosition().z = 31.55f;
+			heli->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 			break;
 		case 7:
-			GetMatrix().GetPosition().z = 31.55f;
-			target = GetPosition();
+			heli->GetMatrix().GetPosition().z = 31.55f;
+			target = heli->GetPosition();
 			break;
 
 
 		// Take off
 		case 8:
-			target.x = GetPosition().x;
-			target.y = GetPosition().y;
+			target.x = heli->GetPosition().x;
+			target.y = heli->GetPosition().y;
 			target.z = 74.0f;
-			if(GetPosition().z < 40.0f)
+			if(heli->GetPosition().z < 40.0f)
 				break;
 			PathPoint = 2;
-			m_pathState = 9;
+			heli->m_pathState = 9;
 			break;
 		// Circle around dam
 		case 9:
 			target.x = DamPathX[PathPoint];
 			target.y = DamPathY[PathPoint];
 			target.z = DamPathZ[PathPoint];
-			FlyToNextDamPoint(this, target);
+			FlyToNextDamPoint(heli, target);
 			break;
 		case 10:
 			target.x = ShortPathX[PathPoint];
 			target.y = ShortPathY[PathPoint];
 			target.z = ShortPathZ[PathPoint];
-			if((target - GetPosition()).Magnitude() < 9.0f){
+			if((target - heli->GetPosition()).Magnitude() < 9.0f){
 				PathPoint++;
 				if(PathPoint >= 3){
-					m_pathState = 9;
+					heli->m_pathState = 9;
 					PathPoint = 1;
 				}
 			}
@@ -562,10 +557,10 @@ CHeli::ProcessControl(void)
 			target.x = LongPathX[PathPoint];
 			target.y = LongPathY[PathPoint];
 			target.z = LongPathZ[PathPoint];
-			if((target - GetPosition()).Magnitude() < 9.0f){
+			if((target - heli->GetPosition()).Magnitude() < 9.0f){
 				PathPoint++;
 				if(PathPoint >= 7){
-					m_pathState = 9;
+					heli->m_pathState = 9;
 					PathPoint = 0;
 				}
 			}
@@ -574,23 +569,34 @@ CHeli::ProcessControl(void)
 
 		// Fly away
 		case 12:
-			target.x = GetPosition().x;
-			target.y = GetPosition().y;
+			target.x = heli->GetPosition().x;
+			target.y = heli->GetPosition().y;
 			target.z = 200.0f;
 			break;
 		}
 
-		vTargetDist = target - GetPosition();
-		m_fTargetZ = target.z;
-		if(m_pathState == 6){
-			GetMatrix().GetPosition().x = GetMatrix().GetPosition().x*0.99f + target.x*0.01f;
-			GetMatrix().GetPosition().y = GetMatrix().GetPosition().y*0.99f + target.y*0.01f;
+		vTargetDist = target - heli->GetPosition();
+		heli->m_fTargetZ = target.z;
+		if(heli->m_pathState == 6){
+			heli->GetMatrix().GetPosition().x = heli->GetMatrix().GetPosition().x*0.99f + target.x*0.01f;
+			heli->GetMatrix().GetPosition().y = heli->GetMatrix().GetPosition().y*0.99f + target.y*0.01f;
 		}
 	}else{
-		TargetPlayerOrFlyAway(this, vTargetDist);
+		TargetPlayerOrFlyAway(heli, vTargetDist);
 
-		StayAboveGround(this);
+		StayAboveGround(heli);
 	}
+}
+
+void
+CHeli::ProcessControl(void)
+{
+	if(gbModelViewer)
+		return;
+
+	// Find target
+	CVector2D vTargetDist;
+	FindTarget(this, vTargetDist);
 
 	float fTargetDist = vTargetDist.Magnitude();
 
