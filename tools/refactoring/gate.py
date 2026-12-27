@@ -59,6 +59,7 @@ import series  # noqa: E402
 import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import unplayed  # noqa: E402
 import unproven  # noqa: E402
 import wrapped  # noqa: E402
 
@@ -617,7 +618,14 @@ def check_texts(lane, commits):
     before = known(lane)
     bad = [(c, before[c]) for c in commits if c in before and not before[c].startswith("passed") and "reverted" not in before[c]]
     commits = [c for c in commits if c not in before]
-    same = [c for c in commits if identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
+    # code that the played build leaves out: this compiler makes nothing of it, before the step and after it
+    for c in list(commits):
+        why = unplayed.refused(c, identical.message(c))
+        if why:
+            bad.append((c, why))
+            commits.remove(c)
+    elsewhere = [c for c in commits if unplayed.rests_on_it(identical.message(c))]  # what else they change is compared here
+    same = [c for c in commits if c in elsewhere or identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
         proofs = other_proofs(list(differ))
@@ -633,7 +641,9 @@ def check_texts(lane, commits):
                 del differ[c]
         for c in same:
             if c not in differ and c not in known(lane):
-                note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
+                if c in elsewhere:
+                    print("  %s: not played here, the compiler of its lane has compared it: %s" % (c[:10], ", ".join(unplayed.of_commit(c)[:3])))
+                note(lane, c, one_line(c).split(" ", 1)[1], "not played here: identical code with the compiler of the Mac build" if c in elsewhere else "identical code", "passed")
         bad += list(differ.items())
     # the lane may have used an older version of the tools: again with this one
     by_runs = [c for c in commits if c not in same and replayed.rests_on_it(identical.message(c))]
