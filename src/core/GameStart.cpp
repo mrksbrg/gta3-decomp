@@ -364,6 +364,20 @@ InitPedsAndEvents(void)
 #endif
 }
 
+static void
+LoadGenericAndParticleTextures(void)
+{
+	InitGenericTextures();
+
+#ifdef EXTENDED_PIPELINES
+	// for generic fallback
+	CustomPipes::SetTxdFindCallback();
+#endif
+
+	LoadParticleTextures();
+	LoadingScreen("Loading the Game", "Setup game variables", nil);
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -395,15 +409,7 @@ bool CGame::Initialise(const char* datFile)
 	currLevel = LEVEL_INDUSTRIAL;
 
 	PUSH_MEMID(MEMID_TEXTURES);
-	InitGenericTextures();
-
-#ifdef EXTENDED_PIPELINES
-	// for generic fallback
-	CustomPipes::SetTxdFindCallback();
-#endif
-
-	LoadParticleTextures();
-	LoadingScreen("Loading the Game", "Setup game variables", nil);
+	LoadGenericAndParticleTextures();
 	POP_MEMID();
 
 #ifdef GTA_PS2
