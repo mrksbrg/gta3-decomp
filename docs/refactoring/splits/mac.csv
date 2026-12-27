@@ -304,3 +304,4 @@ src/control/Script5AngledAreaStop.cpp,src/control/Script5AngledAreaChecks.cpp,6a
 src/control/Script5AreaCharStop.cpp,src/control/Script5AreaCharChecks.cpp,52b5f3a613
 src/control/Script5AreaPlayerStop.cpp,src/control/Script5AreaChecks.cpp,7fed4964c0
 src/control/Script5LocateJudgeChar.cpp,src/control/Script5LocateJudge.cpp,934a871be2
+src/control/ScriptPlayerInArea3D.cpp,src/control/ScriptCommands0Long.cpp,4a0419e9a8
