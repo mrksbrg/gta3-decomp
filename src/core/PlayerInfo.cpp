@@ -431,6 +431,18 @@ GetOutOfVehicle(CPlayerInfo *info, CVehicle *veh)
 	}
 }
 
+static void
+LeaveVehicle(CPlayerInfo *info)
+{
+	if (!info->m_pRemoteVehicle) {
+		CEntity *surfaceBelowVeh = info->m_pPed->m_pMyVehicle->m_pCurGroundEntity;
+		if (IsSurfaceSteady(surfaceBelowVeh)) {
+			CVehicle *veh = info->m_pPed->m_pMyVehicle;
+			GetOutOfVehicle(info, veh);
+		}
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -451,13 +463,7 @@ CPlayerInfo::Process(void)
 
 	if (CanEnterOrExitVehicle(this, enterOrExitVeh)) {
 		if (m_pPed->bInVehicle) {
-			if (!m_pRemoteVehicle) {
-				CEntity *surfaceBelowVeh = m_pPed->m_pMyVehicle->m_pCurGroundEntity;
-				if (IsSurfaceSteady(surfaceBelowVeh)) {
-					CVehicle *veh = m_pPed->m_pMyVehicle;
-					GetOutOfVehicle(this, veh);
-				}
-			}
+			LeaveVehicle(this);
 		} else {
 			// Enter vehicle
 			EnterVehicle(this);
