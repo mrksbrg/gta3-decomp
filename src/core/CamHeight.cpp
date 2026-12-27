@@ -37,10 +37,33 @@ IsOffRoadSurface(const CColPoint &colPoint)
 		colPoint.surfaceB != SURFACE_STEEP_CLIFF;
 }
 
+static void
+FindClosestPed(CPed *Player, bool &FoundPed, int &ClosestPed, float &ClosestPedDist)
+{
+	int i = 0;
+	CVector CamToPed;
+
+	while(i < Player->m_numNearPeds){
+		if(Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD){
+			CamToPed = Player->m_nearPeds[i]->GetPosition() - TheCamera.GetGameCamPosition();
+			if(FoundPed){
+				if(CamToPed.Magnitude2D() < ClosestPedDist){
+					ClosestPed = i;
+					ClosestPedDist = CamToPed.Magnitude2D();
+				}
+			}else{
+				FoundPed = true;
+				ClosestPed = i;
+				ClosestPedDist = CamToPed.Magnitude2D();
+			}
+		}
+		i++;
+	}
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
-	int i = 0;
 	bool StandingOnBoat = false;
 	static bool PreviouslyFailedRoadHeightCheck = false;
 	CVector CamToTarget, CamToPed;
@@ -69,22 +92,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 		// Move up the camera if there is a ped close to it
 		if(Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM){
 			// Find ped closest to camera
-			while(i < Player->m_numNearPeds){
-				if(Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD){
-					CamToPed = Player->m_nearPeds[i]->GetPosition() - TheCamera.GetGameCamPosition();
-					if(FoundPed){
-						if(CamToPed.Magnitude2D() < ClosestPedDist){
-							ClosestPed = i;
-							ClosestPedDist = CamToPed.Magnitude2D();
-						}
-					}else{
-						FoundPed = true;
-						ClosestPed = i;
-						ClosestPedDist = CamToPed.Magnitude2D();
-					}
-				}
-				i++;
-			}
+			FindClosestPed(Player, FoundPed, ClosestPed, ClosestPedDist);
 
 			if(FoundPed){
 				float Offset = 0.0f;
