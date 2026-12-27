@@ -281,6 +281,13 @@ ProcessDebugCamera(CCamera *camera)
 		camera->Cams[2].Process();
 }
 
+static void
+UpdateDistanceToWater(CCamera *camera)
+{
+	if((CTimer::GetFrameCounter()&0xF) == 3)
+		camera->DistanceToWater = CWaterLevel::CalcDistanceToWater(camera->GetPosition().x, camera->GetPosition().y);
+}
+
 void
 CCamera::Process(void)
 {
@@ -630,8 +637,7 @@ CCamera::Process(void)
 
 	UpdateSoundDistances();
 
-	if((CTimer::GetFrameCounter()&0xF) == 3)
-		DistanceToWater = CWaterLevel::CalcDistanceToWater(GetPosition().x, GetPosition().y);
+	UpdateDistanceToWater(this);
 
 	// LOD dist
 	SetLodDistance(this);
