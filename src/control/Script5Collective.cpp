@@ -585,7 +585,7 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 			}
 			for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
 				CPed* pPassenger = pVehicle->pPassengers[i];
-				if (CanJoinCollective(pPassenger)) {
+				if (pPassenger && !pPassenger->IsPlayer() && pPassenger->CharCreatedBy != MISSION_CHAR && pPassenger->m_nPedType != PEDTYPE_COP) {
 					int index = FindFreeSlotInCollectiveArray();
 					if (index > -1) {
 						CollectiveArray[index].colIndex = colIndex;
