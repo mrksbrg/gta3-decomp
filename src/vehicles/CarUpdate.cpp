@@ -197,6 +197,17 @@ ProcessHorn(CAutomobile *car)
 	}
 }
 
+static void
+SpinRotorAndFly(CAutomobile *car)
+{
+	if (CPad::GetPad(0)->GetCircleJustDown())
+		car->m_aWheelSpeed[0] = Max(car->m_aWheelSpeed[0] - 0.03f, 0.0f);
+	if (car->m_aWheelSpeed[0] < 0.22f)
+		car->m_aWheelSpeed[0] += 0.0001f;
+	if (car->m_aWheelSpeed[0] > 0.15f)
+		car->FlyingControl(FLIGHT_MODEL_HELI);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -609,12 +620,7 @@ CAutomobile::ProcessControl(void)
 			else
 #endif
 			{
-				if (CPad::GetPad(0)->GetCircleJustDown())
-					m_aWheelSpeed[0] = Max(m_aWheelSpeed[0] - 0.03f, 0.0f);
-				if (m_aWheelSpeed[0] < 0.22f)
-					m_aWheelSpeed[0] += 0.0001f;
-				if (m_aWheelSpeed[0] > 0.15f)
-					FlyingControl(FLIGHT_MODEL_HELI);
+				SpinRotorAndFly(this);
 			}
 		}
 	}
