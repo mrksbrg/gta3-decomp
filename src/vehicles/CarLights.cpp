@@ -114,12 +114,19 @@ AddFbiLight(CAutomobile *car)
 }
 
 static void
+FindBothLights(CAutomobile *car, const CVector &lightPos, CVector &lightL, CVector &lightR)
+{
+	lightR = car->GetMatrix() * lightPos;
+	lightL = lightR;
+	lightL -= car->GetRight()*2.0f*lightPos.x;
+}
+
+static void
 ShowBrakeAndReversingLights(CAutomobile *car, CVehicleModelInfo *mi)
 {
 	CVector lightPos = mi->m_positions[CAR_POS_TAILLIGHTS];
-	CVector lightR = car->GetMatrix() * lightPos;
-	CVector lightL = lightR;
-	lightL -= car->GetRight()*2.0f*lightPos.x;
+	CVector lightL, lightR;
+	FindBothLights(car, lightPos, lightL, lightR);
 
 	if(car->m_fBrakePedal > 0.0f || car->m_fGasPedal < 0.0f){
 		CVector lookVector = car->GetPosition() - TheCamera.GetPosition();
@@ -279,9 +286,8 @@ ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 		// Headlights
 
 		CVector headLightPos = mi->m_positions[CAR_POS_HEADLIGHTS];
-		CVector lightR = car->GetMatrix() * headLightPos;
-		CVector lightL = lightR;
-		lightL -= car->GetRight()*2.0f*headLightPos.x;
+		CVector lightL, lightR;
+		FindBothLights(car, headLightPos, lightL, lightR);
 
 		// Headlight coronas
 		if(behindness < 0.0f){
@@ -298,9 +304,7 @@ ShowLights(CAutomobile *car, CVehicleModelInfo *mi)
 		// Taillights
 
 		CVector tailLightPos = mi->m_positions[CAR_POS_TAILLIGHTS];
-		lightR = car->GetMatrix() * tailLightPos;
-		lightL = lightR;
-		lightL -= car->GetRight()*2.0f*tailLightPos.x;
+		FindBothLights(car, tailLightPos, lightL, lightR);
 
 		// Taillight coronas
 		if(behindness > 0.0f){

@@ -3659,3 +3659,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,CReplay::FindOldestBuffer,src/control/Replay.h src/control/ReplayStart.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayStart.cpp: CReplay::SaveReplayToHD differs; CReplay::TriggerPlayback differs; CReplay::WriteBuffers differs; CReplay::FindOldestBuffer differs
 2026-12-27,,D,CCamera::IsItTimeForNewcam,src/core/CameraObbeTime.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,P,CCamera::IsItTimeForNewcam,src/core/CameraObbeTime.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,ShowLights,src/vehicles/CarLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarLights.cpp: ShowBrakeAndReversingLights differs; ShowLights differs; CVector::CVector is new
