@@ -299,7 +299,7 @@ CShadows::GeneratePolysForStaticShadow(int16 nStaticShadowID)
 			ASSERT(pCurSector != NULL);
 
 			CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS],
-					fStartX, fStartY,
+					{ fStartX, fStartY,
 					fEndX, fEndY,
 					&shadowPos,
 					aStaticShadows[nStaticShadowID].m_vecFront.x,
@@ -309,10 +309,10 @@ CShadows::GeneratePolysForStaticShadow(int16 nStaticShadowID)
 					0, 0, 0, 0,
 					aStaticShadows[nStaticShadowID].m_fZDistance,
 					aStaticShadows[nStaticShadowID].m_fScale,
-					&aStaticShadows[nStaticShadowID].m_pPolyBunch);
+					&aStaticShadows[nStaticShadowID].m_pPolyBunch });
 
 			CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
-					fStartX, fStartY,
+					{ fStartX, fStartY,
 					fEndX, fEndY,
 					&shadowPos,
 					aStaticShadows[nStaticShadowID].m_vecFront.x,
@@ -322,7 +322,7 @@ CShadows::GeneratePolysForStaticShadow(int16 nStaticShadowID)
 					0, 0, 0, 0,
 					aStaticShadows[nStaticShadowID].m_fZDistance,
 					aStaticShadows[nStaticShadowID].m_fScale,
-					&aStaticShadows[nStaticShadowID].m_pPolyBunch);
+					&aStaticShadows[nStaticShadowID].m_pPolyBunch });
 		}
 	}
 }

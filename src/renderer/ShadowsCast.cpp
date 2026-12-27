@@ -32,12 +32,9 @@ IsShadowAtHeightOf(CEntity *pEntity, CVector *pPosn, float fZDistance)
 }
 
 void
-CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
-								float fFrontX, float fFrontY, float fSideX, float fSideY,
-								int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue,
-								float fZDistance, float fScale, CPolyBunch **ppPolyBunch)
+CShadows::CastShadowSectorList(CPtrList &PtrList, const CShadowToCast &shadow)
 {
-	ASSERT(pPosn != NULL);
+	ASSERT(shadow.pPosn != NULL);
 
 	CPtrNode *pNode = PtrList.first;
 
@@ -61,19 +58,19 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 		Bound = pEntity->GetBoundRect();
 
-		if ( !IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
+		if ( !IsShadowOverBound(shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY, Bound) )
 			continue;
 
-		if ( IsShadowAtHeightOf(pEntity, pPosn, fZDistance) )
+		if ( IsShadowAtHeightOf(pEntity, shadow.pPosn, shadow.fZDistance) )
 		{
 			CastShadowEntity(pEntity,
-				fStartX, fStartY,
-				fEndX, fEndY,
-				pPosn,
-				fFrontX, fFrontY,
-				fSideX, fSideY,
-				nIntensity, nRed, nGreen, nBlue,
-				fZDistance, fScale, ppPolyBunch);
+				shadow.fStartX, shadow.fStartY,
+				shadow.fEndX, shadow.fEndY,
+				shadow.pPosn,
+				shadow.fFrontX, shadow.fFrontY,
+				shadow.fSideX, shadow.fSideY,
+				shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue,
+				shadow.fZDistance, shadow.fScale, shadow.ppPolyBunch);
 		}
 	}
 }
