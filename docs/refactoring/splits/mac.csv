@@ -99,3 +99,4 @@ src/renderer/WaterLevelLoad.cpp,src/renderer/WaterLevel.cpp,4ee5aac1e6
 src/collision/CollisionTestLineBox.cpp,src/collision/CollisionTestLine.cpp,1cd1eff887
 src/collision/CollisionLineBox.cpp,src/collision/CollisionLine.cpp,177164382a
 src/audio/AudioCollisionOneShot.cpp,src/audio/AudioCollisionSound.cpp,3295f91734
+src/audio/AudioLogicScriptShops.cpp,src/audio/AudioLogicScriptPlaces.cpp,3f9e260581
