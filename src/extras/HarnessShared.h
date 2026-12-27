@@ -177,8 +177,14 @@ struct Hasher
 int32 EntityRef(CEntity *e);
 extern Hasher gDriftHash;
 extern Hasher gButtonHash;
+extern const char *gOpNow;
+extern int32 gOpNowCommand;
 int32 ViewFrame(void);
 void UpdateDrift(void);
+#ifdef _WIN32
+LONG WINAPI HarnessCrashFilter(EXCEPTION_POINTERS *info);
+#endif
+void HookMessageBox(void);
 void UpdateButtons(void);
 } // namespace harness
 
