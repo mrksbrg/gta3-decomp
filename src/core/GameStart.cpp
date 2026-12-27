@@ -400,6 +400,16 @@ SetUpPathsAndPlayers(void)
 #endif
 }
 
+#if GTA_VERSION > GTA3_PS2_160
+static void
+PrepareLoading(const char *datFile)
+{
+	ResetLoadingScreenBar();
+	strcpy(CGame::aDatFile, datFile);
+	CPools::Initialise();	// done in CWorld on PS2
+}
+#endif
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -415,9 +425,7 @@ bool CGame::Initialise(const char* datFile)
 #endif
 
 #if GTA_VERSION > GTA3_PS2_160
-	ResetLoadingScreenBar();
-	strcpy(aDatFile, datFile);
-	CPools::Initialise();	// done in CWorld on PS2
+	PrepareLoading(datFile);
 #endif
 
 #ifndef GTA_PS2
