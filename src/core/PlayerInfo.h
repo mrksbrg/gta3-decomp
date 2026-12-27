@@ -87,7 +87,7 @@ public:
 	void CancelPlayerEnteringCars(CVehicle*);
 	bool IsRestartingAfterDeath(void);
 	bool IsRestartingAfterArrest(void);
-	void EvaluateCarPosition(CEntity*, CPed*, float, float*, CVehicle**);
+	void EvaluateCarPosition(CEntity*, CPed*, float, const CClosestCar&);
 	void LoadPlayerInfo(uint8 *buf, uint32 size);
 	void SavePlayerInfo(uint8 *buf, uint32* size);
 	void FindClosestCarSectorList(CPtrList&, CPed*, const CCarSearchArea&, const CClosestCar&);
