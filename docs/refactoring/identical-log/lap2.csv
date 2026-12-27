@@ -3468,3 +3468,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,C,CGarage::Update,src/control/Garages.cpp src/control/Garages.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Garages.cpp: CGarage::Update differs; CGarage::Update is gone
 2026-12-27,,C,CGarage::Update,src/control/Garages.cpp src/control/Garages.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Garages.cpp: CGarage::Update differs
 2026-12-27,,S,CGarage::Update,src/control/Garages.cpp src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,C,CGarage::Update,src/control/Garages.cpp src/control/Garages.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Garages.cpp: CGarage::Update differs; CGarage::Update is gone
