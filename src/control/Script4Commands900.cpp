@@ -294,6 +294,27 @@ int8 CRunningScript::SetObjectDynamic()
 	return 0;
 }
 
+int8 CRunningScript::AddMovingParticleEffect()
+{
+	CollectParameters(&m_nIp, 12);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	float size = Max(0.0f, *(float*)&ScriptParams[7]);
+	eParticleObjectType type = (eParticleObjectType)ScriptParams[0];
+	RwRGBA color;
+	if (type == POBJECT_SMOKE_TRAIL){
+		color.alpha = -1;
+		color.red = ScriptParams[8];
+		color.green = ScriptParams[9];
+		color.blue = ScriptParams[10];
+	}else{
+		color.alpha = color.red = color.blue = color.green = 0;
+	}
+	CVector target = *(CVector*)&ScriptParams[4];
+	CParticleObject::AddObject(type, pos, target, size, ScriptParams[11], color, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -500,25 +521,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		return 0;
 	}
 	case COMMAND_ADD_MOVING_PARTICLE_EFFECT:
-	{
-		CollectParameters(&m_nIp, 12);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		float size = Max(0.0f, *(float*)&ScriptParams[7]);
-		eParticleObjectType type = (eParticleObjectType)ScriptParams[0];
-		RwRGBA color;
-		if (type == POBJECT_SMOKE_TRAIL){
-			color.alpha = -1;
-			color.red = ScriptParams[8];
-			color.green = ScriptParams[9];
-			color.blue = ScriptParams[10];
-		}else{
-			color.alpha = color.red = color.blue = color.green = 0;
-		}
-		CVector target = *(CVector*)&ScriptParams[4];
-		CParticleObject::AddObject(type, pos, target, size, ScriptParams[11], color, 1);
-		return 0;
-	}
+		return AddMovingParticleEffect();
 	case COMMAND_SET_CHAR_CANT_BE_DRAGGED_OUT:
 		return SetCharCantBeDraggedOut();
 	case COMMAND_TURN_CAR_TO_FACE_COORD:
