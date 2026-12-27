@@ -1,5 +1,12 @@
 # Results of the checks of lane lap2
 
+**Tonight** (2026-12-27 23:55): lane win plays games again, all night.
+
+- **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
+- **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
+- **Round 42** takes campaign/mac-05 at b3a1aefbd.
+- **Your next batch** has to hold campaign/win-41 at 158ecf1f4.
+
 **Four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 158ecf1f4.
 
 - **First:** take `tools/`, `docs/refactoring/` and the driver from the newest campaign/win-01. Your branch has to hold campaign/win-41 at 158ecf1f4; before that `step.py` refuses `--trial`.
