@@ -795,6 +795,26 @@ MakeWay(CVehicle *vehicle, const CVector2D &forward, const CVector2D &distance, 
 	}
 }
 
+static bool
+CanMakeWay(CVehicle *pVehicle, CVehicle *vehicle)
+{
+	if (!vehicle)
+		return false;
+	if (!vehicle->IsCar() && !vehicle->IsBike())
+		return false;
+	if (vehicle->GetStatus() != STATUS_SIMPLE && vehicle->GetStatus() != STATUS_PHYSICS)
+		return false;
+	if (vehicle->VehicleCreatedBy != RANDOM_VEHICLE)
+		return false;
+	if (IsEmergencyVehicle(vehicle))
+		return false;
+	if (vehicle == pVehicle)
+		return false;
+	if (Abs(pVehicle->GetPosition().z - vehicle->GetPosition().z) >= 5.0f)
+		return false;
+	return true;
+}
+
 void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 {
 	float flatSpeed = pVehicle->GetMoveSpeed().Magnitude2D();
@@ -805,19 +825,7 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 	int i = CPools::GetVehiclePool()->GetSize();
 	while (--i >= 0) {
 		CVehicle* vehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!vehicle)
-			continue;
-		if (!vehicle->IsCar() && !vehicle->IsBike())
-			continue;
-		if (vehicle->GetStatus() != STATUS_SIMPLE && vehicle->GetStatus() != STATUS_PHYSICS)
-			continue;
-		if (vehicle->VehicleCreatedBy != RANDOM_VEHICLE)
-			continue;
-		if (IsEmergencyVehicle(vehicle))
-			continue;
-		if (vehicle == pVehicle)
-			continue;
-		if (Abs(pVehicle->GetPosition().z - vehicle->GetPosition().z) >= 5.0f)
+		if (!CanMakeWay(pVehicle, vehicle))
 			continue;
 		CVector2D distance = vehicle->GetPosition() - pVehicle->GetPosition();
 		if (distance.Magnitude() >= projection)
