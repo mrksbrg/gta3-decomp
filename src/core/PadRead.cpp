@@ -126,6 +126,15 @@ UpdateNoControllerMessage(CPad *controller, int16 state)
 }
 #endif
 
+static void
+RememberHorn(CPad *controller)
+{
+	if ( ++controller->iCurrHornHistory >= CPad::HORNHISTORY_SIZE )
+		controller->iCurrHornHistory = 0;
+
+	controller->bHornHistory[controller->iCurrHornHistory] = controller->GetHorn();
+}
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -394,10 +403,7 @@ void CPad::Update(int16 pad)
 				break;
 			}
 
-			if ( ++iCurrHornHistory >= HORNHISTORY_SIZE )
-				iCurrHornHistory = 0;
-
-			bHornHistory[iCurrHornHistory] = GetHorn();
+			RememberHorn(this);
 			NewState.Clear();
 			return;
 		}
@@ -409,10 +415,7 @@ void CPad::Update(int16 pad)
 		UpdateNoControllerMessage(this, state);
 	}
 
-	if ( ++iCurrHornHistory >= HORNHISTORY_SIZE )
-		iCurrHornHistory = 0;
-
-	bHornHistory[iCurrHornHistory] = GetHorn();
+	RememberHorn(this);
 
 	if ( !bDisplayNoControllerMessage )
 		CGame::bDemoMode = false;
@@ -434,10 +437,7 @@ void CPad::Update(int16 pad)
 	ProcessPCSpecificStuff();
 #endif
 
-	if ( ++iCurrHornHistory >= HORNHISTORY_SIZE )
-		iCurrHornHistory = 0;
-
-	bHornHistory[iCurrHornHistory] = GetHorn();
+	RememberHorn(this);
 
 
 	if ( !bDisplayNoControllerMessage )
