@@ -186,3 +186,4 @@ mac-184,src/renderer/ShadowsEntity.cpp,smell Excess Number of Function Arguments
 mac-185,src/renderer/WaterLevelRender.cpp,smell Excess Number of Function Arguments,2026-12-27 04:17,13bfee9d84,8.02,3,2026-12-27 04:20,66e232fee3,8.27,kept
 mac-186,src/renderer/SpecialFXMarkers.cpp,smell Excess Number of Function Arguments,2026-12-27 04:20,3e2c9d698b,9.68,5,2026-12-27 04:24,d16f0000dc,10.0,kept
 mac-187,src/renderer/ShadowsEntity.cpp,smell Excess Number of Function Arguments,2026-12-27 04:25,3349eb3cd2,9.38,3,2026-12-27 04:27,5c00f549ff,9.38,undone
+mac-188,src/renderer/ShadowsEntity.cpp,smell Excess Number of Function Arguments,2026-12-27 04:28,d713930994,9.38,,,,,open
