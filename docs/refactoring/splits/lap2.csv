@@ -206,3 +206,5 @@ src/core/CameraProcessSteps.cpp,src/core/CameraProcess.cpp,c89bb09169
 src/core/CameraProcessSteps.h,src/core/CameraProcess.cpp,c89bb09169
 src/peds/PedInjury.cpp,src/peds/PedDamage.cpp,6b7e712ed0
 src/peds/PedInjury.h,src/peds/PedDamage.cpp,6b7e712ed0
+src/vehicles/CarBodywork.cpp,src/vehicles/CarHit.cpp,bacad05017
+src/vehicles/CarBodywork.h,src/vehicles/CarHit.cpp,bacad05017
