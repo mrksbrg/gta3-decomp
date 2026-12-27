@@ -494,6 +494,7 @@ public:
 	int8 IsPointObscuredByAMissionEntity();
 	int8 RemoveTextureDictionary();
 	int8 GrabCatalinaHeli();
+	int8 Set6RepeatedPhoneMessages();
 	int8 ProcessCommands1000To1099(int32);
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
