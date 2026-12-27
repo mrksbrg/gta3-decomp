@@ -78,6 +78,12 @@ CheckCarDamagedByWeapon(CRunningScript *script)
 }
 
 static bool
+IsLeaderOrFollower(CPed *pPed)
+{
+	return pPed->bIsLeader || pPed->m_leader;
+}
+
+static bool
 IsRandomPedFree(CRunningScript *script, CPed *pPed)
 {
 	if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
@@ -90,7 +96,7 @@ IsRandomPedFree(CRunningScript *script, CPed *pPed)
 		return false;
 	if (!script->ThisIsAValidRandomPed(pPed->m_nPedType))
 		return false;
-	if (pPed->bIsLeader || pPed->m_leader)
+	if (IsLeaderOrFollower(pPed))
 		return false;
 	return true;
 }
