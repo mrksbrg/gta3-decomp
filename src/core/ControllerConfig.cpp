@@ -87,6 +87,14 @@ int MapIdToButtonId(int mapId) {
 }
 #endif
 
+#ifdef __DINPUT_INCLUDED__
+static bool
+IsJoyButtonJustDown(CControllerConfigManager *self, int32 i)
+{
+	return self->m_NewState.rgbButtons[i] & 0x80 && !(self->m_OldState.rgbButtons[i] & 0x80);
+}
+#endif
+
 int32 CControllerConfigManager::GetJoyButtonJustDown()
 {
 #ifdef __DINPUT_INCLUDED__
@@ -96,7 +104,7 @@ int32 CControllerConfigManager::GetJoyButtonJustDown()
 	for (int32 i = 0; i < JOY_BUTTONS; i++)
 #endif
 	{
-		if (m_NewState.rgbButtons[i] & 0x80 && !(m_OldState.rgbButtons[i] & 0x80))
+		if (IsJoyButtonJustDown(this, i))
 			return i + 1;
 	}
 #elif defined RW_GL3
