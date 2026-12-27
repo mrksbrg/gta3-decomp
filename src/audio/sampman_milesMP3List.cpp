@@ -257,6 +257,15 @@ MakeSearchPath(char *path)
 }
 
 static void
+CheckShortcutOfLongPath(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE *f)
+{
+	if ( filepathlen > 4 )
+	{
+		CheckShortcut(filepath, filepathlen, bShortcut, f);
+	}
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -301,10 +310,7 @@ _FindMP3s(void)
 	StartReport(f, fd.cFileName);
 	
 
-	if ( filepathlen > 4 )
-	{
-		CheckShortcut(filepath, filepathlen, bShortcut, f);
-	}
+	CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
 	
 	mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 	if ( mp3Stream[0] )
@@ -401,10 +407,7 @@ _FindMP3s(void)
 			{
 				ReportName(f, fd);
 			
-				if ( filepathlen > 4 )
-				{
-					CheckShortcut(filepath, filepathlen, bShortcut, f);
-				}
+				CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
 				
 				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 				if ( mp3Stream[0] )
