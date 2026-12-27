@@ -790,13 +790,19 @@ FollowSeekEntity(CCopPed *cop, CPlayerPed *player)
 	}
 }
 
+static bool
+IsPlaceAtOtherHeight(CCopPed *cop)
+{
+	return 1.5f + cop->GetPosition().z <= cop->m_vecSeekPos.z || cop->GetPosition().z - 0.3f >= cop->m_vecSeekPos.z;
+}
+
 static void
 ArriveAtPlayer(CCopPed *cop, CPlayerPed *player)
 {
 	CVehicle *playerVeh = FindPlayerVehicle();
 	if (!playerVeh && player && player->EnteringCar()) {
 		cop->SetArrestPlayer(player);
-	} else if (1.5f + cop->GetPosition().z <= cop->m_vecSeekPos.z || cop->GetPosition().z - 0.3f >= cop->m_vecSeekPos.z) {
+	} else if (IsPlaceAtOtherHeight(cop)) {
 		cop->SetMoveState(PEDMOVE_STILL);
 	} else if (playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0) {
 		cop->SetCarJack(playerVeh);

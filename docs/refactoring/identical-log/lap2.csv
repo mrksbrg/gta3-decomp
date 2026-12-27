@@ -3771,3 +3771,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CCopPed::ProcessControl,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: FollowSeekTarget is new; CCopPed::ProcessControl differs; CCopPed::ProcessControl is new
 2026-12-27,,E,FollowSeekPosition,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,ArriveAtPlayer,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
