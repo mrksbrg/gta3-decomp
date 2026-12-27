@@ -325,6 +325,7 @@ private:
 	static void StoreStuffInMem(void);
 	static void RestoreWorld(void);
 	static void RestoreStuffFromMem(void);
+	static void RestorePedAnimations(void);
 	static void EmptyPedsAndVehiclePools(void);
 	static void EmptyAllPools(void);
 	static void MarkEverythingAsNew(void);

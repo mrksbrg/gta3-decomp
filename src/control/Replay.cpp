@@ -1361,6 +1361,19 @@ RestorePeds(void)
 	}
 }
 
+void
+CReplay::RestorePedAnimations(void)
+{
+	for (int i = 0; i < CPools::GetPedPool()->GetSize(); i++) {
+		CPed* ped = CPools::GetPedPool()->GetSlot(i);
+		if (!ped)
+			continue;
+		RetrieveDetailedPedAnimation(ped, &pPedAnims[i]);
+	}
+	delete[] pPedAnims;
+	pPedAnims = nil;
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1411,14 +1424,7 @@ void CReplay::RestoreStuffFromMem(void)
 	CWeather::OldWeatherType = OldWeatherType;
 	CWeather::NewWeatherType = NewWeatherType;
 	CWeather::InterpolationValue = WeatherInterpolationValue;
-	for (int i = 0; i < CPools::GetPedPool()->GetSize(); i++) {
-		CPed* ped = CPools::GetPedPool()->GetSlot(i);
-		if (!ped)
-			continue;
-		RetrieveDetailedPedAnimation(ped, &pPedAnims[i]);
-	}
-	delete[] pPedAnims;
-	pPedAnims = nil;
+	RestorePedAnimations();
 #ifdef FIX_BUGS
 	memcpy(CGarages::aGarages, pGarages, sizeof(CGarages::aGarages));
 	delete[] pGarages;
