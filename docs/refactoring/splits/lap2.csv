@@ -192,3 +192,5 @@ src/core/ZoneCullBounds.cpp,src/core/ZoneCullPoints.cpp,2589affb9b
 src/core/ZoneCullBounds.h,src/core/ZoneCullPoints.cpp,2589affb9b
 src/control/PathRoadEnds.cpp,src/control/PathLinks.cpp,aaed59d669
 src/control/PathRoadEnds.h,src/control/PathLinks.cpp,aaed59d669
+src/vehicles/CarSkid.cpp,src/vehicles/CarPreRender.cpp,f2d275d808
+src/vehicles/CarSkid.h,src/vehicles/CarPreRender.cpp,f2d275d808
