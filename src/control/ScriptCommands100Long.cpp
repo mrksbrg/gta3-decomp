@@ -65,6 +65,39 @@ FindVehicleOfPed(CPed *ped)
 	return vehicle;
 }
 
+static void
+ChooseModelOfSpecialPed(void)
+{
+	switch (ScriptParams[1]) {
+	case MI_COP:
+		if (ScriptParams[0] == PEDTYPE_COP)
+			ScriptParams[1] = COP_STREET;
+		break;
+	case MI_SWAT:
+		if (ScriptParams[0] == PEDTYPE_COP)
+			ScriptParams[1] = COP_SWAT;
+		break;
+	case MI_FBI:
+		if (ScriptParams[0] == PEDTYPE_COP)
+			ScriptParams[1] = COP_FBI;
+		break;
+	case MI_ARMY:
+		if (ScriptParams[0] == PEDTYPE_COP)
+			ScriptParams[1] = COP_ARMY;
+		break;
+	case MI_MEDIC:
+		if (ScriptParams[0] == PEDTYPE_EMERGENCY)
+			ScriptParams[1] = PEDTYPE_EMERGENCY;
+		break;
+	case MI_FIREMAN:
+		if (ScriptParams[0] == PEDTYPE_FIREMAN)
+			ScriptParams[1] = PEDTYPE_FIREMAN;
+		break;
+	default:
+		break;
+	}
+}
+
 int8 CRunningScript::SetCarCoordinates()
 {
 	CollectParameters(&m_nIp, 4);
@@ -119,34 +152,7 @@ int8 CRunningScript::SetCarCoordinates()
 int8 CRunningScript::CreateChar()
 {
 	CollectParameters(&m_nIp, 5);
-	switch (ScriptParams[1]) {
-	case MI_COP:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_STREET;
-		break;
-	case MI_SWAT:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_SWAT;
-		break;
-	case MI_FBI:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_FBI;
-		break;
-	case MI_ARMY:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_ARMY;
-		break;
-	case MI_MEDIC:
-		if (ScriptParams[0] == PEDTYPE_EMERGENCY)
-			ScriptParams[1] = PEDTYPE_EMERGENCY;
-		break;
-	case MI_FIREMAN:
-		if (ScriptParams[0] == PEDTYPE_FIREMAN)
-			ScriptParams[1] = PEDTYPE_FIREMAN;
-		break;
-	default:
-		break;
-	}
+	ChooseModelOfSpecialPed();
 	CPed* ped;
 	if (ScriptParams[0] == PEDTYPE_COP)
 		ped = new CCopPed((eCopType)ScriptParams[1]);
