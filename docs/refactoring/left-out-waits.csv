@@ -27,11 +27,15 @@ c0f781e9673dc26cf1de63e93648cfebdeafbb2f,no,"the same words in every #if branch,
 a1e965829d5831fd43b6e9dacdd32d01d1f23652,no,"the same words in every #if branch, the same logic with the #if the other way",ScriptCommands200.cpp
 41025116c3ab5ff5d8f06f3445992a65787a4f8f,no,the same words in every #if branch,stream.cpp
 2f1498d15b78a36e472cc902bce568f8110a52b9,yes,the same code with the #if the other way,AudioActive.cpp
+d471e2892f6a9f62c98fdd446747d2ec9f86cd84,yes,the same code with the #if the other way and the new function put back,AudioLogicWorld.cpp
 dc5d5d4824d1c673340cca4230eadc1cbbf60353,yes,the same code with the #if the other way and the new function put back,CameraControl.cpp
 e812645a70a5ee80506a1debe1ecbf49f36dc9bb,yes,the same code with the #if the other way and the new function put back,CameraProcess.cpp
 f9b9541b8d41f2bea02ec7de64d2d3f2826480a1,yes,the same code with the #if the other way,CameraProcess.cpp
+b2df932dab12013219330b4904045c9f0e289b21,yes,the same code with the #if the other way,MusicInGame.cpp
 18d6cb8b15bc1b783b8fa753869136142b4e7eb0,yes,the same code with the #if the other way,ParticleUpdate.cpp
+79c0bf939aec965be4ff8a96d1fded913d50be48,yes,the same code with the #if the other way,PolRadioChannel.cpp
 2e3549e3dab28cb3ae0653777ee6c2cb7b38dc4d,yes,the same code with the #if the other way and the new function put back,Replay.cpp
 867d3e5832472e0e3d0e15d544e2bc22b402d36f,yes,the same code with the #if the other way and the new function put back (GTA_SCRIPT_COLLECTIVE),Script5Collective.cpp
+fe633c2573cb4c57543486f97bea943c8e12bd94,yes,the same code with the #if the other way and the new function put back,Script6.cpp
 f1e2d163340a2b80d66bfdf1f6857471bbb3c56f,yes,the same code with the #if the other way and the new function put back,ScriptCommands100.cpp
 63266937a0e3b2b388627afe8e2b9dcdeadb9d77,yes,the same code with the #if the other way and the new function put back,World.cpp
