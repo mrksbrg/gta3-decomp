@@ -135,6 +135,17 @@ IsEntityOnScreen(CEntity *pEntity)
 	return TheCamera.IsSphereVisible(pEntity->GetBoundCentre(), pEntity->GetBoundRadius());
 }
 
+static void
+SendBoatTo(CBoat *pBoat, const CVector &pos)
+{
+	pBoat->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
+	pBoat->AutoPilot.m_vecDestinationCoors = pos;
+	pBoat->SetStatus(STATUS_PHYSICS);
+	pBoat->bEngineOn = true;
+	pBoat->AutoPilot.m_nCruiseSpeed = Max(6, pBoat->AutoPilot.m_nCruiseSpeed);
+	pBoat->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -279,12 +290,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CVector pos = *(CVector*)&ScriptParams[1];
 		if (pos.z <= MAP_Z_LOW_LIMIT)
 			CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &pos.z, false);
-		pBoat->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
-		pBoat->AutoPilot.m_vecDestinationCoors = pos;
-		pBoat->SetStatus(STATUS_PHYSICS);
-		pBoat->bEngineOn = true;
-		pBoat->AutoPilot.m_nCruiseSpeed = Max(6, pBoat->AutoPilot.m_nCruiseSpeed);
-		pBoat->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+		SendBoatTo(pBoat, pos);
 		return 0;
 	}
 	case COMMAND_BOAT_STOP:
