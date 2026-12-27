@@ -170,6 +170,30 @@ ChoosePhaseByController(CPad *controller, int16 id)
 }
 #endif
 
+#ifdef GTA_PS2
+static void
+UpdateShake(CPad *controller, int16 pad)
+{
+	if ( controller->ShakeDur )
+	{
+		controller->ShakeDur = Max(controller->ShakeDur - (int32)CTimer::GetTimeStepInMilliseconds(), 0);
+
+		if ( controller->ShakeDur == 0 )
+		{
+			act_direct[0] = 0;
+			act_direct[1] = 0;
+			scePadSetActDirect(pad, 0, act_direct);
+		}
+		else
+		{
+			act_direct[0] = 0;
+			act_direct[1] = (unsigned char) controller->ShakeFreq;
+			scePadSetActDirect(pad, 0, act_direct);
+		}
+	}
+}
+#endif
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -307,23 +331,7 @@ void CPad::Update(int16 pad)
 
 		if ( state == scePadStateStable || state == scePadStateFindCTP1 )
 		{
-			if ( ShakeDur )
-			{
-				ShakeDur = Max(ShakeDur - (int32)CTimer::GetTimeStepInMilliseconds(), 0);
-
-				if ( ShakeDur == 0 )
-				{
-					act_direct[0] = 0;
-					act_direct[1] = 0;
-					scePadSetActDirect(pad, 0, act_direct);
-				}
-				else
-				{
-					act_direct[0] = 0;
-					act_direct[1] = (unsigned char) ShakeFreq;
-					scePadSetActDirect(pad, 0, act_direct);
-				}
-			}
+			UpdateShake(this, pad);
 
 			if (scePadRead( pad, 0, rdata )==0)
 			{
