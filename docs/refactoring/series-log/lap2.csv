@@ -750,3 +750,4 @@ lap2-748,src/control/GaragesPlayer.cpp,"smell paint shop, bomb shop and hide-out
 lap2-749,src/control/GaragesPlayer.cpp,"smell the conditions and doors of paint shop, bomb shop and hide-out have no names",2026-12-27 05:28,83f4f47718,7.05,10,2026-12-27 05:33,0eadf83075,8.29,kept
 lap2-750,src/control/GaragesCars.cpp,smell five kinds of garages repeat how a door moves and the player waits,2026-12-27 05:33,91972ab4fb,4.88,12,2026-12-27 05:39,5e5d47362b,4.7,undone
 lap2-751,src/control/GaragesCars.cpp,smell the conditions of the garages for cars have no names,2026-12-27 05:40,34f3bc7fe9,4.88,3,2026-12-27 05:42,0441ee5174,4.12,undone
+lap2-752,src/control/Garages.cpp,smell CGarage::Update holds the whole test whether the player is inside,2026-12-27 05:42,4a1bc9ea18,7.57,,,,,open
