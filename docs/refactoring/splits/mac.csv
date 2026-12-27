@@ -280,3 +280,4 @@ src/animation/AnimManagerLoad.cpp,src/animation/AnimManager.cpp,7f2d4c6e97
 src/animation/AnimNameCompare.cpp,src/animation/AnimBlendAssocGroup.cpp,a02ada89fa
 src/core/ZoneCullEntering.cpp,src/core/ZoneCull.cpp,333b913879
 src/rw/MemoryMgrCustom.cpp,src/rw/MemoryMgr.cpp,07d0111f03
+src/modelinfo/ClumpModelFrames.cpp,src/modelinfo/ClumpModelInfo.cpp,abede41fde
