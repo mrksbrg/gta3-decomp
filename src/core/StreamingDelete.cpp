@@ -49,6 +49,22 @@ DeleteFarAwayRwObjectsInSector(int x, int y)
 	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
 }
 
+static void
+DeleteFarAwayRwObjectsInColumn(int x, int r)
+{
+	int y, i;
+
+	for(i = -r; i <= r; i++){
+		y = CStreaming::ms_oldSectorY + i;
+		if(y < 0)
+			continue;
+		if(y >= NUMSECTORS_Y)
+			break;
+
+		DeleteFarAwayRwObjectsInSector(x, y);
+	}
+}
+
 void
 CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 {
@@ -81,15 +97,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 				if(x >= NUMSECTORS_X)
 					break;
 
-				for(i = -r; i <= r; i++){
-					y = ms_oldSectorY + i;
-					if(y < 0)
-						continue;
-					if(y >= NUMSECTORS_Y)
-						break;
-
-					DeleteFarAwayRwObjectsInSector(x, y);
-				}
+				DeleteFarAwayRwObjectsInColumn(x, r);
 			}
 			ms_oldSectorX--;
 		}else{
@@ -100,15 +108,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 				if(x >= NUMSECTORS_X)
 					continue;
 
-				for(i = -r; i <= r; i++){
-					y = ms_oldSectorY + i;
-					if(y < 0)
-						continue;
-					if(y >= NUMSECTORS_Y)
-						break;
-
-					DeleteFarAwayRwObjectsInSector(x, y);
-				}
+				DeleteFarAwayRwObjectsInColumn(x, r);
 			}
 			ms_oldSectorX++;
 		}
