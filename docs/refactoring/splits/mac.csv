@@ -243,3 +243,5 @@ src/core/ControllerReleaseButton.cpp,src/core/ControllerMenuButtons.cpp,c3afe550
 src/core/ControllerReleaseButton.h,src/core/ControllerMenuButtons.cpp,c3afe5501e
 src/core/CameraControlInVehicle.cpp,src/core/CameraControl.cpp,be41c75baf
 src/core/CameraControlInVehicle.h,src/core/CameraControl.cpp,be41c75baf
+src/core/CameraControlTransition.cpp,src/core/CameraControl.cpp,a1edd285bb
+src/core/CameraControlTransition.h,src/core/CameraControl.cpp,a1edd285bb

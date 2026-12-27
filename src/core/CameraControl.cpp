@@ -37,6 +37,7 @@
 #include "CameraControlGarage.h"
 #include "CameraControlOnFoot.h"
 #include "CameraControlInVehicle.h"
+#include "CameraControlTransition.h"
 
 #define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
 
@@ -69,37 +70,6 @@ ControlGarageCamOnFoot(CCamera *cam, int16 &ReqMode, bool stairs, bool &disableG
 }
 
 static void
-CheckJumpCuts(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJumpCut)
-{
-	// Going into top down modes normally needs a jump cut (but see below)
-	CheckJumpCutToMode(cam, ReqMode, switchByJumpCut);
-
-	// Top down modes can interpolate between each other
-	InterpolateBetweenTopDownModes(cam, ReqMode, switchByJumpCut);
-
-	CheckJumpCutToTarget(cam, ReqMode, stairs, switchByJumpCut);
-
-	if(ReqMode != cam->Cams[cam->ActiveCam].Mode && cam->Cams[cam->ActiveCam].CamTargetEntity == nil)
-		switchByJumpCut = true;
-	CheckJumpCutInBombShop(cam, ReqMode, switchByJumpCut);
-}
-
-static void
-StartTransitionToNewTarget(CCamera *cam, int16 ReqMode)
-{
-#ifdef PS2_CAM_TRANSITION
-	cam->StartTransitionWhenNotFinishedInter(ReqMode);
-#else
-	if(cam->m_uiTransitionState != 0)
-		cam->StartTransitionWhenNotFinishedInter(ReqMode);
-	else
-		cam->StartTransition(ReqMode);
-#endif
-	cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
-	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
-}
-
-static void
 ChooseModeForWeapon(CCamera *cam, int16 &ReqMode, bool stairs, bool &PlaceForFixedWhenSniperFound)
 {
 	if(cam->PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
@@ -109,18 +79,6 @@ ChooseModeForWeapon(CCamera *cam, int16 &ReqMode, bool stairs, bool &PlaceForFix
 		}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
 			ChooseModeWhenAimingAtTarget(cam, ReqMode, PlaceForFixedWhenSniperFound);
 		}
-	}
-}
-
-static void
-StartTransitionOrJumpCut(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
-{
-	if(MaySwitchModeAtOnce(cam, ReqMode, switchByJumpCut)){
-		SwitchToMode(cam, ReqMode, switchByJumpCut);
-	}else if(cam->m_uiTransitionState != 0 && ReqMode != cam->Cams[cam->ActiveCam].Mode){
-		StartTransitionIfAllowed(cam, ReqMode);
-	}else if(HasFixedCameraNewTarget(cam, ReqMode)){
-		StartTransitionToNewTarget(cam, ReqMode);
 	}
 }
 
