@@ -115,6 +115,17 @@ CReplay::MoveTowardsRecordedPlace(CVehicle *vehicle, tVehicleUpdatePacket *vp, f
 	vehicle->GetMatrix() += CMatrix(interpolation) * vehicle_matrix;
 }
 
+void
+CReplay::TurnWheelsOrGun(CVehicle *vehicle, tVehicleUpdatePacket *vp)
+{
+	if (vehicle->GetModelIndex() == MI_RHINO) {
+		((CAutomobile*)vehicle)->m_fCarGunLR = vp->car_gun * PI / 128.0f;
+		vehicle->m_fSteerAngle = 0.0f;
+	}else{
+		vehicle->m_fSteerAngle = vp->wheel_state / 50.0f;
+	}
+}
+
 void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer)
 {
 	tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
@@ -129,12 +140,7 @@ void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressI
 	if (vehicle->IsCar())
 		ApplyPanelDamageToCar(vp->panels, (CAutomobile*)vehicle, true);
 	vehicle->m_vecMoveSpeed = CVector(vp->velocityX / 8000.0f, vp->velocityY / 8000.0f, vp->velocityZ / 8000.0f);
-	if (vehicle->GetModelIndex() == MI_RHINO) {
-		((CAutomobile*)vehicle)->m_fCarGunLR = vp->car_gun * PI / 128.0f;
-		vehicle->m_fSteerAngle = 0.0f;
-	}else{
-		vehicle->m_fSteerAngle = vp->wheel_state / 50.0f;
-	}
+	TurnWheelsOrGun(vehicle, vp);
 	if (vehicle->IsCar()) {
 		CAutomobile* car = (CAutomobile*)vehicle;
 		ProcessCarParts(vp, car);
