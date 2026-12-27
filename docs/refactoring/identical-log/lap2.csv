@@ -3516,4 +3516,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CGarage::UpdateCarCrusher,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CGarage::UpdateMissionGarage,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CGarage::UpdateMissionGarage,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
-2026-12-27,,E,CGarage::UpdateGarageThatKeepsCar,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
