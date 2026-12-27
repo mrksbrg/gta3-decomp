@@ -1752,6 +1752,19 @@ struct CGeneral
             self.assertIn("no run is known to execute it", self.judge(self.OLD, new, runs=False)[0])
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_a_file_that_knows_only_myrand(self):
+        """It does not include General.h. If it calls one of those functions all the same, they have to be found."""
+        two = "Put(myrand() * a, myrand() * a, a);"
+        old, new = self.OLD.replace(self.TWO, two), self.HELPER % ("static", two)
+        with mock.patch.object(Drawn, "HEAD", self.HEAD[:self.HEAD.index("struct CGeneral")]):
+            (e,), _ = self.look(old)
+            self.assertEqual((len(e.calls), e.why, len(e.orders())), (2, "", 1))
+            self.assertEqual(self.judge(old, new), [])
+            self.assertTrue(self.judge(old, old.replace(two, "float x = myrand() * a, y = myrand() * a;\n\tPut(x, y, a);")))
+            with self.assertRaisesRegex(drawn.Unmatched, "are not found"):
+                self.look("struct CGeneral { static float GetRandomNumberInRange(float, float); };\n" + self.OLD)
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_untouched_needs_no_run(self):
         self.assertEqual(self.judge(self.OLD, self.OLD.replace("\tLook(&a);", "\tLook(&a);\n\tLook(&a);"), runs=False), [])
 

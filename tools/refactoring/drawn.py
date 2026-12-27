@@ -131,10 +131,11 @@ def more_names(text, count):
     rename = lambda t, k: re.sub(r"\b(GetRandom\w*|myrand)\b", r"\1__t%d" % k, t)  # noqa: E731
     first = re.findall(r"(?m)^[ \t]*(?:extern[ \t]+)?int[ \t]+myrand[ \t]*\([^()]*\);[ \t]*$", text)
     block = re.search(r"(?m)^[ \t]*static uint16 GetRandomNumber\(void\)(?:[^{}]*\{[^{}]*\})+(?=\s*\};)", text)
-    if not first or not block:
+    if not first or not block and re.search(r"\bGetRandom", text):  # a file without General.h knows myrand() only
         raise Unmatched("the functions that draw random numbers are not found")
     every = range(1, count + 1)
-    text = text[:block.end()] + "\n" + "\n".join(rename(block.group(0), k) for k in every) + text[block.end():]
+    if block:
+        text = text[:block.end()] + "\n" + "\n".join(rename(block.group(0), k) for k in every) + text[block.end():]
     at = text.index(first[0]) + len(first[0])
     return text[:at] + "\n" + "\n".join(rename(first[0], k) for k in every) + text[at:]
 
