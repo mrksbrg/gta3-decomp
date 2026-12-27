@@ -66,35 +66,36 @@ ChooseModeWhenAimingAtTarget(CCamera *cam, int16 &ReqMode, bool &PlaceForFixedWh
 
 	if(cam->PedZoomIndicator == CAM_ZOOM_1)
 		deadPedDist = 2.25f;
-	if(FindPlayerPed()->m_pPointGunAt){
-		// BUG: this need not be a ped!
-		if(((CPed*)FindPlayerPed()->m_pPointGunAt)->DyingOrDead()){
-			targetDead = true;
-			pedDist = deadPedDist;
-		}else
-			pedDist = alivePedDist;
-		playerTargetDist = playerToTarget.Magnitude2D();
-		camAngle = CGeneral::GetATanOfXY(playerToCam.x, playerToCam.y);
-		targetAngle = CGeneral::GetATanOfXY(playerToTarget.x, playerToTarget.y);
-		ReqMode = cam->PlayerWeaponMode.Mode;
+	if(!FindPlayerPed()->m_pPointGunAt)
+		return;
 
-		// Check whether to start aiming in crim-in-front mode
-		if(cam->Cams[cam->ActiveCam].Mode != CCam::MODE_SYPHON){
-			float angleDiff = FindAngleDiff(camAngle, targetAngle);
-			if(IsTargetInFrontOfPlayer(angleDiff, playerTargetDist, playerToTarget))
-				ReqMode = CCam::MODE_SYPHON_CRIM_IN_FRONT;
-		}
+	// BUG: this need not be a ped!
+	if(((CPed*)FindPlayerPed()->m_pPointGunAt)->DyingOrDead()){
+		targetDead = true;
+		pedDist = deadPedDist;
+	}else
+		pedDist = alivePedDist;
+	playerTargetDist = playerToTarget.Magnitude2D();
+	camAngle = CGeneral::GetATanOfXY(playerToCam.x, playerToCam.y);
+	targetAngle = CGeneral::GetATanOfXY(playerToTarget.x, playerToTarget.y);
+	ReqMode = cam->PlayerWeaponMode.Mode;
 
-		// Check whether to go to special fixed mode
-		float fixedModeDist = 0.0f;
-		if(MayFixCameraOnDeadTarget(cam, ReqMode, playerTargetDist < pedDist, targetDead)){
-			FixCameraForSyphon(ReqMode, fixedModeDist);
-		}
-		if(ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
-			PlaceFixedCamOnce(cam, fixedModeDist, camAngle, PlaceForFixedWhenSniperFound);
-		}else
-			PlaceForFixedWhenSniperFound = false;
+	// Check whether to start aiming in crim-in-front mode
+	if(cam->Cams[cam->ActiveCam].Mode != CCam::MODE_SYPHON){
+		float angleDiff = FindAngleDiff(camAngle, targetAngle);
+		if(IsTargetInFrontOfPlayer(angleDiff, playerTargetDist, playerToTarget))
+			ReqMode = CCam::MODE_SYPHON_CRIM_IN_FRONT;
 	}
+
+	// Check whether to go to special fixed mode
+	float fixedModeDist = 0.0f;
+	if(MayFixCameraOnDeadTarget(cam, ReqMode, playerTargetDist < pedDist, targetDead)){
+		FixCameraForSyphon(ReqMode, fixedModeDist);
+	}
+	if(ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
+		PlaceFixedCamOnce(cam, fixedModeDist, camAngle, PlaceForFixedWhenSniperFound);
+	}else
+		PlaceForFixedWhenSniperFound = false;
 }
 
 void
