@@ -30,6 +30,12 @@ bool IsPointInsideRadar(const CVector2D &point)
 	return true;
 }
 
+static bool
+IsNearestHitOnEdge(float pos, float t, float shortest)
+{
+	return pos >= -1.0f && pos <= 1.0f && t <= shortest;
+}
+
 // clip line p1,p2 against (-1.0, 1.0) in x and y, set out to clipped point closest to p1
 int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &p2)
 {
@@ -46,7 +52,7 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 		// they are on opposite sides, get point of intersection
 		t = d1 / (d1 - d2);
 		y = (p2.y - p1.y)*t + p1.y;
-		if (y >= -1.0f && y <= 1.0f && t <= shortest) {
+		if (IsNearestHitOnEdge(y, t, shortest)) {
 			out.x = -1.0f;
 			out.y = y;
 			edge = 3;
@@ -61,7 +67,7 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 		// they are on opposite sides, get point of intersection
 		t = d1 / (d1 - d2);
 		y = (p2.y - p1.y)*t + p1.y;
-		if (y >= -1.0f && y <= 1.0f && t <= shortest) {
+		if (IsNearestHitOnEdge(y, t, shortest)) {
 			out.x = 1.0f;
 			out.y = y;
 			edge = 1;
@@ -76,7 +82,7 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 		// they are on opposite sides, get point of intersection
 		t = d1 / (d1 - d2);
 		x = (p2.x - p1.x)*t + p1.x;
-		if (x >= -1.0f && x <= 1.0f && t <= shortest) {
+		if (IsNearestHitOnEdge(x, t, shortest)) {
 			out.y = -1.0f;
 			out.x = x;
 			edge = 0;
@@ -91,7 +97,7 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 		// they are on opposite sides, get point of intersection
 		t = d1 / (d1 - d2);
 		x = (p2.x - p1.x)*t + p1.x;
-		if (x >= -1.0f && x <= 1.0f && t <= shortest) {
+		if (IsNearestHitOnEdge(x, t, shortest)) {
 			out.y = 1.0f;
 			out.x = x;
 			edge = 2;
