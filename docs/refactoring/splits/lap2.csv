@@ -164,3 +164,4 @@ src/control/ReplayPlayback.cpp,src/control/Replay.cpp,b4b3d6aff9
 src/control/ReplayPeds.cpp,src/control/Replay.cpp,a7aa2f834d
 src/control/GaragesCars.cpp,src/control/Garages.cpp,98e5275ec7
 src/control/GaragesPlayer.cpp,src/control/Garages.cpp,47407d3dd1
+src/control/GaragesScript.cpp,src/control/Garages.cpp,9d7d349484
