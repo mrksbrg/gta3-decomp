@@ -210,6 +210,15 @@ KeepChaseAway(CGarage *garage)
 	}
 }
 
+static void
+StartRespray(CGarage *garage)
+{
+	garage->m_eGarageState = GS_FULLYCLOSED;
+	garage->m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_RESPRAY;
+	DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
+	CStats::CheckPointReachedSuccessfully();
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -222,10 +231,7 @@ void CGarage::UpdatePaintShop()
 	case GS_CLOSING:
 		LowerShopDoor(this);
 		if (m_fDoorPos == 0.0f) {
-			m_eGarageState = GS_FULLYCLOSED;
-			m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_RESPRAY;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
-			CStats::CheckPointReachedSuccessfully();
+			StartRespray(this);
 		}
 		UpdateDoorsHeight();
 #ifdef FIX_BUGS
