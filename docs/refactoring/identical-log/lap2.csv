@@ -3778,3 +3778,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CPickup::Update,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs; CPickup::Update is gone
 2026-12-28,,E,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs; CPickup::Update is gone
+2026-12-28,,D,CPickup::ArmNauticalMine,src/control/Pickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Remove is new; CPickup::UpdateMine differs

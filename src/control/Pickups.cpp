@@ -239,6 +239,20 @@ CPickup::TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, boo
 	m_bRemoved = true;
 }
 
+static void
+FindVehicleOnMine(CPickup *pickup, bool &touched)
+{
+	for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
+		CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (vehicle != nil && vehicle->IsSphereTouchingVehicle(pickup->m_pObject->GetPosition().x, pickup->m_pObject->GetPosition().y, pickup->m_pObject->GetPosition().z, 1.5f)) {
+			touched = true;
+#ifdef FIX_BUGS
+			break;
+#endif
+		}
+	}
+}
+
 void
 CPickup::ArmNauticalMine(float &waterLevel)
 {
@@ -249,15 +263,7 @@ CPickup::ArmNauticalMine(float &waterLevel)
 	m_pObject->UpdateRwFrame();
 
 	bool touched = false;
-	for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
-		CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 1.5f)) {
-			touched = true;
-#ifdef FIX_BUGS
-			break;
-#endif
-		}
-	}
+	FindVehicleOnMine(this, touched);
 
 	if (!touched) {
 		m_eType = PICKUP_NAUTICAL_MINE_ARMED;
@@ -411,15 +417,7 @@ CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 		else// added else here since vehicle lookup is useless
 #endif
 		{
-			for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
-				CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
-				if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 1.5f)) {
-					explode = true;
-#ifdef FIX_BUGS
-					break;
-#endif
-				}
-			}
+			FindVehicleOnMine(this, explode);
 		}
 		if (explode) {
 			CExplosion::AddExplosion(nil, nil, EXPLOSION_MINE, m_pObject->GetPosition(), 0);
