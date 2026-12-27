@@ -227,16 +227,6 @@ ChooseModeOfPlayer(CCamera *cam, int16 &ReqMode)
 		ReqMode = cam->m_PlayerMode.Mode;
 }
 
-static void
-FixCameraForSyphon(int16 &ReqMode, float &fixedModeDist)
-{
-	if(ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT)
-		fixedModeDist = 5.0f;
-	else
-		fixedModeDist = 3.0f;
-	ReqMode = CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -565,7 +555,11 @@ CCamera::CamControl(void)
 						// Check whether to go to special fixed mode
 						float fixedModeDist = 0.0f;
 						if(MayFixCameraOnDeadTarget(this, ReqMode, playerTargetDist < pedDist, targetDead)){
-							FixCameraForSyphon(ReqMode, fixedModeDist);
+							if(ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT)
+								fixedModeDist = 5.0f;
+							else
+								fixedModeDist = 3.0f;
+							ReqMode = CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
 						}
 						if(ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
 							if(!PlaceForFixedWhenSniperFound){
