@@ -777,3 +777,4 @@ lap2-775,src/audio/sampman_milesReverb.cpp,smell Bumpy Road Ahead,2026-12-27 09:
 lap2-776,src/audio/sampman_milesVolume.cpp,"smell Deep, Nested Complexity",2026-12-27 09:14,b31ac56883,8.95,3,2026-12-27 09:15,8a02cb396f,9.07,kept
 lap2-777,src/core/StreamingLoad.cpp,smell Overall Code Complexity,2026-12-27 09:17,dd280047f6,8.81,1,2026-12-27 09:19,c2ac4ea8dd,8.81,undone
 lap2-778,src/core/Cam.cpp,smell Overall Code Complexity,2026-12-27 09:19,4b12fb162c,9.09,2,2026-12-27 09:20,cd3b9d2fa3,9.38,kept
+lap2-779,src/peds/PedKillTactics.cpp,smell Primitive Obsession,2026-12-27 09:20,03459979d6,9.68,,,,,open
