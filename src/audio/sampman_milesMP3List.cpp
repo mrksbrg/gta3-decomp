@@ -94,6 +94,12 @@ ReportValidMP3(FILE *f)
 }
 
 static void
+ReportName(FILE *f, const WIN32_FIND_DATA &fd)
+{
+	if ( f ) fprintf(f, "\"%s\"", fd.cFileName);
+}
+
+static void
 ReportInvalidMP3(char *filepath, FILE *f)
 {
 	strcat(filepath, " - NOT A VALID MP3");
@@ -336,7 +342,7 @@ _FindMP3s(void)
 			
 			int32 filepathlen = strlen(filepath);
 			
-			if ( f ) fprintf(f, "\"%s\"", fd.cFileName);
+			ReportName(f, fd);
 			
 			if ( filepathlen > 0 )
 			{
@@ -381,7 +387,7 @@ _FindMP3s(void)
 			
 			if ( filepathlen > 0 )
 			{
-				if ( f ) fprintf(f, "\"%s\"", fd.cFileName);
+				ReportName(f, fd);
 			
 				if ( filepathlen > 4 )
 				{
