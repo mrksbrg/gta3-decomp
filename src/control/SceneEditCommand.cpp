@@ -41,6 +41,26 @@ AddActorToMovie(void)
 	}
 }
 
+static void
+AddVehicleToMovie(void)
+{
+	if (CSceneEdit::m_nVehicle == -1) {
+		if (CSceneEdit::m_nNumVehicles == CSceneEdit::NUM_VEHICLES_IN_MOVIE)
+			return;
+		if (!CStreaming::HasModelLoaded(CSceneEdit::m_nVehiclemodelId)) {
+			CStreaming::RequestModel(CSceneEdit::m_nVehiclemodelId, 0);
+#ifdef FIX_BUGS
+			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
+#endif
+			return;
+		}
+		PutNewVehicleInWorld();
+	}
+	else {
+		PlaceNewVehicle();
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -65,21 +85,7 @@ void CSceneEdit::ProcessCommand(void)
 		ProcessDeleteActorCommand();
 		break;
 	case MOVIE_NEW_VEHICLE:
-		if (m_nVehicle == -1) {
-			if (m_nNumVehicles == NUM_VEHICLES_IN_MOVIE)
-				break;
-			if (!CStreaming::HasModelLoaded(m_nVehiclemodelId)) {
-				CStreaming::RequestModel(m_nVehiclemodelId, 0);
-#ifdef FIX_BUGS
-				CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-				break;
-			}
-			PutNewVehicleInWorld();
-		}
-		else {
-			PlaceNewVehicle();
-		}
+		AddVehicleToMovie();
 		break;
 	case MOVIE_MOVE_VEHICLE:
 		SelectVehicle();
