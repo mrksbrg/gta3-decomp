@@ -209,3 +209,4 @@ mac-207,src/control/Script5Area.cpp,smell Complex Method,2026-12-27 10:36,616dce
 mac-208,src/core/CamDebug.cpp,smell Complex Method,2026-12-27 10:46,d8f4c81710,8.25,2,2026-12-27 10:47,bbff370d6d,8.32 10.0,kept
 mac-209,src/control/Script5Locate.cpp,smell Complex Method,2026-12-27 10:50,b39dca1a71,4.45,3,2026-12-27 10:52,9c7bddb0fa,4.75 9.23,kept
 mac-210,src/core/SurfaceTable.cpp,smell Complex Method,2026-12-27 10:52,e6d7c2a207,7.78,3,2026-12-27 10:53,eca1dc7ec8,8.27 9.24,kept
+mac-211,src/renderer/Credits.cpp,smell Large Method,2026-12-27 10:53,3585c7d751,8.2,,,,,open
