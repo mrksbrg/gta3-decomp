@@ -802,3 +802,4 @@ lap2-800,src/control/Darkel.cpp,"smell the end of a frenzy is written three time
 lap2-801,src/peds/CopPed.cpp,smell one function decides everything that a cop does,2026-12-27 23:28,7468e5cbfc,3.86,15,2026-12-27 23:35,6a5a552d39,4.33,kept,4.1
 lap2-802,src/control/Pickups.cpp,smell one function handles all kinds of pickups,2026-12-27 23:36,f903999ce8,3.43,11,2026-12-27 23:48,fb3753efa3,3.74,undone,4.0
 lap2-803,src/control/Pickups.cpp,smell one function handles all kinds of pickups,2026-12-28 00:15,5c6ee59f0e,3.43,16,2026-12-28 00:30,a0ff628a93,4.3,kept,4.2
+lap2-804,src/audio/MusicManager.cpp,smell both ways to read the clock replace zeros in the same function,2026-12-28 00:30,123be581c6,9.4,,,,,open,9.9
