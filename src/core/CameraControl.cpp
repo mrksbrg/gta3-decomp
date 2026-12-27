@@ -124,6 +124,27 @@ ChooseModeOfArrestedPlayer(CCamera *cam, int16 &ReqMode)
 		ReqMode = ThePickedArrestMode;	// this is rather useless...
 }
 
+static void
+ChangePedZoom(CCamera *cam)
+{
+	if(WantsNextPedZoom(cam)){
+#ifdef GTA_PC_CONTROLS
+		if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
+			ToggleTopDownZoomOfPed(cam);
+		}else
+#endif
+			cam->PedZoomIndicator--;
+	}
+	if(WantsNextCarZoom(cam) && !cam->m_bFailedCullZoneTestPreviously){
+#ifdef GTA_PC_CONTROLS
+		if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
+			ToggleTopDownZoomOfPed(cam);
+		}else
+#endif
+			cam->PedZoomIndicator++;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -214,22 +235,7 @@ CCamera::CamControl(void)
 		// Ped target
 		else if(pTargetEntity->IsPed()){
 			// Change user selected mode
-			if(WantsNextPedZoom(this)){
-#ifdef GTA_PC_CONTROLS
-				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					ToggleTopDownZoomOfPed(this);
-				}else
-#endif
-					PedZoomIndicator--;
-			}
-			if(WantsNextCarZoom(this) && !m_bFailedCullZoneTestPreviously){
-#ifdef GTA_PC_CONTROLS
-				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					ToggleTopDownZoomOfPed(this);
-				}else
-#endif
-					PedZoomIndicator++;
-			}
+			ChangePedZoom(this);
 			// disabled obbe's cam here
 			KeepPedZoomInRange(this);
 
