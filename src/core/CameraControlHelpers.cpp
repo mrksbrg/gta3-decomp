@@ -131,11 +131,17 @@ IsTopDownPedModeWanted(CCamera *cam)
 	       !cam->m_bPlayerIsInGarage;
 }
 
+static bool
+IsOnPlayerOrObbeCam(CCamera *cam)
+{
+	return cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
+}
+
 bool
 WantsNextPedZoom(CCamera *cam)
 {
 	return CPad::GetPad(0)->CycleCameraModeUpJustDown() && !CReplay::IsPlayingBack() &&
-	       (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
+	       IsOnPlayerOrObbeCam(cam) &&
 	       !cam->m_WideScreenOn && !cam->m_bFailedCullZoneTestPreviously;
 }
 
@@ -344,7 +350,7 @@ void
 ChooseModeInVehicleInGarage(CCamera *cam, int16 &ReqMode)
 {
 	if(CGarages::CameraShouldBeOutside() && cam->m_bGarageFixedCamPositionSet &&
-	   (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE)){
+	   IsOnPlayerOrObbeCam(cam)){
 		if(cam->pToGarageWeAreIn){
 			ReqMode = CCam::MODE_FIXED;
 			cam->m_bPlayerIsInGarage = true;
@@ -659,7 +665,7 @@ bool
 WantsNextCarZoom(CCamera *cam)
 {
 	return CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
-	       (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
+	       IsOnPlayerOrObbeCam(cam) &&
 	       !cam->m_WideScreenOn;
 }
 
