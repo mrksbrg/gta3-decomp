@@ -228,6 +228,46 @@ FitBomb(CGarage *garage)
 	}
 }
 
+static void
+ExplainBomb(CGarage *garage)
+{
+#ifdef DETECT_PAD_INPUT_SWITCH
+	int16 Mode = CPad::IsAffectedByController ? CPad::GetPad(0)->Mode : 0;
+#else
+	int16 Mode = CPad::GetPad(0)->Mode;
+#endif
+	switch (garage->m_eGarageType) {
+	case GARAGE_BOMBSHOP1:
+		switch (Mode) {
+		case 0:
+		case 1:
+		case 2:
+			CHud::SetHelpMessage(TheText.Get("GA_6"), false); // Arm with ~h~~k~~PED_FIREWEAPON~ button~w~. Bomb will go off when engine is started.
+			break;
+		case 3:
+			CHud::SetHelpMessage(TheText.Get("GA_6B"), false); // Arm with ~h~~k~~PED_FIREWEAPON~ button~w~. Bomb will go off when engine is started.
+			break;
+		}
+		break;
+	case GARAGE_BOMBSHOP2:
+		switch (Mode) {
+		case 0:
+		case 1:
+		case 2:
+			CHud::SetHelpMessage(TheText.Get("GA_7"), false); // Park it, prime it by pressing the ~h~~k~~PED_FIREWEAPON~ button~w~ and LEG IT!
+			break;
+		case 3:
+			CHud::SetHelpMessage(TheText.Get("GA_7B"), false); // Park it, prime it by pressing the ~h~~k~~PED_FIREWEAPON~ button~w~ and LEG IT!
+			break;
+		}
+		break;
+	case GARAGE_BOMBSHOP3:
+		CHud::SetHelpMessage(TheText.Get("GA_8"), false); // Use the detonator to activate the bomb.
+		break;
+	default: break;
+	}
+}
+
 void CGarage::UpdateBombShop()
 {
 	switch (m_eGarageState) {
@@ -275,41 +315,7 @@ void CGarage::UpdateBombShop()
 			if (!CGarages::BombsAreFree)
 				CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - BOMB_PRICE);
 			FitBomb(this);
-#ifdef DETECT_PAD_INPUT_SWITCH
-			int16 Mode = CPad::IsAffectedByController ? CPad::GetPad(0)->Mode : 0;
-#else
-			int16 Mode = CPad::GetPad(0)->Mode;
-#endif
-			switch (m_eGarageType) {
-			case GARAGE_BOMBSHOP1:
-				switch (Mode) {
-				case 0:
-				case 1:
-				case 2:
-					CHud::SetHelpMessage(TheText.Get("GA_6"), false); // Arm with ~h~~k~~PED_FIREWEAPON~ button~w~. Bomb will go off when engine is started.
-					break;
-				case 3:
-					CHud::SetHelpMessage(TheText.Get("GA_6B"), false); // Arm with ~h~~k~~PED_FIREWEAPON~ button~w~. Bomb will go off when engine is started.
-					break;
-				}
-				break;
-			case GARAGE_BOMBSHOP2:
-				switch (Mode) {
-				case 0:
-				case 1:
-				case 2:
-					CHud::SetHelpMessage(TheText.Get("GA_7"), false); // Park it, prime it by pressing the ~h~~k~~PED_FIREWEAPON~ button~w~ and LEG IT!
-					break;
-				case 3:
-					CHud::SetHelpMessage(TheText.Get("GA_7B"), false); // Park it, prime it by pressing the ~h~~k~~PED_FIREWEAPON~ button~w~ and LEG IT!
-					break;
-				}
-				break;
-			case GARAGE_BOMBSHOP3:
-				CHud::SetHelpMessage(TheText.Get("GA_8"), false); // Use the detonator to activate the bomb.
-				break;
-			default: break;
-			}
+			ExplainBomb(this);
 			CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
 			FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
 		}
