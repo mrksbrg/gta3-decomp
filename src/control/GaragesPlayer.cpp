@@ -131,6 +131,18 @@ OpenDoorOfShop(CGarage *garage)
 	garage->UpdateDoorsHeight();
 }
 
+static void
+RepairPlayersCar(void)
+{
+	FindPlayerVehicle()->m_fHealth = 1000.0f;
+	((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
+	((CAutomobile*)(FindPlayerVehicle()))->Fix();
+	if (FindPlayerVehicle()->GetUp().z < 0.0f) {
+		FindPlayerVehicle()->GetUp() = -FindPlayerVehicle()->GetUp();
+		FindPlayerVehicle()->GetRight() = -FindPlayerVehicle()->GetRight();
+	}
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -178,13 +190,7 @@ void CGarage::UpdatePaintShop()
 			if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar()) {
 				if (FindPlayerVehicle()->m_fHealth < FREE_RESPRAY_HEALTH_THRESHOLD)
 					bTakeMoney = true;
-				FindPlayerVehicle()->m_fHealth = 1000.0f;
-				((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
-				((CAutomobile*)(FindPlayerVehicle()))->Fix();
-				if (FindPlayerVehicle()->GetUp().z < 0.0f) {
-					FindPlayerVehicle()->GetUp() = -FindPlayerVehicle()->GetUp();
-					FindPlayerVehicle()->GetRight() = -FindPlayerVehicle()->GetRight();
-				}
+				RepairPlayersCar();
 				bChangedColour = false;
 				if (!((CAutomobile*)(FindPlayerVehicle()))->bFixedColour) {
 					bChangedColour = ChangeColourOfPlayersCar(this);
