@@ -769,6 +769,16 @@ FlashLight(uint32 flashTimer, uint32 period, bool &lightOn)
 		lightOn = true;
 }
 
+static void
+FlickerAtRandom(uint16 seed, bool &lightOn, bool &lightFlickering)
+{
+	if(seed > 16)
+		lightOn = true;
+	else{
+		UpdateFlicker(seed*8, lightOn, lightFlickering);
+	}
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -834,19 +844,11 @@ CEntity::ProcessLightsForEntity(void)
 				FlashLight(flashTimer3, 0x800, lightOn);
 			break;
 		case LIGHT_RANDOM_FLICKER:
-			if(m_randomSeed > 16)
-				lightOn = true;
-			else{
-				UpdateFlicker(m_randomSeed*8, lightOn, lightFlickering);
-			}
+			FlickerAtRandom(m_randomSeed, lightOn, lightFlickering);
 			break;
 		case LIGHT_RANDOM_FLICKER_NIGHT:
 			if(IsNight()){
-				if(m_randomSeed > 16)
-					lightOn = true;
-				else{
-					UpdateFlicker(m_randomSeed*8, lightOn, lightFlickering);
-				}
+				FlickerAtRandom(m_randomSeed, lightOn, lightFlickering);
 			}
 			break;
 		case LIGHT_BRIDGE_FLASH1:
