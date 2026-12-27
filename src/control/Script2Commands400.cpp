@@ -265,6 +265,21 @@ int8 CRunningScript::CreateCharAsPassenger()
 	return 0;
 }
 
+int8 CRunningScript::IsCarInAirProper()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+#ifdef FIX_BUGS
+	// don't wanna get stuck in unique stunt jump cam forever
+	bool usj_with_dodo = strcmp(m_abScriptName, "usj") == 0 && pVehicle->GetModelIndex() == MI_DODO;
+	UpdateCompareFlag(pVehicle->m_nCollisionRecords == 0 && !usj_with_dodo);
+#else
+	UpdateCompareFlag(pVehicle->m_nCollisionRecords == 0);
+#endif
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -756,19 +771,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SAVE_VAR_FLOAT:
 	*/
 	case COMMAND_IS_CAR_IN_AIR_PROPER:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-#ifdef FIX_BUGS
-		// don't wanna get stuck in unique stunt jump cam forever
-		bool usj_with_dodo = strcmp(m_abScriptName, "usj") == 0 && pVehicle->GetModelIndex() == MI_DODO;
-		UpdateCompareFlag(pVehicle->m_nCollisionRecords == 0 && !usj_with_dodo);
-#else
-		UpdateCompareFlag(pVehicle->m_nCollisionRecords == 0);
-#endif
-		return 0;
-	}
+		return IsCarInAirProper();
 	default:
 		script_assert(0);
 	}

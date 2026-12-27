@@ -455,6 +455,7 @@ public:
 	int8 DontRemoveObject();
 	int8 ClearCharThreatSearch();
 	int8 CreateCharAsPassenger();
+	int8 IsCarInAirProper();
 	int8 ProcessCommands500To599(int32);
 	int8 SetCharHealth();
 	int8 SetCharObjRunToCoord();
