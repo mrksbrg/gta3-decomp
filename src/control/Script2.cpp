@@ -127,6 +127,24 @@ int8 CRunningScript::IsCarDeadInArea3D()
 	return 0;
 }
 
+int8 CRunningScript::IsCarDeadInArea2D()
+{
+	CollectParameters(&m_nIp, 6);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	float x1 = *(float*)&ScriptParams[1];
+	float y1 = *(float*)&ScriptParams[2];
+	float x2 = *(float*)&ScriptParams[3];
+	float y2 = *(float*)&ScriptParams[4];
+	UpdateCompareFlag(pVehicle->GetStatus() == STATUS_WRECKED &&
+		pVehicle->IsWithinArea(x1, y1, x2, y2));
+	if (ScriptParams[5])
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
+	if (CTheScripts::DbgFlag)
+		CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -169,22 +187,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_SET_CAR_NO_COLLIDE:
 	*/
 	case COMMAND_IS_CAR_DEAD_IN_AREA_2D:
-	{
-		CollectParameters(&m_nIp, 6);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
-		UpdateCompareFlag(pVehicle->GetStatus() == STATUS_WRECKED &&
-			pVehicle->IsWithinArea(x1, y1, x2, y2));
-		if (ScriptParams[5])
-			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
-		return 0;
-	}
+		return IsCarDeadInArea2D();
 	case COMMAND_IS_CAR_DEAD_IN_AREA_3D:
 		return IsCarDeadInArea3D();
 	/* Not implemented.
