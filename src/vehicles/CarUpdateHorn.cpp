@@ -48,21 +48,27 @@ ToggleIceCreamJingle(CAutomobile *car)
 	}
 }
 
+static void
+ProcessHornOfPlayer(CAutomobile *car)
+{
+	if(car->GetModelIndex() == MI_MRWHOOP){
+		ToggleIceCreamJingle(car);
+	}else if(car->UsesSiren(car->GetModelIndex())){
+		ProcessHornWithSiren(car);
+	}else if(car->GetModelIndex() != MI_YARDIE && !CVehicle::bCheat3){
+		if(Pads[0].GetHorn())
+			car->m_nCarHornTimer = 1;
+		else
+			car->m_nCarHornTimer = 0;
+	}
+}
+
 void
 ProcessHorn(CAutomobile *car)
 {
 	if(car->GetStatus() != STATUS_PLAYER){
 		car->ReduceHornCounter();
 	}else{
-		if(car->GetModelIndex() == MI_MRWHOOP){
-			ToggleIceCreamJingle(car);
-		}else if(car->UsesSiren(car->GetModelIndex())){
-			ProcessHornWithSiren(car);
-		}else if(car->GetModelIndex() != MI_YARDIE && !CVehicle::bCheat3){
-			if(Pads[0].GetHorn())
-				car->m_nCarHornTimer = 1;
-			else
-				car->m_nCarHornTimer = 0;
-		}
+		ProcessHornOfPlayer(car);
 	}
 }
