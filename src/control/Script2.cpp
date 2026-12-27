@@ -212,6 +212,18 @@ int8 CRunningScript::SetCharHeading()
 	return 0;
 }
 
+int8 CRunningScript::SetPlayerHeading()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	if (pPed->bInVehicle){
+		// Is script_assertion required?
+		return 0;
+	}
+	TurnPedToHeading(pPed);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -507,16 +519,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_PLAYER_HEADING:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		if (pPed->bInVehicle){
-			// Is script_assertion required?
-			return 0;
-		}
-		TurnPedToHeading(pPed);
-		return 0;
-	}
+		return SetPlayerHeading();
 	case COMMAND_GET_CHAR_HEADING:
 	{
 		CollectParameters(&m_nIp, 1);
