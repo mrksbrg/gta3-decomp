@@ -532,6 +532,17 @@ ChooseWeaponForChase(CCopPed *cop, int wantedLevel)
 
 }
 
+static void
+SendFarthestCopAway(CCopPed *cop, CCopPed *copFarthestToTarget, float copFarthestToTargetDist, bool tooMany)
+{
+	if (copFarthestToTarget && tooMany) {
+		if (copFarthestToTarget == cop && cop->m_fDistanceToTarget > 10.0f) {
+			cop->ClearPursuit();
+		} else if(copFarthestToTargetDist > 10.0f)
+			copFarthestToTarget->ClearPursuit();
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -570,12 +581,7 @@ CCopPed::CopAI(void)
 				}
 
 				if (m_bIsInPursuit) {
-					if (copFarthestToTarget && oldCopNum > maxCops) {
-						if (copFarthestToTarget == this && m_fDistanceToTarget > 10.0f) {
-							ClearPursuit();
-						} else if(copFarthestToTargetDist > 10.0f)
-							copFarthestToTarget->ClearPursuit();
-					}
+					SendFarthestCopAway(this, copFarthestToTarget, copFarthestToTargetDist, oldCopNum > maxCops);
 				} else {
 					if (oldCopNum < maxCops) {
 						SetPursuit(true);
