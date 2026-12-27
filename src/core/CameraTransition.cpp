@@ -324,6 +324,15 @@ NoteSwitchFromFixedCam(CCamera *camera, bool &switchFromFixed)
 }
 #endif
 
+static void
+NoteEndOfSyphonOrFight(CCamera *camera, int16 newMode, bool &switchSyphonMode, bool &switchFromFight)
+{
+	if(IsSyphonTurningAround(camera, newMode))
+		switchSyphonMode = true;
+	if(IsFightOver(camera, newMode))
+		switchFromFight = true;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -337,10 +346,7 @@ CCamera::StartTransition(int16 newMode)
 	NoteSwitchFromFollowCam(this, newMode, switchPedToCar);
 #endif
 
-	if(IsSyphonTurningAround(this, newMode))
-		switchSyphonMode = true;
-	if(IsFightOver(this, newMode))
-		switchFromFight = true;
+	NoteEndOfSyphonOrFight(this, newMode, switchSyphonMode, switchFromFight);
 #ifndef PS2_CAM_TRANSITION
 	NoteSwitchFromFixedCam(this, switchFromFixed);
 #endif
