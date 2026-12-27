@@ -466,6 +466,16 @@ int8 CRunningScript::DeleteChar()
 	return 0;
 }
 
+int8 CRunningScript::IsPointOnScreen()
+{
+	CollectParameters(&m_nIp, 4);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	if (pos.z <= -100)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	UpdateCompareFlag(TheCamera.IsSphereVisible(pos, *(float*)&ScriptParams[3]));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -931,14 +941,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	case COMMAND_IS_POINT_ON_SCREEN:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= -100)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		UpdateCompareFlag(TheCamera.IsSphereVisible(pos, *(float*)&ScriptParams[3]));
-		return 0;
-	}
+		return IsPointOnScreen();
 	case COMMAND_DEBUG_ON:
 		CTheScripts::DbgFlag = true;
 		return 0;
