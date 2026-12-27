@@ -216,8 +216,17 @@ MixShadowVertices(CVector *List, CVector *Texture, const ShadowMix &mix)
 	List[mix.out].y    = mix.Compl*List[mix.in-1].y    + mix.Scale*List[mix.in].y;
 }
 
+struct ShadowLook
+{
+	int16 nIntensity;
+	uint8 nRed;
+	uint8 nGreen;
+	uint8 nBlue;
+	float fScale;
+};
+
 static void
-AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fScale)
+AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, const ShadowLook &look)
 {
 	RwImVertexIndex *pIndexes;
 	RwIm3DVertex *pVerts;
@@ -232,9 +241,9 @@ AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, int16 nI
 	{
 		int32 in = j + 10;
 
-		RwIm3DVertexSetRGBA(&pVerts[j], nRed, nGreen, nBlue, nIntensity);
-		RwIm3DVertexSetU   (&pVerts[j], Texture[in].x*fScale);
-		RwIm3DVertexSetV   (&pVerts[j], Texture[in].y*fScale);
+		RwIm3DVertexSetRGBA(&pVerts[j], look.nRed, look.nGreen, look.nBlue, look.nIntensity);
+		RwIm3DVertexSetU   (&pVerts[j], Texture[in].x*look.fScale);
+		RwIm3DVertexSetV   (&pVerts[j], Texture[in].y*look.fScale);
 		RwIm3DVertexSetPos (&pVerts[j], List[in].x, List[in].y, List[in].z + 0.03f);
 	}
 
@@ -502,7 +511,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		}
 		else
 		{
-			AddShadowPolyToBuffer(numVerts3, List, Texture, nIntensity, nRed, nGreen, nBlue, fScale);
+			AddShadowPolyToBuffer(numVerts3, List, Texture, { nIntensity, nRed, nGreen, nBlue, fScale });
 		}
 	}
 }
