@@ -833,6 +833,32 @@ GetPickupColour(CEntity *entity)
 }
 
 void
+CPickups::AddPickupMessage(CObject *object, const CVector &pos, int16 colorId)
+{
+	float dist = Distance2D(pos, TheCamera.GetPosition());
+	const float MAXDIST = 12.0f;
+
+	if (dist < MAXDIST && NumMessages < NUMPICKUPMESSAGES) {
+		RwV3d vecOut;
+		float fDistX, fDistY;
+		if (CSprite::CalcScreenCoors(object->GetPosition() + CVector(0.0f, 0.0f, 0.7f), &vecOut, &fDistX, &fDistY, true)) {
+			aMessages[NumMessages].m_pos.x = vecOut.x;
+			aMessages[NumMessages].m_pos.y = vecOut.y;
+			aMessages[NumMessages].m_dist.x = fDistX;
+			aMessages[NumMessages].m_dist.y = fDistY;
+			aMessages[NumMessages].m_weaponType = WeaponForModel(object->GetModelIndex());
+			aMessages[NumMessages].m_color.red = aWeaponReds[colorId];
+			aMessages[NumMessages].m_color.green = aWeaponGreens[colorId];
+			aMessages[NumMessages].m_color.blue = aWeaponBlues[colorId];
+			aMessages[NumMessages].m_color.alpha = (1.0f - dist / MAXDIST) * 128.0f;
+			aMessages[NumMessages].m_bOutOfStock = object->bOutOfStock;
+			aMessages[NumMessages].m_quantity = object->m_nBonusValue;
+			NumMessages++;
+		}
+	}
+}
+
+void
 CPickups::DoPickUpEffects(CEntity *entity)
 {
 	if (entity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
@@ -864,27 +890,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 
 		CObject *object = (CObject*)entity;
 		if (HasMessageOrBonus(object)) {
-			float dist = Distance2D(pos, TheCamera.GetPosition());
-			const float MAXDIST = 12.0f;
-
-			if (dist < MAXDIST && NumMessages < NUMPICKUPMESSAGES) {
-				RwV3d vecOut;
-				float fDistX, fDistY;
-				if (CSprite::CalcScreenCoors(entity->GetPosition() + CVector(0.0f, 0.0f, 0.7f), &vecOut, &fDistX, &fDistY, true)) {
-					aMessages[NumMessages].m_pos.x = vecOut.x;
-					aMessages[NumMessages].m_pos.y = vecOut.y;
-					aMessages[NumMessages].m_dist.x = fDistX;
-					aMessages[NumMessages].m_dist.y = fDistY;
-					aMessages[NumMessages].m_weaponType = WeaponForModel(entity->GetModelIndex());
-					aMessages[NumMessages].m_color.red = aWeaponReds[colorId];
-					aMessages[NumMessages].m_color.green = aWeaponGreens[colorId];
-					aMessages[NumMessages].m_color.blue = aWeaponBlues[colorId];
-					aMessages[NumMessages].m_color.alpha = (1.0f - dist / MAXDIST) * 128.0f;
-					aMessages[NumMessages].m_bOutOfStock = object->bOutOfStock;
-					aMessages[NumMessages].m_quantity = object->m_nBonusValue;
-					NumMessages++;
-				}
-			}
+			AddPickupMessage(object, pos, colorId);
 		}
 
 		float angle = (float)(CTimer::GetTimeInMilliseconds() & 0x7FF) * DEGTORAD(360.0f / 0x800);

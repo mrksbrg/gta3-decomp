@@ -73,6 +73,7 @@ class CPickups
 	static int16 CollectedPickUpIndex;
 	static int16 NumMessages;
 	static tPickupMessage aMessages[NUMPICKUPMESSAGES];
+	static void AddPickupMessage(CObject *object, const CVector &pos, int16 colorId);
 public:
 	static void Init();
 	static void Update();
