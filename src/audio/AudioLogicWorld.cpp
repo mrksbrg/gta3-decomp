@@ -672,6 +672,48 @@ cAudioManager::QueueGarageDoorSound(uint32 i, uint8 j, uint8 &iSound)
 }
 
 void
+cAudioManager::QueueMovingGarageSound(uint32 i, uint8 &iSound)
+{
+	if (m_sQueueSample.m_nVolume > 0) {
+		if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
+			if (CGarages::aGarages[i].m_eGarageState == GS_AFTERDROPOFF) {
+				if (m_FrameCounter & 1) {
+					SetCrushedCarSample(this, iSound);
+				} else
+					return; // premature exit to go straight to the for loop
+			} else {
+				m_sQueueSample.m_nSampleIndex = SFX_FISHING_BOAT_IDLE;
+				m_sQueueSample.m_nFrequency = 6543;
+
+				m_sQueueSample.m_nCounter = i;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_nFramesToPlay = 3;
+				m_sQueueSample.m_bStatic = FALSE;
+			}
+		} else {
+			m_sQueueSample.m_nSampleIndex = SFX_GARAGE_DOOR_LOOP;
+			m_sQueueSample.m_nFrequency = 13961;
+
+			m_sQueueSample.m_nCounter = i;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_nFramesToPlay = 3;
+			m_sQueueSample.m_bStatic = FALSE;
+		}
+
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 3;
+		SET_EMITTING_VOLUME(GARAGES_VOLUME);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_MaxDistance = GARAGES_MAX_DIST;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
+}
+
+void
 cAudioManager::ProcessGarages()
 {
 	CEntity *entity;
@@ -700,46 +742,9 @@ cAudioManager::ProcessGarages()
 			if (IsGarageMoving(state)) {
 				CalculateDistance(distCalculated, distSquared);
 				m_sQueueSample.m_nVolume = ComputeVolume(GARAGES_VOLUME, GARAGES_MAX_DIST, m_sQueueSample.m_fDistance);
-				if (m_sQueueSample.m_nVolume > 0) {
-					if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
-						if (CGarages::aGarages[i].m_eGarageState == GS_AFTERDROPOFF) {
-							if (m_FrameCounter & 1) {
-								SetCrushedCarSample(this, iSound);
-							} else
-								goto CheckGarageEvents; // premature exit to go straight to the for loop
-						} else {
-							m_sQueueSample.m_nSampleIndex = SFX_FISHING_BOAT_IDLE;
-							m_sQueueSample.m_nFrequency = 6543;
-
-							m_sQueueSample.m_nCounter = i;
-							m_sQueueSample.m_nLoopCount = 0;
-							m_sQueueSample.m_nFramesToPlay = 3;
-							m_sQueueSample.m_bStatic = FALSE;
-						}
-					} else {
-						m_sQueueSample.m_nSampleIndex = SFX_GARAGE_DOOR_LOOP;
-						m_sQueueSample.m_nFrequency = 13961;
-
-						m_sQueueSample.m_nCounter = i;
-						m_sQueueSample.m_nLoopCount = 0;
-						m_sQueueSample.m_nFramesToPlay = 3;
-						m_sQueueSample.m_bStatic = FALSE;
-					}
-
-					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-					m_sQueueSample.m_bIs2D = FALSE;
-					m_sQueueSample.m_nPriority = 3;
-					SET_EMITTING_VOLUME(GARAGES_VOLUME);
-					SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-					m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-					m_sQueueSample.m_MaxDistance = GARAGES_MAX_DIST;
-					m_sQueueSample.m_bReverb = TRUE;
-					SET_SOUND_REFLECTION(FALSE);
-					AddSampleToRequestedQueue();
-				}
+				QueueMovingGarageSound(i, iSound);
 			}
 		}
-CheckGarageEvents:
 		for (j = 0; j < m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents; j++) {
 			switch (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[j]) {
 			case SOUND_GARAGE_DOOR_CLOSED:
