@@ -188,6 +188,16 @@ CanOfficersGetOut(CVehicle *pVehicle)
 		(FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() < 10.0f;
 }
 
+static void
+StopAndLetOfficersOut(CVehicle *pVehicle)
+{
+	CCarAI::TellOccupantsToLeaveCar(pVehicle);
+	pVehicle->AutoPilot.m_nCruiseSpeed = 0;
+	pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+	if (FindPlayerPed()->m_pWanted->GetWantedLevel() <= 1)
+		pVehicle->m_bSirenOrAlarm = false;
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -226,11 +236,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 				CountTimeBlocked(pVehicle);
 				if (IsPlayerNotDrivingOn(pVehicle)) {
 					if (CanOfficersGetOut(pVehicle)) {
-						TellOccupantsToLeaveCar(pVehicle);
-						pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-						pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-						if (FindPlayerPed()->m_pWanted->GetWantedLevel() <= 1)
-							pVehicle->m_bSirenOrAlarm = false;
+						StopAndLetOfficersOut(pVehicle);
 					}
 				}
 			}
@@ -262,11 +268,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 				CountTimeBlocked(pVehicle);
 				if (IsPlayerNotDrivingOn(pVehicle)) {
 					if (CanOfficersGetOut(pVehicle)) {
-						TellOccupantsToLeaveCar(pVehicle);
-						pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-						pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-						if (FindPlayerPed()->m_pWanted->GetWantedLevel() <= 1)
-							pVehicle->m_bSirenOrAlarm = false;
+						StopAndLetOfficersOut(pVehicle);
 					}
 				}
 			}else if (!CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true)) {
@@ -404,11 +406,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 					pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
 				}else if (pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE){
 					pVehicle->SetStatus(STATUS_PHYSICS);
-					TellOccupantsToLeaveCar(pVehicle);
-					pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-					pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-					if (FindPlayerPed()->m_pWanted->GetWantedLevel() <= 1)
-						pVehicle->m_bSirenOrAlarm = false;
+					StopAndLetOfficersOut(pVehicle);
 				}
 			}
 			break;
