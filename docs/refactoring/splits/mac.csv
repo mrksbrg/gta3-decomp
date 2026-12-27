@@ -307,7 +307,6 @@ src/control/Script5LocateJudgeChar.cpp,src/control/Script5LocateJudge.cpp,934a87
 src/control/ScriptPlayerInArea3D.cpp,src/control/ScriptCommands0Long.cpp,4a0419e9a8
 src/control/ScriptCreateChar.cpp,src/control/ScriptCommands100Long.cpp,e5c905852f
 src/core/CamHeightRoad.cpp,src/core/CamHeightHelpers.cpp,61d0f23c29
-src/core/ControllerButtonsUp.cpp,src/core/ControllerButtons.cpp,e161a5dfa6
 src/core/WantedCrimeQueue.cpp,src/core/WantedCrimes.cpp,05e6a61d83
 src/math/MatrixSetRotationOnly.cpp,src/math/MatrixSetRotation.cpp,34fcd82e28
 src/renderer/FluffDigitalClockInit.cpp,src/renderer/FluffDigitalClock.cpp,e33202df1f
