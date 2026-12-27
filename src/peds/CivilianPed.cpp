@@ -63,6 +63,23 @@ FleeOrReport(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
 }
 
 static void
+ReactToFarExplosion(CCivilianPed *civilian, const CVector2D &eventDistVec)
+{
+	if (civilian->bGonnaInvestigateEvent) {
+		if (civilian->CharCreatedBy != MISSION_CHAR && !civilian->IsGangMember())
+			civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, 6.0f, 30000, 0.0f);
+
+	} else {
+		float eventHeading = CGeneral::GetRadianAngleBetweenPoints(eventDistVec.x, eventDistVec.y, 0.0f, 0.0f);
+		eventHeading = CGeneral::LimitRadianAngle(eventHeading);
+		if (eventHeading < 0.0f)
+			eventHeading = eventHeading + TWOPI;
+
+		civilian->SetWanderPath(eventHeading / 8.0f);
+	}
+}
+
+static void
 ReactToExplosion(CCivilianPed *civilian)
 {
 	CVector2D eventDistVec = civilian->m_eventOrThreat - civilian->GetPosition();
@@ -76,18 +93,7 @@ ReactToExplosion(CCivilianPed *civilian)
 		civilian->SetLookFlag(angleToFace, true);
 		civilian->SetLookTimer(500);
 	} else if (eventDistSqr < sq(40.0f)) {
-		if (civilian->bGonnaInvestigateEvent) {
-			if (civilian->CharCreatedBy != MISSION_CHAR && !civilian->IsGangMember())
-				civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, 6.0f, 30000, 0.0f);
-
-		} else {
-			float eventHeading = CGeneral::GetRadianAngleBetweenPoints(eventDistVec.x, eventDistVec.y, 0.0f, 0.0f);
-			eventHeading = CGeneral::LimitRadianAngle(eventHeading);
-			if (eventHeading < 0.0f)
-				eventHeading = eventHeading + TWOPI;
-
-			civilian->SetWanderPath(eventHeading / 8.0f);
-		}
+		ReactToFarExplosion(civilian, eventDistVec);
 	}
 }
 
