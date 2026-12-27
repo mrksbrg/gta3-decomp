@@ -120,6 +120,17 @@ CallOffChaseAround(CGarage *garage)
 		garage->m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
 }
 
+static void
+OpenDoorOfShop(CGarage *garage)
+{
+	garage->m_fDoorPos = Min(garage->m_fDoorHeight, garage->m_fDoorPos + (garage->m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+	if (garage->m_fDoorPos == garage->m_fDoorHeight) {
+		garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
+		DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
+	}
+	garage->UpdateDoorsHeight();
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -196,12 +207,7 @@ void CGarage::UpdatePaintShop()
 		CallOffChaseAround(this);
 		break;
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENEDCONTAINSCAR;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		OpenDoorOfShop(this);
 		break;
 	case GS_OPENEDCONTAINSCAR:
 		if (IsPlayerOutsideGarage())
@@ -325,12 +331,7 @@ void CGarage::UpdateBombShop()
 		}
 		break;
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENEDCONTAINSCAR;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		OpenDoorOfShop(this);
 		break;
 	case GS_OPENEDCONTAINSCAR:
 		if (IsPlayerOutsideGarage())
