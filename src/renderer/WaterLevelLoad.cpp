@@ -119,6 +119,39 @@ RemoveTilesUnderLand(int8 (*aWaterFineBlockList)[MAX_SMALL_SECTORS], const float
 }
 #endif
 
+#ifndef MASTER
+static void
+FindLargeTiles(int8 (*aWaterBlockList)[MAX_LARGE_SECTORS], int8 (*aWaterFineBlockList)[MAX_SMALL_SECTORS])
+{
+	for (int32 x = 0; x < MAX_LARGE_SECTORS; x++)
+	{
+		for (int32 y = 0; y < MAX_LARGE_SECTORS; y++)
+		{
+			if (aWaterFineBlockList[x * 2][y * 2] >= 0)
+			{
+				aWaterBlockList[x][y] = aWaterFineBlockList[x * 2][y * 2];
+			}
+			else if (aWaterFineBlockList[x * 2 + 1][y * 2] >= 0)
+			{
+				aWaterBlockList[x][y] = aWaterFineBlockList[x * 2 + 1][y * 2];
+			}
+			else if (aWaterFineBlockList[x * 2][y * 2 + 1] >= 0)
+			{
+				aWaterBlockList[x][y] = aWaterFineBlockList[x * 2][y * 2 + 1];
+			}
+			else if (aWaterFineBlockList[x * 2 + 1][y * 2 + 1] >= 0)
+			{
+				aWaterBlockList[x][y] = aWaterFineBlockList[x * 2 + 1][y * 2 + 1];
+			}
+			else
+			{
+				aWaterBlockList[x][y] = NO_WATER;
+			}
+		}
+	}
+}
+#endif
+
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -198,32 +231,7 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 		RemoveIsolatedWater();
 
 		// calculate coarse tiles from fine tiles
-		for (int32 x = 0; x < MAX_LARGE_SECTORS; x++)
-		{
-			for (int32 y = 0; y < MAX_LARGE_SECTORS; y++)
-			{
-				if (aWaterFineBlockList[x * 2][y * 2] >= 0)
-				{
-					aWaterBlockList[x][y] = aWaterFineBlockList[x * 2][y * 2];
-				}
-				else if (aWaterFineBlockList[x * 2 + 1][y * 2] >= 0)
-				{
-					aWaterBlockList[x][y] = aWaterFineBlockList[x * 2 + 1][y * 2];
-				}
-				else if (aWaterFineBlockList[x * 2][y * 2 + 1] >= 0)
-				{
-					aWaterBlockList[x][y] = aWaterFineBlockList[x * 2][y * 2 + 1];
-				}
-				else if (aWaterFineBlockList[x * 2 + 1][y * 2 + 1] >= 0)
-				{
-					aWaterBlockList[x][y] = aWaterFineBlockList[x * 2 + 1][y * 2 + 1];
-				}
-				else
-				{
-					aWaterBlockList[x][y] = NO_WATER;
-				}
-			}
-		}
+		FindLargeTiles(aWaterBlockList, aWaterFineBlockList);
 
 		hFile = CFileMgr::OpenFileForWriting("data\\waterpro.dat");
 
