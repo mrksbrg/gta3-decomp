@@ -286,6 +286,14 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 	}
 }
 
+static void
+MarkTransitionStarted(CCamera *camera)
+{
+	camera->m_uiTransitionState = 1;
+	camera->m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
+	camera->m_uiTransitionJUSTStarted = 1;
+}
+
 #ifndef PS2_CAM_TRANSITION
 static void
 PassTransitionToCam(CCamera *camera, int16 newMode)
@@ -296,9 +304,7 @@ PassTransitionToCam(CCamera *camera, int16 newMode)
 	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeUpOffSet = camera->m_vecFixedModeUpOffSet;
 	camera->Cams[camera->ActiveCam].Mode = newMode;	// already done above
 	camera->Cams[camera->ActiveCam].CamTargetEntity = camera->pTargetEntity;
-	camera->m_uiTransitionState = 1;	// these three already done above
-	camera->m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
-	camera->m_uiTransitionJUSTStarted = 1;
+	MarkTransitionStarted(camera);	// already done above
 	camera->m_fStartingFOVForInterPol = camera->Cams[camera->ActiveCam].FOV;
 	camera->m_cvecSourceSpeedAtStartInter = camera->Cams[camera->ActiveCam].m_cvecSourceSpeedOverOneFrame;
 	camera->m_cvecTargetSpeedAtStartInter = camera->Cams[camera->ActiveCam].m_cvecTargetSpeedOverOneFrame;
@@ -376,9 +382,7 @@ CCamera::StartTransition(int16 newMode)
 	else
 		m_uiTransitionDuration = 1350;
 #endif
-	m_uiTransitionState = 1;
-	m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
-	m_uiTransitionJUSTStarted = 1;
+	MarkTransitionStarted(this);
 #ifndef PS2_CAM_TRANSITION
 	SetStartOfInterpolation(this);
 	PassTransitionToCam(this, newMode);

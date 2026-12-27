@@ -3646,3 +3646,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,BumpAndRub,src/entities/PhysicalSimpleCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,D,RenderCorona,src/renderer/CoronaRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,D,CRegisteredCorona::Update,src/renderer/Coronas.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
