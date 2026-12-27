@@ -38,12 +38,18 @@ IsNotDriven(CAutomobile *car)
 	return car->GetStatus() != STATUS_PLAYER && car->GetStatus() != STATUS_PLAYER_REMOTE && car->GetStatus() != STATUS_PHYSICS;
 }
 
+static void
+SlowDownRotor(CAutomobile *car)
+{
+	if(car->GetModelIndex() == MI_MIAMI_RCRAIDER || car->GetModelIndex() == MI_MIAMI_SPARROW)
+		car->m_aWheelSpeed[0] = Max(car->m_aWheelSpeed[0]-0.0005f, 0.0f);
+}
+
 void
 ControlFlying(CAutomobile *car)
 {
 	if(IsNotDriven(car)){
-		if(car->GetModelIndex() == MI_MIAMI_RCRAIDER || car->GetModelIndex() == MI_MIAMI_SPARROW)
-			car->m_aWheelSpeed[0] = Max(car->m_aWheelSpeed[0]-0.0005f, 0.0f);
+		SlowDownRotor(car);
 	}else if(IsFlyingDodo(car)){
 #ifdef ALT_DODO_CHEAT
 		if (car->bAltDodoCheat)
