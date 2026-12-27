@@ -211,6 +211,28 @@ ActivateCraneOfScript(void)
 		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
 }
 
+static void
+SeatMissionPassenger(CPed* pPed, CVehicle* pVehicle)
+{
+	pPed->CharCreatedBy = MISSION_CHAR;
+	pPed->bRespondsToThreats = false;
+	pPed->bAllowMedicsToReviveMe = false;
+	pPed->SetPosition(pVehicle->GetPosition());
+	pPed->SetOrientation(0.0f, 0.0f, 0.0f);
+	pPed->SetPedState(PED_DRIVING);
+	CPopulation::ms_nTotalMissionPeds++;
+	if (ScriptParams[3] >= 0)
+		pVehicle->AddPassenger(pPed, ScriptParams[3]);
+	else
+		pVehicle->AddPassenger(pPed);
+	pPed->m_pMyVehicle = pVehicle;
+	pPed->m_pMyVehicle->RegisterReference((CEntity**)&pPed->m_pMyVehicle);
+	pPed->bInVehicle = true;
+	pPed->SetPedState(PED_DRIVING);
+	pVehicle->SetStatus(STATUS_PHYSICS);
+	pPed->bUsesCollision = false;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -449,23 +471,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		script_assert(pVehicle);
 		ChooseKindOfServicePed();
 		CPed* pPed = CreatePedOfType();
-		pPed->CharCreatedBy = MISSION_CHAR;
-		pPed->bRespondsToThreats = false;
-		pPed->bAllowMedicsToReviveMe = false;
-		pPed->SetPosition(pVehicle->GetPosition());
-		pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-		pPed->SetPedState(PED_DRIVING);
-		CPopulation::ms_nTotalMissionPeds++;
-		if (ScriptParams[3] >= 0)
-			pVehicle->AddPassenger(pPed, ScriptParams[3]);
-		else
-			pVehicle->AddPassenger(pPed);
-		pPed->m_pMyVehicle = pVehicle;
-		pPed->m_pMyVehicle->RegisterReference((CEntity**)&pPed->m_pMyVehicle);
-		pPed->bInVehicle = true;
-		pPed->SetPedState(PED_DRIVING);
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		pPed->bUsesCollision = false;
+		SeatMissionPassenger(pPed, pVehicle);
 #ifdef FIX_BUGS
 		AnimationId anim = pVehicle->GetDriverAnim();
 #else
