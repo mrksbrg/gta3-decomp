@@ -205,6 +205,13 @@ CanDriveStraightAtPlayer(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_bIgnorePathfinding;
 }
 
+static bool
+IsStillNearPlayer(CVehicle *pVehicle)
+{
+	return CCarAI::FindSwitchDistanceFar(pVehicle) >= (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() ||
+		pVehicle->AutoPilot.m_bIgnorePathfinding;
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -234,8 +241,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			}
 			break;
 		case MISSION_RAMPLAYER_CLOSE:
-			if (FindSwitchDistanceFar(pVehicle) >= (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() ||
-				pVehicle->AutoPilot.m_bIgnorePathfinding) {
+			if (IsStillNearPlayer(pVehicle)) {
 				if (FindPlayerVehicle()) {
 					BackOffFromPlayer(pVehicle);
 				}
@@ -268,8 +274,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			}
 			break;
 		case MISSION_BLOCKPLAYER_CLOSE:
-			if (FindSwitchDistanceFar(pVehicle) >= (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude2D() ||
-				pVehicle->AutoPilot.m_bIgnorePathfinding) {
+			if (IsStillNearPlayer(pVehicle)) {
 				CountTimeBlocked(pVehicle);
 				if (IsPlayerNotDrivingOn(pVehicle)) {
 					if (CanOfficersGetOut(pVehicle)) {
