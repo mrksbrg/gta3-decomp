@@ -806,3 +806,4 @@ lap2-804,src/audio/MusicManager.cpp,smell both ways to read the clock replace ze
 lap2-805,src/peds/CivilianPed.cpp,smell a few functions decide everything that a civilian does,2026-12-28 00:34,1b053dd9db,5.58,13,2026-12-28 00:38,d891cc330a,6.64,kept,6.2
 lap2-806,src/core/main.cpp,"smell the frame, the fade and the debug text are long functions",2026-12-28 00:39,4ee9a81a26,7.49,8,2026-12-28 00:51,de3a789480,7.49,undone,8.1
 lap2-807,src/weapons/BulletInfo.cpp,smell one function does everything for every bullet,2026-12-28 00:51,7164dd6181,9.53,1,2026-12-28 00:54,feef7605bc,9.53,undone,9.8
+lap2-808,src/core/CamHeight.cpp,smell one function decides everything about the height of the camera,2026-12-28 00:55,90ce8fa435,7.14,,,,,open,7.95
