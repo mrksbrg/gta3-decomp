@@ -158,6 +158,16 @@ PlayGetOutOfCar(void)
 		++CSceneEdit::m_nCurrentMovieCommand;
 }
 
+static void
+PlayKill(void)
+{
+	CSceneEdit::m_nActor = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nActorId;
+	CSceneEdit::m_nActor2 = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nActor2Id;
+	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, CSceneEdit::pActors[CSceneEdit::m_nActor2]);
+	if (CSceneEdit::pActors[CSceneEdit::m_nActor2]->GetPedState() == PED_DEAD)
+		++CSceneEdit::m_nCurrentMovieCommand;
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -207,11 +217,7 @@ void CSceneEdit::PlayBack(void)
 		PlayGetOutOfCar();
 		break;
 	case MOVIE_KILL:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		m_nActor2 = Movie[m_nCurrentMovieCommand].m_nActor2Id;
-		pActors[m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pActors[m_nActor2]);
-		if (pActors[m_nActor2]->GetPedState() == PED_DEAD)
-			++m_nCurrentMovieCommand;
+		PlayKill();
 		break;
 	case MOVIE_FLEE:
 		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
