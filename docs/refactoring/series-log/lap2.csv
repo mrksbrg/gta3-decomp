@@ -757,4 +757,4 @@ lap2-755,src/control/GaragesCars.cpp,smell the tests of the car garages are long
 lap2-756,src/control/GaragesCars.cpp,smell the garages for cars hold nested tests,2026-12-27 06:06,86d2c9764a,8.1,4,2026-12-27 06:07,ab65601160,9.68,kept
 lap2-757,src/control/GaragesMission.cpp,smell the garages of missions hold nested tests,2026-12-27 06:08,158b7044e7,7.6,2,2026-12-27 06:08,0beb8a184c,8.15,kept
 lap2-758,src/control/GaragesPlayer.cpp,smell the two shops still hold small blocks and tests in their switch,2026-12-27 06:09,9d8e74be11,8.42,4,2026-12-27 06:10,a922c0646f,9.47,kept
-lap2-759,src/control/GaragesPlayer.cpp,smell the two shops still hold blocks in their switch,2026-12-27 06:28,7d6ff2f889,9.47,,,,,open
+lap2-759,src/control/GaragesPlayer.cpp,smell the two shops still hold blocks in their switch,2026-12-27 06:28,7d6ff2f889,9.47,3,2026-12-27 06:31,c09e6b0a7d,10.0,kept
