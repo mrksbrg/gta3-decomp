@@ -59,6 +59,14 @@ IsGettingInOrOutOfCar(CPed *ped)
 }
 
 static void
+StandStillForTaxi(CPed *ped)
+{
+	ped->m_nWaitTimer = 0;
+	ped->SetIdle();
+	ped->SetMoveState(PEDMOVE_STILL);
+}
+
+static void
 PrepareForObjective(CPed *ped, eObjective newObj)
 {
 	switch (newObj) {
@@ -66,9 +74,7 @@ PrepareForObjective(CPed *ped, eObjective newObj)
 			ped->m_prevObjective = OBJECTIVE_NONE;
 			break;
 		case OBJECTIVE_HAIL_TAXI:
-			ped->m_nWaitTimer = 0;
-			ped->SetIdle();
-			ped->SetMoveState(PEDMOVE_STILL);
+			StandStillForTaxi(ped);
 			break;
 		default:
 			break;
