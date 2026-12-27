@@ -302,15 +302,8 @@ GetFixedWeapon(int32 weaponType)
 }
 
 void
-CDarkel::ResetOnPlayerDeath()
+CDarkel::ReturnInterruptedWeapon()
 {
-	if (Status != KILLFRENZY_ONGOING)
-		return;
-
-	CPopulation::m_AllRandomPedsThisType = -1;
-	Status = KILLFRENZY_FAILED;
-	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-
 	eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
 
 	CPlayerPed *player = FindPlayerPed();
@@ -324,6 +317,19 @@ CDarkel::ResetOnPlayerDeath()
 		player->m_currentWeapon = player->m_nSelectedWepSlot;
 		player->MakeChangesForNewWeapon(player->m_currentWeapon);
 	}
+}
+
+void
+CDarkel::ResetOnPlayerDeath()
+{
+	if (Status != KILLFRENZY_ONGOING)
+		return;
+
+	CPopulation::m_AllRandomPedsThisType = -1;
+	Status = KILLFRENZY_FAILED;
+	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+
+	ReturnInterruptedWeapon();
 }
 
 void
@@ -408,19 +414,7 @@ CDarkel::Update()
 		Status = KILLFRENZY_FAILED;
 		TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
-		eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
-
-		CPlayerPed *player = FindPlayerPed();
-		if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
-			player->m_nSelectedWepSlot = InterruptedWeapon;
-			player->GetWeapon(player->GetWeaponSlot(fixedWeapon)).m_nAmmoTotal = CDarkel::AmmoInterruptedWeapon;
-		}
-
-		if (FindPlayerVehicle()) {
-			player->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->m_nModelId);
-			player->m_currentWeapon = player->m_nSelectedWepSlot;
-			player->MakeChangesForNewWeapon(player->m_currentWeapon);
-		}
+		ReturnInterruptedWeapon();
 
 		if (bStandardSoundAndMessages)
 			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_FAILED, 0);
@@ -437,19 +431,7 @@ CDarkel::Update()
 
 		FindPlayerPed()->m_pWanted->SetWantedLevel(0);
 
-		eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
-
-		CPlayerPed* player = FindPlayerPed();
-		if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
-			player->m_nSelectedWepSlot = InterruptedWeapon;
-			player->GetWeapon(player->GetWeaponSlot(fixedWeapon)).m_nAmmoTotal = CDarkel::AmmoInterruptedWeapon;
-		}
-
-		if (FindPlayerVehicle()) {
-			player->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->m_nModelId);
-			player->m_currentWeapon = player->m_nSelectedWepSlot;
-			player->MakeChangesForNewWeapon(player->m_currentWeapon);
-		}
+		ReturnInterruptedWeapon();
 
 		if (bStandardSoundAndMessages)
 			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_PASSED, 0);

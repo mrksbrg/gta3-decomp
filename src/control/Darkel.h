@@ -35,6 +35,7 @@ private:
 	static int32 ModelToKill3;
 	static int32 ModelToKill4;
 	static wchar *pStartMessage;
+	static void ReturnInterruptedWeapon();
 
 public:
 	static uint8 CalcFade(uint32 time, uint32 min, uint32 max);
