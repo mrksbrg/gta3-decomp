@@ -508,6 +508,29 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 	}
 }
 
+#ifndef PS2_CAM_TRANSITION
+static void
+PassTransitionToCam(CCamera *camera, int16 newMode)
+{
+	camera->Cams[camera->ActiveCam].m_bCamLookingAtVector = camera->m_bLookingAtVector;
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeVector = camera->m_vecFixedModeVector;
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeSource = camera->m_vecFixedModeSource;
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeUpOffSet = camera->m_vecFixedModeUpOffSet;
+	camera->Cams[camera->ActiveCam].Mode = newMode;	// already done above
+	camera->Cams[camera->ActiveCam].CamTargetEntity = camera->pTargetEntity;
+	camera->m_uiTransitionState = 1;	// these three already done above
+	camera->m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
+	camera->m_uiTransitionJUSTStarted = 1;
+	camera->m_fStartingFOVForInterPol = camera->Cams[camera->ActiveCam].FOV;
+	camera->m_cvecSourceSpeedAtStartInter = camera->Cams[camera->ActiveCam].m_cvecSourceSpeedOverOneFrame;
+	camera->m_cvecTargetSpeedAtStartInter = camera->Cams[camera->ActiveCam].m_cvecTargetSpeedOverOneFrame;
+	camera->m_cvecUpSpeedAtStartInter = camera->Cams[camera->ActiveCam].m_cvecUpOverOneFrame;
+	camera->m_fAlphaSpeedAtStartInter = camera->Cams[camera->ActiveCam].m_fAlphaSpeedOverOneFrame;
+	camera->m_fBetaSpeedAtStartInter = camera->Cams[camera->ActiveCam].m_fBetaSpeedOverOneFrame;
+	camera->m_fFOVSpeedAtStartInter = camera->Cams[camera->ActiveCam].m_fFovSpeedOverOneFrame;
+}
+#endif
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -580,22 +603,7 @@ CCamera::StartTransition(int16 newMode)
 	m_uiTransitionJUSTStarted = 1;
 #ifndef PS2_CAM_TRANSITION
 	SetStartOfInterpolation(this);
-	Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-	Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-	Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-	Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-	Cams[ActiveCam].Mode = newMode;	// already done above
-	Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-	m_uiTransitionState = 1;	// these three already done above
-	m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
-	m_uiTransitionJUSTStarted = 1;
-	m_fStartingFOVForInterPol = Cams[ActiveCam].FOV;
-	m_cvecSourceSpeedAtStartInter = Cams[ActiveCam].m_cvecSourceSpeedOverOneFrame;
-	m_cvecTargetSpeedAtStartInter = Cams[ActiveCam].m_cvecTargetSpeedOverOneFrame;
-	m_cvecUpSpeedAtStartInter = Cams[ActiveCam].m_cvecUpOverOneFrame;
-	m_fAlphaSpeedAtStartInter = Cams[ActiveCam].m_fAlphaSpeedOverOneFrame;
-	m_fBetaSpeedAtStartInter = Cams[ActiveCam].m_fBetaSpeedOverOneFrame;
-	m_fFOVSpeedAtStartInter = Cams[ActiveCam].m_fFovSpeedOverOneFrame;
+	PassTransitionToCam(this, newMode);
 	Cams[ActiveCam].ResetStatics = true;
 	UseScriptInterpolation(this);
 #endif
