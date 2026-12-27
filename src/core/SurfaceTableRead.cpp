@@ -7,13 +7,19 @@
 #include "SurfaceTable.h"
 #include "SurfaceTableRead.h"
 
+static void
+SkipToEndOfLine(char *&line)
+{
+	while(*line != '\n' && *line != '\r')
+		line++;
+}
+
 void
 SkipToNextSurface(char *&line)
 {
 	while(*line == ' ' || *line == '\t' || *line == '\n' || *line == '\r' || *line == ';'){
 		if(*line == ';'){
-			while(*line != '\n' && *line != '\r')
-				line++;
+			SkipToEndOfLine(line);
 		}else
 			line++;
 	}
