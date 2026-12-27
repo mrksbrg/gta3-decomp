@@ -75,6 +75,17 @@ SpinFrontWheelsInAir(CAutomobile *car, float acceleration)
 	}
 }
 
+static void
+SpinRearWheelsInAir(CAutomobile *car, float acceleration)
+{
+	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
+		SpinWheelInAir(car, CARWHEEL_REAR_LEFT, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+	if(car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
+		SpinWheelInAir(car, CARWHEEL_REAR_RIGHT, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -446,12 +457,7 @@ CAutomobile::ProcessControl(void)
 
 		// Process rear wheels off ground
 
-		if(m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
-			SpinWheelInAir(this, CARWHEEL_REAR_LEFT, mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-		}
-		if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
-			SpinWheelInAir(this, CARWHEEL_REAR_RIGHT, mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-		}
+		SpinRearWheelsInAir(this, acceleration);
 
 		UpdateWheelPositions(this, colModel);
 		for(i = 0; i < 4; i++)
