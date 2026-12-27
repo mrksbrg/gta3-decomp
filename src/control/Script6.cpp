@@ -240,6 +240,20 @@ int8 CRunningScript::IsCharOnFoot()
 	return 0;
 }
 
+int8 CRunningScript::GetAmmoInPlayerWeapon()
+{
+	CollectParameters(&m_nIp, 2);
+	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
+	if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
+		ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
+	else
+		ScriptParams[0] = 0;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -509,18 +523,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_AMMO_IN_PLAYER_WEAPON:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
-		if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
-			ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
-		else
-			ScriptParams[0] = 0;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetAmmoInPlayerWeapon();
 	case COMMAND_GET_AMMO_IN_CHAR_WEAPON:
 	{
 		CollectParameters(&m_nIp, 2);

@@ -530,6 +530,7 @@ public:
 	int8 SetPlayerHooker();
 	int8 IsPlayerOnFoot();
 	int8 IsCharOnFoot();
+	int8 GetAmmoInPlayerWeapon();
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
 #endif
