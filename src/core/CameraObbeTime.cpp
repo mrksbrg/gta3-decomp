@@ -9,11 +9,21 @@ IsDrivingAway(const CVector &fwd, float maxDist)
 	return fwd.Magnitude() > maxDist && DotProduct(FindPlayerSpeed(), fwd) > 0.0f;
 }
 
+// On the ground, from the fixed place of the camera
+static CVector
+FindWayToPlayer(CCamera *camera)
+{
+	CVector fwd;
+
+	fwd = FindPlayerCoors() - camera->m_vecFixedModeSource;
+	fwd.z = 0.0f;
+	return fwd;
+}
+
 static void
 SetNearClipNearSource(CCamera *camera, CVector &fwd)
 {
-	fwd = FindPlayerCoors() - camera->m_vecFixedModeSource;
-	fwd.z = 0.0f;
+	fwd = FindWayToPlayer(camera);
 
 	if(fwd.Magnitude() < 2.0f)
 		// very close, fix near clip
@@ -40,8 +50,7 @@ HasLostPlayer(CCamera *camera, float maxDist)
 	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camera->m_vecFixedModeSource, true, false, false, false, false, false, false))
 		return true;
 
-	fwd = FindPlayerCoors() - camera->m_vecFixedModeSource;
-	fwd.z = 0.0f;
+	fwd = FindWayToPlayer(camera);
 
 	// too far and driving away from cam
 	if(IsDrivingAway(fwd, maxDist))
@@ -123,8 +132,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		if(IsFixedViewBlocked(this))
 			return true;
 
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
+		fwd = FindWayToPlayer(this);
 
 		return IsOutOfReach(fwd, 20.0f);
 	case OBBE_2:
