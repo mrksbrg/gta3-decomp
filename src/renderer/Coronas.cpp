@@ -805,6 +805,31 @@ RegisterLightCorona(C2dEffect *effect, const CVector &pos, const LightState &sta
 			effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
 }
 
+static void
+StoreLightShadow(C2dEffect *effect, CVector &pos, const LightState &state)
+{
+	if(effect->light.shadowSize != 0.0f){
+		if(state.lightOn){
+			CShadows::StoreStaticShadow((uintptr)state.entity + state.i, SHADOWTYPE_ADDITIVE,
+				effect->light.shadow, &pos,
+				effect->light.shadowSize, 0.0f,
+				0.0f, -effect->light.shadowSize,
+				128,
+				effect->col.r*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
+				effect->col.g*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
+				effect->col.b*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
+				15.0f, 1.0f, 40.0f, false, 0.0f);
+		}else if(state.lightFlickering){
+			CShadows::StoreStaticShadow((uintptr)state.entity + state.i, SHADOWTYPE_ADDITIVE,
+				effect->light.shadow, &pos,
+				effect->light.shadowSize, 0.0f,
+				0.0f, -effect->light.shadowSize,
+				0, 0.0f, 0.0f, 0.0f,
+				15.0f, 1.0f, 40.0f, false, 0.0f);
+		}
+	}
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -894,25 +919,7 @@ CEntity::ProcessLightsForEntity(void)
 		AddLightPoint(effect, pos, lightOn);
 
 		// Light shadow
-		if(effect->light.shadowSize != 0.0f){
-			if(lightOn){
-				CShadows::StoreStaticShadow((uintptr)this + i, SHADOWTYPE_ADDITIVE,
-					effect->light.shadow, &pos,
-					effect->light.shadowSize, 0.0f,
-					0.0f, -effect->light.shadowSize,
-					128,
-					effect->col.r*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
-					effect->col.g*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
-					effect->col.b*CTimeCycle::GetSpriteBrightness()*effect->light.shadowIntensity/255.0f,
-					15.0f, 1.0f, 40.0f, false, 0.0f);
-			}else if(lightFlickering){
-				CShadows::StoreStaticShadow((uintptr)this + i, SHADOWTYPE_ADDITIVE,
-					effect->light.shadow, &pos,
-					effect->light.shadowSize, 0.0f,
-					0.0f, -effect->light.shadowSize,
-					0, 0.0f, 0.0f, 0.0f,
-					15.0f, 1.0f, 40.0f, false, 0.0f);
-			}
-		}
+		StoreLightShadow(effect, pos, { this, i, lightOn, lightFlickering });
+
 	}
 }
