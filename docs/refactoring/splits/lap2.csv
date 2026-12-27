@@ -162,3 +162,4 @@ src/control/Script4PedsAndCars.cpp,src/control/Script4.cpp,71274f95bf
 src/control/Script4Objects.cpp,src/control/Script4.cpp,adcfd320e8
 src/control/ReplayPlayback.cpp,src/control/Replay.cpp,b4b3d6aff9
 src/control/ReplayPeds.cpp,src/control/Replay.cpp,a7aa2f834d
+src/control/GaragesCars.cpp,src/control/Garages.cpp,98e5275ec7
