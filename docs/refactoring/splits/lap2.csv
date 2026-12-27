@@ -188,3 +188,5 @@ src/audio/sampman_milesVolume.cpp,src/audio/sampman_miles.cpp,be4f95904d
 src/audio/sampman_milesDisc.cpp,src/audio/sampman_miles.cpp,d83f213cfb
 src/control/PhonesSave.cpp,src/control/Phones.cpp,15d92f4773
 src/control/PhoneCalls.cpp,src/control/Phones.cpp,3bc556d8fa
+src/core/ZoneCullBounds.cpp,src/core/ZoneCullPoints.cpp,2589affb9b
+src/core/ZoneCullBounds.h,src/core/ZoneCullPoints.cpp,2589affb9b

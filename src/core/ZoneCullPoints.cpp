@@ -14,6 +14,7 @@
 
 #include "Debug.h"
 #include "Renderer.h"
+#include "ZoneCullBounds.h"
 
 CVector ExtraFudgePointsCoors[] = {
 	CVector(978.0f, -394.0f, 18.0f),
@@ -136,91 +137,6 @@ AddHardcodedPoints(CCullZone *zone)
 				NumTestPoints++;
 			}
 		}
-}
-
-// A point in the grid that is laid over a zone
-struct GridPoint
-{
-	int x;
-	int y;
-	int z;
-};
-
-static void
-NoteSmallest(int value, int &smallest, int point, const GridPoint &at)
-{
-	if(value < smallest){
-		smallest = value;
-		SetTestPoint(point, at.x, at.y, at.z);
-	}
-}
-
-static void
-NoteLargest(int value, int &largest, int point, const GridPoint &at)
-{
-	if(value > largest){
-		largest = value;
-		SetTestPoint(point, at.x, at.y, at.z);
-	}
-}
-
-static void
-FindBoundPointsAtX(int x, bool &done)
-{
-	done = false;
-	int minA = 10000;
-	int minB = 10000;
-	int maxA = -10000;
-	int maxB = -10000;
-	for(int y = 0; y < ElementsY; y++)
-		for(int z = 0; z < ElementsZ; z++){
-			if(!(MEM(x, y, z) & FLAG_FREE))
-				continue;
-			NoteSmallest(y + z, minA, NumTestPoints, { x, y, z });
-			NoteLargest(y + z, maxA, NumTestPoints+1, { x, y, z });
-			NoteSmallest(y - z, minB, NumTestPoints+2, { x, y, z });
-			NoteLargest(y - z, maxB, NumTestPoints+3, { x, y, z });
-			done = true;
-		}
-}
-
-static void
-FindBoundPointsAtY(int y, bool &done)
-{
-	done = false;
-	int minA = 10000;
-	int minB = 10000;
-	int maxA = -10000;
-	int maxB = -10000;
-	for(int x = 0; x < ElementsX; x++)
-		for(int z = 0; z < ElementsZ; z++){
-			if(!(MEM(x, y, z) & FLAG_FREE))
-				continue;
-			NoteSmallest(x + z, minA, NumTestPoints, { x, y, z });
-			NoteLargest(x + z, maxA, NumTestPoints+1, { x, y, z });
-			NoteSmallest(x - z, minB, NumTestPoints+2, { x, y, z });
-			NoteLargest(x - z, maxB, NumTestPoints+3, { x, y, z });
-			done = true;
-		}
-}
-
-static void
-FindBoundPointsAtZ(int z, bool &done)
-{
-	done = false;
-	int minA = 10000;
-	int minB = 10000;
-	int maxA = -10000;
-	int maxB = -10000;
-	for(int x = 0; x < ElementsX; x++)
-		for(int y = 0; y < ElementsY; y++)
-			if(MEM(x, y, z) & FLAG_FREE){
-				NoteSmallest(x + y, minA, NumTestPoints, { x, y, z });
-				NoteLargest(x + y, maxA, NumTestPoints+1, { x, y, z });
-				NoteSmallest(x - y, minB, NumTestPoints+2, { x, y, z });
-				NoteLargest(x - y, maxB, NumTestPoints+3, { x, y, z });
-				done = true;
-			}
 }
 
 static void
