@@ -36,26 +36,28 @@ CWanted::ClearQdCrimes()
 }
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static const eCrimeType crimesReportedOnPhone[] = {
+	CRIME_POSSESSION_GUN,
+	CRIME_HIT_PED,
+	CRIME_HIT_COP,
+	CRIME_SHOOT_PED,
+	CRIME_SHOOT_COP,
+	CRIME_STEAL_CAR,
+	CRIME_RECKLESS_DRIVING,
+	CRIME_RUNOVER_PED,
+	CRIME_RUNOVER_COP,
+	CRIME_PED_BURNED,
+	CRIME_COP_BURNED,
+	CRIME_VEHICLE_BURNED,
+};
+
 bool
 CrimeShouldBeReportedOnPhone(eCrimeType crime)
 {
-	switch (crime) {
-		case CRIME_POSSESSION_GUN:
-		case CRIME_HIT_PED:
-		case CRIME_HIT_COP:
-		case CRIME_SHOOT_PED:
-		case CRIME_SHOOT_COP:
-		case CRIME_STEAL_CAR:
-		case CRIME_RECKLESS_DRIVING:
-		case CRIME_RUNOVER_PED:
-		case CRIME_RUNOVER_COP:
-		case CRIME_PED_BURNED:
-		case CRIME_COP_BURNED:
-		case CRIME_VEHICLE_BURNED:
+	for (eCrimeType reported : crimesReportedOnPhone)
+		if (reported == crime)
 			return true;
-		default:
-			return false;
-	}
+	return false;
 }
 #endif
 

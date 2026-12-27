@@ -11,16 +11,25 @@
 #include "World.h"
 #include "SaveBuf.h"
 
+struct CMilitaryCar
+{
+	uint32 model;
+	uint32 bit;
+};
+
+static const CMilitaryCar militaryCars[] = {
+	{ MI_FIRETRUCK, 1 },
+	{ MI_AMBULAN, 2 },
+	{ MI_ENFORCER, 4 },
+	{ MI_FBICAR, 8 },
+	{ MI_RHINO, 0x10 },
+	{ MI_BARRACKS, 0x20 },
+	{ MI_POLICE, 0x40 },
+};
+
 void CCranes::RegisterCarForMilitaryCrane(uint32 mi)
 {
-	switch (mi) {
-	case MI_FIRETRUCK: CarsCollectedMilitaryCrane |= 1; break;
-	case MI_AMBULAN: CarsCollectedMilitaryCrane |= 2; break;
-	case MI_ENFORCER: CarsCollectedMilitaryCrane |= 4; break;
-	case MI_FBICAR: CarsCollectedMilitaryCrane |= 8; break;
-	case MI_RHINO: CarsCollectedMilitaryCrane |= 0x10; break;
-	case MI_BARRACKS: CarsCollectedMilitaryCrane |= 0x20; break;
-	case MI_POLICE: CarsCollectedMilitaryCrane |= 0x40; break;
-	default: break;
-	}
+	for (const CMilitaryCar &car : militaryCars)
+		if (car.model == mi)
+			CarsCollectedMilitaryCrane |= car.bit;
 }
