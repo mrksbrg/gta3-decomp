@@ -333,17 +333,6 @@ CBulletInfo::StopOutsideMap(void)
 	}
 }
 
-void
-CBulletInfo::StopWhenTooOld(void)
-{
-	if (CTimer::GetTimeInMilliseconds() > m_fTimer) {
-		m_bInUse = false;
-#ifdef SQUEEZE_PERFORMANCE
-		bulletInfoInUse--;
-#endif
-	}
-}
-
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -357,7 +346,12 @@ void CBulletInfo::Update(void)
 		ForgetPedThatIsGone(pBullet->m_pSource);
 		if (!pBullet->m_bInUse)
 			continue;
-		pBullet->StopWhenTooOld();
+		if (CTimer::GetTimeInMilliseconds() > pBullet->m_fTimer) {
+			pBullet->m_bInUse = false;
+#ifdef SQUEEZE_PERFORMANCE
+			bulletInfoInUse--;
+#endif
+		}
 		CVector vecOldPos = pBullet->m_vecPosition;
 		CVector vecNewPos = pBullet->m_vecPosition + pBullet->m_vecSpeed * CTimer::GetTimeStep() * 0.5f;
 		CWorld::bIncludeCarTyres = true;
