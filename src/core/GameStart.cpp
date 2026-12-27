@@ -233,34 +233,6 @@ InitAnimationsAndCars(void)
 	POP_MEMID();
 }
 
-static void
-InitGameObjects(void)
-{
-	CHeli::InitHelis();
-	CCranes::InitCranes();
-	CMovingThings::Init();
-	CDarkel::Init();
-	CStats::Init();
-#if GTA_VERSION <= GTA3_PS2_160
-	CPickups::Init();
-#endif
-	CPacManPickups::Init();
-#if GTA_VERSION <= GTA3_PS2_160
-	CGarages::Init();
-#endif
-	CRubbish::Init();
-	CClouds::Init();
-#if GTA_VERSION <= GTA3_PS2_160
-	CRemote::Init();
-#endif
-	CSpecialFX::Init();
-	CWaterCannons::Init();
-	CBridge::Init();
-#if GTA_VERSION > GTA3_PS2_160
-	CGarages::Init();
-#endif
-}
-
 #if GTA_VERSION > GTA3_PS2_160
 static void
 InitPlayers(void)
@@ -489,7 +461,29 @@ bool CGame::Initialise(const char* datFile)
 #if GTA_VERSION <= GTA3_PS2_160
 	CTheCarGenerators::Init();
 #endif
-	InitGameObjects();
+	CHeli::InitHelis();
+	CCranes::InitCranes();
+	CMovingThings::Init();
+	CDarkel::Init();
+	CStats::Init();
+#if GTA_VERSION <= GTA3_PS2_160
+	CPickups::Init();
+#endif
+	CPacManPickups::Init();
+#if GTA_VERSION <= GTA3_PS2_160
+	CGarages::Init();
+#endif
+	CRubbish::Init();
+	CClouds::Init();
+#if GTA_VERSION <= GTA3_PS2_160
+	CRemote::Init();
+#endif
+	CSpecialFX::Init();
+	CWaterCannons::Init();
+	CBridge::Init();
+#if GTA_VERSION > GTA3_PS2_160
+	CGarages::Init();
+#endif
 
 	LoadingScreen("Loading the Game", "Position dynamic objects", nil);
 	CWorld::RepositionCertainDynamicObjects();
