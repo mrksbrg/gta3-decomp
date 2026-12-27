@@ -31,6 +31,13 @@ SetSampleFrequency3D(uint32 nChannel, uint32 nFreq)
 	if ( opened_samples[nChannel] )
 		AIL_set_3D_sample_playback_rate(opened_samples[nChannel], nFreq);
 }
+
+static void
+SetSampleLoop3D(uint32 nChannel, uint32 nLoopStart, int32 nLoopEnd)
+{
+	if ( opened_samples[nChannel] )
+		AIL_set_3D_sample_loop_block(opened_samples[nChannel], nLoopStart, nLoopEnd);
+}
 #endif
 
 void
@@ -68,8 +75,7 @@ cSampleManager::SetChannelLoopPoints(uint32 nChannel, uint32 nLoopStart, int32 n
 	}
 	else
 	{
-		if ( opened_samples[nChannel] )
-			AIL_set_3D_sample_loop_block(opened_samples[nChannel], nLoopStart, nLoopEnd);
+		SetSampleLoop3D(nChannel, nLoopStart, nLoopEnd);
 	}
 #endif
 }
