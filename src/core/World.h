@@ -68,6 +68,14 @@ struct Blast
 	bool bProcessVehicleBombTimer;
 };
 
+struct CChaseArea
+{
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+};
+
 class CWorld
 {
 	static CPtrList ms_bigBuildingsList[NUM_LEVELS];
@@ -138,7 +146,7 @@ public:
 	static void ClearPedsFromArea(float x1, float y1, float z1, float x2, float y2, float z2);
 	static void CallOffChaseForArea(float x1, float y1, float x2, float y2);
 	static void CallOffChaseForAreaSectorListVehicles(CPtrList& list, float x1, float y1, float x2, float y2, float fStartX, float fStartY, float fEndX, float fEndY);
-	static void CallOffChaseForAreaSectorListPeds(CPtrList& list, float x1, float y1, float x2, float y2);
+	static void CallOffChaseForAreaSectorListPeds(CPtrList& list, const CChaseArea &area);
 
 	static float GetSectorX(float f) { return ((f - WORLD_MIN_X)/SECTOR_SIZE_X); }
 	static float GetSectorY(float f) { return ((f - WORLD_MIN_Y)/SECTOR_SIZE_Y); }
