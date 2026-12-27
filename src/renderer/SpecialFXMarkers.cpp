@@ -277,21 +277,15 @@ TakeReplaceableArrow(C3dMarker *&pMarker, uint16 type, float dist)
 	}
 }
 
-struct CMarkerMotion
-{
-	float pulseFraction;
-	uint16 type;
-};
-
 static void
-AnimateMarker(C3dMarker *pMarker, const CMarkerMotion &motion, CVector &pos, uint8 a)
+AnimateMarker(C3dMarker *pMarker, float pulseFraction, uint16 type, CVector &pos, uint8 a)
 {
 	float someSin = Sin(TWOPI * (float)((pMarker->m_nPulsePeriod - 1) & (CTimer::GetTimeInMilliseconds() - pMarker->m_nStartTime)) / (float)pMarker->m_nPulsePeriod);
-	pMarker->m_fSize = pMarker->m_fStdSize - motion.pulseFraction * pMarker->m_fStdSize * someSin;
+	pMarker->m_fSize = pMarker->m_fStdSize - pulseFraction * pMarker->m_fStdSize * someSin;
 
-	if (motion.type == MARKERTYPE_ARROW) {
+	if (type == MARKERTYPE_ARROW) {
 		pos.z += 0.25f * pMarker->m_fStdSize * someSin;
-	} else if (motion.type == MARKERTYPE_0) {
+	} else if (type == MARKERTYPE_0) {
 		SetPulsingAlpha(pMarker, a, someSin);
 	}
 	if (pMarker->m_nRotateRate) {
@@ -299,7 +293,7 @@ AnimateMarker(C3dMarker *pMarker, const CMarkerMotion &motion, CVector &pos, uin
 		pMarker->m_Matrix.RotateZ(DEGTORAD(pMarker->m_nRotateRate * CTimer::GetTimeStep()));
 		pMarker->m_Matrix.GetPosition() = pos;
 	}
-	if (motion.type == MARKERTYPE_ARROW)
+	if (type == MARKERTYPE_ARROW)
 		pMarker->m_Matrix.GetPosition() = pos;
 }
 
@@ -321,7 +315,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 	pMarker->m_fCameraRange = dist;
 	if (IsMarkerOf(pMarker, identifier, type)) {
 		SetMarkerSizeAndAlpha(pMarker, type, { dist, size }, a);
-		AnimateMarker(pMarker, { pulseFraction, type }, pos, a);
+		AnimateMarker(pMarker, pulseFraction, type, pos, a);
 		pMarker->m_bIsUsed = true;
 		return pMarker;
 	}
