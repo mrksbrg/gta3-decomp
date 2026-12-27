@@ -127,13 +127,13 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 }
 
 static void
-RenderParticleVerticalTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+RenderParticleVerticalTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, const CVector2D &size)
 {
 	float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
 
 	CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-			particle->m_fSize * w,
-			(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h,
+			particle->m_fSize * size.x,
+			(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * size.y,
 			particle->m_Color.red,
 			particle->m_Color.green,
 			particle->m_Color.blue,
@@ -167,7 +167,7 @@ RenderParticle(int32 i, CParticle *particle, tParticleSystemData *psystem, CVect
 	}
 	else if ( psystem->Flags & VERT_TRAIL )
 	{
-		RenderParticleVerticalTrail(particle, psystem, coors, w, h);
+		RenderParticleVerticalTrail(particle, psystem, coors, CVector2D(w, h));
 	}
 	else if ( i == PARTICLE_RAINDROP_SMALL )
 	{
