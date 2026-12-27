@@ -86,3 +86,5 @@ src/save/GenericGameStorageHelpers.cpp,src/save/GenericGameStorage.cpp,c5f9eb28c
 src/save/GenericGameStorageHelpers.h,src/save/GenericGameStorage.cpp,c5f9eb28ce
 src/audio/MusicInGameHelpers.cpp,src/audio/MusicInGame.cpp,54408d4617
 src/audio/MusicInGameHelpers.h,src/audio/MusicInGame.cpp,54408d4617
+src/audio/AudioQueueHelpers.cpp,src/audio/AudioQueue.cpp,bd9e33a7d7
+src/audio/AudioQueueHelpers.h,src/audio/AudioQueue.cpp,bd9e33a7d7
