@@ -214,51 +214,57 @@ PickAirportFrontMessage(const char *previousMessage, const char *&message)
 }
 
 static void
+PickRandomStoreMessage(const char *&message)
+{
+	switch (CGeneral::GetRandomNumber() % 10)
+	{
+	case 0:
+		message = "WWW.ROCKSTARGAMES.COM    ";
+		break;
+	case 1:
+		message = "GTA3   OUT NOW . . . ";
+		break;
+	case 2:
+		message = "OUR STUFF IS  CHEAP CHEAP CHEAP      ";
+		break;
+	case 3:
+		message = "BUY 12 CDS GET ONE FREE . . . ";
+		break;
+	case 4:
+		message = "APPEARING IN SHOP SOON, )THE BLOODY CHOPPERS), WITH THEIR NEW ALBUM, )IS THAT MY DAUGHTER?) ";
+		break;
+	case 5:
+		message = "THIS MONTH IS OUR CRAZY CLEAROUT MONTH, EVERYTHING MUST GO, CDS, DVDS, STAFF, EVEN OUR CARPETS!    ";
+		break;
+	case 6:
+		message =
+			"OUT THIS WEEK: THE THEME TUNE TO )BOYS TO GIRLS) FIRST MOVIE )SOLDIERS OF MISFORTUNE), "
+			"THE SINGLE )LET ME IN YOU)RE BODY-BAG) IS TAKEN FROM THE SOUNDTRACK ALBUM, )BOOT CAMP BOYS). "
+			"ALSO INCLUDES THE SMASH SINGLE, )PRAY IT GOES OK).    ";
+		break;
+	case 7:
+		message =
+			"ALBUMS OUT THIS WEEK: MARYDANCING, )MUTHA O) CHRIST), FEATURING THE SINGLE )WASH HIM OFF), "
+			"ALSO CRAIG GRAYS) DEBUT, )FADE AWAY), INCLUDES THE SINGLE OF THE SAME NAME. . . ";
+		break;
+	case 8:
+		message =
+			"ON THE FILM FRONT, A NELY COMPILED COMPILATION OF ARNOLD STEELONES GREATEST MOVIES ON DVD. "
+			"THE PACK INCLUDES THE EARLY )BY-CEP), THE CULT CLASSIC )FUTURE ANNHILATOR), AND THE HILARIOUS CROSS-DRESSING COMEDY )SISTERS). "
+			"ONE FOR ALL THE FAMILY. . . ";
+		break;
+	case 9:
+		message = FindTimeMessage();
+		break;
+	}
+}
+
+static void
 PickStoreMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
 	{
-		switch (CGeneral::GetRandomNumber() % 10)
-		{
-		case 0:
-			message = "WWW.ROCKSTARGAMES.COM    ";
-			break;
-		case 1:
-			message = "GTA3   OUT NOW . . . ";
-			break;
-		case 2:
-			message = "OUR STUFF IS  CHEAP CHEAP CHEAP      ";
-			break;
-		case 3:
-			message = "BUY 12 CDS GET ONE FREE . . . ";
-			break;
-		case 4:
-			message = "APPEARING IN SHOP SOON, )THE BLOODY CHOPPERS), WITH THEIR NEW ALBUM, )IS THAT MY DAUGHTER?) ";
-			break;
-		case 5:
-			message = "THIS MONTH IS OUR CRAZY CLEAROUT MONTH, EVERYTHING MUST GO, CDS, DVDS, STAFF, EVEN OUR CARPETS!    ";
-			break;
-		case 6:
-			message =
-				"OUT THIS WEEK: THE THEME TUNE TO )BOYS TO GIRLS) FIRST MOVIE )SOLDIERS OF MISFORTUNE), "
-				"THE SINGLE )LET ME IN YOU)RE BODY-BAG) IS TAKEN FROM THE SOUNDTRACK ALBUM, )BOOT CAMP BOYS). "
-				"ALSO INCLUDES THE SMASH SINGLE, )PRAY IT GOES OK).    ";
-			break;
-		case 7:
-			message =
-				"ALBUMS OUT THIS WEEK: MARYDANCING, )MUTHA O) CHRIST), FEATURING THE SINGLE )WASH HIM OFF), "
-				"ALSO CRAIG GRAYS) DEBUT, )FADE AWAY), INCLUDES THE SINGLE OF THE SAME NAME. . . ";
-			break;
-		case 8:
-			message =
-				"ON THE FILM FRONT, A NELY COMPILED COMPILATION OF ARNOLD STEELONES GREATEST MOVIES ON DVD. "
-				"THE PACK INCLUDES THE EARLY )BY-CEP), THE CULT CLASSIC )FUTURE ANNHILATOR), AND THE HILARIOUS CROSS-DRESSING COMEDY )SISTERS). "
-				"ONE FOR ALL THE FAMILY. . . ";
-			break;
-		case 9:
-			message = FindTimeMessage();
-			break;
-		}
+		PickRandomStoreMessage(message);
 	}
 }
 
