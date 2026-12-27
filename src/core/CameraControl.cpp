@@ -867,6 +867,12 @@ ChooseModeOfDeadPlayer(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static bool
+MayFixCameraOnDeadTarget(CCamera *cam, int16 ReqMode, bool isNear, bool targetDead)
+{
+	return MayFixCameraForSyphon(cam, ReqMode) && isNear && targetDead;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1262,8 +1268,7 @@ CCamera::CamControl(void)
 
 						// Check whether to go to special fixed mode
 						float fixedModeDist = 0.0f;
-						if(MayFixCameraForSyphon(this, ReqMode) &&
-						   playerTargetDist < pedDist && targetDead){
+						if(MayFixCameraOnDeadTarget(this, ReqMode, playerTargetDist < pedDist, targetDead)){
 							if(ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT)
 								fixedModeDist = 5.0f;
 							else
