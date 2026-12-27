@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Tests of the trial of four relaxed rules (trial.py), each with planted faults."""
+"""Tests of the four relaxed rules (trial.py), each with planted faults."""
 import contextlib
 import os
 import re
@@ -32,41 +32,55 @@ def asks(*kinds):
 
 
 class Switch(unittest.TestCase):
-    def about(self, message, when=trial.UNTIL - 5, after=""):
-        trial.about.cache_clear()
-        git = lambda *a: "%d\n%s" % (when, message) if a[0] == "log" else after  # noqa: E731
-        with mock.patch.object(guard, "git", git):
-            out = trial.about("c")
-        trial.about.cache_clear()
-        return out
+    ORDER = "before first in-trial last between second later".split()  # the commits, oldest first
+    SINCE = {"mac": (("first", "last"), ("second", trial.FOREVER))}
 
-    def test_a_commit_takes_part(self):
-        self.assertEqual(self.about("x\n\nLane: mac\nTrial: return\n"), (("return",), ""))
+    @contextlib.contextmanager
+    def history(self, message="", lane="mac", head="later"):
+        def git(*a):
+            if a[0] == "log":
+                return message
+            x, y = [self.ORDER.index(head if c == "HEAD" else c) for c in a[2:4]]  # merge-base --is-ancestor
+            return "" if x <= y else None
+        trial.about.cache_clear()
+        with mock.patch.object(guard, "git", git), mock.patch.object(trial, "SINCE", self.SINCE), mock.patch.object(machine, "LANE", lane):
+            yield
+        trial.about.cache_clear()
+
+    def about(self, message, commit="later"):
+        with self.history(message):
+            return trial.about(commit)
+
+    def test_a_commit_that_may(self):
+        for commit in ("in-trial", "last", "later"):
+            self.assertEqual(self.about("x\n\nLane: mac\nTrial: return\n", commit), (("return",), ""))
         self.assertEqual(self.about("x\n\nLane: mac\nTrial: declaration, left-out\n"), (("declaration", "left-out"), ""))
         self.assertEqual(self.about("x\n\nLane: mac\n"), ((), ""))
 
-    def test_a_commit_that_does_not(self):
-        self.assertIn("only lane mac", self.about("x\n\nLane: win\nTrial: return\n")[1])
+    def test_a_commit_that_may_not(self):
+        for lane in ("win", "lap1", "lap2"):
+            self.assertIn("lanes mac only", self.about("x\n\nLane: %s\nTrial: return\n" % lane)[1])
         self.assertIn("no such rule", self.about("x\n\nLane: mac\nTrial: everything\n")[1])
-        self.assertIn("after the end", self.about("x\n\nLane: mac\nTrial: return\n", when=trial.UNTIL + 5)[1])
-        self.assertIn("does not come after", self.about("x\n\nLane: mac\nTrial: return\n", after=None)[1])
+        for commit in ("before", "between"):
+            self.assertIn("only after second", self.about("x\n\nLane: mac\nTrial: return\n", commit)[1])
 
-    def test_it_ends_by_itself(self):
-        with mock.patch.object(machine, "LANE", "mac"):
-            self.assertEqual(trial.closed(trial.UNTIL - 5, 0), "")
-            self.assertIn("over since", trial.closed(trial.UNTIL + 5, 0))
-            self.assertIn("has its", trial.closed(trial.UNTIL - 5, trial.MOST))
-        with mock.patch.object(machine, "LANE", "lap2"):
-            self.assertIn("lane mac only", trial.closed(trial.UNTIL - 5, 0))
+    def test_step_py_takes_them(self):
+        with self.history():
+            self.assertEqual(trial.closed(), "")
+        with self.history(head="between"):
+            self.assertIn("does not hold second", trial.closed())
+        with self.history(lane="lap2"):
+            self.assertIn("lanes mac only", trial.closed())
 
-    def test_it_has_ended_at_its_last_step(self):
-        git = lambda *a: "%d\nx\n\nLane: mac\nTrial: return\n" % (trial.UNTIL - 5) if a[0] == "log" else None if a[2] == "c" else ""  # noqa: E731
-        trial.about.cache_clear()
-        with mock.patch.object(guard, "git", git):
-            self.assertIn("ended at", trial.about("c")[1])
-        trial.about.cache_clear()
-        with mock.patch.object(machine, "LANE", "mac"):
-            self.assertIn("ended at", trial.closed())
+    def test_one_line_opens_them_for_a_lane(self):
+        with mock.patch.dict(self.SINCE, lap2=(("second", trial.FOREVER),)), self.history("x\n\nLane: lap2\nTrial: return\n", lane="lap2"):
+            self.assertEqual(("", ""), (trial.closed(), trial.about("later")[1]))
+
+    def test_the_real_list(self):
+        self.assertEqual(["lap2", "mac"], sorted(trial.SINCE))
+        for pairs in trial.SINCE.values():
+            self.assertTrue(all(re.match("[0-9a-f]{40}$", c) for pair in pairs for c in pair if c))
+            self.assertIsNone(pairs[-1][1])
 
     def test_nothing_is_allowed_unasked(self):
         self.assertFalse(any(trial.allows(k) for k in trial.KINDS))
@@ -75,7 +89,7 @@ class Switch(unittest.TestCase):
 
     def test_a_round_refuses_what_is_no_part(self):
         with mock.patch.object(trial, "about", lambda c: (("return",), "only lane mac takes part")):
-            self.assertIn("no part of the trial", trial.of_commit("c"))
+            self.assertIn("does not hold here", trial.of_commit("c"))
             self.assertFalse(trial.allows("return", "c"))
 
 

@@ -4,7 +4,9 @@ Status: a proposal, 2026-12-27. Numbers marked (m) are measured, (j) are judged 
 They come from the commits, the results files and the fault tests, which are finished. Where nothing else is said, the numbers on faults are those of the main list of 86 files; ten more files were tested before it.
 "Points" are Code Health points of single files, added up. The base is the tree of round 39.
 
-**Decided on 27 December 2026:** A to D were allowed for one round, 41, and for lane mac only (`trial.py`). E stayed as it is. Section 4 says what came of it. Since then the usual rules hold again.
+**Decided on 27 December 2026:** A to D were allowed for one round, 41, and for lane mac only (`trial.py`). E stayed as it is. Section 4 says what came of it.
+
+**Decided on the same day, after round 41:** A to D hold from now on, without an end, for lane mac (after 4d70eee0d) and lane lap2 (after 158ecf1f4, campaign/win-41). The checks stay as in the trial, and so does the line `Trial:` in each commit. Structs with a reference field (E) stay refused.
 
 ## Where the campaign stands
 

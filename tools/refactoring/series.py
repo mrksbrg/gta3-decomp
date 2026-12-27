@@ -448,7 +448,7 @@ def main():
     g.add_argument("--helper", help="a static function that a split has copied, in all files that have it")
     g.add_argument("--cases", metavar="FUNCTION", help="the function whose cases move out by Recipe C, and then into a new file")
     g.add_argument("--smell", help="one named smell in the file, such as one duplicated block")
-    o.add_argument("--target", type=float, help="the score that the file has to reach: then up to %d steps are allowed, while the trial is open (trial.py)" % trial.LONG)
+    o.add_argument("--target", type=float, help="the score that the file has to reach: then up to %d steps are allowed, in a lane for which the relaxed rules hold (trial.py)" % trial.LONG)
     c = sub.add_parser("close")
     c.add_argument("--undo", action="store_true", help="revert its steps, whatever the score")
     sub.add_parser("list")

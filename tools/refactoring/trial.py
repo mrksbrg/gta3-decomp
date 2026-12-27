@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""A trial of four relaxed rules: one lane, one round, then never again without the owner's word.
+"""Four relaxed rules: on trial in round 41, and allowed since then for the lanes in SINCE, by the owner's decision.
 
-    python tools/refactoring/trial.py                       # is the trial open, and how many steps has it?
+    python tools/refactoring/trial.py                       # do the rules hold in this branch, and how many steps use them?
     python tools/refactoring/trial.py --list BASE..TIP      # its steps: commit, rule, files, gain, undone or not
     python tools/refactoring/step.py --trial return ...     # a step that needs one of the rules
 
@@ -17,7 +17,8 @@
                 does not reach that score.
 
 Every such commit says so in a line "Trial: ...". A step without that line is judged by the usual rules, and so is a
-commit that says it but is no part of the trial. step.py stops taking them when the time is over or the number is reached.
+commit of a lane, or from a place in the history, for which the rules do not hold. The line stays, so that the results of each rule
+can be counted. Structs with a reference field stay refused.
 """
 
 import argparse
@@ -27,19 +28,18 @@ import functools
 import os
 import re
 import sys
-import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 
-ROUND = 41
-LANE = "mac"
-AFTER = "71c33399e2b1ef25fb82cbd9f25801eb68a40095"  # the last commit of round 40: trial steps come after it
-UNTIL = 1798408800  # 27 December 2026, 23:00 in Central Europe
-LAST = "778db939c3a6c2468747c132260f5bd92d908d61"  # the trial ended here, before that time: nothing later is part of it
-MOST = 100  # steps
+FOREVER = None
+SINCE = {  # lane: after which commit the rules hold, and up to which. One line opens them for another lane
+    "mac": (("71c33399e2b1ef25fb82cbd9f25801eb68a40095", "778db939c3a6c2468747c132260f5bd92d908d61"),  # the trial, round 41
+            ("4d70eee0d8a56a3a85d9a2810ee957401d5a5184", FOREVER)),
+    "lap2": (("158ecf1f46062efe2a8fd196798ccd8176e19854", FOREVER),),  # campaign/win-41: its branch has to hold it
+}
 LONG = 60  # steps of a series with a goal score
 RETURN, DECLARATION, LEFT_OUT, SERIES = KINDS = ("return", "declaration", "left-out", "long series")
 LINE = "Trial: "
@@ -51,19 +51,25 @@ def kinds_in(message):
     return [k.strip() for k in m.group(1).split(",")] if m else []
 
 
+def comes_after(first, commit):
+    return guard.git("merge-base", "--is-ancestor", first, commit) is not None
+
+
+def lane_problem(lane):
+    return "" if lane in SINCE else "the relaxed rules hold for lanes %s only" % " and ".join(sorted(SINCE))
+
+
 @functools.lru_cache(None)
 def about(commit):
-    """(its rules, why it is no part of the trial or "")"""
-    text = guard.git("log", "-1", "--format=%ct%n%B", commit) or "0\n"
-    when, _, message = text.partition("\n")
+    """(its rules, why they do not hold for it or "")"""
+    message = guard.git("log", "-1", "--format=%B", commit) or ""
     kinds, lane = kinds_in(message), (re.search(r"(?m)^Lane: (\S+)", message) or ["", ""])[1]
     if not kinds:
         return (), ""
     odd = [k for k in kinds if k not in KINDS]
-    why = "there is no such rule: %s" % ", ".join(odd) if odd else "only lane %s takes part" % LANE if lane != LANE else \
-        "it was made after the end of the trial" if int(when) > UNTIL else \
-        "it does not come after %s" % AFTER[:10] if guard.git("merge-base", "--is-ancestor", AFTER, commit) is None else \
-        "the trial ended at %s" % LAST[:10] if guard.git("merge-base", "--is-ancestor", commit, LAST) is None else ""
+    why = "there is no such rule: %s" % ", ".join(odd) if odd else lane_problem(lane)
+    if not why and not any(comes_after(first, commit) and (last is FOREVER or comes_after(commit, last)) for first, last in SINCE[lane]):
+        why = "the rules hold for lane %s only after %s" % (lane, SINCE[lane][-1][0][:10])
     return tuple(kinds), why
 
 
@@ -75,27 +81,25 @@ def allows(kind, tip=None):
     return kind in kinds and not why
 
 
-def steps(tip="HEAD"):
-    """The trial steps that are in this branch and were not taken back"""
-    if guard.git("merge-base", "--is-ancestor", AFTER, tip) is None:
-        return []
-    found = (guard.git("log", "--format=%H", "--grep=^" + LINE, AFTER + ".." + tip, "--", "src") or "").split()
-    gone = guard.reverted(AFTER + ".." + tip) if found else set()
-    return [c for c in found if c not in gone]
+def steps(tip="HEAD", lane=None):
+    """The lane's steps in this branch that use one of the rules and were not taken back"""
+    lane, out = lane or machine.LANE, []
+    for first, last in SINCE.get(lane, ()):
+        if comes_after(first, tip):
+            end = last if last and comes_after(last, tip) else tip
+            found = (guard.git("log", "--format=%H", "--grep=^" + LINE, first + ".." + end, "--", "src") or "").split()
+            gone = guard.reverted(first + ".." + tip) if found else set()
+            out += [c for c in found if c not in gone and c not in out and re.search(r"(?m)^Lane: %s$" % lane, guard.git("log", "-1", "--format=%B", c) or "")]
+    return out
 
 
-def closed(now=None, count=None):
-    """Why step.py takes no more of these steps, or "" """
-    if machine.LANE != LANE:
-        return "the trial is for lane %s only" % LANE
-    if LAST and now is None and count is None:
-        return "the trial ended at %s: the usual rules hold until the owner decides" % LAST[:10]
-    if (time.time() if now is None else now) > UNTIL:
-        return "the trial is over since %s: the usual rules hold until the owner decides" % time.strftime("%Y-%m-%d %H:%M", time.localtime(UNTIL))
-    if count is None and guard.git("merge-base", "--is-ancestor", AFTER, "HEAD") is None:
-        return "this branch does not hold %s, after which the trial begins" % AFTER[:10]
-    n = len(steps()) if count is None else count
-    return "the trial has its %d steps: the usual rules hold until the owner decides" % MOST if n >= MOST else ""
+def closed():
+    """Why step.py takes none of these steps, or "" """
+    why = lane_problem(machine.LANE)
+    if why:
+        return why
+    first = SINCE[machine.LANE][-1][0]
+    return "" if comes_after(first, "HEAD") else "this branch does not hold %s, after which the rules hold" % first[:10]
 
 
 # ---------------------------------------------------------------------------
@@ -245,7 +249,7 @@ def of_commit(commit):
     if not kinds:
         return ""
     if why:
-        return "no part of the trial: " + why
+        return "a relaxed rule that does not hold here: " + why
     recipe = (re.search(r"(?m)^Recipe: (\S+)", guard.git("log", "-1", "--format=%B", commit)) or ["", "E"])[1]
     return problem(kinds, files_of(commit + "^", commit), commit + "^", commit, recipe)
 
@@ -269,8 +273,7 @@ def main():
         w.writerows([["commit", "rule", "recipe", "files", "score", "result"]] + table(a.list))
         return 0
     why = closed()
-    print(why or "open for lane %s until %s, %d of %d steps made. The trial round is %d." % (
-        LANE, time.strftime("%Y-%m-%d %H:%M", time.localtime(UNTIL)), len(steps()), MOST, ROUND))
+    print(why or "the relaxed rules hold for lane %s after %s; %d steps use them" % (machine.LANE, SINCE[machine.LANE][-1][0][:10], len(steps())))
     return 1 if why else 0
 
 

@@ -1,8 +1,33 @@
-**The loan of lane lap2's files ends** (2026-12-27 22:35, the owner has started that lane again). Finish or undo the running step in the 61 borrowed files, and set the owner of the files from 368a6a5e7, and of everything split from them, back to lap2 in `backlog.csv`, as one commit. Run the full check, push, and name the commit in your report. Change none of these files after that.
+**Tonight** (2026-12-27 23:55): lane win plays games again, all night.
 
-**Please answer in your next push:** was `src/skel/glfw/glfw.cpp` compiled and linked in your full build? Name the file and the commit that you built (778db939c or later). No build on Windows contains it, so yours is its only proof.
+- **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
+- **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
+- **Round 42** takes campaign/mac-05 at b3a1aefbd.
+- **Your drafts of new recipes V, R and I** (campaign/mac-try-305 to 307) wait for the owner's answer. Until then make no steps of these kinds on campaign/mac-05.
 
-**Round 41 passed: 183 of 183** (2026-12-27 22:19), campaign/mac-05 up to 778db939c. Nothing has to be undone. **The trial of the relaxed rules is over:** 60 steps tried, 56 kept, four undone by you, none refused. The usual rules hold again until the owner decides; `--trial` is refused after 778db939c. What you push after that commit goes into round 42.
+**The four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 4d70eee0d.
+
+- **First:** take `tools/`, `docs/refactoring/` and the driver from the newest campaign/win-01. Such steps come into round 43.
+- **A block with a `return` in it:** `step.py --trial return`, Recipe E. `logic.py` has to find old and new the same, nobody's reading replaces that. Not in code that the played build leaves out.
+- **A split with one new declaration,** or with a constant table of several lines in both files: `--trial declaration`, Recipe S. The compiled code has to be the same.
+- **Code that the played build leaves out,** also a new helper in an `#if` that nobody compiles: `--trial left-out`. `everybranch.py` has to find every branch the same.
+- **A long series,** up to 60 steps: `series.py open ... --target 9.0`. It is undone if it misses that score.
+- `step.py` writes the line `Trial: ...` into each such commit. Leave it there: without it the usual rules judge the step.
+- **Still refused:** structs with a reference field. All other checks stay.
+- **Not tested yet:** this change of `trial.py` was read, but the tools' own tests have not run on it. So look closely at your first such step: does `python tools/refactoring/trial.py` say that the rules hold, and does the commit have its `Trial:` line? If something is odd, stop using the rules and say so in your report.
+
+**Drafts of new recipes** (2026-12-27 22:40, the owner's decision for lane mac): you may draft new recipes on separate branches `campaign/mac-try*`. They are never merged; the owner decides which recipes are adopted.
+
+- **What holds the 548 files below 10 down:** functions with too many branches (361 files), several nested blocks in one function (251), functions that are too long (163), too many arguments (121). A file can have several of these.
+- **Lane win takes** a table that calls one function per command, for `Script6.cpp` and the ten script files of the same shape. Leave that one to it.
+- **You take** candidates for nested blocks and for functions with too many branches. Begin with `CarUpdate.cpp`. Leave `CollisionModels.cpp` alone, it is one of the files that went back to lane lap2.
+- **Report for each candidate:** findings removed, points gained, number of places in all files, and what the checks say.
+
+**The loan is over** (2026-12-27 22:38): bbb9fc048 is taken over, the 61 files and what is split from them are lane lap2's, 102 files. The 65 that you counted are those of them that campaign/lap2-33 does not hold yet; none is missing. Six parts that were yours before the loan stay yours, with the 15 files split from them: `ParticleAdd.cpp`, `ParticleRender.cpp`, `Script3Commands600.cpp`, `Script3Commands700.cpp`, `Script4Commands900.cpp` and `Script4World.cpp`.
+
+**`src/skel/glfw/glfw.cpp` compiles and links** in your full build of 4e47a6ee2 (Release, macosx-arm64-librw_gl3_glfw-oal), thank you. Nobody has played with it yet, so its steps stay on the list of not-proven steps.
+
+**Round 41 passed: 183 of 183** (2026-12-27 22:19), campaign/mac-05 up to 778db939c. Nothing has to be undone. **The relaxed rules in it:** 60 steps tried, 56 kept, four undone by you, none refused. What you push after that commit goes into round 42.
 
 - **Still refused:** structs with a reference field.
 

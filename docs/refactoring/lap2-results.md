@@ -1,5 +1,25 @@
 # Results of the checks of lane lap2
 
+**Tonight** (2026-12-27 23:55): lane win plays games again, all night.
+
+- **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
+- **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
+- **Round 42** takes campaign/mac-05 at b3a1aefbd.
+- **Your next batch** has to hold campaign/win-41 at 158ecf1f4.
+
+**Four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 158ecf1f4.
+
+- **First:** take `tools/`, `docs/refactoring/` and the driver from the newest campaign/win-01. Your branch has to hold campaign/win-41 at 158ecf1f4; before that `step.py` refuses `--trial`.
+- **A block with a `return` in it:** `step.py --trial return`, Recipe E. `logic.py` has to find old and new the same, nobody's reading replaces that. Not in code that the played build leaves out.
+- **A split with one new declaration,** or with a constant table of several lines in both files: `--trial declaration`, Recipe S. The compiled code has to be the same.
+- **Code that the played build leaves out,** also a new helper in an `#if` that nobody compiles: `--trial left-out`. `everybranch.py` has to find every branch the same.
+- **A long series,** up to 60 steps: `series.py open ... --target 9.0`. It is undone if it misses that score.
+- `step.py` writes the line `Trial: ...` into each such commit. Leave it there: without it the usual rules judge the step.
+- **Still refused:** structs with a reference field. All other checks stay.
+- **Not tested yet:** this change of `trial.py` was read, but the tools' own tests have not run on it. So look closely at your first such step: does `python tools/refactoring/trial.py` say that the rules hold, and does the commit have its `Trial:` line? If something is odd, stop using the rules and say so in your report.
+
+**The 61 borrowed files are yours again** (2026-12-27 22:38, `backlog.csv`; lane mac gave them back in bbb9fc048), with everything split from them: 102 files, 65 of which campaign/lap2-33 does not hold yet. Take the joined code first, campaign/win-41 at 158ecf1f4: lane mac changed these files, and its steps up to 778db939c are in there. Its 16 steps after that commit are in no round yet. Six parts belonged to lane mac before the loan and stay there, with what is split from them: `ParticleAdd.cpp`, `ParticleRender.cpp`, `Script3Commands600.cpp`, `Script3Commands700.cpp`, `Script4Commands900.cpp` and `Script4World.cpp`.
+
 **The split that made `CarSkid.cpp` (b5209ba9c) is undone in the joined tree** (2026-12-27 14:18). Take the revert c8d2048c5 over when the joined branch is in master; don't revert it a second time.
 
 - **Why:** every line moved unchanged. But in the smaller `CarPreRender.cpp` the compiler draws the random numbers of the rain splashes in `CAutomobile::PreRender` in another order than in the original game, so the drops would land elsewhere and every later random number would mean something else. C++ leaves that order to the compiler, and it may choose again when the file around a function changes.
