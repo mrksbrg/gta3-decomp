@@ -384,6 +384,20 @@ CreateTarget(CBaseModelInfo *modelInfo, int modelId)
 	TheCamera.TakeControl(CAnimViewer::pTarget, CCam::MODE_MODELVIEW, JUMP_CUT, CAMCONTROL_SCRIPT);
 }
 
+static void
+AnimateTargetPedCol(void)
+{
+#ifdef PED_SKIN
+	if(IsClumpSkinned(CAnimViewer::pTarget->GetClump()))
+		((CPedModelInfo *)CModelInfo::GetModelInfo(CAnimViewer::pTarget->GetModelIndex()))->AnimatePedColModelSkinned(CAnimViewer::pTarget->GetClump());
+	else
+#endif
+		CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(CAnimViewer::pTarget->GetModelIndex()))->GetHitColModel(),
+		                                  RpClumpGetFrame(CAnimViewer::pTarget->GetClump()));
+	AsciiToUnicode("Ped Col model will be animated as long as you hold the button", gUString);
+	CMessages::AddMessage(gUString, 100, 0);
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -464,15 +478,7 @@ CAnimViewer::Update(void)
 				ShowMessage("Switched to vehicles");
 				// Originally it was GetPad(1)->LeftShoulder2
 			} else if (pad->NewState.Triangle) {
-#ifdef PED_SKIN
-				if(IsClumpSkinned(pTarget->GetClump()))
-					((CPedModelInfo *)CModelInfo::GetModelInfo(pTarget->GetModelIndex()))->AnimatePedColModelSkinned(pTarget->GetClump());
-				else
-#endif
-					CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(pTarget->GetModelIndex()))->GetHitColModel(),
-					                                  RpClumpGetFrame(pTarget->GetClump()));
-				AsciiToUnicode("Ped Col model will be animated as long as you hold the button", gUString);
-				CMessages::AddMessage(gUString, 100, 0);
+				AnimateTargetPedCol();
 			}
 		} else if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
 
