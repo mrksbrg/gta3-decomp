@@ -181,6 +181,15 @@ AimAtCarForCraig(CGarage *garage)
 }
 
 static void
+SayWhyCarIsNotWanted(CGarage *garage)
+{
+	if (garage->HasCraigCollectedThisCar(FindPlayerVehicle()->GetModelIndex()))
+		CGarages::TriggerMessage("GA_20", -1, 5000, -1); // We got more of these than we can shift. Sorry man, no deal.
+	else if (FindPlayerSpeed().Magnitude() < MAX_SPEED_TO_SHOW_COLLECTED_MESSAGE)
+		CGarages::TriggerMessage("GA_19", -1, 5000, -1); // We're not interested in that model.
+}
+
+static void
 AnswerPlayerWithCar(CGarage *garage)
 {
 	if (garage->DoesCraigNeedThisCar(FindPlayerVehicle()->GetModelIndex())) {
@@ -190,10 +199,7 @@ AnswerPlayerWithCar(CGarage *garage)
 			garage->m_eGarageState = GS_OPENING;
 	}
 	else {
-		if (garage->HasCraigCollectedThisCar(FindPlayerVehicle()->GetModelIndex()))
-			CGarages::TriggerMessage("GA_20", -1, 5000, -1); // We got more of these than we can shift. Sorry man, no deal.
-		else if (FindPlayerSpeed().Magnitude() < MAX_SPEED_TO_SHOW_COLLECTED_MESSAGE)
-			CGarages::TriggerMessage("GA_19", -1, 5000, -1); // We're not interested in that model.
+		SayWhyCarIsNotWanted(garage);
 	}
 }
 
