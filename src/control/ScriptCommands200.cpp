@@ -213,6 +213,35 @@ int8 CRunningScript::Andor()
 	return 0;
 }
 
+int8 CRunningScript::WarpPlayerFromCarToCoord()
+{
+	CollectParameters(&m_nIp, 4);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
+	PutOnGroundIfNoHeight(pos);
+	if (pPlayer->m_pPed->bInVehicle){
+		TakePlayerOutOfVehicle(pPlayer);
+	}
+	pPlayer->m_pPed->bInVehicle = false;
+	pPlayer->m_pPed->m_pMyVehicle = nil;
+	pPlayer->m_pPed->SetPedState(PED_IDLE);
+	pPlayer->m_pPed->bUsesCollision = true;
+	pPlayer->m_pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	pPlayer->m_pPed->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pPlayer->m_pPed->GetWeapon()->m_eWeaponType)->m_nModelId);
+	pPlayer->m_pPed->RemoveInCarAnims();
+	if (pPlayer->m_pPed->m_pVehicleAnim)
+		pPlayer->m_pPed->m_pVehicleAnim->blendDelta = -1000.0f;
+	pPlayer->m_pPed->m_pVehicleAnim = nil;
+	pPlayer->m_pPed->SetMoveState(PEDMOVE_NONE);
+	CAnimManager::BlendAnimation(pPlayer->m_pPed->GetClump(), pPlayer->m_pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
+	pPlayer->m_pPed->RestartNonPartialAnims();
+	AudioManager.PlayerJustLeftCar();
+	pos.z += pPlayer->m_pPed->GetDistanceFromCentreOfMassToBaseOfModel();
+	pPlayer->m_pPed->Teleport(pos);
+	CTheScripts::ClearSpaceForMissionEntity(pos, pPlayer->m_pPed);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -535,33 +564,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		return 0;
 	}
 	case COMMAND_WARP_PLAYER_FROM_CAR_TO_COORD:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
-		PutOnGroundIfNoHeight(pos);
-		if (pPlayer->m_pPed->bInVehicle){
-			TakePlayerOutOfVehicle(pPlayer);
-		}
-		pPlayer->m_pPed->bInVehicle = false;
-		pPlayer->m_pPed->m_pMyVehicle = nil;
-		pPlayer->m_pPed->SetPedState(PED_IDLE);
-		pPlayer->m_pPed->bUsesCollision = true;
-		pPlayer->m_pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		pPlayer->m_pPed->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pPlayer->m_pPed->GetWeapon()->m_eWeaponType)->m_nModelId);
-		pPlayer->m_pPed->RemoveInCarAnims();
-		if (pPlayer->m_pPed->m_pVehicleAnim)
-			pPlayer->m_pPed->m_pVehicleAnim->blendDelta = -1000.0f;
-		pPlayer->m_pPed->m_pVehicleAnim = nil;
-		pPlayer->m_pPed->SetMoveState(PEDMOVE_NONE);
-		CAnimManager::BlendAnimation(pPlayer->m_pPed->GetClump(), pPlayer->m_pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
-		pPlayer->m_pPed->RestartNonPartialAnims();
-		AudioManager.PlayerJustLeftCar();
-		pos.z += pPlayer->m_pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-		pPlayer->m_pPed->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, pPlayer->m_pPed);
-		return 0;
-	}
+		return WarpPlayerFromCarToCoord();
 	/* Not implemented.
 	case COMMAND_MAKE_CHAR_DO_NOTHING:
 	*/
