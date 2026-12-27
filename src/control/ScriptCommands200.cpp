@@ -174,6 +174,17 @@ CreateMissionObject(void)
 	return pObj;
 }
 
+static CPed*
+CreatePedOfType(void)
+{
+	if (ScriptParams[1] == PEDTYPE_COP)
+		return new CCopPed((eCopType)ScriptParams[2]);
+	else if (ScriptParams[1] == PEDTYPE_EMERGENCY || ScriptParams[1] == PEDTYPE_FIREMAN)
+		return new CEmergencyPed(ScriptParams[2]);
+	else
+		return new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -496,13 +507,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
 		ChooseKindOfServicePed();
-		CPed* pPed;
-		if (ScriptParams[1] == PEDTYPE_COP)
-			pPed = new CCopPed((eCopType)ScriptParams[2]);
-		else if (ScriptParams[1] == PEDTYPE_EMERGENCY || ScriptParams[1] == PEDTYPE_FIREMAN)
-			pPed = new CEmergencyPed(ScriptParams[2]);
-		else
-			pPed = new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
+		CPed* pPed = CreatePedOfType();
 		SeatMissionDriver(pPed, pVehicle);
 #ifdef FIX_BUGS
 		AnimationId anim = pVehicle->GetDriverAnim();
