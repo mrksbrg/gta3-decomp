@@ -228,9 +228,9 @@ cDMAudio::PlaySuspectLastSeen(float x, float y, float z)
 }
 
 void
-cDMAudio::ReportCollision(CEntity *entityA, CEntity *entityB, uint8 surfaceTypeA, uint8 surfaceTypeB, float collisionPower, float velocity)
+cDMAudio::ReportCollision(CEntity *entityA, CEntity *entityB, const CollisionNoise &noise)
 {
-	AudioManager.ReportCollision(entityA, entityB, { surfaceTypeA, surfaceTypeB, collisionPower, velocity });
+	AudioManager.ReportCollision(entityA, entityB, { noise.surface1, noise.surface2, noise.collisionPower, noise.velocity });
 }
 
 void

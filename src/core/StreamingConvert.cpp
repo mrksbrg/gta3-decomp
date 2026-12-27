@@ -163,6 +163,17 @@ AddToLoadedList(int32 streamId)
 	}
 }
 
+static void
+MarkAsLoaded(int32 streamId)
+{
+	if(CStreaming::ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
+#ifndef USE_CUSTOM_ALLOCATOR
+		CStreaming::ms_memoryUsed += CStreaming::ms_aInfoForModel[streamId].GetCdSize() * CDSTREAM_SECTOR_SIZE;
+#endif
+	}
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -264,12 +275,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	AddToLoadedList(streamId);
 
 	// Mark objects as loaded
-	if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){
-		ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
-#ifndef USE_CUSTOM_ALLOCATOR
-		ms_memoryUsed += ms_aInfoForModel[streamId].GetCdSize() * CDSTREAM_SECTOR_SIZE;
-#endif
-	}
+	MarkAsLoaded(streamId);
 
 	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 	timeDiff = endTime - startTime;
@@ -278,6 +284,28 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	}
 
 	return true;
+}
+
+static bool
+FinishLoadOfTxd(RwStream *stream, int32 streamId)
+{
+	bool success;
+
+	CTxdStore::AddRef(streamId - STREAM_OFFSET_TXD);
+	PUSH_MEMID(MEMID_STREAM_TEXUTRES);
+	success = CTxdStore::FinishLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+	POP_MEMID();
+	CTxdStore::RemoveRefWithoutDelete(streamId - STREAM_OFFSET_TXD);
+	return success;
+}
+
+static void
+ReportSlowFinish(int32 streamId, uint32 timeDiff)
+{
+	if(streamId < STREAM_OFFSET_TXD)
+		debug("finish model %s took %d ms\n", CModelInfo::GetModelInfo(streamId)->GetModelName(), timeDiff);
+	else
+		debug("finish txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
 }
 
 bool
@@ -318,11 +346,7 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 		CTxdStore::RemoveRefWithoutDelete(mi->GetTxdSlot());
 	}else{
 		// Txd
-		CTxdStore::AddRef(streamId - STREAM_OFFSET_TXD);
-		PUSH_MEMID(MEMID_STREAM_TEXUTRES);
-		success = CTxdStore::FinishLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
-		POP_MEMID();
-		CTxdStore::RemoveRefWithoutDelete(streamId - STREAM_OFFSET_TXD);
+		success = FinishLoadOfTxd(stream, streamId);
 	}
 
 	RwStreamClose(stream, &mem);
@@ -344,10 +368,7 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 	timeDiff = endTime - startTime;
 	if(timeDiff > 5){
-		if(streamId < STREAM_OFFSET_TXD)
-			debug("finish model %s took %d ms\n", CModelInfo::GetModelInfo(streamId)->GetModelName(), timeDiff);
-		else
-			debug("finish txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
+		ReportSlowFinish(streamId, timeDiff);
 	}
 
 	return true;

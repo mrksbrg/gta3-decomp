@@ -59,6 +59,7 @@ public:
 	static void DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color);
 	void HurtSurroundings();
 	static bool TestForExplosionInArea(eExplosionType type, const ExplosionArea &area);
+	static bool IsOverOrOfOtherType(const CExplosion &explosion, eExplosionType type);
 	static void RemoveAllExplosionsInArea(CVector pos, float radius);
 };
 

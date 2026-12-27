@@ -493,9 +493,9 @@ CCarCtrl::GenerateOneRandomCar()
 	float positionBetweenNodes;
 	CVehicle* pPlayerVehicle = FindPlayerVehicle();
 	SpawnArea area = ChooseSpawnArea(pPlayerVehicle);
-	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, area.frontX, area.frontY,
-		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
-		&positionBetweenNodes, IsCopChasingPlayer(carClass, pWanted)))
+	if (!ThePaths.NewGenerateCarCreationCoors({ vecTargetPos.x, vecTargetPos.y, area.frontX, area.frontY,
+		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest }, { &spawnPosition, &curNodeId, &nextNodeId,
+		&positionBetweenNodes }, IsCopChasingPlayer(carClass, pWanted)))
 		return;
 	int16 colliding;
 	CWorld::FindObjectsKindaColliding(spawnPosition, 10.0f, true, &colliding, 2, nil, false, true, true, false, false);

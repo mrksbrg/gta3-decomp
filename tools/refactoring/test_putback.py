@@ -3,6 +3,7 @@ import concurrent.futures
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import identical  # noqa: E402
@@ -75,6 +76,46 @@ class PutBack(unittest.TestCase):
             "called too late": self.change("\t\tDoIt(p, n);\n\t}\n\tSecond(gB);", "\t}\n\tSecond(gB);\n\tif(p[0] > 3 && f < 2.0f) DoIt(p, n);"),
         }
         self.all_refused(wrong)
+
+    def test_an_assert_that_names_its_function(self):
+        """A helper that takes an assert along changes the text that the assert prints, and nothing else."""
+        old = OLD.replace("\tint n = gA;\n", "\tint n = gA;\n\tassert(p != nil);\n", 1)
+        self.assertNotEqual(old, OLD)
+        helper = "static void\nLook(int *p)\n{\n\tassert(p != nil);\n}\n\n"
+        at = [f.start for f in putback.cppscan.functions(old) if "int n = gA;" in f.text][0]
+        rows = old.replace("\tassert(p != nil);\n", "\tLook(p);\n").split("\n")
+        new = "\n".join(rows[:at - 1]) + "\n" + helper + "\n".join(rows[at - 1:])
+
+        def go(text, recipe="C"):
+            a = putback.commit_with("HEAD", {FILE: old})
+            return putback.without_names(compiler(), a, putback.commit_with(a, {FILE: text}), recipe)
+        with self.assertRaisesRegex(identical.Refused, "not the same code"):
+            self.go(new, old)
+        self.assertIn("without the function's name", go(new))
+        for wrong in (new.replace("assert(p != nil)", "assert(p == nil)"), new.replace("\tLook(p);\n", ""), new.replace("p[2] * 5", "p[2] * 6")):
+            with self.assertRaisesRegex(identical.Refused, "not the same code"):
+                go(wrong)
+
+    def test_helpers_on_both_sides(self):
+        """Recipe D gives work to a helper that was there already: check() cannot put that one back, on_both_sides() can."""
+        small = "static bool\nIsBig(int *p, int n)\n{\n\treturn p[n] > 3 && p[n] < 90 && p[n+1] != 7;\n}\n\n"
+        same = "p[0] > 3 && p[0] < 90 && p[0+1] != 7"
+        old = small + OLD.replace("p[0] > 3", same)
+        old = old.replace("\tSecond(gB);\n}", "\tif(IsBig(p, 2))\n\t\tThird(p);\n\tSecond(gB);\n}")
+        self.assertIn("if(IsBig(p, 2))", old)
+
+        def go(text, recipe="D"):
+            a = putback.commit_with("HEAD", {FILE: old})
+            with mock.patch.object(putback, "problems", lambda *x, **k: []):
+                return putback.on_both_sides(compiler(), a, putback.commit_with(a, {FILE: text}), recipe)
+        new = old.replace(same, "IsBig(p, 0)")
+        self.assertNotEqual(new, old)
+        with self.assertRaises(identical.Refused):
+            self.go(new, old)
+        self.assertIn("put back on both sides", go(new))
+        for wrong, recipe in ((new.replace("IsBig(p, 0)", "IsBig(p, 1)"), "D"), (new.replace("p[n] < 90", "p[n] <= 90"), "D"), (new.replace("IsBig(p, 0)", "!IsBig(p, 0)"), "D"), (new, "A")):
+            with self.assertRaises(identical.Refused):
+                go(wrong, recipe)
 
     def all_refused(self, wrong, says=""):
         def one(text):

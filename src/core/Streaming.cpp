@@ -494,11 +494,28 @@ IsTxdExtension(char *dot)
 	return !CGeneral::faststrcmp(dot+1, "TXD") || !CGeneral::faststrcmp(dot+1, "txd");
 }
 
+static void
+AddTxdToCdChain(CDirectory::DirectoryInfo &direntry, const char *dirname, int imgSelector, int &lastID)
+{
+	int txdId;
+	uint32 posn, size;
+
+	txdId = CTxdStore::FindTxdSlot(direntry.name);
+	if(txdId == -1)
+		txdId = CTxdStore::AddTxdSlot(direntry.name);
+	if(CStreaming::ms_aInfoForModel[txdId + STREAM_OFFSET_TXD].GetCdPosnAndSize(posn, size)){
+		debug("%s appears more than once in %s\n", direntry.name, dirname);
+		lastID = -1;
+	}else{
+		AddToCdChain(txdId + STREAM_OFFSET_TXD, direntry, imgSelector, lastID);
+	}
+}
+
 void
 CStreaming::LoadCdDirectory(const char *dirname, int n)
 {
 	int fd, lastID, imgSelector;
-	int modelId, txdId;
+	int modelId;
 	uint32 posn, size;
 	CDirectory::DirectoryInfo direntry;
 	char *dot;
@@ -532,15 +549,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 				lastID = -1;
 			}
 		}else if(IsTxdExtension(dot)){
-			txdId = CTxdStore::FindTxdSlot(direntry.name);
-			if(txdId == -1)
-				txdId = CTxdStore::AddTxdSlot(direntry.name);
-			if(ms_aInfoForModel[txdId + STREAM_OFFSET_TXD].GetCdPosnAndSize(posn, size)){
-				debug("%s appears more than once in %s\n", direntry.name, dirname);
-				lastID = -1;
-			}else{
-				AddToCdChain(txdId + STREAM_OFFSET_TXD, direntry, imgSelector, lastID);
-			}
+			AddTxdToCdChain(direntry, dirname, imgSelector, lastID);
 		}else
 			lastID = -1;
 	}

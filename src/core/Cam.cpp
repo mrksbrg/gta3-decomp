@@ -82,6 +82,63 @@ CCam::Init(void)
 	m_fRoadOffSet = 0.0f;
 }
 
+static float
+FindOrientation(CEntity *entity)
+{
+	if(entity->GetForward().x == 0.0f && entity->GetForward().y == 0.0f)
+		return 0.0f;
+	else
+		return CGeneral::GetATanOfXY(entity->GetForward().x, entity->GetForward().y);
+}
+
+static void
+TurnTo(CCam *cam, int32 direction)
+{
+	if(cam->DirectionWasLooking != direction)
+		TheCamera.m_bJust_Switched = true;
+	cam->DirectionWasLooking = direction;
+}
+
+static bool
+IsVehicleMode(int32 Mode)
+{
+	return Mode == CCam::MODE_CAM_ON_A_STRING || Mode == CCam::MODE_1STPERSON || Mode == CCam::MODE_BEHINDBOAT;
+}
+
+static bool
+IsFirstPersonMode(int32 Mode)
+{
+	return Mode == CCam::MODE_SNIPER || Mode == CCam::MODE_ROCKETLAUNCHER || Mode == CCam::MODE_M16_1STPERSON ||
+	   Mode == CCam::MODE_1STPERSON || Mode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
+static void
+LookOutOfCar(CCam *cam)
+{
+	if(CPad::GetPad(0)->GetLookBehindForCar()){
+		cam->LookBehind();
+		TurnTo(cam, LOOKING_BEHIND);
+	}else if(CPad::GetPad(0)->GetLookLeft()){
+		cam->LookLeft();
+		TurnTo(cam, LOOKING_LEFT);
+	}else if(CPad::GetPad(0)->GetLookRight()){
+		cam->LookRight();
+		TurnTo(cam, LOOKING_RIGHT);
+	}else{
+		TurnTo(cam, LOOKING_FORWARD);
+	}
+}
+
+static void
+LookBehindOnFoot(CCam *cam)
+{
+	if(CPad::GetPad(0)->GetLookBehindForPed()){
+		cam->LookBehind();
+		TurnTo(cam, LOOKING_BEHIND);
+	}else
+		cam->DirectionWasLooking = LOOKING_FORWARD;
+}
+
 void
 CCam::Process(void)
 {
@@ -102,10 +159,7 @@ CCam::Process(void)
 	}else if(CamTargetEntity->IsVehicle()){
 		CameraTarget = CamTargetEntity->GetPosition();
 
-		if(CamTargetEntity->GetForward().x == 0.0f && CamTargetEntity->GetForward().y == 0.0f)
-			TargetOrientation = 0.0f;
-		else
-			TargetOrientation = CGeneral::GetATanOfXY(CamTargetEntity->GetForward().x, CamTargetEntity->GetForward().y);
+		TargetOrientation = FindOrientation(CamTargetEntity);
 
 		CVector Fwd(0.0f, 0.0f, 0.0f);
 		Fwd.x = CamTargetEntity->GetForward().x;
@@ -127,10 +181,7 @@ CCam::Process(void)
 	}else{
 		CameraTarget = CamTargetEntity->GetPosition();
 
-		if(CamTargetEntity->GetForward().x == 0.0f && CamTargetEntity->GetForward().y == 0.0f)
-			TargetOrientation = 0.0f;
-		else
-			TargetOrientation = CGeneral::GetATanOfXY(CamTargetEntity->GetForward().x, CamTargetEntity->GetForward().y);
+		TargetOrientation = FindOrientation(CamTargetEntity);
 		TargetSpeedVar = 0.0f;
 		SpeedVar = 0.0f;
 	}
@@ -292,42 +343,16 @@ CCam::Process(void)
 	LookingRight = false;
 	SourceBeforeLookBehind = Source;
 	if(&TheCamera.Cams[TheCamera.ActiveCam] == this){
-		if((Mode == MODE_CAM_ON_A_STRING || Mode == MODE_1STPERSON || Mode == MODE_BEHINDBOAT) &&
+		if(IsVehicleMode(Mode) &&
 		   CamTargetEntity->IsVehicle()){
-			if(CPad::GetPad(0)->GetLookBehindForCar()){
-				LookBehind();
-				if(DirectionWasLooking != LOOKING_BEHIND)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_BEHIND;
-			}else if(CPad::GetPad(0)->GetLookLeft()){
-				LookLeft();
-				if(DirectionWasLooking != LOOKING_LEFT)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_LEFT;
-			}else if(CPad::GetPad(0)->GetLookRight()){
-				LookRight();
-				if(DirectionWasLooking != LOOKING_RIGHT)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_RIGHT;
-			}else{
-				if(DirectionWasLooking != LOOKING_FORWARD)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_FORWARD;
-			}
+			LookOutOfCar(this);
 		}
 		if(Mode == MODE_FOLLOWPED && CamTargetEntity->IsPed()){
-			if(CPad::GetPad(0)->GetLookBehindForPed()){
-				LookBehind();
-				if(DirectionWasLooking != LOOKING_BEHIND)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_BEHIND;
-			}else
-				DirectionWasLooking = LOOKING_FORWARD;
+			LookBehindOnFoot(this);
 		}
 	}
 
-	if(Mode == MODE_SNIPER || Mode == MODE_ROCKETLAUNCHER || Mode == MODE_M16_1STPERSON ||
-	   Mode == MODE_1STPERSON || Mode == MODE_HELICANNON_1STPERSON || GetWeaponFirstPersonOn())
+	if(IsFirstPersonMode(Mode) || GetWeaponFirstPersonOn())
 		ClipIfPedInFrontOfPlayer();
 }
 

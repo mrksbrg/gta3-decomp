@@ -157,3 +157,14 @@ src/peds/PedLeaveCarObjective.cpp,src/peds/PedObjective.cpp,1b276f90f1
 src/peds/PedMugObjective.cpp,src/peds/PedObjective.cpp,1b9be840a4
 src/renderer/FluffMessages.cpp,src/renderer/FluffScrollBar.cpp,12019dc2b7
 src/control/Script3Peds.cpp,src/control/Script3.cpp,8dfd11e014
+src/control/Script3Places.cpp,src/control/Script3.cpp,ab3b2a15bf
+src/control/Script4PedsAndCars.cpp,src/control/Script4.cpp,71274f95bf
+src/control/Script4Objects.cpp,src/control/Script4.cpp,adcfd320e8
+src/control/ReplayPlayback.cpp,src/control/Replay.cpp,b4b3d6aff9
+src/control/ReplayPeds.cpp,src/control/Replay.cpp,a7aa2f834d
+src/control/GaragesCars.cpp,src/control/Garages.cpp,98e5275ec7
+src/control/GaragesPlayer.cpp,src/control/Garages.cpp,47407d3dd1
+src/control/GaragesScript.cpp,src/control/Garages.cpp,9d7d349484
+src/control/GaragesCrusher.cpp,src/control/GaragesCars.cpp,efa2af5d08
+src/control/GaragesMission.cpp,src/control/GaragesCars.cpp,11c65c53d2
+src/control/GaragesSafeHouse.cpp,src/control/GaragesPlayer.cpp,0acd162626

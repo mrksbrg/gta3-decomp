@@ -27,6 +27,7 @@ import cppscan
 import guard
 
 FILE = os.path.join(guard.REPO, "docs", "refactoring", "covbranches-newer.json.gz")
+BEFORE = FILE.replace("-newer", "-before")  # of the map before that one, see replayed.start_of()
 SPLIT = re.compile(r"&&|\|\|")
 
 
@@ -103,10 +104,12 @@ def anyone(text, turned=False):
 @functools.lru_cache(None)
 def load(commit):
     """{file: {function: [[places], {run: mask}]}}, or nothing if the counts belong to another version."""
-    if not os.path.exists(FILE):
-        return {}
-    data = json.load(gzip.open(FILE, "rt", encoding="utf-8"))
-    return data["files"] if data["commit"] == commit else {}
+    for path in (FILE, BEFORE):
+        if os.path.exists(path):
+            data = json.load(gzip.open(path, "rt", encoding="utf-8"))
+            if data["commit"] == commit:
+                return data["files"]
+    return {}
 
 
 def cut(rows, place):

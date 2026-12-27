@@ -136,6 +136,7 @@ class Judge(unittest.TestCase):
         import drawn
         import logic
         import splits
+        import unplayed
         kinds = []
 
         def check(files, base, tip, executed=True, put_back=None):
@@ -144,6 +145,7 @@ class Judge(unittest.TestCase):
         real = logic.check
         texts = {FILE: (old, new)}
         with mock.patch.object(replayed, "check", check), mock.patch.object(replayed, "show", lambda c, f: old), mock.patch.object(splits, "text_of", lambda f, t: new), \
+                mock.patch.object(unplayed, "of", lambda *a: []), \
                 mock.patch.object(drawn, "problems", lambda *a: list(odd)), mock.patch.object(logic, "check", lambda files, b, t: real(files, texts_of=texts)):
             out = unproven.judge([FILE], "a", "b", **more)
         self.assertTrue(not kinds or kinds[0] == (False, False))  # the questions besides the runs, without the promise of putback.py

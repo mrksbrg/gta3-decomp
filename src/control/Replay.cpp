@@ -118,31 +118,6 @@ uint8* CReplay::paProjectiles;
 int CReplay::nHandleOfPlayerPed[NUMPLAYERS];
 #endif
 
-static void(*CBArray[])(CAnimBlendAssociation*, void*) =
-{
-	nil, &CPed::PedGetupCB, &CPed::PedStaggerCB, &CPed::PedEvadeCB, &CPed::FinishDieAnimCB,
-	&CPed::FinishedWaitCB, &CPed::FinishLaunchCB, &CPed::FinishHitHeadCB, &CPed::PedAnimGetInCB, &CPed::PedAnimDoorOpenCB,
-	&CPed::PedAnimPullPedOutCB, &CPed::PedAnimDoorCloseCB, &CPed::PedSetInCarCB, &CPed::PedSetOutCarCB, &CPed::PedAnimAlignCB,
-	&CPed::PedSetDraggedOutCarCB, &CPed::PedAnimStepOutCarCB, &CPed::PedSetInTrainCB, &CPed::PedSetOutTrainCB, &CPed::FinishedAttackCB,
-	&CPed::FinishFightMoveCB, &PhonePutDownCB, &PhonePickUpCB, &CPed::PedAnimDoorCloseRollingCB, &CPed::FinishJumpCB,
-	&CPed::PedLandCB, &FinishFuckUCB, &CPed::RestoreHeadingRateCB, &CPed::PedSetQuickDraggedOutCarPositionCB, &CPed::PedSetDraggedOutCarPositionCB
-};
-
-static uint8 FindCBFunctionID(void(*f)(CAnimBlendAssociation*, void*))
-{
-	for (int i = 0; i < sizeof(CBArray) / sizeof(*CBArray); i++){
-		if (CBArray[i] == f)
-			return i;
-	}
-
-	return 0;
-}
-
-static void(*FindCBFunction(uint8 id))(CAnimBlendAssociation*, void*)
-{
-	return CBArray[id];
-}
-
 static void ApplyPanelDamageToCar(uint32 panels, CAutomobile* vehicle, bool flying)
 {
 	if(vehicle->Damage.GetPanelStatus(VEHPANEL_FRONT_LEFT) != CDamageManager::GetPanelStatus(panels, VEHPANEL_FRONT_LEFT)){
@@ -405,286 +380,6 @@ void CReplay::RecordThisFrame(void)
 #endif
 }
 
-void CReplay::StorePedUpdate(CPed *ped, int id)
-{
-	tPedUpdatePacket* pp = (tPedUpdatePacket*)&Record.m_pBase[Record.m_nOffset];
-	pp->type = REPLAYPACKET_PED_UPDATE;
-	pp->index = id;
-	pp->heading = 128.0f / PI * ped->m_fRotationCur;
-	pp->matrix.CompressFromFullMatrix(ped->GetMatrix());
-	pp->assoc_group_id = ped->m_animGroup;
-	/* 	Would be more sane to use GetJustIndex(ped->m_pMyVehicle) in following assignment */
-	if (ped->InVehicle())
-		pp->vehicle_index = (CPools::GetVehiclePool()->GetIndex(ped->m_pMyVehicle) >> 8) + 1;
-	else
-		pp->vehicle_index = 0;
-	pp->weapon_model = ped->m_wepModelID;
-	StorePedAnimation(ped, &pp->anim_state);
-	Record.m_nOffset += sizeof(tPedUpdatePacket);
-}
-
-void CReplay::StorePedAnimation(CPed *ped, CStoredAnimationState *state)
-{
-	CAnimBlendAssociation* second;
-	float blend_amount;
-	CAnimBlendAssociation* main = RpAnimBlendClumpGetMainAssociation((RpClump*)ped->m_rwObject, &second, &blend_amount);
-	if (main){
-		state->animId = main->animId;
-		state->time = 255.0f / 4.0f * Clamp(main->currentTime, 0.0f, 4.0f);
-		state->speed = 255.0f / 3.0f * Clamp(main->speed, 0.0f, 3.0f);
-	}else{
-		state->animId = 3;
-		state->time = 0;
-		state->speed = 85;
-	}
-	if (second) {
-		state->secAnimId = second->animId;
-		state->secTime = 255.0f / 4.0f * Clamp(second->currentTime, 0.0f, 4.0f);
-		state->secSpeed = 255.0f / 3.0f * Clamp(second->speed, 0.0f, 3.0f);
-		state->blendAmount = 255.0f / 2.0f * Clamp(blend_amount, 0.0f, 2.0f);
-	}else{
-		state->secAnimId = 0;
-		state->secTime = 0;
-		state->secSpeed = 0;
-		state->blendAmount = 0;
-	}
-	CAnimBlendAssociation* partial = RpAnimBlendClumpGetMainPartialAssociation((RpClump*)ped->m_rwObject);
-	if (partial) {
-		state->partAnimId = partial->animId;
-		state->partAnimTime = 255.0f / 4.0f * Clamp(partial->currentTime, 0.0f, 4.0f);
-		state->partAnimSpeed = 255.0f / 3.0f * Clamp(partial->speed, 0.0f, 3.0f);
-		state->partBlendAmount = 255.0f / 2.0f * Clamp(partial->blendAmount, 0.0f, 2.0f);
-	}else{
-		state->partAnimId = 0;
-		state->partAnimTime = 0;
-		state->partAnimSpeed = 0;
-		state->partBlendAmount = 0;
-	}
-}
-
-static void StoreCallbackID(CAnimBlendAssociation* assoc, uint8& callbackID)
-{
-	if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH || assoc->callbackType == CAnimBlendAssociation::CB_DELETE) {
-		callbackID = FindCBFunctionID(assoc->callback);
-		if (assoc->callbackType == CAnimBlendAssociation::CB_FINISH)
-			callbackID |= 0x80;
-	}else{
-		callbackID = 0;
-	}
-}
-
-void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
-{
-	for (int i = 0; i < NUM_MAIN_ANIMS_IN_REPLAY; i++){
-		CAnimBlendAssociation* assoc = RpAnimBlendClumpGetMainAssociation_N((RpClump*)ped->m_rwObject, i);
-		if (assoc){
-			state->aAnimId[i] = assoc->animId;
-			state->aCurTime[i] = 255.0f / 4.0f * Clamp(assoc->currentTime, 0.0f, 4.0f);
-			state->aSpeed[i] = 255.0f / 3.0f * Clamp(assoc->speed, 0.0f, 3.0f);
-			state->aBlendAmount[i] = 255.0f / 2.0f * Clamp(assoc->blendAmount, 0.0f, 2.0f);
-#ifdef FIX_REPLAY_BUGS
-			state->aBlendDelta[i] = 127.0f / 32.0f * Clamp(assoc->blendDelta, -16.0f, 16.0f);
-#endif
-			state->aFlags[i] = assoc->flags;
-			StoreCallbackID(assoc, state->aFunctionCallbackID[i]);
-		}else{
-			state->aAnimId[i] = ANIM_STD_NUM;
-			state->aCurTime[i] = 0;
-			state->aSpeed[i] = 85;
-			state->aFunctionCallbackID[i] = 0;
-			state->aFlags[i] = 0;
-		}
-	}
-	for (int i = 0; i < NUM_PARTIAL_ANIMS_IN_REPLAY; i++) {
-		CAnimBlendAssociation* assoc = RpAnimBlendClumpGetMainPartialAssociation_N((RpClump*)ped->m_rwObject, i);
-		if (assoc) {
-			state->aAnimId2[i] = assoc->animId;
-			state->aCurTime2[i] = 255.0f / 4.0f * Clamp(assoc->currentTime, 0.0f, 4.0f);
-			state->aSpeed2[i] = 255.0f / 3.0f * Clamp(assoc->speed, 0.0f, 3.0f);
-			state->aBlendAmount2[i] = 255.0f / 2.0f * Clamp(assoc->blendAmount, 0.0f, 2.0f);
-#ifdef FIX_REPLAY_BUGS
-			state->aBlendDelta2[i] = 127.0f / 16.0f * Clamp(assoc->blendDelta, -16.0f, 16.0f);
-#endif
-			state->aFlags2[i] = assoc->flags;
-			StoreCallbackID(assoc, state->aFunctionCallbackID2[i]);
-		}
-		else {
-			state->aAnimId2[i] = ANIM_STD_NUM;
-			state->aCurTime2[i] = 0;
-			state->aSpeed2[i] = 85;
-			state->aFunctionCallbackID2[i] = 0;
-			state->aFlags2[i] = 0;
-		}
-	}
-}
-
-void CReplay::ProcessPedUpdate(CPed *ped, float interpolation, CAddressInReplayBuffer *buffer)
-{
-	tPedUpdatePacket *pp = (tPedUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
-	if (!ped){
-		printf("Replay:Ped wasn't there\n");
-		buffer->m_nOffset += sizeof(tPedUpdatePacket);
-		return;
-	}
-	ped->m_fRotationCur = pp->heading * PI / 128.0f;
-	ped->m_fRotationDest = pp->heading * PI / 128.0f;
-	CMatrix ped_matrix;
-	pp->matrix.DecompressIntoFullMatrix(ped_matrix);
-	ped->GetMatrix() = ped->GetMatrix() * CMatrix(1.0f - interpolation);
-	ped->GetMatrix().GetPosition() *= (1.0f - interpolation);
-	ped->GetMatrix() += CMatrix(interpolation) * ped_matrix;
-	if (pp->vehicle_index) {
-		ped->m_pMyVehicle = CPools::GetVehiclePool()->GetSlot(pp->vehicle_index - 1);
-		ped->bInVehicle = pp->vehicle_index;
-	}
-	else {
-		ped->m_pMyVehicle = nil;
-		ped->bInVehicle = false;
-	}
-	if (pp->assoc_group_id != ped->m_animGroup) {
-		ped->m_animGroup = (AssocGroupId)pp->assoc_group_id;
-		if (ped == FindPlayerPed())
-			((CPlayerPed*)ped)->ReApplyMoveAnims();
-	}
-	RetrievePedAnimation(ped, &pp->anim_state);
-	ped->RemoveWeaponModel(-1);
-	if (pp->weapon_model != (uint8)-1)
-		ped->AddWeaponModel(pp->weapon_model);
-	CWorld::Remove(ped);
-	CWorld::Add(ped);
-	buffer->m_nOffset += sizeof(tPedUpdatePacket);
-}
-
-void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
-{
-	CAnimBlendAssociation* anim1 = CAnimManager::BlendAnimation(
-		(RpClump*)ped->m_rwObject,
-		(state->animId > 3) ? ASSOCGRP_STD : ped->m_animGroup,
-		(AnimationId)state->animId, 100.0f);
-	anim1->SetCurrentTime(state->time * 4.0f / 255.0f);
-	anim1->speed = state->speed * 3.0f / 255.0f;
-	anim1->SetBlend(1.0f, 1.0f);
-	anim1->callbackType = CAnimBlendAssociation::CB_NONE;
-	if (state->blendAmount && state->secAnimId){
-		float time = state->secTime * 4.0f / 255.0f;
-		float speed = state->secSpeed * 3.0f / 255.0f;
-		float blend = state->blendAmount * 2.0f / 255.0f;
-		CAnimBlendAssociation* anim2 = CAnimManager::BlendAnimation(
-			(RpClump*)ped->m_rwObject,
-			(state->secAnimId > 3) ? ASSOCGRP_STD : ped->m_animGroup,
-			(AnimationId)state->secAnimId, 100.0f);
-		anim2->SetCurrentTime(time);
-		anim2->speed = speed;
-		anim2->SetBlend(blend, 1.0f);
-		anim2->callbackType = CAnimBlendAssociation::CB_NONE;
-	}
-	RpAnimBlendClumpRemoveAssociations((RpClump*)ped->m_rwObject, 0x10);
-	if (state->partAnimId){
-		float time = state->partAnimTime * 4.0f / 255.0f;
-		float speed = state->partAnimSpeed * 3.0f / 255.0f;
-		float blend = state->partBlendAmount * 2.0f / 255.0f;
-		if (blend > 0.0f && state->partAnimId != ANIM_STD_IDLE){
-			CAnimBlendAssociation* anim3 = CAnimManager::BlendAnimation(
-				(RpClump*)ped->m_rwObject, ASSOCGRP_STD, (AnimationId)state->partAnimId, 1000.0f);
-			anim3->SetCurrentTime(time);
-			anim3->speed = speed;
-			anim3->SetBlend(blend, 0.0f);
-		}
-	}
-}
-
-static void SetAnimCallback(CAnimBlendAssociation* anim, uint8 callback, CPed *ped)
-{
-	if (!callback)
-		anim->callbackType = CAnimBlendAssociation::CB_NONE;
-	else if (callback & 0x80)
-		anim->SetFinishCallback(FindCBFunction(callback & 0x7F), ped);
-	else
-		anim->SetDeleteCallback(FindCBFunction(callback & 0x7F), ped);
-}
-
-void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
-{
-#ifdef FIX_REPLAY_BUGS
-	CAnimBlendAssociation* assoc;
-	for (int i = 0; ((assoc = RpAnimBlendClumpGetMainAssociation_N(ped->GetClump(), i))); i++)
-		assoc->SetBlend(0.0f, -1.0f);
-	for (int i = 0; ((assoc = RpAnimBlendClumpGetMainPartialAssociation_N(ped->GetClump(), i))); i++)
-		assoc->SetBlend(0.0f, -1.0f);
-#endif
-	for (int i = 0; i < NUM_MAIN_ANIMS_IN_REPLAY; i++) {
-		if (state->aAnimId[i] == ANIM_STD_NUM)
-			continue;
-#ifdef FIX_REPLAY_BUGS
-		CAnimBlendAssociation* anim = CAnimManager::AddAnimation(ped->GetClump(),
-			state->aAnimId[i] > 3 ? ASSOCGRP_STD : ped->m_animGroup,
-			(AnimationId)state->aAnimId[i]);
-#else
-		CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(
-			(RpClump*)ped->m_rwObject,
-			state->aAnimId[i] > 3 ? ASSOCGRP_STD : ped->m_animGroup,
-			(AnimationId)state->aAnimId[i], 100.0f);
-#endif
-		anim->SetCurrentTime(state->aCurTime[i] * 4.0f / 255.0f);
-		anim->speed = state->aSpeed[i] * 3.0f / 255.0f;
-#ifdef FIX_REPLAY_BUGS
-		anim->SetBlend(state->aBlendAmount[i] * 2.0f / 255.0f, state->aBlendDelta[i] * 16.0f / 127.0f);
-#else
-		anim->SetBlend(state->aBlendAmount[i], 1.0f);
-#endif
-		anim->flags = state->aFlags[i];
-		SetAnimCallback(anim, state->aFunctionCallbackID[i], ped);
-	}
-	for (int i = 0; i < NUM_PARTIAL_ANIMS_IN_REPLAY; i++) {
-		if (state->aAnimId2[i] == ANIM_STD_NUM)
-			continue;
-#ifdef FIX_REPLAY_BUGS
-		CAnimBlendAssociation* anim = CAnimManager::AddAnimation(ped->GetClump(),
-			state->aAnimId2[i] > 3 ? ASSOCGRP_STD : ped->m_animGroup,
-			(AnimationId)state->aAnimId2[i]);
-#else
-		CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(
-			(RpClump*)ped->m_rwObject,
-			state->aAnimId2[i] > 3 ? ASSOCGRP_STD : ped->m_animGroup,
-			(AnimationId)state->aAnimId2[i], 100.0f);
-#endif
-		anim->SetCurrentTime(state->aCurTime2[i] * 4.0f / 255.0f);
-		anim->speed = state->aSpeed2[i] * 3.0f / 255.0f;
-#ifdef FIX_REPLAY_BUGS
-		anim->SetBlend(state->aBlendAmount2[i] * 2.0f / 255.0f, state->aBlendDelta2[i] * 16.0f / 127.0f);
-#else
-		anim->SetBlend(state->aBlendAmount2[i], 1.0f);
-#endif
-		anim->flags = state->aFlags2[i];
-		SetAnimCallback(anim, state->aFunctionCallbackID2[i], ped);
-	}
-}
-
-void CReplay::PlaybackThisFrame(void)
-{
-	static int FrameSloMo = 0;
-	CAddressInReplayBuffer buf = Playback;
-	if (PlayBackThisFrameInterpolation(&buf, 1.0f, nil)){
-		DMAudio.SetEffectsFadeVol(127);
-		DMAudio.SetMusicFadeVol(127);
-		return;
-	}
-	if (FrameSloMo){
-		CAddressInReplayBuffer buf_sm = buf;
-		if (PlayBackThisFrameInterpolation(&buf_sm, FrameSloMo * 1.0f / SlowMotion, nil)){
-			DMAudio.SetEffectsFadeVol(127);
-			DMAudio.SetMusicFadeVol(127);
-			return;
-		}
-	}
-	FrameSloMo = (FrameSloMo + 1) % SlowMotion;
-	if (FrameSloMo == 0)
-		Playback = buf;
-	ProcessLookAroundCam();
-	DMAudio.SetEffectsFadeVol(0);
-	DMAudio.SetMusicFadeVol(0);
-}
-
 // next two functions are only found in mobile version
 // most likely they were optimized out for being unused
 
@@ -708,6 +403,22 @@ bool CReplay::FastForwardToTime(uint32 start)
 	return true;
 }
 
+void
+CReplay::StoreCarParts(tVehicleUpdatePacket *vp, CAutomobile *car)
+{
+	for (int i = 0; i < 4; i++){
+		vp->wheel_susp_dist[i] = 50.0f * car->m_aSuspensionSpringRatio[i];
+		vp->wheel_rotation[i] = 128.0f / PI * car->m_aWheelRotation[i];
+	}
+	vp->door_angles[0] = 127.0f / PI * car->Doors[2].m_fAngle;
+	vp->door_angles[1] = 127.0f / PI * car->Doors[3].m_fAngle;
+	vp->door_status = 0;
+	for (int i = 0; i < 6; i++){
+		if (car->Damage.GetDoorStatus(i) == DOOR_STATUS_MISSING)
+			vp->door_status |= BIT(i);
+	}
+}
+
 void CReplay::StoreCarUpdate(CVehicle *vehicle, int id)
 {
 	tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&Record.m_pBase[Record.m_nOffset];
@@ -729,89 +440,9 @@ void CReplay::StoreCarUpdate(CVehicle *vehicle, int id)
 		vp->wheel_state = 50.0f * vehicle->m_fSteerAngle;
 	if (vehicle->IsCar()){
 		CAutomobile* car = (CAutomobile*)vehicle;
-		for (int i = 0; i < 4; i++){
-			vp->wheel_susp_dist[i] = 50.0f * car->m_aSuspensionSpringRatio[i];
-			vp->wheel_rotation[i] = 128.0f / PI * car->m_aWheelRotation[i];
-		}
-		vp->door_angles[0] = 127.0f / PI * car->Doors[2].m_fAngle;
-		vp->door_angles[1] = 127.0f / PI * car->Doors[3].m_fAngle;
-		vp->door_status = 0;
-		for (int i = 0; i < 6; i++){
-			if (car->Damage.GetDoorStatus(i) == DOOR_STATUS_MISSING)
-				vp->door_status |= BIT(i);
-		}
+		StoreCarParts(vp, car);
 	}
 	Record.m_nOffset += sizeof(tVehicleUpdatePacket);
-}
-
-void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer)
-{
-	tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
-	if (!vehicle){
-		printf("Replay:Car wasn't there");
-		return;
-	}
-	CMatrix vehicle_matrix;
-	vp->matrix.DecompressIntoFullMatrix(vehicle_matrix);
-	vehicle->GetMatrix() = vehicle->GetMatrix() * CMatrix(1.0f - interpolation);
-	vehicle->GetMatrix().GetPosition() *= (1.0f - interpolation);
-	vehicle->GetMatrix() += CMatrix(interpolation) * vehicle_matrix;
-	vehicle->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-	vehicle->m_fHealth = 4 * vp->health;
-	vehicle->m_fGasPedal = vp->acceleration / 100.0f;
-	if (vehicle->IsCar())
-		ApplyPanelDamageToCar(vp->panels, (CAutomobile*)vehicle, true);
-	vehicle->m_vecMoveSpeed = CVector(vp->velocityX / 8000.0f, vp->velocityY / 8000.0f, vp->velocityZ / 8000.0f);
-	if (vehicle->GetModelIndex() == MI_RHINO) {
-		((CAutomobile*)vehicle)->m_fCarGunLR = vp->car_gun * PI / 128.0f;
-		vehicle->m_fSteerAngle = 0.0f;
-	}else{
-		vehicle->m_fSteerAngle = vp->wheel_state / 50.0f;
-	}
-	if (vehicle->IsCar()) {
-		CAutomobile* car = (CAutomobile*)vehicle;
-		for (int i = 0; i < 4; i++) {
-			car->m_aSuspensionSpringRatio[i] = vp->wheel_susp_dist[i] / 50.0f;
-			car->m_aWheelRotation[i] = vp->wheel_rotation[i] * PI / 128.0f;
-		}
-		car->Doors[DOOR_FRONT_LEFT].m_fAngle = car->Doors[DOOR_FRONT_LEFT].m_fPrevAngle = vp->door_angles[0] * PI / 127.0f;
-		car->Doors[DOOR_FRONT_RIGHT].m_fAngle = car->Doors[DOOR_FRONT_RIGHT].m_fPrevAngle = vp->door_angles[1] * PI / 127.0f;
-		if (vp->door_angles[0])
-			car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
-		if (vp->door_angles[1])
-			car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_SWINGING);
-		if (vp->door_status & 1 && car->Damage.GetDoorStatus(DOOR_BONNET) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_BONNET, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_BONNET, DOOR_BONNET, true);
-		}
-		if (vp->door_status & 2 && car->Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_BOOT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_BOOT, DOOR_BOOT, true);
-		}
-		if (vp->door_status & 4 && car->Damage.GetDoorStatus(DOOR_FRONT_LEFT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT, true);
-		}
-		if (vp->door_status & 8 && car->Damage.GetDoorStatus(DOOR_FRONT_RIGHT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT, true);
-		}
-		if (vp->door_status & 0x10 && car->Damage.GetDoorStatus(DOOR_REAR_LEFT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT, true);
-		}
-		if (vp->door_status & 0x20 && car->Damage.GetDoorStatus(DOOR_REAR_RIGHT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT, true);
-		}
-	}
-	vehicle->bEngineOn = true;
-	if (vehicle->IsCar())
-		((CAutomobile*)vehicle)->m_nDriveWheelsOnGround = 4;
-	CWorld::Remove(vehicle);
-	CWorld::Add(vehicle);
-	if (vehicle->IsBoat())
-		((CBoat*)vehicle)->m_bIsAnchored = false;
 }
 
 static void RemoveVehicleInSlot(int i)
@@ -832,190 +463,6 @@ static void RemovePedInSlot(int i)
 	/* Removing peds not present in this frame. */
 	CWorld::Remove(p);
 	delete p;
-}
-
-void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float split)
-{
-	TheCamera.GetMatrix() = TheCamera.GetMatrix() * CMatrix(split);
-	TheCamera.GetMatrix().GetPosition() *= split;
-	TheCamera.GetMatrix() += CMatrix(interpolation) * pg->camera_pos;
-	RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-	pm->pos = TheCamera.GetPosition();
-	pm->at = TheCamera.GetForward();
-	pm->up = TheCamera.GetUp();
-	pm->right = TheCamera.GetRight();
-	CameraFocusX = split * CameraFocusX + interpolation * pg->player_pos.x;
-	CameraFocusY = split * CameraFocusY + interpolation * pg->player_pos.y;
-	CameraFocusZ = split * CameraFocusZ + interpolation * pg->player_pos.z;
-	bPlayerInRCBuggy = pg->in_rcvehicle;
-}
-
-void CReplay::PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer)
-{
-	tPedHeaderPacket* ph = (tPedHeaderPacket*)&ptr[offset];
-	if (!CPools::GetPedPool()->GetSlot(ph->index)) {
-		if (CStreaming::ms_aInfoForModel[ph->mi].m_loadState != 1) {
-			CStreaming::RequestModel(ph->mi, 0);
-		}
-		else {
-			CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
-			new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
-			new_p->GetMatrix().SetUnity();
-			CWorld::Add(new_p);
-		}
-	}
-	buffer->m_nOffset += sizeof(tPedHeaderPacket);
-}
-
-bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
-	/* Mistake. Not even sure what this is even doing here...
-	 * PlayerWanted is a backup to restore at the end of replay.
-	 * Setting current wanted pointer to it makes it useless.
-	 * Causes picking up bribes in replays reducing wanted level bug.
-	 * Obviously fact of picking them up is a bug on its own,
-	 * but it doesn't cancel this one.
-	 */
-#ifndef FIX_REPLAY_BUGS
-	FindPlayerPed()->m_pWanted = &PlayerWanted;
-#endif
-
-	CBulletTraces::Init();
-	float split = 1.0f - interpolation;
-	int ped_min_index = 0; /* Optimization due to peds and vehicles placed in buffer sequentially. */
-	int vehicle_min_index = 0; /* So next ped can't have pool index less than current. */
-	for(;;){
-		uint8* ptr = buffer->m_pBase;
-		uint32 offset = buffer->m_nOffset;
-		uint8 type = ptr[offset];
-		if (type == REPLAYPACKET_ENDOFFRAME)
-			break;
-		switch (type) {
-		case REPLAYPACKET_END:
-		{
-			int slot = buffer->m_bSlot;
-			if (BufferStatus[slot] == REPLAYBUFFER_RECORD) {
-				FinishPlayback();
-				return true;
-			}
-			buffer->m_bSlot = (slot + 1) % NUM_REPLAYBUFFERS;
-			buffer->m_nOffset = 0;
-			buffer->m_pBase = Buffers[buffer->m_bSlot];
-			ped_min_index = 0;
-			vehicle_min_index = 0;
-			break;
-		}
-		case REPLAYPACKET_VEHICLE:
-		{
-			tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&ptr[offset];
-			for (int i = vehicle_min_index; i < vp->index; i++)
-				RemoveVehicleInSlot(i);
-			vehicle_min_index = vp->index + 1;
-			CVehicle* v = CPools::GetVehiclePool()->GetSlot(vp->index);
-			CVehicle* new_v;
-			if (!v) {
-				int mi = vp->mi;
-				if (CStreaming::ms_aInfoForModel[mi].m_loadState != 1) {
-					CStreaming::RequestModel(mi, 0);
-				}
-				else {
-					if (mi == MI_DEADDODO || mi == MI_AIRTRAIN) {
-						new_v = new(vp->index << 8) CPlane(mi, 2);
-					}
-					else if (mi == MI_TRAIN) {
-						new_v = new(vp->index << 8) CTrain(mi, 2);
-					}
-					else if (mi == MI_CHOPPER || mi == MI_ESCAPE) {
-						new_v = new(vp->index << 8) CHeli(mi, 2);
-					}
-					else if (CModelInfo::IsBoatModel(mi)){
-						new_v = new(vp->index << 8) CBoat(mi, 2);
-					}
-					else{
-						new_v = new(vp->index << 8) CAutomobile(mi, 2);
-					}
-					new_v->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
-					vp->matrix.DecompressIntoFullMatrix(new_v->GetMatrix());
-					new_v->m_currentColour1 = vp->primary_color;
-					new_v->m_currentColour2 = vp->secondary_color;
-					CWorld::Add(new_v);
-				}
-			}
-			ProcessCarUpdate(CPools::GetVehiclePool()->GetSlot(vp->index), interpolation, buffer);
-			buffer->m_nOffset += sizeof(tVehicleUpdatePacket);
-			break;
-		}
-		case REPLAYPACKET_PED_HEADER:
-			PlayBackPedHeader(ptr, offset, buffer);
-			break;
-		case REPLAYPACKET_PED_UPDATE:
-		{
-			tPedUpdatePacket* pu = (tPedUpdatePacket*)&ptr[offset];
-			for (int i = ped_min_index; i < pu->index; i++)
-				RemovePedInSlot(i);
-			ped_min_index = pu->index + 1;
-			ProcessPedUpdate(CPools::GetPedPool()->GetSlot(pu->index), interpolation, buffer);
-			break;
-		}
-		case REPLAYPACKET_GENERAL:
-		{
-			tGeneralPacket* pg = (tGeneralPacket*)&ptr[offset];
-			PlayBackCamera(pg, interpolation, split);
-			buffer->m_nOffset += sizeof(tGeneralPacket);
-			break;
-		}
-		case REPLAYPACKET_CLOCK:
-		{
-			tClockPacket* pc = (tClockPacket*)&ptr[offset];
-			CClock::SetGameClock(pc->hours, pc->minutes);
-			buffer->m_nOffset += sizeof(tClockPacket);
-			break;
-		}
-		case REPLAYPACKET_WEATHER:
-		{
-			tWeatherPacket* pw = (tWeatherPacket*)&ptr[offset];
-			CWeather::OldWeatherType = pw->old_weather;
-			CWeather::NewWeatherType = pw->new_weather;
-			CWeather::InterpolationValue = pw->interpolation;
-			buffer->m_nOffset += sizeof(tWeatherPacket);
-			break;
-		}
-		case REPLAYPACKET_ENDOFFRAME:
-		{
-			/* Not supposed to be here. */
-			assert(false);
-			buffer->m_nOffset++;
-			break;
-		}
-		case REPLAYPACKET_TIMER:
-		{
-			tTimerPacket* pt = (tTimerPacket*)&ptr[offset];
-			if (pTimer)
-				*pTimer = pt->timer;
-			CTimer::SetTimeInMilliseconds(pt->timer);
-			buffer->m_nOffset += sizeof(tTimerPacket);
-			break;
-		}
-		case REPLAYPACKET_BULLET_TRACES:
-		{
-			tBulletTracePacket* pb = (tBulletTracePacket*)&ptr[offset];
-			CBulletTraces::aTraces[pb->index].m_bInUse = true;
-			CBulletTraces::aTraces[pb->index].m_framesInUse = pb->frames;
-			CBulletTraces::aTraces[pb->index].m_lifeTime = pb->lifetime;
-			CBulletTraces::aTraces[pb->index].m_vecCurrentPos = pb->inf;
-			CBulletTraces::aTraces[pb->index].m_vecTargetPos = pb->sup;
-			buffer->m_nOffset += sizeof(tBulletTracePacket);
-		}
-		default:
-			break;
-		}
-	}
-	buffer->m_nOffset += 4;
-	for (int i = vehicle_min_index; i < CPools::GetVehiclePool()->GetSize(); i++)
-		RemoveVehicleInSlot(i);
-	for (int i = ped_min_index; i < CPools::GetPedPool()->GetSize(); i++)
-		RemovePedInSlot(i);
-	ProcessReplayCamera();
-	return false;
 }
 
 void CReplay::FinishPlayback(void)
@@ -1055,48 +502,17 @@ void CReplay::EmptyReplayBuffer(void)
 	MarkEverythingAsNew();
 }
 
-void CReplay::ProcessReplayCamera(void)
+int CReplay::FindOldestBuffer(void)
 {
-	switch (CameraMode) {
-	case REPLAYCAMMODE_TOPDOWN:
-	{
-		TheCamera.SetPosition(CameraFocusX, CameraFocusY, CameraFocusZ + 15.0f);
-		TheCamera.GetForward() = CVector(0.0f, 0.0f, -1.0f);
-		TheCamera.GetUp() = CVector(0.0f, 1.0f, 0.0f);
-		TheCamera.GetRight() = CVector(1.0f, 0.0f, 0.0f);
-		RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-		pm->pos = TheCamera.GetPosition();
-		pm->at = TheCamera.GetForward();
-		pm->up = TheCamera.GetUp();
-		pm->right = TheCamera.GetRight();
-		break;
-	}
-	case REPLAYCAMMODE_FIXED:
-	{
-		TheCamera.GetMatrix().GetPosition() = CVector(CameraFixedX, CameraFixedY, CameraFixedZ);
-		CVector forward(CameraFocusX - CameraFixedX, CameraFocusY - CameraFixedY, CameraFocusZ - CameraFixedZ);
-		forward.Normalise();
-		CVector right = CrossProduct(CVector(0.0f, 0.0f, 1.0f), forward);
-		right.Normalise();
-		CVector up = CrossProduct(forward, right);
-		up.Normalise();
-		TheCamera.GetMatrix().GetForward() = forward;
-		TheCamera.GetMatrix().GetUp() = up;
-		TheCamera.GetMatrix().GetRight() = right;
-		RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-		pm->pos = TheCamera.GetMatrix().GetPosition();
-		pm->at = TheCamera.GetMatrix().GetForward();
-		pm->up = TheCamera.GetMatrix().GetUp();
-		pm->right = TheCamera.GetMatrix().GetRight();
-		break;
-	}
-	default:
-		break;
-	}
-	TheCamera.m_vecGameCamPos = TheCamera.GetMatrix().GetPosition();
-	TheCamera.CalculateDerivedValues();
-	RwMatrixUpdate(RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)));
-	RwFrameUpdateObjects(RwCameraGetFrame(TheCamera.m_pRwCamera));
+	int current;
+	for (current = 0; current < NUM_REPLAYBUFFERS; current++)
+		if (BufferStatus[current] == REPLAYBUFFER_RECORD)
+			break;
+	int first;
+	for (first = (current + 1) % NUM_REPLAYBUFFERS; ; first = (first + 1) % NUM_REPLAYBUFFERS)
+		if (BufferStatus[first] == REPLAYBUFFER_RECORD || BufferStatus[first] == REPLAYBUFFER_PLAYBACK)
+			break;
+	return first;
 }
 
 void CReplay::TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float cam_z, bool load_scene)
@@ -1115,14 +531,7 @@ void CReplay::TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float ca
 	DMAudio.ChangeMusicMode(MUSICMODE_FRONTEND);
 	DMAudio.SetEffectsFadeVol(0);
 	DMAudio.SetMusicFadeVol(0);
-	int current;
-	for (current = 0; current < NUM_REPLAYBUFFERS; current++)
-		if (BufferStatus[current] == REPLAYBUFFER_RECORD)
-			break;
-	int first;
-	for (first = (current + 1) % NUM_REPLAYBUFFERS; ; first = (first + 1) % NUM_REPLAYBUFFERS)
-		if (BufferStatus[first] == REPLAYBUFFER_RECORD || BufferStatus[first] == REPLAYBUFFER_PLAYBACK)
-			break;
+	int first = FindOldestBuffer();
 	Playback.m_bSlot = first;
 	Playback.m_nOffset = 0;
 	Playback.m_pBase = Buffers[first];
@@ -1209,19 +618,25 @@ void CReplay::StoreStuffInMem(void)
 #endif
 }
 
+static void
+DestroyAtomicModel(CVehicle* vehicle)
+{
+	vehicle->GetMatrix().Detach();
+	if (vehicle->m_rwObject){
+		if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
+			RwFrame* frame = RpAtomicGetFrame((RpAtomic*)vehicle->m_rwObject);
+			RpAtomicDestroy((RpAtomic*)vehicle->m_rwObject);
+			RwFrameDestroy(frame);
+		}
+		vehicle->m_rwObject = nil;
+	}
+}
+
 static void RestorePlaneModel(CVehicle* vehicle, int mi)
 {
 	CVehicleModelInfo* info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(mi);
 	if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
-		vehicle->GetMatrix().Detach();
-		if (vehicle->m_rwObject){
-			if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
-				RwFrame* frame = RpAtomicGetFrame((RpAtomic*)vehicle->m_rwObject);
-				RpAtomicDestroy((RpAtomic*)vehicle->m_rwObject);
-				RwFrameDestroy(frame);
-			}
-			vehicle->m_rwObject = nil;
-		}
+		DestroyAtomicModel(vehicle);
 	}else{
 		vehicle->DeleteRwObject();
 		int model_id = info->m_wheelId;
@@ -1303,6 +718,100 @@ void CReplay::RestoreWorld(void)
 	CWorld::GetBigBuildingList(LEVEL_GENERIC).first = BigBuildingPtrList;
 }
 
+static void
+RestoreDummies(void)
+{
+	int i = CPools::GetDummyPool()->GetSize();
+	while (--i >= 0) {
+		CDummy* dummy = CPools::GetDummyPool()->GetSlot(i);
+		if (!dummy)
+			continue;
+		int mi = dummy->GetModelIndex();
+		ReloadModel(dummy, mi);
+		AttachModel(dummy);
+	}
+}
+
+static bool
+IsPlaneModel(int mi)
+{
+	return mi == MI_AIRTRAIN || mi == MI_DEADDODO;
+}
+
+static void
+RestoreVehicles(void)
+{
+	int i = CPools::GetVehiclePool()->GetSize();
+	while (--i >= 0) {
+		CVehicle* vehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (!vehicle)
+			continue;
+		int mi = vehicle->GetModelIndex();
+		ReloadModel(vehicle, mi);
+		if (mi == MI_DODO){
+			CAutomobile* dodo = (CAutomobile*)vehicle;
+			RestoreDodoWheels(dodo);
+		}
+		if (vehicle->IsCar()){
+			CAutomobile* car = (CAutomobile*)vehicle;
+			RestoreCarDamage(car);
+		}
+		AddToAudio(vehicle);
+		CCarCtrl::UpdateCarCount(vehicle, false);
+		if ((IsPlaneModel(mi)) && vehicle->m_rwObject){
+			RestorePlaneModel(vehicle, mi);
+		}
+	}
+}
+
+static void
+RestorePeds(void)
+{
+	int i = CPools::GetPedPool()->GetSize();
+	while (--i >= 0) {
+		CPed* ped = CPools::GetPedPool()->GetSlot(i);
+		if (!ped)
+			continue;
+		int mi = ped->GetModelIndex();
+		ReloadModel(ped, mi);
+		ped->m_pVehicleAnim = nil;
+		AddToAudio(ped);
+		CPopulation::UpdatePedCount((ePedType)ped->m_nPedType, false);
+		if (ped->m_wepModelID >= 0)
+			ped->AddWeaponModel(ped->m_wepModelID);
+	}
+}
+
+void
+CReplay::RestorePedAnimations(void)
+{
+	for (int i = 0; i < CPools::GetPedPool()->GetSize(); i++) {
+		CPed* ped = CPools::GetPedPool()->GetSlot(i);
+		if (!ped)
+			continue;
+		RetrieveDetailedPedAnimation(ped, &pPedAnims[i]);
+	}
+	delete[] pPedAnims;
+	pPedAnims = nil;
+}
+
+void
+CReplay::RestoreTimeAndWeather(void)
+{
+	CTimer::SetTimeInMilliseconds(Time1);
+	CTimer::SetTimeInMillisecondsNonClipped(Time2);
+	CTimer::SetPreviousTimeInMilliseconds(Time3);
+	CTimer::SetTimeInMillisecondsPauseMode(Time4);
+	CTimer::SetTimeScale(TimeScale);
+	CTimer::SetFrameCounter(Frame);
+	CTimer::SetTimeStep(TimeStep);
+	CTimer::SetTimeStepNonClipped(TimeStepNonClipped);
+	CClock::SetGameClock(ClockHours, ClockMinutes);
+	CWeather::OldWeatherType = OldWeatherType;
+	CWeather::NewWeatherType = NewWeatherType;
+	CWeather::InterpolationValue = WeatherInterpolationValue;
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1336,71 +845,13 @@ void CReplay::RestoreStuffFromMem(void)
 #endif
 	FindPlayerPed()->m_pWanted = new CWanted(PlayerWanted);
 	CWorld::Players[0] = PlayerInfo;
-	int i = CPools::GetPedPool()->GetSize();
-	while (--i >= 0) {
-		CPed* ped = CPools::GetPedPool()->GetSlot(i);
-		if (!ped)
-			continue;
-		int mi = ped->GetModelIndex();
-		ReloadModel(ped, mi);
-		ped->m_pVehicleAnim = nil;
-		AddToAudio(ped);
-		CPopulation::UpdatePedCount((ePedType)ped->m_nPedType, false);
-		if (ped->m_wepModelID >= 0)
-			ped->AddWeaponModel(ped->m_wepModelID);
-	}
-	i = CPools::GetVehiclePool()->GetSize();
-	while (--i >= 0) {
-		CVehicle* vehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!vehicle)
-			continue;
-		int mi = vehicle->GetModelIndex();
-		ReloadModel(vehicle, mi);
-		if (mi == MI_DODO){
-			CAutomobile* dodo = (CAutomobile*)vehicle;
-			RestoreDodoWheels(dodo);
-		}
-		if (vehicle->IsCar()){
-			CAutomobile* car = (CAutomobile*)vehicle;
-			RestoreCarDamage(car);
-		}
-		AddToAudio(vehicle);
-		CCarCtrl::UpdateCarCount(vehicle, false);
-		if ((mi == MI_AIRTRAIN || mi == MI_DEADDODO) && vehicle->m_rwObject){
-			RestorePlaneModel(vehicle, mi);
-		}
-	}
+	RestorePeds();
+	RestoreVehicles();
 	PrintElementsInPtrList();
 	RestoreObjects();
-	i = CPools::GetDummyPool()->GetSize();
-	while (--i >= 0) {
-		CDummy* dummy = CPools::GetDummyPool()->GetSlot(i);
-		if (!dummy)
-			continue;
-		int mi = dummy->GetModelIndex();
-		ReloadModel(dummy, mi);
-		AttachModel(dummy);
-	}
-	CTimer::SetTimeInMilliseconds(Time1);
-	CTimer::SetTimeInMillisecondsNonClipped(Time2);
-	CTimer::SetPreviousTimeInMilliseconds(Time3);
-	CTimer::SetTimeInMillisecondsPauseMode(Time4);
-	CTimer::SetTimeScale(TimeScale);
-	CTimer::SetFrameCounter(Frame);
-	CTimer::SetTimeStep(TimeStep);
-	CTimer::SetTimeStepNonClipped(TimeStepNonClipped);
-	CClock::SetGameClock(ClockHours, ClockMinutes);
-	CWeather::OldWeatherType = OldWeatherType;
-	CWeather::NewWeatherType = NewWeatherType;
-	CWeather::InterpolationValue = WeatherInterpolationValue;
-	for (int i = 0; i < CPools::GetPedPool()->GetSize(); i++) {
-		CPed* ped = CPools::GetPedPool()->GetSlot(i);
-		if (!ped)
-			continue;
-		RetrieveDetailedPedAnimation(ped, &pPedAnims[i]);
-	}
-	delete[] pPedAnims;
-	pPedAnims = nil;
+	RestoreDummies();
+	RestoreTimeAndWeather();
+	RestorePedAnimations();
 #ifdef FIX_BUGS
 	memcpy(CGarages::aGarages, pGarages, sizeof(CGarages::aGarages));
 	delete[] pGarages;
@@ -1426,19 +877,24 @@ void CReplay::EmptyPedsAndVehiclePools(void)
 {
 	int i = CPools::GetVehiclePool()->GetSize();
 	while (--i >= 0) {
-		CVehicle* v = CPools::GetVehiclePool()->GetSlot(i);
-		if (!v)
-			continue;
-		CWorld::Remove(v);
-		delete v;
+		RemoveVehicleInSlot(i);
 	}
 	i = CPools::GetPedPool()->GetSize();
 	while (--i >= 0) {
-		CPed* p = CPools::GetPedPool()->GetSlot(i);
-		if (!p)
+		RemovePedInSlot(i);
+	}
+}
+
+static void
+RemoveDummies(void)
+{
+	int i = CPools::GetDummyPool()->GetSize();
+	while (--i >= 0) {
+		CDummy* d = CPools::GetDummyPool()->GetSlot(i);
+		if (!d)
 			continue;
-		CWorld::Remove(p);
-		delete p;
+		CWorld::Remove(d);
+		delete d;
 	}
 }
 
@@ -1453,13 +909,18 @@ void CReplay::EmptyAllPools(void)
 		CWorld::Remove(o);
 		delete o;
 	}
-	i = CPools::GetDummyPool()->GetSize();
+	RemoveDummies();
+}
+
+static void
+MarkPedsAsNew(void)
+{
+	int i = CPools::GetPedPool()->GetSize();
 	while (--i >= 0) {
-		CDummy* d = CPools::GetDummyPool()->GetSlot(i);
-		if (!d)
+		CPed* p = CPools::GetPedPool()->GetSlot(i);
+		if (!p)
 			continue;
-		CWorld::Remove(d);
-		delete d;
+		p->bHasAlreadyBeenRecorded = false;
 	}
 }
 
@@ -1472,13 +933,7 @@ void CReplay::MarkEverythingAsNew(void)
 			continue;
 		v->bHasAlreadyBeenRecorded = false;
 	}
-	i = CPools::GetPedPool()->GetSize();
-	while (--i >= 0) {
-		CPed* p = CPools::GetPedPool()->GetSlot(i);
-		if (!p)
-			continue;
-		p->bHasAlreadyBeenRecorded = false;
-	}
+	MarkPedsAsNew();
 }
 
 void CReplay::SaveReplayToHD(void)
@@ -1495,14 +950,7 @@ void CReplay::SaveReplayToHD(void)
 		return;
 	}
 	CFileMgr::Write(fw, "gta3_7f", sizeof("gta3_7f"));
-	int current;
-	for (current = 0; current < NUM_REPLAYBUFFERS; current++)
-		if (BufferStatus[current] == REPLAYBUFFER_RECORD)
-			break;
-	int first;
-	for (first = (current + 1) % NUM_REPLAYBUFFERS; ; first = (first + 1) % NUM_REPLAYBUFFERS)
-		if (BufferStatus[first] == REPLAYBUFFER_RECORD || BufferStatus[first] == REPLAYBUFFER_PLAYBACK)
-			break;
+	int first = FindOldestBuffer();
 	for(int i = first; ; i = (i + 1) % NUM_REPLAYBUFFERS){
 		CFileMgr::Write(fw, (char*)Buffers[i], sizeof(Buffers[i]));
 		if (BufferStatus[i] == REPLAYBUFFER_RECORD)
@@ -1578,71 +1026,6 @@ void CReplay::FindFirstFocusCoordinate(CVector *coord)
 			}
 		}
 	}
-}
-
-bool CReplay::ShouldStandardCameraBeProcessed(void)
-{
-	if (Mode != MODE_PLAYBACK)
-		return true;
-	if (FramesActiveLookAroundCam || bPlayerInRCBuggy)
-		return false;
-	return FindPlayerVehicle() != nil;
-}
-
-void CReplay::ProcessLookAroundCam(void)
-{
-	if (!bAllowLookAroundCam)
-		return;
-	float x_moved = CPad::NewMouseControllerState.x / 200.0f;
-	float y_moved = CPad::NewMouseControllerState.y / 200.0f;
-	if (x_moved > 0.01f || y_moved > 0.01f) {
-		if (FramesActiveLookAroundCam == 0)
-			fDistanceLookAroundCam = 9.0f;
-		FramesActiveLookAroundCam = 60;
-	}
-	if (bPlayerInRCBuggy)
-		FramesActiveLookAroundCam = 0;
-	if (!FramesActiveLookAroundCam)
-		return;
-	--FramesActiveLookAroundCam;
-	fBetaAngleLookAroundCam += x_moved;
-	if (CPad::NewMouseControllerState.LMB && CPad::NewMouseControllerState.RMB)
-		fDistanceLookAroundCam = Max(3.0f, Min(15.0f, fDistanceLookAroundCam + 2.0f * y_moved));
-	else
-		fAlphaAngleLookAroundCam = Max(0.1f, Min(1.5f, fAlphaAngleLookAroundCam + y_moved));
-	CVector camera_pt(
-		fDistanceLookAroundCam * Sin(fBetaAngleLookAroundCam) * Cos(fAlphaAngleLookAroundCam),
-		fDistanceLookAroundCam * Cos(fBetaAngleLookAroundCam) * Cos(fAlphaAngleLookAroundCam),
-		fDistanceLookAroundCam * Sin(fAlphaAngleLookAroundCam)
-	);
-	CVector focus = CVector(CameraFocusX, CameraFocusY, CameraFocusZ);
-	camera_pt += focus;
-	CColPoint cp;
-	CEntity* pe = nil;
-	if (CWorld::ProcessLineOfSight(focus, camera_pt, cp, pe, true, false, false, false, false, true, true)){
-		camera_pt = cp.point;
-		CVector direction = focus - cp.point;
-		direction.Normalise();
-		camera_pt += direction / 4.0f;
-	}
-	CVector forward = focus - camera_pt;
-	forward.Normalise();
-	CVector right = CrossProduct(CVector(0.0f, 0.0f, 1.0f), forward);
-	right.Normalise();
-	CVector up = CrossProduct(forward, right);
-	up.Normalise();
-	TheCamera.GetForward() = forward;
-	TheCamera.GetUp() = up;
-	TheCamera.GetRight() = right;
-	TheCamera.SetPosition(camera_pt);
-	RwMatrix* pm = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-	pm->pos = TheCamera.GetPosition();
-	pm->at = TheCamera.GetForward();
-	pm->up = TheCamera.GetUp();
-	pm->right = TheCamera.GetRight();
-	TheCamera.CalculateDerivedValues();
-	RwMatrixUpdate(RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)));
-	RwFrameUpdateObjects(RwCameraGetFrame(TheCamera.m_pRwCamera));
 }
 
 size_t CReplay::FindSizeOfPacket(uint8 type)
