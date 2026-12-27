@@ -28,6 +28,15 @@ IsSurfaceIgnored(bool ignoreSeeThrough, const uint8 &surface)
 	return ignoreSeeThrough && IsSeeThrough(surface);
 }
 
+#ifdef VU_COLLISION
+static void
+ProcessSphereAndSurface(const CColLine &line, const CColSphere &sphere, CColPoint &point, float &coldist)
+{
+	if(CCollision::ProcessLineSphere(line, sphere, point, coldist))
+		point.Set(0, 0, sphere.surface, sphere.piece);
+}
+#endif
+
 bool
 CCollision::ProcessLineOfSight(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -52,8 +61,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	float coldist = 1.0f;
 	for(i = 0; i < model.numSpheres; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
-		if(ProcessLineSphere(*(CColLine*)newline, model.spheres[i], point, coldist))
-			point.Set(0, 0, model.spheres[i].surface, model.spheres[i].piece);
+		ProcessSphereAndSurface(*(CColLine*)newline, model.spheres[i], point, coldist);
 	}
 
 	for(i = 0; i < model.numBoxes; i++){
