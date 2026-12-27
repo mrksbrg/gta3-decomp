@@ -74,14 +74,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 		if ( IsShadowAtHeightOf(pEntity, pPosn, fZDistance) )
 		{
-			CastShadowEntity(pEntity,
-				fStartX, fStartY,
-				fEndX, fEndY,
-				pPosn,
-				fFrontX, fFrontY,
-				fSideX, fSideY,
-				nIntensity, nRed, nGreen, nBlue,
-				fZDistance, fScale, ppPolyBunch);
+			CastShadowEntity(pEntity, { fStartX, fStartY, fEndX, fEndY, pPosn, fFrontX, fFrontY, fSideX, fSideY, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale, ppPolyBunch });
 		}
 	}
 }
@@ -432,13 +425,10 @@ PrintShadowEntity(CEntity *pEntity, CColModel *pCol)
 #endif
 
 void
-CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
-							float fFrontX, float fFrontY, float fSideX, float fSideY,
-							int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue,
-							float fZDistance, float fScale, CPolyBunch **ppPolyBunch)
+CShadows::CastShadowEntity(CEntity *pEntity, const CShadowToCast &shadow)
 {	
 	ASSERT(pEntity != NULL);
-	ASSERT(pPosn != NULL);
+	ASSERT(shadow.pPosn != NULL);
 
 	static CVector List   [20];
 	static CVector Texture[20];
@@ -453,7 +443,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 	
 	CCollision::CalculateTrianglePlanes(pCol);
 
-	SetShadowPoints(Points, pEntity, { pPosn, fFrontX, fFrontY, fSideX, fSideY });
+	SetShadowPoints(Points, pEntity, { shadow.pPosn, shadow.fFrontX, shadow.fFrontY, shadow.fSideX, shadow.fSideY });
 
 	float MinX = Min(Min(Points[0].x, Points[1].x), Min(Points[2].x, Points[3].x));
 	float MaxX = Max(Max(Points[0].x, Points[1].x), Max(Points[2].x, Points[3].x));
@@ -461,8 +451,8 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 	float MinY = Min(Min(Points[0].y, Points[1].y), Min(Points[2].y, Points[3].y));
 	float MaxY = Max(Max(Points[0].y, Points[1].y), Max(Points[2].y, Points[3].y));
 
-	float MaxZ = pPosn->z - pEntity->GetPosition().z;
-	float MinZ = MaxZ - fZDistance;
+	float MaxZ = shadow.pPosn->z - pEntity->GetPosition().z;
+	float MinZ = MaxZ - shadow.fZDistance;
 
 	for ( int32 i = 0; i < pCol->numTriangles; i++ )
 	{
@@ -505,13 +495,13 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		PlaceShadowPolyOnTriangle(pEntity, { pColTriPlanes, i }, PointA, { numVerts3, List });
 
 		
-		if ( ppPolyBunch != NULL )
+		if ( shadow.ppPolyBunch != NULL )
 		{
-			StoreShadowPolyBunch(ppPolyBunch, numVerts3, List, Texture);
+			StoreShadowPolyBunch(shadow.ppPolyBunch, numVerts3, List, Texture);
 		}
 		else
 		{
-			AddShadowPolyToBuffer(numVerts3, List, Texture, { nIntensity, nRed, nGreen, nBlue, fScale });
+			AddShadowPolyToBuffer(numVerts3, List, Texture, { shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fScale });
 		}
 	}
 }
