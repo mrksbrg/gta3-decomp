@@ -194,12 +194,45 @@ ControlOnRoadOrWater(CCamera *cam, int16 &ReqMode)
 		ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
 }
 
+static void
+ControlOnFoot(CCamera *cam, int16 &ReqMode, bool &stairs, bool &PlaceForFixedWhenSniperFound)
+{
+	float CloseInPedHeightTarget = 0.0f;
+	bool disableGarageCam = false;
+
+	// Change user selected mode
+	ChangePedZoom(cam);
+	// disabled obbe's cam here
+	KeepPedZoomInRange(cam);
+
+	ReqMode = CCam::MODE_FOLLOWPED;
+
+	UpdateFirstPersonMode(cam, ReqMode);
+
+	UpdatePedZoom(cam, CloseInPedHeightTarget);
+
+	// Check if entering fight cam
+	CheckFightCam(cam, ReqMode);
+
+	// Garage cam
+	if(CCullZones::CamStairsForPlayer() && CCullZones::FindZoneWithStairsAttributeForPlayer())
+		stairs = true;
+	// Some hack for Mr Whoopee in a bomb shop
+	ControlGarageCamOnFoot(cam, ReqMode, stairs, disableGarageCam);
+
+	// Fallen into water
+	ChooseModeOfPedByPlace(cam, ReqMode);
+
+	// Weapon mode
+	ChooseModeOfPlayer(cam, ReqMode);
+	ChooseModeForWeapon(cam, ReqMode, stairs, PlaceForFixedWhenSniperFound);
+}
+
 void
 CCamera::CamControl(void)
 {
 	static bool PlaceForFixedWhenSniperFound = false;
 	static int16 ReqMode;
-	bool disableGarageCam = false;
 	bool switchByJumpCut = false;
 	bool stairs = false;
 
@@ -218,8 +251,6 @@ CCamera::CamControl(void)
 	ShowPlayer(this);
 
 	if(!CTimer::GetIsPaused()){
-		float CloseInPedHeightTarget = 0.0f;
-
 		RestoreAfterTrain(this);
 
 		// Vehicle target
@@ -233,32 +264,7 @@ CCamera::CamControl(void)
 
 		// Ped target
 		else if(pTargetEntity->IsPed()){
-			// Change user selected mode
-			ChangePedZoom(this);
-			// disabled obbe's cam here
-			KeepPedZoomInRange(this);
-
-			ReqMode = CCam::MODE_FOLLOWPED;
-
-			UpdateFirstPersonMode(this, ReqMode);
-
-			UpdatePedZoom(this, CloseInPedHeightTarget);
-
-			// Check if entering fight cam
-			CheckFightCam(this, ReqMode);
-
-			// Garage cam
-			if(CCullZones::CamStairsForPlayer() && CCullZones::FindZoneWithStairsAttributeForPlayer())
-				stairs = true;
-			// Some hack for Mr Whoopee in a bomb shop
-			ControlGarageCamOnFoot(this, ReqMode, stairs, disableGarageCam);
-
-			// Fallen into water
-			ChooseModeOfPedByPlace(this, ReqMode);
-
-			// Weapon mode
-			ChooseModeOfPlayer(this, ReqMode);
-			ChooseModeForWeapon(this, ReqMode, stairs, PlaceForFixedWhenSniperFound);
+			ControlOnFoot(this, ReqMode, stairs, PlaceForFixedWhenSniperFound);
 		}
 	}
 
