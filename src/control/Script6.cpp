@@ -324,6 +324,18 @@ int8 CRunningScript::GetCharInCarPassengerSeat()
 	return 0;
 }
 
+int8 CRunningScript::SetCharIgnoreLevelTransitions()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	if (ScriptParams[1])
+		pPed->m_nZoneLevel = LEVEL_IGNORE;
+	else
+		pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -700,16 +712,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 			*(CVector*)&ScriptParams[4], nil, *(float*)&ScriptParams[7], 0, 0, 0, 0);
 		return 0;
 	case COMMAND_SET_CHAR_IGNORE_LEVEL_TRANSITIONS:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		if (ScriptParams[1])
-			pPed->m_nZoneLevel = LEVEL_IGNORE;
-		else
-			pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());
-		return 0;
-	}
+		return SetCharIgnoreLevelTransitions();
 	case COMMAND_GET_CHASE_CAR:
 	{
 		CollectParameters(&m_nIp, 1);
