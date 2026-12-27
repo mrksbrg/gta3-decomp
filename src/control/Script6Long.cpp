@@ -116,16 +116,22 @@ int8 CRunningScript::IsCharOnFoot()
 	return 0;
 }
 
-int8 CRunningScript::GetAmmoInPlayerWeapon()
+static void
+ReturnAmmoInWeapon(CPed *pPed)
 {
-	CollectParameters(&m_nIp, 2);
-	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
 	CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
 	if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
 		ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
 	else
 		ScriptParams[0] = 0;
+}
+
+int8 CRunningScript::GetAmmoInPlayerWeapon()
+{
+	CollectParameters(&m_nIp, 2);
+	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	ReturnAmmoInWeapon(pPed);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -135,11 +141,7 @@ int8 CRunningScript::GetAmmoInCharWeapon()
 	CollectParameters(&m_nIp, 2);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
-	if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
-		ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
-	else
-		ScriptParams[0] = 0;
+	ReturnAmmoInWeapon(pPed);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
