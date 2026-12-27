@@ -73,6 +73,27 @@ BurnIfBadlyDamaged(CAutomobile *car, const CVector &damagePos)
 		car->m_fFireBlowUpTimer = 0.0f;
 }
 
+static void
+UseSpecialControls(CAutomobile *car)
+{
+	switch(car->GetModelIndex()){
+	case MI_FIRETRUCK:
+		car->FireTruckControl();
+		break;
+	case MI_RHINO:
+		car->TankControl();
+		car->BlowUpCarsInPath();
+		break;
+	case MI_YARDIE:
+	// beta also had esperanto here it seems
+		car->HydraulicControl();
+		break;
+	default:
+		car->JumpWhenHornSounds();
+		break;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -193,22 +214,7 @@ CAutomobile::ProcessControl(void)
 	VehicleDamage(0.0f, 0);
 
 	// special control
-	switch(GetModelIndex()){
-	case MI_FIRETRUCK:
-		FireTruckControl();
-		break;
-	case MI_RHINO:
-		TankControl();
-		BlowUpCarsInPath();
-		break;
-	case MI_YARDIE:
-	// beta also had esperanto here it seems
-		HydraulicControl();
-		break;
-	default:
-		JumpWhenHornSounds();
-		break;
-	}
+	UseSpecialControls(this);
 
 	if(skipPhysics){
 		ResetCollision(this);
