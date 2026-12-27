@@ -140,6 +140,15 @@ CanClearCar(CVehicle *pVehicle)
 	return !pVehicle->bIsLocked && pVehicle->CanBeDeleted();
 }
 
+static void
+RemoveDriver(CVehicle *pVehicle)
+{
+	if(pVehicle->pDriver) {
+		CPopulation::RemovePed(pVehicle->pDriver);
+		pVehicle->pDriver = nil;
+	}
+}
+
 void
 CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, float z2)
 {
@@ -149,10 +158,7 @@ CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		if(pVehicle) {
 			const CVector &position = pVehicle->GetPosition();
 			if(IsInBox(position, x1, y1, z1, x2, y2, z2) && CanClearCar(pVehicle)) {
-				if(pVehicle->pDriver) {
-					CPopulation::RemovePed(pVehicle->pDriver);
-					pVehicle->pDriver = nil;
-				}
+				RemoveDriver(pVehicle);
 				RemoveCarWithPassengers(pVehicle);
 			}
 		}
