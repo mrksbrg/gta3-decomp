@@ -425,6 +425,12 @@ FinishLoadingFiles(int32 ch)
 	}
 }
 
+static bool
+IsBigModelLoaded(int32 ch)
+{
+	return CStreaming::ms_bLoadingBigModel && CStreaming::ms_channel[ch].state != CHANNELSTATE_STARTED;
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
@@ -447,7 +453,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 		FinishLoadingFiles(ch);
 	}
 
-	if(ms_bLoadingBigModel && ms_channel[ch].state != CHANNELSTATE_STARTED){
+	if(IsBigModelLoaded(ch)){
 		ms_bLoadingBigModel = false;
 		// reset channel 1 after loading a big model
 		ResetBigModelChannel();
