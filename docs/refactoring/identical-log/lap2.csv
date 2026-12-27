@@ -3425,3 +3425,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CRunningScript::SetCarRamCar,src/control/Script4PedsAndCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script4PedsAndCars.cpp: GetVehicleOfParam is new; CRunningScript::SetCarBlockCar differs; CRunningScript::SetCarRamCar differs; ??_C@_0BC@PGCDHDNG@GetVehicleOfParam@ is new and 2 more
 2026-12-27,,E,CRunningScript::RemoveCharElegantly,src/control/Script4PedsAndCars.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CRunningScript::GetRandomCarOfTypeInArea,src/control/Script4PedsAndCars.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CRunningScript::CreateRandomChar,src/control/Script4PedsAndCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script4PedsAndCars.cpp: CRunningScript::CreateRandomChar differs
