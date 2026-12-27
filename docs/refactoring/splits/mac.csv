@@ -339,3 +339,5 @@ src/control/CarCtrlSpawnCurve.cpp,src/control/CarCtrlSpawn.cpp,737b60b0e2
 src/control/CarCtrlSpawnCurve.h,src/control/CarCtrlSpawn.cpp,737b60b0e2
 src/vehicles/CarUpdateDrive.cpp,src/vehicles/CarUpdatePhysics.cpp,420b891ed7
 src/vehicles/CarUpdateDrive.h,src/vehicles/CarUpdatePhysics.cpp,420b891ed7
+src/control/SceneEditPlayCommands.cpp,src/control/SceneEditPlay.cpp,61ab84aa79
+src/control/SceneEditPlayCommands.h,src/control/SceneEditPlay.cpp,61ab84aa79
