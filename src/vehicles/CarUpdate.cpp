@@ -278,6 +278,22 @@ TurnAroundAtEdgeY(CAutomobile *car)
 	}
 }
 
+static void
+StopIfFixedOrStationary(CAutomobile *car, bool skipPhysics, float brake)
+{
+	if(car->bInfiniteMass){
+		car->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+		car->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+		car->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+		car->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+	}else if(IsRollingFreely(car, skipPhysics, brake)){
+		if(IsNearlyStationary(car)){
+			car->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+			car->m_vecTurnSpeed.z = 0.0f;
+		}
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -771,17 +787,7 @@ CAutomobile::ProcessControl(void)
 	TurnAroundAtEdgeX(this);
 	TurnAroundAtEdgeY(this);
 
-	if(bInfiniteMass){
-		m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-		m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-		m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-	}else if(IsRollingFreely(this, skipPhysics, brake)){
-		if(IsNearlyStationary(this)){
-			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			m_vecTurnSpeed.z = 0.0f;
-		}
-	}
+	StopIfFixedOrStationary(this, skipPhysics, brake);
 }
 
 #pragma optimize("", on)
