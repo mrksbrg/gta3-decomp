@@ -710,3 +710,4 @@ lap2-708,src/audio/DMAudio.cpp,smell smell cDMAudio::ReportCollision takes six a
 lap2-709,src/control/Script3.cpp,cases CRunningScript::ProcessCommands500To599,2026-12-26 23:15,8d2a46de5f,7.25,19,2026-12-26 23:48,a9cb30fa71,7.55 9.09,kept
 lap2-710,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-26 23:48,ce74e4c37d,4.66,19,2026-12-27 00:22,6e7c73be62,6.41 7.79,kept
 lap2-711,src/control/Script4.cpp,cases CRunningScript::ProcessCommands800To899,2026-12-27 00:22,6b00723deb,6.41,19,2026-12-27 01:00,fecabc2d38,7.11 8.74,kept
+lap2-712,src/vehicles/Plane.cpp,"smell smell one function explodes, flies and draws every kind of plane",2026-12-27 01:00,44705cdfa4,6.58,,,,,open
