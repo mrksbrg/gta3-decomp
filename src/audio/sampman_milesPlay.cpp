@@ -45,6 +45,15 @@ SetSampleLoopCount3D(uint32 nChannel, uint32 nLoopCount)
 	if ( opened_samples[nChannel] )
 		AIL_set_3D_sample_loop_count(opened_samples[nChannel], nLoopCount);
 }
+
+static bool8
+IsSamplePlaying3D(uint32 nChannel)
+{
+	if ( opened_samples[nChannel] )
+		return AIL_3D_sample_status(opened_samples[nChannel]) == SMP_PLAYING;
+	else
+		return FALSE;
+}
 #endif
 
 void
@@ -124,10 +133,7 @@ cSampleManager::GetChannelUsedFlag(uint32 nChannel)
 	}
 	else
 	{
-		if ( opened_samples[nChannel] )
-			return AIL_3D_sample_status(opened_samples[nChannel]) == SMP_PLAYING;
-		else
-			return FALSE;
+		return IsSamplePlaying3D(nChannel);
 	}
 #endif
 	
