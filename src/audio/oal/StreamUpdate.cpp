@@ -113,70 +113,70 @@ void CStream::Update()
 	if ( m_bReset )
 		return;
 	
-	if ( !m_bPaused )
+	if ( m_bPaused )
+		return;
+
+	
+	bool buffersQueuedAndStarted = false;
+	bool buffersQueuedButNotStarted = false;
+#ifdef MULTITHREADED_AUDIO
+	// Put it in here because we need totalBuffers after queueing to decide when to loop audio
+	if (m_bActive)
 	{
-		
-		bool buffersQueuedAndStarted = false;
-		bool buffersQueuedButNotStarted = false;
-#ifdef MULTITHREADED_AUDIO
-		// Put it in here because we need totalBuffers after queueing to decide when to loop audio
-		if (m_bActive)
-		{
-			QueueAndPlay(this, buffersQueuedAndStarted);
-		}
-#endif
-
-		ALint totalBuffers[2] = {0, 0};
-		ALint buffersProcessed[2] = {0, 0};
-
-		// Relying a lot on left buffer states in here
-
-		ReadBufferCounts(m_pAlSources, totalBuffers, buffersProcessed);
-
-		assert(buffersProcessed[0] == buffersProcessed[1]);
-
-		// Correcting OpenAL concepts here:
-		// AL_BUFFERS_QUEUED = Number of *all* buffers in queue, including processed, processing and pending
-		// AL_BUFFERS_PROCESSED = Index of the buffer being processing right now. Buffers coming after that(have greater index) are pending buffers.
-		// which means: totalBuffers[0] - buffersProcessed[0] = pending buffers
-		
-		// We should wait queue to be cleared to loop track, because position calculation relies on queue.
-		if (HasLoopRunOut(m_nLoopCount, m_bActive, totalBuffers[0]))
-		{
-			RestartTrack(this);
-		}
-		else
-		{
-			static std::queue<std::pair<ALuint, ALuint>> tempFillBuffer;
-
-			while ( buffersProcessed[0]-- )
-			{
-				ALuint buffer[2];
-				
-				alSourceUnqueueBuffers(m_pAlSources[0], 1, &buffer[0]);
-				alSourceUnqueueBuffers(m_pAlSources[1], 1, &buffer[1]);
-
-				KeepBufferToRefill(m_bActive, buffer, tempFillBuffer);
-			}
-
-			if (HasBuffersToRefill(m_bActive, buffersProcessed[1]))
-			{
-#ifdef MULTITHREADED_AUDIO
-				m_mutex.lock();
-#endif
-				QueueUnqueuedBuffers(this, tempFillBuffer, buffersQueuedButNotStarted);
-#ifdef MULTITHREADED_AUDIO
-				m_mutex.unlock();
-				FlagAsToBeProcessed();
-#endif
-
-			}
-		}
-
-		// Source may be starved to audio and stopped itself
-		if (m_bActive && HasBuffersToStart(buffersQueuedAndStarted, buffersQueuedButNotStarted, totalBuffers, buffersProcessed))
-			SetPlay(true);
+		QueueAndPlay(this, buffersQueuedAndStarted);
 	}
+#endif
+
+	ALint totalBuffers[2] = {0, 0};
+	ALint buffersProcessed[2] = {0, 0};
+
+	// Relying a lot on left buffer states in here
+
+	ReadBufferCounts(m_pAlSources, totalBuffers, buffersProcessed);
+
+	assert(buffersProcessed[0] == buffersProcessed[1]);
+
+	// Correcting OpenAL concepts here:
+	// AL_BUFFERS_QUEUED = Number of *all* buffers in queue, including processed, processing and pending
+	// AL_BUFFERS_PROCESSED = Index of the buffer being processing right now. Buffers coming after that(have greater index) are pending buffers.
+	// which means: totalBuffers[0] - buffersProcessed[0] = pending buffers
+	
+	// We should wait queue to be cleared to loop track, because position calculation relies on queue.
+	if (HasLoopRunOut(m_nLoopCount, m_bActive, totalBuffers[0]))
+	{
+		RestartTrack(this);
+	}
+	else
+	{
+		static std::queue<std::pair<ALuint, ALuint>> tempFillBuffer;
+
+		while ( buffersProcessed[0]-- )
+		{
+			ALuint buffer[2];
+			
+			alSourceUnqueueBuffers(m_pAlSources[0], 1, &buffer[0]);
+			alSourceUnqueueBuffers(m_pAlSources[1], 1, &buffer[1]);
+
+			KeepBufferToRefill(m_bActive, buffer, tempFillBuffer);
+		}
+
+		if (HasBuffersToRefill(m_bActive, buffersProcessed[1]))
+		{
+#ifdef MULTITHREADED_AUDIO
+			m_mutex.lock();
+#endif
+			QueueUnqueuedBuffers(this, tempFillBuffer, buffersQueuedButNotStarted);
+#ifdef MULTITHREADED_AUDIO
+			m_mutex.unlock();
+			FlagAsToBeProcessed();
+#endif
+
+		}
+	}
+
+	// Source may be starved to audio and stopped itself
+	if (m_bActive && HasBuffersToStart(buffersQueuedAndStarted, buffersQueuedButNotStarted, totalBuffers, buffersProcessed))
+		SetPlay(true);
 }
 
 #endif
