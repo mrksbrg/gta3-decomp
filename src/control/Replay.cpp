@@ -1303,6 +1303,20 @@ void CReplay::RestoreWorld(void)
 	CWorld::GetBigBuildingList(LEVEL_GENERIC).first = BigBuildingPtrList;
 }
 
+static void
+RestoreDummies(void)
+{
+	int i = CPools::GetDummyPool()->GetSize();
+	while (--i >= 0) {
+		CDummy* dummy = CPools::GetDummyPool()->GetSlot(i);
+		if (!dummy)
+			continue;
+		int mi = dummy->GetModelIndex();
+		ReloadModel(dummy, mi);
+		AttachModel(dummy);
+	}
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1372,15 +1386,7 @@ void CReplay::RestoreStuffFromMem(void)
 	}
 	PrintElementsInPtrList();
 	RestoreObjects();
-	i = CPools::GetDummyPool()->GetSize();
-	while (--i >= 0) {
-		CDummy* dummy = CPools::GetDummyPool()->GetSlot(i);
-		if (!dummy)
-			continue;
-		int mi = dummy->GetModelIndex();
-		ReloadModel(dummy, mi);
-		AttachModel(dummy);
-	}
+	RestoreDummies();
 	CTimer::SetTimeInMilliseconds(Time1);
 	CTimer::SetTimeInMillisecondsNonClipped(Time2);
 	CTimer::SetPreviousTimeInMilliseconds(Time3);
