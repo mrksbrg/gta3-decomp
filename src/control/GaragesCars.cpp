@@ -145,10 +145,16 @@ void CGarage::UpdateMissionGarage()
 	}
 }
 
+static bool
+IsPlayerInWantedModel(CGarage *garage)
+{
+	return FindPlayerVehicle() && garage->m_nTargetModelIndex == FindPlayerVehicle()->GetModelIndex();
+}
+
 static void
 AimAtWantedModel(CGarage *garage)
 {
-	if (FindPlayerVehicle() && garage->m_nTargetModelIndex == FindPlayerVehicle()->GetModelIndex()) {
+	if (IsPlayerInWantedModel(garage)) {
 		garage->m_pTarget = FindPlayerVehicle();
 		garage->m_pTarget->RegisterReference((CEntity**)&garage->m_pTarget);
 	}
@@ -228,7 +234,7 @@ void CGarage::UpdateGarageForOneModel()
 		UpdateDoorsHeight();
 		break;
 	case GS_FULLYCLOSED:
-		if (FindPlayerVehicle() && m_nTargetModelIndex == FindPlayerVehicle()->GetModelIndex()) {
+		if (IsPlayerInWantedModel(this)) {
 			if (CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
 				m_eGarageState = GS_OPENING;
 		}

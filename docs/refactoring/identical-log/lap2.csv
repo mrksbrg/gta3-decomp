@@ -3526,3 +3526,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,CloseMissionGarage,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,P,CloseOnUndamagedTarget,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,P,CloseGarageForModel,src/control/GaragesCars.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,AimAtWantedModel,src/control/GaragesCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GaragesCars.cpp: CGarage::UpdateGarageForOneModel differs; CGarage::UpdateGarageForOneModel is gone
