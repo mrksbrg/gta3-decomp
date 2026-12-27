@@ -15,12 +15,12 @@ ForgetCollectiveMember(int i)
 }
 
 static bool
-IsWithinDistance2D(const CVector &pos, float X, float Y, float dX, float dY)
+IsWithinDistance2D(const CVector &pos, float X, float Y, const CVector2D &distance)
 {
-	return X - dX <= pos.x &&
-		X + dX >= pos.x &&
-		Y - dY <= pos.y &&
-		Y + dY >= pos.y;
+	return X - distance.x <= pos.x &&
+		X + distance.x >= pos.x &&
+		Y - distance.y <= pos.y &&
+		Y + distance.y >= pos.y;
 }
 
 static bool
@@ -116,12 +116,12 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		if (!decided) {
 			bool in_area;
 			if (b3D) {
-				in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
+				in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
 					Z - dZ <= pos.z &&
 					Z + dZ >= pos.z;
 			}
 			else {
-				in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
+				in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 			}
 			result = false;
 			if (in_area) {
@@ -202,12 +202,12 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 		}
 		result = false;
 		if (in_area) {
@@ -273,12 +273,12 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 		}
 		result = false;
 		if (in_area) {
@@ -343,12 +343,12 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 		bool in_area;
 		if (b3D) {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 		}
 		result = false;
 		if (in_area) {
