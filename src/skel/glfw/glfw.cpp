@@ -480,24 +480,10 @@ FindAvailableMemory(void)
 #endif
 }
 
-RwBool
-psInitialize(void)
-{
-	PsGlobal.lastMousePos.x = PsGlobal.lastMousePos.y = 0.0f;
-
-	RsGlobal.ps = &PsGlobal;
-	
-	PsGlobal.fullScreen = FALSE;
-	PsGlobal.cursorIsInWindow = FALSE;
-	WindowFocused = TRUE;
-	WindowIconified = FALSE;
-	
-	PsGlobal.joy1id	= -1;
-	PsGlobal.joy2id	= -1;
-
-	CFileMgr::Initialise();
-	
 #ifdef PS2_MENU
+static void
+InitialiseForPS2Menu(void)
+{
 	CPad::Initialise();
 	CPad::GetPad(0)->Mode = 0;
 
@@ -514,7 +500,7 @@ psInitialize(void)
 
 	systemLang = setlocale (LC_ALL, NULL);
 	keyboardLang = setlocale (LC_CTYPE, NULL);
-	
+
 	short lang;
 	lang = !strncmp(systemLang, "fr_",3) ? LANG_FRENCH :
 					!strncmp(systemLang, "de_",3) ? LANG_GERMAN :
@@ -550,6 +536,28 @@ psInitialize(void)
 	FrontEndMenuManager.InitialiseMenuContentsAfterLoadingGame();
 
 	TheMemoryCard.Init();
+}
+#endif
+
+RwBool
+psInitialize(void)
+{
+	PsGlobal.lastMousePos.x = PsGlobal.lastMousePos.y = 0.0f;
+
+	RsGlobal.ps = &PsGlobal;
+	
+	PsGlobal.fullScreen = FALSE;
+	PsGlobal.cursorIsInWindow = FALSE;
+	WindowFocused = TRUE;
+	WindowIconified = FALSE;
+	
+	PsGlobal.joy1id	= -1;
+	PsGlobal.joy2id	= -1;
+
+	CFileMgr::Initialise();
+	
+#ifdef PS2_MENU
+	InitialiseForPS2Menu();
 #else
 	C_PcSave::SetSaveDirectory(_psGetUserFilesFolder());
 	
