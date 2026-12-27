@@ -273,3 +273,4 @@ src/core/FileLoaderMapZones.cpp,src/core/FileLoaderScene.cpp,443ab52c3e
 src/renderer/WaterLevelIsolated.cpp,src/renderer/WaterLevel.cpp,9e0ecba3a8
 src/save/DatePopulate.cpp,src/save/Date.cpp,af3d973bd0
 src/vehicles/CraneMilitary.cpp,src/vehicles/CranePickUp.cpp,f67aa5d382
+src/core/PadReconcile.cpp,src/core/PadRead.cpp,6db91b8fb3
