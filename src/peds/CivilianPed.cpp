@@ -363,6 +363,17 @@ ResetSexFrequency(void)
 }
 
 static void
+StopNearPeds(CCivilianPed *civilian)
+{
+	for (int j = 0; j < civilian->m_numNearPeds; ++j) {
+		CPed *nearPed = civilian->m_nearPeds[j];
+		if (nearPed->m_nPedType == civilian->m_nPedType && nearPed->m_nPedState == PED_WANDER_PATH) {
+			nearPed->SetPedState(PED_UNKNOWN);
+		}
+	}
+}
+
+static void
 StandWithNearPeds(CCivilianPed *civilian)
 {
 	int pedsInSameState = 0;
@@ -374,12 +385,7 @@ StandWithNearPeds(CCivilianPed *civilian)
 		}
 	}
 	if (pedsInSameState < 5) {
-		for (int j = 0; j < civilian->m_numNearPeds; ++j) {
-			CPed *nearPed = civilian->m_nearPeds[j];
-			if (nearPed->m_nPedType == civilian->m_nPedType && nearPed->m_nPedState == PED_WANDER_PATH) {
-				nearPed->SetPedState(PED_UNKNOWN);
-			}
-		}
+		StopNearPeds(civilian);
 	}
 }
 
