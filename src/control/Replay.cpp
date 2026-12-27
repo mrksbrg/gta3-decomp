@@ -1221,19 +1221,25 @@ void CReplay::StoreStuffInMem(void)
 #endif
 }
 
+static void
+DestroyAtomicModel(CVehicle* vehicle)
+{
+	vehicle->GetMatrix().Detach();
+	if (vehicle->m_rwObject){
+		if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
+			RwFrame* frame = RpAtomicGetFrame((RpAtomic*)vehicle->m_rwObject);
+			RpAtomicDestroy((RpAtomic*)vehicle->m_rwObject);
+			RwFrameDestroy(frame);
+		}
+		vehicle->m_rwObject = nil;
+	}
+}
+
 static void RestorePlaneModel(CVehicle* vehicle, int mi)
 {
 	CVehicleModelInfo* info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(mi);
 	if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
-		vehicle->GetMatrix().Detach();
-		if (vehicle->m_rwObject){
-			if (RwObjectGetType(vehicle->m_rwObject) == rpATOMIC){
-				RwFrame* frame = RpAtomicGetFrame((RpAtomic*)vehicle->m_rwObject);
-				RpAtomicDestroy((RpAtomic*)vehicle->m_rwObject);
-				RwFrameDestroy(frame);
-			}
-			vehicle->m_rwObject = nil;
-		}
+		DestroyAtomicModel(vehicle);
 	}else{
 		vehicle->DeleteRwObject();
 		int model_id = info->m_wheelId;

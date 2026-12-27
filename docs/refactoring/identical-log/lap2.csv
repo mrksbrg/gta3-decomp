@@ -3319,3 +3319,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp src/control/Replay.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::PlayBackThisFrameInterpolation differs; CReplay::PlayBackThisFrameInterpolation is gone
 2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CReplay::SaveReplayToHD,src/control/Replay.cpp src/control/Replay.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::SaveReplayToHD differs; CReplay::TriggerPlayback differs; CReplay::Update differs; CReplay::Update is gone
+2026-12-27,,E,RestorePlaneModel,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
