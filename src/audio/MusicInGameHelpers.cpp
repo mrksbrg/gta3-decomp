@@ -261,6 +261,14 @@ ScrollToPreviousStation()
 }
 #endif
 
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+static bool
+IsScrollingWithWheel()
+{
+	return !CPad::GetPad(0)->ArePlayerControlsDisabled() && (CPad::GetPad(0)->GetMouseWheelDownJustDown() || CPad::GetPad(0)->GetMouseWheelUpJustDown());
+}
+#endif
+
 void
 ChangeStationOnRequest()
 {
@@ -275,7 +283,7 @@ ChangeStationOnRequest()
 #endif
 	}
 #ifdef RADIO_SCROLL_TO_PREV_STATION
-	else if(!CPad::GetPad(0)->ArePlayerControlsDisabled() && (CPad::GetPad(0)->GetMouseWheelDownJustDown() || CPad::GetPad(0)->GetMouseWheelUpJustDown())) {
+	else if(IsScrollingWithWheel()) {
 		ScrollToPreviousStation();
 	}
 #endif
