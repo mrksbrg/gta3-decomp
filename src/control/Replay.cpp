@@ -1317,6 +1317,32 @@ RestoreDummies(void)
 	}
 }
 
+static void
+RestoreVehicles(void)
+{
+	int i = CPools::GetVehiclePool()->GetSize();
+	while (--i >= 0) {
+		CVehicle* vehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (!vehicle)
+			continue;
+		int mi = vehicle->GetModelIndex();
+		ReloadModel(vehicle, mi);
+		if (mi == MI_DODO){
+			CAutomobile* dodo = (CAutomobile*)vehicle;
+			RestoreDodoWheels(dodo);
+		}
+		if (vehicle->IsCar()){
+			CAutomobile* car = (CAutomobile*)vehicle;
+			RestoreCarDamage(car);
+		}
+		AddToAudio(vehicle);
+		CCarCtrl::UpdateCarCount(vehicle, false);
+		if ((mi == MI_AIRTRAIN || mi == MI_DEADDODO) && vehicle->m_rwObject){
+			RestorePlaneModel(vehicle, mi);
+		}
+	}
+}
+
 void CReplay::RestoreStuffFromMem(void)
 {
 	CPools::GetVehiclePool()->CopyBack(pBuf0, pBuf1);
@@ -1363,27 +1389,7 @@ void CReplay::RestoreStuffFromMem(void)
 		if (ped->m_wepModelID >= 0)
 			ped->AddWeaponModel(ped->m_wepModelID);
 	}
-	i = CPools::GetVehiclePool()->GetSize();
-	while (--i >= 0) {
-		CVehicle* vehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!vehicle)
-			continue;
-		int mi = vehicle->GetModelIndex();
-		ReloadModel(vehicle, mi);
-		if (mi == MI_DODO){
-			CAutomobile* dodo = (CAutomobile*)vehicle;
-			RestoreDodoWheels(dodo);
-		}
-		if (vehicle->IsCar()){
-			CAutomobile* car = (CAutomobile*)vehicle;
-			RestoreCarDamage(car);
-		}
-		AddToAudio(vehicle);
-		CCarCtrl::UpdateCarCount(vehicle, false);
-		if ((mi == MI_AIRTRAIN || mi == MI_DEADDODO) && vehicle->m_rwObject){
-			RestorePlaneModel(vehicle, mi);
-		}
-	}
+	RestoreVehicles();
 	PrintElementsInPtrList();
 	RestoreObjects();
 	RestoreDummies();
