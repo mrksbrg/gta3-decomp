@@ -98,6 +98,40 @@ ChooseModelOfSpecialPed(void)
 	}
 }
 
+static void
+JoinRoadsForMission(CVehicle *car)
+{
+	switch (car->AutoPilot.m_nCarMission) {
+	case MISSION_CRUISE:
+		CCarCtrl::JoinCarWithRoadSystem(car);
+		break;
+	case MISSION_RAMPLAYER_FARAWAY:
+	case MISSION_RAMPLAYER_CLOSE:
+	case MISSION_BLOCKPLAYER_FARAWAY:
+	case MISSION_BLOCKPLAYER_CLOSE:
+	case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, FindPlayerCoors(), false);
+		break;
+	case MISSION_GOTOCOORDS:
+	case MISSION_GOTOCOORDS_STRAIGHT:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
+		break;
+	case MISSION_GOTOCOORDS_ACCURATE:
+	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
+		break;
+	case MISSION_RAMCAR_FARAWAY:
+	case MISSION_RAMCAR_CLOSE:
+	case MISSION_BLOCKCAR_FARAWAY:
+	case MISSION_BLOCKCAR_CLOSE:
+	case MISSION_BLOCKCAR_HANDBRAKESTOP:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
+		break;
+	default:
+		break;
+	}
+}
+
 int8 CRunningScript::SetCarCoordinates()
 {
 	CollectParameters(&m_nIp, 4);
@@ -116,35 +150,7 @@ int8 CRunningScript::SetCarCoordinates()
 		car->Teleport(pos);
 		CTheScripts::ClearSpaceForMissionEntity(pos, car);
 		/* May the following be inlined CCarCtrl function? */
-		switch (car->AutoPilot.m_nCarMission) {
-		case MISSION_CRUISE:
-			CCarCtrl::JoinCarWithRoadSystem(car);
-			break;
-		case MISSION_RAMPLAYER_FARAWAY:
-		case MISSION_RAMPLAYER_CLOSE:
-		case MISSION_BLOCKPLAYER_FARAWAY:
-		case MISSION_BLOCKPLAYER_CLOSE:
-		case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, FindPlayerCoors(), false);
-			break;
-		case MISSION_GOTOCOORDS:
-		case MISSION_GOTOCOORDS_STRAIGHT:
-			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
-			break;
-		case MISSION_GOTOCOORDS_ACCURATE:
-		case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
-			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
-			break;
-		case MISSION_RAMCAR_FARAWAY:
-		case MISSION_RAMCAR_CLOSE:
-		case MISSION_BLOCKCAR_FARAWAY:
-		case MISSION_BLOCKCAR_CLOSE:
-		case MISSION_BLOCKCAR_HANDBRAKESTOP:
-			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
-			break;
-		default:
-			break;
-		}
+		JoinRoadsForMission(car);
 	}
 	return 0;
 }
