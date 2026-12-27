@@ -329,6 +329,17 @@ int8 CRunningScript::GetClosestCarNode()
 	return 0;
 }
 
+int8 CRunningScript::BoatStop()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
+	CBoat* pBoat = (CBoat*)pVehicle;
+	StopBoat(pBoat);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -437,15 +448,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	case COMMAND_BOAT_GOTO_COORDS:
 		return BoatGotoCoords();
 	case COMMAND_BOAT_STOP:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(pVehicle->m_vehType == VEHICLE_TYPE_BOAT);
-		CBoat* pBoat = (CBoat*)pVehicle;
-		StopBoat(pBoat);
-		return 0;
-	}
+		return BoatStop();
 	case COMMAND_IS_PLAYER_SHOOTING_IN_AREA:
 	{
 		CollectParameters(&m_nIp, 6);
