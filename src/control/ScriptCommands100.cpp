@@ -394,6 +394,19 @@ int8 CRunningScript::IsCarStillAlive()
 	return 0;
 }
 
+int8 CRunningScript::PrintBig()
+{
+	wchar* key = TheText.Get((char*)&CTheScripts::ScriptSpace[m_nIp]);
+#ifdef MISSION_REPLAY
+	if (strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "M_FAIL") == 0 && CanAllowMissionReplay())
+		AllowMissionReplay = MISSION_RETRY_STAGE_WAIT_FOR_SCRIPT_TO_TERMINATE;
+#endif
+	m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CollectParameters(&m_nIp, 2);
+	CMessages::AddBigMessage(key, ScriptParams[0], ScriptParams[1] - 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -863,17 +876,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		script_assert(0);
 		return 0;
 	case COMMAND_PRINT_BIG:
-	{
-		wchar* key = TheText.Get((char*)&CTheScripts::ScriptSpace[m_nIp]);
-#ifdef MISSION_REPLAY
-		if (strcmp((char*)&CTheScripts::ScriptSpace[m_nIp], "M_FAIL") == 0 && CanAllowMissionReplay())
-			AllowMissionReplay = MISSION_RETRY_STAGE_WAIT_FOR_SCRIPT_TO_TERMINATE;
-#endif
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CollectParameters(&m_nIp, 2);
-		CMessages::AddBigMessage(key, ScriptParams[0], ScriptParams[1] - 1);
-		return 0;
-	}
+		return PrintBig();
 	case COMMAND_PRINT:
 	{
 		wchar* key = TheText.Get((char*)&CTheScripts::ScriptSpace[m_nIp]);
