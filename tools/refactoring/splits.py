@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import trial  # noqa: E402
 
 REL = "docs/refactoring/splits.csv"
 FOLDER = "docs/refactoring/splits"  # since 2026-12-23 one file per lane: two lanes never add to the same one
@@ -1007,9 +1008,11 @@ def split_problem(original, before, after, new, tip=None):
     parts.update((f, t) for f, t in new.items() if f not in headers)
     if len(headers) > 1 or len(parts) < 2:
         return "a split makes new .cpp files and at most one new header"
-    parts, found, problem = new_prototypes(original, before, parts, tip) if NEW_LINES else (parts, [], None)
+    parts, found, problem = new_prototypes(original, before, parts, tip) if NEW_LINES or trial.allows(trial.DECLARATION, tip) else (parts, [], None)
     if problem:
         return problem
+    if len(found) > 1 and not NEW_LINES:
+        return "one new line may declare a function in this trial, not %d: %s" % (len(found), ", ".join(found))
     DECLARED[:] = found
     inner = []
     for h in headers:
@@ -1027,7 +1030,10 @@ def split_problem(original, before, after, new, tip=None):
             return problem
         SHARED[:], CALLED[:] = found, called
         inner.append(without_guard(text)[0])
-    return pure_move(before, list(parts.values()) + inner)
+    parts = list(parts.values()) + inner
+    if trial.allows(trial.DECLARATION, tip):
+        before, parts = trial.joined(before), [trial.joined(t) for t in parts]
+    return pure_move(before, parts)
 
 
 def check_split(files):

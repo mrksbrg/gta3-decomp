@@ -58,6 +58,7 @@ import replayed  # noqa: E402
 import series  # noqa: E402
 import shared  # noqa: E402
 import splits  # noqa: E402
+import trial  # noqa: E402
 import tested  # noqa: E402
 import unplayed  # noqa: E402
 import unproven  # noqa: E402
@@ -624,6 +625,10 @@ def check_texts(lane, commits):
         why = unplayed.refused(c, identical.message(c))
         if why:
             bad.append((c, why))
+            commits.remove(c)
+    for c, why in each_alone(trial.of_commit, [c for c in commits if trial.kinds_in(identical.message(c))]).items():
+        if why:
+            bad.append((c, "trial: " + why))
             commits.remove(c)
     elsewhere = [c for c in commits if unplayed.rests_on_it(identical.message(c))]  # what else they change is compared here
     same = [c for c in commits if c in elsewhere or identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c)]  # every split, whatever its lane had to show

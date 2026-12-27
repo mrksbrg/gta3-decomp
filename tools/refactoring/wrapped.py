@@ -137,6 +137,14 @@ def in_files(files):
     return "", there
 
 
+def excused(commit):
+    """May this helper stay although no build here compiles it? Only in the trial, and if every branch says the same as before"""
+    import guard
+    import trial
+    recipe = re.search(r"(?m)^Recipe: (\S+)", guard.git("log", "-1", "--format=%B", commit) or "")
+    return trial.allows(trial.LEFT_OUT, commit) and not trial.same_everywhere(trial.files_of(commit + "^", commit), commit + "^", commit, recipe.group(1) if recipe else "E")
+
+
 def in_commit(cc, commit):
     """The same for a commit: gate.py asks it for each, whatever its proof."""
     import guard
@@ -152,6 +160,6 @@ def in_commit(cc, commit):
             except Refused:
                 continue  # not a helper of this kind, or refused by the other checks
             why = compare(cc, identical.snapshot(commit + "^"), identical.snapshot(commit), f, texts) if there else ""
-            if why:
+            if why and not excused(commit):
                 return "%s: %s" % (f, why)
     return ""

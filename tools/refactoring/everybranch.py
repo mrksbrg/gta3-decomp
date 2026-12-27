@@ -31,6 +31,7 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import leftout  # noqa: E402
 import splits  # noqa: E402
+import trial  # noqa: E402
 
 SAYS = "the same in every #if branch, also in those that the played build leaves out"
 MOST = 64  # combinations
@@ -246,7 +247,7 @@ def check(files, base="HEAD", tip=None, recipe="E"):
     import samewords
     files = [f for f in files if f.endswith((".cpp", ".c", ".h"))]
     if recipe == "S":
-        bad = by_move(files, base, tip) if MOVES else ["a split needs the same machine code in the lines that the played build leaves out"]
+        bad = by_move(files, base, tip) if MOVES or trial.allows(trial.LEFT_OUT, tip) else ["a split needs the same machine code in the lines that the played build leaves out"]
         return bad, "" if bad else "splits.py"
     if recipe == "A":
         bad, _ = argmap.check(files, base, tip)
