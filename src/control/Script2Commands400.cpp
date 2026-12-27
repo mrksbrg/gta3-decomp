@@ -110,6 +110,19 @@ ChooseKindOfServicePed(void)
 	}
 }
 
+static CPed*
+CreatePedOfType(void)
+{
+	CPed* pPed;
+	if (ScriptParams[1] == PEDTYPE_COP)
+		pPed = new CCopPed((eCopType)ScriptParams[2]);
+	else if (ScriptParams[1] == PEDTYPE_EMERGENCY || ScriptParams[1] == PEDTYPE_FIREMAN)
+		pPed = new CEmergencyPed(ScriptParams[2]);
+	else
+		pPed = new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
+	return pPed;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -370,13 +383,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
 		ChooseKindOfServicePed();
-		CPed* pPed;
-		if (ScriptParams[1] == PEDTYPE_COP)
-			pPed = new CCopPed((eCopType)ScriptParams[2]);
-		else if (ScriptParams[1] == PEDTYPE_EMERGENCY || ScriptParams[1] == PEDTYPE_FIREMAN)
-			pPed = new CEmergencyPed(ScriptParams[2]);
-		else
-			pPed = new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
+		CPed* pPed = CreatePedOfType();
 		pPed->CharCreatedBy = MISSION_CHAR;
 		pPed->bRespondsToThreats = false;
 		pPed->bAllowMedicsToReviveMe = false;
