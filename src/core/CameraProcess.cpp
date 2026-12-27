@@ -325,6 +325,17 @@ LookJustAtPlayer(CCamera *camera, CVector &CamSource, float inter, float PlayerM
 }
 #endif
 
+#ifndef PS2_CAM_TRANSITION
+static float
+FindFractionOfTransition(CCamera *camera)
+{
+	uint32 currentTime = CTimer::GetTimeInMilliseconds() - camera->m_uiTimeTransitionStart;
+	if(currentTime >= camera->m_uiTransitionDuration)
+		currentTime = camera->m_uiTransitionDuration;
+	return (float) currentTime / camera->m_uiTransitionDuration;
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -526,10 +537,7 @@ CCamera::Process(void)
 			CamUp.Normalise();
 		}
 #else
-		uint32 currentTime = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;
-		if(currentTime >= m_uiTransitionDuration)
-			currentTime = m_uiTransitionDuration;
-		float fractionInter = (float) currentTime / m_uiTransitionDuration;
+		float fractionInter = FindFractionOfTransition(this);
 
 		if(fractionInter <= m_fFractionInterToStopMoving){
 			float inter;
