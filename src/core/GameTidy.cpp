@@ -448,6 +448,23 @@ FindNextModelInfo(int32 &modelIndex)
 }
 #endif
 
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+FindNextTxd(RwTexDictionary *&txd, int32 &txdIndex)
+{
+	do{
+#ifdef FIX_BUGS
+		txd = nil;
+#endif
+		if(CTxdStore::GetSlot(txdIndex))
+			txd = CTxdStore::GetSlot(txdIndex)->texDict;
+		txdIndex++;
+		if(txdIndex >= TXDSTORESIZE)
+			txdIndex = 0;
+	}while(txd == nil);
+}
+#endif
+
 void CGame::ProcessTidyUpMemory(void)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -471,16 +488,7 @@ void CGame::ProcessTidyUpMemory(void)
 		if(gNumMemMoved > 80)
 			break;
 
-		do{
-#ifdef FIX_BUGS
-			txd = nil;
-#endif
-			if(CTxdStore::GetSlot(txdIndex))
-				txd = CTxdStore::GetSlot(txdIndex)->texDict;
-			txdIndex++;
-			if(txdIndex >= TXDSTORESIZE)
-				txdIndex = 0;
-		}while(txd == nil);
+		FindNextTxd(txd, txdIndex);
 
 		RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, &txdReturn);
 		if(txdReturn)
