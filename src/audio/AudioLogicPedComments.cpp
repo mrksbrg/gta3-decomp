@@ -343,6 +343,14 @@ KeepWaitingComments(cPedComments *comments, uint8 queue)
 	}
 }
 
+static void
+ClearCommentQueue(cPedComments *comments, uint8 queue)
+{
+	for (uint8 i = 0; i < NUM_PED_COMMENTS_SLOTS; i++)
+		comments->m_aPedCommentOrderList[queue][i] = NUM_PED_COMMENTS_SLOTS;
+	comments->m_nPedCommentCount[queue] = 0;
+}
+
 void
 cPedComments::Process()
 {
@@ -469,7 +477,5 @@ cPedComments::Process()
 	KeepWaitingComments(this, queue);
 
 	// clear queue
-	for (uint8 i = 0; i < NUM_PED_COMMENTS_SLOTS; i++)
-		m_aPedCommentOrderList[queue][i] = NUM_PED_COMMENTS_SLOTS;
-	m_nPedCommentCount[queue] = 0;
+	ClearCommentQueue(this, queue);
 }
