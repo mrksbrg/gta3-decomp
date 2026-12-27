@@ -101,6 +101,27 @@ ClearAndStopMissionAudio(cAudioManager *manager)
 #endif
 }
 
+static void
+PlayMissionAudio(cAudioManager *audio, uint8 &nCheckPlayingDelay)
+{
+	switch (audio->m_nMissionAudioPlayStatus) {
+	case PLAY_STATUS_STOPPED:
+		StartAudioOnItsChannel(audio);
+		audio->m_nMissionAudioPlayStatus = PLAY_STATUS_PLAYING;
+		nCheckPlayingDelay = 30;
+		break;
+	case PLAY_STATUS_PLAYING:
+		if (audio->m_bTimerJustReset) {
+			ClearAndStopMissionAudio(audio);
+			return;
+		}
+		UpdateMissionAudio(audio, nCheckPlayingDelay);
+		break;
+	default:
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -157,22 +178,7 @@ cAudioManager::ProcessMissionAudio()
 			}
 			break;
 		}
-		switch (m_nMissionAudioPlayStatus) {
-		case PLAY_STATUS_STOPPED:
-			StartAudioOnItsChannel(this);
-			m_nMissionAudioPlayStatus = PLAY_STATUS_PLAYING;
-			nCheckPlayingDelay = 30;
-			break;
-		case PLAY_STATUS_PLAYING:
-			if (m_bTimerJustReset) {
-				ClearAndStopMissionAudio(this);
-				return;
-			}
-			UpdateMissionAudio(this, nCheckPlayingDelay);
-			break;
-		default:
-			break;
-		}
+		PlayMissionAudio(this, nCheckPlayingDelay);
 		break;
 	default:
 		return;
