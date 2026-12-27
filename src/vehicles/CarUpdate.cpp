@@ -25,29 +25,12 @@
 #include "CarUpdateHelpers.h"
 #include "CarUpdateParts.h"
 #include "CarUpdatePhysics.h"
+#include "CarUpdateShake.h"
 
 CVector vecDAMAGE_ENGINE_POS_SMALL(-0.1f, -0.1f, 0.0f);
 CVector vecDAMAGE_ENGINE_POS_BIG(-0.5f, -0.3f, 0.0f);
 
 #pragma optimize("", off) // that's what R* did
-
-static void
-ShakePad(CAutomobile *car, float suspShake, float surfShake)
-{
-	if((suspShake > 0.0f || surfShake > 0.0f) && car->GetStatus() == STATUS_PLAYER){
-		float speed = car->m_vecMoveSpeed.MagnitudeSqr();
-		if(speed > sq(0.1f)){
-			speed = Sqrt(speed);
-			if(suspShake > 0.0f){
-				uint8 freq = Min(200.0f*suspShake*speed*2000.0f/car->m_fMass + 100.0f, 250.0f);
-				CPad::GetPad(0)->StartShake(20000.0f*CTimer::GetTimeStep()/freq, freq);
-			}else{
-				uint8 freq = Min(200.0f*surfShake*speed*2000.0f/car->m_fMass + 40.0f, 150.0f);
-				CPad::GetPad(0)->StartShake(5000.0f*CTimer::GetTimeStep()/freq, freq);
-			}
-		}
-	}
-}
 
 static void
 BurnIfBadlyDamaged(CAutomobile *car, const CVector &damagePos)
@@ -100,27 +83,6 @@ LeaveUpsideDownCar(CAutomobile *car, int i)
 	if(car->pPassengers[i])
 		if(ShouldPassengerLeaveUpsideDownCar(car, i))
 			car->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, car);
-}
-
-static void
-ShakePadByGround(CAutomobile *car)
-{
-	int i;
-
-	float suspShake = 0.0f;
-	float surfShake = 0.0f;
-	for(i = 0; i < 4; i++){
-		ShakeBySuspension(car, i, suspShake);
-
-		ShakeBySurface(car, i, surfShake);
-
-		car->m_aSuspensionSpringRatioPrev[i] = car->m_aSuspensionSpringRatio[i];
-		car->m_aSuspensionSpringRatio[i] = 1.0f;
-	}
-
-	// Shake pad
-
-	ShakePad(car, suspShake, surfShake);
 }
 
 void

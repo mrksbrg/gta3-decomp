@@ -331,3 +331,5 @@ src/control/CarCtrlSpawnClasses.cpp,src/control/CarCtrlSpawn.cpp,6f24c8a2c7
 src/control/CarCtrlSpawnClasses.h,src/control/CarCtrlSpawn.cpp,6f24c8a2c7
 src/renderer/WaterLevelTiles.cpp,src/renderer/WaterLevelLoad.cpp,323bd36064
 src/renderer/WaterLevelTiles.h,src/renderer/WaterLevelLoad.cpp,323bd36064
+src/vehicles/CarUpdateShake.cpp,src/vehicles/CarUpdate.cpp,79ec4d7709
+src/vehicles/CarUpdateShake.h,src/vehicles/CarUpdate.cpp,79ec4d7709
