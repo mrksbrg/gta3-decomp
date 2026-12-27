@@ -55,6 +55,29 @@ int8 CRunningScript::CreatePickupWithAmmo()
 	return 0;
 }
 
+static void
+NoteObstacleInPath(CMatrix &tmp_matrix, CObject* pObject, const CVector &newPosition, bool &obstacleInPath)
+{
+	if (ScriptParams[7]) {
+		tmp_matrix = pObject->GetMatrix();
+		tmp_matrix.GetPosition() = newPosition;
+		CColModel* pColModel = pObject->GetColModel();
+		CVector cp1 = tmp_matrix * pColModel->boundingBox.min;
+		CVector cp2 = tmp_matrix * CVector(pColModel->boundingBox.max.x, pColModel->boundingBox.min.y, pColModel->boundingBox.min.z);
+		CVector cp3 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.max.y, pColModel->boundingBox.min.z);
+		CVector cp4 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.min.y, pColModel->boundingBox.max.z);
+		int16 collisions;
+		CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox, tmp_matrix, newPosition,
+			Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))),
+			Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
+			Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))),
+			Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
+			&collisions, 2, nil, false, true, true, false, false);
+		if (collisions > 0)
+			obstacleInPath = true;
+	}
+}
+
 int8 CRunningScript::SlideObject(CMatrix &tmp_matrix)
 {
 	CollectParameters(&m_nIp, 8);
@@ -86,24 +109,7 @@ int8 CRunningScript::SlideObject(CMatrix &tmp_matrix)
 	else
 		newPosition.z = posDiff.z < slideBy.z ? posTarget.z : pos.z - slideBy.z;
 	bool obstacleInPath = false;
-	if (ScriptParams[7]) {
-		tmp_matrix = pObject->GetMatrix();
-		tmp_matrix.GetPosition() = newPosition;
-		CColModel* pColModel = pObject->GetColModel();
-		CVector cp1 = tmp_matrix * pColModel->boundingBox.min;
-		CVector cp2 = tmp_matrix * CVector(pColModel->boundingBox.max.x, pColModel->boundingBox.min.y, pColModel->boundingBox.min.z);
-		CVector cp3 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.max.y, pColModel->boundingBox.min.z);
-		CVector cp4 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.min.y, pColModel->boundingBox.max.z);
-		int16 collisions;
-		CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox, tmp_matrix, newPosition,
-			Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))),
-			Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
-			Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))),
-			Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
-			&collisions, 2, nil, false, true, true, false, false);
-		if (collisions > 0)
-			obstacleInPath = true;
-	}
+	NoteObstacleInPath(tmp_matrix, pObject, newPosition, obstacleInPath);
 	if (obstacleInPath) {
 		UpdateCompareFlag(true);
 		return 0;
