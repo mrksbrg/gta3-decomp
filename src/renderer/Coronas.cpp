@@ -779,6 +779,32 @@ FlickerAtRandom(uint16 seed, bool &lightOn, bool &lightFlickering)
 	}
 }
 
+// One light of an entity: is it on at the moment, or between on and off?
+struct LightState
+{
+	CEntity *entity;
+	int i;
+	bool lightOn;
+	bool lightFlickering;
+};
+
+static void
+RegisterLightCorona(C2dEffect *effect, const CVector &pos, const LightState &state)
+{
+	if(state.lightOn)
+		CCoronas::RegisterCorona((uintptr)state.entity + state.i,
+			effect->col.r, effect->col.g, effect->col.b, 255,
+			pos, effect->light.size, effect->light.dist,
+			effect->light.corona, effect->light.flareType, effect->light.roadReflection,
+			effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
+	else if(state.lightFlickering)
+		CCoronas::RegisterCorona((uintptr)state.entity + state.i,
+			0, 0, 0, 255,
+			pos, effect->light.size, effect->light.dist,
+			effect->light.corona, effect->light.flareType, effect->light.roadReflection,
+			effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -862,18 +888,7 @@ CEntity::ProcessLightsForEntity(void)
 		}
 
 		// Corona
-		if(lightOn)
-			CCoronas::RegisterCorona((uintptr)this + i,
-				effect->col.r, effect->col.g, effect->col.b, 255,
-				pos, effect->light.size, effect->light.dist,
-				effect->light.corona, effect->light.flareType, effect->light.roadReflection,
-				effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
-		else if(lightFlickering)
-			CCoronas::RegisterCorona((uintptr)this + i,
-				0, 0, 0, 255,
-				pos, effect->light.size, effect->light.dist,
-				effect->light.corona, effect->light.flareType, effect->light.roadReflection,
-				effect->light.flags&LIGHTFLAG_LOSCHECK, CCoronas::STREAK_OFF, 0.0f);
+		RegisterLightCorona(effect, pos, { this, i, lightOn, lightFlickering });
 
 		// Pointlight
 		AddLightPoint(effect, pos, lightOn);
