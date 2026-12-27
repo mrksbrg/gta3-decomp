@@ -351,6 +351,16 @@ int8 CRunningScript::CreateObject()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjNoObj()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->ClearObjective();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -545,14 +555,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_SET_CHAR_THREAT_REACTION:
 	*/
 	case COMMAND_SET_CHAR_OBJ_NO_OBJ:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->ClearObjective();
-		return 0;
-	}
+		return SetCharObjNoObj();
 	/* Not implemented.
 	case COMMAND_ORDER_DRIVER_OUT_OF_CAR:
 	case COMMAND_ORDER_CHAR_TO_DRIVE_CAR:
