@@ -3681,3 +3681,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CReplay::ProcessReplayCamera,src/control/ReplayPlayback.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayPlayback.cpp: PassMatrixToRwCamera is new; CReplay::PlayBackCamera differs; CReplay::PlayBackThisFrameInterpolation differs; CReplay::ProcessLookAroundCam differs
 2026-12-27,,D,CReplay::PlaybackThisFrame,src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CReplay::PlayBackPedHeader,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::CreateRecordedVehicle,src/control/Replay.h src/control/ReplayPlayback.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayPlayback.cpp: CReplay::CreateRecordedVehicle differs; CReplay::CreateRecordedVehicle is gone; CReplay::PlayBackThisFrameInterpolation differs; CReplay::PlayBackVehicle differs and 1 more

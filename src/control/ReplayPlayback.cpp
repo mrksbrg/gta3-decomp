@@ -224,6 +224,27 @@ RemoveRemainingEntities(int vehicle_min_index, int ped_min_index)
 		RemovePedInSlot(i);
 }
 
+CVehicle* CReplay::NewVehicleOfModel(tVehicleUpdatePacket *vp, int mi)
+{
+	CVehicle* new_v;
+	if (mi == MI_DEADDODO || mi == MI_AIRTRAIN) {
+		new_v = new(vp->index << 8) CPlane(mi, 2);
+	}
+	else if (mi == MI_TRAIN) {
+		new_v = new(vp->index << 8) CTrain(mi, 2);
+	}
+	else if (mi == MI_CHOPPER || mi == MI_ESCAPE) {
+		new_v = new(vp->index << 8) CHeli(mi, 2);
+	}
+	else if (CModelInfo::IsBoatModel(mi)){
+		new_v = new(vp->index << 8) CBoat(mi, 2);
+	}
+	else{
+		new_v = new(vp->index << 8) CAutomobile(mi, 2);
+	}
+	return new_v;
+}
+
 void
 CReplay::CreateRecordedVehicle(tVehicleUpdatePacket *vp)
 {
@@ -233,21 +254,7 @@ CReplay::CreateRecordedVehicle(tVehicleUpdatePacket *vp)
 		CStreaming::RequestModel(mi, 0);
 	}
 	else {
-		if (mi == MI_DEADDODO || mi == MI_AIRTRAIN) {
-			new_v = new(vp->index << 8) CPlane(mi, 2);
-		}
-		else if (mi == MI_TRAIN) {
-			new_v = new(vp->index << 8) CTrain(mi, 2);
-		}
-		else if (mi == MI_CHOPPER || mi == MI_ESCAPE) {
-			new_v = new(vp->index << 8) CHeli(mi, 2);
-		}
-		else if (CModelInfo::IsBoatModel(mi)){
-			new_v = new(vp->index << 8) CBoat(mi, 2);
-		}
-		else{
-			new_v = new(vp->index << 8) CAutomobile(mi, 2);
-		}
+		new_v = NewVehicleOfModel(vp, mi);
 		new_v->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
 		vp->matrix.DecompressIntoFullMatrix(new_v->GetMatrix());
 		new_v->m_currentColour1 = vp->primary_color;
