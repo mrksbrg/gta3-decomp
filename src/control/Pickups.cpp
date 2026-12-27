@@ -1208,6 +1208,20 @@ INITSAVEBUF
 VALIDATESAVEBUF(*size)
 }
 
+static void
+LoadPackage(CVehicle *veh)
+{
+	veh->m_nPacManPickupsCarried++;
+	veh->m_vecMoveSpeed *= 0.65f;
+	float massMult = (veh->m_fMass + 250.0f) / veh->m_fMass;
+	veh->m_fMass *= massMult;
+	veh->m_fTurnMass *= massMult;
+	veh->m_fForceMultiplier *= massMult;
+	FindPlayerPed()->m_pWanted->m_nChaos += 10;
+	FindPlayerPed()->m_pWanted->UpdateWantedLevel();
+	DMAudio.PlayFrontEndSound(SOUND_PICKUP_PACMAN_PACKAGE, 0);
+}
+
 void
 CPacManPickup::Update()
 {
@@ -1220,15 +1234,7 @@ CPacManPickup::Update()
 		{
 		case PACMAN_SCRAMBLE:
 		{
-			veh->m_nPacManPickupsCarried++;
-			veh->m_vecMoveSpeed *= 0.65f;
-			float massMult = (veh->m_fMass + 250.0f) / veh->m_fMass;
-			veh->m_fMass *= massMult;
-			veh->m_fTurnMass *= massMult;
-			veh->m_fForceMultiplier *= massMult;
-			FindPlayerPed()->m_pWanted->m_nChaos += 10;
-			FindPlayerPed()->m_pWanted->UpdateWantedLevel();
-			DMAudio.PlayFrontEndSound(SOUND_PICKUP_PACMAN_PACKAGE, 0);
+			LoadPackage(veh);
 			break;
 		}
 		case PACMAN_RACE:
