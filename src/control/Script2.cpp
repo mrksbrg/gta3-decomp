@@ -184,6 +184,21 @@ int8 CRunningScript::SwitchCarGenerator()
 	return 0;
 }
 
+int8 CRunningScript::IsCharInZone()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	char label[12];
+	CTheScripts::ReadTextLabelFromScript(&m_nIp, label);
+	int zone = CTheZones::FindZoneByLabelAndReturnIndex(label);
+	if (zone != -1)
+		m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+	UpdateCompareFlag(CTheZones::PointLiesWithinZone(&pos, CTheZones::GetZone(zone)));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -308,19 +323,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_IS_CHAR_IN_GANG_ZONE:
 	*/
 	case COMMAND_IS_CHAR_IN_ZONE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		char label[12];
-		CTheScripts::ReadTextLabelFromScript(&m_nIp, label);
-		int zone = CTheZones::FindZoneByLabelAndReturnIndex(label);
-		if (zone != -1)
-			m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
-		UpdateCompareFlag(CTheZones::PointLiesWithinZone(&pos, CTheZones::GetZone(zone)));
-		return 0;
-	}
+		return IsCharInZone();
 	case COMMAND_SET_CAR_DENSITY:
 	{
 		char label[12];
