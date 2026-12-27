@@ -140,15 +140,6 @@ struct CShadowDisplacement
 	float fDisplacementY;
 };
 
-struct CPoleShadow
-{
-	float fOffsetX;
-	float fOffsetY;
-	float fOffsetZ;
-	float fPoleHeight;
-	float fPoleWidth;
-};
-
 class CShadows
 {
 public:
@@ -170,7 +161,7 @@ public:
 	static void StoreShadowForPed(CPed        *pPed, const CShadowDisplacement &displacement, const CShadowAxes &axes);
 	static void StoreShadowForPedObject(CEntity *pPedObject, const CShadowDisplacement &displacement, const CShadowAxes &axes);
 	static void StoreShadowForTree           (CEntity *pTree);
-	static void StoreShadowForPole(CEntity *pPole, const CPoleShadow &pole, uint32 nID);
+	static void StoreShadowForPole           (CEntity *pPole, float fOffsetX, float fOffsetY, float fOffsetZ, float fPoleHeight, float fPoleWidth, uint32 nID);
 	static void SetRenderModeForShadowType   (uint8 ShadowType);
 	static void RenderStoredShadows          (void);
 	static void RenderStaticShadows          (void);

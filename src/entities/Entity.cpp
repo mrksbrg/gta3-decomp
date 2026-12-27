@@ -292,8 +292,8 @@ static void
 PreRenderBuilding(CEntity *entity)
 {
 	if(entity->GetModelIndex() == MI_RAILTRACKS){
-		CShadows::StoreShadowForPole(entity, { 0.0f, -10.949f, 5.0f, 8.0f, 1.0f }, 0);
-		CShadows::StoreShadowForPole(entity, { 0.0f, 10.949f, 5.0f, 8.0f, 1.0f }, 1);
+		CShadows::StoreShadowForPole(entity, 0.0f, -10.949f, 5.0f, 8.0f, 1.0f, 0);
+		CShadows::StoreShadowForPole(entity, 0.0f, 10.949f, 5.0f, 8.0f, 1.0f, 1);
 	}else if(IsTreeModel(entity->GetModelIndex())){
 		CShadows::StoreShadowForTree(entity);
 		entity->ModifyMatrixForTreeInWind();
@@ -307,18 +307,18 @@ StoreLampPostShadow(CEntity *entity)
 {
 	if(entity->GetModelIndex() == MI_TRAFFICLIGHTS){
 		CTrafficLights::DisplayActualLight(entity);
-		CShadows::StoreShadowForPole(entity, { 2.957f, 0.147f, 0.0f, 16.0f, 0.4f }, 0);
+		CShadows::StoreShadowForPole(entity, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
 	}else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS1)
-		CShadows::StoreShadowForPole(entity, { 0.744f, 0.0f, 0.0f, 16.0f, 0.4f }, 0);
+		CShadows::StoreShadowForPole(entity, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
 	else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS2)
-		CShadows::StoreShadowForPole(entity, { 0.043f, 0.0f, 0.0f, 16.0f, 0.4f }, 0);
+		CShadows::StoreShadowForPole(entity, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
 	else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS3)
-		CShadows::StoreShadowForPole(entity, { 1.143f, 0.145f, 0.0f, 16.0f, 0.4f }, 0);
+		CShadows::StoreShadowForPole(entity, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
 	else if(entity->GetModelIndex() == MI_DOUBLESTREETLIGHTS)
-		CShadows::StoreShadowForPole(entity, { 0.0f, -0.048f, 0.0f, 16.0f, 0.4f }, 0);
+		CShadows::StoreShadowForPole(entity, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
 	else if(entity->GetModelIndex() == MI_STREETLAMP1 ||
 	        entity->GetModelIndex() == MI_STREETLAMP2)
-		CShadows::StoreShadowForPole(entity, { 0.0f, 0.0f, 0.0f, 16.0f, 0.4f }, 0);
+		CShadows::StoreShadowForPole(entity, 0.0f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
 }
 
 static void

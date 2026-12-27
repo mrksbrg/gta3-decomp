@@ -202,7 +202,8 @@ CShadows::StoreShadowForTree(CEntity *pTree)
 }
 
 void
-CShadows::StoreShadowForPole(CEntity *pPole, const CPoleShadow &pole, uint32 nID)
+CShadows::StoreShadowForPole(CEntity *pPole, float fOffsetX, float fOffsetY, float fOffsetZ,
+								float fPoleHeight, float fPoleWidth, uint32 nID)
 {
 	ASSERT(pPole != NULL);
 
@@ -213,18 +214,18 @@ CShadows::StoreShadowForPole(CEntity *pPole, const CPoleShadow &pole, uint32 nID
 
 		CVector PolePos = pPole->GetPosition();
 
-		PolePos.x += pole.fOffsetX * pPole->GetRight().x + pole.fOffsetY * pPole->GetForward().x;
-		PolePos.y += pole.fOffsetX * pPole->GetRight().y + pole.fOffsetY * pPole->GetForward().y;
-		PolePos.z += pole.fOffsetZ;
+		PolePos.x += fOffsetX * pPole->GetRight().x + fOffsetY * pPole->GetForward().x;
+		PolePos.y += fOffsetX * pPole->GetRight().y + fOffsetY * pPole->GetForward().y;
+		PolePos.z += fOffsetZ;
 
-		PolePos.x += -CTimeCycle::GetSunDirection().x * (pole.fPoleHeight / 2);
-		PolePos.y += -CTimeCycle::GetSunDirection().y * (pole.fPoleHeight / 2);
+		PolePos.x += -CTimeCycle::GetSunDirection().x * (fPoleHeight / 2);
+		PolePos.y += -CTimeCycle::GetSunDirection().y * (fPoleHeight / 2);
 
 		StoreStaticShadow((uintptr)pPole + nID + _TODOCONST(51), SHADOWTYPE_DARK, gpPostShadowTex, &PolePos,
-				-CTimeCycle::GetSunDirection().x * (pole.fPoleHeight / 2),
-				-CTimeCycle::GetSunDirection().y * (pole.fPoleHeight / 2),
-				CTimeCycle::GetShadowSideX()    * pole.fPoleWidth,
-				CTimeCycle::GetShadowSideY()    * pole.fPoleWidth,
+				-CTimeCycle::GetSunDirection().x * (fPoleHeight / 2),
+				-CTimeCycle::GetSunDirection().y * (fPoleHeight / 2),
+				CTimeCycle::GetShadowSideX()    * fPoleWidth,
+				CTimeCycle::GetShadowSideY()    * fPoleWidth,
 				2 * (int32)((pPole->GetUp().z - 0.5f) * CTimeCycle::GetShadowStrength() * 2.0f) / 3,
 				0, 0, 0,
 				15.0f, 1.0f, 40.0f, false, 0.0f);
