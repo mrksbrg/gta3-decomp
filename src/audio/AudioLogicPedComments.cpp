@@ -320,6 +320,18 @@ IsAmmunationSample(uint32 sampleIndex)
 	return sampleIndex >= SFX_AMMU_D && sampleIndex <= SFX_AMMU_F;
 }
 
+static void
+SwitchCommentQueue(cPedComments *comments, uint8 &queue)
+{
+	if (comments->m_nActiveQueue == 0) {
+		queue = 0;
+		comments->m_nActiveQueue = 1;
+	} else {
+		queue = 1;
+		comments->m_nActiveQueue = 0;
+	}
+}
+
 void
 cPedComments::Process()
 {
@@ -442,13 +454,7 @@ cPedComments::Process()
 	}
 
 	// Switch queue
-	if (m_nActiveQueue == 0) {
-		queue = 0;
-		m_nActiveQueue = 1;
-	} else {
-		queue = 1;
-		m_nActiveQueue = 0;
-	}
+	SwitchCommentQueue(this, queue);
 	for (uint8 i = 0; i < m_nPedCommentCount[queue]; i++) {
 		if (m_aPedCommentQueue[queue][m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout > 0) {
 			m_aPedCommentQueue[queue][m_aPedCommentOrderList[queue][i]].m_nLoadingTimeout--;
