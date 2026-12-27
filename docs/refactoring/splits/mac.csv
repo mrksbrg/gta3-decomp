@@ -296,3 +296,4 @@ src/audio/AudioLogicBridge.cpp,src/audio/AudioLogicWorld.cpp,e09fbce366
 src/audio/AudioQueueFading.cpp,src/audio/AudioQueueHelpers.cpp,7a5deac1f9
 src/control/CarCtrlChooseModel.cpp,src/control/CarCtrlModels.cpp,19ce3d5b0d
 src/control/GaragesTouchOthers.cpp,src/control/GaragesTouch.cpp,c2c940c7c0
+src/control/SceneEditSelectVehicle.cpp,src/control/SceneEditSelect.cpp,9c7604a829
