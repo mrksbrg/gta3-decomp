@@ -69,10 +69,16 @@ ShakeCrusher(CGarage *garage)
 	}
 }
 
+static bool
+IsTimeToCrushPlayer(CGarage *garage)
+{
+	return !FindPlayerVehicle() && (CTimer::GetFrameCounter() & 0x1F) == 0x17 && garage->IsEntityEntirelyInside(FindPlayerPed());
+}
+
 static void
 CrushPlayer(CGarage *garage)
 {
-	if (!FindPlayerVehicle() && (CTimer::GetFrameCounter() & 0x1F) == 0x17 && garage->IsEntityEntirelyInside(FindPlayerPed()))
+	if (IsTimeToCrushPlayer(garage))
 		FindPlayerPed()->InflictDamage(nil, WEAPONTYPE_RAMMEDBYCAR, 300.0f, PEDPIECE_TORSO, 0);
 }
 
