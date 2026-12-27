@@ -110,6 +110,15 @@ int8 CRunningScript::SwitchTaxiTimer()
 	return 0;
 }
 
+int8 CRunningScript::MessageWait()
+{
+	CollectParameters(&m_nIp, 2);
+	m_nWakeTime = CTimer::GetTimeInMilliseconds() + ScriptParams[0];
+	if (ScriptParams[1] != 0)
+		m_bSkipWakeTime = true;
+	return 1;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -512,11 +521,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		return 0;
 	}
 	case COMMAND_MESSAGE_WAIT:
-		CollectParameters(&m_nIp, 2);
-		m_nWakeTime = CTimer::GetTimeInMilliseconds() + ScriptParams[0];
-		if (ScriptParams[1] != 0)
-			m_bSkipWakeTime = true;
-		return 1;
+		return MessageWait();
 	case COMMAND_ADD_PARTICLE_EFFECT:
 	{
 		CollectParameters(&m_nIp, 5);

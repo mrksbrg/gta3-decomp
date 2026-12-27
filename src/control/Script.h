@@ -429,6 +429,7 @@ public:
 	int8 CreateObjectNoOffset();
 	int8 SetCharObjGotoAreaAnyMeans();
 	int8 SwitchTaxiTimer();
+	int8 MessageWait();
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();
 	int8 GosubFile();
