@@ -347,6 +347,15 @@ IsEntityBlip(int blipId)
 #endif
 
 static void
+DrawPointBlipWithSprite(int blipId, CVector2D &in, CVector2D &out)
+{
+	if (HasPlaceSprite(blipId) && IsShownNow(blipId)) {
+
+		DrawPointBlip(blipId, in, out);
+	}
+}
+
+static void
 DrawPlaceBlip(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D &out)
 {
 	switch (CRadar::ms_RadarTrace[blipId].m_eBlipType) {
@@ -360,10 +369,7 @@ DrawPlaceBlip(int blipId, CEntity *&blipEntity, CVector2D &in, CVector2D &out)
 			break;
 		case BLIP_COORD:
 		case BLIP_CONTACT_POINT:
-			if (HasPlaceSprite(blipId) && IsShownNow(blipId)) {
-
-				DrawPointBlip(blipId, in, out);
-			}
+			DrawPointBlipWithSprite(blipId, in, out);
 			break;
 		default:
 			break;
