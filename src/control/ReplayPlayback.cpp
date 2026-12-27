@@ -183,6 +183,15 @@ void CReplay::PlayBackCamera(tGeneralPacket *pg, float interpolation, float spli
 	bPlayerInRCBuggy = pg->in_rcvehicle;
 }
 
+void
+CReplay::CreateRecordedPed(tPedHeaderPacket *ph)
+{
+	CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
+	new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+	new_p->GetMatrix().SetUnity();
+	CWorld::Add(new_p);
+}
+
 void CReplay::PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer)
 {
 	tPedHeaderPacket* ph = (tPedHeaderPacket*)&ptr[offset];
@@ -191,10 +200,7 @@ void CReplay::PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffe
 			CStreaming::RequestModel(ph->mi, 0);
 		}
 		else {
-			CPed* new_p = new(ph->index << 8) CCivilianPed((ePedType)ph->pedtype, ph->mi);
-			new_p->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
-			new_p->GetMatrix().SetUnity();
-			CWorld::Add(new_p);
+			CreateRecordedPed(ph);
 		}
 	}
 	buffer->m_nOffset += sizeof(tPedHeaderPacket);
