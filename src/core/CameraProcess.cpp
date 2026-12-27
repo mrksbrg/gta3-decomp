@@ -370,6 +370,21 @@ IsLookingAroundInVehicle(CCamera *camera)
 	return camera->Cams[camera->ActiveCam].DirectionWasLooking != LOOKING_FORWARD && camera->pTargetEntity->IsVehicle();
 }
 
+#ifdef PS2_CAM_TRANSITION
+static void
+TakeOldCameraValues(CCamera *camera, bool WasPreviouslyInterSyhonFollowPed, const CVector &PreviousFudgedTargetCoors)
+{
+	if(camera->m_vecDoingSpecialInterPolation){
+		camera->Cams[(camera->ActiveCam+1)%2].Source = camera->m_vecOldSourceForInter;
+		camera->Cams[(camera->ActiveCam+1)%2].Front = camera->m_vecOldFrontForInter;
+		camera->Cams[(camera->ActiveCam+1)%2].Up = camera->m_vecOldUpForInter;
+		camera->Cams[(camera->ActiveCam+1)%2].FOV = camera->m_vecOldFOVForInter;
+		if(WasPreviouslyInterSyhonFollowPed)
+			camera->Cams[(camera->ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter.z = PreviousFudgedTargetCoors.z;
+	}
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -465,14 +480,7 @@ CCamera::Process(void)
 		float inter = (float) currentTime / m_uiTransitionDuration;
 		inter = 0.5f - 0.5*Cos(inter*PI);	// smooth it
 
-		if(m_vecDoingSpecialInterPolation){
-			Cams[(ActiveCam+1)%2].Source = m_vecOldSourceForInter;
-			Cams[(ActiveCam+1)%2].Front = m_vecOldFrontForInter;
-			Cams[(ActiveCam+1)%2].Up = m_vecOldUpForInter;
-			Cams[(ActiveCam+1)%2].FOV = m_vecOldFOVForInter;
-			if(WasPreviouslyInterSyhonFollowPed)
-				Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter.z = PreviousFudgedTargetCoors.z;
-		}
+		TakeOldCameraValues(this, WasPreviouslyInterSyhonFollowPed, PreviousFudgedTargetCoors);
 
 		CamSource = inter*Cams[ActiveCam].Source + (1.0f-inter)*Cams[(ActiveCam+1)%2].Source;
 		FOV = inter*Cams[ActiveCam].FOV + (1.0f-inter)*Cams[(ActiveCam+1)%2].FOV;
