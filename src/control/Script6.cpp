@@ -312,6 +312,18 @@ int8 CRunningScript::SetCharStaysInCurrentLevel()
 	return 0;
 }
 
+int8 CRunningScript::GetCharInCarPassengerSeat()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	script_assert(ScriptParams[1] >= 0 && ScriptParams[1] < ARRAY_SIZE(pVehicle->pPassengers));
+	CPed* pPassenger = pVehicle->pPassengers[ScriptParams[1]];
+	ScriptParams[0] = CPools::GetPedPool()->GetIndex(pPassenger);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -664,16 +676,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CHAR_IN_CAR_PASSENGER_SEAT:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		script_assert(ScriptParams[1] >= 0 && ScriptParams[1] < ARRAY_SIZE(pVehicle->pPassengers));
-		CPed* pPassenger = pVehicle->pPassengers[ScriptParams[1]];
-		ScriptParams[0] = CPools::GetPedPool()->GetIndex(pPassenger);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetCharInCarPassengerSeat();
 	case COMMAND_SET_CHAR_IS_CHRIS_CRIMINAL:
 	{
 		CollectParameters(&m_nIp, 2);
