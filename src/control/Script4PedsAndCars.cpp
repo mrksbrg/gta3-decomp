@@ -141,15 +141,21 @@ int8 CRunningScript::WarpCharFromCarToCoord()
 	return 0;
 }
 
-int8 CRunningScript::WarpPlayerIntoCar()
+static void
+WarpIntoCarOfScript(CPed* pPed)
 {
-	CollectParameters(&m_nIp, 2);
-	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
 	script_assert(pPed);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	script_assert(pVehicle);
 	pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicle);
 	pPed->WarpPedIntoCar(pVehicle);
+}
+
+int8 CRunningScript::WarpPlayerIntoCar()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	WarpIntoCarOfScript(pPed);
 	return 0;
 }
 
@@ -157,11 +163,7 @@ int8 CRunningScript::WarpCharIntoCar()
 {
 	CollectParameters(&m_nIp, 2);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-	script_assert(pVehicle);
-	pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicle);
-	pPed->WarpPedIntoCar(pVehicle);
+	WarpIntoCarOfScript(pPed);
 	return 0;
 }
 

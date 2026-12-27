@@ -3421,3 +3421,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs; CEntity::GetClump is new
 2026-12-27,,P,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
 2026-12-27,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
+2026-12-27,,D,CRunningScript::WarpPlayerIntoCar,src/control/Script4PedsAndCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script4PedsAndCars.cpp: CRunningScript::WarpCharIntoCar differs; WarpIntoCarOfScript is new; CRunningScript::WarpPlayerIntoCar differs; ??_C@_0BE@CDEJDJGE@WarpIntoCarOfScript@ is new and 2 more
