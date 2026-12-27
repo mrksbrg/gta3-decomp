@@ -422,6 +422,12 @@ NoteSwitchFromFollowCam(CCamera *camera, int16 newMode, bool &switchPedToCar)
 }
 #endif
 
+static bool
+IsSyphonTurningAround(CCamera *camera, int16 newMode)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT && newMode == CCam::MODE_SYPHON;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -435,7 +441,7 @@ CCamera::StartTransition(int16 newMode)
 	NoteSwitchFromFollowCam(this, newMode, switchPedToCar);
 #endif
 
-	if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT && newMode == CCam::MODE_SYPHON)
+	if(IsSyphonTurningAround(this, newMode))
 		switchSyphonMode = true;
 	if(Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM && newMode == CCam::MODE_FOLLOWPED)
 		switchFromFight = true;
