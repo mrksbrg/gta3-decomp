@@ -407,13 +407,19 @@ IsGoingToArea(CCivilianPed *civilian)
 	return civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA;
 }
 
+static bool
+IsFollowingMovingPed(CCivilianPed *civilian)
+{
+	return civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
+		&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL;
+}
+
 static void
 GoOnWithObjective(CCivilianPed *civilian)
 {
 	if (civilian->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
 		FollowInFormation(civilian);
-	} else if (civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
-		&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
+	} else if (IsFollowingMovingPed(civilian)) {
 		civilian->SetMoveState(civilian->m_pedInObjective->m_nMoveState);
 	} else if (IsGoingToArea(civilian)) {
 		civilian->SetIdle();
