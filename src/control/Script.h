@@ -461,6 +461,7 @@ public:
 	int8 MarkObjectAsNoLongerNeeded();
 	int8 SetCharObjGuardSpot();
 	int8 SetCharObjGuardArea();
+	int8 SetObjectCoordinates();
 	int8 ProcessCommands500To599(int32);
 	int8 SetCharHealth();
 	int8 SetCharObjRunToCoord();

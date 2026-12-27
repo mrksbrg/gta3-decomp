@@ -337,6 +337,18 @@ int8 CRunningScript::SetCharObjGuardArea()
 	return 0;
 }
 
+int8 CRunningScript::SetObjectCoordinates()
+{
+	CollectParameters(&m_nIp, 4);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	pObject->Teleport(pos);
+	CTheScripts::ClearSpaceForMissionEntity(pos, pObject);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -458,16 +470,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_GET_OBJECT_COORDINATES:
 		return GetObjectCoordinates();
 	case COMMAND_SET_OBJECT_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 4);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		pObject->Teleport(pos);
-		CTheScripts::ClearSpaceForMissionEntity(pos, pObject);
-		return 0;
-	}
+		return SetObjectCoordinates();
 	case COMMAND_GET_GAME_TIMER:
 		ScriptParams[0] = CTimer::GetTimeInMilliseconds();
 		StoreParameters(&m_nIp, 1);
