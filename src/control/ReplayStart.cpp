@@ -190,18 +190,25 @@ void CReplay::StreamAllNecessaryCarsAndPeds(void)
 	CStreaming::LoadAllRequestedModels(false);
 }
 
+bool CReplay::FindFocusInBuffer(int slot, CVector *coord)
+{
+	for (size_t offset = 0; Buffers[slot][offset] != REPLAYPACKET_END; offset += FindSizeOfPacket(Buffers[slot][offset])) {
+		if (Buffers[slot][offset] == REPLAYPACKET_GENERAL) {
+			*coord = ((tGeneralPacket*)&Buffers[slot][offset])->player_pos;
+			return true;
+		}
+	}
+	return false;
+}
+
 void CReplay::FindFirstFocusCoordinate(CVector *coord)
 {
 	*coord = CVector(0.0f, 0.0f, 0.0f);
 	for (int slot = 0; slot < NUM_REPLAYBUFFERS; slot++) {
 		if (BufferStatus[slot] == REPLAYBUFFER_UNUSED)
 			continue;
-		for (size_t offset = 0; Buffers[slot][offset] != REPLAYPACKET_END; offset += FindSizeOfPacket(Buffers[slot][offset])) {
-			if (Buffers[slot][offset] == REPLAYPACKET_GENERAL) {
-				*coord = ((tGeneralPacket*)&Buffers[slot][offset])->player_pos;
-				return;
-			}
-		}
+		if (FindFocusInBuffer(slot, coord))
+			return;
 	}
 }
 
