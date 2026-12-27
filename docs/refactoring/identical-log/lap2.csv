@@ -3632,3 +3632,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CReplay::FindFirstFocusCoordinate,src/control/Replay.h src/control/ReplayStart.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/ReplayStart.cpp: CReplay::FindFirstFocusCoordinate differs; CReplay::TriggerPlayback differs
 2026-12-27,08462116b8,E,CPools::SavePedPool,src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CPools::LoadPedPool,src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,cSampleManager::SetChannelVolume,src/audio/sampman_milesLoudness.cpp,identical,19.44.35230,d06a7ceb3560,
