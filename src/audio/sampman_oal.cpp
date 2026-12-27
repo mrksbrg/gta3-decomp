@@ -278,6 +278,17 @@ cSampleManager::SetMonoMode(uint8 nMode)
 	m_nMonoMode = nMode;
 }
 
+static int32
+FindPedSlot(int32 i)
+{
+	int32 slot = nCurrentPedSlot - i - 1;
+#ifdef FIX_BUGS
+	if (slot < 0)
+		slot += ARRAY_SIZE(nPedSlotSfx);
+#endif
+	return slot;
+}
+
 bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
@@ -302,11 +313,7 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 		int32 i;
 		for ( i = 0; i < _TODOCONST(3); i++ )
 		{
-			int32 slot = nCurrentPedSlot - i - 1;
-#ifdef FIX_BUGS
-			if (slot < 0)
-				slot += ARRAY_SIZE(nPedSlotSfx);
-#endif
+			int32 slot = FindPedSlot(i);
 			if ( nSfx == nPedSlotSfx[slot] )
 			{
 				addr = (nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE * slot);
