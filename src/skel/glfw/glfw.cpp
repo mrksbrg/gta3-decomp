@@ -1204,6 +1204,39 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 /*
  *****************************************************************************
  */
+static void
+SetPreferredLanguage(int32 lang)
+{
+	switch ( lang )
+	{
+		case LANG_GERMAN:
+		{
+			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_GERMAN;
+			break;
+		}
+		case LANG_SPANISH:
+		{
+			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_SPANISH;
+			break;
+		}
+		case LANG_FRENCH:
+		{
+			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_FRENCH;
+			break;
+		}
+		case LANG_ITALIAN:
+		{
+			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_ITALIAN;
+			break;
+		}
+		default:
+		{
+			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_AMERICAN;
+			break;
+		}
+	}
+}
+
 void InitialiseLanguage()
 {
 #ifndef _WIN32
@@ -1300,34 +1333,7 @@ void InitialiseLanguage()
 	
 	CMenuManager::OS_Language = primUserLCID;
 
-	switch ( lang )
-	{
-		case LANG_GERMAN:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_GERMAN;
-			break;
-		}
-		case LANG_SPANISH:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_SPANISH;
-			break;
-		}
-		case LANG_FRENCH:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_FRENCH;
-			break;
-		}
-		case LANG_ITALIAN:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_ITALIAN;
-			break;
-		}
-		default:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_AMERICAN;
-			break;
-		}
-	}
+	SetPreferredLanguage(lang);
 
 #ifndef _WIN32
 	// TODO this is needed for strcasecmp to work correctly across all languages, but can these cause other problems??
