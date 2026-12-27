@@ -138,6 +138,15 @@ int8 CRunningScript::IsPlayerInArea2D()
 	return 0;
 }
 
+int8 CRunningScript::GotoIfTrue()
+{
+	CollectParameters(&m_nIp, 1);
+	if (m_bCondResult)
+		SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
+	/* Check COMMAND_GOTO note. */
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -521,11 +530,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_IS_FLOAT_VAR_NOT_EQUAL_TO_FLOAT_LVAR:
 	*/
 	case COMMAND_GOTO_IF_TRUE:
-		CollectParameters(&m_nIp, 1);
-		if (m_bCondResult)
-			SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
-		/* Check COMMAND_GOTO note. */
-		return 0;
+		return GotoIfTrue();
 	case COMMAND_GOTO_IF_FALSE:
 		CollectParameters(&m_nIp, 1);
 		if (!m_bCondResult)

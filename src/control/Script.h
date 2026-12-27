@@ -350,6 +350,7 @@ public:
 	int8 SetPlayerCoordinates();
 	int8 IsPlayerInArea3D();
 	int8 IsPlayerInArea2D();
+	int8 GotoIfTrue();
 	int8 ProcessCommands100To199(int32);
 	int8 SetCarCoordinates();
 	int8 CreateChar();
