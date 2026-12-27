@@ -124,8 +124,18 @@ UpdateSightAndStreak(CRegisteredCorona *corona, const CVector &spriteCoors)
 	}
 }
 
+struct FlareView
+{
+	float spritew;
+	float spriteh;
+	int screenw;
+	int screenh;
+	int totalFade;
+	float recipz;
+};
+
 static void
-RenderFlares(CRegisteredCorona *corona, const CVector &spriteCoors, float spritew, float spriteh, int screenw, int screenh, int totalFade, float recipz)
+RenderFlares(CRegisteredCorona *corona, const CVector &spriteCoors, const FlareView &view)
 {
 	FlareDef *flare;
 
@@ -138,16 +148,16 @@ RenderFlares(CRegisteredCorona *corona, const CVector &spriteCoors, float sprite
 	for(; flare->texture; flare++){
 		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[flare->texture + 4]));
 		CSprite::RenderOneXLUSprite(
-			(spriteCoors.x - (screenw/2)) * flare->position + (screenw/2),
-			(spriteCoors.y - (screenh/2)) * flare->position + (screenh/2),
+			(spriteCoors.x - (view.screenw/2)) * flare->position + (view.screenw/2),
+			(spriteCoors.y - (view.screenh/2)) * flare->position + (view.screenh/2),
 			spriteCoors.z,
-			4.0f*flare->size * spritew/spriteh,
+			4.0f*flare->size * view.spritew/view.spriteh,
 			4.0f*flare->size,
 			(flare->red * corona->red)>>8,
 			(flare->green * corona->green)>>8,
 			(flare->blue * corona->blue)>>8,
-			(totalFade * flare->alpha)>>8,
-			recipz, 255);
+			(view.totalFade * flare->alpha)>>8,
+			view.recipz, 255);
 	}
 }
 
@@ -271,7 +281,7 @@ RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 
 	// render flares
 	if(corona->flareType != CCoronas::FLARE_NONE){
-		RenderFlares(corona, spriteCoors, spritew, spriteh, screenw, screenh, totalFade, recipz);
+		RenderFlares(corona, spriteCoors, { spritew, spriteh, screenw, screenh, totalFade, recipz });
 	}
 }
 
