@@ -418,6 +418,19 @@ RaiseToResetPos(RpHAnimStdInterpFrame *xform, AnimBlendFrameData *frame)
 	}
 }
 
+static void
+AddCurrentTranslations(AnimBlendFrameUpdateData *updateData, float totalBlendAmount, float &curx, float &cury)
+{
+	CAnimBlendNode **node;
+	CVector vec;
+
+	for(node = updateData->nodes; *node; node++)
+		if(IsTranslated(*node)){
+			(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
+			AddXYTranslation(*node, vec, curx, cury);
+		}
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -434,11 +447,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 
 	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
-	for(node = updateData->nodes; *node; node++)
-		if(IsTranslated(*node)){
-			(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-			AddXYTranslation(*node, vec, curx, cury);
-		}
+	AddCurrentTranslations(updateData, totalBlendAmount, curx, cury);
 
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
