@@ -342,6 +342,38 @@ RamCarFromFarAway(CVehicle *pVehicle)
 	}
 }
 
+static void
+RamCarNearby(CVehicle *pVehicle)
+{
+	if (pVehicle->AutoPilot.m_pTargetCar){
+		if
+#ifdef FIX_BUGS
+		    (FindPlayerVehicle() == pVehicle->AutoPilot.m_pTargetCar &&
+#endif
+			(IsChaseOver(pVehicle))
+#ifdef FIX_BUGS
+			)
+#endif
+		{
+			GiveUpChase(pVehicle);
+		}
+		if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() <= CCarAI::FindSwitchDistanceFar(pVehicle) ||
+		  pVehicle->AutoPilot.m_bIgnorePathfinding){
+			if (pVehicle->GetHasCollidedWith(pVehicle->AutoPilot.m_pTargetCar)){
+				if (pVehicle->GetMoveSpeed().Magnitude() < 0.04f){
+					pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+					pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 800;
+				}
+			}
+		}else{
+			pVehicle->AutoPilot.m_nCarMission = MISSION_RAMCAR_FARAWAY;
+			CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+		}
+	}else{
+		pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -396,33 +428,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			RamCarFromFarAway(pVehicle);
 			break;
 		case MISSION_RAMCAR_CLOSE:
-			if (pVehicle->AutoPilot.m_pTargetCar){
-				if
-#ifdef FIX_BUGS
-				    (FindPlayerVehicle() == pVehicle->AutoPilot.m_pTargetCar &&
-#endif
-					(IsChaseOver(pVehicle))
-#ifdef FIX_BUGS
-					)
-#endif
-				{
-					GiveUpChase(pVehicle);
-				}
-				if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() <= FindSwitchDistanceFar(pVehicle) ||
-				  pVehicle->AutoPilot.m_bIgnorePathfinding){
-					if (pVehicle->GetHasCollidedWith(pVehicle->AutoPilot.m_pTargetCar)){
-						if (pVehicle->GetMoveSpeed().Magnitude() < 0.04f){
-							pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-							pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 800;
-						}
-					}
-				}else{
-					pVehicle->AutoPilot.m_nCarMission = MISSION_RAMCAR_FARAWAY;
-					CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-				}
-			}else{
-				pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-			}
+			RamCarNearby(pVehicle);
 			break;
 		case MISSION_BLOCKCAR_FARAWAY:
 			if (pVehicle->AutoPilot.m_pTargetCar){
