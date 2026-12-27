@@ -302,6 +302,19 @@ DriveStraightToPlace(CVehicle *pVehicle)
 	}
 }
 
+static void
+StopEmergencyVehicle(CVehicle *pVehicle)
+{
+	if (pVehicle->GetMoveSpeed().Magnitude2D() < 0.01f){
+		if (pVehicle->bIsAmbulanceOnDuty){
+			StopAmbulance(pVehicle);
+		}
+		if (pVehicle->bIsFireTruckOnDuty) {
+			StopFireTruck(pVehicle);
+		}
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -342,14 +355,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			DriveStraightToPlace(pVehicle);
 			break;
 		case MISSION_EMERGENCYVEHICLE_STOP:
-			if (pVehicle->GetMoveSpeed().Magnitude2D() < 0.01f){
-				if (pVehicle->bIsAmbulanceOnDuty){
-					StopAmbulance(pVehicle);
-				}
-				if (pVehicle->bIsFireTruckOnDuty) {
-					StopFireTruck(pVehicle);
-				}
-			}
+			StopEmergencyVehicle(pVehicle);
 			break;
 		case MISSION_GOTOCOORDS_ACCURATE:
 			if ((pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D() < 20.0f ||
