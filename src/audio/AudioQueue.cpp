@@ -147,47 +147,6 @@ LowerReleasingPriority(cAudioManager *manager, tSound &sample)
 	}
 }
 
-#ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
-static void
-FollowEntityWhileReleasing(cAudioManager *manager, tSound &sample)
-{
-	if (sample.m_nCounter <= 255 && !sample.m_bIs2D) { // check if not reflection and is a 3D sound
-		CEntity* entity = (CEntity*)manager->GetEntityPointer(sample.m_nEntityIndex);
-		if (entity && manager->m_asAudioEntities[sample.m_nEntityIndex].m_nType == AUDIOTYPE_PHYSICAL) {
-			sample.m_vecPos = entity->GetPosition();
-			float oldDistance = sample.m_fDistance;
-			sample.m_fDistance = Sqrt(manager->GetDistanceSquared(sample.m_vecPos));
-			if (sample.m_nSampleIndex >= SAMPLEBANK_PED_START && sample.m_nSampleIndex <= SAMPLEBANK_PED_END) { // check if it's ped comment
-				uint8 vol;
-				if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), sample.m_vecPos, true, false, false, false, false, false))
-					vol = PED_COMMENT_VOLUME;
-				else
-					vol = PED_COMMENT_VOLUME_BEHIND_WALL;
-#ifdef EXTERNAL_3D_SOUND
-				sample.m_nEmittingVolume = vol;
-#endif
-				sample.m_nVolume = manager->ComputeVolume(vol, sample.m_MaxDistance, sample.m_fDistance);
-			} else {
-				// calculate new volume with changed distance
-				float volumeDiff = sq((sample.m_MaxDistance - sample.m_fDistance) / (sample.m_MaxDistance - oldDistance));
-				if (volumeDiff > 0.0f) {
-					uint8 newVolume = volumeDiff * sample.m_nVolume;
-					if (sample.m_nVolumeChange > 0)
-						sample.m_nVolumeChange = volumeDiff * sample.m_nVolumeChange;
-#if defined(FIX_BUGS) && defined(EXTERNAL_3D_SOUND)
-					if (sample.m_nEmittingVolumeChange > 0)
-						sample.m_nEmittingVolumeChange = volumeDiff * sample.m_nEmittingVolumeChange;
-#endif
-					sample.m_nVolume = Min(MAX_VOLUME, newVolume);
-				}
-			}
-			if (sample.m_nVolume == 0)
-				sample.m_nFramesToPlay = 0;
-		}
-	}
-}
-#endif
-
 void
 cAudioManager::AddReleasingSounds()
 {
@@ -215,7 +174,40 @@ cAudioManager::AddReleasingSounds()
 #endif
 		{
 #ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
-			FollowEntityWhileReleasing(this, sample);
+			if (sample.m_nCounter <= 255 && !sample.m_bIs2D) { // check if not reflection and is a 3D sound
+				CEntity* entity = (CEntity*)GetEntityPointer(sample.m_nEntityIndex);
+				if (entity && m_asAudioEntities[sample.m_nEntityIndex].m_nType == AUDIOTYPE_PHYSICAL) {
+					sample.m_vecPos = entity->GetPosition();
+					float oldDistance = sample.m_fDistance;
+					sample.m_fDistance = Sqrt(GetDistanceSquared(sample.m_vecPos));
+					if (sample.m_nSampleIndex >= SAMPLEBANK_PED_START && sample.m_nSampleIndex <= SAMPLEBANK_PED_END) { // check if it's ped comment
+						uint8 vol;
+						if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), sample.m_vecPos, true, false, false, false, false, false))
+							vol = PED_COMMENT_VOLUME;
+						else
+							vol = PED_COMMENT_VOLUME_BEHIND_WALL;
+#ifdef EXTERNAL_3D_SOUND
+						sample.m_nEmittingVolume = vol;
+#endif
+						sample.m_nVolume = ComputeVolume(vol, sample.m_MaxDistance, sample.m_fDistance);
+					} else {
+						// calculate new volume with changed distance
+						float volumeDiff = sq((sample.m_MaxDistance - sample.m_fDistance) / (sample.m_MaxDistance - oldDistance));
+						if (volumeDiff > 0.0f) {
+							uint8 newVolume = volumeDiff * sample.m_nVolume;
+							if (sample.m_nVolumeChange > 0)
+								sample.m_nVolumeChange = volumeDiff * sample.m_nVolumeChange;
+#if defined(FIX_BUGS) && defined(EXTERNAL_3D_SOUND)
+							if (sample.m_nEmittingVolumeChange > 0)
+								sample.m_nEmittingVolumeChange = volumeDiff * sample.m_nEmittingVolumeChange;
+#endif
+							sample.m_nVolume = Min(MAX_VOLUME, newVolume);
+						}
+					}
+					if (sample.m_nVolume == 0)
+						sample.m_nFramesToPlay = 0;
+				}
+			}
 #endif
 #ifdef FIX_BUGS
 			// fixing emitting volume not being lowered and high fps bugs
