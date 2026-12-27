@@ -1873,6 +1873,19 @@ SetWindowIcon(HINSTANCE instance)
 }
 #endif
 
+static void
+ResizeCamera(void)
+{
+	RwRect r;
+
+	r.x = 0;
+	r.y = 0;
+	r.w = RsGlobal.maximumWidth;
+	r.h = RsGlobal.maximumHeight;
+
+	RsEventHandler(rsCAMERASIZE, &r);
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -1998,14 +2011,7 @@ main(int argc, char *argv[])
 	 * Force a camera resize event...
 	 */
 	{
-		RwRect r;
-
-		r.x = 0;
-		r.y = 0;
-		r.w = RsGlobal.maximumWidth;
-		r.h = RsGlobal.maximumHeight;
-
-		RsEventHandler(rsCAMERASIZE, &r);
+		ResizeCamera();
 	}
 #ifdef _WIN32
 	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, FALSE, nil, SPIF_SENDCHANGE);
