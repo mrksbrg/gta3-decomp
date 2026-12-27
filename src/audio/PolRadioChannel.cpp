@@ -202,6 +202,20 @@ StartMissionAudio(uint32 &PoliceChannelFreq)
 #endif
 }
 
+static void
+PausePoliceRadio(uint8 bMissionAudioPhysicalPlayingStatus)
+{
+#ifdef GTA_PS2
+	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO))
+		SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, 0);
+#else
+	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
+	if (IsMissionAudioPlaying(bMissionAudioPhysicalPlayingStatus) &&
+		SampleManager.IsStreamPlaying(1))
+		SampleManager.PauseStream(TRUE, 1);
+#endif
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -216,15 +230,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	if (!m_bIsInitialised) return;
 
 	if (m_bIsPaused) {
-#ifdef GTA_PS2
-		if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO))
-			SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, 0);
-#else
-		if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
-		if (IsMissionAudioPlaying(bMissionAudioPhysicalPlayingStatus) &&
-			SampleManager.IsStreamPlaying(1))
-			SampleManager.PauseStream(TRUE, 1);
-#endif
+		PausePoliceRadio(bMissionAudioPhysicalPlayingStatus);
 		return;
 	}
 
