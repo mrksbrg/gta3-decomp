@@ -294,6 +294,18 @@ int8 CRunningScript::IsCarInWater()
 	return 0;
 }
 
+int8 CRunningScript::CarGotoCoordinatesAccurate()
+{
+	CollectParameters(&m_nIp, 4);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	pos.z += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+	SendCarToExactPlace(pVehicle, pos);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -324,16 +336,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_CAR_GOTO_COORDINATES_ACCURATE:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		pos.z += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-		SendCarToExactPlace(pVehicle, pos);
-		return 0;
-	}
+		return CarGotoCoordinatesAccurate();
 	case COMMAND_START_PACMAN_RACE:
 		CollectParameters(&m_nIp, 1);
 		CPacManPickups::StartPacManRace(ScriptParams[0]);
