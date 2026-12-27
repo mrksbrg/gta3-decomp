@@ -57,6 +57,22 @@ BringPlayerToEditorCam(CCam *cam)
 #endif
 
 #ifdef GTA_SCENE_EDIT
+static void
+KeepEditorInsideSectors(CCam *cam)
+{
+	// stay inside sectors
+	while(CWorld::GetSectorX(cam->Source.x) > NUMSECTORS_X-5.0f)
+		cam->Source.x -= 1.0f;
+	while(CWorld::GetSectorX(cam->Source.x) < 5.0f)
+		cam->Source.x += 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) > NUMSECTORS_X-5.0f)
+		cam->Source.y -= 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) < 5.0f)
+		cam->Source.y += 1.0f;
+}
+#endif
+
+#ifdef GTA_SCENE_EDIT
 void
 CCam::Process_Editor(const CVector&, float, float, float)
 {
@@ -90,15 +106,7 @@ CCam::Process_Editor(const CVector&, float, float, float)
 
 	BringPlayerToEditorCam(this);
 
-	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
+	KeepEditorInsideSectors(this);
 	GetVectorsReadyForRW();
 
 	if(CPad::GetPad(1)->GetLeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)
