@@ -233,4 +233,4 @@ mac-231,src/core/ControllerMenuButtons.cpp,function CControllerConfigManager::Up
 mac-232,src/control/Script6Long.cpp,smell Code Duplication,2026-12-27 14:58,a78db3d532,9.38,2,2026-12-27 15:00,9c2a0667a8,10.0,kept
 mac-233,src/core/WorldFindInRangeSectors.cpp,smell Excess Number of Function Arguments,2026-12-27 15:02,eb8ffe3a52,9.09,0,2026-12-27 15:02,665533c515,9.09,undone
 mac-234,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-27 15:18,2d63238659,7.14,4,2026-12-27 15:22,c34852ad4a,7.5 8.95,kept
-mac-235,src/entities/PhysicalSectorList.cpp,function CPhysical::ProcessCollisionSectorList,2026-12-27 15:26,2f2f95429f,7.92,,,,,open
+mac-235,src/entities/PhysicalSectorList.cpp,function CPhysical::ProcessCollisionSectorList,2026-12-27 15:26,2f2f95429f,7.92,2,2026-12-27 15:28,66c854d054,8.03,kept
