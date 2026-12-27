@@ -82,6 +82,24 @@ FindDriveAcceleration(CAutomobile *car, bool strongGrip1, float &fwdSpeed)
 	return acceleration;
 }
 
+static void
+FindContactSpeeds(CAutomobile *car, CVector *contactPoints, CVector *contactSpeeds)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		contactSpeeds[i] = car->GetSpeed(contactPoints[i]);
+		if(car->m_aGroundPhysical[i]){
+			// subtract movement of physical we're standing on
+			contactSpeeds[i] -= car->m_aGroundPhysical[i]->GetSpeed(car->m_aGroundOffset[i]);
+#ifndef FIX_BUGS
+			// this shouldn't be reset because we still need it below
+			car->m_aGroundPhysical[i] = nil;
+#endif
+		}
+	}
+}
+
 void
 MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 {
@@ -114,17 +132,7 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 	PushUpWithSprings(car, situation.colModel, springDirections, contactPoints);
 
 	// Get speed at contact points
-	for(i = 0; i < 4; i++){
-		contactSpeeds[i] = car->GetSpeed(contactPoints[i]);
-		if(car->m_aGroundPhysical[i]){
-			// subtract movement of physical we're standing on
-			contactSpeeds[i] -= car->m_aGroundPhysical[i]->GetSpeed(car->m_aGroundOffset[i]);
-#ifndef FIX_BUGS
-			// this shouldn't be reset because we still need it below
-			car->m_aGroundPhysical[i] = nil;
-#endif
-		}
-	}
+	FindContactSpeeds(car, contactPoints, contactSpeeds);
 
 	// dampen springs
 	DampenSprings(car, springDirections, contactPoints, contactSpeeds);
