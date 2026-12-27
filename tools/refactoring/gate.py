@@ -661,10 +661,11 @@ def check_texts(lane, commits):
                 note(lane, c, one_line(c).split(" ", 1)[1], "not identical, but " + why, "passed, if its replay does")
                 del differ[c]
         bad += [(c, "it is not certain that runs execute all its lines (replayed.py %s), and %s" % (c[:10], why)) for c, why in differ.items()]
-    for c in commits:  # a helper inside an #if of its own, whatever the proof of the step: the other settings
-        why = "" if c in dict(bad) else wrapped.in_commit(identical.Compiler(), c)
-        if why:
-            bad.append((c, "a helper inside an #if: " + why))
+    # a helper inside an #if of its own, whatever the proof of the step: the other settings
+    bad += [(c, "a helper inside an #if: " + why) for c, why in each_alone(inside_if, [c for c in commits if c not in dict(bad)]).items() if why]
+    now_bad = dict(bad)
+    unshown = each_alone(not_put_back, [c for c in commits if c not in same and c not in now_bad and "\n" + putback.EVIDENCE in identical.message(c)])
+    unfit = each_alone(unproven.refused, [c for c in commits if c not in same and c not in now_bad and unproven.rests_on_it(identical.message(c))])
     for c in commits:
         if "\nRecipe: S\n" not in identical.message(c):
             try:
@@ -681,12 +682,10 @@ def check_texts(lane, commits):
                 cases.check(files, c + "^", c)
             except cases.Refused as e:
                 bad.append((c, "not a whole case, word by word: %s" % e))
-        if c not in same and "\n" + putback.EVIDENCE in identical.message(c) and c not in dict(bad) and not put_back(c):
+        if c not in dict(bad) and unshown.get(c):
             bad.append((c, "not the same code with the function put back (putback.py %s)" % c[:10]))
-        if c not in same and c not in dict(bad) and unproven.rests_on_it(identical.message(c)):
-            why = unproven.refused(c)
-            if why:
-                bad.append((c, "not proven: " + why))
+        if c not in dict(bad) and unfit.get(c):
+            bad.append((c, "not proven: " + unfit[c]))
         if shared.is_one(identical.message(c)):
             why, _ = shared.check(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
             if why:
@@ -708,15 +707,28 @@ def check_texts(lane, commits):
 def other_proof(commit):
     """Why a step may stay whose compiled code is another one, or None"""
     return by_lines(commit) or put_back(commit) or (
-        "nothing has to prove it (unproven.py)" if unproven.rests_on_it(identical.message(commit)) and not unproven.refused(commit) else None) or both_ways(commit) or without_names(commit)
+        "nothing has to prove it (unproven.py)" if unproven.rests_on_it(identical.message(commit)) and not unproven.refused(commit) else None) or both_ways(commit) or without_names(commit) or on_both_sides(commit)
 
 
 def other_proofs(commits):
-    """{commit: why}. Each takes a quarter of a minute and none needs another one, so a long list is asked in several processes."""
+    """{commit: why}"""
+    return each_alone(other_proof, commits)
+
+
+def each_alone(question, commits):
+    """{commit: the answer}. Each takes up to half a minute and none needs another one, so a long list is asked in several processes."""
     if len(commits) < 4:
-        return {c: other_proof(c) for c in commits}
+        return {c: question(c) for c in commits}
     with concurrent.futures.ProcessPoolExecutor(min(6, len(commits))) as pool:
-        return dict(zip(commits, pool.map(other_proof, commits)))
+        return dict(zip(commits, pool.map(question, commits)))
+
+
+def inside_if(commit):
+    return wrapped.in_commit(identical.Compiler(), commit)
+
+
+def not_put_back(commit):
+    return not (put_back(commit) or without_names(commit) or on_both_sides(commit))
 
 
 def both_ways(commit):
@@ -765,6 +777,15 @@ def without_names(commit):
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
     try:
         return None if drawn.problems(files, commit + "^", commit) else putback.without_names(identical.Compiler(), commit + "^", commit, putback.recipe_of(identical.message(commit)))
+    except identical.Refused:
+        return None
+
+
+def on_both_sides(commit):
+    """The compiled code is the same with all static helpers of the file put back, before the step and after it. Or None."""
+    files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+    try:
+        return None if drawn.problems(files, commit + "^", commit) else putback.on_both_sides(identical.Compiler(), commit + "^", commit, putback.recipe_of(identical.message(commit)))
     except identical.Refused:
         return None
 

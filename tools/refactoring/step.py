@@ -441,6 +441,13 @@ def main():
                 print("the compiler does not show it with the function put back either: %s" % e)
             if against:
                 print("\n".join(["the function is not put back, because of:"] + ["  " + p for p in against[:10]]))
+        if reason and unready and not back and a.recipe in ("C", "D", "E") and not by_lines() and not other_order():
+            tip = putback.of_working_tree(files)
+            for look in (putback.without_names, putback.on_both_sides):
+                try:
+                    back = back or look(cc, "HEAD", tip, a.recipe)
+                except identical.Refused as e:
+                    print("nor in another way: %s" % str(e)[:300])
         if reason and unready and not back and may_be_unproven and (a.recipe == phrases.RECIPE or not by_lines() and not other_order()):
             loose = True
         elif reason and unready and not back and (not by_lines() or other_order()):
@@ -556,6 +563,8 @@ def main():
             extra += [log] if log else []
         if a.recipe == "S" and splits.SHARED:
             a.note = (a.note + "\n\n" if a.note else "") + "Variables that were static and are shared now: " + ", ".join(splits.SHARED)
+        if a.recipe == "S" and splits.CALLED:
+            a.note = (a.note + "\n\n" if a.note else "") + "Functions that were static and are called from another file now: " + ", ".join(splits.CALLED)
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
                 "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,

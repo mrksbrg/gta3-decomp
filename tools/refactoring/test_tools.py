@@ -2228,7 +2228,8 @@ class Splits(unittest.TestCase):
         find = lambda word, tip=None: {f: t for f, t in world.items() if word.lower() in t.lower()}  # noqa: E731
         real, taken = splits.elsewhere, splits.name_is_taken
         with mock.patch.object(splits, "elsewhere", lambda p, t, family, tip: real(p, t, family, tip, find, list(world) + list(files))), \
-                mock.patch.object(splits, "name_is_taken", lambda names, family, tip: taken(names, family, tip, find, lambda names: {"rwBusy": "vendor/rw.h"})):
+                mock.patch.object(splits, "name_is_taken", lambda names, family, tip: taken(names, family, tip, find, lambda names: {"rwBusy": "vendor/rw.h"})), \
+                mock.patch.object(splits, "used_elsewhere", lambda names, family, tip, real=splits.used_elsewhere: real(names, family, tip, find, lambda names: {"rwGo": "vendor/rw.h"})):
             return splits.split_problem("src/v/Car.cpp", old, texts["src/v/Car.cpp"], {f: t for f, t in world.items() if f in ("src/v/CarTwo.cpp", "src/v/CarShared.h")})
 
     def refused(self, why, *args, **more):
@@ -2476,6 +2477,67 @@ class Splits(unittest.TestCase):
             why = self.opened(header=head, old="static int rate = %s;\n" % value, variables="int rate = %s;\n" % value, two="void\ntwo(void)\n{\n\trate++;\n}\n")
             self.assertEqual(why is None or "no constant" not in why, fine, (value, why))
         self.assertIn("rwBusy is a name in vendor/rw.h", self.opened(header="#pragma once\nextern int rwBusy;\n", old="static int rwBusy;\n", variables="int rwBusy;\n"))
+
+    HELPERS = "static bool\nIsNear(tCar *car, float far)\n{\n\treturn car->x < far;\n}\n#ifdef X\nstatic void\nHonk(void)\n{\n\tn++;\n}\n#endif\n"
+    CALLS = "void\nBig(tCar *car)\n{\n\tif(IsNear(car, 2.0f))\n\t\tHonk();\n}\n"
+    CALLED = "#pragma once\nbool IsNear(tCar *car, float far);\n#ifdef X\nvoid Honk(void);\n#endif\n"
+
+    def called(self, header=None, helpers=None, big=None, old=None, **more):
+        """A split that moves the static helpers of one big function to CarTwo.cpp."""
+        use = self.HEAD + '#include "CarShared.h"\n'
+        return self.shared(self.CALLED if header is None else header, self.HEAD + "int n;\n" + (old or self.HELPERS) + self.CALLS, use + "int n;\n" + (big or self.CALLS),
+                           use + "extern int n;\n" + (helpers or self.HELPERS.replace("static ", "")), **more)
+
+    def test_functions_that_lose_static(self):
+        """Recipe S: the big function stays, its helpers move, and the header declares them."""
+        self.assertIsNone(self.called())
+        self.assertEqual((splits.CALLED, splits.SHARED), (["Honk", "IsNear"], []))
+        moved, one = self.HELPERS.replace("static ", ""), "bool IsNear(tCar *car, float far);\n"
+        for why, kw in (
+                ("unchanged but for `static`", dict(helpers=moved.replace("< far", "<= far"))),
+                ("unchanged but for `static`", dict(helpers=self.HELPERS)),
+                ("unchanged but for `static`", dict(helpers=moved.replace("#ifdef X\n", "").replace("#endif\n", ""))),
+                ("unchanged but for `static`", dict(big=moved + self.CALLS)),  # there twice
+                ("other #if conditions", dict(header=self.CALLED.replace("#ifdef X\n", "").replace("#endif\n", ""))),
+                ("another type than in the original", dict(header=self.CALLED.replace("float far", "int far"))),
+                ("another type than in the original", dict(header=self.CALLED.replace("bool IsNear", "int IsNear"))),
+                ("may hold types", dict(header=self.CALLED.replace("float far", "float far = 1.0f"))),
+                ("there twice", dict(header=self.CALLED + one)),
+                ("not the one static function", dict(header=self.CALLED + "void Big(tCar *car);\n")),
+                ("not the one static function", dict(header=self.CALLED + "void Other(void);\n")),
+                ("not the one static function", dict(old=self.HELPERS + "static bool\nIsNear(int x)\n{\n\treturn x;\n}\n")),
+                ("not moved unchanged", dict(header=self.CALLED.replace(one, ""))),  # lost `static`, and is not declared
+                ("declared a second time", dict(old="static bool IsNear(tCar *car, float far);\n" + self.HELPERS)),
+                ("keeps its `static`", dict(header=self.CALLED + "bool Alone(void);\n", old=self.HELPERS + "static bool\nAlone(void)\n{\n\treturn 1;\n}\n", helpers=moved + "bool\nAlone(void)\n{\n\treturn 1;\n}\n")),
+                # the name stands anywhere else, be it static there, a member or a call
+                ("needs one of its own", dict(others={"src/v/Bus.cpp": "static bool\nIsNear(int a)\n{\n\treturn a;\n}\n"})),
+                ("needs one of its own", dict(others={"src/v/Bus.h": "class CBus\n{\n\tvoid Honk(int);\n};\n"})),
+                ("needs one of its own", dict(others={"src/v/Bus.cpp": "void\ngo(void)\n{\n\tHonk();\n}\n"}))):
+            with self.subTest(why, **kw):
+                self.assertIn(why, self.called(**kw) or "accepted")
+        both = self.HEAD + '#include "CarShared.h"\n'
+        self.refused("does not include it", self.CALLED, self.HEAD + "int n;\n" + self.HELPERS + self.CALLS, both + "int n;\n" + self.CALLS, self.HEAD + "extern int n;\n" + moved)
+        self.assertIn("rwGo is a name in vendor/rw.h", self.called(header="#pragma once\nvoid rwGo(void);\n", old="static void\nrwGo(void)\n{\n}\n", helpers="void\nrwGo(void)\n{\n}\n", big="void\nBig(tCar *car)\n{\n\trwGo();\n}\n"))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_functions_that_lose_static_in_the_compiled_code(self):
+        see = lambda t: identical.compile_text(compiler(), "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        old = see("int n; static int Go(int a) { return a + n; } int Big() { return Go(2); }")
+        big, go = see("extern int n; int Go(int a); int Big() { return Go(2); }"), "int n; int Go(int a) { return a + n; }"
+        parts = {"a.cpp": big, "b.cpp": see(go)}
+        self.assertIsNone(identical.wrongly_opened(old, parts, [], ["Go"]))
+        self.assertIn("Go lost `static`", identical.wrongly_opened(old, parts, []))
+        self.assertEqual(identical.split_differences(old, parts, {"Go", "Big"}), [])
+        # with a frame of its own it has unwind data, which names a static function in another way
+        frame = "struct S { int a[9]; }; S Get(int); %s"
+        framed = see(frame % "static int Go(int a) { S s = Get(a); return s.a[2]; } int Big() { return Go(2); }")
+        ends = [see(frame % t) for t in ("int Go(int a); int Big() { return Go(2); }", "int Go(int a) { S s = Get(a); return s.a[2]; }", "int Go(int a) { S s = Get(a); return s.a[3]; }")]
+        self.assertTrue(any(".pdata" in repr(p.value) for n, p in framed.items() if "Go" in n))
+        self.assertEqual(identical.split_differences(framed, {"a.cpp": ends[0], "b.cpp": ends[1]}, {"Go", "Big"}), [])
+        self.assertTrue(identical.split_differences(framed, {"a.cpp": ends[0], "b.cpp": ends[2]}, {"Go", "Big"}))
+        for a, b in (("a + n", "a - n"), ("return a", "n = 0; return a")):
+            self.assertTrue(identical.split_differences(old, {"a.cpp": big, "b.cpp": see(go.replace(a, b))}, {"Go", "Big"}))
+        self.assertTrue(identical.split_differences(old, {"a.cpp": see("int Go(int a); int Big() { return Go(3); }"), "b.cpp": see(go)}, {"Go", "Big"}))
 
     def test_at_most_ten_shared_variables(self):
         for n, fine in ((10, True), (11, False)):
@@ -4429,10 +4491,11 @@ class Step(unittest.TestCase):
         refused = step.identical.Refused
         kw = dict(recipe="C", verdict="ok", here=False)
 
-        def go(case="ok", back="F put back, with /Ob1", **more):
+        def go(case="ok", back="F put back, with /Ob1", others="no not the same code", **more):
             answer = lambda what: mock.MagicMock(side_effect=refused(what[3:]) if what.startswith("no ") else None, return_value=what)  # noqa: E731
             with mock.patch.object(step.cases, "check", mock.MagicMock(side_effect=step.cases.Refused("other words") if not case else None, return_value=case)), \
-                    mock.patch.object(step.putback, "of_working_tree", lambda f: "copy"), mock.patch.object(step.putback, "check", answer(back)) as asked:
+                    mock.patch.object(step.putback, "of_working_tree", lambda f: "copy"), mock.patch.object(step.putback, "without_names", answer(others)), \
+                    mock.patch.object(step.putback, "on_both_sides", answer(others)), mock.patch.object(step.putback, "check", answer(back)) as asked:
                 return self.go(**dict(kw, **more))[0], asked.called
         self.assertEqual(go(case=""), (1, False))
         self.assertEqual(go(), (0, False))  # identical code
@@ -4454,6 +4517,10 @@ class Step(unittest.TestCase):
             self.assertEqual(go(recipe="P"), (0, True))
             for recipe in "GMAD":
                 self.assertEqual(go(recipe=recipe), (1, False), recipe)
+            # the two last questions: an assert's text, and the helpers put back on both sides
+            for recipe, code in (("D", 0), ("E", 0), ("G", 1), ("M", 1), ("A", 1)):
+                self.assertEqual(go(recipe=recipe, back="no not the same code", others="all put back")[0], code, recipe)
+            self.assertEqual(go(recipe="D", others="all put back", random=[("x", 1, 2, "x")], other=["another order"])[0], 1)
         with mock.patch.object(step.putback, "problems", lambda f, recipe: ["reads an unset variable"]):
             self.assertEqual(go(), (1, False))
         with mock.patch.object(step.putback, "problems", lambda f, recipe: ["stands at 2 places"] if recipe == "P" else []):
@@ -4752,7 +4819,7 @@ class Lanes(unittest.TestCase):
                 self.git("worktree", "add", "-q", "--detach", where, commit)
             subprocess.run(["git", "checkout", "-q", "--detach", "--force", commit], cwd=where, check=True)
         machine.REPO, gate.LOG = self.dir, os.path.join(self.dir, "docs", "refactoring", "replay-log", "win.csv")
-        with mock.patch.multiple(gate, need_replay=lambda: None, without_state=lambda runs: kw.get("without", []), run_all=run_all, by_lines=lambda c, warned=True: kw.get("lines"), without_names=lambda c: None, prepare_worktree=prepare), \
+        with mock.patch.multiple(gate, need_replay=lambda: None, without_state=lambda runs: kw.get("without", []), run_all=run_all, by_lines=lambda c, warned=True: kw.get("lines"), without_names=lambda c: None, on_both_sides=lambda c: None, prepare_worktree=prepare), \
                 mock.patch.object(gate.covmap, "load", lambda: {"runs": {"s1_seed1": "x", "s2_seed1": "x"}}), \
                 mock.patch.object(gate.guard, "git", self.quiet), \
                 mock.patch.multiple(gate.callorder, of_commits=lambda cs: [], against_original=lambda tip: (orders(tip), [])), \
@@ -5800,6 +5867,7 @@ class WholeCaseInARound(unittest.TestCase):
                 mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
                 mock.patch.object(gate.drawn, "problems", lambda *a: []), mock.patch.object(gate.callorder, "of_commit", lambda c: calls), \
+                mock.patch.multiple(gate, without_names=lambda c: None, on_both_sides=lambda c: None), \
                 mock.patch.object(gate.cases, "check", fail(gate.cases.Refused(case)) if case else lambda *a: "ok"), \
                 mock.patch.object(gate.putback, "check", fail(gate.identical.Refused(back)) if back else lambda *a: "ok"):
             return [w for _, w in gate.check_texts("win", ["c" * 40])]
@@ -6548,6 +6616,16 @@ CPed::Strike(CVector &node)
                            ("the other one is named before", "\t\tCVehicle *car = Find(id);\n", "\t\tcar = nil;\n\t\tCVehicle *car = Find(id);\n"), ("no declaration", "CVehicle *car = Find(id)", "car = Find(id)")):
             self.assertEqual(new.count(a), 1, what)
             self.assertFalse(go(new.replace(a, b)), what)
+        # an #if in another case that has a variable of its own says nothing about this one; anywhere else it does
+        port = "#ifdef FIX_BUGS\n\t\tcar->Fix();\n#endif\n"
+
+        def both(where, port=port):
+            return go(new.replace(where, port + where), old=old.replace(where, port + where))
+        self.assertTrue(both("\t\tcar->Paint();\n"))
+        self.assertFalse(both("\t\tcar->SetPosition(pos);\n"), "in the block itself")
+        self.assertFalse(both("\t\tpVehicle->m_bSiren = true;\n"), "in a case that declares none")
+        self.assertFalse(both("\t\tCVehicle *car = Find(id);\n"), "before the declaration")
+        self.assertTrue(both("\t\tpVehicle->m_bSiren = true;\n", port.replace("car->", "")), "it does not name it")
 
 
 class WholeCase(unittest.TestCase):

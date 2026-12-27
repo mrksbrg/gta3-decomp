@@ -32,6 +32,7 @@ FOLDER = "docs/refactoring/splits"  # since 2026-12-23 one file per lane: two la
 HEAD = ["new_file", "original", "before"]
 PENDING = {}  # the split step.py is checking, before its commit
 SHARED = []  # the variables that lose `static` in the split that split_problem() saw last
+CALLED = []  # and the functions
 
 
 class Unmatched(RuntimeError):
@@ -844,6 +845,62 @@ BEGINS = r"(?:[;{}:]|\bfor\s*\()\s*(?:(?:const|static|register|unsigned|struct)\
 DECLARES = r"(?<![\w.>])(?!(?:return|else|delete|new|goto|case|throw)\b)[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:\w+\s*(?:\[[^\]]*\]\s*|=[^;(){}]*)*,\s*[*&]*\s*)*%s\s*(?=[=;,()\[])"
 
 
+# ---------------------------------------------------------------------------
+# static functions that are called from another file of the split: they lose `static`, too
+
+PROTOTYPE = re.compile(r"(?!(?:extern|static|typedef|using|template|return|virtual|friend)\b)[A-Za-z_][\w:<>,*& ]*?[ *&]([A-Za-z_]\w*) ?\([^;{}=]*\) ?;$")
+
+
+def shared_functions(path, text, old, parts):
+    """(the header without its prototypes, `parts` with `static` back in its place, names, problem or None). The
+    rest of the checks then sees a split in which no function has lost its `static`."""
+    name, inner = os.path.basename(path), without_guard(text)[0]
+    its = [(i, m.group(1)) for i in items(inner or "") if i.kind == "other" for m in [PROTOTYPE.match(squeeze(i.text))] if m]
+    if not its:
+        return text, parts, [], None
+    found = sorted(n for _, n in its)
+    stop = lambda why: (text, parts, found, "%s: %s" % (name, why))  # noqa: E731
+    before, its_code, parts = conditions(old), {f: conditions(t) for f, t in parts.items()}, dict(parts)
+    others = [i for t in [old] + list(parts.values()) for i in items(t) if i.kind != "function"]
+    head = text.replace("\r\n", "\n").split("\n")
+    for i, n in its:
+        if found.count(n) > 1:
+            return stop("%s is there twice" % n)
+        was = [(f, c) for f, c in before if f.name.split("::")[-1] == n]
+        if len(was) != 1 or not re.match(r"static\s", was[0][0].text) or re.match(INLINE, was[0][0].text):
+            return stop("%s is not the one static function of that name in the original" % n)
+        f, cond = was[0]
+        now = re.sub(r"^static\s+", "", f.text)
+        if squeeze(cppscan.blank(now)[:cppscan.blank(now).index("{")]) + ";" != re.sub(r" ;$", ";", squeeze(i.text)):
+            return stop("%s has another type than in the original, or a default argument" % n)
+        if i.cond != cond:
+            return stop("%s is under other #if conditions than in the original" % n)
+        there = [(p, g, c) for p, fs in its_code.items() for g, c in fs if g.name.split("::")[-1] == n]
+        if len(there) != 1 or there[0][1].text != now or there[0][2] != cond:
+            return stop("%s has to be in one file of the split, unchanged but for `static`" % n)
+        if any(n in o.names or o.kind == "other" and re.search(r"\b%s ?\(" % n, cppscan.blank(o.text)) for o in others):
+            return stop("%s is declared a second time, outside the header" % n)
+        home = there[0][0]
+        if not any(n in used_names(t) for p, t in parts.items() if p != home):
+            return stop("only %s uses %s: it keeps its `static`" % (os.path.basename(home), n))
+        if any(not re.search(r'(?m)^[ \t]*#[ \t]*include\s*"%s"' % re.escape(name), t) for p, t in parts.items() if p == home or n in used_names(t)):
+            return stop("a file that has or calls %s does not include it" % n)
+        parts[home] = parts[home].replace("\r\n", "\n").replace(now, f.text)  # `now` is there once, see `there`
+        head[i.start - 1:i.end] = [""] * (i.end - i.start + 1)
+    return "\n".join(head), parts, found, None
+
+
+def used_elsewhere(names, family, tip=None, find=grep, vendor=None):
+    """Where else in src/ or vendor/ one of the names stands at all, or None. Stricter than for variables: a call
+    that meets a function of the same name does not always fail to compile."""
+    there = (vendor or vendor_words)(tuple(names))
+    for n in names:
+        found = [there[n]] if n in there else [f for f, t in sorted(find(n, tip).items()) if f not in family and n in used_names(t)]
+        if found:
+            return "%s is a name in %s, too: a function that loses `static` needs one of its own" % (n, found[0])
+    return None
+
+
 @functools.lru_cache(maxsize=None)
 def vendor_files():
     """[(path, its bytes)] of the C and C++ files of vendor/"""
@@ -888,7 +945,7 @@ def name_is_taken(names, family, tip=None, find=grep, vendor=vendor_words):
 
 def split_problem(original, before, after, new, tip=None):
     """The whole check of one split. `new`: {new file: text}, at most one header among them."""
-    SHARED[:] = []
+    SHARED[:], CALLED[:] = [], []
     headers = [f for f in new if f.endswith(".h")]
     parts = {original: after}
     parts.update((f, t) for f, t in new.items() if f not in headers)
@@ -898,13 +955,17 @@ def split_problem(original, before, after, new, tip=None):
     for h in headers:
         if os.path.dirname(h) != os.path.dirname(original) or any(os.path.dirname(f) != os.path.dirname(h) for f in parts):
             return "%s and the files of the split have to be in one folder" % h
-        text, parts[original], found, problem = shared_variables(h, new[h], before, after, parts, tip)
-        if found and not problem:
-            problem = name_is_taken(found, set(parts) | {h}, tip)
-        problem = problem or shared_header(h, text, before, parts, found) or elsewhere(h, text, parts, tip)
+        text, parts, called, problem = shared_functions(h, new[h], before, parts)
+        problem = problem or called and used_elsewhere(called, set(parts) | {h}, tip)
         if problem:
             return problem
-        SHARED[:] = found
+        text, parts[original], found, problem = shared_variables(h, text, before, parts[original], parts, tip)
+        if found and not problem:
+            problem = name_is_taken(found, set(parts) | {h}, tip)
+        problem = problem or shared_header(h, text, before, parts, found + called) or elsewhere(h, text, parts, tip)
+        if problem:
+            return problem
+        SHARED[:], CALLED[:] = found, called
         inner.append(without_guard(text)[0])
     return pure_move(before, list(parts.values()) + inner)
 
@@ -932,6 +993,8 @@ def check_split(files):
             text.append("%d shared declarations moved to %s" % (sum(i.kind in ("type", "define", "function") for i in items(without_guard(t)[0])), f))
             if SHARED:
                 text[-1] += ", which declares %d variables that were static: %s" % (len(SHARED), ", ".join(SHARED))
+            if CALLED:
+                text[-1] += ", which declares %d functions that were static: %s" % (len(CALLED), ", ".join(CALLED))
             continue
         both = sorted(names(t) & kept)
         text.append("%d functions moved to %s%s" % (len(functions(t)) - len(both), f,
