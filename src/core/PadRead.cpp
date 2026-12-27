@@ -194,6 +194,23 @@ UpdateShake(CPad *controller, int16 pad)
 }
 #endif
 
+#ifdef GTA_PS2
+static void
+FinishLockRequest(CPad *controller, int16 pad, int16 nextPhase)
+{
+	if (scePadGetReqState(pad, 0)==scePadReqStateFaild)
+	{
+		controller->Phase--;
+	}
+
+	if (scePadGetReqState(pad, 0)==scePadReqStateComplete)
+	{
+		// Lock mode complete
+		controller->Phase=nextPhase; // Accept normal dualshock
+	}
+}
+#endif
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -241,16 +258,7 @@ void CPad::Update(int16 pad)
 		break;
 
 	case 42: // Analog controller: Check state of previous request
-		if (scePadGetReqState(pad, 0)==scePadReqStateFaild)
-		{
-			Phase--;
-		}
-
-		if (scePadGetReqState(pad, 0)==scePadReqStateComplete)
-		{
-			// Lock mode complete
-			Phase=0; // Accept normal dualshock
-		}
+		FinishLockRequest(this, pad, 0);
 		break;
 
 		// DualShock 2 Controller
@@ -267,16 +275,7 @@ void CPad::Update(int16 pad)
 		break;
 
 	case 52: // Analog controller: Check state of previous request
-		if (scePadGetReqState(pad, 0)==scePadReqStateFaild)
-		{
-			Phase--;
-		}
-
-		if (scePadGetReqState(pad, 0)==scePadReqStateComplete)
-		{
-			// Lock mode complete
-			Phase=70; // Accept normal dualshock
-		}
+		FinishLockRequest(this, pad, 70);
 		break;
 
 	case 70: // DualShock 2 check pressure sensitive possible
