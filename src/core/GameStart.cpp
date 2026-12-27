@@ -400,6 +400,29 @@ LoadStartTextures(void)
 	POP_MEMID();
 }
 
+static void
+InitPickupsCloudsAndEffects(void)
+{
+#if GTA_VERSION <= GTA3_PS2_160
+	CPickups::Init();
+#endif
+	CPacManPickups::Init();
+#if GTA_VERSION <= GTA3_PS2_160
+	CGarages::Init();
+#endif
+	CRubbish::Init();
+	CClouds::Init();
+#if GTA_VERSION <= GTA3_PS2_160
+	CRemote::Init();
+#endif
+	CSpecialFX::Init();
+	CWaterCannons::Init();
+	CBridge::Init();
+#if GTA_VERSION > GTA3_PS2_160
+	CGarages::Init();
+#endif
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -513,24 +536,7 @@ bool CGame::Initialise(const char* datFile)
 	CTheCarGenerators::Init();
 #endif
 	InitMoversAndStats();
-#if GTA_VERSION <= GTA3_PS2_160
-	CPickups::Init();
-#endif
-	CPacManPickups::Init();
-#if GTA_VERSION <= GTA3_PS2_160
-	CGarages::Init();
-#endif
-	CRubbish::Init();
-	CClouds::Init();
-#if GTA_VERSION <= GTA3_PS2_160
-	CRemote::Init();
-#endif
-	CSpecialFX::Init();
-	CWaterCannons::Init();
-	CBridge::Init();
-#if GTA_VERSION > GTA3_PS2_160
-	CGarages::Init();
-#endif
+	InitPickupsCloudsAndEffects();
 
 	PositionObjectsAndResolveVisibilities();
 	InitTrainsPlanesAndReplays();
