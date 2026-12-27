@@ -232,4 +232,4 @@ mac-230,src/peds/PedSetEntityObjective.cpp,function CPed::SetObjective,2026-12-2
 mac-231,src/core/ControllerMenuButtons.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp,2026-12-27 14:48,557adee3f1,9.13,2,2026-12-27 14:50,7852bd8f52,9.63 9.63,kept
 mac-232,src/control/Script6Long.cpp,smell Code Duplication,2026-12-27 14:58,a78db3d532,9.38,2,2026-12-27 15:00,9c2a0667a8,10.0,kept
 mac-233,src/core/WorldFindInRangeSectors.cpp,smell Excess Number of Function Arguments,2026-12-27 15:02,eb8ffe3a52,9.09,0,2026-12-27 15:02,665533c515,9.09,undone
-mac-234,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-27 15:18,2d63238659,7.14,,,,,open
+mac-234,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-27 15:18,2d63238659,7.14,4,2026-12-27 15:22,c34852ad4a,7.5 8.95,kept
