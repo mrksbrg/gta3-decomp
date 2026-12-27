@@ -379,67 +379,10 @@ CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool 
 	}
 }
 
-void
-CPickup::UpdateMine(CVehicle *vehicle, bool &result)
-{
-	float waterLevel;
-
-	switch (m_eType)
-	{
-	case PICKUP_MINE_INACTIVE:
-		if (vehicle != nil && !vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
-			m_eType = PICKUP_MINE_ARMED;
-			m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
-		}
-		break;
-	case PICKUP_NAUTICAL_MINE_INACTIVE:
-		ArmNauticalMine(waterLevel);
-		break;
-	case PICKUP_NAUTICAL_MINE_ARMED:
-		if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
-			m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
-
-		m_pObject->GetMatrix().UpdateRW();
-		m_pObject->UpdateRwFrame();
-		// no break here
-	case PICKUP_MINE_ARMED:
-	{
-		bool explode = false;
-		if (CTimer::GetTimeInMilliseconds() > m_nTimer)
-			explode = true;
-#ifdef FIX_BUGS
-		else// added else here since vehicle lookup is useless
-#endif
-		{
-			for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
-				CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
-				if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 1.5f)) {
-					explode = true;
-#ifdef FIX_BUGS
-					break;
-#endif
-				}
-			}
-		}
-		if (explode) {
-			CExplosion::AddExplosion(nil, nil, EXPLOSION_MINE, m_pObject->GetPosition(), 0);
-			Remove();
-		}
-		break;
-	}
-	case PICKUP_FLOATINGPACKAGE:
-		DropPackageInWater(waterLevel);
-		break;
-	case PICKUP_FLOATINGPACKAGE_FLOATING:
-		FloatPackage(vehicle, waterLevel, result);
-		break;
-	default: break;
-	}
-}
-
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
+	float waterLevel;
 	bool result = false;
 
 	if (m_bRemoved) {
@@ -461,7 +404,57 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 			GiveToPlayer(player, vehicle, playerId, result);
 		}
 	} else {
-		UpdateMine(vehicle, result);
+		switch (m_eType)
+		{
+		case PICKUP_MINE_INACTIVE:
+			if (vehicle != nil && !vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
+				m_eType = PICKUP_MINE_ARMED;
+				m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
+			}
+			break;
+		case PICKUP_NAUTICAL_MINE_INACTIVE:
+			ArmNauticalMine(waterLevel);
+			break;
+		case PICKUP_NAUTICAL_MINE_ARMED:
+			if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
+				m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
+
+			m_pObject->GetMatrix().UpdateRW();
+			m_pObject->UpdateRwFrame();
+			// no break here
+		case PICKUP_MINE_ARMED:
+		{
+			bool explode = false;
+			if (CTimer::GetTimeInMilliseconds() > m_nTimer)
+				explode = true;
+#ifdef FIX_BUGS
+			else// added else here since vehicle lookup is useless
+#endif
+			{
+				for (int32 i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
+					CVehicle *vehicle = CPools::GetVehiclePool()->GetSlot(i);
+					if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 1.5f)) {
+						explode = true;
+#ifdef FIX_BUGS
+						break;
+#endif
+					}
+				}
+			}
+			if (explode) {
+				CExplosion::AddExplosion(nil, nil, EXPLOSION_MINE, m_pObject->GetPosition(), 0);
+				Remove();
+			}
+			break;
+		}
+		case PICKUP_FLOATINGPACKAGE:
+			DropPackageInWater(waterLevel);
+			break;
+		case PICKUP_FLOATINGPACKAGE_FLOATING:
+			FloatPackage(vehicle, waterLevel, result);
+			break;
+		default: break;
+		}
 	}
 	if (HasTimedOut(this))
 		Remove();

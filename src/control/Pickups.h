@@ -51,7 +51,6 @@ private:
 	void FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result);
 	void DropPackageInWater(float &waterLevel);
 	void TakeCollectable(int playerId, bool &result);
-	void UpdateMine(CVehicle *vehicle, bool &result);
 	void GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result);
 };
 
