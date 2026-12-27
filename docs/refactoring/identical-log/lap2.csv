@@ -3563,3 +3563,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,src/core/CameraTransition.cpp:312 is outside functions and no plain declaration: struct TransitionSwitches
 2026-12-27,,E,CEntity::ProcessLightsForEntity,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,src/renderer/EntityLights.cpp:150 is outside functions and no plain declaration: struct LightClock
 2026-12-27,,D,IsWheelCamOver,src/core/CameraObbeTime.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbeTime.cpp: CCamera::IsItTimeForNewcam differs; IsTargetHidden is new
+2026-12-27,,G,WatchChaseFromPoliceWheel,src/core/CameraObbe.cpp,identical,19.44.35230,d06a7ceb3560,

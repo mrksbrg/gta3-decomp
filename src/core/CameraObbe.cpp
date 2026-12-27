@@ -183,15 +183,15 @@ WatchChaseFromPoliceWheel(CCamera *camera)
 	i = CPools::GetVehiclePool()->GetSize();
 	while(--i >= 0){
 		veh = CPools::GetVehiclePool()->GetSlot(i);
-		if(veh && IsOtherPoliceCar(veh)){
-			if(IsFollowingPlayerClosely(veh)){
-				target = Multiply3x3(veh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
-				target += veh->GetPosition();
-				if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
-					return false;
-				camera->TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
-				return true;
-			}
+		if(!(veh && IsOtherPoliceCar(veh)))
+			continue;
+		if(IsFollowingPlayerClosely(veh)){
+			target = Multiply3x3(veh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
+			target += veh->GetPosition();
+			if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
+				return false;
+			camera->TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
+			return true;
 		}
 	}
 	return false;
