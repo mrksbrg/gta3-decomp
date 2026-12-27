@@ -323,3 +323,5 @@ src/audio/AudioLogicVehicleHorn.cpp,src/audio/AudioLogicVehicleSignals.cpp,80c5b
 src/core/ControllerButtonsDriving.cpp,src/core/ControllerButtons.cpp,e45b66682b
 src/text/MessageInsertKeys.cpp,src/text/MessageInsert.cpp,642bc72c16
 src/vehicles/CraneMilitaryCars.cpp,src/vehicles/CraneMilitary.cpp,49d7fbf424
+src/vehicles/CarUpdatePhysics.cpp,src/vehicles/CarUpdate.cpp,79c163d808
+src/vehicles/CarUpdatePhysics.h,src/vehicles/CarUpdate.cpp,79c163d808
