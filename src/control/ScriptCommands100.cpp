@@ -476,6 +476,22 @@ int8 CRunningScript::IsPointOnScreen()
 	return 0;
 }
 
+int8 CRunningScript::GenerateRandomFloat()
+{
+	float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+	CGeneral::GetRandomNumber();
+	CGeneral::GetRandomNumber();
+	CGeneral::GetRandomNumber(); /* To make it EXTRA random! */
+#ifdef FIX_BUGS
+	*ptr = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+#else
+	*ptr = CGeneral::GetRandomNumber() / 65536.0f;
+	/* Between 0 and 0.5 on PC (oh well...), never used in original script. */
+#endif
+
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -758,20 +774,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_GENERATE_RANDOM_FLOAT:
-	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		CGeneral::GetRandomNumber();
-		CGeneral::GetRandomNumber();
-		CGeneral::GetRandomNumber(); /* To make it EXTRA random! */
-#ifdef FIX_BUGS
-		*ptr = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-#else
-		*ptr = CGeneral::GetRandomNumber() / 65536.0f;
-		/* Between 0 and 0.5 on PC (oh well...), never used in original script. */
-#endif
-
-		return 0;
-	}
+		return GenerateRandomFloat();
 	case COMMAND_GENERATE_RANDOM_INT:
 		*GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL) = CGeneral::GetRandomNumber();
 		return 0;

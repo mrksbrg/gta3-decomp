@@ -365,6 +365,7 @@ public:
 	int8 IsCharStillAlive();
 	int8 DeleteChar();
 	int8 IsPointOnScreen();
+	int8 GenerateRandomFloat();
 	int8 ProcessCommands200To299(int32);
 	int8 IsButtonPressed();
 	int8 IsPlayerInZone();
