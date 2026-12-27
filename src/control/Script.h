@@ -401,6 +401,7 @@ public:
 	int8 CreateCharInsideCar();
 	int8 MissionHasFinished();
 	int8 IsCharInCar();
+	int8 IsPlayerPressingHorn();
 	int8 ProcessCommands300To399(int32);
 	int8 SetObjectHeading();
 	int8 AddBlipForCar();

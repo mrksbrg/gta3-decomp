@@ -322,6 +322,16 @@ int8 CRunningScript::IsCharInCar()
 	return 0;
 }
 
+int8 CRunningScript::IsPlayerPressingHorn()
+{
+	CollectParameters(&m_nIp, 1);
+	UpdateCompareFlag(CWorld::Players[ScriptParams[0]].m_pPed->GetPedState() == PED_DRIVING &&
+		CPad::GetPad(ScriptParams[0])->GetHorn());
+	/* Is it correct that same parameter is used both as index of Players */
+	/* and as ID of pad? Pratically this parameter is always 0 anyway of course. */
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -546,12 +556,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_IS_PLAYER_IN_ZONE:
 		return IsPlayerInZone();
 	case COMMAND_IS_PLAYER_PRESSING_HORN:
-		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(CWorld::Players[ScriptParams[0]].m_pPed->GetPedState() == PED_DRIVING &&
-			CPad::GetPad(ScriptParams[0])->GetHorn());
-		/* Is it correct that same parameter is used both as index of Players */
-		/* and as ID of pad? Pratically this parameter is always 0 anyway of course. */
-		return 0;
+		return IsPlayerPressingHorn();
 	case COMMAND_HAS_CHAR_SPOTTED_PLAYER:
 	{
 		CollectParameters(&m_nIp, 2);
