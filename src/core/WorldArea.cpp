@@ -239,6 +239,23 @@ IsPoliceCarInChase(uint8 carMission, CVehicle *pVehicle)
 		IsChaseMission(carMission);
 }
 
+static void
+CallOffChaseOfVehicle(CVehicle *pVehicle, float x1, float y1, float x2, float y2)
+{
+	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+	CColModel *pColModel = pVehicle->GetColModel();
+	bool bInsideSphere = false;
+	for(int32 i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
+		float fRadius = pColModel->spheres[i].radius;
+		if(OverlapsRange(pos.x, fRadius, x1, x2) && OverlapsRange(pos.y, fRadius, y1, y2))
+			bInsideSphere = true;
+		// Maybe break the loop when bInsideSphere is set to true?
+	}
+	if(bInsideSphere)
+		StopVehicleAtArea(pVehicle, x1, y1, x2, y2);
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1, float x2, float y2, float fStartX,
                                               float fStartY, float fEndX, float fEndY)
@@ -251,18 +268,7 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 			uint8 carMission = pVehicle->AutoPilot.m_nCarMission;
 			if(pVehicle != FindPlayerVehicle() && IsInArea(vehiclePos, fStartX, fStartY, fEndX, fEndY) &&
 			   IsPoliceCarInChase(carMission, pVehicle)) {
-				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
-				CColModel *pColModel = pVehicle->GetColModel();
-				bool bInsideSphere = false;
-				for(int32 i = 0; i < pColModel->numSpheres; i++) {
-					CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-					float fRadius = pColModel->spheres[i].radius;
-					if(OverlapsRange(pos.x, fRadius, x1, x2) && OverlapsRange(pos.y, fRadius, y1, y2))
-						bInsideSphere = true;
-					// Maybe break the loop when bInsideSphere is set to true?
-				}
-				if(bInsideSphere)
-					StopVehicleAtArea(pVehicle, x1, y1, x2, y2);
+				CallOffChaseOfVehicle(pVehicle, x1, y1, x2, y2);
 			}
 		}
 	}
