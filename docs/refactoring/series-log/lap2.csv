@@ -765,3 +765,4 @@ lap2-763,src/core/CameraTransition.cpp,smell how long a transition takes stands 
 lap2-764,src/renderer/EntityLights.cpp,smell one loop finds the state of a light and shows it,2026-12-27 06:49,6f520b1adc,8.25,0,2026-12-27 06:50,771d9a75ae,8.25,undone
 lap2-765,src/renderer/EntityLights.cpp,smell one loop finds the state of a light and shows it,2026-12-27 06:57,b0181e1048,8.25,2,2026-12-27 06:59,658f1292f8,8.47,kept
 lap2-766,src/core/PoolsSaveVehicles.cpp,smell the same conditions decide in several places which vehicles are saved,2026-12-27 07:02,04a9896ddb,7.41,3,2026-12-27 07:04,e9c8699b75,7.8,kept
+lap2-767,src/core/ZoneCullIndices.cpp,smell three functions add hidden buildings to a zone in the same way,2026-12-27 07:06,08462116b8,8.28,,,,,open
