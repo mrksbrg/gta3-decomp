@@ -3567,3 +3567,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: CCamera::StartTransition differs; CCamera::StartTransition is new
 2026-12-27,,E,CEntity::ProcessLightsForEntity,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: AddLightPoint is gone; FindLightState is new; CEntity::ProcessLightsForEntity differs
 2026-12-27,,E,CEntity::ProcessLightsForEntity,src/renderer/EntityLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: AddLightPoint is gone; FindLightState is new; CEntity::ProcessLightsForEntity differs
+2026-12-27,,S,CStreaming::DeleteRwObjectsBehindCamera,src/core/StreamingDelete.cpp src/core/StreamingDeleteByView.cpp,identical,19.44.35230,d06a7ceb3560,
