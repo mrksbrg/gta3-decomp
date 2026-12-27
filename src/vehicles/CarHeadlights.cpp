@@ -49,6 +49,13 @@ HasHeadLight(CAutomobile *car)
 	   car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK;
 }
 
+static bool
+HasTailLight(CAutomobile *car)
+{
+	return car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
+	   car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK;
+}
+
 void
 CastLightsOnRoad(CAutomobile *car, const CVector &headLightPos, const CVector &tailLightPos)
 {
@@ -64,8 +71,7 @@ CastLightsOnRoad(CAutomobile *car, const CVector &headLightPos, const CVector &t
 
 	f = (tailLightPos.y - 2.5f) - (headLightPos.y + 6.0f);
 	pos += CVector(f*fwd.x, f*fwd.y, 0.0f);
-	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
-	   car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+	if(HasTailLight(car))
 		CShadows::StoreCarLightShadow(car, (uintptr)car + 25, gpShadowExplosionTex, &pos,
 			3.0f, 0.0f, 0.0f, -3.0f, 35, 0, 0, 4.0f);
 }
@@ -85,8 +91,7 @@ LightWayOfPlayer(CAutomobile *car)
 			FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.45f) ? CPointLights::FOG_NORMAL : CPointLights::FOG_NONE,
 			false);
 	CVector pos = car->GetPosition() - 4.0f*car->GetForward();
-	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
-	   car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+	if(HasTailLight(car)) {
 		if(car->m_fBrakePedal > 0.0f)
 			CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
 				10.0f, 1.0f, 0.0f, 0.0f,
