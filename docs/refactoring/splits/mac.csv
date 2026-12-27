@@ -75,3 +75,4 @@ src/vehicles/CarUpdateCheat.cpp,src/vehicles/CarUpdate.cpp,db23a7025f
 src/control/Script4Commands900Long.cpp,src/control/Script4Commands900.cpp,30bbafbe1d
 src/core/CameraControlHelpers.cpp,src/core/CameraControl.cpp,0fa237b920
 src/core/CameraControlHelpers.h,src/core/CameraControl.cpp,0fa237b920
+src/control/ScriptCommands200Long.cpp,src/control/ScriptCommands200.cpp,0f7d120b62
