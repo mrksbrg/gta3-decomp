@@ -220,3 +220,5 @@ src/core/CameraControlGarage.cpp,src/core/CameraControl.cpp,27f211520f
 src/core/CameraControlGarage.h,src/core/CameraControl.cpp,27f211520f
 src/core/CameraControlOnFoot.cpp,src/core/CameraControl.cpp,cad1951d77
 src/core/CameraControlOnFoot.h,src/core/CameraControl.cpp,cad1951d77
+src/core/FileLoaderCollision.cpp,src/core/FileLoader.cpp,a18ac4a618
+src/core/FileLoaderCollision.h,src/core/FileLoader.cpp,a18ac4a618
