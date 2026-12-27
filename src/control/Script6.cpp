@@ -136,6 +136,31 @@ MarkPedRoadsBetweenLevels(CRunningScript *script)
 	ThePaths.PedMarkRoadsBetweenLevelsInArea(infX, supX, infY, supY, infZ, supZ);
 }
 
+int8 CRunningScript::ClearAreaOfChars()
+{
+	CollectParameters(&m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0];
+	float infY = *(float*)&ScriptParams[1];
+	float infZ = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	float supZ = *(float*)&ScriptParams[5];
+	if (infX > supX) {
+		infX = *(float*)&ScriptParams[3];
+		supX = *(float*)&ScriptParams[0];
+	}
+	if (infY > supY) {
+		infY = *(float*)&ScriptParams[4];
+		supY = *(float*)&ScriptParams[1];
+	}
+	if (infZ > supZ) {
+		infZ = *(float*)&ScriptParams[5];
+		supZ = *(float*)&ScriptParams[2];
+	}
+	CWorld::ClearPedsFromArea(infX, infY, infZ, supX, supY, supZ);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -552,29 +577,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		UpdateCompareFlag(CPedType::IsThreat(ScriptParams[0], ScriptParams[1]));
 		return 0;
 	case COMMAND_CLEAR_AREA_OF_CHARS:
-	{
-		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
-		}
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
-		}
-		CWorld::ClearPedsFromArea(infX, infY, infZ, supX, supY, supZ);
-		return 0;
-	}
+		return ClearAreaOfChars();
 	case COMMAND_SET_TOTAL_NUMBER_OF_MISSIONS:
 		CollectParameters(&m_nIp, 1);
 		CStats::SetTotalNumberMissions(ScriptParams[0]);

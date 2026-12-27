@@ -524,6 +524,7 @@ public:
 	int8 Set5PhoneMessages();
 	int8 DrawSprite();
 	int8 ProcessCommands1000To1099(int32);
+	int8 ClearAreaOfChars();
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
 #endif
