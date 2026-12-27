@@ -3777,3 +3777,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCopPed::ArrestPlayer,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CPickup::Update,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs; CPickup::Update is gone
+2026-12-27,,E,CPickup::Update,src/control/Pickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickups.cpp: CPickup::Update differs; CPickup::Update is gone
