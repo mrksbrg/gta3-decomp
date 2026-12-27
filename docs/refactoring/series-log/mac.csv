@@ -206,3 +206,4 @@ mac-204,src/audio/AudioQueue.cpp,smell Bumpy Road Ahead,2026-12-27 08:13,1d13d12
 mac-205,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 09:49,05c84318ad,7.7,2,2026-12-27 09:50,a3098e0010,8.19,kept
 mac-206,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 10:13,e720057ef8,5.48,15,2026-12-27 10:32,9e076facf1,5.43,undone
 mac-207,src/control/Script5Area.cpp,smell Complex Method,2026-12-27 10:36,616dce341a,5.76,13,2026-12-27 10:45,567c2417ed,7.46 6.45,kept
+mac-208,src/core/CamDebug.cpp,smell Complex Method,2026-12-27 10:46,d8f4c81710,8.25,,,,,open
