@@ -39,6 +39,15 @@ IsShadowAtHeightOf(CEntity *pEntity, CVector *pPosn, float fZDistance)
 	       && pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z;
 }
 
+static void
+CastShadowIfAtHeightOf(CEntity *pEntity, const CShadowToCast &shadow)
+{
+	if ( IsShadowAtHeightOf(pEntity, shadow.pPosn, shadow.fZDistance) )
+	{
+		CShadows::CastShadowEntity(pEntity, { shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY, shadow.pPosn, shadow.fFrontX, shadow.fFrontY, shadow.fSideX, shadow.fSideY, shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fZDistance, shadow.fScale, shadow.ppPolyBunch });
+	}
+}
+
 void
 CShadows::CastShadowSectorList(CPtrList &PtrList, const CShadowToCast &shadow)
 {
@@ -69,10 +78,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, const CShadowToCast &shadow)
 		if ( !IsShadowOverBound({ shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY }, Bound) )
 			continue;
 
-		if ( IsShadowAtHeightOf(pEntity, shadow.pPosn, shadow.fZDistance) )
-		{
-			CastShadowEntity(pEntity, { shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY, shadow.pPosn, shadow.fFrontX, shadow.fFrontY, shadow.fSideX, shadow.fSideY, shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fZDistance, shadow.fScale, shadow.ppPolyBunch });
-		}
+		CastShadowIfAtHeightOf(pEntity, shadow);
 	}
 }
 
@@ -421,6 +427,19 @@ PrintShadowEntity(CEntity *pEntity, CColModel *pCol)
 }
 #endif
 
+static void
+KeepOrDrawShadowPoly(const CShadowToCast &shadow, int32 numVerts, CVector *List, CVector *Texture)
+{
+	if ( shadow.ppPolyBunch != NULL )
+	{
+		StoreShadowPolyBunch(shadow.ppPolyBunch, numVerts, List, Texture);
+	}
+	else
+	{
+		AddShadowPolyToBuffer(numVerts, List, Texture, { shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fScale });
+	}
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity, const CShadowToCast &shadow)
 {	
@@ -492,13 +511,6 @@ CShadows::CastShadowEntity(CEntity *pEntity, const CShadowToCast &shadow)
 		PlaceShadowPolyOnTriangle(pEntity, { pColTriPlanes, i }, PointA, { numVerts3, List });
 
 		
-		if ( shadow.ppPolyBunch != NULL )
-		{
-			StoreShadowPolyBunch(shadow.ppPolyBunch, numVerts3, List, Texture);
-		}
-		else
-		{
-			AddShadowPolyToBuffer(numVerts3, List, Texture, { shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fScale });
-		}
+		KeepOrDrawShadowPoly(shadow, numVerts3, List, Texture);
 	}
 }

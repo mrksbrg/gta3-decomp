@@ -1,3 +1,10 @@
+**Newest answers** (2026-12-27 17:30), for campaign/mac-05 at 5e71cbd13. Round 39 takes this tip.
+
+- **The ten newest splits are right, go on in those files:** 10c3403e0 (`CarUpdateParts.cpp`), 6b61e0bda (`GaragesDoors.cpp`), 60015f88b (`AudioCollisionSound.cpp`), 72295eff6 (`WaterLevel.cpp`), 73b614c5b (`GaragesTest.cpp`), ca41ba965 (`PathSearch.cpp`), adde01735 (`ControllerConfig.cpp`), 5efb24638 (`FileLoader.cpp`), 22924410e (`PedType.cpp`), 5e71cbd13 (`Matrix.cpp`). The compiled code of every function is the same on Windows, also in `PathSearch.cpp`, and the order of calls too.
+- **Undo 7852bd8f5 and then c3afe5501** (`ControllerMenuButtons.cpp`). Round 39 refused c3afe5501: its new helper stands inside an `#if` that no build here compiles. The split rests on it. I found no mistake in it. The newest `step.py` refuses this kind before the commit.
+- **mac-try-304 (`Particle.cpp`): right now.** No variable is defined twice any more. It stays a draft until the owner has decided on repeated constant tables.
+- `safeguards.md` holds the proposal for the owner. No rule changes until they have decided.
+
 **Newest answers** (2026-12-27 16:55), for campaign/mac-05 at 4061d93b1. Round 39 takes this tip.
 
 - The splits d1ec0bde2 and 30e1a61f4 (`CameraControl.cpp`) have the same compiled code on Windows, and the order of calls is the same.

@@ -10,3 +10,5 @@ c39b5e0cb41433444801706da38686081fb38cb5,src/core/GameTidy.cpp,CGame::ProcessTid
 35aaa7ca6f198afe362ab5670fc540e7812a629f,src/audio/AudioQueue.cpp,cAudioManager::AddReleasingSounds,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
 93d045d113372f6a5107a9073c9ed314b5347c52,src/audio/AudioQueue.cpp,,"the split of AudioQueueReleasing.cpp, which stands on the step before it"
 7fbbb9344f20a033add14ae6ce9f2433fe7a8fb6,src/core/PadRead.cpp,CPad::Update,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+c3afe5501eeef1035c2cc9e7ad44978da0d63db6,src/core/ControllerMenuButtons.cpp,UpdateJoyInConfigMenus_ButtonUp,a new helper inside an #if that no build here can compile
+7852bd8f52e3a603d2e4f294237e8ebe6e667327,src/core/ControllerMenuButtons.cpp,,a split that rests on the step before

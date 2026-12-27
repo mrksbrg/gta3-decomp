@@ -64,6 +64,44 @@ FindTraction(CAutomobile *car)
 	return traction;
 }
 
+static void
+SpinFrontWheelsInAir(CAutomobile *car, float acceleration)
+{
+	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
+		SpinWheelInAir(car, CARWHEEL_FRONT_LEFT, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+	if(car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
+		SpinWheelInAir(car, CARWHEEL_FRONT_RIGHT, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
+static void
+SpinRearWheelsInAir(CAutomobile *car, float acceleration)
+{
+	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
+		SpinWheelInAir(car, CARWHEEL_REAR_LEFT, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+	if(car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
+		SpinWheelInAir(car, CARWHEEL_REAR_RIGHT, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
+static float
+FindDriveAcceleration(CAutomobile *car, bool strongGrip1, float &fwdSpeed)
+{
+	bool gripCheat = true;
+	fwdSpeed = DotProduct(car->m_vecMoveSpeed, car->GetForward());
+	if(!strongGrip1 && !CVehicle::bCheat3)
+		gripCheat = false;
+	float acceleration = car->pHandling->Transmission.CalculateDriveAcceleration(car->m_fGasPedal, car->m_nCurrentGear, car->m_fChangeGearTime, fwdSpeed, gripCheat);
+	acceleration /= car->m_fForceMultiplier;
+
+	// unused
+	if(IsRemoteControlledAircraft(car))
+		acceleration = 0.0f;
+	return acceleration;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -251,16 +289,7 @@ CAutomobile::ProcessControl(void)
 		FindContactSpeedsAndLeaveGround(this, contactPoints, contactSpeeds);
 
 
-		bool gripCheat = true;
-		fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
-		if(!strongGrip1 && !CVehicle::bCheat3)
-			gripCheat = false;
-		float acceleration = pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear, m_fChangeGearTime, fwdSpeed, gripCheat);
-		acceleration /= m_fForceMultiplier;
-
-		// unused
-		if(IsRemoteControlledAircraft(this))
-			acceleration = 0.0f;
+		float acceleration = FindDriveAcceleration(this, strongGrip1, fwdSpeed);
 
 		brake = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
 		bool neutralHandling = !!(pHandling->Flags & HANDLING_NEUTRALHANDLING);
@@ -359,12 +388,7 @@ CAutomobile::ProcessControl(void)
 
 		// Process front wheels off ground
 
-		if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
-			SpinWheelInAir(this, CARWHEEL_FRONT_LEFT, mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-		}
-		if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
-			SpinWheelInAir(this, CARWHEEL_FRONT_RIGHT, mod_HandlingManager.HasFrontWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-		}
+		SpinFrontWheelsInAir(this, acceleration);
 
 		// Process rear wheels
 
@@ -440,12 +464,7 @@ CAutomobile::ProcessControl(void)
 
 		// Process rear wheels off ground
 
-		if(m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
-			SpinWheelInAir(this, CARWHEEL_REAR_LEFT, mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-		}
-		if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
-			SpinWheelInAir(this, CARWHEEL_REAR_RIGHT, mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-		}
+		SpinRearWheelsInAir(this, acceleration);
 
 		UpdateWheelPositions(this, colModel);
 		for(i = 0; i < 4; i++)
