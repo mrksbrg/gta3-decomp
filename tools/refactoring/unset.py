@@ -404,7 +404,8 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
     """The same question as checked() for a step that rests on replayed lines, where the machine code may differ. Each variable
     has to be in one function only, before and after the step: the old one, or a new one that got the whole block with
     its declaration. All that decides whether it is set has to be as it was read."""
-    if function in KNOWN or not any(about(r, rel) for r in list_of_checked()):
+    here = "\n".join(cppscan.blank(f.text) for f in list(fs) + list(gs) if f.name == function)
+    if function in KNOWN or not any(about(r, rel) and re.search(r"\b%s\b" % re.escape(r["variable"]), here) for r in list_of_checked()):
         return False
     names = set(warned(cc, old, rel).get(function, ())) | set(warned(cc, new, rel).get(function, ()))
     if not names:

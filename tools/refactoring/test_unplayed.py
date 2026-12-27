@@ -46,6 +46,19 @@ class LeftOut(unittest.TestCase):
         self.assertEqual([], self.of(PAD, PAD.replace("Move()", "Go()"), {"src/whole.cpp": {"Capture@2": []}}, home="src/whole.cpp"))
         self.assertEqual([FILE + ": Capture"], self.of(PAD, PAD.replace("Move()", "Go()"), {"src/whole.cpp": {"Keys@2": []}}, home="src/whole.cpp"))
 
+    def test_two_versions_of_a_function(self):
+        """As CRadar::ClipRadarPoly: the map has the one behind #else, at line 11."""
+        one = "int\nCRadar::Clip(int a)\n{\n\tif(a) %s();\n\treturn 0;\n}\n"
+        old = "#ifdef STUPID\n" + one % "Turn" + "#else\n\n\n" + one % "Move" + "#endif\n"
+        there = {FILE: {"CRadar::Clip@11": []}}
+        self.assertEqual([FILE + ": CRadar::Clip"], self.of(old, old.replace("Turn()", "Go()"), there))
+        self.assertEqual([], self.of(old, old.replace("Move()", "Go()"), there))
+        helper = "static void\nTwice(void)\n{\n\tTurn();\n}\n\n"
+        behind = lambda word: old.replace(word, word + helper)  # noqa: E731
+        self.assertEqual([FILE + ": Twice"], self.of(old, behind("#ifdef STUPID\n"), there))
+        self.assertEqual([], self.of(old, behind("#else\n"), there))
+        self.assertEqual([], self.of(old, helper + old, there), "under no #if")
+
     def test_operators(self):
         """The map names none, also where they are compiled."""
         same = "bool\nCDate::operator==(const CDate &right)\n{\n\treturn m_a == right.m_a;\n}\n"

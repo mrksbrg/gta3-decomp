@@ -2739,8 +2739,7 @@ class MovedWarnings(unittest.TestCase):
 
     def test_the_line_of_a_warning(self):
         said = "  F:\\x\\src\\core\\re3.cpp(12,3): warning C4267: 'x' [F:\\x\\build\\re3.vcxproj]\n"
-        done = mock.MagicMock(returncode=0, stdout=said * 2)
-        with mock.patch.object(machine.subprocess, "run", return_value=done), mock.patch.object(machine.os.path, "exists", lambda p: True):
+        with mock.patch.object(machine, "said_by", lambda cmd, cwd: (0, (said * 2).splitlines())), mock.patch.object(machine.os.path, "exists", lambda p: True):
             self.assertEqual(machine.build("x")[2], ["src/core/re3.cpp C4267: 'x'"])
         self.assertEqual(machine.SAID, [("src/core/re3.cpp C4267: 'x'", 12)])
 
