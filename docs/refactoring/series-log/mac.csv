@@ -219,3 +219,4 @@ mac-217,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 11:29
 mac-218,src/objects/ObjectDamage.cpp,function CObject::ObjectDamage,2026-12-27 12:04,d1a83cab8b,8.91,0,2026-12-27 12:05,d9e728ed28,8.91,undone
 mac-219,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-12-27 12:06,6acd162e0f,7.95,0,2026-12-27 12:07,fe1f61a6e4,7.95,undone
 mac-220,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-27 12:07,db6c72347e,6.72,2,2026-12-27 12:09,4a9f105006,6.49,undone
+mac-221,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-12-27 12:10,ea4dc458b8,8.05,,,,,open
