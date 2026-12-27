@@ -289,12 +289,6 @@ MissTargetALittle(CVector &target, int32 inaccuracy)
 	target.z += CGeneral::GetRandomNumberInRange(-0.1f, 0.1f) * inaccuracy;
 }
 
-static bool
-IsMovingOnBothAxes(const CVector &vel)
-{
-	return Abs(vel.x) > 0.0f && Abs(vel.y) > 0.0f;
-}
-
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -315,7 +309,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 	CVector vel = ((CPed *)shooter)->m_vecMoveSpeed;
 	int32 shooterMoving = false;
-	if ( IsMovingOnBothAxes(vel) )
+	if ( Abs(vel.x) > 0.0f && Abs(vel.y) > 0.0f )
 		shooterMoving = true;
 
 	if ( shooter == FindPlayerPed() )
