@@ -241,6 +241,12 @@ StartObjectiveNowOrLater(CPed *ped, eObjective newObj)
 	}
 }
 
+static bool
+IsAtNextRoutePoint(CPed *ped)
+{
+	return sq(ped->m_distanceToCountSeekDone) > (ped->m_nextRoutePointPos - ped->GetPosition()).MagnitudeSqr2D();
+}
+
 static void
 SeekArea(CPed *ped, CVector &dest)
 {
@@ -316,13 +322,13 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 		case OBJECTIVE_GOTO_AREA_ON_FOOT:
 			bIsRunning = false;
 			SeekArea(this, dest);
-			if (sq(m_distanceToCountSeekDone) > (m_nextRoutePointPos - GetPosition()).MagnitudeSqr2D())
+			if (IsAtNextRoutePoint(this))
 				return;
 			break;
 		case OBJECTIVE_RUN_TO_AREA:
 			bIsRunning = true;
 			SeekArea(this, dest);
-			if (sq(m_distanceToCountSeekDone) > (m_nextRoutePointPos - GetPosition()).MagnitudeSqr2D())
+			if (IsAtNextRoutePoint(this))
 				return;
 			break;
 		default: break;
