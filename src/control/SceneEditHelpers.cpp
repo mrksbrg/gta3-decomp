@@ -357,23 +357,6 @@ PutNewVehicleInWorld(void)
 	}
 }
 
-void
-ChooseCommand(void)
-{
-	if (CPad::GetPad(1)->GetDPadUpJustDown()) {
-		if (--CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_DO_NOTHING)
-			CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_END;
-	}
-	if (CPad::GetPad(1)->GetDPadDownJustDown()) {
-		if (++CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_TOTAL_COMMANDS)
-			CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_NEW_ACTOR;
-	}
-	if (CPad::GetPad(1)->GetTriangleJustDown()) {
-		if (CSceneEdit::m_nCurrentCommand != CSceneEdit::MOVIE_DO_NOTHING)
-			CSceneEdit::m_bCommandActive = true;
-	}
-}
-
 static void
 ChangeNewActorModel(int32 mi)
 {
