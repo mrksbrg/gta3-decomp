@@ -14,18 +14,18 @@ float CCurves::CalcSpeedScaleFactor(CVector* pPoint1, CVector* pPoint2, float di
 		return ((1.0f - dp) * 0.2f + 1.0f) * distance;
 }
 
-void CCurves::CalcCurvePoint(const CCurvePoints &points, const CCurveDirections &directions, const CCurveTime &time, const CCurveResult &result)
+void CCurves::CalcCurvePoint(CVector* pPos1, CVector* pPos2, CVector* pDir1, CVector* pDir2, float between, int32 timeOnCurve, CVector* pOutPos, CVector* pOutDir)
 {
-	float actualFactor = CalcSpeedScaleFactor(points.pPos1, points.pPos2, directions.pDir1->x, directions.pDir1->y, directions.pDir2->x, directions.pDir2->y);
-	CVector2D dir1 = *directions.pDir1 * actualFactor;
-	CVector2D dir2 = *directions.pDir2 * actualFactor;
-	float curveCoef = 0.5f - 0.5f * Cos(3.1415f * time.between);
-	*result.pOutPos = CVector(
-		(points.pPos1->x + time.between * dir1.x) * (1.0f - curveCoef) + (points.pPos2->x - (1 - time.between) * dir2.x) * curveCoef,
-		(points.pPos1->y + time.between * dir1.y) * (1.0f - curveCoef) + (points.pPos2->y - (1 - time.between) * dir2.y) * curveCoef,
+	float actualFactor = CalcSpeedScaleFactor(pPos1, pPos2, pDir1->x, pDir1->y, pDir2->x, pDir2->y);
+	CVector2D dir1 = *pDir1 * actualFactor;
+	CVector2D dir2 = *pDir2 * actualFactor;
+	float curveCoef = 0.5f - 0.5f * Cos(3.1415f * between);
+	*pOutPos = CVector(
+		(pPos1->x + between * dir1.x) * (1.0f - curveCoef) + (pPos2->x - (1 - between) * dir2.x) * curveCoef,
+		(pPos1->y + between * dir1.y) * (1.0f - curveCoef) + (pPos2->y - (1 - between) * dir2.y) * curveCoef,
 		0.0f);
-	*result.pOutDir = CVector(
-		(dir1.x * (1.0f - curveCoef) + dir2.x * curveCoef) / (time.timeOnCurve * 0.001f),
-		(dir1.y * (1.0f - curveCoef) + dir2.y * curveCoef) / (time.timeOnCurve * 0.001f),
+	*pOutDir = CVector(
+		(dir1.x * (1.0f - curveCoef) + dir2.x * curveCoef) / (timeOnCurve * 0.001f),
+		(dir1.y * (1.0f - curveCoef) + dir2.y * curveCoef) / (timeOnCurve * 0.001f),
 		0.0f);
 }

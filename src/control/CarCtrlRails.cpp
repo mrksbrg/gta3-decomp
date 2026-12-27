@@ -47,10 +47,14 @@ CCarCtrl::UpdateCarOnRails(CVehicle* pVehicle)
 	CVector positionIncludingCurve;
 	CVector directionIncludingCurve;
 	CCurves::CalcCurvePoint(
-		{ &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane },
-		{ &directionCurrentLink, &directionNextLink },
-		{ GetPositionAlongCurrentCurve(pVehicle), pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve },
-		{ &positionIncludingCurve, &directionIncludingCurve }
+		&positionOnCurrentLinkIncludingLane,
+		&positionOnNextLinkIncludingLane,
+		&directionCurrentLink,
+		&directionNextLink,
+		GetPositionAlongCurrentCurve(pVehicle),
+		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve,
+		&positionIncludingCurve,
+		&directionIncludingCurve
 	);
 	positionIncludingCurve.z = 15.0f;
 	DragCarToPoint(pVehicle, &positionIncludingCurve);
