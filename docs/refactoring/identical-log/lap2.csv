@@ -3323,3 +3323,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,RestorePlaneModel,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CReplay::RetrieveDetailedPedAnimation,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/Replay.cpp:616 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #else. Other settings do not prove it either: config.h does not define FIX_REPLAY_BUGS"
 2026-12-27,,E,CReplay::ProcessLookAroundCam,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::ProcessLookAroundCam,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,

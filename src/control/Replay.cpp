@@ -1642,17 +1642,23 @@ KeepCameraBeforeWall(const CVector &focus, CVector &camera_pt)
 	}
 }
 
+void
+CReplay::ActivateLookAroundCam(float x_moved, float y_moved)
+{
+	if (x_moved > 0.01f || y_moved > 0.01f) {
+		if (FramesActiveLookAroundCam == 0)
+			fDistanceLookAroundCam = 9.0f;
+		FramesActiveLookAroundCam = 60;
+	}
+}
+
 void CReplay::ProcessLookAroundCam(void)
 {
 	if (!bAllowLookAroundCam)
 		return;
 	float x_moved = CPad::NewMouseControllerState.x / 200.0f;
 	float y_moved = CPad::NewMouseControllerState.y / 200.0f;
-	if (x_moved > 0.01f || y_moved > 0.01f) {
-		if (FramesActiveLookAroundCam == 0)
-			fDistanceLookAroundCam = 9.0f;
-		FramesActiveLookAroundCam = 60;
-	}
+	ActivateLookAroundCam(x_moved, y_moved);
 	if (bPlayerInRCBuggy)
 		FramesActiveLookAroundCam = 0;
 	if (!FramesActiveLookAroundCam)

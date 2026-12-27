@@ -334,6 +334,7 @@ private:
 	static void PlayReplayFromHD(void); // out of class in III PC and later because of SecuROM
 	static void FindFirstFocusCoordinate(CVector *coord);
 	static void ProcessLookAroundCam(void);
+	static void ActivateLookAroundCam(float x_moved, float y_moved);
 	static size_t FindSizeOfPacket(uint8);
 #endif
 };
