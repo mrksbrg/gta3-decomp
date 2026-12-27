@@ -339,6 +339,7 @@ private:
 	static void EmptyAllPools(void);
 	static void MarkEverythingAsNew(void);
 	static void SaveReplayToHD(void);
+	static void WriteBuffers(int fw);
 	static int FindOldestBuffer(void);
 	static int FindBufferBeingRecorded(void);
 	static void PlayReplayFromHD(void); // out of class in III PC and later because of SecuROM

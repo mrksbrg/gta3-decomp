@@ -113,6 +113,17 @@ void CReplay::TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float ca
 		TheCamera.CarZoomIndicator = CAM_ZOOM_CINEMATIC;
 }
 
+void
+CReplay::WriteBuffers(int fw)
+{
+	int first = FindOldestBuffer();
+	for(int i = first; ; i = (i + 1) % NUM_REPLAYBUFFERS){
+		CFileMgr::Write(fw, (char*)Buffers[i], sizeof(Buffers[i]));
+		if (BufferStatus[i] == REPLAYBUFFER_RECORD)
+			break;
+	}
+}
+
 void CReplay::SaveReplayToHD(void)
 {
 	CFileMgr::SetDirMyDocuments();
@@ -127,12 +138,7 @@ void CReplay::SaveReplayToHD(void)
 		return;
 	}
 	CFileMgr::Write(fw, "gta3_7f", sizeof("gta3_7f"));
-	int first = FindOldestBuffer();
-	for(int i = first; ; i = (i + 1) % NUM_REPLAYBUFFERS){
-		CFileMgr::Write(fw, (char*)Buffers[i], sizeof(Buffers[i]));
-		if (BufferStatus[i] == REPLAYBUFFER_RECORD)
-			break;
-	}
+	WriteBuffers(fw);
 	CFileMgr::CloseFile(fw);
 	CFileMgr::SetDir("");
 }
