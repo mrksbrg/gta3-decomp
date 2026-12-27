@@ -198,3 +198,5 @@ src/vehicles/CarHeadlights.cpp,src/vehicles/CarLights.cpp,b5209ba9c7
 src/vehicles/CarHeadlights.h,src/vehicles/CarLights.cpp,b5209ba9c7
 src/entities/PhysicalPush.cpp,src/entities/PhysicalImpact.cpp,176720aba1
 src/entities/PhysicalPush.h,src/entities/PhysicalImpact.cpp,176720aba1
+src/renderer/ParticleMotion.cpp,src/renderer/ParticleUpdate.cpp,cb8937aa67
+src/renderer/ParticleMotion.h,src/renderer/ParticleUpdate.cpp,cb8937aa67
