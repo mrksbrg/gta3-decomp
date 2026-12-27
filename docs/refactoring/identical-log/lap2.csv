@@ -3710,3 +3710,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CollectAdjacentFiles is new; CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is gone
 2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,EditPadOperatorKeys,src/core/PadEdit.cpp,identical,19.44.35230,d06a7ceb3560,

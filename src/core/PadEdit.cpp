@@ -119,15 +119,22 @@ EditNavigationKeys(int32 *pRsKeys)
 }
 
 static void
+EditPadArithmeticKeys(int32 *pRsKeys)
+{
+	TakeKeyIfDown(CPad::GetPad(0)->GetDivideJustDown(), rsDIVIDE, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetTimesJustDown(), rsTIMES, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetMinusJustDown(), rsMINUS, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPlusJustDown(), rsPLUS, pRsKeys);
+}
+
+static void
 EditPadOperatorKeys(int32 *pRsKeys)
 {
 	TakeKeyIfDown(CPad::GetPad(0)->GetScrollLockJustDown(), rsSCROLL, pRsKeys);
 	TakeKeyIfDown(CPad::GetPad(0)->GetPauseJustDown(), rsPAUSE, pRsKeys);
 	TakeKeyIfDown(CPad::GetPad(0)->GetNumLockJustDown(), rsNUMLOCK, pRsKeys);
-	TakeKeyIfDown(CPad::GetPad(0)->GetDivideJustDown(), rsDIVIDE, pRsKeys);
-	TakeKeyIfDown(CPad::GetPad(0)->GetTimesJustDown(), rsTIMES, pRsKeys);
-	TakeKeyIfDown(CPad::GetPad(0)->GetMinusJustDown(), rsMINUS, pRsKeys);
-	TakeKeyIfDown(CPad::GetPad(0)->GetPlusJustDown(), rsPLUS, pRsKeys);
+
+	EditPadArithmeticKeys(pRsKeys);
 }
 
 static void
