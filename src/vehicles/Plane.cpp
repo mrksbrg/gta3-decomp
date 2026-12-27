@@ -234,6 +234,15 @@ AdvancePlane(CPlane *plane, const CFlightPath &path, float pathPosition, int &ne
 	}
 }
 
+static CVector
+FindPositionOnPath(const CFlightPath &path, int curPathNode, int nextPathNode, float pathPosition)
+{
+	float dist = path.pathNodes[nextPathNode].t - path.pathNodes[curPathNode].t;
+	if(dist < 0.0f)
+		dist += path.totalLengthOfFlightPath;
+	return InterpolateNodes(path.pathNodes[curPathNode], path.pathNodes[nextPathNode], pathPosition, dist);
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -389,10 +398,7 @@ CPlane::ProcessControl(void)
 			bool bothOnGround = pPathNodes[m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
 			if(PlanePathPosition[m_nPlaneId] >= LandingPoint && OldPlanePathPosition[m_nPlaneId] < LandingPoint)
 				DMAudio.PlayOneShot(m_audioEntityId, SOUND_PLANE_ON_GROUND, 0.0f);
-			float dist = pPathNodes[nextTrackNode].t - pPathNodes[m_nCurPathNode].t;
-			if(dist < 0.0f)
-				dist += TotalLengthOfFlightPath;
-			CVector posRear = InterpolateNodes(pPathNodes[m_nCurPathNode], pPathNodes[nextTrackNode], pathPositionRear, dist);
+			CVector posRear = FindPositionOnPath(path, m_nCurPathNode, nextTrackNode, pathPositionRear);
 
 			// Same for the front
 			float pathPositionFront = pathPositionRear + 60.0f;
@@ -401,10 +407,7 @@ CPlane::ProcessControl(void)
 			int curPathNodeFront = m_nCurPathNode;
 			int nextPathNodeFront;
 			AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
-			dist = pPathNodes[nextPathNodeFront].t - pPathNodes[curPathNodeFront].t;
-			if(dist < 0.0f)
-				dist += TotalLengthOfFlightPath;
-			CVector posFront = InterpolateNodes(pPathNodes[curPathNodeFront], pPathNodes[nextPathNodeFront], pathPositionFront, dist);
+			CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
 
 			// And for another point 60 units in front of the plane, used to calculate roll
 			float pathPositionFront2 = pathPositionFront + 60.0f;
@@ -413,10 +416,7 @@ CPlane::ProcessControl(void)
 			int curPathNodeFront2 = m_nCurPathNode;
 			int nextPathNodeFront2;
 			AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
-			dist = pPathNodes[nextPathNodeFront2].t - pPathNodes[curPathNodeFront2].t;
-			if(dist < 0.0f)
-				dist += TotalLengthOfFlightPath;
-			CVector posFront2 = InterpolateNodes(pPathNodes[curPathNodeFront2], pPathNodes[nextPathNodeFront2], pathPositionFront2, dist);
+			CVector posFront2 = FindPositionOnPath(path, curPathNodeFront2, nextPathNodeFront2, pathPositionFront2);
 
 			// Now set matrix
 			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
@@ -483,10 +483,7 @@ CPlane::ProcessControl(void)
 				pathPositionRear += totalLengthOfFlightPath;
 			int nextTrackNode;
 			AdvancePlane(this, path, pathPositionRear, nextTrackNode);
-			float dist = pathNodes[nextTrackNode].t - pathNodes[m_nCurPathNode].t;
-			if(dist < 0.0f)
-				dist += totalLengthOfFlightPath;
-			CVector posRear = InterpolateNodes(pathNodes[m_nCurPathNode], pathNodes[nextTrackNode], pathPositionRear, dist);
+			CVector posRear = FindPositionOnPath(path, m_nCurPathNode, nextTrackNode, pathPositionRear);
 
 			// Same for the front
 			float pathPositionFront = pathPositionRear + 20.0f;
@@ -495,10 +492,7 @@ CPlane::ProcessControl(void)
 			int curPathNodeFront = m_nCurPathNode;
 			int nextPathNodeFront;
 			AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
-			dist = pathNodes[nextPathNodeFront].t - pathNodes[curPathNodeFront].t;
-			if(dist < 0.0f)
-				dist += totalLengthOfFlightPath;
-			CVector posFront = InterpolateNodes(pathNodes[curPathNodeFront], pathNodes[nextPathNodeFront], pathPositionFront, dist);
+			CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
 
 			// And for another point 30 units in front of the plane, used to calculate roll
 			float pathPositionFront2 = pathPositionFront + 30.0f;
@@ -507,10 +501,7 @@ CPlane::ProcessControl(void)
 			int curPathNodeFront2 = m_nCurPathNode;
 			int nextPathNodeFront2;
 			AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
-			dist = pathNodes[nextPathNodeFront2].t - pathNodes[curPathNodeFront2].t;
-			if(dist < 0.0f)
-				dist += totalLengthOfFlightPath;
-			CVector posFront2 = InterpolateNodes(pathNodes[curPathNodeFront2], pathNodes[nextPathNodeFront2], pathPositionFront2, dist);
+			CVector posFront2 = FindPositionOnPath(path, curPathNodeFront2, nextPathNodeFront2, pathPositionFront2);
 
 			// Now set matrix
 			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
