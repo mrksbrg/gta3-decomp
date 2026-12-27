@@ -431,6 +431,7 @@ public:
 	int8 SwitchTaxiTimer();
 	int8 MessageWait();
 	int8 AddSpriteBlipForCar();
+	int8 AddSpriteBlipForChar();
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();
 	int8 GosubFile();
