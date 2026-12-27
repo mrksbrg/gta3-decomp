@@ -147,3 +147,4 @@ src/core/StreamingConvertObject.cpp,src/core/StreamingConvert.cpp,cb047c0b44
 src/core/PadMouse.cpp,src/core/PadRead.cpp,b0c1481d91
 src/control/Script5AreaChar.cpp,src/control/Script5Area.cpp,122453c122
 src/core/CamDebugView.cpp,src/core/CamDebug.cpp,27586672dc
+src/core/ControllerKeyJustDown.cpp,src/core/ControllerKeys.cpp,3789420a00
