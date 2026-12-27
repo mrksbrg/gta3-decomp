@@ -243,6 +243,30 @@ FindPositionOnPath(const CFlightPath &path, int curPathNode, int nextPathNode, f
 	return InterpolateNodes(path.pathNodes[curPathNode], path.pathNodes[nextPathNode], pathPosition, dist);
 }
 
+static float
+FindPitch(float pathPosition)
+{
+	float pitch = 0.0f;
+	float distSinceTakeOff = pathPosition - TakeOffPoint;
+	if(distSinceTakeOff <= 0.0f && distSinceTakeOff > -70.0f){
+		// shortly before take off
+		pitch = 1.0f - distSinceTakeOff/-70.0f;
+	}else if(distSinceTakeOff >= 0.0f && distSinceTakeOff < 100.0f){
+		// shortly after take off
+		pitch = 1.0f - distSinceTakeOff/100.0f;
+	}
+
+	float distSinceLanding = pathPosition - LandingPoint;
+	if(distSinceLanding <= 0.0f && distSinceLanding > -200.0f){
+		// shortly before landing
+		pitch = 1.0f - distSinceLanding/-200.0f;
+	}else if(distSinceLanding >= 0.0f && distSinceLanding < 70.0f){
+		// shortly after landing
+		pitch = 1.0f - distSinceLanding/70.0f;
+	}
+	return pitch;
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -372,24 +396,7 @@ CPlane::ProcessControl(void)
 				pathPositionRear += TotalLengthOfFlightPath;
 			float pathPosition = pathPositionRear + 30.0f;
 
-			float pitch = 0.0f;
-			float distSinceTakeOff = pathPosition - TakeOffPoint;
-			if(distSinceTakeOff <= 0.0f && distSinceTakeOff > -70.0f){
-				// shortly before take off
-				pitch = 1.0f - distSinceTakeOff/-70.0f;
-			}else if(distSinceTakeOff >= 0.0f && distSinceTakeOff < 100.0f){
-				// shortly after take off
-				pitch = 1.0f - distSinceTakeOff/100.0f;
-			}
-
-			float distSinceLanding = pathPosition - LandingPoint;
-			if(distSinceLanding <= 0.0f && distSinceLanding > -200.0f){
-				// shortly before landing
-				pitch = 1.0f - distSinceLanding/-200.0f;
-			}else if(distSinceLanding >= 0.0f && distSinceLanding < 70.0f){
-				// shortly after landing
-				pitch = 1.0f - distSinceLanding/70.0f;
-			}
+			float pitch = FindPitch(pathPosition);
 
 
 			// Advance current node to appropriate position
