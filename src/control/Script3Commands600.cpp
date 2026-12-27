@@ -165,6 +165,15 @@ int8 CRunningScript::SetCanResprayCar()
 	return 0;
 }
 
+int8 CRunningScript::SetPlayerHeedThreats()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	pPed->bRespondsToThreats = (ScriptParams[1] != 0);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -466,13 +475,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_PLAYER_HEED_THREATS:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		pPed->bRespondsToThreats = (ScriptParams[1] != 0);
-		return 0;
-	}
+		return SetPlayerHeedThreats();
 	case COMMAND_GET_CONTROLLER_MODE:
 #ifdef GTA_PC
 #ifdef DETECT_PAD_INPUT_SWITCH
