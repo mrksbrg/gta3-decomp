@@ -163,3 +163,4 @@ src/core/CamFreeHelpers.h,src/core/CamFree.cpp,57922aae69
 src/audio/AudioQueueAdd.cpp,src/audio/AudioQueue.cpp,f00e7984b3
 src/collision/CollisionTestVerticalLineBox.cpp,src/collision/CollisionTestLineBox.cpp,eab2f0f876
 src/control/Script4CarPark.cpp,src/control/Script4Commands900Long.cpp,9e66d1c32e
+src/control/SceneEditCommand.cpp,src/control/SceneEdit.cpp,89f4354094
