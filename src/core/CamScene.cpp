@@ -25,6 +25,7 @@
 #include "Debug.h"
 #include "Camera.h"
 #include "DMAudio.h"
+#include "CamPedBinding.h"
 
 // defined in Cam.cpp
 extern float fBillsBetaOffset;
@@ -529,27 +530,6 @@ CCam::ProcessArrestCamTwo(void)
  * Unused PS2 cams
  */
 
-static void
-StopRotatingAtTarget(CCam *cam, float DeltaBeta)
-{
-	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-	if(Abs(DeltaBeta) < 0.06f)
-		cam->Rotating = false;
-}
-
-static void
-KeepDistance(CCam *cam, const CVector &Dist, float Length, const CVector &TargetCoors)
-{
-	if(Length > 2.5f){
-		cam->Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
-		cam->Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
-	}else if(Length < 2.4f){
-		cam->Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
-		cam->Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
-	}
-}
-
 void
 CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -706,23 +686,6 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 //	Source += Front2 * TheCamera.m_fPedZoomValueSmooth;
 
 	GetVectorsReadyForRW();
-}
-
-static bool
-IsStickMoved(float StickX, float StickY)
-{
-	return StickX != 0.0 || StickY != 0.0f;
-}
-
-static void
-FindStickAngle(float StickX, float StickY, float &StickAngle)
-{
-	if(IsStickMoved(StickX, StickY)){
-		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
-		while(StickAngle >= PI) StickAngle -= 2*PI;
-		while(StickAngle < -PI) StickAngle += 2*PI;
-	}else
-		StickAngle = 1000.0f;
 }
 
 void
