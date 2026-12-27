@@ -784,14 +784,20 @@ IsEmergencyVehicle(CVehicle *vehicle)
 }
 
 static void
+SwerveOutOfTheWay(CVehicle *vehicle, const CVector2D &forward, const CVector2D &distance)
+{
+	if (vehicle->AutoPilot.m_nTempAction != TEMPACT_SWERVELEFT && vehicle->AutoPilot.m_nTempAction != TEMPACT_SWERVERIGHT){
+		vehicle->AutoPilot.m_nTempAction = (distance.x * forward.y - distance.y * forward.x > 0.0f) ?
+			TEMPACT_SWERVELEFT : TEMPACT_SWERVERIGHT;
+		vehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+	}
+}
+
+static void
 MakeWay(CVehicle *vehicle, const CVector2D &forward, const CVector2D &distance, float correlation)
 {
 	if (correlation > 0.8f && DotProduct2D(forward, vehicle->GetForward()) > 0.7f){
-		if (vehicle->AutoPilot.m_nTempAction != TEMPACT_SWERVELEFT && vehicle->AutoPilot.m_nTempAction != TEMPACT_SWERVERIGHT){
-			vehicle->AutoPilot.m_nTempAction = (distance.x * forward.y - distance.y * forward.x > 0.0f) ?
-				TEMPACT_SWERVELEFT : TEMPACT_SWERVERIGHT;
-			vehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
-		}
+		SwerveOutOfTheWay(vehicle, forward, distance);
 		vehicle->SetStatus(STATUS_PHYSICS);
 	}else{
 		if (DotProduct2D(vehicle->GetMoveSpeed(), distance) < 0.0f && vehicle->AutoPilot.m_nTempAction != TEMPACT_WAIT){
