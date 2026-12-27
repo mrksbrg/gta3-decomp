@@ -71,6 +71,15 @@ SetFreeCamZoomValue(CCamera *cam)
 }
 #endif
 
+static void
+GoIntoFirstPersonInTunnel(CCamera *cam, int16 &ReqMode)
+{
+	if(IsBigVehicleInTunnel(cam)){
+		ReqMode = CCam::MODE_1STPERSON;
+		cam->m_bInATunnelAndABigVehicle = true;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -230,10 +239,7 @@ CCamera::CamControl(void)
 
 				// Check if we have to go into first person
 				if(((CVehicle*)pTargetEntity)->IsCar() && !m_bPlayerIsInGarage){
-					if(IsBigVehicleInTunnel(this)){
-						ReqMode = CCam::MODE_1STPERSON;
-						m_bInATunnelAndABigVehicle = true;
-					}
+					GoIntoFirstPersonInTunnel(this, ReqMode);
 				}
 				if(IsTopDownBlocked(ReqMode))
 					ReqMode = CCam::MODE_1STPERSON;
