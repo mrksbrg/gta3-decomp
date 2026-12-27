@@ -349,6 +349,7 @@ public:
 	int8 IsIntVarEqualToIntVar();
 	int8 ProcessCommands100To199(int32);
 	int8 SetCarCoordinates();
+	int8 CreateChar();
 	int8 ProcessCommands200To299(int32);
 	int8 IsButtonPressed();
 	int8 IsPlayerInZone();

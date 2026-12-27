@@ -118,6 +118,62 @@ int8 CRunningScript::SetCarCoordinates()
 	return 0;
 }
 
+int8 CRunningScript::CreateChar()
+{
+	CollectParameters(&m_nIp, 5);
+	switch (ScriptParams[1]) {
+	case MI_COP:
+		if (ScriptParams[0] == PEDTYPE_COP)
+			ScriptParams[1] = COP_STREET;
+		break;
+	case MI_SWAT:
+		if (ScriptParams[0] == PEDTYPE_COP)
+			ScriptParams[1] = COP_SWAT;
+		break;
+	case MI_FBI:
+		if (ScriptParams[0] == PEDTYPE_COP)
+			ScriptParams[1] = COP_FBI;
+		break;
+	case MI_ARMY:
+		if (ScriptParams[0] == PEDTYPE_COP)
+			ScriptParams[1] = COP_ARMY;
+		break;
+	case MI_MEDIC:
+		if (ScriptParams[0] == PEDTYPE_EMERGENCY)
+			ScriptParams[1] = PEDTYPE_EMERGENCY;
+		break;
+	case MI_FIREMAN:
+		if (ScriptParams[0] == PEDTYPE_FIREMAN)
+			ScriptParams[1] = PEDTYPE_FIREMAN;
+		break;
+	default:
+		break;
+	}
+	CPed* ped;
+	if (ScriptParams[0] == PEDTYPE_COP)
+		ped = new CCopPed((eCopType)ScriptParams[1]);
+	else if (ScriptParams[0] == PEDTYPE_EMERGENCY || ScriptParams[0] == PEDTYPE_FIREMAN)
+		ped = new CEmergencyPed(ScriptParams[1]);
+	else
+		ped = new CCivilianPed((ePedType)ScriptParams[0], ScriptParams[1]);
+	ped->CharCreatedBy = MISSION_CHAR;
+	ped->bRespondsToThreats = false;
+	ped->bAllowMedicsToReviveMe = false;
+	CVector pos = *(CVector*)&ScriptParams[2];
+	PutOnGroundIfNoHeight(pos);
+	pos.z += 1.0f;
+	ped->SetPosition(pos);
+	ped->SetOrientation(0.0f, 0.0f, 0.0f);
+	CTheScripts::ClearSpaceForMissionEntity(pos, ped);
+	CWorld::Add(ped);
+	ped->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pos);
+	CPopulation::ms_nTotalMissionPeds++;
+	ScriptParams[0] = CPools::GetPedPool()->GetIndex(ped);
+	StoreParameters(&m_nIp, 1);
+	CleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -418,60 +474,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		*GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL) = CGeneral::GetRandomNumber();
 		return 0;
 	case COMMAND_CREATE_CHAR:
-	{
-		CollectParameters(&m_nIp, 5);
-		switch (ScriptParams[1]) {
-		case MI_COP:
-			if (ScriptParams[0] == PEDTYPE_COP)
-				ScriptParams[1] = COP_STREET;
-			break;
-		case MI_SWAT:
-			if (ScriptParams[0] == PEDTYPE_COP)
-				ScriptParams[1] = COP_SWAT;
-			break;
-		case MI_FBI:
-			if (ScriptParams[0] == PEDTYPE_COP)
-				ScriptParams[1] = COP_FBI;
-			break;
-		case MI_ARMY:
-			if (ScriptParams[0] == PEDTYPE_COP)
-				ScriptParams[1] = COP_ARMY;
-			break;
-		case MI_MEDIC:
-			if (ScriptParams[0] == PEDTYPE_EMERGENCY)
-				ScriptParams[1] = PEDTYPE_EMERGENCY;
-			break;
-		case MI_FIREMAN:
-			if (ScriptParams[0] == PEDTYPE_FIREMAN)
-				ScriptParams[1] = PEDTYPE_FIREMAN;
-			break;
-		default:
-			break;
-		}
-		CPed* ped;
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ped = new CCopPed((eCopType)ScriptParams[1]);
-		else if (ScriptParams[0] == PEDTYPE_EMERGENCY || ScriptParams[0] == PEDTYPE_FIREMAN)
-			ped = new CEmergencyPed(ScriptParams[1]);
-		else
-			ped = new CCivilianPed((ePedType)ScriptParams[0], ScriptParams[1]);
-		ped->CharCreatedBy = MISSION_CHAR;
-		ped->bRespondsToThreats = false;
-		ped->bAllowMedicsToReviveMe = false;
-		CVector pos = *(CVector*)&ScriptParams[2];
-		PutOnGroundIfNoHeight(pos);
-		pos.z += 1.0f;
-		ped->SetPosition(pos);
-		ped->SetOrientation(0.0f, 0.0f, 0.0f);
-		CTheScripts::ClearSpaceForMissionEntity(pos, ped);
-		CWorld::Add(ped);
-		ped->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pos);
-		CPopulation::ms_nTotalMissionPeds++;
-		ScriptParams[0] = CPools::GetPedPool()->GetIndex(ped);
-		StoreParameters(&m_nIp, 1);
-		CleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
-		return 0;
-	}
+		return CreateChar();
 	case COMMAND_DELETE_CHAR:
 	{
 		CollectParameters(&m_nIp, 1);
