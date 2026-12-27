@@ -796,6 +796,12 @@ IsPlaceAtOtherHeight(CCopPed *cop)
 	return 1.5f + cop->GetPosition().z <= cop->m_vecSeekPos.z || cop->GetPosition().z - 0.3f >= cop->m_vecSeekPos.z;
 }
 
+static bool
+CanPullOutOfCar(CVehicle *playerVeh)
+{
+	return playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0;
+}
+
 static void
 ArriveAtPlayer(CCopPed *cop, CPlayerPed *player)
 {
@@ -804,7 +810,7 @@ ArriveAtPlayer(CCopPed *cop, CPlayerPed *player)
 		cop->SetArrestPlayer(player);
 	} else if (IsPlaceAtOtherHeight(cop)) {
 		cop->SetMoveState(PEDMOVE_STILL);
-	} else if (playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0) {
+	} else if (CanPullOutOfCar(playerVeh)) {
 		cop->SetCarJack(playerVeh);
 	}
 }
