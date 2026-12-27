@@ -171,8 +171,16 @@ RenderStreak(CRegisteredCorona *corona)
 	}
 }
 
+struct CoronaOnScreen
+{
+	float spritew;
+	float spriteh;
+	int totalFade;
+	float recipz;
+};
+
 static void
-RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, float spritew, float spriteh, int totalFade, float recipz)
+RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, const CoronaOnScreen &screen)
 {
 	// render corona itself
 	if(corona->texture){
@@ -190,25 +198,25 @@ RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, float sprite
 			hscale = Max(hscale, 0.15f);
 
 			CSprite::RenderOneXLUSprite(spriteCoors.x, spriteCoors.y, spriteCoors.z,
-				spritew * corona->size * wscale,
-				spriteh * corona->size * fogscale * hscale,
+				screen.spritew * corona->size * wscale,
+				screen.spriteh * corona->size * fogscale * hscale,
 				corona->red / fogscale,
 				corona->green / fogscale,
 				corona->blue / fogscale,
-				totalFade,
-				recipz,
+				screen.totalFade,
+				screen.recipz,
 				255);
 		}else{
 			CSprite::RenderOneXLUSprite_Rotate_Aspect(
 				spriteCoors.x, spriteCoors.y, spriteCoors.z,
-				spritew * corona->size * fogscale,
-				spriteh * corona->size * fogscale,
+				screen.spritew * corona->size * fogscale,
+				screen.spriteh * corona->size * fogscale,
 				corona->red / fogscale,
 				corona->green / fogscale,
 				corona->blue / fogscale,
-				totalFade,
-				recipz,
-				20.0f * recipz,
+				screen.totalFade,
+				screen.recipz,
+				20.0f * screen.recipz,
 				255);
 		}
 	}
@@ -259,7 +267,7 @@ RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 	else
 		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 
-	RenderCoronaItself(corona, spriteCoors, spritew, spriteh, totalFade, recipz);
+	RenderCoronaItself(corona, spriteCoors, { spritew, spriteh, totalFade, recipz });
 
 	// render flares
 	if(corona->flareType != CCoronas::FLARE_NONE){
