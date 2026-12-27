@@ -174,8 +174,11 @@ struct Hasher
 	void Mat(const CMatrix &m) { Vec(m.GetRight()); Vec(m.GetForward()); Vec(m.GetUp()); Vec(m.GetPosition()); }
 };
 
+int32 EntityRef(CEntity *e);
+extern Hasher gDriftHash;
 extern Hasher gButtonHash;
 int32 ViewFrame(void);
+void UpdateDrift(void);
 void UpdateButtons(void);
 } // namespace harness
 
