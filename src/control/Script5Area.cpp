@@ -418,6 +418,22 @@ CheckIfCarInAreaIs3D(int32 command, bool &b3D)
 	}
 }
 
+static void
+JudgeCarInAreaCommand(int32 command, bool &result)
+{
+	switch (command) {
+	case COMMAND_IS_CAR_IN_AREA_2D:
+	case COMMAND_IS_CAR_IN_AREA_3D:
+	case COMMAND_IS_CAR_STOPPED_IN_AREA_2D:
+	case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
+		result = true;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -484,17 +500,7 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 				supY >= pos.y;
 		}
 		if (in_area) {
-			switch (command) {
-			case COMMAND_IS_CAR_IN_AREA_2D:
-			case COMMAND_IS_CAR_IN_AREA_3D:
-			case COMMAND_IS_CAR_STOPPED_IN_AREA_2D:
-			case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
-				result = true;
-				break;
-			default:
-				script_assert(false);
-				break;
-			}
+			JudgeCarInAreaCommand(command, result);
 		}
 	}
 	UpdateCompareFlag(result);
