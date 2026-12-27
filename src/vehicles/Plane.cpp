@@ -220,6 +220,20 @@ AdvancePathNode(const CFlightPath &path, float pathPosition, int &curPathNode, i
 	}
 }
 
+// Finds the part of the path that the tail of the plane is on
+static void
+AdvancePlane(CPlane *plane, const CFlightPath &path, float pathPosition, int &nextPathNode)
+{
+	float pos1, pos2;
+	pos1 = path.pathNodes[plane->m_nCurPathNode].t;
+	pos2 = FindNextPathNode(path, plane->m_nCurPathNode, nextPathNode);
+	while(pathPosition < pos1 || pathPosition > pos2){
+		plane->m_nCurPathNode = (plane->m_nCurPathNode+1) % path.numPathNodes;
+		pos1 = path.pathNodes[plane->m_nCurPathNode].t;
+		pos2 = FindNextPathNode(path, plane->m_nCurPathNode, nextPathNode);
+	}
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -370,15 +384,8 @@ CPlane::ProcessControl(void)
 
 
 			// Advance current node to appropriate position
-			float pos1, pos2;
 			int nextTrackNode;
-			pos1 = pPathNodes[m_nCurPathNode].t;
-			pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
-			while(pathPositionRear < pos1 || pathPositionRear > pos2){
-				m_nCurPathNode = (m_nCurPathNode+1) % NumPathNodes;
-				pos1 = pPathNodes[m_nCurPathNode].t;
-				pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
-			}
+			AdvancePlane(this, path, pathPositionRear, nextTrackNode);
 			bool bothOnGround = pPathNodes[m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
 			if(PlanePathPosition[m_nPlaneId] >= LandingPoint && OldPlanePathPosition[m_nPlaneId] < LandingPoint)
 				DMAudio.PlayOneShot(m_audioEntityId, SOUND_PLANE_ON_GROUND, 0.0f);
@@ -474,15 +481,8 @@ CPlane::ProcessControl(void)
 			float pathPositionRear = planePathPosition - 10.0f;
 			if(pathPositionRear < 0.0f)
 				pathPositionRear += totalLengthOfFlightPath;
-			float pos1, pos2;
 			int nextTrackNode;
-			pos1 = pathNodes[m_nCurPathNode].t;
-			pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
-			while(pathPositionRear < pos1 || pathPositionRear > pos2){
-				m_nCurPathNode = (m_nCurPathNode+1) % numPathNodes;
-				pos1 = pathNodes[m_nCurPathNode].t;
-				pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
-			}
+			AdvancePlane(this, path, pathPositionRear, nextTrackNode);
 			float dist = pathNodes[nextTrackNode].t - pathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
