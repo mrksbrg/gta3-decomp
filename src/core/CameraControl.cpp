@@ -163,6 +163,37 @@ StartTransitionOrJumpCut(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
 	}
 }
 
+static void
+ControlOnRoadOrWater(CCamera *cam, int16 &ReqMode)
+{
+	float CloseInCarHeightTarget = 0.0f;
+	bool boatTarget = false;
+
+	if(((CVehicle*)cam->pTargetEntity)->IsBoat())
+		boatTarget = true;
+
+	// Change user selected mode
+	ChangeCarZoom(cam);
+
+	KeepCarCamOnString(cam, ReqMode);
+
+	ChooseModeByVehicleType(cam, ReqMode);
+
+	// Car zoom value
+	ChooseCarZoomValue(cam, ReqMode);
+
+	ChooseModeByCarZoom(cam, ReqMode);
+
+	// Smooth zoom value - ugly code
+	SmoothZoomOfCar(cam, CloseInCarHeightTarget);
+
+	WellBufferMe(CloseInCarHeightTarget, &cam->Cams[cam->ActiveCam].m_fCloseInCarHeightOffset, &cam->Cams[cam->ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
+
+	// Fallen into water
+	if(HasVehicleFallenIntoWater(cam, boatTarget))
+		ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -171,7 +202,6 @@ CCamera::CamControl(void)
 	bool disableGarageCam = false;
 	bool switchByJumpCut = false;
 	bool stairs = false;
-	bool boatTarget = false;
 
 	ResetFlagsOfFrame(this);
 
@@ -188,7 +218,6 @@ CCamera::CamControl(void)
 	ShowPlayer(this);
 
 	if(!CTimer::GetIsPaused()){
-		float CloseInCarHeightTarget = 0.0f;
 		float CloseInPedHeightTarget = 0.0f;
 
 		RestoreAfterTrain(this);
@@ -198,29 +227,7 @@ CCamera::CamControl(void)
 			if(((CVehicle*)pTargetEntity)->IsTrain()){
 				ControlOnTrain(this);
 			}else{
-				if(((CVehicle*)pTargetEntity)->IsBoat())
-					boatTarget = true;
-
-				// Change user selected mode
-				ChangeCarZoom(this);
-
-				KeepCarCamOnString(this, ReqMode);
-
-				ChooseModeByVehicleType(this, ReqMode);
-
-				// Car zoom value
-				ChooseCarZoomValue(this, ReqMode);
-
-				ChooseModeByCarZoom(this, ReqMode);
-
-				// Smooth zoom value - ugly code
-				SmoothZoomOfCar(this, CloseInCarHeightTarget);
-
-				WellBufferMe(CloseInCarHeightTarget, &Cams[ActiveCam].m_fCloseInCarHeightOffset, &Cams[ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
-
-				// Fallen into water
-				if(HasVehicleFallenIntoWater(this, boatTarget))
-					ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
+				ControlOnRoadOrWater(this, ReqMode);
 			}
 		}
 
