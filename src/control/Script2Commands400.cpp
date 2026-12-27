@@ -280,6 +280,18 @@ int8 CRunningScript::IsCarInAirProper()
 	return 0;
 }
 
+int8 CRunningScript::SetPlayerControl()
+{
+	CollectParameters(&m_nIp, 2);
+	CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
+	if (ScriptParams[1]){
+		GiveControlToPlayer(pPlayer);
+	}else{
+		TakeControlFromPlayer(pPlayer, m_abScriptName);
+	}
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -396,16 +408,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	/* Not implemented */
 	//case COMMAND_GIVE_WEAPON_TO_CAR:
 	case COMMAND_SET_PLAYER_CONTROL:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
-		if (ScriptParams[1]){
-			GiveControlToPlayer(pPlayer);
-		}else{
-			TakeControlFromPlayer(pPlayer, m_abScriptName);
-		}
-		return 0;
-	}
+		return SetPlayerControl();
 	case COMMAND_FORCE_WEATHER:
 		CollectParameters(&m_nIp, 1);
 		CWeather::ForceWeather(ScriptParams[0]);
