@@ -2078,6 +2078,122 @@ ProcessPlayingGame(void)
 	}
 }
 
+static void
+ProcessGameState(void)
+{
+					switch ( gGameState )
+					{
+						case GS_START_UP:
+						{
+#ifdef NO_MOVIES
+							gGameState = GS_INIT_ONCE;
+#else
+							gGameState = GS_INIT_LOGO_MPEG;
+#endif
+							TRACE("gGameState = GS_INIT_ONCE");
+							break;
+						}
+
+					    case GS_INIT_LOGO_MPEG:
+						{
+						    //if (!startupDeactivate)
+							//    PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
+						    gGameState = GS_LOGO_MPEG;
+						    TRACE("gGameState = GS_LOGO_MPEG;");
+						    break;
+					    }
+
+					    case GS_LOGO_MPEG:
+						{
+	//					    CPad::UpdatePads();
+
+	//					    if (startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0)
+							    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetLeftMouseJustDown())
+	//						    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetEnterJustDown())
+	//						    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetCharJustDown(' '))
+	//						    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetAltJustDown())
+	//						    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetTabJustDown())
+	//						    ++gGameState;
+
+						    break;
+					    }
+
+					    case GS_INIT_INTRO_MPEG:
+						{
+	//#ifndef NO_MOVIES
+	//					    CloseClip();
+	//					    CoUninitialize();
+	//#endif
+	//
+	//					    if (CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN)
+	//						    PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
+	//					    else
+	//						    PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
+
+						    gGameState = GS_INTRO_MPEG;
+						    TRACE("gGameState = GS_INTRO_MPEG;");
+						    break;
+					    }
+
+					    case GS_INTRO_MPEG:
+						{
+	//					    CPad::UpdatePads();
+	//
+	//					    if (startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0)
+							    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetLeftMouseJustDown())
+	//						    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetEnterJustDown())
+	//						    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetCharJustDown(' '))
+	//						    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetAltJustDown())
+	//						    ++gGameState;
+	//					    else if (CPad::GetPad(0)->GetTabJustDown())
+	//						    ++gGameState;
+
+						    break;
+					    }
+
+						case GS_INIT_ONCE:
+						{
+							InitialiseGameOnce();
+							break;
+						}
+						
+#ifndef PS2_MENU
+						case GS_INIT_FRONTEND:
+						{
+							RequestFrontend();
+							break;
+						}
+						
+						case GS_FRONTEND:
+						{
+							ProcessFrontend();
+							break;
+						}
+#endif
+						
+						case GS_INIT_PLAYING_GAME:
+						{
+							StartPlayingGame();
+							break;
+						}
+						
+						case GS_PLAYING_GAME:
+						{
+							ProcessPlayingGame();
+							break;
+						}
+					}
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2283,117 +2399,7 @@ main(int argc, char *argv[])
 #endif
 			if ( ForegroundApp )
 			{
-				switch ( gGameState )
-				{
-					case GS_START_UP:
-					{
-#ifdef NO_MOVIES
-						gGameState = GS_INIT_ONCE;
-#else
-						gGameState = GS_INIT_LOGO_MPEG;
-#endif
-						TRACE("gGameState = GS_INIT_ONCE");
-						break;
-					}
-
-				    case GS_INIT_LOGO_MPEG:
-					{
-					    //if (!startupDeactivate)
-						//    PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
-					    gGameState = GS_LOGO_MPEG;
-					    TRACE("gGameState = GS_LOGO_MPEG;");
-					    break;
-				    }
-
-				    case GS_LOGO_MPEG:
-					{
-//					    CPad::UpdatePads();
-
-//					    if (startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0)
-						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetLeftMouseJustDown())
-//						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetEnterJustDown())
-//						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetCharJustDown(' '))
-//						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetAltJustDown())
-//						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetTabJustDown())
-//						    ++gGameState;
-
-					    break;
-				    }
-
-				    case GS_INIT_INTRO_MPEG:
-					{
-//#ifndef NO_MOVIES
-//					    CloseClip();
-//					    CoUninitialize();
-//#endif
-//
-//					    if (CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN)
-//						    PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
-//					    else
-//						    PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
-
-					    gGameState = GS_INTRO_MPEG;
-					    TRACE("gGameState = GS_INTRO_MPEG;");
-					    break;
-				    }
-
-				    case GS_INTRO_MPEG:
-					{
-//					    CPad::UpdatePads();
-//
-//					    if (startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0)
-						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetLeftMouseJustDown())
-//						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetEnterJustDown())
-//						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetCharJustDown(' '))
-//						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetAltJustDown())
-//						    ++gGameState;
-//					    else if (CPad::GetPad(0)->GetTabJustDown())
-//						    ++gGameState;
-
-					    break;
-				    }
-
-					case GS_INIT_ONCE:
-					{
-						InitialiseGameOnce();
-						break;
-					}
-					
-#ifndef PS2_MENU
-					case GS_INIT_FRONTEND:
-					{
-						RequestFrontend();
-						break;
-					}
-					
-					case GS_FRONTEND:
-					{
-						ProcessFrontend();
-						break;
-					}
-#endif
-					
-					case GS_INIT_PLAYING_GAME:
-					{
-						StartPlayingGame();
-						break;
-					}
-					
-					case GS_PLAYING_GAME:
-					{
-						ProcessPlayingGame();
-						break;
-					}
-				}
+				ProcessGameState();
 			}
 			else
 			{
