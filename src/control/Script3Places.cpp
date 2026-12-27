@@ -58,9 +58,9 @@ int8 CRunningScript::SetGarage()
 	return 0;
 }
 
-int8 CRunningScript::SwitchPedRoadsOn()
+static void
+SwitchPedRoadsOffInScriptArea(bool off)
 {
-	CollectParameters(&m_nIp, 6);
 	float infX = *(float*)&ScriptParams[0];
 	float infY = *(float*)&ScriptParams[1];
 	float infZ = *(float*)&ScriptParams[2];
@@ -70,23 +70,20 @@ int8 CRunningScript::SwitchPedRoadsOn()
 	SwapBoundsIfReversed(infX, supX, 3, 0);
 	SwapBoundsIfReversed(infY, supY, 4, 1);
 	SwapBoundsIfReversed(infZ, supZ, 5, 2);
-	ThePaths.SwitchPedRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, false);
+	ThePaths.SwitchPedRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, off);
+}
+
+int8 CRunningScript::SwitchPedRoadsOn()
+{
+	CollectParameters(&m_nIp, 6);
+	SwitchPedRoadsOffInScriptArea(false);
 	return 0;
 }
 
 int8 CRunningScript::SwitchPedRoadsOff()
 {
 	CollectParameters(&m_nIp, 6);
-	float infX = *(float*)&ScriptParams[0];
-	float infY = *(float*)&ScriptParams[1];
-	float infZ = *(float*)&ScriptParams[2];
-	float supX = *(float*)&ScriptParams[3];
-	float supY = *(float*)&ScriptParams[4];
-	float supZ = *(float*)&ScriptParams[5];
-	SwapBoundsIfReversed(infX, supX, 3, 0);
-	SwapBoundsIfReversed(infY, supY, 4, 1);
-	SwapBoundsIfReversed(infZ, supZ, 5, 2);
-	ThePaths.SwitchPedRoadsOffInArea({ infX, supX, infY, supY, infZ, supZ }, true);
+	SwitchPedRoadsOffInScriptArea(true);
 	return 0;
 }
 
