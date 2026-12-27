@@ -120,6 +120,22 @@ PlayNewVehicle(void)
 	CSceneEdit::m_nCurrentMovieCommand++;
 }
 
+static void
+PlayGoto(void)
+{
+	CSceneEdit::m_nActor = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nActorId;
+	CSceneEdit::m_vecGotoPosition = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_vecPosition;
+	if (CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle) {
+		DriveMovieActorToPosition();
+	}
+	else {
+		if (CSceneEdit::pActors[CSceneEdit::m_nActor]->m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT) {
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, CSceneEdit::m_vecGotoPosition);
+			++CSceneEdit::m_nCurrentMovieCommand;
+		}
+	}
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -160,17 +176,7 @@ void CSceneEdit::PlayBack(void)
 		break;
 	case MOVIE_GOTO:
 	case MOVIE_GOTO_WAIT:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		m_vecGotoPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		if (pActors[m_nActor]->bInVehicle) {
-			DriveMovieActorToPosition();
-		}
-		else {
-			if (pActors[m_nActor]->m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT) {
-				pActors[m_nActor]->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, m_vecGotoPosition);
-				++m_nCurrentMovieCommand;
-			}
-		}
+		PlayGoto();
 		break;
 	case MOVIE_GET_IN_CAR:
 		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
