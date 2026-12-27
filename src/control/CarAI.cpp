@@ -224,6 +224,33 @@ RamPlayerFromFarAway(CVehicle *pVehicle)
 	}
 }
 
+static void
+RamPlayerNearby(CVehicle *pVehicle)
+{
+	if (IsStillNearPlayer(pVehicle)) {
+		if (FindPlayerVehicle()) {
+			BackOffFromPlayer(pVehicle);
+		}
+		CountTimeBlocked(pVehicle);
+		if (IsPlayerNotDrivingOn(pVehicle)) {
+			if (CanOfficersGetOut(pVehicle)) {
+				StopAndLetOfficersOut(pVehicle);
+			}
+		}
+	}
+	else if (!CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true)){
+		pVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
+		pVehicle->m_bSirenOrAlarm = false;
+		pVehicle->m_nCarHornTimer = 0;
+	}
+	if (IsChaseOver(pVehicle)){
+		GiveUpChase(pVehicle);
+	}
+
+	else if (pVehicle->bIsLawEnforcer)
+		CCarAI::MellowOutChaseSpeed(pVehicle);
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -247,28 +274,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			RamPlayerFromFarAway(pVehicle);
 			break;
 		case MISSION_RAMPLAYER_CLOSE:
-			if (IsStillNearPlayer(pVehicle)) {
-				if (FindPlayerVehicle()) {
-					BackOffFromPlayer(pVehicle);
-				}
-				CountTimeBlocked(pVehicle);
-				if (IsPlayerNotDrivingOn(pVehicle)) {
-					if (CanOfficersGetOut(pVehicle)) {
-						StopAndLetOfficersOut(pVehicle);
-					}
-				}
-			}
-			else if (!CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true)){
-				pVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
-				pVehicle->m_bSirenOrAlarm = false;
-				pVehicle->m_nCarHornTimer = 0;
-			}
-			if (IsChaseOver(pVehicle)){
-				GiveUpChase(pVehicle);
-			}
-
-			else if (pVehicle->bIsLawEnforcer)
-				MellowOutChaseSpeed(pVehicle);
+			RamPlayerNearby(pVehicle);
 			break;
 		case MISSION_BLOCKPLAYER_FARAWAY:
 			if (CanDriveStraightAtPlayer(pVehicle)) {
