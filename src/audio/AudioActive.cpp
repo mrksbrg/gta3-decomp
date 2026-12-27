@@ -224,6 +224,14 @@ HasNoFramesToPlay(cAudioManager *manager, tSound &sample)
 	return sample.m_nLoopCount > 0 && !CountFramesToPlay(manager, sample);
 }
 
+static void
+MarkAsStarted(tSound &sample, tSound &activeSample)
+{
+	activeSample.m_bIsBeingPlayed = TRUE;
+	sample.m_bIsBeingPlayed = TRUE;
+	sample.m_nVolumeChange = -1;
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -359,9 +367,7 @@ cAudioManager::ProcessActiveQueues()
 #endif
 							SampleManager.StartChannel(j);
 						}
-						m_asActiveSamples[j].m_bIsBeingPlayed = TRUE;
-						sample.m_bIsBeingPlayed = TRUE;
-						sample.m_nVolumeChange = -1;
+						MarkAsStarted(sample, m_asActiveSamples[j]);
 						break;
 					}
 				}
