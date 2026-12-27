@@ -251,3 +251,4 @@ src/audio/AudioCollisionRatio.cpp,src/audio/AudioCollisionSound.cpp,6b61e0bdaa
 src/renderer/WaterLevelFind.cpp,src/renderer/WaterLevel.cpp,60015f88b7
 src/control/GaragesDistance.cpp,src/control/GaragesTest.cpp,72295eff65
 src/control/PathSearchNodes.cpp,src/control/PathSearch.cpp,73b614c5b2
+src/core/ControllerSettingOrder.cpp,src/core/ControllerConfig.cpp,ca41ba9653
