@@ -90,3 +90,5 @@ src/audio/AudioQueueHelpers.cpp,src/audio/AudioQueue.cpp,bd9e33a7d7
 src/audio/AudioQueueHelpers.h,src/audio/AudioQueue.cpp,bd9e33a7d7
 src/vehicles/CarUpdateHelpers.cpp,src/vehicles/CarUpdate.cpp,feddcc183c
 src/vehicles/CarUpdateHelpers.h,src/vehicles/CarUpdate.cpp,feddcc183c
+src/control/Script3Commands700Helpers.cpp,src/control/Script3Commands700.cpp,95cd327ac4
+src/control/Script3Commands700Helpers.h,src/control/Script3Commands700.cpp,95cd327ac4
