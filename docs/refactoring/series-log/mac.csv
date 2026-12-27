@@ -177,4 +177,4 @@ mac-175,src/control/ScriptCommands100.cpp,cases CRunningScript::ProcessCommands1
 mac-176,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,2026-12-27 02:58,8dbd1624bb,7.39,0,2026-12-27 02:59,ce93176eca,7.39,undone
 mac-177,src/control/ScriptCommands0.cpp,cases CRunningScript::ProcessCommands0To99,2026-12-27 02:59,0c175fb6f9,7.08,19,2026-12-27 03:19,d553f1039e,7.43 9.38,kept
 mac-178,src/control/Script3Commands600.cpp,cases CRunningScript::ProcessCommands600To699,2026-12-27 03:19,1017791553,7.16,16,2026-12-27 03:34,e1ead55737,7.35 9.38,kept
-mac-179,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,2026-12-27 03:36,4b6d1b63a6,7.39,,,,,open
+mac-179,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,2026-12-27 03:36,4b6d1b63a6,7.39,19,2026-12-27 04:07,685bf5e918,8.04 7.78,kept
