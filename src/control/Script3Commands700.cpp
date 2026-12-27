@@ -286,6 +286,14 @@ int8 CRunningScript::BoatGotoCoords()
 	return 0;
 }
 
+int8 CRunningScript::IsCarInWater()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	UpdateCompareFlag(pVehicle && pVehicle->bIsInWater);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -302,12 +310,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		FindPlayerPed()->m_pWanted->m_bArmyRequired = (ScriptParams[0] != 0);
 		return 0;
 	case COMMAND_IS_CAR_IN_WATER:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(pVehicle && pVehicle->bIsInWater);
-		return 0;
-	}
+		return IsCarInWater();
 	case COMMAND_GET_CLOSEST_CHAR_NODE:
 		return GetClosestCharNode();
 	case COMMAND_GET_CLOSEST_CAR_NODE:
