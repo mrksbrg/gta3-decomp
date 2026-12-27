@@ -199,3 +199,4 @@ mac-197,src/control/SceneEdit.cpp,cases CSceneEdit::ProcessCommand,2026-12-27 07
 mac-198,src/core/PlayerInfo.cpp,function CPlayerInfo::EvaluateCarPosition,2026-12-27 07:29,4df0257d1d,9.38,1,2026-12-27 07:30,420fe74d79,9.38,undone
 mac-199,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-27 07:37,d56f7e27dd,7.92,3,2026-12-27 07:38,00393b8a49,7.98,kept
 mac-200,src/core/PlayerInfo.cpp,smell Excess Number of Function Arguments,2026-12-27 07:40,a86e2ae7f1,9.38,2,2026-12-27 07:42,dfe3b2348b,9.68,kept
+mac-201,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1100To1199,2026-12-27 07:42,66cbea80ff,4.26,,,,,open
