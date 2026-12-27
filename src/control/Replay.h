@@ -304,6 +304,7 @@ public:
 private:
 	static void StorePeds(void);
 	static void StoreGameState(void);
+	static void StoreWeatherPacket(void);
 	static void StoreTimerPacket(void);
 	static void StoreBulletTraces(void);
 	static void StoreVehicles(void);

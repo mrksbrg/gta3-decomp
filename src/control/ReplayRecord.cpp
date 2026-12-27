@@ -41,6 +41,17 @@ CReplay::StoreTimerPacket(void)
 	Record.m_nOffset += sizeof(*timer);
 }
 
+void
+CReplay::StoreWeatherPacket(void)
+{
+	tWeatherPacket* weather = (tWeatherPacket*)&Record.m_pBase[Record.m_nOffset];
+	weather->type = REPLAYPACKET_WEATHER;
+	weather->old_weather = CWeather::OldWeatherType;
+	weather->new_weather = CWeather::NewWeatherType;
+	weather->interpolation = CWeather::InterpolationValue;
+	Record.m_nOffset += sizeof(*weather);
+}
+
 void CReplay::StoreGameState(void)
 {
 	tGeneralPacket* general = (tGeneralPacket*)&Record.m_pBase[Record.m_nOffset];
@@ -54,12 +65,7 @@ void CReplay::StoreGameState(void)
 	clock->hours = CClock::GetHours();
 	clock->minutes = CClock::GetMinutes();
 	Record.m_nOffset += sizeof(*clock);
-	tWeatherPacket* weather = (tWeatherPacket*)&Record.m_pBase[Record.m_nOffset];
-	weather->type = REPLAYPACKET_WEATHER;
-	weather->old_weather = CWeather::OldWeatherType;
-	weather->new_weather = CWeather::NewWeatherType;
-	weather->interpolation = CWeather::InterpolationValue;
-	Record.m_nOffset += sizeof(*weather);
+	StoreWeatherPacket();
 	StoreTimerPacket();
 }
 
