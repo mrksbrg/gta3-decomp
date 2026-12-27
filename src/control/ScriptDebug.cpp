@@ -1348,6 +1348,16 @@ void CRunningScript::LogBeforeProcessingCommand(int32 command)
 	}
 }
 
+static void
+ShowOnScreenWithoutUnderscores(char *commandInfo)
+{
+	for (int i = 0; commandInfo[i]; i++) {
+		if (commandInfo[i] == '_')
+			commandInfo[i] = ' ';
+	}
+	CDebug::DebugAddText(commandInfo);
+}
+
 void CRunningScript::LogAfterProcessingCommand(int32 command)
 {
 	if (command < ARRAY_SIZE(commands)) {
@@ -1373,11 +1383,7 @@ void CRunningScript::LogAfterProcessingCommand(int32 command)
 		}
 		PrintToLog("%s\n", commandInfo);
 		if (m_bMissionFlag) {
-			for (int i = 0; commandInfo[i]; i++) {
-				if (commandInfo[i] == '_')
-					commandInfo[i] = ' ';
-			}
-			CDebug::DebugAddText(commandInfo);
+			ShowOnScreenWithoutUnderscores(commandInfo);
 		}
 	}
 }
