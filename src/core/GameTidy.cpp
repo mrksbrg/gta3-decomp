@@ -274,9 +274,13 @@ MoveAtomicMemoryCB(RpAtomic *atomic, void *pData)
 	return atomic;
 }
 
-static bool
-MoveRwObjectMemory(CBaseModelInfo *modelInfo, bool onlyone)
+bool
+TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
 {
+	if(modelInfo->GetColModel() && modelInfo->DoesOwnColModel())
+		if(MoveColModelMemory(*modelInfo->GetColModel(), onlyone))
+			return true;
+
 	RwObject *rwobj = modelInfo->GetRwObject();
 	if(rwobj){
 		if(RwObjectGetType(rwobj) == rpATOMIC)
@@ -292,18 +296,6 @@ MoveRwObjectMemory(CBaseModelInfo *modelInfo, bool onlyone)
 				return true;
 		}
 	}
-	return false;
-}
-
-bool
-TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
-{
-	if(modelInfo->GetColModel() && modelInfo->DoesOwnColModel())
-		if(MoveColModelMemory(*modelInfo->GetColModel(), onlyone))
-			return true;
-
-	if(MoveRwObjectMemory(modelInfo, onlyone))
-		return true;
 
 	if(modelInfo->GetModelType() == MITYPE_PED && ((CPedModelInfo*)modelInfo)->m_hitColModel)
 		if(MoveColModelMemory(*((CPedModelInfo*)modelInfo)->m_hitColModel, onlyone))
