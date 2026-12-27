@@ -122,18 +122,6 @@ StartOrUpdateMissionAudio(cAudioManager *manager, uint8 &nCheckPlayingDelay)
 	}
 }
 
-static void
-LoadMissionAudio(cAudioManager *manager)
-{
-#ifdef GTA_PS2
-	SampleManager.LoadPedComment(manager->m_nMissionAudioSampleIndex);
-	manager->m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADING;
-#else
-	SampleManager.PreloadStreamedFile(manager->m_nMissionAudioSampleIndex, 1);
-	manager->m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADED;
-#endif
-}
-
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -144,7 +132,13 @@ cAudioManager::ProcessMissionAudio()
 	if (HasMissionAudio(this)) {
 		switch (m_nMissionAudioLoadingStatus) {
 		case LOADING_STATUS_NOT_LOADED:
-			LoadMissionAudio(this);
+#ifdef GTA_PS2
+			SampleManager.LoadPedComment(m_nMissionAudioSampleIndex);
+			m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADING;
+#else
+			SampleManager.PreloadStreamedFile(m_nMissionAudioSampleIndex, 1);
+			m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADED;
+#endif
 			nFramesUntilFailedLoad = 0;
 			break;
 		case LOADING_STATUS_LOADING:
