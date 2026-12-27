@@ -152,6 +152,7 @@ extern char gTracePath[260];
 extern bool gWantState;
 extern int32 gFieldsFrom;
 extern int32 gFieldsTo;
+extern char gStartDir[260];
 extern FILE *gTrace;
 extern int32 gFrame;
 // ---------------------------------------------------------------------------
@@ -200,7 +201,15 @@ void UpdateZones(void);
 void UpdateCubes(void);
 void UpdateCredits(void);
 void UpdateScene(void);
+void ReadEmptyIni(void);
+extern bool gSaves;
+extern uint64 gSavesHash;
+bool StartSaves(void);
+void RemoveSaves(void);
+void StepOut(void);
 void UpdateDrift(void);
+void FillWorld(int32 round);
+void NextSave(void);
 #ifdef _WIN32
 LONG WINAPI HarnessCrashFilter(EXCEPTION_POINTERS *info);
 #endif
