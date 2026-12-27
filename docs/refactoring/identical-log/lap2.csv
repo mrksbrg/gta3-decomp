@@ -3621,3 +3621,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,cSampleManager::StartChannel,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesPlay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,cSampleManager::SetChannelPan,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesLoudness.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,cSampleManager::UpdateReverb,src/audio/sampman_milesChannels.cpp src/audio/sampman_milesReverb.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CStreaming::Init2,src/core/Streaming.cpp src/core/StreamingInit.cpp,identical,19.44.35230,d06a7ceb3560,
