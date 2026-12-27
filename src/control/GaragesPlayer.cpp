@@ -189,6 +189,12 @@ FinishRespray(CGarage *garage)
 	garage->m_bResprayHappened = true;
 }
 
+static void
+LowerShopDoor(CGarage *garage)
+{
+	garage->m_fDoorPos = Max(0.0f, garage->m_fDoorPos - (garage->m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -202,7 +208,7 @@ void CGarage::UpdatePaintShop()
 		}
 		break;
 	case GS_CLOSING:
-		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+		LowerShopDoor(this);
 		if (m_fDoorPos == 0.0f) {
 			m_eGarageState = GS_FULLYCLOSED;
 			m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_RESPRAY;
@@ -338,7 +344,7 @@ void CGarage::UpdateBombShop()
 		TakeCarForBomb(this);
 		break;
 	case GS_CLOSING:
-		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+		LowerShopDoor(this);
 		if (m_fDoorPos == 0.0f) {
 			m_eGarageState = GS_FULLYCLOSED;
 			m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_SETUP_BOMB;
