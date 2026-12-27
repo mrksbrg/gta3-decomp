@@ -39,6 +39,15 @@ IsShadowAtHeightOf(CEntity *pEntity, CVector *pPosn, float fZDistance)
 	       && pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z;
 }
 
+static void
+CastShadowIfAtHeightOf(CEntity *pEntity, const CShadowToCast &shadow)
+{
+	if ( IsShadowAtHeightOf(pEntity, shadow.pPosn, shadow.fZDistance) )
+	{
+		CShadows::CastShadowEntity(pEntity, { shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY, shadow.pPosn, shadow.fFrontX, shadow.fFrontY, shadow.fSideX, shadow.fSideY, shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fZDistance, shadow.fScale, shadow.ppPolyBunch });
+	}
+}
+
 void
 CShadows::CastShadowSectorList(CPtrList &PtrList, const CShadowToCast &shadow)
 {
@@ -69,10 +78,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, const CShadowToCast &shadow)
 		if ( !IsShadowOverBound({ shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY }, Bound) )
 			continue;
 
-		if ( IsShadowAtHeightOf(pEntity, shadow.pPosn, shadow.fZDistance) )
-		{
-			CastShadowEntity(pEntity, { shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY, shadow.pPosn, shadow.fFrontX, shadow.fFrontY, shadow.fSideX, shadow.fSideY, shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fZDistance, shadow.fScale, shadow.ppPolyBunch });
-		}
+		CastShadowIfAtHeightOf(pEntity, shadow);
 	}
 }
 
