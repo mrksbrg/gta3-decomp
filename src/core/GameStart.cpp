@@ -390,6 +390,16 @@ LoadGameIni(void)
 }
 #endif
 
+static void
+SetUpPathsAndPlayers(void)
+{
+	LoadingScreen("Loading the Game", "Setup paths", GetRandomSplashScreen());
+	ThePaths.PreparePathData();
+#if GTA_VERSION > GTA3_PS2_160
+	InitPlayers();
+#endif
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -472,11 +482,7 @@ bool CGame::Initialise(const char* datFile)
 #if GTA_VERSION <= GTA3_PS2_160
 	TestModelIndices();
 #endif
-	LoadingScreen("Loading the Game", "Setup paths", GetRandomSplashScreen());
-	ThePaths.PreparePathData();
-#if GTA_VERSION > GTA3_PS2_160
-	InitPlayers();
-#endif
+	SetUpPathsAndPlayers();
 
 	InitWaterAndView();
 
