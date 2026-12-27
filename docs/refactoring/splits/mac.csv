@@ -79,3 +79,5 @@ src/control/ScriptCommands200Long.cpp,src/control/ScriptCommands200.cpp,0f7d120b
 src/control/Script3Commands700Long.cpp,src/control/Script3Commands700.cpp,a2d7dfffa5
 src/control/SceneEditHelpers.cpp,src/control/SceneEdit.cpp,65ed70a16c
 src/control/SceneEditHelpers.h,src/control/SceneEdit.cpp,65ed70a16c
+src/control/SceneEditPlayHelpers.cpp,src/control/SceneEditPlay.cpp,ce5bd7dc83
+src/control/SceneEditPlayHelpers.h,src/control/SceneEditPlay.cpp,ce5bd7dc83
