@@ -1768,7 +1768,8 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
     import identical
     import members
     import leftout
-    problems, gone, new = leftout.of(files, base, tip) if executed and not away else [], [], []
+    import unused
+    problems, gone, new = leftout.of(files, base, tip) + unused.of(files, base, tip) if executed and not away else [], [], []
     base = guard.git("rev-parse", base).strip()
     whole = [f for f in files if f.endswith((".cpp", ".h"))]
     every_text = functools.lru_cache(None)(lambda: {f: (show(base, f), clean(splits.text_of(f, tip))) for f in whole} if 1 < len(whole) < 20 else {})
