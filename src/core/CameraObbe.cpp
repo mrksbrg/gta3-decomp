@@ -325,6 +325,28 @@ WatchChaseFromPoliceWheel(CCamera *camera)
 	return false;
 }
 
+static bool
+WatchPlayerPassing(CCamera *camera, CVector &camPos, float height, float maxDist)
+{
+	CVector fwd;
+
+	PutCamAboveGround(camPos, height);
+	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
+		return false;
+
+	fwd = FindPlayerCoors() - camPos;
+	fwd.z = 0.0f;
+	// too far and driving away from cam
+	if(IsDrivingAway(fwd, maxDist))
+		return false;
+	// too close
+	if(fwd.Magnitude() < 1.6f)
+		return true;
+
+	WatchPlayerFrom(camera, camPos);
+	return true;
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -349,41 +371,13 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(IsPlayerInBoat())
 			return false;
 
-		PutCamAboveGround(camPos, 1.5f);
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
-			return false;
-
-		fwd = FindPlayerCoors() - camPos;
-		fwd.z = 0.0f;
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 20.0f))
-			return false;
-		// too close
-		if(fwd.Magnitude() < 1.6f)
-			return true;
-
-		WatchPlayerFrom(this, camPos);
-		return true;
+		return WatchPlayerPassing(this, camPos, 1.5f, 20.0f);
 	case OBBE_2:
 		if(IsPlayerInBoat())
 			return false;
 		FindCamPosAheadOfPlayer(camPos, playerSpeed, 16.0f, 2.5f);
 
-		PutCamAboveGround(camPos, 0.5f);
-		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
-			return false;
-
-		fwd = FindPlayerCoors() - camPos;
-		fwd.z = 0.0f;
-		// too far and driving away from cam
-		if(IsDrivingAway(fwd, 19.0f))
-			return false;
-		// too close
-		if(fwd.Magnitude() < 1.6f)
-			return true;
-
-		WatchPlayerFrom(this, camPos);
-		return true;
+		return WatchPlayerPassing(this, camPos, 0.5f, 19.0f);
 	case OBBE_3:
 		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 8.0f);
 
