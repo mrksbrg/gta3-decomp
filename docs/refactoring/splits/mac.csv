@@ -260,3 +260,4 @@ src/control/Script5CollectiveLocate.cpp,src/control/Script5Collective.cpp,96dc3b
 src/control/Script5CollectiveMembers.cpp,src/control/Script5Collective.cpp,96dc3b9b53
 src/skel/casepath.cpp,src/skel/crossplatform.cpp,80d76c9717
 src/audio/AudioQueueReleasing.cpp,src/audio/AudioQueue.cpp,452b18669e
+src/core/ControllerTextCommandKeys.cpp,src/core/ControllerText.cpp,c587737d46
