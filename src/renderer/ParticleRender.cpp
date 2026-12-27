@@ -350,6 +350,15 @@ ShowCurrentFrame(bool canDraw, tParticleSystemData *psystem, RwRaster **frames, 
 	}
 }
 
+#ifdef PC_PARTICLE
+static bool
+IsParticleSmallEnough(bool particleBanned, float w, float h)
+{
+	return (!particleBanned || SCREEN_WIDTH * fParticleScaleLimit >= w)
+		&& SCREEN_HEIGHT * fParticleScaleLimit >= h;
+}
+#endif
+
 static void
 RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
 {
@@ -395,8 +404,7 @@ RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
 			if ( CSprite::CalcScreenCoors(particle->m_vecPosition, &coors, &w, &h, true) )
 			{
 #ifdef PC_PARTICLE
-				if ( (!particleBanned || SCREEN_WIDTH * fParticleScaleLimit >= w)
-										&& SCREEN_HEIGHT * fParticleScaleLimit >= h )
+				if ( IsParticleSmallEnough(particleBanned, w, h) )
 #endif
 				{
 					RenderParticle(i, particle, psystem, coors, w, h);
