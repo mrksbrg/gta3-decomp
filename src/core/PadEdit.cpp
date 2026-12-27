@@ -73,6 +73,13 @@ char *CPad::EditString(char *pStr, int32 nSize)
 }
 
 static void
+TakeKeyIfDown(bool isJustDown, int32 key, int32 *pRsKeys)
+{
+	if ( isJustDown )
+		*pRsKeys = key;
+}
+
+static void
 EditFunctionKeys(int32 *pRsKeys)
 {
 	for ( int32 i = 0; i < 12; i++ )
@@ -113,26 +120,13 @@ EditArrowKeys(int32 *pRsKeys)
 static void
 EditNavigationKeys(int32 *pRsKeys)
 {
-	if ( CPad::GetPad(0)->GetEscapeJustDown() )
-		*pRsKeys = rsESC;
-
-	if ( CPad::GetPad(0)->GetInsertJustDown() )
-		*pRsKeys = rsINS;
-
-	if ( CPad::GetPad(0)->GetDeleteJustDown() )
-		*pRsKeys = rsDEL;
-
-	if ( CPad::GetPad(0)->GetHomeJustDown() )
-		*pRsKeys = rsHOME;
-
-	if ( CPad::GetPad(0)->GetEndJustDown() )
-		*pRsKeys = rsEND;
-
-	if ( CPad::GetPad(0)->GetPageUpJustDown() )
-		*pRsKeys = rsPGUP;
-
-	if ( CPad::GetPad(0)->GetPageDownJustDown() )
-		*pRsKeys = rsPGDN;
+	TakeKeyIfDown(CPad::GetPad(0)->GetEscapeJustDown(), rsESC, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetInsertJustDown(), rsINS, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetDeleteJustDown(), rsDEL, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetHomeJustDown(), rsHOME, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetEndJustDown(), rsEND, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPageUpJustDown(), rsPGUP, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPageDownJustDown(), rsPGDN, pRsKeys);
 
 	EditArrowKeys(pRsKeys);
 }
