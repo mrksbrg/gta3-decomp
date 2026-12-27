@@ -743,4 +743,4 @@ lap2-741,src/weapons/ExplosionAdd.cpp,smell CExplosion::AddExplosion sets up eve
 lap2-742,src/core/StreamingDelete.cpp,smell CStreaming::DeleteRwObjectsBehindCamera and DeleteFarAwayRwObjects hold deep loops over sectors,2026-12-27 04:21,0ed4358a66,6.82,9,2026-12-27 04:26,8e119634ac,7.55,kept
 lap2-743,src/core/StreamingLoad.cpp,smell loading functions hold deep decisions,2026-12-27 04:26,46c2624a96,8.04,4,2026-12-27 04:29,2a02439aa9,8.58,kept
 lap2-744,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 04:54,3cf9185383,2.97,0,2026-12-27 04:56,4948f0be80,2.97,undone
-lap2-745,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 04:57,e8d683448e,2.97,,,,,open
+lap2-745,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 04:57,e8d683448e,2.97,7,2026-12-27 05:08,9d54cb71a3,4.47 4.88,kept
