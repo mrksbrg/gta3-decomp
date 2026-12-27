@@ -129,6 +129,12 @@ CheckShootingInArea(CRunningScript *script, CPed *pPed)
 		CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
 }
 
+static bool
+IsEntityOnScreen(CEntity *pEntity)
+{
+	return TheCamera.IsSphereVisible(pEntity->GetBoundCentre(), pEntity->GetBoundRadius());
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -215,7 +221,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
-		UpdateCompareFlag(TheCamera.IsSphereVisible(pVehicle->GetBoundCentre(), pVehicle->GetBoundRadius()));
+		UpdateCompareFlag(IsEntityOnScreen(pVehicle));
 		return 0;
 	}
 	case COMMAND_IS_CHAR_ON_SCREEN:
@@ -223,7 +229,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		UpdateCompareFlag(TheCamera.IsSphereVisible(pPed->GetBoundCentre(), pPed->GetBoundRadius()));
+		UpdateCompareFlag(IsEntityOnScreen(pPed));
 		return 0;
 	}
 	case COMMAND_IS_OBJECT_ON_SCREEN:
@@ -231,7 +237,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 		script_assert(pObject);
-		UpdateCompareFlag(TheCamera.IsSphereVisible(pObject->GetBoundCentre(), pObject->GetBoundRadius()));
+		UpdateCompareFlag(IsEntityOnScreen(pObject));
 		return 0;
 	}
 	case COMMAND_GOSUB_FILE:
