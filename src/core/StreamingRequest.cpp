@@ -153,14 +153,9 @@ MustBigModelWait(int32 ch, uint32 size)
 static bool
 MustFileWait(int haveBigFile, int havePed, int streamId, uint32 size)
 {
-	if(streamId < STREAM_OFFSET_TXD){
-		if (MustModelWait(haveBigFile, havePed, streamId))
-			return true;
-	}else{
-		if(IsSecondBigFile(haveBigFile, size))
-			return true;
-	}
-	return false;
+	if(streamId < STREAM_OFFSET_TXD)
+		return MustModelWait(haveBigFile, havePed, streamId);
+	return IsSecondBigFile(haveBigFile, size);
 }
 
 static void

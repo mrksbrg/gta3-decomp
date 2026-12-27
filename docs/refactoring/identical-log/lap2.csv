@@ -3581,3 +3581,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs; CEntity::GetClump is new
 2026-12-27,,P,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
 2026-12-27,,S,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp src/core/StreamingRequest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: CCam::Process differs
+2026-12-27,,G,MustFileWait,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs
