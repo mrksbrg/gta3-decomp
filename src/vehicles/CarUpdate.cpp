@@ -208,6 +208,18 @@ SpinRotorAndFly(CAutomobile *car)
 		car->FlyingControl(FLIGHT_MODEL_HELI);
 }
 
+static void
+MoveFireForwardInFirstPerson(CAutomobile *car, CVector &damagePos)
+{
+	if(car == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
+		if(car->m_fHealth < 250.0f && car->GetStatus() != STATUS_WRECKED){
+			if(car->GetModelIndex() == MI_FIRETRUCK)
+				damagePos += CVector(0.0f, 3.0f, -0.2f);
+			else
+				damagePos += CVector(0.0f, 1.2f, -0.8f);
+		}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -636,13 +648,7 @@ CAutomobile::ProcessControl(void)
 	MoveToEngine(this, damagePos);
 
 	// move fire forward if in first person
-	if(this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
-		if(m_fHealth < 250.0f && GetStatus() != STATUS_WRECKED){
-			if(GetModelIndex() == MI_FIRETRUCK)
-				damagePos += CVector(0.0f, 3.0f, -0.2f);
-			else
-				damagePos += CVector(0.0f, 1.2f, -0.8f);
-		}
+	MoveFireForwardInFirstPerson(this, damagePos);
 
 	damagePos = GetMatrix()*damagePos;
 	damagePos.z += 0.15f;
