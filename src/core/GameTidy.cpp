@@ -352,22 +352,6 @@ void CGame::DrasticTidyUpMemory(bool flushDraw)
 #endif
 }
 
-#ifdef USE_CUSTOM_ALLOCATOR
-static void
-FlushDrawing(void)
-{
-#ifdef GTA_PS2
-	for(int i = 0; i < sweMaxFlips+1; i++){
-#else
-	for(int i = 0; i < 5; i++){	// probably more than needed
-#endif
-		RwCameraBeginUpdate(Scene.camera);
-		RwCameraEndUpdate(Scene.camera);
-		RwCameraShowRaster(Scene.camera, nil, 0);
-	}
-}
-#endif
-
 void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -375,7 +359,15 @@ void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 
 	if(moveTextures){
 		if(flushDraw){
-			FlushDrawing();
+#ifdef GTA_PS2
+			for(int i = 0; i < sweMaxFlips+1; i++){
+#else
+			for(int i = 0; i < 5; i++){	// probably more than needed
+#endif
+				RwCameraBeginUpdate(Scene.camera);
+				RwCameraEndUpdate(Scene.camera);
+				RwCameraShowRaster(Scene.camera, nil, 0);
+			}
 		}
 		int fontSlot = CTxdStore::FindTxdSlot("fonts");
 
