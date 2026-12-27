@@ -791,6 +791,19 @@ FollowSeekEntity(CCopPed *cop, CPlayerPed *player)
 }
 
 static void
+ArriveAtPlayer(CCopPed *cop, CPlayerPed *player)
+{
+	CVehicle *playerVeh = FindPlayerVehicle();
+	if (!playerVeh && player && player->EnteringCar()) {
+		cop->SetArrestPlayer(player);
+	} else if (1.5f + cop->GetPosition().z <= cop->m_vecSeekPos.z || cop->GetPosition().z - 0.3f >= cop->m_vecSeekPos.z) {
+		cop->SetMoveState(PEDMOVE_STILL);
+	} else if (playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0) {
+		cop->SetCarJack(playerVeh);
+	}
+}
+
+static void
 FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
 {
 	if (player->m_nPedState == PED_ARRESTED) {
@@ -817,14 +830,7 @@ FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
 			}
 #endif
 		} else if (cop->Seek()) {
-			CVehicle *playerVeh = FindPlayerVehicle();
-			if (!playerVeh && player && player->EnteringCar()) {
-				cop->SetArrestPlayer(player);
-			} else if (1.5f + cop->GetPosition().z <= cop->m_vecSeekPos.z || cop->GetPosition().z - 0.3f >= cop->m_vecSeekPos.z) {
-				cop->SetMoveState(PEDMOVE_STILL);
-			} else if (playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0) {
-				cop->SetCarJack(playerVeh);
-			}
+			ArriveAtPlayer(cop, player);
 		}
 	}
 }
