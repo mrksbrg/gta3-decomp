@@ -2067,6 +2067,17 @@ StartPlayingGame(void)
 	TRACE("gGameState = GS_PLAYING_GAME;");
 }
 
+static void
+ProcessPlayingGame(void)
+{
+	float ms = (float)CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
+	if ( RwInitialised )
+	{
+		if (!CMenuManager::m_PrefsFrameLimiter || (1000.0f / (float)RsGlobal.maxFPS) < ms)
+			RsEventHandler(rsIDLE, (void *)TRUE);
+	}
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2379,12 +2390,7 @@ main(int argc, char *argv[])
 					
 					case GS_PLAYING_GAME:
 					{
-						float ms = (float)CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
-						if ( RwInitialised )
-						{
-							if (!CMenuManager::m_PrefsFrameLimiter || (1000.0f / (float)RsGlobal.maxFPS) < ms)
-								RsEventHandler(rsIDLE, (void *)TRUE);
-						}
+						ProcessPlayingGame();
 						break;
 					}
 				}
