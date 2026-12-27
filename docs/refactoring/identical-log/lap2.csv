@@ -3495,3 +3495,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CGarage::UpdateHideOutGarage,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,D,CGarage::UpdatePaintShop,src/control/GaragesPlayer.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GaragesPlayer.cpp: CGarage::UpdateBombShop differs; CGarage::UpdatePaintShop differs; LowerShopDoor is new
 2026-12-27,,D,CGarage::UpdatePaintShop,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CGarage::UpdatePaintShop,src/control/GaragesPlayer.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/GaragesPlayer.cpp: CGarage::UpdatePaintShop differs; CGarage::UpdatePaintShop is gone; CallOffChaseAround is gone

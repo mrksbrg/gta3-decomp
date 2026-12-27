@@ -201,6 +201,15 @@ IsOnlyPlayersCarInside(CGarage *garage)
 	return garage->IsStaticPlayerCarEntirelyInside() && !garage->IsAnyOtherCarTouchingGarage(FindPlayerVehicle());
 }
 
+static void
+KeepChaseAway(CGarage *garage)
+{
+	if (FindPlayerVehicle()) {
+		if (garage->CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
+			CallOffChaseAround(garage);
+	}
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -208,10 +217,7 @@ void CGarage::UpdatePaintShop()
 		if (IsOnlyPlayersCarInside(this)) {
 			TakeCarForRespray(this);
 		}
-		if (FindPlayerVehicle()) {
-			if (CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
-				CallOffChaseAround(this);
-		}
+		KeepChaseAway(this);
 		break;
 	case GS_CLOSING:
 		LowerShopDoor(this);
