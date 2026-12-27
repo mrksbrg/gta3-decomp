@@ -736,3 +736,4 @@ lap2-734,src/vehicles/Plane.cpp,"smell CPlane::ProcessControl explodes, moves an
 lap2-735,src/core/CameraTransition.cpp,smell CCamera::StartTransition and the two functions it uses for peds and cars are long and deep,2026-12-27 03:53,0989125630,6.85,10,2026-12-27 03:57,374a85da84,8.12,kept
 lap2-736,src/peds/PedFightStrike.cpp,"smell CPed::FightStrike finds the ped, hits it and shows it in one function",2026-12-27 03:58,edcd0687b6,7.88,1,2026-12-27 04:00,dbb0167208,7.89,kept
 lap2-737,src/control/Script4PedsAndCars.cpp,smell commands for peds and cars repeat how they find a car and hold deep decisions,2026-12-27 04:01,eb585a263e,7.79,4,2026-12-27 04:05,1f5f091b75,9.68,kept
+lap2-738,src/control/Script3Places.cpp,smell commands for places repeat the same lines,2026-12-27 04:05,8e672beeb1,9.09,,,,,open
