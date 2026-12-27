@@ -735,3 +735,4 @@ lap2-733,src/vehicles/Heli.cpp,smell CHeli::ProcessControl and FindTarget are lo
 lap2-734,src/vehicles/Plane.cpp,"smell CPlane::ProcessControl explodes, moves and draws two kinds of planes in one function",2026-12-27 03:46,f49aeb29da,7.14,7,2026-12-27 03:52,8636f77a60,9.68,kept
 lap2-735,src/core/CameraTransition.cpp,smell CCamera::StartTransition and the two functions it uses for peds and cars are long and deep,2026-12-27 03:53,0989125630,6.85,10,2026-12-27 03:57,374a85da84,8.12,kept
 lap2-736,src/peds/PedFightStrike.cpp,"smell CPed::FightStrike finds the ped, hits it and shows it in one function",2026-12-27 03:58,edcd0687b6,7.88,1,2026-12-27 04:00,dbb0167208,7.89,kept
+lap2-737,src/control/Script4PedsAndCars.cpp,smell commands for peds and cars repeat how they find a car and hold deep decisions,2026-12-27 04:01,eb585a263e,7.79,,,,,open
