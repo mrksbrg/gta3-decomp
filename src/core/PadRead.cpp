@@ -211,6 +211,28 @@ FinishLockRequest(CPad *controller, int16 pad, int16 nextPhase)
 }
 #endif
 
+#ifdef GTA_PS2
+static void
+AlignMotors(CPad *controller, int16 pad)
+{
+	int i;
+
+	if (scePadInfoAct(pad, 0, -1, 0)==0)
+	{
+		controller->Phase = 99;
+	}
+
+	act_align[0] = 0; // Offset 0 for motor0
+	act_align[1] = 1; // Offset 1 for motor1
+	for(i = 2; i < 6; i++)
+		act_align[i] = 0xff;
+
+	// Asynchronous function
+	if (scePadSetActAlign(pad, 0, act_align))
+		controller->Phase++;
+}
+#endif
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -301,19 +323,7 @@ void CPad::Update(int16 pad)
 
 		// DualShock 2 Controller
 	case 80: // Set motors
-		if (scePadInfoAct(pad, 0, -1, 0)==0)
-		{
-			Phase = 99;
-		}
-
-		act_align[0] = 0; // Offset 0 for motor0
-		act_align[1] = 1; // Offset 1 for motor1
-		for(i = 2; i < 6; i++)
-			act_align[i] = 0xff;
-
-		// Asynchronous function
-		if (scePadSetActAlign(pad, 0, act_align))
-			Phase++;
+		AlignMotors(this, pad);
 		break;
 
 
