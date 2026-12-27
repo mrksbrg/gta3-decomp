@@ -148,6 +148,12 @@ ShowBrakeAndReversingLights(CAutomobile *car, CVehicleModelInfo *mi)
 	}
 }
 
+static bool
+IsFarFromCamera(CAutomobile *car)
+{
+	return Abs(TheCamera.GetPosition().x - car->GetPosition().x) + Abs(TheCamera.GetPosition().y - car->GetPosition().y) > 100.0f;
+}
+
 static void
 SwitchLightsOnOrOff(CAutomobile *car)
 {
@@ -156,7 +162,7 @@ SwitchLightsOnOrOff(CAutomobile *car)
 		if(car->GetStatus() == STATUS_ABANDONED){
 			// Turn off lights on abandoned vehicles only when we they're far away
 			if(car->bLightsOn &&
-			   Abs(TheCamera.GetPosition().x - car->GetPosition().x) + Abs(TheCamera.GetPosition().y - car->GetPosition().y) > 100.0f)
+			   IsFarFromCamera(car))
 				car->bLightsOn = false;
 		}else
 			car->bLightsOn = shouldLightsBeOn;
