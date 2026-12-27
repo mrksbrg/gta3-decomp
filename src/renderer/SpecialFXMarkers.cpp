@@ -304,24 +304,24 @@ AnimateMarker(C3dMarker *pMarker, const CMarkerMotion &motion, CVector &pos, uin
 }
 
 C3dMarker *
-C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
+C3dMarkers::PlaceMarker(const CMarkerName &name, CVector &pos, float size, const CMarkerLook &look)
 {
 	C3dMarker *pMarker;
 
 	float dist = Sqrt((pos.x - FindPlayerCentreOfWorld(0).x) * (pos.x - FindPlayerCentreOfWorld(0).x) + (pos.y - FindPlayerCentreOfWorld(0).y) * (pos.y - FindPlayerCentreOfWorld(0).y));
 
-	if (type != MARKERTYPE_ARROW && type != MARKERTYPE_CYLINDER) return nil;
+	if (name.type != MARKERTYPE_ARROW && name.type != MARKERTYPE_CYLINDER) return nil;
 
-	FindOrTakeFreeMarker(pMarker, identifier);
+	FindOrTakeFreeMarker(pMarker, name.identifier);
 
-	TakeReplaceableArrow(pMarker, type, dist);
+	TakeReplaceableArrow(pMarker, name.type, dist);
 
 	if (pMarker == nil) return pMarker;
 
 	pMarker->m_fCameraRange = dist;
-	if (IsMarkerOf(pMarker, identifier, type)) {
-		SetMarkerSizeAndAlpha(pMarker, type, { dist, size }, a);
-		AnimateMarker(pMarker, { pulseFraction, type }, pos, a);
+	if (IsMarkerOf(pMarker, name.identifier, name.type)) {
+		SetMarkerSizeAndAlpha(pMarker, name.type, { dist, size }, look.a);
+		AnimateMarker(pMarker, { look.pulseFraction, name.type }, pos, look.a);
 		pMarker->m_bIsUsed = true;
 		return pMarker;
 	}
@@ -329,17 +329,17 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 	if (pMarker->m_nIdentifier != 0)
 		pMarker->DeleteMarkerObject();
 
-	pMarker->AddMarker(identifier, type, size, { r, g, b, a, pulsePeriod, pulseFraction, rotateRate });
-	if (StandsOnGround(type)) {
+	pMarker->AddMarker(name.identifier, name.type, size, { look.r, look.g, look.b, look.a, look.pulsePeriod, look.pulseFraction, look.rotateRate });
+	if (StandsOnGround(name.type)) {
 		PutOnGround(pos, size);
 	}
 	pMarker->m_Matrix.SetTranslate(pos.x, pos.y, pos.z);
-	if (type == MARKERTYPE_2) {
+	if (name.type == MARKERTYPE_2) {
 		pMarker->m_Matrix.RotateX(PI);
 		pMarker->m_Matrix.GetPosition() = pos;
 	}
 	pMarker->m_Matrix.UpdateRW();
-	SetMarkerSizeAndAlpha(pMarker, type, { dist, size }, a);
+	SetMarkerSizeAndAlpha(pMarker, name.type, { dist, size }, look.a);
 	pMarker->m_bIsUsed = true;
 	return pMarker;
 }
@@ -347,9 +347,9 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 void
 C3dMarkers::PlaceMarkerSet(uint32 id, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
-	PlaceMarker(id, type, pos, size, r, g, b, a, pulsePeriod, pulseFraction, 1);
-	PlaceMarker(id, type, pos, size * 0.93f, r, g, b, a, pulsePeriod, pulseFraction, 2);
-	PlaceMarker(id, type, pos, size * 0.86f, r, g, b, a, pulsePeriod, pulseFraction, -1);
+	PlaceMarker(CMarkerName(id, type), pos, size, { r, g, b, a, pulsePeriod, pulseFraction, 1 });
+	PlaceMarker(CMarkerName(id, type), pos, size * 0.93f, { r, g, b, a, pulsePeriod, pulseFraction, 2 });
+	PlaceMarker(CMarkerName(id, type), pos, size * 0.86f, { r, g, b, a, pulsePeriod, pulseFraction, -1 });
 }
 
 void

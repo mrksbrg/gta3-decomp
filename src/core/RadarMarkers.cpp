@@ -27,7 +27,7 @@ PlaceCarMarker(int i)
 	if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 		CVector pos = entity->GetPosition();
 		pos.z += 1.2f * CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.max.z + 2.5f;
-		C3dMarkers::PlaceMarker(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 2.5f, 0, 128, 255, 255, 1024, 0.2f, 5);
+		C3dMarkers::PlaceMarker(CMarkerName(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW), pos, 2.5f, { 0, 128, 255, 255, 1024, 0.2f, 5 });
 	}
 }
 
@@ -42,7 +42,7 @@ PlacePedMarker(int i)
 	if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 		CVector pos = entity->GetPosition();
 		pos.z += 3.0f;
-		C3dMarkers::PlaceMarker(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 1.5f, 0, 128, 255, 255, 1024, 0.2f, 5);
+		C3dMarkers::PlaceMarker(CMarkerName(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW), pos, 1.5f, { 0, 128, 255, 255, 1024, 0.2f, 5 });
 	}
 }
 
@@ -53,7 +53,7 @@ PlaceObjectMarker(int i)
 	if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
 		CVector pos = entity->GetPosition();
 		pos.z += CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.max.z + 1.0f + 1.0f;
-		C3dMarkers::PlaceMarker(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 1.0f, 0, 128, 255, 255, 1024, 0.2f, 5);
+		C3dMarkers::PlaceMarker(CMarkerName(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW), pos, 1.0f, { 0, 128, 255, 255, 1024, 0.2f, 5 });
 	}
 }
 
