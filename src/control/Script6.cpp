@@ -369,6 +369,17 @@ int8 CRunningScript::IsPlayerSittingInCar()
 	return 0;
 }
 
+int8 CRunningScript::IsCharSittingInCar()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
+	script_assert(pVehicle);
+	UpdateCompareFlag(pPed->GetPedState() == PED_DRIVING && pPed->m_pMyVehicle == pVehicle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -810,15 +821,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CHAR_SITTING_IN_CAR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-		script_assert(pVehicle);
-		UpdateCompareFlag(pPed->GetPedState() == PED_DRIVING && pPed->m_pMyVehicle == pVehicle);
-		return 0;
-	}
+		return IsCharSittingInCar();
 	case COMMAND_IS_CHAR_SITTING_IN_ANY_CAR:
 	{
 		CollectParameters(&m_nIp, 1);
