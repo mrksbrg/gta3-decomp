@@ -296,6 +296,35 @@ WatchChaseBehindPoliceCar(CCamera *camera)
 	return false;
 }
 
+static bool
+WatchChaseFromPoliceWheel(CCamera *camera)
+{
+	CVehicle *veh;
+	CVector target;
+	int i;
+
+	i = CPools::GetVehiclePool()->GetSize();
+	while(--i >= 0){
+		veh = CPools::GetVehiclePool()->GetSlot(i);
+		if(veh && IsOtherPoliceCar(veh)){
+			float dx = veh->GetPosition().x - FindPlayerCoors().x;
+			float dy = veh->GetPosition().y - FindPlayerCoors().y;
+			float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
+			if(dist < 30.0f){
+				if(IsBehindPlayerSameWay(veh, dx, dy)){
+					target = Multiply3x3(veh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
+					target += veh->GetPosition();
+					if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
+						return false;
+					camera->TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -303,7 +332,6 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 	CVector target, camPos, playerSpeed, fwd;
 	float ground;
 	bool foundGround;
-	int i;
 
 	if(obbeMode < 0)
 		return true;
@@ -396,26 +424,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 			return false;
 		if(IsPlayerInBoat())
 			return false;
-		i = CPools::GetVehiclePool()->GetSize();
-		while(--i >= 0){
-			veh = CPools::GetVehiclePool()->GetSlot(i);
-			if(veh && IsOtherPoliceCar(veh)){
-				float dx = veh->GetPosition().x - FindPlayerCoors().x;
-				float dy = veh->GetPosition().y - FindPlayerCoors().y;
-				float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
-				if(dist < 30.0f){
-					if(IsBehindPlayerSameWay(veh, dx, dy)){
-						target = Multiply3x3(veh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
-						target += veh->GetPosition();
-						if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
-							return false;
-						TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
-						return true;
-					}
-				}
-			}
-		}
-		return false;
+		return WatchChaseFromPoliceWheel(this);
 
 	case OBBE_9:
 		FindCamPosAheadOfWalker(camPos, 15.0f, 0.0f);
