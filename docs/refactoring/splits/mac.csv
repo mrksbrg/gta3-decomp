@@ -244,3 +244,5 @@ src/peds/PedObjectiveTarget.cpp,src/peds/PedSetEntityObjective.cpp,080ed2777a
 src/peds/PedObjectiveTarget.h,src/peds/PedSetEntityObjective.cpp,080ed2777a
 src/core/ControllerReleaseButton.cpp,src/core/ControllerMenuButtons.cpp,c3afe5501e
 src/core/ControllerReleaseButton.h,src/core/ControllerMenuButtons.cpp,c3afe5501e
+src/core/CamHeightObstacles.cpp,src/core/CamHeight.cpp,f995ee1bdc
+src/core/CamHeightObstacles.h,src/core/CamHeight.cpp,f995ee1bdc
