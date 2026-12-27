@@ -178,6 +178,17 @@ CheckCharDamagedByWeapon(CRunningScript *script)
 	script->UpdateCompareFlag(pPed && pPed->m_lastWepDam == ScriptParams[1]);
 }
 
+static void
+RegisterMissionPassed(CRunningScript *script)
+{
+	char name[KEY_LENGTH_IN_SCRIPT];
+	strncpy(name, (const char*)&CTheScripts::ScriptSpace[script->m_nIp], KEY_LENGTH_IN_SCRIPT);
+	script->m_nIp += KEY_LENGTH_IN_SCRIPT;
+	strncpy(CStats::LastMissionPassedName, name, KEY_LENGTH_IN_SCRIPT);
+	++CStats::MissionsPassed;
+	CStats::CheckPointReachedSuccessfully();
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -783,12 +794,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	case COMMAND_REGISTER_MISSION_PASSED:
 	{
-		char name[KEY_LENGTH_IN_SCRIPT];
-		strncpy(name, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		strncpy(CStats::LastMissionPassedName, name, KEY_LENGTH_IN_SCRIPT);
-		++CStats::MissionsPassed;
-		CStats::CheckPointReachedSuccessfully();
+		RegisterMissionPassed(this);
 		return 0;
 	}
 	case COMMAND_SET_CHAR_RUNNING:
