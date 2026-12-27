@@ -520,6 +520,8 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 
 Start the game, change the resolution, window and full screen, and leave it with Alt+Tab and come back.
 
+`glfw.cpp` is not part of the Windows build. It compiles and links on macOS (full build of 4e47a6ee2, Release, macosx-arm64-librw_gl3_glfw-oal), but nobody has played with it: play these on a Mac.
+
 - risk 35: `WinMain`, `InitialiseGameOnce` in `glfw.cpp`, 1b8087f4c3, compared only by eye
 - risk 35: `WinMain`, `StartPlayingGame` in `glfw.cpp`, 81371fc787, compared only by eye
 - risk 35: `WinMain`, `ProcessGameState` in `glfw.cpp`, 905209fdbc, compared only by eye

@@ -186,7 +186,7 @@ def main():
     p.add_argument("--identical", action="store_true", help="also compare the compiled code of a ready function")
     p.add_argument("--series", help="the open series this step belongs to; the score is judged when it closes")
     p.add_argument("--read-by-eye", default="", help="one line: why old and new do the same, where no tool can follow the step (unproven.py)")
-    p.add_argument("--trial", action="append", default=[], choices=trial.KINDS[:3], help="the relaxed rule that this step needs, while the trial is open (trial.py)")
+    p.add_argument("--trial", action="append", default=[], choices=trial.KINDS[:3], help="the relaxed rule that this step needs, in a lane for which they hold (trial.py)")
     p.add_argument("--note", default="", help="one sentence for the commit body")
     a = p.parse_args()
     t0 = time.time()
