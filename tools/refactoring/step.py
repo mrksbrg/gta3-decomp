@@ -70,6 +70,7 @@ import drawn  # noqa: E402
 import everyswitch  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
+import leftout  # noqa: E402
 import machine  # noqa: E402
 import members  # noqa: E402
 import order  # noqa: E402
@@ -497,7 +498,11 @@ def main():
             return 1
 
     if loose:
-        no, why, unclear = unproven.judge(files, recipe=a.recipe)
+        away = leftout.of(files) if identical.PENDING in evidence else []
+        if away:
+            say("left out", "WARNING: only if a Windows computer finds the same machine code may this step stay, also with the #ifs the other way. "
+                            "If it doesn't, the round undoes it: %s" % "; ".join(away[:3]))
+        no, why, unclear = unproven.judge(files, recipe=a.recipe, later=bool(away))
         if no:
             say("proof", "FAIL: no kind of evidence, and it may not go without one either")
             print("\n".join("  " + x for x in no[:10]))

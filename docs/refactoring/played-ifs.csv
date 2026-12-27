@@ -1,0 +1,573 @@
+file,condition,played
+,!defined AUDIO_OAL && !defined AUDIO_MSS,0
+,!defined FINAL || defined DEBUGMENU,1
+,!defined FIX_BUGS && !defined FIX_BUGS_64,0
+,!defined FIX_BUGS && (defined RADIO_SCROLL_TO_PREV_STATION || defined RADIO_OFF_TEXT),0
+,!defined FIX_BUGS && GTA_VERSION >= GTA3_PC_10,0
+,!defined FIX_BUGS && defined EXTERNAL_3D_SOUND,0
+,!defined FORCE_PC_SCALING && !defined NO_SWITCHABLE_SCALING,1
+,!defined GAMEPAD_MENU && defined BUTTON_ICONS,0
+,!defined GTA_PS2 || defined FIX_BUGS,1
+,!defined GTA_PS2_STUFF && defined RWLIBS,0
+,!defined PS2_HUD && defined GTA_PC,1
+,!defined PS2_HUD || defined FIX_BUGS,1
+,!defined PSAPI_VERSION || (PSAPI_VERSION > 1),1
+,!defined RW_D3D9 && defined LIBRW,0
+,!defined RW_GL3,1
+,!defined RW_GL3 && defined _WIN32,1
+,!defined THIS_IS_STUPID && !defined FIX_GARAGE_SIZE && defined COMPATIBLE_SAVES,1
+,!defined VC_PED_PORTS && !defined FIX_BUGS,0
+,!defined _WIN32,0
+,!defined _WIN32 && !defined __SWITCH__,0
+,!defined _WIN32 || defined __LP64__ || defined _WIN64,1
+,!defined _WIN32 || defined __MINGW32__,0
+,!defined rwLIBRARYCURRENTVERSION || rwLIBRARYCURRENTVERSION > 0x310,1
+,(!(defined RANDOMSPLASH) && GTA_VERSION < GTA3_PC_11),0
+,(!defined GTA_PS2_STUFF && defined RWLIBS) || defined __MWERKS__,0
+,(!defined RSASSERT),0
+,(!defined RSREGSETBREAKALLOC),1
+,(!defined RsSprintf),0
+,(!defined _PLATFORM_WIN_H),1
+,(defined GTA_PS2 || defined FIX_BUGS),1
+,(defined GTA_PS2 || defined GTA_XBOX),0
+,(defined WITHD3D && !defined LIBRW),0
+,(defined _MSC_VER),1
+,DIRECTSOUND_VERSION >= 0x0800,0
+,GTA_VERSION < GTA3_PC_10,0
+,GTA_VERSION < GTA3_PC_11,0
+,GTA_VERSION < GTA3_PC_11 && !defined FIX_BUGS,0
+,GTA_VERSION < GTA3_PC_11 && !defined VC_PED_PORTS,0
+,GTA_VERSION < GTA3_PC_STEAM && !defined NO_CDCHECK,0
+,GTA_VERSION < GTA3_PS2_160,0
+,GTA_VERSION <= GTA3_PS2_160,0
+,GTA_VERSION > GTA3_PS1_160,1
+,GTA_VERSION > GTA3_PS2_160,1
+,GTA_VERSION >= GTA3_PC_10,1
+,GTA_VERSION >= GTA3_PC_11,1
+,GTA_VERSION >= GTA3_PC_11 && defined DRAW_MENU_VERSION_TEXT,0
+,GTA_VERSION >= GTA3_PC_11 || defined FIX_BUGS,1
+,GTA_VERSION >= GTA3_PC_11 || defined NO_CDCHECK,1
+,GTA_VERSION >= GTA3_PS2_160,1
+,SCRIPT_LOG_FILE_LEVEL == 0,1
+,SCRIPT_LOG_FILE_LEVEL == 1,0
+,SCRIPT_LOG_FILE_LEVEL == 1 || SCRIPT_LOG_FILE_LEVEL == 2,0
+,SCRIPT_LOG_FILE_LEVEL == 2,0
+,THIS_IS_COMPATIBLE_WITH_GTA3_RW31,0
+,_MSC_VER >= 1920 && _MSC_VER < 1929,0
+,defined ALDEVICELIST_H,0
+,defined ALLCARSHELI_CHEAT,1
+,defined ALT_DODO_CHEAT,1
+,defined ANIMATE_PED_COL_MODEL,1
+,defined ANIM_COMPRESSION,0
+,defined ANISOTROPIC_FILTERING,1
+,defined APSTUDIO_INVOKED,0
+,defined APSTUDIO_READONLY_SYMBOLS,0
+,defined ASCII_STRCMP,1
+,defined ASPECT_RATIO_SCALE,1
+,defined ATTACH_RELEASING_SOUNDS_TO_ENTITIES,1
+,defined AUDIO_CACHE,1
+,defined AUDIO_MSS,0
+,defined AUDIO_MSS && !defined PS2_AUDIO_CHANNELS,0
+,defined AUDIO_OAL,1
+,defined AUDIO_OAL && !defined EXTERNAL_3D_SOUND,0
+,defined AUDIO_OAL_USE_MPG123,1
+,defined AUDIO_OAL_USE_OPUS,0
+,defined AUDIO_OAL_USE_SNDFILE,0
+,defined AUDIO_OPUS,0
+,defined AUDIO_REFLECTIONS,1
+,defined AUDIO_REFLECTIONS && GTA_VERSION < GTA3_PC_10,0
+,defined BETA_SLIDING_TEXT,0
+,defined BIG_IMG,1
+,defined BIND_VEHICLE_FIREWEAPON,1
+,defined BUTTON_ICONS,1
+,defined CAMERA_PICKUP,1
+,defined CANCELLABLE_CAR_ENTER,1
+,defined CAR_AIRBREAK,0
+,defined CHATTYSPLASH,1
+,defined CHECK_STRUCT_SIZES,0
+,defined CIRCLE_BACK_BUTTON,0
+,defined CLOCK_MONOTONIC_FAST,0
+,defined CLOCK_MONOTONIC_RAW,0
+,defined CMAKE_NO_AUTOLINK,0
+,defined COMPATIBLE_SAVES,1
+,defined COMPRESSED_COL_VECTORS,0
+,defined CUSTOM_FRONTEND_OPTIONS,1
+,defined CUTSCENE_BORDERS_SWITCH,1
+,defined DEBUG,0
+,defined DEBUGMENU,1
+,defined DEFAULT_NATIVE_RESOLUTION,1
+,defined DEFINE_GUID,0
+,defined DETECT_JOYSTICK_MENU,1
+,defined DETECT_JOYSTICK_MENU && defined XINPUT,1
+,defined DETECT_PAD_INPUT_SWITCH,1
+,defined DIRECTSOUND_VERSION,0
+,defined DISABLE_LOADING_SCREEN,1
+,defined DISABLE_VSYNC_ON_TEXTURE_CONVERSION,1
+,defined DONT_FIX_REPLAY_BUGS,0
+,defined DRAW_GAME_VERSION_TEXT,1
+,defined DRAW_MENU_VERSION_TEXT,0
+,defined EAXUTIL_INCLUDED,0
+,defined EAX_H_INCLUDED,0
+,defined EVENTS_H,0
+,defined EXPLODING_AIRTRAIN,1
+,defined EXTENDED_COLOURFILTER,1
+,defined EXTENDED_OFFSCREEN_DESPAWN_RANGE,1
+,defined EXTENDED_PIPELINES,1
+,defined EXTERNAL_3D_SOUND,1
+,defined EXTERNAL_3D_SOUND && defined FIX_BUGS,1
+,defined EXTRA_MODEL_FLAGS,0
+,defined FALSE,1
+,defined FILES_HOST,0
+,defined FINAL,0
+,defined FIX_BUGS,1
+,defined FIX_BUGS && !defined PC_PARTICLE,1
+,defined FIX_BUGS && !defined PS2_LIKE_MENU,1
+,defined FIX_BUGS && !defined SQUEEZE_PERFORMANCE,1
+,defined FIX_BUGS && defined EXTERNAL_3D_SOUND,1
+,defined FIX_BUGS && defined GTA_PC,1
+,defined FIX_BUGS && defined MISSION_REPLAY,1
+,defined FIX_BUGS || defined FIX_BUGS_64,1
+,defined FIX_BUGS || defined GTA_PS2,1
+,defined FIX_BUGS || defined LIBRW,1
+,defined FIX_BUGS || defined PS2_LIKE_MENU,1
+,defined FIX_BUGS_64,1
+,defined FIX_GARAGE_SIZE,0
+,defined FIX_ICECREAM,0
+,defined FIX_INCOMPATIBLE_SAVES,1
+,defined FIX_PATHFIND_BUG,0
+,defined FIX_RADAR,1
+,defined FIX_REPLAY_BUGS,0
+,defined FIX_SIGNIFICANT_BUGS,0
+,defined FIX_SIGNIFICANT_BUGS || defined PEDS_REPORT_CRIMES_ON_PHONE,0
+,defined FIX_SPRITES,1
+,defined FLUSHABLE_STREAMING,0
+,defined FORCE_PC_SCALING,0
+,defined FRAMETIME,0
+,defined FREE_CAM,1
+,defined GAMEPAD_MENU,1
+,defined GAMEPAD_MENU && !defined GTA_HANDHELD,1
+,defined GET_KEYBOARD_INPUT_FROM_X11,0
+,defined GLFW_GAMEPAD_BUTTON_A,0
+,defined GLFW_GAMEPAD_BUTTON_B,0
+,defined GLFW_GAMEPAD_BUTTON_X,0
+,defined GLFW_GAMEPAD_BUTTON_Y,0
+,defined GRAPHICS_MENU_OPTIONS,1
+,defined GTA_HANDHELD,0
+,defined GTA_PAL,0
+,defined GTA_PC,1
+,defined GTA_PC && !defined RW_GL3 && defined FIX_BUGS,1
+,defined GTA_PC && defined GTA_PS2_STUFF,1
+,defined GTA_PC_CONTROLS,1
+,defined GTA_PS2,0
+,defined GTA_PS2 && defined EXTERNAL_3D_SOUND,0
+,defined GTA_PS2_STUFF,1
+,defined GTA_REPLAY,1
+,defined GTA_SCENE_EDIT,1
+,defined GTA_SCRIPT_COLLECTIVE,0
+,defined GTA_TRAIN,0
+,defined GTA_XBOX,0
+,defined GUID_DEFINED,0
+,defined HARDCODED_MODEL_FLAGS,0
+,defined HUD_ENHANCEMENTS,1
+,defined IGNORE_MOUSE_KEYBOARD,0
+,defined IMPROVED_CAMERA,1
+,defined IMPROVED_VIDEOMODE,1
+,defined IMPROVED_VIDEOMODE && !defined GTA_HANDHELD,1
+,defined INITGUID,0
+,defined INVERT_LOOK_FOR_PAD,1
+,defined JUICY_OAL,0
+,defined KANGAROO_CHEAT,1
+,defined LIBRW,1
+,defined LIBRW_SDL2,0
+,defined LOAD_INI_SETTINGS,1
+,defined MASTER,0
+,defined MAX_PATH,0
+,defined MENU_MAP,1
+,defined MINI_CASE_SENSITIVE,0
+,defined MINI_INI_H_,0
+,defined MISSION_REPLAY,1
+,defined MISSION_REPLAY && defined SIMPLIER_MISSIONS,0
+,defined MISSION_SWITCHER,1
+,defined MONEY_MESSAGES,0
+,defined MORE_LANGUAGES,1
+,defined MULTISAMPLING,1
+,defined MULTITHREADED_AUDIO,1
+,defined MoveMemory,0
+,defined NASTY_GAME,1
+,defined NEW_RENDERER,1
+,defined NEW_WALK_AROUND_ALGORITHM,0
+,defined NO_CDCHECK,1
+,defined NO_ISLAND_LOADING,1
+,defined NO_MOVIES,1
+,defined NO_SWITCHABLE_SCALING,0
+,defined ONE_THREAD_PER_CHANNEL,0
+,defined OPUS_AUDIO_PATHS,0
+,defined OPUS_SFX,0
+,defined PATH_MAX,0
+,defined PAUSE_RADIO_IN_FRONTEND,1
+,defined PC_MENU,1
+,defined PC_PARTICLE,0
+,defined PC_PARTICLE || defined PS2_ALTERNATIVE_CARSPLASH,0
+,defined PC_PLAYER_CONTROLS,1
+,defined PEDS_REPORT_CRIMES_ON_PHONE,0
+,defined PED_CAR_DENSITY_SLIDERS,1
+,defined PED_SKIN,1
+,defined PLATFORM_H,0
+,defined PROPER_SCALING,1
+,defined PROPER_SCALING || defined PS2_HUD,1
+,defined PS2,0
+,defined PS2_ALPHA_TEST,1
+,defined PS2_ALTERNATIVE_CARSPLASH,0
+,defined PS2_AUDIO_CHANNELS,1
+,defined PS2_AUDIO_PATHS,1
+,defined PS2_CAM_TRANSITION,0
+,defined PS2_HUD,0
+,defined PS2_HUD && !defined FIX_BUGS,0
+,defined PS2_HUD || defined FIX_BUGS,1
+,defined PS2_LIKE_MENU,0
+,defined PS2_MATFX,1
+,defined PS2_MENU,0
+,defined PS2_MENU_USEALLPAGEICONS,0
+,defined PS2_SAVE_DIALOG,0
+,defined PSAPI_VERSION,0
+,defined PSP2,0
+,defined RADIO_OFF_TEXT,1
+,defined RADIO_SCROLL_TO_PREV_STATION,1
+,defined RANDOMSPLASH,0
+,defined RED_DELETE_BACKGROUND,0
+,defined REGISTER_START_BUTTON,1
+,defined REPLAY_HARNESS,1
+,defined REPLAY_HARNESS && (!defined FIX_BUGS || !defined _WIN32 || defined LIBRW && !defined RW_D3D9 || !defined AUDIO_OAL),0
+,defined RSASSERT,1
+,defined RSREGSETBREAKALLOC,0
+,defined RWCORE_H,1
+,defined RWHALFPIXEL,1
+,defined RWLIBS,0
+,defined RW_D3D9,1
+,defined RW_D3D9 || defined RWLIBS,1
+,defined RW_D3D9 || defined RWLIBS || defined __MWERKS__,1
+,defined RW_GL3,0
+,defined RW_GL3 && !defined LIBRW_SDL2,0
+,defined RW_GL3 && defined IMPROVED_VIDEOMODE,0
+,defined RW_GL_USE_VAOS,0
+,defined RW_OPENGL,0
+,defined RsSprintf,1
+,defined SCREEN_DROPLETS,1
+,defined SCROLLABLE_PAGES,0
+,defined SCROLLABLE_STATS_PAGE,1
+,defined SIMPLIER_MISSIONS,0
+,defined SKELETON_H,1
+,defined SKYFS_H,0
+,defined SQUEEZE_PERFORMANCE,0
+,defined TEST_REAL_MOUSE,0
+,defined THIS_IS_COMPATIBLE_WITH_GTA3_RW31,0
+,defined THIS_IS_STUPID,0
+,defined TIDY_UP_PBP,0
+,defined TIMEBARS,1
+,defined TRIANGLE_BACK_BUTTON,1
+,defined TRIANGULAR_BLIPS,1
+,defined TRUE,1
+,defined UNDER_CE,0
+,defined USE_ADVANCED_SCRIPT_DEBUG_OUTPUT,0
+,defined USE_BASIC_SCRIPT_DEBUG_OUTPUT,1
+,defined USE_BETA_REPLAY_MODE,0
+,defined USE_CUSTOM_ALLOCATOR,0
+,defined USE_D3D9,1
+,defined USE_DEBUG_SCRIPT_LOADER,1
+,defined USE_MEASUREMENTS_IN_METERS,1
+,defined USE_MY_DOCUMENTS,0
+,defined USE_MY_DOCUMENTS && defined _WIN32,0
+,defined USE_OUR_VERSIONING,1
+,defined USE_PRECISE_MEASUREMENT_CONVERTION,1
+,defined USE_PS2_RAND,1
+,defined USE_TEXTURE_POOL,0
+,defined USE_TIME_SCALE_FOR_AUDIO,1
+,defined USE_TXD_CDIMAGE,1
+,defined USE_UNNAMED_SEM,0
+,defined VALIDATE_SAVE_SIZE,1
+,defined VANILLA_DEFINES,0
+,defined VC_PED_PORTS,0
+,defined VC_PED_PORTS || defined FIX_BUGS,1
+,defined VC_RAIN_NERF,0
+,defined VU_COLLISION,0
+,defined WITHD3D,0
+,defined WITHDINPUT,0
+,defined WITHWINDOWS,0
+,defined XBOX_SUBTITLES,0
+,defined XINPUT,1
+,defined XINPUT || (defined RW_GL3 && !defined LIBRW_SDL2 && !defined GTA_HANDHELD),1
+,defined XINPUT || defined GTA_HANDHELD,1
+,defined _DEBUG,0
+,defined _DEBUG || defined DEBUG,0
+,defined _INC_WINDOWS,0
+,defined _MSC_VER,1
+,defined _MSC_VER && !defined CMAKE_NO_AUTOLINK,1
+,defined _MSC_VER || defined __MWERKS__,1
+,defined _PLATFORM_WIN_H,0
+,defined _WIN32,1
+,defined _WIN32 && !defined __MINGW32__,1
+,defined _WIN32 && defined WITHWINDOWS && !defined _INC_WINDOWS,0
+,defined _WIN64,1
+,defined __APPLE__,0
+,defined __DINPUT_INCLUDED__,0
+,defined __FreeBSD__,0
+,defined __GNUC__,0
+,defined __GTA_2DEFFECT_H__,0
+,defined __GTA_ACCIDENT_H__,0
+,defined __GTA_ANIMATIONID_H__,0
+,defined __GTA_ANIMBLENDASSOCGROUP_H__,0
+,defined __GTA_ANIMBLENDASSOCIATION_H__,0
+,defined __GTA_ANIMBLENDCLUMPDATA_H__,0
+,defined __GTA_ANIMBLENDHIERARCHY_H__,0
+,defined __GTA_ANIMBLENDLIST_H__,0
+,defined __GTA_ANIMBLENDNODE_H__,0
+,defined __GTA_ANIMBLENDSEQUENCE_H__,0
+,defined __GTA_ANIMMANAGER_H__,0
+,defined __GTA_ANIMVIEWER_H__,0
+,defined __GTA_ANTENNAS_H__,0
+,defined __GTA_AUDIOCOLLISION_H__,0
+,defined __GTA_AUDIOMANAGER_H__,0
+,defined __GTA_AUDIOSAMPLES_H__,0
+,defined __GTA_AUDIOSCRIPTOBJECT_H__,0
+,defined __GTA_AUDIO_ENUMS_H__,0
+,defined __GTA_AUTOMOBILE_H__,0
+,defined __GTA_AUTOPILOT_H__,0
+,defined __GTA_BASEMODELINFO_H__,0
+,defined __GTA_BIKE_H__,0
+,defined __GTA_BOAT_H__,0
+,defined __GTA_BONES_H__,0
+,defined __GTA_BRIDGE_H__,0
+,defined __GTA_BUILDING_H__,0
+,defined __GTA_BULLETINFO_H__,0
+,defined __GTA_CAMERA_H__,0
+,defined __GTA_CARAI_H__,0
+,defined __GTA_CARCTRL_H__,0
+,defined __GTA_CARGEN_H__,0
+,defined __GTA_CDSTREAM_H__,0
+,defined __GTA_CHANNEL_H__,0
+,defined __GTA_CIVILIANPED_H__,0
+,defined __GTA_CLOCK_H__,0
+,defined __GTA_CLOUDS_H__,0
+,defined __GTA_CLUMPMODELINFO_H__,0
+,defined __GTA_COLBOX_H__,0
+,defined __GTA_COLLINE_H__,0
+,defined __GTA_COLLISION_H__,0
+,defined __GTA_COLMODEL_H__,0
+,defined __GTA_COLPOINT_H__,0
+,defined __GTA_COLSPHERE_H__,0
+,defined __GTA_COLTRIANGLE_H__,0
+,defined __GTA_COMMON_H__,1
+,defined __GTA_COMPRESSEDVECTOR_H__,0
+,defined __GTA_CONFIG_H__,1
+,defined __GTA_CONSOLE_H__,0
+,defined __GTA_CONTROLLERCONFIG_H__,0
+,defined __GTA_COPPED_H__,0
+,defined __GTA_CORONAS_H__,0
+,defined __GTA_CRANES_H__,0
+,defined __GTA_CREDITS_H__,0
+,defined __GTA_CRIME_H__,0
+,defined __GTA_CURVES_H__,0
+,defined __GTA_CUSTOMPIPES_H__,0
+,defined __GTA_CUTSCENEHEAD_H__,0
+,defined __GTA_CUTSCENEMGR_H__,0
+,defined __GTA_CUTSCENEOBJECT_H__,0
+,defined __GTA_DAMAGEMANAGER_H__,0
+,defined __GTA_DARKEL_H__,0
+,defined __GTA_DATE_H__,0
+,defined __GTA_DEBUGMENU_H__,0
+,defined __GTA_DEBUG_H__,0
+,defined __GTA_DIRECTORY_H__,0
+,defined __GTA_DMAUDIO_H__,0
+,defined __GTA_DMA_H__,0
+,defined __GTA_DOOR_H__,0
+,defined __GTA_DRAW_H__,1
+,defined __GTA_DUMMYOBJECT_H__,0
+,defined __GTA_DUMMYPED_H__,0
+,defined __GTA_DUMMY_H__,0
+,defined __GTA_EMERGENCYPED_H__,0
+,defined __GTA_ENTITY_H__,0
+,defined __GTA_EVENTLIST_H__,0
+,defined __GTA_EXPLOSION_H__,0
+,defined __GTA_FILELOADER_H__,0
+,defined __GTA_FILEMGR_H__,0
+,defined __GTA_FIRE_H__,0
+,defined __GTA_FLOATER_H__,0
+,defined __GTA_FLUFF_H__,0
+,defined __GTA_FONT_H__,0
+,defined __GTA_FRONTENDCONTROLS_H__,0
+,defined __GTA_FRONTENDOPTION_H__,0
+,defined __GTA_FRONTEND_H__,0
+,defined __GTA_FRONTEND_PS2_H__,0
+,defined __GTA_GAMELOGIC_H__,0
+,defined __GTA_GAME_H__,0
+,defined __GTA_GANGS_H__,0
+,defined __GTA_GARAGES_H__,0
+,defined __GTA_GENERAL_H__,0
+,defined __GTA_GENERICGAMESTORAGE_H__,0
+,defined __GTA_GLASS_H__,0
+,defined __GTA_HANDLINGMGR_H__,0
+,defined __GTA_HELI_H__,0
+,defined __GTA_HUD_H__,0
+,defined __GTA_INIFILE_H__,0
+,defined __GTA_INSTANCE_H__,0
+,defined __GTA_LIGHTS_H__,0
+,defined __GTA_LINES_H__,0
+,defined __GTA_LISTS_H__,0
+,defined __GTA_MAIN_H__,0
+,defined __GTA_MATHS_H__,1
+,defined __GTA_MATRIX_H__,1
+,defined __GTA_MBLUR_H__,0
+,defined __GTA_MEMORYCARD_H__,0
+,defined __GTA_MEMORYHEAP_H__,0
+,defined __GTA_MEMORYMGR_H__,0
+,defined __GTA_MESSAGES_H__,0
+,defined __GTA_MLOMODELINFO_H__,0
+,defined __GTA_MODELINDICES_H__,0
+,defined __GTA_MODELINFO_H__,0
+,defined __GTA_MUSICMANAGER_H__,0
+,defined __GTA_NAMEGRID_H__,0
+,defined __GTA_NODENAME_H__,0
+,defined __GTA_OAL_UTILS_H__,0
+,defined __GTA_OBJECTDATA_H__,0
+,defined __GTA_OBJECT_H__,0
+,defined __GTA_OBRSTR_H__,0
+,defined __GTA_ONSCREENTIMER_H__,0
+,defined __GTA_PAD_H__,0
+,defined __GTA_PAGER_H__,0
+,defined __GTA_PARTICLEMGR_H__,0
+,defined __GTA_PARTICLEOBJECT_H__,0
+,defined __GTA_PARTICLETYPE_H__,0
+,defined __GTA_PARTICLE_H__,0
+,defined __GTA_PATHFIND_H__,0
+,defined __GTA_PCSAVE_H__,0
+,defined __GTA_PEDIK_H__,0
+,defined __GTA_PEDMODELINFO_H__,0
+,defined __GTA_PEDPLACEMENT_H__,0
+,defined __GTA_PEDROUTES_H__,0
+,defined __GTA_PEDTYPE_H__,0
+,defined __GTA_PED_H__,0
+,defined __GTA_PHONES_H__,0
+,defined __GTA_PHYSICAL_H__,0
+,defined __GTA_PICKUPS_H__,0
+,defined __GTA_PLACEABLE_H__,0
+,defined __GTA_PLANE_H__,0
+,defined __GTA_PLAYERINFO_H__,0
+,defined __GTA_PLAYERPED_H__,0
+,defined __GTA_PLAYERSKIN_H__,0
+,defined __GTA_POINTLIGHTS_H__,0
+,defined __GTA_POLRADIO_H__,0
+,defined __GTA_POOLS_H__,0
+,defined __GTA_POPULATION_H__,0
+,defined __GTA_POSTFX_H__,0
+,defined __GTA_POWERPOINTS_H__,0
+,defined __GTA_PROFILE_H__,0
+,defined __GTA_PROJECTILEINFO_H__,0
+,defined __GTA_PROJECTILE_H__,0
+,defined __GTA_QUATERNION_H__,0
+,defined __GTA_RADAR_H__,0
+,defined __GTA_RANGE2D_H__,0
+,defined __GTA_RANGE3D_H__,0
+,defined __GTA_RECORD_H__,0
+,defined __GTA_RECT_H__,1
+,defined __GTA_REFERENCES_H__,0
+,defined __GTA_REMOTE_H__,0
+,defined __GTA_RENDERER_H__,0
+,defined __GTA_REPLAY_H__,0
+,defined __GTA_RESTART_H__,0
+,defined __GTA_ROADBLOCKS_H__,0
+,defined __GTA_RPANIMBLEND_H__,0
+,defined __GTA_RPANISOT_H__,0
+,defined __GTA_RPHANIM_H__,1
+,defined __GTA_RPMATFX_H__,0
+,defined __GTA_RPSKIN_H__,1
+,defined __GTA_RPWORLD_H__,1
+,defined __GTA_RTBMP_H__,0
+,defined __GTA_RTCHARSE_H__,0
+,defined __GTA_RTPNG_H__,0
+,defined __GTA_RTQUAT_H__,1
+,defined __GTA_RUBBISH_H__,0
+,defined __GTA_RWCORE_H__,1
+,defined __GTA_RWHELPER_H__,0
+,defined __GTA_RWPLCORE_H__,1
+,defined __GTA_SAMPMAN_H__,0
+,defined __GTA_SAVEBUF_H__,0
+,defined __GTA_SCENEEDIT_H__,0
+,defined __GTA_SCREENDROPLETS_H__,0
+,defined __GTA_SCRIPTCOMMANDS_H__,0
+,defined __GTA_SCRIPT_H__,0
+,defined __GTA_SHADOWS_H__,0
+,defined __GTA_SHOTINFO_H__,0
+,defined __GTA_SIMPLEMODELINFO_H__,0
+,defined __GTA_SKIDMARKS_H__,0
+,defined __GTA_SOLID_H__,0
+,defined __GTA_SOUNDLIST_H__,0
+,defined __GTA_SPECIALFX_H__,0
+,defined __GTA_SPRITE2D_H__,0
+,defined __GTA_SPRITE_H__,0
+,defined __GTA_STATS_H__,0
+,defined __GTA_STREAMING_H__,0
+,defined __GTA_STREAM_H__,0
+,defined __GTA_SURFACETABLE_H__,0
+,defined __GTA_TEMPCOLMODELS_H__,0
+,defined __GTA_TEMPLATES_H__,0
+,defined __GTA_TEXLIST_H__,0
+,defined __GTA_TEXTUREPOOLS_H__,0
+,defined __GTA_TEXT_H__,0
+,defined __GTA_TIMEBARS_H__,0
+,defined __GTA_TIMECYCLE_H__,0
+,defined __GTA_TIMEMODELINFO_H__,0
+,defined __GTA_TIMER_H__,0
+,defined __GTA_TIMESTEP_H__,0
+,defined __GTA_TRAFFICLIGHTS_H__,0
+,defined __GTA_TRAIN_H__,0
+,defined __GTA_TRANSMISSION_H__,0
+,defined __GTA_TREADABLE_H__,0
+,defined __GTA_TXDSTORE_H__,0
+,defined __GTA_USER_H__,0
+,defined __GTA_VECTOR2D_H__,1
+,defined __GTA_VECTOR_H__,1
+,defined __GTA_VEHICLEMODELINFO_H__,0
+,defined __GTA_VEHICLE_H__,0
+,defined __GTA_VISIBILITYPLUGINS_H__,0
+,defined __GTA_VUCOLLISION_H__,0
+,defined __GTA_VUVECTOR_H__,0
+,defined __GTA_WANTED_H__,0
+,defined __GTA_WATERCANNON_H__,0
+,defined __GTA_WATERLEVEL_H__,0
+,defined __GTA_WEAPONEFFECTS_H__,0
+,defined __GTA_WEAPONINFO_H__,0
+,defined __GTA_WEAPONTYPE_H__,0
+,defined __GTA_WEAPON_H__,0
+,defined __GTA_WORLD_H__,0
+,defined __GTA_XTRACOMPSMODELINFO_H__,0
+,defined __GTA_ZONES_H__,0
+,defined __LP64__,0
+,defined __LP64__ || defined _WIN64,1
+,defined __MINGW32__,0
+,defined __MWERKS__,0
+,defined __MWERKS__ || defined GTA_PS2,0
+,defined __SWITCH__,0
+,defined __SWITCH__ || defined PSP2,0
+,defined __cplusplus,1
+,defined __linux__,0
+,defined nil,1
+,defined rwLIBRARYCURRENTVERSION,0
+src/control/CarCtrlPath.cpp,defined FIX_PATHFIND_BUG,1
+src/control/Replay.cpp,defined FIX_REPLAY_BUGS,1
+src/control/ReplayPeds.cpp,defined FIX_REPLAY_BUGS,1
+src/control/ReplayPlayback.cpp,defined FIX_REPLAY_BUGS,1
+src/core/ControllerConfig.cpp,defined __DINPUT_INCLUDED__,1
+src/core/Frontend.cpp,defined SCROLLABLE_PAGES,1
+src/core/FrontendBackground.cpp,defined RED_DELETE_BACKGROUND,1
+src/core/FrontendButtons.cpp,defined SCROLLABLE_PAGES,1
+src/core/FrontendButtons.cpp,defined TIDY_UP_PBP,1
+src/core/FrontendList.cpp,defined SCROLLABLE_PAGES,1
+src/core/FrontendList.cpp,defined TIDY_UP_PBP,1
+src/core/FrontendProcess.cpp,defined SCROLLABLE_PAGES,1
+src/core/Radar.cpp,defined GTA_PS2_STUFF,0
+src/core/RadarBlips.cpp,defined GTA_PS2_STUFF,0
+src/core/RadarCoords.cpp,defined GTA_PS2_STUFF,0
+src/core/RadarMap.cpp,defined GTA_PS2_STUFF,0
+src/core/RadarMarkers.cpp,defined GTA_PS2_STUFF,0
+src/core/RadarSprites.cpp,defined GTA_PS2_STUFF,0
+src/core/timebars.cpp,defined FRAMETIME,1

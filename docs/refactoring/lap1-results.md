@@ -1,5 +1,7 @@
 # Results of the checks of lane lap1
 
+**Take the tools from campaign/win-01 again** (2026-12-27 08:10): a step that changes a line which the played build leaves out by an `#if`, or takes it into another function, needs equal machine code now. `step.py` refuses it otherwise. Leave the steps in `left-out-waits.csv` as they are; the owner decides about them.
+
 ## Rounds, newest first
 
 - 2026-12-27 07:20 LENT, take `backlog.csv` from campaign/win-01 before you go on: more open files of this lane are lane mac's for now, with everything split off from them (`owner` in `backlog.csv`). If you have changed one of them in a branch that is not in master, leave that change out; master's version stays.

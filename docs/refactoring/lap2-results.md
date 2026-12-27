@@ -1,5 +1,7 @@
 # Results of the checks of lane lap2
 
+**Take the tools from campaign/win-01 again** (2026-12-27 08:10): a step that changes a line which the played build leaves out by an `#if`, or takes it into another function, needs equal machine code now. `step.py` refuses it otherwise. Leave the steps in `left-out-waits.csv` as they are; the owner decides about them.
+
 **RELAXED RULE, IN FORCE** since campaign/win-01 7012b2087 (2026-12-26): a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is right. PLAYBOOK, *Not proven*.
 
 - **How:** take `tools/`, `docs/refactoring/` and the driver from campaign/win-01 at that commit or newer, as files. Use `step.py` as before. It tries all other evidence first; if there is none it writes a line `Not-proven: ...` into the commit. Where it asks for it, read old and new beside each other and give the reason with `--read-by-eye "..."`.
