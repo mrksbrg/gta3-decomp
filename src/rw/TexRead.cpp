@@ -367,6 +367,17 @@ IsWindowsNT(void)
 	return _dwOperatingSystemVersion == OS_WINNT || _dwOperatingSystemVersion == OS_WIN2000 || _dwOperatingSystemVersion == OS_WINXP;
 }
 
+static void
+ReportMissingTxdImage(uint8 *buf, CDirectory *pDir)
+{
+	// original code does otherwise and it leaks
+	delete []buf;
+	delete pDir;
+
+	if (IsWindowsNT())
+		DealWithTxdWriteError(0, TXDSTORESIZE, "CVT_CRT");
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -382,12 +393,7 @@ CreateTxdImageForVideoCard()
 
 	RwStream *img = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMWRITE, "models\\txd.img");
 	if (img == nil) {
-		// original code does otherwise and it leaks
-		delete []buf;
-		delete pDir;
-
-		if (IsWindowsNT())
-			DealWithTxdWriteError(0, TXDSTORESIZE, "CVT_CRT");
+		ReportMissingTxdImage(buf, pDir);
 
 		return false;
 	}
