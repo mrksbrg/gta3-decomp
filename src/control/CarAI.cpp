@@ -388,6 +388,22 @@ BlockCarFromFarAway(CVehicle *pVehicle)
 	}
 }
 
+static void
+BlockCarNearby(CVehicle *pVehicle)
+{
+	if (pVehicle->AutoPilot.m_pTargetCar){
+		if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() > CCarAI::FindSwitchDistanceFar(pVehicle) &&
+		  !pVehicle->AutoPilot.m_bIgnorePathfinding){
+			pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKCAR_FARAWAY;
+			pVehicle->m_bSirenOrAlarm = false;
+			pVehicle->m_nCarHornTimer = 0;
+			CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+		}
+	}else{
+		pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -448,17 +464,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			BlockCarFromFarAway(pVehicle);
 			break;
 		case MISSION_BLOCKCAR_CLOSE:
-			if (pVehicle->AutoPilot.m_pTargetCar){
-				if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() > FindSwitchDistanceFar(pVehicle) &&
-				  !pVehicle->AutoPilot.m_bIgnorePathfinding){
-					pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKCAR_FARAWAY;
-					pVehicle->m_bSirenOrAlarm = false;
-					pVehicle->m_nCarHornTimer = 0;
-					CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-				}
-			}else{
-				pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-			}
+			BlockCarNearby(pVehicle);
 			break;
 		default:
 			if (pVehicle->bIsLawEnforcer && FindPlayerPed()->m_pWanted->GetWantedLevel() > 0 && !CCullZones::NoPolice()){
