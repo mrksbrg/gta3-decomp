@@ -339,6 +339,17 @@ int8 CRunningScript::SetCharAnimSpeed()
 	return 0;
 }
 
+int8 CRunningScript::StoreCarCharIsInNoSave()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CVehicle* pVehicle = pPed->bInVehicle ? pPed->m_pMyVehicle : nil;
+	ScriptParams[0] = CPools::GetVehiclePool()->GetIndex(pVehicle);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -695,15 +706,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	case COMMAND_SET_EVERYONE_IGNORE_PLAYER:
 		return SetEveryoneIgnorePlayer();
 	case COMMAND_STORE_CAR_CHAR_IS_IN_NO_SAVE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CVehicle* pVehicle = pPed->bInVehicle ? pPed->m_pMyVehicle : nil;
-		ScriptParams[0] = CPools::GetVehiclePool()->GetIndex(pVehicle);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return StoreCarCharIsInNoSave();
 	case COMMAND_STORE_CAR_PLAYER_IS_IN_NO_SAVE:
 	{
 		CollectParameters(&m_nIp, 1);
