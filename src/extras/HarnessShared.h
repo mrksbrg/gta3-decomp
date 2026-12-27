@@ -252,7 +252,9 @@ extern bool gWantState;
 extern int32 gFieldsFrom;
 extern int32 gFieldsTo;
 extern char gStartDir[260];
+extern char gScenario[256];
 extern int32 gScenarioFrame;
+extern int8 gIslands;
 extern FILE *gTrace;
 extern int32 gFrame;
 int32 EntityRef(CEntity *e);
@@ -520,6 +522,7 @@ void UpdatePill(void);
 void UpdateBoxes(void);
 void FillWorld(int32 round);
 void NextSave(void);
+void ApplyScenario(void);
 #ifdef _WIN32
 LONG WINAPI HarnessCrashFilter(EXCEPTION_POINTERS *info);
 #endif
