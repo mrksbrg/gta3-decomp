@@ -59,6 +59,24 @@ IsPlayerKeptSafe(void)
 	return CGame::playingIntro || CTheScripts::DelayMakingPlayerUnsafeThisTime;
 }
 
+static void
+TurnPedToCoord(CPed *pPed)
+{
+	CVehicle* pVehicle;
+	CVector pos;
+	if (pPed->bInVehicle)
+		pVehicle = pPed->m_pMyVehicle;
+	else
+		pVehicle = nil;
+	if (pVehicle)
+		pos = pVehicle->GetPosition();
+	else
+		pos = pPed->GetPosition();
+	float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]);
+	heading += HALFPI;
+	TurnPedIfOnFoot(pPed, pVehicle, heading);
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -260,19 +278,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 4);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		CVehicle* pVehicle;
-		CVector pos;
-		if (pPed->bInVehicle)
-			pVehicle = pPed->m_pMyVehicle;
-		else
-			pVehicle = nil;
-		if (pVehicle)
-			pos = pVehicle->GetPosition();
-		else
-			pos = pPed->GetPosition();
-		float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]);
-		heading += HALFPI;
-		TurnPedIfOnFoot(pPed, pVehicle, heading);
+		TurnPedToCoord(pPed);
 		return 0;
 	}
 	case COMMAND_TURN_PLAYER_TO_FACE_COORD:
@@ -280,19 +286,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 4);
 		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
 		script_assert(pPed);
-		CVehicle* pVehicle;
-		CVector pos;
-		if (pPed->bInVehicle)
-			pVehicle = pPed->m_pMyVehicle;
-		else
-			pVehicle = nil;
-		if (pVehicle)
-			pos = pVehicle->GetPosition();
-		else
-			pos = pPed->GetPosition();
-		float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]);
-		heading += HALFPI;
-		TurnPedIfOnFoot(pPed, pVehicle, heading);
+		TurnPedToCoord(pPed);
 		return 0;
 	}
 	case COMMAND_STORE_WANTED_LEVEL:
