@@ -142,6 +142,16 @@ ProcessHornWithSiren(CAutomobile *car)
 		car->m_nCarHornTimer = 0;
 }
 
+static void
+ToggleIceCreamJingle(CAutomobile *car)
+{
+	if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory] &&
+	   !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE]){
+		car->m_bSirenOrAlarm = !car->m_bSirenOrAlarm;
+		printf("m_bSirenOrAlarm toggled to %d\n", car->m_bSirenOrAlarm);
+	}
+}
+
 void
 ProcessHorn(CAutomobile *car)
 {
@@ -149,11 +159,7 @@ ProcessHorn(CAutomobile *car)
 		car->ReduceHornCounter();
 	}else{
 		if(car->GetModelIndex() == MI_MRWHOOP){
-			if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory] &&
-			   !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE]){
-				car->m_bSirenOrAlarm = !car->m_bSirenOrAlarm;
-				printf("m_bSirenOrAlarm toggled to %d\n", car->m_bSirenOrAlarm);
-			}
+			ToggleIceCreamJingle(car);
 		}else if(car->UsesSiren(car->GetModelIndex())){
 			ProcessHornWithSiren(car);
 		}else if(car->GetModelIndex() != MI_YARDIE && !CVehicle::bCheat3){
