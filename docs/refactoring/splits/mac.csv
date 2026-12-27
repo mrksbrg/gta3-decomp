@@ -234,3 +234,5 @@ src/control/Script2SelectWeapon.cpp,src/control/Script2Commands400.cpp,c97f4df41
 src/control/Script2SelectWeapon.h,src/control/Script2Commands400.cpp,c97f4df41a
 src/audio/AudioLogicMissionUpdate.cpp,src/audio/AudioLogicMissionPlay.cpp,eb311b0c53
 src/audio/AudioLogicMissionUpdate.h,src/audio/AudioLogicMissionPlay.cpp,eb311b0c53
+src/audio/AudioLogicPedOneShot.cpp,src/audio/AudioLogicPed.cpp,d3d1e1ef08
+src/audio/AudioLogicPedOneShot.h,src/audio/AudioLogicPed.cpp,d3d1e1ef08
