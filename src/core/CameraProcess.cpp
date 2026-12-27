@@ -95,6 +95,15 @@ UpdateTargets(CCamera *camera)
 		camera->Cams[(camera->ActiveCam+1)%2].CamTargetEntity = camera->pTargetEntity;
 }
 
+static float
+FindBetaOfDirection(const CVector &dir)
+{
+	if(dir.x == 0.0f && dir.y == 0.0f)
+		return 0.0f;
+	else
+		return CGeneral::GetATanOfXY(dir.x, dir.y);
+}
+
 void
 CCamera::Process(void)
 {
@@ -135,18 +144,12 @@ CCamera::Process(void)
 
 	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 
-	if(Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f)
-		oldBeta = 0.0f;
-	else
-		oldBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+	oldBeta = FindBetaOfDirection(Cams[ActiveCam].Front);
 
 	Cams[ActiveCam].Process();
 	Cams[ActiveCam].ProcessSpecialHeightRoutines();
 
-	if(Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f)
-		newBeta = 0.0f;
-	else
-		newBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+	newBeta = FindBetaOfDirection(Cams[ActiveCam].Front);
 
 
 	// Stop transition when it's done
