@@ -187,6 +187,16 @@ IsTargetBroughtBack(CGarage *garage, float distance)
 		) < SQR(distance);
 }
 
+static void
+CloseKeepingGarage(CGarage *garage)
+{
+	LowerDoor(garage);
+	if (garage->m_fDoorPos == 0.0f) {
+		FinishKeepingCar(garage);
+	}
+	garage->UpdateDoorsHeight();
+}
+
 void CGarage::UpdateGarageThatKeepsCar()
 {
 	switch (m_eGarageState) {
@@ -194,11 +204,7 @@ void CGarage::UpdateGarageThatKeepsCar()
 		CloseRoundKeptCar(this);
 		break;
 	case GS_CLOSING:
-		LowerDoor(this);
-		if (m_fDoorPos == 0.0f) {
-			FinishKeepingCar(this);
-		}
-		UpdateDoorsHeight();
+		CloseKeepingGarage(this);
 		break;
 	case GS_FULLYCLOSED:
 		if (IsTargetBroughtBack(this, DISTANCE_TO_ACTIVATE_KEEPCAR_GARAGE))
