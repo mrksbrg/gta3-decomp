@@ -140,6 +140,26 @@ def check(cc, base, tip, strict=True):
     raise identical.Refused(" | ".join(why))
 
 
+NAMED = "src/core/common.h"  # its assert() and TRACE() print the name of the function they stand in
+
+
+def without_names(cc, base, tip, recipe=""):
+    """A sentence, or identical.Refused: the same code if assert() does not print the name of its function, before the step and
+    after it. A helper that takes an assert along changes that text and nothing else. With the helper put back for the
+    recipes that may rest on it."""
+    files = guard.git("diff", "--name-only", "--no-renames", base, tip, "--", "src").split()
+    if NAMED in files:
+        raise identical.Refused("the step changes %s itself" % NAMED)
+    pair = [commit_with(c, {NAMED: text_of(c, NAMED).replace("__FUNCTION__", '"name"')}) for c in (base, tip)]
+    said = "without the function's name in the text of an assert, not the played build: "
+    try:
+        return said + identical.check(cc, files, *pair)
+    except identical.Refused as e:
+        if recipe not in tuple("CEP") or "not the same code" not in str(e) or recipe != "C" and problems(files, base, tip, recipe):
+            raise  # with the helper put back the same questions are asked as in check()
+    return said + check(cc, *pair)
+
+
 def of_working_tree(files):
     """A commit like HEAD with these files as they are now."""
     import splits

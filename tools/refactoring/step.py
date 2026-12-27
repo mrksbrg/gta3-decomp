@@ -84,6 +84,7 @@ import settings  # noqa: E402
 import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import unplayed  # noqa: E402
 import unproven  # noqa: E402
 import wrapped  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
@@ -238,6 +239,10 @@ def main():
             say("dead", "FAIL: %s" % e)
             return 1
         say("dead", "ok, only never-compiled lines of %s, approved %s" % (block.function, block.approved))
+    left = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
+    if left:
+        say("played", "FAIL: %s %s. Only a compiler that has this code can prove the step; then its commit says \"%s\" (unplayed.py)" % (", ".join(left[:3]), unplayed.SAID, unplayed.TRAILER))
+        return 1
 
     found, together = [], ""  # the second: what shared.py says of a helper that is shared
     if a.recipe == shared.RECIPE:

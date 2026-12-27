@@ -59,6 +59,7 @@ import series  # noqa: E402
 import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import unplayed  # noqa: E402
 import unproven  # noqa: E402
 import wrapped  # noqa: E402
 
@@ -617,7 +618,14 @@ def check_texts(lane, commits):
     before = known(lane)
     bad = [(c, before[c]) for c in commits if c in before and not before[c].startswith("passed") and "reverted" not in before[c]]
     commits = [c for c in commits if c not in before]
-    same = [c for c in commits if identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
+    # code that the played build leaves out: this compiler makes nothing of it, before the step and after it
+    for c in list(commits):
+        why = unplayed.refused(c, identical.message(c))
+        if why:
+            bad.append((c, why))
+            commits.remove(c)
+    elsewhere = [c for c in commits if unplayed.rests_on_it(identical.message(c))]  # what else they change is compared here
+    same = [c for c in commits if c in elsewhere or identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
         proofs = other_proofs(list(differ))
@@ -633,7 +641,9 @@ def check_texts(lane, commits):
                 del differ[c]
         for c in same:
             if c not in differ and c not in known(lane):
-                note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
+                if c in elsewhere:
+                    print("  %s: not played here, the compiler of its lane has compared it: %s" % (c[:10], ", ".join(unplayed.of_commit(c)[:3])))
+                note(lane, c, one_line(c).split(" ", 1)[1], "not played here: identical code with the compiler of the Mac build" if c in elsewhere else "identical code", "passed")
         bad += list(differ.items())
     # the lane may have used an older version of the tools: again with this one
     by_runs = [c for c in commits if c not in same and replayed.rests_on_it(identical.message(c))]
@@ -645,6 +655,11 @@ def check_texts(lane, commits):
         for c in doubtful:
             if c not in differ:
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
+        for c, why in other_proofs(list(differ)).items():  # as good as the evidence that its lane had for it
+            if why:
+                print("  but %s: %s" % (c[:10], why))
+                note(lane, c, one_line(c).split(" ", 1)[1], "not identical, but " + why, "passed, if its replay does")
+                del differ[c]
         bad += [(c, "it is not certain that runs execute all its lines (replayed.py %s), and %s" % (c[:10], why)) for c, why in differ.items()]
     for c in commits:  # a helper inside an #if of its own, whatever the proof of the step: the other settings
         why = "" if c in dict(bad) else wrapped.in_commit(identical.Compiler(), c)
@@ -693,7 +708,7 @@ def check_texts(lane, commits):
 def other_proof(commit):
     """Why a step may stay whose compiled code is another one, or None"""
     return by_lines(commit) or put_back(commit) or (
-        "nothing has to prove it (unproven.py)" if unproven.rests_on_it(identical.message(commit)) and not unproven.refused(commit) else None)
+        "nothing has to prove it (unproven.py)" if unproven.rests_on_it(identical.message(commit)) and not unproven.refused(commit) else None) or both_ways(commit) or without_names(commit)
 
 
 def other_proofs(commits):
@@ -704,13 +719,27 @@ def other_proofs(commits):
         return dict(zip(commits, pool.map(other_proof, commits)))
 
 
-def by_lines(commit):
-    """The evidence "replayed lines" for a commit whose compiled code changed, or None."""
+def both_ways(commit):
+    """A variable that only a warning of this compiler calls unset stops each of the two proofs by itself: the lane that made
+    the step may have a compiler that does not warn. Together they are enough: runs execute every line of the step, and with
+    the helper put back the compiler makes the same code of it. Or None."""
+    message = identical.message(commit)
+    if not replayed.SWITCH or not putback.is_enough(message) or cases.is_one(message) or not by_lines(commit, warned=False):
+        return None
+    try:
+        return by_lines(commit, warned=False) + ", and " + putback.check(identical.Compiler(), commit + "^", commit)
+    except identical.Refused:
+        return None
+
+
+def by_lines(commit, warned=True):
+    """The evidence "replayed lines" for a commit whose compiled code changed, or None. `warned`: a variable that only
+    a warning calls unset counts, too."""
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
     if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit) or dead.is_one(identical.message(commit)):
         return None
     # a step made before the lane had this rule is not measured by it
-    rule = guard.git("cat-file", "-t", commit + ":tools/refactoring/unset.py") is not None
+    rule = guard.git("cat-file", "-t", commit + ":tools/refactoring/unset.py") is not None and warned
     problems, gone, new = replayed.check(files, commit + "^", commit, every_unset=rule)
     if not problems and drawn.problems(files, commit + "^", commit):  # several random calls in one expression
         return None
@@ -727,6 +756,15 @@ def put_back(commit):
         return None
     try:
         return None if drawn.problems(files, commit + "^", commit) else putback.check(identical.Compiler(), commit + "^", commit)
+    except identical.Refused:
+        return None
+
+
+def without_names(commit):
+    """The compiled code is the same but for the name of a function in the text of an assert. Or None."""
+    files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+    try:
+        return None if drawn.problems(files, commit + "^", commit) else putback.without_names(identical.Compiler(), commit + "^", commit, putback.recipe_of(identical.message(commit)))
     except identical.Refused:
         return None
 

@@ -91,10 +91,10 @@ def root(rel, tip=None, rows=None):
     return rel
 
 
-def nearest(rel, known, tip=None):
+def nearest(rel, known, tip=None, rows=None):
     """`rel` or the closest file it was split off from, directly or in steps, that is in `known`;
     so parts of ShadowsStatic.cpp go with it, not with Shadows.cpp. None if there is none."""
-    rows, seen = load(tip), set()
+    rows, seen = load(tip) if rows is None else rows, set()
     while rel not in known and rel in rows and rel not in seen:
         seen.add(rel)
         rel = rows[rel]["original"]

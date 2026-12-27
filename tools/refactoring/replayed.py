@@ -96,7 +96,7 @@ import wrapped  # noqa: E402
 SWITCH = True
 EVIDENCE = "Evidence: replayed lines"  # in the commit message
 OFF = "\x01"
-NEWER = tuple(os.path.join(guard.REPO, "docs", "refactoring", "%s-newer.json.gz" % n) for n in ("covmap", "covregions"))
+NEWER, BEFORE = [tuple(os.path.join(guard.REPO, "docs", "refactoring", "%s-%s.json.gz" % (n, when)) for n in ("covmap", "covregions")) for when in ("newer", "before")]
 KEPT = os.path.join(guard.REPO, "build")  # results that are kept for the next call; the tests have a folder of their own
 FEW = 0.25  # of the planted faults noticed: such a function gets a closer look
 
@@ -1242,33 +1242,44 @@ def coverage():
 
 
 @functools.lru_cache(None)
-def newer():
+def newer(paths=None):
     """(commit, files, regions) of the newer map; the commit is "" if there is none."""
     import gzip
-    if not all(map(os.path.exists, NEWER)):
+    paths = paths or NEWER
+    if not all(map(os.path.exists, paths)):
         return "", {}, {}
-    cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
+    cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in paths]
     if cov["commit"] != regions["commit"]:
-        raise SystemExit("%s and %s belong to different commits" % NEWER)
+        raise SystemExit("%s and %s belong to different commits" % paths)
     return cov["commit"], without(cov["files"], set(cov["otherwise"]), cov.get("drawn", ())), regions["files"]
 
 
+def map_of(start):
+    """(commit, files, regions) of the newer map or of the one before it, whichever was measured at `start`"""
+    one = newer()
+    return one if one[0] == start else newer(BEFORE)
+
+
 @functools.lru_cache(None)
-def newer_otherwise():
+def newer_otherwise(paths=None):
     """The runs that the build of the newer map plays or draws otherwise than the build that is tested. Of
     conditions both are left out: they are few, and this is the careful side."""
     import gzip
-    if not os.path.exists(NEWER[0]):
+    paths = paths or NEWER
+    if not os.path.exists(paths[0]):
         return frozenset()
-    cov = json.load(gzip.open(NEWER[0], "rt", encoding="utf-8"))
+    cov = json.load(gzip.open(paths[0], "rt", encoding="utf-8"))
     return frozenset(cov["otherwise"]) | frozenset(cov.get("drawn", ()))
 
 
 @functools.lru_cache(None)
 def start_of(tip):
-    """The measured version that the lines of `tip` are followed from."""
-    commit = newer()[0]
-    return commit if commit and guard.git("merge-base", "--is-ancestor", commit, tip) is not None else tested.SOURCE
+    """The measured version that the lines of `tip` are followed from. A step that was made before its lane had the
+    newer map starts from the map before that one, as it did in its own lane."""
+    for commit in (newer()[0], newer(BEFORE)[0]) if newer()[0] else ():
+        if commit and guard.git("merge-base", "--is-ancestor", commit, tip) is not None:
+            return commit
+    return tested.SOURCE
 
 
 def measured(rel, start):
@@ -1277,10 +1288,10 @@ def measured(rel, start):
     rows = source.split("\n")
     for f in splits.functions(source):
         rows[f.start - 1:f.end] = [""] * (f.end - f.start + 1)
-    cov, regions = coverage() if start == tested.SOURCE else newer()[1:]
+    cov, regions = coverage() if start == tested.SOURCE else map_of(start)[1:]
     here = {n: n for n in range(1, len(rows) + 1)}
     found = reach.look(rel, source, "\n".join(rows), source, cov.get(rel, {}), regions.get(rel, {}), here)
-    went = {} if start == tested.SOURCE else ways.measured(source, ways.load(start).get(rel, {}), newer_otherwise())
+    went = {} if start == tested.SOURCE else ways.measured(source, ways.load(start).get(rel, {}), newer_otherwise(None if newer()[0] == start else BEFORE))
     return {l.line: Known(frozenset(l.runs), l.why != "not in this build", l.every, went.get(l.line, ())) for l in found}
 
 

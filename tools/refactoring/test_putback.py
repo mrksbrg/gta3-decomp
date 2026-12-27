@@ -76,6 +76,25 @@ class PutBack(unittest.TestCase):
         }
         self.all_refused(wrong)
 
+    def test_an_assert_that_names_its_function(self):
+        """A helper that takes an assert along changes the text that the assert prints, and nothing else."""
+        old = OLD.replace("\tint n = gA;\n", "\tint n = gA;\n\tassert(p != nil);\n", 1)
+        self.assertNotEqual(old, OLD)
+        helper = "static void\nLook(int *p)\n{\n\tassert(p != nil);\n}\n\n"
+        at = [f.start for f in putback.cppscan.functions(old) if "int n = gA;" in f.text][0]
+        rows = old.replace("\tassert(p != nil);\n", "\tLook(p);\n").split("\n")
+        new = "\n".join(rows[:at - 1]) + "\n" + helper + "\n".join(rows[at - 1:])
+
+        def go(text, recipe="C"):
+            a = putback.commit_with("HEAD", {FILE: old})
+            return putback.without_names(compiler(), a, putback.commit_with(a, {FILE: text}), recipe)
+        with self.assertRaisesRegex(identical.Refused, "not the same code"):
+            self.go(new, old)
+        self.assertIn("without the function's name", go(new))
+        for wrong in (new.replace("assert(p != nil)", "assert(p == nil)"), new.replace("\tLook(p);\n", ""), new.replace("p[2] * 5", "p[2] * 6")):
+            with self.assertRaisesRegex(identical.Refused, "not the same code"):
+                go(wrong)
+
     def all_refused(self, wrong, says=""):
         def one(text):
             try:
