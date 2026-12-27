@@ -151,6 +151,18 @@ ChooseModeForWeapon(CCamera *cam, int16 &ReqMode, bool stairs, bool &PlaceForFix
 	}
 }
 
+static void
+StartTransitionOrJumpCut(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
+{
+	if(MaySwitchModeAtOnce(cam, ReqMode, switchByJumpCut)){
+		SwitchToMode(cam, ReqMode, switchByJumpCut);
+	}else if(cam->m_uiTransitionState != 0 && ReqMode != cam->Cams[cam->ActiveCam].Mode){
+		StartTransitionIfAllowed(cam, ReqMode);
+	}else if(HasFixedCameraNewTarget(cam, ReqMode)){
+		StartTransitionToNewTarget(cam, ReqMode);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -278,13 +290,7 @@ CCamera::CamControl(void)
 			ReqMode = CCam::MODE_EDITOR;
 #endif
 
-		if(MaySwitchModeAtOnce(this, ReqMode, switchByJumpCut)){
-			SwitchToMode(this, ReqMode, switchByJumpCut);
-		}else if(m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode){
-			StartTransitionIfAllowed(this, ReqMode);
-		}else if(HasFixedCameraNewTarget(this, ReqMode)){
-			StartTransitionToNewTarget(this, ReqMode);
-		}
+		StartTransitionOrJumpCut(this, ReqMode, switchByJumpCut);
 	}else{
 		// not following player
 		StartTransitionOfScript(this, ReqMode);
