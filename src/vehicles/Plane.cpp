@@ -273,6 +273,15 @@ IsExplosionFrame(int frm, int lastFrame)
 	return frm >= 40 && frm <= lastFrame && frm & 1;
 }
 
+static float
+FindPathPositionAhead(float pathPosition, float ahead, float totalLength)
+{
+	float pathPositionAhead = pathPosition + ahead;
+	if(pathPositionAhead > totalLength)
+		pathPositionAhead -= totalLength;
+	return pathPositionAhead;
+}
+
 static void
 MoveAirtrain(CPlane *plane)
 {
@@ -294,18 +303,14 @@ MoveAirtrain(CPlane *plane)
 	CVector posRear = FindPositionOnPath(path, plane->m_nCurPathNode, nextTrackNode, pathPositionRear);
 
 	// Same for the front
-	float pathPositionFront = pathPositionRear + 60.0f;
-	if(pathPositionFront > TotalLengthOfFlightPath)
-		pathPositionFront -= TotalLengthOfFlightPath;
+	float pathPositionFront = FindPathPositionAhead(pathPositionRear, 60.0f, TotalLengthOfFlightPath);
 	int curPathNodeFront = plane->m_nCurPathNode;
 	int nextPathNodeFront;
 	AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
 	CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
 
 	// And for another point 60 units in front of the plane, used to calculate roll
-	float pathPositionFront2 = pathPositionFront + 60.0f;
-	if(pathPositionFront2 > TotalLengthOfFlightPath)
-		pathPositionFront2 -= TotalLengthOfFlightPath;
+	float pathPositionFront2 = FindPathPositionAhead(pathPositionFront, 60.0f, TotalLengthOfFlightPath);
 	int curPathNodeFront2 = plane->m_nCurPathNode;
 	int nextPathNodeFront2;
 	AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
@@ -389,18 +394,14 @@ MoveCesna(CPlane *plane)
 	CVector posRear = FindPositionOnPath(path, plane->m_nCurPathNode, nextTrackNode, pathPositionRear);
 
 	// Same for the front
-	float pathPositionFront = pathPositionRear + 20.0f;
-	if(pathPositionFront > totalLengthOfFlightPath)
-		pathPositionFront -= totalLengthOfFlightPath;
+	float pathPositionFront = FindPathPositionAhead(pathPositionRear, 20.0f, totalLengthOfFlightPath);
 	int curPathNodeFront = plane->m_nCurPathNode;
 	int nextPathNodeFront;
 	AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
 	CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
 
 	// And for another point 30 units in front of the plane, used to calculate roll
-	float pathPositionFront2 = pathPositionFront + 30.0f;
-	if(pathPositionFront2 > totalLengthOfFlightPath)
-		pathPositionFront2 -= totalLengthOfFlightPath;
+	float pathPositionFront2 = FindPathPositionAhead(pathPositionFront, 30.0f, totalLengthOfFlightPath);
 	int curPathNodeFront2 = plane->m_nCurPathNode;
 	int nextPathNodeFront2;
 	AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
