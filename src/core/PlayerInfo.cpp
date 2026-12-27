@@ -408,6 +408,29 @@ EnterVehicle(CPlayerInfo *info)
 	EnterClosestCar(info, carBelow, lastCloseness, weAreOnBoat);
 }
 
+static void
+GetOutOfVehicle(CPlayerInfo *info, CVehicle *veh)
+{
+	if (!veh->IsBoat() || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
+
+		// This condition will always return true, else block was probably WIP Miami code.
+		if (veh->m_vehType != VEHICLE_TYPE_BIKE || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
+			LeaveCar(info->m_pPed, veh);
+		} else {
+			CVector sth = GetOutBesideCar(info, veh);
+			CAnimManager::BlendAnimation(info->m_pPed->GetClump(), info->m_pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
+			CAnimManager::BlendAnimation(info->m_pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_FALL_LAND, 100.0f);
+			info->m_pPed->SetPosition(sth);
+			info->m_pPed->SetMoveState(PEDMOVE_STILL);
+			info->m_pPed->m_vecMoveSpeed = veh->m_vecMoveSpeed;
+		}
+	} else {
+		// The code in here was under CPed::SetExitBoat in VC, did the same for here.
+		info->m_pPed->SetExitBoat(veh);
+		info->m_pPed->bTryingToReachDryLand = true;
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -432,24 +455,7 @@ CPlayerInfo::Process(void)
 				CEntity *surfaceBelowVeh = m_pPed->m_pMyVehicle->m_pCurGroundEntity;
 				if (IsSurfaceSteady(surfaceBelowVeh)) {
 					CVehicle *veh = m_pPed->m_pMyVehicle;
-					if (!veh->IsBoat() || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
-
-						// This condition will always return true, else block was probably WIP Miami code.
-						if (veh->m_vehType != VEHICLE_TYPE_BIKE || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
-							LeaveCar(m_pPed, veh);
-						} else {
-							CVector sth = GetOutBesideCar(this, veh);
-							CAnimManager::BlendAnimation(m_pPed->GetClump(), m_pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
-							CAnimManager::BlendAnimation(m_pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_FALL_LAND, 100.0f);
-							m_pPed->SetPosition(sth);
-							m_pPed->SetMoveState(PEDMOVE_STILL);
-							m_pPed->m_vecMoveSpeed = veh->m_vecMoveSpeed;
-						}
-					} else {
-						// The code in here was under CPed::SetExitBoat in VC, did the same for here.
-						m_pPed->SetExitBoat(veh);
-						m_pPed->bTryingToReachDryLand = true;
-					}
+					GetOutOfVehicle(this, veh);
 				}
 			}
 		} else {
