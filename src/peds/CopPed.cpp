@@ -297,6 +297,22 @@ CheckForCarAlarm(CCopPed *cop, CVehicle *playerVeh)
 	}
 }
 
+static void
+CheckForStolenPoliceCar(CCopPed *cop)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if ((cop->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || cop->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)
+		&& player->m_pWanted->GetWantedLevel() == 0) {
+
+		if (player->m_pMyVehicle
+#ifdef FIX_BUGS
+			&& cop->m_pMyVehicle == player->m_pMyVehicle
+#endif
+			&& player->m_pMyVehicle->bIsLawEnforcer)
+			player->SetWantedLevelNoDrop(1);
+	}
+}
+
 void
 CCopPed::ScanForCrimes(void)
 {
@@ -309,17 +325,7 @@ CCopPed::ScanForCrimes(void)
 
 	// Look for stolen cop cars
 	if (!m_bIsInPursuit) {
-		CPlayerPed *player = FindPlayerPed();
-		if ((m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)
-			&& player->m_pWanted->GetWantedLevel() == 0) {
-
-			if (player->m_pMyVehicle
-#ifdef FIX_BUGS
-				&& m_pMyVehicle == player->m_pMyVehicle
-#endif
-				&& player->m_pMyVehicle->bIsLawEnforcer)
-				player->SetWantedLevelNoDrop(1);
-		}
+		CheckForStolenPoliceCar(this);
 	}
 }
 
