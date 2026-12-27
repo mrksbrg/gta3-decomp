@@ -240,6 +240,14 @@ ClosePaintShop(CGarage *garage)
 	garage->UpdateDoorsHeight();
 }
 
+static void
+FinishResprayInTime(CGarage *garage)
+{
+	if (CTimer::GetTimeInMilliseconds() > garage->m_nTimeToStartAction) {
+		FinishRespray(garage);
+	}
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -255,9 +263,7 @@ void CGarage::UpdatePaintShop()
 		CallOffChaseAround(this);
 		break;
 	case GS_FULLYCLOSED:
-		if (CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction) {
-			FinishRespray(this);
-		}
+		FinishResprayInTime(this);
 		CallOffChaseAround(this);
 		break;
 	case GS_OPENING:
