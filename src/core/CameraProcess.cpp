@@ -256,6 +256,22 @@ ProcessFades(CCamera *camera)
 		camera->ProcessWideScreenOn();
 }
 
+static void
+SwitchWorldViewer(CCamera *camera)
+{
+#ifdef IMPROVED_CAMERA
+	if(CPad::GetPad(1)->GetCircleJustDown() || CTRLJUSTDOWN('B')){
+#else
+	if(CPad::GetPad(1)->GetCircleJustDown()){
+#endif
+		camera->WorldViewerBeingUsed = !camera->WorldViewerBeingUsed;
+		if(camera->WorldViewerBeingUsed)
+			camera->InitialiseCameraForDebugMode();
+		else
+			CPad::m_bMapPadOneToPadTwo = false;
+	}
+}
+
 void
 CCamera::Process(void)
 {
@@ -277,17 +293,7 @@ CCamera::Process(void)
 	CamControl();
 	ProcessFades(this);
 
-#ifdef IMPROVED_CAMERA
-	if(CPad::GetPad(1)->GetCircleJustDown() || CTRLJUSTDOWN('B')){
-#else
-	if(CPad::GetPad(1)->GetCircleJustDown()){
-#endif
-		WorldViewerBeingUsed = !WorldViewerBeingUsed;
-		if(WorldViewerBeingUsed)
-			InitialiseCameraForDebugMode();
-		else
-			CPad::m_bMapPadOneToPadTwo = false;
-	}
+	SwitchWorldViewer(this);
 
 	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 
