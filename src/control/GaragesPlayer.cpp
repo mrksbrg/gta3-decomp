@@ -223,6 +223,13 @@ KeepCarFromBurning(void)
 		((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
 }
 
+static void
+WaitUntilPlayerIsGone(CGarage *garage)
+{
+	if (garage->IsPlayerOutsideGarage())
+		garage->m_eGarageState = GS_OPENED;
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -251,8 +258,7 @@ void CGarage::UpdatePaintShop()
 		OpenDoorOfShop(this);
 		break;
 	case GS_OPENEDCONTAINSCAR:
-		if (IsPlayerOutsideGarage())
-			m_eGarageState = GS_OPENED;
+		WaitUntilPlayerIsGone(this);
 		break;
 	//case GS_CLOSEDCONTAINSCAR:
 	//case GS_AFTERDROPOFF:
@@ -378,8 +384,7 @@ void CGarage::UpdateBombShop()
 		OpenDoorOfShop(this);
 		break;
 	case GS_OPENEDCONTAINSCAR:
-		if (IsPlayerOutsideGarage())
-			m_eGarageState = GS_OPENED;
+		WaitUntilPlayerIsGone(this);
 		break;
 	//case GS_CLOSEDCONTAINSCAR:
 	//case GS_AFTERDROPOFF:
