@@ -96,6 +96,12 @@ IsOutsideOfMapArea(const CVector &pos, const ExplosionArea &area)
 	return false;
 }
 
+static bool
+IsAtHeightOfArea(const CVector &pos, const ExplosionArea &area)
+{
+	return pos.z >= area.z1 && pos.z <= area.z2;
+}
+
 bool
 CExplosion::TestForExplosionInArea(eExplosionType type, const ExplosionArea &area)
 {
@@ -107,7 +113,7 @@ CExplosion::TestForExplosionInArea(eExplosionType type, const ExplosionArea &are
 		if (IsOutsideOfMapArea(gaExplosion[i].m_vecPosition, area))
 			continue;
 
-		if (gaExplosion[i].m_vecPosition.z >= area.z1 && gaExplosion[i].m_vecPosition.z <= area.z2)
+		if (IsAtHeightOfArea(gaExplosion[i].m_vecPosition, area))
 			return true;
 	}
 	return false;

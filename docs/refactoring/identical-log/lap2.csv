@@ -3371,3 +3371,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,RenderCorona,src/renderer/Coronas.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Coronas.cpp: RenderCorona differs
 2026-12-27,,E,CHeli::UpdateHelis,src/vehicles/HeliUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CExplosion::TestForExplosionInArea,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::TestForExplosionInArea differs
+2026-12-27,,P,CExplosion::TestForExplosionInArea,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
