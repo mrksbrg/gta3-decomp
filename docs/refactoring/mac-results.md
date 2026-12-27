@@ -1,8 +1,4 @@
-FAILED: undo c420ffc3f and 452282209 (PolRadioChannel.cpp), 73b2e8c3c, 5ddb72c1f, 9fe10e32e and cbded457c (GameStart.cpp), 6232baaee (re3DebugMenu.cpp). They change lines that the played build leaves out by an `#if`, and the other setting does not compile on Windows, so equal machine code cannot be shown. They were made before that rule. One revert each, newest first, in campaign/mac-05, before anything else. If a later step builds on one of them, undo that one too and name it.
-
-Then check whether series mac-195 still raises the score of `PolRadioChannel.cpp` (it was 7.66 at the opening). If not, undo the whole series. Run the full check, push, and name the new tip in your report. Round 37 waits for it.
-
-d471e2892, 79c0bf939, b2df932da and fe633c257 have equal code with the `#if` the other way and stay, unless one of them builds on a step above. `vol` in `AudioActive.cpp` stays, because other settings use it. `distSquared` in `AudioLogicScriptObject.cpp` can go once the new tools are out; a line here will say so. (2026-12-27 08:50)
+**The seven steps are undone,** with a56439d06 and 79c0bf939 of series mac-195; round 37 takes campaign/mac-05 at ec7870681. d471e2892, b2df932da and fe633c257 stay. `vol` in `AudioActive.cpp` stays, because other settings use it. `distSquared` in `AudioLogicScriptObject.cpp` can go once the new tools are out; a line here will say so. (2026-12-27 08:55)
 
 **Take the tools from campaign/win-01 again** (2026-12-27 08:10): a step that changes a line which the played build leaves out by an `#if`, or takes it into another function, needs equal machine code now. `step.py` warns you on a Mac: make such a step only if you expect the same code on Windows, because a round undoes it otherwise. Leave the steps in `left-out-waits.csv` as they are; the owner decides about them.
 
