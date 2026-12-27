@@ -313,34 +313,40 @@ PickLastBusinessMessage(const char *&message)
 }
 
 static void
+PickRandomBusinessMessage(const char *&message)
+{
+	switch (CGeneral::GetRandomNumber() % 7)
+	{
+	case 0:
+		message = "SHARES  UYE<10% DWD<20% NDWE>22% . . .   ";
+		break;
+	case 1:
+		message = "CRIME WAVE HITS LIBERTY CITY . . .   ";
+		break;
+	case 2:
+		message = "SHARES  OBR>29% MADD<76% LEZ<11% ADAMSKI>53% AAG>110%. . .   ";
+		break;
+	case 3:
+		message = FindTunnelMessage();
+		break;
+	case 4:
+		message = FindBridgeMessage();
+		break;
+	case 5:
+		message = FindTimeMessage();
+		break;
+	case 6:
+		PickLastBusinessMessage(message);
+		break;
+	}
+}
+
+static void
 PickBusinessMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
 	{
-		switch (CGeneral::GetRandomNumber() % 7)
-		{
-		case 0:
-			message = "SHARES  UYE<10% DWD<20% NDWE>22% . . .   ";
-			break;
-		case 1:
-			message = "CRIME WAVE HITS LIBERTY CITY . . .   ";
-			break;
-		case 2:
-			message = "SHARES  OBR>29% MADD<76% LEZ<11% ADAMSKI>53% AAG>110%. . .   ";
-			break;
-		case 3:
-			message = FindTunnelMessage();
-			break;
-		case 4:
-			message = FindBridgeMessage();
-			break;
-		case 5:
-			message = FindTimeMessage();
-			break;
-		case 6:
-			PickLastBusinessMessage(message);
-			break;
-		}
+		PickRandomBusinessMessage(message);
 	}
 }
 
