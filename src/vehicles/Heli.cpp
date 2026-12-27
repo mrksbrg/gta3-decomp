@@ -506,6 +506,19 @@ FlyToNextPathPoint(CHeli *heli, const CVector &target, int numPoints, int firstD
 }
 
 static void
+LandNearMansion(CHeli *heli, CVector &target)
+{
+	target.x = CatalinaTargetX[heli->m_pathState];
+	target.y = CatalinaTargetY[heli->m_pathState];
+	target.z = CatalinaTargetZ[heli->m_pathState];
+	if(heli->GetPosition().z > 31.55f)
+		return;
+	heli->m_pathState = 7;
+	heli->GetMatrix().GetPosition().z = 31.55f;
+	heli->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+}
+
+static void
 FindTargetOfCatalina(CHeli *heli, CVector &target)
 {
 	switch(heli->m_pathState){
@@ -518,14 +531,7 @@ FindTargetOfCatalina(CHeli *heli, CVector &target)
 		TargetPathNode(heli, target);
 		break;
 	case 6:
-		target.x = CatalinaTargetX[heli->m_pathState];
-		target.y = CatalinaTargetY[heli->m_pathState];
-		target.z = CatalinaTargetZ[heli->m_pathState];
-		if(heli->GetPosition().z > 31.55f)
-			break;
-		heli->m_pathState = 7;
-		heli->GetMatrix().GetPosition().z = 31.55f;
-		heli->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+		LandNearMansion(heli, target);
 		break;
 	case 7:
 		heli->GetMatrix().GetPosition().z = 31.55f;
