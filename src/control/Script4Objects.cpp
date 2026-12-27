@@ -78,6 +78,15 @@ NoteObstacleInPath(CMatrix &tmp_matrix, CObject* pObject, const CVector &newPosi
 	}
 }
 
+static float
+SlideTowards(float diff, float slideBy, float target, float pos)
+{
+	if (diff < 0)
+		return -diff < slideBy ? target : pos + slideBy;
+	else
+		return diff < slideBy ? target : pos - slideBy;
+}
+
 int8 CRunningScript::SlideObject(CMatrix &tmp_matrix)
 {
 	CollectParameters(&m_nIp, 8);
@@ -96,18 +105,9 @@ int8 CRunningScript::SlideObject(CMatrix &tmp_matrix)
 	}
 	CVector posDiff = pos - posTarget;
 	CVector newPosition;
-	if (posDiff.x < 0)
-		newPosition.x = -posDiff.x < slideBy.x ? posTarget.x : pos.x + slideBy.x;
-	else
-		newPosition.x = posDiff.x < slideBy.x ? posTarget.x : pos.x - slideBy.x;
-	if (posDiff.y < 0)
-		newPosition.y = -posDiff.y < slideBy.y ? posTarget.y : pos.y + slideBy.y;
-	else
-		newPosition.y = posDiff.y < slideBy.y ? posTarget.y : pos.y - slideBy.y;
-	if (posDiff.z < 0)
-		newPosition.z = -posDiff.z < slideBy.z ? posTarget.z : pos.z + slideBy.z;
-	else
-		newPosition.z = posDiff.z < slideBy.z ? posTarget.z : pos.z - slideBy.z;
+	newPosition.x = SlideTowards(posDiff.x, slideBy.x, posTarget.x, pos.x);
+	newPosition.y = SlideTowards(posDiff.y, slideBy.y, posTarget.y, pos.y);
+	newPosition.z = SlideTowards(posDiff.z, slideBy.z, posTarget.z, pos.z);
 	bool obstacleInPath = false;
 	NoteObstacleInPath(tmp_matrix, pObject, newPosition, obstacleInPath);
 	if (obstacleInPath) {
