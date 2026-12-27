@@ -79,22 +79,24 @@ class LeftOut(unittest.TestCase):
 
 
 class InARound(unittest.TestCase):
-    def go(self, message, left, differ=()):
+    def go(self, message, left, differ=(), judged=""):
         """-> ([why refused], [what is noted])"""
         noted, c = [], "c" * 40
         with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(identical, "message", lambda x: message), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
                 mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(identical, "check_commits", lambda cc, cs: [(x, "differs") for x in cs if differ]), \
                 mock.patch.object(gate, "other_proofs", lambda cs: {x: None for x in cs}), mock.patch.object(unproven, "found", lambda x: ""), \
-                mock.patch.object(unproven, "refused", lambda x: ""), mock.patch.object(unplayed, "of_commit", lambda x: left), mock.patch.object(gate.splits, "recheck", lambda x: ""), \
+                mock.patch.object(unproven, "refused", lambda x: judged), mock.patch.object(unplayed, "of_commit", lambda x: left), mock.patch.object(gate.splits, "recheck", lambda x: ""), \
                 mock.patch.object(gate.splits, "new_header", lambda x: False), mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate, "one_line", lambda x: "c a step"), mock.patch.object(gate, "note", lambda *a: noted.append(a[3])):
             return [w for _, w in gate.check_texts("mac", [c])], noted
 
     def test_it(self):
         left, mac = [FILE + ": Capture"], "x\n\nRecipe: E\n%s\nLane: mac\n" % unplayed.TRAILER
         same = "x\n\nRecipe: E\nEvidence: identical code, pending\nLane: mac\n"
-        for text in (same, same + "Not-proven: 3 of 3 lines executed by no known run\n"):
-            self.assertIn("is not in the played build", self.go(text, left)[0][0])
+        self.assertIn("is not in the played build", self.go(same, left)[0][0])
+        bare = same + "Not-proven: 3 of 3 lines executed by no known run\n"
+        self.assertEqual(["other words"], self.go(bare, left, judged="other words")[0])
+        self.assertEqual([], self.go(bare, left)[0])  # the same in every branch
         self.assertEqual(([], ["identical code"]), self.go(same, []))
         self.assertEqual(([], []), self.go(same.replace("Recipe: E", "Recipe: S"), left)[:1] + ([],))  # compared as text
         self.assertEqual(([], ["not played here: identical code with the compiler of the Mac build"]), self.go(mac, left))
@@ -103,7 +105,9 @@ class InARound(unittest.TestCase):
         self.assertFalse(unplayed.rests_on_it(mac.replace("Mac build)", "Mac build), pending")))
 
     def test_a_step_that_nothing_proves(self):
-        with mock.patch.object(unplayed, "of", lambda *a: [FILE + ": Capture"]), mock.patch.object(identical, "other_home", lambda *a: None):
+        import everybranch
+        with mock.patch.object(unplayed, "of", lambda *a: [FILE + ": Capture"]), mock.patch.object(identical, "other_home", lambda *a: None), \
+                mock.patch.object(everybranch, "check", lambda *a: (["other words"], "")):
             self.assertIn("is not in the played build", unproven.judge([FILE], "a", "b")[0][0])
 
 

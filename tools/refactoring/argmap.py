@@ -11,7 +11,10 @@ where none gets there. So this file asks the text, in every changed file, also b
   * each field has exactly the type of its parameter, and the struct only stores (packed.py)
   * each call, with its values written out in the order of the old parameters, is word for word the old call. A struct that a
     function got as a parameter may be handed on as a whole
-  * everything else in the file is word for word as before, but for the new struct. The struct may also stand there already
+  * everything else in the file is word for word as before, but for the new struct. The struct may also stand there already, and
+    move up if it stays the same
+  * a `static` function of the file that took a struct made of the parameters may get the new one as a whole
+  * of several functions of one name, only one may change, and the number of arguments has to tell them apart
   * no call is left that is written the old way, in no file of src/
   * the arguments that call something stand in the order they had, and no two of them set or read the same (callorder.py)
 
@@ -226,6 +229,122 @@ def struct_of(kind, known):
     return m.group(1)
 
 
+APART = "_with_%d"  # how one_name_each() calls a function that shares its name
+
+
+def arguments_at(seen, i):
+    """The arguments between the brackets that open at or after i, or None if there are none"""
+    m = re.compile(r"\s*\(").match(seen, i)
+    if not m:
+        return None
+    depth = 0
+    for k in range(m.end() - 1, len(seen)):
+        depth += (seen[k] in OPEN) - (seen[k] in CLOSE)
+        if not depth:
+            return [x for x in pieces([w.group(0) for w in cppscan.TOKEN_RE.finditer(seen[m.end():k])]) if x != ["void"]]
+    raise Refused("a bracket stays open")
+
+
+def one_name_each(old, new, others):
+    """The three with a name of its own for each function that shares its name with the one that changes, and stays as it is itself.
+    The number of arguments says which one a call means, so the new number may be that of no other."""
+    twins = {}
+    for f in new:
+        mine = [[(g.name, g.text) for g in splits.functions(t[f].replace("\r\n", "\n"))] for t in (old, new)]
+        for name in {n for n, _ in mine[1] if sum(n == x for x, _ in mine[1]) > 1}:
+            sets = [sorted(arguments_at(cppscan.blank(x), cppscan.blank(x).index("(")) for n, x in side if n == name) for side in mine]
+            if sets[0] == sets[1]:
+                continue
+            sides = []
+            for side in mine:
+                own = [arguments_at(cppscan.blank(x), cppscan.blank(x).index("(")) for n, x in side if n == name]
+                sides.append({len(a): a for a in own})
+                if len(sides[-1]) != len(own):
+                    raise Refused("%s: several functions %s have the same number of parameters" % (f, name))
+            stay = [n for n in sides[0] if sides[1].get(n) == sides[0][n]]
+            if len(stay) == len(sides[0]) == len(sides[1]):
+                continue
+            if len(stay) != len(sides[0]) - 1 or len(sides[0]) != len(sides[1]):
+                raise Refused("%s: of the functions %s more than one changes" % (f, name))
+            short = name.split("::")[-1]
+            if short in twins:
+                raise Refused("two functions of one name change")
+            twins[short] = set(stay)
+    for short, stay in twins.items():
+        def renamed(text):
+            if not re.search(r"\b%s\b" % short, text):
+                return text
+            seen, out, last = cppscan.blank(text), [], 0
+            if len(seen) != len(text):
+                raise Refused("%s cannot be told apart in a file" % short)
+            for m in re.finditer(r"\b%s\b" % short, seen):
+                given = arguments_at(seen, m.end())
+                if given is None or re.match(r"\s*#", seen[seen.rfind("\n", 0, m.start()) + 1:]):
+                    raise Refused("%s stands in a macro, or is used without a call, and there are several of that name" % short)
+                if any("=" in x for x in given):
+                    raise Refused("there are several functions %s, and one has a default value" % short)
+                if len(given) in stay:
+                    out += [text[last:m.end()], APART % len(given)]
+                    last = m.end()
+            return "".join(out) + text[last:]
+        old, new, others = [{f: renamed(t.replace("\r\n", "\n")) for f, t in x.items()} for x in (old, new, others)]
+    return old, new, others
+
+
+def without_moved(was, now, names):
+    """Both texts without the structs of these names that stand in both, word for word, at another place. They stand under no #if, and
+    all lines with a # are on the same side of them as before."""
+    for n in sorted(names):
+        found = []
+        for text in (was, now):
+            seen = cppscan.blank(text)
+            ms = list(re.finditer(r"(?m)^struct\s+%s\s*\{" % n, seen))
+            end = packed.fields.closing(seen, ms[0].end() - 1) + 1 if len(ms) == 1 else 0
+            tail = re.match(r"\s*;", seen[end:]) if end else None
+            if not tail:
+                break
+            end += tail.end()
+            found.append((ms[0].start(), end, [w for w, _ in words(text[ms[0].start():end])], re.findall(r"(?m)^[ \t]*#.*$", seen[:ms[0].start()])))
+        if len(found) < 2 or found[0][2] != found[1][2] or found[0][3] != found[1][3]:
+            continue
+        if sum(bool(re.match(r"\s*#\s*if", l)) - bool(re.match(r"\s*#\s*endif", l)) for l in found[0][3]):
+            continue
+        was, now = [t[:a] + re.sub(r"[^\n]", " ", t[a:b]) + t[b:] for t, (a, b, _, _) in zip((was, now), found)]
+    return was, now
+
+
+def takers_of(was, now, known):
+    """{function: [struct or ""] of its parameters} for the `static` functions that the step leaves alone and that take a struct as const &"""
+    a, b = heads(was), heads(now)
+    out = {}
+    for n, it in a.items():
+        if it and it == b.get(n) and it[0] != "?" and it[1] and "::" not in n:
+            kinds = [struct_of(k, known) if k.startswith("const ") and k.endswith("&") else "" for k, _ in it[0]]
+            if any(kinds):
+                out[n] = kinds
+    return out
+
+
+def taken_in_full(t, c, known, takers):
+    """A new body with each struct that c hands on as a whole to one of `takers` written as { its fields }, as the old body made it"""
+    out, i, mine = [], 0, {n: s for _, n, s in c.new if s}
+    while i < len(t):
+        out.append(t[i])
+        if t[i] in takers and t[i + 1:i + 2] == ["("] and t[i - 1:i] not in (["."], ["->"], ["::"]):
+            end = closing(t, i + 1)
+            given = pieces(t[i + 2:end])
+            for n, v in enumerate(given):
+                s = mine.get(v[0]) if len(v) == 1 else None
+                plain = s and known[s][1] == list(range(len(known[s][0]))) and s not in KNOWN
+                whole = plain and len(given) == len(takers[t[i]]) and takers[t[i]][n] == s
+                given[n] = ["{"] + [x for k, (_, name) in enumerate(known[s][0]) for x in ([","] if k else []) + [v[0], ".", name]] + ["}"] if whole \
+                    else taken_in_full(v, c, known, takers)
+            out += ["("] + [x for n, v in enumerate(given) for x in ([","] if n else []) + v] + [")"]
+            i = end
+        i += 1
+    return out
+
+
 def changed_functions(old, new, known):
     """[Changed] for the functions whose parameters a step packs. `old`, `new`: {file: text}"""
     out = []
@@ -323,7 +442,7 @@ def foreign_in_full(t, c, known, by):
     return out
 
 
-def unpacked(text, functions, known, maps, notes):
+def unpacked(text, functions, known, maps, notes, takers=()):
     """The words of the new text as the old one would write them. `maps`: {function: {leaf: number of the old parameter}}"""
     w = words(text)
     t, lines = [x for x, _ in w], [n for _, n in w]
@@ -392,7 +511,7 @@ def unpacked(text, functions, known, maps, notes):
             start = i + t[i:j].index("(")
             end = closing(t, start)
             out += t[i:start] + ["("] + [x for n, (k, name) in enumerate(c.old) for x in ([","] if n else []) + k.split() + [name]] + [")"]
-            out += names_back(turn(end + 1, j, c), c, maps[c.name])
+            out += names_back(taken_in_full(turn(end + 1, j, c), c, known, takers), c, maps[c.name])
         i = j
     return out
 
@@ -437,9 +556,9 @@ def body(text, name):
     return t[t.index("{"):]
 
 
-def map_of(c, old, new, known, by):
+def map_of(c, old, new, known, by, takers=()):
     """{leaf of the new parameters: number of the old parameter}, as the function's body uses them"""
-    was, now = body(old, c.name), flat(foreign_in_full(body(new, c.name), c, known, by), c, known, by)
+    was, now = body(old, c.name), flat(foreign_in_full(taken_in_full(body(new, c.name), c, known, takers), c, known, by), c, known, by)
     names, out = {n: k for k, (_, n) in enumerate(c.old)}, {}
     calls = any(x in by for x in was)
     if len(was) == len(now):
@@ -484,6 +603,8 @@ def in_order(line, c, given, place, effects, rel):
     """The arguments of a call that change or call something"""
     busy = []
     for n, v in enumerate(given):
+        if any(re.search(APART.replace("%d", r"\d+") + "$", x) for x in v):
+            raise Refused("line %d: an argument of %s calls the other function of a name that stands twice" % (line, c.name))
         if any(CHANGES.fullmatch(x) for x in v):
             raise Refused("line %d: an argument of %s changes something" % (line, c.name))
         calls = [(m.group(1) or "", m.group(2)) for m in callorder.CALL.finditer(" ".join(v)) if m.group(2) not in callorder.NO_CALL | callorder.QUIET]
@@ -603,6 +724,7 @@ def texts_of(files, base, tip):
 def compare(old, new, others, effects):
     """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/"""
     try:
+        old, new, others = one_name_each(old, new, others)
         everything, known, bare = "\n".join(old.values()), dict(KNOWN), {}
         for f in new:
             found, bare[f] = structs(new[f].replace("\r\n", "\n"), everything)
@@ -619,14 +741,16 @@ def compare(old, new, others, effects):
             bare[f] = without_include(f, was[f], bare[f], asked, {**others, **new})
         for f in bare:  # `struct X;` in front, so that a header need not include the file that defines X
             bare[f] = re.sub(r"(?m)^struct (\w+);[ \t]*$", lambda m: "" if m.group(1) in known and m.group(0) not in was[f] else m.group(0), bare[f])
+            was[f], bare[f] = without_moved(was[f], bare[f], (set(known) - set(KNOWN)) & asked)
         functions = changed_functions(was, bare, known)
         if not functions:
             raise Refused("no function gets its arguments packed")
         functions = [c._replace(optional=optional(c, bare), foreign=foreign(c, {**others, **bare}, effects)) for c in functions]
+        takers = {f: takers_of(was[f], bare[f], known) for f in bare}
         by, maps = {c.short: c for c in functions}, {}
         for c in functions:
             (home,) = [f for f in bare if any(g.name == c.name for g in splits.functions(bare[f]))]
-            maps[c.name] = map_of(c, was[home], bare[home], known, by)
+            maps[c.name] = map_of(c, was[home], bare[home], known, by, takers[home])
             last = [maps[c.name][leaf] for _, leaf in c.leaves][len(c.leaves) - c.optional:]
             if last != list(range(len(c.old)))[len(c.old) - c.optional:]:
                 raise Refused("the parameters of %s with a default value are not the last ones that they were" % c.name)
@@ -638,7 +762,7 @@ def compare(old, new, others, effects):
                         raise Refused("%s: %s stands in a macro, or is used without a call" % (f, c.short))
         for f in bare:
             notes = []
-            now = unpacked(bare[f], functions, known, maps, notes)
+            now = unpacked(bare[f], functions, known, maps, notes, takers[f])
             then = old_words(was[f], functions)
             if now != then:
                 k = next((i for i, (a, b) in enumerate(zip(then, now)) if a != b), min(len(then), len(now)))

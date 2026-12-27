@@ -66,6 +66,7 @@ import gate  # noqa: E402
 import callcheck  # noqa: E402
 import callorder  # noqa: E402
 import dead  # noqa: E402
+import everybranch  # noqa: E402
 import drawn  # noqa: E402
 import everyswitch  # noqa: E402
 import guard  # noqa: E402
@@ -241,9 +242,11 @@ def main():
             say("dead", "FAIL: %s" % e)
             return 1
         say("dead", "ok, only never-compiled lines of %s, approved %s" % (block.function, block.approved))
-    left = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
-    if left:
-        say("played", "FAIL: %s %s. Only a compiler that has this code can prove the step; then its commit says \"%s\" (unplayed.py)" % (", ".join(left[:3]), unplayed.SAID, unplayed.TRAILER))
+    not_built = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
+    not_same = everybranch.check(files, recipe=a.recipe)[0] if not_built and may_be_unproven else not_built
+    if not_same:
+        say("played", "FAIL: %s %s. Prove it with a compiler that has this code; then the commit says \"%s\" (unplayed.py). Or make a step that everybranch.py finds the same in every branch" % (", ".join(not_built[:3]), unplayed.SAID, unplayed.TRAILER))
+        print("\n".join("  " + x for x in not_same[:6]))
         return 1
 
     found, together = [], ""  # the second: what shared.py says of a helper that is shared
@@ -502,9 +505,11 @@ def main():
             print("C++ leaves this order to the compiler: revert, or try the step another way")
             return 1
 
+    if not_built:  # this compiler sees nothing of it, so equal machine code says nothing
+        loose, evidence, same_code, proven = True, "", False, False
     if loose:
         away = leftout.of(files) if identical.PENDING in evidence else []
-        if away:
+        if away and everybranch.check(files, recipe=a.recipe)[0]:
             say("left out", "WARNING: only if a Windows computer finds the same machine code may this step stay, also with the #ifs the other way. "
                             "If it doesn't, the round undoes it: %s" % "; ".join(away[:3]))
         no, why, unclear = unproven.judge(files, recipe=a.recipe, later=bool(away))

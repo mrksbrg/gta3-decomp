@@ -46,6 +46,44 @@ MEMBER_NEW = {"src/a.h": MEMBER_OLD["src/a.h"].replace("float x, float y, uint8 
               "src/b.cpp": MEMBER_OLD["src/b.cpp"].replace("g_x, g_y", "CVector2D(g_x, g_y)")}
 
 
+# two functions of one name, and a struct that stands further down
+AREA = "struct Area\n{\n\tfloat x;\n\tfloat y;\n\tfloat far;\n};\n\n"
+TWICE_OLD = {"src/s.h": "class CPtrList;\nclass CStream\n{\npublic:\n\tstatic void Do(CPtrList &list, float x, float y, float far);\n\tstatic void Do(CPtrList &list);\n};\n",
+             "src/s.cpp": """#include "s.h"
+
+void
+CStream::Add(CSector *s, const CVector &pos)
+{
+	float far = pos.x + 80.0f;
+	Do(s->a);
+	Do(s->a, pos.x, pos.y, far);
+	CStream::Do(s->b, pos.x, pos.y, far);
+}
+
+""" + AREA + """static void
+Ask(CEntity *e, const Area &area)
+{
+	Go(e, area.x, area.y, area.far);
+}
+
+void
+CStream::Do(CPtrList &list, float x, float y, float far)
+{
+	if(list.first)
+		Ask(list.first, { x, y, far });
+}
+
+void
+CStream::Do(CPtrList &list)
+{
+	Go(list.first, 0, 0, 0);
+}
+"""}
+TWICE_NEW = {"src/s.h": "struct Area;\n" + TWICE_OLD["src/s.h"].replace("float x, float y, float far", "const Area &area"),
+             "src/s.cpp": TWICE_OLD["src/s.cpp"].replace(AREA, "").replace("void\nCStream::Add", AREA + "void\nCStream::Add", 1).replace("float x, float y, float far", "const Area &area")
+             .replace("pos.x, pos.y, far)", "{ pos.x, pos.y, far })").replace("{ x, y, far }", "area")}
+
+
 class Arguments(unittest.TestCase):
     def go(self, new, old=OLD, others=None, more=""):
         old, new = [t if isinstance(t, dict) else {"src/a.cpp": t} for t in (old, new)]
@@ -286,6 +324,40 @@ class Arguments(unittest.TestCase):
         self.assertEqual(([], []), argmap.without_unset([line], old, new))
         for other in (line.replace("Draw", "Other"), line.replace("a.h", "b.h"), line.replace("a.h", "a.cpp")):
             self.assertEqual([other], argmap.without_unset([other], old, new)[0])
+
+    def test_two_functions_of_one_name(self):
+        """CStreaming::ProcessEntitiesInSectorList: the struct moves up, and is handed on as a whole"""
+        self.assertIn("Ask(list.first, area)", TWICE_NEW["src/s.cpp"])
+        bad, read = self.go(TWICE_NEW, TWICE_OLD)
+        self.assertEqual([], bad)
+        self.assertEqual(["CStream::Do: x, y, far are all float, are they in their places at every call?"], read)
+        fields = {**TWICE_NEW, "src/s.cpp": TWICE_NEW["src/s.cpp"].replace("Ask(list.first, area)", "Ask(list.first, { area.x, area.y, area.far })")}
+        self.assertEqual([], self.go(fields, TWICE_OLD)[0])
+
+    def test_faults_with_two_functions_of_one_name(self):
+        s = "src/s.cpp"
+        for was, now in (("Do(s->a, { pos.x, pos.y, far })", "Do(s->a, { pos.y, pos.x, far })"), ("Do(s->a, { pos.x, pos.y, far })", "Do(s->a)"), ("Do(s->a);", "Do(s->b);"),
+                         ("Do(s->a);", "Do(s->a, { pos.x, pos.y, far });"), ("Do(s->b, {", "Do(s->a, {"), ("Ask(list.first, area)", "Ask(list.first, { area.y, area.x, area.far })"),
+                         ("float x;\n\tfloat y;", "float y;\n\tfloat x;"), ("area.x, area.y, area.far", "area.y, area.x, area.far"), ("Go(list.first, 0, 0, 0)", "Go(list.first, 0, 0, 1)"),
+                         ("\tif(list.first)\n", ""), ("far = pos.x", "far = pos.y"), (AREA, "#ifdef OTHER\n" + AREA + "#endif\n"), (AREA, "#define float int\n" + AREA)):
+            self.assertIn(was, TWICE_NEW[s])
+            self.assertTrue(self.go({**TWICE_NEW, s: TWICE_NEW[s].replace(was, now, 1)}, TWICE_OLD)[0], (was, now))
+
+    def test_where_the_number_of_arguments_does_not_tell(self):
+        two = "Do(CPtrList &list)", "Do(CPtrList &list, int n)"
+        for t in TWICE_OLD, TWICE_NEW:
+            self.assertIn(two[0], t["src/s.cpp"])
+        old, new = [{f: x.replace(*two).replace("Do(s->a);", "Do(s->a, 1);") for f, x in t.items()} for t in (TWICE_OLD, TWICE_NEW)]
+        self.assertIn("same number", self.go(new, old)[0][0])
+        more = "\nvoid\nCStream::Say(int a)\n{\n}\n\nvoid\nCStream::Say(float a)\n{\n}\n"  # they don't change: no reason to refuse
+        self.assertEqual([], self.go(*[{**t, "src/s.cpp": t["src/s.cpp"] + more} for t in (TWICE_NEW, TWICE_OLD)])[0])
+        for more in ("void\nF(void)\n{\n\tg = &CStream::Do;\n}\n", "#define DO(x) CStream::Do(x)\n"):
+            self.assertIn("without a call", self.go(TWICE_NEW, TWICE_OLD, others={"src/m.cpp": more})[0][0])
+        still = "void\nF(void)\n{\n\tCStream::Do(l, 1, 2, 3);\n}\n"
+        self.assertIn("the old way", self.go(TWICE_NEW, TWICE_OLD, others={"src/m.cpp": still})[0][0])
+        self.assertEqual([], self.go(TWICE_NEW, TWICE_OLD, others={"src/m.cpp": still.replace("(l, 1, 2, 3)", "(l)")})[0])
+        inside = [{**t, "src/s.cpp": t["src/s.cpp"].replace("pos.x, pos.y, far", "Do(s->a), pos.y, far", 1)} for t in (TWICE_OLD, TWICE_NEW)]
+        self.assertTrue(self.go(inside[1], inside[0])[0])
 
     def test_what_it_cannot_follow(self):
         self.refused(OLD, "no function")

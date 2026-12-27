@@ -5,17 +5,17 @@
     python tools/refactoring/leftout.py --check COMMIT       # Windows: is the table right for every file of this commit?
     python tools/refactoring/leftout.py --write COMMIT       # Windows: make the table again
 
-No game runs such a line, and playing by hand does not get there either. So a step that changes one, or moves it into a
-new function, needs equal machine code: identical.py and putback.py compile a file with its #ifs turned round, too. What rests on
-replayed lines (replayed.py) or on no proof at all (unproven.py) is not enough. unplayed.py asks the same for whole
-functions, by the coverage map; this asks line by line, and the map is not needed.
+No game runs such a line, and playing by hand does not get there either. So replayed lines (replayed.py) are no proof for a step that
+changes one, or moves it into a new function. Equal machine code is: identical.py and putback.py compile a file with its #ifs turned
+round, too. Without it the step may stay as not proven, if everybranch.py finds it the same in every branch (unproven.py). unplayed.py
+asks for whole functions, by the coverage map; this asks line by line, and the map is not needed.
 
 `docs/refactoring/played-ifs.csv` says what each condition is in the played build. A row with a file holds only there, where
 the file or a header that only it reads decides otherwise. A split-off file has the rows of its original. A
 condition that is not in the table counts as left out.
 
-`docs/refactoring/left-out-waits.csv` names steps that were accepted before there was this rule. They stay while the
-owner has not decided about them.
+`docs/refactoring/left-out-waits.csv` names steps that were accepted before there was this rule. The owner has decided on
+2026-12-27 that they stay, and the file says how each was compared.
 """
 
 import collections
@@ -36,7 +36,7 @@ import splits  # noqa: E402
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 TABLE = os.path.join(DOCS, "played-ifs.csv")
 WAITS = os.path.join(DOCS, "left-out-waits.csv")
-SAID = "is left out of the played build by an #if: no game and nobody who plays gets there, so it needs equal machine code"
+SAID = "is left out of the played build by an #if: no game and nobody who plays gets there"
 MARK = "LEFT_OUT_"
 DIRECTIVE = re.compile(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif|define|undef)\b(.*)")
 
@@ -92,14 +92,14 @@ def joined(text):
     return rows
 
 
-def lines(rel, text, known=None):
-    """{line that is left out: the conditions that say so}"""
+def lines(rel, text, known=None, every=False):
+    """{line that is left out: the conditions that say so}. `every`: also a #define or #undef"""
     known = table() if known is None else known
     rows, own, stack, out = joined(text), {}, [], {}
     for i, l in enumerate(rows):
         m = DIRECTIVE.match(l)
         live = all(s[0] for s in stack)
-        if not m:
+        if not m or every and not live and m.group(1) in ("define", "undef"):
             if not live and l.strip():
                 out[i + 1] = " and ".join(s[2] for s in stack if not s[0])
             continue
@@ -130,6 +130,11 @@ def waiting():
         return {r["commit"]: r for r in csv.DictReader(f)}
 
 
+def is_kept(tip):
+    """Is this one of the steps that the owner has kept as they are?"""
+    return bool(tip and waiting()) and (guard.git("rev-parse", "--verify", "--quiet", tip) or "").strip() in waiting()
+
+
 def between(rel, before, after, known=None):
     """[(line, function or "", condition, is it a line of `before`?)] of the changed lines with code that are left out"""
     pair = [t.replace("\r\n", "\n") for t in (before or "", after or "")]
@@ -158,9 +163,9 @@ def between(rel, before, after, known=None):
 
 
 def of(files, base="HEAD", tip=None):
-    """["src/a.cpp:12 F: `#ifdef X` is left out ..."], one for each function and condition; nothing for a step that waits for the owner"""
+    """["src/a.cpp:12 F: `#ifdef X` is left out ..."], one for each function and condition; nothing for a step that the owner has kept"""
     import replayed
-    if tip and waiting() and (guard.git("rev-parse", "--verify", "--quiet", tip) or "").strip() in waiting():
+    if is_kept(tip):
         return []
     out = collections.OrderedDict()
     for f in files:
@@ -292,7 +297,7 @@ def main(argv):
         return 1 if bad else 0
     for c in argv:
         found = of_commit(c)
-        print("%s  %s" % (c, "; ".join(found) or ("waits for the owner" if (guard.git("rev-parse", c) or "").strip() in waiting() else "no changed line is left out")))
+        print("%s  %s" % (c, "; ".join(found) or ("kept by the owner" if (guard.git("rev-parse", c) or "").strip() in waiting() else "no changed line is left out")))
     return 0
 
 
