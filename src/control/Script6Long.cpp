@@ -96,13 +96,19 @@ int8 CRunningScript::SetPlayerHooker()
 	return 0;
 }
 
+static bool
+IsOnFoot(CPed *pPed)
+{
+	return !pPed->bInVehicle && pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER &&
+		pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 int8 CRunningScript::IsPlayerOnFoot()
 {
 	CollectParameters(&m_nIp, 1);
 	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
 	script_assert(pPed);
-	UpdateCompareFlag(!pPed->bInVehicle && pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER &&
-		pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER);
+	UpdateCompareFlag(IsOnFoot(pPed));
 	return 0;
 }
 
@@ -111,8 +117,7 @@ int8 CRunningScript::IsCharOnFoot()
 	CollectParameters(&m_nIp, 1);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	UpdateCompareFlag(!pPed->bInVehicle && pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER &&
-		pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER);
+	UpdateCompareFlag(IsOnFoot(pPed));
 	return 0;
 }
 
