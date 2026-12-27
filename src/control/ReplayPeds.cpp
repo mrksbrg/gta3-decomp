@@ -98,27 +98,32 @@ static void StoreCallbackID(CAnimBlendAssociation* assoc, uint8& callbackID)
 	}
 }
 
+static void StoreMainAnim(CAnimBlendAssociation* assoc, CStoredDetailedAnimationState *state, int i)
+{
+	if (assoc){
+		state->aAnimId[i] = assoc->animId;
+		state->aCurTime[i] = 255.0f / 4.0f * Clamp(assoc->currentTime, 0.0f, 4.0f);
+		state->aSpeed[i] = 255.0f / 3.0f * Clamp(assoc->speed, 0.0f, 3.0f);
+		state->aBlendAmount[i] = 255.0f / 2.0f * Clamp(assoc->blendAmount, 0.0f, 2.0f);
+#ifdef FIX_REPLAY_BUGS
+		state->aBlendDelta[i] = 127.0f / 32.0f * Clamp(assoc->blendDelta, -16.0f, 16.0f);
+#endif
+		state->aFlags[i] = assoc->flags;
+		StoreCallbackID(assoc, state->aFunctionCallbackID[i]);
+	}else{
+		state->aAnimId[i] = ANIM_STD_NUM;
+		state->aCurTime[i] = 0;
+		state->aSpeed[i] = 85;
+		state->aFunctionCallbackID[i] = 0;
+		state->aFlags[i] = 0;
+	}
+}
+
 void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
 {
 	for (int i = 0; i < NUM_MAIN_ANIMS_IN_REPLAY; i++){
 		CAnimBlendAssociation* assoc = RpAnimBlendClumpGetMainAssociation_N((RpClump*)ped->m_rwObject, i);
-		if (assoc){
-			state->aAnimId[i] = assoc->animId;
-			state->aCurTime[i] = 255.0f / 4.0f * Clamp(assoc->currentTime, 0.0f, 4.0f);
-			state->aSpeed[i] = 255.0f / 3.0f * Clamp(assoc->speed, 0.0f, 3.0f);
-			state->aBlendAmount[i] = 255.0f / 2.0f * Clamp(assoc->blendAmount, 0.0f, 2.0f);
-#ifdef FIX_REPLAY_BUGS
-			state->aBlendDelta[i] = 127.0f / 32.0f * Clamp(assoc->blendDelta, -16.0f, 16.0f);
-#endif
-			state->aFlags[i] = assoc->flags;
-			StoreCallbackID(assoc, state->aFunctionCallbackID[i]);
-		}else{
-			state->aAnimId[i] = ANIM_STD_NUM;
-			state->aCurTime[i] = 0;
-			state->aSpeed[i] = 85;
-			state->aFunctionCallbackID[i] = 0;
-			state->aFlags[i] = 0;
-		}
+		StoreMainAnim(assoc, state, i);
 	}
 	for (int i = 0; i < NUM_PARTIAL_ANIMS_IN_REPLAY; i++) {
 		CAnimBlendAssociation* assoc = RpAnimBlendClumpGetMainPartialAssociation_N((RpClump*)ped->m_rwObject, i);
