@@ -303,6 +303,16 @@ int8 CRunningScript::GiveWeaponToChar()
 	return 0;
 }
 
+int8 CRunningScript::MarkObjectAsNoLongerNeeded()
+{
+	CollectParameters(&m_nIp, 1);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	CTheScripts::CleanUpThisObject(pObject);
+	if (m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -488,14 +498,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_MARK_CAR_AS_NO_LONGER_NEEDED:
 		return MarkCarAsNoLongerNeeded();
 	case COMMAND_MARK_OBJECT_AS_NO_LONGER_NEEDED:
-	{
-		CollectParameters(&m_nIp, 1);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		CTheScripts::CleanUpThisObject(pObject);
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
-		return 0;
-	}
+		return MarkObjectAsNoLongerNeeded();
 	case COMMAND_DONT_REMOVE_CHAR:
 	{
 		CollectParameters(&m_nIp, 1);
