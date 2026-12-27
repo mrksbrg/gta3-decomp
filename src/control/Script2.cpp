@@ -224,6 +224,19 @@ int8 CRunningScript::SetPlayerHeading()
 	return 0;
 }
 
+int8 CRunningScript::RemoveSound()
+{
+	CollectParameters(&m_nIp, 1);
+	cAudioScriptObject* obj = CPools::GetAudioScriptObjectPool()->GetAt(ScriptParams[0]);
+	if (!obj){
+		debug("REMOVE_SOUND - Sound doesn't exist\n");
+		return 0;
+	}
+	DMAudio.DestroyLoopingScriptObject(obj->AudioEntity);
+	delete obj;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -661,17 +674,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_ADD_CONTINUOUS_SOUND:
 		return AddContinuousSound();
 	case COMMAND_REMOVE_SOUND:
-	{
-		CollectParameters(&m_nIp, 1);
-		cAudioScriptObject* obj = CPools::GetAudioScriptObjectPool()->GetAt(ScriptParams[0]);
-		if (!obj){
-			debug("REMOVE_SOUND - Sound doesn't exist\n");
-			return 0;
-		}
-		DMAudio.DestroyLoopingScriptObject(obj->AudioEntity);
-		delete obj;
-		return 0;
-	}
+		return RemoveSound();
 	case COMMAND_IS_CAR_STUCK_ON_ROOF:
 	{
 		CollectParameters(&m_nIp, 1);
