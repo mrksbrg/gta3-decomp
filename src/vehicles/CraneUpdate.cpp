@@ -326,6 +326,14 @@ LiftCarStraightUp(CCrane *crane)
 	LetGoOfDrivenVehicle(crane);
 }
 
+static void
+LookForCarWhenReady(CCrane *crane)
+{
+	if (IsReadyToLookForCar(crane)) {
+		LookForCarToPickUp(crane);
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -333,9 +341,7 @@ void CCrane::Update(void)
 	if (MustUpdate(this)) {
 		switch (m_nCraneState) {
 		case IDLE:
-			if (IsReadyToLookForCar(this)) {
-				LookForCarToPickUp(this);
-			}
+			LookForCarWhenReady(this);
 			break;
 		case GOING_TOWARDS_TARGET:
 			ReachForCarOrGiveUp(this);
