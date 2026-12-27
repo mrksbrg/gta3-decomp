@@ -588,6 +588,20 @@ FindTarget(CHeli *heli, CVector2D &vTargetDist)
 	}
 }
 
+static CVector2D
+FindTargetSpeed(CHeli *heli, float fTargetDist, CVector2D &vTargetDist)
+{
+	// Find xy speed
+	float speed;
+	ChooseSpeed(heli, fTargetDist, speed);
+
+	if(fTargetDist != 0.0f)
+		vTargetDist /= fTargetDist;
+	else
+		vTargetDist.x = 1.0f;
+	return vTargetDist * speed;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -622,15 +636,7 @@ CHeli::ProcessControl(void)
 		}
 	}
 
-	// Find xy speed
-	float speed;
-	ChooseSpeed(this, fTargetDist, speed);
-
-	if(fTargetDist != 0.0f)
-		vTargetDist /= fTargetDist;
-	else
-		vTargetDist.x = 1.0f;
-	CVector2D targetSpeed = vTargetDist * speed;
+	CVector2D targetSpeed = FindTargetSpeed(this, fTargetDist, vTargetDist);
 
 	if(m_heliStatus == HELI_STATUS_HOVER2 || m_heliStatus == HELI_STATUS_SHOT_DOWN){
 		bool force = !!((CTimer::GetFrameCounter() + m_randomSeed) & 8);
