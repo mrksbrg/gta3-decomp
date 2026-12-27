@@ -52,6 +52,16 @@ CReplay::StoreWeatherPacket(void)
 	Record.m_nOffset += sizeof(*weather);
 }
 
+void
+CReplay::StoreClockPacket(void)
+{
+	tClockPacket* clock = (tClockPacket*)&Record.m_pBase[Record.m_nOffset];
+	clock->type = REPLAYPACKET_CLOCK;
+	clock->hours = CClock::GetHours();
+	clock->minutes = CClock::GetMinutes();
+	Record.m_nOffset += sizeof(*clock);
+}
+
 void CReplay::StoreGameState(void)
 {
 	tGeneralPacket* general = (tGeneralPacket*)&Record.m_pBase[Record.m_nOffset];
@@ -60,11 +70,7 @@ void CReplay::StoreGameState(void)
 	general->player_pos = FindPlayerCoors();
 	general->in_rcvehicle = CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle ? true : false;
 	Record.m_nOffset += sizeof(*general);
-	tClockPacket* clock = (tClockPacket*)&Record.m_pBase[Record.m_nOffset];
-	clock->type = REPLAYPACKET_CLOCK;
-	clock->hours = CClock::GetHours();
-	clock->minutes = CClock::GetMinutes();
-	Record.m_nOffset += sizeof(*clock);
+	StoreClockPacket();
 	StoreWeatherPacket();
 	StoreTimerPacket();
 }
