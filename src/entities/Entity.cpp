@@ -329,15 +329,9 @@ PreRenderPickup(CEntity *entity)
 		entity->GetMatrix().UpdateRW();
 		entity->UpdateRwFrame();
 	}else if(entity->GetModelIndex() == MI_GRENADE){
-		CMotionBlurStreaks::RegisterStreak((uintptr)entity,
-			100, 100, 100,
-			entity->GetPosition() - 0.07f*TheCamera.GetRight(),
-			entity->GetPosition() + 0.07f*TheCamera.GetRight());
+		CMotionBlurStreaks::RegisterStreak((uintptr)entity, { 100, 100, 100 }, entity->GetPosition() - 0.07f*TheCamera.GetRight(), entity->GetPosition() + 0.07f*TheCamera.GetRight());
 	}else if(entity->GetModelIndex() == MI_MOLOTOV){
-		CMotionBlurStreaks::RegisterStreak((uintptr)entity,
-			0, 100, 0,
-			entity->GetPosition() - 0.07f*TheCamera.GetRight(),
-			entity->GetPosition() + 0.07f*TheCamera.GetRight());
+		CMotionBlurStreaks::RegisterStreak((uintptr)entity, { 0, 100, 0 }, entity->GetPosition() - 0.07f*TheCamera.GetRight(), entity->GetPosition() + 0.07f*TheCamera.GetRight());
 	}
 }
 

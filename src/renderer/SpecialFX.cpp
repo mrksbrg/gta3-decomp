@@ -104,7 +104,7 @@ LookForBatCB(RwObject *object, void *data)
 		MatLTM = CMatrix(RwFrameGetLTM(RpAtomicGetFrame((RpAtomic*)object)));
 		CVector p1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
 		CVector p2 = MatLTM * CVector(0.246f, 0.0325f, 0.796f);
-		CMotionBlurStreaks::RegisterStreak((uintptr)object, 100, 100, 100, p1, p2);
+		CMotionBlurStreaks::RegisterStreak((uintptr)object, { 100, 100, 100 }, p1, p2);
 	}
 	return nil;
 }
@@ -229,15 +229,15 @@ CMotionBlurStreaks::FindFreeStreak(int &i)
 }
 
 void
-CMotionBlurStreaks::RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVector p1, CVector p2)
+CMotionBlurStreaks::RegisterStreak(uintptr id, const CStreakColour &colour, CVector p1, CVector p2)
 {
 	int i;
 	for(i = 0; i < NUMMBLURSTREAKS; i++){
 		if(aStreaks[i].m_id == id){
 			// Found a streak from last frame, update
-			aStreaks[i].m_red = r;
-			aStreaks[i].m_green = g;
-			aStreaks[i].m_blue = b;
+			aStreaks[i].m_red = colour.red;
+			aStreaks[i].m_green = colour.green;
+			aStreaks[i].m_blue = colour.blue;
 			aStreaks[i].m_pos1[0] = p1;
 			aStreaks[i].m_pos2[0] = p2;
 			aStreaks[i].m_isValid[0] = true;
@@ -249,9 +249,9 @@ CMotionBlurStreaks::RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVecto
 		return;
 	// Create a new streak
 	aStreaks[i].m_id = id;
-	aStreaks[i].m_red = r;
-	aStreaks[i].m_green = g;
-	aStreaks[i].m_blue = b;
+	aStreaks[i].m_red = colour.red;
+	aStreaks[i].m_green = colour.green;
+	aStreaks[i].m_blue = colour.blue;
 	aStreaks[i].m_pos1[0] = p1;
 	aStreaks[i].m_pos2[0] = p2;
 	aStreaks[i].m_isValid[0] = true;
