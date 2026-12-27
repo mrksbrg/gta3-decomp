@@ -3403,3 +3403,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,CheckLineOfSight,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: ShootWhenInSight differs; ShootWhenInSight is new
 2026-12-27,,E,CheckLineOfSight,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,ExplodeCesna,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: nFrameGen in ExplodeCesna is gone; nFrameGen in ThrowCesnaDebris is new; ExplodeCesna is gone; CPlane::ProcessControl differs and 1 more
+2026-12-27,,D,MoveAirtrain,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: MoveCesna differs; MoveAirtrain differs
+2026-12-27,,D,MoveAirtrain,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: MoveAirtrain differs; MoveCesna differs
+2026-12-27,,E,ExplodeAirtrain,src/vehicles/Plane.cpp,identical,19.44.35230,d06a7ceb3560,

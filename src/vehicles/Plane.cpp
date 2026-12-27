@@ -421,6 +421,22 @@ MoveCesna(CPlane *plane)
 }
 
 static void
+FindAirtrainBlast(CPlane *plane, int frm, CVector &pos)
+{
+	if(frm & 1){
+		pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+		pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+		pos.y = frm - 40;
+		pos = plane->GetMatrix() * pos;
+	}else{
+		pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+		pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+		pos.y = 40 - frm;
+		pos = plane->GetMatrix() * pos;
+	}
+}
+
+static void
 ExplodeAirtrain(CPlane *plane)
 {
 	int i;
@@ -457,17 +473,7 @@ ExplodeAirtrain(CPlane *plane)
 		}
 	}
 	if(IsExplosionFrame(frm, 80)){
-		if(frm & 1){
-			pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-			pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-			pos.y = frm - 40;
-			pos = plane->GetMatrix() * pos;
-		}else{
-			pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-			pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-			pos.y = 40 - frm;
-			pos = plane->GetMatrix() * pos;
-		}
+		FindAirtrainBlast(plane, frm, pos);
 		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
 	}
 	if(frm == 60)
