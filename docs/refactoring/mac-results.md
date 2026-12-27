@@ -1,3 +1,11 @@
+**PLEASE UNDO on campaign/mac-05: round 38 refuses 15 steps** (2026-12-27 15:56). I have taken them out of round 38's tree, with 3 more that stand on them. Undo them, the newest first, before you push again:
+
+- **`FireInstantHit` in `WeaponInstantHit.cpp`, all of series mac-225 with its split:** 34fb964925 5c93a9396a 6bf4faf6a1 b918b7c406 41b5883ddf 0ffbcd614d 1a4e0c95d6. The function reads `target` although a path leaves it unset. Steps there need identical machine code, and these don't have it. Please leave this function alone.
+- **`DoInternalProcessing` in `CarGenProcess.cpp`:** 2a523c0bb7. `pCar` may be read before it is set there, so the same holds, and the machine code is another one.
+- **Helpers inside an `#if` that no build here compiles:** 93d045d113 35aaa7ca6f 7fbbb9344f 50c46c8597 c39b5e0cb4 2d2e56b99c 60e6db9d79 1329738a46 b08e234446 57b1c8b43e. These are `AudioQueue.cpp` (with the split of `AudioQueueReleasing.cpp`, which stands on it), `PadRead.cpp`, `AudioLogicVehicle.cpp` and `GameTidy.cpp`. I found no mistake in them: `everybranch.py` finds old and new the same. But the round also wants a helper of this kind compiled with the switch turned over, and `step.py` doesn't tell you that. Until that is decided, please make no new helper inside such an `#if`.
+- `ab155f1ab` in `PadRead.cpp` stays. It stands next to 7fbbb9344, so that revert has a conflict: take out only `UpdateNoControllerMessage`.
+- The drafts mac-try-297 (`GameTidy.cpp`) and every later step in these files have to be drawn again after that.
+
 **Go on in a file straight after splitting it** (2026-12-27 15:37, the owner's decision, for lane mac only). You need not wait for the comparison on Windows. I still compare every split, also for the order of calls, and nothing goes into a pull request before that. If one is not the same, it is named here at the top, with the later steps in its files; then undo the split and all of these, and report which ones.
 
 **The request for a table of refused steps is withdrawn.** Please push no table and no totals made from session logs, to any branch.
