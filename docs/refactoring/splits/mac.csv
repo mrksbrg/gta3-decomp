@@ -236,3 +236,5 @@ src/audio/AudioLogicMissionUpdate.cpp,src/audio/AudioLogicMissionPlay.cpp,eb311b
 src/audio/AudioLogicMissionUpdate.h,src/audio/AudioLogicMissionPlay.cpp,eb311b0c53
 src/audio/AudioLogicPedOneShot.cpp,src/audio/AudioLogicPed.cpp,d3d1e1ef08
 src/audio/AudioLogicPedOneShot.h,src/audio/AudioLogicPed.cpp,d3d1e1ef08
+src/peds/PlayerProcessStates.cpp,src/peds/PlayerProcess.cpp,6df83710c4
+src/peds/PlayerProcessStates.h,src/peds/PlayerProcess.cpp,6df83710c4
