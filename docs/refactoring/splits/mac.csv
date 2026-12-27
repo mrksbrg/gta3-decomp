@@ -140,3 +140,4 @@ src/core/CamCarHeight.cpp,src/core/CamCar.cpp,518115773f
 src/core/WorldFindInCubeSectors.cpp,src/core/WorldFindInCube.cpp,2f00ec54ef
 src/control/GaragesDoorPointers.cpp,src/control/GaragesDoors.cpp,4faf79572c
 src/core/CameraTrainNodes.cpp,src/core/CameraTrain.cpp,5964b3f0ed
+src/entities/PhysicalSectorsAdd.cpp,src/entities/PhysicalSectors.cpp,3200313e46
