@@ -138,3 +138,4 @@ src/peds/PedTypeLoad.cpp,src/peds/PedType.cpp,10549e316d
 src/core/FileLoaderReloadTypes.cpp,src/core/FileLoaderReload.cpp,53e12cbe3a
 src/core/CamCarHeight.cpp,src/core/CamCar.cpp,518115773f
 src/core/WorldFindInCubeSectors.cpp,src/core/WorldFindInCube.cpp,2f00ec54ef
+src/control/GaragesDoorPointers.cpp,src/control/GaragesDoors.cpp,4faf79572c
