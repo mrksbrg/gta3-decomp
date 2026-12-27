@@ -1353,6 +1353,12 @@ RestoreDummies(void)
 	}
 }
 
+static bool
+IsPlaneModel(int mi)
+{
+	return mi == MI_AIRTRAIN || mi == MI_DEADDODO;
+}
+
 static void
 RestoreVehicles(void)
 {
@@ -1373,7 +1379,7 @@ RestoreVehicles(void)
 		}
 		AddToAudio(vehicle);
 		CCarCtrl::UpdateCarCount(vehicle, false);
-		if ((mi == MI_AIRTRAIN || mi == MI_DEADDODO) && vehicle->m_rwObject){
+		if ((IsPlaneModel(mi)) && vehicle->m_rwObject){
 			RestorePlaneModel(vehicle, mi);
 		}
 	}
