@@ -161,6 +161,8 @@ def splits_untested(files):
     for f in files:
         if f.endswith(".h") and guard.git("cat-file", "-e", "HEAD:" + f) is None:
             return "%s is a new header" % f
+    if splits.DECLARED:
+        return "%s is declared by a new line" % splits.DECLARED[0]
     scores = ready.file_scores(ready.measure())
     for f in files:
         if f.endswith((".cpp", ".c")) and guard.git("cat-file", "-e", "HEAD:" + f) is not None:

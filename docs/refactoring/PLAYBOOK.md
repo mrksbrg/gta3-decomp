@@ -275,6 +275,15 @@ to one small header beside the original, such as `RendererShared.h`. Rules, all 
 
 A `static` function that is not `inline` is copied, as in point 4, not moved to the header.
 
+**A new line that declares a function of the original: written, but SWITCHED OFF** until the owner has decided (`NEW_LINES` in `splits.py`). A function that is not `static` may stay in one
+file of the split and be called from the other, if no header declares it. The file that calls it then gets one new line, `int MapIdToButtonId(int mapId);`:
+
+- Exactly the type of the original, under the same `#if`, no default argument, no `extern`. It stands once, above the first use.
+- The function stands in one other file of the split, unchanged. Nothing else in `src/` or `vendor/` has its name.
+- What calls it stood below it in the original, too.
+- Every variable stays in the original file, so the order in which they are set up stays the same.
+- The compiled code of all functions is compared, and the order of calls, whatever the file's mutation score.
+
 Do not split if a `static` function would have to lose its `static`, but for this case:
 
 **A big function whose `static` helpers would fill the file** (since 2026-12-27, checked by `step.py`). Where every further helper
@@ -1007,3 +1016,7 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-27 12:30 | win | Recipe A may pack the arguments of a function whose name stands twice, if the number of arguments tells the two apart (`argmap.py`). The struct may stand in the file already and move up unchanged, and the function may hand it on as a whole to a `static` function that got the same values in braces before. | Wanted for `CStreaming::ProcessEntitiesInSectorList` with `StreamedArea`. A draft of that step passes; 14 kinds of planted faults are refused. |
 | 2026-12-27 13:40 | win | A file made by Recipe S needs no row in `play-places.csv`: without one it has the place of the file it comes from (`unproven.py`). | `test_unproven.py` failed for each new file whose name fitted no row. |
 | 2026-12-27 14:18 | win | Splits (Recipe S) are now checked for the order of calls and random numbers, too: by `step.py` on Windows, and by each round. | A split has the same code without optimisation only. The one that made `CarSkid.cpp` (b5209ba9c) was moved right, but in the smaller file the compiler drew the random numbers of the rain splashes in another order. 102 other splits were asked again: none does that. |
+| 2026-12-27 14:35 | win | SWITCHED OFF until the owner has decided (`MOVES` in `everybranch.py`): a pure move (Recipe S) of code that the played build leaves out may stay as not proven, if `everybranch.py` finds every function word for word under the same `#if`s and nothing that surrounds them changes: every `#include`, `#undef` and `#pragma` of the original in each file (but an `#undef` of a macro that the file never names), the macros above them, too, everything in the old order, and each name declared as it was. | No compiler of the campaign's two builds sees such code, so the text has to show it. 59 of 66 splits of the played code pass this strict test; 26 kinds of planted faults are all noticed. |
+| 2026-12-27 15:20 | win | A step that says `Not-proven` leaves `not-proven.csv` when a round finds its machine code the same, as it is or with the function put back (`<lane>-results.md` says so). `everyswitch.py` compares a new file with the closest file it was split off from. | The Mac cannot compare the played build, so it marks such steps before anybody knows: 80 of the 148 of round 37 had proof already, and the list told the one who plays to try them. |
+| 2026-12-27 15:30 | win | SWITCHED OFF until the owner has decided (`NEW_LINES` in `splits.py`): Recipe S, a new line may declare a function of the original that is not `static`; see there. | `GameTidy.cpp`, `FileLoader.cpp` and `ControllerConfig.cpp` could not be split without it. The compiled code of all three drafts is the same. |
+| 2026-12-27 15:37 | win | **Lane mac only: go on in a file straight after splitting it**, before a Windows computer has compared the split. If the comparison finds a difference, undo the split and every later step that builds on it; the round names them. Every split is still compared before a pull request, also for the order of calls: `gate.py` compares each one itself now, whatever its lane had to show. Steps on replayed lines stay as they are: until the split has been played they count as not proven. | The owner's decision for lane mac, 2026-12-27. One split of that lane has failed the comparison so far: 09dd61e24, undone and made again. |
