@@ -209,6 +209,25 @@ MoveRwCamera(CCamera *camera)
 	}
 }
 
+static void
+SetLodDistance(CCamera *camera)
+{
+	if(!CCutsceneMgr::IsRunning() || CCutsceneMgr::UseLodMultiplier()){
+		camera->LODDistMultiplier = 70.0f/CDraw::GetFOV();
+#ifndef FIX_BUGS
+		// makes no sense and gone in VC
+		camera->LODDistMultiplier *= CDraw::GetAspectRatio()/(4.0f/3.0f);
+#endif
+	}else
+		camera->LODDistMultiplier = 1.0f;
+#if GTA_VERSION > GTA3_PS2_160
+	camera->GenerationDistMultiplier = camera->LODDistMultiplier;
+	camera->LODDistMultiplier *= CRenderer::ms_lodDistScale;
+#else
+	camera->GenerationDistMultiplier = 1.0f;	// temporary
+#endif
+}
+
 void
 CCamera::Process(void)
 {
@@ -580,20 +599,7 @@ CCamera::Process(void)
 		DistanceToWater = CWaterLevel::CalcDistanceToWater(GetPosition().x, GetPosition().y);
 
 	// LOD dist
-	if(!CCutsceneMgr::IsRunning() || CCutsceneMgr::UseLodMultiplier()){
-		LODDistMultiplier = 70.0f/CDraw::GetFOV();
-#ifndef FIX_BUGS
-		// makes no sense and gone in VC
-		LODDistMultiplier *= CDraw::GetAspectRatio()/(4.0f/3.0f);
-#endif
-	}else
-		LODDistMultiplier = 1.0f;
-#if GTA_VERSION > GTA3_PS2_160
-	GenerationDistMultiplier = LODDistMultiplier;
-	LODDistMultiplier *= CRenderer::ms_lodDistScale;
-#else
-	GenerationDistMultiplier = 1.0f;	// temporary
-#endif
+	SetLodDistance(this);
 
 	// Keep track of speed
 	if(m_bJustInitalised || m_bJust_Switched){
