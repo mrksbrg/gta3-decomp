@@ -127,15 +127,21 @@ int8 CRunningScript::TurnCharToFaceChar()
 	return 0;
 }
 
-int8 CRunningScript::StopPlayerLooking()
+static void
+StopLooking(CPed* pSourcePed)
 {
-	CollectParameters(&m_nIp, 1);
-	CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
 	script_assert(pSourcePed);
 	pSourcePed->ClearLookFlag();
 	pSourcePed->bKeepTryingToLook = false;
 	if (pSourcePed->GetPedState() == PED_LOOK_HEADING || pSourcePed->GetPedState() == PED_LOOK_ENTITY)
 		pSourcePed->RestorePreviousState();
+}
+
+int8 CRunningScript::StopPlayerLooking()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pSourcePed = CWorld::Players[ScriptParams[0]].m_pPed;
+	StopLooking(pSourcePed);
 	return 0;
 }
 
@@ -143,11 +149,7 @@ int8 CRunningScript::StopCharLooking()
 {
 	CollectParameters(&m_nIp, 1);
 	CPed* pSourcePed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pSourcePed);
-	pSourcePed->ClearLookFlag();
-	pSourcePed->bKeepTryingToLook = false;
-	if (pSourcePed->GetPedState() == PED_LOOK_HEADING || pSourcePed->GetPedState() == PED_LOOK_ENTITY)
-		pSourcePed->RestorePreviousState();
+	StopLooking(pSourcePed);
 	return 0;
 }
 
