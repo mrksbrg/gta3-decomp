@@ -184,3 +184,4 @@ src/core/WorldFindColliding.cpp,src/core/WorldFind.cpp,78093fcd6c
 src/control/Script5AngledAreaChecks.cpp,src/control/Script5AreaChecks.cpp,20d8cb3d86
 src/control/Script5AreaCharChecks.cpp,src/control/Script5AreaChecks.cpp,20d8cb3d86
 src/core/CameraJumpCut.cpp,src/core/CameraControlModes.cpp,e71e5c1888
+src/control/Script2Blips.cpp,src/control/Script2Long.cpp,13075ebaee
