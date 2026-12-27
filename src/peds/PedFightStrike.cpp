@@ -36,12 +36,6 @@ IsReactingToHit(CPed *hitTo)
 	return hitTo->m_curFightMove > FIGHTMOVE_GROUNDKICK && hitTo->m_curFightMove < FIGHTMOVE_IDLE2NORM;
 }
 
-static bool
-IsNotStriking(CPed *ped)
-{
-	return ped->m_curFightMove == FIGHTMOVE_NULL || ped->m_curFightMove >= FIGHTMOVE_HITFRONT;
-}
-
 void
 CPed::PlayHitSound(CPed *hitTo)
 {
@@ -78,7 +72,7 @@ CPed::PlayHitSound(CPed *hitTo)
 	};
 
 	// This is why first dimension is between FightMove 1 and 12.
-	if (IsNotStriking(this))
+	if (m_curFightMove == FIGHTMOVE_NULL || m_curFightMove >= FIGHTMOVE_HITFRONT)
 		return;
 
 	uint16 soundId;
