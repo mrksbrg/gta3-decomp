@@ -538,6 +538,7 @@ public:
 	int8 GetCharInCarPassengerSeat();
 	int8 SetCharIgnoreLevelTransitions();
 	int8 SetCharsChatting();
+	int8 SetCharUsePednodeSeek();
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
 #endif

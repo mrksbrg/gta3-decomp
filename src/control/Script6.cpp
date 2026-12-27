@@ -347,6 +347,17 @@ int8 CRunningScript::SetCharsChatting()
 	return 0;
 }
 
+int8 CRunningScript::SetCharUsePednodeSeek()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	if (ScriptParams[1])
+		pPed->m_pNextPathNode = nil;
+	pPed->bUsePedNodeSeek = !!ScriptParams[1];
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -527,15 +538,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		CGangs::SetGangPedModelOverride(ScriptParams[0], ScriptParams[1]);
 		return 0;
 	case COMMAND_SET_CHAR_USE_PEDNODE_SEEK:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		if (ScriptParams[1])
-			pPed->m_pNextPathNode = nil;
-		pPed->bUsePedNodeSeek = !!ScriptParams[1];
-		return 0;
-	}
+		return SetCharUsePednodeSeek();
 	case COMMAND_SWITCH_VEHICLE_WEAPONS:
 	{
 		CollectParameters(&m_nIp, 2);
