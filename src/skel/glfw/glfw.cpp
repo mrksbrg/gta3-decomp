@@ -1939,6 +1939,20 @@ CheckMemoryCardAtStartUp(void)
 }
 #endif
 
+#ifndef MASTER
+static void
+StartModelViewer(void)
+{
+	// This is TheModelViewer in LCS, but not compiled on III Mobile.
+	LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
+	CAnimViewer::Initialise();
+	CTimer::Update();
+#ifndef PS2_MENU
+	FrontEndMenuManager.m_bGameNotLoaded = false;
+#endif
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2115,13 +2129,7 @@ main(int argc, char *argv[])
 
 #ifndef MASTER
 		if (gbModelViewer) {
-			// This is TheModelViewer in LCS, but not compiled on III Mobile.
-			LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
-			CAnimViewer::Initialise();
-			CTimer::Update();
-#ifndef PS2_MENU
-			FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
+			StartModelViewer();
 		}
 #endif
 
