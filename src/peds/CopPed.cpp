@@ -842,6 +842,16 @@ CanPullPlayerFromCar(CCopPed *cop, CPlayerPed *player)
 		player && player->EnteringCar() && cop->m_fDistanceToTarget < 1.3f;
 }
 
+static void
+FollowSeekTarget(CCopPed *cop, CPlayerPed *player)
+{
+	if (cop->m_nPedState == PED_SEEK_POS) {
+		FollowSeekPosition(cop, player);
+	} else if (cop->m_nPedState == PED_SEEK_ENTITY) {
+		FollowSeekEntity(cop, player);
+	}
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -915,11 +925,7 @@ CCopPed::ProcessControl(void)
 			SetArrestPlayer(player);
 		}
 	} else {
-		if (m_nPedState == PED_SEEK_POS) {
-			FollowSeekPosition(this, player);
-		} else if (m_nPedState == PED_SEEK_ENTITY) {
-			FollowSeekEntity(this, player);
-		}
+		FollowSeekTarget(this, player);
 	}
 	if (!m_bStopAndShootDisabledZone)
 		return;
