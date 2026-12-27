@@ -1,31 +1,33 @@
 # What to play by hand, on one page
 
 No test and no compiler shows that the steps behind this page are right. A script and a reader have compared them with the old code.
-Go through the list once, from the top: the riskiest come first. Half an hour should do for all of it.
+Go through the list once, from the top: the riskiest come first. An hour should do for all of it.
 
 **If something looks wrong or the game crashes:** write down the number, where you were and what you did. That is enough to find the step
 and take it back. The full list with commits is in [`not-proven-play.md`](not-proven-play.md).
 
 | | What to do | What would look wrong |
 | --- | --- | --- |
-| 1 | Bring a car that a crane wants to its place: the crane at Portland harbour or the military one. | The hook misses the car's roof, does not take it, hangs in the wrong place, sets it down somewhere else, or stops halfway when you walk off. |
-| 2 | Switch the free camera on in the settings. Aim a pistol, an M16 and a rocket launcher while you turn the camera. | The arm, or with a heavy weapon the whole player, does not follow the camera, or shots go another way. |
-| 3 | Walk and run into people on the pavement, into gang members and into people who stand still. Lead somebody through a crowd in a mission. | People walk through each other or through you, get stuck, or nobody steps aside, pushes back or falls over. |
-| 4 | Get into a car, a van and a bus from both sides, also into a low sports car. Pull drivers out. | The wrong movement plays, the player stands in the door, or gets in on the right and does not move over to the wheel. |
-| 5 | Hit and shoot somebody who already lies on the ground, on the back and on the front. Go on with the bat until they die. | The body does not twitch or turns over, or the last hit does not push it away. |
-| 6 | Shoot the sniper rifle, and then other weapons, at a wall, a car, a loose box and a person. Shoot at the same things out of a car's window. | You do not hit what you aim at, or a hit makes no sound, sparks, mark or blood. |
-| 7 | At night and in rain, look at a car from the front, the back and the side: brake, reverse, siren, alarm, a taxi, a truck with six wheels. | Lights, smoke or skid marks are missing, stand beside the car, or stay on. |
-| 8 | Push one car onto another. Stand on a moving boat, and steer a boat into people. | Things stick inside each other or are thrown far away, or you fall through the boat. |
-| 9 | Get wanted and fight armed police from behind a car, also with the bat and out of a car. | They never duck, never get up again, or stand there without shooting. |
-| 10 | Drive fast into traffic, into two cars at once and along a wall. | Cars do not bounce, dent or sound, or never slide to a stop. |
-| 11 | Park a car across the pavement and watch people come. Watch somebody in a mission walk a route to its end. | They walk into the car for good, or do not stop or turn at the end of the route. |
-| 12 | Aim at people and at things you can target. Change the target to the left and to the right, with several of them around you, near and far. | The player locks on to the wrong one, to somebody out of range or behind you, or not at all. |
-| 13 | Play a mission with an explosion in it, and one in which a road is closed or somebody guards a place. Let people walk into loose things. | The mission does not notice the explosion, traffic drives where the road is closed, the guard leaves, or things slide on for ever. |
+| 1 | Play several missions on each island from start to end. Fail one and try it again. Choose one in which a road is closed, too. Start a taxi, a vigilante and a rampage mission. | A person, a car, a marker or a text is missing or in the wrong place, a voice does not come, a timer stands still, traffic drives on the closed road, the mission goes on too early or never, or the screen stays black. |
+| 2 | Use the garages: the paint shop when you are wanted, all three bomb shops, the crusher, the garages that collect cars, and your own. Drive in and out, and walk away from an open one. | The door stays open or shut, takes the wrong car, the police go on hunting you after the paint shop, or a price or an explanation is wrong. |
+| 3 | Drive with the keyboard and with a gamepad: steer, brake, horn, jump out, shoot out of the side windows, turn the tank's gun. Then walk with the same two. | A key does nothing or something else, the car pulls to one side, or the engine sounds wrong or stops. |
+| 4 | Switch through all radio stations, also your own MP3s, in a car and in a police car. Pause, go on, get out and in again. | A name is missing or wrong, the station begins at the wrong place, or it stays silent. |
+| 5 | Burn something with the flamethrower. Throw grenades and shoot a rocket between cars and people. | Fire, smoke or sparks are missing or stay for ever, a sound comes from the wrong side, or things near it neither burn nor fly away. |
+| 6 | Go through all cameras in a car, on foot and on a train. Let the police chase you with the cinematic one, and zoom with the sniper rifle. With the free camera, aim a pistol, an M16 and a rocket launcher. | The picture jumps, looks through a wall or loses you, a camera is left out, or the arm does not follow where you aim. |
+| 7 | Aim at people and at things you can target. Change the target to the left and to the right, with several of them around you, near and far. | The player locks on to the wrong one, to somebody out of range or behind you, or not at all. |
+| 8 | Bring a car that a crane wants to its place: the crane at Portland harbour or the military one. Get wanted until a helicopter comes, and shoot it down. | The hook misses the car, sets it down somewhere else or stops halfway, or the helicopter does not follow, shoot or crash. |
+| 9 | At night and in rain, look at street lamps, water and cars from all sides: brake, reverse, siren, alarm, a taxi, a truck with six wheels. | Lights, shadows, splashes, smoke or skid marks are missing, stand beside their place, or stay on. |
+| 10 | Press F1 after a crash to see it again, F2 to save it and F3 to play the saved one. Save the game at each hideout with a car in the garage, and load it. | The replay shows wrong cars, doors or people, or after loading a car, a building, a mission or the statistics are not as before. |
+| 11 | Walk and run into people on the pavement. Get into a car, a van, a bus and a low sports car from both sides, and pull drivers out. | People get stuck or walk through each other, the wrong movement plays, or the player stands in the door. |
+| 12 | Hit and shoot somebody who lies on the ground. Shoot the sniper rifle at a wall, a car and a person, and other weapons out of a car. Fight armed police from behind a car. | The body does not twitch, a hit makes no sound, sparks or blood, or the police never duck or never shoot. |
+| 13 | Drive fast into traffic, push one car onto another, steer a boat into people, and park across the pavement. | Things stick inside each other or fly far away, cars do not sound or never slide to a stop, or people walk into the car for good. |
 
-A test game plays what is in rows 12 and 13 since 26 December, just as the original does. They come last for that reason, not because their risk is
-the lowest in the full list.
+Go on to 13 even if time is short: 11 to 13 took over what stood on this page before 27 December, and their steps are still not proven. The mission with an
+explosion in it is gone: a test game plays that now, just as the original does.
 
-One step cannot be seen by playing: `IsWaterPointBlocked` in `WaterLevel.cpp` only works when the game's file `data/waterpro.dat` is missing and
-the game has to work out the water by itself.
+Some steps cannot be tried on purpose:
 
-The adrenaline pill stood here first until 26 December. A test game takes one now, and the two steps behind it are proven.
+- In `WaterLevel.cpp`, the steps that work out the water only run when the game's file `data/waterpro.dat` is missing.
+- In `TexRead.cpp`, the steps that write the picture file only run on the very first start, or after a change of the graphics card.
+- Lines for people who make the game (`Debug.cpp`, `PathDisplay.cpp`) are switched off.
+- About 40 more changes stand in code that this build leaves out. They have their own section at the end of `not-proven-play.md`.
