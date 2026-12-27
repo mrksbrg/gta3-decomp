@@ -3720,3 +3720,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is new; ??_C@_0BP@OEMHJICL@CStreaming?3?3RequestModelStream@ is gone; ??_C@_0CC@DBIIELIN@?$CB?$CIms_bLoadingBigModel?5?$CG?$CG?5ch?5?$DN?$DN?5@ is gone and 2 more
 2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs
 2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,

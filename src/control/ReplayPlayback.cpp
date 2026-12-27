@@ -317,6 +317,13 @@ CReplay::PlayBackTimer(tTimerPacket *pt, CAddressInReplayBuffer *buffer, uint32 
 	buffer->m_nOffset += sizeof(tTimerPacket);
 }
 
+void
+CReplay::PlayBackClock(tClockPacket *pc, CAddressInReplayBuffer *buffer)
+{
+	CClock::SetGameClock(pc->hours, pc->minutes);
+	buffer->m_nOffset += sizeof(tClockPacket);
+}
+
 bool
 CReplay::PlayBackEndOfBuffer(CAddressInReplayBuffer *buffer)
 {
@@ -388,8 +395,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_CLOCK:
 		{
 			tClockPacket* pc = (tClockPacket*)&ptr[offset];
-			CClock::SetGameClock(pc->hours, pc->minutes);
-			buffer->m_nOffset += sizeof(tClockPacket);
+			PlayBackClock(pc, buffer);
 			break;
 		}
 		case REPLAYPACKET_WEATHER:
