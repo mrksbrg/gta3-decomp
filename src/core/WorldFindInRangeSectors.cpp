@@ -31,10 +31,9 @@ AddFoundEntity(CEntity **entities, int16 *count, CEntity *entity)
 }
 
 void
-CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, float radius, bool ignoreZ, int16 *numObjects,
-                                     int16 lastObject, CEntity **objects)
+CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, const CSearchInRange &search)
 {
-	float radiusSqr = radius * radius;
+	float radiusSqr = search.radius * search.radius;
 	float objDistSqr;
 
 	for(CPtrNode *node = list.first; node; node = node->next) {
@@ -43,13 +42,13 @@ CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, floa
 			object->m_scanCode = GetCurrentScanCode();
 
 			CVector diff = centre - object->GetPosition();
-			if(ignoreZ)
+			if(search.only2D)
 				objDistSqr = diff.MagnitudeSqr2D();
 			else
 				objDistSqr = diff.MagnitudeSqr();
 
-			if(objDistSqr < radiusSqr && *numObjects < lastObject) {
-				AddFoundEntity(objects, numObjects, object);
+			if(objDistSqr < radiusSqr && *search.count < search.max) {
+				AddFoundEntity(search.entities, search.count, object);
 			}
 		}
 	}
