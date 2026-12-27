@@ -63,6 +63,20 @@ FindTraction(CAutomobile *car)
 	return traction;
 }
 
+static void
+FindGripForChase(CAutomobile *car, bool &strongGrip1, bool &strongGrip2)
+{
+	if(IsAttackingWantedPlayer(car)){
+
+		strongGrip1 = true;
+		if(FindPlayerSpeed().Magnitude() > 0.4f &&
+			car->m_vecMoveSpeed.Magnitude() < 0.3f)
+			strongGrip2 = true;
+		else if((car->GetPosition() - FindPlayerCoors()).Magnitude() > 50.0f)
+			strongGrip2 = true;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -83,15 +97,7 @@ CAutomobile::ProcessControl(void)
 	// Improve grip of vehicles in certain cases
 	bool strongGrip1 = false;
 	bool strongGrip2 = false;
-	if(IsAttackingWantedPlayer(this)){
-
-		strongGrip1 = true;
-		if(FindPlayerSpeed().Magnitude() > 0.4f &&
-			m_vecMoveSpeed.Magnitude() < 0.3f)
-			strongGrip2 = true;
-		else if((GetPosition() - FindPlayerCoors()).Magnitude() > 50.0f)
-			strongGrip2 = true;
-	}
+	FindGripForChase(this, strongGrip1, strongGrip2);
 
 	if(bIsBus)
 		ProcessAutoBusDoors();
