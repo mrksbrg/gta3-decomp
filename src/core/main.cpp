@@ -751,13 +751,9 @@ SetVersionTextStyle(void)
 }
 #endif
 
-static void
-DisplayPosition(bool bDisplayRate)
+static int32
+FindZoneOfPlayer(const CVector &pos)
 {
-	char str[200];
-	wchar ustr[200];
-
-	CVector pos = FindPlayerCoors();
 	int32 ZoneId = ARRAY_SIZE(ZonePrint)-1; // no zone
 		
 	for ( int32 i = 0; i < ARRAY_SIZE(ZonePrint)-1; i++ )
@@ -768,6 +764,18 @@ DisplayPosition(bool bDisplayRate)
 			ZoneId = i;
 		}
 	}
+	return ZoneId;
+}
+
+static void
+DisplayPosition(bool bDisplayRate)
+{
+	char str[200];
+	wchar ustr[200];
+
+	CVector pos = FindPlayerCoors();
+	int32 ZoneId = FindZoneOfPlayer(pos);
+	
 
 	//NOTE: fps should be 30, but its 29 due to different fp2int conversion 
 	if ( bDisplayRate )
