@@ -217,6 +217,14 @@ int8 CRunningScript::IsCharStopped()
 	return 0;
 }
 
+int8 CRunningScript::GetNumberOfCarsCollectedByGarage()
+{
+	CollectParameters(&m_nIp, 1);
+	ScriptParams[0] = CGarages::QueryCarsCollected(ScriptParams[0]);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -668,10 +676,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		CGarages::DeActivateGarage(ScriptParams[0]);
 		return 0;
 	case COMMAND_GET_NUMBER_OF_CARS_COLLECTED_BY_GARAGE:
-		CollectParameters(&m_nIp, 1);
-		ScriptParams[0] = CGarages::QueryCarsCollected(ScriptParams[0]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
+		return GetNumberOfCarsCollectedByGarage();
 	case COMMAND_HAS_CAR_BEEN_TAKEN_TO_GARAGE:
 		CollectParameters(&m_nIp, 2);
 		UpdateCompareFlag(CGarages::HasThisCarBeenCollected(ScriptParams[0], ScriptParams[1] - 1));
