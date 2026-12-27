@@ -659,6 +659,28 @@ Is3DLocateCharObjectCommand(int32 command)
 	return b3D;
 }
 
+static void
+DecideCharObjectByVehicle(int32 command, CPed *pPed, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_2D:
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_2D:
+	case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_2D:
+	case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_3D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -699,23 +721,7 @@ void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 			Y + dY >= pos.y;
 	}
 	if (in_area) {
-		switch (command) {
-		case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_2D:
-		case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D:
-			result = true;
-			break;
-		case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_2D:
-		case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D:
-			result = !pPed->bInVehicle;
-			break;
-		case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_2D:
-		case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_3D:
-			result = pPed->bInVehicle;
-			break;
-		default:
-			script_assert(false);
-			break;
-		}
+		DecideCharObjectByVehicle(command, pPed, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
