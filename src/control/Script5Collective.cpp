@@ -14,6 +14,12 @@ ForgetCollectiveMember(int i)
 	CTheScripts::CollectiveArray[i].pedIndex = 0;
 }
 
+static CVector
+GetPositionOfMember(CPed* pPed)
+{
+	return pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+}
+
 static bool
 IsWithinDistance2D(const CVector &pos, float X, float Y, const CVector2D &distance)
 {
@@ -103,7 +109,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		switch (command) {
 		case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
 		case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
@@ -199,7 +205,7 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
@@ -270,7 +276,7 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
@@ -340,7 +346,7 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
@@ -477,7 +483,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		DecideByCommand(pPed, command, result, decided);
 		if (!decided) {
 			bool in_area;
