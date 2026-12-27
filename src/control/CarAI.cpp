@@ -404,6 +404,25 @@ BlockCarNearby(CVehicle *pVehicle)
 	}
 }
 
+static void
+JoinChase(CVehicle *pVehicle)
+{
+	if (pVehicle->bIsLawEnforcer && FindPlayerPed()->m_pWanted->GetWantedLevel() > 0 && !CCullZones::NoPolice()){
+		if (ABS(FindPlayerCoors().x - pVehicle->GetPosition().x) > 10.0f ||
+		  ABS(FindPlayerCoors().y - pVehicle->GetPosition().y) > 10.0f){
+			pVehicle->AutoPilot.m_nCruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pVehicle);
+			pVehicle->SetStatus(STATUS_PHYSICS);
+			pVehicle->AutoPilot.m_nCarMission = 
+				CCarAI::FindPoliceCarMissionForWantedLevel();
+			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+		}else if (pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE){
+			pVehicle->SetStatus(STATUS_PHYSICS);
+			StopAndLetOfficersOut(pVehicle);
+		}
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -467,20 +486,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			BlockCarNearby(pVehicle);
 			break;
 		default:
-			if (pVehicle->bIsLawEnforcer && FindPlayerPed()->m_pWanted->GetWantedLevel() > 0 && !CCullZones::NoPolice()){
-				if (ABS(FindPlayerCoors().x - pVehicle->GetPosition().x) > 10.0f ||
-				  ABS(FindPlayerCoors().y - pVehicle->GetPosition().y) > 10.0f){
-					pVehicle->AutoPilot.m_nCruiseSpeed = FindPoliceCarSpeedForWantedLevel(pVehicle);
-					pVehicle->SetStatus(STATUS_PHYSICS);
-					pVehicle->AutoPilot.m_nCarMission = 
-						FindPoliceCarMissionForWantedLevel();
-					pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-					pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-				}else if (pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE){
-					pVehicle->SetStatus(STATUS_PHYSICS);
-					StopAndLetOfficersOut(pVehicle);
-				}
-			}
+			JoinChase(pVehicle);
 			break;
 		}
 		break;
