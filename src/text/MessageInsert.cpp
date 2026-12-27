@@ -15,69 +15,6 @@ IsLetterInTildes(wchar *str, int32 i, wchar letter)
 }
 
 static bool
-IsNumberToken(wchar *str, int32 c)
-{
-#ifdef MORE_LANGUAGES
-	return (CFont::IsJapanese() && str[c] == (0x8000 | '~') && str[c + 1] == (0x8000 | '1') && str[c + 2] == (0x8000 | '~')) ||
-		(!CFont::IsJapanese() && IsLetterInTildes(str, c, '1'));
-#else
-	return str[c] == '~' && str[c + 1] == '1' && str[c + 2] == '~';
-#endif
-}
-
-static void
-WriteDigits(wchar *wNumStr, size_t outLen, wchar *&outstr)
-{
-	for (int j = 0; j < outLen; )
-		*(outstr++) = wNumStr[j++];
-}
-
-void
-CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *outstr)
-{
-	char numStr[10];
-	wchar wNumStr[10];
-
-	if (str == nil) {
-		*outstr = '\0';
-		return;
-	}
-
-	sprintf(numStr, "%d", n1);
-	size_t outLen = strlen(numStr);
-	AsciiToUnicode(numStr, wNumStr);
-	if (str[0] == 0) {
-		*outstr = '\0';
-		return;
-	}
-
-	int32 size = GetWideStringLength(str);
-
-	int32 i = 0;
-
-	for (int32 c = 0; c < size;) {
-		if (IsNumberToken(str, c)) {
-			c += 3;
-			WriteDigits(wNumStr, outLen, outstr);
-
-			i++;
-			switch (i) {
-			case 1: sprintf(numStr, "%d", n2); break;
-			case 2: sprintf(numStr, "%d", n3); break;
-			case 3: sprintf(numStr, "%d", n4); break;
-			case 4: sprintf(numStr, "%d", n5); break;
-			case 5: sprintf(numStr, "%d", n6); break;
-			}
-			outLen = strlen(numStr);
-			AsciiToUnicode(numStr, wNumStr);
-		} else {
-			*(outstr++) = str[c++];
-		}
-	}
-	*outstr = '\0';
-}
-
-static bool
 IsMissing(wchar *str1, wchar *str2)
 {
 	return !str1 || !str2;
