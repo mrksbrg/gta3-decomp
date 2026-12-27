@@ -36,6 +36,7 @@
 #include "CameraControlModes.h"
 #include "CameraControlGarage.h"
 #include "CameraControlOnFoot.h"
+#include "CameraControlInVehicle.h"
 
 #define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
 
@@ -112,33 +113,6 @@ StopFinishedTransition(CCamera *cam)
 #endif
 
 static void
-ChooseModeByVehicleType(CCamera *cam, int16 &ReqMode)
-{
-	switch(((CVehicle*)cam->pTargetEntity)->m_vehType){
-	case VEHICLE_TYPE_CAR:
-	case VEHICLE_TYPE_BIKE:
-		if(CGarages::IsPointInAGarageCameraZone(cam->pTargetEntity->GetPosition())){
-			if(IsGarageCamPositionNeeded(cam)){
-				if(cam->pToGarageWeAreIn){
-					FixCameraInGarageInCar(cam);
-				}
-			}
-
-			ChooseModeInVehicleInGarage(cam, ReqMode);
-		}else{
-			LeaveGarage(cam);
-			cam->m_bGarageFixedCamPositionSet = false;
-			ReqMode = CCam::MODE_CAM_ON_A_STRING;
-		}
-		break;
-	case VEHICLE_TYPE_BOAT:
-		ReqMode = CCam::MODE_BEHINDBOAT;
-		break;
-	default: break;
-	}
-}
-
-static void
 ChooseModeForWeapon(CCamera *cam, int16 &ReqMode, bool stairs, bool &PlaceForFixedWhenSniperFound)
 {
 	if(cam->PlayerWeaponMode.Mode != CCam::MODE_NONE && !stairs){
@@ -161,37 +135,6 @@ StartTransitionOrJumpCut(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
 	}else if(HasFixedCameraNewTarget(cam, ReqMode)){
 		StartTransitionToNewTarget(cam, ReqMode);
 	}
-}
-
-static void
-ControlOnRoadOrWater(CCamera *cam, int16 &ReqMode)
-{
-	float CloseInCarHeightTarget = 0.0f;
-	bool boatTarget = false;
-
-	if(((CVehicle*)cam->pTargetEntity)->IsBoat())
-		boatTarget = true;
-
-	// Change user selected mode
-	ChangeCarZoom(cam);
-
-	KeepCarCamOnString(cam, ReqMode);
-
-	ChooseModeByVehicleType(cam, ReqMode);
-
-	// Car zoom value
-	ChooseCarZoomValue(cam, ReqMode);
-
-	ChooseModeByCarZoom(cam, ReqMode);
-
-	// Smooth zoom value - ugly code
-	SmoothZoomOfCar(cam, CloseInCarHeightTarget);
-
-	WellBufferMe(CloseInCarHeightTarget, &cam->Cams[cam->ActiveCam].m_fCloseInCarHeightOffset, &cam->Cams[cam->ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
-
-	// Fallen into water
-	if(HasVehicleFallenIntoWater(cam, boatTarget))
-		ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
 }
 
 static void
