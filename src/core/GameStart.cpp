@@ -663,6 +663,35 @@ void CGame::ShutDownForRestart(void)
 	TidyUpMemory(true, false);
 }
 
+#ifndef PS2_MENU
+static void
+LoadGameOrRestart(void)
+{
+	if ( GenericLoad() == true )
+	{
+		DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+		CTrain::InitTrains();
+		CPlane::InitPlanes();
+	}
+	else
+	{
+		for ( int32 i = 0; i < 50; i++ )
+		{
+			HandleExit();
+			FrontEndMenuManager.MessageScreen("FED_LFL"); // Loading save game has failed. The game will restart now. 
+		}
+		
+		CGame::ShutDownForRestart();
+		CTimer::Stop();
+		CTimer::Initialise();
+		FrontEndMenuManager.m_bWantToLoad = false;
+		CGame::ReInitGameObjectVariables();
+		CGame::currLevel = LEVEL_INDUSTRIAL;
+		CCollision::SortOutCollisionAfterLoad();
+	}
+}
+#endif
+
 void CGame::InitialiseWhenRestarting(void)
 {
 	CRect rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -781,28 +810,7 @@ void CGame::InitialiseWhenRestarting(void)
 #else
 	if ( FrontEndMenuManager.m_bWantToLoad == true )
 	{
-		if ( GenericLoad() == true )
-		{
-			DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
-			CTrain::InitTrains();
-			CPlane::InitPlanes();
-		}
-		else
-		{
-			for ( int32 i = 0; i < 50; i++ )
-			{
-				HandleExit();
-				FrontEndMenuManager.MessageScreen("FED_LFL"); // Loading save game has failed. The game will restart now. 
-			}
-			
-			ShutDownForRestart();
-			CTimer::Stop();
-			CTimer::Initialise();
-			FrontEndMenuManager.m_bWantToLoad = false;
-			ReInitGameObjectVariables();
-			currLevel = LEVEL_INDUSTRIAL;
-			CCollision::SortOutCollisionAfterLoad();
-		}
+		LoadGameOrRestart();
 	}
 #endif
 	
