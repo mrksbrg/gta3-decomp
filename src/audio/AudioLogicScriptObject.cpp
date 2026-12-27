@@ -213,7 +213,6 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
 	CPlayerPed *playerPed;
 	uint8 Vol;
-	float distSquared;
 
 	static uint8 iSound = 0;
 
