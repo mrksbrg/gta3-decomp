@@ -80,6 +80,20 @@ DecideByVehicleOfMember(CPed* pPed, int32 command, bool &result)
 	}
 }
 
+static void
+DecideByStopCommand(CPed* pPed, int32 command, bool& result, bool& decided)
+{
+	switch (command) {
+	case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
+		DecideByStoppedPed(pPed, result, decided);
+		break;
+	default:
+		break;
+	}
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -110,15 +124,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 			continue;
 		}
 		CVector pos = GetPositionOfMember(pPed);
-		switch (command) {
-		case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
-		case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
-		case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-			DecideByStoppedPed(pPed, result, decided);
-			break;
-		default:
-			break;
-		}
+		DecideByStopCommand(pPed, command, result, decided);
 		if (!decided) {
 			bool in_area;
 			if (b3D) {
