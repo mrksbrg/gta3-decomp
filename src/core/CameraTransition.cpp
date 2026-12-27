@@ -434,6 +434,80 @@ IsFightOver(CCamera *camera, int16 newMode)
 	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM && newMode == CCam::MODE_FOLLOWPED;
 }
 
+static void
+PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
+{
+	switch(newMode){
+	case CCam::MODE_BEHINDCAR:
+#ifdef PS2_CAM_TRANSITION
+		camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
+		camera->Cams[camera->ActiveCam].Beta = camera->Cams[(camera->ActiveCam+1)%2].Beta;
+#endif
+		camera->Cams[camera->ActiveCam].BetaSpeed = 0.0f;
+		break;
+
+	case CCam::MODE_BEHINDBOAT:
+#ifdef PS2_CAM_TRANSITION
+		camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
+		camera->Cams[camera->ActiveCam].Beta = camera->Cams[(camera->ActiveCam+1)%2].Beta;
+#endif
+		camera->Cams[camera->ActiveCam].BetaSpeed = 0.0f;
+		break;
+
+	case CCam::MODE_FOLLOWPED:
+		FollowPed(camera);
+		break;
+
+	case CCam::MODE_SNIPER:
+	case CCam::MODE_ROCKETLAUNCHER:
+	case CCam::MODE_M16_1STPERSON:
+	case CCam::MODE_SNIPER_RUNABOUT:
+	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
+	case CCam::MODE_1STPERSON_RUNABOUT:
+	case CCam::MODE_M16_1STPERSON_RUNABOUT:
+	case CCam::MODE_FIGHT_CAM_RUNABOUT:
+	case CCam::MODE_HELICANNON_1STPERSON:
+		FaceSameWayAsPlayer(camera);
+		break;
+
+	case CCam::MODE_SYPHON:
+#ifdef PS2_CAM_TRANSITION
+		camera->Cams[camera->ActiveCam].Beta = camera->Cams[(camera->ActiveCam+1)%2].Beta;
+		camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
+#endif
+		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
+		camera->Cams[camera->ActiveCam].AlphaSpeed = 0.0f;
+		break;
+
+	case CCam::MODE_CAM_ON_A_STRING:
+		FollowVehicle(camera, switchFromFixed);
+		break;
+
+	case CCam::MODE_PED_DEAD_BABY:
+#ifdef PS2_CAM_TRANSITION
+		camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
+#endif
+		camera->Cams[camera->ActiveCam].Alpha = DEGTORAD(15.0f);
+		break;
+
+#ifdef PS2_CAM_TRANSITION
+	case CCam::MODE_PLAYER_FALLEN_WATER:
+		camera->Cams[camera->ActiveCam].m_vecLastAboveWaterCamPosition = camera->Cams[(camera->ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
+		break;
+#endif
+
+	case CCam::MODE_FIGHT_CAM:
+#ifdef PS2_CAM_TRANSITION
+		camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
+#endif
+		camera->Cams[camera->ActiveCam].Beta = 0.0f;
+		camera->Cams[camera->ActiveCam].BetaSpeed = 0.0f;
+		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
+		camera->Cams[camera->ActiveCam].AlphaSpeed = 0.0f;
+		break;
+	}
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -469,75 +543,7 @@ CCamera::StartTransition(int16 newMode)
 	// PS2 also copies values to ActiveCam here
 	NoteSwitchFrom1stPerson(this, newMode, switch1stPersonToVehicle);
 
-	switch(newMode){
-	case CCam::MODE_BEHINDCAR:
-#ifdef PS2_CAM_TRANSITION
-		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
-		Cams[ActiveCam].Beta = Cams[(ActiveCam+1)%2].Beta;
-#endif
-		Cams[ActiveCam].BetaSpeed = 0.0f;
-		break;
-
-	case CCam::MODE_BEHINDBOAT:
-#ifdef PS2_CAM_TRANSITION
-		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
-		Cams[ActiveCam].Beta = Cams[(ActiveCam+1)%2].Beta;
-#endif
-		Cams[ActiveCam].BetaSpeed = 0.0f;
-		break;
-
-	case CCam::MODE_FOLLOWPED:
-		FollowPed(this);
-		break;
-
-	case CCam::MODE_SNIPER:
-	case CCam::MODE_ROCKETLAUNCHER:
-	case CCam::MODE_M16_1STPERSON:
-	case CCam::MODE_SNIPER_RUNABOUT:
-	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
-	case CCam::MODE_1STPERSON_RUNABOUT:
-	case CCam::MODE_M16_1STPERSON_RUNABOUT:
-	case CCam::MODE_FIGHT_CAM_RUNABOUT:
-	case CCam::MODE_HELICANNON_1STPERSON:
-		FaceSameWayAsPlayer(this);
-		break;
-
-	case CCam::MODE_SYPHON:
-#ifdef PS2_CAM_TRANSITION
-		Cams[ActiveCam].Beta = Cams[(ActiveCam+1)%2].Beta;
-		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
-#endif
-		Cams[ActiveCam].Alpha = 0.0f;
-		Cams[ActiveCam].AlphaSpeed = 0.0f;
-		break;
-
-	case CCam::MODE_CAM_ON_A_STRING:
-		FollowVehicle(this, switchFromFixed);
-		break;
-
-	case CCam::MODE_PED_DEAD_BABY:
-#ifdef PS2_CAM_TRANSITION
-		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
-#endif
-		Cams[ActiveCam].Alpha = DEGTORAD(15.0f);
-		break;
-
-#ifdef PS2_CAM_TRANSITION
-	case CCam::MODE_PLAYER_FALLEN_WATER:
-		Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
-		break;
-#endif
-
-	case CCam::MODE_FIGHT_CAM:
-#ifdef PS2_CAM_TRANSITION
-		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
-#endif
-		Cams[ActiveCam].Beta = 0.0f;
-		Cams[ActiveCam].BetaSpeed = 0.0f;
-		Cams[ActiveCam].Alpha = 0.0f;
-		Cams[ActiveCam].AlphaSpeed = 0.0f;
-		break;
-	}
+	PrepareCamForMode(this, newMode, switchFromFixed);
 
 #ifndef PS2_CAM_TRANSITION
 	Cams[ActiveCam].Init();
