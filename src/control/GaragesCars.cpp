@@ -199,6 +199,13 @@ IsWantedCarAloneInside(CGarage *garage)
 	return garage->m_pTarget && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) && !garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget);
 }
 
+static bool
+IsPlayerFurtherAwayThan(CGarage *garage, float distance)
+{
+	return Abs(FindPlayerCoors().x - garage->GetGarageCenterX()) > distance ||
+		Abs(FindPlayerCoors().y - garage->GetGarageCenterY()) > distance;
+}
+
 static void
 CloseGarageForModel(CGarage *garage)
 {
@@ -209,8 +216,7 @@ CloseGarageForModel(CGarage *garage)
 				garage->m_eGarageState = GS_CLOSING;
 			}
 		}
-		else if (Abs(FindPlayerCoors().x - garage->GetGarageCenterX()) > DISTANCE_TO_CLOSE_COLLECTSPECIFICCARS_GARAGE ||
-			Abs(FindPlayerCoors().y - garage->GetGarageCenterY()) > DISTANCE_TO_CLOSE_COLLECTSPECIFICCARS_GARAGE) {
+		else if (IsPlayerFurtherAwayThan(garage, DISTANCE_TO_CLOSE_COLLECTSPECIFICCARS_GARAGE)) {
 			garage->m_eGarageState = GS_CLOSING;
 			garage->m_pTarget = nil;
 		}
@@ -310,8 +316,7 @@ void CGarage::UpdateGarageForCarList()
 	switch (m_eGarageState) {
 	case GS_OPENED:
 		AimAtCarForCraig(this);
-		if (Abs(FindPlayerCoors().x - GetGarageCenterX()) > DISTANCE_TO_CLOSE_COLLECTCARS_GARAGE ||
-			Abs(FindPlayerCoors().y - GetGarageCenterY()) > DISTANCE_TO_CLOSE_COLLECTCARS_GARAGE) {
+		if (IsPlayerFurtherAwayThan(this, DISTANCE_TO_CLOSE_COLLECTCARS_GARAGE)) {
 			m_eGarageState = GS_CLOSING;
 			m_pTarget = nil;
 			break;
