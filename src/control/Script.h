@@ -509,6 +509,14 @@ enum {
 	MAX_NUM_STORED_LINES = 1024
 };
 
+struct CAreaCorners
+{
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+};
+
 class CTheScripts
 {
 public:
@@ -624,7 +632,7 @@ public:
 	static void UpdateObjectIndices();
 	static void ReadMultiScriptFileOffsetsFromScript();
 	static void DrawScriptSpheres();
-	static void HighlightImportantArea(uint32, float, float, float, float, float);
+	static void HighlightImportantArea(uint32, const CAreaCorners&, float);
 	static void HighlightImportantAngledArea(uint32, float, float, float, float, float, float, float, float, float);
 	static void DrawDebugSquare(float, float, float, float);
 	static void DrawDebugAngledSquare(float, float, float, float, float, float, float, float);

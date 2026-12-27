@@ -116,7 +116,7 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, infX, infY, supX, supY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -359,7 +359,7 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, infX, infY, supX, supY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -457,7 +457,7 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, infX, infY, supX, supY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
@@ -466,23 +466,23 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
 }
 
-void CTheScripts::HighlightImportantArea(uint32 id, float x1, float y1, float x2, float y2, float z)
+void CTheScripts::HighlightImportantArea(uint32 id, const CAreaCorners &corners, float z)
 {
 	float infX, infY, supX, supY;
-	if (x1 < x2) {
-		infX = x1;
-		supX = x2;
+	if (corners.x1 < corners.x2) {
+		infX = corners.x1;
+		supX = corners.x2;
 	} else {
-		infX = x2;
-		supX = x1;
+		infX = corners.x2;
+		supX = corners.x1;
 	}
-	if (y1 < y2) {
-		infY = y1;
-		supY = y2;
+	if (corners.y1 < corners.y2) {
+		infY = corners.y1;
+		supY = corners.y2;
 	}
 	else {
-		infY = y2;
-		supY = y1;
+		infY = corners.y2;
+		supY = corners.y1;
 	}
 	CVector center;
 	center.x = (infX + supX) / 2;
