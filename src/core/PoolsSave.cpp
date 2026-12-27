@@ -439,6 +439,21 @@ VALIDATESAVEBUF(*size);
 #undef CopyToBuf
 }
 
+#ifndef COMPATIBLE_SAVES
+static void
+CopyLoadedPed(CPed *const &pPed, CPlayerPed *pBufferPlayer)
+{
+	pPed->SetPosition(pBufferPlayer->GetPosition());
+	pPed->m_fHealth = pBufferPlayer->m_fHealth;
+	pPed->m_fArmour = pBufferPlayer->m_fArmour;
+	pPed->CharCreatedBy = pBufferPlayer->CharCreatedBy;
+	pPed->m_currentWeapon = 0;
+	pPed->m_maxWeaponTypeAllowed = pBufferPlayer->m_maxWeaponTypeAllowed;
+	for (int i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++)
+		pPed->m_weapons[i] = pBufferPlayer->m_weapons[i];
+}
+#endif
+
 void CPools::LoadPedPool(uint8* buf, uint32 size)
 {
 INITSAVEBUF
@@ -501,14 +516,7 @@ INITSAVEBUF
 			pPlayerPed->m_fMaxStamina = pBufferPlayer->m_fMaxStamina;
 			pPed = pPlayerPed;
 		}
-		pPed->SetPosition(pBufferPlayer->GetPosition());
-		pPed->m_fHealth = pBufferPlayer->m_fHealth;
-		pPed->m_fArmour = pBufferPlayer->m_fArmour;
-		pPed->CharCreatedBy = pBufferPlayer->CharCreatedBy;
-		pPed->m_currentWeapon = 0;
-		pPed->m_maxWeaponTypeAllowed = pBufferPlayer->m_maxWeaponTypeAllowed;
-		for (int i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++)
-			pPed->m_weapons[i] = pBufferPlayer->m_weapons[i];
+		CopyLoadedPed(pPed, pBufferPlayer);
 
 		if (pedtype == PEDTYPE_PLAYER1) {
 			pPed->m_wepAccuracy = 100;
