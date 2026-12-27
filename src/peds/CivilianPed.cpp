@@ -383,10 +383,16 @@ StandWithNearPeds(CCivilianPed *civilian)
 	}
 }
 
+static bool
+IsGoingToArea(CCivilianPed *civilian)
+{
+	return civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA;
+}
+
 static void
 ArriveAtSeekPosition(CCivilianPed *civilian)
 {
-	if ((civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA) && civilian->m_pNextPathNode) {
+	if (IsGoingToArea(civilian) && civilian->m_pNextPathNode) {
 		civilian->m_pNextPathNode = nil;
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 	} else if (civilian->bRunningToPhone && civilian->m_objective < OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE) {
@@ -414,7 +420,7 @@ ArriveAtSeekPosition(CCivilianPed *civilian)
 		} else if (civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
 			&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
 			civilian->SetMoveState(civilian->m_pedInObjective->m_nMoveState);
-		} else if (civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA) {
+		} else if (IsGoingToArea(civilian)) {
 			civilian->SetIdle();
 		} else {
 			civilian->RestorePreviousState();
