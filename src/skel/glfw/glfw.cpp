@@ -2194,6 +2194,17 @@ ProcessGameState(void)
 					}
 }
 
+static void
+ReturnToForeground(void)
+{
+	if ( RwCameraBeginUpdate(Scene.camera) )
+	{
+		RwCameraEndUpdate(Scene.camera);
+		ForegroundApp = TRUE;
+		RsEventHandler(rsACTIVATE, (void *)TRUE);
+	}
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2403,12 +2414,7 @@ main(int argc, char *argv[])
 			}
 			else
 			{
-				if ( RwCameraBeginUpdate(Scene.camera) )
-				{
-					RwCameraEndUpdate(Scene.camera);
-					ForegroundApp = TRUE;
-					RsEventHandler(rsACTIVATE, (void *)TRUE);
-				}
+				ReturnToForeground();
 				
 			}
 		}
