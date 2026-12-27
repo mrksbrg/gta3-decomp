@@ -12,6 +12,20 @@
 #include "PedCommentQueue.h"
 #include "PedCommentDistances.h"
 
+static void
+MakePlaceInCommentOrder(cPedComments *comments, uint8 index, uint8 &i)
+{
+	if (index != 0) {
+		for (i = 0; i < index; i++) {
+			if (comments->m_aPedCommentQueue[comments->m_nActiveQueue][comments->m_aPedCommentOrderList[comments->m_nActiveQueue][i]].m_nVolume < comments->m_aPedCommentQueue[comments->m_nActiveQueue][index].m_nVolume)
+				break;
+		}
+
+		if (i < index)
+			memmove(&comments->m_aPedCommentOrderList[comments->m_nActiveQueue][i + 1], &comments->m_aPedCommentOrderList[comments->m_nActiveQueue][i], NUM_PED_COMMENTS_SLOTS - 1 - i);
+	}
+}
+
 void
 cPedComments::Add(tPedComment *com)
 {
@@ -30,15 +44,7 @@ cPedComments::Add(tPedComment *com)
 
 	// this bit is basically copypasted cAudioManager::AddDetailsToRequestedOrderList
 	uint8 i = 0;
-	if (index != 0) {
-		for (i = 0; i < index; i++) {
-			if (m_aPedCommentQueue[m_nActiveQueue][m_aPedCommentOrderList[m_nActiveQueue][i]].m_nVolume < m_aPedCommentQueue[m_nActiveQueue][index].m_nVolume)
-				break;
-		}
-
-		if (i < index)
-			memmove(&m_aPedCommentOrderList[m_nActiveQueue][i + 1], &m_aPedCommentOrderList[m_nActiveQueue][i], NUM_PED_COMMENTS_SLOTS - 1 - i);
-	}
+	MakePlaceInCommentOrder(this, index, i);
 
 	m_aPedCommentOrderList[m_nActiveQueue][i] = index;
 }
