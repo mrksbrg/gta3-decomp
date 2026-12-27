@@ -885,6 +885,19 @@ void CReplay::EmptyPedsAndVehiclePools(void)
 	}
 }
 
+static void
+RemoveDummies(void)
+{
+	int i = CPools::GetDummyPool()->GetSize();
+	while (--i >= 0) {
+		CDummy* d = CPools::GetDummyPool()->GetSlot(i);
+		if (!d)
+			continue;
+		CWorld::Remove(d);
+		delete d;
+	}
+}
+
 void CReplay::EmptyAllPools(void)
 {
 	EmptyPedsAndVehiclePools();
@@ -896,14 +909,7 @@ void CReplay::EmptyAllPools(void)
 		CWorld::Remove(o);
 		delete o;
 	}
-	i = CPools::GetDummyPool()->GetSize();
-	while (--i >= 0) {
-		CDummy* d = CPools::GetDummyPool()->GetSlot(i);
-		if (!d)
-			continue;
-		CWorld::Remove(d);
-		delete d;
-	}
+	RemoveDummies();
 }
 
 static void
