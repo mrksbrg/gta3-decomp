@@ -183,9 +183,12 @@ extern Hasher gDriftHash;
 extern Hasher gButtonHash;
 extern const char *gOpNow;
 extern int32 gOpNowCommand;
+void HashScene(Hasher &hs);
 int32 ViewFrame(void);
 void UpdateZones(void);
 void UpdateCubes(void);
+void UpdateCredits(void);
+void UpdateScene(void);
 void UpdateDrift(void);
 #ifdef _WIN32
 LONG WINAPI HarnessCrashFilter(EXCEPTION_POINTERS *info);
