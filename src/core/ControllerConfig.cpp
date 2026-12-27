@@ -21,6 +21,10 @@
 
 CControllerConfigManager ControlsManager;
 
+#ifdef RW_GL3
+int MapIdToButtonId(int mapId);
+#endif
+
 CControllerConfigManager::CControllerConfigManager()
 {
 	m_bFirstCapture    = false;
@@ -41,160 +45,6 @@ void CControllerConfigManager::MakeControllerActionsBlank()
 		for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
 		{
 			ClearSettingsAssociatedWithAction((e_ControllerAction)j, (eControllerType)i);
-		}
-	}
-}
-
-#ifdef RW_GL3
-int MapIdToButtonId(int mapId) {
-	switch (mapId) {
-		case GLFW_GAMEPAD_BUTTON_A: // Cross
-			return 2;
-		case GLFW_GAMEPAD_BUTTON_B: // Circle
-			return 1;
-		case GLFW_GAMEPAD_BUTTON_X: // Square
-			return 3;
-		case GLFW_GAMEPAD_BUTTON_Y: // Triangle
-			return 4;
-		case GLFW_GAMEPAD_BUTTON_LEFT_BUMPER:
-			return 7;
-		case GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER:
-			return 8;
-		case GLFW_GAMEPAD_BUTTON_BACK:
-			return 9;
-		case GLFW_GAMEPAD_BUTTON_START:
-			return 12;
-		case GLFW_GAMEPAD_BUTTON_LEFT_THUMB:
-			return 10;
-		case GLFW_GAMEPAD_BUTTON_RIGHT_THUMB:
-			return 11;
-		case GLFW_GAMEPAD_BUTTON_DPAD_UP:
-			return 13;
-		case GLFW_GAMEPAD_BUTTON_DPAD_RIGHT:
-			return 14;
-		case GLFW_GAMEPAD_BUTTON_DPAD_DOWN:
-			return 15;
-		case GLFW_GAMEPAD_BUTTON_DPAD_LEFT:
-			return 16;
-		// GLFW sends those as axes, so I added them here manually.
-		case 15: // Left trigger
-			return 5;
-		case 16: // Right trigger
-			return 6;
-		default:
-			return 0;
-	}
-}
-#endif
-
-int32 CControllerConfigManager::GetJoyButtonJustDown()
-{
-#ifdef __DINPUT_INCLUDED__
-#ifdef FIX_BUGS
-	for (int32 i = 0; i < MAX_BUTTONS; i++)
-#else
-	for (int32 i = 0; i < JOY_BUTTONS; i++)
-#endif
-	{
-		if (m_NewState.rgbButtons[i] & 0x80 && !(m_OldState.rgbButtons[i] & 0x80))
-			return i + 1;
-	}
-#elif defined RW_GL3
-	if (m_NewState.isGamepad) {
-		for (int32 i = 0; i < MAX_BUTTONS; i++) {
-			if (m_NewState.mappedButtons[i] && !(m_OldState.mappedButtons[i]))
-				return MapIdToButtonId(i);
-		}
-	} else {
-		for (int32 i = 0; i < Min(m_NewState.numButtons, MAX_BUTTONS); i++) {
-			if (m_NewState.buttons[i] && !(m_OldState.buttons[i]))
-				return i + 1;
-		}
-	}
-#endif
-	return 0;
-}
-
-void CControllerConfigManager::SaveSettings(int32 file)
-{
-	if (file)
-	{
-		for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
-		{
-			for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
-			{
-				CFileMgr::Write(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(tControllerConfigBind));
-			}
-		}
-	}
-}
-
-void CControllerConfigManager::LoadSettings(int32 file)
-{
-	bool bValid = true;
-
-#ifdef BIND_VEHICLE_FIREWEAPON
-	bool skipVehicleFireWeapon = false;
-#endif
-
-	if (file)
-	{
-		char buff[29];
-		CFileMgr::Read(file, buff, sizeof(buff));
-
-		if (!strncmp(buff, TopLineEmptyFile, sizeof(TopLineEmptyFile)-1))
-			bValid = false;
-		else {
-			CFileMgr::Seek(file, 0, 0);
-			
-#ifdef BIND_VEHICLE_FIREWEAPON
-			// HACK!
-			// All of this is hacky as fuck.
-			// We are checking the file size to read the .set file correctly.
-			// But because .set file is opened in text mode we have to read
-			// the WHOLE file to get the size we should be working with.
-			// Joy, ain't it?
-			char tempBuf[0x1000];
-			size_t fileSize = 0, blockSize;
-			do
-			{
-				blockSize = CFileMgr::Read(file, tempBuf, sizeof(tempBuf));
-				fileSize += blockSize;
-			} while (blockSize == sizeof(tempBuf));
-
-			CFileMgr::Seek(file, 0, 0);
-
-			if (fileSize == 0x671)
-				skipVehicleFireWeapon = true;
-#endif
-		}
-	}
-
-	if (bValid)
-	{
-		ControlsManager.MakeControllerActionsBlank();
-
-#ifdef BIND_VEHICLE_FIREWEAPON
-		// Set the default settings of VEHICLE_FIREWEAPON
-		if (skipVehicleFireWeapon) {
-			SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsPADINS, KEYBOARD);
-			SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsLCTRL, OPTIONAL_EXTRA);
-			if (m_bMouseAssociated)
-				SetMouseButtonAssociatedWithAction(VEHICLE_FIREWEAPON, 1);
-		}
-#endif
-
-		for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
-		{
-			for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
-			{
-#ifdef BIND_VEHICLE_FIREWEAPON
-				// Skip file read
-				if (skipVehicleFireWeapon && j == VEHICLE_FIREWEAPON)
-					continue;
-#endif
-				CFileMgr::Read(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(tControllerConfigBind));
-			}
 		}
 	}
 }
@@ -336,61 +186,6 @@ void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAc
 	
 	m_aSettings[action][MOUSE].m_Key = button;
 	m_aSettings[action][MOUSE].m_ContSetOrder = numOfSettings + 1;
-}
-
-static bool
-IsOrderUsed(const e_ControllerAction &action, int32 i, CControllerConfigManager *self)
-{
-	bool isexist = false;
-	for (int32 j = 0; j < MAX_CONTROLLERTYPES; j++)
-	{
-		if (self->m_aSettings[action][j].m_ContSetOrder == i)
-			isexist = true;
-	}
-	return isexist;
-}
-
-static int32
-FillSettingOrder(CControllerConfigManager *self, const e_ControllerAction &action, int32 i, int32 conttype)
-{
-	bool isexist = IsOrderUsed(action, i, self);
-
-	bool init = false;
-
-	if (!isexist)
-	{
-		for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++)
-		{
-			int32 setorder = self->m_aSettings[action][k].m_ContSetOrder;
-			if (setorder > i && setorder != 0)
-			{
-				if (init)
-				{
-					if (setorder < self->m_aSettings[action][conttype].m_ContSetOrder)
-						conttype = k;
-				}
-				else
-				{
-					init = true;
-					conttype = k;
-				}
-			}
-		}
-
-		if (init)
-			self->m_aSettings[action][conttype].m_ContSetOrder = i;
-	}
-	return conttype;
-}
-
-void CControllerConfigManager::ResetSettingOrder(e_ControllerAction action)
-{
-	int32 conttype = KEYBOARD;
-
-	for (int32 i = SETORDER_1; i < MAX_SETORDERS; i++)
-	{
-		conttype = FillSettingOrder(this, action, i, conttype);
-	}
 }
 
 #endif

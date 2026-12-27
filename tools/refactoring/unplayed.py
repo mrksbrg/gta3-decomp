@@ -6,8 +6,9 @@
 
 Some code stands behind an #if that is off in the played build: glfw.cpp, custompipes_gl.cpp, most of crossplatform.cpp.
 There no game shows a mistake, and the Windows compiler makes nothing of the old text and nothing of the new one, so
-"identical code" would say nothing either. Such a step may not go in as not proven. It needs the compiler of a build that
-has the code. The Mac build is one; its lane writes TRAILER into the commit, and a round lists the step as not played here.
+"identical code" would say nothing either. The best proof is the compiler of a build that has the code. The Mac build is one; its
+lane writes TRAILER into the commit, and a round lists the step as not played here. Otherwise the step may go in as not proven, if
+everybranch.py finds the text or the logic the same in every branch (unproven.py).
 
 Which functions they are is read from the coverage map, which is made with the switches of the played build and which
 every machine has: a function that was compiled stands in it, whether a run entered it or not. The compiler's own symbols
@@ -132,6 +133,9 @@ def refused(commit, message):
     left = of_commit(commit) if asks(message) else []
     if rests_on_it(message):
         return "" if left else "its evidence is the Mac's compiler, but the played build has this code: it needs evidence from here"
+    import unproven
+    if left and unproven.rests_on_it(message):  # "identical code" would say nothing here, so ask at once
+        return unproven.refused(commit)
     return "%s %s. It needs \"%s\"" % (", ".join(left[:3]), SAID, TRAILER) if left else ""
 
 

@@ -1,0 +1,14 @@
+commit,file,function,why it waits
+fe2ef7501fe5765442e7d55e6ce2134736b16b96,src/core/GameTidy.cpp,TidyUpModelInfo,a moved block with a return in code that the played build leaves out; logic.py finds old and new the same
+57b1c8b43e3c9ebed45daa8401fde2b40d435b09,src/core/GameTidy.cpp,CGame::TidyUpMemory,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+b08e2344462b597410dd9f0b1b40f3dac1e93d16,src/core/GameTidy.cpp,CGame::TidyUpMemory,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+1329738a46cd1bb430be7f0597fb67cf5b03bcdb,src/core/GameTidy.cpp,CGame::TidyUpMemory,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+60e6db9d79a64e57bbf01ceda83ff908320a3d61,src/core/GameTidy.cpp,CGame::TidyUpMemory,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+2d2e56b99cf163c1166bd51b664d6b09d4ba3192,src/core/GameTidy.cpp,CGame::ProcessTidyUpMemory,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+c39b5e0cb41433444801706da38686081fb38cb5,src/core/GameTidy.cpp,CGame::ProcessTidyUpMemory,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+50c46c8597796fcff3a44a48b4749fe2742cc0e8,src/audio/AudioLogicVehicle.cpp,UpdatePlayersVehicleSound,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+35aaa7ca6f198afe362ab5670fc540e7812a629f,src/audio/AudioQueue.cpp,cAudioManager::AddReleasingSounds,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+93d045d113372f6a5107a9073c9ed314b5347c52,src/audio/AudioQueue.cpp,,"the split of AudioQueueReleasing.cpp, which stands on the step before it"
+7fbbb9344f20a033add14ae6ce9f2433fe7a8fb6,src/core/PadRead.cpp,CPad::Update,a new helper inside an #if that no build here can compile; everybranch.py finds old and new the same
+c3afe5501eeef1035c2cc9e7ad44978da0d63db6,src/core/ControllerMenuButtons.cpp,UpdateJoyInConfigMenus_ButtonUp,a new helper inside an #if that no build here can compile
+7852bd8f52e3a603d2e4f294237e8ebe6e667327,src/core/ControllerMenuButtons.cpp,,a split that rests on the step before

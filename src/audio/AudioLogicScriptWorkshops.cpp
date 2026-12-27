@@ -1,0 +1,190 @@
+#include "common.h"
+
+#include "AudioManager.h"
+#include "audio_enums.h"
+#include "DMAudio.h"
+#include "Replay.h"
+#include "AudioLogicScriptObjectShared.h"
+
+extern uint32 gPornNextTime;
+extern uint32 gSawMillNextTime;
+extern uint32 gShopNextTime;
+extern uint32 gAirportNextTime;
+extern uint32 gCinemaNextTime;
+extern uint32 gDocksNextTime;
+extern uint32 gHomeNextTime;
+extern uint32 gCellNextTime;
+
+static void
+SetLoopingPlaceSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nCounter = 0;
+	audio->m_sQueueSample.m_bIs2D = FALSE;
+	audio->m_sQueueSample.m_nLoopCount = 0;
+	audio->m_sQueueSample.m_bStatic = FALSE;
+}
+
+void
+cAudioManager::ProcessWorkShopScriptObject(uint8 sound)
+{
+	float distSquared;
+	float maxDistSquared;
+
+	switch (sound) {
+	case SCRIPT_SOUND_WORK_SHOP_LOOP_S:
+	case SCRIPT_SOUND_WORK_SHOP_LOOP_L:
+		maxDistSquared = SQR(WORK_SHOP_MAX_DIST);
+		m_sQueueSample.m_MaxDistance = WORK_SHOP_MAX_DIST;
+		break;
+	default:
+#ifdef FIX_BUGS
+		return;
+#else
+		break;
+#endif
+	}
+	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	if (distSquared < maxDistSquared) {
+#ifdef GTA_PS2
+		if (!LoadBankIfNecessary(SFX_BANK_BUILDING_WORKSHOP))
+			return;
+#endif
+		m_sQueueSample.m_fDistance = Sqrt(distSquared);
+		m_sQueueSample.m_nVolume = ComputeVolume(WORK_SHOP_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+		if (m_sQueueSample.m_nVolume > 0) {
+			m_sQueueSample.m_nSampleIndex = SFX_WORKSHOP_1;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_WORKSHOP;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_WORKSHOP_1);
+			SetLoopingPlaceSample(this);
+			m_sQueueSample.m_nPriority = 5;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			SET_EMITTING_VOLUME(WORK_SHOP_VOLUME);
+			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+			m_sQueueSample.m_bReverb = TRUE;
+			SET_SOUND_REFLECTION(FALSE);
+			AddSampleToRequestedQueue();
+		}
+	}
+}
+
+static void
+SetPedCommentSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_bIs2D = FALSE;
+	audio->m_sQueueSample.m_nLoopCount = 1;
+	audio->m_sQueueSample.m_bStatic = TRUE;
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+}
+
+void
+cAudioManager::ProcessSawMillScriptObject(uint8 sound)
+{
+	uint32 time;
+	float distSquared;
+	float maxDistSquared;
+
+	switch (sound) {
+	case SCRIPT_SOUND_SAWMILL_LOOP_S:
+	case SCRIPT_SOUND_SAWMILL_LOOP_L:
+		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
+		break;
+	default:
+#ifdef FIX_BUGS
+		return;
+#else
+		break;
+#endif
+	}
+	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	if (!(distSquared < maxDistSquared))
+		return;
+
+#ifdef GTA_PS2
+	if (!LoadBankIfNecessary(SFX_BANK_BUILDING_SAWMILL))
+		return;
+#endif
+	m_sQueueSample.m_fDistance = Sqrt(distSquared);
+	ProcessSawMillLoop();
+	time = CTimer::GetTimeInMilliseconds();
+	if (!(time > gSawMillNextTime))
+		return;
+
+	m_sQueueSample.m_nVolume = ComputeVolume(SAWMILL_CUT_WOOD_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nSampleIndex = SFX_SAWMILL_CUT_WOOD;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;
+	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+	m_sQueueSample.m_nCounter = 1;
+	SetPedCommentSample(this);
+#ifdef FIX_BUGS
+	SET_EMITTING_VOLUME(SAWMILL_CUT_WOOD_VOLUME);
+#endif
+	RESET_LOOP_OFFSETS
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+	gSawMillNextTime = time + 2000 + m_anRandomTable[3] % 4000;
+}
+
+void
+cAudioManager::ProcessLaunderetteScriptObject(uint8 sound)
+{
+	float maxDistSquared;
+
+	switch (sound) {
+	case SCRIPT_SOUND_LAUNDERETTE_LOOP_S:
+	case SCRIPT_SOUND_LAUNDERETTE_LOOP_L:
+		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
+		break;
+	default:
+#ifdef FIX_BUGS
+		return;
+#else
+		break;
+#endif
+	}
+	float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	if (distSquared < maxDistSquared) {
+#ifdef GTA_PS2
+		if (!LoadBankIfNecessary(SFX_BANK_BUILDING_LAUNDERETTE))
+			return;
+#endif
+		m_sQueueSample.m_fDistance = Sqrt(distSquared);
+		m_sQueueSample.m_nVolume = ComputeVolume(LAUNDERETTE_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+		if (m_sQueueSample.m_nVolume > 0) {
+			m_sQueueSample.m_nSampleIndex = SFX_LAUNDERETTE_LOOP;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_LAUNDERETTE;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_LAUNDERETTE_LOOP);
+			SetLoopingPlaceSample(this);
+			m_sQueueSample.m_nPriority = 5;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			SET_EMITTING_VOLUME(LAUNDERETTE_VOLUME);
+			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+			m_sQueueSample.m_bReverb = TRUE;
+			SET_SOUND_REFLECTION(FALSE);
+			AddSampleToRequestedQueue();
+		}
+		m_sQueueSample.m_nVolume = ComputeVolume(LAUNDERETTE_SONG_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+		if (m_sQueueSample.m_nVolume > 0) {
+			m_sQueueSample.m_nSampleIndex = SFX_LAUNDERETTE_SONG_LOOP;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_LAUNDERETTE;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_LAUNDERETTE_SONG_LOOP);
+			m_sQueueSample.m_nCounter = 1;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			SET_EMITTING_VOLUME(LAUNDERETTE_SONG_VOLUME);
+			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+			m_sQueueSample.m_bReverb = TRUE;
+			SET_SOUND_REFLECTION(FALSE);
+			AddSampleToRequestedQueue();
+		}
+	}
+}

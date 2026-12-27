@@ -1,0 +1,7 @@
+#pragma once
+
+enum
+{
+	PED_COMMENT_MAX_DIST = 50,
+	PED_COMMENT_POLICE_HELI_MAX_DIST = 400,
+};

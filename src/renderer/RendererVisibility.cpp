@@ -127,6 +127,83 @@ ShowAtFullAlpha(CTimeModelInfo *ti, int32 other)
 		ti->m_alpha = 255;
 }
 
+static int32
+SetupLoadedEntity(CEntity *ent, CSimpleModelInfo *mi, RpAtomic *a, float dist)
+{
+	mi->m_isDamaged = false;
+	SetEntityGeometry(ent, a);
+	mi->IncreaseAlpha();
+	if(IsInvisible(ent))
+		return VIS_INVISIBLE;
+
+	if(!ent->GetIsOnScreen()){
+		mi->m_alpha = 255;
+		return VIS_OFFSCREEN;
+	}
+
+	if(mi->m_alpha != 255){
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = true;
+		return VIS_INVISIBLE;
+	}
+
+	if(IsDrawnLast(mi, ent)){
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = false;
+		return VIS_INVISIBLE;
+	}
+	return VIS_VISIBLE;
+}
+
+static int32
+SetupFadingEntity(CEntity *ent, CSimpleModelInfo *mi, RpAtomic *a, float dist)
+{
+	SetEntityGeometry(ent, a);
+	mi->IncreaseAlpha();
+	if(IsInvisible(ent))
+		return VIS_INVISIBLE;
+
+	if(!ent->GetIsOnScreen()){
+		mi->m_alpha = 255;
+		return VIS_OFFSCREEN;
+	}else{
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = true;
+		return VIS_OFFSCREEN;	// Why this?
+	}
+}
+
+static int32
+RequestModel(float dist, CSimpleModelInfo *mi, bool request)
+{
+	if(IsModelWorthRequesting(dist, mi, request))
+		return VIS_STREAMME;
+	return VIS_INVISIBLE;
+}
+
+static int32
+SetupMissingEntity(CEntity *ent, CSimpleModelInfo *mi, float dist, bool request)
+{
+	// Object is not loaded, figure out what to do
+
+	if(mi->m_noFade){
+		mi->m_isDamaged = false;
+		// request model
+		return RequestModel(dist, mi, request);
+	}
+
+	// We might be fading
+
+	RpAtomic *a = mi->GetAtomicFromDistance(dist - FADE_DISTANCE);
+	mi->m_isDamaged = false;
+	if(a == nil){
+		// request model
+		return RequestModel(dist - FADE_DISTANCE, mi, request);
+	}
+
+	return SetupFadingEntity(ent, mi, a, dist);
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -169,65 +246,10 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 
 	RpAtomic *a = mi->GetAtomicFromDistance(dist);
 	if(a){
-		mi->m_isDamaged = false;
-		SetEntityGeometry(ent, a);
-		mi->IncreaseAlpha();
-		if(IsInvisible(ent))
-			return VIS_INVISIBLE;
-
-		if(!ent->GetIsOnScreen()){
-			mi->m_alpha = 255;
-			return VIS_OFFSCREEN;
-		}
-
-		if(mi->m_alpha != 255){
-			CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-			ent->bDistanceFade = true;
-			return VIS_INVISIBLE;
-		}
-
-		if(IsDrawnLast(mi, ent)){
-			CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-			ent->bDistanceFade = false;
-			return VIS_INVISIBLE;
-		}
-		return VIS_VISIBLE;
+		return SetupLoadedEntity(ent, mi, a, dist);
 	}
 
-	// Object is not loaded, figure out what to do
-
-	if(mi->m_noFade){
-		mi->m_isDamaged = false;
-		// request model
-		if(IsModelWorthRequesting(dist, mi, request))
-			return VIS_STREAMME;
-		return VIS_INVISIBLE;
-	}
-
-	// We might be fading
-
-	a = mi->GetAtomicFromDistance(dist - FADE_DISTANCE);
-	mi->m_isDamaged = false;
-	if(a == nil){
-		// request model
-		if(IsModelWorthRequesting(dist - FADE_DISTANCE, mi, request))
-			return VIS_STREAMME;
-		return VIS_INVISIBLE;
-	}
-
-	SetEntityGeometry(ent, a);
-	mi->IncreaseAlpha();
-	if(IsInvisible(ent))
-		return VIS_INVISIBLE;
-
-	if(!ent->GetIsOnScreen()){
-		mi->m_alpha = 255;
-		return VIS_OFFSCREEN;
-	}else{
-		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-		ent->bDistanceFade = true;
-		return VIS_OFFSCREEN;	// Why this?
-	}
+	return SetupMissingEntity(ent, mi, dist, request);
 }
 
 static bool

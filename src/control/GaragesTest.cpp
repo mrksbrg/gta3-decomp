@@ -27,6 +27,14 @@ IsPlayerNotDrivingCar()
 	return false;
 }
 
+static bool
+IsMoving(CVehicle *pVehicle)
+{
+	return Abs(pVehicle->GetSpeed().x) > 0.01f ||
+		Abs(pVehicle->GetSpeed().y) > 0.01f ||
+		Abs(pVehicle->GetSpeed().z) > 0.01f;
+}
+
 bool CGarage::IsStaticPlayerCarEntirelyInside()
 {
 	if(IsPlayerNotDrivingCar())
@@ -36,9 +44,7 @@ bool CGarage::IsStaticPlayerCarEntirelyInside()
 	CVehicle* pVehicle = FindPlayerVehicle();
 	if (IsVehicleOutsideFloor(this, pVehicle))
 		return false;
-	if (Abs(pVehicle->GetSpeed().x) > 0.01f ||
-		Abs(pVehicle->GetSpeed().y) > 0.01f ||
-		Abs(pVehicle->GetSpeed().z) > 0.01f)
+	if (IsMoving(pVehicle))
 		return false;
 	if (pVehicle->GetSpeed().MagnitudeSqr() > SQR(0.01f))
 		return false;
@@ -170,37 +176,6 @@ bool CGarage::IsPlayerOutsideGarage()
 }
 
 static bool
-IsOutOfReach(CGarage *garage, float radius, CEntity *pEntity)
-{
-	return garage->m_fX1 - radius > pEntity->GetPosition().x || garage->m_fX2 + radius < pEntity->GetPosition().x ||
-		garage->m_fY1 - radius > pEntity->GetPosition().y || garage->m_fY2 + radius < pEntity->GetPosition().y ||
-		garage->m_fZ1 - radius > pEntity->GetPosition().z || garage->m_fZ2 + radius < pEntity->GetPosition().z;
-}
-
-static bool
-IsSphereTouching(CGarage *garage, CVector pos, float radius)
-{
-	return pos.x + radius > garage->m_fX1 && pos.x - radius < garage->m_fX2 &&
-		pos.y + radius > garage->m_fY1 && pos.y - radius < garage->m_fY2 &&
-		pos.z + radius > garage->m_fZ1 && pos.z - radius < garage->m_fZ2;
-}
-
-bool CGarage::IsEntityTouching3D(CEntity * pEntity)
-{
-	float radius = pEntity->GetBoundRadius();
-	if (IsOutOfReach(this, radius, pEntity))
-		return false;
-	CColModel* pColModel = pEntity->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		radius = pColModel->spheres[i].radius;
-		if (IsSphereTouching(this, pos, radius))
-			return true;
-	}
-	return false;
-}
-
-static bool
 IsSphereWayOutside(CGarage *pGarage, CVector pos, float radius, float fMargin)
 {
 	return pos.x + radius + fMargin < pGarage->m_fX1 || pos.x - radius - fMargin > pGarage->m_fX2 ||
@@ -224,54 +199,6 @@ static bool
 IsMissingOrException(CEntity *pEntity, CEntity *pException)
 {
 	return !pEntity || pEntity == pException;
-}
-
-static bool
-IsAnySphereTouching(CGarage *garage, CEntity *pEntity, CColModel *pColModel)
-{
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereTouching(garage, pos, radius))
-			return true;
-	}
-	return false;
-}
-
-bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
-{
-	uint32 i = CPools::GetVehiclePool()->GetSize();
-	while (i--) {
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (IsMissingOrException(pVehicle, pException))
-			continue;
-		if (!IsEntityTouching3D(pVehicle))
-			continue;
-		CColModel* pColModel = pVehicle->GetColModel();
-		if (IsAnySphereTouching(this, pVehicle, pColModel))
-			return true;
-	}
-	return false;
-}
-
-bool CGarage::IsAnyOtherPedTouchingGarage(CPed * pException)
-{
-	uint32 i = CPools::GetPedPool()->GetSize();
-	while (i--) {
-		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (IsMissingOrException(pPed, pException))
-			continue;
-		if (!IsEntityTouching3D(pPed))
-			continue;
-		CColModel* pColModel = pException->GetColModel();
-		for (int i = 0; i < pColModel->numSpheres; i++) {
-			CVector pos = pPed->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
-			if (IsSphereTouching(this, pos, radius))
-				return true;
-		}
-	}
-	return false;
 }
 
 static bool
@@ -340,32 +267,3 @@ int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 	return total;
 }
 
-static void
-FindDistToRange(float value, float min, float max, float &dist)
-{
-	if (value < min)
-		dist = min - value;
-	else if (value > max)
-		dist = value - max;
-	else
-		dist = 0.0f;
-}
-
-float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
-{
-	float distX, distY;
-	FindDistToRange(X, m_fX1, m_fX2, distX);
-	FindDistToRange(Y, m_fY1, m_fY2, distY);
-	return SQR(distX) + SQR(distY);
-}
-
-float CGarage::CalcSmallestDistToGarageDoorSquared(float X, float Y)
-{
-	float dist1 = 10000000.0f;
-	float dist2 = 10000000.0f;
-	if (m_pDoor1)
-		dist1 = SQR(m_fDoor1X - X) + SQR(m_fDoor1Y - Y);
-	if (m_pDoor2)
-		dist2 = SQR(m_fDoor2X - X) + SQR(m_fDoor2Y - Y);
-	return Min(dist1, dist2);
-}

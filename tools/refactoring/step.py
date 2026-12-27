@@ -66,8 +66,10 @@ import gate  # noqa: E402
 import callcheck  # noqa: E402
 import callorder  # noqa: E402
 import dead  # noqa: E402
+import everybranch  # noqa: E402
 import drawn  # noqa: E402
 import everyswitch  # noqa: E402
+import fromwindows  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import leftout  # noqa: E402
@@ -85,6 +87,7 @@ import settings  # noqa: E402
 import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import trial  # noqa: E402
 import unplayed  # noqa: E402
 import unproven  # noqa: E402
 import unused  # noqa: E402
@@ -160,6 +163,8 @@ def splits_untested(files):
     for f in files:
         if f.endswith(".h") and guard.git("cat-file", "-e", "HEAD:" + f) is None:
             return "%s is a new header" % f
+    if splits.DECLARED:
+        return "%s is declared by a new line" % splits.DECLARED[0]
     scores = ready.file_scores(ready.measure())
     for f in files:
         if f.endswith((".cpp", ".c")) and guard.git("cat-file", "-e", "HEAD:" + f) is not None:
@@ -181,6 +186,7 @@ def main():
     p.add_argument("--identical", action="store_true", help="also compare the compiled code of a ready function")
     p.add_argument("--series", help="the open series this step belongs to; the score is judged when it closes")
     p.add_argument("--read-by-eye", default="", help="one line: why old and new do the same, where no tool can follow the step (unproven.py)")
+    p.add_argument("--trial", action="append", default=[], choices=trial.KINDS[:3], help="the relaxed rule that this step needs, while the trial is open (trial.py)")
     p.add_argument("--note", default="", help="one sentence for the commit body")
     a = p.parse_args()
     t0 = time.time()
@@ -201,6 +207,13 @@ def main():
         print("other files are staged, commit or unstage them first: " + ", ".join(staged))
         return 2
 
+    row = series.open_series() if a.series else None
+    kinds = [k for k in trial.KINDS if k in a.trial] + ([trial.SERIES] if row and row.get(series.TARGET) and not trial.closed() else [])
+    if a.trial and trial.closed():
+        say("trial", "FAIL: " + trial.closed())
+        return 1
+    trial.NOW.clear()
+    trial.NOW.update(kinds)
     problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files, recipe=a.recipe)
     say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
     if problem:
@@ -226,6 +239,15 @@ def main():
         say("table", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, the rows say what the cases said, word for word")
         if problems:
             return 1
+    if a.trial:
+        problem = trial.problem(kinds, files, recipe=a.recipe)
+        say("trial", "FAIL: " + problem if problem else "ok, " + ", ".join(kinds))
+        if problem:
+            return 1
+    elif a.recipe == "E" and not a.identical:
+        took = [n for f in files if f.endswith((".cpp", ".c")) and guard.before_after(f)[0] for n, _ in trial.moved_returns(*[t.replace("\r\n", "\n") for t in guard.before_after(f)])]
+        if took:
+            say("return", "WARNING: %s took a `return` along, so only identical code counts (Recipe E, 5): --identical%s" % (", ".join(took), "" if trial.closed() else ", or --trial return"))
     if a.recipe == "S":
         problem, moved = splits.check_split(files)
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
@@ -241,9 +263,11 @@ def main():
             say("dead", "FAIL: %s" % e)
             return 1
         say("dead", "ok, only never-compiled lines of %s, approved %s" % (block.function, block.approved))
-    left = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
-    if left:
-        say("played", "FAIL: %s %s. Only a compiler that has this code can prove the step; then its commit says \"%s\" (unplayed.py)" % (", ".join(left[:3]), unplayed.SAID, unplayed.TRAILER))
+    not_built = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
+    not_same = everybranch.check(files, recipe=a.recipe)[0] if not_built and may_be_unproven else not_built
+    if not_same:
+        say("played", "FAIL: %s %s. Prove it with a compiler that has this code; then the commit says \"%s\" (unplayed.py). Or make a step that everybranch.py finds the same in every branch" % (", ".join(not_built[:3]), unplayed.SAID, unplayed.TRAILER))
+        print("\n".join("  " + x for x in not_same[:6]))
         return 1
 
     found, together = [], ""  # the second: what shared.py says of a helper that is shared
@@ -277,6 +301,8 @@ def main():
         unready += [(f, a.function, "`%s` became something else" % j) for f, j in jumps if j]
     if a.recipe == "C":
         unready, low = unready + [(files[0], a.function, "a whole case moves")], []
+    if trial.RETURN in kinds and not unready:
+        unready, low = [(files[0], a.function, "a block with a `return` moves")], []
     if a.recipe in REPLAYED and may_be_unproven and any(not l.runs for l in found) and not unready:
         unready, low = [(files[0], a.function, "no run is known to execute all its lines")], []
     if low and not unready and may_be_unproven:
@@ -290,7 +316,7 @@ def main():
         for u in [u for u, why in reasons.items() if why is None]:
             say("calls", "ok, %s: every fault in its changed calls was noticed" % u[1])
         unready = [u[:2] + (u[2] + "; " + reasons[u] if reasons.get(u) else u[2],) for u in unready if reasons.get(u, "") is not None]
-    lines_ok, unread = None, []  # does "replayed lines" hold? Looked up once, when needed
+    lines_ok, unread = False if trial.RETURN in kinds else None, []  # does "replayed lines" hold? Looked up once, when needed
     empty = unused.of(files) if a.recipe == "E" else []
     if empty:  # nothing but the same compiled code counts for it, and the score may stay as it is
         say("unused", "ok, " + "; ".join(empty))
@@ -404,6 +430,18 @@ def main():
             print("  READ IT YOURSELF: %s did not compile with %s before either, but line %d has another error now: %s" % (
                 (os.path.basename(f), everyswitch.describe(flag)) + errors[0]))
 
+    if not machine.WINDOWS and not block:
+        only_same, never, look = fromwindows.refused(files, recipe=a.recipe)
+        print("".join("  READ IT YOURSELF: %s\n" % x for x in look[:5]), end="")
+        if never or only_same and not a.identical:
+            say("windows", "FAIL: a round on Windows would refuse this step (fromwindows.py)")
+            print("\n".join("  " + x for x in (never + only_same)[:8]))
+            if not never:
+                print("  only if you are sure that the compiled code stays the same: --identical. If it doesn't, the round undoes the step")
+            return 1
+        if only_same:
+            say("windows", "WARNING: this step rests on identical code alone, a round undoes it otherwise: %s" % "; ".join(only_same[:3]))
+
     evidence, proven, back, same_code = shared.EVIDENCE + together if together else "", False, "", False
     needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
     if unready and a.recipe in REPLAYED:
@@ -493,7 +531,8 @@ def main():
     if may_be_unproven and not machine.WINDOWS and (untested or unready and not by_lines()):
         loose = True  # the compiled code may be the same, but only a Windows computer sees that
     read = []
-    if not same_code and not block and machine.WINDOWS:
+    # a split has the same code without optimisation only: in the smaller file the played build may order its calls otherwise
+    if (not same_code or a.recipe == "S") and not block and machine.WINDOWS:
         swapped, read = callorder.problems(files)
         say("calls", "FAIL: the played build calls them in another order than before" if swapped else
             "ok, no order of two calls in one expression is seen to change" + ("; %d to read" % len(read) if read else ""))
@@ -502,9 +541,11 @@ def main():
             print("C++ leaves this order to the compiler: revert, or try the step another way")
             return 1
 
+    if not_built:  # this compiler sees nothing of it, so equal machine code says nothing
+        loose, evidence, same_code, proven = True, "", False, False
     if loose:
         away = leftout.of(files) if identical.PENDING in evidence else []
-        if away:
+        if away and everybranch.check(files, recipe=a.recipe)[0]:
             say("left out", "WARNING: only if a Windows computer finds the same machine code may this step stay, also with the #ifs the other way. "
                             "If it doesn't, the round undoes it: %s" % "; ".join(away[:3]))
         no, why, unclear = unproven.judge(files, recipe=a.recipe, later=bool(away))
@@ -578,7 +619,7 @@ def main():
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
                 "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,
-            replay, (evidence + "\n" if evidence else "") + ("Approval: the owner, %s\n" % block.approved if block else ""), machine.LANE, "Series: %s\n" % a.series if a.series else "", COAUTHOR)
+            replay, (evidence + "\n" if evidence else "") + ("Approval: the owner, %s\n" % block.approved if block else ""), machine.LANE, ("Series: %s\n" % a.series if a.series else "") + (trial.LINE + ", ".join(kinds) + "\n" if kinds else ""), COAUTHOR)
         subprocess.run(["git", "add", "--"] + files + extra, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())

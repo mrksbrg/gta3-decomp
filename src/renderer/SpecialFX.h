@@ -25,13 +25,20 @@ public:
 	void Render(void);
 };
 
+struct CStreakColour
+{
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+};
+
 class CMotionBlurStreaks
 {
 	static CRegisteredMotionBlurStreak aStreaks[NUMMBLURSTREAKS];
 public:
 	static void Init(void);
 	static void Update(void);
-	static void RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVector p1, CVector p2);
+	static void RegisterStreak(uintptr id, const CStreakColour &colour, CVector p1, CVector p2);
 	static bool FindFreeStreak(int &i);
 	static void Render(void);
 };
@@ -71,6 +78,25 @@ enum
 };
 
 
+struct CMarkerLook
+{
+	uint8 r;
+	uint8 g;
+	uint8 b;
+	uint8 a;
+	uint16 pulsePeriod;
+	float pulseFraction;
+	int16 rotateRate;
+};
+
+struct CMarkerName
+{
+	uint32 identifier;
+	uint16 type;
+
+	CMarkerName(uint32 identifier_, uint16 type_) : identifier(identifier_), type(type_) {}
+};
+
 class C3dMarker
 {
 public:
@@ -90,7 +116,7 @@ public:
 	float m_fBrightness;
 	float m_fCameraRange;
 
-	bool AddMarker(uint32 identifier, uint16 type, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate);
+	bool AddMarker(uint32 identifier, uint16 type, float fSize, const CMarkerLook &look);
 	void DeleteMarkerObject();
 	void Render();
 };
@@ -100,8 +126,8 @@ class C3dMarkers
 public:
 	static void Init();
 	static void Shutdown();
-	static C3dMarker *PlaceMarker(uint32 id, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate);
-	static void PlaceMarkerSet(uint32 id, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate);
+	static C3dMarker *PlaceMarker(const CMarkerName &name, CVector &pos, float size, const CMarkerLook &look);
+	static void PlaceMarkerSet(const CMarkerName &name, CVector &pos, float size, const CMarkerLook &look);
 	static void Render();
 	static void Update();
 
@@ -207,20 +233,36 @@ public:
 	void Render();
 };
 
+struct CMoneyMessageLook
+{
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+	float size;
+	float opacity;
+};
+
 class CMoneyMessages
 {
 	static CMoneyMessage aMoneyMessages[NUMMONEYMESSAGES];
 public:
 	static void Init();
 	static void Render();
-	static void	RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8 bGreen, uint8 bBlue, float fSize, float fOpacity);
+	static void	RegisterOne(CVector vecPos, const char *pText, const CMoneyMessageLook &look);
+};
+
+struct CInnerBox
+{
+	float fw;
+	float rg;
+	float up;
 };
 
 class CSpecialParticleStuff
 {
 	static uint32 BoatFromStart;
 public:
-	static void CreateFoamAroundObject(CMatrix*, float, float, float, int32);
+	static void CreateFoamAroundObject(CMatrix* pMatrix, const CInnerBox &inner, int32 particles);
 	static void StartBoatFoamAnimation();
 	static void UpdateBoatFoamAnimation(CMatrix*);
 };

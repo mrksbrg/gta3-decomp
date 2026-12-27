@@ -204,6 +204,60 @@ UpdateShownStation(cMusicManager *manager, wchar *string, wchar *&pCurrentStatio
 	return true;
 }
 
+static bool
+FindStationToShow(const int curRadio, int8 &pRetune, int8 &gStreamedSound)
+{
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+	if(gNumRetunePresses < 0) {
+		gStreamedSound = curRadio;
+
+		CountStationsBack(pRetune, gStreamedSound);
+	} else
+#endif
+	if(SampleManager.IsMP3RadioChannelAvailable()) {
+		if(FindStationWithMP3s(gStreamedSound, curRadio, pRetune))
+			return false;
+	} else {
+		FindRetunedStation(curRadio, pRetune, gStreamedSound);
+	}
+
+	return true;
+}
+
+static bool
+FindStationName(int8 pRetune, wchar *&string, wchar *&pCurrentStation)
+{
+	switch(pRetune) {
+	case HEAD_RADIO: string = TheText.Get("FEA_FM0"); break;
+	case DOUBLE_CLEF: string = TheText.Get("FEA_FM1"); break;
+	case JAH_RADIO: string = TheText.Get("FEA_FM2"); break;
+	case RISE_FM: string = TheText.Get("FEA_FM3"); break;
+	case LIPS_106: string = TheText.Get("FEA_FM4"); break;
+	case GAME_FM: string = TheText.Get("FEA_FM5"); break;
+	case MSX_FM: string = TheText.Get("FEA_FM6"); break;
+	case FLASHBACK: string = TheText.Get("FEA_FM7"); break;
+	case CHATTERBOX: string = TheText.Get("FEA_FM8"); break;
+	case USERTRACK:
+		if (!SampleManager.IsMP3RadioChannelAvailable())
+			return false;
+		string = TheText.Get("FEA_FM9"); break;
+#ifdef RADIO_OFF_TEXT
+	case RADIO_OFF: {
+		extern wchar WideErrorString[];
+
+		string = TheText.Get("FEA_FMN");
+		if(string == WideErrorString) {
+			pCurrentStation = nil;
+			return false;
+		}
+		break;
+	}
+#endif
+	default: return false;
+	};
+	return true;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -223,50 +277,13 @@ cMusicManager::DisplayRadioStationName()
 	const int curRadio = m_nNextTrack;
 #endif
 
-#ifdef RADIO_SCROLL_TO_PREV_STATION
-	if(gNumRetunePresses < 0) {
-		gStreamedSound = curRadio;
-
-		CountStationsBack(pRetune, gStreamedSound);
-	} else
-#endif
-	if(SampleManager.IsMP3RadioChannelAvailable()) {
-		if(FindStationWithMP3s(gStreamedSound, curRadio, pRetune))
-			return;
-	} else {
-		FindRetunedStation(curRadio, pRetune, gStreamedSound);
-	}
+	if(!FindStationToShow(curRadio, pRetune, gStreamedSound))
+		return;
 
 	wchar *string;
 
-	switch(pRetune) {
-	case HEAD_RADIO: string = TheText.Get("FEA_FM0"); break;
-	case DOUBLE_CLEF: string = TheText.Get("FEA_FM1"); break;
-	case JAH_RADIO: string = TheText.Get("FEA_FM2"); break;
-	case RISE_FM: string = TheText.Get("FEA_FM3"); break;
-	case LIPS_106: string = TheText.Get("FEA_FM4"); break;
-	case GAME_FM: string = TheText.Get("FEA_FM5"); break;
-	case MSX_FM: string = TheText.Get("FEA_FM6"); break;
-	case FLASHBACK: string = TheText.Get("FEA_FM7"); break;
-	case CHATTERBOX: string = TheText.Get("FEA_FM8"); break;
-	case USERTRACK:
-		if (!SampleManager.IsMP3RadioChannelAvailable())
-			return;
-		string = TheText.Get("FEA_FM9"); break;
-#ifdef RADIO_OFF_TEXT
-	case RADIO_OFF: {
-		extern wchar WideErrorString[];
-
-		string = TheText.Get("FEA_FMN");
-		if(string == WideErrorString) {
-			pCurrentStation = nil;
-			return;
-		}
-		break;
-	}
-#endif
-	default: return;
-	};
+	if(!FindStationName(pRetune, string, pCurrentStation))
+		return;
 
 	if(!UpdateShownStation(this, string, pCurrentStation, cDisplay))
 		return;

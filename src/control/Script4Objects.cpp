@@ -186,9 +186,9 @@ int8 CRunningScript::SetVisibilityOfClosestObjectOfType()
 	CEntity* apEntities[16];
 	CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, true, false, false, true, true);
 	if (total == 0)
-		CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, range, true, &total, 16, apEntities);
+		CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, { range, true, &total, 16, apEntities });
 	if (total == 0)
-		CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, range, true, &total, 16, apEntities);
+		CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, { range, true, &total, 16, apEntities });
 	SetClosestEntityVisibility(range, total, apEntities, pos);
 	return 0;
 }

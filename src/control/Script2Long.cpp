@@ -1,0 +1,104 @@
+#include "common.h"
+
+#include "Script.h"
+#include "ScriptCommands.h"
+
+#include "CarGen.h"
+#include "DMAudio.h"
+#include "General.h"
+#include "Pools.h"
+#include "Radar.h"
+#include "Shadows.h"
+#include "World.h"
+#include "Zones.h"
+
+int8 CRunningScript::DrawShadow()
+{
+	CollectParameters(&m_nIp, 10);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	float angle = *(float*)&ScriptParams[4];
+	float length = *(float*)&ScriptParams[5];
+	float x, y;
+	if (angle != 0.0f){
+		y = Cos(angle) * length;
+		x = Sin(angle) * length;
+	}else{
+		y = length;
+		x = 0.0f;
+	}
+	float frontX = -x;
+	float frontY = y;
+	float sideX = y;
+	float sideY = x;
+	/* Not very nicely named intermediate variables. */
+	CShadows::StoreShadowToBeRendered(ScriptParams[0], &pos, frontX, frontY, sideX, sideY,
+		ScriptParams[6], ScriptParams[7], ScriptParams[8], ScriptParams[9]);
+	return 0;
+}
+
+int8 CRunningScript::SwitchCarGenerator()
+{
+	CollectParameters(&m_nIp, 2);
+	CCarGenerator* pCarGen = &CTheCarGenerators::CarGeneratorArray[ScriptParams[0]];
+	if (ScriptParams[1] == 0){
+		pCarGen->SwitchOff();
+	}else if (ScriptParams[1] <= 100){
+		pCarGen->SwitchOn();
+		pCarGen->SetUsesRemaining(ScriptParams[1]);
+	}else{
+		pCarGen->SwitchOn();
+	}
+	return 0;
+}
+
+int8 CRunningScript::IsCharInZone()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	char label[12];
+	CTheScripts::ReadTextLabelFromScript(&m_nIp, label);
+	int zone = CTheZones::FindZoneByLabelAndReturnIndex(label);
+	if (zone != -1)
+		m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+	UpdateCompareFlag(CTheZones::PointLiesWithinZone(&pos, CTheZones::GetZone(zone)));
+	return 0;
+}
+
+int8 CRunningScript::RemoveSound()
+{
+	CollectParameters(&m_nIp, 1);
+	cAudioScriptObject* obj = CPools::GetAudioScriptObjectPool()->GetAt(ScriptParams[0]);
+	if (!obj){
+		debug("REMOVE_SOUND - Sound doesn't exist\n");
+		return 0;
+	}
+	DMAudio.DestroyLoopingScriptObject(obj->AudioEntity);
+	delete obj;
+	return 0;
+}
+
+int8 CRunningScript::IsCharTouchingObject()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
+	script_assert(pObject);
+	CPhysical* pEntityToTest = pPed->bInVehicle ? (CPhysical*)pPed->m_pMyVehicle : pPed;
+	UpdateCompareFlag(pEntityToTest->GetHasCollidedWith(pObject));
+	return 0;
+}
+
+int8 CRunningScript::IsPlayerTouchingObject()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
+	script_assert(pObject);
+	CPhysical* pEntityToTest = pPed->bInVehicle ? (CPhysical*)pPed->m_pMyVehicle : pPed;
+	UpdateCompareFlag(pEntityToTest->GetHasCollidedWith(pObject));
+	return 0;
+}
+

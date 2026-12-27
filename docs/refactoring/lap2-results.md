@@ -1,10 +1,18 @@
 # Results of the checks of lane lap2
 
+**The split that made `CarSkid.cpp` (b5209ba9c) is undone in the joined tree** (2026-12-27 14:18). Take the revert c8d2048c5 over when the joined branch is in master; don't revert it a second time.
+
+- **Why:** every line moved unchanged. But in the smaller `CarPreRender.cpp` the compiler draws the random numbers of the rain splashes in `CAutomobile::PreRender` in another order than in the original game, so the drops would land elsewhere and every later random number would mean something else. C++ leaves that order to the compiler, and it may choose again when the file around a function changes.
+- **To split it again:** take the newest tools from campaign/win-01 first. `step.py` now asks `callorder.py` for each split, too, and refuses such a one at once. Then cut elsewhere: leave the rain splashes and the static functions that `PreRender` calls together in one file, or move only some of the skid functions, and let `step.py` decide. Don't change the expression with the random numbers.
+- **Your other splits are not concerned:** all 212 splits in master together, and the whole joined tree, call everything in the order of the original game.
+
+**Code that the played build leaves out by an `#if` may be changed again** (2026-12-27 12:05, take the tools from campaign/win-01). Without equal machine code such a step goes in as not proven, if `everybranch.py` finds old and new the same in every branch of the `#if`s; `step.py` asks it by itself. That goes for lines, functions and whole files that the build leaves empty. If the script can't read the step, it is refused. The steps in `left-out-waits.csv` stay as they are: the owner has decided that.
+
 **RELAXED RULE, IN FORCE** since campaign/win-01 7012b2087 (2026-12-26): a step of Recipe E, P, G, D, C, M, A, S or T may also be made where no test, no run and no compiler shows that it is right. PLAYBOOK, *Not proven*.
 
 - **How:** take `tools/`, `docs/refactoring/` and the driver from campaign/win-01 at that commit or newer, as files. Use `step.py` as before. It tries all other evidence first; if there is none it writes a line `Not-proven: ...` into the commit. Where it asks for it, read old and new beside each other and give the reason with `--read-by-eye "..."`.
 - **What stays:** the build, all replays before the merge, the other settings of the `#if`s, one recipe on one function per commit, a better score, `guard.py`, `logic.py`, the order of calls and random numbers. A variable that may be read before it is set still needs identical code.
-- **Never covered:** files that the played build leaves empty, never-compiled code, Recipe H.
+- **Never covered:** never-compiled code, Recipe H. Files and lines that the played build leaves out: only what `everybranch.py` finds the same in every branch (2026-12-27).
 - Prefer proof where it is easy; proven steps first in every file. Begin with `only-arguments.csv` and the paused lists.
 - **The words are checked now**, `samewords.py`, since campaign/win-01 929e60f4a: take the tools again. Where `logic.py` cannot follow a step, the names, constants, numbers, texts, operators, loops and jumps have to be the old ones in the old order, with the new helpers written out at their calls. What was swapped is named, and the step is refused. Run `python tools/refactoring/samewords.py COMMIT` on not-proven steps that you made before it.
 - Nothing notices a fault in such a step, so read each diff twice.
@@ -13,6 +21,10 @@
 
 ## Rounds, newest first
 
+- 2026-12-27 14:57 PASSED: campaign/mac-05 at d1a83cab8 and campaign/lap2-32 at bd530a88f, merged together with master f7680f34d without b5209ba9c (together c8d2048c5), 183 of 183, the merged src/ is tree a7c6e603997665f4159e5180d338785231dc25b0
+- 2026-12-27 06:54 PASSED: campaign/mac-05 at d6ffff3dfd and campaign/lap2-29 at b621456e6b, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f952b6cb82a2440388bcae7a1868664d4f05153d
+- 2026-12-27 05:42 PASSED: campaign/win-34 at 49aa58a93e and campaign/lap2-28 at 059f8d714d, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f3f016d4ac6669593567b91c5bc9445fdd885ede
+- 2026-12-27 01:55 PASSED: campaign/mac-05 at b3c0a70c89 and campaign/lap2-27 at 02993bcfe3, merged together with master d57cc003b7, 181 of 181, the merged src/ is tree 9f6a6e00ebc5964a6928976655e998b8461a20d3
 - 2026-12-26 21:14 PASSED: campaign/lap2-26 at 08d0240c1e4d0154be1f00eedc2539dcb8762c38, merged with master 5be1eec13bd1951a5d4fff002677b87b8c1abe58, 180 of 180, the merged src/ is tree f9eb4565c34a1a12ef39dded4f0a67d55010bd2b
 - 2026-12-26 19:36 READY: One pull request may hold everything up to these two commits; the two steps marked NOT PROVEN in mac-results.md are part of it
 - 2026-12-26 19:29 PASSED: campaign/mac-05 at d4260dfec8 and campaign/lap2-25 at ad5f3fc364, merged together with master 5be1eec13b, 177 of 177, the merged src/ is tree 41ffde2cf2d74f2a2bf9d1f37b5b8716337a8ee3
@@ -328,3 +340,6 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..daf10e3d5830b884500231a0398763bb03e07aa2` | 237 commits | all 177 runs, merged with efb6f1fbff | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..ad5f3fc364a1ae569d1e3e75e845de7c07faf698` | 292 commits | all 177 runs, merged with d4260dfec8 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..08d0240c1e4d0154be1f00eedc2539dcb8762c38` | 532 commits | all 180 runs, merged with master only | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..02993bcfe36dff2d48d4afa3a9acd7ef85b3a83f` | 132 commits | all 181 runs, merged with b3c0a70c89 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..059f8d714d598061deabc550e9daf7093651ab4b` | 387 commits | all 183 runs, merged with 49aa58a93e | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..b621456e6be276d5f85f30d6674f0b36754b5ca8` | 503 commits | all 183 runs, merged with d6ffff3dfd; s81_seed1 differed once: state otherwise at frame 1 (shadows); again 0 of 20, base 0 of 20 | passed |

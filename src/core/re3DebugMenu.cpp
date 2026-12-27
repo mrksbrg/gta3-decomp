@@ -450,6 +450,60 @@ AddNeoPipelineMenu(void)
 }
 #endif
 
+#ifdef MISSION_SWITCHER
+static void
+AddMissionMenu(void)
+{
+	DebugMenuEntry *missionEntry;
+	static const char* missions[] = {
+		"Intro Movie", "Hospital Info Scene", "Police Station Info Scene",
+		"RC Diablo Destruction", "RC Mafia Massacre", "RC Rumpo Rampage", "RC Casino Calamity",
+		"Patriot Playground", "A Ride In The Park", "Gripped!", "Multistorey Mayhem",
+		"Paramedic", "Firefighter", "Vigilante", "Taxi Driver",
+		"The Crook", "The Thieves", "The Wife", "Her Lover",
+		"Give Me Liberty and Luigi's Girls", "Don't Spank My Bitch Up", "Drive Misty For Me", "Pump-Action Pimp", "The Fuzz Ball",
+		"Mike Lips Last Lunch", "Farewell 'Chunky' Lee Chong", "Van Heist", "Cipriani's Chauffeur", "Dead Skunk In The Trunk", "The Getaway",
+		"Taking Out The Laundry", "The Pick-Up", "Salvatore's Called A Meeting", "Triads And Tribulations", "Blow Fish", "Chaperone", "Cutting The Grass",
+		"Bomb Da Base: Act I", "Bomb Da Base: Act II", "Last Requests", "Turismo", "I Scream, You Scream", "Trial By Fire", "Big'N'Veiny", "Sayonara Salvatore",
+		"Under Surveillance", "Paparazzi Purge", "Payday For Ray", "Two-Faced Tanner", "Kanbu Bust-Out", "Grand Theft Auto", "Deal Steal", "Shima", "Smack Down",
+		"Silence The Sneak", "Arms Shortage", "Evidence Dash", "Gone Fishing", "Plaster Blaster", "Marked Man",
+		"Liberator", "Waka-Gashira Wipeout!", "A Drop In The Ocean", "Bling-Bling Scramble", "Uzi Rider", "Gangcar Round-Up", "Kingdom Come",
+		"Grand Theft Aero", "Escort Service", "Decoy", "Love's Disappearance", "Bait", "Espresso-2-Go!", "S.A.M.",
+		"Uzi Money", "Toyminator", "Rigged To Blow", "Bullion Run", "Rumble", "The Exchange"
+	};
+
+	missionEntry = DebugMenuAddVar("Game", "Select mission", &nextMissionToSwitch, nil, 1, 0, ARRAY_SIZE(missions) - 1, missions);
+	DebugMenuEntrySetWrap(missionEntry, true);
+	DebugMenuAddCmd("Game", "Start selected mission ", SwitchToMission);
+}
+#endif
+
+static void
+AddDebugMenu(void)
+{
+#ifdef DRAW_GAME_VERSION_TEXT
+	DebugMenuAddVarBool8("Debug", "Version Text", &gbDrawVersionText, nil);
+#endif
+	DebugMenuAddVarBool8("Debug", "Show DebugStuffInRelease", &gbDebugStuffInRelease, nil);
+#ifdef TIMEBARS
+	DebugMenuAddVarBool8("Debug", "Show Timebars", &gbShowTimebars, nil);
+#endif
+#ifndef FINAL
+	DebugMenuAddVarBool8("Debug", "Use debug render groups", &bDebugRenderGroups, nil);
+	DebugMenuAddVarBool8("Debug", "Print Memory Usage", &gbPrintMemoryUsage, nil);
+#ifdef USE_CUSTOM_ALLOCATOR
+	DebugMenuAddCmd("Debug", "Parse Heap", ParseHeap);
+#endif
+#endif
+	DebugMenuAddVarBool8("Debug", "Show cullzone debug stuff", &gbShowCullZoneDebugStuff, nil);
+	DebugMenuAddVarBool8("Debug", "Disable zone cull", &gbDisableZoneCull, nil);
+
+	DebugMenuAddVarBool8("Debug", "pad 1 -> pad 2", &CPad::m_bMapPadOneToPadTwo, nil);
+#ifdef GTA_SCENE_EDIT
+	DebugMenuAddVarBool8("Debug", "Edit on", &CSceneEdit::m_bEditOn, nil);
+#endif
+}
+
 void
 DebugMenuPopulate(void)
 {
@@ -485,27 +539,7 @@ DebugMenuPopulate(void)
 		AddDebugRenderMenu();
 
 		
-#ifdef DRAW_GAME_VERSION_TEXT
-		DebugMenuAddVarBool8("Debug", "Version Text", &gbDrawVersionText, nil);
-#endif
-		DebugMenuAddVarBool8("Debug", "Show DebugStuffInRelease", &gbDebugStuffInRelease, nil);
-#ifdef TIMEBARS
-		DebugMenuAddVarBool8("Debug", "Show Timebars", &gbShowTimebars, nil);
-#endif
-#ifndef FINAL
-		DebugMenuAddVarBool8("Debug", "Use debug render groups", &bDebugRenderGroups, nil);
-		DebugMenuAddVarBool8("Debug", "Print Memory Usage", &gbPrintMemoryUsage, nil);
-#ifdef USE_CUSTOM_ALLOCATOR
-		DebugMenuAddCmd("Debug", "Parse Heap", ParseHeap);
-#endif
-#endif
-		DebugMenuAddVarBool8("Debug", "Show cullzone debug stuff", &gbShowCullZoneDebugStuff, nil);
-		DebugMenuAddVarBool8("Debug", "Disable zone cull", &gbDisableZoneCull, nil);
-
-		DebugMenuAddVarBool8("Debug", "pad 1 -> pad 2", &CPad::m_bMapPadOneToPadTwo, nil);
-#ifdef GTA_SCENE_EDIT
-		DebugMenuAddVarBool8("Debug", "Edit on", &CSceneEdit::m_bEditOn, nil);
-#endif
+		AddDebugMenu();
 		//DebugMenuAddCmd("Debug", "Start Credits", CCredits::Start);
 		//DebugMenuAddCmd("Debug", "Stop Credits", CCredits::Stop);
 
@@ -517,27 +551,7 @@ DebugMenuPopulate(void)
 		DebugMenuAddVarBool8("Game", "Toggle popping heads on headshot", &CPed::bPopHeadsOnHeadshot, nil);
 
 #ifdef MISSION_SWITCHER
-		DebugMenuEntry *missionEntry;
-		static const char* missions[] = {
-			"Intro Movie", "Hospital Info Scene", "Police Station Info Scene",
-			"RC Diablo Destruction", "RC Mafia Massacre", "RC Rumpo Rampage", "RC Casino Calamity",
-			"Patriot Playground", "A Ride In The Park", "Gripped!", "Multistorey Mayhem",
-			"Paramedic", "Firefighter", "Vigilante", "Taxi Driver",
-			"The Crook", "The Thieves", "The Wife", "Her Lover",
-			"Give Me Liberty and Luigi's Girls", "Don't Spank My Bitch Up", "Drive Misty For Me", "Pump-Action Pimp", "The Fuzz Ball",
-			"Mike Lips Last Lunch", "Farewell 'Chunky' Lee Chong", "Van Heist", "Cipriani's Chauffeur", "Dead Skunk In The Trunk", "The Getaway",
-			"Taking Out The Laundry", "The Pick-Up", "Salvatore's Called A Meeting", "Triads And Tribulations", "Blow Fish", "Chaperone", "Cutting The Grass",
-			"Bomb Da Base: Act I", "Bomb Da Base: Act II", "Last Requests", "Turismo", "I Scream, You Scream", "Trial By Fire", "Big'N'Veiny", "Sayonara Salvatore",
-			"Under Surveillance", "Paparazzi Purge", "Payday For Ray", "Two-Faced Tanner", "Kanbu Bust-Out", "Grand Theft Auto", "Deal Steal", "Shima", "Smack Down",
-			"Silence The Sneak", "Arms Shortage", "Evidence Dash", "Gone Fishing", "Plaster Blaster", "Marked Man",
-			"Liberator", "Waka-Gashira Wipeout!", "A Drop In The Ocean", "Bling-Bling Scramble", "Uzi Rider", "Gangcar Round-Up", "Kingdom Come",
-			"Grand Theft Aero", "Escort Service", "Decoy", "Love's Disappearance", "Bait", "Espresso-2-Go!", "S.A.M.",
-			"Uzi Money", "Toyminator", "Rigged To Blow", "Bullion Run", "Rumble", "The Exchange"
-		};
-
-		missionEntry = DebugMenuAddVar("Game", "Select mission", &nextMissionToSwitch, nil, 1, 0, ARRAY_SIZE(missions) - 1, missions);
-		DebugMenuEntrySetWrap(missionEntry, true);
-		DebugMenuAddCmd("Game", "Start selected mission ", SwitchToMission);
+		AddMissionMenu();
 #endif
 
 		extern bool PrintDebugCode;

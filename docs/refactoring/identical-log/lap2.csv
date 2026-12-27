@@ -3597,7 +3597,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,G,CPhoneInfo::Update,src/control/PhoneCalls.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PhoneCalls.cpp: CPhoneInfo::Update differs
 2026-12-27,,S,FindBoundPointsAtX,src/core/ZoneCullBounds.cpp src/core/ZoneCullBounds.h src/core/ZoneCullPoints.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,AddRoadEnd,src/control/PathLinks.cpp src/control/PathRoadEnds.cpp src/control/PathRoadEnds.h,identical,19.44.35230,d06a7ceb3560,
-2026-12-27,,S,BurnRubber,src/vehicles/CarPreRender.cpp src/vehicles/CarSkid.cpp src/vehicles/CarSkid.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,ShineHeadlights,src/vehicles/CarHeadlights.cpp src/vehicles/CarHeadlights.h src/vehicles/CarLights.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,PushBody,src/entities/PhysicalImpact.cpp src/entities/PhysicalPush.cpp src/entities/PhysicalPush.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,SlowParticleDown,src/renderer/ParticleMotion.cpp src/renderer/ParticleMotion.h src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,

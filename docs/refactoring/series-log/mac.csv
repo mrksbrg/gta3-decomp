@@ -157,3 +157,100 @@ mac-155,src/audio/AudioLogicPedTalkWorker.cpp,smell Code Duplication: switches t
 mac-156,src/audio/AudioLogicPedTalkDistrict.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:00,6f632c9d7a,8.54,4,2026-12-26 21:02,d883b970d2,9.68,kept
 mac-157,src/audio/AudioLogicPedTalkGang.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:02,e6acc24a24,7.81,1,2026-12-26 21:02,976d85023d,7.81,undone
 mac-158,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication: switches that only choose a phrase,2026-12-26 21:03,e3d601b594,9.38,2,2026-12-26 21:04,8c03df2d08,9.09,undone
+mac-159,src/text/Text.cpp,smell Code Duplication,2026-12-27 00:32,68cffece3b,8.79,2,2026-12-27 00:32,652ff122f5,9.36,kept
+mac-160,src/audio/AudioLogicAircraft.cpp,smell Bumpy Road Ahead,2026-12-27 00:48,4c054b24ce,9.84,2,2026-12-27 00:49,055b9546d4,10.0,kept
+mac-161,src/control/Script4World.cpp,smell Bumpy Road Ahead,2026-12-27 00:49,feb5bbd312,9.84,1,2026-12-27 00:50,582a155113,9.84,undone
+mac-162,src/audio/PolRadio.cpp,"smell Deep, Nested Complexity",2026-12-27 00:55,8353a0546a,9.38,2,2026-12-27 00:56,a0bda3a052,10.0,kept
+mac-163,src/control/Script3Commands700.cpp,function CRunningScript::ProcessCommands700To799,2026-12-27 00:57,17b034f9e1,6.15,10,2026-12-27 01:12,cab74e70c4,6.28,kept
+mac-164,src/control/Script2Commands400.cpp,function CRunningScript::ProcessCommands400To499,2026-12-27 01:12,0587e353b0,6.61,11,2026-12-27 01:28,01f6f5d93d,6.64,kept
+mac-165,src/vehicles/CraneUpdate.cpp,function CCrane::Update,2026-12-27 01:47,bb2a6b7564,9.6,5,2026-12-27 01:49,470346717d,10.0,kept
+mac-166,src/audio/oal/StreamPlayback.cpp,function CStream::Update,2026-12-27 02:03,05bc1af3f5,9.24,1,2026-12-27 02:04,ce0718840f,9.24,undone
+mac-167,src/control/ScriptCommands200.cpp,function CRunningScript::ProcessCommands200To299,2026-12-27 02:07,35eaf13a19,6.59,7,2026-12-27 02:15,8c0696b295,6.87,kept
+mac-168,src/renderer/ParticleRender.cpp,smell Excess Number of Function Arguments,2026-12-27 02:17,fc44582215,9.53,5,2026-12-27 02:23,8f12311336,9.84,kept
+mac-169,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 02:23,7282560521,2.97,0,2026-12-27 02:24,1c36e25d9d,2.97,undone
+mac-170,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-27 02:24,d71d87d5fa,9.02,3,2026-12-27 02:26,c2da172ad4,9.02,undone
+mac-171,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments,2026-12-27 02:26,16e77f220c,9.38,0,2026-12-27 02:26,cdaba5ac1c,9.38,undone
+mac-172,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-27 02:26,a4f5785830,8.81,0,2026-12-27 02:27,3d82b15123,8.81,undone
+mac-173,src/audio/AudioLogicVehicleEngine.cpp,smell Excess Number of Function Arguments,2026-12-27 02:27,274b5c3da8,7.94,5,2026-12-27 02:31,f6b52c424c,8.19,kept
+mac-174,src/control/Script5Area.cpp,smell Excess Number of Function Arguments,2026-12-27 02:31,b2431e7792,5.6,2,2026-12-27 02:36,9a02a2b020,5.76,kept
+mac-175,src/control/ScriptCommands100.cpp,cases CRunningScript::ProcessCommands100To199,2026-12-27 02:36,6e02e45c38,6.18,19,2026-12-27 02:58,df8c38869b,7.44 7.99,kept
+mac-176,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,2026-12-27 02:58,8dbd1624bb,7.39,0,2026-12-27 02:59,ce93176eca,7.39,undone
+mac-177,src/control/ScriptCommands0.cpp,cases CRunningScript::ProcessCommands0To99,2026-12-27 02:59,0c175fb6f9,7.08,19,2026-12-27 03:19,d553f1039e,7.43 9.38,kept
+mac-178,src/control/Script3Commands600.cpp,cases CRunningScript::ProcessCommands600To699,2026-12-27 03:19,1017791553,7.16,16,2026-12-27 03:34,e1ead55737,7.35 9.38,kept
+mac-179,src/control/Script2.cpp,cases CRunningScript::ProcessCommands300To399,2026-12-27 03:36,4b6d1b63a6,7.39,19,2026-12-27 04:07,685bf5e918,8.04 7.78,kept
+mac-180,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-27 04:09,389a882d42,9.02,0,2026-12-27 04:09,8fa54bbd1a,9.02,undone
+mac-181,src/renderer/SpecialFXMarkers.cpp,smell Excess Number of Function Arguments,2026-12-27 04:09,9a44455115,9.68,2,2026-12-27 04:10,19a3292428,9.68,undone
+mac-182,src/renderer/Lines.cpp,smell Excess Number of Function Arguments,2026-12-27 04:12,e314213275,9.68,1,2026-12-27 04:13,ae74888928,10.0,kept
+mac-183,src/renderer/WaterLevelWaves.cpp,smell Excess Number of Function Arguments,2026-12-27 04:13,1dd37247b2,9.68,2,2026-12-27 04:14,290c6dd04f,10.0,kept
+mac-184,src/renderer/ShadowsEntity.cpp,smell Excess Number of Function Arguments,2026-12-27 04:15,c9167a72fc,9.38,3,2026-12-27 04:17,ad51cee9f1,9.38,undone
+mac-185,src/renderer/WaterLevelRender.cpp,smell Excess Number of Function Arguments,2026-12-27 04:17,13bfee9d84,8.02,3,2026-12-27 04:20,66e232fee3,8.27,kept
+mac-186,src/renderer/SpecialFXMarkers.cpp,smell Excess Number of Function Arguments,2026-12-27 04:20,3e2c9d698b,9.68,5,2026-12-27 04:24,d16f0000dc,10.0,kept
+mac-187,src/renderer/ShadowsEntity.cpp,smell Excess Number of Function Arguments,2026-12-27 04:25,3349eb3cd2,9.38,3,2026-12-27 04:27,5c00f549ff,9.38,undone
+mac-188,src/renderer/ShadowsEntity.cpp,smell Excess Number of Function Arguments,2026-12-27 04:28,d713930994,9.38,4,2026-12-27 04:32,5070c4101c,9.68,kept
+mac-189,src/vehicles/CarUpdate.cpp,cases CAutomobile::ProcessControl,2026-12-27 04:33,756496bf91,4.9,2,2026-12-27 04:36,a975b36af8,4.96 9.53,kept
+mac-190,src/control/Script4Commands900.cpp,cases CRunningScript::ProcessCommands900To999,2026-12-27 04:41,f02af39e49,5.13,19,2026-12-27 05:13,4230af39e3,7.44 6.6,kept
+mac-191,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1100To1199,2026-12-27 05:14,9e5718a100,4.26,0,2026-12-27 05:14,2df743baed,4.26,undone
+mac-192,src/control/ScriptCommands200.cpp,cases CRunningScript::ProcessCommands200To299,2026-12-27 05:14,516f0f8dbf,6.87,13,2026-12-27 05:32,1d2e89d12e,8.07 9.6,kept
+mac-193,src/control/Script3Commands700.cpp,cases CRunningScript::ProcessCommands700To799,2026-12-27 05:32,feff13719c,6.43,13,2026-12-27 05:57,6b668ab586,6.78 9.36,kept
+mac-194,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1000To1099,2026-12-27 05:57,3f2e3028f5,4.26,0,2026-12-27 05:58,18d399cfa5,4.26,undone
+mac-195,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 07:21,65ded953ee,7.66,4,2026-12-27 07:23,452282209a,8.24,kept
+mac-196,src/control/SceneEditPlay.cpp,cases CSceneEdit::PlayBack,2026-12-27 07:28,d70a8dbd0b,7.92,0,2026-12-27 07:28,c141ec958f,7.92,undone
+mac-197,src/control/SceneEdit.cpp,cases CSceneEdit::ProcessCommand,2026-12-27 07:28,ffceac0fcb,7.52,0,2026-12-27 07:28,e820a5d85d,7.52,undone
+mac-198,src/core/PlayerInfo.cpp,function CPlayerInfo::EvaluateCarPosition,2026-12-27 07:29,4df0257d1d,9.38,1,2026-12-27 07:30,420fe74d79,9.38,undone
+mac-199,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-27 07:37,d56f7e27dd,7.92,3,2026-12-27 07:38,00393b8a49,7.98,kept
+mac-200,src/core/PlayerInfo.cpp,smell Excess Number of Function Arguments,2026-12-27 07:40,a86e2ae7f1,9.38,2,2026-12-27 07:42,dfe3b2348b,9.68,kept
+mac-201,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1100To1199,2026-12-27 07:42,66cbea80ff,4.26,0,2026-12-27 07:42,56e2e4ea37,4.26,undone
+mac-202,src/audio/AudioQueue.cpp,smell Bumpy Road Ahead,2026-12-27 07:44,7fd9438f7f,7.43,3,2026-12-27 07:46,071bf1b417,7.3,undone
+mac-203,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1000To1099,2026-12-27 07:51,832c45d5a2,4.26,19,2026-12-27 08:11,893ab6e98a,4.5 9.09,kept
+mac-204,src/audio/AudioQueue.cpp,smell Bumpy Road Ahead,2026-12-27 08:13,1d13d12461,7.43,4,2026-12-27 08:15,288cc4ea0e,7.49,kept
+mac-205,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 09:49,05c84318ad,7.7,2,2026-12-27 09:50,a3098e0010,8.19,kept
+mac-206,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 10:13,e720057ef8,5.48,15,2026-12-27 10:32,9e076facf1,5.43,undone
+mac-207,src/control/Script5Area.cpp,smell Complex Method,2026-12-27 10:36,616dce341a,5.76,13,2026-12-27 10:45,567c2417ed,7.46 6.45,kept
+mac-208,src/core/CamDebug.cpp,smell Complex Method,2026-12-27 10:46,d8f4c81710,8.25,2,2026-12-27 10:47,bbff370d6d,8.32 10.0,kept
+mac-209,src/control/Script5Locate.cpp,smell Complex Method,2026-12-27 10:50,b39dca1a71,4.45,3,2026-12-27 10:52,9c7bddb0fa,4.75 9.23,kept
+mac-210,src/core/SurfaceTable.cpp,smell Complex Method,2026-12-27 10:52,e6d7c2a207,7.78,3,2026-12-27 10:53,eca1dc7ec8,8.27 9.24,kept
+mac-211,src/renderer/Credits.cpp,smell Large Method,2026-12-27 10:53,3585c7d751,8.2,12,2026-12-27 11:01,d31c546735,9.68 8.71,kept
+mac-212,src/control/GaragesDoors.cpp,smell Code Duplication,2026-12-27 11:01,d89c77c7c4,8.32,0,2026-12-27 11:01,56c3647a3d,8.32,undone
+mac-213,src/audio/AudioLogicPedComments.cpp,smell Large Method,2026-12-27 11:02,fb1ee7b247,6.32,4,2026-12-27 11:04,1545cc2f87,6.48 10.0,kept
+mac-214,src/control/Script4World.cpp,smell Bumpy Road Ahead,2026-12-27 11:05,2d18a10042,9.84,3,2026-12-27 11:06,8e7dc193c6,10.0 10.0,kept
+mac-215,src/control/Curves.cpp,smell Primitive Obsession,2026-12-27 11:06,be7f500e43,9.68,1,2026-12-27 11:08,52d039bf3a,9.68,undone
+mac-216,src/control/Script2Commands400.cpp,cases CRunningScript::ProcessCommands400To499,2026-12-27 11:08,ab3c1c48f5,6.81,19,2026-12-27 11:29,60e512981f,7.28 7.96,kept
+mac-217,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 11:29,c73da31864,5.48,17,2026-12-27 11:55,ed1fced95c,6.39 8.54,kept
+mac-218,src/objects/ObjectDamage.cpp,function CObject::ObjectDamage,2026-12-27 12:04,d1a83cab8b,8.91,0,2026-12-27 12:05,d9e728ed28,8.91,undone
+mac-219,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-12-27 12:06,6acd162e0f,7.95,0,2026-12-27 12:07,fe1f61a6e4,7.95,undone
+mac-220,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-27 12:07,db6c72347e,6.72,2,2026-12-27 12:09,4a9f105006,6.49,undone
+mac-221,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-12-27 12:10,ea4dc458b8,8.05,3,2026-12-27 12:12,3068bee0f4,7.87,undone
+mac-222,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-27 12:12,4c42b1d8a6,7.12,2,2026-12-27 12:14,449de885b9,7.21,kept
+mac-223,src/core/CameraTrain.cpp,function CCamera::Process_Train_Camera_Control,2026-12-27 12:38,2a523c0bb7,9.24,2,2026-12-27 12:39,c0b5792960,9.53,kept
+mac-224,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-12-27 12:40,6d6f04d8b6,8.05,5,2026-12-27 12:44,de1c4c0276,7.89,undone
+mac-225,src/weapons/WeaponInstantHit.cpp,function CWeapon::FireInstantHit,2026-12-27 12:45,4a032bc503,8.05,7,2026-12-27 12:51,34fb964925,8.86 10.0,kept
+mac-226,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-27 12:53,22a3dd9be6,5.33,15,2026-12-27 12:59,940c040380,6.46 7.53,kept
+mac-227,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 13:08,378df66248,8.19,3,2026-12-27 13:10,02494fa529,8.33,kept
+mac-228,src/control/Script5Collective.cpp,smell the commands for collectives repeat each other,2026-12-27 13:32,ab155f1abd,4.99,8,2026-12-27 13:38,7327509a94,5.19,kept
+mac-229,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 14:13,019c4feb8a,6.39,3,2026-12-27 14:17,a85b7ac8c5,6.93 9.41,kept
+mac-230,src/peds/PedSetEntityObjective.cpp,function CPed::SetObjective,2026-12-27 14:47,d636637fea,8.56,2,2026-12-27 14:48,9cc9c3132b,9.09 9.39,kept
+mac-231,src/core/ControllerMenuButtons.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp,2026-12-27 14:48,557adee3f1,9.13,2,2026-12-27 14:50,7852bd8f52,9.63 9.63,kept
+mac-232,src/control/Script6Long.cpp,smell Code Duplication,2026-12-27 14:58,a78db3d532,9.38,2,2026-12-27 15:00,9c2a0667a8,10.0,kept
+mac-233,src/core/WorldFindInRangeSectors.cpp,smell Excess Number of Function Arguments,2026-12-27 15:02,eb8ffe3a52,9.09,0,2026-12-27 15:02,665533c515,9.09,undone
+mac-234,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-27 15:18,2d63238659,7.14,4,2026-12-27 15:22,c34852ad4a,7.5 8.95,kept
+mac-235,src/entities/PhysicalSectorList.cpp,function CPhysical::ProcessCollisionSectorList,2026-12-27 15:26,2f2f95429f,7.92,2,2026-12-27 15:28,66c854d054,8.03,kept
+mac-236,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments,2026-12-27 15:29,da7f57b881,8.81,3,2026-12-27 15:34,48e86801a3,8.81,undone
+mac-237,src/renderer/ShadowsCast.cpp,smell Excess Number of Function Arguments,2026-12-27 15:34,08f0d6dd4b,8.51,5,2026-12-27 15:39,456294900f,8.51,undone
+mac-238,src/core/WorldFindInRangeSectors.cpp,smell Excess Number of Function Arguments,2026-12-27 15:40,a2f0b4f50d,9.09,2,2026-12-27 15:46,feb260751e,9.38,kept
+mac-239,src/core/WorldFindInCubeSectors.cpp,smell Excess Number of Function Arguments,2026-12-27 15:46,117045c9c7,9.38,2,2026-12-27 15:50,98edff4784,9.38,undone
+mac-240,src/core/WorldArea.cpp,smell Excess Number of Function Arguments,2026-12-27 15:50,c69d8a62d4,9.38,3,2026-12-27 15:58,c76caab76f,10.0,kept
+mac-241,src/renderer/ShadowsCast.cpp,smell Excess Number of Function Arguments,2026-12-27 15:58,8aa09df757,8.51,8,2026-12-27 16:04,a4b6fda178,9.35,kept
+mac-242,src/core/CamPed.cpp,smell Excess Number of Function Arguments,2026-12-27 16:05,b6286a9f81,8.61,0,2026-12-27 16:05,cb48b2129e,8.61,undone
+mac-243,src/renderer/SpecialFX.cpp,smell Excess Number of Function Arguments,2026-12-27 16:06,a4b8d09705,9.33,0,2026-12-27 16:07,1ceb4dfb27,9.33,undone
+mac-244,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 16:09,085cee8d87,7.54,10,2026-12-27 16:27,d1ec0bde2f,8.83 9.38,kept
+mac-245,src/weapons/WeaponSpread.cpp,smell Excess Number of Function Arguments,2026-12-27 16:31,80fa93ebd6,9.53,0,2026-12-27 16:31,2dcaad8367,9.53,undone
+mac-246,src/audio/AudioLogicMissionPlay.cpp,function cAudioManager::ProcessMissionAudio,2026-12-27 16:35,7107faffcf,8.8,3,2026-12-27 16:37,23d4d41b95,8.93,kept
+mac-247,src/core/CamPed.cpp,smell Excess Number of Function Arguments,2026-12-27 16:42,c3ed8074ef,8.61,2,2026-12-27 16:44,ee551fe5de,8.88,kept
+mac-248,src/renderer/SpecialFX.cpp,smell Excess Number of Function Arguments,2026-12-27 16:44,15e911b69f,9.33,3,2026-12-27 16:47,141fe5fa38,9.63,kept
+mac-249,src/core/ControllerMenuButtons.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp,2026-12-27 18:55,62ee5247b5,9.13,2,2026-12-27 18:56,909c1e0d13,9.63 9.63,kept
+mac-250,src/core/PadRead.cpp,function CPad::Update,2026-12-27 19:03,111749c5ba,7.02,6,2026-12-27 19:06,a9fb709441,7.14,kept
+mac-251,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:09,c23232fddb,2.44,2,2026-12-27 19:11,385dc5e1f5,2.41,undone
+mac-252,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:13,36f395b31d,2.47,0,2026-12-27 19:17,9b66a229ae,2.47,undone
+mac-253,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:31,3c3933e14e,2.48,13,2026-12-27 19:49,c5d7e6ae88,2.95,kept
+mac-254,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:49,ce483b345f,2.95,2,2026-12-27 19:52,bb125bed13,2.85,undone
+mac-255,src/skel/glfw/glfw.cpp,function InitialiseLanguage,2026-12-27 19:59,41499baccc,2.95,1,2026-12-27 20:00,68cc3c6a19,2.98,kept

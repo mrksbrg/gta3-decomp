@@ -39,240 +39,6 @@ float CCarCtrl::FindSpeedMultiplier(float angleChange, float minAngle, float max
 	return mult;
 }
 
-static void
-EndTempActionWhenTimeIsOver(CVehicle* pVehicle)
-{
-	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-}
-
-static void
-SetPedalsToReverse(CVehicle* pVehicle, float& accel, float& brake)
-{
-	if (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) > 0.04f){
-		accel = 0.0f;
-		brake = 0.5f;
-	}else{
-		accel = -0.5f;
-		brake = 0.0f;
-	}
-}
-
-static void
-EndWaitingWhenTimeIsOver(CVehicle* pVehicle)
-{
-	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction){
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-		pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds();
-	}
-}
-
-static void
-UseOnlyHandbrake(float& accel, float& brake, bool& handbrake)
-{
-	accel = 0.0f;
-	brake = 0.0f;
-	handbrake = true;
-}
-
-static void
-UseOnlyFullGas(float& accel, float& brake, bool& handbrake)
-{
-	accel = 1.0f;
-	brake = 0.0f;
-	handbrake = false;
-}
-
-static float
-FindSwerveToSideAndBack(CVehicle* pVehicle)
-{
-	float swerve = (pVehicle->AutoPilot.m_nTempAction == TEMPACT_SWERVERIGHT) ? 0.15f : -0.15f;
-	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction - 1000)
-		swerve = -swerve;
-	return swerve;
-}
-
-static void
-ApplyPedalsAndHandbrake(CVehicle* pVehicle, float accel, float brake, bool handbrake)
-{
-	pVehicle->bIsHandbrakeOn = handbrake;
-	pVehicle->m_fGasPedal = accel;
-	pVehicle->m_fBrakePedal = brake;
-}
-
-void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
-{
-	float swerve;
-	float accel;
-	float brake;
-	bool handbrake;
-	switch (pVehicle->AutoPilot.m_nTempAction){
-	case TEMPACT_WAIT:
-		swerve = 0.0f;
-		accel = 0.0f;
-		brake = 0.2f;
-		handbrake = false;
-		EndWaitingWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_REVERSE:
-		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
-		handbrake = false;
-		swerve = -swerve;
-		SetPedalsToReverse(pVehicle, accel, brake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_HANDBRAKETURNLEFT:
-		swerve = -1.0f; // It seems like this should be swerve = 1.0f (fixed in VC)
-		UseOnlyHandbrake(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_HANDBRAKETURNRIGHT:
-		swerve = 1.0f; // It seems like this should be swerve = -1.0f (fixed in VC)
-		UseOnlyHandbrake(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_HANDBRAKESTRAIGHT:
-		swerve = 0.0f;
-		UseOnlyHandbrake(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_TURNLEFT:
-		swerve = 1.0f;
-		UseOnlyFullGas(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_TURNRIGHT:
-		swerve = -1.0f;
-		UseOnlyFullGas(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_GOFORWARD:
-		swerve = 0.0f;
-		accel = 0.5f;
-		brake = 0.0f;
-		handbrake = false;
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_SWERVELEFT:
-	case TEMPACT_SWERVERIGHT:
-		swerve = FindSwerveToSideAndBack(pVehicle);
-		accel = 0.0f;
-		brake = 0.001f;
-		handbrake = false;
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	default:
-		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
-		break;
-	}
-	pVehicle->m_fSteerAngle = swerve;
-	ApplyPedalsAndHandbrake(pVehicle, accel, brake, handbrake);
-}
-
-static bool
-CanTurnIntoPlayer(CVehicle* pVehicle, float targetSpeed, float distanceToTarget)
-{
-	return 12.0f * targetSpeed + 2.0f > distanceToTarget && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE;
-}
-
-static CVector2D
-FindPositionToRamPlayer(CVehicle* pVehicle, CVector2D targetPos)
-{
-	if (FindPlayerVehicle()){
-		if (pVehicle->m_randomSeed & 1 && DotProduct(FindPlayerVehicle()->GetForward(), pVehicle->GetForward()) > 0.5f){
-			float targetWidth = FindPlayerVehicle()->GetColModel()->boundingBox.max.x;
-			float ownWidth = pVehicle->GetColModel()->boundingBox.max.x;
-			if (pVehicle->m_randomSeed & 2){
-				targetPos += (targetWidth + ownWidth - 0.2f) * FindPlayerVehicle()->GetRight();
-			}else{
-				targetPos -= (targetWidth + ownWidth - 0.2f) * FindPlayerVehicle()->GetRight();
-			}
-			float targetSpeed = FindPlayerVehicle()->GetMoveSpeed().Magnitude();
-			float distanceToTarget = ((CVector2D)pVehicle->GetPosition() - targetPos).Magnitude();
-			if (CanTurnIntoPlayer(pVehicle, targetSpeed, distanceToTarget)){
-				pVehicle->AutoPilot.m_nTempAction = (pVehicle->m_randomSeed & 2) ? TEMPACT_TURNLEFT : TEMPACT_TURNRIGHT;
-				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 250;
-			}
-		}else{
-			targetPos += FindPlayerVehicle()->GetRight() / 160 * ((pVehicle->m_randomSeed & 0xFF) - 128);
-		}
-	}
-	return targetPos;
-}
-
-void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
-{
-	switch (pVehicle->AutoPilot.m_nCarMission) {
-	case MISSION_NONE:
-		*pSwerve = 0.0f;
-		*pAccel = 0.0f;
-		*pBrake = 0.5f;
-		*pHandbrake = true;
-		return;
-	case MISSION_CRUISE:
-	case MISSION_RAMPLAYER_FARAWAY:
-	case MISSION_BLOCKPLAYER_FARAWAY:
-	case MISSION_GOTOCOORDS:
-	case MISSION_GOTOCOORDS_ACCURATE:
-	case MISSION_RAMCAR_FARAWAY:
-	case MISSION_BLOCKCAR_FARAWAY:
-		SteerAICarWithPhysicsFollowPath(pVehicle, pSwerve, pAccel, pBrake, pHandbrake);
-		return;
-	case MISSION_RAMPLAYER_CLOSE:
-	{
-		CVector2D targetPos = FindPlayerCoors();
-		targetPos = FindPositionToRamPlayer(pVehicle, targetPos);
-		SteerAICarWithPhysicsHeadingForTarget(pVehicle, FindPlayerVehicle(), targetPos.x, targetPos.y, pSwerve, pAccel, pBrake, pHandbrake);
-		return;
-	}
-	case MISSION_BLOCKPLAYER_CLOSE:
-		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, FindPlayerCoors().x, FindPlayerCoors().y,
-			FindPlayerSpeed().x, FindPlayerSpeed().y, pSwerve, pAccel, pBrake, pHandbrake);
-		return;
-	case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, FindPlayerCoors().x, FindPlayerCoors().y,
-			FindPlayerSpeed().x, FindPlayerSpeed().y, pSwerve, pAccel, pBrake, pHandbrake);
-		return;
-	case MISSION_GOTOCOORDS_STRAIGHT:
-	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
-		SteerAICarWithPhysicsHeadingForTarget(pVehicle, nil,
-			pVehicle->AutoPilot.m_vecDestinationCoors.x, pVehicle->AutoPilot.m_vecDestinationCoors.y,
-			pSwerve, pAccel, pBrake, pHandbrake);
-		return;
-	case MISSION_EMERGENCYVEHICLE_STOP:
-	case MISSION_STOP_FOREVER:
-		*pSwerve = 0.0f;
-		*pAccel = 0.0f;
-		*pHandbrake = true;
-		*pBrake = 0.5f;
-		return;
-	case MISSION_RAMCAR_CLOSE:
-		SteerAICarWithPhysicsHeadingForTarget(pVehicle, pVehicle->AutoPilot.m_pTargetCar,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y,
-			pSwerve, pAccel, pBrake, pHandbrake);
-		return;
-	case MISSION_BLOCKCAR_CLOSE:
-		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().y,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y,
-			pSwerve, pAccel, pBrake, pHandbrake);
-		return;
-	case MISSION_BLOCKCAR_HANDBRAKESTOP:
-		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().y,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y,
-			pSwerve, pAccel, pBrake, pHandbrake);
-		return;
-	default:
-		return;
-	}
-}
-
 void CCarCtrl::SteerAIBoatWithPhysics(CBoat* pBoat)
 {
 	if (pBoat->AutoPilot.m_nCarMission == MISSION_GOTOCOORDS_ASTHECROWSWIMS){
@@ -378,7 +144,7 @@ StopForOpenBridge(CVehicle *pVehicle, float &speedStyleMultiplier)
 }
 
 static float
-FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
+FindSpeedMultiplierInTraffic(CVehicle *pVehicle)
 {
 	float speedStyleMultiplier;
 	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
@@ -394,6 +160,14 @@ FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 		speedStyleMultiplier = 1.0f;
 		break;
 	}
+	return speedStyleMultiplier;
+}
+
+static float
+FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
+{
+	float speedStyleMultiplier;
+	speedStyleMultiplier = FindSpeedMultiplierInTraffic(pVehicle);
 	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
 	case DRIVINGSTYLE_STOP_FOR_CARS:
 	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:

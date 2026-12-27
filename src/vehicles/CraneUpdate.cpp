@@ -291,56 +291,92 @@ LookForCarToPickUp(CCrane *crane)
 	}
 }
 
+static void
+ReachForCarOrGiveUp(CCrane *crane)
+{
+	if (crane->m_pVehiclePickedUp){
+		if (HasLostCar(crane)) {
+			crane->m_pVehiclePickedUp = nil;
+			crane->m_nCraneState = CCrane::IDLE;
+		}
+		else {
+			ReachForVehicle(crane);
+		}
+	}
+	else
+		crane->m_nCraneState = CCrane::IDLE;
+}
+
+static void
+LiftCar(CCrane *crane)
+{
+	crane->RotateCarriedCarProperly();
+	if (crane->GoTowardsTarget(crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->GetHeightToDropoff(), CRANE_SLOWDOWN_MULTIPLIER))
+		crane->m_nCraneState = CCrane::ROTATING_TARGET;
+	LetGoOfDrivenVehicle(crane);
+}
+
+static void
+LiftCarStraightUp(CCrane *crane)
+{
+	crane->RotateCarriedCarProperly();
+	if (crane->GoTowardsHeightTarget(crane->GetHeightToPickupHeight(), CRANE_SLOWDOWN_MULTIPLIER))
+		crane->m_nCraneState = CCrane::LIFTING_TARGET;
+	TimerForCamInterpolation = CTimer::GetTimeInMilliseconds();
+	LetGoOfDrivenVehicle(crane);
+}
+
+static void
+LookForCarWhenReady(CCrane *crane)
+{
+	if (IsReadyToLookForCar(crane)) {
+		LookForCarToPickUp(crane);
+	}
+}
+
+static void
+DropCar(CCrane *crane)
+{
+	if (crane->GoTowardsTarget(crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->GetHeightToDropoffHeight(), CRANE_SLOWDOWN_MULTIPLIER)) {
+		FinishDropoff(crane);
+	}
+}
+
+static void
+ProcessState(CCrane *crane)
+{
+	switch (crane->m_nCraneState) {
+	case CCrane::IDLE:
+		LookForCarWhenReady(crane);
+		break;
+	case CCrane::GOING_TOWARDS_TARGET:
+		ReachForCarOrGiveUp(crane);
+		break;
+	case CCrane::LIFTING_TARGET:
+		LiftCar(crane);
+		break;
+	case CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT:
+		LiftCarStraightUp(crane);
+		break;
+	case CCrane::ROTATING_TARGET:
+	{
+		BringCarToDropoff(crane);
+		break;
+	}
+	case CCrane::DROPPING_TARGET:
+		DropCar(crane);
+		break;
+	default:
+		break;
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
 		return;
 	if (MustUpdate(this)) {
-		switch (m_nCraneState) {
-		case IDLE:
-			if (IsReadyToLookForCar(this)) {
-				LookForCarToPickUp(this);
-			}
-			break;
-		case GOING_TOWARDS_TARGET:
-			if (m_pVehiclePickedUp){
-				if (HasLostCar(this)) {
-					m_pVehiclePickedUp = nil;
-					m_nCraneState = IDLE;
-				}
-				else {
-					ReachForVehicle(this);
-				}
-			}
-			else
-				m_nCraneState = IDLE;
-			break;
-		case LIFTING_TARGET:
-			RotateCarriedCarProperly();
-			if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, GetHeightToDropoff(), CRANE_SLOWDOWN_MULTIPLIER))
-				m_nCraneState = ROTATING_TARGET;
-			LetGoOfDrivenVehicle(this);
-			break;
-		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
-			RotateCarriedCarProperly();
-			if (GoTowardsHeightTarget(GetHeightToPickupHeight(), CRANE_SLOWDOWN_MULTIPLIER))
-				m_nCraneState = LIFTING_TARGET;
-			TimerForCamInterpolation = CTimer::GetTimeInMilliseconds();
-			LetGoOfDrivenVehicle(this);
-			break;
-		case ROTATING_TARGET:
-		{
-			BringCarToDropoff(this);
-			break;
-		}
-		case DROPPING_TARGET:
-			if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, GetHeightToDropoffHeight(), CRANE_SLOWDOWN_MULTIPLIER)) {
-				FinishDropoff(this);
-			}
-			break;
-		default:
-			break;
-		}
+		ProcessState(this);
 		SwingAndMoveHook(this);
 	}
 	else {

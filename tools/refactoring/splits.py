@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import trial  # noqa: E402
 
 REL = "docs/refactoring/splits.csv"
 FOLDER = "docs/refactoring/splits"  # since 2026-12-23 one file per lane: two lanes never add to the same one
@@ -33,6 +34,8 @@ HEAD = ["new_file", "original", "before"]
 PENDING = {}  # the split step.py is checking, before its commit
 SHARED = []  # the variables that lose `static` in the split that split_problem() saw last
 CALLED = []  # and the functions
+DECLARED = []  # the functions that a new line in one of its .cpp files declares
+NEW_LINES = False  # may there be such a line? Off until the owner has decided
 
 
 class Unmatched(RuntimeError):
@@ -890,6 +893,60 @@ def shared_functions(path, text, old, parts):
     return "\n".join(head), parts, found, None
 
 
+def new_prototypes(original, old, parts, tip=None, taken=None):
+    """(the .cpp files without the new lines that only declare a function of the original, their names, problem or None).
+    Such a function has external linkage already, so the line tells the compiler what the original showed it. It has to say exactly
+    that, and no variable may leave the original then: the order in which variables are set up stays as it was."""
+    before, own = items(old), conditions(old)
+    known, found, out = {(i.kind, bare(i.text)) for i in before}, [], dict(parts)
+    stop = lambda f, why: (parts, sorted(set(found)), "%s: %s" % (os.path.basename(f), why))  # noqa: E731
+    for f, text in sorted(parts.items()):
+        lines, here = text.replace("\r\n", "\n").split("\n"), set()
+        for i in items(text):
+            m = PROTOTYPE.match(squeeze(i.text)) if i.kind == "other" and (i.kind, bare(i.text)) not in known else None
+            if not m:
+                continue
+            n = m.group(1)
+            was = [(g, c) for g, c in own if g.name.split("::")[-1] == n]
+            if len(was) != 1 or "::" in was[0][0].name or re.match(r"static\b", was[0][0].text) or re.match(INLINE, was[0][0].text):
+                continue  # pure_move() refuses the line
+            g, cond = was[0]
+            head = lambda t: re.sub(r" ?([*&(),;]) ?", r"\1", squeeze(cppscan.blank(t)))  # noqa: E731
+            if head(g.text[:cppscan.blank(g.text).index("{")] + ";") != head(i.text):
+                return stop(f, "%s has another type than in the original" % n)
+            if i.cond != cond:
+                return stop(f, "%s is under other #if conditions than in the original" % n)
+            if any(n in o.names and o.kind != "function" for o in before):
+                return stop(f, "the original declares %s itself: use that line" % n)
+            if n in here:
+                return stop(f, "%s is declared twice" % n)
+            homes = [p for p, t in parts.items() for h, c in conditions(t) if h.name == g.name and h.text == g.text and c == cond]
+            if len(homes) != 1 or homes[0] == f:
+                return stop(f, "%s has to stand in one other file of the split, unchanged" % n)
+            users = [h for h in functions(text) if n in used_names(h.text)]
+            if not users:
+                return stop(f, "nothing here uses %s" % n)
+            if any(h.start < i.start for h in users):
+                return stop(f, "%s is used above its declaration" % n)
+            early = [h.name for h in users for x, _ in own if x.name == h.name and x.text == h.text and x.start < g.start]
+            if early:
+                return stop(f, "%s stands above %s in the original and meant another one" % (early[0], n))
+            here.add(n)
+            found.append(n)
+            lines[i.start - 1:i.end] = [""] * (i.end - i.start + 1)
+        out[f] = "\n".join(lines)
+    if not found:
+        return parts, [], None
+    problem = (taken or name_is_taken)(sorted(set(found)), set(parts), tip)
+    if problem:
+        return parts, sorted(set(found)), problem
+    for i in before:
+        if i.kind == "other" and not re.match(r"(extern|const|static const)\b", i.text) and not PROTOTYPE.match(squeeze(i.text)) and \
+                (i.kind, bare(i.text)) not in {(o.kind, bare(o.text)) for o in items(parts[original])}:
+            return stop(original, "with a new declaration, every variable has to stay in it: %s" % squeeze(i.text)[:70])
+    return out, sorted(set(found)), None
+
+
 def used_elsewhere(names, family, tip=None, find=grep, vendor=None):
     """Where else in src/ or vendor/ one of the names stands at all, or None. Stricter than for variables: a call
     that meets a function of the same name does not always fail to compile."""
@@ -945,12 +1002,18 @@ def name_is_taken(names, family, tip=None, find=grep, vendor=vendor_words):
 
 def split_problem(original, before, after, new, tip=None):
     """The whole check of one split. `new`: {new file: text}, at most one header among them."""
-    SHARED[:], CALLED[:] = [], []
+    SHARED[:], CALLED[:], DECLARED[:] = [], [], []
     headers = [f for f in new if f.endswith(".h")]
     parts = {original: after}
     parts.update((f, t) for f, t in new.items() if f not in headers)
     if len(headers) > 1 or len(parts) < 2:
         return "a split makes new .cpp files and at most one new header"
+    parts, found, problem = new_prototypes(original, before, parts, tip) if NEW_LINES or trial.allows(trial.DECLARATION, tip) else (parts, [], None)
+    if problem:
+        return problem
+    if len(found) > 1 and not NEW_LINES:
+        return "one new line may declare a function in this trial, not %d: %s" % (len(found), ", ".join(found))
+    DECLARED[:] = found
     inner = []
     for h in headers:
         if os.path.dirname(h) != os.path.dirname(original) or any(os.path.dirname(f) != os.path.dirname(h) for f in parts):
@@ -967,7 +1030,10 @@ def split_problem(original, before, after, new, tip=None):
             return problem
         SHARED[:], CALLED[:] = found, called
         inner.append(without_guard(text)[0])
-    return pure_move(before, list(parts.values()) + inner)
+    parts = list(parts.values()) + inner
+    if trial.allows(trial.DECLARATION, tip):
+        before, parts = trial.joined(before), [trial.joined(t) for t in parts]
+    return pure_move(before, parts)
 
 
 def check_split(files):
@@ -999,6 +1065,8 @@ def check_split(files):
         both = sorted(names(t) & kept)
         text.append("%d functions moved to %s%s" % (len(functions(t)) - len(both), f,
                                                   " (in both files: %s)" % ", ".join(both) if both else ""))
+    if DECLARED:
+        text.append("a new line declares %s" % ", ".join(DECLARED))
     return None, ", ".join(text)
 
 
@@ -1085,9 +1153,9 @@ def recheck(commit):
 
 
 def new_header(commit):
-    """Whether this commit is a split that made a header: its compiled code is always compared."""
+    """Whether this commit is a split that made a header or declares a function anew: its compiled code is always compared."""
     added = (guard.git("diff", "--name-only", "--no-renames", "--diff-filter=A", commit + "^", commit, "--", "src") or "").split()
-    return any(f.endswith(".h") for f in added)
+    return any(f.endswith(".h") for f in added) or not recheck(commit) and bool(DECLARED)
 
 
 def save():

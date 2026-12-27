@@ -43,7 +43,7 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
                            bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
 {
 	int x, xstart, xend;
-	int y, ystart, yend;
+	int ystart, yend;
 	int y1, y2;
 	float dist;
 
@@ -66,10 +66,7 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 		return ProcessLineOfSightSector(*GetSector(xstart, ystart), LOSARGS);
 	} else if(xstart == xend) {
 		// Only step in y
-		if(ystart < yend)
-			for(y = ystart; y <= yend; y++) ProcessLineOfSightSector(*GetSector(xstart, y), LOSARGS);
-		else
-			for(y = ystart; y >= yend; y--) ProcessLineOfSightSector(*GetSector(xstart, y), LOSARGS);
+		ScanColumn(xstart, ystart, yend, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
 		return dist < 1.0f;
 	} else if(ystart == yend) {
 		// Only step in x
@@ -116,126 +113,3 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 #undef LOSARGS
 }
 
-bool
-CWorld::ProcessLineOfSightSector(CSector &sector, const CColLine &line, CColPoint &point, float &dist, CEntity *&entity,
-                                 bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects,
-                                 bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
-{
-	float mindist = dist;
-	bool deadPeds = !!bIncludeDeadPeds;
-	bIncludeDeadPeds = false;
-
-	if(checkBuildings) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], line, point, mindist, entity,
-		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, point, mindist, entity,
-		                             ignoreSeeThrough);
-	}
-
-	if(checkVehicles) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES], line, point, mindist, entity,
-		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, point, mindist, entity,
-		                             ignoreSeeThrough);
-	}
-
-	if(checkPeds) {
-		if(deadPeds) bIncludeDeadPeds = true;
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS], line, point, mindist, entity,
-		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, point, mindist, entity,
-		                             ignoreSeeThrough);
-		bIncludeDeadPeds = false;
-	}
-
-	if(checkObjects) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS], line, point, mindist, entity,
-		                             ignoreSeeThrough, ignoreSomeObjects);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, point, mindist, entity,
-		                             ignoreSeeThrough, ignoreSomeObjects);
-	}
-
-	if(checkDummies) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES], line, point, mindist, entity,
-		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, point, mindist, entity,
-		                             ignoreSeeThrough);
-	}
-
-	bIncludeDeadPeds = deadPeds;
-
-	if(mindist < dist) {
-		dist = mindist;
-		return true;
-	} else
-		return false;
-}
-
-static bool
-CanLineHitPed(bool deadPeds, CEntity *e)
-{
-	return e->bUsesCollision || deadPeds && ((CPed *)e)->m_nPedState == PED_DEAD;
-}
-
-static bool
-CanEntityBlockLine(bool deadPeds, CEntity *e, bool ignoreSomeObjects)
-{
-	return e != CWorld::pIgnoreEntity && (e->bUsesCollision || deadPeds) &&
-		!(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
-}
-
-bool
-CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist,
-                                     CEntity *&entity, bool ignoreSeeThrough, bool ignoreSomeObjects)
-{
-	bool deadPeds = false;
-	float mindist = dist;
-	CPtrNode *node;
-	CEntity *e;
-	CColModel *colmodel;
-
-	if(list.first && bIncludeDeadPeds && ((CEntity *)list.first->item)->IsPed()) deadPeds = true;
-
-	for(node = list.first; node; node = node->next) {
-		e = (CEntity *)node->item;
-		if(e->m_scanCode != GetCurrentScanCode() && CanEntityBlockLine(deadPeds, e, ignoreSomeObjects)) {
-			colmodel = nil;
-			e->m_scanCode = GetCurrentScanCode();
-
-			if(e->IsPed()) {
-				if(CanLineHitPed(deadPeds, e)) {
-#ifdef PED_SKIN
-					if(IsClumpSkinned(e->GetClump()))
-						colmodel = ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))->AnimatePedColModelSkinned(e->GetClump());
-					else
-#endif
-					if(((CPed *)e)->UseGroundColModel())
-						colmodel = &CTempColModels::ms_colModelPedGroundHit;
-					else
-#ifdef ANIMATE_PED_COL_MODEL
-						colmodel = CPedModelInfo::AnimatePedColModel(
-						    ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))
-						        ->GetHitColModel(),
-						    RpClumpGetFrame(e->GetClump()));
-#else
-						colmodel =
-						    ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))
-						        ->GetHitColModel();
-#endif
-				} else
-					colmodel = nil;
-			} else if(e->bUsesCollision)
-				colmodel = CModelInfo::GetColModel(e->GetModelIndex());
-
-			if(colmodel && CCollision::ProcessLineOfSight(line, e->GetMatrix(), *colmodel, point, mindist,
-			                                              ignoreSeeThrough))
-				entity = e;
-		}
-	}
-
-	if(mindist < dist) {
-		dist = mindist;
-		return true;
-	} else
-		return false;
-}

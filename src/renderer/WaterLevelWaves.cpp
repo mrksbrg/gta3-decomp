@@ -137,18 +137,25 @@ CWaterLevel::DestroyWavyAtomic()
 	RwFrameDestroy(frame);	
 }
 
+struct CWavyArrays
+{
+	RwTexCoords *wavyTexCoords;
+	RwRGBA *wavyPreLights;
+	RwV3d *wavyVertices;
+};
+
 static void
-UpdateWaves(RwTexCoords *wavyTexCoords, RwRGBA *wavyPreLights, RwV3d *wavyVertices, RwRGBA const &color, float fAngle)
+UpdateWaves(const CWavyArrays &arrays, RwRGBA const &color, float fAngle)
 {
 	for ( int32 i = 0; i < 9; i++ )
 	{
 		for ( int32 j = 0; j < 9; j++ )
 		{
-			wavyTexCoords[9*i+j].u = float(i) / 8 + TEXTURE_ADDV;
-			wavyTexCoords[9*i+j].v = float(j) / 8 + TEXTURE_ADDU;
-			RwRGBAAssign(&wavyPreLights[9*i+j], &color);
+			arrays.wavyTexCoords[9*i+j].u = float(i) / 8 + TEXTURE_ADDV;
+			arrays.wavyTexCoords[9*i+j].v = float(j) / 8 + TEXTURE_ADDU;
+			RwRGBAAssign(&arrays.wavyPreLights[9*i+j], &color);
 
-			wavyVertices[9*i+j].z = ( CWeather::Wind * 0.7f + 0.3f )
+			arrays.wavyVertices[9*i+j].z = ( CWeather::Wind * 0.7f + 0.3f )
 									* ( Sin(float(i + j) * DEGTORAD(45.0f) + fAngle) )
 									+ ( CWeather::Wind * 0.2f * Sin(float(j - i) * PI + (2.0f * fAngle)) );
 		}
@@ -234,7 +241,7 @@ CalculateWaves(RpGeometry *geometry, RwRGBA const &color, float fAngle)
 							| rpGEOMETRYLOCKPRELIGHT
 							| rpGEOMETRYLOCKTEXCOORDS);
 	
-	UpdateWaves(wavyTexCoords, wavyPreLights, wavyVertices, color, fAngle);
+	UpdateWaves({ wavyTexCoords, wavyPreLights, wavyVertices }, color, fAngle);
 	
 	RpGeometryUnlock(geometry);
 }
@@ -261,7 +268,7 @@ CWaterLevel::CalculateWavesOfFrame(RwRGBA const &color, float fAngle)
 }
 
 void
-CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
+CWaterLevel::RenderOneWavySector(const CSectorPosition &position, RwRGBA const &color, bool bUnk)
 {
 	float fAngle = (CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f);	
 	
@@ -271,7 +278,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 	
 	if ( IsBoatWakeFree(apGeomArray[0], nGeomUsed)
 		&& CBoat::IsSectorAffectedByWake(
-			CVector2D(fX + (SMALL_SECTOR_SIZE / 2), fY + (SMALL_SECTOR_SIZE / 2)),
+			CVector2D(position.fX + (SMALL_SECTOR_SIZE / 2), position.fY + (SMALL_SECTOR_SIZE / 2)),
 			SMALL_SECTOR_SIZE / 2,
 			apBoatList) )
 	{
@@ -314,8 +321,8 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 			{
 				geomTexCoords[9*i+j] = wavyTexCoord[9*i+j];
 
-				float fVertexX = (float)i * 4.0f + fX;
-				float fVertexY = (float)j * 4.0f + fY;
+				float fVertexX = (float)i * 4.0f + position.fX;
+				float fVertexY = (float)j * 4.0f + position.fY;
 
 				float fDistMult = FindWakeEffect(fVertexX, fVertexY, apBoatList);
 				
@@ -331,9 +338,9 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 		
 		RwV3d pos = {0.0f, 0.0f, 0.0f};
 
-		pos.x = fX;
-		pos.z = fZ;
-		pos.y = fY;
+		pos.x = position.fX;
+		pos.z = position.fZ;
+		pos.y = position.fY;
 
 		RenderAndDestroyAtomic(atomic, pos, frame);
 	}
@@ -341,9 +348,9 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 	{
 		RwV3d pos = { 0.0f, 0.0f, 0.0f };
 
-		pos.x = fX;
-		pos.y = fY;
-		pos.z = fZ;
+		pos.x = position.fX;
+		pos.y = position.fY;
+		pos.z = position.fZ;
 		
 		ASSERT( ms_pWavyAtomic != nil );
 		

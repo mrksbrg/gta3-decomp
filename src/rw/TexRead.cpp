@@ -195,6 +195,15 @@ GetGPUcaps(GPUcaps *caps)
 #endif
 }
 
+static void
+ReadGPUcaps(int32 file, GPUcaps *caps)
+{
+	CFileMgr::Read(file, (char*)&caps->version, 4);
+	CFileMgr::Read(file, (char*)&caps->platform, 4);
+	CFileMgr::Read(file, (char*)&caps->subplatform, 4);
+	CFileMgr::Read(file, (char*)&caps->dxtSupport, 4);
+}
+
 void
 ReadVideoCardCapsFile(GPUcaps *caps)
 {
@@ -202,10 +211,7 @@ ReadVideoCardCapsFile(GPUcaps *caps)
 
 	int32 file = CFileMgr::OpenFile("DATA\\CAPS.DAT", "rb");
 	if (file != 0) {
-		CFileMgr::Read(file, (char*)&caps->version, 4);
-		CFileMgr::Read(file, (char*)&caps->platform, 4);
-		CFileMgr::Read(file, (char*)&caps->subplatform, 4);
-		CFileMgr::Read(file, (char*)&caps->dxtSupport, 4);
+		ReadGPUcaps(file, caps);
 		CFileMgr::CloseFile(file);
 	}
 }
@@ -361,6 +367,36 @@ PadToSector(int32 &size, int32 &num, RwStream *img, uint8 *buf)
 	}
 }
 
+static bool
+IsWindowsNT(void)
+{
+	return _dwOperatingSystemVersion == OS_WINNT || _dwOperatingSystemVersion == OS_WIN2000 || _dwOperatingSystemVersion == OS_WINXP;
+}
+
+static void
+ReportMissingTxdImage(uint8 *buf, CDirectory *pDir)
+{
+	// original code does otherwise and it leaks
+	delete []buf;
+	delete pDir;
+
+	if (IsWindowsNT())
+		DealWithTxdWriteError(0, TXDSTORESIZE, "CVT_CRT");
+}
+
+static bool
+WriteTxdDirectory(CDirectory *pDir, int32 slot)
+{
+	if (!pDir->WriteDirFile("models\\txd.dir")) {
+		DealWithTxdWriteError(slot, TXDSTORESIZE, "CVT_ERR");
+		delete pDir;
+		return false;
+	}
+
+	delete pDir;
+	return true;
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -376,12 +412,7 @@ CreateTxdImageForVideoCard()
 
 	RwStream *img = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMWRITE, "models\\txd.img");
 	if (img == nil) {
-		// original code does otherwise and it leaks
-		delete []buf;
-		delete pDir;
-
-		if (_dwOperatingSystemVersion == OS_WINNT || _dwOperatingSystemVersion == OS_WIN2000 || _dwOperatingSystemVersion == OS_WINXP)
-			DealWithTxdWriteError(0, TXDSTORESIZE, "CVT_CRT");
+		ReportMissingTxdImage(buf, pDir);
 
 		return false;
 	}
@@ -462,13 +493,8 @@ CreateTxdImageForVideoCard()
 	rw::gl3::needToReadBackTextures = false;
 #endif
 
-	if (!pDir->WriteDirFile("models\\txd.dir")) {
-		DealWithTxdWriteError(i, TXDSTORESIZE, "CVT_ERR");
-		delete pDir;
+	if (!WriteTxdDirectory(pDir, i))
 		return false;
-	}
-
-	delete pDir;
 
 	WriteVideoCardCapsFile();
 	return true;

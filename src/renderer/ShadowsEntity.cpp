@@ -139,8 +139,7 @@ IsPedOutsideVehicle(CPed *pPed)
 }
 
 void
-CShadows::StoreShadowForPed(CPed *pPed, float fDisplacementX, float fDisplacementY,
-							float fFrontX, float fFrontY, float fSideX, float fSideY)
+CShadows::StoreShadowForPed(CPed *pPed, const CShadowDisplacement &displacement, const CShadowAxes &axes)
 {
 	ASSERT(pPed != NULL);
 
@@ -150,16 +149,15 @@ CShadows::StoreShadowForPed(CPed *pPed, float fDisplacementX, float fDisplacemen
 		{
 			if ( CTimeCycle::GetShadowStrength() != 0 )
 				StoreShadowForPedObject(pPed,
-					fDisplacementX, fDisplacementY,
-					fFrontX, fFrontY,
-					fSideX, fSideY);
+					{ displacement.fDisplacementX, displacement.fDisplacementY },
+					{ axes.fFrontX, axes.fFrontY,
+					axes.fSideX, axes.fSideY });
 		}
 	}
 }
 
 void
-CShadows::StoreShadowForPedObject(CEntity *pPedObject, float fDisplacementX, float fDisplacementY,
-								float fFrontX, float fFrontY, float fSideX, float fSideY)
+CShadows::StoreShadowForPedObject(CEntity *pPedObject, const CShadowDisplacement &displacement, const CShadowAxes &axes)
 {
 	ASSERT(pPedObject != NULL);
 
@@ -185,12 +183,12 @@ CShadows::StoreShadowForPedObject(CEntity *pPedObject, float fDisplacementX, flo
 			else
 				nColorStrength = CTimeCycle::GetShadowStrength();
 
-			PedPos.x += fDisplacementX;
-			PedPos.y += fDisplacementY;
+			PedPos.x += displacement.fDisplacementX;
+			PedPos.y += displacement.fDisplacementY;
 
 			StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &PedPos,
-					fFrontX, fFrontY,
-					fSideX, fSideY,
+					axes.fFrontX, axes.fFrontY,
+					axes.fSideX, axes.fSideY,
 					nColorStrength, nColorStrength, nColorStrength, nColorStrength,
 					4.0f, false, 1.0f);
 		}
@@ -204,8 +202,7 @@ CShadows::StoreShadowForTree(CEntity *pTree)
 }
 
 void
-CShadows::StoreShadowForPole(CEntity *pPole, float fOffsetX, float fOffsetY, float fOffsetZ,
-								float fPoleHeight, float fPoleWidth, uint32 nID)
+CShadows::StoreShadowForPole(CEntity *pPole, const CPoleShadow &pole, uint32 nID)
 {
 	ASSERT(pPole != NULL);
 
@@ -216,18 +213,18 @@ CShadows::StoreShadowForPole(CEntity *pPole, float fOffsetX, float fOffsetY, flo
 
 		CVector PolePos = pPole->GetPosition();
 
-		PolePos.x += fOffsetX * pPole->GetRight().x + fOffsetY * pPole->GetForward().x;
-		PolePos.y += fOffsetX * pPole->GetRight().y + fOffsetY * pPole->GetForward().y;
-		PolePos.z += fOffsetZ;
+		PolePos.x += pole.fOffsetX * pPole->GetRight().x + pole.fOffsetY * pPole->GetForward().x;
+		PolePos.y += pole.fOffsetX * pPole->GetRight().y + pole.fOffsetY * pPole->GetForward().y;
+		PolePos.z += pole.fOffsetZ;
 
-		PolePos.x += -CTimeCycle::GetSunDirection().x * (fPoleHeight / 2);
-		PolePos.y += -CTimeCycle::GetSunDirection().y * (fPoleHeight / 2);
+		PolePos.x += -CTimeCycle::GetSunDirection().x * (pole.fPoleHeight / 2);
+		PolePos.y += -CTimeCycle::GetSunDirection().y * (pole.fPoleHeight / 2);
 
 		StoreStaticShadow((uintptr)pPole + nID + _TODOCONST(51), SHADOWTYPE_DARK, gpPostShadowTex, &PolePos,
-				-CTimeCycle::GetSunDirection().x * (fPoleHeight / 2),
-				-CTimeCycle::GetSunDirection().y * (fPoleHeight / 2),
-				CTimeCycle::GetShadowSideX()    * fPoleWidth,
-				CTimeCycle::GetShadowSideY()    * fPoleWidth,
+				-CTimeCycle::GetSunDirection().x * (pole.fPoleHeight / 2),
+				-CTimeCycle::GetSunDirection().y * (pole.fPoleHeight / 2),
+				CTimeCycle::GetShadowSideX()    * pole.fPoleWidth,
+				CTimeCycle::GetShadowSideY()    * pole.fPoleWidth,
 				2 * (int32)((pPole->GetUp().z - 0.5f) * CTimeCycle::GetShadowStrength() * 2.0f) / 3,
 				0, 0, 0,
 				15.0f, 1.0f, 40.0f, false, 0.0f);
@@ -235,41 +232,38 @@ CShadows::StoreShadowForPole(CEntity *pPole, float fOffsetX, float fOffsetY, flo
 }
 
 void
-CShadows::CalcPedShadowValues(CVector vecLightDir,
-							float *pfFrontX, float *pfFrontY,
-							float *pfSideX, float *pfSideY,
-							float *pfDisplacementX, float *pfDisplacementY)
+CShadows::CalcPedShadowValues(CVector vecLightDir, const CPedShadowValues &values)
 {
-	ASSERT(pfFrontX != nil);
-	ASSERT(pfFrontY != nil);
-	ASSERT(pfSideX != nil);
-	ASSERT(pfSideY != nil);
-	ASSERT(pfDisplacementX != nil);
-	ASSERT(pfDisplacementY != nil);
+	ASSERT(values.pfFrontX != nil);
+	ASSERT(values.pfFrontY != nil);
+	ASSERT(values.pfSideX != nil);
+	ASSERT(values.pfSideY != nil);
+	ASSERT(values.pfDisplacementX != nil);
+	ASSERT(values.pfDisplacementY != nil);
 
-	*pfFrontX = -vecLightDir.x;
-	*pfFrontY = -vecLightDir.y;
+	*values.pfFrontX = -vecLightDir.x;
+	*values.pfFrontY = -vecLightDir.y;
 
-	float fDist = Sqrt(*pfFrontY * *pfFrontY + *pfFrontX * *pfFrontX);
+	float fDist = Sqrt(*values.pfFrontY * *values.pfFrontY + *values.pfFrontX * *values.pfFrontX);
 	float fMult = (fDist + 1.0f) / fDist;
 
-	*pfFrontX *= fMult;
-	*pfFrontY *= fMult;
+	*values.pfFrontX *= fMult;
+	*values.pfFrontY *= fMult;
 
-	*pfSideX = -vecLightDir.y / fDist;
-	*pfSideY =  vecLightDir.x / fDist;
+	*values.pfSideX = -vecLightDir.y / fDist;
+	*values.pfSideY =  vecLightDir.x / fDist;
 
-	*pfDisplacementX = -vecLightDir.x;
-	*pfDisplacementY = -vecLightDir.y;
+	*values.pfDisplacementX = -vecLightDir.x;
+	*values.pfDisplacementY = -vecLightDir.y;
 
-	*pfFrontX /= 2;
-	*pfFrontY /= 2;
+	*values.pfFrontX /= 2;
+	*values.pfFrontY /= 2;
 
-	*pfSideX /= 2;
-	*pfSideY /= 2;
+	*values.pfSideX /= 2;
+	*values.pfSideY /= 2;
 
-	*pfDisplacementX /= 2;
-	*pfDisplacementY /= 2;
+	*values.pfDisplacementX /= 2;
+	*values.pfDisplacementY /= 2;
 	
 }
 
@@ -369,9 +363,9 @@ StorePlayerPedShadowFromLight(int32 i)
 		float fFrontX, fFrontY, fSideX, fSideY, fDisplacementX, fDisplacementY;
 
 		CShadows::CalcPedShadowValues(vecLight,
-							&fFrontX, &fFrontY,
+							{ &fFrontX, &fFrontY,
 							&fSideX, &fSideY,
-							&fDisplacementX, &fDisplacementY);
+							&fDisplacementX, &fDisplacementY });
 
 		CVector shadowPos = FindPlayerCoors();
 
@@ -454,7 +448,7 @@ CShadows::RenderIndicatorShadow(uint32 nID, uint8 ShadowType, RwTexture *pTextur
 {
 	ASSERT(pPosn != NULL);
 
-	C3dMarkers::PlaceMarkerSet(nID, MARKERTYPE_CYLINDER, *pPosn, Max(fFrontX, -fSideY),
-			0, 128, 255, 128,
-			2048, 0.2f, 0);
+	C3dMarkers::PlaceMarkerSet(CMarkerName(nID, MARKERTYPE_CYLINDER), *pPosn, Max(fFrontX, -fSideY),
+			{ 0, 128, 255, 128,
+			2048, 0.2f, 0 });
 }

@@ -96,19 +96,7 @@
 
 extern int32 gNumMemMoved;
 
-bool
-MoveMem(void **ptr)
-{
-	if(*ptr){
-		gNumMemMoved++;
-		void *newPtr = gMainHeap.MoveMemory(*ptr);
-		if(*ptr != newPtr){
-			*ptr = newPtr;
-			return true;
-		}
-	}
-	return false;
-}
+bool TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone);
 
 // Some convenience structs
 struct SkyDataPrefix
@@ -190,119 +178,6 @@ MoveTextureMemoryCB(RwTexture *texture, void *pData)
 #endif
 	return texture;
 }
-
-bool
-MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
-{
-	RpGeometry *geo = RpAtomicGetGeometry(atomic);
-
-#if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
-	if(MoveMem((void**)&geo->triangles) && onlyOne)
-		return true;
-	if(MoveMem((void**)&geo->matList.materials) && onlyOne)
-		return true;
-	if(MoveMem((void**)&geo->preLitLum) && onlyOne)
-		return true;
-	if(MoveMem((void**)&geo->texCoords[0]) && onlyOne)
-		return true;
-	if(MoveMem((void**)&geo->texCoords[1]) && onlyOne)
-		return true;
-
-	// verts and normals of morph target are allocated together
-	int vertDiff;
-	if(geo->morphTarget->normals)
-		vertDiff = geo->morphTarget->normals - geo->morphTarget->verts;
-	if(MoveMem((void**)&geo->morphTarget->verts)){
-		if(geo->morphTarget->normals)
-			geo->morphTarget->normals = geo->morphTarget->verts + vertDiff;
-		if(onlyOne)
-			return true;
-	}
-
-	RpMeshHeader *oldmesh = geo->mesh;
-	if(MoveMem((void**)&geo->mesh)){
-		// index pointers are allocated together with meshes,
-		// have to relocate those too
-		RpMesh *mesh = (RpMesh*)(geo->mesh+1);
-		uintptr reloc = (uintptr)geo->mesh - (uintptr)oldmesh;
-		for(int i = 0; i < geo->mesh->numMeshes; i++)
-			mesh[i].indices = (RxVertexIndex*)((uintptr)mesh[i].indices + reloc);
-		if(onlyOne)
-			return true;
-	}
-#else
-	// we could do something in librw here
-#endif
-	return false;
-}
-
-bool
-MoveColModelMemory(CColModel &colModel, bool onlyOne)
-{
-#if GTA_VERSION >= GTA3_PS2_160
-	// hm...should probably only do this if ownsCollisionVolumes
-	// but it doesn't exist on PS2...
-	if(!colModel.ownsCollisionVolumes)
-		return false;
-#endif
-
-	if(MoveMem((void**)&colModel.spheres) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.lines) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.boxes) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.vertices) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.triangles) && onlyOne)
-		return true;
-	if(MoveMem((void**)&colModel.trianglePlanes) && onlyOne)
-		return true;
-	return false;
-}
-
-RpAtomic*
-MoveAtomicMemoryCB(RpAtomic *atomic, void *pData)
-{
-	bool *pRet = (bool*)pData;
-	if(pRet == nil)
-		MoveAtomicMemory(atomic, false);
-	else if(MoveAtomicMemory(atomic, true)){
-		*pRet = true;
-		return nil;
-	}
-	return atomic;
-}
-
-bool
-TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
-{
-	if(modelInfo->GetColModel() && modelInfo->DoesOwnColModel())
-		if(MoveColModelMemory(*modelInfo->GetColModel(), onlyone))
-			return true;
-
-	RwObject *rwobj = modelInfo->GetRwObject();
-	if(rwobj){
-		if(RwObjectGetType(rwobj) == rpATOMIC)
-			if(MoveAtomicMemory((RpAtomic*)rwobj, onlyone))
-				return true;
-		if(RwObjectGetType(rwobj) == rpCLUMP){
-			bool ret = false;
-			if(onlyone)
-				RpClumpForAllAtomics((RpClump*)rwobj, MoveAtomicMemoryCB, &ret);
-			else
-				RpClumpForAllAtomics((RpClump*)rwobj, MoveAtomicMemoryCB, nil);
-			if(ret)
-				return true;
-		}
-	}
-
-	if(modelInfo->GetModelType() == MITYPE_PED && ((CPedModelInfo*)modelInfo)->m_hitColModel)
-		if(MoveColModelMemory(*((CPedModelInfo*)modelInfo)->m_hitColModel, onlyone))
-			return true;
-
-	return false;
-}
 #endif
 
 void CGame::DrasticTidyUpMemory(bool flushDraw)
@@ -344,6 +219,65 @@ void CGame::DrasticTidyUpMemory(bool flushDraw)
 #endif
 }
 
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+FlushDrawing(void)
+{
+#ifdef GTA_PS2
+	for(int i = 0; i < sweMaxFlips+1; i++){
+#else
+	for(int i = 0; i < 5; i++){	// probably more than needed
+#endif
+		RwCameraBeginUpdate(Scene.camera);
+		RwCameraEndUpdate(Scene.camera);
+		RwCameraShowRaster(Scene.camera, nil, 0);
+	}
+}
+#endif
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+TidyUpTextures(void)
+{
+	int fontSlot = CTxdStore::FindTxdSlot("fonts");
+
+	for(int i = 0; i < TXDSTORESIZE; i++){
+		if(i == fontSlot ||
+		   CTxdStore::GetSlot(i) == nil)
+			continue;
+		RwTexDictionary *txd = CTxdStore::GetSlot(i)->texDict;
+		if(txd)
+			RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, nil);
+	}
+}
+#endif
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+TidyUpAnimations(void)
+{
+	for(int i = 0; i < NUMANIMATIONS; i++){
+		CAnimBlendHierarchy *anim = CAnimManager::GetAnimation(i);
+		if(anim == nil)
+			continue;	// cannot happen
+		anim->MoveMemory();
+	}
+}
+#endif
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+TidyUpModelInfos(void)
+{
+	for(int i = 0; i < MODELINFOSIZE; i++){
+		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
+		if(mi == nil)
+			continue;
+		TidyUpModelInfo(mi, false);
+	}
+}
+#endif
+
 void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -351,47 +285,52 @@ void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 
 	if(moveTextures){
 		if(flushDraw){
-#ifdef GTA_PS2
-			for(int i = 0; i < sweMaxFlips+1; i++){
-#else
-			for(int i = 0; i < 5; i++){	// probably more than needed
-#endif
-				RwCameraBeginUpdate(Scene.camera);
-				RwCameraEndUpdate(Scene.camera);
-				RwCameraShowRaster(Scene.camera, nil, 0);
-			}
+			FlushDrawing();
 		}
-		int fontSlot = CTxdStore::FindTxdSlot("fonts");
-
-		for(int i = 0; i < TXDSTORESIZE; i++){
-			if(i == fontSlot ||
-			   CTxdStore::GetSlot(i) == nil)
-				continue;
-			RwTexDictionary *txd = CTxdStore::GetSlot(i)->texDict;
-			if(txd)
-				RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, nil);
-		}
+		TidyUpTextures();
 	}
 
 	// animations
-	for(int i = 0; i < NUMANIMATIONS; i++){
-		CAnimBlendHierarchy *anim = CAnimManager::GetAnimation(i);
-		if(anim == nil)
-			continue;	// cannot happen
-		anim->MoveMemory();
-	}
+	TidyUpAnimations();
 
 	// model info
-	for(int i = 0; i < MODELINFOSIZE; i++){
-		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
-		if(mi == nil)
-			continue;
-		TidyUpModelInfo(mi, false);
-	}
+	TidyUpModelInfos();
 
 	printf("Largest free block after tidy %d\n", gMainHeap.GetLargestFreeBlock());
 #endif
 }
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static CBaseModelInfo*
+FindNextModelInfo(int32 &modelIndex)
+{
+	CBaseModelInfo *mi;
+	do{
+		mi = CModelInfo::GetModelInfo(modelIndex);
+		modelIndex++;
+		if(modelIndex >= MODELINFOSIZE)
+			modelIndex = 0;
+	}while(mi == nil);
+	return mi;
+}
+#endif
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+FindNextTxd(RwTexDictionary *&txd, int32 &txdIndex)
+{
+	do{
+#ifdef FIX_BUGS
+		txd = nil;
+#endif
+		if(CTxdStore::GetSlot(txdIndex))
+			txd = CTxdStore::GetSlot(txdIndex)->texDict;
+		txdIndex++;
+		if(txdIndex >= TXDSTORESIZE)
+			txdIndex = 0;
+	}while(txd == nil);
+}
+#endif
 
 void CGame::ProcessTidyUpMemory(void)
 {
@@ -405,13 +344,7 @@ void CGame::ProcessTidyUpMemory(void)
 
 	// model infos
 	for(int numCleanedUp = 0; numCleanedUp < 10; numCleanedUp++){
-		CBaseModelInfo *mi;
-		do{
-			mi = CModelInfo::GetModelInfo(modelIndex);
-			modelIndex++;
-			if(modelIndex >= MODELINFOSIZE)
-				modelIndex = 0;
-		}while(mi == nil);
+		CBaseModelInfo *mi = FindNextModelInfo(modelIndex);
 
 		if(TidyUpModelInfo(mi, true))
 			return;
@@ -422,16 +355,7 @@ void CGame::ProcessTidyUpMemory(void)
 		if(gNumMemMoved > 80)
 			break;
 
-		do{
-#ifdef FIX_BUGS
-			txd = nil;
-#endif
-			if(CTxdStore::GetSlot(txdIndex))
-				txd = CTxdStore::GetSlot(txdIndex)->texDict;
-			txdIndex++;
-			if(txdIndex >= TXDSTORESIZE)
-				txdIndex = 0;
-		}while(txd == nil);
+		FindNextTxd(txd, txdIndex);
 
 		RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, &txdReturn);
 		if(txdReturn)

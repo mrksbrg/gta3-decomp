@@ -13,61 +13,7 @@
 #include "Vehicle.h"
 #include "World.h"
 #include "sampman.h"
-
-enum
-{
-	PED_HEADPHONES_MAX_DIST = 7,
-	PED_HEADPHONES_VOLUME = 42,
-	PED_HEADPHONES_IN_CAR_VOLUME = 10,
-
-	PED_ONE_SHOT_STEP_MAX_DIST = 20,
-	PED_ONE_SHOT_STEP_VOLUME = 45,
-
-	PED_ONE_SHOT_FALL_MAX_DIST = 30,
-	PED_ONE_SHOT_FALL_VOLUME = 80,
-
-	PED_ONE_SHOT_PUNCH_MAX_DIST = 30,
-	PED_ONE_SHOT_PUNCH_VOLUME = 100,
-
-	PED_ONE_SHOT_WEAPON_COLT45_MAX_DIST = 50,
-	PED_ONE_SHOT_WEAPON_COLT45_VOLUME = 90,
-
-	PED_ONE_SHOT_WEAPON_UZI_MAX_DIST = 80,
-	PED_ONE_SHOT_WEAPON_UZI_VOLUME = 70,
-
-	PED_ONE_SHOT_WEAPON_SHOTGUN_MAX_DIST = 60,
-	PED_ONE_SHOT_WEAPON_SHOTGUN_VOLUME = 100,
-
-	PED_ONE_SHOT_WEAPON_AK47_MAX_DIST = 80,
-	PED_ONE_SHOT_WEAPON_AK47_VOLUME = 70,
-
-	PED_ONE_SHOT_WEAPON_M16_MAX_DIST = 80,
-	PED_ONE_SHOT_WEAPON_M16_VOLUME = 70,
-
-	PED_ONE_SHOT_WEAPON_SNIPERRIFLE_MAX_DIST = 60,
-	PED_ONE_SHOT_WEAPON_SNIPERRIFLE_VOLUME = 110,
-
-	PED_ONE_SHOT_WEAPON_ROCKETLAUNCHER_MAX_DIST = 90,
-	PED_ONE_SHOT_WEAPON_ROCKETLAUNCHER_VOLUME = 80,
-
-	PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST = 60,
-	PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME = 90,
-
-	PED_ONE_SHOT_WEAPON_RELOAD_MAX_DIST = 30,
-	PED_ONE_SHOT_WEAPON_RELOAD_VOLUME = 75,
-
-	PED_ONE_SHOT_WEAPON_BULLET_ECHO_MAX_DIST = 80,
-	PED_ONE_SHOT_WEAPON_BULLET_ECHO_VOLUME = 40,
-
-	PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST = 60,
-	PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_VOLUME = 70,
-
-	PED_ONE_SHOT_WEAPON_HIT_PED_MAX_DIST = 30,
-	PED_ONE_SHOT_WEAPON_HIT_PED_VOLUME = 90,
-
-	PED_ONE_SHOT_SPLASH_MAX_DIST = 40,
-	PED_ONE_SHOT_SPLASH_PED_VOLUME = 70,
-};
+#include "AudioLogicPedOneShot.h"
 
 void
 cAudioManager::ProcessPed(CPhysical *ped)
@@ -152,82 +98,6 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 	m_sQueueSample.m_bReverb = TRUE;
 	SET_SOUND_REFLECTION(FALSE);
 	AddSampleToRequestedQueue();
-}
-
-static bool8
-SetReflectionsOrStereo(cAudioManager *audio, bool8 stereo)
-{
-#ifdef AUDIO_REFLECTIONS
-	if (audio->m_bDynamicAcousticModelingStatus)
-		audio->m_sQueueSample.m_bReflections = TRUE;
-	else
-#endif
-		stereo = TRUE;
-
-	return stereo;
-}
-
-static void
-AdjustFootstepToMoveState(cAudioManager *audio, int32 moveState, uint8 &Vol)
-{
-	switch (moveState) {
-	case PEDMOVE_WALK:
-		Vol >>= 2;
-		audio->m_sQueueSample.m_nFrequency = 9 * audio->m_sQueueSample.m_nFrequency / 10;
-		break;
-	case PEDMOVE_RUN:
-		Vol >>= 1;
-		audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
-		break;
-	case PEDMOVE_SPRINT:
-		audio->m_sQueueSample.m_nFrequency = 12 * audio->m_sQueueSample.m_nFrequency / 10;
-		break;
-	default:
-		break;
-	}
-}
-
-static void
-PanStereoSoundIfNear(cAudioManager *audio, bool8 &stereo)
-{
-	if (audio->m_sQueueSample.m_fDistance < 0.2f * audio->m_sQueueSample.m_MaxDistance) {
-		audio->m_sQueueSample.m_bIs2D = TRUE;
-		audio->m_sQueueSample.m_nPan = 0;
-	} else
-		stereo = FALSE;
-}
-
-static void
-HalveVolumeUnlessPlayer(cAudioManager *audio, uint8 &Vol)
-{
-	if (FindPlayerPed() != audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_pEntity)
-		Vol >>= 1;
-}
-
-static void
-RestartCounterIfNarrow(bool8 narrowSoundRange, uint8 &iSound)
-{
-	if (narrowSoundRange && iSound > 60)
-		iSound = 21;
-}
-
-static void
-SetSampleOfFall(cAudioManager *audio, CPed *ped, int16 sound)
-{
-	if (ped->m_nSurfaceTouched == SURFACE_WATER)
-		audio->m_sQueueSample.m_nSampleIndex = (audio->m_anRandomTable[3] % 4) + SFX_FOOTSTEP_WATER_1;
-	else if (sound == SOUND_FALL_LAND)
-		audio->m_sQueueSample.m_nSampleIndex = SFX_BODY_LAND;
-	else
-		audio->m_sQueueSample.m_nSampleIndex = SFX_BODY_LAND_AND_FALL;
-}
-
-static void
-TakeNextCounter(cAudioManager *audio, uint8 &iSound)
-{
-	audio->m_sQueueSample.m_nCounter = iSound++;
-	if (iSound > 60)
-		iSound = 21;
 }
 
 void
@@ -420,15 +290,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				stereo = SetReflectionsOrStereo(this, stereo);
 				break;
 			case WEAPONTYPE_FLAMETHROWER:
-				m_sQueueSample.m_nSampleIndex = SFX_FLAMETHROWER_LEFT;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_nCounter = 9;
-				Vol = PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME;
-				m_sQueueSample.m_nFrequency = (10 * m_sQueueSample.m_nEntityIndex % 2048) + SampleManager.GetSampleBaseFrequency(SFX_FLAMETHROWER_LEFT);
-				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST);
+				SetSampleOfFlamethrower(this, Vol, maxDist);
 				m_sQueueSample.m_nLoopCount = 0;
 				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
 				SET_EMITTING_VOLUME(PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME);
@@ -716,22 +578,10 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		if (!(m_sQueueSample.m_nVolume > 0))
 			continue;
 
-		if (stereo) {
-			PanStereoSoundIfNear(this, stereo);
-		}
-		m_sQueueSample.m_bReverb = TRUE;
-		AddSampleToRequestedQueue();
+		QueueFirstSide(this, stereo);
 		if (!stereo)
 			continue;
 
-		m_sQueueSample.m_nPan = 127;
-		m_sQueueSample.m_nSampleIndex++;
-		if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] == SOUND_WEAPON_SHOT_FIRED &&
-		    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-			m_sQueueSample.m_nCounter++;
-		else {
-			TakeNextCounter(this, iSound);
-		}
-		AddSampleToRequestedQueue();
+		QueueOtherStereoSide(this, weapon, m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i], iSound);
 	}
 }

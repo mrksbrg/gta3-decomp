@@ -14,6 +14,7 @@
 #include "Vehicle.h"
 #include "WeaponInfo.h"
 #include "World.h"
+#include "SceneEditPlayHelpers.h"
 
 #ifdef GTA_SCENE_EDIT
 void CSceneEdit::LoadMovie(void)
@@ -85,13 +86,6 @@ void CSceneEdit::InitPlayback(void)
 	m_bDrawGotoArrow = false;
 }
 
-static bool
-IsGoingToCoords(CVehicle *pVehicle)
-{
-	return pVehicle->AutoPilot.m_nCarMission == MISSION_GOTOCOORDS ||
-		pVehicle->AutoPilot.m_nCarMission == MISSION_GOTOCOORDS_STRAIGHT;
-}
-
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -123,18 +117,7 @@ void CSceneEdit::PlayBack(void)
 #endif
 			break;
 		}
-		CPed* pPed = new CCivilianPed(PEDTYPE_SPECIAL, m_nPedmodelId);
-		pPed->CharCreatedBy = MISSION_CHAR;
-		CWorld::Add(pPed);
-		pPed->SetPosition(m_vecCurrentPosition);
-		pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-		for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-			if (pActors[i] == nil) {
-				m_nActor = i;
-				pActors[i] = pPed;
-				break;
-			}
-		}
+		CreateMovieActor();
 		m_nNumActors++;
 		m_nCurrentMovieCommand++;
 		break;
@@ -150,18 +133,7 @@ void CSceneEdit::PlayBack(void)
 #endif
 			break;
 		}
-		CVehicle* pVehicle = new CAutomobile(m_nVehiclemodelId, MISSION_VEHICLE);
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		pVehicle->SetPosition(m_vecCurrentPosition);
-		pVehicle->SetOrientation(0.0f, 0.0f, 0.0f);
-		CWorld::Add(pVehicle);
-		for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
-			if (pVehicles[i] == nil) {
-				m_nVehicle = i;
-				pVehicles[i] = pVehicle;
-				break;
-			}
-		}
+		CreateMovieVehicle();
 		m_nNumVehicles++;
 		m_nCurrentMovieCommand++;
 		break;
@@ -179,22 +151,7 @@ void CSceneEdit::PlayBack(void)
 		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
 		m_vecGotoPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
 		if (pActors[m_nActor]->bInVehicle) {
-			if (!IsGoingToCoords(pActors[m_nActor]->m_pMyVehicle)) {
-				if ((pActors[m_nActor]->m_pMyVehicle->GetPosition() - m_vecGotoPosition).Magnitude() < 5.0f) {
-					if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pActors[m_nActor]->m_pMyVehicle, m_vecGotoPosition, false))
-						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
-					else
-						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS;
-					pActors[m_nActor]->m_pMyVehicle->SetStatus(STATUS_PHYSICS);
-					pActors[m_nActor]->m_pMyVehicle->bEngineOn = true;
-					pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = Max(16, pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCruiseSpeed);
-					pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-					if (m_nCurrentCommand != MOVIE_GOTO_WAIT)
-						++m_nCurrentMovieCommand;
-				}
-				else
-					++m_nCurrentMovieCommand;
-			}
+			DriveMovieActorToPosition();
 		}
 		else {
 			if (pActors[m_nActor]->m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT) {

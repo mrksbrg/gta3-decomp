@@ -453,6 +453,66 @@ DecideHowToPass(CPhysical *A, CPhysical *B, bool &skipCollision, bool &altcollis
 		PassThroughPed(A, B, skipCollision, altcollision);
 }
 
+static void
+RubAtEveryPoint(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions, float &impulseA, float &impulseB, float &maxImpulseA, float &maxImpulseB)
+{
+	for(int i = 0; i < numCollisions; i++){
+		if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
+			continue;
+
+		KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
+
+		RecordDamageToFirst(A, B, aColPoints[i], impulseA);
+
+		RecordDamageToSecond(A, B, aColPoints[i], impulseB);
+
+		ReportCollisionSound(A, B, aColPoints[i], impulseA);
+
+		RubTogether(A, B, aColPoints[i], numCollisions);
+	}
+}
+
+static void
+CollideWithMovable(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions, float &impulseA, float &impulseB)
+{
+	float maxImpulseA = 0.0f;
+	float maxImpulseB = 0.0f;
+	if(A->bHasContacted && B->bHasContacted){
+		for(int i = 0; i < numCollisions; i++){
+			if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
+				continue;
+
+			KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
+
+			RecordDamageToFirst(A, B, aColPoints[i], impulseA);
+
+			RecordDamageToSecond(A, B, aColPoints[i], impulseB);
+
+			ReportCollisionSound(A, B, aColPoints[i], impulseA);
+		}
+	}else if(A->bHasContacted){
+		CVector savedMoveFriction = A->m_vecMoveFriction;
+		CVector savedTurnFriction = A->m_vecTurnFriction;
+		StopFriction(A);
+
+		RubAtEveryPoint(A, B, aColPoints, numCollisions, impulseA, impulseB, maxImpulseA, maxImpulseB);
+
+		RestoreFriction(A, savedMoveFriction, savedTurnFriction);
+	}else if(B->bHasContacted){
+		CVector savedMoveFriction = B->m_vecMoveFriction;
+		CVector savedTurnFriction = B->m_vecTurnFriction;
+		StopFriction(B);
+
+		RubAtEveryPoint(A, B, aColPoints, numCollisions, impulseA, impulseB, maxImpulseA, maxImpulseB);
+
+		RestoreFriction(B, savedMoveFriction, savedTurnFriction);
+	}else{
+		RubAtEveryPoint(A, B, aColPoints, numCollisions, impulseA, impulseB, maxImpulseA, maxImpulseB);
+	}
+
+	HurtByHit(A, B, maxImpulseA, maxImpulseB);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -551,81 +611,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				if(numCollisions <= 0)
 					continue;
 
-				float maxImpulseA = 0.0f;
-				float maxImpulseB = 0.0f;
-				if(A->bHasContacted && B->bHasContacted){
-					for(i = 0; i < numCollisions; i++){
-						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
-							continue;
-
-						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
-
-						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
-
-						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
-
-						ReportCollisionSound(A, B, aColPoints[i], impulseA);
-					}
-				}else if(A->bHasContacted){
-					CVector savedMoveFriction = A->m_vecMoveFriction;
-					CVector savedTurnFriction = A->m_vecTurnFriction;
-					StopFriction(A);
-
-					for(i = 0; i < numCollisions; i++){
-						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
-							continue;
-
-						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
-
-						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
-
-						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
-
-						ReportCollisionSound(A, B, aColPoints[i], impulseA);
-
-						RubTogether(A, B, aColPoints[i], numCollisions);
-					}
-
-					RestoreFriction(A, savedMoveFriction, savedTurnFriction);
-				}else if(B->bHasContacted){
-					CVector savedMoveFriction = B->m_vecMoveFriction;
-					CVector savedTurnFriction = B->m_vecTurnFriction;
-					StopFriction(B);
-
-					for(i = 0; i < numCollisions; i++){
-						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
-							continue;
-
-						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
-
-						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
-
-						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
-
-						ReportCollisionSound(A, B, aColPoints[i], impulseA);
-
-						RubTogether(A, B, aColPoints[i], numCollisions);
-					}
-
-					RestoreFriction(B, savedMoveFriction, savedTurnFriction);
-				}else{
-					for(i = 0; i < numCollisions; i++){
-						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
-							continue;
-
-						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
-
-						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
-
-						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
-
-						ReportCollisionSound(A, B, aColPoints[i], impulseA);
-
-						RubTogether(A, B, aColPoints[i], numCollisions);
-					}
-				}
-
-				HurtByHit(A, B, maxImpulseA, maxImpulseB);
+				CollideWithMovable(A, B, aColPoints, numCollisions, impulseA, impulseB);
 
 				LeaveSimplePhysics(B);
 

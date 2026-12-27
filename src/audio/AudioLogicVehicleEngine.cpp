@@ -93,23 +93,29 @@ IsPullingAway(cVehicleParams &params, CAutomobile *automobile, cTransmission *tr
 	       params.m_fVelocityChange < transmission->Gears[1].fShiftUpVelocity;
 }
 
+struct CDrivenCar
+{
+	CAutomobile *automobile;
+	cTransmission *transmission;
+};
+
 static float
-FindEngineModificator(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission, uint8 currentGear, float traction)
+FindEngineModificator(cVehicleParams &params, const CDrivenCar &car, uint8 currentGear, float traction)
 {
 	float relativeGearChange;
 	float modificator;
 
-	if (transmission->fMaxVelocity > 0.0f) {
+	if (car.transmission->fMaxVelocity > 0.0f) {
 		if (currentGear > 0) {
 			relativeGearChange =
-				Min(1.0f, (params.m_fVelocityChange - transmission->Gears[currentGear].fShiftDownVelocity) / transmission->fMaxVelocity * 2.5f);
-			if (IsPullingAway(params, automobile, transmission, traction)) {
+				Min(1.0f, (params.m_fVelocityChange - car.transmission->Gears[currentGear].fShiftDownVelocity) / car.transmission->fMaxVelocity * 2.5f);
+			if (IsPullingAway(params, car.automobile, car.transmission, traction)) {
 				traction = 0.7f;
 			}
-			modificator = traction * automobile->m_fGasPedalAudio * 0.95f + (1.0f - traction) * relativeGearChange;
+			modificator = traction * car.automobile->m_fGasPedalAudio * 0.95f + (1.0f - traction) * relativeGearChange;
 		} else
 			modificator =
-				Min(1.0f, 1.0f - Abs((params.m_fVelocityChange - transmission->Gears[0].fShiftDownVelocity) / transmission->fMaxReverseVelocity));
+				Min(1.0f, 1.0f - Abs((params.m_fVelocityChange - car.transmission->Gears[0].fShiftDownVelocity) / car.transmission->fMaxReverseVelocity));
 	}
 	else
 		modificator = 0.0f;
@@ -130,15 +136,21 @@ SetSimpleEngineSample(float modificator, cAudioManager *audio, cVehicleParams &p
 	}
 }
 
-static uint32
-SetVehicleEngineSample(cAudioManager *audio, cVehicleParams &params, CAutomobile *automobile, float modificator, uint32 freq)
+struct CLoadedCar
 {
-	if (automobile->GetStatus() == STATUS_SIMPLE) {
-		SetSimpleEngineSample(modificator, audio, params, freq);
+	CAutomobile *automobile;
+	float modificator;
+};
+
+static uint32
+SetVehicleEngineSample(cAudioManager *audio, cVehicleParams &params, const CLoadedCar &car, uint32 freq)
+{
+	if (car.automobile->GetStatus() == STATUS_SIMPLE) {
+		SetSimpleEngineSample(car.modificator, audio, params, freq);
 	} else {
-		if (automobile->m_fGasPedal < 0.05f) {
+		if (car.automobile->m_fGasPedal < 0.05f) {
 			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-			freq = modificator * 10000 + 22050;
+			freq = car.modificator * 10000 + 22050;
 			audio->m_sQueueSample.m_nCounter = 52;
 		} else {
 			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
@@ -184,7 +196,7 @@ FindOtherVehicleEngineVolume(cVehicleParams &params, CAutomobile *automobile, fl
 		currentGear = params.m_pVehicle->m_nCurrentGear;
 		if (automobile->m_nWheelsOnGround > 0) {
 			traction = FindTraction(params, automobile, transmission);
-			modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
+			modificator = FindEngineModificator(params, { automobile, transmission }, currentGear, traction);
 		} else {
 			modificator = UpdateGasPedalAudioInAir(automobile);
 		}
@@ -245,7 +257,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 		Vol = FindOtherVehicleEngineVolume(params, automobile, modificator, freq);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
-			freq = SetVehicleEngineSample(this, params, automobile, modificator, freq);
+			freq = SetVehicleEngineSample(this, params, { automobile, modificator }, freq);
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_bIs2D = FALSE;
 			m_sQueueSample.m_nPriority = 3;
@@ -292,21 +304,31 @@ cAudioManager::PlayerJustLeftCar(void)
 	// UNUSED: This is a perfectly empty function.
 }
 
+struct CPlayerCarSound
+{
+	uint32 freq;
+	uint32 sample;
+	uint8 bank;
+	uint8 counter;
+
+	CPlayerCarSound(uint32 freq_, uint32 sample_, uint8 bank_, uint8 counter_) : freq(freq_), sample(sample_), bank(bank_), counter(counter_) {}
+};
+
 void
-cAudioManager::AddPlayerCarSample(uint8 Vol, uint32 freq, uint32 sample, uint8 bank, uint8 counter, bool8 bLooping)
+cAudioManager::AddPlayerCarSample(uint8 Vol, const CPlayerCarSound &sound, bool8 bLooping)
 {
 	m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
 	if (m_sQueueSample.m_nVolume > 0) {
-		m_sQueueSample.m_nCounter = counter;
-		m_sQueueSample.m_nSampleIndex = sample;
+		m_sQueueSample.m_nCounter = sound.counter;
+		m_sQueueSample.m_nSampleIndex = sound.sample;
 #ifdef GTA_PS2
-		m_sQueueSample.m_nBankIndex = bank;
+		m_sQueueSample.m_nBankIndex = sound.bank;
 #else
 		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 #endif // GTA_PS2
 		m_sQueueSample.m_bIs2D = FALSE;
 		m_sQueueSample.m_nPriority = 0;
-		m_sQueueSample.m_nFrequency = freq;
+		m_sQueueSample.m_nFrequency = sound.freq;
 		if (bLooping) {
 			m_sQueueSample.m_nLoopCount = 0;
 			m_sQueueSample.m_nFramesToPlay = 8;
@@ -334,8 +356,8 @@ PlayPlayersCesna(cAudioManager *audio)
 	} else
 		if (nAccel > 0)
 			nAccel--;
-	audio->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * (60 - nAccel) / 60 + 20, 8500 * nAccel / 60 + 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
-	audio->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * nAccel / 60 + 20, 8500 * nAccel / 60 + 17000, SFX_CESNA_REV, SFX_BANK_0, 2, TRUE);
+	audio->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * (60 - nAccel) / 60 + 20, CPlayerCarSound(8500 * nAccel / 60 + 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52), TRUE);
+	audio->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * nAccel / 60 + 20, CPlayerCarSound(8500 * nAccel / 60 + 17000, SFX_CESNA_REV, SFX_BANK_0, 2), TRUE);
 }
 
 void
@@ -352,7 +374,7 @@ cAudioManager::ProcessCesna(cVehicleParams& params)
 		return;
 	}
 	if (params.m_nIndex == DODO) {
-		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
+		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, CPlayerCarSound(17000, SFX_CESNA_IDLE, SFX_BANK_0, 52), TRUE);
 		return;
 	}
 	if (!(params.m_fDistance < SQR(CESNA_IDLE_MAX_DIST)))
@@ -403,11 +425,17 @@ cAudioManager::ProcessCesna(cVehicleParams& params)
 	AddSampleToRequestedQueue();
 }
 
-static bool
-IsOnlyRevving(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint8 currentGear, bool8 lostTraction)
+struct CDrivingState
 {
-	return accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
-	       currentGear < 2 && params.m_fVelocityChange - automobile->m_fVelocityChangeForAudio < 0.01f;
+	int16 accelerateState;
+	uint8 currentGear;
+};
+
+static bool
+IsOnlyRevving(cVehicleParams &params, CAutomobile *automobile, const CDrivingState &driving, bool8 lostTraction)
+{
+	return driving.accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+	       driving.currentGear < 2 && params.m_fVelocityChange - automobile->m_fVelocityChangeForAudio < 0.01f;
 }
 
 static bool
@@ -481,10 +509,10 @@ IsLosingLoad(cVehicleParams &params, CAutomobile *automobile, bool8 lostTraction
 }
 
 static bool
-MustStopCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint8 currentGear, bool8 lostTraction)
+MustStopCruising(cVehicleParams &params, CAutomobile *automobile, const CDrivingState &driving, bool8 lostTraction)
 {
-	return accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
-		currentGear < params.m_pTransmission->nNumberOfGears - 1;
+	return driving.accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+		driving.currentGear < params.m_pTransmission->nNumberOfGears - 1;
 }
 
 static int
@@ -558,7 +586,7 @@ PlayFingerOffAccel(cAudioManager *audio, float gasPedalAudio, uint32 soundOffset
 	if (gasPedalAudio > 0.05f) {
 		freq = (5000 * (gasPedalAudio - 0.05f) / 0.95f) + 19000;
 		freq = LowerFreqForTruck(freq, engineSoundType);
-		audio->AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
+		audio->AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, CPlayerCarSound(freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63),
 		                   FALSE);
 	}
 }
@@ -600,7 +628,7 @@ PlayIdleEngine(cAudioManager *audio, float gasPedalAudio, uint8 engineSoundType)
 
 	freq = (10000 * gasPedalAudio) + 22050;
 	freq = LowerFreqForTruck(freq, engineSoundType);
-	audio->AddPlayerCarSample(110 - (40 * gasPedalAudio), freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52, TRUE);
+	audio->AddPlayerCarSample(110 - (40 * gasPedalAudio), CPlayerCarSound(freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52), TRUE);
 }
 
 static int
@@ -613,6 +641,47 @@ FindRevvingFreqWithGrip(CAutomobile *automobile, float accelerationMultipler, ui
 	automobile->m_fGasPedalAudio = accelerationMultipler;
 
 	return baseFreq;
+}
+
+static bool
+PrepareAccelChannel(uint32 channel, uint32 soundOffset)
+{
+#ifdef GTA_PS2
+	SampleManager.InitialiseChannel(channel, soundOffset + SFX_CAR_ACCEL_1, SFX_BANK_0);
+#else
+	if (!SampleManager.InitialiseChannel(channel, soundOffset + SFX_CAR_ACCEL_1, SFX_BANK_0))
+		return false;
+#endif
+	SampleManager.SetChannelLoopCount(channel, 1);
+#ifndef GTA_PS2
+	SampleManager.SetChannelLoopPoints(channel, 0, -1);
+#endif
+	return true;
+}
+
+static void
+StartAccelChannel(cAudioManager *manager, uint32 channel)
+{
+#if GTA_VERSION >= GTA3_PC_10
+	SampleManager.SetChannelReverbFlag(channel, manager->m_bDynamicAcousticModelingStatus != FALSE);
+#else
+	SampleManager.SetChannelReverbFlag(channel, TRUE);
+#endif
+	SampleManager.StartChannel(channel);
+}
+
+static void
+PlaceAccelChannel(cAudioManager *manager, uint32 channel, const CVector &pos)
+{
+#ifdef EXTERNAL_3D_SOUND
+	SampleManager.SetChannelEmittingVolume(channel, PLAYER_VEHICLE_ENGINE_VOLUME);
+	SampleManager.SetChannel3DPosition(channel, pos.x, pos.y, pos.z);
+	SampleManager.SetChannel3DDistances(channel, VEHICLE_ENGINE_MAX_DIST, VEHICLE_ENGINE_MAX_DIST / 4.0f);
+#else
+	
+	SampleManager.SetChannelVolume(channel, manager->ComputeVolume(PLAYER_VEHICLE_ENGINE_VOLUME, VEHICLE_ENGINE_MAX_DIST, manager->m_sQueueSample.m_fDistance));
+	SampleManager.SetChannelPan(channel, manager->m_sQueueSample.m_nPan);
+#endif
 }
 
 void
@@ -679,16 +748,16 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 		if (nCruising > 0) {
 PlayCruising:
 			bAccelSampleStopped = TRUE;
-			if (MustStopCruising(params, automobile, accelerateState, currentGear, lostTraction)) {
+			if (MustStopCruising(params, automobile, { accelerateState, currentGear }, lostTraction)) {
 				nCruising = 0;
 			} else {
 				UpdateCruising(params, automobile, accelerateState, nCruising);
 				freq = 27 * nCruising + freqModifier + 22050;
 				freq = LowerFreqForTruck(freq, engineSoundType);
-				AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, freq, (soundOffset + SFX_CAR_AFTER_ACCEL_1), engineSoundType, 64, TRUE);
+				AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, CPlayerCarSound(freq, (soundOffset + SFX_CAR_AFTER_ACCEL_1), engineSoundType, 64), TRUE);
 			}
 		} else {
-			if (IsOnlyRevving(params, automobile, accelerateState, currentGear, lostTraction)) { // here could be used abs
+			if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
 				justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
 				if (HasNoGrip(automobile, lostTraction)) {
 					freqModifier = 0;
@@ -699,7 +768,7 @@ PlayCruising:
 				freq = freqModifier + baseFreq;
 				freq = LowerFreqForTruck(freq, engineSoundType);
 				StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
-				AddPlayerCarSample(vol, freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_REV_1), SFX_BANK_0, 2, TRUE);
+				AddPlayerCarSample(vol, CPlayerCarSound(freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_REV_1), SFX_BANK_0, 2), TRUE);
 			} else {
 				TranslateEntity(&m_sQueueSample.m_vecPos, &pos);
 #ifndef EXTERNAL_3D_SOUND
@@ -722,27 +791,11 @@ PlayCruising:
 						}
 					}
 
-#ifdef GTA_PS2
-					SampleManager.InitialiseChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset + SFX_CAR_ACCEL_1, SFX_BANK_0);
-#else
-					if (!SampleManager.InitialiseChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset + SFX_CAR_ACCEL_1, SFX_BANK_0))
+					if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset))
 						return;
-#endif
-					SampleManager.SetChannelLoopCount(CHANNEL_PLAYER_VEHICLE_ENGINE, 1);
-#ifndef GTA_PS2
-					SampleManager.SetChannelLoopPoints(CHANNEL_PLAYER_VEHICLE_ENGINE, 0, -1);
-#endif
 				}
 
-#ifdef EXTERNAL_3D_SOUND
-				SampleManager.SetChannelEmittingVolume(CHANNEL_PLAYER_VEHICLE_ENGINE, PLAYER_VEHICLE_ENGINE_VOLUME);
-				SampleManager.SetChannel3DPosition(CHANNEL_PLAYER_VEHICLE_ENGINE, pos.x, pos.y, pos.z);
-				SampleManager.SetChannel3DDistances(CHANNEL_PLAYER_VEHICLE_ENGINE, VEHICLE_ENGINE_MAX_DIST, VEHICLE_ENGINE_MAX_DIST / 4.0f);
-#else
-				
-				SampleManager.SetChannelVolume(CHANNEL_PLAYER_VEHICLE_ENGINE, ComputeVolume(PLAYER_VEHICLE_ENGINE_VOLUME, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance));
-				SampleManager.SetChannelPan(CHANNEL_PLAYER_VEHICLE_ENGINE, m_sQueueSample.m_nPan);
-#endif
+				PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
 				freq = GearFreqAdj[CurrentPretendGear] + freqModifier + 22050;
 				freq = LowerFreqForTruck(freq, engineSoundType);
 #ifdef USE_TIME_SCALE_FOR_AUDIO
@@ -751,12 +804,7 @@ PlayCruising:
 				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq);
 #endif
 				if (!channelUsed) {
-#if GTA_VERSION >= GTA3_PC_10
-					SampleManager.SetChannelReverbFlag(CHANNEL_PLAYER_VEHICLE_ENGINE, m_bDynamicAcousticModelingStatus != FALSE);
-#else
-					SampleManager.SetChannelReverbFlag(CHANNEL_PLAYER_VEHICLE_ENGINE, TRUE);
-#endif
-					SampleManager.StartChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
+					StartAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE);
 				}
 			}
 		}

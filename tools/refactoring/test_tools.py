@@ -843,15 +843,16 @@ class Settings(unittest.TestCase):
         self.assertIn("outside the changed functions", moved[1])  # First() is compiled with OTHER on now
 
     def test_too_many(self):
-        conditions = ["defined(S%d)" % i for i in range(6)]
+        conditions = ["defined(S%d)" % i for i in range(7)]
         with self.assertRaises(settings.identical.Refused):
-            settings.combinations(conditions, self.CONFIG, set())
+            settings.combinations(conditions, self.CONFIG, set())  # 127
         self.assertEqual(len(settings.combinations(conditions[:2], self.CONFIG, {"S0"})), 3)
         one = settings.combinations(conditions, self.CONFIG, {"S0"}, True)
-        self.assertEqual((len(one), one[0]["S0"], one[1]), (6, False, {"S0": True, "S1": True, "S2": False, "S3": False, "S4": False, "S5": False}))
-        self.assertEqual(63, len(settings.combinations(conditions, self.CONFIG, set(), most=settings.MOST_PUT_BACK)))
+        self.assertEqual((len(one), one[0]["S0"], one[1]), (7, False, {"S0": True, "S1": True, "S2": False, "S3": False, "S4": False, "S5": False, "S6": False}))
+        self.assertEqual(63, len(settings.combinations(conditions[:6], self.CONFIG, set())))
+        self.assertEqual(127, len(settings.combinations(conditions, self.CONFIG, set(), most=settings.MOST_PUT_BACK)))
         with self.assertRaises(settings.identical.Refused):
-            settings.combinations(conditions + ["defined(T0) && defined(T1)"], self.CONFIG, set(), most=settings.MOST_PUT_BACK)
+            settings.combinations(conditions + ["defined(T0)"], self.CONFIG, set(), most=settings.MOST_PUT_BACK)
         self.assertEqual(settings.names("defined(A) || !defined B && GTA_VERSION < GTA3_PC_11"), ({"A", "B"}, {"GTA_VERSION", "GTA3_PC_11"}))
 
 
@@ -4432,6 +4433,76 @@ C::Order(void)
             replayed.Parser("void\nf(void)\n{\n\tif x;\n}", 1).body()
 
 
+class NewDeclaration(unittest.TestCase):
+    """A split may add a line that only declares a function of the original."""
+    HEAD, VARS = '#include "x.h"\n\n', "int nLast = 0;\nstatic CVector vecAt(1.0f, 0.0f, 0.0f);\n\n"
+    LOAD = "RwTexture *\nLoad(const char *name, int n)\n{\n\treturn Read(name, n);\n}\n\n"
+    EARLY, USER = "void\nEarly(void)\n{\n\tnLast = 2;\n}\n\n", "void\nCMap::Start(void)\n{\n\tLoad(\"a\", 1);\n}\n"
+    OLD = HEAD + VARS + EARLY + "#ifdef X\n" + LOAD + "#endif\n" + USER
+    LINE = "#ifdef X\nRwTexture *Load(const char *name, int n);\n#endif\n"
+    STAYS, MOVED = HEAD + VARS + EARLY + "#ifdef X\n" + LOAD + "#endif\n", HEAD + LINE + "\n" + USER
+
+    def setUp(self):
+        on = mock.patch.object(splits, "NEW_LINES", True)
+        on.start()
+        self.addCleanup(on.stop)
+
+    def test_it_is_off(self):
+        """until the owner has decided"""
+        with mock.patch.object(splits, "NEW_LINES", False):
+            self.assertIn("a line outside the functions is new", self.ask())
+        with open(splits.__file__.replace(".pyc", ".py"), encoding="utf-8") as f:
+            self.assertIn("\nNEW_LINES = False", f.read())
+
+    def ask(self, stays=STAYS, moved=MOVED, old=OLD, elsewhere=None):
+        with mock.patch.object(splits, "grep", lambda *a: elsewhere or {}), mock.patch.object(splits, "vendor_words", lambda n: {}), \
+                mock.patch.object(splits.name_is_taken, "__defaults__", (None, lambda *a: elsewhere or {}, lambda n: {})):
+            return splits.split_problem("src/core/Map.cpp", old, stays, {"src/core/MapStart.cpp": moved})
+
+    def test_a_right_one(self):
+        self.assertIsNone(self.ask())
+        self.assertEqual(["Load"], splits.DECLARED)
+        back = self.HEAD + self.VARS + self.LINE + self.EARLY + self.USER  # the caller stays, the function moves
+        self.assertIsNone(self.ask(back, self.HEAD + "#ifdef X\n" + self.LOAD + "#endif\n"))
+        self.assertIsNone(self.ask(self.STAYS.replace(self.EARLY, "") + self.USER, self.HEAD + "extern int nLast;\n" + self.EARLY))
+        self.assertEqual([], splits.DECLARED)  # an ordinary split
+
+    def test_planted_faults_in_the_line(self):
+        for name, wrong in (("a wrong type of an argument", self.LINE.replace("int n", "short n")), ("another result", self.LINE.replace("RwTexture *", "void *")),
+                            ("no const", self.LINE.replace("const ", "")), ("a reference", self.LINE.replace("int n", "int &n")),
+                            ("one argument less", self.LINE.replace(", int n", "")), ("a default argument", self.LINE.replace("int n", "int n = 1")),
+                            ("under no #if", "RwTexture *Load(const char *name, int n);\n"), ("under another #if", self.LINE.replace("ifdef X", "ifndef X")),
+                            ("twice", self.LINE + self.LINE), ("static", self.LINE.replace("RwTexture", "static RwTexture")),
+                            ("of no function", self.LINE.replace("Load", "Lode")), ("a variable", "int nNew;\n"), ("another overload", self.LINE + "void Load(float f);\n")):
+            self.assertTrue(self.ask(moved=self.MOVED.replace(self.LINE, wrong)), name)
+
+    def test_planted_faults_around_it(self):
+        whole = "#ifdef X\n" + self.LOAD + "#endif\n"
+        for name, given in (("a second definition", dict(moved=self.MOVED + whole)), ("no definition", dict(stays=self.STAYS.replace(whole, ""))),
+                            ("another definition", dict(stays=self.STAYS.replace("Read(name, n)", "Read(name, 0)"))),
+                            ("nothing uses it", dict(stays=self.STAYS + self.USER, moved=self.HEAD + self.LINE)),
+                            ("declared below its use", dict(moved=self.HEAD + self.USER + self.LINE)),
+                            ("a variable moves", dict(stays=self.STAYS.replace("int nLast = 0;\n", ""), moved=self.MOVED.replace(self.LINE, "int nLast = 0;\n" + self.LINE))),
+                            ("a variable is set up in another file", dict(stays=self.STAYS.replace("static CVector vecAt(1.0f, 0.0f, 0.0f);\n", ""),
+                                                                         moved=self.MOVED.replace(self.LINE, "static CVector vecAt(1.0f, 0.0f, 0.0f);\n" + self.LINE))),
+                            ("another function has the name", dict(elsewhere={"src/core/Pad.cpp": "void\nLoad(float f)\n{\n}\n"})),
+                            ("a header declares it", dict(elsewhere={"src/core/Pad.h": "void Load(float f);\n"}))):
+            self.assertTrue(self.ask(**given), name)
+        static = lambda t: t.replace("RwTexture *\nLoad", "static RwTexture *\nLoad")  # noqa: E731
+        self.assertTrue(self.ask(static(self.STAYS), old=static(self.OLD)), "a static function")
+        above = self.OLD.replace(self.USER, "").replace(self.EARLY, self.EARLY + self.USER)  # there, Load was the one of a header
+        self.assertIn("stands above Load", self.ask(old=above) or "")
+
+    def test_its_code_is_always_compared(self):
+        import step
+        with mock.patch.object(splits, "DECLARED", ["Load"]), mock.patch.object(step.guard, "git", return_value=None):
+            self.assertIn("Load is declared", step.splits_untested(["src/core/MapStart.cpp"]))
+        for names in (["Load"], []):
+            with mock.patch.object(splits, "DECLARED", names), mock.patch.object(splits, "recheck", return_value=None), \
+                    mock.patch.object(splits.guard, "git", return_value="src/core/MapStart.cpp\n"):
+                self.assertEqual(bool(names), bool(splits.new_header("x")))
+
+
 class UnplayedSplits(unittest.TestCase):
     """A split counts as played when a tip that passed, or the main branch, contains its commit."""
     LOG = "date,lane,base,tip,commits,runs,result\nd,win,b,good,1,157,PASS\nd,win,b,bad,1,157,FAIL; first bad x\nd,win,b,elsewhere,1,157,PASS\n"
@@ -5992,7 +6063,7 @@ class WholeCaseInARound(unittest.TestCase):
         import gate
         with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda c: message), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
-                mock.patch.object(gate.callorder, "of_commits", lambda cs: []):
+                mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate.unset, "of_commit", lambda x: ""):
             return gate.check_texts("win", ["c" * 40])
 
     def go(self, message, case="", back="", calls=((), ())):
@@ -6002,10 +6073,60 @@ class WholeCaseInARound(unittest.TestCase):
                 mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
                 mock.patch.object(gate.drawn, "problems", lambda *a: []), mock.patch.object(gate.callorder, "of_commit", lambda c: calls), \
-                mock.patch.multiple(gate, without_names=lambda c: None, on_both_sides=lambda c: None), \
+                mock.patch.multiple(gate, without_names=lambda c: None, on_both_sides=lambda c: None), mock.patch.object(gate.unset, "of_commit", lambda x: ""), \
                 mock.patch.object(gate.cases, "check", fail(gate.cases.Refused(case)) if case else lambda *a: "ok"), \
                 mock.patch.object(gate.putback, "check", fail(gate.identical.Refused(back)) if back else lambda *a: "ok"):
             return [w for _, w in gate.check_texts("win", ["c" * 40])]
+
+    def test_an_unset_variable_that_is_passed_on_is_refused_with_identical_code_too(self):
+        import gate
+        c = "c" * 40
+        with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda x: "x\n\nRecipe: E\nEvidence: identical code, pending\n"), \
+                mock.patch.object(gate.identical, "check_commits", lambda cc, cs: []), mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), \
+                mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
+                mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), mock.patch.object(gate, "note", lambda *a: None), mock.patch.object(gate, "one_line", lambda x: "c x"), \
+                mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate.unset, "of_commit", lambda x: "`door` may be unset"):
+            self.assertEqual([w for _, w in gate.check_texts("win", [c])],
+                             ["it passes on a variable that may be unset, which identical code does not excuse: `door` may be unset"])
+
+    def test_every_split_is_compared(self):
+        """also one whose lane did not say that its comparison is pending"""
+        import gate
+        a, b, c, d = ("%s" % x * 40 for x in "abcd")
+        said = {a: "x\n\nRecipe: S\n", b: "x\n\nRecipe: E\nEvidence: replayed lines, x\n", c: "x\n\nRecipe: E\nEvidence: replayed lines, x\n", d: "x\n\nRecipe: E\nEvidence: replayed lines, x\n"}
+        files, asked = {a: "src/a.cpp\nsrc/b.cpp\n", b: "src/b.cpp\n", c: "src/c.cpp\n", d: "src/a.cpp\n"}, []
+
+        def git(*args):
+            if args[0] == "merge-base":
+                return None if args[-1] == d else ""  # d is of another branch
+            return files.get(args[-3], "src/a.cpp") if args[0] == "diff" else ""
+
+        def compare(cc, commits):
+            asked.extend(commits)
+            return [(x, "not the same code") for x in commits]
+        with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "check_commits", compare), mock.patch.object(gate.identical, "message", said.get), \
+                mock.patch.object(gate.guard, "git", git), mock.patch.object(gate.members, "of", lambda *a: []), mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), \
+                mock.patch.object(gate, "other_proofs", lambda cs: {x: None for x in cs}), mock.patch.object(gate, "each_alone", lambda f, cs: {}), \
+                mock.patch.object(gate, "by_lines", lambda x: "fine"), mock.patch.object(gate.unproven, "found", lambda x: ""), \
+                mock.patch.object(gate.splits, "recheck", lambda x: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate.unset, "of_commit", lambda x: ""):
+            bad = dict(gate.check_texts("mac", [a, b, c, d]))
+        self.assertEqual([a], asked)
+        self.assertEqual([a], list(bad))
+        self.assertIn("the newest first: " + b[:10], bad[a])  # what has to go with it
+        self.assertNotIn(c[:10], bad[a])
+        self.assertNotIn(d[:10], bad[a])
+
+    def test_a_split_that_is_the_same_without_optimisation(self):
+        """The played build once drew two random numbers of a function that stayed behind in another order."""
+        import gate
+        for recipe, seen in (("S", True), ("A", False)):
+            known = [{}] + [{"c" * 40: "passed"}] * 9
+            with mock.patch.object(gate, "known", lambda lane: known.pop(0)), mock.patch.object(gate.identical, "check_commits", lambda *a: []), \
+                    mock.patch.object(gate, "note", lambda *a: None), mock.patch.object(gate.identical, "message", lambda c: "x\n\nRecipe: %s\nEvidence: identical code, pending\n" % recipe), \
+                    mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
+                    mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
+                    mock.patch.object(gate.splits, "recheck", lambda c: ""), mock.patch.object(gate.unset, "of_commit", lambda x: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: [(c, (["F, line 3"], [])) for c in cs]):
+                self.assertEqual(seen, any("in another order" in w for _, w in gate.check_texts("win", ["c" * 40])), recipe)
 
     def test_it(self):
         message = "x\n\nRecipe: C\nPut-back: F put back\n"
@@ -6694,12 +6815,12 @@ CPed::Strike(CVector &node)
             for name in ("ShowSiren", "CAutomobile::PreRender"):
                 self.assertFalse(self.lines(new, function=name), what)
         import unset
-        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender"}):
+        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender": "r1"}):
             self.assertFalse(self.lines(here("Smoke", "Fog")))
 
     def test_never_for_those_known_to_be_unset(self):
         import unset
-        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender"}):
+        with mock.patch.object(unset, "KNOWN", {"CAutomobile::PreRender": "r1"}):
             self.assertFalse(self.go(self.step()))
 
     def test_a_member_function_in_another_file(self):

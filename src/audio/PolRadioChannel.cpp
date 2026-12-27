@@ -142,12 +142,99 @@ IsMissionAudioStarting(uint8 physicalPlayingStatus)
 	return g_nMissionAudioPlayingStatus == PLAY_STATUS_PLAYING && physicalPlayingStatus == PLAY_STATUS_STOPPED;
 }
 
+static bool
+IsMissionAudioWaiting(bool8 bChannelOpen)
+{
+	return g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && !bChannelOpen;
+}
+
+static bool
+IsReadyForNextMessage(cAudioManager *manager)
+{
+	return IsPoliceRadioSilent() && manager->m_sPoliceRadioQueue.m_nSamplesInQueue != 0;
+}
+
+static void
+PlayPoliceMessage(cAudioManager *manager, uint32 sample, bool8 &bChannelOpen, uint32 &PoliceChannelFreq)
+{
+	uint32 freq;
+
+	SampleManager.InitialiseChannel(CHANNEL_POLICE_RADIO, sample, SFX_BANK_0);
+	freq = GetMessageFrequency(manager, sample, bChannelOpen);
+	PoliceChannelFreq = freq;
+#ifdef USE_TIME_SCALE_FOR_AUDIO
+	SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, freq * CTimer::GetTimeScale());
+#else
+	SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, freq);
+#endif
+	SampleManager.SetChannelVolume(CHANNEL_POLICE_RADIO, 100);
+	SampleManager.SetChannelPan(CHANNEL_POLICE_RADIO, 63);
+	SampleManager.SetChannelLoopCount(CHANNEL_POLICE_RADIO, 1);
+#ifndef GTA_PS2
+	SampleManager.SetChannelLoopPoints(CHANNEL_POLICE_RADIO, 0, -1);
+#endif
+	SampleManager.StartChannel(CHANNEL_POLICE_RADIO);
+}
+
+static void
+FinishMissionAudio(uint8 &bMissionAudioPhysicalPlayingStatus, int &cWait)
+{
+	bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_FINISHED;
+	g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
+	g_nMissionAudioSfx = TOTAL_AUDIO_SAMPLES;
+	cWait = 30;
+}
+
+static void
+StartMissionAudio(uint32 &PoliceChannelFreq)
+{
+#ifdef GTA_PS2
+	SampleManager.InitialiseChannel(CHANNEL_POLICE_RADIO, g_nMissionAudioSfx, SFX_BANK_PED_COMMENTS);
+	PoliceChannelFreq = SampleManager.GetSampleBaseFrequency(g_nMissionAudioSfx);
+	SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, PoliceChannelFreq);
+	SampleManager.SetChannelVolume(CHANNEL_POLICE_RADIO, MAX_VOLUME);
+	SampleManager.SetChannelPan(CHANNEL_POLICE_RADIO, 63);
+	SampleManager.StartChannel(CHANNEL_POLICE_RADIO);
+#else
+	SampleManager.PreloadStreamedFile(g_nMissionAudioSfx, 1);
+	SampleManager.SetStreamedVolumeAndPan(MAX_VOLUME, 63, TRUE, 1);
+	SampleManager.StartPreloadedStreamedFile(1);
+#endif
+}
+
+static void
+PausePoliceRadio(uint8 bMissionAudioPhysicalPlayingStatus)
+{
+#ifdef GTA_PS2
+	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO))
+		SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, 0);
+#else
+	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
+	if (IsMissionAudioPlaying(bMissionAudioPhysicalPlayingStatus) &&
+		SampleManager.IsStreamPlaying(1))
+		SampleManager.PauseStream(TRUE, 1);
+#endif
+}
+
+static void
+CrackleUntilMissionAudioEnds(cAudioManager *manager, uint8 &bMissionAudioPhysicalPlayingStatus, int &cWait)
+{
+#ifdef GTA_PS2
+	if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
+#else
+	if (SampleManager.IsStreamPlaying(1)) {
+#endif
+		manager->DoPoliceRadioCrackle();
+	} else {
+		FinishMissionAudio(bMissionAudioPhysicalPlayingStatus, cWait);
+	}
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
 	bool8 processed = FALSE;
 	uint32 sample;
-	uint32 freq;
 
 	static int cWait = 0;
 	static bool8 bChannelOpen = FALSE;
@@ -157,15 +244,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	if (!m_bIsInitialised) return;
 
 	if (m_bIsPaused) {
-#ifdef GTA_PS2
-		if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO))
-			SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, 0);
-#else
-		if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) SampleManager.StopChannel(CHANNEL_POLICE_RADIO);
-		if (IsMissionAudioPlaying(bMissionAudioPhysicalPlayingStatus) &&
-			SampleManager.IsStreamPlaying(1))
-			SampleManager.PauseStream(TRUE, 1);
-#endif
+		PausePoliceRadio(bMissionAudioPhysicalPlayingStatus);
 		return;
 	}
 
@@ -185,7 +264,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 #endif
 		return;
 	}
-	if (g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && !bChannelOpen) {
+	if (IsMissionAudioWaiting(bChannelOpen)) {
 		if (g_nMissionAudioPlayingStatus != PLAY_STATUS_STOPPED) {
 			if (IsMissionAudioStarting(bMissionAudioPhysicalPlayingStatus) &&
 #ifdef GTA_PS2
@@ -196,40 +275,18 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 				bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_PLAYING;
 			}
 			if (bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_PLAYING) {
-#ifdef GTA_PS2
-				if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
-#else
-				if (SampleManager.IsStreamPlaying(1)) {
-#endif
-					DoPoliceRadioCrackle();
-				} else {
-					bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_FINISHED;
-					g_nMissionAudioPlayingStatus = PLAY_STATUS_FINISHED;
-					g_nMissionAudioSfx = TOTAL_AUDIO_SAMPLES;
-					cWait = 30;
-				}
+				CrackleUntilMissionAudioEnds(this, bMissionAudioPhysicalPlayingStatus, cWait);
 				return;
 			}
 		} else if (!SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
-#ifdef GTA_PS2
-			SampleManager.InitialiseChannel(CHANNEL_POLICE_RADIO, g_nMissionAudioSfx, SFX_BANK_PED_COMMENTS);
-			PoliceChannelFreq = SampleManager.GetSampleBaseFrequency(g_nMissionAudioSfx);
-			SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, PoliceChannelFreq);
-			SampleManager.SetChannelVolume(CHANNEL_POLICE_RADIO, MAX_VOLUME);
-			SampleManager.SetChannelPan(CHANNEL_POLICE_RADIO, 63);
-			SampleManager.StartChannel(CHANNEL_POLICE_RADIO);
-#else
-			SampleManager.PreloadStreamedFile(g_nMissionAudioSfx, 1);
-			SampleManager.SetStreamedVolumeAndPan(MAX_VOLUME, 63, TRUE, 1);
-			SampleManager.StartPreloadedStreamedFile(1);
-#endif
+			StartMissionAudio(PoliceChannelFreq);
 			g_nMissionAudioPlayingStatus = PLAY_STATUS_PLAYING;
 			bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_STOPPED;
 			return;
 		}
 	}
 	if (bChannelOpen) DoPoliceRadioCrackle();
-	if (IsPoliceRadioSilent() && m_sPoliceRadioQueue.m_nSamplesInQueue != 0) {
+	if (IsReadyForNextMessage(this)) {
 		sample = m_sPoliceRadioQueue.Remove();
 		if (wantedLevel == 0) {
 			CloseChannelAfterNoise(sample, bChannelOpen, processed);
@@ -237,21 +294,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 		if (sample == TOTAL_AUDIO_SAMPLES) {
 			if (!processed) cWait = 30;
 		} else {
-			SampleManager.InitialiseChannel(CHANNEL_POLICE_RADIO, sample, SFX_BANK_0);
-			freq = GetMessageFrequency(this, sample, bChannelOpen);
-			PoliceChannelFreq = freq;
-#ifdef USE_TIME_SCALE_FOR_AUDIO
-			SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, freq * CTimer::GetTimeScale());
-#else
-			SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, freq);
-#endif
-			SampleManager.SetChannelVolume(CHANNEL_POLICE_RADIO, 100);
-			SampleManager.SetChannelPan(CHANNEL_POLICE_RADIO, 63);
-			SampleManager.SetChannelLoopCount(CHANNEL_POLICE_RADIO, 1);
-#ifndef GTA_PS2
-			SampleManager.SetChannelLoopPoints(CHANNEL_POLICE_RADIO, 0, -1);
-#endif
-			SampleManager.StartChannel(CHANNEL_POLICE_RADIO);
+			PlayPoliceMessage(this, sample, bChannelOpen, PoliceChannelFreq);
 		}
 		if (processed) ResetPoliceRadio();
 	}

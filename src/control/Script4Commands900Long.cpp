@@ -1,0 +1,194 @@
+#include "common.h"
+
+#include "Script.h"
+#include "ScriptCommands.h"
+
+#include "AnimBlendAssociation.h"
+#include "CarCtrl.h"
+#include "Garages.h"
+#include "General.h"
+#include "Heli.h"
+#include "Hud.h"
+#include "ParticleObject.h"
+#include "Phones.h"
+#include "Pools.h"
+#include "RpAnimBlend.h"
+#include "Streaming.h"
+#include "TxdStore.h"
+#include "World.h"
+#include "Zones.h"
+
+static CEntity *
+FindClosestEntity(float radius, int16 total, CEntity **apEntities, const CVector &pos)
+{
+	CEntity* pClosestEntity = nil;
+	float min_dist = 2.0f * radius;
+	for (int i = 0; i < total; i++) {
+		float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
+		if (dist < min_dist) {
+			min_dist = dist;
+			pClosestEntity = apEntities[i];
+		}
+	}
+	return pClosestEntity;
+}
+
+static void
+PutOnGroundIfNoHeight(CVector &pos)
+{
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+}
+
+static void
+SwapIfReversed(float &inf, float &sup)
+{
+	if (inf > sup) {
+		float tmp = inf;
+		inf = sup;
+		sup = tmp;
+	}
+}
+
+static bool
+IsHelpTextSkippedWithMouse(uint32 ip)
+{
+	return CCamera::m_bUseMouse3rdPerson && (
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "HELP15") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_2A") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_3A") == 0 ||
+		strcmp((char*)&CTheScripts::ScriptSpace[ip], "GUN_4A") == 0);
+}
+
+int8 CRunningScript::SwapNearestBuildingModel()
+{
+	CollectParameters(&m_nIp, 6);
+	CVector pos = *(CVector*)&ScriptParams[0];
+	PutOnGroundIfNoHeight(pos);
+	float radius = *(float*)&ScriptParams[3];
+	int mi1 = ScriptParams[4] >= 0 ? ScriptParams[4] : CTheScripts::UsedObjectArray[-ScriptParams[4]].index;
+	int mi2 = ScriptParams[5] >= 0 ? ScriptParams[5] : CTheScripts::UsedObjectArray[-ScriptParams[5]].index;
+	int16 total;
+	CEntity* apEntities[16];
+	CWorld::FindObjectsOfTypeInRange(mi1, pos, radius, true, &total, 16, apEntities, true, false, false, false, false);
+	if (total == 0)
+		CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, { radius, true, &total, 16, apEntities });
+	if (total == 0)
+		CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, { radius, true, &total, 16, apEntities });
+	CEntity *pClosestEntity = FindClosestEntity(radius, total, apEntities, pos);
+	if (!pClosestEntity) {
+		printf("Failed to find building\n");
+		return 0;
+	}
+	CBuilding* pReplacedBuilding = ((CBuilding*)pClosestEntity);
+	pReplacedBuilding->ReplaceWithNewModel(mi2);
+	CTheScripts::AddToBuildingSwapArray(pReplacedBuilding, mi1, mi2);
+	return 0;
+}
+
+static void
+MakeObjectDynamic(CObject *pObject)
+{
+	if (pObject->bIsStatic) {
+		pObject->SetIsStatic(false);
+		pObject->AddToMovingList();
+	}
+}
+
+int8 CRunningScript::SetObjectDynamic()
+{
+	CollectParameters(&m_nIp, 2);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	if (ScriptParams[1]) {
+		MakeObjectDynamic(pObject);
+	}
+	else {
+		if (!pObject->bIsStatic) {
+			pObject->SetIsStatic(true);
+			pObject->RemoveFromMovingList();
+		}
+	}
+	return 0;
+}
+
+int8 CRunningScript::TurnCarToFaceCoord()
+{
+	CollectParameters(&m_nIp, 3);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	const CVector& pos = pVehicle->GetPosition();
+	float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]) + HALFPI;
+	if (heading > TWOPI)
+		heading -= TWOPI;
+	pVehicle->SetHeading(heading);
+	return 0;
+}
+
+int8 CRunningScript::SetCharAnimSpeed()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CAnimBlendAssociation* pAssoc = RpAnimBlendClumpGetFirstAssociation(pPed->GetClump());
+	if (pAssoc)
+		pAssoc->speed = *(float*)&ScriptParams[1];
+	return 0;
+}
+
+int8 CRunningScript::PrintHelp()
+{
+	if (IsHelpTextSkippedWithMouse(m_nIp)) {
+		m_nIp += KEY_LENGTH_IN_SCRIPT;
+		return 0;
+	}
+	wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	CHud::SetHelpMessage(text, false);
+	return 0;
+}
+
+int8 CRunningScript::IsPointObscuredByAMissionEntity()
+{
+	CollectParameters(&m_nIp, 6);
+	float infX = *(float*)&ScriptParams[0] - *(float*)&ScriptParams[3];
+	float supX = *(float*)&ScriptParams[0] + *(float*)&ScriptParams[3];
+	float infY = *(float*)&ScriptParams[1] - *(float*)&ScriptParams[4];
+	float supY = *(float*)&ScriptParams[1] + *(float*)&ScriptParams[4];
+	float infZ = *(float*)&ScriptParams[2] - *(float*)&ScriptParams[5];
+	float supZ = *(float*)&ScriptParams[2] + *(float*)&ScriptParams[5];
+	SwapIfReversed(infX, supX);
+	SwapIfReversed(infY, supY);
+	SwapIfReversed(infZ, supZ);
+	int16 total;
+	CWorld::FindMissionEntitiesIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil, true, true, true);
+	UpdateCompareFlag(total > 0);
+	return 0;
+}
+
+int8 CRunningScript::RemoveTextureDictionary()
+{
+	for (int i = 0; i < ARRAY_SIZE(CTheScripts::ScriptSprites); i++)
+		CTheScripts::ScriptSprites[i].Delete();
+	CTxdStore::RemoveTxd(CTxdStore::FindTxdSlot("script"));
+	return 0;
+}
+
+int8 CRunningScript::GrabCatalinaHeli()
+{
+	CHeli* pHeli = CHeli::FindPointerToCatalinasHeli();
+	ScriptParams[0] = pHeli ? CPools::GetVehiclePool()->GetIndex(pHeli) : -1;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
+int8 CRunningScript::DrawSprite()
+{
+	CollectParameters(&m_nIp, 9);
+	CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].m_bIsUsed = true;
+	CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].m_nTextureId = ScriptParams[0] - 1;
+	CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].m_sRect = CRect(
+		*(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[1] + *(float*)&ScriptParams[3], *(float*)&ScriptParams[2] + *(float*)&ScriptParams[4]);
+	CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].m_sColor = CRGBA(ScriptParams[5], ScriptParams[6], ScriptParams[7], ScriptParams[8]);
+	CTheScripts::NumberOfIntroRectanglesThisFrame++;
+	return 0;
+}

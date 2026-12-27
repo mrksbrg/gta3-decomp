@@ -172,16 +172,80 @@ HasChannelFinished(bool8 flag, uint8 j)
 }
 #endif
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+UpdateEmittingVolume(cAudioManager *manager, tSound &sample, uint8 j)
+{
+	if (sample.m_nEmittingVolume != manager->m_asActiveSamples[j].m_nEmittingVolume) {
+		uint8 vol = Clamp2((int8)sample.m_nEmittingVolume, (int8)manager->m_asActiveSamples[j].m_nEmittingVolume, 10);
+		SampleManager.SetChannelEmittingVolume(j, manager->m_bDoubleVolume ? 2 * Min(63, vol) : vol);
+		manager->m_asActiveSamples[j].m_nEmittingVolume = vol;
+	}
+}
+#endif
+
+static bool
+CountFramesToPlay(cAudioManager *manager, tSound &sample)
+{
+	uint32 samplesPerFrame = sample.m_nFrequency / manager->m_nTimeSpent;
+	uint32 samplesToPlay = sample.m_nLoopCount * SampleManager.GetSampleLength(sample.m_nSampleIndex);
+	if (samplesPerFrame == 0)
+		return false;
+	sample.m_nFramesToPlay = samplesToPlay / samplesPerFrame + 1;
+	return true;
+}
+
+static void
+ApplyDopplerEffect(cAudioManager *manager, tSound &sample, uint8 j)
+{
+	float position2;
+	float position1;
+
+	position2 = sample.m_fDistance;
+	position1 = manager->m_asActiveSamples[j].m_fDistance;
+	manager->m_asActiveSamples[j].m_fDistance = sample.m_fDistance;
+	sample.m_nFrequency = manager->ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
+}
+
+static void
+FindPositionOfNewSample(cAudioManager *manager, uint8 j, CVector &position)
+{
+	if (!manager->m_asActiveSamples[j].m_bIs2D) {
+		manager->TranslateEntity(&manager->m_asActiveSamples[j].m_vecPos, &position);
+#ifndef EXTERNAL_3D_SOUND
+		manager->m_asActiveSamples[j].m_nPan = manager->ComputePan(manager->m_asActiveSamples[j].m_MaxDistance, &position);
+#endif
+	}
+}
+
+static bool
+HasNoFramesToPlay(cAudioManager *manager, tSound &sample)
+{
+	return sample.m_nLoopCount > 0 && !CountFramesToPlay(manager, sample);
+}
+
+static void
+MarkAsStarted(tSound &sample, tSound &activeSample)
+{
+	activeSample.m_bIsBeingPlayed = TRUE;
+	sample.m_bIsBeingPlayed = TRUE;
+	sample.m_nVolumeChange = -1;
+}
+
+static void
+StartChannelOfSample(tSound &activeSample, uint8 j, const CVector &position)
+{
+	SetLoopCountAndReverb(j, activeSample);
+#ifdef EXTERNAL_3D_SOUND
+	SetStartPosition(activeSample, j, position);
+#endif
+	SampleManager.StartChannel(j);
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
 	bool8 flag;
-	float position2;
-	float position1;
-
-	uint32 samplesPerFrame;
-	uint32 samplesToPlay;
-
 	uint8 vol;
 	uint8 emittingVol;
 	CVector position;
@@ -236,10 +300,7 @@ cAudioManager::ProcessActiveQueues()
 						SampleManager.SetChannelVolume(j, emittingVol);
 #endif
 					} else {
-						position2 = sample.m_fDistance;
-						position1 = m_asActiveSamples[j].m_fDistance;
-						m_asActiveSamples[j].m_fDistance = sample.m_fDistance;
-						sample.m_nFrequency = ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
+						ApplyDopplerEffect(this, sample, j);
 						if (sample.m_nFrequency != m_asActiveSamples[j].m_nFrequency) {
 							uint32 freq = Clamp2((int32)sample.m_nFrequency, (int32)m_asActiveSamples[j].m_nFrequency, 6000);
 							m_asActiveSamples[j].m_nFrequency = freq;
@@ -251,11 +312,7 @@ cAudioManager::ProcessActiveQueues()
 						}
 
 #ifdef EXTERNAL_3D_SOUND
-						if (sample.m_nEmittingVolume != m_asActiveSamples[j].m_nEmittingVolume) {
-							vol = Clamp2((int8)sample.m_nEmittingVolume, (int8)m_asActiveSamples[j].m_nEmittingVolume, 10);
-							SampleManager.SetChannelEmittingVolume(j, m_bDoubleVolume ? 2 * Min(63, vol) : vol);
-							m_asActiveSamples[j].m_nEmittingVolume = vol;
-						}
+						UpdateEmittingVolume(this, sample, j);
 						PlaceChannel(this, j, sample, position);
 #else
 						if (sample.m_nVolume != m_asActiveSamples[j].m_nVolume) {
@@ -289,20 +346,10 @@ cAudioManager::ProcessActiveQueues()
 			{
 				for (uint8 j = 0; j < m_nActiveSamples; j++) {
 					if (!m_asActiveSamples[j].m_bIsBeingPlayed) {
-						if (sample.m_nLoopCount > 0) {
-							samplesPerFrame = sample.m_nFrequency / m_nTimeSpent;
-							samplesToPlay = sample.m_nLoopCount * SampleManager.GetSampleLength(sample.m_nSampleIndex);
-							if (samplesPerFrame == 0)
-								continue;
-							sample.m_nFramesToPlay = samplesToPlay / samplesPerFrame + 1;
-						}
+						if (HasNoFramesToPlay(this, sample))
+							continue;
 						memcpy(&m_asActiveSamples[j], &sample, sizeof(tSound));
-						if (!m_asActiveSamples[j].m_bIs2D) {
-							TranslateEntity(&m_asActiveSamples[j].m_vecPos, &position);
-#ifndef EXTERNAL_3D_SOUND
-							m_asActiveSamples[j].m_nPan = ComputePan(m_asActiveSamples[j].m_MaxDistance, &position);
-#endif
-						}
+						FindPositionOfNewSample(this, j, position);
 						emittingVol = m_bDoubleVolume ? 2 * Min(63, m_asActiveSamples[j].WORKING_VOLUME_FIELD) : m_asActiveSamples[j].WORKING_VOLUME_FIELD;
 #ifdef GTA_PS2
 						{
@@ -324,15 +371,9 @@ cAudioManager::ProcessActiveQueues()
 #ifndef GTA_PS2
 							SampleManager.SetChannelLoopPoints(j, m_asActiveSamples[j].m_nLoopStart, m_asActiveSamples[j].m_nLoopEnd);
 #endif
-							SetLoopCountAndReverb(j, m_asActiveSamples[j]);
-#ifdef EXTERNAL_3D_SOUND
-							SetStartPosition(m_asActiveSamples[j], j, position);
-#endif
-							SampleManager.StartChannel(j);
+							StartChannelOfSample(m_asActiveSamples[j], j, position);
 						}
-						m_asActiveSamples[j].m_bIsBeingPlayed = TRUE;
-						sample.m_bIsBeingPlayed = TRUE;
-						sample.m_nVolumeChange = -1;
+						MarkAsStarted(sample, m_asActiveSamples[j]);
 						break;
 					}
 				}

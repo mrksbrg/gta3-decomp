@@ -357,6 +357,76 @@ SwitchModelOrUpdateWorld(int &modelId, int nextModelId)
 	UpdateWorld();
 }
 
+static void
+CreateTarget(CBaseModelInfo *modelInfo, int modelId)
+{
+	if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
+
+		CVehicleModelInfo* veh = (CVehicleModelInfo*)modelInfo;
+		if (veh->m_vehicleType == VEHICLE_TYPE_CAR) {
+			CAnimViewer::pTarget = new CAutomobile(modelId, RANDOM_VEHICLE);
+		} else if (veh->m_vehicleType == VEHICLE_TYPE_BOAT) {
+			CAnimViewer::pTarget = new CBoat(modelId, RANDOM_VEHICLE);
+		} else {
+			CAnimViewer::pTarget = new CObject(modelId, true);
+			SetDefaultColModel(modelInfo);
+		}
+		CAnimViewer::pTarget->SetStatus(STATUS_ABANDONED);
+	} else if (modelInfo->GetModelType() == MITYPE_PED) {
+		CAnimViewer::pTarget = new CPed(PEDTYPE_CIVMALE);
+		CAnimViewer::pTarget->SetModelIndex(modelId);
+	} else {
+		CAnimViewer::pTarget = new CObject(modelId, true);
+		PrepareObject(modelInfo);
+	}
+	CAnimViewer::pTarget->SetPosition(0.0f, 0.0f, 0.0f);
+	CWorld::Add(CAnimViewer::pTarget);
+	TheCamera.TakeControl(CAnimViewer::pTarget, CCam::MODE_MODELVIEW, JUMP_CUT, CAMCONTROL_SCRIPT);
+}
+
+static void
+AnimateTargetPedCol(void)
+{
+#ifdef PED_SKIN
+	if(IsClumpSkinned(CAnimViewer::pTarget->GetClump()))
+		((CPedModelInfo *)CModelInfo::GetModelInfo(CAnimViewer::pTarget->GetModelIndex()))->AnimatePedColModelSkinned(CAnimViewer::pTarget->GetClump());
+	else
+#endif
+		CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(CAnimViewer::pTarget->GetModelIndex()))->GetHitColModel(),
+		                                  RpClumpGetFrame(CAnimViewer::pTarget->GetClump()));
+	AsciiToUnicode("Ped Col model will be animated as long as you hold the button", gUString);
+	CMessages::AddMessage(gUString, 100, 0);
+}
+
+static void
+SetUpAnimGroup(CBaseModelInfo *modelInfo, int animId, AssocGroupId &animGroup, bool &reloadIFP)
+{
+	if (modelInfo->GetModelType() == MITYPE_PED) {
+		int animGroup = ((CPedModelInfo*)modelInfo)->m_animGroup;
+
+		if (animId > ANIM_STD_IDLE)
+			animGroup = ASSOCGRP_STD;
+
+		ReloadAnimations(reloadIFP);
+	} else {
+		animGroup = ASSOCGRP_STD;
+	}
+}
+
+static void
+ChooseLaterAnim(int &animId)
+{
+	animId = (animId == (ANIM_STD_NUM - 1) ? 0 : animId + 1);
+}
+
+static void
+CreateTargetOnce(CBaseModelInfo *modelInfo, int modelId)
+{
+	if (!CAnimViewer::pTarget) {
+		CreateTarget(modelInfo, modelId);
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -368,16 +438,7 @@ CAnimViewer::Update(void)
 	int nextModelId = modelId;
 	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(modelId);
 
-	if (modelInfo->GetModelType() == MITYPE_PED) {
-		int animGroup = ((CPedModelInfo*)modelInfo)->m_animGroup;
-
-		if (animId > ANIM_STD_IDLE)
-			animGroup = ASSOCGRP_STD;
-
-		ReloadAnimations(reloadIFP);
-	} else {
-		animGroup = ASSOCGRP_STD;
-	}
+	SetUpAnimGroup(modelInfo, animId, animGroup, reloadIFP);
 	CPad::UpdatePads();
 	CPad* pad = CPad::GetPad(0);
 #ifdef DEBUGMENU
@@ -388,31 +449,7 @@ CAnimViewer::Update(void)
 	CStreaming::RequestModel(modelId, 0);
 	if (CStreaming::HasModelLoaded(modelId)) {
 
-		if (!pTarget) {
-
-			if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
-
-				CVehicleModelInfo* veh = (CVehicleModelInfo*)modelInfo;
-				if (veh->m_vehicleType == VEHICLE_TYPE_CAR) {
-					pTarget = new CAutomobile(modelId, RANDOM_VEHICLE);
-				} else if (veh->m_vehicleType == VEHICLE_TYPE_BOAT) {
-					pTarget = new CBoat(modelId, RANDOM_VEHICLE);
-				} else {
-					pTarget = new CObject(modelId, true);
-					SetDefaultColModel(modelInfo);
-				}
-				pTarget->SetStatus(STATUS_ABANDONED);
-			} else if (modelInfo->GetModelType() == MITYPE_PED) {
-				pTarget = new CPed(PEDTYPE_CIVMALE);
-				pTarget->SetModelIndex(modelId);
-			} else {
-				pTarget = new CObject(modelId, true);
-				PrepareObject(modelInfo);
-			}
-			pTarget->SetPosition(0.0f, 0.0f, 0.0f);
-			CWorld::Add(pTarget);
-			TheCamera.TakeControl(pTarget, CCam::MODE_MODELVIEW, JUMP_CUT, CAMCONTROL_SCRIPT);
-		}
+		CreateTargetOnce(modelInfo, modelId);
 		StopTarget();
 #ifdef FIX_BUGS
 		// so we don't end up in the water
@@ -446,7 +483,7 @@ CAnimViewer::Update(void)
 				ShowMessage(gString);
 
 			} else if (pad->GetDPadDownJustDown()) {
-				animId = (animId == (ANIM_STD_NUM - 1) ? 0 : animId + 1);
+				ChooseLaterAnim(animId);
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
 
 				sprintf(gString, "Current anim: %d", animId);
@@ -459,15 +496,7 @@ CAnimViewer::Update(void)
 				ShowMessage("Switched to vehicles");
 				// Originally it was GetPad(1)->LeftShoulder2
 			} else if (pad->NewState.Triangle) {
-#ifdef PED_SKIN
-				if(IsClumpSkinned(pTarget->GetClump()))
-					((CPedModelInfo *)CModelInfo::GetModelInfo(pTarget->GetModelIndex()))->AnimatePedColModelSkinned(pTarget->GetClump());
-				else
-#endif
-					CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(pTarget->GetModelIndex()))->GetHitColModel(),
-					                                  RpClumpGetFrame(pTarget->GetClump()));
-				AsciiToUnicode("Ped Col model will be animated as long as you hold the button", gUString);
-				CMessages::AddMessage(gUString, 100, 0);
+				AnimateTargetPedCol();
 			}
 		} else if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
 

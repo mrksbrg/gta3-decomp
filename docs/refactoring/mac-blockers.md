@@ -1,0 +1,35 @@
+# What stops the lowest files of lane mac
+
+Written 2026-12-27, last changed at 06:10, largest gain first. "Never run" counts code lines that no known run executes (`covregions-newer.json.gz`).
+The gains are scores of drafts that compile on the Mac; where nothing was drafted, it says so.
+
+| File | Now | What stops it | What would open it | Gain |
+|---|---|---|---|---|
+| `Garages.cpp` | 2.97 | `CGarage::Update` draws random numbers, so on a Mac `step.py` refuses every step in it (tried 2026-12-27, series mac-169). Lane lap2 has the file since 2026-12-27 04:51 | Lane lap2 makes the series on Windows | drafted: 2.97 to 5.54, new file 3.73. With all nine garage types about 6.7 |
+| `Script6.cpp` | 4.26 | Further helpers lower the file, so whole cases have to move to a new file. A PS2 `#if` begins in `ProcessCommands1000To1099` and ends in `ProcessCommands1100To1199`, so `step.py` takes no case of either function as a whole one: "an #if without its #endif", "an #endif without its #if" (tried 2026-12-27, series mac-191 and mac-194). The same `#if` stops a split between the two functions | The check of whole cases looks only at the `#if` lines inside the case and the ones around it, not at the whole function. Never run: 22 of 473 lines in commands 1000 to 1099, 73 of 415 in 1100 to 1199 | estimated: 4.26 to 5.43, new file 7.41 |
+| `Script5Locate.cpp` | 4.45 | `Z` and `dZ` are not set in the 2D commands but would be passed on, so only identical code counts. 59 of 479 lines are never run | `identical.py` on Windows for the draft that shares the area test (campaign/mac-try-293) | drafted at 4.09 to 4.83, before later steps brought the file to 4.45 |
+| `CameraControl.cpp` | 5.30 | Split on 2026-12-27 by the new rule (9e5718a10, 4.42 to 5.30, new file 9.53). `CCamera::CamControl` stays one function of about 500 lines, and further helpers lower the file. 112 of its 507 lines are never run | Nothing until the split has passed. Runs with: a garage with a second door, stairs, the fixed syphon and special modes, the cinema camera, standard controls, a tunnel in a large vehicle | - |
+| `CarUpdate.cpp` | 4.96 | One case moved to `CarUpdateCheat.cpp` (a975b36af). The split of the helpers of `ProcessControl` by the new rule waits until that split has passed. 130 of 466 lines are never run | The replay of a975b36af. Runs with: hydraulics of the Yardie car, an ignition bomb, burst tyres, the ice-cream van's tune, the RC car, the flying cheat, the eastern edge of the map | about 5.4 |
+| `Script5Collective.cpp` | 4.47 | The whole file stands in `#ifdef GTA_SCRIPT_COLLECTIVE`, which `GTA_PC_11` leaves off, so no run can reach it. Windows found 4867b6089, 809c28c35, fa1c81c06, 224c6c7e8, 30968c086 and f1a3d49df of campaign/mac-try-294 identical, but on a Mac `step.py` still refuses them: "no kind of evidence" | The six commits made on Windows, or a way to tell `step.py` on a Mac what Windows compared | 4.47 to 4.99 |
+
+## Tools
+
+- **`identical.py` on a Mac.** `Compiler` reads the compiler and its flags from the Visual Studio build log
+  (`re3.tlog/CL.command.1.tlog`), preprocesses with `cl.exe` and compares COFF object files. For `glfw.cpp`, `crossplatform.cpp`,
+  `custompipes_gl.cpp` and `CdStream_posix.cpp` it would need: the commands of the Mac build instead, `clang -E` for the text, a
+  comparison of Mach-O object files that leaves out addresses and debug data, and a check that a planted change is noticed. Until
+  then lane mac proves nothing there and leaves those files alone.
+- **Copied helpers and Recipe A.** `IsOutsideArea` has copies in `CarCtrlPeds.cpp`, `CarCtrlTraffic.cpp` and `CarCtrlWeave.cpp`.
+  `reach.py` wants all of them changed in one step. The draft for that is not through `step.py` yet; `argmap.py` may refuse "two functions of one name".
+
+## Argument lists that stay long (27 December)
+
+| File | Function | Why |
+| --- | --- | --- |
+| `ShadowsEntity.cpp` | `StoreCarLightShadow` | It writes to its color arguments, and Recipe A only lets a struct be read. |
+| `ShadowsStatic.cpp` | `StoreStaticShadow` | The same; it is also called in `Coronas.cpp`, which lane lap2 is changing. The helpers of the file alone gain nothing. |
+| `PointLights.cpp` | `AddLight` | Some callers draw random numbers, whose order only the Windows computer checks. |
+| `SpecialFX.cpp` | `CreateFoamAroundObject` | It draws random numbers. |
+| `screendroplets.cpp` | `NewDrop` | Its callers draw random numbers, and some leave out arguments with a default value. |
+| `Clouds.cpp` | `RenderMoon`, `RenderRainbowStripe` | Two arguments are `float &`, which a struct may not hold. |
+| `Sprite2d.cpp`, `EventList.cpp`, `ParticleAdd.cpp` | several | Functions of the same name with other arguments. |

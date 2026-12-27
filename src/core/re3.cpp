@@ -562,6 +562,46 @@ LoadInputAndSoundSettings(void)
 	ReadIniIfExists("Audio", "Radio", &FrontEndMenuManager.m_PrefsRadioStation);
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+LoadCustomFrontendOption(CMenuScreenCustom::CMenuEntry &option, bool migrate)
+{
+	// Migrate from old .ini to new .ini
+	// Old values can only be int8, new ones can contain float if it is slider
+	if (migrate && ReadIniIfExists("FrontendOptions", option.m_CFO->save, (int8*)option.m_CFO->value))
+		cfg["FrontendOptions"].remove(option.m_CFO->save);
+	else if (option.m_Action == MENUACTION_CFO_SLIDER)
+		ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (float*)option.m_CFO->value);
+	else
+		ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (int8*)option.m_CFO->value);
+
+	if (option.m_Action == MENUACTION_CFO_SELECT) {
+		option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value;
+	}
+}
+#endif
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+LoadCustomFrontendOptions(void)
+{
+	bool migrate = cfg.get("FrontendOptions").size() != 0;
+	for (int i = 0; i < MENUPAGES; i++) {
+		for (int j = 0; j < NUM_MENUROWS; j++) {
+			CMenuScreenCustom::CMenuEntry &option = aScreens[i].m_aEntries[j];
+			if (option.m_Action == MENUACTION_NOTHING)
+				break;
+				
+			// CFO check
+			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
+				continue;
+
+			LoadCustomFrontendOption(option, migrate);
+		}
+	}
+}
+#endif
+
 bool LoadINISettings()
 {
 	if (!ini.read(cfg))
@@ -614,31 +654,7 @@ bool LoadINISettings()
 #endif
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
-	bool migrate = cfg.get("FrontendOptions").size() != 0;
-	for (int i = 0; i < MENUPAGES; i++) {
-		for (int j = 0; j < NUM_MENUROWS; j++) {
-			CMenuScreenCustom::CMenuEntry &option = aScreens[i].m_aEntries[j];
-			if (option.m_Action == MENUACTION_NOTHING)
-				break;
-				
-			// CFO check
-			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
-				continue;
-
-			// Migrate from old .ini to new .ini
-			// Old values can only be int8, new ones can contain float if it is slider
-			if (migrate && ReadIniIfExists("FrontendOptions", option.m_CFO->save, (int8*)option.m_CFO->value))
-				cfg["FrontendOptions"].remove(option.m_CFO->save);
-			else if (option.m_Action == MENUACTION_CFO_SLIDER)
-				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (float*)option.m_CFO->value);
-			else
-				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (int8*)option.m_CFO->value);
-
-			if (option.m_Action == MENUACTION_CFO_SELECT) {
-				option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value;
-			}
-		}
-	}
+	LoadCustomFrontendOptions();
 #endif
 
 	// Fetched in above block, but needs evaluation
@@ -648,6 +664,39 @@ bool LoadINISettings()
 #endif
 
 	return true;
+}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+SaveCustomFrontendOptions(void)
+{
+	for (int i = 0; i < MENUPAGES; i++) {
+		for (int j = 0; j < NUM_MENUROWS; j++) {
+			CMenuScreenCustom::CMenuEntry &option = aScreens[i].m_aEntries[j];
+			if (option.m_Action == MENUACTION_NOTHING)
+				break;
+				
+			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
+				continue;
+			if (option.m_Action == MENUACTION_CFO_SLIDER)
+				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(float*)option.m_CFO->value);
+			else
+				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(int8*)option.m_CFO->value);
+		}
+	}
+}
+#endif
+
+static void
+SaveScreenSettings(void)
+{
+	StoreIni("Display", "Brightness", FrontEndMenuManager.m_PrefsBrightness);
+	StoreIni("Display", "DrawDistance", FrontEndMenuManager.m_PrefsLOD);
+	StoreIni("Display", "Subtitles", FrontEndMenuManager.m_PrefsShowSubtitles);
+	StoreIni("Graphics", "AspectRatio", FrontEndMenuManager.m_PrefsUseWideScreen);
+	StoreIni("Graphics", "VSync", FrontEndMenuManager.m_PrefsVsyncDisp);
+	StoreIni("Graphics", "FrameLimiter", FrontEndMenuManager.m_PrefsFrameLimiter);
+	StoreIni("Graphics", "Trails", CMBlur::BlurOn);
 }
 
 void SaveINISettings()
@@ -679,13 +728,7 @@ void SaveINISettings()
 	StoreIni("Audio", "Provider", FrontEndMenuManager.m_nPrefsAudio3DProviderIndex);
 #endif
 	StoreIni("Audio", "DynamicAcoustics", FrontEndMenuManager.m_PrefsDMA);
-	StoreIni("Display", "Brightness", FrontEndMenuManager.m_PrefsBrightness);
-	StoreIni("Display", "DrawDistance", FrontEndMenuManager.m_PrefsLOD);
-	StoreIni("Display", "Subtitles", FrontEndMenuManager.m_PrefsShowSubtitles);
-	StoreIni("Graphics", "AspectRatio", FrontEndMenuManager.m_PrefsUseWideScreen);
-	StoreIni("Graphics", "VSync", FrontEndMenuManager.m_PrefsVsyncDisp);
-	StoreIni("Graphics", "FrameLimiter", FrontEndMenuManager.m_PrefsFrameLimiter);
-	StoreIni("Graphics", "Trails", CMBlur::BlurOn);
+	SaveScreenSettings();
 	StoreIni("General", "SkinFile", FrontEndMenuManager.m_PrefsSkinFile, 256);
 	StoreIni("Controller", "Method", FrontEndMenuManager.m_ControlMethod);
 	StoreIni("General", "Language", FrontEndMenuManager.m_PrefsLanguage);
@@ -720,20 +763,7 @@ void SaveINISettings()
 	StoreIni("General", "NoMovies", gbNoMovies);
 #endif
 #ifdef CUSTOM_FRONTEND_OPTIONS
-	for (int i = 0; i < MENUPAGES; i++) {
-		for (int j = 0; j < NUM_MENUROWS; j++) {
-			CMenuScreenCustom::CMenuEntry &option = aScreens[i].m_aEntries[j];
-			if (option.m_Action == MENUACTION_NOTHING)
-				break;
-				
-			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
-				continue;
-			if (option.m_Action == MENUACTION_CFO_SLIDER)
-				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(float*)option.m_CFO->value);
-			else
-				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(int8*)option.m_CFO->value);
-		}
-	}
+	SaveCustomFrontendOptions();
 #endif
 
 	ini.write(cfg);

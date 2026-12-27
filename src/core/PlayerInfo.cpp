@@ -216,9 +216,9 @@ FindClosestCar(CPlayerInfo *info, float &lastCloseness, CVehicle *&carBelow)
 		for (int curX = minXSector; curX <= maxXSector; curX++) {
 			CSector *sector = CWorld::GetSector(curX, curY);
 			info->FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES], info->m_pPed,
-				minX, minY, maxX, maxY, &lastCloseness, &carBelow);
+				{ minX, minY, maxX, maxY }, { &lastCloseness, &carBelow });
 			info->FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], info->m_pPed,
-				minX, minY, maxX, maxY, &lastCloseness, &carBelow);
+				{ minX, minY, maxX, maxY }, { &lastCloseness, &carBelow });
 		}
 	}
 }
@@ -408,6 +408,41 @@ EnterVehicle(CPlayerInfo *info)
 	EnterClosestCar(info, carBelow, lastCloseness, weAreOnBoat);
 }
 
+static void
+GetOutOfVehicle(CPlayerInfo *info, CVehicle *veh)
+{
+	if (!veh->IsBoat() || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
+
+		// This condition will always return true, else block was probably WIP Miami code.
+		if (veh->m_vehType != VEHICLE_TYPE_BIKE || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
+			LeaveCar(info->m_pPed, veh);
+		} else {
+			CVector sth = GetOutBesideCar(info, veh);
+			CAnimManager::BlendAnimation(info->m_pPed->GetClump(), info->m_pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
+			CAnimManager::BlendAnimation(info->m_pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_FALL_LAND, 100.0f);
+			info->m_pPed->SetPosition(sth);
+			info->m_pPed->SetMoveState(PEDMOVE_STILL);
+			info->m_pPed->m_vecMoveSpeed = veh->m_vecMoveSpeed;
+		}
+	} else {
+		// The code in here was under CPed::SetExitBoat in VC, did the same for here.
+		info->m_pPed->SetExitBoat(veh);
+		info->m_pPed->bTryingToReachDryLand = true;
+	}
+}
+
+static void
+LeaveVehicle(CPlayerInfo *info)
+{
+	if (!info->m_pRemoteVehicle) {
+		CEntity *surfaceBelowVeh = info->m_pPed->m_pMyVehicle->m_pCurGroundEntity;
+		if (IsSurfaceSteady(surfaceBelowVeh)) {
+			CVehicle *veh = info->m_pPed->m_pMyVehicle;
+			GetOutOfVehicle(info, veh);
+		}
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -428,30 +463,7 @@ CPlayerInfo::Process(void)
 
 	if (CanEnterOrExitVehicle(this, enterOrExitVeh)) {
 		if (m_pPed->bInVehicle) {
-			if (!m_pRemoteVehicle) {
-				CEntity *surfaceBelowVeh = m_pPed->m_pMyVehicle->m_pCurGroundEntity;
-				if (IsSurfaceSteady(surfaceBelowVeh)) {
-					CVehicle *veh = m_pPed->m_pMyVehicle;
-					if (!veh->IsBoat() || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
-
-						// This condition will always return true, else block was probably WIP Miami code.
-						if (veh->m_vehType != VEHICLE_TYPE_BIKE || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
-							LeaveCar(m_pPed, veh);
-						} else {
-							CVector sth = GetOutBesideCar(this, veh);
-							CAnimManager::BlendAnimation(m_pPed->GetClump(), m_pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
-							CAnimManager::BlendAnimation(m_pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_FALL_LAND, 100.0f);
-							m_pPed->SetPosition(sth);
-							m_pPed->SetMoveState(PEDMOVE_STILL);
-							m_pPed->m_vecMoveSpeed = veh->m_vecMoveSpeed;
-						}
-					} else {
-						// The code in here was under CPed::SetExitBoat in VC, did the same for here.
-						m_pPed->SetExitBoat(veh);
-						m_pPed->bTryingToReachDryLand = true;
-					}
-				}
-			}
+			LeaveVehicle(this);
 		} else {
 			// Enter vehicle
 			EnterVehicle(this);
@@ -533,7 +545,7 @@ IsUnusableCar(CVehicle *car)
 }
 
 void
-CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, float unk2, float unk3, float unk4, float* lastCloseness, CVehicle** closestCarOutput)
+CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, const CCarSearchArea &area, const CClosestCar &closest)
 {
 	for (CPtrNode* node = carList.first; node; node = node->next) {
 		CVehicle *car = (CVehicle*)node->item;
@@ -551,14 +563,14 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 			continue;
 		float dist = (ped->GetPosition() - carCentre).Magnitude2D();
 		if (IsCarInReach(car, dist)) {
-			EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
+			EvaluateCarPosition(car, ped, dist, { closest.lastCloseness, closest.closestCarOutput });
 		}
 	}
 }
 
 // lastCloseness is passed to other calls of this function
 void
-CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, float carBoundCentrePedDist, float *lastCloseness, CVehicle **closestCarOutput)
+CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, float carBoundCentrePedDist, const CClosestCar &closest)
 {
 	// This dist used for determining the angle to face
 	CVector2D dist(carToTest->GetPosition() - player->GetPosition());
@@ -574,9 +586,9 @@ CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, float carBoun
 	// This dist used for evaluating cars' distances, weird...
 	// Accounts inverted needed turn (or needed turn in long way) and car dist.
 	float closeness = (1.0f - Abs(neededTurn) / TWOPI) * (10.0f - carBoundCentrePedDist);
-	if (closeness > *lastCloseness) {
-		*lastCloseness = closeness;
-		*closestCarOutput = (CVehicle*)carToTest;
+	if (closeness > *closest.lastCloseness) {
+		*closest.lastCloseness = closeness;
+		*closest.closestCarOutput = (CVehicle*)carToTest;
 	}
 }
 
@@ -813,7 +825,7 @@ CPlayerInfo::AwardMoneyForExplosion(CVehicle *wreckedCar)
 	// This line is a leftover from PS2, I don't know what it was meant to be.
 	// CVector sth(TheCamera.GetPosition() * 4.0f);
 
-	CMoneyMessages::RegisterOne(wreckedCar->GetPosition() + CVector(0.0f, 0.0f, 2.0f), gString, 0, 255, 0, 2.0f, 0.5f);
+	CMoneyMessages::RegisterOne(wreckedCar->GetPosition() + CVector(0.0f, 0.0f, 2.0f), gString, { 0, 255, 0, 2.0f, 0.5f });
 #endif
 	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += award;
 

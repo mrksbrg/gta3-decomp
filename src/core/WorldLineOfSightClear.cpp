@@ -23,21 +23,27 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+struct CSectorColumn
+{
+	int x;
+	int y1;
+	int y2;
+};
+
 static bool
-IsColumnClear(int x, int y1, int y2, const CColLine &line, bool checkBuildings, bool checkVehicles, bool checkPeds,
-              bool checkObjects, bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
+IsColumnClear(const CSectorColumn &column, const CColLine &line, const CSightChecks &checks)
 {
 	int y;
 
-	if(y1 < y2) {
-		for(y = y1; y <= y2; y++)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), line, checkBuildings, checkVehicles, checkPeds,
-			                                        checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects))
+	if(column.y1 < column.y2) {
+		for(y = column.y1; y <= column.y2; y++)
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(column.x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
+			                                        checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects))
 				return false;
 	} else {
-		for(y = y1; y >= y2; y--)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), line, checkBuildings, checkVehicles, checkPeds,
-			                                        checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects))
+		for(y = column.y1; y >= column.y2; y--)
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(column.x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
+			                                        checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects))
 				return false;
 	}
 	return true;
@@ -68,7 +74,7 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 		return GetIsLineOfSightSectorClear(*GetSector(xstart, ystart), LOSARGS);
 	} else if(xstart == xend) {
 		// Only step in y
-		if(!IsColumnClear(xstart, ystart, yend, LOSARGS))
+		if(!IsColumnClear({ xstart, ystart, yend }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 			return false;
 	} else if(ystart == yend) {
 		// Only step in x
@@ -86,13 +92,13 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 
 			y1 = ystart;
 			y2 = GetSectorIndexY((GetWorldX(xstart + 1) - point1.x) * m + point1.y);
-			if(!IsColumnClear(xstart, y1, y2, LOSARGS))
+			if(!IsColumnClear({ xstart, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 				return false;
 
 			for(x = xstart + 1; x < xend; x++) {
 				y1 = y2;
 				y2 = GetSectorIndexY((GetWorldX(x + 1) - point1.x) * m + point1.y);
-				if(!IsColumnClear(x, y1, y2, LOSARGS))
+				if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 					return false;
 			}
 		} else {
@@ -101,20 +107,20 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 
 			y1 = ystart;
 			y2 = GetSectorIndexY((GetWorldX(xstart) - point1.x) * m + point1.y);
-			if(!IsColumnClear(xstart, y1, y2, LOSARGS))
+			if(!IsColumnClear({ xstart, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 				return false;
 
 			for(x = xstart - 1; x > xend; x--) {
 				y1 = y2;
 				y2 = GetSectorIndexY((GetWorldX(x) - point1.x) * m + point1.y);
-				if(!IsColumnClear(x, y1, y2, LOSARGS))
+				if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 					return false;
 			}
 		}
 
 		y1 = y2;
 		y2 = yend;
-		if(!IsColumnClear(xend, y1, y2, LOSARGS))
+		if(!IsColumnClear({ xend, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 			return false;
 	}
 
@@ -123,88 +129,3 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 #undef LOSARGS
 }
 
-static bool
-AreDummiesClear(bool checkDummies, bool ignoreSeeThrough, const CColLine &line, CSector &sector)
-{
-	if(checkDummies) {
-		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES], line, ignoreSeeThrough))
-			return false;
-		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, ignoreSeeThrough))
-			return false;
-	}
-
-	return true;
-}
-
-bool
-CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, bool checkBuildings, bool checkVehicles,
-                                    bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough,
-                                    bool ignoreSomeObjects)
-{
-	if(checkBuildings) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS], line, ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line,
-		                                    ignoreSeeThrough))
-			return false;
-	}
-
-	if(checkVehicles) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES], line, ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line,
-		                                    ignoreSeeThrough))
-			return false;
-	}
-
-	if(checkPeds) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS], line, ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, ignoreSeeThrough))
-			return false;
-	}
-
-	if(checkObjects) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS], line, ignoreSeeThrough,
-		                                    ignoreSomeObjects))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, ignoreSeeThrough,
-		                                    ignoreSomeObjects))
-			return false;
-	}
-
-	return AreDummiesClear(checkDummies, ignoreSeeThrough, line, sector);
-}
-
-static bool
-CanBlockLine(CEntity *e, bool ignoreSomeObjects)
-{
-	return e != CWorld::pIgnoreEntity && !(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
-}
-
-bool
-CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool ignoreSeeThrough,
-                                        bool ignoreSomeObjects)
-{
-	CPtrNode *node;
-	CEntity *e;
-	CColModel *colmodel;
-
-	for(node = list.first; node; node = node->next) {
-		e = (CEntity *)node->item;
-		if(e->m_scanCode == GetCurrentScanCode() || !e->bUsesCollision)
-			continue;
-
-		e->m_scanCode = GetCurrentScanCode();
-
-		if(!CanBlockLine(e, ignoreSomeObjects))
-			continue;
-
-		colmodel = CModelInfo::GetColModel(e->GetModelIndex());
-
-		if(CCollision::TestLineOfSight(line, e->GetMatrix(), *colmodel, ignoreSeeThrough))
-			return false;
-	}
-
-	return true;
-}

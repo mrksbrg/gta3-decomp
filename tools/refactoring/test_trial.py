@@ -1,0 +1,343 @@
+#!/usr/bin/env python
+"""Tests of the trial of four relaxed rules (trial.py), each with planted faults."""
+import contextlib
+import os
+import re
+import sys
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import everybranch  # noqa: E402
+import fromwindows  # noqa: E402
+import gate  # noqa: E402
+import guard  # noqa: E402
+import identical  # noqa: E402
+import machine  # noqa: E402
+import samewords  # noqa: E402
+import series  # noqa: E402
+import splits  # noqa: E402
+import trial  # noqa: E402
+import unproven  # noqa: E402
+import wrapped  # noqa: E402
+
+
+@contextlib.contextmanager
+def asks(*kinds):
+    trial.NOW.update(kinds)
+    try:
+        yield
+    finally:
+        trial.NOW.clear()
+
+
+class Switch(unittest.TestCase):
+    def about(self, message, when=trial.UNTIL - 5, after=""):
+        trial.about.cache_clear()
+        git = lambda *a: "%d\n%s" % (when, message) if a[0] == "log" else after  # noqa: E731
+        with mock.patch.object(guard, "git", git):
+            out = trial.about("c")
+        trial.about.cache_clear()
+        return out
+
+    def test_a_commit_takes_part(self):
+        self.assertEqual(self.about("x\n\nLane: mac\nTrial: return\n"), (("return",), ""))
+        self.assertEqual(self.about("x\n\nLane: mac\nTrial: declaration, left-out\n"), (("declaration", "left-out"), ""))
+        self.assertEqual(self.about("x\n\nLane: mac\n"), ((), ""))
+
+    def test_a_commit_that_does_not(self):
+        self.assertIn("only lane mac", self.about("x\n\nLane: win\nTrial: return\n")[1])
+        self.assertIn("no such rule", self.about("x\n\nLane: mac\nTrial: everything\n")[1])
+        self.assertIn("after the end", self.about("x\n\nLane: mac\nTrial: return\n", when=trial.UNTIL + 5)[1])
+        self.assertIn("does not come after", self.about("x\n\nLane: mac\nTrial: return\n", after=None)[1])
+
+    def test_it_ends_by_itself(self):
+        with mock.patch.object(machine, "LANE", "mac"):
+            self.assertEqual(trial.closed(trial.UNTIL - 5, 0), "")
+            self.assertIn("over since", trial.closed(trial.UNTIL + 5, 0))
+            self.assertIn("has its", trial.closed(trial.UNTIL - 5, trial.MOST))
+        with mock.patch.object(machine, "LANE", "lap2"):
+            self.assertIn("lane mac only", trial.closed(trial.UNTIL - 5, 0))
+
+    def test_nothing_is_allowed_unasked(self):
+        self.assertFalse(any(trial.allows(k) for k in trial.KINDS))
+        with asks("return"):
+            self.assertEqual([k for k in trial.KINDS if trial.allows(k)], ["return"])
+
+    def test_a_round_refuses_what_is_no_part(self):
+        with mock.patch.object(trial, "about", lambda c: (("return",), "only lane mac takes part")):
+            self.assertIn("no part of the trial", trial.of_commit("c"))
+            self.assertFalse(trial.allows("return", "c"))
+
+
+OLD = """void
+A::Run(int n)
+{
+	int k = 0;
+	if(n > 3){
+		if(k == n)
+			return;
+		Put(this, n);
+		if(m_b)
+			return;
+	}
+	Last();
+}
+"""
+NEW = """static bool
+Helper(A *a, int n, int k)
+{
+	if(n > 3){
+		if(k == n)
+			return true;
+		Put(a, n);
+		if(m_b)
+			return true;
+	}
+	return false;
+}
+
+void
+A::Run(int n)
+{
+	int k = 0;
+	if(Helper(this, n, k))
+		return;
+	Last();
+}
+"""
+
+
+class Returns(unittest.TestCase):
+    def why(self, old, new):
+        found = trial.moved_returns(old, new)
+        return found[0][1] if found else None
+
+    def test_a_block_that_moves(self):
+        self.assertEqual(self.why(OLD, NEW), "")
+        self.assertEqual(self.why(OLD.replace("return;", "return nil;"), NEW.replace("\t\treturn;", "\t\treturn nil;")), "")
+
+    def test_a_member_function_keeps_every_word(self):
+        new = NEW.replace("static bool\nHelper(A *a, ", "bool\nA::Helper(").replace("Put(a,", "Put(this,").replace("Helper(this, ", "Helper(")
+        self.assertEqual(self.why(OLD, new), "")
+
+    def test_planted_faults(self):
+        for a, b in (("return true;", "return false;"), ("return false;", "return true;"), ("if(Helper", "if(!Helper"), ("static bool", "static int"),
+                     ("k == n", "k != n"), ("n > 3", "n > 2"), ("Put(a, n);", "Put(a, k);"), ("Put(a, n);", ""), ("\t\t\treturn true;\n\t\tPut", "\t\t\t;\n\t\tPut"),
+                     ("Helper(this, n, k))\n\t\treturn;", "Helper(this, n, k))\n\t\treturn n;")):
+            self.assertIn(a, NEW)
+            self.assertTrue(self.why(OLD, NEW.replace(a, b, 1)), (a, b))
+
+    def test_different_values(self):
+        old = OLD.replace("return;", "return 1;", 1).replace("return;", "return 2;", 1)
+        self.assertIn("word by word", self.why(old, NEW.replace("\t\treturn;", "\t\treturn 1;")))
+
+    def test_a_call_that_forgets_the_return_is_no_such_step(self):
+        self.assertIsNone(self.why(OLD, NEW.replace("if(Helper(this, n, k))\n\t\treturn;", "Helper(this, n, k);")))
+
+    def test_two_calls(self):
+        self.assertIn("called 2 times", self.why(OLD, NEW.replace("\tLast();", "\tif(Helper(this, n, k))\n\t\treturn;\n\tLast();")))
+
+    def test_an_old_helper_or_a_plain_one(self):
+        self.assertEqual(trial.moved_returns(NEW, NEW), [])
+        self.assertEqual(trial.moved_returns(OLD, OLD + "static bool\nB(int n)\n{\n\treturn n > 3;\n}\n"), [])
+
+    def problem(self, new, logic=(), away=()):
+        import leftout
+        import logic as reader
+        with mock.patch.object(trial, "texts", lambda f, b, t: (OLD, new)), mock.patch.object(reader, "check", lambda *a: list(logic)), \
+                mock.patch.object(leftout, "of", lambda *a: list(away)), mock.patch.object(identical, "other_home", lambda f, t: None), \
+                mock.patch.object(samewords, "has_settings", lambda *a: False):
+            return trial.problem(["return"], ["src/a.cpp"], "b", "t", "E"), trial.problem(["return"], ["src/a.cpp"], "b", "t", "D")
+
+    def test_the_whole_rule(self):
+        self.assertEqual(self.problem(NEW)[0], "")
+        self.assertIn("not for Recipe D", self.problem(NEW)[1])
+        self.assertIn("does not find old and new the same", self.problem(NEW, logic=["line 4"])[0])
+        self.assertIn("leaves out", self.problem(NEW, away=["src/a.cpp A::Run"])[0])
+        self.assertIn("leave out --trial return", self.problem(OLD)[0])
+
+    def test_nobody_reads_instead_of_logic_py(self):
+        with open(unproven.__file__, encoding="utf-8") as f:
+            text = f.read()
+        self.assertRegex(text, r'if trial\.allows\(trial\.RETURN, tip\):\n\s+odd = trial\.returns_problem\(files, base, tip\).*\n\s+return \(\[odd\] if odd else \[\]\), "" if odd else why, \[\]\n')
+
+
+TABLES = """#include "common.h"
+
+const char Files[][6+1] = {
+	"one",
+	"two"
+};
+static int n;
+
+void
+First()
+{
+	n = Load(Files[0]);
+}
+
+void
+Second(const char *name)
+{
+	Show(Files[1], name);
+}
+
+void
+Third()
+{
+	n = 0;
+	Second("x");
+}
+"""
+
+
+class Splits(unittest.TestCase):
+    ONE = TABLES.replace("""void
+Second(const char *name)
+{
+	Show(Files[1], name);
+}
+""", "void Second(const char *name);\n")
+    TWO = """#include "common.h"
+
+const char Files[][6+1] = {
+	"one",
+	"two"
+};
+
+void
+Second(const char *name)
+{
+	Show(Files[1], name);
+}
+"""
+
+    def why(self, one=None, two=None):
+        with mock.patch.object(splits, "name_is_taken", lambda *a, **k: None):
+            return splits.split_problem("src/a.cpp", TABLES, one or self.ONE, {"src/b.cpp": two or self.TWO})
+
+    def test_only_in_the_trial(self):
+        self.assertTrue(self.why())
+        with asks("declaration"):
+            self.assertIsNone(self.why())
+            self.assertEqual(splits.DECLARED, ["Second"])
+
+    def test_planted_faults(self):
+        with asks("declaration"):
+            for a, b in (('"two"', '"too"'), ('\t"one",\n\t"two"', '\t"two",\n\t"one"'), ("6+1", "7+1"), ("const char Files", "char Files"), ("Files[1]", "Files[0]")):
+                self.assertTrue(self.why(two=self.TWO.replace(a, b, 1)), (a, b))
+            self.assertTrue(self.why(one=self.ONE.replace("const char *name);", "char *name);")))
+            self.assertTrue(self.why(two=self.TWO + "static int n;\n"))
+            self.assertTrue(self.why(one=self.ONE.replace("static int n;", "static int n = 1;")))
+
+    def test_two_new_lines(self):
+        with asks("declaration"), mock.patch.object(splits, "new_prototypes", lambda o, b, p, t: (p, ["A", "B"], None)):
+            self.assertIn("one new line", self.why())
+
+    def test_a_table_in_one_line(self):
+        self.assertEqual(trial.joined(TABLES).count("\n"), TABLES.count("\n"))
+        self.assertIn('Files[][6+1] = { "one", "two" };', trial.joined(TABLES))
+        self.assertEqual(trial.repeated(TABLES, [self.ONE, self.TWO]), ["Files"])
+        self.assertEqual(trial.repeated(TABLES, [TABLES]), [])
+
+
+LEFT = """void
+Run(int n)
+{
+#ifdef NOBODY_HAS_THIS
+	for(int i = 0; i < n; i++)
+		Put(i);
+#endif
+	Last();
+}
+"""
+MOVED = """#ifdef NOBODY_HAS_THIS
+static void
+PutAll(int n)
+{
+	for(int i = 0; i < n; i++)
+		Put(i);
+}
+#endif
+
+void
+Run(int n)
+{
+#ifdef NOBODY_HAS_THIS
+	PutAll(n);
+#endif
+	Last();
+}
+"""
+
+
+class LeftOut(unittest.TestCase):
+    def odd(self, new):
+        return everybranch.by_logic({"src/a.cpp": (LEFT, new)}, "HEAD", None) and samewords.outside({"src/a.cpp": (LEFT, new)}) + ["logic"]
+
+    def test_an_if_with_only_a_new_function_is_no_other_text(self):
+        self.assertEqual(samewords.outside({"src/a.cpp": (LEFT, MOVED)}), [])
+        self.assertTrue(samewords.outside({"src/a.cpp": (LEFT, MOVED.replace("static void\nPutAll", "static int count = 3;\nstatic void\nPutAll"))}))
+
+    def test_the_rule_asks_every_branch(self):
+        with mock.patch.object(everybranch, "check", lambda *a: (["other words"], "", [])):
+            self.assertEqual(trial.same_everywhere(["src/a.cpp"]), "other words")
+
+    def test_a_helper_that_nobody_compiles(self):
+        with mock.patch.object(trial, "allows", lambda k, t=None: t == "in"), mock.patch.object(trial, "files_of", lambda *a: ["src/a.cpp"]), \
+                mock.patch.object(guard, "git", lambda *a: "x\n\nRecipe: E\n"):
+            with mock.patch.object(trial, "same_everywhere", lambda *a: ""):
+                self.assertTrue(wrapped.excused("in"))
+                self.assertFalse(wrapped.excused("out"))
+            with mock.patch.object(trial, "same_everywhere", lambda *a: "another"):
+                self.assertFalse(wrapped.excused("in"))
+
+
+class Long(unittest.TestCase):
+    row = dict(id="mac-1", file="src/a.cpp", goal="smell x", start="c", start_score="5.0", target="9.0")
+
+    def test_how_many(self):
+        self.assertEqual(series.most(self.row, ""), 60)
+        self.assertEqual(series.most(self.row, "the trial is over"), 20)
+        self.assertEqual(series.most(dict(self.row, target=""), ""), 20)
+
+    def test_a_list_without_a_goal_score_stays_as_it_was(self):
+        import tempfile
+        plain = dict.fromkeys(series.FIELDS, "x")
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(series.machine, "REPO", d):
+            series.save([plain])
+            self.assertNotIn("target", open(os.path.join(d, series.log_path())).read())
+            series.save([plain, dict(plain, target="9.0")])
+            rows = series.load()
+            self.assertEqual([r["target"] for r in rows], ["", "9.0"])
+
+    def close(self, score, target):
+        row = dict.fromkeys(series.FIELDS, "")
+        row.update(self.row, target=target, result="open")
+        with mock.patch.object(series, "load", lambda: [row]), mock.patch.object(series, "save"), mock.patch.object(series, "commit"), \
+                mock.patch.object(series, "steps", lambda r: []), mock.patch.object(series, "headers", lambda r: set()), \
+                mock.patch.object(series, "split_step", lambda *a: None), mock.patch.object(guard, "git", lambda *a: ""), mock.patch("builtins.print"):
+            return series.do_close(score)["result"]
+
+    def test_a_series_that_misses_its_goal_is_undone(self):
+        self.assertEqual(self.close(8.9, "9.0"), "undone")
+        self.assertEqual(self.close(9.0, "9.0"), "kept")
+        self.assertEqual(self.close(8.9, ""), "kept")
+
+
+class Round(unittest.TestCase):
+    def test_the_gate_asks(self):
+        with open(gate.__file__, encoding="utf-8") as f:
+            self.assertTrue(re.search(r"each_alone\(trial\.of_commit", f.read()))
+        with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(identical, "message", lambda c: "x\n\nLane: win\nTrial: return\n"), \
+                mock.patch.object(trial, "of_commit", lambda c: "no part"), mock.patch.object(gate.unplayed, "refused", lambda *a: ""), \
+                mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch("builtins.print"):
+            self.assertEqual(gate.check_texts("mac", ["c" * 40]), [("c" * 40, "trial: no part")])
+
+    def test_the_list_for_the_mac(self):
+        self.assertIn("trial.allows(trial.LEFT_OUT", open(fromwindows.__file__, encoding="utf-8").read())
+
+
+if __name__ == "__main__":
+    unittest.main()

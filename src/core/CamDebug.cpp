@@ -25,202 +25,50 @@
 #include "Debug.h"
 #include "Camera.h"
 #include "DMAudio.h"
+#include "CamDebugHelpers.h"
 
-#ifdef IMPROVED_CAMERA
-
-#define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
-#define KEYDOWN(k) ControlsManager.GetIsKeyboardKeyDown((RsKeyCodes)k)
-#define CTRLJUSTDOWN(key) \
-	       ((KEYDOWN(rsLCTRL) || KEYDOWN(rsRCTRL)) && KEYJUSTDOWN((RsKeyCodes)key) || \
-	        (KEYJUSTDOWN(rsLCTRL) || KEYJUSTDOWN(rsRCTRL)) && KEYDOWN((RsKeyCodes)key))
-#define CTRLDOWN(key) ((KEYDOWN(rsLCTRL) || KEYDOWN(rsRCTRL)) && KEYDOWN((RsKeyCodes)key))
-
-
+#ifdef GTA_SCENE_EDIT
 static void
-TeleportPlayerTo(const CVector &Source)
+ChangeSpeedOfEditor(float &Speed)
 {
-	if(FindPlayerVehicle())
-		FindPlayerVehicle()->Teleport(Source);
-	else
-		CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
-}
-
-static void
-UpdateSpeed(float &Speed)
-{
-	if(CPad::GetPad(1)->GetSquare() || KEYDOWN('W'))
-		Speed += 0.1f;
-	else if(CPad::GetPad(1)->GetCross() || KEYDOWN('S'))
-		Speed -= 0.1f;
-	else
-		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
-}
-
-void
-CCam::Process_Debug(const CVector&, float, float, float)
-{
-	static float Speed = 0.0f;
-	static float PanSpeedX = 0.0f;
-	static float PanSpeedY = 0.0f;
-	CVector TargetCoors;
-
-	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
-	FOV = DefaultFOV;
-	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
-	if(CPad::GetPad(0)->GetLeftMouse()){
-		Alpha += DEGTORAD(CPad::GetPad(0)->GetMouseY()/2.0f);
-		Beta += DEGTORAD(CPad::GetPad(0)->GetMouseX()/2.0f);
-	}
-
-	TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
-	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
-	TargetCoors.z = Source.z + Sin(Alpha) * 3.0f;
-
-	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
-	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
-
-	UpdateSpeed(Speed);
-
-
-	if(KEYDOWN(rsRIGHT) || KEYDOWN('D'))
-		PanSpeedX += 0.1f;
-	else if(KEYDOWN(rsLEFT) || KEYDOWN('A'))
-		PanSpeedX -= 0.1f;
-	else
-		PanSpeedX = 0.0f;
-	if(PanSpeedX > 70.0f) PanSpeedX = 70.0f;
-	if(PanSpeedX < -70.0f) PanSpeedX = -70.0f;
-
-
-	if(KEYDOWN(rsUP))
-		PanSpeedY += 0.1f;
-	else if(KEYDOWN(rsDOWN))
-		PanSpeedY -= 0.1f;
-	else
-		PanSpeedY = 0.0f;
-	if(PanSpeedY > 70.0f) PanSpeedY = 70.0f;
-	if(PanSpeedY < -70.0f) PanSpeedY = -70.0f;
-
-
-	Front = TargetCoors - Source;
-	Front.Normalise();
-	Source = Source + Front*Speed;
-
-	Up = CVector{ 0.0f, 0.0f, 1.0f };
-	CVector Right = CrossProduct(Front, Up);
-	Up = CrossProduct(Right, Front);
-	Source = Source + Up*PanSpeedY + Right*PanSpeedX;
-
-	if(Source.z < -450.0f)
-		Source.z = -450.0f;
-
-	if(CPad::GetPad(1)->GetRightShoulder2JustDown() || KEYJUSTDOWN(rsENTER)){
-		TeleportPlayerTo(Source);
-	}
-
-	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
-	GetVectorsReadyForRW();
-
-#ifdef FIX_BUGS
-	CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_CAMERA);
-#else
-	CPad::GetPad(0)->DisablePlayerControls = PLAYERCONTROL_CAMERA;
-#endif
-
-	if(CPad::GetPad(1)->GetLeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)
-		CShadows::StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &Source,
-			12.0f, 0.0f, 0.0f, -12.0f,
-			128, 128, 128, 128, 1000.0f, false, 1.0f);
-
-	if(CHud::m_Wants_To_Draw_Hud){
-		char str[256];
-		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", Source.x, Source.y, Source.z);
-		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", Front.x, Front.y, Front.z);
-		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", Front.x + Source.x, Front.y + Source.y, Front.z + Source.z);
-	}
-}
-#else
-void
-CCam::Process_Debug(const CVector&, float, float, float)
-{
-	static float Speed = 0.0f;
-	CVector TargetCoors;
-
-	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
-	FOV = DefaultFOV;
-	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
-
-	TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
-	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
-	TargetCoors.z = Source.z + Sin(Alpha) * 3.0f;
-
-	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
-	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
-
-#ifdef GTA_PC_CONTROLS
 	if(CPad::GetPad(1)->GetSquare() || CPad::GetPad(1)->GetLeftMouse())
 		Speed += 0.1f;
 	else if(CPad::GetPad(1)->GetCross() || CPad::GetPad(1)->GetRightMouse())
 		Speed -= 0.1f;
-#else
-	if(CPad::GetPad(1)->GetSquare())
-		Speed += 0.1f;
-	else if(CPad::GetPad(1)->GetCross())
-		Speed -= 0.1f;
-#endif
 	else
 		Speed = 0.0f;
 	if(Speed > 70.0f) Speed = 70.0f;
 	if(Speed < -70.0f) Speed = -70.0f;
+}
+#endif
 
-	Front = TargetCoors - Source;
-	Front.Normalise();
-	Source = Source + Front*Speed;
-
-	if(Source.z < -450.0f)
-		Source.z = -450.0f;
-
+#ifdef GTA_SCENE_EDIT
+static void
+BringPlayerToEditorCam(CCam *cam)
+{
 	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
 		if(FindPlayerVehicle())
-			FindPlayerVehicle()->Teleport(Source);
+			FindPlayerVehicle()->Teleport(cam->Source);
 		else
-			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
+			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(cam->Source);
+			
 	}
+}
+#endif
 
+#ifdef GTA_SCENE_EDIT
+static void
+KeepEditorInsideSectors(CCam *cam)
+{
 	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
-	GetVectorsReadyForRW();
-
-	if(CPad::GetPad(1)->GetLeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)
-		CShadows::StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &Source,
-			12.0f, 0.0f, 0.0f, -12.0f,
-			128, 128, 128, 128, 1000.0f, false, 1.0f);
-
-	if(CHud::m_Wants_To_Draw_Hud){
-		char str[256];
-		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", Source.x, Source.y, Source.z);
-		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", Front.x, Front.y, Front.z);
-		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", Front.x + Source.x, Front.y + Source.y, Front.z + Source.z);
-	}
+	while(CWorld::GetSectorX(cam->Source.x) > NUMSECTORS_X-5.0f)
+		cam->Source.x -= 1.0f;
+	while(CWorld::GetSectorX(cam->Source.x) < 5.0f)
+		cam->Source.x += 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) > NUMSECTORS_X-5.0f)
+		cam->Source.y -= 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) < 5.0f)
+		cam->Source.y += 1.0f;
 }
 #endif
 
@@ -242,28 +90,12 @@ CCam::Process_Editor(const CVector&, float, float, float)
 	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
 	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
 
-	if(CamTargetEntity && CSceneEdit::m_bCameraFollowActor){
-		TargetCoors = CamTargetEntity->GetPosition();
-	}else if(CSceneEdit::m_bRecording){
-		TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
-		TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
-		TargetCoors.z = Source.z + Sin(Alpha) * 7.0f;
-	}else
-		TargetCoors = CSceneEdit::m_vecCamHeading + Source;
-	CSceneEdit::m_vecCurrentPosition = TargetCoors;
-	CSceneEdit::m_vecCamHeading = TargetCoors - Source;
+	ChooseTargetOfEditor(this, TargetCoors);
 
 	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
 	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
 
-	if(CPad::GetPad(1)->GetSquare() || CPad::GetPad(1)->GetLeftMouse())
-		Speed += 0.1f;
-	else if(CPad::GetPad(1)->GetCross() || CPad::GetPad(1)->GetRightMouse())
-		Speed -= 0.1f;
-	else
-		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
+	ChangeSpeedOfEditor(Speed);
 
 	Front = TargetCoors - Source;
 	Front.Normalise();
@@ -272,23 +104,9 @@ CCam::Process_Editor(const CVector&, float, float, float)
 	if(Source.z < -450.0f)
 		Source.z = -450.0f;
 
-	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
-		if(FindPlayerVehicle())
-			FindPlayerVehicle()->Teleport(Source);
-		else
-			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
-			
-	}
+	BringPlayerToEditorCam(this);
 
-	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
+	KeepEditorInsideSectors(this);
 	GetVectorsReadyForRW();
 
 	if(CPad::GetPad(1)->GetLeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)

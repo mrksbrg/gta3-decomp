@@ -107,14 +107,9 @@ RenderWithSides(CEntity *e)
 static bool
 IsBuildingSwitchedOff(CEntity *e)
 {
-	if(e->bIsBIGBuilding){
-		if(gbDontRenderBigBuildings)
-			return true;
-	}else{
-		if(gbDontRenderBuildings)
-			return true;
-	}
-	return false;
+	if(e->bIsBIGBuilding)
+		return gbDontRenderBigBuildings;
+	return gbDontRenderBuildings;
 }
 
 static bool
@@ -126,15 +121,10 @@ IsObjectOrDummy(CEntity *e)
 static bool
 IsObjectOrVehicleSwitchedOff(CEntity *e)
 {
-	if(IsObjectOrDummy(e)){
-		if(gbDontRenderObjects)
-			return true;
-	}else if(e->IsVehicle()){
-		// re3 addition
-		if(gbDontRenderVehicles)
-			return true;
-	}
-	return false;
+	if(IsObjectOrDummy(e))
+		return gbDontRenderObjects;
+	// re3 addition
+	return e->IsVehicle() && gbDontRenderVehicles;
 }
 #endif
 

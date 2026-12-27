@@ -44,6 +44,35 @@ CompareIntVariableGreaterOrEqual(CRunningScript *script, uint32 type)
 	script->UpdateCompareFlag(*ptr >= ScriptParams[0]);
 }
 
+static void
+PassArgumentToNewScript(CRunningScript *script, int8 type, CRunningScript *pNew, int i)
+{
+	float tmp;
+	switch (type) {
+	case ARGUMENT_INT32:
+		pNew->m_anLocalVariables[i] = CTheScripts::Read4BytesFromScript(&script->m_nIp);
+		break;
+	case ARGUMENT_GLOBALVAR:
+		pNew->m_anLocalVariables[i] = *(int32*)&CTheScripts::ScriptSpace[(uint16)CTheScripts::Read2BytesFromScript(&script->m_nIp)];
+		break;
+	case ARGUMENT_LOCALVAR:
+		pNew->m_anLocalVariables[i] = script->m_anLocalVariables[CTheScripts::Read2BytesFromScript(&script->m_nIp)];
+		break;
+	case ARGUMENT_INT8:
+		pNew->m_anLocalVariables[i] = CTheScripts::Read1ByteFromScript(&script->m_nIp);
+		break;
+	case ARGUMENT_INT16:
+		pNew->m_anLocalVariables[i] = CTheScripts::Read2BytesFromScript(&script->m_nIp);
+		break;
+	case ARGUMENT_FLOAT:
+		tmp = CTheScripts::ReadFloatFromScript(&script->m_nIp);
+		pNew->m_anLocalVariables[i] = *(int32*)&tmp;
+		break;
+	default:
+		break;
+	}
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -82,89 +111,39 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		return 0;
 	}
 	case COMMAND_SET_LVAR_FLOAT:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*(float*)ptr = *(float*)&ScriptParams[0];
-		return 0;
-	}
+		return SetLvarFloat();
 	case COMMAND_ADD_VAL_TO_INT_VAR:
 		return AddValToIntVar();
 	case COMMAND_ADD_VAL_TO_FLOAT_VAR:
 		return AddValToFloatVar();
 	case COMMAND_ADD_VAL_TO_INT_LVAR:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr += ScriptParams[0];
-		return 0;
-	}
+		return AddValToIntLvar();
 	case COMMAND_ADD_VAL_TO_FLOAT_LVAR:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*(float*)ptr += *(float*)&ScriptParams[0];
-		return 0;
-	}
+		return AddValToFloatLvar();
 	case COMMAND_SUB_VAL_FROM_INT_VAR:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr -= ScriptParams[0];
-		return 0;
-	}
+		return SubValFromIntVar();
 	case COMMAND_SUB_VAL_FROM_FLOAT_VAR:
 		return SubValFromFloatVar();
 	case COMMAND_SUB_VAL_FROM_INT_LVAR:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr -= ScriptParams[0];
-		return 0;
-	}
+		return SubValFromIntLvar();
 	case COMMAND_SUB_VAL_FROM_FLOAT_LVAR:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*(float*)ptr -= *(float*)&ScriptParams[0];
-		return 0;
-	}
+		return SubValFromFloatLvar();
 	case COMMAND_MULT_INT_VAR_BY_VAL:
 		return MultIntVarByVal();
 	case COMMAND_MULT_FLOAT_VAR_BY_VAL:
 		return MultFloatVarByVal();
 	case COMMAND_MULT_INT_LVAR_BY_VAL:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr *= ScriptParams[0];
-		return 0;
-	}
+		return MultIntLvarByVal();
 	case COMMAND_MULT_FLOAT_LVAR_BY_VAL:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*(float*)ptr *= *(float*)&ScriptParams[0];
-		return 0;
-	}
+		return MultFloatLvarByVal();
 	case COMMAND_DIV_INT_VAR_BY_VAL:
 		return DivIntVarByVal();
 	case COMMAND_DIV_FLOAT_VAR_BY_VAL:
 		return DivFloatVarByVal();
 	case COMMAND_DIV_INT_LVAR_BY_VAL:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*ptr /= ScriptParams[0];
-		return 0;
-	}
+		return DivIntLvarByVal();
 	case COMMAND_DIV_FLOAT_LVAR_BY_VAL:
-	{
-		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		CollectParameters(&m_nIp, 1);
-		*(float*)ptr /= *(float*)&ScriptParams[0];
-		return 0;
-	}
+		return DivFloatLvarByVal();
 	case COMMAND_IS_INT_VAR_GREATER_THAN_NUMBER:
 	{
 		CompareIntVariableGreater(this, VAR_GLOBAL);
@@ -188,19 +167,9 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_IS_INT_VAR_GREATER_THAN_INT_VAR:
 		return IsIntVarGreaterThanIntVar();
 	case COMMAND_IS_INT_LVAR_GREATER_THAN_INT_VAR:
-	{
-		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*ptr1 > *ptr2);
-		return 0;
-	}
+		return IsIntLvarGreaterThanIntVar();
 	case COMMAND_IS_INT_VAR_GREATER_THAN_INT_LVAR:
-	{
-		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*ptr1 > *ptr2);
-		return 0;
-	}
+		return IsIntVarGreaterThanIntLvar();
 	case COMMAND_IS_INT_LVAR_GREATER_THAN_INT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
@@ -427,17 +396,9 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_IS_FLOAT_VAR_NOT_EQUAL_TO_FLOAT_LVAR:
 	*/
 	case COMMAND_GOTO_IF_TRUE:
-		CollectParameters(&m_nIp, 1);
-		if (m_bCondResult)
-			SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
-		/* Check COMMAND_GOTO note. */
-		return 0;
+		return GotoIfTrue();
 	case COMMAND_GOTO_IF_FALSE:
-		CollectParameters(&m_nIp, 1);
-		if (!m_bCondResult)
-			SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
-		/* Check COMMAND_GOTO note. */
-		return 0;
+		return GotoIfFalse();
 	case COMMAND_TERMINATE_THIS_SCRIPT:
 		if (m_bMissionFlag)
 			CTheScripts::bAlreadyRunningAMissionScript = false;
@@ -463,40 +424,13 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		script_assert(ScriptParams[0] >= 0);
 		CRunningScript* pNew = CTheScripts::StartNewScript(ScriptParams[0]);
 		int8 type = CTheScripts::Read1ByteFromScript(&m_nIp);
-		float tmp;
 		for (int i = 0; type != ARGUMENT_END; type = CTheScripts::Read1ByteFromScript(&m_nIp), i++) {
-			switch (type) {
-			case ARGUMENT_INT32:
-				pNew->m_anLocalVariables[i] = CTheScripts::Read4BytesFromScript(&m_nIp);
-				break;
-			case ARGUMENT_GLOBALVAR:
-				pNew->m_anLocalVariables[i] = *(int32*)&CTheScripts::ScriptSpace[(uint16)CTheScripts::Read2BytesFromScript(&m_nIp)];
-				break;
-			case ARGUMENT_LOCALVAR:
-				pNew->m_anLocalVariables[i] = m_anLocalVariables[CTheScripts::Read2BytesFromScript(&m_nIp)];
-				break;
-			case ARGUMENT_INT8:
-				pNew->m_anLocalVariables[i] = CTheScripts::Read1ByteFromScript(&m_nIp);
-				break;
-			case ARGUMENT_INT16:
-				pNew->m_anLocalVariables[i] = CTheScripts::Read2BytesFromScript(&m_nIp);
-				break;
-			case ARGUMENT_FLOAT:
-				tmp = CTheScripts::ReadFloatFromScript(&m_nIp);
-				pNew->m_anLocalVariables[i] = *(int32*)&tmp;
-				break;
-			default:
-				break;
-			}
+			PassArgumentToNewScript(this, type, pNew, i);
 		}
 		return 0;
 	}
 	case COMMAND_GOSUB:
-		CollectParameters(&m_nIp, 1);
-		script_assert(m_nStackPointer < MAX_STACK_DEPTH);
-		m_anStack[m_nStackPointer++] = m_nIp;
-		SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
-		return 0;
+		return Gosub();
 	case COMMAND_RETURN:
 		script_assert(m_nStackPointer > 0); /* No more SSU */
 		SetIP(m_anStack[--m_nStackPointer]);
@@ -510,67 +444,11 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_GET_PLAYER_COORDINATES:
 		return GetPlayerCoordinates();
 	case COMMAND_SET_PLAYER_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		int index = ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		CPlayerPed* ped = CWorld::Players[index].m_pPed;
-		if (!ped->bInVehicle) {
-			pos.z += ped->GetDistanceFromCentreOfMassToBaseOfModel();
-			ped->Teleport(pos);
-			CTheScripts::ClearSpaceForMissionEntity(pos, ped);
-			return 0;
-		}
-		pos.z += ped->m_pMyVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-		if (ped->m_pMyVehicle->IsBoat())
-			ped->m_pMyVehicle->Teleport(pos);
-		else
-			ped->m_pMyVehicle->Teleport(pos);
-		/* I'll keep this condition here but obviously it is absolutely pointless */
-		/* It's clearly present in disassembly so it had to be in original code */
-		CTheScripts::ClearSpaceForMissionEntity(pos, ped->m_pMyVehicle);
-		return 0;
-	}
+		return SetPlayerCoordinates();
 	case COMMAND_IS_PLAYER_IN_AREA_2D:
-	{
-		CollectParameters(&m_nIp, 6);
-		CPlayerPed* ped = CWorld::Players[ScriptParams[0]].m_pPed;
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
-		if (!ped->bInVehicle)
-			UpdateCompareFlag(ped->IsWithinArea(x1, y1, x2, y2));
-		else
-			UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, x2, y2));
-		if (ScriptParams[5])
-			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, x1, y1, x2, y2, MAP_Z_LOW_LIMIT);
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
-		return 0;
-	}
+		return IsPlayerInArea2D();
 	case COMMAND_IS_PLAYER_IN_AREA_3D:
-	{
-		CollectParameters(&m_nIp, 8);
-		CPlayerPed* ped = CWorld::Players[ScriptParams[0]].m_pPed;
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float z1 = *(float*)&ScriptParams[3];
-		float x2 = *(float*)&ScriptParams[4];
-		float y2 = *(float*)&ScriptParams[5];
-		float z2 = *(float*)&ScriptParams[6];
-		if (ped->bInVehicle)
-			UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
-		else
-			UpdateCompareFlag(ped->IsWithinArea(x1, y1, z1, x2, y2, z2));
-		if (ScriptParams[7])
-			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, x1, y1, x2, y2, (z1 + z2) / 2);
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);
-		return 0;
-	}
+		return IsPlayerInArea3D();
 	case COMMAND_ADD_INT_VAR_TO_INT_VAR:
 		nScriptVar1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		*nScriptVar1 += *GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);

@@ -37,6 +37,7 @@
 #include "Weather.h"
 #include "World.h"
 #include "Zones.h"
+#include "GenericGameStorageHelpers.h"
 
 #define BLOCK_COUNT 20
 #define SIZE_OF_SIMPLEVARS 0xBC
@@ -66,7 +67,6 @@ uint32 TimeStartedCountingForFade;
 uint32 TimeToStayFadedBeforeFadeOut = 1750;
 
 #define ReadDataFromBufferPointer(buf, to) memcpy(&to, buf, sizeof(to)); buf += align4bytes(sizeof(to));
-#define WriteDataToBufferPointer(buf, from) memcpy(buf, &from, sizeof(from)); buf += align4bytes(sizeof(from));
 
 #define LoadSaveDataBlock()\
 do {\
@@ -86,202 +86,6 @@ do {\
 	size = align4bytes(size);\
 	buf += size;\
 } while (0)
-
-#define WriteSaveDataBlock(save_func)\
-do {\
-	buf = work_buff;\
-	reserved = 0;\
-	MakeSpaceForSizeInBufferPointer(presize, buf, postsize);\
-	save_func(buf, &size);\
-	CopySizeAndPreparePointer(presize, buf, postsize, reserved, size);\
-	if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, buf - work_buff))\
-		return false;\
-	totalSize += buf - work_buff;\
-} while (0)
-
-static void
-SaveTimeStepAndWeather(uint8 *&buf)
-{
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeStep);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeScale);
-	WriteDataToBufferPointer(buf, CWeather::OldWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::NewWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::ForcedWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::InterpolationValue);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nSecond);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nMinute);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nHour);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nDay);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nMonth);
-	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nYear);
-	WriteDataToBufferPointer(buf, CWeather::WeatherTypeInList);
-}
-
-static void
-SaveCameraPositionAndClock(uint8 *&buf)
-{
-	WriteDataToBufferPointer(buf, CGame::currLevel);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
-	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
-	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
-	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
-	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
-}
-
-static bool
-WriteCheckSum(int file)
-{
-	CFileMgr::Write(file, (const char *) &CheckSum, sizeof(CheckSum));
-	if (CFileMgr::GetErrorReadWrite(file)) {
-		PcSaveHelper.nErrorCode = SAVESTATUS_ERR_SAVE_WRITE;
-		if (!CloseFile(file))
-			PcSaveHelper.nErrorCode = SAVESTATUS_ERR_SAVE_CLOSE;
-
-		return false;
-	}
-	
-	return true;
-}
-
-#ifdef COMPATIBLE_SAVES
-static void
-SaveZoom(uint8 *&buf)
-{
-	float f = TheCamera.CarZoomIndicator;
-	WriteDataToBufferPointer(buf, f);
-	f = TheCamera.PedZoomIndicator;
-	WriteDataToBufferPointer(buf, f);
-}
-#endif
-
-static void
-MakeSaveName(wchar *lastMissionPassed, wchar (&saveName)[24])
-{
-	wchar suffix[6];
-
-	AsciiToUnicode("...'", suffix);
-#ifdef FIX_BUGS
-	// fix buffer overflow
-	int len = UnicodeStrlen(lastMissionPassed);
-	if (len > ARRAY_SIZE(saveName)-1)
-		len = ARRAY_SIZE(saveName)-1;
-	memcpy(saveName, lastMissionPassed, sizeof(wchar) * len);
-#else
-	TextCopy(saveName, lastMissionPassed);
-	int len = UnicodeStrlen(saveName);
-#endif
-	saveName[len] = '\0';
-	if (len > ARRAY_SIZE(saveName)-2)
-		TextCopy(&saveName[ARRAY_SIZE(saveName)-ARRAY_SIZE(suffix)], suffix);
-	saveName[ARRAY_SIZE(saveName)-1] = '\0';
-}
-
-bool
-GenericSave(int file)
-{
-	uint8 *buf, *presize, *postsize;
-	uint32 size;
-	uint32 reserved;
-
-	uint32 totalSize;
-	
-	wchar *lastMissionPassed;
-	wchar saveName[24];
-	SYSTEMTIME saveTime;
-	CPad *currPad;
-
-	CheckSum = 0;
-	buf = work_buff;
-	reserved = 0;
-
-	// Save simple vars
-	lastMissionPassed = TheText.Get(CStats::LastMissionPassedName);
-	if (lastMissionPassed[0] != '\0') {
-		MakeSaveName(lastMissionPassed, saveName);
-	}
-	WriteDataToBufferPointer(buf, saveName);
-	GetLocalTime(&saveTime);
-	WriteDataToBufferPointer(buf, saveTime);
-#ifdef MISSION_REPLAY
-	int32 data = IsQuickSave << 24 | SIZE_OF_ONE_GAME_IN_BYTES;
-	WriteDataToBufferPointer(buf, data);
-#else
-	WriteDataToBufferPointer(buf, SIZE_OF_ONE_GAME_IN_BYTES);
-#endif
-	SaveCameraPositionAndClock(buf);
-	currPad = CPad::GetPad(0);
-	WriteDataToBufferPointer(buf, currPad->Mode);
-	WriteDataToBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
-	WriteDataToBufferPointer(buf, CTimer::ms_fTimeScale);
-	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStep);
-	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
-	WriteDataToBufferPointer(buf, CTimer::m_FrameCounter);
-	SaveTimeStepAndWeather(buf);
-#ifdef COMPATIBLE_SAVES
-	// converted to float for compatibility with original format
-	// TODO: maybe remove this? not really gonna break anything vital
-	SaveZoom(buf);
-#else
-	WriteDataToBufferPointer(buf, TheCamera.CarZoomIndicator);
-	WriteDataToBufferPointer(buf, TheCamera.PedZoomIndicator);
-#endif
-	assert(buf - work_buff == SIZE_OF_SIMPLEVARS);
-
-	// Save scripts, block is nested within the same block as simple vars for some reason
-	presize = buf;
-	buf += 4;
-	postsize = buf;
-	CTheScripts::SaveAllScripts(buf, &size);
-	CopySizeAndPreparePointer(presize, buf, postsize, reserved, size);
-	if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, buf - work_buff))
-		return false;
-
-	totalSize = buf - work_buff;
-
-	// Save the rest
-	WriteSaveDataBlock(CPools::SavePedPool);
-	WriteSaveDataBlock(CGarages::Save);
-	WriteSaveDataBlock(CPools::SaveVehiclePool);
-	WriteSaveDataBlock(CPools::SaveObjectPool);
-	WriteSaveDataBlock(ThePaths.Save);
-	WriteSaveDataBlock(CCranes::Save);
-	WriteSaveDataBlock(CPickups::Save);
-	WriteSaveDataBlock(gPhoneInfo.Save);
-	WriteSaveDataBlock(CRestart::SaveAllRestartPoints);
-	WriteSaveDataBlock(CRadar::SaveAllRadarBlips);
-	WriteSaveDataBlock(CTheZones::SaveAllZones);
-	WriteSaveDataBlock(CGangs::SaveAllGangData);
-	WriteSaveDataBlock(CTheCarGenerators::SaveAllCarGenerators);
-	WriteSaveDataBlock(CParticleObject::SaveParticle);
-	WriteSaveDataBlock(cAudioScriptObject::SaveAllAudioScriptObjects);
-	WriteSaveDataBlock(CWorld::Players[CWorld::PlayerInFocus].SavePlayerInfo);
-	WriteSaveDataBlock(CStats::SaveStats);
-	WriteSaveDataBlock(CStreaming::MemoryCardSave);
-	WriteSaveDataBlock(CPedType::Save);
-
-	// sure just write garbage data repeatedly ...
-#ifndef THIS_IS_STUPID
-	memset(work_buff, 0, sizeof(work_buff));
-#endif
-
-	// Write padding
-	for (int i = 0; i < 4; i++) {
-		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
-		if (size > sizeof(work_buff))
-			size = sizeof(work_buff);
-		if (size > 4) {
-			if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, size))
-				return false;
-			totalSize += size;
-		}
-	}
-	
-	// Write checksum and close
-	return WriteCheckSum(file);
-}
 
 static void
 LoadTimeStepAndWeather(uint8 *&buf)
@@ -327,56 +131,10 @@ LoadCameraPositionAndClock(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
 }
 
-bool
-GenericLoad()
+static bool
+LoadRestOfGame(int32 file, uint32 size)
 {
 	uint8 *buf;
-	int32 file;
-	uint32 size;
-#ifdef MISSION_REPLAY
-	int8 qs;
-#endif
-
-	int32 saveSize;
-	CPad *currPad;
-
-	// Load SimpleVars and Scripts
-	CheckSum = 0;
-	CDate dummy; // unused
-	CPad::ResetCheats();
-	if (!ReadInSizeofSaveFileBuffer(file, size))
-		return false;
-	size = align4bytes(size);
-	ReadDataFromFile(file, work_buff, size);
-	buf = (work_buff + 0x40);
-	ReadDataFromBufferPointer(buf, saveSize);
-#ifdef MISSION_REPLAY // a hack to keep compatibility but get new data from save
-	qs = saveSize >> 24;
-#endif
-	LoadCameraPositionAndClock(buf);
-	currPad = CPad::GetPad(0);
-	ReadDataFromBufferPointer(buf, currPad->Mode);
-	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeScale);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
-	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
-	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
-	LoadTimeStepAndWeather(buf);
-#ifdef COMPATIBLE_SAVES
-	// converted to float for compatibility with original format
-	// TODO: maybe remove this? not really gonna break anything vital
-	LoadZoom(buf);
-#else
-	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
-	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
-#endif
-	assert(buf - work_buff == SIZE_OF_SIMPLEVARS);
-#ifdef MISSION_REPLAY
-	WaitForSave = 0;
-	if (FrontEndMenuManager.m_nCurrSaveSlot == PAUSE_SAVE_SLOT && qs == 3)
-		WaitForMissionActivate = CTimer::GetTimeInMilliseconds() + 2000;
-#endif
-	ReadDataFromBlock("Loading Scripts \n", CTheScripts::LoadAllScripts);
 
 	// Load the rest
 	LoadSaveDataBlock();
@@ -431,6 +189,60 @@ GenericLoad()
 	DoGameSpecificStuffAfterSucessLoad();
 	debug("Game successfully loaded \n");
 	return true;
+}
+
+bool
+GenericLoad()
+{
+	uint8 *buf;
+	int32 file;
+	uint32 size;
+#ifdef MISSION_REPLAY
+	int8 qs;
+#endif
+
+	int32 saveSize;
+	CPad *currPad;
+
+	// Load SimpleVars and Scripts
+	CheckSum = 0;
+	CDate dummy; // unused
+	CPad::ResetCheats();
+	if (!ReadInSizeofSaveFileBuffer(file, size))
+		return false;
+	size = align4bytes(size);
+	ReadDataFromFile(file, work_buff, size);
+	buf = (work_buff + 0x40);
+	ReadDataFromBufferPointer(buf, saveSize);
+#ifdef MISSION_REPLAY // a hack to keep compatibility but get new data from save
+	qs = saveSize >> 24;
+#endif
+	LoadCameraPositionAndClock(buf);
+	currPad = CPad::GetPad(0);
+	ReadDataFromBufferPointer(buf, currPad->Mode);
+	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeScale);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
+	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
+	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
+	LoadTimeStepAndWeather(buf);
+#ifdef COMPATIBLE_SAVES
+	// converted to float for compatibility with original format
+	// TODO: maybe remove this? not really gonna break anything vital
+	LoadZoom(buf);
+#else
+	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
+	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
+#endif
+	assert(buf - work_buff == SIZE_OF_SIMPLEVARS);
+#ifdef MISSION_REPLAY
+	WaitForSave = 0;
+	if (FrontEndMenuManager.m_nCurrSaveSlot == PAUSE_SAVE_SLOT && qs == 3)
+		WaitForMissionActivate = CTimer::GetTimeInMilliseconds() + 2000;
+#endif
+	ReadDataFromBlock("Loading Scripts \n", CTheScripts::LoadAllScripts);
+
+	return LoadRestOfGame(file, size);
 }
 
 bool
@@ -563,6 +375,31 @@ ReadLevelFromFirstBlock(int32 blocknum, eLevelName &level)
 		memcpy(&level, work_buff+4, sizeof(level));
 }
 
+static bool
+IsMoreToCheck(uint32 bytes_processed, int32 blocknum)
+{
+	return SIZE_OF_ONE_GAME_IN_BYTES - sizeof(uint32) > bytes_processed && blocknum < 40;
+}
+
+static bool
+CompareCheckSumAndCloseFile(int file, eLevelName level)
+{
+	int32 _checkSum;
+	if (ReadDataFromFile(file, (uint8*)&_checkSum, sizeof(_checkSum))) {
+		if (CloseFile(file)) {
+			if (CheckSum == _checkSum) {
+				m_LevelToLoad = level;
+				return true;
+			}
+			return false;
+		}
+		return false;
+	}
+
+	CloseFile(file);
+	return false;
+}
+
 bool
 CheckDataNotCorrupt(int32 slot, char *name)
 {
@@ -581,7 +418,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 	if (file == 0)
 		return false;
 	strcpy(name, filename);
-	while (SIZE_OF_ONE_GAME_IN_BYTES - sizeof(uint32) > bytes_processed && blocknum < 40) {
+	while (IsMoreToCheck(bytes_processed, blocknum)) {
 		int32 blocksize;
 		if (!ReadDataFromFile(file, (uint8*)&blocksize, sizeof(blocksize))) {
 			CloseFile(file);
@@ -599,20 +436,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 		ReadLevelFromFirstBlock(blocknum, level);
 		blocknum++;
 	}
-	int32 _checkSum;
-	if (ReadDataFromFile(file, (uint8*)&_checkSum, sizeof(_checkSum))) {
-		if (CloseFile(file)) {
-			if (CheckSum == _checkSum) {
-				m_LevelToLoad = level;
-				return true;
-			}
-			return false;
-		}
-		return false;
-	}
-
-	CloseFile(file);
-	return false;
+	return CompareCheckSumAndCloseFile(file, level);
 }
 
 static void
@@ -714,15 +538,6 @@ do { \
 // unfortunately we need a 2nd buffer of the same size to store the fixed output ...
 static uint8 work_buff2[sizeof(work_buff)];
 
-enum
-{
-	SAVE_TYPE_NONE = 0,
-	SAVE_TYPE_32_BIT = 1,
-	SAVE_TYPE_64_BIT = 2,
-	SAVE_TYPE_MSVC = 4,
-	SAVE_TYPE_GCC = 8,
-};
-
 static bool
 IsCrusherGarageArea(float fX1, float fX2, float fY1, float fY2)
 {
@@ -795,298 +610,6 @@ GetSaveType(char *savename)
 		save_type |= SAVE_TYPE_GCC;
 
 	return save_type;
-}
-
-static uint32
-FindGaragesBlockSize(uint8 save_type)
-{
-	if (save_type & SAVE_TYPE_32_BIT && save_type & SAVE_TYPE_GCC)
-		return 5040;
-	if (save_type & SAVE_TYPE_64_BIT && save_type & SAVE_TYPE_GCC)
-		return 5808;
-	return 5880;
-}
-
-static void
-FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
-{
-	// hardcoded: 5484
-	// x86 msvc: 5240
-	// x86 gcc: 5040
-	// amd64 msvc: 5880
-	// amd64 gcc: 5808
-
-	uint8 *buf_start = buf;
-	uint8 *buf2_start = buf2;
-	uint32 read;
-	uint32 written = 5240;
-
-	read = FindGaragesBlockSize(save_type);
-
-	uint32 ptrsize = save_type & SAVE_TYPE_32_BIT ? 4 : 8;
-
-	CopyBuf(buf, buf2, 4 * 6);
-	CopyBuf(buf, buf2, 4 * TOTAL_COLLECTCARS_GARAGES);
-	CopyBuf(buf, buf2, 4);
-
-	if (save_type & SAVE_TYPE_GCC)
-	{
-		for (int32 i = 0; i < NUM_GARAGE_STORED_CARS; i++)
-		{
-#define FixStoredCar(buf, buf2) \
-do { \
-	CopyBuf(buf, buf2, 4 + sizeof(CVector) + sizeof(CVector)); \
-	uint8 nFlags8; \
-	ReadBuf(buf, nFlags8); \
-	int32 nFlags32 = nFlags8; \
-	WriteBuf(buf2, nFlags32); \
-	CopyBuf(buf, buf2, 1 * 6); \
-	SkipBuf(buf, 1); \
-	SkipBuf(buf2, 2); \
-} while(0)
-
-			FixStoredCar(buf, buf2);
-			FixStoredCar(buf, buf2);
-			FixStoredCar(buf, buf2);
-
-#undef FixStoredCar
-		}
-	}
-	else
-	{
-		CopyBuf(buf, buf2, sizeof(CStoredCar) * NUM_GARAGE_STORED_CARS);
-		CopyBuf(buf, buf2, sizeof(CStoredCar) * NUM_GARAGE_STORED_CARS);
-		CopyBuf(buf, buf2, sizeof(CStoredCar) * NUM_GARAGE_STORED_CARS);
-	}
-
-	for (int32 i = 0; i < NUM_GARAGES; i++)
-	{
-		// skip the last 5 garages in 64bit builds without FIX_GARAGE_SIZE since they weren't actually saved and are unused
-		if (save_type & SAVE_TYPE_64_BIT && *size == 5484 && i >= NUM_GARAGES - 5)
-		{
-			SkipBuf(buf, 160); // sizeof(CGarage) on x64
-			SkipBuf(buf2, 140); // sizeof(CGarage) on x86
-		}
-		else
-		{
-			CopyBuf(buf, buf2, 1 * 6);
-			SkipBoth(buf, buf2, 2);
-			CopyBuf(buf, buf2, 4);
-			SkipBuf(buf, ptrsize - 4); // write 4 bytes padding if 8 byte pointer, if not, write 0
-			SkipBuf(buf, ptrsize * 2);
-			SkipBuf(buf2, 4 * 2);
-			CopyBuf(buf, buf2, 1 * 7);
-			SkipBoth(buf, buf2, 1);
-			CopyBuf(buf, buf2, 4 * 15 + 1);
-			SkipBoth(buf, buf2, 3);
-			SkipBuf(buf, ptrsize * 2);
-			SkipBuf(buf2, 4 * 2);
-
-			if (save_type & SAVE_TYPE_GCC)
-				SkipBuf(buf, save_type & SAVE_TYPE_64_BIT ? 36 + 4 : 36); // sizeof(CStoredCar) on gcc 64/32 before fix
-			else
-				SkipBuf(buf, sizeof(CStoredCar));
-
-			SkipBuf(buf2, sizeof(CStoredCar));
-		}
-	}
-
-	*size = 0;
-
-	assert(buf - buf_start == read);
-	assert(buf2 - buf2_start == written);
-
-#ifdef FIX_GARAGE_SIZE
-	*size = (6 * sizeof(uint32) + TOTAL_COLLECTCARS_GARAGES * sizeof(*CGarages::CarTypesCollected) + sizeof(uint32) + 3 * NUM_GARAGE_STORED_CARS * sizeof(CStoredCar) + NUM_GARAGES * sizeof(CGarage));
-#else
-	*size = 5484;
-#endif
-}
-
-static void
-FixCranes(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
-{
-	uint8 *buf_start = buf;
-	uint8 *buf2_start = buf2;
-	uint32 read = 2 * sizeof(uint32) + 0x480; // sizeof(aCranes)
-	uint32 written = 2 * sizeof(uint32) + 0x400; // see CRANES_SAVE_SIZE
-
-	CopyBuf(buf, buf2, 4 + 4);
-
-	for (int32 i = 0; i < NUM_CRANES; i++)
-	{
-		CopyPtr(buf, buf2);
-		CopyPtr(buf, buf2);
-		CopyBuf(buf, buf2, 15 * 4 + sizeof(CVector) * 3 + sizeof(CVector2D));
-		CopyPtr(buf, buf2);
-		CopyBuf(buf, buf2, 4 + 7 * 1);
-		SkipBuf(buf, 5);
-		SkipBuf(buf2, 1);
-	}
-
-	*size = 0;
-
-	assert(buf - buf_start == read);
-	assert(buf2 - buf2_start == written);
-
-	*size = written;
-}
-
-static void
-FixPickups(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
-{
-	uint8 *buf_start = buf;
-	uint8 *buf2_start = buf2;
-	uint32 read = 0x3480 + sizeof(uint16) + sizeof(uint16) + sizeof(int32) * NUMCOLLECTEDPICKUPS; // sizeof(aPickUps)
-	uint32 written = 0x24C0 + sizeof(uint16) + sizeof(uint16) + sizeof(int32) * NUMCOLLECTEDPICKUPS; // see PICKUPS_SAVE_SIZE
-
-	for (int32 i = 0; i < NUMPICKUPS; i++)
-	{
-		CopyBuf(buf, buf2, 1 + 1 + 2);
-		SkipBuf(buf, 4);
-		CopyPtr(buf, buf2);
-		CopyBuf(buf, buf2, 4 + 2 + 2 + sizeof(CVector));
-		SkipBuf(buf, 4);
-	}
-
-	CopyBuf(buf, buf2, 2);
-	SkipBoth(buf, buf2, 2);
-
-	CopyBuf(buf, buf2, NUMCOLLECTEDPICKUPS * 4);
-
-	*size = 0;
-
-	assert(buf - buf_start == read);
-	assert(buf2 - buf2_start == written);
-
-	*size = written;
-}
-
-static void
-FixPhoneInfo(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
-{
-	uint8 *buf_start = buf;
-	uint8 *buf2_start = buf2;
-	uint32 read = 0x1138; // sizeof(CPhoneInfo)
-	uint32 written = 0xA30; // see PHONEINFO_SAVE_SIZE
-
-	CopyBuf(buf, buf2, 4 + 4);
-
-	for (int32 i = 0; i < NUMPHONES; i++)
-	{
-		CopyBuf(buf, buf2, sizeof(CVector));
-		SkipBuf(buf, 4);
-		SkipPtr(buf, buf2);
-		SkipPtr(buf, buf2);
-		SkipPtr(buf, buf2);
-		SkipPtr(buf, buf2);
-		SkipPtr(buf, buf2);
-		SkipPtr(buf, buf2);
-		CopyBuf(buf, buf2, 4);
-		SkipBuf(buf, 4);
-		CopyPtr(buf, buf2);
-		CopyBuf(buf, buf2, 4 + 1);
-		SkipBoth(buf, buf2, 3);
-	}
-
-	*size = 0;
-
-	assert(buf - buf_start == read);
-	assert(buf2 - buf2_start == written);
-
-	*size = written;
-}
-
-static void
-FixZones(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
-{
-	uint8 *buf_start = buf;
-	uint8 *buf2_start = buf2;
-	uint32 read = 11300; // see SaveAllZones
-	uint32 written = 10100; // see SaveAllZones
-
-	CopyBuf(buf, buf2, 1 * 4);
-
-	SkipBuf(buf, 4);
-	uint32 hdr_size = 10100 - (1 * 4 + 4); // see SaveAllZones
-	WriteBuf(buf2, hdr_size);
-
-	CopyBuf(buf, buf2, 4 * 2 + 2);
-	SkipBoth(buf, buf2, 2);
-
-#define FixOneZone(buf, buf2) \
-do { \
-	CopyBuf(buf, buf2, 8 + 8 * 4 + 2 * 2); \
-	SkipBuf(buf, 4); \
-	CopyPtr(buf, buf2); \
-	CopyPtr(buf, buf2); \
-	CopyPtr(buf, buf2); \
-} while(0)
-
-	for (int32 i = 0; i < NUMZONES; i++)
-		FixOneZone(buf, buf2);
-
-	CopyBuf(buf, buf2, sizeof(CZoneInfo) * NUMZONES * 2);
-	CopyBuf(buf, buf2, 2 + 2);
-
-	for (int32 i = 0; i < NUMMAPZONES; i++)
-		FixOneZone(buf, buf2);
-
-	CopyBuf(buf, buf2, 2 * NUMAUDIOZONES);
-	CopyBuf(buf, buf2, 2 + 2);
-
-#undef FixOneZone
-
-	*size = 0;
-
-	assert(buf - buf_start == read);
-	assert(buf2 - buf2_start == written);
-
-	*size = written;
-}
-
-static void
-FixParticles(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
-{
-	uint8 *buf_start = buf;
-	uint8 *buf2_start = buf2;
-
-	int32 numObjects;
-	ReadBuf(buf, numObjects);
-	WriteBuf(buf2, numObjects);
-
-	uint32 read = 0xA0 * (numObjects + 1) + 4; // sizeof(CParticleObject)
-	uint32 written = 0x88 * (numObjects + 1) + 4; // see PARTICLE_OBJECT_SIZEOF
-
-	for (int32 i = 0; i < numObjects; i++)
-	{
-		// CPlaceable
-		SkipPtr(buf, buf2);
-		CopyBuf(buf, buf2, 4 * 4 * 4);
-		SkipPtr(buf, buf2);
-		CopyBuf(buf, buf2, 1);
-		SkipBuf(buf, 7);
-		SkipBuf(buf2, 3);
-
-		// CParticleObject
-		SkipPtr(buf, buf2);
-		SkipPtr(buf, buf2);
-		SkipPtr(buf, buf2);
-		CopyBuf(buf, buf2, 4 * 3 + 2 * 1 + 2 * 2);
-		SkipBoth(buf, buf2, 2);
-		CopyBuf(buf, buf2, sizeof(CVector) + 2 * 4 + sizeof(CRGBA) + 2 * 1);
-		SkipBoth(buf, buf2, 2);
-	}
-
-	SkipBuf(buf, 0xA0); // sizeof(CParticleObject)
-	SkipBuf(buf2, 0x88); // see PARTICLE_OBJECT_SIZEOF
-
-	*size = 0;
-
-	assert(buf - buf_start == read);
-	assert(buf2 - buf2_start == written);
-
-	*size = written;
 }
 
 bool

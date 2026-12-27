@@ -34,122 +34,6 @@
 #include "Camera.h"
 
 static void
-ClearTrainCamNodes(CCamera *camera)
-{
-	int i;
-	for(i = 0; i < MAX_NUM_OF_NODES; i++){
-		camera->m_arrTrainCamNode[i].m_cvecPointToLookAt = CVector(0.0f, 0.0f, 0.0f);
-		camera->m_arrTrainCamNode[i].m_cvecMinPointInRange = CVector(0.0f, 0.0f, 0.0f);
-		camera->m_arrTrainCamNode[i].m_cvecMaxPointInRange = CVector(0.0f, 0.0f, 0.0f);
-		camera->m_arrTrainCamNode[i].m_fDesiredFOV = 0.0f;
-		camera->m_arrTrainCamNode[i].m_fNearClip = 0.0f;
-	}
-}
-
-void
-CCamera::LoadTrainCamNodes(char const *name)
-{
-	CFileMgr::SetDir("data");
-
-	char token[16] = { 0 };
-	char filename[16] = { 0 };
-	uint8 *buf;
-	ssize_t bufpos = 0;
-	int field = 0;
-	int tokpos = 0;
-	char c;
-	ssize_t len;
-
-	strcpy(filename, name);
-	len = (int)strlen(filename);
-	filename[len] = '.';
-	filename[len+1] = 'd';
-	filename[len+2] = 'a';
-	filename[len+3] = 't';
-
-	m_uiNumberOfTrainCamNodes = 0;
-
-	buf = new uint8[20000];
-	len = CFileMgr::LoadFile(filename, buf, 20000, "r");
-
-	ClearTrainCamNodes(this);
-
-	while(bufpos <= len){
-		c = buf[bufpos];
-		switch(c){
-		case '-':
-		case '.':
-		case '0': case '1': case '2': case '3': case '4':
-		case '5': case '6': case '7': case '8': case '9':
-//		case '10': case '11': case '12': case '13':	// ahem...
-			token[tokpos++] = c;
-			bufpos++;
-			break;
-
-		case ',':
-		case ';':	// game has the code for this duplicated but we handle both under the same case
-			switch((field+14)%14){
-			case 0:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.x = atof(token);
-				break;
-			case 1:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.y = atof(token);
-				break;
-			case 2:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.z = atof(token);
-				break;
-			case 3:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.x = atof(token);
-				break;
-			case 4:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.y = atof(token);
-				break;
-			case 5:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.z = atof(token);
-				break;
-			case 6:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.x = atof(token);
-				break;
-			case 7:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.y = atof(token);
-				break;
-			case 8:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.z = atof(token);
-				break;
-			case 9:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.x = atof(token);
-				break;
-			case 10:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.y = atof(token);
-				break;
-			case 11:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.z = atof(token);
-				break;
-			case 12:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_fDesiredFOV = atof(token);
-				break;
-			case 13:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_fNearClip = atof(token);
-				m_uiNumberOfTrainCamNodes++;
-				break;
-			}
-			field++;
-			bufpos++;
-			memset(token, 0, sizeof(token));
-			tokpos = 0;
-			break;
-
-		default:
-			bufpos++;
-			break;
-		}
-	}
-
-	delete[] buf;
-	CFileMgr::SetDir("");
-}
-
-static void
 CheckTrainCamNode(CCamera *camera, CTrain *target, bool &found, uint32 &node)
 {
 	if(target->IsWithinArea(camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.x,
@@ -187,6 +71,43 @@ LoadNodesOfTrainLine(CCamera *camera, CTrain *target, bool &OKtoGoBackToNodeCam)
 	}
 }
 
+static void
+ReturnCamToPlayer(CCamera *camera, CTrain *target)
+{
+	camera->TakeControl(FindPlayerPed(), CCam::MODE_FOLLOWPED, JUMP_CUT, CAMCONTROL_SCRIPT);
+	if(target->Doors[0].IsFullyOpen())
+		camera->SetWideScreenOff();
+}
+
+static bool
+LooksAtTrain(CCamera *camera)
+{
+	return camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.x == 999.0f &&
+		camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.y == 999.0f &&
+		camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.z == 999.0f;
+}
+
+static void
+ShowTrainFromNode(CCamera *camera, CTrain *target)
+{
+	camera->SetCamPositionForFixedMode(camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecCamPosition, CVector(0.0f, 0.0f, 0.0f));
+	if(LooksAtTrain(camera))
+		camera->TakeControl(target, CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_SCRIPT);
+	else
+		camera->TakeControlNoEntity(camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt, JUMP_CUT, CAMCONTROL_SCRIPT);
+	RwCameraSetNearClipPlane(Scene.camera, camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_fNearClip);
+}
+
+static void
+ShowTrainUntilItStops(CCamera *camera, CTrain *target)
+{
+	if(DotProduct(((CTrain*)camera->pTargetEntity)->GetMoveSpeed(), camera->pTargetEntity->GetForward()) < 0.001f){
+		ReturnCamToPlayer(camera, target);
+	}else{
+		ShowTrainFromNode(camera, target);
+	}
+}
+
 void
 CCamera::Process_Train_Camera_Control(void)
 {
@@ -213,25 +134,10 @@ CCamera::Process_Train_Camera_Control(void)
 
 	if(found){
 		SetWideScreenOn();
-		if(DotProduct(((CTrain*)pTargetEntity)->GetMoveSpeed(), pTargetEntity->GetForward()) < 0.001f){
-			TakeControl(FindPlayerPed(), CCam::MODE_FOLLOWPED, JUMP_CUT, CAMCONTROL_SCRIPT);
-			if(target->Doors[0].IsFullyOpen())
-				SetWideScreenOff();
-		}else{
-			SetCamPositionForFixedMode(m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecCamPosition, CVector(0.0f, 0.0f, 0.0f));
-			if(m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt.x == 999.0f &&
-			   m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt.y == 999.0f &&
-			   m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt.z == 999.0f)
-				TakeControl(target, CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_SCRIPT);
-			else
-				TakeControlNoEntity(m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt, JUMP_CUT, CAMCONTROL_SCRIPT);
-			RwCameraSetNearClipPlane(Scene.camera, m_arrTrainCamNode[m_iCurrentTrainCamNode].m_fNearClip);
-		}
+		ShowTrainUntilItStops(this, target);
 	}else{
 		if(DotProduct(((CTrain*)pTargetEntity)->GetMoveSpeed(), pTargetEntity->GetForward()) < 0.001f){
-			TakeControl(FindPlayerPed(), CCam::MODE_FOLLOWPED, JUMP_CUT, CAMCONTROL_SCRIPT);
-			if(target->Doors[0].IsFullyOpen())
-				SetWideScreenOff();
+			ReturnCamToPlayer(this, target);
 		}
 	}
 }

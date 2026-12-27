@@ -1310,6 +1310,37 @@ void CRunningScript::LogOnStartProcessing()
 	PrintToLog("\n\nProcessing script %s (id %d)\n\n", m_abScriptName, this - CTheScripts::ScriptsArray);
 }
 
+static void
+LogInput(CRunningScript *script, int32 command, int i)
+{
+	char tmp[16];
+	bool var = false;
+	int value;
+	switch (commands[command].input[i]) {
+	case ARGTYPE_INT:
+	case ARGTYPE_PED_HANDLE:
+	case ARGTYPE_VEHICLE_HANDLE:
+	case ARGTYPE_OBJECT_HANDLE: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, var ? " (%d)" : " %d", value); break;
+	case ARGTYPE_FLOAT: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, var ? " (%.3f)" : " %.3f", *(float*)&value); break;
+	case ARGTYPE_STRING: sprintf(tmp, " '%s'", (const char*)&CTheScripts::ScriptSpace[script->m_nIp]); script->m_nIp += KEY_LENGTH_IN_SCRIPT; break;
+	case ARGTYPE_LABEL: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, var ? " (%s(%d))" : " %s(%d)", value >= 0 ? "G" : "L", abs(value)); break;
+	case ARGTYPE_BOOL: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, var ? " (%s)" : " %s", value ? "TRUE" : "FALSE"); break;
+	case ARGTYPE_ANDOR: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, " %d %ss", (value + 1) % 10, value / 10 == 0 ? "AND" : "OR"); break;
+	default: script_assert(0);
+	}
+	strcat(CRunningScript::commandInfo, tmp);
+	if (commands[command].position == i)
+		strcat(CRunningScript::commandInfo, commands[command].name_override);
+}
+
+static void
+LogInputs(CRunningScript *script, int32 command)
+{
+	for (int i = 0; commands[command].input[i] != ARGTYPE_NONE; i++) {
+		LogInput(script, command, i);
+	}
+}
+
 void CRunningScript::LogBeforeProcessingCommand(int32 command)
 {
 	storedIp = m_nIp;
@@ -1322,29 +1353,42 @@ void CRunningScript::LogBeforeProcessingCommand(int32 command)
 			strcat(commandInfo, "NOT ");
 		if (commands[command].position == -1)
 			strcat(commandInfo, commands[command].name + sizeof("COMMAND_") - 1);
-		for (int i = 0; commands[command].input[i] != ARGTYPE_NONE; i++) {
-			char tmp[16];
-			bool var = false;
-			int value;
-			switch (commands[command].input[i]) {
-			case ARGTYPE_INT:
-			case ARGTYPE_PED_HANDLE:
-			case ARGTYPE_VEHICLE_HANDLE:
-			case ARGTYPE_OBJECT_HANDLE: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%d)" : " %d", value); break;
-			case ARGTYPE_FLOAT: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%.3f)" : " %.3f", *(float*)&value); break;
-			case ARGTYPE_STRING: sprintf(tmp, " '%s'", (const char*)&CTheScripts::ScriptSpace[m_nIp]); m_nIp += KEY_LENGTH_IN_SCRIPT; break;
-			case ARGTYPE_LABEL: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%s(%d))" : " %s(%d)", value >= 0 ? "G" : "L", abs(value)); break;
-			case ARGTYPE_BOOL: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%s)" : " %s", value ? "TRUE" : "FALSE"); break;
-			case ARGTYPE_ANDOR: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, " %d %ss", (value + 1) % 10, value / 10 == 0 ? "AND" : "OR"); break;
-			default: script_assert(0);
-			}
-			strcat(commandInfo, tmp);
-			if (commands[command].position == i)
-				strcat(commandInfo, commands[command].name_override);
-		}
+		LogInputs(this, command);
 		uint32 t = m_nIp;
 		m_nIp = storedIp;
 		storedIp = t;
+	}
+}
+
+static void
+ShowOnScreenWithoutUnderscores(char *commandInfo)
+{
+	for (int i = 0; commandInfo[i]; i++) {
+		if (commandInfo[i] == '_')
+			commandInfo[i] = ' ';
+	}
+	CDebug::DebugAddText(commandInfo);
+}
+
+static void
+LogOutput(CRunningScript *script, int32 command, int i)
+{
+	char tmp[16];
+	switch (commands[command].output[i]) {
+	case ARGTYPE_INT:
+	case ARGTYPE_PED_HANDLE:
+	case ARGTYPE_VEHICLE_HANDLE:
+	case ARGTYPE_OBJECT_HANDLE: script->GetStoredParameterForDebug(CRunningScript::commandInfo); sprintf(tmp, " (%d)", ScriptParams[i]); strcat(CRunningScript::commandInfo, tmp); break;
+	case ARGTYPE_FLOAT: script->GetStoredParameterForDebug(CRunningScript::commandInfo); sprintf(tmp, " (%8.3f)", *(float*)&ScriptParams[i]); strcat(CRunningScript::commandInfo, tmp); break;
+	default: script_assert(0 && "Script only returns INTs and FLOATs");
+	}
+}
+
+static void
+LogOutputs(CRunningScript *script, int32 command)
+{
+	for (int i = 0; commands[command].output[i] != ARGTYPE_NONE; i++) {
+		LogOutput(script, command, i);
 	}
 }
 
@@ -1358,26 +1402,12 @@ void CRunningScript::LogAfterProcessingCommand(int32 command)
 			uint32 t = m_nIp;
 			m_nIp = storedIp;
 			storedIp = t;
-			for (int i = 0; commands[command].output[i] != ARGTYPE_NONE; i++) {
-				char tmp[16];
-				switch (commands[command].output[i]) {
-				case ARGTYPE_INT:
-				case ARGTYPE_PED_HANDLE:
-				case ARGTYPE_VEHICLE_HANDLE:
-				case ARGTYPE_OBJECT_HANDLE: GetStoredParameterForDebug(commandInfo); sprintf(tmp, " (%d)", ScriptParams[i]); strcat(commandInfo, tmp); break;
-				case ARGTYPE_FLOAT: GetStoredParameterForDebug(commandInfo); sprintf(tmp, " (%8.3f)", *(float*)&ScriptParams[i]); strcat(commandInfo, tmp); break;
-				default: script_assert(0 && "Script only returns INTs and FLOATs");
-				}
-			}
+			LogOutputs(this, command);
 			m_nIp = storedIp;
 		}
 		PrintToLog("%s\n", commandInfo);
 		if (m_bMissionFlag) {
-			for (int i = 0; commandInfo[i]; i++) {
-				if (commandInfo[i] == '_')
-					commandInfo[i] = ' ';
-			}
-			CDebug::DebugAddText(commandInfo);
+			ShowOnScreenWithoutUnderscores(commandInfo);
 		}
 	}
 }
