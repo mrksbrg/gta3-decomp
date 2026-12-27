@@ -52,6 +52,12 @@ IsNight(void)
 	return CClock::GetHours() > 18 || CClock::GetHours() < 7;
 }
 
+static bool
+ShinesOnlyInFog(C2dEffect *effect, bool lightOn)
+{
+	return effect->light.flags & LIGHTFLAG_FOG_NORMAL && lightOn && effect->light.range == 0.0f;
+}
+
 static void
 AddLightPoint(C2dEffect *effect, const CVector &pos, bool lightOn)
 {
@@ -61,7 +67,7 @@ AddLightPoint(C2dEffect *effect, const CVector &pos, bool lightOn)
 			effect->light.range,
 			effect->col.r/255.0f, effect->col.g/255.0f, effect->col.b/255.0f,
 			CPointLights::FOG_ALWAYS, true);
-	}else if(effect->light.flags & LIGHTFLAG_FOG_NORMAL && lightOn && effect->light.range == 0.0f){
+	}else if(ShinesOnlyInFog(effect, lightOn)){
 		CPointLights::AddLight(CPointLights::LIGHT_FOGONLY,
 			pos, CVector(0.0f, 0.0f, 0.0f),
 			effect->light.range,
