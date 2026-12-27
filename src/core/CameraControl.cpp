@@ -246,6 +246,16 @@ PlaceFixedCamOnce(CCamera *cam, float fixedModeDist, float camAngle, bool &Place
 	}
 }
 
+static void
+CheckArrestOfPlayer(CCamera *cam, int LastPedState, bool &startArrestCam)
+{
+	if(LastPedState != PED_ARRESTED && PLAYER->GetPedState() == PED_ARRESTED){
+		if(cam->CarZoomIndicator != CAM_ZOOM_1STPRS && cam->pTargetEntity->IsVehicle())
+			startArrestCam = true;
+	}else
+		startArrestCam = false;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -597,11 +607,7 @@ CCamera::CamControl(void)
 	static int LastPedState;
 	bool startArrestCam = false;
 
-	if(LastPedState != PED_ARRESTED && PLAYER->GetPedState() == PED_ARRESTED){
-		if(CarZoomIndicator != CAM_ZOOM_1STPRS && pTargetEntity->IsVehicle())
-			startArrestCam = true;
-	}else
-		startArrestCam = false;
+	CheckArrestOfPlayer(this, LastPedState, startArrestCam);
 	LastPedState = PLAYER->GetPedState();
 	if(startArrestCam){
 		StartArrestCam(this, ReqMode);
