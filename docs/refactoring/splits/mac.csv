@@ -110,3 +110,4 @@ src/core/ControllerMenuButtons.cpp,src/core/ControllerButtons.cpp,06885e6411
 src/core/GameRestart.cpp,src/core/GameStart.cpp,057c94fe23
 src/control/CarCtrlWeaveAngle.cpp,src/control/CarCtrlWeave.cpp,778f8ba0a5
 src/control/CarCtrlSteerMission.cpp,src/control/CarCtrlSteer.cpp,9cb0138fff
+src/core/WantedCrimes.cpp,src/core/Wanted.cpp,eed7cdb72a
