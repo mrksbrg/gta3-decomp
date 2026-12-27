@@ -890,6 +890,35 @@ SlowDownUpwardMovement(float &yMovement)
 		yMovement = yMovement * 0.5;
 }
 
+static void
+FindAlphaOffsetOfZoom(CVehicle *car, bool isHeli, uint8 alphaArrPos, float &zoomModeAlphaOffset)
+{
+	static float ZmOneAlphaOffsetLCS[] = { 0.12f, 0.08f, 0.15f, 0.08f, 0.08f };
+	static float ZmTwoAlphaOffsetLCS[] = { 0.1f, 0.08f, 0.3f, 0.08f, 0.08f };
+	static float ZmThreeAlphaOffsetLCS[] = { 0.065f, 0.05f, 0.15f, 0.06f, 0.08f };
+
+	if (isHeli && car->GetStatus() == STATUS_PLAYER_REMOTE)
+		zoomModeAlphaOffset = ZmTwoAlphaOffsetLCS[alphaArrPos];
+	else {
+		switch ((int)TheCamera.CarZoomIndicator) {
+			// near
+		case CAM_ZOOM_1:
+			zoomModeAlphaOffset = ZmOneAlphaOffsetLCS[alphaArrPos];
+			break;
+			// mid
+		case CAM_ZOOM_2:
+			zoomModeAlphaOffset = ZmTwoAlphaOffsetLCS[alphaArrPos];
+			break;
+			// far
+		case CAM_ZOOM_3:
+			zoomModeAlphaOffset = ZmThreeAlphaOffsetLCS[alphaArrPos];
+			break;
+		default:
+			break;
+		}
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -940,30 +969,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	// RC Heli/planes use same alpha values with heli/planes (LCS firetruck will fallback to 0)
 	uint8 alphaArrPos = (camSetArrPos > 4 ? (isPlane ? 3 : (isHeli ? 2 : 0)) : camSetArrPos);
 	float zoomModeAlphaOffset = 0.0f;
-	static float ZmOneAlphaOffsetLCS[] = { 0.12f, 0.08f, 0.15f, 0.08f, 0.08f };
-	static float ZmTwoAlphaOffsetLCS[] = { 0.1f, 0.08f, 0.3f, 0.08f, 0.08f };
-	static float ZmThreeAlphaOffsetLCS[] = { 0.065f, 0.05f, 0.15f, 0.06f, 0.08f };
-
-	if (isHeli && car->GetStatus() == STATUS_PLAYER_REMOTE)
-		zoomModeAlphaOffset = ZmTwoAlphaOffsetLCS[alphaArrPos];
-	else {
-		switch ((int)TheCamera.CarZoomIndicator) {
-			// near
-		case CAM_ZOOM_1:
-			zoomModeAlphaOffset = ZmOneAlphaOffsetLCS[alphaArrPos];
-			break;
-			// mid
-		case CAM_ZOOM_2:
-			zoomModeAlphaOffset = ZmTwoAlphaOffsetLCS[alphaArrPos];
-			break;
-			// far
-		case CAM_ZOOM_3:
-			zoomModeAlphaOffset = ZmThreeAlphaOffsetLCS[alphaArrPos];
-			break;
-		default:
-			break;
-		}
-	}
+	FindAlphaOffsetOfZoom(car, isHeli, alphaArrPos, zoomModeAlphaOffset);
 
 	CColModel* carCol = (CColModel*)car->GetColModel();
 	float colMaxZ = carCol->boundingBox.max.z;  // As opposed to LCS and SA, VC does this: carCol->boundingBox.max.z - carCol->boundingBox.min.z;
