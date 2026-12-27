@@ -33,7 +33,7 @@ int8 CRunningScript::ClearAreaOfChars()
 		infZ = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[2];
 	}
-	CWorld::ClearPedsFromArea(infX, infY, infZ, supX, supY, supZ);
+	CWorld::ClearPedsFromArea({ infX, infY, infZ, supX, supY, supZ });
 	return 0;
 }
 
