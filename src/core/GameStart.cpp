@@ -353,6 +353,17 @@ PositionObjectsAndResolveVisibilities(void)
 #endif
 }
 
+static void
+InitPedsAndEvents(void)
+{
+	CPed::Initialise();
+	CRouteNode::Initialise();
+	CEventList::Initialise();
+#ifdef SCREEN_DROPLETS
+	ScreenDroplets::Initialise();
+#endif
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -462,12 +473,7 @@ bool CGame::Initialise(const char* datFile)
 
 	LoadAnimations();
 
-	CPed::Initialise();
-	CRouteNode::Initialise();
-	CEventList::Initialise();
-#ifdef SCREEN_DROPLETS
-	ScreenDroplets::Initialise();
-#endif
+	InitPedsAndEvents();
 	InitRadarWeaponsAndPopulation();
 #if GTA_VERSION <= GTA3_PS2_160
 	for (int i = 0; i < NUMPLAYERS; i++)
