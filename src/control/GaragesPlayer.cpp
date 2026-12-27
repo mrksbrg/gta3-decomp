@@ -212,6 +212,17 @@ StartRespray(CGarage *garage)
 	CStats::CheckPointReachedSuccessfully();
 }
 
+static void
+KeepCarFromBurning(void)
+{
+#ifdef FIX_BUGS
+	if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar())
+#else
+	if (FindPlayerVehicle())
+#endif
+		((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -227,12 +238,7 @@ void CGarage::UpdatePaintShop()
 			StartRespray(this);
 		}
 		UpdateDoorsHeight();
-#ifdef FIX_BUGS
-		if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar())
-#else
-		if (FindPlayerVehicle())
-#endif
-			((CAutomobile*)(FindPlayerVehicle()))->m_fFireBlowUpTimer = 0.0f;
+		KeepCarFromBurning();
 		CallOffChaseAround(this);
 		break;
 	case GS_FULLYCLOSED:
