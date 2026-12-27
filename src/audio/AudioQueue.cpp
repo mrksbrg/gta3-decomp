@@ -188,23 +188,6 @@ FollowEntityWhileReleasing(cAudioManager *manager, tSound &sample)
 }
 #endif
 
-#ifdef FIX_BUGS
-static void
-StartFadingOut(tSound &sample)
-{
-	if (sample.m_nVolumeChange == -1) {
-		sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
-		if (sample.m_nVolumeChange <= 0)
-			sample.m_nVolumeChange = 1;
-#ifdef EXTERNAL_3D_SOUND
-		sample.m_nEmittingVolumeChange = sample.m_nEmittingVolume / sample.m_nFramesToPlay;
-		if (sample.m_nEmittingVolumeChange <= 0)
-			sample.m_nEmittingVolumeChange = 1;
-#endif
-	}
-}
-#endif
-
 void
 cAudioManager::AddReleasingSounds()
 {
@@ -239,7 +222,16 @@ cAudioManager::AddReleasingSounds()
 			if (sample.m_nFramesToPlay <= 0)
 				continue;
 			if (sample.m_nLoopCount == 0) {
-				StartFadingOut(sample);
+				if (sample.m_nVolumeChange == -1) {
+					sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
+					if (sample.m_nVolumeChange <= 0)
+						sample.m_nVolumeChange = 1;
+#ifdef EXTERNAL_3D_SOUND
+					sample.m_nEmittingVolumeChange = sample.m_nEmittingVolume / sample.m_nFramesToPlay;
+					if (sample.m_nEmittingVolumeChange <= 0)
+						sample.m_nEmittingVolumeChange = 1;
+#endif
+				}
 				if (sample.m_nVolume <= sample.m_nVolumeChange * CTimer::GetTimeStepFix()) {
 					sample.m_nFramesToPlay = 0;
 					continue;
