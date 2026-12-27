@@ -91,6 +91,14 @@ FindOrientation(CEntity *entity)
 		return CGeneral::GetATanOfXY(entity->GetForward().x, entity->GetForward().y);
 }
 
+static void
+TurnTo(CCam *cam, int32 direction)
+{
+	if(cam->DirectionWasLooking != direction)
+		TheCamera.m_bJust_Switched = true;
+	cam->DirectionWasLooking = direction;
+}
+
 void
 CCam::Process(void)
 {
@@ -299,31 +307,21 @@ CCam::Process(void)
 		   CamTargetEntity->IsVehicle()){
 			if(CPad::GetPad(0)->GetLookBehindForCar()){
 				LookBehind();
-				if(DirectionWasLooking != LOOKING_BEHIND)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_BEHIND;
+				TurnTo(this, LOOKING_BEHIND);
 			}else if(CPad::GetPad(0)->GetLookLeft()){
 				LookLeft();
-				if(DirectionWasLooking != LOOKING_LEFT)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_LEFT;
+				TurnTo(this, LOOKING_LEFT);
 			}else if(CPad::GetPad(0)->GetLookRight()){
 				LookRight();
-				if(DirectionWasLooking != LOOKING_RIGHT)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_RIGHT;
+				TurnTo(this, LOOKING_RIGHT);
 			}else{
-				if(DirectionWasLooking != LOOKING_FORWARD)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_FORWARD;
+				TurnTo(this, LOOKING_FORWARD);
 			}
 		}
 		if(Mode == MODE_FOLLOWPED && CamTargetEntity->IsPed()){
 			if(CPad::GetPad(0)->GetLookBehindForPed()){
 				LookBehind();
-				if(DirectionWasLooking != LOOKING_BEHIND)
-					TheCamera.m_bJust_Switched = true;
-				DirectionWasLooking = LOOKING_BEHIND;
+				TurnTo(this, LOOKING_BEHIND);
 			}else
 				DirectionWasLooking = LOOKING_FORWARD;
 		}
