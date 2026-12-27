@@ -470,6 +470,7 @@ public:
 	int8 SetCharObjFleeCharOnFootTillSafe();
 	int8 SetCharObjFleePlayerOnFootTillSafe();
 	int8 SetCharObjFleeCharOnFootAlways();
+	int8 SetCharObjFleePlayerOnFootAlways();
 	int8 ProcessCommands500To599(int32);
 	int8 SetCharHealth();
 	int8 SetCharObjRunToCoord();
