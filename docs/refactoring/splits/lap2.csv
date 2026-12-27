@@ -174,3 +174,4 @@ src/vehicles/CarLights.cpp,src/vehicles/CarPreRender.cpp,20203b5cd2
 src/vehicles/CarLights.h,src/vehicles/CarPreRender.cpp,20203b5cd2
 src/core/CameraFollow.cpp,src/core/CameraTransition.cpp,93af0b9643
 src/core/CameraFollow.h,src/core/CameraTransition.cpp,93af0b9643
+src/core/CameraObbeTime.cpp,src/core/CameraObbe.cpp,e1c3dd5bf8
