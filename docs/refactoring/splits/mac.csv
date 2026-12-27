@@ -312,3 +312,4 @@ src/core/WantedCrimeQueue.cpp,src/core/WantedCrimes.cpp,05e6a61d83
 src/math/MatrixSetRotationOnly.cpp,src/math/MatrixSetRotation.cpp,34fcd82e28
 src/renderer/FluffDigitalClockInit.cpp,src/renderer/FluffDigitalClock.cpp,e33202df1f
 src/audio/AudioLogicScriptWorkshops.cpp,src/audio/AudioLogicScriptShops.cpp,1660631458
+src/control/Script3SpriteBlips.cpp,src/control/Script3Commands600Long.cpp,8cf937bc9d
