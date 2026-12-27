@@ -86,6 +86,20 @@ FindSpeedOfVehicle(CEntity *entity)
 		return -Min(Sqrt(SQR(FwdSpeedX) + SQR(FwdSpeedY))/1.8f, 0.5f);
 }
 
+static void
+LookAround(CCam *cam)
+{
+	if(&TheCamera.Cams[TheCamera.ActiveCam] == cam){
+		if(IsVehicleMode(cam->Mode) &&
+		   cam->CamTargetEntity->IsVehicle()){
+			LookOutOfCar(cam);
+		}
+		if(cam->Mode == CCam::MODE_FOLLOWPED && cam->CamTargetEntity->IsPed()){
+			LookBehindOnFoot(cam);
+		}
+	}
+}
+
 void
 CCam::Process(void)
 {
@@ -274,15 +288,7 @@ CCam::Process(void)
 	LookingLeft = false;
 	LookingRight = false;
 	SourceBeforeLookBehind = Source;
-	if(&TheCamera.Cams[TheCamera.ActiveCam] == this){
-		if(IsVehicleMode(Mode) &&
-		   CamTargetEntity->IsVehicle()){
-			LookOutOfCar(this);
-		}
-		if(Mode == MODE_FOLLOWPED && CamTargetEntity->IsPed()){
-			LookBehindOnFoot(this);
-		}
-	}
+	LookAround(this);
 
 	if(IsFirstPersonMode(Mode) || GetWeaponFirstPersonOn())
 		ClipIfPedInFrontOfPlayer();
