@@ -381,12 +381,25 @@ DeleteNotInFrustumColumnByColumn(const SectorBlock &block, size_t mem)
 }
 
 static void
-DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
+DeleteFromFarthestRow(const SectorBlock &block, size_t mem)
 {
 	int x, y;
+	CSector *sect;
+
+	for(x = block.xmin; x <= block.xmax; x++){
+		for(y = block.ymax; y != block.ymin; y -= block.inc){
+			sect = CWorld::GetSector(x, y);
+			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+				return;
+		}
+	}
+}
+
+static void
+DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
+{
 	int xmin, xmax, ymin, ymax;
 	int inc;
-	CSector *sect;
 
 	// looking north/south
 
@@ -428,13 +441,7 @@ DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
 		return;
 
 	// As last resort, delete objects from the last step more aggressively
-	for(x = xmin; x <= xmax; x++){
-		for(y = ymax; y != ymin; y -= inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
+	DeleteFromFarthestRow({ xmin, xmax, ymin, ymax, inc }, mem);
 }
 
 void
