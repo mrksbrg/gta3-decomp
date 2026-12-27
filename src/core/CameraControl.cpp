@@ -237,15 +237,6 @@ FixCameraForSyphon(int16 &ReqMode, float &fixedModeDist)
 	ReqMode = CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
 }
 
-static void
-PlaceFixedCamOnce(CCamera *cam, float fixedModeDist, float camAngle, bool &PlaceForFixedWhenSniperFound)
-{
-	if(!PlaceForFixedWhenSniperFound){
-		PlaceFixedCamForSniper(cam, fixedModeDist, camAngle);
-		PlaceForFixedWhenSniperFound = true;
-	}
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -577,7 +568,10 @@ CCamera::CamControl(void)
 							FixCameraForSyphon(ReqMode, fixedModeDist);
 						}
 						if(ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
-							PlaceFixedCamOnce(this, fixedModeDist, camAngle, PlaceForFixedWhenSniperFound);
+							if(!PlaceForFixedWhenSniperFound){
+								PlaceFixedCamForSniper(this, fixedModeDist, camAngle);
+								PlaceForFixedWhenSniperFound = true;
+							}
 						}else
 							PlaceForFixedWhenSniperFound = false;
 					}
