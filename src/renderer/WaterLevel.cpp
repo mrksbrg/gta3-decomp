@@ -397,6 +397,12 @@ ConnectNeighbours(int8 (*waterBlocks)[MAX_SMALL_SECTORS], bool (*isConnected)[MA
 	}
 }
 
+static bool
+IsIsolatedWater(int8 waterBlock, bool isConnected, const float *waterZs)
+{
+	return waterBlock >= 0 && !isConnected && waterZs[waterBlock] == 0.0f;
+}
+
 void
 CWaterLevel::RemoveIsolatedWater()
 {
@@ -427,7 +433,7 @@ CWaterLevel::RemoveIsolatedWater()
 	{
 		for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
 		{
-			if (aWaterFineBlockList[x][y] >= 0 && !isConnected[x][y] && ms_aWaterZs[aWaterFineBlockList[x][y]] == 0.0f)
+			if (IsIsolatedWater(aWaterFineBlockList[x][y], isConnected[x][y], ms_aWaterZs))
 			{
 				numRemoved++;
 				aWaterFineBlockList[x][y] = NO_WATER;

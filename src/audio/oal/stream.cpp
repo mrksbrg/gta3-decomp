@@ -1201,6 +1201,12 @@ CStream::CStream(ALuint *sources, ALuint (&buffers)[NUM_STREAMBUFFERS]) :
 {
 }
 
+static bool
+IsFileOpen(IDecoder *file)
+{
+	return file && file->IsOpened();
+}
+
 bool CStream::Open(const char* filename, uint32 overrideSampleRate)
 {
 	if (IsOpened()) return false;
@@ -1254,7 +1260,7 @@ bool CStream::Open(const char* filename, uint32 overrideSampleRate)
 	else 
 		m_pSoundFile = nil;
 
-	if ( m_pSoundFile && m_pSoundFile->IsOpened() )
+	if ( IsFileOpen(m_pSoundFile) )
 	{
 		uint32 bufSize = m_pSoundFile->GetBufferSize();
 		if(bufSize != 0) { // Otherwise it's deferred
