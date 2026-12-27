@@ -267,6 +267,12 @@ FindPitch(float pathPosition)
 	return pitch;
 }
 
+static bool
+IsExplosionFrame(int frm, int lastFrame)
+{
+	return frm >= 40 && frm <= lastFrame && frm & 1;
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -307,7 +313,7 @@ CPlane::ProcessControl(void)
 						colors[nFrameGen&7], rotSpeed, 0, f, 0);
 				}
 			}
-			if(frm >= 40 && frm <= 80 && frm & 1){
+			if(IsExplosionFrame(frm, 80)){
 				if(frm & 1){
 					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
 					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
@@ -361,7 +367,7 @@ CPlane::ProcessControl(void)
 						colors[nFrameGen&7], rotSpeed, 0, f, 0);
 				}
 			}
-			if(frm >= 40 && frm <= 60 && frm & 1){
+			if(IsExplosionFrame(frm, 60)){
 				if(frm & 1){
 					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
 					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
