@@ -1953,6 +1953,33 @@ StartModelViewer(void)
 }
 #endif
 
+static void
+InitialiseGameOnce(void)
+{
+	//CoUninitialize();
+
+#ifdef PS2_MENU
+	extern char version_name[64];
+	if ( CGame::frenchGame || CGame::germanGame )
+		LoadingScreen(NULL, version_name, "loadsc24");
+	else
+		LoadingScreen(NULL, version_name, "loadsc0");
+
+	printf("Into TheGame!!!\n");
+#else				
+	LoadingScreen(nil, nil, "loadsc0");
+#endif
+	if ( !CGame::InitialiseOnceAfterRW() )
+		RsGlobal.quit = TRUE;
+
+#ifdef PS2_MENU
+	gGameState = GS_INIT_PLAYING_GAME;
+#else
+	gGameState = GS_INIT_FRONTEND;
+	TRACE("gGameState = GS_INIT_FRONTEND;");
+#endif
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2239,28 +2266,7 @@ main(int argc, char *argv[])
 
 					case GS_INIT_ONCE:
 					{
-						//CoUninitialize();
-						
-#ifdef PS2_MENU
-						extern char version_name[64];
-						if ( CGame::frenchGame || CGame::germanGame )
-							LoadingScreen(NULL, version_name, "loadsc24");
-						else
-							LoadingScreen(NULL, version_name, "loadsc0");
-						
-						printf("Into TheGame!!!\n");
-#else				
-						LoadingScreen(nil, nil, "loadsc0");
-#endif
-						if ( !CGame::InitialiseOnceAfterRW() )
-							RsGlobal.quit = TRUE;
-						
-#ifdef PS2_MENU
-						gGameState = GS_INIT_PLAYING_GAME;
-#else
-						gGameState = GS_INIT_FRONTEND;
-						TRACE("gGameState = GS_INIT_FRONTEND;");
-#endif
+						InitialiseGameOnce();
 						break;
 					}
 					
