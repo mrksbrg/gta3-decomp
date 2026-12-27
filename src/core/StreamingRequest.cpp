@@ -188,6 +188,20 @@ MustUrgentFilesGoFirst(int streamId)
 	return CStreaming::ms_numPriorityRequests != 0 && !CStreaming::ms_aInfoForModel[streamId].IsPriority();
 }
 
+static void
+ReadChannel(int32 ch, int imgOffset, uint32 posn, int totalSize)
+{
+	// Now read the data
+	assert(!(CStreaming::ms_bLoadingBigModel && ch == 1));	// this would clobber the buffer
+	if(CdStreamRead(ch, CStreaming::ms_pStreamingBuffer[ch], imgOffset+posn, totalSize) == STREAM_NONE)
+		debug("FUCKFUCKFUCK\n");
+	CStreaming::ms_channel[ch].state = CHANNELSTATE_READING;
+	CStreaming::ms_channel[ch].field24 = 0;
+	CStreaming::ms_channel[ch].size = totalSize;
+	CStreaming::ms_channel[ch].position = imgOffset+posn;
+	CStreaming::ms_channel[ch].numTries = 0;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -259,13 +273,5 @@ CStreaming::RequestModelStream(int32 ch)
 
 	// clear remaining slots
 	ClearSlotsFrom(ch, i);
-	// Now read the data
-	assert(!(ms_bLoadingBigModel && ch == 1));	// this would clobber the buffer
-	if(CdStreamRead(ch, ms_pStreamingBuffer[ch], imgOffset+posn, totalSize) == STREAM_NONE)
-		debug("FUCKFUCKFUCK\n");
-	ms_channel[ch].state = CHANNELSTATE_READING;
-	ms_channel[ch].field24 = 0;
-	ms_channel[ch].size = totalSize;
-	ms_channel[ch].position = imgOffset+posn;
-	ms_channel[ch].numTries = 0;
+	ReadChannel(ch, imgOffset, posn, totalSize);
 }
