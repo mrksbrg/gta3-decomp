@@ -50,12 +50,13 @@ CFileLoader::LoadCollisionFromDatFile(int currlevel)
 		if(*line == '#')
 			continue;
 
-		if(strncmp(line, "COLFILE", 7) == 0){
-			int level;
-			sscanf(line+8, "%d", &level);
-			if(currlevel == level)
-				LoadCollisionFile(line+10);
-		}
+		if(strncmp(line, "COLFILE", 7) != 0)
+			continue;
+
+		int level;
+		sscanf(line+8, "%d", &level);
+		if(currlevel == level)
+			LoadCollisionFile(line+10);
 	}
 
 	CFileMgr::CloseFile(fd);

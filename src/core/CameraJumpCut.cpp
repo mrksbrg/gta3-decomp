@@ -60,13 +60,19 @@ CheckJumpCutToGarage(CCamera *cam, bool stairs, bool &switchByJumpCut)
 	}
 }
 
+static void
+CheckJumpCutToFirstPerson(CCamera *cam, bool &switchByJumpCut)
+{
+	// Going into any 1st person mode is a jump cut
+	if(cam->pTargetEntity->IsPed())
+		switchByJumpCut = true;
+}
+
 void
 CheckJumpCutToTarget(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJumpCut)
 {
 	if(IsFirstPersonOrArrestMode(ReqMode)){
-		// Going into any 1st person mode is a jump cut
-		if(cam->pTargetEntity->IsPed())
-			switchByJumpCut = true;
+		CheckJumpCutToFirstPerson(cam, switchByJumpCut);
 	}else if(ReqMode == CCam::MODE_FIXED && cam->m_bPlayerIsInGarage){
 		// Going from 1st peron mode into garage
 		CheckJumpCutToGarage(cam, stairs, switchByJumpCut);
