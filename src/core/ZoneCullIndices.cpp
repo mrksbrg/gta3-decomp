@@ -244,12 +244,18 @@ AddHiddenTreadables(int zoneId)
 	}
 }
 
+static bool
+IsSmallBuildingNearZone(int zoneId, int i, CBuilding *building)
+{
+	return building != nil && !building->bIsBIGBuilding && CCullZones::aZones[zoneId].IsEntityCloseEnoughToZone(building, CCullZones::aPointersToBigBuildingsForBuildings[i] != -1);
+}
+
 static void
 AddHiddenBuildings(int zoneId)
 {
 	for (int i = CPools::GetBuildingPool()->GetSize() - 1; i >= 0; i--) {
 		CBuilding *building = CPools::GetBuildingPool()->GetSlot(i);
-		if (building != nil && !building->bIsBIGBuilding && CCullZones::aZones[zoneId].IsEntityCloseEnoughToZone(building, CCullZones::aPointersToBigBuildingsForBuildings[i] != -1)) {
+		if (IsSmallBuildingNearZone(zoneId, i, building)) {
 			CBuilding *LODbuilding = GetBigBuilding(CCullZones::aPointersToBigBuildingsForBuildings[i]);
 
 			if (!CCullZones::aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
