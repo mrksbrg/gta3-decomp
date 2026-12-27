@@ -256,6 +256,15 @@ CCam::PrintMode(void)
 	PrintCamChoice(this, buf);
 }
 
+static void
+LimitRunningVectors(CCam *cam)
+{
+	if(cam->m_iRunningVectorArrayPos >= NUMBER_OF_VECTORS_FOR_AVERAGE)
+		cam->m_iRunningVectorArrayPos = NUMBER_OF_VECTORS_FOR_AVERAGE-1;
+	if(cam->m_iRunningVectorCounter > NUMBER_OF_VECTORS_FOR_AVERAGE+1)
+		cam->m_iRunningVectorCounter = NUMBER_OF_VECTORS_FOR_AVERAGE+1;
+}
+
 // This code is really bad. wtf R*?
 CVector
 CCam::DoAverageOnVector(const CVector &vec)
@@ -281,10 +290,7 @@ CCam::DoAverageOnVector(const CVector &vec)
 
 	m_iRunningVectorArrayPos++;
 	m_iRunningVectorCounter++;
-	if(m_iRunningVectorArrayPos >= NUMBER_OF_VECTORS_FOR_AVERAGE)
-		m_iRunningVectorArrayPos = NUMBER_OF_VECTORS_FOR_AVERAGE-1;
-	if(m_iRunningVectorCounter > NUMBER_OF_VECTORS_FOR_AVERAGE+1)
-		m_iRunningVectorCounter = NUMBER_OF_VECTORS_FOR_AVERAGE+1;
+	LimitRunningVectors(this);
 
 	return Average;
 }
