@@ -251,6 +251,21 @@ FitBomb(CGarage *garage)
 }
 
 static void
+TellHowToArm(int16 Mode, const char *text, const char *textForMode3)
+{
+	switch (Mode) {
+	case 0:
+	case 1:
+	case 2:
+		CHud::SetHelpMessage(TheText.Get(text), false);
+		break;
+	case 3:
+		CHud::SetHelpMessage(TheText.Get(textForMode3), false);
+		break;
+	}
+}
+
+static void
 ExplainBomb(CGarage *garage)
 {
 #ifdef DETECT_PAD_INPUT_SWITCH
@@ -260,28 +275,10 @@ ExplainBomb(CGarage *garage)
 #endif
 	switch (garage->m_eGarageType) {
 	case GARAGE_BOMBSHOP1:
-		switch (Mode) {
-		case 0:
-		case 1:
-		case 2:
-			CHud::SetHelpMessage(TheText.Get("GA_6"), false); // Arm with ~h~~k~~PED_FIREWEAPON~ button~w~. Bomb will go off when engine is started.
-			break;
-		case 3:
-			CHud::SetHelpMessage(TheText.Get("GA_6B"), false); // Arm with ~h~~k~~PED_FIREWEAPON~ button~w~. Bomb will go off when engine is started.
-			break;
-		}
+		TellHowToArm(Mode, "GA_6", "GA_6B"); // Arm with ~h~~k~~PED_FIREWEAPON~ button~w~. Bomb will go off when engine is started.
 		break;
 	case GARAGE_BOMBSHOP2:
-		switch (Mode) {
-		case 0:
-		case 1:
-		case 2:
-			CHud::SetHelpMessage(TheText.Get("GA_7"), false); // Park it, prime it by pressing the ~h~~k~~PED_FIREWEAPON~ button~w~ and LEG IT!
-			break;
-		case 3:
-			CHud::SetHelpMessage(TheText.Get("GA_7B"), false); // Park it, prime it by pressing the ~h~~k~~PED_FIREWEAPON~ button~w~ and LEG IT!
-			break;
-		}
+		TellHowToArm(Mode, "GA_7", "GA_7B"); // Park it, prime it by pressing the ~h~~k~~PED_FIREWEAPON~ button~w~ and LEG IT!
 		break;
 	case GARAGE_BOMBSHOP3:
 		CHud::SetHelpMessage(TheText.Get("GA_8"), false); // Use the detonator to activate the bomb.
