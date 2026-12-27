@@ -3346,3 +3346,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.cpp src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CStreaming::LoadCdDirectory,src/core/Streaming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Streaming.cpp: CStreaming::LoadCdDirectory differs
 2026-12-27,,E,CFileLoader::LoadScene,src/core/FileLoaderScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PoolsSave.cpp:157 is behind an #if and in another function now: #ifdef MISSION_REPLAY. Other settings do not prove it either: not the same code in src/core/PoolsSave.cpp with COMPATIBLE_SAVES off: CPools::SaveVehiclePool differs; nor by its text: CountMissionVehicles takes nNumCars as `int`, and that is not certainly the type of `nNumCars` in CPools::SaveVehiclePool"

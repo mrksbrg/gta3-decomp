@@ -143,14 +143,11 @@ IsVehicleEmpty(CVehicle *pVehicle, bool bHasPassenger)
 	return !pVehicle->pDriver && !bHasPassenger;
 }
 
-void CPools::SaveVehiclePool(uint8* buf, uint32* size)
+static void
+CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 {
-INITSAVEBUF
-	int nNumCars = 0;
-	int nNumBoats = 0;
-	int nPoolSize = GetVehiclePool()->GetSize();
 	for (int i = 0; i < nPoolSize; i++) {
-		CVehicle* pVehicle = GetVehiclePool()->GetSlot(i);
+		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
 		bool bHasPassenger = HasPassenger(pVehicle);
@@ -174,6 +171,15 @@ INITSAVEBUF
 #endif
 		}
 	}
+}
+
+void CPools::SaveVehiclePool(uint8* buf, uint32* size)
+{
+INITSAVEBUF
+	int nNumCars = 0;
+	int nNumBoats = 0;
+	int nPoolSize = GetVehiclePool()->GetSize();
+	CountMissionVehicles(nPoolSize, nNumCars, nNumBoats);
 	*size = nNumCars * (sizeof(uint32) + sizeof(int16) + sizeof(int32) + CAutomobile::nSaveStructSize) + sizeof(int) +
 		nNumBoats * (sizeof(uint32) + sizeof(int16) + sizeof(int32) + CBoat::nSaveStructSize) + sizeof(int);
 	WriteSaveBuf(buf, nNumCars);
