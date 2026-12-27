@@ -159,15 +159,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 				RoofZ = colpoint.point.z;
 			}
 			if(FoundRoof){
-				if(Source.z - RoofZ < 0.9f){
-					PreviouslyFailedRoadHeightCheck = true;
-					TargetZOffSet = RoofZ + 0.9f - Source.z;
-				}else{
-					if(m_bCollisionChecksOn)
-						PreviouslyFailedRoadHeightCheck = false;
-					else
-						TargetZOffSet = 0.0f;
-				}
+				KeepAboveRoad(this, RoofZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
 			}
 		}
 	}
