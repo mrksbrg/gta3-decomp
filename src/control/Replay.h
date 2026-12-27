@@ -324,6 +324,7 @@ private:
 	static void ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer);
 	static void ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car);
 	static void PlayBackCamera(tGeneralPacket *pg, float interpolation, float split);
+	static void PlayBackTimer(tTimerPacket *pt, CAddressInReplayBuffer *buffer, uint32 *pTimer);
 	static void PlayBackWeather(tWeatherPacket *pw, CAddressInReplayBuffer *buffer);
 	static void PlayBackBulletTrace(tBulletTracePacket *pb, CAddressInReplayBuffer *buffer);
 	static void TurnWheelsOrGun(CVehicle *vehicle, tVehicleUpdatePacket *vp);

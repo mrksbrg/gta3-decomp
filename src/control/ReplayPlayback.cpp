@@ -308,6 +308,15 @@ CReplay::PlayBackWeather(tWeatherPacket *pw, CAddressInReplayBuffer *buffer)
 	buffer->m_nOffset += sizeof(tWeatherPacket);
 }
 
+void
+CReplay::PlayBackTimer(tTimerPacket *pt, CAddressInReplayBuffer *buffer, uint32 *pTimer)
+{
+	if (pTimer)
+		*pTimer = pt->timer;
+	CTimer::SetTimeInMilliseconds(pt->timer);
+	buffer->m_nOffset += sizeof(tTimerPacket);
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -391,10 +400,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_TIMER:
 		{
 			tTimerPacket* pt = (tTimerPacket*)&ptr[offset];
-			if (pTimer)
-				*pTimer = pt->timer;
-			CTimer::SetTimeInMilliseconds(pt->timer);
-			buffer->m_nOffset += sizeof(tTimerPacket);
+			PlayBackTimer(pt, buffer, pTimer);
 			break;
 		}
 		case REPLAYPACKET_BULLET_TRACES:
