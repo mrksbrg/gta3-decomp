@@ -876,6 +876,15 @@ CReplay::PlayBackPed(tPedUpdatePacket *pu, float interpolation, CAddressInReplay
 	ProcessPedUpdate(CPools::GetPedPool()->GetSlot(pu->index), interpolation, buffer);
 }
 
+static void
+RemoveRemainingEntities(int vehicle_min_index, int ped_min_index)
+{
+	for (int i = vehicle_min_index; i < CPools::GetVehiclePool()->GetSize(); i++)
+		RemoveVehicleInSlot(i);
+	for (int i = ped_min_index; i < CPools::GetPedPool()->GetSize(); i++)
+		RemovePedInSlot(i);
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -1016,10 +1025,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		}
 	}
 	buffer->m_nOffset += 4;
-	for (int i = vehicle_min_index; i < CPools::GetVehiclePool()->GetSize(); i++)
-		RemoveVehicleInSlot(i);
-	for (int i = ped_min_index; i < CPools::GetPedPool()->GetSize(); i++)
-		RemovePedInSlot(i);
+	RemoveRemainingEntities(vehicle_min_index, ped_min_index);
 	ProcessReplayCamera();
 	return false;
 }
