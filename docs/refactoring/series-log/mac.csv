@@ -235,4 +235,4 @@ mac-233,src/core/WorldFindInRangeSectors.cpp,smell Excess Number of Function Arg
 mac-234,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-27 15:18,2d63238659,7.14,4,2026-12-27 15:22,c34852ad4a,7.5 8.95,kept
 mac-235,src/entities/PhysicalSectorList.cpp,function CPhysical::ProcessCollisionSectorList,2026-12-27 15:26,2f2f95429f,7.92,2,2026-12-27 15:28,66c854d054,8.03,kept
 mac-236,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments,2026-12-27 15:29,da7f57b881,8.81,3,2026-12-27 15:34,48e86801a3,8.81,undone
-mac-237,src/renderer/ShadowsCast.cpp,smell Excess Number of Function Arguments,2026-12-27 15:34,08f0d6dd4b,8.51,,,,,open
+mac-237,src/renderer/ShadowsCast.cpp,smell Excess Number of Function Arguments,2026-12-27 15:34,08f0d6dd4b,8.51,5,2026-12-27 15:39,456294900f,8.51,undone
