@@ -24,6 +24,17 @@ CanUseSelectedWeapon(CPlayerPed *player)
 	return player->HasWeapon(player->m_nSelectedWepSlot) && player->GetWeapon(player->m_nSelectedWepSlot).HasWeaponAmmoToBeUsed();
 }
 
+static void
+SelectNextWeapon(CPlayerPed *player)
+{
+	for (player->m_nSelectedWepSlot = player->m_currentWeapon + 1; player->m_nSelectedWepSlot < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; ++player->m_nSelectedWepSlot) {
+		if (CanUseSelectedWeapon(player)) {
+			return;
+		}
+	}
+	player->m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -35,12 +46,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 
 		if (IsNotInFirstPersonWeaponMode()) {
 
-			for (m_nSelectedWepSlot = m_currentWeapon + 1; m_nSelectedWepSlot < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; ++m_nSelectedWepSlot) {
-				if (CanUseSelectedWeapon(this)) {
-					goto switchDetectDone;
-				}
-			}
-			m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
+			SelectNextWeapon(this);
 		}
 	} else if (SwitchesToPreviousWeapon(this, padUsed)) {
 		if (IsNotAimingThroughScope()) {
