@@ -296,12 +296,28 @@ CountDownRetuning(cMusicManager *manager)
 #endif
 }
 
+static void
+SetRadioVolume(int8 &nFramesSinceCutsceneEnded)
+{
+	uint8 volume;
+
+	if (CTimer::GetIsSlowMotionActive()) {
+		FollowCameraTarget();
+	} else if (AudioManager.ShouldDuckMissionAudio()) {
+		SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
+		nFramesSinceCutsceneEnded = 0;
+	} else {
+		FadeInAfterCutscene(nFramesSinceCutsceneEnded, volume);
+		LowerVolumeWhileRetuning(volume);
+		SampleManager.SetStreamedVolumeAndPan(volume, 63, FALSE);
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
 	bool8 bRadioOff = FALSE;
 	static int8 nFramesSinceCutsceneEnded = -1;
-	uint8 volume;
 
 	m_bPreviousPlayerInCar = m_bPlayerInCar;
 	m_bPlayerInCar = PlayerInCar();
@@ -352,16 +368,7 @@ cMusicManager::ServiceGameMode()
 		SetNextStation(this, bRadioOff);
 		if (m_nNextTrack < RADIO_OFF) {
 			ServiceTrackOrChangeChannel(this);
-			if (CTimer::GetIsSlowMotionActive()) {
-				FollowCameraTarget();
-			} else if (AudioManager.ShouldDuckMissionAudio()) {
-				SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
-				nFramesSinceCutsceneEnded = 0;
-			} else {
-				FadeInAfterCutscene(nFramesSinceCutsceneEnded, volume);
-				LowerVolumeWhileRetuning(volume);
-				SampleManager.SetStreamedVolumeAndPan(volume, 63, FALSE);
-			}
+			SetRadioVolume(nFramesSinceCutsceneEnded);
 			return;
 		}
 		TurnRadioOff(this, bRadioOff);
