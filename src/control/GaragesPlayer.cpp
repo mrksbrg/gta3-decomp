@@ -140,6 +140,14 @@ SayThatRepaintIsFree(void)
 }
 
 static void
+TakeMoneyForRespray(void)
+{
+	if (!CGarages::RespraysAreFree)
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - RESPRAY_PRICE);
+	CGarages::TriggerMessage("GA_2", -1, 4000, -1); // New engine and paint job. The cops won't recognize you!
+}
+
+static void
 FinishRespray(CGarage *garage)
 {
 	garage->m_eGarageState = GS_OPENING;
@@ -166,9 +174,7 @@ FinishRespray(CGarage *garage)
 		garage->CenterCarInGarage(FindPlayerVehicle());
 	}
 	if (bTakeMoney) {
-		if (!CGarages::RespraysAreFree)
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - RESPRAY_PRICE);
-		CGarages::TriggerMessage("GA_2", -1, 4000, -1); // New engine and paint job. The cops won't recognize you!
+		TakeMoneyForRespray();
 	}
 	else if (bChangedColour) {
 		SayThatRepaintIsFree();

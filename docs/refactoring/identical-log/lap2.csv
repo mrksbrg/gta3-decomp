@@ -3538,3 +3538,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CGarage::UpdateGarageForMissionCar,src/control/GaragesMission.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,CGarage::UpdateHideOutGarage,src/control/GaragesPlayer.cpp src/control/GaragesSafeHouse.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,OpenHideOutForPlayer,src/control/GaragesSafeHouse.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,FinishRespray,src/control/GaragesPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
