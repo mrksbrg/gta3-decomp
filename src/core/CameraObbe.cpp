@@ -356,6 +356,22 @@ WatchPlayerPassing(CCamera *camera, CVector &camPos, float height, float maxDist
 	return true;
 }
 
+static bool
+IsNoChaseToWatch(void)
+{
+#ifdef FIX_BUGS
+	if (CReplay::IsPlayingBack())
+		return true;
+#endif
+	if(FindPlayerPed()->m_pWanted->GetWantedLevel() < 1)
+		return true;
+	if(FindPlayerVehicle() == nil)
+		return true;
+	if(IsPlayerInBoat())
+		return true;
+	return false;
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -403,27 +419,11 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		TakeControl(FindPlayerEntity(), CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
 	case OBBE_COPCAR:
-#ifdef FIX_BUGS
-		if (CReplay::IsPlayingBack())
-			return false;
-#endif
-		if(FindPlayerPed()->m_pWanted->GetWantedLevel() < 1)
-			return false;
-		if(FindPlayerVehicle() == nil)
-			return false;
-		if(IsPlayerInBoat())
+		if(IsNoChaseToWatch())
 			return false;
 		return WatchChaseBehindPoliceCar(this);
 	case OBBE_COPCAR_WHEEL:
-#ifdef FIX_BUGS
-		if (CReplay::IsPlayingBack())
-			return false;
-#endif
-		if(FindPlayerPed()->m_pWanted->GetWantedLevel() < 1)
-			return false;
-		if(FindPlayerVehicle() == nil)
-			return false;
-		if(IsPlayerInBoat())
+		if(IsNoChaseToWatch())
 			return false;
 		return WatchChaseFromPoliceWheel(this);
 
