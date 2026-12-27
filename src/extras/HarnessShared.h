@@ -215,6 +215,11 @@ extern GenState gGen;
 enum { VIEW_LOOKS = 16, VIEW_LOOK_FRAMES = 30, VIEW_SCRIPTS = 8, VIEW_SCRIPT_FRAMES = 60,
 	VIEW_CYCLE = VIEW_LOOKS*VIEW_LOOK_FRAMES + VIEW_SCRIPTS*VIEW_SCRIPT_FRAMES };
 
+// "ambulance": when the first story mission lets go of the player, it is ended and the player put into
+// an ambulance, where the button starts the ambulance mission of the story script. The ambulance is
+// then put beside every patient and at the hospital in turn.
+enum { AMBULANCE_WAIT = 150, AMBULANCE_DRIVE = 40 };
+
 // "smash": every 40 frames a car hits an object that breaks in one of the ways that the game knows,
 // also those that no object in the game's data has.
 struct Smash
@@ -246,8 +251,11 @@ extern FILE *gDetail;
 extern Hasher gZoneHash;
 extern Hasher gCubeHash;
 extern Hasher gSeatHash;
+void HashPhones(Hasher &hs);
+void HashFiremen(Hasher &hs);
 extern bool gFatePassenger;
 void HashSeats(Hasher &hs);
+extern Hasher gObbeHash;
 extern CPed *gWatchedPed;
 extern Hasher gDeliverHash;
 extern Hasher gLampHash;
@@ -264,8 +272,13 @@ void WatchPed(CPed *ped);
 extern Hasher gCamsHash;
 void HashScene(Hasher &hs);
 int32 ViewFrame(void);
+extern bool gAmbulance;
+extern bool gAskForCall;
+extern bool gOnCall;
+extern int32 gCallAge;
 bool ScenarioTeleport(CVector target);
 bool ScenarioCar(const char *name);
+bool FindDeepWater(const CVector &origin, CVector &spot);
 bool ScenarioWeapon(const char *name);
 extern bool gRemote;
 extern int32 gRemoteBack;
@@ -325,10 +338,14 @@ void UpdateFloor(void);
 void UpdateSeats(void);
 void UpdateCredits(void);
 void UpdateScene(void);
+void UpdatePhones(void);
+void UpdateFiremen(void);
+void UpdateObbe(void);
 void UpdateCams(void);
 CPed* AddPedAt(const CVector &pos);
 extern CObject *gSmashed;
 bool PlaceObjectToSmash(const Smash &smash, CVector pos);
+extern int32 gRoadBlockNo;
 void UpdateEffects(void);
 void UpdateGlass(void);
 void UpdateOnlook(void);
@@ -347,12 +364,16 @@ CPed* AddStandingPed(CVector pos);
 void SeatPed(CPed *ped, CVehicle *car, eObjective seat);
 void AddPassengers(CVehicle *car, const CVector &pos, int32 num);
 void UpdateErrand(void);
+void UpdateRoadBlocks(void);
+void UpdateAmbulance(void);
 void ReadEmptyIni(void);
 void GoToNextIsland(void);
 extern bool gRoute;
 void WalkRoute(void);
 extern bool gBlasts;
 void NextBlast(void);
+extern bool gEscort;
+void UpdateEscort(void);
 extern bool gSaves;
 extern uint64 gSavesHash;
 bool StartSaves(void);
