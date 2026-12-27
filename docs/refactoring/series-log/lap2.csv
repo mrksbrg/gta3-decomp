@@ -789,4 +789,4 @@ lap2-787,src/peds/PedKillTactics.cpp,smell Primitive Obsession,2026-12-27 09:40,
 lap2-788,src/peds/PedSetObjective.cpp,smell Overall Code Complexity,2026-12-27 09:43,bb080ddef0,8.43,6,2026-12-27 09:45,5410a053b1,8.97,kept
 lap2-789,src/control/ReplayPlayback.cpp,smell Overall Code Complexity,2026-12-27 09:46,f97d1ceb05,8.45,9,2026-12-27 09:56,03f8f0d959,9.05,kept
 lap2-790,src/core/StreamingDeleteByView.cpp,smell Overall Code Complexity,2026-12-27 09:56,89b5ebd491,8.03,2,2026-12-27 09:57,34b271c9ee,8.54,kept
-lap2-791,src/peds/PedFightStrike.cpp,smell Overall Code Complexity,2026-12-27 09:57,e2d4a6f26c,7.89,,,,,open
+lap2-791,src/peds/PedFightStrike.cpp,smell Overall Code Complexity,2026-12-27 09:57,e2d4a6f26c,7.89,4,2026-12-27 10:02,f01fa47f5d,7.65,undone
