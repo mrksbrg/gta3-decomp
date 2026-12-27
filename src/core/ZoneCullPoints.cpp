@@ -138,12 +138,20 @@ AddHardcodedPoints(CCullZone *zone)
 		}
 }
 
+// A point in the grid that is laid over a zone
+struct GridPoint
+{
+	int x;
+	int y;
+	int z;
+};
+
 static void
-NoteSmallest(int value, int &smallest, int point, int x, int y, int z)
+NoteSmallest(int value, int &smallest, int point, const GridPoint &at)
 {
 	if(value < smallest){
 		smallest = value;
-		SetTestPoint(point, x, y, z);
+		SetTestPoint(point, at.x, at.y, at.z);
 	}
 }
 
@@ -168,9 +176,9 @@ FindBoundPointsAtX(int x, bool &done)
 		for(int z = 0; z < ElementsZ; z++){
 			if(!(MEM(x, y, z) & FLAG_FREE))
 				continue;
-			NoteSmallest(y + z, minA, NumTestPoints, x, y, z);
+			NoteSmallest(y + z, minA, NumTestPoints, { x, y, z });
 			NoteLargest(y + z, maxA, NumTestPoints+1, x, y, z);
-			NoteSmallest(y - z, minB, NumTestPoints+2, x, y, z);
+			NoteSmallest(y - z, minB, NumTestPoints+2, { x, y, z });
 			NoteLargest(y - z, maxB, NumTestPoints+3, x, y, z);
 			done = true;
 		}
@@ -188,9 +196,9 @@ FindBoundPointsAtY(int y, bool &done)
 		for(int z = 0; z < ElementsZ; z++){
 			if(!(MEM(x, y, z) & FLAG_FREE))
 				continue;
-			NoteSmallest(x + z, minA, NumTestPoints, x, y, z);
+			NoteSmallest(x + z, minA, NumTestPoints, { x, y, z });
 			NoteLargest(x + z, maxA, NumTestPoints+1, x, y, z);
-			NoteSmallest(x - z, minB, NumTestPoints+2, x, y, z);
+			NoteSmallest(x - z, minB, NumTestPoints+2, { x, y, z });
 			NoteLargest(x - z, maxB, NumTestPoints+3, x, y, z);
 			done = true;
 		}
@@ -207,9 +215,9 @@ FindBoundPointsAtZ(int z, bool &done)
 	for(int x = 0; x < ElementsX; x++)
 		for(int y = 0; y < ElementsY; y++)
 			if(MEM(x, y, z) & FLAG_FREE){
-				NoteSmallest(x + y, minA, NumTestPoints, x, y, z);
+				NoteSmallest(x + y, minA, NumTestPoints, { x, y, z });
 				NoteLargest(x + y, maxA, NumTestPoints+1, x, y, z);
-				NoteSmallest(x - y, minB, NumTestPoints+2, x, y, z);
+				NoteSmallest(x - y, minB, NumTestPoints+2, { x, y, z });
 				NoteLargest(x - y, maxB, NumTestPoints+3, x, y, z);
 				done = true;
 			}
