@@ -232,41 +232,38 @@ CShadows::StoreShadowForPole(CEntity *pPole, const CPoleShadow &pole, uint32 nID
 }
 
 void
-CShadows::CalcPedShadowValues(CVector vecLightDir,
-							float *pfFrontX, float *pfFrontY,
-							float *pfSideX, float *pfSideY,
-							float *pfDisplacementX, float *pfDisplacementY)
+CShadows::CalcPedShadowValues(CVector vecLightDir, const CPedShadowValues &values)
 {
-	ASSERT(pfFrontX != nil);
-	ASSERT(pfFrontY != nil);
-	ASSERT(pfSideX != nil);
-	ASSERT(pfSideY != nil);
-	ASSERT(pfDisplacementX != nil);
-	ASSERT(pfDisplacementY != nil);
+	ASSERT(values.pfFrontX != nil);
+	ASSERT(values.pfFrontY != nil);
+	ASSERT(values.pfSideX != nil);
+	ASSERT(values.pfSideY != nil);
+	ASSERT(values.pfDisplacementX != nil);
+	ASSERT(values.pfDisplacementY != nil);
 
-	*pfFrontX = -vecLightDir.x;
-	*pfFrontY = -vecLightDir.y;
+	*values.pfFrontX = -vecLightDir.x;
+	*values.pfFrontY = -vecLightDir.y;
 
-	float fDist = Sqrt(*pfFrontY * *pfFrontY + *pfFrontX * *pfFrontX);
+	float fDist = Sqrt(*values.pfFrontY * *values.pfFrontY + *values.pfFrontX * *values.pfFrontX);
 	float fMult = (fDist + 1.0f) / fDist;
 
-	*pfFrontX *= fMult;
-	*pfFrontY *= fMult;
+	*values.pfFrontX *= fMult;
+	*values.pfFrontY *= fMult;
 
-	*pfSideX = -vecLightDir.y / fDist;
-	*pfSideY =  vecLightDir.x / fDist;
+	*values.pfSideX = -vecLightDir.y / fDist;
+	*values.pfSideY =  vecLightDir.x / fDist;
 
-	*pfDisplacementX = -vecLightDir.x;
-	*pfDisplacementY = -vecLightDir.y;
+	*values.pfDisplacementX = -vecLightDir.x;
+	*values.pfDisplacementY = -vecLightDir.y;
 
-	*pfFrontX /= 2;
-	*pfFrontY /= 2;
+	*values.pfFrontX /= 2;
+	*values.pfFrontY /= 2;
 
-	*pfSideX /= 2;
-	*pfSideY /= 2;
+	*values.pfSideX /= 2;
+	*values.pfSideY /= 2;
 
-	*pfDisplacementX /= 2;
-	*pfDisplacementY /= 2;
+	*values.pfDisplacementX /= 2;
+	*values.pfDisplacementY /= 2;
 	
 }
 
@@ -366,9 +363,9 @@ StorePlayerPedShadowFromLight(int32 i)
 		float fFrontX, fFrontY, fSideX, fSideY, fDisplacementX, fDisplacementY;
 
 		CShadows::CalcPedShadowValues(vecLight,
-							&fFrontX, &fFrontY,
+							{ &fFrontX, &fFrontY,
 							&fSideX, &fSideY,
-							&fDisplacementX, &fDisplacementY);
+							&fDisplacementX, &fDisplacementY });
 
 		CVector shadowPos = FindPlayerCoors();
 

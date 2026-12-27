@@ -149,6 +149,16 @@ struct CPoleShadow
 	float fPoleWidth;
 };
 
+struct CPedShadowValues
+{
+	float *pfFrontX;
+	float *pfFrontY;
+	float *pfSideX;
+	float *pfSideY;
+	float *pfDisplacementX;
+	float *pfDisplacementY;
+};
+
 class CShadows
 {
 public:
@@ -181,7 +191,7 @@ public:
 																							     CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance,               float fScale, CPolyBunch **ppPolyBunch);
 	static void UpdateStaticShadows          (void);
 	static void UpdatePermanentShadows       (void);
-	static void CalcPedShadowValues            (CVector vecLightDir, float *pfFrontX, float *pfFrontY, float *pfSideX, float *pfSideY, float *pfDisplacementX, float *pfDisplacementY);
+	static void CalcPedShadowValues(CVector vecLightDir, const CPedShadowValues &values);
 	static void RenderExtraPlayerShadows     (void);
 	static void TidyUpShadows                (void);
 	static void RenderIndicatorShadow        (uint32 nID, uint8 ShadowType, RwTexture *pTexture,  CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity);
