@@ -52,6 +52,15 @@ ProcessSphereAndSurface(const CColLine &line, const CColSphere &sphere, CColPoin
 }
 #endif
 
+#ifdef VU_COLLISION
+static void
+ProcessBoxAndSurface(const CColLine &line, const CColBox &box, CColPoint &point, float &coldist)
+{
+	if(CCollision::ProcessLineBox(line, box, point, coldist))
+		point.Set(0, 0, box.surface, box.piece);
+}
+#endif
+
 bool
 CCollision::ProcessVerticalLine(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -81,8 +90,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 
 	for(i = 0; i < model.numBoxes; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.boxes[i].surface)) continue;
-		if(ProcessLineBox(*(CColLine*)newline, model.boxes[i], point, coldist))
-			point.Set(0, 0, model.boxes[i].surface, model.boxes[i].piece);
+		ProcessBoxAndSurface(*(CColLine*)newline, model.boxes[i], point, coldist);
 	}
 
 	CalculateTrianglePlanes(&model);
