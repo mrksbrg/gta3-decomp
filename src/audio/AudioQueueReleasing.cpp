@@ -24,6 +24,47 @@ StartFadingOutByFrames(tSound &sample)
 }
 #endif
 
+static bool
+HasFadedOut(tSound &sample)
+{
+#ifdef FIX_BUGS
+	// fixing emitting volume not being lowered and high fps bugs
+	if (sample.m_nFramesToPlay <= 0)
+		return true;
+	if (sample.m_nLoopCount == 0) {
+		StartFadingOut(sample);
+		if (sample.m_nVolume <= sample.m_nVolumeChange * CTimer::GetTimeStepFix()) {
+			sample.m_nFramesToPlay = 0;
+			return true;
+		}
+		sample.m_nVolume -= sample.m_nVolumeChange * CTimer::GetTimeStepFix();
+#ifdef EXTERNAL_3D_SOUND
+		if (sample.m_nEmittingVolume <= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix()) {
+			sample.m_nFramesToPlay = 0;
+			return true;
+		}
+		sample.m_nEmittingVolume -= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix();
+#endif
+	}
+	sample.m_nFramesToPlay -= CTimer::GetTimeStepFix();
+	if (sample.m_nFramesToPlay < 0)
+		sample.m_nFramesToPlay = 0;
+#else
+	if (sample.m_nFramesToPlay == 0)
+		return true;
+	if (sample.m_nLoopCount == 0) {
+		StartFadingOutByFrames(sample);
+		if (sample.m_nVolume <= sample.m_nVolumeChange) {
+			sample.m_nFramesToPlay = 0;
+			return true;
+		}
+		sample.m_nVolume -= sample.m_nVolumeChange;
+	}
+	sample.m_nFramesToPlay--;
+#endif
+	return false;
+}
+
 void
 cAudioManager::AddReleasingSounds()
 {
@@ -53,41 +94,8 @@ cAudioManager::AddReleasingSounds()
 #ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
 			FollowEntityWhileReleasing(this, sample);
 #endif
-#ifdef FIX_BUGS
-			// fixing emitting volume not being lowered and high fps bugs
-			if (sample.m_nFramesToPlay <= 0)
+			if (HasFadedOut(sample))
 				continue;
-			if (sample.m_nLoopCount == 0) {
-				StartFadingOut(sample);
-				if (sample.m_nVolume <= sample.m_nVolumeChange * CTimer::GetTimeStepFix()) {
-					sample.m_nFramesToPlay = 0;
-					continue;
-				}
-				sample.m_nVolume -= sample.m_nVolumeChange * CTimer::GetTimeStepFix();
-#ifdef EXTERNAL_3D_SOUND
-				if (sample.m_nEmittingVolume <= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix()) {
-					sample.m_nFramesToPlay = 0;
-					continue;
-				}
-				sample.m_nEmittingVolume -= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix();
-#endif
-			}
-			sample.m_nFramesToPlay -= CTimer::GetTimeStepFix();
-			if (sample.m_nFramesToPlay < 0)
-				sample.m_nFramesToPlay = 0;
-#else
-			if (sample.m_nFramesToPlay == 0)
-				continue;
-			if (sample.m_nLoopCount == 0) {
-				StartFadingOutByFrames(sample);
-				if (sample.m_nVolume <= sample.m_nVolumeChange) {
-					sample.m_nFramesToPlay = 0;
-					continue;
-				}
-				sample.m_nVolume -= sample.m_nVolumeChange;
-			}
-			sample.m_nFramesToPlay--;
-#endif
 			LowerReleasingPriority(this, sample);
 			sample.m_bStatic = FALSE;
 		}
