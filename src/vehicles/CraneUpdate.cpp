@@ -342,35 +342,41 @@ DropCar(CCrane *crane)
 	}
 }
 
+static void
+ProcessState(CCrane *crane)
+{
+	switch (crane->m_nCraneState) {
+	case CCrane::IDLE:
+		LookForCarWhenReady(crane);
+		break;
+	case CCrane::GOING_TOWARDS_TARGET:
+		ReachForCarOrGiveUp(crane);
+		break;
+	case CCrane::LIFTING_TARGET:
+		LiftCar(crane);
+		break;
+	case CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT:
+		LiftCarStraightUp(crane);
+		break;
+	case CCrane::ROTATING_TARGET:
+	{
+		BringCarToDropoff(crane);
+		break;
+	}
+	case CCrane::DROPPING_TARGET:
+		DropCar(crane);
+		break;
+	default:
+		break;
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
 		return;
 	if (MustUpdate(this)) {
-		switch (m_nCraneState) {
-		case IDLE:
-			LookForCarWhenReady(this);
-			break;
-		case GOING_TOWARDS_TARGET:
-			ReachForCarOrGiveUp(this);
-			break;
-		case LIFTING_TARGET:
-			LiftCar(this);
-			break;
-		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
-			LiftCarStraightUp(this);
-			break;
-		case ROTATING_TARGET:
-		{
-			BringCarToDropoff(this);
-			break;
-		}
-		case DROPPING_TARGET:
-			DropCar(this);
-			break;
-		default:
-			break;
-		}
+		ProcessState(this);
 		SwingAndMoveHook(this);
 	}
 	else {
