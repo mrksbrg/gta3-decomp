@@ -108,6 +108,12 @@ DropObjective(CPed *ped)
 	ped->m_prevObjective = OBJECTIVE_NONE;
 }
 
+static bool
+IsNewObjective(CPed *ped, eObjective newObj)
+{
+	return ped->m_prevObjective != newObj || ped->m_prevObjective == OBJECTIVE_NONE;
+}
+
 void
 CPed::SetObjective(eObjective newObj)
 {
@@ -116,7 +122,7 @@ CPed::SetObjective(eObjective newObj)
 
 	if (newObj == OBJECTIVE_NONE) {
 		DropObjective(this);
-	} else if (m_prevObjective != newObj || m_prevObjective == OBJECTIVE_NONE) {
+	} else if (IsNewObjective(this, newObj)) {
 		SetObjectiveTimer(0);
 
 		if (m_objective == newObj)
