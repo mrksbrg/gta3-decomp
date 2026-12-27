@@ -350,6 +350,17 @@ int8 CRunningScript::StoreCarCharIsInNoSave()
 	return 0;
 }
 
+int8 CRunningScript::StoreCarPlayerIsInNoSave()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(pPed);
+	CVehicle* pVehicle = pPed->bInVehicle ? pPed->m_pMyVehicle : nil;
+	ScriptParams[0] = CPools::GetVehiclePool()->GetIndex(pVehicle);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -708,15 +719,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	case COMMAND_STORE_CAR_CHAR_IS_IN_NO_SAVE:
 		return StoreCarCharIsInNoSave();
 	case COMMAND_STORE_CAR_PLAYER_IS_IN_NO_SAVE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(pPed);
-		CVehicle* pVehicle = pPed->bInVehicle ? pPed->m_pMyVehicle : nil;
-		ScriptParams[0] = CPools::GetVehiclePool()->GetIndex(pVehicle);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return StoreCarPlayerIsInNoSave();
 	case COMMAND_IS_PHONE_DISPLAYING_MESSAGE:
 		CollectParameters(&m_nIp, 1);
 		UpdateCompareFlag(gPhoneInfo.IsMessageBeingDisplayed(ScriptParams[0]));
