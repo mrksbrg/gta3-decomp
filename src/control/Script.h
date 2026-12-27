@@ -362,6 +362,7 @@ public:
 	int8 PrintBig();
 	int8 CarGotoCoordinates();
 	int8 GetCharCoordinates();
+	int8 IsCharStillAlive();
 	int8 ProcessCommands200To299(int32);
 	int8 IsButtonPressed();
 	int8 IsPlayerInZone();

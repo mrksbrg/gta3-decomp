@@ -444,6 +444,14 @@ int8 CRunningScript::GetCharCoordinates()
 	return 0;
 }
 
+int8 CRunningScript::IsCharStillAlive()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	UpdateCompareFlag(ped && ped->GetPedState() != PED_DEAD && ped->GetPedState() != PED_DIE);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -788,12 +796,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 	case COMMAND_SET_CHAR_COORDINATES:
 		return SetCharCoordinates(command);
 	case COMMAND_IS_CHAR_STILL_ALIVE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(ped && ped->GetPedState() != PED_DEAD && ped->GetPedState() != PED_DIE);
-		return 0;
-	}
+		return IsCharStillAlive();
 	case COMMAND_IS_CHAR_IN_AREA_2D:
 		return IsCharInArea2D();
 	case COMMAND_IS_CHAR_IN_AREA_3D:
