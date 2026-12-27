@@ -105,6 +105,13 @@ IsVehicleMode(int32 Mode)
 	return Mode == CCam::MODE_CAM_ON_A_STRING || Mode == CCam::MODE_1STPERSON || Mode == CCam::MODE_BEHINDBOAT;
 }
 
+static bool
+IsFirstPersonMode(int32 Mode)
+{
+	return Mode == CCam::MODE_SNIPER || Mode == CCam::MODE_ROCKETLAUNCHER || Mode == CCam::MODE_M16_1STPERSON ||
+	   Mode == CCam::MODE_1STPERSON || Mode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
 void
 CCam::Process(void)
 {
@@ -333,8 +340,7 @@ CCam::Process(void)
 		}
 	}
 
-	if(Mode == MODE_SNIPER || Mode == MODE_ROCKETLAUNCHER || Mode == MODE_M16_1STPERSON ||
-	   Mode == MODE_1STPERSON || Mode == MODE_HELICANNON_1STPERSON || GetWeaponFirstPersonOn())
+	if(IsFirstPersonMode(Mode) || GetWeaponFirstPersonOn())
 		ClipIfPedInFrontOfPlayer();
 }
 
