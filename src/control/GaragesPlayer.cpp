@@ -408,27 +408,33 @@ SayThatGarageIsFull(CGarage *garage)
 	}
 }
 
+static void
+CloseHideOutWithoutPlayer(CGarage *garage)
+{
+	float distance = garage->CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
+	// Close car doors either if player is far, or if he is in vehicle and garage is full,
+	// or if player is very very far so that we can remove whatever is blocking garage door without him noticing
+	if ((distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_IN_CAR) ||
+		!FindPlayerVehicle() && distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_ON_FOOT)) &&
+		!garage->IsAnyCarBlockingDoor())
+		garage->m_eGarageState = GS_CLOSING;
+	else if (FindPlayerVehicle() &&
+		garage->CountCarsWithCenterPointWithinGarage(FindPlayerVehicle()) >=
+		CGarages::FindMaxNumStoredCarsForGarage(garage->m_eGarageType)) {
+		garage->m_eGarageState = GS_CLOSING;
+	}
+	else if (distance > SQR(DISTANCE_TO_FORCE_CLOSE_HIDEOUT_GARAGE)) {
+		garage->m_eGarageState = GS_CLOSING;
+		garage->RemoveCarsBlockingDoorNotInside();
+	}
+}
+
 void CGarage::UpdateHideOutGarage()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
 	{
-		float distance = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
-		// Close car doors either if player is far, or if he is in vehicle and garage is full,
-		// or if player is very very far so that we can remove whatever is blocking garage door without him noticing
-		if ((distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_IN_CAR) ||
-			!FindPlayerVehicle() && distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_ON_FOOT)) &&
-			!IsAnyCarBlockingDoor())
-			m_eGarageState = GS_CLOSING;
-		else if (FindPlayerVehicle() &&
-			CountCarsWithCenterPointWithinGarage(FindPlayerVehicle()) >=
-			CGarages::FindMaxNumStoredCarsForGarage(m_eGarageType)) {
-			m_eGarageState = GS_CLOSING;
-		}
-		else if (distance > SQR(DISTANCE_TO_FORCE_CLOSE_HIDEOUT_GARAGE)) {
-			m_eGarageState = GS_CLOSING;
-			RemoveCarsBlockingDoorNotInside();
-		}
+		CloseHideOutWithoutPlayer(this);
 		break;
 	}
 	case GS_CLOSING:
