@@ -237,12 +237,50 @@ PauseOrResumeMissionAudio(cAudioManager *audio)
 #endif
 }
 
-void
-cAudioManager::ProcessMissionAudio()
+static void
+StartMissionAudio(cAudioManager *manager)
 {
 	uint8 Vol;
 	uint8 pan;
 
+#ifdef GTA_PS2
+	SampleManager.InitialiseChannel(CHANNEL_MISSION_AUDIO, manager->m_nMissionAudioSampleIndex, SFX_BANK_PED_COMMENTS);
+	if (manager->m_bIsPaused)
+		SampleManager.SetChannelFrequency(CHANNEL_MISSION_AUDIO, 0);
+	else
+		SampleManager.SetChannelFrequency(CHANNEL_MISSION_AUDIO, SampleManager.GetSampleBaseFrequency(manager->m_nMissionAudioSampleIndex));
+#else
+	if (manager->m_bIsPaused)
+		SampleManager.PauseStream(TRUE, 1);
+#endif
+	if (manager->m_bIsMissionAudio2D) {
+#ifdef GTA_PS2
+		SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, MISSION_AUDIO_VOLUME);
+		SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, 63);
+		SampleManager.SetChannelReverbFlag(CHANNEL_MISSION_AUDIO, FALSE);
+#else
+		SampleManager.SetStreamedVolumeAndPan(MISSION_AUDIO_VOLUME, 63, TRUE, 1);
+#endif
+	} else {
+		FindMissionAudioVolumeAndPan(manager, Vol, pan);
+#ifdef GTA_PS2
+		SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, Vol);
+		SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, pan);
+		SampleManager.SetChannelReverbFlag(CHANNEL_MISSION_AUDIO, TRUE);
+#else
+		SampleManager.SetStreamedVolumeAndPan(Vol, pan, TRUE, 1);
+#endif
+	}
+#ifdef GTA_PS2
+	SampleManager.StartChannel(CHANNEL_MISSION_AUDIO);
+#else
+	SampleManager.StartPreloadedStreamedFile(1);
+#endif
+}
+
+void
+cAudioManager::ProcessMissionAudio()
+{
 	static uint8 nCheckPlayingDelay = 0;
 	static uint8 nFramesUntilFailedLoad = 0;
 	static uint8 nFramesForPretendPlaying = 0;
@@ -305,39 +343,7 @@ cAudioManager::ProcessMissionAudio()
 				if (MissionScriptAudioUsesPoliceChannel(m_nMissionAudioSampleIndex))
 					SetMissionScriptPoliceAudio(m_nMissionAudioSampleIndex);
 				else {
-#ifdef GTA_PS2
-					SampleManager.InitialiseChannel(CHANNEL_MISSION_AUDIO, m_nMissionAudioSampleIndex, SFX_BANK_PED_COMMENTS);
-					if (m_bIsPaused)
-						SampleManager.SetChannelFrequency(CHANNEL_MISSION_AUDIO, 0);
-					else
-						SampleManager.SetChannelFrequency(CHANNEL_MISSION_AUDIO, SampleManager.GetSampleBaseFrequency(m_nMissionAudioSampleIndex));
-#else
-					if (m_bIsPaused)
-						SampleManager.PauseStream(TRUE, 1);
-#endif
-					if (m_bIsMissionAudio2D) {
-#ifdef GTA_PS2
-						SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, MISSION_AUDIO_VOLUME);
-						SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, 63);
-						SampleManager.SetChannelReverbFlag(CHANNEL_MISSION_AUDIO, FALSE);
-#else
-						SampleManager.SetStreamedVolumeAndPan(MISSION_AUDIO_VOLUME, 63, TRUE, 1);
-#endif
-					} else {
-						FindMissionAudioVolumeAndPan(this, Vol, pan);
-#ifdef GTA_PS2
-						SampleManager.SetChannelVolume(CHANNEL_MISSION_AUDIO, Vol);
-						SampleManager.SetChannelPan(CHANNEL_MISSION_AUDIO, pan);
-						SampleManager.SetChannelReverbFlag(CHANNEL_MISSION_AUDIO, TRUE);
-#else
-						SampleManager.SetStreamedVolumeAndPan(Vol, pan, TRUE, 1);
-#endif
-					}
-#ifdef GTA_PS2
-					SampleManager.StartChannel(CHANNEL_MISSION_AUDIO);
-#else
-					SampleManager.StartPreloadedStreamedFile(1);
-#endif
+					StartMissionAudio(this);
 				}
 				m_nMissionAudioPlayStatus = PLAY_STATUS_PLAYING;
 				nCheckPlayingDelay = 30;
