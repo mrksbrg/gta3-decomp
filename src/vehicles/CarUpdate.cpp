@@ -102,27 +102,6 @@ LeaveUpsideDownCar(CAutomobile *car, int i)
 			car->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, car);
 }
 
-static void
-ShakePadByGround(CAutomobile *car)
-{
-	int i;
-
-	float suspShake = 0.0f;
-	float surfShake = 0.0f;
-	for(i = 0; i < 4; i++){
-		ShakeBySuspension(car, i, suspShake);
-
-		ShakeBySurface(car, i, surfShake);
-
-		car->m_aSuspensionSpringRatioPrev[i] = car->m_aSuspensionSpringRatio[i];
-		car->m_aSuspensionSpringRatio[i] = 1.0f;
-	}
-
-	// Shake pad
-
-	ShakePad(car, suspShake, surfShake);
-}
-
 void
 CAutomobile::ProcessControl(void)
 {
@@ -281,7 +260,20 @@ CAutomobile::ProcessControl(void)
 
 	// Find out how much to shake the pad depending on suspension and ground surface
 
-	ShakePadByGround(this);
+	float suspShake = 0.0f;
+	float surfShake = 0.0f;
+	for(i = 0; i < 4; i++){
+		ShakeBySuspension(this, i, suspShake);
+
+		ShakeBySurface(this, i, surfShake);
+
+		m_aSuspensionSpringRatioPrev[i] = m_aSuspensionSpringRatio[i];
+		m_aSuspensionSpringRatio[i] = 1.0f;
+	}
+
+	// Shake pad
+
+	ShakePad(this, suspShake, surfShake);
 
 	bVehicleColProcessed = false;
 
