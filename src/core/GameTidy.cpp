@@ -385,19 +385,6 @@ TidyUpTextures(void)
 }
 #endif
 
-#ifdef USE_CUSTOM_ALLOCATOR
-static void
-TidyUpAnimations(void)
-{
-	for(int i = 0; i < NUMANIMATIONS; i++){
-		CAnimBlendHierarchy *anim = CAnimManager::GetAnimation(i);
-		if(anim == nil)
-			continue;	// cannot happen
-		anim->MoveMemory();
-	}
-}
-#endif
-
 void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -411,7 +398,12 @@ void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 	}
 
 	// animations
-	TidyUpAnimations();
+	for(int i = 0; i < NUMANIMATIONS; i++){
+		CAnimBlendHierarchy *anim = CAnimManager::GetAnimation(i);
+		if(anim == nil)
+			continue;	// cannot happen
+		anim->MoveMemory();
+	}
 
 	// model info
 	for(int i = 0; i < MODELINFOSIZE; i++){
