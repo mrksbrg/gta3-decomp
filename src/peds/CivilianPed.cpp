@@ -207,6 +207,21 @@ InvestigateDeadPed(CCivilianPed *civilian)
 }
 
 static void
+FleeFromDeadPed(CCivilianPed *civilian)
+{
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
+	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
+	if(!eligibleToReport || !civilian->RunToReportCrime(crime))
+#endif
+	{
+		civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 5000);
+		civilian->SetMoveState(PEDMOVE_RUN);
+	}
+}
+
+static void
 ReactToDeadPed(CCivilianPed *civilian)
 {
 	float eventDistSqr = (civilian->m_pEventEntity->GetPosition() - civilian->GetPosition()).MagnitudeSqr2D();
@@ -219,16 +234,7 @@ ReactToDeadPed(CCivilianPed *civilian)
 		InvestigateDeadPed(civilian);
 
 	} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
-		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
-		if(!eligibleToReport || !civilian->RunToReportCrime(crime))
-#endif
-		{
-			civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 5000);
-			civilian->SetMoveState(PEDMOVE_RUN);
-		}
+		FleeFromDeadPed(civilian);
 	}
 }
 
