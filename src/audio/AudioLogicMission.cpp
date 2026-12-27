@@ -297,6 +297,27 @@ UpdatePoliceMissionAudio(cAudioManager *manager, uint8 &nCheckPlayingDelay)
 	}
 }
 
+static void
+UpdatePlayingMissionAudio(cAudioManager *manager)
+{
+#ifdef GTA_PS2
+	if (!SampleManager.GetChannelUsedFlag(CHANNEL_MISSION_AUDIO) && !manager->m_bIsPaused && !manager->m_bWasPaused) {
+#else
+	if (HasMissionAudioEnded(manager)) {
+#endif
+		manager->m_nMissionAudioPlayStatus = PLAY_STATUS_FINISHED;
+		manager->m_nMissionAudioSampleIndex = NO_SAMPLE;
+#ifdef GTA_PS2
+		SampleManager.StopChannel(CHANNEL_MISSION_AUDIO);
+#else
+		SampleManager.StopStreamedFile(1);
+#endif
+		manager->m_nMissionAudioFramesToPlay = 0;
+	} else {
+		PauseOrResumeMissionAudio(manager);
+	}
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -381,22 +402,7 @@ cAudioManager::ProcessMissionAudio()
 				if (MissionScriptAudioUsesPoliceChannel(m_nMissionAudioSampleIndex)) {
 					UpdatePoliceMissionAudio(this, nCheckPlayingDelay);
 				} else if (m_bIsMissionAudioPlaying) {
-#ifdef GTA_PS2
-					if (!SampleManager.GetChannelUsedFlag(CHANNEL_MISSION_AUDIO) && !m_bIsPaused && !m_bWasPaused) {
-#else
-					if (HasMissionAudioEnded(this)) {
-#endif
-						m_nMissionAudioPlayStatus = PLAY_STATUS_FINISHED;
-						m_nMissionAudioSampleIndex = NO_SAMPLE;
-#ifdef GTA_PS2
-						SampleManager.StopChannel(CHANNEL_MISSION_AUDIO);
-#else
-						SampleManager.StopStreamedFile(1);
-#endif
-						m_nMissionAudioFramesToPlay = 0;
-					} else {
-						PauseOrResumeMissionAudio(this);
-					}
+					UpdatePlayingMissionAudio(this);
 				} else {
 					if (m_bIsPaused)
 						break;
