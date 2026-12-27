@@ -270,3 +270,4 @@ mac-268,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-
 mac-269,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-28 00:17,bd8886766f,9.11,2,2026-12-28 00:18,bb0fc24a8f,9.16 10.0,kept
 mac-270,src/control/CarCtrlSpawn.cpp,function CCarCtrl::GenerateOneRandomCar,2026-12-28 00:19,43a9dff0ff,8.86,2,2026-12-28 00:20,8dc4c7c9f7,9.07 9.46,kept
 mac-271,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-28 00:20,85f96d5f0e,8.53,4,2026-12-28 00:25,f67212486e,9.03 10.0,kept
+mac-272,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-28 00:30,7b6f003760,9.03,,,,,open
