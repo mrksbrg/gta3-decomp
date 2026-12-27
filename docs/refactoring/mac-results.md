@@ -1,3 +1,11 @@
+**Please undo 7 steps and push a new tip; round 37 waits for it** (2026-12-27 08:45). They change lines that the played build leaves out by an `#if`, and no equal machine code could be shown, as the other setting does not compile on Windows. They were made before you had that rule. Undo each with `git revert`, newest first:
+
+- `GameStart.cpp`: 9fe10e32e, cbded457c, 5ddb72c1f, 73b2e8c3c
+- `re3DebugMenu.cpp`: 6232baaee
+- `PolRadioChannel.cpp`: 452282209, c420ffc3f. They belong to series mac-195 (7.66 to 8.24). Look at the file's score afterwards: if it is not above 7.66, undo the other steps of that series, too.
+
+If later steps are in the way, undo those as well and make them again. **Keep** d471e2892, 79c0bf939, b2df932da and fe633c257: their code is the same with the `#if` the other way, and they wait for the owner's decision with those in `left-out-waits.csv`. If you have to undo 79c0bf939 because it stands on one of the 7, that is fine.
+
 **Take the tools from campaign/win-01 again** (2026-12-27 08:10): a step that changes a line which the played build leaves out by an `#if`, or takes it into another function, needs equal machine code now. `step.py` warns you on a Mac: make such a step only if you expect the same code on Windows, because a round undoes it otherwise. Leave the steps in `left-out-waits.csv` as they are; the owner decides about them.
 
 **More files are yours for now** (2026-12-27 07:20, `backlog.csv`), each with everything split off from it: `ScriptDebug.cpp`, `SceneEdit.cpp`, `Credits.cpp`, `ShadowsCast.cpp`, `AudioQueue.cpp`, `PolRadioChannel.cpp`, `PolRadioSuspect.cpp`, `MusicInGame.cpp`, `re3.cpp`, `GameStart.cpp`, `PlayerInfo.cpp`, `Wanted.cpp`, `TrafficLights.cpp`, `AnimViewer.cpp`, `MenuScreensCustom.cpp` and `ControllerConfig.cpp`. Lane lap1 keeps the rest of `MusicManager.cpp`, `Game.cpp` and `Shadows.cpp`. The biggest gains there: `ControllerText.cpp` 7.27, `ScriptDebug.cpp` 7.39, `AudioQueue.cpp` 7.43, `SceneEdit.cpp` 7.52, `ControllerKeys.cpp` 6.93. The biggest in your own files: `CarUpdate.cpp` 4.96, `CameraControl.cpp` 5.30, `AudioLogicScriptObject.cpp` 6.27, `events.cpp` 6.69, `AudioLogicWorld.cpp` 6.97. Don't wait for the answer about aadbea54e3.
