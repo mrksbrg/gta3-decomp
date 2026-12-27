@@ -212,6 +212,18 @@ IsStillNearPlayer(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_bIgnorePathfinding;
 }
 
+static void
+RamPlayerFromFarAway(CVehicle *pVehicle)
+{
+	if (CanDriveStraightAtPlayer(pVehicle)) {
+		pVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_CLOSE;
+		TurnOnSiren(pVehicle);
+	}
+	if (IsChaseOver(pVehicle)) {
+		GiveUpChase(pVehicle);
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -232,13 +244,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 	case STATUS_PHYSICS:
 		switch (pVehicle->AutoPilot.m_nCarMission) {
 		case MISSION_RAMPLAYER_FARAWAY:
-			if (CanDriveStraightAtPlayer(pVehicle)) {
-				pVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_CLOSE;
-				TurnOnSiren(pVehicle);
-			}
-			if (IsChaseOver(pVehicle)) {
-				GiveUpChase(pVehicle);
-			}
+			RamPlayerFromFarAway(pVehicle);
 			break;
 		case MISSION_RAMPLAYER_CLOSE:
 			if (IsStillNearPlayer(pVehicle)) {
