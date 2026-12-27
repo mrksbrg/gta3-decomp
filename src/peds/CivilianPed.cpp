@@ -192,6 +192,21 @@ IsKillerGone(CCivilianPed *civilian)
 }
 
 static void
+InvestigateDeadPed(CCivilianPed *civilian)
+{
+	bool investigateDeadPed = IsKillerGone(civilian);
+
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
+	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
+	if (civilian->IsGangMember() || !eligibleToReport || !civilian->RunToReportCrime(crime))
+#endif
+	if (investigateDeadPed)
+		civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
+}
+
+static void
 ReactToDeadPed(CCivilianPed *civilian)
 {
 	float eventDistSqr = (civilian->m_pEventEntity->GetPosition() - civilian->GetPosition()).MagnitudeSqr2D();
@@ -201,16 +216,7 @@ ReactToDeadPed(CCivilianPed *civilian)
 			civilian->SetMoveState(PEDMOVE_RUN);
 		}
 	} else if (civilian->IsGangMember() || eventDistSqr > sq(5.0f)) {
-		bool investigateDeadPed = IsKillerGone(civilian);
-
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
-		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
-		if (civilian->IsGangMember() || !eligibleToReport || !civilian->RunToReportCrime(crime))
-#endif
-		if (investigateDeadPed)
-			civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
+		InvestigateDeadPed(civilian);
 
 	} else {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
