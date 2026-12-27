@@ -55,23 +55,29 @@ ReleasePlayer(void)
 	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
 }
 
+static void
+CloseMissionGarage(CGarage *garage)
+{
+	if (((CVector2D)FindPlayerCoors() - CVector2D(garage->GetGarageCenterX(), garage->GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE)) {
+		if ((CTimer::GetFrameCounter() & 0x1F) == 0 && !garage->IsAnyOtherCarTouchingGarage(nil)) {
+			garage->m_eGarageState = GS_CLOSING;
+			garage->m_bClosingWithoutTargetCar = true;
+		}
+	}
+	else if (!FindPlayerVehicle() && garage->m_pTarget && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) &&
+		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget) && garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f) &&
+		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget)) {
+		HoldPlayer();
+		garage->m_eGarageState = GS_CLOSING;
+		garage->m_bClosingWithoutTargetCar = false;
+	}
+}
+
 void CGarage::UpdateMissionGarage()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
-		if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE)) {
-			if ((CTimer::GetFrameCounter() & 0x1F) == 0 && !IsAnyOtherCarTouchingGarage(nil)) {
-				m_eGarageState = GS_CLOSING;
-				m_bClosingWithoutTargetCar = true;
-			}
-		}
-		else if (!FindPlayerVehicle() && m_pTarget && IsEntityEntirelyInside3D(m_pTarget, 0.0f) &&
-			!IsAnyOtherCarTouchingGarage(m_pTarget) && IsEntityEntirelyOutside(FindPlayerPed(), 2.0f) &&
-			!IsAnyOtherCarTouchingGarage(m_pTarget)) {
-			HoldPlayer();
-			m_eGarageState = GS_CLOSING;
-			m_bClosingWithoutTargetCar = false;
-		}
+		CloseMissionGarage(this);
 		break;
 	case GS_CLOSING:
 		m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
