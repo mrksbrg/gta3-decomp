@@ -34,7 +34,8 @@ import ways  # noqa: E402
 
 def build(worktree, commit):
     gate.prepare_worktree(worktree, commit)
-    subprocess.run(["git", "checkout", "--quiet", gate.SHARED, "--"] + list(gate.HARNESS) + ["tools"], cwd=worktree, check=True)
+    gate.newest_harness(worktree)
+    subprocess.run(["git", "checkout", "--quiet", gate.SHARED, "--", "tools"], cwd=worktree, check=True)
     subprocess.run([os.path.join(worktree, "premake5.exe"), "vs2019", "--with-librw"], cwd=worktree, check=True, stdout=subprocess.DEVNULL)
     subprocess.run(["sh", "tools/replay_harness/coverage_build.sh"], cwd=worktree, check=True, stdout=subprocess.DEVNULL)
 
@@ -101,7 +102,7 @@ def main():
     if not a.built:
         build(worktree, commit)
     names = subprocess.check_output(["git", "diff", "--name-only", commit, "--", "src"], cwd=worktree, universal_newlines=True).split()
-    if [f for f in names if f not in gate.HARNESS and f not in a.patched]:
+    if [f for f in names if not gate.is_harness(f) and f not in a.patched]:
         raise SystemExit("the worktree is not at %s: %s" % (commit[:10], names))
     for f in a.patched:
         if len(replayed.show(commit, f).split("\n")) != len(open(os.path.join(worktree, f), encoding="utf-8", errors="replace").read().split("\n")):
@@ -132,7 +133,7 @@ def main():
     went = {}
     for run in runs:
         for path, functions in json.load(open(covmap.ways_of(os.path.join(out, run + ".json")))).items():
-            if path in gate.HARNESS:
+            if gate.is_harness(path):
                 continue
             for name, (places, mask) in functions.items():
                 e = went.setdefault(path, {}).setdefault(name, [places, {}])

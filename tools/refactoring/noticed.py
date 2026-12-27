@@ -174,9 +174,8 @@ def put_in(worktree, tip, found, skip):
 def build(worktree, tip, found):
     """Builds with the switches; those that do not compile are taken out. -> the numbers left out"""
     gate.prepare_worktree(worktree, tip)
-    shared = guard.git("ls-tree", "--name-only", gate.SHARED, "--", *gate.HARNESS).split()
     subprocess.run(["git", "checkout", "--quiet", "--force", tip, "--", "src"], cwd=worktree, check=True)
-    subprocess.run(["git", "checkout", "--quiet", gate.SHARED, "--"] + shared, cwd=worktree, check=True)
+    gate.newest_harness(worktree)
     with open(os.path.join(worktree, HEADER), "w") as f:
         f.write(SWITCH)
     skip = set()

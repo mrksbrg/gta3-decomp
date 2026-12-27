@@ -523,7 +523,6 @@ def one_line(commit):
 # several lanes at once
 
 SHARED = "origin/campaign/win-01"
-HARNESS = "src/extras/harness.cpp", "src/extras/harness.h"
 MAIN = "origin/master"  # where the pull requests go
 RESULTS = "docs/refactoring/%s-results.md"
 TREES = "docs/refactoring/replay-log/trees.csv"  # the merged game code that passed all runs
@@ -868,9 +867,7 @@ def check_master(worktree):
     if os.path.exists(os.path.join(worktree, ".git")):
         subprocess.run(["git", "reset", "--hard", "--quiet"], cwd=worktree, check=True)
     prepare_worktree(worktree, tip)
-    words = (guard.git("ls-tree", "--name-only", SHARED, "--", *HARNESS) or "").split()
-    if words:
-        subprocess.run(["git", "checkout", "--quiet", SHARED, "--"] + words, cwd=worktree, check=True)
+    newest_harness(worktree)
     cov = covmap.load()
     runs = sorted(cov["runs"], key=parse)
     ok, errors, _ = machine.build(worktree, regenerate=True)
@@ -889,6 +886,30 @@ def check_master(worktree):
     return 1
 
 
+def is_harness(path):
+    """The test driver: harness.cpp, harness.h and the files that are split off from them"""
+    return machine.HARNESS.match(path) is not None
+
+
+def harness_files(commit):
+    return [f for f in (guard.git("ls-tree", "--name-only", commit, "--", "src/extras/") or "").split("\n") if is_harness(f)]
+
+
+def newest_harness(worktree, shared=SHARED):
+    """Puts the whole driver of the shared branch into the worktree, and takes away files of the driver that the shared
+    branch does not have: old and new ones never stand side by side."""
+    words = harness_files(shared)
+    if not words:
+        return
+    folder = os.path.join(worktree, "src", "extras")
+    odd = [f for f in ("src/extras/" + n for n in (os.listdir(folder) if os.path.isdir(folder) else [])) if is_harness(f) and f not in words]
+    if odd:
+        subprocess.run(["git", "rm", "--quiet", "--cached", "--ignore-unmatch", "--"] + odd, cwd=worktree, check=True)
+        for f in odd:
+            os.remove(os.path.join(worktree, f))
+    subprocess.run(["git", "checkout", "--quiet", shared, "--"] + words, cwd=worktree, check=True)
+
+
 def merge_in(worktree, commit):
     """Merges into the worktree. Conflicts outside src/ do not matter to a test and keep our side.
     Returns the conflicting game files, after undoing the merge."""
@@ -898,7 +919,7 @@ def merge_in(worktree, commit):
     if git("merge", "--no-edit", "--quiet", commit).returncode == 0:
         return []
     files = git("diff", "--name-only", "--diff-filter=U").stdout.split()
-    game = [f for f in files if f.startswith("src/") and f not in HARNESS]  # play() takes the newest harness
+    game = [f for f in files if f.startswith("src/") and not is_harness(f)]  # play() takes the newest harness
     if game or not files:
         git("merge", "--abort")
         return game or ["(git refused the merge)"]
@@ -971,13 +992,8 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         # the shared branch may hold refactored files of another lane, which are no part of this check
         prepare_worktree(worktree, (main or guard.git("rev-parse", shared)).strip())
 
-    def newest_harness():
-        words = (guard.git("ls-tree", "--name-only", shared, "--", *HARNESS) or "").split()
-        if words:  # the runs may need some that the lane has not merged yet
-            subprocess.run(["git", "checkout", "--quiet", shared, "--"] + words, cwd=worktree, check=True)
-
     def play(runs, changes):
-        newest_harness()
+        newest_harness(worktree, shared)  # the runs may need words that the lane has not merged yet
         ok, errors, _ = machine.build(worktree, regenerate=True)
         if not ok:
             return "BUILD", errors[:3]
