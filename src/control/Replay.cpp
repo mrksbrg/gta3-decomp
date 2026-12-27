@@ -714,6 +714,22 @@ bool CReplay::FastForwardToTime(uint32 start)
 	return true;
 }
 
+void
+CReplay::StoreCarParts(tVehicleUpdatePacket *vp, CAutomobile *car)
+{
+	for (int i = 0; i < 4; i++){
+		vp->wheel_susp_dist[i] = 50.0f * car->m_aSuspensionSpringRatio[i];
+		vp->wheel_rotation[i] = 128.0f / PI * car->m_aWheelRotation[i];
+	}
+	vp->door_angles[0] = 127.0f / PI * car->Doors[2].m_fAngle;
+	vp->door_angles[1] = 127.0f / PI * car->Doors[3].m_fAngle;
+	vp->door_status = 0;
+	for (int i = 0; i < 6; i++){
+		if (car->Damage.GetDoorStatus(i) == DOOR_STATUS_MISSING)
+			vp->door_status |= BIT(i);
+	}
+}
+
 void CReplay::StoreCarUpdate(CVehicle *vehicle, int id)
 {
 	tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&Record.m_pBase[Record.m_nOffset];
@@ -735,17 +751,7 @@ void CReplay::StoreCarUpdate(CVehicle *vehicle, int id)
 		vp->wheel_state = 50.0f * vehicle->m_fSteerAngle;
 	if (vehicle->IsCar()){
 		CAutomobile* car = (CAutomobile*)vehicle;
-		for (int i = 0; i < 4; i++){
-			vp->wheel_susp_dist[i] = 50.0f * car->m_aSuspensionSpringRatio[i];
-			vp->wheel_rotation[i] = 128.0f / PI * car->m_aWheelRotation[i];
-		}
-		vp->door_angles[0] = 127.0f / PI * car->Doors[2].m_fAngle;
-		vp->door_angles[1] = 127.0f / PI * car->Doors[3].m_fAngle;
-		vp->door_status = 0;
-		for (int i = 0; i < 6; i++){
-			if (car->Damage.GetDoorStatus(i) == DOOR_STATUS_MISSING)
-				vp->door_status |= BIT(i);
-		}
+		StoreCarParts(vp, car);
 	}
 	Record.m_nOffset += sizeof(tVehicleUpdatePacket);
 }
