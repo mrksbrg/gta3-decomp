@@ -307,6 +307,18 @@ int8 CRunningScript::AddBlipForContactPoint()
 	return 0;
 }
 
+int8 CRunningScript::AddBlipForCarOld()
+{
+	CollectParameters(&m_nIp, 3);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	// Useless call.
+	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
+	ScriptParams[0] = CRadar::SetEntityBlip(BLIP_CAR, ScriptParams[0], ScriptParams[1], (eBlipDisplay)ScriptParams[2]);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -509,16 +521,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_POINT_CAMERA_AT_POINT:
 		return PointCameraAtPoint();
 	case COMMAND_ADD_BLIP_FOR_CAR_OLD:
-	{
-		CollectParameters(&m_nIp, 3);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		script_assert(pVehicle);
-		// Useless call.
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		ScriptParams[0] = CRadar::SetEntityBlip(BLIP_CAR, ScriptParams[0], ScriptParams[1], (eBlipDisplay)ScriptParams[2]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddBlipForCarOld();
 	case COMMAND_ADD_BLIP_FOR_CHAR_OLD:
 	{
 		CollectParameters(&m_nIp, 3);
