@@ -167,6 +167,23 @@ int8 CRunningScript::WarpCharIntoCar()
 	return 0;
 }
 
+static void
+TakeOutOfVehicle(CPed* pPed)
+{
+	if (pPed->m_pMyVehicle){
+		if (pPed == pPed->m_pMyVehicle->pDriver){
+			pPed->m_pMyVehicle->RemoveDriver();
+			pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+			if (pPed->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
+				pPed->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+			if (pPed->m_nPedType == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
+				pPed->m_pMyVehicle->ChangeLawEnforcerState(0);
+		}else{
+			pPed->m_pMyVehicle->RemovePassenger(pPed);
+		}
+	}
+}
+
 int8 CRunningScript::RemoveCharElegantly()
 {
 	CollectParameters(&m_nIp, 1);
@@ -174,18 +191,7 @@ int8 CRunningScript::RemoveCharElegantly()
 	if (pPed && pPed->CharCreatedBy == MISSION_CHAR){
 		CWorld::RemoveReferencesToDeletedObject(pPed);
 		if (pPed->bInVehicle){
-			if (pPed->m_pMyVehicle){
-				if (pPed == pPed->m_pMyVehicle->pDriver){
-					pPed->m_pMyVehicle->RemoveDriver();
-					pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-					if (pPed->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
-						pPed->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-					if (pPed->m_nPedType == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
-						pPed->m_pMyVehicle->ChangeLawEnforcerState(0);
-				}else{
-					pPed->m_pMyVehicle->RemovePassenger(pPed);
-				}
-			}
+			TakeOutOfVehicle(pPed);
 			delete pPed;
 			--CPopulation::ms_nTotalMissionPeds;
 		}else{
