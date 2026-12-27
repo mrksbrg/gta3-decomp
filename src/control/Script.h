@@ -403,6 +403,7 @@ public:
 	int8 IsCharInCar();
 	int8 IsPlayerPressingHorn();
 	int8 IsCharInModel();
+	int8 CreateObject();
 	int8 ProcessCommands300To399(int32);
 	int8 SetObjectHeading();
 	int8 AddBlipForCar();

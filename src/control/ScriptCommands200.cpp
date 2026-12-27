@@ -341,6 +341,16 @@ int8 CRunningScript::IsCharInModel()
 	return 0;
 }
 
+int8 CRunningScript::CreateObject()
+{
+	CollectParameters(&m_nIp, 4);
+	CObject* pObj = CreateMissionObject();
+	ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pObj);
+	StoreParameters(&m_nIp, 1);
+	CleanUpAfterMission(this, ScriptParams[0], CLEANUP_OBJECT);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -444,14 +454,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		LocateCharCharCommand(command, &m_nIp);
 		return 0;
 	case COMMAND_CREATE_OBJECT:
-	{
-		CollectParameters(&m_nIp, 4);
-		CObject* pObj = CreateMissionObject();
-		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pObj);
-		StoreParameters(&m_nIp, 1);
-		CleanUpAfterMission(this, ScriptParams[0], CLEANUP_OBJECT);
-		return 0;
-	}
+		return CreateObject();
 	case COMMAND_DELETE_OBJECT:
 	{
 		CollectParameters(&m_nIp, 1);
