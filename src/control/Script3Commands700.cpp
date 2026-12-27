@@ -250,6 +250,28 @@ int8 CRunningScript::GetRandomCharInArea()
 	return 0;
 }
 
+int8 CRunningScript::ActivateCrusherCrane()
+{
+	CollectParameters(&m_nIp, 10);
+	float infX = *(float*)&ScriptParams[2];
+	float infY = *(float*)&ScriptParams[3];
+	float supX = *(float*)&ScriptParams[4];
+	float supY = *(float*)&ScriptParams[5];
+	if (infX > supX) {
+		infX = *(float*)&ScriptParams[4];
+		supX = *(float*)&ScriptParams[2];
+	}
+	if (infY > supY) {
+		infY = *(float*)&ScriptParams[5];
+		supY = *(float*)&ScriptParams[3];
+	}
+	CCranes::ActivateCrane(infX, supX, infY, supY,
+		*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
+		DEGTORAD(*(float*)&ScriptParams[9]), true, false,
+		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -623,26 +645,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		CGarages::ChangeGarageType(ScriptParams[0], ScriptParams[1], 0);
 		return 0;
 	case COMMAND_ACTIVATE_CRUSHER_CRANE:
-	{
-		CollectParameters(&m_nIp, 10);
-		float infX = *(float*)&ScriptParams[2];
-		float infY = *(float*)&ScriptParams[3];
-		float supX = *(float*)&ScriptParams[4];
-		float supY = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[4];
-			supX = *(float*)&ScriptParams[2];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[5];
-			supY = *(float*)&ScriptParams[3];
-		}
-		CCranes::ActivateCrane(infX, supX, infY, supY,
-			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
-			DEGTORAD(*(float*)&ScriptParams[9]), true, false,
-			*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
-		return 0;
-	}
+		return ActivateCrusherCrane();
 	case COMMAND_PRINT_WITH_2_NUMBERS:
 	{
 		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
