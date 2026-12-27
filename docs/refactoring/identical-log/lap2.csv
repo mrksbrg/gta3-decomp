@@ -3634,3 +3634,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CPools::LoadPedPool,src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,P,cSampleManager::SetChannelVolume,src/audio/sampman_milesLoudness.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,P,AddHiddenBuildings,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CPhoneInfo::Update,src/control/PhoneCalls.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/PhoneCalls.cpp:151 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/PhoneCalls.cpp with FIX_BUGS off: RingPhone is gone; CPhoneInfo::Update differs; nor by its text: LookForPhoneNowAndThen takes phone as `CPhone`, and that is not certainly the type of `m_aPhones[phoneId]` in CPhoneInfo::Update"

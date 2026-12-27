@@ -113,6 +113,14 @@ ShowPhoneIfNear(CPhone &phone)
 }
 
 static void
+LookForPhoneNowAndThen(CPhone &phone)
+{
+	if (!((CTimer::GetFrameCounter() + phone.m_pEntity->m_randomSeed) % 16)) {
+		ShowPhoneIfNear(phone);
+	}
+}
+
+static void
 HidePhoneIfFar(CPhone &phone)
 {
 	if (CVector2D(TheCamera.GetPosition() - phone.m_vecPos).MagnitudeSqr() > sq(100.0f))
@@ -156,9 +164,7 @@ CPhoneInfo::Update(void)
 	bool scratchTheCabinet;
 	for(int phoneId = 0; phoneId < m_nScriptPhonesMax; phoneId++) {
 		if (!m_aPhones[phoneId].m_visibleToCam) {
-			if (!((CTimer::GetFrameCounter() + m_aPhones[phoneId].m_pEntity->m_randomSeed) % 16)) {
-				ShowPhoneIfNear(m_aPhones[phoneId]);
-			}
+			LookForPhoneNowAndThen(m_aPhones[phoneId]);
 			continue;
 		}
 		switch (m_aPhones[phoneId].m_nState) {
