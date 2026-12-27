@@ -70,6 +70,14 @@ IsPlayerFarFromMissionGarage(CGarage *garage)
 	return ((CVector2D)FindPlayerCoors() - CVector2D(garage->GetGarageCenterX(), garage->GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE);
 }
 
+static bool
+IsMissionCarDelivered(CGarage *garage)
+{
+	return !FindPlayerVehicle() && garage->m_pTarget && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) &&
+		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget) && garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f) &&
+		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget);
+}
+
 static void
 CloseMissionGarage(CGarage *garage)
 {
@@ -79,9 +87,7 @@ CloseMissionGarage(CGarage *garage)
 			garage->m_bClosingWithoutTargetCar = true;
 		}
 	}
-	else if (!FindPlayerVehicle() && garage->m_pTarget && garage->IsEntityEntirelyInside3D(garage->m_pTarget, 0.0f) &&
-		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget) && garage->IsEntityEntirelyOutside(FindPlayerPed(), 2.0f) &&
-		!garage->IsAnyOtherCarTouchingGarage(garage->m_pTarget)) {
+	else if (IsMissionCarDelivered(garage)) {
 		HoldPlayer();
 		garage->m_eGarageState = GS_CLOSING;
 		garage->m_bClosingWithoutTargetCar = false;
