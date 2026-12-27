@@ -120,3 +120,5 @@ src/control/Script5LocateJudge.cpp,src/control/Script5Locate.cpp,7143ce2bfd
 src/control/Script5LocateJudge.h,src/control/Script5Locate.cpp,7143ce2bfd
 src/core/SurfaceTableRead.cpp,src/core/SurfaceTable.cpp,ddcdb8c3a2
 src/core/SurfaceTableRead.h,src/core/SurfaceTable.cpp,ddcdb8c3a2
+src/renderer/CreditsRockstar.cpp,src/renderer/Credits.cpp,069edf7f79
+src/renderer/CreditsRockstar.h,src/renderer/Credits.cpp,069edf7f79
