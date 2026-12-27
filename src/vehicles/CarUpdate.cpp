@@ -86,6 +86,22 @@ SpinRearWheelsInAir(CAutomobile *car, float acceleration)
 	}
 }
 
+static float
+FindDriveAcceleration(CAutomobile *car, bool strongGrip1, float &fwdSpeed)
+{
+	bool gripCheat = true;
+	fwdSpeed = DotProduct(car->m_vecMoveSpeed, car->GetForward());
+	if(!strongGrip1 && !CVehicle::bCheat3)
+		gripCheat = false;
+	float acceleration = car->pHandling->Transmission.CalculateDriveAcceleration(car->m_fGasPedal, car->m_nCurrentGear, car->m_fChangeGearTime, fwdSpeed, gripCheat);
+	acceleration /= car->m_fForceMultiplier;
+
+	// unused
+	if(IsRemoteControlledAircraft(car))
+		acceleration = 0.0f;
+	return acceleration;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -273,16 +289,7 @@ CAutomobile::ProcessControl(void)
 		FindContactSpeedsAndLeaveGround(this, contactPoints, contactSpeeds);
 
 
-		bool gripCheat = true;
-		fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
-		if(!strongGrip1 && !CVehicle::bCheat3)
-			gripCheat = false;
-		float acceleration = pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear, m_fChangeGearTime, fwdSpeed, gripCheat);
-		acceleration /= m_fForceMultiplier;
-
-		// unused
-		if(IsRemoteControlledAircraft(this))
-			acceleration = 0.0f;
+		float acceleration = FindDriveAcceleration(this, strongGrip1, fwdSpeed);
 
 		brake = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
 		bool neutralHandling = !!(pHandling->Flags & HANDLING_NEUTRALHANDLING);
