@@ -361,6 +361,34 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 }
 
 static void
+ConnectTile(bool (*isConnected)[MAX_SMALL_SECTORS], int32 x, int32 y, bool &keepGoing)
+{
+	if (x > 0 && isConnected[x - 1][y])
+	{
+		isConnected[x][y] = true;
+		keepGoing = true;
+	}
+
+	if (y > 0 && isConnected[x][y - 1])
+	{
+		isConnected[x][y] = true;
+		keepGoing = true;
+	}
+
+	if (x + 1 < MAX_SMALL_SECTORS && isConnected[x + 1][y])
+	{
+		isConnected[x][y] = true;
+		keepGoing = true;
+	}
+
+	if (y + 1 < MAX_SMALL_SECTORS && isConnected[x][y + 1])
+	{
+		isConnected[x][y] = true;
+		keepGoing = true;
+	}
+}
+
+static void
 ConnectNeighbours(int8 (*waterBlocks)[MAX_SMALL_SECTORS], bool (*isConnected)[MAX_SMALL_SECTORS], bool &keepGoing)
 {
 	for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
@@ -370,29 +398,7 @@ ConnectNeighbours(int8 (*waterBlocks)[MAX_SMALL_SECTORS], bool (*isConnected)[MA
 			if (waterBlocks[x][y] < 0 || isConnected[x][y])
 				continue;
 
-			if (x > 0 && isConnected[x - 1][y])
-			{
-				isConnected[x][y] = true;
-				keepGoing = true;
-			}
-
-			if (y > 0 && isConnected[x][y - 1])
-			{
-				isConnected[x][y] = true;
-				keepGoing = true;
-			}
-
-			if (x + 1 < MAX_SMALL_SECTORS && isConnected[x + 1][y])
-			{
-				isConnected[x][y] = true;
-				keepGoing = true;
-			}
-
-			if (y + 1 < MAX_SMALL_SECTORS && isConnected[x][y + 1])
-			{
-				isConnected[x][y] = true;
-				keepGoing = true;
-			}
+			ConnectTile(isConnected, x, y, keepGoing);
 		}
 	}
 }
