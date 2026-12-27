@@ -160,7 +160,6 @@ src/peds/PedObjectiveHelpers.cpp,src/peds/PedObjective.cpp,05b58b7405
 src/peds/PedObjectiveHelpers.h,src/peds/PedObjective.cpp,05b58b7405
 src/core/CamFreeHelpers.cpp,src/core/CamFree.cpp,57922aae69
 src/core/CamFreeHelpers.h,src/core/CamFree.cpp,57922aae69
-src/audio/AudioQueueAdd.cpp,src/audio/AudioQueue.cpp,f00e7984b3
 src/collision/CollisionTestVerticalLineBox.cpp,src/collision/CollisionTestLineBox.cpp,eab2f0f876
 src/control/Script4CarPark.cpp,src/control/Script4Commands900Long.cpp,9e66d1c32e
 src/renderer/Sprite2dVertices.cpp,src/renderer/Sprite2d.cpp,cd6cbed4c9
