@@ -52,6 +52,28 @@ DecideByStoppedPed(CPed* pPed, bool& result, bool& decided)
 	}
 }
 
+static void
+DecideByVehicleOfMember(CPed* pPed, int32 command, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_COLL_ON_FOOT_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_COLL_IN_CAR_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -103,23 +125,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 			}
 			result = false;
 			if (in_area) {
-				switch (command) {
-				case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
-				case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
-					result = true;
-					break;
-				case COMMAND_LOCATE_COLL_ON_FOOT_2D:
-				case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
-					result = !pPed->bInVehicle;
-					break;
-				case COMMAND_LOCATE_COLL_IN_CAR_2D:
-				case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-					result = pPed->bInVehicle;
-					break;
-				default:
-					script_assert(false);
-					break;
-				}
+				DecideByVehicleOfMember(pPed, command, result);
 			}
 		}
 	}
@@ -254,13 +260,7 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 	Z = pTarget->GetPosition().z;
 	dX = *(float*)&ScriptParams[2];
 	dY = *(float*)&ScriptParams[3];
-	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
-		debug = ScriptParams[5];
-	}
-	else {
-		debug = ScriptParams[4];
-	}
+	ReadHeightAndDebug(b3D, dZ, debug);
 	result = true;
 	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
 		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
@@ -330,13 +330,7 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 	Z = pos.z;
 	dX = *(float*)&ScriptParams[2];
 	dY = *(float*)&ScriptParams[3];
-	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
-		debug = ScriptParams[5];
-	}
-	else {
-		debug = ScriptParams[4];
-	}
+	ReadHeightAndDebug(b3D, dZ, debug);
 	result = true;
 	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
 		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
@@ -424,10 +418,9 @@ DecideByVehicle(CPed* pPed, int32 command, bool& result)
 	}
 }
 
-void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
+static bool
+Is3DCollectiveInAreaCommand(int32 command)
 {
-	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_COLL_IN_AREA_2D:
 	case COMMAND_IS_COLL_IN_AREA_ON_FOOT_2D:
@@ -435,12 +428,17 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 	case COMMAND_IS_COLL_STOPPED_IN_AREA_2D:
 	case COMMAND_IS_COLL_STOPPED_IN_AREA_ON_FOOT_2D:
 	case COMMAND_IS_COLL_STOPPED_IN_AREA_IN_CAR_2D:
-		b3D = false;
-		break;
+		return false;
 	default:
-		b3D = true;
-		break;
-	}
+		return true;
+	}}
+
+void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug, decided = false;
+	float infX, infY, infZ, supX, supY, supZ;
+	b3D = Is3DCollectiveInAreaCommand(command);
+
 	CollectParameters(pIp, b3D ? 8 : 6);
 	infX = *(float*)&ScriptParams[1];
 	infY = *(float*)&ScriptParams[2];
@@ -565,33 +563,15 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 	for (int16 i = 0; i < numFound; i++) {
 		if (pEntities[i]->GetType() == ENTITY_TYPE_PED) {
 			CPed* pPed = (CPed*)pEntities[i];
-			if (CanJoinCollective(pPed)) {
-				int index = FindFreeSlotInCollectiveArray();
-				if (index > -1) {
-					CollectiveArray[index].colIndex = colIndex;
-					CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPed);
-				}
-			}
+			AddPassengerToCollective(pPed, colIndex);
 		}
 		else if (pEntities[i]->GetType() == ENTITY_TYPE_VEHICLE) {
 			CVehicle* pVehicle = (CVehicle*)pEntities[i];
 			CPed* pDriver = pVehicle->pDriver;
-			if (CanJoinCollective(pDriver)) {
-				int index = FindFreeSlotInCollectiveArray();
-				if (index > -1) {
-					CollectiveArray[index].colIndex = colIndex;
-					CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pDriver);
-				}
-			}
+			AddPassengerToCollective(pDriver, colIndex);
 			for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
 				CPed* pPassenger = pVehicle->pPassengers[i];
-				if (pPassenger && !pPassenger->IsPlayer() && pPassenger->CharCreatedBy != MISSION_CHAR && pPassenger->m_nPedType != PEDTYPE_COP) {
-					int index = FindFreeSlotInCollectiveArray();
-					if (index > -1) {
-						CollectiveArray[index].colIndex = colIndex;
-						CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPassenger);
-					}
-				}
+				AddPassengerToCollective(pPassenger, colIndex);
 			}
 		}
 	}
