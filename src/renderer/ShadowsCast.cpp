@@ -18,6 +18,13 @@ IsShadowOverBound(float fStartX, float fStartY, float fEndX, float fEndY, const 
 	       && fEndY > Bound.top;
 }
 
+static bool
+IsShadowAtHeightOf(CEntity *pEntity, CVector *pPosn, float fZDistance)
+{
+	return pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
+	       && pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z;
+}
+
 void
 CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 								float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -51,8 +58,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 		if ( !IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
 			continue;
 
-		if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
-			&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
+		if ( IsShadowAtHeightOf(pEntity, pPosn, fZDistance) )
 		{
 			CastShadowEntity(pEntity,
 				fStartX, fStartY,
