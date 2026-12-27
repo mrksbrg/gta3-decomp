@@ -32,6 +32,15 @@ void CReplay::StorePeds(void)
 	}
 }
 
+void
+CReplay::StoreTimerPacket(void)
+{
+	tTimerPacket* timer = (tTimerPacket*)&Record.m_pBase[Record.m_nOffset];
+	timer->type = REPLAYPACKET_TIMER;
+	timer->timer = CTimer::GetTimeInMilliseconds();
+	Record.m_nOffset += sizeof(*timer);
+}
+
 void CReplay::StoreGameState(void)
 {
 	tGeneralPacket* general = (tGeneralPacket*)&Record.m_pBase[Record.m_nOffset];
@@ -51,10 +60,7 @@ void CReplay::StoreGameState(void)
 	weather->new_weather = CWeather::NewWeatherType;
 	weather->interpolation = CWeather::InterpolationValue;
 	Record.m_nOffset += sizeof(*weather);
-	tTimerPacket* timer = (tTimerPacket*)&Record.m_pBase[Record.m_nOffset];
-	timer->type = REPLAYPACKET_TIMER;
-	timer->timer = CTimer::GetTimeInMilliseconds();
-	Record.m_nOffset += sizeof(*timer);
+	StoreTimerPacket();
 }
 
 void CReplay::StoreBulletTraces(void)
