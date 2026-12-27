@@ -100,6 +100,17 @@ FinishMissionGarage(CGarage *garage)
 	}
 }
 
+static void
+OpenForTarget(CGarage *garage)
+{
+	if (FindPlayerVehicle() == garage->m_pTarget && garage->m_pTarget) {
+		if (garage->CalcDistToGarageRectangleSquared(
+			FindPlayerVehicle()->GetPosition().x,
+			FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
+			garage->m_eGarageState = GS_OPENING;
+	}
+}
+
 void CGarage::UpdateMissionGarage()
 {
 	switch (m_eGarageState) {
@@ -114,12 +125,7 @@ void CGarage::UpdateMissionGarage()
 		UpdateDoorsHeight();
 		break;
 	case GS_FULLYCLOSED:
-		if (FindPlayerVehicle() == m_pTarget && m_pTarget) {
-			if (CalcDistToGarageRectangleSquared(
-				FindPlayerVehicle()->GetPosition().x,
-				FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
-				m_eGarageState = GS_OPENING;
-		}
+		OpenForTarget(this);
 		break;
 	case GS_OPENING:
 		RaiseDoor(this);
