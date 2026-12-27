@@ -136,6 +136,18 @@ PlayGoto(void)
 	}
 }
 
+static void
+PlayGetInCar(void)
+{
+	CSceneEdit::m_nActor = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nActorId;
+	if (!CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle){
+		CSceneEdit::m_nVehicle = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nVehicleId;
+		CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
+	}
+	else
+		++CSceneEdit::m_nCurrentMovieCommand;
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -179,13 +191,7 @@ void CSceneEdit::PlayBack(void)
 		PlayGoto();
 		break;
 	case MOVIE_GET_IN_CAR:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		if (!pActors[m_nActor]->bInVehicle){
-			m_nVehicle = Movie[m_nCurrentMovieCommand].m_nVehicleId;
-			pActors[m_nActor]->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicles[m_nVehicle]);
-		}
-		else
-			++m_nCurrentMovieCommand;
+		PlayGetInCar();
 		break;
 	case MOVIE_GET_OUT_CAR:
 		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
