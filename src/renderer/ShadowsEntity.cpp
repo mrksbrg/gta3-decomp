@@ -150,16 +150,15 @@ CShadows::StoreShadowForPed(CPed *pPed, float fDisplacementX, float fDisplacemen
 		{
 			if ( CTimeCycle::GetShadowStrength() != 0 )
 				StoreShadowForPedObject(pPed,
-					fDisplacementX, fDisplacementY,
-					fFrontX, fFrontY,
-					fSideX, fSideY);
+					{ fDisplacementX, fDisplacementY },
+					{ fFrontX, fFrontY,
+					fSideX, fSideY });
 		}
 	}
 }
 
 void
-CShadows::StoreShadowForPedObject(CEntity *pPedObject, float fDisplacementX, float fDisplacementY,
-								float fFrontX, float fFrontY, float fSideX, float fSideY)
+CShadows::StoreShadowForPedObject(CEntity *pPedObject, const CShadowDisplacement &displacement, const CShadowAxes &axes)
 {
 	ASSERT(pPedObject != NULL);
 
@@ -185,12 +184,12 @@ CShadows::StoreShadowForPedObject(CEntity *pPedObject, float fDisplacementX, flo
 			else
 				nColorStrength = CTimeCycle::GetShadowStrength();
 
-			PedPos.x += fDisplacementX;
-			PedPos.y += fDisplacementY;
+			PedPos.x += displacement.fDisplacementX;
+			PedPos.y += displacement.fDisplacementY;
 
 			StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &PedPos,
-					fFrontX, fFrontY,
-					fSideX, fSideY,
+					axes.fFrontX, axes.fFrontY,
+					axes.fSideX, axes.fSideY,
 					nColorStrength, nColorStrength, nColorStrength, nColorStrength,
 					4.0f, false, 1.0f);
 		}
