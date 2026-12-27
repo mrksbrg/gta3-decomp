@@ -770,3 +770,4 @@ lap2-768,src/control/PathRoadEnds.cpp,smell AddRoadEnd holds two ways to treat t
 lap2-769,src/objects/ParticleObjectSplash.cpp,smell the splashes at the sides of cars and peds repeat the same lines,2026-12-27 07:53,198a215ec2,8.97,2,2026-12-27 07:55,7ad639d1b5,8.97,undone
 lap2-770,src/peds/PedInjury.cpp,smell RegisterDeath takes five arguments,2026-12-27 07:56,162bd53d23,9.68,1,2026-12-27 07:57,cae5f65224,10.0,kept
 lap2-771,src/audio/sampman_milesMP3List.cpp,smell FindMP3s repeats how a file gets into the list,2026-12-27 07:58,1791a8cfd3,7.24,2,2026-12-27 07:58,61277757b8,7.69,kept
+lap2-772,src/core/CameraFollow.cpp,smell the two sides of a car have no names,2026-12-27 07:59,d8e8498fb3,8.95,,,,,open
