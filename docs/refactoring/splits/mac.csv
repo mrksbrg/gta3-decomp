@@ -228,3 +228,5 @@ src/audio/AudioLogicScriptOneShotSamples.cpp,src/audio/AudioLogicScriptOneShot.c
 src/audio/AudioLogicScriptOneShotSamples.h,src/audio/AudioLogicScriptOneShot.cpp,19bd3d9aa1
 src/control/CarCtrlSteerPedals.cpp,src/control/CarCtrlSteerPhysics.cpp,389ef1dbcb
 src/control/CarCtrlSteerPedals.h,src/control/CarCtrlSteerPhysics.cpp,389ef1dbcb
+src/peds/PlayerWeaponChoice.cpp,src/peds/PlayerWeaponSwitch.cpp,c8cbbb4728
+src/peds/PlayerWeaponChoice.h,src/peds/PlayerWeaponSwitch.cpp,c8cbbb4728
