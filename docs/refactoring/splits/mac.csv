@@ -300,3 +300,4 @@ src/control/SceneEditSelectVehicle.cpp,src/control/SceneEditSelect.cpp,9c7604a82
 src/control/Script2BlipContactPoint.cpp,src/control/Script2Blips.cpp,c75aa13fe9
 src/control/Script2Sound.cpp,src/control/Script2Long.cpp,500d3fc8a4
 src/control/Script3RandomChar.cpp,src/control/Script3Commands700Long.cpp,6daacd0d9f
+src/control/Script5AngledAreaStop.cpp,src/control/Script5AngledAreaChecks.cpp,6a183df04f
