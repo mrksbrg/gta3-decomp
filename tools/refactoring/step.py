@@ -496,7 +496,8 @@ def main():
     if may_be_unproven and not machine.WINDOWS and (untested or unready and not by_lines()):
         loose = True  # the compiled code may be the same, but only a Windows computer sees that
     read = []
-    if not same_code and not block and machine.WINDOWS:
+    # a split has the same code without optimisation only: in the smaller file the played build may order its calls otherwise
+    if (not same_code or a.recipe == "S") and not block and machine.WINDOWS:
         swapped, read = callorder.problems(files)
         say("calls", "FAIL: the played build calls them in another order than before" if swapped else
             "ok, no order of two calls in one expression is seen to change" + ("; %d to read" % len(read) if read else ""))
