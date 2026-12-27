@@ -19,13 +19,11 @@ ShouldSavePed(CPed *pPed)
 }
 #endif
 
-void CPools::SavePedPool(uint8* buf, uint32* size)
+static void
+CountPlayersToSave(int nPoolSize, int &nNumPeds)
 {
-INITSAVEBUF
-	int nNumPeds = 0;
-	int nPoolSize = GetPedPool()->GetSize();
 	for (int i = 0; i < nPoolSize; i++) {
-		CPed* pPed = GetPedPool()->GetSlot(i);
+		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
 		if (!pPed)
 			continue;
 #ifdef MISSION_REPLAY
@@ -35,6 +33,14 @@ INITSAVEBUF
 #endif
 			nNumPeds++;
 	}
+}
+
+void CPools::SavePedPool(uint8* buf, uint32* size)
+{
+INITSAVEBUF
+	int nNumPeds = 0;
+	int nPoolSize = GetPedPool()->GetSize();
+	CountPlayersToSave(nPoolSize, nNumPeds);
 	*size = sizeof(int) + nNumPeds * (sizeof(uint32) + sizeof(int16) + sizeof(int) + CPlayerPed::nSaveStructSize +
 		sizeof(CWanted::MaximumWantedLevel) + sizeof(CWanted::nMaximumWantedLevel) + MAX_MODEL_NAME);
 	CopyToBuf(buf, nNumPeds);

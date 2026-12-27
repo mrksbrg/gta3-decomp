@@ -3574,3 +3574,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CountMissionVehicles,src/core/PoolsSaveVehicles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSaveVehicles.cpp: CPools::SaveVehiclePool differs
 2026-12-27,,D,CountMissionVehicles,src/core/PoolsSaveVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CountMissionVehicles,src/core/PoolsSaveVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CPools::SavePedPool,src/core/PoolsSavePeds.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSavePeds.cpp: CPools::SavePedPool differs; CPools::SavePedPool is new
+2026-12-27,,E,CPools::SavePedPool,src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
