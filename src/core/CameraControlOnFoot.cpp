@@ -115,23 +115,35 @@ ChooseModeOfArrestedPlayer(CCamera *cam, int16 &ReqMode)
 		ReqMode = ThePickedArrestMode;	// this is rather useless...
 }
 
+static void
+ZoomPedToPrevious(CCamera *cam)
+{
+#ifdef GTA_PC_CONTROLS
+	if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
+		ToggleTopDownZoomOfPed(cam);
+	}else
+#endif
+		cam->PedZoomIndicator--;
+}
+
+static void
+ZoomPedToNext(CCamera *cam)
+{
+#ifdef GTA_PC_CONTROLS
+	if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
+		ToggleTopDownZoomOfPed(cam);
+	}else
+#endif
+		cam->PedZoomIndicator++;
+}
+
 void
 ChangePedZoom(CCamera *cam)
 {
 	if(WantsNextPedZoom(cam)){
-#ifdef GTA_PC_CONTROLS
-		if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-			ToggleTopDownZoomOfPed(cam);
-		}else
-#endif
-			cam->PedZoomIndicator--;
+		ZoomPedToPrevious(cam);
 	}
 	if(WantsNextCarZoom(cam) && !cam->m_bFailedCullZoneTestPreviously){
-#ifdef GTA_PC_CONTROLS
-		if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-			ToggleTopDownZoomOfPed(cam);
-		}else
-#endif
-			cam->PedZoomIndicator++;
+		ZoomPedToNext(cam);
 	}
 }
