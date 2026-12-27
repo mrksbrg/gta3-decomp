@@ -336,6 +336,90 @@ MoveAirtrain(CPlane *plane)
 	plane->m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
 }
 
+static void
+MoveCesna(CPlane *plane)
+{
+	float planePathPosition;
+	float totalLengthOfFlightPath;
+	CPlaneNode *pathNodes;
+	float planePathSpeed;
+	int numPathNodes;
+
+	if(plane->m_bIsDrugRunCesna){
+		planePathPosition = PlanePath3Position;
+		totalLengthOfFlightPath = TotalLengthOfFlightPath3;
+		pathNodes = pPath3Nodes;
+		planePathSpeed = PlanePath3Speed;
+		numPathNodes = NumPath3Nodes;
+		if(CesnaMissionStatus == CESNA_STATUS_LANDED){
+			pDrugRunCesna = nil;
+			plane->FlagToDestroyWhenNextProcessed();
+		}
+	}else if(plane->m_bIsDropOffCesna){
+		planePathPosition = PlanePath4Position;
+		totalLengthOfFlightPath = TotalLengthOfFlightPath4;
+		pathNodes = pPath4Nodes;
+		planePathSpeed = PlanePath4Speed;
+		numPathNodes = NumPath4Nodes;
+		if(DropOffCesnaMissionStatus == CESNA_STATUS_LANDED){
+			pDropOffCesna = nil;
+			plane->FlagToDestroyWhenNextProcessed();
+		}
+	}else{
+		planePathPosition = PlanePath2Position[plane->m_nPlaneId];
+		totalLengthOfFlightPath = TotalLengthOfFlightPath2;
+		pathNodes = pPath2Nodes;
+		planePathSpeed = PlanePath2Speed[plane->m_nPlaneId];
+		numPathNodes = NumPath2Nodes;
+	}
+
+	// Advance current node to appropriate position
+	CFlightPath path = { pathNodes, numPathNodes, totalLengthOfFlightPath };
+	float pathPositionRear = planePathPosition - 10.0f;
+	if(pathPositionRear < 0.0f)
+		pathPositionRear += totalLengthOfFlightPath;
+	int nextTrackNode;
+	AdvancePlane(plane, path, pathPositionRear, nextTrackNode);
+	CVector posRear = FindPositionOnPath(path, plane->m_nCurPathNode, nextTrackNode, pathPositionRear);
+
+	// Same for the front
+	float pathPositionFront = pathPositionRear + 20.0f;
+	if(pathPositionFront > totalLengthOfFlightPath)
+		pathPositionFront -= totalLengthOfFlightPath;
+	int curPathNodeFront = plane->m_nCurPathNode;
+	int nextPathNodeFront;
+	AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
+	CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
+
+	// And for another point 30 units in front of the plane, used to calculate roll
+	float pathPositionFront2 = pathPositionFront + 30.0f;
+	if(pathPositionFront2 > totalLengthOfFlightPath)
+		pathPositionFront2 -= totalLengthOfFlightPath;
+	int curPathNodeFront2 = plane->m_nCurPathNode;
+	int nextPathNodeFront2;
+	AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
+	CVector posFront2 = FindPositionOnPath(path, curPathNodeFront2, nextPathNodeFront2, pathPositionFront2);
+
+	// Now set matrix
+	plane->GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
+	plane->GetMatrix().GetPosition().z += 1.0f;
+	CVector fwd = posFront - posRear;
+	fwd.Normalise();
+	CVector fwd2 = posFront2 - posRear;
+	fwd2.Normalise();
+	CVector roll = CrossProduct(fwd, fwd2);
+	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+	right.z += 3.0f*roll.z;
+	SetPlaneAxes(plane->GetMatrix(), right, fwd);
+
+	// Set speed
+	plane->m_vecMoveSpeed = fwd*planePathSpeed/60.0f;
+	plane->m_fSpeed = planePathSpeed/60.0f;
+	plane->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+	plane->m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -461,85 +545,7 @@ CPlane::ProcessControl(void)
 		if(GetModelIndex() == MI_AIRTRAIN){
 			MoveAirtrain(this);
 		}else{
-			float planePathPosition;
-			float totalLengthOfFlightPath;
-			CPlaneNode *pathNodes;
-			float planePathSpeed;
-			int numPathNodes;
-
-			if(m_bIsDrugRunCesna){
-				planePathPosition = PlanePath3Position;
-				totalLengthOfFlightPath = TotalLengthOfFlightPath3;
-				pathNodes = pPath3Nodes;
-				planePathSpeed = PlanePath3Speed;
-				numPathNodes = NumPath3Nodes;
-				if(CesnaMissionStatus == CESNA_STATUS_LANDED){
-					pDrugRunCesna = nil;
-					FlagToDestroyWhenNextProcessed();
-				}
-			}else if(m_bIsDropOffCesna){
-				planePathPosition = PlanePath4Position;
-				totalLengthOfFlightPath = TotalLengthOfFlightPath4;
-				pathNodes = pPath4Nodes;
-				planePathSpeed = PlanePath4Speed;
-				numPathNodes = NumPath4Nodes;
-				if(DropOffCesnaMissionStatus == CESNA_STATUS_LANDED){
-					pDropOffCesna = nil;
-					FlagToDestroyWhenNextProcessed();
-				}
-			}else{
-				planePathPosition = PlanePath2Position[m_nPlaneId];
-				totalLengthOfFlightPath = TotalLengthOfFlightPath2;
-				pathNodes = pPath2Nodes;
-				planePathSpeed = PlanePath2Speed[m_nPlaneId];
-				numPathNodes = NumPath2Nodes;
-			}
-
-			// Advance current node to appropriate position
-			CFlightPath path = { pathNodes, numPathNodes, totalLengthOfFlightPath };
-			float pathPositionRear = planePathPosition - 10.0f;
-			if(pathPositionRear < 0.0f)
-				pathPositionRear += totalLengthOfFlightPath;
-			int nextTrackNode;
-			AdvancePlane(this, path, pathPositionRear, nextTrackNode);
-			CVector posRear = FindPositionOnPath(path, m_nCurPathNode, nextTrackNode, pathPositionRear);
-
-			// Same for the front
-			float pathPositionFront = pathPositionRear + 20.0f;
-			if(pathPositionFront > totalLengthOfFlightPath)
-				pathPositionFront -= totalLengthOfFlightPath;
-			int curPathNodeFront = m_nCurPathNode;
-			int nextPathNodeFront;
-			AdvancePathNode(path, pathPositionFront, curPathNodeFront, nextPathNodeFront);
-			CVector posFront = FindPositionOnPath(path, curPathNodeFront, nextPathNodeFront, pathPositionFront);
-
-			// And for another point 30 units in front of the plane, used to calculate roll
-			float pathPositionFront2 = pathPositionFront + 30.0f;
-			if(pathPositionFront2 > totalLengthOfFlightPath)
-				pathPositionFront2 -= totalLengthOfFlightPath;
-			int curPathNodeFront2 = m_nCurPathNode;
-			int nextPathNodeFront2;
-			AdvancePathNode(path, pathPositionFront2, curPathNodeFront2, nextPathNodeFront2);
-			CVector posFront2 = FindPositionOnPath(path, curPathNodeFront2, nextPathNodeFront2, pathPositionFront2);
-
-			// Now set matrix
-			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
-			GetMatrix().GetPosition().z += 1.0f;
-			CVector fwd = posFront - posRear;
-			fwd.Normalise();
-			CVector fwd2 = posFront2 - posRear;
-			fwd2.Normalise();
-			CVector roll = CrossProduct(fwd, fwd2);
-			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-			right.z += 3.0f*roll.z;
-			SetPlaneAxes(GetMatrix(), right, fwd);
-
-			// Set speed
-			m_vecMoveSpeed = fwd*planePathSpeed/60.0f;
-			m_fSpeed = planePathSpeed/60.0f;
-			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-
-			m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
+			MoveCesna(this);
 		}
 	}
 
