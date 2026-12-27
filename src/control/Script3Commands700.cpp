@@ -195,6 +195,34 @@ RegisterMissionPassed(CRunningScript *script)
 	CStats::CheckPointReachedSuccessfully();
 }
 
+int8 CRunningScript::GetRandomCharInZone()
+{
+	char zone[KEY_LENGTH_IN_SCRIPT];
+	strncpy(zone, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
+	int nZone = CTheZones::FindZoneByLabelAndReturnIndex(zone);
+	if (nZone != -1)
+		m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CZone* pZone = CTheZones::GetZone(nZone);
+	int ped_handle = -1;
+	CVector pos = FindPlayerCoors();
+	int i = CPools::GetPedPool()->GetSize();
+	while (--i && ped_handle == -1) {
+		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
+		if (!pPed)
+			continue;
+		if (!IsRandomPedFree(this, pPed))
+			continue;
+		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
+			continue;
+		if (IsPedAtOtherHeight(pPed, pos))
+			continue;
+		ped_handle = TakePedForMission(this, pPed);
+	}
+	ScriptParams[0] = ped_handle;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands700To799(int32 command)
 {
 	switch (command){
@@ -425,32 +453,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_RANDOM_CHAR_IN_ZONE:
-	{
-		char zone[KEY_LENGTH_IN_SCRIPT];
-		strncpy(zone, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		int nZone = CTheZones::FindZoneByLabelAndReturnIndex(zone);
-		if (nZone != -1)
-			m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CZone* pZone = CTheZones::GetZone(nZone);
-		int ped_handle = -1;
-		CVector pos = FindPlayerCoors();
-		int i = CPools::GetPedPool()->GetSize();
-		while (--i && ped_handle == -1) {
-			CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-			if (!pPed)
-				continue;
-			if (!IsRandomPedFree(this, pPed))
-				continue;
-			if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
-				continue;
-			if (IsPedAtOtherHeight(pPed, pos))
-				continue;
-			ped_handle = TakePedForMission(this, pPed);
-		}
-		ScriptParams[0] = ped_handle;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetRandomCharInZone();
 	case COMMAND_IS_PLAYER_IN_TAXI:
 		return IsPlayerInTaxi();
 	case COMMAND_IS_PLAYER_SHOOTING:
