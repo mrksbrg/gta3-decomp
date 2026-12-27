@@ -261,6 +261,17 @@ InitGameObjects(void)
 #endif
 }
 
+#if GTA_VERSION > GTA3_PS2_160
+static void
+InitPlayers(void)
+{
+	for (int i = 0; i < NUMPLAYERS; i++)
+		CWorld::Players[i].Clear();
+	CWorld::Players[0].LoadPlayerSkin();
+	TestModelIndices();
+}
+#endif
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -372,10 +383,7 @@ bool CGame::Initialise(const char* datFile)
 	LoadingScreen("Loading the Game", "Setup paths", GetRandomSplashScreen());
 	ThePaths.PreparePathData();
 #if GTA_VERSION > GTA3_PS2_160
-	for (int i = 0; i < NUMPLAYERS; i++)
-		CWorld::Players[i].Clear();
-	CWorld::Players[0].LoadPlayerSkin();
-	TestModelIndices();
+	InitPlayers();
 #endif
 
 	LoadingScreen("Loading the Game", "Setup water", nil);
