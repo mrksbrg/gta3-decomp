@@ -326,6 +326,18 @@ FollowPed(CCamera *camera)
 }
 
 static void
+FindBetaOffsetToEnterFromFront(CCamera *camera, int door, float &betaOffset)
+{
+	if(((CVehicle*)camera->pTargetEntity)->IsUpsideDown()){
+		if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)	// BUG: game checks LF twice
+			betaOffset = -DEGTORAD(57.0f);
+	}else{
+		if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+			betaOffset = -DEGTORAD(57.0f);
+	}
+}
+
+static void
 FollowVehicle(CCamera *camera, bool &switchFromFixed)
 {
 	float betaOffset, targetBeta, camBeta, deltaBeta;
@@ -356,13 +368,7 @@ FollowVehicle(CCamera *camera, bool &switchFromFixed)
 
 	door = FindPlayerPed()->m_vehDoor;
 	if(deltaBeta > HALFPI){
-		if(((CVehicle*)camera->pTargetEntity)->IsUpsideDown()){
-			if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)	// BUG: game checks LF twice
-				betaOffset = -DEGTORAD(57.0f);
-		}else{
-			if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-				betaOffset = -DEGTORAD(57.0f);
-		}
+		FindBetaOffsetToEnterFromFront(camera, door, betaOffset);
 		camera->Cams[camera->ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
 	}else{
 		if(((CVehicle*)camera->pTargetEntity)->IsUpsideDown()){
