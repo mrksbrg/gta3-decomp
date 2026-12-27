@@ -6,12 +6,6 @@
 class CEntity;
 class CCopPed;
 
-struct CCrimeReport
-{
-	bool reported;
-	bool policeDoesntCare;
-};
-
 class CWanted
 {
 public:
@@ -48,7 +42,7 @@ public:
 	void RegisterCrime(eCrimeType type, const CVector &coors, uint32 id, bool policeDoesntCare);
 	void RegisterCrime_Immediately(eCrimeType type, const CVector &coors, uint32 id, bool policeDoesntCare);
 	void ClearQdCrimes();
-	bool AddCrimeToQ(eCrimeType type, int32 id, const CVector &pos, const CCrimeReport &report);
+	bool AddCrimeToQ(eCrimeType type, int32 id, const CVector &pos, bool reported, bool policeDoesntCare);
 	void ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare);
 	void UpdateWantedLevel();
 	void Reset();
