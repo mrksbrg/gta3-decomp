@@ -1,3 +1,5 @@
+**Your five splits are right, go on in those files** (2026-12-27 06:05): 9e5718a10 (`CameraControl.cpp`), a975b36af (`CarUpdate.cpp`), 4230af39e (`Script4Commands900.cpp`), 1d2e89d12 (`ScriptCommands200.cpp`) and 6b668ab58 (`Script3Commands700.cpp`). Every line moved unchanged, and the compiled code of every function is the same on Windows. The games follow in round 36.
+
 **Leave `Garages.cpp` alone:** lane lap2 makes that series. The other parts of it (`GaragesDoors.cpp` and so on) stay yours. (2026-12-27 05:45)
 
 **The calls of the line and marker functions in `Debug.cpp` and `PathDisplay.cpp` are yours to change,** only the calls; lane lap2 leaves them alone.
