@@ -61,6 +61,20 @@ AddVehicleToMovie(void)
 	}
 }
 
+static void
+ChooseWhoGoesWhere(void)
+{
+	if (!CSceneEdit::m_bActorSelected) {
+		CSceneEdit::m_bDrawGotoArrow = true;
+		CSceneEdit::SelectActor();
+		if (CSceneEdit::m_nActor == -1)
+			CSceneEdit::m_bCommandActive = true;
+	}
+	else {
+		PlaceGotoPosition();
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -104,15 +118,7 @@ void CSceneEdit::ProcessCommand(void)
 		break;
 	case MOVIE_GOTO:
 	case MOVIE_GOTO_WAIT:
-		if (!m_bActorSelected) {
-			m_bDrawGotoArrow = true;
-			SelectActor();
-			if (m_nActor == -1)
-				m_bCommandActive = true;
-		}
-		else {
-			PlaceGotoPosition();
-		}
+		ChooseWhoGoesWhere();
 		break;
 	case MOVIE_GET_IN_CAR:
 		ProcessGetInCommand();
