@@ -4,7 +4,19 @@ Status: a proposal, 2026-12-27. Numbers marked (m) are measured, (j) are judged 
 They come from the commits, the results files and the fault tests, which are at 95% of their list; the shares will move a little.
 "Points" are Code Health points of single files, added up. The base is the tree of round 39.
 
-**Decided on 27 December 2026:** A to D are allowed for one round, 41, and for lane mac only (`trial.py`). E stays as it is. What came of it will stand here.
+**Decided on 27 December 2026:** A to D are allowed for one round, 41, and for lane mac only (`trial.py`). E stays as it is.
+
+**Decided on the same day, after round 41:** A to D hold from now on, without an end, for lane mac (after 4d70eee0d) and lane lap2 (after 158ecf1f4, campaign/win-41). The checks stay as in the trial, and so does the line `Trial:` in each commit. Structs with a reference field (E) stay refused.
+
+| Rule | Tried | Kept | Points in single files, kept steps |
+|---|---|---|---|
+| return | 4 | 4 | 0.9 |
+| declaration | 3 | 3 | 3.2 |
+| declaration and left-out | 2 | 2 | 2.5 |
+| left-out | 51 | 47 | 16.3 |
+| long series | 0 | 0 | |
+
+The tools and 183 runs found no fault in them. The runs can't see code that the played build leaves out, so for `left-out` that says little; `everybranch.py` is the check there.
 
 ## Where the campaign stands
 
