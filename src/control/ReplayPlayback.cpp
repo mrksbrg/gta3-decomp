@@ -105,6 +105,16 @@ CReplay::ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car)
 	RemoveMissingDoor(car, vp->door_status & 0x20, CAR_DOOR_RR, DOOR_REAR_RIGHT);
 }
 
+void
+CReplay::MoveTowardsRecordedPlace(CVehicle *vehicle, tVehicleUpdatePacket *vp, float interpolation)
+{
+	CMatrix vehicle_matrix;
+	vp->matrix.DecompressIntoFullMatrix(vehicle_matrix);
+	vehicle->GetMatrix() = vehicle->GetMatrix() * CMatrix(1.0f - interpolation);
+	vehicle->GetMatrix().GetPosition() *= (1.0f - interpolation);
+	vehicle->GetMatrix() += CMatrix(interpolation) * vehicle_matrix;
+}
+
 void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer)
 {
 	tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
@@ -112,11 +122,7 @@ void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressI
 		printf("Replay:Car wasn't there");
 		return;
 	}
-	CMatrix vehicle_matrix;
-	vp->matrix.DecompressIntoFullMatrix(vehicle_matrix);
-	vehicle->GetMatrix() = vehicle->GetMatrix() * CMatrix(1.0f - interpolation);
-	vehicle->GetMatrix().GetPosition() *= (1.0f - interpolation);
-	vehicle->GetMatrix() += CMatrix(interpolation) * vehicle_matrix;
+	MoveTowardsRecordedPlace(vehicle, vp, interpolation);
 	vehicle->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 	vehicle->m_fHealth = 4 * vp->health;
 	vehicle->m_fGasPedal = vp->acceleration / 100.0f;
