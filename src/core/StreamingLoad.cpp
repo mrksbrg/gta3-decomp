@@ -410,12 +410,26 @@ FinishLoadingFile(int32 ch, int i, int id)
 	}
 }
 
+static void
+FinishLoadingFiles(int32 ch)
+{
+	int i, id;
+
+	CStreaming::ms_channel[ch].state = CHANNELSTATE_IDLE;
+	for(i = 0; i < 4; i++){
+		id = CStreaming::ms_channel[ch].streamIds[i];
+		if(id == -1)
+			continue;
+
+		FinishLoadingFile(ch, i, id);
+	}
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
 {
 	int status;
-	int i, id;
 
 	status = CdStreamGetStatus(ch);
 	if(status != STREAM_NONE){
@@ -430,14 +444,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			ms_channel[ch].streamIds[0]);
 		ms_channel[ch].streamIds[0] = -1;
 	}else{
-		ms_channel[ch].state = CHANNELSTATE_IDLE;
-		for(i = 0; i < 4; i++){
-			id = ms_channel[ch].streamIds[i];
-			if(id == -1)
-				continue;
-
-			FinishLoadingFile(ch, i, id);
-		}
+		FinishLoadingFiles(ch);
 	}
 
 	if(ms_bLoadingBigModel && ms_channel[ch].state != CHANNELSTATE_STARTED){
