@@ -343,6 +343,7 @@ private:
 	static int FindOldestBuffer(void);
 	static int FindBufferBeingRecorded(void);
 	static void PlayReplayFromHD(void); // out of class in III PC and later because of SecuROM
+	static void ReadBuffers(int fr);
 	static void FindFirstFocusCoordinate(CVector *coord);
 	static bool FindFocusInBuffer(int slot, CVector *coord);
 	static void ProcessLookAroundCam(void);
