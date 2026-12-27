@@ -116,6 +116,24 @@ ControlOnFoot(CCamera *cam, int16 &ReqMode, bool &stairs, bool &PlaceForFixedWhe
 	ChooseModeForWeapon(cam, ReqMode, stairs, PlaceForFixedWhenSniperFound);
 }
 
+static void
+ControlByTarget(CCamera *cam, int16 &ReqMode, bool &stairs, bool &PlaceForFixedWhenSniperFound)
+{
+	// Vehicle target
+	if(cam->pTargetEntity->IsVehicle()){
+		if(((CVehicle*)cam->pTargetEntity)->IsTrain()){
+			ControlOnTrain(cam);
+		}else{
+			ControlOnRoadOrWater(cam, ReqMode);
+		}
+	}
+
+	// Ped target
+	else if(cam->pTargetEntity->IsPed()){
+		ControlOnFoot(cam, ReqMode, stairs, PlaceForFixedWhenSniperFound);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -146,19 +164,7 @@ CCamera::CamControl(void)
 	if(!CTimer::GetIsPaused()){
 		RestoreAfterTrain(this);
 
-		// Vehicle target
-		if(pTargetEntity->IsVehicle()){
-			if(((CVehicle*)pTargetEntity)->IsTrain()){
-				ControlOnTrain(this);
-			}else{
-				ControlOnRoadOrWater(this, ReqMode);
-			}
-		}
-
-		// Ped target
-		else if(pTargetEntity->IsPed()){
-			ControlOnFoot(this, ReqMode, stairs, PlaceForFixedWhenSniperFound);
-		}
+		ControlByTarget(this, ReqMode, stairs, PlaceForFixedWhenSniperFound);
 	}
 
 	m_bIdleOn = false;
