@@ -100,3 +100,4 @@ src/collision/CollisionTestLineBox.cpp,src/collision/CollisionTestLine.cpp,1cd1e
 src/collision/CollisionLineBox.cpp,src/collision/CollisionLine.cpp,177164382a
 src/audio/AudioCollisionOneShot.cpp,src/audio/AudioCollisionSound.cpp,3295f91734
 src/audio/AudioLogicScriptShops.cpp,src/audio/AudioLogicScriptPlaces.cpp,3f9e260581
+src/control/Script5Save.cpp,src/control/Script5.cpp,2b9325b697
