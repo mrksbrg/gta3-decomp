@@ -25,6 +25,7 @@
 #include "Debug.h"
 #include "Camera.h"
 #include "DMAudio.h"
+#include "CamDebugHelpers.h"
 
 #ifdef IMPROVED_CAMERA
 
@@ -221,23 +222,6 @@ CCam::Process_Debug(const CVector&, float, float, float)
 		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", Front.x, Front.y, Front.z);
 		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", Front.x + Source.x, Front.y + Source.y, Front.z + Source.z);
 	}
-}
-#endif
-
-#ifdef GTA_SCENE_EDIT
-static void
-ChooseTargetOfEditor(CCam *cam, CVector &TargetCoors)
-{
-	if(cam->CamTargetEntity && CSceneEdit::m_bCameraFollowActor){
-		TargetCoors = cam->CamTargetEntity->GetPosition();
-	}else if(CSceneEdit::m_bRecording){
-		TargetCoors.x = cam->Source.x + Cos(cam->Alpha) * Sin(cam->Beta) * 7.0f;
-		TargetCoors.y = cam->Source.y + Cos(cam->Alpha) * Cos(cam->Beta) * 7.0f;
-		TargetCoors.z = cam->Source.z + Sin(cam->Alpha) * 7.0f;
-	}else
-		TargetCoors = CSceneEdit::m_vecCamHeading + cam->Source;
-	CSceneEdit::m_vecCurrentPosition = TargetCoors;
-	CSceneEdit::m_vecCamHeading = TargetCoors - cam->Source;
 }
 #endif
 
