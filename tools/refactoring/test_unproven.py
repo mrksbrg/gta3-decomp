@@ -219,12 +219,21 @@ class Places(unittest.TestCase):
         for r in rows:
             re.compile(r["files"]), re.compile(r["functions"])
             self.assertTrue(r["place"] and r["do"].endswith("."))
-        src = os.path.join(guard.REPO, "src")
+        import splits
+        src, parents = os.path.join(guard.REPO, "src"), splits.load()
         for d, _, names in os.walk(src):
             for n in names:
                 if n.endswith(".cpp"):
                     f = "src/" + os.path.relpath(os.path.join(d, n), src).replace("\\", "/")
-                    self.assertIsNotNone(unproven.place(f, "X::Y", rows), f)
+                    self.assertIsNotNone(unproven.place(f, "X::Y", rows, parents), f)
+
+    def test_a_split_off_file_has_the_place_of_its_parent(self):
+        rows = [dict(files="a/Old.cpp", functions="", place="old", do="."), dict(files="a/Mine.cpp", functions="", place="mine", do=".")]
+        came = {"src/a/%s.cpp" % n: {"original": "src/a/%s.cpp" % o} for n, o in (("New", "Old"), ("Newer", "New"), ("Mine", "Old"), ("X", "Y"), ("Y", "X"), ("Lost", "Gone"))}
+        for name, where in (("Old", "old"), ("New", "old"), ("Newer", "old"), ("Mine", "mine")):
+            self.assertEqual(where, unproven.place("src/a/%s.cpp" % name, "F", rows, came)["place"])
+        for name in ("X", "Lost", "Other"):  # in a circle, or nothing is known of the parent
+            self.assertIsNone(unproven.place("src/a/%s.cpp" % name, "F", rows, came))
 
 
 if __name__ == "__main__":
