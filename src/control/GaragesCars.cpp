@@ -203,14 +203,20 @@ void CGarage::UpdateGarageForOneModel()
 	}
 }
 
+static void
+AimAtCarForCraig(CGarage *garage)
+{
+	if (FindPlayerVehicle() && garage->DoesCraigNeedThisCar(FindPlayerVehicle()->GetModelIndex())) {
+		garage->m_pTarget = FindPlayerVehicle();
+		garage->m_pTarget->RegisterReference((CEntity**)&garage->m_pTarget);
+	}
+}
+
 void CGarage::UpdateGarageForCarList()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
-		if (FindPlayerVehicle() && DoesCraigNeedThisCar(FindPlayerVehicle()->GetModelIndex())) {
-			m_pTarget = FindPlayerVehicle();
-			m_pTarget->RegisterReference((CEntity**)&m_pTarget);
-		}
+		AimAtCarForCraig(this);
 		if (Abs(FindPlayerCoors().x - GetGarageCenterX()) > DISTANCE_TO_CLOSE_COLLECTCARS_GARAGE ||
 			Abs(FindPlayerCoors().y - GetGarageCenterY()) > DISTANCE_TO_CLOSE_COLLECTCARS_GARAGE) {
 			m_eGarageState = GS_CLOSING;
@@ -271,10 +277,7 @@ void CGarage::UpdateGarageForCarList()
 		m_pTarget = nil;
 		break;
 	case GS_OPENING:
-		if (FindPlayerVehicle() && DoesCraigNeedThisCar(FindPlayerVehicle()->GetModelIndex())) {
-			m_pTarget = FindPlayerVehicle();
-			m_pTarget->RegisterReference((CEntity**)&m_pTarget);
-		}
+		AimAtCarForCraig(this);
 		RaiseDoor(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
