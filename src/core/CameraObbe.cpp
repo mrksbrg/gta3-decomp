@@ -372,25 +372,33 @@ IsNoChaseToWatch(void)
 	return false;
 }
 
+static bool
+WatchFromWheel(CCamera *camera)
+{
+	CVehicle *veh;
+	CVector target;
+
+	veh = FindPlayerVehicle();
+	if(veh == nil || HasNoWheelCam(veh))
+		return false;
+	target = Multiply3x3(FindPlayerVehicle()->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
+	target += FindPlayerVehicle()->GetPosition();
+	if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
+		return false;
+	camera->TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
+	return true;
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
-	CVehicle *veh;
 	CVector target, camPos, playerSpeed, fwd;
 
 	if(obbeMode < 0)
 		return true;
 	switch(obbeMode){
 	case OBBE_WHEEL:
-		veh = FindPlayerVehicle();
-		if(veh == nil || HasNoWheelCam(veh))
-			return false;
-		target = Multiply3x3(FindPlayerVehicle()->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
-		target += FindPlayerVehicle()->GetPosition();
-		if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
-			return false;
-		TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
-		return true;
+		return WatchFromWheel(this);
 	case OBBE_1:
 		FindCamPosAheadOfPlayer(camPos, playerSpeed, 20.0f, 3.0f);
 		if(IsPlayerInBoat())
