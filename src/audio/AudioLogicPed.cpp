@@ -254,6 +254,20 @@ QueueFirstSide(cAudioManager *audio, bool8 &stereo)
 	audio->AddSampleToRequestedQueue();
 }
 
+static void
+SetSampleOfFlamethrower(cAudioManager *audio, uint8 &Vol, float &maxDist)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_FLAMETHROWER_LEFT;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 9;
+	Vol = PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME;
+	audio->m_sQueueSample.m_nFrequency = (10 * audio->m_sQueueSample.m_nEntityIndex % 2048) + SampleManager.GetSampleBaseFrequency(SFX_FLAMETHROWER_LEFT);
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+	audio->m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST;
+	maxDist = SQR(PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST);
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -444,15 +458,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				stereo = SetReflectionsOrStereo(this, stereo);
 				break;
 			case WEAPONTYPE_FLAMETHROWER:
-				m_sQueueSample.m_nSampleIndex = SFX_FLAMETHROWER_LEFT;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_nCounter = 9;
-				Vol = PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME;
-				m_sQueueSample.m_nFrequency = (10 * m_sQueueSample.m_nEntityIndex % 2048) + SampleManager.GetSampleBaseFrequency(SFX_FLAMETHROWER_LEFT);
-				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST);
+				SetSampleOfFlamethrower(this, Vol, maxDist);
 				m_sQueueSample.m_nLoopCount = 0;
 				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
 				SET_EMITTING_VOLUME(PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME);
