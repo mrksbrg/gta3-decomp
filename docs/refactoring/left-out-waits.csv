@@ -1,0 +1,37 @@
+commit,equal_code_other_way,compared,file
+3cdf5438e97cfe4f9d4f89c38c02f2544de53f25,no,"the same words in every #if branch, the same logic with the #if the other way",AudioLogicMission.cpp
+3fc341c2646ce4c54e667bcbdfc0c14520bd43c9,no,the same logic with the #if the other way,AudioLogicMission.cpp
+5629e409ef6e3610c3dd0537c849c735abba64fa,no,"the same words in every #if branch, the same logic with the #if the other way",AudioLogicMission.cpp
+efb9a1d8c503439044493b8b06fd7289711e9db4,no,"the same words in every #if branch, the same logic with the #if the other way",AudioLogicMission.cpp
+f402f495cb198f6fd339d0bf8f6a3c8a2bcbbc77,no,"the same words in every #if branch, the same logic with the #if the other way",AudioLogicMission.cpp
+51c404f644faca46a6410559fbf2f564081895ec,no,"the same words in every #if branch, the same logic with the #if the other way",AudioLogicVehicle.cpp
+0d8b8f590ef029f1517fb8a81291338c18b77fe3,no,"the same words in every #if branch, the same logic with the #if the other way",AudioLogicVehicleEngine.cpp
+424fca69fea4c7cf50f5f4e05f197fb9ddc423f0,no,the same logic with the #if the other way,AudioLogicVehicleEngine.cpp
+67f7d6fa0e844131597055a56819b73e046a0fb7,no,"the same logic with the #if the other way, every argument in its place in every branch (argmap.py)",AudioLogicVehicleEngine.cpp
+ba9348a20c0e10b1890a1719f984470dabb3390d,no,"the same words in every #if branch, the same logic with the #if the other way",AudioLogicVehicleEngine.cpp
+ae74888928220dc8e4ed1c603a5c83f28d6beb6a,no,every argument in its place in every branch (argmap.py),CollisionDraw.cpp PathDisplay.cpp Script5Debug.cpp Debug.cpp Lines.cpp
+a00d3982f060e218444e08d2f648bdef987a0536,no,"the same words in every #if branch, the same logic with the #if the other way",Garages.cpp
+f4dd21c46b72a6bbabf815909ffcf9641bf36725,no,"the same words in every #if branch, the same logic with the #if the other way",Garages.cpp
+e9b22cd136e14d469ed60b97457170050dfaa396,no,"the same words in every #if branch, the same logic with the #if the other way",GaragesPlayer.cpp
+3e63e4400cf0c1f3b7978275599cad3f70798cce,no,"the same words in every #if branch, the same logic with the #if the other way",GenericGameStorage.cpp
+43e995753480df2131f6d946ddbf82268a59ee6c,no,"the same words in every #if branch, the same logic with the #if the other way",GenericGameStorage.cpp
+e1058eb56e09ef9985536082804285a2afa623b6,no,"the same words in every #if branch, the same logic with the #if the other way",MBlur.cpp
+c69e86ee4ee8d1226f5571599b7dd1b19f955714,no,the same logic with the #if the other way,PedCollide.cpp
+93e8cad118743cbd782f2e737461ed9b701bf927,no,the same logic with the #if the other way,PhysicalForces.cpp
+cb400bf0b3b3a10e374fc2ca88f644f86b93c4ff,no,the same words in every #if branch,Renderer.cpp
+aadbea54e3f208ae26d51d66edd0e3429ecbbd81,no,"every argument in its place in every branch (argmap.py); the same code only with the struct unpacked again, and not in LocateCarCommand and ProcessCommands0To99",Script2.cpp Script3Commands700.cpp Script5Area.cpp Script5Collective.cpp Script5Locate.cpp ScriptCommands0.cpp ScriptCommands100.cpp
+162ff4bba2dfcbd2f4af9cdfcd5617bbc078637b,no,"the same words in every #if branch, the same logic with the #if the other way",Script4.cpp
+c0f781e9673dc26cf1de63e93648cfebdeafbb2f,no,"the same words in every #if branch, the same logic with the #if the other way",Script4.cpp
+3e2eff008f80fab3ea10e0338f593d3a7b692120,no,"the same words in every #if branch, the same logic with the #if the other way",ScriptCommands100.cpp
+7ec68162a6c0a73656d69bf961b1c6dc38676689,no,"the same words in every #if branch, the same logic with the #if the other way",ScriptCommands100.cpp
+a1e965829d5831fd43b6e9dacdd32d01d1f23652,no,"the same words in every #if branch, the same logic with the #if the other way",ScriptCommands200.cpp
+41025116c3ab5ff5d8f06f3445992a65787a4f8f,no,the same words in every #if branch,stream.cpp
+2f1498d15b78a36e472cc902bce568f8110a52b9,yes,the same code with the #if the other way,AudioActive.cpp
+dc5d5d4824d1c673340cca4230eadc1cbbf60353,yes,the same code with the #if the other way and the new function put back,CameraControl.cpp
+e812645a70a5ee80506a1debe1ecbf49f36dc9bb,yes,the same code with the #if the other way and the new function put back,CameraProcess.cpp
+f9b9541b8d41f2bea02ec7de64d2d3f2826480a1,yes,the same code with the #if the other way,CameraProcess.cpp
+18d6cb8b15bc1b783b8fa753869136142b4e7eb0,yes,the same code with the #if the other way,ParticleUpdate.cpp
+2e3549e3dab28cb3ae0653777ee6c2cb7b38dc4d,yes,the same code with the #if the other way and the new function put back,Replay.cpp
+867d3e5832472e0e3d0e15d544e2bc22b402d36f,yes,the same code with the #if the other way and the new function put back (GTA_SCRIPT_COLLECTIVE),Script5Collective.cpp
+f1e2d163340a2b80d66bfdf1f6857471bbb3c56f,yes,the same code with the #if the other way and the new function put back,ScriptCommands100.cpp
+63266937a0e3b2b388627afe8e2b9dcdeadb9d77,yes,the same code with the #if the other way and the new function put back,World.cpp
