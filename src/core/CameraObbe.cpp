@@ -267,7 +267,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		fwd = FindPlayerCoors() - camPos;
 		fwd.z = 0.0f;
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 20.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 20.0f))
 			return false;
 		// too close
 		if(fwd.Magnitude() < 1.6f)
@@ -294,7 +294,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		fwd = FindPlayerCoors() - camPos;
 		fwd.z = 0.0f;
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 19.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 19.0f))
 			return false;
 		// too close
 		if(fwd.Magnitude() < 1.6f)
