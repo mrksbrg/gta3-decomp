@@ -246,6 +246,29 @@ RetuneRadio()
 	AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
 }
 
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+static void
+ScrollToPreviousStation()
+{
+	int scrollNext = ControlsManager.GetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION, MOUSE);
+	int scrollPrev = scrollNext == rsMOUSEWHEELUPBUTTON ? rsMOUSEWHEELDOWNBUTTON : scrollNext == rsMOUSEWHEELDOWNBUTTON ? rsMOUSEWHEELUPBUTTON : -1;
+
+	if (scrollPrev != -1 && !ControlsManager.IsAnyVehicleActionAssignedToMouseKey(scrollPrev)) {
+		gRetuneCounter = 30;
+		gNumRetunePresses--;
+		AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
+	}
+}
+#endif
+
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+static bool
+IsScrollingWithWheel()
+{
+	return !CPad::GetPad(0)->ArePlayerControlsDisabled() && (CPad::GetPad(0)->GetMouseWheelDownJustDown() || CPad::GetPad(0)->GetMouseWheelUpJustDown());
+}
+#endif
+
 void
 ChangeStationOnRequest()
 {
@@ -260,15 +283,8 @@ ChangeStationOnRequest()
 #endif
 	}
 #ifdef RADIO_SCROLL_TO_PREV_STATION
-	else if(!CPad::GetPad(0)->ArePlayerControlsDisabled() && (CPad::GetPad(0)->GetMouseWheelDownJustDown() || CPad::GetPad(0)->GetMouseWheelUpJustDown())) {
-		int scrollNext = ControlsManager.GetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION, MOUSE);
-		int scrollPrev = scrollNext == rsMOUSEWHEELUPBUTTON ? rsMOUSEWHEELDOWNBUTTON : scrollNext == rsMOUSEWHEELDOWNBUTTON ? rsMOUSEWHEELUPBUTTON : -1;
-
-		if (scrollPrev != -1 && !ControlsManager.IsAnyVehicleActionAssignedToMouseKey(scrollPrev)) {
-			gRetuneCounter = 30;
-			gNumRetunePresses--;
-			AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
-		}
+	else if(IsScrollingWithWheel()) {
+		ScrollToPreviousStation();
 	}
 #endif
 }

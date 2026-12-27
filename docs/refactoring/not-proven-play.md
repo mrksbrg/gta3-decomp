@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 479 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 482 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -35,15 +35,14 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 28: `CRunningScript::ProcessCommands100To199`, `CRunningScript::CreateChar` in `ScriptCommands100.cpp`, acfb126be3
 - risk 27: `CRunningScript::SlideObject`, `SlideTowards` in `Script4Objects.cpp`, 3d5ab5f450, compared only by eye
 - risk 26: `CRunningScript::ProcessCommands800To899`, `CRunningScript::CreateRandomChar` in `Script4.cpp`, aee1dcca38, compared only by eye
+- risk 26: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::LoadAndLaunchMissionInternal` in `Script6.cpp`, fe633c2573, compared only by eye
 - risk 25: `CRunningScript::ProcessCommands500To599`, `CRunningScript::CreatePickup` in `Script3.cpp`, 95fe3f6d74, compared only by eye
-- risk 24: `CRunningScript::ProcessCommands1100To1199` in `Script6.cpp`, df9bd7b564, compared only by eye
 - risk 23: `CRunningScript::ProcessCommands500To599`, `CRunningScript::SetGarageWithCarModel` in `Script3.cpp`, 0d9311fe4c
 - risk 23: `CRunningScript::ProcessCommands500To599`, `CRunningScript::TurnCharToFaceChar` in `Script3.cpp`, 12fe2e70e0
 - risk 23: `CRunningScript::ProcessCommands500To599`, `CRunningScript::SetCharHealth` in `Script3.cpp`, ad734fc1fa
 - risk 23: `CRunningScript::ProcessCommands500To599`, `CRunningScript::TurnPlayerToFaceChar` in `Script3.cpp`, c3d1e034a5
 - risk 23: `CRunningScript::ProcessCommands500To599`, `CRunningScript::SetTargetCarForMissionGarage` in `Script3.cpp`, cd96e1e894
 - risk 23: `CRunningScript::ProcessCommands500To599`, `CRunningScript::TurnCharToFacePlayer` in `Script3.cpp`, e61c76e532
-- risk 23: `CRunningScript::ProcessCommands600To699` in `Script3Commands600.cpp`, 2f43ae431a
 - risk 23: `CRunningScript::ProcessCommands700To799`, `TakePedForMission` in `Script3Commands700.cpp`, 8c58cf5094
 - risk 23: `CRunningScript::SetCharObjRunToCoord`, `CRunningScript::SetCharObjGotoCoordOnFoot`, `SendPedToPointOfScript` in `Script3Peds.cpp`, 68c62cfc1e, compared only by eye
 - risk 23: `CRunningScript::ProcessCommands800To899`, `CRunningScript::RotateObject` in `Script4.cpp`, 162ff4bba2
@@ -62,16 +61,10 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 21: `CRunningScript::ProcessCommands800To899`, `CRunningScript::ExplodePlayerHead` in `Script4.cpp`, 5c7c1fdc97
 - risk 21: `CRunningScript::ProcessCommands800To899`, `CRunningScript::PlaceObjectRelativeToCar` in `Script4.cpp`, 8241ac46ac
 - risk 21: `CRunningScript::ProcessCommands800To899`, `CRunningScript::WarpCharIntoCar` in `Script4.cpp`, 8875d9c457
-- risk 20: `CRunningScript::ProcessCommands400To499`, `ChooseKindOfServicePed` in `Script2Commands400.cpp`, 333bd6b075
-- risk 20: `CRunningScript::ProcessCommands400To499`, `SeatMissionPassenger` in `Script2Commands400.cpp`, bf02351d58, compared only by eye
 - risk 20: `CRunningScript::ProcessCommands700To799`, `IsRandomPedFree` in `Script3Commands700.cpp`, cfff5b5574
 - risk 20: `CTheScripts::LoadAllScripts`, `FindInvisibleEntity` in `Script5.cpp`, 9bd593dd28
 - risk 20: `CTheScripts::SaveAllScripts`, `SaveInvisibilitySettings` in `Script5.cpp`, f334dc6fe7
-- risk 20: `CRunningScript::CollectiveInAreaCheckCommand`, `DecideByVehicle` in `Script5Collective.cpp`, c34b201a03
-- risk 20: `CRunningScript::LocateCharObjectCommand`, `DecideCharObjectByVehicle` in `Script5Locate.cpp`, 9c1b30fa8c
 - risk 20: `CRunningScript::ProcessCommands200To299`, `SeatMissionDriver` in `ScriptCommands200.cpp`, 001228e76d, compared only by eye
-- risk 20: `CRunningScript::ProcessCommands200To299`, `StoreVehiclePlayerIsIn` in `ScriptCommands200.cpp`, 0d9ca471d8
-- risk 20: `CRunningScript::ProcessCommands200To299`, `ChooseKindOfServicePed` in `ScriptCommands200.cpp`, 50ffbd4c78
 - risk 19: `CRunningScript::ProcessCommands500To599`, `CRunningScript::CheckCharTouchingObjectOnFoot` in `Script3.cpp`, 2053ab94e7
 - risk 19: `CRunningScript::ProcessCommands500To599`, `CRunningScript::ArmCarWithBomb` in `Script3.cpp`, 6a6000e262
 - risk 19: `CRunningScript::ProcessCommands500To599`, `CRunningScript::CheckPlayerTouchingObjectOnFoot` in `Script3.cpp`, f34d1dde90
@@ -83,9 +76,6 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 19: `CRunningScript::ProcessCommands800To899`, `CRunningScript::SetCarBigWheels` in `Script4.cpp`, c4ba27cdff
 - risk 19: `CRunningScript::ProcessCommands800To899`, `CRunningScript::HasCharSpottedChar` in `Script4.cpp`, fe23fd0949
 - risk 19: `StoreVehiclePlayerIsIn` in `ScriptCommands200.cpp`, 01d60b9fae
-- risk 19: `CRunningScript::ProcessCommands200To299`, `CreatePedOfType` in `ScriptCommands200.cpp`, e440adff8b, compared only by eye
-- risk 17: `CRunningScript::ProcessCommands400To499`, `TakeControlFromPlayer` in `Script2Commands400.cpp`, 35eaf13a19, compared only by eye
-- risk 17: `CRunningScript::ProcessCommands400To499`, `CreatePedOfType` in `Script2Commands400.cpp`, 649e7bbee5, compared only by eye
 - risk 17: `CRunningScript::ProcessCommands500To599`, `CRunningScript::SetTaxiLights` in `Script3.cpp`, 072307f0d9
 - risk 17: `CRunningScript::ProcessCommands500To599`, `CRunningScript::GetCharHealth` in `Script3.cpp`, 0a2ad88cc4
 - risk 17: `CRunningScript::ProcessCommands500To599`, `CRunningScript::DrawLight` in `Script3.cpp`, 2878faeb05
@@ -101,15 +91,15 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 17: `CRunningScript::ProcessCommands800To899`, `CRunningScript::StartCarFire` in `Script4.cpp`, a6167c8220
 - risk 17: `CRunningScript::ProcessCommands800To899`, `CRunningScript::Set3PhoneMessages` in `Script4.cpp`, adcfd320e8
 - risk 17: `CRunningScript::ProcessCommands800To899`, `CRunningScript::StartCharFire` in `Script4.cpp`, f8ef11d942
-- risk 17: `CTheScripts::LoadAllScripts`, `LoadInvisibilitySettings` in `Script5.cpp`, fb6b748a78, compared only by eye
 - risk 16: `CTheScripts::LoadAllScripts`, `FindSwappedBuilding` in `Script5.cpp`, 48d41f3e5d
 - risk 15: `CRunningScript::ProcessCommands500To599`, `CRunningScript::SetPlayerHealth` in `Script3.cpp`, 8dfd11e014
 - risk 15: `CRunningScript::ProcessCommands500To599`, `CRunningScript::PrintWithNumberBigQ` in `Script3.cpp`, ab3b2a15bf
 - risk 15: `CRunningScript::ProcessCommands500To599`, `CRunningScript::SetCarHealth` in `Script3.cpp`, d687206d0c
 - risk 15: `CRunningScript::ProcessCommands100To199`, `CRunningScript::CharWanderDir` in `ScriptCommands100.cpp`, 3e2eff008f
-- risk 15: `CRunningScript::ProcessCommands200To299`, `CRunningScript::GiveRemoteControlledCarToPlayer` in `ScriptCommands200.cpp`, 0f7d120b62
 - risk 14: `CRunningScript::ProcessCommands100To199`, `CRunningScript::SetCharCoordinates` in `ScriptCommands100.cpp`, ad9cdd1402
-- risk 13: `CRunningScript::ProcessCommands900To999`, `CRunningScript::RemoveTextureDictionary` in `Script4Commands900.cpp`, d70d9dacd7
+- risk 13: `CTheScripts::AddToBuildingSwapArray`, `ChangeBuildingSwap` in `Script4World.cpp`, 4fe589d715
+- risk 13: `CRunningScript::CharInAreaCheckCommand`, `SwapIfReversed` in `Script5AreaChar.cpp`, 4ab03e8ab0
+- risk 13: `CRunningScript::PlayerInAreaCheckCommand`, `SwapIfReversed` in `Script5AreaPlayer.cpp`, b579777f93
 - risk 13: `CRunningScript::ProcessCommands100To199`, `CRunningScript::SetCarCruiseSpeed` in `ScriptCommands100.cpp`, 7ec68162a6
 - risk 12: `CRunningScript::ProcessCommands600To699`, `CRunningScript::SwitchTaxiTimer` in `Script3Commands600.cpp`, 3a7724e707
 - risk 12: `CRunningScript::ProcessCommands900To999`, `CRunningScript::SwapNearestBuildingModel` in `Script4Commands900.cpp`, 70cce63b73
@@ -122,34 +112,41 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 12: `CRunningScript::ProcessCommands100To199`, `CRunningScript::IsCarInArea3D` in `ScriptCommands100.cpp`, e9325d1fc3
 - risk 11: `CRunningScript::ProcessCommands500To599`, `CRunningScript::StopCharLooking` in `Script3.cpp`, 12ef5c485f
 - risk 11: `CRunningScript::ProcessCommands900To999`, `CRunningScript::SetObjectDynamic` in `Script4Commands900.cpp`, a3f97abfaa
-- risk 11: `CRunningScript::LocateCharCarCommand`, `DecideCharCarByVehicle` in `Script5Locate.cpp`, 1c1fd68c76
-- risk 11: `CRunningScript::LocateCharCharCommand`, `DecideCharCharByVehicle` in `Script5Locate.cpp`, 80653f1776
-- risk 11: `CRunningScript::LocatePlayerCharCommand`, `DecidePlayerCharByVehicle` in `Script5Locate.cpp`, 9e8271b271
-- risk 11: `CRunningScript::LocatePlayerCarCommand`, `DecidePlayerCarByVehicle` in `Script5Locate.cpp`, a76a2f3bf4
 - risk 11: `CRunningScript::ProcessCommands200To299`, `TakePlayerOutOfVehicle` in `ScriptCommands200.cpp`, e0d4ba6653
 - risk 11: `CRunningScript::ProcessCommands200To299`, `CRunningScript::StoreCarCharIsIn` in `ScriptCommands200.cpp`, f3fafda4a4
 - risk 10: `CRunningScript::ProcessCommands300To399`, `CRunningScript::IsCharTouchingObject` in `Script2.cpp`, 07f0d20868
 - risk 10: `CRunningScript::ProcessCommands300To399`, `CRunningScript::IsCharInZone` in `Script2.cpp`, 3a31278114
 - risk 10: `CRunningScript::ProcessCommands300To399`, `CRunningScript::IsPlayerTouchingObject` in `Script2.cpp`, d737d18377
-- risk 10: `CRunningScript::ProcessCommands900To999`, `CRunningScript::RemoveParticleEffectsInArea` in `Script4Commands900.cpp`, 7fd7fd4c48
-- risk 10: `CRunningScript::ProcessCommands0To99`, `PassArgumentToNewScript` in `ScriptCommands0.cpp`, 13597bf2da
+- risk 10: `CRunningScript::ProcessCommands400To499`, `CRunningScript::GiveWeaponToChar` in `Script2Commands400.cpp`, b3e2aa2e69
+- risk 10: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCharStaysInCurrentLevel` in `Script6.cpp`, 254131c03d
+- risk 10: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCharIgnoreLevelTransitions` in `Script6.cpp`, 5a8aca6e1a
+- risk 10: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCarCanBeDamaged` in `Script6.cpp`, 5f13e2fa34
+- risk 10: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCarStaysInCurrentLevel` in `Script6.cpp`, 98ac148301
 - risk 10: `CRunningScript::ProcessCommands0To99`, `CRunningScript::SetPlayerCoordinates` in `ScriptCommands0.cpp`, 47038cdc25
 - risk 10: `CRunningScript::ProcessCommands200To299`, `CRunningScript::StoreCarPlayerIsIn` in `ScriptCommands200.cpp`, 5f6f6f8327
 - risk 9: `CRunningScript::ProcessCommands300To399`, `CRunningScript::IsCarDeadInArea3D` in `Script2.cpp`, 66d62ca58e
 - risk 9: `CRunningScript::ProcessCommands300To399`, `CRunningScript::IsCarDeadInArea2D` in `Script2.cpp`, 799dc1bdd4
-- risk 9: `CRunningScript::ProcessCommands400To499`, `LetPlayerStandStill` in `Script2Commands400.cpp`, 398503a73d
 - risk 9: `CRunningScript::ProcessCommands1100To1199` in `Script6.cpp`, ae72dcd65e
-- risk 8: `CRunningScript::ProcessCommands300To399`, `CRunningScript::AddBlipForContactPoint` in `Script2.cpp`, 1c6b496328
-- risk 8: `CRunningScript::ProcessCommands300To399`, `CRunningScript::SwitchCarGenerator` in `Script2.cpp`, 27f409995b
 - risk 8: `CRunningScript::ProcessCommands300To399`, `CRunningScript::AddBlipForObjectOld` in `Script2.cpp`, 2d91e6f052
 - risk 8: `CRunningScript::ProcessCommands300To399`, `CRunningScript::AddBlipForCarOld` in `Script2.cpp`, 66ae64fefe
 - risk 8: `CRunningScript::ProcessCommands300To399`, `CRunningScript::SetPlayerHeading` in `Script2.cpp`, 8aa8ea964f
 - risk 8: `CRunningScript::ProcessCommands300To399`, `CRunningScript::AddBlipForObject` in `Script2.cpp`, 908b06b9b2
 - risk 8: `CRunningScript::ProcessCommands300To399`, `CRunningScript::SetCharHeading` in `Script2.cpp`, bf9c0bd682
 - risk 8: `CRunningScript::ProcessCommands300To399`, `CRunningScript::AddBlipForCharOld` in `Script2.cpp`, c95eb1b9c3
-- risk 8: `CRunningScript::ProcessCommands400To499` in `Script2Commands400.cpp`, 1998a4f24a
-- risk 8: `CRunningScript::ProcessCommands400To499`, `PutOnGroundIfNoHeight` in `Script2Commands400.cpp`, 33a178fdd8
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjGuardArea` in `Script2Commands400.cpp`, 0609d4677d
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjGuardSpot` in `Script2Commands400.cpp`, 19a01ba64a
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjGotoAreaOnFoot` in `Script2Commands400.cpp`, 1d320bd6b1
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjFleeCharOnFootTillSafe` in `Script2Commands400.cpp`, 2403d37f6c
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetObjectCoordinates` in `Script2Commands400.cpp`, 36d2926416
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjFleePlayerOnFootTillSafe` in `Script2Commands400.cpp`, 3b7e70770a
 - risk 8: `CRunningScript::ProcessCommands400To499`, `TurnPedToCoord` in `Script2Commands400.cpp`, 5d865b45fd
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjKillPlayerOnFoot` in `Script2Commands400.cpp`, 6b34a09ed1
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjKillPlayerAnyMeans` in `Script2Commands400.cpp`, 88b9ff085b
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjKillCharAnyMeans` in `Script2Commands400.cpp`, 8f306652c7
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjFleePlayerOnFootAlways` in `Script2Commands400.cpp`, aa77088cf5
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjKillCharOnFoot` in `Script2Commands400.cpp`, b32392ba0b
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjFleeCharOnFootAlways` in `Script2Commands400.cpp`, bf10c5fea8
+- risk 8: `CRunningScript::ProcessCommands400To499`, `CRunningScript::SetCharObjGotoCharOnFoot` in `Script2Commands400.cpp`, c89051b280
 - risk 8: `CRunningScript::ProcessCommands400To499`, `FindCentreOfArea` in `Script2Commands400.cpp`, f9b2797302
 - risk 8: `CRunningScript::ProcessCommands500To599`, `CRunningScript::GetCarHealth` in `Script3.cpp`, 63658bd573
 - risk 8: `CRunningScript::ProcessCommands500To599`, `CRunningScript::LoadSpecialCharacter` in `Script3.cpp`, 77b47df752
@@ -172,98 +169,74 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 8: `CRunningScript::ProcessCommands600To699`, `CRunningScript::GetNumberOfCarsCollectedByGarage` in `Script3Commands600.cpp`, d5624bb7c5
 - risk 8: `CRunningScript::ProcessCommands600To699`, `CRunningScript::MessageWait` in `Script3Commands600.cpp`, fa00d3c8ae
 - risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::BoatStop` in `Script3Commands700.cpp`, 0561c7a0b9
-- risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::CreateMoneyPickup` in `Script3Commands700.cpp`, 131bf8a4cf
-- risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::ActivateCrusherCrane` in `Script3Commands700.cpp`, 37a85be005
 - risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::SetCharObjFollowCharInFormation` in `Script3Commands700.cpp`, 4a9b25a185
 - risk 8: `CRunningScript::ProcessCommands700To799`, `PutPickupAboveGroundIfNoHeight` in `Script3Commands700.cpp`, 5a1a2b2fc2
 - risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::IsCharInCharsGroup` in `Script3Commands700.cpp`, a2d7dfffa5
 - risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::BoatGotoCoords` in `Script3Commands700.cpp`, a362eeb344
 - risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::SetBoatCruiseSpeed` in `Script3Commands700.cpp`, c41558f1dc
 - risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::CarGotoCoordinatesAccurate` in `Script3Commands700.cpp`, d894805935
-- risk 8: `CRunningScript::ProcessCommands700To799`, `CRunningScript::IsCarInWater` in `Script3Commands700.cpp`, dbfa7e2f2e
 - risk 8: `CRunningScript::SetGarageWithCarModel`, `CRunningScript::SetGarage`, `AddGarageInScriptArea` in `Script3Places.cpp`, 6f8f8a5087
 - risk 8: `CRunningScript::SwitchPedRoadsOn`, `CRunningScript::SwitchPedRoadsOff`, `SwitchPedRoadsOffInScriptArea` in `Script3Places.cpp`, 75b573b26e
 - risk 8: `CRunningScript::ArmCarWithBomb`, `CRunningScript::SetTaxiLights`, `GetCarOfScript` in `Script3Places.cpp`, b330057dbb
-- risk 8: `CRunningScript::ProcessCommands900To999`, `CRunningScript::IsPointObscuredByAMissionEntity` in `Script4Commands900.cpp`, 2272b59aee
 - risk 8: `CRunningScript::ProcessCommands900To999`, `CRunningScript::Set6PhoneMessages` in `Script4Commands900.cpp`, 2663a7b2b1
 - risk 8: `CRunningScript::ProcessCommands900To999`, `CRunningScript::Set5PhoneMessages` in `Script4Commands900.cpp`, 39719015cb
 - risk 8: `CRunningScript::ProcessCommands900To999`, `CRunningScript::Set6RepeatedPhoneMessages` in `Script4Commands900.cpp`, 902dd6b3a8
 - risk 8: `CRunningScript::ProcessCommands900To999`, `CRunningScript::Set5RepeatedPhoneMessages` in `Script4Commands900.cpp`, e02d4418fd
+- risk 8: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::GetAmmoInCharWeapon` in `Script6.cpp`, 14367ef4e6
+- risk 8: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::GetAmmoInPlayerWeapon` in `Script6.cpp`, 433333cb41
+- risk 8: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::ClearAreaOfChars` in `Script6.cpp`, 5e5ae2b4d2
+- risk 8: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCharUsePednodeSeek` in `Script6.cpp`, 80e7efc693
+- risk 8: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::LoadCollision` in `Script6.cpp`, 956fad7779
+- risk 8: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetPlayerHooker` in `Script6.cpp`, c25a5c04fa
 - risk 8: `CRunningScript::ProcessCommands100To199`, `CRunningScript::CreateCar` in `ScriptCommands100.cpp`, 00cb9e38a4
-- risk 8: `CRunningScript::ProcessCommands100To199` in `ScriptCommands100.cpp`, 2801244ff7
 - risk 8: `CRunningScript::ProcessCommands100To199`, `CRunningScript::CarGotoCoordinates` in `ScriptCommands100.cpp`, 7cbc2f38f6
 - risk 8: `CRunningScript::ProcessCommands100To199`, `CRunningScript::IsPointOnScreen` in `ScriptCommands100.cpp`, e2789b3205
 - risk 8: `CRunningScript::ProcessCommands200To299`, `CRunningScript::WarpPlayerFromCarToCoord` in `ScriptCommands200.cpp`, 50960f933e
 - risk 8: `CRunningScript::ProcessCommands200To299`, `CRunningScript::SetCharObjNoObj` in `ScriptCommands200.cpp`, 8282ec771b
-- risk 7: `UpdateMissionRetry`, `StartDelayBeforeRetry` in `Script.cpp`, 8b19325ce1
-- risk 7: `CRunningScript::ProcessCommands700To799` in `Script3Commands700.cpp`, 74fe809f32
-- risk 7: `CRunningScript::ProcessCommands700To799`, `CheckCharDamagedByWeapon` in `Script3Commands700.cpp`, c05feee1b4
-- risk 7: `CTheScripts::AddPedsInAreaToCollective` in `Script5Collective.cpp`, 7707b01512
+- risk 7: `CRunningScript::ProcessCommands400To499`, `CRunningScript::CreateCharAsPassenger` in `Script2Commands400.cpp`, d166c80fd4
+- risk 7: `CRunningScript::ProcessCommands400To499`, `CRunningScript::IsCarInAirProper` in `Script2Commands400.cpp`, dd2427d5a5
+- risk 7: `CRunningScript::ProcessCommands900To999`, `MakeLowerCase` in `Script4Commands900.cpp`, 2a2745e950
 - risk 7: `CRunningScript::ProcessCommands100To199`, `CRunningScript::PrintBig` in `ScriptCommands100.cpp`, af65072240
 - risk 7: `CRunningScript::ProcessCommands100To199`, `CRunningScript::GenerateRandomFloat` in `ScriptCommands100.cpp`, f1e2d16334
 - risk 7: `CRunningScript::ProcessCommands200To299`, `CRunningScript::Andor` in `ScriptCommands200.cpp`, 457b0e3f15
 - risk 7: `CRunningScript::ProcessCommands200To299`, `CRunningScript::CreateCharInsideCar` in `ScriptCommands200.cpp`, a1e965829d
-- risk 6: `CRunningScript::ProcessCommands600To699` in `Script3Commands600.cpp`, 97bc5d8a4a
+- risk 6: `CRunningScript::GetCharHeading`, `CRunningScript::GetPlayerHeading`, `ReturnHeadingOfPed` in `Script2Long.cpp`, 17b6503374
 - risk 6: `CRunningScript::ProcessCommands700To799`, `CheckShootingInArea` in `Script3Commands700.cpp`, 8dc4d05aaa
 - risk 5: `CRunningScript::ProcessCommands300To399`, `CRunningScript::GetCharHeading` in `Script2.cpp`, af1f75dcfc
 - risk 5: `CRunningScript::ProcessCommands300To399`, `CRunningScript::GetPlayerHeading` in `Script2.cpp`, ba6b923a07
-- risk 5: `CRunningScript::ProcessCommands400To499`, `ActivateCraneOfScript` in `Script2Commands400.cpp`, 01f6f5d93d
-- risk 5: `CRunningScript::ProcessCommands400To499`, `SelectWeaponOfPed` in `Script2Commands400.cpp`, 514fa44729
-- risk 5: `CRunningScript::ProcessCommands400To499`, `SelectWeaponOfPlayer` in `Script2Commands400.cpp`, 8cede13131
-- risk 5: `CRunningScript::ProcessCommands400To499`, `SwitchRoadsOnInArea` in `Script2Commands400.cpp`, d267e56286
 - risk 5: `CRunningScript::ProcessCommands600To699`, `CRunningScript::CreateObjectNoOffset` in `Script3Commands600.cpp`, bb813a6be4
-- risk 5: `CRunningScript::ProcessCommands700To799`, `SendCarToExactPlace` in `Script3Commands700.cpp`, 53a5898d05
-- risk 5: `CRunningScript::ProcessCommands700To799`, `SendBoatTo` in `Script3Commands700.cpp`, 70848665c5
-- risk 5: `IsRandomPedFree`, `IsLeaderOrFollower` in `Script3Commands700.cpp`, 87222e7086
-- risk 5: `CRunningScript::ProcessCommands700To799`, `StopBoat` in `Script3Commands700.cpp`, d4cf4da846
-- risk 5: `CRunningScript::ProcessCommands900To999`, `CRunningScript::GrabCatalinaHeli` in `Script4Commands900.cpp`, 189cad0424
 - risk 5: `CRunningScript::ProcessCommands900To999`, `CRunningScript::StoreCarCharIsInNoSave` in `Script4Commands900.cpp`, d56ff1877a
 - risk 5: `CRunningScript::ProcessCommands900To999`, `CRunningScript::StoreCarPlayerIsInNoSave` in `Script4Commands900.cpp`, ede06f0ce2
-- risk 5: `CRunningScript::ProcessCommands200To299`, `CRunningScript::MissionHasFinished` in `ScriptCommands200.cpp`, 73b196b973
-- risk 5: `CRunningScript::ProcessCommands200To299`, `CRunningScript::IsCharInCar` in `ScriptCommands200.cpp`, 8f7f66f404
-- risk 5: `CRunningScript::ProcessCommands200To299`, `CRunningScript::IsCharInModel` in `ScriptCommands200.cpp`, c0c8dddcbf
+- risk 5: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCarTraction` in `Script6.cpp`, c04c4e6c9a
 - risk 4: `CRunningScript::ProcessCommands0To99`, `CRunningScript::GotoIfTrue` in `ScriptCommands0.cpp`, 6075fd0056
 - risk 3: `CRunningScript::SetCarRamCar`, `CRunningScript::SetCarBlockCar`, `GetVehicleOfParam` in `Script4PedsAndCars.cpp`, 48f2692cf5
 - risk 3: `CRunningScript::WarpPlayerIntoCar`, `CRunningScript::WarpCharIntoCar`, `WarpIntoCarOfScript` in `Script4PedsAndCars.cpp`, c0252f5909
 - risk 1: `CRunningScript::ProcessCommands900To999`, `IsHelpTextSkippedWithMouse` in `Script4Commands900.cpp`, 5d6a79f552
-- risk 0: `ReturnBlipOfNormalSize`, `CreateAudioScriptObject`, `TurnPedToHeading`, `CRunningScript::AddOneOffSound` in `Script2.cpp`, 685bf5e918
-- risk 0: `ReturnBlipOfNormalSize`, `CreateAudioScriptObject`, `TurnPedToHeading`, `CRunningScript::AddOneOffSound` in `Script2Long.cpp`, 685bf5e918
-- risk 0: `ReturnSpriteBlip`, `CRunningScript::CreateObjectNoOffset`, `CRunningScript::SetCharObjGotoAreaAnyMeans`, `CRunningScript::SwitchTaxiTimer` in `Script3Commands600.cpp`, e1ead55737
-- risk 0: `ReturnSpriteBlip`, `CRunningScript::CreateObjectNoOffset`, `CRunningScript::SetCharObjGotoAreaAnyMeans`, `CRunningScript::SwitchTaxiTimer` in `Script3Commands600Long.cpp`, e1ead55737
-- risk 0: `IsPedActive`, `IsPedAtOtherHeight`, `IsLeaderOrFollower`, `IsRandomPedFree` in `Script3Commands700.cpp`, 6b668ab586
-- risk 0: `IsPedActive`, `IsPedAtOtherHeight`, `IsLeaderOrFollower`, `IsRandomPedFree` in `Script3Commands700Long.cpp`, 6b668ab586
-- risk 0: `FindClosestEntity`, `SwapIfReversed`, `IsHelpTextSkippedWithMouse`, `CRunningScript::CreateRandomCarForCarPark` in `Script4Commands900.cpp`, 4230af39e3
-- risk 0: `FindClosestEntity`, `SwapIfReversed`, `IsHelpTextSkippedWithMouse`, `CRunningScript::CreateRandomCarForCarPark` in `Script4Commands900Long.cpp`, 4230af39e3
-- risk 0: `CRunningScript::SetPlayerCoordinates`, `CRunningScript::IsPlayerInArea3D`, `CRunningScript::IsPlayerInArea2D`, `CRunningScript::GotoIfTrue` in `ScriptCommands0.cpp`, d553f1039e
-- risk 0: `CRunningScript::SetPlayerCoordinates`, `CRunningScript::IsPlayerInArea3D`, `CRunningScript::IsPlayerInArea2D`, `CRunningScript::GotoIfTrue` in `ScriptCommands0Long.cpp`, d553f1039e
-- risk 0: `CleanUpAfterMission`, `LeaveVehicle`, `FindVehicleOfPed`, `CRunningScript::SetCarCoordinates` in `ScriptCommands100.cpp`, df8c38869b
-- risk 0: `CleanUpAfterMission`, `LeaveVehicle`, `FindVehicleOfPed`, `CRunningScript::SetCarCoordinates` in `ScriptCommands100Long.cpp`, df8c38869b
-- risk 0: `CleanUpAfterMission`, `PutOnGroundIfNoHeight`, `StoreMissionVehicle`, `StoreVehicle` in `ScriptCommands200.cpp`, 1d2e89d12e
-- risk 0: `CleanUpAfterMission`, `PutOnGroundIfNoHeight`, `StoreMissionVehicle`, `StoreVehicle` in `ScriptCommands200Long.cpp`, 1d2e89d12e
 
 ## 2. What the city looks like
 
 Drive round each island by day and by night, in rain and fog. Look at lights, shadows, reflections, water, signs that move, the stadium's text, and at things that appear late or vanish.
 
 - risk 45: `DrawTriangles`, `DrawLeftSideOfBox`, `DrawOtherEdgesOfBox`, `DrawLine` in `Lines.cpp`, ae74888928, compared only by eye
-- risk 35: `ConnectNeighbours`, `ConnectTile` in `WaterLevel.cpp`, 7b828e09af, compared only by eye
+- risk 37: `FindLightState`, `CEntity::ProcessLightsForEntity` in `EntityLights.cpp`, 658f1292f8, compared only by eye
 - risk 30: `CRunningScript::ProcessCommands900To999`, `CTheScripts::DrawScriptSpheres`, `PlaceContactPointMarker`, `CShadows::RenderIndicatorShadow` in `ShadowsEntity.cpp`, d16f0000dc, compared only by eye
 - risk 27: `PreRenderBuilding`, `StoreLampPostShadow`, `CShadows::StoreShadowForPole` in `ShadowsEntity.cpp`, 54dab20eac, compared only by eye
 - risk 27: `RenderSmallSector`, `CWaterLevel::RenderSmallSectors` in `WaterLevelRender.cpp`, 40bf86e97c, compared only by eye
 - risk 26: `RenderSmallSector`, `CWaterLevel::RenderOneWavySector` in `WaterLevelRender.cpp`, 290c6dd04f, compared only by eye
 - risk 26: `RenderSmallSector`, `CWaterLevel::RenderOneWavySector` in `WaterLevelWaves.cpp`, 290c6dd04f, compared only by eye
-- risk 24: `CWaterLevel::RemoveIsolatedWater`, `ClearConnectedBlocks` in `WaterLevel.cpp`, 89ffd9c6d8, compared only by eye
 - risk 23: `CEntity::ProcessLightsForEntity`, `FlashLight` in `Coronas.cpp`, 9fed38d7f2
 - risk 20: `CWaterLevel::RemoveIsolatedWater`, `IsIsolatedWater` in `WaterLevel.cpp`, 0c64d1ad51, compared only by eye
+- risk 16: `FindLightState`, `FlashLightAtNight` in `EntityLights.cpp`, cf0f02b44c
 - risk 13: `CEntity::ProcessLightsForEntity`, `FlickerAtRandom` in `Coronas.cpp`, d51d3d5db7
 - risk 11: `SetupMissingEntity`, `RequestModel` in `RendererVisibility.cpp`, ce76c1e02b
 - risk 10: `CRenderer::SetupEntityVisibility`, `SetupMissingEntity` in `RendererVisibility.cpp`, ab63c721df
-- risk 7: `CWaterLevel::Initialise`, `IsWaterPointBlocked` in `WaterLevel.cpp`, 5c61ebb6c3
 - risk 6: `CEntity::ProcessLightsForEntity`, `IsNight` in `Coronas.cpp`, 20c110535a
+- risk 5: `ConnectTile`, `IsWestTileConnected` in `WaterLevel.cpp`, 76c6569509
 - risk 4: `IsBuildingSwitchedOff` in `RendererEntity.cpp`, ca1602b61f
 - risk 4: `CRenderer::SetupEntityVisibility`, `SetupLoadedEntity` in `RendererVisibility.cpp`, 9a010ae106
 - risk 3: `IsObjectOrVehicleSwitchedOff` in `RendererEntity.cpp`, 8498849a32
 - risk 2: `CRenderer::SetupEntityVisibility`, `SetupFadingEntity` in `RendererVisibility.cpp`, 623792df1e
+- risk 0: `AddLightPoint`, `ShinesOnlyInFog` in `EntityLights.cpp`, 1ac2223dbb
 
 ## 3. Loading, and time
 
@@ -272,9 +245,23 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 45: `DrawTriangles`, `DrawLeftSideOfBox`, `DrawOtherEdgesOfBox`, `DrawLine` in `Debug.cpp`, ae74888928, compared only by eye
 - risk 28: `CCullZone::DoThoroughLineTest`, `IsBlockedByOther` in `ZoneCullTest.cpp`, e4104d8d81, compared only by eye
 - risk 23: `ChooseGangsOfZone`, `AddGangIf` in `StreamingTraffic.cpp`, 5ad911311f
+- risk 22: `CCullZone::DoThoroughLineTest`, `FindSidesOfLine` in `ZoneCullVisibility.cpp`, 56b92f92db, compared only by eye
+- risk 20: `CAnimViewer::Update`, `CreateTarget` in `AnimViewer.cpp`, ed44ab8a1a
+- risk 20: `SaveINISettings`, `SaveCustomFrontendOptions` in `re3.cpp`, c2fe2f489d
+- risk 17: `SaveINISettings`, `SaveScreenSettings` in `re3.cpp`, d70a8dbd0b
+- risk 16: `CGame::Initialise`, `InitWorldAndParticles` in `GameStart.cpp`, 570c5ce0c5
 - risk 15: `CStreaming::LoadCdDirectory`, `AddTxdToCdChain` in `Streaming.cpp`, a7aa2f834d, compared only by eye
+- risk 12: `CGame::Initialise`, `InitPickupsCloudsAndEffects` in `GameStart.cpp`, 092fc3f786
+- risk 11: `CPlayerInfo::FindClosestCarSectorList`, `CPlayerInfo::EvaluateCarPosition` in `PlayerInfo.cpp`, dfe3b2348b
 - risk 9: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInRow` in `StreamingDelete.cpp`, 4835e9311b
+- risk 8: `CGame::Initialise`, `InitClockAndCarGenerators` in `GameStart.cpp`, 3eabe96c01
 - risk 7: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInColumn` in `StreamingDelete.cpp`, 01dcc3dab3
+- risk 6: `CGame::Initialise`, `InitPlayerEffectsAndSceneEdit` in `GameStart.cpp`, dd92d20072
+- risk 5: `LoadINISettings`, `LoadCustomFrontendOptions` in `re3.cpp`, 1bf840e734
+- risk 5: `DebugMenuPopulate`, `AddDebugMenu` in `re3DebugMenu.cpp`, 378df66248
+- risk 4: `CGame::Initialise`, `InitWaterAndView` in `GameStart.cpp`, 9f82e80904
+- risk 4: `CGame::Initialise`, `PositionObjectsAndResolveVisibilities` in `GameStart.cpp`, d9c1b7b5b6
+- risk 4: `CGame::Initialise`, `StartScripts` in `GameStart.cpp`, e47dd4712b
 - risk 4: `CCullZones::DoVisibilityTestCullZone`, `AddHiddenTreadables` in `ZoneCullIndices.cpp`, c279c6bf0f
 - risk 2: `CStreaming::DeleteRwObjectsBehindCamera`, `DeleteRwObjectsNorthOrSouth` in `StreamingDelete.cpp`, eb121b0360
 - risk 2: `CStreaming::DeleteRwObjectsBehindCamera`, `DeleteRwObjectsWestOrEast` in `StreamingDelete.cpp`, ff17199397
@@ -283,6 +270,7 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 1: `DeleteRwObjectsNorthOrSouth`, `DeleteBehindCameraColumnByColumn` in `StreamingDelete.cpp`, 7d0560e872
 - risk 1: `DeleteRwObjectsWestOrEast`, `DeleteBehindCameraRowByRow` in `StreamingDelete.cpp`, 9c31d138cf
 - risk 1: `DeleteRwObjectsWestOrEast`, `DeleteNotInFrustumRowByRow` in `StreamingDelete.cpp`, b4465c16c9
+- risk 0: `MustFileWait` in `StreamingRequest.cpp`, f0364cb2e2
 
 ## 4. Where people and cars go
 
@@ -304,7 +292,6 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 20: `CWorld::ShutDown`, `FlushListsOfSector` in `World.cpp`, 63266937a0
 - risk 10: `CCollision::ProcessVerticalLine`, `IsSurfaceIgnored` in `CollisionVertical.cpp`, 49a853dd2e
 - risk 4: `CrossesSideOfBox`, `CrossesBoxYZ` in `CollisionTestLine.cpp`, fbbd234d4d
-- risk 3: `CCollision::TestLineOfSight`, `TestLineAgainstParts` in `CollisionTestLine.cpp`, e236b24202
 
 ## 6. Garages
 
@@ -322,7 +309,6 @@ Save in all three hide-outs with cars in the garage, use Pay 'n' Spray with and 
 - risk 23: `CGarage::UpdatePaintShop`, `SprayPaint` in `GaragesPlayer.cpp`, e9b22cd136, compared only by eye
 - risk 23: `CGarage::UpdateGarageToLeave`, `CGarage::UpdateGarageOpenedByScript`, `CGarage::UpdateGarageMovedByScript`, `MoveDoorUp` in `GaragesScript.cpp`, fc56fd45f0
 - risk 19: `CGarage::UpdateGarageToLeave`, `CGarage::UpdateGarageMovedByScript`, `MoveDoorDown` in `GaragesScript.cpp`, c646cfc579
-- risk 8: `CGarage::RestoreCarsForThisHideout`, `RestoreStoredCars` in `GaragesSave.cpp`, d2a89fc917
 
 ## 7. Menus and keys
 
@@ -334,6 +320,15 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 29: `CPad::GetCarGunUpDown`, `CPad::GetCarGunLeftRight`, `TurnGunWith` in `PadCar.cpp`, 69d676fdf2
 - risk 27: `CPad::GetBrake`, `CPad::GetAccelerate`, `PressPedal` in `PadCar.cpp`, ebf8061ad2
 - risk 24: `CPad::GetSteeringLeftRight`, `CPad::GetSteeringUpDown`, `SteerWith` in `PadCar.cpp`, d9d134c17d
+- risk 12: `EditNavigationKeys`, `TakeKeyIfDown` in `PadEdit.cpp`, 34f9c07e29
+- risk 11: `EditPadOperatorKeys` in `PadEdit.cpp`, 4c34d299a5
+- risk 11: `EditPadDigitKeys` in `PadEdit.cpp`, 648f15b0c2
+- risk 11: `EditHighPadDigitKeys` in `PadEdit.cpp`, aa8ff4274f
+- risk 10: `EditAltAndWinKeys` in `PadEdit.cpp`, 20e40b3c99
+- risk 10: `EditModifierKeys` in `PadEdit.cpp`, 2df7e7b7ec
+- risk 10: `EditArrowKeys` in `PadEdit.cpp`, 99023064c9
+- risk 10: `EditShiftAndCtrlKeys` in `PadEdit.cpp`, ba4c357c90
+- risk 5: `CControllerConfigManager::LoadSettings`, `IsSkippedAction` in `ControllerConfig.cpp`, 1d13d12461
 
 ## 8. Smoke, sparks, water
 
@@ -341,16 +336,14 @@ Look at smoke, steam, sparks, blood, rain, skid marks and flying paper, by day a
 
 - risk 39: `RenderParticle`, `RenderParticleSystem` in `ParticleRender.cpp`, 02a09ef99b, compared only by eye
 - risk 30: `CRunningScript::ProcessCommands900To999`, `CTheScripts::DrawScriptSpheres`, `PlaceContactPointMarker`, `CShadows::RenderIndicatorShadow` in `SpecialFXMarkers.cpp`, d16f0000dc, compared only by eye
+- risk 29: `SplashToAllSidesOfCar`, `SplashAtSideOfCar` in `ParticleObjectSplash.cpp`, 3b16fe56c0, compared only by eye
 - risk 27: `PlaceCarMarker`, `PlacePedMarker`, `PlaceObjectMarker`, `C3dMarkers::PlaceMarker` in `SpecialFXMarkers.cpp`, a80ba4e9d8, compared only by eye
 - risk 23: `CMBlur::CreateImmediateModeData`, `SetVertexDepth` in `MBlur.cpp`, e1058eb56e
 - risk 23: `CParticle::Update`, `FadesAway` in `ParticleUpdate.cpp`, 18d6cb8b15, compared only by eye
 - risk 23: `SplashWheelWater`, `AddRainSplash` in `ParticleUpdate.cpp`, a9f583a1c7
-- risk 20: `CMBlur::CreateImmediateModeData`, `SetVertices` in `MBlur.cpp`, 0b5633d5dd
 - risk 18: `CParticle::AddParticle`, `FindGroundOfParticle` in `ParticleAdd.cpp`, 6968e8887d, compared only by eye
 - risk 17: `SplashRaindrop` in `ParticleUpdate.cpp`, 6b12227e0c
 - risk 16: `CParticle::AddParticle`, `FindGroundForBump` in `ParticleAdd.cpp`, 8789a411a9, compared only by eye
-- risk 7: `CParticle::AddParticle`, `MustSkipSmokeOrDust` in `ParticleAdd.cpp`, 3a1165e882
-- risk 7: `RenderParticleSystem`, `IsParticleSmallEnough` in `ParticleRender.cpp`, 40e8988bdf
 - risk 2: `CWaterCannon::PushPeds`, `PushPedsInBox` in `WaterCannon.cpp`, a59b959b88
 
 ## 9. Sound
@@ -358,9 +351,9 @@ Look at smoke, steam, sparks, blood, rain, skid marks and flying paper, by day a
 Listen to every radio station and change it, to engines, sirens, horns, steps, shots, crashes, people who speak, the police radio, rain and thunder, the sound in the menu, and a mission's speech.
 
 - risk 38: `cSampleManager::StartStreamedFile`, `OpenAndStartFromPosition` in `sampman_oal.cpp`, d0d1c49f8d, compared only by eye
-- risk 35: `cMusicManager::DisplayRadioStationName`, `FindStationName` in `RadioDisplay.cpp`, d5d53787dc, compared only by eye
 - risk 34: `cAudioManager::ProcessPedOneShots`, `QueueOtherStereoSide` in `AudioLogicPed.cpp`, 558fa7ef9f, compared only by eye
 - risk 29: `cAudioManager::AddPlayerCarSample`, `PlayPlayersCesna`, `cAudioManager::ProcessCesna`, `PlayFingerOffAccel` in `AudioLogicVehicleEngine.cpp`, 67f7d6fa0e, compared only by eye
+- risk 28: `cAudioManager::ProcessGarages`, `cAudioManager::QueueMovingGarageSound` in `AudioLogicWorld.cpp`, d471e2892f, compared only by eye
 - risk 24: `cAudioManager::ProcessMissionAudio`, `WaitForMissionAudio` in `AudioLogicMission.cpp`, 3fc341c264, compared only by eye
 - risk 24: `cSampleManager::LoadPedComment`, `MayPedsTalk` in `SampleBanks.cpp`, 4ab8f6e6ee, compared only by eye
 - risk 21: `cAudioManager::ProcessPlayersVehicleEngine`, `PrepareAccelChannel` in `AudioLogicVehicleEngine.cpp`, 424fca69fe, compared only by eye
@@ -368,35 +361,26 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 21: `cAudioManager::SetupCrimeReport`, `AddPlaceInZone` in `PolRadio.cpp`, 6417f1a59b, compared only by eye
 - risk 20: `cAudioManager::ProcessMissionAudio`, `UpdatePoliceMissionAudio` in `AudioLogicMission.cpp`, efb9a1d8c5
 - risk 20: `cAudioManager::ProcessMissionAudio`, `StartMissionAudio` in `AudioLogicMission.cpp`, f402f495cb
-- risk 19: `cMusicManager::DisplayRadioStationName`, `FindStationToShow` in `RadioDisplay.cpp`, 9d1dba3643, compared only by eye
+- risk 20: `cAudioManager::ServicePoliceRadioChannel`, `StartMissionAudio` in `PolRadioChannel.cpp`, e12f5fae09
 - risk 18: `MustStopCruising`, `cAudioManager::ProcessPlayersVehicleEngine` in `AudioLogicVehicleEngine.cpp`, f6b52c424c
 - risk 17: `CStream::Update`, `RestartTrack` in `StreamPlayback.cpp`, d3d0ecd5cd
-- risk 16: `cAudioManager::ProcessActiveQueues`, `CountFramesToPlay` in `AudioActive.cpp`, 3255dd6ba8, compared only by eye
+- risk 16: `cAudioManager::ServicePoliceRadioChannel`, `CrackleUntilMissionAudioEnds` in `PolRadioChannel.cpp`, 02494fa529
 - risk 16: `CStream::Update`, `ReadBufferCounts` in `StreamPlayback.cpp`, a9c7e80475, compared only by eye
 - risk 15: `cAudioManager::ProcessSawMillLoop`, `cAudioManager::ProcessShopLoop`, `cAudioManager::ProcessPlaceLoop` in `AudioLogicScriptPlaces.cpp`, b3c0a70c89
 - risk 15: `CStream::Open`, `IsFileOpen` in `stream.cpp`, 48cce6a0d1, compared only by eye
 - risk 14: `cAudioManager::ProcessSpecial`, `UpdatePlayersVehicleSound` in `AudioLogicVehicle.cpp`, 51c404f644
 - risk 14: `cAudioManager::ProcessBridge`, `PlayBridgeSounds` in `AudioLogicWorld.cpp`, 32de2b4efc
-- risk 13: `cAudioManager::ProcessJumbo`, `ProcessJumboOnApproach` in `AudioLogicAircraft.cpp`, cdfa2c989a
+- risk 13: `cAudioManager::ServicePoliceRadioChannel`, `PausePoliceRadio` in `PolRadioChannel.cpp`, f41b8d80c5
 - risk 13: `CStream::Open`, `CopyFilename` in `stream.cpp`, 41025116c3
-- risk 9: `cAudioManager::ProcessJumbo`, `ProcessJumboBeforeTakeOff` in `AudioLogicAircraft.cpp`, 055b9546d4
-- risk 9: `cMusicManager::GetRadioInCar`, `GetStationOfPoliceCar` in `RadioStation.cpp`, 4c054b24ce
 - risk 8: `cAudioManager::ProcessMissionAudio`, `UpdatePlayingMissionAudio` in `AudioLogicMission.cpp`, 5629e409ef
-- risk 8: `cAudioManager::ProcessShopScriptObject`, `cAudioManager::ProcessShopTill` in `AudioLogicScriptPlaces.cpp`, 4eeda8fe28
-- risk 8: `_FindMP3s`, `ResolveFirstLink` in `SampleManagerStart.cpp`, 376ce111b6
-- risk 7: `cAudioManager::ProcessPedOneShots`, `QueueFirstSide` in `AudioLogicPed.cpp`, e4d09ea1e3
+- risk 8: `cMusicManager::ServiceGameMode`, `CountDownRetuning` in `MusicInGame.cpp`, b2df932dab
 - risk 7: `cAudioManager::ProcessPlayersVehicleEngine`, `PlaceAccelChannel` in `AudioLogicVehicleEngine.cpp`, 0d8b8f590e
-- risk 6: `cAudioManager::ReportCrime`, `ReportKnownCrimeAgain` in `PolRadio.cpp`, a0bda3a052
-- risk 5: `cAudioManager::ProcessPedOneShots`, `SetSampleOfFlamethrower` in `AudioLogicPed.cpp`, fc44582215
+- risk 7: `cMusicManager::ServiceGameMode`, `SetRadioVolume` in `MusicInGame.cpp`, b971c8fa5e
 - risk 5: `cAudioManager::SetupCrimeReport`, `AnnounceCrimeInZone` in `PolRadio.cpp`, d0ce4f32f5
-- risk 5: `cSampleManager::StartStreamedFile`, `HasNoSongAtPosition` in `sampman_oal.cpp`, 4e20c1ea25
-- risk 5: `cSampleManager::StartStreamedFile`, `IsMp3PlayerJustStarted` in `sampman_oal.cpp`, c4a3463a64
 - risk 4: `cAudioManager::ProcessActiveQueues`, `FindPositionOfNewSample` in `AudioActive.cpp`, 2f1498d15b
 - risk 4: `cAudioManager::ProcessPlayersVehicleEngine`, `StartAccelChannel` in `AudioLogicVehicleEngine.cpp`, ba9348a20c
+- risk 4: `cAudioManager::ServicePoliceRadioChannel`, `PlayPoliceMessage` in `PolRadioChannel.cpp`, 28c8e102ac
 - risk 3: `cMusicManager::GetRadioInCar`, `IsRadioSilent` in `RadioStation.cpp`, 81bd8b2f69
-- risk 2: `cAudioManager::ProcessMissionAudio`, `StartAudioOnItsChannel` in `AudioLogicMission.cpp`, 9168ffb343
-- risk 2: `cAudioManager::ProcessMissionAudio`, `UpdateMissionAudio` in `AudioLogicMission.cpp`, a2d8b92caf
-- risk 2: `cAudioManager::ProcessOneShotScriptObject`, `CanHearScriptObject` in `AudioLogicScriptObject.cpp`, 6d046c53d1
 - risk 1: `cAudioManager::ProcessBridgeOneShots`, `HasBridgeGoneFromTo` in `AudioLogicWorld.cpp`, 5681c66bc7
 - risk 0: `cAudioManager::GetPimpTalkSfx`, `FindPhrase`, `PickSample` in `AudioLogicPedTalk.cpp`, f6827c7392
 - risk 0: `cAudioManager::GetBlackProjectFemaleOldTalkSfx`, `FindPhrase`, `PickSample` in `AudioLogicPedTalkDistrict.cpp`, 14d7e0cd88
@@ -457,39 +441,42 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 29: `CPad::SniperZoomIn`, `CPad::SniperZoomOut`, `IsZoomButton` in `PadCamera.cpp`, 8f0342213d
 - risk 28: `CCamera::TryToStartNewCamMode`, `IsNoChaseToWatch` in `CameraObbe.cpp`, 25ef0a6c20, compared only by eye
 - risk 23: `CCamera::IsItTimeForNewcam`, `HasLostPlayer` in `CameraObbe.cpp`, 0be084c454
+- risk 20: `CCam::Process_Debug`, `UpdatePanSpeedY` in `CamDebugView.cpp`, 02465b044d
+- risk 20: `CCam::Process_Debug`, `UpdatePanSpeedX` in `CamDebugView.cpp`, c060bf73e6
+- risk 20: `CCamera::CamControl`, `FixCameraInGarageInCar` in `CameraControl.cpp`, 27f211520f
+- risk 20: `CCamera::CamControl`, `FixCameraInGarageOnFoot` in `CameraControl.cpp`, 51f50ec6b7
 - risk 18: `CCamera::TryToStartNewCamMode`, `WatchPlayerPassing` in `CameraObbe.cpp`, af5680f9f5
+- risk 17: `CCam::Process`, `FindSpeedOfVehicle` in `CamProcess.cpp`, fce474ef4c, compared only by eye
+- risk 16: `CCam::Process_FollowCar_SA`, `KeepCarCamInFrontOfWalls` in `CamFree.cpp`, 5985a0b9fd
+- risk 12: `CCam::Process_FollowCar_SA`, `FindAlphaOffsetOfZoom` in `CamFree.cpp`, faf9ee86ce
 - risk 12: `CCamera::IsItTimeForNewcam`, `IsOutOfReach` in `CameraObbe.cpp`, b0b9598414
 - risk 11: `CCamera::TryToStartNewCamMode`, `PutCamAboveGround` in `CameraObbe.cpp`, 76991a8898
+- risk 10: `CCamera::CamControl`, `SmoothCarZoom` in `CameraControl.cpp`, bdbc3f56a7
 - risk 9: `CCamera::CamControl`, `SetTransitionBetaToFollowPed` in `CameraControl.cpp`, dc5d5d4824
 - risk 9: `CCamera::TryToStartNewCamMode`, `WatchPlayerIfInSight` in `CameraObbe.cpp`, 0ba5da5206
 - risk 9: `CCamera::Process`, `SetLodDistance` in `CameraProcess.cpp`, f9b9541b8d
 - risk 8: `CCamera::Process`, `LookJustAtPlayer` in `CameraProcess.cpp`, c60fba11eb
 - risk 8: `CCamera::Process`, `StopFinishedTransition` in `CameraProcess.cpp`, e812645a70
+- risk 8: `CCamera::Process_Train_Camera_Control`, `ReturnCamToPlayer` in `CameraTrain.cpp`, 69d7a935d4
+- risk 7: `FindBetaOffsetOfDoor`, `FindBetaOffsetToEnterDoor`, `FindBetaOffsetToEnterDoorUpsideDown`, `TurnIfDoorIsFar` in `CameraFollow.cpp`, b2ebb642bd
 - risk 7: `CCamera::IsItTimeForNewcam`, `IsFixedViewBlocked` in `CameraObbe.cpp`, 559d35317c
 - risk 6: `CCamera::CamControl` in `CameraControl.cpp`, 1f96404025
 - risk 6: `CCamera::CamControl`, `IsTargetNearBombShop` in `CameraControl.cpp`, 5e3bea7e05
 - risk 6: `CCamera::IsItTimeForNewcam`, `IsWheelCamOver` in `CameraObbe.cpp`, 5a8fb87411
 - risk 5: `CCamera::CamControl`, `WantsNextCarZoom` in `CameraControl.cpp`, f25ad00f0f
-- risk 4: `CCamera::CamControl`, `ProcessObbeCam` in `CameraControl.cpp`, 24414d8ad7
 - risk 4: `CCamera::CamControl`, `StartTransitionIfAllowed` in `CameraControl.cpp`, 62e4d5decf
-- risk 4: `CCamera::CamControl`, `CheckDisabledGarageCam` in `CameraControl.cpp`, d65eaabb9a
 - risk 4: `WatchChaseBehindPoliceCar`, `WatchChaseFromPoliceWheel`, `IsFollowingPlayerClosely` in `CameraObbe.cpp`, 21ad4ab75e
 - risk 4: `CCamera::TryToStartNewCamMode`, `WatchChaseFromPoliceWheel` in `CameraObbe.cpp`, 5b6e891904
 - risk 2: `CCamera::CamControl`, `CheckJumpCutInBombShop` in `CameraControl.cpp`, 149daeaace
-- risk 2: `CCamera::CamControl`, `KeepPedZoomInRange` in `CameraControl.cpp`, 2343e9041a
-- risk 2: `CCamera::CamControl`, `CheckFightCam` in `CameraControl.cpp`, 2b6e763847
 - risk 2: `CCamera::CamControl`, `WaitIfPlayerIsTooFar` in `CameraControl.cpp`, 6d0dfe2f86
-- risk 2: `CCamera::CamControl`, `KeepCarZoomInRange` in `CameraControl.cpp`, 82237a1aa0
+- risk 2: `CCamera::CamControl`, `CheckJumpCutToMode` in `CameraControl.cpp`, 7d94140f90
 - risk 2: `CCamera::CamControl`, `NeedsJumpCutForIceCreamVan` in `CameraControl.cpp`, 98992b823a
-- risk 2: `CCamera::CamControl`, `IsBigVehicleInTunnel` in `CameraControl.cpp`, d7f37a8963
-- risk 2: `UpdateFirstPersonMode`, `IsFirstPersonAllowed` in `CameraControl.cpp`, e16d13c0d6
+- risk 2: `CCamera::CamControl`, `CheckJumpCutToTarget` in `CameraControl.cpp`, ba4525027a
+- risk 2: `WatchChaseFromPoliceWheel`, `WatchFromWheelOfPoliceCar` in `CameraObbe.cpp`, 9b5ebf2260
 - risk 2: `CCamera::TryToStartNewCamMode`, `WatchChaseBehindPoliceCar` in `CameraObbe.cpp`, d2a9a2a6f2
 - risk 1: `CCamera::CamControl`, `IsTargetInFrontOfPlayer` in `CameraControl.cpp`, 2d8bacd644
-- risk 1: `StartTransitionOfScript`, `IsScriptInterruptingTransition` in `CameraControl.cpp`, 9e90083279
 - risk 1: `CCamera::CamControl`, `IsAimingInFirstPerson` in `CameraControl.cpp`, ad6fc489f4
 - risk 1: `CCamera::CamControl`, `MayFixCameraOnDeadTarget` in `CameraControl.cpp`, bb2a6b7564
-- risk 0: `IsRunaboutOrHelicannonMode`, `IsSpecialMomentMode`, `IsWeaponAimingMode`, `IsObbeCamForbidden` in `CameraControl.cpp`, 9e5718a100
-- risk 0: `IsRunaboutOrHelicannonMode`, `IsSpecialMomentMode`, `IsWeaponAimingMode`, `IsObbeCamForbidden` in `CameraControlHelpers.cpp`, 9e5718a100
 
 ## 11. The player on foot
 
@@ -513,16 +500,7 @@ Bring a car to the crane in Portland harbour (emergency vehicles) and to the mil
 - risk 29: `CCrane::FindParametersForTarget`, `ReachForVehicle`, `CCranes::ActivateCrane` in `CraneMove.cpp`, 56aaa938c9, compared only by eye
 - risk 29: `CCrane::FindParametersForTarget`, `ReachForVehicle`, `CCranes::ActivateCrane` in `CraneUpdate.cpp`, 56aaa938c9, compared only by eye
 - risk 29: `CCrane::FindParametersForTarget`, `ReachForVehicle`, `CCranes::ActivateCrane` in `Cranes.cpp`, 56aaa938c9, compared only by eye
-- risk 20: `CCrane::DoesCranePickUpThisCarType`, `IsCarForCrusher` in `CranePickUp.cpp`, 26d2e0a158
-- risk 20: `CCrane::Update`, `ProcessState` in `CraneUpdate.cpp`, 470346717d
 - risk 20: `CCrane::Update`, `LookForCarToPickUp` in `CraneUpdate.cpp`, cc7d64e57a
-- risk 17: `CCrane::Update`, `ReachForCarOrGiveUp` in `CraneUpdate.cpp`, 0dcc842ce4
-- risk 16: `CCrane::DoesCranePickUpThisCarType`, `IsWantedByMilitaryCrane` in `CranePickUp.cpp`, 02495ab6e4
-- risk 13: `CCrane::Update`, `LiftCarStraightUp` in `CraneUpdate.cpp`, d7fb2665c2
-- risk 11: `CCrane::Update`, `LiftCar` in `CraneUpdate.cpp`, cc8b66d41f
-- risk 7: `CCrane::Update`, `DropCar` in `CraneUpdate.cpp`, 688ae1eda8
-- risk 7: `CCrane::Update`, `LookForCarWhenReady` in `CraneUpdate.cpp`, d777e254fc
-- risk 1: `CCrane::Update`, `MustUpdate` in `CraneUpdate.cpp`, 020812fb6f
 
 ## 14. Helicopters
 
@@ -570,6 +548,8 @@ Press F1 and F3 in a car, in a boat, on foot and while something explodes, and w
 - risk 23: `CReplay::ProcessCarParts`, `RemoveMissingDoor` in `Replay.cpp`, d92b291b68
 - risk 20: `CReplay::TriggerPlayback`, `CReplay::SaveReplayToHD`, `CReplay::FindOldestBuffer` in `Replay.cpp`, 8b4b0b524d, compared only by eye
 - risk 16: `CReplay::RetrieveDetailedPedAnimation`, `RetrievePartialAnimations` in `Replay.cpp`, 2e3549e3da
+- risk 1: `CReplay::FindFirstFocusCoordinate`, `CReplay::FindFocusInBuffer` in `ReplayStart.cpp`, 0f67115724
+- risk 0: `CReplay::FindOldestBuffer`, `CReplay::HasReplayData` in `ReplayStart.cpp`, 6778ff2c7b
 
 ## 19. Things that fall and break
 
@@ -601,6 +581,7 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 - risk 23: `CAutomobile::ProcessControl`, `CAutomobile::JumpWhenHornSounds` in `CarUpdate.cpp`, db23a7025f
 - risk 15: `CAutomobile::PreRender`, `SmokeFromMiddleWheel` in `CarPreRender.cpp`, 3d1620de19
 - risk 7: `CAutomobile::PreRender`, `ShowLights` in `CarPreRender.cpp`, 12f2bf1e0d
+- risk 3: `ShowBrakeAndReversingLights`, `ShowLights`, `FindBothLights` in `CarLights.cpp`, ff9c6f19b6
 
 ## 23. Text and signs on the screen
 
@@ -610,7 +591,6 @@ Look at money, stars, weapon, clock, zone and car names, help texts, long missio
 - risk 11: `UnicodeToAsciiForMemoryCard` in `Text.cpp`, 652ff122f5
 - risk 8: `CText::GetUpperCase`, `IsLowerCase` in `Text.cpp`, 99f5b27d7e
 - risk 2: `UnicodeToAsciiForSaveLoad`, `CopyAsOneByteText` in `Text.cpp`, d604fd057b
-- risk 1: `IsStringToken`, `IsJapaneseStringToken` in `MessageInsert.cpp`, 389a882d42
 - risk 1: `IsKeyToken`, `IsJapaneseKeyToken` in `MessageInsert.cpp`, a45ad7675e
 
 ## 24. Aeroplanes
@@ -626,6 +606,8 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 19: `CPed::CollideWithPed`, `BumpWhileWalking` in `PedCollide.cpp`, c69e86ee4e, compared only by eye
 - risk 17: `CPed::SetObjective`, `GoesThereAlready` in `PedSetObjective.cpp`, f54e871cec, compared only by eye
 - risk 15: `CPed::CollideWithPed`, `GiveWayOrGoAround` in `PedCollide.cpp`, c0814d79ee, compared only by eye
+- risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedInjury.cpp`, cae5f65224
+- risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
 - risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
 
 ## 26. Saving
@@ -634,7 +616,6 @@ Save in each of the eight places, load each, load a broken file, and delete one.
 
 - risk 17: `GenericSave`, `WritePadding` in `GenericGameStorage.cpp`, 8683b64ee8, compared only by eye
 - risk 16: `GenericSave`, `SaveRestOfGame` in `GenericGameStorage.cpp`, 17b034f9e1, compared only by eye
-- risk 16: `WritePadding` in `GenericGameStorage.cpp`, af2994aeae, compared only by eye
 - risk 10: `GenericSave`, `MakeSaveName` in `GenericGameStorage.cpp`, 43e9957534
 - risk 6: `CheckDataNotCorrupt`, `CompareCheckSumAndCloseFile` in `GenericGameStorage.cpp`, 41275b3bd2
 
@@ -650,24 +631,26 @@ Get in on both sides, steal cars with a driver and with passengers, get out whil
 Hit, kick and shoot people with every weapon, also when they lie on the ground, crouch or run away. Let gangs fight each other. Shoot off a head and an arm, run people over.
 
 - risk 16: `CPed::InflictDamage`, `FindAnimOfHitOnFloor` in `PedDamage.cpp`, 3578f6b445
+- risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedDamage.cpp`, cae5f65224
 
-## 29. People who attack, guard and rob
+## 29. Pickups, rampages, dying
+
+Collect weapons, health, armour, bribes and hidden packages. Start a rampage and finish one. Die and get arrested, also in a mission. Answer phones that ring. Use the toy car missions.
+
+- risk 15: `CPhoneInfo::Update` in `PhoneCalls.cpp`, 2589affb9b, compared only by eye
+- risk 8: `CRestart::FindClosestPoliceRestartPoint`, `FindClosestPoliceStation` in `Restart.cpp`, cde6c3d1bc
+
+## 30. People who attack, guard and rob
 
 Start a fight in gang territory, let a mugger rob somebody and you, do a mission with a guard or an escort, and hide behind a car while you are shot at.
 
 - risk 10: `DucksOnTheSpot`, `DucksOrStaysDucked` in `PedKillObjective.cpp`, ea1183f97c
 - risk 1: `CPed::KillOnFoot`, `TakesCoverFromTarget` in `PedKillObjective.cpp`, d54ebf7312
 
-## 30. Pickups, rampages, dying
-
-Collect weapons, health, armour, bribes and hidden packages. Start a rampage and finish one. Die and get arrested, also in a mission. Answer phones that ring. Use the toy car missions.
-
-- risk 8: `CRestart::FindClosestPoliceRestartPoint`, `FindClosestPoliceStation` in `Restart.cpp`, cde6c3d1bc
-
 ## Not reachable by playing
 
 These steps change lines that the played build leaves out by an `#if`. Nothing you do in the game gets there, so there is nothing to try.
-Those that are also named above change played lines, too. `left-out-waits.csv` says how they were compared.
+Those that are also named above change played lines, too. `left-out-waits.csv` says how the older ones were compared.
 
 - `AudioLogicMission.cpp`, 3cdf5438e9: the same words in every #if branch, the same logic with the #if the other way
 - `AudioLogicMission.cpp`, 3fc341c264: the same logic with the #if the other way
@@ -703,8 +686,36 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `CameraProcess.cpp`, f9b9541b8d: the same code with the #if the other way
 - `MusicInGame.cpp`, b2df932dab: the same code with the #if the other way
 - `ParticleUpdate.cpp`, 18d6cb8b15: the same code with the #if the other way
+- `PolRadioChannel.cpp`, 28c8e102ac: the same code with the #if the other way
 - `Replay.cpp`, 2e3549e3da: the same code with the #if the other way and the new function put back
 - `Script5Collective.cpp`, 867d3e5832: the same code with the #if the other way and the new function put back (GTA_SCRIPT_COLLECTIVE)
 - `Script6.cpp`, fe633c2573: the same code with the #if the other way and the new function put back
 - `ScriptCommands100.cpp`, f1e2d16334: the same code with the #if the other way and the new function put back
 - `World.cpp`, 63266937a0: the same code with the #if the other way and the new function put back
+- `src/control/Script5Collective.cpp`, d74f0f1de0: the same in every #if branch, also in those that the played build leaves out (argmap.py)
+- `src/control/ScriptDebug.cpp`, c56f5f8e96: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, 4ad6da364f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/ZoneCullVisibility.cpp`, 56b92f92db: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/audio/PolRadioChannel.cpp`, e12f5fae09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, 0bdbba4ea1: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, 7327509a94: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, e8396f0b2d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptDebug.cpp`, 62835c417a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptDebug.cpp`, 91d82d116a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptDebug.cpp`, ac0369dbac: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraControl.cpp`, 27f211520f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraControl.cpp`, 51f50ec6b7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameTidy.cpp`, fe2ef7501f: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/control/ScriptDebug.cpp`, 019c4feb8a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/PolRadioChannel.cpp`, 02494fa529: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, 570c5ce0c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/PolRadioChannel.cpp`, f41b8d80c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, 092fc3f786: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/PadRead.cpp`, ab155f1abd: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, d77b6e9e41: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, 3eabe96c01: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, dd92d20072: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/re3DebugMenu.cpp`, 378df66248: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, 9f82e80904: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, d9c1b7b5b6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameStart.cpp`, e47dd4712b: the same in every #if branch, also in those that the played build leaves out (samewords.py)

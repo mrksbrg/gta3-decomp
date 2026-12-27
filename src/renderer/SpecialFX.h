@@ -25,13 +25,20 @@ public:
 	void Render(void);
 };
 
+struct CStreakColour
+{
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+};
+
 class CMotionBlurStreaks
 {
 	static CRegisteredMotionBlurStreak aStreaks[NUMMBLURSTREAKS];
 public:
 	static void Init(void);
 	static void Update(void);
-	static void RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVector p1, CVector p2);
+	static void RegisterStreak(uintptr id, const CStreakColour &colour, CVector p1, CVector p2);
 	static bool FindFreeStreak(int &i);
 	static void Render(void);
 };
@@ -226,20 +233,36 @@ public:
 	void Render();
 };
 
+struct CMoneyMessageLook
+{
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+	float size;
+	float opacity;
+};
+
 class CMoneyMessages
 {
 	static CMoneyMessage aMoneyMessages[NUMMONEYMESSAGES];
 public:
 	static void Init();
 	static void Render();
-	static void	RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8 bGreen, uint8 bBlue, float fSize, float fOpacity);
+	static void	RegisterOne(CVector vecPos, const char *pText, const CMoneyMessageLook &look);
+};
+
+struct CInnerBox
+{
+	float fw;
+	float rg;
+	float up;
 };
 
 class CSpecialParticleStuff
 {
 	static uint32 BoatFromStart;
 public:
-	static void CreateFoamAroundObject(CMatrix*, float, float, float, int32);
+	static void CreateFoamAroundObject(CMatrix* pMatrix, const CInnerBox &inner, int32 particles);
 	static void StartBoatFoamAnimation();
 	static void UpdateBoatFoamAnimation(CMatrix*);
 };

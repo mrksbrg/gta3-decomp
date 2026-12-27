@@ -77,6 +77,20 @@ ChangeVolumeWithDistance(tSound &sample, float oldDistance)
 #endif
 
 #ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
+static void
+UpdateVolumeOfPedComment(cAudioManager *manager, tSound &sample)
+{
+	uint8 vol;
+	if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), sample.m_vecPos, true, false, false, false, false, false))
+		vol = PED_COMMENT_VOLUME;
+	else
+		vol = PED_COMMENT_VOLUME_BEHIND_WALL;
+#ifdef EXTERNAL_3D_SOUND
+	sample.m_nEmittingVolume = vol;
+#endif
+	sample.m_nVolume = manager->ComputeVolume(vol, sample.m_MaxDistance, sample.m_fDistance);
+}
+
 void
 FollowEntityWhileReleasing(cAudioManager *manager, tSound &sample)
 {
@@ -87,15 +101,7 @@ FollowEntityWhileReleasing(cAudioManager *manager, tSound &sample)
 			float oldDistance = sample.m_fDistance;
 			sample.m_fDistance = Sqrt(manager->GetDistanceSquared(sample.m_vecPos));
 			if (sample.m_nSampleIndex >= SAMPLEBANK_PED_START && sample.m_nSampleIndex <= SAMPLEBANK_PED_END) { // check if it's ped comment
-				uint8 vol;
-				if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), sample.m_vecPos, true, false, false, false, false, false))
-					vol = PED_COMMENT_VOLUME;
-				else
-					vol = PED_COMMENT_VOLUME_BEHIND_WALL;
-#ifdef EXTERNAL_3D_SOUND
-				sample.m_nEmittingVolume = vol;
-#endif
-				sample.m_nVolume = manager->ComputeVolume(vol, sample.m_MaxDistance, sample.m_fDistance);
+				UpdateVolumeOfPedComment(manager, sample);
 			} else {
 				ChangeVolumeWithDistance(sample, oldDistance);
 			}

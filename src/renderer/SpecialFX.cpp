@@ -104,7 +104,7 @@ LookForBatCB(RwObject *object, void *data)
 		MatLTM = CMatrix(RwFrameGetLTM(RpAtomicGetFrame((RpAtomic*)object)));
 		CVector p1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
 		CVector p2 = MatLTM * CVector(0.246f, 0.0325f, 0.796f);
-		CMotionBlurStreaks::RegisterStreak((uintptr)object, 100, 100, 100, p1, p2);
+		CMotionBlurStreaks::RegisterStreak((uintptr)object, { 100, 100, 100 }, p1, p2);
 	}
 	return nil;
 }
@@ -229,15 +229,15 @@ CMotionBlurStreaks::FindFreeStreak(int &i)
 }
 
 void
-CMotionBlurStreaks::RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVector p1, CVector p2)
+CMotionBlurStreaks::RegisterStreak(uintptr id, const CStreakColour &colour, CVector p1, CVector p2)
 {
 	int i;
 	for(i = 0; i < NUMMBLURSTREAKS; i++){
 		if(aStreaks[i].m_id == id){
 			// Found a streak from last frame, update
-			aStreaks[i].m_red = r;
-			aStreaks[i].m_green = g;
-			aStreaks[i].m_blue = b;
+			aStreaks[i].m_red = colour.red;
+			aStreaks[i].m_green = colour.green;
+			aStreaks[i].m_blue = colour.blue;
 			aStreaks[i].m_pos1[0] = p1;
 			aStreaks[i].m_pos2[0] = p2;
 			aStreaks[i].m_isValid[0] = true;
@@ -249,9 +249,9 @@ CMotionBlurStreaks::RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVecto
 		return;
 	// Create a new streak
 	aStreaks[i].m_id = id;
-	aStreaks[i].m_red = r;
-	aStreaks[i].m_green = g;
-	aStreaks[i].m_blue = b;
+	aStreaks[i].m_red = colour.red;
+	aStreaks[i].m_green = colour.green;
+	aStreaks[i].m_blue = colour.blue;
 	aStreaks[i].m_pos1[0] = p1;
 	aStreaks[i].m_pos2[0] = p2;
 	aStreaks[i].m_isValid[0] = true;
@@ -449,7 +449,7 @@ CMoneyMessages::Render()
 }
 
 void
-CMoneyMessages::RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8 bGreen, uint8 bBlue, float fSize, float fOpacity)
+CMoneyMessages::RegisterOne(CVector vecPos, const char *pText, const CMoneyMessageLook &look)
 {
 	uint32 i;
 #ifdef FIX_BUGS
@@ -464,11 +464,11 @@ CMoneyMessages::RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8
 
 		aMoneyMessages[i].m_nTimeRegistered = CTimer::GetTimeInMilliseconds();
 		aMoneyMessages[i].m_vecPosition = vecPos;
-		aMoneyMessages[i].m_Colour.red = bRed;
-		aMoneyMessages[i].m_Colour.green = bGreen;
-		aMoneyMessages[i].m_Colour.blue = bBlue;
-		aMoneyMessages[i].m_fSize = fSize;
-		aMoneyMessages[i].m_fOpacity = fOpacity;
+		aMoneyMessages[i].m_Colour.red = look.red;
+		aMoneyMessages[i].m_Colour.green = look.green;
+		aMoneyMessages[i].m_Colour.blue = look.blue;
+		aMoneyMessages[i].m_fSize = look.size;
+		aMoneyMessages[i].m_fOpacity = look.opacity;
 	}
 }
 
@@ -482,16 +482,16 @@ IsOutsideInnerBox(float fw, float innerFw, float rg, float innerRg)
 }
 
 void
-CSpecialParticleStuff::CreateFoamAroundObject(CMatrix* pMatrix, float innerFw, float innerRg, float innerUp, int32 particles)
+CSpecialParticleStuff::CreateFoamAroundObject(CMatrix* pMatrix, const CInnerBox &inner, int32 particles)
 {
-	float outerFw = innerFw + 5.0f;
-	float outerRg = innerRg + 5.0f;
-	float outerUp = innerUp + 5.0f;
+	float outerFw = inner.fw + 5.0f;
+	float outerRg = inner.rg + 5.0f;
+	float outerUp = inner.up + 5.0f;
 	for (int attempts = 0; particles > 0 && attempts < 1000; attempts++) {
 		CVector pos;
 		int rnd = CGeneral::GetRandomNumber();
-		pos.x = (int8)(rnd - 128) * innerFw / 110.0f;
-		pos.y = (int8)((rnd >> 8) - 128) * innerFw / 110.0f;
+		pos.x = (int8)(rnd - 128) * inner.fw / 110.0f;
+		pos.y = (int8)((rnd >> 8) - 128) * inner.fw / 110.0f;
 		pos.z = 0.0f;
 		if (DotProduct2D(pos, TheCamera.GetForward()) >= 0)
 			continue;
@@ -507,7 +507,7 @@ CSpecialParticleStuff::CreateFoamAroundObject(CMatrix* pMatrix, float innerFw, f
 		float up = Abs(DotProduct(pMatrix->GetUp(), pos - pMatrix->GetPosition()));
 		if (up >= outerUp)
 			continue;
-		if (IsOutsideInnerBox(fw, innerFw, rg, innerRg) || up > innerUp) {
+		if (IsOutsideInnerBox(fw, inner.fw, rg, inner.rg) || up > inner.up) {
 			CParticle::AddParticle(PARTICLE_STEAM2, pos, CVector(0.0f, 0.0f, 0.0f), nil, 4.0f, FoamColour, 1, 0, 0, 0);
 			particles--;
 		}
@@ -525,7 +525,7 @@ CSpecialParticleStuff::UpdateBoatFoamAnimation(CMatrix* pMatrix)
 {
 	static int32 FrameInAnimation = 0;
 	static float X, Y, Z, dX, dY, dZ;
-	CreateFoamAroundObject(pMatrix, 107.0f, 24.1f, 30.5f, 2);
+	CreateFoamAroundObject(pMatrix, { 107.0f, 24.1f, 30.5f }, 2);
 	uint32 prev = CTimer::GetPreviousTimeInMilliseconds();
 	uint32 cur = CTimer::GetTimeInMilliseconds();
 	if (FrameInAnimation != 0) {

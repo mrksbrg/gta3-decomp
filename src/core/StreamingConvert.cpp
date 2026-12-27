@@ -93,6 +93,13 @@ ReportSlowFinish(int32 streamId, uint32 timeDiff)
 		debug("finish txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
 }
 
+static void
+RemoveRefOfModel(int32 streamId)
+{
+	if(streamId < STREAM_OFFSET_TXD)
+		CModelInfo::GetModelInfo(streamId)->RemoveRef();
+}
+
 bool
 CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 {
@@ -105,8 +112,7 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 	startTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 
 	if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){
-		if(streamId < STREAM_OFFSET_TXD)
-			CModelInfo::GetModelInfo(streamId)->RemoveRef();
+		RemoveRefOfModel(streamId);
 		return false;
 	}
 

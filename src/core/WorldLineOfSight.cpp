@@ -43,7 +43,7 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
                            bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
 {
 	int x, xstart, xend;
-	int y, ystart, yend;
+	int ystart, yend;
 	int y1, y2;
 	float dist;
 
@@ -66,10 +66,7 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 		return ProcessLineOfSightSector(*GetSector(xstart, ystart), LOSARGS);
 	} else if(xstart == xend) {
 		// Only step in y
-		if(ystart < yend)
-			for(y = ystart; y <= yend; y++) ProcessLineOfSightSector(*GetSector(xstart, y), LOSARGS);
-		else
-			for(y = ystart; y >= yend; y--) ProcessLineOfSightSector(*GetSector(xstart, y), LOSARGS);
+		ScanColumn(xstart, ystart, yend, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
 		return dist < 1.0f;
 	} else if(ystart == yend) {
 		// Only step in x

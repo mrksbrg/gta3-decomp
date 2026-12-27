@@ -283,6 +283,12 @@ CdStreamShutdown(void)
 }
 
 
+static bool
+IsReadingAlready(CdReadInfo *pChannel, int32 hImage, uint32 offset, uint32 size)
+{
+	return pChannel->hFile == hImage - 1 && pChannel->nSectorOffset == _GET_OFFSET(offset) && pChannel->nSectorsToRead >= size;
+}
+
 int32
 CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 {
@@ -299,7 +305,7 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 	ASSERT( pChannel != nil );
 
 	if ( pChannel->nSectorsToRead != 0 || pChannel->bReading ) {
-		if (pChannel->hFile == hImage - 1 && pChannel->nSectorOffset == _GET_OFFSET(offset) && pChannel->nSectorsToRead >= size)
+		if (IsReadingAlready(pChannel, hImage, offset, size))
 			return STREAM_SUCCESS;
 #ifdef FLUSHABLE_STREAMING
 		flushStream[channel] = 1;

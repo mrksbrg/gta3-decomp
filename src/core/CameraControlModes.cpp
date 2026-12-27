@@ -72,22 +72,6 @@ GoIntoFirstPersonInTunnel(CCamera *cam, int16 &ReqMode)
 }
 
 void
-CheckJumpCutToMode(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
-{
-	if(IsTopDownOrFirstPersonMode(ReqMode)){
-		switchByJumpCut = true;
-	}
-	// Going from top down to vehicle
-	else if(ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT){
-		if(IsTopDownOrFirstPersonMode(cam->Cams[cam->ActiveCam].Mode))
-			switchByJumpCut = true;
-	}else if(ReqMode == CCam::MODE_FIXED){
-		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOPDOWN)
-			switchByJumpCut = true;
-	}
-}
-
-void
 InterpolateBetweenTopDownModes(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 {
 	if(ReqMode == CCam::MODE_TOPDOWN){
@@ -96,27 +80,6 @@ InterpolateBetweenTopDownModes(CCamera *cam, int16 ReqMode, bool &switchByJumpCu
 	}else if(ReqMode == CCam::MODE_TOP_DOWN_PED){
 		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOPDOWN || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
 			switchByJumpCut = false;
-	}
-}
-
-void
-CheckJumpCutToTarget(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJumpCut)
-{
-	if(IsFirstPersonOrArrestMode(ReqMode)){
-		// Going into any 1st person mode is a jump cut
-		if(cam->pTargetEntity->IsPed())
-			switchByJumpCut = true;
-	}else if(ReqMode == CCam::MODE_FIXED && cam->m_bPlayerIsInGarage){
-		// Going from 1st peron mode into garage
-		if(NeedsJumpCutToGarage(cam->Cams[cam->ActiveCam].Mode, stairs)){
-			if(cam->pTargetEntity && cam->pTargetEntity->IsVehicle())
-				switchByJumpCut = true;
-		}
-	}else if(ReqMode == CCam::MODE_FOLLOWPED){
-		CheckJumpCutToFollowPed(cam, switchByJumpCut);
-	}else if(ReqMode == CCam::MODE_FIGHT_CAM){
-		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_1STPERSON)
-			switchByJumpCut = true;
 	}
 }
 

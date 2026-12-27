@@ -44,7 +44,7 @@ class Repository(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.repo, onerror=writable)
         for p in (mock.patch.object(guard, "REPO", self.repo), mock.patch.object(unproven, "LIST", os.path.join(self.repo, "list.csv")),
                   mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md")), mock.patch.object(unproven, "FOUND", os.path.join(self.repo, "found.csv")),
-                  mock.patch.object(unproven, "REPLAYED", os.path.join(self.repo, "replayed.csv"))):
+                  mock.patch.object(unproven, "REPLAYED", os.path.join(self.repo, "replayed.csv")), mock.patch.object(unproven, "DOCS", self.repo)):
             p.start()
             self.addCleanup(p.stop)
         self.git("init", "-q")
@@ -73,6 +73,15 @@ class TheList(Repository):
         self.assertEqual({"SetBoth", "CPed::Go"}, set(row["functions"].split()))
         self.git("revert", "--no-edit", c)
         self.assertEqual([], unproven.collect(["HEAD"]))
+
+    def test_a_step_that_a_round_has_proven_since(self):
+        c = self.commit(NEW, message())
+        for by, result, there in (("identical code", "passed", False), ("not identical, but SetBoth put back, with /Ob1, not the played build", "passed, if its replay does", False),
+                                  ("not identical, but nothing has to prove it (unproven.py)", "passed, if its replay does", True),
+                                  ("text and compiled code", "passed, kept by the owner", True), ("identical code", "refused: it calls in another order", True)):
+            with open(os.path.join(self.repo, "mac-results.md"), "w") as f:
+                f.write("# Results\n\n| `%s` | a step | %s | %s |\n" % (c, by, result))
+            self.assertEqual([c] if there else [], [r["commit"] for r in unproven.collect(["HEAD"])], (by, result))
 
     def test_other_evidence_is_not_on_it(self):
         self.commit(NEW, "a step\n\nRecipe: E\nEvidence: replayed lines, 3 changed\nNot proven: x\n")
@@ -139,7 +148,7 @@ class Judge(unittest.TestCase):
         import unplayed
         kinds = []
 
-        def check(files, base, tip, executed=True, put_back=None):
+        def check(files, base, tip, executed=True, put_back=None, away=False):
             kinds.append((executed, put_back))
             return (["not executed"] if executed else list(problems)), list(lines), []
         real = logic.check
@@ -183,8 +192,29 @@ class Judge(unittest.TestCase):
         for recipe in ("H", "N"):
             self.assertTrue(self.ask(recipe=recipe)[0], recipe)
         import identical
-        with mock.patch.object(identical, "other_home", lambda f, t: "x"):
+        import everybranch
+        with mock.patch.object(identical, "other_home", lambda f, t: "x"), mock.patch.object(everybranch, "check", lambda *a: (["other words"], "")):
             self.assertIn("empty in the played build", self.ask()[0][0])
+            self.assertIn("other words", self.ask()[0])
+
+    def test_what_the_played_build_leaves_out(self):
+        """An empty file, a function without code and a line behind an #if: only what is the same in every branch"""
+        import everybranch
+        import identical
+        import leftout
+        import unplayed
+        places = ((identical, "other_home", lambda f, t: "x"), (unplayed, "of", lambda *a: [FILE + ": Go"]), (leftout, "of", lambda *a: ["left out"]))
+        for where, name, says in places:
+            for later in (False, True):
+                with mock.patch.object(where, name, says), mock.patch.object(everybranch, "check", lambda *a: (["other words"], "")):
+                    if where is not unplayed:  # ask() puts its own answer there
+                        self.assertEqual(where is leftout and later, not self.ask(later=later)[0], name)
+                with mock.patch.object(where, name, says), mock.patch.object(everybranch, "check", lambda *a: ([], "samewords.py")):
+                    no, why, _ = self.ask(later=later)
+                    self.assertEqual([], no)
+                    if where is not unplayed:
+                        self.assertTrue(why.endswith(everybranch.SAYS + " (samewords.py)"), why)
+                    self.assertEqual(["unset"], self.ask(problems=["unset"], later=later)[0])  # every other check stays
 
 
 class TheSwitch(unittest.TestCase):
@@ -198,12 +228,21 @@ class Places(unittest.TestCase):
         for r in rows:
             re.compile(r["files"]), re.compile(r["functions"])
             self.assertTrue(r["place"] and r["do"].endswith("."))
-        src = os.path.join(guard.REPO, "src")
+        import splits
+        src, parents = os.path.join(guard.REPO, "src"), splits.load()
         for d, _, names in os.walk(src):
             for n in names:
                 if n.endswith(".cpp"):
                     f = "src/" + os.path.relpath(os.path.join(d, n), src).replace("\\", "/")
-                    self.assertIsNotNone(unproven.place(f, "X::Y", rows), f)
+                    self.assertIsNotNone(unproven.place(f, "X::Y", rows, parents), f)
+
+    def test_a_split_off_file_has_the_place_of_its_parent(self):
+        rows = [dict(files="a/Old.cpp", functions="", place="old", do="."), dict(files="a/Mine.cpp", functions="", place="mine", do=".")]
+        came = {"src/a/%s.cpp" % n: {"original": "src/a/%s.cpp" % o} for n, o in (("New", "Old"), ("Newer", "New"), ("Mine", "Old"), ("X", "Y"), ("Y", "X"), ("Lost", "Gone"))}
+        for name, where in (("Old", "old"), ("New", "old"), ("Newer", "old"), ("Mine", "mine")):
+            self.assertEqual(where, unproven.place("src/a/%s.cpp" % name, "F", rows, came)["place"])
+        for name in ("X", "Lost", "Other"):  # in a circle, or nothing is known of the parent
+            self.assertIsNone(unproven.place("src/a/%s.cpp" % name, "F", rows, came))
 
 
 if __name__ == "__main__":

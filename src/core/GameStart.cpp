@@ -349,6 +349,132 @@ InitMoversAndStats(void)
 	CStats::Init();
 }
 
+static void
+InitWaterAndView(void)
+{
+	LoadingScreen("Loading the Game", "Setup water", nil);
+	CWaterLevel::Initialise("DATA\\WATER.DAT");
+#if GTA_VERSION <= GTA3_PS2_160
+	CTimeCycle::Initialise();	// InitialiseOnceAfterRW
+#else
+	TheConsole.Init();
+#endif
+	CDraw::SetFOV(120.0f);
+	CDraw::ms_fLODDistance = 500.0f;
+}
+
+static void
+PositionObjectsAndResolveVisibilities(void)
+{
+	LoadingScreen("Loading the Game", "Position dynamic objects", nil);
+	CWorld::RepositionCertainDynamicObjects();
+#if GTA_VERSION <= GTA3_PS2_160
+	CCullZones::ResolveVisibilities();
+#endif
+
+	LoadingScreen("Loading the Game", "Initialise vehicle paths", nil);
+#if GTA_VERSION > GTA3_PS2_160
+	CCullZones::ResolveVisibilities();
+#endif
+}
+
+static void
+StartScripts(void)
+{
+	LoadingScreen("Loading the Game", "Start script", nil);
+#ifdef PS2_MENU
+	if ( !TheMemoryCard.m_bWantToLoad )
+#endif
+	{
+		CTheScripts::StartTestScript();
+		CTheScripts::Process();
+		TheCamera.Process();
+	}
+}
+
+static void
+LoadStartTextures(void)
+{
+	PUSH_MEMID(MEMID_TEXTURES);
+	LoadGenericAndParticleTextures();
+	POP_MEMID();
+}
+
+static void
+InitPickupsCloudsAndEffects(void)
+{
+#if GTA_VERSION <= GTA3_PS2_160
+	CPickups::Init();
+#endif
+	CPacManPickups::Init();
+#if GTA_VERSION <= GTA3_PS2_160
+	CGarages::Init();
+#endif
+	CRubbish::Init();
+	CClouds::Init();
+#if GTA_VERSION <= GTA3_PS2_160
+	CRemote::Init();
+#endif
+	CSpecialFX::Init();
+	CWaterCannons::Init();
+	CBridge::Init();
+#if GTA_VERSION > GTA3_PS2_160
+	CGarages::Init();
+#endif
+}
+
+static void
+InitWorldAndParticles(void)
+{
+	PUSH_MEMID(MEMID_WORLD);
+	CWorld::Initialise();
+	POP_MEMID();
+
+#if GTA_VERSION <= GTA3_PS2_160
+	mod_HandlingManager.Initialise();
+	CSurfaceTable::Initialise("DATA\\SURFACE.DAT");
+	CTempColModels::Initialise();
+#endif
+
+	PUSH_MEMID(MEMID_TEXTURES);
+	CParticle::Initialise();
+	POP_MEMID();
+
+#if GTA_VERSION <= GTA3_PS2_160
+	gStartX = -180.0f;
+	gStartY = 180.0f;
+	gStartZ = 14.0f;
+#endif
+}
+
+static void
+InitPlayerEffectsAndSceneEdit(void)
+{
+#if GTA_VERSION <= GTA3_PS2_160
+		for (int i = 0; i < NUMPLAYERS; i++)
+			CWorld::Players[i].Clear();
+	//	CWorld::Players[0].LoadPlayerSkin();	// TODO: use a define for this
+#endif
+		CWorld::PlayerInFocus = 0;
+		InitEffects();
+#ifdef GTA_SCENE_EDIT
+		CSceneEdit::Initialise();
+#endif
+}
+
+static void
+InitClockAndCarGenerators(void)
+{
+	LoadingScreen("Loading the Game", "Setup game variables", nil);
+#if GTA_VERSION <= GTA3_PS2_160
+	CTimer::Initialise();
+#endif
+	CClock::Initialise(1000);
+#if GTA_VERSION <= GTA3_PS2_160
+	CTheCarGenerators::Init();
+#endif
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -373,9 +499,7 @@ bool CGame::Initialise(const char* datFile)
 
 	currLevel = LEVEL_INDUSTRIAL;
 
-	PUSH_MEMID(MEMID_TEXTURES);
-	LoadGenericAndParticleTextures();
-	POP_MEMID();
+	LoadStartTextures();
 
 #ifdef GTA_PS2
 	CDma::SyncChannel(0, true);
@@ -387,25 +511,7 @@ bool CGame::Initialise(const char* datFile)
 #endif
 	InitZonesAndMessages();
 
-	PUSH_MEMID(MEMID_WORLD);
-	CWorld::Initialise();
-	POP_MEMID();
-
-#if GTA_VERSION <= GTA3_PS2_160
-	mod_HandlingManager.Initialise();
-	CSurfaceTable::Initialise("DATA\\SURFACE.DAT");
-	CTempColModels::Initialise();
-#endif
-
-	PUSH_MEMID(MEMID_TEXTURES);
-	CParticle::Initialise();
-	POP_MEMID();
-
-#if GTA_VERSION <= GTA3_PS2_160
-	gStartX = -180.0f;
-	gStartY = 180.0f;
-	gStartZ = 14.0f;
-#endif
+	InitWorldAndParticles();
 
 	InitAnimationsAndCars();
 
@@ -431,15 +537,7 @@ bool CGame::Initialise(const char* datFile)
 #endif
 	SetUpPathsAndPlayers();
 
-	LoadingScreen("Loading the Game", "Setup water", nil);
-	CWaterLevel::Initialise("DATA\\WATER.DAT");
-#if GTA_VERSION <= GTA3_PS2_160
-	CTimeCycle::Initialise();	// InitialiseOnceAfterRW
-#else
-	TheConsole.Init();
-#endif
-	CDraw::SetFOV(120.0f);
-	CDraw::ms_fLODDistance = 500.0f;
+	InitWaterAndView();
 
 	InitStreaming();
 #if GTA_VERSION > GTA3_PS2_160
@@ -450,68 +548,18 @@ bool CGame::Initialise(const char* datFile)
 
 	InitPedsAndEvents();
 	InitRadarWeaponsAndPopulation();
-#if GTA_VERSION <= GTA3_PS2_160
-	for (int i = 0; i < NUMPLAYERS; i++)
-		CWorld::Players[i].Clear();
-//	CWorld::Players[0].LoadPlayerSkin();	// TODO: use a define for this
-#endif
-	CWorld::PlayerInFocus = 0;
-	InitEffects();
-#ifdef GTA_SCENE_EDIT
-	CSceneEdit::Initialise();
-#endif
+	InitPlayerEffectsAndSceneEdit();
 
 	InitScripts();
 
-	LoadingScreen("Loading the Game", "Setup game variables", nil);
-#if GTA_VERSION <= GTA3_PS2_160
-	CTimer::Initialise();
-#endif
-	CClock::Initialise(1000);
-#if GTA_VERSION <= GTA3_PS2_160
-	CTheCarGenerators::Init();
-#endif
+	InitClockAndCarGenerators();
 	InitMoversAndStats();
-#if GTA_VERSION <= GTA3_PS2_160
-	CPickups::Init();
-#endif
-	CPacManPickups::Init();
-#if GTA_VERSION <= GTA3_PS2_160
-	CGarages::Init();
-#endif
-	CRubbish::Init();
-	CClouds::Init();
-#if GTA_VERSION <= GTA3_PS2_160
-	CRemote::Init();
-#endif
-	CSpecialFX::Init();
-	CWaterCannons::Init();
-	CBridge::Init();
-#if GTA_VERSION > GTA3_PS2_160
-	CGarages::Init();
-#endif
+	InitPickupsCloudsAndEffects();
 
-	LoadingScreen("Loading the Game", "Position dynamic objects", nil);
-	CWorld::RepositionCertainDynamicObjects();
-#if GTA_VERSION <= GTA3_PS2_160
-	CCullZones::ResolveVisibilities();
-#endif
-
-	LoadingScreen("Loading the Game", "Initialise vehicle paths", nil);
-#if GTA_VERSION > GTA3_PS2_160
-	CCullZones::ResolveVisibilities();
-#endif
+	PositionObjectsAndResolveVisibilities();
 	InitTrainsPlanesAndReplays();
 
-	LoadingScreen("Loading the Game", "Start script", nil);
-#ifdef PS2_MENU
-	if ( !TheMemoryCard.m_bWantToLoad )
-#endif
-	{
-		CTheScripts::StartTestScript();
-		CTheScripts::Process();
-		TheCamera.Process();
-	}
+	StartScripts();
 
 	InitScene();
 	return true;

@@ -14,16 +14,16 @@
 void
 CWanted::RegisterCrime(eCrimeType type, const CVector &coors, uint32 id, bool policeDoesntCare)
 {
-	AddCrimeToQ(type, id, coors, false, policeDoesntCare);
+	AddCrimeToQ(type, id, coors, { false, policeDoesntCare });
 }
 
 void
 CWanted::RegisterCrime_Immediately(eCrimeType type, const CVector &coors, uint32 id, bool policeDoesntCare)
 {
 #if defined FIX_SIGNIFICANT_BUGS || defined PEDS_REPORT_CRIMES_ON_PHONE
-	if (!AddCrimeToQ(type, id, coors, true, policeDoesntCare))
+	if (!AddCrimeToQ(type, id, coors, { true, policeDoesntCare }))
 #else
-	if (!AddCrimeToQ(type, id, coors, false, policeDoesntCare))
+	if (!AddCrimeToQ(type, id, coors, { false, policeDoesntCare }))
 #endif
 		ReportCrimeNow(type, coors, policeDoesntCare);
 }
@@ -53,7 +53,7 @@ FindFreeCrime(CWanted *wanted)
 
 // returns whether the crime had been reported already
 bool
-CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool reported, bool policeDoesntCare)
+CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, const CCrimeFlags &flags)
 {
 	int i;
 
@@ -61,8 +61,8 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 		if(IsSameCrime(m_aCrimes[i], type, id)){
 			if(m_aCrimes[i].m_bReported)
 				return true;
-			if(reported)
-				m_aCrimes[i].m_bReported = reported;
+			if(flags.reported)
+				m_aCrimes[i].m_bReported = flags.reported;
 			return false;
 		}
 
@@ -72,101 +72,10 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 		m_aCrimes[i].m_nId = id;
 		m_aCrimes[i].m_vecPosn = coors;
 		m_aCrimes[i].m_nTime = CTimer::GetTimeInMilliseconds();
-		m_aCrimes[i].m_bReported = reported;
-		m_aCrimes[i].m_bPoliceDoesntCare = policeDoesntCare;
+		m_aCrimes[i].m_bReported = flags.reported;
+		m_aCrimes[i].m_bPoliceDoesntCare = flags.policeDoesntCare;
 	}
 	return false;
-}
-
-static float
-GetCrimeSensitivity(CWanted *wanted)
-{
-	float sensitivity;
-
-	if(CDarkel::FrenzyOnGoing())
-		sensitivity = wanted->m_fCrimeSensitivity*0.3f;
-	else
-		sensitivity = wanted->m_fCrimeSensitivity;
-	return sensitivity;
-}
-
-static float
-GetChaosOfCrime(CWanted *wanted, bool policeDoesntCare)
-{
-	float sensitivity, chaos;
-	int wantedLevelDrop;
-
-	sensitivity = GetCrimeSensitivity(wanted);
-
-	wantedLevelDrop = Min(CCullZones::GetWantedLevelDrop(), 100);
-
-	chaos = (1.0f - wantedLevelDrop/100.0f) * sensitivity;
-	if (policeDoesntCare)
-		chaos *= 0.333f;
-	return chaos;
-}
-
-void
-CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare)
-{
-	float chaos = GetChaosOfCrime(this, policeDoesntCare);
-	switch(type){
-	case CRIME_POSSESSION_GUN:
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		m_nChaos += 5.0f*chaos;
-#endif
-		break;
-	case CRIME_HIT_PED:
-		m_nChaos += 5.0f*chaos;
-		break;
-	case CRIME_HIT_COP:
-		m_nChaos += 45.0f*chaos;
-		break;
-	case CRIME_SHOOT_PED:
-		m_nChaos += 30.0f*chaos;
-		break;
-	case CRIME_SHOOT_COP:
-		m_nChaos += 80.0f*chaos;
-		break;
-	case CRIME_STEAL_CAR:
-		m_nChaos += 15.0f*chaos;
-		break;
-	case CRIME_RUN_REDLIGHT:
-		m_nChaos += 10.0f*chaos;
-		break;
-	case CRIME_RECKLESS_DRIVING:
-		m_nChaos += 5.0f*chaos;
-		break;
-	case CRIME_SPEEDING:
-		m_nChaos += 5.0f*chaos;
-		break;
-	case CRIME_RUNOVER_PED:
-		m_nChaos += 18.0f*chaos;
-		break;
-	case CRIME_RUNOVER_COP:
-		m_nChaos += 80.0f*chaos;
-		break;
-	case CRIME_SHOOT_HELI:
-		m_nChaos += 400.0f*chaos;
-		break;
-	case CRIME_PED_BURNED:
-		m_nChaos += 20.0f*chaos;
-		break;
-	case CRIME_COP_BURNED:
-		m_nChaos += 80.0f*chaos;
-		break;
-	case CRIME_VEHICLE_BURNED:
-		m_nChaos += 20.0f*chaos;
-		break;
-	case CRIME_DESTROYED_CESSNA:
-		m_nChaos += 500.0f*chaos;
-		break;
-	default:
-	//	Error("Undefined crime type, RegisterCrime, Crime.cpp");	// different file for some reason
-		Error("Undefined crime type, RegisterCrime, Wanted.cpp");
-	}
-	DMAudio.ReportCrime(type, coors);
-	UpdateWantedLevel();
 }
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE

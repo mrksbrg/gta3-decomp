@@ -8,15 +8,21 @@
 
 #pragma optimize("", off) // that's what R* did
 
+static bool
+ShouldJumpWithHorn(CAutomobile *car)
+{
+	return car->GetStatus() == STATUS_PLAYER && car->m_vecMoveSpeed.MagnitudeSqr() > sq(0.2f) &&
+		// BUG: game checks [0] four times, instead of all wheels
+		car->m_aSuspensionSpringRatio[0] < 1.0f &&
+		CPad::GetPad(0)->HornJustDown();
+}
+
 void
 CAutomobile::JumpWhenHornSounds(void)
 {
 	if(CVehicle::bCheat3){
 		// Make vehicle jump when horn is sounded
-		if(GetStatus() == STATUS_PLAYER && m_vecMoveSpeed.MagnitudeSqr() > sq(0.2f) &&
-		// BUG: game checks [0] four times, instead of all wheels
-		   m_aSuspensionSpringRatio[0] < 1.0f &&
-		   CPad::GetPad(0)->HornJustDown()){
+		if(ShouldJumpWithHorn(this)){
 
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_JUMP, 1.0f);

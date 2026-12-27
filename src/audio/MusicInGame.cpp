@@ -23,17 +23,14 @@
 extern int32 gNumRetunePresses;
 extern int32 gRetuneCounter;
 
-void
-cMusicManager::ServiceGameMode()
+static void
+UpdateWhetherPlayerIsInCar(cMusicManager *manager, int8 &nFramesSinceCutsceneEnded)
 {
-	bool8 bRadioOff = FALSE;
-	static int8 nFramesSinceCutsceneEnded = -1;
-
-	m_bPreviousPlayerInCar = m_bPlayerInCar;
-	m_bPlayerInCar = PlayerInCar();
-	m_nPlayingTrack = m_nNextTrack;
-	if (m_bPlayerInCar) {
-		if (CanUseRadio(this)) {
+	manager->m_bPreviousPlayerInCar = manager->m_bPlayerInCar;
+	manager->m_bPlayerInCar = manager->PlayerInCar();
+	manager->m_nPlayingTrack = manager->m_nNextTrack;
+	if (manager->m_bPlayerInCar) {
+		if (CanUseRadio(manager)) {
 
 				ChangeStationOnRequest();
 		}
@@ -42,7 +39,16 @@ cMusicManager::ServiceGameMode()
 	}
 
 	if (AudioManager.m_bWasPaused)
-		m_bPreviousPlayerInCar = FALSE;
+		manager->m_bPreviousPlayerInCar = FALSE;
+}
+
+void
+cMusicManager::ServiceGameMode()
+{
+	bool8 bRadioOff = FALSE;
+	static int8 nFramesSinceCutsceneEnded = -1;
+
+	UpdateWhetherPlayerIsInCar(this, nFramesSinceCutsceneEnded);
 	if (!m_bPlayerInCar) {
 		RememberRadioOfCar(this);
 		ServiceAmbience();

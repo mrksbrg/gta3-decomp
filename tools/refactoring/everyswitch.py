@@ -147,6 +147,11 @@ def new_errors(now, before):
     return [(n, e) for n, e in now if e not in known]
 
 
+def parent(rel, there, rows):
+    """The file to compare a new one with: the closest one it was split off from that the older version has, or else the first"""
+    return splits.nearest(rel, there, rows=rows) or splits.root(rel, rows=rows)
+
+
 def check(tip, start, jobs, say=print):
     """[(flag, file, compiled before?, [(line, error)])]"""
     t0 = time.time()
@@ -156,7 +161,7 @@ def check(tip, start, jobs, say=print):
     shutil.rmtree(WORK, ignore_errors=True)
     base, new = Tree(start), Tree(tip)
     rows = splits.load(tip)
-    source = {f: splits.root(f, tip, rows) for f in new.text}
+    source = {f: parent(f, base.text, rows) for f in new.text}
     files = [f for f in new.text if f.endswith(".cpp") and cc.compiles(f) and new.text[f] != base.text.get(f)]
     from_ = {f: f if f in base.text else source[f] for f in files}
     names = sorted(set().union(*[n for t in (base, new) for f, n in t.names.items() if f.endswith(".cpp")]) - {"GTA_VERSION"})

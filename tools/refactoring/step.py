@@ -66,8 +66,10 @@ import gate  # noqa: E402
 import callcheck  # noqa: E402
 import callorder  # noqa: E402
 import dead  # noqa: E402
+import everybranch  # noqa: E402
 import drawn  # noqa: E402
 import everyswitch  # noqa: E402
+import fromwindows  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import leftout  # noqa: E402
@@ -160,6 +162,8 @@ def splits_untested(files):
     for f in files:
         if f.endswith(".h") and guard.git("cat-file", "-e", "HEAD:" + f) is None:
             return "%s is a new header" % f
+    if splits.DECLARED:
+        return "%s is declared by a new line" % splits.DECLARED[0]
     scores = ready.file_scores(ready.measure())
     for f in files:
         if f.endswith((".cpp", ".c")) and guard.git("cat-file", "-e", "HEAD:" + f) is not None:
@@ -241,9 +245,11 @@ def main():
             say("dead", "FAIL: %s" % e)
             return 1
         say("dead", "ok, only never-compiled lines of %s, approved %s" % (block.function, block.approved))
-    left = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
-    if left:
-        say("played", "FAIL: %s %s. Only a compiler that has this code can prove the step; then its commit says \"%s\" (unplayed.py)" % (", ".join(left[:3]), unplayed.SAID, unplayed.TRAILER))
+    not_built = unplayed.of(files) if a.recipe not in ("S", dead.RECIPE) else []
+    not_same = everybranch.check(files, recipe=a.recipe)[0] if not_built and may_be_unproven else not_built
+    if not_same:
+        say("played", "FAIL: %s %s. Prove it with a compiler that has this code; then the commit says \"%s\" (unplayed.py). Or make a step that everybranch.py finds the same in every branch" % (", ".join(not_built[:3]), unplayed.SAID, unplayed.TRAILER))
+        print("\n".join("  " + x for x in not_same[:6]))
         return 1
 
     found, together = [], ""  # the second: what shared.py says of a helper that is shared
@@ -404,6 +410,18 @@ def main():
             print("  READ IT YOURSELF: %s did not compile with %s before either, but line %d has another error now: %s" % (
                 (os.path.basename(f), everyswitch.describe(flag)) + errors[0]))
 
+    if not machine.WINDOWS and not block:
+        only_same, never, look = fromwindows.refused(files, recipe=a.recipe)
+        print("".join("  READ IT YOURSELF: %s\n" % x for x in look[:5]), end="")
+        if never or only_same and not a.identical:
+            say("windows", "FAIL: a round on Windows would refuse this step (fromwindows.py)")
+            print("\n".join("  " + x for x in (never + only_same)[:8]))
+            if not never:
+                print("  only if you are sure that the compiled code stays the same: --identical. If it doesn't, the round undoes the step")
+            return 1
+        if only_same:
+            say("windows", "WARNING: this step rests on identical code alone, a round undoes it otherwise: %s" % "; ".join(only_same[:3]))
+
     evidence, proven, back, same_code = shared.EVIDENCE + together if together else "", False, "", False
     needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
     if unready and a.recipe in REPLAYED:
@@ -493,7 +511,8 @@ def main():
     if may_be_unproven and not machine.WINDOWS and (untested or unready and not by_lines()):
         loose = True  # the compiled code may be the same, but only a Windows computer sees that
     read = []
-    if not same_code and not block and machine.WINDOWS:
+    # a split has the same code without optimisation only: in the smaller file the played build may order its calls otherwise
+    if (not same_code or a.recipe == "S") and not block and machine.WINDOWS:
         swapped, read = callorder.problems(files)
         say("calls", "FAIL: the played build calls them in another order than before" if swapped else
             "ok, no order of two calls in one expression is seen to change" + ("; %d to read" % len(read) if read else ""))
@@ -502,9 +521,11 @@ def main():
             print("C++ leaves this order to the compiler: revert, or try the step another way")
             return 1
 
+    if not_built:  # this compiler sees nothing of it, so equal machine code says nothing
+        loose, evidence, same_code, proven = True, "", False, False
     if loose:
         away = leftout.of(files) if identical.PENDING in evidence else []
-        if away:
+        if away and everybranch.check(files, recipe=a.recipe)[0]:
             say("left out", "WARNING: only if a Windows computer finds the same machine code may this step stay, also with the #ifs the other way. "
                             "If it doesn't, the round undoes it: %s" % "; ".join(away[:3]))
         no, why, unclear = unproven.judge(files, recipe=a.recipe, later=bool(away))

@@ -23,6 +23,7 @@
 #include "Wanted.h"
 #include "PlayerPed.h"
 #include "CarUpdateHelpers.h"
+#include "CarUpdateParts.h"
 
 // defined in Automobile.cpp
 extern bool bAllCarCheat;
@@ -83,15 +84,7 @@ CAutomobile::ProcessControl(void)
 	// Improve grip of vehicles in certain cases
 	bool strongGrip1 = false;
 	bool strongGrip2 = false;
-	if(IsAttackingWantedPlayer(this)){
-
-		strongGrip1 = true;
-		if(FindPlayerSpeed().Magnitude() > 0.4f &&
-			m_vecMoveSpeed.Magnitude() < 0.3f)
-			strongGrip2 = true;
-		else if((GetPosition() - FindPlayerCoors()).Magnitude() > 50.0f)
-			strongGrip2 = true;
-	}
+	FindGripForChase(this, strongGrip1, strongGrip2);
 
 	if(bIsBus)
 		ProcessAutoBusDoors();
@@ -104,23 +97,7 @@ CAutomobile::ProcessControl(void)
 	}
 
 	// Process driver
-	if(pDriver){
-		if(!bDriverLastFrame && m_bombType == CARBOMB_ONIGNITIONACTIVE){
-			// If someone enters the car and there is a bomb, detonate
-			m_nBombTimer = 1000;
-			m_pBlowUpEntity = m_pBombRigger;
-			if(m_pBlowUpEntity)
-				m_pBlowUpEntity->RegisterReference((CEntity**)&m_pBlowUpEntity);
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_BOMB_TICK, 1.0f);
-		}
-		bDriverLastFrame = true;
-
-		if(IsUpsideDown() && CanPedEnterCar()){
-			if(ShouldDriverLeaveUpsideDownCar(this))
-				pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, this);
-		}
-	}else
-		bDriverLastFrame = false;
+	ProcessDriver(this);
 
 	// Process passengers
 	if(HasPassengersUpsideDown(this)){
@@ -133,17 +110,7 @@ CAutomobile::ProcessControl(void)
 	CRubbish::StirUp(this);
 
 	// blend in clump
-	int clumpAlpha = CVisibilityPlugins::GetClumpAlpha((RpClump*)m_rwObject);
-	if(bFadeOut){
-		clumpAlpha -= 8;
-		if(clumpAlpha < 0)
-			clumpAlpha = 0;
-	}else if(clumpAlpha < 255){
-		clumpAlpha += 16;
-		if(clumpAlpha > 255)
-			clumpAlpha = 255;
-	}
-	CVisibilityPlugins::SetClumpAlpha((RpClump*)m_rwObject, clumpAlpha);
+	BlendClump(this);
 
 	AutoPilot.m_bSlowedDownBecauseOfCars = false;
 	AutoPilot.m_bSlowedDownBecauseOfPeds = false;
@@ -255,16 +222,7 @@ CAutomobile::ProcessControl(void)
 
 		for(i = 0; i < 4; i++){
 			// Set spring under certain circumstances
-			if(Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING)
-				m_aSuspensionSpringRatio[i] = 1.0f;
-			else if(Damage.GetWheelStatus(i) == WHEEL_STATUS_BURST){
-				// wheel more bumpy the faster we are
-				if(CGeneral::GetRandomNumberInRange(0, (uint16)(40*fwdSpeed) + 98) < 100){
-					m_aSuspensionSpringRatio[i] += 0.3f*(m_aSuspensionLineLength[i]-m_aSuspensionSpringLength[i])/m_aSuspensionSpringLength[i];
-					if(m_aSuspensionSpringRatio[i] > 1.0f)
-						m_aSuspensionSpringRatio[i] = 1.0f;
-				}
-			}
+			SetSpringOfDamagedWheel(this, i, fwdSpeed);
 
 			// get points and directions if spring is compressed
 			FindSpringDirection(this, colModel, i, { springDirections, contactPoints });
@@ -326,26 +284,9 @@ CAutomobile::ProcessControl(void)
 			traction *= 4.0f;
 
 		if(FindPlayerVehicle() && FindPlayerVehicle() == this){
-			if(CPad::GetPad(0)->CarGunJustDown()){
-				if(m_bombType == CARBOMB_TIMED){
-					m_bombType = CARBOMB_TIMEDACTIVE;
-					m_nBombTimer = 7000;
-					m_pBlowUpEntity = FindPlayerPed();
-					CGarages::TriggerMessage("GA_12", -1, 3000, -1);
-					DMAudio.PlayOneShot(m_audioEntityId, SOUND_BOMB_TIMED_ACTIVATED, 1.0f);
-				}else if(m_bombType == CARBOMB_ONIGNITION){
-					m_bombType = CARBOMB_ONIGNITIONACTIVE;
-					CGarages::TriggerMessage("GA_12", -1, 3000, -1);
-					DMAudio.PlayOneShot(m_audioEntityId, SOUND_BOMB_ONIGNITION_ACTIVATED, 1.0f);
-				}
-			}
+			ActivateBombOfPlayer(this);
 		}else if(strongGrip1 || CVehicle::bCheat3){
-			traction *= 1.2f;
-			acceleration *= 1.4f;
-			if(strongGrip2 || CVehicle::bCheat3){
-				traction *= 1.3f;
-				acceleration *= 1.4f;
-			}
+			ImproveGrip(strongGrip2, traction, acceleration);
 		}
 
 		static float fThrust;
@@ -441,10 +382,7 @@ CAutomobile::ProcessControl(void)
 #endif
 
 			if(m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f){
-				if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier))
-					fThrust = acceleration;
-				else
-					fThrust = 0.0f;
+				fThrust = FindRearWheelThrust(this, acceleration);
 
 				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_LEFT, traction);
 				WheelState[CARWHEEL_REAR_LEFT] = m_aWheelState[CARWHEEL_REAR_LEFT];
@@ -472,10 +410,7 @@ CAutomobile::ProcessControl(void)
 			}
 
 			if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
-				if(mod_HandlingManager.HasRearWheelDrive(pHandling->nIdentifier))
-					fThrust = acceleration;
-				else
-					fThrust = 0.0f;
+				fThrust = FindRearWheelThrust(this, acceleration);
 
 				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_RIGHT, traction);
 				WheelState[CARWHEEL_REAR_RIGHT] = m_aWheelState[CARWHEEL_REAR_RIGHT];
@@ -518,31 +453,7 @@ CAutomobile::ProcessControl(void)
 
 		// Process horn
 
-		if(GetStatus() != STATUS_PLAYER){
-			ReduceHornCounter();
-		}else{
-			if(GetModelIndex() == MI_MRWHOOP){
-				if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory] &&
-				   !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE]){
-					m_bSirenOrAlarm = !m_bSirenOrAlarm;
-					printf("m_bSirenOrAlarm toggled to %d\n", m_bSirenOrAlarm);
-				}
-			}else if(UsesSiren(GetModelIndex())){
-				if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory]){
-					SetHornTimer(this);
-				}else if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
-				         !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+1) % CPad::HORNHISTORY_SIZE]){
-					m_nCarHornTimer = 0;
-					m_bSirenOrAlarm = !m_bSirenOrAlarm;
-				}else
-					m_nCarHornTimer = 0;
-			}else if(GetModelIndex() != MI_YARDIE && !CVehicle::bCheat3){
-				if(Pads[0].GetHorn())
-					m_nCarHornTimer = 1;
-				else
-					m_nCarHornTimer = 0;
-			}
-		}
+		ProcessHorn(this);
 
 		// Flying
 
@@ -565,12 +476,7 @@ CAutomobile::ProcessControl(void)
 			else
 #endif
 			{
-				if (CPad::GetPad(0)->GetCircleJustDown())
-					m_aWheelSpeed[0] = Max(m_aWheelSpeed[0] - 0.03f, 0.0f);
-				if (m_aWheelSpeed[0] < 0.22f)
-					m_aWheelSpeed[0] += 0.0001f;
-				if (m_aWheelSpeed[0] > 0.15f)
-					FlyingControl(FLIGHT_MODEL_HELI);
+				SpinRotorAndFly(this);
 			}
 		}
 	}
@@ -586,13 +492,7 @@ CAutomobile::ProcessControl(void)
 	MoveToEngine(this, damagePos);
 
 	// move fire forward if in first person
-	if(this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
-		if(m_fHealth < 250.0f && GetStatus() != STATUS_WRECKED){
-			if(GetModelIndex() == MI_FIRETRUCK)
-				damagePos += CVector(0.0f, 3.0f, -0.2f);
-			else
-				damagePos += CVector(0.0f, 1.2f, -0.8f);
-		}
+	MoveFireForwardInFirstPerson(this, damagePos);
 
 	damagePos = GetMatrix()*damagePos;
 	damagePos.z += 0.15f;
@@ -635,17 +535,7 @@ CAutomobile::ProcessControl(void)
 	for(i = 0; i < 4; i++){
 		ShakeBySuspension(this, i, suspShake);
 
-		uint8 surf = m_aWheelColPoints[i].surfaceB;
-		if(surf == SURFACE_GRAVEL || surf == SURFACE_WATER || surf == SURFACE_HEDGE){
-			if(surfShake < 0.2f)
-				surfShake = 0.3f;
-		}else if(surf == SURFACE_MUD_DRY || surf == SURFACE_SAND){
-			if(surfShake < 0.1f)
-				surfShake = 0.2f;
-		}else if(surf == SURFACE_GRASS){
-			if(surfShake < 0.05f)
-				surfShake = 0.1f;
-		}
+		ShakeBySurface(this, i, surfShake);
 
 		m_aSuspensionSpringRatioPrev[i] = m_aSuspensionSpringRatio[i];
 		m_aSuspensionSpringRatio[i] = 1.0f;
@@ -664,49 +554,10 @@ CAutomobile::ProcessControl(void)
 	// Turn around at the edge of the world
 	// TODO: make the numbers defines
 
-	float heading;
-	if(GetPosition().x > 1900.0f){
-		if(m_vecMoveSpeed.x > 0.0f)
-			m_vecMoveSpeed.x *= -1.0f;
-		heading = GetForward().Heading();
-		if(heading > 0.0f)	// going west
-			SetHeading(-heading);
-	}else if(GetPosition().x < -1900.0f){
-		if(m_vecMoveSpeed.x < 0.0f)
-			m_vecMoveSpeed.x *= -1.0f;
-		heading = GetForward().Heading();
-		if(heading < 0.0f)	// going east
-			SetHeading(-heading);
-	}
-	if(GetPosition().y > 1900.0f){
-		if(m_vecMoveSpeed.y > 0.0f)
-			m_vecMoveSpeed.y *= -1.0f;
-		heading = GetForward().Heading();
-		if(heading < HALFPI && heading > 0.0f)
-			SetHeading(PI-heading);
-		else if(heading > -HALFPI && heading < 0.0f)
-			SetHeading(-PI-heading);
-	}else if(GetPosition().y < -1900.0f){
-		if(m_vecMoveSpeed.y < 0.0f)
-			m_vecMoveSpeed.y *= -1.0f;
-		heading = GetForward().Heading();
-		if(heading > HALFPI)
-			SetHeading(PI-heading);
-		else if(heading < -HALFPI)
-			SetHeading(-PI-heading);
-	}
+	TurnAroundAtEdgeX(this);
+	TurnAroundAtEdgeY(this);
 
-	if(bInfiniteMass){
-		m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-		m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-		m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-	}else if(IsRollingFreely(this, skipPhysics, brake)){
-		if(IsNearlyStationary(this)){
-			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			m_vecTurnSpeed.z = 0.0f;
-		}
-	}
+	StopIfFixedOrStationary(this, skipPhysics, brake);
 }
 
 #pragma optimize("", on)
