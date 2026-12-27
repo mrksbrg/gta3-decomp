@@ -431,15 +431,23 @@ ReadBufferCounts(ALuint *sources, ALint *totalBuffers, ALint *buffersProcessed)
 	} while (buffersProcessed[0] != buffersProcessed[1]);
 }
 
+static bool
+IsReadyToUpdate(CStream *stream)
+{
+	if ( !stream->IsOpened() )
+		return false;
+	
+	if ( !stream->HasSource() )
+		return false;
+	
+	if ( stream->m_bReset )
+		return false;
+	return true;
+}
+
 void CStream::Update()
 {
-	if ( !IsOpened() )
-		return;
-	
-	if ( !HasSource() )
-		return;
-	
-	if ( m_bReset )
+	if ( !IsReadyToUpdate(this) )
 		return;
 	
 	if ( !m_bPaused )
