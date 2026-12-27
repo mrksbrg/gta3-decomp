@@ -154,6 +154,17 @@ CheckForOldSettingsFile(int32 file, bool &skipVehicleFireWeapon)
 }
 #endif
 
+#ifdef BIND_VEHICLE_FIREWEAPON
+static void
+SetDefaultVehicleFireWeapon(CControllerConfigManager *self)
+{
+	self->SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsPADINS, KEYBOARD);
+	self->SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsLCTRL, OPTIONAL_EXTRA);
+	if (self->m_bMouseAssociated)
+		self->SetMouseButtonAssociatedWithAction(VEHICLE_FIREWEAPON, 1);
+}
+#endif
+
 void CControllerConfigManager::LoadSettings(int32 file)
 {
 	bool bValid = true;
@@ -185,10 +196,7 @@ void CControllerConfigManager::LoadSettings(int32 file)
 #ifdef BIND_VEHICLE_FIREWEAPON
 		// Set the default settings of VEHICLE_FIREWEAPON
 		if (skipVehicleFireWeapon) {
-			SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsPADINS, KEYBOARD);
-			SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsLCTRL, OPTIONAL_EXTRA);
-			if (m_bMouseAssociated)
-				SetMouseButtonAssociatedWithAction(VEHICLE_FIREWEAPON, 1);
+			SetDefaultVehicleFireWeapon(this);
 		}
 #endif
 
