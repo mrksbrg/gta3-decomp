@@ -84,3 +84,5 @@ src/control/SceneEditPlayHelpers.h,src/control/SceneEditPlay.cpp,ce5bd7dc83
 src/control/Script6Long.cpp,src/control/Script6.cpp,5f13e2fa34
 src/save/GenericGameStorageHelpers.cpp,src/save/GenericGameStorage.cpp,c5f9eb28ce
 src/save/GenericGameStorageHelpers.h,src/save/GenericGameStorage.cpp,c5f9eb28ce
+src/audio/MusicInGameHelpers.cpp,src/audio/MusicInGame.cpp,54408d4617
+src/audio/MusicInGameHelpers.h,src/audio/MusicInGame.cpp,54408d4617
