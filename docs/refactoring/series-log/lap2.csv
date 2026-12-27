@@ -728,4 +728,4 @@ lap2-726,src/core/StreamingDelete.cpp,smell smell the same loops over sectors st
 lap2-727,src/renderer/Coronas.cpp,"smell smell one function switches, draws and places every light",2026-12-27 03:03,3a765e59d9,6.3,7,2026-12-27 03:08,38c61e0627,7.64,kept
 lap2-728,src/weapons/Explosion.cpp,"smell one function tests every explosion against type, map and height",2026-12-27 03:09,46a682253c,9.6,3,2026-12-27 03:11,ce3b344055,10.0,kept
 lap2-729,src/core/Pad.cpp,smell CPad::StartShake_Distance takes five arguments,2026-12-27 03:12,2e75e6677a,9.68,0,2026-12-27 03:12,1ee1abfaaf,9.68,undone
-lap2-730,src/core/CameraProcess.cpp,smell CCamera::Process does everything about the camera in one function of over 300 lines,2026-12-27 03:16,5fc31728fb,5.56,,,,,open
+lap2-730,src/core/CameraProcess.cpp,smell CCamera::Process does everything about the camera in one function of over 300 lines,2026-12-27 03:16,5fc31728fb,5.56,11,2026-12-27 03:28,8503c9634e,5.74,kept
