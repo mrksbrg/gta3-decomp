@@ -419,6 +419,19 @@ int8 CRunningScript::Set6RepeatedPhoneMessages()
 	return 0;
 }
 
+int8 CRunningScript::Set6PhoneMessages()
+{
+	CollectParameters(&m_nIp, 1);
+	wchar* text1 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	wchar* text2 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	wchar* text3 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	wchar* text4 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	wchar* text5 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	wchar* text6 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
+	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], text1, text2, text3, text4, text5, text6);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -458,17 +471,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 	case COMMAND_SET_6_REPEATED_PHONE_MESSAGES:
 		return Set6RepeatedPhoneMessages();
 	case COMMAND_SET_6_PHONE_MESSAGES:
-	{
-		CollectParameters(&m_nIp, 1);
-		wchar* text1 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		wchar* text2 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		wchar* text3 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		wchar* text4 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		wchar* text5 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		wchar* text6 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-		gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], text1, text2, text3, text4, text5, text6);
-		return 0;
-	}
+		return Set6PhoneMessages();
 	case COMMAND_IS_POINT_OBSCURED_BY_A_MISSION_ENTITY:
 		return IsPointObscuredByAMissionEntity();
 	case COMMAND_LOAD_ALL_MODELS_NOW:
