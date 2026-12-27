@@ -481,71 +481,77 @@ ExplodeAirtrain(CPlane *plane)
 	}
 }
 
-void
-CPlane::ProcessControl(void)
+static void
+ExplodeCesna(CPlane *plane)
 {
 	int i;
 	CVector pos;
 
+	int frm = CTimer::GetFrameCounter() - plane->m_nFrameWhenHit;
+	if(frm == 20){
+		static int nFrameGen;
+		CRGBA colors[8];
+
+		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
+
+		colors[0] = CRGBA(0, 0, 0, 255);
+		colors[1] = CRGBA(224, 230, 238, 255);
+		colors[2] = CRGBA(224, 230, 238, 255);
+		colors[3] = CRGBA(0, 0, 0, 255);
+		colors[4] = CRGBA(252, 66, 66, 255);
+		colors[5] = CRGBA(0, 0, 0, 255);
+		colors[6] = CRGBA(0, 0, 0, 255);
+		colors[7] = CRGBA(252, 66, 66, 255);
+
+		CVector dir;
+		for(i = 0; i < 40; i++){
+			dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+			dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+			dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
+			int rotSpeed = CGeneral::GetRandomNumberInRange(30.0f, 20.0f);
+			if(CGeneral::GetRandomNumber() & 1)
+				rotSpeed = -rotSpeed;
+			int f = ++nFrameGen & 3;
+			CParticle::AddParticle(PARTICLE_HELI_DEBRIS, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), dir,
+				nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
+				colors[nFrameGen&7], rotSpeed, 0, f, 0);
+		}
+	}
+	if(IsExplosionFrame(frm, 60)){
+		if(frm & 1){
+			pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+			pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+			pos.y = (frm - 40)*0.3f;
+			pos = plane->GetMatrix() * pos;
+		}else{
+			pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+			pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+			pos.y = (40 - frm)*0.3f;
+			pos = plane->GetMatrix() * pos;
+		}
+		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
+	}
+	if(frm == 30)
+		plane->bRenderScorched = true;
+	if(frm == 62){
+		TheCamera.SetFadeColour(200, 200, 200);
+		TheCamera.Fade(0.0f, FADE_OUT);
+		TheCamera.ProcessFade();
+		TheCamera.Fade(1.0f, FADE_IN);
+		DestroyCesna(plane);
+	}
+}
+
+void
+CPlane::ProcessControl(void)
+{
 	// Explosion
 	if(m_bHasBeenHit){
 		// BUG: since this is all based on frames, you can skip the explosion processing when you go into the menu
 		if(GetModelIndex() == MI_AIRTRAIN){
 			ExplodeAirtrain(this);
 		}else{
-			int frm = CTimer::GetFrameCounter() - m_nFrameWhenHit;
-			if(frm == 20){
-				static int nFrameGen;
-				CRGBA colors[8];
-
-				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
-
-				colors[0] = CRGBA(0, 0, 0, 255);
-				colors[1] = CRGBA(224, 230, 238, 255);
-				colors[2] = CRGBA(224, 230, 238, 255);
-				colors[3] = CRGBA(0, 0, 0, 255);
-				colors[4] = CRGBA(252, 66, 66, 255);
-				colors[5] = CRGBA(0, 0, 0, 255);
-				colors[6] = CRGBA(0, 0, 0, 255);
-				colors[7] = CRGBA(252, 66, 66, 255);
-
-				CVector dir;
-				for(i = 0; i < 40; i++){
-					dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
-					dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
-					dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
-					int rotSpeed = CGeneral::GetRandomNumberInRange(30.0f, 20.0f);
-					if(CGeneral::GetRandomNumber() & 1)
-						rotSpeed = -rotSpeed;
-					int f = ++nFrameGen & 3;
-					CParticle::AddParticle(PARTICLE_HELI_DEBRIS, GetMatrix() * CVector(0.0f, 0.0f, 0.0f), dir,
-						nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
-						colors[nFrameGen&7], rotSpeed, 0, f, 0);
-				}
-			}
-			if(IsExplosionFrame(frm, 60)){
-				if(frm & 1){
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.y = (frm - 40)*0.3f;
-					pos = GetMatrix() * pos;
-				}else{
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.y = (40 - frm)*0.3f;
-					pos = GetMatrix() * pos;
-				}
-				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
-			}
-			if(frm == 30)
-				bRenderScorched = true;
-			if(frm == 62){
-				TheCamera.SetFadeColour(200, 200, 200);
-				TheCamera.Fade(0.0f, FADE_OUT);
-				TheCamera.ProcessFade();
-				TheCamera.Fade(1.0f, FADE_IN);
-				DestroyCesna(this);
-			}
+			ExplodeCesna(this);
 		}
 	}
 
