@@ -741,6 +741,35 @@ CPickups::AddToCollectedPickupsArray(int32 index)
 		CollectedPickUpIndex = 0;
 }
 
+#ifdef CAMERA_PICKUP
+static void
+UpdatePickupCamera()
+{
+	float dist = Distance2D(CPickups::StaticCamCoors, FindPlayerCoors());
+	float mult;
+	if ( dist < 10.0f )
+		mult = 1.0f - (dist / 10.0f );
+	else
+		mult = 0.0f;
+
+	CVector pos = CPickups::StaticCamCoors;
+	pos.z += (CPickups::pPlayerVehicle->GetColModel()->boundingBox.GetSize().z + 2.0f) * mult;
+
+	if ( (CTimer::GetTimeInMilliseconds() - CPickups::StaticCamStartTime) > 750 )
+	{
+		TheCamera.SetCamPositionForFixedMode(pos, CVector(0.0f, 0.0f, 0.0f));
+		TheCamera.TakeControl(FindPlayerVehicle(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_SCRIPT);
+	}
+
+	if ( FindPlayerVehicle() != CPickups::pPlayerVehicle || Distance(CPickups::StaticCamCoors, FindPlayerCoors()) > 40.0f
+		|| ((CTimer::GetTimeInMilliseconds() - CPickups::StaticCamStartTime) > 60000) )
+	{
+		TheCamera.RestoreWithJumpCut();
+		CPickups::bPickUpcamActivated = false;
+	}
+}
+#endif
+
 void
 CPickups::Update()
 {
@@ -751,28 +780,7 @@ CPickups::Update()
 #ifdef CAMERA_PICKUP
 	if ( bPickUpcamActivated ) // taken from PS2
 	{
-		float dist = Distance2D(StaticCamCoors, FindPlayerCoors());
-		float mult;
-		if ( dist < 10.0f )
-			mult = 1.0f - (dist / 10.0f );
-		else
-			mult = 0.0f;
-
-		CVector pos = StaticCamCoors;
-		pos.z += (pPlayerVehicle->GetColModel()->boundingBox.GetSize().z + 2.0f) * mult;
-
-		if ( (CTimer::GetTimeInMilliseconds() - StaticCamStartTime) > 750 )
-		{
-			TheCamera.SetCamPositionForFixedMode(pos, CVector(0.0f, 0.0f, 0.0f));
-			TheCamera.TakeControl(FindPlayerVehicle(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_SCRIPT);
-		}
-
-		if ( FindPlayerVehicle() != pPlayerVehicle || Distance(StaticCamCoors, FindPlayerCoors()) > 40.0f
-			|| ((CTimer::GetTimeInMilliseconds() - StaticCamStartTime) > 60000) )
-		{
-			TheCamera.RestoreWithJumpCut();
-			bPickUpcamActivated = false;
-		}
+		UpdatePickupCamera();
 	}
 #endif
 #define PICKUPS_FRAME_SPAN (6)
