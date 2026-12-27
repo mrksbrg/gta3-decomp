@@ -566,6 +566,18 @@ FindFarthestCop(CWanted *wanted, int numCops, CCopPed *&copFarthestToTarget, flo
 	}
 }
 
+static void
+EnterOrLeaveDisabledZone(CCopPed *cop)
+{
+	if (CCullZones::NoPolice() && cop->m_bIsInPursuit && !cop->m_bIsDisabledCop) {
+		if (cop->bHitSomethingLastFrame) {
+			EnterDisabledZone(cop);
+		}
+	} else if (cop->m_bZoneDisabled && !CCullZones::NoPolice()) {
+		LeaveDisabledZone(cop);
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -579,13 +591,7 @@ CCopPed::CopAI(void)
 
 		return;
 	}
-	if (CCullZones::NoPolice() && m_bIsInPursuit && !m_bIsDisabledCop) {
-		if (bHitSomethingLastFrame) {
-			EnterDisabledZone(this);
-		}
-	} else if (m_bZoneDisabled && !CCullZones::NoPolice()) {
-		LeaveDisabledZone(this);
-	}
+	EnterOrLeaveDisabledZone(this);
 	if (wantedLevel > 0) {
 		if (!m_bIsDisabledCop) {
 			if (!m_bIsInPursuit || wanted->m_CurrentCops > wanted->m_MaxCops) {
