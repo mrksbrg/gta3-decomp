@@ -36,6 +36,13 @@ SkipToNextSurface(char *&line)
 	}
 }
 
+static void
+SkipField(char *&line)
+{
+	while(!(*line == ' ' || *line == '\t' || *line == ',' || *line == '\n'))
+		line++;
+}
+
 void
 CSurfaceTable::Initialise(Const char *filename)
 {
@@ -61,8 +68,7 @@ CSurfaceTable::Initialise(Const char *filename)
 			// skip white space
 			ReadLimit(adhesiveLimit, line);
 			// skip what we just read
-			while(!(*line == ' ' || *line == '\t' || *line == ',' || *line == '\n'))
-				line++;
+			SkipField(line);
 
 			ms_aAdhesiveLimitTable[lineno][fieldno] = adhesiveLimit;
 			ms_aAdhesiveLimitTable[fieldno][lineno] = adhesiveLimit;
