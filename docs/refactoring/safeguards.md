@@ -1,25 +1,25 @@
 # The safeguards: what each one stops, and which could be relaxed
 
 Status: a proposal, 2026-12-27. Numbers marked (m) are measured, (j) are judged by reading.
-They come from the commits, the results files and the fault tests, which are at 95% of their list; the shares will move a little.
+They come from the commits, the results files and the fault tests, which are finished. Where nothing else is said, the numbers on faults are those of the main list of 86 files; ten more files were tested before it.
 "Points" are Code Health points of single files, added up. The base is the tree of round 39.
 
-**Decided on 27 December 2026:** A to D are allowed for one round, 41, and for lane mac only (`trial.py`). E stays as it is. What came of it will stand here.
+**Decided on 27 December 2026:** A to D were allowed for one round, 41, and for lane mac only (`trial.py`). E stayed as it is. Section 4 says what came of it. Since then the usual rules hold again.
 
 ## Where the campaign stands
 
 - 924 files have a score, 529 of them are below 10. They miss 637 points together (m). 333 of the 529 are at 9.0 or above, 14 below 5.
-- 14,229 planted faults ran in at least one test game, and the games noticed 50% of them (m). Of 85 files with at least five such faults, 52 reach half, 33 don't.
-- The faults were planted in the original code, in the files that the campaign began with. Many small files and helpers have none, so a low share means "look closer", and no share means "not known".
+- 14,906 planted faults of the main list ran in at least one test game, and the games noticed 7,406, 50% of them (m). With the ten files tested before: 13,210 of 23,572, 56%. Of all 96 files, 62 reach half, 34 don't (`file-scores.md`).
+- The faults were planted in the original code. 136 of its 232 .cpp files were on no list. Many small files and helpers have none, so a low share means "look closer", and no share means "not known".
 
 | Faults on | Ran | Noticed |
 |---|---|---|
-| all lines | 14,229 | 50% |
-| a line with `return` | 434 | 53% |
-| the line before a `return`, or on it | 916 | 54% |
-| a call | 4,747 | 45% |
-| an `if` or `while` | 4,336 | 49% |
-| a line that draws a random number | 201 | 60% |
+| all lines | 14,906 | 50% |
+| a line with `return` | 443 | 53% |
+| the line before a `return`, or on it | 936 | 54% |
+| a call | 4,996 | 44% |
+| an `if` or `while` | 4,526 | 49% |
+| a line that draws a random number | 204 | 60% |
 
 So the games alone are no proof for any kind of line: about every second mistake would pass them.
 
@@ -111,4 +111,50 @@ As a second look, yes; as the rule, no. Only 85 files have a usable share, and m
 4. **E**: leave it.
 
 A to D add up to a small part of the 637 missing points. Most of the 529 files are held back by what their code is like, not by a rule.
-Which check holds back each single file isn't counted yet; that part follows with the last numbers of the fault tests.
+Section 5 counts it.
+
+## 4. What came of the trial (round 41)
+
+| Rule | Steps tried | Kept | Undone by the lane | Refused by the round | Files | Points gained | Faults found by the tools / by reading / by the games |
+|---|---|---|---|---|---|---|---|
+| A, a moved block with a `return` | 4 | 4 | 0 | 0 | 4 | 0.9 | 0 / 0 / 0 |
+| B, a new declaration in a split | 3 | 3 | 0 | 0 | 6 | 3.2 | 0 / 0 / 0 |
+| B and C together | 2 | 2 | 0 | 0 | 4 | 2.5 | 0 / 0 / 0 |
+| C, left-out code | 51 | 47 | 4 | 0 | 22 | 16.3 | 0 / 0 / not possible |
+| D, series of more than 20 steps | 0 | - | - | - | - | - | - |
+
+- All numbers are measured. 60 steps were tried and 56 kept; they gain 22.9 points. The four undone ones, all in `glfw.cpp`, were undone because of the score, not because of a fault.
+- Four files reached 10: `Particle.cpp`, `CamScene.cpp`, `FileLoader.cpp` and `Script5CollectiveMembers.cpp`.
+- 21 of the kept steps are in `glfw.cpp` (2.36 to 3.09), 8 in `GameTidy.cpp`, 7 in `PadRead.cpp`.
+- Read by eye: all steps of A and B, and more than ten of C. No fault was found.
+- The played build doesn't contain the code of C. The games say nothing about those steps; only the scripts and the reading do.
+- No longer series was tried, so nothing is known about D.
+- One step of C (`ff73b92496`) also moves `return`s, which A excludes in left-out code. The meaning is the same. The rule should say which of the two holds.
+
+**Recommendations (j)**
+
+- **A: keep it allowed.** Four steps are few, but `logic.py` compared each one, and the test with 168 planted slips stands behind it.
+- **B: keep it allowed.** Windows compares the compiled code of every function, so the risk stays low.
+- **C: keep it allowed, with the list of its own.** It gained the most. Somebody has to build it for the other platforms once before that code is trusted.
+- **D: decide nothing yet.** It wasn't tried.
+
+## 5. What holds back each file below 10
+
+`held-back.csv` lists the 547 files of round 41's tree that are below 10, without the test driver. They miss 610 points. It is made from the series logs and the results files; what was tried before
+the logs began, or under another file name before a split, isn't in it. So "nothing on record" doesn't prove that a file is easy.
+
+| On record | Files | Points missing |
+|---|---|---|
+| no series | 302 | 335.8 |
+| steps kept, nothing refused or undone | 115 | 113.7 |
+| some series undone, because they didn't reach their goal | 71 | 91.3 |
+| a step refused, because the code was not the same and no other proof was found | 45 | 48.9 |
+| a step refused in left-out code | 7 | 11.9 |
+| every series undone without a step | 7 | 8.0 |
+
+So for 417 of the 547 files no check is on record as an obstacle: what is missing there is work. A check refused a step in 52 files.
+
+## 6. Steps that are not proven, in files that the games see badly
+
+Nine steps on the not-proven list are in the 34 files of which the games notice less than half of the faults: `0774607f5c`, `d0d1c49f8`, `54dab20ea`, `0c64d1ad5`, `48cce6a0d`, `a7aa2f834`,
+`41025116c`, `76c656950` and `a59b959b8`. Each was read by eye on 27 December, and no fault was found. They stand first in the guide for playing by hand.
