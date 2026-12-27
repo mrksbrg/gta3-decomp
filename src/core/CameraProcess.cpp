@@ -364,6 +364,12 @@ FindCatchUpInter(CCamera *camera, float fractionInter)
 }
 #endif
 
+static bool
+IsLookingAroundInVehicle(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].DirectionWasLooking != LOOKING_FORWARD && camera->pTargetEntity->IsVehicle();
+}
+
 void
 CCamera::Process(void)
 {
@@ -412,7 +418,7 @@ CCamera::Process(void)
 	// Debug stuff
 	ProcessDebugCamera(this);
 
-	if(Cams[ActiveCam].DirectionWasLooking != LOOKING_FORWARD && pTargetEntity->IsVehicle())
+	if(IsLookingAroundInVehicle(this))
 		lookLRBVehicle = true;
 
 	if(m_uiTransitionState != 0 && !lookLRBVehicle){
