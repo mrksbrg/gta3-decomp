@@ -37,6 +37,7 @@ off on the shared branch, whatever the lane had.
 import argparse
 import collections
 import csv
+import functools
 import glob
 import io
 import os
@@ -239,9 +240,32 @@ def undoing(commit, tip):
     return "later steps are in the way in " + " ".join(sorted(set(away))) if away else "git revert"
 
 
+@functools.lru_cache(None)
+def weak_files():
+    """The files of the original in which the games notice less than half of the planted faults that they run (file-scores.md)"""
+    with open(os.path.join(DOCS, "file-scores.md"), encoding="utf-8") as f:
+        return {n for n, ran, seen in re.findall(r"(?m)^\| (src/\S+) \| (\d+) \| (\d+) \|", f.read()) if 2 * int(seen) < int(ran)}
+
+
+@functools.lru_cache(None)
+def is_weak(file):
+    import splits
+    return splits.root(file, rows=parents()) in weak_files()
+
+
+@functools.lru_cache(None)
+def parents():
+    import splits
+    return splits.load()
+
+
+WEAK = 50  # so that these stand before all others: a passed round says least about them
+
+
 def risk(row):
-    """More is worse: lines that nothing ran, a step that only a person has compared, and recipes that change more."""
-    return min(int(row["without_a_run"]), 20) + (15 if row["read_by_eye"] else 0) + (5 if "weak-lines" in row["why"] else 0) + {"A": 10, "M": 10, "C": 3, "D": 3}.get(row["recipe"], 0)
+    """More is worse: files where the games notice few faults come first, then lines that nothing ran, a step that only a person
+    has compared, and recipes that change more."""
+    return (WEAK if any(is_weak(f) for f in row["file"].split()) else 0) + min(int(row["without_a_run"]), 20) + (15 if row["read_by_eye"] else 0) + (5 if "weak-lines" in row["why"] else 0) + {"A": 10, "M": 10, "C": 3, "D": 3}.get(row["recipe"], 0)
 
 
 def reach_of(commit, files, bare, why=""):

@@ -38,6 +38,7 @@ ROUND = 41
 LANE = "mac"
 AFTER = "71c33399e2b1ef25fb82cbd9f25801eb68a40095"  # the last commit of round 40: trial steps come after it
 UNTIL = 1798408800  # 27 December 2026, 23:00 in Central Europe
+LAST = "778db939c3a6c2468747c132260f5bd92d908d61"  # the trial ended here, before that time: nothing later is part of it
 MOST = 100  # steps
 LONG = 60  # steps of a series with a goal score
 RETURN, DECLARATION, LEFT_OUT, SERIES = KINDS = ("return", "declaration", "left-out", "long series")
@@ -61,7 +62,8 @@ def about(commit):
     odd = [k for k in kinds if k not in KINDS]
     why = "there is no such rule: %s" % ", ".join(odd) if odd else "only lane %s takes part" % LANE if lane != LANE else \
         "it was made after the end of the trial" if int(when) > UNTIL else \
-        "it does not come after %s" % AFTER[:10] if guard.git("merge-base", "--is-ancestor", AFTER, commit) is None else ""
+        "it does not come after %s" % AFTER[:10] if guard.git("merge-base", "--is-ancestor", AFTER, commit) is None else \
+        "the trial ended at %s" % LAST[:10] if guard.git("merge-base", "--is-ancestor", commit, LAST) is None else ""
     return tuple(kinds), why
 
 
@@ -86,6 +88,8 @@ def closed(now=None, count=None):
     """Why step.py takes no more of these steps, or "" """
     if machine.LANE != LANE:
         return "the trial is for lane %s only" % LANE
+    if LAST and now is None and count is None:
+        return "the trial ended at %s: the usual rules hold until the owner decides" % LAST[:10]
     if (time.time() if now is None else now) > UNTIL:
         return "the trial is over since %s: the usual rules hold until the owner decides" % time.strftime("%Y-%m-%d %H:%M", time.localtime(UNTIL))
     if count is None and guard.git("merge-base", "--is-ancestor", AFTER, "HEAD") is None:

@@ -59,6 +59,15 @@ class Switch(unittest.TestCase):
         with mock.patch.object(machine, "LANE", "lap2"):
             self.assertIn("lane mac only", trial.closed(trial.UNTIL - 5, 0))
 
+    def test_it_has_ended_at_its_last_step(self):
+        git = lambda *a: "%d\nx\n\nLane: mac\nTrial: return\n" % (trial.UNTIL - 5) if a[0] == "log" else None if a[2] == "c" else ""  # noqa: E731
+        trial.about.cache_clear()
+        with mock.patch.object(guard, "git", git):
+            self.assertIn("ended at", trial.about("c")[1])
+        trial.about.cache_clear()
+        with mock.patch.object(machine, "LANE", "mac"):
+            self.assertIn("ended at", trial.closed())
+
     def test_nothing_is_allowed_unasked(self):
         self.assertFalse(any(trial.allows(k) for k in trial.KINDS))
         with asks("return"):
