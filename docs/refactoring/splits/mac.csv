@@ -309,3 +309,4 @@ src/control/ScriptCreateChar.cpp,src/control/ScriptCommands100Long.cpp,e5c905852
 src/core/CamHeightRoad.cpp,src/core/CamHeightHelpers.cpp,61d0f23c29
 src/core/ControllerButtonsUp.cpp,src/core/ControllerButtons.cpp,e161a5dfa6
 src/core/WantedCrimeQueue.cpp,src/core/WantedCrimes.cpp,05e6a61d83
+src/math/MatrixSetRotationOnly.cpp,src/math/MatrixSetRotation.cpp,34fcd82e28
