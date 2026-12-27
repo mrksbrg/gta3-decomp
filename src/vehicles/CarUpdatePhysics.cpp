@@ -124,6 +124,20 @@ BrakeByHandbrake(CAutomobile *car, float &brake)
 #endif
 }
 
+static void
+CountWheelsOnGround(CAutomobile *car)
+{
+	int i;
+
+	car->m_nWheelsOnGround = 0;
+	car->m_nDriveWheelsOnGroundPrev = car->m_nDriveWheelsOnGround;
+	car->m_nDriveWheelsOnGround = 0;
+
+	for(i = 0; i < 4; i++){
+		UpdateWheelTimer(car, i);
+	}
+}
+
 void
 MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 {
@@ -176,13 +190,7 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 
 	// Count how many wheels are touching the ground
 
-	car->m_nWheelsOnGround = 0;
-	car->m_nDriveWheelsOnGroundPrev = car->m_nDriveWheelsOnGround;
-	car->m_nDriveWheelsOnGround = 0;
-
-	for(i = 0; i < 4; i++){
-		UpdateWheelTimer(car, i);
-	}
+	CountWheelsOnGround(car);
 
 	float traction = FindTraction(car);
 	ImproveGripByCheatOrChase(car, situation, traction, acceleration);
