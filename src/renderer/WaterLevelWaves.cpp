@@ -137,18 +137,25 @@ CWaterLevel::DestroyWavyAtomic()
 	RwFrameDestroy(frame);	
 }
 
+struct CWavyArrays
+{
+	RwTexCoords *wavyTexCoords;
+	RwRGBA *wavyPreLights;
+	RwV3d *wavyVertices;
+};
+
 static void
-UpdateWaves(RwTexCoords *wavyTexCoords, RwRGBA *wavyPreLights, RwV3d *wavyVertices, RwRGBA const &color, float fAngle)
+UpdateWaves(const CWavyArrays &arrays, RwRGBA const &color, float fAngle)
 {
 	for ( int32 i = 0; i < 9; i++ )
 	{
 		for ( int32 j = 0; j < 9; j++ )
 		{
-			wavyTexCoords[9*i+j].u = float(i) / 8 + TEXTURE_ADDV;
-			wavyTexCoords[9*i+j].v = float(j) / 8 + TEXTURE_ADDU;
-			RwRGBAAssign(&wavyPreLights[9*i+j], &color);
+			arrays.wavyTexCoords[9*i+j].u = float(i) / 8 + TEXTURE_ADDV;
+			arrays.wavyTexCoords[9*i+j].v = float(j) / 8 + TEXTURE_ADDU;
+			RwRGBAAssign(&arrays.wavyPreLights[9*i+j], &color);
 
-			wavyVertices[9*i+j].z = ( CWeather::Wind * 0.7f + 0.3f )
+			arrays.wavyVertices[9*i+j].z = ( CWeather::Wind * 0.7f + 0.3f )
 									* ( Sin(float(i + j) * DEGTORAD(45.0f) + fAngle) )
 									+ ( CWeather::Wind * 0.2f * Sin(float(j - i) * PI + (2.0f * fAngle)) );
 		}
@@ -234,7 +241,7 @@ CalculateWaves(RpGeometry *geometry, RwRGBA const &color, float fAngle)
 							| rpGEOMETRYLOCKPRELIGHT
 							| rpGEOMETRYLOCKTEXCOORDS);
 	
-	UpdateWaves(wavyTexCoords, wavyPreLights, wavyVertices, color, fAngle);
+	UpdateWaves({ wavyTexCoords, wavyPreLights, wavyVertices }, color, fAngle);
 	
 	RpGeometryUnlock(geometry);
 }
