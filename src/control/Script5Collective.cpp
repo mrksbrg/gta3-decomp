@@ -565,15 +565,33 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 	for (int16 i = 0; i < numFound; i++) {
 		if (pEntities[i]->GetType() == ENTITY_TYPE_PED) {
 			CPed* pPed = (CPed*)pEntities[i];
-			AddPassengerToCollective(pPed, colIndex);
+			if (CanJoinCollective(pPed)) {
+				int index = FindFreeSlotInCollectiveArray();
+				if (index > -1) {
+					CollectiveArray[index].colIndex = colIndex;
+					CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPed);
+				}
+			}
 		}
 		else if (pEntities[i]->GetType() == ENTITY_TYPE_VEHICLE) {
 			CVehicle* pVehicle = (CVehicle*)pEntities[i];
 			CPed* pDriver = pVehicle->pDriver;
-			AddPassengerToCollective(pDriver, colIndex);
+			if (CanJoinCollective(pDriver)) {
+				int index = FindFreeSlotInCollectiveArray();
+				if (index > -1) {
+					CollectiveArray[index].colIndex = colIndex;
+					CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pDriver);
+				}
+			}
 			for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
 				CPed* pPassenger = pVehicle->pPassengers[i];
-				AddPassengerToCollective(pPassenger, colIndex);
+				if (CanJoinCollective(pPassenger)) {
+					int index = FindFreeSlotInCollectiveArray();
+					if (index > -1) {
+						CollectiveArray[index].colIndex = colIndex;
+						CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pPassenger);
+					}
+				}
 			}
 		}
 	}
