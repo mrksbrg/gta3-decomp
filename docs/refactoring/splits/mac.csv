@@ -321,3 +321,4 @@ src/control/ScriptInArea.cpp,src/control/ScriptCommands100Long.cpp,7efab868f8
 src/control/ScriptCoordinates.cpp,src/control/ScriptCommands100Long.cpp,9cb41ae4db
 src/control/Script2Heading.cpp,src/control/Script2Long.cpp,b537c28f3c
 src/audio/AudioLogicVehicleHorn.cpp,src/audio/AudioLogicVehicleSignals.cpp,80c5b1c4ba
+src/core/ControllerButtonsDriving.cpp,src/core/ControllerButtons.cpp,e45b66682b
