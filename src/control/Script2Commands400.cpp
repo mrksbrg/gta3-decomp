@@ -394,6 +394,17 @@ int8 CRunningScript::SetCharObjKillCharAnyMeans()
 	return 0;
 }
 
+int8 CRunningScript::SetCharObjKillPlayerAnyMeans()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, pTarget);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -580,15 +591,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SET_CHAR_OBJ_KILL_CHAR_ANY_MEANS:
 		return SetCharObjKillCharAnyMeans();
 	case COMMAND_SET_CHAR_OBJ_KILL_PLAYER_ANY_MEANS:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
-		pPed->bScriptObjectiveCompleted = false;
-		pPed->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, pTarget);
-		return 0;
-	}
+		return SetCharObjKillPlayerAnyMeans();
 	case COMMAND_SET_CHAR_OBJ_FLEE_CHAR_ON_FOOT_TILL_SAFE:
 	{
 		CollectParameters(&m_nIp, 2);

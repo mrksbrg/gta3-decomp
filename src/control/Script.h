@@ -466,6 +466,7 @@ public:
 	int8 SetCharObjKillCharOnFoot();
 	int8 SetCharObjKillPlayerOnFoot();
 	int8 SetCharObjKillCharAnyMeans();
+	int8 SetCharObjKillPlayerAnyMeans();
 	int8 ProcessCommands500To599(int32);
 	int8 SetCharHealth();
 	int8 SetCharObjRunToCoord();
