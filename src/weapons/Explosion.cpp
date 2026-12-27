@@ -85,6 +85,17 @@ CExplosion::GetExplosionPosition(uint8 id)
 	return &gaExplosion[id].m_vecPosition;
 }
 
+static bool
+IsOutsideOfMapArea(const CVector &pos, const ExplosionArea &area)
+{
+	if (!(pos.x >= area.x1 && pos.x <= area.x2))
+		return true;
+
+	if (!(pos.y >= area.y1 && pos.y <= area.y2))
+		return true;
+	return false;
+}
+
 bool
 CExplosion::TestForExplosionInArea(eExplosionType type, const ExplosionArea &area)
 {
@@ -93,10 +104,7 @@ CExplosion::TestForExplosionInArea(eExplosionType type, const ExplosionArea &are
 			continue;
 		if (type != gaExplosion[i].m_ExplosionType)
 			continue;
-		if (!(gaExplosion[i].m_vecPosition.x >= area.x1 && gaExplosion[i].m_vecPosition.x <= area.x2))
-			continue;
-
-		if (!(gaExplosion[i].m_vecPosition.y >= area.y1 && gaExplosion[i].m_vecPosition.y <= area.y2))
+		if (IsOutsideOfMapArea(gaExplosion[i].m_vecPosition, area))
 			continue;
 
 		if (gaExplosion[i].m_vecPosition.z >= area.z1 && gaExplosion[i].m_vecPosition.z <= area.z2)
