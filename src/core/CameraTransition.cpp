@@ -218,17 +218,8 @@ IsCarInObjectiveUpright(CPed *ped)
 }
 
 static void
-FollowPed(CCamera *camera)
+TurnWithCamOutOfGarage(CCamera *camera)
 {
-	float betaOffset, targetBeta, camBeta, deltaBeta;
-	int door;
-	bool vehicleVertical;
-
-	// Getting out of vehicle normally
-	betaOffset = DEGTORAD(55.0f);
-#ifdef PS2_CAM_TRANSITION
-	camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
-#endif
 	if(camera->m_bJustCameOutOfGarage){
 		camera->m_bUseTransitionBeta = true;
 /*
@@ -250,6 +241,21 @@ FollowPed(CCamera *camera)
 		else
 			camera->Cams[camera->ActiveCam].m_fTransitionBeta = 0.0f;
 	}
+}
+
+static void
+FollowPed(CCamera *camera)
+{
+	float betaOffset, targetBeta, camBeta, deltaBeta;
+	int door;
+	bool vehicleVertical;
+
+	// Getting out of vehicle normally
+	betaOffset = DEGTORAD(55.0f);
+#ifdef PS2_CAM_TRANSITION
+	camera->Cams[camera->ActiveCam].Source = camera->Cams[(camera->ActiveCam+1)%2].Source;
+#endif
+	TurnWithCamOutOfGarage(camera);
 	if(camera->m_bTargetJustCameOffTrain)
 		camera->m_bCamDirectlyInFront = true;
 #ifdef PS2_CAM_TRANSITION
