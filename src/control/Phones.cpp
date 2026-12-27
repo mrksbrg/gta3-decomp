@@ -121,6 +121,25 @@ LetPhoneRingAgain(CPhone &phone)
 		phone.m_nState = PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
 }
 
+static void
+HangUpPhone(CPlayerPed *player, CPlayerInfo *playerInfo)
+{
+	playerInfo->MakePlayerSafe(false);
+	TheCamera.SetWideScreenOff();
+	CPhoneInfo::pPhoneDisplayingMessages = nil;
+	CPhoneInfo::bDisplayingPhoneMessage = false;
+	CAnimBlendAssociation *talkAssoc = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK);
+	if (talkAssoc && talkAssoc->blendAmount > 0.5f) {
+		CAnimBlendAssociation *endAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_OUT, 8.0f);
+		endAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
+		endAssoc->SetFinishCallback(PhonePutDownCB, player);
+	} else {
+		CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_PHONE);
+		if (player->m_nPedState == PED_MAKE_CALL)
+			player->SetPedState(PED_IDLE);
+	}
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -131,20 +150,7 @@ CPhoneInfo::Update(void)
 	CPlayerPed *player = FindPlayerPed();
 	CPlayerInfo *playerInfo = &CWorld::Players[CWorld::PlayerInFocus];
 	if (bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > PhoneEnableControlsTimer) {
-		playerInfo->MakePlayerSafe(false);
-		TheCamera.SetWideScreenOff();
-		pPhoneDisplayingMessages = nil;
-		bDisplayingPhoneMessage = false;
-		CAnimBlendAssociation *talkAssoc = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK);
-		if (talkAssoc && talkAssoc->blendAmount > 0.5f) {
-			CAnimBlendAssociation *endAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_OUT, 8.0f);
-			endAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
-			endAssoc->SetFinishCallback(PhonePutDownCB, player);
-		} else {
-			CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_PHONE);
-			if (player->m_nPedState == PED_MAKE_CALL)
-				player->SetPedState(PED_IDLE);
-		}
+		HangUpPhone(player, playerInfo);
 	}
 	bool notInCar;
 	CVector playerPos;

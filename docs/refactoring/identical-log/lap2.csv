@@ -3329,3 +3329,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,RestoreVehicles,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CReplay::RestoreStuffFromMem,src/control/Replay.cpp src/control/Replay.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RestoreStuffFromMem differs
 2026-12-27,,E,CPhoneInfo::Update,src/control/Phones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Phones.cpp: CPhoneInfo::Update differs
+2026-12-27,,E,CPhoneInfo::Update,src/control/Phones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Phones.cpp: CEntity::GetClump is gone; CPhoneInfo::Update differs; CPhoneInfo::Update is new
