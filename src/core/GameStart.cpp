@@ -462,6 +462,19 @@ InitPlayerEffectsAndSceneEdit(void)
 #endif
 }
 
+static void
+InitClockAndCarGenerators(void)
+{
+	LoadingScreen("Loading the Game", "Setup game variables", nil);
+#if GTA_VERSION <= GTA3_PS2_160
+	CTimer::Initialise();
+#endif
+	CClock::Initialise(1000);
+#if GTA_VERSION <= GTA3_PS2_160
+	CTheCarGenerators::Init();
+#endif
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -539,14 +552,7 @@ bool CGame::Initialise(const char* datFile)
 
 	InitScripts();
 
-	LoadingScreen("Loading the Game", "Setup game variables", nil);
-#if GTA_VERSION <= GTA3_PS2_160
-	CTimer::Initialise();
-#endif
-	CClock::Initialise(1000);
-#if GTA_VERSION <= GTA3_PS2_160
-	CTheCarGenerators::Init();
-#endif
+	InitClockAndCarGenerators();
 	InitMoversAndStats();
 	InitPickupsCloudsAndEffects();
 
