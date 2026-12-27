@@ -88,28 +88,34 @@ ChangeColourOfPlayersCar(CGarage *garage)
 	return bChangedColour;
 }
 
+static void
+TakeCarForRespray(CGarage *garage)
+{
+	if (CGarages::IsCarSprayable(FindPlayerVehicle())) {
+		if (CWorld::Players[CWorld::PlayerInFocus].m_nMoney >= RESPRAY_PRICE || CGarages::RespraysAreFree) {
+			garage->m_eGarageState = GS_CLOSING;
+			CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
+			FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
+		}
+		else {
+			CGarages::TriggerMessage("GA_3", -1, 4000, -1); // No more freebies. $1000 to respray!
+			garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
+			DMAudio.PlayFrontEndSound(SOUND_GARAGE_NO_MONEY, 1);
+		}
+	}
+	else {
+		CGarages::TriggerMessage("GA_1", -1, 4000, -1); // Whoa! I don't touch nothing THAT hot!
+		garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
+		DMAudio.PlayFrontEndSound(SOUND_GARAGE_BAD_VEHICLE, 1);
+	}
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
 		if (IsStaticPlayerCarEntirelyInside() && !IsAnyOtherCarTouchingGarage(FindPlayerVehicle())) {
-			if (CGarages::IsCarSprayable(FindPlayerVehicle())) {
-				if (CWorld::Players[CWorld::PlayerInFocus].m_nMoney >= RESPRAY_PRICE || CGarages::RespraysAreFree) {
-					m_eGarageState = GS_CLOSING;
-					CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
-					FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
-				}
-				else {
-					CGarages::TriggerMessage("GA_3", -1, 4000, -1); // No more freebies. $1000 to respray!
-					m_eGarageState = GS_OPENEDCONTAINSCAR;
-					DMAudio.PlayFrontEndSound(SOUND_GARAGE_NO_MONEY, 1);
-				}
-			}
-			else {
-				CGarages::TriggerMessage("GA_1", -1, 4000, -1); // Whoa! I don't touch nothing THAT hot!
-				m_eGarageState = GS_OPENEDCONTAINSCAR;
-				DMAudio.PlayFrontEndSound(SOUND_GARAGE_BAD_VEHICLE, 1);
-			}
+			TakeCarForRespray(this);
 		}
 		if (FindPlayerVehicle()) {
 			if (CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
