@@ -121,15 +121,10 @@ IsObjectOrDummy(CEntity *e)
 static bool
 IsObjectOrVehicleSwitchedOff(CEntity *e)
 {
-	if(IsObjectOrDummy(e)){
-		if(gbDontRenderObjects)
-			return true;
-	}else if(e->IsVehicle()){
-		// re3 addition
-		if(gbDontRenderVehicles)
-			return true;
-	}
-	return false;
+	if(IsObjectOrDummy(e))
+		return gbDontRenderObjects;
+	// re3 addition
+	return e->IsVehicle() && gbDontRenderVehicles;
 }
 #endif
 
