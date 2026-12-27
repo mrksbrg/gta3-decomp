@@ -68,6 +68,15 @@ struct CStoredDetailedAnimationState
 #define REPLAY_STUB {}
 #endif
 
+// Which camera shows a replay, and where a fixed one stands
+struct ReplayCameraPlace
+{
+	uint8 cam_mode;
+	float cam_x;
+	float cam_y;
+	float cam_z;
+};
+
 class CReplay
 {
 	enum {
@@ -290,7 +299,7 @@ public:
 	static void FinishPlayback(void) REPLAY_STUB;
 	static void EmptyReplayBuffer(void) REPLAY_STUB;
 	static void Display(void) REPLAY_STUB;
-	static void TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float cam_z, bool load_scene) REPLAY_STUB;
+	static void TriggerPlayback(const ReplayCameraPlace &place, bool load_scene) REPLAY_STUB;
 	static void StreamAllNecessaryCarsAndPeds(void) REPLAY_STUB;
 
 #ifndef GTA_REPLAY
