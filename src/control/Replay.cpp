@@ -867,6 +867,15 @@ void CReplay::PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffe
 	buffer->m_nOffset += sizeof(tPedHeaderPacket);
 }
 
+void
+CReplay::PlayBackPed(tPedUpdatePacket *pu, float interpolation, CAddressInReplayBuffer *buffer, int &ped_min_index)
+{
+	for (int i = ped_min_index; i < pu->index; i++)
+		RemovePedInSlot(i);
+	ped_min_index = pu->index + 1;
+	ProcessPedUpdate(CPools::GetPedPool()->GetSlot(pu->index), interpolation, buffer);
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -950,10 +959,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_PED_UPDATE:
 		{
 			tPedUpdatePacket* pu = (tPedUpdatePacket*)&ptr[offset];
-			for (int i = ped_min_index; i < pu->index; i++)
-				RemovePedInSlot(i);
-			ped_min_index = pu->index + 1;
-			ProcessPedUpdate(CPools::GetPedPool()->GetSlot(pu->index), interpolation, buffer);
+			PlayBackPed(pu, interpolation, buffer, ped_min_index);
 			break;
 		}
 		case REPLAYPACKET_GENERAL:

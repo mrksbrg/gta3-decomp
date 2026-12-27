@@ -321,6 +321,7 @@ private:
 	static void PlayBackCamera(tGeneralPacket *pg, float interpolation, float split);
 	static void PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer);
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
+	static void PlayBackPed(tPedUpdatePacket *pu, float interpolation, CAddressInReplayBuffer *buffer, int &ped_min_index);
 	static void ProcessReplayCamera(void);
 	static void StoreStuffInMem(void);
 	static void RestoreWorld(void);
