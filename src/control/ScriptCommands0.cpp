@@ -119,6 +119,25 @@ int8 CRunningScript::IsPlayerInArea3D()
 	return 0;
 }
 
+int8 CRunningScript::IsPlayerInArea2D()
+{
+	CollectParameters(&m_nIp, 6);
+	CPlayerPed* ped = CWorld::Players[ScriptParams[0]].m_pPed;
+	float x1 = *(float*)&ScriptParams[1];
+	float y1 = *(float*)&ScriptParams[2];
+	float x2 = *(float*)&ScriptParams[3];
+	float y2 = *(float*)&ScriptParams[4];
+	if (!ped->bInVehicle)
+		UpdateCompareFlag(ped->IsWithinArea(x1, y1, x2, y2));
+	else
+		UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, x2, y2));
+	if (ScriptParams[5])
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
+	if (CTheScripts::DbgFlag)
+		CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -564,23 +583,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_SET_PLAYER_COORDINATES:
 		return SetPlayerCoordinates();
 	case COMMAND_IS_PLAYER_IN_AREA_2D:
-	{
-		CollectParameters(&m_nIp, 6);
-		CPlayerPed* ped = CWorld::Players[ScriptParams[0]].m_pPed;
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
-		if (!ped->bInVehicle)
-			UpdateCompareFlag(ped->IsWithinArea(x1, y1, x2, y2));
-		else
-			UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, x2, y2));
-		if (ScriptParams[5])
-			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
-		return 0;
-	}
+		return IsPlayerInArea2D();
 	case COMMAND_IS_PLAYER_IN_AREA_3D:
 		return IsPlayerInArea3D();
 	case COMMAND_ADD_INT_VAR_TO_INT_VAR:
