@@ -156,6 +156,15 @@ int8 CRunningScript::GotoIfFalse()
 	return 0;
 }
 
+int8 CRunningScript::Gosub()
+{
+	CollectParameters(&m_nIp, 1);
+	script_assert(m_nStackPointer < MAX_STACK_DEPTH);
+	m_anStack[m_nStackPointer++] = m_nIp;
+	SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -573,11 +582,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		return 0;
 	}
 	case COMMAND_GOSUB:
-		CollectParameters(&m_nIp, 1);
-		script_assert(m_nStackPointer < MAX_STACK_DEPTH);
-		m_anStack[m_nStackPointer++] = m_nIp;
-		SetIP(ScriptParams[0] >= 0 ? ScriptParams[0] : SIZE_MAIN_SCRIPT - ScriptParams[0]);
-		return 0;
+		return Gosub();
 	case COMMAND_RETURN:
 		script_assert(m_nStackPointer > 0); /* No more SSU */
 		SetIP(m_anStack[--m_nStackPointer]);
