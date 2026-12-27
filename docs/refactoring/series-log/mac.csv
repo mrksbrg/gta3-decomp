@@ -203,4 +203,4 @@ mac-201,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1100To1199,
 mac-202,src/audio/AudioQueue.cpp,smell Bumpy Road Ahead,2026-12-27 07:44,7fd9438f7f,7.43,3,2026-12-27 07:46,071bf1b417,7.3,undone
 mac-203,src/control/Script6.cpp,cases CRunningScript::ProcessCommands1000To1099,2026-12-27 07:51,832c45d5a2,4.26,19,2026-12-27 08:11,893ab6e98a,4.5 9.09,kept
 mac-204,src/audio/AudioQueue.cpp,smell Bumpy Road Ahead,2026-12-27 08:13,1d13d12461,7.43,4,2026-12-27 08:15,288cc4ea0e,7.49,kept
-mac-205,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 09:49,05c84318ad,7.7,,,,,open
+mac-205,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-27 09:49,05c84318ad,7.7,2,2026-12-27 09:50,a3098e0010,8.19,kept
