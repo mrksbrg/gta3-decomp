@@ -210,6 +210,12 @@ FillMP3(tMP3Entry *e, const WIN32_FIND_DATA &fd, const S32 &total_ms)
 	e->pNext = NULL;
 }
 
+static void
+ReportTooLongPath(const char *filepath, FILE *f)
+{
+	if ( f ) fprintf(f, " - Filename and path too long - %s - IGNORED)\n", filepath);
+}
+
 static bool8
 CheckShortcutOrLength(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE *f)
 {
@@ -227,7 +233,7 @@ CheckShortcutOrLength(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE 
 						
 			if ( filepathlen > MAX_PATH )
 			{
-				if ( f ) fprintf(f, " - Filename and path too long - %s - IGNORED)\n", filepath);
+				ReportTooLongPath(filepath, f);
 							
 				return FALSE;
 			}

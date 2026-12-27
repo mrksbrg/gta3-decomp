@@ -3705,3 +3705,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CReplay::RetrievePedAnimation,src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CReplay::RetrievePedAnimation,src/control/ReplayPeds.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,FollowShortcut,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CheckShortcutOrLength,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
