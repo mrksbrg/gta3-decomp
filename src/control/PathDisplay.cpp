@@ -14,16 +14,16 @@ extern bool gbShowCarPathsLinks;
 static void
 DrawCarPathLink(CPathFind *paths, const CVector &n1, const CVector &pn1, int i)
 {
-	CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-		n1.x, n1.y, n1.z + 1.0f,
+	CLines::RenderLineWithClipping({ n1.x, n1.y, n1.z },
+		{ n1.x, n1.y, n1.z + 1.0f },
 		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(n1.x, n1.y, n1.z + 0.5f,
-		n1.x+paths->m_carPathLinks[i].GetDirX(), n1.y+paths->m_carPathLinks[i].GetDirY(), n1.z + 0.5f,
+	CLines::RenderLineWithClipping({ n1.x, n1.y, n1.z + 0.5f },
+		{ n1.x+paths->m_carPathLinks[i].GetDirX(), n1.y+paths->m_carPathLinks[i].GetDirY(), n1.z + 0.5f },
 		0xFFFFFFFF, 0xFFFFFFFF);
 
 	// Draw connection to car path node
-	CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-		pn1.x, pn1.y, pn1.z,
+	CLines::RenderLineWithClipping({ n1.x, n1.y, n1.z },
+		{ pn1.x, pn1.y, pn1.z },
 		0xFF0000FF, 0xFFFFFFFF);
 
 	// traffic light type
@@ -34,8 +34,8 @@ DrawCarPathLink(CPathFind *paths, const CVector &n1, const CVector &pn1, int i)
 		col += 0x00FF0000;
 	if(paths->m_carPathLinks[i].trafficLightType & 0x80)
 		col += 0x0000FF00;
-	CLines::RenderLineWithClipping(n1.x+0.2f, n1.y, n1.z,
-		n1.x+0.2f, n1.y, n1.z + 1.0f,
+	CLines::RenderLineWithClipping({ n1.x+0.2f, n1.y, n1.z },
+		{ n1.x+0.2f, n1.y, n1.z + 1.0f },
 		col, col);
 }
 
@@ -61,8 +61,8 @@ DisplayCarPaths(CPathFind *paths, const CVector &pos, float maxDist)
 		n1.z += 0.3f;
 
 		// Draw node itself
-		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-			n1.x, n1.y, n1.z + 1.0f,
+		CLines::RenderLineWithClipping({ n1.x, n1.y, n1.z },
+			{ n1.x, n1.y, n1.z + 1.0f },
 			0xFFFFFFFF, 0xFFFFFFFF);
 
 		for(j = 0; j < paths->m_pathNodes[i].numLinks; j++){
@@ -70,8 +70,8 @@ DisplayCarPaths(CPathFind *paths, const CVector &pos, float maxDist)
 			CVector n2 = paths->m_pathNodes[k].GetPosition();
 			n2.z += 0.3f;
 			// Draw links to neighbours
-			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-				n2.x, n2.y, n2.z,
+			CLines::RenderLineWithClipping({ n1.x, n1.y, n1.z },
+				{ n2.x, n2.y, n2.z },
 				0xFFFFFFFF, 0xFFFFFFFF);
 		}
 	}
@@ -106,8 +106,8 @@ DisplayCarPathLinks(CPathFind *paths, const CVector &pos, float maxDist)
 			n2.z += 0.3f;
 
 			// Draw links to neighbours
-			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-				n2.x, n2.y, n2.z,
+			CLines::RenderLineWithClipping({ n1.x, n1.y, n1.z },
+				{ n2.x, n2.y, n2.z },
 				0xFF00FFFF, 0xFF00FFFF);
 		}
 	}
@@ -126,8 +126,8 @@ DisplayPedPaths(CPathFind *paths, const CVector &pos, float maxDist)
 		n1.z += 0.3f;
 
 		// Draw node itself
-		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-			n1.x, n1.y, n1.z + 1.0f,
+		CLines::RenderLineWithClipping({ n1.x, n1.y, n1.z },
+			{ n1.x, n1.y, n1.z + 1.0f },
 			0xFFFFFFFF, 0xFFFFFFFF);
 
 		for(j = 0; j < paths->m_pathNodes[i].numLinks; j++){
@@ -135,16 +135,16 @@ DisplayPedPaths(CPathFind *paths, const CVector &pos, float maxDist)
 			CVector n2 = paths->m_pathNodes[k].GetPosition();
 			n2.z += 0.3f;
 			// Draw links to neighbours
-			CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-				n2.x, n2.y, n2.z,
+			CLines::RenderLineWithClipping({ n1.x, n1.y, n1.z },
+				{ n2.x, n2.y, n2.z },
 				0xFFFFFFFF, 0xFFFFFFFF);
 
 			// Draw connection flags
 			CVector mid = (n1+n2)/2.0f;
 			uint32 col = 0xFF;
 			AddConnectionColour(paths, col, i, j);
-			CLines::RenderLineWithClipping(mid.x, mid.y, mid.z,
-				mid.x, mid.y, mid.z + 1.0f,
+			CLines::RenderLineWithClipping({ mid.x, mid.y, mid.z },
+				{ mid.x, mid.y, mid.z + 1.0f },
 				col, col);
 		}
 	}
