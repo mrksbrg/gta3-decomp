@@ -335,6 +335,18 @@ WaitForMissionAudio(cAudioManager *manager, uint8 &nCheckPlayingDelay)
 	manager->m_bIsMissionAudioPlaying = TRUE;
 }
 
+static void
+UpdateMissionAudio(cAudioManager *audio, uint8 &nCheckPlayingDelay)
+{
+	if (audio->MissionScriptAudioUsesPoliceChannel(audio->m_nMissionAudioSampleIndex)) {
+		UpdatePoliceMissionAudio(audio, nCheckPlayingDelay);
+	} else if (audio->m_bIsMissionAudioPlaying) {
+		UpdatePlayingMissionAudio(audio);
+	} else {
+		WaitForMissionAudio(audio, nCheckPlayingDelay);
+	}
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -416,13 +428,7 @@ cAudioManager::ProcessMissionAudio()
 #endif
 					return;
 				}
-				if (MissionScriptAudioUsesPoliceChannel(m_nMissionAudioSampleIndex)) {
-					UpdatePoliceMissionAudio(this, nCheckPlayingDelay);
-				} else if (m_bIsMissionAudioPlaying) {
-					UpdatePlayingMissionAudio(this);
-				} else {
-					WaitForMissionAudio(this, nCheckPlayingDelay);
-				}
+				UpdateMissionAudio(this, nCheckPlayingDelay);
 				break;
 			default:
 				break;
