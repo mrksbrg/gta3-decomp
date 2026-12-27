@@ -206,18 +206,6 @@ ChooseModeByCarZoom(CCamera *cam, int16 &ReqMode)
 		ReqMode = CCam::MODE_1STPERSON;
 }
 
-static void
-ChooseModeOfPedByPlace(CCamera *cam, int16 &ReqMode)
-{
-	if(cam->Cams[cam->ActiveCam].IsTargetInWater(cam->Cams[cam->ActiveCam].Source) &&
-	   cam->Cams[cam->ActiveCam].CamTargetEntity->IsPed())
-		ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
-
-	// Set top down
-	if(IsTopDownPedModeWanted(cam))
-		ReqMode = CCam::MODE_TOP_DOWN_PED;
-}
-
 void
 CCamera::CamControl(void)
 {
@@ -503,7 +491,13 @@ CCamera::CamControl(void)
 			}
 
 			// Fallen into water
-			ChooseModeOfPedByPlace(this, ReqMode);
+			if(Cams[ActiveCam].IsTargetInWater(Cams[ActiveCam].Source) &&
+			   Cams[ActiveCam].CamTargetEntity->IsPed())
+				ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
+
+			// Set top down
+			if(IsTopDownPedModeWanted(this))
+				ReqMode = CCam::MODE_TOP_DOWN_PED;
 
 			// Weapon mode
 			if(!CPad::GetPad(0)->GetTarget() && PlayerWeaponMode.Mode != CCam::MODE_HELICANNON_1STPERSON)
