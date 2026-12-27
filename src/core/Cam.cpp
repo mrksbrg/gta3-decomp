@@ -112,6 +112,23 @@ IsFirstPersonMode(int32 Mode)
 	   Mode == CCam::MODE_1STPERSON || Mode == CCam::MODE_HELICANNON_1STPERSON;
 }
 
+static void
+LookOutOfCar(CCam *cam)
+{
+	if(CPad::GetPad(0)->GetLookBehindForCar()){
+		cam->LookBehind();
+		TurnTo(cam, LOOKING_BEHIND);
+	}else if(CPad::GetPad(0)->GetLookLeft()){
+		cam->LookLeft();
+		TurnTo(cam, LOOKING_LEFT);
+	}else if(CPad::GetPad(0)->GetLookRight()){
+		cam->LookRight();
+		TurnTo(cam, LOOKING_RIGHT);
+	}else{
+		TurnTo(cam, LOOKING_FORWARD);
+	}
+}
+
 void
 CCam::Process(void)
 {
@@ -318,18 +335,7 @@ CCam::Process(void)
 	if(&TheCamera.Cams[TheCamera.ActiveCam] == this){
 		if(IsVehicleMode(Mode) &&
 		   CamTargetEntity->IsVehicle()){
-			if(CPad::GetPad(0)->GetLookBehindForCar()){
-				LookBehind();
-				TurnTo(this, LOOKING_BEHIND);
-			}else if(CPad::GetPad(0)->GetLookLeft()){
-				LookLeft();
-				TurnTo(this, LOOKING_LEFT);
-			}else if(CPad::GetPad(0)->GetLookRight()){
-				LookRight();
-				TurnTo(this, LOOKING_RIGHT);
-			}else{
-				TurnTo(this, LOOKING_FORWARD);
-			}
+			LookOutOfCar(this);
 		}
 		if(Mode == MODE_FOLLOWPED && CamTargetEntity->IsPed()){
 			if(CPad::GetPad(0)->GetLookBehindForPed()){
