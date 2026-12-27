@@ -109,6 +109,23 @@ CreateMovieActor(void)
 	}
 }
 
+static void
+CreateMovieVehicle(void)
+{
+	CVehicle* pVehicle = new CAutomobile(CSceneEdit::m_nVehiclemodelId, MISSION_VEHICLE);
+	pVehicle->SetStatus(STATUS_PHYSICS);
+	pVehicle->SetPosition(CSceneEdit::m_vecCurrentPosition);
+	pVehicle->SetOrientation(0.0f, 0.0f, 0.0f);
+	CWorld::Add(pVehicle);
+	for (int i = 0; i < CSceneEdit::NUM_VEHICLES_IN_MOVIE; i++) {
+		if (CSceneEdit::pVehicles[i] == nil) {
+			CSceneEdit::m_nVehicle = i;
+			CSceneEdit::pVehicles[i] = pVehicle;
+			break;
+		}
+	}
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -156,18 +173,7 @@ void CSceneEdit::PlayBack(void)
 #endif
 			break;
 		}
-		CVehicle* pVehicle = new CAutomobile(m_nVehiclemodelId, MISSION_VEHICLE);
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		pVehicle->SetPosition(m_vecCurrentPosition);
-		pVehicle->SetOrientation(0.0f, 0.0f, 0.0f);
-		CWorld::Add(pVehicle);
-		for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
-			if (pVehicles[i] == nil) {
-				m_nVehicle = i;
-				pVehicles[i] = pVehicle;
-				break;
-			}
-		}
+		CreateMovieVehicle();
 		m_nNumVehicles++;
 		m_nCurrentMovieCommand++;
 		break;
