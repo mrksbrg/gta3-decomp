@@ -155,32 +155,34 @@ CPhoneInfo::Update(void)
 	bool phoneRings = false;
 	bool scratchTheCabinet;
 	for(int phoneId = 0; phoneId < m_nScriptPhonesMax; phoneId++) {
-		if (m_aPhones[phoneId].m_visibleToCam) {
-			switch (m_aPhones[phoneId].m_nState) {
-				case PHONE_STATE_ONETIME_MESSAGE_SET:
-				case PHONE_STATE_REPEATED_MESSAGE_SET:
-				case PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE:
-					TimePhone(scratchTheCabinet, phoneRings);
-					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
-					if (CanPickUpPhone(notInCar, player)) {
-						PickUpPhoneInFront(player, playerInfo, playerPos, m_aPhones[phoneId]);
-					}
-					break;
-				case PHONE_STATE_REPEATED_MESSAGE_STARTED:
-					LetPhoneRingAgain(m_aPhones[phoneId]);
-					break;
-				case PHONE_STATE_9:
-					scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
-					phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
-					RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
-					break;
-				default:
-					break;
+		if (!m_aPhones[phoneId].m_visibleToCam) {
+			if (!((CTimer::GetFrameCounter() + m_aPhones[phoneId].m_pEntity->m_randomSeed) % 16)) {
+				ShowPhoneIfNear(m_aPhones[phoneId]);
 			}
-			HidePhoneIfFar(m_aPhones[phoneId]);
-		} else if (!((CTimer::GetFrameCounter() + m_aPhones[phoneId].m_pEntity->m_randomSeed) % 16)) {
-			ShowPhoneIfNear(m_aPhones[phoneId]);
+			continue;
 		}
+		switch (m_aPhones[phoneId].m_nState) {
+			case PHONE_STATE_ONETIME_MESSAGE_SET:
+			case PHONE_STATE_REPEATED_MESSAGE_SET:
+			case PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE:
+				TimePhone(scratchTheCabinet, phoneRings);
+				RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
+				if (CanPickUpPhone(notInCar, player)) {
+					PickUpPhoneInFront(player, playerInfo, playerPos, m_aPhones[phoneId]);
+				}
+				break;
+			case PHONE_STATE_REPEATED_MESSAGE_STARTED:
+				LetPhoneRingAgain(m_aPhones[phoneId]);
+				break;
+			case PHONE_STATE_9:
+				scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
+				phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
+				RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
+				break;
+			default:
+				break;
+		}
+		HidePhoneIfFar(m_aPhones[phoneId]);
 	}
 }
 

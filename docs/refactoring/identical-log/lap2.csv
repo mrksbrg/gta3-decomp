@@ -3594,3 +3594,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: LookAround is new; CCam::Process differs; CCam::Process is gone
 2026-12-27,,D,CheckShortcut,src/audio/sampman_milesMP3List.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesMP3List.cpp: FollowShortcut is new; _FindMP3s differs; _ResolveLink is gone
 2026-12-27,,E,_FindMP3s,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,G,CPhoneInfo::Update,src/control/PhoneCalls.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PhoneCalls.cpp: CPhoneInfo::Update differs
