@@ -278,46 +278,52 @@ PickLastUsedCarsMessage(const char *&message)
 }
 
 static void
+PickRandomUsedCarsMessage(const char *&message)
+{
+	switch (CGeneral::GetRandomNumber() % 11)
+	{
+	case 0:
+		message = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
+		break;
+	case 1:
+		message = "THAT)S RIGHT, HERE AT )CAPITAL AUTO SALES) OUR VEHICLES ARE SO GOOD THAT THEY PRACTICALLY DRIVE THEMSELVES OFF OUR LOT . . .   ";
+		break;
+	case 2:
+		message = "EASY CREDIT ON ALL CARS . . .   ";
+		break;
+	case 3:
+		message = "FEEL LIKE A STUD IN ONE OF OUR STALLIONS OR TEST-DRIVE OUR BANSHEE, IT)S A REAL STEAL!!!   ";
+		break;
+	case 4:
+		message = "TRY OUR HARDY PERENNIAL, IT)LL LAST YOU THE WHOLE YEAR. OUR BOBCATS AIN)T NO PUSSIES EITHER!!!   ";
+		break;
+	case 5:
+		message = "IF IT)S A GUARANTEE YOU'RE AFTER, GO SOMEWHERE ELSE, )CAPITAL) CARS ARE THAT GOOD THEY DON)T NEED GUARANTEES!!!   ";
+		break;
+	case 6:
+		message = "TOP DOLLAR OFFERED FOR YOUR OLD WHEELS, NOT YOUR CAR, JUST IT)S WHEELS. . .   ";
+		break;
+	case 7:
+		message = "THAT)S RIGHT WE)RE CAR SILLY. TEST DRIVE ANY CAR, YOU WON)T WANT TO BRING IT BACK!!!   ";
+		break;
+	case 8:
+		message = "FREE FLUFFY DICE WITH ALL PURCHASES. . .";
+		break;
+	case 9:
+		PickLastUsedCarsMessage(message);
+		break;
+	case 10:
+		message = FindTimeMessage();
+		break;
+	}
+}
+
+static void
 PickUsedCarsMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
 	{
-		switch (CGeneral::GetRandomNumber() % 11)
-		{
-		case 0:
-			message = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
-			break;
-		case 1:
-			message = "THAT)S RIGHT, HERE AT )CAPITAL AUTO SALES) OUR VEHICLES ARE SO GOOD THAT THEY PRACTICALLY DRIVE THEMSELVES OFF OUR LOT . . .   ";
-			break;
-		case 2:
-			message = "EASY CREDIT ON ALL CARS . . .   ";
-			break;
-		case 3:
-			message = "FEEL LIKE A STUD IN ONE OF OUR STALLIONS OR TEST-DRIVE OUR BANSHEE, IT)S A REAL STEAL!!!   ";
-			break;
-		case 4:
-			message = "TRY OUR HARDY PERENNIAL, IT)LL LAST YOU THE WHOLE YEAR. OUR BOBCATS AIN)T NO PUSSIES EITHER!!!   ";
-			break;
-		case 5:
-			message = "IF IT)S A GUARANTEE YOU'RE AFTER, GO SOMEWHERE ELSE, )CAPITAL) CARS ARE THAT GOOD THEY DON)T NEED GUARANTEES!!!   ";
-			break;
-		case 6:
-			message = "TOP DOLLAR OFFERED FOR YOUR OLD WHEELS, NOT YOUR CAR, JUST IT)S WHEELS. . .   ";
-			break;
-		case 7:
-			message = "THAT)S RIGHT WE)RE CAR SILLY. TEST DRIVE ANY CAR, YOU WON)T WANT TO BRING IT BACK!!!   ";
-			break;
-		case 8:
-			message = "FREE FLUFFY DICE WITH ALL PURCHASES. . .";
-			break;
-		case 9:
-			PickLastUsedCarsMessage(message);
-			break;
-		case 10:
-			message = FindTimeMessage();
-			break;
-		}
+		PickRandomUsedCarsMessage(message);
 	}
 }
 
