@@ -170,20 +170,11 @@ EditPadDigitKeys(int32 *pRsKeys)
 static void
 EditShiftAndCtrlKeys(int32 *pRsKeys)
 {
-	if ( CPad::GetPad(0)->GetLeftShiftJustDown() )
-		*pRsKeys = rsLSHIFT;
-
-	if ( CPad::GetPad(0)->GetShiftJustDown() )
-		*pRsKeys = rsSHIFT;
-
-	if ( CPad::GetPad(0)->GetRightShiftJustDown() )
-		*pRsKeys = rsRSHIFT;
-
-	if ( CPad::GetPad(0)->GetLeftCtrlJustDown() )
-		*pRsKeys = rsLCTRL;
-
-	if ( CPad::GetPad(0)->GetRightCtrlJustDown() )
-		*pRsKeys = rsRCTRL;
+	TakeKeyIfDown(CPad::GetPad(0)->GetLeftShiftJustDown(), rsLSHIFT, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetShiftJustDown(), rsSHIFT, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetRightShiftJustDown(), rsRSHIFT, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetLeftCtrlJustDown(), rsLCTRL, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetRightCtrlJustDown(), rsRCTRL, pRsKeys);
 }
 
 static void
