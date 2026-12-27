@@ -426,6 +426,25 @@ TickClock(int32 PrevTime, int32 &previousTime)
 }
 
 void
+CDarkel::PassFrenzy()
+{
+	CPopulation::m_AllRandomPedsThisType = -1;
+	Status = KILLFRENZY_PASSED;
+
+	if (bProperKillFrenzy)
+		CStats::AnotherKillFrenzyPassed();
+
+	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+
+	FindPlayerPed()->m_pWanted->SetWantedLevel(0);
+
+	ReturnInterruptedWeapon();
+
+	if (bStandardSoundAndMessages)
+		DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_PASSED, 0);
+}
+
+void
 CDarkel::Update()
 {
 #ifdef FIX_BUGS
@@ -451,19 +470,6 @@ CDarkel::Update()
 	}
 
 	if (KillsNeeded <= 0) {
-		CPopulation::m_AllRandomPedsThisType = -1;
-		Status = KILLFRENZY_PASSED;
-
-		if (bProperKillFrenzy)
-			CStats::AnotherKillFrenzyPassed();
-
-		TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-
-		FindPlayerPed()->m_pWanted->SetWantedLevel(0);
-
-		ReturnInterruptedWeapon();
-
-		if (bStandardSoundAndMessages)
-			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_PASSED, 0);
+		PassFrenzy();
 	}
 }

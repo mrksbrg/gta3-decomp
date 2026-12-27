@@ -43,6 +43,7 @@ private:
 	static void DrawKillsNeeded();
 	static void DrawFrenzy();
 	static void DrawFrenzyPassed();
+	static void PassFrenzy();
 
 public:
 	static uint8 CalcFade(uint32 time, uint32 min, uint32 max);
