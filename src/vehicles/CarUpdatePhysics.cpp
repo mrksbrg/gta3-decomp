@@ -26,6 +26,7 @@
 #include "CarUpdateParts.h"
 #include "CarUpdatePhysics.h"
 #include "CarUpdateFlying.h"
+#include "CarUpdateDrive.h"
 
 #pragma optimize("", off) // that's what R* did
 
@@ -95,46 +96,6 @@ FindContactSpeeds(CAutomobile *car, CVector *contactPoints, CVector *contactSpee
 			car->m_aGroundPhysical[i] = nil;
 #endif
 		}
-	}
-}
-
-static void
-ImproveGripByCheatOrChase(CAutomobile *car, const CarSituation &situation, float &traction, float &acceleration)
-{
-	if(CVehicle::bCheat3)
-		traction *= 4.0f;
-
-	if(FindPlayerVehicle() && FindPlayerVehicle() == car){
-		ActivateBombOfPlayer(car);
-	}else if(situation.strongGrip1 || CVehicle::bCheat3){
-		ImproveGrip(situation.strongGrip2, traction, acceleration);
-	}
-}
-
-static void
-BrakeByHandbrake(CAutomobile *car, float &brake)
-{
-#ifdef FIX_BUGS
-	// Not sure if this is needed, but brake usually has timestep as a factor
-	if(car->bIsHandbrakeOn)
-		brake = 20000.0f * CTimer::GetTimeStepFix();
-#else
-	if(car->bIsHandbrakeOn)
-		brake = 20000.0f;
-#endif
-}
-
-static void
-CountWheelsOnGround(CAutomobile *car)
-{
-	int i;
-
-	car->m_nWheelsOnGround = 0;
-	car->m_nDriveWheelsOnGroundPrev = car->m_nDriveWheelsOnGround;
-	car->m_nDriveWheelsOnGround = 0;
-
-	for(i = 0; i < 4; i++){
-		UpdateWheelTimer(car, i);
 	}
 }
 

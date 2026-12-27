@@ -337,3 +337,5 @@ src/vehicles/CarUpdateFire.cpp,src/vehicles/CarUpdate.cpp,05ce58b878
 src/vehicles/CarUpdateFire.h,src/vehicles/CarUpdate.cpp,05ce58b878
 src/control/CarCtrlSpawnCurve.cpp,src/control/CarCtrlSpawn.cpp,737b60b0e2
 src/control/CarCtrlSpawnCurve.h,src/control/CarCtrlSpawn.cpp,737b60b0e2
+src/vehicles/CarUpdateDrive.cpp,src/vehicles/CarUpdatePhysics.cpp,420b891ed7
+src/vehicles/CarUpdateDrive.h,src/vehicles/CarUpdatePhysics.cpp,420b891ed7
