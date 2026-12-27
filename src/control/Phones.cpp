@@ -289,6 +289,18 @@ LoadPhone(CPhone &phone, uint8 *&buf)
 }
 #endif
 
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static void
+TakeOverPhone(CPhone &phone, const CPhone &phoneToLoad)
+{
+	phone = phoneToLoad;
+	// It's saved as building pool index in save file, convert it to true entity
+	if (phone.m_pEntity) {
+		phone.m_pEntity = CPools::GetBuildingPool()->GetSlot((uintptr)phone.m_pEntity - 1);
+	}
+}
+#endif
+
 void
 CPhoneInfo::Load(uint8 *buf, uint32 size)
 {
@@ -324,11 +336,7 @@ INITSAVEBUF
 			}
 			SwapPhone(phoneToLoad.m_vecPos.x, phoneToLoad.m_vecPos.y, i);
 
-			m_aPhones[i] = phoneToLoad;
-			// It's saved as building pool index in save file, convert it to true entity
-			if (m_aPhones[i].m_pEntity) {
-				m_aPhones[i].m_pEntity = CPools::GetBuildingPool()->GetSlot((uintptr)m_aPhones[i].m_pEntity - 1);
-			}
+			TakeOverPhone(m_aPhones[i], phoneToLoad);
 		} else 
 			ignoreOtherPhones = true;
 	}
