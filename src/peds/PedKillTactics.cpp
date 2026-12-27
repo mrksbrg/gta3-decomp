@@ -344,27 +344,21 @@ WaitForClearShot(CPed *ped, CEntity *foundEnt)
 }
 
 static void
-ChooseDoorOfTarget(CPed *ped, CVehicle *vehOfTarget)
-{
-	ped->m_vehDoor = 0;
-	if (ped->m_pedInObjective == vehOfTarget->pDriver || vehOfTarget->bIsBus) {
-		ped->m_vehDoor = CAR_DOOR_LF;
-	} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[0]) {
-		ped->m_vehDoor = CAR_DOOR_RF;
-	} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[1]) {
-		ped->m_vehDoor = CAR_DOOR_LR;
-	} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[2]) {
-		ped->m_vehDoor = CAR_DOOR_RR;
-	}
-}
-
-static void
 RunToCarOfTarget(CPed *ped, CVehicle *vehOfTarget)
 {
 	if (ped->m_nPedType == PEDTYPE_COP || vehOfTarget->bIsBus) {
 		ped->GoToNearestDoor(vehOfTarget);
 	} else {
-		ChooseDoorOfTarget(ped, vehOfTarget);
+		ped->m_vehDoor = 0;
+		if (ped->m_pedInObjective == vehOfTarget->pDriver || vehOfTarget->bIsBus) {
+			ped->m_vehDoor = CAR_DOOR_LF;
+		} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[0]) {
+			ped->m_vehDoor = CAR_DOOR_RF;
+		} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[1]) {
+			ped->m_vehDoor = CAR_DOOR_LR;
+		} else if (ped->m_pedInObjective == vehOfTarget->pPassengers[2]) {
+			ped->m_vehDoor = CAR_DOOR_RR;
+		}
 		// Unused
 		// ped->GetPositionToOpenCarDoor(vehOfTarget, ped->m_vehDoor);
 		ped->SetSeekCar(vehOfTarget, ped->m_vehDoor);
