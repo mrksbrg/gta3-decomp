@@ -174,6 +174,41 @@ ProcessShake(CCamera *camera)
 		camera->SetMotionBlurAlpha(Min((int)(shakeStrength*255.0f) + 25, 150));
 }
 
+static void
+MoveRwCamera(CCamera *camera)
+{
+	if(camera->WorldViewerBeingUsed){
+		RwFrame *frame = RwCameraGetFrame(camera->m_pRwCamera);
+		CVector Source = camera->Cams[2].Source;
+		CVector Front = camera->Cams[2].Front;
+		CVector Up = camera->Cams[2].Up;
+
+		camera->GetMatrix().GetRight() = CrossProduct(Up, Front);
+		camera->GetMatrix().GetForward() = Front;
+		camera->GetMatrix().GetUp() = Up;
+		camera->GetMatrix().GetPosition() = Source;
+
+		CDraw::SetFOV(camera->Cams[2].FOV);
+		camera->m_vecGameCamPos = camera->Cams[camera->ActiveCam].Source;
+
+		*RwMatrixGetPos(RwFrameGetMatrix(frame)) = camera->GetPosition();
+		*RwMatrixGetAt(RwFrameGetMatrix(frame)) = camera->GetForward();
+		*RwMatrixGetUp(RwFrameGetMatrix(frame)) = camera->GetUp();
+		*RwMatrixGetRight(RwFrameGetMatrix(frame)) = camera->GetRight();
+		RwMatrixUpdate(RwFrameGetMatrix(frame));
+		RwFrameUpdateObjects(frame);
+	}else{
+		RwFrame *frame = RwCameraGetFrame(camera->m_pRwCamera);
+		camera->m_vecGameCamPos = camera->GetPosition();
+		*RwMatrixGetPos(RwFrameGetMatrix(frame)) = camera->GetPosition();
+		*RwMatrixGetAt(RwFrameGetMatrix(frame)) = camera->GetForward();
+		*RwMatrixGetUp(RwFrameGetMatrix(frame)) = camera->GetUp();
+		*RwMatrixGetRight(RwFrameGetMatrix(frame)) = camera->GetRight();
+		RwMatrixUpdate(RwFrameGetMatrix(frame));
+		RwFrameUpdateObjects(frame);
+	}
+}
+
 void
 CCamera::Process(void)
 {
@@ -534,36 +569,7 @@ CCamera::Process(void)
 	CDraw::SetFOV(FOV);
 
 	// Set RW camera
-	if(WorldViewerBeingUsed){
-		RwFrame *frame = RwCameraGetFrame(m_pRwCamera);
-		CVector Source = Cams[2].Source;
-		CVector Front = Cams[2].Front;
-		CVector Up = Cams[2].Up;
-
-		GetMatrix().GetRight() = CrossProduct(Up, Front);
-		GetMatrix().GetForward() = Front;
-		GetMatrix().GetUp() = Up;
-		GetMatrix().GetPosition() = Source;
-
-		CDraw::SetFOV(Cams[2].FOV);
-		m_vecGameCamPos = Cams[ActiveCam].Source;
-
-		*RwMatrixGetPos(RwFrameGetMatrix(frame)) = GetPosition();
-		*RwMatrixGetAt(RwFrameGetMatrix(frame)) = GetForward();
-		*RwMatrixGetUp(RwFrameGetMatrix(frame)) = GetUp();
-		*RwMatrixGetRight(RwFrameGetMatrix(frame)) = GetRight();
-		RwMatrixUpdate(RwFrameGetMatrix(frame));
-		RwFrameUpdateObjects(frame);
-	}else{
-		RwFrame *frame = RwCameraGetFrame(m_pRwCamera);
-		m_vecGameCamPos = GetPosition();
-		*RwMatrixGetPos(RwFrameGetMatrix(frame)) = GetPosition();
-		*RwMatrixGetAt(RwFrameGetMatrix(frame)) = GetForward();
-		*RwMatrixGetUp(RwFrameGetMatrix(frame)) = GetUp();
-		*RwMatrixGetRight(RwFrameGetMatrix(frame)) = GetRight();
-		RwMatrixUpdate(RwFrameGetMatrix(frame));
-		RwFrameUpdateObjects(frame);
-	}
+	MoveRwCamera(this);
 
 	CDraw::SetNearClipZ(RwCameraGetNearClipPlane(m_pRwCamera));
 	CDraw::SetFarClipZ(RwCameraGetFarClipPlane(m_pRwCamera));
