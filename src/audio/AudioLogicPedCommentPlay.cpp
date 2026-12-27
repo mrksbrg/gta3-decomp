@@ -21,6 +21,31 @@ IsAmmunationSample(uint32 sampleIndex)
 	return sampleIndex >= SFX_AMMU_D && sampleIndex <= SFX_AMMU_F;
 }
 
+static void
+SetReverbOfPedComment(uint32 sampleIndex)
+{
+	if (IsAmmunationSample(sampleIndex)) {
+		AudioManager.m_sQueueSample.m_bReverb = FALSE;
+#ifdef AUDIO_REFLECTIONS
+		AudioManager.m_sQueueSample.m_bReflections = FALSE;
+#endif
+#ifdef FIX_BUGS
+	}
+	else if (sampleIndex >= SFX_POLICE_HELI_1 && sampleIndex <= SFX_POLICE_HELI_29) {
+		AudioManager.m_sQueueSample.m_bReverb = TRUE;
+#ifdef AUDIO_REFLECTIONS
+		AudioManager.m_sQueueSample.m_bReflections = FALSE;
+#endif // AUDIO_REFLECTIONS
+#endif // FIX_BUGS
+	}
+	else {
+		AudioManager.m_sQueueSample.m_bReverb = TRUE;
+#ifdef AUDIO_REFLECTIONS
+		AudioManager.m_sQueueSample.m_bReflections = TRUE;
+#endif
+	}
+}
+
 void
 cPedComments::Process()
 {
@@ -106,26 +131,7 @@ cPedComments::Process()
 			AudioManager.m_sQueueSample.m_bStatic = TRUE;
 			AudioManager.m_sQueueSample.m_vecPos = m_aPedCommentQueue[m_nActiveQueue][m_aPedCommentOrderList[m_nActiveQueue][0]].m_vecPos;
 
-			if (IsAmmunationSample(sampleIndex)) {
-				AudioManager.m_sQueueSample.m_bReverb = FALSE;
-#ifdef AUDIO_REFLECTIONS
-				AudioManager.m_sQueueSample.m_bReflections = FALSE;
-#endif
-#ifdef FIX_BUGS
-			}
-			else if (sampleIndex >= SFX_POLICE_HELI_1 && sampleIndex <= SFX_POLICE_HELI_29) {
-				AudioManager.m_sQueueSample.m_bReverb = TRUE;
-#ifdef AUDIO_REFLECTIONS
-				AudioManager.m_sQueueSample.m_bReflections = FALSE;
-#endif // AUDIO_REFLECTIONS
-#endif // FIX_BUGS
-			}
-			else {
-				AudioManager.m_sQueueSample.m_bReverb = TRUE;
-#ifdef AUDIO_REFLECTIONS
-				AudioManager.m_sQueueSample.m_bReflections = TRUE;
-#endif
-			}
+			SetReverbOfPedComment(sampleIndex);
 
 			AudioManager.m_sQueueSample.m_bIs2D = FALSE;
 			AudioManager.m_sQueueSample.m_nFrequency =
