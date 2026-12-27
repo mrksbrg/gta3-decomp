@@ -44,7 +44,7 @@ class Repository(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.repo, onerror=writable)
         for p in (mock.patch.object(guard, "REPO", self.repo), mock.patch.object(unproven, "LIST", os.path.join(self.repo, "list.csv")),
                   mock.patch.object(unproven, "GUIDE", os.path.join(self.repo, "guide.md")), mock.patch.object(unproven, "FOUND", os.path.join(self.repo, "found.csv")),
-                  mock.patch.object(unproven, "REPLAYED", os.path.join(self.repo, "replayed.csv"))):
+                  mock.patch.object(unproven, "REPLAYED", os.path.join(self.repo, "replayed.csv")), mock.patch.object(unproven, "DOCS", self.repo)):
             p.start()
             self.addCleanup(p.stop)
         self.git("init", "-q")
@@ -73,6 +73,15 @@ class TheList(Repository):
         self.assertEqual({"SetBoth", "CPed::Go"}, set(row["functions"].split()))
         self.git("revert", "--no-edit", c)
         self.assertEqual([], unproven.collect(["HEAD"]))
+
+    def test_a_step_that_a_round_has_proven_since(self):
+        c = self.commit(NEW, message())
+        for by, result, there in (("identical code", "passed", False), ("not identical, but SetBoth put back, with /Ob1, not the played build", "passed, if its replay does", False),
+                                  ("not identical, but nothing has to prove it (unproven.py)", "passed, if its replay does", True),
+                                  ("text and compiled code", "passed, kept by the owner", True), ("identical code", "refused: it calls in another order", True)):
+            with open(os.path.join(self.repo, "mac-results.md"), "w") as f:
+                f.write("# Results\n\n| `%s` | a step | %s | %s |\n" % (c, by, result))
+            self.assertEqual([c] if there else [], [r["commit"] for r in unproven.collect(["HEAD"])], (by, result))
 
     def test_other_evidence_is_not_on_it(self):
         self.commit(NEW, "a step\n\nRecipe: E\nEvidence: replayed lines, 3 changed\nNot proven: x\n")

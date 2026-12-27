@@ -37,6 +37,7 @@ off on the shared branch, whatever the lane had.
 import argparse
 import collections
 import csv
+import glob
 import io
 import os
 import re
@@ -263,8 +264,21 @@ def row_of(commit, tip):
     return dict(row, risk=str(risk(row)))
 
 
+def proven_since():
+    """{commit} of the steps that a round has found to have the same machine code since, as it is or with the function put back. A
+    computer without the compiler of the played build says "not proven" of them, as it cannot know."""
+    out = set()
+    for path in glob.glob(os.path.join(DOCS, "*-results.md")):
+        with open(path, encoding="utf-8") as f:
+            for commit, by, result in re.findall(r"(?m)^\| `([0-9a-f]{40})` \| .* \| ([^|]*) \| ([^|]*) \|$", f.read().replace("\r\n", "\n")):
+                if result.startswith("passed") and (by == "identical code" or by.startswith("not identical, but ") and "nothing has to prove it" not in by):
+                    out.add(commit)
+    return out
+
+
 def collect(tips):
     """The rows of all steps with this evidence that are in one of `tips` and were not taken back there, riskiest first"""
+    since = proven_since()
     out = collections.OrderedDict()
     for tip in tips:
         found = (guard.git("log", "--no-merges", "--format=%H", "--grep=^" + EVIDENCE, tip, "--", "src") or "").split()
@@ -272,7 +286,7 @@ def collect(tips):
         first = guard.git("merge-base", "--octopus", *found).strip() if found else ""
         gone = guard.reverted(first + ".." + tip) if found else set()
         for c in found:
-            if c not in gone and c not in out and c not in now_replayed():
+            if c not in gone and c not in out and c not in since and c not in now_replayed():
                 out[c] = row_of(c, tip)
     return sorted(out.values(), key=lambda r: (-int(r["risk"]), r["file"], r["commit"]))
 
