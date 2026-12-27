@@ -3333,3 +3333,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,CPhoneInfo::Update,src/control/Phones.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/Phones.cpp:153 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/control/Phones.cpp with FIX_BUGS off: CPhoneInfo::Update differs; nor by its text: ShowPhoneIfNear takes phone as `CPhone`, and that is not certainly the type of `m_aPhones[phoneId]` in CPhoneInfo::Update"
 2026-12-27,,E,CPhoneInfo::Update,src/control/Phones.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CPhoneInfo::Update,src/control/Phones.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CPhoneInfo::Update,src/control/Phones.cpp,identical,19.44.35230,d06a7ceb3560,

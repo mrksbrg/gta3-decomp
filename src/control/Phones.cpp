@@ -166,6 +166,12 @@ FindPlayerPlace(CPlayerPed *player, bool &notInCar, CVector &playerPos)
 	}
 }
 
+static bool
+IsPhoneMessageOver(void)
+{
+	return CPhoneInfo::bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > CPhoneInfo::PhoneEnableControlsTimer;
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -175,7 +181,7 @@ CPhoneInfo::Update(void)
 #endif
 	CPlayerPed *player = FindPlayerPed();
 	CPlayerInfo *playerInfo = &CWorld::Players[CWorld::PlayerInFocus];
-	if (bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > PhoneEnableControlsTimer) {
+	if (IsPhoneMessageOver()) {
 		HangUpPhone(player, playerInfo);
 	}
 	bool notInCar;
