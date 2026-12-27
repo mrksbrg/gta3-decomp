@@ -175,6 +175,25 @@ ReadHeightAndDebug(bool b3D, float& dZ, bool& debug)
 	}
 }
 
+static void
+DecideByVehicleNearChar(CPed* pPed, int32 command, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_COLL_ANY_MEANS_CHAR_2D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_COLL_ON_FOOT_CHAR_2D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_COLL_IN_CAR_CHAR_2D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -217,20 +236,7 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 		}
 		result = false;
 		if (in_area) {
-			switch (command) {
-			case COMMAND_LOCATE_COLL_ANY_MEANS_CHAR_2D:
-				result = true;
-				break;
-			case COMMAND_LOCATE_COLL_ON_FOOT_CHAR_2D:
-				result = !pPed->bInVehicle;
-				break;
-			case COMMAND_LOCATE_COLL_IN_CAR_CHAR_2D:
-				result = pPed->bInVehicle;
-				break;
-			default:
-				script_assert(false);
-				break;
-			}
+			DecideByVehicleNearChar(pPed, command, result);
 		}
 	}
 	UpdateCompareFlag(result);
