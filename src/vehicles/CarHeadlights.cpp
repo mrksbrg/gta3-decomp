@@ -82,6 +82,19 @@ LightsWayOfPlayer(CAutomobile *car, bool alarmOff)
 	return car == FindPlayerVehicle() && !alarmOff;
 }
 
+static void
+LightRoadBehind(CAutomobile *car, const CVector &pos)
+{
+	if(car->m_fBrakePedal > 0.0f)
+		CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
+			10.0f, 1.0f, 0.0f, 0.0f,
+			CPointLights::FOG_NONE, false);
+	else
+		CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
+			7.0f, 0.6f, 0.0f, 0.0f,
+			CPointLights::FOG_NONE, false);
+}
+
 void
 LightWayOfPlayer(CAutomobile *car)
 {
@@ -92,14 +105,7 @@ LightWayOfPlayer(CAutomobile *car)
 			false);
 	CVector pos = car->GetPosition() - 4.0f*car->GetForward();
 	if(HasTailLight(car)) {
-		if(car->m_fBrakePedal > 0.0f)
-			CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
-				10.0f, 1.0f, 0.0f, 0.0f,
-				CPointLights::FOG_NONE, false);
-		else
-			CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f),
-				7.0f, 0.6f, 0.0f, 0.0f,
-				CPointLights::FOG_NONE, false);
+		LightRoadBehind(car, pos);
 	}
 }
 
