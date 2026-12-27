@@ -163,3 +163,4 @@ mac-161,src/control/Script4World.cpp,smell Bumpy Road Ahead,2026-12-27 00:49,feb
 mac-162,src/audio/PolRadio.cpp,"smell Deep, Nested Complexity",2026-12-27 00:55,8353a0546a,9.38,2,2026-12-27 00:56,a0bda3a052,10.0,kept
 mac-163,src/control/Script3Commands700.cpp,function CRunningScript::ProcessCommands700To799,2026-12-27 00:57,17b034f9e1,6.15,10,2026-12-27 01:12,cab74e70c4,6.28,kept
 mac-164,src/control/Script2Commands400.cpp,function CRunningScript::ProcessCommands400To499,2026-12-27 01:12,0587e353b0,6.61,11,2026-12-27 01:28,01f6f5d93d,6.64,kept
+mac-165,src/vehicles/CraneUpdate.cpp,function CCrane::Update,2026-12-27 01:47,bb2a6b7564,9.6,,,,,open
