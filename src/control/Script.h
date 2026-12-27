@@ -424,6 +424,7 @@ public:
 	int8 GetCharHeading();
 	int8 IsPlayerTouchingObject();
 	int8 GetPlayerHeading();
+	int8 AddBlipForObject();
 	int8 ProcessCommands400To499(int32);
 	int8 SwitchRoadsOff();
 	int8 SetCharObjLeaveCar();
