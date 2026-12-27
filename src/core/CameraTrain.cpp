@@ -79,13 +79,19 @@ ReturnCamToPlayer(CCamera *camera, CTrain *target)
 		camera->SetWideScreenOff();
 }
 
+static bool
+LooksAtTrain(CCamera *camera)
+{
+	return camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.x == 999.0f &&
+		camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.y == 999.0f &&
+		camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.z == 999.0f;
+}
+
 static void
 ShowTrainFromNode(CCamera *camera, CTrain *target)
 {
 	camera->SetCamPositionForFixedMode(camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecCamPosition, CVector(0.0f, 0.0f, 0.0f));
-	if(camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.x == 999.0f &&
-	   camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.y == 999.0f &&
-	   camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt.z == 999.0f)
+	if(LooksAtTrain(camera))
 		camera->TakeControl(target, CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_SCRIPT);
 	else
 		camera->TakeControlNoEntity(camera->m_arrTrainCamNode[camera->m_iCurrentTrainCamNode].m_cvecPointToLookAt, JUMP_CUT, CAMCONTROL_SCRIPT);
