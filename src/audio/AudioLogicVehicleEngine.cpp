@@ -642,6 +642,20 @@ StartAccelChannel(cAudioManager *manager, uint32 channel)
 	SampleManager.StartChannel(channel);
 }
 
+static void
+PlaceAccelChannel(cAudioManager *manager, uint32 channel, const CVector &pos)
+{
+#ifdef EXTERNAL_3D_SOUND
+	SampleManager.SetChannelEmittingVolume(channel, PLAYER_VEHICLE_ENGINE_VOLUME);
+	SampleManager.SetChannel3DPosition(channel, pos.x, pos.y, pos.z);
+	SampleManager.SetChannel3DDistances(channel, VEHICLE_ENGINE_MAX_DIST, VEHICLE_ENGINE_MAX_DIST / 4.0f);
+#else
+	
+	SampleManager.SetChannelVolume(channel, manager->ComputeVolume(PLAYER_VEHICLE_ENGINE_VOLUME, VEHICLE_ENGINE_MAX_DIST, manager->m_sQueueSample.m_fDistance));
+	SampleManager.SetChannelPan(channel, manager->m_sQueueSample.m_nPan);
+#endif
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -753,15 +767,7 @@ PlayCruising:
 						return;
 				}
 
-#ifdef EXTERNAL_3D_SOUND
-				SampleManager.SetChannelEmittingVolume(CHANNEL_PLAYER_VEHICLE_ENGINE, PLAYER_VEHICLE_ENGINE_VOLUME);
-				SampleManager.SetChannel3DPosition(CHANNEL_PLAYER_VEHICLE_ENGINE, pos.x, pos.y, pos.z);
-				SampleManager.SetChannel3DDistances(CHANNEL_PLAYER_VEHICLE_ENGINE, VEHICLE_ENGINE_MAX_DIST, VEHICLE_ENGINE_MAX_DIST / 4.0f);
-#else
-				
-				SampleManager.SetChannelVolume(CHANNEL_PLAYER_VEHICLE_ENGINE, ComputeVolume(PLAYER_VEHICLE_ENGINE_VOLUME, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance));
-				SampleManager.SetChannelPan(CHANNEL_PLAYER_VEHICLE_ENGINE, m_sQueueSample.m_nPan);
-#endif
+				PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
 				freq = GearFreqAdj[CurrentPretendGear] + freqModifier + 22050;
 				freq = LowerFreqForTruck(freq, engineSoundType);
 #ifdef USE_TIME_SCALE_FOR_AUDIO
