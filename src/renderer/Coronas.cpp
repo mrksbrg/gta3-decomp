@@ -762,6 +762,13 @@ AddLightPoint(C2dEffect *effect, const CVector &pos, bool lightOn)
 	}
 }
 
+static void
+FlashLight(uint32 flashTimer, uint32 period, bool &lightOn)
+{
+	if((CTimer::GetTimeInMilliseconds() + flashTimer) & period)
+		lightOn = true;
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -806,31 +813,25 @@ CEntity::ProcessLightsForEntity(void)
 			}
 			break;
 		case LIGHT_FLASH1:
-			if((CTimer::GetTimeInMilliseconds() + flashTimer1) & 0x200)
-				lightOn = true;
+			FlashLight(flashTimer1, 0x200, lightOn);
 			break;
 		case LIGHT_FLASH1_NIGHT:
 			if(IsNight())
-				if((CTimer::GetTimeInMilliseconds() + flashTimer1) & 0x200)
-					lightOn = true;
+				FlashLight(flashTimer1, 0x200, lightOn);
 			break;
 		case LIGHT_FLASH2:
-			if((CTimer::GetTimeInMilliseconds() + flashTimer2) & 0x400)
-				lightOn = true;
+			FlashLight(flashTimer2, 0x400, lightOn);
 			break;
 		case LIGHT_FLASH2_NIGHT:
 			if(IsNight())
-				if((CTimer::GetTimeInMilliseconds() + flashTimer2) & 0x400)
-					lightOn = true;
+				FlashLight(flashTimer2, 0x400, lightOn);
 			break;
 		case LIGHT_FLASH3:
-			if((CTimer::GetTimeInMilliseconds() + flashTimer3) & 0x800)
-				lightOn = true;
+			FlashLight(flashTimer3, 0x800, lightOn);
 			break;
 		case LIGHT_FLASH3_NIGHT:
 			if(IsNight())
-				if((CTimer::GetTimeInMilliseconds() + flashTimer3) & 0x800)
-					lightOn = true;
+				FlashLight(flashTimer3, 0x800, lightOn);
 			break;
 		case LIGHT_RANDOM_FLICKER:
 			if(m_randomSeed > 16)
