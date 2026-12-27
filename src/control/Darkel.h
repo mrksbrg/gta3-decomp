@@ -37,6 +37,7 @@ private:
 	static wchar *pStartMessage;
 	static void ReturnInterruptedWeapon();
 	static void FailFrenzy();
+	static bool IsModelToKill(int32 model);
 
 public:
 	static uint8 CalcFade(uint32 time, uint32 min, uint32 max);

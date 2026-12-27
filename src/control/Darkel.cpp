@@ -223,6 +223,12 @@ CDarkel::ReadStatus()
 	return Status;
 }
 
+bool
+CDarkel::IsModelToKill(int32 model)
+{
+	return ModelToKill == model || ModelToKill2 == model || ModelToKill3 == model || ModelToKill4 == model;
+}
+
 void
 CDarkel::RegisterCarBlownUpByPlayer(CVehicle *vehicle)
 {
@@ -232,7 +238,7 @@ CDarkel::RegisterCarBlownUpByPlayer(CVehicle *vehicle)
 #endif
 	if (FrenzyOnGoing()) {
 		int32 model = vehicle->GetModelIndex();
-		if (ModelToKill == FRENZY_ANY_CAR || ModelToKill == model || ModelToKill2 == model || ModelToKill3 == model || ModelToKill4 == model) {
+		if (ModelToKill == FRENZY_ANY_CAR || IsModelToKill(model)) {
 			KillsNeeded--;
 			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_CAR_BLOWN, 0);
 		}
@@ -261,7 +267,7 @@ CDarkel::RegisterKillByPlayer(CPed *victim, eWeaponType weapon, bool headshot)
 #endif
 	if (FrenzyOnGoing() && IsFrenzyWeapon(weapon, WeaponType)) {
 		int32 model = victim->GetModelIndex();
-		if (ModelToKill == FRENZY_ANY_PED || ModelToKill == model || ModelToKill2 == model || ModelToKill3 == model || ModelToKill4 == model) {
+		if (ModelToKill == FRENZY_ANY_PED || IsModelToKill(model)) {
 			if (!bNeedHeadShot || headshot) {
 				KillsNeeded--;
 				DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_KILL, 0);
