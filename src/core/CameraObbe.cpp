@@ -53,6 +53,12 @@ CCamera::SetCamPositionForFixedMode(const CVector &Source, const CVector &UpOffS
 	m_vecFixedModeUpOffSet = UpOffSet;
 }
 
+static bool
+IsDrivingAway(const CVector &fwd, float maxDist)
+{
+	return fwd.Magnitude() > maxDist && DotProduct(FindPlayerSpeed(), fwd) > 0.0f;
+}
+
 static void
 SetNearClipNearSource(CCamera *camera, CVector &fwd)
 {
@@ -108,7 +114,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		fwd.z = 0.0f;
 
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 20.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 20.0f))
 			return true;
 		// too close
 		if(fwd.Magnitude() < 1.6f)
@@ -122,7 +128,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 
 		SetNearClipNearSource(this, fwd);
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 19.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 19.0f))
 			return true;
 		// too close
 		if(fwd.Magnitude() < 1.6f)
@@ -136,7 +142,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		fwd.z = 0.0f;
 
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 28.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 28.0f))
 			return true;
 		return false;
 	case OBBE_1STPERSON:
@@ -151,7 +157,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		fwd.z = 0.0f;
 
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 28.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 28.0f))
 			return true;
 		return false;
 	case OBBE_ONSTRING:
@@ -177,7 +183,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		fwd.z = 0.0f;
 
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 20.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 20.0f))
 			return true;
 		return false;
 	case OBBE_10:
@@ -188,7 +194,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		fwd.z = 0.0f;
 
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 8.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 8.0f))
 			return true;
 		return false;
 	case OBBE_11:
@@ -199,7 +205,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		fwd.z = 0.0f;
 
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 25.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 25.0f))
 			return true;
 		return false;
 	case OBBE_12:
@@ -210,7 +216,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		fwd.z = 0.0f;
 
 		// too far and driving away from cam
-		if(fwd.Magnitude() > 8.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
+		if(IsDrivingAway(fwd, 8.0f))
 			return true;
 		return false;
 	case OBBE_13:
