@@ -461,6 +461,17 @@ OpenHideOutForPlayer(CGarage *garage)
 	}
 }
 
+static void
+OpenDoorOfHideOut(CGarage *garage)
+{
+	garage->m_fDoorPos = Min(garage->m_fDoorHeight, garage->m_fDoorPos + HIDEOUT_DOOR_SPEED_COEFFICIENT * (garage->m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+	if (garage->m_fDoorPos == garage->m_fDoorHeight) {
+		garage->m_eGarageState = GS_OPENED;
+		DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
+	}
+	garage->UpdateDoorsHeight();
+}
+
 void CGarage::UpdateHideOutGarage()
 {
 	switch (m_eGarageState) {
@@ -486,12 +497,7 @@ void CGarage::UpdateHideOutGarage()
 		break;
 	}
 	case GS_OPENING:
-		m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + HIDEOUT_DOOR_SPEED_COEFFICIENT * (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
-		if (m_fDoorPos == m_fDoorHeight) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
-		UpdateDoorsHeight();
+		OpenDoorOfHideOut(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
 	//case GS_CLOSEDCONTAINSCAR:
