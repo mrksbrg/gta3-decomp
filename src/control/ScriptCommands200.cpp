@@ -261,6 +261,24 @@ int8 CRunningScript::StoreCarCharIsIn()
 	return 0;
 }
 
+int8 CRunningScript::StoreCarPlayerIsIn()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* ped = CWorld::Players[ScriptParams[0]].m_pPed;
+	script_assert(ped);
+	if (!ped->bInVehicle)
+		return 0; // No value written to output variable
+	CVehicle* pCurrent = ped->m_pMyVehicle;
+	script_assert(pCurrent); // Here pCurrent shouldn't be NULL anyway
+	int handle = CPools::GetVehiclePool()->GetIndex(pCurrent);
+	if (handle != CTheScripts::StoreVehicleIndex && m_bIsMissionScript) {
+		StoreVehicle(handle, pCurrent);
+	}
+	ScriptParams[0] = CTheScripts::StoreVehicleIndex;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -296,22 +314,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_STORE_CAR_CHAR_IS_IN:
 		return StoreCarCharIsIn();
 	case COMMAND_STORE_CAR_PLAYER_IS_IN:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* ped = CWorld::Players[ScriptParams[0]].m_pPed;
-		script_assert(ped);
-		if (!ped->bInVehicle)
-			return 0; // No value written to output variable
-		CVehicle* pCurrent = ped->m_pMyVehicle;
-		script_assert(pCurrent); // Here pCurrent shouldn't be NULL anyway
-		int handle = CPools::GetVehiclePool()->GetIndex(pCurrent);
-		if (handle != CTheScripts::StoreVehicleIndex && m_bIsMissionScript) {
-			StoreVehicle(handle, pCurrent);
-		}
-		ScriptParams[0] = CTheScripts::StoreVehicleIndex;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return StoreCarPlayerIsIn();
 	case COMMAND_IS_CHAR_IN_CAR:
 	{
 		CollectParameters(&m_nIp, 2);
