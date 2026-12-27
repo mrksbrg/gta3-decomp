@@ -114,6 +114,13 @@ CanPickUpPhone(bool notInCar, CPlayerPed *player)
 	return notInCar && !CPhoneInfo::bPickingUpPhone && player->IsPedInControl();
 }
 
+static void
+LetPhoneRingAgain(CPhone &phone)
+{
+	if (CTimer::GetTimeInMilliseconds() - phone.m_repeatedMessagePickupStart > 60000)
+		phone.m_nState = PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -163,8 +170,7 @@ CPhoneInfo::Update(void)
 					}
 					break;
 				case PHONE_STATE_REPEATED_MESSAGE_STARTED:
-					if (CTimer::GetTimeInMilliseconds() - m_aPhones[phoneId].m_repeatedMessagePickupStart > 60000)
-						m_aPhones[phoneId].m_nState = PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
+					LetPhoneRingAgain(m_aPhones[phoneId]);
 					break;
 				case PHONE_STATE_9:
 					scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
