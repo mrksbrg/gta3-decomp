@@ -196,6 +196,21 @@ SwitchRoadsOnInArea(void)
 	ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, false);
 }
 
+static void
+ActivateCraneOfScript(void)
+{
+	float infX = *(float*)&ScriptParams[2];
+	float infY = *(float*)&ScriptParams[3];
+	float supX = *(float*)&ScriptParams[4];
+	float supY = *(float*)&ScriptParams[5];
+	SwapBoundsIfReversed(infX, supX, 4, 2);
+	SwapBoundsIfReversed(infY, supY, 5, 3);
+	CCranes::ActivateCrane(infX, supX, infY, supY,
+		*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
+		DEGTORAD(*(float*)&ScriptParams[9]), false, false,
+		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -706,16 +721,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_ACTIVATE_CRANE:
 	{
 		CollectParameters(&m_nIp, 10);
-		float infX = *(float*)&ScriptParams[2];
-		float infY = *(float*)&ScriptParams[3];
-		float supX = *(float*)&ScriptParams[4];
-		float supY = *(float*)&ScriptParams[5];
-		SwapBoundsIfReversed(infX, supX, 4, 2);
-		SwapBoundsIfReversed(infY, supY, 5, 3);
-		CCranes::ActivateCrane(infX, supX, infY, supY,
-			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
-			DEGTORAD(*(float*)&ScriptParams[9]), false, false,
-			*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+		ActivateCraneOfScript();
 		return 0;
 	}
 	case COMMAND_DEACTIVATE_CRANE:
