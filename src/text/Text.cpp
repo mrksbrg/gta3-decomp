@@ -154,6 +154,17 @@ IsLowerCase(wchar c)
 	return c >= 'a' && c <= 'z';
 }
 
+static wchar
+FindUpperCase(wchar c, const wchar *table)
+{
+	if (IsLowerCase(c))
+		return c - 32;
+
+	if (c >= 128 && c <= 255)
+		return table[c-128];
+	return c;
+}
+
 wchar
 CText::GetUpperCase(wchar c)
 {
@@ -164,21 +175,11 @@ CText::GetUpperCase(wchar c)
 			return c - 32;
 		break;
 	case 'f':
-		if (IsLowerCase(c))
-			return c - 32;
-
-		if (c >= 128 && c <= 255)
-			return FrenchUpperCaseTable[c-128];
-		break;
+		return FindUpperCase(c, FrenchUpperCaseTable);
 	case 'g':
 	case 'i':
 	case 's':
-		if (IsLowerCase(c))
-			return c - 32;
-
-		if (c >= 128 && c <= 255)
-			return UpperCaseTable[c-128];
-		break;
+		return FindUpperCase(c, UpperCaseTable);
 	default:
 		break;
 	}
