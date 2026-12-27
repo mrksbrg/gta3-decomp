@@ -738,6 +738,21 @@ PlaceNewActor(void)
 	}
 }
 
+static void
+PlaceGotoPosition(void)
+{
+	CSceneEdit::m_vecGotoPosition = CSceneEdit::m_vecCurrentPosition;
+	if (CPad::GetPad(1)->GetTriangleJustDown()) {
+		StartGoto();
+	}
+	WaitForActorToArrive();
+	if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -823,16 +838,7 @@ void CSceneEdit::ProcessCommand(void)
 				m_bCommandActive = true;
 		}
 		else {
-			m_vecGotoPosition = m_vecCurrentPosition;
-			if (CPad::GetPad(1)->GetTriangleJustDown()) {
-				StartGoto();
-			}
-			WaitForActorToArrive();
-			if (CPad::GetPad(1)->GetCircleJustDown()) {
-				pActors[m_nActor] = nil;
-				m_nActor = -1;
-				m_bCommandActive = false;
-			}
+			PlaceGotoPosition();
 		}
 		break;
 	case MOVIE_GET_IN_CAR:
