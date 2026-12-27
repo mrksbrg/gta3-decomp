@@ -354,6 +354,7 @@ public:
 	int8 CreateCar();
 	int8 IsCharInArea3D();
 	int8 SetCarCruiseSpeed();
+	int8 IsCharInArea2D();
 	int8 ProcessCommands200To299(int32);
 	int8 IsButtonPressed();
 	int8 IsPlayerInZone();

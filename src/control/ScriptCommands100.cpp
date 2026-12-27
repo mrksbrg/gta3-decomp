@@ -310,6 +310,28 @@ int8 CRunningScript::SetCarCruiseSpeed()
 	return 0;
 }
 
+int8 CRunningScript::IsCharInArea2D()
+{
+	CollectParameters(&m_nIp, 6);
+	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(ped);
+	CVehicle* vehicle;
+	vehicle = FindVehicleOfPed(ped);
+	float x1 = *(float*)&ScriptParams[1];
+	float y1 = *(float*)&ScriptParams[2];
+	float x2 = *(float*)&ScriptParams[3];
+	float y2 = *(float*)&ScriptParams[4];
+	if (vehicle)
+		UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, x2, y2));
+	else
+		UpdateCompareFlag(ped->IsWithinArea(x1, y1, x2, y2));
+	if (ScriptParams[5])
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
+	if (CTheScripts::DbgFlag)
+		CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -691,26 +713,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CHAR_IN_AREA_2D:
-	{
-		CollectParameters(&m_nIp, 6);
-		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(ped);
-		CVehicle* vehicle;
-		vehicle = FindVehicleOfPed(ped);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
-		if (vehicle)
-			UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, x2, y2));
-		else
-			UpdateCompareFlag(ped->IsWithinArea(x1, y1, x2, y2));
-		if (ScriptParams[5])
-			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, MAP_Z_LOW_LIMIT);
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugSquare(x1, y1, x2, y2);
-		return 0;
-	}
+		return IsCharInArea2D();
 	case COMMAND_IS_CHAR_IN_AREA_3D:
 		return IsCharInArea3D();
 	case COMMAND_CREATE_CAR:
