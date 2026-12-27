@@ -323,6 +323,16 @@ IsNodeInSpawnRange(CPathNode &node, const PedSpawnView &view)
 	return DistanceSqr2D(node.GetPosition(), view.x, view.y) < sq(view.maxDist+30.0f);
 }
 
+static bool
+PutPlaceOnGround(const CVector &pos, const CreationPlace &place)
+{
+	float groundZ;
+	if(!FindGroundNear(pos, groundZ))
+		return false;
+	place.pPosition->z = groundZ;
+	return true;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix)
 {
@@ -353,11 +363,7 @@ CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &plac
 			*place.pNode2 = node2;
 			*place.pPosition = pos;
 
-			float groundZ;
-			if(!FindGroundNear(pos, groundZ))
-				return false;
-			place.pPosition->z = groundZ;
-			return true;
+			return PutPlaceOnGround(pos, place);
 		}
 	}
 	return false;
