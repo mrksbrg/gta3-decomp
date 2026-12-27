@@ -29,34 +29,34 @@ extern HSAMPLE opened_2dsamples[MAX2DCHANNELS];
 void
 cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuffers ?
 {
-	if ( _bSampmanInitialised )
+	if ( !_bSampmanInitialised )
+		return;
+
+	for ( int32 i = 0; i < MAXCHANNELS+MAX2DCHANNELS; i++ )
 	{
-		for ( int32 i = 0; i < MAXCHANNELS+MAX2DCHANNELS; i++ )
-		{
 #ifdef EXTERNAL_3D_SOUND
-			if ( i < MAXCHANNELS )
+		if ( i < MAXCHANNELS )
+		{
+			if ( opened_samples[i] && GetChannelUsedFlag(i) )
 			{
-				if ( opened_samples[i] && GetChannelUsedFlag(i) )
+				if ( nChannelVolume[i] )
 				{
-					if ( nChannelVolume[i] )
-					{
-						AIL_set_3D_sample_volume(opened_samples[i],
-								m_nEffectsFadeVolume * nChannelVolume[i] * m_nEffectsVolume >> 14);
-					}
+					AIL_set_3D_sample_volume(opened_samples[i],
+							m_nEffectsFadeVolume * nChannelVolume[i] * m_nEffectsVolume >> 14);
 				}
 			}
-			else
+		}
+		else
 #endif
+		{
+			if ( opened_2dsamples[i - MAXCHANNELS] )
 			{
-				if ( opened_2dsamples[i - MAXCHANNELS] )
+				if ( GetChannelUsedFlag(i - MAXCHANNELS) )
 				{
-					if ( GetChannelUsedFlag(i - MAXCHANNELS) )
+					if ( nChannelVolume[i - MAXCHANNELS] )
 					{
-						if ( nChannelVolume[i - MAXCHANNELS] )
-						{
-							AIL_set_sample_volume(opened_2dsamples[i - MAXCHANNELS],
-									m_nEffectsFadeVolume * nChannelVolume[i - MAXCHANNELS] * m_nEffectsVolume >> 14);
-						}
+						AIL_set_sample_volume(opened_2dsamples[i - MAXCHANNELS],
+								m_nEffectsFadeVolume * nChannelVolume[i - MAXCHANNELS] * m_nEffectsVolume >> 14);
 					}
 				}
 			}
