@@ -137,6 +137,15 @@ CloseGarageForModel(CGarage *garage)
 	}
 }
 
+static void
+OpenForWantedModel(CGarage *garage)
+{
+	if (IsPlayerInWantedModel(garage)) {
+		if (garage->CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
+			garage->m_eGarageState = GS_OPENING;
+	}
+}
+
 void CGarage::UpdateGarageForOneModel()
 {
 	switch (m_eGarageState) {
@@ -154,10 +163,7 @@ void CGarage::UpdateGarageForOneModel()
 		UpdateDoorsHeight();
 		break;
 	case GS_FULLYCLOSED:
-		if (IsPlayerInWantedModel(this)) {
-			if (CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < SQR(DISTANCE_TO_ACTIVATE_GARAGE))
-				m_eGarageState = GS_OPENING;
-		}
+		OpenForWantedModel(this);
 		break;
 	case GS_OPENING:
 		AimAtWantedModel(this);
