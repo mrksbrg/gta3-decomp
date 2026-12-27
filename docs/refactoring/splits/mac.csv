@@ -289,3 +289,4 @@ src/control/Script5CollectiveLocateChar.cpp,src/control/Script5CollectiveLocate.
 src/control/Script5CollectiveLocatePlayer.cpp,src/control/Script5CollectiveLocate.cpp,6c015c4dcb
 src/skel/realpath.cpp,src/skel/casepath.cpp,7e02e9ca68
 src/control/Script5CollectiveObjective.cpp,src/control/Script5CollectiveMembers.cpp,7a184ed188
+src/control/Script5DebugDraw.cpp,src/control/Script5Debug.cpp,80319e012f
