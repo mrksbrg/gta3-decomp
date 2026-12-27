@@ -139,6 +139,7 @@ public:
 	void UpdateGarageForOneModel();
 	void UpdateGarageForCarList();
 	void UpdateCarCrusher();
+	void UpdateGarageThatKeepsCar();
 	float GetGarageCenterX() { return (m_fX1 + m_fX2) / 2; }
 	float GetGarageCenterY() { return (m_fY1 + m_fY2) / 2; }
 	bool IsFar()
