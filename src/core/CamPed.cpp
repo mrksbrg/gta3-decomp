@@ -251,8 +251,14 @@ RaisePedCam(CCam *cam, float TargetHeight, float TargetZOffSet)
 		WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.025f, false);
 }
 
+struct CPedCamTurn
+{
+	float AngleToGoTo;
+	bool Shooting;
+};
+
 static void
-FindRotationSpeed(CCam *cam, float AngleToGoTo, bool Shooting, float &Acceleration, float &MaxSpeed)
+FindRotationSpeed(CCam *cam, const CPedCamTurn &turn, float &Acceleration, float &MaxSpeed)
 {
 	static float AccelerationMult = 0.35f;
 	static float MaxSpeedMult = 0.85f;
@@ -261,7 +267,7 @@ FindRotationSpeed(CCam *cam, float AngleToGoTo, bool Shooting, float &Accelerati
 	float BaseAcceleration = 0.025f;
 	float BaseMaxSpeed = 0.09f;
 	if(cam->m_fCloseInPedHeightOffset > 0.00001f){
-		if(AngleToGoTo == 0.0f){
+		if(turn.AngleToGoTo == 0.0f){
 			BaseAcceleration = 0.022f;
 			BaseMaxSpeed = 0.04f;
 		}else{
@@ -269,10 +275,10 @@ FindRotationSpeed(CCam *cam, float AngleToGoTo, bool Shooting, float &Accelerati
 			BaseMaxSpeed = DefaultMaxStep;
 		}
 	}
-	if(AngleToGoTo == 0.0f){
+	if(turn.AngleToGoTo == 0.0f){
 		Acceleration = BaseAcceleration;
 		MaxSpeed = BaseMaxSpeed;
-	}else if(CPad::GetPad(0)->ForceCameraBehindPlayer() && !Shooting){
+	}else if(CPad::GetPad(0)->ForceCameraBehindPlayer() && !turn.Shooting){
 		Acceleration = 0.051f;
 		MaxSpeed = 0.18f;
 	}else if(cam->m_fCloseInPedHeightOffset > 0.00001f){
@@ -716,7 +722,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	// Figure out speed values for Beta rotation
 
 	float Acceleration, MaxSpeed;
-	FindRotationSpeed(this, AngleToGoTo, Shooting, Acceleration, MaxSpeed);
+	FindRotationSpeed(this, { AngleToGoTo, Shooting }, Acceleration, MaxSpeed);
 
 
 	StopRotatingWhenMoving(this, Obscured, Shooting);
