@@ -336,7 +336,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	Beta = WrapToPositiveAngle(Beta);
 
-	if (ShouldLowerCarCam(camSetArrPos, targetAlpha, Alpha, carPosChange, newDistance)) {
+	if (ShouldLowerCarCam(camSetArrPos, { targetAlpha, Alpha }, carPosChange, newDistance)) {
 		if (isCar && ((CAutomobile*)car)->m_nWheelsOnGround > 1)
 			// || isBike && GetMysteriousWheelRelatedThingBike(car) > 1)
 			alphaSpeedFromStickY += (targetAlpha - Alpha) * 0.075f;

@@ -257,9 +257,9 @@ IsNearZoomOnRoad(uint8 camSetArrPos)
 }
 
 bool
-ShouldLowerCarCam(uint8 camSetArrPos, float targetAlpha, float Alpha, float carPosChange, float newDistance)
+ShouldLowerCarCam(uint8 camSetArrPos, const CCarCamAlpha &alpha, float carPosChange, float newDistance)
 {
-	return (camSetArrPos <= 1 || camSetArrPos == 7) && targetAlpha < Alpha && carPosChange >= newDistance;
+	return (camSetArrPos <= 1 || camSetArrPos == 7) && alpha.target < alpha.current && carPosChange >= newDistance;
 }
 
 #ifdef GTA_PC_CONTROLS
