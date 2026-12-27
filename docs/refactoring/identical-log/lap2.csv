@@ -3444,3 +3444,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,DeleteRwObjectsNorthOrSouth,src/core/StreamingDelete.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,DeleteRwObjectsWestOrEast,src/core/StreamingDelete.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp,identical,19.44.35230,d06a7ceb3560,
